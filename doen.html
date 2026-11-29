@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-d3H96DeCpNAx2+/dHK2kgrZRMQsXiUgcRl6bdTz6UYc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ijRIa7Lk/lmrH9VNsOhomQvNaSnnJ3juzQd3QNwuUO4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -322,6 +322,10 @@
   .ctxrij .bol{width:18px;height:18px;border-radius:50%;flex-shrink:0}
   .kiesveld .bol,#keuze .optie .bol{width:16px;height:16px;border-radius:50%;flex-shrink:0}
   #keuze .optie .bol.leeg{border:2px solid var(--veldrand);box-sizing:border-box}
+  /* Lijstkop: de naam is een eigen knop (actief maken); actief: streep en stip in de kleur van de context (29 nov). */
+  .lijstkop .lijstnaam{flex:0 1 auto;min-width:0;min-height:36px;margin:0;margin-right:auto;border:0;padding:0;background:transparent;display:flex;align-items:center;gap:8px;font:inherit;font-size:18px;font-weight:700;color:var(--accent);text-align:left;overflow-wrap:anywhere}
+  .lijstkop.aan{box-shadow:inset 5px 0 0 var(--kop);background:color-mix(in srgb, var(--kop) 14%, #FFFFFF)}
+  .lijstkop .stip{width:10px;height:10px;border-radius:50%;background:var(--kop);flex-shrink:0}
   .ctxrij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .ctxrij .tal{flex-shrink:0;font-size:17px;color:var(--grijs);padding-right:8px}
   .ctxrij.huidig{box-shadow:inset 6px 0 0 var(--streep)}
@@ -530,7 +534,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-012</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-013</div>
   </section>
 </main>
 
@@ -2305,6 +2309,9 @@ const KEUZES = {
   /* De gekozen context (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Welke blokken in Doen dicht staan (per apparaat; stap 8). Afgerond staat standaard dicht. */
+  /* De actieve lijst per context (per apparaat; 29 nov): { context-id: lijst-id }. Nieuw komt daarin. */
+  actieveLijst: { lees: (v) => { actieveLijsten = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of Object.keys(v).slice(0, 500)) if (ID_PATROON.test(k) && isTekst(v[k]) && ID_PATROON.test(v[k])) actieveLijsten[k] = v[k]; },
+    waarde: () => actieveLijsten, leeg: () => { actieveLijsten = {}; } },
   doenDicht: { lees: (v) => { doen.dicht = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 40).slice(0, 500) : ['afgerond']); },
     waarde: () => Array.from(doen.dicht), leeg: () => { doen.dicht = new Set(['afgerond']); } },
   doenStandaard: { lees: (v) => { doen.standaard = DOEN_FILTERS.indexOf(v) !== -1 ? v : 'alles'; doen.filter = doen.standaard; }, waarde: () => doen.standaard, leeg: () => { doen.standaard = 'alles'; doen.filter = 'alles'; } }
@@ -2610,6 +2617,7 @@ const modellen = new Map(); // b → model van een contextbestand
 let gekozen = '';          // de gekozen context (stap 7); een ronde behandelt die altijd
 let acties = [];           // actieLijst van de gekozen context (en Zonder context), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
+let actieveLijsten = {};   // per context de actieve lijst (KEUZES.actieveLijst)
 let gekoppeld = false;
 const sync = { centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
 
@@ -4869,6 +4877,32 @@ function blokVolgorde(lijst, vandaag, actief) {
   const groep = !actief || actief === 'alles' ? 'alles' : actief === 'herhaal' ? 'week' : actief;
   return sterEerst(laat).map((a) => [a, 'laat']).concat(sterEerst(rest).map((a) => [a, groep]), sterEerst(not).map((n) => [n, 'n']));
 }
+/* De actieve lijst van de gekozen context (29 nov): wat je toevoegt komt daarin. Een verwijderde lijst telt niet. */
+function actieveLijst() { const id = gekozen && actieveLijsten[gekozen], m = hm(); return id && m && m.lijsten.has(id) ? m.lijsten.get(id) : null; }
+function lijstActiefWisselen(id) {
+  if (!gekozen) return;
+  if (actieveLijsten[gekozen] === id) delete actieveLijsten[gekozen]; else actieveLijsten[gekozen] = id;
+  keuzeBewaren('actieveLijst');
+  tekenDoen();
+}
+/* De kop van een lijst: een tik op de naam maakt hem actief (of niet meer); de rest van de kop klapt in en uit. */
+function lijstKop(titel, tal, open, klik, lijstId) {
+  const a = actieveLijst(), aan = !!a && a.id === lijstId;
+  const kop = document.createElement('div');
+  kop.className = 'kopbalk klapbaar lijstkop' + (aan ? ' aan' : '');
+  kop.dataset.klap = 'lijst:' + lijstId;
+  const nm = document.createElement('button');
+  nm.type = 'button'; nm.className = 'lijstnaam';
+  nm.setAttribute('aria-pressed', String(aan)); nm.setAttribute('aria-label', titel + ': actieve lijst');
+  if (aan) nm.innerHTML = '<span class="stip" aria-hidden="true"></span>';
+  nm.append(titel);
+  nm.addEventListener('click', () => lijstActiefWisselen(lijstId));
+  const t = document.createElement('span'); t.className = 'tal'; t.textContent = tal;
+  kop.append(nm, t, klapPijl('klappijl', titel, open));
+  kop.addEventListener('click', (e) => { if (!nm.contains(e.target)) klik(); });
+  if (!open) kop.style.borderBottom = '1px solid var(--lijn)';
+  return kop;
+}
 /* Eén blok (lijst, Zonder lijst, Zonder context, Afgerond): inklapbaar (per apparaat onthouden), per 50. */
 function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   o = o || {};
@@ -4878,7 +4912,7 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   const open = !titel || zoekend || !doen.dicht.has(sleutel);
   const klik = () => { if (doen.dicht.has(sleutel)) doen.dicht.delete(sleutel); else doen.dicht.add(sleutel); keuzeBewaren('doenDicht'); tekenDoen(); };
   const tal = String(o.tal !== undefined ? o.tal : rijen.length);
-  const kop = !titel ? null : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open, knop: o.knop, klik })
+  const kop = !titel ? null : o.lijstId ? lijstKop(titel, tal, open, klik, o.lijstId) : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open, knop: o.knop, klik })
     : klapKop(titel, tal, open, klik, { klasse: o.kopKlasse || '' });
   if (kop) sec.appendChild(alsKop(kop));
   if (open) {
@@ -4999,6 +5033,9 @@ function tekenDoen() {
     doel.appendChild(p); return;
   }
   $('doenFilters').hidden = false;
+  /* De invoerbalk zegt waar iets nieuws terechtkomt (actieve lijst, 29 nov). */
+  const al = actieveLijst(), ph = al ? 'Actie of notitie in ' + al.naam : 'Actie of notitie';
+  if ($('doenTekst').placeholder !== ph) $('doenTekst').placeholder = ph;
   const vandaag = datumTekst(new Date());
   const z = zoekVorm($('doenTekst').value);
   if (!z) doen.zoekIn = '';
@@ -5037,7 +5074,7 @@ function tekenDoen() {
     for (const l of hier.lijsten.values()) {
       const erin = perLijst.get(l.id) || [];
       /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */
-      if (erin.length || (!z && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, blokVolgorde(erin, vandaag, actief)]);
+      if (erin.length || (!z && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, blokVolgorde(erin, vandaag, actief), { lijstId: l.id }]);
     }
   } else if (rest.length) blokken.push(['zonder', '', blokVolgorde(rest, vandaag, actief)]);
   const telOpen = openF.filter((a) => !a.vast).length + vast.filter((x) => x.soort !== 'notitie').length;
@@ -5141,7 +5178,10 @@ function actieToevoegen(soort) {
     /* Opnieuw ingetypt: een voorbije datum hoort bij de vorige keer, niet meteen Te laat. */
     if (bestaand.datum && periodeGrenzen(bestaand.datum).eind < datumTekst(new Date())) handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld: 'datum', oud: bestaand.datum, nieuw: '' }], bestaand.b));
   }
-  else if (!bestaand) handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, aangemaakt()) }], gekozen));
+  else if (!bestaand) {
+    const al = actieveLijst();
+    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, al ? { lijst: al.id } : {}, aangemaakt()) }], gekozen));
+  }
   /* Altijd zichtbaar maken: valt hij buiten het filter, dan naar het filter waar hij staat (een notitie: Alles);
      het blok gaat open; daarna licht hij op. */
   const a = zoekItem(id);
@@ -5485,12 +5525,12 @@ function actieOpenen(id) {
   deelOpen(doel, 'balk-actie');
   doel.innerHTML = '<div class="wdkop"><h2 id="actieKop"></h2><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     '<div class="veld"><label for="actieNaam">Naam</label><textarea id="actieNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
-    (a.b || model.contexten.size ? '<div class="veld"><span class="label2" id="contextLabel" style="font-weight:600;color:var(--accent)">Context</span><button class="kiesveld" id="actieContext" type="button" aria-labelledby="contextLabel actieContext"><span class="bol" aria-hidden="true"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '') +
-    '<div class="veld" id="lijstVeld"><span class="label2" id="lijstLabel" style="font-weight:600;color:var(--accent)">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
     '<div class="veld"><label for="actieNotitie">Notitie</label><textarea id="actieNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
-    '<div class="veld"><label for="actieLink">Link</label><input id="actieLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
     ('<div class="veld" id="wanneerVeld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--accent)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
-    '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--accent)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>');
+    '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--accent)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>') +
+    '<div class="veld"><label for="actieLink">Link</label><input id="actieLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
+    '<div class="veld" id="lijstVeld"><span class="label2" id="lijstLabel" style="font-weight:600;color:var(--accent)">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
+    (a.b || model.contexten.size ? '<div class="veld"><span class="label2" id="contextLabel" style="font-weight:600;color:var(--accent)">Context</span><button class="kiesveld" id="actieContext" type="button" aria-labelledby="contextLabel actieContext"><span class="bol" aria-hidden="true"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '');
   tagKeuze('actieNotitie', alleNotities, true);
   notitieKnoppen($('actieNotitie'));
   const vakken = [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']];

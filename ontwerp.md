@@ -405,7 +405,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    grepen en potlood (naam, verwijderen met Ongedaan maken; besloten 29 nov: A). Herhalend afronden laat een
    afgeronde kopie achter; terugtikken van de laatste kopie zet de herhalende terug (naar voren gehaald uit stap 9).
    Een afgeronde naam mag opnieuw.
-9. **Bewerkscherm — gedaan 29 nov** (versie 1352909-010): velden Naam, Lijst, Notitie, Link, Wanneer, Herhalen
+9. **Bewerkscherm — gedaan 29 nov** (versie 1352909-010; sinds 013 de volgorde Naam, Notitie, Wanneer, Herhalen, Link,
+   Lijst, Context, besloten 29 nov): eerst velden Naam, Lijst, Notitie, Link, Wanneer, Herhalen
    (besloten 29 nov: B); Lijst-veld alleen bij een item in een context, paneel "Welke lijst?" met Zonder lijst
    bovenaan en een zoekvak dat een bestaande kiest of een nieuwe; die nieuwe ontstaat pas bij Opslaan (weggooien laat
    niets achter; heet er intussen al een zo, dan die; besloten 29 nov). Omzetknop naast de prullenbak
@@ -417,6 +418,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     dubbele id rechtzetten (de nieuwste `ontv` wint), context verwijderen naar Zonder context (vraag, Ongedaan maken,
     bestand naar de prullenbak), elders verwijderd met wachtende wijzigingen: "Terugzetten met mijn wijzigingen".
     Erbij: panelen op de laptop 640 px in het midden, volgorde-knop aan met witte rondjes, okergeel.
+10b. **Actieve lijst — gedaan 29 nov** (versie 1352909-013): een tik op de naam van een lijst maakt hem actief (streep
+    en stip in de contextkleur, aria-pressed); nog een tik = uit; het pijltje klapt. De invoerbalk zegt "Actie of notitie
+    in Tuin" en nieuw komt daarin (het blok klapt open). Per apparaat en per context onthouden (`actieveLijst`); een
+    verwijderde lijst is niet meer actief. Zonder lijst kan niet actief zijn (dat is de standaard).
 11. **Zoeken:** in de context, `#`, en `/` over alle contexten.
 12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
     ook offline (§6, oranje bevestiging).
