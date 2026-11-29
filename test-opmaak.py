@@ -218,6 +218,29 @@ async def main():
           actieDicht(); return res.join(); }''')
         await lctx2.close()
         check('notitieknoppen op de laptop (muis): 24 px hoog, iconen 18 px, 8 px ruimte erboven, 6 px tot het veld, labelregel niet hoger', r == 'true,0,8,6,24,18', r)
+        # Herhalen kiezen (29 nov, als thuis 1352909-006): de uitleg eronder komt in beeld, zonder zelf te scrollen.
+        await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); document.getElementById('midden').scrollTop = 0; }"); await pg.wait_for_timeout(200)
+        await pg.click('#wanneerSoort button[aria-label="Dag"]'); await pg.wait_for_timeout(700)
+        await pg.click('#herhaalSoort button[aria-label="Maand"]'); await pg.wait_for_timeout(800)
+        r = await pg.evaluate('''() => { const u = document.getElementById('herhaalUitleg').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
+          const res = [!!document.getElementById('herhaalUitleg').textContent, u.bottom <= m.bottom + 1, u.top >= m.top]; document.getElementById('actieDicht').click();
+          const k = document.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); return res.join(); }''')
+        check('herhalen kiezen: de uitleg staat in beeld', r == 'true,true,true', r)
+        # Omzetten naar actie (29 nov): Wanneer verschijnt onderaan en komt in beeld (lange notitie duwt het omlaag).
+        r = await pg.evaluate('''async () => { toonScherm('doen');
+          handelen([{ actie: 'nieuw', soort: 'item', id: 'nt001', velden: { naam: 'Lange notitie', soort: 'notitie', notitie: Array.from({ length: 30 }, (_, i) => 'regel ' + i).join('\\n') } }]); afgeleid();
+          actieOpenen('nt001'); await new Promise((x) => setTimeout(x, 100)); document.getElementById('midden').scrollTop = 0;
+          document.getElementById('actieOmzetten').click(); await new Promise((x) => setTimeout(x, 800));
+          const u = document.getElementById('wanneerVeld').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
+          const res = [u.bottom <= m.bottom + 1, u.top >= m.top]; actieDicht(); handelen([{ actie: 'weg', soort: 'item', id: 'nt001' }]); return res.join(); }''')
+        check('omzetten naar actie: Wanneer staat in beeld', r == 'true,true', r)
+        # Lokale backup aanzetten (29 nov): de keuzes eronder komen in beeld.
+        r = await pg.evaluate('''async () => { toonScherm('instellingen'); lokaal.aan = false; tekenLokaal();
+          const sw = document.getElementById('swLokaal'); sw.scrollIntoView({ block: 'end' }); await new Promise((x) => setTimeout(x, 100));
+          sw.click(); await new Promise((x) => setTimeout(x, 800));
+          const u = sw.closest('.blok').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
+          const res = [u.bottom <= m.bottom + 1, u.top >= m.top - 1]; sw.click(); toonScherm('doen'); return res.join(); }''')
+        check('lokale backup aan: de keuzes eronder staan in beeld', r == 'true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

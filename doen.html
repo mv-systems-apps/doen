@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1O88pGckPabABASIQt0CyMJ5aPxVrf1PKqADZaOkHRM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qO0EWX/64h9vDQJYU3URJnQr8fGIAzZNKDzmf0yYdzs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -5340,7 +5340,18 @@ function lijstKiezen() {
 }
 /* De lijsten van een bestand, met de nog niet opgeslagen nieuwe erachter. */
 function alleLijsten(m) { const l = Array.from(m.lijsten.values()); return bd.nieuweLijst && !m.lijsten.has(bd.nieuweLijst.id) ? l.concat([bd.nieuweLijst]) : l; }
-function actieOmzetten() { bd.soort = bd.soort === 'notitie' ? 'actie' : 'notitie'; tekenSoort(); }
+function actieOmzetten() {
+  bd.soort = bd.soort === 'notitie' ? 'actie' : 'notitie'; tekenSoort();
+  /* Een actie geworden: Wanneer verschijnt onderaan; in beeld (29 nov). */
+  if (bd.soort === 'actie') inBeeld($('wanneerVeld'));
+}
+/* Wat na een keuze onder in beeld verschijnt: tot de onderkant ervan scrollen (eerst tekenen, dan dit). Is het hoger
+   dan het scherm, dan de bovenkant. */
+function inBeeld(el) {
+  if (!el || !el.scrollIntoView) return;
+  const m = $('midden').getBoundingClientRect(), r = el.getBoundingClientRect();
+  el.scrollIntoView({ block: r.height > m.height ? 'start' : 'nearest', behavior: 'smooth' });
+}
 function actieOpenen(id) {
   const a = zoekItem(id);
   if (!a) return;
@@ -5479,7 +5490,11 @@ function tekenWanneer() {
     nu.appendChild(k);
   }
   $('herhaalVeld').hidden = !soort;
-  if (soort) segment($('herhaalSoort'), [['', 'Nee']].concat(HERHAAL_BIJ[soort].map((h) => [h, h === 'kwartaal' ? 'Kw.' : h === 'halfjaar' ? '½ jr' : h[0].toUpperCase() + h.slice(1)])), bd.herhaal, (h) => { bd.herhaal = h; tekenWanneer(); });
+  if (soort) segment($('herhaalSoort'), [['', 'Nee']].concat(HERHAAL_BIJ[soort].map((h) => [h, h === 'kwartaal' ? 'Kw.' : h === 'halfjaar' ? '½ jr' : h[0].toUpperCase() + h.slice(1)])), bd.herhaal, (h) => {
+    bd.herhaal = h; tekenWanneer();
+    /* Eerst tekenen, dan de uitleg eronder in beeld (29 nov, als thuis 1352909-006). */
+    const hv = $('herhaalVeld'); if (hv && hv.scrollIntoView) hv.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
   /* De onthouden dag geldt alleen zolang de datum niet zelf veranderd is (zoals bij opslaan). */
   const uitleg = $('herhaalUitleg');
   uitleg.textContent = herhaalTekst(bd.datum, bd.herhaal, bd.oud && bd.datum === bd.oud.datum ? bd.oud.maanddag : 0);
@@ -5721,7 +5736,11 @@ function tekenLokaal() {
   $('lokaalBewaarRij').hidden = !lokaal.mapNaam; // alleen in een eigen map ruimt de app op
   $('lokaalBewaar').querySelector('span').textContent = lokaal.bewaar === 1 ? '1 maand' : lokaal.bewaar + ' maanden';
 }
-$('swLokaal').addEventListener('click', () => { lokaal.aan = !lokaal.aan; if (!lokaal.aan) meldingWeg('m-lokaal'); keuzeBewaren('lokaal'); tekenLokaal(); });
+$('swLokaal').addEventListener('click', () => {
+  lokaal.aan = !lokaal.aan; if (!lokaal.aan) meldingWeg('m-lokaal'); keuzeBewaren('lokaal'); tekenLokaal();
+  /* Aangezet: de keuzes die eronder verschijnen in beeld (29 nov; onderaan Instellingen vielen ze erbuiten). */
+  if (lokaal.aan) inBeeld($('swLokaal').closest('.blok'));
+});
 $('lokaalHerinner').addEventListener('click', () => keuzeLijst({ titel: 'Lokale backup: herinneren',
   secties: [{ opties: Object.keys(LOKAAL_HER_NAAM).map((k) => ({ id: k, naam: LOKAAL_HER_NAAM[k], actief: lokaal.herinner === k })) }],
   kies: (id) => { lokaal.herinner = id; keuzeBewaren('lokaal'); tekenLokaal(); } }));
