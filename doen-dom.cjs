@@ -1715,6 +1715,9 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('andere context: geen actieve lijst daar', w.eval('gekozen') === werk && vak.placeholder === 'Actie of notitie');
     w.eval("kiesContext('" + huis + "')"); await slaap(40);
     controle('terug naar Huis: Tuin nog actief (per context, per apparaat bewaard)', vak.placeholder === 'Actie of notitie in Tuin' && JSON.stringify(await w.eval("kvGet('actieveLijst')")) === JSON.stringify({ [huis]: 'l1111' }));
+    w.eval("gekozen = ''; contextGewisseld(); toonScherm('doen')"); await slaap(40);
+    controle('geen context gekozen, wel contexten: grijze kop "Zonder context" boven de items van doen.json', !!d.querySelector('[data-blok="zonder"] .kopbalk.grijs') && /Zonder context/.test(d.querySelector('[data-blok="zonder"] .kopbalk').textContent));
+    w.eval("kiesContext('" + huis + "')"); await slaap(40);
     w.eval("lijstVerwijderen('l1111')"); await slaap(40);
     controle('actieve lijst verwijderd: niet meer actief', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan'));
     w.close();

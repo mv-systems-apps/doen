@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bDAYN+h8mR4mIIfOay3Z3zzoa68UpXU15C2X3BSM9Aw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TfGjzJRrVkTBIz79LwstKFsBxHThzkWx1avb1cJ8kzo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -5113,7 +5113,9 @@ function tekenDoen() {
       /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */
       if (erin.length || (!z && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, blokVolgorde(erin, vandaag, actief), { lijstId: l.id }]);
     }
-  } else if (rest.length) blokken.push(['zonder', '', blokVolgorde(rest, vandaag, actief)]);
+  /* Geen context gekozen: de items van doen.json. Zonder kop als er geen contexten zijn; anders de grijze kop
+     "Zonder context", zodat je ziet waar je kijkt (29 nov). */
+  } else if (rest.length) blokken.push(model.contexten.size ? ['zonder', 'Zonder context', blokVolgorde(rest, vandaag, actief), { kopKlasse: 'grijs' }] : ['zonder', '', blokVolgorde(rest, vandaag, actief)]);
   for (const b of blokken) if (b[1]) sleutels.push(b[0]);
   if (afgerond.length) sleutels.push('afgerond');
   /* Alles klappen op de eerste kop (niet tijdens zoeken: dan staat alles open). */
