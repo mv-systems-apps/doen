@@ -11,6 +11,8 @@ const { JSDOM } = require('jsdom');
 
 const APP = process.env.APP || path.join(__dirname, 'doen.html');
 const html = fs.readFileSync(APP, 'utf8');
+/* Een nieuwe map kiezen na + (29 nov: + blijft in Mappen): tik op het mapicoon van de regel met die naam. */
+async function kiesMapNaam(w, d, naam) { const id = w.eval('mapLijst()').find((c) => c.naam === naam).id; d.querySelector('#mapLijst .maprij[data-id="' + id + '"] .mapknop').click(); await new Promise((r) => setTimeout(r, 300)); }
 const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 /* Wachten tot elk geopend venster rustig is (geen geplande of lopende ronde), met een
    maximum: sneller dan een vaste tijd, en even betrouwbaar. */
@@ -1191,7 +1193,9 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const vak = d.getElementById('mapTekst');
     vak.value = 'Huis'; vak.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await slaap(50);
     const huis = w.eval("mapLijst().find((c) => c.naam === 'Huis').id");
-    controle('+ maakt de map en kiest hem: Doen, kop "Huis", leeg; meteen een kopie op dit apparaat', !d.getElementById('scherm-doen').hidden && d.getElementById('kopNaam').textContent === 'Huis' && w.eval('gekozen') === huis && !!(await w.eval("kvLees('kopie_" + huis + "')")) && !/Laden/.test(d.getElementById('doenLijst').textContent));
+    controle('+ blijft in Mappen, springt naar de nieuwe regel (oplichten), vak leeg, nog niet gekozen (29 nov)', !d.getElementById('scherm-mappen').hidden && !!d.querySelector('#mapLijst .maprij.oplicht[data-id="' + huis + '"]') && vak.value === '' && w.eval('gekozen') === '');
+    d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .mapknop').click(); await slaap(40);
+    controle('kiezen met het mapicoon: Doen, kop "Huis", leeg; meteen een kopie op dit apparaat', !d.getElementById('scherm-doen').hidden && d.getElementById('kopNaam').textContent === 'Huis' && w.eval('gekozen') === huis && !!(await w.eval("kvLees('kopie_" + huis + "')")) && !/Laden/.test(d.getElementById('doenLijst').textContent));
     await rust(2500);
     const puts = od.verzoeken.filter((v) => /^PUT /.test(v));
     const iBestand = puts.findIndex((v) => v.includes('doen_' + huis + '.json')), iCentraal = puts.findIndex((v) => /approot:\/doen\.json|items\/id-doen\.json/.test(v));
@@ -1209,6 +1213,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       w.eval("kiesMap('" + huis + "')"); await slaap(40); }
     d.getElementById('tab-mappen').click(); await slaap(30);
     vak.value = 'Werk'; vak.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+    await kiesMapNaam(w, d, 'Werk');
     const werk = w.eval('gekozen');
     d.getElementById('tab-mappen').click(); await slaap(30);
     const koppen = () => [...d.querySelectorAll('#mapLijst .kopbalk')].map((k) => k.textContent.trim()).join('|');
@@ -1219,7 +1224,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     vak.value = 'hui'; vak.dispatchEvent(new w.Event('input')); await slaap(20);
     controle('typen filtert (Gevonden)', koppen() === 'Gevonden' && [...d.querySelectorAll('#mapLijst .maprij .nm')].map((x) => x.textContent).join() === 'Huis', koppen());
     vak.value = 'WERK'; vak.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await slaap(50);
-    controle('+ met een naam die al bestaat: kiest die (geen tweede)', w.eval('gekozen') === werk && w.eval('mapLijst().length') === 2);
+    controle('+ met een naam die al bestaat: springt ernaar in Mappen (geen tweede)', !d.getElementById('scherm-mappen').hidden && !!d.querySelector('#mapLijst .maprij.oplicht[data-id="' + werk + '"]') && w.eval('mapLijst().length') === 2);
+    await kiesMapNaam(w, d, 'Werk');
     /* Bewerken: kleur en naam. */
     d.getElementById('tab-mappen').click(); await slaap(30);
     d.querySelector('#mapLijst .maprij[data-id="' + werk + '"] .nm').click(); await slaap(30);
@@ -1235,7 +1241,14 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     d.querySelector('#mapScherm .terug').click(); await slaap(30);
     controle('terug: weer Mappen', d.getElementById('mapScherm').hidden && !d.getElementById('scherm-mappen').hidden);
     const cw = JSON.parse(od.bestanden['doen.json'].tekst).mappen[werk];
-    controle('opslaan: naam en kleur in doen.json; de kop in de kleur van de map', !d.getElementById('keuze') && cw.naam === 'Werk BV' && cw.kleur === 'kobalt' && d.getElementById('kopNaam').textContent === 'Werk BV' && w.document.documentElement.style.getPropertyValue('--kop') === '#1F4FB8', JSON.stringify(cw));
+    controle('opslaan: naam en kleur in doen.json; de kop in de kleur van de map', !d.getElementById('keuze') && cw.naam === 'Werk BV' && cw.kleur === 'kobalt' && d.getElementById('kopNaam').textContent === 'Doen', JSON.stringify(cw));
+    { const kop = () => [d.getElementById('kopNaam').textContent, d.querySelector('#kopMap svg').style.display !== 'none', d.getElementById('kopMap').classList.contains('vast'), w.document.documentElement.style.getPropertyValue('--kop')].join('|');
+      const inMappen = kop();
+      d.getElementById('tab-instellingen').click(); await slaap(30); const inInst = kop();
+      d.getElementById('kopMap').click(); await slaap(30); const blijft = !d.getElementById('scherm-instellingen').hidden;
+      d.getElementById('tab-doen').click(); await slaap(30); const inLijsten = kop();
+      controle('kop (29 nov): Mappen en Instellingen "Doen" zonder pijl (tik doet niets); Lijsten de map met pijl in zijn kleur', inMappen === 'Doen|false|true|#334E68' && inInst === inMappen && blijft && inLijsten === 'Werk BV|true|false|#1F4FB8', inMappen + ' / ' + inInst + ' / ' + inLijsten);
+      d.getElementById('tab-mappen').click(); await slaap(30); }
     /* Favorieten: ster, volgorde. */
     w.eval("favorietWisselen('" + werk + "')"); await slaap(20); w.eval("favorietWisselen('" + huis + "')"); await slaap(20);
     w.eval("kiesMap('" + huis + "')"); d.getElementById('tab-mappen').click(); await slaap(30);
@@ -1331,14 +1344,21 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     const mapStand = d.getElementById('mapTekst');
     d.getElementById('kopMap').click(); await slaap(30);
-    mapStand.value = 'Huis'; mapStand.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+    mapStand.value = 'Huis'; mapStand.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
     const vak = d.getElementById('doenTekst');
     const tik = async (tekst, soort) => { vak.focus(); vak.value = tekst; vak.dispatchEvent(new w.Event('input')); await slaap(10);
       const o = [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === soort); if (o) o.click(); await slaap(30); return o; };
     vak.focus(); vak.value = 'Tuin'; vak.dispatchEvent(new w.Event('input')); await slaap(10);
-    controle('plus-keuze: drie regels (actie, notitie, Lijst: …) met een map', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.dataset.soort + ':' + b.textContent.replace(/\s+/g, ' ').trim()).join('|') === 'actie:+Tuin|notitie:+Tuin|lijst:+Lijst: Tuin',
+    controle('plus-keuze in Lijsten: actie en notitie, geen lijst (29 nov: lijsten maak je in het mapscherm)', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.dataset.soort + ':' + b.textContent.replace(/\s+/g, ' ').trim()).join('|') === 'actie:+Tuin|notitie:+Tuin',
       [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.textContent).join('|'));
-    await tik('Tuin', 'lijst');
+    /* Een lijst maken: in het mapscherm (Mappen, tik op de map). */
+    const nieuweLijst = async (naam) => { d.getElementById('tab-mappen').click(); await slaap(20); w.eval('mapOpenen(gekozen)'); await slaap(20);
+      const mv = d.getElementById('mapTekst'); mv.focus(); mv.value = naam; mv.dispatchEvent(new w.Event('input')); await slaap(10);
+      const o = [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'lijst'); o.click(); await slaap(30);
+      d.getElementById('tab-doen').click(); await slaap(30); };
+    vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur();
+    await nieuweLijst('Tuin');
+    w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.dataset.blok + '=' + (s.querySelector('.kopnaam, .lijstnaam') ? s.querySelector('.kopnaam, .lijstnaam').textContent : '')).join('|');
     const lijstId = w.eval("Array.from(hm().lijsten.keys())[0]");
     controle('nieuwe lijst: leeg blok Tuin; Zonder map staat niet bij een gekozen map (29 nov)', blokken() === 'lijst:' + lijstId + '=Tuin' && !d.querySelector('[data-blok="zonder"]'), blokken());
@@ -1369,7 +1389,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('Afgerond leegmaken: weg, met Ongedaan maken', !d.getElementById('afgerond') && !!d.querySelector('#meldingen .melding'));
     [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await slaap(30);
     controle('Ongedaan maken: Afgerond weer terug', !!d.getElementById('afgerond'));
-    await tik('Klussen', 'lijst');
+    await nieuweLijst('Klussen');
     controle('Lijsten: geen regel met aantallen en Volgorde meer (29 nov)', !d.querySelector('.doenregel') && !d.querySelector('#doenLijst #lijstVolgorde'));
     w.eval('mapOpenen(gekozen)'); await slaap(30);
     const vrijen = () => [...d.querySelectorAll('#mapScherm .maprij .nm')].map((x) => x.textContent).join();
@@ -1410,7 +1430,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     d.getElementById('kopMap').click(); await slaap(30);
-    const mapStand = d.getElementById('mapTekst'); mapStand.value = 'Huis'; mapStand.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+    const mapStand = d.getElementById('mapTekst'); mapStand.value = 'Huis'; mapStand.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
     const v = w.eval('datumTekst(new Date())');
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'i1111', velden: { naam: 'Gras maaien', datum: '" + v + "', herhaal: 'week' } }," +
       "{ actie: 'nieuw', soort: 'item', id: 'i2222', velden: { naam: 'Lamp', klaar: '" + v + "T09:00' } }, { actie: 'nieuw', soort: 'item', id: 'i3333', velden: { naam: 'Maten', soort: 'notitie' } }], gekozen))"); await slaap(30);
@@ -1512,7 +1532,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const od = onedrive('actie;Los\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
-    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval('gekozen'); };
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
     const huis = await maak('Huis'), werk = await maak('Werk');
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'w1111', velden: { naam: 'Bellen' } }], '" + werk + "'))");
     w.eval("kiesMap('" + huis + "')"); await slaap(30);
@@ -1627,7 +1647,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const od = onedrive('actie;Los\nactie;Bellen\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
-    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval('gekozen'); };
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
     const huis = await maak('Huis');
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'i1111', velden: { naam: 'Bellen' } }," +
       "{ actie: 'nieuw', soort: 'item', id: 'i2222', velden: { naam: 'Gras', lijst: 'l1111', notitie: 'kort' } }, { actie: 'nieuw', soort: 'item', id: 'i3333', velden: { naam: 'Lamp', klaar: '2026-11-28T10:00' } }," +
@@ -1700,7 +1720,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     controle('na het starten (aangemeld): de invoerbalk van Lijsten staat er meteen, zonder van tabblad te wisselen', !d.getElementById('scherm-doen').hidden && !d.getElementById('balk-doen').hidden);
-    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval('gekozen'); };
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
     const huis = await maak('Huis');
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }], '" + huis + "'))"); await slaap(30);
     const kop = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk');
@@ -1768,6 +1788,98 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const rijHuis = [...d.querySelectorAll('#mapLijst .maprij')].find((r) => r.querySelector('.nm').textContent === 'Huis');
     controle('tabblad Mappen toont ze, met een gevuld mapicoon in de kleur; Zonder map grijs en leeg', !!rijHuis && rijHuis.querySelector('.mapknop .mapic').getAttribute('fill') === w.eval("KLEUR_HEX.groen")
       && /Werk/.test(d.getElementById('mapLijst').textContent) && d.querySelector('#mapLijst .maprij.zonder .mapic').getAttribute('fill') === 'none' && w.eval('wachtrij.length') === 0 && d.getElementById('tab-mappen').getAttribute('aria-label') === 'Mappen');
+    w.close();
+  }
+
+  /* 5z91. Stap 11: zoeken met "/" in alle mappen. */
+  if (deel('5z91 zoeken in alle mappen')) {
+    const od = onedrive('actie;Bellen tandarts\nactie;Post\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const huis = await maak('Huis');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'h1111', velden: { naam: 'Bellen schilder', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Bellen loodgieter', klaar: '2026-11-28T10:00' } }], '" + huis + "'))"); await rust(2500);
+    const werk = await maak('Werk');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'w1111', velden: { naam: 'Bellen klant' } }, { actie: 'nieuw', soort: 'item', id: 'w2222', velden: { naam: 'Notulen', soort: 'notitie', notitie: 'bellen terug' } }], '" + werk + "'))"); await rust(2500);
+    /* Werk heeft hier geen kopie meer: de eerste "/" haalt hem op. */
+    w.eval("kiesMap('" + huis + "')"); await rust(2000);
+    w.eval("kopieen.delete('" + werk + "'); modellen.delete('" + werk + "')");
+    const vak = d.getElementById('doenTekst'); vak.focus();
+    const typ = async (x) => { vak.value = x; vak.dispatchEvent(new w.Event('input')); await slaap(30); };
+    await typ('/bel'); await rust(4000);
+    const secties = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.querySelector('.kopnaam').textContent + ':' + [...s.querySelectorAll('.zoekrij .nm')].map((x) => x.textContent).join('+')).join(' | ');
+    controle('"/bel": per map, huidige eerst, Zonder map laatst; open voor afgerond; ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder+Bellen loodgieter | Werk:Bellen klant | Zonder map:Bellen tandarts' && !!w.eval("kopieVan('" + werk + "')") && d.getElementById('doenFilters').hidden, secties());
+    controle('grijs eronder de lijst en "afgerond"', [...d.querySelectorAll('.zoekrij')].map((r) => (r.querySelector('.wanneer') || {}).textContent || '').join('|') === 'Tuin|afgerond||', [...d.querySelectorAll('.zoekrij')].map((r) => (r.querySelector('.wanneer') || {}).textContent || '').join('|'));
+    controle('+ is uit met "/"', d.getElementById('doenPlus').classList.contains('uit') && !d.querySelector('#tagLijst .tagoptie.nieuw:not([hidden])'));
+    d.getElementById('doenPlus').click(); await slaap(30);
+    controle('+ doet met "/" niets', w.eval("Array.from(modelVan('" + huis + "').items.values()).length") === 2 && vak.value === '/bel');
+    await typ('/#'); await slaap(10); await typ('/notu'); await slaap(10);
+    controle('notities ook (naam), met blaadje', secties() === 'Werk:Notulen' && !!d.querySelector('.zoekrij .rondje svg'), secties());
+    await typ('/bel');
+    [...d.querySelectorAll('.zoekrij')].find((r) => r.querySelector('.nm').textContent === 'Bellen klant').querySelector('.tekstknop').click(); await slaap(60);
+    controle('tik: naar Werk (gewone lijst, geen zoeken meer), de regel licht op', w.eval('gekozen') === werk && !d.querySelector('.zoekrij') && vak.value === '' && !!d.querySelector('#doenLijst .actierij.oplicht[data-id="w1111"]') && d.getElementById('kopNaam').textContent === 'Werk');
+    w.history.back(); await slaap(150);
+    controle('terug: weer het zoeken met "/bel"', vak.value === '/bel' && !!d.querySelector('.zoekrij'), vak.value);
+    w.eval("kiesMap('" + huis + "')"); await slaap(30);
+    Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
+    w.eval("kopieen.delete('" + werk + "'); modellen.delete('" + werk + "'); alleZoekKlaar()"); await typ('x'); await typ('/bel');
+    controle('offline, zonder kopie: "1 map niet doorzocht"', /1 map niet doorzocht/.test(d.getElementById('doenLijst').textContent) && !/Bellen klant/.test(d.getElementById('doenLijst').textContent));
+    Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
+    await typ('');
+    controle('weer gewoon typen: geen zoekregels, filters terug', !d.querySelector('.zoekrij') && !d.getElementById('doenFilters').hidden);
+    w.close();
+  }
+
+  /* 5z92. Het mapscherm met invoerbalk (29 nov, zoals een winkel in thuis); kop "Doen"; linkteken. */
+  if (deel('5z92 mapscherm: zoeken en toevoegen, kop, link')) {
+    const od = onedrive('actie;Los\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const huis = await maak('Huis');
+    const werk = await maak('Werk');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'item', id: 'h1111', velden: { naam: 'Kraan', lijst: 'l2222', link: 'https://example.org' } }, { actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Kruiden', soort: 'notitie', lijst: 'l1111' } }], '" + huis + "'))");
+    w.eval("handelen([{ actie: 'zet', soort: 'map', b: '', id: '" + huis + "', veld: 'link', oud: '', nieuw: 'https://example.org/huis' }, { actie: 'zet', soort: 'map', b: '', id: '" + huis + "', veld: 'notitie', oud: '', nieuw: 'Sleutel bij buren' }])"); await rust(2500);
+    w.eval("actieveLijsten['" + huis + "'] = 'l1111'");
+    const v = d.getElementById('mapTekst');
+    d.getElementById('tab-mappen').click(); await slaap(30);
+    controle('Mappen: placeholder Map; linkteken achter de naam van Huis', v.placeholder === 'Map' && !!d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .nm .heeftlink') && !d.querySelector('#mapLijst .maprij[data-id="' + werk + '"] .heeftlink'));
+    d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .nm').click(); await slaap(30);
+    controle('mapscherm (Huis, niet gekozen): balk blijft, placeholder "Lijst, actie of notitie"; notitie en link onder de kop', !d.getElementById('balk-mappen').hidden && v.placeholder === 'Lijst, actie of notitie' && w.eval('gekozen') === werk
+      && /Sleutel bij buren/.test(d.querySelector('#mapScherm .kopnotitie').textContent) && !!d.querySelector('#mapScherm .kopnotitie .link'));
+    const typ = async (x) => { v.focus(); v.value = x; v.dispatchEvent(new w.Event('input')); await slaap(20); };
+    const lijsten = () => [...d.querySelectorAll('#mapScherm .maprij .nm')].map((x) => x.textContent).join();
+    const treffers = () => [...d.querySelectorAll('#mapTreffers .zoekrij .nm')].map((x) => x.textContent).join();
+    await typ('kr');
+    controle('typen: lijsten zonder treffer weg, daaronder "Acties en notities" (naam), met linkteken', !/Lijsten/.test(d.getElementById('mapScherm').textContent.replace('Lijst, actie', '')) && treffers() === 'Kraan,Kruiden' && !!d.querySelector('#mapTreffers .zoekrij[data-id="h1111"] .heeftlink'), lijsten() + ' / ' + treffers());
+    await typ('tu');
+    controle('typen: passende lijst blijft (geen grepen), geen treffers', lijsten() === 'Tuin' && !d.getElementById('mapTreffers') && !d.getElementById('lijstVolgorde'), lijsten());
+    await typ('xyz');
+    controle('niets: "Niets gevonden"', /Niets gevonden/.test(d.getElementById('mapScherm').textContent));
+    await typ('Schuur');
+    controle('+ keuze: actie, notitie en Lijst', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.dataset.soort).join() === 'actie,notitie,lijst');
+    [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'lijst').click(); await slaap(30);
+    controle('Lijst: in Huis (niet in de gekozen map), vak leeg, de lijst licht op', w.eval("Array.from(modelVan('" + huis + "').lijsten.values()).map((l) => l.naam).join()") === 'Tuin,Klussen,Schuur' && !w.eval("Array.from(modelVan('" + werk + "').lijsten.values()).length") && v.value === '' && !!d.querySelector('#mapScherm .maprij.oplicht'));
+    await typ('Lamp vervangen');
+    v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
+    const lamp = w.eval("JSON.stringify(Array.from(modelVan('" + huis + "').items.values()).filter((x) => x.naam === 'Lamp vervangen').map((x) => [x.soort || 'actie', x.lijst]))");
+    controle('Enter: actie in Huis, in de actieve lijst van Huis; de tekst blijft, de treffer licht op', lamp === '[["actie","l1111"]]' && v.value === 'Lamp vervangen' && !!d.querySelector('#mapTreffers .zoekrij.oplicht'), lamp);
+    d.getElementById('mapPlus').click(); await slaap(30);
+    v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
+    controle('nog eens + en Enter: geen tweede', w.eval("Array.from(modelVan('" + huis + "').items.values()).filter((x) => x.naam === 'Lamp vervangen').length") === 1);
+    await typ('Maten');
+    [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'notitie').click(); await slaap(30);
+    controle('notitie: in Huis', w.eval("Array.from(modelVan('" + huis + "').items.values()).some((x) => x.naam === 'Maten' && x.soort === 'notitie')"));
+    await typ('kraan');
+    d.querySelector('#mapTreffers .zoekrij[data-id="h1111"] .tekstknop').click(); await slaap(40);
+    controle('tik op een treffer: Lijsten in Huis, de regel licht op, kop Huis', !d.getElementById('scherm-doen').hidden && w.eval('gekozen') === huis && d.getElementById('kopNaam').textContent === 'Huis' && !!d.querySelector('#doenLijst .actierij.oplicht[data-id="h1111"]'));
+    w.history.back(); await slaap(150);
+    controle('terug: weer het mapscherm met "kraan"', !d.getElementById('mapScherm').hidden && v.value === 'kraan' && treffers() === 'Kraan');
+    d.querySelector('#mapScherm .terug').click(); await slaap(30);
+    controle('terug uit het mapscherm: Mappen, placeholder Map, vak leeg', !d.getElementById('scherm-mappen').hidden && d.getElementById('mapScherm').hidden && v.placeholder === 'Map' && v.value === '');
+    await typ('Werk');
+    d.getElementById('mapPlus').click(); await slaap(30);
+    controle('Mappen + bestaande naam: blijft in Mappen, regel licht op (niet kiezen)', !d.getElementById('scherm-mappen').hidden && !!d.querySelector('#mapLijst .maprij.oplicht[data-id="' + werk + '"]'));
     w.close();
   }
 

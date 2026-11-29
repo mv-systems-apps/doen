@@ -1,9 +1,10 @@
 """Service worker: een optioneel bestand dat bij de installatie niet binnenkomt, wordt
 overgenomen uit de nieuwste vorige eigen cache, op nummer gesorteerd (review doen,
-24-11-2026). Drie oude caches, in de volgorde v20, v11, v12 aangemaakt (zo zegt de volgorde
+24-11-2026). Drie oude caches, in de volgorde v900, v811, v812 aangemaakt (zo zegt de volgorde
 van caches.keys() niets), elk met een eigen icon.svg; het icoon komt bij de installatie
-niet binnen. Daarna moet de nieuwe cache het icoon uit v20 hebben. Met de fout uit doen
-(slice één teken te ver) wordt v20 als 0 gelezen, v11 als 1 en v12 als 2, en komt het uit v12. Ook een cache van een
+niet binnen. Daarna moet de nieuwe cache het icoon uit v900 hebben. Met de fout uit doen
+(slice één teken te ver) wordt v900 als 0 gelezen, v811 als 11 en v812 als 12, en komt het uit v812. De nummers
+liggen ver boven CACHE_VERSION, zodat ze nooit met de nieuwe cache samenvallen (29-11-2026: v20 viel samen). Ook een cache van een
 andere app met een hoger nummer mag niet meetellen.
 
   python3 test-sw-vorige-cache.py            (vanuit de map van de app)
@@ -42,7 +43,7 @@ async def main():
         await pg.goto(BASIS + 'manifest.json')   # een pagina van dezelfde origin, zonder de app (die registreert zelf)
         await pg.evaluate("""async ([basis, voor]) => {
           const adres = basis + 'icon.svg';
-          for (const [naam, inhoud] of [[voor + '20', 'v20'], [voor + '11', 'v11'], [voor + '12', 'v12'], ['andere-app-v99', 'ander']]) {
+          for (const [naam, inhoud] of [[voor + '900', 'v900'], [voor + '811', 'v811'], [voor + '812', 'v812'], ['andere-app-v999', 'ander']]) {
             const c = await caches.open(naam); await c.put(adres, new Response(inhoud)); }
         }""", [BASIS, VOOR])
         res = await pg.evaluate("""async ([sw, nieuw]) => {
@@ -53,7 +54,7 @@ async def main():
           return [w.state, await caches.keys(), r ? await r.text() : null];
         }""", [SW, NIEUW])
         check('de installatie slaagt zonder het icoon', res[0] in ('installed', 'activated', 'activating'), True)
-        check('de nieuwe cache heeft het icoon uit de nieuwste vorige eigen cache (v20)', res[2], 'v20')
+        check('de nieuwe cache heeft het icoon uit de nieuwste vorige eigen cache (v900)', res[2], 'v900')
         await b.close()
     srv.shutdown()
     print("\n" + ("GEEN FOUTEN" if not fouten else f"{len(fouten)} FOUT(EN): " + ', '.join(fouten)))

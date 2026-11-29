@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere tabbladen tegelijk. Gegevens in de eigen OneDrive.
 
-Status (29-11-2026): ontwerp en mockups besloten (vragen 1–14, mockup-punten 1–13); nog niets gebouwd.
+Status (29-11-2026): ontwerp en mockups besloten (vragen 1–14, mockup-punten 1–13); in opbouw, stap 11 gedaan (§12).
 Mockups: canvas "Doen — mockups". Gekloond van thuis (versie 1352906-007); waar dit
 document niets zegt, geldt `thuis/ontwerp.md` zoals gebouwd. Volgt `apps-basis/conventies.md`, behalve waar §9
 een bewuste afwijking noemt. De besluiten uit de ontwerpvragen staan in de tekst en samen in §10.
@@ -442,7 +442,22 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     De app opent altijd op Lijsten. Verder: alles klappen met het icoon van thuis (pijlen naar elkaar toe / uit
     elkaar), het vergrootglas in de invoerbalk van Mappen, het aftelbalkje leisteen (#9FB3C8, de laatste paarse
     kleuren weg) en punaise, ster en kruisje 4 px uit elkaar.
-11. **Zoeken:** in de map, `#`, en `/` over alle mappen.
+11. **Zoeken — gedaan 29 nov** (versie 1352909-018): in de map en `#` zoals in thuis; `/` zoekt in alle mappen.
+    Per map een kop (huidige eerst, dan favorieten, de rest, Zonder map laatst), daaronder de treffers op naam en
+    notitie, open vóór afgerond, met grijs de lijst en "afgerond". Mappen die hier nog niet staan, haalt de app
+    meteen op (een ronde met alleen die bestanden); offline: "n mappen niet doorzocht". Per 50 een knop Meer.
+    Een tik opent de map en licht de regel op; terug brengt het zoeken terug. + en Enter maken bij `#` of `/` niets aan.
+    Verder: onder de filters 12 px (net als tussen de blokken) en Afgerond leegmaken als prullenbak in leisteen op een
+    knop zoals de inklapknop.
+11b. **Mapscherm als een winkel in thuis — gedaan 29 nov** (versie 1352909-018): Mappen heeft de balk "Map"; een
+    nieuwe map (of een bestaande naam) blijft in Mappen en de regel licht op (kiezen met het mapicoon). Het mapscherm
+    houdt de balk, nu "Lijst, actie of notitie": typen filtert de lijsten (geen passende lijst: het blok weg) en
+    toont daaronder "Acties en notities" van die map; niets: "Niets gevonden". + of de keuze erboven maakt een lijst,
+    actie of notitie in díe map (actie en notitie in de actieve lijst van die map); de tekst blijft staan zodat de
+    nieuwe treffer oplicht. Een treffer opent Lijsten in die map; terug brengt het mapscherm met de zoektekst.
+    In Lijsten maakt + geen lijst meer. Notitie en link van de map staan onder de kop van het mapscherm.
+    De kop van de app: op Lijsten de map met pijl, op Mappen en Instellingen "Doen" (zonder pijl, tik doet niets).
+    Linkteken achter de naam ook bij mappen en treffers; punaise en ster in de lijst 24 px (zoals thuis).
 12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
     ook offline (§6, oranje bevestiging).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor

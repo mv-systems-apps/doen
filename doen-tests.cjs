@@ -525,8 +525,9 @@ controle('doen-filters: Nu (te laat + deze week), Later (daarna), Ooit (zonder p
   '2026-10+2026-11-22 / 2026-11-30+2026-12+2026-K4+2027 / - / 2026-10+2026-11-22+2026-11-30+2026-12+2026-K4+2027+- | ' +
   '2026-08-09+2026-K2+2025+2026-W31 / 2026-08 /  | true,false,false'));
 controle('periode: andere soort kiezen houdt de plek; teksten kort en lang', () => gelijk([K.naarSoort('2026-11-27', 'kwartaal', '2026-11-21'), K.naarSoort('', 'maand', '2026-11-21'), K.naarSoort('2026-K2', 'dag', '2026-11-21'),
-  K.periodeTekst('2026-11-27', '2026-11-21'), K.periodeTekst('2027-01-05', '2026-11-21'), K.periodeTekst('2026-12', '2026-11-21'), K.periodeTekst('2026-K4', '2026-11-21'), K.periodeTekst('2026-11-27', '2026-11-21', true)].join('|'),
-  '2026-K4|2026-11|2026-04-01|vr 27 nov|di 5 jan 2027|december|kwartaal 4|vr 27 november'));
+  K.periodeTekst('2026-11-27', '2026-11-21'), K.periodeTekst('2027-01-05', '2026-11-21'), K.periodeTekst('2026-12', '2026-11-21'), K.periodeTekst('2026-K4', '2026-11-21'), K.periodeTekst('2026-11-27', '2026-11-21', true),
+  K.periodeTekst('2026-12', '2026-11-21', true), K.periodeTekst('2026-K4', '2026-11-21', true), K.periodeTekst('2027-K1', '2026-11-21')].join('|'),
+  '2026-K4|2026-11|2026-04-01|vr 27 nov|di 5 jan 2027|dec|Q4|vr 27 november|december|kwartaal 4|Q1 2027'));
 controle('items: open = nooit afgerond of herhalend; ongeldige herhaling bij een periode telt niet; onveilige link niet', () => {
   const al = K.actieLijst(lees({ items: { a1111: { naam: 'Vuilnis', datum: '2026-11-27', herhaal: 'week', klaar: '2026-11-20T08:00' }, a2222: { naam: 'Lamp', klaar: '2026-11-20T08:00' },
     a3333: { naam: 'Filter', datum: '2026-12', herhaal: 'week', link: 'javascript:x' } } }));

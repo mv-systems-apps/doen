@@ -8,9 +8,9 @@ De gedeelde afspraken voor alle apps staan in de repo
 Het ontwerp van deze app staat in `ontwerp.md` (met het bouwplan in §12).
 
 Stand (29 november 2026): in opbouw. Stap 1 (aanmelden met de app-map, schrijven met If-Match) is beproefd;
-stappen 2 t/m 9 zijn gedaan: opslag in de eigen app-map, een bestand per map, het tabblad Mappen, het tabblad
-Lijsten (lijsten, notities, Afgerond) en het bewerkscherm met Lijst-veld en omzetten. Verplaatsen tussen mappen,
-zoeken over alle mappen en backups per bestand volgen (bouwplan §12 in ontwerp.md).
+stappen 2 t/m 11 zijn gedaan: opslag in de eigen app-map, een bestand per map, het tabblad Mappen, het tabblad
+Lijsten (lijsten, notities, Afgerond), het bewerkscherm met Lijst-veld en omzetten, verplaatsen tussen mappen,
+mappen verwijderen, zoeken over alle mappen (`/`) en het mapscherm met zoeken en toevoegen. Backups per bestand volgen (bouwplan §12 in ontwerp.md).
 
 Tests (overgenomen van thuis, omgezet naar acties):
 - `node doen-tests.cjs` — kern (bestand, samenvoegen) en opbouw

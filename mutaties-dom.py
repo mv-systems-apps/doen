@@ -29,6 +29,23 @@ M = [
  ("actieve lijst: verwijderde lijst blijft actief", "return id && m && m.lijsten.has(id) ? m.lijsten.get(id) : null; }", "return id && m ? m.lijsten.get(id) || { id, naam: '?' } : null; }"),
  ("mapscherm blijft open bij een ander tabblad", "  if (cs.id) mapSluiten();\n", ""),
  ("mapscherm: bolletje opent in plaats van kiezen", "  if (e.target.closest('.mapknop')) kiesMap(r.dataset.id);", "  if (false) kiesMap(r.dataset.id);"),
+ ("zoeken: afgeronde voor open", "    secties.push([b, m, open.concat(af)]);", "    secties.push([b, m, af.concat(open)]);"),
+ ("zoeken: ontbrekende mappen niet ophalen", "    for (const b of model.mappen.keys()) sync.zoek.add(b);", ""),
+ ("zoeken: + doet ook met /", "  if (naam[0] === '#' || naam[0] === '/') { inp.blur(); return; }", "  if (naam[0] === '#') { inp.blur(); return; }"),
+ ("zoeken: terug niet naar het zoeken", "v.value = q; v.dispatchEvent(new Event('input')); return true; });", "return true; });"),
+ ("kop: Mappen toont de map", "  $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Zonder map' : 'Doen';", "  $('kopNaam').textContent = huidigeMap() ? huidigeMap().naam : 'Doen';"),
+ ("kop niet bijgewerkt bij tabwissel", "  $('balk-doen').hidden = naam !== 'doen';\n  kopTekenen();\n", "  $('balk-doen').hidden = naam !== 'doen';\n"),
+ ("nieuwe map kiest en gaat naar Lijsten", "  handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);\n  mapAanwijzen(id);", "  handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);\n  kiesMap(id);"),
+ ("mapscherm zonder balk", "  deelOpen($('mapScherm'), 'balk-mappen');", "  deelOpen($('mapScherm'), '');"),
+ ("mapscherm: lijsten niet gefilterd", "  const zicht = Array.from(m.lijsten.values()).filter((l) => !z || zoekVorm(l.naam).indexOf(z) !== -1);", "  const zicht = Array.from(m.lijsten.values());"),
+ ("mapscherm: geen treffers", "  const treffers = z && q[0] !== '#' && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;", "  const treffers = false;"),
+ ("mapscherm: actie in de gekozen map", "    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, al ? { lijst: al } : {}, aangemaakt()) }], b));", "    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, al ? { lijst: al } : {}, aangemaakt()) }], gekozen));"),
+ ("mapscherm: geen actieve lijst", "    const al = actieveLijsten[b] && m.lijsten.has(actieveLijsten[b]) ? actieveLijsten[b] : '';", "    const al = '';"),
+ ("mapscherm: placeholder blijft Map", "  const v = $('mapTekst'); vakLeeg(v); v.blur(); mapBalk('Lijst, actie of notitie');", "  const v = $('mapTekst'); vakLeeg(v); v.blur();"),
+ ("Lijsten biedt weer Lijst aan", "plusKeuze('doenTekst', () => ['actie', 'notitie'],", "plusKeuze('doenTekst', () => ['actie', 'notitie', 'lijst'],"),
+ ("geen linkteken bij een map", "  if (c.link) r.querySelector('.nm').appendChild(heeftLink());", ""),
+ ("geen notitie onder de mapkop", "  if (c.notitie || c.link) { const n = document.createElement('div');", "  if (false) { const n = document.createElement('div');"),
+ ("terug uit treffer niet naar het mapscherm", "  alleZoek.laag = laagOpen(() => { alleZoek.laag = null; if (terug) { terug(); return true; }", "  alleZoek.laag = laagOpen(() => { alleZoek.laag = null;"),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
@@ -39,7 +56,7 @@ slecht = 0
 for naam, a, b in M:
     if a not in t: print(naam, ': grijpt niet aan'); slecht += 1; continue
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z84,5z85,5z86,5z87,5z88', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
     rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     print(naam, ':', len(rood), 'rood'); slecht += 0 if rood else 1
 sys.exit(1 if slecht else 0)

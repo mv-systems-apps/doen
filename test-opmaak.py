@@ -269,6 +269,16 @@ async def main():
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
           const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)); sluitKeuze(); return a.join() + '|' + b.join(); }''')
         check('punaise, ster en kruisje 4 px uit elkaar (bewerkscherm en leesvenster)', r == '4,4|4,4', r)
+        # Witruimte onder de filters (29 nov): 12 px, net als tussen de blokken.
+        r = await pg.evaluate('''async () => { toonScherm('doen'); tekenDoen(); await new Promise((x) => setTimeout(x, 50));
+          const f = $('doenFilters').getBoundingClientRect(), l = $('doenLijst'); const k = [...l.children].map((e) => e.getBoundingClientRect());
+          return Math.round(k[0].top - f.bottom) + '|' + (k.length > 1 ? Math.round(k[1].top - k[0].bottom) : 12); }''')
+        check('onder de filters 12 px, gelijk aan tussen de blokken', r == '12|12', r)
+        # Afgerond leegmaken (29 nov): prullenbak in leisteen op een knop als de inklapknop.
+        r = await pg.evaluate('''() => { const k = $('afgerondLegen'); if (!k) return 'geen knop'; const r = k.getBoundingClientRect(), c = getComputedStyle(k);
+          const a = $('allesKlappen'); const ca = a ? getComputedStyle(a).backgroundColor : c.backgroundColor;
+          return Math.round(r.width) + 'x' + Math.round(r.height) + '|' + (c.backgroundColor === ca && c.backgroundColor !== 'rgba(0, 0, 0, 0)') + '|' + k.querySelector('svg').getAttribute('stroke'); }''')
+        check('afgerond leegmaken: 36x36 knop als de inklapknop, prullenbak leisteen', r == '36x36|true|#334E68', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
