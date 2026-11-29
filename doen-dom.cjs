@@ -1723,7 +1723,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.close();
   }
 
-  /* 5z89. Volgende week erbij vanaf (29 nov, per apparaat). */
+  /* 5z89. Volgende week vanaf (29 nov, per apparaat). */
   if (deel('5z89 volgende week erbij vanaf')) {
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500); const d = w.document;
@@ -1732,7 +1732,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const nu = () => w.eval("inDoenFilter('" + over7 + "', 'nu', datumTekst(new Date()), '')");
     d.getElementById('tab-instellingen').click(); await slaap(30);
     const knop = d.getElementById('volgendeWeek');
-    controle('Instellingen, blok Lijsten: "Volgende week erbij vanaf" met n.v.t.', d.getElementById('volgendeWeekLabel').textContent === 'Volgende week erbij vanaf' && knop.textContent.trim() === 'n.v.t.' && !nu());
+    controle('Instellingen, blok Lijsten: "Volgende week vanaf" met n.v.t.', d.getElementById('volgendeWeekLabel').textContent === 'Volgende week vanaf' && knop.textContent.trim() === 'n.v.t.' && !nu());
     knop.click(); await slaap(20);
     const opties = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()).join();
     controle('keuzepaneel: n.v.t. en maandag t/m zondag', opties === 'n.v.t.,Maandag,Dinsdag,Woensdag,Donderdag,Vrijdag,Zaterdag,Zondag', opties);
