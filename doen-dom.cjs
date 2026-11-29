@@ -201,7 +201,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       && [...dC.querySelectorAll('#wanneerSoort button')].map((b) => b.textContent).join() === 'n.v.t.,Dag,Wk,Mnd,Kw.,Jr' && dC.querySelector('#wanneerSoort [aria-checked="true"]').textContent === 'n.v.t.' && dC.getElementById('herhaalVeld').hidden);
     [...dC.querySelectorAll('#wanneerSoort button')][1].click(); await slaap(10);
     const vandaag = wC.eval('datumTekst(new Date())');
-    controle('doen: Dag kiezen begint bij vandaag, herhalen verschijnt met Nee/Week/Maand/Kwartaal/Jaar', !dC.getElementById('herhaalVeld').hidden && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Nee,Wk,Mnd,Kw.,Jr'
+    controle('doen: Dag kiezen begint bij vandaag, herhalen verschijnt met Nee/Week/Maand/Kwartaal/Half jaar/Jaar', !dC.getElementById('herhaalVeld').hidden && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Nee,Wk,Mnd,Kw.,½ jr,Jr'
       && dC.querySelector('.blader label').textContent === 'vandaag, ' + wC.eval("periodeTekst(datumTekst(new Date()), datumTekst(new Date()), true)"), dC.querySelector('.blader label').textContent);
     dC.querySelectorAll('.blader button')[0].click(); await slaap(10);
     [...dC.querySelectorAll('#herhaalSoort button')][1].click(); await slaap(10);
@@ -1563,6 +1563,37 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("kiesContext('" + huis + "')"); await rust(3000); w.eval("kiesContext('" + werk + "')"); await rust(3000); await rust(3000);
     controle('dubbele id: weg uit het bestand met de oudste (Huis), blijft in Werk; in het logboek', !inBestand(huis, 'w1111') && inBestand(werk, 'w1111') && /Bellen oud: stond in/.test(JSON.stringify(await w.eval("kvGet('logboek')"))),
       [inBestand(huis, 'w1111'), inBestand(werk, 'w1111')].join());
+    w.close();
+  }
+
+  /* 5z86. Herhalen elk half jaar (29 nov, als thuis 1352909-005). */
+  if (deel('5z86 herhalen elk half jaar')) {
+    const od = onedrive('actie;Filter vervangen;datum=2027-03-05\nactie;Dakgoot;datum=2027-03\nactie;Week;datum=2027-W10\nactie;Jaar;datum=2027\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const id = (n) => w.eval("acties.find((a) => a.naam === '" + n + "').id");
+    const knoppen = () => [...d.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join();
+    w.eval("actieOpenen('" + id('Filter vervangen') + "')"); await slaap(30);
+    controle('dag: knoppen Nee, Wk, Mnd, Kw., ½ jr, Jr', knoppen() === 'Nee,Wk,Mnd,Kw.,½ jr,Jr', knoppen());
+    const hj = [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === '½ jr');
+    controle('½ jr: aria-label "Half jaar", icoon een rondje met de rechterhelft gevuld', hj.getAttribute('aria-label') === 'Half jaar' && !!hj.querySelector('path[d="M12 3.5a8.5 8.5 0 0 1 0 17z"]') && !!hj.querySelector('circle[r="8.5"]'));
+    hj.click(); await slaap(20);
+    controle('gekozen: uitleg "Elk half jaar: 5 mrt en 5 sep"', d.getElementById('herhaalUitleg').textContent === 'Elk half jaar: 5 mrt en 5 sep', d.getElementById('herhaalUitleg').textContent);
+    d.getElementById('actieOpslaan').click(); await slaap(40);
+    const rij = [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === 'Filter vervangen');
+    controle('in de lijst: "half jaar" achter het herhaalicoon (niet "halfjaar")', /half jaar$/.test(rij.querySelector('.wanneer').textContent) && !/halfjaar/.test(rij.textContent), rij.querySelector('.wanneer').textContent);
+    await rust(2500);
+    controle('in het bestand: herhaal=halfjaar', /^actie;Filter vervangen;datum=2027-03-05;herhaal=halfjaar/m.test(R(od.bestanden['doen.json'].tekst)), R(od.bestanden['doen.json'].tekst));
+    w.eval("actieOpenen('" + id('Dakgoot') + "')"); await slaap(30);
+    controle('maand: Nee, Mnd, Kw., ½ jr, Jr', knoppen() === 'Nee,Mnd,Kw.,½ jr,Jr', knoppen());
+    [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === '½ jr').click(); await slaap(20);
+    controle('maand: "Elk half jaar: maart en september"', d.getElementById('herhaalUitleg').textContent === 'Elk half jaar: maart en september', d.getElementById('herhaalUitleg').textContent);
+    d.getElementById('actieDicht').click(); await slaap(20); [...d.getElementById('keuze').querySelectorAll('.knop')][0].click(); await slaap(20);
+    w.eval("actieOpenen('" + id('Week') + "')"); await slaap(30);
+    const wk = knoppen(); d.getElementById('actieDicht').click(); await slaap(20);
+    w.eval("actieOpenen('" + id('Jaar') + "')"); await slaap(30);
+    const jr = knoppen(); d.getElementById('actieDicht').click(); await slaap(20);
+    controle('week en jaar: geen ½ jr', wk === 'Nee,Wk' && jr === 'Nee,Jr', wk + ' / ' + jr);
+    controle('botsingsmelding: "elk kwartaal", "elk half jaar"', w.eval("waardeTekst('herhaal', 'kwartaal') + '|' + waardeTekst('herhaal', 'halfjaar')") === 'elk kwartaal|elk half jaar');
     w.close();
   }
 

@@ -93,6 +93,10 @@ MUTATIES = [
   ("stap 10: vertrek ook na later ontvangen", "  if (r.ontv && t && r.ontv > t) return { status: 'vervallen', reden: 'later-ontvangen' };", ""),
   ("stap 10: dubbel ook bij gelijke ontv", "    if (winnaars.length !== 1) continue;", ""),
   ("stap 10: dubbel: nieuwste weg", "(y[1] > x ? y[1] : x), '')", "(y[1] < x || !x ? y[1] : x), '')"),
+  ("half jaar verschuift als een kwartaal", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 6 : 12);", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 3 : 12);"),
+  ("half jaar: kwartaal schuift 1 in plaats van 2", "n * (stap === 'jaar' ? 4 : stap === 'halfjaar' ? 2 : 1)", "n * (stap === 'jaar' ? 4 : 1)"),
+  ("half jaar ook bij een week", "week: ['week'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar']", "week: ['week', 'halfjaar'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar']"),
+  ("elke kwartaal", "kwartaal: 'elk kwartaal', halfjaar", "kwartaal: 'elke kwartaal', halfjaar"),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

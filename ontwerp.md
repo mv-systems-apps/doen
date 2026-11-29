@@ -226,6 +226,12 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
 
 ### 5.4 Bewerkscherm (item)
 - Als de actie-editor van thuis: Naam, Notitie, Link, Wanneer, Herhalen, punaise/ster in de kop.
+- Herhalen elk half jaar (29 nov, als thuis 1352909-005): knop "½ jr" (aria "Half jaar", rondje met de rechterhelft
+  gevuld) tussen Kw. en Jr, bij een dag, maand of kwartaal (niet bij week of jaar). Een dag schuift 6 maanden (zelfde
+  dag-regel als maand), een maand 6 maanden, een kwartaal 2. Tekst "Elk half jaar: 5 mrt en 5 sep" / "maart en
+  september" / "kwartaal 1 en 3"; in de lijst "half jaar". De woorden staan op één plek (`herhaalWoord`: lijst, CSV,
+  botsingsmelding, herhaaltekst; "elk kwartaal", niet "elke kwartaal"). Een oudere Doen toont zo'n actie als niet
+  herhalend; het veld blijft in het bestand.
 - Erbij: soort wisselen met een icoonknop onderaan naast de prullenbak (besloten 29 nov; zelden nodig, kost geen regel):
   het icoon van de andere soort, "Omzetten naar notitie" / "Omzetten naar actie"; de kop zegt de huidige soort; bij
   Notitie verdwijnen Wanneer en Herhalen en heet het naamveld "Naam", Context

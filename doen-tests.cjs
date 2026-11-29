@@ -138,7 +138,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugAfgerond, dubbeleIds };', ctx);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugAfgerond, dubbeleIds, herhaalWoord, HERHAAL_BIJ };', ctx);
   return ctx.__k;
 }
 const K = kern();
@@ -616,6 +616,27 @@ controle('stap 8: volgorde blijft na schrijven en lezen', () => bouwTest(
     const terug = k.leesBestand(k.schrijfBestand(m)).model;
     return gelijk(Array.from(terug.lijsten.keys()).join(), 'l2222,l1111');
   }));
+
+/* ---------- herhalen elk half jaar (29 nov, als thuis 1352909-005) ---------- */
+controle('half jaar: verschuiven bij dag (zelfde dag-regel als maand: 31 aug → 28 feb), maand en kwartaal', () => gelijk([
+  K.volgendeKeer('2026-03-05', 'halfjaar', '2026-03-06'), K.volgendeKeer('2026-08-31', 'halfjaar', '2026-09-01', 31), K.volgendeKeer('2027-02-28', 'halfjaar', '2027-03-01', 31),
+  K.volgendeKeer('2026-03', 'halfjaar', '2026-04-01'), K.volgendeKeer('2026-K4', 'halfjaar', '2027-01-01'), K.volgendeKeer('2026-K1', 'halfjaar', '2026-04-01')].join(),
+  '2026-09-05,2027-02-28,2027-08-31,2026-09,2027-K2,2026-K3'));
+controle('half jaar: tekst bij dag, maand en kwartaal; niet bij week en jaar', () => gelijk([K.herhaalTekst('2026-03-05', 'halfjaar'), K.herhaalTekst('2026-03', 'halfjaar'),
+  K.herhaalTekst('2026-K3', 'halfjaar'), K.herhaalTekst('2026-K2', 'halfjaar'), K.herhaalTekst('2026-W10', 'halfjaar'), K.herhaalTekst('2026', 'halfjaar')].join(' | '),
+  'Elk half jaar: 5 mrt en 5 sep | Elk half jaar: maart en september | Elk half jaar: kwartaal 1 en 3 | Elk half jaar: kwartaal 2 en 4 |  | '));
+controle('half jaar: schema accepteert halfjaar; bij een week of jaar telt het niet (actie niet herhalend)', () => {
+  const k = kern(), m = lees({ items: { a1111: { naam: 'Filter', datum: '2026-03-05' }, a2222: { naam: 'Week', datum: '2026-W10' }, a3333: { naam: 'Jaar', datum: '2026' } } });
+  const z = ['a1111', 'a2222', 'a3333'].map((id) => k.pasToe(m, H({ actie: 'zet', soort: 'item', id, veld: 'herhaal', oud: '', nieuw: 'halfjaar' })).status);
+  const z2 = k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a1111', veld: 'herhaal', oud: 'halfjaar', nieuw: 'tweejaar' })).status;
+  const L = k.actieLijst(m), her = (n) => L.find((a) => a.naam === n).herhaal;
+  return gelijk([z.join(), z2, her('Filter'), her('Week') || '-', her('Jaar') || '-', K.HERHAAL_BIJ.week.join(), K.HERHAAL_BIJ.jaar.join()].join('|'), 'ok,ok,ok|vervallen|halfjaar|-|-|week|jaar');
+});
+controle('herhaalWoord op één plek: elk kwartaal (niet "elke kwartaal"), elk half jaar; CSV gebruikt het', () => {
+  const m = VB_CSV(); m.items.get('act01').herhaal = 'kwartaal';
+  const t = K.backupCsv(m);
+  return gelijk(['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'].map(K.herhaalWoord).join(',') + '|' + /\nActie;Schilder bellen;elk kwartaal;/.test(t), 'elke week,elke maand,elk kwartaal,elk half jaar,elk jaar|true');
+});
 
 /* ---------- stap 10: verplaatsen ---------- */
 const OV = (id, record, tu, extra) => H(Object.assign({ actie: 'ontvang', soort: 'item', id, record, paar: 'p1', tu }, extra || {}));

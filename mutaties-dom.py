@@ -1,4 +1,4 @@
-"""Mutaties op het bewerkscherm (stap 9 en 10), gevangen door de DOM-tests 5z84 en 5z85. Faalt als een mutatie niet aangrijpt of niet
+"""Mutaties op het bewerkscherm (stap 9 en 10, half jaar), gevangen door de DOM-tests 5z84, 5z85 en 5z86. Faalt als een mutatie niet aangrijpt of niet
 wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +17,8 @@ M = [
  ("verplaatsen: naam in doel niet gecontroleerd", "(!blijftAf && zoekOpNaam(doelM.items, naam, o.id))", "false"),
  ("verplaatsen: terug naar de eigen context zonder de eigen lijst", "  if (id === (bd.oud.b || '')) bd.lijst = bd.oud.lijst || '';", ""),
  ("verplaatsen offline zonder kopie toegestaan", "    if (!navigator.onLine) { sluitMelding('m-context'", "    if (false) { sluitMelding('m-context'"),
+ ("half jaar in de lijst als halfjaar", "a.herhaal === 'halfjaar' ? 'half jaar' : a.herhaal", "a.herhaal"),
+ ("geen knop ½ jr", "h === 'halfjaar' ? '½ jr' : ", ""),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
@@ -27,7 +29,7 @@ slecht = 0
 for naam, a, b in M:
     if a not in t: print(naam, ': grijpt niet aan'); slecht += 1; continue
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z84,5z85', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z84,5z85,5z86', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
     rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     print(naam, ':', len(rood), 'rood'); slecht += 0 if rood else 1
 sys.exit(1 if slecht else 0)
