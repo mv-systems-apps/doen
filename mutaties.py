@@ -7,7 +7,7 @@ MUTATIES = [
   ("geen UTF-8-controle", "new TextDecoder('utf-8', { fatal: true })", "new TextDecoder('utf-8')"),
   ("nieuwer formaat toch lezen", "if (v > formaatGetal(FORMAAT)) return { ok: false, reden: 'nieuwer-formaat' };", ""),
   ("verkeerde opbouw stil overslaan", "    if (!isObject(deel)) throw new Error(k + ' is geen object');", "    if (!isObject(deel)) continue;"),
-  ("dubbele naam niet samenvoegen", "const zelfde = verz.get(h.id) || zoekOpNaam(verz, v.naam);", "const zelfde = verz.get(h.id);"),
+  ("dubbele naam niet samenvoegen", "const zelfde = verz.get(h.id) || (isAfgerond(v) ? null : zoekOpNaam(verz, v.naam));", "const zelfde = verz.get(h.id);"),
   ("melding met Sluiten verdwijnt vanzelf", "function sluitMelding(id, tekst, soort) { melding(", "function sluitMelding(id, tekst, soort) { setTimeout(() => meldingWeg(id), 9000); melding("),
   ("vervanging niet doorgeven", "    const h = vervangIds(h0, alias);", "    const h = h0;"),
   ("link: http toegestaan", "  if (u.protocol !== 'https:' || u.username || u.password) return null;", "  if (u.username || u.password) return null;"),
@@ -79,6 +79,13 @@ MUTATIES = [
   ("notitie: datum twee keer", "    if (eerste.trim() === dk.trim()) { if (eerste !== dk) vak.value = dk + t.slice(eerste.length); }\n    else {", "    if (false) { }\n    else {"),
   ("notitie: lege eerste regel niet hergebruikt", "      const rest = eerste === '' ? t.slice(1) : t;", "      const rest = t;"),
   ("notitie: geen input-event", "  vak.dispatchEvent(new Event('input', { bubbles: true }));\n  vak.scrollTop", "  vak.scrollTop"),
+  ("stap 8: herhalend zonder kopie", "    if (kopieId) {", "    if (false) {"),
+  ("stap 8: terugtikken kopie zet datum niet terug", "    if (herhalend.datum !== record.datum) hs.push(", "    if (false) hs.push("),
+  ("stap 8: oudere kopie houdt van", "  if (record.van) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'van', oud: record.van, nieuw: '' });", ""),
+  ("stap 8: afgeronde naam telt als bestaand", "isAfgerond(v) ? null : zoekOpNaam(", "false ? null : zoekOpNaam("),
+  ("stap 8: volgorde vergeet de rest", "  for (const id of nu) if (nieuw.indexOf(id) === -1) nieuw.push(id);", ""),
+  ("stap 8: notitieLijst geeft ook acties", "opNaam(model.items).filter((r) => r.soort === 'notitie')", "opNaam(model.items).filter(() => true)"),
+  ("stap 8: notitie met verdwenen lijst houdt die", "lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', ster: r.ster === '1', open: true", "lijst: r.lijst || '', vast: r.vast === '1', ster: r.ster === '1', open: true"),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

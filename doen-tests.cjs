@@ -85,10 +85,10 @@ controle('duurTekst boven het uur', () => gelijk(laad('duurTekst').duurTekst(90 
 controle('duurTekst nooit negatief', () => gelijk(laad('duurTekst').duurTekst(-5 * 60000), '0 min'));
 
 /* ---------- opbouw van de pagina ---------- */
-controle('tabbalk heeft precies Contexten, Doen en Instellingen', () => {
+controle('tabbalk heeft precies Contexten, Lijsten en Instellingen', () => {
   const nav = (html.match(/<nav[\s\S]*?<\/nav>/) || [''])[0];
   const labels = [...nav.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
-  return gelijk(labels.join('|'), 'Contexten|Doen|Instellingen');
+  return gelijk(labels.join('|'), 'Contexten|Lijsten|Instellingen');
 });
 controle('nieuwe-versie-melding aanwezig, alleen op de eigen cache (doen-)', () => {
   if (!/async function checkAppUpdate\s*\(/.test(scripts)) return 'checkAppUpdate ontbreekt';
@@ -138,7 +138,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL };', ctx);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugAfgerond };', ctx);
   return ctx.__k;
 }
 const K = kern();
@@ -262,12 +262,12 @@ controle('invoer: stuurtekens en spaties opgeschoond', () => gelijk(K.schoonTeks
 controle('naam vergelijken: hoofdletters, spaties en NFC', () => gelijk(K.normNaam('  Crème   Fraîche ') === K.normNaam('crème fraîche'), true));
 
 /* ---------- datamodel (stap 5): items, contexten, lijsten, context ---------- */
-controle('item: soort actie of notitie (zonder = actie), lijst, af, van, op en opu; ongeldig = dat record overgeslagen', () => {
+controle('item: soort actie of notitie (zonder = actie), lijst, van, op en opu; ongeldig = dat record overgeslagen', () => {
   const r = K.leesBestand(B({ items: {
     a1111: { naam: 'Bellen', soort: 'actie', lijst: 'l1111', op: '2026-11-29T08:30', opu: '2026-11-29T07:30' },
     n1111: { naam: 'Maten kozijn', soort: 'notitie', notitie: 'Breedte 82 cm' },
-    k1111: { naam: 'Kopie', klaar: '2026-11-20T10:00', af: '2026-11-20T09:00', van: 'a1111' },
-    x1111: { naam: 'Raar', soort: 'taak' }, x2222: { naam: 'Raar2', lijst: 'a b' }, x3333: { naam: 'Raar3', op: 'gisteren' }, x4444: { naam: 'Raar4', af: 5 } } }));
+    k1111: { naam: 'Kopie', klaar: '2026-11-20T10:00', van: 'a1111' },
+    x1111: { naam: 'Raar', soort: 'taak' }, x2222: { naam: 'Raar2', lijst: 'a b' }, x3333: { naam: 'Raar3', op: 'gisteren' }, x4444: { naam: 'Raar4', van: 5 } } }));
   return gelijk([r.ok, [...r.model.items.keys()].sort().join(), r.model.kapot.map((x) => x.id).sort().join(), r.model.items.get('n1111').soort, r.model.items.get('a1111').lijst].join('|'),
     'true|a1111,k1111,n1111|x1111,x2222,x3333,x4444|notitie|l1111');
 });
@@ -277,8 +277,8 @@ controle('item: velden in vaste volgorde (naam, soort, lijst, datum, herhaal, �
 controle('item: soort en lijst zetten (alleen geldige waarden); op en opu niet te zetten', () => {
   const k = kern(), m = lees({ items: { a1111: { naam: 'Bellen', op: '2026-11-29T08:30' } } });
   const z = (veld, oud, nieuw) => k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a1111', veld, oud, nieuw })).status;
-  return gelijk([z('soort', '', 'notitie'), z('soort', 'notitie', 'taak'), z('lijst', '', 'l2222'), z('lijst', 'l2222', 'a b'), z('op', '2026-11-29T08:30', '2026-11-29T09:00'), z('af', '', '2026-11-29T10:00')].join() + '|' + JSON.stringify(uit(k, m).items.a1111),
-    'ok,vervallen,ok,vervallen,vervallen,ok|{"naam":"Bellen","soort":"notitie","lijst":"l2222","af":"2026-11-29T10:00","op":"2026-11-29T08:30"}');
+  return gelijk([z('soort', '', 'notitie'), z('soort', 'notitie', 'taak'), z('lijst', '', 'l2222'), z('lijst', 'l2222', 'a b'), z('op', '2026-11-29T08:30', '2026-11-29T09:00'), z('van', '', 'h1111')].join() + '|' + JSON.stringify(uit(k, m).items.a1111),
+    'ok,vervallen,ok,vervallen,vervallen,ok|{"naam":"Bellen","soort":"notitie","lijst":"l2222","van":"h1111","op":"2026-11-29T08:30"}');
 });
 controle('notities horen niet bij de acties (actieLijst, opruimen); in de CSV als Notitie', () => {
   const m = lees({ items: { a1111: { naam: 'Bellen' }, n1111: { naam: 'Maten', soort: 'notitie', notitie: 'x' } } });
@@ -565,6 +565,57 @@ controle('terugdraaien: klaar leeg maakt de actie weer open', () => {
   const r = k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a1111', veld: 'klaar', oud: '2026-11-20T10:00', nieuw: '' })).status;
   return gelijk(r + '|' + k.actieLijst(m)[0].open, 'ok|true');
 });
+
+/* ---------- stap 8: lijsten, notities, Afgerond ---------- */
+controle('stap 8: herhalend afronden laat een afgeronde kopie achter (met lijst en notitie, van = de herhalende)', () => bouwTest(
+  { lijsten: [{ id: 'l1111', naam: 'Tuin' }], items: { a1111: { naam: 'Gras', datum: '2026-02-01', herhaal: 'week', lijst: 'l1111', notitie: 'kort' } } }, (k, m) => {
+    const a = k.actieLijst(m)[0];
+    const hs = k.bouwAfronden(a, m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', '', 'k1111');
+    for (const h of hs) k.pasToe(m, H(h));
+    const kop = m.items.get('k1111');
+    return gelijk([kop.naam, kop.klaar, kop.datum, kop.van, kop.lijst, kop.notitie, m.items.get('a1111').datum].join('|'), 'Gras|2026-02-01T10:00|2026-02-01|a1111|l1111|kort|2026-02-08');
+  }));
+controle('stap 8: eenmalig afronden maakt geen kopie, ook niet met een kopie-id', () => bouwTest(
+  { items: { a1111: { naam: 'Bellen' } } }, (k, m) => gelijk(k.bouwAfronden(k.actieLijst(m)[0], m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', '', 'k1111').filter((h) => h.actie === 'nieuw').length, 0)));
+controle('stap 8: kopie terugtikken (de laatste keer) zet de herhalende terug en haalt de kopie weg', () => bouwTest(
+  { items: { a1111: { naam: 'Gras', datum: '2026-02-01', herhaal: 'week' } } }, (k, m) => {
+    for (const h of k.bouwAfronden(k.actieLijst(m)[0], m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', '', 'k1111')) k.pasToe(m, H(h));
+    const kop = k.actieLijst(m).find((x) => x.id === 'k1111');
+    for (const h of k.bouwTerugAfgerond(kop, m.items.get('k1111'), m.items.get('a1111'))) k.pasToe(m, H(h));
+    const her = m.items.get('a1111');
+    return gelijk([m.items.has('k1111'), her.datum, her.klaar || ''].join('|'), 'false|2026-02-01|');
+  }));
+controle('stap 8: oudere kopie terugtikken wordt een gewone open actie (van eraf); herhalende blijft', () => bouwTest(
+  { items: { a1111: { naam: 'Gras', datum: '2026-02-15', herhaal: 'week', klaar: '2026-02-08T10:00' }, k1111: { naam: 'Gras', datum: '2026-02-01', klaar: '2026-02-01T10:00', van: 'a1111' } } }, (k, m) => {
+    const kop = k.actieLijst(m).find((x) => x.id === 'k1111');
+    for (const h of k.bouwTerugAfgerond(kop, m.items.get('k1111'), m.items.get('a1111'))) k.pasToe(m, H(h));
+    const r = m.items.get('k1111');
+    return gelijk([r.klaar || '', r.van || '', m.items.get('a1111').datum].join('|'), '||2026-02-15');
+  }));
+controle('stap 8: een afgeronde naam mag opnieuw (nieuw item ernaast); een open naam niet', () => bouwTest(
+  { items: { a1111: { naam: 'Bellen', klaar: '2026-02-01T10:00' }, a2222: { naam: 'Mailen' } } }, (k, m) => {
+    const n1 = k.pasToe(m, H({ actie: 'nieuw', soort: 'item', id: 'a3333', velden: { naam: 'bellen' } })).status;
+    const n2 = k.pasToe(m, H({ actie: 'nieuw', soort: 'item', id: 'a4444', velden: { naam: 'mailen' } })).status;
+    return gelijk(n1 + '|' + (n2 === 'ok' ? 'ok' : 'niet') + '|' + m.items.has('a3333'), 'ok|niet|true');
+  }));
+controle('stap 8: notitieLijst geeft alleen notities (met lijst als die bestaat); actieLijst geen notities', () => {
+  const m = lees({ lijsten: [{ id: 'l1111', naam: 'Tuin' }], items: { n1111: { naam: 'Maten', soort: 'notitie', lijst: 'l1111', notitie: '3 m' }, n2222: { naam: 'Losse', soort: 'notitie', lijst: 'l9999' }, a1111: { naam: 'Gras' } } });
+  return gelijk(K.notitieLijst(m).map((n) => n.naam + ':' + (n.lijst || '-') + ':' + n.soort).sort().join() + '|' + K.actieLijst(m).map((a) => a.naam).join(), 'Losse:-:notitie,Maten:l1111:notitie|Gras');
+});
+controle('stap 8: volgorde van lijsten: genoemde eerst, de rest erachter, onbekend genegeerd; gelijk = al', () => bouwTest(
+  { lijsten: [{ id: 'l1111', naam: 'A' }, { id: 'l2222', naam: 'B' }, { id: 'l3333', naam: 'C' }] }, (k, m) => {
+    const r1 = k.pasToe(m, H({ actie: 'volgorde', soort: 'lijst', volgorde: ['l3333', 'lxxxx', 'l1111'] })).status;
+    const na = Array.from(m.lijsten.keys()).join();
+    const r2 = k.pasToe(m, H({ actie: 'volgorde', soort: 'lijst', volgorde: ['l3333', 'l1111', 'l2222'] })).status;
+    const r3 = k.pasToe(m, H({ actie: 'volgorde', soort: 'lijst', volgorde: 'x' })).status;
+    return gelijk([r1, na, r2, r3].join('|'), 'ok|l3333,l1111,l2222|al|vervallen');
+  }));
+controle('stap 8: volgorde blijft na schrijven en lezen', () => bouwTest(
+  { lijsten: [{ id: 'l1111', naam: 'A' }, { id: 'l2222', naam: 'B' }] }, (k, m) => {
+    k.pasToe(m, H({ actie: 'volgorde', soort: 'lijst', volgorde: ['l2222'] }));
+    const terug = k.leesBestand(k.schrijfBestand(m)).model;
+    return gelijk(Array.from(terug.lijsten.keys()).join(), 'l2222,l1111');
+  }));
 
 /* ---------- Gedaan ---------- */
 controle('Gedaan bijhouden (instelling gedaan, zoals Aankopen): standaard 500, 2 = de nieuwste 2, 0 = leeg; ongeldig vervalt', () => {

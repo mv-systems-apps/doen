@@ -188,7 +188,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const dC = wC.document;
     wC.eval("doen.filter = 'alles'");
     dC.getElementById('tab-doen').click(); await slaap(50);
-    controle('doen: invoer onderaan "Actie", leeg scherm "Geen acties"', !dC.getElementById('balk-doen').hidden && dC.getElementById('doenTekst').placeholder === 'Actie' && /Geen acties/.test(dC.getElementById('doenLijst').textContent));
+    controle('doen: invoer onderaan "Actie of notitie", leeg scherm "Nog niets"', !dC.getElementById('balk-doen').hidden && dC.getElementById('doenTekst').placeholder === 'Actie of notitie' && /Nog niets/.test(dC.getElementById('doenLijst').textContent));
     for (const n of ['Vuilnis buiten zetten', 'Lamp vervangen']) { dC.getElementById('doenTekst').value = n; dC.getElementById('doenPlus').click(); await slaap(30); }
     const groepen = () => [...dC.querySelectorAll('#doenLijst .kopbalk')].map((k) => k.textContent.replace(/\s+/g, ' ').trim()).join('|');
     const rijC = (n) => [...dC.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
@@ -219,11 +219,11 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     rijC('Lamp vervangen').querySelector('.rondje').click(); await slaap(30);
     controle('doen: gewoon afronden blijft eerst grijs staan', rijC('Lamp vervangen').classList.contains('vertrekt'));
     await slaap(1700); await rust(1800);
-    controle('doen: daarna onder "Afgerond" (ingeklapt)', /Afgerond1$/.test(groepen()) && !rijC('Lamp vervangen'), groepen());
+    controle('doen: daarna onder "Afgerond" (ingeklapt; met de kopie van de herhalende: 2)', /Afgerond2$/.test(groepen()) && !rijC('Lamp vervangen'), groepen());
     dC.querySelector('#afgerond .kopbalk').click(); await slaap(20);
     controle('doen: Afgerond uitgeklapt toont wanneer, niet wie', /^afgerond (vandaag( \d+ [a-z]+)?|gisteren( \d+ [a-z]+)?|[a-z]{2} \d+ [a-z]+)$/.test(rijC('Lamp vervangen').querySelector('.wanneer').textContent), rijC('Lamp vervangen').textContent);
     rijC('Lamp vervangen').querySelector('.rondje').click(); await slaap(30);
-    controle('doen: heropenen zet hem terug in de lijst (zonder datum)', !!rijC('Lamp vervangen') && !rijC('Lamp vervangen').classList.contains('afgerond') && !dC.getElementById('afgerond'), groepen());
+    controle('doen: heropenen zet hem terug in de lijst (zonder datum)', !!rijC('Lamp vervangen') && !rijC('Lamp vervangen').classList.contains('afgerond') && /Afgerond1$/.test(groepen()), groepen());
     rijC('Lamp vervangen').querySelector('.tekst').click(); await slaap(20);
     dC.getElementById('actieLink').value = 'http://ah.nl'; dC.getElementById('actieLink').dispatchEvent(new wC.Event('input'));
     dC.getElementById('actieOpslaan').click(); await slaap(20);
@@ -236,7 +236,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     vak.value = 'lamp'; vak.dispatchEvent(new wC.Event('input')); await slaap(20);
     controle('balk links: typen filtert', [...dC.querySelectorAll('#doenLijst .actierij')].length === 1);
     links.click(); await slaap(20);
-    controle('balk links: de pijl maakt leeg, sluit het toetsenbord en toont alles weer', vak.value === '' && dC.activeElement !== vak && links.getAttribute('aria-label') === 'Zoeken' && [...dC.querySelectorAll('#doenLijst .actierij')].length === 2);
+    controle('balk links: de pijl maakt leeg, sluit het toetsenbord en toont alles weer', vak.value === '' && dC.activeElement !== vak && links.getAttribute('aria-label') === 'Zoeken' && [...dC.querySelectorAll('#doenLijst .actierij:not(.afgerond)')].length === 2);
   }
 
   if (deel('5z H1: een kopie van een ouder formaat gaat weg, de wachtrij niet.')) {
@@ -286,7 +286,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     wG.eval('logboekOpenen()'); await slaap(50);
     const kop = dG.querySelector('#backupScherm .kopbalk');
     { const waar = [...dG.querySelectorAll('#scherm-instellingen .pertel')].map((x) => (x.closest('.kopbalk') ? 'kop:' + x.closest('.kopbalk').querySelector('h2').textContent : 'regel:' + x.closest('.label').textContent.trim())).join();
-      controle('per telefoon: telefoontje bij Doen, Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Doen,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op deze telefoon'), waar); }
+      controle('per telefoon: telefoontje bij Lijsten, Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Lijsten,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op deze telefoon'), waar); }
     controle('logboek: kop "Regels" met alleen het getal', kop.querySelector('h3').textContent === 'Regels' && kop.querySelector('.tal').textContent === '25', kop.textContent);
     wG.close();
   }
@@ -674,14 +674,14 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     { const ic = (naam) => { const r = [...dF.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === naam); const s = r && r.querySelector('.wanneer .wicoon svg'); return s ? s.getAttribute('stroke') : '-'; };
       controle('rij: klein icoon van het filter in die kleur voor de datum (te laat: Nu); zonder periode geen icoon', ic('Te laat') === '#C2410C' && ic('Volgend jaar') === '#0E6E8C' && ic('Zomaar') === '-', [ic('Te laat'), ic('Volgend jaar'), ic('Zomaar')].join()); }
     knop('Nu').click(); await slaap(20);
-    controle('Nu: te laat en deze week', koppen() === 'Te laat,Deze week' && /Te laat/.test(namen()) && /Vandaag/.test(namen()) && !/Volgend jaar|Zomaar/.test(namen()), koppen() + ' ' + namen());
+    controle('Nu: te laat en deze week (stap 8: geen tussenkoppen meer; te laat eerst)', koppen() === '' && /^Te laat/.test(namen()) && /Vandaag/.test(namen()) && !/Volgend jaar|Zomaar/.test(namen()), koppen() + ' ' + namen());
     knop('Later').click(); await slaap(20);
     controle('Later: na deze week (ook volgend jaar), niet zonder periode', /Volgend jaar/.test(namen()) && !/Zomaar|Vandaag|Te laat/.test(namen()), namen());
     knop('Ooit').click(); await slaap(20);
-    controle('Ooit: alleen zonder periode', koppen() === 'Zonder periode' && namen() === 'Zomaar', koppen() + ' ' + namen());
+    controle('Ooit: alleen zonder periode', koppen() === '' && namen() === 'Zomaar', koppen() + ' ' + namen());
     wF.eval("handelen([{ actie: 'zet', soort: 'item', id: acties.find((a) => a.naam === 'Volgend jaar').id, veld: 'herhaal', oud: '', nieuw: 'jaar' }])"); await slaap(20);
     knop('Herhalend').click(); await slaap(20);
-    controle('Herhalend: alle herhalende acties (helemaal rechts)', namen() === 'Volgend jaar' && koppen() === 'Herhalend' && /Herhalend:1\*$/.test(knoppen()), knoppen() + ' ' + namen());
+    controle('Herhalend: alle herhalende acties (helemaal rechts)', namen() === 'Volgend jaar' && koppen() === '' && /Herhalend:1\*$/.test(knoppen()), knoppen() + ' ' + namen());
     dF.getElementById('tab-instellingen').click(); await slaap(30);
     const st = [...dF.querySelectorAll('#doenStandaard button')];
     controle('instelling: Doen standaard, Alles gekozen; icoon met de kortste naam', st.map((b) => b.textContent).join() === 'Alles,Nu,Later,Ooit,Herhaal' && st.every((b) => !!b.querySelector('svg')) && st[0].getAttribute('aria-checked') === 'true');
@@ -1196,7 +1196,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('eerst het bestand van de context, dan de regel in doen.json (§4.6)', iBestand !== -1 && iCentraal !== -1 && iBestand < iCentraal && JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).context.naam === 'Huis' && JSON.parse(od.bestanden['doen.json'].tekst).contexten[huis].naam === 'Huis', puts.join(' | '));
     const dv = d.getElementById('doenTekst'); dv.value = 'Kraan repareren'; dv.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await rust(2500);
     controle('een nieuwe actie komt in de gekozen context (niet in doen.json)', !!Object.values(JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).items).find((x) => x.naam === 'Kraan repareren') && !Object.values(JSON.parse(od.bestanden['doen.json'].tekst).items).find((x) => x.naam === 'Kraan repareren'));
-    controle('Doen toont alleen de items van de gekozen context', /Kraan repareren/.test(d.getElementById('doenLijst').textContent) && !/Los/.test(d.getElementById('doenLijst').textContent));
+    { const blok = (b) => { const s = d.querySelector('#doenLijst [data-blok="' + b + '"]'); return s ? s.textContent : ''; };
+      controle('Doen toont de gekozen context, en doen.json apart onder Zonder context (stap 8)', /Kraan repareren/.test(blok('lijst:')) && !/Los/.test(blok('lijst:')) && /Los/.test(blok('zonder')) && /Zonder context/.test(blok('zonder')), blok('zonder') + ' / ' + blok('lijst:')); }
     d.getElementById('tab-contexten').click(); await slaap(30);
     vak.value = 'Werk'; vak.dispatchEvent(new w.Event('input')); d.getElementById('contextPlus').click(); await rust(2500);
     const werk = w.eval('gekozen');
@@ -1306,6 +1307,81 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     knop(kp, 'Datum bovenaan').click(); await slaap(20);
     controle('leeg veld en datum: alleen "dd-mm "', vc.value === dk && vc.selectionStart === dk.length);
     wR.close();
+  }
+
+  /* 5z83. Stap 8: lijsten, notities, Zonder context, Afgerond, volgorde. */
+  if (deel('5z83 lijsten: blokken, notities, Afgerond, volgorde (stap 8)')) {
+    const od = onedrive('actie;Los\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    const ctx = d.getElementById('contextTekst');
+    d.getElementById('kopContext').click(); await slaap(30);
+    ctx.value = 'Huis'; ctx.dispatchEvent(new w.Event('input')); d.getElementById('contextPlus').click(); await rust(2500);
+    const vak = d.getElementById('doenTekst');
+    const tik = async (tekst, soort) => { vak.focus(); vak.value = tekst; vak.dispatchEvent(new w.Event('input')); await slaap(10);
+      const o = [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === soort); if (o) o.click(); await slaap(30); return o; };
+    vak.focus(); vak.value = 'Tuin'; vak.dispatchEvent(new w.Event('input')); await slaap(10);
+    controle('plus-keuze: drie regels (actie, notitie, Lijst: …) met een context', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.dataset.soort + ':' + b.textContent.replace(/\s+/g, ' ').trim()).join('|') === 'actie:+Tuin|notitie:+Tuin|lijst:+Lijst: Tuin',
+      [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.textContent).join('|'));
+    await tik('Tuin', 'lijst');
+    const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.dataset.blok + '=' + (s.querySelector('.kopnaam') ? s.querySelector('.kopnaam').textContent : '')).join('|');
+    const lijstId = w.eval("Array.from(hm().lijsten.keys())[0]");
+    controle('nieuwe lijst: leeg blok Tuin; Zonder context (grijs) met het item uit doen.json', blokken() === 'zonder=Zonder context|lijst:' + lijstId + '=Tuin' && !!d.querySelector('[data-blok="zonder"] .kopbalk.grijs'), blokken());
+    await tik('Maten schuur', 'notitie');
+    vak.value = 'Gras maaien'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(30);
+    const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
+    controle('notitie: blaadje in plaats van rondje, in Zonder lijst; + = actie', !!rij('Maten schuur') && !!rij('Maten schuur').querySelector('.blaadje') && !rij('Maten schuur').querySelector('.rondje') && !!rij('Gras maaien').querySelector('.rondje')
+      && !!d.querySelector('[data-blok="lijst:"] .actierij[data-id="' + rij('Maten schuur').dataset.id + '"]'), blokken());
+    controle('regel: "2 van 2" (notities tellen niet; Los in Zonder context telt mee)', d.querySelector('.doenregel .voortgang').textContent === '2 van 2', d.querySelector('.doenregel .voortgang').textContent);
+    rij('Maten schuur').querySelector('.blaadje').click(); await slaap(20);
+    controle('tik op het blaadje: leesvenster', !!d.getElementById('keuze') && /Maten schuur/.test(d.getElementById('keuze').getAttribute('aria-label')));
+    d.querySelector('#keuze .kruis').click(); await slaap(20);
+    rij('Maten schuur').querySelector('.tekst').click(); await slaap(30);
+    controle('tik op de naam: editor met kop Notitie, zonder Wanneer en Herhalen', d.querySelector('#actieScherm h2').textContent === 'Notitie' && !d.getElementById('wanneerSoort') && !d.getElementById('herhaalVeld'));
+    d.getElementById('actieDicht').click(); await slaap(30);
+    const gras = w.eval("acties.find((a) => a.naam === 'Gras maaien').id");
+    w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: '" + gras + "', veld: 'lijst', oud: '', nieuw: '" + lijstId + "' }, { actie: 'zet', soort: 'item', id: '" + gras + "', veld: 'datum', oud: '', nieuw: datumTekst(new Date()) }, { actie: 'zet', soort: 'item', id: '" + gras + "', veld: 'herhaal', oud: '', nieuw: 'week' }], gekozen))"); await slaap(30);
+    controle('item in een lijst: in dat blok, met het aantal in de kop', !!d.querySelector('[data-blok="lijst:' + lijstId + '"] .actierij[data-id="' + gras + '"]') && d.querySelector('[data-blok="lijst:' + lijstId + '"] .tal').textContent === '1');
+    rij('Gras maaien').querySelector('.rondje').click(); await slaap(1700);
+    const kopie = w.eval("acties.find((a) => a.naam === 'Gras maaien' && a.van) ? acties.find((a) => a.naam === 'Gras maaien' && a.van).id : ''");
+    controle('herhalend afronden: schuift door en laat een afgeronde kopie achter in Afgerond (dicht)', !!kopie && /Afgerond\s*1/.test(d.getElementById('afgerond').textContent) && !d.querySelector('#afgerond .actierij'), blokken());
+    d.querySelector('#afgerond .kopbalk .klappijl').click(); await slaap(20);
+    d.querySelector('#afgerond .actierij[data-id="' + kopie + '"] .rondje').click(); await slaap(30);
+    controle('kopie terugtikken: herhalende weer op vandaag, kopie weg', !w.eval("hm().items.has('" + kopie + "')") && w.eval("hm().items.get('" + gras + "').datum") === w.eval('datumTekst(new Date())') && !d.getElementById('afgerond'));
+    w.eval("actieAfronden(acties.find((a) => a.naam === 'Gras maaien'))"); await slaap(1700);
+    d.getElementById('afgerondLegen').click(); await slaap(30);
+    controle('Afgerond leegmaken: weg, met Ongedaan maken', !d.getElementById('afgerond') && !!d.querySelector('#meldingen .melding'));
+    [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await slaap(30);
+    controle('Ongedaan maken: Afgerond weer terug', !!d.getElementById('afgerond'));
+    await tik('Klussen', 'lijst');
+    d.getElementById('lijstVolgorde').click(); await slaap(20);
+    const vrijen = () => [...d.querySelectorAll('#doenLijst .ctxrij .nm')].map((x) => x.textContent).join();
+    controle('Volgorde-stand: alleen de lijsten, met greep en potlood', vrijen() === 'Tuin,Klussen' && d.querySelectorAll('#doenLijst .ctxrij .greep').length === 2 && !d.querySelector('#doenLijst .actierij'), vrijen());
+    const klus = w.eval("Array.from(hm().lijsten.values()).find((l) => l.naam === 'Klussen').id");
+    w.eval("handelen([{ actie: 'volgorde', soort: 'lijst', b: gekozen, volgorde: ['" + klus + "'] }])"); await slaap(20);
+    controle('volgorde: Klussen eerst', vrijen() === 'Klussen,Tuin', vrijen());
+    d.querySelector('#doenLijst .ctxrij[data-id="' + lijstId + '"] .bewerk').click(); await slaap(20);
+    const naam = d.getElementById('lijstNaam'); naam.value = 'Klussen'; d.getElementById('lijstOpslaan').click(); await slaap(20);
+    controle('hernoemen naar een bestaande naam: geweigerd, fout in het paneel', !!d.querySelector('#keuze #m-paneelfout') && w.eval("hm().lijsten.get('" + lijstId + "').naam") === 'Tuin');
+    naam.value = 'Tuin en erf'; d.getElementById('lijstOpslaan').click(); await slaap(20);
+    controle('hernoemen', vrijen() === 'Klussen,Tuin en erf', vrijen());
+    d.querySelector('#doenLijst .ctxrij[data-id="' + lijstId + '"] .bewerk').click(); await slaap(20);
+    d.querySelector('#keuze .prul').click(); await slaap(30);
+    controle('verwijderen: lijst weg, Gras maaien zonder lijst, melding met Ongedaan maken', vrijen() === 'Klussen' && !w.eval("hm().items.get('" + gras + "').lijst") && /zonder lijst/.test(d.querySelector('#meldingen .melding').textContent), vrijen());
+    [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await slaap(30);
+    controle('Ongedaan maken: lijst op zijn plek terug en het item er weer in', vrijen() === 'Klussen,Tuin en erf' && w.eval("hm().items.get('" + gras + "').lijst") === lijstId, vrijen());
+    d.getElementById('lijstVolgorde').click(); await slaap(20);
+    w.eval("const m = hm(); for (let i = 0; i < 60; i++) pasToe(m, { actie: 'nieuw', soort: 'item', id: 'x' + String(1000 + i), velden: { naam: 'Ding ' + (100 + i) } }); afgeleid(); tekenDoen()"); await slaap(30);
+    const zl = d.querySelector('[data-blok="lijst:"]');
+    controle('per 50: Toon meer (nog n)', zl.querySelectorAll('.actierij').length === 50 && /Toon meer \(nog \d+\)/.test(zl.querySelector('.meerb').textContent), zl.querySelectorAll('.actierij').length + '');
+    d.getElementById('allesKlappen').click(); await slaap(20);
+    controle('klapknop: alles dicht', !d.querySelector('#doenLijst .actierij'));
+    d.getElementById('allesKlappen').click(); await slaap(20);
+    controle('klapknop: alles weer open', !!d.querySelector('#doenLijst .actierij'));
+    w.eval('contextBewerken(gekozen)'); await slaap(20);
+    d.getElementById('ctxNaam').value = '#Huis'; d.getElementById('ctxOpslaan').click(); await slaap(20);
+    controle('context bewerken: een foute naam geeft een fout in het paneel (stap 7 liep hier vast)', !!d.querySelector('#keuze #m-paneelfout') && !!d.getElementById('keuze'));
+    w.close();
   }
 
   if (deel('bestand: geen UTF-8, kapot, nieuwer formaat, nog geen bestand')) {

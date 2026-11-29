@@ -54,11 +54,11 @@ async def main():
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
         r = await pg.evaluate(MEET)
         await b.close()
-    # Doen tekent nu nog alle acties (per 50 komt bij het nieuwe Doen-scherm); daarna gaan deze grenzen omlaag.
-    GRENS = {'synchroniseer zonder wachtrij': 120, 'lezen + model': 100, 'Doen filter alles': 750, 'Doen filter nu': 200,
-             'Doen filter later': 1500, 'Doen filter ooit': 260, 'Doen filter herhaal': 750, 'Doen alles (2e keer)': 1600,
-             'zoeken "b"': 250, 'zoeken "bel"': 120, 'zoeken "#tag1"': 150, 'één actie afronden (handelen)': 800,
-             '  tekenAlles()': 900, 'tab Doen': 900, 'Gedaan openen': 100}
+    # Stap 8: per 50 per blok; grenzen zo'n 2,5x de stand daarna.
+    GRENS = {'synchroniseer zonder wachtrij': 120, 'lezen + model': 100, 'Doen filter alles': 100, 'Doen filter nu': 100,
+             'Doen filter later': 180, 'Doen filter ooit': 100, 'Doen filter herhaal': 110, 'Doen alles (2e keer)': 110,
+             'zoeken "b"': 140, 'zoeken "bel"': 80, 'zoeken "#tag1"': 80, 'één actie afronden (handelen)': 180,
+             '  tekenAlles()': 200, 'tab Doen': 130, 'Gedaan openen': 60}
     fout = 0
     if r.get('rondgang gelijk') is not True: print('  FOUT schrijven en lezen geven niet hetzelfde bestand'); fout += 1
     for k, g in GRENS.items():

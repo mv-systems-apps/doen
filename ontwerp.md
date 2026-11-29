@@ -386,9 +386,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    wisselen (kopie meteen; zonder kopie "Laden…"; offline niet, met melding; mislukt = terug), bewerken in een paneel
    (naam, 8 kleuren, notitie, link; ster = favoriet, besloten 29 nov: A), kop in de kleur van de context, accent
    leisteen. Doen toont de gekozen context; een contextbestand gebruikt de bewaartijden van doen.json.
-8. **Lijsten:** filters, "2 van 10", Zonder context, Zonder lijst, lijstblokken, volgorde, Afgerond (ook in filters),
-   notities, per 50.
-9. **Bewerkscherm:** Context- en Lijst-veld, omzetten actie/notitie, herhalende kopie in Afgerond en terugdraaien.
+8. **Lijsten — gedaan 29 nov** (versie 1352909-00F): tabblad Lijsten; filters, "2 van 10" (open van alle acties in
+   het filter, notities tellen niet) met Volgorde en een klapknop; blokken Vastgezet, Zonder context (grijs, doen.json),
+   Zonder lijst, de lijsten in volgorde, Afgerond (nieuwste eerst, ook in filters, met leegmaken); open/dicht per
+   apparaat; per 50. Binnen een filter geen tussenkoppen meer (te laat eerst). Notities met een blaadje (tik =
+   lezen, naam = bewerken, zonder Wanneer/Herhalen). Plus-keuze: actie, notitie, "Lijst: …". Volgorde-stand met
+   grepen en potlood (naam, verwijderen met Ongedaan maken; besloten 29 nov: A). Herhalend afronden laat een
+   afgeronde kopie achter; terugtikken van de laatste kopie zet de herhalende terug (naar voren gehaald uit stap 9).
+   Een afgeronde naam mag opnieuw.
+9. **Bewerkscherm:** Context- en Lijst-veld, omzetten actie/notitie.
 10. **Verplaatsen en verwijderen:** ontvang/vertrek, dubbele id rechtzetten, context verwijderen naar Zonder context.
 11. **Zoeken:** in de context, `#`, en `/` over alle contexten.
 12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
