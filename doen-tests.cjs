@@ -138,7 +138,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugAfgerond };', ctx);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugAfgerond, dubbeleIds };', ctx);
   return ctx.__k;
 }
 const K = kern();
@@ -616,6 +616,43 @@ controle('stap 8: volgorde blijft na schrijven en lezen', () => bouwTest(
     const terug = k.leesBestand(k.schrijfBestand(m)).model;
     return gelijk(Array.from(terug.lijsten.keys()).join(), 'l2222,l1111');
   }));
+
+/* ---------- stap 10: verplaatsen ---------- */
+const OV = (id, record, tu, extra) => H(Object.assign({ actie: 'ontvang', soort: 'item', id, record, paar: 'p1', tu }, extra || {}));
+const VT = (id, tu) => H({ actie: 'vertrek', soort: 'item', id, paar: 'p1', tu });
+controle('stap 10: ontvang zet het hele item met ontv; nog eens = al', () => {
+  const k = kern(), m = lees({ lijsten: [{ id: 'l1111', naam: 'Tuin' }] });
+  const r1 = k.pasToe(m, OV('a1111', { naam: 'Gras', notitie: 'kort', lijst: 'l1111', vast: '1', datum: '2026-12-01' }, '2026-11-29T16:00')).status;
+  const r2 = k.pasToe(m, OV('a1111', { naam: 'Gras' }, '2026-11-29T16:05')).status;
+  const r = m.items.get('a1111');
+  return gelijk([r1, r2, r.notitie, r.lijst, r.vast, r.datum, r.ontv].join('|'), 'ok|al|kort|l1111|1|2026-12-01|2026-11-29T16:00');
+});
+controle('stap 10: ontvang met een lijst die hier niet bestaat: zonder lijst', () => {
+  const k = kern(), m = lees({});
+  k.pasToe(m, OV('a1111', { naam: 'Gras', lijst: 'l9999' }, '2026-11-29T16:00'));
+  return gelijk(m.items.get('a1111').lijst || '', '');
+});
+controle('stap 10: ontvang bij een open item met dezelfde naam vervalt; bij een afgeronde niet', () => {
+  const k = kern(), m = lees({ items: { b1111: { naam: 'Gras' }, b2222: { naam: 'Lamp', klaar: '2026-11-01T10:00' } } });
+  return gelijk([k.pasToe(m, OV('a1111', { naam: 'gras' }, '2026-11-29T16:00')).reden, k.pasToe(m, OV('a2222', { naam: 'Lamp' }, '2026-11-29T16:00')).status].join('|'), 'naam-bezet|ok');
+});
+controle('stap 10: vertrek haalt weg; weg = al; later opnieuw ontvangen = blijft', () => {
+  const k = kern(), m = lees({ items: { a1111: { naam: 'Gras' }, a2222: { naam: 'Lamp', ontv: '2026-11-29T17:00' } } });
+  return gelijk([k.pasToe(m, VT('a1111', '2026-11-29T16:00')).status, k.pasToe(m, VT('a1111', '2026-11-29T16:00')).status, k.pasToe(m, VT('a2222', '2026-11-29T16:00')).reden, m.items.has('a2222'), k.pasToe(m, VT('a2222', '2026-11-29T17:00')).status].join('|'),
+    'ok|al|later-ontvangen|true|ok');
+});
+controle('stap 10: ontv blijft na schrijven en lezen; een ongeldige ontv maakt het record kapot', () => {
+  const k = kern(), m = lees({});
+  k.pasToe(m, OV('a1111', { naam: 'Gras' }, '2026-11-29T16:00'));
+  const t = k.leesBestand(k.schrijfBestand(m)).model.items.get('a1111').ontv;
+  const kapot = lees({ items: { a1111: { naam: 'Gras', ontv: 'gisteren' } } }).kapot.length;
+  return gelijk(t + '|' + kapot, '2026-11-29T16:00|1');
+});
+controle('stap 10: dubbele id: de oudste ontv weg; gelijk of zonder ontv niets', () => {
+  const m1 = lees({ items: { a1111: { naam: 'Gras' }, a2222: { naam: 'Lamp', ontv: '2026-11-29T10:00' }, a3333: { naam: 'Kast' } } });
+  const m2 = lees({ items: { a1111: { naam: 'Gras', ontv: '2026-11-29T16:00' }, a2222: { naam: 'Lamp', ontv: '2026-11-29T09:00' }, a3333: { naam: 'Kast' } } });
+  return gelijk(K.dubbeleIds([['', m1], ['c1111', m2]]).map((d) => d.b + ':' + d.id + '>' + d.naar).join(), ':a1111>c1111,c1111:a2222>');
+});
 
 /* ---------- Gedaan ---------- */
 controle('Gedaan bijhouden (instelling gedaan, zoals Aankopen): standaard 500, 2 = de nieuwste 2, 0 = leeg; ongeldig vervalt', () => {

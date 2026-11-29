@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gsgrauCoruWY2m/C37/uQCLkyOS0jqAsU4krSPafBUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Fwvexi9fn99g3P+e6WmM4WJcPKVFqQXJwZcyN0RjA1k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -320,6 +320,8 @@
   .ctxrij{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;text-align:left;color:var(--tekst)}
   .ctxrij:first-child{border-top:0}
   .ctxrij .bol{width:18px;height:18px;border-radius:50%;flex-shrink:0}
+  .kiesveld .bol,#keuze .optie .bol{width:16px;height:16px;border-radius:50%;flex-shrink:0}
+  #keuze .optie .bol.leeg{border:2px solid var(--veldrand);box-sizing:border-box}
   .ctxrij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .ctxrij .tal{flex-shrink:0;font-size:17px;color:var(--grijs);padding-right:8px}
   .ctxrij.huidig{box-shadow:inset 6px 0 0 var(--streep)}
@@ -667,7 +669,10 @@ const SCHEMA = {
     ster: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
     van: { type: 'tekst', streng: true, zet: true, geldig: ALS_ID, samen: 'stil' },
     op: { type: 'tekst', streng: true, geldig: ALS_TIJD },
-    opu: { type: 'tekst', streng: true, geldig: ALS_TIJD }
+    opu: { type: 'tekst', streng: true, geldig: ALS_TIJD },
+    /* ontv (stap 10): wanneer het item in dit bestand kwam door verplaatsen (wereldtijd van de handeling). Staat
+       dezelfde id in twee bestanden, dan wint de nieuwste ontv (§4.5). */
+    ontv: { type: 'tekst', streng: true, geldig: ALS_TIJD }
   },
   /* Gedaan: logboek van afrondingen (wat, wanneer). */
   gedaan: { tijd: { type: 'tijdstip' }, gewijzigd: { type: 'tekst', geldig: ALS_TIJD } },
@@ -1020,7 +1025,11 @@ const HANDELINGEN = {
      apparaat toegevoegd) achteraan. */
   volgorde: { soort: 'lijst', bestaand: false, doe: handelVolgorde, ids: ['volgorde'] },
   /* Een regel in Gedaan wijzigen (28 nov): naam, tijd. */
-  logZet: { soort: null, bestaand: true, doe: handelLogZet, ids: ['id'] }
+  logZet: { soort: null, bestaand: true, doe: handelLogZet, ids: ['id'] },
+  /* Verplaatsen naar een ander bestand (stap 10, §4.5): een paar met hetzelfde kenmerk (paar). ontvang zet het hele
+     item in het doel; vertrek haalt het pas weg als ontvang geschreven is (de ronde houdt vertrek tot dan vast). */
+  ontvang: { soort: 'item', bestaand: false, doe: handelOntvang, ids: ['id'] },
+  vertrek: { soort: 'item', bestaand: false, doe: handelVertrek, ids: ['id'] }
 };
 function pasToe(model, h) {
   const regel = eigen(HANDELINGEN, h.actie);
@@ -1056,6 +1065,44 @@ function handelTerug(model, h, verz) {
   return { status: 'ok' };
 }
 
+/* Ontvangen: het item met dezelfde id. Staat hij er al (een eerdere poging), dan niets. Een open item met dezelfde
+   naam: vervalt (dan blijft hij in de bron; de ronde schrapt het vertrek). Een lijst die hier niet bestaat: geen lijst. */
+function handelOntvang(model, h, verz) {
+  if (!verz || !h.record || typeof h.record !== 'object' || Array.isArray(h.record)) return { status: 'vervallen', reden: 'onbekend' };
+  if (verz.has(h.id)) return { status: 'al' };
+  const rec = Object.assign({}, h.record);
+  if (!isAfgerond(rec) && zoekOpNaam(verz, rec.naam)) return { status: 'vervallen', reden: 'naam-bezet' };
+  if (rec.lijst && !model.lijsten.has(rec.lijst)) delete rec.lijst;
+  const t = handelingTijd(h);
+  if (t) rec.ontv = t; else delete rec.ontv;
+  try { verz.set(h.id, recordUitJson('item', h.id, rec)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
+  return { status: 'ok' };
+}
+/* Vertrekken: weg, tenzij hij hier intussen later opnieuw is ontvangen (een ander apparaat zette hem terug). */
+function handelVertrek(model, h, verz) {
+  if (!verz) return { status: 'vervallen', reden: 'onbekend' };
+  const r = verz.get(h.id);
+  if (!r) return { status: 'al' };
+  const t = handelingTijd(h);
+  if (r.ontv && t && r.ontv > t) return { status: 'vervallen', reden: 'later-ontvangen' };
+  verz.delete(h.id);
+  return { status: 'ok' };
+}
+/* Dezelfde id in meer bestanden (een verplaatsing die halverwege bleef steken): welke weg moeten. Wint de nieuwste
+   ontv; zonder verschil (bv. geen van beide ontv) niets doen: liever dubbel dan kwijt. modellen: [[b, model], …]. */
+function dubbeleIds(modellenLijst) {
+  const per = new Map();
+  for (const [b, m] of modellenLijst) for (const r of m.items.values()) { if (!per.has(r.id)) per.set(r.id, []); per.get(r.id).push([b, r.ontv || '']); }
+  const weg = [];
+  for (const [id, waar] of per) {
+    if (waar.length < 2) continue;
+    const max = waar.reduce((x, y) => (y[1] > x ? y[1] : x), '');
+    const winnaars = waar.filter((w) => w[1] === max);
+    if (winnaars.length !== 1) continue;
+    for (const [b] of waar) if (b !== winnaars[0][0]) weg.push({ b, id, naar: winnaars[0][0] });
+  }
+  return weg;
+}
 function handelWeg(model, h, verz) {
   if (!verz) return { status: 'vervallen', reden: 'onbekend' };
   if (!verz.has(h.id)) return { status: 'al' };
@@ -2548,7 +2595,7 @@ let gekozen = '';          // de gekozen context (stap 7); een ronde behandelt d
 let acties = [];           // actieLijst van de gekozen context (en Zonder context), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
 let gekoppeld = false;
-const sync = { gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
+const sync = { rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
 
 /* Een nieuwe id, uniek over alle bestanden die deze telefoon kent (een item kan later verhuizen). */
 function nieuweId() {
@@ -2623,9 +2670,18 @@ function bouwModel() {
   const doelen = new Set(kopieen.keys());
   for (const h of wachtrij) if (doelVan(h)) doelen.add(doelVan(h));
   for (const b of doelen) modellen.set(b, bouwContextModel(b));
+  /* Dezelfde id in twee bestanden (verplaatsen bleef ergens steken): de oudste weg, met een regel in het logboek. */
+  const dubbel = dubbeleIds([['', model]].concat(Array.from(modellen)));
+  if (dubbel.length) setTimeout(() => dubbelRechtzetten(dubbel), 0);
   afgeleid();
   getekend.sleutel = momentSleutel(new Date());
   getekend.eTag = kopie ? kopie.eTag : null;
+}
+function dubbelRechtzetten(dubbel) {
+  const nog = dubbel.filter((d) => { const m = modelVan(d.b), n = modelVan(d.naar); return m && n && m.items.has(d.id) && n.items.has(d.id); });
+  if (!nog.length) return;
+  logboek(nog.map((d) => modelVan(d.b).items.get(d.id).naam + ': stond in ' + bestandsnaam(d.b) + ' en ' + bestandsnaam(d.naar) + '; weg uit ' + bestandsnaam(d.b)));
+  handelen(nog.map((d) => ({ actie: 'weg', soort: 'item', b: d.b, id: d.id })));
 }
 /* Het model van één contextbestand: kopie plus de wachtrij voor dat bestand (zelfde regels als doen.json). */
 function bouwContextModel(b) {
@@ -2981,8 +3037,16 @@ function leegBeginnenVraag() {
 
 /* Na een geslaagde ronde: wat verstuurd is uit de wachtrij, vervangen id's
    doorvoeren, en wat stil is rechtgezet in het logboek. */
-function rondeKlaar(ronde, verstuurdeHandelingen) {
+function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
   const weg = new Set(verstuurdeHandelingen);
+  /* Een ontvang die niet lukte (naam bezet, context weg): het vertrek erbij vervalt ook, zodat het item in de bron
+     blijft (§4.5). */
+  const gelukt = new Set(ronde.resultaten.filter((r) => r.h.actie === 'ontvang' && (r.status === 'ok' || r.status === 'al')).map((r) => r.h.paar));
+  for (const h of verstuurdeHandelingen) {
+    if (h.actie !== 'ontvang' || gelukt.has(h.paar)) continue;
+    for (const x of wachtrij) if (x.actie === 'vertrek' && x.paar === h.paar) { weg.add(x); if (verstuurd && x.hid) verstuurd.add(x.hid); }
+    logboek([(h.record && h.record.naam || 'Een item') + ': verplaatsen niet gelukt, blijft waar het stond']);
+  }
   wachtrij = wachtrij.filter((h) => !weg.has(h));
   if (ronde.alias.size) vervangLokaal(ronde.alias);
   logboek(ronde.opgelost.concat(ronde.resultaten.filter((r) => r.status === 'samengevoegd')
@@ -3037,6 +3101,8 @@ function rondeBestanden() {
   const uit = [];
   for (const h of wachtrij.slice(0, verstuurbaar(wachtrij))) { const b = doelVan(h); if (uit.indexOf(b) === -1) uit.push(b); }
   for (const b of ['', gekozen]) if ((b === '' || b) && uit.indexOf(b) === -1) uit.push(b);
+  /* Een context die je in het bewerkscherm kiest om naartoe te verplaatsen, zonder kopie hier: ophalen (§4.5). */
+  for (const b of sync.halen) if (!kopieVan(b) && uit.indexOf(b) === -1) uit.push(b);
   /* Een context die nog geen bestand in OneDrive heeft: eerst dat bestand (dan pas de regel in doen.json; §4.6). */
   const nieuw = (b) => (b && !(kopieVan(b) && kopieVan(b).fileId) ? 0 : 1);
   return uit.map((b, i) => [b, i]).sort((x, y) => nieuw(x[0]) - nieuw(y[0]) || x[1] - y[1]).map((x) => x[0]);
@@ -3086,6 +3152,7 @@ async function syncRonde() {
     if (e.message !== vorigeFout) logboek(['Synchroniseren niet gelukt: ' + e.message + '.']);
   } finally {
     sync.bezig = false;
+    sync.rondes++;
     tekenWolk();
     if (sync.opnieuw) { sync.opnieuw = false; planSync(SYNC_PAUZE); }
     else if (verstuurbaar(wachtrij) && !sync.offline && !sync.fout) planSync(SYNC_PAUZE);
@@ -3099,7 +3166,7 @@ async function syncRonde() {
 /* De handelingen voor een context die doen.json niet (meer) kent en waarvan deze telefoon geen kopie heeft: niet
    versturen (er komt geen bestand voor een onbekende context), wel melden (stap 10 maakt dit verder af). */
 function onbekendeContextVervallen(b, handelingen) {
-  rondeKlaar({ alias: new Map(), opgelost: [bestandsnaam(b) + ': context bestaat niet (meer); ' + telTekst(handelingen.length, 'wijziging', 'wijzigingen') + ' niet doorgevoerd'], resultaten: [] }, handelingen);
+  rondeKlaar({ alias: new Map(), opgelost: [bestandsnaam(b) + ': context bestaat niet (meer); ' + telTekst(handelingen.length, 'wijziging', 'wijzigingen') + ' niet doorgevoerd'], resultaten: [] }, handelingen, null);
   meldResultaten(handelingen.map((h) => ({ status: 'vervallen', reden: 'context-weg', h })));
 }
 /* Eén bestand in een ronde: ophalen, de wachtrij voor dit bestand toepassen, terugschrijven met If-Match (bij 412
@@ -3108,7 +3175,12 @@ async function rondeBestand(map, b, verstuurd) {
   const naam = bestandsnaam(b);
   if (!GELDIG_DOEL(b)) return { fout: 'ongeldig bestand ' + b };
   const klaarVoorVerzenden = verstuurbaar(wachtrij);
-  const voorDit = () => wachtrij.slice(0, klaarVoorVerzenden).filter((h) => doelVan(h) === b);
+  /* Een vertrek wacht (met wat erna komt voor dit bestand) tot zijn ontvang geschreven is (§4.5): nooit nergens. */
+  const voorDit = () => {
+    const l = wachtrij.slice(0, klaarVoorVerzenden).filter((h) => doelVan(h) === b);
+    const i = l.findIndex((h) => h.actie === 'vertrek' && wachtrij.some((x) => x.actie === 'ontvang' && x.paar === h.paar));
+    return i === -1 ? l : l.slice(0, i);
+  };
   if (b && !kopieVan(b) && !(model && model.contexten.has(b))) {
     const weg = voorDit();
     if (weg.length) onbekendeContextVervallen(b, weg);
@@ -3165,7 +3237,7 @@ async function rondeBestand(map, b, verstuurd) {
       zetKopie(b, nieuweKopie(ronde.tekst, res.item));
       veranderd = true;
     }
-    rondeKlaar(ronde, inBehandeling);
+    rondeKlaar(ronde, inBehandeling, verstuurd);
     meldResultaten(ronde.resultaten);
     const k = kopieVan(b);
     sync.overslaan.set(b, k && !wachtrij.some((h) => doelVan(h) === b) ? rondeSleutel(k.eTag) : '');
@@ -5138,11 +5210,11 @@ $('doenPlus').addEventListener('click', () => actieToevoegen());
 for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev, (e) => { if (document.activeElement === $('doenTekst')) e.preventDefault(); });
 
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
-const bd = { id: '', oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null };
+const bd = { id: '', oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, context: '' };
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
 function bdGewijzigd() {
   const o = bd.oud;
-  return !!o && (schoonTekst(bd.naam) !== o.naam || schoonNotitie(bd.notitie) !== o.notitie || bd.link.trim() !== linkTekst(o.link) || bd.soort !== soortVan(o) || bd.lijst !== (o.lijst || '') ||
+  return !!o && (schoonTekst(bd.naam) !== o.naam || schoonNotitie(bd.notitie) !== o.notitie || bd.link.trim() !== linkTekst(o.link) || bd.soort !== soortVan(o) || bd.lijst !== (o.lijst || '') || bd.context !== (o.b || '') ||
     (bd.soort === 'actie' && (bd.datum !== o.datum || bd.herhaal !== o.herhaal)));
 }
 /* Kop, Wanneer/Herhalen en de omzetknop volgens bd.soort. */
@@ -5156,21 +5228,81 @@ function tekenSoort() {
   k.setAttribute('aria-label', notitie ? 'Omzetten naar actie' : 'Omzetten naar notitie');
   $('actieWeg').setAttribute('aria-label', notitie ? 'Notitie verwijderen' : 'Actie verwijderen');
 }
+/* Context en Lijst (stap 10): de context met zijn kleur, of Geen; Lijst alleen bij een context. */
+function tekenPlekVelden() {
+  const c = bd.context && model ? model.contexten.get(bd.context) : null;
+  const kv = $('actieContext');
+  if (kv) {
+    kv.querySelector('.nm').textContent = bd.laden ? 'Laden…' : c ? c.naam : 'Geen';
+    kv.querySelector('.nm').classList.toggle('grijs', !c);
+    kv.querySelector('.bol').hidden = !c;
+    if (c) kv.querySelector('.bol').style.background = kleurVan(c);
+  }
+  $('lijstVeld').hidden = !bd.context;
+  if (bd.context) tekenLijstVeld();
+}
 function tekenLijstVeld() {
-  const m = modelVan(bd.oud.b), n = bd.nieuweLijst;
+  const m = modelVan(bd.context), n = bd.nieuweLijst;
   const l = n && n.id === bd.lijst ? n : bd.lijst && m ? m.lijsten.get(bd.lijst) : null;
   const nm = $('actieLijst').querySelector('.nm');
-  nm.textContent = l ? l.naam : 'Zonder lijst';
+  nm.textContent = l ? l.naam : 'Geen';
   nm.classList.toggle('grijs', !l);
 }
-/* "Welke lijst?": Zonder lijst bovenaan, dan de lijsten in volgorde; onderaan zoeken of een nieuwe toevoegen. Een
+/* "Welke context?": Geen bovenaan, dan Favorieten (eigen volgorde) en Overige (alfabetisch). Een context zonder kopie
+   op dit apparaat: eerst ophalen; zonder verbinding kan dat niet (§4.5). Een andere context: Lijst wordt Geen. */
+function contextVeldKiezen() {
+  if (!model || bd.laden) return;
+  const bol = (c) => '<span class="bol" aria-hidden="true" style="background:' + kleurVan(c) + '"></span>';
+  const optie = (c) => ({ id: c.id, naam: c.naam, actief: bd.context === c.id, icoon: bol(c) });
+  const fav = favorieten(), rest = contextLijst().filter((c) => !favNr(c));
+  const secties = [{ opties: [{ id: '', naam: 'Geen', actief: !bd.context, icoon: '<span class="bol leeg" aria-hidden="true"></span>' }] }];
+  if (fav.length) secties.push({ titel: 'Favorieten', vast: true, opties: fav.map(optie) });
+  if (rest.length) secties.push({ titel: fav.length ? 'Overige' : 'Contexten', vast: true, opties: rest.map(optie) });
+  keuzeLijst({ titel: 'Welke context?', secties, kies: (id) => contextVeldZetten(id) });
+}
+async function contextVeldZetten(id) {
+  if (id === bd.context) return;
+  const c = id ? model.contexten.get(id) : null;
+  if (id && !c) return;
+  const open = bd.id;
+  if (id && !(kopieVan(id) && modelVan(id))) {
+    if (!navigator.onLine) { sluitMelding('m-context', [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
+    bd.laden = true; tekenPlekVelden();
+    const ok = await kopieHalen(id);
+    bd.laden = false;
+    if (bd.id !== open) return; // intussen gesloten
+    if (!ok) { tekenPlekVelden(); sluitMelding('m-context', [{ vet: c.naam }, ' is nu niet beschikbaar.']); return; }
+  }
+  bd.context = id; bd.lijst = ''; bd.nieuweLijst = null;
+  /* Terug naar het eigen bestand: de eigen lijst weer. */
+  if (id === (bd.oud.b || '')) bd.lijst = bd.oud.lijst || '';
+  tekenPlekVelden();
+}
+/* Een context hier ophalen zonder hem te kiezen (verplaatsen): de ronde neemt hem mee; wachten tot hij er is. */
+async function kopieHalen(b) {
+  if (!b || (kopieVan(b) && modelVan(b))) return true;
+  if (!navigator.onLine) return false;
+  sync.halen.add(b);
+  const start = sync.rondes;
+  planSync(0, true);
+  /* Wachten tot hij er is, of tot een ronde klaar is zonder hem (geen verbinding, fout); hooguit 15 s. */
+  for (let i = 0; i < 75 && !(kopieVan(b) && modelVan(b)); i++) {
+    await new Promise((r) => setTimeout(r, 200));
+    /* Opgehaald, maar de ronde bouwde de modellen niet opnieuw (niets anders veranderd): zelf. */
+    if (kopieVan(b) && !modelVan(b)) { modellen.set(b, bouwContextModel(b)); break; }
+    if (sync.rondes > start + 1 || (sync.rondes > start && !sync.bezig && (sync.offline || sync.fout))) break;
+  }
+  sync.halen.delete(b);
+  return !!(kopieVan(b) && modelVan(b));
+}
+/* "Welke lijst?": Geen bovenaan, dan de lijsten in volgorde; onderaan zoeken of een nieuwe toevoegen. Een
    nieuwe lijst ontstaat pas bij Opslaan (weggooien laat geen lege lijst achter; besloten 29 nov). */
 function lijstKiezen() {
-  const b = bd.oud.b, m = modelVan(b);
+  const m = modelVan(bd.context);
   if (!m) return;
   const kies = (id) => { bd.lijst = id; if ($('actieLijst')) tekenLijstVeld(); };
   keuzeLijst({ titel: 'Welke lijst?', kies,
-    secties: [{ opties: [{ id: '', naam: 'Zonder lijst', actief: !bd.lijst }].concat(alleLijsten(m).map((l) => ({ id: l.id, naam: l.naam, actief: bd.lijst === l.id }))) }] });
+    secties: [{ opties: [{ id: '', naam: 'Geen', actief: !bd.lijst }].concat(alleLijsten(m).map((l) => ({ id: l.id, naam: l.naam, actief: bd.lijst === l.id }))) }] });
   const k = $('keuze');
   const z = document.createElement('div'); z.className = 'zoek';
   z.innerHTML = '<div class="invoerbalk"><input type="text" placeholder="Lijst zoeken of toevoegen" aria-label="Lijst zoeken of toevoegen" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">' +
@@ -5203,7 +5335,7 @@ function actieOpenen(id) {
   if (!a) return;
   /* Een notitie (stap 8): zonder Wanneer en Herhalen; de kop zegt welke soort het is. Omzetten (stap 9) wisselt
      meteen kop en velden; Opslaan legt het vast. */
-  Object.assign(bd, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null });
+  Object.assign(bd, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, context: a.b || '' });
   bd.laag = laagOpen(() => {
     if (!bd.id) return true;
     if (bdGewijzigd()) return () => { if (!$('keuze')) actieVraag(); };
@@ -5213,7 +5345,8 @@ function actieOpenen(id) {
   deelOpen(doel, 'balk-actie');
   doel.innerHTML = '<div class="wdkop"><h2 id="actieKop"></h2><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     '<div class="veld"><label for="actieNaam">Naam</label><textarea id="actieNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
-    (a.b ? '<div class="veld"><span class="label2" id="lijstLabel" style="font-weight:600;color:var(--accent)">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '') +
+    (a.b || model.contexten.size ? '<div class="veld"><span class="label2" id="contextLabel" style="font-weight:600;color:var(--accent)">Context</span><button class="kiesveld" id="actieContext" type="button" aria-labelledby="contextLabel actieContext"><span class="bol" aria-hidden="true"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '') +
+    '<div class="veld" id="lijstVeld"><span class="label2" id="lijstLabel" style="font-weight:600;color:var(--accent)">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
     '<div class="veld"><label for="actieNotitie">Notitie</label><textarea id="actieNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
     '<div class="veld"><label for="actieLink">Link</label><input id="actieLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
     ('<div class="veld" id="wanneerVeld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--accent)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
@@ -5234,7 +5367,9 @@ function actieOpenen(id) {
   $('actieDicht').addEventListener('click', () => { if (bdGewijzigd()) actieVraag(); else actieDicht(); });
   /* Vastzetten en ster: meteen, los van Opslaan (29 nov); niet bij een afgeronde actie. */
   if (a.open) actieMerkKnoppen(doel.querySelector('.wdkop'), id);
-  if ($('actieLijst')) { tekenLijstVeld(); $('actieLijst').addEventListener('click', lijstKiezen); }
+  $('actieLijst').addEventListener('click', lijstKiezen);
+  if ($('actieContext')) $('actieContext').addEventListener('click', contextVeldKiezen);
+  tekenPlekVelden();
   tekenSoort();
   naarBoven();
   hoogte();
@@ -5344,12 +5479,12 @@ function actieBijwerken() {
      stond op de id en liep dus nooit). */
   if (nu && bd.oud && bd.oud !== nu) {
     herbasis(bd, bd.oud, nu, [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['datum', 'datum'], ['herhaal', 'herhaal'],
-      ['lijst', 'lijst', (x) => x || ''], ['soort', 'soort', (x) => (x === 'notitie' ? 'notitie' : 'actie')]]);
+      ['soort', 'soort', (x) => (x === 'notitie' ? 'notitie' : 'actie')]].concat(bd.context === (nu.b || '') ? [['lijst', 'lijst', (x) => x || '']] : []));
     for (const [id, veld] of [['actieNaam', 'naam'], ['actieNotitie', 'notitie'], ['actieLink', 'link']]) {
       const el = $(id);
       if (el && el.value !== bd[veld]) { el.value = bd[veld]; if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; } }
     }
-    if ($('actieLijst')) tekenLijstVeld();
+    if ($('actieLijst') && bd.context) tekenLijstVeld();
     if ($('actieKop')) tekenSoort();
   }
   if (nu) return;
@@ -5376,7 +5511,17 @@ function actieOpslaan() {
   const naam = schoonTekst(bd.naam);
   if (!naam) { $('actieNaam').focus(); return; }
   const nn = normNaam(naam); // één keer, niet per element
-  const nf = naamFout(naam, o.naam, !(o.klaar && !o.herhaal && bd.soort === 'actie') && acties.concat(notities).some((x) => x.id !== o.id && x.b === o.b && x.open && normNaam(x.naam) === nn), bd.soort === 'notitie' ? 'een notitie' : 'een actie');
+  const wat = bd.soort === 'notitie' ? 'een notitie' : 'een actie';
+  const blijftAf = !!(o.klaar && !o.herhaal && bd.soort === 'actie');
+  /* Verplaatsen (stap 10): de naam moet vrij zijn in de nieuwe context (besloten 29 nov: A, anders weigeren). */
+  const doel = bd.context || '', verhuist = doel !== (o.b || '');
+  const doelM = modelVan(doel);
+  if (verhuist && (!doelM || (!blijftAf && zoekOpNaam(doelM.items, naam, o.id)))) {
+    const c = doel ? model.contexten.get(doel) : null;
+    foutMelding(doelM ? ['Er is al ' + wat + ' ', { vet: naam }, ' in ' + (c ? c.naam : 'Zonder context') + '.'] : 'Deze context is nu niet beschikbaar.');
+    return;
+  }
+  const nf = naamFout(naam, o.naam, !verhuist && !blijftAf && acties.concat(notities).some((x) => x.id !== o.id && x.b === o.b && x.open && normNaam(x.naam) === nn), wat);
   if (nf) { foutMelding(nf); return; }
   const link = linkVanInvoer(bd.link);
   if (link === null) { foutMelding(LINK_FOUT); return; }
@@ -5391,7 +5536,7 @@ function actieOpslaan() {
   /* Een nieuwe lijst uit het paneel: nu pas maken. Heet er intussen al een zo (ander apparaat), dan die. */
   const voor = [];
   let lijst = bd.lijst;
-  const nl = bd.nieuweLijst, ml = modelVan(o.b);
+  const nl = bd.nieuweLijst, ml = modelVan(doel);
   if (nl && nl.id === lijst && ml && !ml.lijsten.has(lijst)) {
     const al = Array.from(ml.lijsten.values()).find((x) => normNaam(x.naam) === normNaam(nl.naam));
     if (al) lijst = al.id; else voor.push({ actie: 'nieuw', soort: 'lijst', id: nl.id, velden: { naam: nl.naam } });
@@ -5411,11 +5556,34 @@ function actieOpslaan() {
      staat hij meteen bij Afgerond (de vorige keer staat in Gedaan). */
   if (!notitie && o.herhaal && !velden.herhaal && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   actieDicht();
+  if (verhuist && huidig) { verplaatsen(o, huidig, h, voor, doel, naam); return; }
   if (!h.length) return;
   handelen(metDoel(voor.concat(h), o.b));
   /* Naar notitie met een datum of afgerond: wat wegviel kan terug. */
   if (omgezet && notitie && (o.datum || wasAf))
     ongedaanMelding([{ vet: naam }, ' is nu een notitie.'], metDoel(h.slice().reverse().map((x) => Object.assign({}, x, { oud: x.nieuw, nieuw: x.oud })), o.b));
+}
+/* Verplaatsen (§4.5): het hele item (met wat je in het bewerkscherm veranderde) als ontvang in het doel, daarna
+   vertrek uit de bron; een nieuwe lijst eerst in het doel. Melding met Ongedaan maken: dezelfde weg terug, met het
+   item zoals het was (besloten 29 nov: A). */
+function verplaatsen(o, huidig, zets, voor, doel, naam) {
+  const oorspronkelijk = recordNaarJson('item', huidig);
+  const record = Object.assign({}, oorspronkelijk);
+  for (const z of zets) { if (z.nieuw) record[z.veld] = z.nieuw; else delete record[z.veld]; }
+  delete record.ontv;
+  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel)));
+  const c = doel ? model.contexten.get(doel) : null;
+  ongedaanMelding([{ vet: naam }, ' staat nu in ', { vet: c ? c.naam : 'Zonder context' }, '.'], () => {
+    const terug = Object.assign({}, oorspronkelijk);
+    const bron = modelVan(o.b || '');
+    if (terug.lijst && !(bron && bron.lijsten.has(terug.lijst))) delete terug.lijst;
+    delete terug.ontv;
+    handelen(verplaatsPaar(o.id, terug, doel, o.b || ''));
+  });
+}
+function verplaatsPaar(id, record, van, naar) {
+  const paar = willekeurig(8);
+  return [{ actie: 'ontvang', soort: 'item', b: naar, id, record, paar }, { actie: 'vertrek', soort: 'item', b: van, id, paar, wat: record.naam }];
 }
 function actieVerwijderen() {
   const o = bd.oud;
