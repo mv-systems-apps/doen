@@ -58,7 +58,7 @@ async def main():
         await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); }"); await pg.wait_for_timeout(100)
         await pg.click('#actieNotitie'); await pg.keyboard.press('Control+A'); await pg.keyboard.type('#'); await pg.wait_for_timeout(150)
         t = await pg.evaluate("() => { const l = document.getElementById('tagLijst'), v = document.getElementById('actieNotitie'); return [l.hidden, l.getBoundingClientRect().bottom, v.getBoundingClientRect().top, l.getBoundingClientRect().top]; }")
-        check('tagkeuze: zichtbaar, 6 px boven het notitieveld (paarse rand blijft zichtbaar)', not t[0] and round(t[2] - t[1]) == 6 and t[3] >= 0, t)
+        check('tagkeuze: zichtbaar, 6 px boven het notitieveld (rand in het accent blijft zichtbaar)', not t[0] and round(t[2] - t[1]) == 6 and t[3] >= 0, t)
         await pg.evaluate("() => actieDicht()")
         await pg.evaluate("() => toonScherm('doen')"); await pg.wait_for_timeout(100)
         await pg.click('#doenTekst'); await pg.keyboard.type('#'); await pg.wait_for_timeout(150)
@@ -67,7 +67,7 @@ async def main():
         await pg.evaluate("() => { volleHoogte.h = 2000; typenBijwerken(); }")  # zoals een open toetsenbord: de tabbalk gaat weg; await pg.wait_for_timeout(100)
         t2 = await pg.evaluate(boven)
         tb = await pg.evaluate("() => document.body.classList.contains('typen')")
-        check('tagkeuze: 9 px boven het zoekvak (paarse en blauwe rand zichtbaar), ook als de tabbalk verdwijnt', not t1[0] and t1[1] == 9 and tb and not t2[0] and t2[1] == 9, (t1, tb, t2))
+        check('tagkeuze: 9 px boven het zoekvak (randen zichtbaar), ook als de tabbalk verdwijnt', not t1[0] and t1[1] == 9 and tb and not t2[0] and t2[1] == 9, (t1, tb, t2))
         await pg.evaluate("() => { volleHoogte.h = innerHeight; document.body.classList.remove('typen'); const v = document.getElementById('doenTekst'); v.value = ''; v.dispatchEvent(new Event('input')); v.blur(); }")
 
         # 8. Standaard tonen: altijd kort, op elke breedte
@@ -169,7 +169,7 @@ async def main():
         rand = await pg.evaluate("""async () => { actieOpenen('ac1'); await new Promise((r) => setTimeout(r, 100));
           const c = getComputedStyle(document.getElementById('actieNotitie')).borderTopColor; actieDicht();
           return [c, getComputedStyle(document.querySelector('.stempel')).color]; }""")
-        check('randen invoervelden licht #CFCBE6 (bewuste keuze), versiestempel var(--grijs)', rand == ['rgb(207, 203, 230)', 'rgb(90, 100, 114)'], rand)
+        check('randen invoervelden licht #C7D0DA (bewuste keuze), versiestempel var(--grijs)', rand == ['rgb(199, 208, 218)', 'rgb(90, 100, 114)'], rand)
 
         # Afgeronde hoeken (29 nov): knoppen en velden 6px, kaarten 10px; kop + lijst één blok; ingeklapt de kop rond.
         await pg.evaluate("() => { for (const k of document.querySelectorAll('#keuze')) k.remove(); toonScherm('instellingen'); lokaal.aan = false; tekenLokaal(); }"); await pg.wait_for_timeout(100)

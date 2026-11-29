@@ -72,6 +72,8 @@ MUTATIES = [
   ("doel: b genegeerd", "function doelVan(h) { return h && isTekst(h.b) && h.b ? h.b : ''; }", "function doelVan(h) { return ''; }"),
   ("backups: alle bestanden door elkaar", "  const lijstB = [], patroon = backupPatroon(b || '');", "  const lijstB = [], patroon = /^doen_(?:[a-z0-9]+_)?backup_(\\d{4})(\\d{2})(\\d{2})\\.json$/;"),
   ("doel: elk pad toegestaan", "const GELDIG_DOEL = (b) => b === '' || ID_PATROON.test(b);", "const GELDIG_DOEL = () => true;"),
+  ("contextbestand: centrale instellingen genegeerd", "  const bron = model.centraal || model.instellingen;", "  const bron = model.instellingen;"),
+  ("contextbestand: leeg instellingen-deel", "  if (!(model.context && !inst.length)) delen.push(", "  if (true) delen.push("),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

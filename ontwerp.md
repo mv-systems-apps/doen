@@ -370,7 +370,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    er één dan gaan de andere door, dagbackup per bestand (`doen_<id>_backup_…`, `backupDag` per bestand), nieuwe id
    uniek over alle bestanden. Een handeling voor een context die doen.json niet kent, vervalt met een melding (stap 10
    werkt dat uit). Bewust simpel: de wachttijd na een netwerkfout geldt voor de hele ronde, niet per bestand.
-7. **Contexten:** scherm, kiezen, wisselen (met/zonder kopie, offline), kleur, favorieten in `doen.json`.
+7. **Contexten — gedaan 29 nov** (versie 1352909-00A): tabblad Contexten (Huidig, Favorieten met Volgorde/grepen,
+   Overige, Zonder context als overzicht), aanmaken (eerst het bestand, dan doen.json; ook offline), kiezen en
+   wisselen (kopie meteen; zonder kopie "Laden…"; offline niet, met melding; mislukt = terug), bewerken in een paneel
+   (naam, 8 kleuren, notitie, link; ster = favoriet, besloten 29 nov: A), kop in de kleur van de context, accent
+   leisteen. Doen toont de gekozen context; een contextbestand gebruikt de bewaartijden van doen.json.
 8. **Lijsten:** filters, "2 van 10", Zonder context, Zonder lijst, lijstblokken, volgorde, Afgevinkt (ook in filters),
    notities, per 50.
 9. **Bewerkscherm:** Context- en Lijst-veld, omzetten actie/notitie, herhalende kopie in Afgevinkt en terugdraaien.

@@ -1178,6 +1178,88 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w2.close();
   }
 
+  /* 5z81. Stap 7: Contexten — aanmaken, kiezen, wisselen (met en zonder kopie, offline), kleur, favorieten. */
+  if (deel('5z81 contexten: aanmaken, kiezen, wisselen, kleur en favorieten')) {
+    const od = onedrive('actie;Los\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    controle('zonder contexten: opent op Doen, kop "Doen"', !d.getElementById('scherm-doen').hidden && d.getElementById('kopNaam').textContent === 'Doen');
+    d.getElementById('kopContext').click(); await slaap(30);
+    controle('tik op de kop: Contexten, met "Nog geen contexten" en Zonder context (1)', !d.getElementById('scherm-contexten').hidden && /Nog geen contexten/.test(d.getElementById('contextLijst').textContent) && /Zonder context\s*1/.test(d.getElementById('contextLijst').textContent), d.getElementById('contextLijst').textContent);
+    const vak = d.getElementById('contextTekst');
+    vak.value = 'Huis'; vak.dispatchEvent(new w.Event('input')); d.getElementById('contextPlus').click(); await slaap(50);
+    const huis = w.eval("contextLijst().find((c) => c.naam === 'Huis').id");
+    controle('+ maakt de context en kiest hem: Doen, kop "Huis", leeg; meteen een kopie op dit apparaat', !d.getElementById('scherm-doen').hidden && d.getElementById('kopNaam').textContent === 'Huis' && w.eval('gekozen') === huis && !!(await w.eval("kvLees('kopie_" + huis + "')")) && !/Laden/.test(d.getElementById('doenLijst').textContent));
+    await rust(2500);
+    const puts = od.verzoeken.filter((v) => /^PUT /.test(v));
+    const iBestand = puts.findIndex((v) => v.includes('doen_' + huis + '.json')), iCentraal = puts.findIndex((v) => /approot:\/doen\.json|items\/id-doen\.json/.test(v));
+    controle('eerst het bestand van de context, dan de regel in doen.json (§4.6)', iBestand !== -1 && iCentraal !== -1 && iBestand < iCentraal && JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).context.naam === 'Huis' && JSON.parse(od.bestanden['doen.json'].tekst).contexten[huis].naam === 'Huis', puts.join(' | '));
+    const dv = d.getElementById('doenTekst'); dv.value = 'Kraan repareren'; dv.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await rust(2500);
+    controle('een nieuwe actie komt in de gekozen context (niet in doen.json)', !!Object.values(JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).items).find((x) => x.naam === 'Kraan repareren') && !Object.values(JSON.parse(od.bestanden['doen.json'].tekst).items).find((x) => x.naam === 'Kraan repareren'));
+    controle('Doen toont alleen de items van de gekozen context', /Kraan repareren/.test(d.getElementById('doenLijst').textContent) && !/Los/.test(d.getElementById('doenLijst').textContent));
+    d.getElementById('tab-contexten').click(); await slaap(30);
+    vak.value = 'Werk'; vak.dispatchEvent(new w.Event('input')); d.getElementById('contextPlus').click(); await rust(2500);
+    const werk = w.eval('gekozen');
+    d.getElementById('tab-contexten').click(); await slaap(30);
+    const koppen = () => [...d.querySelectorAll('#contextLijst .kopbalk')].map((k) => k.textContent.trim()).join('|');
+    controle('Huidig met een streep in zijn kleur, daaronder de rest', /^Huidig\|Overige/.test(koppen()) && d.querySelector('#contextLijst .ctxrij.huidig .nm').textContent === 'Werk', koppen());
+    [...d.querySelectorAll('#contextLijst .ctxrij')].find((r) => r.querySelector('.nm').textContent === 'Huis').click(); await slaap(50);
+    controle('tik op Huis (met kopie): meteen Doen met de items van Huis', w.eval('gekozen') === huis && /Kraan repareren/.test(d.getElementById('doenLijst').textContent) && d.getElementById('kopNaam').textContent === 'Huis');
+    d.getElementById('tab-contexten').click(); await slaap(30);
+    vak.value = 'hui'; vak.dispatchEvent(new w.Event('input')); await slaap(20);
+    controle('typen filtert (Gevonden)', koppen() === 'Gevonden' && [...d.querySelectorAll('#contextLijst .ctxrij .nm')].map((x) => x.textContent).join() === 'Huis', koppen());
+    vak.value = 'WERK'; vak.dispatchEvent(new w.Event('input')); d.getElementById('contextPlus').click(); await slaap(50);
+    controle('+ met een naam die al bestaat: kiest die (geen tweede)', w.eval('gekozen') === werk && w.eval('contextLijst().length') === 2);
+    /* Bewerken: kleur en naam. */
+    d.getElementById('tab-contexten').click(); await slaap(30);
+    d.querySelector('#contextLijst .ctxrij[data-id="' + werk + '"] .bewerk').click(); await slaap(30);
+    const k = d.getElementById('keuze');
+    controle('potlood: paneel met Naam, 8 kleuren (Leisteen gekozen), Notitie, Link en een ster', !!k && k.querySelectorAll('#ctxKleur button').length === 8 && k.querySelector('#ctxKleur [aria-checked="true"]').getAttribute('aria-label') === 'Leisteen' && !!k.querySelector('.ster') && !!k.querySelector('#ctxNotitie'));
+    [...k.querySelectorAll('#ctxKleur button')].find((b) => b.getAttribute('aria-label') === 'Kobalt').click();
+    k.querySelector('#ctxNaam').value = 'Werk BV';
+    k.querySelector('#ctxOpslaan').click(); await rust(2500);
+    const cw = JSON.parse(od.bestanden['doen.json'].tekst).contexten[werk];
+    controle('opslaan: naam en kleur in doen.json; de kop in de kleur van de context', !d.getElementById('keuze') && cw.naam === 'Werk BV' && cw.kleur === 'kobalt' && d.getElementById('kopNaam').textContent === 'Werk BV' && w.document.documentElement.style.getPropertyValue('--kop') === '#1F4FB8', JSON.stringify(cw));
+    /* Favorieten: ster, volgorde. */
+    w.eval("favorietWisselen('" + werk + "')"); await slaap(20); w.eval("favorietWisselen('" + huis + "')"); await slaap(20);
+    w.eval("kiesContext('" + huis + "')"); d.getElementById('tab-contexten').click(); await slaap(30);
+    controle('favorieten: blok met eigen volgorde (Werk BV 1, Huis 2); de gekozen staat onder Huidig', /^Huidig\|Favorieten/.test(koppen()) && w.eval('favorieten().map((c) => c.naam + c.fav).join()') === 'Werk BV1,Huis2', koppen() + ' ' + w.eval('favorieten().map((c) => c.naam + c.fav).join()'));
+    d.querySelector('#contextLijst .volgorde').click(); await slaap(20);
+    controle('Volgorde: grepen bij alle favorieten (ook de gekozen)', d.querySelectorAll('#contextLijst .greep').length === 2);
+    w.eval("favVolgordeZetten(['" + huis + "', '" + werk + "'])"); await rust(2500);
+    const cs = JSON.parse(od.bestanden['doen.json'].tekst).contexten;
+    controle('verslepen: fav opnieuw genummerd in doen.json', cs[huis].fav === '1' && cs[werk].fav === '2', JSON.stringify(cs));
+    w.eval("favorietWisselen('" + huis + "')"); await rust(2500);
+    const cs2 = JSON.parse(od.bestanden['doen.json'].tekst).contexten;
+    controle('ster eraf: de rest schuift op', !cs2[huis].fav && cs2[werk].fav === '1', JSON.stringify(cs2));
+    /* Een context zonder kopie op dit apparaat: offline niet, online eerst Laden. */
+    const j = JSON.parse(od.bestanden['doen.json'].tekst); j.contexten.k3333 = { naam: 'Club' }; od.zet('doen.json', JSON.stringify(j));
+    const fmt = /const FORMAAT = '([^']+)'/.exec(html)[1];
+    od.zet('doen_k3333.json', JSON.stringify({ versie: fmt, context: { id: 'k3333', naam: 'Club' }, items: { c0001: { naam: 'Contributie' } } }));
+    w.eval('planSync(0, true)'); await rust(1500);
+    Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
+    w.eval("kiesContext('k3333')"); await slaap(30);
+    controle('zonder kopie en offline: niet wisselen, melding "niet beschikbaar zonder verbinding"', w.eval('gekozen') === huis && /Club is niet beschikbaar zonder verbinding/.test((d.getElementById('m-context') || {}).textContent || ''));
+    Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
+    w.eval("kiesContext('k3333')");
+    controle('zonder kopie, online: eerst "Laden…"', /Laden/.test(d.getElementById('doenLijst').textContent) && d.getElementById('kopNaam').textContent === 'Club');
+    await rust(2500);
+    controle('… daarna de items van die context', /Contributie/.test(d.getElementById('doenLijst').textContent) && !!(await w.eval("kvLees('kopie_k3333')")));
+    /* Ophalen mislukt (verbinding weg tijdens het laden): terug naar de vorige context. */
+    const j2 = JSON.parse(od.bestanden['doen.json'].tekst); j2.contexten.k4444 = { naam: 'Vakantie' }; od.zet('doen.json', JSON.stringify(j2));
+    od.zet('doen_k4444.json', JSON.stringify({ versie: fmt, context: { id: 'k4444', naam: 'Vakantie' }, items: {} }));
+    w.eval('planSync(0, true)'); await rust(1500);
+    od.netwerkFout = 5;
+    w.eval("kiesContext('k4444')"); await rust(2500);
+    controle('ophalen mislukt: terug naar de vorige context, met de melding', w.eval('gekozen') === 'k3333' && /Vakantie is niet beschikbaar zonder verbinding/.test((d.getElementById('m-context') || {}).textContent || ''), w.eval('gekozen'));
+    od.netwerkFout = 0; w.eval('sync.mislukt = 0');
+    w.close();
+    /* Opnieuw openen: de gekozen context is onthouden (per apparaat). */
+    const w2 = await start(od, null, idb); await rust(800);
+    controle('opnieuw openen: de gekozen context is onthouden, Doen open', w2.eval('gekozen') === 'k3333' && w2.document.getElementById('kopNaam').textContent === 'Club' && !w2.document.getElementById('scherm-doen').hidden);
+    w2.close();
+  }
+
   if (deel('bestand: geen UTF-8, kapot, nieuwer formaat, nog geen bestand')) {
   let od, w;
   /* 6. Een bestand dat geen UTF-8 is: melding, niets geschreven. */

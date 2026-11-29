@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iNsdUFXrteRmjelAXXBunoL7lW5y0PY+HVarQKOrGVM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TIKaVxl0PMVW3rd0Nfn0WZ/7UM+RkXSE439sLcP1cHo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -11,8 +11,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root{
-    --kopknop:44px; --veldrand:#CFCBE6; --kobalt:#1D3FAF; --paars:#4B3CC0; --violet:#7A3FC8; --turkoois:#0A7581; --eenmalig:#8E33A6;
-    --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472; --lijn:#DEDCEE; --rij:#EFEEF7; --achter:#F4F3FB;
+    --kopknop:44px; --veldrand:#C7D0DA; --kobalt:#1D3FAF; --accent:#334E68; --accent2:#486581; --kop:#334E68; --turkoois:#0A7581; --eenmalig:#8E33A6;
+    --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472; --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF;
     --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318;
   }
   *{box-sizing:border-box}
@@ -32,29 +32,31 @@
   button,input{font:inherit}
   /* Vaste kop, scrollend midden, vaste tabbalk: de navigatie scrollt niet weg. */
   header{flex-shrink:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:#FFFFFF;
-         background:linear-gradient(115deg,var(--kobalt) 0%,var(--paars) 60%,var(--violet) 100%)}
-  .merk{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700}
-  #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E4E0FF;font-size:17px}
+         background:var(--kop)}
+  .merk{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:0;border:0;background:transparent;color:#FFFFFF;font-size:22px;font-weight:700;text-align:left}
+  .merk span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .merk svg{flex-shrink:0}
+  #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E6ECF2;font-size:17px}
   #wolk svg{flex-shrink:0}
   /* scrollbar-gutter: op een laptop blijft de ruimte voor de scrollbalk vrij, zodat het beeld niet verspringt
      als de balk verschijnt (op een telefoon zweeft de balk, daar verandert niets). */
   main{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
   .scherm{padding:14px;display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
-  h2{margin:0 0 6px 2px;font-size:17px;font-weight:700;color:var(--paars)}
+  h2{margin:0 0 6px 2px;font-size:17px;font-weight:700;color:var(--accent)}
   .kaart{background:#FFFFFF;border:1px solid var(--lijn)}
   .rij{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 14px;border-bottom:1px solid var(--rij)}
   .rij:last-child{border-bottom:0}
   .rij .label{flex:1}
   .rij .waarde{font-size:17px;color:var(--grijs);text-align:right}
-  .schakel{position:relative;width:52px;height:32px;flex-shrink:0;border:0;padding:0;background:#CFCBE6}
+  .schakel{position:relative;width:52px;height:32px;flex-shrink:0;border:0;padding:0;background:#C7D0DA}
   .schakel::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
-  .schakel[aria-checked="true"]{background:var(--paars)}
+  .schakel[aria-checked="true"]{background:var(--accent)}
   .schakel[aria-checked="true"]::after{left:23px}
   .knoprij{width:100%;border:0;border-bottom:1px solid var(--rij);background:#FFFFFF;font:inherit;color:var(--tekst);text-align:left}
   .label2{font-size:17px;color:var(--grijs)}
   .dagen{display:flex;gap:4px}
-  .dagen button{flex:1;min-width:0;height:44px;border:0;background:#E9E6F8;color:var(--paars);font-size:17px;font-weight:600}
-  .dagen button[aria-checked="true"]{background:var(--paars);color:#FFFFFF}
+  .dagen button{flex:1;min-width:0;height:44px;border:0;background:#E2E8EF;color:var(--accent);font-size:17px;font-weight:600}
+  .dagen button[aria-checked="true"]{background:var(--accent);color:#FFFFFF}
   .dagen button.doenkeuze{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-weight:400;padding:0 2px}
   /* Tijd en aantal in Instellingen: een knop met de waarde; kiezen in een eigen paneel (UI). */
   .mveld{width:150px;flex:none;height:44px;border:2px solid var(--veldrand);background:#FFFFFF;color:var(--tekst);font:inherit;font-size:18px;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
@@ -77,15 +79,15 @@
   .bewerkknoppen .prul{width:56px;height:56px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#FBE4E5}
   #balk-actie .knop{flex:1;min-height:56px;font-size:18px}
   /* ---------- tags kiezen ---------- */
-  /* Paarse rand zoals het vak waarin je typt; de schaduw laat zien dat hij erboven zweeft (bij een notitie ligt hij over Naam). */
-  #tagLijst{position:fixed;left:14px;right:14px;z-index:25;overflow-y:auto;background:#FFFFFF;border:2px solid var(--paars);box-shadow:0 10px 28px rgba(30,20,80,.28)}
+  /* Rand in het accent zoals het vak waarin je typt; de schaduw laat zien dat hij erboven zweeft (bij een notitie ligt hij over Naam). */
+  #tagLijst{position:fixed;left:14px;right:14px;z-index:25;overflow-y:auto;background:#FFFFFF;border:2px solid var(--accent);box-shadow:0 10px 28px rgba(30,20,80,.28)}
   #tagLijst .tagoptie{width:100%;min-height:52px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;display:flex;align-items:center;gap:6px;padding:0 14px;font-size:20px;color:var(--tekst);text-align:left}
   #tagLijst .tagoptie:first-child{border-top:0}
-  #tagLijst .h{color:var(--paars);font-weight:700}
+  #tagLijst .h{color:var(--accent);font-weight:700}
   #tagLijst .h svg{display:block}
   #tagLijst .nm{flex:1;min-width:0;overflow-wrap:anywhere}
   #tagLijst .n{font-size:17px;color:var(--grijs)}
-  #tagLijst .tagoptie.nieuw .nm{color:var(--paars);font-weight:700}
+  #tagLijst .tagoptie.nieuw .nm{color:var(--accent);font-weight:700}
   #tagLijst .tagoptie svg{flex-shrink:0}
   .plusnaam{display:inline-flex;align-items:center;gap:8px}
   #tagLijst .tagoptie .sub{display:block;font-size:17px;line-height:1.3;color:var(--grijs)}
@@ -99,7 +101,7 @@
   .wdkop h2[tabindex="-1"]:focus{outline:none}
   #actieScherm .veld{padding:0}
   #actieScherm textarea,#actieScherm input{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;width:100%;box-sizing:border-box;resize:none;overflow:hidden;background:#FFFFFF;color:var(--tekst)}
-  #actieScherm textarea:focus,#actieScherm input:focus{outline:none;border-color:var(--paars)}
+  #actieScherm textarea:focus,#actieScherm input:focus{outline:none;border-color:var(--accent)}
   .actierij{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 10px 4px 5px;border-top:1px solid var(--rij);background:#FFFFFF}
   .actierij:first-child{border-top:0}
   .actierij .tekst{flex:1;min-width:0;min-height:44px;border:0;background:transparent;padding:4px 0;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--tekst)}
@@ -109,8 +111,8 @@
   .actierij.afgerond .nm{text-decoration:line-through;color:#6B7482}
   .actierij.vertrekt{opacity:.55}
   .segment{display:flex;gap:4px}
-  .segment button{flex:1;min-width:0;height:44px;border:0;padding:0;background:#E9E6F8;color:var(--paars);font-size:17px;font-weight:600}
-  .segment button[aria-checked="true"]{background:var(--paars);color:#FFFFFF}
+  .segment button{flex:1;min-width:0;height:44px;border:0;padding:0;background:#E2E8EF;color:var(--accent);font-size:17px;font-weight:600}
+  .segment button[aria-checked="true"]{background:var(--accent);color:#FFFFFF}
   .segment button.segic{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:15px;font-weight:400}
   .blader{display:flex;align-items:center;height:52px;background:#FFFFFF;border:1px solid var(--lijn)}
   .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
@@ -118,14 +120,14 @@
   .blader .pas,.blader label{min-width:0}
   .blader button{flex-shrink:0}
   /* Bij een dag: een tik op de datum opent de kalender van de telefoon (onzichtbaar datumvak eroverheen). */
-  .blader label{flex:1;align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--paars);text-decoration:underline;text-decoration-color:#CFCBE6;text-underline-offset:4px}
+  .blader label{flex:1;align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--accent);text-decoration:underline;text-decoration-color:#C7D0DA;text-underline-offset:4px}
   /* Met #actieScherm erbij: anders wint de algemene invoerregel van de editor (min-height 54 px). */
   /* Terug naar nu: Vandaag, Deze maand, …; grijs als je er al staat (blijft staan, zodat niets verspringt). */
   /* Terug naar nu rechts in de kopregel van Wanneer (28 nov; was een eigen regel onder de datum). */
   .wkop{display:flex;align-items:center;justify-content:space-between;min-height:24px}
   #wanneerNu{display:flex;justify-content:flex-end;margin:-12px 0}
   #herhaalUitleg{color:var(--grijs);font-size:17px;line-height:1.3;margin-top:8px}
-  #wanneerNu button{border:0;background:transparent;color:var(--paars);font:inherit;font-size:17px;text-decoration:underline;text-decoration-color:#CFCBE6;text-underline-offset:4px;padding:12px 6px;min-height:44px;cursor:pointer}
+  #wanneerNu button{border:0;background:transparent;color:var(--accent);font:inherit;font-size:17px;text-decoration:underline;text-decoration-color:#C7D0DA;text-underline-offset:4px;padding:12px 6px;min-height:44px;cursor:pointer}
   #wanneerNu button:disabled{color:var(--grijs);text-decoration:none;cursor:default}
   #actieScherm .blader label input{position:absolute;inset:0;width:100%;height:100%;min-height:0;box-sizing:border-box;opacity:0;border:0;padding:0;margin:0}
   .backupgroep{display:flex;flex-direction:column}
@@ -140,15 +142,17 @@
   .backuprij .nm{flex:1;line-height:1.3}
   .backuprij .sub{display:block;font-size:17px;color:var(--grijs)}
   .leeg{padding:28px 18px;text-align:center;color:var(--zacht);font-size:17px;line-height:1.45}
-  .knop{min-height:52px;border:0;padding:0 16px;font-size:18px;font-weight:600;color:#FFFFFF;background:linear-gradient(135deg,var(--paars),var(--violet))}
-  .knop.tweede{background:#FFFFFF;color:var(--paars);border:2px solid var(--paars)}
+  .knop{min-height:52px;border:0;padding:0 16px;font-size:18px;font-weight:600;color:#FFFFFF;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .knop.tweede{background:#FFFFFF;color:var(--accent);border:2px solid var(--accent)}
   .knop.rood{background:#FFFFFF;color:var(--rood);border:2px solid var(--rood)}
   .knop:disabled{opacity:.45}
   .knoppen{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
   .knoppen.vol .knop{flex:1 1 100%}
   /* Invoervelden 48 px, label 6 px erboven (zelfde maten als golf; ruimte voor wat eronder staat, zoals Te koop bij). */
   .veld{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-  .veld label{font-size:17px;font-weight:600;color:var(--paars)}
+  .veld label{font-size:17px;font-weight:600;color:var(--accent)}
+  .veld textarea{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;width:100%;box-sizing:border-box;resize:none;background:#FFFFFF;color:var(--tekst);border-radius:var(--r)}
+  .veld textarea:focus{outline:none;border-color:var(--accent)}
   .veld input{height:48px;box-sizing:border-box;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;width:100%;background:#FFFFFF;color:var(--tekst)}
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
@@ -157,17 +161,17 @@
   #meldingen{position:sticky;top:0;z-index:4;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 0;max-width:640px;margin:0 auto}
   #meldingen:empty{display:none}
   .melding{background:var(--oranje-bg);color:var(--oranje);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
-  /* Ongedaan maken en andere info: paars verloop met witte tekst en een witte knop, zodat de melding
+  /* Ongedaan maken en andere info: leisteen verloop met witte tekst en een witte knop, zodat de melding
      opvalt tegen de lichte achtergrond. */
-  .melding.info{background:linear-gradient(115deg,var(--paars),var(--violet));color:#FFFFFF;box-shadow:0 6px 18px rgba(30,20,80,.3)}
+  .melding.info{background:linear-gradient(115deg,var(--accent),var(--accent2));color:#FFFFFF;box-shadow:0 6px 18px rgba(30,20,80,.3)}
   .melding p{margin:0;font-size:17px;line-height:1.4}
   .melding .knoppen{padding:0}
   /* Knoppen in een melding vullen de breedte: één knop over de hele breedte, twee naast elkaar elk de helft. */
   .melding .knoppen .knop{flex:1 1 0;min-width:0}
-  .melding .knoppen .knop.vinkknop{flex:0 0 56px;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:linear-gradient(135deg,var(--paars),var(--violet))}
+  .melding .knoppen .knop.vinkknop{flex:0 0 56px;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2))}
   /* Systeemknoppen (in meldingen) omrand, zoals Afmelden, zodat ze zich onderscheiden
      van de gewone, gevulde knoppen. Sluiten en Annuleren grijs omrand. */
-  .melding .knop{background:#FFFFFF;color:var(--paars);border:2px solid var(--paars)}
+  .melding .knop{background:#FFFFFF;color:var(--accent);border:2px solid var(--accent)}
   /* Indrukken: elke knop reageert meteen zichtbaar (iets donkerder; kleine knoppen ook iets kleiner). */
   button:active:not(:disabled){filter:brightness(.9)}
   .knop:active:not(:disabled),.icoonknop:active,.plusknop:active,.filter:active,.rondje:active,.kruis:active{transform:scale(.96)}
@@ -176,7 +180,7 @@
   .draai{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-2px;box-sizing:border-box;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:draai .8s linear infinite}
   @keyframes draai{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.draai{animation:none;border-right-color:currentColor;opacity:.6}}
-  .melding .knop.tweede,.knop.grijs{color:var(--grijs);border-color:#CFCBE6}
+  .melding .knop.tweede,.knop.grijs{color:var(--grijs);border-color:#C7D0DA}
   .melding.info .knop{border-color:#FFFFFF}
   .melding.info .knoppen .knop.vinkknop{background:rgba(255,255,255,.18);border:2px solid #FFFFFF}
   /* Nieuwe versie: bovenaan, in oranje, met een gevulde oranje knop (zoals events). */
@@ -187,18 +191,18 @@
   .melding .knop.warn{background:#E0A458;color:#2A1A02;border-color:#E0A458}
   body.geenselectie,body.geenselectie *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid #E0A458}
-  nav{flex-shrink:0;height:64px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#FFFFFF;border-top:1px solid var(--lijn);
+  nav{flex-shrink:0;height:64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#FFFFFF;border-top:1px solid var(--lijn);
       padding-bottom:env(safe-area-inset-bottom);
       /* Op een breed scherm (laptop) de knoppen even breed als de inhoud (612 px), de balk zelf over de hele breedte. */
       justify-content:center}
-  @media (min-width:640px){nav{grid-template-columns:repeat(2,minmax(0,306px))}}
+  @media (min-width:640px){nav{grid-template-columns:repeat(3,minmax(0,204px))}}
   /* Laptop: dezelfde ruimte voor de scrollbalk als de lijst (midden), zodat zoekbalk en tabbalk recht onder de inhoud
      staan (28 nov; scheelde 7 px). Telefoon: scrollbalk over de inhoud heen, dus geen ruimte en geen verschil. */
   .onderbalk,nav{overflow-y:hidden;scrollbar-gutter:stable}
   nav button{border:0;border-top:3px solid transparent;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
   nav button svg{width:28px;height:28px;stroke:#6B7482;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  nav button[aria-current="page"]{border-top-color:var(--paars);background:#F1EFFB}
-  nav button[aria-current="page"] svg{stroke:var(--paars)}
+  nav button[aria-current="page"]{border-top-color:var(--accent);background:#EEF2F6}
+  nav button[aria-current="page"] svg{stroke:var(--accent)}
   /* ---------- invoerbalk, filters en lijsten ---------- */
   /* Kruisje om een zoekvak leeg te maken; alleen als er iets in staat. */
   .wis{width:44px;flex-shrink:0;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
@@ -209,26 +213,26 @@
   /* Tijdens het typen staan de treffers bovenaan, onder de filters, ook als het er weinig zijn (28 nov; eerder
      onderaan boven het vak, maar op de telefoon schoof het vak dan over de treffers). De filters blijven staan. */
   body.typen #filters{position:sticky;top:0;z-index:2;background:var(--achter);margin-top:-14px;padding-top:14px}
-  .invoerbalk{position:relative;display:flex;align-items:stretch;height:60px;background:#FFFFFF;border:2px solid var(--paars);box-shadow:0 4px 14px rgba(75,60,192,.14)}
+  .invoerbalk{position:relative;display:flex;align-items:stretch;height:60px;background:#FFFFFF;border:2px solid var(--accent);box-shadow:0 4px 14px rgba(75,60,192,.14)}
   .invoerbalk input{flex:1;min-width:0;border:0;outline:none;padding:0 12px;font-size:20px;color:var(--tekst);background:transparent}
-  .terugknop{background:#F4F3FB}
+  .terugknop{background:#F3F5F8}
   .linksknop{width:52px;flex-shrink:0;border:0;border-right:1px solid var(--lijn);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
   .plusknop.uit{background:#C9CDD5 !important;cursor:default}
-  .plusknop{width:56px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--paars),var(--violet))}
+  .plusknop{width:56px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent2))}
   .filters{display:flex;gap:6px}
   /* Filterrijen (Doen): boven het icoon of de naam, eronder het aantal. */
   .doenfilters .filter{height:58px;flex-direction:column;gap:2px;line-height:1.1}
   #filters .filter{height:58px;flex-direction:column;gap:2px;line-height:1.1}
   .filter .n{font-weight:400}
   .filter{flex:1;height:46px;border:0;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
-  /* Kopbalk boven een lijst: lichtpaars, paarse titel, rechts het aantal (en
+  /* Kopbalk boven een lijst: lichtgrijsblauw, titel in het accent, rechts het aantal (en
      eventueel een pijltje om in te klappen). Elke lijst in de app ziet er zo uit. */
   /* Per telefoon (niet in doen.json): een klein grijs telefoontje, rechts in de kop of achter het label. */
   .kopbalk .pertel{margin-left:auto;flex-shrink:0}
   #lokaalKop .schakel{margin-left:4px}
   .pertel.klein{vertical-align:-2px;margin-left:2px}
-  .kopbalk{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 14px;background:#E9E6F8;border:1px solid var(--lijn);border-bottom:0;text-align:left;font:inherit}
-  .kopbalk h2,.kopbalk h3,.kopbalk .kopnaam{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700;color:var(--paars)}
+  .kopbalk{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 14px;background:#E2E8EF;border:1px solid var(--lijn);border-bottom:0;text-align:left;font:inherit}
+  .kopbalk h2,.kopbalk h3,.kopbalk .kopnaam{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700;color:var(--accent)}
   .kopbalk .tal{flex-shrink:0;font-size:17px;font-weight:400;color:var(--grijs)}
   .kopbalk svg{flex-shrink:0}
   button.kopbalk{cursor:pointer}
@@ -237,11 +241,11 @@
   .item{display:flex;align-items:center;gap:6px;min-height:54px;padding:4px 6px 4px 7px;border-bottom:1px solid var(--rij)}
   .item:last-child{border-bottom:0}
   .item .icoon{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:transparent}
-  .item .aantal{margin-left:8px;font-size:18px;color:var(--paars);font-weight:700;white-space:nowrap}
+  .item .aantal{margin-left:8px;font-size:18px;color:var(--accent);font-weight:700;white-space:nowrap}
   .item .aantal.onbekend{color:#A84A0A}
-  .teller{display:flex;align-items:center;gap:0;padding:6px 14px 8px 58px;background:#F1EFFB;border-bottom:1px solid var(--rij)}
+  .teller{display:flex;align-items:center;gap:0;padding:6px 14px 8px 58px;background:#EEF2F6;border-bottom:1px solid var(--rij)}
   .teller > span:first-child{flex:1;font-size:17px;color:var(--grijs)}
-  .teller button{width:44px;height:44px;border:0;padding:0;background:#E9E6F8;color:var(--paars);font-size:22px;font-weight:700}
+  .teller button{width:44px;height:44px;border:0;padding:0;background:#E2E8EF;color:var(--accent);font-size:22px;font-weight:700}
   .teller button:disabled{opacity:.4}
   .teller .n{width:40px;text-align:center;font-size:18px;font-weight:700}
   .item .tekst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:44px;border:0;background:transparent;padding:0;color:var(--tekst);text-align:left}
@@ -259,7 +263,7 @@
   .notitie .link{cursor:pointer;white-space:nowrap}
   .notitie .link .lt{text-decoration:underline;white-space:normal}
   .notitie .link svg{margin-left:4px;vertical-align:-1px}
-  .item .notitie,.actierij .notitie,.keuzerij .notitie{display:block;font-size:17px;font-weight:400;color:var(--paars);line-height:1.3;margin-top:-2px;padding-bottom:4px;overflow-wrap:anywhere}
+  .item .notitie,.actierij .notitie,.keuzerij .notitie{display:block;font-size:17px;font-weight:400;color:var(--accent);line-height:1.3;margin-top:-2px;padding-bottom:4px;overflow-wrap:anywhere}
   .item .naam .nieuw{margin-left:6px;white-space:nowrap}
   .pas{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pasblok{display:inline-block;max-width:100%;vertical-align:top}
@@ -267,7 +271,7 @@
   .wicoon{display:inline-block;vertical-align:-2px;margin-right:5px}
   .wicoon svg{display:block}
   .wicoon + .pasblok{max-width:calc(100% - 21px)}
-  .meerb{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;font:inherit;font-size:18px;color:var(--paars);font-weight:600}
+  .meerb{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;font:inherit;font-size:18px;color:var(--accent);font-weight:600}
   .item .nieuw{padding:1px 7px;background:#DDF1F2;color:#0A6570;font-size:17px;font-weight:600}
   .rondje{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
   .lijst .leeg{padding:16px 14px;text-align:left;font-size:18px;color:var(--grijs)}
@@ -277,7 +281,7 @@
   .wkaart > *{border-top:1px solid var(--rij)}
   .wkaart > *:first-child{border-top:0}
   .keuzerij{width:100%;min-height:60px;border:0;background:#FFFFFF;display:flex;align-items:center;gap:19px;padding:6px 12px 6px 14px;text-align:left;color:var(--tekst)}
-  .heeftlink{display:inline-block;margin-left:8px;color:var(--paars);vertical-align:-1px}
+  .heeftlink{display:inline-block;margin-left:8px;color:var(--accent);vertical-align:-1px}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .keuzerij .sub{display:block;font-size:17px;color:var(--grijs)}
   .wdkop{position:sticky;top:-14px;z-index:2;margin:-14px -14px 0;height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:#FFFFFF;border-bottom:1px solid var(--lijn)}
@@ -290,12 +294,25 @@
   .kopbalk.klapbaar{cursor:pointer}
   .greep{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .leegregel{padding:16px 14px;font-size:18px;color:var(--grijs)}
+  /* Contexten: een regel met het kleurbolletje, de naam, rechts het potlood (of de greep bij Volgorde). */
+  .ctxrij{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;text-align:left;color:var(--tekst)}
+  .ctxrij:first-child{border-top:0}
+  .ctxrij .bol{width:18px;height:18px;border-radius:50%;flex-shrink:0}
+  .ctxrij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+  .ctxrij .tal{flex-shrink:0;font-size:17px;color:var(--grijs);padding-right:8px}
+  .ctxrij.huidig{box-shadow:inset 6px 0 0 var(--streep)}
+  .ctxrij.zonder .nm{color:var(--grijs)}
+  .ctxrij.sleept{position:relative;z-index:2;box-shadow:0 4px 14px rgba(20,30,50,.25)}
+  .greep{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .kleuren{display:flex;flex-wrap:wrap;gap:12px;padding:4px 0}
+  .kleuren button{width:44px;height:44px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center}
+  .kleuren button[aria-checked="true"]{outline:3px solid var(--tekst);outline-offset:3px}
   .kopbalk .volgorde{margin-right:-8px}
-  .kopbalk .volgorde[aria-pressed="true"]{background:var(--paars)}
+  .kopbalk .volgorde[aria-pressed="true"]{background:var(--accent)}
   #keuze .naamveld{display:flex;flex-direction:column;gap:6px;padding:8px 16px 14px}
-  #keuze .naamveld label{font-size:17px;font-weight:600;color:var(--paars)}
-  #keuze .naamveld input{height:48px;box-sizing:border-box;border:2px solid var(--paars);padding:0 12px;font-size:20px;outline:none}
-  #keuze .naamveld textarea{min-height:48px;border:2px solid var(--paars);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;resize:none;overflow:hidden;outline:none;color:var(--tekst)}
+  #keuze .naamveld label{font-size:17px;font-weight:600;color:var(--accent)}
+  #keuze .naamveld input{height:48px;box-sizing:border-box;border:2px solid var(--accent);padding:0 12px;font-size:20px;outline:none}
+  #keuze .naamveld textarea{min-height:48px;border:2px solid var(--accent);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;resize:none;overflow:hidden;outline:none;color:var(--tekst)}
   #keuze .bewerkknoppen{display:flex;gap:10px;padding:0 16px 14px}
   #keuze .bewerkknoppen .prul{width:54px;height:54px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#FBE4E5}
   #keuze .bewerkknoppen .knop{flex:1;min-height:54px;font-size:18px}
@@ -306,28 +323,28 @@
   .item div.tekst,.actierij div.tekst{cursor:pointer}
   .item .tekstknop,.actierij .tekstknop{display:flex;flex-direction:column;width:100%;min-width:0;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
   /* Zelfde maat als de koppen erboven: 46 px hoog, pijl rechts op dezelfde plek. */
-  .naaraankopen .rij{background:#E9E6F8;min-height:46px;padding:6px 14px;gap:8px}
-  .naaraankopen .rij svg{stroke:#4B3CC0}
+  .naaraankopen .rij{background:#E2E8EF;min-height:46px;padding:6px 14px;gap:8px}
+  .naaraankopen .rij svg{stroke:#334E68}
   .naaraankopen .waarde{font-size:17px;color:var(--grijs)}
-  .naaraankopen .label{color:var(--paars);font-weight:700}
+  .naaraankopen .label{color:var(--accent);font-weight:700}
   /* Icoonknop: vierkant van 44 px, lichte tint, geen rand. */
-  .icoonknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E9E6F8}
+  .icoonknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
   #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(24,20,60,.35)}
   .oplicht{animation:oplichten 1s ease-out}
-  @keyframes oplichten{0%,40%{background:#DCD6F7}100%{background:#FFFFFF}}
-  @media (prefers-reduced-motion:reduce){.oplicht{animation:none;outline:3px solid #DCD6F7}}
+  @keyframes oplichten{0%,40%{background:#D5DEE8}100%{background:#FFFFFF}}
+  @media (prefers-reduced-motion:reduce){.oplicht{animation:none;outline:3px solid #D5DEE8}}
   #keuze .paneeltekst{margin:0;padding:4px 16px 6px;font-size:18px;color:var(--tekst)}
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
   #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
   #keuze .kop{display:flex;align-items:center;gap:8px;padding:10px 6px 8px 16px}
-  #keuze h3{flex:1;min-width:0;margin:0;font-size:18px;color:var(--paars)}
+  #keuze h3{flex:1;min-width:0;margin:0;font-size:18px;color:var(--accent)}
   /* Een titel met namen erin: de namen vet, de rest gewoon. */
   #keuze h3.delen{font-weight:400}
   #keuze h3.delen b{font-weight:700}
-  #keuze .kruis{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E9E6F8}
+  #keuze .kruis{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
   #keuze .opties{flex:1;min-height:120px;overflow-y:auto}
   #keuze .kop .schakel{margin:0 12px 0 8px}
   #keuze .optie:disabled{color:#9AA0AA;cursor:default}
@@ -337,7 +354,7 @@
   .notitievol{overflow-y:auto;padding:8px 16px 16px;display:flex;flex-direction:column}
   .notitievol .nregel{display:flex;gap:6px;align-items:flex-start;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
   .notitievol .nregel>svg{flex-shrink:0;margin-top:2px}
-  .notitievol .notitie{display:block;color:var(--paars);font-size:17px;line-height:1.3}
+  .notitievol .notitie{display:block;color:var(--accent);font-size:17px;line-height:1.3}
   .notitievol .grijs{color:var(--grijs)}
   #actieScherm .wdkop .icoonknop+.icoonknop{margin-left:8px}
   /* Punaise en ster rechts in een actieregel; in de kop van het leesvenster kleine knoppen (29 nov). */
@@ -345,42 +362,42 @@
   .actierij .rijmerk svg{display:block}
   #keuze .kop .icoonknop.klein{width:44px;height:44px;margin-right:4px}
   .notitievol .hic{width:17px;flex-shrink:0;display:flex;justify-content:center;margin-top:1px}
-  /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen paars met een vinkje, links-vegen lichtpaars met het notitie-icoon
+  /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen in het accent met een vinkje, links-vegen lichtgrijsblauw met het notitie-icoon
      (zonder notitie grijs), in Gedaan en Aankopen rood met de prullenbak. */
   .item,.actierij,.logrij{touch-action:pan-y}
   .vegen{position:relative;overflow:hidden}
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
   .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:#FFFFFF}
   .vegen>.vonder{position:absolute;inset:0;z-index:0;transform:none;display:flex;align-items:center;padding:0 22px}
-  .vegen>.vonder.r,.vegen>.vonder.opn{background:#4B3CC0;justify-content:flex-start}
-  .vegen>.vonder.not,.vegen>.vonder.leeg{background:#E9E6F8;justify-content:flex-end}
+  .vegen>.vonder.r,.vegen>.vonder.opn{background:#334E68;justify-content:flex-start}
+  .vegen>.vonder.not,.vegen>.vonder.leeg{background:#E2E8EF;justify-content:flex-end}
   .vegen>.vonder.weg{background:#B4232A;justify-content:flex-end}
   .veegterug>*{transition:transform .15s ease-out}
   /* Lang indrukken (34): geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
   @media (pointer:coarse){.item,.actierij{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
-  #keuze .optie.nieuw{color:var(--paars);font-weight:700}
+  #keuze .optie.nieuw{color:var(--accent);font-weight:700}
   #keuze .optie{width:100%;min-height:56px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:6px 16px;font-size:20px;color:var(--tekst);text-align:left}
   #keuze .optie .nm{flex:1;min-width:0;line-height:1.3;overflow-wrap:anywhere}
   #keuze .optie .sub{display:block;font-size:17px;color:var(--grijs)}
-  /* De gekozen optie: lichtpaars met een paarse streep links. */
-  #keuze .optie.actief{color:var(--paars);font-weight:700;border-left:5px solid var(--paars);padding-left:11px}
+  /* De gekozen optie: licht met een streep in het accent links. */
+  #keuze .optie.actief{color:var(--accent);font-weight:700;border-left:5px solid var(--accent);padding-left:11px}
   #keuze .optie.actief .sub{font-weight:400}
   #keuze .optie .sub .grijs{color:var(--grijs);flex-shrink:0}
   #keuze .optie.metsub .sub{display:flex;gap:6px;color:var(--tekst)}
   #keuze .optie.metsub .sub .namen{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #keuze .optie .tal,#keuze .uitklapper .tal{flex:0 0 auto;font-size:17px;font-weight:400;color:var(--grijs)}
-  /* Alle koppen in een keuzelijst gelijk: paars op lichtpaars, rechts het aantal. */
-  #keuze .uitklapper{width:100%;min-height:46px;border:0;border-top:1px solid var(--lijn);background:#E9E6F8;display:flex;align-items:center;gap:8px;padding:0 16px;font-size:18px;font-weight:700;color:var(--paars);text-align:left}
+  /* Alle koppen in een keuzelijst gelijk: accent op lichtgrijsblauw, rechts het aantal. */
+  #keuze .uitklapper{width:100%;min-height:46px;border:0;border-top:1px solid var(--lijn);background:#E2E8EF;display:flex;align-items:center;gap:8px;padding:0 16px;font-size:18px;font-weight:700;color:var(--accent);text-align:left}
   #keuze .uitklapper span{flex:1}
   #keuze .leeg{padding:16px;font-size:18px;color:var(--grijs)}
   #keuze .zoek{flex-shrink:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px 14px;border-top:1px solid var(--lijn);background:var(--achter)}
   .rondsvg{flex-shrink:0}
   button:focus-visible{outline:3px solid #5EE0E8;outline-offset:2px}
   /* Een invoervak krijgt geen losse rand binnen de balk: de hele balk licht op,
-     en een los vak krijgt een paarse rand. */
+     en een los vak krijgt een rand in het accent. */
   input:focus,input:focus-visible{outline:none}
   .invoerbalk:focus-within{box-shadow:0 0 0 3px rgba(94,224,232,.55)}
-  .veld input:focus{border-color:var(--paars)}
+  .veld input:focus{border-color:var(--accent)}
   /* Afgeronde hoeken (29 nov), op één plek: knoppen en velden --r (6px), kaarten en lijsten --rk (10px). Containers
      knippen hun inhoud af (overflow:hidden; clip kent een oudere iPhone niet), zodat koppen, rijen en veeglagen de ronde hoek volgen; de focusrand van een
      knop daarin ligt daarom binnen de knop (anders valt hij aan de zijkant weg). */
@@ -405,12 +422,12 @@
 </head>
 <body>
 <header>
-  <div class="merk">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5EE0E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path></svg>
-    <span>Doen</span>
-  </div>
+  <button class="merk" id="kopContext" type="button" aria-label="Context kiezen">
+    <span id="kopNaam">Doen</span>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+  </button>
   <button id="wolk" type="button" aria-label="Synchroniseren">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4E0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path id="wolkTeken" d="M9.5 13.5l2 2 3.5-3.5"></path></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E6ECF2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path id="wolkTeken" d="M9.5 13.5l2 2 3.5-3.5"></path></svg>
     <span id="wolkTekst">—</span>
   </button>
 </header>
@@ -421,6 +438,9 @@
     <div id="actieScherm" hidden></div>
     <div id="gedaanScherm" hidden></div>
     <div id="backupScherm" hidden></div>
+  </section>
+  <section class="scherm" id="scherm-contexten" aria-labelledby="tab-contexten" hidden>
+    <div id="contextLijst"></div>
   </section>
   <section class="scherm" id="scherm-doen" aria-labelledby="tab-doen">
     <div class="filters doenfilters" id="doenFilters" role="group" aria-label="Welke periode"></div>
@@ -451,18 +471,18 @@
     <div class="blok">
       <div class="kopbalk"><h2>Bewaren</h2></div>
       <div class="kaart">
-        <div class="rij"><span class="label" id="gedaanLabel">Gedaan</span><button class="mveld" id="gedaanBewaren" type="button" aria-labelledby="gedaanLabel gedaanBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="afgerondLabel">Afgerond in Doen</span><button class="mveld" id="afgerondBewaren" type="button" aria-labelledby="afgerondLabel afgerondBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="gedaanLabel">Gedaan</span><button class="mveld" id="gedaanBewaren" type="button" aria-labelledby="gedaanLabel gedaanBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="afgerondLabel">Afgerond in Doen</span><button class="mveld" id="afgerondBewaren" type="button" aria-labelledby="afgerondLabel afgerondBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
     <div class="blok">
       <div class="kopbalk" id="lokaalKop"><h2 id="lokaalTitel">Lokale backup</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg><button class="schakel" id="swLokaal" type="button" role="switch" aria-labelledby="lokaalTitel"></button></div>
       <div class="kaart" id="lokaalKaart" hidden>
         <div class="rij"><span class="label">Laatste</span><span class="waarde" id="lokaalLaatst">—</span></div>
-        <div class="rij" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Map</span><button class="mveld" id="lokaalMap" type="button" aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="lokaalHerLabel">Herinneren</span><button class="mveld" id="lokaalHerinner" type="button" aria-labelledby="lokaalHerLabel lokaalHerinner" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij" id="lokaalBewaarRij"><span class="label" id="lokaalBewLabel">Bewaren</span><button class="mveld" id="lokaalBewaar" type="button" aria-labelledby="lokaalBewLabel lokaalBewaar" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Map</span><button class="mveld" id="lokaalMap" type="button" aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="lokaalHerLabel">Herinneren</span><button class="mveld" id="lokaalHerinner" type="button" aria-labelledby="lokaalHerLabel lokaalHerinner" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij" id="lokaalBewaarRij"><span class="label" id="lokaalBewLabel">Bewaren</span><button class="mveld" id="lokaalBewaar" type="button" aria-labelledby="lokaalBewLabel lokaalBewaar" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="knoppen vol"><button class="knop" id="btnLokaal" type="button">Backup downloaden</button><button class="knop tweede" id="btnLokaalTerug" type="button">Uit bestand terugzetten</button></div>
         <input type="file" id="lokaalBestand" accept=".json,application/json" hidden>
       </div>
@@ -484,7 +504,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-00A</div>
   </section>
 </main>
 
@@ -505,6 +525,15 @@
     </button>
   </div>
 </div>
+<div class="onderbalk" id="balk-contexten" hidden>
+  <div class="invoerbalk">
+    <input id="contextTekst" type="text" placeholder="Context" aria-label="Context zoeken of toevoegen" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter">
+    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="plusknop" id="contextPlus" type="button" aria-label="Context toevoegen">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+    </button>
+  </div>
+</div>
 <div class="onderbalk" id="balk-actie" hidden>
   <div class="bewerkknoppen">
     <button class="prul" id="actieWeg" type="button" aria-label="Actie verwijderen"></button>
@@ -513,6 +542,9 @@
 </div>
 
 <nav aria-label="Onderdelen">
+  <button id="tab-contexten" type="button" data-scherm="contexten" aria-label="Contexten">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"></path></svg>
+  </button>
   <button id="tab-doen" type="button" data-scherm="doen" aria-label="Doen" aria-current="page">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"></rect><path d="M8 12l3 3 5-6"></path></svg>
   </button>
@@ -909,7 +941,8 @@ function schrijfBestand(model) {
   const delen = ['"versie": ' + JSON.stringify(FORMAAT)];
   if (model.context) delen.push('"context": ' + JSON.stringify(model.context));
   const inst = Object.keys(model.instellingen).sort();
-  delen.push('"instellingen": ' + (inst.length ? '{\n' + inst.map((n) => ' ' + JSON.stringify(n) + ': ' + JSON.stringify(model.instellingen[n])).join(',\n') + '\n}' : '{}'));
+  /* Een contextbestand zonder eigen instellingen: geen leeg deel (de instellingen staan in doen.json). */
+  if (!(model.context && !inst.length)) delen.push('"instellingen": ' + (inst.length ? '{\n' + inst.map((n) => ' ' + JSON.stringify(n) + ': ' + JSON.stringify(model.instellingen[n])).join(',\n') + '\n}' : '{}'));
   for (const deel of Object.keys(DEEL)) {
     const soort = DEEL[deel];
     const log = LOG_SOORTEN.indexOf(soort) !== -1;
@@ -1085,7 +1118,9 @@ const INSTELLINGEN = {
 /* De waarde van een instelling, of de standaard als hij ontbreekt of niet klopt. */
 function instelling(model, naam, veld) {
   const spec = INSTELLINGEN[naam].velden[veld];
-  const v = model.instellingen[naam] && model.instellingen[naam][veld];
+  /* Een contextbestand heeft geen eigen instellingen: dan gelden die van doen.json (centraal). */
+  const bron = model.centraal || model.instellingen;
+  const v = bron[naam] && bron[naam][veld];
   return isTekst(v) && spec.geldig(v) ? v : (spec.standaard || '');
 }
 function handelInstelling(model, h) {
@@ -1204,10 +1239,12 @@ function afgerondGrens(model, nu, b) {
 /* serverDatum: de dag (JJJJ-MM-DD) waarop het bestand volgens OneDrive het laatst
    gewijzigd is, de klok van de server. Daartegen wordt de klok van de telefoon
    afgezet; zonder (tests, oude kopie) de nieuwste datum in het bestand. */
-function synchroniseer(remote, wachtrij, nu, klok) {
+function synchroniseer(remote, wachtrij, nu, klok, centraal) {
   const gelezen = leesBestand(remote);
   if (!gelezen.ok) return { ok: false, reden: gelezen.reden, detail: gelezen.detail };
   const model = gelezen.model;
+  /* Een contextbestand: de instellingen van doen.json (bewaartijden) gelden ook hier. */
+  if (centraal) model.centraal = centraal;
   /* Gewijzigd = anders dan wat er staat. Vergelijken met de gelezen tekst zelf (zonder BOM) in plaats van het
      gelezen model nog eens te schrijven (review 2.1: scheelt een volle schrijfronde). Staat het bestand er niet
      precies zo als de app het schrijft, dan schrijft de app één keer extra: dat is veilig (nooit minder). */
@@ -1906,9 +1943,11 @@ function tabWisselen(vorig, naam) {
     $('scherm-' + b.dataset.scherm).hidden = !aan;
   }
   $('balk-doen').hidden = naam !== 'doen';
+  $('balk-contexten').hidden = naam !== 'contexten';
   $('balk-actie').hidden = true;
   naarBoven();
   if (naam === 'doen') tekenDoen();
+  if (naam === 'contexten') { ctx.volgorde = false; tekenContexten(); }
   /* Een open logboek (Gedaan) sluit bij elke tik op een tabblad, net als een editor. */
   if (logStand.open) logSluiten();
   /* Backups/Logboek sluit bij wisselen, zodat terug meteen werkt. */
@@ -1919,6 +1958,7 @@ for (const b of document.querySelectorAll('nav button')) {
   b.addEventListener('click', () => toonScherm(b.dataset.scherm));
 }
 $('wolk').addEventListener('click', () => toonScherm('instellingen'));
+$('kopContext').addEventListener('click', () => toonScherm('contexten'));
 
 /* ---------- netwerk met tijdsgrens ---------- */
 /* De grens geldt ook voor het lezen van de inhoud (review 1.1: bij zwak bereik kon een download minutenlang
@@ -2129,6 +2169,8 @@ const KEUZES = {
       lokaal.mapNaam = typeof o.mapNaam === 'string' ? o.mapNaam : ''; },
     waarde: () => ({ aan: lokaal.aan, herinner: lokaal.herinner, bewaar: lokaal.bewaar, laatst: lokaal.laatst, mapNaam: lokaal.mapNaam }),
     leeg: () => { Object.assign(lokaal, { aan: false, herinner: 'w', bewaar: 12, laatst: 0, mapNaam: '' }); } },
+  /* De gekozen context (per apparaat; ontwerp §4.4). */
+  gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   doenStandaard: { lees: (v) => { doen.standaard = DOEN_FILTERS.indexOf(v) !== -1 ? v : 'alles'; doen.filter = doen.standaard; }, waarde: () => doen.standaard, leeg: () => { doen.standaard = 'alles'; doen.filter = 'alles'; } }
 };
 const backupTal = { n: null };
@@ -2354,7 +2396,11 @@ function vraagSwUpdate() {
 
 /* Berichten tussen vensters van deze app (zelfde browser): na een update herladen ze allemaal. */
 const vensterKanaal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('doen-vensters') : null;
-if (vensterKanaal) vensterKanaal.addEventListener('message', (e) => { if (e.data && e.data.type === 'herladen') herlaadVoorUpdate({ anderVenster: true }); });
+if (vensterKanaal) vensterKanaal.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'herladen') herlaadVoorUpdate({ anderVenster: true });
+  /* Een ander venster koos een andere context: meegaan (de keuze geldt per apparaat). */
+  if (e.data && e.data.type === 'gekozen' && isTekst(e.data.id) && e.data.id !== gekozen) { gekozen = e.data.id; contextGewisseld(); }
+});
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'kopieVernieuwd') checkAppUpdate();
@@ -2421,9 +2467,15 @@ function kopieSleutel(b) { return b ? 'kopie_' + b : 'kopie'; }
 function zetKopie(b, k) { if (!b) kopie = k; else if (k) kopieen.set(b, k); else kopieen.delete(b); }
 function bewaarKopie(b) { const k = kopieVan(b); return k ? bewaar(kopieSleutel(b), k) : kvDel(kopieSleutel(b)); }
 function modelVan(b) { return b ? modellen.get(b) || null : model; }
+/* Het model van wat in beeld is: de gekozen context, of doen.json zonder gekozen context. Nog geen kopie van de
+   gekozen context (laden): een leeg model. */
+const LEEG_MODEL = leegModel();
+function hm() { return gekozen ? modelVan(gekozen) || LEEG_MODEL : model; }
+/* Soorten die in het bestand van de gekozen context horen (een handeling zonder b gaat daarheen). */
+const IN_CONTEXT = ['item', 'gedaan', 'lijst'];
 
 function afgeleid() {
-  acties = actieLijst(model);
+  acties = actieLijst(hm());
 }
 
 /* Dag waarvoor het model het laatst is uitgerekend. Verandert
@@ -2477,6 +2529,7 @@ function bouwContextModel(b) {
   if (k && !gelezen.ok) kopieen.set(b, Object.assign({}, k, { eTag: '' })); // de volgende ronde haalt hem opnieuw op
   const m = gelezen.ok ? gelezen.model : leegModel();
   m.nu = tijdstipTekst(new Date());
+  if (model) m.centraal = model.instellingen; // bewaartijden uit doen.json
   const { alias } = pasAllesToe(m, wachtrij.filter((h) => doelVan(h) === b));
   if (alias.size) vervangLokaal(alias);
   if (gelezen.ok && !klokIsVerdacht(klokInfo(null, b), m, new Date())) { opruimen(m, new Date()); gedaanBeperken(m); }
@@ -2516,7 +2569,9 @@ async function handelen(lijstVanHandelingen) {
   eigenTeller++;
   const nu = new Date(), t = tijdstipTekst(nu), tu = nu.toISOString().slice(0, 16); // tu: wereldtijd, alleen om te vergelijken
   /* wat: de naam van het record nu, zodat een melding later nooit "iets" zegt. */
-  const nieuw = lijstVanHandelingen.map((h) => {
+  const nieuw = lijstVanHandelingen.map((h0) => {
+    /* Zonder b: items, Gedaan en lijsten horen bij wat in beeld is (de gekozen context), de rest bij doen.json. */
+    const h = h0.b === undefined && IN_CONTEXT.indexOf(h0.soort) !== -1 && gekozen ? Object.assign({ b: gekozen }, h0) : h0;
     const m = modelVan(doelVan(h));
     const verz = m && verzameling(m, h.soort);
     const rec = verz && typeof h.id === 'string' ? verz.get(h.id) : null;
@@ -2784,7 +2839,7 @@ async function bestandTerugVanTelefoon(map, b) {
   } catch (e) { fout('Terugzetten niet gelukt (' + e.message + ').'); }
 }
 /* Een vraag in een paneel met twee knoppen: links grijs (nee, standaard Annuleren),
-   rechts rood (ja, standaard Verwijderen; rood: false = paars). Beide sluiten eerst
+   rechts rood (ja, standaard Verwijderen; rood: false = accent). Beide sluiten eerst
    het paneel. tekst: een regel uitleg onder de titel. toon: false = nog niet tonen
    (de aanroeper hangt er eerst iets aan). Geeft het paneel. */
 function bevestigPaneel(o) {
@@ -2877,7 +2932,9 @@ function rondeBestanden() {
   const uit = [];
   for (const h of wachtrij.slice(0, verstuurbaar(wachtrij))) { const b = doelVan(h); if (uit.indexOf(b) === -1) uit.push(b); }
   for (const b of ['', gekozen]) if ((b === '' || b) && uit.indexOf(b) === -1) uit.push(b);
-  return uit;
+  /* Een context die nog geen bestand in OneDrive heeft: eerst dat bestand (dan pas de regel in doen.json; §4.6). */
+  const nieuw = (b) => (b && !(kopieVan(b) && kopieVan(b).fileId) ? 0 : 1);
+  return uit.map((b, i) => [b, i]).sort((x, y) => nieuw(x[0]) - nieuw(y[0]) || x[1] - y[1]).map((x) => x[0]);
 }
 async function syncRonde() {
   if (sync.bezig) { sync.opnieuw = true; return; }
@@ -2930,6 +2987,8 @@ async function syncRonde() {
     /* Mislukt met iets dat nog weg moet: zelf opnieuw, na de wachttijd (niet bij opnieuw aanmelden: dat wacht op jou). */
     else if (sync.mislukt && verstuurbaar(wachtrij) && !sync.offline && !sync.aanmelden) planSync(0);
     nieuwereWijzigingenMelden();
+    /* De gekozen context kon niet worden opgehaald (geen verbinding): terug naar de vorige (§4.4). */
+    if (gekozen && !kopieVan(gekozen) && (sync.offline || sync.fout)) contextNietBeschikbaar();
   }
 }
 /* De handelingen voor een context die doen.json niet (meer) kent en waarvan deze telefoon geen kopie heeft: niet
@@ -2969,7 +3028,7 @@ async function rondeBestand(map, b, verstuurd) {
     const remote = opgehaald.bytes || opgehaald.tekst;
     for (const h of inBehandeling) if (h.hid) verstuurd.add(h.hid);
     const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
-    const ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b));
+    const ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && model ? model.instellingen : undefined);
     /* Het bestand was precies de eigen kopie (niet opnieuw gedownload) en er veranderde niets anders dan de eigen wachtrij. */
     const zelfde = !opgehaald.bytes && getekendeETag(b) === opgehaald.item.eTag && !!ronde.ok && !ronde.meerDanWachtrij;
     const onl = onleesbaarVan(b);
@@ -3087,7 +3146,7 @@ function tekenToestand(auth, map) {
   if (!auth || !auth.refresh) { woord = 'Niet aangemeld'; ic = WOLK('#5A6472', ''); knop = ''; }
   else if (sync.aanmelden) { woord = 'Opnieuw aanmelden'; sub = wacht; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); knop = 'Opnieuw aanmelden'; }
   else if (!map) { woord = 'Geen map'; ic = WOLK('#5A6472', ''); knop = ''; }
-  else if (sync.bezig) { woord = 'Bezig…'; ic = WOLK('#4B3CC0', ''); }
+  else if (sync.bezig) { woord = 'Bezig…'; ic = WOLK('#334E68', ''); }
   else if (sync.offline) { woord = 'Offline'; sub = [wacht, sync.laatst ? 'laatst bijgewerkt ' + tijd(sync.laatst) : ''].filter(Boolean).join(' · '); warn = true; ic = WOLK('#A84A0A', '<path d="M4 4l16 16"></path>'); }
   else if (sync.fout) { woord = 'Niet gelukt'; sub = sync.fout; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); }
   else if (sync.laatst) { woord = 'Bijgewerkt'; sub = 'om ' + tijd(sync.laatst) + (wacht ? ' · ' + wacht : ''); }
@@ -3126,24 +3185,24 @@ function tekenWolk() {
    Alle iconen van de schermen bij elkaar (de soorticonen staan in PADEN). Inline
    SVG, geen bestanden; kleur en grootte waar nodig als parameter. */
 const WOLK = (kleur, extra) => '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="' + kleur + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path>' + extra + '</svg>';
-const KLAPPIJL = (open) => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' + (open ? 90 : 0) + 'deg)"><path d="M9 5l7 7-7 7"></path></svg>';
-const KRUIS = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+const KLAPPIJL = (open) => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' + (open ? 90 : 0) + 'deg)"><path d="M9 5l7 7-7 7"></path></svg>';
+const KRUIS = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
 const PIJL_RECHTS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>';
 /* Eén definitie voor alle rondjes: 28 px; het gevulde rondje is even groot als
    de buitenkant van het open rondje (lijn meegerekend). Ze krimpen nooit. */
 const RONDJE = {
   /* Op de lijst (4.1): gevuld met een witte min (een tik haalt het eraf); het vinkje is alleen voor gekocht. */
-  aan: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="#4B3CC0"></circle><path d="M9 14h10" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>',
-  plus: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#4B3CC0" stroke-width="2.2"></circle><path d="M14 9v10M9 14h10" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round"></path></svg>',
-  leeg: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#4B3CC0" stroke-width="2.2"></circle></svg>',
+  aan: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="#334E68"></circle><path d="M9 14h10" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>',
+  plus: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#334E68" stroke-width="2.2"></circle><path d="M14 9v10M9 14h10" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round"></path></svg>',
+  leeg: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#334E68" stroke-width="2.2"></circle></svg>',
   elders: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#9A93C9" stroke-width="2.2"></circle></svg>',
   gedaan: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="#14B3BF"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
 };
 const PIJL_IN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A93C9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>';
-const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>';
+const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>';
 /* Vastzetten (punaise) en ster bij acties (29 nov): de ster geel als hij aan staat (zoals in de lijst). */
-const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#4B3CC0' : 'none') + '" stroke="#4B3CC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
-const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? '#E0A458' : 'none') + '" stroke="' + (aan ? '#B7791F' : '#4B3CC0') + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
+const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#334E68' : 'none') + '" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
+const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? '#E0A458' : 'none') + '" stroke="' + (aan ? '#B7791F' : '#334E68') + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
 const PRULLENBAK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B4232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>';
 const HERHAAL_IC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>';
 const LOEP = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8D96A6" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20"></path></svg>';
@@ -3214,7 +3273,7 @@ function klapKop(titel, tal, open, klik, o) {
   return kop;
 }
 /* Notitie: een blaadje papier met regels (in het paneel van een actie). */
-const NOTITIE_ICOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M9 10h6M9 14h6M9 18h4"></path></svg>';
+const NOTITIE_ICOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M9 10h6M9 14h6M9 18h4"></path></svg>';
 /* Eén regel in een detailscherm: icoon en inhoud (tekst of element). soort 'grijs' = grijs. */
 function nregel(doel, icoon, inhoud, soort) {
   const r = document.createElement('div'); r.className = 'nregel' + (soort === 'grijs' ? ' grijs' : ''); r.innerHTML = icoon;
@@ -3589,7 +3648,7 @@ const LOG = {
 };
 const logStand = { open: '', laag: null, max: 50, z: '' };
 function logRij(doel, soort) {
-  const verz = verzameling(model, soort);
+  const verz = verzameling(hm(), soort);
   /* Gedaan uit (0) en niets bewaard: geen regel. */
   if (gedaanBewaren(model) === 0 && !verz.size) return;
   const k = document.createElement('div');
@@ -3605,7 +3664,7 @@ function logOpenen(soort, doelId) {
   const c = LOG[soort];
   logStand.open = soort; logStand.max = PER; logStand.z = '';
   /* Naar een bepaalde regel (vanaf een kaart): zoveel tonen dat die erbij is (16). */
-  if (doelId) { const i = opTijd(verzameling(model, soort)).findIndex((x) => x.id === doelId); if (i >= 0) logStand.max = Math.ceil((i + 1) / PER) * PER; }
+  if (doelId) { const i = opTijd(verzameling(hm(), soort)).findIndex((x) => x.id === doelId); if (i >= 0) logStand.max = Math.ceil((i + 1) / PER) * PER; }
   const doel = $(c.doel);
   deelOpen(doel, 'balk-log');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><h2></h2></div><div class="loglijst"></div>';
@@ -3628,7 +3687,7 @@ function tekenLog() {
   const z = zoekVorm($('logZoek').value);
   /* Per 50 (16); een andere zoekterm begint weer bij 50. */
   if (z !== logStand.z) { logStand.z = z; logStand.max = PER; }
-  const verz = verzameling(model, soort);
+  const verz = verzameling(hm(), soort);
   /* Niets veranderd (zelfde regels, zelfde zoekterm, zelfde dag): niet opnieuw opbouwen.
      Logboekregels veranderen nooit, er komen er alleen bij of af. */
   const sleutel = soort + '\u0001' + z + '\u0001' + datumTekst(new Date()) + '\u0001' + logStand.max + '\u0001' + Array.from(verz.keys()).join();
@@ -3672,7 +3731,7 @@ function logZoekVorm(x) {
 /* Een regel in Gedaan (28 nov): de velden te wijzigen (naam, datum, tijd), met onderin de prullenbak, Opnieuw
    (icoon) en Opslaan. Annuleren gaat met het kruisje. */
 function logRegelWeg(soort, id) {
-  const x = verzameling(model, soort).get(id);
+  const x = verzameling(hm(), soort).get(id);
   if (!x) return;
   const st = { naam: x.naam, datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16) };
   const k = keuzePaneel('Gedaan');
@@ -3680,7 +3739,7 @@ function logRegelWeg(soort, id) {
     '<div class="veld"><label for="lzNaam">Actie</label><input id="lzNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd">Tijd</label><input id="lzTijd" type="time"></div></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 14px 14px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
-    '<button class="knop tweede opnknop" type="button" aria-label="Opnieuw">' + HERHAAL_IC.replace('width="16" height="16"', 'width="26" height="26"').replace('currentColor', '#4B3CC0') + '</button>' +
+    '<button class="knop tweede opnknop" type="button" aria-label="Opnieuw">' + HERHAAL_IC.replace('width="16" height="16"', 'width="26" height="26"').replace('currentColor', '#334E68') + '</button>' +
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
   const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   naamEl.value = st.naam; datumEl.value = st.datum; tijdEl.value = st.tijd;
@@ -3694,7 +3753,7 @@ function logRegelWeg(soort, id) {
 }
 /* Opslaan: alleen wat veranderde (logZet). Geeft false als er iets niet klopt (dan blijft het paneel open). */
 function logOpslaan(soort, id, st) {
-  const x = verzameling(model, soort).get(id);
+  const x = verzameling(hm(), soort).get(id);
   if (!x) { sluitMelding('m-fout', 'Deze regel is intussen verwijderd.', 'fout'); return true; }
   const naam = schoonTekst(st.naam || ''), tijd = (st.datum || '') + 'T' + (st.tijd || '');
   if (!naam) { sluitMelding('m-fout', 'Geef een naam.', 'fout'); return false; }
@@ -3711,13 +3770,13 @@ function logOpslaan(soort, id, st) {
 /* "Doe dit nog een keer" (de regel blijft staan): een afgeronde actie gaat weer open. Bestaat hij niet meer, dan
    een nieuwe actie zonder datum. Staat hij al open: alleen zeggen. Met Ongedaan maken. */
 function logOpnieuw(soort, id) {
-  const x = verzameling(model, soort).get(id);
+  const x = verzameling(hm(), soort).get(id);
   if (!x) return;
   const nn = normNaam(x.naam);
   const a = acties.find((y) => normNaam(y.naam) === nn);
   if (a && a.open) { sluitMelding('m-opnieuw', [{ vet: a.naam }, ' staat al open.']); return; }
   if (a) {
-    const oud = model.items.get(a.id).klaar || '';
+    const oud = hm().items.get(a.id).klaar || '';
     handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud, nieuw: '' }]);
     ongedaanMelding([{ vet: a.naam }, ' staat weer open.'], [{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: '', nieuw: oud }]);
     return;
@@ -3730,7 +3789,7 @@ function logOpnieuw(soort, id) {
 function aangemaakt() { const nu = new Date(); return { op: tijdstipTekst(nu), opu: nu.toISOString().slice(0, 16) }; }
 /* Weg, met Ongedaan maken: zet dezelfde regel (zelfde id, naam, tijd) terug. Ook naar links vegen in Gedaan. */
 function logRegelWegMetOngedaan(soort, id) {
-  const x = verzameling(model, soort).get(id);
+  const x = verzameling(hm(), soort).get(id);
   if (!x) return;
   const terug = { actie: soort, soort, id, naam: x.naam, tijd: x.tijd };
   handelen([{ actie: 'weg', soort, id }]);
@@ -3788,7 +3847,7 @@ function herbasis(klad, oud, nieuw, velden) {
 const VEEG_VINK = '<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 const VEEG_NOTITIE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="28" height="28"');
 /* Per kant het icoon onder de rij; zonder notitie hetzelfde icoon grijs. */
-const VEEG_ICOON = { r: VEEG_VINK, opn: HERHAAL_IC.replace('currentColor', '#FFFFFF').replace('width="16" height="16"', 'width="28" height="28"').replace(' style="vertical-align:-2px;margin-right:3px"', ''), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replace(/#4B3CC0/g, '#A7A2C4'),
+const VEEG_ICOON = { r: VEEG_VINK, opn: HERHAAL_IC.replace('currentColor', '#FFFFFF').replace('width="16" height="16"', 'width="28" height="28"').replace(' style="vertical-align:-2px;margin-right:3px"', ''), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replace(/#334E68/g, '#A7A2C4'),
   weg: PRULLENBAK.replace(/#B4232A/g, '#FFFFFF').replace('width="24" height="24"', 'width="28" height="28"') };
 const VEEG_RIJ = '.actierij, .logrij';
 /* Wat vegen met deze rij doet: { rechts, links, weg } (functies of null). Pas bij het vegen uitgerekend. */
@@ -3964,7 +4023,7 @@ function typenBijwerken() {
   /* Tabbalk weg of terug: de balk onderaan verschuift, de lijst erboven gaat mee. */
   tagLijstHerplaatsen();
 }
-for (const id of ['doenTekst', 'logZoek']) {
+for (const id of ['doenTekst', 'logZoek', 'contextTekst']) {
   $(id).addEventListener('focus', () => setTimeout(typenBijwerken, 300));
   $(id).addEventListener('blur', () => setTimeout(typenBijwerken, 150));
 }
@@ -4003,8 +4062,295 @@ function tekenAlles() {
   if (!deel.el) tekenTab();
 }
 function tekenTab() {
+  kopTekenen();
+  if (!$('scherm-contexten').hidden) tekenContexten();
   if (!$('scherm-doen').hidden) tekenDoen();
   if (!$('scherm-instellingen').hidden) tekenInstellingen();
+}
+
+/* ---------- tabblad Contexten ---------- */
+/* Favorieten (eigen volgorde, fav in doen.json) en Overige (alfabetisch), de gekozen context bovenaan onder Huidig;
+   Zonder context als regel met het aantal (niet te kiezen). Een tik kiest; het potlood bewerkt. Onderaan "Context":
+   typen filtert, + maakt aan (of kiest de bestaande). ontwerp §5.1. */
+const KLEUR_HEX = { leisteen: '#334E68', kobalt: '#1F4FB8', paars: '#6A3CBF', framboos: '#B0245E', steenrood: '#B42318', oker: '#8A5800', groen: '#2E6B30', groenblauw: '#0B6E72' };
+const KLEUR_NAAM = { leisteen: 'Leisteen', kobalt: 'Kobalt', paars: 'Paars', framboos: 'Framboos', steenrood: 'Steenrood', oker: 'Oker', groen: 'Groen', groenblauw: 'Groenblauw' };
+const kleurVan = (c) => KLEUR_HEX[(c && c.kleur) || 'leisteen'] || KLEUR_HEX.leisteen;
+const POTLOOD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>';
+const GREEP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#334E68" aria-hidden="true"><circle cx="9" cy="6" r="1.9"></circle><circle cx="15" cy="6" r="1.9"></circle><circle cx="9" cy="12" r="1.9"></circle><circle cx="15" cy="12" r="1.9"></circle><circle cx="9" cy="18" r="1.9"></circle><circle cx="15" cy="18" r="1.9"></circle></svg>';
+const ctx = { dicht: { fav: false, rest: false }, volgorde: false, sleept: false, vorige: '' };
+function contextLijst() { return model ? opNaam(model.contexten) : []; }
+function huidigeContext() { return gekozen && model ? model.contexten.get(gekozen) || null : null; }
+const favNr = (c) => (/^[1-9]\d{0,2}$/.test(c.fav || '') ? +c.fav : 0);
+function favorieten() { return contextLijst().filter(favNr).sort((a, b) => favNr(a) - favNr(b) || SORTEER.compare(a.naam, b.naam)); }
+/* De kop van de app: de naam en de kleur van de gekozen context (zonder: Doen in het accent). */
+function kopTekenen() {
+  const c = huidigeContext();
+  $('kopNaam').textContent = c ? c.naam : 'Doen';
+  document.documentElement.style.setProperty('--kop', c ? kleurVan(c) : KLEUR_HEX.leisteen);
+}
+/* Na een andere keuze (hier of in een ander venster): opnieuw uitrekenen en tekenen. */
+function contextGewisseld() {
+  afgeleid();
+  actieGeheugen.clear();
+  kopTekenen();
+  tekenTab();
+}
+/* Kiezen (ontwerp §4.4): met een kopie meteen, daarna ververst de ronde; zonder kopie eerst ophalen ("Laden…"),
+   offline kan dat niet. */
+function kiesContext(id) {
+  const c = model && model.contexten.get(id);
+  if (!c) return;
+  if (id !== gekozen) {
+    if (!kopieVan(id) && !navigator.onLine) { sluitMelding('m-context', [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
+    ctx.vorige = gekozen;
+    gekozen = id;
+    keuzeBewaren('gekozen');
+    if (vensterKanaal) try { vensterKanaal.postMessage({ type: 'gekozen', id }); } catch (x) { /* alleen dit venster */ }
+    contextGewisseld();
+    planSync(0, true);
+  }
+  vakLeeg($('contextTekst'));
+  toonScherm('doen');
+}
+function contextNietBeschikbaar() {
+  const c = huidigeContext();
+  sluitMelding('m-context', [{ vet: c ? c.naam : 'Deze context' }, ' is niet beschikbaar zonder verbinding.']);
+  gekozen = ctx.vorige && (kopieVan(ctx.vorige) || !ctx.vorige) ? ctx.vorige : '';
+  ctx.vorige = '';
+  keuzeBewaren('gekozen');
+  contextGewisseld();
+}
+function contextRij(c, o) {
+  const r = document.createElement('div');
+  r.className = 'ctxrij' + (o.huidig ? ' huidig' : '');
+  r.dataset.id = c.id;
+  if (o.huidig) r.style.setProperty('--streep', kleurVan(c));
+  r.innerHTML = (o.greep ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '') +
+    '<span class="bol" aria-hidden="true"></span><span class="nm"></span><button class="icoonknop bewerk" type="button">' + POTLOOD + '</button>';
+  r.querySelector('.bol').style.background = kleurVan(c);
+  r.querySelector('.nm').textContent = c.naam;
+  r.querySelector('.bewerk').setAttribute('aria-label', c.naam + ' bewerken');
+  if (o.greep) r.querySelector('.bewerk').remove();
+  r.setAttribute('role', 'button'); r.tabIndex = 0;
+  r.setAttribute('aria-label', c.naam + (o.huidig ? ', gekozen' : ''));
+  return r;
+}
+function ctxBlok(doel, titel, aantal, lijst, o) {
+  const blok = document.createElement('section'); blok.className = 'blok';
+  const sleutel = o.sleutel;
+  const open = !sleutel || !ctx.dicht[sleutel];
+  let kop;
+  if (sleutel) {
+    const knop = o.knop || null;
+    kop = knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(aantal), open, knop, klik: () => { ctx.dicht[sleutel] = !ctx.dicht[sleutel]; tekenContexten(); } })
+      : klapKop(titel, String(aantal), open, () => { ctx.dicht[sleutel] = !ctx.dicht[sleutel]; tekenContexten(); });
+  } else { kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.textContent = titel; kop.appendChild(h); }
+  blok.appendChild(kop);
+  if (open) {
+    const k = document.createElement('div'); k.className = 'kaart';
+    for (const c of lijst) k.appendChild(contextRij(c, o));
+    if (o.greep) slepenAan(k, favVolgordeZetten);
+    blok.appendChild(k);
+  }
+  doel.appendChild(blok);
+}
+function tekenContexten() {
+  if (!model || $('scherm-contexten').hidden) return;
+  const doel = $('contextLijst');
+  doel.innerHTML = '';
+  if (!gekoppeld) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niet aangemeld'; doel.appendChild(p); return; }
+  const z = zoekVorm($('contextTekst').value);
+  const alle = contextLijst();
+  if (z) {
+    const gevonden = alle.filter((c) => zoekVorm(c.naam).indexOf(z) !== -1);
+    if (gevonden.length) ctxBlok(doel, 'Gevonden', gevonden.length, gevonden, {});
+    return;
+  }
+  /* Zonder context: alleen als overzicht (in stap 8 komt het blok in Lijsten). */
+  const zonder = Array.from(model.items.values()).filter((r) => r.soort === 'notitie' || !r.klaar || r.herhaal).length;
+  if (zonder) {
+    const k = document.createElement('div'); k.className = 'kaart'; k.style.marginBottom = '12px';
+    const r = document.createElement('div'); r.className = 'ctxrij zonder';
+    r.innerHTML = '<span class="bol" aria-hidden="true" style="background:#8D96A6"></span><span class="nm">Zonder context</span><span class="tal"></span>';
+    r.querySelector('.tal').textContent = zonder;
+    k.appendChild(r); doel.appendChild(k);
+  }
+  const huidig = huidigeContext();
+  if (huidig) ctxBlok(doel, 'Huidig', 1, [huidig], { huidig: true });
+  const rest = alle.filter((c) => !huidig || c.id !== huidig.id);
+  const fav = ctx.volgorde ? favorieten() : favorieten().filter((c) => !huidig || c.id !== huidig.id);
+  if (fav.length) {
+    const knop = document.createElement('button');
+    knop.type = 'button'; knop.className = 'icoonknop volgorde'; knop.setAttribute('aria-pressed', String(ctx.volgorde));
+    knop.setAttribute('aria-label', 'Volgorde');
+    knop.innerHTML = GREEP;
+    knop.addEventListener('click', () => { ctx.volgorde = !ctx.volgorde; ctx.dicht.fav = false; tekenContexten(); });
+    ctxBlok(doel, 'Favorieten', fav.length, fav, { sleutel: 'fav', knop, greep: ctx.volgorde });
+  }
+  const over = rest.filter((c) => !favNr(c));
+  if (over.length) ctxBlok(doel, fav.length || huidig ? 'Overige' : 'Contexten', over.length, over, { sleutel: 'rest' });
+  if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Nog geen contexten'; doel.appendChild(p); }
+}
+$('contextLijst').addEventListener('click', (e) => {
+  const r = e.target.closest('.ctxrij');
+  if (!r || !r.dataset.id || e.target.closest('.greep')) return;
+  if (e.target.closest('.bewerk')) contextBewerken(r.dataset.id);
+  else if (!ctx.volgorde) kiesContext(r.dataset.id);
+});
+$('contextLijst').addEventListener('keydown', (e) => {
+  const r = e.target.closest && e.target.closest('.ctxrij');
+  if (r && r === e.target && (e.key === 'Enter' || e.key === ' ') && r.dataset.id) { e.preventDefault(); if (!ctx.volgorde) kiesContext(r.dataset.id); }
+});
+$('contextTekst').addEventListener('input', tekenContexten);
+$('contextTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); contextToevoegen(); } });
+$('contextPlus').addEventListener('click', contextToevoegen);
+/* Aanmaken (§4.6): eerst het bestand in OneDrive, dan de regel in doen.json (rondeBestanden zet een nieuw bestand
+   voorop). Hier alvast een kopie met de context bovenaan, zodat de nieuwe context ook offline meteen werkt. */
+function contextToevoegen() {
+  const vak = $('contextTekst');
+  const naam = schoonTekst(vak.value);
+  if (!naam) { vak.focus(); return; }
+  if (!gekoppeld) return;
+  const nn = normNaam(naam);
+  const bestaand = contextLijst().find((c) => normNaam(c.naam) === nn);
+  if (bestaand) { kiesContext(bestaand.id); return; }
+  if (naam[0] === '#' || naam[0] === '/') { foutMelding('Een naam kan niet met ' + naam[0] + ' beginnen.'); return; }
+  const id = nieuweId();
+  const start = leegModel();
+  start.context = { id, naam };
+  zetKopie(id, { formaat: FORMAAT, tekst: schrijfBestand(start), eTag: '', fileId: '', tijd: Date.now(), serverDag: '', scheef: null });
+  bewaarKopie(id);
+  handelen([{ actie: 'nieuw', soort: 'context', b: '', id, velden: { naam } }]);
+  kiesContext(id);
+}
+/* Volgorde van de favorieten: fav = 1, 2, 3 … in de nieuwe volgorde (alleen wat verandert). */
+function favVolgordeZetten(volgorde) {
+  const hs = [];
+  volgorde.forEach((id, i) => { const c = model.contexten.get(id); const nr = String(i + 1); if (c && (c.fav || '') !== nr) hs.push({ actie: 'zet', soort: 'context', b: '', id, veld: 'fav', oud: c.fav || '', nieuw: nr }); });
+  if (hs.length) handelen(hs); else tekenContexten();
+}
+/* Bewerken (potlood): naam, kleur, notitie, link; de ster in de kop zet hem meteen bij de favorieten (of eraf).
+   Verwijderen komt in stap 10 (de items gaan dan naar Zonder context). */
+function contextBewerken(id) {
+  const c = model.contexten.get(id);
+  if (!c) return;
+  const st = { naam: c.naam, kleur: c.kleur || 'leisteen', notitie: c.notitie || '', link: linkTekst(c.link || '') };
+  sluitKeuze();
+  const k = keuzePaneel('Context');
+  const ster = document.createElement('button');
+  ster.type = 'button'; ster.className = 'icoonknop ster';
+  const sterZet = () => { const nu = model.contexten.get(id); const aan = !!(nu && favNr(nu)); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', aan ? 'Geen favoriet meer' : 'Favoriet'); ster.innerHTML = STER_GEEL(aan); };
+  sterZet();
+  ster.addEventListener('click', () => { favorietWisselen(id); sterZet(); });
+  k.querySelector('.kop').insertBefore(ster, k.querySelector('.kruis'));
+  k.querySelector('.opties').outerHTML = '<div class="bewerk" style="padding:4px 14px 0">' +
+    '<div class="veld"><label for="ctxNaam">Naam</label><input id="ctxNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
+    '<div class="veld"><span class="label2" id="ctxKleurLabel" style="font-weight:600;color:var(--accent)">Kleur</span><div class="kleuren" id="ctxKleur" role="radiogroup" aria-labelledby="ctxKleurLabel"></div></div>' +
+    '<div class="veld"><label for="ctxNotitie">Notitie</label><textarea id="ctxNotitie" rows="2" autocomplete="off" autocapitalize="sentences"></textarea></div>' +
+    '<div class="veld"><label for="ctxLink">Link</label><input id="ctxLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
+    '</div><div class="bewerkknoppen" style="padding:10px 14px 14px"><button class="knop" id="ctxOpslaan" type="button">Opslaan</button></div>';
+  const kleurDoel = k.querySelector('#ctxKleur');
+  const kleuren = () => {
+    kleurDoel.innerHTML = '';
+    for (const sl of KLEUREN) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(st.kleur === sl)); b.setAttribute('aria-label', KLEUR_NAAM[sl]);
+      b.style.background = KLEUR_HEX[sl];
+      if (st.kleur === sl) b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
+      b.addEventListener('click', () => { st.kleur = sl; kleuren(); });
+      kleurDoel.appendChild(b);
+    }
+  };
+  kleuren();
+  const naamEl = k.querySelector('#ctxNaam'), notEl = k.querySelector('#ctxNotitie'), linkEl = k.querySelector('#ctxLink');
+  naamEl.value = st.naam; notEl.value = st.notitie; linkEl.value = st.link;
+  for (const el of [naamEl, linkEl]) el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+  k.querySelector('#ctxOpslaan').addEventListener('click', () => {
+    st.naam = naamEl.value; st.notitie = notEl.value; st.link = linkEl.value;
+    if (contextOpslaan(id, st)) sluitKeuze();
+  });
+  keuzeTonen(k);
+}
+function contextOpslaan(id, st) {
+  const c = model.contexten.get(id);
+  if (!c) { sluitMelding('m-fout', 'Deze context is intussen verwijderd.', 'fout'); return true; }
+  const naam = schoonTekst(st.naam);
+  if (!naam) { foutMelding('Geef een naam.', true); return false; }
+  const nn = normNaam(naam);
+  const nf = naamFout(naam, c.naam, contextLijst().some((x) => x.id !== id && normNaam(x.naam) === nn), 'een context');
+  if (nf) { foutMelding(nf, true); return false; }
+  if (naam[0] === '/' && naam !== c.naam) { foutMelding('Een naam kan niet met / beginnen.', true); return false; }
+  const link = linkVanInvoer(st.link);
+  if (link === null) { foutMelding(LINK_FOUT, true); return false; }
+  foutWeg();
+  const nieuw = { naam, kleur: st.kleur === 'leisteen' ? '' : st.kleur, notitie: schoonNotitie(st.notitie), link: link || '' };
+  const hs = [];
+  for (const veld of ['naam', 'kleur', 'notitie', 'link']) if ((c[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'context', b: '', id, veld, oud: c[veld] || '', nieuw: nieuw[veld] });
+  if (hs.length) handelen(hs);
+  return true;
+}
+/* Ster: favoriet erbij (achteraan) of eraf (de rest schuift op). */
+function favorietWisselen(id) {
+  const c = model.contexten.get(id);
+  if (!c) return;
+  if (favNr(c)) {
+    const hs = [{ actie: 'zet', soort: 'context', b: '', id, veld: 'fav', oud: c.fav, nieuw: '' }];
+    favorieten().filter((x) => x.id !== id).forEach((x, i) => { const nr = String(i + 1); if (x.fav !== nr) hs.push({ actie: 'zet', soort: 'context', b: '', id: x.id, veld: 'fav', oud: x.fav, nieuw: nr }); });
+    handelen(hs);
+  } else handelen([{ actie: 'zet', soort: 'context', b: '', id, veld: 'fav', oud: '', nieuw: String(Math.min(999, favorieten().length + 1)) }]);
+}
+/* Verslepen aan de greep: de regel volgt de vinger, de andere schuiven opzij; bij loslaten de nieuwe volgorde
+   (zoals de route in thuis). Bewegen en loslaten op het hele venster (op een telefoon komen ze anders soms niet aan). */
+function slepenAan(lijstEl, klaar) {
+  lijstEl.addEventListener('pointerdown', (e) => {
+    const greep = e.target.closest('.greep');
+    if (!greep || ctx.sleept) return;
+    e.preventDefault();
+    const id = e.pointerId;
+    const rij = greep.closest('.ctxrij');
+    const rijen = Array.from(lijstEl.querySelectorAll('.ctxrij'));
+    const van = rijen.indexOf(rij);
+    const hoogte = rij.getBoundingClientRect().height || 56;
+    const y0 = e.clientY;
+    let naar = van;
+    if (greep.setPointerCapture && id !== undefined) try { greep.setPointerCapture(id); } catch (x) { /* niet nodig */ }
+    rij.classList.add('sleept');
+    ctx.sleept = true;
+    const deze = (ev) => ev.pointerId === id;
+    const beweeg = (ev) => {
+      if (!deze(ev)) return;
+      if (ev.cancelable) ev.preventDefault();
+      const dy = ev.clientY - y0;
+      naar = Math.max(0, Math.min(rijen.length - 1, van + Math.round(dy / hoogte)));
+      rij.style.transform = 'translateY(' + dy + 'px)';
+      rijen.forEach((r, i) => {
+        if (r === rij) return;
+        const schuif = van < naar && i > van && i <= naar ? -hoogte : van > naar && i >= naar && i < van ? hoogte : 0;
+        r.style.transform = schuif ? 'translateY(' + schuif + 'px)' : '';
+      });
+    };
+    const geenScroll = (ev) => { if (ev.cancelable) ev.preventDefault(); };
+    const los = (ev) => {
+      if (!deze(ev)) return;
+      window.removeEventListener('pointermove', beweeg);
+      window.removeEventListener('pointerup', los);
+      window.removeEventListener('pointercancel', los);
+      greep.removeEventListener('touchmove', geenScroll);
+      rijen.forEach((r) => { r.style.transform = ''; });
+      rij.classList.remove('sleept');
+      ctx.sleept = false;
+      if (naar !== van) {
+        const volgorde = rijen.map((r) => r.dataset.id);
+        volgorde.splice(naar, 0, volgorde.splice(van, 1)[0]);
+        klaar(volgorde);
+      }
+    };
+    window.addEventListener('pointermove', beweeg, { passive: false });
+    window.addEventListener('pointerup', los);
+    window.addEventListener('pointercancel', los);
+    greep.addEventListener('touchmove', geenScroll, { passive: false });
+  });
+  lijstEl.addEventListener('contextmenu', (e) => { if (e.target.closest('.greep')) e.preventDefault(); });
 }
 
 /* ---------- tabblad Doen ---------- */
@@ -4016,8 +4362,8 @@ const doen = { afgerondOpen: false, dicht: new Set(), vertrekt: new Map(), filte
    Nu: kalender met één rij (deze week); Later: kalender met een pijl; Ooit: kalender met een streep (geen periode);
    Herhaal: de herhaalpijlen; Alles: een lijst. */
 const DOEN_KORT = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhaal', alles: 'Alles' };
-const DOEN_KLEUR = { nu: '#C2410C', later: '#0E6E8C', ooit: '#5A6472', herhaal: '#2F7D32', alles: '#4B3CC0' };
-const DOEN_TINT = { nu: '#FBE7DD', later: '#DDEEF3', ooit: '#ECEEF1', herhaal: '#E3F1E4', alles: '#E9E6F8' };
+const DOEN_KLEUR = { nu: '#C2410C', later: '#0E6E8C', ooit: '#5A6472', herhaal: '#2F7D32', alles: '#334E68' };
+const DOEN_TINT = { nu: '#FBE7DD', later: '#DDEEF3', ooit: '#ECEEF1', herhaal: '#E3F1E4', alles: '#E2E8EF' };
 const KWART = ['M12 12V3.5A8.5 8.5 0 0 1 20.5 12z', 'M12 12H20.5A8.5 8.5 0 0 1 12 20.5z', 'M12 12V20.5A8.5 8.5 0 0 1 3.5 12z', 'M12 12H3.5A8.5 8.5 0 0 1 12 3.5z'];
 const KAL = '<rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>';
 const DOEN_PAD = {
@@ -4102,21 +4448,21 @@ function doenVastBlok(doel, lijst, vandaag) {
 }
 /* Vastzetten en ster aan/uit: meteen (geen Opslaan nodig), gedeeld. */
 function actieMerk(id, veld) {
-  const r = model.items.get(id);
+  const r = hm().items.get(id);
   if (!r) return;
   const oud = r[veld] || '';
   handelen([{ actie: 'zet', soort: 'item', id, veld, oud, nieuw: oud ? '' : '1' }]);
 }
 /* De twee knoppen (punaise, ster) in de kop van het leesvenster of het bewerkscherm, vóór het kruisje. */
 function actieMerkKnoppen(kop, id, klasse) {
-  if (!model.items.get(id)) return;
+  if (!hm().items.get(id)) return;
   const kruis = kop.querySelector('.kruis, #actieDicht');
   /* Eén keer maken en daarna alleen bijwerken: de focus blijft op de knop die je aantikte (review). */
   for (const [veld, ic, naam] of [['vast', PIN, 'Vastzetten'], ['ster', (x) => STER_GEEL(x), 'Ster']]) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = (klasse || 'icoonknop') + ' merkknop merk-' + veld;
     b.setAttribute('aria-label', naam);
-    const zet = () => { const r = model.items.get(id), aan = !!r && r[veld] === '1'; b.setAttribute('aria-pressed', String(aan)); b.innerHTML = ic(aan); };
+    const zet = () => { const r = hm().items.get(id), aan = !!r && r[veld] === '1'; b.setAttribute('aria-pressed', String(aan)); b.innerHTML = ic(aan); };
     zet();
     b.addEventListener('click', () => { actieMerk(id, veld); zet(); });
     kop.insertBefore(b, kruis);
@@ -4148,6 +4494,12 @@ function tekenDoen() {
     k.addEventListener('click', aanmelden);
     const w = document.createElement('div'); w.className = 'knoppen vol'; w.appendChild(k);
     doel.appendChild(p); doel.appendChild(w); return;
+  }
+  /* Gekozen context zonder kopie op dit apparaat: eerst ophalen (ontwerp §4.4). */
+  if (gekozen && !kopieVan(gekozen)) {
+    $('doenFilters').hidden = true;
+    const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Laden…';
+    doel.appendChild(p); return;
   }
   $('doenFilters').hidden = false;
   const vandaag = datumTekst(new Date());
@@ -4233,7 +4585,7 @@ function tekenDoenFilters(open, vandaag, zoekend, actief) {
    Ongedaan maken. Gaat de app intussen naar de achtergrond, dan meteen versturen. */
 function actieAfronden(a) {
   /* Geen eigenaar: alleen wanneer, niet wie. In Gedaan: naam en moment (uit = geen regel). Kern (3.1). */
-  const hs = bouwAfronden(a, model.items.get(a.id), tijdstipTekst(new Date()), datumTekst(new Date()), gedaanBewaren(model) > 0 ? nieuweId() : '');
+  const hs = bouwAfronden(a, hm().items.get(a.id), tijdstipTekst(new Date()), datumTekst(new Date()), gedaanBewaren(model) > 0 ? nieuweId() : '');
   const verstuur = () => { if (!doen.vertrekt.has(a.id)) return; clearTimeout(doen.vertrekt.get(a.id).timer); doen.vertrekt.delete(a.id); handelen(hs); };
   doen.vertrekt.set(a.id, { timer: setTimeout(verstuur, VERTRAGING), verstuur });
   tekenDoen();
@@ -4242,7 +4594,7 @@ function actieAfronden(a) {
 function actieHeropenen(a) {
   const v = doen.vertrekt.get(a.id);
   if (v) { clearTimeout(v.timer); doen.vertrekt.delete(a.id); tekenDoen(); return; }
-  const oud = model.items.get(a.id);
+  const oud = hm().items.get(a.id);
   handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: oud.klaar || '', nieuw: '' }]);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) for (const v of Array.from(doen.vertrekt.values())) v.verstuur(); });
@@ -4385,7 +4737,7 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
 let tagLijstPlaats = null;
 function tagLijstTonen(vak, opVak) {
   tagLijstPlaats = () => {
-    /* Zwevend, even breed als het vak; de paarse rand van het vak (en bij het
+    /* Zwevend, even breed als het vak; de rand in het accent van het vak (en bij het
        zoekvak ook de lichtblauwe focusrand van 3 px) blijft zichtbaar. */
     const r = (opVak ? vak : vak.closest('.invoerbalk')).getBoundingClientRect();
     const boven = $('midden').getBoundingClientRect().top;
@@ -4480,8 +4832,8 @@ function actieOpenen(id) {
     '<div class="veld"><label for="actieNaam">Naam</label><textarea id="actieNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="actieNotitie">Notitie</label><textarea id="actieNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
     '<div class="veld"><label for="actieLink">Link</label><input id="actieLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-    '<div class="veld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--paars)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
-    '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--paars)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>';
+    '<div class="veld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--accent)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
+    '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--accent)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>';
   tagKeuze('actieNotitie', alleNotities, true);
   const vakken = [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']];
   const hoogte = () => { for (const [v] of vakken) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; } };
@@ -4516,7 +4868,7 @@ function actieVol(a) {
   if (a.herhaal) nregel(vol, '<span class="hic">' + HERHAAL_IC + '</span>', herhaalTekst(a.datum, a.herhaal, a.maanddag), 'grijs');
   return vol;
 }
-/* Wanneer en Herhalen (28 nov): icoon met de kortste naam eronder, paars (de filterkleuren gaan over hoe dichtbij,
+/* Wanneer en Herhalen (28 nov): icoon met de kortste naam eronder, in het accent (de filterkleuren gaan over hoe dichtbij,
    hier kies je de soort periode). Week, Maand en Kw. als de filters in Doen; n.v.t., Dag, Jaar en Nee eigen iconen. */
 const SEG_KAL = '<rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>';
 const SEG = {
@@ -4531,8 +4883,8 @@ const SEG = {
 function segment(doel, opties, nu, kies) {
   doel.innerHTML = '';
   for (const [waarde, tekst] of opties) {
-    /* "Geen keuze" grijs, zoals Ooit: n.v.t. (geen periode) en Nee (niet herhalen, 29 nov); de rest paars. */
-    const b = document.createElement('button'), aan = nu === waarde, kl = aan ? '#FFFFFF' : tekst === 'n.v.t.' || tekst === 'Nee' ? '#5A6472' : '#4B3CC0', g = SEG[tekst];
+    /* "Geen keuze" grijs, zoals Ooit: n.v.t. (geen periode) en Nee (niet herhalen, 29 nov); de rest in het accent. */
+    const b = document.createElement('button'), aan = nu === waarde, kl = aan ? '#FFFFFF' : tekst === 'n.v.t.' || tekst === 'Nee' ? '#5A6472' : '#334E68', g = SEG[tekst];
     b.type = 'button'; b.className = 'segic';
     b.innerHTML = svgIcoon(g.pad(kl), kl, 20) + '<span></span>';
     b.lastChild.textContent = g.kort;
@@ -4647,14 +4999,14 @@ function actieOpslaan() {
   for (const k of Object.keys(velden)) if (velden[k] !== (v[k] || '')) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: k, oud: v[k] || '', nieuw: velden[k] });
   /* Herhalen uitgezet bij een actie die al eens is afgerond: weer gewoon open, anders
      staat hij meteen bij Afgerond (de vorige keer staat in Gedaan). */
-  const huidig = model.items.get(o.id);
+  const huidig = hm().items.get(o.id);
   if (o.herhaal && !velden.herhaal && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   actieDicht();
   if (h.length) handelen(h);
 }
 function actieVerwijderen() {
   const o = bd.oud;
-  const record = recordNaarJson('item', model.items.get(o.id));
+  const record = recordNaarJson('item', hm().items.get(o.id));
   actieDicht();
   handelen([{ actie: 'weg', soort: 'item', id: o.id }]);
   ongedaanMelding([{ vet: o.naam }, ' verwijderd.'], [{ actie: 'terug', soort: 'item', id: o.id, record }]);
@@ -4746,7 +5098,7 @@ function tekenLogboekInstelling() {
 function tekenAfgerondInstelling() {
   tekenBewaarInstelling('afgerond', 'afgerondBewaren', (k) => {
     const grens = afgerondGrens(model, new Date(), k);
-    return Array.from(model.items.values()).filter((x) => x.klaar && !x.herhaal && x.klaar.slice(0, 10) < grens).length;
+    return [model].concat(Array.from(modellen.values())).reduce((n, m) => n + Array.from(m.items.values()).filter((x) => x.klaar && !x.herhaal && x.klaar.slice(0, 10) < grens).length, 0);
   }, 'afgeronde actie', 'afgeronde acties', '', 'Afgerond in Doen: verwijderen na');
 }
 /* ---------- lokale backup (28 nov) ----------
@@ -4871,7 +5223,7 @@ function lokaalHerinneren() {
    uit: de aantallen grijs en niet te kiezen. Aan zetten = de standaard (500). Een eerder ingestelde andere waarde
    (oudere versie) staat erbij zolang hij geldt. */
 const LOGBEWAAR = {
-  gedaan: { knop: 'gedaanBewaren', titel: 'Gedaan bijhouden', nu: () => gedaanBewaren(model), verz: () => model.gedaan,
+  gedaan: { knop: 'gedaanBewaren', titel: 'Gedaan bijhouden', nu: () => gedaanBewaren(model), verz: () => hm().gedaan,
     een: 'regel', meer: 'regels', alle: (n) => (n === 1 ? 'De regel' : 'Alle ' + n + ' regels') + ' uit Gedaan', oud: (n) => n + ' oudste ' + (n === 1 ? 'regel' : 'regels') + ' uit Gedaan' }
 };
 function logBewarenKiezen(naam) {
@@ -5139,7 +5491,7 @@ document.addEventListener('click', (e) => {
 /* Niet vanaf de rand (daar zit het terug-gebaar van Android), niet tijdens typen,
    niet als er een menu of keuzelijst open is, en alleen bij een duidelijk
    horizontale beweging. */
-const TABS = ['doen', 'instellingen'];
+const TABS = ['contexten', 'doen', 'instellingen'];
 const veeg = { x: 0, y: 0, actief: false };
 /* In de lijsten is vegen op een rij voor die rij; vegen ernaast of op de tabbalk wisselt van tabblad. */
 function veegStart(e, opBalk) {
@@ -5206,6 +5558,9 @@ window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
   try {
     await gegevensLaden();
     await keuzesLaden();
+    /* De app opent op Doen, of op Contexten als er nog geen context gekozen is (§5). */
+    contextGewisseld();
+    if (!gekozen && model && model.contexten.size) toonScherm('contexten');
     opslagVastzetten();
     await terugVanMicrosoft();
     stilMag = true; // 5.1: alleen bij het starten

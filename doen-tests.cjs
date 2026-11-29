@@ -66,10 +66,10 @@ controle('duurTekst boven het uur', () => gelijk(laad('duurTekst').duurTekst(90 
 controle('duurTekst nooit negatief', () => gelijk(laad('duurTekst').duurTekst(-5 * 60000), '0 min'));
 
 /* ---------- opbouw van de pagina ---------- */
-controle('tabbalk heeft precies Doen en Instellingen', () => {
+controle('tabbalk heeft precies Contexten, Doen en Instellingen', () => {
   const nav = (html.match(/<nav[\s\S]*?<\/nav>/) || [''])[0];
   const labels = [...nav.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
-  return gelijk(labels.join('|'), 'Doen|Instellingen');
+  return gelijk(labels.join('|'), 'Contexten|Doen|Instellingen');
 });
 controle('nieuwe-versie-melding aanwezig, alleen op de eigen cache (doen-)', () => {
   if (!/async function checkAppUpdate\s*\(/.test(scripts)) return 'checkAppUpdate ontbreekt';
@@ -714,6 +714,12 @@ controle('backups per bestand: eigen naam; opruimen alleen binnen dat bestand', 
     'doen_backup_20261129.json|doen_k7f2q_backup_20261129.json|doen_backup_20251105.json|doen_k7f2q_backup_20251105.json');
 });
 
+controle('contextbestand: de bewaartijden van doen.json gelden (centraal); geen leeg instellingen-deel', () => {
+  const b = B({ context: { id: 'k1111', naam: 'Huis' }, items: { oud01: { naam: 'Oud', klaar: '2026-10-01T10:00' }, nie01: { naam: 'Nieuw', klaar: '2026-11-20T10:00' } } });
+  const eigen = K.synchroniseer(b, [], NU), centraal = K.synchroniseer(b, [], NU, null, { afgerond: { bewaren: '1m' } });
+  return gelijk([Object.keys(JSON.parse(eigen.tekst).items).join(), Object.keys(JSON.parse(centraal.tekst).items).join(), /"instellingen"/.test(centraal.tekst)].join('|'), 'nie01,oud01|nie01|false');
+});
+
 /* ---------- pagina ---------- */
 controle('tabbalk staat altijd in beeld: body vast aan de schermranden, geen 100dvh; scherm krimpt met het toetsenbord', () =>
   (/body\{[^}]*position:fixed;inset:0\}/.test(html) && !/body\{[^}]*100dvh/.test(html) && /interactive-widget=resizes-content/.test(html)) || 'opbouw klopt niet');
@@ -739,7 +745,7 @@ controle('veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen e
   return !verdacht.length || verdacht.join(' | ');
 });
 controle('meldingen: systeemknoppen over de breedte en omrand (zoals Afmelden), niet gevuld', () =>
-  (/\.melding \.knoppen \.knop\{flex:1 1 0/.test(html) && /\.melding \.knop\{background:#FFFFFF;color:var\(--paars\);border:2px solid var\(--paars\)\}/.test(html)) || 'stijl ontbreekt');
+  (/\.melding \.knoppen \.knop\{flex:1 1 0/.test(html) && /\.melding \.knop\{background:#FFFFFF;color:var\(--accent\);border:2px solid var\(--accent\)\}/.test(html)) || 'stijl ontbreekt');
 controle('rondjes: één definitie, gevuld even groot als de buitenkant van open (13,5 = 12,4 + 2,2/2)', () => {
   const r = (scripts.match(/const RONDJE = \{[\s\S]*?\n\};/) || [''])[0];
   if (!r) return 'RONDJE ontbreekt';
