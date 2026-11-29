@@ -25,7 +25,7 @@ M = [
  ("verwijderen: geen [Huis] bij een bezette naam", "    record.naam = vrijeNaam(r.naam, verz, r.id, c.naam);", "    record.naam = r.naam;"),
  ("elders verwijderd: toch versturen", "  if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return contextEldersWeg(b, voorDit());", ""),
  ("actieve lijst: nieuw niet in de lijst", "al ? { lijst: al.id } : {}, aangemaakt()", "aangemaakt()"),
- ("actieve lijst: tik op de naam klapt ook", "  kop.addEventListener('click', (e) => { if (!nm.contains(e.target)) klik(); });", "  kop.addEventListener('click', () => klik());"),
+ ("actieve lijst: tik op de naam klapt ook", "  kop.addEventListener('click', (e) => { if (!nm.contains(e.target) && !(extra && extra.contains(e.target))) klik(); });", "  kop.addEventListener('click', () => klik());"),
  ("actieve lijst: verwijderde lijst blijft actief", "return id && m && m.lijsten.has(id) ? m.lijsten.get(id) : null; }", "return id && m ? m.lijsten.get(id) || { id, naam: '?' } : null; }"),
  ("contextscherm blijft open bij een ander tabblad", "  if (cs.id) contextSluiten();\n", ""),
  ("contextscherm: bolletje opent in plaats van kiezen", "  if (e.target.closest('.bolknop')) kiesContext(r.dataset.id);", "  if (false) kiesContext(r.dataset.id);"),
