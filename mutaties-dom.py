@@ -1,0 +1,24 @@
+"""Mutaties op het bewerkscherm (stap 9), gevangen door de DOM-test 5z84. Faalt als een mutatie niet aangrijpt of niet
+wordt gevangen.   python3 mutaties-dom.py"""
+import subprocess, os, shutil, tempfile, sys
+hier = os.path.dirname(os.path.abspath(__file__))
+M = [
+ ("van blijft", "  if (notitie && huidig && huidig.van) h.push(", "  if (false) h.push("),
+ ("klaar blijft", "  if (notitie && huidig && huidig.klaar) h.push(", "  if (false) h.push("),
+ ("datum blijft bij notitie", "datum: notitie ? '' : bd.datum,", "datum: bd.datum,"),
+ ("geen ongedaan", "  if (omgezet && notitie && (o.datum || wasAf))", "  if (false)"),
+ ("lijst niet opgeslagen", "lijst: bd.lijst, datum:", "datum:"),
+ ("omzetten telt niet als wijziging", "bd.soort !== soortVan(o) || ", ""),
+ ("lijstveld ook zonder context", "    (a.b ? '<div class=\"veld\"><span class=\"label2\" id=\"lijstLabel\"", "    (true ? '<div class=\"veld\"><span class=\"label2\" id=\"lijstLabel\""),
+ ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
+]
+t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
+d = tempfile.mkdtemp(); shutil.copy(os.path.join(hier, 'sw-doen.js'), d)
+slecht = 0
+for naam, a, b in M:
+    if a not in t: print(naam, ': grijpt niet aan'); slecht += 1; continue
+    open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z84', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
+    print(naam, ':', len(rood), 'rood'); slecht += 0 if rood else 1
+sys.exit(1 if slecht else 0)

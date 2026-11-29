@@ -186,6 +186,21 @@ async def main():
           const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height), Math.round(k.width), k.top - boven.bottom >= 4, kop.querySelectorAll('.notknop').length];
           actieDicht(); return res.join(); }''')
         check('notitieknoppen (telefoon): labelregel even hoog als Naam, 4 px tot het veld, 30 x 44 px, ruimte tot het veld erboven, drie knoppen', r == '0,4,30,44,true,3', r)
+        # Stap 9: het Lijst-veld oogt als de andere velden (hoogte, rand, hoek, letter, afstand label-veld); de omzetknop is
+        # even groot als de prullenbak.
+        r = await pg.evaluate('''async () => {
+          handelen([{ actie: 'nieuw', soort: 'context', id: 'cx001', velden: { naam: 'Huis' } }]);
+          const m = leegModel(); m.context = { naam: 'Huis' }; modellen.set('cx001', m); gekozen = 'cx001';
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ix001', velden: { naam: 'Gras' } }], 'cx001')); afgeleid();
+          toonScherm('doen'); actieOpenen('ix001'); await new Promise((x) => setTimeout(x, 50));
+          const cs = (id) => getComputedStyle(document.getElementById(id)), rc = (id) => document.getElementById(id).getBoundingClientRect();
+          const l = cs('actieLijst'), n = cs('actieLink');
+          const lab = document.getElementById('lijstLabel').getBoundingClientRect(), labL = document.querySelector('label[for="actieLink"]').getBoundingClientRect();
+          const res = [Math.round(rc('actieLijst').height) === Math.round(rc('actieLink').height), l.borderTopWidth === n.borderTopWidth && l.borderTopColor === n.borderTopColor,
+            l.borderTopLeftRadius === n.borderTopLeftRadius, l.fontSize === n.fontSize, Math.round(rc('actieLijst').top - lab.bottom) === Math.round(rc('actieLink').top - labL.bottom),
+            Math.round(rc('actieOmzetten').width) === Math.round(rc('actieWeg').width) && Math.round(rc('actieOmzetten').height) === Math.round(rc('actieWeg').height)];
+          actieDicht(); gekozen = ''; modellen.delete('cx001'); afgeleid(); return res.join(); }''')
+        check('Lijst-veld als de andere velden (hoogte, rand, hoek, letter, afstand tot het label); omzetknop zo groot als de prullenbak', r == 'true,true,true,true,true,true', r)
         r = await pg.evaluate('''async () => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'context', b: '', id, velden: { naam: 'Opmaak' } }]); contextBewerken(id); await new Promise((x) => setTimeout(x, 50));
           const kop = document.querySelector('#keuze .notkop'), naam = document.querySelector('#keuze label[for="ctxNaam"]'), vak = document.getElementById('ctxNotitie');
           const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect();

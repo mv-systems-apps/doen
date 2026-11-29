@@ -8,14 +8,16 @@ De gedeelde afspraken voor alle apps staan in de repo
 Het ontwerp van deze app staat in `ontwerp.md` (met het bouwplan in §12).
 
 Stand (29 november 2026): in opbouw. Stap 1 (aanmelden met de app-map, schrijven met If-Match) is beproefd;
-stap 2 (klonen van thuis), stap 3 (snoeien) en stap 4 (opslag in de app-map, eigen app-registratie) zijn gedaan:
-het Doen-scherm van thuis met Gedaan, Instellingen en de hele synchronisatie, nu in de eigen app-map. De contexten, lijsten en notities volgen (bouwplan §12).
+stappen 2 t/m 9 zijn gedaan: opslag in de eigen app-map, een bestand per context, het tabblad Contexten, het tabblad
+Lijsten (lijsten, notities, Afgerond) en het bewerkscherm met Lijst-veld en omzetten. Verplaatsen tussen contexten,
+zoeken over alle contexten en backups per bestand volgen (bouwplan §12 in ontwerp.md).
 
 Tests (overgenomen van thuis, omgezet naar acties):
 - `node doen-tests.cjs` — kern (bestand, samenvoegen) en opbouw
 - `NODE_PATH=<map> node doen-dom.cjs` — rooktest in jsdom met een gesimuleerde OneDrive (`npm i jsdom fake-indexeddb`
   in die map); `DEEL=…` draait alleen de delen met dat woord in hun nummer of titel
 - `python3 mutaties.py` — sloopt de kern op bekende plekken; elke mutatie moet worden gevangen
+- `NODE_PATH=<map> python3 mutaties-dom.py` — hetzelfde voor het bewerkscherm (DOM-test 5z84)
 - `python3 test-sw-*.py` — service worker in een echte browser (Playwright)
 - `python3 test-opmaak.py` — opmaak in een echte browser
 - `python3 test-prestaties.py` — snelheid met veel gegevens en een tragere processor
