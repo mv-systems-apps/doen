@@ -1723,6 +1723,28 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.close();
   }
 
+  /* 5z89. Volgende week erbij vanaf (29 nov, per apparaat). */
+  if (deel('5z89 volgende week erbij vanaf')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const over7 = w.eval("verschuif(datumTekst(new Date()), 7, 'dag')");
+    w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'a1111', velden: { naam: 'Over een week', datum: '" + over7 + "' } }])"); await slaap(30);
+    const nu = () => w.eval("inDoenFilter('" + over7 + "', 'nu', datumTekst(new Date()), '')");
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    const knop = d.getElementById('volgendeWeek');
+    controle('Instellingen, blok Lijsten: "Volgende week erbij vanaf" met n.v.t.', d.getElementById('volgendeWeekLabel').textContent === 'Volgende week erbij vanaf' && knop.textContent.trim() === 'n.v.t.' && !nu());
+    knop.click(); await slaap(20);
+    const opties = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()).join();
+    controle('keuzepaneel: n.v.t. en maandag t/m zondag', opties === 'n.v.t.,Maandag,Dinsdag,Woensdag,Donderdag,Vrijdag,Zaterdag,Zondag', opties);
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Maandag').click(); await slaap(20);
+    controle('Maandag: over een week staat nu in Nu; bewaard op dit apparaat', knop.textContent.trim() === 'Maandag' && nu() && (await w.eval("kvGet('volgendeWeek')")) === 1);
+    d.getElementById('tab-doen').click(); await slaap(30);
+    const nuKnop = [...d.querySelectorAll('#doenFilters .filter')].find((b) => /^Nu,/.test(b.getAttribute('aria-label')));
+    nuKnop.click(); await slaap(20);
+    controle('filter Nu toont de actie van volgende week', !![...d.querySelectorAll('#doenLijst .actierij .nm')].find((x) => x.textContent === 'Over een week'));
+    w.close();
+  }
+
   if (deel('bestand: geen UTF-8, kapot, nieuwer formaat, nog geen bestand')) {
   let od, w;
   /* 6. Een bestand dat geen UTF-8 is: melding, niets geschreven. */

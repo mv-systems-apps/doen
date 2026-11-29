@@ -97,6 +97,9 @@ MUTATIES = [
   ("half jaar: kwartaal schuift 1 in plaats van 2", "n * (stap === 'jaar' ? 4 : stap === 'halfjaar' ? 2 : 1)", "n * (stap === 'jaar' ? 4 : 1)"),
   ("half jaar ook bij een week", "week: ['week'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar']", "week: ['week', 'halfjaar'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar']"),
   ("elke kwartaal", "kwartaal: 'elk kwartaal', halfjaar", "kwartaal: 'elke kwartaal', halfjaar"),
+  ("volgende week: pas de dag na de ingestelde", "const erbij = volgendeWeekVanaf && dag >= volgendeWeekVanaf ? 7 : 0;", "const erbij = volgendeWeekVanaf && dag > volgendeWeekVanaf ? 7 : 0;"),
+  ("volgende week: geheugen kent de instelling niet", "if (zondagGeheugen.v === vandaag && zondagGeheugen.w === volgendeWeekVanaf) return", "if (zondagGeheugen.v === vandaag) return"),
+  ("volgende week: ongeldige waarde telt", "volgendeWeekVanaf = Number.isInteger(n) && n >= 0 && n <= 7 ? n : 0;", "volgendeWeekVanaf = n;"),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

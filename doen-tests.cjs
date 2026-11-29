@@ -138,7 +138,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugAfgerond, dubbeleIds, herhaalWoord, HERHAAL_BIJ };', ctx);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugAfgerond, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, doenBand };', ctx);
   return ctx.__k;
 }
 const K = kern();
@@ -636,6 +636,21 @@ controle('herhaalWoord op één plek: elk kwartaal (niet "elke kwartaal"), elk h
   const m = VB_CSV(); m.items.get('act01').herhaal = 'kwartaal';
   const t = K.backupCsv(m);
   return gelijk(['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'].map(K.herhaalWoord).join(',') + '|' + /\nActie;Schilder bellen;elk kwartaal;/.test(t), 'elke week,elke maand,elk kwartaal,elk half jaar,elk jaar|true');
+});
+
+/* ---------- Volgende week erbij vanaf (29 nov, per apparaat) ---------- */
+controle('volgende week erbij: n.v.t. = t/m deze zondag; vanaf zaterdag op zaterdag en zondag t/m de zondag erna, vrijdag nog niet', () => {
+  const k = kern(), band = (d, v) => k.doenBand(d, v);
+  /* 2026-12-04 vr, 05 za, 06 zo; 09 = wo volgende week; W50 = 7–13 dec; 14 = ma daarna. */
+  const r = [];
+  k.zetVolgendeWeek(0); r.push([band('2026-12-09', '2026-12-05'), band('2026-12-06', '2026-12-05')].join());
+  k.zetVolgendeWeek(6); r.push([band('2026-12-09', '2026-12-04'), band('2026-12-09', '2026-12-05'), band('2026-12-13', '2026-12-06'), band('2026-W50', '2026-12-05'), band('2026-12-14', '2026-12-05')].join());
+  k.zetVolgendeWeek(1); r.push([band('2026-12-09', '2026-11-30'), band('2026-12-14', '2026-11-30')].join());
+  k.zetVolgendeWeek(-1); r.push(band('2026-12-09', '2026-12-05'));
+  k.zetVolgendeWeek('6'); r.push(band('2026-12-09', '2026-12-05'));
+  /* Zelfde dag, andere instelling: niet het onthouden antwoord. */
+  k.zetVolgendeWeek(6); const a = band('2026-12-09', '2026-12-05'); k.zetVolgendeWeek(0); r.push(a + ',' + band('2026-12-09', '2026-12-05'));
+  return gelijk(r.join(' | '), 'later,nu | later,nu,nu,nu,later | nu,later | later | later | nu,later');
 });
 
 /* ---------- stap 10: verplaatsen ---------- */

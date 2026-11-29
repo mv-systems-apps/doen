@@ -427,6 +427,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     het blok Lijsten (Volgorde-knop, grepen, potlood: naam en verwijderen), zoals de afdelingen van een winkel in Thuis.
     In Lijsten is de regel "2 van 10" met Volgorde en klapknop weg; alles klappen is een knop met 9 puntjes op de
     eerste kop. Reparatie: na het starten stond de invoerbalk van Lijsten er niet tot je van tabblad wisselde.
+10d. **Volgende week erbij vanaf — gedaan 29 nov** (versie 1352909-015): instelling per apparaat in het blok Lijsten
+    (n.v.t., maandag … zondag; standaard n.v.t.). Vanaf die dag t/m zondag loopt Nu t/m de zondag van volgende week
+    (ook een hele week als periode); Later begint daarna.
 11. **Zoeken:** in de context, `#`, en `/` over alle contexten.
 12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
     ook offline (§6, oranje bevestiging).
