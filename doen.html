@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-W/4XiEGrA4cLy5Kp3W33NZbqePz7ksoGxNnqdqsifi4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#334E68">
+<title>doen</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;color:#18202B;background:#F3F5F8}
+  header{height:60px;display:flex;align-items:center;padding:0 16px;color:#FFFFFF;font-size:22px;font-weight:700;background:linear-gradient(115deg,#334E68,#46637F)}
+  main{max-width:640px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .stap{background:#FFFFFF;border:1px solid #DCE1E8;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  button{font:inherit;min-height:48px;border:0;border-radius:6px;padding:0 16px;font-size:18px;font-weight:600;color:#FFFFFF;background:linear-gradient(135deg,#334E68,#46637F)}
+  button.tweede{background:#FFFFFF;color:#334E68;border:2px solid #334E68}
+  button:disabled{opacity:.45}
+  .uit{font-size:17px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;color:#3A4250}
+  .goed{color:#2F7D32}.fout{color:#B42318}
+  .stempel{font-size:17px;color:#5A6472;text-align:center;padding:8px 0 16px}
+</style>
+</head>
+<body>
+<header>doen</header>
+<main>
+  <div class="stap"><div class="uit" id="status">…</div></div>
+  <div class="stap"><button type="button" id="b1">1. Aanmelden</button><div class="uit" id="u1"></div></div>
+  <div class="stap"><button type="button" id="b2">2. App-map ophalen</button><div class="uit" id="u2"></div></div>
+  <div class="stap"><button type="button" id="b3">3. Testbestand schrijven en lezen</button><div class="uit" id="u3"></div></div>
+  <div class="stap"><button type="button" id="b4">4. 412 controleren</button><div class="uit" id="u4"></div></div>
+  <div class="stap"><button type="button" id="b5">5. Vernieuwen zonder vragen</button><div class="uit" id="u5"></div></div>
+  <div class="stap"><button type="button" class="tweede" id="b6">Afmelden</button><div class="uit" id="u6"></div></div>
+  <div class="stempel" id="app-version-stamp">Versie 1352909-001</div>
+</main>
+<script>
+'use strict';
+/* Eerste versie van doen: aanmelden met de eigen PKCE-flow van thuis (geen bibliotheek), de app-map in OneDrive
+   (Files.ReadWrite.AppFolder) en schrijven met If-Match, als stappen om op de telefoon na te lopen. De rest van de
+   app (gekloond van thuis) vervangt deze pagina in de volgende stappen. */
+const CLIENT_ID = '16777d58-ea38-4f39-b837-9674a49c99a4';
+const AUTH = 'https://login.microsoftonline.com/consumers/oauth2/v2.0';
+const GRAPH = 'https://graph.microsoft.com/v1.0';
+const SCOPE = 'Files.ReadWrite.AppFolder offline_access';
+const REDIRECT = location.href.split('?')[0].split('#')[0];
+const GRENS = 10000;
+const APPMAP = '/me/drive/special/approot';
+const BESTAND = 'test.json';
+const JSON_KOP = { 'Content-Type': 'application/json; charset=utf-8' };
+const $ = (id) => document.getElementById(id);
+
+function toon(id, tekst, soort) {
+  const el = $(id);
+  el.textContent = tekst;
+  el.className = 'uit' + (soort ? ' ' + soort : '');
+}
+
+/* ---------- opslag in de browser (IndexedDB) ---------- */
+let __db = null;
+function db() {
+  if (__db) return __db;
+  __db = new Promise((resolve, reject) => {
+    const req = indexedDB.open('doen', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => { __db = null; reject(req.error); };
+  });
+  return __db;
+}
+async function kvGet(k) {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const r = d.transaction('kv').objectStore('kv').get(k);
+    r.onsuccess = () => resolve(r.result === undefined ? null : r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function kvZet(k, v, weg) {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const t = d.transaction('kv', 'readwrite');
+    if (weg) t.objectStore('kv').delete(k); else t.objectStore('kv').put(v, k);
+    t.oncomplete = () => resolve();
+    t.onerror = () => reject(t.error);
+  });
+}
+const kvSet = (k, v) => kvZet(k, v, false);
+const kvDel = (k) => kvZet(k, null, true);
+
+/* ---------- netwerk met tijdsgrens (als thuis) ---------- */
+async function metGrens(url, init) {
+  const ac = new AbortController();
+  const klok = setTimeout(() => ac.abort(), GRENS);
+  try { return await fetch(url, Object.assign({}, init || {}, { signal: ac.signal })); }
+  catch (e) { throw new Error(e && e.name === 'AbortError' ? 'geen antwoord binnen de tijd' : 'geen verbinding'); }
+  finally { clearTimeout(klok); }
+}
+
+/* ---------- aanmelden: eigen PKCE-flow (als thuis) ---------- */
+function base64url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function willekeurig(n) { const b = new Uint8Array(n); crypto.getRandomValues(b); return base64url(b); }
+async function sha256(t) { return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))); }
+
+async function naarMicrosoft() {
+  const verifier = willekeurig(48), state = willekeurig(16);
+  await kvSet('pkce', { verifier, state, t: Date.now() });
+  const p = new URLSearchParams({
+    client_id: CLIENT_ID, response_type: 'code', redirect_uri: REDIRECT, response_mode: 'query',
+    scope: SCOPE, state, code_challenge: base64url(await sha256(verifier)), code_challenge_method: 'S256'
+  });
+  location.replace(AUTH + '/authorize?' + p.toString());
+}
+
+async function tokenAanvraag(velden) {
+  const res = await metGrens(AUTH + '/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(Object.assign({ client_id: CLIENT_ID, scope: SCOPE }, velden))
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.access_token) throw new Error(json.error || ('code ' + res.status));
+  const oud = (await kvGet('auth')) || {}, nu = Date.now();
+  const nieuw = {
+    access: json.access_token,
+    accessTot: nu + (json.expires_in || 3600) * 1000,
+    refresh: json.refresh_token || oud.refresh,
+    aangemeldOp: velden.grant_type === 'authorization_code' ? nu : oud.aangemeldOp,
+    scope: json.scope || ''
+  };
+  await kvSet('auth', nieuw);
+  return nieuw;
+}
+
+async function terugVanMicrosoft() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('code') && !q.has('error')) return;
+  history.replaceState(null, '', REDIRECT);
+  const pkce = await kvGet('pkce');
+  await kvDel('pkce');
+  if (!pkce || pkce.state !== q.get('state')) { toon('u1', 'Terug van Microsoft, maar de aanmeldpoging klopt niet (state).', 'fout'); return; }
+  if (q.has('error')) {
+    const code = q.get('error');
+    toon('u1', 'Aanmelden niet gelukt' + (/^[a-z_]{3,40}$/.test(code) ? ' (' + code + ')' : '') + '.', 'fout');
+    return;
+  }
+  try {
+    const a = await tokenAanvraag({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: pkce.verifier });
+    toon('u1', 'Gelukt: aangemeld.\nRechten: ' + a.scope + '\nGeopend als: ' + weergave(), 'goed');
+  } catch (e) {
+    toon('u1', 'Aanmelden niet gelukt (' + e.message + ').', 'fout');
+  }
+}
+
+async function toegang() {
+  const auth = await kvGet('auth');
+  if (!auth || !auth.refresh) throw new Error('niet aangemeld');
+  if (auth.access && auth.accessTot - Date.now() > 60000) return auth.access;
+  return (await tokenAanvraag({ grant_type: 'refresh_token', refresh_token: auth.refresh })).access;
+}
+async function graph(pad, init) {
+  const opt = Object.assign({}, init || {});
+  opt.headers = Object.assign({ Authorization: 'Bearer ' + await toegang() }, opt.headers || {});
+  return metGrens(pad.startsWith('http') ? pad : GRAPH + pad, opt);
+}
+async function foutTekst(res) {
+  const j = await res.json().catch(() => ({}));
+  return 'code ' + res.status + (j.error && j.error.code ? ' (' + String(j.error.code).slice(0, 60) + ')' : '');
+}
+function weergave() {
+  const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches;
+  return standalone ? 'geïnstalleerde app' : 'browsertabblad';
+}
+
+/* ---------- de stappen ---------- */
+async function stap(id, fn) {
+  const b = $('b' + id.slice(1));
+  b.disabled = true;
+  toon(id, 'Bezig…');
+  try { await fn(); } catch (e) { toon(id, 'Niet gelukt: ' + e.message, 'fout'); }
+  b.disabled = false;
+  toonStatus();
+}
+
+async function appMap() {
+  const res = await graph(APPMAP + '?$select=id,name,parentReference');
+  if (!res.ok) throw new Error(await foutTekst(res));
+  const j = await res.json();
+  const pad = (j.parentReference && j.parentReference.path || '').replace(/^\/drive\/root:?/, '') + '/' + j.name;
+  toon('u2', 'Gelukt.\nNaam: ' + j.name + '\nPad in OneDrive: ' + pad, 'goed');
+}
+
+async function schrijvenLezen() {
+  const inhoud = JSON.stringify({ test: true, tekst: 'Testbestand', tijd: new Date().toISOString() });
+  const res = await graph(APPMAP + ':/' + BESTAND + ':/content', { method: 'PUT', headers: JSON_KOP, body: inhoud });
+  if (!res.ok) throw new Error('schrijven: ' + await foutTekst(res));
+  const item = await res.json();
+  const info = await graph(APPMAP + ':/' + BESTAND + '?$select=id,eTag,size,lastModifiedDateTime,@microsoft.graph.downloadUrl');
+  if (!info.ok) throw new Error('item lezen: ' + await foutTekst(info));
+  const j = await info.json();
+  const dl = j['@microsoft.graph.downloadUrl'];
+  if (!dl || !/^https:\/\//.test(dl)) throw new Error('geen downloadlink');
+  const inh = await metGrens(dl, { cache: 'no-store' });
+  if (!inh.ok) throw new Error('inhoud lezen: code ' + inh.status);
+  const tekst = await inh.text();
+  const zelfde = tekst === inhoud;
+  await kvSet('etag', j.eTag);
+  toon('u3', (zelfde ? 'Gelukt.' : 'Geschreven, maar de gelezen inhoud is anders.') + '\neTag: ' + j.eTag + '\nGrootte: ' + j.size + ' bytes\nZelfde eTag als bij schrijven: ' + (item.eTag === j.eTag ? 'ja' : 'nee'), zelfde ? 'goed' : 'fout');
+}
+
+async function controle412() {
+  const oud = await kvGet('etag');
+  if (!oud) throw new Error('doe eerst stap 3');
+  const r1 = await graph(APPMAP + ':/' + BESTAND + ':/content', { method: 'PUT', headers: Object.assign({ 'If-Match': oud }, JSON_KOP), body: JSON.stringify({ test: true, keer: 2 }) });
+  if (!r1.ok) throw new Error('schrijven met de juiste eTag: ' + await foutTekst(r1));
+  const nieuw = (await r1.json()).eTag;
+  const r2 = await graph(APPMAP + ':/' + BESTAND + ':/content', { method: 'PUT', headers: Object.assign({ 'If-Match': oud }, JSON_KOP), body: JSON.stringify({ test: true, keer: 3 }) });
+  await kvSet('etag', nieuw);
+  if (r2.status === 412) toon('u4', 'Gelukt.\nMet de juiste eTag: geschreven.\nMet de oude eTag: geweigerd (412).', 'goed');
+  else toon('u4', 'Niet goed: schrijven met de oude eTag gaf ' + r2.status + ' in plaats van 412.', 'fout');
+}
+
+async function vernieuwen() {
+  const auth = await kvGet('auth');
+  if (!auth || !auth.refresh) throw new Error('niet aangemeld');
+  const a = await tokenAanvraag({ grant_type: 'refresh_token', refresh_token: auth.refresh });
+  toon('u5', 'Gelukt: nieuw toegangstoken zonder vragen.\nGeldig tot ' + new Date(a.accessTot).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) + '.', 'goed');
+}
+
+async function afmelden() {
+  for (const k of ['auth', 'pkce', 'etag']) await kvDel(k);
+  toon('u6', 'Afgemeld; de aanmelding op dit apparaat is gewist. (Het testbestand in OneDrive blijft staan.)', 'goed');
+}
+
+async function toonStatus() {
+  const auth = await kvGet('auth');
+  if (!auth || !auth.refresh) { toon('status', 'Niet aangemeld · ' + weergave()); return; }
+  const min = Math.round((Date.now() - auth.aangemeldOp) / 60000);
+  toon('status', 'Aangemeld (' + min + ' min geleden) · ' + weergave());
+}
+
+$('b1').addEventListener('click', () => { $('b1').disabled = true; toon('u1', 'Naar Microsoft…'); naarMicrosoft().catch((e) => { $('b1').disabled = false; toon('u1', 'Niet gelukt: ' + e.message, 'fout'); }); });
+$('b2').addEventListener('click', () => stap('u2', appMap));
+$('b3').addEventListener('click', () => stap('u3', schrijvenLezen));
+$('b4').addEventListener('click', () => stap('u4', controle412));
+$('b5').addEventListener('click', () => stap('u5', vernieuwen));
+$('b6').addEventListener('click', () => stap('u6', afmelden));
+
+terugVanMicrosoft().catch((e) => toon('u1', 'Niet gelukt: ' + e.message, 'fout')).finally(toonStatus);
+</script>
+</body>
+</html>
