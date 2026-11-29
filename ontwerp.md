@@ -215,7 +215,7 @@ De app opent op Lijsten (of Mappen als er nog geen map gekozen is).
   regel van de notitie; punaise/ster rechts. Tik = bewerkscherm; vegen naar rechts = afvinken; naar links of lang
   indrukken = leesvenster.
 - "Volgorde" in de kop van de lijsten (grepen, zoals de route), "+ Lijst" via het invoervak.
-- Zoeken (besloten 29 nov): typen zoekt in deze map en Zonder map. `/` vooraan zoekt in alle mappen:
+- Zoeken (besloten 29 nov): typen zoekt in deze map (sinds 017: Zonder map is een eigen keuze). `/` vooraan zoekt in alle mappen:
   resultaten per map onder een grijze subkop met het aantal; een tik wisselt naar die map en laat de regel
   oplichten; terug gaat in één keer terug in het zoeken. Bij de eerste `/` per map een eTag-controle (klein
   verzoek), alleen ontbrekende of gewijzigde bestanden worden opgehaald; offline wat er is, met onderaan grijs
@@ -436,6 +436,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     lezen omgezet en pas bij de eerste echte wijziging zo weggeschreven; een wachtende handeling met soort `context`
     heet bij het inlezen `map`. De OneDrive-map heet in de code `appMap` en in het scherm "OneDrive-map"; de map van de
     lokale backup "Backupmap" (`backupMap`).
+10f. **Zonder map als gewone keuze — gedaan 29 nov** (versie 1352909-017): in Mappen kiest een tik op de regel Zonder
+    map (gekozen: onder Huidig met een grijze streep; geen mapscherm, want zonder lijsten). Lijsten toont alleen de
+    gekozen map; de items van Zonder map alleen als Zonder map gekozen is (de kop van de app zegt dan "Zonder map").
+    De app opent altijd op Lijsten. Verder: alles klappen met het icoon van thuis (pijlen naar elkaar toe / uit
+    elkaar), het vergrootglas in de invoerbalk van Mappen, het aftelbalkje leisteen (#9FB3C8, de laatste paarse
+    kleuren weg) en punaise, ster en kruisje 4 px uit elkaar.
 11. **Zoeken:** in de map, `#`, en `/` over alle mappen.
 12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
     ook offline (§6, oranje bevestiging).

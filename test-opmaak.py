@@ -257,6 +257,18 @@ async def main():
           gekozen = ''; modellen.delete('cv001'); kopieen.delete('cv001'); afgeleid(); toonScherm('doen');
           return uit + '|' + Math.round(bk.width) + 'x' + Math.round(bk.height); }''')
         check('volgorde-knop aan (mapscherm): witte rondjes op het accent; bolletje in Mappen 44 x 44', r == 'true|rgb(51, 78, 104)|rgb(255, 255, 255)|44x44', r)
+        # Geen paarse restjes uit thuis (29 nov): het aftelbalkje van Ongedaan maken in leisteen.
+        r = await pg.evaluate('''() => { const s = document.createElement('span'); s.className = 'aftel'; document.body.appendChild(s); const c = getComputedStyle(s).backgroundColor; s.remove();
+          const paars = /#9A93C9|rgba\\(75, ?60, ?192|#4B3CC0/i.test(document.documentElement.outerHTML); return c + '|' + paars; }''')
+        check('aftelbalkje leisteen (#9FB3C8), geen paarse kleuren meer in de pagina', r == 'rgb(159, 179, 200)|false', r)
+        # Punaise, ster en kruisje (29 nov): 4 px ertussen, in het bewerkscherm en in het leesvenster.
+        r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
+          const kn = [...document.querySelectorAll('#actieScherm .wdkop .icoonknop')].map((b) => b.getBoundingClientRect());
+          const a = kn.slice(1).map((r, i) => Math.round(r.left - kn[i].right)); actieDicht();
+          actieLezen(acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 50));
+          const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
+          const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)); sluitKeuze(); return a.join() + '|' + b.join(); }''')
+        check('punaise, ster en kruisje 4 px uit elkaar (bewerkscherm en leesvenster)', r == '4,4|4,4', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
