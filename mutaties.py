@@ -74,6 +74,11 @@ MUTATIES = [
   ("doel: elk pad toegestaan", "const GELDIG_DOEL = (b) => b === '' || ID_PATROON.test(b);", "const GELDIG_DOEL = () => true;"),
   ("contextbestand: centrale instellingen genegeerd", "  const bron = model.centraal || model.instellingen;", "  const bron = model.instellingen;"),
   ("contextbestand: leeg instellingen-deel", "  if (!(model.context && !inst.length)) delen.push(", "  if (true) delen.push("),
+  ("notitie: onderaan altijd een extra regel", "  else { if (t && !t.endsWith('\\n')) vak.value = t + '\\n'; pos = vak.value.length; }", "  else { vak.value = t + '\\n'; pos = vak.value.length; }"),
+  ("notitie: bovenaan cursor achteraan", "if (t && !t.startsWith('\\n')) vak.value = '\\n' + t; pos = 0; }", "if (t && !t.startsWith('\\n')) vak.value = '\\n' + t; pos = vak.value.length; }"),
+  ("notitie: datum twee keer", "    if (eerste.trim() === dk.trim()) { if (eerste !== dk) vak.value = dk + t.slice(eerste.length); }\n    else {", "    if (false) { }\n    else {"),
+  ("notitie: lege eerste regel niet hergebruikt", "      const rest = eerste === '' ? t.slice(1) : t;", "      const rest = t;"),
+  ("notitie: geen input-event", "  vak.dispatchEvent(new Event('input', { bubbles: true }));\n  vak.scrollTop", "  vak.scrollTop"),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

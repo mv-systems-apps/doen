@@ -179,6 +179,19 @@ async def main():
             cs(kaart.querySelector('.kopbalk')).borderBottomLeftRadius, cs(kaart.querySelector('.kaart:not([hidden])')).borderTopLeftRadius,
             cs(kaart.querySelector('.kaart:not([hidden])')).borderBottomLeftRadius, sel('#lokaalKop').borderBottomLeftRadius, sel('#scherm-instellingen .kaart').overflow, sel('#tagLijst').overflowY, sel('#tagLijst').borderTopLeftRadius].join(); }''')
         check('ronde hoeken: knop 6, keuzeveld 6, kop boven 10 en onder 0, kaart boven 0 en onder 10, ingeklapte kop rond, kaart knipt af; de taglijst blijft scrollen', r == '6px,6px,10px,0px,0px,10px,10px,hidden,auto,10px', r)
+        # Notitieknoppen (29 nov): de labelregel wordt niet hoger; de knoppen raken het veld erboven en het notitieveld niet.
+        r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
+          const kop = document.querySelector('#actieScherm .notkop'), naam = document.querySelector('label[for="actieNaam"]'), vak = document.getElementById('actieNotitie');
+          const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect(), boven = document.getElementById('actieNaam').getBoundingClientRect();
+          const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height), Math.round(k.width), k.top - boven.bottom >= 4, kop.querySelectorAll('.notknop').length];
+          actieDicht(); return res.join(); }''')
+        check('notitieknoppen: labelregel even hoog als Naam, 4 px tot het veld, 30 x 44 px, ruimte tot het veld erboven, drie knoppen', r == '0,4,30,44,true,3', r)
+        r = await pg.evaluate('''async () => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'context', b: '', id, velden: { naam: 'Opmaak' } }]); contextBewerken(id); await new Promise((x) => setTimeout(x, 50));
+          const kop = document.querySelector('#keuze .notkop'), naam = document.querySelector('#keuze label[for="ctxNaam"]'), vak = document.getElementById('ctxNotitie');
+          const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect();
+          const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height)];
+          sluitKeuze(); return res.join(); }''')
+        check('notitieknoppen in het contextpaneel: labelregel even hoog als Naam, 4 px tot het veld', r == '0,4,30', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

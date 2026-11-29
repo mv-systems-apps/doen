@@ -234,6 +234,13 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   "Zonder context"); Lijst ("Zonder lijst" bovenaan, de lijsten van die context, onderaan een zoekvak dat een nieuwe lijst
   toevoegt). Een andere context zet Lijst op "Zonder lijst".
 
+- Notitieknoppen (besloten 29 nov, als thuis 1352909-003, plus de datum): bij elk notitieveld (bewerkscherm en
+  panelen) rechts naast "Notitie" drie iconen: Datum bovenaan (nieuwe eerste regel "dd-mm ", voor een logboek in de
+  notitie; een lege eerste regel wordt die regel; nog niets achter de datum getypt = alleen de cursor erheen), Regel
+  bovenaan en Regel onderaan (een lege regel, staat die er al dan die). 30 × 44 px, steken boven en onder uit zodat de
+  labelregel niet hoger wordt; nemen de focus niet over; cursor op de nieuwe regel, toetsenbord blijft of gaat open; een
+  lege regel alleen telt niet als wijziging.
+
 ### 5.5 Instellingen
 - Synchroniseren (aangemeld als, map, Nu synchroniseren, afmelden), Weergave, Doen (standaardfilter), Bewaren
   (Gedaan, Afgerond, Logboek), Gegevens (Backups per bestand, lokale backup, Logboek), App (versiestempel).

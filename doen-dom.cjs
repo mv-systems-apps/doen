@@ -1260,6 +1260,54 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w2.close();
   }
 
+  /* 5z82. Notitie: regel bovenaan en onderaan (als thuis 5z77), plus de datum bovenaan (29 nov). */
+  if (deel('5z82 notitie: datum bovenaan, regel bovenaan en onderaan (29 nov)')) {
+    const odR = onedrive('actie;Bellen;notitie=nummer\nactie;Kasten;notitie=#zolder\n');
+    const wR = await start(odR); await rust(1500); const dR = wR.document;
+    const knop = (doel, n) => doel.querySelector('.notknop[aria-label="' + n + '"]');
+    const id = (n) => wR.eval("acties.find((a) => a.naam === '" + n + "').id");
+    wR.eval("actieOpenen('" + id('Bellen') + "')"); await slaap(30);
+    const sch = dR.getElementById('actieScherm'), va = dR.getElementById('actieNotitie');
+    controle('actie: drie knoppen rechts naast Notitie (datum, bovenaan, onderaan), alleen iconen met een label', [...sch.querySelectorAll('.notkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Regel bovenaan,Regel onderaan' && va.previousElementSibling.classList.contains('notkop'));
+    const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Regel onderaan').dispatchEvent(pd);
+    controle('de knoppen nemen de focus niet over (mousedown tegengehouden)', pd.defaultPrevented);
+    knop(sch, 'Regel onderaan').click(); await slaap(20);
+    controle('onderaan: lege regel erbij, cursor erop; een lege regel alleen telt niet als wijziging', va.value === 'nummer\n' && dR.activeElement === va && va.selectionStart === va.value.length && !wR.eval('bdGewijzigd()'), JSON.stringify(va.value) + ' ' + va.selectionStart + ' ' + wR.eval('bdGewijzigd()'));
+    knop(sch, 'Regel onderaan').click(); await slaap(20);
+    controle('nog eens onderaan: geen tweede lege regel', va.value === 'nummer\n');
+    knop(sch, 'Regel bovenaan').click(); await slaap(20);
+    controle('bovenaan: nieuwe eerste regel, cursor op plek 0', va.value === '\nnummer\n' && va.selectionStart === 0 && dR.activeElement === va);
+    knop(sch, 'Regel bovenaan').click(); await slaap(20);
+    controle('nog eens bovenaan: geen tweede lege regel', va.value === '\nnummer\n');
+    const dk = wR.eval('datumKort(new Date())');
+    knop(sch, 'Datum bovenaan').click(); await slaap(20);
+    controle('datum: de lege eerste regel wordt "dd-mm ", cursor erachter; dat telt wel als wijziging', /^\d\d-\d\d $/.test(dk) && va.value === dk + '\nnummer\n' && va.selectionStart === dk.length && wR.eval('bdGewijzigd()'), JSON.stringify(va.value));
+    knop(sch, 'Datum bovenaan').click(); await slaap(20);
+    controle('nog eens datum (nog niets getypt): geen tweede datumregel', va.value === dk + '\nnummer\n');
+    va.setSelectionRange(va.value.length, va.value.length); va.value = dk + 'gebeld\nnummer\n'; va.dispatchEvent(new wR.Event('input'));
+    knop(sch, 'Datum bovenaan').click(); await slaap(20);
+    controle('datum na een regel met tekst: een nieuwe datumregel erboven (logboek, nieuwste bovenaan)', va.value === dk + '\n' + dk + 'gebeld\nnummer\n' && va.selectionStart === dk.length);
+    dR.getElementById('actieDicht').click(); await slaap(20); { const k = dR.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); } await slaap(20);
+    wR.eval("actieOpenen('" + id('Bellen') + "')"); await slaap(30);
+    knop(dR.getElementById('actieScherm'), 'Regel onderaan').click(); knop(dR.getElementById('actieScherm'), 'Regel bovenaan').click(); await slaap(20);
+    dR.getElementById('actieDicht').click(); await slaap(20);
+    controle('alleen lege regels toegevoegd: sluiten zonder vraag', dR.getElementById('actieScherm').hidden && !dR.getElementById('keuze'));
+    wR.eval("actieOpenen('" + id('Kasten') + "')"); await slaap(30);
+    const vk = dR.getElementById('actieNotitie');
+    knop(dR.getElementById('actieScherm'), 'Regel bovenaan').click(); await slaap(30);
+    controle('bovenaan bij een notitie met een tag: geen "#…"-lijstje open', vk.value === '\n#zolder' && vk.selectionStart === 0 && dR.getElementById('tagLijst').hidden);
+    dR.getElementById('actieDicht').click(); await slaap(20);
+    const ctxId = wR.eval("(() => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'context', b: '', id, velden: { naam: 'Huis' } }]); return id; })()"); await slaap(20);
+    wR.eval("contextBewerken('" + ctxId + "')"); await slaap(30);
+    const kp = dR.getElementById('keuze'), vc = dR.getElementById('ctxNotitie');
+    controle('contextpaneel: ook de drie knoppen', !!kp && kp.querySelectorAll('.notkop .notknop').length === 3);
+    knop(kp, 'Regel onderaan').click(); await slaap(20);
+    controle('leeg veld: alleen de cursor erin', vc.value === '' && dR.activeElement === vc);
+    knop(kp, 'Datum bovenaan').click(); await slaap(20);
+    controle('leeg veld en datum: alleen "dd-mm "', vc.value === dk && vc.selectionStart === dk.length);
+    wR.close();
+  }
+
   if (deel('bestand: geen UTF-8, kapot, nieuwer formaat, nog geen bestand')) {
   let od, w;
   /* 6. Een bestand dat geen UTF-8 is: melding, niets geschreven. */

@@ -60,6 +60,18 @@ controle('aanmelden: eigen app-registratie, alleen de app-map en offline_access 
 controle('opslag: adressen in de app-map; geen deellink, /shares of /drives meer', () =>
   (/\/me\/drive\/special\/approot/.test(scripts) && !/\/shares\/|\/drives\/|deellink|deelSleutel|wieBenIk/.test(scripts) && !/id="deellink"/.test(html)) || 'nog een spoor van de gedeelde map');
 
+/* ---------- notitieknoppen (29 nov) ---------- */
+controle('notitie: datum, regel bovenaan en onderaan (een lege regel wordt hergebruikt; cursor op de nieuwe regel)', () => {
+  const c = laad('tweeCijfers', 'datumKort', 'regelErbij');
+  c.Event = function Event(t) { this.type = t; };
+  const vak = (v) => ({ value: v, sel: -1, focus() {}, setSelectionRange(a) { this.sel = a; }, dispatchEvent(e) { this.ev = e.type; }, scrollHeight: 0 });
+  const dk = c.datumKort(new Date(2026, 2, 5));
+  c.Date = class extends Date { constructor() { super(2026, 2, 5); } };
+  const r = (start, waar) => { const v = vak(start); c.regelErbij(v, waar); return JSON.stringify(v.value) + '@' + v.sel + v.ev; };
+  return gelijk([dk, r('a', 'onder'), r('a\n', 'onder'), r('a', 'boven'), r('\na', 'boven'), r('', 'boven'), r('a', 'datum'), r('\na', 'datum'), r('', 'datum'), r('05-03 ', 'datum'), r('05-03\na', 'datum')].join(' '),
+    '05-03  "a\\n"@2input "a\\n"@2input "\\na"@0input "\\na"@0input ""@0input "05-03 \\na"@6input "05-03 \\na"@6input "05-03 "@6input "05-03 "@6input "05-03 \\na"@6input');
+});
+
 /* ---------- duur ---------- */
 controle('duurTekst onder het uur', () => gelijk(laad('duurTekst').duurTekst(45 * 60000), '45 min'));
 controle('duurTekst boven het uur', () => gelijk(laad('duurTekst').duurTekst(90 * 60000), '1 u 30 min'));
