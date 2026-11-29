@@ -54,8 +54,8 @@ function onedrive(begintekst) {
     json: async () => body,
     arrayBuffer: async () => (body instanceof Uint8Array ? body : new TextEncoder().encode(String(body))).buffer
   });
-  /* od.zonderLinkBijSelectie: doen alsof de server bij $select geen downloadlink meegeeft (vangnet testen). */
-  const metSelectie = (it, g) => { if (od.zonderLinkBijSelectie && /\$select/.test(g)) delete it['@microsoft.graph.downloadUrl']; return it; };
+  /* Zoals de app-map: met $select geen downloadlink (gemeten in stap 1). */
+  const metSelectie = (it, g) => { if (/\$select/.test(g)) delete it['@microsoft.graph.downloadUrl']; return it; };
   const item = (naam) => ({ id: od.bestanden[naam].id, name: naam, eTag: od.bestanden[naam].eTag, lastModifiedDateTime: od.bestanden[naam].gewijzigd, '@microsoft.graph.downloadUrl': 'https://download.test/' + naam });
   const naamVanId = (id) => Object.keys(od.bestanden).find((n) => od.bestanden[n].id === id);
   od.fetch = async (url, init) => {
@@ -71,13 +71,13 @@ function onedrive(begintekst) {
     if (url.includes('/.well-known/openid-configuration')) return od.microsoftWeg ? Promise.reject(new TypeError('Failed to fetch')) : antwoord(200, {});
     if (url.includes('/oauth2/')) return antwoord(200, { access_token: 'a', refresh_token: 'r', expires_in: 3600 });
     const g = url.replace('https://graph.microsoft.com/v1.0', '');
-    if (g.startsWith('/me')) return antwoord(200, { displayName: 'Testspeler Een' });
+    if (/^\/me(\?|$)/.test(g)) { od.meGevraagd = (od.meGevraagd || 0) + 1; return antwoord(403, {}); } // geen User.Read
     if (od.geenToegang) return antwoord(404, {});
     /* od.netwerkFout: zoveel keer geen verbinding (zwak bereik). */
     if (od.netwerkFout > 0) { od.netwerkFout--; throw new TypeError('Failed to fetch'); }
     /* od.token401: zoveel keer 401 (het toegangstoken geldt niet meer). */
     if (od.token401 > 0) { od.token401--; return antwoord(401, {}); }
-    let m = /^\/drives\/D\/items\/MAP:\/([^:?]+)(:\/content)?/.exec(g);
+    let m = /^\/me\/drive\/special\/approot:\/([^:?]+)(:\/content)?/.exec(g);
     if (m) {
       const naam = decodeURIComponent(m[1]);
       if (methode === 'GET') return od.bestanden[naam] ? antwoord(200, metSelectie(item(naam), g)) : antwoord(404, {});
@@ -88,9 +88,9 @@ function onedrive(begintekst) {
         return antwoord(201, item(naam));
       }
     }
-    if (/^\/drives\/D\/items\/MAP(\?|$)/.test(g)) return antwoord(200, { id: 'MAP', name: 'doen', folder: {} });
-    if (/^\/drives\/D\/items\/MAP\/children/.test(g)) return antwoord(200, { value: Object.keys(od.bestanden).map((n) => ({ id: od.bestanden[n].id, name: n, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd })) });
-    m = /^\/drives\/D\/items\/([^/?]+)(\/content)?/.exec(g);
+    if (/^\/me\/drive\/special\/approot(\?|$)/.test(g)) return antwoord(200, { id: 'MAP', name: 'doen', folder: {} });
+    if (/^\/me\/drive\/special\/approot\/children/.test(g)) return antwoord(200, { value: Object.keys(od.bestanden).map((n) => ({ id: od.bestanden[n].id, name: n, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd })) });
+    m = /^\/me\/drive\/items\/([^/?]+)(\/content)?/.exec(g);
     if (m) {
       const naam = naamVanId(m[1]);
       if (!naam) return antwoord(404, {});
@@ -122,8 +122,8 @@ async function start(od, vooraf, gedeeld, adres) {
     req.onupgradeneeded = () => req.result.createObjectStore('kv');
     req.onsuccess = () => {
       const t = req.result.transaction('kv', 'readwrite');
-      t.objectStore('kv').put({ access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now(), naam: 'Testspeler Een' }, 'auth');
-      t.objectStore('kv').put({ driveId: 'D', itemId: 'MAP', naam: 'doen' }, 'map');
+      t.objectStore('kv').put({ access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() }, 'auth');
+      t.objectStore('kv').put({ naam: 'Apps/doen' }, 'map');
       const kv = Object.assign({}, vooraf || {});
       for (const [k, v] of Object.entries(kv)) if (v !== undefined) t.objectStore('kv').put(v, k);
       t.oncomplete = () => { req.result.close(); resolve(); };
@@ -349,17 +349,14 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   }
 
   /* 5z4. M6: geen toegang meer tot de map is iets anders dan een verdwenen bestand. */
-  if (deel('5z4 M6: geen toegang meer tot de map is iets anders dan een verdwenen bestand.')) {
+  if (deel('5z4 M6: geen toegang tot de app-map is iets anders dan een verdwenen bestand.')) {
     const odT = onedrive('actie;Schilder bellen\n');
     const wT = await start(odT); await rust(800);
     odT.geenToegang = true;
     wT.eval('planSync(0)'); await rust(800);
     const dT = wT.document;
     const mT = dT.getElementById('m-toegang');
-    controle('geen toegang: eigen melding met Andere map koppelen, geen Leeg beginnen; lijst blijft (M6)', !!mT && /Andere map koppelen/.test(mT.textContent) && !dT.getElementById('m-weg') && wT.eval("acties.some((a) => a.naam === 'Schilder bellen')"), mT ? mT.textContent : 'geen melding');
-    const knopT = mT && [...mT.querySelectorAll('button')].find((b) => /Andere map/.test(b.textContent));
-    if (knopT) knopT.click(); await slaap(100);
-    controle('geen toegang: Andere map koppelen opent Instellingen met het deellinkvak', !dT.getElementById('scherm-instellingen').hidden && !dT.getElementById('mapVeld').hidden);
+    controle('geen toegang: eigen melding met Opnieuw aanmelden, geen Leeg beginnen; lijst blijft (M6)', !!mT && /Geen toegang tot de map Apps\/doen/.test(mT.textContent) && /Opnieuw aanmelden/.test(mT.textContent) && !dT.getElementById('m-weg') && wT.eval("acties.some((a) => a.naam === 'Schilder bellen')"), mT ? mT.textContent : 'geen melding');
     wT.close();
   }
 
@@ -545,36 +542,28 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     C.close();
   }
 
-  /* 5z20. M1 data: eerste keer koppelen neemt de wachtrij mee. */
-  if (deel('5z20 M1 data: eerste keer koppelen neemt de wachtrij mee.')) {
+  /* 5z20. Eerste start (stap 4): geen deellink; aanmelden is genoeg. */
+  if (deel('5z20 eerste start: niet aangemeld, Aanmelden in Doen; daarna de app-map vanzelf, wachtrij gaat mee')) {
     const odK1 = onedrive('actie;Koffie\n');
-    const echtK1 = odK1.fetch;
-    odK1.fetch = async (url, init) => url.includes('/shares/') ? { ok: true, status: 200, json: async () => ({ id: 'MAP', name: 'doen', folder: {}, parentReference: { driveId: 'D' } }) } : echtK1(url, init);
-    const wK1 = await start(odK1, { map: null }); await slaap(300);
+    const wK1 = await start(odK1); await rust(800); const dK1 = wK1.document;
+    await wK1.eval("kvDel('auth')"); await wK1.eval("kvDel('map')"); await wK1.eval('toonStatus()'); await slaap(30);
+    controle('niet aangemeld: Doen toont "Niet aangemeld" met de knop, geen filters; geen deellinkvak in Instellingen', /Niet aangemeld/.test(dK1.getElementById('doenLijst').textContent) && !!dK1.getElementById('btnAanmeldenDoen') && dK1.getElementById('doenFilters').hidden && !dK1.getElementById('deellink'));
     wK1.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'brd01', velden: { naam: 'Brood' } }])"); await slaap(100);
-    wK1.document.getElementById('deellink').value = 'https://1drv.ms/f/s!voorbeeld';
-    await wK1.eval('mapKoppelen(false)'); await rust(2500);
-    controle('eerste keer koppelen: geen vraag, wat je al deed staat in het bestand (M1 data)', !wK1.document.getElementById('m-koppelen') && /^actie;Brood$/m.test(R(odK1.bestanden['doen.json'].tekst)), R(odK1.bestanden['doen.json'].tekst));
+    await wK1.eval("kvSet('auth', { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() })");
+    await wK1.eval('toonStatus()'); wK1.eval('planSync(0)'); await rust(2500);
+    controle('na aanmelden: de app-map vanzelf (geen koppelen), wat je al deed staat in het bestand', (await wK1.eval("kvGet('map')")).naam === 'Apps/doen' && /^actie;Brood$/m.test(R(odK1.bestanden['doen.json'].tekst)) && dK1.getElementById('mapNaam').textContent === 'Apps/doen', R(odK1.bestanden['doen.json'].tekst));
+    controle('de naam van de map uit OneDrive', (await wK1.eval('mapNaamLezen().then(() => kvGet("map"))')).naam === 'Apps/doen');
     wK1.close();
   }
 
-  /* 5z20b. Review punt 12: "Toch koppelen" en "Toch afmelden" met wijzigingen die nog niet in OneDrive staan. */
-  if (deel('5z20b toch koppelen en toch afmelden')) {
+  if (deel('5z20b toch afmelden')) {
     const odT = onedrive('actie;Koffie\n');
     const echtT = odT.fetch; let offline = false;
-    odT.fetch = async (url, init) => { if (offline && !url.includes('/shares/')) throw new TypeError('Failed to fetch');
-      return url.includes('/shares/') ? { ok: true, status: 200, json: async () => ({ id: 'MAP2', name: 'doen2', folder: {}, parentReference: { driveId: 'D2' } }) } : echtT(url, init); };
+    odT.fetch = async (url, init) => { if (offline) throw new TypeError('Failed to fetch'); return echtT(url, init); };
     const wT = await start(odT); await rust(800); const dT = wT.document;
     offline = true;
-    wT.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'brd01', velden: { naam: 'Brood' } }])"); await slaap(100);
-    dT.getElementById('deellink').value = 'https://1drv.ms/f/s!andere';
-    await wT.eval('mapKoppelen(false)'); await slaap(30);
-    const mK = dT.getElementById('m-koppelen');
-    controle('andere map met een wachtende wijziging: eerst de vraag, nog niets veranderd', !!mK && /1 wijziging staat nog niet in OneDrive/.test(mK.textContent) && wT.eval('wachtrij.length') === 1 && (await wT.eval("kvGet('map')")).itemId === 'MAP', mK && mK.textContent);
-    [...mK.querySelectorAll('button')].find((b) => b.textContent === 'Toch koppelen').click(); await slaap(300);
-    controle('Toch koppelen: de nieuwe map, wachtrij en kopie van de oude map weg', (await wT.eval("kvGet('map')")).itemId === 'MAP2' && wT.eval('wachtrij.length') === 0 && !(await wT.eval("kvGet('kopie')")));
-    wT.eval('sync.bezig = false');
     wT.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'kaa01', velden: { naam: 'Kaas' } }])"); await slaap(100);
+    wT.eval('sync.bezig = false');
     await wT.eval('afmelden()'); await slaap(30);
     const mA = dT.getElementById('m-afmelden');
     controle('afmelden met een wachtende wijziging: eerst de vraag, nog aangemeld', !!mA && /1 wijziging staat nog niet in OneDrive en gaat verloren/.test(mA.textContent) && !!(await wT.eval("kvGet('auth')")), mA && mA.textContent);
@@ -584,7 +573,6 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     wT.close();
   }
 
-  /* 5z21. M3 data: beschadigd bestand met een wachtende wijziging → Backups-knop, terugzetten mag, wijziging komt mee. */
   if (deel('5z21 M3 data: beschadigd bestand met een wachtende wijziging → Backups-knop, terugzet')) {
     const odB3 = onedrive('actie;Koffie\n');
     odB3.zet('doen_backup_20261122.json', J('actie;Koffie\nactie;Thee\n'));
@@ -746,22 +734,14 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('terugzetten vanaf deze telefoon: het bestand is terug met de hele lijst en de wachtende wijziging', /^actie;Brood;[^\n]*notitie=x/m.test(tB) && /^actie;Melk$/m.test(tB) && !dB.getElementById('m-weg'), tB);
   }
 
-  if (deel('5z31 netwerk: naam eens per week, aantal backups onthouden')) {
+  if (deel('5z31 netwerk: geen naam, zonder $select, aantal backups onthouden')) {
     const odN = onedrive('');
-    const gedeeld = new (require('fake-indexeddb').IDBFactory)();
-    const wN = await start(odN, null, gedeeld);
+    const wN2 = await start(odN);
     await rust(1500);
-    const eerste = odN.verzoeken.filter((v) => /\/me\b/.test(v)).length;
-    /* start() zet een test-aanmelding neer; geef de bewaarde mee, zoals een echte tweede start die vindt. */
-    const bewaard = await wN.eval("kvLees('auth')");
-    controle('naam: tijdstip van opvragen bewaard', !!bewaard && bewaard.naam === 'Testspeler Een' && bewaard.naamOp > 0);
-    const wN2 = await start(odN, { auth: bewaard }, gedeeld);
-    await rust(1500);
-    const tweede = odN.verzoeken.filter((v) => /\/me\b/.test(v)).length - eerste;
-    controle('naam: bij de eerste start opgevraagd, bij de volgende niet', eerste === 1 && tweede === 0, eerste + '/' + tweede);
+    controle('geen naam meer opgevraagd (geen User.Read)', !odN.meGevraagd && !odN.verzoeken.some((v) => /\/me(\?|$)/.test(v)), odN.verzoeken.join(' | '));
     const voor = odN.verzoeken.length;
     wN2.document.getElementById('tab-instellingen').click(); await slaap(50);
-    controle('ronde: alleen de nodige velden van het bestand opgevraagd ($select)', odN.verzoeken.some((v) => /^GET .*doen\.json\?\$select=id,eTag,size,lastModifiedDateTime,@microsoft\.graph\.downloadUrl$/.test(v)) && !odN.verzoeken.some((v) => /^GET https:\/\/graph.*doen\.json$/.test(v)));
+    controle('ronde: het bestand in de app-map, zonder $select (anders geen downloadlink)', odN.verzoeken.some((v) => /^GET https:\/\/graph\.microsoft\.com\/v1\.0\/me\/drive\/(special\/approot:\/doen\.json|items\/[^/?]+)$/.test(v)) && !odN.verzoeken.some((v) => /^GET .*(doen\.json|items\/[^/?]+)\?\$select/.test(v)), odN.verzoeken.join(' | '));
     /* Korter bewaren ruimt meteen op de telefoon op, nog vóór de sync. */
     await wN2.eval("handelen([{ actie: 'historie', soort: 'historie', id: 'houd1', naam: 'Oud', tijd: '" + datumTekstT(-60) + "T10:00' }, { actie: 'nieuw', soort: 'actie', id: 'aoud1', velden: { naam: 'Oud', klaar: '" + datumTekstT(-60) + "T10:00' } }, { actie: 'nieuw', soort: 'actie', id: 'anie1', velden: { naam: 'Nieuw', klaar: '" + datumTekstT(-2) + "T10:00' } }])");
     await wN2.eval("bewarenZetten('historie', '3m', '1m')");
@@ -773,16 +753,6 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const hk = wN2.document.querySelector('#m-versie .knop');
     controle('herladen: knop meteen bezig (rondje, "Herladen…", uitgeschakeld)', hk.disabled && hk.classList.contains('bezig') && !!hk.querySelector('.draai') && hk.textContent === 'Herladen…');
     controle('Instellingen openen: geen netwerkvraag voor het aantal backups', odN.verzoeken.slice(voor).every((v) => !/children/.test(v)), odN.verzoeken.slice(voor).join(' | '));
-  }
-
-  /* 5z32. Vangnet: geeft de server bij $select geen downloadlink, dan één keer zonder selectie. */
-  if (deel('5z32 netwerk: vangnet als de selectie geen downloadlink geeft')) {
-    const odS = onedrive('actie;Thee\n');
-    odS.zonderLinkBijSelectie = true;
-    const wS = await start(odS);
-    await rust(1500);
-    controle('vangnet: zonder downloadlink bij de selectie toch het bestand gelezen', wS.eval("acties.some((a) => a.naam === 'Thee')") && odS.verzoeken.some((v) => /^GET https:\/\/graph.*\/items\/[^/?]+$/.test(v)), odS.verzoeken.join(' | '));
-    controle('vangnet: geen foutmelding', !wS.eval('sync.fout'), wS.eval('sync.fout'));
   }
 
   if (deel('5z35 deelschermen: tabblad eronder en scrollpositie')) {
@@ -1111,7 +1081,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   }
   if (deel('5z66 stil opnieuw aanmelden (5.1)')) {
     const odS = onedrive('actie;Melk\n');
-    const oud = { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() - 21 * 3600e3, naam: 'Testspeler Een', naamOp: Date.now() };
+    const oud = { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() - 21 * 3600e3 };
     const idb1 = new (require('fake-indexeddb').IDBFactory)();
     const w1 = await start(odS, { auth: oud }, idb1); await slaap(400);
     const p1 = await w1.eval("kvGet('pkce')");
@@ -1156,12 +1126,12 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   }
   if (deel('5z59 starten en terugkomen: niet onnodig tekenen (2.6)')) {
     const odS = onedrive('actie;Melk\n');
-    const wS = await start(odS, { auth: { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now(), naam: 'Testspeler Een', naamOp: Date.now() } }); await rust(1500);
+    const wS = await start(odS, { auth: { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() } }); await rust(1500);
     wS.eval("window.__n = 0; const o = tekenDoen; tekenDoen = (...x) => { window.__n++; return o(...x); }");
     await wS.eval('toonStatus()'); await slaap(20);
     controle('toonStatus zonder verandering in koppelen: Doen niet opnieuw getekend (2.6)', wS.eval('window.__n') === 0, wS.eval('window.__n'));
-    await wS.eval("kvDel('map').then(() => toonStatus())"); await slaap(30);
-    controle('koppelen verandert: wel opnieuw getekend ("Nog niet gekoppeld")', wS.eval('window.__n') === 1 && /Nog niet gekoppeld/.test(wS.document.getElementById('doenLijst').textContent), wS.eval('window.__n'));
+    await wS.eval("kvDel('auth').then(() => toonStatus())"); await slaap(30);
+    controle('aanmelding verandert: wel opnieuw getekend ("Niet aangemeld" met de knop Aanmelden)', wS.eval('window.__n') === 1 && /Niet aangemeld/.test(wS.document.getElementById('doenLijst').textContent) && !!wS.document.getElementById('btnAanmeldenDoen'), wS.eval('window.__n'));
     wS.close();
   }
   if (deel('bestand: geen UTF-8, kapot, nieuwer formaat, nog geen bestand')) {

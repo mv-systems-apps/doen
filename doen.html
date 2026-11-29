@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SSVfIQDXNMe/2R43DEbyYg4mNG/iB+8/k6mroNJsVfY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kKNDwzJyDw5LDUW/XPYEfdjBx31EFRu2r4eLslvF3MA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -435,13 +435,7 @@
           <div class="regel"><span class="ic" id="syncIcoon"></span><div><div class="woord" id="syncWoord">—</div><div class="sub" id="syncSub"></div></div></div>
           <button class="knop tweede" id="btnSyncNu" type="button">Nu synchroniseren</button>
         </div>
-        <div class="rij" id="rijAangemeld"><span class="label">Aangemeld als</span><span class="waarde" id="wieAangemeld">niet aangemeld</span></div>
-        <div class="rij"><span class="label">Gedeelde map</span><span class="waarde" id="mapNaam">nog geen</span></div>
-        <div class="veld" id="mapVeld">
-          <label for="deellink">Deellink naar de map</label>
-          <input id="deellink" type="url" inputmode="url" autocomplete="off" placeholder="https://1drv.ms/…">
-          <button class="knop tweede" id="btnMap" type="button">Map koppelen</button>
-        </div>
+        <div class="rij" id="rijMap"><span class="label">Map in OneDrive</span><span class="waarde" id="mapNaam">—</span></div>
         <div class="knoppen vol">
           <button class="knop" id="btnAanmelden" type="button">Aanmelden bij Microsoft</button>
           <button class="knop rood" id="btnAfmelden" type="button" hidden>Afmelden</button>
@@ -490,7 +484,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-007</div>
   </section>
 </main>
 
@@ -536,9 +530,9 @@
        lezen en schrijven · handelingen (HANDELINGEN) · gedeelde instellingen
        (INSTELLINGEN) · synchroniseren · weergave · acties (Doen)
      kleine hulpfuncties · opslag in de browser (IndexedDB) · meldingen ·
-     terugknop · tabbladen · netwerk met tijdsgrens · aanmelden (met KEUZES per telefoon) · gedeelde map
-     koppelen · status in beeld · nieuwe versie · gegevens: kopie, wachtrij en
-     synchroniseren · opslag: de gedeelde map (OPSLAG) · synchroniseren: dagbackup,
+     terugknop · tabbladen · netwerk met tijdsgrens · aanmelden (met KEUZES per telefoon) · de app-map
+     · status in beeld · nieuwe versie · gegevens: kopie, wachtrij en
+     synchroniseren · opslag: de app-map (OPSLAG) · synchroniseren: dagbackup,
      aanmaken, ronde, meldingen · iconen · keuzelijst · schermhulp · vegen op een rij ·
      gedeelde controles voor de editors · tabblad Doen ·
      tabblad Instellingen · lokale backup · vegen tussen tabbladen · levenscyclus · start.
@@ -549,10 +543,11 @@ const APP_FILE = 'doen.html';
 const CACHE_PREFIX = 'doen-';
 const VERSION_RE = /Versie ([0-9A-F]+-[0-9A-F]+)/;
 
-const CLIENT_ID = 'ce3baf27-62c5-4e28-956a-d306ddb0947c';
+const CLIENT_ID = '16777d58-ea38-4f39-b837-9674a49c99a4';
 const AUTH = 'https://login.microsoftonline.com/consumers/oauth2/v2.0';
 const GRAPH = 'https://graph.microsoft.com/v1.0';
-const SCOPE = 'Files.ReadWrite.All offline_access User.Read';
+/* Alleen de eigen app-map (Apps/doen), niet de rest van de OneDrive (ontwerp §8). */
+const SCOPE = 'Files.ReadWrite.AppFolder offline_access';
 const REDIRECT = new URL(APP_FILE, location.href).href.split('?')[0].split('#')[0];
 const GRENS = 10000;
 /* Microsoft laat een webapp een aanmelding hooguit 24 uur vernieuwen. */
@@ -1173,7 +1168,7 @@ function synchroniseer(remote, wachtrij, nu, klok) {
     gewijzigd: opgeruimd > 0 || rechtgezet > 0 || (wachtrij.length > 0 && (tekst !== voor || !!gelezen.omgezet)) };
 }
 
-/* Dagbackups: doen_backup_JJJJMMDD.json in de gedeelde map. */
+/* Dagbackups: doen_backup_JJJJMMDD.json in de app-map. */
 const BACKUP_NAAM = /^doen_backup_(\d{4})(\d{2})(\d{2})\.json$/;
 function backupNaam(kort) { return 'doen_backup_' + kort + '.json'; }
 /* Backups: de laatste 14 dagen, plus de eerste van elke maand van de laatste
@@ -1558,11 +1553,6 @@ function base64url(bytes) {
   let s = '';
   for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-/* De deellink van OneDrive als sleutel voor /shares (Microsoft Graph). */
-function deelSleutel(link) {
-  return 'u!' + base64url(new TextEncoder().encode(link.trim()));
 }
 
 function duurTekst(ms) {
@@ -1963,6 +1953,7 @@ async function terugVanMicrosoft() {
   try {
     await tokenAanvraag({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: pkce.verifier });
     meldingWeg('m-aanmelden');
+    await mapNaamLezen();
   } catch (e) {
     melding('m-aanmelden', 'Aanmelden is niet gelukt (' + e.message + ').', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
   }
@@ -2091,60 +2082,25 @@ async function afmelden() {
   await toonStatus();
 }
 
-/* ---------- gedeelde map koppelen ---------- */
-async function mapKoppelen(toch) {
-  const link = $('deellink').value.trim();
-  /* Wijzigingen die nog niet in OneDrive staan, horen bij de oude map: niet
-     meenemen naar een andere. Nog geen map: gewoon meenemen naar de eerste. */
-  const vorigeMap = await kvGet('map');
-  if (wachtrij.length && vorigeMap && toch !== true) {
-    melding('m-koppelen', wachtrijVerlorenTekst('koppelen'), [
-      { tekst: 'Toch koppelen', actie: () => { meldingWeg('m-koppelen'); mapKoppelen(true); } },
-      { tekst: 'Annuleren', tweede: true, actie: () => meldingWeg('m-koppelen') }
-    ]);
-    return;
-  }
-  /* Niet tijdens een lopende synchronisatie: die zou de oude map blijven gebruiken. */
-  if (sync.bezig) { sluitMelding('m-map', 'Even geduld: de app is aan het synchroniseren. Probeer het zo opnieuw.'); return; }
-  if (!/^https:\/\//.test(link)) { sluitMelding('m-map', 'Plak een deellink die met https:// begint.'); return; }
-  const klaarMap = bezigKnop($('btnMap'), 'Koppelen…');
-  /* Zolang het koppelen loopt geen ronde: die zou nog in het oude bestand schrijven. */
-  sync.bezig = true;
-  try {
-    await kvSet('map', await OPSLAG.koppel(link));
-    /* Alles van de vorige map weg: kopie, wachtrij en keuzes. Was er nog geen
-       map, dan blijft wat je al deed (de wachtrij gaat naar de nieuwe map). */
-    if (vorigeMap) {
-      for (const k of ['kopie', 'wachtrij', 'backupDag']) await kvDel(k);
-      await keuzesWissen(true);
-      kopie = null; wachtrij = [];
-    } else { await kvDel('kopie'); await kvDel('backupDag'); kopie = null; }
-    bouwModel();
-    tekenAlles();
-    $('deellink').value = '';
-    meldingWeg('m-map');
-  } catch (e) {
-    sluitMelding('m-map', 'Map koppelen is niet gelukt: ' + e.message + '.');
-  } finally {
-    sync.bezig = false;
-    planSync(0);
-    klaarMap();
-    await toonStatus();
-  }
+/* ---------- de app-map ----------
+   Geen keuze: Microsoft geeft de app één eigen map (Apps/<naam van de app-registratie>). "map" op de telefoon onthoudt
+   alleen de naam voor Instellingen; zonder (nog niet gelezen) de standaardnaam. */
+const APP_MAP = { naam: 'Apps/doen' };
+async function mapNaamLezen() {
+  try { const naam = await OPSLAG.mapNaam(); if (naam) await kvSet('map', { naam: 'Apps/' + naam }); } catch (e) { /* later opnieuw; de standaardnaam volstaat */ }
 }
 
 /* ---------- status in beeld ---------- */
 async function toonStatus() {
   const auth = await kvGet('auth');
-  const map = await kvGet('map');
+  let map = await kvGet('map');
   const aangemeld = !!(auth && auth.refresh);
+  /* Aangemeld = gekoppeld: de app-map bestaat altijd (Microsoft maakt hem bij het eerste gebruik). */
+  if (aangemeld && !map) { map = APP_MAP; await kvSet('map', map); }
   $('btnAanmelden').hidden = aangemeld;
   $('btnAfmelden').hidden = !aangemeld;
-  $('wieAangemeld').textContent = aangemeld ? (auth.naam || 'aangemeld') : 'niet aangemeld';
-  /* Niet aangemeld staat al in de status erboven. */
-  $('rijAangemeld').hidden = !aangemeld;
-  $('mapNaam').textContent = map ? map.naam : 'nog geen';
-  $('mapVeld').hidden = !aangemeld || (!!map && !sync.geenToegang);
+  $('rijMap').hidden = !aangemeld;
+  $('mapNaam').textContent = map ? map.naam : APP_MAP.naam;
   $('appToken').textContent = aangemeld && auth.aangemeldOp ? 'nog ' + duurTekst(AANMELD_GRENS - (Date.now() - auth.aangemeldOp)) : '—';
   /* Doen alleen opnieuw tekenen als koppelen verandert (of de eerste keer); toonStatus loopt ook bij elke
      terugkeer naar de app, en dan is er aan de lijst niets veranderd. */
@@ -2155,25 +2111,8 @@ async function toonStatus() {
 }
 let statusGetekend = false;
 
-/* De naam opvragen alleen als hij nog niet bekend is, en verder hooguit eens per week. */
-const NAAM_OPNIEUW = 7 * 24 * 3600 * 1000;
-async function wieBenIk() {
-  const vooraf = await kvGet('auth');
-  if (vooraf && vooraf.naam && vooraf.naamOp && Date.now() - vooraf.naamOp < NAAM_OPNIEUW) return;
-  try {
-    const res = await graph('/me?$select=displayName');
-    if (!res.ok) return;
-    const j = await res.json();
-    const auth = await kvGet('auth');
-    if (auth) { auth.naam = j.displayName; auth.naamOp = Date.now(); await kvSet('auth', auth); }
-    /* Alleen voor "… is ook bezig" (als er geen naam op deze telefoon is ingesteld). */
-    await toonStatus();
-  } catch (e) { /* zonder netwerk blijft de vorige naam staan */ }
-}
-
 $('btnAanmelden').addEventListener('click', aanmelden);
 $('btnAfmelden').addEventListener('click', afmelden);
-$('btnMap').addEventListener('click', () => mapKoppelen(false));
 $('appBrowser').textContent = browserNaam(navigator.userAgent) +
   (matchMedia('(display-mode: standalone)').matches ? ' · geïnstalleerd' : ' · in de browser');
 
@@ -2517,12 +2456,12 @@ function serverDag(item) {
   const d = item && item.gewijzigd ? new Date(item.gewijzigd) : null;
   return d && !isNaN(d) ? datumTekst(d) : '';
 }
-/* ---------- opslag: de gedeelde map ----------
-   Alles wat de app met de gedeelde map doet, gaat via OPSLAG. Nu is dat OneDrive
+/* ---------- opslag: de app-map ----------
+   Alles wat de app met de app-map doet, gaat via OPSLAG. Nu is dat OneDrive
    (Microsoft Graph). Een andere dienst, zoals Google Drive, is een tweede object met
    dezelfde functies en dezelfde vormen; de rest van de app merkt het verschil niet.
    item: { id, eTag, gewijzigd } (gewijzigd = tijd van de laatste wijziging volgens
-   de server, voor de klok). map: wat koppel() teruggaf (bewaard onder "map").
+   de server, voor de klok). map: alleen de naam (er is één app-map).
    Vereist van een dienst: schrijven met een voorwaarde op de versie (If-Match/eTag),
    anders is samen bewerken niet veilig. Zie ontwerp.md §7a (Google Drive later). */
 const JSON_KOP = { 'Content-Type': 'application/json; charset=utf-8' };
@@ -2531,25 +2470,24 @@ function nieuweKopie(tekst, item, scheef) {
 }
 const ONEDRIVE = {
   naam: 'OneDrive',
-  /* Adressen binnen de gedeelde map. */
+  /* Adressen in de app-map (map wordt niet gebruikt: er is maar één). */
   pad: {
-    map: (map) => '/drives/' + map.driveId + '/items/' + map.itemId,
-    item: (map, id) => '/drives/' + map.driveId + '/items/' + id,
-    opNaam: (map, naam) => '/drives/' + map.driveId + '/items/' + map.itemId + ':/' + naam,
-    nieuw: (map, naam) => '/drives/' + map.driveId + '/items/' + map.itemId + ':/' + naam + ':/content?@microsoft.graph.conflictBehavior=fail'
+    map: () => '/me/drive/special/approot',
+    item: (map, id) => '/me/drive/items/' + id,
+    opNaam: (map, naam) => '/me/drive/special/approot:/' + naam,
+    nieuw: (map, naam) => '/me/drive/special/approot:/' + naam + ':/content?@microsoft.graph.conflictBehavior=fail'
   },
   item: (j) => ({ id: j.id, eTag: j.eTag, gewijzigd: j.lastModifiedDateTime || '' }),
-  /* Alleen de velden die de app gebruikt: elke ronde blijft klein. */
-  velden: '?$select=id,eTag,size,lastModifiedDateTime,@microsoft.graph.downloadUrl',
-  /* Een deellink → { driveId, itemId, naam } (alleen een map). */
-  async koppel(link) {
-    const res = await graph('/shares/' + deelSleutel(link) + '/driveItem');
-    if (!res.ok) throw new Error(res.status === 404 || res.status === 403 ? 'deze link geeft geen toegang' : 'code ' + res.status);
-    const item = await res.json();
-    if (!item.folder) throw new Error('"' + item.name + '" is geen map');
-    return { driveId: item.parentReference.driveId, itemId: item.id, naam: item.name };
+  /* Bewust zonder $select (ontwerp §4.3): bij de app-map komt de downloadlink met $select niet mee. Iets meer
+     gegevens per ronde (zo'n 1 kB), maar één verzoek minder als het bestand veranderde. */
+  velden: '',
+  /* De naam van de app-map (zoals Microsoft hem maakte). */
+  async mapNaam() {
+    const res = await graph(this.pad.map() + '?$select=name');
+    if (!res.ok) throw new Error('code ' + res.status);
+    return (await res.json()).name || '';
   },
-  /* Het gedeelde bestand: { item, tekst | bytes, opnieuw } of { weg } of { geenToegang }.
+  /* Het bestand: { item, tekst | bytes, opnieuw } of { weg } of { geenToegang }.
      Eerst alleen de kenmerken; de inhoud pas als de eTag anders is dan die van de kopie. */
   async ophalen(map, kopie) {
     let res = await graph((kopie && kopie.fileId ? this.pad.item(map, kopie.fileId) : this.pad.opNaam(map, BESTAND)) + this.velden);
@@ -2558,22 +2496,14 @@ const ONEDRIVE = {
     let opnieuw = false;
     if (res.status === 404 && kopie && kopie.fileId) { res = await graph(this.pad.opNaam(map, BESTAND) + this.velden); opnieuw = res.ok; }
     if (res.status === 404 || res.status === 403) {
-      /* Niet gevonden of geen toegang: is de map zelf nog bereikbaar? Zo niet, dan is
-         het delen gestopt; dat is iets anders dan een verdwenen bestand. */
+      /* Niet gevonden of geen toegang: is de app-map zelf nog bereikbaar? Zo niet, dan klopt de toegang niet (bv. de
+         toestemming ingetrokken); dat is iets anders dan een verdwenen bestand. */
       const m = await graph(this.pad.map(map) + '?$select=id');
       if (!m.ok) return { geenToegang: true };
       if (res.status === 404) return { weg: true };
     }
     if (!res.ok) throw new Error('lezen: code ' + res.status);
-    let j = await res.json();
-    /* Vangnet voor de selectie: ontbreekt de eTag, of de downloadlink terwijl de inhoud
-       nodig is, dan één keer zonder selectie opvragen (zoals vóór de selectie). */
-    const nodig = (x) => !x.eTag || (!(kopie && kopie.eTag === x.eTag) && !x['@microsoft.graph.downloadUrl']);
-    if (nodig(j) && j.id) {
-      const vol = await graph(this.pad.item(map, j.id));
-      if (!vol.ok) throw new Error('lezen: code ' + vol.status);
-      j = await vol.json();
-    }
+    const j = await res.json();
     const item = this.item(j);
     if (!item.eTag) throw new Error('lezen: geen eTag');
     if (kopie && kopie.eTag === item.eTag) return { item, tekst: kopie.tekst, bytes: null };
@@ -2753,9 +2683,9 @@ function rondeSleutel(eTag) { return eTag + '|' + datumTekst(new Date()); }
 /* Onderdelen van de ronde (review 3.3: de ronde zelf blijft overzichtelijk). */
 function geenToegangMelden(map) {
   sync.geenToegang = true;
-  melding('m-toegang', ['Geen toegang meer tot de gedeelde map ', { vet: map.naam }, '. De lijst op deze telefoon blijft staan.'], [
-    { tekst: 'Andere map koppelen', actie: () => { meldingWeg('m-toegang'); toonScherm('instellingen'); $('mapVeld').hidden = false; $('deellink').focus(); } }]);
-  sync.fout = 'geen toegang meer tot de gedeelde map';
+  melding('m-toegang', ['Geen toegang tot de map ', { vet: map.naam }, '. De lijst op deze telefoon blijft staan.'], [
+    { tekst: 'Opnieuw aanmelden', actie: (e) => { meldingWeg('m-toegang'); aanmelden(e); } }]);
+  sync.fout = 'geen toegang tot de map';
 }
 function opnieuwAangemaaktMelden() {
   melding('m-opnieuw', [{ vet: BESTAND }, ' is opnieuw aangemaakt op de andere telefoon. Klopt de lijst niet, zet dan een backup terug.'], [
@@ -2896,10 +2826,10 @@ function verstuurbaar(rij) {
   const i = rij.findIndex((h) => !h || !eigen(HANDELINGEN, h.actie));
   return i === -1 ? rij.length : i;
 }
-/* Staat er iets in de wachtrij dat op de nieuwste versie wacht? Dan zeggen terugzetten, afmelden en koppelen dat. */
+/* Staat er iets in de wachtrij dat op de nieuwste versie wacht? Dan zeggen terugzetten en afmelden dat. */
 function nieuwereWachten() { return verstuurbaar(wachtrij) < wachtrij.length; }
 const NIEUWER_TEKST = 'Er wacht een wijziging op de nieuwste versie; werk eerst de app bij.';
-/* "… gaan verloren bij afmelden/koppelen", met eerst de tekst hierboven als er iets op de nieuwste versie wacht. */
+/* "… gaan verloren bij afmelden", met eerst de tekst hierboven als er iets op de nieuwste versie wacht. */
 function wachtrijVerlorenTekst(bij) {
   const n = wachtrij.length, gaat = n === 1 ? 'gaat' : 'gaan';
   return nieuwereWachten() ? NIEUWER_TEKST + ' Anders ' + gaat + ' ' + telTekst(n, 'wijziging', 'wijzigingen') + ' verloren bij ' + bij + '.'
@@ -2965,7 +2895,7 @@ function tekenToestand(auth, map) {
   let woord, sub = '', warn = false, ic = WOLK('#0A7581', '<path d="M9.5 13.5l2 2 3.5-3.5"></path>'), knop = 'Nu synchroniseren';
   if (!auth || !auth.refresh) { woord = 'Niet aangemeld'; ic = WOLK('#5A6472', ''); knop = ''; }
   else if (sync.aanmelden) { woord = 'Opnieuw aanmelden'; sub = wacht; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); knop = 'Opnieuw aanmelden'; }
-  else if (!map) { woord = 'Geen gedeelde map'; ic = WOLK('#5A6472', ''); knop = ''; }
+  else if (!map) { woord = 'Geen map'; ic = WOLK('#5A6472', ''); knop = ''; }
   else if (sync.bezig) { woord = 'Bezig…'; ic = WOLK('#4B3CC0', ''); }
   else if (sync.offline) { woord = 'Offline'; sub = [wacht, sync.laatst ? 'laatst bijgewerkt ' + tijd(sync.laatst) : ''].filter(Boolean).join(' · '); warn = true; ic = WOLK('#A84A0A', '<path d="M4 4l16 16"></path>'); }
   else if (sync.fout) { woord = 'Niet gelukt'; sub = sync.fout; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); }
@@ -4002,7 +3932,15 @@ function tekenDoen() {
   const doel = $('doenLijst');
   doel.innerHTML = '';
   if (actieGeheugen.size > acties.length + 50) actieGeheugen.clear();
-  if (!gekoppeld) { $('doenFilters').hidden = true; const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Nog niet gekoppeld'; doel.appendChild(p); return; }
+  /* Niet aangemeld: meteen de knop (eerste start, ontwerp §12 stap 4). */
+  if (!gekoppeld) {
+    $('doenFilters').hidden = true;
+    const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niet aangemeld';
+    const k = document.createElement('button'); k.type = 'button'; k.className = 'knop'; k.id = 'btnAanmeldenDoen'; k.textContent = 'Aanmelden bij Microsoft';
+    k.addEventListener('click', aanmelden);
+    const w = document.createElement('div'); w.className = 'knoppen vol'; w.appendChild(k);
+    doel.appendChild(p); doel.appendChild(w); return;
+  }
   $('doenFilters').hidden = false;
   const vandaag = datumTekst(new Date());
   const z = zoekVorm($('doenTekst').value);
@@ -4756,7 +4694,7 @@ function logBewarenZetten(naam, v, opnieuw) {
 $('gedaanBewaren').addEventListener('click', () => logBewarenKiezen('gedaan'));
 
 
-/* Backups in de gedeelde map: alleen de naam en grootte; de inhoud pas als je
+/* Backups in de app-map: alleen de naam en grootte; de inhoud pas als je
    er een aantikt. */
 const VOOR_TERUGZETTEN = 'doen_voor_terugzetten.json';
 async function backupLijst() {
@@ -4925,7 +4863,7 @@ async function terugzetten(tekst, voorBewaren) {
   try {
     const map = await kvGet('map');
     const opgehaald = await bestandOphalen(map);
-    if (opgehaald.geenToegang) return fout('Geen toegang tot de gedeelde map; er is niets teruggezet.');
+    if (opgehaald.geenToegang) return fout('Geen toegang tot de map; er is niets teruggezet.');
     if (opgehaald.weg) return fout(BESTAND + ' staat niet in de map.');
     const huidig = opgehaald.tekst || new TextDecoder().decode(opgehaald.bytes);
     /* Verdachte klok: niet terugzetten. Anders komt er een backup met een datum in de
@@ -5067,8 +5005,6 @@ window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
     await toonStatus();
     planSync(0);
     lokaalHerinneren();
-    const auth = await kvGet('auth');
-    if (auth && auth.refresh) wieBenIk();
   } catch (e) {
     melding('m-start', 'De app kon zijn gegevens in de browser niet openen (' + (e.message || e) + ').', []);
   }

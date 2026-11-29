@@ -54,12 +54,11 @@ controle('Chrome op Android heet Chrome', () => gelijk(laad('browserNaam').brows
 controle('Samsung Internet herkend', () => gelijk(laad('browserNaam').browserNaam(UA.samsung), 'Samsung Internet'));
 controle('Edge op Windows heet Edge', () => gelijk(laad('browserNaam').browserNaam(UA.edgeDesktop), 'Edge'));
 
-/* ---------- deellink naar /shares-sleutel ---------- */
-controle('deellink wordt u!<base64url> zonder opvulling', () => {
-  const link = 'https://1drv.ms/f/c/0123456789abcdef/IgBvoorbeeld?e=a1b2';
-  const verwacht = 'u!' + Buffer.from(link).toString('base64url');
-  return gelijk(laad('base64url', 'deelSleutel').deelSleutel('  ' + link + ' '), verwacht);
-});
+/* ---------- opslag: alleen de app-map (stap 4) ---------- */
+controle('aanmelden: eigen app-registratie, alleen de app-map en offline_access (geen User.Read, geen hele OneDrive)', () =>
+  gelijk([(scripts.match(/const CLIENT_ID = '([^']+)'/) || [])[1], (scripts.match(/const SCOPE = '([^']+)'/) || [])[1]].join('|'), '16777d58-ea38-4f39-b837-9674a49c99a4|Files.ReadWrite.AppFolder offline_access'));
+controle('opslag: adressen in de app-map; geen deellink, /shares of /drives meer', () =>
+  (/\/me\/drive\/special\/approot/.test(scripts) && !/\/shares\/|\/drives\/|deellink|deelSleutel|wieBenIk/.test(scripts) && !/id="deellink"/.test(html)) || 'nog een spoor van de gedeelde map');
 
 /* ---------- duur ---------- */
 controle('duurTekst onder het uur', () => gelijk(laad('duurTekst').duurTekst(45 * 60000), '45 min'));
@@ -79,7 +78,7 @@ controle('nieuwe-versie-melding aanwezig, alleen op de eigen cache (doen-)', () 
 controle('geen externe scripts', () => !/<script[^>]*\bsrc=/i.test(html) || 'er staat een <script src>');
 controle('aanmelding niet in localStorage', () => !/localStorage\.setItem/.test(scripts) || 'localStorage.setItem gevonden');
 controle('versiestempel aanwezig', () => /Versie [0-9A-F]{7}-[0-9A-F]{3}/.test(html));
-controle('verborgen blijft verborgen, ook met een eigen display (deellinkvak na koppelen)', () =>
+controle('verborgen blijft verborgen, ook met een eigen display', () =>
   /\[hidden\]\{display:none!important\}/.test(html) || 'regel [hidden]{display:none!important} ontbreekt');
 controle('opslag wordt vastgezet (navigator.storage.persist), en getoond bij App', () =>
   (/navigator\.storage\.persist\(\)/.test(scripts) && /id="appOpslag"/.test(html)) || 'persist of de regel bij App ontbreekt');

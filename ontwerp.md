@@ -349,8 +349,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 3. **Snoeien — gedaan 29 nov** (versie 1352909-005): winkels, afdelingen, artikelen, recepten, Boodschappen, aankopen,
    mandje, bezig, gezien, weergave weg, met hun tests; de algemene tests omgezet naar acties; zoekronde op restanten;
    `check_app.py` en mutaties. De deellink gaat mee in stap 4 (hoort bij de opslag).
-4. **Opslag:** app-map en eigen scope in plaats van de gedeelde map; deellink, map koppelen en `User.Read` weg; eerste
-   start zonder deellink.
+4. **Opslag — gedaan 29 nov** (versie 1352909-007): app-map en eigen scope in plaats van de gedeelde map; deellink,
+   map koppelen en `User.Read` weg; eerste start zonder deellink (Doen toont "Niet aangemeld" met de knop). De naam
+   van de map leest de app na het aanmelden uit OneDrive (standaard `Apps/doen`); Instellingen toont hem.
 5. **Datamodel:** `SCHEMA` voor context, lijst en item (soort actie/notitie), nieuw `FORMAAT`; eerst één contextbestand.
 6. **Meerdere bestanden:** kopie per bestand, handeling-doel `b`, ronde over bestanden, dagbackup per bestand.
 7. **Contexten:** scherm, kiezen, wisselen (met/zonder kopie, offline), kleur, favorieten in `doen.json`.

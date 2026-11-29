@@ -8,8 +8,8 @@ De gedeelde afspraken voor alle apps staan in de repo
 Het ontwerp van deze app staat in `ontwerp.md` (met het bouwplan in §12).
 
 Stand (29 november 2026): in opbouw. Stap 1 (aanmelden met de app-map, schrijven met If-Match) is beproefd;
-stap 2 (klonen van thuis) en stap 3 (snoeien) zijn gedaan: wat overblijft is het Doen-scherm van thuis met
-Gedaan, Instellingen en de hele synchronisatie. De contexten, lijsten en notities volgen (bouwplan §12).
+stap 2 (klonen van thuis), stap 3 (snoeien) en stap 4 (opslag in de app-map, eigen app-registratie) zijn gedaan:
+het Doen-scherm van thuis met Gedaan, Instellingen en de hele synchronisatie, nu in de eigen app-map. De contexten, lijsten en notities volgen (bouwplan §12).
 
 Tests (overgenomen van thuis, omgezet naar acties):
 - `node doen-tests.cjs` — kern (bestand, samenvoegen) en opbouw
