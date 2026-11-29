@@ -1516,12 +1516,16 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('Ongedaan maken: terug in Huis, in Tuin', w.eval("modelVan('" + huis + "').items.get('i1111').lijst") === 'l1111' && !w.eval("modelVan('" + werk + "').items.has('i1111')") && !!d.querySelector('#doenLijst .actierij[data-id="i1111"]'));
     await rust(2500); await rust(2500);
     controle('in OneDrive: in Huis, niet in Werk; wachtrij leeg', inBestand(huis, 'i1111') && !inBestand(werk, 'i1111') && w.eval('wachtrij.length') === 0, w.eval('JSON.stringify(wachtrij)'));
-    /* Dubbele naam in het doel: weigeren (A). */
+    /* Dubbele naam in het doel: de herkomst erbij, "Bellen [Huis]" (besloten 29 nov). */
     w.eval("actieOpenen('i3333')"); await slaap(30);
     await w.eval("contextVeldZetten('" + werk + "')"); await slaap(20);
     d.getElementById('actieOpslaan').click(); await slaap(30);
-    controle('dubbele naam in de andere context: geweigerd, bewerkscherm blijft open, niets verplaatst', !d.getElementById('actieScherm').hidden && /Er is al een actie Bellen in Werk/.test(d.getElementById('m-fout').textContent) && w.eval("modelVan('" + huis + "').items.has('i3333')"));
-    d.getElementById('actieDicht').click(); await slaap(20); [...d.getElementById('keuze').querySelectorAll('.knop')][0].click(); await slaap(20);
+    controle('dubbele naam in de andere context: verplaatst als "Bellen [Huis]", melding noemt het', d.getElementById('actieScherm').hidden && w.eval("modelVan('" + werk + "').items.get('i3333').naam") === 'Bellen [Huis]'
+      && /Bellen staat nu in Werk als Bellen \[Huis\]/.test(d.getElementById('meldingen').textContent), d.getElementById('meldingen').textContent);
+    [...d.querySelectorAll('#meldingen .melding .knop')].filter((b) => b.textContent === 'Ongedaan maken').pop().click(); await slaap(30);
+    controle('Ongedaan maken: weer "Bellen" in Huis', w.eval("modelVan('" + huis + "').items.get('i3333').naam") === 'Bellen' && !w.eval("modelVan('" + werk + "').items.has('i3333')"));
+    controle('vrije naam: [Huis 2] als [Huis] ook bezet is; uit Zonder context [Context?]', w.eval("vrijeNaam('Bellen', new Map([['x', { id: 'x', naam: 'Bellen' }], ['y', { id: 'y', naam: 'Bellen [Huis]' }]]), '', 'Huis') + '|' + vrijeNaam('Bellen', new Map([['x', { id: 'x', naam: 'Bellen' }]]), '', herkomstVan(''))") === 'Bellen [Huis 2]|Bellen [Context?]');
+    await rust(2500); await rust(2500);
     /* Afgerond naar Geen (doen.json). */
     w.eval("actieOpenen('i2222')"); await slaap(30);
     await w.eval("contextVeldZetten('')"); await slaap(20);
@@ -1594,6 +1598,66 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const jr = knoppen(); d.getElementById('actieDicht').click(); await slaap(20);
     controle('week en jaar: geen ½ jr', wk === 'Nee,Wk' && jr === 'Nee,Jr', wk + ' / ' + jr);
     controle('botsingsmelding: "elk kwartaal", "elk half jaar"', w.eval("waardeTekst('herhaal', 'kwartaal') + '|' + waardeTekst('herhaal', 'halfjaar')") === 'elk kwartaal|elk half jaar');
+    w.close();
+  }
+
+  /* 5z87. Stap 10 deel 2: een context verwijderen (§4.6). */
+  if (deel('5z87 context verwijderen (stap 10)')) {
+    const od = onedrive('actie;Los\nactie;Bellen\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopContext').click(); await slaap(30); const v = d.getElementById('contextTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('contextPlus').click(); await rust(2500); return w.eval('gekozen'); };
+    const huis = await maak('Huis');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'i1111', velden: { naam: 'Bellen' } }," +
+      "{ actie: 'nieuw', soort: 'item', id: 'i2222', velden: { naam: 'Gras', lijst: 'l1111', notitie: 'kort' } }, { actie: 'nieuw', soort: 'item', id: 'i3333', velden: { naam: 'Lamp', klaar: '2026-11-28T10:00' } }," +
+      "{ actie: 'gedaan', soort: 'gedaan', id: 'h1111', naam: 'Lamp', tijd: '2026-11-28T10:00' }], '" + huis + "'))");
+    await rust(2500);
+    const centraal = () => JSON.parse(od.bestanden['doen.json'].tekst);
+    w.eval("contextBewerken('" + huis + "')"); await slaap(30);
+    const velden = [...d.querySelectorAll('#keuze .veld')].map((x) => (x.querySelector('label,.label2') || {}).textContent).join();
+    controle('contextpaneel: Naam, Notitie, Kleur, Link; prullenbak naast Opslaan', velden === 'Naam,Notitie,Kleur,Link' && !!d.getElementById('ctxWeg') && d.getElementById('ctxWeg').nextElementSibling.id === 'ctxOpslaan', velden);
+    controle('kleur Okergeel #946F00 (in plaats van Oker)', !![...d.querySelectorAll('#ctxKleur button')].find((b) => /Okergeel/.test(b.getAttribute('aria-label') || '')) && w.eval("KLEUR_HEX.oker") === '#946F00');
+    d.getElementById('ctxWeg').click(); await slaap(30);
+    controle('vraag: "Huis verwijderen?", "2 items gaan naar Zonder context."', d.getElementById('keuze').getAttribute('aria-label') === 'Huis verwijderen?' && /2 items gaan naar Zonder context\./.test(d.getElementById('keuze').textContent));
+    [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(60);
+    const lokaal = () => w.eval("[model.contexten.has('" + huis + "'), gekozen, model.items.has('i1111') ? model.items.get('i1111').naam : '-', model.items.has('i2222') ? (model.items.get('i2222').lijst || '') + '/' + model.items.get('i2222').notitie : '-', model.items.has('i3333')].join('|')");
+    controle('meteen hier: context weg, geen gekozen, items in Zonder context ("Bellen [Huis]", Gras zonder lijst), afgerond niet', lokaal() === 'false||Bellen [Huis]|/kort|false' && d.getElementById('kopNaam').textContent === 'Doen'
+      && /Huis verwijderd; 2 items staan nu in Zonder context \(1 naam met \[Huis\] erbij\)\./.test(d.getElementById('meldingen').textContent), lokaal() + ' / ' + d.getElementById('meldingen').textContent);
+    await slaap(1500);
+    controle('in OneDrive nog niets veranderd (wacht op de Ongedaan-tijd)', !!od.bestanden['doen_' + huis + '.json'] && !!centraal().contexten[huis] && !centraal().items.i1111);
+    [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await slaap(60);
+    controle('Ongedaan maken: alles terug zoals het was, wachtrij leeg', w.eval("[model.contexten.has('" + huis + "'), gekozen === '" + huis + "', modelVan('" + huis + "').items.get('i2222').lijst, model.items.has('i1111'), wachtrij.length].join('|')") === 'true|true|l1111|false|0'
+      && d.getElementById('kopNaam').textContent === 'Huis');
+    w.eval("contextBewerken('" + huis + "')"); await slaap(30); d.getElementById('ctxWeg').click(); await slaap(30);
+    [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(30);
+    await slaap(7500); await rust(4000); await rust(3000);
+    const c = centraal();
+    controle('na de Ongedaan-tijd: items in doen.json, context weg, bestand in de prullenbak; Afgerond en Gedaan mee met het bestand', !od.bestanden['doen_' + huis + '.json'] && (od.gewist || []).includes('doen_' + huis + '.json')
+      && !(c.contexten || {})[huis] && c.items.i1111.naam === 'Bellen [Huis]' && !c.items.i2222.lijst && c.items.i2222.notitie === 'kort' && !c.items.i3333, JSON.stringify(c));
+    controle('hier: geen kopie meer, wachtrij leeg; regel in het logboek', !w.eval("kopieen.has('" + huis + "')") && !(await w.eval("kvGet('kopie_" + huis + "')")) && w.eval('wachtrij.length') === 0
+      && /verwijderd \(in de prullenbak van OneDrive\)/.test(JSON.stringify(await w.eval("kvGet('logboek')"))));
+    /* Een lege context: zonder vraag. */
+    const leeg = await maak('Leeg');
+    w.eval("contextBewerken('" + leeg + "')"); await slaap(30); d.getElementById('ctxWeg').click(); await slaap(30);
+    controle('lege context: geen vraag, meteen weg met Ongedaan maken', !d.getElementById('keuze') && !w.eval("model.contexten.has('" + leeg + "')") && /Leeg verwijderd\./.test(d.getElementById('meldingen').textContent));
+    await slaap(7500); await rust(4000);
+    /* Op een ander apparaat verwijderd, met hier een wachtende wijziging: niets versturen, vragen; terugzetten. */
+    const werk = await maak('Werk');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'w1111', velden: { naam: 'Mailen' } }], '" + werk + "'))"); await rust(3000);
+    w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'w1111', veld: 'notitie', oud: '', nieuw: 'van hier' }], '" + werk + "'))");
+    const c2 = centraal(); delete c2.contexten[werk]; od.zet('doen.json', JSON.stringify(c2)); delete od.bestanden['doen_' + werk + '.json'];
+    await rust(4000);
+    controle('elders verwijderd met een wachtende wijziging: niets verstuurd, melding met Terugzetten met mijn wijzigingen', !od.bestanden['doen_' + werk + '.json'] && w.eval('wachtrij.length') === 1
+      && /Werk is op een ander apparaat verwijderd\. 1 wijziging staat nog op deze telefoon\./.test(d.getElementById('meldingen').textContent), d.getElementById('meldingen').textContent);
+    [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Terugzetten met mijn wijzigingen').click();
+    await slaap(300); await rust(4000); await rust(3000);
+    const wb = od.bestanden['doen_' + werk + '.json'];
+    controle('terugzetten: bestand en context terug, met de wijziging', !!wb && JSON.parse(wb.tekst).items.w1111.notitie === 'van hier' && centraal().contexten[werk].naam === 'Werk' && w.eval('wachtrij.length') === 0,
+      [!!wb, wb && wb.tekst.slice(0, 200), JSON.stringify(centraal().contexten), w.eval('wachtrij.length')].join(' / '));
+    /* Elders verwijderd zonder wachtende wijziging terwijl hij gekozen is: stil weg, melding, geen gekozen. */
+    const c3 = centraal(); delete c3.contexten[werk]; od.zet('doen.json', JSON.stringify(c3)); delete od.bestanden['doen_' + werk + '.json'];
+    w.eval('planSync(0, true)'); await rust(4000);
+    controle('elders verwijderd, niets wachtend, gekozen: hier weg, melding, kop Doen', w.eval('gekozen') === '' && !w.eval("kopieen.has('" + werk + "')") && /Werk is op een ander apparaat verwijderd\./.test(d.getElementById('meldingen').textContent) && d.getElementById('kopNaam').textContent === 'Doen');
     w.close();
   }
 

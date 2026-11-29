@@ -1,4 +1,4 @@
-"""Mutaties op het bewerkscherm (stap 9 en 10, half jaar), gevangen door de DOM-tests 5z84, 5z85 en 5z86. Faalt als een mutatie niet aangrijpt of niet
+"""Mutaties op het bewerkscherm (stap 9 en 10, half jaar), gevangen door de DOM-tests 5z84 t/m 5z87. Faalt als een mutatie niet aangrijpt of niet
 wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
@@ -14,11 +14,16 @@ M = [
  ("vertrek wacht niet op ontvang", "    return i === -1 ? l : l.slice(0, i);", "    return l;"),
  ("vertrek blijft na mislukte ontvang", "    if (h.actie !== 'ontvang' || gelukt.has(h.paar)) continue;", "    continue;"),
  ("dubbele id niet rechtgezet", "  if (dubbel.length) setTimeout(() => dubbelRechtzetten(dubbel), 0);", ""),
- ("verplaatsen: naam in doel niet gecontroleerd", "(!blijftAf && zoekOpNaam(doelM.items, naam, o.id))", "false"),
+ ("verplaatsen: naam in doel niet aangevuld", "vrijeNaam(naam, doelM.items, o.id, herkomstVan(o.b || ''))", "naam"),
  ("verplaatsen: terug naar de eigen context zonder de eigen lijst", "  if (id === (bd.oud.b || '')) bd.lijst = bd.oud.lijst || '';", ""),
  ("verplaatsen offline zonder kopie toegestaan", "    if (!navigator.onLine) { sluitMelding('m-context'", "    if (false) { sluitMelding('m-context'"),
  ("half jaar in de lijst als halfjaar", "a.herhaal === 'halfjaar' ? 'half jaar' : a.herhaal", "a.herhaal"),
  ("geen knop ½ jr", "h === 'halfjaar' ? '½ jr' : ", ""),
+ ("verwijderen: wacht niet op de Ongedaan-tijd", "  const i = rij.findIndex((h) => h && h.wacht > Date.now());", "  const i = -1;"),
+ ("verwijderen: bestand weg voor de items in doen.json staan", "(h.actie === 'vertrek' || h.actie === 'bestandWeg') && wachtrij.some(", "(h.actie === 'vertrek') && wachtrij.some("),
+ ("verwijderen: afgeronde gaan ook mee", "  const mee = Array.from(m.items.values()).filter((r) => !isAfgerond(r));", "  const mee = Array.from(m.items.values());"),
+ ("verwijderen: geen [Huis] bij een bezette naam", "    record.naam = vrijeNaam(r.naam, verz, r.id, c.naam);", "    record.naam = r.naam;"),
+ ("elders verwijderd: toch versturen", "  if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return contextEldersWeg(b, voorDit());", ""),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
@@ -29,7 +34,7 @@ slecht = 0
 for naam, a, b in M:
     if a not in t: print(naam, ': grijpt niet aan'); slecht += 1; continue
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z84,5z85,5z86', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z84,5z85,5z86,5z87', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
     rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     print(naam, ':', len(rood), 'rood'); slecht += 0 if rood else 1
 sys.exit(1 if slecht else 0)

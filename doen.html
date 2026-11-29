@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qO0EWX/64h9vDQJYU3URJnQr8fGIAzZNKDzmf0yYdzs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-d3H96DeCpNAx2+/dHK2kgrZRMQsXiUgcRl6bdTz6UYc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -285,7 +285,7 @@
   .doenregel .voortgang{font-size:17px;color:var(--grijs)}
   .doenregel .doenknoppen{display:flex;gap:4px}
   .doenregel .icoonknop{background:transparent}
-  .doenregel .volgorde[aria-pressed="true"]{background:var(--tint)}
+  .doenregel .volgorde[aria-pressed="true"]{background:var(--accent)}
   .kopbalk.grijs{background:#EDEFF2}
   .kopbalk.grijs .kopnaam{color:#5A6472}
   .lijst .leeg{padding:16px 14px;text-align:left;font-size:18px;color:var(--grijs)}
@@ -333,6 +333,8 @@
   .kleuren button[aria-checked="true"]{outline:3px solid var(--tekst);outline-offset:3px}
   .kopbalk .volgorde{margin-right:-8px}
   .kopbalk .volgorde[aria-pressed="true"]{background:var(--accent)}
+  /* Aan: witte rondjes op het accent (29 nov). */
+  .volgorde[aria-pressed="true"] svg{fill:#FFFFFF}
   #keuze .naamveld{display:flex;flex-direction:column;gap:6px;padding:8px 16px 14px}
   #keuze .naamveld label{font-size:17px;font-weight:600;color:var(--accent)}
   #keuze .naamveld input{height:48px;box-sizing:border-box;border:2px solid var(--accent);padding:0 12px;font-size:20px;outline:none}
@@ -362,7 +364,7 @@
   #keuze .paneeltekst{margin:0;padding:4px 16px 6px;font-size:18px;color:var(--tekst)}
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
-  #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:640px;margin:0 auto;box-sizing:border-box}
   #keuze .kop{display:flex;align-items:center;gap:8px;padding:10px 6px 8px 16px}
   #keuze h3{flex:1;min-width:0;margin:0;font-size:18px;color:var(--accent)}
   /* Een titel met namen erin: de namen vet, de rest gewoon. */
@@ -528,7 +530,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-011</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-012</div>
   </section>
 </main>
 
@@ -1029,7 +1031,10 @@ const HANDELINGEN = {
   /* Verplaatsen naar een ander bestand (stap 10, §4.5): een paar met hetzelfde kenmerk (paar). ontvang zet het hele
      item in het doel; vertrek haalt het pas weg als ontvang geschreven is (de ronde houdt vertrek tot dan vast). */
   ontvang: { soort: 'item', bestaand: false, doe: handelOntvang, ids: ['id'] },
-  vertrek: { soort: 'item', bestaand: false, doe: handelVertrek, ids: ['id'] }
+  vertrek: { soort: 'item', bestaand: false, doe: handelVertrek, ids: ['id'] },
+  /* Een context verwijderen (stap 10, §4.6): het contextbestand gaat naar de prullenbak van OneDrive. Doet niets in een
+     model; de ronde haalt het bestand weg zodra de items (ontvang, zelfde paar) in doen.json staan. */
+  bestandWeg: { soort: 'bestand', bestaand: false, doe: () => ({ status: 'ok' }), ids: [] }
 };
 function pasToe(model, h) {
   const regel = eigen(HANDELINGEN, h.actie);
@@ -2606,7 +2611,7 @@ let gekozen = '';          // de gekozen context (stap 7); een ronde behandelt d
 let acties = [];           // actieLijst van de gekozen context (en Zonder context), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
 let gekoppeld = false;
-const sync = { rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
+const sync = { centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
 
 /* Een nieuwe id, uniek over alle bestanden die deze telefoon kent (een item kan later verhuizen). */
 function nieuweId() {
@@ -2680,6 +2685,8 @@ function bouwModel() {
   modellen.clear(); getekend.eTags.clear();
   const doelen = new Set(kopieen.keys());
   for (const h of wachtrij) if (doelVan(h)) doelen.add(doelVan(h));
+  /* Een context die (hier) verwijderd wordt: niet meer in beeld. */
+  for (const h of wachtrij) if (h.actie === 'bestandWeg') doelen.delete(doelVan(h));
   for (const b of doelen) modellen.set(b, bouwContextModel(b));
   /* Dezelfde id in twee bestanden (verplaatsen bleef ergens steken): de oudste weg, met een regel in het logboek. */
   const dubbel = dubbeleIds([['', model]].concat(Array.from(modellen)));
@@ -3055,7 +3062,7 @@ function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
   const gelukt = new Set(ronde.resultaten.filter((r) => r.h.actie === 'ontvang' && (r.status === 'ok' || r.status === 'al')).map((r) => r.h.paar));
   for (const h of verstuurdeHandelingen) {
     if (h.actie !== 'ontvang' || gelukt.has(h.paar)) continue;
-    for (const x of wachtrij) if (x.actie === 'vertrek' && x.paar === h.paar) { weg.add(x); if (verstuurd && x.hid) verstuurd.add(x.hid); }
+    for (const x of wachtrij) if ((x.actie === 'vertrek' || x.actie === 'bestandWeg') && x.paar === h.paar) { weg.add(x); if (verstuurd && x.hid) verstuurd.add(x.hid); }
     logboek([(h.record && h.record.naam || 'Een item') + ': verplaatsen niet gelukt, blijft waar het stond']);
   }
   wachtrij = wachtrij.filter((h) => !weg.has(h));
@@ -3110,12 +3117,13 @@ async function naRondeOpslaan(verstuurd, bestanden) {
    Andere contexten worden niet gelezen. */
 function rondeBestanden() {
   const uit = [];
-  for (const h of wachtrij.slice(0, verstuurbaar(wachtrij))) { const b = doelVan(h); if (uit.indexOf(b) === -1) uit.push(b); }
+  for (const h of wachtrij.slice(0, nuVerstuurbaar(wachtrij))) { const b = doelVan(h); if (uit.indexOf(b) === -1) uit.push(b); }
   for (const b of ['', gekozen]) if ((b === '' || b) && uit.indexOf(b) === -1) uit.push(b);
   /* Een context die je in het bewerkscherm kiest om naartoe te verplaatsen, zonder kopie hier: ophalen (§4.5). */
   for (const b of sync.halen) if (!kopieVan(b) && uit.indexOf(b) === -1) uit.push(b);
   /* Een context die nog geen bestand in OneDrive heeft: eerst dat bestand (dan pas de regel in doen.json; §4.6). */
-  const nieuw = (b) => (b && !(kopieVan(b) && kopieVan(b).fileId) ? 0 : 1);
+  /* Eerst een nieuw contextbestand, dan doen.json (zo ziet de ronde een elders verwijderde context meteen), dan de rest. */
+  const nieuw = (b) => (b && !(kopieVan(b) && kopieVan(b).fileId) && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b) ? 0 : b ? 2 : 1);
   return uit.map((b, i) => [b, i]).sort((x, y) => nieuw(x[0]) - nieuw(y[0]) || x[1] - y[1]).map((x) => x[0]);
 }
 async function syncRonde() {
@@ -3136,8 +3144,11 @@ async function syncRonde() {
   let alleZelfde = true, fout = '';
   try {
     /* Elk bestand apart: mislukt er één (onleesbaar, verdwenen), dan gaan de andere door. */
+    sync.centraal = null;
     for (const b of rondeBestanden()) {
       const r = await rondeBestand(map, b, verstuurd);
+      /* doen.json net opgehaald: welke contexten hij kent (voor de contextbestanden in dezelfde ronde). */
+      if (b === '' && !r.fout && kopie) { const g = leesBestand(kopie.tekst); if (g.ok) sync.centraal = new Set(g.model.contexten.keys()); }
       if (r.geenToegang) return;
       if (r.fout) { fout = fout || r.fout; continue; }
       if (r.veranderd) veranderd.add(b);
@@ -3166,13 +3177,58 @@ async function syncRonde() {
     sync.rondes++;
     tekenWolk();
     if (sync.opnieuw) { sync.opnieuw = false; planSync(SYNC_PAUZE); }
-    else if (verstuurbaar(wachtrij) && !sync.offline && !sync.fout) planSync(SYNC_PAUZE);
+    else if (nuVerstuurbaar(wachtrij) && !sync.offline && !sync.fout) planSync(SYNC_PAUZE);
+    /* Iets dat nog in zijn Ongedaan-tijd zit (context verwijderen): daarna versturen. */
+    else if (wachtrij.some((h) => h.wacht > Date.now()) && !sync.offline) planSync(Math.min(...wachtrij.filter((h) => h.wacht > Date.now()).map((h) => h.wacht)) - Date.now() + 200, true);
     /* Mislukt met iets dat nog weg moet: zelf opnieuw, na de wachttijd (niet bij opnieuw aanmelden: dat wacht op jou). */
     else if (sync.mislukt && verstuurbaar(wachtrij) && !sync.offline && !sync.aanmelden) planSync(0);
     nieuwereWijzigingenMelden();
     /* De gekozen context kon niet worden opgehaald (geen verbinding): terug naar de vorige (§4.4). */
     if (gekozen && !kopieVan(gekozen) && (sync.offline || sync.fout)) contextNietBeschikbaar();
   }
+}
+/* Een context verwijderen (§4.6): het bestand naar de prullenbak van OneDrive, dan alles van deze context hier weg. */
+async function bestandWegDoen(map, b, verstuurd) {
+  const opgehaald = await bestandOphalen(map, b);
+  if (opgehaald.geenToegang) { geenToegangMelden(map); return { geenToegang: true }; }
+  if (!opgehaald.weg) await OPSLAG.weg(map, opgehaald.item.id);
+  contextHierWeg(b, verstuurd);
+  logboek([bestandsnaam(b) + ' verwijderd (in de prullenbak van OneDrive)']);
+  return { veranderd: true, zelfde: false };
+}
+/* Alles van een context op deze telefoon weg: wachtrij, kopie, model; was hij gekozen, dan geen. */
+function contextHierWeg(b, verstuurd) {
+  for (const h of wachtrij) if (doelVan(h) === b && h.hid && verstuurd) verstuurd.add(h.hid);
+  wachtrij = wachtrij.filter((h) => doelVan(h) !== b);
+  zetKopie(b, null); modellen.delete(b); sync.overslaan.delete(b);
+  if (gekozen === b) { gekozen = ''; keuzeBewaren('gekozen'); }
+}
+/* Op een ander apparaat verwijderd. Niets te versturen: stil weg (met een melding als hij gekozen was). Wel iets: niets
+   versturen, maar vragen (§4.6). */
+function contextEldersWeg(b, wachtend) {
+  const m = modelVan(b), naam = (m && m.context && m.context.naam) || 'Een context';
+  if (!wachtend.length) {
+    const was = gekozen === b;
+    contextHierWeg(b, null);
+    if (was) { sluitMelding(mid('m-ctxweg', b), [{ vet: naam }, ' is op een ander apparaat verwijderd.']); setTimeout(contextGewisseld, 0); }
+    return { veranderd: true, zelfde: false };
+  }
+  const id = mid('m-ctxweg', b);
+  melding(id, [{ vet: naam }, ' is op een ander apparaat verwijderd. ' + telTekst(wachtend.length, 'wijziging staat', 'wijzigingen staan') + ' nog op deze telefoon.'], [
+    { tekst: 'Terugzetten met mijn wijzigingen', actie: () => { meldingWeg(id); contextTerugzetten(b, naam); } },
+    { tekst: 'Weggooien', tweede: true, actie: () => { meldingWeg(id); const was = gekozen === b; contextHierWeg(b, null); bewaar('wachtrij', wachtrij); bewaarKopie(b); bouwModel(); if (was) contextGewisseld(); else tekenAlles(); } }]);
+  return { veranderd: false, zelfde: true };
+}
+/* Terugzetten met mijn wijzigingen: eerst het bestand (van deze telefoon), dan de regel in doen.json; de wachtrij gaat
+   er daarna gewoon in. */
+async function contextTerugzetten(b, naam) {
+  const map = await kvGet('map');
+  if (!map) return;
+  try {
+    const opgehaald = await bestandOphalen(map, b);
+    if (opgehaald.weg) await bestandTerugVanTelefoon(map, b);
+  } catch (e) { sluitMelding(mid('m-ctxweg', b), 'Terugzetten niet gelukt; probeer het zo opnieuw.'); return; }
+  handelen([{ actie: 'terug', soort: 'context', b: '', id: b, record: { naam } }]);
 }
 /* De handelingen voor een context die doen.json niet (meer) kent en waarvan deze telefoon geen kopie heeft: niet
    versturen (er komt geen bestand voor een onbekende context), wel melden (stap 10 maakt dit verder af). */
@@ -3185,11 +3241,14 @@ function onbekendeContextVervallen(b, handelingen) {
 async function rondeBestand(map, b, verstuurd) {
   const naam = bestandsnaam(b);
   if (!GELDIG_DOEL(b)) return { fout: 'ongeldig bestand ' + b };
-  const klaarVoorVerzenden = verstuurbaar(wachtrij);
+  const klaarVoorVerzenden = nuVerstuurbaar(wachtrij);
   /* Een vertrek wacht (met wat erna komt voor dit bestand) tot zijn ontvang geschreven is (§4.5): nooit nergens. */
   const voorDit = () => {
     const l = wachtrij.slice(0, klaarVoorVerzenden).filter((h) => doelVan(h) === b);
-    const i = l.findIndex((h) => h.actie === 'vertrek' && wachtrij.some((x) => x.actie === 'ontvang' && x.paar === h.paar));
+    let i = l.findIndex((h) => (h.actie === 'vertrek' || h.actie === 'bestandWeg') && wachtrij.some((x) => x.actie === 'ontvang' && x.paar === h.paar));
+    /* Het bestand weghalen gaat apart: eerst wat ervoor staat gewoon schrijven, dan (een volgende ronde) weg. */
+    const j = l.findIndex((h) => h.actie === 'bestandWeg');
+    if (j > 0 && (i === -1 || j < i)) i = j;
     return i === -1 ? l : l.slice(0, i);
   };
   if (b && !kopieVan(b) && !(model && model.contexten.has(b))) {
@@ -3197,6 +3256,11 @@ async function rondeBestand(map, b, verstuurd) {
     if (weg.length) onbekendeContextVervallen(b, weg);
     return { veranderd: false, zelfde: true };
   }
+  const eerst = voorDit()[0];
+  if (b && eerst && eerst.actie === 'bestandWeg') return bestandWegDoen(map, b, verstuurd);
+  /* Op een ander apparaat verwijderd (doen.json kent hem niet meer), terwijl hier nog een kopie staat (§4.6). */
+  const kent = sync.centraal ? sync.centraal.has(b) : !!(model && model.contexten.has(b));
+  if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return contextEldersWeg(b, voorDit());
   for (let poging = 0; poging < 4; poging++) {
     const opgehaald = await bestandOphalen(map, b);
     if (opgehaald.geenToegang) { geenToegangMelden(map); return { geenToegang: true }; }
@@ -3263,6 +3327,12 @@ async function rondeBestand(map, b, verstuurd) {
 function verstuurbaar(rij) {
   const i = rij.findIndex((h) => !h || !eigen(HANDELINGEN, h.actie));
   return i === -1 ? rij.length : i;
+}
+/* Wat nu verstuurd mag worden: tot een handeling die op de nieuwste versie wacht, of die nog in zijn Ongedaan-tijd
+   zit (wacht: tijdstip in ms; context verwijderen, stap 10). */
+function nuVerstuurbaar(rij) {
+  const i = rij.findIndex((h) => h && h.wacht > Date.now());
+  return Math.min(verstuurbaar(rij), i === -1 ? rij.length : i);
 }
 /* Staat er iets in de wachtrij dat op de nieuwste versie wacht? Dan zeggen terugzetten en afmelden dat. */
 function nieuwereWachten() { return verstuurbaar(wachtrij) < wachtrij.length; }
@@ -4321,8 +4391,8 @@ function regelErbij(vak, waar) {
 /* Favorieten (eigen volgorde, fav in doen.json) en Overige (alfabetisch), de gekozen context bovenaan onder Huidig;
    Zonder context als regel met het aantal (niet te kiezen). Een tik kiest; het potlood bewerkt. Onderaan "Context":
    typen filtert, + maakt aan (of kiest de bestaande). ontwerp §5.1. */
-const KLEUR_HEX = { leisteen: '#334E68', kobalt: '#1F4FB8', paars: '#6A3CBF', framboos: '#B0245E', steenrood: '#B42318', oker: '#8A5800', groen: '#2E6B30', groenblauw: '#0B6E72' };
-const KLEUR_NAAM = { leisteen: 'Leisteen', kobalt: 'Kobalt', paars: 'Paars', framboos: 'Framboos', steenrood: 'Steenrood', oker: 'Oker', groen: 'Groen', groenblauw: 'Groenblauw' };
+const KLEUR_HEX = { leisteen: '#334E68', kobalt: '#1F4FB8', paars: '#6A3CBF', framboos: '#B0245E', steenrood: '#B42318', oker: '#946F00', groen: '#2E6B30', groenblauw: '#0B6E72' };
+const KLEUR_NAAM = { leisteen: 'Leisteen', kobalt: 'Kobalt', paars: 'Paars', framboos: 'Framboos', steenrood: 'Steenrood', oker: 'Okergeel', groen: 'Groen', groenblauw: 'Groenblauw' };
 const kleurVan = (c) => KLEUR_HEX[(c && c.kleur) || 'leisteen'] || KLEUR_HEX.leisteen;
 const POTLOOD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>';
 const GREEP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#334E68" aria-hidden="true"><circle cx="9" cy="6" r="1.9"></circle><circle cx="15" cy="6" r="1.9"></circle><circle cx="9" cy="12" r="1.9"></circle><circle cx="15" cy="12" r="1.9"></circle><circle cx="9" cy="18" r="1.9"></circle><circle cx="15" cy="18" r="1.9"></circle></svg>';
@@ -4494,10 +4564,10 @@ function contextBewerken(id) {
   k.querySelector('.kop').insertBefore(ster, k.querySelector('.kruis'));
   k.querySelector('.opties').outerHTML = '<div class="bewerk" style="padding:4px 14px 0">' +
     '<div class="veld"><label for="ctxNaam">Naam</label><input id="ctxNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
-    '<div class="veld"><span class="label2" id="ctxKleurLabel" style="font-weight:600;color:var(--accent)">Kleur</span><div class="kleuren" id="ctxKleur" role="radiogroup" aria-labelledby="ctxKleurLabel"></div></div>' +
     '<div class="veld"><label for="ctxNotitie">Notitie</label><textarea id="ctxNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
+    '<div class="veld"><span class="label2" id="ctxKleurLabel" style="font-weight:600;color:var(--accent)">Kleur</span><div class="kleuren" id="ctxKleur" role="radiogroup" aria-labelledby="ctxKleurLabel"></div></div>' +
     '<div class="veld"><label for="ctxLink">Link</label><input id="ctxLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-    '</div><div class="bewerkknoppen" style="padding:10px 14px 14px"><button class="knop" id="ctxOpslaan" type="button">Opslaan</button></div>';
+    '</div><div class="bewerkknoppen" style="padding:10px 14px 14px"><button class="prul" id="ctxWeg" type="button" aria-label="Context verwijderen">' + PRULLENBAK + '</button><button class="knop" id="ctxOpslaan" type="button">Opslaan</button></div>';
   const kleurDoel = k.querySelector('#ctxKleur');
   const kleuren = () => {
     kleurDoel.innerHTML = '';
@@ -4523,7 +4593,55 @@ function contextBewerken(id) {
     st.naam = naamEl.value; st.notitie = notEl.value; st.link = linkEl.value;
     if (contextOpslaan(id, st)) sluitKeuze();
   });
+  k.querySelector('#ctxWeg').addEventListener('click', () => { sluitKeuze(); contextVerwijderen(id); });
   keuzeTonen(k);
+}
+/* Een context verwijderen (§4.6, stap 10). Open acties en notities gaan naar Zonder context (zonder lijst; een naam die
+   daar al bestaat krijgt "[Huis]" erbij); Afgerond en Gedaan gaan met het bestand naar de prullenbak van OneDrive.
+   Met items eerst een vraag. Ongedaan maken (6 s): de app verstuurt pas daarna, dus er is dan nog niets veranderd. */
+async function contextVerwijderen(id) {
+  const c = model && model.contexten.get(id);
+  if (!c) return;
+  if (!(kopieVan(id) && modelVan(id))) {
+    if (!navigator.onLine || !(await kopieHalen(id))) { sluitMelding('m-context', [{ vet: c.naam }, ' is ' + (navigator.onLine ? 'nu' : 'zonder verbinding') + ' niet beschikbaar.']); return; }
+  }
+  const m = modelVan(id);
+  const mee = Array.from(m.items.values()).filter((r) => !isAfgerond(r));
+  if (!mee.length) { contextWegUitvoeren(id, c, mee); return; }
+  bevestigPaneel({ titel: [{ vet: c.naam }, ' verwijderen?'], ja: 'Verwijderen',
+    tekst: telTekst(mee.length, 'item gaat', 'items gaan') + ' naar Zonder context.', opJa: () => contextWegUitvoeren(id, c, mee) });
+}
+function contextWegUitvoeren(id, c, mee) {
+  const paar = willekeurig(8), groep = willekeurig(6), wacht = Date.now() + ONGEDAAN + 1000;
+  const verz = new Map(model.items);
+  const hs = [];
+  let hernoemd = 0;
+  for (const r of mee) {
+    const record = recordNaarJson('item', r);
+    record.naam = vrijeNaam(r.naam, verz, r.id, c.naam);
+    if (record.naam !== r.naam) hernoemd++;
+    delete record.lijst; delete record.ontv;
+    verz.set(r.id, { id: r.id, naam: record.naam, klaar: record.klaar, herhaal: record.herhaal });
+    hs.push({ actie: 'ontvang', soort: 'item', b: '', id: r.id, record, paar, groep, wacht });
+  }
+  hs.push({ actie: 'weg', soort: 'context', b: '', id, groep, wacht });
+  hs.push({ actie: 'bestandWeg', soort: 'bestand', b: id, paar, groep, wacht });
+  const wasGekozen = gekozen === id;
+  if (wasGekozen) { gekozen = ''; keuzeBewaren('gekozen'); }
+  handelen(hs);
+  modellen.delete(id);
+  contextGewisseld();
+  ongedaanMelding([{ vet: c.naam }, ' verwijderd' + (mee.length ? '; ' + telTekst(mee.length, 'item staat', 'items staan') + ' nu in Zonder context' +
+      (hernoemd ? ' (' + telTekst(hernoemd, 'naam', 'namen') + ' met [' + c.naam + '] erbij)' : '') + '.' : '.')], () => {
+    /* Nog niets verstuurd (de wachttijd loopt nog): de handelingen gewoon weer uit de wachtrij. */
+    const nog = wachtrij.filter((h) => h.groep === groep);
+    if (nog.length !== hs.length) { sluitMelding('m-fout', 'Te laat: het verwijderen is al doorgevoerd.', 'fout'); return; }
+    wachtrij = wachtrij.filter((h) => h.groep !== groep);
+    bewaar('wachtrij', wachtrij);
+    if (wasGekozen) { gekozen = id; keuzeBewaren('gekozen'); }
+    bouwModel();
+    contextGewisseld();
+  });
 }
 function contextOpslaan(id, st) {
   const c = model.contexten.get(id);
@@ -5544,11 +5662,9 @@ function actieOpslaan() {
   /* Verplaatsen (stap 10): de naam moet vrij zijn in de nieuwe context (besloten 29 nov: A, anders weigeren). */
   const doel = bd.context || '', verhuist = doel !== (o.b || '');
   const doelM = modelVan(doel);
-  if (verhuist && (!doelM || (!blijftAf && zoekOpNaam(doelM.items, naam, o.id)))) {
-    const c = doel ? model.contexten.get(doel) : null;
-    foutMelding(doelM ? ['Er is al ' + wat + ' ', { vet: naam }, ' in ' + (c ? c.naam : 'Zonder context') + '.'] : 'Deze context is nu niet beschikbaar.');
-    return;
-  }
+  if (verhuist && !doelM) { foutMelding('Deze context is nu niet beschikbaar.'); return; }
+  /* Naam bezet in de nieuwe context: de herkomst erbij, "Bellen [Huis]" (besloten 29 nov; eerst weigeren). */
+  const doelNaam = verhuist && !blijftAf ? vrijeNaam(naam, doelM.items, o.id, herkomstVan(o.b || '')) : naam;
   const nf = naamFout(naam, o.naam, !verhuist && !blijftAf && acties.concat(notities).some((x) => x.id !== o.id && x.b === o.b && x.open && normNaam(x.naam) === nn), wat);
   if (nf) { foutMelding(nf); return; }
   const link = linkVanInvoer(bd.link);
@@ -5584,7 +5700,7 @@ function actieOpslaan() {
      staat hij meteen bij Afgerond (de vorige keer staat in Gedaan). */
   if (!notitie && o.herhaal && !velden.herhaal && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   actieDicht();
-  if (verhuist && huidig) { verplaatsen(o, huidig, h, voor, doel, naam); return; }
+  if (verhuist && huidig) { verplaatsen(o, huidig, h, voor, doel, doelNaam); return; }
   if (!h.length) return;
   handelen(metDoel(voor.concat(h), o.b));
   /* Naar notitie met een datum of afgerond: wat wegviel kan terug. */
@@ -5599,15 +5715,25 @@ function verplaatsen(o, huidig, zets, voor, doel, naam) {
   const record = Object.assign({}, oorspronkelijk);
   for (const z of zets) { if (z.nieuw) record[z.veld] = z.nieuw; else delete record[z.veld]; }
   delete record.ontv;
+  const gewenst = record.naam, hernoemd = gewenst !== naam;
+  record.naam = naam;
   handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel)));
   const c = doel ? model.contexten.get(doel) : null;
-  ongedaanMelding([{ vet: naam }, ' staat nu in ', { vet: c ? c.naam : 'Zonder context' }, '.'], () => {
+  ongedaanMelding(hernoemd ? [{ vet: gewenst }, ' staat nu in ', { vet: c ? c.naam : 'Zonder context' }, ' als ', { vet: naam }, '.']
+    : [{ vet: naam }, ' staat nu in ', { vet: c ? c.naam : 'Zonder context' }, '.'], () => {
     const terug = Object.assign({}, oorspronkelijk);
     const bron = modelVan(o.b || '');
     if (terug.lijst && !(bron && bron.lijsten.has(terug.lijst))) delete terug.lijst;
     delete terug.ontv;
     handelen(verplaatsPaar(o.id, terug, doel, o.b || ''));
   });
+}
+/* Een naam die in deze verzameling vrij is: zo niet, dan met de herkomst erbij ("Bellen [Huis]", "Bellen [Huis 2]"). */
+function herkomstVan(b) { const c = b && model ? model.contexten.get(b) : null; return c ? c.naam : 'Context?'; }
+function vrijeNaam(naam, verz, behalve, herkomst) {
+  if (!zoekOpNaam(verz, naam, behalve)) return naam;
+  for (let i = 1; i < 1000; i++) { const n = naam + ' [' + herkomst + (i > 1 ? ' ' + i : '') + ']'; if (!zoekOpNaam(verz, n, behalve)) return n; }
+  return naam + ' [' + herkomst + ' ' + willekeurig(3) + ']';
 }
 function verplaatsPaar(id, record, van, naar) {
   const paar = willekeurig(8);

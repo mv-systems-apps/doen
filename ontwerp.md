@@ -129,6 +129,9 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
   (`tu`); de app ruimt de oude op met een gewone handeling en logt het.
 - Gedaan-regels van een item verhuizen niet mee (ze horen bij de context waar het gedaan is).
 - Lijst in de nieuwe context: geen (zonder lijst), tenzij je er in hetzelfde paneel een kiest.
+- Naam bezet in de nieuwe context (besloten 29 nov, eerst weigeren): de herkomst erbij, "Bellen [Huis]", uit Zonder
+  context "Bellen [Context?]", en bestaat die ook "Bellen [Huis 2]". Melding: "… staat nu in Werk als Bellen [Huis]."
+  met Ongedaan maken (zelfde weg terug, met het item zoals het was).
 - Doel is een context zonder kopie op dit apparaat (besloten 29 nov): online eerst het doelbestand ophalen, dan
   verplaatsen; offline niet: het item blijft staan, melding "Vereniging is offline niet beschikbaar". Een item
   staat dus altijd in een context die je kunt zien. Met een kopie werkt verplaatsen ook offline.
@@ -140,7 +143,9 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
   de rest (datum, notitie, vast, ster) blijft. Afgerond en Gedaan gaan mee met het contextbestand naar de
   prullenbak van OneDrive. Volgorde als bij verplaatsen: eerst de items in `doen.json` schrijven, dan het
   contextbestand weg (halverwege mis = hooguit even dubbel, nooit nergens). 6 s Ongedaan maken zet context, lijsten en
-  items terug. Verwijderd op een ander apparaat terwijl hier nog handelingen wachten: niets versturen, melding met
+  items terug. Gebouwd (29 nov): de app verstuurt het verwijderen pas na de Ongedaan-tijd (handelingen met `wacht`),
+  dus Ongedaan maken haalt ze gewoon uit de wachtrij; in die seconden gaat er ook niets anders naar OneDrive. Een naam
+  die in Zonder context al bestaat krijgt "[Huis]" erbij (zoals bij verplaatsen). Verwijderd op een ander apparaat terwijl hier nog handelingen wachten: niets versturen, melding met
   "Terugzetten met mijn wijzigingen".
 
 ## 5. Schermen
@@ -165,7 +170,7 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   kloppen voor contexten met een kopie op dit apparaat).
 - "Zonder context" als regel bovenaan met het aantal (overzicht; niet te kiezen).
 - Een tik kiest de context meteen en gaat naar Lijsten (besloten 29 nov: geen kandidaat met OK zoals golf-score; wisselen
-  is onschuldig). Potlood: naam, kleur, notitie, link, verwijderen (§4.6).
+  is onschuldig). Potlood: naam, notitie, kleur, link (besloten 29 nov), prullenbak naast Opslaan (§4.6).
 - Onderaan "Context": typen filtert, + maakt aan (of kiest de bestaande).
 
 ### 5.2 Lijsten (de gekozen context)
@@ -265,7 +270,7 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   blauwgroen, Herhaal groen), die gelijk blijven aan thuis. Alle accentkleuren staan als CSS-variabelen op één plek, zodat ze later
   eenvoudig met die van thuis te wisselen zijn.
 - Kleur per context (besloten 29 nov): veld `kleur` bij de context in `doen.json` (dus op alle apparaten gelijk),
-  te kiezen uit een vaste reeks van 8 kleuren (leisteen (standaard), kobalt, paars, framboos, steenrood, oker,
+  te kiezen uit een vaste reeks van 8 kleuren (leisteen (standaard), kobalt, paars, framboos, steenrood, okergeel (#946F00, sinds 29 nov in plaats van oker; sleutel blijft `oker`),
   groen, groenblauw), elk getest op voldoende contrast met witte tekst. Zonder kleur: het
   accent van Doen. De kleur zit in de kop van de app en in de regel van de context in Contexten; knoppen en filters
   houden hun eigen kleuren (die hebben betekenis). Kiezen in het bewerkscherm van de context.
@@ -407,7 +412,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    (neutraal): wisselt meteen kop en velden, Opslaan legt het vast; naar notitie vervallen datum, herhalen, afgerond en
    de verwijzing naar een herhalende, met Ongedaan maken als er een datum was of hij afgerond was (besloten 29 nov: A,
    ook bij afgerond). Het Context-veld komt in stap 10, tussen Naam en Lijst (besloten 29 nov: A).
-10. **Verplaatsen en verwijderen:** Context-veld in het bewerkscherm, ontvang/vertrek, dubbele id rechtzetten, context verwijderen naar Zonder context.
+10. **Verplaatsen en verwijderen — gedaan 29 nov** (versie 1352909-012; deel 1 in 011): Context-veld in het
+    bewerkscherm, ontvang/vertrek (vertrek wacht op ontvang, vervalt als ontvang niet lukt), naam bezet → "[Huis]",
+    dubbele id rechtzetten (de nieuwste `ontv` wint), context verwijderen naar Zonder context (vraag, Ongedaan maken,
+    bestand naar de prullenbak), elders verwijderd met wachtende wijzigingen: "Terugzetten met mijn wijzigingen".
+    Erbij: panelen op de laptop 640 px in het midden, volgorde-knop aan met witte rondjes, okergeel.
 11. **Zoeken:** in de context, `#`, en `/` over alle contexten.
 12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
     ook offline (§6, oranje bevestiging).

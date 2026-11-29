@@ -216,7 +216,11 @@ async def main():
           const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect(), boven = document.getElementById('actieNaam').getBoundingClientRect();
           const res = [fijn, Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(k.top - boven.bottom), Math.round(v.top - k.bottom), Math.round(k.height), Math.round(kop.querySelector('.notknop svg').getBoundingClientRect().width)];
           actieDicht(); return res.join(); }''')
+        # Panelen op de laptop (29 nov): in het midden, zo breed als de app (640 px), niet schermbreed.
+        r2 = await lp2.evaluate('''async () => { keuzeLijst({ titel: 'Test', secties: [{ opties: [{ id: 'a', naam: 'A' }] }], kies: () => {} });
+          const p = document.querySelector('#keuze .paneel').getBoundingClientRect(); sluitKeuze(); return [Math.round(p.width), Math.round(p.left + p.width / 2) === Math.round(innerWidth / 2)].join(); }''')
         await lctx2.close()
+        check('panelen op de laptop: 640 px breed, in het midden', r2 == '640,true', r2)
         check('notitieknoppen op de laptop (muis): 24 px hoog, iconen 18 px, 8 px ruimte erboven, 6 px tot het veld, labelregel niet hoger', r == 'true,0,8,6,24,18', r)
         # Herhalen kiezen (29 nov, als thuis 1352909-006): de uitleg eronder komt in beeld, zonder zelf te scrollen.
         await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); document.getElementById('midden').scrollTop = 0; }"); await pg.wait_for_timeout(200)
@@ -241,6 +245,15 @@ async def main():
           const u = sw.closest('.blok').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
           const res = [u.bottom <= m.bottom + 1, u.top >= m.top - 1]; sw.click(); toonScherm('doen'); return res.join(); }''')
         check('lokale backup aan: de keuzes eronder staan in beeld', r == 'true,true', r)
+        # Volgorde-knop aan (29 nov): witte rondjes op het accent (Lijsten en Contexten).
+        r = await pg.evaluate('''async () => {
+          handelen([{ actie: 'nieuw', soort: 'context', id: 'cv001', velden: { naam: 'Huis' } }]);
+          const m = leegModel(); m.context = { naam: 'Huis' }; modellen.set('cv001', m); kopieen.set('cv001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); gekozen = 'cv001'; afgeleid();
+          toonScherm('doen'); doen.volgorde = true; tekenDoen();
+          const k = document.getElementById('lijstVolgorde'), uit = [k.getAttribute('aria-pressed'), getComputedStyle(k).backgroundColor, getComputedStyle(k.querySelector('svg')).fill].join('|');
+          doen.volgorde = false; gekozen = ''; modellen.delete('cv001'); kopieen.delete('cv001'); afgeleid(); tekenDoen();
+          return uit; }''')
+        check('volgorde-knop aan: witte rondjes op het accent', r == 'true|rgb(51, 78, 104)|rgb(255, 255, 255)', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
