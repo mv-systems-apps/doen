@@ -358,7 +358,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     wT.eval('planSync(0)'); await rust(800);
     const dT = wT.document;
     const mT = dT.getElementById('m-toegang');
-    controle('geen toegang: eigen melding met Opnieuw aanmelden, geen Leeg beginnen; lijst blijft (M6)', !!mT && /Geen toegang tot de map Apps\/doen/.test(mT.textContent) && /Opnieuw aanmelden/.test(mT.textContent) && !dT.getElementById('m-weg') && wT.eval("acties.some((a) => a.naam === 'Schilder bellen')"), mT ? mT.textContent : 'geen melding');
+    controle('geen toegang: eigen melding met Opnieuw aanmelden, geen Leeg beginnen; lijst blijft (M6)', !!mT && /Geen toegang tot de OneDrive-map Apps\/doen/.test(mT.textContent) && /Opnieuw aanmelden/.test(mT.textContent) && !dT.getElementById('m-weg') && wT.eval("acties.some((a) => a.naam === 'Schilder bellen')"), mT ? mT.textContent : 'geen melding');
     wT.close();
   }
 
@@ -553,8 +553,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     wK1.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'brd01', velden: { naam: 'Brood' } }])"); await slaap(100);
     await wK1.eval("kvSet('auth', { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() })");
     await wK1.eval('toonStatus()'); wK1.eval('planSync(0)'); await rust(2500);
-    controle('na aanmelden: de app-map vanzelf (geen koppelen), wat je al deed staat in het bestand', (await wK1.eval("kvGet('map')")).naam === 'Apps/doen' && /^actie;Brood$/m.test(R(odK1.bestanden['doen.json'].tekst)) && dK1.getElementById('mapNaam').textContent === 'Apps/doen', R(odK1.bestanden['doen.json'].tekst));
-    controle('de naam van de map uit OneDrive', (await wK1.eval('mapNaamLezen().then(() => kvGet("map"))')).naam === 'Apps/doen');
+    controle('na aanmelden: de app-map vanzelf (geen koppelen), wat je al deed staat in het bestand', (await wK1.eval("kvGet('map')")).naam === 'Apps/doen' && /^actie;Brood$/m.test(R(odK1.bestanden['doen.json'].tekst)) && dK1.getElementById('appMapNaam').textContent === 'Apps/doen', R(odK1.bestanden['doen.json'].tekst));
+    controle('de naam van de map uit OneDrive', (await wK1.eval('appMapNaamLezen().then(() => kvGet("map"))')).naam === 'Apps/doen');
     wK1.close();
   }
 
@@ -897,7 +897,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       && !namen.some((n) => /20261126_0800|20261001_0800/.test(n)) && /Backups/.test(dL.getElementById('m-lokaal-klaar').textContent), namen.join());
     toest.nu = 'prompt'; toest.geef = 'denied';
     dL.getElementById('btnLokaal').click(); await slaap(100);
-    controle('geen toestemming voor de map: gevraagd, dan toch naar Downloads met een melding', toest.gevraagd === 1 && dl.length === 2 && /Geen toegang tot de map/.test(dL.getElementById('m-lokaal-klaar').textContent));
+    controle('geen toestemming voor de map: gevraagd, dan toch naar Downloads met een melding', toest.gevraagd === 1 && dl.length === 2 && /Geen toegang tot de backupmap/.test(dL.getElementById('m-lokaal-klaar').textContent));
     wL.eval('lokaal.laatst = Date.now() - 9 * 864e5; lokaalHerinneren()'); await slaap(20);
     const h = dL.getElementById('m-lokaal');
     controle('herinnering: oranje, "Lokale backup 9 dagen geleden", Downloaden met aftelbalkje en een kruisje', !!h && /^Lokale backup 9 dagen geleden/.test(h.textContent) && !h.classList.contains('info') && !!h.querySelector('.aftel') && !!h.querySelector('.kruisknop'));

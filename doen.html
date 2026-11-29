@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vq3H7qzzhDkeHeBhpIvq6GLsZJ8Xo1YLnbYxXr+sA1M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dHgAxGrEsVFknXFT+55B0HIG5y1gnLvw1Y+vjd9Jqso='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -486,7 +486,7 @@
           <div class="regel"><span class="ic" id="syncIcoon"></span><div><div class="woord" id="syncWoord">—</div><div class="sub" id="syncSub"></div></div></div>
           <button class="knop tweede" id="btnSyncNu" type="button">Nu synchroniseren</button>
         </div>
-        <div class="rij" id="rijMap"><span class="label">Map in OneDrive</span><span class="waarde" id="mapNaam">—</span></div>
+        <div class="rij" id="rijAppMap"><span class="label">OneDrive-map</span><span class="waarde" id="appMapNaam">—</span></div>
         <div class="knoppen vol">
           <button class="knop" id="btnAanmelden" type="button">Aanmelden bij Microsoft</button>
           <button class="knop rood" id="btnAfmelden" type="button" hidden>Afmelden</button>
@@ -512,7 +512,7 @@
       <div class="kopbalk" id="lokaalKop"><h2 id="lokaalTitel">Lokale backup</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg><button class="schakel" id="swLokaal" type="button" role="switch" aria-labelledby="lokaalTitel"></button></div>
       <div class="kaart" id="lokaalKaart" hidden>
         <div class="rij"><span class="label">Laatste</span><span class="waarde" id="lokaalLaatst">—</span></div>
-        <div class="rij" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Map</span><button class="mveld" id="lokaalMap" type="button" aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Backupmap</span><button class="mveld" id="lokaalMap" type="button" aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="lokaalHerLabel">Herinneren</span><button class="mveld" id="lokaalHerinner" type="button" aria-labelledby="lokaalHerLabel lokaalHerinner" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij" id="lokaalBewaarRij"><span class="label" id="lokaalBewLabel">Bewaren</span><button class="mveld" id="lokaalBewaar" type="button" aria-labelledby="lokaalBewLabel lokaalBewaar" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="knoppen vol"><button class="knop" id="btnLokaal" type="button">Backup downloaden</button><button class="knop tweede" id="btnLokaalTerug" type="button">Uit bestand terugzetten</button></div>
@@ -2224,7 +2224,7 @@ async function terugVanMicrosoft() {
   try {
     await tokenAanvraag({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: pkce.verifier });
     meldingWeg('m-aanmelden');
-    await mapNaamLezen();
+    await appMapNaamLezen();
   } catch (e) {
     melding('m-aanmelden', 'Aanmelden is niet gelukt (' + e.message + ').', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
   }
@@ -2295,7 +2295,7 @@ async function aanmeldingOpTijd() {
 
 /* Keuzes die alleen op deze telefoon staan (niet in het bestand): per sleutel hoe
    hij wordt ingelezen (lees), wat er wordt bewaard (waarde), de beginwaarde (leeg),
-   of hij bij een andere map weg moet (perMap) en of mislukt opslaan geen melding
+   of hij bij een andere map weg moet (perAppMap) en of mislukt opslaan geen melding
    geeft (hulp). Inlezen, opnieuw opslaan, afmelden en een andere map gebruiken deze
    tabel; een nieuwe keuze per telefoon = één regel hier. */
 const LOGBOEK_KEUZES = [25, 50, 100];
@@ -2303,7 +2303,7 @@ let logboekMax = 25;
 const KEUZES = {
   /* Aantal backups van de laatste keer dat de lijst toch al werd opgehaald (dagbackup of
      Backups openen); Instellingen toont het zonder eigen netwerkvraag. */
-  backupTal: { lees: (v) => { backupTal.n = typeof v === 'number' ? v : null; }, waarde: () => backupTal.n, leeg: () => { backupTal.n = null; }, perMap: true, hulp: true },
+  backupTal: { lees: (v) => { backupTal.n = typeof v === 'number' ? v : null; }, waarde: () => backupTal.n, leeg: () => { backupTal.n = null; }, perAppMap: true, hulp: true },
   /* Logboek (per telefoon): hoeveel regels er blijven, 25 (standaard), 50 of 100. */
   logboekRegels: { lees: (v) => { logboekMax = LOGBOEK_KEUZES.indexOf(v) !== -1 ? v : 25; }, waarde: () => logboekMax, leeg: () => { logboekMax = 25; } },
   /* Lokale backup (28 nov, per telefoon): aan/uit (standaard uit: wie het niet gebruikt, merkt er niets van), herinneren,
@@ -2311,9 +2311,10 @@ const KEUZES = {
   lokaal: { lees: (v) => { const o = v && typeof v === 'object' ? v : {};
       lokaal.aan = o.aan === true; lokaal.herinner = LOKAAL_HERINNER[o.herinner] !== undefined ? o.herinner : 'w';
       lokaal.bewaar = LOKAAL_BEWAAR.indexOf(o.bewaar) !== -1 ? o.bewaar : 12; lokaal.laatst = typeof o.laatst === 'number' ? o.laatst : 0;
-      lokaal.mapNaam = typeof o.mapNaam === 'string' ? o.mapNaam : ''; },
-    waarde: () => ({ aan: lokaal.aan, herinner: lokaal.herinner, bewaar: lokaal.bewaar, laatst: lokaal.laatst, mapNaam: lokaal.mapNaam }),
-    leeg: () => { Object.assign(lokaal, { aan: false, herinner: 'w', bewaar: 12, laatst: 0, mapNaam: '' }); } },
+      /* backupMapNaam; tot 29 nov heette het mapNaam (dat wordt nog gelezen). */
+      lokaal.backupMapNaam = typeof o.backupMapNaam === 'string' ? o.backupMapNaam : typeof o.mapNaam === 'string' ? o.mapNaam : ''; },
+    waarde: () => ({ aan: lokaal.aan, herinner: lokaal.herinner, bewaar: lokaal.bewaar, laatst: lokaal.laatst, backupMapNaam: lokaal.backupMapNaam }),
+    leeg: () => { Object.assign(lokaal, { aan: false, herinner: 'w', bewaar: 12, laatst: 0, backupMapNaam: '' }); } },
   /* De gekozen context (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Welke blokken in Doen dicht staan (per apparaat; stap 8). Afgerond staat standaard dicht. */
@@ -2327,17 +2328,17 @@ const KEUZES = {
   doenStandaard: { lees: (v) => { doen.standaard = DOEN_FILTERS.indexOf(v) !== -1 ? v : 'alles'; doen.filter = doen.standaard; }, waarde: () => doen.standaard, leeg: () => { doen.standaard = 'alles'; doen.filter = 'alles'; } }
 };
 const backupTal = { n: null };
-const lokaal = { aan: false, herinner: 'w', bewaar: 12, laatst: 0, mapNaam: '' };
+const lokaal = { aan: false, herinner: 'w', bewaar: 12, laatst: 0, backupMapNaam: '' };
 const LOKAAL_HERINNER = { nooit: 0, w: 7, '2w': 14, m: 30 };
 const LOKAAL_HER_NAAM = { nooit: 'Nooit', w: 'Elke week', '2w': 'Elke 2 weken', m: 'Elke maand' };
 const LOKAAL_BEWAAR = [1, 3, 6, 12];
 function backupTalZetten(n) { if (backupTal.n === n) return; backupTal.n = n; keuzeBewaren('backupTal'); if ($('backupAantal')) $('backupAantal').textContent = n; }
 function keuzeBewaren(k) { return bewaar(k, KEUZES[k].waarde()); }
 async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); }
-/* Keuzes wissen (op de telefoon en in het geheugen); alleenPerMap: alleen wat bij de map hoort. */
-async function keuzesWissen(alleenPerMap) {
+/* Keuzes wissen (op de telefoon en in het geheugen); alleenPerAppMap: alleen wat bij de map hoort. */
+async function keuzesWissen(alleenPerAppMap) {
   for (const k of Object.keys(KEUZES)) {
-    if (alleenPerMap && !KEUZES[k].perMap) continue;
+    if (alleenPerAppMap && !KEUZES[k].perAppMap) continue;
     await kvDel(k);
     KEUZES[k].leeg();
   }
@@ -2368,26 +2369,26 @@ async function afmelden() {
    Geen keuze: Microsoft geeft de app één eigen map (Apps/<naam van de app-registratie>). "map" op de telefoon onthoudt
    alleen de naam voor Instellingen; zonder (nog niet gelezen) de standaardnaam. */
 const APP_MAP = { naam: 'Apps/doen' };
-async function mapNaamLezen() {
-  try { const naam = await OPSLAG.mapNaam(); if (naam) await kvSet('map', { naam: 'Apps/' + naam }); } catch (e) { /* later opnieuw; de standaardnaam volstaat */ }
+async function appMapNaamLezen() {
+  try { const naam = await OPSLAG.appMapNaam(); if (naam) await kvSet('map', { naam: 'Apps/' + naam }); } catch (e) { /* later opnieuw; de standaardnaam volstaat */ }
 }
 
 /* ---------- status in beeld ---------- */
 async function toonStatus() {
   const auth = await kvGet('auth');
-  let map = await kvGet('map');
+  let appMap = await kvGet('map');
   const aangemeld = !!(auth && auth.refresh);
   /* Aangemeld = gekoppeld: de app-map bestaat altijd (Microsoft maakt hem bij het eerste gebruik). */
-  if (aangemeld && !map) { map = APP_MAP; await kvSet('map', map); }
+  if (aangemeld && !appMap) { appMap = APP_MAP; await kvSet('map', appMap); }
   $('btnAanmelden').hidden = aangemeld;
   $('btnAfmelden').hidden = !aangemeld;
-  $('rijMap').hidden = !aangemeld;
-  $('mapNaam').textContent = map ? map.naam : APP_MAP.naam;
+  $('rijAppMap').hidden = !aangemeld;
+  $('appMapNaam').textContent = appMap ? appMap.naam : APP_MAP.naam;
   $('appToken').textContent = aangemeld && auth.aangemeldOp ? 'nog ' + duurTekst(AANMELD_GRENS - (Date.now() - auth.aangemeldOp)) : '—';
   /* Doen alleen opnieuw tekenen als koppelen verandert (of de eerste keer); toonStatus loopt ook bij elke
      terugkeer naar de app, en dan is er aan de lijst niets veranderd. */
   const was = gekoppeld;
-  gekoppeld = aangemeld && !!map;
+  gekoppeld = aangemeld && !!appMap;
   tekenWolk();
   if (was !== gekoppeld || !statusGetekend) { statusGetekend = true; tekenDoen(); }
 }
@@ -2854,33 +2855,33 @@ const ONEDRIVE = {
   naam: 'OneDrive',
   /* Adressen in de app-map (map wordt niet gebruikt: er is maar één). */
   pad: {
-    map: () => '/me/drive/special/approot',
-    item: (map, id) => '/me/drive/items/' + id,
-    opNaam: (map, naam) => '/me/drive/special/approot:/' + naam,
-    nieuw: (map, naam) => '/me/drive/special/approot:/' + naam + ':/content?@microsoft.graph.conflictBehavior=fail'
+    appMap: () => '/me/drive/special/approot',
+    item: (appMap, id) => '/me/drive/items/' + id,
+    opNaam: (appMap, naam) => '/me/drive/special/approot:/' + naam,
+    nieuw: (appMap, naam) => '/me/drive/special/approot:/' + naam + ':/content?@microsoft.graph.conflictBehavior=fail'
   },
   item: (j) => ({ id: j.id, eTag: j.eTag, gewijzigd: j.lastModifiedDateTime || '' }),
   /* Bewust zonder $select (ontwerp §4.3): bij de app-map komt de downloadlink met $select niet mee. Iets meer
      gegevens per ronde (zo'n 1 kB), maar één verzoek minder als het bestand veranderde. */
   velden: '',
   /* De naam van de app-map (zoals Microsoft hem maakte). */
-  async mapNaam() {
-    const res = await graph(this.pad.map() + '?$select=name');
+  async appMapNaam() {
+    const res = await graph(this.pad.appMap() + '?$select=name');
     if (!res.ok) throw new Error('code ' + res.status);
     return (await res.json()).name || '';
   },
   /* Het bestand: { item, tekst | bytes, opnieuw } of { weg } of { geenToegang }.
      Eerst alleen de kenmerken; de inhoud pas als de eTag anders is dan die van de kopie. */
-  async ophalen(map, kopie, naam, onl) {
-    let res = await graph((kopie && kopie.fileId ? this.pad.item(map, kopie.fileId) : this.pad.opNaam(map, naam)) + this.velden);
+  async ophalen(appMap, kopie, naam, onl) {
+    let res = await graph((kopie && kopie.fileId ? this.pad.item(appMap, kopie.fileId) : this.pad.opNaam(appMap, naam)) + this.velden);
     /* Niet gevonden op de id: misschien opnieuw aangemaakt (teruggezet vanaf de andere
        telefoon, opnieuw geüpload) en dus een nieuwe id. Eerst op naam zoeken. */
     let opnieuw = false;
-    if (res.status === 404 && kopie && kopie.fileId) { res = await graph(this.pad.opNaam(map, naam) + this.velden); opnieuw = res.ok; }
+    if (res.status === 404 && kopie && kopie.fileId) { res = await graph(this.pad.opNaam(appMap, naam) + this.velden); opnieuw = res.ok; }
     if (res.status === 404 || res.status === 403) {
       /* Niet gevonden of geen toegang: is de app-map zelf nog bereikbaar? Zo niet, dan klopt de toegang niet (bv. de
          toestemming ingetrokken); dat is iets anders dan een verdwenen bestand. */
-      const m = await graph(this.pad.map(map) + '?$select=id');
+      const m = await graph(this.pad.appMap(appMap) + '?$select=id');
       if (!m.ok) return { geenToegang: true };
       if (res.status === 404) return { weg: true };
     }
@@ -2897,50 +2898,50 @@ const ONEDRIVE = {
     return { item, bytes: new Uint8Array(await inhoud.arrayBuffer()), opnieuw };
   },
   /* Schrijven met If-Match: { item }, { botsing } (intussen gewijzigd) of { fout: code }. */
-  async schrijven(map, id, eTag, tekst) {
-    const res = await graph(this.pad.item(map, id) + '/content', { method: 'PUT', headers: Object.assign({ 'If-Match': eTag }, JSON_KOP), body: tekst });
+  async schrijven(appMap, id, eTag, tekst) {
+    const res = await graph(this.pad.item(appMap, id) + '/content', { method: 'PUT', headers: Object.assign({ 'If-Match': eTag }, JSON_KOP), body: tekst });
     if (res.status === 412) return { botsing: true };
     if (!res.ok) return { fout: res.status };
     return { item: this.item(await res.json()) };
   },
   /* Een nieuw bestand, alleen als het er nog niet is: { item }, { bestond } of { fout: code }. */
-  async maken(map, naam, tekst) {
-    const res = await graph(this.pad.nieuw(map, naam), { method: 'PUT', headers: JSON_KOP, body: tekst });
+  async maken(appMap, naam, tekst) {
+    const res = await graph(this.pad.nieuw(appMap, naam), { method: 'PUT', headers: JSON_KOP, body: tekst });
     if (res.status === 409) return { bestond: true };
     if (!res.ok) return { fout: res.status };
     return { item: this.item(await res.json()) };
   },
   /* Een bestand op naam (over)schrijven, zonder voorwaarde; true als het lukte. */
-  async vervangen(map, naam, tekst) {
-    const res = await graph(this.pad.opNaam(map, naam) + ':/content', { method: 'PUT', headers: JSON_KOP, body: tekst });
+  async vervangen(appMap, naam, tekst) {
+    const res = await graph(this.pad.opNaam(appMap, naam) + ':/content', { method: 'PUT', headers: JSON_KOP, body: tekst });
     return res.ok;
   },
   /* De bestanden in de map: [{ id, naam, grootte }]. */
-  async lijst(map) {
-    const res = await graph(this.pad.map(map) + '/children?$select=id,name,size&$top=999');
+  async lijst(appMap) {
+    const res = await graph(this.pad.appMap(appMap) + '/children?$select=id,name,size&$top=999');
     if (!res.ok) throw new Error('code ' + res.status);
     return ((await res.json()).value || []).map((i) => ({ id: i.id, naam: i.name, grootte: i.size || 0 }));
   },
-  async inhoud(map, id) {
-    const res = await graph(this.pad.item(map, id));
+  async inhoud(appMap, id) {
+    const res = await graph(this.pad.item(appMap, id));
     if (!res.ok) throw new Error('code ' + res.status);
     const inhoud = await metGrens((await res.json())['@microsoft.graph.downloadUrl'], { cache: 'no-store' });
     if (!inhoud.ok) throw new Error('downloaden: code ' + inhoud.status);
     return new Uint8Array(await inhoud.arrayBuffer());
   },
-  async inhoudOpNaam(map, naam) {
-    const res = await graph(this.pad.opNaam(map, naam));
+  async inhoudOpNaam(appMap, naam) {
+    const res = await graph(this.pad.opNaam(appMap, naam));
     if (!res.ok) throw new Error('code ' + res.status);
-    return this.inhoud(map, (await res.json()).id);
+    return this.inhoud(appMap, (await res.json()).id);
   },
-  async weg(map, id) { await graph(this.pad.item(map, id), { method: 'DELETE' }); }
+  async weg(appMap, id) { await graph(this.pad.item(appMap, id), { method: 'DELETE' }); }
 };
 /* De dienst die nu wordt gebruikt. */
 const OPSLAG = ONEDRIVE;
 /* Per bestand: het laatst gelezen onleesbare bestand (niet elke ronde opnieuw downloaden). */
 const onleesbaar = new Map();
 function onleesbaarVan(b) { if (!onleesbaar.has(b)) onleesbaar.set(b, { eTag: '', inhoud: null }); return onleesbaar.get(b); }
-function bestandOphalen(map, b) { return OPSLAG.ophalen(map, kopieVan(b || ''), bestandsnaam(b || ''), onleesbaarVan(b || '')); }
+function bestandOphalen(appMap, b) { return OPSLAG.ophalen(appMap, kopieVan(b || ''), bestandsnaam(b || ''), onleesbaarVan(b || '')); }
 
 /* ---------- synchroniseren: dagbackup, aanmaken, ronde, meldingen ---------- */
 
@@ -2957,21 +2958,21 @@ async function backupDagZetten(b, kort) {
   o[b] = kort;
   await bewaar('backupDag', o);
 }
-async function dagbackup(map, tekst, b) {
+async function dagbackup(appMap, tekst, b) {
   b = b || '';
   /* Nooit een lege backup: die zou de echte van vandaag blokkeren. */
   if (!tekst || !String(tekst).trim()) return;
   const vandaag = datumTekst(new Date());
   const kort = vandaag.replace(/-/g, '');
   if ((await backupDagVan(b)) === kort) return;
-  const res = await OPSLAG.maken(map, backupNaam(kort, b), tekst);
+  const res = await OPSLAG.maken(appMap, backupNaam(kort, b), tekst);
   /* bestond: een ander apparaat maakte de backup van vandaag al. Anders mislukt: in het logboek. */
   if (res.fout) { logboek(['Dagbackup van ' + bestandsnaam(b) + ' niet gelukt (code ' + res.fout + ').']); return; }
   await backupDagZetten(b, kort);
   try {
-    const items = await OPSLAG.lijst(map);
+    const items = await OPSLAG.lijst(appMap);
     const weg = new Set(backupsWeg(items.map((i) => i.naam), vandaag, b));
-    for (const i of items) if (weg.has(i.naam)) await OPSLAG.weg(map, i.id);
+    for (const i of items) if (weg.has(i.naam)) await OPSLAG.weg(appMap, i.id);
     if (!b) backupTalZetten(items.filter((i) => BACKUP_NAAM.test(i.naam) && !weg.has(i.naam)).length);
   } catch (e) { /* volgende dag opnieuw */ }
 }
@@ -3001,32 +3002,32 @@ const LEESREDEN = {
    wordt niet stil opnieuw gemaakt (dan een melding; geeft false). */
 /* Melding-id per bestand: doen.json gewoon (m-weg), een contextbestand met zijn id erachter (m-weg-<b>). */
 function mid(basis, b) { return b ? basis + '-' + b : basis; }
-async function bestandMaken(map, b) {
+async function bestandMaken(appMap, b) {
   b = b || '';
   const k = kopieVan(b);
   if (k && k.fileId) {
     /* Hoofdknop: de lijst van deze telefoon wordt het nieuwe bestand; leeg beginnen
        alleen na een bevestiging (alleen bij doen.json; een verdwenen context komt in stap 10). */
-    melding(mid('m-weg', b), [{ vet: bestandsnaam(b) }, ' staat niet meer in de map ', { vet: map.naam }, '. Er is niets opgeslagen.'], [
-      { tekst: 'Terugzetten vanaf deze telefoon', actie: () => bestandTerugVanTelefoon(map, b) }].concat(b ? [] : [
+    melding(mid('m-weg', b), [{ vet: bestandsnaam(b) }, ' staat niet meer in de OneDrive-map ', { vet: appMap.naam }, '. Er is niets opgeslagen.'], [
+      { tekst: 'Terugzetten vanaf deze telefoon', actie: () => bestandTerugVanTelefoon(appMap, b) }].concat(b ? [] : [
       { tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]));
     return false;
   }
   /* Een nieuw contextbestand zegt zelf bij welke context het hoort (vangnet als doen.json weg is). */
   const start = leegModel();
   if (b) { const c = model && model.contexten.get(b); start.context = { id: b, naam: c ? c.naam : b }; }
-  const res = await OPSLAG.maken(map, bestandsnaam(b), schrijfBestand(start));
+  const res = await OPSLAG.maken(appMap, bestandsnaam(b), schrijfBestand(start));
   if (res.fout) throw new Error('aanmaken ' + bestandsnaam(b) + ': code ' + res.fout);
   return true;
 }
 
-async function bestandTerugVanTelefoon(map, b) {
+async function bestandTerugVanTelefoon(appMap, b) {
   b = b || '';
   const k = kopieVan(b);
   const fout = (x) => melding(mid('m-weg', b), x, b ? [{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid('m-weg', b)) }] : [{ tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]);
   if (!k || !leesBestand(k.tekst).ok) { fout('De lijst op deze telefoon is niet te lezen.'); return; }
   try {
-    const res = await OPSLAG.maken(map, bestandsnaam(b), k.tekst);
+    const res = await OPSLAG.maken(appMap, bestandsnaam(b), k.tekst);
     /* bestond: intussen staat er weer een bestand (bv. een ander apparaat); gewoon verder synchroniseren. */
     if (res.fout) { fout('Terugzetten niet gelukt (code ' + res.fout + ').'); return; }
     zetKopie(b, res.item ? Object.assign({}, k, { eTag: res.item.eTag, fileId: res.item.id }) : Object.assign({}, k, { fileId: '' }));
@@ -3093,11 +3094,11 @@ function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
    (opruimen). */
 function rondeSleutel(eTag) { return eTag + '|' + datumTekst(new Date()); }
 /* Onderdelen van de ronde (review 3.3: de ronde zelf blijft overzichtelijk). */
-function geenToegangMelden(map) {
+function geenToegangMelden(appMap) {
   sync.geenToegang = true;
-  melding('m-toegang', ['Geen toegang tot de map ', { vet: map.naam }, '. De lijst op deze telefoon blijft staan.'], [
+  melding('m-toegang', ['Geen toegang tot de OneDrive-map ', { vet: appMap.naam }, '. De lijst op deze telefoon blijft staan.'], [
     { tekst: 'Opnieuw aanmelden', actie: (e) => { meldingWeg('m-toegang'); aanmelden(e); } }]);
-  sync.fout = 'geen toegang tot de map';
+  sync.fout = 'geen toegang tot de OneDrive-map';
 }
 function opnieuwAangemaaktMelden(b) {
   const id = mid('m-opnieuw', b);
@@ -3147,8 +3148,8 @@ function rondeBestanden() {
 async function syncRonde() {
   if (sync.bezig) { sync.opnieuw = true; return; }
   const auth = await kvGet('auth');
-  const map = await kvGet('map');
-  if (!auth || !auth.refresh || !map) { tekenWolk(); return; }
+  const appMap = await kvGet('map');
+  if (!auth || !auth.refresh || !appMap) { tekenWolk(); return; }
   if (!navigator.onLine) {
     sync.offline = true; tekenWolk();
     /* Offline met iets in de wachtrij: nog één keer stil om vaste opslag vragen, zodat de
@@ -3164,7 +3165,7 @@ async function syncRonde() {
     /* Elk bestand apart: mislukt er één (onleesbaar, verdwenen), dan gaan de andere door. */
     sync.centraal = null;
     for (const b of rondeBestanden()) {
-      const r = await rondeBestand(map, b, verstuurd);
+      const r = await rondeBestand(appMap, b, verstuurd);
       /* doen.json net opgehaald: welke contexten hij kent (voor de contextbestanden in dezelfde ronde). */
       if (b === '' && !r.fout && kopie) { const g = leesBestand(kopie.tekst); if (g.ok) sync.centraal = new Set(g.model.contexten.keys()); }
       if (r.geenToegang) return;
@@ -3206,10 +3207,10 @@ async function syncRonde() {
   }
 }
 /* Een context verwijderen (§4.6): het bestand naar de prullenbak van OneDrive, dan alles van deze context hier weg. */
-async function bestandWegDoen(map, b, verstuurd) {
-  const opgehaald = await bestandOphalen(map, b);
-  if (opgehaald.geenToegang) { geenToegangMelden(map); return { geenToegang: true }; }
-  if (!opgehaald.weg) await OPSLAG.weg(map, opgehaald.item.id);
+async function bestandWegDoen(appMap, b, verstuurd) {
+  const opgehaald = await bestandOphalen(appMap, b);
+  if (opgehaald.geenToegang) { geenToegangMelden(appMap); return { geenToegang: true }; }
+  if (!opgehaald.weg) await OPSLAG.weg(appMap, opgehaald.item.id);
   contextHierWeg(b, verstuurd);
   logboek([bestandsnaam(b) + ' verwijderd (in de prullenbak van OneDrive)']);
   return { veranderd: true, zelfde: false };
@@ -3240,11 +3241,11 @@ function contextEldersWeg(b, wachtend) {
 /* Terugzetten met mijn wijzigingen: eerst het bestand (van deze telefoon), dan de regel in doen.json; de wachtrij gaat
    er daarna gewoon in. */
 async function contextTerugzetten(b, naam) {
-  const map = await kvGet('map');
-  if (!map) return;
+  const appMap = await kvGet('map');
+  if (!appMap) return;
   try {
-    const opgehaald = await bestandOphalen(map, b);
-    if (opgehaald.weg) await bestandTerugVanTelefoon(map, b);
+    const opgehaald = await bestandOphalen(appMap, b);
+    if (opgehaald.weg) await bestandTerugVanTelefoon(appMap, b);
   } catch (e) { sluitMelding(mid('m-ctxweg', b), 'Terugzetten niet gelukt; probeer het zo opnieuw.'); return; }
   handelen([{ actie: 'terug', soort: 'context', b: '', id: b, record: { naam } }]);
 }
@@ -3256,7 +3257,7 @@ function onbekendeContextVervallen(b, handelingen) {
 }
 /* Eén bestand in een ronde: ophalen, de wachtrij voor dit bestand toepassen, terugschrijven met If-Match (bij 412
    opnieuw). Geeft { veranderd, zelfde } of { fout } of { geenToegang }. */
-async function rondeBestand(map, b, verstuurd) {
+async function rondeBestand(appMap, b, verstuurd) {
   const naam = bestandsnaam(b);
   if (!GELDIG_DOEL(b)) return { fout: 'ongeldig bestand ' + b };
   const klaarVoorVerzenden = nuVerstuurbaar(wachtrij);
@@ -3275,18 +3276,18 @@ async function rondeBestand(map, b, verstuurd) {
     return { veranderd: false, zelfde: true };
   }
   const eerst = voorDit()[0];
-  if (b && eerst && eerst.actie === 'bestandWeg') return bestandWegDoen(map, b, verstuurd);
+  if (b && eerst && eerst.actie === 'bestandWeg') return bestandWegDoen(appMap, b, verstuurd);
   /* Op een ander apparaat verwijderd (doen.json kent hem niet meer), terwijl hier nog een kopie staat (§4.6). */
   const kent = sync.centraal ? sync.centraal.has(b) : !!(model && model.contexten.has(b));
   if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return contextEldersWeg(b, voorDit());
   for (let poging = 0; poging < 4; poging++) {
-    const opgehaald = await bestandOphalen(map, b);
-    if (opgehaald.geenToegang) { geenToegangMelden(map); return { geenToegang: true }; }
+    const opgehaald = await bestandOphalen(appMap, b);
+    if (opgehaald.geenToegang) { geenToegangMelden(appMap); return { geenToegang: true }; }
     sync.geenToegang = false;
     meldingWeg('m-toegang');
     if (opgehaald.weg) {
       /* Verdwenen: niet blijven proberen tot er iets verandert (melding staat er). */
-      if (!(await bestandMaken(map, b))) return { fout: naam + ' staat niet meer in de map' };
+      if (!(await bestandMaken(appMap, b))) return { fout: naam + ' staat niet meer in de OneDrive-map' };
       continue;
     }
     meldingWeg(mid('m-weg', b));
@@ -3312,7 +3313,7 @@ async function rondeBestand(map, b, verstuurd) {
        meten, ook als er iets te schrijven is (veilig: zelfde inhoud); daarna opnieuw, dan meestal niet meer verdacht. */
     if (ronde.klokVerdacht && !sync.gepeild) {
       sync.gepeild = true;
-      const pr = await OPSLAG.schrijven(map, opgehaald.item.id, opgehaald.item.eTag, remoteTekst);
+      const pr = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, remoteTekst);
       if (pr.item) { zetKopie(b, nieuweKopie(remoteTekst, pr.item)); await bewaarKopie(b); }
       continue;
     }
@@ -3323,8 +3324,8 @@ async function rondeBestand(map, b, verstuurd) {
       zetKopie(b, nieuweKopie(remoteTekst, opgehaald.item, oud && typeof oud.scheef === 'number' ? oud.scheef : null));
     } else {
       /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. */
-      if (!ronde.klokVerdacht) await dagbackup(map, remoteTekst, b);
-      const res = await OPSLAG.schrijven(map, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
+      if (!ronde.klokVerdacht) await dagbackup(appMap, remoteTekst, b);
+      const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
       if (res.botsing) continue; // intussen gewijzigd: opnieuw lezen en toepassen
       if (res.fout) throw new Error('schrijven ' + naam + ': code ' + res.fout);
       zetKopie(b, nieuweKopie(ronde.tekst, res.item));
@@ -3415,13 +3416,13 @@ function meldResultaten(resultaten) {
 }
 
 /* De toestand bovenaan Instellingen: icoon, één woord, wat het betekent, en de knop. */
-function tekenToestand(auth, map) {
+function tekenToestand(auth, appMap) {
   const tijd = (t) => new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
   const wacht = wachtrij.length ? telTekst(wachtrij.length, 'wijziging wacht', 'wijzigingen wachten') : '';
   let woord, sub = '', warn = false, ic = WOLK('#0A7581', '<path d="M9.5 13.5l2 2 3.5-3.5"></path>'), knop = 'Nu synchroniseren';
   if (!auth || !auth.refresh) { woord = 'Niet aangemeld'; ic = WOLK('#5A6472', ''); knop = ''; }
   else if (sync.aanmelden) { woord = 'Opnieuw aanmelden'; sub = wacht; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); knop = 'Opnieuw aanmelden'; }
-  else if (!map) { woord = 'Geen map'; ic = WOLK('#5A6472', ''); knop = ''; }
+  else if (!appMap) { woord = 'Geen OneDrive-map'; ic = WOLK('#5A6472', ''); knop = ''; }
   else if (sync.bezig) { woord = 'Bezig…'; ic = WOLK('#334E68', ''); }
   else if (sync.offline) { woord = 'Offline'; sub = [wacht, sync.laatst ? 'laatst bijgewerkt ' + tijd(sync.laatst) : ''].filter(Boolean).join(' · '); warn = true; ic = WOLK('#A84A0A', '<path d="M4 4l16 16"></path>'); }
   else if (sync.fout) { woord = 'Niet gelukt'; sub = sync.fout; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); }
@@ -3441,12 +3442,12 @@ function tekenToestand(auth, map) {
 $('btnSyncNu').addEventListener('click', (e) => { onleesbaar.clear(); if (sync.aanmelden) aanmelden(e); else planSync(0, true); });
 
 function tekenWolk() {
-  kvGet('map').then((map) => kvGet('auth').then((auth) => {
-    tekenToestand(auth, map);
+  kvGet('map').then((appMap) => kvGet('auth').then((auth) => {
+    tekenToestand(auth, appMap);
     let tekst;
     if (!auth || !auth.refresh) tekst = 'niet aangemeld';
     else if (sync.aanmelden) tekst = 'aanmelden';
-    else if (!map) tekst = 'geen map';
+    else if (!appMap) tekst = 'geen OneDrive-map';
     else if (sync.bezig) tekst = 'bezig…';
     else if (sync.offline) tekst = 'offline' + (wachtrij.length ? ' · ' + wachtrij.length : '');
     else if (sync.fout) tekst = 'niet gelukt';
@@ -5938,7 +5939,7 @@ function tekenAfgerondInstelling() {
    met datum en tijd in de naam. Standaard naar Downloads; op verzoek een eigen map (pas dan vraagt de browser om
    toestemming; de map wordt onthouden). In een eigen map ruimt de app op (lokaalOpruimen); in Downloads kan een
    website dat niet. Herinneren bij het starten met een oranje melding (6 s, Downloaden of het kruisje). */
-const kanMap = () => typeof window.showDirectoryPicker === 'function';
+const kanBackupMap = () => typeof window.showDirectoryPicker === 'function';
 let lokaalMapH = null; // de gekozen map, ook in het geheugen (één keer lezen)
 function lokaalGeleden(t) {
   if (!t) return 'Nog niet';
@@ -5950,10 +5951,10 @@ function tekenLokaal() {
   $('lokaalKaart').hidden = !lokaal.aan;
   $('lokaalKop').style.borderBottom = lokaal.aan ? '' : '1px solid var(--lijn)';
   $('lokaalLaatst').textContent = lokaalGeleden(lokaal.laatst);
-  $('lokaalMapRij').hidden = !kanMap();
-  $('lokaalMap').querySelector('span').textContent = lokaal.mapNaam || 'Downloads';
+  $('lokaalMapRij').hidden = !kanBackupMap();
+  $('lokaalMap').querySelector('span').textContent = lokaal.backupMapNaam || 'Downloads';
   $('lokaalHerinner').querySelector('span').textContent = LOKAAL_HER_NAAM[lokaal.herinner];
-  $('lokaalBewaarRij').hidden = !lokaal.mapNaam; // alleen in een eigen map ruimt de app op
+  $('lokaalBewaarRij').hidden = !lokaal.backupMapNaam; // alleen in een eigen map ruimt de app op
   $('lokaalBewaar').querySelector('span').textContent = lokaal.bewaar === 1 ? '1 maand' : lokaal.bewaar + ' maanden';
 }
 $('swLokaal').addEventListener('click', () => {
@@ -5968,13 +5969,13 @@ $('lokaalBewaar').addEventListener('click', () => keuzeLijst({ titel: 'Lokale ba
   secties: [{ opties: LOKAAL_BEWAAR.map((k) => ({ id: String(k), naam: k === 1 ? '1 maand' : k + ' maanden', actief: lokaal.bewaar === k })) }],
   kies: (id) => { lokaal.bewaar = +id; keuzeBewaren('lokaal'); tekenLokaal(); } }));
 $('lokaalMap').addEventListener('click', () => keuzeLijst({ titel: 'Lokale backup: map',
-  secties: [{ opties: [{ id: 'dl', naam: 'Downloads', actief: !lokaal.mapNaam }].concat(lokaal.mapNaam ? [{ id: 'nu', naam: lokaal.mapNaam, actief: true }] : [], [{ id: 'kies', naam: 'Andere map kiezen…' }]) }],
+  secties: [{ opties: [{ id: 'dl', naam: 'Downloads', actief: !lokaal.backupMapNaam }].concat(lokaal.backupMapNaam ? [{ id: 'nu', naam: lokaal.backupMapNaam, actief: true }] : [], [{ id: 'kies', naam: 'Andere map kiezen…' }]) }],
   kies: (id) => {
-    if (id === 'dl') { lokaal.mapNaam = ''; lokaalMapH = null; kvDel('lokaalMap'); keuzeBewaren('lokaal'); tekenLokaal(); return; }
+    if (id === 'dl') { lokaal.backupMapNaam = ''; lokaalMapH = null; kvDel('lokaalMap'); keuzeBewaren('lokaal'); tekenLokaal(); return; }
     if (id !== 'kies') return;
     /* Direct in de tik (de browser wil een gebaar); pas hier vraagt hij om toestemming. */
     window.showDirectoryPicker({ id: 'doen-backup', mode: 'readwrite' }).then(async (h) => {
-      lokaalMapH = h; lokaal.mapNaam = h.name; keuzeBewaren('lokaal'); tekenLokaal();
+      lokaalMapH = h; lokaal.backupMapNaam = h.name; keuzeBewaren('lokaal'); tekenLokaal();
       await kvSet('lokaalMap', h);
     }).catch(() => { /* afgebroken: niets veranderd */ });
   } }));
@@ -5984,8 +5985,8 @@ function lokaalDownload(naam, tekst, type) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60 * 1000);
 }
-async function lokaalSchrijf(map, naam, tekst) {
-  const f = await map.getFileHandle(naam, { create: true });
+async function lokaalSchrijf(backupMap, naam, tekst) {
+  const f = await backupMap.getFileHandle(naam, { create: true });
   const w = await f.createWritable(); // de browser schrijft eerst volledig weg en vervangt dan pas
   await w.write(tekst); await w.close();
 }
@@ -5997,20 +5998,20 @@ async function lokaalMaken() {
   meldingWeg('m-lokaal');
   const nu = new Date(), stam = lokaalStam(nu), json = schrijfBestand(model), csv = backupCsv(model);
   let waar = '';
-  const map = lokaal.mapNaam ? lokaalMapH || (lokaalMapH = await kvGet('lokaalMap')) : null;
-  if (map) {
+  const backupMap = lokaal.backupMapNaam ? lokaalMapH || (lokaalMapH = await kvGet('lokaalMap')) : null;
+  if (backupMap) {
     try {
-      let mag = await map.queryPermission({ mode: 'readwrite' });
-      if (mag !== 'granted') mag = await map.requestPermission({ mode: 'readwrite' });
+      let mag = await backupMap.queryPermission({ mode: 'readwrite' });
+      if (mag !== 'granted') mag = await backupMap.requestPermission({ mode: 'readwrite' });
       if (mag === 'granted') {
-        await lokaalSchrijf(map, stam + '.json', json);
-        await lokaalSchrijf(map, stam + '.csv', csv);
-        waar = map.name;
+        await lokaalSchrijf(backupMap, stam + '.json', json);
+        await lokaalSchrijf(backupMap, stam + '.csv', csv);
+        waar = backupMap.name;
         /* Opruimen (alleen doen_lokaal_…); lukt dat niet, dan is de backup er toch. */
         try {
           const namen = [];
-          for await (const [n, h] of map.entries()) if (h.kind === 'file') namen.push(n);
-          for (const n of lokaalOpruimen(namen, nu, lokaal.herinner === 'nooit' ? 'w' : lokaal.herinner, lokaal.bewaar)) await map.removeEntry(n).catch(() => {});
+          for await (const [n, h] of backupMap.entries()) if (h.kind === 'file') namen.push(n);
+          for (const n of lokaalOpruimen(namen, nu, lokaal.herinner === 'nooit' ? 'w' : lokaal.herinner, lokaal.bewaar)) await backupMap.removeEntry(n).catch(() => {});
         } catch (e) { /* niet erg */ }
       }
     } catch (e) { waar = ''; }
@@ -6021,7 +6022,7 @@ async function lokaalMaken() {
   }
   lokaal.laatst = Date.now(); keuzeBewaren('lokaal'); tekenLokaal();
   const id = 'm-lokaal-klaar';
-  if (map && !waar) sluitMelding(id, ['Geen toegang tot de map ', { vet: lokaal.mapNaam }, ': de backup staat in Downloads.']);
+  if (backupMap && !waar) sluitMelding(id, ['Geen toegang tot de backupmap ', { vet: lokaal.backupMapNaam }, ': de backup staat in Downloads.']);
   else { melding(id, waar ? ['Backup opgeslagen in ', { vet: waar }] : 'Backup opgeslagen in Downloads', [], 'info'); meldingTijdelijk(id); }
 }
 $('btnLokaal').addEventListener('click', lokaalMaken);
@@ -6094,9 +6095,9 @@ $('gedaanBewaren').addEventListener('click', () => logBewarenKiezen('gedaan'));
    er een aantikt. */
 const VOOR_TERUGZETTEN = 'doen_voor_terugzetten.json';
 async function backupLijst() {
-  const map = await kvGet('map');
-  if (!map) return [];
-  return (await OPSLAG.lijst(map)).filter((i) => BACKUP_NAAM.test(i.naam))
+  const appMap = await kvGet('map');
+  if (!appMap) return [];
+  return (await OPSLAG.lijst(appMap)).filter((i) => BACKUP_NAAM.test(i.naam))
     .map((i) => { const m = BACKUP_NAAM.exec(i.naam); return Object.assign({}, i, { datum: m[1] + '-' + m[2] + '-' + m[3] }); })
     .sort((a, b) => (a.datum < b.datum ? 1 : -1));
 }
@@ -6187,7 +6188,7 @@ function logTijd(t) {
 }
 $('naarLogboek').addEventListener('click', logboekOpenen);
 
-function bestandInhoud(map, itemId) { return OPSLAG.inhoud(map, itemId); }
+function bestandInhoud(appMap, itemId) { return OPSLAG.inhoud(appMap, itemId); }
 
 /* Eén backup: downloaden, laten zien wat erin zit, en terugzetten. */
 async function backupBekijken(b) {
@@ -6257,10 +6258,10 @@ async function terugzetten(tekst, voorBewaren) {
   if (sync.bezig) return fout('Even geduld: de app is aan het synchroniseren.');
   sync.bezig = true; tekenWolk();
   try {
-    const map = await kvGet('map');
-    const opgehaald = await bestandOphalen(map);
-    if (opgehaald.geenToegang) return fout('Geen toegang tot de map; er is niets teruggezet.');
-    if (opgehaald.weg) return fout(BESTAND + ' staat niet in de map.');
+    const appMap = await kvGet('map');
+    const opgehaald = await bestandOphalen(appMap);
+    if (opgehaald.geenToegang) return fout('Geen toegang tot de OneDrive-map; er is niets teruggezet.');
+    if (opgehaald.weg) return fout(BESTAND + ' staat niet in de OneDrive-map.');
     const huidig = opgehaald.tekst || new TextDecoder().decode(opgehaald.bytes);
     /* Verdachte klok: niet terugzetten. Anders komt er een backup met een datum in de
        toekomst en ruimt de app de echte backups op. */
@@ -6278,15 +6279,15 @@ async function terugzetten(tekst, voorBewaren) {
          sinds het vorige terugzetten niets veranderde: zet je meteen nog een backup
          terug, dan blijft de stand van vóór de eerste poging bewaard en gaat
          Ongedaan maken daarheen. */
-      if (nuGelezen.ok) await dagbackup(map, huidig);
+      if (nuGelezen.ok) await dagbackup(appMap, huidig);
       /* Alleen eigen wijzigingen tellen: wat de app zelf schrijft (opruimen) of de
          ander deed, niet. Na een herstart is er geen vorige: dan bewaren. */
       const v = terugzetten.vorige;
       if (!(v && Date.now() - v.tijd < 3600 * 1000 && v.eigen === eigenTeller)) {
-        if (!(await OPSLAG.vervangen(map, VOOR_TERUGZETTEN, huidig))) return fout('De huidige stand kon niet worden bewaard; er is niets teruggezet.');
+        if (!(await OPSLAG.vervangen(appMap, VOOR_TERUGZETTEN, huidig))) return fout('De huidige stand kon niet worden bewaard; er is niets teruggezet.');
       }
     }
-    const res = await OPSLAG.schrijven(map, opgehaald.item.id, opgehaald.item.eTag, tekst);
+    const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, tekst);
     if (res.botsing) return fout('Het bestand is net gewijzigd. Probeer het opnieuw.');
     if (res.fout) return fout('Terugzetten niet gelukt (code ' + res.fout + ').');
     kopie = nieuweKopie(tekst, res.item);
