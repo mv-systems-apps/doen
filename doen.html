@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gb2FmwPk6Lz/bTMMFIZJ02sUkADhCVUhr9Rq64m9lRQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zgZ4E84pjjo7OYTFubmUTcwudAH2fAGeWOA4RLkj3Qg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#334E68">
@@ -32,7 +32,7 @@
   <div class="stap"><button type="button" id="b4">4. 412 controleren</button><div class="uit" id="u4"></div></div>
   <div class="stap"><button type="button" id="b5">5. Vernieuwen zonder vragen</button><div class="uit" id="u5"></div></div>
   <div class="stap"><button type="button" class="tweede" id="b6">Afmelden</button><div class="uit" id="u6"></div></div>
-  <div class="stempel" id="app-version-stamp">Versie 1352909-002</div>
+  <div class="stempel" id="app-version-stamp">Versie 1352909-003</div>
 </main>
 <script>
 'use strict';
@@ -203,9 +203,18 @@ async function schrijvenLezen() {
      dan het item zonder $select, en anders de inhoud rechtstreeks (/content). De weg die werkte staat in het resultaat. */
   const lees = async (pad) => { const r = await graph(pad); if (!r.ok) throw new Error('item lezen: ' + await foutTekst(r)); return r.json(); };
   const pad = '/me/drive/items/' + encodeURIComponent(item.id);
-  let weg = 'op id, met $select';
-  let j = await lees(pad + '?$select=id,eTag,size,lastModifiedDateTime,@microsoft.graph.downloadUrl');
-  if (!j['@microsoft.graph.downloadUrl']) { weg = 'op id, zonder $select'; j = await lees(pad); }
+  const SEL = '?$select=id,eTag,size,lastModifiedDateTime,@microsoft.graph.downloadUrl';
+  const drive = item.parentReference && item.parentReference.driveId;
+  /* Eerst precies zoals thuis (/drives/{drive}/items/{id} met $select), dan /me/drive met $select; welke de link
+     geeft, staat in het resultaat. */
+  const viaDrives = drive ? await lees('/drives/' + encodeURIComponent(drive) + '/items/' + encodeURIComponent(item.id) + SEL) : null;
+  const viaMe = await lees(pad + SEL);
+  const heeft = (x) => !!(x && x['@microsoft.graph.downloadUrl']);
+  const proef = '\nLink met $select via /drives: ' + (drive ? (heeft(viaDrives) ? 'ja' : 'nee') : 'geen drive-id') + '\nLink met $select via /me/drive: ' + (heeft(viaMe) ? 'ja' : 'nee');
+  let weg, j;
+  if (heeft(viaDrives)) { weg = 'via /drives, met $select'; j = viaDrives; }
+  else if (heeft(viaMe)) { weg = 'via /me/drive, met $select'; j = viaMe; }
+  else { weg = 'op id, zonder $select'; j = await lees(pad); }
   const dl = j['@microsoft.graph.downloadUrl'];
   let inh;
   if (dl && /^https:\/\//.test(dl)) inh = await metGrens(dl, { cache: 'no-store' });
@@ -214,7 +223,7 @@ async function schrijvenLezen() {
   const tekst = await inh.text();
   const zelfde = tekst === inhoud;
   await kvSet('etag', j.eTag);
-  toon('u3', (zelfde ? 'Gelukt.' : 'Geschreven, maar de gelezen inhoud is anders.') + '\neTag: ' + j.eTag + '\nGrootte: ' + j.size + ' bytes\nZelfde eTag als bij schrijven: ' + (item.eTag === j.eTag ? 'ja' : 'nee') + '\nGelezen: ' + weg, zelfde ? 'goed' : 'fout');
+  toon('u3', (zelfde ? 'Gelukt.' : 'Geschreven, maar de gelezen inhoud is anders.') + '\neTag: ' + j.eTag + '\nGrootte: ' + j.size + ' bytes\nZelfde eTag als bij schrijven: ' + (item.eTag === j.eTag ? 'ja' : 'nee') + '\nGelezen: ' + weg + proef, zelfde ? 'goed' : 'fout');
 }
 
 async function controle412() {
