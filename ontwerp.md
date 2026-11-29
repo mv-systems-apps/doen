@@ -31,7 +31,7 @@ Voorbeelden en testdata gebruiken verzonnen namen (de repo is openbaar).
 | **Lijst** | Een blok binnen één context, op volgorde (zoals afdelingen in een winkel). Optioneel per item. |
 | **Zonder lijst** | Items in een context zonder lijst (zoals "Afdeling?"). |
 | **Zonder context** | Items die (nog) nergens bij horen. In het centrale bestand; in elke context bovenaan als inklapbaar blok (besloten 29 nov). |
-| **Afgevinkt** | De "winkelmand" van een context: afgevinkte acties, in het contextbestand (dus op alle apparaten gelijk). Eén platte lijst, geen subkoppen (besloten 29 nov). |
+| **Afgerond** | De "winkelmand" van een context: afgevinkte acties, in het contextbestand (dus op alle apparaten gelijk). Eén platte lijst, geen subkoppen (besloten 29 nov). |
 | **Gedaan** | Logboek van afgeronde acties (als in thuis), per context. |
 
 ## 3. Bestanden
@@ -72,7 +72,7 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
 |---|---|
 | `context` (centraal) | `naam`, `notitie`, `link`, `kleur` (sleutel uit de vaste reeks), `fav` (volgnummer bij een favoriet; weg = Overige) |
 | `lijst` (in context) | `id`, `naam` (volgorde = de lijst) |
-| `item` | `naam`; `soort` (`actie`, `notitie`; zonder = actie); `lijst` (lijst-id; weg = zonder lijst); `notitie`; `link` (alleen https); `datum`, `herhaal`, `maanddag`, `klaar` (als thuis-acties); `vast`, `ster` ("1"); `op` (aangemaakt), `opu` (UTC); `af` (UTC-tijdstip afgevinkt: staat in Afgevinkt); `van` (bij een afgevinkte kopie: id van de herhalende actie) |
+| `item` | `naam`; `soort` (`actie`, `notitie`; zonder = actie); `lijst` (lijst-id; weg = zonder lijst); `notitie`; `link` (alleen https); `datum`, `herhaal`, `maanddag`, `klaar` (als thuis-acties); `vast`, `ster` ("1"); `op` (aangemaakt), `opu` (UTC); `af` (UTC-tijdstip afgevinkt: staat in Afgerond); `van` (bij een afgevinkte kopie: id van de herhalende actie) |
 | `gedaan` | `naam`, `tijd`, `gewijzigd` (als thuis `historie`) |
 | `instellingen` (centraal) | `gedaan` (aantal), `afgerond` (bewaartijd), later meer |
 
@@ -137,7 +137,7 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
 - Aanmaken: eerst het bestand (`conflictBehavior=fail`), dan de regel in `doen.json`.
 - Verwijderen (besloten 29 nov): ook met items erin. Vraag "Huis verwijderen? 12 items gaan naar Zonder context."
   (een lege context zonder vraag). Open acties en notities gaan naar Zonder context in `doen.json`; hun lijst vervalt,
-  de rest (datum, notitie, vast, ster) blijft. Afgevinkt en Gedaan gaan mee met het contextbestand naar de
+  de rest (datum, notitie, vast, ster) blijft. Afgerond en Gedaan gaan mee met het contextbestand naar de
   prullenbak van OneDrive. Volgorde als bij verplaatsen: eerst de items in `doen.json` schrijven, dan het
   contextbestand weg (halverwege mis = hooguit even dubbel, nooit nergens). 6 s Ongedaan maken zet context, lijsten en
   items terug. Verwijderd op een ander apparaat terwijl hier nog handelingen wachten: niets versturen, melding met
@@ -172,10 +172,10 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
 - Bovenaan de filterrij van thuis: Alles · Nu · Later · Ooit · Herhaal (kleuren, iconen, aantallen; de aantallen tellen
   alleen open acties, ook bij Alles, zodat ze kloppen met "2 van 10"). Alles toont
   alle items per lijst. Een ander filter laat de lijstblokken staan, maar toont daarin alleen de acties die passen;
-  lege blokken verdwijnen. Notities alleen bij Alles (ze hebben geen datum). Afgevinkt blijft ook in een filter staan,
+  lege blokken verdwijnen. Notities alleen bij Alles (ze hebben geen datum). Afgerond blijft ook in een filter staan,
   met alleen de afgevinkte acties die bij dat filter horen (ze houden hun datum); zo klopt het met "2 van 10" (besloten 29 nov). Vastgezet bovenaan (inklapbaar blok),
   ster bovenaan in zijn blok, te laat met rode datum.
-- Daaronder een compacte regel (besloten 29 nov): links grijs "2 van 10": open acties van alle acties (open plus Afgevinkt), dus andersom dan Boodschappen in thuis;
+- Daaronder een compacte regel (besloten 29 nov): links grijs "2 van 10": open acties van alle acties (open plus Afgerond), dus andersom dan Boodschappen in thuis;
   notities tellen niet; in een filter alleen wat bij dat filter hoort; geen voortgangsbalk, rechts de klapknop (alles dicht /
   standaard). Geen contextnaam: die staat al in de kop van de app. De kop: contextnaam met pijltje omlaag, tikbaar
   (opent Contexten), rechts het wolkje.
@@ -184,11 +184,11 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   apparaat. Koppelen aan deze context: vegen naar links → paneel met "Naar Huis", of in het bewerkscherm. De
   filters gelden ook voor dit blok. Een nieuw item komt altijd in de gekozen context.
 - Dan "Zonder lijst" (alleen als er items zonder lijst zijn), dan de lijsten op volgorde, elk inklapbaar met het
-  aantal; dan **Afgevinkt** (de mand), inklapbaar.
-- Afgevinkt (besloten 29 nov):
-  - Afvinken: 1,5 s grijs op zijn plek (mis-tik terugzetten), dan naar Afgevinkt. Eén platte lijst voor deze context,
+  aantal; dan **Afgerond** (de mand), inklapbaar.
+- Afgerond (besloten 29 nov):
+  - Afvinken: 1,5 s grijs op zijn plek (mis-tik terugzetten), dan naar Afgerond. Eén platte lijst voor deze context,
     zonder subkoppen per lijst (je werkt alleen in de gekozen context); het laatst afgevinkte bovenaan.
-  - Herhalende actie: de actie zelf schuift door naar de volgende keer; in Afgevinkt komt een losse afgeronde actie
+  - Herhalende actie: de actie zelf schuift door naar de volgende keer; in Afgerond komt een losse afgeronde actie
     (kopie zonder herhalen, veld `van` = id van de herhalende). Een tik op zo'n kopie: zolang de herhalende actie
     sindsdien niet nog eens is afgerond, gaat die terug naar die keer en verdwijnt de kopie; anders wordt de kopie
     een gewone open actie.
@@ -198,10 +198,11 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   - Notities kunnen niet afgevinkt worden.
   - Leegmaken: knop in de kop (mandje met kruis), 6 s Ongedaan maken; de acties verdwijnen uit de context, Gedaan
     houdt van elke afronding een regel. Vangnet: wat langer dan de bewaartijd "Afgerond" (standaard 3 maanden) in
-    Afgevinkt ligt, ruimt de app op.
-  - Gedaan (logboek van alle afrondingen, ook herhalende) per context, te openen vanuit de kop van Afgevinkt.
-  - Zoeken met `/` vindt ook afgevinkte acties in andere contexten (grijs "afgevinkt").
-  - Het aparte blok "Afgerond" van thuis vervalt: Afgevinkt is dat blok.
+    Afgerond ligt, ruimt de app op.
+  - Gedaan (logboek van alle afrondingen, ook herhalende) per context, te openen vanuit de kop van Afgerond.
+  - Zoeken met `/` vindt ook afgevinkte acties in andere contexten (grijs "afgerond").
+  - Naam (besloten 29 nov): **Afgerond**, niet "Afgerond": hetzelfde woord als het blok in thuis en de bewaartijd in
+    Instellingen. Het aparte blok "Afgerond" van thuis vervalt: dit is dat blok.
 - Notitie (besloten 29 nov): op de plek van het rondje een blaadje-icoon (28 px, namen blijven uitgelijnd); een tik op het
   blaadje opent het leesvenster, een tik op de naam het bewerkscherm; naar rechts vegen doet niets (de rij schuift niet);
   naar links vegen en lang indrukken openen het leesvenster.
@@ -305,7 +306,7 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   tot ze nodig zijn (zoeken met `/`: ingelezen bij de eerste `/`, losgelaten na het zoeken).
 - Kopie per bestand apart opslaan (in thuis wordt de hele kopie geschreven).
 - Lijstregels hergebruiken op `recordSleutel`; `content-visibility:auto`; lange lijsten per 50 met "Toon meer (nog n)",
-  als thuis: lijstblokken, Afgevinkt, Zonder context, zoeken (ook met `/`) en Gedaan; een ingeklapt blok wordt niet
+  als thuis: lijstblokken, Afgerond, Zonder context, zoeken (ook met `/`) en Gedaan; een ingeklapt blok wordt niet
   opgebouwd; een net toegevoegd item staat er altijd bij; ander filter, scherm of zoekterm begint weer bij 50.
 - Zoeken op vooraf genormaliseerde naam, één keer per toets.
 - Meten met `test-prestaties.py`: 10 contexten, 2000 items in één context, 4× tragere processor.
@@ -333,7 +334,7 @@ Overgenomen en aangepast uit thuis:
 2. ~~Filters~~ — besloten: alleen binnen de gekozen context, geen tellers in Contexten.
 3. ~~Zoeken~~ — besloten: in de context; met `/` in alle contexten.
 4. ~~Verplaatsen zonder kopie~~ — besloten: offline niet, met melding.
-5. ~~Afgevinkt~~ — besloten: per context, platte lijst, herhalende als losse kopie, leegmaken met de hand plus vangnet.
+5. ~~Afgerond~~ — besloten: per context, platte lijst, herhalende als losse kopie, leegmaken met de hand plus vangnet.
 6. ~~Map en scope~~ — besloten: app-map, `Files.ReadWrite.AppFolder`.
 7. ~~Botsingen~~ — besloten: melding bij tekst, de rest stil met logboek.
 8. ~~Notitie maken~~ — besloten: twee regels boven de balk; + en Enter = actie.
@@ -385,9 +386,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    wisselen (kopie meteen; zonder kopie "Laden…"; offline niet, met melding; mislukt = terug), bewerken in een paneel
    (naam, 8 kleuren, notitie, link; ster = favoriet, besloten 29 nov: A), kop in de kleur van de context, accent
    leisteen. Doen toont de gekozen context; een contextbestand gebruikt de bewaartijden van doen.json.
-8. **Lijsten:** filters, "2 van 10", Zonder context, Zonder lijst, lijstblokken, volgorde, Afgevinkt (ook in filters),
+8. **Lijsten:** filters, "2 van 10", Zonder context, Zonder lijst, lijstblokken, volgorde, Afgerond (ook in filters),
    notities, per 50.
-9. **Bewerkscherm:** Context- en Lijst-veld, omzetten actie/notitie, herhalende kopie in Afgevinkt en terugdraaien.
+9. **Bewerkscherm:** Context- en Lijst-veld, omzetten actie/notitie, herhalende kopie in Afgerond en terugdraaien.
 10. **Verplaatsen en verwijderen:** ontvang/vertrek, dubbele id rechtzetten, context verwijderen naar Zonder context.
 11. **Zoeken:** in de context, `#`, en `/` over alle contexten.
 12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
