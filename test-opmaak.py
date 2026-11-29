@@ -247,13 +247,16 @@ async def main():
         check('lokale backup aan: de keuzes eronder staan in beeld', r == 'true,true', r)
         # Volgorde-knop aan (29 nov): witte rondjes op het accent (Lijsten en Contexten).
         r = await pg.evaluate('''async () => {
-          handelen([{ actie: 'nieuw', soort: 'context', id: 'cv001', velden: { naam: 'Huis' } }]);
+          handelen([{ actie: 'nieuw', soort: 'context', id: 'cv001', velden: { naam: 'Vereniging' } }]);
           const m = leegModel(); m.context = { naam: 'Huis' }; modellen.set('cv001', m); kopieen.set('cv001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); gekozen = 'cv001'; afgeleid();
-          toonScherm('doen'); doen.volgorde = true; tekenDoen();
+          pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin' } }); pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv002', velden: { naam: 'Klussen' } });
+          toonScherm('contexten'); contextOpenen('cv001'); if (!document.getElementById('lijstVolgorde')) return 'GEEN ' + [cs.id, document.getElementById('ctxScherm').hidden, document.getElementById('ctxScherm').textContent.slice(0, 200), deel.el && deel.el.id].join('/'); document.getElementById('lijstVolgorde').click();
           const k = document.getElementById('lijstVolgorde'), uit = [k.getAttribute('aria-pressed'), getComputedStyle(k).backgroundColor, getComputedStyle(k.querySelector('svg')).fill].join('|');
-          doen.volgorde = false; gekozen = ''; modellen.delete('cv001'); kopieen.delete('cv001'); afgeleid(); tekenDoen();
-          return uit; }''')
-        check('volgorde-knop aan: witte rondjes op het accent', r == 'true|rgb(51, 78, 104)|rgb(255, 255, 255)', r)
+          contextSluiten(); toonScherm('contexten');
+          const bk = document.querySelector('#contextLijst .ctxrij .bolknop').getBoundingClientRect();
+          gekozen = ''; modellen.delete('cv001'); kopieen.delete('cv001'); afgeleid(); toonScherm('doen');
+          return uit + '|' + Math.round(bk.width) + 'x' + Math.round(bk.height); }''')
+        check('volgorde-knop aan (contextscherm): witte rondjes op het accent; bolletje in Contexten 44 x 44', r == 'true|rgb(51, 78, 104)|rgb(255, 255, 255)|44x44', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

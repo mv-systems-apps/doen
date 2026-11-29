@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ijRIa7Lk/lmrH9VNsOhomQvNaSnnJ3juzQd3QNwuUO4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bDAYN+h8mR4mIIfOay3Z3zzoa68UpXU15C2X3BSM9Aw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -281,11 +281,12 @@
   .item .nieuw{padding:1px 7px;background:#DDF1F2;color:#0A6570;font-size:17px;font-weight:600}
   .rondje,.blaadje{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
   /* Stap 8: de regel onder de filters (2 van 10, Volgorde, alles klappen), Zonder context grijs, Afgerond. */
-  .doenregel{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-4px 0 4px;padding:0 2px 0 4px}
-  .doenregel .voortgang{font-size:17px;color:var(--grijs)}
-  .doenregel .doenknoppen{display:flex;gap:4px}
-  .doenregel .icoonknop{background:transparent}
-  .doenregel .volgorde[aria-pressed="true"]{background:var(--accent)}
+  /* Alles klappen op de eerste kop (9 puntjes) en een tweede knop ernaast (Afgerond: leegmaken). */
+  .kopbalk .alleskl{width:36px;height:36px;background:rgba(51,78,104,.10)}
+  .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
+  /* Contexten (29 nov): het bolletje is de knop om te kiezen (44 x 44); de rest van de regel opent het contextscherm. */
+  .ctxrij .bolknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;margin:-4px 0 -4px -6px;background:#EEF1F5;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
+  .ctxrij .naar{flex-shrink:0;display:flex;align-items:center}
   .kopbalk.grijs{background:#EDEFF2}
   .kopbalk.grijs .kopnaam{color:#5A6472}
   .lijst .leeg{padding:16px 14px;text-align:left;font-size:18px;color:var(--grijs)}
@@ -321,7 +322,6 @@
   .ctxrij:first-child{border-top:0}
   .ctxrij .bol{width:18px;height:18px;border-radius:50%;flex-shrink:0}
   .kiesveld .bol,#keuze .optie .bol{width:16px;height:16px;border-radius:50%;flex-shrink:0}
-  #keuze .optie .bol.leeg{border:2px solid var(--veldrand);box-sizing:border-box}
   /* Lijstkop: de naam is een eigen knop (actief maken); actief: streep en stip in de kleur van de context (29 nov). */
   .lijstkop .lijstnaam{flex:0 1 auto;min-width:0;min-height:36px;margin:0;margin-right:auto;border:0;padding:0;background:transparent;display:flex;align-items:center;gap:8px;font:inherit;font-size:18px;font-weight:700;color:var(--accent);text-align:left;overflow-wrap:anywhere}
   .lijstkop.aan{box-shadow:inset 5px 0 0 var(--kop);background:color-mix(in srgb, var(--kop) 14%, #FFFFFF)}
@@ -467,6 +467,7 @@
   <section class="scherm" id="deel" hidden>
     <div id="actieScherm" hidden></div>
     <div id="gedaanScherm" hidden></div>
+    <div id="ctxScherm" hidden></div>
     <div id="backupScherm" hidden></div>
   </section>
   <section class="scherm" id="scherm-contexten" aria-labelledby="tab-contexten" hidden>
@@ -534,7 +535,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-013</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-014</div>
   </section>
 </main>
 
@@ -2071,6 +2072,7 @@ function toonScherm(naam) {
 }
 function tabWisselen(vorig, naam) {
   actieDicht();
+  if (cs.id) contextSluiten();
   /* Een ander tabblad dan Doen: terug gaat naar Doen. */
   if (naam === 'doen') { laagDicht(tabLaag); tabLaag = null; }
   else if (!tabLaag) tabLaag = laagOpen(() => { tabLaag = null; toonScherm('doen'); return true; });
@@ -4335,6 +4337,7 @@ function tekenAlles() {
   /* Met een deelscherm open alleen dat bijwerken; het tabblad eronder tekent bij sluiten. */
   if (bd.id) actieBijwerken();
   if (logStand.open) tekenLog();
+  if (cs.id && !$('keuze') && !ctx.sleept) tekenContextScherm();
   if (!deel.el) tekenTab();
 }
 function tekenTab() {
@@ -4452,14 +4455,13 @@ function contextRij(c, o) {
   r.className = 'ctxrij' + (o.huidig ? ' huidig' : '');
   r.dataset.id = c.id;
   if (o.huidig) r.style.setProperty('--streep', kleurVan(c));
+  /* Het bolletje kiest (één tik, naar Lijsten); de naam opent het contextscherm (29 nov, zoals een winkel in Thuis). */
   r.innerHTML = (o.greep ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '') +
-    '<span class="bol" aria-hidden="true"></span><span class="nm"></span><button class="icoonknop bewerk" type="button">' + POTLOOD + '</button>';
+    '<button class="bolknop" type="button"><span class="bol" aria-hidden="true"></span></button><span class="nm"></span>' + (o.greep ? '' : '<span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
   r.querySelector('.bol').style.background = kleurVan(c);
+  r.querySelector('.bolknop').setAttribute('aria-label', c.naam + (o.huidig ? ' (gekozen)' : ' kiezen'));
   r.querySelector('.nm').textContent = c.naam;
-  r.querySelector('.bewerk').setAttribute('aria-label', c.naam + ' bewerken');
-  if (o.greep) r.querySelector('.bewerk').remove();
-  r.setAttribute('role', 'button'); r.tabIndex = 0;
-  r.setAttribute('aria-label', c.naam + (o.huidig ? ', gekozen' : ''));
+  if (!o.greep) { r.setAttribute('role', 'button'); r.tabIndex = 0; r.setAttribute('aria-label', c.naam + ' openen'); }
   return r;
 }
 function ctxBlok(doel, titel, aantal, lijst, o) {
@@ -4520,14 +4522,48 @@ function tekenContexten() {
 }
 $('contextLijst').addEventListener('click', (e) => {
   const r = e.target.closest('.ctxrij');
-  if (!r || !r.dataset.id || e.target.closest('.greep')) return;
-  if (e.target.closest('.bewerk')) contextBewerken(r.dataset.id);
-  else if (!ctx.volgorde) kiesContext(r.dataset.id);
+  if (!r || !r.dataset.id || e.target.closest('.greep') || ctx.volgorde) return;
+  if (e.target.closest('.bolknop')) kiesContext(r.dataset.id);
+  else contextOpenen(r.dataset.id);
 });
 $('contextLijst').addEventListener('keydown', (e) => {
   const r = e.target.closest && e.target.closest('.ctxrij');
-  if (r && r === e.target && (e.key === 'Enter' || e.key === ' ') && r.dataset.id) { e.preventDefault(); if (!ctx.volgorde) kiesContext(r.dataset.id); }
+  if (r && r === e.target && (e.key === 'Enter' || e.key === ' ') && r.dataset.id) { e.preventDefault(); if (!ctx.volgorde) contextOpenen(r.dataset.id); }
 });
+/* Het contextscherm (29 nov): kop met terug, naam, ster en potlood; daaronder de lijsten van deze context. */
+const cs = { id: '', laag: null, volgorde: false };
+function contextOpenen(id) {
+  if (!model || !model.contexten.get(id)) return;
+  cs.id = id; cs.volgorde = false;
+  deelOpen($('ctxScherm'), '');
+  cs.laag = laagOpen(() => { cs.laag = null; contextSluiten(); return true; });
+  tekenContextScherm();
+  /* Nog geen kopie hier: ophalen (offline: zeggen). */
+  if (!(kopieVan(id) && modelVan(id)) && navigator.onLine) kopieHalen(id).then(() => { if (cs.id === id) tekenContextScherm(); });
+}
+function contextSluiten() {
+  if (!cs.id) return;
+  laagDicht(cs.laag); cs.laag = null; cs.id = '';
+  sluitKeuze();
+  deelDicht();
+}
+function tekenContextScherm() {
+  if (!cs.id) return;
+  const c = model && model.contexten.get(cs.id);
+  if (!c) { contextSluiten(); return; }
+  const doel = $('ctxScherm');
+  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar contexten">' + PIJL_TERUG + '</button><h2></h2>' +
+    '<button class="icoonknop ster" type="button"></button><button class="icoonknop bewerk" type="button" aria-label="Context bewerken">' + POTLOOD + '</button></div><div class="ctxinhoud"></div>';
+  doel.querySelector('h2').textContent = c.naam;
+  const aan = !!favNr(c), ster = doel.querySelector('.ster');
+  ster.innerHTML = STER_GEEL(aan); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', 'Favoriet');
+  ster.addEventListener('click', () => { favorietWisselen(cs.id); tekenContextScherm(); });
+  doel.querySelector('.terug').addEventListener('click', contextSluiten);
+  doel.querySelector('.bewerk').addEventListener('click', () => contextBewerken(cs.id));
+  const inhoud = doel.querySelector('.ctxinhoud');
+  if (!(kopieVan(cs.id) && modelVan(cs.id))) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = navigator.onLine ? 'Laden…' : 'Niet beschikbaar zonder verbinding'; inhoud.appendChild(p); return; }
+  tekenLijstBeheer(inhoud, cs.id, cs.volgorde, () => { cs.volgorde = !cs.volgorde; tekenContextScherm(); });
+}
 $('contextTekst').addEventListener('input', tekenContexten);
 $('contextTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); contextToevoegen(); } });
 $('contextPlus').addEventListener('click', contextToevoegen);
@@ -4599,7 +4635,7 @@ function contextBewerken(id) {
   for (const el of [naamEl, linkEl]) el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
   k.querySelector('#ctxOpslaan').addEventListener('click', () => {
     st.naam = naamEl.value; st.notitie = notEl.value; st.link = linkEl.value;
-    if (contextOpslaan(id, st)) sluitKeuze();
+    if (contextOpslaan(id, st)) { sluitKeuze(); if (cs.id) tekenContextScherm(); }
   });
   k.querySelector('#ctxWeg').addEventListener('click', () => { sluitKeuze(); contextVerwijderen(id); });
   keuzeTonen(k);
@@ -4737,7 +4773,7 @@ function slepenAan(lijstEl, klaar) {
 /* Groepen: te laat, deze week, later, zonder periode; vroegste eerst. Afvinken:
    het rondje vult zich en de actie blijft 1,5 s grijs staan (terugtikken = niets gebeurd); daarna schuift een
    herhalende actie door naar de volgende keer en gaat een gewone naar "Afgerond". */
-const doen = { dicht: new Set(['afgerond']), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', max: new Map(), volgorde: false };
+const doen = { dicht: new Set(['afgerond']), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', max: new Map() };
 /* Filters in Doen: icoon en aantal, een eigen kleur per filter, van warm (nu) naar koel (later).
    Nu: kalender met één rij (deze week); Later: kalender met een pijl; Ooit: kalender met een streep (geen periode);
    Herhaal: de herhaalpijlen; Alles: een lijst. */
@@ -4886,7 +4922,7 @@ function lijstActiefWisselen(id) {
   tekenDoen();
 }
 /* De kop van een lijst: een tik op de naam maakt hem actief (of niet meer); de rest van de kop klapt in en uit. */
-function lijstKop(titel, tal, open, klik, lijstId) {
+function lijstKop(titel, tal, open, klik, lijstId, extra) {
   const a = actieveLijst(), aan = !!a && a.id === lijstId;
   const kop = document.createElement('div');
   kop.className = 'kopbalk klapbaar lijstkop' + (aan ? ' aan' : '');
@@ -4898,8 +4934,10 @@ function lijstKop(titel, tal, open, klik, lijstId) {
   nm.append(titel);
   nm.addEventListener('click', () => lijstActiefWisselen(lijstId));
   const t = document.createElement('span'); t.className = 'tal'; t.textContent = tal;
-  kop.append(nm, t, klapPijl('klappijl', titel, open));
-  kop.addEventListener('click', (e) => { if (!nm.contains(e.target)) klik(); });
+  kop.append(nm, t);
+  if (extra) kop.appendChild(extra);
+  kop.appendChild(klapPijl('klappijl', titel, open));
+  kop.addEventListener('click', (e) => { if (!nm.contains(e.target) && !(extra && extra.contains(e.target))) klik(); });
   if (!open) kop.style.borderBottom = '1px solid var(--lijn)';
   return kop;
 }
@@ -4912,7 +4950,7 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   const open = !titel || zoekend || !doen.dicht.has(sleutel);
   const klik = () => { if (doen.dicht.has(sleutel)) doen.dicht.delete(sleutel); else doen.dicht.add(sleutel); keuzeBewaren('doenDicht'); tekenDoen(); };
   const tal = String(o.tal !== undefined ? o.tal : rijen.length);
-  const kop = !titel ? null : o.lijstId ? lijstKop(titel, tal, open, klik, o.lijstId) : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open, knop: o.knop, klik })
+  const kop = !titel ? null : o.lijstId ? lijstKop(titel, tal, open, klik, o.lijstId, o.alles) : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open, knop: o.alles, klik }) : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open, knop: o.knop, klik })
     : klapKop(titel, tal, open, klik, { klasse: o.kopKlasse || '' });
   if (kop) sec.appendChild(alsKop(kop));
   if (open) {
@@ -4925,52 +4963,49 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   doel.appendChild(sec);
   return sec;
 }
-/* De regel onder de filters: links grijs "2 van 10" (open acties van alle acties in dit filter, notities tellen niet),
-   rechts Volgorde (lijsten) en de klapknop (alles dicht / de standaard). */
-function doenRegel(doel, open, totaal, sleutels) {
-  const r = document.createElement('div'); r.className = 'doenregel';
-  const t = document.createElement('span'); t.className = 'voortgang'; t.textContent = totaal ? open + ' van ' + totaal : '';
-  r.appendChild(t);
-  const knoppen = document.createElement('span'); knoppen.className = 'doenknoppen';
-  if (gekozen) {
-    const v = document.createElement('button'); v.type = 'button'; v.className = 'icoonknop klein volgorde'; v.id = 'lijstVolgorde';
-    v.setAttribute('aria-pressed', String(doen.volgorde)); v.setAttribute('aria-label', 'Volgorde van de lijsten'); v.innerHTML = GREEP;
-    v.addEventListener('click', () => { doen.volgorde = !doen.volgorde; tekenDoen(); });
-    knoppen.appendChild(v);
-  }
-  const alleDicht = sleutels.length && sleutels.every((x) => doen.dicht.has(x));
-  /* In de Volgorde-stand (geen blokken) geen klapknop. */
-  if (!sleutels.length) { r.appendChild(knoppen); doel.appendChild(r); return; }
-  const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein'; k.id = 'allesKlappen';
+/* Alles in- en uitklappen (29 nov): een knop met 9 puntjes op de eerste kop. */
+const NEGEN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#334E68" aria-hidden="true"><circle cx="6" cy="6" r="1.8"></circle><circle cx="12" cy="6" r="1.8"></circle><circle cx="18" cy="6" r="1.8"></circle><circle cx="6" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="18" cy="12" r="1.8"></circle><circle cx="6" cy="18" r="1.8"></circle><circle cx="12" cy="18" r="1.8"></circle><circle cx="18" cy="18" r="1.8"></circle></svg>';
+function allesKlapKnop(sleutels) {
+  const alleDicht = sleutels.every((x) => doen.dicht.has(x));
+  const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein alleskl'; k.id = 'allesKlappen';
   k.setAttribute('aria-label', alleDicht ? 'Alles openklappen' : 'Alles dichtklappen');
-  k.innerHTML = KLAPPIJL(!alleDicht); // de stand: open wijst omlaag
-  k.addEventListener('click', () => { if (alleDicht) doen.dicht.clear(); else for (const x of sleutels) doen.dicht.add(x); keuzeBewaren('doenDicht'); tekenDoen(); });
-  knoppen.appendChild(k);
-  r.appendChild(knoppen);
-  doel.appendChild(r);
+  k.innerHTML = NEGEN;
+  k.addEventListener('click', () => { if (alleDicht) for (const x of sleutels) doen.dicht.delete(x); else for (const x of sleutels) doen.dicht.add(x); keuzeBewaren('doenDicht'); tekenDoen(); });
+  return k;
 }
-/* Volgorde van de lijsten (stap 8): grepen om te verslepen, potlood voor naam en verwijderen (besloten 29 nov: A). */
-function tekenLijstVolgorde(doel) {
-  const m = hm();
+/* De lijsten van een context beheren (29 nov, in het contextscherm, zoals de afdelingen van een winkel in Thuis):
+   Volgorde-knop in de kop (aan: grepen om te verslepen), per lijst een potlood (naam, verwijderen). */
+function tekenLijstBeheer(doel, b, volgorde, wissel) {
+  const m = modelVan(b);
   const sec = document.createElement('section'); sec.className = 'blok';
-  const kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.className = 'kopnaam'; h.textContent = 'Lijsten'; kop.appendChild(h);
+  const kop = document.createElement('div'); kop.className = 'kopbalk';
+  const h = document.createElement('h3'); h.className = 'kopnaam'; h.textContent = 'Lijsten';
+  const tal = document.createElement('span'); tal.className = 'tal'; tal.textContent = String(m.lijsten.size);
+  kop.append(h, tal);
+  if (m.lijsten.size > 1) {
+    const v = document.createElement('button'); v.type = 'button'; v.className = 'icoonknop volgorde'; v.id = 'lijstVolgorde';
+    v.setAttribute('aria-pressed', String(volgorde)); v.setAttribute('aria-label', 'Volgorde van de lijsten'); v.innerHTML = GREEP;
+    v.addEventListener('click', wissel);
+    kop.appendChild(v);
+  }
   sec.appendChild(kop);
   const k = document.createElement('div'); k.className = 'kaart';
   for (const l of m.lijsten.values()) {
     const r = document.createElement('div'); r.className = 'ctxrij'; r.dataset.id = l.id;
-    r.innerHTML = '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span><span class="nm"></span><button class="icoonknop bewerk" type="button">' + POTLOOD + '</button>';
+    r.innerHTML = (volgorde ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '') + '<span class="nm"></span><button class="icoonknop bewerk" type="button">' + POTLOOD + '</button>';
     r.querySelector('.nm').textContent = l.naam;
     r.querySelector('.bewerk').setAttribute('aria-label', l.naam + ' bewerken');
-    r.querySelector('.bewerk').addEventListener('click', () => lijstBewerken(l.id));
+    r.querySelector('.bewerk').addEventListener('click', () => lijstBewerken(l.id, b));
     k.appendChild(r);
   }
   if (!m.lijsten.size) { const p = document.createElement('div'); p.className = 'leegregel'; p.textContent = 'Nog geen lijsten'; k.appendChild(p); }
-  slepenAan(k, (volgorde) => handelen([{ actie: 'volgorde', soort: 'lijst', b: gekozen, volgorde }]));
+  if (volgorde) slepenAan(k, (vg) => handelen([{ actie: 'volgorde', soort: 'lijst', b, volgorde: vg }]));
   sec.appendChild(k);
   doel.appendChild(sec);
 }
-function lijstBewerken(id) {
-  const m = hm(), l = m.lijsten.get(id);
+function lijstBewerken(id, b) {
+  if (b === undefined) b = gekozen;
+  const m = modelVan(b), l = m && m.lijsten.get(id);
   if (!l) return;
   sluitKeuze();
   const k = keuzePaneel('Lijst');
@@ -4985,23 +5020,24 @@ function lijstBewerken(id) {
     const nf = naamFout(naam, l.naam, Array.from(m.lijsten.values()).some((x) => x.id !== id && normNaam(x.naam) === nn), 'een lijst');
     if (nf) { foutMelding(nf, true); return; }
     foutWeg(); sluitKeuze();
-    if (naam !== l.naam) handelen([{ actie: 'zet', soort: 'lijst', b: gekozen, id, veld: 'naam', oud: l.naam, nieuw: naam }]);
+    if (naam !== l.naam) handelen([{ actie: 'zet', soort: 'lijst', b, id, veld: 'naam', oud: l.naam, nieuw: naam }]);
   });
-  k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); lijstVerwijderen(id); });
+  k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); lijstVerwijderen(id, b); });
   keuzeTonen(k);
 }
 /* Verwijderen: de items gaan naar Zonder lijst; 6 s Ongedaan maken zet de lijst (op zijn plek) en de items terug. */
-function lijstVerwijderen(id) {
-  const m = hm(), l = m.lijsten.get(id);
+function lijstVerwijderen(id, b) {
+  if (b === undefined) b = gekozen;
+  const m = modelVan(b), l = m && m.lijsten.get(id);
   if (!l) return;
   const volgorde = Array.from(m.lijsten.keys());
   const erin = Array.from(m.items.values()).filter((r) => r.lijst === id);
-  const hs = erin.map((r) => ({ actie: 'zet', soort: 'item', b: gekozen, id: r.id, veld: 'lijst', oud: id, nieuw: '' }));
-  hs.push({ actie: 'weg', soort: 'lijst', b: gekozen, id });
+  const hs = erin.map((r) => ({ actie: 'zet', soort: 'item', b, id: r.id, veld: 'lijst', oud: id, nieuw: '' }));
+  hs.push({ actie: 'weg', soort: 'lijst', b, id });
   handelen(hs);
   ongedaanMelding([{ vet: l.naam }, ' verwijderd' + (erin.length ? '; ' + telTekst(erin.length, 'item staat', 'items staan') + ' nu zonder lijst.' : '.')],
-    [{ actie: 'terug', soort: 'lijst', b: gekozen, id, record: recordNaarJson('lijst', l) }, { actie: 'volgorde', soort: 'lijst', b: gekozen, volgorde }]
-      .concat(erin.map((r) => ({ actie: 'zet', soort: 'item', b: gekozen, id: r.id, veld: 'lijst', oud: '', nieuw: id }))));
+    [{ actie: 'terug', soort: 'lijst', b, id, record: recordNaarJson('lijst', l) }, { actie: 'volgorde', soort: 'lijst', b, volgorde }]
+      .concat(erin.map((r) => ({ actie: 'zet', soort: 'item', b, id: r.id, veld: 'lijst', oud: '', nieuw: id }))));
 }
 /* Afgerond leegmaken (de mand): alles wat nu in Afgerond staat weg; Gedaan houdt van elke afronding een regel. */
 function afgerondLegen(lijst) {
@@ -5020,12 +5056,15 @@ function tekenDoen() {
   /* Niet aangemeld: meteen de knop (eerste start, ontwerp §12 stap 4). */
   if (!gekoppeld) {
     $('doenFilters').hidden = true;
+    $('balk-doen').hidden = true; // eerst aanmelden
     const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niet aangemeld';
     const k = document.createElement('button'); k.type = 'button'; k.className = 'knop'; k.id = 'btnAanmeldenDoen'; k.textContent = 'Aanmelden bij Microsoft';
     k.addEventListener('click', aanmelden);
     const w = document.createElement('div'); w.className = 'knoppen vol'; w.appendChild(k);
     doel.appendChild(p); doel.appendChild(w); return;
   }
+  /* De invoerbalk hoort bij Lijsten (29 nov: na het starten stond hij er niet, tot je van tabblad wisselde). */
+  $('balk-doen').hidden = false;
   /* Gekozen context zonder kopie op dit apparaat: eerst ophalen (ontwerp §4.4). */
   if (gekozen && !kopieVan(gekozen)) {
     $('doenFilters').hidden = true;
@@ -5053,8 +5092,6 @@ function tekenDoen() {
   /* Notities alleen bij Alles (ze hebben geen datum) en tijdens zoeken. */
   const notF = !actief || actief === 'alles' ? zichtN : [];
   const hier = hm();
-  /* Volgorde van de lijsten: alleen die (zonder items). */
-  if (doen.volgorde && gekozen && !z) { doenRegel(doel, 0, 0, []); tekenLijstVolgorde(doel); return; }
   const sleutels = [];
   const blokken = [];
   /* Vastgezet: in elk filter bovenaan (ook wat buiten het filter valt), en dan niet nog eens eronder. Zoeken binnen
@@ -5077,17 +5114,19 @@ function tekenDoen() {
       if (erin.length || (!z && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, blokVolgorde(erin, vandaag, actief), { lijstId: l.id }]);
     }
   } else if (rest.length) blokken.push(['zonder', '', blokVolgorde(rest, vandaag, actief)]);
-  const telOpen = openF.filter((a) => !a.vast).length + vast.filter((x) => x.soort !== 'notitie').length;
-  const totaal = telOpen + afgerond.length;
   for (const b of blokken) if (b[1]) sleutels.push(b[0]);
   if (afgerond.length) sleutels.push('afgerond');
-  doenRegel(doel, telOpen, totaal, sleutels);
-  for (const [sleutel, titel, rijen, o] of blokken) doenBlok(doel, sleutel, titel, rijen, vandaag, o);
+  /* Alles klappen op de eerste kop (niet tijdens zoeken: dan staat alles open). */
+  const alles = !z && sleutels.length ? allesKlapKnop(sleutels) : null;
+  let eerste = true;
+  for (const [sleutel, titel, rijen, o] of blokken) { doenBlok(doel, sleutel, titel, rijen, vandaag, Object.assign({}, o, eerste && titel && alles ? { alles } : {})); if (titel) eerste = false; }
   if (afgerond.length) {
     const leeg = document.createElement('button'); leeg.type = 'button'; leeg.className = 'icoonknop klein'; leeg.id = 'afgerondLegen';
     leeg.setAttribute('aria-label', 'Afgerond leegmaken'); leeg.innerHTML = MAND_WEG;
     leeg.addEventListener('click', () => afgerondLegen(afgerond));
-    doenBlok(doel, 'afgerond', 'Afgerond', afgerond.map((a) => [a, 'af']), vandaag, { knop: leeg }).id = 'afgerond';
+    let knop = leeg;
+    if (eerste && alles) { knop = document.createElement('span'); knop.className = 'kopknoppen'; knop.append(alles, leeg); }
+    doenBlok(doel, 'afgerond', 'Afgerond', afgerond.map((a) => [a, 'af']), vandaag, { knop }).id = 'afgerond';
   }
   if (!blokken.length && !afgerond.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : 'Nog niets'; doel.appendChild(p); }
   if (!z) logRij(doel, 'gedaan');
@@ -5165,7 +5204,7 @@ function actieToevoegen(soort) {
     if (!gekozen || lijstOpNaam(nn)) return;
     const id = nieuweId();
     handelen([{ actie: 'nieuw', soort: 'lijst', b: gekozen, id, velden: { naam } }]);
-    doen.dicht.delete('lijst:' + id); doen.volgorde = false;
+    doen.dicht.delete('lijst:' + id);
     if (doen.filter !== 'alles') doen.filter = 'alles';
     tekenDoen();
     oplichten($('doenLijst').querySelector('[data-blok="lijst:' + id + '"] .kopbalk'));
@@ -5424,7 +5463,7 @@ function contextVeldKiezen() {
   const bol = (c) => '<span class="bol" aria-hidden="true" style="background:' + kleurVan(c) + '"></span>';
   const optie = (c) => ({ id: c.id, naam: c.naam, actief: bd.context === c.id, icoon: bol(c) });
   const fav = favorieten(), rest = contextLijst().filter((c) => !favNr(c));
-  const secties = [{ opties: [{ id: '', naam: 'Geen', actief: !bd.context, icoon: '<span class="bol leeg" aria-hidden="true"></span>' }] }];
+  const secties = [{ opties: [{ id: '', naam: 'Geen', actief: !bd.context, icoon: '<span class="bol" aria-hidden="true" style="background:#C7D0DA"></span>' }] }];
   if (fav.length) secties.push({ titel: 'Favorieten', vast: true, opties: fav.map(optie) });
   if (rest.length) secties.push({ titel: fav.length ? 'Overige' : 'Contexten', vast: true, opties: rest.map(optie) });
   keuzeLijst({ titel: 'Welke context?', secties, kies: (id) => contextVeldZetten(id) });
@@ -6342,7 +6381,7 @@ window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
     await keuzesLaden();
     /* De app opent op Doen, of op Contexten als er nog geen context gekozen is (§5). */
     contextGewisseld();
-    if (!gekozen && model && model.contexten.size) toonScherm('contexten');
+    toonScherm(!gekozen && model && model.contexten.size ? 'contexten' : 'doen');
     opslagVastzetten();
     await terugVanMicrosoft();
     stilMag = true; // 5.1: alleen bij het starten

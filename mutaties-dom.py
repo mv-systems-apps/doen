@@ -27,6 +27,8 @@ M = [
  ("actieve lijst: nieuw niet in de lijst", "al ? { lijst: al.id } : {}, aangemaakt()", "aangemaakt()"),
  ("actieve lijst: tik op de naam klapt ook", "  kop.addEventListener('click', (e) => { if (!nm.contains(e.target)) klik(); });", "  kop.addEventListener('click', () => klik());"),
  ("actieve lijst: verwijderde lijst blijft actief", "return id && m && m.lijsten.has(id) ? m.lijsten.get(id) : null; }", "return id && m ? m.lijsten.get(id) || { id, naam: '?' } : null; }"),
+ ("contextscherm blijft open bij een ander tabblad", "  if (cs.id) contextSluiten();\n", ""),
+ ("contextscherm: bolletje opent in plaats van kiezen", "  if (e.target.closest('.bolknop')) kiesContext(r.dataset.id);", "  if (false) kiesContext(r.dataset.id);"),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
@@ -37,7 +39,7 @@ slecht = 0
 for naam, a, b in M:
     if a not in t: print(naam, ': grijpt niet aan'); slecht += 1; continue
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z84,5z85,5z86,5z87,5z88', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z84,5z85,5z86,5z87,5z88', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
     rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     print(naam, ':', len(rood), 'rood'); slecht += 0 if rood else 1
 sys.exit(1 if slecht else 0)

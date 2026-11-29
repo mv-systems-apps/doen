@@ -1206,8 +1206,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     d.getElementById('tab-contexten').click(); await slaap(30);
     const koppen = () => [...d.querySelectorAll('#contextLijst .kopbalk')].map((k) => k.textContent.trim()).join('|');
     controle('Huidig met een streep in zijn kleur, daaronder de rest', /^Huidig\|Overige/.test(koppen()) && d.querySelector('#contextLijst .ctxrij.huidig .nm').textContent === 'Werk', koppen());
-    [...d.querySelectorAll('#contextLijst .ctxrij')].find((r) => r.querySelector('.nm').textContent === 'Huis').click(); await slaap(50);
-    controle('tik op Huis (met kopie): meteen Doen met de items van Huis', w.eval('gekozen') === huis && /Kraan repareren/.test(d.getElementById('doenLijst').textContent) && d.getElementById('kopNaam').textContent === 'Huis');
+    [...d.querySelectorAll('#contextLijst .ctxrij')].find((r) => r.querySelector('.nm').textContent === 'Huis').querySelector('.bolknop').click(); await slaap(50);
+    controle('tik op het bolletje van Huis (met kopie): meteen Doen met de items van Huis', w.eval('gekozen') === huis && /Kraan repareren/.test(d.getElementById('doenLijst').textContent) && d.getElementById('kopNaam').textContent === 'Huis');
     d.getElementById('tab-contexten').click(); await slaap(30);
     vak.value = 'hui'; vak.dispatchEvent(new w.Event('input')); await slaap(20);
     controle('typen filtert (Gevonden)', koppen() === 'Gevonden' && [...d.querySelectorAll('#contextLijst .ctxrij .nm')].map((x) => x.textContent).join() === 'Huis', koppen());
@@ -1215,12 +1215,18 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('+ met een naam die al bestaat: kiest die (geen tweede)', w.eval('gekozen') === werk && w.eval('contextLijst().length') === 2);
     /* Bewerken: kleur en naam. */
     d.getElementById('tab-contexten').click(); await slaap(30);
-    d.querySelector('#contextLijst .ctxrij[data-id="' + werk + '"] .bewerk').click(); await slaap(30);
+    d.querySelector('#contextLijst .ctxrij[data-id="' + werk + '"] .nm').click(); await slaap(30);
+    controle('tik op de naam: het contextscherm (terug, naam, ster, potlood; Lijsten)', !d.getElementById('ctxScherm').hidden && d.querySelector('#ctxScherm h2').textContent === 'Werk' && !!d.querySelector('#ctxScherm .terug') && !!d.querySelector('#ctxScherm .ster')
+      && /Lijsten/.test(d.querySelector('#ctxScherm .kopbalk').textContent) && w.eval('gekozen') === werk);
+    d.querySelector('#ctxScherm .bewerk').click(); await slaap(30);
     const k = d.getElementById('keuze');
     controle('potlood: paneel met Naam, 8 kleuren (Leisteen gekozen), Notitie, Link en een ster', !!k && k.querySelectorAll('#ctxKleur button').length === 8 && k.querySelector('#ctxKleur [aria-checked="true"]').getAttribute('aria-label') === 'Leisteen' && !!k.querySelector('.ster') && !!k.querySelector('#ctxNotitie'));
     [...k.querySelectorAll('#ctxKleur button')].find((b) => b.getAttribute('aria-label') === 'Kobalt').click();
     k.querySelector('#ctxNaam').value = 'Werk BV';
     k.querySelector('#ctxOpslaan').click(); await rust(2500);
+    controle('na opslaan: het contextscherm toont de nieuwe naam', d.querySelector('#ctxScherm h2').textContent === 'Werk BV');
+    d.querySelector('#ctxScherm .terug').click(); await slaap(30);
+    controle('terug: weer Contexten', d.getElementById('ctxScherm').hidden && !d.getElementById('scherm-contexten').hidden);
     const cw = JSON.parse(od.bestanden['doen.json'].tekst).contexten[werk];
     controle('opslaan: naam en kleur in doen.json; de kop in de kleur van de context', !d.getElementById('keuze') && cw.naam === 'Werk BV' && cw.kleur === 'kobalt' && d.getElementById('kopNaam').textContent === 'Werk BV' && w.document.documentElement.style.getPropertyValue('--kop') === '#1F4FB8', JSON.stringify(cw));
     /* Favorieten: ster, volgorde. */
@@ -1334,7 +1340,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
     controle('notitie: blaadje in plaats van rondje, in Zonder lijst; + = actie', !!rij('Maten schuur') && !!rij('Maten schuur').querySelector('.blaadje') && !rij('Maten schuur').querySelector('.rondje') && !!rij('Gras maaien').querySelector('.rondje')
       && !!d.querySelector('[data-blok="lijst:"] .actierij[data-id="' + rij('Maten schuur').dataset.id + '"]'), blokken());
-    controle('regel: "2 van 2" (notities tellen niet; Los in Zonder context telt mee)', d.querySelector('.doenregel .voortgang').textContent === '2 van 2', d.querySelector('.doenregel .voortgang').textContent);
+    controle('alles klappen: knop (9 puntjes) op de eerste kop, alleen daar', d.querySelectorAll('#allesKlappen').length === 1 && !!d.querySelector('#doenLijst .blok:first-of-type .kopbalk #allesKlappen'), [...d.querySelectorAll('#doenLijst > *')].map((x) => x.tagName + '.' + x.className + (x.querySelector('#allesKlappen') ? '*' : '')).join());
     rij('Maten schuur').querySelector('.blaadje').click(); await slaap(20);
     controle('tik op het blaadje: leesvenster', !!d.getElementById('keuze') && /Maten schuur/.test(d.getElementById('keuze').getAttribute('aria-label')));
     d.querySelector('#keuze .kruis').click(); await slaap(20);
@@ -1356,23 +1362,26 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await slaap(30);
     controle('Ongedaan maken: Afgerond weer terug', !!d.getElementById('afgerond'));
     await tik('Klussen', 'lijst');
+    controle('Lijsten: geen regel met aantallen en Volgorde meer (29 nov)', !d.querySelector('.doenregel') && !d.querySelector('#doenLijst #lijstVolgorde'));
+    w.eval('contextOpenen(gekozen)'); await slaap(30);
+    const vrijen = () => [...d.querySelectorAll('#ctxScherm .ctxrij .nm')].map((x) => x.textContent).join();
+    controle('contextscherm: de lijsten met potlood, zonder grepen', vrijen() === 'Tuin,Klussen' && !d.querySelector('#ctxScherm .greep') && d.querySelectorAll('#ctxScherm .ctxrij .bewerk').length === 2, vrijen());
     d.getElementById('lijstVolgorde').click(); await slaap(20);
-    const vrijen = () => [...d.querySelectorAll('#doenLijst .ctxrij .nm')].map((x) => x.textContent).join();
-    controle('Volgorde-stand: alleen de lijsten, met greep en potlood', vrijen() === 'Tuin,Klussen' && d.querySelectorAll('#doenLijst .ctxrij .greep').length === 2 && !d.querySelector('#doenLijst .actierij'), vrijen());
+    controle('Volgorde aan: grepen bij de lijsten', d.querySelectorAll('#ctxScherm .ctxrij .greep').length === 2 && d.getElementById('lijstVolgorde').getAttribute('aria-pressed') === 'true');
     const klus = w.eval("Array.from(hm().lijsten.values()).find((l) => l.naam === 'Klussen').id");
     w.eval("handelen([{ actie: 'volgorde', soort: 'lijst', b: gekozen, volgorde: ['" + klus + "'] }])"); await slaap(20);
     controle('volgorde: Klussen eerst', vrijen() === 'Klussen,Tuin', vrijen());
-    d.querySelector('#doenLijst .ctxrij[data-id="' + lijstId + '"] .bewerk').click(); await slaap(20);
+    d.querySelector('#ctxScherm .ctxrij[data-id="' + lijstId + '"] .bewerk').click(); await slaap(20);
     const naam = d.getElementById('lijstNaam'); naam.value = 'Klussen'; d.getElementById('lijstOpslaan').click(); await slaap(20);
     controle('hernoemen naar een bestaande naam: geweigerd, fout in het paneel', !!d.querySelector('#keuze #m-paneelfout') && w.eval("hm().lijsten.get('" + lijstId + "').naam") === 'Tuin');
     naam.value = 'Tuin en erf'; d.getElementById('lijstOpslaan').click(); await slaap(20);
     controle('hernoemen', vrijen() === 'Klussen,Tuin en erf', vrijen());
-    d.querySelector('#doenLijst .ctxrij[data-id="' + lijstId + '"] .bewerk').click(); await slaap(20);
+    d.querySelector('#ctxScherm .ctxrij[data-id="' + lijstId + '"] .bewerk').click(); await slaap(20);
     d.querySelector('#keuze .prul').click(); await slaap(30);
     controle('verwijderen: lijst weg, Gras maaien zonder lijst, melding met Ongedaan maken', vrijen() === 'Klussen' && !w.eval("hm().items.get('" + gras + "').lijst") && /zonder lijst/.test(d.querySelector('#meldingen .melding').textContent), vrijen());
     [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await slaap(30);
     controle('Ongedaan maken: lijst op zijn plek terug en het item er weer in', vrijen() === 'Klussen,Tuin en erf' && w.eval("hm().items.get('" + gras + "').lijst") === lijstId, vrijen());
-    d.getElementById('lijstVolgorde').click(); await slaap(20);
+    w.eval('contextSluiten()'); await slaap(20);
     w.eval("const m = hm(); for (let i = 0; i < 60; i++) pasToe(m, { actie: 'nieuw', soort: 'item', id: 'x' + String(1000 + i), velden: { naam: 'Ding ' + (100 + i) } }); afgeleid(); tekenDoen()"); await slaap(30);
     const zl = d.querySelector('[data-blok="lijst:"]');
     controle('per 50: Toon meer (nog n)', zl.querySelectorAll('.actierij').length === 50 && /Toon meer \(nog \d+\)/.test(zl.querySelector('.meerb').textContent), zl.querySelectorAll('.actierij').length + '');
@@ -1678,6 +1687,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const od = onedrive('actie;Los\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    controle('na het starten (aangemeld): de invoerbalk van Lijsten staat er meteen, zonder van tabblad te wisselen', !d.getElementById('scherm-doen').hidden && !d.getElementById('balk-doen').hidden);
     const maak = async (n) => { d.getElementById('kopContext').click(); await slaap(30); const v = d.getElementById('contextTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('contextPlus').click(); await rust(2500); return w.eval('gekozen'); };
     const huis = await maak('Huis');
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }], '" + huis + "'))"); await slaap(30);
@@ -1700,6 +1710,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('nog een tik op dezelfde: geen actieve lijst meer', !d.querySelector('.lijstkop.aan') && vak.placeholder === 'Actie of notitie');
     kop('l1111').querySelector('.lijstnaam').click(); await slaap(20);
     const werk = await maak('Werk');
+    w.eval("contextOpenen('" + huis + "')"); await slaap(20); d.getElementById('tab-doen').click(); await slaap(20);
+    controle('contextscherm open en dan tabblad Lijsten: het scherm sluit, invoerbalk staat er', d.getElementById('ctxScherm').hidden && !d.getElementById('balk-doen').hidden && !d.getElementById('scherm-doen').hidden);
     controle('andere context: geen actieve lijst daar', w.eval('gekozen') === werk && vak.placeholder === 'Actie of notitie');
     w.eval("kiesContext('" + huis + "')"); await slaap(40);
     controle('terug naar Huis: Tuin nog actief (per context, per apparaat bewaard)', vak.placeholder === 'Actie of notitie in Tuin' && JSON.stringify(await w.eval("kvGet('actieveLijst')")) === JSON.stringify({ [huis]: 'l1111' }));

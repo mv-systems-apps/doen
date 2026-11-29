@@ -422,6 +422,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     en stip in de contextkleur, aria-pressed); nog een tik = uit; het pijltje klapt. De invoerbalk zegt "Actie of notitie
     in Tuin" en nieuw komt daarin (het blok klapt open). Per apparaat en per context onthouden (`actieveLijst`); een
     verwijderde lijst is niet meer actief. Zonder lijst kan niet actief zijn (dat is de standaard).
+10c. **Contexten als winkels, Lijsten zonder regel — gedaan 29 nov** (versie 1352909-014): in Contexten kiest een tik
+    op het bolletje (44 × 44) de context; een tik op de naam opent het contextscherm (terug, naam, ster, potlood) met
+    het blok Lijsten (Volgorde-knop, grepen, potlood: naam en verwijderen), zoals de afdelingen van een winkel in Thuis.
+    In Lijsten is de regel "2 van 10" met Volgorde en klapknop weg; alles klappen is een knop met 9 puntjes op de
+    eerste kop. Reparatie: na het starten stond de invoerbalk van Lijsten er niet tot je van tabblad wisselde.
 11. **Zoeken:** in de context, `#`, en `/` over alle contexten.
 12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
     ook offline (§6, oranje bevestiging).
