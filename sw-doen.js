@@ -14,7 +14,7 @@
    Het versiestempel in doen.html is een eigen teller en gaat met de hand
    omhoog. */
 
-const CACHE_VERSION = 9;
+const CACHE_VERSION = 10;
 const CACHE_NAME = 'doen-v' + CACHE_VERSION;
 /* (de naam blijft letterlijk zo staan: check_app.py en de tests lezen hem uit dit bestand)
    Het deel vóór het nummer, afgeleid uit de naam; voor het sorteren van oude caches
@@ -131,9 +131,9 @@ function offlineAntwoord(navigatie) {
     navigatie
       ? '<!doctype html><html lang="nl"><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-        '<title>doen offline</title>' +
-        '<body style="font:18px system-ui;margin:2rem;color:#1E2230;background:#F4F3FB">' +
-        '<h1 style="font-size:22px;color:#4B3CC0">doen is offline</h1>' +
+        '<title>Doen offline</title>' +
+        '<body style="font:18px system-ui;margin:2rem;color:#1E2230;background:#F3F5F8">' +
+        '<h1 style="font-size:22px;color:#334E68">Doen is offline</h1>' +
         '<p>Deze pagina staat niet in de offline-kopie. Open de app een keer met ' +
         'verbinding, daarna werkt hij ook zonder.</p>'
       : '',

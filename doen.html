@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-AufvFiIx0v3ESMKTLrVdu+kaL0QyvDc9VKoVOWG5FGE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PSRfeF7CGJ0OpO+RjEj5qeojVlS/fBjgOwstNsQxAVU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -512,7 +512,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-00D</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-00E</div>
   </section>
 </main>
 
@@ -2323,13 +2323,35 @@ async function checkAppUpdate() {
   } catch (e) { /* stil: liever geen melding dan een valse */ }
 }
 
+/* Een wachtende service worker (29 nov: anders twee keer "herladen"). De oude worker ververst de pagina in zijn cache
+   op de achtergrond; na Herladen draait dus al de nieuwe versie, en pas daarna is de nieuwe worker (andere cachenaam)
+   klaar. Brengt hij niets nieuwers dan wat er draait, dan stil overstappen: de pagina blijft gewoon staan. Alleen
+   als hij echt een nieuwere versie heeft, de melding. */
+async function wachtendeWorker() {
+  const w = __swRegistratie && __swRegistratie.waiting;
+  if (!w) return;
+  const cur = currentVersionStamp();
+  const nieuwste = await cachedVersionStamp().catch(() => null);
+  if (cur && nieuwste && nieuwste <= cur) { try { w.postMessage({ type: 'nuOverstappen' }); } catch (e) { /* dan de volgende keer */ } return; }
+  toonUpdateBalk();
+}
+
 let __herladen = false;
 function herlaadNu() {
   if (__herladen) return;
   __herladen = true;
   location.reload();
 }
-function herlaadMetWachtendeWorker() {
+async function herlaadMetWachtendeWorker() {
+  /* Is de nieuwe worker nog aan het installeren, dan eerst even wachten (hooguit 10 s): anders geeft de oude worker
+     na het herladen weer de oude pagina, en komt de melding nog een keer. */
+  const bezig = __swRegistratie && __swRegistratie.installing;
+  if (bezig && !__swRegistratie.waiting) {
+    await new Promise((klaar) => {
+      const t = setTimeout(klaar, 10000);
+      bezig.addEventListener('statechange', () => { if (bezig.state !== 'installing') { clearTimeout(t); klaar(); } });
+    });
+  }
   const wachtend = __swRegistratie && __swRegistratie.waiting;
   if (!wachtend) { herlaadNu(); return; }
   navigator.serviceWorker.addEventListener('controllerchange', herlaadNu, { once: true });
@@ -2432,13 +2454,13 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('sw-doen.js').then((reg) => {
       __swRegistratie = reg;
       __swUpdateLaatst = Date.now();
-      if (reg.waiting) toonUpdateBalk();
+      if (reg.waiting) wachtendeWorker();
       reg.addEventListener('updatefound', () => {
         const sw = reg.installing;
         if (!sw) return;
         sw.addEventListener('statechange', () => {
           if (sw.state !== 'installed') return;
-          if (reg.waiting) toonUpdateBalk(); else checkAppUpdate();
+          if (reg.waiting) wachtendeWorker(); else checkAppUpdate();
         });
       });
     }).catch(() => { /* zonder service worker werkt de app gewoon, alleen niet offline */ });
