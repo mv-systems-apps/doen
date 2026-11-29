@@ -30,8 +30,8 @@ BASIS = f'http://127.0.0.1:{srv.server_address[1]}/'
 # Een kleine verzameling: 40 acties, twee met een tag.
 DATA = r"""() => {
   const hs = [];
-  for (let i = 0; i < 40; i++) hs.push({ actie: 'nieuw', soort: 'actie', id: 'ax' + String(i).padStart(3, '0'), velden: { naam: 'Actie ' + String(i).padStart(2, '0') } });
-  hs.push({ actie: 'nieuw', soort: 'actie', id: 'ac1', velden: { naam: 'Keuken', notitie: '#Ronnie' } }, { actie: 'nieuw', soort: 'actie', id: 'ac2', velden: { naam: 'Schilderen', notitie: '#Ronnie' } });
+  for (let i = 0; i < 40; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'ax' + String(i).padStart(3, '0'), velden: { naam: 'Actie ' + String(i).padStart(2, '0') } });
+  hs.push({ actie: 'nieuw', soort: 'item', id: 'ac1', velden: { naam: 'Keuken', notitie: '#Ronnie' } }, { actie: 'nieuw', soort: 'item', id: 'ac2', velden: { naam: 'Schilderen', notitie: '#Ronnie' } });
   gekoppeld = true; handelen(hs); doen.filter = 'alles'; toonScherm('doen');
 }"""
 
@@ -49,7 +49,7 @@ async def main():
         await pg.evaluate("() => { toonScherm('doen'); document.getElementById('midden').scrollTop = 99999; }")
         await pg.wait_for_timeout(100)
         scroll = await pg.evaluate("() => document.getElementById('midden').scrollTop")
-        await pg.evaluate("() => { const a = acties.find((x) => x.id === 'ax039'); handelen([{ actie: 'weg', soort: 'actie', id: a.id }]); melding('m-test', [{ vet: a.naam }, ' verwijderd.'], [{ tekst: 'Ongedaan maken', actie: () => {} }]); }"); await pg.wait_for_timeout(300)
+        await pg.evaluate("() => { const a = acties.find((x) => x.id === 'ax039'); handelen([{ actie: 'weg', soort: 'item', id: a.id }]); melding('m-test', [{ vet: a.naam }, ' verwijderd.'], [{ tekst: 'Ongedaan maken', actie: () => {} }]); }"); await pg.wait_for_timeout(300)
         r = await pg.evaluate("() => { const m = document.querySelector('.melding'); if (!m) return null; const r = m.getBoundingClientRect(); return [r.top, r.bottom, innerHeight, document.getElementById('midden').scrollTop]; }")
         check('melding: ver gescrold (' + str(scroll) + ' px) en toch helemaal in beeld', scroll > 100 and r is not None and r[0] >= 0 and r[1] <= r[2] and r[3] > 100, r)
         await pg.evaluate("() => { for (const m of document.querySelectorAll('.melding')) m.remove(); document.getElementById('midden').scrollTop = 0; }")
@@ -120,7 +120,7 @@ async def main():
                 await pg.wait_for_timeout(16)
             await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
             await pg.wait_for_timeout(250)
-        await pg.evaluate("() => { handelen([{ actie: 'nieuw', soort: 'actie', id: 'vg001', velden: { naam: 'Veegactie' } }, { actie: 'nieuw', soort: 'actie', id: 'vg002', velden: { naam: 'Veegnotitie', notitie: 'Halfvol' } }]); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); document.querySelector('#doenLijst .actierij[data-id=vg001]').id = 'dveeg'; document.querySelector('#doenLijst .actierij[data-id=vg002]').id = 'nveeg'; document.getElementById('nveeg').scrollIntoView({ block: 'center' }); }"); await pg.wait_for_timeout(150)
+        await pg.evaluate("() => { handelen([{ actie: 'nieuw', soort: 'item', id: 'vg001', velden: { naam: 'Veegactie' } }, { actie: 'nieuw', soort: 'item', id: 'vg002', velden: { naam: 'Veegnotitie', notitie: 'Halfvol' } }]); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); document.querySelector('#doenLijst .actierij[data-id=vg001]').id = 'dveeg'; document.querySelector('#doenLijst .actierij[data-id=vg002]').id = 'nveeg'; document.getElementById('nveeg').scrollIntoView({ block: 'center' }); }"); await pg.wait_for_timeout(150)
         await veeg('#nveeg', 60)
         kort = await pg.evaluate("() => !doen.vertrekt.has('vg002') && !document.querySelector('#doenLijst .actierij.vegen')")
         await veeg('#nveeg', -200)
@@ -139,12 +139,12 @@ async def main():
         doen_r = await pg.evaluate("() => doen.vertrekt.has('vg001')")
         await pg.wait_for_timeout(1800)
         panY = await pg.evaluate("() => getComputedStyle(document.querySelector('#doenLijst .actierij')).touchAction")
-        await pg.evaluate("() => { logOpenen('historie'); }"); await pg.wait_for_timeout(300)
-        await pg.evaluate("() => { const r = [...document.querySelectorAll('#historieScherm .logrij')].find((x) => /Veegactie/.test(x.textContent)); r.id = 'hveeg'; window.__hid = r.dataset.id; }")
+        await pg.evaluate("() => { logOpenen('gedaan'); }"); await pg.wait_for_timeout(300)
+        await pg.evaluate("() => { const r = [...document.querySelectorAll('#gedaanScherm .logrij')].find((x) => /Veegactie/.test(x.textContent)); r.id = 'hveeg'; window.__hid = r.dataset.id; }")
         await veeg('#hveeg', -200)
-        weg = await pg.evaluate("() => !model.historie.has(window.__hid) && [...document.querySelectorAll('.melding')].some((m) => /Veegactie/.test(m.textContent) && /Ongedaan maken/.test(m.textContent))")
+        weg = await pg.evaluate("() => !model.gedaan.has(window.__hid) && [...document.querySelectorAll('.melding')].some((m) => /Veegactie/.test(m.textContent) && /Ongedaan maken/.test(m.textContent))")
         await pg.evaluate("() => [...document.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)).click()"); await pg.wait_for_timeout(200)
-        terug = await pg.evaluate("() => model.historie.has(window.__hid)")
+        terug = await pg.evaluate("() => model.gedaan.has(window.__hid)")
         await pg.evaluate("() => logSluiten()")
         check('vegen: kort = terug, links = notitie, schuin = niets, lang indrukken = notitie (vinger er nog op, geen bewerkscherm), rechts = afronden; rij pan-y; Gedaan links = weg met Ongedaan maken',
               [kort, links, schuin, lang, doen_r, panY == 'pan-y', weg, terug] == [True] * 8, [kort, links, schuin, lang, doen_r, panY, weg, terug])
@@ -154,7 +154,7 @@ async def main():
           const meet = (box) => { if (!box) return 'geen'; const r = [...box.querySelectorAll(':scope > .nregel')].map((x) => x.getBoundingClientRect());
             const gaps = []; for (let i = 1; i < r.length; i++) gaps.push(Math.round(r[i].top - r[i - 1].bottom));
             const f = getComputedStyle(box.querySelector('.nregel')); return f.fontSize + '/' + f.lineHeight + '/' + [...new Set(gaps)].join(','); };
-          handelen([{ actie: 'zet', soort: 'actie', id: 'ac1', veld: 'notitie', oud: '#Ronnie', nieuw: 'Eerste regel\\nTweede regel #Ronnie' }]);
+          handelen([{ actie: 'zet', soort: 'item', id: 'ac1', veld: 'notitie', oud: '#Ronnie', nieuw: 'Eerste regel\\nTweede regel #Ronnie' }]);
           const a = acties.find((x) => x.id === 'ac1'); notitiePaneel(a, actieVol(a)); await new Promise((r) => setTimeout(r, 100));
           const p = meet(document.querySelector('#keuze .notitievol')); sluitKeuze(); return p; }""")
         check('regelafstand: notitiepaneel 17 px, regelhoogte 22,1 px, geen extra ruimte', maat == '17px/22.1px/0', maat)

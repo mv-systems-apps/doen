@@ -206,16 +206,16 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     dC.getElementById('actieOpslaan').click(); await slaap(50);
     const gisteren = wC.eval("verschuif(datumTekst(new Date()), -1, 'dag')");
     controle('doen: gisteren is te laat (rood, bovenaan), met herhaalteken', laat('Vuilnis buiten zetten') && dC.querySelector('#doenLijst .actierij .nm').textContent === 'Vuilnis buiten zetten' && /week$/.test(rijC('Vuilnis buiten zetten').querySelector('.wanneer').textContent), groepen());
-    const w0 = wC.eval('wachtrij.length'), h0 = wC.eval('model.historie.size');
+    const w0 = wC.eval('wachtrij.length'), h0 = wC.eval('model.gedaan.size');
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(50);
     const volgende = wC.eval("volgendeKeer('" + gisteren + "', 'week', datumTekst(new Date()))");
     controle('doen: herhalend afronden: eerst 1,5 s grijs op zijn plek, geen melding, nog niets verstuurd', rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && !dC.querySelector('#meldingen .melding') && wC.eval('wachtrij.length') === w0, groepen());
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(30);
-    controle('doen: terugtikken binnen 1,5 s: niets gebeurd (geen Gedaan-regel, niets in de wachtrij)', !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && wC.eval('wachtrij.length') === w0 && wC.eval('model.historie.size') === h0);
+    controle('doen: terugtikken binnen 1,5 s: niets gebeurd (geen Gedaan-regel, niets in de wachtrij)', !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && wC.eval('wachtrij.length') === w0 && wC.eval('model.gedaan.size') === h0);
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(1700);
     controle('doen: na 1,5 s schuift hij door naar de volgende keer', !!rijC('Vuilnis buiten zetten') && !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && !laat('Vuilnis buiten zetten') && !dC.querySelector('#meldingen .melding'), groepen());
     await rust(2500);
-    controle('doen: in het bestand de volgende keer en wanneer (niet wie)', new RegExp('^actie;Vuilnis buiten zetten;datum=' + volgende + ';herhaal=week;klaar=[^;]+$', 'm').test(R(odC.bestanden['doen.json'].tekst)), R(odC.bestanden['doen.json'].tekst));
+    controle('doen: in het bestand de volgende keer en wanneer (niet wie)', new RegExp('^actie;Vuilnis buiten zetten;datum=' + volgende + ';herhaal=week;klaar=[^;]+(;op=[^;]+;opu=[^;]+)?$', 'm').test(R(odC.bestanden['doen.json'].tekst)), R(odC.bestanden['doen.json'].tekst));
     rijC('Lamp vervangen').querySelector('.rondje').click(); await slaap(30);
     controle('doen: gewoon afronden blijft eerst grijs staan', rijC('Lamp vervangen').classList.contains('vertrekt'));
     await slaap(1700); await rust(1800);
@@ -243,8 +243,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const odF = onedrive('actie;Schilder bellen\n');
     const wF = await start(odF, {
       kopie: { formaat: '1352901-000', tekst: '{}', eTag: '"oud"', fileId: 'id-doen.json' },
-      wachtrij: [{ actie: 'nieuw', soort: 'actie', id: 'pnd01', velden: { naam: 'Pakket ophalen' }, t: '2026-11-23T09:00', wie: 'Testspeler' },
-                 { actie: 'zet', soort: 'actie', id: 'bestaatniet', veld: 'notitie', oud: '', nieuw: 'x', t: '2026-11-23T09:00', wie: 'Testspeler' }]
+      wachtrij: [{ actie: 'nieuw', soort: 'item', id: 'pnd01', velden: { naam: 'Pakket ophalen' }, t: '2026-11-23T09:00', wie: 'Testspeler' },
+                 { actie: 'zet', soort: 'item', id: 'bestaatniet', veld: 'notitie', oud: '', nieuw: 'x', t: '2026-11-23T09:00', wie: 'Testspeler' }]
     });
     await rust(2500);
     controle('formaatwissel: wachtrij blijft en wordt verstuurd (H1)', /Pakket ophalen/.test(R(odF.bestanden['doen.json'].tekst)), R(odF.bestanden['doen.json'].tekst));
@@ -262,7 +262,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       waardeTekst('link', 'https://www.voorbeeld.nl/melk'), waardeTekst('link', 'https://www.google.com/search?q=lamp+e27'), waardeTekst('herhaal', 'maand')].join('|')`);
     const dag = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'][ver.getDay()] + ' ' + ver.getDate() + ' ' + ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][ver.getMonth()] + (ver.getFullYear() !== j ? ' ' + ver.getFullYear() : '');
     controle('botsing: waarden zoals in de app (leeg, notitie op één regel, datum, kwartaal 1 met jaar, domein, zoekwoorden, elke maand)', t === 'leeg|"Halfvol bio"|' + dag + '|kwartaal 1 ' + (j + 1) + '|voorbeeld.nl|"lamp e27"|elke maand', t);
-    wB.eval("meldResultaten([{ status: 'botsing', h: { actie: 'zet', soort: 'actie', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'nieuw' }, vorige: 'eerst' }])");
+    wB.eval("meldResultaten([{ status: 'botsing', h: { actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'nieuw' }, vorige: 'eerst' }])");
     controle('botsing: de melding toont "de andere was: …"', /de andere was: "eerst"\./.test(wB.document.getElementById('m-botsing').textContent), wB.document.getElementById('m-botsing').textContent);
     wB.close();
   }
@@ -318,7 +318,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     odK.zet('doen_backup_20200101.json', '{}');
     const wK = await start(odK);
     await rust(800);
-    wK.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'kaa01', velden: { naam: 'Kaas' } }])");
+    wK.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }])");
     await rust(2500);
     const backups = Object.keys(odK.bestanden).filter((n) => /^doen_backup_/.test(n));
     controle('klok verdacht (servertijd): wijziging opgeslagen, geen dagbackup en niets opgeruimd (M1)', /Kaas/.test(R(odK.bestanden['doen.json'].tekst)) && backups.join() === 'doen_backup_20200101.json'
@@ -378,7 +378,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const odL5 = onedrive('actie;Melk\n');
     const wL5 = await start(odL5); await rust(800); const dL5 = wL5.document;
     delete odL5.bestanden['doen.json'];
-    wL5.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'kaa01', velden: { naam: 'Kaas' } }])");
+    wL5.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }])");
     await rust(2500);
     [...dL5.getElementById('m-weg').querySelectorAll('button')].find((b) => b.textContent === 'Leeg beginnen').click(); await slaap(20);
     const vL5 = dL5.getElementById('keuze');
@@ -398,15 +398,15 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     wR.eval('window.__rondes = 0; const echteSync = synchroniseer; synchroniseer = function () { window.__rondes++; return echteSync.apply(this, arguments); };');
     wR.eval('planSync(0)'); await slaap(400);
     const na1 = wR.eval('window.__rondes');
-    const j = JSON.parse(odR.bestanden['doen.json'].tekst); j.acties.brd01 = { naam: 'Brood' }; odR.zet('doen.json', JSON.stringify(j));
+    const j = JSON.parse(odR.bestanden['doen.json'].tekst); j.items.brd01 = { naam: 'Brood' }; odR.zet('doen.json', JSON.stringify(j));
     wR.eval('planSync(0)'); await slaap(400);
     const na2 = wR.eval('window.__rondes');
     controle('ronde zonder verandering: overgeslagen; bij een gewijzigd bestand wel (L8)', na1 === 0 && na2 === 1 && wR.eval("acties.some((a) => a.naam === 'Brood')"), na1 + ' ' + na2);
     wR.close();
   }
 
-  /* 5z11. Historie: afronden komt in de gedeelde historie; een regel weggooien vraagt eerst. */
-  if (deel('5z11 Historie: afronden komt in de gedeelde historie; een regel weggooien vraagt eers')) {
+  /* 5z11. Gedaan: afronden komt in Gedaan; een regel weggooien vraagt eerst. */
+  if (deel('5z11 Gedaan: afronden komt in Gedaan; een regel weggooien vraagt eerst')) {
     const odH = onedrive('actie;Afval;datum=2026-11-28;herhaal=week\nactie;Bellen\n');
     const wH2 = await start(odH); await rust(800); const dH2 = wH2.document;
     dH2.getElementById('tab-doen').click(); await slaap(30);
@@ -414,12 +414,12 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const rondje = (n) => [...dH2.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes(n)).querySelector('.rondje');
     rondje('Afval').click(); rondje('Bellen').click(); await slaap(1700); await rust(2600);
     const tH = R(odH.bestanden['doen.json'].tekst);
-    controle('historie: afronden (ook herhalend) staat in het bestand, naam en tijd', (tH.match(/^historie;(Afval|Bellen);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/gm) || []).length === 2, tH);
+    controle('historie: afronden (ook herhalend) staat in het bestand, naam en tijd', (tH.match(/^gedaan;(Afval|Bellen);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/gm) || []).length === 2, tH);
     const kop = [...dH2.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Gedaan/.test(k.textContent));
     controle('historie: kop onderaan Doen met het aantal', !!kop && /2/.test(kop.textContent));
     kop.querySelector('button').click(); await slaap(50);
-    const hs = dH2.getElementById('historieScherm');
-    controle('historie: zonder tijdstip', !dH2.querySelector('#historieScherm .logrij .tijd'));
+    const hs = dH2.getElementById('gedaanScherm');
+    controle('historie: zonder tijdstip', !dH2.querySelector('#gedaanScherm .logrij .tijd'));
     controle('historie: scherm met de regels, zoekbalk onderaan, Doen-balk weg', !hs.hidden && hs.querySelectorAll('.logrij').length === 2 && !dH2.getElementById('balk-log').hidden && dH2.getElementById('balk-doen').hidden);
     [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await slaap(20);
     const vH = dH2.getElementById('keuze');
@@ -430,14 +430,14 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('historie: Opnieuw zet de afgeronde actie weer open; de regel blijft; melding met Ongedaan maken', bellen().open && hs.querySelectorAll('.logrij').length === 2 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer open/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)));
     [...dH2.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await slaap(30);
     controle('historie: Ongedaan maken: weer afgerond', !bellen().open);
-    wH2.eval("logOpnieuw('historie', Array.from(model.historie.values()).find((x) => x.naam === 'Afval').id)"); await slaap(20);
+    wH2.eval("logOpnieuw('gedaan', Array.from(model.gedaan.values()).find((x) => x.naam === 'Afval').id)"); await slaap(20);
     controle('historie: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen', /Afval staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || ''));
-    wH2.eval("handelen([{ actie: 'weg', soort: 'actie', id: acties.find((a) => a.naam === 'Bellen').id }])"); await slaap(20);
-    wH2.eval("logOpnieuw('historie', Array.from(model.historie.values()).find((x) => x.naam === 'Bellen').id)"); await slaap(20);
+    wH2.eval("handelen([{ actie: 'weg', soort: 'item', id: acties.find((a) => a.naam === 'Bellen').id }])"); await slaap(20);
+    wH2.eval("logOpnieuw('gedaan', Array.from(model.gedaan.values()).find((x) => x.naam === 'Bellen').id)"); await slaap(20);
     controle('historie: Opnieuw bij een verdwenen actie: een nieuwe, zonder datum', !!bellen() && bellen().open && bellen().datum === '');
     [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await slaap(20);
     dH2.querySelector('#keuze .bewerkknoppen .prul').click(); await rust(2600);
-    controle('historie: prullenbak: regel weg bij allebei, met Ongedaan maken', !/^historie;Bellen/m.test(R(odH.bestanden['doen.json'].tekst)) && /^historie;Afval/m.test(R(odH.bestanden['doen.json'].tekst)) && hs.querySelectorAll('.logrij').length === 1 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen verwijderd/.test(m.textContent)));
+    controle('historie: prullenbak: regel weg bij allebei, met Ongedaan maken', !/^gedaan;Bellen/m.test(R(odH.bestanden['doen.json'].tekst)) && /^gedaan;Afval/m.test(R(odH.bestanden['doen.json'].tekst)) && hs.querySelectorAll('.logrij').length === 1 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen verwijderd/.test(m.textContent)));
     hs.querySelector('.terug').click(); await slaap(30);
     controle('historie: terug naar Doen, balken goed', hs.hidden && !dH2.getElementById('balk-doen').hidden && dH2.getElementById('balk-log').hidden);
     wH2.close();
@@ -482,7 +482,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     { const e = new wP.KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }); nt.dispatchEvent(e);
       controle('actie-editor: Enter in Notitie = nieuwe regel, scherm blijft', !e.defaultPrevented && !dP.getElementById('actieScherm').hidden && nt.getAttribute('enterkeyhint') === 'enter'); }
     nt.value = 'grote maat'; nt.dispatchEvent(new wP.Event('input'));
-    const j = JSON.parse(odP.bestanden['doen.json'].tekst); j.acties[aid].datum = d(6); j.acties[aid].klaar = d(0) + 'T09:00'; odP.zet('doen.json', JSON.stringify(j));
+    const j = JSON.parse(odP.bestanden['doen.json'].tekst); j.items[aid].datum = d(6); j.items[aid].klaar = d(0) + 'T09:00'; odP.zet('doen.json', JSON.stringify(j));
     wP.eval('planSync(0)'); await slaap(1200);
     dP.getElementById('actieOpslaan').click(); await rust(2500);
     const regel = R(odP.bestanden['doen.json'].tekst).split('\n').find((x) => x.startsWith('actie;Filter'));
@@ -495,7 +495,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const odI = onedrive('actie;Schilder bellen\n');
     const wI = await start(odI); await rust(800);
     const tekstI = odI.bestanden['doen.json'].tekst;
-    odI.nieuweIds = true; delete odI.bestanden['doen.json']; odI.zet('doen.json', (() => { const j = JSON.parse(tekstI); j.acties.brd01 = { naam: 'Brood' }; return JSON.stringify(j); })());
+    odI.nieuweIds = true; delete odI.bestanden['doen.json']; odI.zet('doen.json', (() => { const j = JSON.parse(tekstI); j.items.brd01 = { naam: 'Brood' }; return JSON.stringify(j); })());
     wI.eval('planSync(0)'); await slaap(1000);
     controle('nieuwe id: geen melding "weg", nieuwe inhoud binnen (M2 ronde 4)', !wI.document.getElementById('m-weg') && wI.eval("acties.some((a) => a.naam === 'Brood')") && wI.eval('kopie.fileId') === odI.bestanden['doen.json'].id, [!wI.document.getElementById('m-weg'), wI.eval("acties.some((a) => a.naam === 'Brood')"), wI.eval('kopie.fileId'), odI.bestanden['doen.json'].id].join());
     const mO = wI.document.getElementById('m-opnieuw');
@@ -548,7 +548,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const wK1 = await start(odK1); await rust(800); const dK1 = wK1.document;
     await wK1.eval("kvDel('auth')"); await wK1.eval("kvDel('map')"); await wK1.eval('toonStatus()'); await slaap(30);
     controle('niet aangemeld: Doen toont "Niet aangemeld" met de knop, geen filters; geen deellinkvak in Instellingen', /Niet aangemeld/.test(dK1.getElementById('doenLijst').textContent) && !!dK1.getElementById('btnAanmeldenDoen') && dK1.getElementById('doenFilters').hidden && !dK1.getElementById('deellink'));
-    wK1.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'brd01', velden: { naam: 'Brood' } }])"); await slaap(100);
+    wK1.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'brd01', velden: { naam: 'Brood' } }])"); await slaap(100);
     await wK1.eval("kvSet('auth', { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() })");
     await wK1.eval('toonStatus()'); wK1.eval('planSync(0)'); await rust(2500);
     controle('na aanmelden: de app-map vanzelf (geen koppelen), wat je al deed staat in het bestand', (await wK1.eval("kvGet('map')")).naam === 'Apps/doen' && /^actie;Brood$/m.test(R(odK1.bestanden['doen.json'].tekst)) && dK1.getElementById('mapNaam').textContent === 'Apps/doen', R(odK1.bestanden['doen.json'].tekst));
@@ -562,7 +562,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     odT.fetch = async (url, init) => { if (offline) throw new TypeError('Failed to fetch'); return echtT(url, init); };
     const wT = await start(odT); await rust(800); const dT = wT.document;
     offline = true;
-    wT.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'kaa01', velden: { naam: 'Kaas' } }])"); await slaap(100);
+    wT.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }])"); await slaap(100);
     wT.eval('sync.bezig = false');
     await wT.eval('afmelden()'); await slaap(30);
     const mA = dT.getElementById('m-afmelden');
@@ -578,7 +578,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     odB3.zet('doen_backup_20261122.json', J('actie;Koffie\nactie;Thee\n'));
     const wB3 = await start(odB3); await slaap(1500);
     odB3.zet('doen.json', '{"versie": "kapot');
-    wB3.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'brd01', velden: { naam: 'Brood' } }])"); await rust(2500);
+    wB3.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'brd01', velden: { naam: 'Brood' } }])"); await rust(2500);
     const mB = wB3.document.getElementById('m-bestand');
     controle('beschadigd bestand: melding met Backups (M3 data)', !!mB && /Backups/.test(mB.textContent));
     const ok = await wB3.eval('terugzetten(' + JSON.stringify(odB3.bestanden['doen_backup_20261122.json'].tekst) + ', true)');
@@ -592,7 +592,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   if (deel('5z22 L3 data: naar de achtergrond met iets in de wachtrij → meteen versturen.')) {
     const odA3 = onedrive('');
     const wA3 = await start(odA3); await rust(800);
-    wA3.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'kaa01', velden: { naam: 'Kaas' } }])");
+    wA3.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }])");
     Object.defineProperty(wA3.document, 'hidden', { configurable: true, get: () => true }); wA3.document.dispatchEvent(new wA3.Event('visibilitychange'));
     await slaap(400);
     controle('naar de achtergrond: wachtrij meteen verstuurd (L3 data)', /^actie;Kaas$/m.test(R(odA3.bestanden['doen.json'].tekst)));
@@ -604,10 +604,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const odP3 = onedrive('actie;Schilder bellen\n');
     const wP3 = await start(odP3); await slaap(1500);
     wP3.eval('window.__bouw = 0; const echtBouw = bouwModel; bouwModel = function () { window.__bouw++; return echtBouw.apply(this, arguments); };');
-    wP3.eval("handelen([{ actie: 'zet', soort: 'actie', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'halfvol' }])"); await rust(2500);
+    wP3.eval("handelen([{ actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'halfvol' }])"); await rust(2500);
     const n1 = wP3.eval('window.__bouw');
-    const j = JSON.parse(odP3.bestanden['doen.json'].tekst); j.acties.brd01 = { naam: 'Brood' }; odP3.zet('doen.json', JSON.stringify(j));
-    wP3.eval("handelen([{ actie: 'zet', soort: 'actie', id: acties[0].id, veld: 'notitie', oud: 'halfvol', nieuw: 'vol' }])"); await rust(2500);
+    const j = JSON.parse(odP3.bestanden['doen.json'].tekst); j.items.brd01 = { naam: 'Brood' }; odP3.zet('doen.json', JSON.stringify(j));
+    wP3.eval("handelen([{ actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: 'halfvol', nieuw: 'vol' }])"); await rust(2500);
     controle('eigen tik zonder iets van buiten: niet opnieuw ingelezen; met iets van de ander wel (H3 perf)', n1 === 0 && wP3.eval('window.__bouw') === 1 && wP3.eval("acties.some((a) => a.naam === 'Brood')"), n1 + ' ' + wP3.eval('window.__bouw'));
     wP3.close();
   }
@@ -617,13 +617,13 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const wL = await start(odL);
     await rust(800);
     const dL = wL.document;
-    wL.eval("handelen([{ actie: 'zet', soort: 'actie', id: 'zzz01', veld: 'notitie', oud: '', nieuw: 'x' }])");
+    wL.eval("handelen([{ actie: 'zet', soort: 'item', id: 'zzz01', veld: 'notitie', oud: '', nieuw: 'x' }])");
     await rust(2500);
     controle('vervallen: melding ook als er verder niets verandert (B3)', !!dL.getElementById('m-vervallen'));
     odL.zet('doen.json', '');
     const downloads = () => odL.verzoeken.filter((v) => v.includes('download.test/doen.json')).length;
     const voor = downloads();
-    wL.eval("handelen([{ actie: 'zet', soort: 'actie', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'halfvol' }])");
+    wL.eval("handelen([{ actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'halfvol' }])");
     await slaap(6000);
     controle('leeg bestand: niet overschreven, melding "is leeg", wolkje "niet gelukt" (B1)', odL.bestanden['doen.json'].tekst === '' && /is leeg/.test((dL.getElementById('m-bestand') || {}).textContent || '') && dL.getElementById('wolkTekst').textContent === 'niet gelukt', dL.getElementById('wolkTekst').textContent);
     controle('fout in het bestand: niet elke 1,5 s opnieuw ophalen (B2)', downloads() - voor <= 1, String(downloads() - voor));
@@ -639,7 +639,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const kid = wK.eval("acties.find((a) => a.naam === 'Kaars kopen').id");
     wK.eval("actieOpenen('" + kid + "')"); await slaap(30);
     dK.getElementById('actieNotitie').value = 'wit'; dK.getElementById('actieNotitie').dispatchEvent(new wK.Event('input'));
-    wK.eval("handelen([{ actie: 'weg', soort: 'actie', id: '" + kid + "' }])"); await slaap(50);
+    wK.eval("handelen([{ actie: 'weg', soort: 'item', id: '" + kid + "' }])"); await slaap(50);
     const m = dK.getElementById('m-weg-' + kid);
     controle('editor: intussen verwijderd = melding met Terugzetten, niet stil (K12)', dK.getElementById('actieScherm').hidden && !!m && /Kaars kopen is intussen verwijderd/.test(m.textContent));
     [...m.querySelectorAll('button')].find((b) => /Terugzetten/.test(b.textContent)).click(); await slaap(50);
@@ -679,7 +679,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('Later: na deze week (ook volgend jaar), niet zonder periode', /Volgend jaar/.test(namen()) && !/Zomaar|Vandaag|Te laat/.test(namen()), namen());
     knop('Ooit').click(); await slaap(20);
     controle('Ooit: alleen zonder periode', koppen() === 'Zonder periode' && namen() === 'Zomaar', koppen() + ' ' + namen());
-    wF.eval("handelen([{ actie: 'zet', soort: 'actie', id: acties.find((a) => a.naam === 'Volgend jaar').id, veld: 'herhaal', oud: '', nieuw: 'jaar' }])"); await slaap(20);
+    wF.eval("handelen([{ actie: 'zet', soort: 'item', id: acties.find((a) => a.naam === 'Volgend jaar').id, veld: 'herhaal', oud: '', nieuw: 'jaar' }])"); await slaap(20);
     knop('Herhalend').click(); await slaap(20);
     controle('Herhalend: alle herhalende acties (helemaal rechts)', namen() === 'Volgend jaar' && koppen() === 'Herhalend' && /Herhalend:1\*$/.test(knoppen()), knoppen() + ' ' + namen());
     dF.getElementById('tab-instellingen').click(); await slaap(30);
@@ -720,7 +720,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     await rust(800);
     const dB = wB.document;
     delete odB.bestanden['doen.json'];
-    wB.eval("handelen([{ actie: 'zet', soort: 'actie', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'x' }])");
+    wB.eval("handelen([{ actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'x' }])");
     await rust(2500);
     const m = dB.getElementById('m-weg');
     const knoppen = m ? [...m.querySelectorAll('button')].map((b) => b.textContent).join() : '';
@@ -743,9 +743,9 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     wN2.document.getElementById('tab-instellingen').click(); await slaap(50);
     controle('ronde: het bestand in de app-map, zonder $select (anders geen downloadlink)', odN.verzoeken.some((v) => /^GET https:\/\/graph\.microsoft\.com\/v1\.0\/me\/drive\/(special\/approot:\/doen\.json|items\/[^/?]+)$/.test(v)) && !odN.verzoeken.some((v) => /^GET .*(doen\.json|items\/[^/?]+)\?\$select/.test(v)), odN.verzoeken.join(' | '));
     /* Korter bewaren ruimt meteen op de telefoon op, nog vóór de sync. */
-    await wN2.eval("handelen([{ actie: 'historie', soort: 'historie', id: 'houd1', naam: 'Oud', tijd: '" + datumTekstT(-60) + "T10:00' }, { actie: 'nieuw', soort: 'actie', id: 'aoud1', velden: { naam: 'Oud', klaar: '" + datumTekstT(-60) + "T10:00' } }, { actie: 'nieuw', soort: 'actie', id: 'anie1', velden: { naam: 'Nieuw', klaar: '" + datumTekstT(-2) + "T10:00' } }])");
-    await wN2.eval("bewarenZetten('historie', '3m', '1m')");
-    const namenN = () => wN2.eval("Array.from(model.acties.values()).map((x) => x.naam).join() + '|' + Array.from(model.historie.values()).map((x) => x.naam).join()");
+    await wN2.eval("handelen([{ actie: 'gedaan', soort: 'gedaan', id: 'houd1', naam: 'Oud', tijd: '" + datumTekstT(-60) + "T10:00' }, { actie: 'nieuw', soort: 'item', id: 'aoud1', velden: { naam: 'Oud', klaar: '" + datumTekstT(-60) + "T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'anie1', velden: { naam: 'Nieuw', klaar: '" + datumTekstT(-2) + "T10:00' } }])");
+    await wN2.eval("bewarenZetten('afgerond', '3m', '1m')");
+    const namenN = () => wN2.eval("Array.from(model.items.values()).map((x) => x.naam).join() + '|' + Array.from(model.gedaan.values()).map((x) => x.naam).join()");
     controle('korter bewaren: afgeronde acties meteen opgeruimd op de telefoon, ook zonder sync; Gedaan blijft', namenN() === 'Nieuw|Oud', namenN());
     /* Bezig: een knop die even duurt, laat meteen zien dat hij werkt en kan niet dubbel. */
     wN2.eval("herlaadMetWachtendeWorker = () => {}; melding('m-versie', 'Nieuwe versie beschikbaar.', [{ tekst: 'Herladen', klasse: 'warn', actie: herlaadVoorUpdate }])");
@@ -758,7 +758,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   if (deel('5z35 deelschermen: tabblad eronder en scrollpositie')) {
     const nu = new Date(); const tijd = datumTekstT(0) + 'T09:00';
     const odS = onedrive('actie;Afval;herhaal=week;datum=' + datumTekstT(3) + '\nactie;Bellen\n' +
-      'historie;Bellen;tijd=' + tijd + '\n');
+      'gedaan;Bellen;tijd=' + tijd + '\n');
     const wS = await start(odS); await rust(1500); const dS = wS.document;
     const midden = dS.getElementById('midden');
     dS.getElementById('tab-doen').click(); await slaap(30);
@@ -768,7 +768,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     [...dS.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes('Afval')).querySelector('.nm').click(); await slaap(30);
     controle('actie-editor open: in de laag, Doen verborgen, balk Opslaan', !dS.getElementById('actieScherm').hidden && midden.classList.contains('indeel') && dS.getElementById('balk-doen').hidden && !dS.getElementById('balk-actie').hidden && midden.scrollTop === 0);
     const lijstVoor = dS.getElementById('doenLijst').innerHTML;
-    const j = JSON.parse(odS.bestanden['doen.json'].tekst); j.acties.nwx01 = { naam: 'Ramen lappen' }; odS.zet('doen.json', JSON.stringify(j));
+    const j = JSON.parse(odS.bestanden['doen.json'].tekst); j.items.nwx01 = { naam: 'Ramen lappen' }; odS.zet('doen.json', JSON.stringify(j));
     wS.eval('planSync(0)'); await rust(2500);
     controle('sync met de editor open: Doen eronder niet hertekend', wS.eval("acties.some((a) => a.naam === 'Ramen lappen')") && dS.getElementById('doenLijst').innerHTML === lijstVoor && !/Ramen lappen/.test(dS.getElementById('doenLijst').textContent));
     dS.getElementById('actieDicht').click(); await slaap(30);
@@ -777,14 +777,14 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     /* Historie */
     midden.scrollTop = 120;
     [...dS.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Gedaan/.test(k.textContent)).querySelector('button').click(); await slaap(30);
-    controle('Historie open: balk zoeken, Doen-balk weg, bovenaan', !dS.getElementById('historieScherm').hidden && !dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
+    controle('Historie open: balk zoeken, Doen-balk weg, bovenaan', !dS.getElementById('gedaanScherm').hidden && !dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
     const doenVoor = dS.getElementById('doenLijst').innerHTML;
-    const j2 = JSON.parse(odS.bestanden['doen.json'].tekst); j2.acties.nwx02 = { naam: 'Gras maaien' }; odS.zet('doen.json', JSON.stringify(j2));
+    const j2 = JSON.parse(odS.bestanden['doen.json'].tekst); j2.items.nwx02 = { naam: 'Gras maaien' }; odS.zet('doen.json', JSON.stringify(j2));
     wS.eval('planSync(0)'); await rust(2500);
     controle('sync met Historie open: Doen eronder niet hertekend', wS.eval("acties.some((a) => a.naam === 'Gras maaien')") && dS.getElementById('doenLijst').innerHTML === doenVoor);
-    dS.querySelector('#historieScherm .terug').click(); await slaap(30);
+    dS.querySelector('#gedaanScherm .terug').click(); await slaap(30);
     controle('Historie dicht: Doen bijgewerkt', /Gras maaien/.test(dS.getElementById('doenLijst').textContent));
-    controle('Historie dicht: zelfde plek, balk Doen terug, zoekbalk weg', midden.scrollTop === 120 && !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-log').hidden && dS.getElementById('historieScherm').innerHTML === '');
+    controle('Historie dicht: zelfde plek, balk Doen terug, zoekbalk weg', midden.scrollTop === 120 && !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-log').hidden && dS.getElementById('gedaanScherm').innerHTML === '');
     /* Historie open en dan een ander tabblad: alles dicht, nieuw tabblad bovenaan */
     dS.getElementById('tab-doen').click(); await slaap(30);
     [...dS.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Gedaan/.test(k.textContent)).querySelector('button').click(); await slaap(30);
@@ -838,7 +838,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const wanneer = () => { const r = [...dW.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === 'Ramen lappen'); return r && r.querySelector('.wanneer') ? r.querySelector('.wanneer').textContent : ''; };
     controle('in de lijst: "deze week (…)" met het icoon van Week', wanneer().startsWith('deze week (') && !!dW.querySelector('#doenLijst .actierij .wicoon'), wanneer());
     wW.eval("Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return this.classList.contains('pas') ? 80 : 0; } }); Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get() { return this.classList.contains('pas') ? 200 : 0; } })");
-    wW.eval("handelen([{ actie: 'zet', soort: 'actie', id: acties.find((a) => a.naam === 'Ramen lappen').id, veld: 'datum', oud: '" + nu + "', nieuw: '" + wW.eval("verschuif('" + nu + "', 3, 'week')") + "' }])"); await slaap(60);
+    wW.eval("handelen([{ actie: 'zet', soort: 'item', id: acties.find((a) => a.naam === 'Ramen lappen').id, veld: 'datum', oud: '" + nu + "', nieuw: '" + wW.eval("verschuif('" + nu + "', 3, 'week')") + "' }])"); await slaap(60);
     controle('past niet (gemeten): "week N" (nooit "wk", 28 nov)', /^week \d+$/.test(wanneer()), wanneer());
     void volgende;
     wW.close();
@@ -847,16 +847,16 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   if (deel('5z62 kapot record: overgeslagen, melding, blijft in het bestand (1.3)')) {
     const odK = onedrive(null);
     const fmt = /const FORMAAT = '([^']+)'/.exec(html)[1];
-    odK.zet('doen.json', JSON.stringify({ versie: fmt, acties: { mel01: { naam: 'Melk' }, kap01: { naam: 'Raar', notitie: 3 } } }));
+    odK.zet('doen.json', JSON.stringify({ versie: fmt, items: { mel01: { naam: 'Melk' }, kap01: { naam: 'Raar', notitie: 3 } } }));
     const wK = await start(odK); await rust(1500); const dK = wK.document;
     const m = dK.getElementById('m-kapot');
     controle('kapot record: de rest werkt (Melk), melding met uitleg', wK.eval("acties.some((a) => a.naam === 'Melk') && !acties.some((a) => a.naam === 'Raar')") && !!m && /1 regel in doen\.json klopt niet en wordt overgeslagen/.test(m.textContent), m && m.textContent);
     [...m.querySelectorAll('button')].find((b) => /Sluiten/.test(b.textContent)).click(); await slaap(20);
     wK.eval('bouwModel(); tekenAlles()'); await slaap(20);
     controle('kapot: na Sluiten niet steeds opnieuw (review F)', !dK.getElementById('m-kapot'));
-    wK.eval("handelen([{ actie: 'zet', soort: 'actie', id: 'mel01', veld: 'notitie', oud: '', nieuw: 'x' }])"); await rust(2600);
+    wK.eval("handelen([{ actie: 'zet', soort: 'item', id: 'mel01', veld: 'notitie', oud: '', nieuw: 'x' }])"); await rust(2600);
     const t = JSON.parse(odK.bestanden['doen.json'].tekst);
-    controle('na schrijven: het kapotte record staat er ongewijzigd in', t.acties && JSON.stringify(t.acties.kap01) === '{"naam":"Raar","notitie":3}' && t.acties.mel01.notitie === 'x', odK.bestanden['doen.json'].tekst.slice(0, 300));
+    controle('na schrijven: het kapotte record staat er ongewijzigd in', t.items && JSON.stringify(t.items.kap01) === '{"naam":"Raar","notitie":3}' && t.items.mel01.notitie === 'x', odK.bestanden['doen.json'].tekst.slice(0, 300));
     wK.close();
   }
   if (deel('5z69 lokale backup (28 nov)')) {
@@ -924,7 +924,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('leesvenster: punaise en ster in de kop, uit', !!k.querySelector('.kop .merk-vast') && k.querySelector('.kop .merk-vast').getAttribute('aria-pressed') === 'false' && !!k.querySelector('.kop .merk-ster') && k.querySelector('.kop .merk-ster').nextElementSibling.classList.contains('kruis'));
     k.querySelector('.merk-vast').focus(); k.querySelector('.merk-vast').click(); await slaap(30);
     controle('punaise: de focus blijft op de knop (review)', dP.activeElement === k.querySelector('.merk-vast'));
-    controle('punaise: meteen vastgezet (zonder Opslaan), knop aan, in het bestand gaat het mee', k.querySelector('.merk-vast').getAttribute('aria-pressed') === 'true' && wP.eval("model.acties.get(" + JSON.stringify(id('Kerstkaarten')) + ").vast") === '1');
+    controle('punaise: meteen vastgezet (zonder Opslaan), knop aan, in het bestand gaat het mee', k.querySelector('.merk-vast').getAttribute('aria-pressed') === 'true' && wP.eval("model.items.get(" + JSON.stringify(id('Kerstkaarten')) + ").vast") === '1');
     k.querySelector('.kruis').click(); await slaap(20);
     controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder; punaise rechts', koppen() === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1 && !!dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg'), koppen() + ' ' + namen());
     for (const f of ['Nu', 'Ooit', 'Herhalend']) {
@@ -936,7 +936,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const kop = dP.querySelector('#actieScherm .wdkop');
     controle('bewerkscherm: punaise en ster in de kop voor het kruisje', !!kop.querySelector('.merk-vast') && kop.querySelector('.merk-ster').nextElementSibling.id === 'actieDicht');
     kop.querySelector('.merk-ster').click(); await slaap(30);
-    controle('ster: meteen (zonder Opslaan), geen vraag bij sluiten', wP.eval("model.acties.get(" + JSON.stringify(id('APK')) + ").ster") === '1' && !wP.eval('bdGewijzigd()'));
+    controle('ster: meteen (zonder Opslaan), geen vraag bij sluiten', wP.eval("model.items.get(" + JSON.stringify(id('APK')) + ").ster") === '1' && !wP.eval('bdGewijzigd()'));
     dP.getElementById('actieDicht').click(); await slaap(30);
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'ster')"); await slaap(30);
     controle('Vastgezet: met ster eerst; schermlezer hoort "vastgezet, met ster"', namen().split(',').slice(0, 2).join() === 'Zomaar,Kerstkaarten' && /, vastgezet, met ster/.test(dP.querySelector('.actierij[data-id="' + id('Zomaar') + '"] .tekstknop').textContent), namen());
@@ -957,7 +957,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('in het bestand: ster=1 (gedeeld), vast weg', /^actie;APK;.*ster=1/m.test(R(odP.bestanden['doen.json'].tekst)) && !/vast=1/.test(R(odP.bestanden['doen.json'].tekst)), R(odP.bestanden['doen.json'].tekst));
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'ster')"); await slaap(30);
     wP.eval("actieAfronden(acties.find((a) => a.naam === 'Zomaar'))"); await slaap(1800);
-    controle('afronden (niet herhalend): punaise en ster eraf (29 nov)', wP.eval("[model.acties.get(" + JSON.stringify(id('Zomaar')) + ").vast, model.acties.get(" + JSON.stringify(id('Zomaar')) + ").ster, !!model.acties.get(" + JSON.stringify(id('Zomaar')) + ").klaar].join()") === ',,true', wP.eval("JSON.stringify(model.acties.get(" + JSON.stringify(id('Zomaar')) + "))"));
+    controle('afronden (niet herhalend): punaise en ster eraf (29 nov)', wP.eval("[model.items.get(" + JSON.stringify(id('Zomaar')) + ").vast, model.items.get(" + JSON.stringify(id('Zomaar')) + ").ster, !!model.items.get(" + JSON.stringify(id('Zomaar')) + ").klaar].join()") === ',,true', wP.eval("JSON.stringify(model.items.get(" + JSON.stringify(id('Zomaar')) + "))"));
     wP.close();
   }
   if (deel('5z74 401 van Graph: één keer een nieuw token en opnieuw (review)')) {
@@ -965,10 +965,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const w4 = await start(od4); await rust(1500);
     const oauth0 = od4.verzoeken.filter((v) => v.includes('/oauth2/')).length;
     od4.token401 = 1;
-    w4.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'kaz01', velden: { naam: 'Kaas' } }])"); await rust(2500);
+    w4.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaz01', velden: { naam: 'Kaas' } }])"); await rust(2500);
     controle('401: nieuw token gehaald, de ronde lukt toch (geen foutmelding)', od4.verzoeken.filter((v) => v.includes('/oauth2/')).length === oauth0 + 1 && /Kaas/.test(R(od4.bestanden['doen.json'].tekst)) && !w4.eval('sync.fout'), w4.eval('sync.fout'));
     od4.token401 = 5;
-    w4.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'kaz02', velden: { naam: 'Brie' } }])"); await rust(2500);
+    w4.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaz02', velden: { naam: 'Brie' } }])"); await rust(2500);
     controle('401 blijft: maar één nieuwe poging per verzoek (geen lus)', !!w4.eval('sync.fout'), w4.eval('sync.fout'));
     od4.token401 = 0;
     w4.close();
@@ -1009,7 +1009,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   if (deel('5z76 vragen 29 nov: nieuwere handelingen, herladen, terugzetten uit bestand, wachten, Nee')) {
     const odV = onedrive('actie;Schilder bellen\n');
     const wV = await start(odV); await rust(1500); const dV = wV.document;
-    wV.eval("handelen([{ actie: 'zet', soort: 'actie', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'vol' }]); wachtrij.push({ actie: 'toekomst', soort: 'actie', id: acties[0].id, t: tijdstipTekst(new Date()), hid: 'nieuwer' })");
+    wV.eval("handelen([{ actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'vol' }]); wachtrij.push({ actie: 'toekomst', soort: 'item', id: acties[0].id, t: tijdstipTekst(new Date()), hid: 'nieuwer' })");
     await rust(3000);
     controle('onbekende handeling (nieuwere versie): blijft in de wachtrij; wat ervoor stond is verstuurd', /notitie=vol/.test(R(odV.bestanden['doen.json'].tekst)) && wV.eval('wachtrij.length') === 1 && wV.eval('wachtrij[0].actie') === 'toekomst', wV.eval('JSON.stringify(wachtrij)'));
     const mn = dV.getElementById('m-nieuwer');
@@ -1040,7 +1040,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     wT.eval('window.__tekst = ' + JSON.stringify(J('actie;Thee\nactie;Koffie\n')));
     wT.eval("lokaalTerugVragen('doen_lokaal_20261128_2010.json', 0, window.__tekst)"); await slaap(30);
     const kt = dT.getElementById('keuze');
-    controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov 20:10 · 2 acties\. De huidige lijst wordt eerst bewaard\./.test(kt.textContent), kt && kt.textContent);
+    controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov 20:10 · 2 items\. De huidige lijst wordt eerst bewaard\./.test(kt.textContent), kt && kt.textContent);
     [...kt.querySelectorAll('.bewerkknoppen .knop')].pop().click(); await rust(2500);
     controle('… na bevestigen: teruggezet, de huidige stand bewaard, met Ongedaan maken', wT.eval("acties.map((a) => a.naam).sort().join()") === 'Koffie,Thee' && !!odT.bestanden[wT.eval('VOOR_TERUGZETTEN')] && /Ongedaan maken/.test((dT.getElementById('m-terug') || {}).textContent || ''), wT.eval("acties.map((a) => a.naam).join()"));
     { const mt = dT.getElementById('m-terug');
@@ -1057,7 +1057,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const odB = onedrive('actie;Schilder bellen\n');
     const wB = await start(odB); await rust(1500);
     odB.netwerkFout = 3;
-    wB.eval("handelen([{ actie: 'zet', soort: 'actie', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'a' }])"); await rust(2500);
+    wB.eval("handelen([{ actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'a' }])"); await rust(2500);
     controle('mislukt: daarna wachten (10 s), niet meteen weer', wB.eval('sync.mislukt') >= 1 && wB.eval('terugWacht()') > 5000, wB.eval('sync.mislukt') + ' ' + wB.eval('terugWacht()'));
     const n2 = odB.verzoeken.length; wB.eval('planSync(0)'); await slaap(400);
     controle('… een gewone ronde wacht ook', odB.verzoeken.length === n2, odB.verzoeken.slice(n2).join(' '));
@@ -1108,7 +1108,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const odN = onedrive('actie;Schilder bellen\n');
     const wN = await start(odN); await rust(1500); const dN = wN.document;
     /* 1. De ander schreef iets; bij ons blijft de download hangen: binnen de tijdsgrens een fout, niets kapot. */
-    { const j = JSON.parse(odN.bestanden['doen.json'].tekst); j.acties.kaa01 = { naam: 'Kaas' }; odN.zet('doen.json', JSON.stringify(j)); }
+    { const j = JSON.parse(odN.bestanden['doen.json'].tekst); j.items.kaa01 = { naam: 'Kaas' }; odN.zet('doen.json', JSON.stringify(j)); }
     odN.hangDownload = true;
     wN.eval('planSync(0)'); await rust(11500);
     controle('vastgelopen download: na de tijdsgrens een fout (geen eeuwig "Bezig…"), lijst blijft staan', !wN.eval('sync.bezig') && !!wN.eval('sync.fout') && wN.eval("acties.some((a) => a.naam === 'Schilder bellen')"), wN.eval('sync.fout'));
@@ -1116,12 +1116,12 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('volgende ronde (direct; anders na de wachttijd): wel binnen (Kaas van de ander)', wN.eval("acties.some((a) => a.naam === 'Kaas')") && !wN.eval('sync.fout'), wN.eval('sync.fout'));
     /* 2. Afvinken; de upload lukt, het antwoord gaat verloren: de volgende ronde past de wachtrij nog eens toe, zonder dubbel. */
     odN.verliesAntwoord = true;
-    wN.eval("(() => { const a = acties.find((x) => x.naam === 'Schilder bellen'); handelen(bouwAfronden(a, model.acties.get(a.id), tijdstipTekst(new Date()), datumTekst(new Date()), 'h7777')); })()");
+    wN.eval("(() => { const a = acties.find((x) => x.naam === 'Schilder bellen'); handelen(bouwAfronden(a, model.items.get(a.id), tijdstipTekst(new Date()), datumTekst(new Date()), 'h7777')); })()");
     await rust(2600);
     controle('antwoord kwijt: fout, wachtrij blijft', !!wN.eval('sync.fout') && wN.eval('wachtrij.length') === 2, wN.eval('sync.fout') + ' ' + wN.eval('wachtrij.length'));
     wN.eval('planSync(0, true)'); await rust(2000);
     const tk = R(odN.bestanden['doen.json'].tekst);
-    controle('volgende ronde: wachtrij leeg, één regel in Gedaan, afgerond, geen botsing', wN.eval('wachtrij.length') === 0 && (tk.match(/^historie;/gm) || []).length === 1 && /^actie;Schilder bellen;klaar=\d{4}-\d\d-\d\dT\d\d:\d\d$/m.test(tk) && !dN.getElementById('m-botsing'), tk);
+    controle('volgende ronde: wachtrij leeg, één regel in Gedaan, afgerond, geen botsing', wN.eval('wachtrij.length') === 0 && (tk.match(/^gedaan;/gm) || []).length === 1 && /^actie;Schilder bellen;klaar=\d{4}-\d\d-\d\dT\d\d:\d\d$/m.test(tk) && !dN.getElementById('m-botsing'), tk);
     wN.close();
   }
   if (deel('5z59 starten en terugkomen: niet onnodig tekenen (2.6)')) {
@@ -1145,8 +1145,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     'puts=' + od.puts + ' melding=' + !!w.document.getElementById('m-bestand'));
 
   /* 6b. Kapotte JSON en een nieuwer formaat: melding, niets geschreven. */
-  for (const [naam, tekst, woord] of [['kapot', '{"versie": "' + FORMAAT + '", "acties": {', 'beschadigd'], ['nieuwer', '{"versie": "FFFFFFFF-FFFF"}', 'nieuwere versie'],
-    ['verkeerde opbouw', '{"versie": "' + FORMAAT + '", "acties": []}', 'opbouw']]) {
+  for (const [naam, tekst, woord] of [['kapot', '{"versie": "' + FORMAAT + '", "items": {', 'beschadigd'], ['nieuwer', '{"versie": "FFFFFFFF-FFFF"}', 'nieuwere versie'],
+    ['verkeerde opbouw', '{"versie": "' + FORMAAT + '", "items": []}', 'opbouw']]) {
     od = onedrive(null);
     od.bestanden['doen.json'] = { tekst, eTag: '"x1"', id: 'id-doen.json' };
     w = await start(od);
@@ -1156,7 +1156,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     if (naam === 'verkeerde opbouw') {
       w.eval('planSync(0)'); await rust(800);
       const log = (await w.eval("kvGet('logboek')")) || [];
-      const regels = log.filter((r) => /doen\.json niet te lezen: acties/.test(r));
+      const regels = log.filter((r) => /doen\.json niet te lezen: items/.test(r));
       controle('verkeerde opbouw: de precieze reden in het logboek, één keer (niet bij elke ronde)', regels.length === 1, JSON.stringify(log));
     }
   }

@@ -352,7 +352,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 4. **Opslag — gedaan 29 nov** (versie 1352909-007): app-map en eigen scope in plaats van de gedeelde map; deellink,
    map koppelen en `User.Read` weg; eerste start zonder deellink (Doen toont "Niet aangemeld" met de knop). De naam
    van de map leest de app na het aanmelden uit OneDrive (standaard `Apps/doen`); Instellingen toont hem.
-5. **Datamodel:** `SCHEMA` voor context, lijst en item (soort actie/notitie), nieuw `FORMAAT`; eerst één contextbestand.
+5. **Datamodel — gedaan 29 nov** (versie 1352909-008, `FORMAAT` 1352909-51A, geen omzetting van eerdere proefbestanden):
+   `SCHEMA` voor item (soort actie/notitie), gedaan, context en lijst; delen `context`, `contexten`, `lijsten` (reeks,
+   volgorde telt), `items`, `gedaan`, voor elk bestand dezelfde regels; lege delen blijven weg (behalve `items`).
+   Verwijzingen, tijdstippen en vaste keuzes worden ook bij het lezen gecontroleerd (`streng`). Instelling `historie`
+   heet `afgerond`. De app werkt nog met één bestand; notities komen in beeld in stap 8.
 6. **Meerdere bestanden:** kopie per bestand, handeling-doel `b`, ronde over bestanden, dagbackup per bestand.
 7. **Contexten:** scherm, kiezen, wisselen (met/zonder kopie, offline), kleur, favorieten in `doen.json`.
 8. **Lijsten:** filters, "2 van 10", Zonder context, Zonder lijst, lijstblokken, volgorde, Afgevinkt (ook in filters),

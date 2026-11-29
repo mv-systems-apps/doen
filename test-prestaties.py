@@ -15,9 +15,9 @@ DATA = """(N) => { gekoppeld = true; const v = datumTekst(new Date()); const hs 
   for (let i = 0; i < N; i++) { const id = 'ac' + String(i).padStart(5, '0'); const d = i % 3 ? verschuif(v, i % 60 - 10, 'dag') : (i % 7 ? '' : verschuif(v.slice(0, 7), i % 4, 'maand'));
     const velden = { naam: 'Actie ' + i + (i % 13 ? '' : ' bellen'), notitie: i % 5 ? '' : 'notitie #tag' + (i % 20) };
     if (d) { velden.datum = d; if (H[i % 4] && d.length === 10) velden.herhaal = H[i % 4]; }
-    hs.push({ actie: 'nieuw', soort: 'actie', id, velden });
-    if (i % 4 === 1 && !velden.herhaal) hs.push({ actie: 'zet', soort: 'actie', id, veld: 'klaar', oud: '', nieuw: verschuif(v, -(i % 30), 'dag') + 'T10:00' }); }
-  for (let k = 0; k < 500; k++) hs.push({ actie: 'historie', soort: 'historie', id: 'hi' + String(k).padStart(4, '0'), naam: 'Actie ' + (k * 7 % N), tijd: verschuif(v, -Math.floor(k / 10), 'dag') + 'T10:' + String(k % 60).padStart(2, '0') });
+    hs.push({ actie: 'nieuw', soort: 'item', id, velden });
+    if (i % 4 === 1 && !velden.herhaal) hs.push({ actie: 'zet', soort: 'item', id, veld: 'klaar', oud: '', nieuw: verschuif(v, -(i % 30), 'dag') + 'T10:00' }); }
+  for (let k = 0; k < 500; k++) hs.push({ actie: 'gedaan', soort: 'gedaan', id: 'hi' + String(k).padStart(4, '0'), naam: 'Actie ' + (k * 7 % N), tijd: verschuif(v, -Math.floor(k / 10), 'dag') + 'T10:' + String(k % 60).padStart(2, '0') });
   const t0 = performance.now(); handelen(hs); return performance.now() - t0; }"""
 MEET = """async () => {
   const uit = {}; const m = (naam, f) => { const t0 = performance.now(); f(); const d = performance.now() - t0; uit[naam] = Math.round(d); };
@@ -37,11 +37,11 @@ MEET = """async () => {
   m('  afgeleid()', () => afgeleid());
   m('  actieLijst', () => actieLijst(model));
   m('  tekenAlles()', () => { tekenAlles(); lay(); });
-  m('  pasAllesToe 1 handeling', () => pasAllesToe(model, [{ actie: 'zet', soort: 'actie', id: acties[5].id, veld: 'notitie', oud: acties[5].notitie || '', nieuw: 'x', t: tijdstipTekst(new Date()) }]));
+  m('  pasAllesToe 1 handeling', () => pasAllesToe(model, [{ actie: 'zet', soort: 'item', id: acties[5].id, veld: 'notitie', oud: acties[5].notitie || '', nieuw: 'x', t: tijdstipTekst(new Date()) }]));
   m('  bewaar-voorbereiding: JSON wachtrij', () => JSON.stringify(wachtrij));
   m('tab Instellingen', () => { toonScherm('instellingen'); lay(); });
   m('tab Doen', () => { toonScherm('doen'); lay(); });
-  m('Gedaan openen', () => { logOpenen('historie'); lay(); });
+  m('Gedaan openen', () => { logOpenen('gedaan'); lay(); });
   logSluiten();
   return uit; }"""
 async def main():
