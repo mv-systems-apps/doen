@@ -83,7 +83,7 @@ controle('verborgen blijft verborgen, ook met een eigen display (deellinkvak na 
   /\[hidden\]\{display:none!important\}/.test(html) || 'regel [hidden]{display:none!important} ontbreekt');
 controle('opslag wordt vastgezet (navigator.storage.persist), en getoond bij App', () =>
   (/navigator\.storage\.persist\(\)/.test(scripts) && /id="appOpslag"/.test(html)) || 'persist of de regel bij App ontbreekt');
-controle('meldingen verdwijnen niet vanzelf, behalve via meldingTijdelijk (één timer; Ongedaan maken en de lokale backup)', () => {
+controle('meldingen verdwijnen niet vanzelf, behalve via meldingTijdelijk (één timer; Ongedaan maken, ook na terugzetten, en de lokale backup)', () => {
   /* Elke setTimeout(…) met zijn volledige argumenten (haakjes geteld), in welke schrijfwijze ook. */
   const timers = [];
   for (let i = scripts.indexOf('setTimeout('); i !== -1; i = scripts.indexOf('setTimeout(', i + 1)) {
@@ -95,7 +95,7 @@ controle('meldingen verdwijnen niet vanzelf, behalve via meldingTijdelijk (één
   if (timers.length !== 1) return 'verwacht 1 timer die een melding weghaalt, gevonden: ' + timers.map((t) => t.stuk.slice(0, 60)).join(' | ');
   const f = /function meldingTijdelijk[^\n]*\n/.exec(scripts);
   const wie = [...scripts.matchAll(/meldingTijdelijk\((?!id\) \{)/g)].length;
-  return (!!f && timers[0].i >= f.index && timers[0].i < f.index + f[0].length && wie === 3) || 'de timer staat niet in meldingTijdelijk, of die wordt vaker dan 3 keer gebruikt (' + wie + ')';
+  return (!!f && timers[0].i >= f.index && timers[0].i < f.index + f[0].length && wie === 4) || 'de timer staat niet in meldingTijdelijk, of die wordt niet precies 4 keer gebruikt (' + wie + ')';
 });
 
 controle('geen dubbele namen bovenin het script (29 nov: een tweede function met dezelfde naam vervangt stil de eerste, ook in de kern)', () => {

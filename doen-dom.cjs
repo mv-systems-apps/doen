@@ -1073,6 +1073,13 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov 20:10 · 2 acties\. De huidige lijst wordt eerst bewaard\./.test(kt.textContent), kt && kt.textContent);
     [...kt.querySelectorAll('.bewerkknoppen .knop')].pop().click(); await rust(2500);
     controle('… na bevestigen: teruggezet, de huidige stand bewaard, met Ongedaan maken', wT.eval("acties.map((a) => a.naam).sort().join()") === 'Koffie,Thee' && !!odT.bestanden[wT.eval('VOOR_TERUGZETTEN')] && /Ongedaan maken/.test((dT.getElementById('m-terug') || {}).textContent || ''), wT.eval("acties.map((a) => a.naam).join()"));
+    { const mt = dT.getElementById('m-terug');
+      controle('… die melding zoals elke Ongedaan maken: aftelbalkje van 6 s en een vinkje', !!mt && !!mt.querySelector('.knop .aftel') && mt.querySelector('.aftel').style.animationDuration === '6000ms' && !!mt.querySelector('.vinkknop'));
+      [...mt.querySelectorAll('.knop')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await rust(2500);
+      controle('… Ongedaan maken: de oude lijst terug, melding "ongedaan gemaakt" (blijft staan)', wT.eval("acties.map((a) => a.naam).join()") === 'Schilder bellen' && !dT.getElementById('m-terug') && /Terugzetten ongedaan gemaakt/.test((dT.getElementById('m-terug-klaar') || {}).textContent || ''), wT.eval("acties.map((a) => a.naam).join()"));
+      wT.eval("meldingWeg('m-terug-klaar'); teruggezetMelding('28 nov')"); await slaap(20);
+      dT.querySelector('#m-terug .vinkknop').click(); await slaap(20);
+      controle('… vinkje: melding weg', !dT.getElementById('m-terug')); }
     wT.eval("lokaalTerugVragen('iets.json', 0, 'geen backup')"); await slaap(20);
     controle('geen leesbare backup: melding, niets gevraagd', /geen leesbare backup/.test(dT.getElementById('m-terug').textContent) && !dT.getElementById('keuze'));
     wT.close();

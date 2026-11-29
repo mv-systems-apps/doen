@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lvRjx0GeULd4I1FKqsRr9WGPMFEDK2xoe5zkahdtdR0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SSVfIQDXNMe/2R43DEbyYg4mNG/iB+8/k6mroNJsVfY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -490,7 +490,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-006</div>
   </section>
 </main>
 
@@ -3623,7 +3623,7 @@ function ongedaanMelding(tekst, terug, voorvoegsel) {
   meldingTijdelijk(id);
   return id;
 }
-/* De enige meldingen die vanzelf weggaan (6 s, met een aftelbalkje): Ongedaan maken, en bij de lokale backup de
+/* De enige meldingen die vanzelf weggaan (6 s, met een aftelbalkje): Ongedaan maken (ook na terugzetten), en bij de lokale backup de
    herinnering en "opgeslagen" (bewust, 28 nov). Alle andere blijven tot je ze wegtikt. */
 function meldingTijdelijk(id) { setTimeout(() => meldingWeg(id), ONGEDAAN); }
 /* Focus bij het openen van een bewerkscherm: met muis/toetsenbord in het naamveld; op touch de kop, zodat er geen
@@ -4896,11 +4896,14 @@ async function backupBekijken(b) {
 /* Na terugzetten (OneDrive-backup of lokaal bestand): met Ongedaan maken (de stand van vóór het terugzetten). */
 function teruggezetMelding(label) {
   const id = 'm-terug';
-  melding(id, ['Backup van ', { vet: label }, ' teruggezet.'], [{ tekst: 'Ongedaan maken', actie: async (e) => {
+  /* Zoals elke Ongedaan maken: 6 s met een aftelbalkje en een vinkje (klaar). De uitkomst krijgt een eigen id, zodat
+     de timer van deze melding hem niet weghaalt. */
+  melding(id, ['Backup van ', { vet: label }, ' teruggezet.'], [{ tekst: 'Ongedaan maken', aftel: ONGEDAAN, actie: async (e) => {
     bezigKnop(e.currentTarget, 'Bezig…');
-    try { if (await terugzetten(new TextDecoder().decode(await bestandInhoudOpNaam(VOOR_TERUGZETTEN)), false)) sluitMelding(id, 'Terugzetten ongedaan gemaakt.', 'info'); }
-    catch (e) { sluitMelding(id, 'Ongedaan maken niet gelukt (' + e.message + ').'); }
+    try { if (await terugzetten(new TextDecoder().decode(await bestandInhoudOpNaam(VOOR_TERUGZETTEN)), false)) { meldingWeg(id); sluitMelding('m-terug-klaar', 'Terugzetten ongedaan gemaakt.', 'info'); } }
+    catch (e) { meldingWeg(id); sluitMelding('m-terug-klaar', 'Ongedaan maken niet gelukt (' + e.message + ').'); }
   } }], 'info');
+  meldingTijdelijk(id);
 }
 async function bestandInhoudOpNaam(naam) {
   return OPSLAG.inhoudOpNaam(await kvGet('map'), naam);
