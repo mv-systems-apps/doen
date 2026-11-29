@@ -185,13 +185,24 @@ async def main():
           const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect(), boven = document.getElementById('actieNaam').getBoundingClientRect();
           const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height), Math.round(k.width), k.top - boven.bottom >= 4, kop.querySelectorAll('.notknop').length];
           actieDicht(); return res.join(); }''')
-        check('notitieknoppen: labelregel even hoog als Naam, 4 px tot het veld, 30 x 44 px, ruimte tot het veld erboven, drie knoppen', r == '0,4,30,44,true,3', r)
+        check('notitieknoppen (telefoon): labelregel even hoog als Naam, 4 px tot het veld, 30 x 44 px, ruimte tot het veld erboven, drie knoppen', r == '0,4,30,44,true,3', r)
         r = await pg.evaluate('''async () => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'context', b: '', id, velden: { naam: 'Opmaak' } }]); contextBewerken(id); await new Promise((x) => setTimeout(x, 50));
           const kop = document.querySelector('#keuze .notkop'), naam = document.querySelector('#keuze label[for="ctxNaam"]'), vak = document.getElementById('ctxNotitie');
           const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect();
           const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height)];
           sluitKeuze(); return res.join(); }''')
         check('notitieknoppen in het contextpaneel: labelregel even hoog als Naam, 4 px tot het veld', r == '0,4,30', r)
+        # Notitieknoppen op de laptop (muis, geen aanraakscherm; 29 nov, als thuis 1352909-004): 24 px hoog, 8 px ruimte
+        # tot het veld erboven, 6 px tot het notitieveld, de labelregel niet hoger.
+        lctx2 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp2 = await lctx2.new_page()
+        await lp2.goto(BASIS + 'doen.html'); await lp2.wait_for_timeout(600); await lp2.evaluate(DATA); await lp2.wait_for_timeout(100)
+        r = await lp2.evaluate('''async () => { const fijn = matchMedia('(hover:hover) and (pointer:fine)').matches; toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
+          const kop = document.querySelector('#actieScherm .notkop'), naam = document.querySelector('label[for="actieNaam"]'), vak = document.getElementById('actieNotitie');
+          const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect(), boven = document.getElementById('actieNaam').getBoundingClientRect();
+          const res = [fijn, Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(k.top - boven.bottom), Math.round(v.top - k.bottom), Math.round(k.height), Math.round(kop.querySelector('.notknop svg').getBoundingClientRect().width)];
+          actieDicht(); return res.join(); }''')
+        await lctx2.close()
+        check('notitieknoppen op de laptop (muis): 24 px hoog, iconen 18 px, 8 px ruimte erboven, 6 px tot het veld, labelregel niet hoger', r == 'true,0,8,6,24,18', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

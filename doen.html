@@ -298,6 +298,9 @@
   .notkop{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .notknoppen{display:flex;gap:6px;margin:-8px 0 -2px;align-self:flex-start}
   .notknop{width:44px;height:30px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:#E2E8EF;display:flex;align-items:center;justify-content:center}
+  /* Met een muis (laptop, 29 nov, als thuis 1352909-004): lagere knoppen, zodat er 8 px ruimte blijft tot het veld erboven
+     (de focusrand kwam er anders bijna tegenaan); de labelregel blijft even hoog. De telefoon blijft 30 px. */
+  @media (hover:hover) and (pointer:fine){.notknop{height:24px}.notknop svg{width:18px;height:18px}.notknoppen{margin:-4px 0 0}}
   .leegregel{padding:16px 14px;font-size:18px;color:var(--grijs)}
   /* Contexten: een regel met het kleurbolletje, de naam, rechts het potlood (of de greep bij Volgorde). */
   .ctxrij{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;text-align:left;color:var(--tekst)}
@@ -509,7 +512,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-00B</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-00C</div>
   </section>
 </main>
 

@@ -239,7 +239,8 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   notitie; een lege eerste regel wordt die regel; nog niets achter de datum getypt = alleen de cursor erheen), Regel
   bovenaan en Regel onderaan (een lege regel, staat die er al dan die). 30 × 44 px, steken boven en onder uit zodat de
   labelregel niet hoger wordt; nemen de focus niet over; cursor op de nieuwe regel, toetsenbord blijft of gaat open; een
-  lege regel alleen telt niet als wijziging.
+  lege regel alleen telt niet als wijziging. Met een muis (laptop, als thuis 1352909-004): 24 px hoog, iconen 18 px,
+  8 px ruimte tot het veld erboven en 6 px tot het notitieveld; de telefoon blijft 30 px met 4 px erboven en eronder.
 
 ### 5.5 Instellingen
 - Synchroniseren (aangemeld als, map, Nu synchroniseren, afmelden), Weergave, Doen (standaardfilter), Bewaren
