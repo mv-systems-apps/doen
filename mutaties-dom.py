@@ -7,11 +7,13 @@ M = [
  ("klaar blijft", "  if (notitie && huidig && huidig.klaar) h.push(", "  if (false) h.push("),
  ("datum blijft bij notitie", "datum: notitie ? '' : bd.datum,", "datum: bd.datum,"),
  ("geen ongedaan", "  if (omgezet && notitie && (o.datum || wasAf))", "  if (false)"),
- ("lijst niet opgeslagen", "lijst: bd.lijst, datum:", "datum:"),
+ ("lijst niet opgeslagen", "link, lijst, datum:", "link, datum:"),
  ("omzetten telt niet als wijziging", "bd.soort !== soortVan(o) || ", ""),
  ("lijstveld ook zonder context", "    (a.b ? '<div class=\"veld\"><span class=\"label2\" id=\"lijstLabel\"", "    (true ? '<div class=\"veld\"><span class=\"label2\" id=\"lijstLabel\""),
  ("bewerkscherm volgt wijzigingen van elders niet (fout van voor stap 8)", "  if (nu && bd.oud && bd.oud !== nu) {", "  if (nu && bd.oud && bd.oud.id !== nu.id) {"),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
+ ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
+ ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 d = tempfile.mkdtemp(); shutil.copy(os.path.join(hier, 'sw-doen.js'), d)

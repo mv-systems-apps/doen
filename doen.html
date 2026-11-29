@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GJ1QkVGXY9dUGREju4niTxwXXfDDwTrU93I65TNbPkE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gsgrauCoruWY2m/C37/uQCLkyOS0jqAsU4krSPafBUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -5138,7 +5138,7 @@ $('doenPlus').addEventListener('click', () => actieToevoegen());
 for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev, (e) => { if (document.activeElement === $('doenTekst')) e.preventDefault(); });
 
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
-const bd = { id: '', oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '' };
+const bd = { id: '', oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null };
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
 function bdGewijzigd() {
   const o = bd.oud;
@@ -5157,18 +5157,20 @@ function tekenSoort() {
   $('actieWeg').setAttribute('aria-label', notitie ? 'Notitie verwijderen' : 'Actie verwijderen');
 }
 function tekenLijstVeld() {
-  const m = modelVan(bd.oud.b), l = bd.lijst && m ? m.lijsten.get(bd.lijst) : null;
+  const m = modelVan(bd.oud.b), n = bd.nieuweLijst;
+  const l = n && n.id === bd.lijst ? n : bd.lijst && m ? m.lijsten.get(bd.lijst) : null;
   const nm = $('actieLijst').querySelector('.nm');
   nm.textContent = l ? l.naam : 'Zonder lijst';
   nm.classList.toggle('grijs', !l);
 }
-/* "Welke lijst?": Zonder lijst bovenaan, dan de lijsten in volgorde; onderaan zoeken of een nieuwe toevoegen. */
+/* "Welke lijst?": Zonder lijst bovenaan, dan de lijsten in volgorde; onderaan zoeken of een nieuwe toevoegen. Een
+   nieuwe lijst ontstaat pas bij Opslaan (weggooien laat geen lege lijst achter; besloten 29 nov). */
 function lijstKiezen() {
   const b = bd.oud.b, m = modelVan(b);
   if (!m) return;
   const kies = (id) => { bd.lijst = id; if ($('actieLijst')) tekenLijstVeld(); };
   keuzeLijst({ titel: 'Welke lijst?', kies,
-    secties: [{ opties: [{ id: '', naam: 'Zonder lijst', actief: !bd.lijst }].concat(Array.from(m.lijsten.values()).map((l) => ({ id: l.id, naam: l.naam, actief: bd.lijst === l.id }))) }] });
+    secties: [{ opties: [{ id: '', naam: 'Zonder lijst', actief: !bd.lijst }].concat(alleLijsten(m).map((l) => ({ id: l.id, naam: l.naam, actief: bd.lijst === l.id }))) }] });
   const k = $('keuze');
   const z = document.createElement('div'); z.className = 'zoek';
   z.innerHTML = '<div class="invoerbalk"><input type="text" placeholder="Lijst zoeken of toevoegen" aria-label="Lijst zoeken of toevoegen" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">' +
@@ -5177,29 +5179,31 @@ function lijstKiezen() {
   const inp = z.querySelector('input');
   const opties = Array.from(k.querySelectorAll('.opties .optie'));
   inp.addEventListener('input', () => { const p = zoeker(inp.value); for (const o of opties) o.hidden = !!schoonTekst(inp.value) && !p(o.querySelector('.nm').textContent, ''); });
-  /* Toevoegen: bestaat de naam al, dan die kiezen; anders meteen een nieuwe lijst (ook als je de editor daarna weggooit). */
+  /* Toevoegen: bestaat de naam al (ook de nog niet opgeslagen nieuwe), dan die kiezen; anders een nieuwe, die pas
+     met Opslaan echt wordt gemaakt. */
   const voegToe = () => {
     const naam = schoonTekst(inp.value);
     if (!naam) { inp.focus(); return; }
     if (naam[0] === '#') { foutMelding('Een naam kan niet met # beginnen.', true); return; }
     const nn = normNaam(naam);
-    const al = Array.from(m.lijsten.values()).find((l) => normNaam(l.naam) === nn);
+    const al = alleLijsten(m).find((l) => normNaam(l.naam) === nn);
     sluitKeuze();
     if (al) { kies(al.id); return; }
-    const id = nieuweId();
-    handelen([{ actie: 'nieuw', soort: 'lijst', b, id, velden: { naam } }]);
-    kies(id);
+    bd.nieuweLijst = { id: nieuweId(), naam };
+    kies(bd.nieuweLijst.id);
   };
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); voegToe(); } });
   z.querySelector('.plusknop').addEventListener('click', voegToe);
 }
+/* De lijsten van een bestand, met de nog niet opgeslagen nieuwe erachter. */
+function alleLijsten(m) { const l = Array.from(m.lijsten.values()); return bd.nieuweLijst && !m.lijsten.has(bd.nieuweLijst.id) ? l.concat([bd.nieuweLijst]) : l; }
 function actieOmzetten() { bd.soort = bd.soort === 'notitie' ? 'actie' : 'notitie'; tekenSoort(); }
 function actieOpenen(id) {
   const a = zoekItem(id);
   if (!a) return;
   /* Een notitie (stap 8): zonder Wanneer en Herhalen; de kop zegt welke soort het is. Omzetten (stap 9) wisselt
      meteen kop en velden; Opslaan legt het vast. */
-  Object.assign(bd, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '' });
+  Object.assign(bd, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null });
   bd.laag = laagOpen(() => {
     if (!bd.id) return true;
     if (bdGewijzigd()) return () => { if (!$('keuze')) actieVraag(); };
@@ -5384,7 +5388,15 @@ function actieOpslaan() {
   const h = [];
   if (naam !== o.naam) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'naam', oud: o.naam, nieuw: naam });
   const notitie = bd.soort === 'notitie';
-  const velden = { notitie: schoonNotitie(bd.notitie), link, lijst: bd.lijst, datum: notitie ? '' : bd.datum, herhaal: !notitie && bd.datum ? bd.herhaal : '' };
+  /* Een nieuwe lijst uit het paneel: nu pas maken. Heet er intussen al een zo (ander apparaat), dan die. */
+  const voor = [];
+  let lijst = bd.lijst;
+  const nl = bd.nieuweLijst, ml = modelVan(o.b);
+  if (nl && nl.id === lijst && ml && !ml.lijsten.has(lijst)) {
+    const al = Array.from(ml.lijsten.values()).find((x) => normNaam(x.naam) === normNaam(nl.naam));
+    if (al) lijst = al.id; else voor.push({ actie: 'nieuw', soort: 'lijst', id: nl.id, velden: { naam: nl.naam } });
+  }
+  const velden = { notitie: schoonNotitie(bd.notitie), link, lijst, datum: notitie ? '' : bd.datum, herhaal: !notitie && bd.datum ? bd.herhaal : '' };
   /* Zelf een andere datum gekozen (of een notitie geworden): de onthouden dag van de maand vervalt. */
   if (velden.datum !== (v.datum || '')) velden.maanddag = '';
   for (const k of Object.keys(velden)) if (velden[k] !== (v[k] || '')) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: k, oud: v[k] || '', nieuw: velden[k] });
@@ -5400,7 +5412,7 @@ function actieOpslaan() {
   if (!notitie && o.herhaal && !velden.herhaal && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   actieDicht();
   if (!h.length) return;
-  handelen(metDoel(h, o.b));
+  handelen(metDoel(voor.concat(h), o.b));
   /* Naar notitie met een datum of afgerond: wat wegviel kan terug. */
   if (omgezet && notitie && (o.datum || wasAf))
     ongedaanMelding([{ vet: naam }, ' is nu een notitie.'], metDoel(h.slice().reverse().map((x) => Object.assign({}, x, { oud: x.nieuw, nieuw: x.oud })), o.b));

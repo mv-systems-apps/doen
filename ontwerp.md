@@ -396,7 +396,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    Een afgeronde naam mag opnieuw.
 9. **Bewerkscherm — gedaan 29 nov** (versie 1352909-010): velden Naam, Lijst, Notitie, Link, Wanneer, Herhalen
    (besloten 29 nov: B); Lijst-veld alleen bij een item in een context, paneel "Welke lijst?" met Zonder lijst
-   bovenaan en een zoekvak dat een nieuwe lijst meteen maakt (of een bestaande kiest). Omzetknop naast de prullenbak
+   bovenaan en een zoekvak dat een bestaande kiest of een nieuwe; die nieuwe ontstaat pas bij Opslaan (weggooien laat
+   niets achter; heet er intussen al een zo, dan die; besloten 29 nov). Omzetknop naast de prullenbak
    (neutraal): wisselt meteen kop en velden, Opslaan legt het vast; naar notitie vervallen datum, herhalen, afgerond en
    de verwijzing naar een herhalende, met Ongedaan maken als er een datum was of hij afgerond was (besloten 29 nov: A,
    ook bij afgerond). Het Context-veld komt in stap 10, tussen Naam en Lijst (besloten 29 nov: A).
