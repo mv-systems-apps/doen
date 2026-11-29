@@ -1450,6 +1450,16 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     d.getElementById('actieOmzetten').click(); d.getElementById('actieNaam').value = 'Gras notitie'; d.getElementById('actieNaam').dispatchEvent(new w.Event('input')); d.getElementById('actieOpslaan').click(); await slaap(30);
     const r5 = JSON.parse(rec('k1111'));
     controle('kopie van een herhalende omzetten: geen verwijzing meer, niet afgerond, geen datum', r5.soort === 'notitie' && !r5.van && !r5.klaar && !r5.datum, JSON.stringify(r5));
+    /* Bewerkscherm open terwijl het item elders verandert: wat je niet aanraakte volgt, wat je wel veranderde blijft. */
+    w.eval("actieOpenen('i1111')"); await slaap(30);
+    const nv = d.getElementById('actieNotitie'); nv.value = 'mijn notitie'; nv.dispatchEvent(new w.Event('input'));
+    w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'i1111', veld: 'naam', oud: 'Gras maaien', nieuw: 'Gazon maaien' }, { actie: 'zet', soort: 'item', id: 'i1111', veld: 'notitie', oud: '', nieuw: 'van elders' }," +
+      "{ actie: 'zet', soort: 'item', id: 'i1111', veld: 'lijst', oud: 'l1111', nieuw: '' }], gekozen))"); await slaap(30);
+    controle('intussen gewijzigd: naam en lijst volgen, je eigen notitie blijft', d.getElementById('actieNaam').value === 'Gazon maaien' && nv.value === 'mijn notitie' && d.querySelector('#actieLijst .nm').textContent === 'Zonder lijst',
+      [d.getElementById('actieNaam').value, nv.value, d.querySelector('#actieLijst .nm').textContent].join('|'));
+    d.getElementById('actieOpslaan').click(); await slaap(30);
+    const r6 = JSON.parse(rec('i1111'));
+    controle('daarna Opslaan: de naam van elders blijft, jouw notitie wint (geen terugdraaien)', r6.naam === 'Gazon maaien' && r6.notitie === 'mijn notitie' && !r6.lijst, JSON.stringify(r6));
     w.close();
   }
 

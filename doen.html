@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eUrUcvze2Pb0ygKAAKKPlC1CET4hKLds+1BatVkARCw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GJ1QkVGXY9dUGREju4niTxwXXfDDwTrU93I65TNbPkE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -5335,13 +5335,18 @@ function tekenWanneer() {
 }
 function actieBijwerken() {
   const nu = zoekItem(bd.id);
-  if (nu && bd.oud && bd.oud.id !== nu.id) {
-    herbasis(bd, bd.oud, nu, [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['datum', 'datum'], ['herhaal', 'herhaal'], ['lijst', 'lijst', (x) => x || '']]);
-    if ($('actieNaam')) $('actieNaam').value = bd.naam;
-    if ($('actieNotitie')) $('actieNotitie').value = bd.notitie;
-    if ($('actieLink')) $('actieLink').value = bd.link;
+  /* Intussen gewijzigd (ander apparaat, of een eigen handeling elders): elke wijziging levert een nieuw object op.
+     Wat je zelf niet aanraakte volgt de nieuwe stand; wat je wel veranderde blijft staan (29 nov: de vergelijking
+     stond op de id en liep dus nooit). */
+  if (nu && bd.oud && bd.oud !== nu) {
+    herbasis(bd, bd.oud, nu, [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['datum', 'datum'], ['herhaal', 'herhaal'],
+      ['lijst', 'lijst', (x) => x || ''], ['soort', 'soort', (x) => (x === 'notitie' ? 'notitie' : 'actie')]]);
+    for (const [id, veld] of [['actieNaam', 'naam'], ['actieNotitie', 'notitie'], ['actieLink', 'link']]) {
+      const el = $(id);
+      if (el && el.value !== bd[veld]) { el.value = bd[veld]; if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; } }
+    }
     if ($('actieLijst')) tekenLijstVeld();
-    if (bd.soort === 'actie') tekenWanneer();
+    if ($('actieKop')) tekenSoort();
   }
   if (nu) return;
   /* Intussen verwijderd: niet stil sluiten. */

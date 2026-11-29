@@ -1,4 +1,4 @@
-"""Mutaties op het bewerkscherm (stap 9), gevangen door de DOM-test 5z84. Faalt als een mutatie niet aangrijpt of niet
+"""Mutaties op het bewerkscherm (stap 9 en het bijwerken tijdens bewerken), gevangen door de DOM-test 5z84. Faalt als een mutatie niet aangrijpt of niet
 wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
@@ -10,6 +10,7 @@ M = [
  ("lijst niet opgeslagen", "lijst: bd.lijst, datum:", "datum:"),
  ("omzetten telt niet als wijziging", "bd.soort !== soortVan(o) || ", ""),
  ("lijstveld ook zonder context", "    (a.b ? '<div class=\"veld\"><span class=\"label2\" id=\"lijstLabel\"", "    (true ? '<div class=\"veld\"><span class=\"label2\" id=\"lijstLabel\""),
+ ("bewerkscherm volgt wijzigingen van elders niet (fout van voor stap 8)", "  if (nu && bd.oud && bd.oud !== nu) {", "  if (nu && bd.oud && bd.oud.id !== nu.id) {"),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
