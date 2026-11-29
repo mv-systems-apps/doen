@@ -1636,6 +1636,18 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       && !(c.contexten || {})[huis] && c.items.i1111.naam === 'Bellen [Huis]' && !c.items.i2222.lijst && c.items.i2222.notitie === 'kort' && !c.items.i3333, JSON.stringify(c));
     controle('hier: geen kopie meer, wachtrij leeg; regel in het logboek', !w.eval("kopieen.has('" + huis + "')") && !(await w.eval("kvGet('kopie_" + huis + "')")) && w.eval('wachtrij.length') === 0
       && /verwijderd \(in de prullenbak van OneDrive\)/.test(JSON.stringify(await w.eval("kvGet('logboek')"))));
+    /* doen.json is (even) niet te lezen: de ronde gaat door met de andere bestanden, maar het contextbestand blijft staan
+       tot de items in doen.json staan (nooit nergens). */
+    const tuin = await maak('Tuin');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 't1111', velden: { naam: 'Snoeien' } }], '" + tuin + "'))"); await rust(3000);
+    const goed = od.bestanden['doen.json'].tekst;
+    w.eval("contextBewerken('" + tuin + "')"); await slaap(30); d.getElementById('ctxWeg').click(); await slaap(30);
+    [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(30);
+    od.zet('doen.json', '{ kapot');
+    await slaap(7500); await rust(4000); await rust(3000);
+    controle('doen.json onleesbaar: het contextbestand blijft staan (met het item)', !!od.bestanden['doen_' + tuin + '.json'] && !!JSON.parse(od.bestanden['doen_' + tuin + '.json'].tekst).items.t1111);
+    od.zet('doen.json', goed); w.eval('planSync(0, true)'); await rust(4000); await rust(4000);
+    controle('daarna: eerst het item in doen.json, dan het bestand weg', !od.bestanden['doen_' + tuin + '.json'] && !!centraal().items.t1111 && w.eval('wachtrij.length') === 0, w.eval("wachtrij.map((h) => h.actie).join()"));
     /* Een lege context: zonder vraag. */
     const leeg = await maak('Leeg');
     w.eval("contextBewerken('" + leeg + "')"); await slaap(30); d.getElementById('ctxWeg').click(); await slaap(30);
