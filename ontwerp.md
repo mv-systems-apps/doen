@@ -241,6 +241,8 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   labelregel niet hoger wordt; nemen de focus niet over; cursor op de nieuwe regel, toetsenbord blijft of gaat open; een
   lege regel alleen telt niet als wijziging. Met een muis (laptop, als thuis 1352909-004): 24 px hoog, iconen 18 px,
   8 px ruimte tot het veld erboven en 6 px tot het notitieveld; de telefoon blijft 30 px met 4 px erboven en eronder.
+  Iconen (als thuis 1352909-004): een licht gevuld blokje met een plus = de nieuwe regel, twee streepjes = de tekst die
+  er al staat; bovenaan het blokje boven de streepjes, onderaan eronder.
 
 ### 5.5 Instellingen
 - Synchroniseren (aangemeld als, map, Nu synchroniseren, afmelden), Weergave, Doen (standaardfilter), Bewaren

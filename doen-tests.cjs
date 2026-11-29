@@ -72,6 +72,13 @@ controle('notitie: datum, regel bovenaan en onderaan (een lege regel wordt herge
     '05-03  "a\\n"@2input "a\\n"@2input "\\na"@0input "\\na"@0input ""@0input "05-03 \\na"@6input "05-03 \\na"@6input "05-03 "@6input "05-03 "@6input "05-03 \\na"@6input');
 });
 
+controle('notitie-iconen: het gevulde blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder)', () => {
+  const ic = (n) => (scripts.match(new RegExp('const ' + n + " = '([^\\n]*)';")) || [])[1] || '';
+  const boven = ic('REGEL_BOVEN'), onder = ic('REGEL_ONDER');
+  const blok = (t) => t.indexOf('<rect'), streep = (t) => t.indexOf('M4 ');
+  return (/<rect[^>]*fill="#[0-9A-F]{6}"/.test(boven) && /<rect[^>]*fill="#[0-9A-F]{6}"/.test(onder) && blok(boven) < streep(boven) && streep(onder) < blok(onder) && /y="3"/.test(boven) && /y="13"/.test(onder)) || [boven, onder].join(' | ');
+});
+
 /* ---------- duur ---------- */
 controle('duurTekst onder het uur', () => gelijk(laad('duurTekst').duurTekst(45 * 60000), '45 min'));
 controle('duurTekst boven het uur', () => gelijk(laad('duurTekst').duurTekst(90 * 60000), '1 u 30 min'));
