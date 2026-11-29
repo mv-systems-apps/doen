@@ -119,7 +119,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen };', ctx);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL };', ctx);
   return ctx.__k;
 }
 const K = kern();
@@ -702,6 +702,16 @@ controle('backups: laatste 14 dagen plus de eerste van elke maand (12 maanden); 
 controle('backups: vandaag ruim na de nieuwste andere backup (klok vooruit) → niets weg (H1 ronde 4)', () => {
   const namen = ['doen_backup_20261014.json', 'doen_backup_20261101.json', 'doen_backup_20261120.json', 'doen_backup_20261123.json', 'doen_backup_20271228.json'];
   return gelijk(K.backupsWeg(namen, '2027-12-28').join(), '');
+});
+
+/* ---------- meerdere bestanden (stap 6) ---------- */
+controle('bestanden: doen.json en doen_<id>.json; het doel van een handeling (zonder b: doen.json); alleen geldige doelen', () => gelijk(
+  [K.bestandsnaam(''), K.bestandsnaam('k7f2q'), K.doelVan({}), K.doelVan({ b: 'k7f2q' }), K.doelVan({ b: 5 }), K.GELDIG_DOEL(''), K.GELDIG_DOEL('k7f2q'), K.GELDIG_DOEL('../x')].join(),
+  'doen.json,doen_k7f2q.json,,k7f2q,,true,true,false'));
+controle('backups per bestand: eigen naam; opruimen alleen binnen dat bestand', () => {
+  const namen = ['doen_backup_20251105.json', 'doen_backup_20261120.json', 'doen_k7f2q_backup_20251105.json', 'doen_k7f2q_backup_20261120.json', 'doen_z9999_backup_20251105.json', 'doen_z9999_backup_20261121.json'];
+  return gelijk([K.backupNaam('20261129', ''), K.backupNaam('20261129', 'k7f2q'), K.backupsWeg(namen, '2026-11-22').join(), K.backupsWeg(namen, '2026-11-22', 'k7f2q').join()].join('|'),
+    'doen_backup_20261129.json|doen_k7f2q_backup_20261129.json|doen_backup_20251105.json|doen_k7f2q_backup_20251105.json');
 });
 
 /* ---------- pagina ---------- */

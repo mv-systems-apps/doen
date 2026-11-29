@@ -357,7 +357,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    volgorde telt), `items`, `gedaan`, voor elk bestand dezelfde regels; lege delen blijven weg (behalve `items`).
    Verwijzingen, tijdstippen en vaste keuzes worden ook bij het lezen gecontroleerd (`streng`). Instelling `historie`
    heet `afgerond`. De app werkt nog met één bestand; notities komen in beeld in stap 8.
-6. **Meerdere bestanden:** kopie per bestand, handeling-doel `b`, ronde over bestanden, dagbackup per bestand.
+6. **Meerdere bestanden — gedaan 29 nov** (versie 1352909-009): kopie per bestand (`kopie`, `kopie_<id>`), model per
+   bestand, handeling-doel `b`, ronde over doen.json + gekozen context + bestanden met handelingen (eerst die), mislukt
+   er één dan gaan de andere door, dagbackup per bestand (`doen_<id>_backup_…`, `backupDag` per bestand), nieuwe id
+   uniek over alle bestanden. Een handeling voor een context die doen.json niet kent, vervalt met een melding (stap 10
+   werkt dat uit). Bewust simpel: de wachttijd na een netwerkfout geldt voor de hele ronde, niet per bestand.
 7. **Contexten:** scherm, kiezen, wisselen (met/zonder kopie, offline), kleur, favorieten in `doen.json`.
 8. **Lijsten:** filters, "2 van 10", Zonder context, Zonder lijst, lijstblokken, volgorde, Afgevinkt (ook in filters),
    notities, per 50.

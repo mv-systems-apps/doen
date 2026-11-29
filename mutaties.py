@@ -69,6 +69,9 @@ MUTATIES = [
   ("context-kop niet gecontroleerd", "      if (!CONTEXT_KOP(deel)) throw new Error('context klopt niet');", ""),
   ("notities bij de acties", "opNaam(model.items).filter((r) => r.soort !== 'notitie')", "opNaam(model.items).filter(() => true)"),
   ("id niet uniek over contexten en lijsten", "  for (const deel of Object.keys(DEEL)) if (model[deel].has(id)) return true;", "  if (model.items.has(id) || model.gedaan.has(id)) return true;"),
+  ("doel: b genegeerd", "function doelVan(h) { return h && isTekst(h.b) && h.b ? h.b : ''; }", "function doelVan(h) { return ''; }"),
+  ("backups: alle bestanden door elkaar", "  const lijstB = [], patroon = backupPatroon(b || '');", "  const lijstB = [], patroon = /^doen_(?:[a-z0-9]+_)?backup_(\\d{4})(\\d{2})(\\d{2})\\.json$/;"),
+  ("doel: elk pad toegestaan", "const GELDIG_DOEL = (b) => b === '' || ID_PATROON.test(b);", "const GELDIG_DOEL = () => true;"),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

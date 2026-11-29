@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FrKqR+dfP97cvLlAXeHrWYjsvt7Fya5nrZEcbkzEwX4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iNsdUFXrteRmjelAXXBunoL7lW5y0PY+HVarQKOrGVM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -484,7 +484,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-009</div>
   </section>
 </main>
 
@@ -1238,15 +1238,22 @@ function synchroniseer(remote, wachtrij, nu, klok) {
     gewijzigd: opgeruimd > 0 || rechtgezet > 0 || (wachtrij.length > 0 && (tekst !== voor || !!gelezen.omgezet)) };
 }
 
-/* Dagbackups: doen_backup_JJJJMMDD.json in de app-map. */
+/* Bestanden (ontwerp §3): doen.json (b = '') en per context doen_<id>.json (b = de id van de context). Elke handeling
+   zegt in b voor welk bestand hij is (zonder b: doen.json). */
+const BESTAND = 'doen.json';
+function bestandsnaam(b) { return b ? 'doen_' + b + '.json' : BESTAND; }
+function doelVan(h) { return h && isTekst(h.b) && h.b ? h.b : ''; }
+const GELDIG_DOEL = (b) => b === '' || ID_PATROON.test(b);
+/* Dagbackups: doen_backup_JJJJMMDD.json en doen_<id>_backup_JJJJMMDD.json, per bestand. */
 const BACKUP_NAAM = /^doen_backup_(\d{4})(\d{2})(\d{2})\.json$/;
-function backupNaam(kort) { return 'doen_backup_' + kort + '.json'; }
+function backupPatroon(b) { return b ? new RegExp('^doen_' + b + '_backup_(\\d{4})(\\d{2})(\\d{2})\\.json$') : BACKUP_NAAM; }
+function backupNaam(kort, b) { return (b ? 'doen_' + b + '_backup_' : 'doen_backup_') + kort + '.json'; }
 /* Backups: de laatste 14 dagen, plus de eerste van elke maand van de laatste
-   12 maanden. Geeft de namen die weg mogen; alleen exacte backupnamen. */
-function backupsWeg(namen, vandaag) {
-  const lijstB = [];
+   12 maanden. Geeft de namen die weg mogen; alleen exacte backupnamen van dat ene bestand (b). */
+function backupsWeg(namen, vandaag, b) {
+  const lijstB = [], patroon = backupPatroon(b || '');
   for (const n of namen) {
-    const m = BACKUP_NAAM.exec(n);
+    const m = patroon.exec(n);
     if (m) lijstB.push({ n, d: m[1] + '-' + m[2] + '-' + m[3], maand: m[1] + '-' + m[2] });
   }
   const v = new Date(+vandaag.slice(0, 4), +vandaag.slice(5, 7) - 1, +vandaag.slice(8, 10));
@@ -1672,7 +1679,7 @@ const STAND_SLEUTELS = ['kopie', 'wachtrij'];
 let mijnStand = '';
 /* Geeft het nieuwe kenmerk; dit venster neemt het pas over als het opslaan gelukt is. */
 function standBij(store, sleutel) {
-  if (STAND_SLEUTELS.indexOf(sleutel) === -1) return null;
+  if (STAND_SLEUTELS.indexOf(sleutel) === -1 && sleutel.indexOf('kopie_') !== 0) return null;
   const s = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   store.put(s, 'stand');
   return s;
@@ -1686,6 +1693,15 @@ async function kvSet(sleutel, waarde) {
     const s = standBij(t.objectStore('kv'), sleutel);
     t.oncomplete = () => { if (s) mijnStand = s; resolve(); };
     t.onerror = () => reject(t.error);
+  });
+}
+/* Alle sleutels die met een voorvoegsel beginnen (de kopieën van de contextbestanden: kopie_<id>). */
+async function kvSleutels(voor) {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const r = d.transaction('kv').objectStore('kv').getAllKeys();
+    r.onsuccess = () => resolve((r.result || []).filter((k) => typeof k === 'string' && k.indexOf(voor) === 0));
+    r.onerror = () => reject(r.error);
   });
 }
 async function kvDel(sleutel) {
@@ -2145,8 +2161,9 @@ async function afmelden() {
   }
   /* Alles van deze telefoon weg (conventies: alle sleutels in de reset). */
   for (const k of ALLE_SLEUTELS) if (!eigen(KEUZES, k)) await kvDel(k);
+  for (const k of await kvSleutels('kopie_')) await kvDel(k);
   await keuzesWissen(false);
-  kopie = null; wachtrij = [];
+  kopie = null; kopieen.clear(); wachtrij = [];
   bouwModel(); tekenAlles();
   meldingWeg('m-aanmelden');
   await toonStatus();
@@ -2380,16 +2397,30 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
    toegepast en na een korte pauze gebundeld verstuurd. */
 const SYNC_PAUZE = 1500;
 const VERVERS_GEWOON = 3 * 60 * 1000;
-const BESTAND = 'doen.json';
 
-let kopie = null;          // { formaat, tekst, eTag, fileId, tijd }
-let wachtrij = [];         // handelingen, oudste eerst
-let model = null;          // kopie + wachtrij, voor de weergave
+let kopie = null;          // kopie van doen.json: { formaat, tekst, eTag, fileId, tijd, serverDag, scheef }
+const kopieen = new Map(); // b → kopie van een contextbestand (los opgeslagen als kopie_<b>)
+let wachtrij = [];         // handelingen, oudste eerst, voor alle bestanden (b)
+let model = null;          // doen.json: kopie + wachtrij, voor de weergave
+const modellen = new Map(); // b → model van een contextbestand
+let gekozen = '';          // de gekozen context (stap 7); een ronde behandelt die altijd
 let acties = [];           // actieLijst(model), één keer per wijziging
 let gekoppeld = false;
-const sync = { gepeild: false, overslaan: '', bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: '', nieuwer: 0, mislukt: 0, mislukOp: 0 };
+const sync = { gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
 
-function nieuweId() { return maakId(model, (n) => crypto.getRandomValues(new Uint8Array(n))); }
+/* Een nieuwe id, uniek over alle bestanden die deze telefoon kent (een item kan later verhuizen). */
+function nieuweId() {
+  for (;;) {
+    const id = maakId(model, (n) => crypto.getRandomValues(new Uint8Array(n)));
+    if (!Array.from(modellen.values()).some((m) => bestaatId(m, id))) return id;
+  }
+}
+/* Kopie en model per bestand (b: '' = doen.json). */
+function kopieVan(b) { return b ? kopieen.get(b) || null : kopie; }
+function kopieSleutel(b) { return b ? 'kopie_' + b : 'kopie'; }
+function zetKopie(b, k) { if (!b) kopie = k; else if (k) kopieen.set(b, k); else kopieen.delete(b); }
+function bewaarKopie(b) { const k = kopieVan(b); return k ? bewaar(kopieSleutel(b), k) : kvDel(kopieSleutel(b)); }
+function modelVan(b) { return b ? modellen.get(b) || null : model; }
 
 function afgeleid() {
   acties = actieLijst(model);
@@ -2398,8 +2429,10 @@ function afgeleid() {
 /* Dag waarvoor het model het laatst is uitgerekend. Verandert
    dat (na middernacht), dan opnieuw uitrekenen
    en tekenen, ook als het bestand niet veranderde. */
-/* eTag: de versie van het bestand waarop het model op het scherm gebouwd is (review R F1). */
-const getekend = { sleutel: '', eTag: null };
+/* eTag: de versie van het bestand waarop het model op het scherm gebouwd is (review R F1); eTags: die van de
+   contextbestanden. */
+const getekend = { sleutel: '', eTag: null, eTags: new Map() };
+function getekendeETag(b) { return b ? (getekend.eTags.has(b) ? getekend.eTags.get(b) : null) : getekend.eTag; }
 function momentSleutel(nu) { return datumTekst(nu); }
 function dagNagaan() {
   if (!model || !kopie || sync.bezig) return;
@@ -2422,15 +2455,33 @@ function bouwModel() {
   if (gelezen.ok && model.kapot.length && !$('m-kapot') && kapotSleutel !== kapotGesloten) melding('m-kapot', [telTekst(model.kapot.length, 'regel', 'regels') + ' in ', { vet: BESTAND }, ' ' + (model.kapot.length === 1 ? 'klopt' : 'kloppen') + ' niet en ' + (model.kapot.length === 1 ? 'wordt' : 'worden') + ' overgeslagen (blijft wel in het bestand). Details in het logboek.'], [{ tekst: 'Sluiten', tweede: true, actie: () => { kapotGesloten = kapotSleutel; meldingWeg('m-kapot'); } }]);
   else if (gelezen.ok && !model.kapot.length) { meldingWeg('m-kapot'); kapotGesloten = ''; }
   model.nu = tijdstipTekst(new Date());
-  const klokGoed = gelezen.ok && !klokIsVerdacht(klokInfo(null), model, new Date());
-  const { alias } = pasAllesToe(model, wachtrij);
+  const klokGoed = gelezen.ok && !klokIsVerdacht(klokInfo(null, ''), model, new Date());
+  const { alias } = pasAllesToe(model, wachtrij.filter((h) => !doelVan(h)));
   if (alias.size) vervangLokaal(alias);
   /* Opruimen en Gedaan beperken ook op de telefoon, net als de sync (zelfde regels en
      klokcontrole): korter bewaren is zo meteen te zien, ook offline. */
   if (klokGoed) { opruimen(model, new Date()); gedaanBeperken(model); }
+  /* De contextbestanden: elk met een kopie, plus elk bestand waarvoor nog iets in de wachtrij staat. */
+  modellen.clear(); getekend.eTags.clear();
+  const doelen = new Set(kopieen.keys());
+  for (const h of wachtrij) if (doelVan(h)) doelen.add(doelVan(h));
+  for (const b of doelen) modellen.set(b, bouwContextModel(b));
   afgeleid();
   getekend.sleutel = momentSleutel(new Date());
   getekend.eTag = kopie ? kopie.eTag : null;
+}
+/* Het model van één contextbestand: kopie plus de wachtrij voor dat bestand (zelfde regels als doen.json). */
+function bouwContextModel(b) {
+  const k = kopieen.get(b);
+  const gelezen = leesBestand(k ? k.tekst : '');
+  if (k && !gelezen.ok) kopieen.set(b, Object.assign({}, k, { eTag: '' })); // de volgende ronde haalt hem opnieuw op
+  const m = gelezen.ok ? gelezen.model : leegModel();
+  m.nu = tijdstipTekst(new Date());
+  const { alias } = pasAllesToe(m, wachtrij.filter((h) => doelVan(h) === b));
+  if (alias.size) vervangLokaal(alias);
+  if (gelezen.ok && !klokIsVerdacht(klokInfo(null, b), m, new Date())) { opruimen(m, new Date()); gedaanBeperken(m); }
+  getekend.eTags.set(b, k ? k.eTag : null);
+  return m;
 }
 
 /* Bewaren op de telefoon. Mislukt het, dan een melding die blijft staan tot het
@@ -2454,6 +2505,7 @@ function bewaarOpnieuw() {
   for (const k of Array.from(nietBewaard)) {
     if (k === 'wachtrij') bewaar('wachtrij', wachtrij);
     else if (k === 'kopie') bewaar('kopie', kopie);
+    else if (k.indexOf('kopie_') === 0) bewaarKopie(k.slice(6));
     else if (eigen(KEUZES, k)) keuzeBewaren(k);
   }
 }
@@ -2465,14 +2517,21 @@ async function handelen(lijstVanHandelingen) {
   const nu = new Date(), t = tijdstipTekst(nu), tu = nu.toISOString().slice(0, 16); // tu: wereldtijd, alleen om te vergelijken
   /* wat: de naam van het record nu, zodat een melding later nooit "iets" zegt. */
   const nieuw = lijstVanHandelingen.map((h) => {
-    const verz = model && verzameling(model, h.soort);
+    const m = modelVan(doelVan(h));
+    const verz = m && verzameling(m, h.soort);
     const rec = verz && typeof h.id === 'string' ? verz.get(h.id) : null;
     /* hid: eigen kenmerk, zodat een venster na een ronde alleen zijn verstuurde wijzigingen uit de opgeslagen wachtrij haalt. */
     return Object.assign({ t, tu, hid: willekeurig(6) }, rec ? { wat: rec.naam } : {}, h);
   });
   wachtrij.push(...nieuw);
-  const { alias } = pasAllesToe(model, nieuw);
-  if (alias.size) vervangLokaal(alias);
+  /* Per bestand op zijn eigen model (een contextbestand zonder kopie: een leeg model, tot de ronde het ophaalt). */
+  for (const b of new Set(nieuw.map(doelVan))) {
+    let m = modelVan(b);
+    if (!m && b) { m = leegModel(); modellen.set(b, m); }
+    if (!m) continue;
+    const { alias } = pasAllesToe(m, nieuw.filter((h) => doelVan(h) === b));
+    if (alias.size) vervangLokaal(alias);
+  }
   afgeleid();
   /* Eerst tekenen, dan opslaan: de tik is meteen zichtbaar. */
   tekenAlles();
@@ -2518,8 +2577,9 @@ function scheefVan(item) {
   const s = item && item.gewijzigd ? Date.parse(item.gewijzigd) : NaN;
   return isNaN(s) ? null : Date.now() - s;
 }
-function klokInfo(item) {
-  return { serverDag: item ? serverDag(item) : (kopie && kopie.serverDag) || '', scheef: kopie && typeof kopie.scheef === 'number' ? kopie.scheef : null };
+function klokInfo(item, b) {
+  const k = kopieVan(b || '');
+  return { serverDag: item ? serverDag(item) : (k && k.serverDag) || '', scheef: k && typeof k.scheef === 'number' ? k.scheef : null };
 }
 /* De dag van de laatste wijziging volgens de opslag (servertijd), in lokale tijd. */
 function serverDag(item) {
@@ -2559,12 +2619,12 @@ const ONEDRIVE = {
   },
   /* Het bestand: { item, tekst | bytes, opnieuw } of { weg } of { geenToegang }.
      Eerst alleen de kenmerken; de inhoud pas als de eTag anders is dan die van de kopie. */
-  async ophalen(map, kopie) {
-    let res = await graph((kopie && kopie.fileId ? this.pad.item(map, kopie.fileId) : this.pad.opNaam(map, BESTAND)) + this.velden);
+  async ophalen(map, kopie, naam, onl) {
+    let res = await graph((kopie && kopie.fileId ? this.pad.item(map, kopie.fileId) : this.pad.opNaam(map, naam)) + this.velden);
     /* Niet gevonden op de id: misschien opnieuw aangemaakt (teruggezet vanaf de andere
        telefoon, opnieuw geüpload) en dus een nieuwe id. Eerst op naam zoeken. */
     let opnieuw = false;
-    if (res.status === 404 && kopie && kopie.fileId) { res = await graph(this.pad.opNaam(map, BESTAND) + this.velden); opnieuw = res.ok; }
+    if (res.status === 404 && kopie && kopie.fileId) { res = await graph(this.pad.opNaam(map, naam) + this.velden); opnieuw = res.ok; }
     if (res.status === 404 || res.status === 403) {
       /* Niet gevonden of geen toegang: is de app-map zelf nog bereikbaar? Zo niet, dan klopt de toegang niet (bv. de
          toestemming ingetrokken); dat is iets anders dan een verdwenen bestand. */
@@ -2579,7 +2639,7 @@ const ONEDRIVE = {
     if (kopie && kopie.eTag === item.eTag) return { item, tekst: kopie.tekst, bytes: null };
     /* Hetzelfde onleesbare (of nieuwere) bestand als de vorige ronde: niet opnieuw downloaden (review: anders elke ronde
        het hele bestand). "Nu synchroniseren" haalt het wel opnieuw. */
-    if (onleesbaar.eTag === item.eTag && onleesbaar.inhoud) return typeof onleesbaar.inhoud === 'string' ? { item, tekst: onleesbaar.inhoud, bytes: null } : { item, bytes: onleesbaar.inhoud, opnieuw };
+    if (onl && onl.eTag === item.eTag && onl.inhoud) return typeof onl.inhoud === 'string' ? { item, tekst: onl.inhoud, bytes: null } : { item, bytes: onl.inhoud, opnieuw };
     const inhoud = await metGrens(j['@microsoft.graph.downloadUrl'], { cache: 'no-store' }, +j.size || 0);
     if (!inhoud.ok) throw new Error('downloaden: code ' + inhoud.status);
     return { item, bytes: new Uint8Array(await inhoud.arrayBuffer()), opnieuw };
@@ -2625,28 +2685,42 @@ const ONEDRIVE = {
 };
 /* De dienst die nu wordt gebruikt. */
 const OPSLAG = ONEDRIVE;
-const onleesbaar = { eTag: '', inhoud: null };
-function bestandOphalen(map) { return OPSLAG.ophalen(map, kopie); }
+/* Per bestand: het laatst gelezen onleesbare bestand (niet elke ronde opnieuw downloaden). */
+const onleesbaar = new Map();
+function onleesbaarVan(b) { if (!onleesbaar.has(b)) onleesbaar.set(b, { eTag: '', inhoud: null }); return onleesbaar.get(b); }
+function bestandOphalen(map, b) { return OPSLAG.ophalen(map, kopieVan(b || ''), bestandsnaam(b || ''), onleesbaarVan(b || '')); }
 
 /* ---------- synchroniseren: dagbackup, aanmaken, ronde, meldingen ---------- */
 
 /* Elke dag één backup van de versie van vóór het eerste schrijven; daarna de
    oude opruimen (backupsWeg). Opruimen mag mislukken: dan de volgende dag. */
-async function dagbackup(map, tekst) {
+/* backupDag: per bestand de dag van de laatste dagbackup ({ b: 'JJJJMMDD' }; een oude losse tekst = doen.json). */
+async function backupDagVan(b) {
+  const d = await kvGet('backupDag');
+  return typeof d === 'string' ? (b ? '' : d) : (d && isTekst(d[b]) ? d[b] : '');
+}
+async function backupDagZetten(b, kort) {
+  const d = await kvGet('backupDag');
+  const o = typeof d === 'string' ? { '': d } : Object.assign({}, d || {});
+  o[b] = kort;
+  await bewaar('backupDag', o);
+}
+async function dagbackup(map, tekst, b) {
+  b = b || '';
   /* Nooit een lege backup: die zou de echte van vandaag blokkeren. */
   if (!tekst || !String(tekst).trim()) return;
   const vandaag = datumTekst(new Date());
   const kort = vandaag.replace(/-/g, '');
-  if ((await kvGet('backupDag')) === kort) return;
-  const res = await OPSLAG.maken(map, backupNaam(kort), tekst);
-  /* bestond: de andere telefoon maakte de backup van vandaag al. Anders mislukt: in het logboek. */
-  if (res.fout) { logboek(['Dagbackup niet gelukt (code ' + res.fout + ').']); return; }
-  await bewaar('backupDag', kort);
+  if ((await backupDagVan(b)) === kort) return;
+  const res = await OPSLAG.maken(map, backupNaam(kort, b), tekst);
+  /* bestond: een ander apparaat maakte de backup van vandaag al. Anders mislukt: in het logboek. */
+  if (res.fout) { logboek(['Dagbackup van ' + bestandsnaam(b) + ' niet gelukt (code ' + res.fout + ').']); return; }
+  await backupDagZetten(b, kort);
   try {
     const items = await OPSLAG.lijst(map);
-    const weg = new Set(backupsWeg(items.map((i) => i.naam), vandaag));
+    const weg = new Set(backupsWeg(items.map((i) => i.naam), vandaag, b));
     for (const i of items) if (weg.has(i.naam)) await OPSLAG.weg(map, i.id);
-    backupTalZetten(items.filter((i) => BACKUP_NAAM.test(i.naam) && !weg.has(i.naam)).length);
+    if (!b) backupTalZetten(items.filter((i) => BACKUP_NAAM.test(i.naam) && !weg.has(i.naam)).length);
   } catch (e) { /* volgende dag opnieuw */ }
 }
 
@@ -2673,32 +2747,39 @@ const LEESREDEN = {
 
 /* Nog geen bestand: een leeg aanmaken. Een bestand dat er was en nu weg is,
    wordt niet stil opnieuw gemaakt (dan een melding; geeft false). */
-async function bestandMaken(map) {
-  if (kopie && kopie.fileId) {
+/* Melding-id per bestand: doen.json gewoon (m-weg), een contextbestand met zijn id erachter (m-weg-<b>). */
+function mid(basis, b) { return b ? basis + '-' + b : basis; }
+async function bestandMaken(map, b) {
+  b = b || '';
+  const k = kopieVan(b);
+  if (k && k.fileId) {
     /* Hoofdknop: de lijst van deze telefoon wordt het nieuwe bestand; leeg beginnen
-       alleen na een bevestiging. */
-    melding('m-weg', [{ vet: BESTAND }, ' staat niet meer in de map ', { vet: map.naam }, '. Er is niets opgeslagen.'], [
-      { tekst: 'Terugzetten vanaf deze telefoon', actie: () => bestandTerugVanTelefoon(map) },
-      { tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }
-    ]);
+       alleen na een bevestiging (alleen bij doen.json; een verdwenen context komt in stap 10). */
+    melding(mid('m-weg', b), [{ vet: bestandsnaam(b) }, ' staat niet meer in de map ', { vet: map.naam }, '. Er is niets opgeslagen.'], [
+      { tekst: 'Terugzetten vanaf deze telefoon', actie: () => bestandTerugVanTelefoon(map, b) }].concat(b ? [] : [
+      { tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]));
     return false;
   }
-  const res = await OPSLAG.maken(map, BESTAND, schrijfBestand(leegModel()));
-  if (res.fout) throw new Error('aanmaken: code ' + res.fout);
+  /* Een nieuw contextbestand zegt zelf bij welke context het hoort (vangnet als doen.json weg is). */
+  const start = leegModel();
+  if (b) { const c = model && model.contexten.get(b); start.context = { id: b, naam: c ? c.naam : b }; }
+  const res = await OPSLAG.maken(map, bestandsnaam(b), schrijfBestand(start));
+  if (res.fout) throw new Error('aanmaken ' + bestandsnaam(b) + ': code ' + res.fout);
   return true;
 }
 
-async function bestandTerugVanTelefoon(map) {
-  const fout = (x) => melding('m-weg', x, [{ tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]);
-  if (!kopie || !leesBestand(kopie.tekst).ok) { fout('De lijst op deze telefoon is niet te lezen.'); return; }
+async function bestandTerugVanTelefoon(map, b) {
+  b = b || '';
+  const k = kopieVan(b);
+  const fout = (x) => melding(mid('m-weg', b), x, b ? [{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid('m-weg', b)) }] : [{ tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]);
+  if (!k || !leesBestand(k.tekst).ok) { fout('De lijst op deze telefoon is niet te lezen.'); return; }
   try {
-    const res = await OPSLAG.maken(map, BESTAND, kopie.tekst);
-    /* bestond: intussen staat er weer een bestand (bv. de andere telefoon); gewoon verder synchroniseren. */
+    const res = await OPSLAG.maken(map, bestandsnaam(b), k.tekst);
+    /* bestond: intussen staat er weer een bestand (bv. een ander apparaat); gewoon verder synchroniseren. */
     if (res.fout) { fout('Terugzetten niet gelukt (code ' + res.fout + ').'); return; }
-    if (res.item) kopie = Object.assign({}, kopie, { eTag: res.item.eTag, fileId: res.item.id });
-    else kopie = Object.assign({}, kopie, { fileId: '' });
-    await bewaar('kopie', kopie);
-    meldingWeg('m-weg');
+    zetKopie(b, res.item ? Object.assign({}, k, { eTag: res.item.eTag, fileId: res.item.id }) : Object.assign({}, k, { fileId: '' }));
+    await bewaarKopie(b);
+    meldingWeg(mid('m-weg', b));
     planSync(0);
   } catch (e) { fout('Terugzetten niet gelukt (' + e.message + ').'); }
 }
@@ -2740,8 +2821,9 @@ function leegBeginnenVraag() {
 
 /* Na een geslaagde ronde: wat verstuurd is uit de wachtrij, vervangen id's
    doorvoeren, en wat stil is rechtgezet in het logboek. */
-function rondeKlaar(ronde, aantal) {
-  wachtrij = wachtrij.slice(aantal);
+function rondeKlaar(ronde, verstuurdeHandelingen) {
+  const weg = new Set(verstuurdeHandelingen);
+  wachtrij = wachtrij.filter((h) => !weg.has(h));
   if (ronde.alias.size) vervangLokaal(ronde.alias);
   logboek(ronde.opgelost.concat(ronde.resultaten.filter((r) => r.status === 'samengevoegd')
     .map((r) => (r.h.velden && r.h.velden.naam || '') + ': dubbel, samengevoegd')));
@@ -2757,32 +2839,45 @@ function geenToegangMelden(map) {
     { tekst: 'Opnieuw aanmelden', actie: (e) => { meldingWeg('m-toegang'); aanmelden(e); } }]);
   sync.fout = 'geen toegang tot de map';
 }
-function opnieuwAangemaaktMelden() {
-  melding('m-opnieuw', [{ vet: BESTAND }, ' is opnieuw aangemaakt op de andere telefoon. Klopt de lijst niet, zet dan een backup terug.'], [
-    { tekst: 'Backups', actie: () => { meldingWeg('m-opnieuw'); toonScherm('instellingen'); backupsOpenen(); } },
-    { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg('m-opnieuw') }]);
+function opnieuwAangemaaktMelden(b) {
+  const id = mid('m-opnieuw', b);
+  melding(id, [{ vet: bestandsnaam(b) }, ' is opnieuw aangemaakt op een ander apparaat. Klopt de lijst niet, zet dan een backup terug.'], [
+    { tekst: 'Backups', actie: () => { meldingWeg(id); toonScherm('instellingen'); backupsOpenen(); } },
+    { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(id) }]);
 }
 /* Liever niets schrijven dan stil iets kwijtraken: de app werkt verder op de laatste goede kopie op deze telefoon.
    Niet opnieuw proberen tot er iets verandert (app openen, Nu synchroniseren, de gewone ronde). */
-function onleesbaarMelden(ronde) {
-  melding('m-bestand', [{ vet: BESTAND }, ' ' + (LEESREDEN[ronde.reden] || 'is niet te lezen.') + ' De app schrijft er niets in.'],
+function onleesbaarMelden(ronde, b) {
+  const naam = bestandsnaam(b);
+  melding(mid('m-bestand', b), [{ vet: naam }, ' ' + (LEESREDEN[ronde.reden] || 'is niet te lezen.') + ' De app schrijft er niets in.'],
     ronde.reden === 'nieuwer-formaat' ? [{ tekst: 'App bijwerken', actie: appBijwerken }]
       : [{ tekst: 'Backups', actie: () => { toonScherm('instellingen'); backupsOpenen(); } }]);
-  sync.fout = BESTAND + ' ' + (LEESREDEN[ronde.reden] || 'is niet te lezen.').replace(/\.$/, '');
-  /* De precieze reden (bijvoorbeeld "actie Kraan: datum is geen tekst") in het logboek, één keer per reden. */
-  const waarom = BESTAND + ' niet te lezen: ' + (ronde.detail || LEESREDEN[ronde.reden] || ronde.reden || 'onbekend');
-  if (sync.leesFout !== waarom) { sync.leesFout = waarom; logboek([waarom]); }
+  /* De precieze reden (bijvoorbeeld "item Kraan: datum is geen tekst") in het logboek, één keer per reden. */
+  const waarom = naam + ' niet te lezen: ' + (ronde.detail || LEESREDEN[ronde.reden] || ronde.reden || 'onbekend');
+  if (!sync.leesFout.has(waarom)) { sync.leesFout.add(waarom); logboek([waarom]); }
+  return naam + ' ' + (LEESREDEN[ronde.reden] || 'is niet te lezen.').replace(/\.$/, '');
 }
 /* Na een geslaagde ronde opslaan. Sloeg een ander venster intussen de wachtrij op, dan die nemen zonder wat hier
    verstuurd is, in plaats van hem te overschrijven. */
-async function naRondeOpslaan(verstuurd) {
+async function naRondeOpslaan(verstuurd, bestanden) {
   try {
     if ((await kvLees('stand')) !== mijnStand) {
       const opgeslagen = (await kvLees('wachtrij')) || [];
       wachtrij = opgeslagen.filter((h) => !(h.hid && verstuurd.has(h.hid)));
     }
   } catch (e) { /* dan de eigen wachtrij */ }
-  await bewaar('kopie', kopie); await bewaar('wachtrij', wachtrij);
+  /* Alleen de kopieën van de bestanden die veranderden (elk bestand los opgeslagen). */
+  for (const b of bestanden) await bewaarKopie(b);
+  await bewaar('wachtrij', wachtrij);
+}
+/* Welke bestanden een ronde behandelt (ontwerp §4.3): doen.json, de gekozen context en elk bestand waarvoor nog
+   iets in de wachtrij staat; eerst de bestanden met handelingen (in de volgorde van de wachtrij), dan de rest.
+   Andere contexten worden niet gelezen. */
+function rondeBestanden() {
+  const uit = [];
+  for (const h of wachtrij.slice(0, verstuurbaar(wachtrij))) { const b = doelVan(h); if (uit.indexOf(b) === -1) uit.push(b); }
+  for (const b of ['', gekozen]) if ((b === '' || b) && uit.indexOf(b) === -1) uit.push(b);
+  return uit;
 }
 async function syncRonde() {
   if (sync.bezig) { sync.opnieuw = true; return; }
@@ -2798,80 +2893,28 @@ async function syncRonde() {
   }
   const vorigeFout = sync.fout;
   sync.bezig = true; sync.fout = ''; sync.offline = false; tekenWolk();
-  let gelukt = false, veranderd = true, zelfde = false;
-  const verstuurd = new Set();
+  const verstuurd = new Set(), veranderd = new Set();
+  let alleZelfde = true, fout = '';
   try {
-    for (let poging = 0; poging < 4; poging++) {
-      const opgehaald = await bestandOphalen(map);
-      if (opgehaald.geenToegang) { geenToegangMelden(map); return; }
-      sync.geenToegang = false;
-      meldingWeg('m-toegang');
-      if (opgehaald.weg) {
-        /* Verdwenen: niet blijven proberen tot er iets verandert (melding staat er). */
-        if (!(await bestandMaken(map))) { sync.fout = BESTAND + ' staat niet meer in de map'; return; }
-        continue;
-      }
-      meldingWeg('m-weg');
-      /* Het bestand is opnieuw aangemaakt (andere id): niet stil overnemen. */
-      if (opgehaald.opnieuw) opnieuwAangemaaktMelden();
-      /* Niets veranderd sinds de vorige ronde (zelfde bestand, lege wachtrij, zelfde
-         dag): niets uit te rekenen. */
-      const klaarVoorVerzenden = verstuurbaar(wachtrij);
-      if (!opgehaald.bytes && !klaarVoorVerzenden && sync.overslaan === rondeSleutel(opgehaald.item.eTag)) { veranderd = false; gelukt = true; break; }
-      const remote = opgehaald.bytes || opgehaald.tekst;
-      const inBehandeling = wachtrij.slice(0, klaarVoorVerzenden);
-      verstuurd.clear(); for (const h of inBehandeling) if (h.hid) verstuurd.add(h.hid);
-      const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
-      const ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item));
-      /* Het bestand was precies de eigen kopie (niet opnieuw gedownload) en er veranderde niets anders dan de eigen wachtrij. */
-      zelfde = !opgehaald.bytes && getekend.eTag === opgehaald.item.eTag && !!ronde.ok && !ronde.meerDanWachtrij;
-      if (!ronde.ok) { onleesbaar.eTag = opgehaald.item.eTag; onleesbaar.inhoud = remote; onleesbaarMelden(ronde); return; }
-      onleesbaar.eTag = ''; onleesbaar.inhoud = null;
-      meldingWeg('m-bestand'); sync.leesFout = '';
-      if (ronde.klokVerdacht) sluitMelding('m-klok', 'De datum van deze telefoon lijkt niet te kloppen. Opruimen wacht tot hij klopt.');
-      else meldingWeg('m-klok');
-      /* Verdacht (bv. na lang niet gebruiken): één keer hetzelfde bestand terugschrijven om de servertijd te
-         meten, ook als er iets te schrijven is (veilig: zelfde inhoud); daarna opnieuw, dan meestal niet meer verdacht. */
-      if (ronde.klokVerdacht && !sync.gepeild) {
-        sync.gepeild = true;
-        const pr = await OPSLAG.schrijven(map, opgehaald.item.id, opgehaald.item.eTag, remoteTekst);
-        if (pr.item) {
-          kopie = nieuweKopie(remoteTekst, pr.item);
-          await bewaar('kopie', kopie);
-        }
-        continue;
-      }
-      if (!ronde.gewijzigd) {
-        veranderd = getekend.eTag !== opgehaald.item.eTag || inBehandeling.length > 0;
-        kopie = nieuweKopie(remoteTekst, opgehaald.item, kopie && typeof kopie.scheef === 'number' ? kopie.scheef : null);
-        rondeKlaar(ronde, inBehandeling.length);
-        meldResultaten(ronde.resultaten);
-        gelukt = true;
-        break;
-      }
-      /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. */
-      if (!ronde.klokVerdacht) await dagbackup(map, remoteTekst);
-      const res = await OPSLAG.schrijven(map, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
-      if (res.botsing) continue; // intussen gewijzigd: opnieuw lezen en toepassen
-      if (res.fout) throw new Error('schrijven: code ' + res.fout);
-      kopie = nieuweKopie(ronde.tekst, res.item);
-      rondeKlaar(ronde, inBehandeling.length);
-      meldResultaten(ronde.resultaten);
-      gelukt = true;
-      break;
+    /* Elk bestand apart: mislukt er één (onleesbaar, verdwenen), dan gaan de andere door. */
+    for (const b of rondeBestanden()) {
+      const r = await rondeBestand(map, b, verstuurd);
+      if (r.geenToegang) return;
+      if (r.fout) { fout = fout || r.fout; continue; }
+      if (r.veranderd) veranderd.add(b);
+      if (!r.zelfde) alleZelfde = false;
     }
-    /* Vier keer "intussen gewijzigd": geen valse "Bijgewerkt". */
-    if (!gelukt) throw new Error('het bestand werd steeds tegelijk gewijzigd');
     /* Alleen opslaan op de telefoon als er iets veranderde. */
-    if (veranderd) await naRondeOpslaan(verstuurd);
-    sync.laatst = Date.now();
-    sync.aanmelden = false;
-    sync.mislukt = 0;
-    /* Was het bestand gelijk aan de eigen kopie (niets van de ander) en veranderde alleen de eigen wachtrij, dan
-       klopt wat dit scherm toont al: niet opnieuw inlezen en tekenen (review 2.1: scheelt lezen + schrijven). */
-    if (veranderd && !(model && !wachtrij.length && zelfde)) { bouwModel(); tekenAlles(); }
-    else if (kopie) getekend.eTag = kopie.eTag; // wat er getekend staat, hoort bij deze versie (review: anders de volgende ronde alles opnieuw)
-    sync.overslaan = kopie && !verstuurbaar(wachtrij) ? rondeSleutel(kopie.eTag) : '';
+    if (veranderd.size) await naRondeOpslaan(verstuurd, veranderd);
+    if (fout) { sync.fout = fout; } else {
+      sync.laatst = Date.now();
+      sync.aanmelden = false;
+      sync.mislukt = 0;
+    }
+    /* Was elk bestand gelijk aan de eigen kopie (niets van een ander apparaat) en veranderde alleen de eigen wachtrij,
+       dan klopt wat dit scherm toont al: niet opnieuw inlezen en tekenen (review 2.1: scheelt lezen + schrijven). */
+    if (veranderd.size && !(model && !wachtrij.length && alleZelfde)) { bouwModel(); tekenAlles(); }
+    else for (const b of veranderd) { if (b) getekend.eTags.set(b, kopieVan(b) && kopieVan(b).eTag); else if (kopie) getekend.eTag = kopie.eTag; }
   } catch (e) {
     sync.fout = e.message;
     sync.mislukt++; sync.mislukOp = Date.now();
@@ -2888,6 +2931,84 @@ async function syncRonde() {
     else if (sync.mislukt && verstuurbaar(wachtrij) && !sync.offline && !sync.aanmelden) planSync(0);
     nieuwereWijzigingenMelden();
   }
+}
+/* De handelingen voor een context die doen.json niet (meer) kent en waarvan deze telefoon geen kopie heeft: niet
+   versturen (er komt geen bestand voor een onbekende context), wel melden (stap 10 maakt dit verder af). */
+function onbekendeContextVervallen(b, handelingen) {
+  rondeKlaar({ alias: new Map(), opgelost: [bestandsnaam(b) + ': context bestaat niet (meer); ' + telTekst(handelingen.length, 'wijziging', 'wijzigingen') + ' niet doorgevoerd'], resultaten: [] }, handelingen);
+  meldResultaten(handelingen.map((h) => ({ status: 'vervallen', reden: 'context-weg', h })));
+}
+/* Eén bestand in een ronde: ophalen, de wachtrij voor dit bestand toepassen, terugschrijven met If-Match (bij 412
+   opnieuw). Geeft { veranderd, zelfde } of { fout } of { geenToegang }. */
+async function rondeBestand(map, b, verstuurd) {
+  const naam = bestandsnaam(b);
+  if (!GELDIG_DOEL(b)) return { fout: 'ongeldig bestand ' + b };
+  const klaarVoorVerzenden = verstuurbaar(wachtrij);
+  const voorDit = () => wachtrij.slice(0, klaarVoorVerzenden).filter((h) => doelVan(h) === b);
+  if (b && !kopieVan(b) && !(model && model.contexten.has(b))) {
+    const weg = voorDit();
+    if (weg.length) onbekendeContextVervallen(b, weg);
+    return { veranderd: false, zelfde: true };
+  }
+  for (let poging = 0; poging < 4; poging++) {
+    const opgehaald = await bestandOphalen(map, b);
+    if (opgehaald.geenToegang) { geenToegangMelden(map); return { geenToegang: true }; }
+    sync.geenToegang = false;
+    meldingWeg('m-toegang');
+    if (opgehaald.weg) {
+      /* Verdwenen: niet blijven proberen tot er iets verandert (melding staat er). */
+      if (!(await bestandMaken(map, b))) return { fout: naam + ' staat niet meer in de map' };
+      continue;
+    }
+    meldingWeg(mid('m-weg', b));
+    /* Het bestand is opnieuw aangemaakt (andere id): niet stil overnemen. */
+    if (opgehaald.opnieuw) opnieuwAangemaaktMelden(b);
+    const inBehandeling = voorDit();
+    /* Niets veranderd sinds de vorige ronde (zelfde bestand, niets in de wachtrij, zelfde dag): niets uit te rekenen. */
+    if (!opgehaald.bytes && !inBehandeling.length && sync.overslaan.get(b) === rondeSleutel(opgehaald.item.eTag)) return { veranderd: false, zelfde: true };
+    const remote = opgehaald.bytes || opgehaald.tekst;
+    for (const h of inBehandeling) if (h.hid) verstuurd.add(h.hid);
+    const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
+    const ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b));
+    /* Het bestand was precies de eigen kopie (niet opnieuw gedownload) en er veranderde niets anders dan de eigen wachtrij. */
+    const zelfde = !opgehaald.bytes && getekendeETag(b) === opgehaald.item.eTag && !!ronde.ok && !ronde.meerDanWachtrij;
+    const onl = onleesbaarVan(b);
+    if (!ronde.ok) { onl.eTag = opgehaald.item.eTag; onl.inhoud = remote; return { fout: onleesbaarMelden(ronde, b) }; }
+    onl.eTag = ''; onl.inhoud = null;
+    meldingWeg(mid('m-bestand', b));
+    for (const x of Array.from(sync.leesFout)) if (x.indexOf(naam + ' ') === 0) sync.leesFout.delete(x);
+    if (ronde.klokVerdacht) sluitMelding('m-klok', 'De datum van deze telefoon lijkt niet te kloppen. Opruimen wacht tot hij klopt.');
+    else meldingWeg('m-klok');
+    /* Verdacht (bv. na lang niet gebruiken): één keer hetzelfde bestand terugschrijven om de servertijd te
+       meten, ook als er iets te schrijven is (veilig: zelfde inhoud); daarna opnieuw, dan meestal niet meer verdacht. */
+    if (ronde.klokVerdacht && !sync.gepeild) {
+      sync.gepeild = true;
+      const pr = await OPSLAG.schrijven(map, opgehaald.item.id, opgehaald.item.eTag, remoteTekst);
+      if (pr.item) { zetKopie(b, nieuweKopie(remoteTekst, pr.item)); await bewaarKopie(b); }
+      continue;
+    }
+    let veranderd;
+    if (!ronde.gewijzigd) {
+      veranderd = getekendeETag(b) !== opgehaald.item.eTag || inBehandeling.length > 0;
+      const oud = kopieVan(b);
+      zetKopie(b, nieuweKopie(remoteTekst, opgehaald.item, oud && typeof oud.scheef === 'number' ? oud.scheef : null));
+    } else {
+      /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. */
+      if (!ronde.klokVerdacht) await dagbackup(map, remoteTekst, b);
+      const res = await OPSLAG.schrijven(map, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
+      if (res.botsing) continue; // intussen gewijzigd: opnieuw lezen en toepassen
+      if (res.fout) throw new Error('schrijven ' + naam + ': code ' + res.fout);
+      zetKopie(b, nieuweKopie(ronde.tekst, res.item));
+      veranderd = true;
+    }
+    rondeKlaar(ronde, inBehandeling);
+    meldResultaten(ronde.resultaten);
+    const k = kopieVan(b);
+    sync.overslaan.set(b, k && !wachtrij.some((h) => doelVan(h) === b) ? rondeSleutel(k.eTag) : '');
+    return { veranderd, zelfde };
+  }
+  /* Vier keer "intussen gewijzigd": geen valse "Bijgewerkt". */
+  throw new Error(naam + ' werd steeds tegelijk gewijzigd');
 }
 
 /* Een handeling die deze versie niet kent (gemaakt door een nieuwere versie in een ander venster): niet laten
@@ -2982,7 +3103,7 @@ function tekenToestand(auth, map) {
   sk.textContent = knop;
   if (sync.bezig) bezigKnop(sk, 'Bezig…');
 }
-$('btnSyncNu').addEventListener('click', (e) => { onleesbaar.eTag = ''; if (sync.aanmelden) aanmelden(e); else planSync(0, true); });
+$('btnSyncNu').addEventListener('click', (e) => { onleesbaar.clear(); if (sync.aanmelden) aanmelden(e); else planSync(0, true); });
 
 function tekenWolk() {
   kvGet('map').then((map) => kvGet('auth').then((auth) => {
@@ -3290,17 +3411,32 @@ async function standNagaan() {
     /* Zoals bij het starten (gegevensLaden): een ouder formaat zet leesBestand om; alleen onleesbaar of nieuwer telt
        niet (review). */
     kopie = k && (k.formaat === FORMAAT || leesBestand(k.tekst).ok) ? k : null;
-    wachtrij = (await kvLees('wachtrij')) || [];
+    await kopieenLezen(false);
+    wachtrij = metKenmerk((await kvLees('wachtrij')) || []);
     mijnStand = s;
     bouwModel();
     tekenAlles();
     return true;
   } catch (e) { return false; }
 }
+/* Elke handeling heeft een eigen kenmerk (hid): een ronde haalt precies de verstuurde handelingen uit de wachtrij. */
+function metKenmerk(rij) { return rij.map((h) => (h && !h.hid ? Object.assign({}, h, { hid: willekeurig(6) }) : h)); }
+/* De kopieën van de contextbestanden (kopie_<id>). Een kopie die deze versie niet kan lezen, telt niet; bij het
+   starten (opruimen) gaat hij weg, behalve als een nieuwere versie hem schreef. */
+async function kopieenLezen(opruimen) {
+  kopieen.clear();
+  for (const sl of await kvSleutels('kopie_')) {
+    const k = await kvLees(sl);
+    const goed = k && (k.formaat === FORMAAT || leesBestand(k.tekst).ok);
+    if (goed) kopieen.set(sl.slice(6), k);
+    else if (opruimen && !(k && leesBestand(k.tekst).reden === 'nieuwer-formaat')) await kvDel(sl);
+  }
+}
 async function gegevensLaden() {
   mijnStand = (await kvLees('stand')) || '';
   kopie = await kvGet('kopie');
-  wachtrij = (await kvGet('wachtrij')) || [];
+  await kopieenLezen(true);
+  wachtrij = metKenmerk((await kvGet('wachtrij')) || []);
   /* Een kopie van een ouder bestandsformaat blijft: leesBestand zet hem om, en de id's zijn vast, dus de
      keuzes blijven geldig (ook offline staat de lijst er meteen). Alleen een kopie die deze versie niet kan
      lezen (onleesbaar of nieuwer) telt niet, en dan ook de keuzes niet.

@@ -1134,6 +1134,50 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('aanmelding verandert: wel opnieuw getekend ("Niet aangemeld" met de knop Aanmelden)', wS.eval('window.__n') === 1 && /Niet aangemeld/.test(wS.document.getElementById('doenLijst').textContent) && !!wS.document.getElementById('btnAanmeldenDoen'), wS.eval('window.__n'));
     wS.close();
   }
+  /* 5z80. Stap 6: meerdere bestanden (doen.json en per context doen_<id>.json). */
+  if (deel('5z80 meerdere bestanden: per context een bestand, kopie en dagbackup; mislukt er één, de rest gaat door')) {
+    const od = onedrive(null);
+    const fmt = /const FORMAAT = '([^']+)'/.exec(html)[1];
+    od.zet('doen.json', JSON.stringify({ versie: fmt, instellingen: {}, contexten: { k1111: { naam: 'Huis' }, k2222: { naam: 'Werk' } }, items: { a0001: { naam: 'Los' } } }));
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500);
+    const centraalVoor = od.bestanden['doen.json'].tekst;
+    w.eval("handelen([{ actie: 'nieuw', soort: 'item', b: 'k1111', id: 'h0001', velden: { naam: 'Kraan repareren' } }])"); await rust(2500);
+    const ctx = od.bestanden['doen_k1111.json'] && JSON.parse(od.bestanden['doen_k1111.json'].tekst);
+    controle('een handeling voor een context: doen_<id>.json aangemaakt met de context bovenaan en het item; doen.json niet geschreven', !!ctx && ctx.context.id === 'k1111' && ctx.context.naam === 'Huis' && !!ctx.items.h0001 && od.bestanden['doen.json'].tekst === centraalVoor && w.eval('wachtrij.length') === 0, JSON.stringify(ctx));
+    controle('… met een eigen kopie op dit apparaat (kopie_k1111) en een eigen model', !!(await w.eval("kvLees('kopie_k1111')")) && w.eval("modelVan('k1111').items.has('h0001')") && !w.eval("model.items.has('h0001')"));
+    controle('… en een dagbackup per bestand (doen_k1111_backup_…), onthouden per bestand', Object.keys(od.bestanden).some((n) => /^doen_k1111_backup_\d{8}\.json$/.test(n)) && typeof (await w.eval("kvLees('backupDag')")) === 'object', Object.keys(od.bestanden).join());
+    w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'h0002', velden: { naam: 'Centraal erbij' } }, { actie: 'zet', soort: 'item', b: 'k1111', id: 'h0001', veld: 'notitie', oud: '', nieuw: 'lekt' }])"); await rust(2500);
+    controle('handelingen voor twee bestanden in één ronde: elk in zijn eigen bestand', !!JSON.parse(od.bestanden['doen.json'].tekst).items.h0002 && JSON.parse(od.bestanden['doen_k1111.json'].tekst).items.h0001.notitie === 'lekt' && !JSON.parse(od.bestanden['doen.json'].tekst).items.h0001);
+    w.eval("handelen([{ actie: 'nieuw', soort: 'item', b: 'k9999', id: 'h0003', velden: { naam: 'Nergens' } }])"); await rust(2500);
+    controle('een context die doen.json niet kent: geen bestand, niet doorgevoerd (melding), wachtrij leeg', !od.bestanden['doen_k9999.json'] && w.eval('wachtrij.length') === 0 && [...w.document.querySelectorAll('#meldingen .melding')].some((m) => /Niet doorgevoerd/.test(m.textContent)));
+    /* Onleesbaar contextbestand: melding voor dat bestand; doen.json gaat gewoon door. */
+    od.zet('doen_k1111.json', '{"versie": "kapot');
+    w.eval("handelen([{ actie: 'zet', soort: 'item', b: 'k1111', id: 'h0001', veld: 'notitie', oud: 'lekt', nieuw: 'lekt erg' }, { actie: 'nieuw', soort: 'item', id: 'h0004', velden: { naam: 'Toch door' } }])"); await rust(2500);
+    controle('onleesbaar contextbestand: eigen melding, de rest gaat door; de wijziging voor dat bestand blijft wachten', !!w.document.getElementById('m-bestand-k1111') && /doen_k1111\.json/.test(w.document.getElementById('m-bestand-k1111').textContent) && !!JSON.parse(od.bestanden['doen.json'].tekst).items.h0004 && w.eval('wachtrij.length') === 1 && w.eval("doelVan(wachtrij[0])") === 'k1111', w.eval('JSON.stringify(wachtrij)'));
+    od.zet('doen_k1111.json', JSON.stringify({ versie: fmt, context: { id: 'k1111', naam: 'Huis' }, items: { h0001: { naam: 'Kraan repareren', notitie: 'lekt' } } }));
+    w.eval('planSync(0, true)'); await rust(2500);
+    controle('weer leesbaar: de wachtende wijziging alsnog erin, melding weg', JSON.parse(od.bestanden['doen_k1111.json'].tekst).items.h0001.notitie === 'lekt erg' && !w.document.getElementById('m-bestand-k1111') && w.eval('wachtrij.length') === 0);
+    /* De gekozen context hoort altijd bij de ronde, ook zonder eigen wijzigingen; een andere context niet. */
+    od.zet('doen_k2222.json', JSON.stringify({ versie: fmt, context: { id: 'k2222', naam: 'Werk' }, items: { w0001: { naam: 'Mail' } } }));
+    const n0 = od.verzoeken.length;
+    w.eval('planSync(0, true)'); await rust(1500);
+    controle('een context die niet gekozen is en geen wijzigingen heeft: niet gelezen', !od.verzoeken.slice(n0).some((v) => /doen_k2222/.test(v)) && !w.eval("modelVan('k2222')"));
+    w.eval("gekozen = 'k2222'; planSync(0, true)"); await rust(1500);
+    controle('de gekozen context: wel gelezen, met een eigen kopie', w.eval("!!modelVan('k2222') && modelVan('k2222').items.has('w0001')") && !!(await w.eval("kvLees('kopie_k2222')")));
+    const id2 = w.eval('nieuweId()');
+    controle('een nieuwe id is uniek over alle bestanden', !['a0001', 'h0001', 'h0002', 'h0004', 'w0001'].includes(id2) && /^[a-z0-9]{5}$/.test(id2));
+    w.close();
+    /* Opnieuw openen, offline: de contextbestanden staan er meteen (uit de kopieën). */
+    const echt = od.fetch; od.fetch = async () => { throw new TypeError('Failed to fetch'); };
+    const w2 = await start(od, null, idb); await slaap(300);
+    controle('opnieuw openen (offline): de kopieën van de contextbestanden zijn er meteen', w2.eval("!!modelVan('k1111') && modelVan('k1111').items.get('h0001').notitie === 'lekt erg' && !!modelVan('k2222')"));
+    od.fetch = echt;
+    await w2.eval('afmelden()'); await slaap(200);
+    controle('afmelden: ook de kopieën van de contextbestanden weg', (await w2.eval("kvSleutels('kopie')")).length === 0, JSON.stringify(await w2.eval("kvSleutels('kopie')")));
+    w2.close();
+  }
+
   if (deel('bestand: geen UTF-8, kapot, nieuwer formaat, nog geen bestand')) {
   let od, w;
   /* 6. Een bestand dat geen UTF-8 is: melding, niets geschreven. */
