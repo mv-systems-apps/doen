@@ -37,9 +37,9 @@ function functieBron(naam) {
   throw new Error('functie ' + naam + ' niet afgesloten');
 }
 function laad(...namen) {
-  const ctx = vm.createContext({ btoa: (s) => Buffer.from(s, 'binary').toString('base64'), TextEncoder });
-  vm.runInContext(namen.map(functieBron).join('\n'), ctx);
-  return ctx;
+  const mapStand = vm.createContext({ btoa: (s) => Buffer.from(s, 'binary').toString('base64'), TextEncoder });
+  vm.runInContext(namen.map(functieBron).join('\n'), mapStand);
+  return mapStand;
 }
 
 /* ---------- browserherkenning ---------- */
@@ -85,10 +85,10 @@ controle('duurTekst boven het uur', () => gelijk(laad('duurTekst').duurTekst(90 
 controle('duurTekst nooit negatief', () => gelijk(laad('duurTekst').duurTekst(-5 * 60000), '0 min'));
 
 /* ---------- opbouw van de pagina ---------- */
-controle('tabbalk heeft precies Contexten, Lijsten en Instellingen', () => {
+controle('tabbalk heeft precies Mappen, Lijsten en Instellingen', () => {
   const nav = (html.match(/<nav[\s\S]*?<\/nav>/) || [''])[0];
   const labels = [...nav.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
-  return gelijk(labels.join('|'), 'Contexten|Lijsten|Instellingen');
+  return gelijk(labels.join('|'), 'Mappen|Lijsten|Instellingen');
 });
 controle('nieuwe-versie-melding aanwezig, alleen op de eigen cache (doen-)', () => {
   if (!/async function checkAppUpdate\s*\(/.test(scripts)) return 'checkAppUpdate ontbreekt';
@@ -137,9 +137,9 @@ function kern() {
   if (!m) throw new Error('kernblok ontbreekt');
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
-  const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugAfgerond, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, doenBand };', ctx);
-  return ctx.__k;
+  const mapStand = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugAfgerond, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, doenBand };', mapStand);
+  return mapStand.__k;
 }
 const K = kern();
 const NU = new Date(2026, 10, 21, 10, 0); // za 21-11-2026 10:00 lokale tijd
@@ -238,8 +238,8 @@ controle('bestand: een id "__proto__" (ook als sleutel in JSON) wordt geweigerd,
   return gelijk(r.reden + '|' + ({}).naam, 'onjuiste-opbouw|undefined');
 });
 controle('bestand: onbekende delen en velden blijven staan', () => {
-  const o = uit(K, lees({ items: { a1111: { naam: 'Bellen', kleur: 'groen', maat: { l: 2 } } }, toekomst: [1, 2], contexten: { k1111: { naam: 'Huis' } } }));
-  return gelijk(JSON.stringify([o.items.a1111, o.toekomst, o.contexten]), '[{"naam":"Bellen","kleur":"groen","maat":{"l":2}},[1,2],{"k1111":{"naam":"Huis"}}]');
+  const o = uit(K, lees({ items: { a1111: { naam: 'Bellen', kleur: 'groen', maat: { l: 2 } } }, toekomst: [1, 2], mappen: { k1111: { naam: 'Huis' } } }));
+  return gelijk(JSON.stringify([o.items.a1111, o.toekomst, o.mappen]), '[{"naam":"Bellen","kleur":"groen","maat":{"l":2}},[1,2],{"k1111":{"naam":"Huis"}}]');
 });
 controle('bestand: ; | : = en " in namen zijn geen probleem', () => {
   const n = 'Bellen: 1+1=2; "x" | y';
@@ -261,7 +261,7 @@ controle('notitie: meer regels blijven; per regel opgeschoond, geen lege regels 
 controle('invoer: stuurtekens en spaties opgeschoond', () => gelijk(K.schoonTekst('  Melk;\nhalfvol | 1 L  '), 'Melk; halfvol | 1 L'));
 controle('naam vergelijken: hoofdletters, spaties en NFC', () => gelijk(K.normNaam('  Crème   Fraîche ') === K.normNaam('crème fraîche'), true));
 
-/* ---------- datamodel (stap 5): items, contexten, lijsten, context ---------- */
+/* ---------- datamodel (stap 5): items, mappen, lijsten, map ---------- */
 controle('item: soort actie of notitie (zonder = actie), lijst, van, op en opu; ongeldig = dat record overgeslagen', () => {
   const r = K.leesBestand(B({ items: {
     a1111: { naam: 'Bellen', soort: 'actie', lijst: 'l1111', op: '2026-11-29T08:30', opu: '2026-11-29T07:30' },
@@ -284,23 +284,23 @@ controle('notities horen niet bij de acties (actieLijst, opruimen); in de CSV al
   const m = lees({ items: { a1111: { naam: 'Bellen' }, n1111: { naam: 'Maten', soort: 'notitie', notitie: 'x' } } });
   return gelijk(K.actieLijst(m).map((a) => a.naam).join() + '|' + /\nNotitie;Maten;;x;;;\r/.test(K.backupCsv(m)), 'Bellen|true');
 });
-controle('contexten: naam, notitie, link, kleur uit de vaste reeks, fav als volgnummer; op naam in het bestand', () => {
-  const r = K.leesBestand(B({ contexten: { k2222: { naam: 'Werk', kleur: 'kobalt', fav: '2' }, k1111: { naam: 'Huis', kleur: 'leisteen', fav: '1', link: 'https://voorbeeld.nl/' },
+controle('mappen: naam, notitie, link, kleur uit de vaste reeks, fav als volgnummer; op naam in het bestand', () => {
+  const r = K.leesBestand(B({ mappen: { k2222: { naam: 'Werk', kleur: 'kobalt', fav: '2' }, k1111: { naam: 'Huis', kleur: 'leisteen', fav: '1', link: 'https://voorbeeld.nl/' },
     k3333: { naam: 'Raar', kleur: 'roze' }, k4444: { naam: 'Raar2', fav: '0' } } }));
   const o = r.ok && uit(K, r.model);
-  return gelijk([r.ok, Object.keys(o.contexten).join(), r.model.kapot.map((x) => x.id).sort().join(), JSON.stringify(o.contexten.k2222)].join('|'),
+  return gelijk([r.ok, Object.keys(o.mappen).join(), r.model.kapot.map((x) => x.id).sort().join(), JSON.stringify(o.mappen.k2222)].join('|'),
     'true|k1111,k2222,k3333,k4444|k3333,k4444|{"naam":"Werk","kleur":"kobalt","fav":"2"}');
 });
-controle('contexten: nieuw (zelfde naam = samengevoegd), kleur en fav zetten, hernoemen, weg', () => {
-  const k = kern(), m = lees({ contexten: { k1111: { naam: 'Huis' } } });
-  const st = [k.pasToe(m, H({ actie: 'nieuw', soort: 'context', id: 'k2222', velden: { naam: 'Werk' } })).status,
-    k.pasToe(m, H({ actie: 'nieuw', soort: 'context', id: 'k3333', velden: { naam: 'huis' } })).status,
-    k.pasToe(m, H({ actie: 'zet', soort: 'context', id: 'k2222', veld: 'kleur', oud: '', nieuw: 'oker' })).status,
-    k.pasToe(m, H({ actie: 'zet', soort: 'context', id: 'k2222', veld: 'kleur', oud: 'oker', nieuw: 'roze' })).status,
-    k.pasToe(m, H({ actie: 'zet', soort: 'context', id: 'k2222', veld: 'fav', oud: '', nieuw: '1' })).status,
-    k.pasToe(m, H({ actie: 'zet', soort: 'context', id: 'k1111', veld: 'naam', oud: 'Huis', nieuw: 'Thuis' })).status,
-    k.pasToe(m, H({ actie: 'weg', soort: 'context', id: 'k1111' })).status];
-  return gelijk(st.join() + '|' + JSON.stringify(uit(k, m).contexten), 'ok,samengevoegd,ok,vervallen,ok,ok,ok|{"k2222":{"naam":"Werk","kleur":"oker","fav":"1"}}');
+controle('mappen: nieuw (zelfde naam = samengevoegd), kleur en fav zetten, hernoemen, weg', () => {
+  const k = kern(), m = lees({ mappen: { k1111: { naam: 'Huis' } } });
+  const st = [k.pasToe(m, H({ actie: 'nieuw', soort: 'map', id: 'k2222', velden: { naam: 'Werk' } })).status,
+    k.pasToe(m, H({ actie: 'nieuw', soort: 'map', id: 'k3333', velden: { naam: 'huis' } })).status,
+    k.pasToe(m, H({ actie: 'zet', soort: 'map', id: 'k2222', veld: 'kleur', oud: '', nieuw: 'oker' })).status,
+    k.pasToe(m, H({ actie: 'zet', soort: 'map', id: 'k2222', veld: 'kleur', oud: 'oker', nieuw: 'roze' })).status,
+    k.pasToe(m, H({ actie: 'zet', soort: 'map', id: 'k2222', veld: 'fav', oud: '', nieuw: '1' })).status,
+    k.pasToe(m, H({ actie: 'zet', soort: 'map', id: 'k1111', veld: 'naam', oud: 'Huis', nieuw: 'Thuis' })).status,
+    k.pasToe(m, H({ actie: 'weg', soort: 'map', id: 'k1111' })).status];
+  return gelijk(st.join() + '|' + JSON.stringify(uit(k, m).mappen), 'ok,samengevoegd,ok,vervallen,ok,ok,ok|{"k2222":{"naam":"Werk","kleur":"oker","fav":"1"}}');
 });
 controle('lijsten: een reeks in de volgorde van het bestand (id vooraan); nieuw komt achteraan; weg', () => {
   const k = kern(), m = lees({ lijsten: [{ id: 'z8pd4', naam: 'Tuin' }, { id: 'a3xm9', naam: 'Klussen' }] });
@@ -316,15 +316,15 @@ controle('lijsten: geen reeks = onleesbaar; een element zonder naam of met een d
   return gelijk([geen, r.ok, [...r.model.lijsten.keys()].join(), r.model.kapot.length, JSON.stringify(JSON.parse(K.schrijfBestand(r.model)).lijsten)].join('|'),
     'onjuiste-opbouw|true|a3xm9,c5555|2|[{"id":"a3xm9","naam":"Klussen"},{"id":"c5555","naam":"Tuin"},{"id":"b4444"},{"id":"a3xm9","naam":"Dubbel"}]');
 });
-controle('context (in het contextbestand): id en naam, vooraan in het bestand; zonder id of naam = onleesbaar', () => {
-  const r = K.leesBestand(B({ context: { id: 'k7f2q', naam: 'Huis' }, items: {} }));
+controle('map (in het mapbestand): id en naam, vooraan in het bestand; zonder id of naam = onleesbaar', () => {
+  const r = K.leesBestand(B({ map: { id: 'k7f2q', naam: 'Huis' }, items: {} }));
   const t = r.ok && K.schrijfBestand(r.model);
-  return gelijk([r.ok, t && t.split('\n')[2].replace(/,$/, ''), K.leesBestand(B({ context: { naam: 'Huis' } })).reden, K.leesBestand(B({ context: 'Huis' })).reden].join('|'),
-    'true|"context": {"id":"k7f2q","naam":"Huis"}|onjuiste-opbouw|onjuiste-opbouw');
+  return gelijk([r.ok, t && t.split('\n')[2].replace(/,$/, ''), K.leesBestand(B({ map: { naam: 'Huis' } })).reden, K.leesBestand(B({ map: 'Huis' })).reden].join('|'),
+    'true|"map": {"id":"k7f2q","naam":"Huis"}|onjuiste-opbouw|onjuiste-opbouw');
 });
-controle('lege delen: contexten, lijsten en gedaan blijven weg; items staat er altijd', () => gelijk(K.schrijfBestand(lees({})), '{\n"versie": "' + K.FORMAAT + '",\n"instellingen": {},\n"items": {}\n}\n'));
-controle('id: uniek over alle delen (ook contexten en lijsten)', () => {
-  const m = lees({ contexten: { aaaaa: { naam: 'Huis' } }, lijsten: [{ id: 'bbbbb', naam: 'Tuin' }] });
+controle('lege delen: mappen, lijsten en gedaan blijven weg; items staat er altijd', () => gelijk(K.schrijfBestand(lees({})), '{\n"versie": "' + K.FORMAAT + '",\n"instellingen": {},\n"items": {}\n}\n'));
+controle('id: uniek over alle delen (ook mappen en lijsten)', () => {
+  const m = lees({ mappen: { aaaaa: { naam: 'Huis' } }, lijsten: [{ id: 'bbbbb', naam: 'Tuin' }] });
   let i = 0; const reeks = [[0, 0, 0, 0, 0], [1, 1, 1, 1, 1], [2, 2, 2, 2, 2]];
   return gelijk(K.maakId(m, () => reeks[i++]), 'ccccc');
 });
@@ -617,6 +617,17 @@ controle('stap 8: volgorde blijft na schrijven en lezen', () => bouwTest(
     return gelijk(Array.from(terug.lijsten.keys()).join(), 'l2222,l1111');
   }));
 
+/* ---------- context heet map (29 nov, formaat 51A → 51B) ---------- */
+controle('omzetting 51A → 51B: contexten en context worden mappen en map; omgezet, verder niets kwijt', () => {
+  const oud = JSON.stringify({ versie: '1352909-51A', instellingen: {}, contexten: { c1111: { naam: 'Huis', kleur: 'groen' } }, items: { a1111: { naam: 'Bellen' } } });
+  const r = K.leesBestand(oud);
+  const ctxBestand = JSON.stringify({ versie: '1352909-51A', instellingen: {}, context: { id: 'c1111', naam: 'Huis' }, lijsten: [{ id: 'l1111', naam: 'Tuin' }], items: {} });
+  const r2 = K.leesBestand(ctxBestand);
+  const t = JSON.parse(K.schrijfBestand(r.model));
+  return gelijk([r.ok, r.omgezet, r.model.mappen.get('c1111').naam, r.model.items.get('a1111').naam, r2.ok, r2.model.map.naam, r2.model.lijsten.size, 'mappen' in t, 'contexten' in t, t.versie].join('|'),
+    'true|true|Huis|Bellen|true|Huis|1|true|false|' + K.FORMAAT);
+});
+
 /* ---------- herhalen elk half jaar (29 nov, als thuis 1352909-005) ---------- */
 controle('half jaar: verschuiven bij dag (zelfde dag-regel als maand: 31 aug → 28 feb), maand en kwartaal', () => gelijk([
   K.volgendeKeer('2026-03-05', 'halfjaar', '2026-03-06'), K.volgendeKeer('2026-08-31', 'halfjaar', '2026-09-01', 31), K.volgendeKeer('2027-02-28', 'halfjaar', '2027-03-01', 31),
@@ -857,8 +868,8 @@ controle('backups per bestand: eigen naam; opruimen alleen binnen dat bestand', 
     'doen_backup_20261129.json|doen_k7f2q_backup_20261129.json|doen_backup_20251105.json|doen_k7f2q_backup_20251105.json');
 });
 
-controle('contextbestand: de bewaartijden van doen.json gelden (centraal); geen leeg instellingen-deel', () => {
-  const b = B({ context: { id: 'k1111', naam: 'Huis' }, items: { oud01: { naam: 'Oud', klaar: '2026-10-01T10:00' }, nie01: { naam: 'Nieuw', klaar: '2026-11-20T10:00' } } });
+controle('mapbestand: de bewaartijden van doen.json gelden (centraal); geen leeg instellingen-deel', () => {
+  const b = B({ map: { id: 'k1111', naam: 'Huis' }, items: { oud01: { naam: 'Oud', klaar: '2026-10-01T10:00' }, nie01: { naam: 'Nieuw', klaar: '2026-11-20T10:00' } } });
   const eigen = K.synchroniseer(b, [], NU), centraal = K.synchroniseer(b, [], NU, null, { afgerond: { bewaren: '1m' } });
   return gelijk([Object.keys(JSON.parse(eigen.tekst).items).join(), Object.keys(JSON.parse(centraal.tekst).items).join(), /"instellingen"/.test(centraal.tekst)].join('|'), 'nie01,oud01|nie01|false');
 });

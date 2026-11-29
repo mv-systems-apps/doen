@@ -17,8 +17,8 @@ Voorbeelden en testdata gebruiken verzonnen namen (de repo is openbaar).
 - Eén persoon. Geen "wie", geen samenvoegen tussen personen, geen "ook bezig", geen "nieuw".
 - Wel veilig met meerdere apparaten en tabbladen: niets gaat verloren, ook niet offline.
 - Nooit een onleesbaar, ongeldig of leeg bestand overschrijven; nooit stil iets kwijtraken.
-- Werken in één gekozen **context**, zoals golf-score in één gekozen club. Wisselen gaat via het contextscherm.
-- Eén bestand per context: alleen de gekozen context wordt ververst, dus weinig dataverkeer.
+- Werken in één gekozen **map**, zoals golf-score in één gekozen club. Wisselen gaat via het mapscherm.
+- Eén bestand per map: alleen de gekozen map wordt ververst, dus weinig dataverkeer.
 - Snel: één keer inlezen per bestand, één keer verwerken, alleen tekenen wat zichtbaar is, lange lijsten per 50.
 - Zelfde uiterlijk en bediening als thuis. Bijna geen uitlegteksten.
 
@@ -27,12 +27,12 @@ Voorbeelden en testdata gebruiken verzonnen namen (de repo is openbaar).
 | begrip | betekenis |
 |---|---|
 | **Item** | Eén ding. Soort `actie` (met rondje, kan datum en herhalen hebben) of `notitie` (zonder rondje). Wisselen van soort kan altijd; velden die bij een notitie niet horen blijven bewaard, maar tellen niet. |
-| **Context** | Een werkgebied, bijvoorbeeld "Huis", "Werk", "Vereniging". Eigen bestand. |
-| **Lijst** | Een blok binnen één context, op volgorde (zoals afdelingen in een winkel). Optioneel per item. |
-| **Zonder lijst** | Items in een context zonder lijst (zoals "Afdeling?"). |
-| **Zonder context** | Items die (nog) nergens bij horen. In het centrale bestand; in elke context bovenaan als inklapbaar blok (besloten 29 nov). |
-| **Afgerond** | De "winkelmand" van een context: afgevinkte acties, in het contextbestand (dus op alle apparaten gelijk). Eén platte lijst, geen subkoppen (besloten 29 nov). |
-| **Gedaan** | Logboek van afgeronde acties (als in thuis), per context. |
+| **Map** | Een werkgebied, bijvoorbeeld "Huis", "Werk", "Vereniging". Eigen bestand. |
+| **Lijst** | Een blok binnen één map, op volgorde (zoals afdelingen in een winkel). Optioneel per item. |
+| **Zonder lijst** | Items in een map zonder lijst (zoals "Afdeling?"). |
+| **Zonder map** | Items die (nog) nergens bij horen. In het centrale bestand; in elke map bovenaan als inklapbaar blok (besloten 29 nov). |
+| **Afgerond** | De "winkelmand" van een map: afgevinkte acties, in het mapbestand (dus op alle apparaten gelijk). Eén platte lijst, geen subkoppen (besloten 29 nov). |
+| **Gedaan** | Logboek van afgeronde acties (als in thuis), per map. |
 
 ## 3. Bestanden
 
@@ -40,23 +40,23 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
 
 | bestand | inhoud |
 |---|---|
-| `doen.json` | centraal: `versie`, `instellingen`, `contexten` (id → naam, notitie, link), `items` zonder context |
-| `doen_<contextid>.json` | per context: `versie`, `context` (id en naam, als vangnet), `lijsten` (volgorde), `items`, `gedaan` |
-| `doen_backup_JJJJMMDD.json`, `doen_<contextid>_backup_JJJJMMDD.json` | dagbackups, per bestand |
-| `doen_voor_terugzetten.json`, `doen_<contextid>_voor_terugzetten.json` | stand van vóór terugzetten |
+| `doen.json` | centraal: `versie`, `instellingen`, `mappen` (id → naam, notitie, link), `items` zonder map |
+| `doen_<mapid>.json` | per map: `versie`, `map` (id en naam, als vangnet), `lijsten` (volgorde), `items`, `gedaan` |
+| `doen_backup_JJJJMMDD.json`, `doen_<mapid>_backup_JJJJMMDD.json` | dagbackups, per bestand |
+| `doen_voor_terugzetten.json`, `doen_<mapid>_voor_terugzetten.json` | stand van vóór terugzetten |
 
-- De bestandsnaam bevat de **id** van de context, niet de naam: hernoemen raakt geen bestand.
-- Het contextbestand bevat zelf ook id en naam. Is `doen.json` weg of onleesbaar, dan blijven de contexten
+- De bestandsnaam bevat de **id** van de map, niet de naam: hernoemen raakt geen bestand.
+- Het mapbestand bevat zelf ook id en naam. Is `doen.json` weg of onleesbaar, dan blijven de mappen
   werkbaar en kan de lijst worden hersteld uit de bestanden in de map.
 - Formaat, `versie`, `MIGRATIES`, `SCHEMA` (één veldtabel), vaste id's van vijf tekens, platte records, onbekende
   velden blijven bewaard, één record per regel: als thuis §3. `FORMAAT` begint opnieuw. Alle bestanden hebben
-  hetzelfde formaat (één `versie`-reeks); een context in een ouder formaat wordt bij het lezen omgezet en pas bij
+  hetzelfde formaat (één `versie`-reeks); een map in een ouder formaat wordt bij het lezen omgezet en pas bij
   de eerste echte wijziging in het nieuwe formaat geschreven.
 
 ```json
 {
 "versie": "1352909-001",
-"context": {"id":"k7f2q","naam":"Huis"},
+"map": {"id":"k7f2q","naam":"Huis"},
 "lijsten": [{"id":"a3xm9","naam":"Klussen"},{"id":"z8pd4","naam":"Tuin"}],
 "items": {
  "f6jq2": {"naam":"Filter afzuigkap vervangen","soort":"actie","lijst":"a3xm9","datum":"2026-12","herhaal":"kwartaal","op":"2026-11-29T08:30"},
@@ -70,8 +70,8 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
 
 | soort | velden |
 |---|---|
-| `context` (centraal) | `naam`, `notitie`, `link`, `kleur` (sleutel uit de vaste reeks), `fav` (volgnummer bij een favoriet; weg = Overige) |
-| `lijst` (in context) | `id`, `naam` (volgorde = de lijst) |
+| `map` (centraal) | `naam`, `notitie`, `link`, `kleur` (sleutel uit de vaste reeks), `fav` (volgnummer bij een favoriet; weg = Overige) |
+| `lijst` (in map) | `id`, `naam` (volgorde = de lijst) |
 | `item` | `naam`; `soort` (`actie`, `notitie`; zonder = actie); `lijst` (lijst-id; weg = zonder lijst); `notitie`; `link` (alleen https); `datum`, `herhaal`, `maanddag`, `klaar` (als thuis-acties); `vast`, `ster` ("1"); `op` (aangemaakt), `opu` (UTC); `af` (UTC-tijdstip afgevinkt: staat in Afgerond); `van` (bij een afgevinkte kopie: id van de herhalende actie) |
 | `gedaan` | `naam`, `tijd`, `gewijzigd` (als thuis `historie`) |
 | `instellingen` (centraal) | `gedaan` (aantal), `afgerond` (bewaartijd), later meer |
@@ -85,7 +85,7 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
 - Wachtrij versturen: meteen na een eigen wijziging (gebundeld na 1–2 s rust), bij openen, bij terugkomen, bij
   weer online; na een mislukte ronde 10 s, 30 s, 1 min, hooguit 5 min.
 - Meerdere tabbladen: `navigator.locks` (één venster verstuurt), `stand`-kenmerk, `hid` per handeling,
-  BroadcastChannel (herladen voor een update, gekozen context).
+  BroadcastChannel (herladen voor een update, gekozen map).
 - Versiebewaking: een handeling of bestand van een nieuwere versie wacht met "Werk de app bij".
 - Klokcontrole (`scheef`), `dagNagaan`, onleesbaar/leeg/nieuwer/verdwenen bestand: niets schrijven, melding.
 
@@ -99,81 +99,81 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
   regel in het logboek.
 
 ### 4.3 Wat verandert: meerdere bestanden
-- Elke handeling krijgt een doel `b`: `""` = `doen.json`, anders de context-id.
+- Elke handeling krijgt een doel `b`: `""` = `doen.json`, anders de map-id.
 - Per bestand een eigen kopie (tekst, model, eTag, servertijd) in IndexedDB, los opgeslagen: een wijziging
   schrijft alleen de kopie van dat ene bestand.
-- **Een ronde** behandelt: `doen.json`, de gekozen context, en elk ander bestand waarvoor nog handelingen in de
-  wachtrij staan. Andere contexten worden niet gelezen. Volgorde: eerst bestanden met handelingen, dan de rest.
+- **Een ronde** behandelt: `doen.json`, de gekozen map, en elk ander bestand waarvoor nog handelingen in de
+  wachtrij staan. Andere mappen worden niet gelezen. Volgorde: eerst bestanden met handelingen, dan de rest.
 - Verversen (alleen in beeld): elke 3 minuten en bij openen/terugkomen; per bestand het item opvragen **zonder
   `$select`** (besloten 29 nov, na stap 1: bij de app-map komt de downloadlink met `$select` niet mee, ook niet via
   `/drives/…` zoals thuis); de inhoud alleen bij een andere eTag, via de downloadlink. Bewust de simpelere variant:
   ±1 kB meer per bestand per ronde, maar één verzoek minder bij een verandering.
 - Mislukt één bestand, dan gaan de andere door; de wachttijd geldt per bestand.
 
-### 4.4 Wisselen van context
-- Kiezen in het contextscherm (zoals een club in golf-score): de gekozen context geldt per apparaat en wordt bewaard
+### 4.4 Wisselen van map
+- Kiezen in het mapscherm (zoals een club in golf-score): de gekozen map geldt per apparaat en wordt bewaard
   (favorieten zijn wel gedeeld).
   Andere tabbladen op hetzelfde apparaat volgen (BroadcastChannel).
 - Is er een kopie: meteen tonen, daarna in de achtergrond de eTag controleren. Geen kopie: laden ("…"), offline:
-  "Niet beschikbaar zonder verbinding" en terug naar de vorige context.
-- Kopieën van eerder geopende contexten blijven op het apparaat (bestanden zijn klein), zodat offline wisselen
+  "Niet beschikbaar zonder verbinding" en terug naar de vorige map.
+- Kopieën van eerder geopende mappen blijven op het apparaat (bestanden zijn klein), zodat offline wisselen
   meestal werkt.
-- Handelingen voor de vorige context blijven gewoon in de wachtrij en gaan mee in de volgende ronde.
+- Handelingen voor de vorige map blijven gewoon in de wachtrij en gaan mee in de volgende ronde.
 
-### 4.5 Verplaatsen naar een andere context (ander bestand)
+### 4.5 Verplaatsen naar een andere map (ander bestand)
 - Twee handelingen met dezelfde item-id, als paar: `ontvang` (doelbestand, met het hele item) en daarna `vertrek`
   (bronbestand). `vertrek` wordt pas verstuurd als `ontvang` geschreven is.
 - Gaat het halverwege mis (offline, app dicht), dan staat het item hooguit even in **beide** bestanden, nooit in
   geen van beide. Het lokale model toont het alleen in het doel.
 - Komt bij het lezen dezelfde id in twee bestanden voor, dan wint het bestand waar het laatst `ontvang` op stond
   (`tu`); de app ruimt de oude op met een gewone handeling en logt het.
-- Gedaan-regels van een item verhuizen niet mee (ze horen bij de context waar het gedaan is).
-- Lijst in de nieuwe context: geen (zonder lijst), tenzij je er in hetzelfde paneel een kiest.
-- Naam bezet in de nieuwe context (besloten 29 nov, eerst weigeren): de herkomst erbij, "Bellen [Huis]", uit Zonder
-  context "Bellen [Context?]", en bestaat die ook "Bellen [Huis 2]". Melding: "… staat nu in Werk als Bellen [Huis]."
+- Gedaan-regels van een item verhuizen niet mee (ze horen bij de map waar het gedaan is).
+- Lijst in de nieuwe map: geen (zonder lijst), tenzij je er in hetzelfde paneel een kiest.
+- Naam bezet in de nieuwe map (besloten 29 nov, eerst weigeren): de herkomst erbij, "Bellen [Huis]", uit Zonder
+  map "Bellen [Map?]", en bestaat die ook "Bellen [Huis 2]". Melding: "… staat nu in Werk als Bellen [Huis]."
   met Ongedaan maken (zelfde weg terug, met het item zoals het was).
-- Doel is een context zonder kopie op dit apparaat (besloten 29 nov): online eerst het doelbestand ophalen, dan
+- Doel is een map zonder kopie op dit apparaat (besloten 29 nov): online eerst het doelbestand ophalen, dan
   verplaatsen; offline niet: het item blijft staan, melding "Vereniging is offline niet beschikbaar". Een item
-  staat dus altijd in een context die je kunt zien. Met een kopie werkt verplaatsen ook offline.
+  staat dus altijd in een map die je kunt zien. Met een kopie werkt verplaatsen ook offline.
 
-### 4.6 Context aanmaken en verwijderen
+### 4.6 Map aanmaken en verwijderen
 - Aanmaken: eerst het bestand (`conflictBehavior=fail`), dan de regel in `doen.json`.
-- Verwijderen (besloten 29 nov): ook met items erin. Vraag "Huis verwijderen? 12 items gaan naar Zonder context."
-  (een lege context zonder vraag). Open acties en notities gaan naar Zonder context in `doen.json`; hun lijst vervalt,
-  de rest (datum, notitie, vast, ster) blijft. Afgerond en Gedaan gaan mee met het contextbestand naar de
+- Verwijderen (besloten 29 nov): ook met items erin. Vraag "Huis verwijderen? 12 items gaan naar Zonder map."
+  (een lege map zonder vraag). Open acties en notities gaan naar Zonder map in `doen.json`; hun lijst vervalt,
+  de rest (datum, notitie, vast, ster) blijft. Afgerond en Gedaan gaan mee met het mapbestand naar de
   prullenbak van OneDrive. Volgorde als bij verplaatsen: eerst de items in `doen.json` schrijven, dan het
-  contextbestand weg (halverwege mis = hooguit even dubbel, nooit nergens). 6 s Ongedaan maken zet context, lijsten en
+  mapbestand weg (halverwege mis = hooguit even dubbel, nooit nergens). 6 s Ongedaan maken zet map, lijsten en
   items terug. Gebouwd (29 nov): de app verstuurt het verwijderen pas na de Ongedaan-tijd (handelingen met `wacht`),
   dus Ongedaan maken haalt ze gewoon uit de wachtrij; in die seconden gaat er ook niets anders naar OneDrive. Een naam
-  die in Zonder context al bestaat krijgt "[Huis]" erbij (zoals bij verplaatsen). Verwijderd op een ander apparaat terwijl hier nog handelingen wachten: niets versturen, melding met
+  die in Zonder map al bestaat krijgt "[Huis]" erbij (zoals bij verplaatsen). Verwijderd op een ander apparaat terwijl hier nog handelingen wachten: niets versturen, melding met
   "Terugzetten met mijn wijzigingen".
 
 ## 5. Schermen
 
 Vaste kop, scrollend midden, vaste tabbalk met alleen iconen, vegen rondom: als thuis. In de kop de naam van de
-gekozen context; een tik erop opent Contexten.
+gekozen map; een tik erop opent Mappen.
 
-Drie tabbladen (besloten 29 nov: één scherm voor de context, geen apart tijd-scherm):
+Drie tabbladen (besloten 29 nov: één scherm voor de map, geen apart tijd-scherm):
 
 | tab | icoon | inhoud |
 |---|---|---|
-| **Contexten** | mappen | kiezen, beheren (als Winkels/Clubs) |
-| **Lijsten** | lijst met blokken | de gekozen context per lijst, met de filters van thuis bovenaan (alleen binnen deze context) |
+| **Mappen** | mappen | kiezen, beheren (als Winkels/Clubs) |
+| **Lijsten** | lijst met blokken | de gekozen map per lijst, met de filters van thuis bovenaan (alleen binnen deze map) |
 | **Instellingen** | tandwiel | |
 
-De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
+De app opent op Lijsten (of Mappen als er nog geen map gekozen is).
 
-### 5.1 Contexten
-- Favorieten (eigen volgorde, in `doen.json`, dus op alle apparaten gelijk; besloten 29 nov) en Overige (alfabetisch), inklapbaar; de gekozen context bovenaan
+### 5.1 Mappen
+- Favorieten (eigen volgorde, in `doen.json`, dus op alle apparaten gelijk; besloten 29 nov) en Overige (alfabetisch), inklapbaar; de gekozen map bovenaan
   onder "Huidig" met een paarse streep (zoals "Welke winkel?").
-- Geen tellers per context (besloten 29 nov: filters alleen binnen de gekozen context; tellers zouden alleen
-  kloppen voor contexten met een kopie op dit apparaat).
-- "Zonder context" als regel bovenaan met het aantal (overzicht; niet te kiezen).
-- Een tik kiest de context meteen en gaat naar Lijsten (besloten 29 nov: geen kandidaat met OK zoals golf-score; wisselen
+- Geen tellers per map (besloten 29 nov: filters alleen binnen de gekozen map; tellers zouden alleen
+  kloppen voor mappen met een kopie op dit apparaat).
+- "Zonder map" als regel bovenaan met het aantal (overzicht; niet te kiezen).
+- Een tik kiest de map meteen en gaat naar Lijsten (besloten 29 nov: geen kandidaat met OK zoals golf-score; wisselen
   is onschuldig). Potlood: naam, notitie, kleur, link (besloten 29 nov), prullenbak naast Opslaan (§4.6).
-- Onderaan "Context": typen filtert, + maakt aan (of kiest de bestaande).
+- Onderaan "Map": typen filtert, + maakt aan (of kiest de bestaande).
 
-### 5.2 Lijsten (de gekozen context)
+### 5.2 Lijsten (de gekozen map)
 - Bovenaan de filterrij van thuis: Alles · Nu · Later · Ooit · Herhaal (kleuren, iconen, aantallen; de aantallen tellen
   alleen open acties, ook bij Alles, zodat ze kloppen met "2 van 10"). Alles toont
   alle items per lijst. Een ander filter laat de lijstblokken staan, maar toont daarin alleen de acties die passen;
@@ -182,17 +182,17 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   ster bovenaan in zijn blok, te laat met rode datum.
 - Daaronder een compacte regel (besloten 29 nov): links grijs "2 van 10": open acties van alle acties (open plus Afgerond), dus andersom dan Boodschappen in thuis;
   notities tellen niet; in een filter alleen wat bij dat filter hoort; geen voortgangsbalk, rechts de klapknop (alles dicht /
-  standaard). Geen contextnaam: die staat al in de kop van de app. De kop: contextnaam met pijltje omlaag, tikbaar
-  (opent Contexten), rechts het wolkje.
-- Dan "Zonder context" (items uit `doen.json`, alleen als die er zijn), inklapbaar, met een grijze kopbalk (valt op als
+  standaard). Geen mapnaam: die staat al in de kop van de app. De kop: mapnaam met pijltje omlaag, tikbaar
+  (opent Mappen), rechts het wolkje.
+- Dan "Zonder map" (items uit `doen.json`, alleen als die er zijn), inklapbaar, met een grijze kopbalk (valt op als
   "hoort nergens bij", zoals "Winkel?" in thuis); open of dicht onthoudt het
-  apparaat. Koppelen aan deze context: vegen naar links → paneel met "Naar Huis", of in het bewerkscherm. De
-  filters gelden ook voor dit blok. Een nieuw item komt altijd in de gekozen context.
+  apparaat. Koppelen aan deze map: vegen naar links → paneel met "Naar Huis", of in het bewerkscherm. De
+  filters gelden ook voor dit blok. Een nieuw item komt altijd in de gekozen map.
 - Dan "Zonder lijst" (alleen als er items zonder lijst zijn), dan de lijsten op volgorde, elk inklapbaar met het
   aantal; dan **Afgerond** (de mand), inklapbaar.
 - Afgerond (besloten 29 nov):
-  - Afvinken: 1,5 s grijs op zijn plek (mis-tik terugzetten), dan naar Afgerond. Eén platte lijst voor deze context,
-    zonder subkoppen per lijst (je werkt alleen in de gekozen context); het laatst afgevinkte bovenaan.
+  - Afvinken: 1,5 s grijs op zijn plek (mis-tik terugzetten), dan naar Afgerond. Eén platte lijst voor deze map,
+    zonder subkoppen per lijst (je werkt alleen in de gekozen map); het laatst afgevinkte bovenaan.
   - Herhalende actie: de actie zelf schuift door naar de volgende keer; in Afgerond komt een losse afgeronde actie
     (kopie zonder herhalen, veld `van` = id van de herhalende). Een tik op zo'n kopie: zolang de herhalende actie
     sindsdien niet nog eens is afgerond, gaat die terug naar die keer en verdwijnt de kopie; anders wordt de kopie
@@ -201,11 +201,11 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   - Regel (besloten 29 nov): gevuld rondje met wit vinkje, naam doorgestreept en grijs, eronder wanneer afgevinkt
     ("vandaag", "vr 27 nov"); bij een kopie van een herhalende actie ook welke keer ("gisteren · september").
   - Notities kunnen niet afgevinkt worden.
-  - Leegmaken: knop in de kop (mandje met kruis), 6 s Ongedaan maken; de acties verdwijnen uit de context, Gedaan
+  - Leegmaken: knop in de kop (mandje met kruis), 6 s Ongedaan maken; de acties verdwijnen uit de map, Gedaan
     houdt van elke afronding een regel. Vangnet: wat langer dan de bewaartijd "Afgerond" (standaard 3 maanden) in
     Afgerond ligt, ruimt de app op.
-  - Gedaan (logboek van alle afrondingen, ook herhalende) per context, te openen vanuit de kop van Afgerond.
-  - Zoeken met `/` vindt ook afgevinkte acties in andere contexten (grijs "afgerond").
+  - Gedaan (logboek van alle afrondingen, ook herhalende) per map, te openen vanuit de kop van Afgerond.
+  - Zoeken met `/` vindt ook afgevinkte acties in andere mappen (grijs "afgerond").
   - Naam (besloten 29 nov): **Afgerond**, niet "Afgerond": hetzelfde woord als het blok in thuis en de bewaartijd in
     Instellingen. Het aparte blok "Afgerond" van thuis vervalt: dit is dat blok.
 - Notitie (besloten 29 nov): op de plek van het rondje een blaadje-icoon (28 px, namen blijven uitgelijnd); een tik op het
@@ -215,17 +215,17 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   regel van de notitie; punaise/ster rechts. Tik = bewerkscherm; vegen naar rechts = afvinken; naar links of lang
   indrukken = leesvenster.
 - "Volgorde" in de kop van de lijsten (grepen, zoals de route), "+ Lijst" via het invoervak.
-- Zoeken (besloten 29 nov): typen zoekt in deze context en Zonder context. `/` vooraan zoekt in alle contexten:
-  resultaten per context onder een grijze subkop met het aantal; een tik wisselt naar die context en laat de regel
-  oplichten; terug gaat in één keer terug in het zoeken. Bij de eerste `/` per context een eTag-controle (klein
+- Zoeken (besloten 29 nov): typen zoekt in deze map en Zonder map. `/` vooraan zoekt in alle mappen:
+  resultaten per map onder een grijze subkop met het aantal; een tik wisselt naar die map en laat de regel
+  oplichten; terug gaat in één keer terug in het zoeken. Bij de eerste `/` per map een eTag-controle (klein
   verzoek), alleen ontbrekende of gewijzigde bestanden worden opgehaald; offline wat er is, met onderaan grijs
-  "2 contexten niet doorzocht". De andere contexten worden pas bij `/` ingelezen en na het zoeken losgelaten.
-  Volgorde (besloten 29 nov): huidige context, favorieten (eigen volgorde), overige (alfabetisch), Zonder context als
-  laatste; binnen een context open items alfabetisch, dan afgevinkte; grijs eronder de lijst. Per 50 resultaten (over
-  alle groepen samen) met "Toon meer (nog n)"; een subkop telt altijd alles van die context.
+  "2 mappen niet doorzocht". De andere mappen worden pas bij `/` ingelezen en na het zoeken losgelaten.
+  Volgorde (besloten 29 nov): huidige map, favorieten (eigen volgorde), overige (alfabetisch), Zonder map als
+  laatste; binnen een map open items alfabetisch, dan afgevinkte; grijs eronder de lijst. Per 50 resultaten (over
+  alle groepen samen) met "Toon meer (nog n)"; een subkop telt altijd alles van die map.
   + en Enter doen met `/` niets.
 - Onderaan "Actie of notitie": typen zoekt (zie hierboven), + maakt een actie in
-  de context, zonder lijst (zoals een artikel zonder afdeling in thuis), boven de balk twee regels (besloten 29 nov): '+ [rondje] naam' (actie) en '+ [notitie-icoon] naam' (notitie); een tik
+  de map, zonder lijst (zoals een artikel zonder afdeling in thuis), boven de balk twee regels (besloten 29 nov): '+ [rondje] naam' (actie) en '+ [notitie-icoon] naam' (notitie); een tik
   maakt dat soort; + en Enter maken een actie (komt het vaakst voor). Niet met `#` of `/` vooraan, en niet als de
   naam precies al bestaat. Daaronder '+ [lijsticoon] Lijst: "…"'. Omzetten kan altijd in het bewerkscherm.
 
@@ -239,12 +239,12 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   herhalend; het veld blijft in het bestand.
 - Erbij: soort wisselen met een icoonknop onderaan naast de prullenbak (besloten 29 nov; zelden nodig, kost geen regel):
   het icoon van de andere soort, "Omzetten naar notitie" / "Omzetten naar actie"; de kop zegt de huidige soort; bij
-  Notitie verdwijnen Wanneer en Herhalen en heet het naamveld "Naam", Context
-  (keuze zoals "Welke winkel?"; een andere context = verplaatsen §4.5) en Lijst (keuze uit de lijsten van die
-  context, "Zonder lijst" bovenaan).
-  Twee aparte velden (besloten 29 nov), elk opent het paneel van onderen: Context (met kleur, Favorieten bovenaan, ook
-  "Zonder context"); Lijst ("Zonder lijst" bovenaan, de lijsten van die context, onderaan een zoekvak dat een nieuwe lijst
-  toevoegt). Een andere context zet Lijst op "Zonder lijst".
+  Notitie verdwijnen Wanneer en Herhalen en heet het naamveld "Naam", Map
+  (keuze zoals "Welke winkel?"; een andere map = verplaatsen §4.5) en Lijst (keuze uit de lijsten van die
+  map, "Zonder lijst" bovenaan).
+  Twee aparte velden (besloten 29 nov), elk opent het paneel van onderen: Map (met kleur, Favorieten bovenaan, ook
+  "Zonder map"); Lijst ("Zonder lijst" bovenaan, de lijsten van die map, onderaan een zoekvak dat een nieuwe lijst
+  toevoegt). Een andere map zet Lijst op "Zonder lijst".
 
 - Notitieknoppen (besloten 29 nov, als thuis 1352909-003, plus de datum): bij elk notitieveld (bewerkscherm en
   panelen) rechts naast "Notitie" drie iconen: Datum bovenaan (nieuwe eerste regel "dd-mm ", voor een logboek in de
@@ -269,11 +269,11 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   in een rondje op leisteen, hetzelfde teken als een afgevinkte actie; besloten 29 nov). Rustig en zakelijk; blijft goed te onderscheiden van de filterkleuren (Ooit grijs, Later
   blauwgroen, Herhaal groen), die gelijk blijven aan thuis. Alle accentkleuren staan als CSS-variabelen op één plek, zodat ze later
   eenvoudig met die van thuis te wisselen zijn.
-- Kleur per context (besloten 29 nov): veld `kleur` bij de context in `doen.json` (dus op alle apparaten gelijk),
+- Kleur per map (besloten 29 nov): veld `kleur` bij de map in `doen.json` (dus op alle apparaten gelijk),
   te kiezen uit een vaste reeks van 8 kleuren (leisteen (standaard), kobalt, paars, framboos, steenrood, okergeel (#946F00, sinds 29 nov in plaats van oker; sleutel blijft `oker`),
   groen, groenblauw), elk getest op voldoende contrast met witte tekst. Zonder kleur: het
-  accent van Doen. De kleur zit in de kop van de app en in de regel van de context in Contexten; knoppen en filters
-  houden hun eigen kleuren (die hebben betekenis). Kiezen in het bewerkscherm van de context.
+  accent van Doen. De kleur zit in de kop van de app en in de regel van de map in Mappen; knoppen en filters
+  houden hun eigen kleuren (die hebben betekenis). Kiezen in het bewerkscherm van de map.
 
 ## 6. Veiligheid, backups en terugzetten
 
@@ -287,15 +287,15 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
 - Dagbackup per bestand dat die dag voor het eerst wordt geschreven (versie van vóór het schrijven,
   `conflictBehavior=fail`). Bewaren: laatste 14 dagen plus de eerste van elke maand (12 maanden); alleen bestanden met
   precies die naam opruimen; niet bij een verdachte klok.
-- Terugzetten (Instellingen › Backups): per bestand (centraal of een context), datum en grootte, inhoud eerst
+- Terugzetten (Instellingen › Backups): per bestand (centraal of een map), datum en grootte, inhoud eerst
   (aantal lijsten, items, acties), eerst `_voor_terugzetten`, dan Ongedaan maken. Alleen zonder wachtende handelingen
   voor dat bestand; bij een beschadigd bestand mag het wel (de wachtrij gaat dan op de backup).
 - Lokale backup (per apparaat, als thuis; besloten 29 nov): twee bestanden per backup,
   `doen_lokaal_JJJJMMDD_HHMM.json` (alle bestanden, elk apart en precies zoals in OneDrive) en `.csv` (alle items in
-  één tabel: context; lijst; soort; naam; notitie; link; datum; herhaal; status). Eén moment, dus samenhangend; geen
-  stapel losse downloads (Edge vraagt dan toestemming of houdt ze tegen). Vooraf per context de eTag controleren en
-  alleen ontbrekende of gewijzigde bestanden ophalen, zodat altijd **alle** contexten erin zitten. Offline: wat er is,
-  met de oranje melding "2 contexten ontbreken (offline)", ook vermeld in het bestand. Opruimregels als thuis.
+  één tabel: map; lijst; soort; naam; notitie; link; datum; herhaal; status). Eén moment, dus samenhangend; geen
+  stapel losse downloads (Edge vraagt dan toestemming of houdt ze tegen). Vooraf per map de eTag controleren en
+  alleen ontbrekende of gewijzigde bestanden ophalen, zodat altijd **alle** mappen erin zitten. Offline: wat er is,
+  met de oranje melding "2 mappen ontbreken (offline)", ook vermeld in het bestand. Opruimregels als thuis.
 - "Uit bestand terugzetten": per bestand in de backup, of alles; vooraf de inhoud tonen, de huidige stand eerst
   bewaren, met Ongedaan maken.
 - Offline terugzetten (besloten 29 nov, keuze B): "Uit bestand terugzetten" werkt ook zonder verbinding, zodat een
@@ -313,23 +313,23 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
 ## 7. Performance
 
 - Per bestand één keer parsen naar Maps; een ronde zonder verandering rekent en tekent niets.
-- Alleen de gekozen context in het geheugen als model, plus `doen.json`; andere kopieën blijven tekst in IndexedDB
+- Alleen de gekozen map in het geheugen als model, plus `doen.json`; andere kopieën blijven tekst in IndexedDB
   tot ze nodig zijn (zoeken met `/`: ingelezen bij de eerste `/`, losgelaten na het zoeken).
 - Kopie per bestand apart opslaan (in thuis wordt de hele kopie geschreven).
 - Lijstregels hergebruiken op `recordSleutel`; `content-visibility:auto`; lange lijsten per 50 met "Toon meer (nog n)",
-  als thuis: lijstblokken, Afgerond, Zonder context, zoeken (ook met `/`) en Gedaan; een ingeklapt blok wordt niet
+  als thuis: lijstblokken, Afgerond, Zonder map, zoeken (ook met `/`) en Gedaan; een ingeklapt blok wordt niet
   opgebouwd; een net toegevoegd item staat er altijd bij; ander filter, scherm of zoekterm begint weer bij 50.
 - Zoeken op vooraf genormaliseerde naam, één keer per toets.
-- Meten met `test-prestaties.py`: 10 contexten, 2000 items in één context, 4× tragere processor.
+- Meten met `test-prestaties.py`: 10 mappen, 2000 items in één map, 4× tragere processor.
 
 ## 8. Tests
 
 Overgenomen en aangepast uit thuis:
 - `doen-tests.cjs` (kern): schema, lezen/schrijven, migraties, handelingen, samenvoegen, datums en herhalen,
   filters, klok. **Nieuw:** handeling-doel per bestand, verplaatsen (ontvang/vertrek, halverwege afgebroken,
-  dubbele id), context aanmaken/verwijderen, soortwissel actie/notitie.
+  dubbele id), map aanmaken/verwijderen, soortwissel actie/notitie.
 - `doen-dom.cjs` (schermen, met jsdom en fake-indexeddb): netwerkfouten, 412, meerdere vensters, terugzetten,
-  lokale backup, alle vrije tekstvelden met HTML gevuld. **Nieuw:** context wisselen (met en zonder kopie, offline),
+  lokale backup, alle vrije tekstvelden met HTML gevuld. **Nieuw:** map wisselen (met en zonder kopie, offline),
   ronde over meerdere bestanden, één bestand onleesbaar en de rest gaat door, `doen.json` weg.
 - `mutaties.py`, `test-opmaak.py`, `test-sw-*.py`, `test-prestaties.py`, `test-hulp.cjs`: naar doen omgezet.
 - Per wijziging de bijbehorende tests; vóór een push de volledige reeks plus de mutatietests.
@@ -337,23 +337,23 @@ Overgenomen en aangepast uit thuis:
 ## 9. Bewuste afwijkingen van conventies.md (op te nemen in §4)
 
 - Als thuis: eigen OneDrive, lokaal eerst met wachtrij, ISO-datums, afgeronde hoeken, Ongedaan maken na 6 s.
-- Anders dan thuis: meerdere bestanden (één per context), geen samenvoegen tussen personen, eigen scope (app-map).
+- Anders dan thuis: meerdere bestanden (één per map), geen samenvoegen tussen personen, eigen scope (app-map).
 
 ## 10. Ontwerpvragen (stap 3, besloten 29 nov)
 
-1. ~~Items zonder context~~ — besloten: in elke context bovenaan, inklapbaar blok.
-2. ~~Filters~~ — besloten: alleen binnen de gekozen context, geen tellers in Contexten.
-3. ~~Zoeken~~ — besloten: in de context; met `/` in alle contexten.
+1. ~~Items zonder map~~ — besloten: in elke map bovenaan, inklapbaar blok.
+2. ~~Filters~~ — besloten: alleen binnen de gekozen map, geen tellers in Mappen.
+3. ~~Zoeken~~ — besloten: in de map; met `/` in alle mappen.
 4. ~~Verplaatsen zonder kopie~~ — besloten: offline niet, met melding.
-5. ~~Afgerond~~ — besloten: per context, platte lijst, herhalende als losse kopie, leegmaken met de hand plus vangnet.
+5. ~~Afgerond~~ — besloten: per map, platte lijst, herhalende als losse kopie, leegmaken met de hand plus vangnet.
 6. ~~Map en scope~~ — besloten: app-map, `Files.ReadWrite.AppFolder`.
 7. ~~Botsingen~~ — besloten: melding bij tekst, de rest stil met logboek.
 8. ~~Notitie maken~~ — besloten: twee regels boven de balk; + en Enter = actie.
 9. ~~Afgeronde hoeken~~ — besloten: waarden van thuis (6/10 px).
-10. ~~Kleur~~ — besloten: eigen accentkleur (later misschien omwisselen met thuis) en een kleur per context.
+10. ~~Kleur~~ — besloten: eigen accentkleur (later misschien omwisselen met thuis) en een kleur per map.
 11. ~~Lokale backup~~ — besloten: eerst alles ophalen; één JSON + één CSV.
 12. ~~Tabbladen~~ — besloten: één scherm Lijsten met de filters bovenaan.
-13. ~~Context verwijderen~~ — besloten: mag met items; die gaan naar Zonder context.
+13. ~~Map verwijderen~~ — besloten: mag met items; die gaan naar Zonder map.
 14. ~~Tik op afgevinkte herhalende~~ — besloten: terugdraaien (anders een gewone open actie).
 
 ## 11. Bewust niet
@@ -361,7 +361,7 @@ Overgenomen en aangepast uit thuis:
 - Personen, eigenaren, "wie".
 - Subtaken.
 - Meldingen of herinneringen.
-- Een item in meer dan één context of lijst.
+- Een item in meer dan één map of lijst.
 
 ## 12. Bouwplan (29 nov; elke stap apart voorleggen, pas uitvoeren na akkoord)
 
@@ -383,22 +383,22 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    map koppelen en `User.Read` weg; eerste start zonder deellink (Doen toont "Niet aangemeld" met de knop). De naam
    van de map leest de app na het aanmelden uit OneDrive (standaard `Apps/doen`); Instellingen toont hem.
 5. **Datamodel — gedaan 29 nov** (versie 1352909-008, `FORMAAT` 1352909-51A, geen omzetting van eerdere proefbestanden):
-   `SCHEMA` voor item (soort actie/notitie), gedaan, context en lijst; delen `context`, `contexten`, `lijsten` (reeks,
+   `SCHEMA` voor item (soort actie/notitie), gedaan, map en lijst; delen `map`, `mappen`, `lijsten` (reeks,
    volgorde telt), `items`, `gedaan`, voor elk bestand dezelfde regels; lege delen blijven weg (behalve `items`).
    Verwijzingen, tijdstippen en vaste keuzes worden ook bij het lezen gecontroleerd (`streng`). Instelling `historie`
    heet `afgerond`. De app werkt nog met één bestand; notities komen in beeld in stap 8.
 6. **Meerdere bestanden — gedaan 29 nov** (versie 1352909-009): kopie per bestand (`kopie`, `kopie_<id>`), model per
-   bestand, handeling-doel `b`, ronde over doen.json + gekozen context + bestanden met handelingen (eerst die), mislukt
+   bestand, handeling-doel `b`, ronde over doen.json + gekozen map + bestanden met handelingen (eerst die), mislukt
    er één dan gaan de andere door, dagbackup per bestand (`doen_<id>_backup_…`, `backupDag` per bestand), nieuwe id
-   uniek over alle bestanden. Een handeling voor een context die doen.json niet kent, vervalt met een melding (stap 10
+   uniek over alle bestanden. Een handeling voor een map die doen.json niet kent, vervalt met een melding (stap 10
    werkt dat uit). Bewust simpel: de wachttijd na een netwerkfout geldt voor de hele ronde, niet per bestand.
-7. **Contexten — gedaan 29 nov** (versie 1352909-00A): tabblad Contexten (Huidig, Favorieten met Volgorde/grepen,
-   Overige, Zonder context als overzicht), aanmaken (eerst het bestand, dan doen.json; ook offline), kiezen en
+7. **Mappen — gedaan 29 nov** (versie 1352909-00A): tabblad Mappen (Huidig, Favorieten met Volgorde/grepen,
+   Overige, Zonder map als overzicht), aanmaken (eerst het bestand, dan doen.json; ook offline), kiezen en
    wisselen (kopie meteen; zonder kopie "Laden…"; offline niet, met melding; mislukt = terug), bewerken in een paneel
-   (naam, 8 kleuren, notitie, link; ster = favoriet, besloten 29 nov: A), kop in de kleur van de context, accent
-   leisteen. Doen toont de gekozen context; een contextbestand gebruikt de bewaartijden van doen.json.
+   (naam, 8 kleuren, notitie, link; ster = favoriet, besloten 29 nov: A), kop in de kleur van de map, accent
+   leisteen. Doen toont de gekozen map; een mapbestand gebruikt de bewaartijden van doen.json.
 8. **Lijsten — gedaan 29 nov** (versie 1352909-00F): tabblad Lijsten; filters, "2 van 10" (open van alle acties in
-   het filter, notities tellen niet) met Volgorde en een klapknop; blokken Vastgezet, Zonder context (grijs, doen.json),
+   het filter, notities tellen niet) met Volgorde en een klapknop; blokken Vastgezet, Zonder map (grijs, doen.json),
    Zonder lijst, de lijsten in volgorde, Afgerond (nieuwste eerst, ook in filters, met leegmaken); open/dicht per
    apparaat; per 50. Binnen een filter geen tussenkoppen meer (te laat eerst). Notities met een blaadje (tik =
    lezen, naam = bewerken, zonder Wanneer/Herhalen). Plus-keuze: actie, notitie, "Lijst: …". Volgorde-stand met
@@ -406,32 +406,38 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    afgeronde kopie achter; terugtikken van de laatste kopie zet de herhalende terug (naar voren gehaald uit stap 9).
    Een afgeronde naam mag opnieuw.
 9. **Bewerkscherm — gedaan 29 nov** (versie 1352909-010; sinds 013 de volgorde Naam, Notitie, Wanneer, Herhalen, Link,
-   Lijst, Context, besloten 29 nov): eerst velden Naam, Lijst, Notitie, Link, Wanneer, Herhalen
-   (besloten 29 nov: B); Lijst-veld alleen bij een item in een context, paneel "Welke lijst?" met Zonder lijst
+   Lijst, Map, besloten 29 nov): eerst velden Naam, Lijst, Notitie, Link, Wanneer, Herhalen
+   (besloten 29 nov: B); Lijst-veld alleen bij een item in een map, paneel "Welke lijst?" met Zonder lijst
    bovenaan en een zoekvak dat een bestaande kiest of een nieuwe; die nieuwe ontstaat pas bij Opslaan (weggooien laat
    niets achter; heet er intussen al een zo, dan die; besloten 29 nov). Omzetknop naast de prullenbak
    (neutraal): wisselt meteen kop en velden, Opslaan legt het vast; naar notitie vervallen datum, herhalen, afgerond en
    de verwijzing naar een herhalende, met Ongedaan maken als er een datum was of hij afgerond was (besloten 29 nov: A,
-   ook bij afgerond). Het Context-veld komt in stap 10, tussen Naam en Lijst (besloten 29 nov: A).
-10. **Verplaatsen en verwijderen — gedaan 29 nov** (versie 1352909-012; deel 1 in 011): Context-veld in het
+   ook bij afgerond). Het Map-veld komt in stap 10, tussen Naam en Lijst (besloten 29 nov: A).
+10. **Verplaatsen en verwijderen — gedaan 29 nov** (versie 1352909-012; deel 1 in 011): Map-veld in het
     bewerkscherm, ontvang/vertrek (vertrek wacht op ontvang, vervalt als ontvang niet lukt), naam bezet → "[Huis]",
-    dubbele id rechtzetten (de nieuwste `ontv` wint), context verwijderen naar Zonder context (vraag, Ongedaan maken,
+    dubbele id rechtzetten (de nieuwste `ontv` wint), map verwijderen naar Zonder map (vraag, Ongedaan maken,
     bestand naar de prullenbak), elders verwijderd met wachtende wijzigingen: "Terugzetten met mijn wijzigingen".
     Erbij: panelen op de laptop 640 px in het midden, volgorde-knop aan met witte rondjes, okergeel.
 10b. **Actieve lijst — gedaan 29 nov** (versie 1352909-013): een tik op de naam van een lijst maakt hem actief (streep
-    en stip in de contextkleur, aria-pressed); nog een tik = uit; het pijltje klapt. De invoerbalk zegt "Actie of notitie
-    in Tuin" en nieuw komt daarin (het blok klapt open). Per apparaat en per context onthouden (`actieveLijst`); een
+    en stip in de mapkleur, aria-pressed); nog een tik = uit; het pijltje klapt. De invoerbalk zegt "Actie of notitie
+    in Tuin" en nieuw komt daarin (het blok klapt open). Per apparaat en per map onthouden (`actieveLijst`); een
     verwijderde lijst is niet meer actief. Zonder lijst kan niet actief zijn (dat is de standaard).
-10c. **Contexten als winkels, Lijsten zonder regel — gedaan 29 nov** (versie 1352909-014): in Contexten kiest een tik
-    op het bolletje (44 × 44) de context; een tik op de naam opent het contextscherm (terug, naam, ster, potlood) met
+10c. **Mappen als winkels, Lijsten zonder regel — gedaan 29 nov** (versie 1352909-014): in Mappen kiest een tik
+    op het bolletje (44 × 44) de map; een tik op de naam opent het mapscherm (terug, naam, ster, potlood) met
     het blok Lijsten (Volgorde-knop, grepen, potlood: naam en verwijderen), zoals de afdelingen van een winkel in Thuis.
     In Lijsten is de regel "2 van 10" met Volgorde en klapknop weg; alles klappen is een knop met 9 puntjes op de
     eerste kop. Reparatie: na het starten stond de invoerbalk van Lijsten er niet tot je van tabblad wisselde.
 10d. **Volgende week vanaf — gedaan 29 nov** (versie 1352909-015): instelling per apparaat in het blok Lijsten
     (n.v.t., maandag … zondag; standaard n.v.t.). Vanaf die dag t/m zondag loopt Nu t/m de zondag van volgende week
     (ook een hele week als periode); Later begint daarna.
-11. **Zoeken:** in de context, `#`, en `/` over alle contexten.
+10e. **Context heet map — gedaan 29 nov** (versie 1352909-016): overal (scherm, code, bestand, ontwerp) heet een
+    context nu een map; het tabblad heet Mappen, met een mapicoon in de kleur van de map (Geen/Zonder map: grijs en
+    leeg). Formaat 51A → 51B: de delen `contexten` en `context` heten `mappen` en `map`; een oud bestand wordt bij het
+    lezen omgezet en pas bij de eerste echte wijziging zo weggeschreven; een wachtende handeling met soort `context`
+    heet bij het inlezen `map`. De OneDrive-map heet in de code `appMap` en in het scherm "OneDrive-map"; de map van de
+    lokale backup "Backupmap" (`backupMap`).
+11. **Zoeken:** in de map, `#`, en `/` over alle mappen.
 12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
     ook offline (§6, oranje bevestiging).
-13. **Afronden:** icoon, prestatietest (10 contexten, 2000 items), volledige tests en mutaties; voorstellen voor
+13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

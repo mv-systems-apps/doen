@@ -189,8 +189,8 @@ async def main():
         # Stap 9: het Lijst-veld oogt als de andere velden (hoogte, rand, hoek, letter, afstand label-veld); de omzetknop is
         # even groot als de prullenbak.
         r = await pg.evaluate('''async () => {
-          handelen([{ actie: 'nieuw', soort: 'context', id: 'cx001', velden: { naam: 'Huis' } }]);
-          const m = leegModel(); m.context = { naam: 'Huis' }; modellen.set('cx001', m); gekozen = 'cx001';
+          handelen([{ actie: 'nieuw', soort: 'map', id: 'cx001', velden: { naam: 'Huis' } }]);
+          const m = leegModel(); m.map = { naam: 'Huis' }; modellen.set('cx001', m); gekozen = 'cx001';
           handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ix001', velden: { naam: 'Gras' } }], 'cx001')); afgeleid();
           toonScherm('doen'); actieOpenen('ix001'); await new Promise((x) => setTimeout(x, 50));
           const cs = (id) => getComputedStyle(document.getElementById(id)), rc = (id) => document.getElementById(id).getBoundingClientRect();
@@ -201,12 +201,12 @@ async def main():
             Math.round(rc('actieOmzetten').width) === Math.round(rc('actieWeg').width) && Math.round(rc('actieOmzetten').height) === Math.round(rc('actieWeg').height)];
           actieDicht(); gekozen = ''; modellen.delete('cx001'); afgeleid(); return res.join(); }''')
         check('Lijst-veld als de andere velden (hoogte, rand, hoek, letter, afstand tot het label); omzetknop zo groot als de prullenbak', r == 'true,true,true,true,true,true', r)
-        r = await pg.evaluate('''async () => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'context', b: '', id, velden: { naam: 'Opmaak' } }]); contextBewerken(id); await new Promise((x) => setTimeout(x, 50));
-          const kop = document.querySelector('#keuze .notkop'), naam = document.querySelector('#keuze label[for="ctxNaam"]'), vak = document.getElementById('ctxNotitie');
+        r = await pg.evaluate('''async () => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Opmaak' } }]); mapBewerken(id); await new Promise((x) => setTimeout(x, 50));
+          const kop = document.querySelector('#keuze .notkop'), naam = document.querySelector('#keuze label[for="mapNaam"]'), vak = document.getElementById('mapNotitie');
           const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect();
           const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height)];
           sluitKeuze(); return res.join(); }''')
-        check('notitieknoppen in het contextpaneel: labelregel even hoog als Naam, 4 px tot het veld', r == '0,4,30', r)
+        check('notitieknoppen in het mappaneel: labelregel even hoog als Naam, 4 px tot het veld', r == '0,4,30', r)
         # Notitieknoppen op de laptop (muis, geen aanraakscherm; 29 nov, als thuis 1352909-004): 24 px hoog, 8 px ruimte
         # tot het veld erboven, 6 px tot het notitieveld, de labelregel niet hoger.
         lctx2 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp2 = await lctx2.new_page()
@@ -245,18 +245,18 @@ async def main():
           const u = sw.closest('.blok').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
           const res = [u.bottom <= m.bottom + 1, u.top >= m.top - 1]; sw.click(); toonScherm('doen'); return res.join(); }''')
         check('lokale backup aan: de keuzes eronder staan in beeld', r == 'true,true', r)
-        # Volgorde-knop aan (29 nov): witte rondjes op het accent (Lijsten en Contexten).
+        # Volgorde-knop aan (29 nov): witte rondjes op het accent (Lijsten en Mappen).
         r = await pg.evaluate('''async () => {
-          handelen([{ actie: 'nieuw', soort: 'context', id: 'cv001', velden: { naam: 'Vereniging' } }]);
-          const m = leegModel(); m.context = { naam: 'Huis' }; modellen.set('cv001', m); kopieen.set('cv001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); gekozen = 'cv001'; afgeleid();
+          handelen([{ actie: 'nieuw', soort: 'map', id: 'cv001', velden: { naam: 'Vereniging' } }]);
+          const m = leegModel(); m.map = { naam: 'Huis' }; modellen.set('cv001', m); kopieen.set('cv001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); gekozen = 'cv001'; afgeleid();
           pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin' } }); pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv002', velden: { naam: 'Klussen' } });
-          toonScherm('contexten'); contextOpenen('cv001'); if (!document.getElementById('lijstVolgorde')) return 'GEEN ' + [cs.id, document.getElementById('ctxScherm').hidden, document.getElementById('ctxScherm').textContent.slice(0, 200), deel.el && deel.el.id].join('/'); document.getElementById('lijstVolgorde').click();
+          toonScherm('mappen'); mapOpenen('cv001'); if (!document.getElementById('lijstVolgorde')) return 'GEEN ' + [cs.id, document.getElementById('mapScherm').hidden, document.getElementById('mapScherm').textContent.slice(0, 200), deel.el && deel.el.id].join('/'); document.getElementById('lijstVolgorde').click();
           const k = document.getElementById('lijstVolgorde'), uit = [k.getAttribute('aria-pressed'), getComputedStyle(k).backgroundColor, getComputedStyle(k.querySelector('svg')).fill].join('|');
-          contextSluiten(); toonScherm('contexten');
-          const bk = document.querySelector('#contextLijst .ctxrij .bolknop').getBoundingClientRect();
+          mapSluiten(); toonScherm('mappen');
+          const bk = document.querySelector('#mapLijst .maprij .mapknop').getBoundingClientRect();
           gekozen = ''; modellen.delete('cv001'); kopieen.delete('cv001'); afgeleid(); toonScherm('doen');
           return uit + '|' + Math.round(bk.width) + 'x' + Math.round(bk.height); }''')
-        check('volgorde-knop aan (contextscherm): witte rondjes op het accent; bolletje in Contexten 44 x 44', r == 'true|rgb(51, 78, 104)|rgb(255, 255, 255)|44x44', r)
+        check('volgorde-knop aan (mapscherm): witte rondjes op het accent; bolletje in Mappen 44 x 44', r == 'true|rgb(51, 78, 104)|rgb(255, 255, 255)|44x44', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
