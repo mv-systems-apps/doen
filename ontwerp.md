@@ -276,6 +276,14 @@ De app opent op Lijsten (of Contexten als er nog geen context gekozen is).
   met de oranje melding "2 contexten ontbreken (offline)", ook vermeld in het bestand. Opruimregels als thuis.
 - "Uit bestand terugzetten": per bestand in de backup, of alles; vooraf de inhoud tonen, de huidige stand eerst
   bewaren, met Ongedaan maken.
+- Offline terugzetten (besloten 29 nov, keuze B): "Uit bestand terugzetten" werkt ook zonder verbinding, zodat een
+  lokale backup ook na lang zonder netwerk (of als de browser de opslag opruimde) bruikbaar blijft. Vooraf een
+  **oranje** bevestiging in plaats van het gewone Ongedaan-maken-scherm, met de gevolgen: "Je bent offline. De backup
+  komt meteen in beeld en vervangt bij de volgende verbinding wat er in OneDrive staat, ook wat je sinds [datum backup]
+  op een ander apparaat veranderde." Knoppen Annuleren / Terugzetten (oranje). Daarna geen Ongedaan maken, wel een
+  melding die blijft staan tot het verstuurd is. Werking: per bestand een handeling `vervang` (de hele inhoud) vooraan
+  in de wachtrij voor dat bestand; bij de volgende ronde eerst `_voor_terugzetten` bewaren, dan de inhoud vervangen
+  (If-Match, bij 412 opnieuw, de backup wint), daarna de rest van de wachtrij. Online blijft het zoals hierboven.
 - Een bestand dat er was en nu weg is, wordt nooit stil opnieuw gemaakt.
 - Opslaan op het apparaat mislukt: melding met Opnieuw proberen (als thuis).
 - Extra vangnet: versiegeschiedenis en prullenbak van OneDrive.
@@ -368,6 +376,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 9. **Bewerkscherm:** Context- en Lijst-veld, omzetten actie/notitie, herhalende kopie in Afgevinkt en terugdraaien.
 10. **Verplaatsen en verwijderen:** ontvang/vertrek, dubbele id rechtzetten, context verwijderen naar Zonder context.
 11. **Zoeken:** in de context, `#`, en `/` over alle contexten.
-12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten.
+12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
+    ook offline (§6, oranje bevestiging).
 13. **Afronden:** icoon, prestatietest (10 contexten, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
