@@ -8,10 +8,10 @@ De gedeelde afspraken voor alle apps staan in de repo
 Het ontwerp van deze app staat in `ontwerp.md` (met het bouwplan in §12).
 
 Stand (29 november 2026): in opbouw. Stap 1 (aanmelden met de app-map, schrijven met If-Match) is beproefd;
-stap 2 (klonen van thuis) is gedaan: de app is nog thuis onder een andere naam en wordt in de volgende stappen
-omgebouwd.
+stap 2 (klonen van thuis) en stap 3 (snoeien) zijn gedaan: wat overblijft is het Doen-scherm van thuis met
+Gedaan, Instellingen en de hele synchronisatie. De contexten, lijsten en notities volgen (bouwplan §12).
 
-Tests (overgenomen van thuis):
+Tests (overgenomen van thuis, omgezet naar acties):
 - `node doen-tests.cjs` — kern (bestand, samenvoegen) en opbouw
 - `NODE_PATH=<map> node doen-dom.cjs` — rooktest in jsdom met een gesimuleerde OneDrive (`npm i jsdom fake-indexeddb`
   in die map); `DEEL=…` draait alleen de delen met dat woord in hun nummer of titel

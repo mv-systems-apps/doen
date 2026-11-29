@@ -344,11 +344,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 1. **Proef — gedaan 29 nov** als eerste versie van `doen.html` (versie 1352909-003): aanmelden (ook vanaf het
    beginscherm), app-map, schrijven/lezen, 412 en vernieuwen werken op laptop en telefoon. Oorspronkelijk: (losse `proef.html`, op de telefoon, ook als PWA): aanmelden, `special/approot` maken/lezen, schrijven met
    If-Match en 412 bij een tussentijdse wijziging. Pas daarna verder.
-2. **Klonen:** thuis kopiëren naar doen en hernoemen (`doen.html`, `sw-doen.js`, cache-prefix `doen-`, manifest,
+2. **Klonen — gedaan 29 nov** (versie 1352909-001): thuis kopiëren naar doen en hernoemen (`doen.html`, `sw-doen.js`, cache-prefix `doen-`, manifest,
    tests, `update_cache_version.py`, README naar apps-basis); nog niets inhoudelijk anders; tests groen.
-3. **Snoeien:** winkels, afdelingen, artikelen, recepten, Boodschappen, aankopen, mandje, bezig, gezien, deellink weg,
-   met hun tests; zoekronde op restanten; `check_app.py` en mutaties.
-4. **Opslag:** app-map en eigen scope in plaats van de gedeelde map; eerste start zonder deellink.
+3. **Snoeien — gedaan 29 nov** (versie 1352909-005): winkels, afdelingen, artikelen, recepten, Boodschappen, aankopen,
+   mandje, bezig, gezien, weergave weg, met hun tests; de algemene tests omgezet naar acties; zoekronde op restanten;
+   `check_app.py` en mutaties. De deellink gaat mee in stap 4 (hoort bij de opslag).
+4. **Opslag:** app-map en eigen scope in plaats van de gedeelde map; deellink, map koppelen en `User.Read` weg; eerste
+   start zonder deellink.
 5. **Datamodel:** `SCHEMA` voor context, lijst en item (soort actie/notitie), nieuw `FORMAAT`; eerst één contextbestand.
 6. **Meerdere bestanden:** kopie per bestand, handeling-doel `b`, ronde over bestanden, dagbackup per bestand.
 7. **Contexten:** scherm, kiezen, wisselen (met/zonder kopie, offline), kleur, favorieten in `doen.json`.
