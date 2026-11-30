@@ -94,6 +94,8 @@ M = [
  ("lezen: naam klapt niet", "    h.addEventListener('click', wissel);\n    h.addEventListener('keydown'", "    h.addEventListener('keydown'"),
  ("kort: deze week voluit", "w = d === nu ? (lang ? 'deze week' : 'nu')", "w = d === nu ? 'deze week'"),
  ("kort: week voluit", "  if (s === 'week') return (lang ? 'week ' : 'wk ')", "  if (s === 'week') return ('week ')"),
+ ("kop Doen: tik doet niets", "  if (!$('scherm-doen').hidden) { toonScherm('mappen'); return; }\n", "  if (!$('scherm-doen').hidden) { toonScherm('mappen'); return; }\n  return;\n"),
+ ("kop Doen: startmap genegeerd", "  const doel = openMet === '-' ? '' : openMet && model && model.mappen.has(openMet) ? openMet : gekozen;", "  const doel = gekozen;"),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),

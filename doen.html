@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-M/muNV/CUCOUwxsk/6Mo5HrpbsR4tJvtqQtVZf18vgQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9FV8sBVoSIBZFWxtxewEDtsDXk+WUyGtF3oTj1Z0lkE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -37,8 +37,6 @@
   .merk span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .merk svg{flex-shrink:0}
   .merk .appic{margin-right:4px}
-  .merk.vast{cursor:default}
-  .merk.vast:active{transform:none}
   #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E6ECF2;font-size:17px}
   #wolk svg{flex-shrink:0}
   /* scrollbar-gutter: op een laptop blijft de ruimte voor de scrollbalk vrij, zodat het beeld niet verspringt
@@ -569,7 +567,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-004</div>
   </section>
 </main>
 
@@ -2229,7 +2227,13 @@ for (const b of document.querySelectorAll('nav button')) {
   b.addEventListener('click', () => toonScherm(b.dataset.scherm));
 }
 $('wolk').addEventListener('click', () => toonScherm('instellingen'));
-$('kopMap').addEventListener('click', () => { if (!$('scherm-doen').hidden) toonScherm('mappen'); });
+/* De kop: op Lijsten naar Mappen (andere map kiezen); elders ("Doen") naar de startmap op Lijsten, zoals bij het openen
+   van de app (30 nov; Instellingen › Openen met). */
+$('kopMap').addEventListener('click', () => {
+  if (!$('scherm-doen').hidden) { toonScherm('mappen'); return; }
+  const doel = openMet === '-' ? '' : openMet && model && model.mappen.has(openMet) ? openMet : gekozen;
+  if (doel !== gekozen) kiesMap(doel); else toonScherm('doen');
+});
 
 /* ---------- netwerk met tijdsgrens ---------- */
 /* De grens geldt ook voor het lezen van de inhoud (review 1.1: bij zwak bereik kon een download minutenlang
@@ -4725,15 +4729,15 @@ function huidigeMap() { return gekozen && model ? model.mappen.get(gekozen) || n
 const favNr = (c) => (/^[1-9]\d{0,2}$/.test(c.fav || '') ? +c.fav : 0);
 function favorieten() { return mapLijst().filter(favNr).sort((a, b) => favNr(a) - favNr(b) || SORTEER.compare(a.naam, b.naam)); }
 /* De kop van de app: de naam en de kleur van de gekozen map (zonder: Doen in het accent). */
-/* De kop (29 nov): op Lijsten de gekozen map met pijl (tik: naar Mappen); op Mappen en Instellingen gewoon "Doen". */
+/* De kop (29 nov): op Lijsten de gekozen map met pijl (tik: naar Mappen); op Mappen en Instellingen gewoon "Doen"
+   (tik: naar de startmap, 30 nov). */
 function kopTekenen() {
   const opLijsten = !$('scherm-doen').hidden;
   const c = opLijsten ? huidigeMap() : null;
   const k = $('kopMap');
   $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Map?' : 'Doen';
   k.querySelector('svg:not(.appic)').style.display = opLijsten ? '' : 'none';
-  k.classList.toggle('vast', !opLijsten);
-  if (opLijsten) { k.removeAttribute('aria-disabled'); k.setAttribute('aria-label', 'Map kiezen'); } else { k.setAttribute('aria-disabled', 'true'); k.removeAttribute('aria-label'); }
+  k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar de startmap');
   document.documentElement.style.setProperty('--kop', c ? kleurVan(c) : KLEUR_HEX.leisteen);
   /* De statusbalk van de telefoon in de kleur van de kop (review 30 nov: stond nog op het kobalt van thuis). */
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', c ? kleurVan(c) : KLEUR_HEX.leisteen);

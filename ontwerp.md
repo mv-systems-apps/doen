@@ -489,5 +489,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     "mnd", "kw.", "½ jr", "jr" (elders voluit). Koppen zoals thuis 1352909-00C: het icoon na de terugknop 10 px naar
     links (pijl tot icoon 8 px), een lange naam twee regels met "…" (kop 60 px), een tik op icoon of naam toont hem
     helemaal (blijft bij opnieuw tekenen, weer kort bij een ander scherm); ook de naam in het leesvenster.
+    Een tik op "Doen" linksboven (Mappen, Instellingen) gaat naar de startmap op Lijsten (Openen met).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
