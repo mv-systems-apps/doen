@@ -279,6 +279,21 @@ async def main():
           const a = $('allesKlappen'); const ca = a ? getComputedStyle(a).backgroundColor : c.backgroundColor;
           return Math.round(r.width) + 'x' + Math.round(r.height) + '|' + (c.backgroundColor === ca && c.backgroundColor !== 'rgba(0, 0, 0, 0)') + '|' + k.querySelector('svg').getAttribute('stroke'); }''')
         check('afgerond leegmaken: 36x36 knop als de inklapknop, prullenbak leisteen', r == '36x36|true|#334E68', r)
+        # Koppen (30 nov, zoals thuis 1352909-00C): pijl tot icoon hooguit 8 px; een lange naam houdt de kop 60 px hoog;
+        # open via icoon en naam, ook na opnieuw tekenen.
+        r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
+          const lang = 'Verbouwing zolder en badkamer boven met een nieuwe dakkapel aan de achterkant';
+          handelen([{ actie: 'nieuw', soort: 'map', b: '', id: 'kop01', velden: { naam: lang } }]);
+          const m = leegModel(); m.map = { id: 'kop01', naam: lang }; kopieen.set('kop01', { formaat: FORMAAT, tekst: schrijfBestand(m), eTag: '', tijd: Date.now() }); modellen.set('kop01', bouwMapModel('kop01'));
+          toonScherm('mappen'); mapOpenen('kop01'); await wacht();
+          const k = document.querySelector('#mapScherm .wdkop'), p = k.querySelector('.terug svg').getBoundingClientRect(), ic = k.querySelector('.kopicoon svg').getBoundingClientRect();
+          const afstand = Math.round(ic.left - p.right), dicht = Math.round(k.getBoundingClientRect().height);
+          k.querySelector('.kopicoon').click(); await wacht(); const open1 = Math.round(document.querySelector('#mapScherm .wdkop').getBoundingClientRect().height);
+          tekenMapScherm(); await wacht(); const open2 = Math.round(document.querySelector('#mapScherm .wdkop').getBoundingClientRect().height);
+          document.querySelector('#mapScherm .wdkop h2').click(); await wacht(); const weer = Math.round(document.querySelector('#mapScherm .wdkop').getBoundingClientRect().height);
+          mapSluiten(); toonScherm('doen');
+          return [afstand <= 8 && afstand >= 0, dicht, open1 > 60, open2 === open1, weer].join('|'); }''')
+        check('koppen: pijl tot icoon hooguit 8 px; lange naam 60 px; open via icoon (ook na opnieuw tekenen), dicht via naam', r == 'true|60|true|true|60', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

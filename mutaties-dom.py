@@ -17,7 +17,7 @@ M = [
  ("verplaatsen: naam in doel niet aangevuld", "vrijeNaam(naam, doelM.items, o.id, herkomstVan(o.b || ''))", "naam"),
  ("verplaatsen: terug naar de eigen map zonder de eigen lijst", "  if (id === (bd.oud.b || '')) bd.lijst = bd.oud.lijst || '';", ""),
  ("verplaatsen offline zonder kopie toegestaan", "    if (!navigator.onLine) { sluitMelding('m-map'", "    if (false) { sluitMelding('m-map'"),
- ("half jaar in de lijst als halfjaar", "a.herhaal === 'halfjaar' ? 'half jaar' : a.herhaal", "a.herhaal"),
+ ("half jaar in de lijst als halfjaar", "const HERHAAL_KORT = { dag: 'dag', week: 'wk', maand: 'mnd', kwartaal: 'kw.', halfjaar: '½ jr', jaar: 'jr' };", "const HERHAAL_KORT = { dag: 'dag', week: 'wk', maand: 'mnd', kwartaal: 'kw.', jaar: 'jr' };"),
  ("geen knop ½ jr", "h === 'halfjaar' ? '½ jr' : ", ""),
  ("verwijderen: wacht niet op de Ongedaan-tijd", "  const i = rij.findIndex((h) => h && h.wacht > Date.now());", "  const i = -1;"),
  # (30 nov) 'bestand weg voor de items in doen.json staan' vervalt als mutatie: het vangnet in bestandWegDoen (A1) vangt
@@ -85,12 +85,21 @@ M = [
  ("punt 14: mapscherm niet vers", "  else if (navigator.onLine && gekoppeld && Date.now() - (kopieVan(id).tijd || 0) > 60000) {", "  else if (false) {"),
  ("punt 16: alles opnieuw inlezen", "  if (g && g.k === k && g.sleutel === sleutel) {", "  if (false) {"),
  ("punt 17: regel weer een knop", "  if (!o.greep) r.querySelector('.nm').setAttribute('aria-label', c.naam + ' openen');", "  if (!o.greep) { r.querySelector('.nm').setAttribute('aria-label', c.naam + ' openen'); r.setAttribute('role', 'button'); }"),
+ ("openen met: niet toegepast", "    openMetToepassen();\n", ""),
+ ("openen met: verwijderde map blijft staan", "  else if (model && kopie) { openMet = ''; keuzeBewaren('openMet'); }", ""),
+ ("koppen: naam niet ingekort", "  h.classList.add('kort');\n  const zet = () =>", "  const zet = () =>"),
+ ("koppen: open vergeten bij opnieuw tekenen", "  zet();\n}\nfunction notitiePaneel", "  stand.kopVol = false; zet();\n}\nfunction notitiePaneel"),
+ ("koppen: naam klapt niet", "  h.addEventListener('click', wissel);\n  zet();", "  zet();"),
+ ("koppen: open blijft na ander scherm", "  cs.id = id; cs.volgorde = false; cs.kopVol = false;", "  cs.id = id; cs.volgorde = false;"),
+ ("lezen: naam klapt niet", "    h.addEventListener('click', wissel);\n    h.addEventListener('keydown'", "    h.addEventListener('keydown'"),
+ ("kort: deze week voluit", "w = d === nu ? (lang ? 'deze week' : 'nu')", "w = d === nu ? 'deze week'"),
+ ("kort: week voluit", "  if (s === 'week') return (lang ? 'week ' : 'wk ')", "  if (s === 'week') return ('week ')"),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5m'
+DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z49,5m'
 def proef(m):
     naam, a, b = m
     if a not in t: return naam, None

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4q6C0jpkhnMY97SakzCKeVMSYT0rORNUURKDlQDFVbE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-79wnimgCn3K+dyFxetlo/XY4wCeqgTqpPEG+H0AxgHA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -36,6 +36,7 @@
   .merk{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:0;border:0;background:transparent;color:#FFFFFF;font-size:22px;font-weight:700;text-align:left}
   .merk span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .merk svg{flex-shrink:0}
+  .merk .appic{margin-right:4px}
   .merk.vast{cursor:default}
   .merk.vast:active{transform:none}
   #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E6ECF2;font-size:17px}
@@ -97,7 +98,8 @@
   #tagLijst .tagoptie .sub{display:block;font-size:17px;line-height:1.3;color:var(--grijs)}
   #tagLijst .tagoptie:has(.sub){padding-top:6px;padding-bottom:6px}
   /* ---------- Doen ---------- */
-  #doenLijst{display:flex;flex-direction:column;gap:12px}
+  /* Tussen de kaarten 12 px, op Lijsten en Mappen gelijk (30 nov: in Mappen plakten ze aan elkaar). */
+  #doenLijst,#mapLijst,.mapinhoud{display:flex;flex-direction:column;gap:12px}
   h2.klapkop{margin:0;font:inherit}
   #actieScherm{display:flex;flex-direction:column;gap:12px}
   #actieScherm .wdkop{padding:0 6px 0 16px}
@@ -316,6 +318,13 @@
   #backupScherm:not([hidden]){display:flex;flex-direction:column;gap:12px}
   .wdkop h2{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;color:var(--tekst);overflow-wrap:anywhere;line-height:1.2}
   .wdkop{min-height:60px;height:auto}
+  /* Koppen zoals thuis 1352909-00C (30 nov): het icoon na de terugknop 10 px naar links (het tikvlak blijft); een
+     lange naam hooguit twee regels met "…"; een tik op het icoon of de naam toont hem helemaal (.vol). */
+  .wdkop .kopicoon{display:flex;align-items:center;flex-shrink:0;border:0;background:transparent;padding:6px 2px;margin:0;color:inherit;cursor:pointer}
+  .wdkop .terug + .kopicoon{margin-left:-12px} /* het icoon zelf (binnen 2 px padding) 10 px naar links */
+  .wdkop h2.kort,#keuze .kop h3.kort{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .wdkop.vol h2.kort,#keuze .kop.vol h3.kort{display:block;-webkit-line-clamp:unset;line-clamp:none;overflow:visible}
+  .wdkop .kopicoon + h2,#keuze .kop h3.kort{cursor:pointer}
   /* Breed scherm: de witte kop en de notitieband even breed als de blokken eronder (zodra er ruimte naast de inhoud is); op de telefoon van rand tot rand. */
   /* Notitie en link van de map onder de kop van het mapscherm (29 nov, zoals een winkel in thuis). */
   .kopnotitie{margin:0 -14px;padding:8px 16px 12px 16px;background:#FFFFFF;border-bottom:1px solid var(--lijn)}
@@ -474,6 +483,8 @@
 <body>
 <header>
   <button class="merk" id="kopMap" type="button" aria-label="Map kiezen">
+    <!-- Het app-icoon (cirkel met vinkje), zoals thuis zijn huisje in de kop heeft (30 nov). -->
+    <svg class="appic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9E2EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.6 12.3l2.4 2.4 4.4-4.8"></path></svg>
     <span id="kopNaam">Doen</span>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
   </button>
@@ -518,6 +529,7 @@
       <div class="kopbalk"><h2>Lijsten</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
+        <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
@@ -557,7 +569,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-002</div>
   </section>
 </main>
 
@@ -1585,6 +1597,8 @@ const PERIODE = { dag: /^\d{4}-\d{2}-\d{2}$/, week: /^\d{4}-W\d{2}$/, maand: /^\
 const HERHAAL_BIJ = { dag: ['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'], week: ['week'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar'], kwartaal: ['kwartaal', 'halfjaar', 'jaar'], jaar: ['jaar'] };
 /* "elke week", "elk kwartaal", "elk half jaar" (lijst, CSV, botsingsmelding, herhaaltekst). */
 const HERHAAL_WOORD = { week: 'elke week', maand: 'elke maand', kwartaal: 'elk kwartaal', halfjaar: 'elk half jaar', jaar: 'elk jaar' };
+/* In de regel (30 nov): dezelfde afkortingen als de knoppen bij Wanneer, in kleine letters. */
+const HERHAAL_KORT = { dag: 'dag', week: 'wk', maand: 'mnd', kwartaal: 'kw.', halfjaar: '½ jr', jaar: 'jr' };
 function herhaalWoord(h) { return eigen(HERHAAL_WOORD, h) ? HERHAAL_WOORD[h] : 'elke ' + h; }
 const MAANDEN_LANG = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const WEEKDAGEN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
@@ -1743,7 +1757,7 @@ function periodeTekst(d, vandaag, lang) {
   if (s === 'dag') { const x = dagVan(d); return WEEKDAGEN[x.getDay()] + ' ' + x.getDate() + ' ' + (lang ? MAANDEN_LANG : MAANDEN)[x.getMonth()] + (ander ? ' ' + j : ''); }
   /* Kort in de lijst (29 nov): "dec" en "Q4"; lang (lezen, bladeren) voluit. Q alleen hier. */
   if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1] + (ander ? ' ' + j : '');
-  if (s === 'week') return 'week ' + +d.slice(6) + (ander ? ' ' + j : '') + ' (' + weekBereik(d, lang) + ')';
+  if (s === 'week') return (lang ? 'week ' : 'wk ') + +d.slice(6) + (ander ? ' ' + j : '') + ' (' + weekBereik(d, lang) + ')';
   if (s === 'kwartaal') return (lang ? 'kwartaal ' : 'Q') + d.slice(6) + (ander ? ' ' + j : '');
   return s === 'jaar' ? j : '';
 }
@@ -2425,6 +2439,8 @@ const KEUZES = {
     leeg: () => { Object.assign(lokaal, { aan: false, herinner: 'w', bewaar: 12, laatst: 0, backupMapNaam: '' }); } },
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
+  /* Openen met (30 nov, per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
+  openMet: { lees: (v) => { openMet = v === '-' || (isTekst(v) && ID_PATROON.test(v)) ? v : ''; }, waarde: () => openMet, leeg: () => { openMet = ''; } },
   /* Welke blokken in Doen dicht staan (per apparaat; stap 8). Afgerond staat standaard dicht. */
   /* De actieve lijst per map (per apparaat; 29 nov): { map-id: lijst-id }. Nieuw komt daarin. */
   actieveLijst: { lees: (v) => { actieveLijsten = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of Object.keys(v).slice(0, 500)) if (ID_PATROON.test(k) && isTekst(v[k]) && ID_PATROON.test(v[k])) actieveLijsten[k] = v[k]; },
@@ -3883,7 +3899,8 @@ function relDag(datum) {
 function periodeRegel(d, vandaag, lang) {
   const gewoon = periodeTekst(d, vandaag, lang);
   if (periodeSoort(d) !== 'week') return dagTekst(d, gewoon, lang);
-  const nu = weekVan(vandaag), w = d === nu ? 'deze week' : d === verschuif(nu, 1, 'week') ? 'volgende week' : '';
+  /* In de regel kort (30 nov): "nu", "volgende wk", "wk 51"; lang (bewerkscherm, lezen, meldingen) voluit. */
+  const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : 'volgende wk') : '';
   const haak = gewoon.slice(gewoon.indexOf(' ('));
   return w ? { lang: w + haak, kort: w } : { lang: gewoon, kort: gewoon.slice(0, gewoon.indexOf(' (')) };
 }
@@ -4527,6 +4544,17 @@ $('midden').addEventListener('click', (e) => {
   if (r.veegTot && Date.now() < r.veegTot) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 /* Het paneel van een actie (naar links vegen; op de laptop de rechtermuisknop). inhoud: actieVol. */
+/* Een kop met icoon (knop) en naam: ingekort tot twee regels; een tik op het icoon of de naam klapt open of dicht.
+   stand.kopVol onthoudt het zolang dit scherm open is (ook als het opnieuw getekend wordt). */
+function kopKlapbaar(kop, stand) {
+  const ic = kop.querySelector('.kopicoon'), h = kop.querySelector('h2');
+  h.classList.add('kort');
+  const zet = () => { kop.classList.toggle('vol', !!stand.kopVol); ic.setAttribute('aria-expanded', String(!!stand.kopVol)); ic.setAttribute('aria-label', stand.kopVol ? 'Naam inkorten' : 'Hele naam tonen'); };
+  const wissel = () => { stand.kopVol = !stand.kopVol; zet(); };
+  ic.addEventListener('click', wissel);
+  h.addEventListener('click', wissel);
+  zet();
+}
 function notitiePaneel(a, inhoud) {
   sluitKeuze();
   const k = document.createElement('div');
@@ -4536,6 +4564,13 @@ function notitiePaneel(a, inhoud) {
   k.setAttribute('aria-label', 'Notitie bij ' + a.naam);
   k.innerHTML = '<div class="paneel"><div class="kop"><h3></h3><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div></div>';
   k.querySelector('h3').textContent = a.naam;
+  /* Lange naam: twee regels met "…"; een tik toont hem helemaal (30 nov, zoals de koppen van de schermen). */
+  { const h = k.querySelector('h3'), kop = k.querySelector('.kop'); h.classList.add('kort'); h.setAttribute('role', 'button'); h.tabIndex = 0;
+    const zet = (v) => { kop.classList.toggle('vol', v); h.setAttribute('aria-expanded', String(v)); h.setAttribute('aria-label', a.naam + (v ? ', naam inkorten' : ', hele naam tonen')); };
+    zet(false);
+    const wissel = () => zet(!kop.classList.contains('vol'));
+    h.addEventListener('click', wissel);
+    h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(); } }); }
   k.querySelector('.paneel').appendChild(inhoud);
   k.querySelector('.kruis').addEventListener('click', sluitKeuze);
   /* De klik die na het loslaten nog op het scherm valt, sluit het paneel niet meteen weer. */
@@ -4696,7 +4731,7 @@ function kopTekenen() {
   const c = opLijsten ? huidigeMap() : null;
   const k = $('kopMap');
   $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Map?' : 'Doen';
-  k.querySelector('svg').style.display = opLijsten ? '' : 'none';
+  k.querySelector('svg:not(.appic)').style.display = opLijsten ? '' : 'none';
   k.classList.toggle('vast', !opLijsten);
   if (opLijsten) { k.removeAttribute('aria-disabled'); k.setAttribute('aria-label', 'Map kiezen'); } else { k.setAttribute('aria-disabled', 'true'); k.removeAttribute('aria-label'); }
   document.documentElement.style.setProperty('--kop', c ? kleurVan(c) : KLEUR_HEX.leisteen);
@@ -4811,7 +4846,7 @@ function tekenMappen() {
   }
   const over = rest.filter((c) => !favNr(c));
   if (over.length) mapBlok(doel, fav.length || huidig ? 'Overige' : 'Mappen', over.length, over, { sleutel: 'rest' });
-  if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Nog geen mappen'; doel.appendChild(p); }
+  if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Geen mappen'; doel.appendChild(p); }
 }
 $('mapLijst').addEventListener('click', (e) => {
   const r = e.target.closest('.maprij');
@@ -4824,7 +4859,7 @@ $('mapLijst').addEventListener('click', (e) => {
 const cs = { id: '', laag: null, volgorde: false, max: 50 };
 function mapOpenen(id) {
   if (!model || !model.mappen.get(id)) return;
-  cs.id = id; cs.volgorde = false;
+  cs.id = id; cs.volgorde = false; cs.kopVol = false;
   /* De invoerbalk blijft (29 nov, zoals een winkel in thuis): zoeken en toevoegen van lijst, actie of notitie. */
   const v = $('mapTekst'); vakLeeg(v); v.blur(); mapBalk('Lijst, actie of notitie');
   deelOpen($('mapScherm'), 'balk-mappen');
@@ -4858,7 +4893,8 @@ function tekenMapScherm() {
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar mappen">' + PIJL_TERUG + '</button><h2></h2>' +
     '<button class="icoonknop ster" type="button"></button><button class="icoonknop bewerk" type="button" aria-label="Map bewerken">' + POTLOOD + '</button></div><div class="mapinhoud"></div>';
   doel.querySelector('h2').textContent = c.naam;
-  doel.querySelector('h2').insertAdjacentHTML('beforebegin', MAP_IC(kleurVan(c)));
+  doel.querySelector('h2').insertAdjacentHTML('beforebegin', '<button class="kopicoon" type="button">' + MAP_IC(kleurVan(c)) + '</button>');
+  kopKlapbaar(doel.querySelector('.wdkop'), cs);
   const aan = !!favNr(c), ster = doel.querySelector('.ster');
   ster.innerHTML = STER_GEEL(aan); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', 'Favoriet');
   ster.addEventListener('click', () => { favorietWisselen(cs.id); tekenMapScherm(); });
@@ -5203,7 +5239,7 @@ function actieRij(a, vandaag, groep) {
     if (band) { const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = svgIcoon(DOEN_PAD[band](DOEN_KLEUR[band]), DOEN_KLEUR[band], 16); w.appendChild(ic); }
     const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
     dagIn(dt, '', periodeRegel(a.datum, vandaag));
-    if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.innerHTML = HERHAAL_IC; w.appendChild(h); w.appendChild(document.createTextNode(a.herhaal === 'halfjaar' ? 'half jaar' : a.herhaal)); }
+    if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.innerHTML = HERHAAL_IC; w.appendChild(h); w.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); }
     knop.appendChild(w);
   }
   /* Geen link in de lijst (wel in de actie zelf). */
@@ -5394,7 +5430,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
     r.querySelector('.bewerk').addEventListener('click', () => lijstBewerken(l.id, b));
     k.appendChild(r);
   }
-  if (!zicht.length) { const p = document.createElement('div'); p.className = 'leegregel'; p.textContent = 'Nog geen lijsten'; k.appendChild(p); }
+  if (!zicht.length) { const p = document.createElement('div'); p.className = 'leegregel'; p.textContent = 'Geen lijsten'; k.appendChild(p); }
   if (volgorde) slepenAan(k, (vg) => handelen([{ actie: 'volgorde', soort: 'lijst', b, volgorde: vg }]));
   sec.appendChild(k);
   doel.appendChild(sec);
@@ -6364,6 +6400,26 @@ $('actieOmzetten').addEventListener('click', actieOmzetten);
 $('actieWeg').innerHTML = PRULLENBAK;
 
 /* ---------- tabblad Instellingen: Doen, bewaren, backups, logboek ---------- */
+/* Openen met: bij het starten van de app (niet bij terugkomen in een venster dat al open is). */
+let openMet = '';
+function openMetToepassen() {
+  if (openMet === '-') { gekozen = ''; return; }
+  if (!openMet) return;
+  if (model && model.mappen.has(openMet)) gekozen = openMet;
+  else if (model && kopie) { openMet = ''; keuzeBewaren('openMet'); } // de vaste map is verwijderd: weer de laatst gekozen
+}
+function openMetTekst() {
+  if (openMet === '-') return 'Map?';
+  const c = openMet && model && model.mappen.get(openMet);
+  return c ? c.naam : 'Laatst gekozen';
+}
+$('openMet').addEventListener('click', () => {
+  const opt = (c) => ({ id: c.id, naam: c.naam, actief: openMet === c.id, icoon: MAP_IC(kleurVan(c)) });
+  const vast = openMet && openMet !== '-' && model && model.mappen.has(openMet);
+  keuzeLijst({ titel: 'Openen met', kies: (id) => { openMet = id === '*' ? '' : id; keuzeBewaren('openMet'); tekenInstellingen(); },
+    secties: [{ opties: [{ id: '*', naam: 'Laatst gekozen', actief: !vast && openMet !== '-' }, { id: '-', naam: 'Map?', grijs: true, actief: openMet === '-', icoon: MAP_GEEN() }] },
+      { titel: 'Mappen', vast: true, opties: favorieten().concat(mapLijst().filter((c) => !favNr(c))).map(opt) }] });
+});
 const VOLGENDE_WEEK = ['n.v.t.', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
 $('volgendeWeek').addEventListener('click', () => keuzeLijst({ titel: 'Volgende week vanaf',
   secties: [{ opties: VOLGENDE_WEEK.map((n, i) => ({ id: String(i), naam: n, actief: volgendeWeekVanaf === i })) }],
@@ -6372,6 +6428,7 @@ function tekenInstellingen() {
   if (!model) return;
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
+  $('openMet').querySelector('span').textContent = openMetTekst();
   /* Doen: standaard filter, per telefoon; Alles vooraan, zoals in de filterbalk. */
   const ds = $('doenStandaard');
   ds.innerHTML = '';
@@ -6452,7 +6509,7 @@ function tekenAfgerondInstelling() {
 const kanBackupMap = () => typeof window.showDirectoryPicker === 'function';
 let lokaalMapH = null; // de gekozen map, ook in het geheugen (één keer lezen)
 function lokaalGeleden(t) {
-  if (!t) return 'Nog niet';
+  if (!t) return 'Nooit';
   const d = Math.round((dagVan(datumTekst(new Date())) - dagVan(datumTekst(new Date(t)))) / 864e5);
   return d <= 0 ? 'Vandaag' : d === 1 ? 'Gisteren' : d + ' dagen geleden';
 }
@@ -6768,15 +6825,16 @@ function tekenBackupBestanden() {
   doel.appendChild(g);
 }
 function backupBestandOpenen(b) {
-  backupStand.b = b;
+  backupStand.b = b; backupStand.kopVol = false;
   backupStand.laag = laagOpen(() => { backupStand.laag = null; sluitKeuze(); backupStand.b = null; tekenBackupBestanden(); return true; });
   tekenBackupDatums();
 }
 function tekenBackupDatums() {
   const b = backupStand.b, doel = $('backupScherm');
-  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar Backups">' + PIJL_TERUG + '</button><span class="bic" aria-hidden="true"></span><h2></h2></div>';
-  doel.querySelector('.bic').innerHTML = backupBestandIcoon(b);
+  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar Backups">' + PIJL_TERUG + '</button><button class="kopicoon" type="button"></button><h2></h2></div>';
+  doel.querySelector('.kopicoon').innerHTML = backupBestandIcoon(b);
   doel.querySelector('h2').textContent = b ? backupBestandNaam(b) : 'Mappenlijst en Map?';
+  kopKlapbaar(doel.querySelector('.wdkop'), backupStand);
   doel.querySelector('.terug').addEventListener('click', () => { if (backupStand.laag) { laagDicht(backupStand.laag); backupStand.laag = null; } backupStand.b = null; tekenBackupBestanden(); });
   const lijstB = backupStand.lijst.filter((x) => x.b === b);
   const grens = datumTekst(new Date(Date.now() - 13 * 86400000));
@@ -6821,7 +6879,7 @@ async function logboekOpenen() {
   const regels = ((await kvGet('logboek')) || []).slice().reverse();
   doel.querySelector('.tal').textContent = String(regels.length);
   const kaart = doel.querySelector('.wkaart');
-  if (!regels.length) { const p = document.createElement('div'); p.className = 'leegregel'; p.textContent = 'Nog niets gelogd'; kaart.appendChild(p); return; }
+  if (!regels.length) { const p = document.createElement('div'); p.className = 'leegregel'; p.textContent = 'Geen regels'; kaart.appendChild(p); return; }
   for (const r of regels) {
     const i = r.indexOf(' · ');
     const d = document.createElement('div'); d.className = 'logregel';
@@ -7087,6 +7145,7 @@ window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
   try {
     await gegevensLaden();
     await keuzesLaden();
+    openMetToepassen();
     mapGewisseld();
     /* Altijd op Lijsten: geen map gekozen = Zonder map (29 nov). */
     toonScherm('doen');

@@ -484,7 +484,7 @@ controle('week: tekst, groep, herhalen, soort wisselen, filter', () => gelijk([K
   K.volgendeKeer('2026-W40', 'week', '2026-11-28'), K.volgendeKeer('2026-W48', 'week', '2026-11-28'), K.herhaalTekst('2026-W49', 'week'), K.herhaalTekst('2026-W49', 'maand'),
   K.naarSoort('2026-12-05', 'week', '2026-11-28'), K.naarSoort('2026-W49', 'dag', '2026-11-28'), K.naarSoort('2026-W49', 'maand', '2026-11-28'),
   K.inDoenFilter('2026-W48', 'nu', '2026-11-28'), K.inDoenFilter('2026-W49', 'nu', '2026-11-28'), K.inDoenFilter('2026-W49', 'maand', '2026-11-28')].join('|'),
-  'week 49 (30 nov – 6 dec)|week 1 2027 (4–10 januari)|week 48 (23–29 nov)|week|laat|later|2026-W48|2026-W49|Elke week||2026-W49|2026-11-30|2026-12|true|false|false'));
+  'wk 49 (30 nov – 6 dec)|week 1 2027 (4–10 januari)|wk 48 (23–29 nov)|week|laat|later|2026-W48|2026-W49|Elke week||2026-W49|2026-11-30|2026-12|true|false|false'));
 controle('week: soort wisselen telt bij de donderdag (week 1 = januari); een week over de jaar- of maandgrens hoort bij Week', () => gelijk([
   K.naarSoort('2026-W01', 'maand', '2026-11-28'), K.naarSoort('2026-W01', 'jaar', '2026-11-28'), K.naarSoort('2027', 'week', '2026-11-28'), K.naarSoort('2027-01', 'week', '2026-11-28'),
   ['nu', 'later', 'ooit', 'alles'].map((f) => K.inDoenFilter('2026-W53', f, '2026-12-30')).join('/'), ['nu', 'later'].map((f) => K.inDoenFilter('2026-W49', f, '2026-11-30')).join('/')].join('|'),

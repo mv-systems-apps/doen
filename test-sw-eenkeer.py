@@ -17,7 +17,7 @@ for f in os.listdir(MAP):
     if os.path.isfile(os.path.join(MAP, f)) and not f.endswith(('.py', '.cjs', '.md')): shutil.copy(os.path.join(MAP, f), WERK)
 APP, SW = os.path.join(WERK, 'doen.html'), os.path.join(WERK, 'sw-doen.js')
 TEKST, SWTEKST = open(APP, encoding='utf-8').read(), open(SW, encoding='utf-8').read()
-OUD = re.search(r'Versie (\d{7}-[0-9A-F]{3})', TEKST).group(1)
+OUD = re.search(r'Versie ([0-9A-F]{7}-[0-9A-F]{3})', TEKST).group(1)
 NIEUW = OUD[:8] + 'FFF'
 CV = int(re.search(r'const CACHE_VERSION = (\d+);', SWTEKST).group(1))
 
