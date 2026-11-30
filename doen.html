@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3IwdOB7FPhb2KLGk6I6FkEko/8H8RkqL9XbwUtVj2Rs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8J5l/9E6y19jhVHsvX8tyHZDD2K4BuZYhP5V75u3G9s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1093,10 +1093,17 @@ function handelNieuw(model, h, verz) {
   if (!verz) return { status: 'vervallen', reden: 'onbekend' };
   const v = h.velden || {};
   const zelfde = verz.get(h.id) || (isAfgerond(v) ? null : zoekOpNaam(verz, v.naam));
-  if (zelfde) {
-    /* Twee apparaten maakten hetzelfde aan (zelfde naam): samenvoegen. */
-    return zelfde.id === h.id ? { status: 'al' } : { status: 'samengevoegd', id: zelfde.id };
+  if (zelfde && zelfde.id === h.id) return { status: 'al' };
+  /* Een map of lijst met een naam die al bestaat (twee apparaten maakten offline "Werk"): niet samenvoegen, want dan
+     blijft het tweede bestand (of de items van de tweede lijst) los staan; de tweede heet "Werk 2" (besloten 30 nov). */
+  if (zelfde && (h.soort === 'map' || h.soort === 'lijst')) {
+    let i = 2;
+    while (zoekOpNaam(verz, v.naam + ' ' + i) && i < 1000) i++;
+    try { verz.set(h.id, recordUitJson(h.soort, h.id, Object.assign({}, v, { naam: v.naam + ' ' + i }))); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
+    return { status: 'ok' };
   }
+  /* Twee apparaten maakten hetzelfde item aan (zelfde naam): samenvoegen. */
+  if (zelfde) return { status: 'samengevoegd', id: zelfde.id };
   try { verz.set(h.id, recordUitJson(h.soort, h.id, Object.assign({}, v))); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
   return { status: 'ok' };
 }
@@ -1130,8 +1137,19 @@ function handelVertrek(model, h, verz) {
   if (!r) return { status: 'al' };
   const t = handelingTijd(h);
   if (r.ontv && t && r.ontv > t) return { status: 'vervallen', reden: 'later-ontvangen' };
+  /* Intussen elders gewijzigd (besloten 30 nov): wat anders is dan de stand waarmee dit apparaat verplaatste, gaat als
+     zet mee naar het doel (oud = die stand), zodat het daar gewoon wordt doorgevoerd, of als botsing gemeld. */
+  const na = [];
+  if (h.basis && typeof h.basis === 'object' && typeof h.naar === 'string') {
+    const nu = recordNaarJson('item', r);
+    for (const veld of VELDEN.item) {
+      if (veld === 'ontv' || veld === 'op' || veld === 'opu' || veld === 'lijst') continue;
+      const a = h.basis[veld] || '', b = nu[veld] || '';
+      if (a !== b) na.push({ actie: 'zet', soort: 'item', b: h.naar, id: h.id, veld, oud: a, nieuw: b });
+    }
+  }
   verz.delete(h.id);
-  return { status: 'ok' };
+  return na.length ? { status: 'ok', na } : { status: 'ok' };
 }
 /* Dezelfde id in meer bestanden (een verplaatsing die halverwege bleef steken): welke weg moeten. Wint de nieuwste
    ontv; zonder verschil (bv. geen van beide ontv) niets doen: liever dubbel dan kwijt. modellen: [[b, model], …]. */
@@ -2705,7 +2723,7 @@ let acties = [];           // actieLijst van de gekozen map (en Zonder map), é�
 let notities = [];         // notitieLijst, idem
 let actieveLijsten = {};   // per map de actieve lijst (KEUZES.actieveLijst)
 let gekoppeld = false;
-const sync = { zoek: new Set(), centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
+const sync = { zwervers: [], zwerverZoek: [], zoek: new Set(), centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
 
 /* Een nieuwe id, uniek over alle bestanden die deze telefoon kent (een item kan later verhuizen). */
 function nieuweId() {
@@ -2775,6 +2793,7 @@ function bouwModel() {
   /* Opruimen en Gedaan beperken ook op de telefoon, net als de sync (zelfde regels en
      klokcontrole): korter bewaren is zo meteen te zien, ook offline. */
   if (klokGoed) { opruimen(model, new Date()); gedaanBeperken(model); }
+  mapRegelsBij();
   /* De mapbestanden: elk met een kopie, plus elk bestand waarvoor nog iets in de wachtrij staat. */
   modellen.clear(); getekend.eTags.clear();
   const doelen = new Set(kopieen.keys());
@@ -2783,7 +2802,9 @@ function bouwModel() {
   for (const h of wachtrij) if (h.actie === 'bestandWeg') doelen.delete(doelVan(h));
   for (const b of doelen) modellen.set(b, bouwMapModel(b));
   /* Dezelfde id in twee bestanden (verplaatsen bleef ergens steken): de oudste weg, met een regel in het logboek. */
-  const dubbel = dubbeleIds([['', model]].concat(Array.from(modellen)));
+  /* Alleen mappen die in de lijst staan: een elders verwijderde map met wachtende wijzigingen (Terugzetten met mijn
+     wijzigingen) niet leeghalen omdat zijn items intussen in Map? staan (30 nov). */
+  const dubbel = dubbeleIds([['', model]].concat(Array.from(modellen).filter(([b]) => model.mappen.has(b))));
   if (dubbel.length) setTimeout(() => dubbelRechtzetten(dubbel), 0);
   afgeleid();
   getekend.sleutel = momentSleutel(new Date());
@@ -2860,6 +2881,7 @@ async function handelen(lijstVanHandelingen) {
     const { alias } = pasAllesToe(m, nieuw.filter((h) => doelVan(h) === b));
     if (alias.size) vervangLokaal(alias);
   }
+  if (nieuw.some((h) => h.soort === 'map')) mapRegelsBij();
   afgeleid();
   /* Eerst tekenen, dan opslaan: de tik is meteen zichtbaar. */
   tekenAlles();
@@ -3091,6 +3113,9 @@ async function bestandMaken(appMap, b) {
   /* Een nieuw mapbestand zegt zelf bij welke map het hoort (vangnet als doen.json weg is). */
   const start = leegModel();
   if (b) { const c = model && model.mappen.get(b); start.map = { id: b, naam: c ? c.naam : b }; }
+  /* Een nieuwe doen.json (na Leeg beginnen, of hij was weg): de mappen die dit apparaat kent, blijven in de lijst
+     (besloten 30 nov); hun bestanden staan nog in OneDrive. */
+  else for (const [id, r] of mappenVangnet()) start.mappen.set(id, r);
   const res = await OPSLAG.maken(appMap, bestandsnaam(b), schrijfBestand(start));
   if (res.fout) throw new Error('aanmaken ' + bestandsnaam(b) + ': code ' + res.fout);
   return true;
@@ -3130,10 +3155,24 @@ function bevestigPaneel(o) {
   if (o.toon !== false) keuzeTonen(k);
   return k;
 }
+/* De mappen die dit apparaat kent: de regels uit doen.json (onthouden bij Leeg beginnen), aangevuld met de kop van elk
+   mapbestand hier. */
+let mappenOnthouden = null;
+function mappenVangnet() {
+  const uit = new Map();
+  if (mappenOnthouden) for (const [id, r] of mappenOnthouden) uit.set(id, r);
+  for (const [id, k] of kopieen) {
+    if (uit.has(id)) continue;
+    const g = k && leesBestand(k.tekst);
+    if (g && g.ok && g.model.map && g.model.map.id === id) { try { uit.set(id, recordUitJson('map', id, mapKopRecord(g.model.map))); } catch (e) { /* overslaan */ } }
+  }
+  return uit;
+}
 function leegBeginnenVraag() {
+  const wachtHier = wachtrij.filter((h) => !doelVan(h)).length;
   bevestigPaneel({ titel: 'Leeg beginnen?', ja: 'Leeg beginnen',
-    tekst: 'Alle acties op deze telefoon verdwijnen' +
-      (wachtrij.length ? ', ook ' + telTekst(wachtrij.length, 'wijziging die', 'wijzigingen die') + ' nog niet ' + (wachtrij.length === 1 ? 'is' : 'zijn') + ' opgeslagen.' : '.'),
+    tekst: 'Alles in Map? op dit apparaat verdwijnt; de mappen blijven' +
+      (wachtHier ? ', maar ' + telTekst(wachtHier, 'wijziging in Map? die', 'wijzigingen in Map? die') + ' nog niet ' + (wachtHier === 1 ? 'is' : 'zijn') + ' opgeslagen, verdwijnt ook.' : '.'),
     /* Ook de wachtrij weg en meteen de lege lijst. */
     opJa: async () => {
       /* Niet midden in een sync (die zou de kopie daarna terugzetten, review 1.7): even wachten. */
@@ -3141,8 +3180,10 @@ function leegBeginnenVraag() {
       for (let i = 0; i < 100 && sync.bezig; i++) await new Promise((k) => setTimeout(k, 100));
       meldingWeg('m-leeg');
       if (sync.bezig) { sluitMelding('m-leeg', 'Synchroniseren is nog bezig; probeer het zo opnieuw.'); return; } // na 10 s
-      kopie = null; wachtrij = [];
-      await kvDel('kopie'); await kvDel('wachtrij');
+      /* Alleen Map? (doen.json); de mappen en hun wachtende wijzigingen blijven (besloten 30 nov). */
+      mappenOnthouden = model ? new Map(model.mappen) : null;
+      kopie = null; wachtrij = wachtrij.filter((h) => !!doelVan(h));
+      await kvDel('kopie'); await bewaar('wachtrij', wachtrij);
       bouwModel(); tekenAlles();
       meldingWeg('m-weg'); planSync(0);
     } });
@@ -3161,6 +3202,16 @@ function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
     logboek([(h.record && h.record.naam || 'Een item') + ': verplaatsen niet gelukt, blijft waar het stond']);
   }
   wachtrij = wachtrij.filter((h) => !weg.has(h));
+  /* Een wijziging aan een item dat intussen (elders) naar een andere map verhuisde: daarheen sturen, als dit apparaat
+     weet waar hij nu staat (besloten 30 nov). */
+  /* Wijzigingen die bij vertrek elders in de bron bleken te staan: naar het doel (handelVertrek). */
+  for (const r of ronde.resultaten) if (r.na && r.na.length) for (const z of r.na) wachtrij.push(Object.assign({ hid: willekeurig(6) }, z));
+  /* Pas na de ronde zoeken (dan zijn alle bestanden van deze ronde bijgewerkt); zwerversAfhandelen. */
+  for (const r of ronde.resultaten) {
+    if (r.status !== 'vervallen' || r.reden || r.h.soort !== 'item' || (r.h.actie !== 'zet' && r.h.actie !== 'weg')) continue;
+    r.zwerft = true;
+    sync.zwervers.push({ h: r.h, naam: naamVan(r.h), van: doelVan(r.h), gezocht: false });
+  }
   if (ronde.alias.size) vervangLokaal(ronde.alias);
   logboek(ronde.opgelost.concat(ronde.resultaten.filter((r) => r.status === 'samengevoegd')
     .map((r) => (r.h.velden && r.h.velden.naam || '') + ': dubbel, samengevoegd')));
@@ -3286,6 +3337,7 @@ async function syncRonde() {
     /* Mislukt met iets dat nog weg moet: zelf opnieuw, na de wachttijd (niet bij opnieuw aanmelden: dat wacht op jou). */
     else if (sync.mislukt && verstuurbaar(wachtrij) && !sync.offline && !sync.aanmelden) planSync(0);
     nieuwereWijzigingenMelden();
+    zwerversAfhandelen();
     /* De gekozen map kon niet worden opgehaald (geen verbinding): terug naar de vorige (§4.4). */
     if (gekozen && !kopieVan(gekozen) && (sync.offline || sync.fout)) mapNietBeschikbaar();
   }
@@ -3342,8 +3394,13 @@ function mapHierWeg(b, verstuurd) {
 }
 /* Op een ander apparaat verwijderd. Niets te versturen: stil weg (met een melding als hij gekozen was). Wel iets: niets
    versturen, maar vragen (§4.6). */
+/* De laatst bekende regel van elke map (voor Terugzetten met mijn wijzigingen na elders verwijderen; 30 nov). */
+const mapRegels = new Map();
+function mapRegelsBij() { if (model) for (const [id, r] of model.mappen) mapRegels.set(id, recordNaarJson('map', r)); }
 function mapEldersWeg(b, wachtend) {
   const m = modelVan(b), naam = (m && m.map && m.map.naam) || 'Een map';
+  /* De regel zoals hij was (kleur, favoriet, notitie, link): het model is nog dat van vóór deze ronde. */
+  const regel = model && model.mappen.get(b) ? recordNaarJson('map', model.mappen.get(b)) : mapRegels.get(b) || null;
   if (!wachtend.length) {
     const was = gekozen === b;
     mapHierWeg(b, null);
@@ -3352,20 +3409,24 @@ function mapEldersWeg(b, wachtend) {
   }
   const id = mid('m-mapweg', b);
   melding(id, [{ vet: naam }, ' is op een ander apparaat verwijderd. ' + telTekst(wachtend.length, 'wijziging staat', 'wijzigingen staan') + ' nog op deze telefoon.'], [
-    { tekst: 'Terugzetten met mijn wijzigingen', actie: () => { meldingWeg(id); mapTerugzetten(b, naam); } },
+    { tekst: 'Terugzetten met mijn wijzigingen', actie: () => { meldingWeg(id); mapTerugzetten(b, naam, regel); } },
     { tekst: 'Weggooien', tweede: true, actie: () => { meldingWeg(id); const was = gekozen === b; mapHierWeg(b, null); bewaar('wachtrij', wachtrij); bewaarKopie(b); bouwModel(); if (was) mapGewisseld(); else tekenAlles(); } }]);
   return { veranderd: false, zelfde: true };
 }
 /* Terugzetten met mijn wijzigingen: eerst het bestand (van deze telefoon), dan de regel in doen.json; de wachtrij gaat
    er daarna gewoon in. */
-async function mapTerugzetten(b, naam) {
+/* Besloten 30 nov: de hele map terug (kleur, favoriet, notitie, link), en de items die door het verwijderen naar Map?
+   gingen, weer uit Map? (in de map staan ze, met jouw wijzigingen); anders haalt dubbeleIds ze daar weer weg. */
+async function mapTerugzetten(b, naam, regel) {
   const appMap = await kvGet('map');
   if (!appMap) return;
   try {
     const opgehaald = await bestandOphalen(appMap, b);
     if (opgehaald.weg) await bestandTerugVanTelefoon(appMap, b);
   } catch (e) { sluitMelding(mid('m-mapweg', b), 'Terugzetten niet gelukt; probeer het zo opnieuw.'); return; }
-  handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record: { naam } }]);
+  const k = kopieVan(b), g = k && leesBestand(k.tekst);
+  const ids = g && g.ok ? Array.from(g.model.items.keys()).filter((id) => model && model.items.has(id)) : [];
+  handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record: Object.assign({ naam }, regel || {}) }].concat(ids.map((id) => ({ actie: 'weg', soort: 'item', b: '', id }))));
 }
 /* De handelingen voor een map die doen.json niet (meer) kent en waarvan deze telefoon geen kopie heeft: niet
    versturen (er komt geen bestand voor een onbekende map), wel melden (stap 10 maakt dit verder af). */
@@ -3502,10 +3563,13 @@ function nieuwereWijzigingenMelden() {
 function naamVan(h) {
   if (h.velden && h.velden.naam) return h.velden.naam;
   if (h.record && h.record.naam) return h.record.naam;
-  const verz = model && verzameling(model, h.soort);
-  const r = verz && verz.get(h.id);
+  /* Ook in de mappen zoeken (de naam van een item in een map). */
+  let r = null;
+  for (const m of [modelVan(doelVan(h)), model].concat(Array.from(modellen.values()))) { const verz = m && verzameling(m, h.soort); r = verz && verz.get(h.id); if (r) break; }
   if (h.wat) return h.wat;
-  return r ? r.naam : (h.naam || 'iets');
+  if (r) return r.naam;
+  if (h.veld === 'naam' && h.oud) return h.oud;
+  return h.naam || 'iets';
 }
 
 /* Een waarde uit het bestand zoals de app hem overal toont (voor de botsingsmelding): een aantal als "1×",
@@ -3523,10 +3587,35 @@ function waardeTekst(veld, v) {
   if (TIJDSTIP.test(v)) return dagTekst(v, periodeTekst(v.slice(0, 10), vandaag)).lang;
   return '"' + String(v).replace(/\n+/g, ' ') + '"';
 }
+/* Wijzigingen aan een item dat er niet meer was (besloten 30 nov): staat het nu in een andere map (elders verplaatst),
+   dan de wijziging daarheen; nog niet gevonden en online: één ronde over alle mappen en dan opnieuw kijken; nergens:
+   een melding met de waarde, zodat je hem nog hebt. */
+function zwerversAfhandelen() {
+  if (sync.bezig) return;
+  /* De mappen die alleen voor het zoeken in de ronde zaten: weer los. */
+  for (const b of sync.zwerverZoek) sync.zoek.delete(b);
+  sync.zwerverZoek = [];
+  if (!sync.zwervers.length) return;
+  const nog = [];
+  let zoeken = false, door = false;
+  for (const z of sync.zwervers) {
+    const naar = [''].concat(Array.from(modellen.keys())).find((x) => { const m = modelVan(x); return x !== z.van && !!m && m.items.has(z.h.id); });
+    if (naar !== undefined) {
+      wachtrij.push(Object.assign({}, z.h, { b: naar, hid: willekeurig(6) })); door = true;
+      const c = naar && model && model.mappen.get(naar);
+      sluitMelding(mid('m-door', z.h.id), [{ vet: z.naam }, ' staat nu in ' + (naar ? (c ? c.naam : 'een andere map') : 'Map?') + '; je wijziging is daar doorgevoerd.']);
+    } else if (!z.gezocht && navigator.onLine && model && model.mappen.size) { z.gezocht = true; zoeken = true; nog.push(z); }
+    else if (z.h.actie === 'zet') sluitMelding(mid('m-nergens', z.h.id), [{ vet: z.naam }, ' is intussen verwijderd; niet doorgevoerd: ' + z.h.veld + ' ' + waardeTekst(z.h.veld, z.h.nieuw) + '.']);
+  }
+  sync.zwervers = nog;
+  if (zoeken) for (const b of model.mappen.keys()) if (!sync.zoek.has(b)) { sync.zoek.add(b); sync.zwerverZoek.push(b); }
+  if (door) { bewaar('wachtrij', wachtrij); bouwModel(); tekenAlles(); }
+  if (zoeken || door) planSync(0, true);
+}
 function meldResultaten(resultaten) {
   const later = resultaten.filter((r) => r.status === 'vervallen' && r.reden === 'later-gewijzigd').map((r) => naamVan(r.h));
   if (later.length) sluitMelding('m-later', ['Niet doorgevoerd, want intussen later nog gewijzigd: ', { vet: Array.from(new Set(later)).join(', ') }, '.']);
-  const vervallen = resultaten.filter((r) => r.status === 'vervallen' && r.reden !== 'later-gewijzigd').map((r) => naamVan(r.h));
+  const vervallen = resultaten.filter((r) => r.status === 'vervallen' && r.reden !== 'later-gewijzigd' && !r.zwerft).map((r) => naamVan(r.h));
   if (vervallen.length) {
     sluitMelding('m-vervallen', ['Niet doorgevoerd, want intussen verwijderd of de naam bestond al: ', { vet: Array.from(new Set(vervallen)).join(', ') }, '.']);
   }
@@ -4897,6 +4986,16 @@ async function mapVerwijderen(id) {
   if (!c) return;
   if (!(kopieVan(id) && modelVan(id))) {
     if (!navigator.onLine || !(await kopieHalen(id))) { sluitMelding('m-map', [{ vet: c.naam }, ' is ' + (navigator.onLine ? 'nu' : 'zonder verbinding') + ' niet beschikbaar.']); return; }
+  } else if (navigator.onLine) {
+    /* Eerst vers ophalen (besloten 30 nov): dan gaan ook wijzigingen van elders aan bestaande items mee en klopt het
+       aantal in de vraag. */
+    const al = sync.zoek.has(id);
+    sync.zoek.add(id);
+    await wachtOpRonde(15000);
+    if (!al) sync.zoek.delete(id);
+    if (!(model && model.mappen.has(id) && modelVan(id))) return; // intussen elders verwijderd
+  } else if (Date.now() - (kopieVan(id).tijd || 0) > 864e5) {
+    sluitMelding('m-map', [{ vet: c.naam }, ' kan zonder verbinding niet verwijderd worden.']); return;
   }
   const m = modelVan(id);
   const mee = Array.from(m.items.values()).filter((r) => !isAfgerond(r));
@@ -6163,7 +6262,7 @@ function verplaatsen(o, huidig, zets, voor, doel, naam) {
   delete record.ontv;
   const gewenst = record.naam, hernoemd = gewenst !== naam;
   record.naam = naam;
-  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel)));
+  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel, oorspronkelijk)));
   const c = doel ? model.mappen.get(doel) : null;
   ongedaanMelding(hernoemd ? [{ vet: gewenst }, ' staat nu in ', { vet: c ? c.naam : 'Zonder map' }, ' als ', { vet: naam }, '.']
     : [{ vet: naam }, ' staat nu in ', { vet: c ? c.naam : 'Zonder map' }, '.'], () => {
@@ -6181,9 +6280,10 @@ function vrijeNaam(naam, verz, behalve, herkomst) {
   for (let i = 1; i < 1000; i++) { const n = naam + ' [' + herkomst + (i > 1 ? ' ' + i : '') + ']'; if (!zoekOpNaam(verz, n, behalve)) return n; }
   return naam + ' [' + herkomst + ' ' + willekeurig(3) + ']';
 }
-function verplaatsPaar(id, record, van, naar) {
+/* basis: het record in de bron zoals dit apparaat het zag (voor wijzigingen die intussen elders in de bron kwamen). */
+function verplaatsPaar(id, record, van, naar, basis) {
   const paar = willekeurig(8);
-  return [{ actie: 'ontvang', soort: 'item', b: naar, id, record, paar }, { actie: 'vertrek', soort: 'item', b: van, id, paar, wat: record.naam }];
+  return [{ actie: 'ontvang', soort: 'item', b: naar, id, record, paar }, Object.assign({ actie: 'vertrek', soort: 'item', b: van, id, paar, wat: record.naam }, basis ? { basis, naar } : {})];
 }
 function actieVerwijderen() {
   const o = bd.oud;
@@ -6802,9 +6902,10 @@ async function terugzetten(tekst, voorBewaren, b) {
     /* Wachtende wijzigingen: eerst versturen. Behalve als het huidige bestand onleesbaar is:
        dan kunnen ze niet weg, en worden ze na het terugzetten op de backup toegepast. */
     /* Mappen die nu bestaan maar niet in de backup staan, blijven (besloten 30 nov): niet uit de lijst. */
-    if (!b && nuGelezen.ok) {
+    if (!b) {
       let erbij = 0;
-      for (const [id, r] of nuGelezen.model.mappen) if (!terug.model.mappen.has(id)) { terug.model.mappen.set(id, r); erbij++; }
+      const nu = nuGelezen.ok ? nuGelezen.model.mappen : mappenVangnet();
+      for (const [id, r] of nu) if (!terug.model.mappen.has(id)) { terug.model.mappen.set(id, r); erbij++; }
       if (erbij) tekst = schrijfBestand(terug.model);
     }
     if (wachtrij.some((h) => doelVan(h) === b) && nuGelezen.ok) { sync.opnieuw = true; return fout(nieuwereWachten() ? NIEUWER_TEKST : 'Er staan nog wijzigingen klaar. Probeer het zo opnieuw.'); }

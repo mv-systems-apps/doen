@@ -474,5 +474,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     (besloten 30 nov); een verwijderde map komt terug (bestand en regel). Offline: oranje bevestiging, `vervang`
     vooraan voor dat bestand, meteen in beeld; de ronde bewaart eerst de stand ervoor, ook als het bestand onleesbaar
     is. Verder: een nieuwe, niet gekozen map krijgt meteen zijn bestand (fout sinds 018).
+12b. **Review-besluiten 30 nov, gegevens — gedaan:** (2) verplaatsen neemt mee wat intussen elders in de bron
+    veranderde (vertrek met `basis`; verschillen als `zet` naar het doel); (3) een wijziging aan een item dat elders
+    verhuisde, gaat naar waar het nu staat (zo nodig na één ronde over alle mappen); nergens: melding met de waarde;
+    (4) een map of lijst met een naam die al bestaat heet "Werk 2" (niet samenvoegen); (5) Terugzetten met mijn
+    wijzigingen: de hele regel terug (laatst bekende kleur, favoriet, notitie, link) en de items uit Map? terug in de
+    map; een elders verwijderde map telt niet mee bij dubbele id's; (6) Leeg beginnen leegt alleen Map?, een nieuwe
+    doen.json kent de mappen van dit apparaat; terugzetten van doen.json houdt bestaande mappen; (7) map verwijderen
+    haalt eerst vers op; offline met een kopie ouder dan een dag kan het niet.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

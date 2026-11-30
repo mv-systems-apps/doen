@@ -66,6 +66,16 @@ M = [
  ("stap 12: vervang zonder voor-stand", "      if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))", "      if (false && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))"),
  ("stap 12: offline zonder oranje", "  if (o.oranje) k.querySelector('.bewerkknoppen .knop:last-child').classList.add('oranje');", ""),
  ("stap 12: melding blijft na versturen", "  if (!wachtrij.some((h) => h.actie === 'vervang')) meldingWeg('m-terug-wacht');", ""),
+ ("punt 2: verplaatsen zonder basis", "  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel, oorspronkelijk)));", "  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel)));"),
+ ("punt 2: na niet in de wachtrij", "  for (const r of ronde.resultaten) if (r.na && r.na.length) for (const z of r.na) wachtrij.push(Object.assign({ hid: willekeurig(6) }, z));", ""),
+ ("punt 3: niet doorsturen", "      wachtrij.push(Object.assign({}, z.h, { b: naar, hid: willekeurig(6) })); door = true;", "      door = false;"),
+ ("punt 3: geen zoekronde", "    } else if (!z.gezocht && navigator.onLine && model && model.mappen.size) { z.gezocht = true; zoeken = true; nog.push(z); }", "    }"),
+ ("punt 5: regel niet onthouden", "  if (nieuw.some((h) => h.soort === 'map')) mapRegelsBij();", ""),
+ ("punt 5: items blijven in Map?", "  const ids = g && g.ok ? Array.from(g.model.items.keys()).filter((id) => model && model.items.has(id)) : [];", "  const ids = [];"),
+ ("punt 5: dubbel ook bij verwijderde map", "  const dubbel = dubbeleIds([['', model]].concat(Array.from(modellen).filter(([b]) => model.mappen.has(b))));", "  const dubbel = dubbeleIds([['', model]].concat(Array.from(modellen)));"),
+ ("punt 6: leeg beginnen wist mappen", "  else for (const [id, r] of mappenVangnet()) start.mappen.set(id, r);", ""),
+ ("punt 7: verwijderen niet vers", "    await wachtOpRonde(15000);\n    if (!al) sync.zoek.delete(id);", "    if (!al) sync.zoek.delete(id);"),
+ ("punt 7: offline oude kopie toch", "  } else if (Date.now() - (kopieVan(id).tijd || 0) > 864e5) {", "  } else if (false) {"),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
@@ -76,7 +86,7 @@ slecht = 0
 for naam, a, b in M:
     if a not in t: print(naam, ': grijpt niet aan'); slecht += 1; continue
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
     rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     if not rood and r.returncode != 0: rood = ['gestopt met code %d' % r.returncode]
     print(naam, ':', len(rood), 'rood'); slecht += 0 if rood else 1

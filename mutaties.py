@@ -98,6 +98,7 @@ MUTATIES = [
   ("notitie met klaar is afgerond", "const isAfgerond = (r) => !!(r && r.klaar && !r.herhaal && r.soort !== 'notitie');", "const isAfgerond = (r) => !!(r && r.klaar && !r.herhaal);"),
   ("CSV zonder mapkolom", "  const rij = (o) => regels.push(CSV_KOP.map((k) => (k === 'map' ? mapNaam : o[k]) || ''));", "  const rij = (o) => regels.push(CSV_KOP.map((k) => o[k] || ''));"),
   ("CSV lijst? weg", "return l ? l.naam : model.map ? 'Lijst?' : '';", "return l ? l.naam : '';"),
+  ("dubbele mapnaam weer samengevoegd", "  if (zelfde && (h.soort === 'map' || h.soort === 'lijst')) {", "  if (zelfde && false) {"),
   ("half jaar verschuift als een kwartaal", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 6 : 12);", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 3 : 12);"),
   ("half jaar: kwartaal schuift 1 in plaats van 2", "n * (stap === 'jaar' ? 4 : stap === 'halfjaar' ? 2 : 1)", "n * (stap === 'jaar' ? 4 : 1)"),
   ("half jaar ook bij een week", "week: ['week'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar']", "week: ['week', 'halfjaar'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar']"),

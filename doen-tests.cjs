@@ -301,7 +301,7 @@ controle('mappen: naam, notitie, link, kleur uit de vaste reeks, fav als volgnum
   return gelijk([r.ok, Object.keys(o.mappen).join(), r.model.kapot.map((x) => x.id).sort().join(), JSON.stringify(o.mappen.k2222)].join('|'),
     'true|k1111,k2222,k3333,k4444|k3333,k4444|{"naam":"Werk","kleur":"kobalt","fav":"2"}');
 });
-controle('mappen: nieuw (zelfde naam = samengevoegd), kleur en fav zetten, hernoemen, weg', () => {
+controle('mappen: nieuw (zelfde naam: de tweede heet "huis 2", 30 nov), kleur en fav zetten, hernoemen, weg', () => {
   const k = kern(), m = lees({ mappen: { k1111: { naam: 'Huis' } } });
   const st = [k.pasToe(m, H({ actie: 'nieuw', soort: 'map', id: 'k2222', velden: { naam: 'Werk' } })).status,
     k.pasToe(m, H({ actie: 'nieuw', soort: 'map', id: 'k3333', velden: { naam: 'huis' } })).status,
@@ -310,15 +310,15 @@ controle('mappen: nieuw (zelfde naam = samengevoegd), kleur en fav zetten, herno
     k.pasToe(m, H({ actie: 'zet', soort: 'map', id: 'k2222', veld: 'fav', oud: '', nieuw: '1' })).status,
     k.pasToe(m, H({ actie: 'zet', soort: 'map', id: 'k1111', veld: 'naam', oud: 'Huis', nieuw: 'Thuis' })).status,
     k.pasToe(m, H({ actie: 'weg', soort: 'map', id: 'k1111' })).status];
-  return gelijk(st.join() + '|' + JSON.stringify(uit(k, m).mappen), 'ok,samengevoegd,ok,vervallen,ok,ok,ok|{"k2222":{"naam":"Werk","kleur":"oker","fav":"1"}}');
+  return gelijk(st.join() + '|' + JSON.stringify(uit(k, m).mappen), 'ok,ok,ok,vervallen,ok,ok,ok|{"k3333":{"naam":"huis 2"},"k2222":{"naam":"Werk","kleur":"oker","fav":"1"}}');
 });
 controle('lijsten: een reeks in de volgorde van het bestand (id vooraan); nieuw komt achteraan; weg', () => {
   const k = kern(), m = lees({ lijsten: [{ id: 'z8pd4', naam: 'Tuin' }, { id: 'a3xm9', naam: 'Klussen' }] });
   const st = [k.pasToe(m, H({ actie: 'nieuw', soort: 'lijst', id: 'b4444', velden: { naam: 'Afval' } })).status, k.pasToe(m, H({ actie: 'nieuw', soort: 'lijst', id: 'b5555', velden: { naam: 'tuin' } })).status,
     k.pasToe(m, H({ actie: 'zet', soort: 'lijst', id: 'a3xm9', veld: 'naam', oud: 'Klussen', nieuw: 'Klusjes' })).status, k.pasToe(m, H({ actie: 'weg', soort: 'lijst', id: 'z8pd4' })).status];
   const t = k.schrijfBestand(m);
-  return gelijk(st.join() + '|' + JSON.stringify(JSON.parse(t).lijsten) + '|' + /"lijsten": \[\n \{"id":"a3xm9","naam":"Klusjes"\},\n \{"id":"b4444","naam":"Afval"\}\n\]/.test(t),
-    'ok,samengevoegd,ok,ok|[{"id":"a3xm9","naam":"Klusjes"},{"id":"b4444","naam":"Afval"}]|true');
+  return gelijk(st.join() + '|' + JSON.stringify(JSON.parse(t).lijsten) + '|' + /"lijsten": \[\n \{"id":"a3xm9","naam":"Klusjes"\},\n \{"id":"b4444","naam":"Afval"\},\n \{"id":"b5555","naam":"tuin 2"\}\n\]/.test(t),
+    'ok,ok,ok,ok|[{"id":"a3xm9","naam":"Klusjes"},{"id":"b4444","naam":"Afval"},{"id":"b5555","naam":"tuin 2"}]|true');
 });
 controle('lijsten: geen reeks = onleesbaar; een element zonder naam of met een dubbele id: overgeslagen en op zijn plek bewaard (achteraan)', () => {
   const geen = K.leesBestand(B({ lijsten: { a3xm9: { naam: 'Klussen' } } })).reden;
