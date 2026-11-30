@@ -143,7 +143,7 @@ async def main():
         await pg.evaluate("() => { const r = [...document.querySelectorAll('#gedaanScherm .logrij')].find((x) => /Veegactie/.test(x.textContent)); r.id = 'hveeg'; window.__hid = r.dataset.id; }")
         await veeg('#hveeg', -200)
         weg = await pg.evaluate("() => !model.gedaan.has(window.__hid) && [...document.querySelectorAll('.melding')].some((m) => /Veegactie/.test(m.textContent) && /Ongedaan maken/.test(m.textContent))")
-        await pg.evaluate("() => [...document.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)).click()"); await pg.wait_for_timeout(200)
+        await pg.evaluate("() => [...[...document.querySelectorAll('.melding')].pop().querySelectorAll('button')].find((b) => /Ongedaan maken/.test(b.textContent)).click()"); await pg.wait_for_timeout(200)
         terug = await pg.evaluate("() => model.gedaan.has(window.__hid)")
         await pg.evaluate("() => logSluiten()")
         check('vegen: kort = terug, links = notitie, schuin = niets, lang indrukken = notitie (vinger er nog op, geen bewerkscherm), rechts = afronden; rij pan-y; Gedaan links = weg met Ongedaan maken',

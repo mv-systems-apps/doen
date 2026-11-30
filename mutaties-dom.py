@@ -34,7 +34,7 @@ M = [
  ("zoeken: ontbrekende mappen niet ophalen", "    for (const b of model.mappen.keys()) sync.zoek.add(b);", ""),
  ("zoeken: + doet ook met /", "  if (naam[0] === '#' || naam[0] === '/') { inp.blur(); return; }", "  if (naam[0] === '#') { inp.blur(); return; }"),
  ("zoeken: terug niet naar het zoeken", "v.value = q; v.dispatchEvent(new Event('input')); return true; });", "return true; });"),
- ("kop: Mappen toont de map", "  $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Zonder map' : 'Doen';", "  $('kopNaam').textContent = huidigeMap() ? huidigeMap().naam : 'Doen';"),
+ ("kop: Mappen toont de map", "  $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Map?' : 'Doen';", "  $('kopNaam').textContent = huidigeMap() ? huidigeMap().naam : 'Doen';"),
  ("kop niet bijgewerkt bij tabwissel", "  $('balk-doen').hidden = naam !== 'doen';\n  kopTekenen();\n", "  $('balk-doen').hidden = naam !== 'doen';\n"),
  ("nieuwe map kiest en gaat naar Lijsten", "  handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);\n  mapAanwijzen(id);", "  handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);\n  kiesMap(id);"),
  ("mapscherm zonder balk", "  deelOpen($('mapScherm'), 'balk-mappen');", "  deelOpen($('mapScherm'), '');"),
@@ -60,7 +60,7 @@ M = [
  ("stap 12: geen voor_terugzetten per bestand", "function voorNaam(b) { return b ? 'doen_' + b + '_voor_terugzetten.json' : VOOR_TERUGZETTEN; }", "function voorNaam(b) { return VOOR_TERUGZETTEN; }"),
  ("stap 12: lokale backup zonder ronde", "    await wachtOpRonde(20000);", ""),
  ("stap 12: ontbrekende map niet gemeld", "  if (v.ontbreken.length) sluitMelding('m-lokaal-ontbreekt',", "  if (false) sluitMelding('m-lokaal-ontbreekt',"),
- ("stap 12: mappen uit de backup vervangen nieuwere", "      for (const [id, r] of nuGelezen.model.mappen) if (!terug.model.mappen.has(id)) { terug.model.mappen.set(id, r); erbij++; }", ""),
+ ("stap 12: mappen uit de backup vervangen nieuwere", "      for (const [id, r] of nu) if (!terug.model.mappen.has(id)) { terug.model.mappen.set(id, r); erbij++; }", ""),
  ("stap 12: verwijderde map niet terug", "      setTimeout(() => handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record }]), 0);", ""),
  ("stap 12: offline vervang achteraan", "    if (eerste !== -1 && eerste < i) { wachtrij.splice(i, 1); wachtrij.splice(eerste, 0, h); }", ""),
  ("stap 12: vervang zonder voor-stand", "      if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))", "      if (false && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))"),
@@ -76,6 +76,15 @@ M = [
  ("punt 6: leeg beginnen wist mappen", "  else for (const [id, r] of mappenVangnet()) start.mappen.set(id, r);", ""),
  ("punt 7: verwijderen niet vers", "    await wachtOpRonde(15000);\n    if (!al) sync.zoek.delete(id);", "    if (!al) sync.zoek.delete(id);"),
  ("punt 7: offline oude kopie toch", "  } else if (Date.now() - (kopieVan(id).tijd || 0) > 864e5) {", "  } else if (false) {"),
+ ("punt 8: / niet in de notitie", "  const past = zoekerOok(q);\n", "  const past = zoeker(q);\n"),
+ ("punt 8: geen stukje notitie", "    if (st) { const n = document.createElement('span'); n.className = 'wanneer stukje'; n.textContent = st; rij.querySelector('.tekstknop').appendChild(n); }", ""),
+ ("punt 9: geen Ongedaan na afvinken", "    ongedaanMelding([{ vet: a.naam }, ' afgerond.'], () => {", "    (() => {})([{ vet: a.naam }, ' afgerond.'], () => {"),
+ ("punt 9: Gedaan-regel blijft na Ongedaan", "      if (gid && m && m.gedaan.has(gid)) handelen(metDoel([{ actie: 'weg', soort: 'gedaan', id: gid }], a.b));", ""),
+ ("punt 12: Map? niet grijs", "<span class=\"tal\"></span>';\n    r.querySelector('.mapknop').setAttribute('aria-label', 'Zonder map'", "<span class=\"tal\"></span>';\n    r.querySelector('.nm').classList.remove('grijs'); r.querySelector('.mapknop').setAttribute('aria-label', 'Zonder map'"),
+ ("punt 13: verplaatsmelding generiek", "    if (r) r.verplaatsGemeld = true;", "    if (r) r.verplaatsGemeld = false; continue;"),
+ ("punt 14: mapscherm niet vers", "  else if (navigator.onLine && gekoppeld && Date.now() - (kopieVan(id).tijd || 0) > 60000) {", "  else if (false) {"),
+ ("punt 16: alles opnieuw inlezen", "  if (g && g.k === k && g.sleutel === sleutel) {", "  if (false) {"),
+ ("punt 17: regel weer een knop", "  if (!o.greep) r.querySelector('.nm').setAttribute('aria-label', c.naam + ' openen');", "  if (!o.greep) { r.querySelector('.nm').setAttribute('aria-label', c.naam + ' openen'); r.setAttribute('role', 'button'); }"),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
@@ -86,7 +95,7 @@ slecht = 0
 for naam, a, b in M:
     if a not in t: print(naam, ': grijpt niet aan'); slecht += 1; continue
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5m', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
     rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     if not rood and r.returncode != 0: rood = ['gestopt met code %d' % r.returncode]
     print(naam, ':', len(rood), 'rood'); slecht += 0 if rood else 1

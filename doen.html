@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8J5l/9E6y19jhVHsvX8tyHZDD2K4BuZYhP5V75u3G9s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-y88u6b6G1P7hwxQGH4AGAsTyL172jLpMipB0OGvpso8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -153,6 +153,8 @@
   .backupbestand{gap:12px}
   .backupbestand .nm{flex:1;line-height:1.3}
   .backupbestand .nm .grijs{color:var(--grijs)}
+  /* Map? en Lijst? (30 nov, zoals Afdeling? in thuis): grijs in lijsten en keuzes, niet in de kop van de app. */
+  .maprij .nm.grijs,.optie .nm.grijs,.kopbalk .kopnaam.grijs,.kopbalk.zonderlijst h3,.kopbalk.zonderlijst .kopnaam{color:var(--grijs)}
   .backupbestand .tal{color:var(--grijs);font-size:17px}
   .bic{display:flex;align-items:center;flex-shrink:0}
   .leeg{padding:28px 18px;text-align:center;color:var(--zacht);font-size:17px;line-height:1.45}
@@ -438,11 +440,14 @@
   #keuze .leeg{padding:16px;font-size:18px;color:var(--grijs)}
   #keuze .zoek{flex-shrink:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px 14px;border-top:1px solid var(--lijn);background:var(--achter)}
   .rondsvg{flex-shrink:0}
-  button:focus-visible{outline:3px solid #5EE0E8;outline-offset:2px}
+  /* Focus (30 nov): leisteen, overal gelijk; binnen een kaart of lijst met een witte rand ertussen. */
+  button:focus-visible,[role="button"]:focus-visible,[role="link"]:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #334E68;outline-offset:2px}
+  .maprij button.nm{flex:1;min-width:0;min-height:44px;border:0;padding:0;background:transparent;font:inherit;font-size:20px;line-height:1.3;color:inherit;text-align:left;overflow-wrap:anywhere}
+  .maprij button.nm.grijs{color:var(--grijs)}
   /* Een invoervak krijgt geen losse rand binnen de balk: de hele balk licht op,
      en een los vak krijgt een rand in het accent. */
   input:focus,input:focus-visible{outline:none}
-  .invoerbalk:focus-within{box-shadow:0 0 0 3px rgba(94,224,232,.55)}
+  .invoerbalk:focus-within{box-shadow:0 0 0 3px rgba(51,78,104,.35)}
   .veld input:focus{border-color:var(--accent)}
   /* Afgeronde hoeken (29 nov), op één plek: knoppen en velden --r (6px), kaarten en lijsten --rk (10px). Containers
      knippen hun inhoud af (overflow:hidden; clip kent een oudere iPhone niet), zodat koppen, rijen en veeglagen de ronde hoek volgen; de focusrand van een
@@ -456,7 +461,7 @@
   #keuze .paneel{border-radius:14px 14px 0 0;overflow:hidden}
   .item .nieuw{border-radius:4px}
   .schakel{border-radius:16px}.schakel::after{border-radius:50%}
-  :is(.kaart,.lijst,.wkaart,#tagLijst,.invoerbalk,.blader,#keuze .paneel) button:focus-visible{outline-offset:-3px}
+  :is(.kaart,.lijst,.wkaart,#tagLijst,.invoerbalk,.blader,#keuze .paneel) :is(button,[role="button"],[role="link"],[tabindex="0"]):focus-visible{outline-offset:-3px;box-shadow:inset 0 0 0 5px #FFFFFF}
   /* Een kop met zijn kaart of lijst is één blok: de kop rond aan de bovenkant, wat eronder hangt alleen onderaan.
      Staat er niets (zichtbaars) onder (ingeklapt), dan de kop helemaal rond. Een kaart in een kaart: recht. */
   .kopbalk{border-radius:var(--rk) var(--rk) 0 0}
@@ -510,7 +515,7 @@
       </div>
     </div>
     <div class="blok">
-      <div class="kopbalk"><h2>Lijsten</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
+      <div class="kopbalk"><h2>Lijsten</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -521,11 +526,11 @@
       <div class="kaart">
         <div class="rij"><span class="label" id="gedaanLabel">Gedaan</span><button class="mveld" id="gedaanBewaren" type="button" aria-labelledby="gedaanLabel gedaanBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="afgerondLabel">Afgerond</span><button class="mveld" id="afgerondBewaren" type="button" aria-labelledby="afgerondLabel afgerondBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
     <div class="blok">
-      <div class="kopbalk" id="lokaalKop"><h2 id="lokaalTitel">Lokale backup</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg><button class="schakel" id="swLokaal" type="button" role="switch" aria-labelledby="lokaalTitel"></button></div>
+      <div class="kopbalk" id="lokaalKop"><h2 id="lokaalTitel">Lokale backup</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg><button class="schakel" id="swLokaal" type="button" role="switch" aria-labelledby="lokaalTitel"></button></div>
       <div class="kaart" id="lokaalKaart" hidden>
         <div class="rij"><span class="label">Laatste</span><span class="waarde" id="lokaalLaatst">—</span></div>
         <div class="rij" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Backupmap</span><button class="mveld" id="lokaalMap" type="button" aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -540,7 +545,7 @@
       <div class="kaart">
         <button class="rij knoprij" id="naarBackups" type="button"><span class="label">Backups</span><span class="waarde" id="backupAantal"></span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FB3C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
-        <button class="rij knoprij" id="naarLogboek" type="button"><span class="label">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><span class="waarde" id="logboekAantal"></span>
+        <button class="rij knoprij" id="naarLogboek" type="button"><span class="label">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><span class="waarde" id="logboekAantal"></span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FB3C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
@@ -1408,7 +1413,7 @@ function synchroniseer(remote, wachtrij, nu, klok, centraal) {
   const verdacht = klokIsVerdacht(klok, model, nu);
   const { resultaten, alias } = pasAllesToe(model, wachtrij);
   let opgeruimd = 0;
-  if (verdacht) model.opgelost.push('Datum van deze telefoon (' + datumTekst(nu) + ') lijkt niet te kloppen: niet opgeruimd');
+  if (verdacht) model.opgelost.push('Datum van dit apparaat (' + datumTekst(nu) + ') lijkt niet te kloppen: niet opgeruimd');
   else opgeruimd += opruimen(model, nu);
   opgeruimd += gedaanBeperken(model);
   const tekst = schrijfBestand(model);
@@ -1531,6 +1536,22 @@ function tagsVan(notitie) {
    anders op de naam (bevat, zonder hoofdletters en accenten). */
 /* Eén keer per zoekterm voorbereid (review 2.3): (naam, notitie, zoek) → past het? zoek = de vooraf berekende
    zoekvorm van de naam (dan hoeft die niet per toets opnieuw); zonder zoek wordt hij hier berekend. */
+/* Zoeken over mappen (/ en het mapscherm, besloten 30 nov): ook in de notitie; # blijft op tags. */
+function zoekerOok(term) {
+  const t = String(term || '').trim();
+  if (t[0] === '#') return zoeker(t);
+  const z = zoekVorm(t);
+  return (naam, notitie) => zoekVorm(naam).indexOf(z) !== -1 || (!!notitie && zoekVorm(notitie).indexOf(z) !== -1);
+}
+/* Een stukje notitie rond de treffer (alleen als de naam niet past): "… kozijn 120 × 80 …". */
+function notitieStukje(notitie, q) {
+  const t = String(notitie || '').replace(/\s+/g, ' ').trim(), z = String(q || '').trim().toLowerCase();
+  if (!t || !z || z[0] === '#') return '';
+  const i = t.toLowerCase().indexOf(z);
+  if (i === -1) return t.length > 60 ? t.slice(0, 59) + '…' : t;
+  const van = Math.max(0, i - 20), tot = Math.min(t.length, i + z.length + 30);
+  return (van ? '…' : '') + t.slice(van, tot) + (tot < t.length ? '…' : '');
+}
 function zoeker(term) {
   const t = String(term || '').trim();
   if (t[0] === '#') {
@@ -2780,7 +2801,7 @@ function bouwModel() {
   /* Een kopie op deze telefoon die niet te lezen is: zeggen, niet stil een lege lijst (review 1.5). */
   if (kopie && !gelezen.ok) kopie = Object.assign({}, kopie, { eTag: '' }); // de volgende sync haalt hem dan opnieuw op
   /* Nieuwer formaat: opnieuw ophalen helpt dan niet, de app moet bijgewerkt (review). */
-  if (kopie && !gelezen.ok && !$('m-kopie')) melding('m-kopie', ['De lijst op deze telefoon ' + (LEESREDEN[gelezen.reden] || 'is niet te lezen.') + (gelezen.reden === 'nieuwer-formaat' ? ' Werk de app bij.' : ' Hij wordt opnieuw opgehaald zodra er verbinding is.')]);
+  if (kopie && !gelezen.ok && !$('m-kopie')) melding('m-kopie', ['De kopie op dit apparaat ' + (LEESREDEN[gelezen.reden] || 'is niet te lezen.') + (gelezen.reden === 'nieuwer-formaat' ? ' Werk de app bij.' : ' Hij wordt opnieuw opgehaald zodra er verbinding is.')]);
   else if (gelezen.ok) meldingWeg('m-kopie');
   /* Review 1.3: een record dat niet klopt, is overgeslagen; zeggen (één keer zolang het zo is). */
   const kapotSleutel = gelezen.ok ? model.kapot.map((x) => x.deel + '/' + x.id).sort().join() : '';
@@ -2817,14 +2838,27 @@ function dubbelRechtzetten(dubbel) {
   handelen(nog.map((d) => ({ actie: 'weg', soort: 'item', b: d.b, id: d.id })));
 }
 /* Het model van één mapbestand: kopie plus de wachtrij voor dat bestand (zelfde regels als doen.json). */
+/* Alleen opnieuw inlezen wat veranderde (besloten 30 nov): per map het model bewaren zolang de kopie (hetzelfde
+   object), de wachtende handelingen, de dag en de bewaartijden uit doen.json gelijk zijn. Na één keer "/" staan alle
+   mappen hier; zonder dit las elke wijziging ze allemaal opnieuw in. */
+const mapModelGeheugen = new Map();
 function bouwMapModel(b) {
   const k = kopieen.get(b);
+  const hs = wachtrij.filter((h) => doelVan(h) === b);
+  const sleutel = hs.map((h) => h.hid).join() + '|' + datumTekst(new Date()) + '|' + JSON.stringify(model ? model.instellingen : null);
+  const g = mapModelGeheugen.get(b);
+  if (g && g.k === k && g.sleutel === sleutel) { getekend.eTags.set(b, k ? k.eTag : null); if (model) g.m.centraal = model.instellingen; return g.m; }
+  const m = bouwMapModelNieuw(b, k, hs);
+  mapModelGeheugen.set(b, { k: kopieen.get(b), sleutel, m });
+  return m;
+}
+function bouwMapModelNieuw(b, k, hs) {
   const gelezen = leesBestand(k ? k.tekst : '');
   if (k && !gelezen.ok) kopieen.set(b, Object.assign({}, k, { eTag: '' })); // de volgende ronde haalt hem opnieuw op
   const m = gelezen.ok ? gelezen.model : leegModel();
   m.nu = tijdstipTekst(new Date());
   if (model) m.centraal = model.instellingen; // bewaartijden uit doen.json
-  const { alias } = pasAllesToe(m, wachtrij.filter((h) => doelVan(h) === b));
+  const { alias } = pasAllesToe(m, hs);
   if (alias.size) vervangLokaal(alias);
   if (gelezen.ok && !klokIsVerdacht(klokInfo(null, b), m, new Date())) { opruimen(m, new Date()); gedaanBeperken(m); }
   getekend.eTags.set(b, k ? k.eTag : null);
@@ -3106,7 +3140,7 @@ async function bestandMaken(appMap, b) {
     /* Hoofdknop: de lijst van deze telefoon wordt het nieuwe bestand; leeg beginnen
        alleen na een bevestiging (alleen bij doen.json; een verdwenen map komt in stap 10). */
     melding(mid('m-weg', b), [{ vet: bestandsnaam(b) }, ' staat niet meer in de OneDrive-map ', { vet: appMap.naam }, '. Er is niets opgeslagen.'], [
-      { tekst: 'Terugzetten vanaf deze telefoon', actie: () => bestandTerugVanTelefoon(appMap, b) }].concat(b ? [] : [
+      { tekst: 'Terugzetten vanaf dit apparaat', actie: () => bestandTerugVanTelefoon(appMap, b) }].concat(b ? [] : [
       { tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]));
     return false;
   }
@@ -3125,7 +3159,7 @@ async function bestandTerugVanTelefoon(appMap, b) {
   b = b || '';
   const k = kopieVan(b);
   const fout = (x) => melding(mid('m-weg', b), x, b ? [{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid('m-weg', b)) }] : [{ tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]);
-  if (!k || !leesBestand(k.tekst).ok) { fout('De lijst op deze telefoon is niet te lezen.'); return; }
+  if (!k || !leesBestand(k.tekst).ok) { fout('De gegevens op dit apparaat zijn niet te lezen.'); return; }
   try {
     const res = await OPSLAG.maken(appMap, bestandsnaam(b), k.tekst);
     /* bestond: intussen staat er weer een bestand (bv. een ander apparaat); gewoon verder synchroniseren. */
@@ -3198,8 +3232,19 @@ function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
   const gelukt = new Set(ronde.resultaten.filter((r) => r.h.actie === 'ontvang' && (r.status === 'ok' || r.status === 'al')).map((r) => r.h.paar));
   for (const h of verstuurdeHandelingen) {
     if (h.actie !== 'ontvang' || gelukt.has(h.paar)) continue;
-    for (const x of wachtrij) if ((x.actie === 'vertrek' || x.actie === 'bestandWeg') && x.paar === h.paar) { weg.add(x); if (verstuurd && x.hid) verstuurd.add(x.hid); }
+    let bron = null;
+    for (const x of wachtrij) if ((x.actie === 'vertrek' || x.actie === 'bestandWeg') && x.paar === h.paar) { weg.add(x); if (verstuurd && x.hid) verstuurd.add(x.hid); if (x.actie === 'vertrek') bron = doelVan(x); }
     logboek([(h.record && h.record.naam || 'Een item') + ': verplaatsen niet gelukt, blijft waar het stond']);
+    /* Een eigen melding per oorzaak, met waar hij nu staat (besloten 30 nov). Hoort bij een map verwijderen (bestandWeg):
+       dat regelt bestandWegDoen zelf. */
+    if (bron === null) continue;
+    const r = ronde.resultaten.find((x) => x.h === h || x.h.hid === h.hid);
+    const naamMap = (b) => (b ? ((model && model.mappen.get(b)) || mapRegels.get(b) || {}).naam || 'een map' : 'Map?');
+    const naam = (h.record && h.record.naam) || 'Een item';
+    if (r) r.verplaatsGemeld = true;
+    sluitMelding(mid('m-verplaats', h.id), r && r.reden === 'naam-bezet'
+      ? [{ vet: naam }, ' niet verplaatst: in ' + naamMap(doelVan(h)) + ' bestond die naam al. Hij staat nog in ' + naamMap(bron) + '.']
+      : [{ vet: naam }, ' niet verplaatst: ' + (doelVan(h) ? naamMap(doelVan(h)) + ' bestaat niet meer' : 'dat lukte niet') + '. Hij staat nog in ' + naamMap(bron) + '.']);
   }
   wachtrij = wachtrij.filter((h) => !weg.has(h));
   /* Een wijziging aan een item dat intussen (elders) naar een andere map verhuisde: daarheen sturen, als dit apparaat
@@ -3223,13 +3268,13 @@ function rondeSleutel(eTag) { return eTag + '|' + datumTekst(new Date()); }
 /* Onderdelen van de ronde (review 3.3: de ronde zelf blijft overzichtelijk). */
 function geenToegangMelden(appMap) {
   sync.geenToegang = true;
-  melding('m-toegang', ['Geen toegang tot de OneDrive-map ', { vet: appMap.naam }, '. De lijst op deze telefoon blijft staan.'], [
+  melding('m-toegang', ['Geen toegang tot de OneDrive-map ', { vet: appMap.naam }, '. De gegevens op dit apparaat blijven staan.'], [
     { tekst: 'Opnieuw aanmelden', actie: (e) => { meldingWeg('m-toegang'); aanmelden(e); } }]);
   sync.fout = 'geen toegang tot de OneDrive-map';
 }
 function opnieuwAangemaaktMelden(b) {
   const id = mid('m-opnieuw', b);
-  melding(id, [{ vet: bestandsnaam(b) }, ' is opnieuw aangemaakt op een ander apparaat. Klopt de lijst niet, zet dan een backup terug.'], [
+  melding(id, [{ vet: bestandsnaam(b) }, ' is opnieuw aangemaakt op een ander apparaat. Klopt het niet, zet dan een backup terug.'], [
     { tekst: 'Backups', actie: () => { meldingWeg(id); toonScherm('instellingen'); backupsOpenen(); } },
     { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(id) }]);
 }
@@ -3408,7 +3453,7 @@ function mapEldersWeg(b, wachtend) {
     return { veranderd: true, zelfde: false };
   }
   const id = mid('m-mapweg', b);
-  melding(id, [{ vet: naam }, ' is op een ander apparaat verwijderd. ' + telTekst(wachtend.length, 'wijziging staat', 'wijzigingen staan') + ' nog op deze telefoon.'], [
+  melding(id, [{ vet: naam }, ' is op een ander apparaat verwijderd. ' + telTekst(wachtend.length, 'wijziging staat', 'wijzigingen staan') + ' nog op dit apparaat.'], [
     { tekst: 'Terugzetten met mijn wijzigingen', actie: () => { meldingWeg(id); mapTerugzetten(b, naam, regel); } },
     { tekst: 'Weggooien', tweede: true, actie: () => { meldingWeg(id); const was = gekozen === b; mapHierWeg(b, null); bewaar('wachtrij', wachtrij); bewaarKopie(b); bouwModel(); if (was) mapGewisseld(); else tekenAlles(); } }]);
   return { veranderd: false, zelfde: true };
@@ -3493,7 +3538,7 @@ async function rondeBestand(appMap, b, verstuurd) {
     onl.eTag = ''; onl.inhoud = null;
     meldingWeg(mid('m-bestand', b));
     for (const x of Array.from(sync.leesFout)) if (x.indexOf(naam + ' ') === 0) sync.leesFout.delete(x);
-    if (ronde.klokVerdacht) sluitMelding('m-klok', 'De datum van deze telefoon lijkt niet te kloppen. Opruimen wacht tot hij klopt.');
+    if (ronde.klokVerdacht) sluitMelding('m-klok', 'De datum van dit apparaat lijkt niet te kloppen. Opruimen wacht tot hij klopt.');
     else meldingWeg('m-klok');
     /* Verdacht (bv. na lang niet gebruiken): één keer hetzelfde bestand terugschrijven om de servertijd te
        meten, ook als er iets te schrijven is (veilig: zelfde inhoud); daarna opnieuw, dan meestal niet meer verdacht. */
@@ -3615,7 +3660,7 @@ function zwerversAfhandelen() {
 function meldResultaten(resultaten) {
   const later = resultaten.filter((r) => r.status === 'vervallen' && r.reden === 'later-gewijzigd').map((r) => naamVan(r.h));
   if (later.length) sluitMelding('m-later', ['Niet doorgevoerd, want intussen later nog gewijzigd: ', { vet: Array.from(new Set(later)).join(', ') }, '.']);
-  const vervallen = resultaten.filter((r) => r.status === 'vervallen' && r.reden !== 'later-gewijzigd' && !r.zwerft).map((r) => naamVan(r.h));
+  const vervallen = resultaten.filter((r) => r.status === 'vervallen' && r.reden !== 'later-gewijzigd' && !r.zwerft && !r.verplaatsGemeld && r.h.actie !== 'vertrek' && r.h.actie !== 'ontvang').map((r) => naamVan(r.h));
   if (vervallen.length) {
     sluitMelding('m-vervallen', ['Niet doorgevoerd, want intussen verwijderd of de naam bestond al: ', { vet: Array.from(new Set(vervallen)).join(', ') }, '.']);
   }
@@ -3691,7 +3736,7 @@ const RONDJE = {
   plus: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#334E68" stroke-width="2.2"></circle><path d="M14 9v10M9 14h10" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round"></path></svg>',
   leeg: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#334E68" stroke-width="2.2"></circle></svg>',
   elders: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#9FB3C8" stroke-width="2.2"></circle></svg>',
-  gedaan: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="#14B3BF"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+  gedaan: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="#334E68"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
 };
 const PIJL_IN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FB3C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>';
 const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>';
@@ -4027,6 +4072,7 @@ function keuzeOptie(o, kies) {
   b.innerHTML = (o.icoon || '') + '<span class="nm"></span>' + (o.aantal ? '<span class="tal"></span>' : '');
   if (Array.isArray(o.sub)) b.classList.add('metsub');
   b.querySelector('.nm').textContent = o.naam;
+  if (o.grijs) b.querySelector('.nm').classList.add('grijs');
   /* sub: tekst, of stukken waarvan { grijs: '…' } grijs wordt. */
   if (o.sub) {
     const s = document.createElement('span'); s.className = 'sub';
@@ -4661,7 +4707,7 @@ function kopTekenen() {
   const opLijsten = !$('scherm-doen').hidden;
   const c = opLijsten ? huidigeMap() : null;
   const k = $('kopMap');
-  $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Zonder map' : 'Doen';
+  $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Map?' : 'Doen';
   k.querySelector('svg').style.display = opLijsten ? '' : 'none';
   k.classList.toggle('vast', !opLijsten);
   if (opLijsten) { k.removeAttribute('aria-disabled'); k.setAttribute('aria-label', 'Map kiezen'); } else { k.setAttribute('aria-disabled', 'true'); k.removeAttribute('aria-label'); }
@@ -4679,7 +4725,7 @@ function mapGewisseld() {
 /* Kiezen (ontwerp §4.4): met een kopie meteen, daarna ververst de ronde; zonder kopie eerst ophalen ("Laden…"),
    offline kan dat niet. */
 function kiesMap(id) {
-  const c = id ? model && model.mappen.get(id) : { naam: 'Zonder map' };
+  const c = id ? model && model.mappen.get(id) : { naam: 'Map?' };
   if (!c) return;
   if (id !== gekozen) {
     if (!kopieVan(id) && !navigator.onLine) { sluitMelding('m-map', [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
@@ -4708,11 +4754,12 @@ function mapRij(c, o) {
   if (o.huidig) r.style.setProperty('--streep', kleurVan(c));
   /* Het bolletje kiest (één tik, naar Lijsten); de naam opent het mapscherm (29 nov, zoals een winkel in Thuis). */
   r.innerHTML = (o.greep ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '') +
-    '<button class="mapknop" type="button">' + MAP_IC(kleurVan(c)) + '</button><span class="nm"></span>' + (o.greep ? '' : '<span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
+    '<button class="mapknop" type="button">' + MAP_IC(kleurVan(c)) + '</button>' + (o.greep ? '<span class="nm"></span>' : '<button class="nm" type="button"></button><span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
   r.querySelector('.mapknop').setAttribute('aria-label', c.naam + (o.huidig ? ' (gekozen)' : ' kiezen'));
   r.querySelector('.nm').textContent = c.naam;
   if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink()); // zoals in thuis: het teken achter de naam (29 nov)
-  if (!o.greep) { r.setAttribute('role', 'button'); r.tabIndex = 0; r.setAttribute('aria-label', c.naam + ' openen'); }
+  /* Twee knoppen naast elkaar, geen knop in een knop (30 nov, toegankelijkheid): het icoon kiest, de naam opent. */
+  if (!o.greep) r.querySelector('.nm').setAttribute('aria-label', c.naam + ' openen');
   return r;
 }
 function mapBlok(doel, titel, aantal, lijst, o) {
@@ -4752,10 +4799,10 @@ function tekenMappen() {
   const zonderRij = () => {
     const r = document.createElement('div'); r.className = 'maprij zonder' + (gekozen ? '' : ' huidig');
     if (!gekozen) r.style.setProperty('--streep', '#8D96A6');
-    r.innerHTML = '<button class="mapknop" type="button">' + MAP_GEEN() + '</button><span class="nm">Zonder map</span><span class="tal"></span>';
+    r.innerHTML = '<button class="mapknop" type="button">' + MAP_GEEN() + '</button><button class="nm grijs" type="button">Map?</button><span class="tal"></span>';
     r.querySelector('.mapknop').setAttribute('aria-label', 'Zonder map' + (gekozen ? ' kiezen' : ' (gekozen)'));
+    r.querySelector('.nm').setAttribute('aria-label', 'Zonder map kiezen');
     r.querySelector('.tal').textContent = zonder || '';
-    r.setAttribute('role', 'button'); r.tabIndex = 0; r.setAttribute('aria-label', 'Zonder map kiezen');
     return r;
   };
   const huidig = huidigeMap();
@@ -4785,11 +4832,6 @@ $('mapLijst').addEventListener('click', (e) => {
   if (e.target.closest('.mapknop')) kiesMap(r.dataset.id);
   else mapOpenen(r.dataset.id);
 });
-$('mapLijst').addEventListener('keydown', (e) => {
-  const r = e.target.closest && e.target.closest('.maprij');
-  if (r && r === e.target && (e.key === 'Enter' || e.key === ' ') && r.classList.contains('zonder')) { e.preventDefault(); kiesMap(''); return; }
-  if (r && r === e.target && (e.key === 'Enter' || e.key === ' ') && r.dataset.id) { e.preventDefault(); if (!mapStand.volgorde) mapOpenen(r.dataset.id); }
-});
 /* Het mapscherm (29 nov): kop met terug, naam, ster en potlood; daaronder de lijsten van deze map. */
 const cs = { id: '', laag: null, volgorde: false, max: 50 };
 function mapOpenen(id) {
@@ -4802,6 +4844,12 @@ function mapOpenen(id) {
   tekenMapScherm();
   /* Nog geen kopie hier: ophalen (offline: zeggen). */
   if (!(kopieVan(id) && modelVan(id)) && navigator.onLine) kopieHalen(id).then(() => { if (cs.id === id) tekenMapScherm(); });
+  /* Wel een kopie, maar ouder dan een minuut: alleen dat bestand vers ophalen; eerst de kopie in beeld (30 nov). */
+  else if (navigator.onLine && gekoppeld && Date.now() - (kopieVan(id).tijd || 0) > 60000) {
+    const al = sync.zoek.has(id);
+    sync.zoek.add(id);
+    wachtOpRonde(15000).then(() => { if (!al && !alleZoek.aan) sync.zoek.delete(id); if (cs.id === id && !$('keuze')) tekenMapScherm(); });
+  }
 }
 function mapSluiten() {
   if (!cs.id) return;
@@ -4841,7 +4889,7 @@ function tekenMapScherm() {
 /* Typen in het mapscherm zoekt ook in de acties en notities van de map (naam en notitie), zoals de artikelen in
    een winkel in thuis: open eerst, dan afgerond; tik: naar Lijsten, terug: weer hier met de zoektekst. */
 function mapTreffers(doel, b, q) {
-  const m = modelVan(b), past = zoeker(q);
+  const m = modelVan(b), past = zoekerOok(q);
   const gevonden = Array.from(m.items.values()).filter((r) => past(r.naam, r.notitie || ''));
   if (!gevonden.length) return false;
   const open = gevonden.filter((r) => !isAfgerond(r)).sort((x, y) => SORTEER.compare(x.naam, y.naam));
@@ -4851,7 +4899,7 @@ function mapTreffers(doel, b, q) {
   sec.innerHTML = '<div class="kopbalk"><h3 class="kopnaam">Acties en notities</h3><span class="tal"></span></div><div class="lijst"></div>';
   sec.querySelector('.tal').textContent = String(rijen.length);
   const l = sec.querySelector('.lijst');
-  for (const r of rijen.slice(0, cs.max)) l.appendChild(zoekRij(r, m, b));
+  for (const r of rijen.slice(0, cs.max)) l.appendChild(zoekRij(r, m, b, q));
   if (rijen.length > cs.max) sec.appendChild(toonMeerKnop(rijen.length - cs.max, () => { cs.max += PER; tekenMapScherm(); }));
   l.addEventListener('click', (e) => {
     const rij = e.target.closest('.zoekrij');
@@ -5001,7 +5049,7 @@ async function mapVerwijderen(id) {
   const mee = Array.from(m.items.values()).filter((r) => !isAfgerond(r));
   if (!mee.length) { mapWegUitvoeren(id, c, mee); return; }
   bevestigPaneel({ titel: [{ vet: c.naam }, ' verwijderen?'], ja: 'Verwijderen',
-    tekst: telTekst(mee.length, 'item gaat', 'items gaan') + ' naar Zonder map.', opJa: () => mapWegUitvoeren(id, c, mee) });
+    tekst: telTekst(mee.length, 'item gaat', 'items gaan') + ' naar Map?.', opJa: () => mapWegUitvoeren(id, c, mee) });
 }
 function mapWegUitvoeren(id, c, mee) {
   const paar = willekeurig(8), groep = willekeurig(6), wacht = Date.now() + ONGEDAAN + 1000;
@@ -5023,7 +5071,7 @@ function mapWegUitvoeren(id, c, mee) {
   handelen(hs);
   modellen.delete(id);
   mapGewisseld();
-  ongedaanMelding([{ vet: c.naam }, ' verwijderd' + (mee.length ? '; ' + telTekst(mee.length, 'item staat', 'items staan') + ' nu in Zonder map' +
+  ongedaanMelding([{ vet: c.naam }, ' verwijderd' + (mee.length ? '; ' + telTekst(mee.length, 'item staat', 'items staan') + ' nu in Map?' +
       (hernoemd ? ' (' + telTekst(hernoemd, 'naam', 'namen') + ' met [' + c.naam + '] erbij)' : '') + '.' : '.')], () => {
     /* Nog niets verstuurd (de wachttijd loopt nog): de handelingen gewoon weer uit de wachtrij. */
     const nog = wachtrij.filter((h) => h.groep === groep);
@@ -5431,7 +5479,7 @@ function tekenAlleZoeken(doel, q) {
   }
   if (q !== alleZoek.q) { alleZoek.q = q; alleZoek.max = PER; }
   if (!schoonTekst(q)) return;
-  const past = zoeker(q);
+  const past = zoekerOok(q);
   let getoond = 0, niet = 0, totaal = 0;
   const secties = [];
   for (const b of zoekVolgorde()) {
@@ -5450,13 +5498,13 @@ function tekenAlleZoeken(doel, q) {
     const sec = document.createElement('section'); sec.className = 'blok'; sec.dataset.blok = 'zoek:' + b;
     const kop = document.createElement('div'); kop.className = 'kopbalk grijs';
     kop.innerHTML = c ? MAP_IC(kleurVan(c), false, 20) : MAP_GEEN(20);
-    const h = document.createElement('h3'); h.className = 'kopnaam'; h.textContent = c ? c.naam : 'Zonder map';
+    const h = document.createElement('h3'); h.className = 'kopnaam' + (c ? '' : ' grijs'); h.textContent = c ? c.naam : 'Map?';
     const t = document.createElement('span'); t.className = 'tal'; t.textContent = String(rijen.length);
     kop.append(h, t); sec.appendChild(kop);
     const l = document.createElement('div'); l.className = 'lijst';
     for (const r of rijen) {
       if (getoond >= alleZoek.max) break;
-      l.appendChild(zoekRij(r, m, b)); getoond++;
+      l.appendChild(zoekRij(r, m, b, q)); getoond++;
     }
     sec.appendChild(l); doel.appendChild(sec);
   }
@@ -5464,7 +5512,7 @@ function tekenAlleZoeken(doel, q) {
   if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
   if (niet) { const p = document.createElement('div'); p.className = 'leegregel nietdoorzocht'; p.textContent = telTekst(niet, 'map', 'mappen') + ' niet doorzocht'; doel.appendChild(p); }
 }
-function zoekRij(r, m, b) {
+function zoekRij(r, m, b, q) {
   const af = isAfgerond(r), notitie = r.soort === 'notitie';
   const rij = document.createElement('div');
   rij.className = 'actierij zoekrij' + (af ? ' afgerond' : '');
@@ -5478,6 +5526,11 @@ function zoekRij(r, m, b) {
     const w = document.createElement('span'); w.className = 'wanneer';
     w.textContent = [l ? l.naam : '', af ? 'afgerond' : ''].filter(Boolean).join(' · ');
     rij.querySelector('.tekstknop').appendChild(w);
+  }
+  /* Gevonden in de notitie (niet in de naam): grijs een stukje eromheen, zodat je ziet waarom. */
+  if (q && r.notitie && zoekVorm(r.naam).indexOf(zoekVorm(q)) === -1) {
+    const st = notitieStukje(r.notitie, q);
+    if (st) { const n = document.createElement('span'); n.className = 'wanneer stukje'; n.textContent = st; rij.querySelector('.tekstknop').appendChild(n); }
   }
   return rij;
 }
@@ -5558,7 +5611,7 @@ function tekenDoen() {
     const perLijst = new Map();
     for (const x of rest) if (x.b === gekozen) { const k = x.lijst || ''; if (!perLijst.has(k)) perLijst.set(k, []); perLijst.get(k).push(x); }
     const zonderLijst = perLijst.get('') || [];
-    if (zonderLijst.length) blokken.push(['lijst:', 'Zonder lijst', blokVolgorde(zonderLijst, vandaag, actief)]);
+    if (zonderLijst.length) blokken.push(['lijst:', 'Lijst?', blokVolgorde(zonderLijst, vandaag, actief), { kopKlasse: 'zonderlijst' }]);
     for (const l of hier.lijsten.values()) {
       const erin = perLijst.get(l.id) || [];
       /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */
@@ -5614,8 +5667,21 @@ function tekenDoenFilters(open, vandaag, zoekend, actief) {
 function actieAfronden(a) {
   /* Geen eigenaar: alleen wanneer, niet wie. In Gedaan: naam en moment (uit = geen regel). Kern (3.1). */
   /* Een herhalende laat in Afgerond een losse afgeronde kopie achter (stap 8). */
-  const hs = metDoel(bouwAfronden(a, itemVan(a), tijdstipTekst(new Date()), datumTekst(new Date()), gedaanBewaren(model) > 0 ? nieuweId() : '', a.herhaal ? nieuweId() : ''), a.b);
-  const verstuur = () => { if (!doen.vertrekt.has(a.id)) return; clearTimeout(doen.vertrekt.get(a.id).timer); doen.vertrekt.delete(a.id); handelen(hs); };
+  const gid = gedaanBewaren(model) > 0 ? nieuweId() : '', kid = a.herhaal ? nieuweId() : '';
+  const hs = metDoel(bouwAfronden(a, itemVan(a), tijdstipTekst(new Date()), datumTekst(new Date()), gid, kid), a.b);
+  const verstuur = () => {
+    if (!doen.vertrekt.has(a.id)) return;
+    clearTimeout(doen.vertrekt.get(a.id).timer); doen.vertrekt.delete(a.id);
+    handelen(hs);
+    /* Ongedaan maken (besloten 30 nov): per ongeluk afgevinkt (vegen tijdens het scrollen) is zo terug. Een herhalende:
+       de afgeronde kopie terugtikken zet de datum terug; de regel in Gedaan gaat ook weg. */
+    ongedaanMelding([{ vet: a.naam }, ' afgerond.'], () => {
+      const terug = zoekItem(kid || a.id);
+      if (terug) actieHeropenen(terug);
+      const m = modelVan(a.b || '');
+      if (gid && m && m.gedaan.has(gid)) handelen(metDoel([{ actie: 'weg', soort: 'gedaan', id: gid }], a.b));
+    }, 'm-af-');
+  };
   doen.vertrekt.set(a.id, { timer: setTimeout(verstuur, VERTRAGING), verstuur });
   tekenDoen();
 }
@@ -5898,7 +5964,7 @@ function tekenPlekVelden() {
   const c = bd.map && model ? model.mappen.get(bd.map) : null;
   const kv = $('actieMap');
   if (kv) {
-    kv.querySelector('.nm').textContent = bd.laden ? 'Laden…' : c ? c.naam : 'Geen';
+    kv.querySelector('.nm').textContent = bd.laden ? 'Laden…' : c ? c.naam : 'Map?';
     kv.querySelector('.nm').classList.toggle('grijs', !c);
     kv.querySelector('.mapplek').innerHTML = c ? MAP_IC(kleurVan(c)) : MAP_GEEN();
   }
@@ -5909,7 +5975,7 @@ function tekenLijstVeld() {
   const m = modelVan(bd.map), n = bd.nieuweLijst;
   const l = n && n.id === bd.lijst ? n : bd.lijst && m ? m.lijsten.get(bd.lijst) : null;
   const nm = $('actieLijst').querySelector('.nm');
-  nm.textContent = l ? l.naam : 'Geen';
+  nm.textContent = l ? l.naam : 'Lijst?';
   nm.classList.toggle('grijs', !l);
 }
 /* "Welke map?": Geen bovenaan, dan Favorieten (eigen volgorde) en Overige (alfabetisch). Een map zonder kopie
@@ -5918,7 +5984,7 @@ function mapVeldKiezen() {
   if (!model || bd.laden) return;
   const optie = (c) => ({ id: c.id, naam: c.naam, actief: bd.map === c.id, icoon: MAP_IC(kleurVan(c)) });
   const fav = favorieten(), rest = mapLijst().filter((c) => !favNr(c));
-  const secties = [{ opties: [{ id: '', naam: 'Geen', actief: !bd.map, icoon: MAP_GEEN() }] }];
+  const secties = [{ opties: [{ id: '', naam: 'Map?', grijs: true, actief: !bd.map, icoon: MAP_GEEN() }] }];
   if (fav.length) secties.push({ titel: 'Favorieten', vast: true, opties: fav.map(optie) });
   if (rest.length) secties.push({ titel: fav.length ? 'Overige' : 'Mappen', vast: true, opties: rest.map(optie) });
   keuzeLijst({ titel: 'Welke map?', secties, kies: (id) => mapVeldZetten(id) });
@@ -5965,7 +6031,7 @@ function lijstKiezen() {
   if (!m) return;
   const kies = (id) => { bd.lijst = id; if ($('actieLijst')) tekenLijstVeld(); };
   keuzeLijst({ titel: 'Welke lijst?', kies,
-    secties: [{ opties: [{ id: '', naam: 'Geen', actief: !bd.lijst }].concat(alleLijsten(m).map((l) => ({ id: l.id, naam: l.naam, actief: bd.lijst === l.id }))) }] });
+    secties: [{ opties: [{ id: '', naam: 'Lijst?', grijs: true, actief: !bd.lijst }].concat(alleLijsten(m).map((l) => ({ id: l.id, naam: l.naam, actief: bd.lijst === l.id }))) }] });
   const k = $('keuze');
   const z = document.createElement('div'); z.className = 'zoek';
   z.innerHTML = '<div class="invoerbalk"><input type="text" placeholder="Lijst zoeken of toevoegen" aria-label="Lijst zoeken of toevoegen" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">' +
@@ -6179,7 +6245,7 @@ function actieBijwerken() {
     sluitMelding(mid('m-weg', o.id), [{ vet: o.naam }, ' staat nu in ' + (c ? c.naam : 'een andere map') + '.']);
     return;
   }
-  if ((o.b || '') && model && model.items.has(o.id)) { actieDicht(); sluitMelding(mid('m-weg', o.id), [{ vet: o.naam }, ' staat nu in Zonder map.']); return; }
+  if ((o.b || '') && model && model.items.has(o.id)) { actieDicht(); sluitMelding(mid('m-weg', o.id), [{ vet: o.naam }, ' staat nu in Map?.']); return; }
   /* Intussen verwijderd: niet stil sluiten. */
   const link = linkVanInvoer(bd.link) || '';
   const record = { naam: schoonTekst(bd.naam) || o.naam };
@@ -6264,8 +6330,8 @@ function verplaatsen(o, huidig, zets, voor, doel, naam) {
   record.naam = naam;
   handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel, oorspronkelijk)));
   const c = doel ? model.mappen.get(doel) : null;
-  ongedaanMelding(hernoemd ? [{ vet: gewenst }, ' staat nu in ', { vet: c ? c.naam : 'Zonder map' }, ' als ', { vet: naam }, '.']
-    : [{ vet: naam }, ' staat nu in ', { vet: c ? c.naam : 'Zonder map' }, '.'], () => {
+  ongedaanMelding(hernoemd ? [{ vet: gewenst }, ' staat nu in ', { vet: c ? c.naam : 'Map?' }, ' als ', { vet: naam }, '.']
+    : [{ vet: naam }, ' staat nu in ', { vet: c ? c.naam : 'Map?' }, '.'], () => {
     const terug = Object.assign({}, oorspronkelijk);
     const bron = modelVan(o.b || '');
     if (terug.lijst && !(bron && bron.lijsten.has(terug.lijst))) delete terug.lijst;
@@ -6909,7 +6975,7 @@ async function terugzetten(tekst, voorBewaren, b) {
       if (erbij) tekst = schrijfBestand(terug.model);
     }
     if (wachtrij.some((h) => doelVan(h) === b) && nuGelezen.ok) { sync.opnieuw = true; return fout(nieuwereWachten() ? NIEUWER_TEKST : 'Er staan nog wijzigingen klaar. Probeer het zo opnieuw.'); }
-    if (klokIsVerdacht(klokInfo(opgehaald.item), nuGelezen.ok ? nuGelezen.model : leegModel(), new Date())) return fout('De datum van deze telefoon lijkt niet te kloppen; er is niets teruggezet.');
+    if (klokIsVerdacht(klokInfo(opgehaald.item), nuGelezen.ok ? nuGelezen.model : leegModel(), new Date())) return fout('De datum van dit apparaat lijkt niet te kloppen; er is niets teruggezet.');
     if (voorBewaren) {
       /* Eerst de dagbackup van vandaag (als die er nog niet is). Daarna de stand van
          vóór het terugzetten, maar niet als die minder dan een uur oud is en er
