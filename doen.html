@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-C6NMCxnQjyo6xe2XhBxrSZfzwtmKFp5cRoGmDQY57rw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7jjpIsG9sydSaRAmo3bKClQJhnA69pYZEE3zKil+yRU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -52,7 +52,8 @@
   body.compact #actieScherm .notkop{margin-top:0}
   body.compact #notitieVeld{padding-bottom:0}
   body.compact #wanneerVeld{padding-top:0}
-  body.compact #actieScherm .notkop .notknoppen{margin:0 0 0 auto;align-self:center}
+  body.compact #actieScherm .notkop{align-items:flex-end}
+  body.compact #actieScherm .notkop .notknoppen{margin:0 0 0 auto;align-self:flex-end}
   body.compact #actieScherm .notkop #wanneerNu{margin:0;justify-content:flex-start}
   body.compact #actieScherm .notkop #wanneerNu button{padding:2px;min-height:0}
   body.compact #herhaalUitleg{margin:0 0 2px}
@@ -612,7 +613,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-00B</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-00C</div>
   </section>
 </main>
 
@@ -3955,8 +3956,8 @@ function relDag(datum) {
 function periodeRegel(d, vandaag, lang) {
   const gewoon = periodeTekst(d, vandaag, lang);
   if (periodeSoort(d) !== 'week') return dagTekst(d, gewoon, lang);
-  /* In de regel kort (30 nov): "nu", "volgende wk", "wk 51"; lang (bewerkscherm, lezen, meldingen) voluit. */
-  const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : 'volgende wk') : '';
+  /* In de regel kort (30 nov): "nu", "wk →" (volgende week; 30 nov avond), "wk 51"; lang (lezen, meldingen) voluit. */
+  const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : 'wk →') : '';
   const haak = gewoon.slice(gewoon.indexOf(' ('));
   return w ? { lang: w + haak, kort: w } : { lang: gewoon, kort: gewoon.slice(0, gewoon.indexOf(' (')) };
 }
@@ -4016,12 +4017,10 @@ function pasTreden(el, zet, treden) {
 }
 /* Het bewerkscherm en het paneel van een actie (R7): "gisteren, vr 7 november" → "gisteren, vr 7 nov" →
    "gisteren"; het jaar alleen als het niet dit jaar is. Andere dagen en periodes zoals periodeRegel. */
+/* Het datumveld (30 nov avond): dezelfde tekst als in de lijsten ("vandaag 30 nov", "wk → (7–13 dec)", "Q4"); past
+   het niet, dan de korte vorm. */
 function wanneerTreden(d, vandaag) {
-  const w = periodeSoort(d) === 'dag' ? relDag(d) : '';
-  /* Kort: "vandaag, za 28 nov" (niet "vandaag, vandaag"). */
-  if (w) { const x = dagVan(d); return [w + ', ' + periodeTekst(d, vandaag, true), w + ', ' + WEEKDAGEN[x.getDay()] + ' ' + x.getDate() + ' ' + MAANDEN[x.getMonth()], w]; }
-  if (periodeSoort(d) === 'dag') return [periodeTekst(d, vandaag, true), periodeTekst(d, vandaag)];
-  const t = periodeRegel(d, vandaag, true);
+  const t = periodeRegel(d, vandaag);
   return t.kort !== t.lang ? [t.lang, t.kort] : [t.lang];
 }
 function dagIn(el, voor, t, na) {

@@ -208,7 +208,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     [...dC.querySelectorAll('#wanneerSoort button')][1].click(); await slaap(10);
     const vandaag = wC.eval('datumTekst(new Date())');
     controle('doen: Dag kiezen begint bij vandaag, herhalen verschijnt met Nee/Week/Maand/Kwartaal/Half jaar/Jaar', !dC.getElementById('herhaalVeld').hidden && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Nee,Wk,Mnd,Kw.,½ jr,Jr'
-      && dC.querySelector('.blader label').textContent === 'vandaag, ' + wC.eval("periodeTekst(datumTekst(new Date()), datumTekst(new Date()), true)"), dC.querySelector('.blader label').textContent);
+      && dC.querySelector('.blader label').textContent === wC.eval("periodeRegel(datumTekst(new Date()), datumTekst(new Date())).lang") && /^vandaag \d+ \w+$/.test(dC.querySelector('.blader label').textContent), dC.querySelector('.blader label').textContent);
     dC.querySelectorAll('.blader button')[0].click(); await slaap(10);
     [...dC.querySelectorAll('#herhaalSoort button')][1].click(); await slaap(10);
     dC.getElementById('actieOpslaan').click(); await slaap(50);
@@ -833,14 +833,14 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     [...dW.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === 'Ramen lappen').querySelector('.tekst').click(); await slaap(30);
     [...dW.querySelectorAll('#wanneerSoort button')].find((b) => b.textContent === 'Wk').click(); await slaap(10);
     const label = () => dW.querySelector('#wanneerBlader label') ? dW.querySelector('#wanneerBlader label').firstChild.textContent : '';
-    controle('Week kiezen: deze week, met kalender (dag in die week) en "Deze week" (grijs)', label().startsWith('deze week (') && !!dW.querySelector('#wanneerBlader input[type="date"]') && dW.querySelector('#wanneerNu button').textContent === 'Deze week' && dW.querySelector('#wanneerNu button').disabled, label());
+    controle('Week kiezen: deze week ("nu (…)", zoals in de lijst), met kalender (dag in die week) en "Deze week" (grijs)', label().startsWith('nu (') && !!dW.querySelector('#wanneerBlader input[type="date"]') && dW.querySelector('#wanneerNu button').textContent === 'Deze week' && dW.querySelector('#wanneerNu button').disabled, label());
     controle('Week: herhalen alleen Nee/Week', [...dW.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Nee,Wk');
     dW.querySelectorAll('#wanneerBlader button')[1].click(); await slaap(10);
-    controle('Later: volgende week', label().startsWith('volgende week (') && !dW.querySelector('#wanneerNu button').disabled, label());
+    controle('Later: volgende week ("wk → (…)", 30 nov avond)', label().startsWith('wk \u2192 (') && !dW.querySelector('#wanneerNu button').disabled, label());
     const inp = dW.querySelector('#wanneerBlader input[type="date"]');
     const verder = wW.eval("verschuif(datumTekst(new Date()), 21, 'dag')");
     inp.value = verder; inp.dispatchEvent(new wW.Event('change')); await slaap(10);
-    controle('kalender: een dag kiezen zet de week van die dag', wW.eval('bd.datum') === wW.eval("weekVan('" + verder + "')") && /^week \d+/.test(label()), wW.eval('bd.datum') + ' ' + label());
+    controle('kalender: een dag kiezen zet de week van die dag', wW.eval('bd.datum') === wW.eval("weekVan('" + verder + "')") && /^wk \d+/.test(label()), wW.eval('bd.datum') + ' ' + label());
     dW.querySelectorAll('#wanneerBlader button')[0].click(); dW.querySelectorAll('#wanneerBlader button')[0].click(); dW.querySelectorAll('#wanneerBlader button')[0].click(); await slaap(10);
     dW.getElementById('actieOpslaan') ? dW.getElementById('actieOpslaan').click() : dW.querySelector('#actieScherm .opslaan').click(); await slaap(40);
     controle('opgeslagen als ISO-week', wW.eval("acties.find((a) => a.naam === 'Ramen lappen').datum") === nu, wW.eval("acties.find((a) => a.naam === 'Ramen lappen').datum"));

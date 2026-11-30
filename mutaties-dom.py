@@ -134,6 +134,8 @@ M = [
  ("compact: geen Eenmalig", " || (compact ? 'Eenmalig' : '');", ";"),
  ("compact: Vandaag blijft bij een notitie", "{ $('herhaalVeld').hidden = true; $('wanneerNu').textContent = ''; }", "{ $('herhaalVeld').hidden = true; }"),
  ("mapscherm: lijst niet eerst in de plus-keuze", "['lijst', 'actie', 'notitie'])", "['actie', 'notitie', 'lijst'])"),
+ ("volgende week weer voluit", "(lang ? 'volgende week' : 'wk \u2192')", "(lang ? 'volgende week' : 'volgende wk')"),
+ ("datumveld lang als vroeger", "  const t = periodeRegel(d, vandaag);\n  return t.kort", "  const t = periodeRegel(d, vandaag, true);\n  return t.kort"),
  ("naam: zonder aria-label", ' aria-label="Naam" rows="1"', ' rows="1"'),
  ("spring: lijstnaam in plaats van datum", "  if (o && o.spring) {", "  if (false) {"),
  ("spring: geen schuine pijl", "    rij.insertAdjacentHTML('beforeend', SPRING);\n", ""),

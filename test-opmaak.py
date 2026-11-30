@@ -348,10 +348,10 @@ async def main():
           $('swCompact').click(); toonScherm('doen'); actieOpenen('ac1'); await wacht();
           $('wanneerSoort').querySelectorAll('button')[1].click(); await wacht();
           const n = r($('actieNotitie')), nk = r(document.querySelector('#actieScherm .notknoppen')), vn = r($('wanneerNu')), bl = r($('wanneerBlader')), ws = r($('wanneerSoort')), hu = r($('herhaalUitleg')), hs = r($('herhaalSoort'));
-          const res = [nk.top - n.bottom <= 12, bl.top - nk.bottom <= 12, Math.abs((vn.top + vn.bottom) / 2 - (nk.top + nk.bottom) / 2) < 3 && vn.left < nk.left, bl.bottom <= ws.top, ws.bottom <= hu.top && hu.bottom <= hs.top, $('herhaalUitleg').textContent];
+          const res = [nk.top - n.bottom <= 12, bl.top - nk.bottom <= 12, Math.abs(r($('wanneerNu').querySelector('button')).bottom - nk.bottom) < 3 && vn.left < nk.left, bl.bottom <= ws.top, ws.bottom <= hu.top && hu.bottom <= hs.top, $('herhaalUitleg').textContent];
           actieDicht(); $('swCompact').click(); actieOpenen('ac1'); await wacht(); const regulier = !$('herhaalUitleg').textContent || $('herhaalUitleg').hidden; actieDicht();
           return res.join() + '|' + regulier; }''')
-        check('compact: Vandaag en de notitieknoppen onder het notitieveld (krap), datum boven de wanneer-knoppen, Eenmalig boven de herhaalknoppen', r == 'true,true,true,true,true,Eenmalig|true', r)
+        check('compact: Vandaag en de notitieknoppen onder het notitieveld (krap, onderkant gelijk), datum boven de wanneer-knoppen, Eenmalig boven de herhaalknoppen', r == 'true,true,true,true,true,Eenmalig|true', r)
         # Wanneer- en herhaalknoppen (30 nov avond): laptop het onderschrift rechts van het icoon, compact alleen het icoon.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
           const meet = () => { const b = document.querySelector('#wanneerSoort button'), ic = b.querySelector('svg').getBoundingClientRect(), t = b.querySelector('span');

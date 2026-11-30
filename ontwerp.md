@@ -527,5 +527,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12j. **30 nov, avond (versie 135290A-00B):** mapscherm: de plus-keuze in de volgorde Lijst, Actie, Notitie (Enter blijft
     een actie). Wanneer- en herhaalknoppen: laptop het onderschrift rechts van het icoon (44 px), compact alleen het
     icoon (44 px; de schermlezer hoort het label).
+12k. **30 nov, avond (versie 135290A-00C):** "volgende wk" heet in de regel "wk →" ("nu" blijft). Het datumveld in het
+    bewerkscherm toont dezelfde tekst als de lijsten ("vandaag 30 nov", "wk → (7–13 dec)", "Q4"). Compact: "Vandaag"
+    met de onderkant gelijk aan de notitieknoppen.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
