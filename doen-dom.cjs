@@ -1308,7 +1308,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const id = (n) => wR.eval("acties.find((a) => a.naam === '" + n + "').id");
     wR.eval("actieOpenen('" + id('Bellen') + "')"); await slaap(30);
     const sch = dR.getElementById('actieScherm'), va = dR.getElementById('actieNotitie');
-    controle('actie: drie knoppen rechts naast Notitie (datum, bovenaan, onderaan), alleen iconen met een label', [...sch.querySelectorAll('.notkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Regel bovenaan,Regel onderaan' && va.previousElementSibling.classList.contains('notkop'));
+    controle('actie: drie knoppen rechts naast Notitie (datum, bovenaan, onderaan), alleen iconen met een label', [...sch.querySelectorAll('.notkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Regel bovenaan,Regel onderaan' && va.closest('.metic').previousElementSibling.classList.contains('notkop'));
     const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Regel onderaan').dispatchEvent(pd);
     controle('de knoppen nemen de focus niet over (mousedown tegengehouden)', pd.defaultPrevented);
     knop(sch, 'Regel onderaan').click(); await slaap(20);
@@ -2377,8 +2377,19 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval('actieDicht()'); d.getElementById('tab-instellingen').click(); await slaap(30);
     d.getElementById('swCompact').click(); await slaap(30);
     controle('aan: compact', d.body.classList.contains('compact') && d.getElementById('swCompact').getAttribute('aria-checked') === 'true');
+    w.eval("actieOpenen(acties[0].id)"); await slaap(30);
+    [...d.querySelectorAll('#wanneerSoort button')][1].click(); await slaap(20);
+    const volg = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & w.Node.DOCUMENT_POSITION_FOLLOWING));
+    const kop = d.querySelector('#actieScherm .notkop');
+    controle('compact: de knoppenregel onder het notitieveld met Vandaag links; datum boven de wanneer-knoppen; Eenmalig boven de herhaalknoppen', volg(d.getElementById('actieNotitie'), kop) && kop.firstElementChild === d.getElementById('wanneerNu')
+      && /Vandaag/.test(d.getElementById('wanneerNu').textContent) && volg(d.getElementById('wanneerBlader'), d.getElementById('wanneerSoort')) && volg(d.getElementById('herhaalUitleg'), d.getElementById('herhaalSoort')) && d.getElementById('herhaalUitleg').textContent === 'Eenmalig');
+    d.getElementById('actieOmzetten').click(); await slaap(20);
+    controle('compact, omgezet naar notitie: geen Vandaag', d.getElementById('wanneerNu').textContent === '');
+    w.eval('bd.oud = null; actieDicht()'); await slaap(20);
     const w2 = await start(od, null, idb); await rust(1500);
     controle('onthouden op dit apparaat', w2.document.body.classList.contains('compact'));
+    w2.eval("actieOpenen(acties[0].id)"); await slaap(30);
+    w2.eval("$('swCompact').click()"); await slaap(20);
   }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');

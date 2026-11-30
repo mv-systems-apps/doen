@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GZgDBQa1EqRs1uoCRsi7n0JKDekz0rxo+2A5yxbpdv4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-efWRnOwI4GTkcS5D9lbvz2nOXy6s5fbRzoAmxbJOF2w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -48,7 +48,14 @@
   #actieScherm .metic > textarea,#actieScherm .metic > input{padding-left:44px}
   .kiesveld .lijstplek{display:flex;flex-shrink:0}
   /* Compacte modus (per apparaat): geen labels bij Notitie, Link, Lijst en Map; de iconen zeggen het. */
-  body.compact #actieScherm .notkop label[for="actieNotitie"]{visibility:hidden}
+  body.compact #actieScherm .notkop label[for="actieNotitie"],body.compact #actieScherm .wkop,body.compact #herhaalLabel{display:none}
+  body.compact #actieScherm .notkop{margin-top:0}
+  body.compact #notitieVeld{padding-bottom:0}
+  body.compact #wanneerVeld{padding-top:0}
+  body.compact #actieScherm .notkop .notknoppen{margin:0 0 0 auto;align-self:center}
+  body.compact #actieScherm .notkop #wanneerNu{margin:0;justify-content:flex-start}
+  body.compact #actieScherm .notkop #wanneerNu button{padding:2px;min-height:0}
+  body.compact #herhaalUitleg{margin:0 0 2px}
   body.compact #actieScherm label[for="actieLink"],body.compact #lijstLabel,body.compact #mapLabel{display:none}
   body.laptop .doenfilters .filter{height:46px;flex-direction:row;gap:8px}
   .rij .schakel{margin-left:auto}
@@ -601,7 +608,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-00A</div>
   </section>
 </main>
 
@@ -6178,7 +6185,7 @@ function tekenSoort() {
   const notitie = bd.soort === 'notitie';
   $('actieKop').textContent = notitie ? 'Notitie' : 'Actie';
   $('wanneerVeld').hidden = notitie;
-  if (notitie) $('herhaalVeld').hidden = true; else tekenWanneer();
+  if (notitie) { $('herhaalVeld').hidden = true; $('wanneerNu').textContent = ''; } else tekenWanneer();
   const k = $('actieOmzetten');
   k.innerHTML = notitie ? PLUS_IC.actie().replace(/22/g, '28') : BLAADJE;
   k.setAttribute('aria-label', notitie ? 'Omzetten naar actie' : 'Omzetten naar notitie');
@@ -6315,7 +6322,7 @@ function actieOpenen(id) {
   doel.innerHTML = '<div class="wdkop"><h2 id="actieKop"></h2><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     /* Geen label "Naam" boven de naam (30 nov avond: scheelt ruimte); de schermlezer hoort het via aria-label. */
     '<div class="veld"><textarea id="actieNaam" aria-label="Naam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
-    '<div class="veld"><label for="actieNotitie">Notitie</label><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="actieNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
+    '<div class="veld" id="notitieVeld"><label for="actieNotitie">Notitie</label><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="actieNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
     ('<div class="veld" id="wanneerVeld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--accent)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
     '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--accent)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>') +
     '<div class="veld"><label for="actieLink">Link</label><span class="metic"><span class="vakic">' + VAK_LINK + '</span><input id="actieLink" aria-label="Link" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
@@ -6323,6 +6330,14 @@ function actieOpenen(id) {
     (a.b || model.mappen.size ? '<div class="veld"><span class="label2" id="mapLabel" style="font-weight:600;color:var(--accent)">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '');
   tagKeuze('actieNotitie', alleNotities, true);
   notitieKnoppen($('actieNotitie'));
+  /* Compact (30 nov avond): de regel met de notitieknoppen onder het notitieveld, met links "Vandaag"; de datum boven
+     de wanneer-knoppen; bij Herhalen de uitleg op de plek van het woord. */
+  if (compact) {
+    const kop = doel.querySelector('.notkop');
+    if (kop) { kop.parentNode.appendChild(kop); kop.prepend($('wanneerNu')); }
+    $('wanneerSoort').before($('wanneerBlader'));
+    $('herhaalSoort').before($('herhaalUitleg'));
+  }
   const vakken = [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']];
   const hoogte = () => { for (const [v] of vakken) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; } };
   for (const [v, veld] of vakken) {
@@ -6445,7 +6460,7 @@ function tekenWanneer() {
   });
   /* De onthouden dag geldt alleen zolang de datum niet zelf veranderd is (zoals bij opslaan). */
   const uitleg = $('herhaalUitleg');
-  uitleg.textContent = herhaalTekst(bd.datum, bd.herhaal, bd.oud && bd.datum === bd.oud.datum ? bd.oud.maanddag : 0);
+  uitleg.textContent = herhaalTekst(bd.datum, bd.herhaal, bd.oud && bd.datum === bd.oud.datum ? bd.oud.maanddag : 0) || (compact ? 'Eenmalig' : '');
   uitleg.hidden = !uitleg.textContent;
 }
 function actieBijwerken() {

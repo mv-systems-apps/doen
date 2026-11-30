@@ -520,5 +520,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     open (alleen de regels met een ster, de kop houdt het totaal en het pijltje van een dicht blok; zonder ster dicht),
     Afgerond dicht; vanuit elke andere stand naar de sterstand. Een tik op een halve kop zet dat blok helemaal open;
     iets nieuws of gevonden zet zijn blok helemaal open. Bewaard als "ster:<blok>" bij de dichte blokken.
+12i. **30 nov, avond (versie 135290A-00A):** compact, bewerkscherm: geen woorden Notitie, Wanneer en Herhalen; onder
+    het notitieveld één regel met links "Vandaag" (bij een week "Deze week" enz.) en rechts de drie notitieknoppen;
+    de datum boven de wanneer-knoppen; op de plek van "Herhalen" de uitleg ("Eenmalig" bij Nee). "Vandaag" blijft een
+    woord (een icoon dekt Deze week/maand niet).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

@@ -342,6 +342,16 @@ async def main():
           const comp = [zicht(document.querySelector('label[for="actieNotitie"]')), zicht(document.querySelector('label[for="actieLink"]')), zicht($('lijstLabel')), zicht(document.querySelector('#actieScherm .notknop'))];
           actieDicht(); $('swCompact').click(); return [normaal.join(), binnen, comp.join()].join('|'); }''')
         check('compact: labels Notitie, Link en Lijst weg, notitieknoppen blijven; het link-icoon staat in het veld', r == 'true,true,true|true|false,false,false,true', r)
+        # Compact, de volgorde (30 nov avond): notitieveld, regel met Vandaag en de notitieknoppen (hooguit 12 px erboven en
+        # eronder), de datum, de wanneer-knoppen, de herhaaluitleg ("Eenmalig" bij Nee) boven de herhaalknoppen.
+        r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), r = (e) => e.getBoundingClientRect();
+          $('swCompact').click(); toonScherm('doen'); actieOpenen('ac1'); await wacht();
+          $('wanneerSoort').querySelectorAll('button')[1].click(); await wacht();
+          const n = r($('actieNotitie')), nk = r(document.querySelector('#actieScherm .notknoppen')), vn = r($('wanneerNu')), bl = r($('wanneerBlader')), ws = r($('wanneerSoort')), hu = r($('herhaalUitleg')), hs = r($('herhaalSoort'));
+          const res = [nk.top - n.bottom <= 12, bl.top - nk.bottom <= 12, Math.abs((vn.top + vn.bottom) / 2 - (nk.top + nk.bottom) / 2) < 3 && vn.left < nk.left, bl.bottom <= ws.top, ws.bottom <= hu.top && hu.bottom <= hs.top, $('herhaalUitleg').textContent];
+          actieDicht(); $('swCompact').click(); actieOpenen('ac1'); await wacht(); const regulier = !$('herhaalUitleg').textContent || $('herhaalUitleg').hidden; actieDicht();
+          return res.join() + '|' + regulier; }''')
+        check('compact: Vandaag en de notitieknoppen onder het notitieveld (krap), datum boven de wanneer-knoppen, Eenmalig boven de herhaalknoppen', r == 'true,true,true,true,true,Eenmalig|true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
