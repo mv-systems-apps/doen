@@ -482,8 +482,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     map; een elders verwijderde map telt niet mee bij dubbele id's; (6) Leeg beginnen leegt alleen Map?, een nieuwe
     doen.json kent de mappen van dit apparaat; terugzetten van doen.json houdt bestaande mappen; (7) map verwijderen
     haalt eerst vers op; offline met een kopie ouder dan een dag kan het niet.
-12c. **30 nov, daarna (versie 135290A-002):** Instellingen › Openen met (per apparaat): Laatst gekozen (standaard), Map?
-    of een vaste map; alleen bij het starten; een verwijderde vaste map valt terug op Laatst gekozen. "Geen lijsten",
+12c. **30 nov, daarna (versie 135290A-002):** Instellingen › Openen met (per apparaat): Laatste (standaard), Map?
+    of een vaste map; alleen bij het starten; een verwijderde vaste map valt terug op Laatste. "Geen lijsten",
     "Geen mappen", "Geen regels", Laatste "Nooit". 12 px tussen de kaarten ook in Mappen en het mapscherm. Het
     app-icoon (cirkel met vinkje) links in de kop. In de regel kort: "nu", "volgende wk", "wk 51", herhalen "wk",
     "mnd", "kw.", "½ jr", "jr" (elders voluit). Koppen zoals thuis 1352909-00C: het icoon na de terugknop 10 px naar

@@ -2219,10 +2219,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const huis = await plus('Huis'), werk = await plus('Werk');
     w.eval("kiesMap('" + huis + "')"); await rust(2000);
     d.getElementById('tab-instellingen').click(); await slaap(30);
-    controle('Instellingen: "Openen met" staat op Laatst gekozen', d.querySelector('#openMet span').textContent === 'Laatst gekozen');
+    controle('Instellingen: "Openen met" staat op Laatste', d.querySelector('#openMet span').textContent === 'Laatste');
     d.getElementById('openMet').click(); await slaap(30);
     const opties = [...d.querySelectorAll('#keuze .optie .nm')].map((x) => x.textContent).join();
-    controle('keuzes: Laatst gekozen, Map? (grijs), dan de mappen', opties === 'Laatst gekozen,Map?,Huis,Werk' && d.querySelectorAll('#keuze .optie .nm')[1].classList.contains('grijs'), opties);
+    controle('keuzes: Laatst gekozen, Map? (grijs), dan de mappen', opties === 'Laatste,Map?,Huis,Werk' && d.querySelectorAll('#keuze .optie .nm')[1].classList.contains('grijs'), opties);
     [...d.querySelectorAll('#keuze .optie')].find((b) => /Werk/.test(b.textContent)).click(); await slaap(50);
     controle('gekozen: Werk in de regel', d.querySelector('#openMet span').textContent === 'Werk');
     w.close(); vensters.length = 0;
@@ -2241,7 +2241,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.close(); vensters.length = 0;
     w = await start(od, null, idb); await rust(2000); d = w.document;
     d.getElementById('tab-instellingen').click(); await slaap(30);
-    controle('vaste map verwijderd: weer de laatst gekozen (Huis), instelling terug op Laatst gekozen', w.eval('gekozen') === huis && d.querySelector('#openMet span').textContent === 'Laatst gekozen' && w.eval('openMet') === '');
+    controle('vaste map verwijderd: weer de laatst gekozen (Huis), instelling terug op Laatste', w.eval('gekozen') === huis && d.querySelector('#openMet span').textContent === 'Laatste' && w.eval('openMet') === '');
     w.close(); vensters.length = 0;
   }
 
