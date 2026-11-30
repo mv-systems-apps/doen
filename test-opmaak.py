@@ -294,6 +294,22 @@ async def main():
           mapSluiten(); toonScherm('doen');
           return [afstand <= 8 && afstand >= 0, dicht, open1 > 60, open2 === open1, weer].join('|'); }''')
         check('koppen: pijl tot icoon hooguit 8 px; lange naam 60 px; open via icoon (ook na opnieuw tekenen), dicht via naam', r == 'true|60|true|true|60', r)
+        # Vensters onderin (30 nov): titel, labels, velden, knoppen en kruisje op 16 px van de rand (map en lijst);
+        # in de tabel Lijsten een lijsticoon voor de naam.
+        r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), W = innerWidth, uit = [];
+          handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'kl001', velden: { naam: 'Tuin' } }], 'kop01'));
+          const randen = () => { const k = document.getElementById('keuze'), l = [], rr = [];
+            for (const e of k.querySelectorAll('h3, .veld label, .veld input, .veld textarea, .bewerkknoppen .prul')) l.push(Math.round(e.getBoundingClientRect().left));
+            for (const e of k.querySelectorAll('.veld input, .veld textarea, .bewerkknoppen .knop, .kruis')) rr.push(Math.round(W - e.getBoundingClientRect().right));
+            return l.concat(rr).every((x) => x === 16) ? 'ok' : l.join() + '/' + rr.join(); };
+          mapBewerken('kop01'); await wacht(); uit.push(randen()); sluitKeuze();
+          toonScherm('mappen'); mapOpenen('kop01'); await wacht();
+          const rij = [...document.querySelectorAll('#mapScherm .maprij')].find((x) => x.dataset.id === 'kl001');
+          const ic = rij && rij.querySelector('.lijstic svg'), nm = rij && rij.querySelector('.nm');
+          uit.push(!!ic && ic.getBoundingClientRect().right < nm.getBoundingClientRect().left);
+          lijstBewerken('kl001', 'kop01'); await wacht(); uit.push(randen()); sluitKeuze(); mapSluiten(); toonScherm('doen');
+          return uit.join('|'); }''')
+        check('vensters onderin: alles op 16 px van de rand (map en lijst); lijsticoon voor de naam in de tabel Lijsten', r == 'ok|true|ok', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

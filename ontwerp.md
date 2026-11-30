@@ -490,5 +490,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     links (pijl tot icoon 8 px), een lange naam twee regels met "…" (kop 60 px), een tik op icoon of naam toont hem
     helemaal (blijft bij opnieuw tekenen, weer kort bij een ander scherm); ook de naam in het leesvenster.
     Een tik op "Doen" linksboven (Mappen, Instellingen) gaat naar de startmap op Lijsten (Openen met).
+12d. **30 nov, avond (versie 135290A-005):** vensters onderin (lijst, map, Gedaan, vragen): titel, labels, velden,
+    knoppen en kruisje op één rand van 16 px. Tabel Lijsten in het mapscherm: lijsticoon voor de naam. Plus-keuze:
+    alleen icoon en naam (geen "Lijst:"). Vastgezet blijft los van de lijsten: het item houdt zijn lijst (zichtbaar in
+    het bewerkscherm) en staat alleen in het blok Vastgezet; de kop van dat blok is de punaise (geen woord; de
+    schermlezer hoort "Vastgezet"), in de regel klein lijsticoon en lijstnaam achter de datum, op één regel, de
+    lijstnaam afgekapt met "…"; geen punaise meer rechts in de regel (de ster blijft). Mapscherm: bovenaan een grijs,
+    inklapbaar blok Lijst? met de open acties en notities zonder (bestaande) lijst, bij openen dicht, niet tijdens
+    zoeken; een tik opent ze in Lijsten, terug komt hier. Na toevoegen in het mapscherm is het vak leeg: zonder
+    lijst gaat Lijst? open en licht de regel op, in een lijst licht die lijst op.
+    Afvinken geeft geen melding met Ongedaan maken meer (de keuze van de review van 30 nov teruggedraaid): na 1,5 s
+    staat de actie in Afgerond en is daar terug te halen.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

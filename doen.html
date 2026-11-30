@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9FV8sBVoSIBZFWxtxewEDtsDXk+WUyGtF3oTj1Z0lkE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-sISFVkPbmaBL1cr8mvdRGtutn9p9YXub2v4O9spqLKk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -300,6 +300,15 @@
   /* Mappen (29 nov): het bolletje is de knop om te kiezen (44 x 44); de rest van de regel opent het mapscherm. */
   .maprij .mapknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;margin:-4px 0 -4px -6px;background:#EEF1F5;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   .maprij .naar{flex-shrink:0;display:flex;align-items:center}
+  .maprij .lijstic{flex-shrink:0;display:flex;align-items:center}
+  /* Vastgezet (30 nov): de punaise is de kop; in de regel klein de lijst waar het item bij hoort, op één regel
+     achter de datum; past het niet, dan wordt de lijstnaam afgekapt (de datum blijft heel). */
+  .kopnaam.pinkop{display:flex;align-items:center}
+  .actierij .metlijst{display:flex;align-items:center;gap:10px;min-width:0}
+  .actierij .metlijst .wanneer{flex-shrink:0;max-width:100%}
+  .actierij .lijstlabel{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;font-size:17px;line-height:1.3;color:var(--grijs)}
+  .actierij .lijstlabel svg{flex-shrink:0}
+  .actierij .lijstlabel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .kopbalk.grijs{background:#EDEFF2}
   .kopbalk.grijs .kopnaam{color:#5A6472}
   .lijst .leeg{padding:16px 14px;text-align:left;font-size:18px;color:var(--grijs)}
@@ -393,7 +402,10 @@
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
   #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:640px;margin:0 auto;box-sizing:border-box}
-  #keuze .kop{display:flex;align-items:center;gap:8px;padding:10px 6px 8px 16px}
+  #keuze .kop{display:flex;align-items:center;gap:8px;padding:10px 16px 8px 16px}
+  /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje (30 nov). */
+  #keuze .bewerk{padding-top:4px}
+  #keuze .veld{padding-left:16px;padding-right:16px}
   #keuze h3{flex:1;min-width:0;margin:0;font-size:18px;color:var(--accent)}
   /* Een titel met namen erin: de namen vet, de rest gewoon. */
   #keuze h3.delen{font-weight:400}
@@ -567,7 +579,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-005</div>
   </section>
 </main>
 
@@ -3191,7 +3203,7 @@ async function bestandTerugVanTelefoon(appMap, b) {
 function bevestigPaneel(o) {
   const k = keuzePaneel(o.titel, false);
   k.querySelector('.opties').outerHTML = (o.tekst ? '<p class="paneeltekst"></p>' : '') +
-    '<div class="bewerkknoppen" style="padding:10px 14px 14px">' + (o.nee === false ? '' : '<button class="knop tweede grijs" type="button"></button>') +
+    '<div class="bewerkknoppen" style="padding:10px 16px 14px">' + (o.nee === false ? '' : '<button class="knop tweede grijs" type="button"></button>') +
     '<button class="knop' + (o.rood === false ? '' : ' rood') + '" type="button"></button></div>';
   if (o.tekst) k.querySelector('.paneeltekst').textContent = o.tekst;
   if (o.oranje) k.querySelector('.bewerkknoppen .knop:last-child').classList.add('oranje');
@@ -3770,7 +3782,7 @@ function plusNaam(el, k, naam) {
   const s = document.createElement('span'); s.className = 'plusnaam';
   s.innerHTML = PLUS_IC[k]();
   s.prepend('+');
-  const t = document.createElement('span'); t.textContent = (k === 'lijst' ? 'Lijst: ' : '') + naam; s.appendChild(t);
+  const t = document.createElement('span'); t.textContent = naam; s.appendChild(t); // zonder 'Lijst: ': het icoon zegt het al (30 nov)
   el.appendChild(s);
   (el.closest('button') || el).setAttribute('aria-label', PLUS_WAT[k] + ': ' + naam);
 }
@@ -4295,7 +4307,7 @@ function logRegelWeg(soort, id) {
   k.querySelector('.opties').outerHTML = '<div class="logvelden">' +
     '<div class="veld"><label for="lzNaam">Actie</label><input id="lzNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd">Tijd</label><input id="lzTijd" type="time"></div></div>' +
-    '</div><div class="bewerkknoppen" style="padding:10px 14px 14px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
+    '</div><div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
     '<button class="knop tweede opnknop" type="button" aria-label="Opnieuw">' + HERHAAL_IC.replace('width="16" height="16"', 'width="26" height="26"').replace('currentColor', '#334E68') + '</button>' +
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
   const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
@@ -4860,10 +4872,10 @@ $('mapLijst').addEventListener('click', (e) => {
   else mapOpenen(r.dataset.id);
 });
 /* Het mapscherm (29 nov): kop met terug, naam, ster en potlood; daaronder de lijsten van deze map. */
-const cs = { id: '', laag: null, volgorde: false, max: 50 };
+const cs = { id: '', laag: null, volgorde: false, max: 50, losOpen: false, losMax: 50 };
 function mapOpenen(id) {
   if (!model || !model.mappen.get(id)) return;
-  cs.id = id; cs.volgorde = false; cs.kopVol = false;
+  cs.id = id; cs.volgorde = false; cs.kopVol = false; cs.losOpen = false; cs.losMax = PER; // Lijst? bij openen dicht (30 nov)
   /* De invoerbalk blijft (29 nov, zoals een winkel in thuis): zoeken en toevoegen van lijst, actie of notitie. */
   const v = $('mapTekst'); vakLeeg(v); v.blur(); mapBalk('Lijst, actie of notitie');
   deelOpen($('mapScherm'), 'balk-mappen');
@@ -4910,9 +4922,36 @@ function tekenMapScherm() {
   const inhoud = doel.querySelector('.mapinhoud');
   if (!(kopieVan(cs.id) && modelVan(cs.id))) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = navigator.onLine ? 'Laden…' : 'Niet beschikbaar zonder verbinding'; inhoud.appendChild(p); return; }
   const q = $('mapTekst').value, z = zoekVorm(q);
+  if (!z) mapLosBlok(inhoud, cs.id);
   const lijsten = tekenLijstBeheer(inhoud, cs.id, cs.volgorde && !z, () => { cs.volgorde = !cs.volgorde; tekenMapScherm(); }, z) !== false;
   const treffers = z && q[0] !== '#' && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;
   if (!lijsten && !treffers) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; inhoud.appendChild(p); }
+}
+/* Lijst? in het mapscherm (30 nov): bovenaan, grijs en inklapbaar (bij openen dicht), de open acties en notities
+   zonder lijst; een tik opent ze in Lijsten, terug komt hier. Niet tijdens zoeken (dan staan ze bij de treffers).
+   Alleen tellen zolang het blok dicht is; sorteren pas als het open is. */
+function mapLosBlok(doel, b) {
+  const m = modelVan(b);
+  const los = [];
+  for (const r of m.items.values()) if (!isAfgerond(r) && !(r.lijst && m.lijsten.has(r.lijst))) los.push(r);
+  if (!los.length) return;
+  const sec = document.createElement('section'); sec.className = 'blok'; sec.id = 'mapLos';
+  sec.appendChild(alsKop(klapKop('Lijst?', String(los.length), cs.losOpen, () => { cs.losOpen = !cs.losOpen; tekenMapScherm(); }, { klasse: 'zonderlijst' })));
+  if (cs.losOpen) {
+    const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
+    const rijen = los.filter((r) => r.soort !== 'notitie').sort(naam).concat(los.filter((r) => r.soort === 'notitie').sort(naam));
+    const l = document.createElement('div'); l.className = 'lijst';
+    for (const r of rijen.slice(0, cs.losMax)) l.appendChild(zoekRij(r, m, b, ''));
+    sec.appendChild(l);
+    if (rijen.length > cs.losMax) sec.appendChild(toonMeerKnop(rijen.length - cs.losMax, () => { cs.losMax += PER; tekenMapScherm(); }));
+    l.addEventListener('click', (e) => {
+      const rij = e.target.closest('.zoekrij');
+      if (!rij) return;
+      const terug = () => { toonScherm('mappen'); mapOpenen(b); cs.losOpen = true; tekenMapScherm(); };
+      mapSluiten(); toonScherm('doen'); zoekOpenen(b, rij.dataset.id, terug);
+    });
+  }
+  doel.appendChild(sec);
 }
 /* Typen in het mapscherm zoekt ook in de acties en notities van de map (naam en notitie), zoals de artikelen in
    een winkel in thuis: open eerst, dan afgerond; tik: naar Lijsten, terug: weer hier met de zoektekst. */
@@ -4939,7 +4978,8 @@ function mapTreffers(doel, b, q) {
   return true;
 }
 /* + in het mapscherm: een lijst, actie of notitie in deze map (een actie of notitie in de actieve lijst van de map).
-   Bestaat hij al: oplichten. De tekst blijft staan (geselecteerd), zodat je de nieuwe regel ziet; typen vervangt hem. */
+   Bestaat hij al: oplichten. Daarna is het vak leeg (30 nov, anders verdwijnen de lijsten door het zoeken): zonder
+   lijst gaat Lijst? open en licht de regel op, in een lijst licht die lijst op. */
 function mapHier(soort) {
   const b = cs.id, m = modelVan(b), vak = $('mapTekst');
   const naam = schoonTekst(vak.value);
@@ -4961,9 +5001,12 @@ function mapHier(soort) {
   if (!er) {
     const al = actieveLijsten[b] && m.lijsten.has(actieveLijsten[b]) ? actieveLijsten[b] : '';
     handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, al ? { lijst: al } : {}, aangemaakt()) }], b));
-  } else tekenMapScherm();
-  vak.select();
-  oplichten($('mapScherm').querySelector('.zoekrij[data-id="' + id + '"]'));
+  }
+  const nu = modelVan(b), r = nu && nu.items.get(id), lijst = r && r.lijst && nu.lijsten.has(r.lijst) ? r.lijst : ''; // na handelen: het nieuwe model
+  if (!lijst) cs.losOpen = true;
+  vakLeeg(vak);
+  tekenMapScherm();
+  oplichten($('mapScherm').querySelector(lijst ? '.maprij[data-id="' + lijst + '"]' : '#mapLos .zoekrij[data-id="' + id + '"]'));
 }
 function mapVakTekenen() { if (cs.id) { cs.max = PER; tekenMapScherm(); } else tekenMappen(); }
 $('mapTekst').addEventListener('input', mapVakTekenen);
@@ -5020,12 +5063,12 @@ function mapBewerken(id) {
   sterZet();
   ster.addEventListener('click', () => { favorietWisselen(id); sterZet(); });
   k.querySelector('.kop').insertBefore(ster, k.querySelector('.kruis'));
-  k.querySelector('.opties').outerHTML = '<div class="bewerk" style="padding:4px 14px 0">' +
+  k.querySelector('.opties').outerHTML = '<div class="bewerk">' +
     '<div class="veld"><label for="mapNaam">Naam</label><input id="mapNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
     '<div class="veld"><label for="mapNotitie">Notitie</label><textarea id="mapNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
     '<div class="veld"><span class="label2" id="mapKleurLabel" style="font-weight:600;color:var(--accent)">Kleur</span><div class="kleuren" id="mapKleur" role="radiogroup" aria-labelledby="mapKleurLabel"></div></div>' +
     '<div class="veld"><label for="mapLink">Link</label><input id="mapLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-    '</div><div class="bewerkknoppen" style="padding:10px 14px 14px"><button class="prul" id="mapWeg" type="button" aria-label="Map verwijderen">' + PRULLENBAK + '</button><button class="knop" id="mapOpslaan" type="button">Opslaan</button></div>';
+    '</div><div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" id="mapWeg" type="button" aria-label="Map verwijderen">' + PRULLENBAK + '</button><button class="knop" id="mapOpslaan" type="button">Opslaan</button></div>';
   const kleurDoel = k.querySelector('#mapKleur');
   const kleuren = () => {
     kleurDoel.innerHTML = '';
@@ -5246,6 +5289,7 @@ function actieRij(a, vandaag, groep) {
     if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.innerHTML = HERHAAL_IC; w.appendChild(h); w.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); }
     knop.appendChild(w);
   }
+  if (a.open && a.vast) metLijstLabel(knop, a);
   /* Geen link in de lijst (wel in de actie zelf). */
   if (a.notitie) tekst.appendChild(notitieRegel({ notitie: a.notitie }));
   /* Rechts in de regel: de punaise (vastgezet) en de ster (29 nov). */
@@ -5254,16 +5298,33 @@ function actieRij(a, vandaag, groep) {
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (a.vast ? ', vastgezet' : '') + (a.ster ? ', met ster' : '');
     knop.appendChild(sr);
     const m = document.createElement('span'); m.className = 'rijmerk';
-    m.innerHTML = (a.vast ? PIN(true) : '') + (a.ster ? STER_GEEL(true, 24) : ''); // 24 px, zoals in thuis en de andere iconen (29 nov)
-    rij.appendChild(m);
+    /* Vastgezet: geen punaise in de regel, die staat al in de kop van het blok (30 nov). */
+    m.innerHTML = a.ster ? STER_GEEL(true, 24) : ''; // 24 px, zoals in thuis en de andere iconen (29 nov)
+    if (a.ster) rij.appendChild(m);
   }
   return rij;
+}
+/* De lijst van een vastgezet item (30 nov): een vastgezet item staat in het blok Vastgezet en niet in zijn lijst,
+   maar houdt die lijst; in de regel klein het lijsticoon en de naam. Geen (bestaande) lijst: niets. */
+let lijstKlein = ''; // LIJST_IC staat verderop: bij het eerste gebruik maken
+function lijstNaamVan(x) { const m = x.lijst ? modelVan(x.b || '') : null, l = m && m.lijsten.get(x.lijst); return l ? l.naam : ''; }
+function metLijstLabel(knop, x) {
+  const naam = lijstNaamVan(x);
+  if (!naam) return;
+  const regel = document.createElement('span'); regel.className = 'metlijst';
+  const w = knop.querySelector('.wanneer');
+  if (w) w.replaceWith(regel), regel.appendChild(w);
+  const l = document.createElement('span'); l.className = 'lijstlabel'; l.innerHTML = lijstKlein || (lijstKlein = LIJST_IC.replace('width="22" height="22"', 'width="16" height="16"').replace('#334E68', '#5A6472'));
+  const t = document.createElement('span'); t.textContent = naam; l.appendChild(t);
+  l.setAttribute('aria-label', 'lijst ' + naam);
+  regel.appendChild(l);
+  knop.insertBefore(regel, knop.querySelector('.vh'));
 }
 /* Actieregels hergebruiken: alleen een regel waarvan iets veranderde, wordt opnieuw gemaakt. */
 const actieGeheugen = new Map();
 function actieRijUitGeheugen(a, vandaag, groep) {
   /* Alle velden van de actie (uit het schema); daarnaast groep, dag en of hij net vertrekt. */
-  const sleutel = [recordSleutel('item', a.rec), groep, vandaag, doen.vertrekt.has(a.id)].join('\u0001');
+  const sleutel = [recordSleutel('item', a.rec), groep, vandaag, doen.vertrekt.has(a.id), a.vast ? lijstNaamVan(a) : ''].join('\u0001');
   const g = actieGeheugen.get(a.id);
   if (g && g.sleutel === sleutel) { pasWeer(g.pas); return g.rij; }
   const rij = actieRij(a, vandaag, groep);
@@ -5309,17 +5370,23 @@ function notitieRij(n) {
   rij.querySelector('.blaadje').setAttribute('aria-label', n.naam + ' lezen');
   rij.querySelector('.nm').textContent = n.naam;
   if (n.link) rij.querySelector('.nm').appendChild(heeftLink());
-  if (n.notitie) rij.querySelector('.tekst').appendChild(notitieRegel({ notitie: n.notitie }));
   if (n.vast || n.ster) {
+    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (n.vast ? ', vastgezet' : '') + (n.ster ? ', met ster' : '');
+    rij.querySelector('.tekstknop').appendChild(sr);
+  }
+  if (n.vast) metLijstLabel(rij.querySelector('.tekstknop'), n);
+  if (n.notitie) rij.querySelector('.tekst').appendChild(notitieRegel({ notitie: n.notitie }));
+  /* Vastgezet: de punaise staat in de kop van het blok (30 nov); de ster blijft rechts. */
+  if (n.ster) {
     const m = document.createElement('span'); m.className = 'rijmerk';
-    m.innerHTML = (n.vast ? PIN(true) : '') + (n.ster ? STER_GEEL(true, 24) : ''); // 24 px, zoals bij acties
+    m.innerHTML = STER_GEEL(true, 24); // 24 px, zoals bij acties
     rij.appendChild(m);
   }
   return rij;
 }
 function rijVoor(x, vandaag, groep) {
   if (x.soort !== 'notitie') return actieRijUitGeheugen(x, vandaag, groep);
-  const sleutel = [recordSleutel('item', x.rec), 'n'].join('\u0001');
+  const sleutel = [recordSleutel('item', x.rec), 'n', x.vast ? lijstNaamVan(x) : ''].join('\u0001');
   const g = actieGeheugen.get(x.id);
   if (g && g.sleutel === sleutel) return g.rij;
   const rij = notitieRij(x);
@@ -5377,6 +5444,12 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   const tal = String(o.tal !== undefined ? o.tal : rijen.length);
   const kop = !titel ? null : o.lijstId ? lijstKop(titel, tal, open, klik, o.lijstId, o.alles) : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open, knop: o.alles, klik }) : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open, knop: o.knop, klik })
     : klapKop(titel, tal, open, klik, { klasse: o.kopKlasse || '' });
+  /* Vastgezet (30 nov): de punaise als kop, zodat het blok niet op een lijst lijkt; de schermlezer hoort de naam. */
+  if (kop && o.pin) {
+    const kn = kop.querySelector('.kopnaam');
+    kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = PIN(true);
+    const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = titel; kn.appendChild(vh);
+  }
   if (kop) sec.appendChild(alsKop(kop));
   if (open) {
     const l = document.createElement('div'); l.className = 'lijst';
@@ -5428,7 +5501,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
   if (z) tal.textContent = String(zicht.length);
   for (const l of zicht) {
     const r = document.createElement('div'); r.className = 'maprij'; r.dataset.id = l.id;
-    r.innerHTML = (volgorde ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '') + '<span class="nm"></span><button class="icoonknop bewerk" type="button">' + POTLOOD + '</button>';
+    r.innerHTML = (volgorde ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '') + '<span class="lijstic">' + LIJST_IC + '</span><span class="nm"></span><button class="icoonknop bewerk" type="button">' + POTLOOD + '</button>';
     r.querySelector('.nm').textContent = l.naam;
     r.querySelector('.bewerk').setAttribute('aria-label', l.naam + ' bewerken');
     r.querySelector('.bewerk').addEventListener('click', () => lijstBewerken(l.id, b));
@@ -5445,8 +5518,8 @@ function lijstBewerken(id, b) {
   if (!l) return;
   sluitKeuze();
   const k = keuzePaneel('Lijst');
-  k.querySelector('.opties').outerHTML = '<div class="bewerk" style="padding:4px 14px 0"><div class="veld"><label for="lijstNaam">Naam</label><input id="lijstNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div></div>' +
-    '<div class="bewerkknoppen" style="padding:10px 14px 14px"><button class="prul" type="button" aria-label="Lijst verwijderen">' + PRULLENBAK + '</button><button class="knop" id="lijstOpslaan" type="button">Opslaan</button></div>';
+  k.querySelector('.opties').outerHTML = '<div class="bewerk"><div class="veld"><label for="lijstNaam">Naam</label><input id="lijstNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div></div>' +
+    '<div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" type="button" aria-label="Lijst verwijderen">' + PRULLENBAK + '</button><button class="knop" id="lijstOpslaan" type="button">Opslaan</button></div>';
   const inp = k.querySelector('#lijstNaam'); inp.value = l.naam;
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
   k.querySelector('#lijstOpslaan').addEventListener('click', () => {
@@ -5632,7 +5705,7 @@ function tekenDoen() {
   /* Vastgezet: in elk filter bovenaan (ook wat buiten het filter valt), en dan niet nog eens eronder. Zoeken binnen
      een filter: ook hiervan alleen wat in dat filter hoort (29 nov). Notities: alleen bij Alles. */
   const vast = (z && actief ? openF : open).filter((a) => a.vast).concat(notF.filter((n) => n.vast));
-  if (vast.length) blokken.push(['vast', 'Vastgezet', blokVolgorde(vast, vandaag, actief).map(([x, g]) => [x, g === 'laat' ? 'laat' : 'vast'])]);
+  if (vast.length) blokken.push(['vast', 'Vastgezet', blokVolgorde(vast, vandaag, actief).map(([x, g]) => [x, g === 'laat' ? 'laat' : 'vast']), { pin: true }]);
   const rest = openF.filter((a) => !a.vast).concat(notF.filter((n) => !n.vast));
   if (gekozen) {
     /* Eén keer verdelen over de lijsten (niet per lijst opnieuw door alles). */
@@ -5701,14 +5774,7 @@ function actieAfronden(a) {
     if (!doen.vertrekt.has(a.id)) return;
     clearTimeout(doen.vertrekt.get(a.id).timer); doen.vertrekt.delete(a.id);
     handelen(hs);
-    /* Ongedaan maken (besloten 30 nov): per ongeluk afgevinkt (vegen tijdens het scrollen) is zo terug. Een herhalende:
-       de afgeronde kopie terugtikken zet de datum terug; de regel in Gedaan gaat ook weg. */
-    ongedaanMelding([{ vet: a.naam }, ' afgerond.'], () => {
-      const terug = zoekItem(kid || a.id);
-      if (terug) actieHeropenen(terug);
-      const m = modelVan(a.b || '');
-      if (gid && m && m.gedaan.has(gid)) handelen(metDoel([{ actie: 'weg', soort: 'gedaan', id: gid }], a.b));
-    }, 'm-af-');
+    /* Geen melding met Ongedaan maken (30 nov avond): hij staat na 1,5 s in Afgerond en is daar terug te halen. */
   };
   doen.vertrekt.set(a.id, { timer: setTimeout(verstuur, VERTRAGING), verstuur });
   tekenDoen();

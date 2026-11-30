@@ -78,8 +78,7 @@ M = [
  ("punt 7: offline oude kopie toch", "  } else if (Date.now() - (kopieVan(id).tijd || 0) > 864e5) {", "  } else if (false) {"),
  ("punt 8: / niet in de notitie", "  const past = zoekerOok(q);\n", "  const past = zoeker(q);\n"),
  ("punt 8: geen stukje notitie", "    if (st) { const n = document.createElement('span'); n.className = 'wanneer stukje'; n.textContent = st; rij.querySelector('.tekstknop').appendChild(n); }", ""),
- ("punt 9: geen Ongedaan na afvinken", "    ongedaanMelding([{ vet: a.naam }, ' afgerond.'], () => {", "    (() => {})([{ vet: a.naam }, ' afgerond.'], () => {"),
- ("punt 9: Gedaan-regel blijft na Ongedaan", "      if (gid && m && m.gedaan.has(gid)) handelen(metDoel([{ actie: 'weg', soort: 'gedaan', id: gid }], a.b));", ""),
+ ("afvinken: toch een melding", "    handelen(hs);\n    /* Geen melding met Ongedaan maken", "    handelen(hs); ongedaanMelding([{ vet: a.naam }, ' afgerond.'], () => {}, 'm-af-');\n    /* Geen melding met Ongedaan maken"),
  ("punt 12: Map? niet grijs", "<span class=\"tal\"></span>';\n    r.querySelector('.mapknop').setAttribute('aria-label', 'Zonder map'", "<span class=\"tal\"></span>';\n    r.querySelector('.nm').classList.remove('grijs'); r.querySelector('.mapknop').setAttribute('aria-label', 'Zonder map'"),
  ("punt 13: verplaatsmelding generiek", "    if (r) r.verplaatsGemeld = true;", "    if (r) r.verplaatsGemeld = false; continue;"),
  ("punt 14: mapscherm niet vers", "  else if (navigator.onLine && gekoppeld && Date.now() - (kopieVan(id).tijd || 0) > 60000) {", "  else if (false) {"),
@@ -99,9 +98,27 @@ M = [
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
+ # 30 nov avond: plus-keuze, tabel Lijsten, Vastgezet, Lijst? in het mapscherm
+ ("plus-keuze: weer Lijst: voor de naam", "t.textContent = naam; s.appendChild(t);", "t.textContent = (k === 'lijst' ? 'Lijst: ' : '') + naam; s.appendChild(t);"),
+ ("tabel Lijsten zonder icoon", "'<span class=\"lijstic\">' + LIJST_IC + '</span><span class=\"nm\"></span>", "'<span class=\"nm\"></span>"),
+ ("vastgezet: geen lijst in de regel", "  if (a.open && a.vast) metLijstLabel(knop, a);\n", ""),
+ ("vastgezet notitie: geen lijst in de regel", "  if (n.vast) metLijstLabel(", "  if (false) metLijstLabel("),
+ ("vastgezet: punaise weer rechts", "    if (a.ster) rij.appendChild(m);", "    m.innerHTML += a.vast ? PIN(true) : ''; rij.appendChild(m);"),
+ ("vastgezet: woord in de kop", "  if (kop && o.pin) {", "  if (false) {"),
+ ("vastgezet: lijstnaam uit het geheugen", ", a.vast ? lijstNaamVan(a) : ''].join", "].join"),
+ ("vastgezet notitie: lijstnaam uit het geheugen", "'n', x.vast ? lijstNaamVan(x) : ''", "'n'"),
+ ("vastgezet: lijst niet achter de datum", "  if (w) w.replaceWith(regel), regel.appendChild(w);", ""),
+ ("Lijst? ook tijdens zoeken", "  if (!z) mapLosBlok(inhoud, cs.id);", "  mapLosBlok(inhoud, cs.id);"),
+ ("Lijst? niet dicht bij openen", "cs.losOpen = false; cs.losMax = PER;", "cs.losMax = PER;"),
+ ("Lijst? gaat niet open na toevoegen", "  if (!lijst) cs.losOpen = true;\n", ""),
+ ("mapscherm: tekst blijft na toevoegen", "  vakLeeg(vak);\n  tekenMapScherm();\n  oplichten($('mapScherm').querySelector(lijst", "  tekenMapScherm();\n  oplichten($('mapScherm').querySelector(lijst"),
+ ("Lijst?: notities door de acties", ".sort(naam).concat(los.filter((r) => r.soort === 'notitie').sort(naam))", ".concat(los.filter((r) => r.soort === 'notitie')).sort(naam)"),
+ ("Lijst?: lijst die niet bestaat telt als lijst", "!(r.lijst && m.lijsten.has(r.lijst))) los.push(r);", "!r.lijst) los.push(r);"),
+ ("Lijst?: terug dicht", "mapOpenen(b); cs.losOpen = true; tekenMapScherm(); };", "mapOpenen(b); };"),
+ ("Lijst?: lijst licht niet op", "querySelector(lijst ? '.maprij[data-id=\"' + lijst + '\"]' :", "querySelector(lijst ? '.maprij[data-id=\"x\"]' :"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z49,5m'
+DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z49,5m'
 def proef(m):
     naam, a, b = m
     if a not in t: return naam, None

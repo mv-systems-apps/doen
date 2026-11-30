@@ -221,11 +221,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(30);
     controle('doen: terugtikken binnen 1,5 s: niets gebeurd (geen Gedaan-regel, niets in de wachtrij)', !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && wC.eval('wachtrij.length') === w0 && wC.eval('model.gedaan.size') === h0);
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(1700);
-    controle('doen: na 1,5 s schuift hij door naar de volgende keer; melding "afgerond" met Ongedaan maken (30 nov)', !!rijC('Vuilnis buiten zetten') && !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && !laat('Vuilnis buiten zetten') && /Vuilnis buiten zetten afgerond/.test(dC.getElementById('meldingen').textContent), groepen());
-    { const m = [...dC.querySelectorAll('#meldingen .melding')].find((x) => /afgerond\./.test(x.textContent));
-      [...m.querySelectorAll('.knop')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await rust(800);
-      controle('Ongedaan maken na afvinken (herhalend): weer te laat, zonder afgeronde kopie en zonder regel in Gedaan', laat('Vuilnis buiten zetten') && !dC.querySelector('#afgerond') && wC.eval('model.gedaan.size') === 0, groepen());
-      rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(1700); }
+    controle('doen: na 1,5 s schuift hij door naar de volgende keer; geen melding (30 nov avond: terughalen kan in Afgerond)', !!rijC('Vuilnis buiten zetten') && !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && !laat('Vuilnis buiten zetten') && !/afgerond\./.test(dC.getElementById('meldingen').textContent), groepen());
     await rust(2500);
     controle('doen: in het bestand de volgende keer en wanneer (niet wie)', new RegExp('^actie;Vuilnis buiten zetten;datum=' + volgende + ';herhaal=week;klaar=[^;]+(;op=[^;]+;opu=[^;]+)?$', 'm').test(R(odC.bestanden['doen.json'].tekst)), R(odC.bestanden['doen.json'].tekst));
     rijC('Lamp vervangen').querySelector('.rondje').click(); await slaap(30);
@@ -944,7 +940,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('punaise: de focus blijft op de knop (review)', dP.activeElement === k.querySelector('.merk-vast'));
     controle('punaise: meteen vastgezet (zonder Opslaan), knop aan, in het bestand gaat het mee', k.querySelector('.merk-vast').getAttribute('aria-pressed') === 'true' && wP.eval("model.items.get(" + JSON.stringify(id('Kerstkaarten')) + ").vast") === '1');
     k.querySelector('.kruis').click(); await slaap(20);
-    controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder; punaise rechts', koppen() === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1 && !!dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg'), koppen() + ' ' + namen());
+    controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder; de punaise is de kop (30 nov), niet meer rechts in de regel; de schermlezer hoort "vastgezet"', koppen() === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1
+      && !!dP.querySelector('[data-blok="vast"] .kopnaam.pinkop svg') && !dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk') && /vastgezet/.test(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .vh').textContent), koppen() + ' ' + namen());
     for (const f of ['Nu', 'Ooit', 'Herhalend']) {
       [...dP.querySelectorAll('#doenFilters .filter')].find((b) => b.getAttribute('aria-label').startsWith(f + ',')).click(); await slaap(20);
       controle('vastgezet ook in ' + f, koppen().split(',')[0] === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten', koppen() + ' ' + namen());
@@ -2249,6 +2246,29 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   }
 
   /* 5z98. Koppen (30 nov, zoals thuis 1352909-00C): lange naam ingekort, open en dicht via icoon en naam. */
+  if (deel('5z99 vastgezet: de punaise is de kop, de lijst staat in de regel')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    d.getElementById('kopMap').click(); await slaap(30);
+    const v = d.getElementById('mapTekst'); v.value = 'Werk'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+    const b = w.eval("mapLijst()[0].id");
+    await kiesMapNaam(w, d, 'Werk');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'NU' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Ooit, als er tijd over is na de jaarafsluiting en de begroting' } }," +
+      "{ actie: 'nieuw', soort: 'item', id: 'v1111', velden: { naam: 'Begroting', lijst: 'l1111', datum: '2026-12-08', vast: '1' } }, { actie: 'nieuw', soort: 'item', id: 'v2222', velden: { naam: 'Offerte', lijst: 'l2222', vast: '1', ster: '1' } }," +
+      "{ actie: 'nieuw', soort: 'item', id: 'v3333', velden: { naam: 'Los vast', vast: '1' } }, { actie: 'nieuw', soort: 'item', id: 'v4444', velden: { naam: 'Maten', soort: 'notitie', lijst: 'l1111', vast: '1' } }], '" + b + "'))");
+    d.getElementById('tab-doen').click(); await slaap(40);
+    const rij = (id) => d.querySelector('#doenLijst [data-blok="vast"] .actierij[data-id="' + id + '"]');
+    const label = (id) => { const l = rij(id) && rij(id).querySelector('.lijstlabel'); return l ? l.textContent : ''; };
+    controle('kop van Vastgezet: de punaise, geen woord in beeld; voor de schermlezer "Vastgezet"', !!d.querySelector('[data-blok="vast"] .kopnaam.pinkop svg') && d.querySelector('[data-blok="vast"] .kopnaam').textContent === 'Vastgezet' && !!d.querySelector('[data-blok="vast"] .kopnaam .vh'));
+    controle('in de regel de lijst (ook bij een notitie); zonder lijst niets', label('v1111') === 'NU' && label('v2222') === 'Ooit, als er tijd over is na de jaarafsluiting en de begroting' && label('v4444') === 'NU' && label('v3333') === '', [label('v1111'), label('v2222'), label('v3333'), label('v4444')].join('|'));
+    controle('met datum: datum en lijst op één regel (datum eerst)', !!rij('v1111').querySelector('.metlijst > .wanneer + .lijstlabel'));
+    controle('geen punaise rechts in de regel; de ster blijft', !rij('v1111').querySelector('.rijmerk') && !!rij('v2222').querySelector('.rijmerk svg') && !rij('v4444').querySelector('.rijmerk'));
+    controle('niet onder NU zelf', !d.querySelector('#doenLijst [data-blok="lijst:l1111"] .actierij[data-id="v1111"]'));
+    w.eval("handelen(metDoel([{ actie: 'zet', soort: 'lijst', id: 'l1111', veld: 'naam', oud: 'NU', nieuw: 'Nu meteen' }], '" + b + "'))"); await slaap(30);
+    controle('lijst hernoemd: de regel toont de nieuwe naam (niet uit het geheugen)', label('v1111') === 'Nu meteen' && label('v4444') === 'Nu meteen', label('v1111'));
+    w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'v1111', veld: 'vast', oud: '1', nieuw: '' }], '" + b + "'))"); await slaap(30);
+    controle('punaise eraf: weer onder zijn lijst, zonder lijstlabel', !!d.querySelector('#doenLijst [data-blok="lijst:l1111"] .actierij[data-id="v1111"]') && !d.querySelector('#doenLijst .actierij[data-id="v1111"] .lijstlabel'));
+  }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500); const d = w.document;
@@ -2305,22 +2325,50 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('typen: lijsten zonder treffer weg, daaronder "Acties en notities" (naam), met linkteken', !/Lijsten/.test(d.getElementById('mapScherm').textContent.replace('Lijst, actie', '')) && treffers() === 'Kraan,Kruiden' && !!d.querySelector('#mapTreffers .zoekrij[data-id="h1111"] .heeftlink'), lijsten() + ' / ' + treffers());
     await typ('tu');
     controle('typen: passende lijst blijft (geen grepen), geen treffers', lijsten() === 'Tuin' && !d.getElementById('mapTreffers') && !d.getElementById('lijstVolgorde'), lijsten());
+    controle('tabel Lijsten: een lijsticoon voor elke naam', d.querySelectorAll('#mapScherm .maprij').length > 0 && [...d.querySelectorAll('#mapScherm .maprij')].every((r) => !!r.querySelector('.lijstic svg') && r.querySelector('.lijstic').nextElementSibling.classList.contains('nm')));
     await typ('xyz');
     controle('niets: "Niets gevonden"', /Niets gevonden/.test(d.getElementById('mapScherm').textContent));
     await typ('Schuur');
-    controle('+ keuze: actie, notitie en Lijst', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.dataset.soort).join() === 'actie,notitie,lijst');
+    controle('+ keuze: actie, notitie en Lijst; overal alleen de naam achter het icoon (geen "Lijst:"), de schermlezer hoort "Nieuwe lijst: Schuur"', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.dataset.soort).join() === 'actie,notitie,lijst'
+      && [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].every((b) => b.textContent.trim() === '+Schuur' && !!b.querySelector('svg'))
+      && d.querySelector('#tagLijst .tagoptie.nieuw[data-soort="lijst"]').getAttribute('aria-label') === 'Nieuwe lijst: Schuur', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.textContent).join('|'));
     [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'lijst').click(); await slaap(30);
     controle('Lijst: in Huis (niet in de gekozen map), vak leeg, de lijst licht op', w.eval("Array.from(modelVan('" + huis + "').lijsten.values()).map((l) => l.naam).join()") === 'Tuin,Klussen,Schuur' && !w.eval("Array.from(modelVan('" + werk + "').lijsten.values()).length") && v.value === '' && !!d.querySelector('#mapScherm .maprij.oplicht'));
     await typ('Lamp vervangen');
     v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
     const lamp = w.eval("JSON.stringify(Array.from(modelVan('" + huis + "').items.values()).filter((x) => x.naam === 'Lamp vervangen').map((x) => [x.soort || 'actie', x.lijst]))");
-    controle('Enter: actie in Huis, in de actieve lijst van Huis; de tekst blijft, de treffer licht op', lamp === '[["actie","l1111"]]' && v.value === 'Lamp vervangen' && !!d.querySelector('#mapTreffers .zoekrij.oplicht'), lamp);
+    controle('Enter: actie in Huis, in de actieve lijst van Huis; het vak is leeg (30 nov), de lijsten staan er, Tuin licht op', lamp === '[["actie","l1111"]]' && v.value === '' && /Tuin/.test(lijsten()) && d.querySelector('#mapScherm .maprij.oplicht') && d.querySelector('#mapScherm .maprij.oplicht').dataset.id === 'l1111', lamp);
+    await typ('Lamp vervangen');
     d.getElementById('mapPlus').click(); await slaap(30);
-    v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
-    controle('nog eens + en Enter: geen tweede', w.eval("Array.from(modelVan('" + huis + "').items.values()).filter((x) => x.naam === 'Lamp vervangen').length") === 1);
+    controle('nog eens dezelfde naam en +: geen tweede, vak leeg', w.eval("Array.from(modelVan('" + huis + "').items.values()).filter((x) => x.naam === 'Lamp vervangen').length") === 1 && v.value === '');
     await typ('Maten');
     [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'notitie').click(); await slaap(30);
     controle('notitie: in Huis', w.eval("Array.from(modelVan('" + huis + "').items.values()).some((x) => x.naam === 'Maten' && x.soort === 'notitie')"));
+    /* Lijst? in het mapscherm (30 nov): grijs, bovenaan, bij openen dicht; zonder actieve lijst gaat het open en licht de nieuwe regel op. */
+    w.eval("delete actieveLijsten['" + huis + "']");
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'n7777', velden: { naam: 'Aantekening', soort: 'notitie' } }, { actie: 'nieuw', soort: 'item', id: 'a7777', velden: { naam: 'Afvoer' } }, { actie: 'nieuw', soort: 'item', id: 'w7777', velden: { naam: 'Weesje', lijst: 'l9999' } }], '" + huis + "'))");
+    await typ('Zolder opruimen');
+    v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
+    const los = () => [...d.querySelectorAll('#mapLos .zoekrij .nm')].map((x) => x.textContent).join();
+    const blokken = () => [...d.querySelectorAll('#mapScherm .mapinhoud > section')].map((x) => x.id || 'lijsten').join();
+    controle('zonder actieve lijst: Lijst? gaat open, bovenaan, grijs; de nieuwe regel licht op; vak leeg', blokken() === 'mapLos,lijsten' && !!d.querySelector('#mapLos .kopbalk.zonderlijst') && /Zolder opruimen/.test(los())
+      && d.querySelector('#mapLos .zoekrij.oplicht').dataset.id === w.eval("Array.from(modelVan('" + huis + "').items.values()).find((x) => x.naam === 'Zolder opruimen').id") && v.value === '', blokken() + ' ' + los());
+    controle('Lijst?: alleen open zonder (bestaande) lijst, acties eerst, dan notities, elk op naam', los() === 'Afvoer,Weesje,Zolder opruimen,Aantekening', los());
+    controle('Lijst?: de teller is het aantal regels', d.querySelector('#mapLos .tal').textContent === String(d.querySelectorAll('#mapLos .zoekrij').length));
+    await typ('zold');
+    controle('tijdens zoeken geen Lijst? (de treffers staan er)', !d.getElementById('mapLos') && /Zolder opruimen/.test(treffers()));
+    await typ('');
+    d.querySelector('#mapLos .kopbalk').click(); await slaap(20);
+    controle('Lijst? dichtklappen: geen regels, wel de teller', !d.querySelector('#mapLos .zoekrij') && !!d.querySelector('#mapLos .tal'));
+    d.querySelector('#mapLos .kopbalk').click(); await slaap(20);
+    const zid = d.querySelector('#mapLos .zoekrij').dataset.id;
+    d.querySelector('#mapLos .zoekrij .tekstknop').click(); await slaap(40);
+    controle('tik in Lijst?: naar Lijsten van Huis, de regel licht op', !d.getElementById('scherm-doen').hidden && w.eval('gekozen') === huis && !!d.querySelector('#doenLijst .actierij.oplicht[data-id="' + zid + '"]'));
+    w.history.back(); await slaap(150);
+    controle('terug: weer het mapscherm, Lijst? open', !d.getElementById('mapScherm').hidden && !!d.querySelector('#mapLos .zoekrij'));
+    d.querySelector('#mapScherm .terug').click(); await slaap(30);
+    d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .nm').click(); await slaap(30);
+    controle('opnieuw openen: Lijst? dicht', !!d.getElementById('mapLos') && !d.querySelector('#mapLos .zoekrij'));
     await typ('kraan');
     d.querySelector('#mapTreffers .zoekrij[data-id="h1111"] .tekstknop').click(); await slaap(40);
     controle('tik op een treffer: Lijsten in Huis, de regel licht op, kop Huis', !d.getElementById('scherm-doen').hidden && w.eval('gekozen') === huis && d.getElementById('kopNaam').textContent === 'Huis' && !!d.querySelector('#doenLijst .actierij.oplicht[data-id="h1111"]'));
