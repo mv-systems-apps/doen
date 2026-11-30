@@ -284,6 +284,11 @@ controle('notities horen niet bij de acties (actieLijst, opruimen); in de CSV al
   const m = lees({ items: { a1111: { naam: 'Bellen' }, n1111: { naam: 'Maten', soort: 'notitie', notitie: 'x' } } });
   return gelijk(K.actieLijst(m).map((a) => a.naam).join() + '|' + /\nNotitie;Maten;;x;;;\r/.test(K.backupCsv(m)), 'Bellen|true');
 });
+controle('review 30 nov: een notitie met een klaar-veld (afgevinkt hier, omgezet elders) wordt nooit opgeruimd', () => {
+  const m = lees({ items: { a1111: { naam: 'Oud af', klaar: '2025-01-01T10:00' }, n1111: { naam: 'Maten', soort: 'notitie', klaar: '2025-01-01T10:00' } } });
+  const n = K.opruimen(m, NU);
+  return gelijk(n + '|' + Array.from(m.items.keys()).join(), '1|n1111');
+});
 controle('mappen: naam, notitie, link, kleur uit de vaste reeks, fav als volgnummer; op naam in het bestand', () => {
   const r = K.leesBestand(B({ mappen: { k2222: { naam: 'Werk', kleur: 'kobalt', fav: '2' }, k1111: { naam: 'Huis', kleur: 'leisteen', fav: '1', link: 'https://voorbeeld.nl/' },
     k3333: { naam: 'Raar', kleur: 'roze' }, k4444: { naam: 'Raar2', fav: '0' } } }));

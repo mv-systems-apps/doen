@@ -95,6 +95,7 @@ MUTATIES = [
   ("stap 10: dubbel: nieuwste weg", "(y[1] > x ? y[1] : x), '')", "(y[1] < x || !x ? y[1] : x), '')"),
   ("kort: kwartaal voluit", "return (lang ? 'kwartaal ' : 'Q') + d.slice(6)", "return 'kwartaal ' + d.slice(6)"),
   ("lang: maand ook kort", "  if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1]", "  if (s === 'maand') return MAANDEN[+d.slice(5, 7) - 1]"),
+  ("notitie met klaar is afgerond", "const isAfgerond = (r) => !!(r && r.klaar && !r.herhaal && r.soort !== 'notitie');", "const isAfgerond = (r) => !!(r && r.klaar && !r.herhaal);"),
   ("half jaar verschuift als een kwartaal", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 6 : 12);", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 3 : 12);"),
   ("half jaar: kwartaal schuift 1 in plaats van 2", "n * (stap === 'jaar' ? 4 : stap === 'halfjaar' ? 2 : 1)", "n * (stap === 'jaar' ? 4 : 1)"),
   ("half jaar ook bij een week", "week: ['week'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar']", "week: ['week', 'halfjaar'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar']"),

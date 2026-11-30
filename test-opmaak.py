@@ -259,7 +259,7 @@ async def main():
         check('volgorde-knop aan (mapscherm): witte rondjes op het accent; bolletje in Mappen 44 x 44', r == 'true|rgb(51, 78, 104)|rgb(255, 255, 255)|44x44', r)
         # Geen paarse restjes uit thuis (29 nov): het aftelbalkje van Ongedaan maken in leisteen.
         r = await pg.evaluate('''() => { const s = document.createElement('span'); s.className = 'aftel'; document.body.appendChild(s); const c = getComputedStyle(s).backgroundColor; s.remove();
-          const paars = /#9A93C9|rgba\\(75, ?60, ?192|#4B3CC0/i.test(document.documentElement.outerHTML); return c + '|' + paars; }''')
+          const paars = /#9A93C9|#A7A2C4|rgba\\(75, ?60, ?192|#4B3CC0/i.test(document.documentElement.outerHTML); return c + '|' + paars; }''')
         check('aftelbalkje leisteen (#9FB3C8), geen paarse kleuren meer in de pagina', r == 'rgb(159, 179, 200)|false', r)
         # Punaise, ster en kruisje (29 nov): 4 px ertussen, in het bewerkscherm en in het leesvenster.
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));

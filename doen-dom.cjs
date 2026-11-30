@@ -17,6 +17,8 @@ const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 /* Wachten tot elk geopend venster rustig is (geen geplande of lopende ronde), met een
    maximum: sneller dan een vaste tijd, en even betrouwbaar. */
 const vensters = [];
+/* Een fout in een klik- of timerafhandeling van de app (buiten de test om) telt als fout, niet als stil einde (review 30 nov). */
+for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, (e) => { console.log('FOUT  onverwachte fout in de app — ' + (e && e.message || e)); process.exit(1); });
 /* Alleen een deel draaien: DEEL=doen node doen-dom.cjs (of DEEL=5z3,backup). Een deel
    draait als zijn nummer precies klopt (5z1 niet 5z10) of als een woord in zijn titel staat
    (hoofdletters maken niet uit). Zonder DEEL: alles. Het begin (1–5e) hoort bij "basis". */
@@ -663,8 +665,9 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   if (deel('5t 024: filters bij Doen (Week/Maand/Kw./Jaar/Alles), standaard per telefoon in Ins')) {
     const nu = new Date(), dt = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const gister = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - 1), vandaagD = dt(nu);
-    const maand = vandaagD.slice(0, 7), jaar = vandaagD.slice(0, 4);
-    const odF = onedrive('actie;Te laat;datum=' + dt(gister) + '\nactie;Vandaag;datum=' + vandaagD + '\nactie;Volgend jaar;datum=' + (+jaar + 1) + '\nactie;Zomaar\nactie;Deze maand;datum=' + maand + '\n');
+    /* Een maand over twee maanden: valt nooit in deze week (review 30 nov: "deze maand" eindigt soms deze week en telt dan bij Nu). */
+    const over2 = new Date(nu.getFullYear(), nu.getMonth() + 2, 1), maand = dt(over2).slice(0, 7), jaar = vandaagD.slice(0, 4);
+    const odF = onedrive('actie;Te laat;datum=' + dt(gister) + '\nactie;Vandaag;datum=' + vandaagD + '\nactie;Volgend jaar;datum=' + (+jaar + 1) + '\nactie;Zomaar\nactie;Later maand;datum=' + maand + '\n');
     const wF = await start(odF);
     await rust(800);
     const dF = wF.document;
@@ -674,7 +677,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const namen = () => [...dF.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.textContent).join(',');
     const knop = (n) => [...dF.querySelectorAll('#doenFilters .filter')].find((b) => b.getAttribute('aria-label').startsWith(n + ','));
     controle('doen-filters: Alles (standaard, links), Nu, Later, Ooit, Herhalend; icoon en aantal', /^Alles:5\*,Nu:2,Later:2,Ooit:1,Herhalend:0$/.test(knoppen()) && koppen() === '', knoppen() + ' ' + koppen());
-    controle('Alles: echt alles, zonder tussenkoppen; eerst te laat (rood), dan alle andere op alfabet', namen() === 'Te laat,Deze maand,Vandaag,Volgend jaar,Zomaar' && !!dF.querySelector('#doenLijst .actierij .wanneer.laat'), namen());
+    controle('Alles: echt alles, zonder tussenkoppen; eerst te laat (rood), dan alle andere op alfabet', namen() === 'Te laat,Later maand,Vandaag,Volgend jaar,Zomaar' && !!dF.querySelector('#doenLijst .actierij .wanneer.laat'), namen());
     { const ic = (naam) => { const r = [...dF.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === naam); const s = r && r.querySelector('.wanneer .wicoon svg'); return s ? s.getAttribute('stroke') : '-'; };
       controle('rij: klein icoon van het filter in die kleur voor de datum (te laat: Nu); zonder periode geen icoon', ic('Te laat') === '#C2410C' && ic('Volgend jaar') === '#0E6E8C' && ic('Zomaar') === '-', [ic('Te laat'), ic('Volgend jaar'), ic('Zomaar')].join()); }
     knop('Nu').click(); await slaap(20);
@@ -877,7 +880,12 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       entries: async function* () { for (const n of [...f.keys()]) yield [n, { kind: 'file' }]; }, removeEntry: async (n) => { f.delete(n); } }; };
     const toest = { nu: 'granted', geef: 'granted' };
     const map = nep('Backups', toest);
-    for (const x of ['20261126_0800', '20261127_0800', '20261001_0800', '20261002_0800', '20261003_0800']) { map.f.set('doen_lokaal_' + x + '.json', '{}'); map.f.set('doen_lokaal_' + x + '.csv', ''); }
+    /* Relatief aan nu (review 30 nov: met vaste data faalde de test in een nieuwe week): twee van vandaag (vóór nu) en
+       drie uit de maand van twee maanden terug. */
+    const twee = (n) => String(n).padStart(2, '0'), nu0 = new Date(), dagS = (d) => d.getFullYear() + twee(d.getMonth() + 1) + twee(d.getDate());
+    const vandaagS = dagS(nu0), eerder = new Date(nu0.getFullYear(), nu0.getMonth() - 2, 1), oudS = (dag) => dagS(new Date(eerder.getFullYear(), eerder.getMonth(), dag));
+    const oud1 = vandaagS + '_0000', oud2 = vandaagS + '_0001', okt = [oudS(1) + '_0800', oudS(2) + '_0800', oudS(3) + '_0800'];
+    for (const x of [oud1, oud2].concat(okt)) { map.f.set('doen_lokaal_' + x + '.json', '{}'); map.f.set('doen_lokaal_' + x + '.csv', ''); }
     map.f.set('eigen.txt', 'x');
     wL.showDirectoryPicker = async () => map;
     dL.getElementById('tab-instellingen').click(); await slaap(30);
@@ -896,7 +904,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     dL.getElementById('btnLokaal').click(); await slaap(100);
     const namen = [...map.f.keys()].sort();
     controle('in de map: nieuw json+csv, opgeruimd (deze week 2, oktober 2), eigen bestanden blijven; niets gedownload', dl.length === 0 && namen.length === 9 && namen.includes('eigen.txt')
-      && !namen.some((n) => /20261126_0800|20261001_0800/.test(n)) && /Backups/.test(dL.getElementById('m-lokaal-klaar').textContent), namen.join());
+      && !namen.some((n) => n.includes(oud1) || n.includes(okt[0])) && /Backups/.test(dL.getElementById('m-lokaal-klaar').textContent), namen.join());
     toest.nu = 'prompt'; toest.geef = 'denied';
     dL.getElementById('btnLokaal').click(); await slaap(100);
     controle('geen toestemming voor de map: gevraagd, dan toch naar Downloads met een melding', toest.gevraagd === 1 && dl.length === 2 && /Geen toegang tot de backupmap/.test(dL.getElementById('m-lokaal-klaar').textContent));
@@ -1242,7 +1250,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('terug: weer Mappen', d.getElementById('mapScherm').hidden && !d.getElementById('scherm-mappen').hidden);
     const cw = JSON.parse(od.bestanden['doen.json'].tekst).mappen[werk];
     controle('opslaan: naam en kleur in doen.json; de kop in de kleur van de map', !d.getElementById('keuze') && cw.naam === 'Werk BV' && cw.kleur === 'kobalt' && d.getElementById('kopNaam').textContent === 'Doen', JSON.stringify(cw));
-    { const kop = () => [d.getElementById('kopNaam').textContent, d.querySelector('#kopMap svg').style.display !== 'none', d.getElementById('kopMap').classList.contains('vast'), w.document.documentElement.style.getPropertyValue('--kop')].join('|');
+    { const kop = () => [d.getElementById('kopNaam').textContent, d.querySelector('#kopMap svg').style.display !== 'none', d.getElementById('kopMap').classList.contains('vast'), w.document.documentElement.style.getPropertyValue('--kop') + (d.querySelector('meta[name="theme-color"]').getAttribute('content') === w.document.documentElement.style.getPropertyValue('--kop') ? '' : ' statusbalk anders')].join('|');
       const inMappen = kop();
       d.getElementById('tab-instellingen').click(); await slaap(30); const inInst = kop();
       d.getElementById('kopMap').click(); await slaap(30); const blijft = !d.getElementById('scherm-instellingen').hidden;
@@ -1676,7 +1684,9 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('na de Ongedaan-tijd: items in doen.json, map weg, bestand in de prullenbak; Afgerond en Gedaan mee met het bestand', !od.bestanden['doen_' + huis + '.json'] && (od.gewist || []).includes('doen_' + huis + '.json')
       && !(c.mappen || {})[huis] && c.items.i1111.naam === 'Bellen [Huis]' && !c.items.i2222.lijst && c.items.i2222.notitie === 'kort' && !c.items.i3333, JSON.stringify(c));
     controle('hier: geen kopie meer, wachtrij leeg; regel in het logboek', !w.eval("kopieen.has('" + huis + "')") && !(await w.eval("kvGet('kopie_" + huis + "')")) && w.eval('wachtrij.length') === 0
-      && /verwijderd \(in de prullenbak van OneDrive\)/.test(JSON.stringify(await w.eval("kvGet('logboek')"))));
+      && /verwijderd \(in de prullenbak van OneDrive\)/.test(JSON.stringify(await w.eval("kvGet('logboek')")))
+      /* De gewone volgorde: eerst de items in doen.json, dan het bestand weg; het vangnet (review 30 nov) is niet nodig. */
+      && !/van elders eerst naar Zonder map/.test(JSON.stringify(await w.eval("kvGet('logboek')"))));
     /* doen.json is (even) niet te lezen: de ronde gaat door met de andere bestanden, maar het mapbestand blijft staan
        tot de items in doen.json staan (nooit nergens). */
     const tuin = await maak('Tuin');
@@ -1828,6 +1838,124 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     await typ('');
     controle('weer gewoon typen: geen zoekregels, filters terug', !d.querySelector('.zoekrij') && !d.getElementById('doenFilters').hidden);
     w.close();
+  }
+
+  /* 5z93. Review 30 nov: map verwijderen en verplaatsen zonder verlies (A1, A2, A3, A6). */
+  if (deel('5z93 review: map verwijderen en verplaatsen zonder verlies')) {
+    const id = (w, n) => w.eval("mapLijst().find((c) => c.naam === '" + n + "').id");
+    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return id(w, n); };
+    /* A1: verwijderen met een verouderde kopie; een ander apparaat zette intussen iets in de map. */
+    {
+      const od = onedrive('actie;Los\n');
+      const idbA = new (require('fake-indexeddb').IDBFactory)(), idbB = new (require('fake-indexeddb').IDBFactory)();
+      const wA = await start(od, null, idbA); await rust(1500); const dA = wA.document;
+      const werk = await plus(wA, 'Werk');
+      wA.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'a1111', velden: { naam: 'Oud item' } }], '" + werk + "'))"); await rust(2500);
+      const wB = await start(od, null, idbB); await rust(2000);
+      wB.eval("kiesMap('" + werk + "')"); await rust(3000);
+      wB.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'b2222', velden: { naam: 'Nieuw van elders', notitie: 'belangrijk' } }], '" + werk + "'))"); await rust(3000);
+      wB.close(); vensters.splice(vensters.indexOf(wB), 1);
+      wA.eval('planSync(0, true)'); await rust(3000);
+      wA.eval("mapVerwijderen('" + werk + "')"); await slaap(100);
+      const ja = [...dA.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen'); if (ja) ja.click();
+      await slaap(7600); await rust(4000); await rust(4000); await rust(4000);
+      const c = JSON.parse(od.bestanden['doen.json'].tekst);
+      const namen = Object.values(c.items).map((x) => x.naam).sort().join();
+      controle('A1: verwijderen met een oude kopie: ook het item van elders komt in Zonder map, daarna pas het bestand weg', namen === 'Los,Nieuw van elders,Oud item' && !od.bestanden['doen_' + werk + '.json'] && Object.values(c.items).find((x) => x.naam === 'Nieuw van elders').notitie === 'belangrijk', namen);
+      wA.close(); vensters.length = 0;
+    }
+    /* A2: één ontvang vervalt (naam intussen bezet in Zonder map), een andere lukt: het bestand mag toch niet weg met dat item. */
+    {
+      const od = onedrive('actie;Los\n');
+      const w = await start(od); await rust(1500); const d = w.document;
+      const huis = await plus(w, 'Huis');
+      w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'i1111', velden: { naam: 'Bellen', notitie: 'nummer 0612' } }, { actie: 'nieuw', soort: 'item', id: 'i2222', velden: { naam: 'Gras' } }], '" + huis + "'))"); await rust(2500);
+      w.eval("mapVerwijderen('" + huis + "')"); await slaap(100);
+      [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(100);
+      const c0 = JSON.parse(od.bestanden['doen.json'].tekst); c0.items.x9999 = { naam: 'Bellen' }; od.zet('doen.json', JSON.stringify(c0));
+      await slaap(7600); await rust(4000); await rust(4000); await rust(4000);
+      const c = JSON.parse(od.bestanden['doen.json'].tekst);
+      controle('A2: het vervallen item komt alsnog in Zonder map (met [Huis]), met zijn notitie; daarna is het bestand weg', !!c.items.i1111 && c.items.i1111.naam === 'Bellen [Huis]' && c.items.i1111.notitie === 'nummer 0612' && !!c.items.i2222 && !od.bestanden['doen_' + huis + '.json'], JSON.stringify(c.items));
+      w.close(); vensters.length = 0;
+    }
+    /* A3: binnen de Ongedaan-tijd van map verwijderen een nieuwe map maken en er iets in zetten. */
+    {
+      const od = onedrive('actie;Los\n');
+      const w = await start(od); await rust(1500); const d = w.document;
+      const oud = await plus(w, 'Oud'); await rust(3000);
+      w.eval("mapVerwijderen('" + oud + "')"); await slaap(200);
+      const nieuw = await plus(w, 'Nieuw');
+      w.eval("kiesMap('" + nieuw + "')"); await slaap(2500);
+      d.getElementById('doenTekst').value = 'Belangrijke actie'; d.getElementById('doenPlus').click(); await slaap(2500);
+      await slaap(6000); await rust(5000); await rust(5000);
+      const f = od.bestanden['doen_' + nieuw + '.json'];
+      controle('A3: de nieuwe map is niet "elders verwijderd"; de actie staat in zijn bestand', !!f && /Belangrijke actie/.test(f.tekst) && !/op een ander apparaat verwijderd/.test(d.getElementById('meldingen').textContent) && !od.bestanden['doen_' + oud + '.json']);
+      w.close(); vensters.length = 0;
+    }
+    /* A6: verplaatst naar Werk (nog niet verstuurd), Werk elders verwijderd, Weggooien: het item blijft in de bron. */
+    {
+      const od = onedrive('actie;Los\n');
+      const echt = od.fetch; let offline = false;
+      const w = await start({ fetch: async (u, i) => { if (offline) throw new TypeError('Failed to fetch'); return echt(u, i); } }); await rust(1500); const d = w.document;
+      const huis = await plus(w, 'Huis'), werk = await plus(w, 'Werk');
+      w.eval("kiesMap('" + werk + "')"); await rust(2000); w.eval("kiesMap('" + huis + "')"); await rust(2000);
+      w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'x1111', velden: { naam: 'Paspoort verlengen', notitie: 'voor 1 maart' } }], '" + huis + "'))"); await rust(2500);
+      offline = true;
+      w.eval("actieOpenen('x1111')"); await slaap(50); w.eval("bd.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+      const c = JSON.parse(od.bestanden['doen.json'].tekst); delete c.mappen[werk]; od.zet('doen.json', JSON.stringify(c)); delete od.bestanden['doen_' + werk + '.json'];
+      offline = false; w.eval('planSync(0, true)'); await rust(4000);
+      const knop = [...d.querySelectorAll('#meldingen .knop')].find((b) => b.textContent === 'Weggooien');
+      if (knop) knop.click(); await slaap(200); w.eval('planSync(0, true)'); await rust(4000); await rust(3000);
+      const hu = JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).items;
+      controle('A6: Weggooien bij een elders verwijderde doelmap: het verplaatste item blijft in Huis', !!knop && !!hu.x1111 && hu.x1111.notitie === 'voor 1 maart', JSON.stringify(hu));
+      w.close(); vensters.length = 0;
+    }
+    /* A11: een backup bekijken (Backups → regel): het paneel telt de items en Terugzetten wordt bruikbaar. */
+    {
+      const od = onedrive('actie;Los\nactie;Melk\n');
+      const w = await start(od); await rust(1500); const d = w.document;
+      od.zet('doen_backup_20261120.json', od.bestanden['doen.json'].tekst);
+      d.getElementById('tab-instellingen').click(); await slaap(50);
+      await w.eval('backupsOpenen()'); await slaap(200);
+      const rij = d.querySelector('.backuprij'); if (rij) rij.click(); await slaap(300);
+      const k = d.getElementById('keuze');
+      controle('A11: backup bekijken: Items 2, Terugzetten aan', !!k && /Items\s*2/.test(k.textContent) && !k.querySelector('.knop').disabled, k ? k.textContent : 'geen paneel');
+      w.close(); vensters.length = 0;
+    }
+    /* A8: bewerkscherm open, een ander venster kiest een andere map (dit venster volgt): niet "verwijderd" en niet dicht. */
+    {
+      const od = onedrive('actie;Los\n');
+      const A = await start(od); await rust(1500); const dA = A.document;
+      const huis = await plus(A, 'Huis'), werk = await plus(A, 'Werk');
+      A.eval("kiesMap('" + huis + "')"); await rust(2000);
+      A.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'x1111', velden: { naam: 'Kraan' } }], '" + huis + "'))"); await rust(2500);
+      A.eval("actieOpenen('x1111')"); await slaap(50);
+      const n = dA.getElementById('actieNotitie'); n.value = 'nog niet opgeslagen'; n.dispatchEvent(new A.Event('input'));
+      A.eval("gekozen = '" + werk + "'; mapGewisseld();"); await slaap(300);
+      A.eval('planSync(0, true)'); await rust(3000);
+      controle('A8: ander venster kiest een andere map: bewerkscherm blijft open met de tekst, geen "verwijderd"', !dA.getElementById('actieScherm').hidden && dA.getElementById('actieNotitie').value === 'nog niet opgeslagen' && !/verwijderd/.test(dA.getElementById('meldingen').textContent), dA.getElementById('meldingen').textContent);
+      A.close(); vensters.length = 0;
+    }
+    /* A4: twee vensters tegelijk in beeld (geen visibilitychange), offline: het tweede mag de wachtrij van het eerste
+       niet overschrijven. */
+    {
+      const od = onedrive('actie;Schilder bellen\n');
+      const echt = od.fetch; let offline = false;
+      od.fetch = async (u, i) => { if (offline) throw new TypeError('Failed to fetch'); return echt(u, i); };
+      const idb = new (require('fake-indexeddb').IDBFactory)();
+      const voeg = async (w, n) => { const i = w.document.getElementById('doenTekst'); i.value = n; i.dispatchEvent(new w.Event('input')); w.document.getElementById('doenPlus').click(); await slaap(300); };
+      const A = await start(od, null, idb); const B = await start(od, null, idb); await rust(2000);
+      offline = true;
+      await voeg(A, 'Appels');
+      await voeg(B, 'Kaas');
+      await slaap(500);
+      A.close(); B.close(); vensters.length = 0;
+      offline = false;
+      const C = await start(od, null, idb); await rust(3000);
+      const namen = R(od.bestanden['doen.json'].tekst).split('\n').filter((x) => x.startsWith('actie')).map((x) => x.split(';')[1]).sort().join();
+      controle('A4: twee vensters tegelijk: beide nieuwe acties komen aan (één keer)', namen === 'Appels,Kaas,Schilder bellen', namen);
+      C.close(); vensters.length = 0;
+    }
   }
 
   /* 5z92. Het mapscherm met invoerbalk (29 nov, zoals een winkel in thuis); kop "Doen"; linkteken. */

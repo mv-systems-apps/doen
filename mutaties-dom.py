@@ -20,7 +20,8 @@ M = [
  ("half jaar in de lijst als halfjaar", "a.herhaal === 'halfjaar' ? 'half jaar' : a.herhaal", "a.herhaal"),
  ("geen knop ½ jr", "h === 'halfjaar' ? '½ jr' : ", ""),
  ("verwijderen: wacht niet op de Ongedaan-tijd", "  const i = rij.findIndex((h) => h && h.wacht > Date.now());", "  const i = -1;"),
- ("verwijderen: bestand weg voor de items in doen.json staan", "(h.actie === 'vertrek' || h.actie === 'bestandWeg') && wachtrij.some(", "(h.actie === 'vertrek') && wachtrij.some("),
+ # (30 nov) 'bestand weg voor de items in doen.json staan' vervalt als mutatie: het vangnet in bestandWegDoen (A1) vangt
+ # dezelfde volgorde nu op; die wordt getest met 'A1: verwijderen zonder verse controle'.
  ("verwijderen: afgeronde gaan ook mee", "  const mee = Array.from(m.items.values()).filter((r) => !isAfgerond(r));", "  const mee = Array.from(m.items.values());"),
  ("verwijderen: geen [Huis] bij een bezette naam", "    record.naam = vrijeNaam(r.naam, verz, r.id, c.naam);", "    record.naam = r.naam;"),
  ("elders verwijderd: toch versturen", "  if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return mapEldersWeg(b, voorDit());", ""),
@@ -43,9 +44,16 @@ M = [
  ("mapscherm: geen actieve lijst", "    const al = actieveLijsten[b] && m.lijsten.has(actieveLijsten[b]) ? actieveLijsten[b] : '';", "    const al = '';"),
  ("mapscherm: placeholder blijft Map", "  const v = $('mapTekst'); vakLeeg(v); v.blur(); mapBalk('Lijst, actie of notitie');", "  const v = $('mapTekst'); vakLeeg(v); v.blur();"),
  ("Lijsten biedt weer Lijst aan", "plusKeuze('doenTekst', () => ['actie', 'notitie'],", "plusKeuze('doenTekst', () => ['actie', 'notitie', 'lijst'],"),
- ("geen linkteken bij een map", "  if (c.link) r.querySelector('.nm').appendChild(heeftLink());", ""),
- ("geen notitie onder de mapkop", "  if (c.notitie || c.link) { const n = document.createElement('div');", "  if (false) { const n = document.createElement('div');"),
+ ("geen linkteken bij een map", "  if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink());", ""),
+ ("geen notitie onder de mapkop", "  if (c.notitie || ml) { const n = document.createElement('div');", "  if (false) { const n = document.createElement('div');"),
  ("terug uit treffer niet naar het mapscherm", "  alleZoek.laag = laagOpen(() => { alleZoek.laag = null; if (terug) { terug(); return true; }", "  alleZoek.laag = laagOpen(() => { alleZoek.laag = null;"),
+ ("A1: verwijderen zonder verse controle", "    if (missen.length) {\n      if (h && h.hid) verstuurd.add(h.hid);", "    if (false) {\n      if (h && h.hid) verstuurd.add(h.hid);"),
+ ("A3: eigen nieuwe map telt als elders verwijderd", "    || wachtrij.some((h) => h.soort === 'map' && h.id === b && (h.actie === 'nieuw' || h.actie === 'terug'));", "    || false;"),
+ ("A6: vertrek blijft na weggooien doelmap", "  const weg = (h) => doelVan(h) === b || (!!h.paar && paren.has(h.paar) && (h.actie === 'vertrek' || h.actie === 'bestandWeg'));", "  const weg = (h) => doelVan(h) === b;"),
+ ("A4: wachtrij van een ander venster overschreven", "      if (!anders) { schrijf(); return; }", "      { schrijf(); return; }"),
+ ("statusbalk blijft kobalt", "  const tc = document.querySelector('meta[name=\"theme-color\"]'); if (tc) tc.setAttribute('content', c ? kleurVan(c) : KLEUR_HEX.leisteen);", ""),
+ ("A8: bewerkscherm dicht bij andere map", "  if (itemVan(o)) return;\n", ""),
+ ("A11: backup bekijken leest acties", "  inhoudEl.appendChild(regel('Items', m.items.size));", "  inhoudEl.appendChild(regel('Items', m.acties.size));"),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
@@ -56,7 +64,8 @@ slecht = 0
 for naam, a, b in M:
     if a not in t: print(naam, ': grijpt niet aan'); slecht += 1; continue
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
     rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
+    if not rood and r.returncode != 0: rood = ['gestopt met code %d' % r.returncode]
     print(naam, ':', len(rood), 'rood'); slecht += 0 if rood else 1
 sys.exit(1 if slecht else 0)

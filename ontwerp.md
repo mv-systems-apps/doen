@@ -458,6 +458,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     In Lijsten maakt + geen lijst meer. Notitie en link van de map staan onder de kop van het mapscherm.
     De kop van de app: op Lijsten de map met pijl, op Mappen en Instellingen "Doen" (zonder pijl, tik doet niets).
     Linkteken achter de naam ook bij mappen en treffers; punaise en ster in de lijst 24 px (zoals thuis).
+11c. **Review 30 nov — gerepareerd** (versie 1352909-019): map verwijderen kijkt vlak voor het weggooien naar het
+    bestand zoals het nu is (open items van elders of een vervallen ontvang eerst ook naar Zonder map; onleesbaar:
+    niet weg); een eigen nieuwe map in de wachtrij telt niet als elders verwijderd; Weggooien bij een elders
+    verwijderde doelmap haalt ook het vertrek uit de bron weg; twee vensters tegelijk voegen hun wachtrij samen
+    (bekende kenmerken komen niet terug); het bewerkscherm blijft open als een ander venster een andere map kiest;
+    backup bekijken telt items; een notitie is nooit afgerond; maplink alleen veilig (https); statusbalk in de kleur
+    van de kop. Open ontwerpvragen uit de review: zie de lijst van 30 nov.
 12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
     ook offline (§6, oranje bevestiging).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor

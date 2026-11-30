@@ -2,10 +2,10 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gGinv0wVSjmXQ+sAqeGRBcZ7KKaWXdiIiiTJm4dmmJM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/jX4yIRzjC1/iSZcIDpPeJB73xcK6PFk2rWJ3fNaH8o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#1D3FAF">
+<meta name="theme-color" content="#334E68">
 <title>Doen</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -545,7 +545,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-018</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-019</div>
   </section>
 </main>
 
@@ -1019,7 +1019,8 @@ function schrijfBestand(model) {
 /* Een naam is uniek binnen een deel, behalve voor afgeronde acties (stap 8): in Afgerond mag dezelfde naam vaker
    staan (een herhalende actie laat elke keer een afgeronde kopie achter). Een afgeronde telt dus niet mee, en is
    zelf nooit bezet. */
-const isAfgerond = (r) => !!(r && r.klaar && !r.herhaal);
+/* Een notitie is nooit afgerond, ook niet met een klaar-veld (afgevinkt op het ene apparaat, omgezet op het andere). */
+const isAfgerond = (r) => !!(r && r.klaar && !r.herhaal && r.soort !== 'notitie');
 function zoekOpNaam(verz, naam, behalve) {
   const n = normNaam(naam);
   for (const r of verz.values()) if (r.id !== behalve && !isAfgerond(r) && normNaam(r.naam) === n) return r;
@@ -1316,7 +1317,7 @@ function opruimen(model, nu) {
   let n = 0;
   const ag = afgerondGrens(model, nu);
   for (const r of Array.from(model.items.values())) {
-    if (r.klaar && !r.herhaal && r.klaar.slice(0, 10) < ag) { model.items.delete(r.id); n++; }
+    if (isAfgerond(r) && r.klaar.slice(0, 10) < ag) { model.items.delete(r.id); n++; }
   }
   /* Gedaan niet op tijd; het aantal begrenst logBeperken (instelling gedaan, standaard 500). */
   return n;
@@ -1898,6 +1899,38 @@ async function kvSleutels(voor) {
     const r = d.transaction('kv').objectStore('kv').getAllKeys();
     r.onsuccess = () => resolve((r.result || []).filter((k) => typeof k === 'string' && k.indexOf(voor) === 0));
     r.onerror = () => reject(r.error);
+  });
+}
+/* De wachtrij opslaan zonder die van een ander venster te overschrijven (review 30 nov, A4: twee vensters tegelijk in
+   beeld, bijvoorbeeld de app en een browsertab naast elkaar). In één transactie: heeft een ander venster intussen
+   opgeslagen (de stand is anders), dan de handelingen die dit venster nog nooit zag erbij. Wat dit venster zelf
+   verstuurde of ongedaan maakte, kent het al (bekendeHids) en komt dus niet terug. */
+const bekendeHids = new Set();
+function hidsKennen(rij) { for (const h of rij || []) if (h && h.hid) bekendeHids.add(h.hid); }
+async function kvSetWachtrij(waarde) {
+  KV_GEHEUGEN.delete('wachtrij');
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const t = d.transaction('kv', 'readwrite'), st = t.objectStore('kv');
+    let s = null, erbij = [];
+    const rs = st.get('stand');
+    rs.onsuccess = () => {
+      const anders = (rs.result || '') !== mijnStand;
+      const schrijf = () => {
+        hidsKennen(waarde);
+        st.put(erbij.length ? waarde.concat(erbij) : waarde, 'wachtrij');
+        s = standBij(st, 'wachtrij');
+      };
+      if (!anders) { schrijf(); return; }
+      const rw = st.get('wachtrij');
+      rw.onsuccess = () => { const hier = new Set(waarde.map((h) => h && h.hid)); erbij = (Array.isArray(rw.result) ? rw.result : []).filter((h) => h && h.hid && !bekendeHids.has(h.hid) && !hier.has(h.hid)); schrijf(); };
+    };
+    t.oncomplete = () => {
+      if (s) mijnStand = s;
+      if (erbij.length) { hidsKennen(erbij); const al = new Set(wachtrij.map((h) => h.hid)); wachtrij = wachtrij.concat(erbij.filter((h) => !al.has(h.hid))); if (navigator.onLine) planSync(0); }
+      resolve();
+    };
+    t.onerror = () => reject(t.error);
   });
 }
 async function kvDel(sleutel) {
@@ -2758,7 +2791,7 @@ const nietBewaard = new Set();
 const HULP_SLEUTELS = ['logboek', 'backupDag'].concat(Object.keys(KEUZES).filter((k) => KEUZES[k].hulp));
 async function bewaar(sleutelKv, waarde) {
   try {
-    await kvSet(sleutelKv, waarde);
+    if (sleutelKv === 'wachtrij' && Array.isArray(waarde)) await kvSetWachtrij(waarde); else await kvSet(sleutelKv, waarde);
     nietBewaard.delete(sleutelKv);
   } catch (e) {
     if (HULP_SLEUTELS.indexOf(sleutelKv) !== -1) return;
@@ -3137,6 +3170,7 @@ function onleesbaarMelden(ronde, b) {
 /* Na een geslaagde ronde opslaan. Sloeg een ander venster intussen de wachtrij op, dan die nemen zonder wat hier
    verstuurd is, in plaats van hem te overschrijven. */
 async function naRondeOpslaan(verstuurd, bestanden) {
+  for (const hid of verstuurd) bekendeHids.add(hid); // verstuurd: nooit meer terug uit een andere wachtrij
   try {
     if ((await kvLees('stand')) !== mijnStand) {
       const opgeslagen = (await kvLees('wachtrij')) || [];
@@ -3228,15 +3262,49 @@ async function syncRonde() {
 async function bestandWegDoen(appMap, b, verstuurd) {
   const opgehaald = await bestandOphalen(appMap, b);
   if (opgehaald.geenToegang) { geenToegangMelden(appMap); return { geenToegang: true }; }
-  if (!opgehaald.weg) await OPSLAG.weg(appMap, opgehaald.item.id);
+  if (!opgehaald.weg) {
+    /* Vlak voor het weggooien het bestand zoals het nú is bekijken (review 30 nov, A1/A2): staat er een open item in dat
+       niet in doen.json (of een andere map) is aangekomen, bijvoorbeeld net op een ander apparaat toegevoegd of een
+       ontvang die vervallen is, dan eerst dat item ook naar Zonder map en pas daarna weg. Niet te lezen: niet weg. */
+    const g = leesBestand(opgehaald.tekst !== undefined ? opgehaald.tekst : opgehaald.bytes);
+    const h = wachtrij.find((x) => x.actie === 'bestandWeg' && doelVan(x) === b);
+    if (!g.ok || (g.model.kapot && g.model.kapot.length)) {
+      if (h && h.hid) verstuurd.add(h.hid);
+      logboek([bestandsnaam(b) + ' niet verwijderd: ' + (g.ok ? 'er staan onleesbare regels in' : 'niet te lezen') + '; het blijft in OneDrive staan']);
+      return { veranderd: false, zelfde: true };
+    }
+    const kc = kopieVan(''), c = kc && leesBestand(kc.tekst), cm = c && c.ok ? c.model : model;
+    const elders = (id) => cm.items.has(id) || Array.from(modellen.entries()).some(([x, m]) => x !== b && m.items.has(id));
+    const missen = Array.from(g.model.items.values()).filter((r) => !isAfgerond(r) && !elders(r.id));
+    if (missen.length) {
+      if (h && h.hid) verstuurd.add(h.hid);
+      const herkomst = (g.model.map && g.model.map.naam) || 'Map', paar = willekeurig(8), verz = new Map(cm.items), hs = [];
+      for (const r of missen) {
+        const record = recordNaarJson('item', r);
+        record.naam = vrijeNaam(r.naam, verz, r.id, herkomst);
+        delete record.lijst; delete record.ontv;
+        verz.set(r.id, { id: r.id, naam: record.naam, klaar: record.klaar, herhaal: record.herhaal });
+        hs.push({ actie: 'ontvang', soort: 'item', b: '', id: r.id, record, paar });
+      }
+      hs.push({ actie: 'bestandWeg', soort: 'bestand', b, paar });
+      logboek([bestandsnaam(b) + ': ' + telTekst(missen.length, 'item', 'items') + ' van elders eerst naar Zonder map, daarna weg']);
+      setTimeout(() => handelen(hs), 0); // na deze ronde (die de oude bestandWeg uit de wachtrij haalt)
+      return { veranderd: false, zelfde: true };
+    }
+    await OPSLAG.weg(appMap, opgehaald.item.id);
+  }
   mapHierWeg(b, verstuurd);
   logboek([bestandsnaam(b) + ' verwijderd (in de prullenbak van OneDrive)']);
   return { veranderd: true, zelfde: false };
 }
 /* Alles van een map op deze telefoon weg: wachtrij, kopie, model; was hij gekozen, dan geen. */
 function mapHierWeg(b, verstuurd) {
-  for (const h of wachtrij) if (doelVan(h) === b && h.hid && verstuurd) verstuurd.add(h.hid);
-  wachtrij = wachtrij.filter((h) => doelVan(h) !== b);
+  /* Een verplaatsing naar deze map die nu niet meer aankomt: ook het vertrek uit de bron weg, anders verdwijnt het
+     item daar zonder ergens aan te komen (review 30 nov, A6). */
+  const paren = new Set(wachtrij.filter((h) => doelVan(h) === b && h.actie === 'ontvang' && h.paar).map((h) => h.paar));
+  const weg = (h) => doelVan(h) === b || (!!h.paar && paren.has(h.paar) && (h.actie === 'vertrek' || h.actie === 'bestandWeg'));
+  for (const h of wachtrij) if (weg(h) && h.hid && verstuurd) verstuurd.add(h.hid);
+  wachtrij = wachtrij.filter((h) => !weg(h));
   zetKopie(b, null); modellen.delete(b); sync.overslaan.delete(b);
   if (gekozen === b) { gekozen = ''; keuzeBewaren('gekozen'); }
 }
@@ -3296,7 +3364,10 @@ async function rondeBestand(appMap, b, verstuurd) {
   const eerst = voorDit()[0];
   if (b && eerst && eerst.actie === 'bestandWeg') return bestandWegDoen(appMap, b, verstuurd);
   /* Op een ander apparaat verwijderd (doen.json kent hem niet meer), terwijl hier nog een kopie staat (§4.6). */
-  const kent = sync.centraal ? sync.centraal.has(b) : !!(model && model.mappen.has(b));
+  /* Ook een map die deze telefoon zelf nog aanmaakt (of terugzet) en die nog in de wachtrij staat, bijvoorbeeld
+     achter een map verwijderen met Ongedaan maken (review 30 nov, A3): die is niet elders verwijderd. */
+  const kent = (sync.centraal ? sync.centraal.has(b) : !!(model && model.mappen.has(b)))
+    || wachtrij.some((h) => h.soort === 'map' && h.id === b && (h.actie === 'nieuw' || h.actie === 'terug'));
   if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return mapEldersWeg(b, voorDit());
   for (let poging = 0; poging < 4; poging++) {
     const opgehaald = await bestandOphalen(appMap, b);
@@ -3767,6 +3838,7 @@ async function standNagaan() {
     kopie = k && (k.formaat === FORMAAT || leesBestand(k.tekst).ok) ? k : null;
     await kopieenLezen(false);
     wachtrij = metKenmerk((await kvLees('wachtrij')) || []);
+    hidsKennen(wachtrij);
     mijnStand = s;
     bouwModel();
     tekenAlles();
@@ -3798,6 +3870,7 @@ async function gegevensLaden() {
   kopie = await kvGet('kopie');
   await kopieenLezen(true);
   wachtrij = metKenmerk((await kvGet('wachtrij')) || []);
+  hidsKennen(wachtrij);
   /* Een kopie van een ouder bestandsformaat blijft: leesBestand zet hem om, en de id's zijn vast, dus de
      keuzes blijven geldig (ook offline staat de lijst er meteen). Alleen een kopie die deze versie niet kan
      lezen (onleesbaar of nieuwer) telt niet, en dan ook de keuzes niet.
@@ -4151,7 +4224,7 @@ function herbasis(klad, oud, nieuw, velden) {
 const VEEG_VINK = '<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 const VEEG_NOTITIE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="28" height="28"');
 /* Per kant het icoon onder de rij; zonder notitie hetzelfde icoon grijs. */
-const VEEG_ICOON = { r: VEEG_VINK, opn: HERHAAL_IC.replace('currentColor', '#FFFFFF').replace('width="16" height="16"', 'width="28" height="28"').replace(' style="vertical-align:-2px;margin-right:3px"', ''), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replace(/#334E68/g, '#A7A2C4'),
+const VEEG_ICOON = { r: VEEG_VINK, opn: HERHAAL_IC.replace('currentColor', '#FFFFFF').replace('width="16" height="16"', 'width="28" height="28"').replace(' style="vertical-align:-2px;margin-right:3px"', ''), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replace(/#334E68/g, '#9FB3C8'),
   weg: PRULLENBAK.replace(/#B4232A/g, '#FFFFFF').replace('width="24" height="24"', 'width="28" height="28"') };
 const VEEG_RIJ = '.actierij, .logrij';
 /* Wat vegen met deze rij doet: { rechts, links, weg } (functies of null). Pas bij het vegen uitgerekend. */
@@ -4466,6 +4539,8 @@ function kopTekenen() {
   k.classList.toggle('vast', !opLijsten);
   if (opLijsten) { k.removeAttribute('aria-disabled'); k.setAttribute('aria-label', 'Map kiezen'); } else { k.setAttribute('aria-disabled', 'true'); k.removeAttribute('aria-label'); }
   document.documentElement.style.setProperty('--kop', c ? kleurVan(c) : KLEUR_HEX.leisteen);
+  /* De statusbalk van de telefoon in de kleur van de kop (review 30 nov: stond nog op het kobalt van thuis). */
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', c ? kleurVan(c) : KLEUR_HEX.leisteen);
 }
 /* Na een andere keuze (hier of in een ander venster): opnieuw uitrekenen en tekenen. */
 function mapGewisseld() {
@@ -4509,7 +4584,7 @@ function mapRij(c, o) {
     '<button class="mapknop" type="button">' + MAP_IC(kleurVan(c)) + '</button><span class="nm"></span>' + (o.greep ? '' : '<span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
   r.querySelector('.mapknop').setAttribute('aria-label', c.naam + (o.huidig ? ' (gekozen)' : ' kiezen'));
   r.querySelector('.nm').textContent = c.naam;
-  if (c.link) r.querySelector('.nm').appendChild(heeftLink()); // zoals in thuis: het teken achter de naam (29 nov)
+  if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink()); // zoals in thuis: het teken achter de naam (29 nov)
   if (!o.greep) { r.setAttribute('role', 'button'); r.tabIndex = 0; r.setAttribute('aria-label', c.naam + ' openen'); }
   return r;
 }
@@ -4626,7 +4701,9 @@ function tekenMapScherm() {
   ster.addEventListener('click', () => { favorietWisselen(cs.id); tekenMapScherm(); });
   doel.querySelector('.terug').addEventListener('click', mapSluiten);
   doel.querySelector('.bewerk').addEventListener('click', () => mapBewerken(cs.id));
-  if (c.notitie || c.link) { const n = document.createElement('div'); n.className = 'kopnotitie'; n.appendChild(notitieRegel(c)); doel.querySelector('.wdkop').after(n); }
+  /* De link alleen als hij veilig is (https), net als bij items (review 30 nov: een handbewerkt bestand). */
+  const ml = veiligeLink(c.link) || '';
+  if (c.notitie || ml) { const n = document.createElement('div'); n.className = 'kopnotitie'; n.appendChild(notitieRegel({ notitie: c.notitie, link: ml })); doel.querySelector('.wdkop').after(n); }
   const inhoud = doel.querySelector('.mapinhoud');
   if (!(kopieVan(cs.id) && modelVan(cs.id))) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = navigator.onLine ? 'Laden…' : 'Niet beschikbaar zonder verbinding'; inhoud.appendChild(p); return; }
   const q = $('mapTekst').value, z = zoekVorm(q);
@@ -5258,7 +5335,7 @@ function zoekRij(r, m, b) {
   rij.innerHTML = '<span class="rondje" aria-hidden="true"></span><div class="tekst"><button class="tekstknop" type="button"><span class="nm"></span></button></div>';
   rij.querySelector('.rondje').innerHTML = notitie ? BLAADJE : af ? RONDJE.gedaan : RONDJE.leeg;
   rij.querySelector('.nm').textContent = r.naam;
-  if (r.link) rij.querySelector('.nm').appendChild(heeftLink());
+  if (veiligeLink(r.link)) rij.querySelector('.nm').appendChild(heeftLink());
   const l = r.lijst && m.lijsten.get(r.lijst);
   if (l || af) {
     const w = document.createElement('span'); w.className = 'wanneer';
@@ -5428,7 +5505,7 @@ $('doenLijst').addEventListener('click', (e) => {
 });
 /* Waar iets nieuws terechtkomt: in de gekozen map (Zonder lijst), anders in doen.json. Een open item (of
    herhalende) met dezelfde naam daar telt als bestaand; een afgeronde niet (die blijft in Afgerond staan). */
-function openOpNaam(nn) { const b = gekozen; return acties.concat(notities).find((x) => x.b === b && !(x.rec && x.rec.klaar && !x.herhaal) && normNaam(x.naam) === nn) || null; }
+function openOpNaam(nn) { const b = gekozen; return acties.concat(notities).find((x) => x.b === b && !isAfgerond(x.rec) && normNaam(x.naam) === nn) || null; }
 function lijstOpNaam(nn) { const m = hm(); return !!m && Array.from(m.lijsten.values()).some((l) => normNaam(l.naam) === nn); }
 function actieToevoegen(soort) {
   soort = soort || 'actie';
@@ -5954,8 +6031,19 @@ function actieBijwerken() {
     if ($('actieKop')) tekenSoort();
   }
   if (nu) return;
-  /* Intussen verwijderd: niet stil sluiten. */
   const o = bd.oud;
+  /* Niet in beeld, maar nog gewoon in zijn eigen bestand (een ander venster koos een andere map): open laten
+     (review 30 nov, A8). */
+  if (itemVan(o)) return;
+  /* Elders naar een andere map verplaatst: zeggen waar hij nu staat, niet "verwijderd". */
+  for (const [x, m] of modellen) if (x !== (o.b || '') && m.items.has(o.id)) {
+    actieDicht();
+    const c = model && model.mappen.get(x);
+    sluitMelding(mid('m-weg', o.id), [{ vet: o.naam }, ' staat nu in ' + (c ? c.naam : 'een andere map') + '.']);
+    return;
+  }
+  if ((o.b || '') && model && model.items.has(o.id)) { actieDicht(); sluitMelding(mid('m-weg', o.id), [{ vet: o.naam }, ' staat nu in Zonder map.']); return; }
+  /* Intussen verwijderd: niet stil sluiten. */
   const link = linkVanInvoer(bd.link) || '';
   const record = { naam: schoonTekst(bd.naam) || o.naam };
   if (schoonNotitie(bd.notitie)) record.notitie = schoonNotitie(bd.notitie);
@@ -6161,7 +6249,7 @@ function tekenLogboekInstelling() {
 function tekenAfgerondInstelling() {
   tekenBewaarInstelling('afgerond', 'afgerondBewaren', (k) => {
     const grens = afgerondGrens(model, new Date(), k);
-    return [model].concat(Array.from(modellen.values())).reduce((n, m) => n + Array.from(m.items.values()).filter((x) => x.klaar && !x.herhaal && x.klaar.slice(0, 10) < grens).length, 0);
+    return [model].concat(Array.from(modellen.values())).reduce((n, m) => n + Array.from(m.items.values()).filter((x) => isAfgerond(x) && x.klaar.slice(0, 10) < grens).length, 0);
   }, 'afgeronde actie', 'afgeronde acties', '', 'Afgerond: verwijderen na');
 }
 /* ---------- lokale backup (28 nov) ----------
@@ -6444,7 +6532,9 @@ async function backupBekijken(b) {
   inhoudEl.innerHTML = '';
   if (!gelezen.ok) { inhoudEl.appendChild(regel('Niet terug te zetten', gelezen.reden === 'nieuwer-formaat' ? 'nieuwer formaat' : 'niet te lezen')); return; }
   const m = gelezen.model;
-  inhoudEl.appendChild(regel('Acties', m.acties.size));
+  /* Wat erin staat: items (acties en notities) en, bij doen.json, de mappen (review 30 nov: m.acties bestond niet). */
+  inhoudEl.appendChild(regel('Items', m.items.size));
+  if (m.mappen && m.mappen.size) inhoudEl.appendChild(regel('Mappen', m.mappen.size));
   const knop = k.querySelector('.knop');
   knop.disabled = false;
   knop.addEventListener('click', async () => {
