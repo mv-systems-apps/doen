@@ -530,5 +530,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12k. **30 nov, avond (versie 135290A-00C):** "volgende wk" heet in de regel "wk →" ("nu" blijft). Het datumveld in het
     bewerkscherm toont dezelfde tekst als de lijsten ("vandaag 30 nov", "wk → (7–13 dec)", "Q4"). Compact: "Vandaag"
     met de onderkant gelijk aan de notitieknoppen.
+12l. **30 nov, avond (versie 135290A-00D), review middag punt 1–3:** de opgeslagen wachtrij is de waarheid. Wat een
+    venster kende en weglaat (verstuurd, ingetrokken), komt in "wegHids" (de laatste 2000) en gaat voor elk venster
+    uit de wachtrij, ook uit een geheugen dat het nog had; wat een ander venster opsloeg komt erbij, en dan wordt er
+    opnieuw gerekend en getekend. Elke ronde begint (binnen de lock) met de opgeslagen wachtrij. Na de ronde blijft
+    wat de ronde zelf toevoegde (aanvulling bij verplaatsen). "Verstuurd" pas na geslaagd schrijven (B2).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

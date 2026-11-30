@@ -50,7 +50,7 @@ M = [
  ("A1: verwijderen zonder verse controle", "    if (missen.length) {\n      if (h && h.hid) verstuurd.add(h.hid);", "    if (false) {\n      if (h && h.hid) verstuurd.add(h.hid);"),
  ("A3: eigen nieuwe map telt als elders verwijderd", "    || wachtrij.some((h) => h.soort === 'map' && h.id === b && (h.actie === 'nieuw' || h.actie === 'terug'));", "    || false;"),
  ("A6: vertrek blijft na weggooien doelmap", "  const weg = (h) => doelVan(h) === b || (!!h.paar && paren.has(h.paar) && (h.actie === 'vertrek' || h.actie === 'bestandWeg'));", "  const weg = (h) => doelVan(h) === b;"),
- ("A4: wachtrij van een ander venster overschreven", "      if (!anders) { schrijf(); return; }", "      { schrijf(); return; }"),
+ ("A4: wachtrij van een ander venster overschreven", "      const erbij = oud.filter((h) => h && h.hid && !bekendeHids.has(h.hid) && !hier.has(h.hid) && !weg.has(h.hid));", "      const erbij = [];"),
  ("statusbalk blijft kobalt", "  const tc = document.querySelector('meta[name=\"theme-color\"]'); if (tc) tc.setAttribute('content', c ? kleurVan(c) : KLEUR_HEX.leisteen);", ""),
  ("A8: bewerkscherm dicht bij andere map", "  if (itemVan(o)) return;\n", ""),
  ("A11: backup bekijken leest acties", "  inhoudEl.appendChild(regel('Items', m.items.size));", "  inhoudEl.appendChild(regel('Items', m.acties.size));"),
@@ -136,6 +136,12 @@ M = [
  ("mapscherm: lijst niet eerst in de plus-keuze", "['lijst', 'actie', 'notitie'])", "['actie', 'notitie', 'lijst'])"),
  ("volgende week weer voluit", "(lang ? 'volgende week' : 'wk \u2192')", "(lang ? 'volgende week' : 'volgende wk')"),
  ("datumveld lang als vroeger", "  const t = periodeRegel(d, vandaag);\n  return t.kort", "  const t = periodeRegel(d, vandaag, true);\n  return t.kort"),
+ ("wachtrij: weg niet onthouden", "      if (nieuwWeg.length) st.put(Array.from(weg).slice(-WEG_MAX), 'wegHids');\n", ""),
+ ("wachtrij: weg niet gefilterd", "      opgeslagen = waarde.filter((h) => !(h && h.hid && (weg.has(h.hid) || hierWeg.has(h.hid)))).concat(erbij);", "      opgeslagen = waarde.concat(erbij);"),
+ ("wachtrij: niet verversen bij de ronde", "  try { if (await wachtrijVerversen()) { bouwModel(); tekenAlles(); } } catch (e) {", "  try { } catch (e) {"),
+ ("wachtrij: overgenomen niet getekend", "  if (wachtrijSamen(opgeslagen, weg)) {\n    bouwModel(); tekenAlles();\n", "  if (wachtrijSamen(opgeslagen, weg)) {\n"),
+ ("wachtrij: na de ronde de opgeslagen nemen", "  uitWachtrij((h) => !!(h.hid && verstuurd.has(h.hid)));", "  if ((await kvLees('stand')) !== mijnStand) wachtrij = ((await kvLees('wachtrij')) || []).filter((h) => !(h.hid && verstuurd.has(h.hid)));"),
+ ("verstuurd al voor het schrijven", "    const remote = opgehaald.bytes || opgehaald.tekst;\n", "    const remote = opgehaald.bytes || opgehaald.tekst;\n    for (const h of inBehandeling) if (h.hid) verstuurd.add(h.hid);\n"),
  ("naam: zonder aria-label", ' aria-label="Naam" rows="1"', ' rows="1"'),
  ("spring: lijstnaam in plaats van datum", "  if (o && o.spring) {", "  if (false) {"),
  ("spring: geen schuine pijl", "    rij.insertAdjacentHTML('beforeend', SPRING);\n", ""),
@@ -151,7 +157,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5z49,5m'
+DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5z80,5z49,5m'
 def proef(m):
     naam, a, b = m
     if a not in t: return naam, None

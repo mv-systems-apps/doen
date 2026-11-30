@@ -2391,6 +2391,75 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w2.eval("actieOpenen(acties[0].id)"); await slaap(30);
     w2.eval("$('swCompact').click()"); await slaap(20);
   }
+  if (deel('5zA1 twee vensters: de opgeslagen wachtrij is de waarheid (review 30 nov middag, punt 1-3)')) {
+    /* 1. Een venster verstuurt later niet zijn oude wachtrij opnieuw (een verwijderd item komt niet terug). */
+    { const od = onedrive('actie;Schilder bellen\n');
+      const idb = new (require('fake-indexeddb').IDBFactory)();
+      let bUit = false;
+      const odB = { fetch: async (u, i) => { if (bUit && !/download\.test|oauth|openid/.test(u)) throw new TypeError('Failed to fetch'); return od.fetch(u, i); } };
+      const A = await start(od, null, idb); const B = await start(odB, null, idb); await rust(2500);
+      const voeg = async (w, n) => { const i = w.document.getElementById('doenTekst'); i.value = n; i.dispatchEvent(new w.Event('input')); w.document.getElementById('doenPlus').click(); await slaap(300); };
+      const namen = () => R(od.bestanden['doen.json'].tekst).split('\n').filter((x) => x.startsWith('actie')).map((x) => x.split(';')[1]).sort().join();
+      bUit = true;
+      await voeg(B, 'Kaas'); await slaap(2500); await rust(3000);
+      bUit = false;
+      await voeg(A, 'Appels'); await rust(4000);
+      controle('A neemt de wijziging van B mee en verstuurt beide', namen() === 'Appels,Kaas,Schilder bellen', namen());
+      const kaas = A.eval("(acties.find((x) => x.naam === 'Kaas') || {}).id");
+      A.eval("handelen([{ actie: 'weg', soort: 'item', id: '" + kaas + "' }])"); await rust(4000);
+      { B.eval("handelen([{ actie: 'nieuw', soort: 'item', b: '', id: 'v1111', velden: { naam: 'Iets in B' } }])"); await slaap(300);
+        const op = await A.eval("kvLees('wachtrij')");
+        controle('B slaat op met zijn oude geheugen: Kaas komt niet terug in de opgeslagen wachtrij', !op.some((h) => h.actie === 'nieuw' && h.velden && h.velden.naam === 'Kaas') && op.some((h) => h.id === 'v1111'), JSON.stringify(op.map((h) => h.actie + ':' + (h.velden ? h.velden.naam : h.id))));
+      }
+      B.eval('planSync(0, true)'); await rust(4000);
+      controle('B verstuurt zijn oude wachtrij niet opnieuw: Kaas blijft weg', namen() === 'Appels,Iets in B,Schilder bellen' && B.eval('wachtrij.length') === 0, namen());
+      /* 2. Wat een ander venster opsloeg, staat meteen in beeld bij de volgende opslag hier (review A2). */
+      B.eval('planSync = () => {}'); A.eval('planSync = () => {}');
+      A.eval("handelen([{ actie: 'nieuw', soort: 'item', b: '', id: 'v2222', velden: { naam: 'Van A' } }])"); await slaap(200);
+      B.eval("handelen([{ actie: 'nieuw', soort: 'item', b: '', id: 'v3333', velden: { naam: 'Van B' } }])"); await slaap(300);
+      controle('B neemt de wijziging van A over en toont hem meteen', B.eval("acties.some((x) => x.naam === 'Van A')") && !!B.document.querySelector('#doenLijst .actierij[data-id="v2222"]'));
+      A.close(); B.close(); vensters.length = 0; }
+    /* 3. De aanvulling van elders bij verplaatsen gaat niet verloren als een ander venster tijdens de ronde opslaat (A3). */
+    { const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+      const bestand = (od, b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst);
+      const zetServer = (od, b, f) => { const j = bestand(od, b); f(j); od.zet('doen_' + b + '.json', JSON.stringify(j)); };
+      const od = onedrive('actie;Los\n');
+      const echt = od.fetch; const net = { uit: false, haak: null };
+      od.fetch = async (u, i) => { if (net.uit) throw new TypeError('Failed to fetch'); if (net.haak) net.haak(u, i || {}); return echt(u, i); };
+      const idb = new (require('fake-indexeddb').IDBFactory)();
+      const w = await start(od, null, idb); await rust(1500); const d = w.document;
+      const huis = await plus(w, 'Huis'), werk = await plus(w, 'Werk');
+      w.eval("kiesMap('" + werk + "')"); await rust(2000); w.eval("kiesMap('" + huis + "')"); await rust(2000);
+      w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'f1111', velden: { naam: 'Offerte', notitie: 'versie 1' } }], '" + huis + "'))"); await rust(2500);
+      const B = await start(od, null, idb); await rust(2000);
+      net.uit = true; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
+      w.eval("actieOpenen('f1111')"); await slaap(50); w.eval("bd.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+      zetServer(od, huis, (j) => { j.items.f1111.notitie = 'versie 1, aangevuld op de telefoon'; });
+      const huisId = od.bestanden['doen_' + huis + '.json'].id;
+      let gedaan = false;
+      net.haak = (u, i) => { if (!gedaan && i.method === 'PUT' && u.indexOf(huisId) !== -1) { gedaan = true; B.eval("handelen([{ actie: 'nieuw', soort: 'item', b: '', id: 'z1111', velden: { naam: 'Iets in B' } }])"); } };
+      net.uit = false; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
+      w.eval('planSync(0, true)'); await rust(4000); await rust(4000); await rust(4000);
+      const f = bestand(od, werk).items.f1111;
+      controle('verplaatst terwijl een ander venster opslaat: de aanvulling van elders gaat mee naar Werk', gedaan && !!f && /telefoon/.test(f.notitie) && !bestand(od, huis).items.f1111, JSON.stringify(f));
+      controle('… en de wijziging van het andere venster komt ook aan', !!JSON.parse(od.bestanden['doen.json'].tekst).items.z1111);
+      w.close(); B.close(); vensters.length = 0; }
+    /* 4. Ongedaan maken van map verwijderen geldt ook in het andere venster. */
+    { const od = onedrive('actie;Los\n');
+      const idb = new (require('fake-indexeddb').IDBFactory)();
+      const A = await start(od, null, idb); await rust(1500); const d = A.document;
+      d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new A.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+      const huis = A.eval("mapLijst().find((c) => c.naam === 'Huis').id");
+      const B = await start(od, null, idb); await rust(2000);
+      await A.eval("mapVerwijderen('" + huis + "')"); await rust(1500); await slaap(200);
+      const ja = [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen'); if (ja) ja.click(); await slaap(200);
+      B.eval("handelen([{ actie: 'nieuw', soort: 'item', b: '', id: 'y1111', velden: { naam: 'B leert de wachtrij' } }])"); await slaap(300);
+      const knop = [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Ongedaan maken');
+      if (knop) knop.click(); await slaap(200);
+      await slaap(7000); B.eval('planSync(0, true)'); await rust(4000); A.eval('planSync(0, true)'); await rust(4000);
+      controle('Ongedaan maken in A: B verwijdert de map later niet alsnog', !!knop && !!od.bestanden['doen_' + huis + '.json'] && !!JSON.parse(od.bestanden['doen.json'].tekst).mappen[huis] && !B.eval("wachtrij.some((h) => h.actie === 'bestandWeg')"));
+      A.close(); B.close(); vensters.length = 0; }
+  }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500); const d = w.document;

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7jjpIsG9sydSaRAmo3bKClQJhnA69pYZEE3zKil+yRU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-u/JUceT84+bfD3qTG+YxMsqy5rsrRKfpVRW96UcXBK0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -613,7 +613,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-00C</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-00D</div>
   </section>
 </main>
 
@@ -2029,37 +2029,68 @@ async function kvSleutels(voor) {
     r.onerror = () => reject(r.error);
   });
 }
-/* De wachtrij opslaan zonder die van een ander venster te overschrijven (review 30 nov, A4: twee vensters tegelijk in
-   beeld, bijvoorbeeld de app en een browsertab naast elkaar). In één transactie: heeft een ander venster intussen
-   opgeslagen (de stand is anders), dan de handelingen die dit venster nog nooit zag erbij. Wat dit venster zelf
-   verstuurde of ongedaan maakte, kent het al (bekendeHids) en komt dus niet terug. */
+/* De wachtrij in de browser is de waarheid (review 30 nov middag, punt 1–3: twee vensters in één profiel, bijvoorbeeld
+   de app en een browsertab). Elk venster houdt een kopie in het geheugen; bij opslaan, in één transactie:
+   - wat dit venster kende en nu weglaat (verstuurd, of ingetrokken met Ongedaan maken), komt in "wegHids": weg voor
+     elk venster, ook voor een venster dat het nog in zijn geheugen heeft (anders verstuurt dat het later opnieuw);
+   - wat een ander venster intussen opsloeg en dit venster nog nooit zag, komt erbij;
+   - wat in wegHids staat, gaat er altijd uit.
+   Veranderde de wachtrij daardoor (iets erbij of iets weg), dan opnieuw rekenen en tekenen. */
 const bekendeHids = new Set();
+const WEG_MAX = 2000; // genoeg voor een venster dat lang niet bijkwam; een hid is 6 tekens
 function hidsKennen(rij) { for (const h of rij || []) if (h && h.hid) bekendeHids.add(h.hid); }
+/* Wat dit venster zelf uit de wachtrij haalde (verstuurd, ingetrokken, vervallen): komt in dit venster nooit terug,
+   ook niet als een opslag die al liep het nog meenam. */
+const hierWeg = new Set();
+function uitWachtrij(eruit) {
+  wachtrij = wachtrij.filter((h) => { if (!eruit(h)) return true; if (h.hid) hierWeg.add(h.hid); return false; });
+}
+/* Het geheugen gelijk aan wat opgeslagen is: de opgeslagen wachtrij, plus wat alleen hier staat (nog niet opgeslagen)
+   en niet weg is. Geeft true als het geheugen veranderde. */
+function wachtrijSamen(opgeslagen, weg) {
+  const voor = wachtrij.map((h) => h.hid).join();
+  const daar = new Set(opgeslagen.map((h) => h && h.hid));
+  const isWeg = (h) => weg.has(h.hid) || hierWeg.has(h.hid);
+  const alleenHier = wachtrij.filter((h) => !daar.has(h.hid) && !isWeg(h));
+  wachtrij = opgeslagen.filter((h) => h && !isWeg(h)).concat(alleenHier);
+  hidsKennen(wachtrij);
+  return wachtrij.map((h) => h.hid).join() !== voor;
+}
 async function kvSetWachtrij(waarde) {
   KV_GEHEUGEN.delete('wachtrij');
   const d = await db();
-  return new Promise((resolve, reject) => {
+  let opgeslagen = null, weg = null;
+  await new Promise((resolve, reject) => {
     const t = d.transaction('kv', 'readwrite'), st = t.objectStore('kv');
-    let s = null, erbij = [];
-    const rs = st.get('stand');
-    rs.onsuccess = () => {
-      const anders = (rs.result || '') !== mijnStand;
-      const schrijf = () => {
-        hidsKennen(waarde);
-        st.put(erbij.length ? waarde.concat(erbij) : waarde, 'wachtrij');
-        s = standBij(st, 'wachtrij');
-      };
-      if (!anders) { schrijf(); return; }
-      const rw = st.get('wachtrij');
-      rw.onsuccess = () => { const hier = new Set(waarde.map((h) => h && h.hid)); erbij = (Array.isArray(rw.result) ? rw.result : []).filter((h) => h && h.hid && !bekendeHids.has(h.hid) && !hier.has(h.hid)); schrijf(); };
+    let s = null;
+    const rw = st.get('wachtrij'), rh = st.get('wegHids');
+    rh.onsuccess = () => {
+      const oud = Array.isArray(rw.result) ? rw.result : [];
+      weg = new Set(Array.isArray(rh.result) ? rh.result : []);
+      const hier = new Set(waarde.map((h) => h && h.hid));
+      /* Weggelaten wat dit venster kende: weg voor iedereen. */
+      const nieuwWeg = oud.filter((h) => h && h.hid && (hierWeg.has(h.hid) || (bekendeHids.has(h.hid) && !hier.has(h.hid)))).map((h) => h.hid);
+      for (const x of nieuwWeg) weg.add(x);
+      const erbij = oud.filter((h) => h && h.hid && !bekendeHids.has(h.hid) && !hier.has(h.hid) && !weg.has(h.hid));
+      opgeslagen = waarde.filter((h) => !(h && h.hid && (weg.has(h.hid) || hierWeg.has(h.hid)))).concat(erbij);
+      st.put(opgeslagen, 'wachtrij');
+      if (nieuwWeg.length) st.put(Array.from(weg).slice(-WEG_MAX), 'wegHids');
+      s = standBij(st, 'wachtrij');
     };
-    t.oncomplete = () => {
-      if (s) mijnStand = s;
-      if (erbij.length) { hidsKennen(erbij); const al = new Set(wachtrij.map((h) => h.hid)); wachtrij = wachtrij.concat(erbij.filter((h) => !al.has(h.hid))); if (navigator.onLine) planSync(0); }
-      resolve();
-    };
+    t.oncomplete = () => { if (s) mijnStand = s; resolve(); };
     t.onerror = () => reject(t.error);
   });
+  if (wachtrijSamen(opgeslagen, weg)) {
+    bouwModel(); tekenAlles();
+    if (navigator.onLine && verstuurbaar(wachtrij)) planSync(0);
+  }
+}
+/* Aan het begin van elke ronde (binnen de lock, dus alleen dit venster synchroniseert): het geheugen gelijk aan de
+   opgeslagen wachtrij. Geeft true als er iets veranderde. */
+async function wachtrijVerversen() {
+  const opgeslagen = metKenmerk((await kvLees('wachtrij')) || []);
+  const weg = new Set((await kvLees('wegHids')) || []);
+  return wachtrijSamen(opgeslagen, weg);
 }
 async function kvDel(sleutel) {
   KV_GEHEUGEN.delete(sleutel);
@@ -3283,7 +3314,7 @@ function leegBeginnenVraag() {
       if (sync.bezig) { sluitMelding('m-leeg', 'Synchroniseren is nog bezig; probeer het zo opnieuw.'); return; } // na 10 s
       /* Alleen Map? (doen.json); de mappen en hun wachtende wijzigingen blijven (besloten 30 nov). */
       mappenOnthouden = model ? new Map(model.mappen) : null;
-      kopie = null; wachtrij = wachtrij.filter((h) => !!doelVan(h));
+      kopie = null; uitWachtrij((h) => !doelVan(h));
       await kvDel('kopie'); await bewaar('wachtrij', wachtrij);
       bouwModel(); tekenAlles();
       meldingWeg('m-weg'); planSync(0);
@@ -3313,7 +3344,7 @@ function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
       ? [{ vet: naam }, ' niet verplaatst: in ' + naamMap(doelVan(h)) + ' bestond die naam al. Hij staat nog in ' + naamMap(bron) + '.']
       : [{ vet: naam }, ' niet verplaatst: ' + (doelVan(h) ? naamMap(doelVan(h)) + ' bestaat niet meer' : 'dat lukte niet') + '. Hij staat nog in ' + naamMap(bron) + '.']);
   }
-  wachtrij = wachtrij.filter((h) => !weg.has(h));
+  uitWachtrij((h) => weg.has(h));
   /* Een wijziging aan een item dat intussen (elders) naar een andere map verhuisde: daarheen sturen, als dit apparaat
      weet waar hij nu staat (besloten 30 nov). */
   /* Wijzigingen die bij vertrek elders in de bron bleken te staan: naar het doel (handelVertrek). */
@@ -3360,13 +3391,9 @@ function onleesbaarMelden(ronde, b) {
 /* Na een geslaagde ronde opslaan. Sloeg een ander venster intussen de wachtrij op, dan die nemen zonder wat hier
    verstuurd is, in plaats van hem te overschrijven. */
 async function naRondeOpslaan(verstuurd, bestanden) {
-  for (const hid of verstuurd) bekendeHids.add(hid); // verstuurd: nooit meer terug uit een andere wachtrij
-  try {
-    if ((await kvLees('stand')) !== mijnStand) {
-      const opgeslagen = (await kvLees('wachtrij')) || [];
-      wachtrij = opgeslagen.filter((h) => !(h.hid && verstuurd.has(h.hid)));
-    }
-  } catch (e) { /* dan de eigen wachtrij */ }
+  /* Verstuurd: uit het geheugen; bij het opslaan komen ze in wegHids (dit venster kende ze), en wat een ander venster
+     intussen opsloeg komt erbij (kvSetWachtrij). Wat deze ronde zelf toevoegde (de aanvulling na verplaatsen) blijft. */
+  uitWachtrij((h) => !!(h.hid && verstuurd.has(h.hid)));
   /* Alleen de kopieën van de bestanden die veranderden (elk bestand los opgeslagen). */
   for (const b of bestanden) await bewaarKopie(b);
   await bewaar('wachtrij', wachtrij);
@@ -3404,6 +3431,9 @@ async function syncRonde() {
     if (wachtrij.length && !sync.persistGevraagd) { sync.persistGevraagd = true; opslagVastzetten(); }
     return;
   }
+  /* De opgeslagen wachtrij is de waarheid: eerst bijwerken (een ander venster kan intussen verstuurd, ingetrokken of
+     toegevoegd hebben). */
+  try { if (await wachtrijVerversen()) { bouwModel(); tekenAlles(); } } catch (e) { /* dan de eigen wachtrij */ }
   const vorigeFout = sync.fout;
   sync.bezig = true; sync.fout = ''; sync.offline = false; tekenWolk();
   const verstuurd = new Set(), veranderd = new Set();
@@ -3500,7 +3530,7 @@ function mapHierWeg(b, verstuurd) {
   const paren = new Set(wachtrij.filter((h) => doelVan(h) === b && h.actie === 'ontvang' && h.paar).map((h) => h.paar));
   const weg = (h) => doelVan(h) === b || (!!h.paar && paren.has(h.paar) && (h.actie === 'vertrek' || h.actie === 'bestandWeg'));
   for (const h of wachtrij) if (weg(h) && h.hid && verstuurd) verstuurd.add(h.hid);
-  wachtrij = wachtrij.filter((h) => !weg(h));
+  uitWachtrij(weg);
   zetKopie(b, null); modellen.delete(b); sync.overslaan.delete(b);
   if (gekozen === b) { gekozen = ''; keuzeBewaren('gekozen'); }
 }
@@ -3591,7 +3621,6 @@ async function rondeBestand(appMap, b, verstuurd) {
     /* Niets veranderd sinds de vorige ronde (zelfde bestand, niets in de wachtrij, zelfde dag): niets uit te rekenen. */
     if (!opgehaald.bytes && !inBehandeling.length && sync.overslaan.get(b) === rondeSleutel(opgehaald.item.eTag)) return { veranderd: false, zelfde: true };
     const remote = opgehaald.bytes || opgehaald.tekst;
-    for (const h of inBehandeling) if (h.hid) verstuurd.add(h.hid);
     const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
     /* Offline teruggezet (vervang vooraan, stap 12): ook als het bestand in OneDrive onleesbaar is, met de backup
        als basis (die vervangt toch alles). */
@@ -3632,6 +3661,8 @@ async function rondeBestand(appMap, b, verstuurd) {
       zetKopie(b, nieuweKopie(ronde.tekst, res.item));
       veranderd = true;
     }
+    /* Pas nu verstuurd (review B2: niet al vóór het schrijven, anders telt een onleesbaar bestand als verstuurd). */
+    for (const h of inBehandeling) if (h.hid) verstuurd.add(h.hid);
     rondeKlaar(ronde, inBehandeling, verstuurd);
     meldResultaten(ronde.resultaten);
     const k = kopieVan(b);
@@ -4069,8 +4100,7 @@ async function standNagaan() {
        niet (review). */
     kopie = k && (k.formaat === FORMAAT || leesBestand(k.tekst).ok) ? k : null;
     await kopieenLezen(false);
-    wachtrij = metKenmerk((await kvLees('wachtrij')) || []);
-    hidsKennen(wachtrij);
+    wachtrijSamen(metKenmerk((await kvLees('wachtrij')) || []), new Set((await kvLees('wegHids')) || []));
     mijnStand = s;
     bouwModel();
     tekenAlles();
@@ -5241,7 +5271,7 @@ function mapWegUitvoeren(id, c, mee) {
     /* Nog niets verstuurd (de wachttijd loopt nog): de handelingen gewoon weer uit de wachtrij. */
     const nog = wachtrij.filter((h) => h.groep === groep);
     if (nog.length !== hs.length) { sluitMelding('m-fout', 'Te laat: het verwijderen is al doorgevoerd.', 'fout'); return; }
-    wachtrij = wachtrij.filter((h) => h.groep !== groep);
+    uitWachtrij((h) => h.groep === groep);
     bewaar('wachtrij', wachtrij);
     if (wasGekozen) { gekozen = id; keuzeBewaren('gekozen'); }
     bouwModel();
