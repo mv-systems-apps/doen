@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GAIDgSf8gOM+UqIcnBcownJRqyJL7os0Et2GaizwatI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-teVl13sfqxi22iibqP2uSEHGLELGmaiYbJIq8lE5rCI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -42,6 +42,14 @@
   /* Laptopmodus (30 nov, per apparaat): geen tabbalk (de kop wisselt tussen Lijsten en Mappen); de filters lager,
      het aantal naast het icoon. */
   body.laptop nav{display:none}
+  /* Iconen in de velden (30 nov avond): notitie en link links in het vak, lijst in het kiesveld (zoals de map). */
+  .metic{position:relative;display:block}
+  .metic > .vakic{position:absolute;left:12px;top:13px;display:flex;pointer-events:none}
+  #actieScherm .metic > textarea,#actieScherm .metic > input{padding-left:44px}
+  .kiesveld .lijstplek{display:flex;flex-shrink:0}
+  /* Compacte modus (per apparaat): geen labels bij Notitie, Link, Lijst en Map; de iconen zeggen het. */
+  body.compact #actieScherm .notkop label[for="actieNotitie"]{visibility:hidden}
+  body.compact #actieScherm label[for="actieLink"],body.compact #lijstLabel,body.compact #mapLabel{display:none}
   body.laptop .doenfilters .filter{height:46px;flex-direction:row;gap:8px}
   .rij .schakel{margin-left:auto}
   /* scrollbar-gutter: op een laptop blijft de ruimte voor de scrollbalk vrij, zodat het beeld niet verspringt
@@ -553,6 +561,7 @@
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="laptopLabel">Laptopmodus</span><button class="schakel" id="swLaptop" type="button" role="switch" aria-labelledby="laptopLabel"></button></div>
+        <div class="rij"><span class="label" id="compactLabel">Compacte modus</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
@@ -592,7 +601,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-008</div>
   </section>
 </main>
 
@@ -2473,6 +2482,7 @@ const KEUZES = {
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Openen met (30 nov, per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
   laptop: { lees: (v) => { laptop = v === '1'; }, waarde: () => (laptop ? '1' : ''), leeg: () => { laptop = false; } },
+  compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
   openMet: { lees: (v) => { openMet = v === '-' || (isTekst(v) && ID_PATROON.test(v)) ? v : ''; }, waarde: () => openMet, leeg: () => { openMet = ''; } },
   /* Welke blokken in Doen dicht staan (per apparaat; stap 8). Afgerond staat standaard dicht. */
   /* De actieve lijst per map (per apparaat; 29 nov): { map-id: lijst-id }. Nieuw komt daarin. */
@@ -2785,6 +2795,7 @@ const modellen = new Map(); // b → model van een mapbestand
 let gekozen = '';          // de gekozen map (stap 7); een ronde behandelt die altijd
 let acties = [];           // actieLijst van de gekozen map (en Zonder map), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
+let compact = false;         // compacte modus (30 nov, per apparaat): zie de CSS bij body.compact
 let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
 let actieveLijsten = {};   // per map de actieve lijst (KEUZES.actieveLijst)
 let gekoppeld = false;
@@ -4697,7 +4708,7 @@ const REGEL_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"
 const REGEL_BOVEN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="8" rx="1.5" fill="#C3CFDC"></rect><path d="M12 5v4M10 7h4"></path><path d="M4 15h16M4 19.5h11"></path></svg>';
 const REGEL_ONDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16M4 9h11"></path><rect x="3.5" y="13" width="17" height="8" rx="1.5" fill="#C3CFDC"></rect><path d="M12 15v4M10 17h4"></path></svg>';
 function notitieKnoppen(vak) {
-  const lab = vak && vak.parentElement && vak.parentElement.querySelector('label[for="' + vak.id + '"]');
+  const veld = vak && vak.closest('.veld'), lab = veld && veld.querySelector('label[for="' + vak.id + '"]');
   if (!lab || lab.parentElement.classList.contains('notkop')) return;
   const kop = document.createElement('div'); kop.className = 'notkop';
   lab.before(kop); kop.appendChild(lab);
@@ -6172,7 +6183,11 @@ function tekenLijstVeld() {
   const nm = $('actieLijst').querySelector('.nm');
   nm.textContent = l ? l.naam : 'Lijst?';
   nm.classList.toggle('grijs', !l);
+  $('actieLijst').querySelector('.lijstplek').innerHTML = l ? LIJST_IC : LIJST_IC.replace('#334E68', '#5A6472');
 }
+/* Iconen in de velden notitie en link (30 nov avond). */
+const VAK_LINK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>';
+const VAK_NOTITIE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M5.5 2.5h9l4 4v15h-13z"></path><path d="M14.5 2.5v4h4"></path><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"></path></svg>';
 /* "Welke map?": Geen bovenaan, dan Favorieten (eigen volgorde) en Overige (alfabetisch). Een map zonder kopie
    op dit apparaat: eerst ophalen; zonder verbinding kan dat niet (§4.5). Een andere map: Lijst wordt Geen. */
 function mapVeldKiezen() {
@@ -6281,11 +6296,11 @@ function actieOpenen(id) {
   doel.innerHTML = '<div class="wdkop"><h2 id="actieKop"></h2><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     /* Geen label "Naam" boven de naam (30 nov avond: scheelt ruimte); de schermlezer hoort het via aria-label. */
     '<div class="veld"><textarea id="actieNaam" aria-label="Naam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
-    '<div class="veld"><label for="actieNotitie">Notitie</label><textarea id="actieNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
+    '<div class="veld"><label for="actieNotitie">Notitie</label><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="actieNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
     ('<div class="veld" id="wanneerVeld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--accent)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
     '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--accent)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>') +
-    '<div class="veld"><label for="actieLink">Link</label><input id="actieLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-    '<div class="veld" id="lijstVeld"><span class="label2" id="lijstLabel" style="font-weight:600;color:var(--accent)">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
+    '<div class="veld"><label for="actieLink">Link</label><span class="metic"><span class="vakic">' + VAK_LINK + '</span><input id="actieLink" aria-label="Link" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
+    '<div class="veld" id="lijstVeld"><span class="label2" id="lijstLabel" style="font-weight:600;color:var(--accent)">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
     (a.b || model.mappen.size ? '<div class="veld"><span class="label2" id="mapLabel" style="font-weight:600;color:var(--accent)">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '');
   tagKeuze('actieNotitie', alleNotities, true);
   notitieKnoppen($('actieNotitie'));
@@ -6577,7 +6592,10 @@ let openMet = '';
 function laptopToepassen() {
   document.body.classList.toggle('laptop', laptop);
   $('swLaptop').setAttribute('aria-checked', String(laptop));
+  document.body.classList.toggle('compact', compact);
+  $('swCompact').setAttribute('aria-checked', String(compact));
 }
+$('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); laptopToepassen(); });
 $('swLaptop').addEventListener('click', () => { laptop = !laptop; keuzeBewaren('laptop'); laptopToepassen(); });
 function openMetToepassen() {
   if (openMet === '-') { gekozen = ''; return; }

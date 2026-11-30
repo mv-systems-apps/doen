@@ -513,5 +513,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     titelbalk staat vast (schoof 14 px mee). Bewerkscherm: geen label "Naam" (aria-label).
     Terugzetten uit Afgerond haalt ook de regel in Gedaan weg (zelfde naam en moment): hij was dus niet gedaan;
     opnieuw intypen laat Gedaan staan.
+12g. **30 nov, avond (versie 135290A-008):** bewerkscherm: iconen in de velden (notitie met placeholder "Notitie", link,
+    lijst zoals de map; grijs bij Lijst?). Instellingen › Compacte modus (per apparaat, standaard uit): geen labels bij
+    Notitie (de knoppen blijven), Link, Lijst en Map.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

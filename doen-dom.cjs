@@ -2353,6 +2353,22 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const v = d.getElementById('doenTekst'); v.value = 'Mailen'; v.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(30);
     controle('opnieuw intypen: een open Mailen, Gedaan blijft (hij was wel gedaan)', w.eval("acties.some((a) => a.naam === 'Mailen' && a.open)") && w.eval('model.gedaan.size') === 1);
   }
+  if (deel('5z9c compacte modus en iconen in de velden')) {
+    const od = onedrive('actie;Los\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    w.eval("actieOpenen(acties[0].id); tekenLijstVeld()"); await slaap(30);
+    const iconen = () => [!!d.getElementById('actieNotitie').closest('.metic').querySelector('.vakic svg'), d.getElementById('actieNotitie').placeholder, !!d.getElementById('actieLink').closest('.metic').querySelector('.vakic svg'),
+      d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
+    controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
+    controle('notitieknoppen staan er nog (label in een ander vak)', d.querySelectorAll('#actieScherm .notkop .notknop').length === 3);
+    controle('standaard: compact uit', !d.body.classList.contains('compact') && d.getElementById('swCompact').getAttribute('aria-checked') === 'false');
+    w.eval('actieDicht()'); d.getElementById('tab-instellingen').click(); await slaap(30);
+    d.getElementById('swCompact').click(); await slaap(30);
+    controle('aan: compact', d.body.classList.contains('compact') && d.getElementById('swCompact').getAttribute('aria-checked') === 'true');
+    const w2 = await start(od, null, idb); await rust(1500);
+    controle('onthouden op dit apparaat', w2.document.body.classList.contains('compact'));
+  }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500); const d = w.document;

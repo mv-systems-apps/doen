@@ -331,6 +331,17 @@ async def main():
           m.scrollTop = 40; await wacht(); const b = Math.round(k.getBoundingClientRect().top - h.getBoundingClientRect().bottom); m.scrollTop = 0;
           $('actieNotitie').value = ''; actieDicht(); return [naam, a, b].join(); }''')
         check('kop onder de titelbalk staat vast bij scrollen; geen label Naam', r == 'true,0,0', r)
+        # Compacte modus (30 nov avond): geen labels bij Notitie (wel de knoppen), Link, Lijst en Map; iconen in de velden.
+        r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
+          toonScherm('doen'); actieOpenen('ac1'); await wacht(); $('lijstVeld').hidden = false;
+          const zicht = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+          const normaal = [zicht(document.querySelector('label[for="actieNotitie"]')), zicht(document.querySelector('label[for="actieLink"]')), zicht($('lijstLabel'))];
+          const ic = $('actieLink').getBoundingClientRect(), svg = $('actieLink').parentNode.querySelector('.vakic svg').getBoundingClientRect();
+          const binnen = svg.left > ic.left && svg.right < ic.left + 44 && svg.top > ic.top && svg.bottom < ic.bottom;
+          actieDicht(); $('swCompact').click(); actieOpenen('ac1'); await wacht(); $('lijstVeld').hidden = false;
+          const comp = [zicht(document.querySelector('label[for="actieNotitie"]')), zicht(document.querySelector('label[for="actieLink"]')), zicht($('lijstLabel')), zicht(document.querySelector('#actieScherm .notknop'))];
+          actieDicht(); $('swCompact').click(); return [normaal.join(), binnen, comp.join()].join('|'); }''')
+        check('compact: labels Notitie, Link en Lijst weg, notitieknoppen blijven; het link-icoon staat in het veld', r == 'true,true,true|true|false,false,false,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

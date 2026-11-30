@@ -119,6 +119,10 @@ M = [
  ("kop: pijltje alleen op Lijsten", "  k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');", "  k.querySelector('svg:not(.appic)').style.display = opLijsten ? '' : 'none'; k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');"),
  ("laptop: niet toegepast bij starten", "    laptopToepassen();\n    openMetToepassen();", "    openMetToepassen();"),
  ("Afgerond: terugzetten houdt Gedaan", "else actieHeropenen(a, true); }", "else actieHeropenen(a); }"),
+ ("compact: niet onthouden", "compact: { lees: (v) => { compact = v === '1'; }", "compact: { lees: (v) => { compact = false; }"),
+ ("compact: klasse niet gezet", "  document.body.classList.toggle('compact', compact);", ""),
+ ("lijstveld zonder icoon", "  $('actieLijst').querySelector('.lijstplek').innerHTML = l ?", "  if (0) $('actieLijst').querySelector('.lijstplek').innerHTML = l ?"),
+ ("notitieknoppen weg door het icoon", "  const veld = vak && vak.closest('.veld'), lab = veld && veld.querySelector(", "  const veld = vak && vak.parentElement, lab = veld && veld.querySelector("),
  ("naam: zonder aria-label", ' aria-label="Naam" rows="1"', ' rows="1"'),
  ("spring: lijstnaam in plaats van datum", "  if (o && o.spring) {", "  if (false) {"),
  ("spring: geen schuine pijl", "    rij.insertAdjacentHTML('beforeend', SPRING);\n", ""),
@@ -134,7 +138,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z49,5m'
+DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5z49,5m'
 def proef(m):
     naam, a, b = m
     if a not in t: return naam, None
