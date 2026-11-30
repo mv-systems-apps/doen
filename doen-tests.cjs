@@ -911,12 +911,12 @@ controle('veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen e
 });
 controle('meldingen: systeemknoppen over de breedte en omrand (zoals Afmelden), niet gevuld', () =>
   (/\.melding \.knoppen \.knop\{flex:1 1 0/.test(html) && /\.melding \.knop\{background:#FFFFFF;color:var\(--accent\);border:2px solid var\(--accent\)\}/.test(html)) || 'stijl ontbreekt');
-controle('rondjes: één definitie, gevuld even groot als de buitenkant van open (13,5 = 12,4 + 2,2/2)', () => {
+controle('rondjes: één definitie (leeg en gedaan; 30 nov: de rest van thuis weg), gevuld even groot als de buitenkant van open (13,5 = 12,4 + 2,2/2)', () => {
   const r = (scripts.match(/const RONDJE = \{[\s\S]*?\n\};/) || [''])[0];
   if (!r) return 'RONDJE ontbreekt';
   const gevuld = [...r.matchAll(/r="([\d.]+)" fill="#/g)].map((m) => +m[1]);
   const open = [...r.matchAll(/r="([\d.]+)" fill="none" stroke="#[0-9A-F]+" stroke-width="([\d.]+)"/g)].map((m) => +m[1] + m[2] / 2);
-  return (gevuld.length >= 2 && open.length >= 2 && gevuld.concat(open).every((x) => Math.abs(x - 13.5) < 0.01)) || JSON.stringify({ gevuld, open });
+  return (gevuld.length >= 1 && open.length >= 1 && gevuld.concat(open).every((x) => Math.abs(x - 13.5) < 0.01)) || JSON.stringify({ gevuld, open });
 });
 controle('rondjes: krimpen nooit (flex-shrink:0)', () => /\.rondsvg\{flex-shrink:0\}/.test(html) || 'regel ontbreekt');
 controle('tabbalk: alleen weg als het toetsenbord echt open is (niet op focus alleen)', () =>

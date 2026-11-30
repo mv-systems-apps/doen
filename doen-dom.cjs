@@ -44,6 +44,8 @@ let goed = 0, fout = 0;
 function controle(naam, ok, extra) {
   if (ok) { goed++; return; }
   fout++; console.log('FOUT  ' + naam + (extra ? ' — ' + extra : ''));
+  /* Mutatietests (STOP=1): de eerste fout is genoeg; meteen stoppen scheelt uren. */
+  if (process.env.STOP) process.exit(1);
 }
 
 /* ---------- gesimuleerde OneDrive ---------- */
@@ -1938,7 +1940,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       A.eval("actieOpenen('x1111')"); await slaap(50);
       const n = dA.getElementById('actieNotitie'); n.value = 'nog niet opgeslagen'; n.dispatchEvent(new A.Event('input'));
       A.eval("gekozen = '" + werk + "'; mapGewisseld();"); await slaap(300);
-      A.eval('planSync(0, true)'); await rust(3000);
+      A.eval('planSync(0, true)'); await rust(3000); A.eval('tekenAlles()'); await slaap(50);
       controle('A8: ander venster kiest een andere map: bewerkscherm blijft open met de tekst, geen "verwijderd"', !dA.getElementById('actieScherm').hidden && dA.getElementById('actieNotitie').value === 'nog niet opgeslagen' && !/verwijderd/.test(dA.getElementById('meldingen').textContent), dA.getElementById('meldingen').textContent);
       A.close(); vensters.length = 0;
     }

@@ -90,13 +90,22 @@ M = [
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-d = tempfile.mkdtemp(); shutil.copy(os.path.join(hier, 'sw-doen.js'), d)
-slecht = 0
-for naam, a, b in M:
-    if a not in t: print(naam, ': grijpt niet aan'); slecht += 1; continue
+DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5m'
+def proef(m):
+    naam, a, b = m
+    if a not in t: return naam, None
+    d = tempfile.mkdtemp(); shutil.copy(os.path.join(hier, 'sw-doen.js'), d)
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5m', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL=DELEN, STOP='1', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
     rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     if not rood and r.returncode != 0: rood = ['gestopt met code %d' % r.returncode]
-    print(naam, ':', len(rood), 'rood'); slecht += 0 if rood else 1
+    shutil.rmtree(d, ignore_errors=True)
+    return naam, rood
+# Twee tegelijk (30 nov: met 80+ mutaties duurde het achter elkaar uren); de volgorde van de uitvoer blijft die van M.
+from concurrent.futures import ThreadPoolExecutor
+slecht = 0
+with ThreadPoolExecutor(int(os.environ.get('PARALLEL', '2'))) as ex:
+    for naam, rood in ex.map(proef, M):
+        if rood is None: print(naam, ': grijpt niet aan', flush=True); slecht += 1; continue
+        print(naam, ':', len(rood), 'rood', flush=True); slecht += 0 if rood else 1
 sys.exit(1 if slecht else 0)

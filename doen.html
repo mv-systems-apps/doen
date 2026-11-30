@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-y88u6b6G1P7hwxQGH4AGAsTyL172jLpMipB0OGvpso8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4q6C0jpkhnMY97SakzCKeVMSYT0rORNUURKDlQDFVbE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root{
-    --kopknop:44px; --veldrand:#C7D0DA; --kobalt:#1D3FAF; --accent:#334E68; --accent2:#486581; --kop:#334E68; --turkoois:#0A7581; --eenmalig:#8E33A6;
+    --kopknop:44px; --veldrand:#C7D0DA; --accent:#334E68; --accent2:#486581; --kop:#334E68;
     --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472; --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF;
     --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318;
   }
@@ -329,7 +329,7 @@
   .notkop{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .notknoppen{display:flex;gap:6px;margin:-8px 0 -2px;align-self:flex-start}
   .notknop{width:44px;height:30px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:#E2E8EF;display:flex;align-items:center;justify-content:center}
-  /* Met een muis (laptop, 29 nov, als thuis 1352909-004): lagere knoppen, zodat er 8 px ruimte blijft tot het veld erboven
+  /* Met een muis (laptop, 29 nov, als thuis): lagere knoppen, zodat er 8 px ruimte blijft tot het veld erboven
      (de focusrand kwam er anders bijna tegenaan); de labelregel blijft even hoog. De telefoon blijft 30 px. */
   @media (hover:hover) and (pointer:fine){.notknop{height:24px}.notknop svg{width:18px;height:18px}.notknoppen{margin:-4px 0 0}}
   .leegregel{padding:16px 14px;font-size:18px;color:var(--grijs)}
@@ -557,7 +557,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-019</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-001</div>
   </section>
 </main>
 
@@ -610,8 +610,8 @@
 
 <script>
 'use strict';
-/* doen — acties en notities voor één persoon, in de eigen OneDrive (ontwerp.md). In opbouw: gekloond van thuis en
-   gesnoeid (stap 3); de mappen en lijsten volgen. Opbouw van dit script, van boven naar beneden
+/* doen — acties en notities voor één persoon, in de eigen OneDrive (ontwerp.md): mappen (elk een eigen bestand), lijsten
+   en Map? (doen.json). Gekloond van thuis. Opbouw van dit script, van boven naar beneden
    (elk deel begint met een kop "---------- naam ----------"):
      kern (== kern == … == einde kern ==; puur, los getest): formaat en velden (SCHEMA) ·
        lezen en schrijven · handelingen (HANDELINGEN) · gedeelde instellingen
@@ -633,7 +633,7 @@ const VERSION_RE = /Versie ([0-9A-F]+-[0-9A-F]+)/;
 const CLIENT_ID = '16777d58-ea38-4f39-b837-9674a49c99a4';
 const AUTH = 'https://login.microsoftonline.com/consumers/oauth2/v2.0';
 const GRAPH = 'https://graph.microsoft.com/v1.0';
-/* Alleen de eigen app-map (Apps/doen), niet de rest van de OneDrive (ontwerp §8). */
+/* Alleen de eigen app-map (Apps/doen), niet de rest van de OneDrive (ontwerp §6). */
 const SCOPE = 'Files.ReadWrite.AppFolder offline_access';
 const REDIRECT = new URL(APP_FILE, location.href).href.split('?')[0].split('#')[0];
 const GRENS = 10000;
@@ -978,7 +978,6 @@ function leesReeks(model, k, soort, deel, verz) {
 
 /* Onschuldige afwijkingen melden of rechtzetten (een onbekende datum: getoond zonder periode). */
 function rechtzetten(model) {
-  model.rechtgezet = 0;
   for (const r of model.items.values()) {
     if (r.datum && !periodeSoort(r.datum)) model.opgelost.push(r.naam + ': onbekende datum "' + r.datum + '", getoond zonder periode');
   }
@@ -1404,7 +1403,6 @@ function synchroniseer(remote, wachtrij, nu, klok, centraal) {
      gelezen model nog eens te schrijven (review 2.1: scheelt een volle schrijfronde). Staat het bestand er niet
      precies zo als de app het schrijft, dan schrijft de app één keer extra: dat is veilig (nooit minder). */
   const voor = (typeof remote === 'string' ? remote : new TextDecoder().decode(remote)).replace(/^\uFEFF/, '');
-  const rechtgezet = model.rechtgezet;
   model.nu = tijdstipTekst(nu);
   /* Tegen de servertijd: een verdachte ronde schrijft wel (er blijft niets hangen),
      maar daarna is de servertijd weer van vandaag, dus de telefoon blijft verdacht
@@ -1425,9 +1423,9 @@ function synchroniseer(remote, wachtrij, nu, klok, centraal) {
      weer schrijven leiden; review R F2). */
   /* Omgezet uit een ouder formaat (29 nov): pas wegschrijven bij de eerste echte wijziging. Wie alleen kijkt, laat het
      bestand zoals het is; een andere telefoon met de oudere versie kan dan gewoon verder. */
-  const meerDanWachtrij = opgeruimd > 0 || rechtgezet > 0 || !!gelezen.omgezet;
+  const meerDanWachtrij = opgeruimd > 0 || !!gelezen.omgezet;
   return { ok: true, tekst, resultaten, alias, opgelost: model.opgelost, klokVerdacht: verdacht, meerDanWachtrij,
-    gewijzigd: opgeruimd > 0 || rechtgezet > 0 || (wachtrij.length > 0 && (tekst !== voor || !!gelezen.omgezet)) };
+    gewijzigd: opgeruimd > 0 || (wachtrij.length > 0 && (tekst !== voor || !!gelezen.omgezet)) };
 }
 
 /* Bestanden (ontwerp §3): doen.json (b = '') en per map doen_<id>.json (b = de id van de map). Elke handeling
@@ -1582,7 +1580,7 @@ function tagTelling(notities) {
 /* Week (sinds 1352908): ISO-week, maandag t/m zondag, als 2026-W49 (het ISO-jaar: de week van 4 januari is week 1).
    Herhalen: elke week (geen vaste dag). */
 const PERIODE = { dag: /^\d{4}-\d{2}-\d{2}$/, week: /^\d{4}-W\d{2}$/, maand: /^\d{4}-\d{2}$/, kwartaal: /^\d{4}-K[1-4]$/, jaar: /^\d{4}$/ };
-/* Half jaar (29 nov, als thuis 1352909-005): bij een dag, maand of kwartaal. Een oudere Doen kent het niet: die toont
+/* Half jaar (29 nov, als thuis): bij een dag, maand of kwartaal. Een oudere Doen kent het niet: die toont
    zo'n actie als niet herhalend (het veld blijft in het bestand). */
 const HERHAAL_BIJ = { dag: ['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'], week: ['week'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar'], kwartaal: ['kwartaal', 'halfjaar', 'jaar'], jaar: ['jaar'] };
 /* "elke week", "elk kwartaal", "elk half jaar" (lijst, CSV, botsingsmelding, herhaaltekst). */
@@ -2301,11 +2299,7 @@ async function tokenAanvraag(velden) {
     accessTot: nu + (json.expires_in || 3600) * 1000,
     refresh: json.refresh_token || oud.refresh,
     /* Vernieuwen verlengt de grens van 24 uur niet: die telt vanaf het aanmelden. */
-    aangemeldOp: velden.grant_type === 'authorization_code' ? nu : oud.aangemeldOp,
-    naam: oud.naam || '',
-    /* Wanneer de naam het laatst werd opgevraagd; na opnieuw aanmelden (misschien een
-       ander account) meteen opnieuw. */
-    naamOp: velden.grant_type === 'authorization_code' ? 0 : (oud.naamOp || 0)
+    aangemeldOp: velden.grant_type === 'authorization_code' ? nu : oud.aangemeldOp
   };
   await kvSet('auth', nieuw);
   return nieuw;
@@ -2977,7 +2971,7 @@ function serverDag(item) {
    item: { id, eTag, gewijzigd } (gewijzigd = tijd van de laatste wijziging volgens
    de server, voor de klok). map: alleen de naam (er is één app-map).
    Vereist van een dienst: schrijven met een voorwaarde op de versie (If-Match/eTag),
-   anders is samen bewerken niet veilig. Zie ontwerp.md §7a (Google Drive later). */
+   anders is samen bewerken niet veilig. */
 const JSON_KOP = { 'Content-Type': 'application/json; charset=utf-8' };
 function nieuweKopie(tekst, item, scheef) {
   return { formaat: FORMAAT, tekst, eTag: item.eTag, fileId: item.id, tijd: Date.now(), serverDag: serverDag(item), scheef: scheef === undefined ? scheefVan(item) : scheef };
@@ -3138,7 +3132,7 @@ async function bestandMaken(appMap, b) {
   const k = kopieVan(b);
   if (k && k.fileId) {
     /* Hoofdknop: de lijst van deze telefoon wordt het nieuwe bestand; leeg beginnen
-       alleen na een bevestiging (alleen bij doen.json; een verdwenen map komt in stap 10). */
+       alleen na een bevestiging (alleen bij doen.json; een elders verwijderde map: mapEldersWeg). */
     melding(mid('m-weg', b), [{ vet: bestandsnaam(b) }, ' staat niet meer in de OneDrive-map ', { vet: appMap.naam }, '. Er is niets opgeslagen.'], [
       { tekst: 'Terugzetten vanaf dit apparaat', actie: () => bestandTerugVanTelefoon(appMap, b) }].concat(b ? [] : [
       { tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]));
@@ -3622,8 +3616,6 @@ function naamVan(h) {
    zoekwoorden, herhalen als "elke week", een tijdstip als de dag; leeg als "leeg". */
 function waardeTekst(veld, v) {
   const vandaag = datumTekst(new Date());
-  if (veld === 'aantal') return (v || '1') + '×';
-  if (veld === 'opaantal') return v ? v + '×' : 'het vaste aantal';
   if (v === undefined || v === null || v === '') return 'leeg';
   /* Maand en kwartaal voluit ("december", "kwartaal 1"); Q4 en dec staan alleen in de lijst. */
   if (veld === 'datum' && periodeSoort(v)) return periodeRegel(v, vandaag, periodeSoort(v) === 'maand' || periodeSoort(v) === 'kwartaal').lang;
@@ -3731,11 +3723,7 @@ const PIJL_RECHTS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"
 /* Eén definitie voor alle rondjes: 28 px; het gevulde rondje is even groot als
    de buitenkant van het open rondje (lijn meegerekend). Ze krimpen nooit. */
 const RONDJE = {
-  /* Op de lijst (4.1): gevuld met een witte min (een tik haalt het eraf); het vinkje is alleen voor gekocht. */
-  aan: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="#334E68"></circle><path d="M9 14h10" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>',
-  plus: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#334E68" stroke-width="2.2"></circle><path d="M14 9v10M9 14h10" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round"></path></svg>',
   leeg: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#334E68" stroke-width="2.2"></circle></svg>',
-  elders: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#9FB3C8" stroke-width="2.2"></circle></svg>',
   gedaan: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="#334E68"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
 };
 const PIJL_IN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FB3C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>';
@@ -4630,9 +4618,9 @@ function tekenTab() {
   if (!$('scherm-instellingen').hidden) tekenInstellingen();
 }
 
-/* Bij elk notitieveld (29 nov, als thuis 1352909-003): rechts naast "Notitie" knoppen voor een regel bovenaan en een
+/* Bij elk notitieveld (29 nov, als thuis): rechts naast "Notitie" knoppen voor een regel bovenaan en een
    regel onderaan, en (alleen in Doen) links daarvan een regel bovenaan met de datum van vandaag ("dd-mm "), voor een
-   logboek in de notitie. Iconen (als thuis 1352909-004): het licht gevulde blokje met een plus is de nieuwe regel, de
+   logboek in de notitie. Iconen (als thuis): het licht gevulde blokje met een plus is de nieuwe regel, de
    streepjes zijn de tekst die er al staat. Een tik zet een lege regel daar (staat er al een lege eerste of laatste regel, dan die), zet
    de cursor erin en opent zo het toetsenbord. Via het input-event groeit het veld mee en telt het als wijziging (een
    lege regel alleen niet: dezelfde notitie na opschonen). */
@@ -4683,8 +4671,8 @@ function regelErbij(vak, waar) {
 
 /* ---------- tabblad Mappen ---------- */
 /* Favorieten (eigen volgorde, fav in doen.json) en Overige (alfabetisch), de gekozen map bovenaan onder Huidig;
-   Zonder map als regel met het aantal (niet te kiezen). Een tik kiest; het potlood bewerkt. Onderaan "Map":
-   typen filtert, + maakt aan (of kiest de bestaande). ontwerp §5.1. */
+   Map? (zonder map) bovenaan met het aantal. Het icoon kiest, de naam opent het mapscherm. Onderaan "Map":
+   typen filtert, + maakt aan (of springt naar de bestaande). ontwerp §5.1. */
 const KLEUR_HEX = { leisteen: '#334E68', kobalt: '#1F4FB8', paars: '#6A3CBF', framboos: '#B0245E', steenrood: '#B42318', oker: '#946F00', groen: '#2E6B30', groenblauw: '#0B6E72' };
 const KLEUR_NAAM = { leisteen: 'Leisteen', kobalt: 'Kobalt', paars: 'Paars', framboos: 'Framboos', steenrood: 'Steenrood', oker: 'Okergeel', groen: 'Groen', groenblauw: 'Groenblauw' };
 const MAP_PAD = 'M3.5 6.5a2 2 0 0 1 2-2h4l2.2 2.5h6.8a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z';
@@ -4979,7 +4967,7 @@ function favVolgordeZetten(volgorde) {
   if (hs.length) handelen(hs); else tekenMappen();
 }
 /* Bewerken (potlood): naam, kleur, notitie, link; de ster in de kop zet hem meteen bij de favorieten (of eraf).
-   Verwijderen komt in stap 10 (de items gaan dan naar Zonder map). */
+   Verwijderen: de prullenbak (mapVerwijderen; de items gaan naar Map?). */
 function mapBewerken(id) {
   const c = model.mappen.get(id);
   if (!c) return;
@@ -6210,7 +6198,7 @@ function tekenWanneer() {
   $('herhaalVeld').hidden = !soort;
   if (soort) segment($('herhaalSoort'), [['', 'Nee']].concat(HERHAAL_BIJ[soort].map((h) => [h, h === 'kwartaal' ? 'Kw.' : h === 'halfjaar' ? '½ jr' : h[0].toUpperCase() + h.slice(1)])), bd.herhaal, (h) => {
     bd.herhaal = h; tekenWanneer();
-    /* Eerst tekenen, dan de uitleg eronder in beeld (29 nov, als thuis 1352909-006). */
+    /* Eerst tekenen, dan de uitleg eronder in beeld (29 nov, als thuis). */
     const hv = $('herhaalVeld'); if (hv && hv.scrollIntoView) hv.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
   /* De onthouden dag geldt alleen zolang de datum niet zelf veranderd is (zoals bij opslaan). */
@@ -7099,7 +7087,6 @@ window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
   try {
     await gegevensLaden();
     await keuzesLaden();
-    /* De app opent op Doen, of op Mappen als er nog geen map gekozen is (§5). */
     mapGewisseld();
     /* Altijd op Lijsten: geen map gekozen = Zonder map (29 nov). */
     toonScherm('doen');
