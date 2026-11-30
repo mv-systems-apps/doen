@@ -505,5 +505,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     Laptopmodus (per apparaat): geen tabbalk, filters 46 px met het aantal naast het icoon. De kop is de wissel: op
     Lijsten naar Mappen, elders naar Lijsten in de laatst gekozen map (niet meer de startmap); het pijltje staat er
     altijd achter. Instellingen via het wolkje.
+12f. **30 nov, avond (versie 135290A-007):** mapscherm zoals een winkel in thuis: een lijst is een knop (icoon, naam,
+    aantal open, ›) naar zijn lijstscherm (kop: terug, lijsticoon, naam met de map eronder, potlood; de open acties en
+    notities, te laat eerst, dan op naam, notities erna; typen filtert, + en Enter voegen in deze lijst toe). Regels
+    in Lijst?, de zoektreffers en het lijstscherm: tweede regel met datum en herhaling (geen lijstnaam), rechts een
+    schuine pijl ↗ (springt naar Lijsten; › is voor een subscherm); het rondje is alleen een teken. De kop onder de
+    titelbalk staat vast (schoof 14 px mee). Bewerkscherm: geen label "Naam" (aria-label).
+    Terugzetten uit Afgerond haalt ook de regel in Gedaan weg (zelfde naam en moment): hij was dus niet gedaan;
+    opnieuw intypen laat Gedaan staan.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

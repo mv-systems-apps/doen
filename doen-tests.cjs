@@ -596,6 +596,22 @@ controle('stap 8: kopie terugtikken (de laatste keer) zet de herhalende terug en
     const her = m.items.get('a1111');
     return gelijk([m.items.has('k1111'), her.datum, her.klaar || ''].join('|'), 'false|2026-02-01|');
   }));
+controle('30 nov: terugzetten uit Afgerond haalt de regel in Gedaan weg (zelfde naam en moment); zonder gedaan blijft hij', () => bouwTest(
+  { items: { a1111: { naam: 'Bellen', klaar: '2026-02-01T10:00' }, a2222: { naam: 'Mailen', klaar: '2026-02-01T10:00' } },
+    gedaan: { h3333: { naam: 'Mailen', tijd: '2026-02-01T10:00' }, h1111: { naam: 'Bellen', tijd: '2026-02-01T10:00' }, h2222: { naam: 'Bellen', tijd: '2026-01-01T10:00' } } }, (k, m) => {
+    const bel = k.actieLijst(m).find((x) => x.id === 'a1111');
+    for (const h of k.bouwTerugAfgerond(bel, m.items.get('a1111'), null, m.gedaan)) k.pasToe(m, H(h));
+    const mail = k.actieLijst(m).find((x) => x.id === 'a2222');
+    for (const h of k.bouwTerugAfgerond(mail, m.items.get('a2222'), null)) k.pasToe(m, H(h));
+    return gelijk([[...m.gedaan.keys()].sort().join(), m.items.get('a1111').klaar || '', m.items.get('a2222').klaar || ''].join('|'), 'h2222,h3333||');
+  }));
+controle('30 nov: kopie van een herhalende terugtikken haalt ook zijn regel in Gedaan weg', () => bouwTest(
+  { items: { a1111: { naam: 'Gras', datum: '2026-02-01', herhaal: 'week' } } }, (k, m) => {
+    for (const h of k.bouwAfronden(k.actieLijst(m)[0], m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111')) k.pasToe(m, H(h));
+    const kop = k.actieLijst(m).find((x) => x.id === 'k1111');
+    for (const h of k.bouwTerugAfgerond(kop, m.items.get('k1111'), m.items.get('a1111'), m.gedaan)) k.pasToe(m, H(h));
+    return gelijk([m.gedaan.size, m.items.has('k1111')].join('|'), '0|false');
+  }));
 controle('stap 8: oudere kopie terugtikken wordt een gewone open actie (van eraf); herhalende blijft', () => bouwTest(
   { items: { a1111: { naam: 'Gras', datum: '2026-02-15', herhaal: 'week', klaar: '2026-02-08T10:00' }, k1111: { naam: 'Gras', datum: '2026-02-01', klaar: '2026-02-01T10:00', van: 'a1111' } } }, (k, m) => {
     const kop = k.actieLijst(m).find((x) => x.id === 'k1111');

@@ -181,11 +181,11 @@ async def main():
         check('ronde hoeken: knop 6, keuzeveld 6, kop boven 10 en onder 0, kaart boven 0 en onder 10, ingeklapte kop rond, kaart knipt af; de taglijst blijft scrollen', r == '6px,6px,10px,0px,0px,10px,10px,hidden,auto,10px', r)
         # Notitieknoppen (29 nov): de labelregel wordt niet hoger; de knoppen raken het veld erboven en het notitieveld niet.
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
-          const kop = document.querySelector('#actieScherm .notkop'), naam = document.querySelector('label[for="actieNaam"]'), vak = document.getElementById('actieNotitie');
+          const kop = document.querySelector('#actieScherm .notkop'), naam = document.querySelector('label[for="actieLink"]'), vak = document.getElementById('actieNotitie');
           const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect(), boven = document.getElementById('actieNaam').getBoundingClientRect();
           const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height), Math.round(k.width), k.top - boven.bottom >= 4, kop.querySelectorAll('.notknop').length];
           actieDicht(); return res.join(); }''')
-        check('notitieknoppen (telefoon): labelregel even hoog als Naam, 4 px tot het veld, 30 x 44 px, ruimte tot het veld erboven, drie knoppen', r == '0,4,30,44,true,3', r)
+        check('notitieknoppen (telefoon): labelregel even hoog als Link, 4 px tot het veld, 30 x 44 px, ruimte tot het veld erboven, drie knoppen', r == '0,4,30,44,true,3', r)
         # Stap 9: het Lijst-veld oogt als de andere velden (hoogte, rand, hoek, letter, afstand label-veld); de omzetknop is
         # even groot als de prullenbak.
         r = await pg.evaluate('''async () => {
@@ -206,13 +206,13 @@ async def main():
           const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect();
           const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height)];
           sluitKeuze(); return res.join(); }''')
-        check('notitieknoppen in het mappaneel: labelregel even hoog als Naam, 4 px tot het veld', r == '0,4,30', r)
+        check('notitieknoppen in het mappaneel: labelregel even hoog als Link, 4 px tot het veld', r == '0,4,30', r)
         # Notitieknoppen op de laptop (muis, geen aanraakscherm; 29 nov, als thuis 1352909-004): 24 px hoog, 8 px ruimte
         # tot het veld erboven, 6 px tot het notitieveld, de labelregel niet hoger.
         lctx2 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp2 = await lctx2.new_page()
         await lp2.goto(BASIS + 'doen.html'); await lp2.wait_for_timeout(600); await lp2.evaluate(DATA); await lp2.wait_for_timeout(100)
         r = await lp2.evaluate('''async () => { const fijn = matchMedia('(hover:hover) and (pointer:fine)').matches; toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
-          const kop = document.querySelector('#actieScherm .notkop'), naam = document.querySelector('label[for="actieNaam"]'), vak = document.getElementById('actieNotitie');
+          const kop = document.querySelector('#actieScherm .notkop'), naam = document.querySelector('label[for="actieLink"]'), vak = document.getElementById('actieNotitie');
           const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect(), boven = document.getElementById('actieNaam').getBoundingClientRect();
           const res = [fijn, Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(k.top - boven.bottom), Math.round(v.top - k.bottom), Math.round(k.height), Math.round(kop.querySelector('.notknop svg').getBoundingClientRect().width)];
           actieDicht(); return res.join(); }''')
@@ -322,6 +322,15 @@ async def main():
           const terug = [getComputedStyle(nav).display !== 'none', Math.round(document.querySelector('#doenFilters .filter').getBoundingClientRect().height)];
           return [tel, lap.join(), terug.join()].join('|'); }''')
         check('tabbalk 54 px; laptopmodus: geen tabbalk, filters 46 px met het aantal ernaast; uit: terug', r == '54|none,46,true|true,58', r)
+        # De kop onder de titelbalk staat vast (30 nov avond: hij schoof 14 px mee); geen label "Naam" in het bewerkscherm.
+        r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), m = $('midden'), h = document.querySelector('header');
+          toonScherm('doen'); actieOpenen('ac1'); await wacht();
+          const naam = !document.querySelector('label[for="actieNaam"]') && $('actieNaam').getAttribute('aria-label') === 'Naam';
+          $('actieNotitie').value = 'regel\\n'.repeat(80); $('actieNotitie').dispatchEvent(new Event('input')); await wacht();
+          const k = document.querySelector('#actieScherm .wdkop'), a = Math.round(k.getBoundingClientRect().top - h.getBoundingClientRect().bottom);
+          m.scrollTop = 40; await wacht(); const b = Math.round(k.getBoundingClientRect().top - h.getBoundingClientRect().bottom); m.scrollTop = 0;
+          $('actieNotitie').value = ''; actieDicht(); return [naam, a, b].join(); }''')
+        check('kop onder de titelbalk staat vast bij scrollen; geen label Naam', r == 'true,0,0', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

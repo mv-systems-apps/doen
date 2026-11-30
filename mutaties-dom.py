@@ -41,7 +41,7 @@ M = [
  ("mapscherm: lijsten niet gefilterd", "  const zicht = Array.from(m.lijsten.values()).filter((l) => !z || zoekVorm(l.naam).indexOf(z) !== -1);", "  const zicht = Array.from(m.lijsten.values());"),
  ("mapscherm: geen treffers", "  const treffers = z && q[0] !== '#' && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;", "  const treffers = false;"),
  ("mapscherm: actie in de gekozen map", "    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, al ? { lijst: al } : {}, aangemaakt()) }], b));", "    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, al ? { lijst: al } : {}, aangemaakt()) }], gekozen));"),
- ("mapscherm: geen actieve lijst", "    const al = actieveLijsten[b] && m.lijsten.has(actieveLijsten[b]) ? actieveLijsten[b] : '';", "    const al = '';"),
+ ("mapscherm: geen actieve lijst", "cs.lijst : actieveLijsten[b] && m.lijsten.has(actieveLijsten[b]) ? actieveLijsten[b] : '';", "cs.lijst : '';"),
  ("mapscherm: placeholder blijft Map", "  const v = $('mapTekst'); vakLeeg(v); v.blur(); mapBalk('Lijst, actie of notitie');", "  const v = $('mapTekst'); vakLeeg(v); v.blur();"),
  ("Lijsten biedt weer Lijst aan", "plusKeuze('doenTekst', () => ['actie', 'notitie'],", "plusKeuze('doenTekst', () => ['actie', 'notitie', 'lijst'],"),
  ("geen linkteken bij een map", "  if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink());", ""),
@@ -109,18 +109,32 @@ M = [
  ("Lijst? ook tijdens zoeken", "  if (!z) mapLosBlok(inhoud, cs.id);", "  mapLosBlok(inhoud, cs.id);"),
  ("Lijst? niet dicht bij openen", "cs.losOpen = false; cs.losMax = PER;", "cs.losMax = PER;"),
  ("Lijst? gaat niet open na toevoegen", "  if (!lijst) cs.losOpen = true;\n", ""),
- ("mapscherm: tekst blijft na toevoegen", "  vakLeeg(vak);\n  tekenMapScherm();\n  oplichten($('mapScherm').querySelector(lijst", "  tekenMapScherm();\n  oplichten($('mapScherm').querySelector(lijst"),
+ ("mapscherm: tekst blijft na toevoegen", "  if (!lijst) cs.losOpen = true;\n  vakLeeg(vak);\n", "  if (!lijst) cs.losOpen = true;\n"),
  ("Lijst?: notities door de acties", ".sort(naam).concat(los.filter((r) => r.soort === 'notitie').sort(naam))", ".concat(los.filter((r) => r.soort === 'notitie')).sort(naam)"),
  ("Lijst?: lijst die niet bestaat telt als lijst", "!(r.lijst && m.lijsten.has(r.lijst))) los.push(r);", "!r.lijst) los.push(r);"),
- ("Lijst?: terug dicht", "mapOpenen(b); cs.losOpen = true; tekenMapScherm(); };", "mapOpenen(b); };"),
+ ("Lijst?: terug dicht", "springNaar(e, b, () => { cs.losOpen = true; tekenMapScherm(); })", "springNaar(e, b, () => {})"),
  ("Lijst?: lijst licht niet op", "querySelector(lijst ? '.maprij[data-id=\"' + lijst + '\"]' :", "querySelector(lijst ? '.maprij[data-id=\"x\"]' :"),
  ("laptop: niet onthouden", "laptop: { lees: (v) => { laptop = v === '1'; }", "laptop: { lees: (v) => { laptop = false; }"),
  ("kop: elders naar Mappen", "toonScherm($('scherm-doen').hidden ? 'doen' : 'mappen')", "toonScherm('mappen')"),
  ("kop: pijltje alleen op Lijsten", "  k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');", "  k.querySelector('svg:not(.appic)').style.display = opLijsten ? '' : 'none'; k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');"),
  ("laptop: niet toegepast bij starten", "    laptopToepassen();\n    openMetToepassen();", "    openMetToepassen();"),
+ ("Afgerond: terugzetten houdt Gedaan", "else actieHeropenen(a, true); }", "else actieHeropenen(a); }"),
+ ("naam: zonder aria-label", ' aria-label="Naam" rows="1"', ' rows="1"'),
+ ("spring: lijstnaam in plaats van datum", "  if (o && o.spring) {", "  if (false) {"),
+ ("spring: geen schuine pijl", "    rij.insertAdjacentHTML('beforeend', SPRING);\n", ""),
+ ("lijsttal: afgeronde tellen mee", "if (r.lijst && !isAfgerond(r)) tel.set", "if (r.lijst) tel.set"),
+ ("lijst: geen knop naar het lijstscherm", "      r.addEventListener('click', () => lijstOpenen(l.id));\n", ""),
+ ("lijstscherm: afgeronde erbij", "if (r.lijst !== lid || isAfgerond(r) ||", "if (r.lijst !== lid ||"),
+ ("lijstscherm: te laat niet eerst", "const rijen = laat.concat(act.sort(naam), not.sort(naam));", "const rijen = act.concat(laat).sort(naam).concat(not.sort(naam));"),
+ ("lijstscherm: toevoegen in de actieve lijst", "const al = cs.lijst && m.lijsten.has(cs.lijst) ? cs.lijst : ", "const al = "),
+ ("lijstscherm: plus-keuze met lijst", "(cs.lijst ? ['actie', 'notitie'] : ", "(cs.lijst ? ['actie', 'notitie', 'lijst'] : "),
+ ("lijstscherm: terug niet naar de lijst", "springNaar(e, b, () => lijstOpenen(lid))", "springNaar(e, b, () => {})"),
+ ("lijstscherm: blijft na verwijderen", "  if (!l) { lijstSluiten(); return; }", "  if (!l) return;"),
+ ("lijstscherm: filter werkt niet", "(past && !past(r.naam, r.notitie || ''))", "false"),
+ ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z49,5m'
+DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z49,5m'
 def proef(m):
     naam, a, b = m
     if a not in t: return naam, None

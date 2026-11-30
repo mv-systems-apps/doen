@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ci5wc8Ds8LNROdq5HEJLylNkZy5NVS/0f3bnWewBdqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GAIDgSf8gOM+UqIcnBcownJRqyJL7os0Et2GaizwatI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -305,6 +305,13 @@
   /* Mappen (29 nov): het bolletje is de knop om te kiezen (44 x 44); de rest van de regel opent het mapscherm. */
   .maprij .mapknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;margin:-4px 0 -4px -6px;background:#EEF1F5;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   .maprij .naar{flex-shrink:0;display:flex;align-items:center}
+  .actierij .spring{flex-shrink:0;display:flex;align-items:center;padding:0 8px 0 4px}
+  /* Het lijstscherm (30 nov, zoals een afdeling in thuis): naam en eronder de map. */
+  .wdkop h2.metsub{display:flex;flex-direction:column;line-height:1.15}
+  .wdkop h2.metsub .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .wdkop h2.metsub .sub{font-size:15px;font-weight:400;color:var(--grijs)}
+  button.maprij{cursor:pointer;font:inherit}
+  .maprij .lijsttal{flex-shrink:0;font-size:17px;color:var(--grijs)}
   .maprij .lijstic{flex-shrink:0;display:flex;align-items:center}
   /* Vastgezet (30 nov): de punaise is de kop; in de regel klein de lijst waar het item bij hoort, op één regel
      achter de datum; past het niet, dan wordt de lijstnaam afgekapt (de datum blijft heel). */
@@ -326,7 +333,7 @@
   .heeftlink{display:inline-block;margin-left:8px;color:var(--accent);vertical-align:-1px}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .keuzerij .sub{display:block;font-size:17px;color:var(--grijs)}
-  .wdkop{position:sticky;top:-14px;z-index:2;margin:-14px -14px 0;height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:#FFFFFF;border-bottom:1px solid var(--lijn)}
+  .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:#FFFFFF;border-bottom:1px solid var(--lijn)}
   #backupScherm:not([hidden]){display:flex;flex-direction:column;gap:12px}
   .wdkop h2{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;color:var(--tekst);overflow-wrap:anywhere;line-height:1.2}
   .wdkop{min-height:60px;height:auto}
@@ -585,7 +592,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-007</div>
   </section>
 </main>
 
@@ -1823,15 +1830,22 @@ function bouwAfronden(a, record, t, vandaag, gedaanId, kopieId) {
 /* Een afgeronde actie terugzetten (tik in Afgerond, stap 8). Een kopie van een herhalende: is de herhalende sindsdien
    niet opnieuw afgerond (zijn klaar is nog die van de kopie), dan gaat hij terug naar die keer en verdwijnt de kopie;
    anders (of als hij weg is) wordt de kopie een gewone open actie. Een gewone: weer open. */
-function bouwTerugAfgerond(a, record, herhalend) {
+/* gedaan (30 nov avond, terugzetten uit Afgerond): de regel in Gedaan van die afronding (zelfde naam en moment) gaat
+   ook weg, want hij was dus niet gedaan. Niet meegegeven (opnieuw intypen): Gedaan blijft. */
+function uitGedaan(record, gedaan) {
+  if (!gedaan || !record.klaar) return [];
+  for (const [id, g] of gedaan) if (g.tijd === record.klaar && g.naam === record.naam) return [{ actie: 'weg', soort: 'gedaan', id }];
+  return [];
+}
+function bouwTerugAfgerond(a, record, herhalend, gedaan) {
   if (a.van && herhalend && herhalend.klaar === record.klaar) {
-    const hs = [];
+    const hs = uitGedaan(record, gedaan);
     if (herhalend.datum !== record.datum) hs.push({ actie: 'zet', soort: 'item', id: herhalend.id, veld: 'datum', oud: herhalend.datum || '', nieuw: record.datum || '' });
     hs.push({ actie: 'zet', soort: 'item', id: herhalend.id, veld: 'klaar', oud: herhalend.klaar, nieuw: '' });
     hs.push({ actie: 'weg', soort: 'item', id: a.id });
     return hs;
   }
-  const hs = [{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: '' }];
+  const hs = uitGedaan(record, gedaan).concat([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: '' }]);
   if (record.van) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'van', oud: record.van, nieuw: '' });
   return hs;
 }
@@ -4876,10 +4890,11 @@ $('mapLijst').addEventListener('click', (e) => {
   else mapOpenen(r.dataset.id);
 });
 /* Het mapscherm (29 nov): kop met terug, naam, ster en potlood; daaronder de lijsten van deze map. */
-const cs = { id: '', laag: null, volgorde: false, max: 50, losOpen: false, losMax: 50 };
+const cs = { id: '', laag: null, volgorde: false, max: 50, losOpen: false, losMax: 50, lijst: '', lijstLaag: null, lijstMax: 50 };
 function mapOpenen(id) {
   if (!model || !model.mappen.get(id)) return;
   cs.id = id; cs.volgorde = false; cs.kopVol = false; cs.losOpen = false; cs.losMax = PER; // Lijst? bij openen dicht (30 nov)
+  laagDicht(cs.lijstLaag); cs.lijstLaag = null; cs.lijst = '';
   /* De invoerbalk blijft (29 nov, zoals een winkel in thuis): zoeken en toevoegen van lijst, actie of notitie. */
   const v = $('mapTekst'); vakLeeg(v); v.blur(); mapBalk('Lijst, actie of notitie');
   deelOpen($('mapScherm'), 'balk-mappen');
@@ -4896,6 +4911,7 @@ function mapOpenen(id) {
 }
 function mapSluiten() {
   if (!cs.id) return;
+  laagDicht(cs.lijstLaag); cs.lijstLaag = null; cs.lijst = '';
   laagDicht(cs.laag); cs.laag = null; cs.id = '';
   sluitKeuze();
   const v = $('mapTekst'); vakLeeg(v); mapBalk('Map'); tagLijst.hidden = true;
@@ -4909,6 +4925,7 @@ function tekenMapScherm() {
   if (!cs.id) return;
   const c = model && model.mappen.get(cs.id);
   if (!c) { mapSluiten(); return; }
+  if (cs.lijst) { tekenLijstScherm(c); return; }
   const doel = $('mapScherm');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar mappen">' + PIJL_TERUG + '</button><h2></h2>' +
     '<button class="icoonknop ster" type="button"></button><button class="icoonknop bewerk" type="button" aria-label="Map bewerken">' + POTLOOD + '</button></div><div class="mapinhoud"></div>';
@@ -4931,6 +4948,64 @@ function tekenMapScherm() {
   const treffers = z && q[0] !== '#' && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;
   if (!lijsten && !treffers) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; inhoud.appendChild(p); }
 }
+/* Een tik op een regel in het mapscherm of het lijstscherm: naar Lijsten, de regel licht op; terug komt weer hier
+   (via terugHier, in het geopende mapscherm). */
+function springNaar(e, b, terugHier) {
+  const rij = e.target.closest('.zoekrij');
+  if (!rij) return;
+  const terug = () => { toonScherm('mappen'); mapOpenen(b); terugHier(); };
+  mapSluiten(); toonScherm('doen'); zoekOpenen(b, rij.dataset.id, terug);
+}
+/* Het lijstscherm (30 nov, zoals een afdeling in een winkel in thuis): de open acties en notities van één lijst; te
+   laat eerst, dan op naam, notities erna. Typen filtert; + en Enter voegen in deze lijst toe. Terug: het mapscherm. */
+function lijstOpenen(id) {
+  if (!cs.id) return;
+  cs.lijst = id; cs.lijstMax = PER;
+  const v = $('mapTekst'); vakLeeg(v); tagLijst.hidden = true; mapBalk('Actie of notitie');
+  laagDicht(cs.lijstLaag);
+  cs.lijstLaag = laagOpen(() => { cs.lijstLaag = null; lijstSluiten(); return true; });
+  tekenMapScherm();
+  naarBoven();
+}
+function lijstSluiten() {
+  if (!cs.lijst) return;
+  const id = cs.lijst;
+  laagDicht(cs.lijstLaag); cs.lijstLaag = null; cs.lijst = '';
+  const v = $('mapTekst'); vakLeeg(v); tagLijst.hidden = true; mapBalk('Lijst, actie of notitie');
+  tekenMapScherm();
+  oplichten($('mapScherm').querySelector('.maprij[data-id="' + id + '"]'));
+}
+function tekenLijstScherm(c) {
+  const b = cs.id, m = modelVan(b), l = m && m.lijsten.get(cs.lijst);
+  /* De lijst is weg (verwijderd, hier of elders): terug naar het mapscherm. */
+  if (!l) { lijstSluiten(); return; }
+  const lid = l.id;
+  const doel = $('mapScherm');
+  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><span class="kopicoon" aria-hidden="true">' + LIJST_IC + '</span>' +
+    '<h2 class="metsub"><span class="nm"></span><span class="sub"></span></h2><button class="icoonknop bewerk" type="button" aria-label="Lijst bewerken">' + POTLOOD + '</button></div>' +
+    '<div class="mapinhoud"><section class="blok" id="lijstItems"><div class="kopbalk"><h3 class="kopnaam">Acties en notities</h3><span class="tal"></span></div><div class="lijst"></div></section></div>';
+  doel.querySelector('h2 .nm').textContent = l.naam;
+  doel.querySelector('h2 .sub').textContent = c.naam;
+  doel.querySelector('.terug').setAttribute('aria-label', 'Terug naar ' + c.naam);
+  doel.querySelector('.terug').addEventListener('click', lijstSluiten);
+  doel.querySelector('.bewerk').addEventListener('click', () => lijstBewerken(lid, b));
+  const q = $('mapTekst').value, past = schoonTekst(q) && q[0] !== '#' && q[0] !== '/' ? zoekerOok(q) : null;
+  const vandaag = datumTekst(new Date());
+  const act = [], laat = [], not = [];
+  for (const r of m.items.values()) {
+    if (r.lijst !== lid || isAfgerond(r) || (past && !past(r.naam, r.notitie || ''))) continue;
+    if (r.soort === 'notitie') not.push(r); else if (actieGroep(r.datum, vandaag) === 'laat') laat.push(r); else act.push(r);
+  }
+  const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
+  laat.sort((x, y) => (x.datum < y.datum ? -1 : x.datum > y.datum ? 1 : naam(x, y)));
+  const rijen = laat.concat(act.sort(naam), not.sort(naam));
+  const sec = doel.querySelector('#lijstItems'), lijst = sec.querySelector('.lijst');
+  sec.querySelector('.tal').textContent = String(rijen.length);
+  for (const r of rijen.slice(0, cs.lijstMax)) lijst.appendChild(zoekRij(r, m, b, past ? q : '', { spring: true, vandaag }));
+  if (!rijen.length) { const p = document.createElement('div'); p.className = 'leegregel'; p.textContent = past ? 'Niets gevonden' : 'Geen acties of notities'; lijst.appendChild(p); }
+  if (rijen.length > cs.lijstMax) sec.appendChild(toonMeerKnop(rijen.length - cs.lijstMax, () => { cs.lijstMax += PER; tekenMapScherm(); }));
+  lijst.addEventListener('click', (e) => springNaar(e, b, () => lijstOpenen(lid)));
+}
 /* Lijst? in het mapscherm (30 nov): bovenaan, grijs en inklapbaar (bij openen dicht), de open acties en notities
    zonder lijst; een tik opent ze in Lijsten, terug komt hier. Niet tijdens zoeken (dan staan ze bij de treffers).
    Alleen tellen zolang het blok dicht is; sorteren pas als het open is. */
@@ -4945,15 +5020,11 @@ function mapLosBlok(doel, b) {
     const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
     const rijen = los.filter((r) => r.soort !== 'notitie').sort(naam).concat(los.filter((r) => r.soort === 'notitie').sort(naam));
     const l = document.createElement('div'); l.className = 'lijst';
-    for (const r of rijen.slice(0, cs.losMax)) l.appendChild(zoekRij(r, m, b, ''));
+    const vandaag = datumTekst(new Date());
+    for (const r of rijen.slice(0, cs.losMax)) l.appendChild(zoekRij(r, m, b, '', { spring: true, vandaag }));
     sec.appendChild(l);
     if (rijen.length > cs.losMax) sec.appendChild(toonMeerKnop(rijen.length - cs.losMax, () => { cs.losMax += PER; tekenMapScherm(); }));
-    l.addEventListener('click', (e) => {
-      const rij = e.target.closest('.zoekrij');
-      if (!rij) return;
-      const terug = () => { toonScherm('mappen'); mapOpenen(b); cs.losOpen = true; tekenMapScherm(); };
-      mapSluiten(); toonScherm('doen'); zoekOpenen(b, rij.dataset.id, terug);
-    });
+    l.addEventListener('click', (e) => springNaar(e, b, () => { cs.losOpen = true; tekenMapScherm(); }));
   }
   doel.appendChild(sec);
 }
@@ -4970,14 +5041,10 @@ function mapTreffers(doel, b, q) {
   sec.innerHTML = '<div class="kopbalk"><h3 class="kopnaam">Acties en notities</h3><span class="tal"></span></div><div class="lijst"></div>';
   sec.querySelector('.tal').textContent = String(rijen.length);
   const l = sec.querySelector('.lijst');
-  for (const r of rijen.slice(0, cs.max)) l.appendChild(zoekRij(r, m, b, q));
+  const vandaag = datumTekst(new Date());
+  for (const r of rijen.slice(0, cs.max)) l.appendChild(zoekRij(r, m, b, q, { spring: true, vandaag }));
   if (rijen.length > cs.max) sec.appendChild(toonMeerKnop(rijen.length - cs.max, () => { cs.max += PER; tekenMapScherm(); }));
-  l.addEventListener('click', (e) => {
-    const rij = e.target.closest('.zoekrij');
-    if (!rij) return;
-    const terug = () => { toonScherm('mappen'); mapOpenen(b); const v = $('mapTekst'); v.value = q; v.dispatchEvent(new Event('input')); };
-    mapSluiten(); toonScherm('doen'); zoekOpenen(b, rij.dataset.id, terug);
-  });
+  l.addEventListener('click', (e) => springNaar(e, b, () => { const v = $('mapTekst'); v.value = q; v.dispatchEvent(new Event('input')); }));
   doel.appendChild(sec);
   return true;
 }
@@ -5003,13 +5070,15 @@ function mapHier(soort) {
   const er = Array.from(m.items.values()).find((x) => !isAfgerond(x) && normNaam(x.naam) === nn);
   const id = er ? er.id : nieuweId();
   if (!er) {
-    const al = actieveLijsten[b] && m.lijsten.has(actieveLijsten[b]) ? actieveLijsten[b] : '';
+    /* In het lijstscherm: in die lijst; anders in de actieve lijst van de map. */
+    const al = cs.lijst && m.lijsten.has(cs.lijst) ? cs.lijst : actieveLijsten[b] && m.lijsten.has(actieveLijsten[b]) ? actieveLijsten[b] : '';
     handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, al ? { lijst: al } : {}, aangemaakt()) }], b));
   }
   const nu = modelVan(b), r = nu && nu.items.get(id), lijst = r && r.lijst && nu.lijsten.has(r.lijst) ? r.lijst : ''; // na handelen: het nieuwe model
   if (!lijst) cs.losOpen = true;
   vakLeeg(vak);
   tekenMapScherm();
+  if (cs.lijst) { oplichten($('mapScherm').querySelector('#lijstItems .zoekrij[data-id="' + id + '"]')); return; }
   oplichten($('mapScherm').querySelector(lijst ? '.maprij[data-id="' + lijst + '"]' : '#mapLos .zoekrij[data-id="' + id + '"]'));
 }
 function mapVakTekenen() { if (cs.id) { cs.max = PER; tekenMapScherm(); } else tekenMappen(); }
@@ -5018,7 +5087,7 @@ $('mapTekst').addEventListener('input', mapVakTekenen);
 $('mapTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (cs.id) mapHier('actie'); else mapToevoegen(); } });
 $('mapPlus').addEventListener('click', () => { if (cs.id) mapHier('actie'); else mapToevoegen(); });
 for (const ev of ['pointerdown', 'mousedown']) $('mapPlus').addEventListener(ev, (e) => { if (cs.id && document.activeElement === $('mapTekst')) e.preventDefault(); });
-plusKeuze('mapTekst', () => (cs.id && modelVan(cs.id) ? ['actie', 'notitie', 'lijst'] : []), (nn, k) => {
+plusKeuze('mapTekst', () => (cs.id && modelVan(cs.id) ? (cs.lijst ? ['actie', 'notitie'] : ['actie', 'notitie', 'lijst']) : []), (nn, k) => {
   const m = modelVan(cs.id);
   return k === 'lijst' ? Array.from(m.lijsten.values()).some((l) => normNaam(l.naam) === nn) : Array.from(m.items.values()).some((x) => !isAfgerond(x) && normNaam(x.naam) === nn);
 }, (k) => mapHier(k), /^[#/]/);
@@ -5264,6 +5333,26 @@ const DOEN_PAD = {
   kwartaal: (k) => '<circle cx="12" cy="12" r="8.5"></circle><path d="' + KWART[Math.floor(new Date().getMonth() / 3)] + '" fill="' + k + '"></path>'
 };
 const DOEN_LANG = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhalend', alles: 'Alles' };
+/* De tweede regel van een actie (afgerond, of datum en herhaling); ook in het mapscherm en het lijstscherm (30 nov). */
+function wanneerRegel(a, vandaag, groep) {
+  if (!a.open) {
+    const w = document.createElement('span'); w.className = 'wanneer';
+    dagIn(w, 'afgerond ', dagTekst(a.klaar, periodeTekst(a.klaar.slice(0, 10), vandaag)));
+    return w;
+  } else if (a.datum) {
+    const w = document.createElement('span'); w.className = 'wanneer' + (groep === 'laat' ? ' laat' : '');
+    /* De periode in een eigen stukje: ingekort wordt alleen dat ("vandaag 28 nov" → "vandaag"). */
+    /* Alleen de periode wordt gemeten en ingekort (eigen blokje); "· ⟳ herhaling" loopt vrij door (R6). */
+    /* Het icoon van het filter waar de actie staat, in die kleur (28 nov; te laat: waar hij naartoe doorrolt). */
+    const band = doenBand(a.datum, vandaag);
+    if (band) { const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = svgIcoon(DOEN_PAD[band](DOEN_KLEUR[band]), DOEN_KLEUR[band], 16); w.appendChild(ic); }
+    const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
+    dagIn(dt, '', periodeRegel(a.datum, vandaag));
+    if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.innerHTML = HERHAAL_IC; w.appendChild(h); w.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); }
+    return w;
+  }
+  return null;
+}
 function actieRij(a, vandaag, groep) {
   const rij = document.createElement('div');
   const klaar = !a.open || doen.vertrekt.has(a.id);
@@ -5277,22 +5366,8 @@ function actieRij(a, vandaag, groep) {
   if (a.link) rij.querySelector('.nm').appendChild(heeftLink());
   const tekst = rij.querySelector('.tekst');
   const knop = rij.querySelector('.tekstknop');
-  if (!a.open) {
-    const w = document.createElement('span'); w.className = 'wanneer';
-    dagIn(w, 'afgerond ', dagTekst(a.klaar, periodeTekst(a.klaar.slice(0, 10), vandaag)));
-    knop.appendChild(w);
-  } else if (a.datum) {
-    const w = document.createElement('span'); w.className = 'wanneer' + (groep === 'laat' ? ' laat' : '');
-    /* De periode in een eigen stukje: ingekort wordt alleen dat ("vandaag 28 nov" → "vandaag"). */
-    /* Alleen de periode wordt gemeten en ingekort (eigen blokje); "· ⟳ herhaling" loopt vrij door (R6). */
-    /* Het icoon van het filter waar de actie staat, in die kleur (28 nov; te laat: waar hij naartoe doorrolt). */
-    const band = doenBand(a.datum, vandaag);
-    if (band) { const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = svgIcoon(DOEN_PAD[band](DOEN_KLEUR[band]), DOEN_KLEUR[band], 16); w.appendChild(ic); }
-    const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
-    dagIn(dt, '', periodeRegel(a.datum, vandaag));
-    if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.innerHTML = HERHAAL_IC; w.appendChild(h); w.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); }
-    knop.appendChild(w);
-  }
+  const wr = wanneerRegel(a, vandaag, groep);
+  if (wr) knop.appendChild(wr);
   if (a.open && a.vast) metLijstLabel(knop, a);
   /* Geen link in de lijst (wel in de actie zelf). */
   if (a.notitie) tekst.appendChild(notitieRegel({ notitie: a.notitie }));
@@ -5503,12 +5578,23 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
   sec.appendChild(kop);
   const k = document.createElement('div'); k.className = 'kaart';
   if (z) tal.textContent = String(zicht.length);
+  /* Per lijst het aantal open acties en notities: één keer door de items (30 nov). */
+  const tel = new Map();
+  for (const r of m.items.values()) if (r.lijst && !isAfgerond(r)) tel.set(r.lijst, (tel.get(r.lijst) || 0) + 1);
   for (const l of zicht) {
-    const r = document.createElement('div'); r.className = 'maprij'; r.dataset.id = l.id;
-    r.innerHTML = (volgorde ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '') + '<span class="lijstic">' + LIJST_IC + '</span><span class="nm"></span><button class="icoonknop bewerk" type="button">' + POTLOOD + '</button>';
+    /* Een lijst is een knop naar zijn lijstscherm (icoon, naam, aantal, ›), zoals een afdeling in thuis; het potlood
+       staat in de kop van dat scherm. Met de volgorde aan: alleen verslepen. */
+    const r = document.createElement(volgorde ? 'div' : 'button'); r.className = 'maprij'; r.dataset.id = l.id;
+    const n = tel.get(l.id) || 0;
+    r.innerHTML = (volgorde ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '') + '<span class="lijstic">' + LIJST_IC + '</span><span class="nm"></span>' +
+      (volgorde ? '' : '<span class="lijsttal"></span><span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
     r.querySelector('.nm').textContent = l.naam;
-    r.querySelector('.bewerk').setAttribute('aria-label', l.naam + ' bewerken');
-    r.querySelector('.bewerk').addEventListener('click', () => lijstBewerken(l.id, b));
+    if (!volgorde) {
+      r.type = 'button';
+      r.querySelector('.lijsttal').textContent = String(n);
+      r.setAttribute('aria-label', l.naam + ', ' + n + ' openen');
+      r.addEventListener('click', () => lijstOpenen(l.id));
+    }
     k.appendChild(r);
   }
   if (!zicht.length) { const p = document.createElement('div'); p.className = 'leegregel'; p.textContent = 'Geen lijsten'; k.appendChild(p); }
@@ -5617,7 +5703,11 @@ function tekenAlleZoeken(doel, q) {
   if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
   if (niet) { const p = document.createElement('div'); p.className = 'leegregel nietdoorzocht'; p.textContent = telTekst(niet, 'map', 'mappen') + ' niet doorzocht'; doel.appendChild(p); }
 }
-function zoekRij(r, m, b, q) {
+/* Springen naar Lijsten (30 nov): een schuine pijl rechts in de regel; het hoekje (›) is voor een subscherm. */
+const SPRING = '<span class="spring" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg></span>';
+/* o.spring (mapscherm en lijstscherm): de tweede regel zoals op Lijsten (datum, herhaling; geen lijstnaam, je bent
+   in de map of de lijst) en de schuine pijl. Zonder o (zoeken in alle mappen): de lijstnaam. */
+function zoekRij(r, m, b, q, o) {
   const af = isAfgerond(r), notitie = r.soort === 'notitie';
   const rij = document.createElement('div');
   rij.className = 'actierij zoekrij' + (af ? ' afgerond' : '');
@@ -5626,11 +5716,18 @@ function zoekRij(r, m, b, q) {
   rij.querySelector('.rondje').innerHTML = notitie ? BLAADJE : af ? RONDJE.gedaan : RONDJE.leeg;
   rij.querySelector('.nm').textContent = r.naam;
   if (veiligeLink(r.link)) rij.querySelector('.nm').appendChild(heeftLink());
-  const l = r.lijst && m.lijsten.get(r.lijst);
-  if (l || af) {
-    const w = document.createElement('span'); w.className = 'wanneer';
-    w.textContent = [l ? l.naam : '', af ? 'afgerond' : ''].filter(Boolean).join(' · ');
-    rij.querySelector('.tekstknop').appendChild(w);
+  if (o && o.spring) {
+    const vandaag = o.vandaag || datumTekst(new Date());
+    const w = notitie ? null : wanneerRegel({ open: !af, klaar: r.klaar || '', datum: r.datum, herhaal: r.herhaal }, vandaag, actieGroep(r.datum, vandaag) === 'laat' ? 'laat' : '');
+    if (w) rij.querySelector('.tekstknop').appendChild(w);
+    rij.insertAdjacentHTML('beforeend', SPRING);
+  } else {
+    const l = r.lijst && m.lijsten.get(r.lijst);
+    if (l || af) {
+      const w = document.createElement('span'); w.className = 'wanneer';
+      w.textContent = [l ? l.naam : '', af ? 'afgerond' : ''].filter(Boolean).join(' · ');
+      rij.querySelector('.tekstknop').appendChild(w);
+    }
   }
   /* Gevonden in de notitie (niet in de naam): grijs een stukje eromheen, zodat je ziet waarom. */
   if (q && r.notitie && zoekVorm(r.naam).indexOf(zoekVorm(q)) === -1) {
@@ -5784,13 +5881,13 @@ function actieAfronden(a) {
   tekenDoen();
 }
 /* Terugtikken binnen 1,5 s: niets versturen. Later (onder Afgerond) heropenen: weer open, Gedaan blijft. */
-function actieHeropenen(a) {
+function actieHeropenen(a, uitAfgerond) {
   const v = doen.vertrekt.get(a.id);
   if (v) { clearTimeout(v.timer); doen.vertrekt.delete(a.id); tekenDoen(); return; }
   const rec = itemVan(a);
   if (!rec) return;
   const m = modelVan(a.b || '');
-  handelen(metDoel(bouwTerugAfgerond(a, rec, a.van && m ? m.items.get(a.van) || null : null), a.b));
+  handelen(metDoel(bouwTerugAfgerond(a, rec, a.van && m ? m.items.get(a.van) || null : null, uitAfgerond && m ? m.gedaan : null), a.b));
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) for (const v of Array.from(doen.vertrekt.values())) v.verstuur(); });
 $('doenLijst').addEventListener('click', (e) => {
@@ -5800,7 +5897,7 @@ $('doenLijst').addEventListener('click', (e) => {
   const a = zoekItem(rij.dataset.id);
   if (!a) return;
   if (e.target.closest('.blaadje')) actieLezen(a);
-  else if (e.target.closest('.rondje')) { if (a.open && !doen.vertrekt.has(a.id)) actieAfronden(a); else actieHeropenen(a); }
+  else if (e.target.closest('.rondje')) { if (a.open && !doen.vertrekt.has(a.id)) actieAfronden(a); else actieHeropenen(a, true); }
   /* Een tik: meteen bewerken (31; lezen met vegen of lang indrukken). */
   else if (e.target.closest('.tekst')) actieOpenen(a.id);
 });
@@ -6182,7 +6279,8 @@ function actieOpenen(id) {
   const doel = $('actieScherm');
   deelOpen(doel, 'balk-actie');
   doel.innerHTML = '<div class="wdkop"><h2 id="actieKop"></h2><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
-    '<div class="veld"><label for="actieNaam">Naam</label><textarea id="actieNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
+    /* Geen label "Naam" boven de naam (30 nov avond: scheelt ruimte); de schermlezer hoort het via aria-label. */
+    '<div class="veld"><textarea id="actieNaam" aria-label="Naam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="actieNotitie">Notitie</label><textarea id="actieNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
     ('<div class="veld" id="wanneerVeld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--accent)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
     '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--accent)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>') +
