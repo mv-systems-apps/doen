@@ -1253,12 +1253,12 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('terug: weer Mappen', d.getElementById('mapScherm').hidden && !d.getElementById('scherm-mappen').hidden);
     const cw = JSON.parse(od.bestanden['doen.json'].tekst).mappen[werk];
     controle('opslaan: naam en kleur in doen.json; de kop in de kleur van de map', !d.getElementById('keuze') && cw.naam === 'Werk BV' && cw.kleur === 'kobalt' && d.getElementById('kopNaam').textContent === 'Doen', JSON.stringify(cw));
-    { const kop = () => [d.getElementById('kopNaam').textContent, d.querySelector('#kopMap svg:not(.appic)').style.display !== 'none' && !!d.querySelector('#kopMap .appic'), d.getElementById('kopMap').getAttribute('aria-label') === 'Naar de startmap', w.document.documentElement.style.getPropertyValue('--kop') + (d.querySelector('meta[name="theme-color"]').getAttribute('content') === w.document.documentElement.style.getPropertyValue('--kop') ? '' : ' statusbalk anders')].join('|');
+    { const kop = () => [d.getElementById('kopNaam').textContent, d.querySelector('#kopMap svg:not(.appic)').style.display !== 'none' && !!d.querySelector('#kopMap .appic'), d.getElementById('kopMap').getAttribute('aria-label') === 'Naar Lijsten', w.document.documentElement.style.getPropertyValue('--kop') + (d.querySelector('meta[name="theme-color"]').getAttribute('content') === w.document.documentElement.style.getPropertyValue('--kop') ? '' : ' statusbalk anders')].join('|');
       const inMappen = kop();
       d.getElementById('tab-instellingen').click(); await slaap(30); const inInst = kop();
       d.getElementById('kopMap').click(); await slaap(30); const naarStart = !d.getElementById('scherm-doen').hidden && w.eval('gekozen') === werk;
       const inLijsten = kop();
-      controle('kop: Mappen en Instellingen "Doen" zonder pijl; tik: naar de startmap op Lijsten (30 nov; Laatste = Werk BV); Lijsten de map met pijl in zijn kleur', inMappen === 'Doen|false|true|#334E68' && inInst === inMappen && naarStart && inLijsten === 'Werk BV|true|false|#1F4FB8', inMappen + ' / ' + inInst + ' / ' + inLijsten);
+      controle('kop: Mappen en Instellingen "Doen" met pijl (30 nov avond); tik: naar Lijsten in de laatste map (Werk BV); Lijsten de map met pijl in zijn kleur', inMappen === 'Doen|true|true|#334E68' && inInst === inMappen && naarStart && inLijsten === 'Werk BV|true|false|#1F4FB8', inMappen + ' / ' + inInst + ' / ' + inLijsten);
       d.getElementById('tab-mappen').click(); await slaap(30); }
     /* Favorieten: ster, volgorde. */
     w.eval("favorietWisselen('" + werk + "')"); await slaap(20); w.eval("favorietWisselen('" + huis + "')"); await slaap(20);
@@ -2232,7 +2232,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('Openen met Map?: opent zonder map', w.eval('gekozen') === '' && d.getElementById('kopNaam').textContent === 'Map?');
     w.eval("kiesMap('" + huis + "')"); await slaap(50); d.getElementById('tab-mappen').click(); await slaap(30);
     d.getElementById('kopMap').click(); await slaap(50);
-    controle('tik op "Doen" (Mappen): naar de startmap, hier Map?', !d.getElementById('scherm-doen').hidden && w.eval('gekozen') === '');
+    controle('tik op "Doen" (Mappen): naar Lijsten in de laatste map (niet de startmap; 30 nov avond)', !d.getElementById('scherm-doen').hidden && w.eval('gekozen') === huis);
     w.eval("openMet = '" + werk + "'; keuzeBewaren('openMet')"); await slaap(50);
     await w.eval("mapVerwijderen('" + werk + "')"); await slaap(100);
     const ja = [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen'); if (ja) ja.click();
@@ -2268,6 +2268,27 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('lijst hernoemd: de regel toont de nieuwe naam (niet uit het geheugen)', label('v1111') === 'Nu meteen' && label('v4444') === 'Nu meteen', label('v1111'));
     w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'v1111', veld: 'vast', oud: '1', nieuw: '' }], '" + b + "'))"); await slaap(30);
     controle('punaise eraf: weer onder zijn lijst, zonder lijstlabel', !!d.querySelector('#doenLijst [data-blok="lijst:l1111"] .actierij[data-id="v1111"]') && !d.querySelector('#doenLijst .actierij[data-id="v1111"] .lijstlabel'));
+  }
+  if (deel('5z9l laptopmodus: geen tabbalk, de kop wisselt')) {
+    const od = onedrive('actie;Los\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    const sw = d.getElementById('swLaptop'), kop = d.getElementById('kopMap');
+    controle('standaard uit, schakelaar uit', !d.body.classList.contains('laptop') && sw.getAttribute('aria-checked') === 'false');
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    sw.click(); await slaap(30);
+    controle('aan: laptop', d.body.classList.contains('laptop') && sw.getAttribute('aria-checked') === 'true');
+    kop.click(); await slaap(30);
+    controle('kop op Instellingen: naar Lijsten', !d.getElementById('scherm-doen').hidden);
+    kop.click(); await slaap(30);
+    controle('kop op Lijsten: naar Mappen', !d.getElementById('scherm-mappen').hidden);
+    kop.click(); await slaap(30);
+    controle('kop op Mappen: naar Lijsten', !d.getElementById('scherm-doen').hidden);
+    const w2 = await start(od, null, idb); await rust(1500); const d2 = w2.document;
+    controle('onthouden op dit apparaat (na opnieuw openen nog aan)', d2.body.classList.contains('laptop'));
+    d2.getElementById('tab-instellingen').click(); await slaap(30);
+    d2.getElementById('swLaptop').click(); await slaap(30);
+    controle('uit: weer zonder laptop', !d2.body.classList.contains('laptop') && d2.getElementById('swLaptop').getAttribute('aria-checked') === 'false');
   }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');

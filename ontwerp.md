@@ -501,5 +501,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     lijst gaat Lijst? open en licht de regel op, in een lijst licht die lijst op.
     Afvinken geeft geen melding met Ongedaan maken meer (de keuze van de review van 30 nov teruggedraaid): na 1,5 s
     staat de actie in Afgerond en is daar terug te halen.
+12e. **30 nov, avond (versie 135290A-006):** tabbalk 54 px (zoals Golf, iconen 28 px). Instellingen › Lijsten ›
+    Laptopmodus (per apparaat): geen tabbalk, filters 46 px met het aantal naast het icoon. De kop is de wissel: op
+    Lijsten naar Mappen, elders naar Lijsten in de laatst gekozen map (niet meer de startmap); het pijltje staat er
+    altijd achter. Instellingen via het wolkje.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

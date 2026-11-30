@@ -93,8 +93,6 @@ M = [
  ("lezen: naam klapt niet", "    h.addEventListener('click', wissel);\n    h.addEventListener('keydown'", "    h.addEventListener('keydown'"),
  ("kort: deze week voluit", "w = d === nu ? (lang ? 'deze week' : 'nu')", "w = d === nu ? 'deze week'"),
  ("kort: week voluit", "  if (s === 'week') return (lang ? 'week ' : 'wk ')", "  if (s === 'week') return ('week ')"),
- ("kop Doen: tik doet niets", "  if (!$('scherm-doen').hidden) { toonScherm('mappen'); return; }\n", "  if (!$('scherm-doen').hidden) { toonScherm('mappen'); return; }\n  return;\n"),
- ("kop Doen: startmap genegeerd", "  const doel = openMet === '-' ? '' : openMet && model && model.mappen.has(openMet) ? openMet : gekozen;", "  const doel = gekozen;"),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
@@ -116,9 +114,13 @@ M = [
  ("Lijst?: lijst die niet bestaat telt als lijst", "!(r.lijst && m.lijsten.has(r.lijst))) los.push(r);", "!r.lijst) los.push(r);"),
  ("Lijst?: terug dicht", "mapOpenen(b); cs.losOpen = true; tekenMapScherm(); };", "mapOpenen(b); };"),
  ("Lijst?: lijst licht niet op", "querySelector(lijst ? '.maprij[data-id=\"' + lijst + '\"]' :", "querySelector(lijst ? '.maprij[data-id=\"x\"]' :"),
+ ("laptop: niet onthouden", "laptop: { lees: (v) => { laptop = v === '1'; }", "laptop: { lees: (v) => { laptop = false; }"),
+ ("kop: elders naar Mappen", "toonScherm($('scherm-doen').hidden ? 'doen' : 'mappen')", "toonScherm('mappen')"),
+ ("kop: pijltje alleen op Lijsten", "  k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');", "  k.querySelector('svg:not(.appic)').style.display = opLijsten ? '' : 'none'; k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');"),
+ ("laptop: niet toegepast bij starten", "    laptopToepassen();\n    openMetToepassen();", "    openMetToepassen();"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z49,5m'
+DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z49,5m'
 def proef(m):
     naam, a, b = m
     if a not in t: return naam, None

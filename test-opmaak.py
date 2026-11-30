@@ -310,6 +310,18 @@ async def main():
           lijstBewerken('kl001', 'kop01'); await wacht(); uit.push(randen()); sluitKeuze(); mapSluiten(); toonScherm('doen');
           return uit.join('|'); }''')
         check('vensters onderin: alles op 16 px van de rand (map en lijst); lijsticoon voor de naam in de tabel Lijsten', r == 'ok|true|ok', r)
+        # Tabbalk zoals Golf (30 nov): 54 px. Laptopmodus: geen tabbalk, de filters 46 px met het aantal naast het
+        # icoon; uit: weer zoals het was.
+        r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), nav = document.querySelector('nav');
+          toonScherm('doen'); tekenDoen(); await wacht();
+          const tel = Math.round(nav.getBoundingClientRect().height);
+          $('swLaptop').click(); await wacht(); tekenDoen(); await wacht();
+          const f = document.querySelector('#doenFilters .filter'), ic = f.querySelector('svg').getBoundingClientRect(), n = f.querySelector('.n').getBoundingClientRect();
+          const lap = [getComputedStyle(nav).display, Math.round(f.getBoundingClientRect().height), n.left > ic.right && Math.abs((n.top + n.bottom) / 2 - (ic.top + ic.bottom) / 2) < 4];
+          $('swLaptop').click(); await wacht(); tekenDoen(); await wacht();
+          const terug = [getComputedStyle(nav).display !== 'none', Math.round(document.querySelector('#doenFilters .filter').getBoundingClientRect().height)];
+          return [tel, lap.join(), terug.join()].join('|'); }''')
+        check('tabbalk 54 px; laptopmodus: geen tabbalk, filters 46 px met het aantal ernaast; uit: terug', r == '54|none,46,true|true,58', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-sISFVkPbmaBL1cr8mvdRGtutn9p9YXub2v4O9spqLKk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ci5wc8Ds8LNROdq5HEJLylNkZy5NVS/0f3bnWewBdqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -39,6 +39,11 @@
   .merk .appic{margin-right:4px}
   #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E6ECF2;font-size:17px}
   #wolk svg{flex-shrink:0}
+  /* Laptopmodus (30 nov, per apparaat): geen tabbalk (de kop wisselt tussen Lijsten en Mappen); de filters lager,
+     het aantal naast het icoon. */
+  body.laptop nav{display:none}
+  body.laptop .doenfilters .filter{height:46px;flex-direction:row;gap:8px}
+  .rij .schakel{margin-left:auto}
   /* scrollbar-gutter: op een laptop blijft de ruimte voor de scrollbalk vrij, zodat het beeld niet verspringt
      als de balk verschijnt (op een telefoon zweeft de balk, daar verandert niets). */
   main{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
@@ -208,7 +213,7 @@
   .melding .knop.warn{background:#E0A458;color:#2A1A02;border-color:#E0A458}
   body.geenselectie,body.geenselectie *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid #E0A458}
-  nav{flex-shrink:0;height:64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#FFFFFF;border-top:1px solid var(--lijn);
+  nav{flex-shrink:0;height:54px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#FFFFFF;border-top:1px solid var(--lijn);
       padding-bottom:env(safe-area-inset-bottom);
       /* Op een breed scherm (laptop) de knoppen even breed als de inhoud (612 px), de balk zelf over de hele breedte. */
       justify-content:center}
@@ -540,6 +545,7 @@
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="laptopLabel">Laptopmodus</span><button class="schakel" id="swLaptop" type="button" role="switch" aria-labelledby="laptopLabel"></button></div>
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
@@ -579,7 +585,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-006</div>
   </section>
 </main>
 
@@ -2239,13 +2245,9 @@ for (const b of document.querySelectorAll('nav button')) {
   b.addEventListener('click', () => toonScherm(b.dataset.scherm));
 }
 $('wolk').addEventListener('click', () => toonScherm('instellingen'));
-/* De kop: op Lijsten naar Mappen (andere map kiezen); elders ("Doen") naar de startmap op Lijsten, zoals bij het openen
-   van de app (30 nov; Instellingen › Openen met). */
-$('kopMap').addEventListener('click', () => {
-  if (!$('scherm-doen').hidden) { toonScherm('mappen'); return; }
-  const doel = openMet === '-' ? '' : openMet && model && model.mappen.has(openMet) ? openMet : gekozen;
-  if (doel !== gekozen) kiesMap(doel); else toonScherm('doen');
-});
+/* De kop: op Lijsten naar Mappen (andere map kiezen); elders ("Doen") terug naar Lijsten, in de laatst gekozen map
+   (30 nov avond; zo werkt de kop ook als wissel in de laptopmodus). */
+$('kopMap').addEventListener('click', () => toonScherm($('scherm-doen').hidden ? 'doen' : 'mappen'));
 
 /* ---------- netwerk met tijdsgrens ---------- */
 /* De grens geldt ook voor het lezen van de inhoud (review 1.1: bij zwak bereik kon een download minutenlang
@@ -2456,6 +2458,7 @@ const KEUZES = {
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Openen met (30 nov, per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
+  laptop: { lees: (v) => { laptop = v === '1'; }, waarde: () => (laptop ? '1' : ''), leeg: () => { laptop = false; } },
   openMet: { lees: (v) => { openMet = v === '-' || (isTekst(v) && ID_PATROON.test(v)) ? v : ''; }, waarde: () => openMet, leeg: () => { openMet = ''; } },
   /* Welke blokken in Doen dicht staan (per apparaat; stap 8). Afgerond staat standaard dicht. */
   /* De actieve lijst per map (per apparaat; 29 nov): { map-id: lijst-id }. Nieuw komt daarin. */
@@ -2768,6 +2771,7 @@ const modellen = new Map(); // b → model van een mapbestand
 let gekozen = '';          // de gekozen map (stap 7); een ronde behandelt die altijd
 let acties = [];           // actieLijst van de gekozen map (en Zonder map), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
+let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
 let actieveLijsten = {};   // per map de actieve lijst (KEUZES.actieveLijst)
 let gekoppeld = false;
 const sync = { zwervers: [], zwerverZoek: [], zoek: new Set(), centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
@@ -4748,8 +4752,8 @@ function kopTekenen() {
   const c = opLijsten ? huidigeMap() : null;
   const k = $('kopMap');
   $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Map?' : 'Doen';
-  k.querySelector('svg:not(.appic)').style.display = opLijsten ? '' : 'none';
-  k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar de startmap');
+  /* Het pijltje altijd (30 nov avond): de kop is overal een knop (Lijsten: naar Mappen; elders: naar Lijsten). */
+  k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');
   document.documentElement.style.setProperty('--kop', c ? kleurVan(c) : KLEUR_HEX.leisteen);
   /* De statusbalk van de telefoon in de kleur van de kop (review 30 nov: stond nog op het kobalt van thuis). */
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', c ? kleurVan(c) : KLEUR_HEX.leisteen);
@@ -6472,6 +6476,11 @@ $('actieWeg').innerHTML = PRULLENBAK;
 /* ---------- tabblad Instellingen: Doen, bewaren, backups, logboek ---------- */
 /* Openen met: bij het starten van de app (niet bij terugkomen in een venster dat al open is). */
 let openMet = '';
+function laptopToepassen() {
+  document.body.classList.toggle('laptop', laptop);
+  $('swLaptop').setAttribute('aria-checked', String(laptop));
+}
+$('swLaptop').addEventListener('click', () => { laptop = !laptop; keuzeBewaren('laptop'); laptopToepassen(); });
 function openMetToepassen() {
   if (openMet === '-') { gekozen = ''; return; }
   if (!openMet) return;
@@ -7215,6 +7224,7 @@ window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
   try {
     await gegevensLaden();
     await keuzesLaden();
+    laptopToepassen();
     openMetToepassen();
     mapGewisseld();
     /* Altijd op Lijsten: geen map gekozen = Zonder map (29 nov). */
