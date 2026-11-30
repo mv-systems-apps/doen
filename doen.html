@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/jX4yIRzjC1/iSZcIDpPeJB73xcK6PFk2rWJ3fNaH8o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3IwdOB7FPhb2KLGk6I6FkEko/8H8RkqL9XbwUtVj2Rs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -149,6 +149,12 @@
   .logregel .tijd{display:block;color:var(--grijs)}
   .backuprij .nm{flex:1;line-height:1.3}
   .backuprij .sub{display:block;font-size:17px;color:var(--grijs)}
+  /* Backups per bestand (stap 12): icoon, naam, aantal rechts. */
+  .backupbestand{gap:12px}
+  .backupbestand .nm{flex:1;line-height:1.3}
+  .backupbestand .nm .grijs{color:var(--grijs)}
+  .backupbestand .tal{color:var(--grijs);font-size:17px}
+  .bic{display:flex;align-items:center;flex-shrink:0}
   .leeg{padding:28px 18px;text-align:center;color:var(--zacht);font-size:17px;line-height:1.45}
   .knop{min-height:52px;border:0;padding:0 16px;font-size:18px;font-weight:600;color:#FFFFFF;background:linear-gradient(135deg,var(--accent),var(--accent2))}
   .knop.tweede{background:#FFFFFF;color:var(--accent);border:2px solid var(--accent)}
@@ -189,6 +195,7 @@
   @keyframes draai{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.draai{animation:none;border-right-color:currentColor;opacity:.6}}
   .melding .knop.tweede,.knop.grijs{color:var(--grijs);border-color:#C7D0DA}
+  .knop.oranje{background:var(--oranje);border-color:var(--oranje);color:#FFFFFF}
   .melding.info .knop{border-color:#FFFFFF}
   .melding.info .knoppen .knop.vinkknop{background:rgba(255,255,255,.18);border:2px solid #FFFFFF}
   /* Nieuwe versie: bovenaan, in oranje, met een gevulde oranje knop (zoals events). */
@@ -1055,8 +1062,20 @@ const HANDELINGEN = {
   vertrek: { soort: 'item', bestaand: false, doe: handelVertrek, ids: ['id'] },
   /* Een map verwijderen (stap 10, §4.6): het mapbestand gaat naar de prullenbak van OneDrive. Doet niets in een
      model; de ronde haalt het bestand weg zodra de items (ontvang, zelfde paar) in doen.json staan. */
-  bestandWeg: { soort: 'bestand', bestaand: false, doe: () => ({ status: 'ok' }), ids: [] }
+  bestandWeg: { soort: 'bestand', bestaand: false, doe: () => ({ status: 'ok' }), ids: [] },
+  /* Offline terugzetten (stap 12, §6): de hele inhoud van het bestand wordt die van de backup; wat erna in de
+     wachtrij staat, gaat er gewoon overheen. De ronde bewaart eerst de stand van daarvoor (_voor_terugzetten). */
+  vervang: { soort: 'bestand', bestaand: false, doe: handelVervang, ids: [] }
 };
+function handelVervang(model, h) {
+  const g = leesBestand(String(h.tekst || ''));
+  if (!g.ok) return { status: 'vervallen', reden: 'onbekend' };
+  const oudeMappen = model.mappen;
+  for (const k of ['instellingen', 'map', 'mappen', 'lijsten', 'items', 'gedaan', 'extra', 'kapot']) model[k] = g.model[k];
+  /* Mappen die nu bestaan maar niet in de backup staan, blijven (besloten 30 nov). */
+  for (const [id, r] of oudeMappen) if (!model.mappen.has(id)) model.mappen.set(id, r);
+  return { status: 'ok' };
+}
 function pasToe(model, h) {
   const regel = eigen(HANDELINGEN, h.actie);
   if (!regel || (regel.soort && regel.soort !== h.soort)) return { status: 'vervallen', reden: 'onbekend' };
@@ -1753,7 +1772,7 @@ function bouwTerugAfgerond(a, record, herhalend) {
 /* Eén CSV met alles, leesbaar in Excel: namen in plaats van id's, een kolom "soort" voorop. Puntkomma's, UTF-8 met
    BOM (Nederlandse Excel), regels met \r\n; een cel met ; " of een regeleinde tussen aanhalingstekens. Een cel die met
    = + @ (of - gevolgd door iets anders dan een spatie) begint, krijgt een ' ervoor: Excel ziet er anders een formule in. */
-const CSV_KOP = ['soort', 'naam', 'type', 'notitie', 'link', 'datum', 'status'];
+const CSV_KOP = ['map', 'lijst', 'soort', 'naam', 'type', 'notitie', 'link', 'datum', 'status'];
 function csvCel(v) {
   let t = v == null ? '' : String(v);
   if (/^[=+@\t\r]/.test(t) || /^-[^ ]/.test(t)) t = "'" + t;
@@ -1768,16 +1787,23 @@ function csvDatum(t) {
   return s === 'week' ? 'week ' + +t.slice(6) + ' ' + t.slice(0, 4) : s === 'maand' ? MAANDEN_LANG[+t.slice(5, 7) - 1] + ' ' + t.slice(0, 4)
     : s === 'kwartaal' ? 'kwartaal ' + t.slice(6) + ' ' + t.slice(0, 4) : t;
 }
-function backupCsv(model) {
-  const regels = [CSV_KOP], rij = (o) => regels.push(CSV_KOP.map((k) => o[k] || ''));
+/* Eén tabel voor alle bestanden (stap 12): delen = [{ naam, model }] (de mappenlijst als "Map?"); één model mag ook. */
+function backupCsv(delen) {
+  if (!Array.isArray(delen)) delen = [{ naam: 'Map?', model: delen }];
+  const regels = [CSV_KOP];
+  for (const d of delen) backupCsvDeel(regels, d.naam, d.model);
+  return '\uFEFF' + regels.map((r) => r.map(csvCel).join(';')).join('\r\n') + '\r\n';
+}
+function backupCsvDeel(regels, mapNaam, model) {
+  const rij = (o) => regels.push(CSV_KOP.map((k) => (k === 'map' ? mapNaam : o[k]) || ''));
+  const lijstNaam = (a) => { const l = a.lijst && model.lijsten && model.lijsten.get(a.lijst); return l ? l.naam : model.map ? 'Lijst?' : ''; };
   const opNaam = (a, b) => a.naam.localeCompare(b.naam, 'nl');
   /* Items op datum (begin van de periode), zonder datum (en notities) achteraan. */
   const begin = (a) => periodeSoort(a.datum || '') ? periodeGrenzen(a.datum).begin : '9';
   for (const a of [...model.items.values()].sort((x, y) => begin(x).localeCompare(begin(y)) || opNaam(x, y)))
-    rij({ soort: a.soort === 'notitie' ? 'Notitie' : 'Actie', naam: a.naam, type: a.herhaal ? herhaalWoord(a.herhaal) : '', notitie: a.notitie, link: a.link, datum: csvDatum(a.datum),
+    rij({ lijst: lijstNaam(a), soort: a.soort === 'notitie' ? 'Notitie' : 'Actie', naam: a.naam, type: a.herhaal ? herhaalWoord(a.herhaal) : '', notitie: a.notitie, link: a.link, datum: csvDatum(a.datum),
       status: [a.klaar ? 'afgerond ' + csvDatum(a.klaar.slice(0, 16)) : '', a.vast === '1' ? 'vastgezet' : '', a.ster === '1' ? 'ster' : ''].filter(Boolean).join(', ') });
   for (const h of [...model.gedaan.values()].sort((x, y) => y.tijd.localeCompare(x.tijd))) rij({ soort: 'Gedaan', naam: h.naam, datum: csvDatum(h.tijd) });
-  return '﻿' + regels.map((r) => r.map(csvCel).join(';')).join('\r\n') + '\r\n';
 }
 /* Bestandsnaam met datum en tijd: doen_lokaal_JJJJMMDD_HHMM (.json en .csv horen bij elkaar; een andere naam dan de
    dagbackups op OneDrive, doen_backup_JJJJMMDD.json, zodat die nooit door elkaar lopen). */
@@ -3095,6 +3121,7 @@ function bevestigPaneel(o) {
     '<div class="bewerkknoppen" style="padding:10px 14px 14px">' + (o.nee === false ? '' : '<button class="knop tweede grijs" type="button"></button>') +
     '<button class="knop' + (o.rood === false ? '' : ' rood') + '" type="button"></button></div>';
   if (o.tekst) k.querySelector('.paneeltekst').textContent = o.tekst;
+  if (o.oranje) k.querySelector('.bewerkknoppen .knop:last-child').classList.add('oranje');
   /* nee: false = alleen de ja-knop (annuleren met het kruisje). */
   const knoppen = k.querySelectorAll('.bewerkknoppen .knop'), ja = knoppen[knoppen.length - 1], nee = knoppen.length > 1 ? knoppen[0] : null;
   if (nee) { nee.textContent = o.nee || 'Annuleren'; nee.addEventListener('click', () => { sluitKeuze(); if (o.opNee) o.opNee(); }); }
@@ -3180,6 +3207,8 @@ async function naRondeOpslaan(verstuurd, bestanden) {
   /* Alleen de kopieën van de bestanden die veranderden (elk bestand los opgeslagen). */
   for (const b of bestanden) await bewaarKopie(b);
   await bewaar('wachtrij', wachtrij);
+  /* Een offline teruggezette backup is verstuurd: de melding weg. */
+  if (!wachtrij.some((h) => h.actie === 'vervang')) meldingWeg('m-terug-wacht');
 }
 /* Welke bestanden een ronde behandelt (ontwerp §4.3): doen.json, de gekozen map en elk bestand waarvoor nog
    iets in de wachtrij staat; eerst de bestanden met handelingen (in de volgorde van de wachtrij), dan de rest.
@@ -3192,6 +3221,9 @@ function rondeBestanden() {
   for (const b of sync.halen) if (!kopieVan(b) && uit.indexOf(b) === -1) uit.push(b);
   /* Zoeken in alle mappen: elke map één keer bijwerken (eTag; alleen ophalen wat ontbreekt of veranderde). */
   for (const b of sync.zoek) if (uit.indexOf(b) === -1) uit.push(b);
+  /* Een nieuwe map die (nog) niet gekozen is: toch meteen zijn bestand maken (30 nov: sinds + in Mappen blijft, kwam het
+     bestand pas bij het kiezen, terwijl de regel al in doen.json stond). */
+  for (const [b, k] of kopieen) if (k && !k.fileId && uit.indexOf(b) === -1) uit.push(b);
   /* Een map die nog geen bestand in OneDrive heeft: eerst dat bestand (dan pas de regel in doen.json; §4.6). */
   /* Eerst een nieuw mapbestand, dan doen.json (zo ziet de ronde een elders verwijderde map meteen), dan de rest. */
   const nieuw = (b) => (b && !(kopieVan(b) && kopieVan(b).fileId) && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b) ? 0 : b ? 2 : 1);
@@ -3388,7 +3420,11 @@ async function rondeBestand(appMap, b, verstuurd) {
     const remote = opgehaald.bytes || opgehaald.tekst;
     for (const h of inBehandeling) if (h.hid) verstuurd.add(h.hid);
     const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
-    const ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && model ? model.instellingen : undefined);
+    /* Offline teruggezet (vervang vooraan, stap 12): ook als het bestand in OneDrive onleesbaar is, met de backup
+       als basis (die vervangt toch alles). */
+    const vervangt = inBehandeling.find((h) => h.actie === 'vervang');
+    let ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && model ? model.instellingen : undefined);
+    if (!ronde.ok && vervangt) ronde = synchroniseer(vervangt.tekst, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && model ? model.instellingen : undefined);
     /* Het bestand was precies de eigen kopie (niet opnieuw gedownload) en er veranderde niets anders dan de eigen wachtrij. */
     const zelfde = !opgehaald.bytes && getekendeETag(b) === opgehaald.item.eTag && !!ronde.ok && !ronde.meerDanWachtrij;
     const onl = onleesbaarVan(b);
@@ -3415,6 +3451,8 @@ async function rondeBestand(appMap, b, verstuurd) {
     } else {
       /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. */
       if (!ronde.klokVerdacht) await dagbackup(appMap, remoteTekst, b);
+      /* Terugzetten (vervang): eerst de stand van daarvoor bewaren; lukt dat niet, dan nu niet schrijven. */
+      if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst))) throw new Error('de stand van vóór het terugzetten van ' + naam + ' kon niet worden bewaard');
       const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
       if (res.botsing) continue; // intussen gewijzigd: opnieuw lezen en toepassen
       if (res.fout) throw new Error('schrijven ' + naam + ': code ' + res.fout);
@@ -6309,12 +6347,55 @@ async function lokaalSchrijf(backupMap, naam, tekst) {
   await w.write(tekst); await w.close();
 }
 /* In de tik op de knop (Instellingen of de melding): toestemming vragen mag alleen dan. */
+/* Alle bestanden voor een lokale backup (stap 12, §6): online eerst een ronde die elke map controleert (eTag) en
+   ontbrekende ophaalt; daarna precies de tekst zoals in OneDrive (de kopieën). Offline: wat er is. */
+async function wachtOpRonde(maxMs) {
+  const start = sync.rondes;
+  planSync(0, true);
+  for (let t = 0; t < maxMs; t += 200) {
+    await new Promise((r) => setTimeout(r, 200));
+    if (sync.rondes > start && !sync.bezig) return true;
+  }
+  return false;
+}
+async function lokaalVerzamelen() {
+  const mappen = mapLijst();
+  /* Alleen met mappen een ronde (zonder mappen is er alleen doen.json, en die is er al). */
+  if (navigator.onLine && gekoppeld && mappen.length) {
+    for (const c of mappen) sync.zoek.add(c.id);
+    await wachtOpRonde(20000);
+  }
+  const bestanden = {}, ontbreken = [], delen = [];
+  if (kopie) { bestanden[bestandsnaam('')] = kopie.tekst; delen.push({ naam: 'Map?', model }); }
+  for (const c of mappen) {
+    const k = kopieVan(c.id), m = k && (modelVan(c.id) || bouwMapModel(c.id));
+    if (k && m) { bestanden[bestandsnaam(c.id)] = k.tekst; delen.push({ naam: c.naam, model: m }); } else ontbreken.push(c.naam);
+  }
+  return { bestanden, ontbreken, delen };
+}
+/* De lokale backup is één JSON met alle bestanden, elk als tekst (precies zoals in OneDrive). */
+const LOKAAL_SOORT = 'doen-lokaal';
+function lokaalJson(v, nu) {
+  return JSON.stringify({ soort: LOKAAL_SOORT, versie: 1, gemaakt: nu.toISOString(), ontbreken: v.ontbreken, bestanden: v.bestanden }, null, 1);
+}
+/* Een gekozen bestand lezen: de nieuwe vorm (alle bestanden) of een oude backup (alleen doen.json). */
+function lokaalLezen(tekst) {
+  let j = null;
+  try { j = JSON.parse(String(tekst).replace(/^\uFEFF/, '')); } catch (e) { return null; }
+  if (j && j.soort === LOKAAL_SOORT && j.bestanden && typeof j.bestanden === 'object') {
+    const bestanden = {};
+    for (const [n, t] of Object.entries(j.bestanden)) if (typeof t === 'string' && (n === bestandsnaam('') || /^doen_[a-z0-9]{3,12}\.json$/.test(n))) bestanden[n] = t;
+    return { bestanden, ontbreken: Array.isArray(j.ontbreken) ? j.ontbreken.filter(isTekst) : [] };
+  }
+  return { bestanden: { [bestandsnaam('')]: String(tekst) }, ontbreken: [] };
+}
 async function lokaalMaken() {
-  /* Niets in de lijst (bv. een onleesbare kopie): geen lege backup, die zou in een eigen map goede backups
-     wegduwen (review). */
-  if (!model || !model.items.size) { sluitMelding('m-lokaal-klaar', 'Er staat nog niets in de lijst: geen backup gemaakt.'); return; }
   meldingWeg('m-lokaal');
-  const nu = new Date(), stam = lokaalStam(nu), json = schrijfBestand(model), csv = backupCsv(model);
+  const v = await lokaalVerzamelen();
+  /* Niets (bv. een onleesbare kopie): geen lege backup, die zou in een eigen map goede backups wegduwen (review). */
+  const n = v.delen.reduce((t, d) => t + d.model.items.size, 0);
+  if (!n && !v.delen.some((d) => d.model.map)) { sluitMelding('m-lokaal-klaar', 'Er staat nog niets in: geen backup gemaakt.'); return; }
+  const nu = new Date(), stam = lokaalStam(nu), json = lokaalJson(v, nu), csv = backupCsv(v.delen);
   let waar = '';
   const backupMap = lokaal.backupMapNaam ? lokaalMapH || (lokaalMapH = await kvGet('lokaalMap')) : null;
   if (backupMap) {
@@ -6340,6 +6421,8 @@ async function lokaalMaken() {
   }
   lokaal.laatst = Date.now(); keuzeBewaren('lokaal'); tekenLokaal();
   const id = 'm-lokaal-klaar';
+  /* Offline en niet alles hier: oranje, en blijft staan (ook in het bestand vermeld). */
+  if (v.ontbreken.length) sluitMelding('m-lokaal-ontbreekt', [telTekst(v.ontbreken.length, 'map ontbreekt', 'mappen ontbreken') + ' in de backup (offline): ', { vet: v.ontbreken.join(', ') }]);
   if (backupMap && !waar) sluitMelding(id, ['Geen toegang tot de backupmap ', { vet: lokaal.backupMapNaam }, ': de backup staat in Downloads.']);
   else { melding(id, waar ? ['Backup opgeslagen in ', { vet: waar }] : 'Backup opgeslagen in Downloads', [], 'info'); meldingTijdelijk(id); }
 }
@@ -6354,20 +6437,71 @@ $('lokaalBestand').addEventListener('change', async () => {
   try { tekst = await f.text(); } catch (e) { sluitMelding('m-terug', 'Dit bestand is niet te lezen.'); return; }
   lokaalTerugVragen(f.name, f.lastModified, tekst);
 });
+/* Uit bestand terugzetten (stap 12): alles of één bestand; daarna bevestigen. Online gaat elk bestand via terugzetten()
+   (eerst de huidige stand bewaren, Ongedaan maken). Offline (§6, keuze B): een oranje bevestiging, de backup komt meteen
+   in beeld en gaat bij de volgende verbinding naar OneDrive (vervang vooraan in de wachtrij), zonder Ongedaan maken.
+   Mappen die nu bestaan maar niet in de backup zitten, blijven zoals ze zijn (besloten 30 nov). */
 function lokaalTerugVragen(naam, gewijzigd, tekst) {
-  const g = leesBestand(tekst);
-  if (!g.ok) { sluitMelding('m-terug', g.reden === 'nieuwer-formaat' ? 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.' : 'Dit bestand is geen leesbare backup.'); return; }
+  const l = lokaalLezen(tekst);
+  if (!l) { sluitMelding('m-terug', 'Dit bestand is geen leesbare backup.'); return; }
+  const delen = [];
+  for (const [n, t] of Object.entries(l.bestanden)) {
+    const g = leesBestand(t);
+    if (!g.ok) { sluitMelding('m-terug', g.reden === 'nieuwer-formaat' ? 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.' : 'Dit bestand is geen leesbare backup.'); return; }
+    const b = n === bestandsnaam('') ? '' : n.slice(5, -5);
+    if (b ? !(g.model.map && g.model.map.id === b) : !!g.model.map) { sluitMelding('m-terug', 'Dit bestand is geen leesbare backup.'); return; }
+    const c = b && model && model.mappen.get(b);
+    delen.push({ b, tekst: t, naam: b ? (c ? c.naam : g.model.map.naam || 'Map') : 'Mappenlijst en Map?', n: g.model.items.size, kleur: c ? kleurVan(c) : '' });
+  }
+  if (!delen.length) { sluitMelding('m-terug', 'Dit bestand is geen leesbare backup.'); return; }
+  delen.sort((x, y) => (x.b ? 1 : 0) - (y.b ? 1 : 0) || SORTEER.compare(x.naam, y.naam));
   const m = LOKAAL_NAAM.exec(naam);
   const d = m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : new Date(gewijzigd || Date.now());
   const label = datumLabel(datumTekst(d)).replace(/^(Vandaag|Gisteren|Morgen) · /, '') + ' ' + tweeCijfers(d.getHours()) + ':' + tweeCijfers(d.getMinutes());
-  const tel = g.model.items.size ? telTekst(g.model.items.size, 'item', 'items') : 'leeg';
-  bevestigPaneel({ titel: 'Backup terugzetten?', tekst: label + ' · ' + tel + '. De huidige lijst wordt eerst bewaard.', ja: 'Terugzetten',
-    opJa: async () => { if (await terugzetten(tekst, true)) teruggezetMelding(label); } });
+  const items = (n) => (n ? telTekst(n, 'item', 'items') : 'leeg');
+  const opties = [];
+  if (delen.length > 1) opties.push({ id: '*', naam: 'Alles', sub: [telTekst(delen.length, 'bestand', 'bestanden') + ' · ' + items(delen.reduce((t, x) => t + x.n, 0))].concat(l.ontbreken.length ? [{ grijs: ' · zonder ' + l.ontbreken.join(', ') }] : []) });
+  for (const x of delen) opties.push({ id: x.b || '-', naam: x.naam, sub: items(x.n), icoon: x.b ? MAP_IC(x.kleur || KLEUR_HEX.leisteen) : LIJST_IC });
+  const kies = (id) => {
+    const keus = id === '*' ? delen : delen.filter((x) => (x.b || '-') === id);
+    const wat = id === '*' ? 'Alles' : keus[0].naam;
+    if (!navigator.onLine) {
+      bevestigPaneel({ titel: wat + ' terugzetten?', ja: 'Terugzetten', rood: false, oranje: true,
+        tekst: 'Je bent offline. De backup komt meteen in beeld en vervangt bij de volgende verbinding wat er in OneDrive staat, ook wat je sinds ' + label + ' op een ander apparaat veranderde.',
+        opJa: () => lokaalTerugOffline(keus, label) });
+      return;
+    }
+    bevestigPaneel({ titel: wat + ' terugzetten?', ja: 'Terugzetten', rood: false,
+      tekst: label + ' · ' + items(keus.reduce((t, x) => t + x.n, 0)) + '. De huidige stand wordt eerst bewaard.',
+      opJa: async () => {
+        const gedaan = [];
+        for (const x of keus) {
+          const bestond = !x.b || !!(model && model.mappen.has(x.b));
+          if (await terugzetten(x.tekst, true, x.b) && bestond) gedaan.push(x.b);
+        }
+        if (gedaan.length) teruggezetMelding(label, gedaan);
+      } });
+  };
+  /* Eén bestand (ook een oude backup met alleen doen.json): meteen de vraag. */
+  if (delen.length === 1) kies(delen[0].b || '-');
+  else keuzeLijst({ titel: 'Terugzetten: ' + label, secties: [{ opties }], kies });
+}
+function lokaalTerugOffline(keus, label) {
+  const hs = keus.filter((x) => !x.b || kopieVan(x.b) || (model && model.mappen.has(x.b))).map((x) => ({ actie: 'vervang', soort: 'bestand', b: x.b, tekst: x.tekst }));
+  if (!hs.length) return;
+  handelen(hs);
+  /* Vooraan voor dat bestand: wat je hier daarna nog veranderde, gaat er gewoon overheen. */
+  for (const h of wachtrij.filter((x) => x.actie === 'vervang' && hs.some((y) => y.b === x.b && y.tekst === x.tekst))) {
+    const i = wachtrij.indexOf(h), eerste = wachtrij.findIndex((x) => doelVan(x) === doelVan(h));
+    if (eerste !== -1 && eerste < i) { wachtrij.splice(i, 1); wachtrij.splice(eerste, 0, h); }
+  }
+  bewaar('wachtrij', wachtrij); bouwModel(); tekenAlles();
+  melding('m-terug-wacht', ['Backup van ', { vet: label }, ' staat klaar; bij de volgende verbinding gaat hij naar OneDrive.'], []);
 }
 /* Bij het starten: tijd voor een backup? Een oranje melding, 6 s (Downloaden of het kruisje). */
 function lokaalHerinneren() {
   const dagen = LOKAAL_HERINNER[lokaal.herinner];
-  if (!lokaal.aan || !dagen || !model || !model.items.size) return;
+  if (!lokaal.aan || !dagen || !model || (!model.items.size && !model.mappen.size)) return;
   if (lokaal.laatst && Date.now() - lokaal.laatst < dagen * 864e5) return;
   melding('m-lokaal', lokaal.laatst ? 'Lokale backup ' + lokaalGeleden(lokaal.laatst).toLowerCase() : 'Nog geen lokale backup',
     [{ tekst: 'Downloaden', aftel: ONGEDAAN, kruis: true, actie: lokaalMaken }]);
@@ -6412,12 +6546,20 @@ $('gedaanBewaren').addEventListener('click', () => logBewarenKiezen('gedaan'));
 /* Backups in de app-map: alleen de naam en grootte; de inhoud pas als je
    er een aantikt. */
 const VOOR_TERUGZETTEN = 'doen_voor_terugzetten.json';
+/* Per bestand een eigen stand van vóór het terugzetten (stap 12). */
+function voorNaam(b) { return b ? 'doen_' + b + '_voor_terugzetten.json' : VOOR_TERUGZETTEN; }
+/* Alle dagbackups in de app-map, per bestand (stap 12): b = '' voor doen.json, anders de id van de map. */
+const MAPBACKUP_NAAM = /^doen_([a-z0-9]{3,12})_backup_(\d{4})(\d{2})(\d{2})\.json$/;
 async function backupLijst() {
   const appMap = await kvGet('map');
   if (!appMap) return [];
-  return (await OPSLAG.lijst(appMap)).filter((i) => BACKUP_NAAM.test(i.naam))
-    .map((i) => { const m = BACKUP_NAAM.exec(i.naam); return Object.assign({}, i, { datum: m[1] + '-' + m[2] + '-' + m[3] }); })
-    .sort((a, b) => (a.datum < b.datum ? 1 : -1));
+  const uit = [];
+  for (const i of await OPSLAG.lijst(appMap)) {
+    const c = BACKUP_NAAM.exec(i.naam), m = MAPBACKUP_NAAM.exec(i.naam);
+    if (c) uit.push(Object.assign({}, i, { b: '', datum: c[1] + '-' + c[2] + '-' + c[3] }));
+    else if (m) uit.push(Object.assign({}, i, { b: m[1], datum: m[2] + '-' + m[3] + '-' + m[4] }));
+  }
+  return uit.sort((a, b) => (a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0));
 }
 /* Het aantal naast "Backups": onthouden, zonder netwerk (de lijst zelf pas bij openen). */
 function backupsTellen() { $('backupAantal').textContent = gekoppeld && backupTal.n !== null ? backupTal.n : ''; }
@@ -6429,40 +6571,81 @@ function datumLabel(datum) {
   return w ? w[0].toUpperCase() + w.slice(1) + ' · ' + t.toLowerCase() : t;
 }
 
+/* Backups (stap 12): eerst de bestanden (de mappenlijst met Map?, dan elke map) met het aantal backups; een tik toont
+   de datums van dat bestand. Een map die niet (meer) in de lijst staat, telt niet: die zet je terug via de map zelf. */
+const backupStand = { lijst: [], b: null, laag: null };
 async function backupsOpenen() {
   const doel = $('backupScherm');
   deelOpen(doel, '');
+  backupStand.b = null;
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar Instellingen">' + PIJL_TERUG + '</button><h2>Backups</h2></div><div class="leegregel">Laden…</div>';
   doel.querySelector('.terug').addEventListener('click', () => backupSluiten());
   backupLaag = laagOpen(() => { backupLaag = null; sluitKeuze(); backupSluiten(); return true; });
-  let lijstB;
   const laden = doel.querySelector('.leegregel');
-  try { lijstB = await backupLijst(); backupTalZetten(lijstB.length); } catch (e) { if (laden.isConnected) laden.textContent = 'Niet gelukt (' + e.message + ')'; return; }
+  try { backupStand.lijst = await backupLijst(); backupTalZetten(backupStand.lijst.length); } catch (e) { if (laden.isConnected) laden.textContent = 'Niet gelukt (' + e.message + ')'; return; }
   /* Intussen terug of opnieuw geopend: dit resultaat hoort bij een oud scherm. */
   if (!laden.isConnected) return;
-  laden.remove();
+  tekenBackupBestanden();
+}
+function backupBestandNaam(b) { const c = b && model && model.mappen.get(b); return b ? (c ? c.naam : '') : ''; }
+function backupBestandIcoon(b) { const c = b && model && model.mappen.get(b); return c ? MAP_IC(kleurVan(c)) : LIJST_IC; }
+function tekenBackupBestanden() {
+  const doel = $('backupScherm');
+  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar Instellingen">' + PIJL_TERUG + '</button><h2>Backups</h2></div>';
+  doel.querySelector('.terug').addEventListener('click', () => backupSluiten());
+  const per = new Map();
+  for (const x of backupStand.lijst) per.set(x.b, (per.get(x.b) || 0) + 1);
+  const bestanden = [''].concat(mapLijst().map((c) => c.id)).filter((b) => per.has(b));
+  if (!bestanden.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Geen backups'; doel.appendChild(p); return; }
+  const g = document.createElement('section'); g.className = 'backupgroep';
+  g.innerHTML = '<div class="kopbalk"><h3>Bestanden</h3><span class="tal"></span></div><div class="wkaart"></div>';
+  g.querySelector('.tal').textContent = String(bestanden.length);
+  const kaart = g.querySelector('.wkaart');
+  for (const b of bestanden) {
+    const r = document.createElement('button'); r.type = 'button'; r.className = 'keuzerij backupbestand'; r.dataset.b = b;
+    r.innerHTML = '<span class="bic" aria-hidden="true">' + backupBestandIcoon(b) + '</span><span class="nm"></span><span class="tal"></span>' + PIJL_IN;
+    const nm = r.querySelector('.nm');
+    if (b) nm.textContent = backupBestandNaam(b);
+    else { nm.textContent = 'Mappenlijst en '; const v = document.createElement('span'); v.className = 'grijs'; v.textContent = 'Map?'; nm.appendChild(v); }
+    r.querySelector('.tal').textContent = String(per.get(b));
+    r.addEventListener('click', () => backupBestandOpenen(b));
+    kaart.appendChild(r);
+  }
+  doel.appendChild(g);
+}
+function backupBestandOpenen(b) {
+  backupStand.b = b;
+  backupStand.laag = laagOpen(() => { backupStand.laag = null; sluitKeuze(); backupStand.b = null; tekenBackupBestanden(); return true; });
+  tekenBackupDatums();
+}
+function tekenBackupDatums() {
+  const b = backupStand.b, doel = $('backupScherm');
+  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar Backups">' + PIJL_TERUG + '</button><span class="bic" aria-hidden="true"></span><h2></h2></div>';
+  doel.querySelector('.bic').innerHTML = backupBestandIcoon(b);
+  doel.querySelector('h2').textContent = b ? backupBestandNaam(b) : 'Mappenlijst en Map?';
+  doel.querySelector('.terug').addEventListener('click', () => { if (backupStand.laag) { laagDicht(backupStand.laag); backupStand.laag = null; } backupStand.b = null; tekenBackupBestanden(); });
+  const lijstB = backupStand.lijst.filter((x) => x.b === b);
   const grens = datumTekst(new Date(Date.now() - 13 * 86400000));
-  for (const [titel, deel] of [['Laatste 14 dagen', lijstB.filter((b) => b.datum >= grens)], ['Eerste van de maand', lijstB.filter((b) => b.datum < grens)]]) {
+  for (const [titel, deel] of [['Laatste 14 dagen', lijstB.filter((x) => x.datum >= grens)], ['Eerste van de maand', lijstB.filter((x) => x.datum < grens)]]) {
     if (!deel.length) continue;
     const g = document.createElement('section'); g.className = 'backupgroep';
     const h = document.createElement('div'); h.className = 'kopbalk'; h.appendChild(document.createElement('h3')).textContent = titel;
     /* Aantal rechts, zoals bij elke kop. */
     const tal = document.createElement('span'); tal.className = 'tal'; tal.textContent = String(deel.length); h.appendChild(tal); g.appendChild(h);
     const kaart = document.createElement('div'); kaart.className = 'wkaart';
-    for (const b of deel) {
+    for (const x of deel) {
       const r = document.createElement('button');
       r.type = 'button'; r.className = 'keuzerij backuprij';
       r.innerHTML = '<span class="nm"></span>' + PIJL_IN;
-      r.querySelector('.nm').textContent = datumLabel(b.datum);
-      const s = document.createElement('span'); s.className = 'sub'; s.textContent = Math.max(1, Math.round(b.grootte / 1024)) + ' kB';
-      r.querySelector('.nm').appendChild(s);
-      r.addEventListener('click', () => backupBekijken(b));
+      r.querySelector('.nm').textContent = datumLabel(x.datum);
+      const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = Math.max(1, Math.round(x.grootte / 1024)) + ' kB';
+      r.querySelector('.nm').appendChild(sub);
+      r.addEventListener('click', () => backupBekijken(x));
       kaart.appendChild(r);
     }
     g.appendChild(kaart);
     doel.appendChild(g);
   }
-  if (!lijstB.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Geen backups'; doel.appendChild(p); }
 }
 let backupLaag = null;
 function backupSluiten() {
@@ -6533,29 +6716,37 @@ async function backupBekijken(b) {
   if (!gelezen.ok) { inhoudEl.appendChild(regel('Niet terug te zetten', gelezen.reden === 'nieuwer-formaat' ? 'nieuwer formaat' : 'niet te lezen')); return; }
   const m = gelezen.model;
   /* Wat erin staat: items (acties en notities) en, bij doen.json, de mappen (review 30 nov: m.acties bestond niet). */
-  inhoudEl.appendChild(regel('Items', m.items.size));
   if (m.mappen && m.mappen.size) inhoudEl.appendChild(regel('Mappen', m.mappen.size));
+  if (m.lijsten && m.lijsten.size) inhoudEl.appendChild(regel('Lijsten', m.lijsten.size));
+  inhoudEl.appendChild(regel('Items', m.items.size));
+  if (m.gedaan && m.gedaan.size) inhoudEl.appendChild(regel('Gedaan', m.gedaan.size));
   const knop = k.querySelector('.knop');
   knop.disabled = false;
   knop.addEventListener('click', async () => {
     /* Bezig in het paneel tot het klaar is; daarna pas dicht (een fout staat dan bovenaan). */
     bezigKnop(knop, 'Terugzetten…');
-    const gelukt = await terugzetten(new TextDecoder().decode(bytes), true);
+    const gelukt = await terugzetten(new TextDecoder().decode(bytes), true, b.b || '');
     sluitKeuze();
     if (gelukt) {
+      if (backupStand.laag) { laagDicht(backupStand.laag); backupStand.laag = null; }
       backupSluiten();
-      teruggezetMelding(datumLabel(b.datum).replace(/^(Vandaag|Gisteren|Morgen) · /, ''));
+      teruggezetMelding(datumLabel(b.datum).replace(/^(Vandaag|Gisteren|Morgen) · /, ''), [b.b || '']);
     }
   });
 }
 /* Na terugzetten (OneDrive-backup of lokaal bestand): met Ongedaan maken (de stand van vóór het terugzetten). */
-function teruggezetMelding(label) {
+function teruggezetMelding(label, bestanden) {
+  bestanden = bestanden || [''];
   const id = 'm-terug';
   /* Zoals elke Ongedaan maken: 6 s met een aftelbalkje en een vinkje (klaar). De uitkomst krijgt een eigen id, zodat
      de timer van deze melding hem niet weghaalt. */
   melding(id, ['Backup van ', { vet: label }, ' teruggezet.'], [{ tekst: 'Ongedaan maken', aftel: ONGEDAAN, actie: async (e) => {
     bezigKnop(e.currentTarget, 'Bezig…');
-    try { if (await terugzetten(new TextDecoder().decode(await bestandInhoudOpNaam(VOOR_TERUGZETTEN)), false)) { meldingWeg(id); sluitMelding('m-terug-klaar', 'Terugzetten ongedaan gemaakt.', 'info'); } }
+    try {
+      let ok = true;
+      /* Per bestand de eigen stand van vóór het terugzetten (stap 12). */
+      for (const b of bestanden) ok = (await terugzetten(new TextDecoder().decode(await bestandInhoudOpNaam(voorNaam(b))), false, b)) && ok;
+      if (ok) { meldingWeg(id); sluitMelding('m-terug-klaar', 'Terugzetten ongedaan gemaakt.', 'info'); } }
     catch (e) { meldingWeg(id); sluitMelding('m-terug-klaar', 'Ongedaan maken niet gelukt (' + e.message + ').'); }
   } }], 'info');
   meldingTijdelijk(id);
@@ -6568,10 +6759,19 @@ async function bestandInhoudOpNaam(naam) {
    bewaren (zodat ook terugzetten terug te draaien is), alleen als er geen
    wijzigingen meer klaarstaan, en met If-Match: is het bestand intussen
    veranderd, dan gebeurt er niets. */
-async function terugzetten(tekst, voorBewaren) {
+/* De regel van een map in doen.json uit de kop van zijn bestand (naam, kleur, notitie, link, favoriet). */
+function mapKopRecord(kop) {
+  const r = { naam: (kop && kop.naam) || 'Map' };
+  for (const k of ['kleur', 'notitie', 'link', 'fav']) if (kop && isTekst(kop[k]) && kop[k]) r[k] = kop[k];
+  return r;
+}
+async function terugzetten(tekst, voorBewaren, b) {
+  b = b || '';
   const fout = (t) => { sluitMelding('m-terug', t); return false; };
   const terug = leesBestand(tekst);
   if (!terug.ok) return fout('Deze backup is niet te lezen.');
+  /* Een mapbestand alleen op zijn eigen plek (stap 12): de kop moet bij die map horen. */
+  if (b ? !(terug.model.map && terug.model.map.id === b) : !!terug.model.map) return fout('Deze backup hoort bij een ander bestand.');
   /* Na terugzetten ruimt de app vandaag niets op (anders verdwijnt meteen weer wat je terugzette). */
   terug.model.instellingen.opruimen = { tot: datumTekst(new Date()) };
   tekst = schrijfBestand(terug.model);
@@ -6579,8 +6779,18 @@ async function terugzetten(tekst, voorBewaren) {
   sync.bezig = true; tekenWolk();
   try {
     const appMap = await kvGet('map');
-    const opgehaald = await bestandOphalen(appMap);
+    const opgehaald = await bestandOphalen(appMap, b);
     if (opgehaald.geenToegang) return fout('Geen toegang tot de OneDrive-map; er is niets teruggezet.');
+    if (opgehaald.weg && b) {
+      /* De map bestaat niet meer (verwijderd na de backup): het bestand opnieuw maken en de map weer in de lijst. */
+      const res = await OPSLAG.maken(appMap, bestandsnaam(b), tekst);
+      if (!res || !res.item) return fout('Terugzetten van ' + ((terug.model.map && terug.model.map.naam) || 'de map') + ' niet gelukt.');
+      zetKopie(b, nieuweKopie(tekst, res.item)); await bewaarKopie(b);
+      const record = mapKopRecord(terug.model.map);
+      setTimeout(() => handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record }]), 0);
+      bouwModel(); tekenAlles();
+      return true;
+    }
     if (opgehaald.weg) return fout(BESTAND + ' staat niet in de OneDrive-map.');
     const huidig = opgehaald.tekst || new TextDecoder().decode(opgehaald.bytes);
     /* Verdachte klok: niet terugzetten. Anders komt er een backup met een datum in de
@@ -6591,7 +6801,13 @@ async function terugzetten(tekst, voorBewaren) {
     if (!nuGelezen.ok && nuGelezen.reden === 'nieuwer-formaat') return fout('Het bestand is door een nieuwere versie van de app geschreven. Werk de app eerst bij.');
     /* Wachtende wijzigingen: eerst versturen. Behalve als het huidige bestand onleesbaar is:
        dan kunnen ze niet weg, en worden ze na het terugzetten op de backup toegepast. */
-    if (wachtrij.length && nuGelezen.ok) { sync.opnieuw = true; return fout(nieuwereWachten() ? NIEUWER_TEKST : 'Er staan nog wijzigingen klaar. Probeer het zo opnieuw.'); }
+    /* Mappen die nu bestaan maar niet in de backup staan, blijven (besloten 30 nov): niet uit de lijst. */
+    if (!b && nuGelezen.ok) {
+      let erbij = 0;
+      for (const [id, r] of nuGelezen.model.mappen) if (!terug.model.mappen.has(id)) { terug.model.mappen.set(id, r); erbij++; }
+      if (erbij) tekst = schrijfBestand(terug.model);
+    }
+    if (wachtrij.some((h) => doelVan(h) === b) && nuGelezen.ok) { sync.opnieuw = true; return fout(nieuwereWachten() ? NIEUWER_TEKST : 'Er staan nog wijzigingen klaar. Probeer het zo opnieuw.'); }
     if (klokIsVerdacht(klokInfo(opgehaald.item), nuGelezen.ok ? nuGelezen.model : leegModel(), new Date())) return fout('De datum van deze telefoon lijkt niet te kloppen; er is niets teruggezet.');
     if (voorBewaren) {
       /* Eerst de dagbackup van vandaag (als die er nog niet is). Daarna de stand van
@@ -6599,22 +6815,22 @@ async function terugzetten(tekst, voorBewaren) {
          sinds het vorige terugzetten niets veranderde: zet je meteen nog een backup
          terug, dan blijft de stand van vóór de eerste poging bewaard en gaat
          Ongedaan maken daarheen. */
-      if (nuGelezen.ok) await dagbackup(appMap, huidig);
+      if (nuGelezen.ok) await dagbackup(appMap, huidig, b);
       /* Alleen eigen wijzigingen tellen: wat de app zelf schrijft (opruimen) of de
-         ander deed, niet. Na een herstart is er geen vorige: dan bewaren. */
-      const v = terugzetten.vorige;
+         ander deed, niet. Na een herstart is er geen vorige: dan bewaren. Per bestand. */
+      const v = terugzetten.vorige.get(b);
       if (!(v && Date.now() - v.tijd < 3600 * 1000 && v.eigen === eigenTeller)) {
-        if (!(await OPSLAG.vervangen(appMap, VOOR_TERUGZETTEN, huidig))) return fout('De huidige stand kon niet worden bewaard; er is niets teruggezet.');
+        if (!(await OPSLAG.vervangen(appMap, voorNaam(b), huidig))) return fout('De huidige stand kon niet worden bewaard; er is niets teruggezet.');
       }
     }
     const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, tekst);
     if (res.botsing) return fout('Het bestand is net gewijzigd. Probeer het opnieuw.');
     if (res.fout) return fout('Terugzetten niet gelukt (code ' + res.fout + ').');
-    kopie = nieuweKopie(tekst, res.item);
-    terugzetten.vorige = { tijd: Date.now(), eigen: eigenTeller };
-    meldingWeg('m-bestand');
+    zetKopie(b, nieuweKopie(tekst, res.item));
+    terugzetten.vorige.set(b, { tijd: Date.now(), eigen: eigenTeller });
+    meldingWeg(mid('m-bestand', b));
     if (wachtrij.length) sync.opnieuw = true;
-    await bewaar('kopie', kopie);
+    await bewaarKopie(b);
     bouwModel();
     tekenAlles();
     tekenInstellingen();
@@ -6627,6 +6843,7 @@ async function terugzetten(tekst, voorBewaren) {
     if (sync.opnieuw) { sync.opnieuw = false; planSync(0); }
   }
 }
+terugzetten.vorige = new Map();
 
 function vakLeeg(inp) { inp.value = ''; const lk = inp.parentNode.querySelector('.linksknop'); if (lk && lk.bijwerken) setTimeout(lk.bijwerken, 0); const w = inp.parentNode.querySelector('.wis'); if (w) w.hidden = true; const p = inp.parentNode.querySelector('.plusknop'); if (p) { p.classList.remove('uit'); p.removeAttribute('aria-disabled'); } }
 /* Het kruisje in elk zoekvak: zichtbaar zolang er tekst staat; een tik maakt het

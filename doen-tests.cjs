@@ -164,21 +164,26 @@ const VB_CSV = () => lees(Object.assign({}, VB, {
     ken01: { naam: 'Kentekenbewijs', datum: '2026-12', klaar: '2026-11-20T09:00' } } }));
 controle('CSV: BOM, puntkomma\'s, kop en een regel per actie en per regel in Gedaan', () => {
   const t = K.backupCsv(VB_CSV()), r = t.slice(1).split('\r\n');
-  const soorten = r.slice(1).filter(Boolean).map((x) => x.split(';')[0]);
+  const soorten = r.slice(1).filter(Boolean).map((x) => x.split(';')[2]);
   const tel = (s) => soorten.filter((x) => x === s).length;
-  return gelijk([t.charCodeAt(0) === 0xFEFF, r[0], tel('Actie'), tel('Gedaan'), t.endsWith('\r\n')].join('|'), 'true|soort;naam;type;notitie;link;datum;status|3|1|true');
+  return gelijk([t.charCodeAt(0) === 0xFEFF, r[0], tel('Actie'), tel('Gedaan'), t.endsWith('\r\n')].join('|'), 'true|map;lijst;soort;naam;type;notitie;link;datum;status|3|1|true');
 });
 controle('CSV: periodes leesbaar, afgerond met datum en tijd, Gedaan met datum; geen id\'s', () => {
   const t = K.backupCsv(VB_CSV());
-  const ok = [/\nActie;Kentekenbewijs;;;;december 2026;afgerond 20-11-2026 09:00\r/, /\nGedaan;Ramen lappen;;;;20-11-2026 15:30;\r/, /\nActie;Schilder bellen;elke week;/];
+  const ok = [/\nMap\?;;Actie;Kentekenbewijs;;;;december 2026;afgerond 20-11-2026 09:00\r/, /\nMap\?;;Gedaan;Ramen lappen;;;;20-11-2026 15:30;\r/, /\nMap\?;;Actie;Schilder bellen;elke week;/];
   const mist = ok.filter((x) => !x.test(t)).map(String);
   return !mist.length && !/act01|h0001/.test(t) || mist.join(' ');
 });
 controle('CSV: notitie met ; " en een regeleinde in één cel; formules onschadelijk (=, -5)', () => {
   const t = K.backupCsv(VB_CSV());
-  return gelijk([/;"na 17 uur; ""dringend""\nanders morgen";/.test(t), /\nActie;'=SOM\(A1\);/.test(t), /;'-5 graden;/.test(t), K.csvCel('- lijstje'), K.csvCel('a;b')].join('|'), 'true|true|true|- lijstje|"a;b"');
+  return gelijk([/;"na 17 uur; ""dringend""\nanders morgen";/.test(t), /\nMap\?;;Actie;'=SOM\(A1\);/.test(t), /;'-5 graden;/.test(t), K.csvCel('- lijstje'), K.csvCel('a;b')].join('|'), 'true|true|true|- lijstje|"a;b"');
 });
-controle('CSV: vastgezet en ster in de status van een actie', () => { const m = VB_CSV(); m.items.get('act01').vast = '1'; m.items.get('act01').ster = '1'; return /\nActie;Schilder bellen;[^\r]*;vastgezet, ster\r/.test(K.backupCsv(m)) || 'niet gevonden'; });
+controle('CSV: vastgezet en ster in de status van een actie', () => { const m = VB_CSV(); m.items.get('act01').vast = '1'; m.items.get('act01').ster = '1'; return /\nMap\?;;Actie;Schilder bellen;[^\r]*;vastgezet, ster\r/.test(K.backupCsv(m)) || 'niet gevonden'; });
+controle('CSV over alle bestanden (stap 12): kolommen map en lijst; in een map zonder lijst "Lijst?"', () => {
+  const huis = lees({ map: { id: 'k1111', naam: 'Huis' }, lijsten: [{ id: 'l1111', naam: 'Tuin' }], items: { h1111: { naam: 'Gras', lijst: 'l1111' }, h2222: { naam: 'Lamp' } } });
+  const t = K.backupCsv([{ naam: 'Map?', model: lees({ items: { a1111: { naam: 'Los' } } }) }, { naam: 'Huis', model: huis }]);
+  return gelijk([/\nMap\?;;Actie;Los;/.test(t), /\nHuis;Tuin;Actie;Gras;/.test(t), /\nHuis;Lijst\?;Actie;Lamp;/.test(t)].join(), 'true,true,true');
+});
 controle('lokale backup: naam met datum en tijd', () => gelijk(K.lokaalStam(new Date(2026, 10, 28, 9, 5)), 'doen_lokaal_20261128_0905'));
 controle('lokale backup opruimen: deze maand 2 per week, daarvoor 2 per maand, ouder dan de termijn weg, json en csv samen, andere bestanden nooit', () => {
   const st = ['20261128_0900', '20261127_2000', '20261126_0800', '20261120_1000', '20261102_1000', '20261030_1000', '20261015_1000', '20261001_1000', '20260810_1000', '20260520_1000'];
@@ -282,7 +287,7 @@ controle('item: soort en lijst zetten (alleen geldige waarden); op en opu niet t
 });
 controle('notities horen niet bij de acties (actieLijst, opruimen); in de CSV als Notitie', () => {
   const m = lees({ items: { a1111: { naam: 'Bellen' }, n1111: { naam: 'Maten', soort: 'notitie', notitie: 'x' } } });
-  return gelijk(K.actieLijst(m).map((a) => a.naam).join() + '|' + /\nNotitie;Maten;;x;;;\r/.test(K.backupCsv(m)), 'Bellen|true');
+  return gelijk(K.actieLijst(m).map((a) => a.naam).join() + '|' + /\nMap\?;;Notitie;Maten;;x;;;\r/.test(K.backupCsv(m)), 'Bellen|true');
 });
 controle('review 30 nov: een notitie met een klaar-veld (afgevinkt hier, omgezet elders) wordt nooit opgeruimd', () => {
   const m = lees({ items: { a1111: { naam: 'Oud af', klaar: '2025-01-01T10:00' }, n1111: { naam: 'Maten', soort: 'notitie', klaar: '2025-01-01T10:00' } } });
@@ -652,7 +657,7 @@ controle('half jaar: schema accepteert halfjaar; bij een week of jaar telt het n
 controle('herhaalWoord op één plek: elk kwartaal (niet "elke kwartaal"), elk half jaar; CSV gebruikt het', () => {
   const m = VB_CSV(); m.items.get('act01').herhaal = 'kwartaal';
   const t = K.backupCsv(m);
-  return gelijk(['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'].map(K.herhaalWoord).join(',') + '|' + /\nActie;Schilder bellen;elk kwartaal;/.test(t), 'elke week,elke maand,elk kwartaal,elk half jaar,elk jaar|true');
+  return gelijk(['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'].map(K.herhaalWoord).join(',') + '|' + /\nMap\?;;Actie;Schilder bellen;elk kwartaal;/.test(t), 'elke week,elke maand,elk kwartaal,elk half jaar,elk jaar|true');
 });
 
 /* ---------- Volgende week erbij vanaf (29 nov, per apparaat) ---------- */

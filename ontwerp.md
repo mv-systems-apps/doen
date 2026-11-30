@@ -465,7 +465,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     (bekende kenmerken komen niet terug); het bewerkscherm blijft open als een ander venster een andere map kiest;
     backup bekijken telt items; een notitie is nooit afgerond; maplink alleen veilig (https); statusbalk in de kleur
     van de kop. Open ontwerpvragen uit de review: zie de lijst van 30 nov.
-12. **Backups:** terugzetten per bestand, lokale backup (eerst alles ophalen, één JSON + CSV), Uit bestand terugzetten,
-    ook offline (§6, oranje bevestiging).
+12. **Backups — gedaan 30 nov:** Backups toont eerst de bestanden (Mappenlijst en Map?, dan elke map) met het aantal
+    dagbackups; per bestand de datums, bekijken (mappen, lijsten, items, gedaan) en terugzetten met een eigen
+    `doen_<id>_voor_terugzetten.json` en Ongedaan maken. Lokale backup: online eerst een ronde over alle mappen, dan één
+    JSON (`soort: doen-lokaal`, per bestand de tekst zoals in OneDrive, `ontbreken`) en één CSV met de kolommen map en
+    lijst ("Map?", "Lijst?"); offline wat er is met een oranje melding. Uit bestand terugzetten: Alles of één bestand
+    (één bestand of een oude backup: meteen de vraag). Mappen die nu bestaan maar niet in de backup staan, blijven
+    (besloten 30 nov); een verwijderde map komt terug (bestand en regel). Offline: oranje bevestiging, `vervang`
+    vooraan voor dat bestand, meteen in beeld; de ronde bewaart eerst de stand ervoor, ook als het bestand onleesbaar
+    is. Verder: een nieuwe, niet gekozen map krijgt meteen zijn bestand (fout sinds 018).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

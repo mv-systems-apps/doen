@@ -54,6 +54,18 @@ M = [
  ("statusbalk blijft kobalt", "  const tc = document.querySelector('meta[name=\"theme-color\"]'); if (tc) tc.setAttribute('content', c ? kleurVan(c) : KLEUR_HEX.leisteen);", ""),
  ("A8: bewerkscherm dicht bij andere map", "  if (itemVan(o)) return;\n", ""),
  ("A11: backup bekijken leest acties", "  inhoudEl.appendChild(regel('Items', m.items.size));", "  inhoudEl.appendChild(regel('Items', m.acties.size));"),
+ ("stap 12: nieuwe map zonder bestand", "  for (const [b, k] of kopieen) if (k && !k.fileId && uit.indexOf(b) === -1) uit.push(b);", ""),
+ ("stap 12: backups alleen doen.json", "    else if (m) uit.push(Object.assign({}, i, { b: m[1], datum: m[2] + '-' + m[3] + '-' + m[4] }));", ""),
+ ("stap 12: terugzetten altijd doen.json", "    const gelukt = await terugzetten(new TextDecoder().decode(bytes), true, b.b || '');", "    const gelukt = await terugzetten(new TextDecoder().decode(bytes), true, '');"),
+ ("stap 12: geen voor_terugzetten per bestand", "function voorNaam(b) { return b ? 'doen_' + b + '_voor_terugzetten.json' : VOOR_TERUGZETTEN; }", "function voorNaam(b) { return VOOR_TERUGZETTEN; }"),
+ ("stap 12: lokale backup zonder ronde", "    await wachtOpRonde(20000);", ""),
+ ("stap 12: ontbrekende map niet gemeld", "  if (v.ontbreken.length) sluitMelding('m-lokaal-ontbreekt',", "  if (false) sluitMelding('m-lokaal-ontbreekt',"),
+ ("stap 12: mappen uit de backup vervangen nieuwere", "      for (const [id, r] of nuGelezen.model.mappen) if (!terug.model.mappen.has(id)) { terug.model.mappen.set(id, r); erbij++; }", ""),
+ ("stap 12: verwijderde map niet terug", "      setTimeout(() => handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record }]), 0);", ""),
+ ("stap 12: offline vervang achteraan", "    if (eerste !== -1 && eerste < i) { wachtrij.splice(i, 1); wachtrij.splice(eerste, 0, h); }", ""),
+ ("stap 12: vervang zonder voor-stand", "      if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))", "      if (false && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))"),
+ ("stap 12: offline zonder oranje", "  if (o.oranje) k.querySelector('.bewerkknoppen .knop:last-child').classList.add('oranje');", ""),
+ ("stap 12: melding blijft na versturen", "  if (!wachtrij.some((h) => h.actie === 'vervang')) meldingWeg('m-terug-wacht');", ""),
  ("bestaande lijstnaam dubbel", "    if (al) { kies(al.id); return; }", ""),
  ("nieuwe lijst meteen gemaakt", "    bd.nieuweLijst = { id: nieuweId(), naam };", "    bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b, id: bd.nieuweLijst.id, velden: { naam } }]);"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
@@ -64,7 +76,7 @@ slecht = 0
 for naam, a, b in M:
     if a not in t: print(naam, ': grijpt niet aan'); slecht += 1; continue
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL='5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
     rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     if not rood and r.returncode != 0: rood = ['gestopt met code %d' % r.returncode]
     print(naam, ':', len(rood), 'rood'); slecht += 0 if rood else 1

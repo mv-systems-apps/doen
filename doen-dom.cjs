@@ -896,7 +896,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     dL.getElementById('btnLokaal').click(); await slaap(80);
     const csv = dl[1] ? await dl[1].blob.text() : '';
     controle('downloaden (Downloads): .json en .csv met datum en tijd; CSV met namen; Laatste = Vandaag', dl.length === 2 && /^doen_lokaal_\d{8}_\d{4}\.json$/.test(dl[0].naam) && dl[1].naam === dl[0].naam.replace('.json', '.csv')
-      && /\nActie;Melk;;;;;\r/.test(csv) && dL.getElementById('lokaalLaatst').textContent === 'Vandaag' && /Downloads/.test(dL.getElementById('m-lokaal-klaar').textContent), JSON.stringify(dl.map((x) => x.naam)) + csv.slice(0, 200));
+      && /\nMap\?;;Actie;Melk;;;;;\r/.test(csv) && dL.getElementById('lokaalLaatst').textContent === 'Vandaag' && /Downloads/.test(dL.getElementById('m-lokaal-klaar').textContent), JSON.stringify(dl.map((x) => x.naam)) + csv.slice(0, 200));
     dL.getElementById('lokaalMap').click(); await slaap(20);
     [...dL.querySelectorAll('#keuze .optie')].find((b) => /Andere map/.test(b.textContent)).click(); await slaap(50);
     controle('eigen map kiezen: naam in de regel, Bewaren zichtbaar (12 maanden)', dL.querySelector('#lokaalMap span').textContent === 'Backups' && !dL.getElementById('lokaalBewaarRij').hidden && dL.querySelector('#lokaalBewaar span').textContent === '12 maanden');
@@ -1052,7 +1052,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     wT.eval('window.__tekst = ' + JSON.stringify(J('actie;Thee\nactie;Koffie\n')));
     wT.eval("lokaalTerugVragen('doen_lokaal_20261128_2010.json', 0, window.__tekst)"); await slaap(30);
     const kt = dT.getElementById('keuze');
-    controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov 20:10 · 2 items\. De huidige lijst wordt eerst bewaard\./.test(kt.textContent), kt && kt.textContent);
+    controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov 20:10 · 2 items\. De huidige stand wordt eerst bewaard\./.test(kt.textContent), kt && kt.textContent);
     [...kt.querySelectorAll('.bewerkknoppen .knop')].pop().click(); await rust(2500);
     controle('… na bevestigen: teruggezet, de huidige stand bewaard, met Ongedaan maken', wT.eval("acties.map((a) => a.naam).sort().join()") === 'Koffie,Thee' && !!odT.bestanden[wT.eval('VOOR_TERUGZETTEN')] && /Ongedaan maken/.test((dT.getElementById('m-terug') || {}).textContent || ''), wT.eval("acties.map((a) => a.naam).join()"));
     { const mt = dT.getElementById('m-terug');
@@ -1917,6 +1917,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       od.zet('doen_backup_20261120.json', od.bestanden['doen.json'].tekst);
       d.getElementById('tab-instellingen').click(); await slaap(50);
       await w.eval('backupsOpenen()'); await slaap(200);
+      const best = d.querySelector('.backupbestand[data-b=""]'); if (best) best.click(); await slaap(50);
       const rij = d.querySelector('.backuprij'); if (rij) rij.click(); await slaap(300);
       const k = d.getElementById('keuze');
       controle('A11: backup bekijken: Items 2, Terugzetten aan', !!k && /Items\s*2/.test(k.textContent) && !k.querySelector('.knop').disabled, k ? k.textContent : 'geen paneel');
@@ -1956,6 +1957,98 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       controle('A4: twee vensters tegelijk: beide nieuwe acties komen aan (één keer)', namen === 'Appels,Kaas,Schilder bellen', namen);
       C.close(); vensters.length = 0;
     }
+  }
+
+  /* 5z94. Stap 12: backups per bestand, lokale backup van alle mappen, terugzetten (ook offline). */
+  if (deel('5z94 stap 12: backups per bestand, lokale backup, terugzetten')) {
+    const od = onedrive('actie;Los\n');
+    const echt = od.fetch; let offline = false;
+    od.fetch = async (u, i) => { if (offline) throw new TypeError('Failed to fetch'); return echt(u, i); };
+    const w = await start(od); await rust(1500); const d = w.document;
+    const onLine = (x) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => x });
+    const plus = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const huis = await plus('Huis'), werk = await plus('Werk');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'h1111', velden: { naam: 'Gras', lijst: 'l1111' } }], '" + huis + "'))");
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'w1111', velden: { naam: 'Offerte' } }], '" + werk + "'))"); await rust(2500);
+    const huisOud = od.bestanden['doen_' + huis + '.json'].tekst;
+    od.zet('doen_' + huis + '_backup_20261120.json', huisOud);
+    od.zet('doen_backup_20261120.json', od.bestanden['doen.json'].tekst);
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], '" + huis + "'))"); await rust(2500);
+    /* 1. Backups: eerst de bestanden, dan de datums van Huis, bekijken en terugzetten met Ongedaan maken. */
+    d.getElementById('tab-instellingen').click(); await slaap(50);
+    await w.eval('backupsOpenen()'); await slaap(200);
+    const best = () => [...d.querySelectorAll('.backupbestand')].map((r) => r.querySelector('.nm').textContent + '=' + r.querySelector('.tal').textContent).join('|');
+    controle('Backups: eerst de bestanden met het aantal (mappenlijst en Map?, dan de mappen; vandaag maakte de app er zelf ook)', /^Mappenlijst en Map\?=\d+\|Huis=\d+\|Werk=\d+$/.test(best()), best());
+    d.querySelector('.backupbestand[data-b="' + huis + '"]').click(); await slaap(50);
+    const rijen = [...d.querySelectorAll('.backuprij')];
+    controle('Huis: de datums van dat bestand', d.querySelector('#backupScherm h2').textContent === 'Huis' && rijen.length >= 1 && rijen.some((r) => /20 nov/.test(r.textContent)));
+    rijen.find((r) => /20 nov/.test(r.textContent)).click(); await slaap(300);
+    const k = d.getElementById('keuze');
+    controle('bekijken: Lijsten 1, Items 1', !!k && /Lijsten\s*1/.test(k.textContent) && /Items\s*1/.test(k.textContent), k && k.textContent);
+    k.querySelector('.knop').click(); await rust(2500);
+    const items = (b) => Object.values(JSON.parse(od.bestanden['doen_' + b + '.json'].tekst).items).map((x) => x.naam).sort().join();
+    controle('terugzetten: Huis zonder Lamp, de stand ervoor bewaard; Werk ongemoeid', items(huis) === 'Gras' && /Lamp/.test((od.bestanden['doen_' + huis + '_voor_terugzetten.json'] || {}).tekst || '') && items(werk) === 'Offerte' && /Ongedaan maken/.test(d.getElementById('m-terug').textContent), items(huis));
+    [...d.querySelectorAll('#m-terug .knop')].find((b) => /Ongedaan/.test(b.textContent)).click(); await rust(2500);
+    controle('Ongedaan maken: Lamp weer terug in Huis', items(huis) === 'Gras,Lamp', items(huis));
+    w.eval('backupSluiten()'); await slaap(30);
+    /* 2. Lokale backup: alle bestanden, ook een map die hier nog niet stond. */
+    const dl = [];
+    w.URL.createObjectURL = (b) => { const u = 'blob:' + dl.length; w.__blobs = Object.assign(w.__blobs || {}, { [u]: b }); return u; }; w.URL.revokeObjectURL = () => {};
+    w.HTMLAnchorElement.prototype.click = function () { dl.push({ naam: this.download, blob: w.__blobs[this.href] }); };
+    w.eval("kopieen.delete('" + werk + "'); modellen.delete('" + werk + "')");
+    await w.eval('lokaalMaken()'); await slaap(100);
+    const json = dl[0] ? JSON.parse(await dl[0].blob.text()) : {}, csv = dl[1] ? await dl[1].blob.text() : '';
+    controle('lokale backup: één JSON met doen.json en beide mappen (Werk eerst opgehaald), niets ontbreekt', !!json.bestanden && Object.keys(json.bestanden).sort().join() === ['doen.json', 'doen_' + huis + '.json', 'doen_' + werk + '.json'].sort().join() && json.ontbreken.length === 0, JSON.stringify(Object.keys(json.bestanden || {})));
+    controle('CSV: kolommen map en lijst, alle mappen', /\nMap\?;;Actie;Los;/.test(csv) && /\nHuis;Tuin;Actie;Gras;/.test(csv) && /\nHuis;Lijst\?;Actie;Lamp;/.test(csv) && /\nWerk;Lijst\?;Actie;Offerte;/.test(csv), csv.slice(0, 300));
+    const backupTekst = await dl[0].blob.text();
+    /* 3. Offline zonder kopie van Werk: wat er is, met de oranje melding; ook in het bestand. */
+    dl.length = 0; onLine(false); offline = true;
+    w.eval("kopieen.delete('" + werk + "'); modellen.delete('" + werk + "')");
+    await w.eval('lokaalMaken()'); await slaap(100);
+    const json2 = dl[0] ? JSON.parse(await dl[0].blob.text()) : {};
+    controle('offline: Werk ontbreekt, oranje melding en vermeld in het bestand', json2.ontbreken && json2.ontbreken.join() === 'Werk' && /1 map ontbreekt/.test((d.getElementById('m-lokaal-ontbreekt') || {}).textContent || '') && !(d.getElementById('m-lokaal-ontbreekt').className.includes('info')));
+    onLine(true); offline = false; w.eval("meldingWeg('m-lokaal-ontbreekt')"); await w.eval('kopieHalen(\'' + werk + '\')'); await rust(1000);
+    /* 4. Uit bestand terugzetten: Alles of één bestand. */
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'w2222', velden: { naam: 'Notulen' } }], '" + werk + "'))"); await rust(2500);
+    w.eval('window.__b = ' + JSON.stringify(backupTekst));
+    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await slaap(30);
+    const opties = () => [...d.querySelectorAll('#keuze .optie .nm')].map((x) => x.firstChild.textContent).join('|');
+    controle('keuze: Alles, de mappenlijst, Huis, Werk', opties() === 'Alles|Mappenlijst en Map?|Huis|Werk', opties());
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /Werk/.test(b.textContent)).click(); await slaap(30);
+    controle('dan bevestigen: "Werk terugzetten?"', /Werk terugzetten\?/.test(d.getElementById('keuze').textContent));
+    [...d.querySelectorAll('#keuze .bewerkknoppen .knop')].pop().click(); await rust(2500);
+    controle('Werk teruggezet (zonder Notulen); Huis ongemoeid', items(werk) === 'Offerte' && items(huis) === 'Gras,Lamp', items(werk) + ' / ' + items(huis));
+    /* 5. Offline terugzetten: oranje bevestiging, meteen in beeld, bij verbinding naar OneDrive. */
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'h3333', velden: { naam: 'Dakgoot' } }], '" + huis + "'))"); await rust(2500);
+    onLine(false); offline = true;
+    /* Offline al iets in Huis gezet (nog niet verstuurd): blijft, want de backup gaat vooraan. */
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'h4444', velden: { naam: 'Kraan' } }], '" + huis + "'))"); await slaap(50);
+    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await slaap(30);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /Huis/.test(b.textContent)).click(); await slaap(30);
+    const kz = d.getElementById('keuze'), ja = [...kz.querySelectorAll('.bewerkknoppen .knop')].pop();
+    controle('offline: oranje bevestiging met de gevolgen', /Je bent offline/.test(kz.textContent) && ja.classList.contains('oranje'));
+    ja.click(); await slaap(100);
+    controle('meteen in beeld: Huis zoals in de backup (Dakgoot weg), met Kraan die hier nog wachtte; melding blijft staan', w.eval("Array.from(modelVan('" + huis + "').items.values()).map((x) => x.naam).sort().join()") === 'Gras,Kraan,Lamp' && !!d.getElementById('m-terug-wacht'), w.eval("Array.from(modelVan('" + huis + "').items.values()).map((x) => x.naam).sort().join()"));
+    onLine(true); offline = false; w.eval('planSync(0, true)'); await rust(3000);
+    controle('bij verbinding: in OneDrive vervangen (met Kraan), de stand ervoor bewaard, melding weg', items(huis) === 'Gras,Kraan,Lamp' && /Dakgoot/.test((od.bestanden['doen_' + huis + '_voor_terugzetten.json'] || {}).tekst || '') && !d.getElementById('m-terug-wacht'), items(huis));
+    /* 6. Alles terugzetten brengt een verwijderde map terug; een nieuwere map blijft. */
+    const nieuw = await plus('Club');
+    controle('nieuwe map, niet gekozen: zijn bestand staat meteen in OneDrive (30 nov)', !!od.bestanden['doen_' + nieuw + '.json'] && w.eval('gekozen') !== nieuw);
+    w.eval("mapVerwijderen('" + werk + "')"); await slaap(100);
+    [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click();
+    await slaap(7600); await rust(4000); await rust(3000);
+    controle('(Werk is verwijderd)', !od.bestanden['doen_' + werk + '.json'] && !w.eval("model.mappen.has('" + werk + "')"));
+    /* Alleen Werk: bestand en regel terug. */
+    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await slaap(30);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /Werk/.test(b.textContent)).click(); await slaap(30);
+    [...d.querySelectorAll('#keuze .bewerkknoppen .knop')].pop().click(); await rust(3000); await rust(3000);
+    controle('alleen Werk terugzetten: de verwijderde map is terug (bestand en in de lijst)', w.eval("model.mappen.has('" + werk + "')") && !!od.bestanden['doen_' + werk + '.json'] && JSON.parse(od.bestanden['doen.json'].tekst).mappen[werk].naam === 'Werk');
+    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await slaap(30);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /Alles/.test(b.textContent)).click(); await slaap(30);
+    [...d.querySelectorAll('#keuze .bewerkknoppen .knop')].pop().click(); await rust(3000); await rust(3000);
+    const mappen = w.eval('mapLijst().map((c) => c.naam).sort().join()');
+    controle('Alles: Werk terug (bestand en in de lijst), Club (nieuwer dan de backup) blijft', mappen === 'Club,Huis,Werk' && !!od.bestanden['doen_' + werk + '.json'] && !!od.bestanden['doen_' + nieuw + '.json'], mappen);
+    w.close(); vensters.length = 0;
   }
 
   /* 5z92. Het mapscherm met invoerbalk (29 nov, zoals een winkel in thuis); kop "Doen"; linkteken. */
