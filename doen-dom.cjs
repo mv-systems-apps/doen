@@ -1378,7 +1378,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
     controle('notitie: blaadje in plaats van rondje, in Zonder lijst; + = actie', !!rij('Maten schuur') && !!rij('Maten schuur').querySelector('.blaadje') && !rij('Maten schuur').querySelector('.rondje') && !!rij('Gras maaien').querySelector('.rondje')
       && !!d.querySelector('[data-blok="lijst:"] .actierij[data-id="' + rij('Maten schuur').dataset.id + '"]'), blokken());
-    controle('alles klappen: icoon van thuis (pijlen naar elkaar toe = alles dicht)', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles dichtklappen' && !!d.querySelector('#allesKlappen path[d="M7 4l5 5 5-5M7 20l5-5 5 5"]'));
+    controle('alles klappen: in de standaardstand het icoon voor de sterstand (pijlen uit elkaar; 30 nov avond)', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alleen sterren tonen' && !!d.querySelector('#allesKlappen path[d="M7 9l5-5 5 5M7 15l5 5 5-5"]'));
     controle('alles klappen: op de eerste kop, alleen daar', d.querySelectorAll('#allesKlappen').length === 1 && !!d.querySelector('#doenLijst .blok:first-of-type .kopbalk #allesKlappen'), [...d.querySelectorAll('#doenLijst > *')].map((x) => x.tagName + '.' + x.className + (x.querySelector('#allesKlappen') ? '*' : '')).join());
     rij('Maten schuur').querySelector('.blaadje').click(); await slaap(20);
     controle('tik op het blaadje: leesvenster', !!d.getElementById('keuze') && /Maten schuur/.test(d.getElementById('keuze').getAttribute('aria-label')));
@@ -1430,11 +1430,22 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("const m = hm(); for (let i = 0; i < 60; i++) pasToe(m, { actie: 'nieuw', soort: 'item', id: 'x' + String(1000 + i), velden: { naam: 'Ding ' + (100 + i) } }); afgeleid(); tekenDoen()"); await slaap(30);
     const zl = d.querySelector('[data-blok="lijst:"]');
     controle('per 50: Toon meer (nog n)', zl.querySelectorAll('.actierij').length === 50 && /Toon meer \(nog \d+\)/.test(zl.querySelector('.meerb').textContent), zl.querySelectorAll('.actierij').length + '');
+    w.eval("const m = hm(); pasToe(m, { actie: 'zet', soort: 'item', id: 'x1003', veld: 'ster', oud: '', nieuw: '1' }); afgeleid(); tekenDoen()"); await slaap(30);
+    const zicht = () => [...d.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.textContent).join();
     d.getElementById('allesKlappen').click(); await slaap(20);
-    controle('klapknop: alles dicht', !d.querySelector('#doenLijst .actierij'));
-    controle('daarna het andere icoon (pijlen uit elkaar = standaard)', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Standaard openklappen' && !!d.querySelector('#allesKlappen path[d="M7 9l5-5 5 5M7 15l5 5 5-5"]'));
+    const pijlDicht = (sl) => { const k = d.querySelector('[data-blok="' + sl + '"] .klappijl'); return !!k && k.getAttribute('aria-expanded') === 'false'; };
+    controle('klapknop: de sterstand: alleen de regels met een ster; de kop houdt het totaal en het pijltje van een dicht blok', zicht() === 'Ding 103' && /^61|^\d+$/.test(d.querySelector('[data-blok="lijst:"] .tal').textContent) && +d.querySelector('[data-blok="lijst:"] .tal').textContent > 1 && pijlDicht('lijst:'), zicht());
+    controle('daarna het icoon voor alles dicht (pijlen naar elkaar toe)', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles dichtklappen' && !!d.querySelector('#allesKlappen path[d="M7 4l5 5 5-5M7 20l5-5 5 5"]'));
     d.getElementById('allesKlappen').click(); await slaap(20);
-    controle('klapknop: alles weer open', !!d.querySelector('#doenLijst .actierij'));
+    controle('klapknop: alles dicht', !d.querySelector('#doenLijst .actierij') && d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alleen sterren tonen');
+    d.getElementById('allesKlappen').click(); await slaap(20);
+    d.querySelector('[data-blok="lijst:"] .kopbalk').click(); await slaap(20);
+    controle('sterstand, tik op de kop: dat blok helemaal open (andere blijven half)', d.querySelectorAll('[data-blok="lijst:"] .actierij').length > 1);
+    w.eval("doen.dicht.add('ster:lijst:'); tekenDoen()"); await slaap(20);
+    { const v = d.getElementById('doenTekst'); v.value = 'Aaa zonder ster'; v.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(30); }
+    controle('sterstand: iets nieuws (zonder ster) is toch te zien: dat blok gaat helemaal open', /Aaa zonder ster/.test(zicht()) && !w.eval("doen.dicht.has('ster:lijst:')"), zicht().slice(-80) + ' | ' + w.eval("JSON.stringify([...doen.dicht])") + ' | ' + w.eval("JSON.stringify(acties.filter((a) => /zonder ster/.test(a.naam)).map((a) => [a.lijst, a.b]))"));
+    w.eval("blokOpen('afgerond'); for (const k of [...doen.dicht]) if (k.startsWith('ster:')) doen.dicht.delete(k); doen.dicht.add('afgerond'); tekenDoen()"); await slaap(20);
+    controle('klapknop: terug naar de standaard kan (alles open)', !!d.querySelector('#doenLijst .actierij'));
     w.eval('mapBewerken(gekozen)'); await slaap(20);
     d.getElementById('mapNaam').value = '#Huis'; d.getElementById('mapOpslaan').click(); await slaap(20);
     controle('map bewerken: een foute naam geeft een fout in het paneel (stap 7 liep hier vast)', !!d.querySelector('#keuze #m-paneelfout') && !!d.getElementById('keuze'));

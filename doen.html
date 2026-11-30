@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-teVl13sfqxi22iibqP2uSEHGLELGmaiYbJIq8lE5rCI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GZgDBQa1EqRs1uoCRsi7n0JKDekz0rxo+2A5yxbpdv4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -601,7 +601,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-009</div>
   </section>
 </main>
 
@@ -5529,11 +5529,23 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   const sec = document.createElement('section'); sec.className = 'blok' + (o.klasse ? ' ' + o.klasse : ''); sec.dataset.blok = sleutel;
   const zoekend = !!zoekVorm($('doenTekst').value);
   /* Zonder titel (geen map gekozen): alleen de rijen, niet inklapbaar. */
-  const open = !titel || zoekend || !doen.dicht.has(sleutel);
-  const klik = () => { if (doen.dicht.has(sleutel)) doen.dicht.delete(sleutel); else doen.dicht.add(sleutel); keuzeBewaren('doenDicht'); tekenDoen(); };
-  const tal = String(o.tal !== undefined ? o.tal : rijen.length);
-  const kop = !titel ? null : o.lijstId ? lijstKop(titel, tal, open, klik, o.lijstId, o.alles) : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open, knop: o.alles, klik }) : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open, knop: o.knop, klik })
-    : klapKop(titel, tal, open, klik, { klasse: o.kopKlasse || '' });
+  /* Half open (30 nov avond, de klapknop): alleen de regels met een ster; zonder ster ziet het blok er dicht uit. Een
+     tik op de kop zet het helemaal open. Afgerond kent geen halve stand. Tijdens zoeken staat alles open. */
+  const half = !!titel && !zoekend && doen.dicht.has('ster:' + sleutel) && !doen.dicht.has(sleutel);
+  const totaal = rijen.length;
+  if (half) rijen = rijen.filter(([x]) => x.ster);
+  const open = !titel || zoekend || (!doen.dicht.has(sleutel) && (!half || rijen.length > 0));
+  const klik = () => {
+    if (half) doen.dicht.delete('ster:' + sleutel);
+    else if (doen.dicht.has(sleutel)) doen.dicht.delete(sleutel); else doen.dicht.add(sleutel);
+    keuzeBewaren('doenDicht'); tekenDoen();
+  };
+  const tal = String(o.tal !== undefined ? o.tal : totaal);
+  /* Half open: het pijltje van een dicht blok (een tik zet het helemaal open). */
+  const pijl = open && !half;
+  const kop = !titel ? null : o.lijstId ? lijstKop(titel, tal, pijl, klik, o.lijstId, o.alles) : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.alles, klik }) : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.knop, klik })
+    : klapKop(titel, tal, pijl, klik, { klasse: o.kopKlasse || '' });
+  if (kop && open && !pijl) kop.style.borderBottom = '';
   /* Vastgezet (30 nov): de punaise als kop, zodat het blok niet op een lijst lijkt; de schermlezer hoort de naam. */
   if (kop && o.pin) {
     const kn = kop.querySelector('.kopnaam');
@@ -5556,18 +5568,25 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
    (pijlen uit elkaar). */
 const KLAP_IN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"></path></svg>';
 const KLAP_UIT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"></path></svg>';
+/* De klapknop (30 nov avond): wisselt tussen alles dicht en de sterstand: elk blok half open (alleen de regels met
+   een ster; zonder ster dicht), Afgerond dicht. Vanuit elke andere stand gaat hij naar de sterstand. Het icoon
+   toont wat een tik doet. */
 function allesKlapKnop(sleutels) {
-  const standaard = sleutels.every((x) => (x === 'afgerond' ? true : !doen.dicht.has(x)));
+  const sterstand = sleutels.every((x) => (x === 'afgerond' ? doen.dicht.has(x) : doen.dicht.has('ster:' + x) && !doen.dicht.has(x)));
   const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein alleskl'; k.id = 'allesKlappen';
-  k.setAttribute('aria-label', standaard ? 'Alles dichtklappen' : 'Standaard openklappen');
-  k.innerHTML = standaard ? KLAP_IN : KLAP_UIT;
+  k.setAttribute('aria-label', sterstand ? 'Alles dichtklappen' : 'Alleen sterren tonen');
+  k.innerHTML = sterstand ? KLAP_IN : KLAP_UIT;
   k.addEventListener('click', () => {
-    if (standaard) for (const x of sleutels) doen.dicht.add(x);
-    else { for (const x of sleutels) doen.dicht.delete(x); doen.dicht.add('afgerond'); }
+    for (const x of sleutels) {
+      doen.dicht.delete('ster:' + x);
+      if (sterstand || x === 'afgerond') doen.dicht.add(x); else { doen.dicht.delete(x); doen.dicht.add('ster:' + x); }
+    }
     keuzeBewaren('doenDicht'); tekenDoen();
   });
   return k;
 }
+/* Een blok helemaal open (iets nieuws of gevonden moet zichtbaar zijn): ook niet meer half. */
+function blokOpen(sleutel) { doen.dicht.delete(sleutel); doen.dicht.delete('ster:' + sleutel); }
 /* De lijsten van een map beheren (29 nov, in het mapscherm, zoals de afdelingen van een winkel in Thuis):
    Volgorde-knop in de kop (aan: grepen om te verslepen), per lijst een potlood (naam, verwijderen). */
 function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
@@ -5755,9 +5774,9 @@ function zoekOpenen(b, id, terug) {
   const m = b ? modelVan(b) : model, r = m && m.items.get(id);
   if (!r) return;
   doen.filter = 'alles';
-  if (r.vast === '1' && !isAfgerond(r)) doen.dicht.delete('vast');
-  else if (isAfgerond(r)) doen.dicht.delete('afgerond');
-  else doen.dicht.delete(b ? 'lijst:' + (r.lijst && m.lijsten.has(r.lijst) ? r.lijst : '') : 'zonder');
+  if (r.vast === '1' && !isAfgerond(r)) blokOpen('vast');
+  else if (isAfgerond(r)) blokOpen('afgerond');
+  else blokOpen(b ? 'lijst:' + (r.lijst && m.lijsten.has(r.lijst) ? r.lijst : '') : 'zonder');
   const v = $('doenTekst'); vakLeeg(v); v.blur(); alleZoekKlaar();
   kiesMap(b);
   tekenDoen();
@@ -5929,7 +5948,7 @@ function actieToevoegen(soort) {
     if (!gekozen || lijstOpNaam(nn)) return;
     const id = nieuweId();
     handelen([{ actie: 'nieuw', soort: 'lijst', b: gekozen, id, velden: { naam } }]);
-    doen.dicht.delete('lijst:' + id);
+    blokOpen('lijst:' + id);
     if (doen.filter !== 'alles') doen.filter = 'alles';
     tekenDoen();
     oplichten($('doenLijst').querySelector('[data-blok="lijst:' + id + '"] .kopbalk'));
@@ -5951,7 +5970,7 @@ function actieToevoegen(soort) {
   const a = zoekItem(id);
   if (a) {
     const blok = a.vast ? 'vast' : !gekozen || a.b === '' ? 'zonder' : 'lijst:' + (a.lijst || '');
-    doen.dicht.delete(blok);
+    blokOpen(blok);
     if (a.soort === 'notitie') { if (doen.filter !== 'alles') doen.filter = 'alles'; }
     else if (!a.vast && !inDoenFilter(a.datum, doen.filter, datumTekst(new Date()), a.herhaal)) doen.filter = doenBand(a.datum, datumTekst(new Date()));
   }

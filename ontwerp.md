@@ -516,5 +516,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12g. **30 nov, avond (versie 135290A-008):** bewerkscherm: iconen in de velden (notitie met placeholder "Notitie", link,
     lijst zoals de map; grijs bij Lijst?). Instellingen › Compacte modus (per apparaat, standaard uit): geen labels bij
     Notitie (de knoppen blijven), Link, Lijst en Map.
+12h. **30 nov, avond (versie 135290A-009):** de klapknop wisselt tussen alles dicht en de sterstand: elk blok half
+    open (alleen de regels met een ster, de kop houdt het totaal en het pijltje van een dicht blok; zonder ster dicht),
+    Afgerond dicht; vanuit elke andere stand naar de sterstand. Een tik op een halve kop zet dat blok helemaal open;
+    iets nieuws of gevonden zet zijn blok helemaal open. Bewaard als "ster:<blok>" bij de dichte blokken.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
