@@ -352,6 +352,15 @@ async def main():
           actieDicht(); $('swCompact').click(); actieOpenen('ac1'); await wacht(); const regulier = !$('herhaalUitleg').textContent || $('herhaalUitleg').hidden; actieDicht();
           return res.join() + '|' + regulier; }''')
         check('compact: Vandaag en de notitieknoppen onder het notitieveld (krap), datum boven de wanneer-knoppen, Eenmalig boven de herhaalknoppen', r == 'true,true,true,true,true,Eenmalig|true', r)
+        # Wanneer- en herhaalknoppen (30 nov avond): laptop het onderschrift rechts van het icoon, compact alleen het icoon.
+        r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
+          const meet = () => { const b = document.querySelector('#wanneerSoort button'), ic = b.querySelector('svg').getBoundingClientRect(), t = b.querySelector('span');
+            const z = t.getClientRects().length > 0; return [z ? (t.getBoundingClientRect().left >= ic.right ? 'rechts' : 'onder') : 'weg', Math.round(b.getBoundingClientRect().height)].join(' '); };
+          toonScherm('doen'); actieOpenen('ac1'); await wacht(); const a = meet(); actieDicht();
+          $('swLaptop').click(); actieOpenen('ac1'); await wacht(); const l = meet(); actieDicht(); $('swLaptop').click();
+          $('swCompact').click(); actieOpenen('ac1'); await wacht(); const c = meet(); actieDicht(); $('swCompact').click();
+          return [a, l, c].join('|'); }''')
+        check('wanneer-knoppen: gewoon het onderschrift onder het icoon, laptop rechts ervan, compact alleen het icoon (44 px)', r == 'onder 54|rechts 44|weg 44', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

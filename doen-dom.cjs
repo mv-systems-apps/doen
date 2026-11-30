@@ -2451,7 +2451,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     await typ('xyz');
     controle('niets: "Niets gevonden"', /Niets gevonden/.test(d.getElementById('mapScherm').textContent));
     await typ('Schuur');
-    controle('+ keuze: actie, notitie en Lijst; overal alleen de naam achter het icoon (geen "Lijst:"), de schermlezer hoort "Nieuwe lijst: Schuur"', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.dataset.soort).join() === 'actie,notitie,lijst'
+    controle('+ keuze: Lijst, actie en notitie (lijst eerst, 30 nov avond); overal alleen de naam achter het icoon (geen "Lijst:"), de schermlezer hoort "Nieuwe lijst: Schuur"', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.dataset.soort).join() === 'lijst,actie,notitie'
       && [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].every((b) => b.textContent.trim() === '+Schuur' && !!b.querySelector('svg'))
       && d.querySelector('#tagLijst .tagoptie.nieuw[data-soort="lijst"]').getAttribute('aria-label') === 'Nieuwe lijst: Schuur', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.textContent).join('|'));
     [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'lijst').click(); await slaap(30);

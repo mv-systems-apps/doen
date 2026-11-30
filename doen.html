@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-efWRnOwI4GTkcS5D9lbvz2nOXy6s5fbRzoAmxbJOF2w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-C6NMCxnQjyo6xe2XhBxrSZfzwtmKFp5cRoGmDQY57rw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -142,6 +142,10 @@
   .segment button{flex:1;min-width:0;height:44px;border:0;padding:0;background:#E2E8EF;color:var(--accent);font-size:17px;font-weight:600}
   .segment button[aria-checked="true"]{background:var(--accent);color:#FFFFFF}
   .segment button.segic{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:15px;font-weight:400}
+  /* Laptop: het onderschrift rechts van het icoon; compact: alleen het icoon (de schermlezer hoort aria-label). */
+  body.laptop .segment button.segic{height:44px;flex-direction:row;gap:6px}
+  body.compact .segment button.segic{height:44px}
+  body.compact .segment button.segic span{display:none}
   .blader{display:flex;align-items:center;height:52px;background:#FFFFFF;border:1px solid var(--lijn)}
   .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
   .blader span{flex:1;text-align:center;font-size:20px;font-weight:600}
@@ -608,7 +612,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 135290A-00B</div>
   </section>
 </main>
 
@@ -5105,7 +5109,7 @@ $('mapTekst').addEventListener('input', mapVakTekenen);
 $('mapTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (cs.id) mapHier('actie'); else mapToevoegen(); } });
 $('mapPlus').addEventListener('click', () => { if (cs.id) mapHier('actie'); else mapToevoegen(); });
 for (const ev of ['pointerdown', 'mousedown']) $('mapPlus').addEventListener(ev, (e) => { if (cs.id && document.activeElement === $('mapTekst')) e.preventDefault(); });
-plusKeuze('mapTekst', () => (cs.id && modelVan(cs.id) ? (cs.lijst ? ['actie', 'notitie'] : ['actie', 'notitie', 'lijst']) : []), (nn, k) => {
+plusKeuze('mapTekst', () => (cs.id && modelVan(cs.id) ? (cs.lijst ? ['actie', 'notitie'] : ['lijst', 'actie', 'notitie']) : []), (nn, k) => {
   const m = modelVan(cs.id);
   return k === 'lijst' ? Array.from(m.lijsten.values()).some((l) => normNaam(l.naam) === nn) : Array.from(m.items.values()).some((x) => !isAfgerond(x) && normNaam(x.naam) === nn);
 }, (k) => mapHier(k), /^[#/]/);

@@ -524,5 +524,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     het notitieveld één regel met links "Vandaag" (bij een week "Deze week" enz.) en rechts de drie notitieknoppen;
     de datum boven de wanneer-knoppen; op de plek van "Herhalen" de uitleg ("Eenmalig" bij Nee). "Vandaag" blijft een
     woord (een icoon dekt Deze week/maand niet).
+12j. **30 nov, avond (versie 135290A-00B):** mapscherm: de plus-keuze in de volgorde Lijst, Actie, Notitie (Enter blijft
+    een actie). Wanneer- en herhaalknoppen: laptop het onderschrift rechts van het icoon (44 px), compact alleen het
+    icoon (44 px; de schermlezer hoort het label).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

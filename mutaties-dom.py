@@ -133,6 +133,7 @@ M = [
  ("compact: datum onder de knoppen", "    $('wanneerSoort').before($('wanneerBlader'));\n", ""),
  ("compact: geen Eenmalig", " || (compact ? 'Eenmalig' : '');", ";"),
  ("compact: Vandaag blijft bij een notitie", "{ $('herhaalVeld').hidden = true; $('wanneerNu').textContent = ''; }", "{ $('herhaalVeld').hidden = true; }"),
+ ("mapscherm: lijst niet eerst in de plus-keuze", "['lijst', 'actie', 'notitie'])", "['actie', 'notitie', 'lijst'])"),
  ("naam: zonder aria-label", ' aria-label="Naam" rows="1"', ' rows="1"'),
  ("spring: lijstnaam in plaats van datum", "  if (o && o.spring) {", "  if (false) {"),
  ("spring: geen schuine pijl", "    rij.insertAdjacentHTML('beforeend', SPRING);\n", ""),
