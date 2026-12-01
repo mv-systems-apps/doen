@@ -394,6 +394,10 @@ async def main():
           const uit = [n.top - x.bottom, d.top - n.bottom, k.top - d.bottom, p.bottom - k.bottom, o.width].map(Math.round).join('/') + ',' + labels + ',' + getComputedStyle(document.querySelector('#keuze .opnknop')).backgroundColor;
           sluitKeuze(); logSluiten(); for (const x of document.querySelectorAll('.melding')) x.remove(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
         check('venster Archief-regel: geen zichtbare labels, 12 px tussen alles, 16 eronder, Opnieuw grijs 48 px', r == '12/12/12/16/48,true,rgb(226, 232, 239)', r)
+        # Titelbalk (review 2 dec): een lange status kapt af, een korte mapnaam blijft heel (360 px, met de sorteerknop).
+        r = await pg.evaluate('''async () => { toonScherm('doen'); const t = $('wolkTekst').textContent; $('wolkTekst').textContent = 'geen OneDrive-map'; $('sorteren').hidden = false; $('kopNaam').textContent = 'Vereniging Oost'; await new Promise((x) => setTimeout(x, 30));
+          const n = $('kopNaam'), w = $('wolkTekst'); const uit = (n.clientWidth >= 90) + ',' + (w.scrollWidth > w.clientWidth) + ',' + (document.documentElement.scrollWidth <= innerWidth) + ',' + n.clientWidth; $('wolkTekst').textContent = t; kopTekenen(); return uit; }''')
+        check('titelbalk: lange status kapt af, de mapnaam houdt ruimte; niets breder dan het scherm', r.startswith('true,true,true'), r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));

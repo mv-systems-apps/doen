@@ -3,6 +3,7 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("zoekrij: geen punaise en ster", "  if (!af && (r.vast === '1' || r.ster === '1')) {", "  if (false) {"),
  ("herhaalknop: zonder datum te kiezen", "    hk.disabled = !soort;\n", ""),
  ("herhaalknop: weer links", "    $('wanneerSoort').appendChild(hk); }", "    $('wanneerSoort').prepend(hk); }"),
  ("lokale backup: oude uit-stand niet naar Nooit", "lokaal.herinner = 'aan' in o && o.aan !== true ? 'nooit' : LOKAAL_HERINNER", "lokaal.herinner = LOKAAL_HERINNER"),

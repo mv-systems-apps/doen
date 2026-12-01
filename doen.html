@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KN43Afh/mRoO9DaC8ey/U155uKkHBbMQgKXp44wmMWg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5IqNYXFOV32tOUFU46ix+zTFTxdK0dh+I85hcYAU3S8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -37,7 +37,8 @@
   .merk span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .merk svg{flex-shrink:0}
   .merk .appic{margin-right:4px}
-  #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E6ECF2;font-size:17px;margin-left:auto;flex-shrink:0}
+  #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E6ECF2;font-size:17px;margin-left:auto;flex-shrink:1;min-width:0} /* review 2 dec: een lange status kapt af, niet alleen de mapnaam */
+  #wolkTekst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #sorteren{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #sorteren[hidden]{display:none}
   #wolk svg{flex-shrink:0}
@@ -160,6 +161,10 @@
   .actierij .nm{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   /* De naam op één regel met "…" (1 dec, avond); helemaal in het leesvenster (naar links vegen). Archief niet (.logrij). */
   .actierij .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+  .actierij .nmrij{display:flex;align-items:center;gap:6px;min-width:0}
+  .actierij .nmrij .heeftlink{flex-shrink:0}
+  /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel (review 2 dec). */
+  .zoekrij .zoeksub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
   .actierij .wanneer.laat{color:#A84A0A}
   .actierij.gedaan .nm{text-decoration:line-through;color:#6B7482}
@@ -715,7 +720,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-04E</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-04F</div>
   </section>
 </main>
 
@@ -6415,7 +6420,8 @@ function zoekRij(r, m, b, q, o) {
   rij.querySelector('.rondje').innerHTML = notitie ? BLAADJE : af ? RONDJE.vol : RONDJE.leeg;
   if (vink) rij.querySelector('.rondje').setAttribute('aria-label', r.naam + (af ? ' heropenen' : ' gedaan'));
   rij.querySelector('.nm').textContent = r.naam;
-  if (veiligeLink(r.link)) rij.querySelector('.nm').appendChild(heeftLink(veiligeLink(r.link)));
+  /* Het linkje naast de naam, niet erin (review 2 dec): de naam staat op één regel met "…", het linkje blijft zichtbaar. */
+  if (veiligeLink(r.link)) { const nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm, heeftLink(veiligeLink(r.link))); }
   if (o && o.spring) {
     const vandaag = o.vandaag || datumTekst(new Date());
     const w = notitie ? null : wanneerRegel({ open: !af, klaar: r.klaar || '', datum: r.datum, herhaal: r.herhaal }, vandaag, actieGroep(r.datum, vandaag) === 'laat' ? 'laat' : '');
@@ -6423,10 +6429,17 @@ function zoekRij(r, m, b, q, o) {
   } else {
     const l = r.lijst && m.lijsten.get(r.lijst);
     if (l || af) {
-      const w = document.createElement('span'); w.className = 'wanneer';
+      const w = document.createElement('span'); w.className = 'wanneer zoeksub';
       w.textContent = [l ? l.naam : '', af ? 'gedaan' : ''].filter(Boolean).join(' · ');
       rij.querySelector('.tekstknop').appendChild(w);
     }
+  }
+  /* Punaise en ster rechts, zoals op Lijsten (review 2 dec: in het map- en lijstscherm ontbraken ze). */
+  if (!af && (r.vast === '1' || r.ster === '1')) {
+    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (r.vast === '1' ? ', vastgezet' : '') + (r.ster === '1' ? ', met ster' : '');
+    rij.querySelector('.tekstknop').appendChild(sr);
+    const mk = document.createElement('span'); mk.className = 'rijmerk'; mk.innerHTML = (r.vast === '1' ? PIN(true) : '') + (r.ster === '1' ? STER_GEEL(true, 24) : '');
+    rij.appendChild(mk);
   }
   /* Gevonden in de notitie (niet in de naam): grijs een stukje eromheen, zodat je ziet waarom. */
   if (q && r.notitie && zoekVorm(r.naam).indexOf(zoekVorm(q)) === -1) {
