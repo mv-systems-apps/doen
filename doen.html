@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5IqNYXFOV32tOUFU46ix+zTFTxdK0dh+I85hcYAU3S8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jHIZftIwgtx1lyHk/5qtVP9Xc6eJhF1BuFEXSCzLGhE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -192,7 +192,6 @@
   /* Met #actieScherm erbij: anders wint de algemene invoerregel van de editor (min-height 54 px). */
   /* Terug naar nu: Vandaag, Deze maand, …; grijs als je er al staat (blijft staan, zodat niets verspringt). */
   /* Terug naar nu rechts in de kopregel van Wanneer (28 nov; was een eigen regel onder de datum). */
-  .wkop{display:flex;align-items:center;justify-content:space-between;min-height:24px}
   /* Herhalen aan/uit (1 dec): tekst met icoon op de regel van Vandaag, uit grijs, aan donker en vet; tikvlak 44 px. */
   /* Het datumveld (1 dec): kalendericoon (naar nu), datum, herhaalknop (uit grijs, aan wit op blauwgrijs), pijlen 40 px. */
   #wanneerBlader.blader{padding-left:0}
@@ -721,7 +720,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-050</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-051</div>
   </section>
 </main>
 
@@ -4228,7 +4227,7 @@ function notitieRegel(a) {
     l.tabIndex = 0;
     l.innerHTML = '<span class="lt"></span>' + EXTERN;
     l.firstChild.textContent = linkNaam(a.link);
-    const open = (e) => { e.stopPropagation(); e.preventDefault(); window.open(a.link, '_blank', 'noopener,noreferrer'); };
+    const open = (e) => { e.stopPropagation(); e.preventDefault(); linkOpenen(a.link); }; // opnieuw gecontroleerd (review 2 dec)
     l.addEventListener('click', open);
     /* Ook met het toetsenbord (Enter of spatie). */
     l.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(e); });
@@ -7063,8 +7062,6 @@ function lijstWisselen(a) {
     handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id, velden: { naam } }, { actie: 'zet', soort: 'item', id: a.id, veld: 'lijst', oud: r.lijst || '', nieuw: id }], b));
   });
 }
-/* De lijsten van een bestand, met de nog niet opgeslagen nieuwe erachter. */
-function alleLijsten(m) { const l = Array.from(m.lijsten.values()); return bd.nieuweLijst && !m.lijsten.has(bd.nieuweLijst.id) ? l.concat([bd.nieuweLijst]) : l; }
 function actieOmzetten() {
   bd.soort = bd.soort === 'notitie' ? 'actie' : 'notitie'; tekenSoort();
   /* Een actie geworden: Wanneer verschijnt onderaan; in beeld (29 nov). */
