@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hHhZ2lQC7KnvjGfxRtt9wM8RhPfDa9QpjMzOZLQ1uUE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-44ZW/gPkUej7UIGVWvOMesfkiebW1fVroHiQ23YwbMk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -627,7 +627,7 @@
     <!-- Het app-icoon (cirkel met vinkje), zoals thuis zijn huisje in de kop heeft (30 nov). -->
     <svg class="appic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9E2EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.6 12.3l2.4 2.4 4.4-4.8"></path></svg>
     <span id="kopNaam">Doen</span>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    <!-- Geen pijltje meer (1 dec, avond): de kop blijft een knop (Lijsten: naar Mappen; elders: naar Lijsten). -->
   </button>
   <button id="wolk" type="button" aria-label="Synchroniseren">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E6ECF2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path id="wolkTeken" d="M9.5 13.5l2 2 3.5-3.5"></path></svg>
@@ -715,7 +715,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-04C</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-04D</div>
   </section>
 </main>
 
@@ -5257,7 +5257,7 @@ function kopTekenen() {
   const c = opLijsten ? huidigeMap() : null;
   const k = $('kopMap');
   $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Map?' : 'Doen';
-  /* Het pijltje altijd (30 nov avond): de kop is overal een knop (Lijsten: naar Mappen; elders: naar Lijsten). */
+  /* De kop is overal een knop (Lijsten: naar Mappen; elders: naar Lijsten); zonder pijltje (1 dec, avond). */
   k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');
   document.documentElement.style.setProperty('--kop', c ? kleurVan(c) : KLEUR_HEX.leisteen);
   /* De statusbalk van de telefoon in de kleur van de kop (review 30 nov: stond nog op het kobalt van thuis). */
