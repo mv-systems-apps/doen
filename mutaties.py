@@ -3,6 +3,7 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
+  ("jaar voluit in de korte tekst", "const jr = !ander ? '' : lang ? ' ' + j : \" '\" + j.slice(2);", "const jr = !ander ? '' : ' ' + j;"),
   ("kwartaal kort als Q", "return (lang ? 'kwartaal ' : 'K') + d.slice(6)", "return (lang ? 'kwartaal ' : 'Q') + d.slice(6)"),
   ("herhaaltekst: maanden voluit", "if (s === 'maand') return 'Elk jaar in ' + MAANDEN[+d.slice(5, 7) - 1];", "if (s === 'maand') return 'Elk jaar in ' + MAANDEN_LANG[+d.slice(5, 7) - 1];"),
   ("herhaaltekst: kwartaal voluit", "return 'Elk jaar in K' + d.slice(6);", "return 'Elk jaar in kwartaal ' + d.slice(6);"),
@@ -47,7 +48,7 @@ MUTATIES = [
   ("notitie: meer lege regels achter elkaar", "if (r || (uit.length && uit[uit.length - 1])) uit.push(r);", "if (r || uit.length) uit.push(r);"),
   ("notitie: lege regels aan het eind blijven", "  while (uit.length && !uit[uit.length - 1]) uit.pop();\n", ""),
   ("notitie: regels samengevoegd", "split('\\n').map(schoonTekst);", "split('\\u0000').map(schoonTekst);"),
-  ("herhaaltekst: korte-maand-zin ook bij de 28e", "(dag > 28 ? ', in een kortere maand", "(dag > 27 ? ', in een kortere maand"),
+  ("herhaaltekst: korte-maand-zin ook bij de 28e", "(dag > 28 ? ' of de laatste dag'", "(dag > 27 ? ' of de laatste dag'"),
   ("week 53 altijd geldig", "if (k === 'week' && !(+d.slice(6) >= 1 && weekVan(datumTekst(weekMaandag(d))) === d)) return '';", "if (k === 'week' && !(+d.slice(6) >= 1 && +d.slice(6) <= 53)) return '';"),
   ("weeknummer niet ISO (zondag)", "+ 3 - (x.getDay() + 6) % 7);", "+ 3 - x.getDay());"),
   ("week: grenzen een dag te kort", "m.getDate() + 6)) }; }", "m.getDate() + 5)) }; }"),
@@ -109,7 +110,7 @@ MUTATIES = [
   ("stap 10: vertrek ook na later ontvangen", "  if (r.ontv && t && r.ontv > t) return { status: 'vervallen', reden: 'later-ontvangen' };", ""),
   ("stap 10: dubbel ook bij gelijke ontv", "    if (winnaars.length !== 1) continue;", ""),
   ("stap 10: dubbel: nieuwste weg", "(y[1] > x ? y[1] : x), '')", "(y[1] < x || !x ? y[1] : x), '')"),
-  ("kort: kwartaal voluit", "return (lang ? 'kwartaal ' : 'Q') + d.slice(6)", "return 'kwartaal ' + d.slice(6)"),
+  ("kort: kwartaal voluit", "return (lang ? 'kwartaal ' : 'K') + d.slice(6)", "return 'kwartaal ' + d.slice(6)"),
   ("lang: maand ook kort", "  if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1]", "  if (s === 'maand') return MAANDEN[+d.slice(5, 7) - 1]"),
   ("notitie met klaar is afgerond", "const isAfgerond = (r) => !!(r && r.klaar && !r.herhaal && r.soort !== 'notitie');", "const isAfgerond = (r) => !!(r && r.klaar && !r.herhaal);"),
   ("CSV zonder mapkolom", "  const rij = (o) => regels.push(CSV_KOP.map((k) => (k === 'map' ? mapNaam : o[k]) || ''));", "  const rij = (o) => regels.push(CSV_KOP.map((k) => o[k] || ''));"),

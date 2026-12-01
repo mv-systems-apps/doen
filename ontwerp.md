@@ -597,5 +597,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     niet kan grijs; een andere periode met een herhaling die niet past: die van de nieuwe periode. Herhaalknoppen
     blauwgrijs (#5B6C8F / #E6EAF2). Geen zichtbare labels bij Link, Lijst, Map. Ruimte: 12 px tussen velden, 6 px
     binnen een groep. Compacte modus terug, alleen voor de onderschriften bij Wanneer en Herhalen (aan: alleen iconen).
+12ab. **1 dec (versie 1352951-010), datumveld en herhalen:** het datumveld direct onder de notitie: kalendericoon (een
+    tik: naar vandaag / deze week / …), de datum, pijlen ‹ › (40 px). De eerste knop van de wanneer-rij: zonder datum
+    n.v.t., met een datum de herhaalknop "Herh." (aan/uit, blauwgrijs); een tik op de gekozen periode geeft geen datum.
+    Weken in het datumveld zonder haakjes ("wk51 14–20 dec", "nu 30 nov–6 dec", "wk→ 7–13 dec"); te smal: "w" en "27",
+    dan zonder jaar, dan (over twee maanden) alleen de dagen, dan het woord. Kort overal: "wk51", "wk→", het jaar als
+    '27 (een jaar als periode blijft 2027; lang voluit).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

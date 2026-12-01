@@ -492,7 +492,7 @@ controle('week: tekst, groep, herhalen, soort wisselen, filter', () => gelijk([K
   K.volgendeKeer('2026-W40', 'week', '2026-11-28'), K.volgendeKeer('2026-W48', 'week', '2026-11-28'), K.herhaalTekst('2026-W49', 'week'), K.herhaalTekst('2026-W49', 'maand'),
   K.naarSoort('2026-12-05', 'week', '2026-11-28'), K.naarSoort('2026-W49', 'dag', '2026-11-28'), K.naarSoort('2026-W49', 'maand', '2026-11-28'),
   K.inDoenFilter('2026-W48', 'nu', '2026-11-28'), K.inDoenFilter('2026-W49', 'nu', '2026-11-28'), K.inDoenFilter('2026-W49', 'maand', '2026-11-28')].join('|'),
-  'wk 49 (30 nov – 6 dec)|week 1 2027 (4–10 januari)|wk 48 (23–29 nov)|week|laat|later|2026-W48|2026-W49|Elke week||2026-W49|2026-11-30|2026-12|true|false|false'));
+  'wk49 (30 nov – 6 dec)|week 1 2027 (4–10 januari)|wk48 (23–29 nov)|week|laat|later|2026-W48|2026-W49|Elke week||2026-W49|2026-11-30|2026-12|true|false|false'));
 controle('week: soort wisselen telt bij de donderdag (week 1 = januari); een week over de jaar- of maandgrens hoort bij Week', () => gelijk([
   K.naarSoort('2026-W01', 'maand', '2026-11-28'), K.naarSoort('2026-W01', 'jaar', '2026-11-28'), K.naarSoort('2027', 'week', '2026-11-28'), K.naarSoort('2027-01', 'week', '2026-11-28'),
   ['nu', 'later', 'ooit', 'alles'].map((f) => K.inDoenFilter('2026-W53', f, '2026-12-30')).join('/'), ['nu', 'later'].map((f) => K.inDoenFilter('2026-W49', f, '2026-11-30')).join('/')].join('|'),
@@ -545,7 +545,7 @@ controle('doen-filters: Nu (te laat + deze week), Later (daarna), Ooit (zonder p
 controle('periode: andere soort kiezen houdt de plek; teksten kort en lang', () => gelijk([K.naarSoort('2026-11-27', 'kwartaal', '2026-11-21'), K.naarSoort('', 'maand', '2026-11-21'), K.naarSoort('2026-K2', 'dag', '2026-11-21'),
   K.periodeTekst('2026-11-27', '2026-11-21'), K.periodeTekst('2027-01-05', '2026-11-21'), K.periodeTekst('2026-12', '2026-11-21'), K.periodeTekst('2026-K4', '2026-11-21'), K.periodeTekst('2026-11-27', '2026-11-21', true),
   K.periodeTekst('2026-12', '2026-11-21', true), K.periodeTekst('2026-K4', '2026-11-21', true), K.periodeTekst('2027-K1', '2026-11-21')].join('|'),
-  '2026-K4|2026-11|2026-04-01|vr 27 nov|di 5 jan 2027|dec|K4|vr 27 november|december|kwartaal 4|K1 2027'));
+  '2026-K4|2026-11|2026-04-01|vr 27 nov|di 5 jan \'27|dec|K4|vr 27 november|december|kwartaal 4|K1 \'27'));
 controle('items: open = nooit afgerond of herhalend; ongeldige herhaling bij een periode telt niet; onveilige link niet', () => {
   const al = K.actieLijst(lees({ items: { a1111: { naam: 'Vuilnis', datum: '2026-11-27', herhaal: 'week', klaar: '2026-11-20T08:00' }, a2222: { naam: 'Lamp', klaar: '2026-11-20T08:00' },
     a3333: { naam: 'Filter', datum: '2026-12', herhaal: 'week', link: 'javascript:x' } } }));

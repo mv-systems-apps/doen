@@ -104,9 +104,9 @@ async def main():
         # 12. Scrollbalk verspringt niet; knop terug naar nu onder de datum
         sg = await pg.evaluate("() => getComputedStyle(document.querySelector('main')).scrollbarGutter")
         await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); bd.datum = verschuif(datumTekst(new Date()), 3, 'dag'); tekenWanneer(); }"); await pg.wait_for_timeout(100)
-        nu = await pg.evaluate("() => { const k = document.querySelector('#wanneerNu button'), h = document.getElementById('herhaalAan'), b = document.getElementById('wanneerBlader').getBoundingClientRect(), r = k.getBoundingClientRect(), q = h.getBoundingClientRect(); return [k.textContent, Math.abs(r.left + 6 - b.left) <= 2, Math.abs(b.right - (q.right - 6)) <= 2, Math.abs((r.top + r.bottom) / 2 - (q.top + q.bottom) / 2) <= 2, r.height >= 44 && q.height >= 44, Math.round(document.querySelector('#wanneerVeld .wkop').getBoundingClientRect().height)]; }")
+        nu = await pg.evaluate("() => { const bl = document.getElementById('wanneerBlader'), n = document.getElementById('wanneerNu').getBoundingClientRect(), b = bl.getBoundingClientRect(), pijl = [...bl.querySelectorAll('[aria-label=Eerder],[aria-label=Later]')].map((x) => Math.round(x.getBoundingClientRect().width)); return [document.getElementById('wanneerNu').getAttribute('aria-label'), Math.round(n.width) >= 44 && Math.round(n.height) >= 44, Math.abs(n.left - b.left) <= 3, pijl.join(), document.getElementById('datumVeld').previousElementSibling.id]; }")
         await pg.evaluate("() => actieDicht()")
-        check('scrollbalk: ruimte blijft vrij; Vandaag links en Herhalen rechts op één regel (1 dec), tekst lijnt uit met het datumveld, tikvlak 44 px, regel niet hoger (24 px)', sg == 'stable' and nu == ['Vandaag', True, True, True, True, 24], [sg, nu])
+        check('scrollbalk: ruimte blijft vrij; datumveld onder de notitie, kalendericoon links is de knop Vandaag (44 px), pijlen 40 px (1 dec)', sg == 'stable' and nu == ['Vandaag', True, True, '40,40', 'notitieVeld'], [sg, nu])
 
         # 13. Vegen: Doen rechts = afronden, links = notitie (ook zonder); Gedaan links = weg; lang indrukken = notitie
         await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(200)
@@ -350,7 +350,7 @@ async def main():
         check('velden: geen label Notitie, wel Link en Lijst; het link-icoon staat in het veld', r == 'false,true,true|true', r)
         # Wanneer- en herhaalknoppen: het onderschrift onder het icoon, op de laptop rechts ervan (compact bestaat niet meer).
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
-          const meet = () => { const b = document.querySelector('#wanneerSoort button'), ic = b.querySelector('svg').getBoundingClientRect(), t = b.querySelector('span');
+          const meet = () => { const b = document.querySelector('#wanneerSoort button[aria-label="Dag"]'), ic = b.querySelector('svg').getBoundingClientRect(), t = b.querySelector('span');
             const z = t.getClientRects().length > 0; return [z ? (t.getBoundingClientRect().left >= ic.right ? 'rechts' : 'onder') : 'weg', Math.round(b.getBoundingClientRect().height)].join(' '); };
           toonScherm('doen'); actieOpenen('ac1'); await wacht(); const a = meet(); actieDicht();
           $('swLaptop').click(); actieOpenen('ac1'); await wacht(); const l = meet(); actieDicht(); $('swLaptop').click();
@@ -362,12 +362,12 @@ async def main():
           handelen([{ actie: 'nieuw', soort: 'item', id: 'rh001', velden: { naam: 'Ruimte', datum: datumTekst(new Date()), herhaal: 'week', notitie: 'x' } }]); afgeleid();
           toonScherm('doen'); actieOpenen('rh001'); await wacht();
           const q = (s) => document.querySelector(s).getBoundingClientRect();
-          const rij = ['#actieNaam', '#actieNotitie', '#wanneerVeld .wkop', '#wanneerSoort', '#wanneerBlader', '#herhaalUitleg', '#herhaalSoort', '#actieLink'].map(q);
+          const rij = ['#actieNaam', '#actieNotitie', '#wanneerBlader', '#wanneerSoort', '#herhaalUitleg', '#herhaalSoort', '#actieLink'].map(q);
           const gaten = rij.slice(1).map((r, i) => Math.round(r.top - rij[i].bottom));
           const hk = document.querySelector('#herhaalSoort button[aria-checked="true"]'), hu = document.querySelector('#herhaalSoort button[aria-checked="false"]');
-          const kl = [getComputedStyle(hk).backgroundColor, getComputedStyle(hu).backgroundColor, getComputedStyle($('herhaalAan')).color, $('herhaalAan').querySelector('svg') ? 'icoon' : 'geen icoon'];
+          const kl = [getComputedStyle(hk).backgroundColor, getComputedStyle(hu).backgroundColor, getComputedStyle($('herhaalAan')).backgroundColor, $('herhaalAan').textContent];
           actieDicht(); handelen([{ actie: 'weg', soort: 'item', id: 'rh001' }]); return gaten.join() + '|' + kl.join(); }''')
-        check('ruimte 12 px tussen velden en 6 px binnen een groep; de toelichting boven de herhaalknoppen; herhaalknoppen en Herhalen blauwgrijs, zonder icoon', r == '12,12,6,6,12,6,12|rgb(91, 108, 143),rgb(230, 234, 242),rgb(91, 108, 143),geen icoon', r)
+        check('ruimte 12 px tussen velden en 6 px binnen een groep (datum en wanneer-knoppen; toelichting en herhaalknoppen); herhaalknoppen en Herh. (aan) blauwgrijs', r == '12,12,6,12,6,12|rgb(91, 108, 143),rgb(230, 234, 242),rgb(91, 108, 143),Herh.', r)
         # Knoppen onderin (1 dec): hooguit zo hoog als de zoekbalk (48 px) in de onderbalk, de melding en de panelen; 8 px
         # boven en onder in de onderbalk; op de laptop de onderbalk 640 px breed in het midden.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), h = (e) => Math.round(e.getBoundingClientRect().height);

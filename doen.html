@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-opggaU17NW3inweMjOUzErBvUDLgbhYSGup2YlEpu5Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-065sUOqyAk3XvIbhXsgroiQdhOh+OgJ1MHd5JeFRsbE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -97,7 +97,6 @@
   #actieScherm .wdkop .notknop svg{width:22px;height:22px}
   /* De datum (1 dec): als een invoerveld, met het kalendericoon links, de datum links en de pijlen samen rechts. */
   #wanneerBlader.blader{height:48px;border:2px solid var(--veldrand);border-radius:var(--r);padding-left:12px;box-sizing:border-box}
-  #wanneerBlader.blader > .vakic{display:flex;flex:0 0 auto;margin-right:10px}
   #wanneerBlader.blader span.pas,#wanneerBlader.blader label{text-align:left;justify-content:flex-start;font-size:20px;font-weight:400;color:var(--tekst);text-decoration:none}
   #wanneerBlader.blader button{width:44px;height:44px}
   #balk-actie .knop{flex:1;min-height:48px;font-size:18px}
@@ -162,14 +161,18 @@
   /* Terug naar nu: Vandaag, Deze maand, …; grijs als je er al staat (blijft staan, zodat niets verspringt). */
   /* Terug naar nu rechts in de kopregel van Wanneer (28 nov; was een eigen regel onder de datum). */
   .wkop{display:flex;align-items:center;justify-content:space-between;min-height:24px}
-  #wanneerNu{display:flex;justify-content:flex-start;margin:-12px 0 -12px -6px}
   /* Herhalen aan/uit (1 dec): tekst met icoon op de regel van Vandaag, uit grijs, aan donker en vet; tikvlak 44 px. */
-  .herhaalaan{display:flex;align-items:center;gap:6px;margin:-12px -6px -12px auto;padding:12px 6px;min-height:44px;border:0;background:transparent;font:inherit;font-size:17px;color:var(--grijs);cursor:pointer}
-  .herhaalaan[aria-checked="true"]{color:#5B6C8F;font-weight:700}
+  /* Het datumveld (1 dec): kalendericoon (naar nu), datum, herhaalknop (uit grijs, aan wit op blauwgrijs), pijlen 40 px. */
+  #wanneerBlader.blader{padding-left:0}
+  #actieScherm #datumVeld + #wanneerVeld{margin-top:-6px} /* datum en wanneer-knoppen horen bij elkaar: 6 px */
+  #wanneerBlader .naarnu{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0}
+  #wanneerBlader .naarnu:disabled{cursor:default}
+  /* De herhaalknop (1 dec): de eerste knop van de wanneer-rij als er een datum is; uit licht blauwgrijs, aan gevuld. */
+  #wanneerSoort .herhaalaan{background:#E6EAF2;color:#5B6C8F}
+  #wanneerSoort .herhaalaan[aria-checked="true"]{background:#5B6C8F;color:#FFFFFF}
+  #wanneerBlader.blader button[aria-label="Eerder"],#wanneerBlader.blader button[aria-label="Later"]{width:40px}
   .segment button:disabled{opacity:.35;cursor:default}
   #herhaalUitleg{color:var(--grijs);font-size:17px;line-height:1.3;margin-top:0}
-  #wanneerNu button{border:0;background:transparent;color:var(--accent);font:inherit;font-size:17px;text-decoration:underline;text-decoration-color:#C7D0DA;text-underline-offset:4px;padding:12px 6px;min-height:44px;cursor:pointer}
-  #wanneerNu button:disabled{color:var(--grijs);text-decoration:none;cursor:default}
   #actieScherm .blader label input{position:absolute;inset:0;width:100%;height:100%;min-height:0;box-sizing:border-box;opacity:0;border:0;padding:0;margin:0}
   .backupgroep{display:flex;flex-direction:column}
   .synctoestand{padding:14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--rij)}
@@ -627,7 +630,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-00F</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-010</div>
   </section>
 </main>
 
@@ -1854,13 +1857,16 @@ function weekBereik(d, lang) {
 }
 function periodeTekst(d, vandaag, lang) {
   const s = periodeSoort(d), j = d.slice(0, 4), ander = j !== vandaag.slice(0, 4);
+  /* Het jaar kort ("'27", 1 dec); lang (lezen, meldingen) voluit. */
+  const jr = !ander ? '' : lang ? ' ' + j : " '" + j.slice(2);
   if (s === 'dag' && !lang && d === vandaag) return 'vandaag';
   if (s === 'dag' && !lang && vandaag && d === verschuif(vandaag, 1, 'dag')) return 'morgen';
-  if (s === 'dag') { const x = dagVan(d); return WEEKDAGEN[x.getDay()] + ' ' + x.getDate() + ' ' + (lang ? MAANDEN_LANG : MAANDEN)[x.getMonth()] + (ander ? ' ' + j : ''); }
+  if (s === 'dag') { const x = dagVan(d); return WEEKDAGEN[x.getDay()] + ' ' + x.getDate() + ' ' + (lang ? MAANDEN_LANG : MAANDEN)[x.getMonth()] + jr; }
   /* Kort in de lijst (29 nov): "dec" en "K4" (1 dec, was Q4); lang (lezen, bladeren) voluit. */
-  if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1] + (ander ? ' ' + j : '');
-  if (s === 'week') return (lang ? 'week ' : 'wk ') + +d.slice(6) + (ander ? ' ' + j : '') + ' (' + weekBereik(d, lang) + ')';
-  if (s === 'kwartaal') return (lang ? 'kwartaal ' : 'K') + d.slice(6) + (ander ? ' ' + j : '');
+  if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1] + jr;
+  /* Kort "wk51" (1 dec: zonder spatie, dan lees je het als één geheel naast de data). */
+  if (s === 'week') return (lang ? 'week ' : 'wk') + +d.slice(6) + jr + ' (' + weekBereik(d, lang) + ')';
+  if (s === 'kwartaal') return (lang ? 'kwartaal ' : 'K') + d.slice(6) + jr;
   return s === 'jaar' ? j : '';
 }
 /* Open: nooit afgerond, of herhalend (klaar is dan de laatste keer). */
@@ -4099,8 +4105,8 @@ function relDag(datum) {
 function periodeRegel(d, vandaag, lang) {
   const gewoon = periodeTekst(d, vandaag, lang);
   if (periodeSoort(d) !== 'week') return dagTekst(d, gewoon, lang);
-  /* In de regel kort (30 nov): "nu", "wk →" (volgende week; 30 nov avond), "wk 51"; lang (lezen, meldingen) voluit. */
-  const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : 'wk →') : '';
+  /* In de regel kort (30 nov): "nu", "wk→" (volgende week; 30 nov avond; 1 dec zonder spatie), "wk51"; lang (lezen, meldingen) voluit. */
+  const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : 'wk→') : '';
   const haak = gewoon.slice(gewoon.indexOf(' ('));
   return w ? { lang: w + haak, kort: w } : { lang: gewoon, kort: gewoon.slice(0, gewoon.indexOf(' (')) };
 }
@@ -4164,7 +4170,21 @@ function pasTreden(el, zet, treden) {
    het niet, dan de korte vorm. */
 function wanneerTreden(d, vandaag) {
   const t = periodeRegel(d, vandaag);
-  return t.kort !== t.lang ? [t.lang, t.kort] : [t.lang];
+  if (periodeSoort(d) === 'week') return weekTreden(d, t.kort);
+  /* Een ander jaar (1 dec): "'27", te smal "27", dan zonder jaar. */
+  const kort = (x) => [x, x.replace(/ '(\d\d)$/, ' $1'), x.replace(/ '\d\d$/, '')];
+  const r = kort(t.lang).concat(t.kort !== t.lang ? kort(t.kort) : []);
+  return r.filter((x, i) => r.indexOf(x) === i);
+}
+/* Een week in het datumveld (1 dec): zonder haakjes, de dagen direct achter het weekwoord ("wk51 14–20 dec",
+   "wk1 4–10 jan '27"). Te smal: eerst "w" en "27" in plaats van "wk" en "'27", dan het jaar weg, dan (een week over
+   twee maanden) alleen de dagen, dan alleen het weekwoord. */
+function weekTreden(d, kort) {
+  const g = periodeGrenzen(d), b = dagVan(g.begin), e = dagVan(g.eind), twee = b.getMonth() !== e.getMonth();
+  const dagen = twee ? b.getDate() + ' ' + MAANDEN[b.getMonth()] + '–' + e.getDate() + ' ' + MAANDEN[e.getMonth()] : b.getDate() + '–' + e.getDate() + ' ' + MAANDEN[e.getMonth()];
+  const m = / '(\d\d)$/.exec(kort), woord = m ? kort.slice(0, m.index) : kort, jr = m ? m[1] : '', w = woord.replace(/^wk/, 'w');
+  const t = [woord + ' ' + dagen + (jr ? " '" + jr : ''), w + ' ' + dagen + (jr ? ' ' + jr : ''), w + ' ' + dagen].concat(twee ? [dagen] : [], [woord, w]);
+  return t.filter((x, i) => t.indexOf(x) === i);
 }
 function dagIn(el, voor, t, na) {
   const zet = (x) => { el.textContent = voor + x + (na || ''); };
@@ -6412,7 +6432,7 @@ function tekenSoort() {
   const notitie = bd.soort === 'notitie';
   $('actieKop').textContent = notitie ? 'Notitie' : 'Actie';
   $('wanneerVeld').hidden = notitie;
-  if (notitie) { $('herhaalVeld').hidden = true; $('wanneerNu').textContent = ''; } else tekenWanneer();
+  if (notitie) { $('herhaalVeld').hidden = true; $('datumVeld').hidden = true; } else tekenWanneer();
   const k = $('actieOmzetten');
   k.innerHTML = notitie ? ACTIE_VINK : BLAADJE;
   k.setAttribute('aria-label', notitie ? 'Omzetten naar actie' : 'Omzetten naar notitie');
@@ -6577,8 +6597,10 @@ function actieOpenen(id) {
     /* Geen label "Naam" boven de naam (30 nov avond: scheelt ruimte); de schermlezer hoort het via aria-label. */
     '<div class="veld"><textarea id="actieNaam" aria-label="Naam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld" id="notitieVeld"><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="actieNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
-    /* 1 dec: geen woord Wanneer (alleen voor de schermlezer); links terug naar nu, rechts de schakelaar Herhalen. */
-    ('<div class="veld" id="wanneerVeld"><div class="wkop"><span class="vh" id="wanneerLabel">Wanneer</span><div id="wanneerNu"></div><button class="herhaalaan" id="herhaalAan" type="button" role="switch" aria-checked="false" hidden>Herhalen</button></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
+    /* 1 dec: het datumveld direct onder de notitie (kalendericoon = naar nu, herhaalknop, pijlen); daaronder de
+       wanneer-knoppen (Wanneer alleen voor de schermlezer). */
+    ('<div class="veld" id="datumVeld"><div id="wanneerBlader"></div></div>' +
+    '<div class="veld" id="wanneerVeld"><span class="vh" id="wanneerLabel">Wanneer</span><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div></div>' +
     '<div class="veld" id="herhaalVeld"><span class="vh" id="herhaalLabel">Herhalen</span><div id="herhaalUitleg" aria-live="polite"></div><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div></div>') +
     /* 1 dec: geen zichtbare labels bij Link, Lijst en Map (het icoon in het veld zegt het; de schermlezer hoort het). */
     '<div class="veld"><label for="actieLink" class="vh">Link</label><span class="metic"><span class="vakic">' + VAK_LINK + '</span><input id="actieLink" aria-label="Link" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
@@ -6655,12 +6677,16 @@ function segment(doel, opties, nu, kies, kleur) {
     doel.appendChild(b);
   }
 }
+/* De herhaalknop in het datumveld (1 dec): uit grijs, aan wit op blauwgrijs (CSS). */
+const HERHAAL_AAN_IC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>';
 /* De herhaling die bij een periode past (1 dec): bij een dag elke week, anders dezelfde periode. */
 const HERHAAL_KLEUR = '#5B6C8F'; // de herhaalknoppen en het woord Herhalen (1 dec), zie ook de CSS
 function herhaalBij(soort) { return soort === 'dag' ? 'week' : soort; }
 function tekenWanneer() {
   const vandaag = datumTekst(new Date()), soort = periodeSoort(bd.datum);
   segment($('wanneerSoort'), [['', 'n.v.t.'], ['dag', 'Dag'], ['week', 'Week'], ['maand', 'Maand'], ['kwartaal', 'Kw.'], ['jaar', 'Jaar']], soort, (s) => {
+    /* Nog een tik op de gekozen periode: geen datum (1 dec; de eerste knop is dan de herhaalknop, geen n.v.t.). */
+    if (s && s === soort) s = '';
     bd.datum = s ? naarSoort(bd.datum, s, vandaag) : '';
     /* Kan de herhaling niet meer bij de nieuwe periode: die van de nieuwe periode (1 dec); zonder periode geen herhaling. */
     if (bd.herhaal && (!s || HERHAAL_BIJ[s].indexOf(bd.herhaal) === -1)) bd.herhaal = s ? herhaalBij(s) : '';
@@ -6668,11 +6694,22 @@ function tekenWanneer() {
     /* Een periode gekozen: zo ver scrollen dat Herhalen in beeld is. */
     if (s) { const hv = $('herhaalVeld'); if (hv && hv.scrollIntoView) hv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   });
+  /* De eerste knop (1 dec, twee standen): zonder datum "n.v.t."; met een datum de knop Herhalen (aan/uit). */
+  if (soort) {
+    const eerste = $('wanneerSoort').firstElementChild, aan = !!bd.herhaal;
+    eerste.id = 'herhaalAan'; eerste.className = 'segic herhaalaan';
+    eerste.setAttribute('role', 'switch'); eerste.removeAttribute('aria-checked'); eerste.setAttribute('aria-checked', String(aan));
+    eerste.setAttribute('aria-label', 'Herhalen');
+    eerste.innerHTML = HERHAAL_AAN_IC.replace('width="24" height="24"', 'width="20" height="20"') + '<span>Herh.</span>';
+    const nieuw = eerste.cloneNode(true); eerste.replaceWith(nieuw); // de klik van n.v.t. eraf
+  }
   const bl = $('wanneerBlader');
   bl.innerHTML = '';
   if (soort) {
     bl.className = 'blader';
-    bl.innerHTML = '<span class="vakic">' + VAK_KALENDER + '</span><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
+    /* Het kalendericoon is de knop terug naar nu (1 dec); daarna de datum en de pijlen. */
+    const naam = { dag: 'Vandaag', week: 'Deze week', maand: 'Deze maand', kwartaal: 'Dit kwartaal', jaar: 'Dit jaar' }[soort];
+    bl.innerHTML = '<button class="naarnu" type="button" id="wanneerNu">' + VAK_KALENDER + '</button><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
     if (soort !== 'dag' && soort !== 'week') { const sp = bl.querySelector('span:not(.vakic)'); sp.classList.add('pas'); pasTreden(sp, (x) => { sp.textContent = x; }, wanneerTreden(bd.datum, vandaag)); }
     if (soort === 'dag' || soort === 'week') {
       /* Verder weg in één keer: de kalender van de telefoon (bij een week: een dag in die week). */
@@ -6692,27 +6729,18 @@ function tekenWanneer() {
       lab.appendChild(inp);
       bl.replaceChild(lab, bl.querySelector('span:not(.vakic)'));
     }
-    const [eerder, later] = bl.querySelectorAll('button');
+    const doel = naarSoort('', soort, vandaag), nk = $('wanneerNu');
+    nk.setAttribute('aria-label', naam); nk.disabled = bd.datum === doel;
+    nk.addEventListener('click', () => { bd.datum = doel; tekenWanneer(); });
+    const [eerder, later] = bl.querySelectorAll('button[aria-label="Eerder"], button[aria-label="Later"]');
     eerder.addEventListener('click', () => { bd.datum = verschuif(bd.datum, -1, soort); tekenWanneer(); });
     later.addEventListener('click', () => { bd.datum = verschuif(bd.datum, 1, soort); tekenWanneer(); });
   } else bl.className = '';
-  const nu = $('wanneerNu');
-  nu.textContent = '';
-  if (soort) {
-    const doel = naarSoort('', soort, vandaag);
-    const k = document.createElement('button');
-    k.type = 'button';
-    k.textContent = { dag: 'Vandaag', week: 'Deze week', maand: 'Deze maand', kwartaal: 'Dit kwartaal', jaar: 'Dit jaar' }[soort];
-    k.disabled = bd.datum === doel;
-    k.addEventListener('click', () => { bd.datum = doel; tekenWanneer(); });
-    nu.appendChild(k);
-  }
   /* Herhalen aan/uit (1 dec): aan kiest meteen de herhaling die bij de periode past; de knoppen alleen als hij aan
      staat, alle vijf, wat bij deze periode niet kan grijs. */
-  const ha = $('herhaalAan');
-  ha.hidden = !soort;
-  ha.setAttribute('aria-checked', String(!!bd.herhaal));
-  ha.onclick = () => { bd.herhaal = bd.herhaal ? '' : herhaalBij(soort); tekenWanneer(); if (bd.herhaal) { const hv = $('herhaalVeld'); if (hv && hv.scrollIntoView) hv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
+  $('datumVeld').hidden = !soort;
+  const ha = soort ? $('herhaalAan') : null;
+  if (ha) ha.onclick = () => { bd.herhaal = bd.herhaal ? '' : herhaalBij(soort); tekenWanneer(); if (bd.herhaal) { const hv = $('herhaalVeld'); if (hv && hv.scrollIntoView) hv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
   $('herhaalVeld').hidden = !soort || !bd.herhaal;
   if (soort && bd.herhaal) segment($('herhaalSoort'), ['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'].map((h) => [h, h === 'kwartaal' ? 'Kw.' : h === 'halfjaar' ? '½ jr' : h[0].toUpperCase() + h.slice(1), HERHAAL_BIJ[soort].indexOf(h) === -1]), bd.herhaal, (h) => {
     bd.herhaal = h; tekenWanneer();
