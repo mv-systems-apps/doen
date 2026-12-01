@@ -734,5 +734,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12cj. **1 dec (versie 1352951-04D):** Titelbalk: geen pijltje meer naast de naam; de kop blijft een knop (Lijsten: naar Mappen; elders: naar Lijsten).
 12ck. **1 dec (versie 1352951-04E):** Bewerkscherm, de wanneer-rij: geen knop n.v.t. meer (een datum weg: nog eens op de gekozen periode tikken). Herh. helemaal rechts, zoals Herhaal bij de filters; zonder datum grijs en niet te kiezen.
 12cl. **2 dec (versie 1352951-04F, review):** Titelbalk: een lange status ("geen OneDrive-map") kapt af, zodat de mapnaam ruimte houdt. Map- en lijstscherm en zoeken in alle mappen: punaise en ster rechts in de regel zoals op Lijsten; het linkje naast de naam (niet erin, anders viel het weg bij "…"); de tweede regel bij zoeken in alle mappen op één regel.
+12cm. **2 dec (versie 1352951-050, review):** Met Compacte filters ook de regel Archief onderaan Lijsten 40 px, zo laag als de koppen.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
