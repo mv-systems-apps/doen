@@ -728,5 +728,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12cd. **1 dec (versie 1352951-047):** Lijstscherm: de sorteerknop in de titelbalk (dezelfde keuze als Lijsten); Acties en Notities als twee inklapbare blokken (per apparaat, voor alle lijsten; tijdens zoeken open; compact mee). Acties: te laat eerst, dan volgens de knop; notities op naam; een leeg blok staat er niet.
 12ce. **1 dec (versie 1352951-048):** Vensters onderin: de knoppen bovenaan in de kop, de eerste regel van de titel midden ernaast (ook bij een lange naam in het leesvenster). Vraagvensters: 12 px tussen kop en knoppen, 16 px eronder. Bewerkscherm: het wisselicoon (actie/notitie) 22 px, zoals de notitieknoppen.
 12cf. **1 dec (versie 1352951-049):** Leesvenster: bovenaan een knoppenrij met links de lijst en map (grijs, "Tuin · Huis") en rechts punaise, ster (of de archiefknop) en kruisje; daaronder de naam helemaal over de volle breedte (20 px), dan notitie, datum en de rest.
+12cg. **1 dec (versie 1352951-04A):** Venster Map: geen zichtbaar label Kleur meer (alleen voor de schermlezer); 12 px tussen notitie, kleuren en link.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

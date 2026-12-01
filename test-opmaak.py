@@ -232,9 +232,9 @@ async def main():
         r = await pg.evaluate('''async () => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Ruimte' } }]); mapBewerken(id); await new Promise((x) => setTimeout(x, 50));
           const g = (s) => document.querySelector(s).getBoundingClientRect(), kr = g('#keuze .kop .kruis'), n = g('#mapNaam'), t = g('#mapNotitie'), kl = g('#mapKleurLabel'), kk = g('#mapKleur'), l = g('#mapLink'), p = g('#keuze .bewerkknoppen .knop');
           const bs = [...document.querySelectorAll('#mapKleur button')].map((b) => b.getBoundingClientRect());
-          const res = [n.top - kr.bottom, t.top - n.bottom, kl.top - t.bottom, l.top - kk.bottom, p.top - l.bottom].map(Math.round).join('/') + '|' + (new Set(bs.map((b) => Math.round(b.top))).size === 1) + '|' + (Math.round(bs[0].left + 4) === Math.round(n.left) && Math.round(bs[7].right - 4) === Math.round(n.right));
+          const res = [n.top - kr.bottom, t.top - n.bottom, kk.top - t.bottom, l.top - kk.bottom, p.top - l.bottom].map(Math.round).join('/') + (kl.width <= 1 ? '' : ' label zichtbaar') + '|' + (new Set(bs.map((b) => Math.round(b.top))).size === 1) + '|' + (Math.round(bs[0].left + 4) === Math.round(n.left) && Math.round(bs[7].right - 4) === Math.round(n.right));
           sluitKeuze(); return res; }''')
-        check('venster Map: overal 12 px tussen kop, velden en knoppen; de acht kleuren op één rij, gelijk met de velden (1 dec)', r == '12/12/12/12/12|true|true', r)
+        check('venster Map: overal 12 px tussen kop, velden, kleuren (zonder label, 1 dec avond) en knoppen; de acht kleuren op één rij, gelijk met de velden (1 dec)', r == '12/12/12/12/12|true|true', r)
         # Notitieknoppen op de laptop (muis, geen aanraakscherm; 29 nov, als thuis 1352909-004): 24 px hoog, 8 px ruimte
         # tot het veld erboven, 6 px tot het notitieveld, de labelregel niet hoger.
         lctx2 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp2 = await lctx2.new_page()
