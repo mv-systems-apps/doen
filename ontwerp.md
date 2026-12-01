@@ -669,5 +669,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     acties en notities van die map per lijst ("Huis · Tuin"); "@Huis tu" = de lijsten die zo beginnen, "@Huis ?" = Lijst?;
     de langste mapnaam die past wint ("@Werk BV"). Regels zoals overal (tik = bewerken, rondje = afvinken); de gekozen map
     blijft; een map die nog niet hier staat, wordt opgehaald. Geen periodefilters; + en Enter doen niets.
+12az. **1 dec (versie 1352951-028), zoekmenu deel 3:** hetzelfde menu op de balk van Mappen (#: mappen met die tag in hun
+    notitie; Enter doet dan niets) en van het map- en lijstscherm (# en ★). # zoekt in het mapscherm in de items van de
+    map, in het lijstscherm in die lijst (de tags boven de balk komen uit dezelfde plek). ★ is één keuze per apparaat
+    voor Lijsten en het map- en lijstscherm: alleen wat een ster heeft, lijsten zonder zo'n item vallen weg, de tellers
+    volgen; de ster staat dan op de plek van het vergrootglas (in Mappen niet: daar zijn geen sterren).
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

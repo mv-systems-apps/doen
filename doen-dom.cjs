@@ -384,6 +384,51 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.close();
   }
 
+  if (deel('5zAI zoekmenu in Mappen en het map- en lijstscherm (1 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const werk = await maak('Werk'); const huis = await maak('Huis');
+    w.eval("handelen([{ actie: 'zet', soort: 'map', id: '" + huis + "', veld: 'notitie', oud: '', nieuw: 'Ons huis #thuis' }])");
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'item', id: 'i1111', velden: { naam: 'Gras', lijst: 'l1111', ster: '1', notitie: '#buiten' } }, { actie: 'nieuw', soort: 'item', id: 'i2222', velden: { naam: 'Kraan', lijst: 'l2222' } }, { actie: 'nieuw', soort: 'item', id: 'i3333', velden: { naam: 'Los', ster: '1' } }, { actie: 'nieuw', soort: 'item', id: 'i5555', velden: { naam: 'Bel' } }, { actie: 'nieuw', soort: 'item', id: 'i4444', velden: { naam: 'Hek', lijst: 'l1111', notitie: '#buiten' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-mappen').click(); await slaap(30);
+    const knop = d.getElementById('mapLinks'), vak = d.getElementById('mapTekst'), tl = d.getElementById('tagLijst');
+    const menu = () => [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join();
+    knop.click(); await slaap(20);
+    controle('Mappen: het vergrootglas geeft een menu met alleen #', !tl.hidden && menu() === '#' && knop.getAttribute('aria-expanded') === 'true', menu());
+    tl.querySelector('[data-menu="#"]').click(); await slaap(30);
+    controle('Mappen, #: de tags uit de notities van de mappen', vak.value === '#' && [...tl.querySelectorAll('.tagoptie .nm')].map((x) => x.textContent).join() === 'thuis');
+    vak.value = '#thu'; vak.dispatchEvent(new w.Event('input')); await slaap(30);
+    const mappen = () => [...d.querySelectorAll('#mapLijst .maprij .nm')].map((x) => x.firstChild.textContent).join();
+    controle('Mappen, #thu: alleen de map met die tag', mappen() === 'Huis', mappen());
+    vak.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
+    controle('Mappen, Enter bij #: geen nieuwe map en geen foutmelding', w.eval('mapLijst().length') === 2 && !d.querySelector('#meldingen .melding.fout'));
+    vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await slaap(30);
+    d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .nm').click(); await slaap(40);
+    knop.click(); await slaap(20);
+    controle('mapscherm: menu met # en de ster', menu() === '#,ster', menu());
+    tl.querySelector('[data-menu="#"]').click(); await slaap(20);
+    vak.value = '#buiten'; vak.dispatchEvent(new w.Event('input')); await slaap(30);
+    const treffers = () => [...d.querySelectorAll('#mapTreffers .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
+    controle('mapscherm, #buiten: de acties met die tag', treffers() === 'Gras,Hek', treffers());
+    vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await slaap(30);
+    knop.click(); await slaap(20); tl.querySelector('[data-menu="ster"]').click(); await slaap(40);
+    const lijsten = () => [...d.querySelectorAll('#mapScherm .maprij .nm')].map((x) => x.textContent + ':' + (x.parentNode.querySelector('.lijsttal') || {}).textContent).join();
+    d.querySelector('#mapLos .kopbalk').click(); await slaap(20);
+    const los = () => [...d.querySelectorAll('#mapLos .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
+    controle('mapscherm, ster: Lijst? alleen met ster, alleen lijsten met iets met een ster (met dat aantal); de ster op de knop', los() === 'Los' && lijsten() === 'Tuin:1' && knop.classList.contains('sterfilter'), los() + ' / ' + lijsten());
+    controle('ster: één keuze, ook op Lijsten', w.eval('alleenSter') && d.getElementById('doenLinks').classList.contains('sterfilter'));
+    d.querySelector('#mapScherm .maprij[data-id="l1111"]').click(); await slaap(40);
+    const items = () => [...d.querySelectorAll('#lijstItems .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
+    controle('lijstscherm, ster: alleen Gras', items() === 'Gras' && knop.classList.contains('sterfilter'), items());
+    knop.click(); await slaap(40);
+    controle('tik op de ster: uit, Gras en Hek; het vergrootglas terug', items() === 'Gras,Hek' && !knop.classList.contains('sterfilter') && !w.eval('alleenSter'), items());
+    knop.click(); await slaap(20); tl.querySelector('[data-menu="#"]').click(); await slaap(20);
+    vak.value = '#buiten'; vak.dispatchEvent(new w.Event('input')); await slaap(30);
+    controle('lijstscherm, #buiten: de acties van deze lijst met die tag', items() === 'Gras,Hek', items());
+    w.close();
+  }
+
   if (deel('5z1d botsingsmelding: leesbare waarden')) {
     const odB = onedrive('actie;Schilder bellen\n');
     const wB = await start(odB); await rust(800);

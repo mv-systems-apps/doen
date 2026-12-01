@@ -3,6 +3,12 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("mappen: # zoekt niet op tag", "const q = $('mapTekst').value.trim(), past = q[0] === '#' ? zoeker(q) : null;", "const q = $('mapTekst').value.trim(), past = null;"),
+ ("mapscherm: # geen treffers", "  const treffers = z && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;", "  const treffers = z && q[0] !== '#' && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;"),
+ ("mapscherm: ster niet in Lijst?", "if (!isGedaan(r) && (!alleenSter || r.ster === '1') && !(r.lijst", "if (!isGedaan(r) && !(r.lijst"),
+ ("mapscherm: lege lijsten blijven", "const metSter = (l) => !alleenSter || !!tel.get(l.id);", "const metSter = (l) => true;"),
+ ("lijstscherm: ster niet", "isGedaan(r) || (alleenSter && r.ster !== '1') ||", "isGedaan(r) ||"),
+ ("mapknop: geen menu", "else zoekMenu($('mapLinks'), $('mapTekst'), cs.id ? ['#', 'ster'] : ['#']); }", "else $('mapTekst').focus(); }"),
  ("@: geen treffers", "  if (/^\\s*@/.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, atDelen(ruw)); return; }", ""),
  ("@: kortste mapnaam", ".sort((x, y) => y[1].length - x[1].length);", ".sort((x, y) => x[1].length - y[1].length);"),
  ("@: gedane ook", "    if (isGedaan(r)) continue;\n    const k = r.lijst", "    const k = r.lijst"),
@@ -253,7 +259,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
