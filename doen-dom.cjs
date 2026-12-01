@@ -2470,7 +2470,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const voor = w.eval('bd.datum'); bl.querySelector('[aria-label="Later"]').click(); await slaap(20);
     controle('de pijlen werken', w.eval('bd.datum') === w.eval("verschuif('" + voor + "', 1, 'dag')"));
     [...d.querySelectorAll('#wanneerSoort button')][3].click(); await slaap(20);
-    controle('maand: ook met kalendericoon (Deze maand), tekst gewoon', d.getElementById('wanneerBlader').firstElementChild.getAttribute('aria-label') === 'Deze maand' && !!d.querySelector('#wanneerBlader span.pas'));
+    const zelfde = (s) => d.querySelector('#wanneerNu svg').innerHTML === d.querySelector('#wanneerSoort button[aria-label="' + s + '"] svg').innerHTML.replace(/#334E68|#FFFFFF/g, '#5A6472');
+    controle('maand: het icoon van Mnd (grijs) is de knop Deze maand; tekst gewoon (1 dec)', d.getElementById('wanneerBlader').firstElementChild.getAttribute('aria-label') === 'Deze maand' && !!d.querySelector('#wanneerBlader span.pas') && zelfde('Maand'), d.getElementById('wanneerNu').innerHTML.slice(0, 160));
     om.click(); await slaap(20);
     controle('omgezet naar notitie: wisselknop toont het rondje met vinkje, Omzetten naar actie; kop Notitie voor de schermlezer', d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar actie' && !!d.querySelector('#actieOmzetten circle') && !!d.querySelector('#actieOmzetten path[d="M8 12.5l3 3 5-6"]')
       && d.getElementById('actieKop').textContent === 'Notitie' && d.getElementById('datumVeld').hidden);

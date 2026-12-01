@@ -181,6 +181,7 @@ M = [
  ("weektreden: 27 niet kort", "w + ' ' + dagen + (jr ? ' ' + jr : '')", "w + ' ' + dagen + (jr ? \" '\" + jr : '')"),
  ("weektreden: geen alleen-dagen", "concat(twee ? [dagen] : [], [woord, w])", "concat([woord, w])"),
  ("datumtreden: geen 27", "  const kort = (x) => [x, x.replace(/ '(\\d\\d)$/, ' $1'), x.replace(/ '\\d\\d$/, '')];", "  const kort = (x) => [x, x.replace(/ '\\d\\d$/, '')];"),
+ ("datumveld: altijd het kalendericoon", "svgIcoon(SEG[segNaam].pad('#5A6472'), '#5A6472', 22)", "svgIcoon(SEG.Dag.pad('#5A6472'), '#5A6472', 22)"),
  ("bewaartijd: rode knop", "archief ? { ja: 'Naar Gedaan', rood: false } : {}", "{}"),
  ("notitie: datumveld blijft staan", "{ $('herhaalVeld').hidden = true; $('datumVeld').hidden = true; }", "{ $('herhaalVeld').hidden = true; }"),
  ("mapscherm: lijst niet eerst in de plus-keuze", "['lijst', 'actie', 'notitie'])", "['actie', 'notitie', 'lijst'])"),

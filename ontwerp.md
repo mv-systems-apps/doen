@@ -603,5 +603,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     Weken in het datumveld zonder haakjes ("wk51 14–20 dec", "nu 30 nov–6 dec", "wk→ 7–13 dec"); te smal: "w" en "27",
     dan zonder jaar, dan (over twee maanden) alleen de dagen, dan het woord. Kort overal: "wk51", "wk→", het jaar als
     '27 (een jaar als periode blijft 2027; lang voluit).
+12ac. **1 dec (versie 1352951-011):** in het datumveld links het icoon van de gekozen periode (grijs), een tik gaat
+    naar nu. Appicoon: voor "any" afgeronde hoeken (icon.svg met rx, icon-192/512.png met doorzichtige hoeken), voor
+    "maskable" eigen PNG's tot de rand (icon-maskable-192/512.png), zoals conventies.md beschrijft.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

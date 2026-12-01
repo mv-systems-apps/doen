@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-065sUOqyAk3XvIbhXsgroiQdhOh+OgJ1MHd5JeFRsbE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/hWMEnFnSmOs4DOldoYbSad7s2B105cB2x/0HkEKiAU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -630,7 +630,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-010</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-011</div>
   </section>
 </main>
 
@@ -6459,7 +6459,6 @@ function tekenLijstVeld() {
   $('actieLijst').querySelector('.lijstplek').innerHTML = l ? LIJST_IC : LIJST_IC.replace('#334E68', '#5A6472');
 }
 /* Iconen in de velden notitie en link (30 nov avond). */
-const VAK_KALENDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>';
 const VAK_LINK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>';
 const VAK_NOTITIE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M5.5 2.5h9l4 4v15h-13z"></path><path d="M14.5 2.5v4h4"></path><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"></path></svg>';
 /* "Welke map?": Geen bovenaan, dan Favorieten (eigen volgorde) en Overige (alfabetisch). Een map zonder kopie
@@ -6707,9 +6706,11 @@ function tekenWanneer() {
   bl.innerHTML = '';
   if (soort) {
     bl.className = 'blader';
-    /* Het kalendericoon is de knop terug naar nu (1 dec); daarna de datum en de pijlen. */
+    /* Het icoon links is de knop terug naar nu (1 dec); daarna de datum en de pijlen. */
     const naam = { dag: 'Vandaag', week: 'Deze week', maand: 'Deze maand', kwartaal: 'Dit kwartaal', jaar: 'Dit jaar' }[soort];
-    bl.innerHTML = '<button class="naarnu" type="button" id="wanneerNu">' + VAK_KALENDER + '</button><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
+    /* Het icoon van de gekozen periode (1 dec), grijs zoals de iconen in de andere velden. */
+    const segNaam = { dag: 'Dag', week: 'Week', maand: 'Maand', kwartaal: 'Kw.', jaar: 'Jaar' }[soort];
+    bl.innerHTML = '<button class="naarnu" type="button" id="wanneerNu">' + svgIcoon(SEG[segNaam].pad('#5A6472'), '#5A6472', 22) + '</button><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
     if (soort !== 'dag' && soort !== 'week') { const sp = bl.querySelector('span:not(.vakic)'); sp.classList.add('pas'); pasTreden(sp, (x) => { sp.textContent = x; }, wanneerTreden(bd.datum, vandaag)); }
     if (soort === 'dag' || soort === 'week') {
       /* Verder weg in één keer: de kalender van de telefoon (bij een week: een dag in die week). */

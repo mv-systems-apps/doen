@@ -27,6 +27,13 @@ def check(naam, echt, verwacht):
 def norm(p): return './' + p[2:] if p.startswith('./') else './' + p
 check('de iconen uit manifest.json bestaan', [i for i in ICONEN if not os.path.exists(os.path.join(MAP, norm(i)[2:]))], [])
 check('elk icoon uit manifest.json staat in de lijst van de service worker', [i for i in ICONEN if f"'{norm(i)}'" not in _sw and f'"{norm(i)}"' not in _sw], [])
+# Afgeronde hoeken (1 dec, Doen): de iconen voor "any" hebben een doorzichtige hoek, die voor "maskable" lopen tot de
+# rand (Android knipt ze zelf); icon.svg heeft rx.
+from PIL import Image
+def hoek(src):
+    if src.endswith('.svg'): return 'rond' if re.search(r'<rect[^>]*\brx=', open(os.path.join(MAP, norm(src)[2:]), encoding='utf-8').read()) else 'vierkant'
+    im = Image.open(os.path.join(MAP, norm(src)[2:])).convert('RGBA'); return 'rond' if im.getpixel((1, 1))[3] == 0 else 'vierkant'
+check('iconen "any" afgerond, "maskable" tot de rand', sorted({(i['purpose'], hoek(i['src'])) for i in man['icons']}), [('any', 'rond'), ('maskable', 'vierkant')])
 
 H = type('S', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None})
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=MAP))
