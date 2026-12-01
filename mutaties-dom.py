@@ -3,6 +3,10 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("links weer Welke lijst", "links: a ? () => actieLezen(a) : null, lezen:", "links: a ? (lijst ? () => lijstWisselen(a) : () => actieLezen(a)) : null, lezen:"),
+ ("lang weer lezen", "lang: a ? (lijst ? () => lijstWisselen(a) : () => actieLezen(a)) : null,", "lang: a ? () => actieLezen(a) : null,"),
+ ("rechtermuis zonder menu", "  if (act.lezen) rijMenuOpen(r, e.clientX, e.clientY, act);", "  if (act.lezen) act.lezen();"),
+ ("rijmenu zonder Welke lijst", ".concat(act.lijst ? [[lijstIcoon('#334E68', false), 'Welke lijst?', act.lang]] : []);", ";"),
  ("mappen: # zoekt niet op tag", "const q = $('mapTekst').value.trim(), past = q[0] === '#' ? zoeker(q) : null;", "const q = $('mapTekst').value.trim(), past = null;"),
  ("mapscherm: # geen treffers", "  const treffers = z && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;", "  const treffers = z && q[0] !== '#' && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;"),
  ("mapscherm: ster niet in Lijst?", "if (!isGedaan(r) && (!alleenSter || r.ster === '1') && !(r.lijst", "if (!isGedaan(r) && !(r.lijst"),

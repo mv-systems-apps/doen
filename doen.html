@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0Ed3oRochlwvqs/x6rPb5xetrS7DCeVK7oNjU0eNPQk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Alypo18egmBSoOb+HCGBCFrFzJILzq7cNqCQL1UyOUU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -116,6 +116,12 @@
   #tagLijst .n{font-size:17px;color:var(--grijs)}
   #tagLijst .tagoptie.nieuw .nm{color:var(--accent);font-weight:700}
   #tagLijst .tagoptie svg{flex-shrink:0}
+  /* Rechtermuisknop op een regel (1 dec): een klein menu bij de muis. */
+  .rijmenu{position:fixed;z-index:30;min-width:180px;background:#FFFFFF;border:1px solid var(--lijn);border-radius:var(--r);box-shadow:0 8px 24px rgba(20,30,50,.22);padding:4px 0}
+  .rijmenu button{width:100%;min-height:44px;border:0;background:transparent;display:flex;align-items:center;gap:10px;padding:0 14px;font:inherit;font-size:17px;color:var(--tekst);text-align:left;cursor:pointer}
+  .rijmenu button:hover,.rijmenu button:focus-visible{background:#EEF1F5}
+  .rijmenu .ric{width:22px;display:flex;justify-content:center}
+  .rijmenu .ric svg{width:20px;height:20px}
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
   #tagLijst .atoptie .nm.grijs{color:var(--grijs)}
   #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
@@ -514,7 +520,7 @@
   .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:#FFFFFF}
   .vegen>.vonder{position:absolute;inset:0;z-index:0;transform:none;display:flex;align-items:center;padding:0 22px}
   .vegen>.vonder.r,.vegen>.vonder.opn{background:#334E68;justify-content:flex-start}
-  .vegen>.vonder.not,.vegen>.vonder.leeg,.vegen>.vonder.lijst{background:#E2E8EF;justify-content:flex-end}
+  .vegen>.vonder.not,.vegen>.vonder.leeg{background:#E2E8EF;justify-content:flex-end}
   .vegen>.vonder.weg{background:#B4232A;justify-content:flex-end}
   .veegterug>*{transition:transform .15s ease-out}
   /* Lang indrukken (34): geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
@@ -658,7 +664,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-02A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-02B</div>
   </section>
 </main>
 
@@ -4783,8 +4789,6 @@ const VEEG_NOTITIE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="28"
 const VEEG_ICOON = { r: VEEG_VINK, opn: HERHAAL_IC.replace('currentColor', '#FFFFFF').replace('width="16" height="16"', 'width="28" height="28"').replace(' style="vertical-align:-2px;margin-right:3px"', ''), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replace(/#334E68/g, '#9FB3C8'),
   weg: PRULLENBAK.replace(/#B4232A/g, '#FFFFFF').replace('width="24" height="24"', 'width="28" height="28"') };
 const VEEG_RIJ = '.actierij, .logrij';
-/* Onder een rij die naar links veegt (1 dec): het lijsticoon in de mapkleur. */
-function veegLijstIcoon(r) { const a = r && zoekItem(r.dataset.id), c = a && a.b && model.mappen.get(a.b); return lijstIcoon(kleurVan(c), false).replace('width="22" height="22"', 'width="28" height="28"'); }
 /* Wat vegen met deze rij doet: { rechts, links, weg } (functies of null). Pas bij het vegen uitgerekend. */
 function veegActies(r) {
   const id = r.dataset.id;
@@ -4796,9 +4800,10 @@ function veegActies(r) {
   const rondje = r.querySelector('.rondje');
   const rechts = rondje ? () => rondje.click() : null;
   const a = zoekItem(id);
-  /* Naar links (1 dec): Welke lijst? (in een map); zonder map het leesvenster. Lang indrukken: altijd het leesvenster. */
+  /* Naar links (1 dec, later die dag omgedraaid): het leesvenster. Lang indrukken: Welke lijst? (in een map); zonder map
+     het leesvenster. */
   const lijst = a && a.b && modelVan(a.b);
-  return { rechts, links: a ? (lijst ? () => lijstWisselen(a) : () => actieLezen(a)) : null, lezen: a ? () => actieLezen(a) : null, lijst: !!lijst };
+  return { rechts, links: a ? () => actieLezen(a) : null, lezen: a ? () => actieLezen(a) : null, lang: a ? (lijst ? () => lijstWisselen(a) : () => actieLezen(a)) : null, lijst: !!lijst };
 }
 /* Het leesvenster (vegen naar links, lang indrukken, of een tik op het blaadje van een notitie). */
 function actieLezen(a) {
@@ -4849,9 +4854,9 @@ function rijLangDoe() {
   rijLangStop();
   if (!r || !ja || !r.isConnected) return;
   const act = veegActies(r);
-  if (!act.lezen || act.weg) return;
+  if (!act.lang || act.weg) return;
   r.veegTot = Date.now() + 400;
-  act.lezen();
+  act.lang();
 }
 $('midden').addEventListener('pointerdown', (e) => {
   /* Alleen met een vinger (of pen); met de muis klik je. */
@@ -4864,7 +4869,7 @@ $('midden').addEventListener('pointerdown', (e) => {
     rijLang.timer = setTimeout(() => {
       if (rijLang.rij !== r || rijVeeg.bezig) return;
       const act = veegActies(r);
-      if (!act.lezen || act.weg || Math.abs($('midden').scrollTop - rijLang.scroll) >= 4) { rijLangStop(); return; }
+      if (!act.lang || act.weg || Math.abs($('midden').scrollTop - rijLang.scroll) >= 4) { rijLangStop(); return; }
       rijLang.klaar = true;
       if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) { /* niet nodig */ }
       rijLang.slik = Infinity;
@@ -4896,8 +4901,8 @@ $('midden').addEventListener('pointermove', (e) => {
   /* Naar rechts alleen met een rondje. */
   v.dx = v.acties.rechts ? dx : Math.min(0, dx);
   const onder = r.querySelector(':scope > .vonder');
-  const k = v.dx >= 0 ? (v.acties.opnieuw ? 'opn' : 'r') : v.acties.weg ? 'weg' : v.acties.lijst ? 'lijst' : v.acties.links ? 'not' : 'leeg';
-  if (onder.dataset.k !== k) { onder.dataset.k = k; onder.className = 'vonder ' + k; onder.innerHTML = k === 'lijst' ? veegLijstIcoon(v.rij) : VEEG_ICOON[k]; }
+  const k = v.dx >= 0 ? (v.acties.opnieuw ? 'opn' : 'r') : v.acties.weg ? 'weg' : v.acties.links ? 'not' : 'leeg';
+  if (onder.dataset.k !== k) { onder.dataset.k = k; onder.className = 'vonder ' + k; onder.innerHTML = VEEG_ICOON[k]; }
   r.style.setProperty('--dx', v.dx + 'px');
 }, { passive: true });
 $('midden').addEventListener('pointerup', (e) => {
@@ -4908,16 +4913,47 @@ $('midden').addEventListener('pointercancel', (e) => {
   if (rijLang.rij && e.pointerId === rijLang.id) rijLangStop();
   if (e.pointerId === rijVeeg.id) rijVeegKlaar(false);
 }, { passive: true });
-/* Op de laptop, waar je niet veegt, opent de rechtermuisknop wat naar links vegen doet (Welke lijst?; in Archief
-   opent een tik al het paneel). Op een telefoon meldt Android lang indrukken ook als contextmenu: geen menu;
-   het paneel komt van de eigen timer (rijLang), niet hiervan (anders twee keer). */
+/* Op de laptop, waar je niet veegt en niet lang indrukt (1 dec): de rechtermuisknop geeft een klein menu met Lezen en
+   (in een map) Welke lijst?. Op een telefoon meldt Android lang indrukken ook als contextmenu: geen menu; daar komt
+   Welke lijst? van de eigen timer (rijLang), niet hiervan (anders twee keer). */
+const rijMenu = { el: null, terug: null };
+function rijMenuDicht() { if (rijMenu.el) { rijMenu.el.remove(); rijMenu.el = null; const t = rijMenu.terug; rijMenu.terug = null; if (t && t.isConnected) t.focus({ preventScroll: true }); } }
+function rijMenuOpen(r, x, y, act) {
+  rijMenuDicht();
+  const m = document.createElement('div'); m.className = 'rijmenu'; m.setAttribute('role', 'menu');
+  const keuzes = [[NOTITIE_ICOON, 'Lezen', act.lezen]].concat(act.lijst ? [[lijstIcoon('#334E68', false), 'Welke lijst?', act.lang]] : []);
+  for (const [ic, naam, doe] of keuzes) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem');
+    b.innerHTML = '<span class="ric">' + ic + '</span><span></span>'; b.lastChild.textContent = naam;
+    b.addEventListener('click', () => { rijMenu.terug = null; rijMenuDicht(); doe(); });
+    m.appendChild(b);
+  }
+  document.body.appendChild(m);
+  /* Bij de muis, binnen het scherm; met het toetsenbord (contextmenutoets) onder de regel. */
+  const rr = r.getBoundingClientRect(), mr = m.getBoundingClientRect();
+  const px = x || y ? x : rr.left + 52, py = x || y ? y : rr.bottom;
+  m.style.left = Math.max(8, Math.min(px, window.innerWidth - mr.width - 8)) + 'px';
+  m.style.top = Math.max(8, Math.min(py, window.innerHeight - mr.height - 8)) + 'px';
+  rijMenu.el = m; rijMenu.terug = r.querySelector('.tekstknop') || null;
+  m.querySelector('button').focus({ preventScroll: true });
+}
+document.addEventListener('pointerdown', (e) => { if (rijMenu.el && !rijMenu.el.contains(e.target)) { rijMenu.terug = null; rijMenuDicht(); } }, true);
+document.addEventListener('keydown', (e) => {
+  if (!rijMenu.el) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); rijMenuDicht(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); const k = [...rijMenu.el.querySelectorAll('button')], i = k.indexOf(document.activeElement);
+    k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus();
+  }
+}, true);
+for (const ev of ['scroll', 'resize']) window.addEventListener(ev, () => { rijMenu.terug = null; rijMenuDicht(); }, true);
 $('midden').addEventListener('contextmenu', (e) => {
   const r = e.target.closest && e.target.closest('.actierij');
   if (!r) return;
   e.preventDefault();
   if (e.pointerType === 'touch' || e.pointerType === 'pen' || rijLang.rij) return;
   const act = veegActies(r);
-  if (act.links) act.links();
+  if (act.lezen) rijMenuOpen(r, e.clientX, e.clientY, act);
 });
 /* Na vegen geen klik meer (anders opent de actie of wordt hij gedaan). */
 $('midden').addEventListener('click', (e) => {

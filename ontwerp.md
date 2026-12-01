@@ -681,5 +681,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12bb. **1 dec (versie 1352951-02A):** mapkleuren levendig (leisteen blijft #334E68): kobalt #2D69EB, paars #8850E9,
     framboos #D81B79, steenrood #D92E1B, okergeel #AF5B07, groen #178344, groenblauw #0C7D8F; zo licht en verzadigd als
     kan met wit erop (contrast ongeveer 4,8, norm 4,5). Filter Ooit weer #ECEEF1.
+12bc. **1 dec (versie 1352951-02B):** naar links vegen = het leesvenster (notitie-icoon onder de rij); lang indrukken =
+    Welke lijst? (zonder map: het leesvenster). Laptop: de rechtermuisknop geeft een klein menu bij de muis met Lezen en
+    (in een map) Welke lijst?; pijltjes, Escape, buiten tikken of scrollen sluit het.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

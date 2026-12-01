@@ -2012,10 +2012,23 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('ster uit: Klussen eraf, Tuin schuift naar 1', w.eval("[...modelVan('" + huis + "').lijsten.values()].map((l) => l.naam + (l.fav || '')).join()") === 'Tuin1,Klussen,Afval');
     w.eval('mapSluiten()'); await slaap(20); d.getElementById('tab-doen').click(); await slaap(20);
     controle('tab Lijsten: Lijst?, favorieten, dan op naam', volg() === 'Lijst?,Tuin,Afval,Klussen', volg());
-    /* Naar links vegen: Welke lijst? */
+    /* Lang indrukken: Welke lijst?; naar links vegen: het leesvenster (1 dec, omgedraaid). */
     const rij = () => d.querySelector('#doenLijst .actierij[data-id="' + gras + '"]');
-    controle('vegen naar links: Welke lijst? (lijsticoon onder de rij); lang indrukken blijft het leesvenster', w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).lijst") === true);
     w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).links()"); await slaap(30);
+    controle('vegen naar links: het leesvenster (niet Welke lijst?)', !!d.getElementById('keuze') && !/Welke lijst\?/.test(d.getElementById('keuze').textContent));
+    w.eval('sluitKeuze()'); await slaap(20);
+    /* Rechtermuisknop (laptop): een menuutje met Lezen en Welke lijst?. */
+    rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await slaap(20);
+    const rm = () => d.querySelector('.rijmenu');
+    controle('rechtermuisknop: een menu met Lezen en Welke lijst?, de focus op Lezen', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Lezen,Welke lijst?' && d.activeElement === rm().querySelector('button'));
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await slaap(20);
+    controle('Escape: menu dicht', !rm());
+    rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await slaap(20);
+    rm().querySelectorAll('button')[0].click(); await slaap(30);
+    controle('menu, Lezen: het leesvenster', !rm() && !!d.getElementById('keuze') && !/Welke lijst\?/.test(d.getElementById('keuze').textContent));
+    w.eval('sluitKeuze()'); await slaap(20);
+    rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await slaap(20);
+    rm().querySelectorAll('button')[1].click(); await slaap(30);
     const k = d.getElementById('keuze');
     const opt = () => [...d.getElementById('keuze').querySelectorAll('.opties > *')].map((o) => o.classList.contains('optie') ? o.querySelector('.nm').textContent + (o.classList.contains('actief') ? '*' : '') : '[' + o.textContent.replace(/\s+/g, ' ').trim() + ']').join(',');
     controle('Welke lijst?: Lijst? (actief, gestippeld), Favorieten open, Overige dicht; lijsticoon in de mapkleur', !!k && /Welke lijst\?/.test(k.textContent) && /^Lijst\?\*,\[Favorieten ?1\],Tuin,\[Overige ?2\]$/.test(opt())
@@ -2024,21 +2037,21 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('zoeken: alles open, alleen wat past', [...k.querySelectorAll('.opties .optie:not([hidden]) .nm')].map((x) => x.textContent).join() === 'Klussen');
     [...k.querySelectorAll('.opties .optie')].find((o) => o.querySelector('.nm').textContent === 'Klussen').click(); await slaap(30);
     controle('kiezen: meteen verplaatst, zonder melding', w.eval("hm().items.get('" + gras + "').lijst") === 'l2222' && !d.getElementById('keuze') && ![...d.querySelectorAll('.melding')].some((m) => /Gras maaien/.test(m.textContent)));
-    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).links()"); await slaap(30);
+    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).lang()"); await slaap(30);
     controle('de huidige lijst in Overige: Overige staat open', /\[Overige ?2\],Afval,Klussen\*/.test(opt()), opt());
     { const z2 = d.querySelector('#keuze .zoek input'); z2.value = 'Schuur'; z2.dispatchEvent(new w.Event('input')); d.querySelector('#keuze .zoek .plusknop').click(); await slaap(30); }
     controle('een nieuwe naam: lijst meteen gemaakt en de actie erin', w.eval("(modelVan('" + huis + "').lijsten.get(hm().items.get('" + gras + "').lijst) || {}).naam") === 'Schuur');
-    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).links()"); await slaap(30);
+    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).lang()"); await slaap(30);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.querySelector('.nm').textContent === 'Lijst?').click(); await slaap(30);
     controle('Lijst? kiezen: weer zonder lijst', (w.eval("hm().items.get('" + gras + "').lijst") || '') === '');
-    w.eval("const r = document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]'); veegActies(r).lezen()"); await slaap(30);
-    controle('lang indrukken (lezen): het leesvenster', !!d.getElementById('keuze') && !/Welke lijst\?/.test(d.getElementById('keuze').textContent));
+    w.eval("const r = document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]'); veegActies(r).lang()"); await slaap(30);
+    controle('lang indrukken: Welke lijst?', !!d.getElementById('keuze') && /Welke lijst\?/.test(d.getElementById('keuze').textContent));
     w.eval('sluitKeuze()'); await slaap(20);
     const werk = await maak('Werk');
     w.eval("mapOpenen('" + huis + "')"); await slaap(20); d.getElementById('tab-doen').click(); await slaap(20);
     controle('mapscherm open en dan tabblad Lijsten: het scherm sluit, invoerbalk staat er', d.getElementById('mapScherm').hidden && !d.getElementById('balk-doen').hidden && !d.getElementById('scherm-doen').hidden && w.eval('gekozen') === werk);
     w.eval("gekozen = ''; mapGewisseld(); toonScherm('doen')"); await slaap(40);
-    controle('Zonder map gekozen: kop van de app "Zonder map", de items zonder blokkop; vegen naar links: het leesvenster', d.getElementById('kopNaam').textContent === 'Map?' && !d.querySelector('[data-blok="zonder"] .kopbalk')
+    controle('Zonder map gekozen: kop van de app "Zonder map", de items zonder blokkop; lang indrukken: het leesvenster (geen lijsten)', d.getElementById('kopNaam').textContent === 'Map?' && !d.querySelector('[data-blok="zonder"] .kopbalk')
       && w.eval("veegActies(document.querySelector('#doenLijst .actierij')).lijst") === false);
     w.close();
   }
