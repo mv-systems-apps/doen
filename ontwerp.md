@@ -711,5 +711,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     hoofdletter; geen weekdag bij gisteren/vandaag en geen "·". Backups houden hun eigen notatie.
 12bo. **1 dec (versie 1352951-038):** Welke lijst?: het zoekveld zoals de andere zoekbalken (links het vergrootglas, tijdens
     typen de pijl terug; 48 px; placeholder "Lijst").
+12bp. **1 dec (versie 1352951-039):** Vastgezet: in de kop naast de punaise ook het woord "Vastgezet", zoals de andere blokken een icoon en een naam hebben.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

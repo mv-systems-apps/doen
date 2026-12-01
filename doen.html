@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qakx/i1plO9FGDUo38KLULTuZ8d2WjqGlGcSomy28cA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bMhDNrdOwvcDp6cNStY0ejCHrP7m3HMapY5kbE1Y3RA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -383,7 +383,7 @@
   .maprij .lijstic{flex-shrink:0;display:flex;align-items:center}
   /* Vastgezet (30 nov): de punaise is de kop; in de regel klein de lijst waar het item bij hoort, op één regel
      achter de datum; past het niet, dan wordt de lijstnaam afgekapt (de datum blijft heel). */
-  .kopnaam.pinkop{display:flex;align-items:center}
+  .kopnaam.pinkop{display:flex;align-items:center;gap:8px}
   /* Vastgezet (1 dec): de lijstnaam op de telefoon op een eigen regel onder de datum (achter de datum werd hij te vaak
      afgekapt); in de laptopmodus achter de datum. */
   .actierij .metlijst{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
@@ -682,7 +682,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-038</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-039</div>
   </section>
 </main>
 
@@ -6008,11 +6008,11 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   const pijl = open;
   const kop = !titel ? null : o.lijstId !== undefined ? lijstKop(titel, tal, pijl, klik, o.lijstId, o.alles) : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.alles, klik }) : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.knop, klik })
     : klapKop(titel, tal, pijl, klik, { klasse: o.kopKlasse || '' });
-  /* Vastgezet (30 nov): de punaise als kop, zodat het blok niet op een lijst lijkt; de schermlezer hoort de naam. */
+  /* Vastgezet (30 nov): de punaise voor de naam (1 dec: met de naam erbij, zoals de andere blokken een icoon en een naam). */
   if (kop && o.pin) {
     const kn = kop.querySelector('.kopnaam');
     kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = PIN(true);
-    const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = titel; kn.appendChild(vh);
+    const t = document.createElement('span'); t.textContent = titel; kn.appendChild(t);
   }
   if (kop) sec.appendChild(alsKop(kop));
   if (open) {

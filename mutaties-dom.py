@@ -3,6 +3,7 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("vastgezet: kopnaam weer alleen voor de schermlezer", "const t = document.createElement('span'); t.textContent = titel;", "const t = document.createElement('span'); t.className = 'vh'; t.textContent = titel;"),
  ("archief: filters doen niets", "if (logStand.filter === f) return; logStand.filter = f;", "if (logStand.filter === f) return;"),
  ("archief: filter blijft van vorige keer", "logStand.z = ''; logStand.filter = doen.filter || 'alles';", "logStand.z = '';"),
  ("archief: filter niet in de sleutel", "logStand.max + '\\u0001' + logStand.filter + '\\u0001'", "logStand.max + '\\u0001'"),
