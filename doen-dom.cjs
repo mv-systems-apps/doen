@@ -2703,6 +2703,15 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('instellingen: Volgende week vanaf staat boven Laptopmodus (1 dec)', !!(d.getElementById('volgendeWeek').compareDocumentPosition(d.getElementById('swLaptop')) & 4));
     d.getElementById('swCompact').click(); await slaap(20);
     controle('compact uit: weg van de body, bewaard', !d.body.classList.contains('compact') && (await w.eval("kvGet('compact')")) === '');
+    controle('instellingen: Compacte filters boven Knoppen zonder bijschrift (1 dec, avond)', d.getElementById('filtersKleinLabel').textContent === 'Compacte filters' && d.getElementById('compactLabel').textContent === 'Knoppen zonder bijschrift' && !!(d.getElementById('swFiltersKlein').compareDocumentPosition(d.getElementById('swCompact')) & 4) && d.getElementById('swFiltersKlein').getAttribute('aria-checked') === 'false');
+    w.eval("toonScherm('doen')"); await slaap(20);
+    const fk = d.getElementById('doenFilters');
+    controle('Compacte filters uit: gewone filters', !fk.classList.contains('mini'));
+    w.eval("toonScherm('instellingen')"); await slaap(20); d.getElementById('swFiltersKlein').click(); await slaap(20); w.eval("toonScherm('doen')"); await slaap(20);
+    const aan = [...fk.querySelectorAll('.filter')].find((b) => b.getAttribute('aria-pressed') === 'true');
+    controle('Compacte filters aan: klein, ook zonder zoeken; het gekozen filter in zijn kleur, de rest zonder vlak; bewaard', fk.classList.contains('mini') && d.getElementById('swFiltersKlein').getAttribute('aria-checked') === 'true' && !!aan && /rgb|#/.test(aan.style.background)
+      && [...fk.querySelectorAll('.filter')].filter((b) => b !== aan).every((b) => !/rgb|#/.test(b.style.background)) && (await w.eval("kvGet('filtersKlein')")) === '1', fk.className + ' ' + [...fk.querySelectorAll('.filter')].map((b) => b.getAttribute('aria-pressed') + ':' + b.style.background).join() + ' ' + w.eval('gekoppeld + doen.filter'));
+    w.eval("toonScherm('instellingen')"); await slaap(20); d.getElementById('swFiltersKlein').click(); await slaap(20);
     w.eval("actieOpenen(acties[0].id); tekenLijstVeld()"); await slaap(30);
     const iconen = () => [!!d.getElementById('actieNotitie').closest('.metic').querySelector('.vakic svg'), d.getElementById('actieNotitie').placeholder, !!d.getElementById('actieLink').closest('.metic').querySelector('.vakic svg'),
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();

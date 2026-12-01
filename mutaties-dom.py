@@ -3,6 +3,8 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("compacte filters: alleen bij zoeken", "const klein = zoekend || filtersKlein;", "const klein = zoekend;"),
+ ("compacte filters: niet bewaard", "filtersKlein = !filtersKlein; keuzeBewaren('filtersKlein');", "filtersKlein = !filtersKlein;"),
  ("zoeken: lijstkoppen blijven", "  if (z) { const rijen", "  if (false) { const rijen"),
  ("zoeken: geen lijst in de regel", "if (rijen.length) blokken.push(['zoek', '', rijen, { metLijst: true }]);", "if (rijen.length) blokken.push(['zoek', '', rijen, {}]);"),
  ("zoeken: filters niet klein", "  f.classList.toggle('mini', zoekend);\n", ""),

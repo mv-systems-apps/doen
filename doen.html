@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tRatasAl00UcNOaJXJQ/2mAkeQPsgfZJbknoIwRMrGQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oZ0yVsaR+S6UO91BvT5+4GgZqzmexoJMU2beQ+xwd60='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -651,7 +651,8 @@
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="laptopLabel">Laptopmodus</span><button class="schakel" id="swLaptop" type="button" role="switch" aria-labelledby="laptopLabel"></button></div>
-        <div class="rij"><span class="label" id="compactLabel">Compacte modus</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
+        <div class="rij"><span class="label" id="filtersKleinLabel">Compacte filters</span><button class="schakel" id="swFiltersKlein" type="button" role="switch" aria-labelledby="filtersKleinLabel"></button></div>
+        <div class="rij"><span class="label" id="compactLabel">Knoppen zonder bijschrift</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
       </div>
     </div>
     <div class="blok">
@@ -690,7 +691,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-03C</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-03D</div>
   </section>
 </main>
 
@@ -2699,6 +2700,8 @@ const KEUZES = {
   laptop: { lees: (v) => { laptop = v === '1'; }, waarde: () => (laptop ? '1' : ''), leeg: () => { laptop = false; } },
   /* Compacte modus (1 dec, opnieuw; per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
   compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
+  /* Compacte filters (1 dec, avond; per apparaat): de filters in Lijsten altijd klein, zoals tijdens zoeken. */
+  filtersKlein: { lees: (v) => { filtersKlein = v === '1'; }, waarde: () => (filtersKlein ? '1' : ''), leeg: () => { filtersKlein = false; } },
   openMet: { lees: (v) => { openMet = v === '-' || (isTekst(v) && ID_PATROON.test(v)) ? v : ''; }, waarde: () => openMet, leeg: () => { openMet = ''; } },
   /* Welke blokken in Doen dicht staan (per apparaat; stap 8). Gedaan staat standaard dicht. */
   /* De actieve lijst bestaat niet meer (1 dec): een oude keuze wordt weggelaten. */
@@ -3010,6 +3013,7 @@ const modellen = new Map(); // b → model van een mapbestand
 let gekozen = '';          // de gekozen map (stap 7); een ronde behandelt die altijd
 let acties = [];           // actieLijst van de gekozen map (en Zonder map), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
+let filtersKlein = false;    // compacte filters (1 dec, avond, per apparaat): de filters in Lijsten klein, zoals bij zoeken
 let compact = false;         // compacte modus (1 dec, per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (1 dec, per apparaat): op datum in plaats van A–Z
 let alleenSter = false;      // zoekmenu (1 dec, per apparaat): Lijsten toont alleen wat een ster heeft
@@ -6467,7 +6471,8 @@ function tekenDoen() {
 function tekenDoenFilters(open, vandaag, zoekend, actief) {
   const f = $('doenFilters');
   f.innerHTML = '';
-  f.classList.toggle('mini', zoekend);
+  const klein = zoekend || filtersKlein; // klein: tijdens zoeken, of altijd met Compacte filters
+  f.classList.toggle('mini', klein);
   for (const k of DOEN_FILTERS) {
     const n = open.filter((a) => inDoenFilter(a.datum, k, vandaag, a.herhaal)).length;
     const aan = actief === k;
@@ -6476,9 +6481,9 @@ function tekenDoenFilters(open, vandaag, zoekend, actief) {
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', DOEN_LANG[k] + ', ' + n);
     const kl = aan ? '#FFFFFF' : DOEN_KLEUR[k];
-    b.style.background = aan ? DOEN_KLEUR[k] : zoekend ? 'transparent' : DOEN_TINT[k];
+    b.style.background = aan ? DOEN_KLEUR[k] : klein ? 'transparent' : DOEN_TINT[k];
     b.style.color = kl;
-    b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, zoekend ? 20 : 22) + '<span class="n">' + n + '</span>';
+    b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, klein ? 20 : 22) + '<span class="n">' + n + '</span>';
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('click', () => {
@@ -7345,7 +7350,9 @@ function laptopToepassen() {
   $('swLaptop').setAttribute('aria-checked', String(laptop));
   document.body.classList.toggle('compact', compact);
   $('swCompact').setAttribute('aria-checked', String(compact));
+  $('swFiltersKlein').setAttribute('aria-checked', String(filtersKlein));
 }
+$('swFiltersKlein').addEventListener('click', () => { filtersKlein = !filtersKlein; keuzeBewaren('filtersKlein'); laptopToepassen(); });
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); laptopToepassen(); });
 $('swLaptop').addEventListener('click', () => { laptop = !laptop; keuzeBewaren('laptop'); laptopToepassen(); });
 function openMetToepassen() {
