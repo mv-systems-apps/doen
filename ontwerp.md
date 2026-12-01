@@ -566,5 +566,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     het aantal; een afgeronde kopie telt bij Herhalend; oude Gedaan-regels (zonder archief) alleen bij Alles. Het
     Gedaan-scherm toont het filtericoon rechts in de kop en de notitie als tweede regel. Opnieuw maakt een nieuwe actie
     met naam, notitie en lijst, zonder datum.
+12u. **1 dec (versie 1352951-009):** in het mapscherm maken + en Enter een lijst (de bovenste keuze in het lijstje
+    boven de balk); bestaat die al, dan licht hij op. In een lijst maken ze een actie. De +-knop heet daarnaar
+    "Lijst toevoegen" of "Actie toevoegen".
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

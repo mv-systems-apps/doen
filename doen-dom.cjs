@@ -2348,6 +2348,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('typen: filtert; + keuze alleen actie en notitie', namen() === '' && /Niets gevonden/.test(d.getElementById('lijstItems').textContent) && [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((x) => x.dataset.soort).join() === 'actie,notitie');
     v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
     const rap = w.eval("JSON.stringify(Array.from(modelVan('" + b + "').items.values()).filter((x) => x.naam === 'Rapport').map((x) => x.lijst))");
+    controle('lijstscherm: de +-knop heet Actie toevoegen (1 dec)', d.getElementById('mapPlus').getAttribute('aria-label') === 'Actie toevoegen');
     controle('Enter: in deze lijst, vak leeg, de regel licht op', rap === '["l1111"]' && v.value === '' && !!d.querySelector('#lijstItems .zoekrij.oplicht'), rap);
     d.querySelector('#lijstItems .zoekrij[data-id="n1111"] .tekstknop').click(); await slaap(40);
     controle('tik: naar Lijsten, de regel licht op', !d.getElementById('scherm-doen').hidden && !!d.querySelector('#doenLijst .actierij.oplicht[data-id="n1111"]'));
@@ -2745,12 +2746,19 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'lijst').click(); await slaap(30);
     controle('Lijst: in Huis (niet in de gekozen map), vak leeg, de lijst licht op', w.eval("Array.from(modelVan('" + huis + "').lijsten.values()).map((l) => l.naam).join()") === 'Tuin,Klussen,Schuur' && !w.eval("Array.from(modelVan('" + werk + "').lijsten.values()).length") && v.value === '' && !!d.querySelector('#mapScherm .maprij.oplicht'));
     await typ('Lamp vervangen');
-    v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
+    [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'actie').click(); await slaap(30);
     const lamp = w.eval("JSON.stringify(Array.from(modelVan('" + huis + "').items.values()).filter((x) => x.naam === 'Lamp vervangen').map((x) => [x.soort || 'actie', x.lijst]))");
-    controle('Enter: actie in Huis, in de actieve lijst van Huis; het vak is leeg (30 nov), de lijsten staan er, Tuin licht op', lamp === '[["actie","l1111"]]' && v.value === '' && /Tuin/.test(lijsten()) && d.querySelector('#mapScherm .maprij.oplicht') && d.querySelector('#mapScherm .maprij.oplicht').dataset.id === 'l1111', lamp);
-    await typ('Lamp vervangen');
+    controle('+ Actie: in Huis, in de actieve lijst van Huis; het vak is leeg (30 nov), de lijsten staan er, Tuin licht op', lamp === '[["actie","l1111"]]' && v.value === '' && /Tuin/.test(lijsten()) && d.querySelector('#mapScherm .maprij.oplicht') && d.querySelector('#mapScherm .maprij.oplicht').dataset.id === 'l1111', lamp);
+    const lijstNamen = () => w.eval("Array.from(modelVan('" + huis + "').lijsten.values()).map((l) => l.naam).join()");
+    controle('mapscherm: de +-knop heet Lijst toevoegen (1 dec)', d.getElementById('mapPlus').getAttribute('aria-label') === 'Lijst toevoegen');
+    await typ('Gereedschap');
+    v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
+    const gid = w.eval("(Array.from(modelVan('" + huis + "').lijsten.values()).find((l) => l.naam === 'Gereedschap') || {}).id");
+    controle('mapscherm, Enter: een lijst (de bovenste keuze, 1 dec), geen actie; vak leeg, de lijst licht op', /Gereedschap$/.test(lijstNamen()) && !w.eval("Array.from(modelVan('" + huis + "').items.values()).some((x) => x.naam === 'Gereedschap')")
+      && v.value === '' && !!d.querySelector('#mapScherm .maprij.oplicht[data-id="' + gid + '"]'), lijstNamen());
+    await typ('gereedschap');
     d.getElementById('mapPlus').click(); await slaap(30);
-    controle('nog eens dezelfde naam en +: geen tweede, vak leeg', w.eval("Array.from(modelVan('" + huis + "').items.values()).filter((x) => x.naam === 'Lamp vervangen').length") === 1 && v.value === '');
+    controle('mapscherm, + met een bestaande lijstnaam: geen tweede lijst, die lijst licht op, vak leeg', (lijstNamen().match(/Gereedschap/gi) || []).length === 1 && v.value === '' && !!d.querySelector('#mapScherm .maprij.oplicht[data-id="' + gid + '"]'), lijstNamen());
     await typ('Maten');
     [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'notitie').click(); await slaap(30);
     controle('notitie: in Huis', w.eval("Array.from(modelVan('" + huis + "').items.values()).some((x) => x.naam === 'Maten' && x.soort === 'notitie')"));
@@ -2758,7 +2766,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("delete actieveLijsten['" + huis + "']");
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'n7777', velden: { naam: 'Aantekening', soort: 'notitie' } }, { actie: 'nieuw', soort: 'item', id: 'a7777', velden: { naam: 'Afvoer' } }, { actie: 'nieuw', soort: 'item', id: 'w7777', velden: { naam: 'Weesje', lijst: 'l9999' } }], '" + huis + "'))");
     await typ('Zolder opruimen');
-    v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
+    [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'actie').click(); await slaap(30);
     const los = () => [...d.querySelectorAll('#mapLos .zoekrij .nm')].map((x) => x.textContent).join();
     const blokken = () => [...d.querySelectorAll('#mapScherm .mapinhoud > section')].map((x) => x.id || 'lijsten').join();
     controle('zonder actieve lijst: Lijst? gaat open, bovenaan, grijs; de nieuwe regel licht op; vak leeg', blokken() === 'mapLos,lijsten' && !!d.querySelector('#mapLos .kopbalk.zonderlijst') && /Zolder opruimen/.test(los())

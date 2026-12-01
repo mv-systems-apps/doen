@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nwjZ4okyjze64EMtcdkEoIBJoUIWpI7hVc6ewdkHWR0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XbJoH+oNxN9XW+fkrj0gzkERlUgX24yaURGdkVHWBlo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -615,7 +615,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-009</div>
   </section>
 </main>
 
@@ -5089,7 +5089,8 @@ function mapSluiten() {
 }
 function mapBalk(wat) {
   const v = $('mapTekst'); v.placeholder = wat; v.setAttribute('aria-label', wat + ' zoeken of toevoegen');
-  $('mapPlus').setAttribute('aria-label', wat === 'Map' ? 'Map toevoegen' : 'Toevoegen');
+  /* Wat + en Enter maken (1 dec): in Mappen een map, in het mapscherm een lijst, in een lijst een actie. */
+  $('mapPlus').setAttribute('aria-label', wat === 'Map' ? 'Map toevoegen' : cs.lijst ? 'Actie toevoegen' : 'Lijst toevoegen');
 }
 function tekenMapScherm() {
   if (!cs.id) return;
@@ -5253,9 +5254,11 @@ function mapHier(soort) {
 }
 function mapVakTekenen() { if (cs.id) { cs.max = PER; tekenMapScherm(); } else tekenMappen(); }
 $('mapTekst').addEventListener('input', mapVakTekenen);
-/* Enter en + in het mapscherm: een actie (de keuzes lijst/notitie staan in het lijstje boven de balk). */
-$('mapTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (cs.id) mapHier('actie'); else mapToevoegen(); } });
-$('mapPlus').addEventListener('click', () => { if (cs.id) mapHier('actie'); else mapToevoegen(); });
+/* Enter en + (1 dec): de bovenste keuze uit het lijstje boven de balk: in het mapscherm een lijst (bestaat hij al,
+   dan licht hij op), in een lijst een actie. */
+const mapPlusDoen = () => { if (cs.id) mapHier(cs.lijst ? 'actie' : 'lijst'); else mapToevoegen(); };
+$('mapTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); mapPlusDoen(); } });
+$('mapPlus').addEventListener('click', mapPlusDoen);
 for (const ev of ['pointerdown', 'mousedown']) $('mapPlus').addEventListener(ev, (e) => { if (cs.id && document.activeElement === $('mapTekst')) e.preventDefault(); });
 plusKeuze('mapTekst', () => (cs.id && modelVan(cs.id) ? (cs.lijst ? ['actie', 'notitie'] : ['lijst', 'actie', 'notitie']) : []), (nn, k) => {
   const m = modelVan(cs.id);
