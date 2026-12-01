@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CtjgD1mR+IdtwzKmToLsq0g5BZTtldEILjJXZ5L24Q8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Grs5kqATAUwVKyvVOiCr/uUu/waNiHdfdX3KahrEQXA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -666,7 +666,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-030</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-031</div>
   </section>
 </main>
 
@@ -5767,7 +5767,8 @@ const DOEN_PAD = {
   ooit: () => KAL + '<path d="M3 3l18 18"></path>',
   herhaal: () => '<path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path>',
   /* Voor Kw. in het bewerkscherm: het huidige kwartaal als kwart van de klok (K1 12–3 uur … K4 9–12). */
-  kwartaal: (k) => '<circle cx="12" cy="12" r="8.5"></circle><path d="' + KWART[Math.floor(new Date().getMonth() / 3)] + '" fill="' + k + '"></path>'
+  /* q (1 dec): het kwartaal (1–4) dat het icoon toont; zonder: het huidige. */
+  kwartaal: (k, q) => '<circle cx="12" cy="12" r="8.5"></circle><path d="' + KWART[q ? q - 1 : Math.floor(new Date().getMonth() / 3)] + '" fill="' + k + '"></path>'
 };
 const DOEN_LANG = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhalend', alles: 'Alles' };
 /* De tweede regel van een actie (gedaan, of datum en herhaling); ook in het mapscherm en het lijstscherm (30 nov). */
@@ -7080,7 +7081,9 @@ function tekenWanneer() {
     const naam = { dag: 'Vandaag', week: 'Deze week', maand: 'Deze maand', kwartaal: 'Dit kwartaal', jaar: 'Dit jaar' }[soort];
     /* Het icoon van de gekozen periode (1 dec), grijs zoals de iconen in de andere velden. */
     const segNaam = { dag: 'Dag', week: 'Week', maand: 'Maand', kwartaal: 'Kw.', jaar: 'Jaar' }[soort];
-    bl.innerHTML = '<button class="naarnu" type="button" id="wanneerNu">' + svgIcoon(SEG[segNaam].pad('#5A6472'), '#5A6472', 22) + '</button><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
+    /* Kwartaal (1 dec): het kwadrant van het gekozen kwartaal (K1 rechtsboven). */
+    const ic = soort === 'kwartaal' ? DOEN_PAD.kwartaal('#5A6472', +bd.datum.slice(6)) : SEG[segNaam].pad('#5A6472');
+    bl.innerHTML = '<button class="naarnu" type="button" id="wanneerNu">' + svgIcoon(ic, '#5A6472', 22) + '</button><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
     if (soort !== 'dag' && soort !== 'week') { const sp = bl.querySelector('span:not(.vakic)'); sp.classList.add('pas'); pasTreden(sp, (x) => { metPijl(sp, x); }, wanneerTreden(bd.datum, vandaag)); }
     if (soort === 'dag' || soort === 'week') {
       /* Verder weg in één keer: de kalender van de telefoon (bij een week: een dag in die week). */

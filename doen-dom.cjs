@@ -1038,6 +1038,13 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       const lw = lees('ls001'), lm = lees('ls002');
       controle('leesvenster: de datum voluit, maanden niet afgekort (1 dec)', /^volgende week \(\d+–\d+ [a-z]{4,}\)$|^volgende week \(\d+ [a-z]{4,} – \d+ [a-z]{4,}\)$/.test(lw) && lm === 'januari ' + (j + 1), lw + ' / ' + lm);
     }
+    {
+      /* Kwartaal (1 dec): het kalendericoon in het datumveld toont het kwadrant van het gekozen kwartaal. */
+      const j = new Date().getFullYear() + 1, kw = (q) => { wW.eval("bd.datum = '" + j + "-K" + q + "'; tekenWanneer()"); const p = dW.querySelector('#wanneerNu path[fill]'); return p ? p.getAttribute('d') : ''; };
+      const terug = wW.eval('bd.datum'), k1 = kw(1), k3 = kw(3);
+      wW.eval("bd.datum = '" + terug + "'; tekenWanneer()");
+      controle('datumveld, kwartaal: het icoon volgt het gekozen kwartaal (K1 rechtsboven, K3 linksonder)', k1 === wW.eval('KWART[0]') && k3 === wW.eval('KWART[2]'), k1 + ' / ' + k3);
+    }
     controle('lijstregel volgende week: "wk (7–13 dec)" met de eigen pijl, geen teken → (1 dec)', wW.eval("(() => { const s = document.createElement('span'); dagIn(s, '', periodeRegel('" + volgende + "', datumTekst(new Date()))); return /^wk \\(\\d/.test(s.textContent) && s.querySelectorAll('svg.pijl').length === 1 && s.querySelector('svg.pijl').getAttribute('aria-label') === 'volgende'; })()"));
     const inp = dW.querySelector('#wanneerBlader input[type="date"]');
     const verder = wW.eval("verschuif(datumTekst(new Date()), 21, 'dag')");
