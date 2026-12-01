@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7f3xBVD7iVOE1Hfyfc7f54j+SEVhQTmNgdxwOlATpIo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eamHNnN2k+kaL6RP4YAmFo3XpFSHOtRfcszLk+2dAh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -158,6 +158,8 @@
   .actierij:first-child{border-top:0}
   .actierij .tekst{flex:1;min-width:0;min-height:44px;border:0;background:transparent;padding:4px 0;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--tekst)}
   .actierij .nm{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+  /* De naam op één regel met "…" (1 dec, avond); helemaal in het leesvenster (naar links vegen). Archief niet (.logrij). */
+  .actierij .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
   .actierij .wanneer.laat{color:#A84A0A}
   .actierij.gedaan .nm{text-decoration:line-through;color:#6B7482}
@@ -705,7 +707,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-043</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-044</div>
   </section>
 </main>
 
@@ -5059,13 +5061,7 @@ function notitiePaneel(a, inhoud) {
   k.setAttribute('aria-label', 'Notitie bij ' + a.naam);
   k.innerHTML = '<div class="paneel"><div class="kop"><h3></h3><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div></div>';
   k.querySelector('h3').textContent = a.naam;
-  /* Lange naam: twee regels met "…"; een tik toont hem helemaal (30 nov, zoals de koppen van de schermen). */
-  { const h = k.querySelector('h3'), kop = k.querySelector('.kop'); h.classList.add('kort'); h.setAttribute('role', 'button'); h.tabIndex = 0;
-    const zet = (v) => { kop.classList.toggle('vol', v); h.setAttribute('aria-expanded', String(v)); h.setAttribute('aria-label', a.naam + (v ? ', naam inkorten' : ', hele naam tonen')); };
-    zet(false);
-    const wissel = () => zet(!kop.classList.contains('vol'));
-    h.addEventListener('click', wissel);
-    h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(); } }); }
+  /* De naam altijd helemaal (1 dec, avond): in de lijsten staat hij op één regel, hier compleet. */
   k.querySelector('.paneel').appendChild(inhoud);
   k.querySelector('.kruis').addEventListener('click', sluitKeuze);
   /* De klik die na het loslaten nog op het scherm valt, sluit het paneel niet meteen weer. */

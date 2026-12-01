@@ -360,6 +360,14 @@ async def main():
           const b = svg('iv004'), e = svg('iv005'), rij = document.querySelector('#doenLijst .actierij[data-id="iv005"]').getBoundingClientRect();
           const uit = [b.length, Math.round(b[0].width), Math.round(b[1].top - b[0].bottom), Math.round(b[0].left) === Math.round(b[1].left), Math.abs((e[0].top + e[0].bottom) / 2 - (rij.top + rij.bottom) / 2) <= 1].join(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
         check('punaise en ster: 20 px onder elkaar met 2 px ertussen; één alleen in het midden', r == '2,20,2,true,true', r)
+        # Naam op één regel in de lijst, helemaal in het leesvenster (1 dec, avond).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001'); const lang = 'Een hele lange naam van een actie die nooit op één regel van een telefoon past';
+          pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv006', velden: { naam: lang, lijst: 'lv001' } });
+          const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
+          const rij = document.querySelector('#doenLijst .actierij[data-id="iv006"]'), nm = rij.querySelector('.nm'), een = Math.round(nm.getBoundingClientRect().height) <= 27 && nm.scrollWidth > nm.clientWidth;
+          veegActies(rij).links(); await w(); const h = document.querySelector('#keuze .kop h3'); const vol = h.textContent === lang && h.scrollHeight <= h.clientHeight + 1 && !h.classList.contains('kort') && Math.round(h.getBoundingClientRect().height) > 50;
+          sluitKeuze(); gekozen = oud; afgeleid(); tekenDoen(); return een + ',' + vol; }''')
+        check('naam: in de lijst één regel met …, in het leesvenster helemaal', r == 'true,true', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));
