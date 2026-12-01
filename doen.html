@@ -314,8 +314,10 @@
   .filter .n{font-weight:400}
   .filter{flex:1;height:46px;border:0;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
   /* Tijdens zoeken (1 dec, avond): klein, over de hele breedte verdeeld, icoon met aantal (zoals Archief). */
-  #doenFilters.mini{justify-content:space-between}
-  #doenFilters.mini .filter{flex:0 0 auto;height:36px;min-width:44px;flex-direction:row;gap:4px;padding:0 8px;font-size:16px;border-radius:var(--r)}
+  /* Vijf gelijke vakken (1 dec, avond: de breedte volgde het aantal); het icoon links, het aantal midden in de rest. */
+  #doenFilters.mini .filter{flex:1 1 0;min-width:0;height:36px;flex-direction:row;justify-content:flex-start;gap:0;padding:0 0 0 8px;font-size:16px;border-radius:var(--r)}
+  #doenFilters.mini .filter svg{flex-shrink:0}
+  #doenFilters.mini .filter .n{flex:1;min-width:0;text-align:center}
   /* Kopbalk boven een lijst: lichtgrijsblauw, titel in het accent, rechts het aantal (en
      eventueel een pijltje om in te klappen). Elke lijst in de app ziet er zo uit. */
   /* Per telefoon (niet in doen.json): een klein grijs telefoontje, rechts in de kop of achter het label. */
@@ -692,7 +694,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-03E</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-03F</div>
   </section>
 </main>
 
