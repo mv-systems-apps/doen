@@ -3,6 +3,8 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("pijl als teken", "  if (s.indexOf('→') === -1) { el.textContent = s; return; }", "  { el.textContent = s; return; }"),
+ ("pijl alleen in de lijst", "pasTreden(lt, (x) => { metPijl(lt, x); }", "pasTreden(lt, (x) => { lt.textContent = x; }"),
  ("van blijft", "  if (notitie && huidig && huidig.van) h.push(", "  if (false) h.push("),
  ("klaar blijft", "  if (notitie && huidig && huidig.klaar) h.push(", "  if (false) h.push("),
  ("datum blijft bij notitie", "datum: notitie ? '' : bd.datum,", "datum: bd.datum,"),

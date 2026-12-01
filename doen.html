@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/hWMEnFnSmOs4DOldoYbSad7s2B105cB2x/0HkEKiAU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-94gaxDD4vC5hU0tuKnRoHFnWXNMDhdrEN7C9o2Fi5qc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -317,6 +317,7 @@
   .item .naam{display:block;font-size:20px;line-height:1.25;overflow-wrap:anywhere;padding:4px 0}
   /* Tags in een notitie: gewone tekst, niet vet. */
   .notitie .tag{font-weight:400}
+  .pijl{width:.7em;height:.7em;vertical-align:-.05em;margin:0 .06em;flex-shrink:0}
   .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .notitie .tag.tik{cursor:pointer;padding:6px 0;margin:-6px 0}
   .notitie .ntekst,.notitie .ntags,.notitie .nlink{display:block}
@@ -601,9 +602,9 @@
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="laptopLabel">Laptopmodus</span><button class="schakel" id="swLaptop" type="button" role="switch" aria-labelledby="laptopLabel"></button></div>
         <div class="rij"><span class="label" id="compactLabel">Compacte modus</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
-        <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
     <div class="blok">
@@ -642,7 +643,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-018</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-019</div>
   </section>
 </main>
 
@@ -4122,6 +4123,19 @@ function periodeRegel(d, vandaag, lang) {
   const haak = gewoon.slice(gewoon.indexOf(' ('));
   return w ? { lang: w + haak, kort: w } : { lang: gewoon, kort: gewoon.slice(0, gewoon.indexOf(' (')) };
 }
+/* De pijl van volgende week (1 dec): een eigen, korte en dikke pijl in plaats van het teken →, overal even
+   groot (0,7 keer de letter) en in de kleur van de tekst. De tekst zelf gaat als textContent. */
+let pijlVoorbeeld = null;
+function metPijl(el, s) {
+  if (s.indexOf('→') === -1) { el.textContent = s; return; }
+  if (!pijlVoorbeeld) {
+    const t = document.createElement('template');
+    t.innerHTML = '<svg class="pijl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="volgende"><path d="M5 12h12M12 6l6 6-6 6"></path></svg>';
+    pijlVoorbeeld = t.content.firstChild;
+  }
+  el.textContent = '';
+  s.split('→').forEach((x, i) => { if (i) el.appendChild(pijlVoorbeeld.cloneNode(true)); if (x) el.appendChild(document.createTextNode(x)); });
+}
 function dagTekst(datum, gewoon, langeMaand) {
   const w = relDag(datum);
   if (!w) return { lang: gewoon, kort: gewoon };
@@ -4199,7 +4213,7 @@ function weekTreden(d, kort) {
   return t.filter((x, i) => t.indexOf(x) === i);
 }
 function dagIn(el, voor, t, na) {
-  const zet = (x) => { el.textContent = voor + x + (na || ''); };
+  const zet = (x) => { metPijl(el, voor + x + (na || '')); };
   zet(t.lang);
   if (t.kort !== t.lang) pasOf(el, () => zet(t.kort), () => zet(t.lang));
 }
@@ -6652,7 +6666,7 @@ function actieVol(a) {
   const vandaag = datumTekst(new Date());
   if (a.soort === 'notitie') { /* geen datum */ }
   else if (!a.open) nregel(vol, KALENDER, 'afgerond ' + dagTekst(a.klaar, periodeTekst(a.klaar.slice(0, 10), vandaag, true), true).lang, 'grijs');
-  else if (a.datum) nregel(vol, KALENDER, wanneerTreden(a.datum, vandaag)[0], 'grijs');
+  else if (a.datum) { const dt = document.createElement('span'); metPijl(dt, wanneerTreden(a.datum, vandaag)[0]); nregel(vol, KALENDER, dt, 'grijs'); }
   else nregel(vol, KALENDER, 'geen datum', 'grijs');
   if (a.herhaal) nregel(vol, '<span class="hic">' + HERHAAL_IC + '</span>', herhaalTekst(a.datum, a.herhaal, a.maanddag), 'grijs');
   return vol;
@@ -6723,12 +6737,12 @@ function tekenWanneer() {
     /* Het icoon van de gekozen periode (1 dec), grijs zoals de iconen in de andere velden. */
     const segNaam = { dag: 'Dag', week: 'Week', maand: 'Maand', kwartaal: 'Kw.', jaar: 'Jaar' }[soort];
     bl.innerHTML = '<button class="naarnu" type="button" id="wanneerNu">' + svgIcoon(SEG[segNaam].pad('#5A6472'), '#5A6472', 22) + '</button><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
-    if (soort !== 'dag' && soort !== 'week') { const sp = bl.querySelector('span:not(.vakic)'); sp.classList.add('pas'); pasTreden(sp, (x) => { sp.textContent = x; }, wanneerTreden(bd.datum, vandaag)); }
+    if (soort !== 'dag' && soort !== 'week') { const sp = bl.querySelector('span:not(.vakic)'); sp.classList.add('pas'); pasTreden(sp, (x) => { metPijl(sp, x); }, wanneerTreden(bd.datum, vandaag)); }
     if (soort === 'dag' || soort === 'week') {
       /* Verder weg in één keer: de kalender van de telefoon (bij een week: een dag in die week). */
       const lab = document.createElement('label');
       const lt = document.createElement('span'); lt.className = 'pas'; lab.appendChild(lt);
-      pasTreden(lt, (x) => { lt.textContent = x; }, wanneerTreden(bd.datum, vandaag));
+      pasTreden(lt, (x) => { metPijl(lt, x); }, wanneerTreden(bd.datum, vandaag));
       const inp = document.createElement('input');
       inp.type = 'date'; inp.value = soort === 'week' ? periodeGrenzen(bd.datum).begin : bd.datum;
       inp.setAttribute('aria-label', soort === 'week' ? 'Week kiezen' : 'Datum kiezen');

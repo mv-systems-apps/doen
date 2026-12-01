@@ -847,7 +847,9 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('Week: herhalen alleen Wk; de rest grijs (1 dec)', [...dW.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd-,Kw.-,½ jr-,Jr-');
     dW.getElementById('herhaalAan').click(); await slaap(10);
     dW.querySelector('#wanneerBlader [aria-label="Later"]').click(); await slaap(10);
-    controle('Later: volgende week ("wk→ 7–13 dec", 1 dec); het kalendericoon springt terug', /^wk\u2192 \d/.test(label()) && !dW.getElementById('wanneerNu').disabled, label());
+    const pijlIn = (el) => !!el && el.querySelectorAll('svg.pijl').length === 1 && el.textContent.indexOf('\u2192') === -1;
+    controle('Later: volgende week ("wk 7–13 dec" met een eigen pijl als icoon, 1 dec); het kalendericoon springt terug', /^wk \d/.test(label()) && pijlIn(dW.querySelector('#wanneerBlader label .pas')) && !dW.getElementById('wanneerNu').disabled, label());
+    controle('lijstregel volgende week: "wk (7–13 dec)" met de eigen pijl, geen teken → (1 dec)', wW.eval("(() => { const s = document.createElement('span'); dagIn(s, '', periodeRegel('" + volgende + "', datumTekst(new Date()))); return /^wk \\(\\d/.test(s.textContent) && s.querySelectorAll('svg.pijl').length === 1 && s.querySelector('svg.pijl').getAttribute('aria-label') === 'volgende'; })()"));
     const inp = dW.querySelector('#wanneerBlader input[type="date"]');
     const verder = wW.eval("verschuif(datumTekst(new Date()), 21, 'dag')");
     inp.value = verder; inp.dispatchEvent(new wW.Event('change')); await slaap(10);
@@ -2450,6 +2452,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     await (async () => { const w0 = await start(od, null, idb); await rust(1500); await w0.eval("kvSet('compact', '1')"); w0.close(); })();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     controle('compacte modus: een bewaarde keuze geldt (per apparaat), de schakelaar staat aan', d.body.classList.contains('compact') && d.getElementById('swCompact').getAttribute('aria-checked') === 'true');
+    controle('instellingen: Volgende week vanaf staat boven Laptopmodus (1 dec)', !!(d.getElementById('volgendeWeek').compareDocumentPosition(d.getElementById('swLaptop')) & 4));
     d.getElementById('swCompact').click(); await slaap(20);
     controle('compact uit: weg van de body, bewaard', !d.body.classList.contains('compact') && (await w.eval("kvGet('compact')")) === '');
     w.eval("actieOpenen(acties[0].id); tekenLijstVeld()"); await slaap(30);
