@@ -119,6 +119,7 @@
   /* Tussen de kaarten 12 px, op Lijsten en Mappen gelijk (30 nov: in Mappen plakten ze aan elkaar). */
   #doenLijst,#mapLijst,.mapinhoud{display:flex;flex-direction:column;gap:12px}
   .mapinhoud{padding-top:12px} /* 1 dec: niet tegen de kop (of de notitie eronder) aan, net als in Gedaan */
+  #mapScherm .wdkop:has(h2.metsub) + .mapinhoud{padding-top:4px} /* een kop met twee regels (lijstscherm) oogt al ruim */
   h2.klapkop{margin:0;font:inherit}
   #actieScherm{display:flex;flex-direction:column;gap:12px}
   #actieScherm .wdkop{padding:0 6px 0 8px}
@@ -343,7 +344,9 @@
   .kopbalk .alleskl,.kopbalk .kopicoon{width:36px;height:36px;background:rgba(51,78,104,.10)}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
   /* Mappen (29 nov): het bolletje is de knop om te kiezen (44 x 44); de rest van de regel opent het mapscherm. */
-  .maprij .mapknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;margin:-4px 0 -4px -6px;background:#EEF1F5;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
+  /* 1 dec: alleen het icoon (geen grijs vlak); bij het indrukken even lichtgrijs, zodat je ziet dat het een knop is. */
+  .maprij .mapknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;margin:-4px 0 -4px -6px;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
+  .maprij .mapknop:active{background:#EEF1F5}
   .maprij .naar{flex-shrink:0;display:flex;align-items:center}
   .logrij.metnotitie{flex-direction:column;align-items:flex-start;gap:2px}
   .wdkop .logfilter{margin-left:auto;margin-right:8px;display:flex;align-items:center}
@@ -639,7 +642,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-017</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-018</div>
   </section>
 </main>
 

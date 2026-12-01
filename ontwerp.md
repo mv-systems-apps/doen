@@ -618,5 +618,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     lijn (niet doorzichtig: hij blijft staan en de velden schuiven eronder door).
 12ai. **1 dec (versie 1352951-017):** alle koppen (map, lijst, Gedaan, bewerken) in de kleur van de app, zonder lijn; de
     notitie onder de kop van een map zonder wit vlak.
+12aj. **1 dec (versie 1352951-018):** Mappen: het mapicoon zonder grijs vlak (bij indrukken even lichtgrijs). Lijstscherm:
+    4 px onder de kop met twee regels.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

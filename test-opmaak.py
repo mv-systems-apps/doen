@@ -395,6 +395,10 @@ async def main():
           pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Tuin' } }); afgeleid(); toonScherm('mappen'); mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 50));
           const k = document.querySelector('#mapScherm .wdkop').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect(); const r = Math.round(e.top - k.bottom); mapSluiten(); toonScherm('doen'); return r; }''')
         check('mapscherm: 12 px tussen de kop en het eerste blok (1 dec)', r == 12, r)
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); toonScherm('mappen'); mapOpenen('cm001'); lijstOpenen('lm001'); await w();
+          const k = document.querySelector('#mapScherm .wdkop').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect(); const g = Math.round(e.top - k.bottom);
+          lijstSluiten(); mapSluiten(); await w(); const knop = document.querySelector('#mapLijst .maprij .mapknop'); const bg = knop ? getComputedStyle(knop).backgroundColor : 'geen'; toonScherm('doen'); return g + '|' + bg; }''')
+        check('lijstscherm: 4 px onder de kop met twee regels; Mappen: het mapicoon zonder grijs vlak (1 dec)', r == '4|rgba(0, 0, 0, 0)', r)
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)), achter = getComputedStyle(document.body).backgroundColor, uit = [];
           const kop = (s) => { const k = getComputedStyle(document.querySelector(s + ' .wdkop')); return (k.backgroundColor === achter) + '/' + k.borderBottomWidth; };
           handelen([{ actie: 'nieuw', soort: 'map', id: 'ck001', velden: { naam: 'Kop', notitie: 'Een notitie' } }]); const m = leegModel(); m.map = { naam: 'Kop' }; modellen.set('ck001', m); kopieen.set('ck001', { formaat: FORMAAT, tekst: '{}', eTag: '' });
