@@ -700,5 +700,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12bj. **1 dec (versie 1352951-033):** vegen naast de regels op Lijsten gaat eerst langs de filters (naar links: Alles, Nu,
     Later, Ooit, Herhaal), pas voorbij het laatste of eerste naar het andere tabblad. Op de tabbalk en tijdens zoeken: meteen
     het tabblad.
+12bk. **1 dec (versie 1352951-034):** venster Map bewerken zoals het bewerkscherm van een actie: geen labels boven Naam en
+    Notitie (wel voor de schermlezer), het notitie-icoon in het veld, de notitieknoppen in de kop (44 px, als het kruisje);
+    Kleur houdt zijn label. Lijst bewerken: geen label boven Naam.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

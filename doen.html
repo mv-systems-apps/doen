@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9L60D3FIbZjR6TGJHHUKMA9wKDtQ4OFshOg81SFXsbQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Qww465h1AloA3iMn3TAEO/D0mShJhivDCXby31Dr94g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -49,7 +49,11 @@
   .metic > button.vakic{pointer-events:auto;left:1px;top:2px;width:44px;height:44px;border:0;padding:0;background:transparent;align-items:center;justify-content:center;cursor:pointer}
   .metic > button.vakic:disabled{cursor:default}
   .metic > button.vakic:not(:disabled) svg{stroke:var(--accent)}
-  #actieScherm .metic > textarea,#actieScherm .metic > input,.bewerk .metic > input{padding-left:44px}
+  #actieScherm .metic > textarea,#actieScherm .metic > input,.bewerk .metic > input,.bewerk .metic > textarea{padding-left:44px}
+  /* Notitieknoppen in de kop van een venster (1 dec, map bewerken): even groot als de andere knoppen daar, na de titel. */
+  #keuze .kop .notknoppen{display:flex;gap:4px;margin:0 auto 0 8px;align-self:center}
+  #keuze .kop .notknop{width:44px;height:44px;margin:0}
+  #keuze .kop .notknop svg{width:22px;height:22px}
   .kiesveld .lijstplek{display:flex;flex-shrink:0}
   /* Compacte modus (per apparaat): geen labels bij Notitie, Link, Lijst en Map; de iconen zeggen het. */
   body.laptop .doenfilters .filter{height:46px;flex-direction:row;gap:8px}
@@ -668,7 +672,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-033</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-034</div>
   </section>
 </main>
 
@@ -5580,8 +5584,10 @@ function mapBewerken(id) {
   ster.addEventListener('click', () => { favorietWisselen(id); sterZet(); });
   k.querySelector('.kop').insertBefore(ster, k.querySelector('.kruis'));
   k.querySelector('.opties').outerHTML = '<div class="bewerk">' +
-    '<div class="veld"><label for="mapNaam">Naam</label><input id="mapNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
-    '<div class="veld"><label for="mapNotitie">Notitie</label><textarea id="mapNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
+    /* 1 dec: zoals het bewerkscherm van een actie: geen labels boven de velden (de schermlezer hoort ze), het notitie-icoon
+       in het veld, de notitieknoppen in de kop. Kleur houdt zijn label (daar is geen veld). */
+    '<div class="veld"><label for="mapNaam" class="vh">Naam</label><input id="mapNaam" type="text" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
+    '<div class="veld"><label for="mapNotitie" class="vh">Notitie</label><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="mapNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
     '<div class="veld"><span class="label2" id="mapKleurLabel" style="font-weight:600;color:var(--accent)">Kleur</span><div class="kleuren" id="mapKleur" role="radiogroup" aria-labelledby="mapKleurLabel"></div></div>' +
     /* Link (1 dec): zoals in het bewerkscherm van een actie: geen label erboven, het linkicoon in het veld opent de link. */
     '<div class="veld"><label for="mapLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="mapLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><input id="mapLink" type="text" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
@@ -5602,7 +5608,7 @@ function mapBewerken(id) {
   const naamEl = k.querySelector('#mapNaam'), notEl = k.querySelector('#mapNotitie'), linkEl = k.querySelector('#mapLink');
   naamEl.value = st.naam; notEl.value = st.notitie; linkEl.value = st.link;
   linkKnop(k.querySelector('#mapLinkOpen'), linkEl);
-  notitieKnoppen(notEl);
+  notitieKnoppen(notEl, k.querySelector('.kop h3, .kop h2'));
   /* Groeit mee over meerdere regels (zoals het paneel in thuis). */
   const hoog = () => { notEl.style.height = 'auto'; notEl.style.height = notEl.scrollHeight + 4 + 'px'; };
   notEl.addEventListener('input', hoog);
@@ -6110,7 +6116,7 @@ function lijstBewerken(id, b) {
   if (!l) return;
   sluitKeuze();
   const k = keuzePaneel('Lijst');
-  k.querySelector('.opties').outerHTML = '<div class="bewerk"><div class="veld"><label for="lijstNaam">Naam</label><input id="lijstNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div></div>' +
+  k.querySelector('.opties').outerHTML = '<div class="bewerk"><div class="veld"><label for="lijstNaam" class="vh">Naam</label><input id="lijstNaam" type="text" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div></div>' +
     '<div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" type="button" aria-label="Lijst verwijderen">' + PRULLENBAK + '</button><button class="knop" id="lijstOpslaan" type="button">Opslaan</button></div>';
   const inp = k.querySelector('#lijstNaam'); inp.value = l.naam;
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });

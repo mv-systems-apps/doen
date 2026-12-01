@@ -221,11 +221,12 @@ async def main():
           actieDicht(); gekozen = ''; modellen.delete('cx001'); afgeleid(); return res.join(); }''')
         check('Lijst-veld als de andere velden (hoogte, rand, hoek, letter, afstand tot het label); wisselknop zo groot als het kruisje (1 dec)', r == 'true,true,true,true,true,true', r)
         r = await pg.evaluate('''async () => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Opmaak' } }]); mapBewerken(id); await new Promise((x) => setTimeout(x, 50));
-          const kop = document.querySelector('#keuze .notkop'), naam = document.querySelector('#keuze label[for="mapNaam"]'), vak = document.getElementById('mapNotitie');
-          const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect();
-          const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height)];
+          const kn = [...document.querySelectorAll('#keuze .kop .notknop')].map((b) => b.getBoundingClientRect()), kr = document.querySelector('#keuze .kop .kruis').getBoundingClientRect();
+          const res = [kn.length === 3 && kn.every((x) => Math.round(x.height) === Math.round(kr.height) && Math.round(x.width) === Math.round(kr.width) && Math.round(x.top) === Math.round(kr.top)),
+            ['mapNaam', 'mapNotitie'].every((f) => document.querySelector('#keuze label[for="' + f + '"]').classList.contains('vh')), (() => { const m = document.querySelector('#mapNotitie').closest('.metic'); return !!m && !!m.querySelector('.vakic svg'); })(),
+            !!document.querySelector('#keuze .kop .notknoppen') && !document.querySelector('#keuze .notkop')];
           sluitKeuze(); return res.join(); }''')
-        check('notitieknoppen in het mappaneel: labelregel even hoog als Link, 4 px tot het veld', r == '0,4,30', r)
+        check('map bewerken (1 dec): de notitieknoppen in de kop, zo groot als het kruisje; geen labels boven Naam en Notitie; het notitie-icoon in het veld', r == 'true,true,true,true', r)
         # Notitieknoppen op de laptop (muis, geen aanraakscherm; 29 nov, als thuis 1352909-004): 24 px hoog, 8 px ruimte
         # tot het veld erboven, 6 px tot het notitieveld, de labelregel niet hoger.
         lctx2 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp2 = await lctx2.new_page()
