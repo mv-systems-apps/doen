@@ -1031,6 +1031,13 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       const wt = wW.eval("JSON.stringify(wanneerTreden('" + (j + 1) + "-01', datumTekst(new Date())))");
       controle('datumveld, maand: januari \'' + jj + ' → jan \'' + jj + ' → jan ' + jj + ' → jan', wt === JSON.stringify(["januari '" + jj, "jan '" + jj, 'jan ' + jj, 'jan']), wt);
     }
+    {
+      const vw = wW.eval("verschuif(weekVan(datumTekst(new Date())), 1, 'week')"), j = new Date().getFullYear();
+      wW.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'ls001', velden: { naam: 'Lezen week', datum: '" + vw + "' } }, { actie: 'nieuw', soort: 'item', id: 'ls002', velden: { naam: 'Lezen maand', datum: '" + (j + 1) + "-01' } }])"); await slaap(20);
+      const lees = (id) => { wW.eval("sluitKeuze(); actieLezen(acties.find((a) => a.id === '" + id + "'))"); const t = [...dW.querySelectorAll('#keuze .nregel.grijs')].map((x) => x.textContent).join('|'); wW.eval('sluitKeuze()'); return t; };
+      const lw = lees('ls001'), lm = lees('ls002');
+      controle('leesvenster: de datum voluit, maanden niet afgekort (1 dec)', /^volgende week \(\d+–\d+ [a-z]{4,}\)$|^volgende week \(\d+ [a-z]{4,} – \d+ [a-z]{4,}\)$/.test(lw) && lm === 'januari ' + (j + 1), lw + ' / ' + lm);
+    }
     controle('lijstregel volgende week: "wk (7–13 dec)" met de eigen pijl, geen teken → (1 dec)', wW.eval("(() => { const s = document.createElement('span'); dagIn(s, '', periodeRegel('" + volgende + "', datumTekst(new Date()))); return /^wk \\(\\d/.test(s.textContent) && s.querySelectorAll('svg.pijl').length === 1 && s.querySelector('svg.pijl').getAttribute('aria-label') === 'volgende'; })()"));
     const inp = dW.querySelector('#wanneerBlader input[type="date"]');
     const verder = wW.eval("verschuif(datumTekst(new Date()), 21, 'dag')");

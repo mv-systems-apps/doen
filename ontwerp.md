@@ -689,5 +689,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12be. **1 dec (versie 1352951-02D/02E):** de pijl van volgende week: aan beide kanten ongeveer 3 px. Sorteren op datum:
     het kalendertje los van de pijl. Archief: het filtericoon rechts in de kop is een knop (een tik: het filter hier uit, het
     icoon grijs; nog een tik: weer aan; bij openen aan). Filter Alles (niet gekozen) iets donkerder: #D3DCE6.
+12bf. **1 dec (versie 1352951-02F):** panelen (leesvenster, keuzes) op de laptop zo breed als de inhoud (612 px). Het
+    leesvenster toont de datum voluit ("volgende week (7–13 december)", "vr 18 december", "januari 2027").
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

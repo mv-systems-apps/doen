@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pjRN5OaEXHOKXAH81p17MzMYqmEUdWg0kSrrVWt31iU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CtjgD1mR+IdtwzKmToLsq0g5BZTtldEILjJXZ5L24Q8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -485,7 +485,7 @@
   #keuze .paneeltekst{margin:0;padding:4px 16px 6px;font-size:18px;color:var(--tekst)}
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
-  #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:640px;margin:0 auto;box-sizing:border-box}
+  #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* 1 dec: zo breed als de inhoud (640 min 2 × 14) */
   #keuze .kop{display:flex;align-items:center;gap:8px;padding:10px 16px 8px 16px}
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje (30 nov). */
   #keuze .bewerk{padding-top:4px}
@@ -665,7 +665,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-02E</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-02F</div>
   </section>
 </main>
 
@@ -7008,7 +7008,8 @@ function actieVol(a) {
   const vandaag = datumTekst(new Date());
   if (a.soort === 'notitie') { /* geen datum */ }
   else if (!a.open) nregel(vol, KALENDER, 'gedaan ' + dagTekst(a.klaar, periodeTekst(a.klaar.slice(0, 10), vandaag, true), true).lang, 'grijs');
-  else if (a.datum) { const dt = document.createElement('span'); metPijl(dt, wanneerTreden(a.datum, vandaag)[0]); nregel(vol, KALENDER, dt, 'grijs'); }
+  /* Voluit (1 dec): het leesvenster heeft de ruimte ("volgende week (7–13 december)", "vr 18 december", "januari 2027"). */
+  else if (a.datum) nregel(vol, KALENDER, periodeRegel(a.datum, vandaag, true).lang, 'grijs');
   else nregel(vol, KALENDER, 'geen datum', 'grijs');
   if (a.herhaal) nregel(vol, '<span class="hic">' + HERHAAL_IC + '</span>', herhaalTekst(a.datum, a.herhaal, a.maanddag), 'grijs');
   return vol;
