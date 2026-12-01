@@ -674,5 +674,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     map, in het lijstscherm in die lijst (de tags boven de balk komen uit dezelfde plek). ★ is één keuze per apparaat
     voor Lijsten en het map- en lijstscherm: alleen wat een ster heeft, lijsten zonder zo'n item vallen weg, de tellers
     volgen; de ster staat dan op de plek van het vergrootglas (in Mappen niet: daar zijn geen sterren).
+12ba. **1 dec (versie 1352951-029):** mapkleuren even diep en gedempt als leisteen (#334E68, blijft): kobalt #32548F,
+    paars #5D4389, framboos #8A3859, steenrood #8F4232, okergeel #815B22, groen #37674B, groenblauw #286367; wit erop
+    overal contrast minstens 6. Namen en bestand ongewijzigd.
+    Notitie onder de kop (map- en lijstscherm): 12 px tot de knoppen en 12 px tot het eerste blok (was 16 en 24).
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

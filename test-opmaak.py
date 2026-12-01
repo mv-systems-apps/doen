@@ -416,6 +416,11 @@ async def main():
           const k = document.querySelector('#mapScherm .wdkop').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect(); const g = Math.round(e.top - k.bottom);
           lijstSluiten(); mapSluiten(); await w(); const knop = document.querySelector('#mapLijst .maprij .mapknop'); const bg = knop ? getComputedStyle(knop).backgroundColor : 'geen'; toonScherm('doen'); return g + '|' + bg; }''')
         check('lijstscherm: 4 px onder de kop met twee regels; Mappen: het mapicoon zonder grijs vlak (1 dec)', r == '4|rgba(0, 0, 0, 0)', r)
+        # Notitie onder de kop van een map (1 dec): 12 px tot de knoppen erboven en 12 px tot het eerste blok.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); handelen([{ actie: 'zet', soort: 'map', id: 'cm001', veld: 'notitie', oud: '', nieuw: 'Een notitie' }]); afgeleid();
+          toonScherm('mappen'); mapOpenen('cm001'); await w(); const kn = [...document.querySelectorAll('#mapScherm .wdkop button')].pop().getBoundingClientRect(), t = document.querySelector('#mapScherm .kopnotitie .notitie').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect();
+          const g = Math.round(t.top - kn.bottom) + '|' + Math.round(e.top - t.bottom); mapSluiten(); toonScherm('doen'); return g; }''')
+        check('mapscherm: notitie 12 px onder de knoppen en 12 px boven het eerste blok (1 dec)', r == '12|12', r)
         # Lijst? in het mapscherm (1 dec): tussen icoon en tekst 8 px, zoals op Lijsten.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); const m = modelVan('cm001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'im001', velden: { naam: 'Los ding' } }); afgeleid();
           toonScherm('mappen'); mapOpenen('cm001'); await w(); const k = document.querySelector('#mapLos .kopbalk'); const g = k ? Math.round(k.querySelector('.kopnaam').getBoundingClientRect().left - k.querySelector('svg.lijstic').getBoundingClientRect().right) : 'geen';
