@@ -703,5 +703,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12bk. **1 dec (versie 1352951-034):** venster Map bewerken zoals het bewerkscherm van een actie: geen labels boven Naam en
     Notitie (wel voor de schermlezer), het notitie-icoon in het veld, de notitieknoppen in de kop (44 px, als het kruisje);
     Kleur houdt zijn label. Lijst bewerken: geen label boven Naam.
+12bl. **1 dec (versie 1352951-035):** vensters met velden (map, lijst): 12 px van de kop tot het eerste veld, tussen de
+    velden en tot de knoppen (was 24). Kleuren: alle acht op één rij, het eerste en laatste rondje gelijk met de randen van
+    de velden; tikvlak 44 px, rondje 36 px; de ring van de gekozen kleur binnen het tikvlak.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

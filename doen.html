@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Qww465h1AloA3iMn3TAEO/D0mShJhivDCXby31Dr94g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2kpGD1Xm8V0yCpaLa0CkrEmsde7H+QRbpLWM0swLz4k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -455,9 +455,13 @@
   .maprij.zonder .nm{color:var(--grijs)}
   .maprij.sleept{position:relative;z-index:2;box-shadow:0 4px 14px rgba(20,30,50,.25)}
   .greep{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  .kleuren{display:flex;flex-wrap:wrap;gap:12px;padding:4px 0}
-  .kleuren button{width:44px;height:44px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center}
-  .kleuren button[aria-checked="true"]{outline:3px solid var(--tekst);outline-offset:3px}
+  /* Kleuren (1 dec): alle acht op één rij, van de linker- tot de rechterrand van de velden; tikvlak 44 px, het rondje
+     36 px; de gekozen met een ring binnen het tikvlak (steekt niet uit). */
+  .kleuren{display:flex;justify-content:space-between;padding:4px 0}
+  .kleuren button{position:relative;width:44px;height:44px;margin:0 -4px;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  .kleuren button::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--k)}
+  .kleuren button svg{position:relative}
+  .kleuren button[aria-checked="true"]::before{inset:6px;box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px var(--tekst)}
   .kopbalk .volgorde{margin-right:-8px}
   .kopbalk .volgorde[aria-pressed="true"]{background:var(--accent)}
   /* Aan: witte rondjes op het accent (29 nov). */
@@ -495,7 +499,12 @@
   #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* 1 dec: zo breed als de inhoud (640 min 2 × 14) */
   #keuze .kop{display:flex;align-items:center;gap:8px;padding:10px 16px 8px 16px}
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje (30 nov). */
-  #keuze .bewerk{padding-top:4px}
+  /* Vensters met velden (1 dec): 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
+     bewerkscherm (de kop heeft er 8 onder, de knoppenrij 10 boven). */
+  #keuze .bewerk{padding-top:0}
+  #keuze .bewerk .veld{padding-top:6px;padding-bottom:6px}
+  #keuze .bewerk .veld:first-child{padding-top:4px}
+  #keuze .bewerk .veld:last-child{padding-bottom:2px}
   #keuze .veld{padding-left:16px;padding-right:16px}
   #keuze h3{flex:1;min-width:0;margin:0;font-size:18px;color:var(--accent)}
   /* Een titel met namen erin: de namen vet, de rest gewoon. */
@@ -672,7 +681,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-034</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-035</div>
   </section>
 </main>
 
@@ -5598,7 +5607,7 @@ function mapBewerken(id) {
     for (const sl of KLEUREN) {
       const b = document.createElement('button');
       b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(st.kleur === sl)); b.setAttribute('aria-label', KLEUR_NAAM[sl]);
-      b.style.background = KLEUR_HEX[sl];
+      b.style.setProperty('--k', KLEUR_HEX[sl]);
       if (st.kleur === sl) b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
       b.addEventListener('click', () => { st.kleur = sl; kleuren(); });
       kleurDoel.appendChild(b);
