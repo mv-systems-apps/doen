@@ -380,10 +380,18 @@ async def main():
         check('knoppen onderin, in de melding en in panelen hooguit 48 px (de zoekbalk); onderbalk 8 px boven en onder', r == '48,8px,8px,true,true,true', r)
         lctx3 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp3 = await lctx3.new_page()
         await lp3.goto(BASIS + 'doen.html'); await lp3.wait_for_timeout(600); await lp3.evaluate(DATA); await lp3.wait_for_timeout(100)
-        r = await lp3.evaluate('''() => { laptop = true; laptopToepassen(); toonScherm('doen'); const i = document.querySelector('#balk-doen .invoerbalk').getBoundingClientRect(), m = $('doenLijst').getBoundingClientRect(), wit = getComputedStyle($('balk-doen'), '::before');
-          return [wit.width, Math.round(i.left) === Math.round(m.left) && Math.round(i.right) === Math.round(m.right), getComputedStyle($('balk-doen')).backgroundColor].join(); }''')
+        r = await lp3.evaluate('''async () => { laptop = true; laptopToepassen(); toonScherm('doen'); const i = document.querySelector('#balk-doen .invoerbalk').getBoundingClientRect(), m = $('doenLijst').getBoundingClientRect();
+          const zoek = [Math.round(i.left) === Math.round(m.left) && Math.round(i.right) === Math.round(m.right), getComputedStyle($('balk-doen')).backgroundColor, getComputedStyle($('balk-doen'), '::before').display];
+          actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const wit = getComputedStyle($('balk-actie'), '::before'), k = document.querySelector('#balk-actie .bewerkknoppen').getBoundingClientRect();
+          const res = zoek.concat([wit.width, Math.round(k.width)]); actieDicht(); return res.join(); }''')
         await lctx3.close()
-        check('laptop: het witte vlak onderin zo breed als de lijsten (612 px) en precies erboven (1 dec)', r == '612px,true,rgba(0, 0, 0, 0)', r)
+        check('laptop: zoekbalk zo breed als de lijsten, zonder wit vlak; onderin het bewerkscherm een wit vlak van 612 px (1 dec)', r == 'true,rgba(0, 0, 0, 0),none,612px,612', r)
+        r = await pg.evaluate('''() => { toonScherm('doen'); const b = getComputedStyle($('balk-doen')); return [b.backgroundColor, b.borderTopWidth, b.boxShadow].join('|'); }''')
+        check('telefoon: geen wit vlak achter de zoekbalk (1 dec)', r == 'rgba(0, 0, 0, 0)|0px|none', r)
+        r = await pg.evaluate('''async () => { handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Ruim' } }]); const m = leegModel(); m.map = { naam: 'Ruim' }; modellen.set('cm001', m); kopieen.set('cm001', { formaat: FORMAAT, tekst: '{}', eTag: '' });
+          pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Tuin' } }); afgeleid(); toonScherm('mappen'); mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 50));
+          const k = document.querySelector('#mapScherm .wdkop').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect(); const r = Math.round(e.top - k.bottom); mapSluiten(); toonScherm('doen'); return r; }''')
+        check('mapscherm: 12 px tussen de kop en het eerste blok (1 dec)', r == 12, r)
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const p = $('actieWeg'), k = $('actieDicht');
           const res = [getComputedStyle(p).backgroundColor === getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; actieDicht(); return res.join(); }''')
         check('prullenbak: gewone achtergrond (als de andere knoppen), het icoon rood (1 dec)', r == 'true,#B4232A', r)

@@ -610,5 +610,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12ae. **1 dec (versie 1352951-013):** op de laptop is het witte vlak onderin zo breed als de lijsten (612 px) en staat het
     er precies boven (ook met de ruimte voor de scrollbalk). De prullenbak heeft de gewone knopachtergrond, alleen het
     icoon is rood.
+12af. **1 dec (versie 1352951-014):** geen wit vlak achter de zoekbalken (Lijsten, Mappen, Gedaan); het bewerkscherm houdt
+    het witte vlak onderin. Mapscherm: 12 px tussen de kop en het eerste blok. Appicoon: hoeken 12% (rx 61 van 512).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
