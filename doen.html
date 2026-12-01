@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-44ZW/gPkUej7UIGVWvOMesfkiebW1fVroHiQ23YwbMk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KN43Afh/mRoO9DaC8ey/U155uKkHBbMQgKXp44wmMWg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -715,7 +715,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-04D</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-04E</div>
   </section>
 </main>
 
@@ -7176,8 +7176,8 @@ const HERHAAL_KLEUR = '#5B6C8F'; // de herhaalknoppen en het woord Herhalen (1 d
 function herhaalBij(soort) { return soort === 'dag' ? 'week' : soort; }
 function tekenWanneer() {
   const vandaag = datumTekst(new Date()), soort = periodeSoort(bd.datum);
-  segment($('wanneerSoort'), [['', 'n.v.t.'], ['dag', 'Dag'], ['week', 'Week'], ['maand', 'Maand'], ['kwartaal', 'Kw.'], ['jaar', 'Jaar']], soort, (s) => {
-    /* Nog een tik op de gekozen periode: geen datum (1 dec; de eerste knop is dan de herhaalknop, geen n.v.t.). */
+  segment($('wanneerSoort'), [['dag', 'Dag'], ['week', 'Week'], ['maand', 'Maand'], ['kwartaal', 'Kw.'], ['jaar', 'Jaar']], soort, (s) => {
+    /* Nog een tik op de gekozen periode: geen datum (1 dec; geen knop n.v.t. meer, 1 dec avond). */
     if (s && s === soort) s = '';
     bd.datum = s ? naarSoort(bd.datum, s, vandaag) : '';
     /* Kan de herhaling niet meer bij de nieuwe periode: die van de nieuwe periode (1 dec); zonder periode geen herhaling. */
@@ -7186,15 +7186,14 @@ function tekenWanneer() {
     /* Een periode gekozen: zo ver scrollen dat Herhalen in beeld is. */
     if (s) { const hv = $('herhaalVeld'); if (hv && hv.scrollIntoView) hv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   });
-  /* De eerste knop (1 dec, twee standen): zonder datum "n.v.t."; met een datum de knop Herhalen (aan/uit). */
-  if (soort) {
-    const eerste = $('wanneerSoort').firstElementChild, aan = !!bd.herhaal;
-    eerste.id = 'herhaalAan'; eerste.className = 'segic herhaalaan';
-    eerste.setAttribute('role', 'switch'); eerste.removeAttribute('aria-checked'); eerste.setAttribute('aria-checked', String(aan));
-    eerste.setAttribute('aria-label', 'Herhalen');
-    eerste.innerHTML = HERHAAL_AAN_IC.replace('width="24" height="24"', 'width="20" height="20"') + '<span>Herh.</span>';
-    const nieuw = eerste.cloneNode(true); eerste.replaceWith(nieuw); // de klik van n.v.t. eraf
-  }
+  /* De laatste knop (1 dec, avond): Herhalen (aan/uit), helemaal rechts zoals Herhaal bij de filters; zonder datum
+     grijs en niet te kiezen. */
+  { const hk = document.createElement('button'), aan = !!bd.herhaal;
+    hk.type = 'button'; hk.id = 'herhaalAan'; hk.className = 'segic herhaalaan';
+    hk.setAttribute('role', 'switch'); hk.setAttribute('aria-checked', String(aan)); hk.setAttribute('aria-label', 'Herhalen');
+    hk.innerHTML = HERHAAL_AAN_IC.replace('width="24" height="24"', 'width="20" height="20"') + '<span>Herh.</span>';
+    hk.disabled = !soort;
+    $('wanneerSoort').appendChild(hk); }
   const bl = $('wanneerBlader');
   bl.innerHTML = '';
   if (soort) {
