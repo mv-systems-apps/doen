@@ -697,5 +697,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12bi. **1 dec (versie 1352951-032):** Archief: de vijf filters klein rechts in de kop (de gekozen gevuld in zijn kleur, een
     radiogroep); het archief opent met het filter van Lijsten, een andere keuze hier verandert Lijsten niet. De filterknop
     van 02E vervalt.
+12bj. **1 dec (versie 1352951-033):** vegen naast de regels op Lijsten gaat eerst langs de filters (naar links: Alles, Nu,
+    Later, Ooit, Herhaal), pas voorbij het laatste of eerste naar het andere tabblad. Op de tabbalk en tijdens zoeken: meteen
+    het tabblad.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

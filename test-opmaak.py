@@ -148,6 +148,18 @@ async def main():
         await pg.evaluate("() => logSluiten()")
         check('vegen: kort = terug, links = notitie, schuin = niets, lang indrukken = notitie (vinger er nog op, geen bewerkscherm), rechts = afvinken; rij pan-y; Archief links = weg met Ongedaan maken',
               [kort, links, schuin, lang, doen_r, panY == 'pan-y', weg, terug] == [True] * 8, [kort, links, schuin, lang, doen_r, panY, weg, terug])
+        # Vegen naast de regels op Lijsten (1 dec): eerst langs de filters, voorbij het laatste of eerste naar het tabblad.
+        await pg.evaluate("() => { toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); const z = document.createElement('div'); z.id = 'veegvlak'; z.style.height = '60px'; $('doenLijst').appendChild(z); }"); await pg.wait_for_timeout(150)
+        stappen = []
+        for i in range(5):
+            await pg.evaluate("() => { if (!document.getElementById('veegvlak')) { const z = document.createElement('div'); z.id = 'veegvlak'; z.style.height = '60px'; $('doenLijst').appendChild(z); } document.getElementById('veegvlak').scrollIntoView({ block: 'center' }); }")
+            await veeg('#veegvlak', -200)
+            stappen.append(await pg.evaluate("() => document.getElementById('scherm-doen').hidden ? 'tab:' + TABS.find((n) => !$('scherm-' + n).hidden) : doen.filter"))
+        await pg.evaluate("() => { toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); const z = document.createElement('div'); z.id = 'veegvlak'; z.style.height = '60px'; $('doenLijst').appendChild(z); z.scrollIntoView({ block: 'center' }); }"); await pg.wait_for_timeout(150)
+        await veeg('#veegvlak', 200)
+        stappen.append(await pg.evaluate("() => document.getElementById('scherm-doen').hidden ? 'tab:' + TABS.find((n) => !$('scherm-' + n).hidden) : doen.filter"))
+        await pg.evaluate("() => { toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); }")
+        check('vegen op Lijsten: eerst de filters (Nu, Later, Ooit, Herhaal), dan Instellingen; terug vanaf Alles: Mappen (1 dec)', stappen == ['nu', 'later', 'ooit', 'herhaal', 'tab:instellingen', 'tab:mappen'], stappen)
 
         # 15. Regelafstand in het notitiepaneel gelijk aan de lijsten
         maat = await pg.evaluate("""async () => {

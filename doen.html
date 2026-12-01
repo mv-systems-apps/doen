@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bGT2+MGExWxBXTy72okRI/k4A0Zjy41T8ErmLpGiRDk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9L60D3FIbZjR6TGJHHUKMA9wKDtQ4OFshOg81SFXsbQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -668,7 +668,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-032</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-033</div>
   </section>
 </main>
 
@@ -7984,6 +7984,14 @@ document.addEventListener('click', (e) => {
    niet als er een menu of keuzelijst open is, en alleen bij een duidelijk
    horizontale beweging. */
 const TABS = ['mappen', 'doen', 'instellingen'];
+/* Een filter verder (stap 1) of terug (-1); false als dat niet kan (zoeken, of al bij het eerste of laatste). */
+function filterVegen(stap) {
+  if ($('doenFilters').hidden || schoonTekst($('doenTekst').value)) return false;
+  const i = DOEN_FILTERS.indexOf(doen.filter || 'alles') + stap;
+  if (i < 0 || i >= DOEN_FILTERS.length) return false;
+  doen.filter = DOEN_FILTERS[i]; tekenDoen(); naarBoven();
+  return true;
+}
 const veeg = { x: 0, y: 0, actief: false };
 /* In de lijsten is vegen op een rij voor die rij; vegen ernaast of op de tabbalk wisselt van tabblad. */
 function veegStart(e, opBalk) {
@@ -8000,9 +8008,12 @@ function veegEind(e) {
   const t = e.changedTouches[0];
   const dx = t.clientX - veeg.x, dy = t.clientY - veeg.y;
   if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
-  const nu = TABS.findIndex((n) => !$('scherm-' + n).hidden);
+  const nu = TABS.findIndex((n) => !$('scherm-' + n).hidden), opBalk = !!(e.currentTarget && e.currentTarget.tagName === 'NAV');
   /* Een veeg op de tabbalk is geen tik op een tab. */
-  if (e.currentTarget && e.currentTarget.tagName === 'NAV') e.preventDefault();
+  if (opBalk) e.preventDefault();
+  /* Op Lijsten (1 dec): eerst langs de filters (naar links: het volgende), pas voorbij het eerste of laatste naar het
+     andere tabblad. Niet op de tabbalk zelf en niet tijdens zoeken. */
+  if (!opBalk && TABS[nu] === 'doen' && filterVegen(dx < 0 ? 1 : -1)) return;
   toonScherm(TABS[(nu + (dx < 0 ? 1 : -1) + TABS.length) % TABS.length]);
 }
 $('midden').addEventListener('touchend', veegEind, { passive: true });
