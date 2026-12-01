@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fktvKOtIZU7+AEKzwGN2NytHngo5T1b4DWspU36n460='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ViNH7AXr8iO+0wAhchJDScAyGpIwHXxW/iUvEy+Y6eQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -613,7 +613,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-004</div>
   </section>
 </main>
 
@@ -2853,7 +2853,7 @@ let compact = false;         // compacte modus (30 nov, per apparaat): zie de CS
 let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
 let actieveLijsten = {};   // per map de actieve lijst (KEUZES.actieveLijst)
 let gekoppeld = false;
-const sync = { zwervers: [], zwerverZoek: [], zoek: new Set(), centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
+const sync = { nieuwsteDag: '', zwervers: [], zwerverZoek: [], zoek: new Set(), centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
 
 /* Een nieuwe id, uniek over alle bestanden die deze telefoon kent (een item kan later verhuizen). */
 function nieuweId() {
@@ -3070,9 +3070,16 @@ function scheefVan(item) {
   const s = item && item.gewijzigd ? Date.parse(item.gewijzigd) : NaN;
   return isNaN(s) ? null : Date.now() - s;
 }
+/* De servertijd voor de klokcontrole: de nieuwste die dit apparaat kent (dit bestand, doen.json, of een bestand dat
+   het deze sessie las of schreef). Een map die lang niet gewijzigd is, zegt niets over de klok (review 30 nov middag,
+   punt 7: anders een valse melding en een extra schrijfactie, vooral bij "/"). */
 function klokInfo(item, b) {
-  const k = kopieVan(b || '');
-  return { serverDag: item ? serverDag(item) : (k && k.serverDag) || '', scheef: k && typeof k.scheef === 'number' ? k.scheef : null };
+  const k = kopieVan(b || ''), c = kopieVan('');
+  let dag = item ? serverDag(item) : (k && k.serverDag) || '';
+  for (const x of [c && c.serverDag, sync.nieuwsteDag]) if (x && x > dag) dag = x;
+  if (dag > sync.nieuwsteDag) sync.nieuwsteDag = dag;
+  const scheef = k && typeof k.scheef === 'number' ? k.scheef : c && typeof c.scheef === 'number' ? c.scheef : null;
+  return { serverDag: dag, scheef };
 }
 /* De dag van de laatste wijziging volgens de opslag (servertijd), in lokale tijd. */
 function serverDag(item) {
@@ -3089,6 +3096,7 @@ function serverDag(item) {
    anders is samen bewerken niet veilig. */
 const JSON_KOP = { 'Content-Type': 'application/json; charset=utf-8' };
 function nieuweKopie(tekst, item, scheef) {
+  const dag = serverDag(item); if (dag > sync.nieuwsteDag) sync.nieuwsteDag = dag;
   return { formaat: FORMAAT, tekst, eTag: item.eTag, fileId: item.id, tijd: Date.now(), serverDag: serverDag(item), scheef: scheef === undefined ? scheefVan(item) : scheef };
 }
 const ONEDRIVE = {

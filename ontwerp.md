@@ -545,5 +545,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     (meteen een melding met Backups). Blijkt het pas bij het weggooien (elders net zo'n regel): één melding, de
     verwijdering vervalt, het bestand blijft in OneDrive, wat te lezen was staat in Map?; niet meer elke ronde
     downloaden.
+12p. **1 dec (versie 1352951-004), review punt 7:** de klokcontrole gebruikt de nieuwste servertijd die dit apparaat kent
+    (het bestand zelf, doen.json, of wat het deze sessie las of schreef); een map die lang niet gewijzigd is, geeft
+    geen klokmelding en geen extra schrijfactie meer.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

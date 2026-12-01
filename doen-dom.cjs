@@ -2532,6 +2532,21 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('bij het weggooien onleesbaar: niet weggegooid, één melding, niets meer in de wachtrij, geen downloads meer elke ronde', !!od.bestanden['doen_' + huis + '.json'] && /niet kan lezen/.test(d.getElementById('meldingen').textContent)
       && w.eval('wachtrij.length') === 0 && naar === 0 && JSON.parse(od.bestanden['doen.json'].tekst).items.g1111, w.eval('wachtrij.length') + ' ' + naar);
   }
+  if (deel('5zA7 een map die lang niet gewijzigd is: geen klokmelding, geen extra schrijfactie (review 30 nov middag, punt 7)')) {
+    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500);
+    const oud = await plus(w, 'Oud');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'o1111', velden: { naam: 'Oude zaak' } }], '" + oud + "'))"); await rust(2500);
+    w.close(); vensters.length = 0;
+    od.bestanden['doen_' + oud + '.json'].gewijzigd = new Date(Date.now() - 40 * 864e5).toISOString();
+    const w2 = await start(od); await rust(2000); const d2 = w2.document;
+    const puts0 = od.verzoeken.filter((x) => /^PUT/.test(x) && x.indexOf(od.bestanden['doen_' + oud + '.json'].id) !== -1).length;
+    w2.eval("kiesMap('" + oud + "')"); await rust(3000);
+    const v = d2.getElementById('doenTekst'); v.value = '/oude'; v.dispatchEvent(new w2.Event('input')); await rust(3000);
+    const puts = od.verzoeken.filter((x) => /^PUT/.test(x) && x.indexOf(od.bestanden['doen_' + oud + '.json'].id) !== -1).length - puts0;
+    controle('oude map lezen (kiezen en /): geen klokmelding en geen schrijfactie in dat bestand', !d2.getElementById('m-klok') && puts === 0, (d2.getElementById('m-klok') ? 'melding ' : '') + puts);
+  }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500); const d = w.document;
