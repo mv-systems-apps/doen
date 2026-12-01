@@ -3,6 +3,8 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("zoeken alle mappen: geen vinkknop", "l.appendChild(zoekRij(r, m, b, q, { vink: true }));", "l.appendChild(zoekRij(r, m, b, q));"),
+ ("zoeken alle mappen: naar de map", "    else actieOpenen(z.id, b);\n    return;", "    else { kiesMap(b); actieOpenen(z.id); }\n    return;"),
  ("bewerken: gekozen map blijft niet", "  if (b === gekozen) return acties.find(", "  if (true) return acties.find("),
  ("bewerken: terug naar tabblad", "  if (onder && cs.id) deelTerug(onder, tekenMapScherm); else deelDicht();", "  deelDicht();"),
  ("afvinken mapscherm uit", "  if (e.target.closest('button.rondje')) {", "  if (false) {"),

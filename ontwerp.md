@@ -631,5 +631,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12an. **1 dec (versie 1352951-01C):** filters: Alles (niet gekozen) blauw getint #D6E2F0; Ooit #E2E8EF (de vroegere tint van Alles).
 12ao. **1 dec (versie 1352951-01D):** grote knoppen (Aanmelden, Afmelden, synchroniseren, backup) 48 px, zo hoog als de zoekvelden.
 12ap. **1 dec (versie 1352951-01E):** mapscherm: Lijst? 8 px tussen icoon en tekst, zoals op Lijsten (was 16).
+12aq. **1 dec (versie 1352951-01F):** zoeken in alle mappen (/): een tik opent meteen het bewerkscherm, het rondje rondt
+    af, zonder naar die map te gaan (overal hetzelfde). Filters: Alles weer #E2E8EF (de blauwe tint teruggedraaid); Ooit
+    blijft #E2E8EF.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

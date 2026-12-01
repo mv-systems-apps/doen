@@ -1794,7 +1794,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('geen actieve lijst meer (ook een oude keuze niet): geen balkje, invoer "Actie of notitie" (1 dec)', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan') && !d.querySelector('.lijstkop [aria-pressed]'));
     w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
     const tint = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => b.dataset.filter === k || (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k]));
-    controle('filters (1 dec): Alles niet gekozen blauw getint (#D6E2F0), Ooit de vroegere tint van Alles (#E2E8EF)', !!tint('alles') && tint('alles').style.background === 'rgb(214, 226, 240)' && tint('ooit').style.background === 'rgb(226, 232, 239)', tint('alles') && tint('alles').style.background);
+    controle('filters (1 dec): Ooit dezelfde tint als Alles (#E2E8EF; de blauwe tint voor Alles teruggedraaid)', !!tint('alles') && tint('alles').style.background === 'rgb(226, 232, 239)' && tint('ooit').style.background === 'rgb(226, 232, 239)', tint('alles') && tint('alles').style.background);
     w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     controle('Lijst? leeg: niet getoond (1 dec)', !lv() && volg() === 'Afval,Klussen,Tuin', volg());
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'z5555', velden: { naam: 'Losse klus' } }], '" + huis + "'))"); await slaap(30);
@@ -1927,9 +1927,15 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('notities ook (naam), met blaadje', secties() === 'Werk:Notulen' && !!d.querySelector('.zoekrij .rondje svg'), secties());
     await typ('/bel');
     [...d.querySelectorAll('.zoekrij')].find((r) => r.querySelector('.nm').textContent === 'Bellen klant').querySelector('.tekstknop').click(); await slaap(60);
-    controle('tik: naar Werk (gewone lijst, geen zoeken meer), de regel licht op', w.eval('gekozen') === werk && !d.querySelector('.zoekrij') && vak.value === '' && !!d.querySelector('#doenLijst .actierij.oplicht[data-id="w1111"]') && d.getElementById('kopNaam').textContent === 'Werk');
+    controle('tik: meteen het bewerkscherm van Bellen klant (map Werk); de gekozen map en het zoeken blijven (1 dec)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Bellen klant' && w.eval('bd.map') === werk && w.eval('gekozen') === huis && vak.value === '/bel', w.eval('gekozen') + ' ' + vak.value);
     w.history.back(); await slaap(150);
     controle('terug: weer het zoeken met "/bel"', vak.value === '/bel' && !!d.querySelector('.zoekrij'), vak.value);
+    const zr = (n) => [...d.querySelectorAll('.zoekrij')].find((r) => r.querySelector('.nm').textContent === n);
+    controle('zoeken in alle mappen: het rondje is een knop; een notitie niet (1 dec)', !!zr('Bellen klant').querySelector('button.rondje') && !zr('Notulen').querySelector('button.rondje'));
+    zr('Bellen klant').querySelector('.rondje').click(); await slaap(30);
+    controle('afvinken in een andere map: eerst grijs, nog niets verstuurd', zr('Bellen klant').classList.contains('vertrekt') && !w.eval("modelVan('" + werk + "').items.get('w1111').klaar"));
+    await slaap(1800);
+    controle('na 1,5 s: in Werk afgerond; de gekozen map en het zoeken blijven', !!w.eval("modelVan('" + werk + "').items.get('w1111').klaar") && w.eval('gekozen') === huis && vak.value === '/bel');
     w.eval("kiesMap('" + huis + "')"); await slaap(30);
     Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
     w.eval("kopieen.delete('" + werk + "'); modellen.delete('" + werk + "'); alleZoekKlaar()"); await typ('x'); await typ('/bel');

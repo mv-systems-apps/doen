@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-apPkvnkFBATOyS8ozzioMVS5H5zzwOphNSDp9owvzPw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TXB/IN+HRXfwbZiGi9+k630ZNZucf75ItZFYBGFpIk8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -644,7 +644,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-01E</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-01F</div>
   </section>
 </main>
 
@@ -5635,8 +5635,8 @@ const doen = { dicht: new Set(['afgerond']), vertrekt: new Map(), filter: 'alles
    Herhaal: de herhaalpijlen; Alles: een lijst. */
 const DOEN_KORT = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhaal', alles: 'Alles' };
 const DOEN_KLEUR = { nu: '#C2410C', later: '#0E6E8C', ooit: '#5A6472', herhaal: '#2F7D32', alles: '#334E68' };
-/* 1 dec: Alles een eigen blauwe tint (viel weg tegen de achtergrond); Ooit de vroegere tint van Alles. */
-const DOEN_TINT = { nu: '#FBE7DD', later: '#DDEEF3', ooit: '#E2E8EF', herhaal: '#E3F1E4', alles: '#D6E2F0' };
+/* 1 dec: Ooit dezelfde tint als Alles (de blauwe tint voor Alles is weer teruggedraaid). */
+const DOEN_TINT = { nu: '#FBE7DD', later: '#DDEEF3', ooit: '#E2E8EF', herhaal: '#E3F1E4', alles: '#E2E8EF' };
 const KWART = ['M12 12V3.5A8.5 8.5 0 0 1 20.5 12z', 'M12 12H20.5A8.5 8.5 0 0 1 12 20.5z', 'M12 12V20.5A8.5 8.5 0 0 1 3.5 12z', 'M12 12H3.5A8.5 8.5 0 0 1 12 3.5z'];
 const KAL = '<rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>';
 const DOEN_PAD = {
@@ -6061,7 +6061,7 @@ function tekenAlleZoeken(doel, q) {
     const l = document.createElement('div'); l.className = 'lijst';
     for (const r of rijen) {
       if (getoond >= alleZoek.max) break;
-      l.appendChild(zoekRij(r, m, b, q)); getoond++;
+      l.appendChild(zoekRij(r, m, b, q, { vink: true })); getoond++;
     }
     sec.appendChild(l); doel.appendChild(sec);
   }
@@ -6073,8 +6073,8 @@ function tekenAlleZoeken(doel, q) {
    in de map of de lijst). Zonder o (zoeken in alle mappen): de lijstnaam. */
 function zoekRij(r, m, b, q, o) {
   const notitie = r.soort === 'notitie', weg = doen.vertrekt.has(r.id), af = isAfgerond(r) || weg;
-  /* Afvinken in het map- en lijstscherm (1 dec): het rondje is daar een knop, zoals op Lijsten. */
-  const vink = !!(o && o.spring) && !notitie;
+  /* Afvinken in het map- en lijstscherm en bij zoeken in alle mappen (1 dec): het rondje is een knop, zoals op Lijsten. */
+  const vink = !!(o && (o.spring || o.vink)) && !notitie;
   const rij = document.createElement('div');
   rij.className = 'actierij zoekrij' + (af ? ' afgerond' : '') + (weg ? ' vertrekt' : '');
   rij.dataset.id = r.id; rij.dataset.b = b;
@@ -6101,22 +6101,6 @@ function zoekRij(r, m, b, q, o) {
     if (st) { const n = document.createElement('span'); n.className = 'wanneer stukje'; n.textContent = st; rij.querySelector('.tekstknop').appendChild(n); }
   }
   return rij;
-}
-/* Een tik op een gevonden regel: naar die map, het blok open, de regel oplichten; terug = terug in het zoeken. */
-function zoekOpenen(b, id, terug) {
-  const q = $('doenTekst').value;
-  if (alleZoek.laag) laagDicht(alleZoek.laag);
-  alleZoek.laag = laagOpen(() => { alleZoek.laag = null; if (terug) { terug(); return true; } toonScherm('doen'); const v = $('doenTekst'); v.value = q; v.dispatchEvent(new Event('input')); return true; });
-  const m = b ? modelVan(b) : model, r = m && m.items.get(id);
-  if (!r) return;
-  doen.filter = 'alles';
-  if (r.vast === '1' && !isAfgerond(r)) blokOpen('vast');
-  else if (isAfgerond(r)) blokOpen('afgerond');
-  else blokOpen(b ? 'lijst:' + (r.lijst && m.lijsten.has(r.lijst) ? r.lijst : '') : 'zonder');
-  const v = $('doenTekst'); vakLeeg(v); v.blur(); alleZoekKlaar();
-  kiesMap(b);
-  tekenDoen();
-  oplichten($('doenLijst').querySelector('.actierij:not(.zoekrij)[data-id="' + id + '"]'));
 }
 function tekenDoen() {
   /* Met een deelscherm open (editor, Gedaan) niet: dat tekent bij sluiten. */
@@ -6262,7 +6246,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) for (
 $('doenLijst').addEventListener('click', (e) => {
   const rij = e.target.closest('.actierij');
   if (!rij) return;
-  if (rij.classList.contains('zoekrij')) { zoekOpenen(rij.dataset.b, rij.dataset.id); return; }
+  /* Gevonden in alle mappen (1 dec): zoals overal meteen bewerken of afvinken, zonder naar die map te gaan. */
+  if (rij.classList.contains('zoekrij')) {
+    const b = rij.dataset.b, z = itemIn(b, rij.dataset.id);
+    if (!z) return;
+    if (e.target.closest('button.rondje')) { if (z.open && !doen.vertrekt.has(z.id)) actieAfronden(z); else actieHeropenen(z, true); tekenDoen(); }
+    else actieOpenen(z.id, b);
+    return;
+  }
   const a = zoekItem(rij.dataset.id);
   if (!a) return;
   if (e.target.closest('.blaadje')) actieLezen(a);
