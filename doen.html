@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxmjqRUX0P3j6mLBYDtnbEdHeJJojtx1i8yUSxa6nRw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0Ed3oRochlwvqs/x6rPb5xetrS7DCeVK7oNjU0eNPQk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -658,7 +658,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-029</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-02A</div>
   </section>
 </main>
 
@@ -5098,8 +5098,9 @@ function regelErbij(vak, waar) {
 /* Favorieten (eigen volgorde, fav in doen.json) en Overige (alfabetisch), de gekozen map bovenaan onder Huidig;
    Map? (zonder map) bovenaan met het aantal. Het icoon kiest, de naam opent het mapscherm. Onderaan "Map":
    typen filtert, + maakt aan (of springt naar de bestaande). ontwerp §5.1. */
-/* 1 dec: alle kleuren even diep en gedempt als leisteen (witte tekst erop: contrast minstens 6). */
-const KLEUR_HEX = { leisteen: '#334E68', kobalt: '#32548F', paars: '#5D4389', framboos: '#8A3859', steenrood: '#8F4232', oker: '#815B22', groen: '#37674B', groenblauw: '#286367' };
+/* 1 dec: leisteen rustig, de andere levendig: zo licht en verzadigd als kan met witte tekst erop (contrast ongeveer 4,8;
+   de norm is 4,5). */
+const KLEUR_HEX = { leisteen: '#334E68', kobalt: '#2D69EB', paars: '#8850E9', framboos: '#D81B79', steenrood: '#D92E1B', oker: '#AF5B07', groen: '#178344', groenblauw: '#0C7D8F' };
 const KLEUR_NAAM = { leisteen: 'Leisteen', kobalt: 'Kobalt', paars: 'Paars', framboos: 'Framboos', steenrood: 'Steenrood', oker: 'Okergeel', groen: 'Groen', groenblauw: 'Groenblauw' };
 const MAP_PAD = 'M3.5 6.5a2 2 0 0 1 2-2h4l2.2 2.5h6.8a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z';
 function MAP_IC(kleur, leeg, maat) {
@@ -5705,8 +5706,7 @@ const doen = { dicht: new Set(['gedaan']), vertrekt: new Map(), filter: 'alles',
    Herhaal: de herhaalpijlen; Alles: een lijst. */
 const DOEN_KORT = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhaal', alles: 'Alles' };
 const DOEN_KLEUR = { nu: '#C2410C', later: '#0E6E8C', ooit: '#5A6472', herhaal: '#2F7D32', alles: '#334E68' };
-/* 1 dec: Ooit dezelfde tint als Alles (de blauwe tint voor Alles is weer teruggedraaid). */
-const DOEN_TINT = { nu: '#FBE7DD', later: '#DDEEF3', ooit: '#E2E8EF', herhaal: '#E3F1E4', alles: '#E2E8EF' };
+const DOEN_TINT = { nu: '#FBE7DD', later: '#DDEEF3', ooit: '#ECEEF1', herhaal: '#E3F1E4', alles: '#E2E8EF' }; // 1 dec: Ooit weer zijn eigen grijs
 const KWART = ['M12 12V3.5A8.5 8.5 0 0 1 20.5 12z', 'M12 12H20.5A8.5 8.5 0 0 1 12 20.5z', 'M12 12V20.5A8.5 8.5 0 0 1 3.5 12z', 'M12 12H3.5A8.5 8.5 0 0 1 12 3.5z'];
 const KAL = '<rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>';
 const DOEN_PAD = {

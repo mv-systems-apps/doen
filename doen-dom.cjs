@@ -1454,7 +1454,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       d.getElementById('tab-instellingen').click(); await slaap(30); const inInst = kop();
       d.getElementById('kopMap').click(); await slaap(30); const naarStart = !d.getElementById('scherm-doen').hidden && w.eval('gekozen') === werk;
       const inLijsten = kop();
-      controle('kop: Mappen en Instellingen "Doen" met pijl (30 nov avond); tik: naar Lijsten in de laatste map (Werk BV); Lijsten de map met pijl in zijn kleur', inMappen === 'Doen|true|true|#334E68' && inInst === inMappen && naarStart && inLijsten === 'Werk BV|true|false|#32548F', inMappen + ' / ' + inInst + ' / ' + inLijsten);
+      controle('kop: Mappen en Instellingen "Doen" met pijl (30 nov avond); tik: naar Lijsten in de laatste map (Werk BV); Lijsten de map met pijl in zijn kleur', inMappen === 'Doen|true|true|#334E68' && inInst === inMappen && naarStart && inLijsten === 'Werk BV|true|false|#2D69EB', inMappen + ' / ' + inInst + ' / ' + inLijsten);
       d.getElementById('tab-mappen').click(); await slaap(30); }
     /* Favorieten: ster, volgorde. */
     w.eval("favorietWisselen('" + werk + "')"); await slaap(20); w.eval("favorietWisselen('" + huis + "')"); await slaap(20);
@@ -1894,9 +1894,9 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     {
       const cr = (hx) => { const l = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; const [r, g, b] = [1, 3, 5].map((j) => parseInt(hx.slice(j, j + 2), 16)); const L = 0.2126 * l(r) + 0.7152 * l(g) + 0.0722 * l(b); return 1.05 / (L + 0.05); };
       const k = JSON.parse(w.eval('JSON.stringify(KLEUR_HEX)'));
-      controle('mapkleuren (1 dec): leisteen blijft, alle zo diep als leisteen: wit erop met contrast minstens 6', k.leisteen === '#334E68' && Object.values(k).every((x) => cr(x) >= 6), Object.entries(k).map(([n, x]) => n + ' ' + cr(x).toFixed(1)).join(', '));
+      controle('mapkleuren (1 dec): leisteen blijft; de andere levendig: wit erop minstens 4,5, en lichter dan in 029 (contrast onder 5,5)', k.leisteen === '#334E68' && Object.values(k).every((x) => cr(x) >= 4.5) && Object.entries(k).every(([n, x]) => n === 'leisteen' || cr(x) < 5.5), Object.entries(k).map(([n, x]) => n + ' ' + cr(x).toFixed(1)).join(', '));
     }
-    controle('kleur Okergeel #815B22 (in plaats van Oker)', !![...d.querySelectorAll('#mapKleur button')].find((b) => /Okergeel/.test(b.getAttribute('aria-label') || '')) && w.eval("KLEUR_HEX.oker") === '#815B22');
+    controle('kleur Okergeel #AF5B07 (in plaats van Oker)', !![...d.querySelectorAll('#mapKleur button')].find((b) => /Okergeel/.test(b.getAttribute('aria-label') || '')) && w.eval("KLEUR_HEX.oker") === '#AF5B07');
     d.getElementById('mapWeg').click(); await rust(1500); await slaap(300); // 30 nov: eerst vers ophalen
     controle('vraag: "Huis verwijderen?", "2 items gaan naar Zonder map."', d.getElementById('keuze').getAttribute('aria-label') === 'Huis verwijderen?' && /2 items gaan naar Map\?\./.test(d.getElementById('keuze').textContent));
     [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(60);
@@ -1972,12 +1972,12 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('geen actieve lijst meer (ook een oude keuze niet): geen balkje, invoer "Actie of notitie" (1 dec)', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan') && !d.querySelector('.lijstkop [aria-pressed]'));
     w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
     const tint = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => b.dataset.filter === k || (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k]));
-    controle('filters (1 dec): Ooit dezelfde tint als Alles (#E2E8EF; de blauwe tint voor Alles teruggedraaid)', !!tint('alles') && tint('alles').style.background === 'rgb(226, 232, 239)' && tint('ooit').style.background === 'rgb(226, 232, 239)', tint('alles') && tint('alles').style.background);
+    controle('filters (1 dec): Alles #E2E8EF, Ooit weer zijn eigen grijs #ECEEF1', !!tint('alles') && tint('alles').style.background === 'rgb(226, 232, 239)' && tint('ooit').style.background === 'rgb(236, 238, 241)', tint('alles') && tint('alles').style.background);
     w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     controle('Lijst? leeg: niet getoond (1 dec)', !lv() && volg() === 'Afval,Klussen,Tuin', volg());
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'z5555', velden: { naam: 'Losse klus' } }], '" + huis + "'))"); await slaap(30);
     controle('volgorde zonder favorieten: Lijst?, dan op naam', volg() === 'Lijst?,Afval,Klussen,Tuin', volg());
-    controle('elke lijst: lijsticoon in de mapkleur; Lijst? gestippeld, met 1', ['l1111', 'l2222', ''].every((i) => kop(i).querySelector('.lijstnaam svg.lijstic').getAttribute('stroke') === '#32548F')
+    controle('elke lijst: lijsticoon in de mapkleur; Lijst? gestippeld, met 1', ['l1111', 'l2222', ''].every((i) => kop(i).querySelector('.lijstnaam svg.lijstic').getAttribute('stroke') === '#2D69EB')
       && lv().querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && !kop('l1111').querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && lv().querySelector('.tal').textContent === '1');
     controle('Vastgezet, Gedaan en Archief: geen lijsticoon', !d.querySelector('#gedaan svg.lijstic, [data-blok="vast"] svg.lijstic, .naaraankopen svg.lijstic'));
     kop('l1111').querySelector('.lijstnaam').click(); await slaap(20);
@@ -1990,10 +1990,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("mapOpenen('" + huis + "')"); await slaap(30);
     const msNamen = (sel) => [...d.querySelectorAll('#mapScherm ' + sel + ' .maprij .nm')].map((x) => x.textContent).join();
     controle('mapscherm zonder favorieten: één blok Lijsten op naam, lijsticoon in de mapkleur', !d.getElementById('lijstFav') && msNamen('#lijstRest') === 'Afval,Klussen,Tuin' && /Lijsten/.test(d.querySelector('#lijstRest .kopbalk').textContent)
-      && d.querySelector('#lijstRest .maprij .lijstic svg').getAttribute('stroke') === '#32548F', msNamen('#lijstRest'));
+      && d.querySelector('#lijstRest .maprij .lijstic svg').getAttribute('stroke') === '#2D69EB', msNamen('#lijstRest'));
     w.eval("lijstOpenen('l1111')"); await slaap(30);
     const ster = () => d.querySelector('#mapScherm .wdkop .ster');
-    controle('lijstscherm: ster in de kop (uit), lijsticoon in de mapkleur', !!ster() && ster().getAttribute('aria-pressed') === 'false' && d.querySelector('#mapScherm .wdkop .kopicoon svg').getAttribute('stroke') === '#32548F');
+    controle('lijstscherm: ster in de kop (uit), lijsticoon in de mapkleur', !!ster() && ster().getAttribute('aria-pressed') === 'false' && d.querySelector('#mapScherm .wdkop .kopicoon svg').getAttribute('stroke') === '#2D69EB');
     ster().click(); await slaap(30);
     controle('ster: Tuin favoriet (fav 1), meteen', ster().getAttribute('aria-pressed') === 'true' && w.eval("modelVan('" + huis + "').lijsten.get('l1111').fav") === '1');
     w.eval("lijstSluiten(); lijstOpenen('l2222')"); await slaap(30); ster().click(); await slaap(30);
@@ -2019,7 +2019,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const k = d.getElementById('keuze');
     const opt = () => [...d.getElementById('keuze').querySelectorAll('.opties > *')].map((o) => o.classList.contains('optie') ? o.querySelector('.nm').textContent + (o.classList.contains('actief') ? '*' : '') : '[' + o.textContent.replace(/\s+/g, ' ').trim() + ']').join(',');
     controle('Welke lijst?: Lijst? (actief, gestippeld), Favorieten open, Overige dicht; lijsticoon in de mapkleur', !!k && /Welke lijst\?/.test(k.textContent) && /^Lijst\?\*,\[Favorieten ?1\],Tuin,\[Overige ?2\]$/.test(opt())
-      && k.querySelector('.optie .lijstic svg').hasAttribute('stroke-dasharray') && k.querySelectorAll('.optie .lijstic svg')[1].getAttribute('stroke') === '#32548F', opt());
+      && k.querySelector('.optie .lijstic svg').hasAttribute('stroke-dasharray') && k.querySelectorAll('.optie .lijstic svg')[1].getAttribute('stroke') === '#2D69EB', opt());
     const zk = k.querySelector('.zoek input'); zk.value = 'klu'; zk.dispatchEvent(new w.Event('input')); await slaap(20);
     controle('zoeken: alles open, alleen wat past', [...k.querySelectorAll('.opties .optie:not([hidden]) .nm')].map((x) => x.textContent).join() === 'Klussen');
     [...k.querySelectorAll('.opties .optie')].find((o) => o.querySelector('.nm').textContent === 'Klussen').click(); await slaap(30);
