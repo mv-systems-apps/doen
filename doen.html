@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YitGOqKhY3kdFW0MR6m67P+PjUaHU1xC+LaWf8rQlI0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gWf9gDdxbGA+np6rVxXvxaSqSAN9+pOIJj5yY1UXJlw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -521,7 +521,9 @@
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
   #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* 1 dec: zo breed als de inhoud (640 min 2 × 14) */
-  #keuze .kop{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 16px} /* 1 dec, avond: 56 px met het kruisje, zo hoog als de rijen */
+  #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px} /* knoppen bovenaan, ook bij een titel van meer regels (1 dec, avond) */
+  #keuze .kop h3{line-height:22px;padding:11px 0} /* de eerste regel midden naast de knoppen (44 px) */
+  #actieOmzetten svg{width:22px;height:22px} /* zoals de drie notitieknoppen ernaast (1 dec, avond) */ /* 1 dec, avond: 56 px met het kruisje, zo hoog als de rijen */
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje (30 nov). */
   /* Vensters met velden (1 dec): 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
      bewerkscherm (de kop heeft er 6 onder, de knoppenrij 10 boven). */
@@ -710,7 +712,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-047</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-048</div>
   </section>
 </main>
 
@@ -3506,7 +3508,7 @@ async function bestandTerugVanTelefoon(appMap, b) {
 function bevestigPaneel(o) {
   const k = keuzePaneel(o.titel, false);
   k.querySelector('.opties').outerHTML = (o.tekst ? '<p class="paneeltekst"></p>' : '') +
-    '<div class="bewerkknoppen" style="padding:10px 16px 14px">' + (o.nee === false ? '' : '<button class="knop tweede grijs" type="button"></button>') +
+    '<div class="bewerkknoppen" style="padding:6px 16px 16px">' + (o.nee === false ? '' : '<button class="knop tweede grijs" type="button"></button>') +
     '<button class="knop' + (o.rood === false ? '' : ' rood') + '" type="button"></button></div>';
   if (o.tekst) k.querySelector('.paneeltekst').textContent = o.tekst;
   if (o.oranje) k.querySelector('.bewerkknoppen .knop:last-child').classList.add('oranje');

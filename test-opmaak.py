@@ -373,6 +373,19 @@ async def main():
           const k = Math.round(document.querySelector('#keuze .kop').getBoundingClientRect().height), o = Math.round(document.querySelector('#keuze .opties .optie').getBoundingClientRect().height); sluitKeuze();
           const n1 = Math.round(document.querySelector('nav').getBoundingClientRect().height); filtersKlein = true; laptopToepassen(); await w(); const n2 = Math.round(document.querySelector('nav').getBoundingClientRect().height); filtersKlein = false; laptopToepassen(); return [k, o, n1, n2].join(); }''')
         check('vensters onderin: kop 56 px zoals de rijen; tabbalk 54 px, met Compacte filters 44 px', r == '56,56,54,44', r)
+        # Vensters onderin (1 dec, avond): knoppen bovenaan bij een lange titel, de eerste regel midden ernaast; vraag 12 px
+        # tussen kop en knoppen, 16 px eronder; het wisselicoon in het bewerkscherm 22 px.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001');
+          pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv007', velden: { naam: 'Kort', lijst: 'lv001' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv008', velden: { naam: 'Een hele lange naam van een actie die over meerdere regels in de kop van het leesvenster loopt', lijst: 'lv001' } });
+          const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
+          const lees = async (id) => { veegActies(document.querySelector('#doenLijst .actierij[data-id="' + id + '"]')).links(); await w(); const k = document.querySelector('#keuze .kop').getBoundingClientRect(), x = document.querySelector('#keuze .kruis').getBoundingClientRect(), h = document.querySelector('#keuze .kop h3'), g = document.createRange(); g.selectNodeContents(h); const eerste = g.getClientRects()[0]; sluitKeuze(); await w(); return [Math.round(x.top - k.top), Math.abs((eerste.top + eerste.bottom) / 2 - (x.top + x.bottom) / 2) <= 2]; };
+          const kort = await lees('iv007'), lang = await lees('iv008');
+          actieOpenen('iv007'); await w(); const wi = Math.round(document.querySelector('#actieOmzetten svg').getBoundingClientRect().width);
+          $('actieNaam').value = 'Kort!'; $('actieNaam').dispatchEvent(new Event('input')); actieVraag(() => {}); await w();
+          const p = document.querySelector('#keuze .paneel').getBoundingClientRect(), x = document.querySelector('#keuze .kruis').getBoundingClientRect(), kn = document.querySelector('#keuze .bewerkknoppen .knop').getBoundingClientRect();
+          const vraag = Math.round(kn.top - x.bottom) + '/' + Math.round(p.bottom - kn.bottom); sluitKeuze(); actieDicht(); await w(); if ($('keuze')) { document.querySelector('#keuze .knop.tweede').click(); await w(); }
+          gekozen = oud; afgeleid(); tekenDoen(); return [kort.join('/'), lang.join('/'), wi, vraag].join(','); }''')
+        check('vensters onderin: knoppen bovenaan (6 px), eerste regel midden ernaast; wisselicoon 22 px; vraag 12 px tussen, 16 eronder', r == '6/true,6/true,22,12/16', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));
