@@ -730,5 +730,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12cf. **1 dec (versie 1352951-049):** Leesvenster: bovenaan een knoppenrij met links de lijst en map (grijs, "Tuin · Huis") en rechts punaise, ster (of de archiefknop) en kruisje; daaronder de naam helemaal over de volle breedte (20 px), dan notitie, datum en de rest.
 12cg. **1 dec (versie 1352951-04A):** Venster Map: geen zichtbaar label Kleur meer (alleen voor de schermlezer); 12 px tussen notitie, kleuren en link.
 12ch. **1 dec (versie 1352951-04B):** Instellingen: Lokale backup zonder schakelaar (altijd open; Herinneren standaard Nooit; wie de oude schakelaar uit had, krijgt Nooit). Met Compacte filters ook hier de koppen 41 px. Alle rijen 56 px (ook met een keuzeveld); Synchroniseren 12 px rondom.
+12ci. **1 dec (versie 1352951-04C):** Venster van een Archief-regel zoals de andere vensters: geen zichtbare labels (alleen voor de schermlezer), 12 px tussen kop, velden en knoppen, 16 px eronder; Opnieuw grijs zoals de prullenbak (48 px).
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

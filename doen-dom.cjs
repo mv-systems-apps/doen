@@ -623,7 +623,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const vH = dH2.getElementById('keuze');
     controle('historie: tik op een regel: velden Actie, Datum, Tijd (geen winkel); onderin prullenbak, Opnieuw (icoon), Opslaan (28 nov)', !!vH && vH.querySelector('#lzNaam').value === 'Bellen' && vH.querySelector('#lzDatum').value === wH2.eval('datumTekst(new Date())') && /^\d\d:\d\d$/.test(vH.querySelector('#lzTijd').value) && !vH.querySelector('#lzWinkel')
       && vH.querySelector('.bewerkknoppen').firstElementChild.classList.contains('prul') && vH.querySelector('.opnknop').getAttribute('aria-label') === 'Opnieuw' && vH.querySelector('#lzOpslaan').textContent === 'Opslaan', vH && vH.innerHTML.slice(0, 200));
-    vH.querySelector('.bewerkknoppen .knop').click(); await slaap(30);
+    vH.querySelector('.bewerkknoppen .opnknop').click(); await slaap(30);
     const bellen = () => wH2.eval("acties.find((a) => a.naam === 'Bellen')");
     controle('historie: Opnieuw na archiveren: nieuwe actie met de notitie, zonder datum; de regel blijft; melding met Ongedaan maken', !!bellen() && bellen().open && bellen().datum === '' && wH2.eval("hm().items.get(acties.find((a) => a.naam === 'Bellen').id).notitie") === 'Na tienen'
       && hs.querySelectorAll('.logrij').length === 2 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer open/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)));

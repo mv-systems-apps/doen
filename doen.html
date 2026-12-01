@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/keweuSK4BuKZMliBf2RaV2KrMslxSvrvkenvwp/TFA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hHhZ2lQC7KnvjGfxRtt9wM8RhPfDa9QpjMzOZLQ1uUE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -495,7 +495,7 @@
   #keuze .bewerkknoppen{display:flex;gap:10px;padding:0 16px 14px}
   #keuze .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
   #keuze .bewerkknoppen .knop{flex:1;min-height:48px;font-size:18px}
-  #keuze .bewerkknoppen .opnknop{flex:0 0 54px;padding:0;display:flex;align-items:center;justify-content:center}
+  #keuze .bewerkknoppen .opnknop{flex:0 0 48px}
   .logvelden .lzrij{flex-direction:row;gap:10px}
   .logvelden .lzrij > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
   .logvelden .lzrij > div:first-child{flex:1.4}
@@ -715,7 +715,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-04B</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-04C</div>
   </section>
 </main>
 
@@ -4761,11 +4761,12 @@ function logRegelWeg(soort, id) {
   if (!x) return;
   const st = { naam: x.naam, datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16) };
   const k = keuzePaneel('Archief');
-  k.querySelector('.opties').outerHTML = '<div class="logvelden">' +
-    '<div class="veld"><label for="lzNaam">Actie</label><input id="lzNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
-    '<div class="veld lzrij"><div><label for="lzDatum">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd">Tijd</label><input id="lzTijd" type="time"></div></div>' +
-    '</div><div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
-    '<button class="knop tweede opnknop" type="button" aria-label="Opnieuw">' + HERHAAL_IC.replace('width="16" height="16"', 'width="26" height="26"').replace('currentColor', '#334E68') + '</button>' +
+  /* Zoals de andere vensters (1 dec, avond): geen zichtbare labels, 12 px tussen alles, Opnieuw grijs als de prullenbak. */
+  k.querySelector('.opties').outerHTML = '<div class="logvelden bewerk">' +
+    '<div class="veld"><label for="lzNaam" class="vh">Actie</label><input id="lzNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
+    '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd" class="vh">Tijd</label><input id="lzTijd" type="time"></div></div>' +
+    '</div><div class="bewerkknoppen" style="padding:10px 16px 16px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
+    '<button class="prul opnknop" type="button" aria-label="Opnieuw">' + HERHAAL_IC.replace('width="16" height="16"', 'width="26" height="26"').replace('currentColor', '#334E68') + '</button>' +
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
   const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   naamEl.value = st.naam; datumEl.value = st.datum; tijdEl.value = st.tijd;
