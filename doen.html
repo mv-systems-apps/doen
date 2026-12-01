@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-u/JUceT84+bfD3qTG+YxMsqy5rsrRKfpVRW96UcXBK0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hqcWmQREhqs+XRRtHOxEmxdgix+mDORBBDZm7TQN3z0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -613,7 +613,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135290A-00D</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-001</div>
   </section>
 </main>
 
@@ -3567,7 +3567,10 @@ async function mapTerugzetten(b, naam, regel) {
     if (opgehaald.weg) await bestandTerugVanTelefoon(appMap, b);
   } catch (e) { sluitMelding(mid('m-mapweg', b), 'Terugzetten niet gelukt; probeer het zo opnieuw.'); return; }
   const k = kopieVan(b), g = k && leesBestand(k.tekst);
-  const ids = g && g.ok ? Array.from(g.model.items.keys()).filter((id) => model && model.items.has(id)) : [];
+  /* Een item waarvoor op dit apparaat nog een verplaatsing wacht (vertrek uit deze map), blijft in Map? staan: de
+     verplaatsing haalt het straks uit de map, en anders was het nergens meer (review 30 nov middag, punt 4). */
+  const vertrekt = new Set(wachtrij.filter((h) => h.actie === 'vertrek' && doelVan(h) === b).map((h) => h.id));
+  const ids = g && g.ok ? Array.from(g.model.items.keys()).filter((id) => model && model.items.has(id) && !vertrekt.has(id)) : [];
   handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record: Object.assign({ naam }, regel || {}) }].concat(ids.map((id) => ({ actie: 'weg', soort: 'item', b: '', id }))));
 }
 /* De handelingen voor een map die doen.json niet (meer) kent en waarvan deze telefoon geen kopie heeft: niet

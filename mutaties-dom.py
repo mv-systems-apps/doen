@@ -142,6 +142,7 @@ M = [
  ("wachtrij: overgenomen niet getekend", "  if (wachtrijSamen(opgeslagen, weg)) {\n    bouwModel(); tekenAlles();\n", "  if (wachtrijSamen(opgeslagen, weg)) {\n"),
  ("wachtrij: na de ronde de opgeslagen nemen", "  uitWachtrij((h) => !!(h.hid && verstuurd.has(h.hid)));", "  if ((await kvLees('stand')) !== mijnStand) wachtrij = ((await kvLees('wachtrij')) || []).filter((h) => !(h.hid && verstuurd.has(h.hid)));"),
  ("verstuurd al voor het schrijven", "    const remote = opgehaald.bytes || opgehaald.tekst;\n", "    const remote = opgehaald.bytes || opgehaald.tekst;\n    for (const h of inBehandeling) if (h.hid) verstuurd.add(h.hid);\n"),
+ ("terugzetten: item met wachtende verplaatsing toch uit Map?", " && model.items.has(id) && !vertrekt.has(id)) : [];", " && model.items.has(id)) : [];", '5zA4'),
  ("naam: zonder aria-label", ' aria-label="Naam" rows="1"', ' rows="1"'),
  ("spring: lijstnaam in plaats van datum", "  if (o && o.spring) {", "  if (false) {"),
  ("spring: geen schuine pijl", "    rij.insertAdjacentHTML('beforeend', SPRING);\n", ""),
@@ -159,11 +160,12 @@ M = [
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5z80,5z49,5m'
 def proef(m):
-    naam, a, b = m
+    naam, a, b = m[:3]
+    delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
     if a not in t: return naam, None
     d = tempfile.mkdtemp(); shutil.copy(os.path.join(hier, 'sw-doen.js'), d)
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL=DELEN, STOP='1', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL=delen, STOP='1', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
     rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     if not rood and r.returncode != 0: rood = ['gestopt met code %d' % r.returncode]
     shutil.rmtree(d, ignore_errors=True)

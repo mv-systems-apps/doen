@@ -2460,6 +2460,28 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       controle('Ongedaan maken in A: B verwijdert de map later niet alsnog', !!knop && !!od.bestanden['doen_' + huis + '.json'] && !!JSON.parse(od.bestanden['doen.json'].tekst).mappen[huis] && !B.eval("wachtrij.some((h) => h.actie === 'bestandWeg')"));
       A.close(); B.close(); vensters.length = 0; }
   }
+  if (deel('5zA4 terugzetten met mijn wijzigingen terwijl een verplaatsing wacht (review 30 nov middag, punt 4)')) {
+    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const od = onedrive('actie;Los\n');
+    const echt = od.fetch; const P = { uit: false };
+    const odP = { fetch: async (u, i) => { if (P.uit) throw new TypeError('Failed to fetch'); return echt(u, i); } };
+    const L = await start(od, null, new (require('fake-indexeddb').IDBFactory)()); await rust(2000);
+    const huis = await plus(L, 'Huis'), werk = await plus(L, 'Werk');
+    L.eval("kiesMap('" + huis + "')"); await rust(2000);
+    L.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'x1111', velden: { naam: 'Kraan', notitie: 'n1' } }, { actie: 'nieuw', soort: 'item', id: 'y2222', velden: { naam: 'Gras' } }], '" + huis + "'))"); await rust(2500);
+    const T = await start(odP, null, new (require('fake-indexeddb').IDBFactory)()); await rust(2000);
+    T.eval("kiesMap('" + werk + "')"); await rust(2000); T.eval("kiesMap('" + huis + "')"); await rust(2000);
+    P.uit = true; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => false });
+    T.eval("actieOpenen('x1111')"); await slaap(50); T.eval("bd.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(300);
+    await slaap(61000); /* een andere minuut */
+    L.eval("mapVerwijderen('" + huis + "')"); await rust(3000); await slaap(200);
+    [...L.document.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(7600); await rust(4000); await rust(4000);
+    P.uit = false; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => true }); T.eval('planSync(0,true)'); await rust(4000); await rust(4000);
+    const knop = [...T.document.querySelectorAll('#meldingen button')].find((b) => /Terugzetten met/.test(b.textContent));
+    if (knop) { knop.click(); await rust(4000); await rust(4000); T.eval('planSync(0,true)'); await rust(4000); L.eval('planSync(0,true)'); await rust(4000); }
+    const overal = Object.keys(od.bestanden).filter((n) => !/backup|voor_/.test(n)).filter((n) => Object.values(JSON.parse(od.bestanden[n].tekst).items || {}).some((x) => x.naam === 'Kraan'));
+    controle('na Terugzetten met mijn wijzigingen staat Kraan nog ergens (precies één keer); Gras terug in Huis', !!knop && overal.length === 1 && Object.values(JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).items).some((x) => x.naam === 'Gras'), overal.join());
+  }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500); const d = w.document;

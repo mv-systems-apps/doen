@@ -535,5 +535,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     uit de wachtrij, ook uit een geheugen dat het nog had; wat een ander venster opsloeg komt erbij, en dan wordt er
     opnieuw gerekend en getekend. Elke ronde begint (binnen de lock) met de opgeslagen wachtrij. Na de ronde blijft
     wat de ronde zelf toevoegde (aanvulling bij verplaatsen). "Verstuurd" pas na geslaagd schrijven (B2).
+12m. **1 dec (versie 1352951-001), review punt 4:** Terugzetten met mijn wijzigingen (map elders verwijderd) haalt een
+    item waarvoor op dit apparaat nog een verplaatsing uit die map wacht, niet uit Map?; zo staat het altijd ergens
+    (de latere handeling, map verwijderen, wint van de eerdere verplaatsing).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
