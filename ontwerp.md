@@ -719,5 +719,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12bu. **1 dec (versie 1352951-03E):** Standaard tonen: de namen 15 px (zoals de knoppen met icoon en onderschrift in het bewerkscherm), zodat Herhaal ook op 360 px in zijn knop past.
 12bv. **1 dec (versie 1352951-03F):** Kleine filters: vijf gelijke vakken over de hele breedte (6 px ertussen); het icoon links, het aantal midden tussen icoon en rechterkant; het gekozen filter kleurt het hele vak.
 12bw. **1 dec (versie 1352951-040):** Met Compacte filters ook de koppen in Lijsten lager: 41 in plaats van 49 px (knoppen 32 px).
+12bx. **1 dec (versie 1352951-041):** Archief: het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm en op één hoogte met pijl en filters; filters 34 px zonder tussenruimte; past de titel niet (smal scherm, grote letters), dan alleen het symbool (titel voor de schermlezer). Onder de knoppen 12 px tot de lijst, zoals in Lijsten.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

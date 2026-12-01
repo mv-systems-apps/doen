@@ -332,6 +332,17 @@ async def main():
           const h = () => [...document.querySelectorAll('#doenLijst .kopbalk.klapbaar')].map((k) => Math.round(k.getBoundingClientRect().height)).reduce((m, x) => Math.min(m, x), 999); // de laagste: een lange naam mag twee regels
           const gewoon = h(); filtersKlein = true; laptopToepassen(); tekenDoen(); await w(); const klein = h(); filtersKlein = false; laptopToepassen(); gekozen = oud; afgeleid(); tekenDoen(); return gewoon + '|' + klein; }''')
         check('Compacte filters: lijstkoppen 41 px, anders 49 px', r == '49|41', r)
+        # Archief (1 dec, avond): het symbool voor de titel waar het mapicoon in het mapscherm staat, op één hoogte met pijl
+        # en filters; 12 px onder de knoppen; op 360 px de titel erbij, op 300 px alleen het symbool (titel voor de schermlezer).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); toonScherm('doen'); logOpenen('archief'); await w();
+          const k = [...document.querySelectorAll('#deel .wdkop')].find((x) => x.offsetParent), h = k.querySelector('h2'), ic = k.querySelector('.logicoon svg').getBoundingClientRect(), f = k.querySelector('.logfilter').getBoundingClientRect(), t = k.querySelector('.terug svg').getBoundingClientRect();
+          const eerste = k.nextElementSibling.firstElementChild.getBoundingClientRect(), mid = (b) => Math.round(b.top + b.height / 2);
+          const uit = [Math.round(ic.left), mid(ic) === mid(f) && mid(t) === mid(f), !h.classList.contains('vh') && h.scrollWidth <= h.clientWidth, Math.round(eerste.top - f.bottom)]; logSluiten(); return uit.join(); }''')
+        await pg.set_viewport_size({'width': 300, 'height': 700}); await pg.wait_for_timeout(200)
+        r2 = await pg.evaluate('''async () => { logOpenen('archief'); await new Promise((x) => setTimeout(x, 80)); const h = [...document.querySelectorAll('#deel .wdkop')].find((x) => x.offsetParent).querySelector('h2'); const u = h.classList.contains('vh') && h.textContent === 'Archief'; logSluiten(); return u; }''')
+        await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(200)
+        r3 = await pg.evaluate('''async () => { toonScherm('mappen'); mapOpenen(mapLijst()[0].id); await new Promise((x) => setTimeout(x, 80)); const ic = [...document.querySelectorAll('.wdkop')].find((x) => x.offsetParent).querySelector('.kopicoon svg').getBoundingClientRect(); mapSluiten(); toonScherm('doen'); return Math.round(ic.left); }''')
+        check('Archief: symbool op de plek van het mapicoon, op één hoogte met pijl en filters; titel past op 360 px; 12 px eronder; op 300 px alleen het symbool', r == str(r3) + ',true,true,12' and r2, (r, r2, r3))
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));

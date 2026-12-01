@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SYv2ZcZCpSZHtAk0QZSg8KGyzbqM8P0NHjk3nU9JDh8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7f3xBVD7iVOE1Hfyfc7f54j+SEVhQTmNgdxwOlATpIo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -88,7 +88,7 @@
   .rij:has(> .mveld) > .label{flex:1;min-width:0}
   /* Deelschermen: één laag boven het tabblad; het tabblad blijft staan, alleen verborgen. */
   #midden.indeel > .scherm:not(#deel){display:none}
-  .loglijst{padding-top:12px}
+  .loglijst{padding-top:0} /* 1 dec, avond: de kop heeft onder de knoppen al 12 px, zoals onder de filters in Lijsten */
   /* Regels buiten beeld slaat de browser over bij het opmaken, tot je ernaartoe scrolt. */
   .item,.actierij,.logrij{content-visibility:auto;contain-intrinsic-size:auto 56px}
   .logrij{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -385,8 +385,11 @@
   .maprij .naar{flex-shrink:0;display:flex;align-items:center}
   .logrij.metnotitie{flex-direction:column;align-items:flex-start;gap:2px}
   /* Archief (1 dec): de vijf filters klein rechts in de kop; de gekozen gevuld in zijn kleur. */
-  .wdkop .logfilters{margin-left:auto;margin-right:4px;display:flex;gap:2px}
-  .wdkop .logfilter{width:36px;height:36px;border:0;padding:0;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .wdkop .logfilters{margin-left:auto;margin-right:4px;display:flex;gap:0}
+  /* Archief (1 dec, avond): het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
+     op één regel; past hij niet naast de filters (34 px), dan alleen het symbool (de schermlezer hoort de naam). */
+  .wdkop h2.logtitel{white-space:nowrap;overflow:hidden}
+  .wdkop .logfilter{width:34px;height:36px;border:0;padding:0;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
   /* Het lijstscherm (30 nov, zoals een afdeling in thuis): naam en eronder de map. */
   .wdkop h2.metsub{display:flex;flex-direction:column;line-height:1.15}
   .wdkop h2.metsub .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
@@ -699,7 +702,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-040</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-041</div>
   </section>
 </main>
 
@@ -4633,6 +4636,15 @@ function logRij(doel, soort) {
   k.querySelector('button').addEventListener('click', () => logOpenen(soort));
   doel.appendChild(k);
 }
+/* Past de titel van Archief niet naast de filters (smal scherm, grote letters): alleen het symbool; de titel blijft
+   voor de schermlezer. Eén meting bij openen en bij een andere breedte. */
+function logTitelPassen() {
+  const h = logStand.open && $(LOG[logStand.open].doel).querySelector('h2.logtitel');
+  if (!h) return;
+  h.classList.remove('vh');
+  if (h.scrollWidth > h.clientWidth) h.classList.add('vh');
+}
+window.addEventListener('resize', logTitelPassen);
 function logOpenen(soort, doelId) {
   const c = LOG[soort];
   logStand.open = soort; logStand.max = PER; logStand.z = ''; logStand.filter = doen.filter || 'alles';
@@ -4642,7 +4654,8 @@ function logOpenen(soort, doelId) {
   deelOpen(doel, 'balk-log');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><h2></h2></div><div class="loglijst"></div>';
   doel.querySelector('.terug').setAttribute('aria-label', c.terug);
-  doel.querySelector('h2').textContent = c.titel;
+  const h2 = doel.querySelector('h2'); h2.className = 'logtitel'; h2.textContent = c.titel;
+  h2.insertAdjacentHTML('beforebegin', '<span class="kopicoon logicoon">' + ARCHIEF_IC + '</span>');
   /* De filters (1 dec): klein rechts in de kop, alle vijf; het archief opent met het filter van Lijsten, een andere keuze
      hier verandert Lijsten niet. */
   const fw = document.createElement('div'); fw.className = 'logfilters'; fw.setAttribute('role', 'radiogroup'); fw.setAttribute('aria-label', 'Filter');
@@ -4660,6 +4673,7 @@ function logOpenen(soort, doelId) {
   };
   tekenFilters();
   doel.querySelector('.wdkop').appendChild(fw);
+  logTitelPassen();
   /* Zoeken onderaan in een vaste balk, net als op de tabbladen. */
   vakLeeg($('logZoek'));
   $('logZoek').setAttribute('aria-label', c.titel + ' zoeken');
