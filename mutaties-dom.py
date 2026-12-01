@@ -3,6 +3,11 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("ster filtert niet", "  const zichtA = acties.filter((a) => (!alleenSter || a.ster) &&", "  const zichtA = acties.filter((a) => (true) &&"),
+ ("ster notities niet", "  const zichtN = notities.filter((n) => (!alleenSter || n.ster) &&", "  const zichtN = notities.filter((n) => (true) &&"),
+ ("ster niet bewaard", "if (k === 'ster') { alleenSter = true; keuzeBewaren('alleenSter');", "if (k === 'ster') { alleenSter = true;"),
+ ("ster blijft bij tik", "  tik: () => { if (alleenSter) { alleenSter = false;", "  tik: () => { if (false) { alleenSter = false;"),
+ ("menu geen escape", "if (zoekMenuOpen && e.key === 'Escape')", "if (false)"),
  ("zoeken alle mappen: geen vinkknop", "l.appendChild(zoekRij(r, m, b, q, { vink: true }));", "l.appendChild(zoekRij(r, m, b, q));"),
  ("zoeken alle mappen: naar de map", "    else actieOpenen(z.id, b);\n    return;", "    else { kiesMap(b); actieOpenen(z.id); }\n    return;"),
  ("bewerken: gekozen map blijft niet", "  if (b === gekozen) return acties.find(", "  if (true) return acties.find("),
@@ -228,7 +233,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m'
+DELEN = '5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

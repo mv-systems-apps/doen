@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TXB/IN+HRXfwbZiGi9+k630ZNZucf75ItZFYBGFpIk8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zLMJPraDLGCAztfjMEtUJLdBKZgq8D4HOTowN8NDplo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -112,6 +112,9 @@
   #tagLijst .n{font-size:17px;color:var(--grijs)}
   #tagLijst .tagoptie.nieuw .nm{color:var(--accent);font-weight:700}
   #tagLijst .tagoptie svg{flex-shrink:0}
+  #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
+  /* Het sterfilter aan (1 dec): de ster op de plek van het vergrootglas, op lichtgeel. */
+  .linksknop.sterfilter{background:#FFF4CC}
   .plusnaam{display:inline-flex;align-items:center;gap:8px}
   #tagLijst .tagoptie .sub{display:block;font-size:17px;line-height:1.3;color:var(--grijs)}
   #tagLijst .tagoptie:has(.sub){padding-top:6px;padding-bottom:6px}
@@ -644,7 +647,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-01F</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-020</div>
   </section>
 </main>
 
@@ -2632,6 +2635,7 @@ const KEUZES = {
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Openen met (30 nov, per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
+  alleenSter: { lees: (v) => { alleenSter = v === '1'; }, waarde: () => (alleenSter ? '1' : ''), leeg: () => { alleenSter = false; } },
   laptop: { lees: (v) => { laptop = v === '1'; }, waarde: () => (laptop ? '1' : ''), leeg: () => { laptop = false; } },
   /* Compacte modus (1 dec, opnieuw; per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
   compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
@@ -2947,6 +2951,7 @@ let gekozen = '';          // de gekozen map (stap 7); een ronde behandelt die a
 let acties = [];           // actieLijst van de gekozen map (en Zonder map), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
 let compact = false;         // compacte modus (1 dec, per apparaat): alleen iconen bij Wanneer en Herhalen
+let alleenSter = false;      // zoekmenu (1 dec, per apparaat): Lijsten toont alleen wat een ster heeft
 let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
 let gekoppeld = false;
 const sync = { nieuwsteDag: '', gestart: 0, afgerond: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
@@ -6137,8 +6142,9 @@ function tekenDoen() {
   const z = zoekVorm($('doenTekst').value);
   if (!z) doen.zoekIn = '';
   const past = zoeker($('doenTekst').value);
-  const zichtA = acties.filter((a) => !z || past(a.naam, a.notitie));
-  const zichtN = notities.filter((n) => !z || past(n.naam, n.notitie));
+  /* Alleen met ster (1 dec, het zoekmenu): ook de tellers van de filters volgen. */
+  const zichtA = acties.filter((a) => (!alleenSter || a.ster) && (!z || past(a.naam, a.notitie)));
+  const zichtN = notities.filter((n) => (!alleenSter || n.ster) && (!z || past(n.naam, n.notitie)));
   const open = zichtA.filter((a) => a.open || doen.vertrekt.has(a.id));
   /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
   const actief = z ? doen.zoekIn : doen.filter;
@@ -6169,7 +6175,7 @@ function tekenDoen() {
     for (const l of lijstVolgorde(hier)) {
       const erin = perLijst.get(l.id) || [];
       /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */
-      if (erin.length || (!z && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, blokVolgorde(erin, vandaag, actief), { lijstId: l.id }]);
+      if (erin.length || (!z && !alleenSter && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, blokVolgorde(erin, vandaag, actief), { lijstId: l.id }]);
     }
   /* Zonder map gekozen: de items van doen.json, zonder kop (de kop van de app zegt het al). */
   } else if (rest.length) blokken.push(['zonder', '', blokVolgorde(rest, vandaag, actief)]);
@@ -6187,7 +6193,7 @@ function tekenDoen() {
     if (eerste && alles) { knop = document.createElement('span'); knop.className = 'kopknoppen'; knop.append(alles, leeg); }
     doenBlok(doel, 'afgerond', 'Afgerond', afgerond.map((a) => [a, 'af']), vandaag, { knop }).id = 'afgerond';
   }
-  if (!blokken.length && !afgerond.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : 'Geen acties of notities'; doel.appendChild(p); }
+  if (!blokken.length && !afgerond.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : alleenSter ? 'Niets met ster' : 'Geen acties of notities'; doel.appendChild(p); }
   if (!z) logRij(doel, 'gedaan');
 }
 /* De filterknoppen: naam, en op de tweede regel het aantal (te laat telt mee). */
@@ -6312,12 +6318,16 @@ $('doenTekst').addEventListener('input', tekenDoen);
 /* Links in de invoerbalk van Doen: een vergrootglas in rust (tik = gaan
    typen), tijdens het typen de pijl terug (vak leeg, toetsenbord dicht, lijst weer
    compleet). Zelfde breedte, dus niets verspringt. */
-function linksKnop(knopId, vakId, opnieuwTekenen) {
+function linksKnop(knopId, vakId, opnieuwTekenen, rust) {
   const knop = $(knopId), vak = $(vakId);
   const bij = () => {
     const typen = document.activeElement === vak || vak.value !== '';
-    knop.innerHTML = typen ? TERUG_PIJL : LOEP;
-    knop.setAttribute('aria-label', typen ? 'Annuleren' : 'Zoeken');
+    /* rust (1 dec, het zoekmenu): in rust een eigen icoon en tik (vergrootglas = menu, of de ster = filter uit). */
+    const r = !typen && rust ? rust.stand() : null;
+    knop.innerHTML = typen ? TERUG_PIJL : r ? r.icoon : LOEP;
+    knop.setAttribute('aria-label', typen ? 'Annuleren' : r ? r.label : 'Zoeken');
+    knop.classList.toggle('sterfilter', !!(r && r.ster));
+    if (r && r.menu) knop.setAttribute('aria-haspopup', 'menu'); else knop.removeAttribute('aria-haspopup');
     knop.dataset.typen = String(typen);
   };
   /* Leeggemaakt door de app (vakLeeg): ook dan het juiste icoon (29 nov: na + in Mappen bleef de pijl staan). */
@@ -6325,6 +6335,7 @@ function linksKnop(knopId, vakId, opnieuwTekenen) {
   knop.addEventListener('mousedown', (e) => e.preventDefault());
   knop.addEventListener('pointerdown', (e) => e.preventDefault());
   knop.addEventListener('click', () => {
+    if (knop.dataset.typen !== 'true' && rust) { rust.tik(); bij(); return; }
     if (knop.dataset.typen !== 'true') { vak.focus(); bij(); return; }
     vakLeeg(vak);
     vak.blur();
@@ -6336,7 +6347,44 @@ function linksKnop(knopId, vakId, opnieuwTekenen) {
   vak.addEventListener('input', bij);
   bij();
 }
-linksKnop('doenLinks', 'doenTekst', tekenDoen);
+/* Het zoekmenu van Lijsten (1 dec): een tik op het vergrootglas geeft / (alle mappen), # (tag) en ★ (alleen met
+   ster). Met de ster aan staat die op de plek van het vergrootglas; een tik zet hem weer uit. */
+const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['#', 'Tag'], ['ster', 'Met ster']];
+let zoekMenuOpen = false;
+function zoekMenuDicht() {
+  if (!zoekMenuOpen) return;
+  zoekMenuOpen = false; tagLijst.hidden = true; tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Tags');
+  $('doenLinks').setAttribute('aria-expanded', 'false');
+}
+function zoekMenu() {
+  if (zoekMenuOpen) { zoekMenuDicht(); return; }
+  const vak = $('doenTekst');
+  tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'menu'); tagLijst.setAttribute('aria-label', 'Zoeken');
+  for (const [k, naam] of ZOEKMENU) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tagoptie menuoptie'; b.setAttribute('role', 'menuitem'); b.dataset.menu = k;
+    b.innerHTML = '<span class="h">' + (k === 'ster' ? STER_GEEL(true, 22) : '') + '</span><span class="nm"></span>';
+    if (k !== 'ster') b.querySelector('.h').textContent = k;
+    b.querySelector('.nm').textContent = naam;
+    b.addEventListener('pointerdown', (e) => e.preventDefault());
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.addEventListener('click', () => {
+      zoekMenuDicht();
+      if (k === 'ster') { alleenSter = true; keuzeBewaren('alleenSter'); $('doenLinks').bijwerken(); tekenDoen(); return; }
+      vak.value = k; vak.focus(); vak.dispatchEvent(new Event('input'));
+    });
+    tagLijst.appendChild(b);
+  }
+  tagLijstTonen(vak);
+  zoekMenuOpen = true; $('doenLinks').setAttribute('aria-expanded', 'true');
+}
+/* Buiten het menu tikken of Escape: dicht. */
+document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.contains(e.target) && !$('doenLinks').contains(e.target)) zoekMenuDicht(); }, true);
+document.addEventListener('keydown', (e) => { if (zoekMenuOpen && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); zoekMenuDicht(); $('doenLinks').focus(); } }, true);
+linksKnop('doenLinks', 'doenTekst', tekenDoen, {
+  stand: () => (alleenSter ? { icoon: STER_GEEL(true, 24), label: 'Alleen met ster, uitzetten', ster: true } : { icoon: LOEP, label: 'Zoeken', menu: true }),
+  tik: () => { if (alleenSter) { alleenSter = false; keuzeBewaren('alleenSter'); tekenDoen(); } else zoekMenu(); }
+});
 linksKnop('logLinks', 'logZoek', tekenLog);
 linksKnop('mapLinks', 'mapTekst', mapVakTekenen);
 $('logZoek').addEventListener('input', tekenLog);

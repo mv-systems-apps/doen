@@ -244,7 +244,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     [...dC.getElementById('keuze').querySelectorAll('.knop')][0].click(); await slaap(20);
     controle('doen: sluiten met wijzigingen vraagt; Weggooien sluit', dC.getElementById('actieScherm').hidden);
     const links = dC.getElementById('doenLinks'), vak = dC.getElementById('doenTekst');
-    controle('balk links: in rust een vergrootglas; tik = gaan typen', links.getAttribute('aria-label') === 'Zoeken' && (links.click(), dC.activeElement === vak) && links.getAttribute('aria-label') === 'Annuleren');
+    controle('balk links: in rust een vergrootglas; tik = het zoekmenu (1 dec); in het vak tikken = typen', links.getAttribute('aria-label') === 'Zoeken' && (links.click(), !dC.getElementById('tagLijst').hidden) && (links.click(), vak.focus(), dC.activeElement === vak) && links.getAttribute('aria-label') === 'Annuleren');
     vak.value = 'lamp'; vak.dispatchEvent(new wC.Event('input')); await slaap(20);
     controle('balk links: typen filtert', [...dC.querySelectorAll('#doenLijst .actierij')].length === 1);
     links.click(); await slaap(20);
@@ -2765,6 +2765,40 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     [...d.querySelectorAll('#doenLijst .naaraankopen')].find((x) => /Gedaan/.test(x.textContent)).querySelector('button').click(); await slaap(50);
     const rij = d.querySelector('#gedaanScherm .logrij');
     controle('Gedaan: de notitie als tweede regel', !!rij && rij.classList.contains('metnotitie') && /Zolder/.test(rij.textContent), rij && rij.outerHTML.slice(0, 200));
+    w.close();
+  }
+  if (deel('5zAD zoekmenu en sterfilter in Lijsten (1 dec)')) {
+    const od = onedrive('actie;Kast;ster=1\nactie;Bank\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'nt001', velden: { naam: 'Recept', soort: 'notitie', ster: '1' } }, { actie: 'nieuw', soort: 'item', id: 'nt002', velden: { naam: 'Adres', soort: 'notitie' } }])"); await slaap(30);
+    d.getElementById('tab-doen').click(); await slaap(30);
+    const knop = d.getElementById('doenLinks'), vak = d.getElementById('doenTekst'), tl = d.getElementById('tagLijst');
+    const namen = () => [...d.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.textContent).sort().join();
+    controle('vergrootglas: Zoeken met een menu', knop.getAttribute('aria-label') === 'Zoeken' && knop.getAttribute('aria-haspopup') === 'menu' && namen() === 'Adres,Bank,Kast,Recept', namen());
+    knop.click(); await slaap(20);
+    const opties = () => [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join('|');
+    controle('tik: menu met / (alle mappen), # (tag) en ster', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|#:Tag|ster:Met ster' && knop.getAttribute('aria-expanded') === 'true', opties());
+    knop.click(); await slaap(20);
+    controle('nog een tik: menu dicht', tl.hidden && knop.getAttribute('aria-expanded') === 'false');
+    knop.click(); await slaap(20);
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await slaap(20);
+    controle('Escape: menu dicht', tl.hidden);
+    knop.click(); await slaap(20);
+    tl.querySelector('[data-menu="/"]').click(); await slaap(30);
+    controle('/: het vak begint met / (zoeken in alle mappen), menu dicht', vak.value === '/' && tl.getAttribute('role') !== 'menu' && d.activeElement === vak, vak.value);
+    knop.click(); await slaap(30);
+    controle('pijl terug: vak weer leeg, het vergrootglas terug', vak.value === '' && knop.getAttribute('aria-label') === 'Zoeken');
+    knop.click(); await slaap(20);
+    tl.querySelector('[data-menu="ster"]').click(); await slaap(30);
+    const tal = () => [...d.querySelectorAll('#doenFilters button')][0].textContent.replace(/\D/g, '');
+    controle('ster: alleen wat een ster heeft (acties en notities); de teller volgt; de ster op de plek van het vergrootglas', namen() === 'Kast,Recept' && tal() === '1' && knop.classList.contains('sterfilter') && knop.getAttribute('aria-label') === 'Alleen met ster, uitzetten' && !knop.hasAttribute('aria-haspopup') && tl.hidden, namen() + ' ' + tal());
+    await slaap(50);
+    controle('ster: bewaard op dit apparaat', (await w.eval("kvGet('alleenSter')")) === '1');
+    vak.value = 'Ka'; vak.dispatchEvent(new w.Event('input')); await slaap(20);
+    controle('ster en zoeken samen', namen() === 'Kast', namen());
+    vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await slaap(20);
+    knop.click(); await slaap(30);
+    controle('tik op de ster: uit, alles terug, het vergrootglas terug (geen menu)', namen() === 'Adres,Bank,Kast,Recept' && !knop.classList.contains('sterfilter') && knop.getAttribute('aria-label') === 'Zoeken' && tl.hidden && w.eval("KEUZES.alleenSter.waarde()") === '', namen());
     w.close();
   }
   if (deel('5z98 koppen: open en dicht')) {

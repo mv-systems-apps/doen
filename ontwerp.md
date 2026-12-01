@@ -634,5 +634,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12aq. **1 dec (versie 1352951-01F):** zoeken in alle mappen (/): een tik opent meteen het bewerkscherm, het rondje rondt
     af, zonder naar die map te gaan (overal hetzelfde). Filters: Alles weer #E2E8EF (de blauwe tint teruggedraaid); Ooit
     blijft #E2E8EF.
+12ar. **1 dec (versie 1352951-020), zoekmenu deel 1:** in Lijsten geeft een tik op het vergrootglas een menu (zelfde stijl
+    als de taglijst): / Zoeken in alle mappen, # Tag, ★ Met ster. / en # zetten het teken in het vak. ★: alleen acties en
+    notities met een ster (tellers volgen, lege lijsten weg, samen met de periodefilters en zoeken); de ster staat dan op
+    lichtgeel op de plek van het vergrootglas; een tik zet hem uit. Per apparaat bewaard. Deel 2: @ (map en lijst);
+    deel 3: het menu in het map- en lijstscherm (# en ★) en in Mappen (#).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
