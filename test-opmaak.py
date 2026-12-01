@@ -281,6 +281,13 @@ async def main():
           const h = [...document.querySelectorAll('#scherm-instellingen .knop')].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)); toonScherm('doen');
           return h.length + '|' + h.every((x) => x === 48); }''')
         check('Instellingen: grote knoppen 48 px', r.endswith('|true') and not r.startswith('0|'), r)
+        # Vastgezet (1 dec): de lijstnaam op de telefoon onder de datum, in de laptopmodus erachter.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); handelen([{ actie: 'nieuw', soort: 'map', id: 'cv001', velden: { naam: 'Vast' } }]); const m = leegModel(); m.map = { naam: 'Vast' }; modellen.set('cv001', m); kopieen.set('cv001', { formaat: FORMAAT, tekst: '{}', eTag: '', fileId: '', tijd: Date.now(), serverDag: '', scheef: null });
+          pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv001', velden: { naam: 'Dakgoot', lijst: 'lv001', vast: '1', datum: verschuif(weekVan(datumTekst(new Date())), 1, 'week') } });
+          const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
+          const meet = () => { const r = document.querySelector('#doenLijst .actierij[data-id="iv001"]'); const d = r.querySelector('.metlijst .wanneer').getBoundingClientRect(), l = r.querySelector('.metlijst .lijstlabel').getBoundingClientRect(); return (l.top >= d.bottom - 1 ? 'onder' : Math.abs(l.top - d.top) < 6 && l.left > d.right ? 'achter' : 'anders'); };
+          const tel = meet(); laptop = true; laptopToepassen(); tekenDoen(); await w(); const lap = meet(); laptop = false; laptopToepassen(); gekozen = oud; afgeleid(); tekenDoen(); return tel + '|' + lap; }''')
+        check('Vastgezet: lijstnaam op de telefoon onder de datum, op de laptop erachter (1 dec)', r == 'onder|achter', r)
         # Bewerkscherm (1 dec): onder de knoppen 12 px tot het naamveld, gelijk aan tussen de velden.
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
           const k = $('actieDicht').getBoundingClientRect(), n = $('actieNaam').getBoundingClientRect(), t = $('actieNotitie').getBoundingClientRect(); actieDicht();

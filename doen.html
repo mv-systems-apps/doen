@@ -369,7 +369,10 @@
   /* Vastgezet (30 nov): de punaise is de kop; in de regel klein de lijst waar het item bij hoort, op één regel
      achter de datum; past het niet, dan wordt de lijstnaam afgekapt (de datum blijft heel). */
   .kopnaam.pinkop{display:flex;align-items:center}
-  .actierij .metlijst{display:flex;align-items:center;gap:10px;min-width:0}
+  /* Vastgezet (1 dec): de lijstnaam op de telefoon op een eigen regel onder de datum (achter de datum werd hij te vaak
+     afgekapt); in de laptopmodus achter de datum. */
+  .actierij .metlijst{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+  body.laptop .actierij .metlijst{flex-direction:row;align-items:center;gap:10px}
   .actierij .metlijst .wanneer{flex-shrink:0;max-width:100%}
   .actierij .lijstlabel{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;font-size:17px;line-height:1.3;color:var(--grijs)}
   .actierij .lijstlabel svg{flex-shrink:0}
@@ -652,7 +655,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-023</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-024</div>
   </section>
 </main>
 

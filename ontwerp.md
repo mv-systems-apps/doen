@@ -651,5 +651,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     de wachtrij). Link: een tik op het linkteken achter een naam (lijsten, zoeken, mappen) opent de link (tikvlak groter
     dan het teken; niet direct na vegen of lang indrukken); in het bewerkscherm is het linkicoon in het veld een knop
     "Link openen", in het accent als er een geldige link of zoekwoorden staan, anders uit.
+12av. **1 dec (versie 1352951-024):** Vastgezet: de lijstnaam op de telefoon op een eigen regel onder de datum, in de
+    laptopmodus achter de datum.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
