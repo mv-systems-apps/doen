@@ -2953,6 +2953,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('Archief-scherm in Herhalend: alleen Afval, met het filtericoon rechts in de kop', [...hs.querySelectorAll('.logrij')].map((r) => r.querySelector('.nm, .naam') ? '' : r.textContent).join('|').indexOf('Oud') === -1
       && hs.querySelectorAll('.logrij').length === 1 && !!hs.querySelector('.wdkop .logfilter.aan') && hs.querySelector('.wdkop .logfilter.aan').dataset.filter === 'herhaal', hs.innerHTML.slice(0, 300));
     const fl = () => [...hs.querySelectorAll('.wdkop .logfilter')];
+    { const h = hs.querySelector('.loggroep h3').textContent, v = w.eval("(() => { const t = dagTekst(datumTekst(new Date()), periodeTekst(datumTekst(new Date()), datumTekst(new Date()))).lang; return t[0].toUpperCase() + t.slice(1); })()");
+      controle('groepkop in Archief zoals in Lijsten ("Vandaag 1 dec"), zonder weekdag en ·', !/·/.test(h) && (h === v || /^(Gisteren|Morgen) \d+ [a-z]+$|^[A-Z][a-z] \d+ [a-z]+( '\d\d)?$/.test(h)), h); }
     controle('de vijf filters klein rechts in de kop (1 dec), Herhalend gekozen', fl().map((b) => b.dataset.filter + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'alles,nu,later,ooit,herhaal*' && hs.querySelector('.logfilters').getAttribute('role') === 'radiogroup');
     fl()[0].click(); await slaap(30);
     controle('Alles kiezen: alle regels; Lijsten houdt zijn filter', hs.querySelectorAll('.logrij').length === 2 && fl()[0].getAttribute('aria-checked') === 'true' && w.eval('doen.filter') === 'herhaal');
