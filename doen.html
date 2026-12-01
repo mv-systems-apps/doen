@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gWf9gDdxbGA+np6rVxXvxaSqSAN9+pOIJj5yY1UXJlw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e+E0VprHE12jTUUdVpH/J8G6wYkPcvTsgbKZjKs7gUc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -523,6 +523,11 @@
   #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* 1 dec: zo breed als de inhoud (640 min 2 × 14) */
   #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px} /* knoppen bovenaan, ook bij een titel van meer regels (1 dec, avond) */
   #keuze .kop h3{line-height:22px;padding:11px 0} /* de eerste regel midden naast de knoppen (44 px) */
+  /* Leesvenster (1 dec, avond): lijst en map links in de knoppenrij, de naam eronder over de volle breedte. */
+  #keuze .leesplek{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--grijs);font-size:17px}
+  #keuze .leesplek svg{flex-shrink:0}
+  #keuze .leesplek span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #keuze .leesnaam{margin:0;padding:2px 16px 4px;font-size:20px;line-height:1.3;color:var(--tekst);overflow-wrap:anywhere}
   #actieOmzetten svg{width:22px;height:22px} /* zoals de drie notitieknoppen ernaast (1 dec, avond) */ /* 1 dec, avond: 56 px met het kruisje, zo hoog als de rijen */
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje (30 nov). */
   /* Vensters met velden (1 dec): 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
@@ -712,7 +717,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-048</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-049</div>
   </section>
 </main>
 
@@ -5074,9 +5079,13 @@ function notitiePaneel(a, inhoud) {
   k.setAttribute('role', 'dialog');
   k.setAttribute('aria-modal', 'true');
   k.setAttribute('aria-label', 'Notitie bij ' + a.naam);
-  k.innerHTML = '<div class="paneel"><div class="kop"><h3></h3><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div></div>';
-  k.querySelector('h3').textContent = a.naam;
-  /* De naam altijd helemaal (1 dec, avond): in de lijsten staat hij op één regel, hier compleet. */
+  /* Opzet (1 dec, avond): bovenaan een rij met links de lijst en map (grijs) en rechts de knoppen; daaronder de naam
+     helemaal, over de volle breedte (in de lijsten staat hij op één regel). */
+  k.innerHTML = '<div class="paneel"><div class="kop"><span class="leesplek"></span><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><h3 class="leesnaam"></h3></div>';
+  k.querySelector('.leesnaam').textContent = a.naam;
+  { const c = a.b && model ? model.mappen.get(a.b) : null, ln = c ? (lijstNaamVan(a) || 'Lijst?') : '';
+    if (c) { const pl = k.querySelector('.leesplek'); pl.innerHTML = lijstIcoon('#5A6472', !lijstNaamVan(a)).replace(/width="22" height="22"/, 'width="18" height="18"');
+      const t = document.createElement('span'); t.textContent = ln + ' · ' + c.naam; pl.appendChild(t); } }
   k.querySelector('.paneel').appendChild(inhoud);
   k.querySelector('.kruis').addEventListener('click', sluitKeuze);
   /* De klik die na het loslaten nog op het scherm valt, sluit het paneel niet meteen weer. */

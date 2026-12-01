@@ -3128,10 +3128,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'n1111', velden: { naam: '" + lang + "', notitie: 'x' } }])"); await slaap(50);
     w.eval("toonScherm('doen'); kiesMap('')"); await slaap(50);
     w.eval("actieLezen(acties.find((a) => a.id === 'n1111'))"); await slaap(50);
-    const h = d.querySelector('#keuze .kop h3');
-    controle('leesvenster: naam ingekort, als knop', h.classList.contains('kort') && h.getAttribute('aria-expanded') === 'false' && !d.querySelector('#keuze .kop').classList.contains('vol'));
-    h.click(); await slaap(20);
-    controle('leesvenster: tik toont de hele naam', h.getAttribute('aria-expanded') === 'true' && d.querySelector('#keuze .kop').classList.contains('vol'));
+    const h = d.querySelector('#keuze .leesnaam');
+    controle('leesvenster: de naam helemaal onder de knoppenrij, niet ingekort en geen knop (1 dec, avond)', !!h && h.textContent === '' + lang + '' && !h.classList.contains('kort') && !h.getAttribute('role') && !d.querySelector('#keuze .kop h3') && d.querySelector('#keuze .leesplek').textContent === '');
     w.close(); vensters.length = 0;
   }
 

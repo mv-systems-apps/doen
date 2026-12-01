@@ -365,7 +365,7 @@ async def main():
           pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv006', velden: { naam: lang, lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
           const rij = document.querySelector('#doenLijst .actierij[data-id="iv006"]'), nm = rij.querySelector('.nm'), een = Math.round(nm.getBoundingClientRect().height) <= 27 && nm.scrollWidth > nm.clientWidth;
-          veegActies(rij).links(); await w(); const h = document.querySelector('#keuze .kop h3'); const vol = h.textContent === lang && h.scrollHeight <= h.clientHeight + 1 && !h.classList.contains('kort') && Math.round(h.getBoundingClientRect().height) > 50;
+          veegActies(rij).links(); await w(); const h = document.querySelector('#keuze .leesnaam'); const vol = h.textContent === lang && h.scrollHeight <= h.clientHeight + 1 && !h.classList.contains('kort') && Math.round(h.getBoundingClientRect().height) > 50;
           sluitKeuze(); gekozen = oud; afgeleid(); tekenDoen(); return een + ',' + vol; }''')
         check('naam: in de lijst één regel met …, in het leesvenster helemaal', r == 'true,true', r)
         # Vensters onderin (1 dec, avond): de kop 56 px, zo hoog als de rijen; met Compacte filters de tabbalk 44 px.
@@ -378,14 +378,14 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001');
           pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv007', velden: { naam: 'Kort', lijst: 'lv001' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv008', velden: { naam: 'Een hele lange naam van een actie die over meerdere regels in de kop van het leesvenster loopt', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
-          const lees = async (id) => { veegActies(document.querySelector('#doenLijst .actierij[data-id="' + id + '"]')).links(); await w(); const k = document.querySelector('#keuze .kop').getBoundingClientRect(), x = document.querySelector('#keuze .kruis').getBoundingClientRect(), h = document.querySelector('#keuze .kop h3'), g = document.createRange(); g.selectNodeContents(h); const eerste = g.getClientRects()[0]; sluitKeuze(); await w(); return [Math.round(x.top - k.top), Math.abs((eerste.top + eerste.bottom) / 2 - (x.top + x.bottom) / 2) <= 2]; };
+          const lees = async (id) => { veegActies(document.querySelector('#doenLijst .actierij[data-id="' + id + '"]')).links(); await w(); const k = document.querySelector('#keuze .kop').getBoundingClientRect(), x = document.querySelector('#keuze .kruis').getBoundingClientRect(), hn = document.querySelector('#keuze .leesnaam'), h = hn.getBoundingClientRect(), tg = document.createRange(), _ = tg.selectNodeContents(hn), tl = tg.getClientRects()[0].left, pl = document.querySelector('#keuze .leesplek').textContent, p = document.querySelector('#keuze .paneel').getBoundingClientRect(); sluitKeuze(); await w(); return [Math.round(x.top - k.top), h.top >= k.bottom - 1 && Math.round(tl - p.left) === 16 && Math.round(p.right - h.right) === 0 && /^Tuin · /.test(pl)]; };
           const kort = await lees('iv007'), lang = await lees('iv008');
           actieOpenen('iv007'); await w(); const wi = Math.round(document.querySelector('#actieOmzetten svg').getBoundingClientRect().width);
           $('actieNaam').value = 'Kort!'; $('actieNaam').dispatchEvent(new Event('input')); actieVraag(() => {}); await w();
           const p = document.querySelector('#keuze .paneel').getBoundingClientRect(), x = document.querySelector('#keuze .kruis').getBoundingClientRect(), kn = document.querySelector('#keuze .bewerkknoppen .knop').getBoundingClientRect();
           const vraag = Math.round(kn.top - x.bottom) + '/' + Math.round(p.bottom - kn.bottom); sluitKeuze(); actieDicht(); await w(); if ($('keuze')) { document.querySelector('#keuze .knop.tweede').click(); await w(); }
           gekozen = oud; afgeleid(); tekenDoen(); return [kort.join('/'), lang.join('/'), wi, vraag].join(','); }''')
-        check('vensters onderin: knoppen bovenaan (6 px), eerste regel midden ernaast; wisselicoon 22 px; vraag 12 px tussen, 16 eronder', r == '6/true,6/true,22,12/16', r)
+        check('vensters onderin: knoppen bovenaan (6 px); leesvenster: lijst en map links in de knoppenrij, de naam eronder over de volle breedte; wisselicoon 22 px; vraag 12 px tussen, 16 eronder', r == '6/true,6/true,22,12/16', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));
