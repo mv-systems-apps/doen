@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oZ0yVsaR+S6UO91BvT5+4GgZqzmexoJMU2beQ+xwd60='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SYv2ZcZCpSZHtAk0QZSg8KGyzbqM8P0NHjk3nU9JDh8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -318,6 +318,11 @@
   #doenFilters.mini .filter{flex:1 1 0;min-width:0;height:36px;flex-direction:row;justify-content:flex-start;gap:0;padding:0 0 0 8px;font-size:16px;border-radius:var(--r)}
   #doenFilters.mini .filter svg{flex-shrink:0}
   #doenFilters.mini .filter .n{flex:1;min-width:0;text-align:center}
+  /* Compacte filters (1 dec, avond): ook de koppen in Lijsten lager, 41 in plaats van 49 px (knoppen 32 px). */
+  body.filtersklein #doenLijst .kopbalk{min-height:40px;padding-top:4px;padding-bottom:4px}
+  body.filtersklein #doenLijst .kopbalk .alleskl,body.filtersklein #doenLijst .kopbalk .kopicoon,body.filtersklein #doenLijst .kopbalk .klappijl{height:32px}
+  body.filtersklein #doenLijst .kopbalk .alleskl,body.filtersklein #doenLijst .kopbalk .kopicoon{width:32px}
+  body.filtersklein #doenLijst .lijstkop .lijstnaam{min-height:32px}
   /* Kopbalk boven een lijst: lichtgrijsblauw, titel in het accent, rechts het aantal (en
      eventueel een pijltje om in te klappen). Elke lijst in de app ziet er zo uit. */
   /* Per telefoon (niet in doen.json): een klein grijs telefoontje, rechts in de kop of achter het label. */
@@ -694,7 +699,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-03F</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-040</div>
   </section>
 </main>
 
@@ -7354,6 +7359,7 @@ function laptopToepassen() {
   document.body.classList.toggle('compact', compact);
   $('swCompact').setAttribute('aria-checked', String(compact));
   $('swFiltersKlein').setAttribute('aria-checked', String(filtersKlein));
+  document.body.classList.toggle('filtersklein', filtersKlein);
 }
 $('swFiltersKlein').addEventListener('click', () => { filtersKlein = !filtersKlein; keuzeBewaren('filtersKlein'); laptopToepassen(); });
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); laptopToepassen(); });

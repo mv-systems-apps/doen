@@ -327,6 +327,11 @@ async def main():
         r = await pg.evaluate('''async () => { toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 80));
           const u = [...document.querySelectorAll('#doenStandaard button')].filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent.trim()); toonScherm('doen'); return u.join() || 'ok'; }''')
         check('Standaard tonen: elke naam past in zijn knop op 360 px', r == 'ok', r)
+        # Compacte filters (1 dec, avond): de koppen in Lijsten 41 px (knoppen 32), anders 49.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
+          const h = () => [...document.querySelectorAll('#doenLijst .kopbalk.klapbaar')].map((k) => Math.round(k.getBoundingClientRect().height)).reduce((m, x) => Math.min(m, x), 999); // de laagste: een lange naam mag twee regels
+          const gewoon = h(); filtersKlein = true; laptopToepassen(); tekenDoen(); await w(); const klein = h(); filtersKlein = false; laptopToepassen(); gekozen = oud; afgeleid(); tekenDoen(); return gewoon + '|' + klein; }''')
+        check('Compacte filters: lijstkoppen 41 px, anders 49 px', r == '49|41', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));
