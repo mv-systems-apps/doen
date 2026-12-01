@@ -514,9 +514,9 @@ controle('herhaaltekst: hoe een herhaling uitpakt', () => gelijk([
   K.herhaalTekst('2026-12-05', 'kwartaal'), K.herhaalTekst('2026-12-31', 'kwartaal'), K.herhaalTekst('2026-12-05', 'jaar'), K.herhaalTekst('2028-02-29', 'jaar'),
   K.herhaalTekst('2026-12', 'maand'), K.herhaalTekst('2026-12', 'kwartaal'), K.herhaalTekst('2026-12', 'jaar'), K.herhaalTekst('2026-K4', 'kwartaal'), K.herhaalTekst('2026-K4', 'jaar'),
   K.herhaalTekst('2027', 'jaar'), K.herhaalTekst('2026-12', 'week'), K.herhaalTekst('', 'week'), K.herhaalTekst('2026-12-05', '')].join('|'),
-  'Elke zondag|Elke maand op de 5e|Elke maand op de 28e|Elke maand op de 31e, in een kortere maand de laatste dag van de maand|Elke maand op de 31e, in een kortere maand de laatste dag van de maand|' +
-  'Elk kwartaal: 5 mrt, 5 jun, 5 sep en 5 dec|Elk kwartaal: 31 mrt, 30 jun, 30 sep en 31 dec|Elk jaar op 5 december|Elk jaar op 29 februari, anders 28 februari|' +
-  'Elke maand|Elk kwartaal: maart, juni, september en december|Elk jaar in december|Elk kwartaal|Elk jaar in kwartaal 4|Elk jaar|||'));
+  'Elke zondag|Elke maand op de 5e|Elke maand op de 28e|Elke maand op de 31e of de laatste dag|Elke maand op de 31e of de laatste dag|' +
+  'Elk kw.: 5 mrt, 5 jun, 5 sep en 5 dec|Elk kw.: 31 mrt, 30 jun, 30 sep en 31 dec|Elk jaar op 5 dec|Elk jaar op 29 feb, anders 28 feb|' +
+  'Elke maand|Elk kwartaal: mrt, jun, sep en dec|Elk jaar in dec|Elk kwartaal|Elk jaar in K4|Elk jaar|||'));
 controle('Nu tot en met zondag, ook als vandaag zondag is; maandag = Later', () => gelijk(['2026-11-29', '2026-11-30', '2026-W48'].map((d) => ['nu', 'later'].find((f) => K.inDoenFilter(d, f, '2026-11-29'))).join(), 'nu,later,nu'));
 controle('lezen: actie met onbekende datum komt in het logboek (K9)', () => gelijk(
   K.leesBestand(B({ items: { a1111: { naam: 'APK', datum: '2026-13' } } })).model.opgelost.join(), 'APK: onbekende datum "2026-13", getoond zonder periode'));
@@ -545,7 +545,7 @@ controle('doen-filters: Nu (te laat + deze week), Later (daarna), Ooit (zonder p
 controle('periode: andere soort kiezen houdt de plek; teksten kort en lang', () => gelijk([K.naarSoort('2026-11-27', 'kwartaal', '2026-11-21'), K.naarSoort('', 'maand', '2026-11-21'), K.naarSoort('2026-K2', 'dag', '2026-11-21'),
   K.periodeTekst('2026-11-27', '2026-11-21'), K.periodeTekst('2027-01-05', '2026-11-21'), K.periodeTekst('2026-12', '2026-11-21'), K.periodeTekst('2026-K4', '2026-11-21'), K.periodeTekst('2026-11-27', '2026-11-21', true),
   K.periodeTekst('2026-12', '2026-11-21', true), K.periodeTekst('2026-K4', '2026-11-21', true), K.periodeTekst('2027-K1', '2026-11-21')].join('|'),
-  '2026-K4|2026-11|2026-04-01|vr 27 nov|di 5 jan 2027|dec|Q4|vr 27 november|december|kwartaal 4|Q1 2027'));
+  '2026-K4|2026-11|2026-04-01|vr 27 nov|di 5 jan 2027|dec|K4|vr 27 november|december|kwartaal 4|K1 2027'));
 controle('items: open = nooit afgerond of herhalend; ongeldige herhaling bij een periode telt niet; onveilige link niet', () => {
   const al = K.actieLijst(lees({ items: { a1111: { naam: 'Vuilnis', datum: '2026-11-27', herhaal: 'week', klaar: '2026-11-20T08:00' }, a2222: { naam: 'Lamp', klaar: '2026-11-20T08:00' },
     a3333: { naam: 'Filter', datum: '2026-12', herhaal: 'week', link: 'javascript:x' } } }));
@@ -689,7 +689,7 @@ controle('half jaar: verschuiven bij dag (zelfde dag-regel als maand: 31 aug →
   '2026-09-05,2027-02-28,2027-08-31,2026-09,2027-K2,2026-K3'));
 controle('half jaar: tekst bij dag, maand en kwartaal; niet bij week en jaar', () => gelijk([K.herhaalTekst('2026-03-05', 'halfjaar'), K.herhaalTekst('2026-03', 'halfjaar'),
   K.herhaalTekst('2026-K3', 'halfjaar'), K.herhaalTekst('2026-K2', 'halfjaar'), K.herhaalTekst('2026-W10', 'halfjaar'), K.herhaalTekst('2026', 'halfjaar')].join(' | '),
-  'Elk half jaar: 5 mrt en 5 sep | Elk half jaar: maart en september | Elk half jaar: kwartaal 1 en 3 | Elk half jaar: kwartaal 2 en 4 |  | '));
+  'Elk half jaar: 5 mrt en 5 sep | Elk half jaar: mrt en sep | Elk half jaar: K1 en K3 | Elk half jaar: K2 en K4 |  | '));
 controle('half jaar: schema accepteert halfjaar; bij een week of jaar telt het niet (actie niet herhalend)', () => {
   const k = kern(), m = lees({ items: { a1111: { naam: 'Filter', datum: '2026-03-05' }, a2222: { naam: 'Week', datum: '2026-W10' }, a3333: { naam: 'Jaar', datum: '2026' } } });
   const z = ['a1111', 'a2222', 'a3333'].map((id) => k.pasToe(m, H({ actie: 'zet', soort: 'item', id, veld: 'herhaal', oud: '', nieuw: 'halfjaar' })).status);

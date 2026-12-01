@@ -3,6 +3,11 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
+  ("kwartaal kort als Q", "return (lang ? 'kwartaal ' : 'K') + d.slice(6)", "return (lang ? 'kwartaal ' : 'Q') + d.slice(6)"),
+  ("herhaaltekst: maanden voluit", "if (s === 'maand') return 'Elk jaar in ' + MAANDEN[+d.slice(5, 7) - 1];", "if (s === 'maand') return 'Elk jaar in ' + MAANDEN_LANG[+d.slice(5, 7) - 1];"),
+  ("herhaaltekst: kwartaal voluit", "return 'Elk jaar in K' + d.slice(6);", "return 'Elk jaar in kwartaal ' + d.slice(6);"),
+  ("herhaaltekst: lange tekst bij een kortere maand", "(dag > 28 ? ' of de laatste dag' : '')", "(dag > 28 ? ', in een kortere maand de laatste dag van de maand' : '')"),
+  ("herhaaltekst: Elk kwartaal voluit bij een dag", "return (herhaal === 'kwartaal' ? 'Elk kw.' : elk) + ': '", "return elk + ': '"),
   ("opruimen: niet naar Gedaan", "    if (archief && !model.gedaan.has(archiefId(r.id))) {", "    if (false) {"),
   ("archief: tijd is nu in plaats van afgerond", "const v = { naam: r.naam, tijd: r.klaar, archief: '1' };", "const v = { naam: r.naam, tijd: r.klaar.slice(0, 11) + '00:00', archief: '1' };"),
   ("archief: lijst niet mee", "  if (r.lijst) v.lijst = r.lijst;\n  return v;", "  return v;"),

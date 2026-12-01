@@ -586,5 +586,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     punaise, ster, kruisje. Het woord Actie/Notitie alleen voor de schermlezer; geen label Notitie. Onderin alleen
     prullenbak en Opslaan. De datum als invoerveld: kalendericoon links, datum links (gewoon, niet vet of onderstreept),
     pijlen samen rechts. De compacte modus is weg (een oude keuze wordt weggelaten); laptopmodus blijft.
+12y. **1 dec (versie 1352951-00D), teksten:** kwartaal kort als K (K4, K1 2027) in plaats van Q. Herhaaltoelichting
+    kort: maanden afgekort ("Elk jaar op 1 dec", "Elk half jaar: jun en dec"), "K2 en K4", "Elk jaar in K4", "Elke maand
+    op de 31e of de laatste dag", en bij een dag elk kwartaal "Elk kw.: …" (past op 360 px).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

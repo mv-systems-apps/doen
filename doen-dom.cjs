@@ -1664,7 +1664,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("actieOpenen('" + id('Dakgoot') + "')"); await slaap(30);
     controle('maand: Nee, Mnd, Kw., ½ jr, Jr', knoppen() === 'Nee,Mnd,Kw.,½ jr,Jr', knoppen());
     [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === '½ jr').click(); await slaap(20);
-    controle('maand: "Elk half jaar: maart en september"', d.getElementById('herhaalUitleg').textContent === 'Elk half jaar: maart en september', d.getElementById('herhaalUitleg').textContent);
+    controle('maand: "Elk half jaar: mrt en sep" (1 dec, kort)', d.getElementById('herhaalUitleg').textContent === 'Elk half jaar: mrt en sep', d.getElementById('herhaalUitleg').textContent);
     d.getElementById('actieDicht').click(); await slaap(20); [...d.getElementById('keuze').querySelectorAll('.knop')][0].click(); await slaap(20);
     w.eval("actieOpenen('" + id('Week') + "')"); await slaap(30);
     const wk = knoppen(); d.getElementById('actieDicht').click(); await slaap(20);

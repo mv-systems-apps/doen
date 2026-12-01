@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7FG1r2injWKGhCTQm7nQUe+8CDVQQuklHew2YMmYX8E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nK19RwdJBtGNApbN22qA/1M8RSJU1Jhr2Wi2OSBcwJo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -612,7 +612,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-00C</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-00D</div>
   </section>
 </main>
 
@@ -1772,23 +1772,25 @@ function herhaalTekst(d, herhaal, maanddag) {
   if (s === 'dag') {
     const x = dagVan(d), dag = maanddag || x.getDate();
     if (herhaal === 'week') return 'Elke ' + WEEKDAGEN_LANG[x.getDay()];
-    if (herhaal === 'maand') return 'Elke maand op de ' + dag + 'e' + (dag > 28 ? ', in een kortere maand de laatste dag van de maand' : '');
-    if (herhaal === 'jaar') { const t = dag + ' ' + MAANDEN_LANG[x.getMonth()]; return 'Elk jaar op ' + t + (t === '29 februari' ? ', anders 28 februari' : ''); }
+    /* Kort (1 dec): maanden afgekort, kwartaal als K. */
+    if (herhaal === 'maand') return 'Elke maand op de ' + dag + 'e' + (dag > 28 ? ' of de laatste dag' : '');
+    if (herhaal === 'jaar') { const t = dag + ' ' + MAANDEN[x.getMonth()]; return 'Elk jaar op ' + t + (t === '29 feb' ? ', anders 28 feb' : ''); }
     const n = herhaal === 'halfjaar' ? 2 : 4, stap = herhaal === 'halfjaar' ? 'halfjaar' : 'kwartaal';
     const keer = Array.from({ length: n }, (_, i) => dagVan(verschuif(d, i, stap, maanddag))).sort((a, b) => a.getMonth() - b.getMonth());
-    return elk + ': ' + en(keer.map((k) => k.getDate() + ' ' + MAANDEN[k.getMonth()]));
+    /* "Elk kw." (1 dec): vier data passen dan op één regel op een smalle telefoon (360 px). */
+    return (herhaal === 'kwartaal' ? 'Elk kw.' : elk) + ': ' + en(keer.map((k) => k.getDate() + ' ' + MAANDEN[k.getMonth()]));
   }
   if (s === 'maand' && herhaal === 'kwartaal') {
     const m = +d.slice(5, 7) - 1;
-    return 'Elk kwartaal: ' + en([0, 1, 2, 3].map((n) => (m + 3 * n) % 12).sort((a, b) => a - b).map((k) => MAANDEN_LANG[k]));
+    return 'Elk kwartaal: ' + en([0, 1, 2, 3].map((n) => (m + 3 * n) % 12).sort((a, b) => a - b).map((k) => MAANDEN[k]));
   }
   if (s === 'maand' && herhaal === 'halfjaar') {
     const m = +d.slice(5, 7) - 1;
-    return 'Elk half jaar: ' + en([m % 12, (m + 6) % 12].sort((a, b) => a - b).map((k) => MAANDEN_LANG[k]));
+    return 'Elk half jaar: ' + en([m % 12, (m + 6) % 12].sort((a, b) => a - b).map((k) => MAANDEN[k]));
   }
-  if (s === 'kwartaal' && herhaal === 'halfjaar') { const k = +d.slice(6); return 'Elk half jaar: kwartaal ' + en([k, (k + 1) % 4 + 1].sort()); }
-  if (s === 'maand') return 'Elk jaar in ' + MAANDEN_LANG[+d.slice(5, 7) - 1];
-  return 'Elk jaar in kwartaal ' + d.slice(6);
+  if (s === 'kwartaal' && herhaal === 'halfjaar') { const k = +d.slice(6); return 'Elk half jaar: ' + en([k, (k + 1) % 4 + 1].sort().map((x) => 'K' + x)); }
+  if (s === 'maand') return 'Elk jaar in ' + MAANDEN[+d.slice(5, 7) - 1];
+  return 'Elk jaar in K' + d.slice(6);
 }
 /* Filters bij Doen (volgorde van de knoppen); zie doenBand. */
 const DOEN_FILTERS = ['alles', 'nu', 'later', 'ooit', 'herhaal'];
@@ -1828,7 +1830,7 @@ function naarSoort(d, soort, vandaag) {
   if (soort === 'jaar') return b.slice(0, 4);
   return '';
 }
-/* Kort in de lijst ("do 27 nov", "dec", "Q4", "2027"), lang ("do 27 november")
+/* Kort in de lijst ("do 27 nov", "dec", "K4", "2027"), lang ("do 27 november")
    bij het bladeren en lezen; het jaar alleen als het niet dit jaar is. */
 /* "1–7 dec", over een maandgrens "29 dec – 4 jan" (lang: met de hele maandnaam). */
 function weekBereik(d, lang) {
@@ -1840,10 +1842,10 @@ function periodeTekst(d, vandaag, lang) {
   if (s === 'dag' && !lang && d === vandaag) return 'vandaag';
   if (s === 'dag' && !lang && vandaag && d === verschuif(vandaag, 1, 'dag')) return 'morgen';
   if (s === 'dag') { const x = dagVan(d); return WEEKDAGEN[x.getDay()] + ' ' + x.getDate() + ' ' + (lang ? MAANDEN_LANG : MAANDEN)[x.getMonth()] + (ander ? ' ' + j : ''); }
-  /* Kort in de lijst (29 nov): "dec" en "Q4"; lang (lezen, bladeren) voluit. Q alleen hier. */
+  /* Kort in de lijst (29 nov): "dec" en "K4" (1 dec, was Q4); lang (lezen, bladeren) voluit. */
   if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1] + (ander ? ' ' + j : '');
   if (s === 'week') return (lang ? 'week ' : 'wk ') + +d.slice(6) + (ander ? ' ' + j : '') + ' (' + weekBereik(d, lang) + ')';
-  if (s === 'kwartaal') return (lang ? 'kwartaal ' : 'Q') + d.slice(6) + (ander ? ' ' + j : '');
+  if (s === 'kwartaal') return (lang ? 'kwartaal ' : 'K') + d.slice(6) + (ander ? ' ' + j : '');
   return s === 'jaar' ? j : '';
 }
 /* Open: nooit afgerond, of herhalend (klaar is dan de laatste keer). */
@@ -3813,7 +3815,7 @@ function naamVan(h) {
 function waardeTekst(veld, v) {
   const vandaag = datumTekst(new Date());
   if (v === undefined || v === null || v === '') return 'leeg';
-  /* Maand en kwartaal voluit ("december", "kwartaal 1"); Q4 en dec staan alleen in de lijst. */
+  /* Maand en kwartaal voluit ("december", "kwartaal 1"); K4 en dec staan alleen in de lijst. */
   if (veld === 'datum' && periodeSoort(v)) return periodeRegel(v, vandaag, periodeSoort(v) === 'maand' || periodeSoort(v) === 'kwartaal').lang;
   if (veld === 'link') { try { return linkNaam(v); } catch (e) { return v; } }
   if (veld === 'herhaal') return herhaalWoord(v);
@@ -4142,7 +4144,7 @@ function pasTreden(el, zet, treden) {
 }
 /* Het bewerkscherm en het paneel van een actie (R7): "gisteren, vr 7 november" → "gisteren, vr 7 nov" →
    "gisteren"; het jaar alleen als het niet dit jaar is. Andere dagen en periodes zoals periodeRegel. */
-/* Het datumveld (30 nov avond): dezelfde tekst als in de lijsten ("vandaag 30 nov", "wk → (7–13 dec)", "Q4"); past
+/* Het datumveld (30 nov avond): dezelfde tekst als in de lijsten ("vandaag 30 nov", "wk → (7–13 dec)", "K4"); past
    het niet, dan de korte vorm. */
 function wanneerTreden(d, vandaag) {
   const t = periodeRegel(d, vandaag);
