@@ -301,6 +301,28 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.close();
   }
 
+  if (deel('5zAG sorteerknop A–Z of datum (1 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const huis = await maak('Huis');
+    const v = w.eval('datumTekst(new Date())'), wk = w.eval("weekVan(datumTekst(new Date()))"), later = w.eval("verschuif(weekVan(datumTekst(new Date())), 2, 'week')"), gisteren = w.eval("verschuif(datumTekst(new Date()), -1, 'dag')");
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 's0005', velden: { naam: 'Bank', datum: '" + wk + "' } }, { actie: 'nieuw', soort: 'item', id: 's0001', velden: { naam: 'Zaag', datum: '" + v + "' } }, { actie: 'nieuw', soort: 'item', id: 's0002', velden: { naam: 'Appel' } }, { actie: 'nieuw', soort: 'item', id: 's0003', velden: { naam: 'Kast', datum: '" + later + "' } }, { actie: 'nieuw', soort: 'item', id: 's0004', velden: { naam: 'Mest', datum: '" + gisteren + "' } }], '" + huis + "'))"); await slaap(20);
+    w.eval("doen.filter = 'alles'"); d.getElementById('tab-doen').click(); await slaap(30);
+    const volg = () => [...d.querySelectorAll('#doenLijst .actierij:not(.afgerond) .nm')].map((x) => x.firstChild.textContent).join();
+    const k = () => d.getElementById('sorteren');
+    controle('sorteerknop naast de klapknop, standaard A–Z; te laat bovenaan', !!k() && k().parentNode === d.getElementById('allesKlappen').parentNode && k().nextElementSibling === d.getElementById('allesKlappen') && /A–Z, wisselen naar datum/.test(k().getAttribute('aria-label')) && volg() === 'Mest,Appel,Bank,Kast,Zaag', volg());
+    k().click(); await slaap(30);
+    controle('tik: op datum (zonder datum achteraan); het icoon wisselt; bewaard', volg() === 'Mest,Zaag,Bank,Kast,Appel' && /datum, wisselen naar A–Z/.test(k().getAttribute('aria-label')) && (await w.eval("kvGet('sorteerDatum')")) === '1', volg());
+    w.eval("doen.filter = 'later'; tekenDoen()"); await slaap(20);
+    const later2 = volg();
+    k().click(); await slaap(30);
+    controle('ook in een filter (Later): datum en A–Z', later2.indexOf('Kast') !== -1 && volg().indexOf('Kast') !== -1, later2 + ' | ' + volg());
+    w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
+    controle('Nu, A–Z: niet meer vast op datum', volg() === 'Mest,Bank,Zaag', volg());
+    w.close();
+  }
+
   if (deel('5z1d botsingsmelding: leesbare waarden')) {
     const odB = onedrive('actie;Schilder bellen\n');
     const wB = await start(odB); await rust(800);

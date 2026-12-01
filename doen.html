@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CFWuOvOKjvMYoc2koSs0rF4XTmX/d83Bm1zjCHEveeY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cRP3TfVA9yEdhr1euRg90gFGF5YggFWDEWX9MXcR9FQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -655,7 +655,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-024</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-025</div>
   </section>
 </main>
 
@@ -2652,6 +2652,7 @@ const KEUZES = {
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Openen met (30 nov, per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
+  sorteerDatum: { lees: (v) => { sorteerDatum = v === '1'; }, waarde: () => (sorteerDatum ? '1' : ''), leeg: () => { sorteerDatum = false; } },
   alleenSter: { lees: (v) => { alleenSter = v === '1'; }, waarde: () => (alleenSter ? '1' : ''), leeg: () => { alleenSter = false; } },
   laptop: { lees: (v) => { laptop = v === '1'; }, waarde: () => (laptop ? '1' : ''), leeg: () => { laptop = false; } },
   /* Compacte modus (1 dec, opnieuw; per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
@@ -2968,6 +2969,7 @@ let gekozen = '';          // de gekozen map (stap 7); een ronde behandelt die a
 let acties = [];           // actieLijst van de gekozen map (en Zonder map), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
 let compact = false;         // compacte modus (1 dec, per apparaat): alleen iconen bij Wanneer en Herhalen
+let sorteerDatum = false;    // Lijsten (1 dec, per apparaat): op datum in plaats van A–Z
 let alleenSter = false;      // zoekmenu (1 dec, per apparaat): Lijsten toont alleen wat een ster heeft
 let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
 let gekoppeld = false;
@@ -5845,7 +5847,8 @@ function blokVolgorde(lijst, vandaag, actief) {
     return ex < ey ? -1 : ex > ey ? 1 : bx < by ? -1 : bx > by ? 1 : SORTEER.compare(x.naam, y.naam); };
   const act = lijst.filter((x) => x.soort !== 'notitie'), not = lijst.filter((x) => x.soort === 'notitie');
   const laat = act.filter((a) => actieGroep(a.datum, vandaag) === 'laat').sort(opDatum);
-  const rest = act.filter((a) => actieGroep(a.datum, vandaag) !== 'laat').sort(actief && actief !== 'alles' ? opDatum : (x, y) => SORTEER.compare(x.naam, y.naam));
+  /* De sorteerknop (1 dec): A–Z of op datum, in elk filter; te laat (op datum) en ster blijven bovenaan. */
+  const rest = act.filter((a) => actieGroep(a.datum, vandaag) !== 'laat').sort(sorteerDatum ? opDatum : (x, y) => SORTEER.compare(x.naam, y.naam));
   const groep = !actief || actief === 'alles' ? 'alles' : actief === 'herhaal' ? 'week' : actief;
   return sterEerst(laat).map((a) => [a, 'laat']).concat(sterEerst(rest).map((a) => [a, groep]), sterEerst(not).map((n) => [n, 'n']));
 }
@@ -5923,6 +5926,17 @@ const KLAP_IN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" str
 const KLAP_UIT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"></path></svg>';
 /* De klapknop (1 dec, terug naar het gedrag van 29 nov): in de standaardstand (alles open, Afgerond dicht) zet een tik
    alles dicht, ook Afgerond; anders terug naar de standaard. Het icoon toont wat een tik doet. */
+/* Naast de klapknop (1 dec): de sortering die aan staat; een tik wisselt tussen A–Z en datum. */
+const SORT_AZ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5L6.5 3 9 9.5M4.8 7.5h3.4M4 14h5l-5 7h5"></path><path d="M17 4v16M13.5 16.5L17 20l3.5-3.5"></path></svg>';
+const SORT_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="10" height="10"></rect><path d="M2.5 8.5h10M5.5 3v3.5M9.5 3v3.5"></path><path d="M17 4v16M13.5 16.5L17 20l3.5-3.5"></path></svg>';
+function sorteerKnop() {
+  const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein alleskl'; k.id = 'sorteren';
+  k.setAttribute('aria-label', sorteerDatum ? 'Gesorteerd op datum, wisselen naar A–Z' : 'Gesorteerd op A–Z, wisselen naar datum');
+  k.innerHTML = sorteerDatum ? SORT_DATUM : SORT_AZ;
+  k.addEventListener('click', () => { sorteerDatum = !sorteerDatum; keuzeBewaren('sorteerDatum'); tekenDoen(); const n = $('sorteren'); if (n) n.focus({ preventScroll: true }); });
+  return k;
+}
+function kopKnoppen(sleutels) { const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(sorteerKnop(), allesKlapKnop(sleutels)); return w; }
 function allesKlapKnop(sleutels) {
   const standaard = sleutels.every((x) => (x === 'afgerond' ? doen.dicht.has(x) : !doen.dicht.has(x)));
   const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein alleskl'; k.id = 'allesKlappen';
@@ -6218,7 +6232,7 @@ function tekenDoen() {
   for (const b of blokken) if (b[1]) sleutels.push(b[0]);
   if (afgerond.length) sleutels.push('afgerond');
   /* Alles klappen op de eerste kop (niet tijdens zoeken: dan staat alles open). */
-  const alles = !z && sleutels.length ? allesKlapKnop(sleutels) : null;
+  const alles = !z && sleutels.length ? kopKnoppen(sleutels) : null;
   let eerste = true;
   for (const [sleutel, titel, rijen, o] of blokken) { doenBlok(doel, sleutel, titel, rijen, vandaag, Object.assign({}, o, eerste && titel && alles ? { alles } : {})); if (titel) eerste = false; }
   if (afgerond.length) {

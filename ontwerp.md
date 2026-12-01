@@ -653,5 +653,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     "Link openen", in het accent als er een geldige link of zoekwoorden staan, anders uit.
 12av. **1 dec (versie 1352951-024):** Vastgezet: de lijstnaam op de telefoon op een eigen regel onder de datum, in de
     laptopmodus achter de datum.
+12aw. **1 dec (versie 1352951-025):** Lijsten: naast de klapknop een sorteerknop (toont A–Z of datum; een tik wisselt;
+    per apparaat bewaard, standaard A–Z). Geldt in elk filter; te laat (op datum) en ster blijven bovenaan; zonder datum
+    achteraan bij datum. De vaste sortering (Alles op naam, de filters op datum) vervalt.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

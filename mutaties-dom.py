@@ -3,6 +3,8 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("sorteren altijd A-Z", ".sort(sorteerDatum ? opDatum : (x, y) => SORTEER.compare(x.naam, y.naam));", ".sort((x, y) => SORTEER.compare(x.naam, y.naam));"),
+ ("sorteren niet bewaard", "sorteerDatum = !sorteerDatum; keuzeBewaren('sorteerDatum');", "sorteerDatum = !sorteerDatum;"),
  ("linkteken opent niet", "  if (!h || !h.link) return;\n  e.preventDefault(); e.stopPropagation();", "  if (true) return;\n  e.preventDefault(); e.stopPropagation();"),
  ("linkteken opent ook de regel", "  if (!h || !h.link) return;\n  e.preventDefault(); e.stopPropagation();", "  if (!h || !h.link) return;"),
  ("linkknop altijd aan", "linkKan = () => { linkOpen.disabled = !linkVanInvoer(link.value); };", "linkKan = () => {};"),
@@ -240,7 +242,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m'
+DELEN = '5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
