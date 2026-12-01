@@ -310,6 +310,13 @@ async def main():
           const meet = () => { const r = document.querySelector('#doenLijst .actierij[data-id="iv001"]'); const d = r.querySelector('.metlijst .wanneer').getBoundingClientRect(), l = r.querySelector('.metlijst .lijstlabel').getBoundingClientRect(); return (l.top >= d.bottom - 1 ? 'onder' : Math.abs(l.top - d.top) < 6 && l.left > d.right ? 'achter' : 'anders'); };
           const tel = meet(); laptop = true; laptopToepassen(); tekenDoen(); await w(); const lap = meet(); laptop = false; laptopToepassen(); gekozen = oud; afgeleid(); tekenDoen(); return tel + '|' + lap; }''')
         check('Vastgezet: lijstnaam op de telefoon onder de datum, op de laptop erachter (1 dec)', r == 'onder|achter', r)
+        # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
+        r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
+          const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));
+          const links = (sel) => { const n = [...document.querySelectorAll(sel)].find((k) => /Vastgezet|Tuin/.test(k.textContent)); const t = document.createTreeWalker(n, NodeFilter.SHOW_TEXT).nextNode(); const g = document.createRange(); g.selectNodeContents(t); return g.getBoundingClientRect().left; };
+          const v = links('[data-blok="vast"] .kopbalk'), l = links('[data-blok^="lijst"] .kopbalk'); gekozen = oud; afgeleid(); tekenDoen();
+          return Math.round((v - l) * 10) / 10 + ''; }''')
+        check('kop Vastgezet: de naam op dezelfde lijn als de lijstnamen (1 dec)', r == '0', r)
         # De pijl van volgende week (1 dec): aan beide kanten ongeveer even veel ruimte (2–4 px).
         r = await pg.evaluate('''async () => { const el = document.createElement('span'); el.style.fontSize = '17px'; document.body.appendChild(el); metPijl(el, 'wk→ (7–13 dec)');
           const p = el.querySelector('svg.pijl').getBoundingClientRect(), r1 = document.createRange(); r1.selectNodeContents(el.firstChild); const a = r1.getBoundingClientRect();

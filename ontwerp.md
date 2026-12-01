@@ -713,5 +713,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     typen de pijl terug; 48 px; placeholder "Lijst").
 12bp. **1 dec (versie 1352951-039):** Vastgezet: in de kop naast de punaise ook het woord "Vastgezet", zoals de andere blokken een icoon en een naam hebben.
 12bq. **1 dec (versie 1352951-03A):** De +: typen is alleen zoeken, er staat niets boven de balk. De + toont de keuze "+ [icoon] naam" (één regel per soort die nog niet bestaat); nog eens + of verder typen sluit hem. Leeg vak: de cursor erin. Eén soort mogelijk (Mappen): meteen toevoegen. Enter voegt meteen de standaard toe (Lijsten en lijst: actie, mapscherm: lijst).
+12br. **1 dec (versie 1352951-03B):** Kop van Vastgezet: de punaise 22 px, zo groot als het lijsticoon, zodat "Vastgezet" op dezelfde lijn staat als de lijstnamen.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
