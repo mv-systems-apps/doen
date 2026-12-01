@@ -581,5 +581,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     (open als de huidige erin staat), zoeken zet alles open; lijsticoon in de mapkleur. Naar links vegen = Welke
     lijst? (meteen, zonder melding; een nieuwe naam maakt meteen de lijst); lang indrukken = leesvenster; zonder map
     blijft links vegen het leesvenster.
+12x. **1 dec (versie 1352951-00C), bewerkscherm:** linksboven de wisselknop (toont waar hij heen gaat: blaadje bij een
+    actie, rondje met vinkje bij een notitie), direct ernaast de drie notitieknoppen, even groot als het kruisje; rechts
+    punaise, ster, kruisje. Het woord Actie/Notitie alleen voor de schermlezer; geen label Notitie. Onderin alleen
+    prullenbak en Opslaan. De datum als invoerveld: kalendericoon links, datum links (gewoon, niet vet of onderstreept),
+    pijlen samen rechts. De compacte modus is weg (een oude keuze wordt weggelaten); laptopmodus blijft.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

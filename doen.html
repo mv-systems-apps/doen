@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-g9l7imOL2UmxrB+JXDFlN1KKNTEAc9QXdLSaJoRiTwE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7FG1r2injWKGhCTQm7nQUe+8CDVQQuklHew2YMmYX8E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -48,16 +48,6 @@
   #actieScherm .metic > textarea,#actieScherm .metic > input{padding-left:44px}
   .kiesveld .lijstplek{display:flex;flex-shrink:0}
   /* Compacte modus (per apparaat): geen labels bij Notitie, Link, Lijst en Map; de iconen zeggen het. */
-  body.compact #actieScherm .notkop label[for="actieNotitie"],body.compact #actieScherm .wkop,body.compact #herhaalLabel{display:none}
-  body.compact #actieScherm .notkop{margin-top:0}
-  body.compact #notitieVeld{padding-bottom:0}
-  body.compact #wanneerVeld{padding-top:0}
-  body.compact #actieScherm .notkop{align-items:flex-end}
-  body.compact #actieScherm .notkop .notknoppen{margin:0 0 0 auto;align-self:flex-end}
-  body.compact #actieScherm .notkop #wanneerNu{margin:0;justify-content:flex-start}
-  body.compact #actieScherm .notkop #wanneerNu button{padding:2px;min-height:0}
-  body.compact #herhaalUitleg{margin:0 0 2px}
-  body.compact #actieScherm label[for="actieLink"],body.compact #lijstLabel,body.compact #mapLabel{display:none}
   body.laptop .doenfilters .filter{height:46px;flex-direction:row;gap:8px}
   .rij .schakel{margin-left:auto}
   /* scrollbar-gutter: op een laptop blijft de ruimte voor de scrollbalk vrij, zodat het beeld niet verspringt
@@ -100,7 +90,16 @@
   #balk-actie .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
   .bewerkknoppen .prul{width:56px;height:56px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#FBE4E5}
   /* Omzetten (stap 9): even groot als de prullenbak, maar neutraal (niets gaat verloren). */
-  .bewerkknoppen #actieOmzetten{background:var(--tint)}
+  /* De kop van het bewerkscherm (1 dec): links de wisselknop en de drie notitieknoppen, rechts punaise, ster, kruisje. */
+  #actieScherm .wdkop .notknoppen{display:flex;gap:4px;margin:0 auto 0 -2px;align-self:center}
+  #actieScherm .wdkop .notknoppen .icoonknop.notknop{margin:0}
+  #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
+  #actieScherm .wdkop .notknop svg{width:22px;height:22px}
+  /* De datum (1 dec): als een invoerveld, met het kalendericoon links, de datum links en de pijlen samen rechts. */
+  #wanneerBlader.blader{height:48px;border:2px solid var(--veldrand);border-radius:var(--r);padding-left:12px;box-sizing:border-box}
+  #wanneerBlader.blader > .vakic{display:flex;flex:0 0 auto;margin-right:10px}
+  #wanneerBlader.blader span.pas,#wanneerBlader.blader label{text-align:left;justify-content:flex-start;font-size:20px;font-weight:400;color:var(--tekst);text-decoration:none}
+  #wanneerBlader.blader button{width:44px;height:44px}
   #balk-actie .knop{flex:1;min-height:56px;font-size:18px}
   /* ---------- tags kiezen ---------- */
   /* Rand in het accent zoals het vak waarin je typt; de schaduw laat zien dat hij erboven zweeft (bij een notitie ligt hij over Naam). */
@@ -121,7 +120,7 @@
   #doenLijst,#mapLijst,.mapinhoud{display:flex;flex-direction:column;gap:12px}
   h2.klapkop{margin:0;font:inherit}
   #actieScherm{display:flex;flex-direction:column;gap:12px}
-  #actieScherm .wdkop{padding:0 6px 0 16px}
+  #actieScherm .wdkop{padding:0 6px 0 8px}
   /* De kop krijgt de focus (schermlezer, geen toetsenbord omhoog); geen zichtbare rand daaromheen (29 nov). */
   .wdkop h2[tabindex="-1"]:focus{outline:none}
   #actieScherm .veld{padding:0}
@@ -143,10 +142,8 @@
   .segment button{flex:1;min-width:0;height:44px;border:0;padding:0;background:#E2E8EF;color:var(--accent);font-size:17px;font-weight:600}
   .segment button[aria-checked="true"]{background:var(--accent);color:#FFFFFF}
   .segment button.segic{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:15px;font-weight:400}
-  /* Laptop: het onderschrift rechts van het icoon; compact: alleen het icoon (de schermlezer hoort aria-label). */
+  /* Laptop: het onderschrift rechts van het icoon. */
   body.laptop .segment button.segic{height:44px;flex-direction:row;gap:6px}
-  body.compact .segment button.segic{height:44px}
-  body.compact .segment button.segic span{display:none}
   .blader{display:flex;align-items:center;height:52px;background:#FFFFFF;border:1px solid var(--lijn)}
   .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
   .blader span{flex:1;text-align:center;font-size:20px;font-weight:600}
@@ -576,7 +573,6 @@
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="laptopLabel">Laptopmodus</span><button class="schakel" id="swLaptop" type="button" role="switch" aria-labelledby="laptopLabel"></button></div>
-        <div class="rij"><span class="label" id="compactLabel">Compacte modus</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
@@ -616,7 +612,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-00B</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-00C</div>
   </section>
 </main>
 
@@ -650,7 +646,6 @@
 <div class="onderbalk" id="balk-actie" hidden>
   <div class="bewerkknoppen">
     <button class="prul" id="actieWeg" type="button" aria-label="Actie verwijderen"></button>
-    <button class="prul" id="actieOmzetten" type="button" aria-label="Omzetten naar notitie"></button>
     <button class="knop" id="actieOpslaan" type="button">Opslaan</button>
   </div>
 </div>
@@ -2573,7 +2568,8 @@ const KEUZES = {
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Openen met (30 nov, per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
   laptop: { lees: (v) => { laptop = v === '1'; }, waarde: () => (laptop ? '1' : ''), leeg: () => { laptop = false; } },
-  compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
+  /* De compacte modus bestaat niet meer (1 dec): een oude keuze wordt weggelaten. */
+  compact: { lees: () => {}, waarde: () => '', leeg: () => {} },
   openMet: { lees: (v) => { openMet = v === '-' || (isTekst(v) && ID_PATROON.test(v)) ? v : ''; }, waarde: () => openMet, leeg: () => { openMet = ''; } },
   /* Welke blokken in Doen dicht staan (per apparaat; stap 8). Afgerond staat standaard dicht. */
   /* De actieve lijst bestaat niet meer (1 dec): een oude keuze wordt weggelaten. */
@@ -2885,7 +2881,6 @@ const modellen = new Map(); // b → model van een mapbestand
 let gekozen = '';          // de gekozen map (stap 7); een ronde behandelt die altijd
 let acties = [];           // actieLijst van de gekozen map (en Zonder map), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
-let compact = false;         // compacte modus (30 nov, per apparaat): zie de CSS bij body.compact
 let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
 let gekoppeld = false;
 const sync = { nieuwsteDag: '', gestart: 0, afgerond: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
@@ -4875,21 +4870,29 @@ function tekenTab() {
 const REGEL_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4M9 15.5h6"></path></svg>';
 const REGEL_BOVEN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="8" rx="1.5" fill="#C3CFDC"></rect><path d="M12 5v4M10 7h4"></path><path d="M4 15h16M4 19.5h11"></path></svg>';
 const REGEL_ONDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16M4 9h11"></path><rect x="3.5" y="13" width="17" height="8" rx="1.5" fill="#C3CFDC"></rect><path d="M12 15v4M10 17h4"></path></svg>';
-function notitieKnoppen(vak) {
-  const veld = vak && vak.closest('.veld'), lab = veld && veld.querySelector('label[for="' + vak.id + '"]');
-  if (!lab || lab.parentElement.classList.contains('notkop')) return;
-  const kop = document.createElement('div'); kop.className = 'notkop';
-  lab.before(kop); kop.appendChild(lab);
-  const rij = document.createElement('span'); rij.className = 'notknoppen';
+/* na (1 dec, bewerkscherm): de knoppen in de kop, direct na dit element, zo groot als het kruisje; zonder: zoals
+   vroeger boven het veld, naast het label. */
+function notitieKnoppen(vak, na) {
+  let rij;
+  if (na) {
+    rij = document.createElement('span'); rij.className = 'notknoppen';
+    na.after(rij);
+  } else {
+    const veld = vak && vak.closest('.veld'), lab = veld && veld.querySelector('label[for="' + vak.id + '"]');
+    if (!lab || lab.parentElement.classList.contains('notkop')) return;
+    const kop = document.createElement('div'); kop.className = 'notkop';
+    lab.before(kop); kop.appendChild(lab);
+    rij = document.createElement('span'); rij.className = 'notknoppen';
+    kop.appendChild(rij);
+  }
   for (const [waar, naam, ic] of [['datum', 'Datum bovenaan', REGEL_DATUM], ['boven', 'Regel bovenaan', REGEL_BOVEN], ['onder', 'Regel onderaan', REGEL_ONDER]]) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'notknop'; b.setAttribute('aria-label', naam); b.innerHTML = ic;
+    const b = document.createElement('button'); b.type = 'button'; b.className = na ? 'icoonknop notknop' : 'notknop'; b.setAttribute('aria-label', naam); b.innerHTML = ic;
     /* Het toetsenbord blijft open: de knop neemt de focus niet over (zoals de tagkeuze). */
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('mousedown', (e) => e.preventDefault());
     b.addEventListener('click', () => regelErbij(vak, waar));
     rij.appendChild(b);
   }
-  kop.appendChild(rij);
 }
 /* De datum van vandaag als "dd-mm " (met een spatie erachter: daar begin je te typen). */
 function datumKort(d) { return tweeCijfers(d.getDate()) + '-' + tweeCijfers(d.getMonth() + 1) + ' '; }
@@ -5627,6 +5630,8 @@ function actieMerkKnoppen(kop, id, klasse) {
   }
 }
 /* Blaadje (notitie, stap 8): op de plek van het rondje, even groot, zodat de namen uitgelijnd blijven. */
+/* De wisselknop naar een actie (1 dec): een rondje met een vinkje. */
+const ACTIE_VINK = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l3 3 5-6"></path></svg>';
 const BLAADJE = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M5.5 2.5h9l4 4v15h-13z"></path><path d="M14.5 2.5v4h4"></path><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4.5"></path></svg>';
 const ARCHIEF_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>';
 /* Lijsticoon in een kleur (de mapkleur); gestippeld voor Lijst? (nog geen lijst; 1 dec). */
@@ -6391,7 +6396,7 @@ function tekenSoort() {
   $('wanneerVeld').hidden = notitie;
   if (notitie) { $('herhaalVeld').hidden = true; $('wanneerNu').textContent = ''; } else tekenWanneer();
   const k = $('actieOmzetten');
-  k.innerHTML = notitie ? PLUS_IC.actie().replace(/22/g, '28') : BLAADJE;
+  k.innerHTML = notitie ? ACTIE_VINK : BLAADJE;
   k.setAttribute('aria-label', notitie ? 'Omzetten naar actie' : 'Omzetten naar notitie');
   $('actieWeg').setAttribute('aria-label', notitie ? 'Notitie verwijderen' : 'Actie verwijderen');
 }
@@ -6416,6 +6421,7 @@ function tekenLijstVeld() {
   $('actieLijst').querySelector('.lijstplek').innerHTML = l ? LIJST_IC : LIJST_IC.replace('#334E68', '#5A6472');
 }
 /* Iconen in de velden notitie en link (30 nov avond). */
+const VAK_KALENDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>';
 const VAK_LINK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>';
 const VAK_NOTITIE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M5.5 2.5h9l4 4v15h-13z"></path><path d="M14.5 2.5v4h4"></path><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"></path></svg>';
 /* "Welke map?": Geen bovenaan, dan Favorieten (eigen volgorde) en Overige (alfabetisch). Een map zonder kopie
@@ -6547,25 +6553,20 @@ function actieOpenen(id) {
   });
   const doel = $('actieScherm');
   deelOpen(doel, 'balk-actie');
-  doel.innerHTML = '<div class="wdkop"><h2 id="actieKop"></h2><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
+  /* Kop (1 dec): de soort alleen voor de schermlezer; zichtbaar de wisselknop (toont waar hij heen gaat) en de
+     notitieknoppen. */
+  doel.innerHTML = '<div class="wdkop"><h2 id="actieKop" class="vh"></h2><button class="icoonknop" id="actieOmzetten" type="button"></button><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     /* Geen label "Naam" boven de naam (30 nov avond: scheelt ruimte); de schermlezer hoort het via aria-label. */
     '<div class="veld"><textarea id="actieNaam" aria-label="Naam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
-    '<div class="veld" id="notitieVeld"><label for="actieNotitie">Notitie</label><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="actieNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
+    '<div class="veld" id="notitieVeld"><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="actieNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
     ('<div class="veld" id="wanneerVeld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--accent)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
     '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--accent)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>') +
     '<div class="veld"><label for="actieLink">Link</label><span class="metic"><span class="vakic">' + VAK_LINK + '</span><input id="actieLink" aria-label="Link" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
     '<div class="veld" id="lijstVeld"><span class="label2" id="lijstLabel" style="font-weight:600;color:var(--accent)">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
     (a.b || model.mappen.size ? '<div class="veld"><span class="label2" id="mapLabel" style="font-weight:600;color:var(--accent)">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '');
   tagKeuze('actieNotitie', alleNotities, true);
-  notitieKnoppen($('actieNotitie'));
-  /* Compact (30 nov avond): de regel met de notitieknoppen onder het notitieveld, met links "Vandaag"; de datum boven
-     de wanneer-knoppen; bij Herhalen de uitleg op de plek van het woord. */
-  if (compact) {
-    const kop = doel.querySelector('.notkop');
-    if (kop) { kop.parentNode.appendChild(kop); kop.prepend($('wanneerNu')); }
-    $('wanneerSoort').before($('wanneerBlader'));
-    $('herhaalSoort').before($('herhaalUitleg'));
-  }
+  notitieKnoppen($('actieNotitie'), $('actieOmzetten'));
+  $('actieOmzetten').addEventListener('click', actieOmzetten);
   const vakken = [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']];
   const hoogte = () => { for (const [v] of vakken) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; } };
   for (const [v, veld] of vakken) {
@@ -6645,8 +6646,8 @@ function tekenWanneer() {
   bl.innerHTML = '';
   if (soort) {
     bl.className = 'blader';
-    bl.innerHTML = '<button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><span></span><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
-    if (soort !== 'dag' && soort !== 'week') { const sp = bl.querySelector('span'); sp.classList.add('pas'); pasTreden(sp, (x) => { sp.textContent = x; }, wanneerTreden(bd.datum, vandaag)); }
+    bl.innerHTML = '<span class="vakic">' + VAK_KALENDER + '</span><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
+    if (soort !== 'dag' && soort !== 'week') { const sp = bl.querySelector('span:not(.vakic)'); sp.classList.add('pas'); pasTreden(sp, (x) => { sp.textContent = x; }, wanneerTreden(bd.datum, vandaag)); }
     if (soort === 'dag' || soort === 'week') {
       /* Verder weg in één keer: de kalender van de telefoon (bij een week: een dag in die week). */
       const lab = document.createElement('label');
@@ -6663,7 +6664,7 @@ function tekenWanneer() {
         try { inp.showPicker(); } catch (x) { /* niet toegestaan: dan zoals de browser het doet */ }
       });
       lab.appendChild(inp);
-      bl.replaceChild(lab, bl.querySelector('span'));
+      bl.replaceChild(lab, bl.querySelector('span:not(.vakic)'));
     }
     const [eerder, later] = bl.querySelectorAll('button');
     eerder.addEventListener('click', () => { bd.datum = verschuif(bd.datum, -1, soort); tekenWanneer(); });
@@ -6688,7 +6689,7 @@ function tekenWanneer() {
   });
   /* De onthouden dag geldt alleen zolang de datum niet zelf veranderd is (zoals bij opslaan). */
   const uitleg = $('herhaalUitleg');
-  uitleg.textContent = herhaalTekst(bd.datum, bd.herhaal, bd.oud && bd.datum === bd.oud.datum ? bd.oud.maanddag : 0) || (compact ? 'Eenmalig' : '');
+  uitleg.textContent = herhaalTekst(bd.datum, bd.herhaal, bd.oud && bd.datum === bd.oud.datum ? bd.oud.maanddag : 0) || '';
   uitleg.hidden = !uitleg.textContent;
 }
 function actieBijwerken() {
@@ -6845,7 +6846,6 @@ function actieDicht() {
 }
 $('actieOpslaan').addEventListener('click', actieOpslaan);
 $('actieWeg').addEventListener('click', actieVerwijderen);
-$('actieOmzetten').addEventListener('click', actieOmzetten);
 $('actieWeg').innerHTML = PRULLENBAK;
 
 /* ---------- tabblad Instellingen: Doen, bewaren, backups, logboek ---------- */
@@ -6854,10 +6854,7 @@ let openMet = '';
 function laptopToepassen() {
   document.body.classList.toggle('laptop', laptop);
   $('swLaptop').setAttribute('aria-checked', String(laptop));
-  document.body.classList.toggle('compact', compact);
-  $('swCompact').setAttribute('aria-checked', String(compact));
 }
-$('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); laptopToepassen(); });
 $('swLaptop').addEventListener('click', () => { laptop = !laptop; keuzeBewaren('laptop'); laptopToepassen(); });
 function openMetToepassen() {
   if (openMet === '-') { gekozen = ''; return; }

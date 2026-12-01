@@ -179,13 +179,20 @@ async def main():
             cs(kaart.querySelector('.kopbalk')).borderBottomLeftRadius, cs(kaart.querySelector('.kaart:not([hidden])')).borderTopLeftRadius,
             cs(kaart.querySelector('.kaart:not([hidden])')).borderBottomLeftRadius, sel('#lokaalKop').borderBottomLeftRadius, sel('#scherm-instellingen .kaart').overflow, sel('#tagLijst').overflowY, sel('#tagLijst').borderTopLeftRadius].join(); }''')
         check('ronde hoeken: knop 6, keuzeveld 6, kop boven 10 en onder 0, kaart boven 0 en onder 10, ingeklapte kop rond, kaart knipt af; de taglijst blijft scrollen', r == '6px,6px,10px,0px,0px,10px,10px,hidden,auto,10px', r)
-        # Notitieknoppen (29 nov): de labelregel wordt niet hoger; de knoppen raken het veld erboven en het notitieveld niet.
+        # Kop van het bewerkscherm (1 dec): wisselknop en drie notitieknoppen links, punaise, ster en kruisje rechts; alle
+        # zeven op één regel, 44 x 44 zoals het kruisje, binnen de breedte van de telefoon (360 px). De datum als invoerveld.
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
-          const kop = document.querySelector('#actieScherm .notkop'), naam = document.querySelector('label[for="actieLink"]'), vak = document.getElementById('actieNotitie');
-          const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect(), boven = document.getElementById('actieNaam').getBoundingClientRect();
-          const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height), Math.round(k.width), k.top - boven.bottom >= 4, kop.querySelectorAll('.notknop').length];
+          const kop = document.querySelector('#actieScherm .wdkop'), kn = [...kop.querySelectorAll('button')].filter((b) => b.offsetParent);
+          const rs = kn.map((b) => b.getBoundingClientRect()), kr = document.getElementById('actieDicht').getBoundingClientRect(), kp = kop.getBoundingClientRect();
+          const groep = rs[3].right - rs[0].left, gat = rs[4].left - rs[3].right;
+          const res = [kn.length, rs.every((r) => Math.round(r.top) === Math.round(rs[0].top)), rs.every((r) => Math.round(r.width) === Math.round(kr.width) && Math.round(r.height) === Math.round(kr.height)),
+            Math.round(kr.width), rs[0].left >= kp.left && rs[6].right <= kp.right, groep < 4 * 44 + 3 * 6 + 1, gat > 8];
+          document.querySelector('#wanneerSoort button[aria-label="Dag"]').click(); await new Promise((x) => setTimeout(x, 50));
+          const bl = document.getElementById('wanneerBlader'), cb = getComputedStyle(bl), cl = getComputedStyle(document.getElementById('actieLink')), lab = getComputedStyle(bl.querySelector('label'));
+          res.push(Math.round(bl.getBoundingClientRect().height) === Math.round(document.getElementById('actieLink').getBoundingClientRect().height), cb.borderTopWidth === cl.borderTopWidth && cb.borderTopColor === cl.borderTopColor,
+            cb.borderTopLeftRadius === cl.borderTopLeftRadius, lab.fontSize === cl.fontSize, lab.fontWeight, lab.textDecorationLine);
           actieDicht(); return res.join(); }''')
-        check('notitieknoppen (telefoon): labelregel even hoog als Link, 4 px tot het veld, 30 x 44 px, ruimte tot het veld erboven, drie knoppen', r == '0,4,30,44,true,3', r)
+        check('bewerkscherm: zeven knoppen in de kop op één regel, 44 x 44 als het kruisje, in twee groepen, binnen 360 px; datum als invoerveld (hoogte, rand, hoek, letter, niet vet, niet onderstreept)', r == '7,true,true,44,true,true,true,true,true,true,true,400,none', r)
         # Stap 9: het Lijst-veld oogt als de andere velden (hoogte, rand, hoek, letter, afstand label-veld); de omzetknop is
         # even groot als de prullenbak.
         r = await pg.evaluate('''async () => {
@@ -198,9 +205,9 @@ async def main():
           const lab = document.getElementById('lijstLabel').getBoundingClientRect(), labL = document.querySelector('label[for="actieLink"]').getBoundingClientRect();
           const res = [Math.round(rc('actieLijst').height) === Math.round(rc('actieLink').height), l.borderTopWidth === n.borderTopWidth && l.borderTopColor === n.borderTopColor,
             l.borderTopLeftRadius === n.borderTopLeftRadius, l.fontSize === n.fontSize, Math.round(rc('actieLijst').top - lab.bottom) === Math.round(rc('actieLink').top - labL.bottom),
-            Math.round(rc('actieOmzetten').width) === Math.round(rc('actieWeg').width) && Math.round(rc('actieOmzetten').height) === Math.round(rc('actieWeg').height)];
+            Math.round(rc('actieOmzetten').width) === Math.round(rc('actieDicht').width) && Math.round(rc('actieOmzetten').height) === Math.round(rc('actieDicht').height)];
           actieDicht(); gekozen = ''; modellen.delete('cx001'); afgeleid(); return res.join(); }''')
-        check('Lijst-veld als de andere velden (hoogte, rand, hoek, letter, afstand tot het label); omzetknop zo groot als de prullenbak', r == 'true,true,true,true,true,true', r)
+        check('Lijst-veld als de andere velden (hoogte, rand, hoek, letter, afstand tot het label); wisselknop zo groot als het kruisje (1 dec)', r == 'true,true,true,true,true,true', r)
         r = await pg.evaluate('''async () => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Opmaak' } }]); mapBewerken(id); await new Promise((x) => setTimeout(x, 50));
           const kop = document.querySelector('#keuze .notkop'), naam = document.querySelector('#keuze label[for="mapNaam"]'), vak = document.getElementById('mapNotitie');
           const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect();
@@ -212,16 +219,15 @@ async def main():
         lctx2 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp2 = await lctx2.new_page()
         await lp2.goto(BASIS + 'doen.html'); await lp2.wait_for_timeout(600); await lp2.evaluate(DATA); await lp2.wait_for_timeout(100)
         r = await lp2.evaluate('''async () => { const fijn = matchMedia('(hover:hover) and (pointer:fine)').matches; toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
-          const kop = document.querySelector('#actieScherm .notkop'), naam = document.querySelector('label[for="actieLink"]'), vak = document.getElementById('actieNotitie');
-          const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect(), boven = document.getElementById('actieNaam').getBoundingClientRect();
-          const res = [fijn, Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(k.top - boven.bottom), Math.round(v.top - k.bottom), Math.round(k.height), Math.round(kop.querySelector('.notknop svg').getBoundingClientRect().width)];
+          const k = document.querySelector('#actieScherm .wdkop .notknop').getBoundingClientRect(), kr = document.getElementById('actieDicht').getBoundingClientRect();
+          const res = [fijn, Math.round(k.height) === Math.round(kr.height), Math.round(k.width) === Math.round(kr.width), Math.round(k.top) === Math.round(kr.top)];
           actieDicht(); return res.join(); }''')
         # Panelen op de laptop (29 nov): in het midden, zo breed als de app (640 px), niet schermbreed.
         r2 = await lp2.evaluate('''async () => { keuzeLijst({ titel: 'Test', secties: [{ opties: [{ id: 'a', naam: 'A' }] }], kies: () => {} });
           const p = document.querySelector('#keuze .paneel').getBoundingClientRect(); sluitKeuze(); return [Math.round(p.width), Math.round(p.left + p.width / 2) === Math.round(innerWidth / 2)].join(); }''')
         await lctx2.close()
         check('panelen op de laptop: 640 px breed, in het midden', r2 == '640,true', r2)
-        check('notitieknoppen op de laptop (muis): 24 px hoog, iconen 18 px, 8 px ruimte erboven, 6 px tot het veld, labelregel niet hoger', r == 'true,0,8,6,24,18', r)
+        check('notitieknoppen op de laptop (muis): in de kop, even groot als het kruisje (1 dec)', r == 'true,true,true,true', r)
         # Herhalen kiezen (29 nov, als thuis 1352909-006): de uitleg eronder komt in beeld, zonder zelf te scrollen.
         await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); document.getElementById('midden').scrollTop = 0; }"); await pg.wait_for_timeout(200)
         await pg.click('#wanneerSoort button[aria-label="Dag"]'); await pg.wait_for_timeout(700)
@@ -264,11 +270,11 @@ async def main():
         # Punaise, ster en kruisje (29 nov): 4 px ertussen, in het bewerkscherm en in het leesvenster.
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
           const kn = [...document.querySelectorAll('#actieScherm .wdkop .icoonknop')].map((b) => b.getBoundingClientRect());
-          const a = kn.slice(1).map((r, i) => Math.round(r.left - kn[i].right)); actieDicht();
+          const a = kn.slice(1).map((r, i) => Math.round(r.left - kn[i].right)).map((x, i) => (i === 3 ? (x > 8 ? 'gat' : x) : x)); actieDicht();
           actieLezen(acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 50));
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
           const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)); sluitKeuze(); return a.join() + '|' + b.join(); }''')
-        check('punaise, ster en kruisje 4 px uit elkaar (bewerkscherm en leesvenster)', r == '4,4|4,4', r)
+        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm, 1 dec) en in het leesvenster', r == '4,4,4,gat,4,4|4,4', r)
         # Witruimte onder de filters (29 nov): 12 px, net als tussen de blokken.
         r = await pg.evaluate('''async () => { toonScherm('doen'); tekenDoen(); await new Promise((x) => setTimeout(x, 50));
           const f = $('doenFilters').getBoundingClientRect(), l = $('doenLijst'); const k = [...l.children].map((e) => e.getBoundingClientRect());
@@ -332,36 +338,23 @@ async def main():
           m.scrollTop = 40; await wacht(); const b = Math.round(k.getBoundingClientRect().top - h.getBoundingClientRect().bottom); m.scrollTop = 0;
           $('actieNotitie').value = ''; actieDicht(); return [naam, a, b].join(); }''')
         check('kop onder de titelbalk staat vast bij scrollen; geen label Naam', r == 'true,0,0', r)
-        # Compacte modus (30 nov avond): geen labels bij Notitie (wel de knoppen), Link, Lijst en Map; iconen in de velden.
+        # Velden (1 dec): geen label bij Notitie (de knoppen staan in de kop), wel bij Link en Lijst; het link-icoon in het veld.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
           toonScherm('doen'); actieOpenen('ac1'); await wacht(); $('lijstVeld').hidden = false;
           const zicht = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-          const normaal = [zicht(document.querySelector('label[for="actieNotitie"]')), zicht(document.querySelector('label[for="actieLink"]')), zicht($('lijstLabel'))];
+          const lab = [zicht(document.querySelector('label[for="actieNotitie"]')), zicht(document.querySelector('label[for="actieLink"]')), zicht($('lijstLabel'))];
           const ic = $('actieLink').getBoundingClientRect(), svg = $('actieLink').parentNode.querySelector('.vakic svg').getBoundingClientRect();
           const binnen = svg.left > ic.left && svg.right < ic.left + 44 && svg.top > ic.top && svg.bottom < ic.bottom;
-          actieDicht(); $('swCompact').click(); actieOpenen('ac1'); await wacht(); $('lijstVeld').hidden = false;
-          const comp = [zicht(document.querySelector('label[for="actieNotitie"]')), zicht(document.querySelector('label[for="actieLink"]')), zicht($('lijstLabel')), zicht(document.querySelector('#actieScherm .notknop'))];
-          actieDicht(); $('swCompact').click(); return [normaal.join(), binnen, comp.join()].join('|'); }''')
-        check('compact: labels Notitie, Link en Lijst weg, notitieknoppen blijven; het link-icoon staat in het veld', r == 'true,true,true|true|false,false,false,true', r)
-        # Compact, de volgorde (30 nov avond): notitieveld, regel met Vandaag en de notitieknoppen (hooguit 12 px erboven en
-        # eronder), de datum, de wanneer-knoppen, de herhaaluitleg ("Eenmalig" bij Nee) boven de herhaalknoppen.
-        r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), r = (e) => e.getBoundingClientRect();
-          $('swCompact').click(); toonScherm('doen'); actieOpenen('ac1'); await wacht();
-          $('wanneerSoort').querySelectorAll('button')[1].click(); await wacht();
-          const n = r($('actieNotitie')), nk = r(document.querySelector('#actieScherm .notknoppen')), vn = r($('wanneerNu')), bl = r($('wanneerBlader')), ws = r($('wanneerSoort')), hu = r($('herhaalUitleg')), hs = r($('herhaalSoort'));
-          const res = [nk.top - n.bottom <= 12, bl.top - nk.bottom <= 12, Math.abs(r($('wanneerNu').querySelector('button')).bottom - nk.bottom) < 3 && vn.left < nk.left, bl.bottom <= ws.top, ws.bottom <= hu.top && hu.bottom <= hs.top, $('herhaalUitleg').textContent];
-          actieDicht(); $('swCompact').click(); actieOpenen('ac1'); await wacht(); const regulier = !$('herhaalUitleg').textContent || $('herhaalUitleg').hidden; actieDicht();
-          return res.join() + '|' + regulier; }''')
-        check('compact: Vandaag en de notitieknoppen onder het notitieveld (krap, onderkant gelijk), datum boven de wanneer-knoppen, Eenmalig boven de herhaalknoppen', r == 'true,true,true,true,true,Eenmalig|true', r)
-        # Wanneer- en herhaalknoppen (30 nov avond): laptop het onderschrift rechts van het icoon, compact alleen het icoon.
+          actieDicht(); return [lab.join(), binnen].join('|'); }''')
+        check('velden: geen label Notitie, wel Link en Lijst; het link-icoon staat in het veld', r == 'false,true,true|true', r)
+        # Wanneer- en herhaalknoppen: het onderschrift onder het icoon, op de laptop rechts ervan (compact bestaat niet meer).
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
           const meet = () => { const b = document.querySelector('#wanneerSoort button'), ic = b.querySelector('svg').getBoundingClientRect(), t = b.querySelector('span');
             const z = t.getClientRects().length > 0; return [z ? (t.getBoundingClientRect().left >= ic.right ? 'rechts' : 'onder') : 'weg', Math.round(b.getBoundingClientRect().height)].join(' '); };
           toonScherm('doen'); actieOpenen('ac1'); await wacht(); const a = meet(); actieDicht();
           $('swLaptop').click(); actieOpenen('ac1'); await wacht(); const l = meet(); actieDicht(); $('swLaptop').click();
-          $('swCompact').click(); actieOpenen('ac1'); await wacht(); const c = meet(); actieDicht(); $('swCompact').click();
-          return [a, l, c].join('|'); }''')
-        check('wanneer-knoppen: gewoon het onderschrift onder het icoon, laptop rechts ervan, compact alleen het icoon (44 px)', r == 'onder 54|rechts 44|weg 44', r)
+          return [a, l].join('|'); }''')
+        check('wanneer-knoppen: gewoon het onderschrift onder het icoon, laptop rechts ervan', r == 'onder 54|rechts 44', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
