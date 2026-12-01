@@ -367,7 +367,7 @@ async def main():
           const hk = document.querySelector('#herhaalSoort button[aria-checked="true"]'), hu = document.querySelector('#herhaalSoort button[aria-checked="false"]');
           const kl = [getComputedStyle(hk).backgroundColor, getComputedStyle(hu).backgroundColor, getComputedStyle($('herhaalAan')).backgroundColor, $('herhaalAan').textContent];
           actieDicht(); handelen([{ actie: 'weg', soort: 'item', id: 'rh001' }]); return gaten.join() + '|' + kl.join(); }''')
-        check('ruimte 12 px tussen velden en 6 px binnen een groep (datum en wanneer-knoppen; toelichting en herhaalknoppen); herhaalknoppen en Herh. (aan) blauwgrijs', r == '12,12,6,12,6,12|rgb(91, 108, 143),rgb(230, 234, 242),rgb(91, 108, 143),Herh.', r)
+        check('ruimte 12 px tussen velden, ook tussen datum en wanneer-knoppen (1 dec); 6 px tussen toelichting en herhaalknoppen; herhaalknoppen en Herh. (aan) blauwgrijs', r == '12,12,12,12,6,12|rgb(91, 108, 143),rgb(230, 234, 242),rgb(91, 108, 143),Herh.', r)
         # Knoppen onderin (1 dec): hooguit zo hoog als de zoekbalk (48 px) in de onderbalk, de melding en de panelen; 8 px
         # boven en onder in de onderbalk; op de laptop de onderbalk 640 px breed in het midden.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), h = (e) => Math.round(e.getBoundingClientRect().height);

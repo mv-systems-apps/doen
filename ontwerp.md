@@ -606,5 +606,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12ac. **1 dec (versie 1352951-011):** in het datumveld links het icoon van de gekozen periode (grijs), een tik gaat
     naar nu. Appicoon: voor "any" afgeronde hoeken (icon.svg met rx, icon-192/512.png met doorzichtige hoeken), voor
     "maskable" eigen PNG's tot de rand (icon-maskable-192/512.png), zoals conventies.md beschrijft.
+12ad. **1 dec (versie 1352951-012):** tussen het datumveld en de wanneer-knoppen de gewone ruimte (12 px).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
