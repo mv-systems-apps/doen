@@ -2959,6 +2959,39 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       L.close(); T.close(); vensters.length = 0;
     }
   }
+  if (deel('5zAJ Archief: dagen inklappen; één Gedaan-item naar Archief (1 dec, avond)')) {
+    const od = onedrive('actie;Bellen\nactie;Schuur\narchief;Oud;tijd=2026-11-01T10:00\narchief;Ouder;tijd=2026-10-01T10:00\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("doen.filter = 'alles'; tekenDoen()");
+    for (const nm of ['Bellen', 'Schuur']) w.eval("actieAfvinken(acties.find((a) => a.naam === '" + nm + "' && a.open))");
+    await slaap(1700); await rust(2000);
+    w.eval("doen.dicht.delete('gedaan'); tekenDoen()"); await slaap(20);
+    const bellen = () => d.querySelector('#gedaan .actierij[data-id="' + w.eval("acties.find((a) => a.naam === 'Bellen').id") + '"]');
+    w.veegActies(bellen()).links(); await slaap(30);
+    const kn = d.getElementById('eenNaarArchief');
+    controle('leesvenster van een Gedaan-item: een archiefknop voor het kruisje, geen punaise en ster', !!kn && kn.nextElementSibling.classList.contains('kruis') && kn.getAttribute('aria-label') === 'Naar Archief' && !d.querySelector('#keuze .merk-vast'));
+    kn.click(); await slaap(30); await rust(2600);
+    const t = R(od.bestanden['doen.json'].tekst);
+    controle('alleen Bellen naar Archief, Schuur blijft gedaan; melding met Ongedaan maken', /^archief;Bellen;/m.test(t) && !/^archief;Schuur/m.test(t) && /^actie;Schuur;/m.test(t) && !d.getElementById('keuze') && /1 actie naar Archief/.test(d.getElementById('meldingen').textContent), t);
+    w.veegActies(d.querySelector('#gedaan .actierij')).links(); await slaap(30);
+    w.eval('sluitKeuze()'); w.eval("const a = acties.find((x) => x.naam === 'Schuur'); actieHeropenen(a, true)"); await slaap(30); await rust(2000);
+    w.veegActies(d.querySelector('#doenLijst .actierij')).links(); await slaap(30);
+    controle('een open item: geen archiefknop', !d.getElementById('eenNaarArchief'));
+    w.eval('sluitKeuze()'); w.eval("logOpenen('archief')"); await slaap(50);
+    const hs = d.getElementById('archiefScherm'), dagen = () => [...hs.querySelectorAll('.loggroep')].map((g) => g.dataset.dag + ':' + g.querySelectorAll('.logrij').length).join();
+    const voor = dagen();
+    controle('Archief: elke dag een inklapbare kop met pijltje, open', [...hs.querySelectorAll('.loggroep .kopbalk')].every((k) => k.getAttribute('aria-expanded') === 'true' && !!k.querySelector('svg')) && hs.querySelectorAll('.loggroep').length === 3 && !/:0/.test(voor), voor);
+    hs.querySelectorAll('.loggroep .kopbalk')[1].click(); await slaap(30);
+    controle('tik op een dagkop: die dag dicht (aantal blijft), de rest open', /2026-11-01:0/.test(dagen()) && hs.querySelectorAll('.loggroep')[1].querySelector('.tal').textContent === '1' && !/2026-10-01:0/.test(dagen()), dagen());
+    d.getElementById('logZoek').value = 'o'; d.getElementById('logZoek').dispatchEvent(new w.Event('input')); await slaap(30);
+    controle('tijdens zoeken alles open', !/:0/.test(dagen()), dagen());
+    d.getElementById('logZoek').value = ''; d.getElementById('logZoek').dispatchEvent(new w.Event('input')); await slaap(30);
+    w.eval('logSluiten()'); w.eval("logOpenen('archief')"); await slaap(50);
+    controle('opnieuw openen: alles weer open', !/:0/.test(dagen()), dagen());
+    w.close();
+  }
+
   if (deel('5zAB Gedaan en Archief volgen het filter; archiveren alleen wat zichtbaar is (1 dec)')) {
     const n = new Date(), vd = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
     const od = onedrive('actie;Bellen;datum=' + vd + '\nactie;Schuur\nactie;Afval;datum=' + vd + ';herhaal=week\narchief;Oud;tijd=2026-11-01T10:00\n');
@@ -2982,7 +3015,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('Archief-scherm in Herhalend: alleen Afval, met het filtericoon rechts in de kop', [...hs.querySelectorAll('.logrij')].map((r) => r.querySelector('.nm, .naam') ? '' : r.textContent).join('|').indexOf('Oud') === -1
       && hs.querySelectorAll('.logrij').length === 1 && !!hs.querySelector('.wdkop .logfilter.aan') && hs.querySelector('.wdkop .logfilter.aan').dataset.filter === 'herhaal', hs.innerHTML.slice(0, 300));
     const fl = () => [...hs.querySelectorAll('.wdkop .logfilter')];
-    { const h = hs.querySelector('.loggroep h3').textContent, v = w.eval("(() => { const t = dagTekst(datumTekst(new Date()), periodeTekst(datumTekst(new Date()), datumTekst(new Date()))).lang; return t[0].toUpperCase() + t.slice(1); })()");
+    { const h = hs.querySelector('.loggroep .kopnaam').textContent, v = w.eval("(() => { const t = dagTekst(datumTekst(new Date()), periodeTekst(datumTekst(new Date()), datumTekst(new Date()))).lang; return t[0].toUpperCase() + t.slice(1); })()");
       controle('groepkop in Archief zoals in Lijsten ("Vandaag 1 dec"), zonder weekdag en ·', !/·/.test(h) && (h === v || /^(Gisteren|Morgen) \d+ [a-z]+$|^[A-Z][a-z] \d+ [a-z]+( '\d\d)?$/.test(h)), h); }
     controle('de vijf filters klein rechts in de kop (1 dec), Herhalend gekozen', fl().map((b) => b.dataset.filter + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'alles,nu,later,ooit,herhaal*' && hs.querySelector('.logfilters').getAttribute('role') === 'radiogroup');
     fl()[0].click(); await slaap(30);

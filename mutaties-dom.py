@@ -3,6 +3,9 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("archief: dagkop klapt niet", "if (logStand.dicht.has(dd)) logStand.dicht.delete(dd); else logStand.dicht.add(dd); tekenLog();", "tekenLog();"),
+ ("archief: dicht blijft na opnieuw openen", "logStand.filter = doen.filter || 'alles'; logStand.dicht = new Set();", "logStand.filter = doen.filter || 'alles';"),
+ ("gedaan: archiefknop ook bij open items", "if (k && !a.open && !doen.vertrekt.has(a.id)) {", "if (k && !doen.vertrekt.has(a.id)) {"),
  ("compacte filters: alleen bij zoeken", "const klein = zoekend || filtersKlein;", "const klein = zoekend;"),
  ("compacte filters: niet bewaard", "filtersKlein = !filtersKlein; keuzeBewaren('filtersKlein');", "filtersKlein = !filtersKlein;"),
  ("zoeken: lijstkoppen blijven", "  if (z) { const rijen", "  if (false) { const rijen"),
