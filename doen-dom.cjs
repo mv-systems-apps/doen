@@ -1289,6 +1289,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('favorieten: blok met eigen volgorde (Werk BV 1, Huis 2); de gekozen staat onder Huidig', /^Huidig\|Favorieten/.test(koppen()) && w.eval('favorieten().map((c) => c.naam + c.fav).join()') === 'Werk BV1,Huis2', koppen() + ' ' + w.eval('favorieten().map((c) => c.naam + c.fav).join()'));
     d.querySelector('#mapLijst .volgorde').click(); await slaap(20);
     controle('Volgorde: grepen bij alle favorieten (ook de gekozen)', d.querySelectorAll('#mapLijst .greep').length === 2);
+    controle('Volgorde: de greep rechts in de regel (1 dec)', [...d.querySelectorAll('#mapLijst .greep')].every((g) => g.parentNode.lastElementChild === g && g.parentNode.firstElementChild !== g));
     w.eval("favVolgordeZetten(['" + huis + "', '" + werk + "'])"); await rust(2500);
     const cs = JSON.parse(od.bestanden['doen.json'].tekst).mappen;
     controle('verslepen: fav opnieuw genummerd in doen.json', cs[huis].fav === '1' && cs[werk].fav === '2', JSON.stringify(cs));
@@ -1816,6 +1817,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('mapscherm: Favorieten (eigen volgorde) en Overige (op naam)', msNamen('#lijstFav') === 'Tuin,Klussen' && msNamen('#lijstRest') === 'Afval' && /Overige/.test(d.querySelector('#lijstRest .kopbalk').textContent), msNamen('#lijstFav') + '|' + msNamen('#lijstRest'));
     d.getElementById('lijstVolgorde').click(); await slaap(20);
     controle('Volgorde: alleen de favorieten met grepen', d.querySelectorAll('#lijstFav .greep').length === 2 && !d.querySelector('#lijstRest .greep'));
+    controle('Volgorde: de greep rechts in de regel (1 dec)', [...d.querySelectorAll('#lijstFav .greep')].every((g) => g.parentNode.lastElementChild === g && g.parentNode.firstElementChild !== g));
     w.eval("lijstFavVolgordeZetten('" + huis + "', ['l2222', 'l1111'])"); await slaap(30);
     controle('favorieten verschuiven: nieuwe volgnummers', w.eval("[...modelVan('" + huis + "').lijsten.values()].map((l) => l.naam + (l.fav || '')).join()") === 'Tuin2,Klussen1,Afval', w.eval("[...modelVan('" + huis + "').lijsten.values()].map((l) => l.naam + (l.fav || '')).join()"));
     d.getElementById('lijstVolgorde').click(); await slaap(20);

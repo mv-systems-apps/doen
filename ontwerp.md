@@ -623,5 +623,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12ak. **1 dec (versie 1352951-019):** volgende week: "wk" met een eigen korte, dikke pijl (icoon, 0,7 × de letter, kleur
     van de tekst) in plaats van het teken →; in lijsten, datumveld en leesvenster. Instellingen: Volgende week vanaf
     boven Laptopmodus.
+12al. **1 dec (versie 1352951-01A):** Volgorde (mappen en favoriete lijsten): de sleepgreep rechts in de regel.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
