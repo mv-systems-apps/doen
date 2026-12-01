@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pCwnU5kf5e7FPaIeN1Ab5nv+olxzM1hk3PgSso1d2a4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Erb4XcZRKKjrsvkFWKpCtQIXaOLeldq4svmmnCQQL7o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -121,7 +121,7 @@
   /* ---------- Doen ---------- */
   /* Tussen de kaarten 12 px, op Lijsten en Mappen gelijk (30 nov: in Mappen plakten ze aan elkaar). */
   #doenLijst,#mapLijst,.mapinhoud{display:flex;flex-direction:column;gap:12px}
-  .mapinhoud{padding-top:12px} /* 1 dec: niet tegen de kop (of de notitie eronder) aan, net als in Gedaan */
+  .mapinhoud{padding-top:12px} /* 1 dec: niet tegen de kop (of de notitie eronder) aan, net als in Archief */
   #mapScherm .wdkop:has(h2.metsub) + .mapinhoud{padding-top:4px} /* een kop met twee regels (lijstscherm) oogt al ruim */
   h2.klapkop{margin:0;font:inherit}
   #actieScherm{display:flex;flex-direction:column;gap:12px}
@@ -396,7 +396,7 @@
   /* Breed scherm: de witte kop en de notitieband even breed als de blokken eronder (zodra er ruimte naast de inhoud is); op de telefoon van rand tot rand. */
   /* Notitie en link van de map onder de kop van het mapscherm (29 nov, zoals een winkel in thuis). */
   .kopnotitie{margin:0 -14px;padding:8px 16px 12px 16px;background:transparent;border-bottom:0}
-  /* 1 dec: de koppen (map, lijst, Gedaan, bewerken) in de kleur van de app, zonder lijn; niet doorzichtig, want ze
+  /* 1 dec: de koppen (map, lijst, Archief, bewerken) in de kleur van de app, zonder lijn; niet doorzichtig, want ze
      blijven bij scrollen staan en de inhoud schuift eronder door. */
   .wdkop{background:var(--achter);border-bottom:0}
   /* Bewerkscherm (1 dec): onder de knoppen 12 px tot het naamveld, zoals tussen de velden (was 20). */
@@ -496,7 +496,7 @@
   #keuze .kop .icoonknop.klein{width:44px;height:44px;margin-right:-4px}
   .notitievol .hic{width:17px;flex-shrink:0;display:flex;justify-content:center;margin-top:1px}
   /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen in het accent met een vinkje, links-vegen lichtgrijsblauw met het notitie-icoon
-     (zonder notitie grijs), in Gedaan en Aankopen rood met de prullenbak. */
+     (zonder notitie grijs), in Archief en Aankopen rood met de prullenbak. */
   .item,.actierij,.logrij{touch-action:pan-y}
   .vegen{position:relative;overflow:hidden}
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
@@ -574,7 +574,7 @@
   <div id="meldingen" aria-live="polite"></div>
   <section class="scherm" id="deel" hidden>
     <div id="actieScherm" hidden></div>
-    <div id="gedaanScherm" hidden></div>
+    <div id="archiefScherm" hidden></div>
     <div id="mapScherm" hidden></div>
     <div id="backupScherm" hidden></div>
   </section>
@@ -614,8 +614,8 @@
     <div class="blok">
       <div class="kopbalk"><h2>Bewaren</h2></div>
       <div class="kaart">
-        <div class="rij"><span class="label" id="gedaanLabel">Gedaan</span><button class="mveld" id="gedaanBewaren" type="button" aria-labelledby="gedaanLabel gedaanBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="afgerondLabel">Afgerond naar Gedaan na</span><button class="mveld" id="afgerondBewaren" type="button" aria-labelledby="afgerondLabel afgerondBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="archiefLabel">Archief</span><button class="mveld" id="archiefBewaren" type="button" aria-labelledby="archiefLabel archiefBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="afgerondLabel">Afgerond naar Archief na</span><button class="mveld" id="afgerondBewaren" type="button" aria-labelledby="afgerondLabel afgerondBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
@@ -647,7 +647,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-021</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-022</div>
   </section>
 </main>
 
@@ -746,7 +746,7 @@ const kernKlok = { nu: () => new Date() };
 /* ---------- kern: formaat en velden (SCHEMA) ---------- */
 /* Formaat: datum en tijd van de laatste formaatwijziging in hex, zoals het
    versiestempel van de app (1352909-4C3 = 29-11-2026, eerste formaat van doen). */
-const FORMAAT = '1352909-51B';
+const FORMAAT = '1352909-51C';
 const SORTEER = new Intl.Collator('nl', { sensitivity: 'base', numeric: true });
 /* Tekens voor een id: kleine letters en cijfers, zonder 0 o 1 l i. */
 const ID_TEKENS = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -793,10 +793,10 @@ const SCHEMA = {
        dezelfde id in twee bestanden, dan wint de nieuwste ontv (§4.5). */
     ontv: { type: 'tekst', streng: true, geldig: ALS_TIJD }
   },
-  /* Gedaan: logboek van afrondingen (wat, wanneer). Sinds 1 dec komt een actie hier pas bij archiveren (de knop bij
+  /* Archief: logboek van afrondingen (wat, wanneer). Sinds 1 dec komt een actie hier pas bij archiveren (de knop bij
      Afgerond, of na de bewaartijd), met zijn datum, herhaling (van de herhalende), notitie en lijst; archief: "1" bij
      zo'n regel (een oudere regel heeft die gegevens niet en telt alleen bij Alles). */
-  gedaan: { tijd: { type: 'tijdstip' }, gewijzigd: { type: 'tekst', geldig: ALS_TIJD },
+  archief: { tijd: { type: 'tijdstip' }, gewijzigd: { type: 'tekst', geldig: ALS_TIJD },
     datum: { type: 'tekst', geldig: OOK_LEEG((v) => !!periodeSoort(v)) },
     herhaal: { type: 'tekst', geldig: OOK_LEEG((v) => HERHAAL_BIJ.dag.indexOf(v) !== -1) },
     notitie: { type: 'tekst' },
@@ -818,17 +818,17 @@ const SCHEMA = {
 const VELDEN = {};
 for (const soort of Object.keys(SCHEMA)) VELDEN[soort] = ['naam'].concat(Object.keys(SCHEMA[soort]));
 /* De delen van een bestand en hun soort. Een bestand heeft alleen de delen die het nodig heeft (doen.json: mappen,
-   items zonder map; een mapbestand: map, lijsten, items, gedaan); de regels zijn overal gelijk. */
-const DEEL = { mappen: 'map', lijsten: 'lijst', items: 'item', gedaan: 'gedaan' };
-const SOORT_DEEL = { map: 'mappen', lijst: 'lijsten', item: 'items', gedaan: 'gedaan' };
+   items zonder map; een mapbestand: map, lijsten, items, archief); de regels zijn overal gelijk. */
+const DEEL = { mappen: 'map', lijsten: 'lijst', items: 'item', archief: 'archief' };
+const SOORT_DEEL = { map: 'mappen', lijst: 'lijsten', item: 'items', archief: 'archief' };
 /* lijsten staat als reeks in het bestand ([{ id, naam }], de volgorde telt); de andere delen als { id: record }. */
 const REEKS = ['lijsten'];
 /* Delen die bij leeg wegblijven (items staat er altijd). */
-const WEG_ALS_LEEG = ['mappen', 'lijsten', 'gedaan'];
-/* Logboek met naam en tijd, nieuwste eerst: Gedaan. */
-const LOG_SOORTEN = ['gedaan'];
+const WEG_ALS_LEEG = ['mappen', 'lijsten', 'archief'];
+/* Logboek met naam en tijd, nieuwste eerst: Archief. */
+const LOG_SOORTEN = ['archief'];
 const TIJDSTIP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
-/* Gedaan: logboek (wat, wanneer). Hoeveel er blijven: 0 t/m 1000, standaard 500. */
+/* Archief: logboek (wat, wanneer). Hoeveel er blijven: 0 t/m 1000, standaard 500. */
 const LOG_BEWAREN = /^(0|[1-9]\d{0,2}|1000)$/;
 const LOG_STANDAARD = 500;
 const LOG_KEUZES = [50, 100, 250, 500];
@@ -868,7 +868,7 @@ function datumTekst(d) { return d.getFullYear() + '-' + tweeCijfers(d.getMonth()
 function tijdstipTekst(d) { return datumTekst(d) + 'T' + tweeCijfers(d.getHours()) + ':' + tweeCijfers(d.getMinutes()); }
 
 function leegModel() {
-  return { instellingen: Object.create(null), map: null, mappen: new Map(), lijsten: new Map(), items: new Map(), gedaan: new Map(),
+  return { instellingen: Object.create(null), map: null, mappen: new Map(), lijsten: new Map(), items: new Map(), archief: new Map(),
     extra: Object.create(null), opgelost: [], kapot: [] };
 }
 function verzameling(model, soort) {
@@ -964,10 +964,16 @@ function recordSleutel(soort, r) {
    Regel: een optioneel veld erbij is géén nieuw formaat (onbekende velden blijven
    bewaard); FORMAAT gaat alleen omhoog bij een andere opbouw, en dan komt hier
    een omzetting bij (ook als er niets om te zetten valt: dan alleen het nummer). */
-/* 51A → 51B (29 nov): context heet map; in het bestand worden de delen contexten en context mappen en map. */
+/* 51A → 51B (29 nov): context heet map; in het bestand worden de delen contexten en context mappen en map. 51B → 51C: zie daar. */
 const MIGRATIES = [
   { van: '1352909-51A', naar: '1352909-51B', doe: (d) => {
     if (d && typeof d === 'object') for (const [oud, nieuw] of [['contexten', 'mappen'], ['context', 'map']]) if (Object.prototype.hasOwnProperty.call(d, oud)) { if (!Object.prototype.hasOwnProperty.call(d, nieuw)) d[nieuw] = d[oud]; delete d[oud]; }
+  } },
+  /* 51B → 51C (1 dec): Gedaan heet Archief; in het bestand worden het deel gedaan en de instelling gedaan archief. */
+  { van: '1352909-51B', naar: '1352909-51C', doe: (d) => {
+    if (!d || typeof d !== 'object') return;
+    const hernoem = (o) => { if (o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, 'gedaan')) { if (!Object.prototype.hasOwnProperty.call(o, 'archief')) o.archief = o.gedaan; delete o.gedaan; } };
+    hernoem(d); hernoem(d.instellingen);
   } }
 ];
 /* Zet data om naar FORMAAT; true als dat lukt. tabel alleen voor de tests. */
@@ -1087,7 +1093,7 @@ function formaatGetal(v) {
   return m ? parseInt(m[1], 16) * 100000 + parseInt(m[2], 16) : null;
 }
 
-/* Gedaan: nieuwste eerst. */
+/* Archief: nieuwste eerst. */
 function opTijd(verz) {
   return Array.from(verz.values()).sort((a, b) => (a.tijd < b.tijd ? 1 : a.tijd > b.tijd ? -1 : a.id < b.id ? -1 : 1));
 }
@@ -1153,11 +1159,11 @@ const HANDELINGEN = {
   weg: { soort: null, bestaand: false, doe: handelWeg, ids: ['id'] },
   zet: { soort: null, bestaand: true, doe: handelZet, ids: ['id'] },
   instelling: { soort: null, bestaand: false, doe: handelInstelling, ids: [] },
-  gedaan: { soort: 'gedaan', bestaand: false, doe: handelLog, ids: ['id'] },
+  archief: { soort: 'archief', bestaand: false, doe: handelLog, ids: ['id'] },
   /* De volgorde van de lijsten (stap 8): de genoemde id's in deze volgorde, wat er verder is (bv. intussen op een ander
      apparaat toegevoegd) achteraan. */
   volgorde: { soort: 'lijst', bestaand: false, doe: handelVolgorde, ids: ['volgorde'] },
-  /* Een regel in Gedaan wijzigen (28 nov): naam, tijd. */
+  /* Een regel in Archief wijzigen (28 nov): naam, tijd. */
   logZet: { soort: null, bestaand: true, doe: handelLogZet, ids: ['id'] },
   /* Verplaatsen naar een ander bestand (stap 10, §4.5): een paar met hetzelfde kenmerk (paar). ontvang zet het hele
      item in het doel; vertrek haalt het pas weg als ontvang geschreven is (de ronde houdt vertrek tot dan vast). */
@@ -1174,7 +1180,7 @@ function handelVervang(model, h) {
   const g = leesBestand(String(h.tekst || ''));
   if (!g.ok) return { status: 'vervallen', reden: 'onbekend' };
   const oudeMappen = model.mappen;
-  for (const k of ['instellingen', 'map', 'mappen', 'lijsten', 'items', 'gedaan', 'extra', 'kapot']) model[k] = g.model[k];
+  for (const k of ['instellingen', 'map', 'mappen', 'lijsten', 'items', 'archief', 'extra', 'kapot']) model[k] = g.model[k];
   /* Mappen die nu bestaan maar niet in de backup staan, blijven (besloten 30 nov). */
   for (const [id, r] of oudeMappen) if (!model.mappen.has(id)) model.mappen.set(id, r);
   return { status: 'ok' };
@@ -1182,7 +1188,7 @@ function handelVervang(model, h) {
 function pasToe(model, h) {
   const regel = eigen(HANDELINGEN, h.actie);
   if (!regel || (regel.soort && regel.soort !== h.soort)) return { status: 'vervallen', reden: 'onbekend' };
-  /* De regel in Gedaan en de afgeronde kopie van een herhalende (bij: de herhalende, voor: zijn datum bij het afvinken):
+  /* De regel in Archief en de afgeronde kopie van een herhalende (bij: de herhalende, voor: zijn datum bij het afvinken):
      is die datum intussen al doorgeschoven, dan was hij voor deze keer al afgevinkt (op een ander apparaat): niet nog
      eens (review 30 nov middag, punt 8). */
   if (h.bij && typeof h.voor === 'string') { const r = model.items.get(h.bij); if (r && r.herhaal && r.datum !== h.voor) return { status: 'al', reden: 'al-gedaan' }; }
@@ -1334,7 +1340,7 @@ function handelVolgorde(model, h, verz) {
   for (const r of rij) verz.set(r.id, r);
   return { status: 'ok' };
 }
-/* Een regel in het logboek Gedaan; dezelfde id twee keer = één keer. */
+/* Een regel in het logboek Archief; dezelfde id twee keer = één keer. */
 function handelLog(model, h, verz) {
   if (verz.has(h.id)) return { status: 'al' };
   const v = { naam: h.naam, tijd: h.tijd };
@@ -1342,7 +1348,7 @@ function handelLog(model, h, verz) {
   try { verz.set(h.id, recordUitJson(h.soort, h.id, v)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
   return { status: 'ok' };
 }
-/* Archiveren (1 dec): een afgeronde actie naar Gedaan, met datum, herhaling (van de herhalende als het een afgeronde
+/* Archiveren (1 dec): een afgeronde actie naar Archief, met datum, herhaling (van de herhalende als het een afgeronde
    kopie is), notitie en lijst. De id volgt uit die van de actie ("g" + id): twee apparaten die hetzelfde archiveren,
    maken dezelfde regel (de tweede is "al"). */
 function archiefId(id) { return 'g' + id; }
@@ -1360,7 +1366,7 @@ function archiefVelden(model, r) {
    het laatst is gedaan wint (wereldtijd van de handeling tegen "gewijzigd" van de regel, ook in wereldtijd), niet wie
    het laatst synchroniseert. */
 function handelLogZet(model, h, verz, r) {
-  if (h.soort !== 'gedaan') return { status: 'vervallen', reden: 'onbekend' };
+  if (h.soort !== 'archief') return { status: 'vervallen', reden: 'onbekend' };
   const t = handelingTijd(h);
   if (t && r.gewijzigd && t < r.gewijzigd) return { status: 'vervallen', reden: 'later-gewijzigd' };
   const o = recordNaarJson(h.soort, r);
@@ -1390,10 +1396,10 @@ const IN_BEWAREN = (v) => Object.prototype.hasOwnProperty.call(BEWAREN, v);
    Lezen, wijzigen en de schermen gebruiken deze tabel; een nieuwe instelling = één
    regel hier. Laatste wint. */
 const INSTELLINGEN = {
-  /* Gedaan (het logboek): hoeveel regels blijven (0 = uit). */
-  gedaan: { velden: { bewaren: { geldig: (v) => LOG_BEWAREN.test(v), zet: true, standaard: String(LOG_STANDAARD) } } },
-  /* Afgerond: afgeronde acties (niet herhalend) ouder dan de ingestelde tijd gaan weg. Gedaan zelf wordt alleen op
-     aantal begrensd (instelling gedaan). */
+  /* Archief (het logboek): hoeveel regels blijven (0 = uit). */
+  archief: { velden: { bewaren: { geldig: (v) => LOG_BEWAREN.test(v), zet: true, standaard: String(LOG_STANDAARD) } } },
+  /* Afgerond: afgeronde acties (niet herhalend) ouder dan de ingestelde tijd gaan weg. Archief zelf wordt alleen op
+     aantal begrensd (instelling archief). */
   afgerond: { velden: { bewaren: { geldig: IN_BEWAREN, zet: true, standaard: '3m' } } },
   /* Na het terugzetten van een backup: tot en met die dag niet opruimen. */
   opruimen: { velden: { tot: { geldig: (v) => DATUM.test(v) } } }
@@ -1446,12 +1452,12 @@ function pasAllesToe(model, reeks) {
   return { resultaten, alias };
 }
 
-/* De nieuwste datum in het bestand (afgerond, Gedaan). */
+/* De nieuwste datum in het bestand (afgerond, Archief). */
 function nieuwsteDatum(model) {
   let n = '';
   const meer = (d) => { d = String(d || '').slice(0, 10); if (DATUM.test(d) && d > n) n = d; };
   for (const r of model.items.values()) meer(r.klaar);
-  for (const r of model.gedaan.values()) meer(r.tijd);
+  for (const r of model.archief.values()) meer(r.tijd);
   return n;
 }
 /* Staat de klok van deze telefoon meer dan een maand na de nieuwste datum in het
@@ -1477,41 +1483,41 @@ function klokVerdacht(nieuwste, nu) {
   if (!nieuwste) return false;
   return datumTekst(nu) > datumTekst(new Date(+nieuwste.slice(0, 4), +nieuwste.slice(5, 7) - 1, +nieuwste.slice(8, 10) + 31));
 }
-/* Opruimen: afgeronde acties zonder herhaling na de ingestelde tijd (standaard 3 maanden). Gedaan niet
-   op tijd: alleen op aantal (instelling gedaan, logBeperken). */
+/* Opruimen: afgeronde acties zonder herhaling na de ingestelde tijd (standaard 3 maanden). Archief niet
+   op tijd: alleen op aantal (instelling archief, logBeperken). */
 function opruimen(model, nu) {
   const vandaag = datumTekst(nu);
   /* Niet op de dag van een teruggezette backup. */
   const pauze = model.instellingen.opruimen && model.instellingen.opruimen.tot;
   if (pauze && vandaag <= pauze) return 0;
   let n = 0;
-  const ag = afgerondGrens(model, nu), archief = !!model.gedaan && gedaanBewaren(model) > 0;
+  const ag = afgerondGrens(model, nu), archief = !!model.archief && archiefBewaren(model) > 0;
   for (const r of Array.from(model.items.values())) {
     if (!(isAfgerond(r) && r.klaar.slice(0, 10) < ag)) continue;
-    /* Na de bewaartijd naar Gedaan (1 dec), zoals de archiefknop; Gedaan uit: weg zoals vroeger. */
-    if (archief && !model.gedaan.has(archiefId(r.id))) { try { model.gedaan.set(archiefId(r.id), recordUitJson('gedaan', archiefId(r.id), archiefVelden(model, r))); } catch (e) { /* liever niets dan half */ } }
+    /* Na de bewaartijd naar Archief (1 dec), zoals de archiefknop; Archief uit: weg zoals vroeger. */
+    if (archief && !model.archief.has(archiefId(r.id))) { try { model.archief.set(archiefId(r.id), recordUitJson('archief', archiefId(r.id), archiefVelden(model, r))); } catch (e) { /* liever niets dan half */ } }
     model.items.delete(r.id); n++;
   }
-  /* Gedaan niet op tijd; het aantal begrenst logBeperken (instelling gedaan, standaard 500). */
+  /* Archief niet op tijd; het aantal begrenst logBeperken (instelling archief, standaard 500). */
   return n;
 }
 
-/* Alleen de nieuwste regels van Gedaan bewaren (instelling, standaard 500). */
-function gedaanBewaren(model) {
-  return +instelling(model, 'gedaan', 'bewaren');
+/* Alleen de nieuwste regels van Archief bewaren (instelling, standaard 500). */
+function archiefBewaren(model) {
+  return +instelling(model, 'archief', 'bewaren');
 }
-/* Gedaan: alleen de nieuwste n regels blijven. */
+/* Archief: alleen de nieuwste n regels blijven. */
 function logBeperken(verz, n) {
   if (verz.size <= n) return 0;
   const weg = opTijd(verz).slice(n);
   for (const r of weg) verz.delete(r.id);
   return weg.length;
 }
-function gedaanBeperken(model) {
-  return logBeperken(model.gedaan, gedaanBewaren(model));
+function archiefBeperken(model) {
+  return logBeperken(model.archief, archiefBewaren(model));
 }
 /* Afgeronde acties (groep Afgerond in Doen) gaan weg na de ingestelde tijd (1 week t/m 1 jaar, standaard
-   3 maanden). Gedaan zelf ruimt de app niet op (alleen op aantal). */
+   3 maanden). Archief zelf ruimt de app niet op (alleen op aantal). */
 function afgerondBewaren(model) {
   return instelling(model, 'afgerond', 'bewaren');
 }
@@ -1545,7 +1551,7 @@ function synchroniseer(remote, wachtrij, nu, klok, centraal) {
   let opgeruimd = 0;
   if (verdacht) model.opgelost.push('Datum van dit apparaat (' + datumTekst(nu) + ') lijkt niet te kloppen: niet opgeruimd');
   else opgeruimd += opruimen(model, nu);
-  opgeruimd += gedaanBeperken(model);
+  opgeruimd += archiefBeperken(model);
   const tekst = schrijfBestand(model);
   /* Rechtgezet bij het lezen: ook opslaan. */
   /* meerDanWachtrij: veranderde er iets anders dan de eigen wachtrij (opruimen, rechtzetten, omzetten)? Dan moet de
@@ -1908,14 +1914,14 @@ function notitieVan(r, model) {
     lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', ster: r.ster === '1', open: true, datum: '', herhaal: '', rec: r };
 }
 
-/* Een actie afronden (a: uit actieLijst; record: het record in het model). gedaanId: id voor Gedaan, of '' (uit). */
+/* Een actie afronden (a: uit actieLijst; record: het record in het model). archiefRegelId: id voor Archief, of '' (uit). */
 /* Een herhalende actie (stap 8): in Afgerond komt een losse afgeronde kopie (kopieId) met de keer die nu af is (datum),
    de lijst en de notitie, en van = de herhalende. */
-function bouwAfronden(a, record, t, vandaag, gedaanId, kopieId) {
+function bouwAfronden(a, record, t, vandaag, archiefRegelId, kopieId) {
   const hs = [{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: t }];
-  /* Bij een herhalende: Gedaan en de kopie onthouden bij welke keer ze horen (bij, voor), en komen vóór het doorschuiven. */
+  /* Bij een herhalende: Archief en de kopie onthouden bij welke keer ze horen (bij, voor), en komen vóór het doorschuiven. */
   const keer = a.herhaal ? { bij: a.id, voor: a.datum || '' } : {};
-  if (gedaanId) hs.push(Object.assign({ actie: 'gedaan', soort: 'gedaan', id: gedaanId, naam: a.naam, tijd: t }, keer));
+  if (archiefRegelId) hs.push(Object.assign({ actie: 'archief', soort: 'archief', id: archiefRegelId, naam: a.naam, tijd: t }, keer));
   if (a.herhaal && kopieId) {
     const v = { naam: a.naam, datum: a.datum, klaar: t, van: a.id };
     if (record.lijst) v.lijst = record.lijst;
@@ -1940,22 +1946,22 @@ function bouwAfronden(a, record, t, vandaag, gedaanId, kopieId) {
 /* Een afgeronde actie terugzetten (tik in Afgerond, stap 8). Een kopie van een herhalende: is de herhalende sindsdien
    niet opnieuw afgerond (zijn klaar is nog die van de kopie), dan gaat hij terug naar die keer en verdwijnt de kopie;
    anders (of als hij weg is) wordt de kopie een gewone open actie. Een gewone: weer open. */
-/* gedaan (30 nov avond, terugzetten uit Afgerond): de regel in Gedaan van die afronding (zelfde naam en moment) gaat
-   ook weg, want hij was dus niet gedaan. Niet meegegeven (opnieuw intypen): Gedaan blijft. */
-function uitGedaan(record, gedaan) {
-  if (!gedaan || !record.klaar) return [];
-  for (const [id, g] of gedaan) if (g.tijd === record.klaar && g.naam === record.naam) return [{ actie: 'weg', soort: 'gedaan', id }];
+/* archief (30 nov avond, terugzetten uit Afgerond): de regel in Archief van die afronding (zelfde naam en moment) gaat
+   ook weg, want hij was dus niet gedaan. Niet meegegeven (opnieuw intypen): Archief blijft. */
+function uitArchief(record, archief) {
+  if (!archief || !record.klaar) return [];
+  for (const [id, g] of archief) if (g.tijd === record.klaar && g.naam === record.naam) return [{ actie: 'weg', soort: 'archief', id }];
   return [];
 }
-function bouwTerugAfgerond(a, record, herhalend, gedaan) {
+function bouwTerugAfgerond(a, record, herhalend, archief) {
   if (a.van && herhalend && herhalend.klaar === record.klaar) {
-    const hs = uitGedaan(record, gedaan);
+    const hs = uitArchief(record, archief);
     if (herhalend.datum !== record.datum) hs.push({ actie: 'zet', soort: 'item', id: herhalend.id, veld: 'datum', oud: herhalend.datum || '', nieuw: record.datum || '' });
     hs.push({ actie: 'zet', soort: 'item', id: herhalend.id, veld: 'klaar', oud: herhalend.klaar, nieuw: '' });
     hs.push({ actie: 'weg', soort: 'item', id: a.id });
     return hs;
   }
-  const hs = uitGedaan(record, gedaan).concat([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: '' }]);
+  const hs = uitArchief(record, archief).concat([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: '' }]);
   if (record.van) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'van', oud: record.van, nieuw: '' });
   return hs;
 }
@@ -1994,7 +2000,7 @@ function backupCsvDeel(regels, mapNaam, model) {
   for (const a of [...model.items.values()].sort((x, y) => begin(x).localeCompare(begin(y)) || opNaam(x, y)))
     rij({ lijst: lijstNaam(a), soort: a.soort === 'notitie' ? 'Notitie' : 'Actie', naam: a.naam, type: a.herhaal ? herhaalWoord(a.herhaal) : '', notitie: a.notitie, link: a.link, datum: csvDatum(a.datum),
       status: [a.klaar ? 'afgerond ' + csvDatum(a.klaar.slice(0, 16)) : '', a.vast === '1' ? 'vastgezet' : '', a.ster === '1' ? 'ster' : ''].filter(Boolean).join(', ') });
-  for (const h of [...model.gedaan.values()].sort((x, y) => y.tijd.localeCompare(x.tijd))) rij({ soort: 'Gedaan', naam: h.naam, datum: csvDatum(h.tijd) });
+  for (const h of [...model.archief.values()].sort((x, y) => y.tijd.localeCompare(x.tijd))) rij({ soort: 'Archief', naam: h.naam, datum: csvDatum(h.tijd) });
 }
 /* Bestandsnaam met datum en tijd: doen_lokaal_JJJJMMDD_HHMM (.json en .csv horen bij elkaar; een andere naam dan de
    dagbackups op OneDrive, doen_backup_JJJJMMDD.json, zodat die nooit door elkaar lopen). */
@@ -2294,7 +2300,7 @@ function laagOpen(sluit) { const l = { nr: 0, sluit }; laagPush(l); return l; }
 function laagDicht(l) { if (l) lagen.delete(l.nr); }
 
 /* ---------- deelschermen ---------- */
-/* De editor, Gedaan, Backups en Logboek openen in één laag
+/* De editor, Archief, Backups en Logboek openen in één laag
    boven het tabblad waar je bent. Dat tabblad blijft staan (alleen verborgen): bij
    sluiten is alles er nog, ook de scrollpositie. De balk onderaan wisselt mee.
    Tijdens het wisselen van tabblad (deel.wissel) tekent toonScherm zelf. */
@@ -2362,7 +2368,7 @@ function deelDicht() {
   const fo = deel.focus; deel.focus = null;
   deelFocus(fo);
 }
-/* Escape (laptop): wat het kruisje of de terugknop doet, bij een paneel of een deelscherm (editor, Gedaan,
+/* Escape (laptop): wat het kruisje of de terugknop doet, bij een paneel of een deelscherm (editor, Archief,
    Backups, Logboek). Zijn er wijzigingen, dan eerst de vraag (via de laag, zoals bij terug). */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.defaultPrevented) return;
@@ -2412,7 +2418,7 @@ function tabWisselen(vorig, naam) {
   naarBoven();
   if (naam === 'doen') tekenDoen();
   if (naam === 'mappen') { mapStand.volgorde = false; tekenMappen(); }
-  /* Een open logboek (Gedaan) sluit bij elke tik op een tabblad, net als een editor. */
+  /* Een open logboek (Archief) sluit bij elke tik op een tabblad, net als een editor. */
   if (logStand.open) logSluiten();
   /* Backups/Logboek sluit bij wisselen, zodat terug meteen werkt. */
   if (naam !== 'instellingen' && !$('backupScherm').hidden) backupSluiten();
@@ -2993,7 +2999,7 @@ function itemsVan(b) {
 function itemVan(a) { const m = a ? modelVan(a.b || '') : null; return m ? m.items.get(a.id) || null : null; }
 function metDoel(hs, b) { return hs.map((h) => Object.assign({ b: b || '' }, h)); }
 /* Soorten die in het bestand van de gekozen map horen (een handeling zonder b gaat daarheen). */
-const IN_MAP = ['item', 'gedaan', 'lijst'];
+const IN_MAP = ['item', 'archief', 'lijst'];
 
 function afgeleid() {
   /* In beeld: de gekozen map; Zonder map (doen.json) alleen als die gekozen is (29 nov: Zonder map is een gewone
@@ -3036,9 +3042,9 @@ function bouwModel() {
   const klokGoed = gelezen.ok && !klokIsVerdacht(klokInfo(null, ''), model, new Date());
   const { alias } = pasAllesToe(model, wachtrij.filter((h) => !doelVan(h)));
   if (alias.size) vervangLokaal(alias);
-  /* Opruimen en Gedaan beperken ook op de telefoon, net als de sync (zelfde regels en
+  /* Opruimen en Archief beperken ook op de telefoon, net als de sync (zelfde regels en
      klokcontrole): korter bewaren is zo meteen te zien, ook offline. */
-  if (klokGoed) { opruimen(model, new Date()); gedaanBeperken(model); }
+  if (klokGoed) { opruimen(model, new Date()); archiefBeperken(model); }
   mapRegelsBij();
   /* De mapbestanden: elk met een kopie, plus elk bestand waarvoor nog iets in de wachtrij staat. */
   modellen.clear(); getekend.eTags.clear();
@@ -3085,7 +3091,7 @@ function bouwMapModelNieuw(b, k, hs) {
   if (model) m.centraal = model.instellingen; // bewaartijden uit doen.json
   const { alias } = pasAllesToe(m, hs);
   if (alias.size) vervangLokaal(alias);
-  if (gelezen.ok && !klokIsVerdacht(klokInfo(null, b), m, new Date())) { opruimen(m, new Date()); gedaanBeperken(m); }
+  if (gelezen.ok && !klokIsVerdacht(klokInfo(null, b), m, new Date())) { opruimen(m, new Date()); archiefBeperken(m); }
   getekend.eTags.set(b, k ? k.eTag : null);
   return m;
 }
@@ -3126,7 +3132,7 @@ async function handelen(lijstVanHandelingen) {
   const tu = new Date(nu.getTime() - (sch !== null && Math.abs(sch) > SCHEEF_GRENS ? sch : 0)).toISOString().slice(0, 16);
   /* wat: de naam van het record nu, zodat een melding later nooit "iets" zegt. */
   const nieuw = lijstVanHandelingen.map((h0) => {
-    /* Zonder b: items, Gedaan en lijsten horen bij wat in beeld is (de gekozen map), de rest bij doen.json. */
+    /* Zonder b: items, Archief en lijsten horen bij wat in beeld is (de gekozen map), de rest bij doen.json. */
     const h = h0.b === undefined && IN_MAP.indexOf(h0.soort) !== -1 && gekozen ? Object.assign({ b: gekozen }, h0) : h0;
     const m = modelVan(doelVan(h));
     const verz = m && verzameling(m, h.soort);
@@ -4008,7 +4014,7 @@ const PIJL_RECHTS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"
    de buitenkant van het open rondje (lijn meegerekend). Ze krimpen nooit. */
 const RONDJE = {
   leeg: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#334E68" stroke-width="2.2"></circle></svg>',
-  gedaan: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="#334E68"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+  vol: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="#334E68"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
 };
 const PIJL_IN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FB3C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>';
 const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>';
@@ -4323,6 +4329,8 @@ async function standNagaan() {
 function metKenmerk(rij) {
   return rij.map((h) => {
     if (h && h.soort === 'context') h = Object.assign({}, h, { soort: 'map' });
+    /* 1 dec (51B → 51C): Gedaan heet Archief, ook in een wachtrij van een oudere versie. */
+    if (h && h.soort === 'gedaan') h = Object.assign({}, h, { soort: 'archief' }, h.actie === 'gedaan' ? { actie: 'archief' } : {});
     return h && !h.hid ? Object.assign({}, h, { hid: willekeurig(6) }) : h;
   });
 }
@@ -4385,7 +4393,7 @@ function keuzeOptie(o, kies) {
   }
   if (o.aantal) b.querySelector('.tal').textContent = String(o.aantal);
   if (o.actief) b.setAttribute('aria-current', 'true');
-  /* uit: wel te zien, niet te kiezen (bijv. Gedaan bijhouden staat uit). */
+  /* uit: wel te zien, niet te kiezen (bijv. Archief bijhouden staat uit). */
   if (o.uit) { b.disabled = true; return b; }
   b.addEventListener('click', () => { sluitKeuze(); kies(o.id); });
   return b;
@@ -4492,33 +4500,33 @@ function keuzeTonen(k) {
 }
 /* Na afronden blijft een regel even staan, zodat een mis-tik meteen terug te tikken is. */
 const VERTRAGING = 1500;
-/* Logboek Gedaan op Doen: per dag, nieuwste eerst; zoeken in de balk onderaan; een tik op een
+/* Logboek Archief op Doen: per dag, nieuwste eerst; zoeken in de balk onderaan; een tik op een
    regel = een paneel met Opnieuw en de prullenbak (verwijderen met Ongedaan maken). */
 const LOG = {
-  gedaan: { titel: 'Gedaan', doel: 'gedaanScherm', terug: 'Terug naar Lijsten', leeg: 'Geen acties afgerond' }
+  archief: { titel: 'Archief', doel: 'archiefScherm', terug: 'Terug naar Lijsten', leeg: 'Geen acties afgerond' }
 };
 const logStand = { open: '', laag: null, max: 50, z: '' };
-/* Gedaan volgt het filter van Lijsten (1 dec): een gearchiveerde regel zoals zijn actie (datum, herhaling); een oudere
+/* Archief volgt het filter van Lijsten (1 dec): een gearchiveerde regel zoals zijn actie (datum, herhaling); een oudere
    regel zonder die gegevens alleen bij Alles. */
-function gedaanInFilter(g, vandaag) {
+function archiefInFilter(g, vandaag) {
   const f = doen.filter;
   return !f || f === 'alles' || (g.archief === '1' && inDoenFilter(g.datum || '', f, vandaag, g.herhaal || ''));
 }
-function gedaanZicht(verz) {
+function archiefZicht(verz) {
   if (!doen.filter || doen.filter === 'alles') return Array.from(verz.values());
   const v = datumTekst(new Date());
-  return Array.from(verz.values()).filter((g) => gedaanInFilter(g, v));
+  return Array.from(verz.values()).filter((g) => archiefInFilter(g, v));
 }
 function logRij(doel, soort) {
   const verz = verzameling(hm(), soort);
-  /* Gedaan uit (0) en niets bewaard: geen regel. */
-  if (gedaanBewaren(model) === 0 && !verz.size) return;
+  /* Archief uit (0) en niets bewaard: geen regel. */
+  if (archiefBewaren(model) === 0 && !verz.size) return;
   const k = document.createElement('div');
   k.className = 'kaart naaraankopen';
   k.innerHTML = '<button class="rij knoprij" type="button"><span class="label"></span><span class="waarde"></span>' + PIJL_IN + '</button>';
   k.querySelector('.label').textContent = LOG[soort].titel;
   /* Ook bij 0: een leeg vak lijkt op "nog niet bekend". */
-  k.querySelector('.waarde').textContent = String(gedaanZicht(verz).length);
+  k.querySelector('.waarde').textContent = String(archiefZicht(verz).length);
   k.querySelector('button').addEventListener('click', () => logOpenen(soort));
   doel.appendChild(k);
 }
@@ -4562,7 +4570,7 @@ function tekenLog() {
   if (lijstEl.dataset.sleutel === sleutel) return;
   lijstEl.dataset.sleutel = sleutel;
   const vandaag = datumTekst(new Date());
-  const alle = opTijd(verz).filter((x) => (!z || logZoekVorm(x).indexOf(z) !== -1) && gedaanInFilter(x, vandaag));
+  const alle = opTijd(verz).filter((x) => (!z || logZoekVorm(x).indexOf(z) !== -1) && archiefInFilter(x, vandaag));
   lijstEl.innerHTML = '';
   if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : c.leeg; lijstEl.appendChild(p); return; }
   const frag = document.createDocumentFragment();
@@ -4599,13 +4607,13 @@ function logZoekVorm(x) {
   if (v === undefined) { if (logZoekGeheugen.size > 3000) logZoekGeheugen.clear(); v = zoekVorm(x.naam); logZoekGeheugen.set(x.id, v); }
   return v;
 }
-/* Een regel in Gedaan (28 nov): de velden te wijzigen (naam, datum, tijd), met onderin de prullenbak, Opnieuw
+/* Een regel in Archief (28 nov): de velden te wijzigen (naam, datum, tijd), met onderin de prullenbak, Opnieuw
    (icoon) en Opslaan. Annuleren gaat met het kruisje. */
 function logRegelWeg(soort, id) {
   const x = verzameling(hm(), soort).get(id);
   if (!x) return;
   const st = { naam: x.naam, datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16) };
-  const k = keuzePaneel('Gedaan');
+  const k = keuzePaneel('Archief');
   k.querySelector('.opties').outerHTML = '<div class="logvelden">' +
     '<div class="veld"><label for="lzNaam">Actie</label><input id="lzNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd">Tijd</label><input id="lzTijd" type="time"></div></div>' +
@@ -4662,7 +4670,7 @@ function logOpnieuw(soort, id) {
 }
 /* Velden van een nieuw item: wanneer aangemaakt, lokaal en in wereldtijd (op, opu). */
 function aangemaakt() { const nu = new Date(); return { op: tijdstipTekst(nu), opu: nu.toISOString().slice(0, 16) }; }
-/* Weg, met Ongedaan maken: zet dezelfde regel (zelfde id, naam, tijd) terug. Ook naar links vegen in Gedaan. */
+/* Weg, met Ongedaan maken: zet dezelfde regel (zelfde id, naam, tijd) terug. Ook naar links vegen in Archief. */
 function logRegelWegMetOngedaan(soort, id) {
   const x = verzameling(hm(), soort).get(id);
   if (!x) return;
@@ -4715,8 +4723,8 @@ function herbasis(klad, oud, nieuw, velden) {
 }
 
 /* ---------- vegen en lang indrukken op een rij; typen ---------- */
-/* Een rij vegen (aanraken), in Doen en Gedaan. Naar rechts = het rondje (afronden), naar links = Welke lijst? (1 dec;
-   zonder map het leesvenster); lang indrukken = het leesvenster; in Gedaan naar links = verwijderen, met Ongedaan maken. Een rij heeft touch-action: pan-y: verticaal scrollt de telefoon zelf (dan komt
+/* Een rij vegen (aanraken), in Doen en Archief. Naar rechts = het rondje (afronden), naar links = Welke lijst? (1 dec;
+   zonder map het leesvenster); lang indrukken = het leesvenster; in Archief naar links = verwijderen, met Ongedaan maken. Een rij heeft touch-action: pan-y: verticaal scrollt de telefoon zelf (dan komt
    pointercancel), opzij komt bij de app. Zo hoeft scrollen nooit op de app te wachten (alles passief).
    Loslaten na een derde van de breedte voert het uit, anders schuift de rij terug. */
 const VEEG_VINK = '<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
@@ -4763,7 +4771,7 @@ function rijVeegKlaar(doe) {
 }
 /* Lang indrukken (34): overal waar naar links vegen de notitie opent, opent ½ s op de regel blijven hetzelfde paneel,
    meteen (vinger nog op het scherm; 28 nov, was bij loslaten). Bewegen of scrollen breekt af. Het loslaten daarna komt
-   boven het paneel uit: die klik wordt ingeslikt (anders sluit hij het paneel of tikt hij een knop aan). Niet in Gedaan (daar is naar links verwijderen). Let op: geen eigenschap "lang" op een
+   boven het paneel uit: die klik wordt ingeslikt (anders sluit hij het paneel of tikt hij een knop aan). Niet in Archief (daar is naar links verwijderen). Let op: geen eigenschap "lang" op een
    element (dat is de ingebouwde taal-eigenschap; false wordt daar de tekst "false", die als waar telt). */
 const rijLang = { rij: null, id: 0, timer: 0, klaar: false, scroll: 0, slik: 0 };
 /* Na het openen: de klik van het loslaten (en alleen die) niet doorlaten. slik = Infinity zolang de vinger erop is. */
@@ -4850,7 +4858,7 @@ $('midden').addEventListener('pointercancel', (e) => {
   if (rijLang.rij && e.pointerId === rijLang.id) rijLangStop();
   if (e.pointerId === rijVeeg.id) rijVeegKlaar(false);
 }, { passive: true });
-/* Op de laptop, waar je niet veegt, opent de rechtermuisknop wat naar links vegen doet (Welke lijst?; in Gedaan
+/* Op de laptop, waar je niet veegt, opent de rechtermuisknop wat naar links vegen doet (Welke lijst?; in Archief
    opent een tik al het paneel). Op een telefoon meldt Android lang indrukken ook als contextmenu: geen menu;
    het paneel komt van de eigen timer (rijLang), niet hiervan (anders twee keer). */
 $('midden').addEventListener('contextmenu', (e) => {
@@ -5493,7 +5501,7 @@ function mapBewerken(id) {
   keuzeTonen(k);
 }
 /* Een map verwijderen (§4.6, stap 10). Open acties en notities gaan naar Zonder map (zonder lijst; een naam die
-   daar al bestaat krijgt "[Huis]" erbij); Afgerond en Gedaan gaan met het bestand naar de prullenbak van OneDrive.
+   daar al bestaat krijgt "[Huis]" erbij); Afgerond en Archief gaan met het bestand naar de prullenbak van OneDrive.
    Met items eerst een vraag. Ongedaan maken (6 s): de app verstuurt pas daarna, dus er is dan nog niets veranderd. */
 async function mapVerwijderen(id) {
   const c = model && model.mappen.get(id);
@@ -5685,7 +5693,7 @@ function actieRij(a, vandaag, groep) {
   rij.dataset.id = a.id;
   rij.innerHTML = '<button class="rondje" type="button"></button><div class="tekst"><button class="tekstknop" type="button"><span class="nm"></span></button></div>';
   const r = rij.querySelector('.rondje');
-  r.innerHTML = klaar ? RONDJE.gedaan : RONDJE.leeg;
+  r.innerHTML = klaar ? RONDJE.vol : RONDJE.leeg;
   r.setAttribute('aria-label', klaar ? a.naam + ' heropenen' : a.naam + ' afronden');
   rij.querySelector('.nm').textContent = a.naam;
   if (a.link) rij.querySelector('.nm').appendChild(heeftLink());
@@ -6003,22 +6011,22 @@ function lijstVerwijderen(id, b) {
     [{ actie: 'terug', soort: 'lijst', b, id, record: recordNaarJson('lijst', l) }, { actie: 'volgorde', soort: 'lijst', b, volgorde }]
       .concat(erin.map((r) => ({ actie: 'zet', soort: 'item', b, id: r.id, veld: 'lijst', oud: '', nieuw: id }))));
 }
-/* Afgerond leegmaken (de mand): alles wat nu in Afgerond staat weg; Gedaan houdt van elke afronding een regel. */
-/* Archiveren (1 dec): wat onder Afgerond staat (in het filter) naar Gedaan, met datum, herhaling, notitie en lijst;
-   Gedaan uit: alleen weg. Ongedaan maken zet de acties terug en haalt hun regels uit Gedaan. */
+/* Afgerond leegmaken (de mand): alles wat nu in Afgerond staat weg; Archief houdt van elke afronding een regel. */
+/* Archiveren (1 dec): wat onder Afgerond staat (in het filter) naar Archief, met datum, herhaling, notitie en lijst;
+   Archief uit: alleen weg. Ongedaan maken zet de acties terug en haalt hun regels uit Archief. */
 function afgerondLegen(lijst) {
   if (!lijst.length) return;
   const hs = [], terug = [];
   for (const a of lijst) {
     const r = itemVan(a), m = modelVan(a.b || '');
     if (!r || !m) continue;
-    const g = gedaanBewaren(model) > 0 && !m.gedaan.has(archiefId(r.id));
-    if (g) { hs.push(Object.assign({ actie: 'gedaan', soort: 'gedaan', b: a.b, id: archiefId(r.id) }, archiefVelden(m, r))); terug.push({ actie: 'weg', soort: 'gedaan', b: a.b, id: archiefId(r.id) }); }
+    const g = archiefBewaren(model) > 0 && !m.archief.has(archiefId(r.id));
+    if (g) { hs.push(Object.assign({ actie: 'archief', soort: 'archief', b: a.b, id: archiefId(r.id) }, archiefVelden(m, r))); terug.push({ actie: 'weg', soort: 'archief', b: a.b, id: archiefId(r.id) }); }
     hs.push({ actie: 'weg', soort: 'item', b: a.b, id: a.id });
     terug.push({ actie: 'terug', soort: 'item', b: a.b, id: a.id, record: recordNaarJson('item', r) });
   }
   handelen(hs);
-  ongedaanMelding([telTekst(lijst.length, 'actie', 'acties') + (gedaanBewaren(model) > 0 ? ' naar Gedaan.' : ' verwijderd.')], terug);
+  ongedaanMelding([telTekst(lijst.length, 'actie', 'acties') + (archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')], terug);
 }
 /* Zoeken in alle mappen (stap 11, ontwerp §5.2): "/" vooraan. Bij de eerste "/" haalt de ronde ontbrekende en
    gewijzigde mapbestanden op (eTag); offline wat er is, met grijs hoeveel mappen niet doorzocht zijn. Volgorde: de
@@ -6087,7 +6095,7 @@ function zoekRij(r, m, b, q, o) {
   rij.className = 'actierij zoekrij' + (af ? ' afgerond' : '') + (weg ? ' vertrekt' : '');
   rij.dataset.id = r.id; rij.dataset.b = b;
   rij.innerHTML = (vink ? '<button class="rondje" type="button"></button>' : '<span class="rondje" aria-hidden="true"></span>') + '<div class="tekst"><button class="tekstknop" type="button"><span class="nm"></span></button></div>';
-  rij.querySelector('.rondje').innerHTML = notitie ? BLAADJE : af ? RONDJE.gedaan : RONDJE.leeg;
+  rij.querySelector('.rondje').innerHTML = notitie ? BLAADJE : af ? RONDJE.vol : RONDJE.leeg;
   if (vink) rij.querySelector('.rondje').setAttribute('aria-label', r.naam + (af ? ' heropenen' : ' afronden'));
   rij.querySelector('.nm').textContent = r.naam;
   if (veiligeLink(r.link)) rij.querySelector('.nm').appendChild(heeftLink());
@@ -6111,7 +6119,7 @@ function zoekRij(r, m, b, q, o) {
   return rij;
 }
 function tekenDoen() {
-  /* Met een deelscherm open (editor, Gedaan) niet: dat tekent bij sluiten. */
+  /* Met een deelscherm open (editor, Archief) niet: dat tekent bij sluiten. */
   if (!model || $('scherm-doen').hidden || deel.el) return;
   const doel = $('doenLijst');
   doel.innerHTML = '';
@@ -6190,14 +6198,14 @@ function tekenDoen() {
   for (const [sleutel, titel, rijen, o] of blokken) { doenBlok(doel, sleutel, titel, rijen, vandaag, Object.assign({}, o, eerste && titel && alles ? { alles } : {})); if (titel) eerste = false; }
   if (afgerond.length) {
     const leeg = document.createElement('button'); leeg.type = 'button'; leeg.className = 'icoonknop klein kopicoon'; leeg.id = 'afgerondLegen';
-    leeg.setAttribute('aria-label', 'Afgerond naar Gedaan'); leeg.innerHTML = ARCHIEF_IC; // archiveren (1 dec)
+    leeg.setAttribute('aria-label', 'Afgerond naar Archief'); leeg.innerHTML = ARCHIEF_IC; // archiveren (1 dec)
     leeg.addEventListener('click', () => afgerondLegen(afgerond));
     let knop = leeg;
     if (eerste && alles) { knop = document.createElement('span'); knop.className = 'kopknoppen'; knop.append(alles, leeg); }
     doenBlok(doel, 'afgerond', 'Afgerond', afgerond.map((a) => [a, 'af']), vandaag, { knop }).id = 'afgerond';
   }
   if (!blokken.length && !afgerond.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : alleenSter ? 'Niets met ster' : 'Geen acties of notities'; doel.appendChild(p); }
-  if (!z) logRij(doel, 'gedaan');
+  if (!z) logRij(doel, 'archief');
 }
 /* De filterknoppen: naam, en op de tweede regel het aantal (te laat telt mee). */
 function tekenDoenFilters(open, vandaag, zoekend, actief) {
@@ -6228,9 +6236,9 @@ function tekenDoenFilters(open, vandaag, zoekend, actief) {
    terugtikken = niets gebeurd, ook bij een herhalende actie (die schuift pas daarna door). Geen melding met
    Ongedaan maken. Gaat de app intussen naar de achtergrond, dan meteen versturen. */
 function actieAfronden(a) {
-  /* Geen eigenaar: alleen wanneer, niet wie. In Gedaan: naam en moment (uit = geen regel). Kern (3.1). */
+  /* Geen eigenaar: alleen wanneer, niet wie. In Archief: naam en moment (uit = geen regel). Kern (3.1). */
   /* Een herhalende laat in Afgerond een losse afgeronde kopie achter (stap 8). */
-  /* Geen regel in Gedaan meer bij afvinken (1 dec): die komt pas bij archiveren. */
+  /* Geen regel in Archief meer bij afvinken (1 dec): die komt pas bij archiveren. */
   const gid = '', kid = a.herhaal ? nieuweId() : '';
   const hs = metDoel(bouwAfronden(a, itemVan(a), tijdstipTekst(new Date()), datumTekst(new Date()), gid, kid), a.b);
   const verstuur = () => {
@@ -6242,14 +6250,14 @@ function actieAfronden(a) {
   doen.vertrekt.set(a.id, { timer: setTimeout(verstuur, VERTRAGING), verstuur });
   tekenDoen();
 }
-/* Terugtikken binnen 1,5 s: niets versturen. Later (onder Afgerond) heropenen: weer open, Gedaan blijft. */
+/* Terugtikken binnen 1,5 s: niets versturen. Later (onder Afgerond) heropenen: weer open, Archief blijft. */
 function actieHeropenen(a, uitAfgerond) {
   const v = doen.vertrekt.get(a.id);
   if (v) { clearTimeout(v.timer); doen.vertrekt.delete(a.id); tekenDoen(); return; }
   const rec = itemVan(a);
   if (!rec) return;
   const m = modelVan(a.b || '');
-  handelen(metDoel(bouwTerugAfgerond(a, rec, a.van && m ? m.items.get(a.van) || null : null, uitAfgerond && m ? m.gedaan : null), a.b));
+  handelen(metDoel(bouwTerugAfgerond(a, rec, a.van && m ? m.items.get(a.van) || null : null, uitAfgerond && m ? m.archief : null), a.b));
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) for (const v of Array.from(doen.vertrekt.values())) v.verstuur(); });
 $('doenLijst').addEventListener('click', (e) => {
@@ -6975,7 +6983,7 @@ function actieOpslaan() {
   if (notitie && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   if (notitie && huidig && huidig.van) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'van', oud: huidig.van, nieuw: '' });
   /* Herhalen uitgezet bij een actie die al eens is afgerond: weer gewoon open, anders
-     staat hij meteen bij Afgerond (de vorige keer staat in Gedaan). */
+     staat hij meteen bij Afgerond (de vorige keer staat in Archief). */
   if (!notitie && o.herhaal && !velden.herhaal && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   actieDicht();
   if (verhuist && huidig) { verplaatsen(o, huidig, h, voor, doel, doelNaam); return; }
@@ -7098,7 +7106,7 @@ function tekenInstellingen() {
     ds.appendChild(b);
   }
   tekenLogboekInstelling();
-  $('gedaanBewaren').disabled = !gekoppeld;
+  $('archiefBewaren').disabled = !gekoppeld;
   tekenAfgerondInstelling();
   tekenLokaal();
 }
@@ -7112,7 +7120,7 @@ function bewarenZetten(naam, oud, nieuw) {
    Een keuzeveld met de waarde; een tik opent het paneel van onderen met de vraag voluit.
    Korter dan nu: eerst vragen, met hoeveel er verdwijnen. */
 const BEWAAR_LANG = { '1w': '1 week', '1m': '1 maand', '3m': '3 maanden', '6m': '6 maanden', '1j': '1 jaar' };
-function tekenBewaarInstelling(naam, doelId, telWeg, een, meer, waaruit, vraag, naarGedaan) {
+function tekenBewaarInstelling(naam, doelId, telWeg, een, meer, waaruit, vraag, naarArchief) {
   const nu = instelling(model, naam, 'bewaren');
   const knop = $(doelId);
   knop.querySelector('span').textContent = BEWAAR_LANG[nu] || nu;
@@ -7125,8 +7133,8 @@ function tekenBewaarInstelling(naam, doelId, telWeg, een, meer, waaruit, vraag, 
       const zet = () => bewarenZetten(naam, nu, k);
       const weg = telWeg(k);
       if (!weg) { zet(); return; }
-      const archief = !!(naarGedaan && naarGedaan());
-      bevestigPaneel(Object.assign({ titel: telTekst(weg, een, meer) + (waaruit ? ' uit ' + waaruit : '') + (archief ? ' naar Gedaan?' : ' verwijderen?'), opJa: zet }, archief ? { ja: 'Naar Gedaan', rood: false } : {}));
+      const archief = !!(naarArchief && naarArchief());
+      bevestigPaneel(Object.assign({ titel: telTekst(weg, een, meer) + (waaruit ? ' uit ' + waaruit : '') + (archief ? ' naar Archief?' : ' verwijderen?'), opJa: zet }, archief ? { ja: 'Naar Archief', rood: false } : {}));
     }
   });
 }
@@ -7151,7 +7159,7 @@ function tekenAfgerondInstelling() {
   tekenBewaarInstelling('afgerond', 'afgerondBewaren', (k) => {
     const grens = afgerondGrens(model, new Date(), k);
     return [model].concat(Array.from(modellen.values())).reduce((n, m) => n + Array.from(m.items.values()).filter((x) => isAfgerond(x) && x.klaar.slice(0, 10) < grens).length, 0);
-  }, 'afgeronde actie', 'afgeronde acties', '', 'Afgerond naar Gedaan na', () => gedaanBewaren(model) > 0); // archiveren (1 dec)
+  }, 'afgeronde actie', 'afgeronde acties', '', 'Afgerond naar Archief na', () => archiefBewaren(model) > 0); // archiveren (1 dec)
 }
 /* ---------- lokale backup (28 nov) ----------
    Een JSON (het hele bestand, zoals op deze telefoon, ook wat nog niet verstuurd is) en een CSV (leesbaar in Excel)
@@ -7339,12 +7347,12 @@ function lokaalTerugVragen(naam, gewijzigd, tekst) {
     bevestigPaneel({ titel: wat + ' terugzetten?', ja: 'Terugzetten', rood: false,
       tekst: label + ' · ' + items(keus.reduce((t, x) => t + x.n, 0)) + '. De huidige stand wordt eerst bewaard.',
       opJa: async () => {
-        const gedaan = [];
+        const teruggezet = [];
         for (const x of keus) {
           const bestond = !x.b || !!(model && model.mappen.has(x.b));
-          if (await terugzetten(x.tekst, true, x.b) && bestond) gedaan.push(x.b);
+          if (await terugzetten(x.tekst, true, x.b) && bestond) teruggezet.push(x.b);
         }
-        if (gedaan.length) teruggezetMelding(label, gedaan);
+        if (teruggezet.length) teruggezetMelding(label, teruggezet);
       } });
   };
   /* Eén bestand (ook een oude backup met alleen doen.json): meteen de vraag. */
@@ -7373,12 +7381,12 @@ function lokaalHerinneren() {
   meldingTijdelijk('m-lokaal');
 }
 
-/* Gedaan bijhouden: een schakelaar in de kop (uit = 0, in het bestand) en de aantallen 50, 100, 250, 500;
+/* Archief bijhouden: een schakelaar in de kop (uit = 0, in het bestand) en de aantallen 50, 100, 250, 500;
    uit: de aantallen grijs en niet te kiezen. Aan zetten = de standaard (500). Een eerder ingestelde andere waarde
    (oudere versie) staat erbij zolang hij geldt. */
 const LOGBEWAAR = {
-  gedaan: { knop: 'gedaanBewaren', titel: 'Gedaan bijhouden', nu: () => gedaanBewaren(model), verz: () => hm().gedaan,
-    een: 'regel', meer: 'regels', alle: (n) => (n === 1 ? 'De regel' : 'Alle ' + n + ' regels') + ' uit Gedaan', oud: (n) => n + ' oudste ' + (n === 1 ? 'regel' : 'regels') + ' uit Gedaan' }
+  archief: { knop: 'archiefBewaren', titel: 'Archief bijhouden', nu: () => archiefBewaren(model), verz: () => hm().archief,
+    een: 'regel', meer: 'regels', alle: (n) => (n === 1 ? 'De regel' : 'Alle ' + n + ' regels') + ' uit Archief', oud: (n) => n + ' oudste ' + (n === 1 ? 'regel' : 'regels') + ' uit Archief' }
 };
 function logBewarenKiezen(naam) {
   const L = LOGBEWAAR[naam], nu = L.nu();
@@ -7405,7 +7413,7 @@ function logBewarenZetten(naam, v, opnieuw) {
   if (opnieuw) { const k = $('keuze'); if (k) { laagDicht(k.laag); k.remove(); } }
   bevestigPaneel({ opNee: opnieuw ? weer : undefined, titel: (+v === 0 ? L.alle(weg) : L.oud(weg)) + ' verwijderen?', opJa: zet });
 }
-$('gedaanBewaren').addEventListener('click', () => logBewarenKiezen('gedaan'));
+$('archiefBewaren').addEventListener('click', () => logBewarenKiezen('archief'));
 
 
 /* Backups in de app-map: alleen de naam en grootte; de inhoud pas als je
@@ -7585,7 +7593,7 @@ async function backupBekijken(b) {
   if (m.mappen && m.mappen.size) inhoudEl.appendChild(regel('Mappen', m.mappen.size));
   if (m.lijsten && m.lijsten.size) inhoudEl.appendChild(regel('Lijsten', m.lijsten.size));
   inhoudEl.appendChild(regel('Items', m.items.size));
-  if (m.gedaan && m.gedaan.size) inhoudEl.appendChild(regel('Gedaan', m.gedaan.size));
+  if (m.archief && m.archief.size) inhoudEl.appendChild(regel('Archief', m.archief.size));
   const knop = k.querySelector('.knop');
   knop.disabled = false;
   knop.addEventListener('click', async () => {

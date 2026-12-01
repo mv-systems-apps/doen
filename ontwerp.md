@@ -641,5 +641,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     deel 3: het menu in het map- en lijstscherm (# en ★) en in Mappen (#).
 12as. **1 dec (versie 1352951-021):** een maand in de regel voluit ("december", "januari '27"); past het niet, dan kort.
     Datumveld: "januari '27" → "jan '27" → "jan 27" → "jan".
+12at. **1 dec (versie 1352951-022):** Gedaan heet Archief, app-breed: schermen (kop, regel onder Lijsten, "Archief
+    bijhouden", "Afgerond naar Archief na", archiefknop, backup-overzicht, CSV), code (archiefBewaren, archiefScherm, model.archief
+    enz.; het afgevinkte rondje heet RONDJE.vol) en bestand: formaat 1352909-51C, het deel en de instelling heten archief.
+    Omzetting 51B → 51C bij het lezen (bestand, kopie, backup) en in de wachtrij (metKenmerk, zoals context → map). Een
+    oudere versie leest 51C niet (nieuwer formaat) en schrijft dan niets. Het veld archief="1" in een archiefregel blijft.
+    Eerdere punten hieronder en hierboven noemen nog Gedaan: dat is nu Archief.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

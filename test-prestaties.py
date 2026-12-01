@@ -1,5 +1,5 @@
 """Prestatiegrens als regressietest (review 3.4): 2000 acties (met notities, tags, periodes, herhalen, afgerond) en
-500 regels in Gedaan in Chrome met 4x tragere processor (een middenklasse telefoon). Elke meting moet onder een ruime
+500 regels in Archief in Chrome met 4x tragere processor (een middenklasse telefoon). Elke meting moet onder een ruime
 grens blijven (zo'n 2,5x de stand bij het snoeien, stap 3); te traag = FOUT.
 Gebruik: python3 test-prestaties.py   (Chrome via playwright; APP=map met doen.html)
 """
@@ -17,7 +17,7 @@ DATA = """(N) => { gekoppeld = true; const v = datumTekst(new Date()); const hs 
     if (d) { velden.datum = d; if (H[i % 4] && d.length === 10) velden.herhaal = H[i % 4]; }
     hs.push({ actie: 'nieuw', soort: 'item', id, velden });
     if (i % 4 === 1 && !velden.herhaal) hs.push({ actie: 'zet', soort: 'item', id, veld: 'klaar', oud: '', nieuw: verschuif(v, -(i % 30), 'dag') + 'T10:00' }); }
-  for (let k = 0; k < 500; k++) hs.push({ actie: 'gedaan', soort: 'gedaan', id: 'hi' + String(k).padStart(4, '0'), naam: 'Actie ' + (k * 7 % N), tijd: verschuif(v, -Math.floor(k / 10), 'dag') + 'T10:' + String(k % 60).padStart(2, '0') });
+  for (let k = 0; k < 500; k++) hs.push({ actie: 'archief', soort: 'archief', id: 'hi' + String(k).padStart(4, '0'), naam: 'Actie ' + (k * 7 % N), tijd: verschuif(v, -Math.floor(k / 10), 'dag') + 'T10:' + String(k % 60).padStart(2, '0') });
   const t0 = performance.now(); handelen(hs); return performance.now() - t0; }"""
 MEET = """async () => {
   const uit = {}; const m = (naam, f) => { const t0 = performance.now(); f(); const d = performance.now() - t0; uit[naam] = Math.round(d); };
@@ -41,7 +41,7 @@ MEET = """async () => {
   m('  bewaar-voorbereiding: JSON wachtrij', () => JSON.stringify(wachtrij));
   m('tab Instellingen', () => { toonScherm('instellingen'); lay(); });
   m('tab Doen', () => { toonScherm('doen'); lay(); });
-  m('Gedaan openen', () => { logOpenen('gedaan'); lay(); });
+  m('Archief openen', () => { logOpenen('archief'); lay(); });
   logSluiten();
   return uit; }"""
 async def main():
@@ -58,7 +58,7 @@ async def main():
     GRENS = {'synchroniseer zonder wachtrij': 120, 'lezen + model': 100, 'Doen filter alles': 100, 'Doen filter nu': 100,
              'Doen filter later': 180, 'Doen filter ooit': 100, 'Doen filter herhaal': 110, 'Doen alles (2e keer)': 110,
              'zoeken "b"': 140, 'zoeken "bel"': 80, 'zoeken "#tag1"': 80, 'één actie afronden (handelen)': 180,
-             '  tekenAlles()': 200, 'tab Doen': 130, 'Gedaan openen': 60}
+             '  tekenAlles()': 200, 'tab Doen': 130, 'Archief openen': 60}
     fout = 0
     if r.get('rondgang gelijk') is not True: print('  FOUT schrijven en lezen geven niet hetzelfde bestand'); fout += 1
     for k, g in GRENS.items():
