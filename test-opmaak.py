@@ -409,6 +409,11 @@ async def main():
           const k = document.querySelector('#mapScherm .wdkop').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect(); const g = Math.round(e.top - k.bottom);
           lijstSluiten(); mapSluiten(); await w(); const knop = document.querySelector('#mapLijst .maprij .mapknop'); const bg = knop ? getComputedStyle(knop).backgroundColor : 'geen'; toonScherm('doen'); return g + '|' + bg; }''')
         check('lijstscherm: 4 px onder de kop met twee regels; Mappen: het mapicoon zonder grijs vlak (1 dec)', r == '4|rgba(0, 0, 0, 0)', r)
+        # Lijst? in het mapscherm (1 dec): tussen icoon en tekst 8 px, zoals op Lijsten.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); const m = modelVan('cm001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'im001', velden: { naam: 'Los ding' } }); afgeleid();
+          toonScherm('mappen'); mapOpenen('cm001'); await w(); const k = document.querySelector('#mapLos .kopbalk'); const g = k ? Math.round(k.querySelector('.kopnaam').getBoundingClientRect().left - k.querySelector('svg.lijstic').getBoundingClientRect().right) : 'geen';
+          mapSluiten(); toonScherm('doen'); return g; }''')
+        check('mapscherm: Lijst? 8 px tussen icoon en tekst, zoals op Lijsten (1 dec)', r == 8, r)
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)), achter = getComputedStyle(document.body).backgroundColor, uit = [];
           const kop = (s) => { const k = getComputedStyle(document.querySelector(s + ' .wdkop')); return (k.backgroundColor === achter) + '/' + k.borderBottomWidth; };
           handelen([{ actie: 'nieuw', soort: 'map', id: 'ck001', velden: { naam: 'Kop', notitie: 'Een notitie' } }]); const m = leegModel(); m.map = { naam: 'Kop' }; modellen.set('ck001', m); kopieen.set('ck001', { formaat: FORMAAT, tekst: '{}', eTag: '' });
