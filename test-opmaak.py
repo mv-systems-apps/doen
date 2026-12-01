@@ -249,7 +249,7 @@ async def main():
         r = await pg.evaluate('''async () => {
           handelen([{ actie: 'nieuw', soort: 'map', id: 'cv001', velden: { naam: 'Vereniging' } }]);
           const m = leegModel(); m.map = { naam: 'Huis' }; modellen.set('cv001', m); kopieen.set('cv001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); gekozen = 'cv001'; afgeleid();
-          pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin' } }); pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv002', velden: { naam: 'Klussen' } });
+          pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin', fav: '1' } }); pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv002', velden: { naam: 'Klussen', fav: '2' } }); // Volgorde alleen bij favorieten (1 dec)
           toonScherm('mappen'); mapOpenen('cv001'); if (!document.getElementById('lijstVolgorde')) return 'GEEN ' + [cs.id, document.getElementById('mapScherm').hidden, document.getElementById('mapScherm').textContent.slice(0, 200), deel.el && deel.el.id].join('/'); document.getElementById('lijstVolgorde').click();
           const k = document.getElementById('lijstVolgorde'), uit = [k.getAttribute('aria-pressed'), getComputedStyle(k).backgroundColor, getComputedStyle(k.querySelector('svg')).fill].join('|');
           mapSluiten(); toonScherm('mappen');

@@ -320,6 +320,14 @@ controle('lijsten: een reeks in de volgorde van het bestand (id vooraan); nieuw 
   return gelijk(st.join() + '|' + JSON.stringify(JSON.parse(t).lijsten) + '|' + /"lijsten": \[\n \{"id":"a3xm9","naam":"Klusjes"\},\n \{"id":"b4444","naam":"Afval"\},\n \{"id":"b5555","naam":"tuin 2"\}\n\]/.test(t),
     'ok,ok,ok,ok|[{"id":"a3xm9","naam":"Klusjes"},{"id":"b4444","naam":"Afval"},{"id":"b5555","naam":"tuin 2"}]|true');
 });
+controle('lijsten: favoriet (fav, volgnummer, 1 dec) zetten en weer weg; ongeldig nummer vervalt; in het bestand', () => {
+  const k = kern(), m = lees({ lijsten: [{ id: 'z8pd4', naam: 'Tuin' }, { id: 'a3xm9', naam: 'Klussen' }] });
+  const st = [k.pasToe(m, H({ actie: 'zet', soort: 'lijst', id: 'a3xm9', veld: 'fav', oud: '', nieuw: '1' })).status, k.pasToe(m, H({ actie: 'zet', soort: 'lijst', id: 'z8pd4', veld: 'fav', oud: '', nieuw: 'x' })).status];
+  const t1 = JSON.stringify(JSON.parse(k.schrijfBestand(m)).lijsten);
+  k.pasToe(m, H({ actie: 'zet', soort: 'lijst', id: 'a3xm9', veld: 'fav', oud: '1', nieuw: '' }));
+  return gelijk(st.join() + '|' + t1 + '|' + JSON.stringify(JSON.parse(k.schrijfBestand(m)).lijsten) + '|' + (() => { const r = K.leesBestand(B({ map: { id: 'k1111', naam: 'Huis' }, lijsten: [{ id: 'l0001', naam: 'Tuin', fav: '0' }, { id: 'l0002', naam: 'Werk', fav: '2' }] })); return [...r.model.lijsten.keys()].join() + '/' + r.model.kapot.length; })(),
+    'ok,vervallen|[{"id":"z8pd4","naam":"Tuin"},{"id":"a3xm9","naam":"Klussen","fav":"1"}]|[{"id":"z8pd4","naam":"Tuin"},{"id":"a3xm9","naam":"Klussen"}]|l0002/1');
+});
 controle('lijsten: geen reeks = onleesbaar; een element zonder naam of met een dubbele id: overgeslagen en op zijn plek bewaard (achteraan)', () => {
   const geen = K.leesBestand(B({ lijsten: { a3xm9: { naam: 'Klussen' } } })).reden;
   const r = K.leesBestand(B({ lijsten: [{ id: 'a3xm9', naam: 'Klussen' }, { id: 'b4444' }, { id: 'a3xm9', naam: 'Dubbel' }, { id: 'c5555', naam: 'Tuin' }] }));

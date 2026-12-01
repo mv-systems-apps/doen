@@ -573,5 +573,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     Elke lijst een lijsticoon in de mapkleur; Lijst? gestippeld, naam grijs. Lijst? staat er altijd (in een filter of
     tijdens zoeken alleen als er iets in staat) en is de actieve als geen lijst het is; een tik op Lijst? of op de
     actieve lijst maakt Lijst? actief. Invoer: "Actie of notitie in Lijst?". Vastgezet, Afgerond, Gedaan: geen icoon.
+12w. **1 dec (versie 1352951-00B), lijsten:** geen actieve lijst meer (een oude keuze wordt weggelaten): nieuw komt
+    altijd in Lijst?; een tik op een lijstkop klapt in en uit. Lijsten kunnen favoriet zijn (fav, volgnummer, zoals een
+    map; de ster in de kop van het lijstscherm). Volgorde overal: Lijst?, favorieten op nummer, de andere op naam (de
+    volgorde in het bestand telt niet meer). Mapscherm: Favorieten (met Volgorde) en Overige, inklapbaar, per apparaat
+    onthouden; zonder favorieten één blok Lijsten. Welke lijst?: Lijst? (gestippeld), Favorieten open, Overige dicht
+    (open als de huidige erin staat), zoeken zet alles open; lijsticoon in de mapkleur. Naar links vegen = Welke
+    lijst? (meteen, zonder melding; een nieuwe naam maakt meteen de lijst); lang indrukken = leesvenster; zonder map
+    blijft links vegen het leesvenster.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
