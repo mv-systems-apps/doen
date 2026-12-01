@@ -380,10 +380,13 @@ async def main():
         check('knoppen onderin, in de melding en in panelen hooguit 48 px (de zoekbalk); onderbalk 8 px boven en onder', r == '48,8px,8px,true,true,true', r)
         lctx3 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp3 = await lctx3.new_page()
         await lp3.goto(BASIS + 'doen.html'); await lp3.wait_for_timeout(600); await lp3.evaluate(DATA); await lp3.wait_for_timeout(100)
-        r = await lp3.evaluate('''() => { laptop = true; laptopToepassen(); toonScherm('doen'); const b = $('balk-doen').getBoundingClientRect(), m = $('doenLijst').getBoundingClientRect();
-          return [Math.round(b.width), Math.abs((b.left + b.right) / 2 - innerWidth / 2) < 2, b.left <= m.left && b.right >= m.right].join(); }''')
+        r = await lp3.evaluate('''() => { laptop = true; laptopToepassen(); toonScherm('doen'); const i = document.querySelector('#balk-doen .invoerbalk').getBoundingClientRect(), m = $('doenLijst').getBoundingClientRect(), wit = getComputedStyle($('balk-doen'), '::before');
+          return [wit.width, Math.round(i.left) === Math.round(m.left) && Math.round(i.right) === Math.round(m.right), getComputedStyle($('balk-doen')).backgroundColor].join(); }''')
         await lctx3.close()
-        check('laptop: onderbalk 640 px breed, in het midden, om de lijst heen', r == '640,true,true', r)
+        check('laptop: het witte vlak onderin zo breed als de lijsten (612 px) en precies erboven (1 dec)', r == '612px,true,rgba(0, 0, 0, 0)', r)
+        r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const p = $('actieWeg'), k = $('actieDicht');
+          const res = [getComputedStyle(p).backgroundColor === getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; actieDicht(); return res.join(); }''')
+        check('prullenbak: gewone achtergrond (als de andere knoppen), het icoon rood (1 dec)', r == 'true,#B4232A', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

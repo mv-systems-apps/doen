@@ -88,7 +88,8 @@
   .soorten{display:flex;gap:6px}
   .soorten button{flex:1;min-width:0;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:17px;font-weight:600}
   #balk-actie .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
-  .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#FBE4E5}
+  /* Prullenbak (1 dec): de gewone achtergrond van de knoppen, alleen het icoon rood. */
+  .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
   /* Omzetten (stap 9): even groot als de prullenbak, maar neutraal (niets gaat verloren). */
   /* De kop van het bewerkscherm (1 dec): links de wisselknop en de drie notitieknoppen, rechts punaise, ster, kruisje. */
   #actieScherm .wdkop .notknoppen{display:flex;gap:4px;margin:0 auto 0 -2px;align-self:center}
@@ -259,8 +260,9 @@
   /* Kruisje om een zoekvak leeg te maken; alleen als er iets in staat. */
   .wis{width:44px;flex-shrink:0;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
   /* Knoppen onderin hooguit zo hoog als de zoekbalk (48 px), 8 px erboven en eronder (1 dec). Laptop: de balk zo breed
-     als de app (640 px) in het midden, niet over het hele scherm. */
-  body.laptop .onderbalk{width:100%;max-width:640px;margin:0 auto;box-sizing:border-box}
+     als de lijsten (612 px) en precies erboven: het witte vlak is een ::before binnen de ruimte naast de scrollbalk. */
+  body.laptop .onderbalk{position:relative;z-index:0;background:transparent;border-top:0;box-shadow:none;padding-left:0;padding-right:0}
+  body.laptop .onderbalk::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:612px;transform:translateX(-50%);background:#FFFFFF;border-top:1px solid var(--lijn);box-shadow:0 -4px 12px rgba(16,32,48,.06)}
   .onderbalk{flex-shrink:0;padding:8px 14px 8px;background:#FFFFFF;border-top:1px solid var(--lijn);box-shadow:0 -4px 12px rgba(16,32,48,.06)}
   /* Zoekbalken 48 px, zoals alle invoervelden (28 nov; was 56, keuzelijst 54: na testen eventueel terug). */
   .onderbalk .invoerbalk{max-width:612px;margin:0 auto;height:48px;box-shadow:none}
@@ -425,7 +427,7 @@
   #keuze .naamveld input{height:48px;box-sizing:border-box;border:2px solid var(--accent);padding:0 12px;font-size:20px;outline:none}
   #keuze .naamveld textarea{min-height:48px;border:2px solid var(--accent);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;resize:none;overflow:hidden;outline:none;color:var(--tekst)}
   #keuze .bewerkknoppen{display:flex;gap:10px;padding:0 16px 14px}
-  #keuze .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#FBE4E5}
+  #keuze .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
   #keuze .bewerkknoppen .knop{flex:1;min-height:48px;font-size:18px}
   #keuze .bewerkknoppen .opnknop{flex:0 0 54px;padding:0;display:flex;align-items:center;justify-content:center}
   .logvelden .lzrij{flex-direction:row;gap:10px}
@@ -629,7 +631,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-012</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-013</div>
   </section>
 </main>
 

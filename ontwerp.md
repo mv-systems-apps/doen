@@ -607,5 +607,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     naar nu. Appicoon: voor "any" afgeronde hoeken (icon.svg met rx, icon-192/512.png met doorzichtige hoeken), voor
     "maskable" eigen PNG's tot de rand (icon-maskable-192/512.png), zoals conventies.md beschrijft.
 12ad. **1 dec (versie 1352951-012):** tussen het datumveld en de wanneer-knoppen de gewone ruimte (12 px).
+12ae. **1 dec (versie 1352951-013):** op de laptop is het witte vlak onderin zo breed als de lijsten (612 px) en staat het
+    er precies boven (ook met de ruimte voor de scrollbalk). De prullenbak heeft de gewone knopachtergrond, alleen het
+    icoon is rood.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
