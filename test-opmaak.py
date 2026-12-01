@@ -353,6 +353,13 @@ async def main():
         await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(200)
         r3 = await pg.evaluate('''async () => { toonScherm('mappen'); mapOpenen(mapLijst()[0].id); await new Promise((x) => setTimeout(x, 80)); const ic = [...document.querySelectorAll('.wdkop')].find((x) => x.offsetParent).querySelector('.kopicoon svg').getBoundingClientRect(); mapSluiten(); toonScherm('doen'); return Math.round(ic.left); }''')
         check('Archief: symbool op de plek van het mapicoon, op één hoogte met pijl en filters; titel past op 360 px; 12 px eronder; op 300 px alleen het symbool', r == str(r3) + ',true,true,12' and r2, (r, r2, r3))
+        # Punaise en ster (1 dec, avond): 20 px, onder elkaar (punaise boven), één alleen verticaal in het midden van de rij.
+        r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Beide', lijst: 'lv001', vast: '1', ster: '1' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv005', velden: { naam: 'Alleen ster', lijst: 'lv001', ster: '1' } });
+          const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 60));
+          const svg = (id) => [...document.querySelectorAll('#doenLijst .actierij[data-id="' + id + '"] .rijmerk svg')].map((e) => e.getBoundingClientRect());
+          const b = svg('iv004'), e = svg('iv005'), rij = document.querySelector('#doenLijst .actierij[data-id="iv005"]').getBoundingClientRect();
+          const uit = [b.length, Math.round(b[0].width), Math.round(b[1].top - b[0].bottom), Math.round(b[0].left) === Math.round(b[1].left), Math.abs((e[0].top + e[0].bottom) / 2 - (rij.top + rij.bottom) / 2) <= 1].join(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
+        check('punaise en ster: 20 px onder elkaar met 2 px ertussen; één alleen in het midden', r == '2,20,2,true,true', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));

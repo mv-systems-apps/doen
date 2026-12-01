@@ -544,8 +544,9 @@
   /* Punaise, ster en kruisje dicht bij elkaar (29 nov: 14 px was te ruim): 4 px tussen de knoppen. */
   #actieScherm .wdkop .icoonknop+.icoonknop{margin-left:-2px}
   /* Punaise en ster rechts in een actieregel; in de kop van het leesvenster kleine knoppen (29 nov). */
-  .actierij .rijmerk{display:flex;gap:6px;align-items:center;flex-shrink:0;align-self:center}
-  .actierij .rijmerk svg{display:block}
+  /* Punaise en ster (1 dec, avond): 20 px onder elkaar (punaise boven), één alleen in het midden; altijd 20 px breed. */
+  .actierij .rijmerk{display:flex;flex-direction:column;gap:2px;align-items:center;flex-shrink:0;align-self:center}
+  .actierij .rijmerk svg{display:block;width:20px;height:20px}
   #keuze .kop .icoonknop.klein{width:44px;height:44px;margin-right:-4px}
   .notitievol .hic{width:17px;flex-shrink:0;display:flex;justify-content:center;margin-top:1px}
   /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen in het accent met een vinkje, links-vegen lichtgrijsblauw met het notitie-icoon
@@ -704,7 +705,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-042</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-043</div>
   </section>
 </main>
 
