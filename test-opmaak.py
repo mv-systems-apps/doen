@@ -395,6 +395,13 @@ async def main():
           pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Tuin' } }); afgeleid(); toonScherm('mappen'); mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 50));
           const k = document.querySelector('#mapScherm .wdkop').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect(); const r = Math.round(e.top - k.bottom); mapSluiten(); toonScherm('doen'); return r; }''')
         check('mapscherm: 12 px tussen de kop en het eerste blok (1 dec)', r == 12, r)
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)), achter = getComputedStyle(document.body).backgroundColor, uit = [];
+          const kop = (s) => { const k = getComputedStyle(document.querySelector(s + ' .wdkop')); return (k.backgroundColor === achter) + '/' + k.borderBottomWidth; };
+          handelen([{ actie: 'nieuw', soort: 'map', id: 'ck001', velden: { naam: 'Kop', notitie: 'Een notitie' } }]); const m = leegModel(); m.map = { naam: 'Kop' }; modellen.set('ck001', m); kopieen.set('ck001', { formaat: FORMAAT, tekst: '{}', eTag: '' });
+          pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lk001', velden: { naam: 'Tuin' } }); afgeleid(); toonScherm('mappen'); mapOpenen('ck001'); await w();
+          uit.push(kop('#mapScherm'), getComputedStyle(document.querySelector('#mapScherm .kopnotitie')).backgroundColor); lijstOpenen('lk001'); await w(); uit.push(kop('#mapScherm')); lijstSluiten(); mapSluiten();
+          toonScherm('doen'); logOpenen('gedaan'); await w(); uit.push(kop('#gedaanScherm')); logSluiten(); return uit.join(); }''')
+        check('koppen van map, lijst en Gedaan in de kleur van de app, zonder lijn; de notitie van de map zonder wit vlak (1 dec)', r == 'true/0px,rgba(0, 0, 0, 0),true/0px,true/0px', r)
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const p = $('actieWeg'), k = $('actieDicht');
           const res = [getComputedStyle(p).backgroundColor === getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; actieDicht(); return res.join(); }''')
         check('prullenbak: gewone achtergrond (als de andere knoppen), het icoon rood (1 dec)', r == 'true,#B4232A', r)

@@ -616,5 +616,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     of de zoekbalk onderin en de rand van het venster.
 12ah. **1 dec (versie 1352951-016):** de knoppenbalk bovenin het bewerkscherm in de achtergrondkleur van de app, zonder
     lijn (niet doorzichtig: hij blijft staan en de velden schuiven eronder door).
+12ai. **1 dec (versie 1352951-017):** alle koppen (map, lijst, Gedaan, bewerken) in de kleur van de app, zonder lijn; de
+    notitie onder de kop van een map zonder wit vlak.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
