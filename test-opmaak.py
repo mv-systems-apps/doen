@@ -324,7 +324,7 @@ async def main():
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), W = innerWidth, uit = [];
           handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'kl001', velden: { naam: 'Tuin' } }], 'kop01'));
           const randen = () => { const k = document.getElementById('keuze'), l = [], rr = [];
-            for (const e of k.querySelectorAll('h3, .veld label, .veld input, .veld textarea, .bewerkknoppen .prul')) l.push(Math.round(e.getBoundingClientRect().left));
+            for (const e of k.querySelectorAll('h3, .veld label:not(.vh), .veld input, .veld textarea, .bewerkknoppen .prul')) l.push(Math.round(e.getBoundingClientRect().left));
             for (const e of k.querySelectorAll('.veld input, .veld textarea, .bewerkknoppen .knop, .kruis')) rr.push(Math.round(W - e.getBoundingClientRect().right));
             return l.concat(rr).every((x) => x === 16) ? 'ok' : l.join() + '/' + rr.join(); };
           mapBewerken('kop01'); await wacht(); uit.push(randen()); sluitKeuze();

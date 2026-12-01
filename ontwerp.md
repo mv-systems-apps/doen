@@ -684,5 +684,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12bc. **1 dec (versie 1352951-02B):** naar links vegen = het leesvenster (notitie-icoon onder de rij); lang indrukken =
     Welke lijst? (zonder map: het leesvenster). Laptop: de rechtermuisknop geeft een klein menu bij de muis met Lezen en
     (in een map) Welke lijst?; pijltjes, Escape, buiten tikken of scrollen sluit het.
+12bd. **1 dec (versie 1352951-02C):** bewerkscherm van een map: het linkveld zoals bij een actie (geen label erboven, het
+    linkicoon in het veld opent de link; uit als er niets geldigs staat).
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

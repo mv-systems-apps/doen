@@ -310,6 +310,15 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('zoekwoorden: het icoon zoekt (zoals opslaan het zou maken)', !knop.disabled && /^https:\/\/www\.google\.com\/search\?q=lamp\+e27\|/.test(open[2] || ''), open.join(' '));
     v.value = 'http://voorbeeld.nl/fiets'; v.dispatchEvent(new w.Event('input')); await slaap(10);
     controle('geen https: uit', knop.disabled);
+    d.getElementById('actieDicht').click(); await slaap(30);
+    if (d.getElementById('keuze')) { [...d.querySelectorAll('#keuze .knop')][0].click(); await slaap(30); }
+    /* Het bewerkscherm van een map (1 dec): het linkveld zoals bij een actie. */
+    const mid = w.eval("(() => { handelen([{ actie: 'nieuw', soort: 'map', b: '', id: 'cl001', velden: { naam: 'Club', link: 'https://www.voorbeeld.nl/club' } }]); return 'cl001'; })()"); await slaap(30);
+    w.eval("mapBewerken('" + mid + "')"); await slaap(30);
+    const mk = d.getElementById('mapLinkOpen');
+    controle('map bewerken: geen label Link erboven; het linkicoon is een knop die de link opent', !!mk && mk.tagName === 'BUTTON' && !mk.disabled && d.querySelector('label[for="mapLink"]').classList.contains('vh') && (mk.click(), open[open.length - 1].startsWith('https://www.voorbeeld.nl/club|')), open.join(' '));
+    const ml = d.getElementById('mapLink'); ml.value = ''; ml.dispatchEvent(new w.Event('input')); await slaap(10);
+    controle('map bewerken, leeg linkveld: het icoon uit', mk.disabled);
     w.close();
   }
 
