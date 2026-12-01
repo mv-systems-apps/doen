@@ -332,7 +332,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("doen.filter = 'alles'"); d.getElementById('tab-doen').click(); await slaap(30);
     const volg = () => [...d.querySelectorAll('#doenLijst .actierij:not(.gedaan) .nm')].map((x) => x.firstChild.textContent).join();
     const k = () => d.getElementById('sorteren');
-    controle('sorteerknop naast de klapknop, standaard A–Z; te laat bovenaan', !!k() && k().parentNode === d.getElementById('allesKlappen').parentNode && k().nextElementSibling === d.getElementById('allesKlappen') && /A–Z, wisselen naar datum/.test(k().getAttribute('aria-label')) && volg() === 'Mest,Appel,Bank,Kast,Zaag', volg());
+    controle('sorteerknop rechts in de titelbalk, na de wolk (1 dec, avond), niet meer in de lijstkop; standaard A–Z; te laat bovenaan', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && k().previousElementSibling === d.getElementById('wolk') && !d.querySelector('#doenLijst #sorteren') && /A–Z, wisselen naar datum/.test(k().getAttribute('aria-label')) && volg() === 'Mest,Appel,Bank,Kast,Zaag', volg());
     k().click(); await slaap(30);
     controle('tik: op datum (zonder datum achteraan); het icoon wisselt (kalendertje los van de pijl); bewaard', volg() === 'Mest,Zaag,Bank,Kast,Appel' && !!k().querySelector('rect[x="1.5"][width="9"]') && /datum, wisselen naar A–Z/.test(k().getAttribute('aria-label')) && (await w.eval("kvGet('sorteerDatum')")) === '1', volg());
     w.eval("doen.filter = 'later'; tekenDoen()"); await slaap(20);
@@ -341,6 +341,11 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('ook in een filter (Later): datum en A–Z', later2.indexOf('Kast') !== -1 && volg().indexOf('Kast') !== -1, later2 + ' | ' + volg());
     w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
     controle('Nu, A–Z: niet meer vast op datum', volg() === 'Mest,Bank,Zaag', volg());
+    d.getElementById('tab-mappen').click(); await slaap(30);
+    controle('sorteerknop alleen op Lijsten', k().hidden);
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("actieOpenen('s0002')"); await slaap(30);
+    controle('sorteerknop weg met de editor erover, terug na sluiten', k().hidden && (w.eval('actieDicht()'), !k().hidden));
     w.close();
   }
 
@@ -1155,8 +1160,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('punaise: de focus blijft op de knop (review)', dP.activeElement === k.querySelector('.merk-vast'));
     controle('punaise: meteen vastgezet (zonder Opslaan), knop aan, in het bestand gaat het mee', k.querySelector('.merk-vast').getAttribute('aria-pressed') === 'true' && wP.eval("model.items.get(" + JSON.stringify(id('Kerstkaarten')) + ").vast") === '1');
     k.querySelector('.kruis').click(); await slaap(20);
-    controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder; de punaise is de kop (30 nov), niet meer rechts in de regel; de schermlezer hoort "vastgezet"', koppen() === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1
-      && !!dP.querySelector('[data-blok="vast"] .kopnaam.pinkop svg') && !dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk') && /vastgezet/.test(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .vh').textContent), koppen() + ' ' + namen());
+    controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder; de punaise in de kop en (1 dec, avond) ook rechts in de regel; de schermlezer hoort "vastgezet"', koppen() === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1
+      && !!dP.querySelector('[data-blok="vast"] .kopnaam.pinkop svg') && !!dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg') && /vastgezet/.test(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .vh').textContent), koppen() + ' ' + namen());
     for (const f of ['Nu', 'Ooit', 'Herhalend']) {
       [...dP.querySelectorAll('#doenFilters .filter')].find((b) => b.getAttribute('aria-label').startsWith(f + ',')).click(); await slaap(20);
       controle('vastgezet ook in ' + f, koppen().split(',')[0] === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten', koppen() + ' ' + namen());
@@ -1179,7 +1184,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     zoek('kaart', 'nu'); await slaap(20);
     controle('zoeken binnen Nu: vastgezet Kerstkaarten (Later) niet erbij (29 nov)', !/Vastgezet/.test(koppen()) && !/Kerstkaarten/.test(namen()), koppen() + ' ' + namen());
     zoek('kaart', 'later'); await slaap(20);
-    controle('zoeken binnen Later: wel in het blok Vastgezet', koppen().split(',')[0] === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten', koppen() + ' ' + namen());
+    controle('zoeken binnen Later: wel erbij, bovenaan (1 dec, avond: zonder blok Vastgezet, met de punaise in de regel)', !/Vastgezet/.test(koppen()) && namen().split(',')[0] === 'Kerstkaarten' && !!dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg'), koppen() + ' ' + namen());
     zoek('', ''); await slaap(20);
     wP.eval("actieMerk(" + JSON.stringify(id('Kerstkaarten')) + ", 'vast')"); await slaap(30);
     controle('punaise uit: blok weg, weer in de gewone volgorde', !/Vastgezet/.test(koppen()) && namen() === 'Belasting,APK,Kerstkaarten,Zomaar', koppen() + ' ' + namen());
@@ -2581,10 +2586,20 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('kop van Vastgezet: de punaise en het woord Vastgezet in beeld (1 dec)', !!d.querySelector('[data-blok="vast"] .kopnaam.pinkop svg') && d.querySelector('[data-blok="vast"] .kopnaam').textContent === 'Vastgezet' && !d.querySelector('[data-blok="vast"] .kopnaam .vh'));
     controle('in de regel de lijst (ook bij een notitie); zonder lijst niets', label('v1111') === 'NU' && label('v2222') === 'Ooit, als er tijd over is na de jaarafsluiting en de begroting' && label('v4444') === 'NU' && label('v3333') === '', [label('v1111'), label('v2222'), label('v3333'), label('v4444')].join('|'));
     controle('met datum: datum en lijst op één regel (datum eerst)', !!rij('v1111').querySelector('.metlijst > .wanneer + .lijstlabel'));
-    controle('geen punaise rechts in de regel; de ster blijft', !rij('v1111').querySelector('.rijmerk') && !!rij('v2222').querySelector('.rijmerk svg') && !rij('v4444').querySelector('.rijmerk'));
+    const merk = (id) => { const m = rij(id) && rij(id).querySelector('.rijmerk'); return m ? [...m.children].map((x) => (/M15 4\.5/.test(x.outerHTML) ? 'pin' : 'ster')).join('+') : ''; };
+    controle('rechts in de regel de punaise (1 dec, avond), bij een ster die rechts ervan; ook bij een notitie', merk('v1111') === 'pin' && merk('v2222') === 'pin+ster' && merk('v4444') === 'pin', [merk('v1111'), merk('v2222'), merk('v4444')].join('|'));
     controle('niet onder NU zelf', !d.querySelector('#doenLijst [data-blok="lijst:l1111"] .actierij[data-id="v1111"]'));
     w.eval("handelen(metDoel([{ actie: 'zet', soort: 'lijst', id: 'l1111', veld: 'naam', oud: 'NU', nieuw: 'Nu meteen' }], '" + b + "'))"); await slaap(30);
     controle('lijst hernoemd: de regel toont de nieuwe naam (niet uit het geheugen)', label('v1111') === 'Nu meteen' && label('v4444') === 'Nu meteen', label('v1111'));
+    /* Zoeken (1 dec, avond): kleine filters met aantallen, geen lijstkoppen, één blok, vastgezet eerst, overal de lijst. */
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'z1111', velden: { naam: 'Ooievaar', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'z2222', velden: { naam: 'Offerte nakijken', lijst: 'l2222', datum: '2026-12-08' } }], '" + b + "'))");
+    const zv = d.getElementById('doenTekst'); zv.focus(); zv.value = 'o'; zv.dispatchEvent(new w.Event('input')); await slaap(40);
+    const zr = () => [...d.querySelectorAll('#doenLijst [data-blok="zoek"] .actierij')].map((r) => r.querySelector('.nm').textContent + ':' + ((r.querySelector('.lijstlabel') || {}).textContent || '')).join('|');
+    controle('zoeken: één blok zonder kop, geen lijstkoppen en geen blok Vastgezet', !!d.querySelector('#doenLijst [data-blok="zoek"]') && !d.querySelector('#doenLijst [data-blok="zoek"] .kopbalk') && !d.querySelector('#doenLijst .lijstkop') && !d.querySelector('[data-blok="vast"]'), [...d.querySelectorAll('#doenLijst [data-blok]')].map((x) => x.dataset.blok).join());
+    controle('zoeken: vastgezet eerst, daarna op naam; in elke regel de lijst', /^(Begroting|Offerte|Los vast|Maten):/.test(zr()) && zr().indexOf('Ooievaar:Nu meteen') > zr().indexOf('Offerte:') && zr().indexOf('Offerte nakijken:Ooit') !== -1, zr());
+    controle('zoeken: de filters klein (mini), met aantallen', d.getElementById('doenFilters').classList.contains('mini') && [...d.querySelectorAll('#doenFilters .filter .n')].length === 5);
+    zv.value = ''; zv.dispatchEvent(new w.Event('input')); await slaap(40);
+    controle('niet zoeken: weer de gewone filters en lijstkoppen, geen lijst in een gewone regel', !d.getElementById('doenFilters').classList.contains('mini') && !!d.querySelector('#doenLijst .lijstkop') && !d.querySelector('#doenLijst [data-blok="lijst:l1111"] .actierij[data-id="z1111"] .lijstlabel'));
     w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'v1111', veld: 'vast', oud: '1', nieuw: '' }], '" + b + "'))"); await slaap(30);
     controle('punaise eraf: weer onder zijn lijst, zonder lijstlabel', !!d.querySelector('#doenLijst [data-blok="lijst:l1111"] .actierij[data-id="v1111"]') && !d.querySelector('#doenLijst .actierij[data-id="v1111"] .lijstlabel'));
   }

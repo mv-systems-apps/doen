@@ -303,13 +303,24 @@ async def main():
           const h = [...document.querySelectorAll('#scherm-instellingen .knop')].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)); toonScherm('doen');
           return h.length + '|' + h.every((x) => x === 48); }''')
         check('Instellingen: grote knoppen 48 px', r.endswith('|true') and not r.startswith('0|'), r)
-        # Vastgezet (1 dec): de lijstnaam op de telefoon onder de datum, in de laptopmodus erachter.
+        # Vastgezet (1 dec, avond): de lijstnaam achter de datum, op de telefoon en in de laptopmodus.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); handelen([{ actie: 'nieuw', soort: 'map', id: 'cv001', velden: { naam: 'Vast' } }]); const m = leegModel(); m.map = { naam: 'Vast' }; modellen.set('cv001', m); kopieen.set('cv001', { formaat: FORMAAT, tekst: '{}', eTag: '', fileId: '', tijd: Date.now(), serverDag: '', scheef: null });
           pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv001', velden: { naam: 'Dakgoot', lijst: 'lv001', vast: '1', datum: verschuif(weekVan(datumTekst(new Date())), 1, 'week') } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
           const meet = () => { const r = document.querySelector('#doenLijst .actierij[data-id="iv001"]'); const d = r.querySelector('.metlijst .wanneer').getBoundingClientRect(), l = r.querySelector('.metlijst .lijstlabel').getBoundingClientRect(); return (l.top >= d.bottom - 1 ? 'onder' : Math.abs(l.top - d.top) < 6 && l.left > d.right ? 'achter' : 'anders'); };
           const tel = meet(); laptop = true; laptopToepassen(); tekenDoen(); await w(); const lap = meet(); laptop = false; laptopToepassen(); gekozen = oud; afgeleid(); tekenDoen(); return tel + '|' + lap; }''')
-        check('Vastgezet: lijstnaam op de telefoon onder de datum, op de laptop erachter (1 dec)', r == 'onder|achter', r)
+        check('Vastgezet: lijstnaam achter de datum, ook op de telefoon (1 dec, avond); één regel', r == 'achter|achter', r)
+        # Zoeken (1 dec, avond): kleine filters over de hele breedte, 12 px eronder; lange lijstnaam afgekapt op één regel; wolk en sorteerknop rechts.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const m = modellen.get('cv001');
+          pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv002', velden: { naam: 'Een heel lange lijstnaam die nooit op een telefoonregel past' } });
+          pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv003', velden: { naam: 'Zoekding', lijst: 'lv002', datum: datumTekst(new Date()) } });
+          const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); const v = $('doenTekst'); v.value = 'Zoekding'; tekenDoen(); await w();
+          const f = $('doenFilters').getBoundingClientRect(), k = [...document.querySelectorAll('#doenFilters .filter')].map((b) => b.getBoundingClientRect()), l = $('doenLijst').firstElementChild.getBoundingClientRect();
+          const rij = document.querySelector('#doenLijst .actierij[data-id="iv003"]'), ml = rij.querySelector('.metlijst').getBoundingClientRect(), ls = rij.querySelector('.lijstlabel span');
+          const h = document.querySelector('header').getBoundingClientRect(), so = $('sorteren').getBoundingClientRect(), wo = $('wolk').getBoundingClientRect();
+          const uit = [Math.round(k[0].left - l.left), Math.round(l.right - k[4].right), Math.round(k[0].height), Math.round(l.top - f.bottom), Math.round(ml.height), ls.scrollWidth > ls.clientWidth, Math.round(h.right - so.right) <= 8, Math.round(so.left - wo.right) <= 4].join(',');
+          v.value = ''; gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
+        check('zoeken: filters 36 px over de hele breedte, 12 px eronder; lijstnaam afgekapt op één regel; wolk en sorteerknop rechts', r == '0,0,36,12,22,true,true,true', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));

@@ -3,6 +3,11 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("zoeken: lijstkoppen blijven", "  if (z) { const rijen", "  if (false) { const rijen"),
+ ("zoeken: geen lijst in de regel", "if (rijen.length) blokken.push(['zoek', '', rijen, { metLijst: true }]);", "if (rijen.length) blokken.push(['zoek', '', rijen, {}]);"),
+ ("zoeken: filters niet klein", "  f.classList.toggle('mini', zoekend);\n", ""),
+ ("rij: geen punaise rechts", "m.innerHTML = (a.vast ? PIN(true) : '') + (a.ster", "m.innerHTML = ('') + (a.ster"),
+ ("sorteerknop ook met de editor erover", "k.hidden = !gekoppeld || $('scherm-doen').hidden || !!deel.el;", "k.hidden = !gekoppeld || $('scherm-doen').hidden;"),
  ("plus: nog eens + sluit de keuze niet", "    if (open()) { dicht(); return; }\n    const ks = zoekteken", "    const ks = zoekteken"),
  ("plus: leeg vak, geen cursor erin", "if (!v) { dicht(); vak.focus(); return; }", "if (!v) { dicht(); return; }"),
  ("plus: verder typen sluit de keuze niet", "  vak.addEventListener('input', dicht);\n", ""),
@@ -151,7 +156,6 @@ M = [
  ("tabel Lijsten zonder icoon", "'<span class=\"lijstic\">' + ic + '</span><span class=\"nm\"></span>", "'<span class=\"nm\"></span>"),
  ("vastgezet: geen lijst in de regel", "  if (a.open && a.vast) metLijstLabel(knop, a);\n", ""),
  ("vastgezet notitie: geen lijst in de regel", "  if (n.vast) metLijstLabel(", "  if (false) metLijstLabel("),
- ("vastgezet: punaise weer rechts", "    if (a.ster) rij.appendChild(m);", "    m.innerHTML += a.vast ? PIN(true) : ''; rij.appendChild(m);"),
  ("vastgezet: woord in de kop", "  if (kop && o.pin) {", "  if (false) {"),
  ("vastgezet: lijstnaam uit het geheugen", ", a.vast ? lijstNaamVan(a) : ''].join", "].join"),
  ("vastgezet notitie: lijstnaam uit het geheugen", "'n', x.vast ? lijstNaamVan(x) : ''", "'n'"),
