@@ -2951,17 +2951,16 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     gdKop().querySelector('button').click(); await slaap(50);
     const hs = d.getElementById('archiefScherm');
     controle('Archief-scherm in Herhalend: alleen Afval, met het filtericoon rechts in de kop', [...hs.querySelectorAll('.logrij')].map((r) => r.querySelector('.nm, .naam') ? '' : r.textContent).join('|').indexOf('Oud') === -1
-      && hs.querySelectorAll('.logrij').length === 1 && !!hs.querySelector('.wdkop .logfilter') && hs.querySelector('.wdkop .logfilter').getAttribute('aria-label') === 'Filter ' + w.eval('DOEN_LANG.herhaal'), hs.innerHTML.slice(0, 300));
-    const fk = hs.querySelector('.wdkop .logfilter');
-    controle('het filtericoon is een knop, aan (1 dec)', fk.tagName === 'BUTTON' && fk.getAttribute('aria-pressed') === 'true');
-    fk.click(); await slaap(30);
-    controle('tik: het filter in Archief uit: alle regels, het icoon grijs; Lijsten houdt zijn filter', hs.querySelectorAll('.logrij').length === 2 && hs.querySelector('.wdkop .logfilter').getAttribute('aria-pressed') === 'false' && /#8D96A6/i.test(hs.querySelector('.wdkop .logfilter').innerHTML) && w.eval('doen.filter') === 'herhaal', hs.querySelectorAll('.logrij').length + ' ' + hs.querySelector('.wdkop .logfilter').outerHTML.slice(0, 300));
-    hs.querySelector('.wdkop .logfilter').click(); await slaap(30);
-    controle('nog een tik: weer gefilterd', hs.querySelectorAll('.logrij').length === 1 && hs.querySelector('.wdkop .logfilter').getAttribute('aria-pressed') === 'true');
-    hs.querySelector('.wdkop .logfilter').click(); await slaap(20);
+      && hs.querySelectorAll('.logrij').length === 1 && !!hs.querySelector('.wdkop .logfilter.aan') && hs.querySelector('.wdkop .logfilter.aan').dataset.filter === 'herhaal', hs.innerHTML.slice(0, 300));
+    const fl = () => [...hs.querySelectorAll('.wdkop .logfilter')];
+    controle('de vijf filters klein rechts in de kop (1 dec), Herhalend gekozen', fl().map((b) => b.dataset.filter + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'alles,nu,later,ooit,herhaal*' && hs.querySelector('.logfilters').getAttribute('role') === 'radiogroup');
+    fl()[0].click(); await slaap(30);
+    controle('Alles kiezen: alle regels; Lijsten houdt zijn filter', hs.querySelectorAll('.logrij').length === 2 && fl()[0].getAttribute('aria-checked') === 'true' && w.eval('doen.filter') === 'herhaal');
+    fl()[3].click(); await slaap(30);
+    controle('Ooit kiezen: de oude regel zonder datum telt niet', hs.querySelectorAll('.logrij').length === 0);
     hs.querySelector('.terug').click(); await slaap(30);
     gdKop().querySelector('button').click(); await slaap(50);
-    controle('opnieuw openen: het filter staat weer aan', d.getElementById('archiefScherm').querySelectorAll('.logrij').length === 1 && d.querySelector('#archiefScherm .wdkop .logfilter').getAttribute('aria-pressed') === 'true');
+    controle('opnieuw openen: weer het filter van Lijsten', d.querySelector('#archiefScherm .wdkop .logfilter.aan').dataset.filter === 'herhaal' && d.getElementById('archiefScherm').querySelectorAll('.logrij').length === 1);
     d.querySelector('#archiefScherm .terug').click(); await slaap(30);
     w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     w.eval("doen.filter = 'ooit'; tekenDoen()"); await slaap(20);
@@ -2969,7 +2968,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     controle('Alles: Gedaan 2, Archief 2', afTal() === '2' && gdTal() === '2', afTal() + ' ' + gdTal());
     gdKop().querySelector('button').click(); await slaap(50);
-    controle('Archief-scherm bij Alles: beide regels, zonder filtericoon', hs.querySelectorAll('.logrij').length === 2 && !hs.querySelector('.wdkop .logfilter'));
+    controle('Archief-scherm bij Alles: beide regels, Alles gekozen', hs.querySelectorAll('.logrij').length === 2 && hs.querySelector('.wdkop .logfilter.aan').dataset.filter === 'alles');
     hs.querySelector('.terug').click(); await slaap(30);
     w.close();
   }

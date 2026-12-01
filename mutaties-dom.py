@@ -3,9 +3,10 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
- ("archief: filterknop zonder nieuwe sleutel", "doen.filter + (logStand.zonderFilter ? '-' : '') + '\\u0001'", "doen.filter + '\\u0001'"),
- ("archief: filterknop doet niets", "    ic.addEventListener('click', () => { logStand.zonderFilter = !logStand.zonderFilter; logStand.max = PER; zet(); tekenLog(); });", ""),
- ("archief: filter blijft uit", "  logStand.open = soort; logStand.max = PER; logStand.z = ''; logStand.zonderFilter = false;", "  logStand.open = soort; logStand.max = PER; logStand.z = '';"),
+ ("archief: filters doen niets", "if (logStand.filter === f) return; logStand.filter = f;", "if (logStand.filter === f) return;"),
+ ("archief: filter blijft van vorige keer", "logStand.z = ''; logStand.filter = doen.filter || 'alles';", "logStand.z = '';"),
+ ("archief: filter niet in de sleutel", "logStand.max + '\\u0001' + logStand.filter + '\\u0001'", "logStand.max + '\\u0001'"),
+ ("archief: filter verandert Lijsten", "if (logStand.filter === f) return; logStand.filter = f;", "if (logStand.filter === f) return; logStand.filter = f; doen.filter = f;"),
  ("links weer Welke lijst", "links: a ? () => actieLezen(a) : null, lezen:", "links: a ? (lijst ? () => lijstWisselen(a) : () => actieLezen(a)) : null, lezen:"),
  ("lang weer lezen", "lang: a ? (lijst ? () => lijstWisselen(a) : () => actieLezen(a)) : null,", "lang: a ? () => actieLezen(a) : null,"),
  ("rechtermuis zonder menu", "  if (act.lezen) rijMenuOpen(r, e.clientX, e.clientY, act);", "  if (act.lezen) act.lezen();"),

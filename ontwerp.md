@@ -694,5 +694,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12bg. **1 dec (versie 1352951-030):** panelen op de laptop precies boven de inhoud (dezelfde scrollbalkruimte rechts).
 12bh. **1 dec (versie 1352951-031):** datumveld bij een kwartaal: het kalendericoon toont het kwadrant van het gekozen
     kwartaal (K1 rechtsboven, dan met de klok mee).
+12bi. **1 dec (versie 1352951-032):** Archief: de vijf filters klein rechts in de kop (de gekozen gevuld in zijn kleur, een
+    radiogroep); het archief opent met het filter van Lijsten, een andere keuze hier verandert Lijsten niet. De filterknop
+    van 02E vervalt.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
