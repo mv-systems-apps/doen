@@ -725,5 +725,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12ca. **1 dec (versie 1352951-044):** De naam van een actie of notitie in de lijsten op één regel met "…" (Lijsten, map- en lijstscherm, zoeken; niet Archief); in het leesvenster altijd helemaal (geen inkorten meer).
 12cb. **1 dec (versie 1352951-045):** Vensters onderin: de kop 56 px (6 px boven en onder), zo hoog als de rijen; 12 px tot het eerste veld blijft. Met Compacte filters ook de tabbalk lager: 44 in plaats van 54 px, iconen 24 px.
 12cc. **1 dec (versie 1352951-046):** Archief: de dagkoppen inklapbaar (pijltje zoals in Lijsten; bij openen alles open, tijdens zoeken alles open; compact mee met Compacte filters). Eén Gedaan-item naar Archief: een archiefknop in het leesvenster (op de plek van punaise en ster), met Ongedaan maken.
+12cd. **1 dec (versie 1352951-047):** Lijstscherm: de sorteerknop in de titelbalk (dezelfde keuze als Lijsten); Acties en Notities als twee inklapbare blokken (per apparaat, voor alle lijsten; tijdens zoeken open; compact mee). Acties: te laat eerst, dan volgens de knop; notities op naam; een leeg blok staat er niet.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

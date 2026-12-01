@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ep0styMD23Lhu00AMq2hnVizI4FWsWBnMrKuzn+ne30='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YitGOqKhY3kdFW0MR6m67P+PjUaHU1xC+LaWf8rQlI0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -710,7 +710,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-046</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-047</div>
   </section>
 </main>
 
@@ -2411,6 +2411,7 @@ function deelTerug(o, teken) {
   o.el.hidden = false;
   if (deel.balk) $(deel.balk).hidden = false;
   teken();
+  sorteerKnop();
   $('midden').scrollTop = o.scroll;
   metenLater();
   deelFocus(o.focus);
@@ -5408,7 +5409,8 @@ function tekenMapScherm() {
   if (!cs.id) return;
   const c = model && model.mappen.get(cs.id);
   if (!c) { mapSluiten(); return; }
-  if (cs.lijst) { tekenLijstScherm(c); return; }
+  if (cs.lijst) { tekenLijstScherm(c); sorteerKnop(); return; }
+  sorteerKnop();
   const doel = $('mapScherm');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar mappen">' + PIJL_TERUG + '</button><h2></h2>' +
     '<button class="icoonknop ster" type="button"></button><button class="icoonknop bewerk" type="button" aria-label="Map bewerken">' + POTLOOD + '</button></div><div class="mapinhoud"></div>';
@@ -5480,7 +5482,7 @@ function tekenLijstScherm(c) {
   const doel = $('mapScherm');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><span class="kopicoon" aria-hidden="true">' + lijstIcoon(kleurVan(c), false) + '</span>' +
     '<h2 class="metsub"><span class="nm"></span><span class="sub"></span></h2><button class="icoonknop ster" type="button"></button><button class="icoonknop bewerk" type="button" aria-label="Lijst bewerken">' + POTLOOD + '</button></div>' +
-    '<div class="mapinhoud"><section class="blok" id="lijstItems"><div class="kopbalk"><h3 class="kopnaam">Acties en notities</h3><span class="tal"></span></div><div class="lijst"></div></section></div>';
+    '<div class="mapinhoud"></div>';
   doel.querySelector('h2 .nm').textContent = l.naam;
   doel.querySelector('h2 .sub').textContent = c.naam;
   doel.querySelector('.terug').setAttribute('aria-label', 'Terug naar ' + c.naam);
@@ -5497,15 +5499,30 @@ function tekenLijstScherm(c) {
     if (r.lijst !== lid || isGedaan(r) || (alleenSter && r.ster !== '1') || (past && !past(r.naam, r.notitie || ''))) continue;
     if (r.soort === 'notitie') not.push(r); else if (actieGroep(r.datum, vandaag) === 'laat') laat.push(r); else act.push(r);
   }
+  /* Acties en Notities apart (1 dec, avond), inklapbaar (per apparaat, voor alle lijsten), tijdens zoeken open. Acties:
+     te laat eerst, dan volgens de sorteerknop (datum of A–Z); notities op naam. Een leeg blok staat er niet. */
   const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
-  laat.sort((x, y) => (x.datum < y.datum ? -1 : x.datum > y.datum ? 1 : naam(x, y)));
-  const rijen = laat.concat(act.sort(naam), not.sort(naam));
-  const sec = doel.querySelector('#lijstItems'), lijst = sec.querySelector('.lijst');
-  sec.querySelector('.tal').textContent = String(rijen.length);
-  for (const r of rijen.slice(0, cs.lijstMax)) lijst.appendChild(zoekRij(r, m, b, past ? q : '', { spring: true, vandaag }));
-  if (!rijen.length) { const p = document.createElement('div'); p.className = 'leegregel'; p.textContent = past ? 'Niets gevonden' : 'Geen acties of notities'; lijst.appendChild(p); }
-  if (rijen.length > cs.lijstMax) sec.appendChild(toonMeerKnop(rijen.length - cs.lijstMax, () => { cs.lijstMax += PER; tekenMapScherm(); }));
-  lijst.addEventListener('click', (e) => bewerkHier(e, b));
+  const grens = new Map(), g = (r) => { let v = grens.get(r); if (!v) { v = r.datum ? periodeGrenzen(r.datum) : { begin: '9', eind: '9' }; grens.set(r, v); } return v; };
+  const opDatum = (x, y) => { const a = g(x), c2 = g(y); return a.eind < c2.eind ? -1 : a.eind > c2.eind ? 1 : a.begin < c2.begin ? -1 : a.begin > c2.begin ? 1 : naam(x, y); };
+  const acties = laat.sort(opDatum).concat(act.sort(sorteerDatum ? opDatum : naam));
+  const inhoud = doel.querySelector('.mapinhoud');
+  const blok = (sleutel, id, titel, rijen) => {
+    if (!rijen.length) return;
+    const open = !!past || !doen.dicht.has(sleutel);
+    const sec = document.createElement('section'); sec.className = 'blok'; sec.id = id;
+    sec.appendChild(alsKop(klapKop(titel, String(rijen.length), open, () => { if (doen.dicht.has(sleutel)) doen.dicht.delete(sleutel); else doen.dicht.add(sleutel); keuzeBewaren('doenDicht'); tekenMapScherm(); })));
+    if (open) {
+      const lijst = document.createElement('div'); lijst.className = 'lijst';
+      for (const r of rijen.slice(0, cs.lijstMax)) lijst.appendChild(zoekRij(r, m, b, past ? q : '', { spring: true, vandaag }));
+      sec.appendChild(lijst);
+      if (rijen.length > cs.lijstMax) sec.appendChild(toonMeerKnop(rijen.length - cs.lijstMax, () => { cs.lijstMax += PER; tekenMapScherm(); }));
+      lijst.addEventListener('click', (e) => bewerkHier(e, b));
+    }
+    inhoud.appendChild(sec);
+  };
+  blok('ls:acties', 'lijstItems', 'Acties', acties);
+  blok('ls:notities', 'lijstNotities', 'Notities', not.sort(naam));
+  if (!acties.length && !not.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = past ? 'Niets gevonden' : 'Geen acties of notities'; inhoud.appendChild(p); }
 }
 /* Lijst? in het mapscherm (30 nov): bovenaan, grijs en inklapbaar (bij openen dicht), de open acties en notities
    zonder lijst; een tik opent het bewerkscherm (1 dec). Niet tijdens zoeken (dan staan ze bij de treffers).
@@ -6082,17 +6099,19 @@ const KLAP_UIT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" st
 /* Naast de klapknop (1 dec): de sortering die aan staat; een tik wisselt tussen A–Z en datum. */
 const SORT_AZ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5L6.5 3 9 9.5M4.8 7.5h3.4M4 14h5l-5 7h5"></path><path d="M17 4v16M13.5 16.5L17 20l3.5-3.5"></path></svg>';
 const SORT_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="7" width="9" height="9" stroke-width="1.8"></rect><path d="M1.5 10.5h9M4 5v3M8 5v3" stroke-width="1.8"></path><path d="M18.5 4v16M15.5 17l3 3 3-3"></path></svg>'; // 1 dec: het kalendertje los van de pijl
-/* De sorteerknop in de kop (1 dec, avond): alleen op Lijsten, niet met een deelscherm (editor, Archief) erover. */
+/* De sorteerknop in de kop (1 dec, avond): op Lijsten en in een lijstscherm (de acties daar), niet met een ander
+   deelscherm (editor, Archief) erover. */
 function sorteerKnop() {
   const k = $('sorteren');
-  k.hidden = !gekoppeld || $('scherm-doen').hidden || !!deel.el;
+  const lijstScherm = !!cs.lijst && deel.el === $('mapScherm') && !$('mapScherm').hidden;
+  k.hidden = !gekoppeld || !(lijstScherm || (!$('scherm-doen').hidden && !deel.el));
   if (k.hidden) return;
   const l = sorteerDatum ? 'Gesorteerd op datum, wisselen naar A–Z' : 'Gesorteerd op A–Z, wisselen naar datum';
   if (k.getAttribute('aria-label') === l) return;
   k.setAttribute('aria-label', l);
   k.innerHTML = (sorteerDatum ? SORT_DATUM : SORT_AZ).replace(/#334E68/g, '#FFFFFF');
 }
-$('sorteren').addEventListener('click', () => { sorteerDatum = !sorteerDatum; keuzeBewaren('sorteerDatum'); sorteerKnop(); tekenDoen(); });
+$('sorteren').addEventListener('click', () => { sorteerDatum = !sorteerDatum; keuzeBewaren('sorteerDatum'); sorteerKnop(); tekenDoen(); if (cs.lijst) tekenMapScherm(); });
 function kopKnoppen(sleutels) { const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(allesKlapKnop(sleutels)); return w; }
 function allesKlapKnop(sleutels) {
   const standaard = sleutels.every((x) => (x === 'gedaan' ? doen.dicht.has(x) : !doen.dicht.has(x)));

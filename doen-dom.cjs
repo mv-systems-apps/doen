@@ -433,7 +433,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('mapscherm, ster: Lijst? alleen met ster, alleen lijsten met iets met een ster (met dat aantal); de ster op de knop', los() === 'Los' && lijsten() === 'Tuin:1' && knop.classList.contains('sterfilter'), los() + ' / ' + lijsten());
     controle('ster: één keuze, ook op Lijsten', w.eval('alleenSter') && d.getElementById('doenLinks').classList.contains('sterfilter'));
     d.querySelector('#mapScherm .maprij[data-id="l1111"]').click(); await slaap(40);
-    const items = () => [...d.querySelectorAll('#lijstItems .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
+    const items = () => [...d.querySelectorAll('#mapScherm .mapinhoud .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
     controle('lijstscherm, ster: alleen Gras', items() === 'Gras' && knop.classList.contains('sterfilter'), items());
     knop.click(); await slaap(40);
     controle('tik op de ster: uit, Gras en Hek; het vergrootglas terug', items() === 'Gras,Hek' && !knop.classList.contains('sterfilter') && !w.eval('alleenSter'), items());
@@ -2648,26 +2648,41 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('zoeken: de treffer met datum, zonder lijstnaam en zonder schuine pijl', !!tr && !!tr.querySelector('.wanneer .pasblok') && !/NU/.test(tr.querySelector('.tekstknop').textContent) && !tr.querySelector('.spring'));
     v.value = ''; v.dispatchEvent(new w.Event('input')); await slaap(20);
     d.querySelector('#mapScherm .maprij[data-id="l1111"]').click(); await slaap(30);
-    const namen = () => [...d.querySelectorAll('#lijstItems .zoekrij .nm')].map((x) => x.textContent).join();
+    const namen = () => [...d.querySelectorAll('#mapScherm .mapinhoud .zoekrij .nm')].map((x) => x.textContent).join();
     controle('lijstscherm: kop NU met de map eronder, potlood; te laat eerst, dan op naam, notities erna; geen gedane', d.querySelector('#mapScherm .wdkop h2 .nm').textContent === 'NU' && d.querySelector('#mapScherm .wdkop h2 .sub').textContent === 'Werk'
-      && !!d.querySelector('#mapScherm .wdkop .bewerk') && namen() === 'Zakelijke achterstand,Begroting,Aantekening' && d.querySelector('#lijstItems .tal').textContent === '3', namen());
+      && !!d.querySelector('#mapScherm .wdkop .bewerk') && namen() === 'Zakelijke achterstand,Begroting,Aantekening' && d.querySelector('#lijstItems .tal').textContent === '2' && d.querySelector('#lijstNotities .tal').textContent === '1' && d.querySelector('#lijstItems .kopnaam').textContent === 'Acties' && d.querySelector('#lijstNotities .kopnaam').textContent === 'Notities', namen());
+    { const k = d.getElementById('sorteren');
+      controle('lijstscherm: de sorteerknop in de titelbalk (1 dec, avond)', !k.hidden);
+      w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'n6666', velden: { naam: 'Aanvraag', lijst: 'l1111', datum: '2099-01-05' } }], '" + b + "'))"); await slaap(30);
+      const was = w.eval('sorteerDatum'); if (was) { k.click(); await slaap(30); }
+      controle('A–Z: te laat eerst, dan op naam', namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening', namen());
+      k.click(); await slaap(30);
+      controle('tik: acties op datum (te laat eerst), notities blijven op naam', namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening' || namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening', namen());
+      w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'n6666', veld: 'datum', oud: '2099-01-05', nieuw: '2099-12-20' }], '" + b + "'))"); await slaap(30);
+      controle('op datum: Begroting (8 dec) voor Aanvraag (20 dec)', namen() === 'Zakelijke achterstand,Begroting,Aanvraag,Aantekening', namen());
+      k.click(); await slaap(30);
+      controle('terug naar A–Z: Aanvraag voor Begroting', namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening', namen());
+      d.querySelector('#lijstNotities .kopbalk').click(); await slaap(30);
+      controle('Notities inklappen: dicht (aantal blijft), bewaard per apparaat', !d.querySelector('#lijstNotities .lijst') && d.querySelector('#lijstNotities .tal').textContent === '1' && w.eval("doen.dicht.has('ls:notities')"));
+      d.querySelector('#lijstNotities .kopbalk').click(); await slaap(30);
+      w.eval("handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'n6666' }], '" + b + "'))"); await slaap(30); }
     controle('lijstscherm: de balk zegt "Actie of notitie"', v.placeholder === 'Actie of notitie');
     v.focus(); v.value = 'Rapport'; v.dispatchEvent(new w.Event('input')); await slaap(20);
     controle('lijstscherm, typen: geen keuze boven de balk (1 dec, avond)', d.getElementById('tagLijst').hidden);
     d.getElementById('mapPlus').click(); await slaap(20);
-    controle('typen: filtert; + keuze alleen actie en notitie', namen() === '' && /Niets gevonden/.test(d.getElementById('lijstItems').textContent) && [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((x) => x.dataset.soort).join() === 'actie,notitie');
+    controle('typen: filtert; + keuze alleen actie en notitie', namen() === '' && /Niets gevonden/.test(d.querySelector('#mapScherm .mapinhoud').textContent) && [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((x) => x.dataset.soort).join() === 'actie,notitie');
     v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
     const rap = w.eval("JSON.stringify(Array.from(modelVan('" + b + "').items.values()).filter((x) => x.naam === 'Rapport').map((x) => x.lijst))");
     controle('lijstscherm: de +-knop heet Actie toevoegen (1 dec)', d.getElementById('mapPlus').getAttribute('aria-label') === 'Actie toevoegen');
-    controle('Enter: in deze lijst, vak leeg, de regel licht op', rap === '["l1111"]' && v.value === '' && !!d.querySelector('#lijstItems .zoekrij.oplicht'), rap);
-    d.querySelector('#lijstItems .zoekrij[data-id="n1111"] .tekstknop').click(); await slaap(40);
+    controle('Enter: in deze lijst, vak leeg, de regel licht op', rap === '["l1111"]' && v.value === '' && !!d.querySelector('#mapScherm .mapinhoud .zoekrij.oplicht'), rap);
+    d.querySelector('#mapScherm .mapinhoud .zoekrij[data-id="n1111"] .tekstknop').click(); await slaap(40);
     controle('tik: het bewerkscherm over het lijstscherm, niet naar Lijsten (1 dec)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Begroting' && d.getElementById('scherm-doen').hidden && !d.getElementById('scherm-mappen').hidden);
     w.history.back(); await slaap(150);
     controle('terug: weer het lijstscherm van NU', !d.getElementById('mapScherm').hidden && !!d.getElementById('lijstItems') && d.querySelector('#mapScherm .wdkop h2 .nm').textContent === 'NU', d.getElementById('mapScherm').hidden + ' ' + !!d.getElementById('lijstItems') + d.getElementById('actieScherm').hidden + ' ' + w.eval('deel.tab'));
     w.history.back(); await slaap(150);
     controle('nog eens terug: het mapscherm, NU licht op', !!d.querySelector('#mapScherm .maprij.oplicht[data-id="l1111"]') && !d.getElementById('lijstItems'));
     d.querySelector('#mapScherm .maprij[data-id="l2222"]').click(); await slaap(30);
-    controle('lege lijst: "Geen acties of notities"', /Geen acties of notities/.test(d.getElementById('lijstItems').textContent));
+    controle('lege lijst: "Geen acties of notities"', /Geen acties of notities/.test(d.querySelector('#mapScherm .mapinhoud').textContent));
     w.eval("handelen(metDoel([{ actie: 'weg', soort: 'lijst', id: 'l2222' }], '" + b + "'))"); await slaap(30);
     controle('lijst elders verwijderd: terug naar het mapscherm', !d.getElementById('lijstItems') && !!d.querySelector('#mapScherm .maprij'));
     d.querySelector('#mapScherm .terug').click(); await slaap(30);
