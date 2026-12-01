@@ -664,5 +664,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     gedaan → archief, instelling gedaan → archief en afgerond → gedaan, in één stap), zodat de oude betekenis van
     "gedaan" (51B: het archief) nooit als de nieuwe gelezen wordt. Open/dicht (per apparaat): afgerond → gedaan.
     Ook in de eerdere punten van dit document heet Afgerond nu Gedaan.
+12ay. **1 dec (versie 1352951-027), zoekmenu deel 2:** @ (in het menu, of zelf getypt): boven de balk de mappen met Map?;
+    na "@Huis " de lijsten met Lijst?; typen filtert, een tik vult aan (een lijst: toetsenbord dicht). Treffers: de open
+    acties en notities van die map per lijst ("Huis · Tuin"); "@Huis tu" = de lijsten die zo beginnen, "@Huis ?" = Lijst?;
+    de langste mapnaam die past wint ("@Werk BV"). Regels zoals overal (tik = bewerken, rondje = afvinken); de gekozen map
+    blijft; een map die nog niet hier staat, wordt opgehaald. Geen periodefilters; + en Enter doen niets.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
