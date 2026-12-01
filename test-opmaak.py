@@ -321,6 +321,10 @@ async def main():
           const uit = [Math.round(k[0].left - l.left), Math.round(l.right - k[4].right), Math.round(k[0].height), Math.round(l.top - f.bottom), Math.round(ml.height), ls.scrollWidth > ls.clientWidth, Math.round(h.right - so.right) <= 8, Math.round(so.left - wo.right) <= 4].join(',');
           v.value = ''; gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
         check('zoeken: filters 36 px over de hele breedte, 12 px eronder; lijstnaam afgekapt op één regel; wolk en sorteerknop rechts', r == '0,0,36,12,22,true,true,true', r)
+        # Standaard tonen (1 dec, avond): elke naam past in zijn knop, ook op 360 px.
+        r = await pg.evaluate('''async () => { toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 80));
+          const u = [...document.querySelectorAll('#doenStandaard button')].filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent.trim()); toonScherm('doen'); return u.join() || 'ok'; }''')
+        check('Standaard tonen: elke naam past in zijn knop op 360 px', r == 'ok', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));

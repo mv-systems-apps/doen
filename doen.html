@@ -79,7 +79,8 @@
   .dagen{display:flex;gap:4px}
   .dagen button{flex:1;min-width:0;height:44px;border:0;background:#E2E8EF;color:var(--accent);font-size:17px;font-weight:600}
   .dagen button[aria-checked="true"]{background:var(--accent);color:#FFFFFF}
-  .dagen button.doenkeuze{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-weight:400;padding:0 2px}
+  /* 15 px (1 dec, avond), zoals de knoppen met icoon en onderschrift in het bewerkscherm: Herhaal past ook op 360 px. */
+  .dagen button.doenkeuze{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:15px;font-weight:400;padding:0 2px}
   /* Tijd en aantal in Instellingen: een knop met de waarde; kiezen in een eigen paneel (UI). */
   .mveld{width:150px;flex:none;height:44px;border:2px solid var(--veldrand);background:#FFFFFF;color:var(--tekst);font:inherit;font-size:18px;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
   .mveld:disabled{opacity:.5}
@@ -691,7 +692,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-03D</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-03E</div>
   </section>
 </main>
 
