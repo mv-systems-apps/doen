@@ -355,6 +355,22 @@ async def main():
           $('swLaptop').click(); actieOpenen('ac1'); await wacht(); const l = meet(); actieDicht(); $('swLaptop').click();
           return [a, l].join('|'); }''')
         check('wanneer-knoppen: gewoon het onderschrift onder het icoon, laptop rechts ervan', r == 'onder 54|rechts 44', r)
+        # Knoppen onderin (1 dec): hooguit zo hoog als de zoekbalk (48 px) in de onderbalk, de melding en de panelen; 8 px
+        # boven en onder in de onderbalk; op de laptop de onderbalk 640 px breed in het midden.
+        r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), h = (e) => Math.round(e.getBoundingClientRect().height);
+          toonScherm('doen'); await wacht(); const zb = h(document.querySelector('#balk-doen .invoerbalk')), ob = getComputedStyle($('balk-doen'));
+          ongedaanMelding([{ vet: 'X' }, ' verwijderd.'], []); await wacht(); const mk = [...document.querySelectorAll('.melding .knoppen button')].map(h);
+          for (const m of document.querySelectorAll('.melding')) m.remove();
+          actieOpenen('ac1'); await wacht(); const bk = [h($('actieWeg')), h($('actieOpslaan'))]; actieDicht();
+          bevestigPaneel({ titel: 'Test?', opJa: () => {} }); await wacht(); const pk = [...document.querySelectorAll('#keuze .bewerkknoppen button')].map(h); sluitKeuze();
+          return [zb, ob.paddingTop, ob.paddingBottom, mk.every((x) => x <= zb) && mk.length > 0, bk.every((x) => x <= zb), pk.every((x) => x <= zb) && pk.length > 0].join(); }''')
+        check('knoppen onderin, in de melding en in panelen hooguit 48 px (de zoekbalk); onderbalk 8 px boven en onder', r == '48,8px,8px,true,true,true', r)
+        lctx3 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp3 = await lctx3.new_page()
+        await lp3.goto(BASIS + 'doen.html'); await lp3.wait_for_timeout(600); await lp3.evaluate(DATA); await lp3.wait_for_timeout(100)
+        r = await lp3.evaluate('''() => { laptop = true; laptopToepassen(); toonScherm('doen'); const b = $('balk-doen').getBoundingClientRect(), m = $('doenLijst').getBoundingClientRect();
+          return [Math.round(b.width), Math.abs((b.left + b.right) / 2 - innerWidth / 2) < 2, b.left <= m.left && b.right >= m.right].join(); }''')
+        await lctx3.close()
+        check('laptop: onderbalk 640 px breed, in het midden, om de lijst heen', r == '640,true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

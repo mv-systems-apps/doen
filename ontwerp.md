@@ -589,5 +589,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12y. **1 dec (versie 1352951-00D), teksten:** kwartaal kort als K (K4, K1 2027) in plaats van Q. Herhaaltoelichting
     kort: maanden afgekort ("Elk jaar op 1 dec", "Elk half jaar: jun en dec"), "K2 en K4", "Elk jaar in K4", "Elke maand
     op de 31e of de laatste dag", en bij een dag elk kwartaal "Elk kw.: …" (past op 360 px).
+12z. **1 dec (versie 1352951-00E), knoppen onderin:** in de onderbalk, de melding en de panelen hooguit zo hoog als de
+    zoekbalk (48 px); de onderbalk 8 px boven en onder; op de laptop de onderbalk 640 px breed in het midden.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
