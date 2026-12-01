@@ -709,5 +709,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12bm. **1 dec (versie 1352951-036):** Instellingen: het label "Archief" heet "Archief bijhouden" (zoals het venster).
 12bn. **1 dec (versie 1352951-037):** Archief: de groepkop zoals de datum in Lijsten ("Gisteren 30 nov", "Za 28 nov"), met een
     hoofdletter; geen weekdag bij gisteren/vandaag en geen "·". Backups houden hun eigen notatie.
+12bo. **1 dec (versie 1352951-038):** Welke lijst?: het zoekveld zoals de andere zoekbalken (links het vergrootglas, tijdens
+    typen de pijl terug; 48 px; placeholder "Lijst").
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
