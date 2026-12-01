@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-W3fs4pKGTIJsOs9GC/zk7lrU7DoI+grTYzysrH8x/7I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fktvKOtIZU7+AEKzwGN2NytHngo5T1b4DWspU36n460='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -613,7 +613,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-003</div>
   </section>
 </main>
 
@@ -3505,10 +3505,14 @@ async function bestandWegDoen(appMap, b, verstuurd) {
        ontvang die vervallen is, dan eerst dat item ook naar Zonder map en pas daarna weg. Niet te lezen: niet weg. */
     const g = leesBestand(opgehaald.tekst !== undefined ? opgehaald.tekst : opgehaald.bytes);
     const h = wachtrij.find((x) => x.actie === 'bestandWeg' && doelVan(x) === b);
+    /* Niet te lezen (of een regel die niet mee kan naar Map?): niet weggooien, één keer melden en de verwijdering laten
+       vervallen, in plaats van elke ronde opnieuw te downloaden (review 30 nov middag, punt 6). Wat te lezen was, staat
+       al in Map?; het bestand blijft in OneDrive (Backups). */
     if (!g.ok || (g.model.kapot && g.model.kapot.length)) {
-      if (h && h.hid) verstuurd.add(h.hid);
+      if (h && h.hid) verstuurd.add(h.hid); // na de ronde uit de wachtrij (naRondeOpslaan)
       logboek([bestandsnaam(b) + ' niet verwijderd: ' + (g.ok ? 'er staan onleesbare regels in' : 'niet te lezen') + '; het blijft in OneDrive staan']);
-      return { veranderd: false, zelfde: true };
+      mapNietWegMelden(b, (g.ok && g.model.map && g.model.map.naam) || bestandsnaam(b), true);
+      return { veranderd: true, zelfde: false };
     }
     const kc = kopieVan(''), c = kc && leesBestand(kc.tekst), cm = c && c.ok ? c.model : model;
     const elders = (id) => cm.items.has(id) || Array.from(modellen.entries()).some(([x, m]) => x !== b && m.items.has(id));
@@ -3533,6 +3537,11 @@ async function bestandWegDoen(appMap, b, verstuurd) {
   mapHierWeg(b, verstuurd);
   logboek([bestandsnaam(b) + ' verwijderd (in de prullenbak van OneDrive)']);
   return { veranderd: true, zelfde: false };
+}
+function mapNietWegMelden(b, naam, bestandBlijft) {
+  melding(mid('m-nietweg', b), [{ vet: naam }, bestandBlijft ? ': het bestand is niet verwijderd: er staat een regel in die de app niet kan lezen. Wat te lezen was, staat in Map?.'
+    : ' kon niet worden verwijderd: er staat een regel in die de app niet kan lezen.'],
+    [{ tekst: 'Backups', actie: () => { meldingWeg(mid('m-nietweg', b)); toonScherm('instellingen'); backupsOpenen(); } }, { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid('m-nietweg', b)) }]);
 }
 /* Alles van een map op deze telefoon weg: wachtrij, kopie, model; was hij gekozen, dan geen. */
 function mapHierWeg(b, verstuurd) {
@@ -5258,6 +5267,8 @@ async function mapVerwijderen(id) {
     sluitMelding('m-map', [{ vet: c.naam }, ' kan zonder verbinding niet verwijderd worden.']); return;
   }
   const m = modelVan(id);
+  /* Een regel die de app niet kan lezen, kan niet mee naar Map?: dan niet verwijderen (review 30 nov middag, punt 6). */
+  if (m.kapot && m.kapot.length) { mapNietWegMelden(id, c.naam); return; }
   const mee = Array.from(m.items.values()).filter((r) => !isAfgerond(r));
   if (!mee.length) { mapWegUitvoeren(id, c, mee); return; }
   bevestigPaneel({ titel: [{ vet: c.naam }, ' verwijderen?'], ja: 'Verwijderen',

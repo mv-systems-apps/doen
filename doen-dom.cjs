@@ -2507,6 +2507,31 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       && /teruggezet als\s*Huis 2/.test(T.document.getElementById('meldingen').textContent), mappen);
     controle('… met de wijziging van dit apparaat erin', JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).items.x1111.notitie === 'lekt');
   }
+  if (deel('5zA6 map verwijderen met een onleesbare regel: niet eindeloos (review 30 nov middag, punt 6)')) {
+    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const huis = await plus(w, 'Huis');
+    w.eval("kiesMap('" + huis + "')"); await rust(2000);
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'g1111', velden: { naam: 'Gras' } }], '" + huis + "'))"); await rust(2500);
+    /* 1. Op dit apparaat al zichtbaar onleesbaar: niet verwijderen, meteen zeggen. */
+    { const j = JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst); j.items.k9999 = { naam: 123 }; od.zet('doen_' + huis + '.json', JSON.stringify(j)); }
+    await w.eval("mapVerwijderen('" + huis + "')"); await rust(3000); await slaap(200);
+    controle('onleesbare regel in de kopie: niet verwijderen, melding met Backups, geen vraag', !d.getElementById('keuze') && /niet kan lezen/.test(d.getElementById('meldingen').textContent) && !w.eval("wachtrij.some((h) => h.actie === 'bestandWeg')") && w.eval("model.mappen.has('" + huis + "')"));
+    [...d.querySelectorAll('#meldingen .melding')].forEach((m) => { const k = [...m.querySelectorAll('.knop')].find((b) => b.textContent === 'Sluiten'); if (k) k.click(); });
+    /* 2. Pas bij het weggooien onleesbaar (elders net een kapotte regel): één keer, dan klaar. */
+    { const j = JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst); delete j.items.k9999; od.zet('doen_' + huis + '.json', JSON.stringify(j)); }
+    w.eval('planSync(0, true)'); await rust(3000);
+    await w.eval("mapVerwijderen('" + huis + "')"); await rust(3000); await slaap(200);
+    [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(300);
+    { const j = JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst); j.items.k9999 = { naam: 123 }; od.zet('doen_' + huis + '.json', JSON.stringify(j)); }
+    await slaap(7600); await rust(4000); await rust(4000);
+    const n0 = od.verzoeken.length;
+    w.eval('planSync(0, true)'); await rust(4000); w.eval('planSync(0, true)'); await rust(4000);
+    const naar = od.verzoeken.slice(n0).filter((x) => /download/.test(x)).length;
+    controle('bij het weggooien onleesbaar: niet weggegooid, één melding, niets meer in de wachtrij, geen downloads meer elke ronde', !!od.bestanden['doen_' + huis + '.json'] && /niet kan lezen/.test(d.getElementById('meldingen').textContent)
+      && w.eval('wachtrij.length') === 0 && naar === 0 && JSON.parse(od.bestanden['doen.json'].tekst).items.g1111, w.eval('wachtrij.length') + ' ' + naar);
+  }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500); const d = w.document;

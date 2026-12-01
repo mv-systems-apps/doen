@@ -541,5 +541,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12n. **1 dec (versie 1352951-002), review punt 5:** een map terugzetten waarvan de naam intussen bezet is, gaat als één
     geheel terug met een nummer ("Huis 2", "Huis 3"; in de kern, dus ook als het pas bij het versturen blijkt), met
     een melding. Een item met een bezette naam vervalt nog steeds.
+12o. **1 dec (versie 1352951-003), review punt 6:** een map met een regel die de app niet kan lezen: niet verwijderen
+    (meteen een melding met Backups). Blijkt het pas bij het weggooien (elders net zo'n regel): één melding, de
+    verwijdering vervalt, het bestand blijft in OneDrive, wat te lezen was staat in Map?; niet meer elke ronde
+    downloaden.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
