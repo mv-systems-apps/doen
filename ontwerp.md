@@ -569,5 +569,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12u. **1 dec (versie 1352951-009):** in het mapscherm maken + en Enter een lijst (de bovenste keuze in het lijstje
     boven de balk); bestaat die al, dan licht hij op. In een lijst maken ze een actie. De +-knop heet daarnaar
     "Lijst toevoegen" of "Actie toevoegen".
+12v. **1 dec (versie 1352951-00A), actieve lijst:** alleen het balkje links, in de mapkleur (geen stip, geen tint).
+    Elke lijst een lijsticoon in de mapkleur; Lijst? gestippeld, naam grijs. Lijst? staat er altijd (in een filter of
+    tijdens zoeken alleen als er iets in staat) en is de actieve als geen lijst het is; een tik op Lijst? of op de
+    actieve lijst maakt Lijst? actief. Invoer: "Actie of notitie in Lijst?". Vastgezet, Afgerond, Gedaan: geen icoon.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

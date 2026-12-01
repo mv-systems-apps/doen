@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XbJoH+oNxN9XW+fkrj0gzkERlUgX24yaURGdkVHWBlo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+yQ+EUMcajCvKgUMY8AtEIBcKPGxo4kKw3IwS6TbLZk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -391,8 +391,9 @@
   .wdkop .mapic{margin-right:-2px}
   /* Lijstkop: de naam is een eigen knop (actief maken); actief: streep en stip in de kleur van de map (29 nov). */
   .lijstkop .lijstnaam{flex:0 1 auto;min-width:0;min-height:36px;margin:0;margin-right:auto;border:0;padding:0;background:transparent;display:flex;align-items:center;gap:8px;font:inherit;font-size:18px;font-weight:700;color:var(--accent);text-align:left;overflow-wrap:anywhere}
-  .lijstkop.aan{box-shadow:inset 5px 0 0 var(--kop);background:color-mix(in srgb, var(--kop) 14%, #FFFFFF)}
-  .lijstkop .stip{width:10px;height:10px;border-radius:50%;background:var(--kop);flex-shrink:0}
+  .lijstkop.aan{box-shadow:inset 5px 0 0 var(--mapkleur, var(--kop))}
+  .lijstkop .lijstic{flex-shrink:0}
+  .lijstkop.zonderlijst .lnm{color:var(--grijs)}
   .maprij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .maprij .tal{flex-shrink:0;font-size:17px;color:var(--grijs);padding-right:8px}
   .maprij.huidig{box-shadow:inset 6px 0 0 var(--streep)}
@@ -615,7 +616,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-00A</div>
   </section>
 </main>
 
@@ -5613,6 +5614,11 @@ function actieMerkKnoppen(kop, id, klasse) {
 /* Blaadje (notitie, stap 8): op de plek van het rondje, even groot, zodat de namen uitgelijnd blijven. */
 const BLAADJE = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M5.5 2.5h9l4 4v15h-13z"></path><path d="M14.5 2.5v4h4"></path><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4.5"></path></svg>';
 const ARCHIEF_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>';
+/* Lijsticoon in een kleur (de mapkleur); gestippeld voor Lijst? (nog geen lijst; 1 dec). */
+function lijstIcoon(kleur, stippel) {
+  return '<svg class="lijstic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + kleur + '" stroke-width="2" stroke-linecap="round"' + (stippel ? ' stroke-dasharray="2.5 2.5"' : '') +
+    ' aria-hidden="true"><rect x="3.5" y="4" width="17" height="6" rx="1.5"></rect><rect x="3.5" y="14" width="17" height="6" rx="1.5"></rect></svg>';
+}
 const LIJST_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="6" rx="1.5"></rect><rect x="3.5" y="14" width="17" height="6" rx="1.5"></rect></svg>';
 /* Afgerond leegmaken: dezelfde prullenbak als in de editors, maar leisteen (Ongedaan maken vangt het op). */
 function notitieRij(n) {
@@ -5661,23 +5667,28 @@ function blokVolgorde(lijst, vandaag, actief) {
 }
 /* De actieve lijst van de gekozen map (29 nov): wat je toevoegt komt daarin. Een verwijderde lijst telt niet. */
 function actieveLijst() { const id = gekozen && actieveLijsten[gekozen], m = hm(); return id && m && m.lijsten.has(id) ? m.lijsten.get(id) : null; }
+/* Lijst? (id '') is actief als geen lijst het is (1 dec): een tik op Lijst? of op de actieve lijst maakt Lijst? actief. */
 function lijstActiefWisselen(id) {
   if (!gekozen) return;
-  if (actieveLijsten[gekozen] === id) delete actieveLijsten[gekozen]; else actieveLijsten[gekozen] = id;
+  if (!id || actieveLijsten[gekozen] === id) delete actieveLijsten[gekozen]; else actieveLijsten[gekozen] = id;
   keuzeBewaren('actieveLijst');
   tekenDoen();
 }
-/* De kop van een lijst: een tik op de naam maakt hem actief (of niet meer); de rest van de kop klapt in en uit. */
+/* De kop van een lijst: een tik op de naam maakt hem actief (of niet meer); de rest van de kop klapt in en uit.
+   1 dec: lijsticoon in de mapkleur voor de naam; Lijst? (lijstId '') met een stippelicoon en grijze naam. Actief
+   zie je alleen aan het balkje links, ook in de mapkleur. */
 function lijstKop(titel, tal, open, klik, lijstId, extra) {
-  const a = actieveLijst(), aan = !!a && a.id === lijstId;
+  const a = actieveLijst(), aan = lijstId ? !!a && a.id === lijstId : !a;
+  const kleur = kleurVan(huidigeMap());
   const kop = document.createElement('div');
-  kop.className = 'kopbalk klapbaar lijstkop' + (aan ? ' aan' : '');
+  kop.className = 'kopbalk klapbaar lijstkop' + (aan ? ' aan' : '') + (lijstId ? '' : ' zonderlijst');
+  kop.style.setProperty('--mapkleur', kleur);
   kop.dataset.klap = 'lijst:' + lijstId;
   const nm = document.createElement('button');
   nm.type = 'button'; nm.className = 'lijstnaam';
   nm.setAttribute('aria-pressed', String(aan)); nm.setAttribute('aria-label', titel + ': actieve lijst');
-  if (aan) nm.innerHTML = '<span class="stip" aria-hidden="true"></span>';
-  nm.append(titel);
+  nm.innerHTML = lijstIcoon(kleur, !lijstId);
+  const nt = document.createElement('span'); nt.className = 'lnm'; nt.textContent = titel; nm.appendChild(nt);
   nm.addEventListener('click', () => lijstActiefWisselen(lijstId));
   const t = document.createElement('span'); t.className = 'tal'; t.textContent = tal;
   kop.append(nm, t);
@@ -5697,7 +5708,7 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   const klik = () => { if (doen.dicht.has(sleutel)) doen.dicht.delete(sleutel); else doen.dicht.add(sleutel); keuzeBewaren('doenDicht'); tekenDoen(); };
   const tal = String(o.tal !== undefined ? o.tal : rijen.length);
   const pijl = open;
-  const kop = !titel ? null : o.lijstId ? lijstKop(titel, tal, pijl, klik, o.lijstId, o.alles) : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.alles, klik }) : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.knop, klik })
+  const kop = !titel ? null : o.lijstId !== undefined ? lijstKop(titel, tal, pijl, klik, o.lijstId, o.alles) : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.alles, klik }) : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.knop, klik })
     : klapKop(titel, tal, pijl, klik, { klasse: o.kopKlasse || '' });
   /* Vastgezet (30 nov): de punaise als kop, zodat het blok niet op een lijst lijkt; de schermlezer hoort de naam. */
   if (kop && o.pin) {
@@ -5971,7 +5982,7 @@ function tekenDoen() {
   }
   $('doenFilters').hidden = false;
   /* De invoerbalk zegt waar iets nieuws terechtkomt (actieve lijst, 29 nov). */
-  const al = actieveLijst(), ph = al ? 'Actie of notitie in ' + al.naam : 'Actie of notitie';
+  const al = actieveLijst(), ph = al ? 'Actie of notitie in ' + al.naam : gekozen ? 'Actie of notitie in Lijst?' : 'Actie of notitie';
   if ($('doenTekst').placeholder !== ph) $('doenTekst').placeholder = ph;
   const vandaag = datumTekst(new Date());
   const z = zoekVorm($('doenTekst').value);
@@ -6004,7 +6015,8 @@ function tekenDoen() {
     const perLijst = new Map();
     for (const x of rest) if (x.b === gekozen) { const k = x.lijst || ''; if (!perLijst.has(k)) perLijst.set(k, []); perLijst.get(k).push(x); }
     const zonderLijst = perLijst.get('') || [];
-    if (zonderLijst.length) blokken.push(['lijst:', 'Lijst?', blokVolgorde(zonderLijst, vandaag, actief), { kopKlasse: 'zonderlijst' }]);
+    /* Lijst? altijd (1 dec, hij kan de actieve zijn); in een filter of tijdens zoeken alleen als er iets in staat. */
+    if (zonderLijst.length || (!z && (!actief || actief === 'alles'))) blokken.push(['lijst:', 'Lijst?', blokVolgorde(zonderLijst, vandaag, actief), { lijstId: '' }]);
     for (const l of hier.lijsten.values()) {
       const erin = perLijst.get(l.id) || [];
       /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */

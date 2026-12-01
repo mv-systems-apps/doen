@@ -1379,7 +1379,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.dataset.blok + '=' + (s.querySelector('.kopnaam, .lijstnaam') ? s.querySelector('.kopnaam, .lijstnaam').textContent : '')).join('|');
     const lijstId = w.eval("Array.from(hm().lijsten.keys())[0]");
-    controle('nieuwe lijst: leeg blok Tuin; Zonder map staat niet bij een gekozen map (29 nov)', blokken() === 'lijst:' + lijstId + '=Tuin' && !d.querySelector('[data-blok="zonder"]'), blokken());
+    controle('nieuwe lijst: leeg blok Tuin onder Lijst? (altijd, 1 dec); Zonder map staat niet bij een gekozen map (29 nov)', blokken() === 'lijst:=Lijst?|lijst:' + lijstId + '=Tuin' && !d.querySelector('[data-blok="zonder"]'), blokken());
     await tik('Maten schuur', 'notitie');
     vak.value = 'Gras maaien'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(30);
     const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
@@ -1765,10 +1765,17 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }], '" + huis + "'))"); await slaap(30);
     const kop = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk');
     const vak = d.getElementById('doenTekst');
-    controle('zonder actieve lijst: "Actie of notitie", geen kop aan', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan'));
+    w.eval("handelen([{ actie: 'zet', soort: 'map', id: '" + huis + "', veld: 'kleur', oud: '', nieuw: 'kobalt' }])"); await slaap(30);
+    const lv = () => kop('');
+    controle('zonder actieve lijst: Lijst? is de actieve (balkje), ook leeg met 0; "Actie of notitie in Lijst?" (1 dec)', vak.placeholder === 'Actie of notitie in Lijst?' && d.querySelectorAll('.lijstkop.aan').length === 1 && !!lv() && lv().classList.contains('aan')
+      && lv().querySelector('.tal').textContent === '0' && lv().classList.contains('zonderlijst'), vak.placeholder + ' ' + d.querySelectorAll('.lijstkop.aan').length);
+    controle('elke lijst: lijsticoon in de mapkleur; Lijst? gestippeld; geen stip; balkje in de mapkleur', ['l1111', 'l2222', ''].every((i) => kop(i).querySelector('.lijstnaam svg.lijstic').getAttribute('stroke') === '#1F4FB8')
+      && lv().querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && !kop('l1111').querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && !d.querySelector('.lijstkop .stip')
+      && lv().style.getPropertyValue('--mapkleur') === '#1F4FB8');
+    controle('Vastgezet, Afgerond en Gedaan: geen lijsticoon', !d.querySelector('#afgerond svg.lijstic, [data-blok="vast"] svg.lijstic, .naaraankopen svg.lijstic'));
     w.eval("doen.dicht.add('lijst:l1111'); tekenDoen()"); await slaap(20);
     kop('l1111').querySelector('.lijstnaam').click(); await slaap(20);
-    controle('tik op de naam: Tuin actief (streep, stip, aria-pressed), invoer "Actie of notitie in Tuin"; klapt niet', kop('l1111').classList.contains('aan') && !!kop('l1111').querySelector('.stip') && kop('l1111').querySelector('.lijstnaam').getAttribute('aria-pressed') === 'true'
+    controle('tik op de naam: Tuin actief (balkje, aria-pressed), Lijst? niet meer, invoer "Actie of notitie in Tuin"; klapt niet', kop('l1111').classList.contains('aan') && !lv().classList.contains('aan') && kop('l1111').querySelector('.lijstnaam').getAttribute('aria-pressed') === 'true'
       && vak.placeholder === 'Actie of notitie in Tuin' && w.eval("doen.dicht.has('lijst:l1111')"));
     kop('l1111').querySelector('.klappijl').click(); await slaap(20);
     controle('het pijltje klapt (en verandert de actieve lijst niet)', !w.eval("doen.dicht.has('lijst:l1111')") && kop('l1111').classList.contains('aan'));
@@ -1779,19 +1786,25 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     kop('l2222').querySelector('.lijstnaam').click(); await slaap(20);
     controle('tik op een andere naam: die is nu actief', kop('l2222').classList.contains('aan') && !kop('l1111').classList.contains('aan') && vak.placeholder === 'Actie of notitie in Klussen');
     kop('l2222').querySelector('.lijstnaam').click(); await slaap(20);
-    controle('nog een tik op dezelfde: geen actieve lijst meer', !d.querySelector('.lijstkop.aan') && vak.placeholder === 'Actie of notitie');
+    controle('nog een tik op dezelfde: Lijst? weer de actieve', d.querySelectorAll('.lijstkop.aan').length === 1 && lv().classList.contains('aan') && vak.placeholder === 'Actie of notitie in Lijst?');
+    kop('l2222').querySelector('.lijstnaam').click(); await slaap(20);
+    lv().querySelector('.lijstnaam').click(); await slaap(20);
+    controle('tik op Lijst?: Lijst? actief, Klussen niet meer', lv().classList.contains('aan') && !kop('l2222').classList.contains('aan') && !w.eval("'" + huis + "' in actieveLijsten"));
+    w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
+    controle('in een filter: lege Lijst? weg', !lv());
+    w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     kop('l1111').querySelector('.lijstnaam').click(); await slaap(20);
     const werk = await maak('Werk');
     w.eval("mapOpenen('" + huis + "')"); await slaap(20); d.getElementById('tab-doen').click(); await slaap(20);
     controle('mapscherm open en dan tabblad Lijsten: het scherm sluit, invoerbalk staat er', d.getElementById('mapScherm').hidden && !d.getElementById('balk-doen').hidden && !d.getElementById('scherm-doen').hidden);
-    controle('andere map: geen actieve lijst daar', w.eval('gekozen') === werk && vak.placeholder === 'Actie of notitie');
+    controle('andere map: geen actieve lijst daar (Lijst?)', w.eval('gekozen') === werk && vak.placeholder === 'Actie of notitie in Lijst?');
     w.eval("kiesMap('" + huis + "')"); await slaap(40);
     controle('terug naar Huis: Tuin nog actief (per map, per apparaat bewaard)', vak.placeholder === 'Actie of notitie in Tuin' && JSON.stringify(await w.eval("kvGet('actieveLijst')")) === JSON.stringify({ [huis]: 'l1111' }));
     w.eval("gekozen = ''; mapGewisseld(); toonScherm('doen')"); await slaap(40);
     controle('Zonder map gekozen: kop van de app "Zonder map", de items zonder blokkop', d.getElementById('kopNaam').textContent === 'Map?' && !d.querySelector('[data-blok="zonder"] .kopbalk'));
     w.eval("kiesMap('" + huis + "')"); await slaap(40);
     w.eval("lijstVerwijderen('l1111')"); await slaap(40);
-    controle('actieve lijst verwijderd: niet meer actief', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan'));
+    controle('actieve lijst verwijderd: Lijst? weer de actieve', vak.placeholder === 'Actie of notitie in Lijst?' && d.querySelectorAll('.lijstkop.aan').length === 1 && !!d.querySelector('[data-blok="lijst:"] .lijstkop.aan'));
     w.close();
   }
 
