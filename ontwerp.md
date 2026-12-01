@@ -723,5 +723,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12by. **1 dec (versie 1352951-042):** Compacte filters maakt alle inklapbare koppen lager (41 px, knoppen 32 px): Lijsten, Mappen (ook met de volgordeknop), het map- en lijstscherm en Archief; Instellingen niet. Mappen: het mapicoon op de plek van het lijsticoon in het mapscherm, 12 px tot de naam (tikvlak 44 px).
 12bz. **1 dec (versie 1352951-043):** Punaise en ster rechts in de regel 20 px, onder elkaar (punaise boven, 2 px ertussen); één alleen staat verticaal in het midden. Altijd 20 px breed, zodat de tekst meer ruimte heeft.
 12ca. **1 dec (versie 1352951-044):** De naam van een actie of notitie in de lijsten op één regel met "…" (Lijsten, map- en lijstscherm, zoeken; niet Archief); in het leesvenster altijd helemaal (geen inkorten meer).
+12cb. **1 dec (versie 1352951-045):** Vensters onderin: de kop 56 px (6 px boven en onder), zo hoog als de rijen; 12 px tot het eerste veld blijft. Met Compacte filters ook de tabbalk lager: 44 in plaats van 54 px, iconen 24 px.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

@@ -283,6 +283,9 @@
   nav button svg{width:28px;height:28px;stroke:#6B7482;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   nav button[aria-current="page"]{border-top-color:var(--accent);background:#EEF2F6}
   nav button[aria-current="page"] svg{stroke:var(--accent)}
+  /* Compacte filters (1 dec, avond): ook de tabbalk lager, 44 in plaats van 54 px, iconen 24 px. */
+  body.filtersklein nav{height:44px}
+  body.filtersklein nav button svg{width:24px;height:24px}
   /* ---------- invoerbalk, filters en lijsten ---------- */
   /* Kruisje om een zoekvak leeg te maken; alleen als er iets in staat. */
   .wis{width:44px;flex-shrink:0;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
@@ -518,13 +521,13 @@
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
   #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* 1 dec: zo breed als de inhoud (640 min 2 × 14) */
-  #keuze .kop{display:flex;align-items:center;gap:8px;padding:10px 16px 8px 16px}
+  #keuze .kop{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 16px} /* 1 dec, avond: 56 px met het kruisje, zo hoog als de rijen */
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje (30 nov). */
   /* Vensters met velden (1 dec): 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
-     bewerkscherm (de kop heeft er 8 onder, de knoppenrij 10 boven). */
+     bewerkscherm (de kop heeft er 6 onder, de knoppenrij 10 boven). */
   #keuze .bewerk{padding-top:0}
   #keuze .bewerk .veld{padding-top:6px;padding-bottom:6px}
-  #keuze .bewerk .veld:first-child{padding-top:4px}
+  #keuze .bewerk .veld:first-child{padding-top:6px} /* de kop heeft er 6 onder (1 dec, avond) */
   #keuze .bewerk .veld:last-child{padding-bottom:2px}
   #keuze .veld{padding-left:16px;padding-right:16px}
   #keuze h3{flex:1;min-width:0;margin:0;font-size:18px;color:var(--accent)}
@@ -707,7 +710,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-044</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-045</div>
   </section>
 </main>
 

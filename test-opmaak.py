@@ -368,6 +368,11 @@ async def main():
           veegActies(rij).links(); await w(); const h = document.querySelector('#keuze .kop h3'); const vol = h.textContent === lang && h.scrollHeight <= h.clientHeight + 1 && !h.classList.contains('kort') && Math.round(h.getBoundingClientRect().height) > 50;
           sluitKeuze(); gekozen = oud; afgeleid(); tekenDoen(); return een + ',' + vol; }''')
         check('naam: in de lijst één regel met …, in het leesvenster helemaal', r == 'true,true', r)
+        # Vensters onderin (1 dec, avond): de kop 56 px, zo hoog als de rijen; met Compacte filters de tabbalk 44 px.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); toonScherm('doen'); lijstWisselen({ id: 'iv001', b: 'cv001' }); await w();
+          const k = Math.round(document.querySelector('#keuze .kop').getBoundingClientRect().height), o = Math.round(document.querySelector('#keuze .opties .optie').getBoundingClientRect().height); sluitKeuze();
+          const n1 = Math.round(document.querySelector('nav').getBoundingClientRect().height); filtersKlein = true; laptopToepassen(); await w(); const n2 = Math.round(document.querySelector('nav').getBoundingClientRect().height); filtersKlein = false; laptopToepassen(); return [k, o, n1, n2].join(); }''')
+        check('vensters onderin: kop 56 px zoals de rijen; tabbalk 54 px, met Compacte filters 44 px', r == '56,56,54,44', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));
