@@ -121,7 +121,9 @@
   .mapinhoud{padding-top:12px} /* 1 dec: niet tegen de kop (of de notitie eronder) aan, net als in Gedaan */
   h2.klapkop{margin:0;font:inherit}
   #actieScherm{display:flex;flex-direction:column;gap:12px}
-  #actieScherm .wdkop{padding:0 6px 0 8px}
+  /* 1 dec: de knoppenbalk bovenin het bewerkscherm in de kleur van de app (geen wit, geen lijn); niet doorzichtig,
+     want hij blijft bij scrollen staan en de velden schuiven eronder door. */
+  #actieScherm .wdkop{padding:0 6px 0 8px;background:var(--achter);border-bottom:0}
   /* De kop krijgt de focus (schermlezer, geen toetsenbord omhoog); geen zichtbare rand daaromheen (29 nov). */
   .wdkop h2[tabindex="-1"]:focus{outline:none}
   #actieScherm .veld{padding:0}
@@ -636,7 +638,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-015</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-016</div>
   </section>
 </main>
 

@@ -614,5 +614,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     het witte vlak onderin. Mapscherm: 12 px tussen de kop en het eerste blok. Appicoon: hoeken 12% (rx 61 van 512).
 12ag. **1 dec (versie 1352951-015):** ook onderin het bewerkscherm geen wit vlak; op de laptop 14 px tussen de knoppen
     of de zoekbalk onderin en de rand van het venster.
+12ah. **1 dec (versie 1352951-016):** de knoppenbalk bovenin het bewerkscherm in de achtergrondkleur van de app, zonder
+    lijn (niet doorzichtig: hij blijft staan en de velden schuiven eronder door).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

@@ -388,6 +388,9 @@ async def main():
         check('laptop: zoekbalk en knoppen van het bewerkscherm zo breed als de lijsten en velden, zonder wit vlak; 14 px tot de onderrand (1 dec)', r == 'true,rgba(0, 0, 0, 0),none,rgba(0, 0, 0, 0),true,14', r)
         r = await pg.evaluate('''() => { toonScherm('doen'); const b = getComputedStyle($('balk-doen')), a = getComputedStyle($('balk-actie')); return [b.backgroundColor, b.borderTopWidth, b.boxShadow, a.backgroundColor, a.boxShadow].join('|'); }''')
         check('telefoon: geen wit vlak achter de zoekbalk en de knoppen van het bewerkscherm (1 dec)', r == 'rgba(0, 0, 0, 0)|0px|none|rgba(0, 0, 0, 0)|none', r)
+        r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const k = getComputedStyle(document.querySelector('#actieScherm .wdkop'));
+          const res = [k.backgroundColor === getComputedStyle(document.body).backgroundColor, k.borderBottomWidth, k.position]; actieDicht(); return res.join(); }''')
+        check('bewerkscherm: knoppenbalk bovenin in de kleur van de app, zonder lijn, blijft staan bij scrollen (1 dec)', r == 'true,0px,sticky', r)
         r = await pg.evaluate('''async () => { handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Ruim' } }]); const m = leegModel(); m.map = { naam: 'Ruim' }; modellen.set('cm001', m); kopieen.set('cm001', { formaat: FORMAAT, tekst: '{}', eTag: '' });
           pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Tuin' } }); afgeleid(); toonScherm('mappen'); mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 50));
           const k = document.querySelector('#mapScherm .wdkop').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect(); const r = Math.round(e.top - k.bottom); mapSluiten(); toonScherm('doen'); return r; }''')
