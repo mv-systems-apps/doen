@@ -150,6 +150,8 @@ M = [
  ("klok: alleen het eigen bestand", "  for (const x of [c && c.serverDag, sync.nieuwsteDag]) if (x && x > dag) dag = x;\n", ""),
  ("al afgevinkt: niet in het logboek", ".concat(Array.from(new Set(ronde.resultaten.filter((r) => r.reden === 'al-gedaan')", ".concat(Array.from(new Set([].filter((r) => r.reden === 'al-gedaan')"),
  ("wachtOpRonde: een lopende ronde telt", "    if (sync.afgerond > na) return true;", "    if (sync.afgerond >= na && !sync.bezig) return true;"),
+ ("klok: tu niet gecorrigeerd", "  const tu = new Date(nu.getTime() - (sch !== null && Math.abs(sch) > SCHEEF_GRENS ? sch : 0)).toISOString().slice(0, 16);", "  const tu = nu.toISOString().slice(0, 16);"),
+ ("klok: niet eerst meten", "      if (scheefNu() === null && !sync.scheefGepeild) {", "      if (false) {"),
  ("naam: zonder aria-label", ' aria-label="Naam" rows="1"', ' rows="1"'),
  ("spring: lijstnaam in plaats van datum", "  if (o && o.spring) {", "  if (false) {"),
  ("spring: geen schuine pijl", "    rij.insertAdjacentHTML('beforeend', SPRING);\n", ""),
@@ -165,7 +167,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5z80,5z49,5m'
+DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5z80,5z49,5m'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

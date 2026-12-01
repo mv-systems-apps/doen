@@ -149,6 +149,8 @@ async function start(od, vooraf, gedeeld, adres) {
       w.matchMedia = () => ({ matches: true, addEventListener() {} });
       w.scrollTo = () => {};
       w.console.error = () => {};
+      /* od.klokVoor (ms): de klok van dit apparaat loopt zoveel voor (review punt 10). */
+      if (od.klokVoor) { const E = w.Date, voor = od.klokVoor; class D extends E { constructor(...a) { if (a.length) super(...a); else super(E.now() + voor); } static now() { return E.now() + voor; } } w.Date = D; }
     }
   });
   const w = dom.window;
@@ -611,6 +613,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   if (deel('5z23 H3 performance: na een eigen tik zonder iets van buiten niet opnieuw inlezen en ')) {
     const odP3 = onedrive('actie;Schilder bellen\n');
     const wP3 = await start(odP3); await slaap(1500);
+    wP3.eval('kopie.scheef = 0'); // klokverschil al gemeten (anders meet de eerste tik het eerst: één keer per apparaat)
     wP3.eval('window.__bouw = 0; const echtBouw = bouwModel; bouwModel = function () { window.__bouw++; return echtBouw.apply(this, arguments); };');
     wP3.eval("handelen([{ actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'halfvol' }])"); await rust(2500);
     const n1 = wP3.eval('window.__bouw');
@@ -2579,6 +2582,35 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     traag = false;
     const erna = lezen.filter((t) => t > t0);
     controle('liep er al een ronde: wachten tot een nieuwe ronde (die doen.json opnieuw leest) klaar is', bezig && klaar && erna.length >= 1, (bezig ? 'bezig ' : '') + erna.length);
+  }
+  if (deel('5zAA klokverschil: een terugverplaatsing blijft staan (review 30 nov middag, punt 10)')) {
+    for (const eerstAnders of [false, true]) {
+      const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+      const od = onedrive('actie;Los\n');
+      const L = await start(od, null, new (require('fake-indexeddb').IDBFactory)()); await rust(2000);
+      const huis = await plus(L, 'Huis'), werk = await plus(L, 'Werk');
+      L.eval("kiesMap('" + werk + "')"); await rust(2000); L.eval("kiesMap('" + huis + "')"); await rust(2000);
+      L.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'x1111', velden: { naam: 'Kraan' } }], '" + huis + "'))"); await rust(2500);
+      /* T: de klok loopt 5 minuten voor. */
+      const T = await start({ fetch: (...a) => od.fetch(...a), klokVoor: 5 * 60000 }, null, new (require('fake-indexeddb').IDBFactory)());
+      await rust(2000);
+      T.eval("kiesMap('" + werk + "')"); await rust(2000); T.eval("kiesMap('" + huis + "')"); await rust(2500);
+      /* Eerst iets anders (dan meet T zijn klokverschil); de verplaatsing daarna krijgt meteen de goede tijd. Of de
+         verplaatsing is het eerste: dan meet de ronde eerst en corrigeert de tijd. */
+      if (eerstAnders) {
+        T.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'x1111', veld: 'notitie', oud: '', nieuw: 'lekt' }], '" + huis + "'))"); await rust(4000);
+        controle('T heeft zijn klokverschil gemeten (ongeveer 5 minuten)', Math.abs(T.eval('scheefNu()') - 300000) < 20000, String(T.eval('scheefNu()')));
+      }
+      T.eval("actieOpenen('x1111')"); await slaap(50); T.eval("bd.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
+      const waar = () => [huis, werk].filter((b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst).items.x1111).map((b) => (b === huis ? 'Huis' : 'Werk')).join();
+      const naHeen = waar();
+      L.eval('planSync(0, true)'); await rust(3000); L.eval("kiesMap('" + werk + "')"); await rust(3000);
+      L.eval("actieOpenen('x1111')"); await slaap(50); L.eval("bd.map = '" + huis + "'"); L.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
+      T.eval('planSync(0, true)'); await rust(4000); L.eval('planSync(0, true)'); await rust(4000);
+      controle('T (klok 5 min voor) verplaatst naar Werk' + (eerstAnders ? '' : ' (als eerste wijziging)') + ', L zet hem daarna terug: Kraan staat in Huis, één keer', naHeen === 'Werk' && waar() === 'Huis', naHeen + ' -> ' + waar());
+
+      L.close(); T.close(); vensters.length = 0;
+    }
   }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');

@@ -553,5 +553,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     ander apparaat afgevinkt), dan vervallen ze stil ("al gedaan", een regel in het logboek).
 12r. **1 dec (versie 1352951-006), review punt 9:** wachtOpRonde (map verwijderen, een oudere map openen, lokale
     backup) wacht op een ronde die ná het verzoek begon (sync.gestart / sync.afgerond).
+12s. **1 dec (versie 1352951-007), review punt 10:** de wereldtijd van een handeling (tu, o.a. de aankomsttijd bij
+    verplaatsen) wordt gecorrigeerd met het gemeten klokverschil van dit apparaat (> 30 s). Nog niet gemeten: de
+    handeling krijgt tuRuw; de ronde schrijft dan eerst één keer hetzelfde bestand terug om te meten (één keer per
+    apparaat) en corrigeert. Aangetoond: met een klok die 5 minuten voorliep, werd een terugverplaatsing ongedaan.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

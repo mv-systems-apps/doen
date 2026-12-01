@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-suT2v+F9fpAGGfOOczFQih9etZhj1UbtSTkq1BKZNfk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-66lXlxQ4cg40+yZCiqLFaHHkMoMT2E/thSbqtEMTAFg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -613,7 +613,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-007</div>
   </section>
 </main>
 
@@ -3010,7 +3010,10 @@ function bewaarOpnieuw() {
 let eigenTeller = 0;
 async function handelen(lijstVanHandelingen) {
   eigenTeller++;
-  const nu = new Date(), t = tijdstipTekst(nu), tu = nu.toISOString().slice(0, 16); // tu: wereldtijd, alleen om te vergelijken
+  /* tu: wereldtijd, alleen om te vergelijken; gecorrigeerd met het gemeten klokverschil (review punt 10: een klok die
+     voorloopt, liet een oudere verplaatsing winnen). Nog niet gemeten: tuRuw, de ronde meet en corrigeert eerst. */
+  const nu = new Date(), t = tijdstipTekst(nu), sch = scheefNu();
+  const tu = new Date(nu.getTime() - (sch !== null && Math.abs(sch) > SCHEEF_GRENS ? sch : 0)).toISOString().slice(0, 16);
   /* wat: de naam van het record nu, zodat een melding later nooit "iets" zegt. */
   const nieuw = lijstVanHandelingen.map((h0) => {
     /* Zonder b: items, Gedaan en lijsten horen bij wat in beeld is (de gekozen map), de rest bij doen.json. */
@@ -3019,7 +3022,7 @@ async function handelen(lijstVanHandelingen) {
     const verz = m && verzameling(m, h.soort);
     const rec = verz && typeof h.id === 'string' ? verz.get(h.id) : null;
     /* hid: eigen kenmerk, zodat een venster na een ronde alleen zijn verstuurde wijzigingen uit de opgeslagen wachtrij haalt. */
-    return Object.assign({ t, tu, hid: willekeurig(6) }, rec ? { wat: rec.naam } : {}, h);
+    return Object.assign({ t, tu, hid: willekeurig(6) }, sch === null ? { tuRuw: true } : {}, rec ? { wat: rec.naam } : {}, h);
   });
   wachtrij.push(...nieuw);
   /* Per bestand op zijn eigen model (een mapbestand zonder kopie: een leeg model, tot de ronde het ophaalt). */
@@ -3079,6 +3082,14 @@ function scheefVan(item) {
 /* De servertijd voor de klokcontrole: de nieuwste die dit apparaat kent (dit bestand, doen.json, of een bestand dat
    het deze sessie las of schreef). Een map die lang niet gewijzigd is, zegt niets over de klok (review 30 nov middag,
    punt 7: anders een valse melding en een extra schrijfactie, vooral bij "/"). */
+/* Het klokverschil van dit apparaat (ms, klok min servertijd), gemeten bij een eigen schrijfactie; null = nog niet. */
+const SCHEEF_GRENS = 30000; // kleiner: meetruis (netwerk, afronding), niet corrigeren
+function scheefNu() {
+  const c = kopieVan('');
+  if (c && typeof c.scheef === 'number') return c.scheef;
+  for (const k of kopieen.values()) if (k && typeof k.scheef === 'number') return k.scheef;
+  return null;
+}
 function klokInfo(item, b) {
   const k = kopieVan(b || ''), c = kopieVan('');
   let dag = item ? serverDag(item) : (k && k.serverDag) || '';
@@ -3662,6 +3673,22 @@ async function rondeBestand(appMap, b, verstuurd) {
     /* Niets veranderd sinds de vorige ronde (zelfde bestand, niets in de wachtrij, zelfde dag): niets uit te rekenen. */
     if (!opgehaald.bytes && !inBehandeling.length && sync.overslaan.get(b) === rondeSleutel(opgehaald.item.eTag)) return { veranderd: false, zelfde: true };
     const remote = opgehaald.bytes || opgehaald.tekst;
+    /* Handelingen met een nog niet gecorrigeerde tijd (tuRuw) en nog geen gemeten klokverschil: eerst één keer hetzelfde
+       bestand terugschrijven (veilig: zelfde inhoud) om het te meten, dan de tijden corrigeren (review punt 10). */
+    if (inBehandeling.some((h) => h.tuRuw)) {
+      if (scheefNu() === null && !sync.scheefGepeild) {
+        sync.scheefGepeild = true;
+        const tekstNu = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
+        const pr = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, tekstNu);
+        if (pr.item) { zetKopie(b, nieuweKopie(tekstNu, pr.item)); await bewaarKopie(b); }
+        continue;
+      }
+      const sch = scheefNu();
+      for (const h of inBehandeling) if (h.tuRuw) {
+        if (sch !== null && Math.abs(sch) > SCHEEF_GRENS && TIJDSTIP.test(String(h.tu || ''))) h.tu = new Date(Date.parse(h.tu + 'Z') - sch).toISOString().slice(0, 16);
+        delete h.tuRuw;
+      }
+    }
     const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
     /* Offline teruggezet (vervang vooraan, stap 12): ook als het bestand in OneDrive onleesbaar is, met de backup
        als basis (die vervangt toch alles). */
