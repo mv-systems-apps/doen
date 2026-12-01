@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hqcWmQREhqs+XRRtHOxEmxdgix+mDORBBDZm7TQN3z0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-W3fs4pKGTIJsOs9GC/zk7lrU7DoI+grTYzysrH8x/7I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -613,7 +613,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-002</div>
   </section>
 </main>
 
@@ -1169,12 +1169,23 @@ function handelNieuw(model, h, verz) {
 }
 
 /* Ongedaan maken van verwijderen: hetzelfde record met dezelfde id terug. */
+/* Een map waarvan de naam intussen bezet is, komt terug als één geheel met een nummer erachter ("Huis 2"; review 30 nov
+   middag, punt 5): anders bleef zijn bestand los in de OneDrive-map staan, zonder map in de app. */
 function handelTerug(model, h, verz) {
   if (!verz || !h.record) return { status: 'vervallen', reden: 'onbekend' };
   if (verz.has(h.id)) return { status: 'al' };
-  if (!isAfgerond(h.record) && zoekOpNaam(verz, h.record.naam)) return { status: 'vervallen', reden: 'naam-bezet' };
-  try { verz.set(h.id, recordUitJson(h.soort, h.id, h.record)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
-  return { status: 'ok' };
+  let rec = h.record, hernoemd = '';
+  if (!isAfgerond(rec) && zoekOpNaam(verz, rec.naam)) {
+    if (h.soort !== 'map') return { status: 'vervallen', reden: 'naam-bezet' };
+    hernoemd = vrijNummer(verz, rec.naam);
+    rec = Object.assign({}, rec, { naam: hernoemd });
+  }
+  try { verz.set(h.id, recordUitJson(h.soort, h.id, rec)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
+  return hernoemd ? { status: 'ok', hernoemd } : { status: 'ok' };
+}
+function mapHernoemdMelden(b, was, naam) { sluitMelding(mid('m-mapterug', b), [{ vet: was }, ' is teruggezet als ', { vet: naam }, ': die naam was intussen bezet.'], 'info'); }
+function vrijNummer(verz, naam) {
+  for (let n = 2; ; n++) { const x = naam + ' ' + n; if (!zoekOpNaam(verz, x)) return x; }
 }
 
 /* Ontvangen: het item met dezelfde id. Staat hij er al (een eerdere poging), dan niets. Een open item met dezelfde
@@ -3571,6 +3582,7 @@ async function mapTerugzetten(b, naam, regel) {
      verplaatsing haalt het straks uit de map, en anders was het nergens meer (review 30 nov middag, punt 4). */
   const vertrekt = new Set(wachtrij.filter((h) => h.actie === 'vertrek' && doelVan(h) === b).map((h) => h.id));
   const ids = g && g.ok ? Array.from(g.model.items.keys()).filter((id) => model && model.items.has(id) && !vertrekt.has(id)) : [];
+  /* Naam intussen bezet (een nieuwe map met dezelfde naam): de kern zet hem terug als "Huis 2"; de ronde meldt dat. */
   handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record: Object.assign({ naam }, regel || {}) }].concat(ids.map((id) => ({ actie: 'weg', soort: 'item', b: '', id }))));
 }
 /* De handelingen voor een map die doen.json niet (meer) kent en waarvan deze telefoon geen kopie heeft: niet
@@ -3757,6 +3769,8 @@ function zwerversAfhandelen() {
   if (zoeken || door) planSync(0, true);
 }
 function meldResultaten(resultaten) {
+  /* Een teruggezette map waarvan de naam bij het versturen bezet bleek: met een nummer erachter (review punt 5). */
+  for (const r of resultaten) if (r.status === 'ok' && r.hernoemd && r.h && r.h.record) mapHernoemdMelden(r.h.id, r.h.record.naam, r.hernoemd);
   const later = resultaten.filter((r) => r.status === 'vervallen' && r.reden === 'later-gewijzigd').map((r) => naamVan(r.h));
   if (later.length) sluitMelding('m-later', ['Niet doorgevoerd, want intussen later nog gewijzigd: ', { vet: Array.from(new Set(later)).join(', ') }, '.']);
   const vervallen = resultaten.filter((r) => r.status === 'vervallen' && r.reden !== 'later-gewijzigd' && !r.zwerft && !r.verplaatsGemeld && r.h.actie !== 'vertrek' && r.h.actie !== 'ontvang').map((r) => naamVan(r.h));

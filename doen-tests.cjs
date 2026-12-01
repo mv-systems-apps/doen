@@ -612,6 +612,12 @@ controle('30 nov: kopie van een herhalende terugtikken haalt ook zijn regel in G
     for (const h of k.bouwTerugAfgerond(kop, m.items.get('k1111'), m.items.get('a1111'), m.gedaan)) k.pasToe(m, H(h));
     return gelijk([m.gedaan.size, m.items.has('k1111')].join('|'), '0|false');
   }));
+controle('1 dec: een map terugzetten waarvan de naam bezet is: terug met een nummer ("Huis 2", dan "Huis 3"); een item met een bezette naam vervalt nog steeds', () => bouwTest(
+  { mappen: { m1111: { naam: 'Huis' }, m2222: { naam: 'Huis 2' } }, items: { a1111: { naam: 'Bellen' } } }, (k, m) => {
+    const r1 = k.pasToe(m, H({ actie: 'terug', soort: 'map', id: 'm3333', record: { naam: 'Huis', kleur: 'groen' } }));
+    const r2 = k.pasToe(m, H({ actie: 'terug', soort: 'item', id: 'a2222', record: { naam: 'Bellen' } }));
+    return gelijk([r1.status, r1.hernoemd, m.mappen.get('m3333').naam, m.mappen.get('m3333').kleur, r2.status, r2.reden].join('|'), 'ok|Huis 3|Huis 3|groen|vervallen|naam-bezet');
+  }));
 controle('stap 8: oudere kopie terugtikken wordt een gewone open actie (van eraf); herhalende blijft', () => bouwTest(
   { items: { a1111: { naam: 'Gras', datum: '2026-02-15', herhaal: 'week', klaar: '2026-02-08T10:00' }, k1111: { naam: 'Gras', datum: '2026-02-01', klaar: '2026-02-01T10:00', van: 'a1111' } } }, (k, m) => {
     const kop = k.actieLijst(m).find((x) => x.id === 'k1111');

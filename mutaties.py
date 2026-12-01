@@ -3,6 +3,8 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
+  ("teruggezette map met bezette naam vervalt", "    if (h.soort !== 'map') return { status: 'vervallen', reden: 'naam-bezet' };", "    return { status: 'vervallen', reden: 'naam-bezet' };"),
+  ("teruggezette map: vrij nummer niet gezocht", "  for (let n = 2; ; n++) { const x = naam + ' ' + n; if (!zoekOpNaam(verz, x)) return x; }", "  return naam + ' 2';"),
   ("terugzetten: Gedaan blijft staan", "  if (!gedaan || !record.klaar) return [];", "  return [];"),
   ("terugzetten: naam niet vergeleken", "if (g.tijd === record.klaar && g.naam === record.naam) return", "if (g.tijd === record.klaar) return"),
   ("terugzetten: herhalende kopie houdt Gedaan", "    const hs = uitGedaan(record, gedaan);\n", "    const hs = [];\n"),

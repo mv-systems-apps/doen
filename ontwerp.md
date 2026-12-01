@@ -538,5 +538,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12m. **1 dec (versie 1352951-001), review punt 4:** Terugzetten met mijn wijzigingen (map elders verwijderd) haalt een
     item waarvoor op dit apparaat nog een verplaatsing uit die map wacht, niet uit Map?; zo staat het altijd ergens
     (de latere handeling, map verwijderen, wint van de eerdere verplaatsing).
+12n. **1 dec (versie 1352951-002), review punt 5:** een map terugzetten waarvan de naam intussen bezet is, gaat als één
+    geheel terug met een nummer ("Huis 2", "Huis 3"; in de kern, dus ook als het pas bij het versturen blijkt), met
+    een melding. Een item met een bezette naam vervalt nog steeds.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
