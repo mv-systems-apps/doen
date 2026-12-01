@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bMhDNrdOwvcDp6cNStY0ejCHrP7m3HMapY5kbE1Y3RA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uTPBR+arnyY2nPeK0j+hfEM/w6xmHkh23AjgVF5bGBI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -682,7 +682,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-039</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-03A</div>
   </section>
 </main>
 
@@ -5539,16 +5539,15 @@ function mapHier(soort) {
 }
 function mapVakTekenen() { if (cs.id) { cs.max = PER; tekenMapScherm(); } else tekenMappen(); }
 $('mapTekst').addEventListener('input', mapVakTekenen);
-/* Enter en + (1 dec): de bovenste keuze uit het lijstje boven de balk: in het mapscherm een lijst (bestaat hij al,
-   dan licht hij op), in een lijst een actie. */
+/* Enter (1 dec): meteen de standaard: in het mapscherm een lijst (bestaat hij al, dan licht hij op), in een lijst een
+   actie. De + toont de keuze (plusKeuze). */
 const mapPlusDoen = () => { if (cs.id) mapHier(cs.lijst ? 'actie' : 'lijst'); else mapToevoegen(); };
 $('mapTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); mapPlusDoen(); } });
-$('mapPlus').addEventListener('click', mapPlusDoen);
 for (const ev of ['pointerdown', 'mousedown']) $('mapPlus').addEventListener(ev, (e) => { if (cs.id && document.activeElement === $('mapTekst')) e.preventDefault(); });
-plusKeuze('mapTekst', () => (cs.id && modelVan(cs.id) ? (cs.lijst ? ['actie', 'notitie'] : ['lijst', 'actie', 'notitie']) : []), (nn, k) => {
+plusKeuze('mapTekst', 'mapPlus', () => (cs.id && modelVan(cs.id) ? (cs.lijst ? ['actie', 'notitie'] : ['lijst', 'actie', 'notitie']) : []), (nn, k) => {
   const m = modelVan(cs.id);
   return k === 'lijst' ? Array.from(m.lijsten.values()).some((l) => normNaam(l.naam) === nn) : Array.from(m.items.values()).some((x) => !isGedaan(x) && normNaam(x.naam) === nn);
-}, (k) => mapHier(k), /^[#/]/);
+}, (k) => mapHier(k), /^[#/]/, mapPlusDoen);
 /* Aanmaken (§4.6): eerst het bestand in OneDrive, dan de regel in doen.json (rondeBestanden zet een nieuw bestand
    voorop). Hier alvast een kopie met de map bovenaan, zodat de nieuwe map ook offline meteen werkt. */
 function mapToevoegen() {
@@ -6761,20 +6760,25 @@ document.addEventListener('scroll', (e) => {
 function alleNotities() {
   return acties.map((a) => a.notitie);
 }
-/* "+ [icoon] naam" boven de balk zolang de getypte naam nog niet precies bestaat: zo zie je wat je toevoegt
-   (Doen: het klembord). Een tik doet hetzelfde als + of Enter. Niet met # vooraan (dat is zoeken). */
-/* "+ [icoon] naam" boven de invoerbalk, één regel per soort die nog niet bestaat (wat() geeft de soorten). */
-function plusKeuze(vakId, wat, bestaat, voegToe, zoekteken) {
-  const vak = $(vakId);
-  const teken = () => {
+/* De + (1 dec, avond): typen is alleen zoeken; pas de + toont "+ [icoon] naam" boven de balk, één regel per soort die
+   nog niet bestaat (wat() geeft de soorten). Leeg veld: de cursor erin. Eén soort mogelijk: meteen toevoegen. Bestaat
+   de naam al als elke soort, of begint hij met een zoekteken: wat Enter doet (standaard). Nog eens + of verder typen:
+   dicht. Enter blijft de standaard meteen toevoegen. */
+function plusKeuze(vakId, knopId, wat, bestaat, voegToe, zoekteken, standaard) {
+  const vak = $(vakId), knop = $(knopId);
+  const open = () => !tagLijst.hidden && tagLijst.getAttribute('aria-label') === 'Toevoegen';
+  const dicht = () => { if (open()) tagLijst.hidden = true; };
+  knop.addEventListener('click', () => {
     const v = schoonTekst(vak.value);
-    const ks = document.activeElement === vak && v && !zoekteken.test(v) ? wat() : [];
-    if (!ks.length) return;
+    if (!v) { dicht(); vak.focus(); return; }
+    if (open()) { dicht(); return; }
+    const ks = zoekteken.test(v) ? [] : wat();
+    if (ks.length === 1) { voegToe(ks[0]); return; }
     const nn = normNaam(v);
     const nieuw = ks.filter((k) => !bestaat(nn, k));
-    /* Bestaat de naam al: weg met ons regeltje (alleen het onze: niet het taglijstje). */
-    if (!nieuw.length) { if (tagLijst.getAttribute('aria-label') === 'Toevoegen') tagLijst.hidden = true; return; }
+    if (!nieuw.length) { standaard(); return; }
     tagLijst.innerHTML = '';
+    tagLijst.setAttribute('role', 'listbox');
     tagLijst.setAttribute('aria-label', 'Toevoegen');
     for (const k of nieuw) {
       const b = document.createElement('button');
@@ -6787,10 +6791,10 @@ function plusKeuze(vakId, wat, bestaat, voegToe, zoekteken) {
       tagLijst.appendChild(b);
     }
     tagLijstTonen(vak, false);
-  };
-  vak.addEventListener('input', teken);
-  vak.addEventListener('focus', teken);
-  return teken;
+  });
+  vak.addEventListener('input', dicht);
+  /* Ernaast tikken: dicht (de knop zelf regelt het hierboven). */
+  document.addEventListener('pointerdown', (e) => { if (open() && !tagLijst.contains(e.target) && !knop.contains(e.target)) dicht(); }, true);
 }
 
 tagKeuze('doenTekst', () => acties.map((a) => a.notitie));
@@ -6802,12 +6806,11 @@ tagKeuze('mapTekst', () => {
 }, false, () => !/^\s*#/.test($('mapTekst').value) && tagLijst.getAttribute('aria-label') === 'Toevoegen'); // zonder #: het lijstje van + (plusKeuze) niet aanraken
 /* Na de tagkeuze (die het lijstje verbergt als er geen # staat). In Doen is alleen # zoeken. */
 /* Lijsten maak je in het mapscherm (29 nov), hier alleen acties en notities. */
-plusKeuze('doenTekst', () => ['actie', 'notitie'], (nn) => !!openOpNaam(nn), (k) => actieToevoegen(k), /^[#/@]/);
+plusKeuze('doenTekst', 'doenPlus', () => ['actie', 'notitie'], (nn) => !!openOpNaam(nn), (k) => actieToevoegen(k), /^[#/@]/, () => actieToevoegen());
 /* Na de tag- en de pluskeuze: bij @ de mappen en lijsten (1 dec). */
 $('doenTekst').addEventListener('input', atKeuze);
 $('doenTekst').addEventListener('focus', atKeuze);
 $('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); } });
-$('doenPlus').addEventListener('click', () => actieToevoegen());
 /* Acties achter elkaar invoeren: het toetsenbord blijft open na +. */
 for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev, (e) => { if (document.activeElement === $('doenTekst')) e.preventDefault(); });
 

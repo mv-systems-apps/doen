@@ -3,6 +3,9 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("plus: nog eens + sluit de keuze niet", "    if (open()) { dicht(); return; }\n    const ks = zoekteken", "    const ks = zoekteken"),
+ ("plus: leeg vak, geen cursor erin", "if (!v) { dicht(); vak.focus(); return; }", "if (!v) { dicht(); return; }"),
+ ("plus: verder typen sluit de keuze niet", "  vak.addEventListener('input', dicht);\n", ""),
  ("vastgezet: kopnaam weer alleen voor de schermlezer", "const t = document.createElement('span'); t.textContent = titel;", "const t = document.createElement('span'); t.className = 'vh'; t.textContent = titel;"),
  ("archief: filters doen niets", "if (logStand.filter === f) return; logStand.filter = f;", "if (logStand.filter === f) return;"),
  ("archief: filter blijft van vorige keer", "logStand.z = ''; logStand.filter = doen.filter || 'alles';", "logStand.z = '';"),
