@@ -3,6 +3,10 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
+  ("opruimen: niet naar Gedaan", "    if (archief && !model.gedaan.has(archiefId(r.id))) {", "    if (false) {"),
+  ("archief: tijd is nu in plaats van afgerond", "const v = { naam: r.naam, tijd: r.klaar, archief: '1' };", "const v = { naam: r.naam, tijd: r.klaar.slice(0, 11) + '00:00', archief: '1' };"),
+  ("archief: lijst niet mee", "  if (r.lijst) v.lijst = r.lijst;\n  return v;", "  return v;"),
+  ("archief: datum niet mee", "  if (r.datum) v.datum = r.datum;\n  if (her)", "  if (her)"),
   ("al afgevinkt: toch een kopie en Gedaan", "if (r && r.herhaal && r.datum !== h.voor) return { status: 'al', reden: 'al-gedaan' }; }", "}"),
   ("al afgevinkt: kopie na het doorschuiven (eigen kopie valt weg)", "  if (a.herhaal && kopieId) {\n", "  if (false) {\n"),
   ("teruggezette map met bezette naam vervalt", "    if (h.soort !== 'map') return { status: 'vervallen', reden: 'naam-bezet' };", "    return { status: 'vervallen', reden: 'naam-bezet' };"),

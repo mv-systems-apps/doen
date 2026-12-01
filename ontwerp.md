@@ -557,5 +557,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     verplaatsen) wordt gecorrigeerd met het gemeten klokverschil van dit apparaat (> 30 s). Nog niet gemeten: de
     handeling krijgt tuRuw; de ronde schrijft dan eerst één keer hetzelfde bestand terug om te meten (één keer per
     apparaat) en corrigeert. Aangetoond: met een klok die 5 minuten voorliep, werd een terugverplaatsing ongedaan.
+12t. **1 dec (versie 1352951-008), klapknop, filter en archief:** de klapknop wisselt weer tussen de standaard (alles
+    open, Afgerond dicht) en alles dicht (ook Afgerond); het icoon toont wat een tik doet; de sterstand is weg (oude
+    ster:-keuzes worden bij het lezen weggelaten). Afvinken zet niets meer in Gedaan. De knop bij Afgerond is een
+    archiefknop: wat in het actieve filter zichtbaar is, gaat naar Gedaan met datum, herhaling (van de herhalende bij
+    een kopie), notitie en lijst; met Ongedaan maken. Na de bewaartijd gaat afgerond ook naar Gedaan (instelling
+    "Afgerond naar Gedaan na"); staat Gedaan op 0, dan weg zoals vroeger. Afgerond en Gedaan volgen het filter, ook in
+    het aantal; een afgeronde kopie telt bij Herhalend; oude Gedaan-regels (zonder archief) alleen bij Alles. Het
+    Gedaan-scherm toont het filtericoon rechts in de kop en de notitie als tweede regel. Opnieuw maakt een nieuwe actie
+    met naam, notitie en lijst, zonder datum.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

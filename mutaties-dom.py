@@ -123,12 +123,24 @@ M = [
  ("compact: klasse niet gezet", "  document.body.classList.toggle('compact', compact);", ""),
  ("lijstveld zonder icoon", "  $('actieLijst').querySelector('.lijstplek').innerHTML = l ?", "  if (0) $('actieLijst').querySelector('.lijstplek').innerHTML = l ?"),
  ("notitieknoppen weg door het icoon", "  const veld = vak && vak.closest('.veld'), lab = veld && veld.querySelector(", "  const veld = vak && vak.parentElement, lab = veld && veld.querySelector("),
- ("half: geen filter op ster", "  if (half) rijen = rijen.filter(([x]) => x.ster);\n", ""),
- ("half: kop telt alleen de sterren", "o.tal !== undefined ? o.tal : totaal", "o.tal !== undefined ? o.tal : rijen.length"),
- ("klapknop: alles open in plaats van de sterstand", "else { doen.dicht.delete(x); doen.dicht.add('ster:' + x); }", "else { doen.dicht.delete(x); }"),
- ("blokOpen laat half staan", "function blokOpen(sleutel) { doen.dicht.delete(sleutel); doen.dicht.delete('ster:' + sleutel); }", "function blokOpen(sleutel) { doen.dicht.delete(sleutel); }"),
- ("half: tik op de kop klapt dicht", "    if (half) doen.dicht.delete('ster:' + sleutel);\n    else if", "    if"),
- ("half: pijl van een open blok", "const pijl = open && !half;", "const pijl = open;"),
+ ("klapknop: standaard zet Afgerond niet dicht", "else { for (const x of sleutels) doen.dicht.delete(x); doen.dicht.add('afgerond'); }", "else { for (const x of sleutels) doen.dicht.delete(x); }"),
+ ("klapknop: standaard negeert Afgerond", "(x === 'afgerond' ? doen.dicht.has(x) : !doen.dicht.has(x))", "(x === 'afgerond' || !doen.dicht.has(x))"),
+ ("klapknop: icoon toont de huidige stand", "k.innerHTML = standaard ? KLAP_IN : KLAP_UIT;", "k.innerHTML = standaard ? KLAP_UIT : KLAP_IN;"),
+ ("klapknop: eerste tik laat Afgerond open", "if (standaard) for (const x of sleutels) doen.dicht.add(x);", "if (standaard) { for (const x of sleutels) doen.dicht.add(x); doen.dicht.delete('afgerond'); }"),
+ ("oude ster:-sleutels blijven", " && x.indexOf('ster:') !== 0).slice(0, 500)", ").slice(0, 500)"),
+ ("archiveren: niet naar Gedaan", "    if (g) { hs.push(", "    if (false) { hs.push("),
+ ("archiveren: melding zegt verwijderd", "(gedaanBewaren(model) > 0 ? ' naar Gedaan.' : ' verwijderd.')", "' verwijderd.'"),
+ ("archiveren: notitie niet mee", "  if (r.notitie) v.notitie = r.notitie;\n", ""),
+ ("archiveren: herhaal van de herhalende niet mee", "const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');", "const her = r.herhaal || '';"),
+ ("handelLog: velden niet mee", "for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'archief']) if", "for (const k of []) if"),
+ ("Afgerond: kopie niet onder Herhalend", "a.herhaal || (a.van ? 'van' : '')", "a.herhaal"),
+ ("Gedaan: oude regel ook in een filter", "(g.archief === '1' && inDoenFilter(", "(inDoenFilter("),
+ ("Gedaan: kop telt alles", "String(gedaanZicht(verz).length)", "String(verz.size)"),
+ ("Gedaan: geen filtericoon", "  if (doen.filter && doen.filter !== 'alles') {\n    const f = doen.filter, ic", "  if (false) {\n    const f = doen.filter, ic"),
+ ("Gedaan: notitie niet als tweede regel", "if (x.notitie) { r.classList.add('metnotitie');", "if (false) { r.classList.add('metnotitie');"),
+ ("Opnieuw: zonder notitie", "x.notitie ? { notitie: x.notitie } : {}", "{}"),
+ ("bewaartijd: vraagt verwijderen", "(archief ? ' naar Gedaan?' : ' verwijderen?')", "' verwijderen?'"),
+ ("bewaartijd: rode knop", "archief ? { ja: 'Naar Gedaan', rood: false } : {}", "{}"),
  ("compact: knoppenregel blijft boven", "    if (kop) { kop.parentNode.appendChild(kop); kop.prepend($('wanneerNu')); }", "    if (kop) { kop.prepend($('wanneerNu')); }"),
  ("compact: datum onder de knoppen", "    $('wanneerSoort').before($('wanneerBlader'));\n", ""),
  ("compact: geen Eenmalig", " || (compact ? 'Eenmalig' : '');", ";"),
@@ -167,7 +179,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5z80,5z49,5m'
+DELEN = '5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

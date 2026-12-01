@@ -417,14 +417,20 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
 
   /* 5z11. Gedaan: afronden komt in Gedaan; een regel weggooien vraagt eerst. */
   if (deel('5z11 Gedaan: afronden komt in Gedaan; een regel weggooien vraagt eerst')) {
-    const odH = onedrive('actie;Afval;datum=2026-11-28;herhaal=week\nactie;Bellen\n');
+    const odH = onedrive('actie;Afval;datum=2026-11-28;herhaal=week\nactie;Bellen;notitie=Na tienen\n');
     const wH2 = await start(odH); await rust(800); const dH2 = wH2.document;
     dH2.getElementById('tab-doen').click(); await slaap(30);
     wH2.eval("doen.filter = 'alles'; tekenDoen()");
     const rondje = (n) => [...dH2.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes(n)).querySelector('.rondje');
     rondje('Afval').click(); rondje('Bellen').click(); await slaap(1700); await rust(2600);
+    const tA = R(odH.bestanden['doen.json'].tekst);
+    controle('afvinken: nog niet in Gedaan (1 dec), wel in Afgerond', !/^gedaan;/m.test(tA) && /Afgerond\s*2/.test(dH2.getElementById('afgerond').textContent), tA);
+    controle('Afgerond: archiefknop (geen prullenbak) met aria Afgerond naar Gedaan', dH2.getElementById('afgerondLegen').getAttribute('aria-label') === 'Afgerond naar Gedaan' && !dH2.querySelector('#afgerondLegen .prul'));
+    dH2.getElementById('afgerondLegen').click(); await slaap(30); await rust(2600);
     const tH = R(odH.bestanden['doen.json'].tekst);
-    controle('historie: afronden (ook herhalend) staat in het bestand, naam en tijd', (tH.match(/^gedaan;(Afval|Bellen);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/gm) || []).length === 2, tH);
+    controle('historie: archiefknop zet afgerond (ook herhalend) in Gedaan, met datum, herhaal en notitie; acties weg', (tH.match(/^gedaan;(Afval|Bellen);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/gm) || []).length === 2
+      && /^gedaan;Afval;.*herhaal=week/m.test(tH) && /^gedaan;Bellen;.*notitie=Na tienen/m.test(tH) && !/^actie;Bellen/m.test(tH) && !dH2.getElementById('afgerond')
+      && [...dH2.querySelectorAll('.melding')].some((m) => /2 acties naar Gedaan/.test(m.textContent)), tH);
     const kop = [...dH2.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Gedaan/.test(k.textContent));
     controle('historie: kop onderaan Doen met het aantal', !!kop && /2/.test(kop.textContent));
     kop.querySelector('button').click(); await slaap(50);
@@ -437,14 +443,12 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       && vH.querySelector('.bewerkknoppen').firstElementChild.classList.contains('prul') && vH.querySelector('.opnknop').getAttribute('aria-label') === 'Opnieuw' && vH.querySelector('#lzOpslaan').textContent === 'Opslaan', vH && vH.innerHTML.slice(0, 200));
     vH.querySelector('.bewerkknoppen .knop').click(); await slaap(30);
     const bellen = () => wH2.eval("acties.find((a) => a.naam === 'Bellen')");
-    controle('historie: Opnieuw zet de afgeronde actie weer open; de regel blijft; melding met Ongedaan maken', bellen().open && hs.querySelectorAll('.logrij').length === 2 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer open/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)));
+    controle('historie: Opnieuw na archiveren: nieuwe actie met de notitie, zonder datum; de regel blijft; melding met Ongedaan maken', !!bellen() && bellen().open && bellen().datum === '' && wH2.eval("hm().items.get(acties.find((a) => a.naam === 'Bellen').id).notitie") === 'Na tienen'
+      && hs.querySelectorAll('.logrij').length === 2 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer open/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)));
     [...[...dH2.querySelectorAll('.melding')].find((m) => /staat weer open/.test(m.textContent)).querySelectorAll('button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await slaap(30);
-    controle('historie: Ongedaan maken: weer afgerond', !bellen().open);
+    controle('historie: Ongedaan maken: nieuwe actie weer weg', !bellen());
     wH2.eval("logOpnieuw('gedaan', Array.from(model.gedaan.values()).find((x) => x.naam === 'Afval').id)"); await slaap(20);
     controle('historie: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen', /Afval staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || ''));
-    wH2.eval("handelen([{ actie: 'weg', soort: 'item', id: acties.find((a) => a.naam === 'Bellen').id }])"); await slaap(20);
-    wH2.eval("logOpnieuw('gedaan', Array.from(model.gedaan.values()).find((x) => x.naam === 'Bellen').id)"); await slaap(20);
-    controle('historie: Opnieuw bij een verdwenen actie: een nieuwe, zonder datum', !!bellen() && bellen().open && bellen().datum === '');
     [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await slaap(20);
     dH2.querySelector('#keuze .bewerkknoppen .prul').click(); await rust(2600);
     controle('historie: prullenbak: regel weg bij allebei, met Ongedaan maken', !/^gedaan;Bellen/m.test(R(odH.bestanden['doen.json'].tekst)) && /^gedaan;Afval/m.test(R(odH.bestanden['doen.json'].tekst)) && hs.querySelectorAll('.logrij').length === 1 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen verwijderd/.test(m.textContent)));
@@ -758,7 +762,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     await wN2.eval("handelen([{ actie: 'gedaan', soort: 'gedaan', id: 'houd1', naam: 'Oud', tijd: '" + datumTekstT(-60) + "T10:00' }, { actie: 'nieuw', soort: 'item', id: 'aoud1', velden: { naam: 'Oud', klaar: '" + datumTekstT(-60) + "T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'anie1', velden: { naam: 'Nieuw', klaar: '" + datumTekstT(-2) + "T10:00' } }])");
     await wN2.eval("bewarenZetten('afgerond', '3m', '1m')");
     const namenN = () => wN2.eval("Array.from(model.items.values()).map((x) => x.naam).join() + '|' + Array.from(model.gedaan.values()).map((x) => x.naam).join()");
-    controle('korter bewaren: afgeronde acties meteen opgeruimd op de telefoon, ook zonder sync; Gedaan blijft', namenN() === 'Nieuw|Oud', namenN());
+    controle('korter bewaren: afgeronde acties meteen naar Gedaan op de telefoon (1 dec), ook zonder sync; Gedaan blijft', namenN() === 'Nieuw|Oud,Oud' && wN2.eval("model.gedaan.has('gaoud1') && model.gedaan.get('gaoud1').archief === '1'"), namenN());
     /* Bezig: een knop die even duurt, laat meteen zien dat hij werkt en kan niet dubbel. */
     wN2.eval("herlaadMetWachtendeWorker = () => {}; melding('m-versie', 'Nieuwe versie beschikbaar.', [{ tekst: 'Herladen', klasse: 'warn', actie: herlaadVoorUpdate }])");
     wN2.document.querySelector('#m-versie .knop').click(); await slaap(30);
@@ -1381,7 +1385,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
     controle('notitie: blaadje in plaats van rondje, in Zonder lijst; + = actie', !!rij('Maten schuur') && !!rij('Maten schuur').querySelector('.blaadje') && !rij('Maten schuur').querySelector('.rondje') && !!rij('Gras maaien').querySelector('.rondje')
       && !!d.querySelector('[data-blok="lijst:"] .actierij[data-id="' + rij('Maten schuur').dataset.id + '"]'), blokken());
-    controle('alles klappen: in de standaardstand het icoon voor de sterstand (pijlen uit elkaar; 30 nov avond)', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alleen sterren tonen' && !!d.querySelector('#allesKlappen path[d="M7 9l5-5 5 5M7 15l5 5 5-5"]'));
+    controle('alles klappen: in de standaardstand het icoon voor alles dicht (pijlen naar elkaar toe; 1 dec)', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles dichtklappen' && !!d.querySelector('#allesKlappen path[d="M7 4l5 5 5-5M7 20l5-5 5 5"]'));
     controle('alles klappen: op de eerste kop, alleen daar', d.querySelectorAll('#allesKlappen').length === 1 && !!d.querySelector('#doenLijst .blok:first-of-type .kopbalk #allesKlappen'), [...d.querySelectorAll('#doenLijst > *')].map((x) => x.tagName + '.' + x.className + (x.querySelector('#allesKlappen') ? '*' : '')).join());
     rij('Maten schuur').querySelector('.blaadje').click(); await slaap(20);
     controle('tik op het blaadje: leesvenster', !!d.getElementById('keuze') && /Maten schuur/.test(d.getElementById('keuze').getAttribute('aria-label')));
@@ -1435,20 +1439,23 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('per 50: Toon meer (nog n)', zl.querySelectorAll('.actierij').length === 50 && /Toon meer \(nog \d+\)/.test(zl.querySelector('.meerb').textContent), zl.querySelectorAll('.actierij').length + '');
     w.eval("const m = hm(); pasToe(m, { actie: 'zet', soort: 'item', id: 'x1003', veld: 'ster', oud: '', nieuw: '1' }); afgeleid(); tekenDoen()"); await slaap(30);
     const zicht = () => [...d.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.textContent).join();
+    w.eval("actieAfronden(acties.find((a) => a.naam === 'Ding 101'))"); await slaap(1700);
+    const afDicht = () => w.eval("doen.dicht.has('afgerond')");
+    w.eval("doen.dicht = new Set(['afgerond']); tekenDoen()"); await slaap(20);
+    controle('standaard: Afgerond dicht, de rest open', afDicht() && !!d.querySelector('[data-blok="lijst:"] .actierij'), w.eval("JSON.stringify([...doen.dicht])") + ' ' + !!d.getElementById('afgerond'));
     d.getElementById('allesKlappen').click(); await slaap(20);
-    const pijlDicht = (sl) => { const k = d.querySelector('[data-blok="' + sl + '"] .klappijl'); return !!k && k.getAttribute('aria-expanded') === 'false'; };
-    controle('klapknop: de sterstand: alleen de regels met een ster; de kop houdt het totaal en het pijltje van een dicht blok', zicht() === 'Ding 103' && /^61|^\d+$/.test(d.querySelector('[data-blok="lijst:"] .tal').textContent) && +d.querySelector('[data-blok="lijst:"] .tal').textContent > 1 && pijlDicht('lijst:'), zicht());
-    controle('daarna het icoon voor alles dicht (pijlen naar elkaar toe)', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles dichtklappen' && !!d.querySelector('#allesKlappen path[d="M7 4l5 5 5-5M7 20l5-5 5 5"]'));
+    controle('klapknop, eerste tik: alles dicht, ook Afgerond; geen halve stand (1 dec)', !d.querySelector('#doenLijst .actierij') && afDicht() && !w.eval("[...doen.dicht].some((k) => k.startsWith('ster:'))")
+      && d.getElementById('allesKlappen').getAttribute('aria-label') === 'Standaard openklappen' && !!d.querySelector('#allesKlappen path[d="M7 9l5-5 5 5M7 15l5 5 5-5"]'), w.eval("JSON.stringify([...doen.dicht])") + ' ' + d.querySelectorAll('#doenLijst .actierij').length);
     d.getElementById('allesKlappen').click(); await slaap(20);
-    controle('klapknop: alles dicht', !d.querySelector('#doenLijst .actierij') && d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alleen sterren tonen');
+    controle('klapknop, tweede tik: alles open behalve Afgerond; icoon weer alles dicht', !!d.querySelector('[data-blok="lijst:"] .actierij') && afDicht() && !d.querySelector('#afgerond .actierij') && d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles dichtklappen');
+    d.querySelector('#afgerond .kopbalk .klappijl').click(); await slaap(20);
+    controle('Afgerond met de hand open: geen standaardstand meer, de knop zet terug naar standaard', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Standaard openklappen');
     d.getElementById('allesKlappen').click(); await slaap(20);
-    d.querySelector('[data-blok="lijst:"] .kopbalk').click(); await slaap(20);
-    controle('sterstand, tik op de kop: dat blok helemaal open (andere blijven half)', d.querySelectorAll('[data-blok="lijst:"] .actierij').length > 1);
-    w.eval("doen.dicht.add('ster:lijst:'); tekenDoen()"); await slaap(20);
-    { const v = d.getElementById('doenTekst'); v.value = 'Aaa zonder ster'; v.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(30); }
-    controle('sterstand: iets nieuws (zonder ster) is toch te zien: dat blok gaat helemaal open', /Aaa zonder ster/.test(zicht()) && !w.eval("doen.dicht.has('ster:lijst:')"), zicht().slice(-80) + ' | ' + w.eval("JSON.stringify([...doen.dicht])") + ' | ' + w.eval("JSON.stringify(acties.filter((a) => /zonder ster/.test(a.naam)).map((a) => [a.lijst, a.b]))"));
-    w.eval("blokOpen('afgerond'); for (const k of [...doen.dicht]) if (k.startsWith('ster:')) doen.dicht.delete(k); doen.dicht.add('afgerond'); tekenDoen()"); await slaap(20);
-    controle('klapknop: terug naar de standaard kan (alles open)', !!d.querySelector('#doenLijst .actierij'));
+    controle('klapknop: terug naar de standaard (Afgerond weer dicht)', afDicht() && !!d.querySelector('#doenLijst .actierij'));
+    w.eval("doen.dicht.add('ster:lijst:'); keuzeBewaren('doenDicht')"); await slaap(50);
+    w.eval("KEUZES.doenDicht.lees(['ster:lijst:', 'afgerond'])");
+    controle('oude ster:-sleutels worden bij het lezen weggelaten', w.eval("JSON.stringify([...doen.dicht])") === '["afgerond"]', w.eval("JSON.stringify([...doen.dicht])"));
+    w.eval("tekenDoen()"); await slaap(20);
     w.eval('mapBewerken(gekozen)'); await slaap(20);
     d.getElementById('mapNaam').value = '#Huis'; d.getElementById('mapOpslaan').click(); await slaap(20);
     controle('map bewerken: een foute naam geeft een fout in het paneel (stap 7 liep hier vast)', !!d.querySelector('#keuze #m-paneelfout') && !!d.getElementById('keuze'));
@@ -2355,17 +2362,26 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     d.querySelector('#mapScherm .terug').click(); await slaap(30);
     controle('terug uit het mapscherm: Mappen', !d.getElementById('scherm-mappen').hidden && d.getElementById('mapScherm').hidden);
   }
-  if (deel('5z9g terugzetten uit Afgerond: ook weg uit Gedaan')) {
+  if (deel('5z9g terugzetten uit Afgerond (Gedaan pas bij archiveren, 1 dec)')) {
     const od = onedrive('actie;Bellen\nactie;Mailen\n');
     const w = await start(od); await rust(1500); const d = w.document;
     const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
     for (const n of ['Bellen', 'Mailen']) { rij(n).querySelector('.rondje').click(); await slaap(1700); }
-    controle('twee keer afgevinkt: twee regels in Gedaan', w.eval('model.gedaan.size') === 2);
+    controle('twee keer afgevinkt: nog niets in Gedaan (pas bij archiveren, 1 dec)', w.eval('model.gedaan.size') === 0);
     w.eval("doen.dicht.delete('afgerond'); tekenDoen()"); await slaap(20);
     d.querySelector('#afgerond .actierij[data-id="' + w.eval("acties.find((a) => a.naam === 'Bellen').id") + '"] .rondje').click(); await slaap(30);
-    controle('tik in Afgerond: Bellen weer open en weg uit Gedaan', w.eval("acties.find((a) => a.naam === 'Bellen').open") && w.eval("[...model.gedaan.values()].map((g) => g.naam).join()") === 'Mailen');
+    controle('tik in Afgerond: Bellen weer open; Gedaan leeg', w.eval("acties.find((a) => a.naam === 'Bellen').open") && w.eval('model.gedaan.size') === 0);
     const v = d.getElementById('doenTekst'); v.value = 'Mailen'; v.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(30);
-    controle('opnieuw intypen: een open Mailen, Gedaan blijft (hij was wel gedaan)', w.eval("acties.some((a) => a.naam === 'Mailen' && a.open)") && w.eval('model.gedaan.size') === 1);
+    controle('opnieuw intypen: een open Mailen', w.eval("acties.some((a) => a.naam === 'Mailen' && a.open)"));
+    w.close();
+    /* Een regel in Gedaan van vóór 1 dec (toen kwam afvinken meteen in Gedaan): terugzetten haalt hem weg. */
+    const t = new Date(Date.now() - 864e5).toISOString().slice(0, 16);
+    const od2 = onedrive('actie;Schuur;klaar=' + t + '\ngedaan;Schuur;tijd=' + t + '\n');
+    const w2 = await start(od2); await rust(1500); const d2 = w2.document;
+    w2.eval("doen.filter = 'alles'; doen.dicht.delete('afgerond'); tekenDoen()"); await slaap(20);
+    d2.querySelector('#afgerond .actierij .rondje').click(); await slaap(30);
+    controle('oude Gedaan-regel (van vóór 1 dec): terugzetten uit Afgerond haalt hem weg', w2.eval("acties.find((a) => a.naam === 'Schuur').open") && w2.eval('model.gedaan.size') === 0, w2.eval('model.gedaan.size') + '');
+    w2.close();
   }
   if (deel('5z9c compacte modus en iconen in de velden')) {
     const od = onedrive('actie;Los\n');
@@ -2565,7 +2581,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     L.eval('planSync(0,true)'); await rust(3000);
     const tekst = R(od.bestanden['doen.json'].tekst);
     const kopie = tekst.split('\n').filter((x) => /^actie;Filter vervangen;.*van=/.test(x)).length, gedaan = tekst.split('\n').filter((x) => /^gedaan;Filter vervangen/.test(x)).length;
-    controle('één kopie in Afgerond en één regel in Gedaan; de datum één keer door', kopie === 1 && gedaan === 1 && L.eval("acties.filter((a) => !a.open).length") === 1, kopie + ' ' + gedaan);
+    controle('één kopie in Afgerond, nog niets in Gedaan (1 dec); de datum één keer door', kopie === 1 && gedaan === 0 && L.eval("acties.filter((a) => !a.open).length") === 1, kopie + ' ' + gedaan);
     controle('in het logboek van het tweede apparaat: al afgevinkt', /al afgevinkt op een ander apparaat/.test(JSON.stringify(await T.eval("kvGet('logboek')"))));
   }
   if (deel('5zA9 wachten op een ronde die ná het verzoek begint (review 30 nov middag, punt 9)')) {
@@ -2611,6 +2627,57 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
 
       L.close(); T.close(); vensters.length = 0;
     }
+  }
+  if (deel('5zAB Afgerond en Gedaan volgen het filter; archiveren alleen wat zichtbaar is (1 dec)')) {
+    const n = new Date(), vd = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+    const od = onedrive('actie;Bellen;datum=' + vd + '\nactie;Schuur\nactie;Afval;datum=' + vd + ';herhaal=week\ngedaan;Oud;tijd=2026-11-01T10:00\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("doen.filter = 'alles'; tekenDoen()");
+    for (const nm of ['Bellen', 'Schuur', 'Afval']) w.eval("actieAfronden(acties.find((a) => a.naam === '" + nm + "' && a.open))");
+    await slaap(1700); await rust(2000);
+    const afTal = () => (d.querySelector('#afgerond .tal') || {}).textContent;
+    const gdKop = () => [...d.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Gedaan/.test(k.textContent));
+    const gdTal = () => gdKop() && gdKop().querySelector('.waarde').textContent;
+    controle('Alles: Afgerond 3, Gedaan 1 (de oude regel)', afTal() === '3' && gdTal() === '1', afTal() + ' ' + gdTal());
+    w.eval("doen.filter = 'herhaal'; tekenDoen()"); await slaap(20);
+    controle('Herhalend: Afgerond toont de afgeronde kopie van de herhalende (1); Gedaan 0 (oude regel alleen bij Alles)', afTal() === '1' && gdTal() === '0', afTal() + ' ' + gdTal());
+    d.getElementById('afgerondLegen').click(); await slaap(30); await rust(2600);
+    const t = R(od.bestanden['doen.json'].tekst);
+    controle('archiveren in Herhalend: alleen de kopie van Afval naar Gedaan; Bellen en Schuur blijven afgerond', (t.match(/^gedaan;Afval;/gm) || []).length === 1 && !/^gedaan;(Bellen|Schuur)/m.test(t) && /^actie;Bellen;/m.test(t) && /^actie;Schuur;/m.test(t), t);
+    controle('Herhalend: Gedaan telt nu 1', gdTal() === '1', gdTal());
+    gdKop().querySelector('button').click(); await slaap(50);
+    const hs = d.getElementById('gedaanScherm');
+    controle('Gedaan-scherm in Herhalend: alleen Afval, met het filtericoon rechts in de kop', [...hs.querySelectorAll('.logrij')].map((r) => r.querySelector('.nm, .naam') ? '' : r.textContent).join('|').indexOf('Oud') === -1
+      && hs.querySelectorAll('.logrij').length === 1 && !!hs.querySelector('.wdkop .logfilter') && hs.querySelector('.wdkop .logfilter').getAttribute('aria-label') === 'filter ' + w.eval('DOEN_LANG.herhaal'), hs.innerHTML.slice(0, 300));
+    hs.querySelector('.terug').click(); await slaap(30);
+    w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    w.eval("doen.filter = 'ooit'; tekenDoen()"); await slaap(20);
+    controle('Ooit: de oude regel (zonder datum, niet gearchiveerd) telt niet in Gedaan', gdTal() === '0', gdTal());
+    w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    controle('Alles: Afgerond 2, Gedaan 2', afTal() === '2' && gdTal() === '2', afTal() + ' ' + gdTal());
+    gdKop().querySelector('button').click(); await slaap(50);
+    controle('Gedaan-scherm bij Alles: beide regels, zonder filtericoon', hs.querySelectorAll('.logrij').length === 2 && !hs.querySelector('.wdkop .logfilter'));
+    hs.querySelector('.terug').click(); await slaap(30);
+    w.close();
+  }
+  if (deel('5zAC bewaartijd Afgerond: naar Gedaan (1 dec)')) {
+    const od = onedrive('actie;Kast;klaar=2026-10-01T10:00;notitie=Zolder\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    controle('instelling heet Afgerond naar Gedaan na', d.getElementById('afgerondLabel').textContent === 'Afgerond naar Gedaan na');
+    d.getElementById('afgerondBewaren').click(); await slaap(20);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /1 maand/.test(b.textContent)).click(); await slaap(30);
+    const k = d.getElementById('keuze');
+    controle('korter: vraagt "naar Gedaan?" met knop Naar Gedaan (niet rood)', !!k && /1 afgeronde actie naar Gedaan\?/.test(k.textContent) && !!k.querySelector('.knop:not(.rood)') && [...k.querySelectorAll('.knop')].some((b) => b.textContent === 'Naar Gedaan' && !b.classList.contains('rood')), k && k.textContent);
+    [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Naar Gedaan').click(); await slaap(50); await rust(2600);
+    const t = R(od.bestanden['doen.json'].tekst);
+    controle('daarna: Kast in Gedaan met notitie, de actie weg; Los blijft', /^gedaan;Kast;.*notitie=Zolder/m.test(t) && !/^actie;Kast/m.test(t) && /^actie;Los/m.test(t), t);
+    d.getElementById('tab-doen').click(); await slaap(30);
+    [...d.querySelectorAll('#doenLijst .naaraankopen')].find((x) => /Gedaan/.test(x.textContent)).querySelector('button').click(); await slaap(50);
+    const rij = d.querySelector('#gedaanScherm .logrij');
+    controle('Gedaan: de notitie als tweede regel', !!rij && rij.classList.contains('metnotitie') && /Zolder/.test(rij.textContent), rij && rij.outerHTML.slice(0, 200));
+    w.close();
   }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');

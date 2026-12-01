@@ -139,7 +139,7 @@ async def main():
         doen_r = await pg.evaluate("() => doen.vertrekt.has('vg001')")
         await pg.wait_for_timeout(1800)
         panY = await pg.evaluate("() => getComputedStyle(document.querySelector('#doenLijst .actierij')).touchAction")
-        await pg.evaluate("() => { logOpenen('gedaan'); }"); await pg.wait_for_timeout(300)
+        await pg.evaluate("() => { afgerondLegen(acties.filter((a) => a.id === 'vg001' && !a.open)); logOpenen('gedaan'); }"); await pg.wait_for_timeout(300)  # Gedaan pas na archiveren (1 dec)
         await pg.evaluate("() => { const r = [...document.querySelectorAll('#gedaanScherm .logrij')].find((x) => /Veegactie/.test(x.textContent)); r.id = 'hveeg'; window.__hid = r.dataset.id; }")
         await veeg('#hveeg', -200)
         weg = await pg.evaluate("() => !model.gedaan.has(window.__hid) && [...document.querySelectorAll('.melding')].some((m) => /Veegactie/.test(m.textContent) && /Ongedaan maken/.test(m.textContent))")
@@ -274,11 +274,12 @@ async def main():
           const f = $('doenFilters').getBoundingClientRect(), l = $('doenLijst'); const k = [...l.children].map((e) => e.getBoundingClientRect());
           return Math.round(k[0].top - f.bottom) + '|' + (k.length > 1 ? Math.round(k[1].top - k[0].bottom) : 12); }''')
         check('onder de filters 12 px, gelijk aan tussen de blokken', r == '12|12', r)
-        # Afgerond leegmaken (29 nov): prullenbak in leisteen op een knop als de inklapknop.
+        # Afgerond naar Gedaan (1 dec; eerder prullenbak, 29 nov): archiefknop in leisteen op een knop als de inklapknop.
+        await pg.evaluate("() => { handelen([{ actie: 'nieuw', soort: 'item', id: 'ar001', velden: { naam: 'Archiefactie', klaar: tijdstipTekst(new Date()) } }]); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); }"); await pg.wait_for_timeout(150)
         r = await pg.evaluate('''() => { const k = $('afgerondLegen'); if (!k) return 'geen knop'; const r = k.getBoundingClientRect(), c = getComputedStyle(k);
           const a = $('allesKlappen'); const ca = a ? getComputedStyle(a).backgroundColor : c.backgroundColor;
           return Math.round(r.width) + 'x' + Math.round(r.height) + '|' + (c.backgroundColor === ca && c.backgroundColor !== 'rgba(0, 0, 0, 0)') + '|' + k.querySelector('svg').getAttribute('stroke'); }''')
-        check('afgerond leegmaken: 36x36 knop als de inklapknop, prullenbak leisteen', r == '36x36|true|#334E68', r)
+        check('Afgerond naar Gedaan: 36x36 knop als de inklapknop, archiefknop leisteen', r == '36x36|true|#334E68', r)
         # Koppen (30 nov, zoals thuis 1352909-00C): pijl tot icoon hooguit 8 px; een lange naam houdt de kop 60 px hoog;
         # open via icoon en naam, ook na opnieuw tekenen.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));

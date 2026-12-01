@@ -784,13 +784,22 @@ controle('Gedaan tegelijk gewijzigd: de echt laatste wijziging (wereldtijd) wint
 });
 
 /* ---------- opruimen ---------- */
-controle('afgeronde acties gaan weg na de ingestelde tijd (standaard 3 maanden); Gedaan niet op tijd (wel op aantal)', () => {
+controle('afgeronde acties gaan na de ingestelde tijd (standaard 3 maanden) naar Gedaan (1 dec); Gedaan niet op tijd (wel op aantal)', () => {
   const r = K.synchroniseer(B({ gedaan: { h0001: { naam: 'Afval', tijd: '2026-11-20T08:00' }, h0002: { naam: 'Bellen', tijd: '2025-07-01T10:00' } },
     items: { a1111: { naam: 'Pakket', klaar: '2026-11-10T10:00' }, a2222: { naam: 'Oud', klaar: '2026-07-01T10:00' } } }), [], NU);
   const kort = K.synchroniseer(B({ instellingen: { afgerond: { bewaren: '1w' } }, gedaan: { h0001: { naam: 'Afval', tijd: '2026-11-20T08:00' }, h0003: { naam: 'Fiets', tijd: '2026-11-10T10:00' } },
     items: { a1111: { naam: 'Pakket', klaar: '2026-11-10T10:00' }, a3333: { naam: 'Nieuw', klaar: '2026-11-20T10:00' }, a4444: { naam: 'Afval', herhaal: 'week', datum: '2026-11-28', klaar: '2026-01-01T10:00' } } }), [], NU);
   const d = JSON.parse(r.tekst), k = JSON.parse(kort.tekst);
-  return gelijk([Object.keys(d.gedaan).join(), Object.keys(d.items).join(), Object.keys(k.gedaan).join(), Object.keys(k.items).join()].join('|'), 'h0001,h0002|a1111|h0001,h0003|a4444,a3333');
+  return gelijk([Object.keys(d.gedaan).join(), Object.keys(d.items).join(), Object.keys(k.gedaan).join(), Object.keys(k.items).join()].join('|'), 'h0001,ga2222,h0002|a1111|h0001,ga1111,h0003|a4444,a3333');
+});
+controle('opruimen naar Gedaan: naam, tijd = afgerond, datum, herhaal (ook van de herhalende), notitie, lijst; Gedaan uit (0): gewoon weg', () => {
+  const b = (gd) => B(Object.assign({ map: { id: 'k1111', naam: 'Huis' }, lijsten: [{ id: 'l0001', naam: 'Tuin' }],
+    items: { her01: { naam: 'Gras', herhaal: 'week', datum: '2026-11-28', klaar: '2026-11-20T10:00' }, kop01: { naam: 'Gras', van: 'her01', datum: '2026-07-01', klaar: '2026-07-02T09:00' },
+      oud01: { naam: 'Schuur', klaar: '2026-07-01T10:00', notitie: 'Sleutel', lijst: 'l0001', datum: '2026-06-30' } } }, gd));
+  const d = JSON.parse(K.synchroniseer(b({}), [], NU).tekst), uit = JSON.parse(K.synchroniseer(b({ instellingen: { gedaan: { bewaren: '0' } } }), [], NU).tekst);
+  const g = d.gedaan || {}, s = g.goud01 || {}, k = g.gkop01 || {};
+  return gelijk([s.naam, s.tijd, s.datum, s.notitie, s.lijst, s.archief, k.herhaal, k.datum, Object.keys(d.items).join(), Object.keys(uit.gedaan || {}).length, Object.keys(uit.items).join()].join('|'),
+    'Schuur|2026-07-01T10:00|2026-06-30|Sleutel|l0001|1|week|2026-07-01|her01|0|her01');
 });
 const OUD = () => B({ items: { oud01: { naam: 'Oud', klaar: '2026-07-01T10:00' }, nie01: { naam: 'Nieuw', klaar: '2026-11-20T10:00' } } });
 controle('opruimen: niet op de dag van een teruggezette backup (B5)', () => {
