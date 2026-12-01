@@ -2565,6 +2565,21 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('één kopie in Afgerond en één regel in Gedaan; de datum één keer door', kopie === 1 && gedaan === 1 && L.eval("acties.filter((a) => !a.open).length") === 1, kopie + ' ' + gedaan);
     controle('in het logboek van het tweede apparaat: al afgevinkt', /al afgevinkt op een ander apparaat/.test(JSON.stringify(await T.eval("kvGet('logboek')"))));
   }
+  if (deel('5zA9 wachten op een ronde die ná het verzoek begint (review 30 nov middag, punt 9)')) {
+    const od = onedrive('actie;Los\n');
+    const echt = od.fetch; let traag = false;
+    const lezen = []; // wanneer doen.json gelezen werd (bij het begin van het verzoek)
+    od.fetch = async (u, i) => { if (/approot:\/doen\.json|items\/id-doen\.json/.test(u) && !(i && i.method)) { lezen.push(Date.now()); if (traag) await new Promise((r) => setTimeout(r, 1500)); } return echt(u, i); };
+    const w = await start(od); await rust(2000);
+    traag = true;
+    w.eval('planSync(0, true)'); await slaap(400);
+    const bezig = w.eval('sync.bezig');
+    const t0 = Date.now();
+    const klaar = await w.eval('wachtOpRonde(15000)');
+    traag = false;
+    const erna = lezen.filter((t) => t > t0);
+    controle('liep er al een ronde: wachten tot een nieuwe ronde (die doen.json opnieuw leest) klaar is', bezig && klaar && erna.length >= 1, (bezig ? 'bezig ' : '') + erna.length);
+  }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500); const d = w.document;

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-x4H9Rj0ll2IckWoPRX9BoidkfWah1GyJB5bHe/rAjF4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-suT2v+F9fpAGGfOOczFQih9etZhj1UbtSTkq1BKZNfk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -613,7 +613,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-006</div>
   </section>
 </main>
 
@@ -2859,7 +2859,7 @@ let compact = false;         // compacte modus (30 nov, per apparaat): zie de CS
 let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
 let actieveLijsten = {};   // per map de actieve lijst (KEUZES.actieveLijst)
 let gekoppeld = false;
-const sync = { nieuwsteDag: '', zwervers: [], zwerverZoek: [], zoek: new Set(), centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
+const sync = { nieuwsteDag: '', gestart: 0, afgerond: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
 
 /* Een nieuwe id, uniek over alle bestanden die deze telefoon kent (een item kan later verhuizen). */
 function nieuweId() {
@@ -3462,6 +3462,7 @@ async function syncRonde() {
   try { if (await wachtrijVerversen()) { bouwModel(); tekenAlles(); } } catch (e) { /* dan de eigen wachtrij */ }
   const vorigeFout = sync.fout;
   sync.bezig = true; sync.fout = ''; sync.offline = false; tekenWolk();
+  const dezeRonde = ++sync.gestart;
   const verstuurd = new Set(), veranderd = new Set();
   let alleZelfde = true, fout = '';
   try {
@@ -3497,6 +3498,7 @@ async function syncRonde() {
   } finally {
     sync.bezig = false;
     sync.rondes++;
+    sync.afgerond = dezeRonde;
     tekenWolk();
     if (sync.opnieuw) { sync.opnieuw = false; planSync(SYNC_PAUZE); }
     else if (nuVerstuurbaar(wachtrij) && !sync.offline && !sync.fout) planSync(SYNC_PAUZE);
@@ -6865,12 +6867,14 @@ async function lokaalSchrijf(backupMap, naam, tekst) {
 /* In de tik op de knop (Instellingen of de melding): toestemming vragen mag alleen dan. */
 /* Alle bestanden voor een lokale backup (stap 12, §6): online eerst een ronde die elke map controleert (eTag) en
    ontbrekende ophaalt; daarna precies de tekst zoals in OneDrive (de kopieën). Offline: wat er is. */
+/* Wachten op een ronde die pas ná dit verzoek begon (review 30 nov middag, punt 9): een ronde die al liep, heeft wat
+   nu gevraagd wordt (sync.zoek, sync.halen) misschien niet meegenomen. */
 async function wachtOpRonde(maxMs) {
-  const start = sync.rondes;
+  const na = sync.gestart;
   planSync(0, true);
   for (let t = 0; t < maxMs; t += 200) {
     await new Promise((r) => setTimeout(r, 200));
-    if (sync.rondes > start && !sync.bezig) return true;
+    if (sync.afgerond > na) return true;
   }
   return false;
 }
