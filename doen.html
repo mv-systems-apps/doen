@@ -333,7 +333,8 @@
   .item .naam{display:block;font-size:20px;line-height:1.25;overflow-wrap:anywhere;padding:4px 0}
   /* Tags in een notitie: gewone tekst, niet vet. */
   .notitie .tag{font-weight:400}
-  .pijl{width:.7em;height:.7em;vertical-align:-.05em;margin:0 .06em;flex-shrink:0}
+  /* 1 dec: aan beide kanten ongeveer 3 px (erachter staat een spatie, vandaar rechts negatief). */
+  .pijl{width:.7em;height:.7em;vertical-align:-.05em;margin:0 -.1em 0 .15em;flex-shrink:0}
   .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .notitie .tag.tik{cursor:pointer;padding:6px 0;margin:-6px 0}
   .notitie .ntekst,.notitie .ntags,.notitie .nlink{display:block}
@@ -664,7 +665,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-02C</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-02D</div>
   </section>
 </main>
 

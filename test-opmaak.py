@@ -288,6 +288,12 @@ async def main():
           const meet = () => { const r = document.querySelector('#doenLijst .actierij[data-id="iv001"]'); const d = r.querySelector('.metlijst .wanneer').getBoundingClientRect(), l = r.querySelector('.metlijst .lijstlabel').getBoundingClientRect(); return (l.top >= d.bottom - 1 ? 'onder' : Math.abs(l.top - d.top) < 6 && l.left > d.right ? 'achter' : 'anders'); };
           const tel = meet(); laptop = true; laptopToepassen(); tekenDoen(); await w(); const lap = meet(); laptop = false; laptopToepassen(); gekozen = oud; afgeleid(); tekenDoen(); return tel + '|' + lap; }''')
         check('Vastgezet: lijstnaam op de telefoon onder de datum, op de laptop erachter (1 dec)', r == 'onder|achter', r)
+        # De pijl van volgende week (1 dec): aan beide kanten ongeveer even veel ruimte (2–4 px).
+        r = await pg.evaluate('''async () => { const el = document.createElement('span'); el.style.fontSize = '17px'; document.body.appendChild(el); metPijl(el, 'wk→ (7–13 dec)');
+          const p = el.querySelector('svg.pijl').getBoundingClientRect(), r1 = document.createRange(); r1.selectNodeContents(el.firstChild); const a = r1.getBoundingClientRect();
+          const r2 = document.createRange(); r2.setStart(el.lastChild, 1); r2.setEnd(el.lastChild, 2); const b = r2.getBoundingClientRect(); el.remove();
+          const v = p.left - a.right, n = b.left - p.right; return (v >= 2 && v <= 4 && n >= 2 && n <= 4 && Math.abs(v - n) <= 1) + '|' + v.toFixed(1) + '|' + n.toFixed(1); }''')
+        check('pijl van volgende week: aan beide kanten 2–4 px, gelijk (1 dec)', r.startswith('true'), r)
         # Bewerkscherm (1 dec): onder de knoppen 12 px tot het naamveld, gelijk aan tussen de velden.
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
           const k = $('actieDicht').getBoundingClientRect(), n = $('actieNaam').getBoundingClientRect(), t = $('actieNotitie').getBoundingClientRect(); actieDicht();
