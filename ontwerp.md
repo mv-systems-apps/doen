@@ -591,5 +591,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     op de 31e of de laatste dag", en bij een dag elk kwartaal "Elk kw.: …" (past op 360 px).
 12z. **1 dec (versie 1352951-00E), knoppen onderin:** in de onderbalk, de melding en de panelen hooguit zo hoog als de
     zoekbalk (48 px); de onderbalk 8 px boven en onder; op de laptop de onderbalk 640 px breed in het midden.
+12aa. **1 dec (versie 1352951-00F), Wanneer en Herhalen:** geen woord Wanneer; links Vandaag (terug naar nu), rechts de
+    schakelaar "Herhalen" (tekst, uit grijs, aan blauwgrijs en vet). Aan kiest meteen de herhaling bij de periode (dag:
+    elke week; anders dezelfde periode); de toelichting staat boven de herhaalknoppen; vijf knoppen (geen Nee), wat
+    niet kan grijs; een andere periode met een herhaling die niet past: die van de nieuwe periode. Herhaalknoppen
+    blauwgrijs (#5B6C8F / #E6EAF2). Geen zichtbare labels bij Link, Lijst, Map. Ruimte: 12 px tussen velden, 6 px
+    binnen een groep. Compacte modus terug, alleen voor de onderschriften bij Wanneer en Herhalen (aan: alleen iconen).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
