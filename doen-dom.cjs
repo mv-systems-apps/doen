@@ -1792,6 +1792,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const vak = d.getElementById('doenTekst'), lv = () => kop('');
     const volg = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"] .lnm')].map((x) => x.textContent).join();
     controle('geen actieve lijst meer (ook een oude keuze niet): geen balkje, invoer "Actie of notitie" (1 dec)', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan') && !d.querySelector('.lijstkop [aria-pressed]'));
+    w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
+    const tint = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => b.dataset.filter === k || (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k]));
+    controle('filters (1 dec): Alles niet gekozen blauw getint (#D6E2F0), Ooit de vroegere tint van Alles (#E2E8EF)', !!tint('alles') && tint('alles').style.background === 'rgb(214, 226, 240)' && tint('ooit').style.background === 'rgb(226, 232, 239)', tint('alles') && tint('alles').style.background);
+    w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     controle('Lijst? leeg: niet getoond (1 dec)', !lv() && volg() === 'Afval,Klussen,Tuin', volg());
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'z5555', velden: { naam: 'Losse klus' } }], '" + huis + "'))"); await slaap(30);
     controle('volgorde zonder favorieten: Lijst?, dan op naam', volg() === 'Lijst?,Afval,Klussen,Tuin', volg());

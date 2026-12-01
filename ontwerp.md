@@ -628,5 +628,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     (ook voor een andere map dan de gekozen; die blijft); na Opslaan of Sluiten terug op dezelfde plek. Geen schuine pijl
     meer. Het rondje rondt af zoals op Lijsten (1,5 s grijs, terugtikken = niets). Lijst? alleen als er iets in staat.
     Bewerkscherm: 12 px onder de kopknoppen.
+12an. **1 dec (versie 1352951-01C):** filters: Alles (niet gekozen) blauw getint #D6E2F0; Ooit #E2E8EF (de vroegere tint van Alles).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
