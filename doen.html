@@ -318,11 +318,12 @@
   #doenFilters.mini .filter{flex:1 1 0;min-width:0;height:36px;flex-direction:row;justify-content:flex-start;gap:0;padding:0 0 0 8px;font-size:16px;border-radius:var(--r)}
   #doenFilters.mini .filter svg{flex-shrink:0}
   #doenFilters.mini .filter .n{flex:1;min-width:0;text-align:center}
-  /* Compacte filters (1 dec, avond): ook de koppen in Lijsten lager, 41 in plaats van 49 px (knoppen 32 px). */
-  body.filtersklein #doenLijst .kopbalk{min-height:40px;padding-top:4px;padding-bottom:4px}
-  body.filtersklein #doenLijst .kopbalk .alleskl,body.filtersklein #doenLijst .kopbalk .kopicoon,body.filtersklein #doenLijst .kopbalk .klappijl{height:32px}
-  body.filtersklein #doenLijst .kopbalk .alleskl,body.filtersklein #doenLijst .kopbalk .kopicoon{width:32px}
-  body.filtersklein #doenLijst .lijstkop .lijstnaam{min-height:32px}
+  /* Compacte filters (1 dec, avond): ook de koppen lager, 41 in plaats van 49 px (knoppen 32 px); overal behalve
+     Instellingen (daar klapt niets in). */
+  body.filtersklein :is(#midden,#deel) .kopbalk:not(#scherm-instellingen .kopbalk){min-height:40px;padding-top:4px;padding-bottom:4px}
+  body.filtersklein :is(#midden,#deel) .kopbalk:not(#scherm-instellingen .kopbalk) :is(.alleskl,.kopicoon,.klappijl,.volgorde){height:32px}
+  body.filtersklein :is(#midden,#deel) .kopbalk:not(#scherm-instellingen .kopbalk) :is(.alleskl,.kopicoon,.volgorde){width:32px}
+  body.filtersklein :is(#midden,#deel) .kopbalk:not(#scherm-instellingen .kopbalk) .lijstnaam{min-height:32px}
   /* Kopbalk boven een lijst: lichtgrijsblauw, titel in het accent, rechts het aantal (en
      eventueel een pijltje om in te klappen). Elke lijst in de app ziet er zo uit. */
   /* Per telefoon (niet in doen.json): een klein grijs telefoontje, rechts in de kop of achter het label. */
@@ -380,7 +381,8 @@
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
   /* Mappen (29 nov): het bolletje is de knop om te kiezen (44 x 44); de rest van de regel opent het mapscherm. */
   /* 1 dec: alleen het icoon (geen grijs vlak); bij het indrukken even lichtgrijs, zodat je ziet dat het een knop is. */
-  .maprij .mapknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;margin:-4px 0 -4px -6px;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
+  /* 1 dec, avond: het icoon op de plek van het lijsticoon in het mapscherm, 12 px tot de naam; het tikvlak blijft 44 px. */
+  .maprij .mapknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;margin:-4px -11px -4px -11px;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   .maprij .mapknop:active{background:#EEF1F5}
   .maprij .naar{flex-shrink:0;display:flex;align-items:center}
   .logrij.metnotitie{flex-direction:column;align-items:flex-start;gap:2px}
@@ -702,7 +704,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-041</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-042</div>
   </section>
 </main>
 

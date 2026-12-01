@@ -332,6 +332,16 @@ async def main():
           const h = () => [...document.querySelectorAll('#doenLijst .kopbalk.klapbaar')].map((k) => Math.round(k.getBoundingClientRect().height)).reduce((m, x) => Math.min(m, x), 999); // de laagste: een lange naam mag twee regels
           const gewoon = h(); filtersKlein = true; laptopToepassen(); tekenDoen(); await w(); const klein = h(); filtersKlein = false; laptopToepassen(); gekozen = oud; afgeleid(); tekenDoen(); return gewoon + '|' + klein; }''')
         check('Compacte filters: lijstkoppen 41 px, anders 49 px', r == '49|41', r)
+        # Ook in Mappen (met de volgordeknop) en het mapscherm lager; Instellingen niet (1 dec, avond).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const max = () => Math.max(...[...document.querySelectorAll('.kopbalk')].filter((k) => k.offsetParent).map((k) => Math.round(k.getBoundingClientRect().height)));
+          filtersKlein = true; laptopToepassen(); toonScherm('mappen'); await w(); const m = max(); mapOpenen('cv001'); await w(); const ms = max(); mapSluiten(); toonScherm('instellingen'); await w(); const i = max();
+          filtersKlein = false; laptopToepassen(); toonScherm('doen'); return [m, ms, i].join(); }''')
+        check('Compacte filters: ook de koppen in Mappen en het mapscherm hooguit 41 px; Instellingen blijft 46', r == '41,40,46' or r == '40,40,46', r)
+        # Mappen (1 dec, avond): het mapicoon op de plek van het lijsticoon in het mapscherm, 12 px tot de naam.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const meet = (sel) => { const r = [...document.querySelectorAll(sel)].find((x) => x.offsetParent && x.querySelector('svg') && x.querySelector('.nm')); const ic = r.querySelector('svg').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(r.querySelector('.nm')); return [Math.round(ic.left), Math.round(g.getBoundingClientRect().left - ic.right)]; };
+          toonScherm('mappen'); await w(); const m = meet('#mapLijst .maprij'); const kn = document.querySelector('#mapLijst .mapknop').getBoundingClientRect();
+          mapOpenen('cv001'); await w(); const l = meet('#mapScherm .maprij'); mapSluiten(); toonScherm('doen'); return m.join('/') + '|' + l.join('/') + '|' + Math.round(kn.width); }''')
+        check('Mappen: mapicoon op de plek van het lijsticoon, 12 px tot de naam; tikvlak 44 px', r.split('|')[0] == r.split('|')[1] and r.split('|')[0].endswith('/12') and r.endswith('|44'), r)
         # Archief (1 dec, avond): het symbool voor de titel waar het mapicoon in het mapscherm staat, op één hoogte met pijl
         # en filters; 12 px onder de knoppen; op 360 px de titel erbij, op 300 px alleen het symbool (titel voor de schermlezer).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); toonScherm('doen'); logOpenen('archief'); await w();
