@@ -706,5 +706,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12bl. **1 dec (versie 1352951-035):** vensters met velden (map, lijst): 12 px van de kop tot het eerste veld, tussen de
     velden en tot de knoppen (was 24). Kleuren: alle acht op één rij, het eerste en laatste rondje gelijk met de randen van
     de velden; tikvlak 44 px, rondje 36 px; de ring van de gekozen kleur binnen het tikvlak.
+12bm. **1 dec (versie 1352951-036):** Instellingen: het label "Archief" heet "Archief bijhouden" (zoals het venster).
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

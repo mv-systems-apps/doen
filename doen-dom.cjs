@@ -287,7 +287,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     wA.document.getElementById('tab-doen').click(); await slaap(30);
     controle('Lijsten: de regel heet Archief', [...wA.document.querySelectorAll('#doenLijst .naaraankopen')].some((k) => /^Archief/.test(k.textContent.trim())));
     wA.document.getElementById('tab-instellingen').click(); await slaap(30);
-    controle('Instellingen: Archief en Gedaan naar Archief na', wA.document.getElementById('archiefLabel').textContent === 'Archief' && wA.document.getElementById('gedaanLabel').textContent === 'Gedaan naar Archief na');
+    controle('Instellingen: Archief bijhouden (1 dec) en Gedaan naar Archief na', wA.document.getElementById('archiefLabel').textContent === 'Archief bijhouden' && wA.document.getElementById('gedaanLabel').textContent === 'Gedaan naar Archief na');
   }
 
 
