@@ -3,6 +3,8 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("lokale backup: oude uit-stand niet naar Nooit", "lokaal.herinner = 'aan' in o && o.aan !== true ? 'nooit' : LOKAAL_HERINNER", "lokaal.herinner = LOKAAL_HERINNER"),
+ ("lokale backup: standaard elke week", "LOKAAL_HERINNER[o.herinner] !== undefined ? o.herinner : 'nooit';", "LOKAAL_HERINNER[o.herinner] !== undefined ? o.herinner : 'w';"),
  ("lijstscherm: geen sorteerknop", "const lijstScherm = !!cs.lijst && deel.el === $('mapScherm') && !$('mapScherm').hidden;", "const lijstScherm = false;"),
  ("lijstscherm: sorteren op naam", "act.sort(sorteerDatum ? opDatum : naam)", "act.sort(naam)"),
  ("lijstscherm: notities klappen niet", "if (doen.dicht.has(sleutel)) doen.dicht.delete(sleutel); else doen.dicht.add(sleutel); keuzeBewaren('doenDicht'); tekenMapScherm();", "tekenMapScherm();"),

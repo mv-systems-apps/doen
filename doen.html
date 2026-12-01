@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-om/+ttx8IWqleSPN4E4u3rX/Wh0hdVC2aVuBUVunC98='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/keweuSK4BuKZMliBf2RaV2KrMslxSvrvkenvwp/TFA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -66,7 +66,7 @@
   .scherm{padding:14px;display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
   h2{margin:0 0 6px 2px;font-size:17px;font-weight:700;color:var(--accent)}
   .kaart{background:#FFFFFF;border:1px solid var(--lijn)}
-  .rij{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 14px;border-bottom:1px solid var(--rij)}
+  .rij{display:flex;align-items:center;gap:10px;min-height:56px;padding:5px 14px;border-bottom:1px solid var(--rij)} /* 1 dec, avond: alle rijen 56 px, ook met een keuzeveld */
   .rij:last-child{border-bottom:0}
   .rij .label{flex:1}
   .rij .waarde{font-size:17px;color:var(--grijs);text-align:right}
@@ -201,7 +201,7 @@
   #herhaalUitleg{color:var(--grijs);font-size:17px;line-height:1.3;margin-top:0}
   #actieScherm .blader label input{position:absolute;inset:0;width:100%;height:100%;min-height:0;box-sizing:border-box;opacity:0;border:0;padding:0;margin:0}
   .backupgroep{display:flex;flex-direction:column}
-  .synctoestand{padding:14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--rij)}
+  .synctoestand{padding:12px 14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--rij)}
   .synctoestand .regel{display:flex;align-items:center;gap:12px}
   .synctoestand .ic{flex-shrink:0;display:flex}
   .synctoestand .woord{font-size:20px;font-weight:700}
@@ -323,17 +323,15 @@
   #doenFilters.mini .filter{flex:1 1 0;min-width:0;height:36px;flex-direction:row;justify-content:flex-start;gap:0;padding:0 0 0 8px;font-size:16px;border-radius:var(--r)}
   #doenFilters.mini .filter svg{flex-shrink:0}
   #doenFilters.mini .filter .n{flex:1;min-width:0;text-align:center}
-  /* Compacte filters (1 dec, avond): ook de koppen lager, 41 in plaats van 49 px (knoppen 32 px); overal behalve
-     Instellingen (daar klapt niets in). */
-  body.filtersklein :is(#midden,#deel) .kopbalk:not(#scherm-instellingen .kopbalk){min-height:40px;padding-top:4px;padding-bottom:4px}
-  body.filtersklein :is(#midden,#deel) .kopbalk:not(#scherm-instellingen .kopbalk) :is(.alleskl,.kopicoon,.klappijl,.volgorde){height:32px}
-  body.filtersklein :is(#midden,#deel) .kopbalk:not(#scherm-instellingen .kopbalk) :is(.alleskl,.kopicoon,.volgorde){width:32px}
-  body.filtersklein :is(#midden,#deel) .kopbalk:not(#scherm-instellingen .kopbalk) .lijstnaam{min-height:32px}
+  /* Compacte filters (1 dec, avond): ook de koppen lager, 41 in plaats van 49 px (knoppen 32 px); overal, ook Instellingen. */
+  body.filtersklein :is(#midden,#deel) .kopbalk{min-height:40px;padding-top:4px;padding-bottom:4px}
+  body.filtersklein :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.klappijl,.volgorde){height:32px}
+  body.filtersklein :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.volgorde){width:32px}
+  body.filtersklein :is(#midden,#deel) .kopbalk .lijstnaam{min-height:32px}
   /* Kopbalk boven een lijst: lichtgrijsblauw, titel in het accent, rechts het aantal (en
      eventueel een pijltje om in te klappen). Elke lijst in de app ziet er zo uit. */
   /* Per telefoon (niet in doen.json): een klein grijs telefoontje, rechts in de kop of achter het label. */
   .kopbalk .pertel{margin-left:auto;flex-shrink:0}
-  #lokaalKop .schakel{margin-left:4px}
   .pertel.klein{vertical-align:-2px;margin-left:2px}
   .kopbalk{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 14px;background:#E2E8EF;border:1px solid var(--lijn);border-bottom:0;text-align:left;font:inherit}
   .kopbalk h2,.kopbalk h3,.kopbalk .kopnaam{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700;color:var(--accent)}
@@ -690,8 +688,8 @@
       </div>
     </div>
     <div class="blok">
-      <div class="kopbalk" id="lokaalKop"><h2 id="lokaalTitel">Lokale backup</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg><button class="schakel" id="swLokaal" type="button" role="switch" aria-labelledby="lokaalTitel"></button></div>
-      <div class="kaart" id="lokaalKaart" hidden>
+      <div class="kopbalk" id="lokaalKop"><h2 id="lokaalTitel">Lokale backup</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
+      <div class="kaart" id="lokaalKaart">
         <div class="rij"><span class="label">Laatste</span><span class="waarde" id="lokaalLaatst">—</span></div>
         <div class="rij" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Backupmap</span><button class="mveld" id="lokaalMap" type="button" aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="lokaalHerLabel">Herinneren</span><button class="mveld" id="lokaalHerinner" type="button" aria-labelledby="lokaalHerLabel lokaalHerinner" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -717,7 +715,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-04A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-04B</div>
   </section>
 </main>
 
@@ -2710,15 +2708,16 @@ const KEUZES = {
   backupTal: { lees: (v) => { backupTal.n = typeof v === 'number' ? v : null; }, waarde: () => backupTal.n, leeg: () => { backupTal.n = null; }, perAppMap: true, hulp: true },
   /* Logboek (per telefoon): hoeveel regels er blijven, 25 (standaard), 50 of 100. */
   logboekRegels: { lees: (v) => { logboekMax = LOGBOEK_KEUZES.indexOf(v) !== -1 ? v : 25; }, waarde: () => logboekMax, leeg: () => { logboekMax = 25; } },
-  /* Lokale backup (28 nov, per telefoon): aan/uit (standaard uit: wie het niet gebruikt, merkt er niets van), herinneren,
-     bewaren (maanden), de laatste keer en de naam van de gekozen map (de map zelf: kv 'lokaalMap'). */
+  /* Lokale backup (28 nov, per telefoon): herinneren, bewaren (maanden), de laatste keer en de naam van de gekozen map
+     (de map zelf: kv 'lokaalMap'). Geen aan/uit meer (1 dec, avond): Herinneren staat standaard op Nooit (wie het niet
+     gebruikt, merkt er niets van); wie de oude schakelaar uit had, krijgt Nooit. */
   lokaal: { lees: (v) => { const o = v && typeof v === 'object' ? v : {};
-      lokaal.aan = o.aan === true; lokaal.herinner = LOKAAL_HERINNER[o.herinner] !== undefined ? o.herinner : 'w';
+      lokaal.herinner = 'aan' in o && o.aan !== true ? 'nooit' : LOKAAL_HERINNER[o.herinner] !== undefined ? o.herinner : 'nooit';
       lokaal.bewaar = LOKAAL_BEWAAR.indexOf(o.bewaar) !== -1 ? o.bewaar : 12; lokaal.laatst = typeof o.laatst === 'number' ? o.laatst : 0;
       /* backupMapNaam; tot 29 nov heette het mapNaam (dat wordt nog gelezen). */
       lokaal.backupMapNaam = typeof o.backupMapNaam === 'string' ? o.backupMapNaam : typeof o.mapNaam === 'string' ? o.mapNaam : ''; },
-    waarde: () => ({ aan: lokaal.aan, herinner: lokaal.herinner, bewaar: lokaal.bewaar, laatst: lokaal.laatst, backupMapNaam: lokaal.backupMapNaam }),
-    leeg: () => { Object.assign(lokaal, { aan: false, herinner: 'w', bewaar: 12, laatst: 0, backupMapNaam: '' }); } },
+    waarde: () => ({ herinner: lokaal.herinner, bewaar: lokaal.bewaar, laatst: lokaal.laatst, backupMapNaam: lokaal.backupMapNaam }),
+    leeg: () => { Object.assign(lokaal, { herinner: 'nooit', bewaar: 12, laatst: 0, backupMapNaam: '' }); } },
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Openen met (30 nov, per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
@@ -2740,7 +2739,7 @@ const KEUZES = {
   doenStandaard: { lees: (v) => { doen.standaard = DOEN_FILTERS.indexOf(v) !== -1 ? v : 'alles'; doen.filter = doen.standaard; }, waarde: () => doen.standaard, leeg: () => { doen.standaard = 'alles'; doen.filter = 'alles'; } }
 };
 const backupTal = { n: null };
-const lokaal = { aan: false, herinner: 'w', bewaar: 12, laatst: 0, backupMapNaam: '' };
+const lokaal = { herinner: 'nooit', bewaar: 12, laatst: 0, backupMapNaam: '' };
 const LOKAAL_HERINNER = { nooit: 0, w: 7, '2w': 14, m: 30 };
 const LOKAAL_HER_NAAM = { nooit: 'Nooit', w: 'Elke week', '2w': 'Elke 2 weken', m: 'Elke maand' };
 const LOKAAL_BEWAAR = [1, 3, 6, 12];
@@ -7532,9 +7531,6 @@ function lokaalGeleden(t) {
   return d <= 0 ? 'Vandaag' : d === 1 ? 'Gisteren' : d + ' dagen geleden';
 }
 function tekenLokaal() {
-  $('swLokaal').setAttribute('aria-checked', String(lokaal.aan));
-  $('lokaalKaart').hidden = !lokaal.aan;
-  $('lokaalKop').style.borderBottom = lokaal.aan ? '' : '1px solid var(--lijn)';
   $('lokaalLaatst').textContent = lokaalGeleden(lokaal.laatst);
   $('lokaalMapRij').hidden = !kanBackupMap();
   $('lokaalMap').querySelector('span').textContent = lokaal.backupMapNaam || 'Downloads';
@@ -7542,14 +7538,9 @@ function tekenLokaal() {
   $('lokaalBewaarRij').hidden = !lokaal.backupMapNaam; // alleen in een eigen map ruimt de app op
   $('lokaalBewaar').querySelector('span').textContent = lokaal.bewaar === 1 ? '1 maand' : lokaal.bewaar + ' maanden';
 }
-$('swLokaal').addEventListener('click', () => {
-  lokaal.aan = !lokaal.aan; if (!lokaal.aan) meldingWeg('m-lokaal'); keuzeBewaren('lokaal'); tekenLokaal();
-  /* Aangezet: de keuzes die eronder verschijnen in beeld (29 nov; onderaan Instellingen vielen ze erbuiten). */
-  if (lokaal.aan) inBeeld($('swLokaal').closest('.blok'));
-});
 $('lokaalHerinner').addEventListener('click', () => keuzeLijst({ titel: 'Lokale backup: herinneren',
   secties: [{ opties: Object.keys(LOKAAL_HER_NAAM).map((k) => ({ id: k, naam: LOKAAL_HER_NAAM[k], actief: lokaal.herinner === k })) }],
-  kies: (id) => { lokaal.herinner = id; keuzeBewaren('lokaal'); tekenLokaal(); } }));
+  kies: (id) => { lokaal.herinner = id; if (id === 'nooit') meldingWeg('m-lokaal'); keuzeBewaren('lokaal'); tekenLokaal(); } }));
 $('lokaalBewaar').addEventListener('click', () => keuzeLijst({ titel: 'Lokale backup: bewaren',
   secties: [{ opties: LOKAAL_BEWAAR.map((k) => ({ id: String(k), naam: k === 1 ? '1 maand' : k + ' maanden', actief: lokaal.bewaar === k })) }],
   kies: (id) => { lokaal.bewaar = +id; keuzeBewaren('lokaal'); tekenLokaal(); } }));
@@ -7732,7 +7723,7 @@ function lokaalTerugOffline(keus, label) {
 /* Bij het starten: tijd voor een backup? Een oranje melding, 6 s (Downloaden of het kruisje). */
 function lokaalHerinneren() {
   const dagen = LOKAAL_HERINNER[lokaal.herinner];
-  if (!lokaal.aan || !dagen || !model || (!model.items.size && !model.mappen.size)) return;
+  if (!dagen || !model || (!model.items.size && !model.mappen.size)) return;
   if (lokaal.laatst && Date.now() - lokaal.laatst < dagen * 864e5) return;
   melding('m-lokaal', lokaal.laatst ? 'Lokale backup ' + lokaalGeleden(lokaal.laatst).toLowerCase() : 'Nog geen lokale backup',
     [{ tekst: 'Downloaden', aftel: ONGEDAAN, kruis: true, actie: lokaalMaken }]);

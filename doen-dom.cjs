@@ -1111,10 +1111,11 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     map.f.set('eigen.txt', 'x');
     wL.showDirectoryPicker = async () => map;
     dL.getElementById('tab-instellingen').click(); await slaap(30);
-    controle('standaard uit: schakelaar in de kop, kaart ingeklapt; bij het starten geen herinnering', dL.getElementById('swLokaal').getAttribute('aria-checked') === 'false' && dL.getElementById('lokaalKaart').hidden && !dL.getElementById('m-lokaal'));
-    dL.getElementById('swLokaal').click(); await slaap(30);
-    controle('aan: Laatste "Nooit", map Downloads, Herinneren elke week; Bewaren alleen bij een eigen map', !dL.getElementById('lokaalKaart').hidden && dL.getElementById('lokaalLaatst').textContent === 'Nooit'
-      && dL.querySelector('#lokaalMap span').textContent === 'Downloads' && dL.querySelector('#lokaalHerinner span').textContent === 'Elke week' && dL.getElementById('lokaalBewaarRij').hidden && !dL.getElementById('lokaalMapRij').hidden);
+    controle('geen schakelaar meer (1 dec, avond): de kaart staat open; Laatste "Nooit", map Downloads, Herinneren standaard Nooit (geen herinnering); Bewaren alleen bij een eigen map', !dL.getElementById('swLokaal') && !dL.getElementById('lokaalKaart').hidden && dL.getElementById('lokaalLaatst').textContent === 'Nooit'
+      && dL.querySelector('#lokaalMap span').textContent === 'Downloads' && dL.querySelector('#lokaalHerinner span').textContent === 'Nooit' && dL.getElementById('lokaalBewaarRij').hidden && !dL.getElementById('lokaalMapRij').hidden && !dL.getElementById('m-lokaal'));
+    dL.getElementById('lokaalHerinner').click(); await slaap(20);
+    [...dL.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim() === 'Elke week').click(); await slaap(20);
+    controle('Herinneren op Elke week gezet', dL.querySelector('#lokaalHerinner span').textContent === 'Elke week');
     dL.getElementById('btnLokaal').click(); await slaap(80);
     const csv = dl[1] ? await dl[1].blob.text() : '';
     controle('downloaden (Downloads): .json en .csv met datum en tijd; CSV met namen; Laatste = Vandaag', dl.length === 2 && /^doen_lokaal_\d{8}_\d{4}\.json$/.test(dl[0].naam) && dl[1].naam === dl[0].naam.replace('.json', '.csv')
@@ -1139,8 +1140,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('binnen de week: geen herinnering', !dL.getElementById('m-lokaal'));
     wL.eval('lokaal.laatst = 0; lokaalHerinneren()'); await slaap(20);
     controle('nog nooit: "Nog geen lokale backup"', /Nog geen lokale backup/.test(dL.getElementById('m-lokaal').textContent));
-    dL.getElementById('swLokaal').click(); await slaap(20);
-    controle('uit: kaart dicht, herinnering weg', dL.getElementById('lokaalKaart').hidden && !dL.getElementById('m-lokaal'));
+    dL.getElementById('lokaalHerinner').click(); await slaap(20);
+    [...dL.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim() === 'Nooit').click(); await slaap(20);
+    controle('Herinneren op Nooit: herinnering weg, ook bij het starten niet', !dL.getElementById('m-lokaal') && (wL.eval('lokaalHerinneren()'), !dL.getElementById('m-lokaal')));
+    controle('oude keuze met de schakelaar uit wordt Nooit, aan blijft', (wL.eval("KEUZES.lokaal.lees({ aan: false, herinner: 'w' }), lokaal.herinner") === 'nooit') && (wL.eval("KEUZES.lokaal.lees({ aan: true, herinner: '2w' }), lokaal.herinner") === '2w') && (wL.eval("KEUZES.lokaal.lees({ herinner: 'm' }), lokaal.herinner") === 'm'));
     wL.close();
   }
   if (deel('5z73 acties vastzetten en ster (29 nov)')) {

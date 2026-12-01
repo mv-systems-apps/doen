@@ -184,13 +184,13 @@ async def main():
         check('randen invoervelden licht #C7D0DA (bewuste keuze), versiestempel var(--grijs)', rand == ['rgb(199, 208, 218)', 'rgb(90, 100, 114)'], rand)
 
         # Gedane hoeken (29 nov): knoppen en velden 6px, kaarten 10px; kop + lijst één blok; ingeklapt de kop rond.
-        await pg.evaluate("() => { for (const k of document.querySelectorAll('#keuze')) k.remove(); toonScherm('instellingen'); lokaal.aan = false; tekenLokaal(); }"); await pg.wait_for_timeout(100)
+        await pg.evaluate("() => { for (const k of document.querySelectorAll('#keuze')) k.remove(); toonScherm('instellingen'); tekenLokaal(); }"); await pg.wait_for_timeout(100)
         r = await pg.evaluate('''() => { const cs = (el) => el ? getComputedStyle(el) : null, sel = (q) => cs(document.querySelector(q));
           const kaart = [...document.querySelectorAll('#scherm-instellingen .blok')].find((b) => b.querySelector('.kopbalk') && b.querySelector('.kaart:not([hidden])'));
           return [sel('#scherm-instellingen .knop').borderTopLeftRadius, sel('#scherm-instellingen .mveld').borderTopLeftRadius, cs(kaart.querySelector('.kopbalk')).borderTopLeftRadius,
             cs(kaart.querySelector('.kopbalk')).borderBottomLeftRadius, cs(kaart.querySelector('.kaart:not([hidden])')).borderTopLeftRadius,
-            cs(kaart.querySelector('.kaart:not([hidden])')).borderBottomLeftRadius, sel('#lokaalKop').borderBottomLeftRadius, sel('#scherm-instellingen .kaart').overflow, sel('#tagLijst').overflowY, sel('#tagLijst').borderTopLeftRadius].join(); }''')
-        check('ronde hoeken: knop 6, keuzeveld 6, kop boven 10 en onder 0, kaart boven 0 en onder 10, ingeklapte kop rond, kaart knipt af; de taglijst blijft scrollen', r == '6px,6px,10px,0px,0px,10px,10px,hidden,auto,10px', r)
+            cs(kaart.querySelector('.kaart:not([hidden])')).borderBottomLeftRadius, sel('#scherm-instellingen .kaart').overflow, sel('#tagLijst').overflowY, sel('#tagLijst').borderTopLeftRadius].join(); }''')
+        check('ronde hoeken: knop 6, keuzeveld 6, kop boven 10 en onder 0, kaart boven 0 en onder 10, kaart knipt af; de taglijst blijft scrollen', r == '6px,6px,10px,0px,0px,10px,hidden,auto,10px', r)
         # Kop van het bewerkscherm (1 dec): wisselknop en drie notitieknoppen links, punaise, ster en kruisje rechts; alle
         # zeven op één regel, 44 x 44 zoals het kruisje, binnen de breedte van de telefoon (360 px). De datum als invoerveld.
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
@@ -267,13 +267,12 @@ async def main():
           const u = document.getElementById('wanneerVeld').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
           const res = [u.bottom <= m.bottom + 1, u.top >= m.top]; actieDicht(); handelen([{ actie: 'weg', soort: 'item', id: 'nt001' }]); return res.join(); }''')
         check('omzetten naar actie: Wanneer staat in beeld', r == 'true,true', r)
-        # Lokale backup aanzetten (29 nov): de keuzes eronder komen in beeld.
-        r = await pg.evaluate('''async () => { toonScherm('instellingen'); lokaal.aan = false; tekenLokaal();
-          const sw = document.getElementById('swLokaal'); sw.scrollIntoView({ block: 'end' }); await new Promise((x) => setTimeout(x, 100));
-          sw.click(); await new Promise((x) => setTimeout(x, 800));
-          const u = sw.closest('.blok').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
-          const res = [u.bottom <= m.bottom + 1, u.top >= m.top - 1]; sw.click(); toonScherm('doen'); return res.join(); }''')
-        check('lokale backup aan: de keuzes eronder staan in beeld', r == 'true,true', r)
+        # Instellingen (1 dec, avond): alle rijen 56 px; met Compacte filters ook hier de koppen 41 px; synchroniseren 12 px rondom.
+        r = await pg.evaluate('''async () => { toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 60)); const hs = [...document.querySelectorAll('#scherm-instellingen .rij')].filter((x) => x.offsetParent).map((x) => Math.round(x.getBoundingClientRect().height));
+          const st = getComputedStyle($('syncToestand')).paddingTop; filtersKlein = true; laptopToepassen(); await new Promise((x) => setTimeout(x, 60)); const k = Math.max(...[...document.querySelectorAll('#scherm-instellingen .kopbalk')].map((x) => Math.round(x.getBoundingClientRect().height))); filtersKlein = false; laptopToepassen(); toonScherm('doen');
+          const twee = hs.filter((x) => x !== 56); return (twee.length ? 'anders:' + twee.join('/') : 'alle56') + ',' + k + ',' + st; }''')
+        check('Instellingen: rijen 56 px (behalve twee regels tekst), koppen 41 px met Compacte filters, synchroniseren 12 px', r.startswith('alle56') or all(int(x) > 56 for x in r.split(',')[0][7:].split('/')), r)
+        check('Instellingen: koppen 41 px met Compacte filters, synchroniseren 12 px', r.endswith(',41,12px') or r.endswith(',40,12px'), r)
         # Volgorde-knop aan (29 nov): witte rondjes op het accent (Lijsten en Mappen).
         r = await pg.evaluate('''async () => {
           handelen([{ actie: 'nieuw', soort: 'map', id: 'cv001', velden: { naam: 'Vereniging' } }]);
@@ -336,7 +335,7 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const max = () => Math.max(...[...document.querySelectorAll('.kopbalk')].filter((k) => k.offsetParent).map((k) => Math.round(k.getBoundingClientRect().height)));
           filtersKlein = true; laptopToepassen(); toonScherm('mappen'); await w(); const m = max(); mapOpenen('cv001'); await w(); const ms = max(); mapSluiten(); toonScherm('instellingen'); await w(); const i = max();
           filtersKlein = false; laptopToepassen(); toonScherm('doen'); return [m, ms, i].join(); }''')
-        check('Compacte filters: ook de koppen in Mappen en het mapscherm hooguit 41 px; Instellingen blijft 46', r == '41,40,46' or r == '40,40,46', r)
+        check('Compacte filters: ook de koppen in Mappen, het mapscherm en (1 dec, avond) Instellingen hooguit 41 px', r in ('41,40,40', '40,40,40', '41,40,41', '40,40,41'), r)
         # Mappen (1 dec, avond): het mapicoon op de plek van het lijsticoon in het mapscherm, 12 px tot de naam.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const meet = (sel) => { const r = [...document.querySelectorAll(sel)].find((x) => x.offsetParent && x.querySelector('svg') && x.querySelector('.nm')); const ic = r.querySelector('svg').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(r.querySelector('.nm')); return [Math.round(ic.left), Math.round(g.getBoundingClientRect().left - ic.right)]; };
           toonScherm('mappen'); await w(); const m = meet('#mapLijst .maprij'); const kn = document.querySelector('#mapLijst .mapknop').getBoundingClientRect();
