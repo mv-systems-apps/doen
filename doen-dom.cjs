@@ -334,7 +334,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const k = () => d.getElementById('sorteren');
     controle('sorteerknop naast de klapknop, standaard A–Z; te laat bovenaan', !!k() && k().parentNode === d.getElementById('allesKlappen').parentNode && k().nextElementSibling === d.getElementById('allesKlappen') && /A–Z, wisselen naar datum/.test(k().getAttribute('aria-label')) && volg() === 'Mest,Appel,Bank,Kast,Zaag', volg());
     k().click(); await slaap(30);
-    controle('tik: op datum (zonder datum achteraan); het icoon wisselt; bewaard', volg() === 'Mest,Zaag,Bank,Kast,Appel' && /datum, wisselen naar A–Z/.test(k().getAttribute('aria-label')) && (await w.eval("kvGet('sorteerDatum')")) === '1', volg());
+    controle('tik: op datum (zonder datum achteraan); het icoon wisselt (kalendertje los van de pijl); bewaard', volg() === 'Mest,Zaag,Bank,Kast,Appel' && !!k().querySelector('rect[x="1.5"][width="9"]') && /datum, wisselen naar A–Z/.test(k().getAttribute('aria-label')) && (await w.eval("kvGet('sorteerDatum')")) === '1', volg());
     w.eval("doen.filter = 'later'; tekenDoen()"); await slaap(20);
     const later2 = volg();
     k().click(); await slaap(30);
@@ -1981,7 +1981,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('geen actieve lijst meer (ook een oude keuze niet): geen balkje, invoer "Actie of notitie" (1 dec)', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan') && !d.querySelector('.lijstkop [aria-pressed]'));
     w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
     const tint = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => b.dataset.filter === k || (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k]));
-    controle('filters (1 dec): Alles #E2E8EF, Ooit weer zijn eigen grijs #ECEEF1', !!tint('alles') && tint('alles').style.background === 'rgb(226, 232, 239)' && tint('ooit').style.background === 'rgb(236, 238, 241)', tint('alles') && tint('alles').style.background);
+    controle('filters (1 dec): Alles iets donkerder #D3DCE6, Ooit zijn eigen grijs #ECEEF1', !!tint('alles') && tint('alles').style.background === 'rgb(211, 220, 230)' && tint('ooit').style.background === 'rgb(236, 238, 241)', tint('alles') && tint('alles').style.background);
     w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     controle('Lijst? leeg: niet getoond (1 dec)', !lv() && volg() === 'Afval,Klussen,Tuin', volg());
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'z5555', velden: { naam: 'Losse klus' } }], '" + huis + "'))"); await slaap(30);
@@ -2937,8 +2937,18 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     gdKop().querySelector('button').click(); await slaap(50);
     const hs = d.getElementById('archiefScherm');
     controle('Archief-scherm in Herhalend: alleen Afval, met het filtericoon rechts in de kop', [...hs.querySelectorAll('.logrij')].map((r) => r.querySelector('.nm, .naam') ? '' : r.textContent).join('|').indexOf('Oud') === -1
-      && hs.querySelectorAll('.logrij').length === 1 && !!hs.querySelector('.wdkop .logfilter') && hs.querySelector('.wdkop .logfilter').getAttribute('aria-label') === 'filter ' + w.eval('DOEN_LANG.herhaal'), hs.innerHTML.slice(0, 300));
+      && hs.querySelectorAll('.logrij').length === 1 && !!hs.querySelector('.wdkop .logfilter') && hs.querySelector('.wdkop .logfilter').getAttribute('aria-label') === 'Filter ' + w.eval('DOEN_LANG.herhaal'), hs.innerHTML.slice(0, 300));
+    const fk = hs.querySelector('.wdkop .logfilter');
+    controle('het filtericoon is een knop, aan (1 dec)', fk.tagName === 'BUTTON' && fk.getAttribute('aria-pressed') === 'true');
+    fk.click(); await slaap(30);
+    controle('tik: het filter in Archief uit: alle regels, het icoon grijs; Lijsten houdt zijn filter', hs.querySelectorAll('.logrij').length === 2 && hs.querySelector('.wdkop .logfilter').getAttribute('aria-pressed') === 'false' && /#8D96A6/i.test(hs.querySelector('.wdkop .logfilter').innerHTML) && w.eval('doen.filter') === 'herhaal', hs.querySelectorAll('.logrij').length + ' ' + hs.querySelector('.wdkop .logfilter').outerHTML.slice(0, 300));
+    hs.querySelector('.wdkop .logfilter').click(); await slaap(30);
+    controle('nog een tik: weer gefilterd', hs.querySelectorAll('.logrij').length === 1 && hs.querySelector('.wdkop .logfilter').getAttribute('aria-pressed') === 'true');
+    hs.querySelector('.wdkop .logfilter').click(); await slaap(20);
     hs.querySelector('.terug').click(); await slaap(30);
+    gdKop().querySelector('button').click(); await slaap(50);
+    controle('opnieuw openen: het filter staat weer aan', d.getElementById('archiefScherm').querySelectorAll('.logrij').length === 1 && d.querySelector('#archiefScherm .wdkop .logfilter').getAttribute('aria-pressed') === 'true');
+    d.querySelector('#archiefScherm .terug').click(); await slaap(30);
     w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     w.eval("doen.filter = 'ooit'; tekenDoen()"); await slaap(20);
     controle('Ooit: de oude regel (zonder datum, niet gearchiveerd) telt niet in Archief', gdTal() === '0', gdTal());

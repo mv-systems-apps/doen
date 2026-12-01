@@ -686,5 +686,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     (in een map) Welke lijst?; pijltjes, Escape, buiten tikken of scrollen sluit het.
 12bd. **1 dec (versie 1352951-02C):** bewerkscherm van een map: het linkveld zoals bij een actie (geen label erboven, het
     linkicoon in het veld opent de link; uit als er niets geldigs staat).
+12be. **1 dec (versie 1352951-02D/02E):** de pijl van volgende week: aan beide kanten ongeveer 3 px. Sorteren op datum:
+    het kalendertje los van de pijl. Archief: het filtericoon rechts in de kop is een knop (een tik: het filter hier uit, het
+    icoon grijs; nog een tik: weer aan; bij openen aan). Filter Alles (niet gekozen) iets donkerder: #D3DCE6.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
