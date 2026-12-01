@@ -1,4 +1,4 @@
-"""Prestatiegrens als regressietest (review 3.4): 2000 acties (met notities, tags, periodes, herhalen, afgerond) en
+"""Prestatiegrens als regressietest (review 3.4): 2000 acties (met notities, tags, periodes, herhalen, gedaan) en
 500 regels in Archief in Chrome met 4x tragere processor (een middenklasse telefoon). Elke meting moet onder een ruime
 grens blijven (zo'n 2,5x de stand bij het snoeien, stap 3); te traag = FOUT.
 Gebruik: python3 test-prestaties.py   (Chrome via playwright; APP=map met doen.html)
@@ -33,7 +33,7 @@ MEET = """async () => {
   const vak = document.getElementById('doenTekst');
   const typ = (t) => { vak.value = t; vak.dispatchEvent(new Event('input')); lay(); };
   vak.focus(); m('zoeken "b"', () => typ('b')); m('zoeken "be"', () => typ('be')); m('zoeken "bel"', () => typ('bel')); m('zoeken "#tag1"', () => typ('#tag1')); typ(''); vak.blur();
-  m('één actie afronden (handelen)', () => { actieAfronden(acties.find((a) => a.open && !a.herhaal)); lay(); });
+  m('één actie afvinken (handelen)', () => { actieAfvinken(acties.find((a) => a.open && !a.herhaal)); lay(); });
   m('  afgeleid()', () => afgeleid());
   m('  actieLijst', () => actieLijst(model));
   m('  tekenAlles()', () => { tekenAlles(); lay(); });
@@ -57,7 +57,7 @@ async def main():
     # Stap 8: per 50 per blok; grenzen zo'n 2,5x de stand daarna.
     GRENS = {'synchroniseer zonder wachtrij': 120, 'lezen + model': 100, 'Doen filter alles': 100, 'Doen filter nu': 100,
              'Doen filter later': 180, 'Doen filter ooit': 100, 'Doen filter herhaal': 110, 'Doen alles (2e keer)': 110,
-             'zoeken "b"': 140, 'zoeken "bel"': 80, 'zoeken "#tag1"': 80, 'één actie afronden (handelen)': 180,
+             'zoeken "b"': 140, 'zoeken "bel"': 80, 'zoeken "#tag1"': 80, 'één actie afvinken (handelen)': 180,
              '  tekenAlles()': 200, 'tab Doen': 130, 'Archief openen': 60}
     fout = 0
     if r.get('rondgang gelijk') is not True: print('  FOUT schrijven en lezen geven niet hetzelfde bestand'); fout += 1

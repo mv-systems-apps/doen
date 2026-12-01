@@ -5,7 +5,7 @@
   8–10. Standaard tonen kort, geen knijpzoom, tabbalk op een laptop.
   11. Een notitie met meer regels: in een lijst één regel (met …), in de band onder de titel alles.
   12. Laptop: ruimte voor de scrollbalk blijft vrij (beeld verspringt niet); Wanneer: knop terug naar nu.
-  13. Vegen: Doen rechts = afronden, links = notitie; Archief links = weg; lang indrukken = notitie.
+  13. Vegen: Doen rechts = afvinken, links = notitie; Archief links = weg; lang indrukken = notitie.
   15–18. Regelafstand, focus in het bewerkscherm, randen, ronde hoeken.
 
   python3 test-opmaak.py            (vanuit de map van de app)
@@ -108,7 +108,7 @@ async def main():
         await pg.evaluate("() => actieDicht()")
         check('scrollbalk: ruimte blijft vrij; datumveld onder de notitie, kalendericoon links is de knop Vandaag (44 px), pijlen 40 px (1 dec)', sg == 'stable' and nu == ['Vandaag', True, True, '40,40', 'notitieVeld'], [sg, nu])
 
-        # 13. Vegen: Doen rechts = afronden, links = notitie (ook zonder); Archief links = weg; lang indrukken = notitie
+        # 13. Vegen: Doen rechts = afvinken, links = notitie (ook zonder); Archief links = weg; lang indrukken = notitie
         await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(200)
         await pg.evaluate("() => { for (const m of document.querySelectorAll('.melding')) m.remove(); }")
         cdp2 = await ctx.new_cdp_session(pg)
@@ -139,14 +139,14 @@ async def main():
         doen_r = await pg.evaluate("() => doen.vertrekt.has('vg001')")
         await pg.wait_for_timeout(1800)
         panY = await pg.evaluate("() => getComputedStyle(document.querySelector('#doenLijst .actierij')).touchAction")
-        await pg.evaluate("() => { afgerondLegen(acties.filter((a) => a.id === 'vg001' && !a.open)); logOpenen('archief'); }"); await pg.wait_for_timeout(300)  # Archief pas na archiveren (1 dec)
+        await pg.evaluate("() => { gedaanNaarArchief(acties.filter((a) => a.id === 'vg001' && !a.open)); logOpenen('archief'); }"); await pg.wait_for_timeout(300)  # Archief pas na archiveren (1 dec)
         await pg.evaluate("() => { const r = [...document.querySelectorAll('#archiefScherm .logrij')].find((x) => /Veegactie/.test(x.textContent)); r.id = 'hveeg'; window.__hid = r.dataset.id; }")
         await veeg('#hveeg', -200)
         weg = await pg.evaluate("() => !model.archief.has(window.__hid) && [...document.querySelectorAll('.melding')].some((m) => /Veegactie/.test(m.textContent) && /Ongedaan maken/.test(m.textContent))")
         await pg.evaluate("() => [...[...document.querySelectorAll('.melding')].pop().querySelectorAll('button')].find((b) => /Ongedaan maken/.test(b.textContent)).click()"); await pg.wait_for_timeout(200)
         terug = await pg.evaluate("() => model.archief.has(window.__hid)")
         await pg.evaluate("() => logSluiten()")
-        check('vegen: kort = terug, links = notitie, schuin = niets, lang indrukken = notitie (vinger er nog op, geen bewerkscherm), rechts = afronden; rij pan-y; Archief links = weg met Ongedaan maken',
+        check('vegen: kort = terug, links = notitie, schuin = niets, lang indrukken = notitie (vinger er nog op, geen bewerkscherm), rechts = afvinken; rij pan-y; Archief links = weg met Ongedaan maken',
               [kort, links, schuin, lang, doen_r, panY == 'pan-y', weg, terug] == [True] * 8, [kort, links, schuin, lang, doen_r, panY, weg, terug])
 
         # 15. Regelafstand in het notitiepaneel gelijk aan de lijsten
@@ -171,7 +171,7 @@ async def main():
           return [c, getComputedStyle(document.querySelector('.stempel')).color]; }""")
         check('randen invoervelden licht #C7D0DA (bewuste keuze), versiestempel var(--grijs)', rand == ['rgb(199, 208, 218)', 'rgb(90, 100, 114)'], rand)
 
-        # Afgeronde hoeken (29 nov): knoppen en velden 6px, kaarten 10px; kop + lijst één blok; ingeklapt de kop rond.
+        # Gedane hoeken (29 nov): knoppen en velden 6px, kaarten 10px; kop + lijst één blok; ingeklapt de kop rond.
         await pg.evaluate("() => { for (const k of document.querySelectorAll('#keuze')) k.remove(); toonScherm('instellingen'); lokaal.aan = false; tekenLokaal(); }"); await pg.wait_for_timeout(100)
         r = await pg.evaluate('''() => { const cs = (el) => el ? getComputedStyle(el) : null, sel = (q) => cs(document.querySelector(q));
           const kaart = [...document.querySelectorAll('#scherm-instellingen .blok')].find((b) => b.querySelector('.kopbalk') && b.querySelector('.kaart:not([hidden])'));
@@ -298,12 +298,12 @@ async def main():
           const f = $('doenFilters').getBoundingClientRect(), l = $('doenLijst'); const k = [...l.children].map((e) => e.getBoundingClientRect());
           return Math.round(k[0].top - f.bottom) + '|' + (k.length > 1 ? Math.round(k[1].top - k[0].bottom) : 12); }''')
         check('onder de filters 12 px, gelijk aan tussen de blokken', r == '12|12', r)
-        # Afgerond naar Archief (1 dec; eerder prullenbak, 29 nov): archiefknop in leisteen op een knop als de inklapknop.
+        # Gedaan naar Archief (1 dec; eerder prullenbak, 29 nov): archiefknop in leisteen op een knop als de inklapknop.
         await pg.evaluate("() => { handelen([{ actie: 'nieuw', soort: 'item', id: 'ar001', velden: { naam: 'Archiefactie', klaar: tijdstipTekst(new Date()) } }]); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); }"); await pg.wait_for_timeout(150)
-        r = await pg.evaluate('''() => { const k = $('afgerondLegen'); if (!k) return 'geen knop'; const r = k.getBoundingClientRect(), c = getComputedStyle(k);
+        r = await pg.evaluate('''() => { const k = $('gedaanNaarArchief'); if (!k) return 'geen knop'; const r = k.getBoundingClientRect(), c = getComputedStyle(k);
           const a = $('allesKlappen'); const ca = a ? getComputedStyle(a).backgroundColor : c.backgroundColor;
           return Math.round(r.width) + 'x' + Math.round(r.height) + '|' + (c.backgroundColor === ca && c.backgroundColor !== 'rgba(0, 0, 0, 0)') + '|' + k.querySelector('svg').getAttribute('stroke'); }''')
-        check('Afgerond naar Archief: 36x36 knop als de inklapknop, archiefknop leisteen', r == '36x36|true|#334E68', r)
+        check('Gedaan naar Archief: 36x36 knop als de inklapknop, archiefknop leisteen', r == '36x36|true|#334E68', r)
         # Koppen (30 nov, zoals thuis 1352909-00C): pijl tot icoon hooguit 8 px; een lange naam houdt de kop 60 px hoog;
         # open via icoon en naam, ook na opnieuw tekenen.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));

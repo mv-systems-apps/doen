@@ -31,8 +31,8 @@ Voorbeelden en testdata gebruiken verzonnen namen (de repo is openbaar).
 | **Lijst** | Een blok binnen één map, op volgorde (zoals afdelingen in een winkel). Optioneel per item. |
 | **Zonder lijst** | Items in een map zonder lijst (zoals "Afdeling?"). |
 | **Zonder map** | Items die (nog) nergens bij horen. In het centrale bestand; in elke map bovenaan als inklapbaar blok (besloten 29 nov). |
-| **Afgerond** | De "winkelmand" van een map: afgevinkte acties, in het mapbestand (dus op alle apparaten gelijk). Eén platte lijst, geen subkoppen (besloten 29 nov). |
-| **Archief** | Logboek van afgeronde acties (als in thuis), per map. |
+| **Gedaan** | De "winkelmand" van een map: afgevinkte acties, in het mapbestand (dus op alle apparaten gelijk). Eén platte lijst, geen subkoppen (besloten 29 nov). |
+| **Archief** | Logboek van gedane acties (als in thuis), per map. |
 
 ## 3. Bestanden
 
@@ -72,9 +72,9 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
 |---|---|
 | `map` (centraal) | `naam`, `notitie`, `link`, `kleur` (sleutel uit de vaste reeks), `fav` (volgnummer bij een favoriet; weg = Overige) |
 | `lijst` (in map) | `id`, `naam` (volgorde = de lijst) |
-| `item` | `naam`; `soort` (`actie`, `notitie`; zonder = actie); `lijst` (lijst-id; weg = zonder lijst); `notitie`; `link` (alleen https); `datum`, `herhaal`, `maanddag`, `klaar` (als thuis-acties); `vast`, `ster` ("1"); `op` (aangemaakt), `opu` (UTC); `af` (UTC-tijdstip afgevinkt: staat in Afgerond); `van` (bij een afgevinkte kopie: id van de herhalende actie) |
+| `item` | `naam`; `soort` (`actie`, `notitie`; zonder = actie); `lijst` (lijst-id; weg = zonder lijst); `notitie`; `link` (alleen https); `datum`, `herhaal`, `maanddag`, `klaar` (als thuis-acties); `vast`, `ster` ("1"); `op` (aangemaakt), `opu` (UTC); `af` (UTC-tijdstip afgevinkt: staat in Gedaan); `van` (bij een afgevinkte kopie: id van de herhalende actie) |
 | `archief` | `naam`, `tijd`, `gewijzigd` (als thuis `historie`) |
-| `instellingen` (centraal) | `archief` (aantal), `afgerond` (bewaartijd), later meer |
+| `instellingen` (centraal) | `archief` (aantal), `gedaan` (bewaartijd), later meer |
 
 ## 4. Synchroniseren
 
@@ -140,7 +140,7 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
 - Aanmaken: eerst het bestand (`conflictBehavior=fail`), dan de regel in `doen.json`.
 - Verwijderen (besloten 29 nov): ook met items erin. Vraag "Huis verwijderen? 12 items gaan naar Zonder map."
   (een lege map zonder vraag). Open acties en notities gaan naar Zonder map in `doen.json`; hun lijst vervalt,
-  de rest (datum, notitie, vast, ster) blijft. Afgerond en Archief gaan mee met het mapbestand naar de
+  de rest (datum, notitie, vast, ster) blijft. Gedaan en Archief gaan mee met het mapbestand naar de
   prullenbak van OneDrive. Volgorde als bij verplaatsen: eerst de items in `doen.json` schrijven, dan het
   mapbestand weg (halverwege mis = hooguit even dubbel, nooit nergens). 6 s Ongedaan maken zet map, lijsten en
   items terug. Gebouwd (29 nov): de app verstuurt het verwijderen pas na de Ongedaan-tijd (handelingen met `wacht`),
@@ -177,10 +177,10 @@ De app opent op Lijsten (of Mappen als er nog geen map gekozen is).
 - Bovenaan de filterrij van thuis: Alles · Nu · Later · Ooit · Herhaal (kleuren, iconen, aantallen; de aantallen tellen
   alleen open acties, ook bij Alles, zodat ze kloppen met "2 van 10"). Alles toont
   alle items per lijst. Een ander filter laat de lijstblokken staan, maar toont daarin alleen de acties die passen;
-  lege blokken verdwijnen. Notities alleen bij Alles (ze hebben geen datum). Afgerond blijft ook in een filter staan,
+  lege blokken verdwijnen. Notities alleen bij Alles (ze hebben geen datum). Gedaan blijft ook in een filter staan,
   met alleen de afgevinkte acties die bij dat filter horen (ze houden hun datum); zo klopt het met "2 van 10" (besloten 29 nov). Vastgezet bovenaan (inklapbaar blok),
   ster bovenaan in zijn blok, te laat met rode datum.
-- Daaronder een compacte regel (besloten 29 nov): links grijs "2 van 10": open acties van alle acties (open plus Afgerond), dus andersom dan Boodschappen in thuis;
+- Daaronder een compacte regel (besloten 29 nov): links grijs "2 van 10": open acties van alle acties (open plus Gedaan), dus andersom dan Boodschappen in thuis;
   notities tellen niet; in een filter alleen wat bij dat filter hoort; geen voortgangsbalk, rechts de klapknop (alles dicht /
   standaard). Geen mapnaam: die staat al in de kop van de app. De kop: mapnaam met pijltje omlaag, tikbaar
   (opent Mappen), rechts het wolkje.
@@ -189,25 +189,25 @@ De app opent op Lijsten (of Mappen als er nog geen map gekozen is).
   apparaat. Koppelen aan deze map: vegen naar links → paneel met "Naar Huis", of in het bewerkscherm. De
   filters gelden ook voor dit blok. Een nieuw item komt altijd in de gekozen map.
 - Dan "Zonder lijst" (alleen als er items zonder lijst zijn), dan de lijsten op volgorde, elk inklapbaar met het
-  aantal; dan **Afgerond** (de mand), inklapbaar.
-- Afgerond (besloten 29 nov):
-  - Afvinken: 1,5 s grijs op zijn plek (mis-tik terugzetten), dan naar Afgerond. Eén platte lijst voor deze map,
+  aantal; dan **Gedaan** (de mand), inklapbaar.
+- Gedaan (besloten 29 nov):
+  - Afvinken: 1,5 s grijs op zijn plek (mis-tik terugzetten), dan naar Gedaan. Eén platte lijst voor deze map,
     zonder subkoppen per lijst (je werkt alleen in de gekozen map); het laatst afgevinkte bovenaan.
-  - Herhalende actie: de actie zelf schuift door naar de volgende keer; in Afgerond komt een losse afgeronde actie
+  - Herhalende actie: de actie zelf schuift door naar de volgende keer; in Gedaan komt een losse gedane actie
     (kopie zonder herhalen, veld `van` = id van de herhalende). Een tik op zo'n kopie: zolang de herhalende actie
-    sindsdien niet nog eens is afgerond, gaat die terug naar die keer en verdwijnt de kopie; anders wordt de kopie
+    sindsdien niet nog eens is gedaan, gaat die terug naar die keer en verdwijnt de kopie; anders wordt de kopie
     een gewone open actie.
   - Een tik op een gewone afgevinkte actie zet hem terug op zijn plek (zijn lijst).
   - Regel (besloten 29 nov): gevuld rondje met wit vinkje, naam doorgestreept en grijs, eronder wanneer afgevinkt
     ("vandaag", "vr 27 nov"); bij een kopie van een herhalende actie ook welke keer ("gisteren · september").
   - Notities kunnen niet afgevinkt worden.
   - Leegmaken: knop in de kop (mandje met kruis), 6 s Ongedaan maken; de acties verdwijnen uit de map, Archief
-    houdt van elke afronding een regel. Vangnet: wat langer dan de bewaartijd "Afgerond" (standaard 3 maanden) in
-    Afgerond ligt, ruimt de app op.
-  - Archief (logboek van alle afrondingen, ook herhalende) per map, te openen vanuit de kop van Afgerond.
-  - Zoeken met `/` vindt ook afgevinkte acties in andere mappen (grijs "afgerond").
-  - Naam (besloten 29 nov): **Afgerond**, niet "Afgerond": hetzelfde woord als het blok in thuis en de bewaartijd in
-    Instellingen. Het aparte blok "Afgerond" van thuis vervalt: dit is dat blok.
+    houdt van elke afronding een regel. Vangnet: wat langer dan de bewaartijd "Gedaan" (standaard 3 maanden) in
+    Gedaan ligt, ruimt de app op.
+  - Archief (logboek van alle afrondingen, ook herhalende) per map, te openen vanuit de kop van Gedaan.
+  - Zoeken met `/` vindt ook afgevinkte acties in andere mappen (grijs "gedaan").
+  - Naam (besloten 29 nov): **Gedaan**, niet "Gedaan": hetzelfde woord als het blok in thuis en de bewaartijd in
+    Instellingen. Het aparte blok "Gedaan" van thuis vervalt: dit is dat blok.
 - Notitie (besloten 29 nov): op de plek van het rondje een blaadje-icoon (28 px, namen blijven uitgelijnd); een tik op het
   blaadje opent het leesvenster, een tik op de naam het bewerkscherm; naar rechts vegen doet niets (de rij schuift niet);
   naar links vegen en lang indrukken openen het leesvenster.
@@ -258,11 +258,11 @@ De app opent op Lijsten (of Mappen als er nog geen map gekozen is).
 
 ### 5.5 Instellingen
 - Synchroniseren (aangemeld als, map, Nu synchroniseren, afmelden), Weergave, Doen (standaardfilter), Bewaren
-  (Archief, Afgerond, Logboek), Gegevens (Backups per bestand, lokale backup, Logboek), App (versiestempel).
+  (Archief, Gedaan, Logboek), Gegevens (Backups per bestand, lokale backup, Logboek), App (versiestempel).
 
 ### 5.6 Uiterlijk
 - Kleuren, maten en letters als thuis (17 px minimum, namen 20 px, koppen 46 px).
-- Afgeronde hoeken (besloten 29 nov): de waarden van thuis, `--r` 6 px (knoppen, velden), `--rk` 10 px (kaarten,
+- Gedane hoeken (besloten 29 nov): de waarden van thuis, `--r` 6 px (knoppen, velden), `--rk` 10 px (kaarten,
   lijsten, meldingen), paneel van onderen 14 px aan de bovenkant, schakelaars rond. golf-score heeft 8/12 px; dat past
   bij het donkere golf-thema, Doen volgt zijn zusterapp.
 - Eigen accentkleur (besloten 29 nov): leisteen `#334E68` (tint `#E2E8EF`), in de app én op het icoon (wit vinkje
@@ -317,7 +317,7 @@ De app opent op Lijsten (of Mappen als er nog geen map gekozen is).
   tot ze nodig zijn (zoeken met `/`: ingelezen bij de eerste `/`, losgelaten na het zoeken).
 - Kopie per bestand apart opslaan (in thuis wordt de hele kopie geschreven).
 - Lijstregels hergebruiken op `recordSleutel`; `content-visibility:auto`; lange lijsten per 50 met "Toon meer (nog n)",
-  als thuis: lijstblokken, Afgerond, Zonder map, zoeken (ook met `/`) en Archief; een ingeklapt blok wordt niet
+  als thuis: lijstblokken, Gedaan, Zonder map, zoeken (ook met `/`) en Archief; een ingeklapt blok wordt niet
   opgebouwd; een net toegevoegd item staat er altijd bij; ander filter, scherm of zoekterm begint weer bij 50.
 - Zoeken op vooraf genormaliseerde naam, één keer per toets.
 - Meten met `test-prestaties.py`: 10 mappen, 2000 items in één map, 4× tragere processor.
@@ -336,7 +336,7 @@ Overgenomen en aangepast uit thuis:
 
 ## 9. Bewuste afwijkingen van conventies.md (op te nemen in §4)
 
-- Als thuis: eigen OneDrive, lokaal eerst met wachtrij, ISO-datums, afgeronde hoeken, Ongedaan maken na 6 s.
+- Als thuis: eigen OneDrive, lokaal eerst met wachtrij, ISO-datums, gedane hoeken, Ongedaan maken na 6 s.
 - Anders dan thuis: meerdere bestanden (één per map), geen samenvoegen tussen personen, eigen scope (app-map).
 
 ## 10. Ontwerpvragen (stap 3, besloten 29 nov)
@@ -345,11 +345,11 @@ Overgenomen en aangepast uit thuis:
 2. ~~Filters~~ — besloten: alleen binnen de gekozen map, geen tellers in Mappen.
 3. ~~Zoeken~~ — besloten: in de map; met `/` in alle mappen.
 4. ~~Verplaatsen zonder kopie~~ — besloten: offline niet, met melding.
-5. ~~Afgerond~~ — besloten: per map, platte lijst, herhalende als losse kopie, leegmaken met de hand plus vangnet.
+5. ~~Gedaan~~ — besloten: per map, platte lijst, herhalende als losse kopie, leegmaken met de hand plus vangnet.
 6. ~~Map en scope~~ — besloten: app-map, `Files.ReadWrite.AppFolder`.
 7. ~~Botsingen~~ — besloten: melding bij tekst, de rest stil met logboek.
 8. ~~Notitie maken~~ — besloten: twee regels boven de balk; + en Enter = actie.
-9. ~~Afgeronde hoeken~~ — besloten: waarden van thuis (6/10 px).
+9. ~~Gedane hoeken~~ — besloten: waarden van thuis (6/10 px).
 10. ~~Kleur~~ — besloten: eigen accentkleur (later misschien omwisselen met thuis) en een kleur per map.
 11. ~~Lokale backup~~ — besloten: eerst alles ophalen; één JSON + één CSV.
 12. ~~Tabbladen~~ — besloten: één scherm Lijsten met de filters bovenaan.
@@ -386,7 +386,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    `SCHEMA` voor item (soort actie/notitie), archief, map en lijst; delen `map`, `mappen`, `lijsten` (reeks,
    volgorde telt), `items`, `archief`, voor elk bestand dezelfde regels; lege delen blijven weg (behalve `items`).
    Verwijzingen, tijdstippen en vaste keuzes worden ook bij het lezen gecontroleerd (`streng`). Instelling `historie`
-   heet `afgerond`. De app werkt nog met één bestand; notities komen in beeld in stap 8.
+   heet `gedaan`. De app werkt nog met één bestand; notities komen in beeld in stap 8.
 6. **Meerdere bestanden — gedaan 29 nov** (versie 1352909-009): kopie per bestand (`kopie`, `kopie_<id>`), model per
    bestand, handeling-doel `b`, ronde over doen.json + gekozen map + bestanden met handelingen (eerst die), mislukt
    er één dan gaan de andere door, dagbackup per bestand (`doen_<id>_backup_…`, `backupDag` per bestand), nieuwe id
@@ -399,20 +399,20 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
    leisteen. Doen toont de gekozen map; een mapbestand gebruikt de bewaartijden van doen.json.
 8. **Lijsten — gedaan 29 nov** (versie 1352909-00F): tabblad Lijsten; filters, "2 van 10" (open van alle acties in
    het filter, notities tellen niet) met Volgorde en een klapknop; blokken Vastgezet, Zonder map (grijs, doen.json),
-   Zonder lijst, de lijsten in volgorde, Afgerond (nieuwste eerst, ook in filters, met leegmaken); open/dicht per
+   Zonder lijst, de lijsten in volgorde, Gedaan (nieuwste eerst, ook in filters, met leegmaken); open/dicht per
    apparaat; per 50. Binnen een filter geen tussenkoppen meer (te laat eerst). Notities met een blaadje (tik =
    lezen, naam = bewerken, zonder Wanneer/Herhalen). Plus-keuze: actie, notitie, "Lijst: …". Volgorde-stand met
-   grepen en potlood (naam, verwijderen met Ongedaan maken; besloten 29 nov: A). Herhalend afronden laat een
-   afgeronde kopie achter; terugtikken van de laatste kopie zet de herhalende terug (naar voren gehaald uit stap 9).
-   Een afgeronde naam mag opnieuw.
+   grepen en potlood (naam, verwijderen met Ongedaan maken; besloten 29 nov: A). Herhalend afvinken laat een
+   gedane kopie achter; terugtikken van de laatste kopie zet de herhalende terug (naar voren gehaald uit stap 9).
+   Een gedane naam mag opnieuw.
 9. **Bewerkscherm — gedaan 29 nov** (versie 1352909-010; sinds 013 de volgorde Naam, Notitie, Wanneer, Herhalen, Link,
    Lijst, Map, besloten 29 nov): eerst velden Naam, Lijst, Notitie, Link, Wanneer, Herhalen
    (besloten 29 nov: B); Lijst-veld alleen bij een item in een map, paneel "Welke lijst?" met Zonder lijst
    bovenaan en een zoekvak dat een bestaande kiest of een nieuwe; die nieuwe ontstaat pas bij Opslaan (weggooien laat
    niets achter; heet er intussen al een zo, dan die; besloten 29 nov). Omzetknop naast de prullenbak
-   (neutraal): wisselt meteen kop en velden, Opslaan legt het vast; naar notitie vervallen datum, herhalen, afgerond en
-   de verwijzing naar een herhalende, met Ongedaan maken als er een datum was of hij afgerond was (besloten 29 nov: A,
-   ook bij afgerond). Het Map-veld komt in stap 10, tussen Naam en Lijst (besloten 29 nov: A).
+   (neutraal): wisselt meteen kop en velden, Opslaan legt het vast; naar notitie vervallen datum, herhalen, gedaan en
+   de verwijzing naar een herhalende, met Ongedaan maken als er een datum was of hij gedaan was (besloten 29 nov: A,
+   ook bij gedaan). Het Map-veld komt in stap 10, tussen Naam en Lijst (besloten 29 nov: A).
 10. **Verplaatsen en verwijderen — gedaan 29 nov** (versie 1352909-012; deel 1 in 011): Map-veld in het
     bewerkscherm, ontvang/vertrek (vertrek wacht op ontvang, vervalt als ontvang niet lukt), naam bezet → "[Huis]",
     dubbele id rechtzetten (de nieuwste `ontv` wint), map verwijderen naar Zonder map (vraag, Ongedaan maken,
@@ -444,10 +444,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     kleuren weg) en punaise, ster en kruisje 4 px uit elkaar.
 11. **Zoeken — gedaan 29 nov** (versie 1352909-018): in de map en `#` zoals in thuis; `/` zoekt in alle mappen.
     Per map een kop (huidige eerst, dan favorieten, de rest, Zonder map laatst), daaronder de treffers op naam en
-    notitie, open vóór afgerond, met grijs de lijst en "afgerond". Mappen die hier nog niet staan, haalt de app
+    notitie, open vóór gedaan, met grijs de lijst en "gedaan". Mappen die hier nog niet staan, haalt de app
     meteen op (een ronde met alleen die bestanden); offline: "n mappen niet doorzocht". Per 50 een knop Meer.
     Een tik opent de map en licht de regel op; terug brengt het zoeken terug. + en Enter maken bij `#` of `/` niets aan.
-    Verder: onder de filters 12 px (net als tussen de blokken) en Afgerond leegmaken als prullenbak in leisteen op een
+    Verder: onder de filters 12 px (net als tussen de blokken) en Gedaan leegmaken als prullenbak in leisteen op een
     knop zoals de inklapknop.
 11b. **Mapscherm als een winkel in thuis — gedaan 29 nov** (versie 1352909-018): Mappen heeft de balk "Map"; een
     nieuwe map (of een bestaande naam) blijft in Mappen en de regel licht op (kiezen met het mapicoon). Het mapscherm
@@ -463,7 +463,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     niet weg); een eigen nieuwe map in de wachtrij telt niet als elders verwijderd; Weggooien bij een elders
     verwijderde doelmap haalt ook het vertrek uit de bron weg; twee vensters tegelijk voegen hun wachtrij samen
     (bekende kenmerken komen niet terug); het bewerkscherm blijft open als een ander venster een andere map kiest;
-    backup bekijken telt items; een notitie is nooit afgerond; maplink alleen veilig (https); statusbalk in de kleur
+    backup bekijken telt items; een notitie is nooit gedaan; maplink alleen veilig (https); statusbalk in de kleur
     van de kop. Open ontwerpvragen uit de review: zie de lijst van 30 nov.
 12. **Backups — gedaan 30 nov:** Backups toont eerst de bestanden (Mappenlijst en Map?, dan elke map) met het aantal
     dagbackups; per bestand de datums, bekijken (mappen, lijsten, items, archief) en terugzetten met een eigen
@@ -500,7 +500,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     zoeken; een tik opent ze in Lijsten, terug komt hier. Na toevoegen in het mapscherm is het vak leeg: zonder
     lijst gaat Lijst? open en licht de regel op, in een lijst licht die lijst op.
     Afvinken geeft geen melding met Ongedaan maken meer (de keuze van de review van 30 nov teruggedraaid): na 1,5 s
-    staat de actie in Afgerond en is daar terug te halen.
+    staat de actie in Gedaan en is daar terug te halen.
 12e. **30 nov, avond (versie 135290A-006):** tabbalk 54 px (zoals Golf, iconen 28 px). Instellingen › Lijsten ›
     Laptopmodus (per apparaat): geen tabbalk, filters 46 px met het aantal naast het icoon. De kop is de wissel: op
     Lijsten naar Mappen, elders naar Lijsten in de laatst gekozen map (niet meer de startmap); het pijltje staat er
@@ -511,14 +511,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     in Lijst?, de zoektreffers en het lijstscherm: tweede regel met datum en herhaling (geen lijstnaam), rechts een
     schuine pijl ↗ (springt naar Lijsten; › is voor een subscherm); het rondje is alleen een teken. De kop onder de
     titelbalk staat vast (schoof 14 px mee). Bewerkscherm: geen label "Naam" (aria-label).
-    Terugzetten uit Afgerond haalt ook de regel in Archief weg (zelfde naam en moment): hij was dus niet archief;
+    Terugzetten uit Gedaan haalt ook de regel in Archief weg (zelfde naam en moment): hij was dus niet archief;
     opnieuw intypen laat Archief staan.
 12g. **30 nov, avond (versie 135290A-008):** bewerkscherm: iconen in de velden (notitie met placeholder "Notitie", link,
     lijst zoals de map; grijs bij Lijst?). Instellingen › Compacte modus (per apparaat, standaard uit): geen labels bij
     Notitie (de knoppen blijven), Link, Lijst en Map.
 12h. **30 nov, avond (versie 135290A-009):** de klapknop wisselt tussen alles dicht en de sterstand: elk blok half
     open (alleen de regels met een ster, de kop houdt het totaal en het pijltje van een dicht blok; zonder ster dicht),
-    Afgerond dicht; vanuit elke andere stand naar de sterstand. Een tik op een halve kop zet dat blok helemaal open;
+    Gedaan dicht; vanuit elke andere stand naar de sterstand. Een tik op een halve kop zet dat blok helemaal open;
     iets nieuws of gevonden zet zijn blok helemaal open. Bewaard als "ster:<blok>" bij de dichte blokken.
 12i. **30 nov, avond (versie 135290A-00A):** compact, bewerkscherm: geen woorden Notitie, Wanneer en Herhalen; onder
     het notitieveld één regel met links "Vandaag" (bij een week "Deze week" enz.) en rechts de drie notitieknoppen;
@@ -548,22 +548,22 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12p. **1 dec (versie 1352951-004), review punt 7:** de klokcontrole gebruikt de nieuwste servertijd die dit apparaat kent
     (het bestand zelf, doen.json, of wat het deze sessie las of schreef); een map die lang niet gewijzigd is, geeft
     geen klokmelding en geen extra schrijfactie meer.
-12q. **1 dec (versie 1352951-005), review punt 8:** de regel in Archief en de afgeronde kopie van een herhalende dragen
+12q. **1 dec (versie 1352951-005), review punt 8:** de regel in Archief en de gedane kopie van een herhalende dragen
     bij welke keer ze horen (bij, voor) en komen vóór het doorschuiven; is de datum intussen al doorgeschoven (op een
     ander apparaat afgevinkt), dan vervallen ze stil ("al gedaan", een regel in het logboek).
 12r. **1 dec (versie 1352951-006), review punt 9:** wachtOpRonde (map verwijderen, een oudere map openen, lokale
-    backup) wacht op een ronde die ná het verzoek begon (sync.gestart / sync.afgerond).
+    backup) wacht op een ronde die ná het verzoek begon (sync.gestart / sync.gedaan).
 12s. **1 dec (versie 1352951-007), review punt 10:** de wereldtijd van een handeling (tu, o.a. de aankomsttijd bij
     verplaatsen) wordt gecorrigeerd met het gemeten klokverschil van dit apparaat (> 30 s). Nog niet gemeten: de
     handeling krijgt tuRuw; de ronde schrijft dan eerst één keer hetzelfde bestand terug om te meten (één keer per
     apparaat) en corrigeert. Aangetoond: met een klok die 5 minuten voorliep, werd een terugverplaatsing ongedaan.
 12t. **1 dec (versie 1352951-008), klapknop, filter en archief:** de klapknop wisselt weer tussen de standaard (alles
-    open, Afgerond dicht) en alles dicht (ook Afgerond); het icoon toont wat een tik doet; de sterstand is weg (oude
-    ster:-keuzes worden bij het lezen weggelaten). Afvinken zet niets meer in Archief. De knop bij Afgerond is een
+    open, Gedaan dicht) en alles dicht (ook Gedaan); het icoon toont wat een tik doet; de sterstand is weg (oude
+    ster:-keuzes worden bij het lezen weggelaten). Afvinken zet niets meer in Archief. De knop bij Gedaan is een
     archiefknop: wat in het actieve filter zichtbaar is, gaat naar Archief met datum, herhaling (van de herhalende bij
-    een kopie), notitie en lijst; met Ongedaan maken. Na de bewaartijd gaat afgerond ook naar Archief (instelling
-    "Afgerond naar Archief na"); staat Archief op 0, dan weg zoals vroeger. Afgerond en Archief volgen het filter, ook in
-    het aantal; een afgeronde kopie telt bij Herhalend; oude Archief-regels (zonder archief) alleen bij Alles. Het
+    een kopie), notitie en lijst; met Ongedaan maken. Na de bewaartijd gaat gedaan ook naar Archief (instelling
+    "Gedaan naar Archief na"); staat Archief op 0, dan weg zoals vroeger. Gedaan en Archief volgen het filter, ook in
+    het aantal; een gedane kopie telt bij Herhalend; oude Archief-regels (zonder archief) alleen bij Alles. Het
     Archief-scherm toont het filtericoon rechts in de kop en de notitie als tweede regel. Opnieuw maakt een nieuwe actie
     met naam, notitie en lijst, zonder datum.
 12u. **1 dec (versie 1352951-009):** in het mapscherm maken + en Enter een lijst (de bovenste keuze in het lijstje
@@ -572,7 +572,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12v. **1 dec (versie 1352951-00A), actieve lijst:** alleen het balkje links, in de mapkleur (geen stip, geen tint).
     Elke lijst een lijsticoon in de mapkleur; Lijst? gestippeld, naam grijs. Lijst? staat er altijd (in een filter of
     tijdens zoeken alleen als er iets in staat) en is de actieve als geen lijst het is; een tik op Lijst? of op de
-    actieve lijst maakt Lijst? actief. Invoer: "Actie of notitie in Lijst?". Vastgezet, Afgerond, Archief: geen icoon.
+    actieve lijst maakt Lijst? actief. Invoer: "Actie of notitie in Lijst?". Vastgezet, Gedaan, Archief: geen icoon.
 12w. **1 dec (versie 1352951-00B), lijsten:** geen actieve lijst meer (een oude keuze wordt weggelaten): nieuw komt
     altijd in Lijst?; een tik op een lijstkop klapt in en uit. Lijsten kunnen favoriet zijn (fav, volgnummer, zoals een
     map; de ster in de kop van het lijstscherm). Volgorde overal: Lijst?, favorieten op nummer, de andere op naam (de
@@ -604,7 +604,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     dan zonder jaar, dan (over twee maanden) alleen de dagen, dan het woord. Kort overal: "wk51", "wk→", het jaar als
     '27 (een jaar als periode blijft 2027; lang voluit).
 12ac. **1 dec (versie 1352951-011):** in het datumveld links het icoon van de gekozen periode (grijs), een tik gaat
-    naar nu. Appicoon: voor "any" afgeronde hoeken (icon.svg met rx, icon-192/512.png met doorzichtige hoeken), voor
+    naar nu. Appicoon: voor "any" gedane hoeken (icon.svg met rx, icon-192/512.png met doorzichtige hoeken), voor
     "maskable" eigen PNG's tot de rand (icon-maskable-192/512.png), zoals conventies.md beschrijft.
 12ad. **1 dec (versie 1352951-012):** tussen het datumveld en de wanneer-knoppen de gewone ruimte (12 px).
 12ae. **1 dec (versie 1352951-013):** op de laptop is het witte vlak onderin zo breed als de lijsten (612 px) en staat het
@@ -642,7 +642,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12as. **1 dec (versie 1352951-021):** een maand in de regel voluit ("december", "januari '27"); past het niet, dan kort.
     Datumveld: "januari '27" → "jan '27" → "jan 27" → "jan".
 12at. **1 dec (versie 1352951-022):** Gedaan heet Archief, app-breed: schermen (kop, regel onder Lijsten, "Archief
-    bijhouden", "Afgerond naar Archief na", archiefknop, backup-overzicht, CSV), code (archiefBewaren, archiefScherm, model.archief
+    bijhouden", "Gedaan naar Archief na", archiefknop, backup-overzicht, CSV), code (archiefBewaren, archiefScherm, model.archief
     enz.; het afgevinkte rondje heet RONDJE.vol) en bestand: formaat 1352909-51C, het deel en de instelling heten archief.
     Omzetting 51B → 51C bij het lezen (bestand, kopie, backup) en in de wachtrij (metKenmerk, zoals context → map). Een
     oudere versie leest 51C niet (nieuwer formaat) en schrijft dan niets. Het veld archief="1" in een archiefregel heet volledig
@@ -656,5 +656,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12aw. **1 dec (versie 1352951-025):** Lijsten: naast de klapknop een sorteerknop (toont A–Z of datum; een tik wisselt;
     per apparaat bewaard, standaard A–Z). Geldt in elk filter; te laat (op datum) en ster blijven bovenaan; zonder datum
     achteraan bij datum. De vaste sortering (Alles op naam, de filters op datum) vervalt.
-13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
+12ax. **1 dec (versie 1352951-026):** Afgerond heet Gedaan, app-breed: schermen (blok Gedaan, "gedaan 3 nov", "Gedaan naar
+    Archief na", archiefknop "Gedaan naar Archief", "gedane acties", export, schermlezer "… gedaan"), code (isGedaan,
+    gedaanBewaren, gedaanNaarArchief, actieAfvinken, blok en id gedaan, klasse .gedaan; sync.rondeKlaar) en bestand:
+    formaat 1352909-51D, de instelling afgerond (bewaartijd) heet gedaan, met omzetting. Wachtrij: een nieuwe handeling
+    krijgt fv (het formaat); een handeling zonder fv komt van een oudere versie en wordt één keer omgezet (context → map,
+    gedaan → archief, instelling gedaan → archief en afgerond → gedaan, in één stap), zodat de oude betekenis van
+    "gedaan" (51B: het archief) nooit als de nieuwe gelezen wordt. Open/dicht (per apparaat): afgerond → gedaan.
+    Ook in de eerdere punten van dit document heet Afgerond nu Gedaan.
+13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
