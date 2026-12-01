@@ -267,16 +267,38 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const odA = onedrive('actie;Schilder bellen\n');
     const wA = await start(odA, {
       kopie: { formaat: '1352909-51B', tekst: JSON.stringify({ versie: '1352909-51B', instellingen: {}, items: {}, gedaan: { houd1: { naam: 'Oude regel', tijd: '2026-11-20T10:00' } } }), eTag: '"oud"', fileId: 'id-doen.json' },
-      wachtrij: [{ actie: 'gedaan', soort: 'gedaan', id: 'hnie1', naam: 'Ramen lappen', tijd: '2026-11-30T10:00', t: '2026-11-30T10:00', wie: 'Testspeler', hid: 'hidA01' }, { actie: 'weg', soort: 'gedaan', id: 'houd1', t: '2026-11-30T10:01', wie: 'Testspeler', hid: 'hidA02' }]
+      wachtrij: [{ actie: 'gedaan', soort: 'gedaan', id: 'hnie1', naam: 'Ramen lappen', tijd: '2026-11-30T10:00', archief: '1', t: '2026-11-30T10:00', wie: 'Testspeler', hid: 'hidA01' }, { actie: 'weg', soort: 'gedaan', id: 'houd1', t: '2026-11-30T10:01', wie: 'Testspeler', hid: 'hidA02' }]
     });
     await rust(2500);
     const t = odA.bestanden['doen.json'].tekst, j = JSON.parse(t);
-    controle('wachtrij van een oudere versie (gedaan, ook weg): omgezet en verstuurd naar archief', !!j.archief && !!j.archief.hnie1 && j.archief.hnie1.naam === 'Ramen lappen' && !('gedaan' in j) && j.versie === wA.eval('FORMAAT'), t);
+    controle('wachtrij van een oudere versie (gedaan, ook weg): omgezet en verstuurd naar archief', !!j.archief && !!j.archief.hnie1 && j.archief.hnie1.naam === 'Ramen lappen' && j.archief.hnie1.volledig === '1' && !('archief' in j.archief.hnie1) && !('gedaan' in j) && j.versie === wA.eval('FORMAAT'), t);
     controle('na het versturen: wachtrij leeg, geen melding dat iets niet doorging', wA.eval('wachtrij.length') === 0 && ![...wA.document.querySelectorAll('#meldingen .melding')].some((m) => /niet doorgevoerd/i.test(m.textContent)));
     wA.document.getElementById('tab-doen').click(); await slaap(30);
     controle('Lijsten: de regel heet Archief', [...wA.document.querySelectorAll('#doenLijst .naaraankopen')].some((k) => /^Archief/.test(k.textContent.trim())));
     wA.document.getElementById('tab-instellingen').click(); await slaap(30);
     controle('Instellingen: Archief en Afgerond naar Archief na', wA.document.getElementById('archiefLabel').textContent === 'Archief' && wA.document.getElementById('afgerondLabel').textContent === 'Afgerond naar Archief na');
+  }
+
+  if (deel('5zAF linkteken opent de link (1 dec)')) {
+    const od = onedrive('actie;Fiets kopen;link=https://www.voorbeeld.nl/fiets\nactie;Bank\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    const open = []; w.open = (u, doel, f) => { open.push(u + '|' + doel + '|' + f); return null; };
+    d.getElementById('tab-doen').click(); await slaap(30);
+    const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').firstChild.textContent === n);
+    rij('Fiets kopen').querySelector('.heeftlink').click(); await slaap(30);
+    controle('lijst: tik op het linkteken opent de link (nieuw tabblad, noopener), niet het bewerkscherm', open.join() === 'https://www.voorbeeld.nl/fiets|_blank|noopener,noreferrer' && d.getElementById('actieScherm').hidden, open.join());
+    rij('Fiets kopen').querySelector('.tekstknop').click(); await slaap(30);
+    const knop = d.getElementById('actieLinkOpen');
+    controle('tik op de naam: het bewerkscherm; het linkicoon is een knop "Link openen"', !d.getElementById('actieScherm').hidden && !!knop && knop.tagName === 'BUTTON' && knop.getAttribute('aria-label') === 'Link openen' && !knop.disabled);
+    knop.click(); await slaap(20);
+    controle('bewerkscherm: het linkicoon opent de link', open.length === 2 && open[1].startsWith('https://www.voorbeeld.nl/fiets|'), open.join(' '));
+    const v = d.getElementById('actieLink'); v.value = ''; v.dispatchEvent(new w.Event('input')); await slaap(10);
+    controle('leeg veld: het icoon doet niets (uit)', knop.disabled);
+    v.value = 'lamp e27'; v.dispatchEvent(new w.Event('input')); await slaap(10); knop.click(); await slaap(10);
+    controle('zoekwoorden: het icoon zoekt (zoals opslaan het zou maken)', !knop.disabled && /^https:\/\/www\.google\.com\/search\?q=lamp\+e27\|/.test(open[2] || ''), open.join(' '));
+    v.value = 'http://voorbeeld.nl/fiets'; v.dispatchEvent(new w.Event('input')); await slaap(10);
+    controle('geen https: uit', knop.disabled);
+    w.close();
   }
 
   if (deel('5z1d botsingsmelding: leesbare waarden')) {
@@ -780,7 +802,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     await wN2.eval("handelen([{ actie: 'archief', soort: 'archief', id: 'houd1', naam: 'Oud', tijd: '" + datumTekstT(-60) + "T10:00' }, { actie: 'nieuw', soort: 'item', id: 'aoud1', velden: { naam: 'Oud', klaar: '" + datumTekstT(-60) + "T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'anie1', velden: { naam: 'Nieuw', klaar: '" + datumTekstT(-2) + "T10:00' } }])");
     await wN2.eval("bewarenZetten('afgerond', '3m', '1m')");
     const namenN = () => wN2.eval("Array.from(model.items.values()).map((x) => x.naam).join() + '|' + Array.from(model.archief.values()).map((x) => x.naam).join()");
-    controle('korter bewaren: afgeronde acties meteen naar Archief op de telefoon (1 dec), ook zonder sync; Archief blijft', namenN() === 'Nieuw|Oud,Oud' && wN2.eval("model.archief.has('gaoud1') && model.archief.get('gaoud1').archief === '1'"), namenN());
+    controle('korter bewaren: afgeronde acties meteen naar Archief op de telefoon (1 dec), ook zonder sync; Archief blijft', namenN() === 'Nieuw|Oud,Oud' && wN2.eval("model.archief.has('gaoud1') && model.archief.get('gaoud1').volledig === '1'"), namenN());
     /* Bezig: een knop die even duurt, laat meteen zien dat hij werkt en kan niet dubbel. */
     wN2.eval("herlaadMetWachtendeWorker = () => {}; melding('m-versie', 'Nieuwe versie beschikbaar.', [{ tekst: 'Herladen', klasse: 'warn', actie: herlaadVoorUpdate }])");
     wN2.document.querySelector('#m-versie .knop').click(); await slaap(30);

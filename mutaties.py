@@ -3,6 +3,7 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
+  ("51C: veld archief blijft", "    if (d.archief && typeof d.archief === 'object') for (const id of Object.keys(d.archief))", "    if (false) for (const id of Object.keys(d.archief))"),
   ("51C: gedaan blijft", "    hernoem(d); hernoem(d.instellingen);", "    hernoem(d.instellingen);"),
   ("51C: instelling blijft", "    hernoem(d); hernoem(d.instellingen);", "    hernoem(d);"),
   ("jaar voluit in de korte tekst", "const jr = !ander ? '' : lang ? ' ' + j : \" '\" + j.slice(2);", "const jr = !ander ? '' : ' ' + j;"),
@@ -12,7 +13,7 @@ MUTATIES = [
   ("herhaaltekst: lange tekst bij een kortere maand", "(dag > 28 ? ' of de laatste dag' : '')", "(dag > 28 ? ', in een kortere maand de laatste dag van de maand' : '')"),
   ("herhaaltekst: Elk kwartaal voluit bij een dag", "return (herhaal === 'kwartaal' ? 'Elk kw.' : elk) + ': '", "return elk + ': '"),
   ("opruimen: niet naar Archief", "    if (archief && !model.archief.has(archiefId(r.id))) {", "    if (false) {"),
-  ("archief: tijd is nu in plaats van afgerond", "const v = { naam: r.naam, tijd: r.klaar, archief: '1' };", "const v = { naam: r.naam, tijd: r.klaar.slice(0, 11) + '00:00', archief: '1' };"),
+  ("archief: tijd is nu in plaats van afgerond", "const v = { naam: r.naam, tijd: r.klaar, volledig: '1' };", "const v = { naam: r.naam, tijd: r.klaar.slice(0, 11) + '00:00', volledig: '1' };"),
   ("archief: lijst niet mee", "  if (r.lijst) v.lijst = r.lijst;\n  return v;", "  return v;"),
   ("archief: datum niet mee", "  if (r.datum) v.datum = r.datum;\n  if (her)", "  if (her)"),
   ("al afgevinkt: toch een kopie en Archief", "if (r && r.herhaal && r.datum !== h.voor) return { status: 'al', reden: 'al-gedaan' }; }", "}"),

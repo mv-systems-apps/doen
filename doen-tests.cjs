@@ -683,12 +683,12 @@ controle('omzetting 51A → 51B: contexten en context worden mappen en map; omge
 });
 
 /* ---------- Gedaan heet Archief (1 dec, formaat 51B → 51C) ---------- */
-controle('omzetting 51B → 51C: het deel gedaan en de instelling gedaan heten archief; omgezet, verder niets kwijt', () => {
-  const oud = JSON.stringify({ versie: '1352909-51B', instellingen: { gedaan: { bewaren: '50' }, afgerond: { bewaren: '1m' } }, items: { a1111: { naam: 'Bellen' } }, gedaan: { h1111: { naam: 'Ramen lappen', tijd: '2026-11-20T15:30' } } });
+controle('omzetting 51B → 51C: het deel gedaan en de instelling gedaan heten archief, het veld archief in een regel volledig; omgezet, verder niets kwijt', () => {
+  const oud = JSON.stringify({ versie: '1352909-51B', instellingen: { gedaan: { bewaren: '50' }, afgerond: { bewaren: '1m' } }, items: { a1111: { naam: 'Bellen' } }, gedaan: { h1111: { naam: 'Ramen lappen', tijd: '2026-11-20T15:30', datum: '2026-W47', archief: '1' } } });
   const r = K.leesBestand(oud);
   const t = JSON.parse(K.schrijfBestand(r.model));
-  return gelijk([r.ok, r.omgezet, r.model.archief.get('h1111').naam, K.instelling(r.model, 'archief', 'bewaren'), K.instelling(r.model, 'afgerond', 'bewaren'), 'archief' in t, 'gedaan' in t, 'gedaan' in t.instellingen, t.instellingen.archief.bewaren, t.versie].join('|'),
-    'true|true|Ramen lappen|50|1m|true|false|false|50|' + K.FORMAAT);
+  return gelijk([r.ok, r.omgezet, r.model.archief.get('h1111').naam, K.instelling(r.model, 'archief', 'bewaren'), K.instelling(r.model, 'afgerond', 'bewaren'), 'archief' in t, 'gedaan' in t, 'gedaan' in t.instellingen, t.instellingen.archief.bewaren, t.versie, r.model.archief.get('h1111').volledig, JSON.stringify(t.archief.h1111)].join('|'),
+    'true|true|Ramen lappen|50|1m|true|false|false|50|' + K.FORMAAT + '|1|{"naam":"Ramen lappen","tijd":"2026-11-20T15:30","datum":"2026-W47","volledig":"1"}');
 });
 controle('omzetting 51A → 51C in één keer (map en archief)', () => {
   const oud = JSON.stringify({ versie: '1352909-51A', instellingen: { gedaan: { bewaren: '0' } }, contexten: { c1111: { naam: 'Huis' } }, items: {}, gedaan: { h1111: { naam: 'Oud', tijd: '2026-11-01T10:00' } } });
@@ -821,7 +821,7 @@ controle('opruimen naar Archief: naam, tijd = afgerond, datum, herhaal (ook van 
       oud01: { naam: 'Schuur', klaar: '2026-07-01T10:00', notitie: 'Sleutel', lijst: 'l0001', datum: '2026-06-30' } } }, gd));
   const d = JSON.parse(K.synchroniseer(b({}), [], NU).tekst), uit = JSON.parse(K.synchroniseer(b({ instellingen: { archief: { bewaren: '0' } } }), [], NU).tekst);
   const g = d.archief || {}, s = g.goud01 || {}, k = g.gkop01 || {};
-  return gelijk([s.naam, s.tijd, s.datum, s.notitie, s.lijst, s.archief, k.herhaal, k.datum, Object.keys(d.items).join(), Object.keys(uit.archief || {}).length, Object.keys(uit.items).join()].join('|'),
+  return gelijk([s.naam, s.tijd, s.datum, s.notitie, s.lijst, s.volledig, k.herhaal, k.datum, Object.keys(d.items).join(), Object.keys(uit.archief || {}).length, Object.keys(uit.items).join()].join('|'),
     'Schuur|2026-07-01T10:00|2026-06-30|Sleutel|l0001|1|week|2026-07-01|her01|0|her01');
 });
 const OUD = () => B({ items: { oud01: { naam: 'Oud', klaar: '2026-07-01T10:00' }, nie01: { naam: 'Nieuw', klaar: '2026-11-20T10:00' } } });

@@ -3,6 +3,10 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("linkteken opent niet", "  if (!h || !h.link) return;\n  e.preventDefault(); e.stopPropagation();", "  if (true) return;\n  e.preventDefault(); e.stopPropagation();"),
+ ("linkteken opent ook de regel", "  if (!h || !h.link) return;\n  e.preventDefault(); e.stopPropagation();", "  if (!h || !h.link) return;"),
+ ("linkknop altijd aan", "linkKan = () => { linkOpen.disabled = !linkVanInvoer(link.value); };", "linkKan = () => {};"),
+ ("wachtrij: veld archief blijft", "if ('archief' in h) { if (!('volledig' in h)) h.volledig = h.archief; delete h.archief; }", ""),
  ("wachtrij niet omgezet", "    if (h && h.soort === 'gedaan') h =", "    if (false) h ="),
  ("maand kort", "  if (periodeSoort(d) === 'maand' && !lang) {", "  if (false) {"),
  ("maand jaar eerst weg", "const r = periodeSoort(d) === 'maand' ? [t.lang].concat(kort(t.kort)) :", "const r = false ? 0 :"),
@@ -146,7 +150,7 @@ M = [
  ("archiveren: herhaal van de herhalende niet mee", "const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');", "const her = r.herhaal || '';"),
  ("handelLog: velden niet mee", "for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'archief']) if", "for (const k of []) if"),
  ("Afgerond: kopie niet onder Herhalend", "a.herhaal || (a.van ? 'van' : '')", "a.herhaal"),
- ("Archief: oude regel ook in een filter", "(g.archief === '1' && inDoenFilter(", "(inDoenFilter("),
+ ("Archief: oude regel ook in een filter", "(g.volledig === '1' && inDoenFilter(", "(inDoenFilter("),
  ("Archief: kop telt alles", "String(archiefZicht(verz).length)", "String(verz.size)"),
  ("Archief: geen filtericoon", "  if (doen.filter && doen.filter !== 'alles') {\n    const f = doen.filter, ic", "  if (false) {\n    const f = doen.filter, ic"),
  ("Archief: notitie niet als tweede regel", "if (x.notitie) { r.classList.add('metnotitie');", "if (false) { r.classList.add('metnotitie');"),
@@ -236,7 +240,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m'
+DELEN = '5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

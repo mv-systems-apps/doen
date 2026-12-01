@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Erb4XcZRKKjrsvkFWKpCtQIXaOLeldq4svmmnCQQL7o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CFWuOvOKjvMYoc2koSs0rF4XTmX/d83Bm1zjCHEveeY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -45,6 +45,10 @@
   /* Iconen in de velden (30 nov avond): notitie en link links in het vak, lijst in het kiesveld (zoals de map). */
   .metic{position:relative;display:block}
   .metic > .vakic{position:absolute;left:12px;top:13px;display:flex;pointer-events:none}
+  /* Het linkicoon is een knop (1 dec): 44 px tikvlak, het icoon op dezelfde plek; in het accent als hij iets opent. */
+  .metic > button.vakic{pointer-events:auto;left:1px;top:2px;width:44px;height:44px;border:0;padding:0;background:transparent;align-items:center;justify-content:center;cursor:pointer}
+  .metic > button.vakic:disabled{cursor:default}
+  .metic > button.vakic:not(:disabled) svg{stroke:var(--accent)}
   #actieScherm .metic > textarea,#actieScherm .metic > input{padding-left:44px}
   .kiesveld .lijstplek{display:flex;flex-shrink:0}
   /* Compacte modus (per apparaat): geen labels bij Notitie, Link, Lijst en Map; de iconen zeggen het. */
@@ -379,7 +383,8 @@
   .wkaart > *{border-top:1px solid var(--rij)}
   .wkaart > *:first-child{border-top:0}
   .keuzerij{width:100%;min-height:60px;border:0;background:#FFFFFF;display:flex;align-items:center;gap:19px;padding:6px 12px 6px 14px;text-align:left;color:var(--tekst)}
-  .heeftlink{display:inline-block;margin-left:8px;color:var(--accent);vertical-align:-1px}
+  /* Het tikvlak om het linkteken groter dan het teken (1 dec: een tik opent de link); de regel blijft even hoog. */
+  .heeftlink{display:inline-block;margin:-10px -10px -10px -2px;padding:10px;color:var(--accent);vertical-align:-1px;cursor:pointer}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .keuzerij .sub{display:block;font-size:17px;color:var(--grijs)}
   .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:#FFFFFF;border-bottom:1px solid var(--lijn)}
@@ -647,7 +652,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-022</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-023</div>
   </section>
 </main>
 
@@ -794,14 +799,14 @@ const SCHEMA = {
     ontv: { type: 'tekst', streng: true, geldig: ALS_TIJD }
   },
   /* Archief: logboek van afrondingen (wat, wanneer). Sinds 1 dec komt een actie hier pas bij archiveren (de knop bij
-     Afgerond, of na de bewaartijd), met zijn datum, herhaling (van de herhalende), notitie en lijst; archief: "1" bij
-     zo'n regel (een oudere regel heeft die gegevens niet en telt alleen bij Alles). */
+     Afgerond, of na de bewaartijd), met zijn datum, herhaling (van de herhalende), notitie en lijst; volledig: "1" bij
+     zo'n regel (tot 51C heette dat veld archief) (een oudere regel heeft die gegevens niet en telt alleen bij Alles). */
   archief: { tijd: { type: 'tijdstip' }, gewijzigd: { type: 'tekst', geldig: ALS_TIJD },
     datum: { type: 'tekst', geldig: OOK_LEEG((v) => !!periodeSoort(v)) },
     herhaal: { type: 'tekst', geldig: OOK_LEEG((v) => HERHAAL_BIJ.dag.indexOf(v) !== -1) },
     notitie: { type: 'tekst' },
     lijst: { type: 'tekst', streng: true, geldig: ALS_ID },
-    archief: { type: 'tekst', geldig: OOK_LEEG((v) => v === '1') } },
+    volledig: { type: 'tekst', geldig: OOK_LEEG((v) => v === '1') } },
   /* Een map (centraal, in doen.json). fav: volgnummer bij een favoriet (zonder = Overige). */
   map: {
     notitie: { type: 'tekst', zet: true },
@@ -969,11 +974,14 @@ const MIGRATIES = [
   { van: '1352909-51A', naar: '1352909-51B', doe: (d) => {
     if (d && typeof d === 'object') for (const [oud, nieuw] of [['contexten', 'mappen'], ['context', 'map']]) if (Object.prototype.hasOwnProperty.call(d, oud)) { if (!Object.prototype.hasOwnProperty.call(d, nieuw)) d[nieuw] = d[oud]; delete d[oud]; }
   } },
-  /* 51B → 51C (1 dec): Gedaan heet Archief; in het bestand worden het deel gedaan en de instelling gedaan archief. */
+  /* 51B → 51C (1 dec): Gedaan heet Archief; in het bestand worden het deel gedaan en de instelling gedaan archief, en in
+     een regel het veld archief volledig. */
   { van: '1352909-51B', naar: '1352909-51C', doe: (d) => {
     if (!d || typeof d !== 'object') return;
     const hernoem = (o) => { if (o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, 'gedaan')) { if (!Object.prototype.hasOwnProperty.call(o, 'archief')) o.archief = o.gedaan; delete o.gedaan; } };
     hernoem(d); hernoem(d.instellingen);
+    /* Het veld archief="1" in een regel heet volledig (anders archief.archief). */
+    if (d.archief && typeof d.archief === 'object') for (const id of Object.keys(d.archief)) { const r = d.archief[id]; if (r && typeof r === 'object' && Object.prototype.hasOwnProperty.call(r, 'archief')) { if (!Object.prototype.hasOwnProperty.call(r, 'volledig')) r.volledig = r.archief; delete r.archief; } }
   } }
 ];
 /* Zet data om naar FORMAAT; true als dat lukt. tabel alleen voor de tests. */
@@ -1344,7 +1352,7 @@ function handelVolgorde(model, h, verz) {
 function handelLog(model, h, verz) {
   if (verz.has(h.id)) return { status: 'al' };
   const v = { naam: h.naam, tijd: h.tijd };
-  for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'archief']) if (typeof h[k] === 'string' && h[k]) v[k] = h[k];
+  for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'volledig']) if (typeof h[k] === 'string' && h[k]) v[k] = h[k];
   try { verz.set(h.id, recordUitJson(h.soort, h.id, v)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
   return { status: 'ok' };
 }
@@ -1354,7 +1362,7 @@ function handelLog(model, h, verz) {
 function archiefId(id) { return 'g' + id; }
 function archiefVelden(model, r) {
   const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');
-  const v = { naam: r.naam, tijd: r.klaar, archief: '1' };
+  const v = { naam: r.naam, tijd: r.klaar, volledig: '1' };
   if (r.datum) v.datum = r.datum;
   if (her) v.herhaal = her;
   if (r.notitie) v.notitie = r.notitie;
@@ -4275,12 +4283,26 @@ function dagIn(el, voor, t, na) {
   zet(t.lang);
   if (t.kort !== t.lang) pasOf(el, () => zet(t.kort), () => zet(t.lang));
 }
-/* Een link staat nooit in een lijst; wel dit teken achter de naam (geen knop): de link open je vanuit het item. */
-function heeftLink() {
+/* Een link staat nooit in een lijst; wel dit teken achter de naam. Een tik op het teken opent de link (1 dec); de
+   regel zelf blijft één knop (geen knop in een knop), dus het teken is geen eigen knop: de klik wordt hieronder
+   onderschept. Met het toetsenbord open je de link in het bewerkscherm of het leesvenster. */
+function heeftLink(url) {
   const l = document.createElement('span'); l.className = 'heeftlink'; l.innerHTML = EXTERN;
+  if (url) l.link = url;
   l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'met link');
   return l;
 }
+function linkOpenen(url) { const v = veiligeLink(url); if (v) window.open(v, '_blank', 'noopener,noreferrer'); }
+/* Vóór de regel (bewerken, vegen, afronden): een tik op het linkteken opent alleen de link. */
+document.addEventListener('click', (e) => {
+  const h = e.target.closest && e.target.closest('.heeftlink');
+  if (!h || !h.link) return;
+  e.preventDefault(); e.stopPropagation();
+  /* Net geveegd of lang ingedrukt (de klik die daarna komt): niets openen. */
+  const r = h.closest('.actierij, .logrij');
+  if ((r && r.veegTot && Date.now() < r.veegTot) || Date.now() < rijLang.slik) return;
+  linkOpenen(h.link);
+}, true);
 /* Lange lijsten (16): per 50; onderaan "Toon meer (nog n)", een tik toont er 50 bij. */
 const PER = 50;
 function toonMeerKnop(rest, klik) {
@@ -4330,7 +4352,7 @@ function metKenmerk(rij) {
   return rij.map((h) => {
     if (h && h.soort === 'context') h = Object.assign({}, h, { soort: 'map' });
     /* 1 dec (51B → 51C): Gedaan heet Archief, ook in een wachtrij van een oudere versie. */
-    if (h && h.soort === 'gedaan') h = Object.assign({}, h, { soort: 'archief' }, h.actie === 'gedaan' ? { actie: 'archief' } : {});
+    if (h && h.soort === 'gedaan') { h = Object.assign({}, h, { soort: 'archief' }, h.actie === 'gedaan' ? { actie: 'archief' } : {}); if ('archief' in h) { if (!('volledig' in h)) h.volledig = h.archief; delete h.archief; } }
     return h && !h.hid ? Object.assign({}, h, { hid: willekeurig(6) }) : h;
   });
 }
@@ -4510,7 +4532,7 @@ const logStand = { open: '', laag: null, max: 50, z: '' };
    regel zonder die gegevens alleen bij Alles. */
 function archiefInFilter(g, vandaag) {
   const f = doen.filter;
-  return !f || f === 'alles' || (g.archief === '1' && inDoenFilter(g.datum || '', f, vandaag, g.herhaal || ''));
+  return !f || f === 'alles' || (g.volledig === '1' && inDoenFilter(g.datum || '', f, vandaag, g.herhaal || ''));
 }
 function archiefZicht(verz) {
   if (!doen.filter || doen.filter === 'alles') return Array.from(verz.values());
@@ -5120,7 +5142,7 @@ function mapRij(c, o) {
   r.innerHTML = '<button class="mapknop" type="button">' + MAP_IC(kleurVan(c)) + '</button>' + (o.greep ? '<span class="nm"></span>' + '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '<button class="nm" type="button"></button><span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
   r.querySelector('.mapknop').setAttribute('aria-label', c.naam + (o.huidig ? ' (gekozen)' : ' kiezen'));
   r.querySelector('.nm').textContent = c.naam;
-  if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink()); // zoals in thuis: het teken achter de naam (29 nov)
+  if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(c.link))); // zoals in thuis: het teken achter de naam (29 nov)
   /* Twee knoppen naast elkaar, geen knop in een knop (30 nov, toegankelijkheid): het icoon kiest, de naam opent. */
   if (!o.greep) r.querySelector('.nm').setAttribute('aria-label', c.naam + ' openen');
   return r;
@@ -5696,7 +5718,7 @@ function actieRij(a, vandaag, groep) {
   r.innerHTML = klaar ? RONDJE.vol : RONDJE.leeg;
   r.setAttribute('aria-label', klaar ? a.naam + ' heropenen' : a.naam + ' afronden');
   rij.querySelector('.nm').textContent = a.naam;
-  if (a.link) rij.querySelector('.nm').appendChild(heeftLink());
+  if (a.link) rij.querySelector('.nm').appendChild(heeftLink(a.link));
   const tekst = rij.querySelector('.tekst');
   const knop = rij.querySelector('.tekstknop');
   const wr = wanneerRegel(a, vandaag, groep);
@@ -5788,7 +5810,7 @@ function notitieRij(n) {
   rij.querySelector('.blaadje').innerHTML = BLAADJE;
   rij.querySelector('.blaadje').setAttribute('aria-label', n.naam + ' lezen');
   rij.querySelector('.nm').textContent = n.naam;
-  if (n.link) rij.querySelector('.nm').appendChild(heeftLink());
+  if (n.link) rij.querySelector('.nm').appendChild(heeftLink(n.link));
   if (n.vast || n.ster) {
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (n.vast ? ', vastgezet' : '') + (n.ster ? ', met ster' : '');
     rij.querySelector('.tekstknop').appendChild(sr);
@@ -6098,7 +6120,7 @@ function zoekRij(r, m, b, q, o) {
   rij.querySelector('.rondje').innerHTML = notitie ? BLAADJE : af ? RONDJE.vol : RONDJE.leeg;
   if (vink) rij.querySelector('.rondje').setAttribute('aria-label', r.naam + (af ? ' heropenen' : ' afronden'));
   rij.querySelector('.nm').textContent = r.naam;
-  if (veiligeLink(r.link)) rij.querySelector('.nm').appendChild(heeftLink());
+  if (veiligeLink(r.link)) rij.querySelector('.nm').appendChild(heeftLink(veiligeLink(r.link)));
   if (o && o.spring) {
     const vandaag = o.vandaag || datumTekst(new Date());
     const w = notitie ? null : wanneerRegel({ open: !af, klaar: r.klaar || '', datum: r.datum, herhaal: r.herhaal }, vandaag, actieGroep(r.datum, vandaag) === 'laat' ? 'laat' : '');
@@ -6742,7 +6764,7 @@ function actieOpenen(id, b) {
     '<div class="veld" id="wanneerVeld"><span class="vh" id="wanneerLabel">Wanneer</span><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div></div>' +
     '<div class="veld" id="herhaalVeld"><span class="vh" id="herhaalLabel">Herhalen</span><div id="herhaalUitleg" aria-live="polite"></div><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div></div>') +
     /* 1 dec: geen zichtbare labels bij Link, Lijst en Map (het icoon in het veld zegt het; de schermlezer hoort het). */
-    '<div class="veld"><label for="actieLink" class="vh">Link</label><span class="metic"><span class="vakic">' + VAK_LINK + '</span><input id="actieLink" aria-label="Link" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
+    '<div class="veld"><label for="actieLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="actieLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><input id="actieLink" aria-label="Link" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
     '<div class="veld" id="lijstVeld"><span class="vh" id="lijstLabel">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
     (a.b || model.mappen.size ? '<div class="veld"><span class="vh" id="mapLabel">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '');
   tagKeuze('actieNotitie', alleNotities, true);
@@ -6757,7 +6779,11 @@ function actieOpenen(id, b) {
   }
   const link = $('actieLink');
   link.value = bd.link;
-  link.addEventListener('input', () => { bd.link = link.value; });
+  /* Het linkicoon in het veld opent de link (1 dec), zolang er een geldige link of zoekwoorden staan. */
+  const linkOpen = $('actieLinkOpen'), linkKan = () => { linkOpen.disabled = !linkVanInvoer(link.value); };
+  linkKan();
+  linkOpen.addEventListener('click', () => linkOpenen(linkVanInvoer(link.value)));
+  link.addEventListener('input', () => { bd.link = link.value; linkKan(); });
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
   $('actieDicht').addEventListener('click', () => { if (bdGewijzigd()) actieVraag(); else actieDicht(); });
   /* Vastzetten en ster: meteen, los van Opslaan (29 nov); niet bij een afgeronde actie. */
