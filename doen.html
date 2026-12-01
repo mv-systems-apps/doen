@@ -478,7 +478,8 @@
   .icoonknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
-  #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(16,32,48,.35)}
+  /* scrollbar-gutter (1 dec): dezelfde ruimte rechts als de inhoud, zodat een paneel precies boven de inhoud staat. */
+  #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(16,32,48,.35);overflow-y:hidden;scrollbar-gutter:stable}
   .oplicht{animation:oplichten 1s ease-out}
   @keyframes oplichten{0%,40%{background:#D5DEE8}100%{background:#FFFFFF}}
   @media (prefers-reduced-motion:reduce){.oplicht{animation:none;outline:3px solid #D5DEE8}}
@@ -665,7 +666,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-02F</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-030</div>
   </section>
 </main>
 

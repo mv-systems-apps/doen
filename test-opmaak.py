@@ -225,9 +225,9 @@ async def main():
         # Panelen op de laptop (29 nov; 1 dec: zo breed als de inhoud, 612 px): in het midden, niet schermbreed.
         r2 = await lp2.evaluate('''async () => { keuzeLijst({ titel: 'Test', secties: [{ opties: [{ id: 'a', naam: 'A' }] }], kies: () => {} });
           const p = document.querySelector('#keuze .paneel').getBoundingClientRect(), sc = document.querySelector('.scherm:not([hidden])').getBoundingClientRect(); sluitKeuze();
-          return [Math.round(p.width), Math.round(p.left + p.width / 2) === Math.round(innerWidth / 2), Math.round(p.width) === Math.round(sc.width - 28)].join(); }''')
+          return [Math.round(p.width), Math.abs(p.left + p.width / 2 - (sc.left + sc.width / 2)) < 1, Math.round(p.width) === Math.round(sc.width - 28) && Math.abs(p.left - (sc.left + 14)) < 1].join(); }''')
         await lctx2.close()
-        check('panelen op de laptop: zo breed als de inhoud (612 px), in het midden (1 dec)', r2 == '612,true,true', r2)
+        check('panelen op de laptop: zo breed als de inhoud (612 px), precies erboven (1 dec)', r2 == '612,true,true', r2)
         check('notitieknoppen op de laptop (muis): in de kop, even groot als het kruisje (1 dec)', r == 'true,true,true,true', r)
         # Herhalen kiezen (29 nov, als thuis 1352909-006): de uitleg eronder komt in beeld, zonder zelf te scrollen.
         await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); document.getElementById('midden').scrollTop = 0; }"); await pg.wait_for_timeout(200)
