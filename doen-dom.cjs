@@ -849,6 +849,13 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     dW.querySelector('#wanneerBlader [aria-label="Later"]').click(); await slaap(10);
     const pijlIn = (el) => !!el && el.querySelectorAll('svg.pijl').length === 1 && el.textContent.indexOf('\u2192') === -1;
     controle('Later: volgende week ("wk 7–13 dec" met een eigen pijl als icoon, 1 dec); het kalendericoon springt terug', /^wk \d/.test(label()) && pijlIn(dW.querySelector('#wanneerBlader label .pas')) && !dW.getElementById('wanneerNu').disabled, label());
+    {
+      const j = new Date().getFullYear(), jj = String(j + 1).slice(2);
+      const pr = (x) => wW.eval("JSON.stringify(periodeRegel('" + x + "', datumTekst(new Date())))");
+      controle('maand in de regel voluit, kort als het niet past (1 dec): "december", "januari \'' + jj + '"', pr(j + '-12') === JSON.stringify({ lang: 'december', kort: 'dec' }) && pr((j + 1) + '-01') === JSON.stringify({ lang: "januari '" + jj, kort: "jan '" + jj }), pr((j + 1) + '-01'));
+      const wt = wW.eval("JSON.stringify(wanneerTreden('" + (j + 1) + "-01', datumTekst(new Date())))");
+      controle('datumveld, maand: januari \'' + jj + ' → jan \'' + jj + ' → jan ' + jj + ' → jan', wt === JSON.stringify(["januari '" + jj, "jan '" + jj, 'jan ' + jj, 'jan']), wt);
+    }
     controle('lijstregel volgende week: "wk (7–13 dec)" met de eigen pijl, geen teken → (1 dec)', wW.eval("(() => { const s = document.createElement('span'); dagIn(s, '', periodeRegel('" + volgende + "', datumTekst(new Date()))); return /^wk \\(\\d/.test(s.textContent) && s.querySelectorAll('svg.pijl').length === 1 && s.querySelector('svg.pijl').getAttribute('aria-label') === 'volgende'; })()"));
     const inp = dW.querySelector('#wanneerBlader input[type="date"]');
     const verder = wW.eval("verschuif(datumTekst(new Date()), 21, 'dag')");

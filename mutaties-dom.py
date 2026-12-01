@@ -3,6 +3,8 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("maand kort", "  if (periodeSoort(d) === 'maand' && !lang) {", "  if (false) {"),
+ ("maand jaar eerst weg", "const r = periodeSoort(d) === 'maand' ? [t.lang].concat(kort(t.kort)) :", "const r = false ? 0 :"),
  ("ster filtert niet", "  const zichtA = acties.filter((a) => (!alleenSter || a.ster) &&", "  const zichtA = acties.filter((a) => (true) &&"),
  ("ster notities niet", "  const zichtN = notities.filter((n) => (!alleenSter || n.ster) &&", "  const zichtN = notities.filter((n) => (true) &&"),
  ("ster niet bewaard", "if (k === 'ster') { alleenSter = true; keuzeBewaren('alleenSter');", "if (k === 'ster') { alleenSter = true;"),

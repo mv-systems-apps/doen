@@ -639,5 +639,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     notities met een ster (tellers volgen, lege lijsten weg, samen met de periodefilters en zoeken); de ster staat dan op
     lichtgeel op de plek van het vergrootglas; een tik zet hem uit. Per apparaat bewaard. Deel 2: @ (map en lijst);
     deel 3: het menu in het map- en lijstscherm (# en ★) en in Mappen (#).
+12as. **1 dec (versie 1352951-021):** een maand in de regel voluit ("december", "januari '27"); past het niet, dan kort.
+    Datumveld: "januari '27" → "jan '27" → "jan 27" → "jan".
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

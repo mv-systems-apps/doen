@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zLMJPraDLGCAztfjMEtUJLdBKZgq8D4HOTowN8NDplo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pCwnU5kf5e7FPaIeN1Ab5nv+olxzM1hk3PgSso1d2a4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -647,7 +647,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-020</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-021</div>
   </section>
 </main>
 
@@ -4166,6 +4166,8 @@ function relDag(datum) {
    "volgende week (…)" (kort zonder haakjes), anders "week 49 (30 nov – 6 dec)", kort "wk 49" (10). */
 function periodeRegel(d, vandaag, lang) {
   const gewoon = periodeTekst(d, vandaag, lang);
+  /* Een maand in de regel (1 dec): voluit ("december", "januari '27"); past het niet, dan kort ("dec", "jan '27"). */
+  if (periodeSoort(d) === 'maand' && !lang) { const sp = gewoon.indexOf(' '); return { lang: MAANDEN_LANG[+d.slice(5, 7) - 1] + (sp === -1 ? '' : gewoon.slice(sp)), kort: gewoon }; }
   if (periodeSoort(d) !== 'week') return dagTekst(d, gewoon, lang);
   /* In de regel kort (30 nov): "nu", "wk→" (volgende week; 30 nov avond; 1 dec zonder spatie), "wk51"; lang (lezen, meldingen) voluit. */
   const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : 'wk→') : '';
@@ -4248,7 +4250,8 @@ function wanneerTreden(d, vandaag) {
   if (periodeSoort(d) === 'week') return weekTreden(d, t.kort);
   /* Een ander jaar (1 dec): "'27", te smal "27", dan zonder jaar. */
   const kort = (x) => [x, x.replace(/ '(\d\d)$/, ' $1'), x.replace(/ '\d\d$/, '')];
-  const r = kort(t.lang).concat(t.kort !== t.lang ? kort(t.kort) : []);
+  /* Een maand (1 dec): eerst "januari '27", dan "jan '27", "jan 27", "jan" (het jaar blijft zo lang mogelijk). */
+  const r = periodeSoort(d) === 'maand' ? [t.lang].concat(kort(t.kort)) : kort(t.lang).concat(t.kort !== t.lang ? kort(t.kort) : []);
   return r.filter((x, i) => r.indexOf(x) === i);
 }
 /* Een week in het datumveld (1 dec): zonder haakjes, de dagen direct achter het weekwoord ("wk51 14–20 dec",
