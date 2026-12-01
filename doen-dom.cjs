@@ -1569,7 +1569,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const mapId = wR.eval("(() => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Huis' } }]); return id; })()"); await slaap(20);
     wR.eval("mapBewerken('" + mapId + "')"); await slaap(30);
     const kp = dR.getElementById('keuze'), vc = dR.getElementById('mapNotitie');
-    controle('mappaneel: ook de drie knoppen', !!kp && kp.querySelectorAll('.notkop .notknop').length === 3);
+    controle('mappaneel: ook de drie knoppen, in de kop (1 dec)', !!kp && kp.querySelectorAll('.kop .notknoppen .notknop').length === 3);
     knop(kp, 'Regel onderaan').click(); await slaap(20);
     controle('leeg veld: alleen de cursor erin', vc.value === '' && dR.activeElement === vc);
     knop(kp, 'Datum bovenaan').click(); await slaap(20);
@@ -1922,8 +1922,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     await rust(2500);
     const centraal = () => JSON.parse(od.bestanden['doen.json'].tekst);
     w.eval("mapBewerken('" + huis + "')"); await slaap(30);
-    const velden = [...d.querySelectorAll('#keuze .veld')].map((x) => (x.querySelector('label,.label2') || {}).textContent).join();
-    controle('mappaneel: Naam, Notitie, Kleur, Link; prullenbak naast Opslaan', velden === 'Naam,Notitie,Kleur,Link' && !!d.getElementById('mapWeg') && d.getElementById('mapWeg').nextElementSibling.id === 'mapOpslaan', velden);
+    const velden = [...d.querySelectorAll('#keuze .veld')].map((x) => (x.querySelector('label,.label2,.vh') || {}).textContent).join();
+    controle('mappaneel: Naam, Notitie, Kleur, Link (alleen voor de schermlezer); prullenbak naast Opslaan', velden === 'Naam,Notitie,Kleur,Link' && !d.querySelector('#keuze .label2') && !!d.getElementById('mapWeg') && d.getElementById('mapWeg').nextElementSibling.id === 'mapOpslaan', velden);
     {
       const cr = (hx) => { const l = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; const [r, g, b] = [1, 3, 5].map((j) => parseInt(hx.slice(j, j + 2), 16)); const L = 0.2126 * l(r) + 0.7152 * l(g) + 0.0722 * l(b); return 1.05 / (L + 0.05); };
       const k = JSON.parse(w.eval('JSON.stringify(KLEUR_HEX)'));
