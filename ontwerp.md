@@ -548,5 +548,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12p. **1 dec (versie 1352951-004), review punt 7:** de klokcontrole gebruikt de nieuwste servertijd die dit apparaat kent
     (het bestand zelf, doen.json, of wat het deze sessie las of schreef); een map die lang niet gewijzigd is, geeft
     geen klokmelding en geen extra schrijfactie meer.
+12q. **1 dec (versie 1352951-005), review punt 8:** de regel in Gedaan en de afgeronde kopie van een herhalende dragen
+    bij welke keer ze horen (bij, voor) en komen vóór het doorschuiven; is de datum intussen al doorgeschoven (op een
+    ander apparaat afgevinkt), dan vervallen ze stil ("al gedaan", een regel in het logboek).
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

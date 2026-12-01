@@ -618,6 +618,19 @@ controle('1 dec: een map terugzetten waarvan de naam bezet is: terug met een num
     const r2 = k.pasToe(m, H({ actie: 'terug', soort: 'item', id: 'a2222', record: { naam: 'Bellen' } }));
     return gelijk([r1.status, r1.hernoemd, m.mappen.get('m3333').naam, m.mappen.get('m3333').kleur, r2.status, r2.reden].join('|'), 'ok|Huis 3|Huis 3|groen|vervallen|naam-bezet');
   }));
+controle('1 dec: een herhalende die al voor deze keer afgevinkt is (datum doorgeschoven): geen tweede kopie en geen tweede regel in Gedaan', () => bouwTest(
+  { items: { a1111: { naam: 'Filter', datum: '2026-02-01', herhaal: 'maand' } } }, (k, m) => {
+    const oud = k.actieLijst(m)[0], rec = Object.assign({}, m.items.get('a1111'));
+    for (const h of k.bouwAfronden(oud, m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111')) k.pasToe(m, H(h));
+    const tweede = k.bouwAfronden(oud, rec, '2026-02-01T10:05', '2026-02-01', 'h2222', 'k2222');
+    const st = tweede.map((h) => k.pasToe(m, H(h)));
+    return gelijk([m.gedaan.size, Array.from(m.items.values()).filter((x) => x.van === 'a1111').length, m.items.get('a1111').datum, st.filter((r) => r.reden === 'al-gedaan').length].join('|'), '1|1|2026-03-01|2');
+  }));
+controle('1 dec: gewoon afvinken (één apparaat): de kopie en Gedaan komen er wel', () => bouwTest(
+  { items: { a1111: { naam: 'Filter', datum: '2026-02-01', herhaal: 'maand' } } }, (k, m) => {
+    for (const h of k.bouwAfronden(k.actieLijst(m)[0], m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111')) k.pasToe(m, H(h));
+    return gelijk([m.gedaan.size, m.items.has('k1111'), m.items.get('a1111').datum].join('|'), '1|true|2026-03-01');
+  }));
 controle('stap 8: oudere kopie terugtikken wordt een gewone open actie (van eraf); herhalende blijft', () => bouwTest(
   { items: { a1111: { naam: 'Gras', datum: '2026-02-15', herhaal: 'week', klaar: '2026-02-08T10:00' }, k1111: { naam: 'Gras', datum: '2026-02-01', klaar: '2026-02-01T10:00', van: 'a1111' } } }, (k, m) => {
     const kop = k.actieLijst(m).find((x) => x.id === 'k1111');

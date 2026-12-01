@@ -2547,6 +2547,24 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const puts = od.verzoeken.filter((x) => /^PUT/.test(x) && x.indexOf(od.bestanden['doen_' + oud + '.json'].id) !== -1).length - puts0;
     controle('oude map lezen (kiezen en /): geen klokmelding en geen schrijfactie in dat bestand', !d2.getElementById('m-klok') && puts === 0, (d2.getElementById('m-klok') ? 'melding ' : '') + puts);
   }
+  if (deel('5zA8 herhalende op twee apparaten afgevinkt: één keer in Afgerond en Gedaan (review 30 nov middag, punt 8)')) {
+    const v = w0dag();
+    function w0dag() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+    const od = onedrive('actie;Filter vervangen;datum=' + v + ';herhaal=maand\nactie;Bel\n');
+    const echt = od.fetch; const P = { uit: false };
+    const odP = { fetch: async (u, i) => { if (P.uit) throw new TypeError('Failed to fetch'); return echt(u, i); } };
+    const L = await start(od, null, new (require('fake-indexeddb').IDBFactory)()); const T = await start(odP, null, new (require('fake-indexeddb').IDBFactory)()); await rust(3000);
+    P.uit = true; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => false });
+    const tik = async (w, naam) => { const id = w.eval("acties.find((a) => a.naam === '" + naam + "' && a.open).id"); w.document.querySelector('.actierij[data-id="' + id + '"] .rondje').click(); await slaap(2000); };
+    await tik(T, 'Filter vervangen');
+    await tik(L, 'Filter vervangen'); await rust(3000);
+    P.uit = false; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => true }); T.eval('planSync(0,true)'); await rust(4000);
+    L.eval('planSync(0,true)'); await rust(3000);
+    const tekst = R(od.bestanden['doen.json'].tekst);
+    const kopie = tekst.split('\n').filter((x) => /^actie;Filter vervangen;.*van=/.test(x)).length, gedaan = tekst.split('\n').filter((x) => /^gedaan;Filter vervangen/.test(x)).length;
+    controle('één kopie in Afgerond en één regel in Gedaan; de datum één keer door', kopie === 1 && gedaan === 1 && L.eval("acties.filter((a) => !a.open).length") === 1, kopie + ' ' + gedaan);
+    controle('in het logboek van het tweede apparaat: al afgevinkt', /al afgevinkt op een ander apparaat/.test(JSON.stringify(await T.eval("kvGet('logboek')"))));
+  }
   if (deel('5z98 koppen: open en dicht')) {
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500); const d = w.document;

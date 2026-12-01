@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ViNH7AXr8iO+0wAhchJDScAyGpIwHXxW/iUvEy+Y6eQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-x4H9Rj0ll2IckWoPRX9BoidkfWah1GyJB5bHe/rAjF4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -613,7 +613,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-005</div>
   </section>
 </main>
 
@@ -1139,6 +1139,10 @@ function handelVervang(model, h) {
 function pasToe(model, h) {
   const regel = eigen(HANDELINGEN, h.actie);
   if (!regel || (regel.soort && regel.soort !== h.soort)) return { status: 'vervallen', reden: 'onbekend' };
+  /* De regel in Gedaan en de afgeronde kopie van een herhalende (bij: de herhalende, voor: zijn datum bij het afvinken):
+     is die datum intussen al doorgeschoven, dan was hij voor deze keer al afgevinkt (op een ander apparaat): niet nog
+     eens (review 30 nov middag, punt 8). */
+  if (h.bij && typeof h.voor === 'string') { const r = model.items.get(h.bij); if (r && r.herhaal && r.datum !== h.voor) return { status: 'al', reden: 'al-gedaan' }; }
   return pasToeIn(model, h, regel, verzameling(model, h.soort));
 }
 function pasToeIn(model, h, regel, verz) {
@@ -1837,7 +1841,16 @@ function notitieLijst(model) {
    de lijst en de notitie, en van = de herhalende. */
 function bouwAfronden(a, record, t, vandaag, gedaanId, kopieId) {
   const hs = [{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: t }];
-  if (gedaanId) hs.push({ actie: 'gedaan', soort: 'gedaan', id: gedaanId, naam: a.naam, tijd: t });
+  /* Bij een herhalende: Gedaan en de kopie onthouden bij welke keer ze horen (bij, voor), en komen vóór het doorschuiven. */
+  const keer = a.herhaal ? { bij: a.id, voor: a.datum || '' } : {};
+  if (gedaanId) hs.push(Object.assign({ actie: 'gedaan', soort: 'gedaan', id: gedaanId, naam: a.naam, tijd: t }, keer));
+  if (a.herhaal && kopieId) {
+    const v = { naam: a.naam, datum: a.datum, klaar: t, van: a.id };
+    if (record.lijst) v.lijst = record.lijst;
+    if (record.notitie) v.notitie = record.notitie;
+    if (record.link) v.link = record.link;
+    hs.push(Object.assign({ actie: 'nieuw', soort: 'item', id: kopieId, velden: v }, keer));
+  }
   if (a.herhaal) {
     /* Per maand/kwartaal/jaar op een dag: de oorspronkelijke dag van de maand onthouden. */
     const opDag = periodeSoort(a.datum) === 'dag' && a.herhaal !== 'week';
@@ -1846,13 +1859,6 @@ function bouwAfronden(a, record, t, vandaag, gedaanId, kopieId) {
     hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende });
     const md = wens && +volgende.slice(8, 10) !== wens ? String(wens) : '';
     if (md !== (record.maanddag || '')) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'maanddag', oud: record.maanddag || '', nieuw: md });
-    if (kopieId) {
-      const v = { naam: a.naam, datum: a.datum, klaar: t, van: a.id };
-      if (record.lijst) v.lijst = record.lijst;
-      if (record.notitie) v.notitie = record.notitie;
-      if (record.link) v.link = record.link;
-      hs.push({ actie: 'nieuw', soort: 'item', id: kopieId, velden: v });
-    }
   } else {
     /* Klaar (niet herhalend): niet meer vastgezet en geen ster (29 nov); heropenen zet ze niet terug. */
     for (const veld of ['vast', 'ster']) if (record[veld]) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld, oud: record[veld], nieuw: '' });
@@ -3376,7 +3382,8 @@ function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
   }
   if (ronde.alias.size) vervangLokaal(ronde.alias);
   logboek(ronde.opgelost.concat(ronde.resultaten.filter((r) => r.status === 'samengevoegd')
-    .map((r) => (r.h.velden && r.h.velden.naam || '') + ': dubbel, samengevoegd')));
+    .map((r) => (r.h.velden && r.h.velden.naam || '') + ': dubbel, samengevoegd'))
+    .concat(Array.from(new Set(ronde.resultaten.filter((r) => r.reden === 'al-gedaan').map((r) => (r.h.naam || (r.h.velden && r.h.velden.naam) || 'Een actie') + ': deze keer al afgevinkt op een ander apparaat')))));
 }
 
 /* Wat een ronde zonder wachtrij nog kan veranderen: het bestand en de dag
