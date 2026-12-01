@@ -624,5 +624,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     van de tekst) in plaats van het teken →; in lijsten, datumveld en leesvenster. Instellingen: Volgende week vanaf
     boven Laptopmodus.
 12al. **1 dec (versie 1352951-01A):** Volgorde (mappen en favoriete lijsten): de sleepgreep rechts in de regel.
+12am. **1 dec (versie 1352951-01B):** map- en lijstscherm: een tik op een regel opent meteen het bewerkscherm eroverheen
+    (ook voor een andere map dan de gekozen; die blijft); na Opslaan of Sluiten terug op dezelfde plek. Geen schuine pijl
+    meer. Het rondje rondt af zoals op Lijsten (1,5 s grijs, terugtikken = niets). Lijst? alleen als er iets in staat.
+    Bewerkscherm: 12 px onder de kopknoppen.
 13. **Afronden:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

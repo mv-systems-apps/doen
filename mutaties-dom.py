@@ -3,6 +3,11 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("bewerken: gekozen map blijft niet", "  if (b === gekozen) return acties.find(", "  if (true) return acties.find("),
+ ("bewerken: terug naar tabblad", "  if (onder && cs.id) deelTerug(onder, tekenMapScherm); else deelDicht();", "  deelDicht();"),
+ ("afvinken mapscherm uit", "  if (e.target.closest('button.rondje')) {", "  if (false) {"),
+ ("Lijst? ook leeg", "    if (zonderLijst.length) blokken.push(", "    if (true) blokken.push("),
+ ("naamcontrole alleen gekozen", "itemsVan(o.b || '').some(", "acties.concat(notities).some("),
  ("greep lijst links", "r.innerHTML = '<span class=\"lijstic\">' + ic + '</span><span class=\"nm\"></span>' +", "r.innerHTML = (grepen ? '<span class=\"greep\"></span>' : '') + '<span class=\"lijstic\">' + ic + '</span><span class=\"nm\"></span>' +"),
  ("pijl als teken", "  if (s.indexOf('→') === -1) { el.textContent = s; return; }", "  { el.textContent = s; return; }"),
  ("pijl alleen in de lijst", "pasTreden(lt, (x) => { metPijl(lt, x); }", "pasTreden(lt, (x) => { lt.textContent = x; }"),

@@ -276,6 +276,11 @@ async def main():
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
           const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)); sluitKeuze(); return a.join() + '|' + b.join(); }''')
         check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm, 1 dec) en in het leesvenster', r == '4,4,4,gat,4,4|4,4', r)
+        # Bewerkscherm (1 dec): onder de knoppen 12 px tot het naamveld, gelijk aan tussen de velden.
+        r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
+          const k = $('actieDicht').getBoundingClientRect(), n = $('actieNaam').getBoundingClientRect(), t = $('actieNotitie').getBoundingClientRect(); actieDicht();
+          return Math.round(n.top - k.bottom) + '|' + Math.round(t.top - n.bottom); }''')
+        check('bewerkscherm: 12 px onder de kopknoppen, gelijk aan tussen de velden', r == '12|12', r)
         # Witruimte onder de filters (29 nov): 12 px, net als tussen de blokken.
         r = await pg.evaluate('''async () => { toonScherm('doen'); tekenDoen(); await new Promise((x) => setTimeout(x, 50));
           const f = $('doenFilters').getBoundingClientRect(), l = $('doenLijst'); const k = [...l.children].map((e) => e.getBoundingClientRect());
