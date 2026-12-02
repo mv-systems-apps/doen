@@ -783,5 +783,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12e6. **2 dec avond (versie 1352952-029), review punt 5:** een lijst kiezen zonder aanraking vlak ervoor (toetsenbord, schermlezer) zet de focus meteen in de invoerbalk; daar staat de keus vast, zonder klok.
 12e7. **2 dec avond (versie 1352952-02A):** in Huidig en Gevonden (Mappen) de ster of ↓ achter de mapnaam, want daar zegt geen blok het; voor de schermlezer ", favoriet," / ", Overig," in de naam van de knop.
 12e8. **2 dec avond (versie 1352952-02B), review punt 6:** + vanuit Alle notities gaat eerst terug naar de gewone weergave (de getypte tekst blijft) en voegt dan toe, zodat het nieuwe item zichtbaar oplicht.
+12e9. **2 dec avond (versie 1352952-02C), review punt 7:** Alle notities gaat uit zodra je Lijsten verlaat (zoals zoeken met /), zodat niet elke ronde alle mappen opgehaald worden.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

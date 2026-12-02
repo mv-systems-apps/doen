@@ -3491,6 +3491,13 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const optA = [...tl.querySelectorAll('.tagoptie')].find((o) => o.dataset.soort === 'actie' || /Actie/.test(o.textContent));
     if (optA) optA.click(); await slaap(80);
     controle('review: + vanuit Alle notities: eerst terug naar de gewone weergave, het item staat er', !secties() && !d.getElementById('doenFilters').hidden && w.eval("acties.some((a) => a.naam === 'Nieuwe actie')") && !!d.querySelector('#doenLijst .actierij .nm') && [...d.querySelectorAll('#doenLijst .actierij .nm')].some((x) => x.firstChild.textContent === 'Nieuwe actie'), secties());
+    vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await slaap(30);
+    knop.click(); await slaap(20); tl.querySelector('[data-menu="notitie"]').click(); await slaap(60);
+    controle('weer in Alle notities, alle mappen in de ophaallijst', !!secties() && w.eval('sync.zoek.size') > 0);
+    d.getElementById('tab-mappen').click(); await slaap(30);
+    controle('review: Lijsten verlaten: Alle notities uit, niet meer alle mappen ophalen', !w.eval('alleNot.aan') && w.eval('sync.zoek.size') === 0);
+    d.getElementById('tab-doen').click(); await slaap(30);
+    controle('terug op Lijsten: de gewone weergave', !secties() && !d.getElementById('doenFilters').hidden && knop.getAttribute('aria-label') === 'Zoeken');
     w.close();
   }
   if (deel('5zAX Archief: datumregel en notitie op één regel (2 dec)')) {
