@@ -3152,33 +3152,19 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('weer aan: 500', veld() === '500' && w.eval('archiefBewaren(model)') === 500, veld());
     w.close();
   }
-  if (deel('5zAO oude formaten: elk mapbestand één keer in het huidige formaat (2 dec)')) {
+  if (deel('5zAO eens per apparaat alle mappen langs (2 dec)')) {
     const od = onedrive(null), F = /const FORMAAT = '([^']+)'/.exec(html)[1];
     od.zet('doen.json', JSON.stringify({ versie: F, instellingen: {}, mappen: { c1111: { naam: 'Huis' }, c2222: { naam: 'Werk' }, c3333: { naam: 'Weg' } }, items: {} }));
-    od.zet('doen_c1111.json', JSON.stringify({ versie: '1352909-51D', instellingen: {}, map: { id: 'c1111', naam: 'Huis' }, lijsten: [], items: { a1111: { naam: 'Kraan', ster: '1' } }, archief: {} }));
+    od.zet('doen_c1111.json', JSON.stringify({ versie: F, instellingen: {}, map: { id: 'c1111', naam: 'Huis' }, lijsten: [], items: { a1111: { naam: 'Kraan' } }, archief: {} }));
     od.zet('doen_c2222.json', JSON.stringify({ versie: F, instellingen: {}, map: { id: 'c2222', naam: 'Werk' }, lijsten: [], items: { b1111: { naam: 'Mail' } }, archief: {} }));
     const eWerk = od.bestanden['doen_c2222.json'].eTag;
     const w = await start(od); await rust(3000);
-    const huis = JSON.parse(od.bestanden['doen_c1111.json'].tekst);
-    controle('een niet gekozen map in een oud formaat: meteen in het huidige, niets kwijt', huis.versie === w.eval('FORMAAT') && huis.items.a1111.naam === 'Kraan' && huis.items.a1111.prio === 'hoog' && !huis.items.a1111.ster, JSON.stringify(huis));
+    controle('de eerste keer: ook de niet gekozen mappen opgehaald', od.verzoeken.some((x) => /doen_c1111/.test(x)) && od.verzoeken.some((x) => /doen_c2222/.test(x)) && !!w.eval("kopieVan('c2222')"));
     controle('een map in het huidige formaat: niet opnieuw geschreven', od.bestanden['doen_c2222.json'].eTag === eWerk);
     controle('onthouden per apparaat', (await w.eval("kvGet('formaatNagekeken')")) === w.eval('FORMAAT'));
     controle('een map zonder bestand: bij het langslopen niet aangemaakt', !od.bestanden['doen_c3333.json']);
     od.verzoeken.length = 0; w.eval('planSync(0, true)'); await rust(2000);
     controle('daarna niet meer alle mappen langs', !od.verzoeken.some((x) => /doen_c(1111|2222)/.test(x)), od.verzoeken.join(' | '));
-    w.close();
-  }
-  if (deel('5zAP ster wordt prioriteit: bestand (51D) en wachtende handelingen (2 dec)')) {
-    const od = onedrive(null);
-    od.zet('doen.json', JSON.stringify({ versie: '1352909-51D', instellingen: {}, mappen: {}, items: { a1111: { naam: 'Kast', ster: '1' }, a2222: { naam: 'Bank' } } }));
-    const w = await start(od, { wachtrij: [
-      { actie: 'zet', soort: 'item', b: '', id: 'a2222', veld: 'ster', oud: '', nieuw: '1', t: '2026-12-02T08:00', tu: '2026-12-02T07:00', fv: '1352909-51D' },
-      { actie: 'nieuw', soort: 'item', b: '', id: 'a3333', velden: { naam: 'Stoel', ster: '1' }, t: '2026-12-02T08:00', tu: '2026-12-02T07:00', fv: '1352909-51D' }] }); await rust(3000); const d = w.document;
-    const t = JSON.parse(od.bestanden['doen.json'].tekst);
-    controle('bestand 51D: ster wordt prio hoog, in het huidige formaat geschreven', t.versie === w.eval('FORMAAT') && t.items.a1111.prio === 'hoog' && !('ster' in t.items.a1111), JSON.stringify(t.items));
-    controle('wachtende handelingen van vóór de update: ster wordt prio hoog, niets vervallen', t.items.a2222.prio === 'hoog' && t.items.a3333.prio === 'hoog' && !('ster' in t.items.a3333) && w.eval('wachtrij.length') === 0 && !/vervallen|Niet doorgevoerd/i.test(d.getElementById('meldingen').textContent), JSON.stringify(t.items));
-    d.getElementById('tab-doen').click(); await slaap(30);
-    controle('in de lijst: alle drie met ! (belangrijk)', d.querySelectorAll('#doenLijst .actierij .rijmerk svg[stroke="#C62828"]').length === 3);
     w.close();
   }
   if (deel('5zAQ Enter in een zoekbalk: het bovenste resultaat in het bewerkscherm (2 dec)')) {

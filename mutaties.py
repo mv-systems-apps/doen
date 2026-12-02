@@ -65,7 +65,6 @@ MUTATIES = [
   ("zoeken: vooraf berekende vorm genegeerd bij wijziging", "(zoek !== undefined ? zoek : zoekVorm(naam)).indexOf(z) !== -1", "zoek.indexOf(z) !== -1"),
   ("gewijzigd: alleen tekstvergelijking (opruimen vergeten in meerDanWachtrij)", "const meerDanWachtrij = opgeruimd > 0 || !!gelezen.omgezet", "const meerDanWachtrij = !!gelezen.omgezet"),
   ("heen-en-weer: schrijven zonder wachtrij bij andere opmaak", "gewijzigd: opgeruimd > 0 || !!gelezen.omgezet || (wachtrij.length > 0 && tekst !== voor) };", "gewijzigd: opgeruimd > 0 || !!gelezen.omgezet || tekst !== voor };"),
-  ("oud formaat pas bij een wijziging schrijven", "gewijzigd: opgeruimd > 0 || !!gelezen.omgezet || (wachtrij", "gewijzigd: opgeruimd > 0 || (wachtrij"),
   ("herhaaltekst: onthouden dag genegeerd", "const x = dagVan(d), dag = maanddag || x.getDate();", "const x = dagVan(d), dag = x.getDate();"),
   ("bewaren 6 maanden telt als een jaar", "'6m': 183,", "'6m': 365,"),
   ("Archief niet begrensd", "logBeperken(model.archief, archiefBewaren(model))", "0"),
@@ -125,8 +124,6 @@ MUTATIES = [
   ("volgende week: geheugen kent de instelling niet", "if (zondagGeheugen.v === vandaag && zondagGeheugen.w === volgendeWeekVanaf) return", "if (zondagGeheugen.v === vandaag) return"),
   ("volgende week: ongeldige waarde telt", "volgendeWeekVanaf = Number.isInteger(n) && n >= 0 && n <= 7 ? n : 0;", "volgendeWeekVanaf = n;"),
   ("reeks: maanden voluit", "e = dagVan(g.eind), M = MAANDEN;", "e = dagVan(g.eind), M = MAANDEN_LANG;"),
-  ("omzetting 51D: ster blijft", "    if (it && typeof it === 'object') for (const id of Object.keys(it)) sterNaarPrio(it[id]);", ""),
-  ("omzetting: ster x wordt hoog", "  if (r.ster === '1' && !Object.prototype.hasOwnProperty.call(r, 'prio')) r.prio = 'hoog';", "  if (!Object.prototype.hasOwnProperty.call(r, 'prio')) r.prio = 'hoog';"),
   ("oud formaat toch gelezen", "  if (v < formaatGetal(OUDSTE_FORMAAT)) return { ok: false, reden: 'te-oud-formaat' };\n", ""),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]

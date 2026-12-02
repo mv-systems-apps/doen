@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mhEJevIUrdV2VC5Ll3T+NyOKeiqORdrZCAis7TnRcCQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NFZz7GPHA53+5wYUGYs9gp5JvYLjL7HWju+gbdN1ZHI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -716,7 +716,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-017</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-018</div>
   </section>
 </main>
 
@@ -1037,22 +1037,10 @@ function recordSleutel(soort, r) {
    Regel: een optioneel veld erbij is géén nieuw formaat (onbekende velden blijven
    bewaard); FORMAAT gaat alleen omhoog bij een andere opbouw, en dan komt hier
    een omzetting bij (ook als er niets om te zetten valt: dan alleen het nummer). */
-/* Oudere formaten (51A–51C) leest de app niet meer (2 dec, stap 2: elk bestand staat sinds versie 006 in het
-   huidige formaat); alleen 51D → 51E blijft voorlopig. */
-const OUDSTE_FORMAAT = '1352909-51D';
-const MIGRATIES = [
-  /* 51D → 51E (2 dec): de ster van een item wordt prioriteit; ster "1" = prio "hoog" (belangrijk). */
-  { van: '1352909-51D', naar: '1352909-51E', doe: (d) => {
-    const it = d && typeof d === 'object' ? d.items : null;
-    if (it && typeof it === 'object') for (const id of Object.keys(it)) sterNaarPrio(it[id]);
-  } }
-];
-/* Een item (record of velden) met ster: prio. ster "1" → "hoog"; een andere ster verdwijnt (was ongeldig). */
-function sterNaarPrio(r) {
-  if (!r || typeof r !== 'object' || !Object.prototype.hasOwnProperty.call(r, 'ster')) return;
-  if (r.ster === '1' && !Object.prototype.hasOwnProperty.call(r, 'prio')) r.prio = 'hoog';
-  delete r.ster;
-}
+/* Oudere formaten leest de app niet meer (2 dec, stap 2: elk bestand staat in het huidige formaat; 's middags ook
+   51D → 51E weg). Bij een volgende formaatwijziging komt hier weer een omzetting bij, en gaat OUDSTE_FORMAAT mee. */
+const OUDSTE_FORMAAT = FORMAAT;
+const MIGRATIES = [];
 /* Zet data om naar FORMAAT; true als dat lukt. tabel alleen voor de tests. */
 function migreren(data, tabel) {
   const lijst = tabel || MIGRATIES;
@@ -4456,22 +4444,10 @@ async function standNagaan() {
   } catch (e) { return false; }
 }
 /* Elke handeling heeft een eigen kenmerk (hid): een ronde haalt precies de verstuurde handelingen uit de wachtrij. */
-/* Bij het lezen van de wachtrij: elke handeling een kenmerk; een handeling van een ouder formaat (of zonder fv) gaat
-   door sterHandeling (2 dec); de omzettingen van vóór 1 dec zijn weg (stap 2). */
+/* Bij het lezen van de wachtrij: elke handeling een kenmerk. (De omzettingen van handelingen van oudere versies zijn
+   weg sinds 2 dec; wat niet meer past, vervalt met de gewone melding.) */
 function metKenmerk(rij) {
-  return rij.map((h) => {
-    if (h && typeof h === 'object' && h.fv !== FORMAAT && (h.fv === undefined || (formaatGetal(h.fv) !== null && formaatGetal(h.fv) < formaatGetal(FORMAAT)))) h = sterHandeling(h);
-    return h && !h.hid ? Object.assign({}, h, { hid: willekeurig(6) }) : h;
-  });
-}
-/* 2 dec (51D → 51E): een handeling met de ster van een item wordt prioriteit (zet, nieuw, terug). */
-function sterHandeling(h0) {
-  const h = Object.assign({}, h0, { fv: FORMAAT });
-  const p = (v) => (v === '1' ? 'hoog' : '');
-  if (h.actie === 'zet' && h.veld === 'ster') { h.veld = 'prio'; h.oud = p(h.oud); h.nieuw = p(h.nieuw); }
-  if (h.velden && typeof h.velden === 'object') { h.velden = Object.assign({}, h.velden); sterNaarPrio(h.velden); }
-  if (h.record && typeof h.record === 'object') { h.record = Object.assign({}, h.record); sterNaarPrio(h.record); }
-  return h;
+  return rij.map((h) => (h && typeof h === 'object' && !h.hid ? Object.assign({}, h, { hid: willekeurig(6) }) : h));
 }
 /* De kopieën van de mapbestanden (kopie_<id>). Een kopie die deze versie niet kan lezen, telt niet; bij het
    starten (opruimen) gaat hij weg, behalve als een nieuwere versie hem schreef. */

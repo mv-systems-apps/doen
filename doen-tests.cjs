@@ -672,16 +672,10 @@ controle('stap 8: volgorde blijft na schrijven en lezen', () => bouwTest(
   }));
 
 /* ---------- oude formaten (2 dec, stap 2): 51A–51C niet meer te lezen, met een eigen reden ---------- */
-controle('oude formaten 51A, 51B en 51C: niet gelezen, reden te-oud-formaat (2 dec, stap 2); 51D wel', () => gelijk(
-  ['51A', '51B', '51C', '51D'].map((v) => { const r = K.leesBestand(JSON.stringify({ versie: '1352909-' + v, instellingen: {}, items: {} })); return r.ok ? 'ok' : r.reden; }).join(),
-  'te-oud-formaat,te-oud-formaat,te-oud-formaat,ok'));
+controle('oude formaten 51A–51D: niet gelezen, reden te-oud-formaat (2 dec, stap 2); 51E wel', () => gelijk(
+  ['51A', '51B', '51C', '51D', '51E'].map((v) => { const r = K.leesBestand(JSON.stringify({ versie: '1352909-' + v, instellingen: {}, items: {} })); return r.ok ? 'ok' : r.reden; }).join(),
+  'te-oud-formaat,te-oud-formaat,te-oud-formaat,te-oud-formaat,ok'));
 controle('een bestand van een nieuwere versie wordt niet gelezen (zo leest een oud apparaat 51E niet)', () => gelijk(K.leesBestand(JSON.stringify({ versie: '1352909-51F', items: {} })).reden, 'nieuwer-formaat'));
-controle('omzetting 51D → 51E (2 dec): ster "1" wordt prio hoog, een andere ster verdwijnt; omgezet', () => {
-  const oud = JSON.stringify({ versie: '1352909-51D', instellingen: {}, items: { a1111: { naam: 'Bellen', ster: '1' }, a2222: { naam: 'Mailen', ster: 'x' }, a3333: { naam: 'Kopen' } } });
-  const r = K.leesBestand(oud), t = JSON.parse(K.schrijfBestand(r.model));
-  return gelijk([r.ok, r.omgezet, t.versie, t.items.a1111.prio, 'ster' in t.items.a1111, 'prio' in t.items.a2222, 'ster' in t.items.a2222, 'prio' in t.items.a3333].join('|'), 'true|true|' + K.FORMAAT + '|hoog|false|false|false|false');
-});
-
 /* ---------- herhalen elk half jaar (29 nov, als thuis 1352909-005) ---------- */
 controle('half jaar: verschuiven bij dag (zelfde dag-regel als maand: 31 aug → 28 feb), maand en kwartaal', () => gelijk([
   K.volgendeKeer('2026-03-05', 'halfjaar', '2026-03-06'), K.volgendeKeer('2026-08-31', 'halfjaar', '2026-09-01', 31), K.volgendeKeer('2027-02-28', 'halfjaar', '2027-03-01', 31),
@@ -900,11 +894,6 @@ controle('ronde (review R F2): zonder eigen wachtrij geen schrijven, ook als de 
 controle('ronde (review 2.1): meerDanWachtrij alleen als er iets anders veranderde dan de eigen wachtrij (opruimen)', () => {
   const t2 = K.schrijfBestand(lees({ items: { nie01: { naam: 'Nieuw', klaar: '2026-11-20T10:00' } } }));
   return gelijk([K.synchroniseer(OUD(), [], NU).meerDanWachtrij, K.synchroniseer(t2, [], NU).meerDanWachtrij, K.synchroniseer(t2, [H({ actie: 'zet', soort: 'item', id: 'nie01', veld: 'notitie', oud: '', nieuw: 'x' })], NU).meerDanWachtrij].join(), 'true,false,false');
-});
-controle('ronde (2 dec): een bestand in een ouder formaat wordt meteen in het huidige geschreven, ook zonder wachtrij', () => {
-  const oud = JSON.stringify({ versie: '1352909-51D', instellingen: {}, items: { a1111: { naam: 'Bellen', ster: '1' } }, archief: {} });
-  const r = K.synchroniseer(oud, [], NU);
-  return gelijk([r.ok, r.gewijzigd, JSON.parse(r.tekst).versie, K.synchroniseer(r.tekst, [], NU).gewijzigd].join('|'), 'true|true|' + K.FORMAAT + '|false');
 });
 controle('ronde: zonder wachtrij en zonder terugzetten is er niets te schrijven', () => {
   return gelijk(K.synchroniseer(K.schrijfBestand(lees(VB)), [], NU).gewijzigd, false);
