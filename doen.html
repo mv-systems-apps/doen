@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-r9EfFM06O9K3NXx2TzTKRZDCMOFy/MOU/dcUUt15cOk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-d2CWcqj5WIRbhNtowxU7qwn5y0cJ1IeIU3lVKn9DW1g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -750,7 +750,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-02A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-02B</div>
   </section>
 </main>
 
@@ -6721,12 +6721,12 @@ function tekenAlleZoeken(doel, q) {
    zoeken in alle mappen; een tik opent de notitie. Per 50. */
 const alleNot = { aan: false, max: PER, q: '' };
 const NOT_IC22 = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4.5" stroke-linecap="round"></path></svg>';
-function alleNotitiesZetten(aan) {
+function alleNotitiesZetten(aan, tekstHouden) {
   alleNot.aan = aan; alleNot.max = PER; alleNot.q = '';
   if (aan) { lijstKeusWeg(); for (const b of model.mappen.keys()) sync.zoek.add(b); if (navigator.onLine) planSync(0, true); }
   else if (!alleZoek.aan) sync.zoek.clear();
   const vak = $('doenTekst');
-  if (vak.value) vakLeeg(vak);
+  if (vak.value && !tekstHouden) vakLeeg(vak);
   vak.placeholder = aan ? 'Zoeken in notities' : 'Actie of notitie';
   if ($('doenLinks').bijwerken) $('doenLinks').bijwerken();
   tekenDoen();
@@ -7068,7 +7068,8 @@ function actieToevoegen(soort) {
   const naam = schoonTekst(inp.value);
   if (!naam) { inp.focus(); return; }
   if (naam[0] === '#' || naam[0] === '/' || naam[0] === '@') { inp.blur(); return; }
-  /* De gekozen lijst geldt voor dit ene item; daarna weer Lijst? (2 dec). */
+  /* Vanuit Alle notities (review 2 dec): eerst terug naar de gewone weergave, zodat je het nieuwe item ziet oplichten. */
+  if (alleNot.aan) alleNotitiesZetten(false, true);
   const inLijst = lijstKeusGeldig() ? lijstKeus.id : '';
   clearTimeout(lijstKeusTimer); lijstKeusTimer = 0; lijstKeus = null;
   vakLeeg(inp);

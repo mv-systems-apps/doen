@@ -3485,6 +3485,12 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     if (knop.dataset.typen === 'true') { knop.click(); await slaap(20); }
     knop.click(); await slaap(40);
     controle('tik op het blaadje: terug naar de gewone weergave (filters, vergrootglas, "Actie of notitie")', !secties() && !d.getElementById('doenFilters').hidden && knop.getAttribute('aria-label') === 'Zoeken' && vak.placeholder === 'Actie of notitie', secties());
+    knop.click(); await slaap(20); tl.querySelector('[data-menu="notitie"]').click(); await slaap(60);
+    vak.focus(); vak.value = 'Nieuwe actie'; vak.dispatchEvent(new w.Event('input')); await slaap(20);
+    d.getElementById('doenPlus').click(); await slaap(30);
+    const optA = [...tl.querySelectorAll('.tagoptie')].find((o) => o.dataset.soort === 'actie' || /Actie/.test(o.textContent));
+    if (optA) optA.click(); await slaap(80);
+    controle('review: + vanuit Alle notities: eerst terug naar de gewone weergave, het item staat er', !secties() && !d.getElementById('doenFilters').hidden && w.eval("acties.some((a) => a.naam === 'Nieuwe actie')") && !!d.querySelector('#doenLijst .actierij .nm') && [...d.querySelectorAll('#doenLijst .actierij .nm')].some((x) => x.firstChild.textContent === 'Nieuwe actie'), secties());
     w.close();
   }
   if (deel('5zAX Archief: datumregel en notitie op één regel (2 dec)')) {
