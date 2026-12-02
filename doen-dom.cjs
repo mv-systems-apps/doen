@@ -217,7 +217,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd,Kw.,½ jr,Jr', [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join());
     dC.getElementById('actieOpslaan').click(); await slaap(50);
     const gisteren = wC.eval("verschuif(datumTekst(new Date()), -1, 'dag')");
-    controle('doen: gisteren is te laat (rood, bovenaan), met herhaalteken', laat('Vuilnis buiten zetten') && dC.querySelector('#doenLijst .actierij .nm').textContent === 'Vuilnis buiten zetten' && /wk$/.test(rijC('Vuilnis buiten zetten').querySelector('.wanneer').textContent), groepen());
+    controle('doen: gisteren is te laat (rood; A–Z gewoon op naam, 2 dec), met herhaalteken', laat('Vuilnis buiten zetten') && /wk$/.test(rijC('Vuilnis buiten zetten').querySelector('.wanneer').textContent), groepen());
     const w0 = wC.eval('wachtrij.length'), h0 = wC.eval('model.archief.size');
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(50);
     const volgende = wC.eval("volgendeKeer('" + gisteren + "', 'week', datumTekst(new Date()))");
@@ -368,7 +368,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("doen.filter = 'alles'"); d.getElementById('tab-doen').click(); await slaap(30);
     const volg = () => [...d.querySelectorAll('#doenLijst .actierij:not(.gedaan) .nm')].map((x) => x.firstChild.textContent).join();
     const k = () => d.getElementById('sorteren');
-    controle('sorteerknop rechts in de titelbalk, na de wolk (1 dec, avond), niet meer in de lijstkop; standaard A–Z; te laat bovenaan', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && k().previousElementSibling === d.getElementById('wolk') && !d.querySelector('#doenLijst #sorteren') && /A–Z, wisselen naar datum/.test(k().getAttribute('aria-label')) && volg() === 'Mest,Appel,Bank,Kast,Zaag', volg());
+    controle('sorteerknop rechts in de titelbalk, na de wolk (1 dec, avond), niet meer in de lijstkop; standaard A–Z, ook te laat op naam (2 dec)', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && k().previousElementSibling === d.getElementById('wolk') && !d.querySelector('#doenLijst #sorteren') && /A–Z, wisselen naar datum/.test(k().getAttribute('aria-label')) && volg() === 'Appel,Bank,Kast,Mest,Zaag', volg());
     k().click(); await slaap(30);
     controle('tik: op datum (zonder datum achteraan); het icoon wisselt (kalendertje los van de pijl); bewaard', volg() === 'Mest,Zaag,Bank,Kast,Appel' && !!k().querySelector('rect[x="1.5"][width="9"]') && /datum, wisselen naar A–Z/.test(k().getAttribute('aria-label')) && (await w.eval("kvGet('sorteerDatum')")) === '1', volg());
     w.eval("doen.filter = 'later'; tekenDoen()"); await slaap(20);
@@ -376,7 +376,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     k().click(); await slaap(30);
     controle('ook in een filter (Later): datum en A–Z', later2.indexOf('Kast') !== -1 && volg().indexOf('Kast') !== -1, later2 + ' | ' + volg());
     w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
-    controle('Nu, A–Z: niet meer vast op datum', volg() === 'Mest,Bank,Zaag', volg());
+    controle('Nu, A–Z: niet meer vast op datum', volg() === 'Bank,Mest,Zaag', volg());
     d.getElementById('tab-mappen').click(); await slaap(30);
     controle('sorteerknop alleen op Lijsten', k().hidden);
     d.getElementById('tab-doen').click(); await slaap(30);
@@ -904,9 +904,12 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const namen = () => [...dF.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.textContent).join(',');
     const knop = (n) => [...dF.querySelectorAll('#doenFilters .filter')].find((b) => b.getAttribute('aria-label').startsWith(n + ','));
     controle('doen-filters: Alles (standaard, links), Nu, Later, Ooit, Herhalend; icoon en aantal', /^Alles:5\*,Nu:2,Later:2,Ooit:1,Herhalend:0$/.test(knoppen()) && koppen() === '', knoppen() + ' ' + koppen());
-    controle('Alles: echt alles, zonder tussenkoppen; eerst te laat (rood), dan alle andere op alfabet', namen() === 'Te laat,Later maand,Vandaag,Volgend jaar,Zomaar' && !!dF.querySelector('#doenLijst .actierij .wanneer.laat'), namen());
+    controle('Alles: echt alles, zonder tussenkoppen; A–Z ook met te laat (rood) gewoon op naam (2 dec)', namen() === 'Later maand,Te laat,Vandaag,Volgend jaar,Zomaar' && !!dF.querySelector('#doenLijst .actierij .wanneer.laat'), namen());
     { const ic = (naam) => { const r = [...dF.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === naam); const s = r && r.querySelector('.wanneer .wicoon svg'); return s ? s.getAttribute('stroke') : '-'; };
       controle('rij: klein icoon van het filter in die kleur voor de datum (te laat: Nu); zonder periode geen icoon', ic('Te laat') === '#C2410C' && ic('Volgend jaar') === '#0E6E8C' && ic('Zomaar') === '-', [ic('Te laat'), ic('Volgend jaar'), ic('Zomaar')].join()); }
+    wF.eval("{ const a = acties.find((x) => x.naam === 'Zomaar'); handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'ster', oud: '', nieuw: '1' }]); }"); await slaap(30);
+    controle('A–Z met een ster: die bovenaan, dan alles op naam (2 dec)', namen() === 'Zomaar,Later maand,Te laat,Vandaag,Volgend jaar', namen());
+    wF.eval("{ const a = acties.find((x) => x.naam === 'Zomaar'); handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'ster', oud: '1', nieuw: '' }]); }"); await slaap(30);
     knop('Nu').click(); await slaap(20);
     controle('Nu: te laat en deze week (stap 8: geen tussenkoppen meer; te laat eerst)', koppen() === '' && /^Te laat/.test(namen()) && /Vandaag/.test(namen()) && !/Volgend jaar|Zomaar/.test(namen()), koppen() + ' ' + namen());
     knop('Later').click(); await slaap(20);
@@ -1218,7 +1221,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     [...dP.querySelectorAll('#doenFilters .filter')].find((b) => b.getAttribute('aria-label').startsWith('Later,')).click(); await slaap(20);
     controle('Later: met ster bovenaan in de groep', namen().split(',').slice(1).join() === 'APK', namen());
     [...dP.querySelectorAll('#doenFilters .filter')][0].click(); await slaap(20);
-    controle('Alles: te laat, dan met ster, dan de rest op alfabet; ster rechts', namen() === 'Kerstkaarten,Belasting,APK,Zomaar' && !!dP.querySelector('.actierij[data-id="' + id('APK') + '"] .rijmerk svg'), namen());
+    controle('Alles: vastgezet, dan met ster, dan de rest op alfabet (ook te laat, 2 dec); ster rechts', namen() === 'Kerstkaarten,APK,Belasting,Zomaar' && !!dP.querySelector('.actierij[data-id="' + id('APK') + '"] .rijmerk svg'), namen());
     const zoek = (t, f) => { dP.getElementById('doenTekst').value = t; wP.eval("doen.zoekIn = " + JSON.stringify(f) + "; tekenDoen()"); };
     zoek('kaart', 'nu'); await slaap(20);
     controle('zoeken binnen Nu: vastgezet Kerstkaarten (Later) niet erbij (29 nov)', !/Vastgezet/.test(koppen()) && !/Kerstkaarten/.test(namen()), koppen() + ' ' + namen());
@@ -1226,7 +1229,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('zoeken binnen Later: wel erbij, bovenaan (1 dec, avond: zonder blok Vastgezet, met de punaise in de regel)', !/Vastgezet/.test(koppen()) && namen().split(',')[0] === 'Kerstkaarten' && !!dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg'), koppen() + ' ' + namen());
     zoek('', ''); await slaap(20);
     wP.eval("actieMerk(" + JSON.stringify(id('Kerstkaarten')) + ", 'vast')"); await slaap(30);
-    controle('punaise uit: blok weg, weer in de gewone volgorde', !/Vastgezet/.test(koppen()) && namen() === 'Belasting,APK,Kerstkaarten,Zomaar', koppen() + ' ' + namen());
+    controle('punaise uit: blok weg, weer in de gewone volgorde', !/Vastgezet/.test(koppen()) && namen() === 'APK,Belasting,Kerstkaarten,Zomaar', koppen() + ' ' + namen());
     await rust(2500);
     controle('in het bestand: ster=1 (gedeeld), vast weg', /^actie;APK;.*ster=1/m.test(R(odP.bestanden['doen.json'].tekst)) && !/vast=1/.test(R(odP.bestanden['doen.json'].tekst)), R(odP.bestanden['doen.json'].tekst));
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'ster')"); await slaap(30);
@@ -2688,19 +2691,19 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     v.value = ''; v.dispatchEvent(new w.Event('input')); await slaap(20);
     d.querySelector('#mapScherm .maprij[data-id="l1111"]').click(); await slaap(30);
     const namen = () => [...d.querySelectorAll('#mapScherm .mapinhoud .zoekrij .nm')].map((x) => x.textContent).join();
-    controle('lijstscherm: kop NU met de map eronder, potlood; te laat eerst, dan op naam, notities erna; geen gedane', d.querySelector('#mapScherm .wdkop h2 .nm').textContent === 'NU' && d.querySelector('#mapScherm .wdkop h2 .sub').textContent === 'Werk'
-      && !!d.querySelector('#mapScherm .wdkop .bewerk') && namen() === 'Zakelijke achterstand,Begroting,Aantekening' && d.querySelector('#lijstItems .tal').textContent === '2' && d.querySelector('#lijstNotities .tal').textContent === '1' && d.querySelector('#lijstItems .kopnaam').textContent === 'Acties' && d.querySelector('#lijstNotities .kopnaam').textContent === 'Notities', namen());
+    controle('lijstscherm: kop NU met de map eronder, potlood; A–Z (ook te laat op naam, 2 dec), notities erna; geen gedane', d.querySelector('#mapScherm .wdkop h2 .nm').textContent === 'NU' && d.querySelector('#mapScherm .wdkop h2 .sub').textContent === 'Werk'
+      && !!d.querySelector('#mapScherm .wdkop .bewerk') && namen() === 'Begroting,Zakelijke achterstand,Aantekening' && d.querySelector('#lijstItems .tal').textContent === '2' && d.querySelector('#lijstNotities .tal').textContent === '1' && d.querySelector('#lijstItems .kopnaam').textContent === 'Acties' && d.querySelector('#lijstNotities .kopnaam').textContent === 'Notities', namen());
     { const k = d.getElementById('sorteren');
       controle('lijstscherm: de sorteerknop in de titelbalk (1 dec, avond)', !k.hidden);
       w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'n6666', velden: { naam: 'Aanvraag', lijst: 'l1111', datum: '2099-01-05' } }], '" + b + "'))"); await slaap(30);
       const was = w.eval('sorteerDatum'); if (was) { k.click(); await slaap(30); }
-      controle('A–Z: te laat eerst, dan op naam', namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening', namen());
+      controle('A–Z: alles op naam, ook te laat', namen() === 'Aanvraag,Begroting,Zakelijke achterstand,Aantekening', namen());
       k.click(); await slaap(30);
       controle('tik: acties op datum (te laat eerst), notities blijven op naam', namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening' || namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening', namen());
       w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'n6666', veld: 'datum', oud: '2099-01-05', nieuw: '2099-12-20' }], '" + b + "'))"); await slaap(30);
       controle('op datum: Begroting (8 dec) voor Aanvraag (20 dec)', namen() === 'Zakelijke achterstand,Begroting,Aanvraag,Aantekening', namen());
       k.click(); await slaap(30);
-      controle('terug naar A–Z: Aanvraag voor Begroting', namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening', namen());
+      controle('terug naar A–Z: Aanvraag voor Begroting', namen() === 'Aanvraag,Begroting,Zakelijke achterstand,Aantekening', namen());
       d.querySelector('#lijstNotities .kopbalk').click(); await slaap(30);
       controle('Notities inklappen: dicht (aantal blijft), bewaard per apparaat', !d.querySelector('#lijstNotities .lijst') && d.querySelector('#lijstNotities .tal').textContent === '1' && w.eval("doen.dicht.has('ls:notities')"));
       d.querySelector('#lijstNotities .kopbalk').click(); await slaap(30);

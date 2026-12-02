@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WVtENBRAEKmrgrwFe6wvdA063G5n8Xq3SRx0VHNdTA4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-h3F72qJ6+8d7ASwTBJsPuhqUPBQVIGfN3Xt1GVkcyC0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -719,7 +719,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-008</div>
   </section>
 </main>
 
@@ -5560,11 +5560,11 @@ function tekenLijstScherm(c) {
     if (r.soort === 'notitie') not.push(r); else if (actieGroep(r.datum, vandaag) === 'laat') laat.push(r); else act.push(r);
   }
   /* Acties en Notities apart (1 dec, avond), inklapbaar (per apparaat, voor alle lijsten), tijdens zoeken open. Acties:
-     te laat eerst, dan volgens de sorteerknop (datum of A–Z); notities op naam. Een leeg blok staat er niet. */
+     volgens de sorteerknop (op datum: te laat eerst; A–Z: alles op naam, 2 dec); notities op naam. Een leeg blok staat er niet. */
   const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
   const grens = new Map(), g = (r) => { let v = grens.get(r); if (!v) { v = r.datum ? periodeGrenzen(r.datum) : { begin: '9', eind: '9' }; grens.set(r, v); } return v; };
   const opDatum = (x, y) => { const a = g(x), c2 = g(y); return a.eind < c2.eind ? -1 : a.eind > c2.eind ? 1 : a.begin < c2.begin ? -1 : a.begin > c2.begin ? 1 : naam(x, y); };
-  const acties = laat.sort(opDatum).concat(act.sort(sorteerDatum ? opDatum : naam));
+  const acties = sorteerDatum ? laat.sort(opDatum).concat(act.sort(opDatum)) : laat.concat(act).sort(naam); // A–Z: ook te laat op naam (2 dec)
   const inhoud = doel.querySelector('.mapinhoud');
   const blok = (sleutel, id, titel, rijen) => {
     if (!rijen.length) return;
@@ -6069,18 +6069,19 @@ function rijVoor(x, vandaag, groep, metLijst) {
   actieGeheugen.set(x.id, { sleutel, rij, pas: null });
   return rij;
 }
-/* Volgorde binnen een blok: wat te laat is eerst (vroegste eerst), dan in een filter op datum, bij Alles op naam;
-   met een ster bovenaan in die groep; notities erna (op naam). */
+/* Volgorde binnen een blok: op datum (te laat vanzelf eerst) of A–Z (2 dec: ook te laat gewoon op naam, de rode datum
+   zegt genoeg); met een ster bovenaan; notities erna (op naam). */
 const sterEerst = (l) => l.filter((a) => a.ster).concat(l.filter((a) => !a.ster));
 function blokVolgorde(lijst, vandaag, actief) {
   const opDatum = (x, y) => { const ex = x.eind || '9', ey = y.eind || '9', bx = x.begin || '9', by = y.begin || '9';
     return ex < ey ? -1 : ex > ey ? 1 : bx < by ? -1 : bx > by ? 1 : SORTEER.compare(x.naam, y.naam); };
   const act = lijst.filter((x) => x.soort !== 'notitie'), not = lijst.filter((x) => x.soort === 'notitie');
-  const laat = act.filter((a) => actieGroep(a.datum, vandaag) === 'laat').sort(opDatum);
-  /* De sorteerknop (1 dec): A–Z of op datum, in elk filter; te laat (op datum) en ster blijven bovenaan. */
-  const rest = act.filter((a) => actieGroep(a.datum, vandaag) !== 'laat').sort(sorteerDatum ? opDatum : (x, y) => SORTEER.compare(x.naam, y.naam));
   const groep = !actief || actief === 'alles' ? 'alles' : actief === 'herhaal' ? 'week' : actief;
-  return sterEerst(laat).map((a) => [a, 'laat']).concat(sterEerst(rest).map((a) => [a, groep]), sterEerst(not).map((n) => [n, 'n']));
+  const isLaat = (a) => actieGroep(a.datum, vandaag) === 'laat';
+  /* De sorteerknop (1 dec): A–Z of op datum, in elk filter; op datum eerst wat te laat is, de ster bovenaan. */
+  const opNaam = (x, y) => SORTEER.compare(x.naam, y.naam);
+  const acties = sorteerDatum ? sterEerst(act.filter(isLaat).sort(opDatum)).concat(sterEerst(act.filter((a) => !isLaat(a)).sort(opDatum))) : sterEerst(act.slice().sort(opNaam));
+  return acties.map((a) => [a, isLaat(a) ? 'laat' : groep]).concat(sterEerst(not).map((n) => [n, 'n']));
 }
 /* De lijsten van een map in de vaste volgorde (1 dec): favorieten op hun nummer, dan de andere op naam. */
 function lijstFavorieten(m) { return Array.from(m.lijsten.values()).filter(favNr).sort((a, b) => favNr(a) - favNr(b) || SORTEER.compare(a.naam, b.naam)); }
