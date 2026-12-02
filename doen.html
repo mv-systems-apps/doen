@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Bumed1u4WIgyrQK3pU06kHu75MJ69yEVKqgSEn/hKKw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FZ3AUOkyT0GH5FvGbwu1z0BA0h8hqVWQVT4EBtO2KaI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -488,11 +488,11 @@
   .lijstkop .lijstic{flex-shrink:0}
   .lijstkop{position:relative}
   .lijstkop .lijstkies{flex:none;align-self:stretch;width:44px;min-height:40px;margin:-4px -11px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  .lijstkop.keus::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--keuskleur);transform-origin:bottom;animation:lijstAftel 5000ms linear var(--keusal) forwards}
+  .lijstkop.keus::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--keuskleur);transform-origin:bottom;animation:lijstAftel var(--keusduur) linear var(--keusal) forwards}
   .lijstkop.keus.keusvast::before{animation:none;transform:scaleY(var(--keusrest))}
   @keyframes lijstAftel{from{transform:scaleY(1)}to{transform:scaleY(0)}}
   @media (prefers-reduced-motion:reduce){.lijstkop.keus::before{animation-timing-function:steps(6)}}
-  .doeldoel{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:6px;padding:0 12px;pointer-events:none;color:#627D98;font-size:20px;white-space:nowrap;overflow:hidden}
+  .doeldoel{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:6px;padding:0 12px;pointer-events:none;color:#5A6472;font-size:20px;white-space:nowrap;overflow:hidden}
   .doeldoel svg{flex:none;width:18px;height:18px}
   .plusdoel svg{flex:none;width:20px;height:20px}
   .doeldoel .lnm,.plusdoel .lnm{overflow:hidden;text-overflow:ellipsis}
@@ -750,7 +750,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-02C</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-02D</div>
   </section>
 </main>
 
@@ -4647,7 +4647,7 @@ function focusTerug(k) {
 /* Een paneel tonen, als laag: terug sluit het (of vraagt eerst, via k.vraag). */
 /* Bediening: toetsenbord of aanraken/muis (2 dec). Een toets haalt de stille focus weg, zodat de rand dan wel komt. */
 let metToetsen = false;
-document.addEventListener('keydown', (e) => { if (e.key === 'Tab' || e.key.indexOf('Arrow') === 0 || e.key === 'Enter' || e.key === ' ') { metToetsen = true; for (const x of document.querySelectorAll('.stilfocus')) x.classList.remove('stilfocus'); } }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Tab' || (e.key || '').indexOf('Arrow') === 0 || e.key === 'Enter' || e.key === ' ') { metToetsen = true; for (const x of document.querySelectorAll('.stilfocus')) x.classList.remove('stilfocus'); } }, true);
 document.addEventListener('pointerdown', () => { metToetsen = false; }, true);
 function keuzeTonen(k) {
   document.body.appendChild(k);
@@ -4881,7 +4881,8 @@ function logOpnieuw(soort, id) {
   const nn = normNaam(x.naam);
   /* Alleen in het eigen bestand; een open exemplaar gaat voor een gedaan. */
   const isNot = x.wat === 'notitie';
-  const zelfde = (isNot ? notities : acties).filter((y) => y.b === gekozen && normNaam(y.naam) === nn);
+  /* Een open item met dezelfde naam van de andere soort telt ook (review 2 dec): anders voegt het stil samen. */
+  const zelfde = acties.concat(notities).filter((y) => y.b === gekozen && normNaam(y.naam) === nn);
   const a = zelfde.find((y) => y.open) || zelfde[0];
   if (a && a.open) { sluitMelding('m-opnieuw', [{ vet: a.naam }, ' staat al open.']); return; }
   if (a && itemVan(a)) {
@@ -5495,7 +5496,7 @@ function tekenMappen() {
   }
   /* Zonder map (29 nov): een gewone keuze, zonder lijsten (dus geen mapscherm); een tik op de regel kiest hem. Gekozen:
      onder Huidig. */
-  const zonder = Array.from(model.items.values()).filter((r) => r.soort === 'notitie' || !r.klaar || r.herhaal).length;
+  const zonder = Array.from(model.items.values()).filter((r) => !isGedaan(r)).length; // gedane notities tellen niet (review 2 dec)
   const zonderRij = () => {
     const r = document.createElement('div'); r.className = 'maprij zonder' + (gekozen ? '' : ' huidig');
     if (!gekozen) r.style.setProperty('--streep', '#8D96A6');
@@ -6205,7 +6206,7 @@ function notitieRij(n, metLijst) {
 }
 function rijVoor(x, vandaag, groep, metLijst) {
   if (x.soort !== 'notitie') return actieRijUitGeheugen(x, vandaag, groep, metLijst);
-  const sleutel = [recordSleutel('item', x.rec), 'n', x.vast || metLijst ? lijstNaamVan(x) : '', doen.vertrekt.has(x.id) ? 'v' : ''].join('\u0001');
+  const sleutel = [recordSleutel('item', x.rec), 'n', x.vast || metLijst ? lijstNaamVan(x) : '', doen.vertrekt.has(x.id) ? 'v' : '', x.open ? '' : vandaag].join('\u0001'); // gedaan: "vandaag" verschuift (review 2 dec)
   const g = actieGeheugen.get(x.id);
   if (g && g.sleutel === sleutel) return g.rij;
   const rij = notitieRij(x, metLijst);
@@ -6301,7 +6302,7 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
     kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = PIN(true);
     const t = document.createElement('span'); t.textContent = titel; kn.appendChild(t);
   }
-  if (kop) sec.appendChild(alsKop(kop));
+  if (kop) { const h = alsKop(kop); if (o.lijstId !== undefined) h.setAttribute('aria-label', titel); sec.appendChild(h); } // de kop heet de lijst, niet "Nieuw item in …" (review 2 dec)
   if (open) {
     const l = document.createElement('div'); l.className = 'lijst';
     const max = doen.max.get(sleutel) || PER;
@@ -6340,7 +6341,7 @@ function sorteerKnop() {
   const k = $('sorteren');
   /* Ook in het mapscherm (2 dec): daar sorteert hij Lijst?. */
   const mapScherm = !!cs.id && deel.el === $('mapScherm') && !$('mapScherm').hidden;
-  k.hidden = !gekoppeld || !(mapScherm || (!$('scherm-doen').hidden && !deel.el));
+  k.hidden = !gekoppeld || !(mapScherm || (!$('scherm-doen').hidden && !deel.el && !alleNot.aan)); // in Alle notities doet hij niets (review 2 dec)
   if (k.hidden) { sorteerMenuDicht(); return; }
   const l = (indelingKiesbaar() ? (platLijst ? 'Eén lijst, ' : 'Per lijst, ') : '') + (sorteerDatum ? 'op datum' : 'A–Z');
   if (k.getAttribute('aria-label') === l) return;
@@ -6356,12 +6357,14 @@ function sorteerMenuDicht() {
   $('sorteren').setAttribute('aria-expanded', 'false');
 }
 function sorteerKiezen(wat) {
+  const metFocus = $('sorteerMenu').contains(document.activeElement); // gekozen met het toetsenbord: daarna terug op de knop
   sorteerMenuDicht();
   if (wat === 'lijst' || wat === 'plat') {
     platLijst = wat === 'plat'; keuzeBewaren('platLijst');
     if (platLijst) lijstKeusWeg(); // zonder lijstkoppen valt er niets te kiezen
   } else { sorteerDatum = wat === 'datum'; keuzeBewaren('sorteerDatum'); }
   sorteerKnop(); tekenDoen(); if (cs.id) tekenMapScherm();
+  if (metFocus) $('sorteren').focus();
 }
 function sorteerMenu(toetsen) {
   const m = $('sorteerMenu'), k = $('sorteren');
@@ -6390,9 +6393,12 @@ document.addEventListener('keydown', (e) => {
   const m = $('sorteerMenu');
   if (m.hidden) return;
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sorteerMenuDicht(); $('sorteren').focus(); return; }
+  if (e.key === 'Tab') { sorteerMenuDicht(); return; } // de focus gaat gewoon verder
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
-    e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus();
+    e.preventDefault();
+    if (i < 0) { bs[e.key === 'ArrowDown' ? 0 : bs.length - 1].focus(); return; } // nog niet in het menu: eerste of laatste
+    bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus();
   }
 }, true);
 function kopKnoppen(sleutels) { const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(allesKlapKnop(sleutels)); return w; }
@@ -6551,8 +6557,8 @@ function gedaanNaarArchief(lijst) {
     terug.push({ actie: 'terug', soort: 'item', b: a.b, id: a.id, record: recordNaarJson('item', r) });
   }
   handelen(hs);
-  const alleenNot = lijst.every((a) => a.soort === 'notitie');
-  ongedaanMelding([telTekst(lijst.length, alleenNot ? 'notitie' : 'actie', alleenNot ? 'notities' : 'acties') + (archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')], terug);
+  const alleenNot = lijst.every((a) => a.soort === 'notitie'), alleenAct = lijst.every((a) => a.soort !== 'notitie');
+  ongedaanMelding([telTekst(lijst.length, alleenNot ? 'notitie' : alleenAct ? 'actie' : 'item', alleenNot ? 'notities' : alleenAct ? 'acties' : 'items') + (archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')], terug);
 }
 /* Zoeken in alle mappen (stap 11, ontwerp §5.2): "/" vooraan. Bij de eerste "/" haalt de ronde ontbrekende en
    gewijzigde mapbestanden op (eTag); offline wat er is, met grijs hoeveel mappen niet doorzocht zijn. Volgorde: de
@@ -6843,8 +6849,6 @@ function tekenDoen() {
     doel.appendChild(p); return;
   }
   $('doenFilters').hidden = false;
-  /* De invoerbalk zegt waar iets nieuws terechtkomt: een gekozen lijst als icoon en naam (2 dec). */
-  lijstKeusInvoer();
   const vandaag = datumTekst(new Date());
   const z = zoekVorm($('doenTekst').value);
   if (!z) doen.zoekIn = '';
@@ -7032,6 +7036,7 @@ function lijstKeusVast() {
 function lijstKeusBalk(kop) {
   kop.classList.add('keus');
   kop.style.setProperty('--keuskleur', kleurVan(huidigeMap()));
+  kop.style.setProperty('--keusduur', KEUS_MS + 'ms'); // één bron voor de duur (review 2 dec)
   if (lijstKeus.vast) { kop.classList.add('keusvast'); kop.style.setProperty('--keusrest', lijstKeus.rest.toFixed(3)); }
   else kop.style.setProperty('--keusal', -Math.round(performance.now() - lijstKeus.start) + 'ms'); // opnieuw getekend: verder waar hij was
 }
@@ -7053,13 +7058,23 @@ function lijstKeusInvoer() {
   plek.hidden = !toon;
   if (!toon) return;
   const d = lijstKeusDoel('doelin');
+  const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = 'Nieuw item in '; plek.appendChild(vh); // voor de schermlezer (review 2 dec)
   while (d.firstChild) plek.appendChild(d.firstChild);
   plek.classList.toggle('zonder', !lijstKeus.id);
   plek.style.left = vak.offsetLeft + 'px'; plek.style.width = vak.offsetWidth + 'px';
 }
 $('doenTekst').addEventListener('focus', lijstKeusVast);
 /* De balk verlaten zonder toe te voegen: de keus vervalt. (+ en de keuze erboven houden de focus vast.) */
-$('doenTekst').addEventListener('blur', () => { if (lijstKeus && lijstKeus.vast) lijstKeusWeg(); });
+/* Pas na de tik die de blur veroorzaakte opnieuw tekenen (review 2 dec): anders verdwijnt de knop onder je vinger en
+   gaat die tik verloren. Met Tab (geen tik) na een korte pauze. */
+$('doenTekst').addEventListener('blur', () => {
+  if (!(lijstKeus && lijstKeus.vast)) return;
+  let klaar = false;
+  const deze = lijstKeus; // alleen deze keus; een nieuwe keus intussen blijft staan
+  const weg = () => { if (klaar) return; klaar = true; if (lijstKeus === deze && document.activeElement !== $('doenTekst')) lijstKeusWeg(); };
+  document.addEventListener('click', () => setTimeout(weg, 0), { once: true, capture: true });
+  setTimeout(weg, 500);
+});
 /* Waar iets nieuws terechtkomt: in de gekozen map (Zonder lijst), anders in doen.json. Een open item (of
    herhalende) met dezelfde naam daar telt als bestaand; een gedane niet (die blijft in Gedaan staan). */
 function openOpNaam(nn) { const b = gekozen; return acties.concat(notities).find((x) => x.b === b && !isGedaan(x.rec) && normNaam(x.naam) === nn) || null; }
@@ -7311,7 +7326,7 @@ document.addEventListener('scroll', (e) => {
   tagLijst.hidden = true;
 }, true);
 /* Alle notities samen, zodat dezelfde tag overal gelijk gespeld wordt. */
-function alleNotities() {
+function notitieTeksten() {
   return acties.map((a) => a.notitie);
 }
 /* De + (1 dec, avond): typen is alleen zoeken; pas de + toont "+ [icoon] naam" boven de balk, één regel per soort die
@@ -7578,7 +7593,7 @@ function actieOpenen(id, b) {
     '<div class="veld"><label for="actieLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="actieLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><input id="actieLink" aria-label="Link" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
     '<div class="veld" id="lijstVeld"><span class="vh" id="lijstLabel">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
     (a.b || model.mappen.size ? '<div class="veld"><span class="vh" id="mapLabel">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '');
-  tagKeuze('actieNotitie', alleNotities, true);
+  tagKeuze('actieNotitie', notitieTeksten, true);
   notitieKnoppen($('actieNotitie'), $('actieOmzetten'));
   $('actieOmzetten').addEventListener('click', actieOmzetten);
   const vakken = [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']];
