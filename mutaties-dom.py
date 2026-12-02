@@ -321,9 +321,19 @@ M = [
  ('lijstkeus: tweede tik laat keus staan', '  if (lijstKeusGeldig() && lijstKeus.id === id) { lijstKeusWeg(); return; } // tweede tik: weg\n', ''),
  ('lijstkeus: geldt ook in een andere map', '  if (lijstKeus.b !== gekozen) return false;\n', ''),
  ('lijstkeus: icoon klapt ook in', '{ e.stopPropagation(); lijstKeusZetten(lijstId); }', '{ lijstKeusZetten(lijstId); }'),
+ ('sorteermenu: plat doet niets', '  const plat = !z && !!gekozen && platLijst;', '  const plat = false;'),
+ ('sorteermenu: plat houdt Vastgezet-blok', '  if (vast.length && !z && !plat) blokken.push(', '  if (vast.length && !z) blokken.push('),
+ ('sorteermenu: plat niet bewaard', "    platLijst = wat === 'plat'; keuzeBewaren('platLijst');", "    platLijst = wat === 'plat';"),
+ ('sorteermenu: indeling ook in lijstscherm', "function indelingKiesbaar() { return !!gekozen && !$('scherm-doen').hidden && !deel.el; }", 'function indelingKiesbaar() { return true; }'),
+ ('sorteermenu: geen vinkje', "b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(aan));", "b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', 'false');"),
+ ('sorteermenu: blijft open na keuze', 'function sorteerKiezen(wat) {\n  sorteerMenuDicht();', 'function sorteerKiezen(wat) {'),
+ ('sorteermenu: Escape sluit niet', "if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sorteerMenuDicht(); $('sorteren').focus(); return; }", "if (e.key === 'Escape') return;"),
+ ('sorteermenu: ernaast tikken sluit niet', "if (!m.hidden && !m.contains(e.target) && !$('sorteren').contains(e.target)) sorteerMenuDicht();", 'if (false) sorteerMenuDicht();'),
+ ('sorteermenu: plat laat lijstkeus staan', '    if (platLijst) lijstKeusWeg(); // zonder lijstkoppen valt er niets te kiezen\n', ''),
+ ('sorteermenu: label zonder indeling', "(indelingKiesbaar() ? (platLijst ? 'Eén lijst, ' : 'Per lijst, ') : '') + (sorteerDatum", '(sorteerDatum'),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

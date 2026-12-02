@@ -424,6 +424,13 @@ async def main():
           const k = document.querySelector('[data-blok^="lijst:lv"] .kopbalk'), kr = k.getBoundingClientRect(), b = k.querySelector('.lijstkies').getBoundingClientRect(), i = k.querySelector('.lijstic').getBoundingClientRect(), n = k.querySelector('.lnm').getBoundingClientRect();
           const uit = [Math.round(b.width), Math.round(b.height) === Math.round(kr.height - 1), Math.round(i.left - kr.left - 1), Math.round(n.left - i.right)].join(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
         check('lijstkop: het icoon is een knop van 44 px over de kophoogte; icoon 14 px van links, 8 px tot de naam (2 dec)', r == '44,true,14,8', r)
+        # Sorteermenu (2 dec): net onder de titelbalk, rechts op één lijn met de knop, binnen het scherm; regels 48 px.
+        r = await pg.evaluate('''async () => { const oud = gekozen, wasG = gekoppeld; gekozen = 'cv001'; gekoppeld = true; afgeleid(); toonScherm('doen'); tekenDoen(); sorteerKnop(); await new Promise((x) => setTimeout(x, 50));
+          const k = document.getElementById('sorteren'); k.click(); await new Promise((x) => setTimeout(x, 30));
+          const m = document.getElementById('sorteerMenu'), mr = m.getBoundingClientRect(), kr = k.getBoundingClientRect(), h = document.querySelector('header').getBoundingClientRect();
+          const uit = [m.querySelectorAll('button').length, Math.round(mr.top - h.bottom) === 4, Math.abs(Math.round(mr.right - kr.right)) <= 1, mr.left >= 0 && mr.right <= innerWidth, [...m.querySelectorAll('button')].every((b) => Math.round(b.getBoundingClientRect().height) >= 48)].join();
+          k.click(); gekozen = oud; gekoppeld = wasG; afgeleid(); tekenDoen(); sorteerKnop(); return uit; }''')
+        check('sorteermenu: vier keuzes, 4 px onder de titelbalk, rechts gelijk met de knop, binnen het scherm, regels 48 px (2 dec)', r == '4,true,true,true,true', r)
         # De pijl van volgende week (1 dec): aan beide kanten ongeveer even veel ruimte (2–4 px).
         r = await pg.evaluate('''async () => { const el = document.createElement('span'); el.style.fontSize = '17px'; document.body.appendChild(el); metPijl(el, 'wk→ 7–13 dec');
           const p = el.querySelector('svg.pijl').getBoundingClientRect(), r1 = document.createRange(); r1.selectNodeContents(el.firstChild); const a = r1.getBoundingClientRect();

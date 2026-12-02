@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7NZtxxVzrGXti5fp18FFl4dY0L42llVkLC5f0LuMBmc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Q+AEWt4SZifr/dsdDwQ+Qz6x8sTPGT3GX6EaG3yp8pg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -44,6 +44,15 @@
   #wolkTekst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #sorteren{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #sorteren[hidden]{display:none}
+  #sorteren[aria-expanded="true"]{background:rgba(255,255,255,.22)}
+  #sorteerMenu{position:fixed;z-index:60;width:230px;background:#FFFFFF;border:2px solid var(--accent);border-radius:var(--r);box-shadow:0 6px 20px rgba(51,78,104,.25);overflow:hidden}
+  #sorteerMenu[hidden]{display:none}
+  #sorteerMenu button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;border-bottom:1px solid var(--lijn);background:#FFFFFF;font:inherit;font-size:18px;color:var(--accent);text-align:left;cursor:pointer}
+  #sorteerMenu button:last-child{border-bottom:0}
+  #sorteerMenu button.groep{border-top:2px solid #E2E8EF}
+  #sorteerMenu button svg{flex:none}
+  #sorteerMenu button[aria-checked="true"]{font-weight:700}
+  #sorteerMenu .vink{margin-left:auto}
   #wolk svg{flex-shrink:0}
   /* Laptopmodus (30 nov, per apparaat): geen tabbalk (de kop wisselt tussen Lijsten en Mappen); de balk onderaan zo
      breed als de inhoud; Wanneer en Herhalen met het onderschrift naast het icoon. (De filters zijn sinds 2 dec overal gelijk.) */
@@ -649,9 +658,11 @@
     <span id="wolkTekst">—</span>
   </button>
   <!-- De sorteerknop van Lijsten (1 dec, avond): rechts in de kop, altijd te bereiken, ook tijdens zoeken. -->
-  <button id="sorteren" type="button" hidden></button>
+  <button id="sorteren" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="sorteerMenu" hidden></button>
 </header>
 
+<!-- Het menu van de sorteerknop (2 dec): per lijst of één lijst, op datum of A–Z. -->
+<div id="sorteerMenu" role="menu" aria-label="Weergave" hidden></div>
 <main id="midden">
   <div id="meldingen" aria-live="polite"></div>
   <section class="scherm" id="deel" hidden>
@@ -729,7 +740,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-019</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-01A</div>
   </section>
 </main>
 
@@ -2728,6 +2739,7 @@ const KEUZES = {
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Openen met (30 nov, per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
   sorteerDatum: { lees: (v) => { sorteerDatum = v === '1'; }, waarde: () => (sorteerDatum ? '1' : ''), leeg: () => { sorteerDatum = false; } },
+  platLijst: { lees: (v) => { platLijst = v === '1'; }, waarde: () => (platLijst ? '1' : ''), leeg: () => { platLijst = false; } },
   zoekPrio: { lees: (v) => { zoekPrio = v === 'hoog' || v === 'laag' ? v : ''; }, waarde: () => zoekPrio, leeg: () => { zoekPrio = ''; } },
   laptop: { lees: (v) => { laptop = v === '1'; }, waarde: () => (laptop ? '1' : ''), leeg: () => { laptop = false; } },
   /* Compacte modus (1 dec, opnieuw; per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
@@ -3046,6 +3058,7 @@ let acties = [];           // actieLijst van de gekozen map (en Zonder map), é�
 let notities = [];         // notitieLijst, idem
 let compact = false;         // compacte modus (1 dec, per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (1 dec, per apparaat): op datum in plaats van A–Z
+let platLijst = false;       // Lijsten (2 dec, per apparaat, alle mappen): één lijst zonder lijstkoppen
 let zoekPrio = '';          // zoekmenu (2 dec, per apparaat; was de ster): Lijsten toont alleen wat belangrijk (hoog) of onbelangrijk (laag) is
 const prioPast = (p) => !zoekPrio || p === zoekPrio;
 let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
@@ -6229,17 +6242,67 @@ function kopPassen() {
 window.addEventListener('resize', kopPassen);
 /* De sorteerknop in de kop (1 dec, avond): op Lijsten en in een lijstscherm (de acties daar), niet met een ander
    deelscherm (editor, Archief) erover. */
+/* De sorteerknop (2 dec): opent een menu. In Lijsten met een gekozen map: Per lijst / Eén lijst en Op datum / A–Z;
+   in het lijstscherm en bij Zonder map alleen de volgorde (daar zijn geen lijstkoppen). Het icoon toont de volgorde. */
+function indelingKiesbaar() { return !!gekozen && !$('scherm-doen').hidden && !deel.el; }
 function sorteerKnop() {
   const k = $('sorteren');
   const lijstScherm = !!cs.lijst && deel.el === $('mapScherm') && !$('mapScherm').hidden;
   k.hidden = !gekoppeld || !(lijstScherm || (!$('scherm-doen').hidden && !deel.el));
-  if (k.hidden) return;
-  const l = sorteerDatum ? 'Gesorteerd op datum, wisselen naar A–Z' : 'Gesorteerd op A–Z, wisselen naar datum';
+  if (k.hidden) { sorteerMenuDicht(); return; }
+  const l = (indelingKiesbaar() ? (platLijst ? 'Eén lijst, ' : 'Per lijst, ') : '') + (sorteerDatum ? 'op datum' : 'A–Z');
   if (k.getAttribute('aria-label') === l) return;
   k.setAttribute('aria-label', l);
   k.innerHTML = (sorteerDatum ? SORT_DATUM : SORT_AZ).replace(/#334E68/g, '#FFFFFF');
 }
-$('sorteren').addEventListener('click', () => { sorteerDatum = !sorteerDatum; keuzeBewaren('sorteerDatum'); sorteerKnop(); tekenDoen(); if (cs.lijst) tekenMapScherm(); });
+const VINK = '<svg class="vink" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
+const PLAT_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"></path></svg>';
+function sorteerMenuDicht() {
+  const m = $('sorteerMenu');
+  if (m.hidden) return;
+  m.hidden = true; m.textContent = '';
+  $('sorteren').setAttribute('aria-expanded', 'false');
+}
+function sorteerKiezen(wat) {
+  sorteerMenuDicht();
+  if (wat === 'lijst' || wat === 'plat') {
+    platLijst = wat === 'plat'; keuzeBewaren('platLijst');
+    if (platLijst) lijstKeusWeg(); // zonder lijstkoppen valt er niets te kiezen
+  } else { sorteerDatum = wat === 'datum'; keuzeBewaren('sorteerDatum'); }
+  sorteerKnop(); tekenDoen(); if (cs.lijst) tekenMapScherm();
+}
+function sorteerMenu(toetsen) {
+  const m = $('sorteerMenu'), k = $('sorteren');
+  if (!m.hidden) { sorteerMenuDicht(); return; }
+  const rijen = (indelingKiesbaar() ? [['lijst', LIJST_IC, 'Per lijst', !platLijst], ['plat', PLAT_IC, 'Eén lijst', platLijst]] : [])
+    .concat([['datum', SORT_DATUM, 'Op datum', sorteerDatum], ['az', SORT_AZ, 'A–Z', !sorteerDatum]]);
+  rijen.forEach(([wat, ic, naam, aan], i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(aan)); b.dataset.wat = wat;
+    if (i === 2 && rijen.length === 4) b.className = 'groep';
+    b.innerHTML = ic + '<span class="nm"></span>' + (aan ? VINK : '');
+    b.querySelector('.nm').textContent = naam;
+    b.addEventListener('click', () => sorteerKiezen(wat));
+    m.appendChild(b);
+  });
+  const r = k.getBoundingClientRect();
+  m.style.top = Math.round(Math.max(r.bottom, k.closest('header').getBoundingClientRect().bottom) + 4) + 'px'; // net onder de titelbalk
+  m.style.right = Math.max(8, Math.round(document.documentElement.clientWidth - r.right)) + 'px';
+  m.hidden = false; k.setAttribute('aria-expanded', 'true');
+  if (toetsen) m.querySelector('[aria-checked="true"]').focus();
+}
+$('sorteren').addEventListener('click', (e) => sorteerMenu(e.detail === 0));
+/* Buiten het menu tikken of Escape: dicht. Pijltjes: naar de vorige of volgende keuze. */
+document.addEventListener('pointerdown', (e) => { const m = $('sorteerMenu'); if (!m.hidden && !m.contains(e.target) && !$('sorteren').contains(e.target)) sorteerMenuDicht(); }, true);
+document.addEventListener('keydown', (e) => {
+  const m = $('sorteerMenu');
+  if (m.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sorteerMenuDicht(); $('sorteren').focus(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+    e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus();
+  }
+}, true);
 function kopKnoppen(sleutels) { const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(allesKlapKnop(sleutels)); return w; }
 function allesKlapKnop(sleutels) {
   const standaard = sleutels.every((x) => blokDicht(x) === standaardDicht(x));
@@ -6662,11 +6725,13 @@ function tekenDoen() {
      een filter: ook hiervan alleen wat in dat filter hoort (29 nov). Notities: alleen bij Alles. */
   const vast = (z && actief ? openF : open).filter((a) => a.vast).concat(notF.filter((n) => n.vast));
   const vastRijen = blokVolgorde(vast, vandaag, actief).map(([x, g]) => [x, g === 'laat' ? 'laat' : 'vast']);
-  if (vast.length && !z) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);
+  /* Eén lijst (2 dec): zoals tijdens zoeken één blok zonder koppen, vastgezet eerst, de lijst achter de datum. */
+  const plat = !z && !!gekozen && platLijst;
+  if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);
   const rest = openF.filter((a) => !a.vast).concat(notF.filter((n) => !n.vast));
   /* Zoeken (1 dec, avond): geen lijstkoppen; alles in één blok, vastgezet eerst, dan volgens de sorteerknop; in elke
      regel de lijst achter de datum. Gedaan blijft eronder. */
-  if (z) { const rijen = vastRijen.concat(blokVolgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest, vandaag, actief)); if (rijen.length) blokken.push(['zoek', '', rijen, { metLijst: true }]); }
+  if (z || plat) { const rijen = vastRijen.concat(blokVolgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest, vandaag, actief)); if (rijen.length) blokken.push([z ? 'zoek' : 'plat', '', rijen, { metLijst: true }]); }
   else if (gekozen) {
     /* Eén keer verdelen over de lijsten (niet per lijst opnieuw door alles). */
     const perLijst = new Map();
