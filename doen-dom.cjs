@@ -3459,6 +3459,20 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('tik op het blaadje: terug naar de gewone weergave (filters, vergrootglas, "Actie of notitie")', !secties() && !d.getElementById('doenFilters').hidden && knop.getAttribute('aria-label') === 'Zoeken' && vak.placeholder === 'Actie of notitie', secties());
     w.close();
   }
+  if (deel('5zAX Archief: datumregel en notitie op één regel (2 dec)')) {
+    const v0 = new Date(); const vandaagT = v0.getFullYear() + '-' + String(v0.getMonth() + 1).padStart(2, '0') + '-' + String(v0.getDate()).padStart(2, '0');
+    const od = onedrive('actie;Kast;datum=' + vandaagT + ';notitie=Eerste regel #zolder https://voorbeeld.nl/x;klaar=' + new Date().toISOString().slice(0, 16) + '\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("gedaanNaarArchief(acties.filter((a) => !a.open)); logOpenen('archief')"); await slaap(60);
+    const rij = (n) => [...d.querySelectorAll('#archiefScherm .logrij')].find((r) => r.querySelector('.nm').textContent === n);
+    const k = rij('Kast'), l = rij('Los');
+    const wa = k && k.querySelector('.wanneer');
+    controle('datumregel: de periode van toen, zonder "vandaag", grijs icoon', !!wa && !/vandaag|nu /.test(wa.textContent) && /\d/.test(wa.textContent) && wa.querySelector('svg').getAttribute('stroke') === '#5A6472', wa && wa.textContent);
+    controle('volgorde: naam, datum, notitie; van de notitie alleen de tekst (geen tags, geen link)', !!k && k.children[1] === wa && k.children[2].classList.contains('notitie') && w.getComputedStyle(k.querySelector('.notitie .ntekst')).display !== 'none' && [...k.querySelector('.notitie').children].filter((x) => !x.classList.contains('ntekst')).every((x) => w.getComputedStyle(x).display === 'none'));
+    controle('zonder datum en notitie: alleen de naam', !!l && l.children.length === 1 && !l.classList.contains('metnotitie'));
+    w.close();
+  }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {
     const od = onedrive('actie;Kast;klaar=2026-10-01T10:00;notitie=Zolder\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');
     const w = await start(od); await rust(800); const d = w.document;

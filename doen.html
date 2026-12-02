@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WY355DAQ5t+azDVH8koOeyom4tAYe+8TT34Jxz7Je6E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8oiO0FHZtlxUfv/QtP3ZFL9E4G9QDoZ7g2xKC1BQ0V0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -403,6 +403,11 @@
   .maprij .mapknop:active{background:#EEF1F5}
   .maprij .naar{flex-shrink:0;display:flex;align-items:center}
   .logrij.metnotitie{flex-direction:column;align-items:flex-start;gap:2px}
+  /* Archief (2 dec): de periode van toen in grijs, en de notitie op één regel (tags en link niet). */
+  .logrij .wanneer{display:flex;align-items:center;gap:4px;font-size:17px;color:var(--grijs);line-height:1.3;max-width:100%}
+  .logrij .notitie{display:block;max-width:100%;font-size:17px;font-weight:400;color:var(--accent);line-height:1.3;text-align:left}
+  .logrij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .logrij .notitie>:not(.ntekst){display:none}
   /* Archief (1 dec): de vijf filters klein rechts in de kop; de gekozen gevuld in zijn kleur. */
   .wdkop .logfilters{margin-left:auto;margin-right:4px;display:flex;gap:4px} /* 4 px (2 dec): twee gevulde knoppen raken elkaar niet */
   .wdkop .logtijd{display:flex;gap:4px} /* Herhaal op dezelfde afstand erachter (2 dec); het groen onderscheidt */
@@ -742,7 +747,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-020</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-021</div>
   </section>
 </main>
 
@@ -4778,13 +4783,24 @@ function tekenLog() {
     /* Geen tijdstip (de dag zegt genoeg). */
     r.innerHTML = '<span class="nm"></span>';
     r.querySelector('.nm').textContent = x.naam;
-    /* De notitie (gearchiveerd, 1 dec) als tweede regel. */
-    if (x.notitie) { r.classList.add('metnotitie'); r.appendChild(notitieRegel({ notitie: x.notitie })); }
+    /* De periode van toen (2 dec; zonder "nu" of "vandaag") en de notitie (1 dec) op één regel. */
+    if (x.datum) { r.classList.add('metnotitie'); r.appendChild(archiefDatumRegel(x, vandaag)); }
+    if (x.notitie && notitieZonderTags(x.notitie)) { r.classList.add('metnotitie'); r.appendChild(notitieRegel({ notitie: x.notitie })); }
     r.setAttribute('aria-label', x.naam + ', opnieuw of verwijderen');
     lijst.appendChild(r);
   }
   if (alle.length > logStand.max) frag.appendChild(toonMeerKnop(alle.length - logStand.max, () => { logStand.max += PER; tekenLog(); }));
   lijstEl.appendChild(frag);
+}
+/* De datumregel in Archief (2 dec): de periode zonder verwijzing naar vandaag, grijs kalendericoon; herhaling erachter. */
+function archiefDatumRegel(x, vandaag) {
+  const w = document.createElement('span'); w.className = 'wanneer';
+  w.innerHTML = svgIcoon(DOEN_PAD.nu('#5A6472'), '#5A6472', 16);
+  let t = periodeTekst(x.datum, vandaag);
+  if (t === 'vandaag' || t === 'morgen') { const d = dagVan(x.datum); t = WEEKDAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()]; }
+  const s = document.createElement('span'); s.textContent = t; w.appendChild(s);
+  if (x.herhaal && HERHAAL_KORT[x.herhaal]) w.appendChild(document.createTextNode(' · ' + HERHAAL_KORT[x.herhaal]));
+  return w;
 }
 /* Zoekvorm per logboekregel één keer uitrekenen (de naam verandert nooit). */
 const logZoekGeheugen = new Map();

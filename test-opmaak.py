@@ -644,6 +644,12 @@ async def main():
         check('typen in een lange notitie: de regel met de cursor blijft 16 px boven de onderrand, ook onderaan gescrold en midden in de tekst', min(zicht) >= 16, zicht)
         await pg.evaluate("() => { bd.notitie = ''; actieDicht(); }")
         await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(300)
+        # Archief (2 dec): een lange notitie op één regel.
+        r = await pg.evaluate('''async () => { handelen([{ actie: 'nieuw', soort: 'item', id: 'ar901', velden: { naam: 'Archiefnotitie', notitie: 'Een heel lange notitie die op een telefoon nooit op één regel past, want hij gaat maar door en door #tag', klaar: tijdstipTekst(new Date()) } }]);
+          afgeleid(); gedaanNaarArchief(acties.filter((a) => a.id === 'ar901')); logOpenen('archief'); await new Promise((x) => setTimeout(x, 80));
+          const rij = [...document.querySelectorAll('#archiefScherm .logrij')].find((x) => x.querySelector('.nm').textContent === 'Archiefnotitie');
+          const n = rij && rij.querySelector('.notitie'); const h = n ? Math.round(n.getBoundingClientRect().height) : -1; logSluiten && logSluiten(); toonScherm('doen'); return h; }''')
+        check('Archief: een lange notitie op één regel (2 dec)', 18 <= r <= 28, r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
