@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NFZz7GPHA53+5wYUGYs9gp5JvYLjL7HWju+gbdN1ZHI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7NZtxxVzrGXti5fp18FFl4dY0L42llVkLC5f0LuMBmc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -469,6 +469,19 @@
   /* Lijstkop: de naam is een eigen knop (actief maken); actief: streep en stip in de kleur van de map (29 nov). */
   .lijstkop .lijstnaam{flex:0 1 auto;min-width:0;min-height:36px;margin:0;margin-right:auto;border:0;padding:0;background:transparent;display:flex;align-items:center;gap:8px;font:inherit;font-size:18px;font-weight:700;color:var(--accent);text-align:left;overflow-wrap:anywhere}
   .lijstkop .lijstic{flex-shrink:0}
+  .lijstkop{position:relative}
+  .lijstkop .lijstkies{flex:none;align-self:stretch;width:44px;min-height:40px;margin:-4px -11px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .lijstkop.keus::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--keuskleur);transform-origin:bottom;animation:lijstAftel 5000ms linear var(--keusal) forwards}
+  .lijstkop.keus.keusvast::before{animation:none;transform:scaleY(var(--keusrest))}
+  @keyframes lijstAftel{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+  @media (prefers-reduced-motion:reduce){.lijstkop.keus::before{animation-timing-function:steps(6)}}
+  .doeldoel{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:6px;padding:0 12px;pointer-events:none;color:#627D98;font-size:20px;white-space:nowrap;overflow:hidden}
+  .doeldoel svg{flex:none;width:18px;height:18px}
+  .plusdoel svg{flex:none;width:20px;height:20px}
+  .doeldoel .lnm,.plusdoel .lnm{overflow:hidden;text-overflow:ellipsis}
+  .doeldoel.zonder .lnm,.plusdoel.zonder .lnm{font-style:italic}
+  .plusdoel{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;background:#E2E8EF;border-bottom:1px solid var(--lijn);font-size:17px;font-weight:700;color:var(--accent);white-space:nowrap}
+  .plusdoel.zonder{color:var(--grijs)}
   .lijstkop.zonderlijst .lnm{color:var(--grijs);font-style:italic}
   .maprij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .maprij .tal{flex-shrink:0;font-size:17px;color:var(--grijs);padding-right:8px}
@@ -716,7 +729,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-018</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-019</div>
   </section>
 </main>
 
@@ -730,7 +743,8 @@
 <div class="onderbalk" id="balk-doen" hidden>
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="doenLinks" type="button" aria-label="Zoeken"></button>
-    <input id="doenTekst" type="text" placeholder="Actie of notitie" aria-label="Zoeken of toevoegen" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter">
+    <input id="doenTekst" type="text" placeholder="Actie of notitie" aria-label="Zoeken of toevoegen" aria-describedby="doenDoel" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter">
+    <div class="doeldoel" id="doenDoel" hidden></div>
     <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     <button class="plusknop" id="doenPlus" type="button" aria-label="Toevoegen">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
@@ -6146,11 +6160,19 @@ function lijstKop(titel, tal, open, klik, lijstId, extra) {
   const kop = document.createElement('div');
   kop.className = 'kopbalk klapbaar lijstkop' + (lijstId ? '' : ' zonderlijst');
   kop.dataset.klap = 'lijst:' + lijstId;
+  /* Het icoon kiest de lijst voor het volgende nieuwe item (2 dec); de rest van de kop klapt in en uit. */
+  const kies = document.createElement('button'); kies.type = 'button'; kies.className = 'lijstkies';
+  kies.innerHTML = lijstIcoon(kleur, !lijstId);
+  const gekozenHier = lijstKeusGeldig() && lijstKeus.id === lijstId;
+  kies.setAttribute('aria-label', 'Nieuw item in ' + titel); kies.setAttribute('aria-pressed', String(gekozenHier));
+  kies.addEventListener('click', (e) => { e.stopPropagation(); lijstKeusZetten(lijstId); });
+  /* De invoerbalk houdt de focus (anders vervalt de keus al bij het aanraken en tekent de lijst opnieuw onder je vinger). */
+  for (const ev of ['pointerdown', 'mousedown']) kies.addEventListener(ev, (e) => { if (document.activeElement === $('doenTekst')) e.preventDefault(); });
+  if (gekozenHier) lijstKeusBalk(kop);
   const nm = document.createElement('span'); nm.className = 'lijstnaam';
-  nm.innerHTML = lijstIcoon(kleur, !lijstId);
   const nt = document.createElement('span'); nt.className = 'lnm'; nt.textContent = titel; nm.appendChild(nt);
   const t = document.createElement('span'); t.className = 'tal'; t.textContent = tal;
-  kop.append(nm, t);
+  kop.append(kies, nm, t);
   if (extra) kop.appendChild(extra);
   kop.appendChild(klapPijl('klappijl', titel, open));
   kop.addEventListener('click', (e) => { if (!(extra && extra.contains(e.target))) klik(); });
@@ -6612,8 +6634,8 @@ function tekenDoen() {
     doel.appendChild(p); return;
   }
   $('doenFilters').hidden = false;
-  /* De invoerbalk zegt waar iets nieuws terechtkomt (actieve lijst, 29 nov). */
-  if ($('doenTekst').placeholder !== 'Actie of notitie') $('doenTekst').placeholder = 'Actie of notitie';
+  /* De invoerbalk zegt waar iets nieuws terechtkomt: een gekozen lijst als icoon en naam (2 dec). */
+  lijstKeusInvoer();
   const vandaag = datumTekst(new Date());
   const z = zoekVorm($('doenTekst').value);
   if (!z) doen.zoekIn = '';
@@ -6747,6 +6769,73 @@ $('doenLijst').addEventListener('click', (e) => {
   /* Een tik: meteen bewerken (31; lezen met vegen of lang indrukken). */
   else if (e.target.closest('.tekst')) actieOpenen(a.id);
 });
+/* Een lijst kiezen voor het volgende nieuwe item (2 dec): een tik op het lijsticoon in de kop. De keus vervalt na
+   KEUS_MS (het balkje links in de kop krimpt mee), tenzij je in de invoerbalk tikt: dan blijft hij staan tot je iets
+   toevoegt of de balk verlaat. Daarna komt nieuw weer in Lijst?, zodat niets per ongeluk in een lijst belandt. */
+const KEUS_MS = 5000;
+let lijstKeus = null; // { b, id, start, vast, rest }
+let lijstKeusTimer = 0;
+function lijstKeusGeldig() {
+  if (!lijstKeus) return false;
+  if (lijstKeus.b !== gekozen) return false;
+  if (lijstKeus.id === '') return true;
+  const m = hm();
+  return !!m && m.lijsten.has(lijstKeus.id);
+}
+function lijstKeusWeg() {
+  clearTimeout(lijstKeusTimer); lijstKeusTimer = 0;
+  if (!lijstKeus) return;
+  lijstKeus = null;
+  if (!$('scherm-doen').hidden) tekenDoen();
+}
+function lijstKeusZetten(id) {
+  clearTimeout(lijstKeusTimer); lijstKeusTimer = 0;
+  if (lijstKeusGeldig() && lijstKeus.id === id) { lijstKeusWeg(); return; } // tweede tik: weg
+  /* Zit je al in de invoerbalk, dan loopt de klok niet. */
+  const bezig = document.activeElement === $('doenTekst');
+  lijstKeus = { b: gekozen, id, start: performance.now(), vast: bezig, rest: 1 };
+  if (!bezig) lijstKeusTimer = setTimeout(lijstKeusWeg, KEUS_MS);
+  tekenDoen();
+}
+/* In de invoerbalk getikt: de klok stopt, het balkje blijft op de hoogte waar het was. */
+function lijstKeusVast() {
+  if (!lijstKeusGeldig() || lijstKeus.vast) return;
+  clearTimeout(lijstKeusTimer); lijstKeusTimer = 0;
+  lijstKeus.vast = true;
+  lijstKeus.rest = Math.max(0, 1 - (performance.now() - lijstKeus.start) / KEUS_MS);
+  tekenDoen();
+}
+function lijstKeusBalk(kop) {
+  kop.classList.add('keus');
+  kop.style.setProperty('--keuskleur', kleurVan(huidigeMap()));
+  if (lijstKeus.vast) { kop.classList.add('keusvast'); kop.style.setProperty('--keusrest', lijstKeus.rest.toFixed(3)); }
+  else kop.style.setProperty('--keusal', -Math.round(performance.now() - lijstKeus.start) + 'ms'); // opnieuw getekend: verder waar hij was
+}
+/* Icoon en naam van de gekozen lijst (in de invoerbalk en in de keuze boven +); null zonder keus. */
+function lijstKeusDoel(klasse) {
+  if (!lijstKeusGeldig()) return null;
+  const l = lijstKeus.id ? hm().lijsten.get(lijstKeus.id) : null;
+  const d = document.createElement('span'); d.className = klasse + (l ? '' : ' zonder');
+  d.innerHTML = lijstIcoon(kleurVan(huidigeMap()), !l);
+  const n = document.createElement('span'); n.className = 'lnm'; n.textContent = l ? l.naam : 'Lijst?'; d.appendChild(n);
+  return d;
+}
+function lijstKeusInvoer() {
+  const vak = $('doenTekst'), plek = $('doenDoel');
+  const toon = lijstKeusGeldig() && !vak.value;
+  const leeg = toon ? '' : 'Actie of notitie';
+  if (vak.placeholder !== leeg) vak.placeholder = leeg;
+  plek.textContent = '';
+  plek.hidden = !toon;
+  if (!toon) return;
+  const d = lijstKeusDoel('doelin');
+  while (d.firstChild) plek.appendChild(d.firstChild);
+  plek.classList.toggle('zonder', !lijstKeus.id);
+  plek.style.left = vak.offsetLeft + 'px'; plek.style.width = vak.offsetWidth + 'px';
+}
+$('doenTekst').addEventListener('focus', lijstKeusVast);
+/* De balk verlaten zonder toe te voegen: de keus vervalt. (+ en de keuze erboven houden de focus vast.) */
+$('doenTekst').addEventListener('blur', () => { if (lijstKeus && lijstKeus.vast) lijstKeusWeg(); });
 /* Waar iets nieuws terechtkomt: in de gekozen map (Zonder lijst), anders in doen.json. Een open item (of
    herhalende) met dezelfde naam daar telt als bestaand; een gedane niet (die blijft in Gedaan staan). */
 function openOpNaam(nn) { const b = gekozen; return acties.concat(notities).find((x) => x.b === b && !isGedaan(x.rec) && normNaam(x.naam) === nn) || null; }
@@ -6757,6 +6846,9 @@ function actieToevoegen(soort) {
   const naam = schoonTekst(inp.value);
   if (!naam) { inp.focus(); return; }
   if (naam[0] === '#' || naam[0] === '/' || naam[0] === '@') { inp.blur(); return; }
+  /* De gekozen lijst geldt voor dit ene item; daarna weer Lijst? (2 dec). */
+  const inLijst = lijstKeusGeldig() ? lijstKeus.id : '';
+  clearTimeout(lijstKeusTimer); lijstKeusTimer = 0; lijstKeus = null;
   vakLeeg(inp);
   tagLijst.hidden = true; // het regeltje "+ [icoon] naam" hoort bij de oude tekst
   const nn = normNaam(naam); // één keer, niet per element
@@ -6778,8 +6870,8 @@ function actieToevoegen(soort) {
     if (bestaand.datum && periodeGrenzen(bestaand.datum).eind < datumTekst(new Date())) handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld: 'datum', oud: bestaand.datum, nieuw: '' }], bestaand.b));
   }
   else if (!bestaand) {
-    /* Nieuw komt altijd in Lijst? (1 dec: geen actieve lijst meer; voorkomt vergissingen). */
-    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, aangemaakt()) }], gekozen));
+    /* Nieuw komt in Lijst?, of in de lijst die je net koos (2 dec). */
+    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, inLijst ? { lijst: inLijst } : {}, soort === 'notitie' ? { soort: 'notitie' } : {}, aangemaakt()) }], gekozen));
   }
   /* Altijd zichtbaar maken: valt hij buiten het filter, dan naar het filter waar hij staat (een notitie: Alles);
      het blok gaat open; daarna licht hij op. */
@@ -6999,7 +7091,7 @@ function alleNotities() {
    nog niet bestaat (wat() geeft de soorten). Leeg veld: de cursor erin. Eén soort mogelijk: meteen toevoegen. Bestaat
    de naam al als elke soort, of begint hij met een zoekteken: wat Enter doet (standaard). Nog eens + of verder typen:
    dicht. Enter blijft de standaard meteen toevoegen. */
-function plusKeuze(vakId, knopId, wat, bestaat, voegToe, zoekteken, standaard) {
+function plusKeuze(vakId, knopId, wat, bestaat, voegToe, zoekteken, standaard, doel) {
   const vak = $(vakId), knop = $(knopId);
   const open = () => !tagLijst.hidden && tagLijst.getAttribute('aria-label') === 'Toevoegen';
   const dicht = () => { if (open()) tagLijst.hidden = true; };
@@ -7015,11 +7107,19 @@ function plusKeuze(vakId, knopId, wat, bestaat, voegToe, zoekteken, standaard) {
     tagLijst.innerHTML = '';
     tagLijst.setAttribute('role', 'listbox');
     tagLijst.setAttribute('aria-label', 'Toevoegen');
+    /* Waar het heen gaat, als je een lijst koos (2 dec): de lijst als titel boven de keuze. */
+    const d = doel && doel();
+    if (d) {
+      d.setAttribute('aria-hidden', 'true'); // de opties zeggen het zelf
+      for (const ev of ['pointerdown', 'mousedown']) d.addEventListener(ev, (e) => e.preventDefault());
+      tagLijst.appendChild(d);
+    }
     for (const k of nieuw) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'tagoptie nieuw'; b.setAttribute('role', 'option'); b.dataset.soort = k;
       b.innerHTML = '<span class="nm"></span>';
       plusNaam(b.querySelector('.nm'), k, v);
+      if (d) b.setAttribute('aria-label', b.getAttribute('aria-label') + ', in ' + d.textContent);
       b.addEventListener('pointerdown', (e) => e.preventDefault());
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', () => { tagLijst.hidden = true; voegToe(k); });
@@ -7041,7 +7141,7 @@ tagKeuze('mapTekst', () => {
 }, false, () => !/^\s*#/.test($('mapTekst').value) && tagLijst.getAttribute('aria-label') === 'Toevoegen'); // zonder #: het lijstje van + (plusKeuze) niet aanraken
 /* Na de tagkeuze (die het lijstje verbergt als er geen # staat). In Doen is alleen # zoeken. */
 /* Lijsten maak je in het mapscherm (29 nov), hier alleen acties en notities. */
-plusKeuze('doenTekst', 'doenPlus', () => ['actie', 'notitie'], (nn) => !!openOpNaam(nn), (k) => actieToevoegen(k), /^[#/@]/, () => actieToevoegen());
+plusKeuze('doenTekst', 'doenPlus', () => ['actie', 'notitie'], (nn) => !!openOpNaam(nn), (k) => actieToevoegen(k), /^[#/@]/, () => actieToevoegen(), () => lijstKeusDoel('plusdoel'));
 /* Na de tag- en de pluskeuze: bij @ de mappen en lijsten (1 dec). */
 $('doenTekst').addEventListener('input', atKeuze);
 $('doenTekst').addEventListener('focus', atKeuze);

@@ -419,6 +419,11 @@ async def main():
           const v = links('[data-blok="vast"] .kopbalk'), l = links('[data-blok^="lijst"] .kopbalk'); gekozen = oud; afgeleid(); tekenDoen();
           return Math.round((v - l) * 10) / 10 + ''; }''')
         check('kop Vastgezet: de naam op dezelfde lijn als de lijstnamen (1 dec)', r == '0', r)
+        # Lijst kiezen (2 dec): het icoon is een knop van 44 px over de hele kophoogte; icoon en naam staan waar ze stonden (8 px ertussen, 14 px van links).
+        r = await pg.evaluate('''async () => { const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));
+          const k = document.querySelector('[data-blok^="lijst:lv"] .kopbalk'), kr = k.getBoundingClientRect(), b = k.querySelector('.lijstkies').getBoundingClientRect(), i = k.querySelector('.lijstic').getBoundingClientRect(), n = k.querySelector('.lnm').getBoundingClientRect();
+          const uit = [Math.round(b.width), Math.round(b.height) === Math.round(kr.height - 1), Math.round(i.left - kr.left - 1), Math.round(n.left - i.right)].join(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
+        check('lijstkop: het icoon is een knop van 44 px over de kophoogte; icoon 14 px van links, 8 px tot de naam (2 dec)', r == '44,true,14,8', r)
         # De pijl van volgende week (1 dec): aan beide kanten ongeveer even veel ruimte (2–4 px).
         r = await pg.evaluate('''async () => { const el = document.createElement('span'); el.style.fontSize = '17px'; document.body.appendChild(el); metPijl(el, 'wk→ 7–13 dec');
           const p = el.querySelector('svg.pijl').getBoundingClientRect(), r1 = document.createRange(); r1.selectNodeContents(el.firstChild); const a = r1.getBoundingClientRect();

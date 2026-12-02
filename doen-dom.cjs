@@ -2042,7 +2042,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const kop = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk');
     const vak = d.getElementById('doenTekst'), lv = () => kop('');
     const volg = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"] .lnm')].map((x) => x.textContent).join();
-    controle('geen actieve lijst meer (ook een oude keuze niet): geen balkje, invoer "Actie of notitie" (1 dec)', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan') && !d.querySelector('.lijstkop [aria-pressed]'));
+    controle('geen actieve lijst meer (ook een oude keuze niet): geen balkje, invoer "Actie of notitie" (1 dec)', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan') && !d.querySelector('.lijstkop.keus') && !d.querySelector('.lijstkop [aria-pressed="true"]'));
     w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
     const tint = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => b.dataset.filter === k || (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k]));
     controle('filters (1 dec): Alles iets donkerder #D3DCE6, Ooit zijn eigen grijs #ECEEF1', !!tint('alles') && tint('alles').style.background === 'rgb(211, 220, 230)' && tint('ooit').style.background === 'rgb(236, 238, 241)', tint('alles') && tint('alles').style.background);
@@ -2050,7 +2050,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('Lijst? leeg: niet getoond (1 dec)', !lv() && volg() === 'Afval,Klussen,Tuin', volg());
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'z5555', velden: { naam: 'Losse klus' } }], '" + huis + "'))"); await slaap(30);
     controle('volgorde zonder favorieten: Lijst?, dan op naam', volg() === 'Lijst?,Afval,Klussen,Tuin', volg());
-    controle('elke lijst: lijsticoon in de mapkleur; Lijst? gestippeld, met 1', ['l1111', 'l2222', ''].every((i) => kop(i).querySelector('.lijstnaam svg.lijstic').getAttribute('stroke') === '#2D69EB')
+    controle('elke lijst: lijsticoon in de mapkleur; Lijst? gestippeld, met 1', ['l1111', 'l2222', ''].every((i) => kop(i).querySelector('.lijstkies svg.lijstic').getAttribute('stroke') === '#2D69EB')
       && lv().querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && !kop('l1111').querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && lv().querySelector('.tal').textContent === '1');
     controle('Vastgezet, Gedaan en Archief: geen lijsticoon', !d.querySelector('#gedaan svg.lijstic, [data-blok="vast"] svg.lijstic, .naaraankopen svg.lijstic'));
     kop('l1111').querySelector('.lijstnaam').click(); await slaap(20);
@@ -3244,6 +3244,52 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("actieOpenen('z2222')"); await slaap(30); d.getElementById('actieLijst').click(); await slaap(30);
     const opt = () => [...d.querySelectorAll('#keuze .optie, #keuze .uitklapper')].map((x) => x.classList.contains('uitklapper') ? '[' + x.textContent.replace(/\s+/g, '') + ']' : x.querySelector('.nm').textContent).join();
     controle('Welke lijst?: Overig onderaan, dicht', /\[Overig1\]$/.test(opt()), opt());
+    w.close();
+  }
+  if (deel('5zAS lijst kiezen voor een nieuw item (2 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const ander = await maak('Werk'); const huis = await maak('Huis');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Zolder' } }, { actie: 'nieuw', soort: 'item', id: 'z1111', velden: { naam: 'Los' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const vak = d.getElementById('doenTekst'), doel = d.getElementById('doenDoel');
+    const kies = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .lijstkies');
+    const kop = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk');
+    controle('elke lijstkop (ook Lijst?) heeft een knop op het icoon, niet gekozen', !!kies('l1111') && !!kies('') && kies('l1111').getAttribute('aria-label') === 'Nieuw item in Tuin' && kies('l1111').getAttribute('aria-pressed') === 'false' && !!kies('l1111').querySelector('.lijstic') && !kop('l1111').querySelector('.lijstnaam .lijstic'));
+    kies('l1111').click(); await slaap(30);
+    controle('tik op het icoon: gekozen (balkje), klapt niet in', kies('l1111').getAttribute('aria-pressed') === 'true' && kop('l1111').classList.contains('keus') && !kop('l1111').classList.contains('keusvast') && !w.eval("blokDicht('lijst:l1111')"));
+    controle('invoerbalk: geen tekst maar icoon en naam', vak.placeholder === '' && !doel.hidden && doel.textContent === 'Tuin' && !!doel.querySelector('.lijstic') && !doel.classList.contains('zonder'), vak.placeholder + '|' + doel.textContent);
+    kies('l1111').click(); await slaap(30);
+    controle('nog een tik: niet meer gekozen', kies('l1111').getAttribute('aria-pressed') === 'false' && !kop('l1111').classList.contains('keus') && vak.placeholder === 'Actie of notitie' && doel.hidden);
+    kies('l1111').click(); await slaap(30);
+    kies('l2222').click(); await slaap(30);
+    controle('een andere kiezen: alleen die', kies('l2222').getAttribute('aria-pressed') === 'true' && kies('l1111').getAttribute('aria-pressed') === 'false' && doel.textContent === 'Zolder');
+    await slaap(5300);
+    controle('na 5 s vanzelf weg', w.eval('lijstKeus') === null && !d.querySelector('#doenLijst .kopbalk.keus') && vak.placeholder === 'Actie of notitie' && doel.hidden);
+    kies('l1111').click(); await slaap(30);
+    vak.focus(); await slaap(30);
+    await slaap(5300);
+    controle('in de invoerbalk getikt: de klok stopt, het balkje staat stil', kies('l1111').getAttribute('aria-pressed') === 'true' && kop('l1111').classList.contains('keusvast') && Number(kop('l1111').style.getPropertyValue('--keusrest')) > 0.5 && !doel.hidden, kop('l1111').getAttribute('style'));
+    vak.value = 'Snoeien'; vak.dispatchEvent(new w.Event('input')); await slaap(30);
+    controle('typen: het label in de balk weg', doel.hidden);
+    d.getElementById('doenPlus').click(); await slaap(30);
+    const opt = [...d.querySelectorAll('#tagLijst .tagoptie')];
+    const titel = d.querySelector('#tagLijst > .plusdoel');
+    controle('+: boven de keuze de lijst als titel (icoon en naam), de opties zeggen het ook', !!titel && titel === d.getElementById('tagLijst').firstElementChild && titel.textContent === 'Tuin' && !!titel.querySelector('.lijstic') && titel.getAttribute('aria-hidden') === 'true' && opt.length === 2 && opt.every((o) => /, in Tuin$/.test(o.getAttribute('aria-label')) && !o.querySelector('.plusdoel')), opt.map((o) => o.getAttribute('aria-label')).join('|'));
+    opt[0].click(); await slaap(50);
+    const item = (n) => JSON.parse(w.eval("JSON.stringify(acties.concat(notities).filter((x) => x.naam === '" + n + "').map((x) => x.lijst || ''))"));
+    controle('toegevoegd in Tuin; daarna niets meer gekozen', item('Snoeien').join() === 'l1111' && w.eval('lijstKeus') === null && !d.querySelector('#doenLijst .kopbalk.keus') && vak.placeholder === 'Actie of notitie', item('Snoeien').join());
+    vak.value = 'Maaien'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(30);
+    controle('zonder keus: geen titel boven de keuze', !d.querySelector('#tagLijst .plusdoel') && [...d.querySelectorAll('#tagLijst .tagoptie')].every((o) => !/, in /.test(o.getAttribute('aria-label'))));
+    d.querySelector('#tagLijst .tagoptie').click(); await slaap(50);
+    controle('het volgende item weer in Lijst?', item('Maaien').join() === '', item('Maaien').join());
+    kies('l1111').click(); await slaap(30); vak.focus(); await slaap(20); vak.blur(); await slaap(30);
+    controle('de balk verlaten zonder toevoegen: keus weg', w.eval('lijstKeus') === null && !kop('l1111').classList.contains('keus'));
+    kies('').click(); await slaap(30);
+    controle('Lijst? kiezen kan ook: icoon en naam grijs schuin', !doel.hidden && doel.textContent === 'Lijst?' && doel.classList.contains('zonder') && kop('').classList.contains('keus'));
+    d.getElementById('tab-mappen').click(); await slaap(30); await kiesMapNaam(w, d, 'Werk');
+    controle('andere map gekozen: de keus geldt niet meer', !w.eval('lijstKeusGeldig()'));
     w.close();
   }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {
