@@ -3334,7 +3334,17 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     k.click(); await slaap(20);
     controle('lijstscherm: alleen Op datum en A–Z', rij() === 'datum,az*' && k.getAttribute('aria-label') === 'A–Z', rij());
     k.click(); await slaap(20);
-    w.eval('lijstSluiten(); mapSluiten()'); await slaap(30);
+    w.eval('lijstSluiten()'); await slaap(30);
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'p0005', velden: { naam: 'Kast', datum: '" + v + "' } }, { actie: 'nieuw', soort: 'item', id: 'p0006', velden: { naam: 'Hek', prio: 'laag' } }, { actie: 'nieuw', soort: 'item', id: 'p0007', velden: { naam: 'Zeep', prio: 'hoog' } }], '" + huis + "'))"); await slaap(30);
+    if (!w.eval('cs.losOpen')) { d.querySelector('#mapLos .kopbalk').click(); await slaap(30); }
+    const los = () => [...d.querySelectorAll('#mapLos .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
+    controle('mapscherm: de sorteerknop staat er, met alleen de volgorde (2 dec, middag)', !k.hidden && (k.click(), rij() === 'datum,az*'), rij());
+    k.click(); await slaap(20);
+    controle('mapscherm, A–Z: Lijst? op naam, belangrijk boven, onbelangrijk onder', los() === 'Zeep,Appel,Kast,Hek', los());
+    await sorteerKies(w, d, 'datum');
+    controle('mapscherm, op datum: Lijst? met datum eerst', los() === 'Zeep,Kast,Appel,Hek', los());
+    await sorteerKies(w, d, 'az');
+    w.eval('mapSluiten()'); await slaap(30);
     w.eval("gekozen = ''; afgeleid(); toonScherm('doen'); tekenDoen()"); await slaap(30);
     k.click(); await slaap(20);
     controle('Zonder map: alleen de volgorde; geen plat blok', rij() === 'datum,az*' && !/plat/.test(blokken()), rij() + ' | ' + blokken());
