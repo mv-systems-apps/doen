@@ -1,5 +1,5 @@
 """Mutaties op het bewerkscherm (stap 9 en 10, half jaar), gevangen door de DOM-tests 5z84 t/m 5z88. Faalt als een mutatie niet aangrijpt of niet
-wordt gevangen.   python3 mutaties-dom.py"""
+wordt gevangen.   python3 mutaties-dom.py   (standaard 7 tegelijk, ongeveer 3,5 uur; PARALLEL=1 voor één tegelijk)"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
@@ -311,7 +311,7 @@ def proef(m):
 # Twee tegelijk (30 nov: met 80+ mutaties duurde het achter elkaar uren); de volgorde van de uitvoer blijft die van M.
 from concurrent.futures import ThreadPoolExecutor
 slecht = 0
-with ThreadPoolExecutor(int(os.environ.get('PARALLEL', '2'))) as ex:
+with ThreadPoolExecutor(int(os.environ.get('PARALLEL', '7'))) as ex:
     for naam, rood in ex.map(proef, M):
         if rood is None: print(naam, ': grijpt niet aan', flush=True); slecht += 1; continue
         print(naam, ':', len(rood), 'rood', flush=True); slecht += 0 if rood else 1
