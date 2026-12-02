@@ -178,7 +178,7 @@ controle('CSV: notitie met ; " en een regeleinde in één cel; formules onschade
   const t = K.backupCsv(VB_CSV());
   return gelijk([/;"na 17 uur; ""dringend""\nanders morgen";/.test(t), /\nMap\?;;Actie;'=SOM\(A1\);/.test(t), /;'-5 graden;/.test(t), K.csvCel('- lijstje'), K.csvCel('a;b')].join('|'), 'true|true|true|- lijstje|"a;b"');
 });
-controle('CSV: vastgezet en ster in de status van een actie', () => { const m = VB_CSV(); m.items.get('act01').vast = '1'; m.items.get('act01').ster = '1'; return /\nMap\?;;Actie;Schilder bellen;[^\r]*;vastgezet, ster\r/.test(K.backupCsv(m)) || 'niet gevonden'; });
+controle('CSV: vastgezet en prioriteit in de status van een actie (2 dec)', () => { const m = VB_CSV(); m.items.get('act01').vast = '1'; m.items.get('act01').prio = 'laag'; return /\nMap\?;;Actie;Schilder bellen;[^\r]*;vastgezet, onbelangrijk\r/.test(K.backupCsv(m)) || 'niet gevonden'; });
 controle('CSV over alle bestanden (stap 12): kolommen map en lijst; in een map zonder lijst "Lijst?"', () => {
   const huis = lees({ map: { id: 'k1111', naam: 'Huis' }, lijsten: [{ id: 'l1111', naam: 'Tuin' }], items: { h1111: { naam: 'Gras', lijst: 'l1111' }, h2222: { naam: 'Lamp' } } });
   const t = K.backupCsv([{ naam: 'Map?', model: lees({ items: { a1111: { naam: 'Los' } } }) }, { naam: 'Huis', model: huis }]);
@@ -472,7 +472,7 @@ controle('instellingen: standaard als hij ontbreekt of niet klopt; zet alleen ge
 controle('schema: de regelsleutel verandert bij elk veld', () => {
   const s = (r) => K.recordSleutel('item', r);
   const basis = { id: 'a1111', naam: 'Bellen' };
-  const varianten = [{ notitie: 'x' }, { link: 'https://a.nl/' }, { datum: '2026-12' }, { herhaal: 'week' }, { klaar: '2026-11-20T10:00' }, { vast: '1' }, { ster: '1' }, { naam: 'Mailen' }];
+  const varianten = [{ notitie: 'x' }, { link: 'https://a.nl/' }, { datum: '2026-12' }, { herhaal: 'week' }, { klaar: '2026-11-20T10:00' }, { vast: '1' }, { prio: 'hoog' }, { prio: 'laag' }, { naam: 'Mailen' }];
   const sl = new Set([s(basis)].concat(varianten.map((v) => s(Object.assign({}, basis, v)))));
   return gelijk(sl.size, varianten.length + 1);
 });
@@ -520,13 +520,13 @@ controle('herhaaltekst: hoe een herhaling uitpakt', () => gelijk([
 controle('Nu tot en met zondag, ook als vandaag zondag is; maandag = Later', () => gelijk(['2026-11-29', '2026-11-30', '2026-W48'].map((d) => ['nu', 'later'].find((f) => K.inDoenFilter(d, f, '2026-11-29'))).join(), 'nu,later,nu'));
 controle('lezen: actie met onbekende datum komt in het logboek (K9)', () => gelijk(
   K.leesBestand(B({ items: { a1111: { naam: 'APK', datum: '2026-13' } } })).model.opgelost.join(), 'APK: onbekende datum "2026-13", getoond zonder periode'));
-controle('actie vastzetten en ster (29 nov): alleen "1" of leeg, gedeeld in het bestand', () => {
+controle('actie vastzetten (29 nov) en prioriteit (2 dec): vast "1", prio hoog of laag, gedeeld in het bestand', () => {
   const k = kern(), m = k.leegModel();
   k.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'act01', velden: { naam: 'Bellen' } });
-  const r = [k.pasToe(m, { actie: 'zet', soort: 'item', id: 'act01', veld: 'vast', oud: '', nieuw: '1' }).status, k.pasToe(m, { actie: 'zet', soort: 'item', id: 'act01', veld: 'ster', oud: '', nieuw: 'ja' }).status,
-    k.pasToe(m, { actie: 'zet', soort: 'item', id: 'act01', veld: 'ster', oud: '', nieuw: '1' }).status];
+  const r = [k.pasToe(m, { actie: 'zet', soort: 'item', id: 'act01', veld: 'vast', oud: '', nieuw: '1' }).status, k.pasToe(m, { actie: 'zet', soort: 'item', id: 'act01', veld: 'prio', oud: '', nieuw: '1' }).status,
+    k.pasToe(m, { actie: 'zet', soort: 'item', id: 'act01', veld: 'prio', oud: '', nieuw: 'laag' }).status, k.pasToe(m, { actie: 'zet', soort: 'item', id: 'act01', veld: 'ster', oud: '', nieuw: '1' }).status];
   const j = JSON.parse(k.schrijfBestand(m)).items.act01, l = k.actieLijst(m)[0];
-  return gelijk([r.join(), j.vast, j.ster, l.vast, l.ster].join('|'), 'ok,vervallen,ok|1|1|true|true');
+  return gelijk([r.join(), j.vast, j.prio, 'ster' in j, l.vast, l.prio].join('|'), 'ok,vervallen,ok,vervallen|1|laag|false|true|laag');
 });
 controle('periode: grenzen van dag, maand, kwartaal en jaar', () => gelijk(['2026-11-27', '2026-02', '2026-K4', '2027'].map((d) => { const g = K.periodeGrenzen(d); return g.begin + '/' + g.eind; }).join(),
   '2026-11-27/2026-11-27,2026-02-01/2026-02-28,2026-10-01/2026-12-31,2027-01-01/2027-12-31'));
@@ -573,11 +573,11 @@ controle('3.1 afvinken: herhalend schuift door en onthoudt de dag van de maand; 
     return gelijk([h1.map((h) => h.actie + (h.veld ? ':' + h.veld + '=' + h.nieuw : '')).join(), h2.map((h) => h.actie).join()].join('|'),
       'zet:klaar=2026-02-01T10:00,archief,zet:datum=2026-02-28,zet:maanddag=31|zet');
   }));
-controle('afvinken (29 nov): eenmalig → vast en ster eraf; herhalend houdt ze', () => bouwTest(
-  { items: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand', vast: '1', ster: '1' }, a2222: { naam: 'Bellen', vast: '1', ster: '1' }, a3333: { naam: 'Mailen', ster: '1' } } }, (k, m) => {
+controle('afvinken (29 nov): eenmalig → vast en prioriteit eraf; herhalend houdt ze', () => bouwTest(
+  { items: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand', vast: '1', prio: 'hoog' }, a2222: { naam: 'Bellen', vast: '1', prio: 'hoog' }, a3333: { naam: 'Mailen', prio: 'laag' } } }, (k, m) => {
     const L = k.actieLijst(m), a = (id) => L.find((x) => x.id === id);
-    const vel = (id) => k.bouwAfvinken(a(id), m.items.get(id), '2026-02-01T10:00', '2026-02-01', '').filter((h) => h.veld === 'vast' || h.veld === 'ster').map((h) => h.veld + '=' + h.nieuw).join();
-    return gelijk([vel('a1111'), vel('a2222'), vel('a3333')].join('|'), '|vast=,ster=|ster=');
+    const vel = (id) => k.bouwAfvinken(a(id), m.items.get(id), '2026-02-01T10:00', '2026-02-01', '').filter((h) => h.veld === 'vast' || h.veld === 'prio').map((h) => h.veld + '=' + h.nieuw).join();
+    return gelijk([vel('a1111'), vel('a2222'), vel('a3333')].join('|'), '|vast=,prio=|prio=');
   }));
 controle('terugdraaien: klaar leeg maakt de actie weer open', () => {
   const k = kern(), m = lees({ items: { a1111: { naam: 'Bellen', klaar: '2026-11-20T10:00' } } });
@@ -701,7 +701,12 @@ controle('omzetting 51A → 51D in één keer (map, archief en gedaan)', () => {
   const r = K.leesBestand(oud);
   return gelijk([r.ok, r.model.mappen.size, r.model.archief.size, K.instelling(r.model, 'archief', 'bewaren'), K.instelling(r.model, 'gedaan', 'bewaren')].join('|'), 'true|1|1|0|1w');
 });
-controle('een bestand van een nieuwere versie wordt niet gelezen (zo leest een oud apparaat 51D niet)', () => gelijk(K.leesBestand(JSON.stringify({ versie: '1352909-51E', items: {} })).reden, 'nieuwer-formaat'));
+controle('een bestand van een nieuwere versie wordt niet gelezen (zo leest een oud apparaat 51E niet)', () => gelijk(K.leesBestand(JSON.stringify({ versie: '1352909-51F', items: {} })).reden, 'nieuwer-formaat'));
+controle('omzetting 51D → 51E (2 dec): ster "1" wordt prio hoog, een andere ster verdwijnt; omgezet', () => {
+  const oud = JSON.stringify({ versie: '1352909-51D', instellingen: {}, items: { a1111: { naam: 'Bellen', ster: '1' }, a2222: { naam: 'Mailen', ster: 'x' }, a3333: { naam: 'Kopen' } } });
+  const r = K.leesBestand(oud), t = JSON.parse(K.schrijfBestand(r.model));
+  return gelijk([r.ok, r.omgezet, t.versie, t.items.a1111.prio, 'ster' in t.items.a1111, 'prio' in t.items.a2222, 'ster' in t.items.a2222, 'prio' in t.items.a3333].join('|'), 'true|true|' + K.FORMAAT + '|hoog|false|false|false|false');
+});
 
 /* ---------- herhalen elk half jaar (29 nov, als thuis 1352909-005) ---------- */
 controle('half jaar: verschuiven bij dag (zelfde dag-regel als maand: 31 aug → 28 feb), maand en kwartaal', () => gelijk([

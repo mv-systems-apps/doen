@@ -289,14 +289,14 @@ async def main():
         r = await pg.evaluate('''() => { const s = document.createElement('span'); s.className = 'aftel'; document.body.appendChild(s); const c = getComputedStyle(s).backgroundColor; s.remove();
           const paars = /#9A93C9|#A7A2C4|rgba\\(75, ?60, ?192|#4B3CC0/i.test(document.documentElement.outerHTML); return c + '|' + paars; }''')
         check('aftelbalkje leisteen (#9FB3C8), geen paarse kleuren meer in de pagina', r == 'rgb(159, 179, 200)|false', r)
-        # Punaise, ster en kruisje (29 nov): 4 px ertussen, in het bewerkscherm en in het leesvenster.
+        # Punaise, prioriteit en kruisje (29 nov, 2 dec): 4 px ertussen, in het bewerkscherm en in het leesvenster.
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
           const kn = [...document.querySelectorAll('#actieScherm .wdkop .icoonknop')].map((b) => b.getBoundingClientRect());
           const a = kn.slice(1).map((r, i) => Math.round(r.left - kn[i].right)).map((x, i) => (i === 3 ? (x > 8 ? 'gat' : x) : x)); actieDicht();
           actieLezen(acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 50));
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
           const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)); sluitKeuze(); return a.join() + '|' + b.join(); }''')
-        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm, 1 dec) en in het leesvenster', r == '4,4,4,gat,4,4|4,4', r)
+        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm, 1 dec) en in het leesvenster (2 dec: punaise, !, ↓, kruisje)', r == '4,4,4,gat,4,4|4,4,4', r)
         # Grote knoppen (1 dec): 48 px, zo hoog als de zoekvelden (Instellingen: Aanmelden e.d.).
         r = await pg.evaluate('''async () => { toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 50));
           const h = [...document.querySelectorAll('#scherm-instellingen .knop')].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)); toonScherm('doen');
@@ -355,13 +355,13 @@ async def main():
         await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(200)
         r3 = await pg.evaluate('''async () => { toonScherm('mappen'); mapOpenen(mapLijst()[0].id); await new Promise((x) => setTimeout(x, 80)); const ic = [...document.querySelectorAll('.wdkop')].find((x) => x.offsetParent).querySelector('.kopicoon svg').getBoundingClientRect(); mapSluiten(); toonScherm('doen'); return Math.round(ic.left); }''')
         check('Archief: symbool op de plek van het mapicoon, op één hoogte met pijl en filters; titel past op 360 px; 12 px eronder; op 300 px alleen het symbool', r == str(r3) + ',true,true,12' and r2, (r, r2, r3))
-        # Punaise en ster (1 dec, avond): 20 px, onder elkaar (punaise boven), één alleen verticaal in het midden van de rij.
-        r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Beide', lijst: 'lv001', vast: '1', ster: '1' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv005', velden: { naam: 'Alleen ster', lijst: 'lv001', ster: '1' } });
+        # Punaise en prioriteit (1 dec, avond; 2 dec): 20 px, onder elkaar (punaise boven), één alleen verticaal in het midden van de rij.
+        r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Beide', lijst: 'lv001', vast: '1', prio: 'hoog' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv005', velden: { naam: 'Alleen prio', lijst: 'lv001', prio: 'laag' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 60));
           const svg = (id) => [...document.querySelectorAll('#doenLijst .actierij[data-id="' + id + '"] .rijmerk svg')].map((e) => e.getBoundingClientRect());
           const b = svg('iv004'), e = svg('iv005'), rij = document.querySelector('#doenLijst .actierij[data-id="iv005"]').getBoundingClientRect();
           const uit = [b.length, Math.round(b[0].width), Math.round(b[1].top - b[0].bottom), Math.round(b[0].left) === Math.round(b[1].left), Math.abs((e[0].top + e[0].bottom) / 2 - (rij.top + rij.bottom) / 2) <= 1].join(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
-        check('punaise en ster: 20 px onder elkaar met 2 px ertussen; één alleen in het midden', r == '2,20,2,true,true', r)
+        check('punaise en prioriteit: 20 px onder elkaar met 2 px ertussen; één alleen in het midden', r == '2,20,2,true,true', r)
         # Naam op één regel in de lijst, helemaal in het leesvenster (1 dec, avond).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001'); const lang = 'Een hele lange naam van een actie die nooit op één regel van een telefoon past';
           pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv006', velden: { naam: lang, lijst: 'lv001' } });

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-h3F72qJ6+8d7ASwTBJsPuhqUPBQVIGfN3Xt1GVkcyC0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0AktHfiSCQGCiV5ylGbVmssBYbWezD1GMuGnzRZHAvM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -136,8 +136,9 @@
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
   #tagLijst .atoptie .nm.grijs{color:var(--grijs)}
   #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
-  /* Het sterfilter aan (1 dec): de ster op de plek van het vergrootglas, op lichtgeel. */
-  .linksknop.sterfilter{background:#FFF4CC}
+  /* Het prioriteitsfilter aan (2 dec): ! of ↓ op de plek van het vergrootglas, op een lichte tint van zijn kleur. */
+  .linksknop.prio-hoog{background:#FDE7E7}
+  .linksknop.prio-laag{background:#E3EDFA}
   .plusnaam{display:inline-flex;align-items:center;gap:8px}
   #tagLijst .tagoptie .sub{display:block;font-size:17px;line-height:1.3;color:var(--grijs)}
   #tagLijst .tagoptie:has(.sub){padding-top:6px;padding-bottom:6px}
@@ -719,7 +720,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-009</div>
   </section>
 </main>
 
@@ -818,7 +819,7 @@ const kernKlok = { nu: () => new Date() };
 /* ---------- kern: formaat en velden (SCHEMA) ---------- */
 /* Formaat: datum en tijd van de laatste formaatwijziging in hex, zoals het
    versiestempel van de app (1352909-4C3 = 29-11-2026, eerste formaat van doen). */
-const FORMAAT = '1352909-51D';
+const FORMAAT = '1352909-51E';
 const SORTEER = new Intl.Collator('nl', { sensitivity: 'base', numeric: true });
 /* Tekens voor een id: kleine letters en cijfers, zonder 0 o 1 l i. */
 const ID_TEKENS = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -855,9 +856,10 @@ const SCHEMA = {
     notitie: { type: 'tekst', zet: true },
     link: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => veiligeLink(v) === v) },
     klaar: { type: 'tekst', zet: true, samen: 'nieuwste', geldig: ALS_TIJD },
-    /* "1": vastgezet (staat in elk filter bovenaan) en met een ster (staat in zijn groep bovenaan). */
+    /* vast "1": vastgezet (staat in elk filter bovenaan). prio (2 dec, was de ster): "hoog" (belangrijk, bovenaan in zijn
+       blok) of "laag" (onbelangrijk, onderaan). */
     vast: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
-    ster: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
+    prio: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === 'hoog' || v === 'laag') },
     van: { type: 'tekst', streng: true, zet: true, geldig: ALS_ID, samen: 'stil' },
     op: { type: 'tekst', streng: true, geldig: ALS_TIJD },
     opu: { type: 'tekst', streng: true, geldig: ALS_TIJD },
@@ -1054,8 +1056,19 @@ const MIGRATIES = [
   { van: '1352909-51C', naar: '1352909-51D', doe: (d) => {
     const o = d && typeof d === 'object' ? d.instellingen : null;
     if (o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, 'afgerond')) { if (!Object.prototype.hasOwnProperty.call(o, 'gedaan')) o.gedaan = o.afgerond; delete o.afgerond; }
+  } },
+  /* 51D → 51E (2 dec): de ster van een item wordt prioriteit; ster "1" = prio "hoog" (belangrijk). */
+  { van: '1352909-51D', naar: '1352909-51E', doe: (d) => {
+    const it = d && typeof d === 'object' ? d.items : null;
+    if (it && typeof it === 'object') for (const id of Object.keys(it)) sterNaarPrio(it[id]);
   } }
 ];
+/* Een item (record of velden) met ster: prio. ster "1" → "hoog"; een andere ster verdwijnt (was ongeldig). */
+function sterNaarPrio(r) {
+  if (!r || typeof r !== 'object' || !Object.prototype.hasOwnProperty.call(r, 'ster')) return;
+  if (r.ster === '1' && !Object.prototype.hasOwnProperty.call(r, 'prio')) r.prio = 'hoog';
+  delete r.ster;
+}
 /* Zet data om naar FORMAAT; true als dat lukt. tabel alleen voor de tests. */
 function migreren(data, tabel) {
   const lijst = tabel || MIGRATIES;
@@ -1983,17 +1996,17 @@ function actieVan(r, model) {
     const datum = periodeSoort(r.datum) ? r.datum : '';
     const herhaal = datum && HERHAAL_BIJ[periodeSoort(datum)].indexOf(r.herhaal) !== -1 ? r.herhaal : '';
     return { id: r.id, naam: r.naam, datum, herhaal, maanddag: /^([1-9]|[12]\d|3[01])$/.test(r.maanddag || '') ? +r.maanddag : 0, notitie: r.notitie || '', link: veiligeLink(r.link) || '', klaar: r.klaar || '',
-      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', ster: r.ster === '1',
+      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: r.prio || '',
       lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', van: r.van || '', rec: r };
   }
 }
-/* De notities (stap 8): naam, notitie, link, lijst, vastgezet en ster; geen datum en geen afvinken. */
+/* De notities (stap 8): naam, notitie, link, lijst, vastgezet en prioriteit; geen datum en geen afvinken. */
 function notitieLijst(model) {
   return opNaam(model.items).filter((r) => r.soort === 'notitie').map((r) => notitieVan(r, model));
 }
 function notitieVan(r, model) {
   return { id: r.id, naam: r.naam, soort: 'notitie', notitie: r.notitie || '', link: veiligeLink(r.link) || '',
-    lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', ster: r.ster === '1', open: true, datum: '', herhaal: '', rec: r };
+    lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', prio: r.prio || '', open: true, datum: '', herhaal: '', rec: r };
 }
 
 /* Een actie afvinken (a: uit actieLijst; record: het record in het model). archiefRegelId: id voor Archief, of '' (uit). */
@@ -2020,8 +2033,8 @@ function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId) {
     const md = wens && +volgende.slice(8, 10) !== wens ? String(wens) : '';
     if (md !== (record.maanddag || '')) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'maanddag', oud: record.maanddag || '', nieuw: md });
   } else {
-    /* Klaar (niet herhalend): niet meer vastgezet en geen ster (29 nov); heropenen zet ze niet terug. */
-    for (const veld of ['vast', 'ster']) if (record[veld]) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld, oud: record[veld], nieuw: '' });
+    /* Klaar (niet herhalend): niet meer vastgezet en geen prioriteit (29 nov); heropenen zet ze niet terug. */
+    for (const veld of ['vast', 'prio']) if (record[veld]) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld, oud: record[veld], nieuw: '' });
   }
   return hs;
 }
@@ -2081,7 +2094,7 @@ function backupCsvDeel(regels, mapNaam, model) {
   const begin = (a) => periodeSoort(a.datum || '') ? periodeGrenzen(a.datum).begin : '9';
   for (const a of [...model.items.values()].sort((x, y) => begin(x).localeCompare(begin(y)) || opNaam(x, y)))
     rij({ lijst: lijstNaam(a), soort: a.soort === 'notitie' ? 'Notitie' : 'Actie', naam: a.naam, type: a.herhaal ? herhaalWoord(a.herhaal) : '', notitie: a.notitie, link: a.link, datum: csvDatum(a.datum),
-      status: [a.klaar ? 'gedaan ' + csvDatum(a.klaar.slice(0, 16)) : '', a.vast === '1' ? 'vastgezet' : '', a.ster === '1' ? 'ster' : ''].filter(Boolean).join(', ') });
+      status: [a.klaar ? 'gedaan ' + csvDatum(a.klaar.slice(0, 16)) : '', a.vast === '1' ? 'vastgezet' : '', a.prio === 'hoog' ? 'belangrijk' : a.prio === 'laag' ? 'onbelangrijk' : ''].filter(Boolean).join(', ') });
   for (const h of [...model.archief.values()].sort((x, y) => y.tijd.localeCompare(x.tijd))) rij({ soort: 'Archief', naam: h.naam, datum: csvDatum(h.tijd) });
 }
 /* Bestandsnaam met datum en tijd: doen_lokaal_JJJJMMDD_HHMM (.json en .csv horen bij elkaar; een andere naam dan de
@@ -2728,7 +2741,7 @@ const KEUZES = {
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Openen met (30 nov, per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
   sorteerDatum: { lees: (v) => { sorteerDatum = v === '1'; }, waarde: () => (sorteerDatum ? '1' : ''), leeg: () => { sorteerDatum = false; } },
-  alleenSter: { lees: (v) => { alleenSter = v === '1'; }, waarde: () => (alleenSter ? '1' : ''), leeg: () => { alleenSter = false; } },
+  zoekPrio: { lees: (v) => { zoekPrio = v === 'hoog' || v === 'laag' ? v : ''; }, waarde: () => zoekPrio, leeg: () => { zoekPrio = ''; } },
   laptop: { lees: (v) => { laptop = v === '1'; }, waarde: () => (laptop ? '1' : ''), leeg: () => { laptop = false; } },
   /* Compacte modus (1 dec, opnieuw; per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
   compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
@@ -2751,7 +2764,7 @@ const LOKAAL_HER_NAAM = { nooit: 'Nooit', w: 'Elke week', '2w': 'Elke 2 weken', 
 const LOKAAL_BEWAAR = [1, 3, 6, 12];
 function backupTalZetten(n) { if (backupTal.n === n) return; backupTal.n = n; keuzeBewaren('backupTal'); if ($('backupAantal')) $('backupAantal').textContent = n; }
 function keuzeBewaren(k) { return bewaar(k, KEUZES[k].waarde()); }
-async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); }
+async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); kvDel('alleenSter'); } // alleenSter: de ster-keuze van vóór 2 dec
 /* Keuzes wissen (op de telefoon en in het geheugen); alleenPerAppMap: alleen wat bij de map hoort. */
 async function keuzesWissen(alleenPerAppMap) {
   for (const k of Object.keys(KEUZES)) {
@@ -3048,7 +3061,8 @@ let notities = [];         // notitieLijst, idem
 let filtersKlein = false;    // compacte filters (1 dec, avond, per apparaat): de filters in Lijsten klein, zoals bij zoeken
 let compact = false;         // compacte modus (1 dec, per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (1 dec, per apparaat): op datum in plaats van A–Z
-let alleenSter = false;      // zoekmenu (1 dec, per apparaat): Lijsten toont alleen wat een ster heeft
+let zoekPrio = '';          // zoekmenu (2 dec, per apparaat; was de ster): Lijsten toont alleen wat belangrijk (hoog) of onbelangrijk (laag) is
+const prioPast = (p) => !zoekPrio || p === zoekPrio;
 let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
 let gekoppeld = false;
 const sync = { nieuwsteDag: '', gestart: 0, rondeKlaar: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), omzetten: null, centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
@@ -4126,6 +4140,11 @@ const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
 /* Vastzetten (punaise) en ster bij acties (29 nov): de ster geel als hij aan staat (zoals in de lijst). */
 const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#334E68' : 'none') + '" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
 const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? '#E0A458' : 'none') + '" stroke="' + (aan ? '#B7791F' : '#334E68') + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
+/* Prioriteit (2 dec): belangrijk een rood uitroepteken, onbelangrijk een blauwe pijl omlaag, zonder rondje; uit: leisteen. */
+const PRIO_KLEUR = { hoog: '#C62828', laag: '#1F63B8' };
+const PRIO_IC = { hoog: '<path d="M12 4v10.5" stroke-width="3.2"></path><path d="M12 19.5h.01" stroke-width="3.8"></path>', laag: '<path d="M12 4v15M6 13.5l6 6 6-6" stroke-width="2.8"></path>' };
+const PRIO = (p, aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + (aan ? PRIO_KLEUR[p] : '#334E68') + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PRIO_IC[p] + '</svg>';
+const PRIO_NAAM = { hoog: 'belangrijk', laag: 'onbelangrijk' };
 const PRULLENBAK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B4232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>';
 const HERHAAL_IC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>';
 const LOEP = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8D96A6" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20"></path></svg>';
@@ -4456,6 +4475,7 @@ async function standNagaan() {
 function metKenmerk(rij) {
   return rij.map((h) => {
     if (h && typeof h === 'object' && h.fv === undefined) h = oudeHandeling(h);
+    else if (h && typeof h === 'object' && h.fv !== FORMAAT && formaatGetal(h.fv) !== null && formaatGetal(h.fv) < formaatGetal(FORMAAT)) h = sterHandeling(h);
     return h && !h.hid ? Object.assign({}, h, { hid: willekeurig(6) }) : h;
   });
 }
@@ -4474,6 +4494,15 @@ function oudeHandeling(h0) {
   }
   /* 1 dec (51C → 51D): Afgerond heet Gedaan. */
   if (h.actie === 'instelling' && typeof h.naam === 'string' && Object.prototype.hasOwnProperty.call(OUDE_INSTELLING, h.naam)) h.naam = OUDE_INSTELLING[h.naam];
+  return sterHandeling(h);
+}
+/* 2 dec (51D → 51E): een handeling met de ster van een item wordt prioriteit (zet, nieuw, terug). */
+function sterHandeling(h0) {
+  const h = Object.assign({}, h0, { fv: FORMAAT });
+  const p = (v) => (v === '1' ? 'hoog' : '');
+  if (h.actie === 'zet' && h.veld === 'ster') { h.veld = 'prio'; h.oud = p(h.oud); h.nieuw = p(h.nieuw); }
+  if (h.velden && typeof h.velden === 'object') { h.velden = Object.assign({}, h.velden); sterNaarPrio(h.velden); }
+  if (h.record && typeof h.record === 'object') { h.record = Object.assign({}, h.record); sterNaarPrio(h.record); }
   return h;
 }
 /* De kopieën van de mapbestanden (kopie_<id>). Een kopie die deze versie niet kan lezen, telt niet; bij het
@@ -5556,15 +5585,16 @@ function tekenLijstScherm(c) {
   const vandaag = datumTekst(new Date());
   const act = [], laat = [], not = [];
   for (const r of m.items.values()) {
-    if (r.lijst !== lid || isGedaan(r) || (alleenSter && r.ster !== '1') || (past && !past(r.naam, r.notitie || ''))) continue;
+    if (r.lijst !== lid || isGedaan(r) || !prioPast(r.prio) || (past && !past(r.naam, r.notitie || ''))) continue;
     if (r.soort === 'notitie') not.push(r); else if (actieGroep(r.datum, vandaag) === 'laat') laat.push(r); else act.push(r);
   }
   /* Acties en Notities apart (1 dec, avond), inklapbaar (per apparaat, voor alle lijsten), tijdens zoeken open. Acties:
-     volgens de sorteerknop (op datum: te laat eerst; A–Z: alles op naam, 2 dec); notities op naam. Een leeg blok staat er niet. */
+     volgens de sorteerknop (op datum: te laat eerst; A–Z: alles op naam, 2 dec), belangrijk boven en onbelangrijk onder;
+     notities op naam, ook op prioriteit. Een leeg blok staat er niet. */
   const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
   const grens = new Map(), g = (r) => { let v = grens.get(r); if (!v) { v = r.datum ? periodeGrenzen(r.datum) : { begin: '9', eind: '9' }; grens.set(r, v); } return v; };
   const opDatum = (x, y) => { const a = g(x), c2 = g(y); return a.eind < c2.eind ? -1 : a.eind > c2.eind ? 1 : a.begin < c2.begin ? -1 : a.begin > c2.begin ? 1 : naam(x, y); };
-  const acties = sorteerDatum ? laat.sort(opDatum).concat(act.sort(opDatum)) : laat.concat(act).sort(naam); // A–Z: ook te laat op naam (2 dec)
+  const acties = opPrio(sorteerDatum ? laat.sort(opDatum).concat(act.sort(opDatum)) : laat.concat(act).sort(naam)); // A–Z: ook te laat op naam; dan op prioriteit (2 dec)
   const inhoud = doel.querySelector('.mapinhoud');
   const blok = (sleutel, id, titel, rijen) => {
     if (!rijen.length) return;
@@ -5581,7 +5611,7 @@ function tekenLijstScherm(c) {
     inhoud.appendChild(sec);
   };
   blok('ls:acties', 'lijstItems', 'Acties', acties);
-  blok('ls:notities', 'lijstNotities', 'Notities', not.sort(naam));
+  blok('ls:notities', 'lijstNotities', 'Notities', opPrio(not.sort(naam)));
   if (!acties.length && !not.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = past ? 'Niets gevonden' : 'Geen acties of notities'; inhoud.appendChild(p); }
 }
 /* Lijst? in het mapscherm (30 nov): bovenaan, grijs en inklapbaar (bij openen dicht), de open acties en notities
@@ -5590,7 +5620,7 @@ function tekenLijstScherm(c) {
 function mapLosBlok(doel, b) {
   const m = modelVan(b);
   const los = [];
-  for (const r of m.items.values()) if (!isGedaan(r) && (!alleenSter || r.ster === '1') && !(r.lijst && m.lijsten.has(r.lijst))) los.push(r);
+  for (const r of m.items.values()) if (!isGedaan(r) && prioPast(r.prio) && !(r.lijst && m.lijsten.has(r.lijst))) los.push(r);
   if (!los.length) return;
   const sec = document.createElement('section'); sec.className = 'blok'; sec.id = 'mapLos';
   const lk = klapKop('Lijst?', String(los.length), cs.losOpen, () => { cs.losOpen = !cs.losOpen; tekenMapScherm(); }, { klasse: 'zonderlijst lijstkop' });
@@ -5613,7 +5643,7 @@ function mapLosBlok(doel, b) {
    een winkel in thuis: open eerst, dan gedaan; tik: naar Lijsten, terug: weer hier met de zoektekst. */
 function mapTreffers(doel, b, q) {
   const m = modelVan(b), past = zoekerOok(q);
-  const gevonden = Array.from(m.items.values()).filter((r) => (!alleenSter || r.ster === '1') && past(r.naam, r.notitie || ''));
+  const gevonden = Array.from(m.items.values()).filter((r) => prioPast(r.prio) && past(r.naam, r.notitie || ''));
   if (!gevonden.length) return false;
   const open = gevonden.filter((r) => !isGedaan(r)).sort((x, y) => SORTEER.compare(x.naam, y.naam));
   const af = gevonden.filter(isGedaan).sort((x, y) => SORTEER.compare(x.naam, y.naam));
@@ -5961,14 +5991,14 @@ function actieRij(a, vandaag, groep, metLijst) {
   if (a.open && (a.vast || metLijst)) metLijstLabel(knop, a);
   /* Geen link in de lijst (wel in de actie zelf). */
   if (a.notitie) tekst.appendChild(notitieRegel({ notitie: a.notitie }));
-  /* Rechts in de regel: de punaise (vastgezet) en de ster (29 nov). */
-  if (a.open && (a.vast || a.ster)) {
-    /* Voor de schermlezer: ", vastgezet" / ", met ster" bij de naam (review). */
-    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (a.vast ? ', vastgezet' : '') + (a.ster ? ', met ster' : '');
+  /* Rechts in de regel: de punaise (vastgezet) en de prioriteit (29 nov ster, 2 dec ! of ↓). */
+  if (a.open && (a.vast || a.prio)) {
+    /* Voor de schermlezer: ", vastgezet" / ", belangrijk" bij de naam (review). */
+    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (a.vast ? ', vastgezet' : '') + (a.prio ? ', ' + PRIO_NAAM[a.prio] : '');
     knop.appendChild(sr);
     const m = document.createElement('span'); m.className = 'rijmerk';
-    /* Vastgezet (1 dec, avond): de punaise ook in de regel (tijdens zoeken is er geen blok Vastgezet); de ster rechts ervan. */
-    m.innerHTML = (a.vast ? PIN(true) : '') + (a.ster ? STER_GEEL(true, 24) : ''); // 24 px, zoals in thuis en de andere iconen (29 nov)
+    /* Vastgezet (1 dec, avond): de punaise ook in de regel (tijdens zoeken is er geen blok Vastgezet); de prioriteit eronder. */
+    m.innerHTML = (a.vast ? PIN(true) : '') + (a.prio ? PRIO(a.prio, true) : ''); // 24 px, zoals in thuis en de andere iconen (29 nov)
     rij.appendChild(m);
   }
   return rij;
@@ -6003,27 +6033,42 @@ function actieRijUitGeheugen(a, vandaag, groep, metLijst) {
 /* Een inklapbare kop (knop) in een echte kop, zodat een schermlezer van kop naar kop kan springen. */
 function alsKop(knop) { const h = document.createElement('h2'); h.className = 'klapkop'; h.appendChild(knop); return h; }
 /* Het blok Vastgezet: inklapbaar (dicht blijft dicht), te laat blijft rood. */
-/* Vastzetten en ster aan/uit: meteen (geen Opslaan nodig), gedeeld. */
-function actieMerk(id, veld) {
+/* Vastzetten aan/uit, of de prioriteit (waarde: hoog of laag; nog eens = uit, de andere = wisselen): meteen (geen
+   Opslaan nodig), gedeeld. */
+function actieMerk(id, veld, waarde) {
   const a = zoekItem(id), r = itemVan(a);
   if (!r) return;
-  const oud = r[veld] || '';
-  handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld, oud, nieuw: oud ? '' : '1' }], a.b));
+  const oud = r[veld] || '', aan = waarde || '1';
+  handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld, oud, nieuw: oud === aan ? '' : aan }], a.b));
 }
-/* De twee knoppen (punaise, ster) in de kop van het leesvenster of het bewerkscherm, vóór het kruisje. */
-function actieMerkKnoppen(kop, id, klasse) {
+/* De drie knoppen (punaise, belangrijk, onbelangrijk) in de kop van het leesvenster of het bewerkscherm, vóór het kruisje. */
+function actieMerkKnoppen(kop, id, klasse, rond) {
   if (!itemVan(zoekItem(id))) return;
   const kruis = kop.querySelector('.kruis, #actieDicht');
   /* Eén keer maken en daarna alleen bijwerken: de focus blijft op de knop die je aantikte (review). */
-  for (const [veld, ic, naam] of [['vast', PIN, 'Vastzetten'], ['ster', (x) => STER_GEEL(x), 'Ster']]) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = (klasse || 'icoonknop') + ' merkknop merk-' + veld;
-    b.setAttribute('aria-label', naam);
-    const zet = () => { const r = itemVan(zoekItem(id)), aan = !!r && r[veld] === '1'; b.setAttribute('aria-pressed', String(aan)); b.innerHTML = ic(aan); };
+  const knoppen = [];
+  /* Het bewerkscherm (rond, 2 dec): één prioriteitsknop die rondgaat (gewoon → ! → ↓), anders past de kop niet op 360 px. */
+  let rondKnop = null;
+  if (rond) {
+    const b = rondKnop = document.createElement('button');
+    b.type = 'button'; b.className = 'icoonknop merkknop merk-prio';
+    const zet = () => { const r = itemVan(zoekItem(id)), p = r && PRIO_NAAM[r.prio] ? r.prio : '';
+      b.setAttribute('aria-label', 'Prioriteit: ' + (p ? PRIO_NAAM[p] : 'gewoon') + ', wisselen'); b.dataset.prio = p; b.innerHTML = PRIO(p || 'hoog', !!p); };
+    b.addEventListener('click', () => { const r = itemVan(zoekItem(id)); if (!r) return; const a = zoekItem(id), oud = r.prio || '', nieuw = oud === 'hoog' ? 'laag' : oud === 'laag' ? '' : 'hoog';
+      handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld: 'prio', oud, nieuw }], a.b)); zet(); });
     zet();
-    b.addEventListener('click', () => { actieMerk(id, veld); zet(); });
+  }
+  for (const [veld, waarde, ic, naam, kl] of [['vast', '1', PIN, 'Vastzetten', 'vast']].concat(rond ? [] : [['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'hoog'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'laag']])) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = (klasse || 'icoonknop') + ' merkknop merk-' + kl;
+    b.setAttribute('aria-label', naam);
+    const zet = () => { const r = itemVan(zoekItem(id)), aan = !!r && r[veld] === waarde; b.setAttribute('aria-pressed', String(aan)); b.innerHTML = ic(aan); };
+    zet(); knoppen.push(zet);
+    /* Belangrijk en onbelangrijk sluiten elkaar uit: na een tik beide bijwerken. */
+    b.addEventListener('click', () => { actieMerk(id, veld, waarde); for (const z of knoppen) z(); });
     kop.insertBefore(b, kruis);
   }
+  if (rondKnop) kop.insertBefore(rondKnop, kruis);
 }
 /* Blaadje (notitie, stap 8): op de plek van het rondje, even groot, zodat de namen uitgelijnd blijven. */
 /* De wisselknop naar een actie (1 dec): een rondje met een vinkje. */
@@ -6046,16 +6091,16 @@ function notitieRij(n, metLijst) {
   rij.querySelector('.blaadje').setAttribute('aria-label', n.naam + ' lezen');
   rij.querySelector('.nm').textContent = n.naam;
   if (n.link) rij.querySelector('.nm').appendChild(heeftLink(n.link));
-  if (n.vast || n.ster) {
-    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (n.vast ? ', vastgezet' : '') + (n.ster ? ', met ster' : '');
+  if (n.vast || n.prio) {
+    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (n.vast ? ', vastgezet' : '') + (n.prio ? ', ' + PRIO_NAAM[n.prio] : '');
     rij.querySelector('.tekstknop').appendChild(sr);
   }
   if (n.vast || metLijst) metLijstLabel(rij.querySelector('.tekstknop'), n);
   if (n.notitie) rij.querySelector('.tekst').appendChild(notitieRegel({ notitie: n.notitie }));
-  /* De punaise en rechts ervan de ster (1 dec, avond), zoals bij acties. */
-  if (n.vast || n.ster) {
+  /* De punaise en de prioriteit (1 dec, avond), zoals bij acties. */
+  if (n.vast || n.prio) {
     const m = document.createElement('span'); m.className = 'rijmerk';
-    m.innerHTML = (n.vast ? PIN(true) : '') + (n.ster ? STER_GEEL(true, 24) : ''); // 24 px, zoals bij acties
+    m.innerHTML = (n.vast ? PIN(true) : '') + (n.prio ? PRIO(n.prio, true) : ''); // 24 px, zoals bij acties
     rij.appendChild(m);
   }
   return rij;
@@ -6070,18 +6115,19 @@ function rijVoor(x, vandaag, groep, metLijst) {
   return rij;
 }
 /* Volgorde binnen een blok: op datum (te laat vanzelf eerst) of A–Z (2 dec: ook te laat gewoon op naam, de rode datum
-   zegt genoeg); met een ster bovenaan; notities erna (op naam). */
-const sterEerst = (l) => l.filter((a) => a.ster).concat(l.filter((a) => !a.ster));
+   zegt genoeg); belangrijk bovenaan, onbelangrijk onderaan; notities erna (op naam, ook zo). */
+/* Belangrijk bovenaan, onbelangrijk onderaan (2 dec); binnen elke groep de volgorde zoals hij was. */
+const opPrio = (l) => l.filter((a) => a.prio === 'hoog').concat(l.filter((a) => a.prio !== 'hoog' && a.prio !== 'laag'), l.filter((a) => a.prio === 'laag'));
 function blokVolgorde(lijst, vandaag, actief) {
   const opDatum = (x, y) => { const ex = x.eind || '9', ey = y.eind || '9', bx = x.begin || '9', by = y.begin || '9';
     return ex < ey ? -1 : ex > ey ? 1 : bx < by ? -1 : bx > by ? 1 : SORTEER.compare(x.naam, y.naam); };
   const act = lijst.filter((x) => x.soort !== 'notitie'), not = lijst.filter((x) => x.soort === 'notitie');
   const groep = !actief || actief === 'alles' ? 'alles' : actief === 'herhaal' ? 'week' : actief;
   const isLaat = (a) => actieGroep(a.datum, vandaag) === 'laat';
-  /* De sorteerknop (1 dec): A–Z of op datum, in elk filter; op datum eerst wat te laat is, de ster bovenaan. */
+  /* De sorteerknop (1 dec): A–Z of op datum (te laat vanzelf eerst), in elk filter; dan op prioriteit (2 dec). */
   const opNaam = (x, y) => SORTEER.compare(x.naam, y.naam);
-  const acties = sorteerDatum ? sterEerst(act.filter(isLaat).sort(opDatum)).concat(sterEerst(act.filter((a) => !isLaat(a)).sort(opDatum))) : sterEerst(act.slice().sort(opNaam));
-  return acties.map((a) => [a, isLaat(a) ? 'laat' : groep]).concat(sterEerst(not).map((n) => [n, 'n']));
+  const acties = opPrio(act.slice().sort(sorteerDatum ? opDatum : opNaam));
+  return acties.map((a) => [a, isLaat(a) ? 'laat' : groep]).concat(opPrio(not).map((n) => [n, 'n']));
 }
 /* De lijsten van een map in de vaste volgorde (1 dec): favorieten op hun nummer, dan de andere op naam. */
 function lijstFavorieten(m) { return Array.from(m.lijsten.values()).filter(favNr).sort((a, b) => favNr(a) - favNr(b) || SORTEER.compare(a.naam, b.naam)); }
@@ -6206,7 +6252,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
   const m = modelVan(b), kleur = kleurVan(model.mappen.get(b));
   /* Per lijst het aantal open acties en notities: één keer door de items (30 nov). */
   const tel = new Map();
-  for (const r of m.items.values()) if (r.lijst && !isGedaan(r) && (!alleenSter || r.ster === '1')) tel.set(r.lijst, (tel.get(r.lijst) || 0) + 1);
+  for (const r of m.items.values()) if (r.lijst && !isGedaan(r) && prioPast(r.prio)) tel.set(r.lijst, (tel.get(r.lijst) || 0) + 1);
   const ic = lijstIcoon(kleur, false);
   const blok = (titel, lijsten, o) => {
     const sec = document.createElement('section'); sec.className = 'blok'; if (o.id) sec.id = o.id;
@@ -6247,9 +6293,9 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
     blok('Lijsten', zicht, {});
     return true;
   }
-  /* Met de ster aan (1 dec): alleen lijsten met iets met een ster, zoals op Lijsten. */
-  const metSter = (l) => !alleenSter || !!tel.get(l.id);
-  const fav = lijstFavorieten(m).filter(metSter), over = lijstOverige(m).filter(metSter);
+  /* Met een prioriteit in het zoekmenu (1 dec): alleen lijsten met iets met die prioriteit, zoals op Lijsten. */
+  const metPrio = (l) => !zoekPrio || !!tel.get(l.id);
+  const fav = lijstFavorieten(m).filter(metPrio), over = lijstOverige(m).filter(metPrio);
   if (fav.length) {
     let knop = null;
     if (fav.length > 1) {
@@ -6505,11 +6551,12 @@ function zoekRij(r, m, b, q, o) {
       rij.querySelector('.tekstknop').appendChild(w);
     }
   }
-  /* Punaise en ster rechts, zoals op Lijsten (review 2 dec: in het map- en lijstscherm ontbraken ze). */
-  if (!af && (r.vast === '1' || r.ster === '1')) {
-    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (r.vast === '1' ? ', vastgezet' : '') + (r.ster === '1' ? ', met ster' : '');
+  /* Punaise en prioriteit rechts, zoals op Lijsten (review 2 dec: in het map- en lijstscherm ontbraken ze). */
+  const pr = PRIO_NAAM[r.prio] ? r.prio : '';
+  if (!af && (r.vast === '1' || pr)) {
+    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (r.vast === '1' ? ', vastgezet' : '') + (pr ? ', ' + PRIO_NAAM[pr] : '');
     rij.querySelector('.tekstknop').appendChild(sr);
-    const mk = document.createElement('span'); mk.className = 'rijmerk'; mk.innerHTML = (r.vast === '1' ? PIN(true) : '') + (r.ster === '1' ? STER_GEEL(true, 24) : '');
+    const mk = document.createElement('span'); mk.className = 'rijmerk'; mk.innerHTML = (r.vast === '1' ? PIN(true) : '') + (pr ? PRIO(pr, true) : '');
     rij.appendChild(mk);
   }
   /* Gevonden in de notitie (niet in de naam): grijs een stukje eromheen, zodat je ziet waarom. */
@@ -6556,9 +6603,9 @@ function tekenDoen() {
   const z = zoekVorm($('doenTekst').value);
   if (!z) doen.zoekIn = '';
   const past = zoeker($('doenTekst').value);
-  /* Alleen met ster (1 dec, het zoekmenu): ook de tellers van de filters volgen. */
-  const zichtA = acties.filter((a) => (!alleenSter || a.ster) && (!z || past(a.naam, a.notitie)));
-  const zichtN = notities.filter((n) => (!alleenSter || n.ster) && (!z || past(n.naam, n.notitie)));
+  /* Alleen belangrijk of onbelangrijk (het zoekmenu): ook de tellers van de filters volgen. */
+  const zichtA = acties.filter((a) => prioPast(a.prio) && (!z || past(a.naam, a.notitie)));
+  const zichtN = notities.filter((n) => prioPast(n.prio) && (!z || past(n.naam, n.notitie)));
   const open = zichtA.filter((a) => a.open || doen.vertrekt.has(a.id));
   /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
   const actief = z ? doen.zoekIn : doen.filter;
@@ -6593,7 +6640,7 @@ function tekenDoen() {
     for (const l of lijstVolgorde(hier)) {
       const erin = perLijst.get(l.id) || [];
       /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */
-      if (erin.length || (!z && !alleenSter && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, blokVolgorde(erin, vandaag, actief), { lijstId: l.id }]);
+      if (erin.length || (!z && !zoekPrio && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, blokVolgorde(erin, vandaag, actief), { lijstId: l.id }]);
     }
   /* Zonder map gekozen: de items van doen.json, zonder kop (de kop van de app zegt het al). */
   } else if (rest.length) blokken.push(['zonder', '', blokVolgorde(rest, vandaag, actief)]);
@@ -6611,7 +6658,7 @@ function tekenDoen() {
     if (eerste && alles) { knop = document.createElement('span'); knop.className = 'kopknoppen'; knop.append(alles, leeg); }
     doenBlok(doel, 'gedaan', 'Gedaan', gedaan.map((a) => [a, 'af']), vandaag, { knop }).id = 'gedaan';
   }
-  if (!blokken.length && !gedaan.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : alleenSter ? 'Niets met ster' : 'Geen acties of notities'; doel.appendChild(p); }
+  if (!blokken.length && !gedaan.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : zoekPrio ? 'Niets ' + PRIO_NAAM[zoekPrio] + 's' : 'Geen acties of notities'; doel.appendChild(p); }
   if (!z) logRij(doel, 'archief');
 }
 /* De filterknoppen: naam, en op de tweede regel het aantal (te laat telt mee). */
@@ -6742,11 +6789,11 @@ function linksKnop(knopId, vakId, opnieuwTekenen, rust) {
   const knop = $(knopId), vak = $(vakId);
   const bij = () => {
     const typen = document.activeElement === vak || vak.value !== '';
-    /* rust (1 dec, het zoekmenu): in rust een eigen icoon en tik (vergrootglas = menu, of de ster = filter uit). */
+    /* rust (1 dec, het zoekmenu): in rust een eigen icoon en tik (vergrootglas = menu, of ! / ↓ = filter uit). */
     const r = !typen && rust ? rust.stand() : null;
     knop.innerHTML = typen ? TERUG_PIJL : r ? r.icoon : LOEP;
     knop.setAttribute('aria-label', typen ? 'Annuleren' : r ? r.label : 'Zoeken');
-    knop.classList.toggle('sterfilter', !!(r && r.ster));
+    knop.classList.toggle('prio-hoog', !!(r && r.prio === 'hoog')); knop.classList.toggle('prio-laag', !!(r && r.prio === 'laag'));
     if (r && r.menu) knop.setAttribute('aria-haspopup', 'menu'); else knop.removeAttribute('aria-haspopup');
     knop.dataset.typen = String(typen);
   };
@@ -6767,18 +6814,19 @@ function linksKnop(knopId, vakId, opnieuwTekenen, rust) {
   vak.addEventListener('input', bij);
   bij();
 }
-/* Het zoekmenu van Lijsten (1 dec): een tik op het vergrootglas geeft / (alle mappen), # (tag) en ★ (alleen met
-   ster). Met de ster aan staat die op de plek van het vergrootglas; een tik zet hem weer uit. */
-const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['#', 'Tag'], ['@', 'Map en lijst'], ['ster', 'Met ster']];
+/* Het zoekmenu van Lijsten (1 dec; 2 dec de volgorde): ! (alleen belangrijk), ↓ (alleen onbelangrijk), @ (map en
+   lijst), / (alle mappen), # (tag). Staat ! of ↓ aan, dan staat die op de plek van het vergrootglas; een tik zet hem uit. */
+const ZOEKMENU = [['hoog', 'Belangrijk'], ['laag', 'Onbelangrijk'], ['@', 'Map en lijst'], ['/', 'Zoeken in alle mappen'], ['#', 'Tag']];
 let zoekMenuOpen = null; // de knop waarvan het menu open is
 function zoekMenuDicht() {
   if (!zoekMenuOpen) return;
   zoekMenuOpen.setAttribute('aria-expanded', 'false');
   zoekMenuOpen = null; tagLijst.hidden = true; tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Tags');
 }
-/* Het sterfilter aan of uit (1 dec): één keuze per apparaat, voor Lijsten en het map- en lijstscherm. */
-function sterZetten(aan) {
-  alleenSter = aan; keuzeBewaren('alleenSter');
+/* Het prioriteitsfilter (2 dec, was de ster): '', hoog of laag; één keuze per apparaat, voor Lijsten en het map- en
+   lijstscherm. */
+function prioZetten(p) {
+  zoekPrio = p; keuzeBewaren('zoekPrio');
   for (const id of ['doenLinks', 'mapLinks']) if ($(id).bijwerken) $(id).bijwerken();
   tekenDoen(); if (cs.id) tekenMapScherm();
 }
@@ -6789,14 +6837,15 @@ function zoekMenu(knop, vak, keuzes) {
   for (const [k, naam] of ZOEKMENU.filter(([k]) => keuzes.indexOf(k) !== -1)) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tagoptie menuoptie'; b.setAttribute('role', 'menuitem'); b.dataset.menu = k;
-    b.innerHTML = '<span class="h">' + (k === 'ster' ? STER_GEEL(true, 22) : '') + '</span><span class="nm"></span>';
-    if (k !== 'ster') b.querySelector('.h').textContent = k;
+    const prio = !!PRIO_NAAM[k];
+    b.innerHTML = '<span class="h">' + (prio ? PRIO(k, true, 22) : '') + '</span><span class="nm"></span>';
+    if (!prio) b.querySelector('.h').textContent = k;
     b.querySelector('.nm').textContent = naam;
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('mousedown', (e) => e.preventDefault());
     b.addEventListener('click', () => {
       zoekMenuDicht();
-      if (k === 'ster') { sterZetten(true); return; }
+      if (prio) { prioZetten(k); return; }
       vak.value = k; vak.focus(); vak.dispatchEvent(new Event('input'));
     });
     tagLijst.appendChild(b);
@@ -6807,16 +6856,16 @@ function zoekMenu(knop, vak, keuzes) {
 /* Buiten het menu tikken of Escape: dicht. */
 document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.contains(e.target) && !zoekMenuOpen.contains(e.target)) zoekMenuDicht(); }, true);
 document.addEventListener('keydown', (e) => { if (zoekMenuOpen && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const k = zoekMenuOpen; zoekMenuDicht(); k.focus(); } }, true);
-const STER_AAN = { icoon: STER_GEEL(true, 24), label: 'Alleen met ster, uitzetten', ster: true }, MENU_RUST = { icoon: LOEP, label: 'Zoeken', menu: true };
+const PRIO_AAN = (p) => ({ icoon: PRIO(p, true), label: 'Alleen ' + PRIO_NAAM[p] + ', uitzetten', prio: p }), MENU_RUST = { icoon: LOEP, label: 'Zoeken', menu: true };
 linksKnop('doenLinks', 'doenTekst', tekenDoen, {
-  stand: () => (alleenSter ? STER_AAN : MENU_RUST),
-  tik: () => { if (alleenSter) sterZetten(false); else zoekMenu($('doenLinks'), $('doenTekst'), ['/', '#', '@', 'ster']); }
+  stand: () => (zoekPrio ? PRIO_AAN(zoekPrio) : MENU_RUST),
+  tik: () => { if (zoekPrio) prioZetten(''); else zoekMenu($('doenLinks'), $('doenTekst'), ['hoog', 'laag', '@', '/', '#']); }
 });
 linksKnop('logLinks', 'logZoek', tekenLog);
-/* Mappen: # (tags in de notities van de mappen); het map- en lijstscherm: # en de ster (1 dec). */
+/* Mappen: # (tags in de notities van de mappen); het map- en lijstscherm: belangrijk, onbelangrijk en # (2 dec). */
 linksKnop('mapLinks', 'mapTekst', mapVakTekenen, {
-  stand: () => (cs.id && alleenSter ? STER_AAN : MENU_RUST),
-  tik: () => { if (cs.id && alleenSter) sterZetten(false); else zoekMenu($('mapLinks'), $('mapTekst'), cs.id ? ['#', 'ster'] : ['#']); }
+  stand: () => (cs.id && zoekPrio ? PRIO_AAN(zoekPrio) : MENU_RUST),
+  tik: () => { if (cs.id && zoekPrio) prioZetten(''); else zoekMenu($('mapLinks'), $('mapTekst'), cs.id ? ['hoog', 'laag', '#'] : ['#']); }
 });
 $('logZoek').addEventListener('input', tekenLog);
 $('logZoek').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('logZoek').blur(); } });
@@ -7195,7 +7244,7 @@ function actieOpenen(id, b) {
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
   $('actieDicht').addEventListener('click', () => { if (bdGewijzigd()) actieVraag(); else actieDicht(); });
   /* Vastzetten en ster: meteen, los van Opslaan (29 nov); niet bij een gedane actie. */
-  if (a.open) actieMerkKnoppen(doel.querySelector('.wdkop'), id);
+  if (a.open) actieMerkKnoppen(doel.querySelector('.wdkop'), id, '', true);
   $('actieLijst').addEventListener('click', lijstKiezen);
   if ($('actieMap')) $('actieMap').addEventListener('click', mapVeldKiezen);
   tekenPlekVelden();
