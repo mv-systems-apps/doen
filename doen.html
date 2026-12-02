@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jHIZftIwgtx1lyHk/5qtVP9Xc6eJhF1BuFEXSCzLGhE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K+M4aRZ1kdeB9ACTU+dzpnFHH/xBr5x5ZiZNuuG9lis='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -457,14 +457,8 @@
   .wdkop .terug{width:48px;height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
   .kopbalk.klapbaar{cursor:pointer}
   .greep{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  /* Notitieknoppen (29 nov, als thuis): rechts naast "Notitie"; ze steken boven en onder uit, zodat de labelregel
-     niet hoger wordt dan die van Naam (4 px tot het veld erboven en tot het notitieveld). */
-  .notkop{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .notknoppen{display:flex;gap:6px;margin:-8px 0 -2px;align-self:flex-start}
-  .notknop{width:44px;height:30px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:#E2E8EF;display:flex;align-items:center;justify-content:center}
-  /* Met een muis (laptop, 29 nov, als thuis): lagere knoppen, zodat er 8 px ruimte blijft tot het veld erboven
-     (de focusrand kwam er anders bijna tegenaan); de labelregel blijft even hoog. De telefoon blijft 30 px. */
-  @media (hover:hover) and (pointer:fine){.notknop{height:24px}.notknop svg{width:18px;height:18px}.notknoppen{margin:-4px 0 0}}
+  /* Notitieknoppen: in de kop van het bewerkscherm en van het venster Map (1 dec); de opmaak per plek staat daar. */
+  .notknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:#E2E8EF;display:flex;align-items:center;justify-content:center}
   .leegregel{padding:16px 14px;font-size:18px;color:var(--grijs)}
   /* Mappen: een regel met het kleurbolletje, de naam, rechts het potlood (of de greep bij Volgorde). */
   .maprij{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;text-align:left;color:var(--tekst)}
@@ -720,7 +714,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-051</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-052</div>
   </section>
 </main>
 
@@ -5182,23 +5176,13 @@ function tekenTab() {
 const REGEL_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4M9 15.5h6"></path></svg>';
 const REGEL_BOVEN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="8" rx="1.5" fill="#C3CFDC"></rect><path d="M12 5v4M10 7h4"></path><path d="M4 15h16M4 19.5h11"></path></svg>';
 const REGEL_ONDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16M4 9h11"></path><rect x="3.5" y="13" width="17" height="8" rx="1.5" fill="#C3CFDC"></rect><path d="M12 15v4M10 17h4"></path></svg>';
-/* na (1 dec, bewerkscherm): de knoppen in de kop, direct na dit element, zo groot als het kruisje; zonder: zoals
-   vroeger boven het veld, naast het label. */
+/* De drie notitieknoppen in de kop, direct na het element na, zo groot als het kruisje (1 dec; de oude plek naast het
+   label is weg, review 2 dec). */
 function notitieKnoppen(vak, na) {
-  let rij;
-  if (na) {
-    rij = document.createElement('span'); rij.className = 'notknoppen';
-    na.after(rij);
-  } else {
-    const veld = vak && vak.closest('.veld'), lab = veld && veld.querySelector('label[for="' + vak.id + '"]');
-    if (!lab || lab.parentElement.classList.contains('notkop')) return;
-    const kop = document.createElement('div'); kop.className = 'notkop';
-    lab.before(kop); kop.appendChild(lab);
-    rij = document.createElement('span'); rij.className = 'notknoppen';
-    kop.appendChild(rij);
-  }
+  const rij = document.createElement('span'); rij.className = 'notknoppen';
+  na.after(rij);
   for (const [waar, naam, ic] of [['datum', 'Datum bovenaan', REGEL_DATUM], ['boven', 'Regel bovenaan', REGEL_BOVEN], ['onder', 'Regel onderaan', REGEL_ONDER]]) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = na ? 'icoonknop notknop' : 'notknop'; b.setAttribute('aria-label', naam); b.innerHTML = ic;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop notknop'; b.setAttribute('aria-label', naam); b.innerHTML = ic;
     /* Het toetsenbord blijft open: de knop neemt de focus niet over (zoals de tagkeuze). */
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('mousedown', (e) => e.preventDefault());
@@ -5615,7 +5599,7 @@ function mapHier(soort) {
   if (!lijst) cs.losOpen = true;
   vakLeeg(vak);
   tekenMapScherm();
-  if (cs.lijst) { oplichten($('mapScherm').querySelector('#lijstItems .zoekrij[data-id="' + id + '"]')); return; }
+  if (cs.lijst) { oplichten($('mapScherm').querySelector('.mapinhoud .zoekrij[data-id="' + id + '"]')); return; } // ook een notitie (review 2 dec)
   oplichten($('mapScherm').querySelector(lijst ? '.maprij[data-id="' + lijst + '"]' : '#mapLos .zoekrij[data-id="' + id + '"]'));
 }
 function mapVakTekenen() { if (cs.id) { cs.max = PER; tekenMapScherm(); } else tekenMappen(); }
@@ -7276,7 +7260,7 @@ function actieBijwerken() {
   if (nu) return;
   const o = bd.oud;
   /* Niet in beeld, maar nog gewoon in zijn eigen bestand (een ander venster koos een andere map): open laten
-     (review 30 nov, A8). */
+     (review 30 nov, A8). Sinds bd.b (1 dec) vindt zoekItem hem al via vreemdItem; dit blijft als vangnet. */
   if (itemVan(o)) return;
   /* Elders naar een andere map verplaatst: zeggen waar hij nu staat, niet "verwijderd". */
   for (const [x, m] of modellen) if (x !== (o.b || '') && m.items.has(o.id)) {

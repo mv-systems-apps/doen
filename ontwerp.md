@@ -736,5 +736,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12cl. **2 dec (versie 1352951-04F, review):** Titelbalk: een lange status ("geen OneDrive-map") kapt af, zodat de mapnaam ruimte houdt. Map- en lijstscherm en zoeken in alle mappen: punaise en ster rechts in de regel zoals op Lijsten; het linkje naast de naam (niet erin, anders viel het weg bij "…"); de tweede regel bij zoeken in alle mappen op één regel.
 12cm. **2 dec (versie 1352951-050, review):** Met Compacte filters ook de regel Archief onderaan Lijsten 40 px, zo laag als de koppen.
 12cn. **2 dec (versie 1352951-051, review):** Dode code weg (alleLijsten, .wkop). Een link in een notitieregel gaat bij openen opnieuw door veiligeLink (alleen https).
+12co. **2 dec (versie 1352951-052, review):** Een nieuwe notitie in het lijstscherm licht op (alleen acties deden dat). Oude opmaak van de notitieknoppen naast het label (dood sinds ze in de kop staan) weg.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

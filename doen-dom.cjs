@@ -2682,6 +2682,11 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const rap = w.eval("JSON.stringify(Array.from(modelVan('" + b + "').items.values()).filter((x) => x.naam === 'Rapport').map((x) => x.lijst))");
     controle('lijstscherm: de +-knop heet Actie toevoegen (1 dec)', d.getElementById('mapPlus').getAttribute('aria-label') === 'Actie toevoegen');
     controle('Enter: in deze lijst, vak leeg, de regel licht op', rap === '["l1111"]' && v.value === '' && !!d.querySelector('#mapScherm .mapinhoud .zoekrij.oplicht'), rap);
+    v.focus(); v.value = 'Losse aantekening'; v.dispatchEvent(new w.Event('input')); await slaap(20); d.getElementById('mapPlus').click(); await slaap(20);
+    [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === 'notitie').click(); await slaap(40);
+    { const nid = w.eval("(Array.from(modelVan('" + b + "').items.values()).find((x) => x.naam === 'Losse aantekening') || {}).id");
+      controle('lijstscherm, + notitie: in Notities en die regel licht op (review 2 dec)', !!nid && !!d.querySelector('#lijstNotities .zoekrij.oplicht[data-id="' + nid + '"]'));
+      w.eval("handelen(metDoel([{ actie: 'weg', soort: 'item', id: '" + nid + "' }], '" + b + "'))"); await slaap(30); }
     d.querySelector('#mapScherm .mapinhoud .zoekrij[data-id="n1111"] .tekstknop').click(); await slaap(40);
     controle('tik: het bewerkscherm over het lijstscherm, niet naar Lijsten (1 dec)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Begroting' && d.getElementById('scherm-doen').hidden && !d.getElementById('scherm-mappen').hidden);
     w.history.back(); await slaap(150);
