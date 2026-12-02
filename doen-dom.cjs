@@ -3299,6 +3299,21 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('Lijst? kiezen kan ook: icoon en naam grijs schuin', !doel.hidden && doel.textContent === 'Lijst?' && doel.classList.contains('zonder') && kop('').classList.contains('keus'));
     d.getElementById('tab-mappen').click(); await slaap(30); await kiesMapNaam(w, d, 'Werk');
     controle('andere map gekozen: de keus geldt niet meer', !w.eval('lijstKeusGeldig()'));
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    await kiesMapNaam(w, d, 'Huis'); d.getElementById('tab-doen').click(); await slaap(30);
+    kies('l1111').click(); await slaap(20); vak.focus(); await slaap(20);
+    vak.value = '/'; vak.dispatchEvent(new w.Event('input')); await slaap(30);
+    controle('review: "/" getypt met een gekozen lijst: het label weg', doel.hidden, vak.placeholder + '|' + doel.textContent);
+    vak.value = '@Huis'; vak.dispatchEvent(new w.Event('input')); await slaap(30);
+    controle('review: "@" getypt: het label weg', doel.hidden);
+    vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await slaap(30);
+    kies('l1111').click(); await slaap(20);
+    vak.value = 'Hek'; vak.dispatchEvent(new w.Event('input')); await slaap(20);
+    d.getElementById('doenPlus').click(); await slaap(30);
+    const tl = d.getElementById('tagLijst');
+    const open1 = !tl.hidden && !!tl.querySelector('.plusdoel');
+    await slaap(5300);
+    controle('review: keuze boven + open en de keus verloopt: de keuze gaat dicht', open1 && tl.hidden, String(open1) + '/' + tl.hidden);
     w.close();
   }
   if (deel('5zAT sorteermenu: per lijst of één lijst (2 dec)')) {

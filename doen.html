@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iZ8JtpKoRUxZbFklQIr4AEWJmIRXFBISKyOaUM6LqK8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3vd6HvCd5LrT5sK9dZvKuPQC1Ew3iS34e9tjLpbo4/w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -750,7 +750,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-026</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-027</div>
   </section>
 </main>
 
@@ -6816,6 +6816,8 @@ function tekenDoen() {
   }
   /* De invoerbalk hoort bij Lijsten (29 nov: na het starten stond hij er niet, tot je van tabblad wisselde). */
   $('balk-doen').hidden = false;
+  /* Het label van de gekozen lijst vóór de vroege uitgangen hieronder (/, @, Laden…): anders blijft het staan (review 2 dec). */
+  lijstKeusInvoer();
   /* "/" vooraan: zoeken in alle mappen (stap 11). */
   const ruw = $('doenTekst').value.replace(/^\s+/, '');
   /* Alle notities (2 dec, het zoekmenu): getypte tekst zoekt daarin. */
@@ -6994,6 +6996,8 @@ function lijstKeusWeg() {
   clearTimeout(lijstKeusTimer); lijstKeusTimer = 0;
   if (!lijstKeus) return;
   lijstKeus = null;
+  /* Stond de keuze boven + open met deze lijst als titel: dicht, die klopt niet meer (review 2 dec). */
+  if (!tagLijst.hidden && tagLijst.querySelector('.plusdoel')) tagLijst.hidden = true;
   if (!$('scherm-doen').hidden) tekenDoen();
 }
 function lijstKeusZetten(id) {
