@@ -3511,7 +3511,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     d.getElementById('tab-mappen').click(); await slaap(40);
     const merk = (k) => { const m = k && k.querySelector('.blokmerk'); return !m ? '-' : m.querySelector('path[d^=\"M12 3\"], polygon, [fill=\"#E0A458\"]') ? 'ster' : 'pijl'; };
     const kopVan = (doel, t) => [...d.querySelectorAll(doel + ' .kopbalk')].find((k) => k.textContent.indexOf(t) === 0);
-    controle('Mappen: ster achter Favorieten, ↓ achter Overig, niets bij Mappen; geen iconen in de regels', merk(kopVan('#mapLijst', 'Favorieten')) === 'ster' && merk(kopVan('#mapLijst', 'Overig')) === 'pijl' && merk(kopVan('#mapLijst', 'Mappen')) === '-' && !d.querySelector('#mapLijst .maprij .blokmerk'), [merk(kopVan('#mapLijst', 'Favorieten')), merk(kopVan('#mapLijst', 'Overig')), merk(kopVan('#mapLijst', 'Mappen'))].join());
+    controle('Mappen: ster achter Favorieten, ↓ achter Overig, niets bij Mappen; geen iconen in de regels', merk(kopVan('#mapLijst', 'Favorieten')) === 'ster' && merk(kopVan('#mapLijst', 'Overig')) === 'pijl' && merk(kopVan('#mapLijst', 'Mappen')) === '-' && !d.querySelector('#mapLijst .maprij:not(.huidig) .blokmerk'), [merk(kopVan('#mapLijst', 'Favorieten')), merk(kopVan('#mapLijst', 'Overig')), merk(kopVan('#mapLijst', 'Mappen'))].join());
     w.eval("mapOpenen('" + huis + "')"); await slaap(40);
     const h2 = d.querySelector('#mapScherm .wdkop h2');
     controle('geopende map (favoriet): de ster achter de naam, met "favoriet" voor de schermlezer; geen knop', merk(h2) === 'ster' && /, favoriet$/.test(h2.textContent) && !h2.querySelector('button'), h2.textContent);
@@ -3528,6 +3528,14 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("actieOpenen('y0001')"); await slaap(30); d.getElementById('actieLijst').click(); await slaap(30);
     const uk = (t) => [...d.querySelectorAll('#keuze .uitklapper')].find((x) => x.textContent.indexOf(t) === 0);
     controle('Welke lijst?: ↓ achter Overig', merk(uk('Overig')) === 'pijl');
+    d.getElementById('tab-mappen').click(); await slaap(30);
+    const hr = d.querySelector('#mapLijst .maprij.huidig .nm');
+    controle('review: Huidig (favoriet): de ster achter de naam; ook voor de schermlezer', merk(hr) === 'ster' && /, favoriet, openen$/.test(hr.getAttribute('aria-label')), hr && hr.getAttribute('aria-label'));
+    const mv = d.getElementById('mapTekst'); mv.value = 'oud'; mv.dispatchEvent(new w.Event('input')); await slaap(30);
+    const gv = [...d.querySelectorAll('#mapLijst .maprij .nm')].find((x) => x.textContent.indexOf('Oud') === 0);
+    controle('review: Gevonden (Overig): de ↓ achter de naam', merk(gv) === 'pijl');
+    mv.value = ''; mv.dispatchEvent(new w.Event('input')); await slaap(20);
+    controle('in Favorieten en Overig zelf: geen icoon in de regel', !d.querySelector('#mapLijst .maprij:not(.huidig) .blokmerk'));
     w.close();
   }
   if (deel('5zAZ alles klappen: ook de lijsten in Overig, die onderaan blijven (2 dec)')) {

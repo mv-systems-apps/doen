@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xOteM13firEVx4X+oBWxvdW58wPnm8Z4XMSvBnaHL4A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-r9EfFM06O9K3NXx2TzTKRZDCMOFy/MOU/dcUUt15cOk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -750,7 +750,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-029</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-02A</div>
   </section>
 </main>
 
@@ -5451,8 +5451,11 @@ function mapRij(c, o) {
   r.querySelector('.mapknop').setAttribute('aria-label', c.naam + (o.huidig ? ' (gekozen)' : ' kiezen'));
   r.querySelector('.nm').textContent = c.naam;
   if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(c.link))); // zoals in thuis: het teken achter de naam (29 nov)
+  /* Huidig en Gevonden (2 dec avond): daar zegt geen blok of hij favoriet of Overig is, dus de ster of ↓ achter de naam. */
+  const merk = o.merk ? (favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : '') : '';
+  if (merk) blokMerk(r.querySelector('.nm'), merk);
   /* Twee knoppen naast elkaar, geen knop in een knop (30 nov, toegankelijkheid): het icoon kiest, de naam opent. */
-  if (!o.greep) r.querySelector('.nm').setAttribute('aria-label', c.naam + ' openen');
+  if (!o.greep) r.querySelector('.nm').setAttribute('aria-label', c.naam + (merk === 'fav' ? ', favoriet,' : merk === 'laag' ? ', Overig,' : '') + ' openen');
   return r;
 }
 function mapBlok(doel, titel, aantal, lijst, o) {
@@ -5485,7 +5488,7 @@ function tekenMappen() {
     /* # (1 dec): mappen met die tag in hun notitie. */
     const q = $('mapTekst').value.trim(), past = q[0] === '#' ? zoeker(q) : null;
     const gevonden = alle.filter((c) => (past ? past(c.naam, c.notitie || '') : zoekVorm(c.naam).indexOf(z) !== -1));
-    if (gevonden.length) mapBlok(doel, 'Gevonden', gevonden.length, gevonden, {});
+    if (gevonden.length) mapBlok(doel, 'Gevonden', gevonden.length, gevonden, { merk: true });
     return;
   }
   /* Zonder map (29 nov): een gewone keuze, zonder lijsten (dus geen mapscherm); een tik op de regel kiest hem. Gekozen:
@@ -5505,7 +5508,7 @@ function tekenMappen() {
   if (!gekozen) { const kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.textContent = 'Huidig'; kop.appendChild(h); zk.appendChild(kop); }
   const zkk = document.createElement('div'); zkk.className = 'kaart'; zkk.appendChild(zonderRij()); zk.appendChild(zkk);
   doel.appendChild(zk);
-  if (huidig) mapBlok(doel, 'Huidig', 1, [huidig], { huidig: true });
+  if (huidig) mapBlok(doel, 'Huidig', 1, [huidig], { huidig: true, merk: true });
   const rest = alle.filter((c) => !huidig || c.id !== huidig.id);
   const fav = mapStand.volgorde ? favorieten() : favorieten().filter((c) => !huidig || c.id !== huidig.id);
   if (fav.length) {
