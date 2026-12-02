@@ -1628,13 +1628,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     d.getElementById('kopMap').click(); await slaap(30);
     mapStand.value = 'Huis'; mapStand.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
     const vak = d.getElementById('doenTekst');
-    const tik = async (tekst, soort) => { vak.focus(); vak.value = tekst; vak.dispatchEvent(new w.Event('input')); await slaap(10); d.getElementById('doenPlus').click(); await slaap(10);
-      const o = [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((b) => b.dataset.soort === soort); if (o) o.click(); await slaap(30); return o; };
+    /* + voegt meteen een actie toe (2 dec laat); een notitie via actieToevoegen('notitie') (in de app: omzetten in het bewerkscherm). */
+    const tik = async (tekst, soort) => { vak.focus(); vak.value = tekst; vak.dispatchEvent(new w.Event('input')); await slaap(10); if (soort === 'notitie') w.eval("actieToevoegen('notitie')"); else d.getElementById('doenPlus').click(); await slaap(30); return true; };
     vak.focus(); vak.value = 'Tuin'; vak.dispatchEvent(new w.Event('input')); await slaap(10);
     controle('Lijsten, typen: alleen zoeken, geen keuze boven de balk (1 dec, avond)', d.getElementById('tagLijst').hidden);
-    d.getElementById('doenPlus').click(); await slaap(10);
-    controle('plus-keuze in Lijsten: actie en notitie, geen lijst (29 nov: lijsten maak je in het mapscherm)', [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.dataset.soort + ':' + b.textContent.replace(/\s+/g, ' ').trim()).join('|') === 'actie:+Tuin|notitie:+Tuin',
-      [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].map((b) => b.textContent).join('|'));
     /* Een lijst maken: in het mapscherm (Mappen, tik op de map). */
     const nieuweLijst = async (naam) => { d.getElementById('tab-mappen').click(); await slaap(20); w.eval('mapOpenen(gekozen)'); await slaap(20);
       const mv = d.getElementById('mapTekst'); mv.focus(); mv.value = naam; mv.dispatchEvent(new w.Event('input')); await slaap(10); d.getElementById('mapPlus').click(); await slaap(10);
@@ -3283,16 +3280,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('in de invoerbalk getikt: de klok stopt, het balkje staat stil', kies('l1111').getAttribute('aria-pressed') === 'true' && kop('l1111').classList.contains('keusvast') && Number(kop('l1111').style.getPropertyValue('--keusrest')) > 0.5 && !doel.hidden, kop('l1111').getAttribute('style'));
     vak.value = 'Snoeien'; vak.dispatchEvent(new w.Event('input')); await slaap(30);
     controle('typen: het label in de balk weg', doel.hidden);
-    d.getElementById('doenPlus').click(); await slaap(30);
-    const opt = [...d.querySelectorAll('#tagLijst .tagoptie')];
-    const titel = d.querySelector('#tagLijst > .plusdoel');
-    controle('+: boven de keuze de lijst als titel (icoon en naam), de opties zeggen het ook', !!titel && titel === d.getElementById('tagLijst').firstElementChild && titel.textContent === 'Tuin' && !!titel.querySelector('.lijstic') && titel.getAttribute('aria-hidden') === 'true' && opt.length === 2 && opt.every((o) => /, in Tuin$/.test(o.getAttribute('aria-label')) && !o.querySelector('.plusdoel')), opt.map((o) => o.getAttribute('aria-label')).join('|'));
-    opt[0].click(); await slaap(50);
+    d.getElementById('doenPlus').click(); await slaap(50); // + voegt meteen een actie toe (2 dec laat)
     const item = (n) => JSON.parse(w.eval("JSON.stringify(acties.concat(notities).filter((x) => x.naam === '" + n + "').map((x) => x.lijst || ''))"));
     controle('toegevoegd in Tuin; daarna niets meer gekozen', item('Snoeien').join() === 'l1111' && w.eval('lijstKeus') === null && !d.querySelector('#doenLijst .kopbalk.keus') && vak.placeholder === 'Actie of notitie', item('Snoeien').join());
-    vak.value = 'Maaien'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(30);
-    controle('zonder keus: geen titel boven de keuze', !d.querySelector('#tagLijst .plusdoel') && [...d.querySelectorAll('#tagLijst .tagoptie')].every((o) => !/, in /.test(o.getAttribute('aria-label'))));
-    d.querySelector('#tagLijst .tagoptie').click(); await slaap(50);
+    vak.value = 'Maaien'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(50);
     controle('het volgende item weer in Lijst?', item('Maaien').join() === '', item('Maaien').join());
     kies('l1111').click(); await slaap(30); vak.focus(); await slaap(20); vak.blur(); await slaap(30);
     controle('review: net na het verlaten nog even niet opnieuw getekend (de tik gaat niet verloren)', !!w.eval('lijstKeus'));
@@ -3310,13 +3301,6 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     vak.value = '@Huis'; vak.dispatchEvent(new w.Event('input')); await slaap(30);
     controle('review: "@" getypt: het label weg', doel.hidden);
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await slaap(600);
-    kies('l1111').click(); await slaap(20);
-    vak.value = 'Hek'; vak.dispatchEvent(new w.Event('input')); await slaap(20);
-    d.getElementById('doenPlus').click(); await slaap(30);
-    const tl = d.getElementById('tagLijst');
-    const open1 = !tl.hidden && !!tl.querySelector('.plusdoel');
-    await slaap(5300);
-    controle('review: keuze boven + open en de keus verloopt: de keuze gaat dicht', open1 && tl.hidden, String(open1) + '/' + tl.hidden);
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await slaap(20);
     w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     d.querySelector('[data-blok="lijst:l1111"] .lijstkies').click(); await slaap(30);
@@ -3663,6 +3647,11 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('afgevinkt: onder Gedaan, niet in Nieuw', !/Dakgoot/.test(blok('nieuw')) && w.eval("!zoekItem('" + id2 + "').open"));
     w.eval("actieHeropenen(zoekItem('" + id2 + "'), true)"); await slaap(60);
     controle('teruggehaald zonder bekeken: weer in Nieuw', /^Dakgoot,/.test(blok('nieuw')), blok('nieuw'));
+    /* + vanuit Nu (2 dec laat): meteen een actie, geen keuze; naar Alles, Nieuw open, hij licht op. */
+    w.eval("doen.filter = 'nu'; blokZet('nieuw', true); tekenDoen()"); await slaap(20);
+    vak.value = 'Regenton'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(80);
+    const rij = () => { const r = JSON.parse(rec('Regenton') || 'null'); return r && d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + r.id + '"]'); };
+    controle('+ vanuit Nu: een actie, geen keuze; filter Alles, Nieuw open, de nieuwe licht op', d.getElementById('tagLijst').hidden && w.eval('doen.filter') === 'alles' && !!rij() && rij().classList.contains('oplicht') && /^Regenton,/.test(blok('nieuw')), w.eval('doen.filter') + ' ' + blok('nieuw') + ' ' + !!rij());
     w.close();
   }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {

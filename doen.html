@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-E2RJInaCoS6Rm6GnZHOMOzdnxO/FwJZdxnH6Wne/yOI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8YRNsPiF9z/pN9PUNmxk90mTNj32/c7tba8LQuCwQus='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -493,11 +493,8 @@
   @media (prefers-reduced-motion:reduce){.lijstkop.keus::before{animation-timing-function:steps(6)}}
   .doeldoel{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:6px;padding:0 12px;pointer-events:none;color:#5A6472;font-size:20px;white-space:nowrap;overflow:hidden}
   .doeldoel svg{flex:none;width:18px;height:18px}
-  .plusdoel svg{flex:none;width:20px;height:20px}
-  .doeldoel .lnm,.plusdoel .lnm{overflow:hidden;text-overflow:ellipsis}
-  .doeldoel.zonder .lnm,.plusdoel.zonder .lnm{font-style:italic}
-  .plusdoel{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;background:#E2E8EF;border-bottom:1px solid var(--lijn);font-size:17px;font-weight:700;color:var(--accent);white-space:nowrap}
-  .plusdoel.zonder{color:var(--grijs)}
+  .doeldoel .lnm{overflow:hidden;text-overflow:ellipsis}
+  .doeldoel.zonder .lnm{font-style:italic}
   .lijstkop.zonderlijst .lnm{color:var(--grijs);font-style:italic}
   .maprij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .maprij .tal{flex-shrink:0;font-size:17px;color:var(--grijs);padding-right:8px}
@@ -749,7 +746,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-031</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-032</div>
   </section>
 </main>
 
@@ -6849,7 +6846,14 @@ function tekenDoen() {
   const vastRijen = blokVolgorde(vast, vandaag, actief).map(([x, g]) => [x, g === 'laat' ? 'laat' : 'vast']);
   /* Eén lijst (2 dec): zoals tijdens zoeken één blok zonder koppen, vastgezet eerst, de lijst achter de datum. */
   const plat = !z && !!gekozen && platLijst;
-  if (nieuwRijen.length) blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort((x, y) => ((y.rec.op || '') < (x.rec.op || '') ? -1 : (y.rec.op || '') > (x.rec.op || '') ? 1 : 0)).map((x) => [x, '']), { inbox: true, metLijst: true }]);
+  if (nieuwRijen.length) {
+    /* Nieuwste eerst; op telt in minuten, binnen dezelfde minuut beslist de volgorde van toevoegen (review 3 dec). Eén
+       ronde over de items van de betrokken mappen, alleen als er meer dan één nieuw item is. */
+    const volg = new Map();
+    if (nieuwRijen.length > 1) { let i = 0; for (const b of new Set(nieuwRijen.map((x) => x.b))) { const m = modelVan(b); if (m) for (const id of m.items.keys()) if (inNieuw.has(id)) volg.set(id, i++); } }
+    const vgl = (x, y) => ((y.rec.op || '') < (x.rec.op || '') ? -1 : (y.rec.op || '') > (x.rec.op || '') ? 1 : (volg.get(y.id) || 0) - (volg.get(x.id) || 0));
+    blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort(vgl).map((x) => [x, '']), { inbox: true, metLijst: true }]);
+  }
   if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);
   const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => !n.vast));
   /* Zoeken (1 dec, avond): geen lijstkoppen; alles in één blok, vastgezet eerst, dan volgens de sorteerknop; in elke
@@ -6985,8 +6989,6 @@ function lijstKeusWeg() {
   clearTimeout(lijstKeusTimer); lijstKeusTimer = 0;
   if (!lijstKeus) return;
   lijstKeus = null;
-  /* Stond de keuze boven + open met deze lijst als titel: dicht, die klopt niet meer (review 2 dec). */
-  if (!tagLijst.hidden && tagLijst.querySelector('.plusdoel')) tagLijst.hidden = true;
   if (!$('scherm-doen').hidden) tekenDoen();
 }
 function lijstKeusZetten(id) {
@@ -7013,7 +7015,7 @@ function lijstKeusBalk(kop) {
   if (lijstKeus.vast) { kop.classList.add('keusvast'); kop.style.setProperty('--keusrest', lijstKeus.rest.toFixed(3)); }
   else kop.style.setProperty('--keusal', -Math.round(performance.now() - lijstKeus.start) + 'ms'); // opnieuw getekend: verder waar hij was
 }
-/* Icoon en naam van de gekozen lijst (in de invoerbalk en in de keuze boven +); null zonder keus. */
+/* Icoon en naam van de gekozen lijst (in de invoerbalk); null zonder keus. */
 function lijstKeusDoel(klasse) {
   if (!lijstKeusGeldig()) return null;
   const l = lijstKeus.id ? hm().lijsten.get(lijstKeus.id) : null;
@@ -7088,9 +7090,10 @@ function actieToevoegen(soort) {
      het blok gaat open; daarna licht hij op. */
   const a = zoekItem(id);
   if (a) {
-    const blok = a.vast ? 'vast' : !gekozen || a.b === '' ? 'zonder' : 'lijst:' + (a.lijst || '');
+    /* Nieuw (2 dec laat): naar Alles en het blok Nieuw open; daar licht hij op. */
+    const blok = a.nieuw ? 'nieuw' : a.vast ? 'vast' : !gekozen || a.b === '' ? 'zonder' : 'lijst:' + (a.lijst || '');
     blokOpen(blok);
-    if (a.soort === 'notitie') { if (doen.filter !== 'alles') doen.filter = 'alles'; }
+    if (a.soort === 'notitie' || a.nieuw) { if (doen.filter !== 'alles') doen.filter = 'alles'; }
     else if (!a.vast && !inDoenFilter(a.datum, doen.filter, datumTekst(new Date()), a.herhaal)) doen.filter = doenBand(a.datum, datumTekst(new Date()));
   }
   tekenDoen();
@@ -7302,7 +7305,7 @@ function notitieTeksten() {
    nog niet bestaat (wat() geeft de soorten). Leeg veld: de cursor erin. Eén soort mogelijk: meteen toevoegen. Bestaat
    de naam al als elke soort, of begint hij met een zoekteken: wat Enter doet (standaard). Nog eens + of verder typen:
    dicht. Enter blijft de standaard meteen toevoegen. */
-function plusKeuze(vakId, knopId, wat, bestaat, voegToe, zoekteken, standaard, doel) {
+function plusKeuze(vakId, knopId, wat, bestaat, voegToe, zoekteken, standaard) {
   const vak = $(vakId), knop = $(knopId);
   const open = () => !tagLijst.hidden && tagLijst.getAttribute('aria-label') === 'Toevoegen';
   const dicht = () => { if (open()) tagLijst.hidden = true; };
@@ -7318,19 +7321,11 @@ function plusKeuze(vakId, knopId, wat, bestaat, voegToe, zoekteken, standaard, d
     tagLijst.innerHTML = '';
     tagLijst.setAttribute('role', 'listbox');
     tagLijst.setAttribute('aria-label', 'Toevoegen');
-    /* Waar het heen gaat, als je een lijst koos (2 dec): de lijst als titel boven de keuze. */
-    const d = doel && doel();
-    if (d) {
-      d.setAttribute('aria-hidden', 'true'); // de opties zeggen het zelf
-      for (const ev of ['pointerdown', 'mousedown']) d.addEventListener(ev, (e) => e.preventDefault());
-      tagLijst.appendChild(d);
-    }
     for (const k of nieuw) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'tagoptie nieuw'; b.setAttribute('role', 'option'); b.dataset.soort = k;
       b.innerHTML = '<span class="nm"></span>';
       plusNaam(b.querySelector('.nm'), k, v);
-      if (d) b.setAttribute('aria-label', b.getAttribute('aria-label') + ', in ' + d.textContent);
       b.addEventListener('pointerdown', (e) => e.preventDefault());
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', () => { tagLijst.hidden = true; voegToe(k); });
@@ -7352,7 +7347,8 @@ tagKeuze('mapTekst', () => {
 }, false, () => !/^\s*#/.test($('mapTekst').value) && tagLijst.getAttribute('aria-label') === 'Toevoegen'); // zonder #: het lijstje van + (plusKeuze) niet aanraken
 /* Na de tagkeuze (die het lijstje verbergt als er geen # staat). In Doen is alleen # zoeken. */
 /* Lijsten maak je in het mapscherm (29 nov), hier alleen acties en notities. */
-plusKeuze('doenTekst', 'doenPlus', () => ['actie', 'notitie'], (nn) => !!openOpNaam(nn), (k) => actieToevoegen(k), /^[#/@]/, () => actieToevoegen(), () => lijstKeusDoel('plusdoel'));
+/* + voegt altijd een actie toe (2 dec laat): dat doe je het meest; een notitie maak je ervan in het bewerkscherm. */
+plusKeuze('doenTekst', 'doenPlus', () => ['actie'], (nn) => !!openOpNaam(nn), (k) => actieToevoegen(k), /^[#/@]/, () => actieToevoegen());
 /* Na de tag- en de pluskeuze: bij @ de mappen en lijsten (1 dec). */
 $('doenTekst').addEventListener('input', atKeuze);
 $('doenTekst').addEventListener('focus', atKeuze);
