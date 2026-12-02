@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wIRYc21H8oEta6DW9O5YC5BxQ3r1uhc0mwceP7Hz5Hw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o5kTqNKh9MFHdItN0NShNFphMwzaYEQ+JFzEgn8RPVk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -223,7 +223,7 @@
   .backupbestand{gap:12px}
   .backupbestand .nm{flex:1;line-height:1.3}
   .backupbestand .nm .grijs{color:var(--grijs)}
-  /* Zonder map en Zonder lijst (30 nov als Map? en Lijst?; 2 dec voluit en schuin): grijs in lijsten en keuzes; schuin ook in
+  /* Map? en Lijst? (30 nov, zoals Afdeling? in thuis; 2 dec schuin): grijs in lijsten en keuzes; schuin ook in
      de kop van de app, zodat je ziet dat het geen echte map of lijst is. */
   .maprij .nm.grijs,.optie .nm.grijs,.tagoptie .nm.grijs,.kopbalk .kopnaam.grijs,.kopbalk.zonderlijst h3,.kopbalk.zonderlijst .kopnaam{color:var(--grijs);font-style:italic}
   .veld .nm.grijs,#kopNaam.zonder,.leesplekregel .zonder{font-style:italic}
@@ -723,7 +723,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-010</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-011</div>
   </section>
 </main>
 
@@ -2084,14 +2084,14 @@ function csvDatum(t) {
 }
 /* Eén tabel voor alle bestanden (stap 12): delen = [{ naam, model }] (de mappenlijst als "Map?"); één model mag ook. */
 function backupCsv(delen) {
-  if (!Array.isArray(delen)) delen = [{ naam: 'Zonder map', model: delen }];
+  if (!Array.isArray(delen)) delen = [{ naam: 'Map?', model: delen }];
   const regels = [CSV_KOP];
   for (const d of delen) backupCsvDeel(regels, d.naam, d.model);
   return '\uFEFF' + regels.map((r) => r.map(csvCel).join(';')).join('\r\n') + '\r\n';
 }
 function backupCsvDeel(regels, mapNaam, model) {
   const rij = (o) => regels.push(CSV_KOP.map((k) => (k === 'map' ? mapNaam : o[k]) || ''));
-  const lijstNaam = (a) => { const l = a.lijst && model.lijsten && model.lijsten.get(a.lijst); return l ? l.naam : model.map ? 'Zonder lijst' : ''; };
+  const lijstNaam = (a) => { const l = a.lijst && model.lijsten && model.lijsten.get(a.lijst); return l ? l.naam : model.map ? 'Lijst?' : ''; };
   const opNaam = (a, b) => a.naam.localeCompare(b.naam, 'nl');
   /* Items op datum (begin van de periode), zonder datum (en notities) achteraan. */
   const begin = (a) => periodeSoort(a.datum || '') ? periodeGrenzen(a.datum).begin : '9';
@@ -3566,8 +3566,8 @@ function mappenVangnet() {
 function leegBeginnenVraag() {
   const wachtHier = wachtrij.filter((h) => !doelVan(h)).length;
   bevestigPaneel({ titel: 'Leeg beginnen?', ja: 'Leeg beginnen',
-    tekst: 'Alles in Zonder map op dit apparaat verdwijnt; de mappen blijven' +
-      (wachtHier ? ', maar ' + telTekst(wachtHier, 'wijziging in Zonder map die', 'wijzigingen in Zonder map die') + ' nog niet ' + (wachtHier === 1 ? 'is' : 'zijn') + ' opgeslagen, verdwijnt ook.' : '.'),
+    tekst: 'Alles in Map? op dit apparaat verdwijnt; de mappen blijven' +
+      (wachtHier ? ', maar ' + telTekst(wachtHier, 'wijziging in Map? die', 'wijzigingen in Map? die') + ' nog niet ' + (wachtHier === 1 ? 'is' : 'zijn') + ' opgeslagen, verdwijnt ook.' : '.'),
     /* Ook de wachtrij weg en meteen de lege lijst. */
     opJa: async () => {
       /* Niet midden in een sync (die zou de kopie daarna terugzetten, review 1.7): even wachten. */
@@ -3600,7 +3600,7 @@ function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
        dat regelt bestandWegDoen zelf. */
     if (bron === null) continue;
     const r = ronde.resultaten.find((x) => x.h === h || x.h.hid === h.hid);
-    const naamMap = (b) => (b ? ((model && model.mappen.get(b)) || mapRegels.get(b) || {}).naam || 'een map' : 'Zonder map');
+    const naamMap = (b) => (b ? ((model && model.mappen.get(b)) || mapRegels.get(b) || {}).naam || 'een map' : 'Map?');
     const naam = (h.record && h.record.naam) || 'Een item';
     if (r) r.verplaatsGemeld = true;
     sluitMelding(mid('m-verplaats', h.id), r && r.reden === 'naam-bezet'
@@ -3802,7 +3802,7 @@ async function bestandWegDoen(appMap, b, verstuurd) {
   return { veranderd: true, zelfde: false };
 }
 function mapNietWegMelden(b, naam, bestandBlijft) {
-  melding(mid('m-nietweg', b), [{ vet: naam }, bestandBlijft ? ': het bestand is niet verwijderd: er staat een regel in die de app niet kan lezen. Wat te lezen was, staat in Zonder map.'
+  melding(mid('m-nietweg', b), [{ vet: naam }, bestandBlijft ? ': het bestand is niet verwijderd: er staat een regel in die de app niet kan lezen. Wat te lezen was, staat in Map?.'
     : ' kon niet worden verwijderd: er staat een regel in die de app niet kan lezen.'],
     [{ tekst: 'Backups', actie: () => { meldingWeg(mid('m-nietweg', b)); toonScherm('instellingen'); backupsOpenen(); } }, { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid('m-nietweg', b)) }]);
 }
@@ -4050,7 +4050,7 @@ function zwerversAfhandelen() {
     if (naar !== undefined) {
       wachtrij.push(Object.assign({}, z.h, { b: naar, hid: willekeurig(6) })); door = true;
       const c = naar && model && model.mappen.get(naar);
-      sluitMelding(mid('m-door', z.h.id), [{ vet: z.naam }, ' staat nu in ' + (naar ? (c ? c.naam : 'een andere map') : 'Zonder map') + '; je wijziging is daar doorgevoerd.']);
+      sluitMelding(mid('m-door', z.h.id), [{ vet: z.naam }, ' staat nu in ' + (naar ? (c ? c.naam : 'een andere map') : 'Map?') + '; je wijziging is daar doorgevoerd.']);
     } else if (!z.gezocht && navigator.onLine && model && model.mappen.size) { z.gezocht = true; zoeken = true; nog.push(z); }
     else if (z.h.actie === 'zet') sluitMelding(mid('m-nergens', z.h.id), [{ vet: z.naam }, ' is intussen verwijderd; niet doorgevoerd: ' + z.h.veld + ' ' + waardeTekst(z.h.veld, z.h.nieuw) + '.']);
   }
@@ -5148,7 +5148,7 @@ function notitiePaneel(a, inhoud) {
   k.innerHTML = '<div class="paneel"><div class="kop"><span class="leesplek"></span><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><h3 class="leesnaam"></h3></div>';
   k.querySelector('.leesnaam').textContent = a.naam;
   k.querySelector('.leesplek').innerHTML = OOG(24);
-  { const c = a.b && model ? model.mappen.get(a.b) : null, ln = c ? (lijstNaamVan(a) || 'Zonder lijst') : '';
+  { const c = a.b && model ? model.mappen.get(a.b) : null, ln = c ? (lijstNaamVan(a) || 'Lijst?') : '';
     if (c) { const tmp = document.createElement('div');
       const tx = document.createElement('span'), l1 = document.createElement('span'); l1.textContent = ln; if (!lijstNaamVan(a)) l1.className = 'zonder';
       tx.append(l1, ' · ' + c.naam);
@@ -5346,7 +5346,7 @@ function kopTekenen() {
   const opLijsten = !$('scherm-doen').hidden;
   const c = opLijsten ? huidigeMap() : null;
   const k = $('kopMap');
-  $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Zonder map' : 'Doen';
+  $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Map?' : 'Doen';
   $('kopNaam').classList.toggle('zonder', !c && opLijsten && !!model && model.mappen.size > 0);
   kopPassen();
   /* De kop is overal een knop (Lijsten: naar Mappen; elders: naar Lijsten); zonder pijltje (1 dec, avond). */
@@ -5366,7 +5366,7 @@ function mapGewisseld() {
 /* Kiezen (ontwerp §4.4): met een kopie meteen, daarna ververst de ronde; zonder kopie eerst ophalen ("Laden…"),
    offline kan dat niet. */
 function kiesMap(id) {
-  const c = id ? model && model.mappen.get(id) : { naam: 'Zonder map' };
+  const c = id ? model && model.mappen.get(id) : { naam: 'Map?' };
   if (!c) return;
   if (id !== gekozen) {
     if (!kopieVan(id) && !navigator.onLine) { sluitMelding('m-map', [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
@@ -5442,7 +5442,7 @@ function tekenMappen() {
   const zonderRij = () => {
     const r = document.createElement('div'); r.className = 'maprij zonder' + (gekozen ? '' : ' huidig');
     if (!gekozen) r.style.setProperty('--streep', '#8D96A6');
-    r.innerHTML = '<button class="mapknop" type="button">' + MAP_GEEN() + '</button><button class="nm grijs" type="button">Zonder map</button><span class="tal"></span>';
+    r.innerHTML = '<button class="mapknop" type="button">' + MAP_GEEN() + '</button><button class="nm grijs" type="button">Map?</button><span class="tal"></span>';
     r.querySelector('.mapknop').setAttribute('aria-label', 'Zonder map' + (gekozen ? ' kiezen' : ' (gekozen)'));
     r.querySelector('.nm').setAttribute('aria-label', 'Zonder map kiezen');
     r.querySelector('.tal').textContent = zonder || '';
@@ -5479,7 +5479,7 @@ $('mapLijst').addEventListener('click', (e) => {
 const cs = { id: '', laag: null, volgorde: false, max: 50, losOpen: false, losMax: 50, lijst: '', lijstLaag: null, lijstMax: 50 };
 function mapOpenen(id) {
   if (!model || !model.mappen.get(id)) return;
-  cs.id = id; cs.volgorde = false; cs.kopVol = false; cs.losOpen = false; cs.losMax = PER; // Zonder lijst bij openen dicht (30 nov)
+  cs.id = id; cs.volgorde = false; cs.kopVol = false; cs.losOpen = false; cs.losMax = PER; // Lijst? bij openen dicht (30 nov)
   laagDicht(cs.lijstLaag); cs.lijstLaag = null; cs.lijst = '';
   /* De invoerbalk blijft (29 nov, zoals een winkel in thuis): zoeken en toevoegen van lijst, actie of notitie. */
   const v = $('mapTekst'); vakLeeg(v); v.blur(); mapBalk('Lijst, actie of notitie');
@@ -5637,7 +5637,7 @@ function mapLosBlok(doel, b) {
   for (const r of m.items.values()) if (!isGedaan(r) && prioPast(r.prio) && !(r.lijst && m.lijsten.has(r.lijst))) los.push(r);
   if (!los.length) return;
   const sec = document.createElement('section'); sec.className = 'blok'; sec.id = 'mapLos';
-  const lk = klapKop('Zonder lijst', String(los.length), cs.losOpen, () => { cs.losOpen = !cs.losOpen; tekenMapScherm(); }, { klasse: 'zonderlijst lijstkop' });
+  const lk = klapKop('Lijst?', String(los.length), cs.losOpen, () => { cs.losOpen = !cs.losOpen; tekenMapScherm(); }, { klasse: 'zonderlijst lijstkop' });
   /* Het gestippelde lijsticoon in de mapkleur, zoals op Lijsten (1 dec). */
   const kn = lk.querySelector('.kopnaam'); if (kn) kn.insertAdjacentHTML('beforebegin', lijstIcoon(kleurVan(model.mappen.get(b)), true));
   sec.appendChild(alsKop(lk));
@@ -5675,7 +5675,7 @@ function mapTreffers(doel, b, q) {
 }
 /* + in het mapscherm: een lijst, actie of notitie in deze map (een actie of notitie in de actieve lijst van de map).
    Bestaat hij al: oplichten. Daarna is het vak leeg (30 nov, anders verdwijnen de lijsten door het zoeken): zonder
-   lijst gaat Zonder lijst open en licht de regel op, in een lijst licht die lijst op. */
+   lijst gaat Lijst? open en licht de regel op, in een lijst licht die lijst op. */
 function mapHier(soort) {
   const b = cs.id, m = modelVan(b), vak = $('mapTekst');
   const naam = schoonTekst(vak.value);
@@ -5696,7 +5696,7 @@ function mapHier(soort) {
   const id = er ? er.id : nieuweId();
   if (!er) {
     /* In het lijstscherm: in die lijst; anders in de actieve lijst van de map. */
-    const al = cs.lijst && m.lijsten.has(cs.lijst) ? cs.lijst : ''; // geen actieve lijst meer (1 dec): anders Zonder lijst
+    const al = cs.lijst && m.lijsten.has(cs.lijst) ? cs.lijst : ''; // geen actieve lijst meer (1 dec): anders Lijst?
     handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, al ? { lijst: al } : {}, aangemaakt()) }], b));
   }
   const nu = modelVan(b), r = nu && nu.items.get(id), lijst = r && r.lijst && nu.lijsten.has(r.lijst) ? r.lijst : ''; // na handelen: het nieuwe model
@@ -5835,7 +5835,7 @@ async function mapVerwijderen(id) {
   const mee = Array.from(m.items.values()).filter((r) => !isGedaan(r));
   if (!mee.length) { mapWegUitvoeren(id, c, mee); return; }
   bevestigPaneel({ titel: [{ vet: c.naam }, ' verwijderen?'], ja: 'Verwijderen',
-    tekst: telTekst(mee.length, 'item gaat', 'items gaan') + ' naar Zonder map.', opJa: () => mapWegUitvoeren(id, c, mee) });
+    tekst: telTekst(mee.length, 'item gaat', 'items gaan') + ' naar Map?.', opJa: () => mapWegUitvoeren(id, c, mee) });
 }
 function mapWegUitvoeren(id, c, mee) {
   const paar = willekeurig(8), groep = willekeurig(6), wacht = Date.now() + ONGEDAAN + 1000;
@@ -5857,7 +5857,7 @@ function mapWegUitvoeren(id, c, mee) {
   handelen(hs);
   modellen.delete(id);
   mapGewisseld();
-  ongedaanMelding([{ vet: c.naam }, ' verwijderd' + (mee.length ? '; ' + telTekst(mee.length, 'item staat', 'items staan') + ' nu in Zonder map' +
+  ongedaanMelding([{ vet: c.naam }, ' verwijderd' + (mee.length ? '; ' + telTekst(mee.length, 'item staat', 'items staan') + ' nu in Map?' +
       (hernoemd ? ' (' + telTekst(hernoemd, 'naam', 'namen') + ' met [' + c.naam + '] erbij)' : '') + '.' : '.')], () => {
     /* Nog niets verstuurd (de wachttijd loopt nog): de handelingen gewoon weer uit de wachtrij. */
     const nog = wachtrij.filter((h) => h.groep === groep);
@@ -6397,12 +6397,12 @@ function zoekVolgorde() {
   return ids;
 }
 /* Zoeken op map en lijst (1 dec, zoals @winkel in thuis): "@Huis" = alles van die map, "@Huis tu" = de lijsten die
-   zo beginnen, "@Huis ?" = Zonder lijst. Een mapnaam mag spaties hebben: de langste naam die past, wint. Zonder map heet "Zonder map". */
-const ZONDER_LIJST = zoekVorm('Zonder lijst'), zonderLijstTeken = (x) => x === '?' || x === ZONDER_LIJST; // "@Huis ?" kan nog steeds
+   zo beginnen, "@Huis ?" = Lijst?. Een mapnaam mag spaties hebben: de langste naam die past, wint. Map? heet "Map?". */
+const ZONDER_LIJST = zoekVorm('Lijst?'), zonderLijstTeken = (x) => x === '?' || x === ZONDER_LIJST; // "@Huis ?" en "@Huis Lijst?" 
 function atDelen(ruw) {
   const rest = ruw.replace(/^\s*@/, '');
   const r = zoekVorm(rest);
-  const mappen = mapLijst().map((c) => [c.id, c.naam]).concat([['', 'Zonder map']]).sort((x, y) => y[1].length - x[1].length);
+  const mappen = mapLijst().map((c) => [c.id, c.naam]).concat([['', 'Map?']]).sort((x, y) => y[1].length - x[1].length);
   for (const [b, naam] of mappen) {
     const n = zoekVorm(naam);
     if (r === n || (r.indexOf(n + ' ') === 0)) return { b, mapNaam: naam, lijst: r.slice(n.length).trim(), heel: true };
@@ -6420,7 +6420,7 @@ function tekenAtZoeken(doel, d) {
   }
   const kleur = kleurVan(b ? model.mappen.get(b) : null);
   /* Welke lijsten: alle (leeg), Lijst? ("?"), of die met deze naam beginnen. */
-  const lijsten = [['', 'Zonder lijst']].concat((b ? lijstVolgorde(m) : []).map((l) => [l.id, l.naam]))
+  const lijsten = [['', 'Lijst?']].concat((b ? lijstVolgorde(m) : []).map((l) => [l.id, l.naam]))
     .filter(([id, naam]) => !d.lijst || (zonderLijstTeken(d.lijst) ? id === '' : id !== '' && zoekVorm(naam).indexOf(d.lijst) === 0));
   const per = new Map(lijsten.map(([id]) => [id, []]));
   for (const r of m.items.values()) {
@@ -6437,7 +6437,7 @@ function tekenAtZoeken(doel, d) {
     const sec = document.createElement('section'); sec.className = 'blok'; sec.dataset.blok = 'at:' + b + ':' + id;
     const kop = document.createElement('div'); kop.className = 'kopbalk lijstkop' + (id ? '' : ' zonderlijst');
     kop.innerHTML = lijstIcoon(kleur, !id);
-    const h = document.createElement('h3'); h.className = 'kopnaam'; h.textContent = b ? d.mapNaam + ' · ' + naam : 'Zonder map';
+    const h = document.createElement('h3'); h.className = 'kopnaam'; h.textContent = b ? d.mapNaam + ' · ' + naam : 'Map?';
     const t = document.createElement('span'); t.className = 'tal'; t.textContent = String(rijen.length);
     kop.append(h, t); sec.appendChild(kop);
     const l = document.createElement('div'); l.className = 'lijst';
@@ -6457,12 +6457,12 @@ function atKeuze() {
   if (!d.heel || (!/\s$/.test(vak.value) && !d.lijst)) {
     const w = d.heel ? zoekVorm(d.mapNaam) : d.mapDeel;
     opties = mapLijst().filter((c) => zoekVorm(c.naam).indexOf(w) === 0).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' '])
-      .concat(zoekVorm('Zonder map').indexOf(w) === 0 ? [[MAP_GEEN(), 'Zonder map', true, '@Zonder map ']] : []);
+      .concat(zoekVorm('Map?').indexOf(w) === 0 ? [[MAP_GEEN(), 'Map?', true, '@Map? ']] : []);
   } else if (d.b) {
     const m = modelVan(d.b), kleur = kleurVan(model.mappen.get(d.b));
     const exact = m && d.lijst && !zonderLijstTeken(d.lijst) && Array.from(m.lijsten.values()).some((l) => zoekVorm(l.naam) === d.lijst);
     if (m && !exact && !zonderLijstTeken(d.lijst)) {
-      opties = [[lijstIcoon(kleur, true), 'Zonder lijst', true, '@' + d.mapNaam + ' Zonder lijst']].filter(() => !d.lijst || ZONDER_LIJST.indexOf(d.lijst) === 0)
+      opties = [[lijstIcoon(kleur, true), 'Lijst?', true, '@' + d.mapNaam + ' ?']].filter(() => !d.lijst)
         .concat(lijstVolgorde(m).filter((l) => zoekVorm(l.naam).indexOf(d.lijst) === 0).map((l) => [lijstIcoon(kleur), l.naam, false, '@' + d.mapNaam + ' ' + l.naam]));
     }
   }
@@ -6478,7 +6478,7 @@ function atKeuze() {
     k.addEventListener('click', () => {
       vak.value = tekst; tagLijst.hidden = true;
       /* Een lijst (of een map zonder lijsten) is het eind: toetsenbord dicht, de treffers in beeld. */
-      const klaar = !/ $/.test(tekst) || (tekst === '@Zonder map ');
+      const klaar = !/ $/.test(tekst) || (tekst === '@Map? ');
       vak.dispatchEvent(new Event('input'));
       if (klaar) vak.blur(); else atKeuze();
     });
@@ -6515,7 +6515,7 @@ function tekenAlleZoeken(doel, q) {
     const sec = document.createElement('section'); sec.className = 'blok'; sec.dataset.blok = 'zoek:' + b;
     const kop = document.createElement('div'); kop.className = 'kopbalk grijs';
     kop.innerHTML = c ? MAP_IC(kleurVan(c), false, 20) : MAP_GEEN(20);
-    const h = document.createElement('h3'); h.className = 'kopnaam' + (c ? '' : ' grijs'); h.textContent = c ? c.naam : 'Zonder map';
+    const h = document.createElement('h3'); h.className = 'kopnaam' + (c ? '' : ' grijs'); h.textContent = c ? c.naam : 'Map?';
     const t = document.createElement('span'); t.className = 'tal'; t.textContent = String(rijen.length);
     kop.append(h, t); sec.appendChild(kop);
     const l = document.createElement('div'); l.className = 'lijst';
@@ -6656,7 +6656,7 @@ function tekenDoen() {
     for (const x of rest) if (x.b === gekozen) { const k = x.lijst || ''; if (!perLijst.has(k)) perLijst.set(k, []); perLijst.get(k).push(x); }
     const zonderLijst = perLijst.get('') || [];
     /* Lijst? alleen als er iets in staat (1 dec: er is geen actieve lijst meer die hem leeg nodig had). */
-    if (zonderLijst.length) blokken.push(['lijst:', 'Zonder lijst', blokVolgorde(zonderLijst, vandaag, actief), { lijstId: '' }]);
+    if (zonderLijst.length) blokken.push(['lijst:', 'Lijst?', blokVolgorde(zonderLijst, vandaag, actief), { lijstId: '' }]);
     for (const l of lijstVolgorde(hier)) {
       const erin = perLijst.get(l.id) || [];
       /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */
@@ -7089,7 +7089,7 @@ function tekenPlekVelden() {
   const c = bd.map && model ? model.mappen.get(bd.map) : null;
   const kv = $('actieMap');
   if (kv) {
-    kv.querySelector('.nm').textContent = bd.laden ? 'Laden…' : c ? c.naam : 'Zonder map';
+    kv.querySelector('.nm').textContent = bd.laden ? 'Laden…' : c ? c.naam : 'Map?';
     kv.querySelector('.nm').classList.toggle('grijs', !c);
     kv.querySelector('.mapplek').innerHTML = c ? MAP_IC(kleurVan(c)) : MAP_GEEN();
   }
@@ -7100,7 +7100,7 @@ function tekenLijstVeld() {
   const m = modelVan(bd.map), n = bd.nieuweLijst;
   const l = n && n.id === bd.lijst ? n : bd.lijst && m ? m.lijsten.get(bd.lijst) : null;
   const nm = $('actieLijst').querySelector('.nm');
-  nm.textContent = l ? l.naam : 'Zonder lijst';
+  nm.textContent = l ? l.naam : 'Lijst?';
   nm.classList.toggle('grijs', !l);
   $('actieLijst').querySelector('.lijstplek').innerHTML = l ? LIJST_IC : LIJST_IC.replace('#334E68', '#5A6472');
 }
@@ -7113,7 +7113,7 @@ function mapVeldKiezen() {
   if (!model || bd.laden) return;
   const optie = (c) => ({ id: c.id, naam: c.naam, actief: bd.map === c.id, icoon: MAP_IC(kleurVan(c)) });
   const fav = favorieten(), rest = mapLijst().filter((c) => !favNr(c));
-  const secties = [{ opties: [{ id: '', naam: 'Zonder map', grijs: true, actief: !bd.map, icoon: MAP_GEEN() }] }];
+  const secties = [{ opties: [{ id: '', naam: 'Map?', grijs: true, actief: !bd.map, icoon: MAP_GEEN() }] }];
   if (fav.length) secties.push({ titel: 'Favorieten', vast: true, opties: fav.map(optie) });
   if (rest.length) secties.push({ titel: fav.length ? 'Overige' : 'Mappen', vast: true, opties: rest.map(optie) });
   keuzeLijst({ titel: 'Welke map?', secties, kies: (id) => mapVeldZetten(id) });
@@ -7172,7 +7172,7 @@ function lijstPaneel(m, kleur, huidig, kies, nieuw, extra) {
   const opt = (l) => ({ id: l.id, naam: l.naam, actief: huidig === l.id, icoon: '<span class="lijstic">' + ic + '</span>' });
   const fav = lijstFavorieten(m), over = lijstOverige(m).concat(extra ? [extra] : []);
   keuzeLijst({ titel: 'Welke lijst?', kies,
-    secties: [{ opties: [{ id: '', naam: 'Zonder lijst', grijs: true, actief: !huidig, icoon: '<span class="lijstic">' + lijstIcoon(kleur, true) + '</span>' }] },
+    secties: [{ opties: [{ id: '', naam: 'Lijst?', grijs: true, actief: !huidig, icoon: '<span class="lijstic">' + lijstIcoon(kleur, true) + '</span>' }] },
       { titel: 'Favorieten', opties: fav.map(opt), tal: String(fav.length) },
       { titel: fav.length ? 'Overige' : 'Lijsten', opties: over.map(opt), tal: String(over.length), ingeklapt: !!fav.length && !over.some((l) => l.id === huidig) }] });
   const k = $('keuze');
@@ -7438,7 +7438,7 @@ function actieBijwerken() {
     sluitMelding(mid('m-weg', o.id), [{ vet: o.naam }, ' staat nu in ' + (c ? c.naam : 'een andere map') + '.']);
     return;
   }
-  if ((o.b || '') && model && model.items.has(o.id)) { actieDicht(); sluitMelding(mid('m-weg', o.id), [{ vet: o.naam }, ' staat nu in Zonder map.']); return; }
+  if ((o.b || '') && model && model.items.has(o.id)) { actieDicht(); sluitMelding(mid('m-weg', o.id), [{ vet: o.naam }, ' staat nu in Map?.']); return; }
   /* Intussen verwijderd: niet stil sluiten. */
   const link = linkVanInvoer(bd.link) || '';
   const record = { naam: schoonTekst(bd.naam) || o.naam };
@@ -7523,8 +7523,8 @@ function verplaatsen(o, huidig, zets, voor, doel, naam) {
   record.naam = naam;
   handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel, oorspronkelijk)));
   const c = doel ? model.mappen.get(doel) : null;
-  ongedaanMelding(hernoemd ? [{ vet: gewenst }, ' staat nu in ', { vet: c ? c.naam : 'Zonder map' }, ' als ', { vet: naam }, '.']
-    : [{ vet: naam }, ' staat nu in ', { vet: c ? c.naam : 'Zonder map' }, '.'], () => {
+  ongedaanMelding(hernoemd ? [{ vet: gewenst }, ' staat nu in ', { vet: c ? c.naam : 'Map?' }, ' als ', { vet: naam }, '.']
+    : [{ vet: naam }, ' staat nu in ', { vet: c ? c.naam : 'Map?' }, '.'], () => {
     const terug = Object.assign({}, oorspronkelijk);
     const bron = modelVan(o.b || '');
     if (terug.lijst && !(bron && bron.lijsten.has(terug.lijst))) delete terug.lijst;
@@ -7533,7 +7533,7 @@ function verplaatsen(o, huidig, zets, voor, doel, naam) {
   });
 }
 /* Een naam die in deze verzameling vrij is: zo niet, dan met de herkomst erbij ("Bellen [Huis]", "Bellen [Huis 2]"). */
-function herkomstVan(b) { const c = b && model ? model.mappen.get(b) : null; return c ? c.naam : 'Zonder map'; }
+function herkomstVan(b) { const c = b && model ? model.mappen.get(b) : null; return c ? c.naam : 'Map?'; }
 function vrijeNaam(naam, verz, behalve, herkomst) {
   if (!zoekOpNaam(verz, naam, behalve)) return naam;
   for (let i = 1; i < 1000; i++) { const n = naam + ' [' + herkomst + (i > 1 ? ' ' + i : '') + ']'; if (!zoekOpNaam(verz, n, behalve)) return n; }
@@ -7589,7 +7589,7 @@ function openMetToepassen() {
   else if (model && kopie) { openMet = ''; keuzeBewaren('openMet'); } // de vaste map is verwijderd: weer de laatst gekozen
 }
 function openMetTekst() {
-  if (openMet === '-') return 'Zonder map';
+  if (openMet === '-') return 'Map?';
   const c = openMet && model && model.mappen.get(openMet);
   return c ? c.naam : 'Laatste';
 }
@@ -7597,7 +7597,7 @@ $('openMet').addEventListener('click', () => {
   const opt = (c) => ({ id: c.id, naam: c.naam, actief: openMet === c.id, icoon: MAP_IC(kleurVan(c)) });
   const vast = openMet && openMet !== '-' && model && model.mappen.has(openMet);
   keuzeLijst({ titel: 'Openen met', kies: (id) => { openMet = id === '*' ? '' : id; keuzeBewaren('openMet'); tekenInstellingen(); },
-    secties: [{ opties: [{ id: '*', naam: 'Laatste', actief: !vast && openMet !== '-' }, { id: '-', naam: 'Zonder map', grijs: true, actief: openMet === '-', icoon: MAP_GEEN() }] },
+    secties: [{ opties: [{ id: '*', naam: 'Laatste', actief: !vast && openMet !== '-' }, { id: '-', naam: 'Map?', grijs: true, actief: openMet === '-', icoon: MAP_GEEN() }] },
       { titel: 'Mappen', vast: true, opties: favorieten().concat(mapLijst().filter((c) => !favNr(c))).map(opt) }] });
 });
 const VOLGENDE_WEEK = ['n.v.t.', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
@@ -7752,7 +7752,7 @@ async function lokaalVerzamelen() {
     await wachtOpRonde(20000);
   }
   const bestanden = {}, ontbreken = [], delen = [];
-  if (kopie) { bestanden[bestandsnaam('')] = kopie.tekst; delen.push({ naam: 'Zonder map', model }); }
+  if (kopie) { bestanden[bestandsnaam('')] = kopie.tekst; delen.push({ naam: 'Map?', model }); }
   for (const c of mappen) {
     const k = kopieVan(c.id), m = k && (modelVan(c.id) || bouwMapModel(c.id));
     if (k && m) { bestanden[bestandsnaam(c.id)] = k.tekst; delen.push({ naam: c.naam, model: m }); } else ontbreken.push(c.naam);
@@ -7837,7 +7837,7 @@ function lokaalTerugVragen(naam, gewijzigd, tekst) {
     const b = n === bestandsnaam('') ? '' : n.slice(5, -5);
     if (b ? !(g.model.map && g.model.map.id === b) : !!g.model.map) { sluitMelding('m-terug', 'Dit bestand is geen leesbare backup.'); return; }
     const c = b && model && model.mappen.get(b);
-    delen.push({ b, tekst: t, naam: b ? (c ? c.naam : g.model.map.naam || 'Map') : 'Mappenlijst en Zonder map', n: g.model.items.size, kleur: c ? kleurVan(c) : '' });
+    delen.push({ b, tekst: t, naam: b ? (c ? c.naam : g.model.map.naam || 'Map') : 'Mappenlijst en Map?', n: g.model.items.size, kleur: c ? kleurVan(c) : '' });
   }
   if (!delen.length) { sluitMelding('m-terug', 'Dit bestand is geen leesbare backup.'); return; }
   delen.sort((x, y) => (x.b ? 1 : 0) - (y.b ? 1 : 0) || SORTEER.compare(x.naam, y.naam));
@@ -7984,7 +7984,7 @@ function tekenBackupBestanden() {
     r.innerHTML = '<span class="bic" aria-hidden="true">' + backupBestandIcoon(b) + '</span><span class="nm"></span><span class="tal"></span>' + PIJL_IN;
     const nm = r.querySelector('.nm');
     if (b) nm.textContent = backupBestandNaam(b);
-    else { nm.textContent = 'Mappenlijst en '; const v = document.createElement('span'); v.className = 'grijs'; v.textContent = 'Zonder map'; nm.appendChild(v); }
+    else { nm.textContent = 'Mappenlijst en '; const v = document.createElement('span'); v.className = 'grijs'; v.textContent = 'Map?'; nm.appendChild(v); }
     r.querySelector('.tal').textContent = String(per.get(b));
     r.addEventListener('click', () => backupBestandOpenen(b));
     kaart.appendChild(r);
@@ -8000,7 +8000,7 @@ function tekenBackupDatums() {
   const b = backupStand.b, doel = $('backupScherm');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar Backups">' + PIJL_TERUG + '</button><button class="kopicoon" type="button"></button><h2></h2></div>';
   doel.querySelector('.kopicoon').innerHTML = backupBestandIcoon(b);
-  doel.querySelector('h2').textContent = b ? backupBestandNaam(b) : 'Mappenlijst en Zonder map';
+  doel.querySelector('h2').textContent = b ? backupBestandNaam(b) : 'Mappenlijst en Map?';
   kopKlapbaar(doel.querySelector('.wdkop'), backupStand);
   doel.querySelector('.terug').addEventListener('click', () => { if (backupStand.laag) { laagDicht(backupStand.laag); backupStand.laag = null; } backupStand.b = null; tekenBackupBestanden(); });
   const lijstB = backupStand.lijst.filter((x) => x.b === b);

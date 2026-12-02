@@ -581,14 +581,14 @@ async def main():
           const uit = [(b[0] - (tk.left + tk.right) / 2).toFixed(1), (b[1] - (tk.top + tk.bottom) / 2).toFixed(1)].join();
           pasToe(m, { actie: 'weg', soort: 'item', id: 'ib001' }); gekozen = oud; afgeleid(); tekenDoen(); return uit; }""")
         check('blaadje in de regel: 1 px rechts, 1,5 px lager dan het midden van zijn vak', r == '1.0,1.5', r)
-        # Zonder map en Zonder lijst (2 dec): voluit, grijs en schuin in de blokkop; schuin in de titelbalk.
+        # Map? en Lijst? (2 dec): grijs en schuin in de blokkop; schuin in de titelbalk.
         r = await pg.evaluate("""async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iz001', velden: { naam: 'Los iets' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 60));
           const kop = document.querySelector('#doenLijst .kopbalk.zonderlijst .lnm'), cs = kop && getComputedStyle(kop);
           const uit = [kop && kop.textContent.trim(), cs && cs.fontStyle];
           gekozen = ''; afgeleid(); kopTekenen(); uit.push($('kopNaam').textContent, getComputedStyle($('kopNaam')).fontStyle);
           pasToe(m, { actie: 'weg', soort: 'item', id: 'iz001' }); gekozen = oud; afgeleid(); kopTekenen(); tekenDoen(); return uit.join('|'); }""")
-        check('Zonder lijst schuin in de blokkop; Zonder map schuin in de titelbalk', r == 'Zonder lijst|italic|Zonder map|italic', r)
+        check('Lijst? schuin in de blokkop; Map? schuin in de titelbalk', r == 'Lijst?|italic|Map?|italic', r)
         # Archief (2 dec): Herhaal op dezelfde afstand als de tijdfilters.
         r = await pg.evaluate("""async () => { toonScherm('doen'); logOpenen('archief'); await new Promise((x) => setTimeout(x, 50));
           const b = [...document.querySelectorAll('#archiefScherm .wdkop .logfilter')].map((x) => x.getBoundingClientRect()); logSluiten();
