@@ -922,6 +922,11 @@ controle('ronde (review 2.1): meerDanWachtrij alleen als er iets anders verander
   const t2 = K.schrijfBestand(lees({ items: { nie01: { naam: 'Nieuw', klaar: '2026-11-20T10:00' } } }));
   return gelijk([K.synchroniseer(OUD(), [], NU).meerDanWachtrij, K.synchroniseer(t2, [], NU).meerDanWachtrij, K.synchroniseer(t2, [H({ actie: 'zet', soort: 'item', id: 'nie01', veld: 'notitie', oud: '', nieuw: 'x' })], NU).meerDanWachtrij].join(), 'true,false,false');
 });
+controle('ronde (2 dec): een bestand in een ouder formaat wordt meteen in het huidige geschreven, ook zonder wachtrij', () => {
+  const oud = JSON.stringify({ versie: '1352909-51C', instellingen: { afgerond: { bewaren: '1w' } }, items: {}, archief: {} });
+  const r = K.synchroniseer(oud, [], NU);
+  return gelijk([r.ok, r.gewijzigd, JSON.parse(r.tekst).versie, K.synchroniseer(r.tekst, [], NU).gewijzigd].join('|'), 'true|true|' + K.FORMAAT + '|false');
+});
 controle('ronde: zonder wachtrij en zonder terugzetten is er niets te schrijven', () => {
   return gelijk(K.synchroniseer(K.schrijfBestand(lees(VB)), [], NU).gewijzigd, false);
 });

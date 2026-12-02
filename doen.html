@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZJLFDbraD5gSTXpgvtWxkp+tBDJAPdpD61pxcqnkGfg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-za2A5EjCKeVCI+YwdlGdTJXuMG6bLtbEHkXE6fja1NI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -719,7 +719,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-006</div>
   </section>
 </main>
 
@@ -1639,11 +1639,11 @@ function synchroniseer(remote, wachtrij, nu, klok, centraal) {
   /* Zonder eigen wachtrij en zonder opruimen/rechtzetten/omzetten is het model ongewijzigd: niet schrijven, ook als
      de opmaak anders is (een andere build of andere sortering op de andere telefoon mag nooit tot eindeloos heen en
      weer schrijven leiden; review R F2). */
-  /* Omgezet uit een ouder formaat (29 nov): pas wegschrijven bij de eerste echte wijziging. Wie alleen kijkt, laat het
-     bestand zoals het is; een andere telefoon met de oudere versie kan dan gewoon verder. */
+  /* Omgezet uit een ouder formaat: meteen wegschrijven (2 dec; eerder pas bij de eerste echte wijziging), zodat elk
+     bestand in OneDrive in het huidige formaat staat en de omzettingen later weg kunnen. Alle apparaten lezen dit. */
   const meerDanWachtrij = opgeruimd > 0 || !!gelezen.omgezet;
   return { ok: true, tekst, resultaten, alias, opgelost: model.opgelost, klokVerdacht: verdacht, meerDanWachtrij,
-    gewijzigd: opgeruimd > 0 || (wachtrij.length > 0 && (tekst !== voor || !!gelezen.omgezet)) };
+    gewijzigd: opgeruimd > 0 || !!gelezen.omgezet || (wachtrij.length > 0 && tekst !== voor) };
 }
 
 /* Bestanden (ontwerp §3): doen.json (b = '') en per map doen_<id>.json (b = de id van de map). Elke handeling
@@ -2760,7 +2760,7 @@ async function keuzesWissen(alleenPerAppMap) {
   }
 }
 /* Elke sleutel die de app op de telefoon bewaart: de verbinding en de gegevens, plus de keuzes. */
-const ALLE_SLEUTELS = ['auth', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap'].concat(Object.keys(KEUZES));
+const ALLE_SLEUTELS = ['auth', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap', 'formaatNagekeken'].concat(Object.keys(KEUZES));
 async function afmelden() {
   /* Niet tijdens een lopende synchronisatie: die zou de lijst daarna weer opslaan. */
   if (sync.bezig) { sluitMelding('m-afmelden', 'Even geduld: de app is aan het synchroniseren. Probeer het zo opnieuw.'); return; }
@@ -2775,7 +2775,7 @@ async function afmelden() {
   for (const k of ALLE_SLEUTELS) if (!eigen(KEUZES, k)) await kvDel(k);
   for (const k of await kvSleutels('kopie_')) await kvDel(k);
   await keuzesWissen(false);
-  kopie = null; kopieen.clear(); wachtrij = [];
+  kopie = null; kopieen.clear(); wachtrij = []; sync.omzetten = null;
   bouwModel(); tekenAlles();
   meldingWeg('m-aanmelden');
   await toonStatus();
@@ -3050,7 +3050,7 @@ let sorteerDatum = false;    // Lijsten (1 dec, per apparaat): op datum in plaat
 let alleenSter = false;      // zoekmenu (1 dec, per apparaat): Lijsten toont alleen wat een ster heeft
 let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
 let gekoppeld = false;
-const sync = { nieuwsteDag: '', gestart: 0, rondeKlaar: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
+const sync = { nieuwsteDag: '', gestart: 0, rondeKlaar: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), omzetten: null, centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
 
 /* Een nieuwe id, uniek over alle bestanden die deze telefoon kent (een item kan later verhuizen). */
 function nieuweId() {
@@ -3680,6 +3680,9 @@ async function syncRonde() {
   /* De opgeslagen wachtrij is de waarheid: eerst bijwerken (een ander venster kan intussen verstuurd, ingetrokken of
      toegevoegd hebben). */
   try { if (await wachtrijVerversen()) { bouwModel(); tekenAlles(); } } catch (e) { /* dan de eigen wachtrij */ }
+  /* Bestanden in een ouder formaat omzetten (2 dec): eens per apparaat elke map uit doen.json ophalen en (alleen als hij
+     oud is) in het huidige formaat terugschrijven. Daarna onthouden, per formaat: kost één keer één ophaalronde per map. */
+  if (sync.omzetten === null) sync.omzetten = (await kvGet('formaatNagekeken')) !== FORMAAT;
   const vorigeFout = sync.fout;
   sync.bezig = true; sync.fout = ''; sync.offline = false; tekenWolk();
   const dezeRonde = ++sync.gestart;
@@ -3688,10 +3691,14 @@ async function syncRonde() {
   try {
     /* Elk bestand apart: mislukt er één (onleesbaar, verdwenen), dan gaan de andere door. */
     sync.centraal = null;
-    for (const b of rondeBestanden()) {
-      const r = await rondeBestand(appMap, b, verstuurd);
+    const bestanden = rondeBestanden(), gewoon = bestanden.length;
+    for (let i = 0; i < bestanden.length; i++) {
+      const b = bestanden[i];
+      const r = await rondeBestand(appMap, b, verstuurd, i >= gewoon);
       /* doen.json net opgehaald: welke mappen hij kent (voor de mapbestanden in dezelfde ronde). */
       if (b === '' && !r.fout && kopie) { const g = leesBestand(kopie.tekst); if (g.ok) sync.centraal = new Set(g.model.mappen.keys()); }
+      /* Nog om te zetten: alle mappen erachter (for...of loopt ook over wat er tijdens de lus bij komt). */
+      if (b === '' && sync.omzetten && sync.centraal) for (const x of sync.centraal) if (bestanden.indexOf(x) === -1) bestanden.push(x);
       if (r.geenToegang) return;
       if (r.fout) { fout = fout || r.fout; continue; }
       if (r.veranderd) veranderd.add(b);
@@ -3699,6 +3706,7 @@ async function syncRonde() {
     }
     /* Alleen opslaan op de telefoon als er iets veranderde. */
     if (veranderd.size) await naRondeOpslaan(verstuurd, veranderd);
+    if (sync.omzetten && !fout) { sync.omzetten = false; await kvSet('formaatNagekeken', FORMAAT); }
     if (fout) { sync.fout = fout; } else {
       sync.laatst = Date.now();
       sync.aanmelden = false;
@@ -3839,7 +3847,8 @@ function onbekendeMapVervallen(b, handelingen) {
 }
 /* Eén bestand in een ronde: ophalen, de wachtrij voor dit bestand toepassen, terugschrijven met If-Match (bij 412
    opnieuw). Geeft { veranderd, zelfde } of { fout } of { geenToegang }. */
-async function rondeBestand(appMap, b, verstuurd) {
+/* alleenOmzetten: alleen langs om een oud formaat om te zetten (2 dec); ontbreekt het bestand, dan niets maken. */
+async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
   const naam = bestandsnaam(b);
   if (!GELDIG_DOEL(b)) return { fout: 'ongeldig bestand ' + b };
   const klaarVoorVerzenden = nuVerstuurbaar(wachtrij);
@@ -3852,7 +3861,8 @@ async function rondeBestand(appMap, b, verstuurd) {
     if (j > 0 && (i === -1 || j < i)) i = j;
     return i === -1 ? l : l.slice(0, i);
   };
-  if (b && !kopieVan(b) && !(model && model.mappen.has(b))) {
+  /* Onbekend: niet hier, niet in het model en niet in het net opgehaalde doen.json (dat telt ook bij de eerste ronde). */
+  if (b && !kopieVan(b) && !(model && model.mappen.has(b)) && !(sync.centraal && sync.centraal.has(b))) {
     const weg = voorDit();
     if (weg.length) onbekendeMapVervallen(b, weg);
     return { veranderd: false, zelfde: true };
@@ -3870,6 +3880,7 @@ async function rondeBestand(appMap, b, verstuurd) {
     if (opgehaald.geenToegang) { geenToegangMelden(appMap); return { geenToegang: true }; }
     sync.geenToegang = false;
     meldingWeg('m-toegang');
+    if (opgehaald.weg && alleenOmzetten) return { veranderd: false, zelfde: true };
     if (opgehaald.weg) {
       /* Verdwenen: niet blijven proberen tot er iets verandert (melding staat er). */
       if (!(await bestandMaken(appMap, b))) return { fout: naam + ' staat niet meer in de OneDrive-map' };

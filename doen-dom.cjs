@@ -3155,6 +3155,22 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('weer aan: 500', veld() === '500' && w.eval('archiefBewaren(model)') === 500, veld());
     w.close();
   }
+  if (deel('5zAO oude formaten: elk mapbestand één keer in het huidige formaat (2 dec)')) {
+    const od = onedrive(null), F = '1352909-51D';
+    od.zet('doen.json', JSON.stringify({ versie: F, instellingen: {}, mappen: { c1111: { naam: 'Huis' }, c2222: { naam: 'Werk' }, c3333: { naam: 'Weg' } }, items: {} }));
+    od.zet('doen_c1111.json', JSON.stringify({ versie: '1352909-51C', instellingen: { afgerond: { bewaren: '1w' } }, map: { id: 'c1111', naam: 'Huis' }, lijsten: [], items: { a1111: { naam: 'Kraan' } }, archief: {} }));
+    od.zet('doen_c2222.json', JSON.stringify({ versie: F, instellingen: {}, map: { id: 'c2222', naam: 'Werk' }, lijsten: [], items: { b1111: { naam: 'Mail' } }, archief: {} }));
+    const eWerk = od.bestanden['doen_c2222.json'].eTag;
+    const w = await start(od); await rust(3000);
+    const huis = JSON.parse(od.bestanden['doen_c1111.json'].tekst);
+    controle('een niet gekozen map in een oud formaat: meteen in het huidige, niets kwijt', huis.versie === w.eval('FORMAAT') && huis.items.a1111.naam === 'Kraan' && huis.instellingen.gedaan && !huis.instellingen.afgerond, JSON.stringify(huis));
+    controle('een map in het huidige formaat: niet opnieuw geschreven', od.bestanden['doen_c2222.json'].eTag === eWerk);
+    controle('onthouden per apparaat', (await w.eval("kvGet('formaatNagekeken')")) === w.eval('FORMAAT'));
+    controle('een map zonder bestand: bij het langslopen niet aangemaakt', !od.bestanden['doen_c3333.json']);
+    od.verzoeken.length = 0; w.eval('planSync(0, true)'); await rust(2000);
+    controle('daarna niet meer alle mappen langs', !od.verzoeken.some((x) => /doen_c(1111|2222)/.test(x)), od.verzoeken.join(' | '));
+    w.close();
+  }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {
     const od = onedrive('actie;Kast;klaar=2026-10-01T10:00;notitie=Zolder\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');
     const w = await start(od); await rust(800); const d = w.document;
