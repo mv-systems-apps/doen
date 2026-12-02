@@ -3520,6 +3520,27 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('weer alles open', blokken() === 'lijst:l1111,lijst:l2222', blokken());
     w.close();
   }
+  if (deel('5zB0 een gedane notitie bewerken blijft gedaan (review 2 dec)')) {
+    const k = new Date().toISOString().slice(0, 16);
+    const od = onedrive('actie;Recept;soort=notitie;notitie=pasta;klaar=' + k + '\nactie;Lijstje;soort=notitie;klaar=' + k + '\nactie;Lijstje;soort=notitie\nactie;Oud af;klaar=' + k + '\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    const rec = (n) => w.eval("JSON.stringify([...model.items.values()].filter((r) => r.naam === '" + n + "').map((r) => [r.soort || '', r.klaar ? 'af' : 'open', r.notitie || '']))");
+    const id = (n, af) => w.eval("[...model.items.values()].find((r) => r.naam === '" + n + "' && !!r.klaar === " + af + ").id");
+    w.eval("actieOpenen('" + id('Recept', true) + "')"); await slaap(40);
+    const nt = d.getElementById('actieNotitie'); nt.value = 'pasta met saus'; nt.dispatchEvent(new w.Event('input')); await slaap(20);
+    d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('gedane notitie bewerkt en opgeslagen: blijft gedaan, de wijziging staat erin', rec('Recept') === '[["notitie","af","pasta met saus"]]', rec('Recept'));
+    w.eval("actieOpenen('" + id('Recept', true) + "')"); await slaap(40);
+    const nm2 = d.getElementById('actieNaam'); nm2.value = 'Lijstje'; nm2.dispatchEvent(new w.Event('input')); await slaap(20);
+    d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('gedane notitie hernoemd naar de naam van een open notitie: mag, zoals bij een gedane actie (geen "naam bezet")', d.getElementById('actieScherm').hidden && (rec('Lijstje').match(/"af"/g) || []).length === 2, rec('Lijstje'));
+    w.eval("actieOpenen('" + id('Oud af', true) + "')"); await slaap(40);
+    d.querySelector('#actieSoort [data-soort="notitie"], #soortNotitie') && d.querySelector('#actieSoort [data-soort="notitie"], #soortNotitie').click(); await slaap(20);
+    w.eval("bd.soort = 'notitie'"); d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('een gedane actie omgezet naar notitie: wel weer open', rec('Oud af') === '[["notitie","open",""]]', rec('Oud af'));
+    w.close();
+  }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {
     const od = onedrive('actie;Kast;klaar=2026-10-01T10:00;notitie=Zolder\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');
     const w = await start(od); await rust(800); const d = w.document;
