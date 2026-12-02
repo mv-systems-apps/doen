@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8YRNsPiF9z/pN9PUNmxk90mTNj32/c7tba8LQuCwQus='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-l53eH6zeDYMXr08jQFeUKnoH5axnVChXvMzK6u2R+O8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -746,7 +746,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-032</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-033</div>
   </section>
 </main>
 
@@ -6847,10 +6847,18 @@ function tekenDoen() {
   /* Eén lijst (2 dec): zoals tijdens zoeken één blok zonder koppen, vastgezet eerst, de lijst achter de datum. */
   const plat = !z && !!gekozen && platLijst;
   if (nieuwRijen.length) {
-    /* Nieuwste eerst; op telt in minuten, binnen dezelfde minuut beslist de volgorde van toevoegen (review 3 dec). Eén
-       ronde over de items van de betrokken mappen, alleen als er meer dan één nieuw item is. */
+    /* Nieuwste eerst; op telt in minuten, binnen dezelfde minuut beslist de volgorde van toevoegen (review 3 dec).
+       Alleen bij zo'n gelijke minuut één ronde over de items, en alleen van de map(pen) waar dat speelt. */
     const volg = new Map();
-    if (nieuwRijen.length > 1) { let i = 0; for (const b of new Set(nieuwRijen.map((x) => x.b))) { const m = modelVan(b); if (m) for (const id of m.items.keys()) if (inNieuw.has(id)) volg.set(id, i++); } }
+    if (nieuwRijen.length > 1) {
+      const per = new Map(); // op -> aantal
+      for (const x of nieuwRijen) per.set(x.rec.op || '', (per.get(x.rec.op || '') || 0) + 1);
+      const gelijk = nieuwRijen.filter((x) => per.get(x.rec.op || '') > 1);
+      if (gelijk.length) {
+        const ids = new Set(gelijk.map((x) => x.id)); let i = 0;
+        for (const b of new Set(gelijk.map((x) => x.b))) { const m = modelVan(b); if (m) for (const id of m.items.keys()) if (ids.has(id)) volg.set(id, i++); }
+      }
+    }
     const vgl = (x, y) => ((y.rec.op || '') < (x.rec.op || '') ? -1 : (y.rec.op || '') > (x.rec.op || '') ? 1 : (volg.get(y.id) || 0) - (volg.get(x.id) || 0));
     blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort(vgl).map((x) => [x, '']), { inbox: true, metLijst: true }]);
   }

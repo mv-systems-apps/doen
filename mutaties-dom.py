@@ -392,6 +392,7 @@ M = [
     ('+ nieuw: filter niet naar Alles', "if (a.soort === 'notitie' || a.nieuw) {", "if (a.soort === 'notitie') {"),
     ('+ weer met keuze actie/notitie', "plusKeuze('doenTekst', 'doenPlus', () => ['actie'],", "plusKeuze('doenTekst', 'doenPlus', () => ['actie', 'notitie'],"),
     ('Nieuw: binnen de minuut geen volgorde', '(volg.get(y.id) || 0) - (volg.get(x.id) || 0)', '0'),
+    ('Nieuw: gelijke minuut nooit gezien', "per.get(x.rec.op || '') > 1", "per.get(x.rec.op || '') > 9"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3'
