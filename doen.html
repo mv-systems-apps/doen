@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZLpgDNHWNLNMeXbXpz0FptQaD8nexnjeYvif9ioiz3Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WY355DAQ5t+azDVH8koOeyom4tAYe+8TT34Jxz7Je6E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -147,6 +147,7 @@
   /* Het prioriteitsfilter aan (2 dec): ! of ↓ op de plek van het vergrootglas, op een lichte tint van zijn kleur. */
   .linksknop.prio-hoog{background:#FDE7E7}
   .linksknop.prio-laag{background:#E3EDFA}
+  .linksknop.alleen-not{background:#E2E8EF}
   .plusnaam{display:inline-flex;align-items:center;gap:8px}
   #tagLijst .tagoptie .sub{display:block;font-size:17px;line-height:1.3;color:var(--grijs)}
   #tagLijst .tagoptie:has(.sub){padding-top:6px;padding-bottom:6px}
@@ -741,7 +742,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-01F</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-020</div>
   </section>
 </main>
 
@@ -6659,6 +6660,54 @@ function tekenAlleZoeken(doel, q) {
   if (!secties.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
   if (niet) { const p = document.createElement('div'); p.className = 'leegregel nietdoorzocht'; p.textContent = telTekst(niet, 'map', 'mappen') + ' niet doorzocht'; doel.appendChild(p); }
 }
+/* Alle notities (2 dec): de open notities van alle mappen, per map (de huidige eerst, favorieten, overige, Map?
+   laatst); per map belangrijk, gewoon, onbelangrijk, elk op naam. Ontbrekende mappen worden opgehaald, zoals bij
+   zoeken in alle mappen; een tik opent de notitie. Per 50. */
+const alleNot = { aan: false, max: PER, q: '' };
+const NOT_IC22 = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4.5" stroke-linecap="round"></path></svg>';
+function alleNotitiesZetten(aan) {
+  alleNot.aan = aan; alleNot.max = PER; alleNot.q = '';
+  if (aan) { lijstKeusWeg(); for (const b of model.mappen.keys()) sync.zoek.add(b); if (navigator.onLine) planSync(0, true); }
+  else if (!alleZoek.aan) sync.zoek.clear();
+  const vak = $('doenTekst');
+  if (vak.value) vakLeeg(vak);
+  vak.placeholder = aan ? 'Zoeken in notities' : 'Actie of notitie';
+  if ($('doenLinks').bijwerken) $('doenLinks').bijwerken();
+  tekenDoen();
+}
+function tekenAlleNotities(doel, q) {
+  if (q !== alleNot.q) { alleNot.q = q; alleNot.max = PER; }
+  if ($('doenTekst').placeholder !== 'Zoeken in notities') $('doenTekst').placeholder = 'Zoeken in notities';
+  $('doenDoel').hidden = true;
+  const past = schoonTekst(q) ? zoekerOok(q) : null, naam = (x, y) => SORTEER.compare(x.naam, y.naam);
+  let getoond = 0, niet = 0, totaal = 0;
+  const secties = [];
+  for (const b of zoekVolgorde()) {
+    const m = b ? modelVan(b) : model;
+    if (b && !m) { niet++; continue; }
+    const not = [];
+    for (const r of m.items.values()) if (r.soort === 'notitie' && !isGedaan(r) && (!past || past(r.naam, r.notitie || ''))) not.push(r);
+    if (!not.length) continue;
+    secties.push([b, m, opPrio(not.sort(naam))]);
+    totaal += not.length;
+  }
+  for (const [b, m, rijen] of secties) {
+    if (getoond >= alleNot.max) break;
+    const c = b ? model.mappen.get(b) : null;
+    const sec = document.createElement('section'); sec.className = 'blok'; sec.dataset.blok = 'notities:' + b;
+    const kop = document.createElement('div'); kop.className = 'kopbalk grijs';
+    kop.innerHTML = c ? MAP_IC(kleurVan(c), false, 20) : MAP_GEEN(20);
+    const h = document.createElement('h3'); h.className = 'kopnaam' + (c ? '' : ' grijs'); h.textContent = c ? c.naam : 'Map?';
+    const t = document.createElement('span'); t.className = 'tal'; t.textContent = String(rijen.length);
+    kop.append(h, t); sec.appendChild(kop);
+    const l = document.createElement('div'); l.className = 'lijst';
+    for (const r of rijen) { if (getoond >= alleNot.max) break; l.appendChild(zoekRij(r, m, b, q, { vink: true })); getoond++; }
+    sec.appendChild(l); doel.appendChild(sec);
+  }
+  if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, () => { alleNot.max += PER; tekenDoen(); }));
+  if (!secties.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = past ? 'Niets gevonden' : 'Geen notities'; doel.appendChild(p); }
+  if (niet) { const p = document.createElement('div'); p.className = 'leegregel nietdoorzocht'; p.textContent = telTekst(niet, 'map', 'mappen') + ' niet doorzocht'; doel.appendChild(p); }
+}
 /* o.spring (mapscherm en lijstscherm): de tweede regel zoals op Lijsten (datum, herhaling; geen lijstnaam, je bent
    in de map of de lijst). Zonder o (zoeken in alle mappen): de lijstnaam. */
 function zoekRij(r, m, b, q, o) {
@@ -6722,6 +6771,8 @@ function tekenDoen() {
   $('balk-doen').hidden = false;
   /* "/" vooraan: zoeken in alle mappen (stap 11). */
   const ruw = $('doenTekst').value.replace(/^\s+/, '');
+  /* Alle notities (2 dec, het zoekmenu): getypte tekst zoekt daarin. */
+  if (alleNot.aan) { $('doenFilters').hidden = true; tekenAlleNotities(doel, ruw); return; }
   if (ruw[0] === '/') { $('doenFilters').hidden = true; tekenAlleZoeken(doel, ruw.slice(1)); return; }
   if (/^\s*@/.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, atDelen(ruw)); return; }
   if (alleZoek.aan) alleZoekKlaar();
@@ -7008,7 +7059,7 @@ function linksKnop(knopId, vakId, opnieuwTekenen, rust) {
     const r = !typen && rust ? rust.stand() : null;
     knop.innerHTML = typen ? TERUG_PIJL : r ? r.icoon : LOEP;
     knop.setAttribute('aria-label', typen ? 'Annuleren' : r ? r.label : 'Zoeken');
-    knop.classList.toggle('prio-hoog', !!(r && r.prio === 'hoog')); knop.classList.toggle('prio-laag', !!(r && r.prio === 'laag'));
+    knop.classList.toggle('prio-hoog', !!(r && r.prio === 'hoog')); knop.classList.toggle('prio-laag', !!(r && r.prio === 'laag')); knop.classList.toggle('alleen-not', !!(r && r.prio === 'not'));
     if (r && r.menu) knop.setAttribute('aria-haspopup', 'menu'); else knop.removeAttribute('aria-haspopup');
     knop.dataset.typen = String(typen);
   };
@@ -7031,7 +7082,7 @@ function linksKnop(knopId, vakId, opnieuwTekenen, rust) {
 }
 /* Het zoekmenu van Lijsten (1 dec; 2 dec de volgorde): ! (alleen belangrijk), ↓ (alleen onbelangrijk), @ (map en
    lijst), / (alle mappen), # (tag). Staat ! of ↓ aan, dan staat die op de plek van het vergrootglas; een tik zet hem uit. */
-const ZOEKMENU = [['hoog', 'Belangrijk'], ['laag', 'Onbelangrijk'], ['@', 'Map en lijst'], ['/', 'Zoeken in alle mappen'], ['#', 'Tag']];
+const ZOEKMENU = [['notitie', 'Notities'], ['hoog', 'Belangrijk'], ['laag', 'Onbelangrijk'], ['@', 'Map en lijst'], ['/', 'Zoeken in alle mappen'], ['#', 'Tag']];
 let zoekMenuOpen = null; // de knop waarvan het menu open is
 function zoekMenuDicht() {
   if (!zoekMenuOpen) return;
@@ -7052,15 +7103,16 @@ function zoekMenu(knop, vak, keuzes) {
   for (const [k, naam] of ZOEKMENU.filter(([k]) => keuzes.indexOf(k) !== -1)) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tagoptie menuoptie'; b.setAttribute('role', 'menuitem'); b.dataset.menu = k;
-    const prio = !!PRIO_NAAM[k];
-    b.innerHTML = '<span class="h">' + (prio ? PRIO(k, true, 22) : '') + '</span><span class="nm"></span>';
-    if (!prio) b.querySelector('.h').textContent = k;
+    const prio = !!PRIO_NAAM[k], not = k === 'notitie';
+    b.innerHTML = '<span class="h">' + (prio ? PRIO(k, true, 22) : not ? NOT_IC22 : '') + '</span><span class="nm"></span>';
+    if (!prio && !not) b.querySelector('.h').textContent = k;
     b.querySelector('.nm').textContent = naam;
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('mousedown', (e) => e.preventDefault());
     b.addEventListener('click', () => {
       zoekMenuDicht();
       if (prio) { prioZetten(k); return; }
+      if (not) { alleNotitiesZetten(true); return; }
       vak.value = k; vak.focus(); vak.dispatchEvent(new Event('input'));
     });
     tagLijst.appendChild(b);
@@ -7072,9 +7124,10 @@ function zoekMenu(knop, vak, keuzes) {
 document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.contains(e.target) && !zoekMenuOpen.contains(e.target)) zoekMenuDicht(); }, true);
 document.addEventListener('keydown', (e) => { if (zoekMenuOpen && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const k = zoekMenuOpen; zoekMenuDicht(); k.focus(); } }, true);
 const PRIO_AAN = (p) => ({ icoon: PRIO(p, true), label: 'Alleen ' + PRIO_NAAM[p] + ', uitzetten', prio: p }), MENU_RUST = { icoon: LOEP, label: 'Zoeken', menu: true };
+const NOT_AAN = { get icoon() { return NOT_IC22; }, label: 'Alle notities, terug', prio: 'not' };
 linksKnop('doenLinks', 'doenTekst', tekenDoen, {
-  stand: () => (zoekPrio ? PRIO_AAN(zoekPrio) : MENU_RUST),
-  tik: () => { if (zoekPrio) prioZetten(''); else zoekMenu($('doenLinks'), $('doenTekst'), ['hoog', 'laag', '@', '/', '#']); }
+  stand: () => (alleNot.aan ? NOT_AAN : zoekPrio ? PRIO_AAN(zoekPrio) : MENU_RUST),
+  tik: () => { if (alleNot.aan) alleNotitiesZetten(false); else if (zoekPrio) prioZetten(''); else zoekMenu($('doenLinks'), $('doenTekst'), ['notitie', 'hoog', 'laag', '@', '/', '#']); }
 });
 linksKnop('logLinks', 'logZoek', tekenLog);
 /* Mappen: # (tags in de notities van de mappen); het map- en lijstscherm: belangrijk, onbelangrijk en # (2 dec). */
