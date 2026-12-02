@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CBwARWGlDP1OZg9mfl0t3MbgMTvFXbRw52xNTpMj5Qk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-UMLyGig7U7102tCff4MJE3pDzytZ7jbHabcBczMyHz8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -723,7 +723,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-012</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-013</div>
   </section>
 </main>
 
@@ -5796,9 +5796,14 @@ function mapBewerken(id) {
   const ster = document.createElement('button');
   ster.type = 'button'; ster.className = 'icoonknop ster';
   const sterZet = () => { const nu = model.mappen.get(id); const aan = !!(nu && favNr(nu)); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', aan ? 'Geen favoriet meer' : 'Favoriet'); ster.innerHTML = STER_GEEL(aan); };
-  sterZet();
-  ster.addEventListener('click', () => { favorietWisselen(id); sterZet(); });
+  /* De ↓ altijd naast de ster (2 dec): ook hier; ze sluiten elkaar uit, dus beide bijwerken. */
+  const onb = document.createElement('button'); onb.type = 'button'; onb.className = 'icoonknop opzij';
+  const onbZet = () => { const nu = model.mappen.get(id); opzijKnop(onb, !!nu && opzij(nu)); };
+  sterZet(); onbZet();
+  ster.addEventListener('click', () => { favorietWisselen(id); sterZet(); onbZet(); });
+  onb.addEventListener('click', () => { opzijWisselen('map', undefined, id); sterZet(); onbZet(); });
   k.querySelector('.kop').insertBefore(ster, k.querySelector('.kruis'));
+  k.querySelector('.kop').insertBefore(onb, k.querySelector('.kruis'));
   k.querySelector('.opties').outerHTML = '<div class="bewerk">' +
     /* 1 dec: zoals het bewerkscherm van een actie: geen labels boven de velden (de schermlezer hoort ze), het notitie-icoon
        in het veld, de notitieknoppen in de kop. Kleur houdt zijn label (daar is geen veld). */

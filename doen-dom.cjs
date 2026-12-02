@@ -3255,6 +3255,13 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("mapOpenen('" + oud + "')"); await slaap(40);
     d.querySelector('#mapScherm .wdkop .ster').click(); await slaap(30);
     controle('ster aan: ↓ eraf (sluiten elkaar uit)', JSON.parse(c()).fav === '1' && !JSON.parse(c()).prio, c());
+    w.eval("mapBewerken('" + oud + "')"); await slaap(30);
+    const pk = d.querySelector('#keuze .kop');
+    controle('bewerkvenster van een map: de ↓ direct naast de ster, voor het kruisje', !!pk.querySelector('.opzij') && pk.querySelector('.ster').nextElementSibling === pk.querySelector('.opzij') && pk.querySelector('.opzij').nextElementSibling.classList.contains('kruis'));
+    pk.querySelector('.opzij').click(); await slaap(30);
+    controle('bewerkvenster: ↓ aan, ster meteen uit', JSON.parse(c()).prio === 'laag' && !JSON.parse(c()).fav && pk.querySelector('.ster').getAttribute('aria-pressed') === 'false' && pk.querySelector('.opzij').getAttribute('aria-pressed') === 'true', c());
+    pk.querySelector('.opzij').click(); await slaap(30);
+    d.querySelector('#keuze .kruis').click(); await slaap(30);
     w.eval('mapSluiten()'); await slaap(20);
     w.eval("mapOpenen('" + huis + "')"); await slaap(40); w.eval("lijstOpenen('l2222')"); await slaap(40);
     o().click(); await slaap(30);
