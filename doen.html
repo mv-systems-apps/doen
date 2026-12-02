@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WxWND+JBG1mpcN3aAOvyySW0PfHxktqKAVygpRqYylw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Jr3UYxU9p9OTTBJfJWE1DqIyigkOxjwtvpII26HJGZw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -398,6 +398,8 @@
   .logrij.metnotitie{flex-direction:column;align-items:flex-start;gap:2px}
   /* Archief (1 dec): de vijf filters klein rechts in de kop; de gekozen gevuld in zijn kleur. */
   .wdkop .logfilters{margin-left:auto;margin-right:4px;display:flex;gap:0}
+  .wdkop .logtijd{display:flex;gap:0}
+  .wdkop .logherhaal{margin-left:6px}
   /* Archief (1 dec, avond): het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
      op één regel; past hij niet naast de filters (34 px), dan alleen het symbool (de schermlezer hoort de naam). */
   .wdkop h2.logtitel{white-space:nowrap;overflow:hidden}
@@ -718,7 +720,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-055</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-001</div>
   </section>
 </main>
 
@@ -4634,17 +4636,25 @@ const VERTRAGING = 1500;
 const LOG = {
   archief: { titel: 'Archief', doel: 'archiefScherm', terug: 'Terug naar Lijsten', leeg: 'Nog niets gearchiveerd' }
 };
-const logStand = { open: '', laag: null, max: 50, z: '', filter: 'alles', dicht: new Set() }; // dicht: ingeklapte dagen (1 dec, avond), zolang Archief open is
-/* Archief volgt het filter van Lijsten (1 dec): een gearchiveerde regel zoals zijn actie (datum, herhaling); een oudere
-   regel zonder die gegevens alleen bij Alles. */
-function archiefInFilter(g, vandaag, f) {
-  if (f === undefined) f = doen.filter;
-  return !f || f === 'alles' || (g.volledig === '1' && inDoenFilter(g.datum || '', f, vandaag, g.herhaal || ''));
+const logStand = { open: '', laag: null, max: 50, z: '', filter: 'alles', herhaal: false, dicht: new Set() }; // dicht: ingeklapte dagen (1 dec, avond), zolang Archief open is
+/* De filters van Archief (2 dec): wanneer gearchiveerd (alles, afgelopen week, maand, 3 maanden), los van Lijsten;
+   Herhaal apart aan/uit. */
+const LOG_TIJD = [
+  { f: 'alles', lang: 'Alles', pad: (k) => DOEN_PAD.alles(k) },
+  { f: 'w', lang: 'Afgelopen week', pad: (k) => DOEN_PAD.nu(k), terug: [0, 7] },
+  { f: 'm', lang: 'Afgelopen maand', pad: (k) => DOEN_PAD.maand(k), terug: [1, 0] },
+  { f: 'k', lang: 'Afgelopen 3 maanden', pad: (k) => DOEN_PAD.kwartaal(k, 4), terug: [3, 0] }
+];
+/* De eerste dag die meetelt: dezelfde dag een week, een maand of 3 maanden terug (31 mrt: 28/29 feb). */
+function archiefGrens(f, nu) {
+  const t = LOG_TIJD.find((x) => x.f === f);
+  if (!t || !t.terug) return '';
+  const j = nu.getFullYear(), m = nu.getMonth() - t.terug[0], d = nu.getDate() - t.terug[1];
+  const laatste = new Date(j, m + 1, 0).getDate();
+  return datumTekst(new Date(j, m, t.terug[0] ? Math.min(d, laatste) : d));
 }
-function archiefZicht(verz) {
-  if (!doen.filter || doen.filter === 'alles') return Array.from(verz.values());
-  const v = datumTekst(new Date());
-  return Array.from(verz.values()).filter((g) => archiefInFilter(g, v));
+function archiefInFilter(g, grens, herhaal) {
+  return (!grens || g.tijd.slice(0, 10) >= grens) && (!herhaal || !!g.herhaal);
 }
 function logRij(doel, soort) {
   const verz = verzameling(hm(), soort);
@@ -4655,7 +4665,7 @@ function logRij(doel, soort) {
   k.innerHTML = '<button class="rij knoprij" type="button"><span class="label"></span><span class="waarde"></span>' + PIJL_IN + '</button>';
   k.querySelector('.label').textContent = LOG[soort].titel;
   /* Ook bij 0: een leeg vak lijkt op "nog niet bekend". */
-  k.querySelector('.waarde').textContent = String(archiefZicht(verz).length);
+  k.querySelector('.waarde').textContent = String(verz.size);
   k.querySelector('button').addEventListener('click', () => logOpenen(soort));
   doel.appendChild(k);
 }
@@ -4670,7 +4680,7 @@ function logTitelPassen() {
 window.addEventListener('resize', logTitelPassen);
 function logOpenen(soort, doelId) {
   const c = LOG[soort];
-  logStand.open = soort; logStand.max = PER; logStand.z = ''; logStand.filter = doen.filter || 'alles'; logStand.dicht = new Set();
+  logStand.open = soort; logStand.max = PER; logStand.z = ''; logStand.filter = 'alles'; logStand.herhaal = false; logStand.dicht = new Set();
   /* Naar een bepaalde regel (vanaf een kaart): zoveel tonen dat die erbij is (16). */
   if (doelId) { const i = opTijd(verzameling(hm(), soort)).findIndex((x) => x.id === doelId); if (i >= 0) logStand.max = Math.ceil((i + 1) / PER) * PER; }
   const doel = $(c.doel);
@@ -4679,20 +4689,28 @@ function logOpenen(soort, doelId) {
   doel.querySelector('.terug').setAttribute('aria-label', c.terug);
   const h2 = doel.querySelector('h2'); h2.className = 'logtitel'; h2.textContent = c.titel;
   h2.insertAdjacentHTML('beforebegin', '<span class="kopicoon logicoon">' + ARCHIEF_IC + '</span>');
-  /* De filters (1 dec): klein rechts in de kop, alle vijf; het archief opent met het filter van Lijsten, een andere keuze
-     hier verandert Lijsten niet. */
-  const fw = document.createElement('div'); fw.className = 'logfilters'; fw.setAttribute('role', 'radiogroup'); fw.setAttribute('aria-label', 'Filter');
-  const tekenFilters = () => {
+  /* De filters (2 dec): klein rechts in de kop; openen op Alles, Herhaal uit. */
+  const fw = document.createElement('div'); fw.className = 'logfilters';
+  const tekenFilters = (focus) => {
     fw.innerHTML = '';
-    for (const f of DOEN_FILTERS) {
-      const aan = logStand.filter === f, b = document.createElement('button');
-      b.type = 'button'; b.className = 'logfilter' + (aan ? ' aan' : ''); b.dataset.filter = f;
-      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); b.setAttribute('aria-label', DOEN_LANG[f]);
-      b.style.background = aan ? DOEN_KLEUR[f] : 'transparent';
-      b.innerHTML = svgIcoon(DOEN_PAD[f](aan ? '#FFFFFF' : DOEN_KLEUR[f]), aan ? '#FFFFFF' : DOEN_KLEUR[f], 20);
-      b.addEventListener('click', () => { if (logStand.filter === f) return; logStand.filter = f; logStand.max = PER; tekenFilters(); fw.querySelector('.aan').focus(); tekenLog(); });
-      fw.appendChild(b);
+    const rg = document.createElement('div'); rg.className = 'logtijd'; rg.setAttribute('role', 'radiogroup'); rg.setAttribute('aria-label', 'Gearchiveerd');
+    for (const t of LOG_TIJD) {
+      const aan = logStand.filter === t.f, b = document.createElement('button'), k = aan ? '#FFFFFF' : DOEN_KLEUR.alles;
+      b.type = 'button'; b.className = 'logfilter' + (aan ? ' aan' : ''); b.dataset.filter = t.f;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); b.setAttribute('aria-label', t.lang);
+      b.style.background = aan ? DOEN_KLEUR.alles : 'transparent';
+      b.innerHTML = svgIcoon(t.pad(k), k, 20);
+      b.addEventListener('click', () => { if (logStand.filter === t.f) return; logStand.filter = t.f; logStand.max = PER; tekenFilters('.logtijd .aan'); tekenLog(); });
+      rg.appendChild(b);
     }
+    fw.appendChild(rg);
+    const h = logStand.herhaal, hk = h ? '#FFFFFF' : DOEN_KLEUR.herhaal, hb = document.createElement('button');
+    hb.type = 'button'; hb.className = 'logfilter logherhaal'; hb.setAttribute('aria-pressed', String(h)); hb.setAttribute('aria-label', 'Alleen herhalend');
+    hb.style.background = h ? DOEN_KLEUR.herhaal : 'transparent';
+    hb.innerHTML = svgIcoon(DOEN_PAD.herhaal(hk), hk, 20);
+    hb.addEventListener('click', () => { logStand.herhaal = !logStand.herhaal; logStand.max = PER; tekenFilters('.logherhaal'); tekenLog(); });
+    fw.appendChild(hb);
+    if (focus) fw.querySelector(focus).focus();
   };
   tekenFilters();
   doel.querySelector('.wdkop').appendChild(fw);
@@ -4717,11 +4735,11 @@ function tekenLog() {
   const verz = verzameling(hm(), soort);
   /* Niets veranderd (zelfde regels, zelfde zoekterm, zelfde dag): niet opnieuw opbouwen.
      Logboekregels veranderen nooit, er komen er alleen bij of af. */
-  const sleutel = soort + '\u0001' + z + '\u0001' + datumTekst(new Date()) + '\u0001' + logStand.max + '\u0001' + logStand.filter + '\u0001' + Array.from(logStand.dicht).join() + '\u0001' + Array.from(verz.keys()).join();
+  const sleutel = soort + '\u0001' + z + '\u0001' + datumTekst(new Date()) + '\u0001' + logStand.max + '\u0001' + logStand.filter + '\u0001' + logStand.herhaal + '\u0001' + Array.from(logStand.dicht).join() + '\u0001' + Array.from(verz.keys()).join();
   if (lijstEl.dataset.sleutel === sleutel) return;
   lijstEl.dataset.sleutel = sleutel;
-  const vandaag = datumTekst(new Date());
-  const alle = opTijd(verz).filter((x) => (!z || logZoekVorm(x).indexOf(z) !== -1) && archiefInFilter(x, vandaag, logStand.filter));
+  const nu = new Date(), vandaag = datumTekst(nu), grens = archiefGrens(logStand.filter, nu);
+  const alle = opTijd(verz).filter((x) => archiefInFilter(x, grens, logStand.herhaal) && (!z || logZoekVorm(x).indexOf(z) !== -1));
   lijstEl.innerHTML = '';
   if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : c.leeg; lijstEl.appendChild(p); return; }
   const frag = document.createDocumentFragment();
@@ -6415,7 +6433,7 @@ function tekenAlleZoeken(doel, q) {
       wa.querySelector('button').addEventListener('click', () => {
         if (b !== gekozen) kiesMap(b);
         if (b !== gekozen) return;
-        const f = doen.filter; doen.filter = 'alles'; logOpenen('archief'); doen.filter = f;
+        logOpenen('archief');
         $('logZoek').value = tekst; tekenLog();
       });
       l.appendChild(wa);

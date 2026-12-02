@@ -3055,7 +3055,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.close();
   }
 
-  if (deel('5zAB Gedaan en Archief volgen het filter; archiveren alleen wat zichtbaar is (1 dec)')) {
+  if (deel('5zAB Gedaan volgt het filter, Archief telt alles; archiveren alleen wat zichtbaar is (1 dec)')) {
     const n = new Date(), vd = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
     const od = onedrive('actie;Bellen;datum=' + vd + '\nactie;Schuur\nactie;Afval;datum=' + vd + ';herhaal=week\narchief;Oud;tijd=2026-11-01T10:00\n');
     const w = await start(od); await rust(800); const d = w.document;
@@ -3068,35 +3068,69 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const gdTal = () => gdKop() && gdKop().querySelector('.waarde').textContent;
     controle('Alles: Gedaan 3, Archief 1 (de oude regel)', afTal() === '3' && gdTal() === '1', afTal() + ' ' + gdTal());
     w.eval("doen.filter = 'herhaal'; tekenDoen()"); await slaap(20);
-    controle('Herhalend: Gedaan toont de gedane kopie van de herhalende (1); Archief 0 (oude regel alleen bij Alles)', afTal() === '1' && gdTal() === '0', afTal() + ' ' + gdTal());
+    controle('Herhalend: Gedaan toont de gedane kopie van de herhalende (1); Archief telt alles (1, 2 dec)', afTal() === '1' && gdTal() === '1', afTal() + ' ' + gdTal());
     d.getElementById('gedaanNaarArchief').click(); await slaap(30); await rust(2600);
     const t = R(od.bestanden['doen.json'].tekst);
     controle('archiveren in Herhalend: alleen de kopie van Afval naar Archief; Bellen en Schuur blijven gedaan', (t.match(/^archief;Afval;/gm) || []).length === 1 && !/^archief;(Bellen|Schuur)/m.test(t) && /^actie;Bellen;/m.test(t) && /^actie;Schuur;/m.test(t), t);
-    controle('Herhalend: Archief telt nu 1', gdTal() === '1', gdTal());
+    controle('Herhalend: Archief telt nu 2', gdTal() === '2', gdTal());
     gdKop().querySelector('button').click(); await slaap(50);
     const hs = d.getElementById('archiefScherm');
-    controle('Archief-scherm in Herhalend: alleen Afval, met het filtericoon rechts in de kop', [...hs.querySelectorAll('.logrij')].map((r) => r.querySelector('.nm, .naam') ? '' : r.textContent).join('|').indexOf('Oud') === -1
-      && hs.querySelectorAll('.logrij').length === 1 && !!hs.querySelector('.wdkop .logfilter.aan') && hs.querySelector('.wdkop .logfilter.aan').dataset.filter === 'herhaal', hs.innerHTML.slice(0, 300));
-    const fl = () => [...hs.querySelectorAll('.wdkop .logfilter')];
+    controle('Archief opent op Alles, los van het filter van Lijsten (2 dec): beide regels', hs.querySelectorAll('.logrij').length === 2 && !!hs.querySelector('.wdkop .logfilter.aan') && hs.querySelector('.wdkop .logfilter.aan').dataset.filter === 'alles', hs.innerHTML.slice(0, 300));
+    const fl = () => [...hs.querySelectorAll('.wdkop .logtijd .logfilter')], hk = () => hs.querySelector('.wdkop .logherhaal');
     { const h = hs.querySelector('.loggroep .kopnaam').textContent, v = w.eval("(() => { const t = dagTekst(datumTekst(new Date()), periodeTekst(datumTekst(new Date()), datumTekst(new Date()))).lang; return t[0].toUpperCase() + t.slice(1); })()");
       controle('groepkop in Archief zoals in Lijsten ("Vandaag 1 dec"), zonder weekdag en ·', !/·/.test(h) && (h === v || /^(Gisteren|Morgen) \d+ [a-z]+$|^[A-Z][a-z] \d+ [a-z]+( '\d\d)?$/.test(h)), h); }
-    controle('de vijf filters klein rechts in de kop (1 dec), Herhalend gekozen', fl().map((b) => b.dataset.filter + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'alles,nu,later,ooit,herhaal*' && hs.querySelector('.logfilters').getAttribute('role') === 'radiogroup');
-    fl()[0].click(); await slaap(30);
-    controle('Alles kiezen: alle regels; Lijsten houdt zijn filter', hs.querySelectorAll('.logrij').length === 2 && fl()[0].getAttribute('aria-checked') === 'true' && w.eval('doen.filter') === 'herhaal');
-    fl()[3].click(); await slaap(30);
-    controle('Ooit kiezen: de oude regel zonder datum telt niet', hs.querySelectorAll('.logrij').length === 0);
+    controle('vier tijdfilters en de Herhaal-knop rechts in de kop (2 dec), Alles gekozen, Herhaal uit', fl().map((b) => b.dataset.filter + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'alles*,w,m,k'
+      && hs.querySelector('.logtijd').getAttribute('role') === 'radiogroup' && !!hk() && hk().getAttribute('aria-pressed') === 'false' && hs.querySelectorAll('.wdkop .logfilter').length === 5);
+    hk().click(); await slaap(30);
+    controle('Herhaal aan: alleen Afval; Lijsten houdt zijn filter', hs.querySelectorAll('.logrij').length === 1 && hk().getAttribute('aria-pressed') === 'true' && w.eval('doen.filter') === 'herhaal' && d.activeElement === hk());
     hs.querySelector('.terug').click(); await slaap(30);
     gdKop().querySelector('button').click(); await slaap(50);
-    controle('opnieuw openen: weer het filter van Lijsten', d.querySelector('#archiefScherm .wdkop .logfilter.aan').dataset.filter === 'herhaal' && d.getElementById('archiefScherm').querySelectorAll('.logrij').length === 1);
+    controle('opnieuw openen: weer Alles, Herhaal uit', d.querySelector('#archiefScherm .wdkop .logfilter.aan').dataset.filter === 'alles' && d.querySelector('#archiefScherm .logherhaal').getAttribute('aria-pressed') === 'false' && d.getElementById('archiefScherm').querySelectorAll('.logrij').length === 2);
     d.querySelector('#archiefScherm .terug').click(); await slaap(30);
     w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     w.eval("doen.filter = 'ooit'; tekenDoen()"); await slaap(20);
-    controle('Ooit: de oude regel (zonder datum, niet gearchiveerd) telt niet in Archief', gdTal() === '0', gdTal());
+    controle('Ooit: Archief telt alles (2)', gdTal() === '2', gdTal());
     w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     controle('Alles: Gedaan 2, Archief 2', afTal() === '2' && gdTal() === '2', afTal() + ' ' + gdTal());
     gdKop().querySelector('button').click(); await slaap(50);
     controle('Archief-scherm bij Alles: beide regels, Alles gekozen', hs.querySelectorAll('.logrij').length === 2 && hs.querySelector('.wdkop .logfilter.aan').dataset.filter === 'alles');
     hs.querySelector('.terug').click(); await slaap(30);
+    w.close();
+  }
+  if (deel('5zAM Archief: filters op wanneer gearchiveerd, en Herhaal (2 dec)')) {
+    const dg = (n) => { const x = new Date(); x.setDate(x.getDate() - n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    const od = onedrive('archief;Vandaag;tijd=' + dg(0) + 'T09:00;volledig=1\narchief;Week;tijd=' + dg(7) + 'T09:00;volledig=1;herhaal=week\narchief;Acht;tijd=' + dg(8) + 'T09:00;volledig=1\narchief;Veertig;tijd=' + dg(40) + 'T09:00;volledig=1;herhaal=maand\narchief;Oud;tijd=' + dg(120) + 'T09:00\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
+    const kop = [...d.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent));
+    controle('Archief in Lijsten telt alles, ook bij Nu', !!kop && kop.querySelector('.waarde').textContent === '5', kop && kop.textContent);
+    kop.querySelector('button').click(); await slaap(50);
+    const hs = d.getElementById('archiefScherm'), nm = () => [...hs.querySelectorAll('.logrij .nm')].map((x) => x.textContent).join(',');
+    const kies = async (f) => { hs.querySelector('.logtijd .logfilter[data-filter="' + f + '"]').click(); await slaap(30); };
+    controle('Alles: vijf regels', nm() === 'Vandaag,Week,Acht,Veertig,Oud', nm());
+    await kies('w');
+    controle('Afgelopen week: t/m dezelfde dag vorige week', nm() === 'Vandaag,Week' && d.activeElement === hs.querySelector('.logtijd .aan'), nm());
+    await kies('m');
+    controle('Afgelopen maand: zonder 40 dagen terug', nm() === 'Vandaag,Week,Acht', nm());
+    await kies('k');
+    controle('Afgelopen 3 maanden: zonder 120 dagen terug', nm() === 'Vandaag,Week,Acht,Veertig', nm());
+    hs.querySelector('.logherhaal').click(); await slaap(30);
+    controle('3 maanden + Herhaal: alleen de herhalende', nm() === 'Week,Veertig', nm());
+    await kies('w');
+    controle('week + Herhaal', nm() === 'Week' && hs.querySelector('.logherhaal').getAttribute('aria-pressed') === 'true', nm());
+    controle('een tijdfilter verandert Lijsten niet', w.eval('doen.filter') === 'nu');
+    hs.querySelector('.terug').click(); await slaap(30);
+    kop.isConnected ? kop.querySelector('button').click() : [...d.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent)).querySelector('button').click(); await slaap(50);
+    controle('opnieuw openen: Alles, Herhaal uit', hs.querySelector('.logtijd .aan').dataset.filter === 'alles' && hs.querySelector('.logherhaal').getAttribute('aria-pressed') === 'false' && nm().split(',').length === 5, nm());
+    await kies('w'); hs.querySelector('.logherhaal').click(); await slaap(30);
+    d.getElementById('logZoek').value = 'vee'; w.eval('tekenLog()'); await slaap(20);
+    controle('zoeken binnen het filter: niets gevonden', /Niets gevonden/.test(hs.querySelector('.loglijst').textContent));
+    await kies('alles');
+    controle('zoeken + Alles + Herhaal: Veertig', nm() === 'Veertig', nm());
+    const g = (s) => w.eval("archiefGrens('" + s.split('|')[0] + "', new Date(" + s.split('|')[1] + "))");
+    controle('grens: 31 mrt een maand terug = 29 feb (schrikkeljaar), 31 mei 3 maanden = 28 feb, 3 jan week = 27 dec',
+      g('m|2028, 2, 31') === '2028-02-29' && g('k|2027, 4, 31') === '2027-02-28' && g('w|2027, 0, 3') === '2026-12-27' && g('m|2027, 0, 15') === '2026-12-15' && g('alles|2027, 0, 15') === '', [g('m|2028, 2, 31'), g('k|2027, 4, 31'), g('w|2027, 0, 3')].join());
     w.close();
   }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {
