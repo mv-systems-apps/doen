@@ -3473,6 +3473,35 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('zonder datum en notitie: alleen de naam', !!l && l.children.length === 1 && !l.classList.contains('metnotitie'));
     w.close();
   }
+  if (deel('5zAY ster en ↓ achter Favorieten, Overig en de naam (2 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const oud = await maak('Oud'); const werk = await maak('Werk'); const huis = await maak('Huis');
+    w.eval("handelen([{ actie: 'zet', soort: 'map', b: '', id: '" + huis + "', veld: 'fav', oud: '', nieuw: '1' }, { actie: 'zet', soort: 'map', b: '', id: '" + werk + "', veld: 'fav', oud: '', nieuw: '2' }, { actie: 'zet', soort: 'map', b: '', id: '" + oud + "', veld: 'prio', oud: '', nieuw: 'laag' }])");
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin', fav: '1' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Zolder', prio: 'laag' } }, { actie: 'nieuw', soort: 'lijst', id: 'l3333', velden: { naam: 'Gewoon' } }, { actie: 'nieuw', soort: 'item', id: 'y0001', velden: { naam: 'Gras', lijst: 'l1111' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-mappen').click(); await slaap(40);
+    const merk = (k) => { const m = k && k.querySelector('.blokmerk'); return !m ? '-' : m.querySelector('path[d^=\"M12 3\"], polygon, [fill=\"#E0A458\"]') ? 'ster' : 'pijl'; };
+    const kopVan = (doel, t) => [...d.querySelectorAll(doel + ' .kopbalk')].find((k) => k.textContent.indexOf(t) === 0);
+    controle('Mappen: ster achter Favorieten, ↓ achter Overig, niets bij Mappen; geen iconen in de regels', merk(kopVan('#mapLijst', 'Favorieten')) === 'ster' && merk(kopVan('#mapLijst', 'Overig')) === 'pijl' && merk(kopVan('#mapLijst', 'Mappen')) === '-' && !d.querySelector('#mapLijst .maprij .blokmerk'), [merk(kopVan('#mapLijst', 'Favorieten')), merk(kopVan('#mapLijst', 'Overig')), merk(kopVan('#mapLijst', 'Mappen'))].join());
+    w.eval("mapOpenen('" + huis + "')"); await slaap(40);
+    const h2 = d.querySelector('#mapScherm .wdkop h2');
+    controle('geopende map (favoriet): de ster achter de naam, met "favoriet" voor de schermlezer; geen knop', merk(h2) === 'ster' && /, favoriet$/.test(h2.textContent) && !h2.querySelector('button'), h2.textContent);
+    controle('mapscherm: ster achter Favorieten, ↓ achter Overig', merk(kopVan('#mapScherm', 'Favorieten')) === 'ster' && merk(kopVan('#mapScherm', 'Overig')) === 'pijl' && !d.querySelector('#mapScherm .maprij .blokmerk'));
+    w.eval("lijstOpenen('l1111')"); await slaap(40);
+    controle('geopende lijst (favoriet): de ster achter de naam', merk(d.querySelector('#mapScherm .wdkop h2 .nm')) === 'ster');
+    w.eval("lijstSluiten()"); await slaap(30); w.eval("lijstOpenen('l3333')"); await slaap(40);
+    controle('gewone lijst: geen icoon achter de naam', merk(d.querySelector('#mapScherm .wdkop h2 .nm')) === '-');
+    w.eval("lijstSluiten(); mapSluiten()"); await slaap(30);
+    w.eval("mapOpenen('" + oud + "')"); await slaap(40);
+    controle('geopende map in Overig: ↓ achter de naam', merk(d.querySelector('#mapScherm .wdkop h2')) === 'pijl');
+    w.eval('mapSluiten()'); await slaap(20);
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("actieOpenen('y0001')"); await slaap(30); d.getElementById('actieLijst').click(); await slaap(30);
+    const uk = (t) => [...d.querySelectorAll('#keuze .uitklapper')].find((x) => x.textContent.indexOf(t) === 0);
+    controle('Welke lijst?: ↓ achter Overig', merk(uk('Overig')) === 'pijl');
+    w.close();
+  }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {
     const od = onedrive('actie;Kast;klaar=2026-10-01T10:00;notitie=Zolder\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');
     const w = await start(od); await rust(800); const d = w.document;

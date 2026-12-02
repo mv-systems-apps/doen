@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Fzo0yAgUmG3cVCGR9izhmBL2ZicH8XbC32jqX2Hni7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kKKpcl6C/u5tOGwJ4BcDDIctE37Tmg0kLqTXabB6wMI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -348,6 +348,8 @@
   .kopbalk .pertel{margin-left:auto;flex-shrink:0}
   .pertel.klein{vertical-align:-2px;margin-left:2px}
   .kopbalk{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 14px;background:#E2E8EF;border:1px solid var(--lijn);border-bottom:0;text-align:left;font:inherit}
+  .blokmerk{display:inline-block;margin-left:8px;vertical-align:-3px;line-height:0}
+  .blokmerk svg{display:inline-block}
   .kopbalk h2,.kopbalk h3,.kopbalk .kopnaam{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700;color:var(--accent)}
   .kopbalk .tal{flex-shrink:0;font-size:17px;font-weight:400;color:var(--grijs)}
   .kopbalk svg{flex-shrink:0}
@@ -748,7 +750,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-022</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-023</div>
   </section>
 </main>
 
@@ -4187,6 +4189,16 @@ function plusNaam(el, k, naam) {
    Zonder knop is de hele kop één knop. Met een knop erin is de
    kop een vlak dat bij een tik opent en sluit, behalve op die knop; het pijltje is dan een
    eigen knop, voor het toetsenbord en de schermlezer. */
+/* Het kenmerk achter een blokkop of een naam (2 dec): de ster bij Favorieten (of een favoriet), de ↓ bij Overig.
+   Alleen een icoon, geen knop; voor de schermlezer staat het er in woorden bij. */
+function blokMerk(el, soort) {
+  if (soort !== 'fav' && soort !== 'laag') return;
+  const s = document.createElement('span'); s.className = 'blokmerk';
+  s.innerHTML = soort === 'fav' ? STER_GEEL(true, 20) : PRIO('laag', true, 20);
+  if (el.dataset.merkVh !== undefined) { const v = document.createElement('span'); v.className = 'vh'; v.textContent = soort === 'fav' ? ', favoriet' : ', Overig'; s.appendChild(v); }
+  el.appendChild(s);
+}
+const BLOK_MERK = { Favorieten: 'fav', Overig: 'laag' };
 function klapbareKop(o) {
   const kop = document.createElement(o.knop ? 'div' : 'button');
   kop.className = o.klasse;
@@ -4194,6 +4206,7 @@ function klapbareKop(o) {
   const naam = document.createElement('span');
   if (o.naamKlasse) naam.className = o.naamKlasse;
   naam.textContent = o.titel;
+  blokMerk(naam, BLOK_MERK[o.titel]);
   const tal = document.createElement('span');
   tal.className = 'tal';
   tal.textContent = o.tal;
@@ -4557,6 +4570,7 @@ function keuzeUitklapper(titel, open, wissel, tal) {
   kb.className = 'uitklapper' + (wissel ? '' : ' vast');
   kb.innerHTML = '<span></span><span class="tal"></span>' + (wissel ? PIJL_RECHTS : '');
   kb.querySelector('span').textContent = titel;
+  blokMerk(kb.querySelector('span'), BLOK_MERK[titel]);
   kb.querySelector('.tal').textContent = tal || '';
   if (wissel) {
     kb.type = 'button';
@@ -5443,7 +5457,7 @@ function mapBlok(doel, titel, aantal, lijst, o) {
     const knop = o.knop || null;
     kop = knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(aantal), open, knop, klik: () => { mapStand.dicht[sleutel] = !mapStand.dicht[sleutel]; tekenMappen(); } })
       : klapKop(titel, String(aantal), open, () => { mapStand.dicht[sleutel] = !mapStand.dicht[sleutel]; tekenMappen(); });
-  } else { kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.textContent = titel; kop.appendChild(h); }
+  } else { kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.textContent = titel; blokMerk(h, BLOK_MERK[titel]); kop.appendChild(h); }
   blok.appendChild(kop);
   if (open) {
     const k = document.createElement('div'); k.className = 'kaart';
@@ -5551,6 +5565,7 @@ function tekenMapScherm() {
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar mappen">' + PIJL_TERUG + '</button><h2></h2>' +
     '<button class="icoonknop bewerk" type="button" aria-label="Map bewerken">' + POTLOOD + '</button></div><div class="mapinhoud"></div>';
   doel.querySelector('h2').textContent = c.naam;
+  { const h = doel.querySelector('h2'); h.dataset.merkVh = ''; blokMerk(h, favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : ''); } // achter de naam (2 dec)
   doel.querySelector('h2').insertAdjacentHTML('beforebegin', '<button class="kopicoon" type="button">' + MAP_IC(kleurVan(c)) + '</button>');
   kopKlapbaar(doel.querySelector('.wdkop'), cs);
   /* Ster en ↓ niet meer in de kop (2 dec, middag): in het bewerkvenster naast het kruisje, zoals bij acties. */
@@ -5618,6 +5633,7 @@ function tekenLijstScherm(c) {
     '<h2 class="metsub"><span class="nm"></span><span class="sub"></span></h2><button class="icoonknop bewerk" type="button" aria-label="Lijst bewerken">' + POTLOOD + '</button></div>' +
     '<div class="mapinhoud"></div>';
   doel.querySelector('h2 .nm').textContent = l.naam;
+  { const h = doel.querySelector('h2 .nm'); h.dataset.merkVh = ''; blokMerk(h, favNr(l) ? 'fav' : l.prio === 'laag' ? 'laag' : ''); } // achter de naam (2 dec)
   doel.querySelector('h2 .sub').textContent = c.naam;
   doel.querySelector('.terug').setAttribute('aria-label', 'Terug naar ' + c.naam);
   doel.querySelector('.terug').addEventListener('click', lijstSluiten);
@@ -6404,7 +6420,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
     const open = !o.sleutel || !blokDicht(o.sleutel);
     const klik = () => { blokWissel(o.sleutel); tekenMapScherm(); };
     let kop;
-    if (!o.sleutel) { kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h3'); h.className = 'kopnaam'; h.textContent = titel; const t = document.createElement('span'); t.className = 'tal'; t.textContent = String(lijsten.length); kop.append(h, t); }
+    if (!o.sleutel) { kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h3'); h.className = 'kopnaam'; h.textContent = titel; blokMerk(h, BLOK_MERK[titel]); const t = document.createElement('span'); t.className = 'tal'; t.textContent = String(lijsten.length); kop.append(h, t); }
     else kop = o.knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(lijsten.length), open, knop: o.knop, klik }) : klapKop(titel, String(lijsten.length), open, klik);
     sec.appendChild(kop);
     if (open) {
