@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-T1n7a8+WiKpkPYl46WxvWFVehVbOUCaLFBdpgKlJ44k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wIRYc21H8oEta6DW9O5YC5BxQ3r1uhc0mwceP7Hz5Hw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -723,7 +723,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-00F</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-010</div>
   </section>
 </main>
 
@@ -6695,7 +6695,7 @@ function tekenDoenFilters(open, vandaag, zoekend, actief) {
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', DOEN_LANG[k] + ', ' + n);
     const kl = aan ? '#FFFFFF' : DOEN_KLEUR[k];
-    b.style.background = aan ? DOEN_KLEUR[k] : klein ? 'transparent' : DOEN_TINT[k];
+    b.style.background = aan ? DOEN_KLEUR[k] : DOEN_TINT[k]; // 2 dec: ook klein de tint, de kleuren hebben betekenis
     b.style.color = kl;
     b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, klein ? 20 : 22) + '<span class="n">' + n + '</span>';
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });

@@ -755,5 +755,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12de. **2 dec (versie 1352952-00D):** Lijst? en Map? heten voluit Zonder lijst en Zonder map: grijs en schuin in koppen, velden en keuzes, schuin in de titelbalk; in meldingen en de CSV gewoon voluit. Bij @ vult een tik "@Huis Zonder lijst" in ("@Huis ?" werkt nog).
 12df. **2 dec (versie 1352952-00E):** Kleine filters: het aantal rechts uitgelijnd, even ver van de rechterrand als het icoon van de linkerrand (8 px).
 12dg. **2 dec (versie 1352952-00F):** Kleine filters (compact en tijdens zoeken) uitgelijnd zoals in de laptopmodus: icoon en aantal samen in het midden, 8 px ertussen (vervangt 00E).
+12dh. **2 dec (versie 1352952-010):** Kleine filters houden hun tint (de kleuren hebben betekenis), het gekozen filter in zijn kleur; zo zijn ze gelijk aan de laptopmodus, alleen lager.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
