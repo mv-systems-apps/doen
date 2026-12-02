@@ -738,5 +738,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12cn. **2 dec (versie 1352951-051, review):** Dode code weg (alleLijsten, .wkop). Een link in een notitieregel gaat bij openen opnieuw door veiligeLink (alleen https).
 12co. **2 dec (versie 1352951-052, review):** Een nieuwe notitie in het lijstscherm licht op (alleen acties deden dat). Oude opmaak van de notitieknoppen naast het label (dood sinds ze in de kop staan) weg.
 12cp. **2 dec (versie 1352951-053):** In de lijsten een week zonder haakjes ("nu 30 nov – 6 dec", "wk49 30 nov – 6 dec"), zoals het datumveld; lezen en meldingen nog met. Titelbalk: alleen als de mapnaam niet past, kort de status in (tot 45%); een tijd blijft heel. Fout: na opslaan in een andere map dan de gekozen toonde het bewerkscherm de oude waarde (geheugen keek alleen naar het record, niet naar de inhoud).
+12cq. **2 dec (versie 1352951-054):** Leesvenster: 12 px van de knoppen tot de naam, 6 px van de naam tot de regel eronder (naam en datum één blok, zoals in de lijst).
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

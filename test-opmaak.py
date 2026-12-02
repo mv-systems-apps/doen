@@ -404,6 +404,13 @@ async def main():
           const een = await zet('Vereniging Oost', 'geen OneDrive-map'), twee = await zet('Werk en vereniging met een lange naam', '06:01'), drie = await zet('Doen', 'niet aangemeld');
           $('wolkTekst').textContent = t; $('kopNaam').textContent = nm; kopTekenen(); return [een[1], een[2], een[3], twee[1], twee[0], drie[0], drie[1]].join(); }''')
         check('titelbalk: lange status kapt af als de naam niet past (naam houdt ruimte), een tijd blijft heel, korte naam: alles heel', r == 'false,true,true,true,false,true,true', r)
+        # Leesvenster (2 dec): 12 px van de knoppen tot de naam, 6 px van de naam tot de regel eronder (tekst tot tekst).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv010', velden: { naam: 'Leesding', lijst: 'lv001', datum: datumTekst(new Date()) } });
+          const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w(); veegActies(document.querySelector('#doenLijst .actierij[data-id="iv010"]')).links(); await w();
+          const x = document.querySelector('#keuze .kruis').getBoundingClientRect(), h = document.querySelector('#keuze .leesnaam'), g = document.createRange(); g.selectNodeContents(h); const hr = g.getBoundingClientRect();
+          const e = [...h.nextElementSibling.querySelectorAll('*')].find((q) => q.children.length === 0 && q.textContent.trim()), g2 = document.createRange(); g2.selectNodeContents(e); const dr = g2.getBoundingClientRect();
+          const uit = Math.round(hr.top - x.bottom) + '/' + Math.round(dr.top - hr.bottom); sluitKeuze(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
+        check('leesvenster: 12 px knoppen tot naam, 6 px naam tot datum', r == '12/6', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));

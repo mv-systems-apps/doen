@@ -526,7 +526,9 @@
   #keuze .leesplek{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--grijs);font-size:17px}
   #keuze .leesplek svg{flex-shrink:0}
   #keuze .leesplek span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  #keuze .leesnaam{margin:0;padding:2px 16px 4px;font-size:20px;line-height:1.3;color:var(--tekst);overflow-wrap:anywhere}
+  /* 12 px van de knoppen tot de naam, 6 px van de naam tot de regel eronder: naam en datum één blok, zoals in de lijst (2 dec). */
+  #keuze .leesnaam{margin:0;padding:5px 16px 0;font-size:20px;line-height:1.3;color:var(--tekst);overflow-wrap:anywhere}
+  #keuze .leesnaam + .notitievol{padding-top:4px}
   #actieOmzetten svg{width:22px;height:22px} /* zoals de drie notitieknoppen ernaast (1 dec, avond) */ /* 1 dec, avond: 56 px met het kruisje, zo hoog als de rijen */
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje (30 nov). */
   /* Vensters met velden (1 dec): 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
@@ -716,7 +718,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-053</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-054</div>
   </section>
 </main>
 
