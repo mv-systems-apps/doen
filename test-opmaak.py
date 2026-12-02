@@ -573,6 +573,31 @@ async def main():
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const p = $('actieWeg'), k = $('actieDicht');
           const res = [getComputedStyle(p).backgroundColor === getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; actieDicht(); return res.join(); }''')
         check('prullenbak: gewone achtergrond (als de andere knoppen), het icoon rood (1 dec)', r == 'true,#B4232A', r)
+        # Typen in een lange notitie (2 dec): het vak groeit mee en de regel waar je typt blijft boven het toetsenbord
+        # (lage viewport = toetsenbord open), ook onderaan gescrold en midden in de tekst. Een notitie: weinig onder het vak.
+        await pg.set_viewport_size({'width': 360, 'height': 420}); await pg.wait_for_timeout(300)
+        await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); if (bd.soort !== 'notitie') actieOmzetten(); }"); await pg.wait_for_timeout(150)
+        await pg.click('#actieNotitie'); await pg.keyboard.press('Control+A'); await pg.keyboard.press('Delete')
+        zicht = []
+        caret = """() => { const v = $('actieNotitie'), m = $('midden').getBoundingClientRect(), cs = getComputedStyle(v), d = document.createElement('div');
+          for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'paddingTop', 'paddingLeft', 'paddingRight', 'borderTopWidth', 'boxSizing']) d.style[k] = cs[k];
+          d.style.width = v.offsetWidth + 'px'; d.style.whiteSpace = 'pre-wrap'; d.style.overflowWrap = 'break-word'; d.style.position = 'absolute'; d.style.visibility = 'hidden';
+          d.textContent = v.value.slice(0, v.selectionEnd) + '|'; document.body.appendChild(d); const y = v.getBoundingClientRect().top + d.offsetHeight - parseFloat(cs.paddingBottom || 0); d.remove();
+          return Math.round(m.bottom - y); }"""
+        for i in range(14):
+            await pg.keyboard.type('regel ' + str(i)); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(40)
+            zicht.append(await pg.evaluate(caret))
+        await pg.evaluate("() => { const v = $('actieNotitie'), m = $('midden'); v.selectionStart = v.selectionEnd = v.value.indexOf('regel 9'); m.scrollTop = m.scrollHeight; }")
+        for i in range(3):
+            await pg.keyboard.type('onder ' + str(i)); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(40)
+            zicht.append(await pg.evaluate(caret))
+        await pg.evaluate("() => { const v = $('actieNotitie'); v.selectionStart = v.selectionEnd = v.value.indexOf('regel 7'); $('midden').scrollTop = 0; }")
+        for i in range(3):
+            await pg.keyboard.type('extra ' + str(i)); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(40)
+            zicht.append(await pg.evaluate(caret))
+        check('typen in een lange notitie: de regel met de cursor blijft 16 px boven de onderrand, ook onderaan gescrold en midden in de tekst', min(zicht) >= 16, zicht)
+        await pg.evaluate("() => { bd.notitie = ''; actieDicht(); }")
+        await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(300)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

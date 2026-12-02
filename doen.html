@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9yGDpPRlZmHHFAMeKrrpMnFUWSZ+dJy1PcVed8PCi3o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-88J0Rb/f9fmjUq5KPqegcF0Oc1zxByQNasyNTNNEyIk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -721,7 +721,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-003</div>
   </section>
 </main>
 
@@ -5206,6 +5206,37 @@ const REGEL_BOVEN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"
 const REGEL_ONDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16M4 9h11"></path><rect x="3.5" y="13" width="17" height="8" rx="1.5" fill="#C3CFDC"></rect><path d="M12 15v4M10 17h4"></path></svg>';
 /* De drie notitieknoppen in de kop, direct na het element na, zo groot als het kruisje (1 dec; de oude plek naast het
    label is weg, review 2 dec). */
+/* Een tekstvak dat meegroeit (2 dec): eerst de hoogte op "auto" laat de pagina even korter worden; stond je onderaan
+   gescrold, dan schoof de pagina dan omlaag en verdween de regel waar je typt achter het toetsenbord. Daarom de scrollstand
+   terugzetten, en de regel met de cursor 16 px boven de onderrand houden (ook boven het toetsenbord als dat over de pagina
+   valt). De cursorhoogte met één verborgen kopie van het vak (één meting per toetsaanslag). */
+const vakMeter = { el: null };
+function scrollOuder(el) {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+  }
+  return null;
+}
+function cursorOnder(v) {
+  const cs = getComputedStyle(v);
+  let d = vakMeter.el;
+  if (!d) { d = vakMeter.el = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word'; document.body.appendChild(d); }
+  for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'paddingTop', 'paddingLeft', 'paddingRight', 'borderTopWidth', 'borderLeftWidth', 'borderRightWidth', 'borderTopStyle', 'borderLeftStyle', 'borderRightStyle', 'boxSizing']) d.style[k] = cs[k];
+  d.style.width = v.offsetWidth + 'px';
+  d.textContent = v.value.slice(0, v.selectionEnd) + '​';
+  return v.getBoundingClientRect().top + d.offsetHeight;
+}
+function vakGroei(v) {
+  const s = scrollOuder(v), top = s ? s.scrollTop : 0;
+  v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px';
+  if (!s) return;
+  s.scrollTop = top;
+  if (document.activeElement !== v) return;
+  const vv = window.visualViewport, onder = Math.min(s.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : innerHeight) - 16;
+  const y = cursorOnder(v);
+  if (y > onder) s.scrollTop += Math.ceil(y - onder);
+}
 function notitieKnoppen(vak, na) {
   const rij = document.createElement('span'); rij.className = 'notknoppen';
   na.after(rij);
@@ -5715,7 +5746,7 @@ function mapBewerken(id) {
   linkKnop(k.querySelector('#mapLinkOpen'), linkEl);
   notitieKnoppen(notEl, k.querySelector('.kop h3, .kop h2'));
   /* Groeit mee over meerdere regels (zoals het paneel in thuis). */
-  const hoog = () => { notEl.style.height = 'auto'; notEl.style.height = notEl.scrollHeight + 4 + 'px'; };
+  const hoog = () => vakGroei(notEl);
   notEl.addEventListener('input', hoog);
   setTimeout(hoog, 0);
   for (const el of [naamEl, linkEl]) el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
@@ -7150,7 +7181,7 @@ function actieOpenen(id, b) {
   notitieKnoppen($('actieNotitie'), $('actieOmzetten'));
   $('actieOmzetten').addEventListener('click', actieOmzetten);
   const vakken = [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']];
-  const hoogte = () => { for (const [v] of vakken) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; } };
+  const hoogte = () => { for (const [v] of vakken) vakGroei(v); };
   for (const [v, veld] of vakken) {
     v.value = bd[veld];
     v.addEventListener('input', () => { if (veld === 'naam') v.value = v.value.replace(/[\r\n]+/g, ' '); bd[veld] = v.value; hoogte(); });
@@ -7307,7 +7338,7 @@ function actieBijwerken() {
       ['soort', 'soort', (x) => (x === 'notitie' ? 'notitie' : 'actie')]].concat(bd.map === (nu.b || '') ? [['lijst', 'lijst', (x) => x || '']] : []));
     for (const [id, veld] of [['actieNaam', 'naam'], ['actieNotitie', 'notitie'], ['actieLink', 'link']]) {
       const el = $(id);
-      if (el && el.value !== bd[veld]) { el.value = bd[veld]; if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; } }
+      if (el && el.value !== bd[veld]) { el.value = bd[veld]; if (el.tagName === 'TEXTAREA') vakGroei(el); }
     }
     if ($('actieLijst') && bd.map) tekenLijstVeld();
     if ($('actieKop')) tekenSoort();
