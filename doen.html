@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-UMLyGig7U7102tCff4MJE3pDzytZ7jbHabcBczMyHz8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JdI5/U4uW3gg1wSQsXQMREMFl1jNml4v0AMLOhsm8wc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -62,7 +62,6 @@
   #keuze .kop .notknop svg{width:22px;height:22px}
   .kiesveld .lijstplek{display:flex;flex-shrink:0}
   /* Compacte modus (per apparaat): geen labels bij Notitie, Link, Lijst en Map; de iconen zeggen het. */
-  body.laptop .doenfilters .filter{height:46px;flex-direction:row;gap:8px}
   .rij .schakel{margin-left:auto}
   /* scrollbar-gutter: op een laptop blijft de ruimte voor de scrollbalk vrij, zodat het beeld niet verspringt
      als de balk verschijnt (op een telefoon zweeft de balk, daar verandert niets). */
@@ -293,9 +292,9 @@
   nav button svg{width:28px;height:28px;stroke:#6B7482;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   nav button[aria-current="page"]{border-top-color:var(--accent);background:#EEF2F6}
   nav button[aria-current="page"] svg{stroke:var(--accent)}
-  /* Compacte filters (1 dec, avond): ook de tabbalk lager, 44 in plaats van 54 px, iconen 24 px. */
-  body.filtersklein nav{height:44px}
-  body.filtersklein nav button svg{width:24px;height:24px}
+  /* De tabbalk 44 px, iconen 24 px (1 dec als Compacte filters; 2 dec de enige stand). */
+  nav{height:44px}
+  nav button svg{width:24px;height:24px}
   /* ---------- invoerbalk, filters en lijsten ---------- */
   /* Kruisje om een zoekvak leeg te maken; alleen als er iets in staat. */
   .wis{width:44px;flex-shrink:0;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
@@ -313,7 +312,6 @@
   .invoerbalk .plusknop{width:48px}
   /* Tijdens het typen staan de treffers bovenaan, onder de filters, ook als het er weinig zijn (28 nov; eerder
      onderaan boven het vak, maar op de telefoon schoof het vak dan over de treffers). De filters blijven staan. */
-  body.typen #filters{position:sticky;top:0;z-index:2;background:var(--achter);margin-top:-14px;padding-top:14px}
   .invoerbalk{position:relative;display:flex;align-items:stretch;height:60px;background:#FFFFFF;border:2px solid var(--accent);box-shadow:0 4px 14px rgba(51,78,104,.14)}
   .invoerbalk input{flex:1;min-width:0;border:0;outline:none;padding:0 12px;font-size:20px;color:var(--tekst);background:transparent}
   .terugknop{background:#F3F5F8}
@@ -324,21 +322,16 @@
   /* Filterrijen (Doen): boven het icoon of de naam, eronder het aantal. */
   /* Onder de filters dezelfde 12px als tussen de blokken (het scherm zelf heeft 16px). */
   .doenfilters{margin-bottom:-4px}
-  .doenfilters .filter{height:58px;flex-direction:column;gap:2px;line-height:1.1}
-  #filters .filter{height:58px;flex-direction:column;gap:2px;line-height:1.1}
+  /* Eén versie van de filterknoppen (2 dec; was gewoon, laptop en compact): vijf gelijke vakken van 40 px, zo hoog als
+     de koppen; icoon (20 px) en aantal (17 px) samen in het midden, 8 px ertussen; ook tijdens zoeken. */
+  .filter{flex:1 1 0;min-width:0;height:40px;border:0;font-size:17px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:0 4px}
+  .filter svg{flex-shrink:0}
   .filter .n{font-weight:400}
-  .filter{flex:1;height:46px;border:0;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
-  /* Tijdens zoeken (1 dec, avond): klein, over de hele breedte verdeeld, icoon met aantal (zoals Archief). */
-  /* Vijf gelijke vakken (1 dec, avond: de breedte volgde het aantal); icoon en aantal samen in het midden, 8 px ertussen,
-     zoals in de laptopmodus (2 dec). */
-  #doenFilters.mini .filter{flex:1 1 0;min-width:0;height:36px;flex-direction:row;justify-content:center;gap:8px;padding:0 4px;font-size:16px;border-radius:var(--r)}
-  #doenFilters.mini .filter svg{flex-shrink:0}
-  /* Compacte filters (1 dec, avond): ook de koppen lager, 41 in plaats van 49 px (knoppen 32 px); overal, ook Instellingen. */
-  body.filtersklein :is(#midden,#deel) .kopbalk{min-height:40px;padding-top:4px;padding-bottom:4px}
-  body.filtersklein :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.klappijl,.volgorde){height:32px}
-  body.filtersklein :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.volgorde){width:32px}
-  body.filtersklein :is(#midden,#deel) .kopbalk .lijstnaam{min-height:32px}
-  body.filtersklein .naaraankopen .rij{min-height:40px;padding-top:4px;padding-bottom:4px} /* de regel Archief in Lijsten, zo hoog als de koppen (review 2 dec) */
+  /* De koppen 41 px (knoppen 32 px), overal (1 dec als Compacte filters; 2 dec de enige stand). */
+  :is(#midden,#deel) .kopbalk{min-height:40px;padding-top:4px;padding-bottom:4px}
+  :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.klappijl,.volgorde){height:32px}
+  :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.volgorde){width:32px}
+  :is(#midden,#deel) .kopbalk .lijstnaam{min-height:32px}
   /* Kopbalk boven een lijst: lichtgrijsblauw, titel in het accent, rechts het aantal (en
      eventueel een pijltje om in te klappen). Elke lijst in de app ziet er zo uit. */
   /* Per telefoon (niet in doen.json): een klein grijs telefoontje, rechts in de kop of achter het label. */
@@ -508,7 +501,7 @@
   .item div.tekst,.actierij div.tekst{cursor:pointer}
   .item .tekstknop,.actierij .tekstknop{display:flex;flex-direction:column;width:100%;min-width:0;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
   /* Zelfde maat als de koppen erboven: 46 px hoog, pijl rechts op dezelfde plek. */
-  .naaraankopen .rij{background:#E2E8EF;min-height:46px;padding:6px 14px;gap:8px}
+  .naaraankopen .rij{background:#E2E8EF;min-height:40px;padding:4px 14px;gap:8px} /* zo hoog als de koppen (review 2 dec; 2 dec altijd) */
   .naaraankopen .rij svg{stroke:#334E68}
   .naaraankopen .waarde{font-size:17px;color:var(--grijs)}
   .naaraankopen .label{color:var(--accent);font-weight:700}
@@ -683,7 +676,6 @@
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="laptopLabel">Laptopmodus</span><button class="schakel" id="swLaptop" type="button" role="switch" aria-labelledby="laptopLabel"></button></div>
-        <div class="rij"><span class="label" id="filtersKleinLabel">Compacte filters</span><button class="schakel" id="swFiltersKlein" type="button" role="switch" aria-labelledby="filtersKleinLabel"></button></div>
         <div class="rij"><span class="label" id="compactLabel">Knoppen zonder bijschrift</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
       </div>
     </div>
@@ -723,7 +715,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-013</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-014</div>
   </section>
 </main>
 
@@ -2752,7 +2744,6 @@ const KEUZES = {
   /* Compacte modus (1 dec, opnieuw; per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
   compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
   /* Compacte filters (1 dec, avond; per apparaat): de filters in Lijsten altijd klein, zoals tijdens zoeken. */
-  filtersKlein: { lees: (v) => { filtersKlein = v === '1'; }, waarde: () => (filtersKlein ? '1' : ''), leeg: () => { filtersKlein = false; } },
   openMet: { lees: (v) => { openMet = v === '-' || (isTekst(v) && ID_PATROON.test(v)) ? v : ''; }, waarde: () => openMet, leeg: () => { openMet = ''; } },
   /* Welke blokken in Doen dicht staan (per apparaat; stap 8). Gedaan staat standaard dicht. */
   /* De actieve lijst bestaat niet meer (1 dec): een oude keuze wordt weggelaten. */
@@ -2770,7 +2761,7 @@ const LOKAAL_HER_NAAM = { nooit: 'Nooit', w: 'Elke week', '2w': 'Elke 2 weken', 
 const LOKAAL_BEWAAR = [1, 3, 6, 12];
 function backupTalZetten(n) { if (backupTal.n === n) return; backupTal.n = n; keuzeBewaren('backupTal'); if ($('backupAantal')) $('backupAantal').textContent = n; }
 function keuzeBewaren(k) { return bewaar(k, KEUZES[k].waarde()); }
-async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); kvDel('alleenSter'); } // alleenSter: de ster-keuze van vóór 2 dec
+async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); kvDel('alleenSter'); kvDel('filtersKlein'); } // alleenSter en filtersKlein: keuzes van vóór 2 dec
 /* Keuzes wissen (op de telefoon en in het geheugen); alleenPerAppMap: alleen wat bij de map hoort. */
 async function keuzesWissen(alleenPerAppMap) {
   for (const k of Object.keys(KEUZES)) {
@@ -3064,7 +3055,6 @@ const modellen = new Map(); // b → model van een mapbestand
 let gekozen = '';          // de gekozen map (stap 7); een ronde behandelt die altijd
 let acties = [];           // actieLijst van de gekozen map (en Zonder map), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
-let filtersKlein = false;    // compacte filters (1 dec, avond, per apparaat): de filters in Lijsten klein, zoals bij zoeken
 let compact = false;         // compacte modus (1 dec, per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (1 dec, per apparaat): op datum in plaats van A–Z
 let zoekPrio = '';          // zoekmenu (2 dec, per apparaat; was de ster): Lijsten toont alleen wat belangrijk (hoog) of onbelangrijk (laag) is
@@ -6732,12 +6722,10 @@ function tekenDoen() {
   if (!blokken.length && !gedaan.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : zoekPrio ? 'Niets ' + PRIO_NAAM[zoekPrio] + 's' : 'Geen acties of notities'; doel.appendChild(p); }
   if (!z) logRij(doel, 'archief');
 }
-/* De filterknoppen: naam, en op de tweede regel het aantal (te laat telt mee). */
+/* De filterknoppen: icoon en aantal (te laat telt mee). */
 function tekenDoenFilters(open, vandaag, zoekend, actief) {
   const f = $('doenFilters');
   f.innerHTML = '';
-  const klein = zoekend || filtersKlein; // klein: tijdens zoeken, of altijd met Compacte filters
-  f.classList.toggle('mini', klein);
   for (const k of DOEN_FILTERS) {
     const n = open.filter((a) => inDoenFilter(a.datum, k, vandaag, a.herhaal)).length;
     const aan = actief === k;
@@ -6748,7 +6736,7 @@ function tekenDoenFilters(open, vandaag, zoekend, actief) {
     const kl = aan ? '#FFFFFF' : DOEN_KLEUR[k];
     b.style.background = aan ? DOEN_KLEUR[k] : DOEN_TINT[k]; // 2 dec: ook klein de tint, de kleuren hebben betekenis
     b.style.color = kl;
-    b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, klein ? 20 : 22) + '<span class="n">' + n + '</span>';
+    b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 20) + '<span class="n">' + n + '</span>';
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('click', () => {
@@ -7629,10 +7617,7 @@ function laptopToepassen() {
   $('swLaptop').setAttribute('aria-checked', String(laptop));
   document.body.classList.toggle('compact', compact);
   $('swCompact').setAttribute('aria-checked', String(compact));
-  $('swFiltersKlein').setAttribute('aria-checked', String(filtersKlein));
-  document.body.classList.toggle('filtersklein', filtersKlein);
 }
-$('swFiltersKlein').addEventListener('click', () => { filtersKlein = !filtersKlein; keuzeBewaren('filtersKlein'); laptopToepassen(); });
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); laptopToepassen(); });
 $('swLaptop').addEventListener('click', () => { laptop = !laptop; keuzeBewaren('laptop'); laptopToepassen(); });
 function openMetToepassen() {

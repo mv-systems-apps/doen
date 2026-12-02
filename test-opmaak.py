@@ -269,10 +269,10 @@ async def main():
         check('omzetten naar actie: Wanneer staat in beeld', r == 'true,true', r)
         # Instellingen (1 dec, avond): alle rijen 56 px; met Compacte filters ook hier de koppen 41 px; synchroniseren 12 px rondom.
         r = await pg.evaluate('''async () => { toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 60)); const hs = [...document.querySelectorAll('#scherm-instellingen .rij')].filter((x) => x.offsetParent).map((x) => Math.round(x.getBoundingClientRect().height));
-          const st = getComputedStyle($('syncToestand')).paddingTop; filtersKlein = true; laptopToepassen(); await new Promise((x) => setTimeout(x, 60)); const k = Math.max(...[...document.querySelectorAll('#scherm-instellingen .kopbalk')].map((x) => Math.round(x.getBoundingClientRect().height))); filtersKlein = false; laptopToepassen(); toonScherm('doen');
+          const st = getComputedStyle($('syncToestand')).paddingTop; await new Promise((x) => setTimeout(x, 60)); const k = Math.max(...[...document.querySelectorAll('#scherm-instellingen .kopbalk')].map((x) => Math.round(x.getBoundingClientRect().height))); toonScherm('doen');
           const twee = hs.filter((x) => x !== 56); return (twee.length ? 'anders:' + twee.join('/') : 'alle56') + ',' + k + ',' + st; }''')
-        check('Instellingen: rijen 56 px (behalve twee regels tekst), koppen 41 px met Compacte filters, synchroniseren 12 px', r.startswith('alle56') or all(int(x) > 56 for x in r.split(',')[0][7:].split('/')), r)
-        check('Instellingen: koppen 41 px met Compacte filters, synchroniseren 12 px', r.endswith(',41,12px') or r.endswith(',40,12px'), r)
+        check('Instellingen: rijen 56 px (behalve twee regels tekst), koppen 41 px, synchroniseren 12 px', r.startswith('alle56') or all(int(x) > 56 for x in r.split(',')[0][7:].split('/')), r)
+        check('Instellingen: koppen 41 px, synchroniseren 12 px', r.endswith(',41,12px') or r.endswith(',40,12px'), r)
         # Volgorde-knop aan (29 nov): witte rondjes op het accent (Lijsten en Mappen).
         r = await pg.evaluate('''async () => {
           handelen([{ actie: 'nieuw', soort: 'map', id: 'cv001', velden: { naam: 'Vereniging' } }]);
@@ -321,7 +321,7 @@ async def main():
           const mid = [...document.querySelectorAll('#doenFilters .filter')].every((b) => { const ic = b.querySelector('svg').getBoundingClientRect(), r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b.querySelector('.n')); const t = g.getBoundingClientRect(); return Math.abs((ic.left - r.left) - (r.right - t.right)) <= 1 && Math.round(t.left - ic.right) === 8; });
           const uit = [gelijk, mid, Math.round(k[0].left - l.left), Math.round(l.right - k[4].right), Math.round(k[0].height), Math.round(l.top - f.bottom), Math.round(ml.height), ls.scrollWidth > ls.clientWidth, Math.round(h.right - so.right) <= 8, Math.round(so.left - wo.right) <= 4].join(',');
           v.value = ''; gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
-        check('zoeken: filters vijf gelijke vakken (icoon en aantal samen in het midden, 8 px ertussen, zoals laptop; 2 dec), 36 px over de hele breedte, 12 px eronder; lijstnaam afgekapt op één regel; wolk en sorteerknop rechts', r == 'true,true,0,0,36,12,22,true,true,true', r)
+        check('zoeken: filters vijf gelijke vakken (icoon en aantal samen in het midden, 8 px ertussen, zoals laptop; 2 dec), 40 px over de hele breedte, 12 px eronder; lijstnaam afgekapt op één regel; wolk en sorteerknop rechts', r == 'true,true,0,0,40,12,22,true,true,true', r)
         # Standaard tonen (1 dec, avond): elke naam past in zijn knop, ook op 360 px.
         r = await pg.evaluate('''async () => { toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 80));
           const u = [...document.querySelectorAll('#doenStandaard button')].filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent.trim()); toonScherm('doen'); return u.join() || 'ok'; }''')
@@ -329,16 +329,16 @@ async def main():
         # Compacte filters (1 dec, avond): de koppen in Lijsten 41 px (knoppen 32), anders 49.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
           const h = () => [...document.querySelectorAll('#doenLijst .kopbalk.klapbaar')].map((k) => Math.round(k.getBoundingClientRect().height)).reduce((m, x) => Math.min(m, x), 999); // de laagste: een lange naam mag twee regels
-          const gewoon = h(); filtersKlein = true; laptopToepassen(); tekenDoen(); await w(); const klein = h(); filtersKlein = false; laptopToepassen(); gekozen = oud; afgeleid(); tekenDoen(); return gewoon + '|' + klein; }''')
-        check('Compacte filters: lijstkoppen 41 px, anders 49 px', r == '49|41', r)
+          const gewoon = h(); tekenDoen(); await w(); const klein = h(); gekozen = oud; afgeleid(); tekenDoen(); return gewoon + '|' + klein; }''')
+        check('lijstkoppen altijd 41 px (2 dec: geen Compacte filters meer)', r == '41|41', r)
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); toonScherm('doen'); tekenDoen(); await w(); const h = () => { const e = document.querySelector('#doenLijst .naaraankopen .rij'); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
-          const a = h(); filtersKlein = true; laptopToepassen(); tekenDoen(); await w(); const b = h(); filtersKlein = false; laptopToepassen(); tekenDoen(); return a + '|' + b; }''')
-        check('regel Archief in Lijsten: 46 px, met Compacte filters zo laag als de koppen (40)', r == '46|40', r)
+          const a = h(); tekenDoen(); await w(); const b = h(); tekenDoen(); return a + '|' + b; }''')
+        check('regel Archief in Lijsten: zo laag als de koppen (40)', r == '40|40', r)
         # Ook in Mappen (met de volgordeknop) en het mapscherm lager; Instellingen niet (1 dec, avond).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const max = () => Math.max(...[...document.querySelectorAll('.kopbalk')].filter((k) => k.offsetParent).map((k) => Math.round(k.getBoundingClientRect().height)));
-          filtersKlein = true; laptopToepassen(); toonScherm('mappen'); await w(); const m = max(); mapOpenen('cv001'); await w(); const ms = max(); mapSluiten(); toonScherm('instellingen'); await w(); const i = max();
-          filtersKlein = false; laptopToepassen(); toonScherm('doen'); return [m, ms, i].join(); }''')
-        check('Compacte filters: ook de koppen in Mappen, het mapscherm en (1 dec, avond) Instellingen hooguit 41 px', r in ('41,40,40', '40,40,40', '41,40,41', '40,40,41'), r)
+          toonScherm('mappen'); await w(); const m = max(); mapOpenen('cv001'); await w(); const ms = max(); mapSluiten(); toonScherm('instellingen'); await w(); const i = max();
+          toonScherm('doen'); return [m, ms, i].join(); }''')
+        check('ook de koppen in Mappen, het mapscherm en (1 dec, avond) Instellingen hooguit 41 px', r in ('41,40,40', '40,40,40', '41,40,41', '40,40,41'), r)
         # Mappen (1 dec, avond): het mapicoon op de plek van het lijsticoon in het mapscherm, 12 px tot de naam.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const meet = (sel) => { const r = [...document.querySelectorAll(sel)].find((x) => x.offsetParent && x.querySelector('svg') && x.querySelector('.nm')); const ic = r.querySelector('svg').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(r.querySelector('.nm')); return [Math.round(ic.left), Math.round(g.getBoundingClientRect().left - ic.right)]; };
           toonScherm('mappen'); await w(); const m = meet('#mapLijst .maprij'); const kn = document.querySelector('#mapLijst .mapknop').getBoundingClientRect();
@@ -373,8 +373,8 @@ async def main():
         # Vensters onderin (1 dec, avond): de kop 56 px, zo hoog als de rijen; met Compacte filters de tabbalk 44 px.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); toonScherm('doen'); lijstWisselen({ id: 'iv001', b: 'cv001' }); await w();
           const k = Math.round(document.querySelector('#keuze .kop').getBoundingClientRect().height), o = Math.round(document.querySelector('#keuze .opties .optie').getBoundingClientRect().height); sluitKeuze();
-          const n1 = Math.round(document.querySelector('nav').getBoundingClientRect().height); filtersKlein = true; laptopToepassen(); await w(); const n2 = Math.round(document.querySelector('nav').getBoundingClientRect().height); filtersKlein = false; laptopToepassen(); return [k, o, n1, n2].join(); }''')
-        check('vensters onderin: kop 56 px zoals de rijen; tabbalk 54 px, met Compacte filters 44 px', r == '56,56,54,44', r)
+          const n1 = Math.round(document.querySelector('nav').getBoundingClientRect().height); await w(); const n2 = Math.round(document.querySelector('nav').getBoundingClientRect().height); return [k, o, n1, n2].join(); }''')
+        check('vensters onderin: kop 56 px zoals de rijen; tabbalk 44 px (2 dec: altijd)', r == '56,56,44,44', r)
         # Vensters onderin (1 dec, avond): knoppen bovenaan bij een lange titel, de eerste regel midden ernaast; vraag 12 px
         # tussen kop en knoppen, 16 px eronder; het wisselicoon in het bewerkscherm 22 px.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001');
@@ -440,7 +440,7 @@ async def main():
         r = await pg.evaluate('''() => { const k = $('gedaanNaarArchief'); if (!k) return 'geen knop'; const r = k.getBoundingClientRect(), c = getComputedStyle(k);
           const a = $('allesKlappen'); const ca = a ? getComputedStyle(a).backgroundColor : c.backgroundColor;
           return Math.round(r.width) + 'x' + Math.round(r.height) + '|' + (c.backgroundColor === ca && c.backgroundColor !== 'rgba(0, 0, 0, 0)') + '|' + k.querySelector('svg').getAttribute('stroke'); }''')
-        check('Gedaan naar Archief: 36x36 knop als de inklapknop, archiefknop leisteen', r == '36x36|true|#334E68', r)
+        check('Gedaan naar Archief: 32x32 knop als de inklapknop (koppen altijd compact, 2 dec), archiefknop leisteen', r == '32x32|true|#334E68', r)
         # Koppen (30 nov, zoals thuis 1352909-00C): pijl tot icoon hooguit 8 px; een lange naam houdt de kop 60 px hoog;
         # open via icoon en naam, ook na opnieuw tekenen.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
@@ -483,7 +483,7 @@ async def main():
           $('swLaptop').click(); await wacht(); tekenDoen(); await wacht();
           const terug = [getComputedStyle(nav).display !== 'none', Math.round(document.querySelector('#doenFilters .filter').getBoundingClientRect().height)];
           return [tel, lap.join(), terug.join()].join('|'); }''')
-        check('tabbalk 54 px; laptopmodus: geen tabbalk, filters 46 px met het aantal ernaast; uit: terug', r == '54|none,46,true|true,58', r)
+        check('tabbalk 44 px; laptopmodus: geen tabbalk; de filters overal 40 px met het aantal ernaast (2 dec: één versie)', r == '44|none,40,true|true,40', r)
         # De kop onder de titelbalk staat vast (30 nov avond: hij schoof 14 px mee); geen label "Naam" in het bewerkscherm.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), m = $('midden'), h = document.querySelector('header');
           toonScherm('doen'); actieOpenen('ac1'); await wacht();

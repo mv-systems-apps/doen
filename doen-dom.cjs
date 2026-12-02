@@ -2657,9 +2657,9 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const zr = () => [...d.querySelectorAll('#doenLijst [data-blok="zoek"] .actierij')].map((r) => r.querySelector('.nm').textContent + ':' + ((r.querySelector('.lijstlabel') || {}).textContent || '')).join('|');
     controle('zoeken: één blok zonder kop, geen lijstkoppen en geen blok Vastgezet', !!d.querySelector('#doenLijst [data-blok="zoek"]') && !d.querySelector('#doenLijst [data-blok="zoek"] .kopbalk') && !d.querySelector('#doenLijst .lijstkop') && !d.querySelector('[data-blok="vast"]'), [...d.querySelectorAll('#doenLijst [data-blok]')].map((x) => x.dataset.blok).join());
     controle('zoeken: vastgezet eerst, daarna op naam; in elke regel de lijst', /^(Begroting|Offerte|Los vast|Maten):/.test(zr()) && zr().indexOf('Ooievaar:Nu meteen') > zr().indexOf('Offerte:') && zr().indexOf('Offerte nakijken:Ooit') !== -1, zr());
-    controle('zoeken: de filters klein (mini), met aantallen', d.getElementById('doenFilters').classList.contains('mini') && [...d.querySelectorAll('#doenFilters .filter .n')].length === 5);
+    controle('zoeken: dezelfde filterknoppen (2 dec: één versie), met aantallen', !d.getElementById('doenFilters').classList.contains('mini') && [...d.querySelectorAll('#doenFilters .filter .n')].length === 5);
     zv.value = ''; zv.dispatchEvent(new w.Event('input')); await slaap(40);
-    controle('niet zoeken: weer de gewone filters en lijstkoppen, geen lijst in een gewone regel', !d.getElementById('doenFilters').classList.contains('mini') && !!d.querySelector('#doenLijst .lijstkop') && !d.querySelector('#doenLijst [data-blok="lijst:l1111"] .actierij[data-id="z1111"] .lijstlabel'));
+    controle('niet zoeken: weer lijstkoppen, geen lijst in een gewone regel', !!d.querySelector('#doenLijst .lijstkop') && !d.querySelector('#doenLijst [data-blok="lijst:l1111"] .actierij[data-id="z1111"] .lijstlabel'));
     w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'v1111', veld: 'vast', oud: '1', nieuw: '' }], '" + b + "'))"); await slaap(30);
     controle('punaise eraf: weer onder zijn lijst, zonder lijstlabel', !!d.querySelector('#doenLijst [data-blok="lijst:l1111"] .actierij[data-id="v1111"]') && !d.querySelector('#doenLijst .actierij[data-id="v1111"] .lijstlabel'));
   }
@@ -2787,15 +2787,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('instellingen: Volgende week vanaf staat boven Laptopmodus (1 dec)', !!(d.getElementById('volgendeWeek').compareDocumentPosition(d.getElementById('swLaptop')) & 4));
     d.getElementById('swCompact').click(); await slaap(20);
     controle('compact uit: weg van de body, bewaard', !d.body.classList.contains('compact') && (await w.eval("kvGet('compact')")) === '');
-    controle('instellingen: Compacte filters boven Knoppen zonder bijschrift (1 dec, avond)', d.getElementById('filtersKleinLabel').textContent === 'Compacte filters' && d.getElementById('compactLabel').textContent === 'Knoppen zonder bijschrift' && !!(d.getElementById('swFiltersKlein').compareDocumentPosition(d.getElementById('swCompact')) & 4) && d.getElementById('swFiltersKlein').getAttribute('aria-checked') === 'false');
+    controle('instellingen (2 dec): geen schakelaar Compacte filters meer; de filters altijd 40 px, icoon en aantal naast elkaar, gekozen in zijn kleur, de rest in zijn tint', !d.getElementById('swFiltersKlein') && d.getElementById('compactLabel').textContent === 'Knoppen zonder bijschrift');
     w.eval("toonScherm('doen')"); await slaap(20);
-    const fk = d.getElementById('doenFilters');
-    controle('Compacte filters uit: gewone filters', !fk.classList.contains('mini'));
-    w.eval("toonScherm('instellingen')"); await slaap(20); d.getElementById('swFiltersKlein').click(); await slaap(20); w.eval("toonScherm('doen')"); await slaap(20);
-    const aan = [...fk.querySelectorAll('.filter')].find((b) => b.getAttribute('aria-pressed') === 'true');
-    controle('Compacte filters aan: klein, ook zonder zoeken; het gekozen filter in zijn kleur, de rest in zijn tint (2 dec); bewaard', fk.classList.contains('mini') && d.getElementById('swFiltersKlein').getAttribute('aria-checked') === 'true' && !!aan && /rgb|#/.test(aan.style.background)
-      && [...fk.querySelectorAll('.filter')].filter((b) => b !== aan).every((b) => /rgb|#/.test(b.style.background) && b.style.background !== aan.style.background) && (await w.eval("kvGet('filtersKlein')")) === '1', fk.className + ' ' + [...fk.querySelectorAll('.filter')].map((b) => b.getAttribute('aria-pressed') + ':' + b.style.background).join() + ' ' + w.eval('gekoppeld + doen.filter'));
-    w.eval("toonScherm('instellingen')"); await slaap(20); d.getElementById('swFiltersKlein').click(); await slaap(20);
+    { const fk = d.getElementById('doenFilters'), aan = [...fk.querySelectorAll('.filter')].find((b) => b.getAttribute('aria-pressed') === 'true');
+      controle('filters: het gekozen in zijn kleur, de rest in zijn tint', !!aan && [...fk.querySelectorAll('.filter')].filter((b) => b !== aan).every((b) => /rgb|#/.test(b.style.background) && b.style.background !== aan.style.background) && [...fk.querySelectorAll('.filter svg')].every((s) => s.getAttribute('width') === '20')); }
     w.eval("actieOpenen(acties[0].id); tekenLijstVeld()"); await slaap(30);
     const iconen = () => [!!d.getElementById('actieNotitie').closest('.metic').querySelector('.vakic svg'), d.getElementById('actieNotitie').placeholder, !!d.getElementById('actieLink').closest('.metic').querySelector('.vakic svg'),
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
