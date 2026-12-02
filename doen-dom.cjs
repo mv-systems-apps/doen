@@ -1223,13 +1223,16 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     [...dP.querySelectorAll('#doenFilters .filter')][0].click(); await slaap(20);
     wP.eval("actieOpenen(" + JSON.stringify(id('APK')) + ")"); await slaap(30);
     const kop = dP.querySelector('#actieScherm .wdkop');
-        const pk = () => kop.querySelector('.merk-prio'), prio = () => wP.eval("model.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
-    controle('bewerkscherm: punaise en één prioriteitsknop voor het kruisje (2 dec: past op 360 px), gewoon', !!kop.querySelector('.merk-vast') && pk().nextElementSibling.id === 'actieDicht' && !kop.querySelector('.merk-hoog') && pk().getAttribute('aria-label') === 'Prioriteit: gewoon, wisselen');
-    pk().click(); await slaap(30); const p1 = prio(); pk().click(); await slaap(30); const p2 = prio(); pk().click(); await slaap(30); const p3 = prio();
-    controle('prioriteitsknop gaat rond: belangrijk, onbelangrijk, gewoon; meteen (zonder Opslaan)', [p1, p2, p3].join() === 'hoog,laag,' && !wP.eval('bdGewijzigd()'), [p1, p2, p3].join());
-    pk().click(); await slaap(30);
-    controle('belangrijk: rood uitroepteken op de knop', pk().getAttribute('aria-label') === 'Prioriteit: belangrijk, wisselen' && !!pk().querySelector('svg[stroke="#C62828"]'));
-    dP.getElementById('actieDicht').click(); await slaap(30);
+        const prio = () => wP.eval("model.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
+    controle('bewerkscherm (2 dec, middag): geen punaise en prioriteit; links van het kruisje de leesknop (oog)', !kop.querySelector('.merkknop') && dP.getElementById('actieLees').nextElementSibling.id === 'actieDicht' && dP.getElementById('actieLees').getAttribute('aria-label') === 'Lezen');
+    const an = dP.getElementById('actieNaam'); an.value = 'APK keuring'; an.dispatchEvent(new wP.Event('input'));
+    dP.getElementById('actieLees').click(); await slaap(30);
+    controle('leesknop met een wijziging: eerst de vraag', !dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && /Wijzigingen opslaan\?/.test(dP.getElementById('keuze').getAttribute('aria-label')));
+    [...dP.querySelectorAll('#keuze .knop')].find((b) => /Niet opslaan|Weggooien|Nee/.test(b.textContent)).click(); await slaap(40);
+    controle('niet opslaan: het bewerkscherm dicht, het leesvenster van APK open, naam ongewijzigd', dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && dP.querySelector('#keuze .leesnaam').textContent === 'APK');
+    dP.querySelector('#keuze .merk-hoog').click(); await slaap(30);
+    controle('belangrijk via het leesvenster: meteen', prio() === 'hoog' && dP.querySelector('#keuze .merk-hoog svg path').getAttribute('fill') === '#C62828');
+    dP.querySelector('#keuze .kruis').click(); await slaap(30);
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'prio', 'hoog')"); await slaap(30);
     controle('Vastgezet: belangrijk eerst; schermlezer hoort "vastgezet, belangrijk"', namen().split(',').slice(0, 2).join() === 'Zomaar,Kerstkaarten' && /, vastgezet, belangrijk/.test(dP.querySelector('.actierij[data-id="' + id('Zomaar') + '"] .tekstknop').textContent), namen());
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'prio', 'hoog')"); await slaap(30);
@@ -2798,10 +2801,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, de drie notitieknoppen, punaise, prioriteit, kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Regel bovenaan,Regel onderaan,Vastzetten,Prioriteit: gewoon, wisselen,actieDicht'
+    controle('kop: wisselknop, de drie notitieknoppen, lezen, kruisje (2 dec, middag); de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Regel bovenaan,Regel onderaan,actieLees,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
-    controle('wisselknop bij een actie: het blaadje (waar hij heen gaat), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && om.querySelector('path[d="M14.5 2.5v4h4"]') !== null
+    controle('wisselknop bij een actie: het blaadje (waar hij heen gaat; 2 dec, middag zonder vouwlijn), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && om.querySelector('path[d="M5 3h10l4 4v14H5z"]') !== null && om.querySelector('path[d="M14.5 2.5v4h4"]') === null
       && !d.querySelector('#balk-actie #actieOmzetten') && [...d.querySelectorAll('#balk-actie .bewerkknoppen > *')].map((b) => b.id).join() === 'actieWeg,actieOpslaan');
     [...d.querySelectorAll('#wanneerSoort button')][0].click(); await slaap(20);
     const bl = d.getElementById('wanneerBlader');
@@ -3398,9 +3401,13 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     d.querySelector('#mapLos .zoekrij[data-id="' + zid + '"] .tekstknop').click(); await slaap(40);
     controle('tik in Lijst? (Huis is niet de gekozen map): het bewerkscherm met Afvoer, map Huis; de gekozen map blijft (1 dec)', kozen !== huis && !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Afvoer'
       && w.eval('bd.map') === huis && w.eval('gekozen') === kozen && d.getElementById('scherm-doen').hidden, kozen + ' ' + w.eval('bd.map'));
-    controle('bewerkscherm van een andere map: punaise en prioriteit erbij', !!d.querySelector('#actieScherm .merk-vast') && !!d.querySelector('#actieScherm .merk-prio'));
-    d.querySelector('#actieScherm .merk-prio').click(); await slaap(30);
+    controle('bewerkscherm van een andere map: de leesknop, geen punaise en prioriteit (2 dec)', !!d.getElementById('actieLees') && !d.querySelector('#actieScherm .merkknop'));
+    d.getElementById('actieLees').click(); await slaap(40);
+    controle('leesknop: het leesvenster van Afvoer (Huis), met punaise, ! en ↓', !!d.getElementById('keuze') && d.querySelector('#keuze .leesnaam').textContent === 'Afvoer' && !!d.querySelector('#keuze .merk-hoog') && d.getElementById('actieScherm').hidden, [!!d.getElementById('keuze'), d.getElementById('keuze') && d.getElementById('keuze').innerHTML.slice(0, 300), d.getElementById('actieScherm').hidden].join(' | '));
+    d.querySelector('#keuze .merk-hoog').click(); await slaap(30);
     controle('belangrijk in een andere map: meteen in het bestand van Huis', w.eval("modelVan('" + huis + "').items.get('" + zid + "').prio") === 'hoog');
+    d.querySelector('#keuze .kruis').click(); await slaap(30);
+    d.querySelector('#mapLos .zoekrij[data-id="' + zid + '"] .tekstknop').click(); await slaap(40);
     const an = d.getElementById('actieNaam'); an.value = 'Lamp vervangen'; an.dispatchEvent(new w.Event('input'));
     d.getElementById('actieOpslaan').click(); await slaap(40);
     controle('opslaan met een naam die in Huis al bestaat: geweigerd', !d.getElementById('actieScherm').hidden && w.eval("modelVan('" + huis + "').items.get('" + zid + "').naam") === 'Afvoer');

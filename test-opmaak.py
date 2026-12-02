@@ -191,20 +191,20 @@ async def main():
             cs(kaart.querySelector('.kopbalk')).borderBottomLeftRadius, cs(kaart.querySelector('.kaart:not([hidden])')).borderTopLeftRadius,
             cs(kaart.querySelector('.kaart:not([hidden])')).borderBottomLeftRadius, sel('#scherm-instellingen .kaart').overflow, sel('#tagLijst').overflowY, sel('#tagLijst').borderTopLeftRadius].join(); }''')
         check('ronde hoeken: knop 6, keuzeveld 6, kop boven 10 en onder 0, kaart boven 0 en onder 10, kaart knipt af; de taglijst blijft scrollen', r == '6px,6px,10px,0px,0px,10px,hidden,auto,10px', r)
-        # Kop van het bewerkscherm (1 dec): wisselknop en drie notitieknoppen links, punaise, ster en kruisje rechts; alle
+        # Kop van het bewerkscherm (1 dec; 2 dec): wisselknop en drie notitieknoppen links, lezen en kruisje rechts; alle
         # zeven op één regel, 44 x 44 zoals het kruisje, binnen de breedte van de telefoon (360 px). De datum als invoerveld.
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
           const kop = document.querySelector('#actieScherm .wdkop'), kn = [...kop.querySelectorAll('button')].filter((b) => b.offsetParent);
           const rs = kn.map((b) => b.getBoundingClientRect()), kr = document.getElementById('actieDicht').getBoundingClientRect(), kp = kop.getBoundingClientRect();
           const groep = rs[3].right - rs[0].left, gat = rs[4].left - rs[3].right;
           const res = [kn.length, rs.every((r) => Math.round(r.top) === Math.round(rs[0].top)), rs.every((r) => Math.round(r.width) === Math.round(kr.width) && Math.round(r.height) === Math.round(kr.height)),
-            Math.round(kr.width), rs[0].left >= kp.left && rs[6].right <= kp.right, groep < 4 * 44 + 3 * 6 + 1, gat > 8];
+            Math.round(kr.width), rs[0].left >= kp.left && rs[rs.length - 1].right <= kp.right, groep < 4 * 44 + 3 * 6 + 1, gat > 8];
           document.querySelector('#wanneerSoort button[aria-label="Dag"]').click(); await new Promise((x) => setTimeout(x, 50));
           const bl = document.getElementById('wanneerBlader'), cb = getComputedStyle(bl), cl = getComputedStyle(document.getElementById('actieLink')), lab = getComputedStyle(bl.querySelector('label'));
           res.push(Math.round(bl.getBoundingClientRect().height) === Math.round(document.getElementById('actieLink').getBoundingClientRect().height), cb.borderTopWidth === cl.borderTopWidth && cb.borderTopColor === cl.borderTopColor,
             cb.borderTopLeftRadius === cl.borderTopLeftRadius, lab.fontSize === cl.fontSize, lab.fontWeight, lab.textDecorationLine);
           actieDicht(); return res.join(); }''')
-        check('bewerkscherm: zeven knoppen in de kop op één regel, 44 x 44 als het kruisje, in twee groepen, binnen 360 px; datum als invoerveld (hoogte, rand, hoek, letter, niet vet, niet onderstreept)', r == '7,true,true,44,true,true,true,true,true,true,true,400,none', r)
+        check('bewerkscherm: zes knoppen in de kop (2 dec, middag: lezen in plaats van punaise en prioriteit) op één regel, 44 x 44 als het kruisje, in twee groepen, binnen 360 px; datum als invoerveld (hoogte, rand, hoek, letter, niet vet, niet onderstreept)', r == '6,true,true,44,true,true,true,true,true,true,true,400,none', r)
         # Stap 9: het Lijst-veld oogt als de andere velden (hoogte, rand, hoek, letter, afstand label-veld); de omzetknop is
         # even groot als de prullenbak.
         r = await pg.evaluate('''async () => {
@@ -296,7 +296,7 @@ async def main():
           actieLezen(acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 50));
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
           const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)); sluitKeuze(); return a.join() + '|' + b.join(); }''')
-        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm, 1 dec) en in het leesvenster (2 dec: punaise, !, ↓, kruisje)', r == '4,4,4,gat,4,4|4,4,4', r)
+        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm, 1 dec) en in het leesvenster (2 dec: punaise, !, ↓, kruisje)', r == '4,4,4,gat,4|4,4,4', r)
         # Grote knoppen (1 dec): 48 px, zo hoog als de zoekvelden (Instellingen: Aanmelden e.d.).
         r = await pg.evaluate('''async () => { toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 50));
           const h = [...document.querySelectorAll('#scherm-instellingen .knop')].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)); toonScherm('doen');
@@ -380,14 +380,14 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001');
           pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv007', velden: { naam: 'Kort', lijst: 'lv001' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv008', velden: { naam: 'Een hele lange naam van een actie die over meerdere regels in de kop van het leesvenster loopt', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
-          const lees = async (id) => { veegActies(document.querySelector('#doenLijst .actierij[data-id="' + id + '"]')).links(); await w(); const k = document.querySelector('#keuze .kop').getBoundingClientRect(), x = document.querySelector('#keuze .kruis').getBoundingClientRect(), hn = document.querySelector('#keuze .leesnaam'), h = hn.getBoundingClientRect(), tg = document.createRange(), _ = tg.selectNodeContents(hn), tl = tg.getClientRects()[0].left, pl = document.querySelector('#keuze .leesplek').textContent, p = document.querySelector('#keuze .paneel').getBoundingClientRect(); sluitKeuze(); await w(); return [Math.round(x.top - k.top), h.top >= k.bottom - 1 && Math.round(tl - p.left) === 16 && Math.round(p.right - h.right) === 0 && /^Tuin · /.test(pl)]; };
+          const lees = async (id) => { veegActies(document.querySelector('#doenLijst .actierij[data-id="' + id + '"]')).links(); await w(); const k = document.querySelector('#keuze .kop').getBoundingClientRect(), x = document.querySelector('#keuze .kruis').getBoundingClientRect(), hn = document.querySelector('#keuze .leesnaam'), h = hn.getBoundingClientRect(), tg = document.createRange(), _ = tg.selectNodeContents(hn), tl = tg.getClientRects()[0].left, pl = [!!document.querySelector('#keuze .leesplek svg circle'), document.querySelector('#keuze .leesplek').textContent, (document.querySelector('#keuze .leesplekregel') || {}).textContent, !!document.querySelector('#keuze .leesplekregel + .nregel.grijs')], p = document.querySelector('#keuze .paneel').getBoundingClientRect(); sluitKeuze(); await w(); return [Math.round(x.top - k.top), h.top >= k.bottom - 1 && Math.round(tl - p.left) === 16 && Math.round(p.right - h.right) === 0 && pl[0] && pl[1] === '' && /^Tuin · /.test(pl[2]) && pl[3]]; };
           const kort = await lees('iv007'), lang = await lees('iv008');
           actieOpenen('iv007'); await w(); const wi = Math.round(document.querySelector('#actieOmzetten svg').getBoundingClientRect().width);
           $('actieNaam').value = 'Kort!'; $('actieNaam').dispatchEvent(new Event('input')); actieVraag(() => {}); await w();
           const p = document.querySelector('#keuze .paneel').getBoundingClientRect(), x = document.querySelector('#keuze .kruis').getBoundingClientRect(), kn = document.querySelector('#keuze .bewerkknoppen .knop').getBoundingClientRect();
           const vraag = Math.round(kn.top - x.bottom) + '/' + Math.round(p.bottom - kn.bottom); sluitKeuze(); actieDicht(); await w(); if ($('keuze')) { document.querySelector('#keuze .knop.tweede').click(); await w(); }
           gekozen = oud; afgeleid(); tekenDoen(); return [kort.join('/'), lang.join('/'), wi, vraag].join(','); }''')
-        check('vensters onderin: knoppen bovenaan (6 px); leesvenster: lijst en map links in de knoppenrij, de naam eronder over de volle breedte; wisselicoon 22 px; vraag 12 px tussen, 16 eronder', r == '6/true,6/true,22,12/16', r)
+        check('vensters onderin: knoppen bovenaan (6 px); leesvenster: het oog links in de knoppenrij, de naam eronder over de volle breedte, lijst en map direct boven de datumregel (2 dec, middag); wisselicoon 22 px; vraag 12 px tussen, 16 eronder', r == '6/true,6/true,22,12/16', r)
         # Venster van een Archief-regel (1 dec, avond): geen zichtbare labels, 12 px tussen alles, 16 eronder; Opnieuw grijs, 48 px.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001'); const oud = gekozen; gekozen = 'cv001'; afgeleid();
           pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv009', velden: { naam: 'Archiefding', lijst: 'lv001', klaar: '2026-11-30T10:00' } }); afgeleid(); toonScherm('doen'); tekenDoen(); gedaanNaarArchief(acties.filter((a) => a.id === 'iv009')); await w();
