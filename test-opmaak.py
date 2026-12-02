@@ -443,7 +443,7 @@ async def main():
           const m = document.getElementById('sorteerMenu'), mr = m.getBoundingClientRect(), kr = k.getBoundingClientRect(), h = document.querySelector('header').getBoundingClientRect();
           const uit = [m.querySelectorAll('button').length, Math.round(mr.top - h.bottom) === 4, Math.abs(Math.round(mr.right - kr.right)) <= 1, mr.left >= 0 && mr.right <= innerWidth, [...m.querySelectorAll('button')].every((b) => Math.round(b.getBoundingClientRect().height) >= 48)].join();
           k.click(); gekozen = oud; gekoppeld = wasG; afgeleid(); tekenDoen(); sorteerKnop(); return uit; }''')
-        check('sorteermenu: vier keuzes, 4 px onder de titelbalk, rechts gelijk met de knop, binnen het scherm, regels 48 px (2 dec)', r == '4,true,true,true,true', r)
+        check('sorteermenu: zes keuzes (ook Acties en Notities), 4 px onder de titelbalk, rechts gelijk met de knop, binnen het scherm, regels 48 px (2 dec)', r == '6,true,true,true,true', r)
         # De pijl van volgende week (1 dec): aan beide kanten ongeveer even veel ruimte (2–4 px).
         r = await pg.evaluate('''async () => { const el = document.createElement('span'); el.style.fontSize = '17px'; document.body.appendChild(el); metPijl(el, 'wk→ 7–13 dec');
           const p = el.querySelector('svg.pijl').getBoundingClientRect(), r1 = document.createRange(); r1.selectNodeContents(el.firstChild); const a = r1.getBoundingClientRect();
