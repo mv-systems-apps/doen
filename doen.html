@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MqcNgyv9WOCsQO61ZprRkwMBFKrbfvm66EOVk1laMQU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WxWND+JBG1mpcN3aAOvyySW0PfHxktqKAVygpRqYylw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -718,7 +718,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-054</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-055</div>
   </section>
 </main>
 
@@ -6376,20 +6376,22 @@ function tekenAlleZoeken(doel, q) {
   }
   if (q !== alleZoek.q) { alleZoek.q = q; alleZoek.max = PER; }
   if (!schoonTekst(q)) return;
-  const past = zoekerOok(q);
+  const past = zoekerOok(q), za = zoekVorm(q);
   let getoond = 0, niet = 0, totaal = 0;
   const secties = [];
   for (const b of zoekVolgorde()) {
     const m = b ? modelVan(b) : model;
     if (b && !m) { niet++; continue; }
     const gevonden = Array.from(m.items.values()).filter((r) => past(r.naam, r.notitie || ''));
-    if (!gevonden.length) continue;
+    /* Archief (2 dec): alleen het aantal, zoals Archief zelf zoekt (op naam); het zit al in het bestand van de map. */
+    let arch = 0; if (m.archief && za) for (const x of m.archief.values()) if (zoekVorm(x.naam).indexOf(za) !== -1) arch++;
+    if (!gevonden.length && !arch) continue;
     const open = gevonden.filter((r) => !isGedaan(r)).sort((x, y) => SORTEER.compare(x.naam, y.naam));
     const af = gevonden.filter(isGedaan).sort((x, y) => SORTEER.compare(x.naam, y.naam));
-    secties.push([b, m, open.concat(af)]);
+    secties.push([b, m, open.concat(af), arch]);
     totaal += gevonden.length;
   }
-  for (const [b, m, rijen] of secties) {
+  for (const [b, m, rijen, arch] of secties) {
     if (getoond >= alleZoek.max) break;
     const c = b ? model.mappen.get(b) : null;
     const sec = document.createElement('section'); sec.className = 'blok'; sec.dataset.blok = 'zoek:' + b;
@@ -6403,10 +6405,25 @@ function tekenAlleZoeken(doel, q) {
       if (getoond >= alleZoek.max) break;
       l.appendChild(zoekRij(r, m, b, q, { vink: true })); getoond++;
     }
-    sec.appendChild(l); doel.appendChild(sec);
+    sec.appendChild(l);
+    /* "In Archief: n" onderaan in het blok (2 dec): een tik opent Archief van deze map, op Alles, met de zoektekst ingevuld. */
+    if (arch) {
+      const wa = document.createElement('div'); wa.className = 'naaraankopen zoekarchief';
+      wa.innerHTML = '<button class="rij knoprij" type="button"><span class="label">In Archief</span><span class="waarde"></span>' + PIJL_IN + '</button>';
+      wa.querySelector('.waarde').textContent = String(arch);
+      const tekst = q;
+      wa.querySelector('button').addEventListener('click', () => {
+        if (b !== gekozen) kiesMap(b);
+        if (b !== gekozen) return;
+        const f = doen.filter; doen.filter = 'alles'; logOpenen('archief'); doen.filter = f;
+        $('logZoek').value = tekst; tekenLog();
+      });
+      l.appendChild(wa);
+    }
+    doel.appendChild(sec);
   }
   if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, () => { alleZoek.max += PER; tekenDoen(); }));
-  if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
+  if (!secties.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
   if (niet) { const p = document.createElement('div'); p.className = 'leegregel nietdoorzocht'; p.textContent = telTekst(niet, 'map', 'mappen') + ' niet doorzocht'; doel.appendChild(p); }
 }
 /* o.spring (mapscherm en lijstscherm): de tweede regel zoals op Lijsten (datum, herhaling; geen lijstnaam, je bent

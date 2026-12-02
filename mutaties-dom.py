@@ -3,6 +3,8 @@ wordt gevangen.   python3 mutaties-dom.py"""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
+ ("zoeken /: geen archief", "    if (arch) {\n      const wa", "    if (false) {\n      const wa"),
+ ("zoeken /: alleen archief geeft niets gevonden", "  if (!secties.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden';", "  if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden';"),
  ("vreemd item: oude waarde uit het geheugen", "if (vreemd.r !== r || vreemd.sig !== sig || vreemd.b !== b) {", "if (vreemd.r !== r) {"),
  ("lijstscherm: notitie licht niet op", "if (cs.lijst) { oplichten($('mapScherm').querySelector('.mapinhoud .zoekrij[data-id=\"' + id + '\"]')); return; }", "if (cs.lijst) { oplichten($('mapScherm').querySelector('#lijstItems .zoekrij[data-id=\"' + id + '\"]')); return; }"),
  ("zoekrij: geen punaise en ster", "  if (!af && (r.vast === '1' || r.ster === '1')) {", "  if (false) {"),
@@ -280,7 +282,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
