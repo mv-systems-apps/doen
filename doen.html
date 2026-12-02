@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kKKpcl6C/u5tOGwJ4BcDDIctE37Tmg0kLqTXabB6wMI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xKClHDoRIjfc6z+8S4uKK9RmUd/FlyjRItnG5/0NqLY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -750,7 +750,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-023</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-024</div>
   </section>
 </main>
 
@@ -6378,13 +6378,15 @@ document.addEventListener('keydown', (e) => {
   }
 }, true);
 function kopKnoppen(sleutels) { const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(allesKlapKnop(sleutels)); return w; }
+/* Alles klappen (2 dec): open is alles open behalve Gedaan, ook de lijsten in Overig (die blijven onderaan). */
+const openStand = (s) => s === 'gedaan';
 function allesKlapKnop(sleutels) {
-  const standaard = sleutels.every((x) => blokDicht(x) === standaardDicht(x));
+  const allesOpen = sleutels.every((x) => blokDicht(x) === openStand(x));
   const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein alleskl'; k.id = 'allesKlappen';
-  k.setAttribute('aria-label', standaard ? 'Alles dichtklappen' : 'Standaard openklappen');
-  k.innerHTML = standaard ? KLAP_IN : KLAP_UIT;
+  k.setAttribute('aria-label', allesOpen ? 'Alles dichtklappen' : 'Alles openklappen');
+  k.innerHTML = allesOpen ? KLAP_IN : KLAP_UIT;
   k.addEventListener('click', () => {
-    for (const x of sleutels) blokZet(x, standaard || standaardDicht(x));
+    for (const x of sleutels) blokZet(x, allesOpen || openStand(x));
     keuzeBewaren('doenDicht'); tekenDoen();
   });
   return k;
@@ -6401,7 +6403,6 @@ function omgekeerd(s) {
 function blokDicht(s) { return omgekeerd(s) ? !doen.dicht.has('open:' + s) : doen.dicht.has(s); }
 function blokZet(s, dicht) { if (omgekeerd(s)) { if (dicht) doen.dicht.delete('open:' + s); else doen.dicht.add('open:' + s); } else if (dicht) doen.dicht.add(s); else doen.dicht.delete(s); }
 function blokWissel(s) { blokZet(s, !blokDicht(s)); keuzeBewaren('doenDicht'); }
-const standaardDicht = (s) => s === 'gedaan' || omgekeerd(s);
 /* Een blok open (iets nieuws of gevonden moet zichtbaar zijn). */
 function blokOpen(sleutel) { blokZet(sleutel, false); }
 /* De lijsten van een map beheren (29 nov, in het mapscherm, zoals de afdelingen van een winkel in Thuis):

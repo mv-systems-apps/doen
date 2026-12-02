@@ -1705,11 +1705,11 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('standaard: Gedaan dicht, de rest open', afDicht() && !!d.querySelector('[data-blok="lijst:"] .actierij'), w.eval("JSON.stringify([...doen.dicht])") + ' ' + !!d.getElementById('gedaan'));
     d.getElementById('allesKlappen').click(); await slaap(20);
     controle('klapknop, eerste tik: alles dicht, ook Gedaan; geen halve stand (1 dec)', !d.querySelector('#doenLijst .actierij') && afDicht() && !w.eval("[...doen.dicht].some((k) => k.startsWith('ster:'))")
-      && d.getElementById('allesKlappen').getAttribute('aria-label') === 'Standaard openklappen' && !!d.querySelector('#allesKlappen path[d="M7 9l5-5 5 5M7 15l5 5 5-5"]'), w.eval("JSON.stringify([...doen.dicht])") + ' ' + d.querySelectorAll('#doenLijst .actierij').length);
+      && d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles openklappen' && !!d.querySelector('#allesKlappen path[d="M7 9l5-5 5 5M7 15l5 5 5-5"]'), w.eval("JSON.stringify([...doen.dicht])") + ' ' + d.querySelectorAll('#doenLijst .actierij').length);
     d.getElementById('allesKlappen').click(); await slaap(20);
     controle('klapknop, tweede tik: alles open behalve Gedaan; icoon weer alles dicht', !!d.querySelector('[data-blok="lijst:"] .actierij') && afDicht() && !d.querySelector('#gedaan .actierij') && d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles dichtklappen');
     d.querySelector('#gedaan .kopbalk .klappijl').click(); await slaap(20);
-    controle('Gedaan met de hand open: geen standaardstand meer, de knop zet terug naar standaard', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Standaard openklappen');
+    controle('Gedaan met de hand open: geen standaardstand meer, de knop zet terug naar standaard', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles openklappen');
     d.getElementById('allesKlappen').click(); await slaap(20);
     controle('klapknop: terug naar de standaard (Gedaan weer dicht)', afDicht() && !!d.querySelector('#doenLijst .actierij'));
     w.eval("doen.dicht.add('ster:lijst:'); keuzeBewaren('doenDicht')"); await slaap(50);
@@ -3500,6 +3500,24 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("actieOpenen('y0001')"); await slaap(30); d.getElementById('actieLijst').click(); await slaap(30);
     const uk = (t) => [...d.querySelectorAll('#keuze .uitklapper')].find((x) => x.textContent.indexOf(t) === 0);
     controle('Welke lijst?: ↓ achter Overig', merk(uk('Overig')) === 'pijl');
+    w.close();
+  }
+  if (deel('5zAZ alles klappen: ook de lijsten in Overig, die onderaan blijven (2 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const huis = await maak('Huis');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Afval', prio: 'laag' } }, { actie: 'nieuw', soort: 'item', id: 'z0001', velden: { naam: 'Gras', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'z0002', velden: { naam: 'Glas', lijst: 'l2222' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"]')].map((b) => b.dataset.blok + (b.querySelector('.actierij') ? '' : '-')).join();
+    const k = () => d.getElementById('allesKlappen');
+    controle('beginstand: Overig dicht en onderaan; de knop klapt alles open', blokken() === 'lijst:l1111,lijst:l2222-' && k().getAttribute('aria-label') === 'Alles openklappen', blokken());
+    k().click(); await slaap(30);
+    controle('alles open: ook de lijst in Overig, nog steeds onderaan', blokken() === 'lijst:l1111,lijst:l2222' && k().getAttribute('aria-label') === 'Alles dichtklappen', blokken());
+    k().click(); await slaap(30);
+    controle('alles dicht: ook Overig', blokken() === 'lijst:l1111-,lijst:l2222-', blokken());
+    k().click(); await slaap(30);
+    controle('weer alles open', blokken() === 'lijst:l1111,lijst:l2222', blokken());
     w.close();
   }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {

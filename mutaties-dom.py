@@ -60,9 +60,9 @@ M = [
  ("prioriteit filtert niet", "  const zichtA = acties.filter((a) => prioPast(a.prio) &&", "  const zichtA = acties.filter((a) => (true) &&"),
  ('prioriteit notities niet', '  const alleN = notities.filter((n) => prioPast(n.prio) &&', '  const alleN = notities.filter((n) => (true) &&'),
  ("prioriteit niet bewaard", "zoekPrio = p; keuzeBewaren('zoekPrio');", "zoekPrio = p;"),
- ("prioriteit blijft bij tik", "  tik: () => { if (zoekPrio) prioZetten('');", "  tik: () => { if (false) prioZetten('');"),
+ ('prioriteit blijft bij tik', "else if (zoekPrio) prioZetten(''); else zoekMenu($('doenLinks')", "else if (false) prioZetten(''); else zoekMenu($('doenLinks')"),
  ("menu geen escape", "if (zoekMenuOpen && e.key === 'Escape')", "if (false)"),
- ("zoeken alle mappen: geen vinkknop", "l.appendChild(zoekRij(r, m, b, q, { vink: true }));", "l.appendChild(zoekRij(r, m, b, q));"),
+ ('zoeken alle mappen: geen vinkknop', '      l.appendChild(zoekRij(r, m, b, q, { vink: true })); getoond++;', '      l.appendChild(zoekRij(r, m, b, q)); getoond++;'),
  ("zoeken alle mappen: naar de map", "    else actieOpenen(z.id, b);\n    return;", "    else { kiesMap(b); actieOpenen(z.id); }\n    return;"),
  ("bewerken: gekozen map blijft niet", "  if (b === gekozen) return acties.find(", "  if (true) return acties.find("),
  ("bewerken: terug naar tabblad", "  if (onder && cs.id) deelTerug(onder, tekenMapScherm); else deelDicht();", "  deelDicht();"),
@@ -179,10 +179,10 @@ M = [
  ("laptop: niet toegepast bij starten", "    laptopToepassen();\n    openMetToepassen();", "    openMetToepassen();"),
  ("Gedaan: terugzetten houdt Archief", "else actieHeropenen(a, true); }", "else actieHeropenen(a); }"),
  ("lijstveld zonder icoon", "  $('actieLijst').querySelector('.lijstplek').innerHTML = l ?", "  if (0) $('actieLijst').querySelector('.lijstplek').innerHTML = l ?"),
- ("klapknop: standaard zet Gedaan niet dicht", "    for (const x of sleutels) blokZet(x, standaard || standaardDicht(x));", "    for (const x of sleutels) blokZet(x, standaard);"),
- ("klapknop: standaard negeert Gedaan", "const standaard = sleutels.every((x) => blokDicht(x) === standaardDicht(x));", "const standaard = sleutels.every((x) => !blokDicht(x) || x === 'gedaan');"),
- ("klapknop: icoon toont de huidige stand", "k.innerHTML = standaard ? KLAP_IN : KLAP_UIT;", "k.innerHTML = standaard ? KLAP_UIT : KLAP_IN;"),
- ("klapknop: eerste tik laat Gedaan open", "    for (const x of sleutels) blokZet(x, standaard || standaardDicht(x));", "    for (const x of sleutels) blokZet(x, standaard ? x !== 'gedaan' : standaardDicht(x));"),
+ ('klapknop: standaard zet Gedaan niet dicht', '    for (const x of sleutels) blokZet(x, allesOpen || openStand(x));', '    for (const x of sleutels) blokZet(x, allesOpen);'),
+ ('klapknop: standaard negeert Gedaan', 'const allesOpen = sleutels.every((x) => blokDicht(x) === openStand(x));', "const allesOpen = sleutels.every((x) => !blokDicht(x) || x === 'gedaan');"),
+ ('klapknop: icoon toont de huidige stand', 'k.innerHTML = allesOpen ? KLAP_IN : KLAP_UIT;', 'k.innerHTML = allesOpen ? KLAP_UIT : KLAP_IN;'),
+ ('klapknop: eerste tik laat Gedaan open', '    for (const x of sleutels) blokZet(x, allesOpen || openStand(x));', "    for (const x of sleutels) blokZet(x, allesOpen ? x !== 'gedaan' : openStand(x));"),
  ("oude ster:-sleutels blijven", " && x.indexOf('ster:') !== 0).slice(0, 500)", ").slice(0, 500)"),
  ("archiveren: niet naar Archief", "    if (g) { hs.push(", "    if (false) { hs.push("),
  ("archief bijhouden: geen Uit in de lijst", "[{ id: '0', naam: 'Uit', actief: !nu }].concat(waarden", "[].concat(waarden"),
@@ -196,7 +196,7 @@ M = [
  ("lijstscherm A–Z: te laat eerst", ": laat.concat(act).sort(naam));", ": laat.sort(naam).concat(act.sort(naam)));"),
  ("onbelangrijk niet onderaan", "l.filter((a) => a.prio !== 'hoog' && a.prio !== 'laag'), l.filter((a) => a.prio === 'laag'));", "l.filter((a) => a.prio !== 'hoog'));"),
  ("prioknoppen: ! en ↓ niet uitsluitend", "for (const z of knoppen) z(); });", "zet(); });"),
- ("menu: geen onbelangrijk", "['hoog', 'laag', '@', '/', '#']", "['hoog', '@', '/', '#']"),
+ ('menu: geen onbelangrijk', "['notitie', 'hoog', 'laag', '@', '/', '#']", "['notitie', 'hoog', '@', '/', '#']"),
  ("Enter: weer toevoegen", "$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); } });", "$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); } });"),
  ("Enter: ook bij een leeg vak", "  if (!schoonTekst(vak.value)) return;\n  const rijen", "  const rijen"),
  ("Enter mapscherm: toevoegen", "if (cs.id) { bovensteOpenen($('mapScherm'), vak, cs.id); return; }", "if (cs.id) { mapPlusDoen(); return; }"),
@@ -230,7 +230,7 @@ M = [
  ("archief: maand niet afgekapt", "t.terug[0] ? Math.min(d, laatste) : d", "d"),
  ("archief: 3 maanden = 1 maand", "terug: [3, 0] }", "terug: [1, 0] }"),
  ("archief: focus niet terug", "    if (focus) fw.querySelector(focus).focus();\n", "\n"),
- ("Archief: notitie niet als tweede regel", "if (x.notitie) { r.classList.add('metnotitie');", "if (false) { r.classList.add('metnotitie');"),
+ ('Archief: notitie niet als tweede regel', "if (x.notitie && notitieZonderTags(x.notitie)) { r.classList.add('metnotitie');", "if (false) { r.classList.add('metnotitie');"),
  ("Opnieuw: zonder notitie", "x.notitie ? { notitie: x.notitie } : {}", "{}"),
  ("bewaartijd: vraagt verwijderen", "(archief ? ' naar Archief?' : ' verwijderen?')", "' verwijderen?'"),
  ("mapscherm: + en Enter maken een actie", "mapHier(cs.lijst ? 'actie' : 'lijst')", "mapHier('actie')"),
@@ -364,9 +364,10 @@ M = [
  ('merk: niet achter de mapnaam', "blokMerk(h, favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : ''); } // achter de naam (2 dec)", '} // achter de naam (2 dec)'),
  ('merk: niet achter de lijstnaam', "blokMerk(h, favNr(l) ? 'fav' : l.prio === 'laag' ? 'laag' : ''); } // achter de naam (2 dec)", '} // achter de naam (2 dec)'),
  ('merk: ster en pijl verwisseld', "const BLOK_MERK = { Favorieten: 'fav', Overig: 'laag' };", "const BLOK_MERK = { Favorieten: 'laag', Overig: 'fav' };"),
+ ('klapknop: Overig klapt niet mee open', "const openStand = (s) => s === 'gedaan';", "const openStand = (s) => s === 'gedaan' || omgekeerd(s);"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAW,5zAX,5zAY'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAW,5zAX,5zAY,5zAZ'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
