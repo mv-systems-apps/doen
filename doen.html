@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TnTHqmRIFH9hdu5XyMkAdC2LpxEx7qcEVJDB7BECEUY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZLpgDNHWNLNMeXbXpz0FptQaD8nexnjeYvif9ioiz3Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -621,6 +621,7 @@
   /* Een invoervak krijgt geen losse rand binnen de balk: de hele balk licht op,
      en een los vak krijgt een rand in het accent. */
   input:focus,input:focus-visible{outline:none}
+  .stilfocus:focus-visible{outline:none !important;box-shadow:none !important}
   .invoerbalk:focus-within{box-shadow:0 0 0 3px rgba(51,78,104,.35)}
   .veld input:focus{border-color:var(--accent)}
   /* Gedane hoeken (29 nov), op één plek: knoppen en velden --r (6px), kaarten en lijsten --rk (10px). Containers
@@ -740,7 +741,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-01E</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-01F</div>
   </section>
 </main>
 
@@ -4614,11 +4615,16 @@ function focusTerug(k) {
   if (f && f.isConnected && f !== document.body && typeof f.focus === 'function' && !f.matches('input,textarea,select,[contenteditable]')) f.focus({ preventScroll: true });
 }
 /* Een paneel tonen, als laag: terug sluit het (of vraagt eerst, via k.vraag). */
+/* Bediening: toetsenbord of aanraken/muis (2 dec). Een toets haalt de stille focus weg, zodat de rand dan wel komt. */
+let metToetsen = false;
+document.addEventListener('keydown', (e) => { if (e.key === 'Tab' || e.key.indexOf('Arrow') === 0 || e.key === 'Enter' || e.key === ' ') { metToetsen = true; for (const x of document.querySelectorAll('.stilfocus')) x.classList.remove('stilfocus'); } }, true);
+document.addEventListener('pointerdown', () => { metToetsen = false; }, true);
 function keuzeTonen(k) {
   document.body.appendChild(k);
   /* Focus in het paneel en erin houden (Tab gaat rond), zodat een schermlezer of
      toetsenbord niet achter het paneel belandt. */
-  if (!k.contains(document.activeElement)) { const kr = k.querySelector('.kruis'); if (kr) kr.focus({ preventScroll: true }); }
+  /* De focusrand alleen bij toetsenbordgebruik (2 dec): na vegen of lang indrukken tekent Chrome hem anders ook. */
+  if (!k.contains(document.activeElement)) { const kr = k.querySelector('.kruis'); if (kr) { if (!metToetsen) { kr.classList.add('stilfocus'); kr.addEventListener('blur', () => kr.classList.remove('stilfocus'), { once: true }); } kr.focus({ preventScroll: true }); } }
   k.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
     const f = Array.from(k.querySelectorAll('button:not([disabled]),input,textarea,[tabindex="0"]')).filter((x) => !x.closest('[hidden]'));
