@@ -1077,7 +1077,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       wW.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'ls001', velden: { naam: 'Lezen week', datum: '" + vw + "' } }, { actie: 'nieuw', soort: 'item', id: 'ls002', velden: { naam: 'Lezen maand', datum: '" + (j + 1) + "-01' } }])"); await slaap(20);
       const lees = (id) => { wW.eval("sluitKeuze(); actieLezen(acties.find((a) => a.id === '" + id + "'))"); const t = [...dW.querySelectorAll('#keuze .nregel.grijs')].map((x) => x.textContent).join('|'); wW.eval('sluitKeuze()'); return t; };
       const lw = lees('ls001'), lm = lees('ls002');
-      controle('leesvenster: de datum voluit, maanden niet afgekort (1 dec)', /^volgende week \(\d+–\d+ [a-z]{4,}\)$|^volgende week \(\d+ [a-z]{4,} – \d+ [a-z]{4,}\)$/.test(lw) && lm === 'januari ' + (j + 1), lw + ' / ' + lm);
+      controle('leesvenster: de datum voluit; een reeks met korte maanden (2 dec), een maand alleen voluit', /^volgende week \(\d+–\d+ [a-z]{3}\)$|^volgende week \(\d+ [a-z]{3} – \d+ [a-z]{3}\)$/.test(lw) && lm === 'januari ' + (j + 1), lw + ' / ' + lm);
     }
     {
       /* Kwartaal (1 dec): het kalendericoon in het datumveld toont het kwadrant van het gekozen kwartaal. */

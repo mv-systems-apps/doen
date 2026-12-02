@@ -161,7 +161,7 @@ M = [
  ("koppen: open blijft na ander scherm", "  cs.id = id; cs.volgorde = false; cs.kopVol = false;", "  cs.id = id; cs.volgorde = false;"),
  ("lezen: de naam niet onder de knoppen", "  k.querySelector('.leesnaam').textContent = a.naam;", "  k.querySelector('.leesnaam').textContent = a.naam.slice(0, 20);"),
  ("kort: deze week voluit", "w = d === nu ? (lang ? 'deze week' : 'nu')", "w = d === nu ? 'deze week'"),
- ("kort: week voluit", ": 'wk' + +d.slice(6) + jr + ' ' + weekBereik(d, lang);", ": 'week ' + +d.slice(6) + jr + ' ' + weekBereik(d, lang);"),
+ ("kort: week voluit", ": 'wk' + +d.slice(6) + jr + ' ' + weekBereik(d);", ": 'week ' + +d.slice(6) + jr + ' ' + weekBereik(d);"),
  ("bestaande lijstnaam dubbel", "    if (al) kies(al.id); else nieuw(naam);", "    nieuw(naam);"),
  ("nieuwe lijst meteen gemaakt", "(naam) => { bd.nieuweLijst = { id: nieuweId(), naam }; kies(bd.nieuweLijst.id); }", "(naam) => { bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b: bd.map, id: bd.nieuweLijst.id, velden: { naam } }]); kies(bd.nieuweLijst.id); }"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-za2A5EjCKeVCI+YwdlGdTJXuMG6bLtbEHkXE6fja1NI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WVtENBRAEKmrgrwFe6wvdA063G5n8Xq3SRx0VHNdTA4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -398,8 +398,8 @@
   .maprij .naar{flex-shrink:0;display:flex;align-items:center}
   .logrij.metnotitie{flex-direction:column;align-items:flex-start;gap:2px}
   /* Archief (1 dec): de vijf filters klein rechts in de kop; de gekozen gevuld in zijn kleur. */
-  .wdkop .logfilters{margin-left:auto;margin-right:4px;display:flex;gap:0}
-  .wdkop .logtijd{display:flex;gap:0} /* Herhaal direct erachter, op dezelfde afstand (2 dec); het groen onderscheidt */
+  .wdkop .logfilters{margin-left:auto;margin-right:4px;display:flex;gap:4px} /* 4 px (2 dec): twee gevulde knoppen raken elkaar niet */
+  .wdkop .logtijd{display:flex;gap:4px} /* Herhaal op dezelfde afstand erachter (2 dec); het groen onderscheidt */
   /* Archief (1 dec, avond): het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
      op één regel; past hij niet naast de filters (34 px), dan alleen het symbool (de schermlezer hoort de naam). */
   .wdkop h2.logtitel{white-space:nowrap;overflow:hidden}
@@ -719,7 +719,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-007</div>
   </section>
 </main>
 
@@ -1954,8 +1954,9 @@ function naarSoort(d, soort, vandaag) {
 /* Kort in de lijst ("do 27 nov", "dec", "K4", "2027"), lang ("do 27 november")
    bij het bladeren en lezen; het jaar alleen als het niet dit jaar is. */
 /* "1–7 dec", over een maandgrens "29 dec – 4 jan" (lang: met de hele maandnaam). */
-function weekBereik(d, lang) {
-  const g = periodeGrenzen(d), b = dagVan(g.begin), e = dagVan(g.eind), M = lang ? MAANDEN_LANG : MAANDEN;
+/* Een reeks altijd met korte maanden (2 dec), ook in het leesvenster: "30 nov – 6 dec". */
+function weekBereik(d) {
+  const g = periodeGrenzen(d), b = dagVan(g.begin), e = dagVan(g.eind), M = MAANDEN;
   return b.getMonth() === e.getMonth() ? b.getDate() + '–' + e.getDate() + ' ' + M[e.getMonth()] : b.getDate() + ' ' + M[b.getMonth()] + ' – ' + e.getDate() + ' ' + M[e.getMonth()];
 }
 function periodeTekst(d, vandaag, lang) {
@@ -1969,7 +1970,7 @@ function periodeTekst(d, vandaag, lang) {
   if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1] + jr;
   /* Kort "wk51" (1 dec: zonder spatie, dan lees je het als één geheel naast de data). */
   /* In de lijst zonder haakjes (2 dec: "wk49 30 nov – 6 dec", zoals het datumveld); lang (lezen, meldingen) met. */
-  if (s === 'week') return lang ? 'week ' + +d.slice(6) + jr + ' (' + weekBereik(d, lang) + ')' : 'wk' + +d.slice(6) + jr + ' ' + weekBereik(d, lang);
+  if (s === 'week') return lang ? 'week ' + +d.slice(6) + jr + ' (' + weekBereik(d) + ')' : 'wk' + +d.slice(6) + jr + ' ' + weekBereik(d);
   if (s === 'kwartaal') return (lang ? 'kwartaal ' : 'K') + d.slice(6) + jr;
   return s === 'jaar' ? j : '';
 }
@@ -4282,7 +4283,7 @@ function periodeRegel(d, vandaag, lang) {
   if (periodeSoort(d) !== 'week') return dagTekst(d, gewoon, lang);
   /* In de regel kort (30 nov): "nu", "wk→" (volgende week; 30 nov avond; 1 dec zonder spatie), "wk51"; lang (lezen, meldingen) voluit. */
   const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : 'wk→') : '';
-  const bereik = weekBereik(d, lang), staart = lang ? ' (' + bereik + ')' : ' ' + bereik; // zonder haakjes in de lijst (2 dec)
+  const bereik = weekBereik(d), staart = lang ? ' (' + bereik + ')' : ' ' + bereik; // zonder haakjes in de lijst (2 dec)
   return w ? { lang: w + staart, kort: w } : { lang: gewoon, kort: gewoon.slice(0, gewoon.length - staart.length) };
 }
 /* De pijl van volgende week (1 dec): een eigen, korte en dikke pijl in plaats van het teken →, overal even

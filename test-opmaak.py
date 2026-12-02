@@ -577,7 +577,7 @@ async def main():
         r = await pg.evaluate("""async () => { toonScherm('doen'); logOpenen('archief'); await new Promise((x) => setTimeout(x, 50));
           const b = [...document.querySelectorAll('#archiefScherm .wdkop .logfilter')].map((x) => x.getBoundingClientRect()); logSluiten();
           return b.slice(1).map((x, i) => Math.round(x.left - b[i].left)).join(); }""")
-        check('Archief: vier tijdfilters en Herhaal op gelijke afstand', len(set(r.split(','))) == 1 and len(r.split(',')) == 4, r)
+        check('Archief: vier tijdfilters en Herhaal op gelijke afstand, 4 px tussen de knoppen (34 breed)', r == '38,38,38,38', r)
         # Typen in een lange notitie (2 dec): het vak groeit mee en de regel waar je typt blijft boven het toetsenbord
         # (lage viewport = toetsenbord open), ook onderaan gescrold en midden in de tekst. Een notitie: weinig onder het vak.
         await pg.set_viewport_size({'width': 360, 'height': 420}); await pg.wait_for_timeout(300)

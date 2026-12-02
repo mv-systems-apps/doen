@@ -129,6 +129,7 @@ MUTATIES = [
   ("volgende week: geheugen kent de instelling niet", "if (zondagGeheugen.v === vandaag && zondagGeheugen.w === volgendeWeekVanaf) return", "if (zondagGeheugen.v === vandaag) return"),
   ("volgende week: ongeldige waarde telt", "volgendeWeekVanaf = Number.isInteger(n) && n >= 0 && n <= 7 ? n : 0;", "volgendeWeekVanaf = n;"),
   ("omzetting: contexten blijft staan", "[['contexten', 'mappen'], ['context', 'map']]", "[['context', 'map']]"),
+  ("reeks: maanden voluit", "e = dagVan(g.eind), M = MAANDEN;", "e = dagVan(g.eind), M = MAANDEN_LANG;"),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
