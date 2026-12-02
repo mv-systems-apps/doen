@@ -3263,7 +3263,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Zolder' } }, { actie: 'nieuw', soort: 'item', id: 'z1111', velden: { naam: 'Los' } }], '" + huis + "'))"); await rust(2500);
     d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     const vak = d.getElementById('doenTekst'), doel = d.getElementById('doenDoel');
-    const kies = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .lijstkies');
+    /* Een tik met de vinger: eerst pointerdown (zonder: toetsenbord of schermlezer, dan gaat de focus naar de balk). */
+    const kies = (id) => { const k = d.querySelector('[data-blok="lijst:' + id + '"] .lijstkies'); if (!k) return k; const c = k.click.bind(k); return Object.assign(Object.create(k), { click: () => { k.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); c(); }, getAttribute: k.getAttribute.bind(k), querySelector: k.querySelector.bind(k), dispatchEvent: k.dispatchEvent.bind(k) }); };
     const kop = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk');
     controle('elke lijstkop (ook Lijst?) heeft een knop op het icoon, niet gekozen', !!kies('l1111') && !!kies('') && kies('l1111').getAttribute('aria-label') === 'Nieuw item in Tuin' && kies('l1111').getAttribute('aria-pressed') === 'false' && !!kies('l1111').querySelector('.lijstic') && !kop('l1111').querySelector('.lijstnaam .lijstic'));
     kies('l1111').click(); await slaap(30);
@@ -3314,6 +3315,11 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const open1 = !tl.hidden && !!tl.querySelector('.plusdoel');
     await slaap(5300);
     controle('review: keuze boven + open en de keus verloopt: de keuze gaat dicht', open1 && tl.hidden, String(open1) + '/' + tl.hidden);
+    vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await slaap(20);
+    w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    d.querySelector('[data-blok="lijst:l1111"] .lijstkies').click(); await slaap(30);
+    controle('review: kiezen met toetsenbord (geen aanraking): focus naar de invoerbalk, de keus staat vast', d.activeElement === vak && w.eval('lijstKeus && lijstKeus.vast && lijstKeus.id') === 'l1111');
+    vak.blur(); await slaap(30);
     w.close();
   }
   if (deel('5zAT sorteermenu: per lijst of één lijst (2 dec)')) {
@@ -3333,7 +3339,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('tik: menu met Per lijst / Eén lijst en Op datum / A–Z, de huidige aangevinkt', !m.hidden && k.getAttribute('aria-expanded') === 'true' && m.getAttribute('role') === 'menu' && [...m.querySelectorAll('button')].every((b) => b.getAttribute('role') === 'menuitemradio') && rij() === 'lijst*,plat,datum^,az*' && !!m.querySelector('[aria-checked="true"] .vink'), rij());
     k.click(); await slaap(20);
     controle('nog een tik: dicht', m.hidden && k.getAttribute('aria-expanded') === 'false');
-    d.querySelector('[data-blok="lijst:l2222"] .lijstkies').click(); await slaap(20);
+    { const k2 = d.querySelector('[data-blok="lijst:l2222"] .lijstkies'); k2.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); k2.click(); } await slaap(20);
     await sorteerKies(w, d, 'plat');
     controle('Eén lijst: één blok zonder lijstkoppen, vastgezet bovenaan, dan A–Z; menu dicht; bewaard', blokken() === 'plat' && !d.querySelector('#doenLijst .lijstkop') && volg() === 'Mest,Appel,Bank,Zaag' && m.hidden && k.getAttribute('aria-label') === 'Eén lijst, A–Z' && (await w.eval("kvGet('platLijst')")) === '1', blokken() + ' | ' + volg());
     controle('Eén lijst: de lijst achter de datum; een gekozen lijst vervalt', /Tuin/.test(d.querySelector('#doenLijst .actierij[data-id="p0001"]').textContent) && w.eval('lijstKeus') === null);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HjVKatshWa/d7uDvl3LH+pc8UH65crbQLOCjN31jwpA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xOteM13firEVx4X+oBWxvdW58wPnm8Z4XMSvBnaHL4A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -750,7 +750,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-028</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-029</div>
   </section>
 </main>
 
@@ -6258,7 +6258,13 @@ function lijstKop(titel, tal, open, klik, lijstId, extra) {
   kies.innerHTML = lijstIcoon(kleur, !lijstId);
   const gekozenHier = lijstKeusGeldig() && lijstKeus.id === lijstId;
   kies.setAttribute('aria-label', 'Nieuw item in ' + titel); kies.setAttribute('aria-pressed', String(gekozenHier));
-  kies.addEventListener('click', (e) => { e.stopPropagation(); lijstKeusZetten(lijstId); });
+  kies.addEventListener('click', (e) => {
+    e.stopPropagation(); lijstKeusZetten(lijstId);
+    /* Met toetsenbord of schermlezer (geen aanraking vlak ervoor, review 2 dec): meteen naar de invoerbalk, dan staat de
+       keus vast en loopt er geen klok van 5 s terwijl je erheen tabt. */
+    if (lijstKeus && !(Date.now() - (+kies.dataset.aangeraakt || 0) < 1500)) $('doenTekst').focus();
+  });
+  kies.addEventListener('pointerdown', () => { kies.dataset.aangeraakt = String(Date.now()); });
   /* De invoerbalk houdt de focus (anders vervalt de keus al bij het aanraken en tekent de lijst opnieuw onder je vinger). */
   for (const ev of ['pointerdown', 'mousedown']) kies.addEventListener(ev, (e) => { if (document.activeElement === $('doenTekst')) e.preventDefault(); });
   if (gekozenHier) lijstKeusBalk(kop);
