@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-88J0Rb/f9fmjUq5KPqegcF0Oc1zxByQNasyNTNNEyIk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZJLFDbraD5gSTXpgvtWxkp+tBDJAPdpD61pxcqnkGfg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -546,7 +546,6 @@
   #keuze h3.delen b{font-weight:700}
   #keuze .kruis{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
   #keuze .opties{flex:1;min-height:120px;overflow-y:auto}
-  #keuze .kop .schakel{margin:0 12px 0 8px}
   #keuze .optie:disabled{color:#9AA0AA;cursor:default}
   #keuze .optie.actief:disabled{color:#9AA0AA}
   /* Het paneel van een actie (na naar links vegen): notitie, wanneer en herhalen, elk met een icoon ervoor. */
@@ -720,7 +719,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-005</div>
   </section>
 </main>
 
@@ -4524,8 +4523,6 @@ function keuzeOptie(o, kies) {
   }
   if (o.aantal) b.querySelector('.tal').textContent = String(o.aantal);
   if (o.actief) b.setAttribute('aria-current', 'true');
-  /* uit: wel te zien, niet te kiezen (bijv. Archief bijhouden staat uit). */
-  if (o.uit) { b.disabled = true; return b; }
   b.addEventListener('click', () => { sluitKeuze(); kies(o.id); });
   return b;
 }
@@ -4571,14 +4568,6 @@ function keuzeLijst(opt) {
   sluitKeuze();
   const k = keuzePaneel(opt.titel);
   const opties = k.querySelector('.opties');
-  /* schakel: { aan, label, klik } – een aan/uit-schakelaar in de kop, links van het kruisje. */
-  if (opt.schakel) {
-    const sw = document.createElement('button');
-    sw.type = 'button'; sw.className = 'schakel'; sw.setAttribute('role', 'switch');
-    sw.setAttribute('aria-checked', String(opt.schakel.aan)); sw.setAttribute('aria-label', opt.schakel.label);
-    sw.addEventListener('click', opt.schakel.klik);
-    k.querySelector('.kruis').before(sw);
-  }
   const open = opt.secties.map((s) => !s.ingeklapt);
   const teken = () => {
     opties.innerHTML = '';
@@ -7810,9 +7799,8 @@ function lokaalHerinneren() {
   meldingTijdelijk('m-lokaal');
 }
 
-/* Archief bijhouden: een schakelaar in de kop (uit = 0, in het bestand) en de aantallen 50, 100, 250, 500;
-   uit: de aantallen grijs en niet te kiezen. Aan zetten = de standaard (500). Een eerder ingestelde andere waarde
-   (oudere versie) staat erbij zolang hij geldt. */
+/* Archief bijhouden (2 dec): één lijst, Uit (0, in het bestand) en de aantallen 50, 100, 250, 500; geen schakelaar.
+   Een eerder ingestelde andere waarde (oudere versie) staat erbij zolang hij geldt. */
 const LOGBEWAAR = {
   archief: { knop: 'archiefBewaren', titel: 'Archief bijhouden', nu: () => archiefBewaren(model), verz: () => hm().archief,
     een: 'regel', meer: 'regels', alle: (n) => (n === 1 ? 'De regel' : 'Alle ' + n + ' regels') + ' uit Archief', oud: (n) => n + ' oudste ' + (n === 1 ? 'regel' : 'regels') + ' uit Archief' }
@@ -7822,25 +7810,18 @@ function logBewarenKiezen(naam) {
   const waarden = Array.from(new Set(LOG_KEUZES.concat(nu ? [nu] : []))).sort((x, y) => x - y);
   keuzeLijst({
     titel: L.titel,
-    schakel: { aan: nu > 0, label: L.titel, klik: () => logBewarenZetten(naam, nu ? '0' : String(LOG_STANDAARD), true) },
-    secties: [{ opties: waarden.map((v) => ({ id: String(v), naam: v + ' ' + L.meer, actief: v === nu, uit: !nu })) }],
+    secties: [{ opties: [{ id: '0', naam: 'Uit', actief: !nu }].concat(waarden.map((v) => ({ id: String(v), naam: v + ' ' + L.meer, actief: v === nu }))) }],
     kies: (id) => logBewarenZetten(naam, id)
   });
 }
-/* opnieuw: daarna het paneel weer tonen (de schakelaar: je ziet meteen de nieuwe stand). */
-function logBewarenZetten(naam, v, opnieuw) {
+function logBewarenZetten(naam, v) {
   const L = LOGBEWAAR[naam], nu = String(L.nu());
   if (!LOG_BEWAREN.test(v) || v === nu) return;
-  /* Het paneel opnieuw (keuzeLijst sluit het oude); de focus terug op de schakelaar. */
-  const f = opnieuw && $('keuze') ? $('keuze').terugFocus : null;
-  const weer = () => { logBewarenKiezen(naam); const k = $('keuze'); if (k) { if (f) k.terugFocus = f; const sw = k.querySelector('.schakel'); if (sw) sw.focus({ preventScroll: true }); } };
-  const zet = () => { const p = bewarenZetten(naam, nu, v); if (opnieuw) p.then(weer); return p; };
+  const zet = () => bewarenZetten(naam, nu, v);
   /* Lager dan wat er nu is: eerst bevestigen, met hoeveel er verdwijnen. */
   const weg = L.verz().size - +v;
   if (weg <= 0) { zet(); return; }
-  /* Eerst het paneel met de schakelaar dicht: de vraag komt ervoor in de plaats. */
-  if (opnieuw) { const k = $('keuze'); if (k) { laagDicht(k.laag); k.remove(); } }
-  bevestigPaneel({ opNee: opnieuw ? weer : undefined, titel: (+v === 0 ? L.alle(weg) : L.oud(weg)) + ' verwijderen?', opJa: zet });
+  bevestigPaneel({ titel: (+v === 0 ? L.alle(weg) : L.oud(weg)) + ' verwijderen?', opJa: zet });
 }
 $('archiefBewaren').addEventListener('click', () => logBewarenKiezen('archief'));
 

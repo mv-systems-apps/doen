@@ -192,6 +192,9 @@ M = [
  ("klapknop: eerste tik laat Gedaan open", "if (standaard) for (const x of sleutels) doen.dicht.add(x);", "if (standaard) { for (const x of sleutels) doen.dicht.add(x); doen.dicht.delete('gedaan'); }"),
  ("oude ster:-sleutels blijven", " && x.indexOf('ster:') !== 0).slice(0, 500)", ").slice(0, 500)"),
  ("archiveren: niet naar Archief", "    if (g) { hs.push(", "    if (false) { hs.push("),
+ ("archief bijhouden: geen Uit in de lijst", "[{ id: '0', naam: 'Uit', actief: !nu }].concat(waarden", "[].concat(waarden"),
+ ("archief bijhouden: Uit niet als gekozen", "naam: 'Uit', actief: !nu }", "naam: 'Uit', actief: false }"),
+ ("archief bijhouden: Uit zonder vraag", "  if (weg <= 0) { zet(); return; }", "  if (weg <= 0 || v === '0') { zet(); return; }"),
  ("archiveren: melding zegt verwijderd", "(archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')", "' verwijderd.'"),
  ("archiveren: notitie niet mee", "  if (r.notitie) v.notitie = r.notitie;\n", ""),
  ("archiveren: herhaal van de herhalende niet mee", "const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');", "const her = r.herhaal || '';"),
@@ -290,7 +293,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
