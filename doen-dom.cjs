@@ -3540,6 +3540,11 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('alles dicht: ook Overig', blokken() === 'lijst:l1111-,lijst:l2222-', blokken());
     k().click(); await slaap(30);
     controle('weer alles open', blokken() === 'lijst:l1111,lijst:l2222', blokken());
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'z0003', velden: { naam: 'Af', klaar: tijdstipTekst(new Date()) } }], '" + huis + "'))"); await slaap(50);
+    w.eval("platLijst = true; tekenDoen()"); await slaap(30);
+    controle('review: Eén lijst (alleen Gedaan inklapbaar): geen knop Alles klappen', !d.getElementById('allesKlappen'));
+    w.eval("platLijst = false; tekenDoen()"); await slaap(30);
+    controle('Per lijst: de knop weer terug', !!d.getElementById('allesKlappen'));
     w.close();
   }
   if (deel('5zB0 een gedane notitie bewerken blijft gedaan (review 2 dec)')) {
