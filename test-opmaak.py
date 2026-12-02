@@ -650,6 +650,16 @@ async def main():
           const rij = [...document.querySelectorAll('#archiefScherm .logrij')].find((x) => x.querySelector('.nm').textContent === 'Archiefnotitie');
           const n = rij && rij.querySelector('.notitie'); const h = n ? Math.round(n.getBoundingClientRect().height) : -1; logSluiten && logSluiten(); toonScherm('doen'); return h; }''')
         check('Archief: een lange notitie op één regel (2 dec)', 18 <= r <= 28, r)
+        # Leesvenster bij een lange notitie (2 dec): tot 8 px onder de titelbalk; bij scrollen een lijn onder de naam.
+        r = await pg.evaluate('''async () => { const t = Array.from({ length: 60 }, (_, i) => 'regel ' + i + ' met wat tekst erbij').join('\\n');
+          handelen([{ actie: 'nieuw', soort: 'item', id: 'lv901', velden: { naam: 'Lange notitie', notitie: t } }]); afgeleid(); toonScherm('doen'); tekenDoen();
+          actieLezen(zoekItem('lv901')); await new Promise((x) => setTimeout(x, 80));
+          const p = document.querySelector('#keuze .paneel'), h = document.querySelector('header'), n = document.querySelector('#keuze .leesnaam'), v = document.querySelector('#keuze .notitievol');
+          const boven = Math.round(p.getBoundingClientRect().top - h.getBoundingClientRect().bottom), voor = getComputedStyle(n).boxShadow;
+          v.scrollTop = 200; v.dispatchEvent(new Event('scroll')); await new Promise((x) => setTimeout(x, 30));
+          const na = getComputedStyle(n).boxShadow; v.scrollTop = 0; v.dispatchEvent(new Event('scroll')); await new Promise((x) => setTimeout(x, 30));
+          const terug = getComputedStyle(n).boxShadow; sluitKeuze(); return [boven, voor === 'none', na !== 'none', terug === 'none'].join(); }''')
+        check('leesvenster, lange notitie: tot 8 px onder de titelbalk; lijn onder de naam alleen tijdens scrollen (2 dec)', r == '8,true,true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

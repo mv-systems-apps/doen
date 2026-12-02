@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8oiO0FHZtlxUfv/QtP3ZFL9E4G9QDoZ7g2xKC1BQ0V0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Fzo0yAgUmG3cVCGR9izhmBL2ZicH8XbC32jqX2Hni7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -556,6 +556,7 @@
   /* 12 px van de knoppen tot de naam, 6 px van de naam tot de regel eronder: naam en datum één blok, zoals in de lijst (2 dec). */
   #keuze .leesnaam{margin:0;padding:5px 16px 0;font-size:20px;line-height:1.3;color:var(--tekst);overflow-wrap:anywhere}
   #keuze .leesnaam + .notitievol{padding-top:4px}
+  #keuze .leesnaam.gescrold{box-shadow:0 1px 0 var(--lijn)}
   #actieOmzetten svg{width:22px;height:22px} /* zoals de drie notitieknoppen ernaast (1 dec, avond) */ /* 1 dec, avond: 56 px met het kruisje, zo hoog als de rijen */
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje (30 nov). */
   /* Vensters met velden (1 dec): 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
@@ -747,7 +748,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-021</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-022</div>
   </section>
 </main>
 
@@ -5160,6 +5161,12 @@ function notitiePaneel(a, inhoud) {
       const pl = tmp.firstChild; pl.classList.add('leesplekregel');
       inhoud.insertBefore(pl, inhoud.querySelector('.nregel.grijs')); } }
   k.querySelector('.paneel').appendChild(inhoud);
+  /* Een lange notitie (2 dec): het venster mag groeien tot 8 px onder de titelbalk (was 80% van het scherm); bij
+     scrollen een lijn onder de naam, zodat de tekst niet ongemerkt onder de titel doorloopt. */
+  const kopOnder = document.querySelector('header').getBoundingClientRect().bottom;
+  k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)';
+  const naamEl = k.querySelector('.leesnaam');
+  inhoud.addEventListener('scroll', () => { const gescrold = inhoud.scrollTop > 0; if (naamEl.classList.contains('gescrold') !== gescrold) naamEl.classList.toggle('gescrold', gescrold); }, { passive: true });
   k.querySelector('.kruis').addEventListener('click', sluitKeuze);
   /* De klik die na het loslaten nog op het scherm valt, sluit het paneel niet meteen weer. */
   const geopend = Date.now();
