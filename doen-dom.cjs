@@ -895,7 +895,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('doen-filters: Alles (standaard, links), Nu, Later, Ooit, Herhalend; icoon en aantal', /^Alles:5\*,Nu:2,Later:2,Ooit:1,Herhalend:0$/.test(knoppen()) && koppen() === '', knoppen() + ' ' + koppen());
     controle('Alles: echt alles, zonder tussenkoppen; A–Z ook met te laat (rood) gewoon op naam (2 dec)', namen() === 'Later maand,Te laat,Vandaag,Volgend jaar,Zomaar' && !!dF.querySelector('#doenLijst .actierij .wanneer.laat'), namen());
     { const ic = (naam) => { const r = [...dF.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === naam); const s = r && r.querySelector('.wanneer .wicoon svg'); return s ? s.getAttribute('stroke') : '-'; };
-      controle('rij: klein icoon van het filter in die kleur voor de datum (te laat: Nu); zonder periode geen icoon', ic('Te laat') === '#C2410C' && ic('Volgend jaar') === '#0E6E8C' && ic('Zomaar') === '-', [ic('Te laat'), ic('Volgend jaar'), ic('Zomaar')].join()); }
+      controle('rij: klein icoon van het filter in die kleur voor de datum (te laat: donkerrood, 2 dec); zonder periode geen icoon', ic('Te laat') === '#B71C1C' && ic('Volgend jaar') === '#0E6E8C' && ic('Zomaar') === '-', [ic('Te laat'), ic('Volgend jaar'), ic('Zomaar')].join()); }
     wF.eval("{ const a = acties.find((x) => x.naam === 'Zomaar'); handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'prio', oud: '', nieuw: 'hoog' }]); }"); await slaap(30);
     controle('A–Z met belangrijk: die bovenaan, dan alles op naam (2 dec)', namen() === 'Zomaar,Later maand,Te laat,Vandaag,Volgend jaar', namen());
     wF.eval("{ const a = acties.find((x) => x.naam === 'Zomaar'); handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'prio', oud: 'hoog', nieuw: '' }]); }"); await slaap(30);
@@ -3348,6 +3348,36 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("gekozen = ''; afgeleid(); toonScherm('doen'); tekenDoen()"); await slaap(30);
     k.click(); await slaap(20);
     controle('Zonder map: alleen de volgorde; geen plat blok', rij() === 'datum,az*' && !/plat/.test(blokken()), rij() + ' | ' + blokken());
+    w.close();
+  }
+  if (deel('5zAU dubbeltik op het actieve filter; Nu oranje, te laat rood (2 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const huis = await maak('Huis');
+    const v = w.eval('datumTekst(new Date())'), gisteren = w.eval("verschuif(datumTekst(new Date()), -1, 'dag')");
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'u0001', velden: { naam: 'Vandaag', lijst: 'l1111', datum: '" + v + "' } }, { actie: 'nieuw', soort: 'item', id: 'u0002', velden: { naam: 'Gisteren', datum: '" + gisteren + "' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const f = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k] + ','));
+    const rgb = (h) => 'rgb(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
+    controle('Nu licht: oranje vlak #FFF1E0, icoon en cijfer #B45309; Herhalend licht #E8F4E9', f('nu').style.background === rgb('#FFF1E0') && f('nu').style.color === rgb('#B45309') && f('herhaal').style.background === rgb('#E8F4E9'), f('nu').style.background + ' ' + f('nu').style.color);
+    const wann = (id) => d.querySelector('#doenLijst .actierij[data-id="' + id + '"] .wanneer');
+    controle('te laat: datum en icoon donkerrood; vandaag: oranje icoon, gewone tekst', wann('u0002').classList.contains('laat') && w.getComputedStyle(wann('u0002')).color === rgb('#B71C1C') && wann('u0002').querySelector('.wicoon svg').getAttribute('stroke') === '#B71C1C' && wann('u0001').querySelector('.wicoon svg').getAttribute('stroke') === '#B45309' && !wann('u0001').classList.contains('laat'));
+    const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok]')].map((b) => b.dataset.blok).join();
+    f('alles').click(); await slaap(10); f('alles').click(); await slaap(30);
+    controle('dubbeltik op het actieve filter: Eén lijst', w.eval('platLijst') && /^plat/.test(blokken()) && w.eval("doen.filter") === 'alles', blokken());
+    f('alles').click(); await slaap(10); f('alles').click(); await slaap(30);
+    controle('nog een dubbeltik: Per lijst', !w.eval('platLijst') && /lijst:l1111/.test(blokken()), blokken());
+    f('nu').click(); await slaap(10); f('nu').click(); await slaap(30);
+    controle('dubbeltik op een ander filter: alleen dat filter, de indeling blijft', w.eval("doen.filter") === 'nu' && !w.eval('platLijst'), blokken());
+    await slaap(450);
+    f('nu').click(); await slaap(450); f('nu').click(); await slaap(30);
+    controle('twee tikken met een pauze: geen wissel', !w.eval('platLijst'));
+    f('nu').click(); await slaap(10); f('nu').click(); await slaap(30);
+    controle('en daarna snel: wel', w.eval('platLijst'));
+    w.eval("gekozen = ''; afgeleid(); tekenDoen()"); await slaap(450);
+    f('alles').click(); await slaap(10); f('alles').click(); await slaap(10); f('alles').click(); await slaap(10); f('alles').click(); await slaap(30);
+    controle('Zonder map: een dubbeltik doet niets', w.eval('platLijst'));
     w.close();
   }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {

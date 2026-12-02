@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CWr5MoVZeHhcjxnYly+iuEysR6VcWIcSLdvaFiu0yIM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-H9nFLl2/R9bEmkp4fQpbNgoJ+EpCQ9bDYoxru6LcDVY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -178,7 +178,7 @@
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel (review 2 dec). */
   .zoekrij .zoeksub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
-  .actierij .wanneer.laat{color:#A84A0A}
+  .actierij .wanneer.laat{color:#B71C1C} /* 2 dec: te laat donkerrood (Nu is oranje) */
   .actierij.gedaan .nm{text-decoration:line-through;color:#6B7482}
   .actierij.vertrekt{opacity:.55}
   .segment{display:flex;gap:4px}
@@ -740,7 +740,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-01B</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-01C</div>
   </section>
 </main>
 
@@ -5963,8 +5963,9 @@ const doen = { dicht: new Set(['gedaan']), vertrekt: new Map(), filter: 'alles',
    Nu: kalender met één rij (deze week); Later: kalender met een pijl; Ooit: kalender met een streep (geen periode);
    Herhaal: de herhaalpijlen; Alles: een lijst. */
 const DOEN_KORT = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhaal', alles: 'Alles' };
-const DOEN_KLEUR = { nu: '#C2410C', later: '#0E6E8C', ooit: '#5A6472', herhaal: '#2F7D32', alles: '#334E68' };
-const DOEN_TINT = { nu: '#FBE7DD', later: '#DDEEF3', ooit: '#ECEEF1', herhaal: '#E3F1E4', alles: '#D3DCE6' }; // 1 dec: Ooit weer zijn eigen grijs; Alles iets donkerder (anders gelijk aan Ooit)
+const DOEN_KLEUR = { nu: '#B45309', later: '#0E6E8C', ooit: '#5A6472', herhaal: '#2F7D32', alles: '#334E68' };
+const DOEN_TINT = { nu: '#FFF1E0', later: '#DDEEF3', ooit: '#ECEEF1', herhaal: '#E8F4E9', alles: '#D3DCE6' }; // 1 dec: Ooit weer zijn eigen grijs; Alles iets donkerder (anders gelijk aan Ooit). 2 dec: Nu echt oranje (was rood-oranje, licht zalmroze); Nu en Herhalend licht genoeg voor 4,5:1
+const LAAT_KLEUR = '#B71C1C'; // te laat (2 dec): tekst en icoon in de regel
 const KWART = ['M12 12V3.5A8.5 8.5 0 0 1 20.5 12z', 'M12 12H20.5A8.5 8.5 0 0 1 12 20.5z', 'M12 12V20.5A8.5 8.5 0 0 1 3.5 12z', 'M12 12H3.5A8.5 8.5 0 0 1 12 3.5z'];
 const KAL = '<rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>';
 const DOEN_PAD = {
@@ -5991,7 +5992,7 @@ function wanneerRegel(a, vandaag, groep) {
     /* Alleen de periode wordt gemeten en ingekort (eigen blokje); "· ⟳ herhaling" loopt vrij door (R6). */
     /* Het icoon van het filter waar de actie staat, in die kleur (28 nov; te laat: waar hij naartoe doorrolt). */
     const band = doenBand(a.datum, vandaag);
-    if (band) { const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = svgIcoon(DOEN_PAD[band](DOEN_KLEUR[band]), DOEN_KLEUR[band], 16); w.appendChild(ic); }
+    if (band) { const kl = groep === 'laat' ? LAAT_KLEUR : DOEN_KLEUR[band]; const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = svgIcoon(DOEN_PAD[band](kl), kl, 16); w.appendChild(ic); }
     const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
     dagIn(dt, '', periodeRegel(a.datum, vandaag));
     if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.innerHTML = HERHAAL_IC; w.appendChild(h); w.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); }
@@ -6774,6 +6775,8 @@ function tekenDoen() {
   if (!z) logRij(doel, 'archief');
 }
 /* De filterknoppen: icoon en aantal (te laat telt mee). */
+const DUBBELTIK_MS = 350;
+let filterTik = { k: '', t: 0 };
 function tekenDoenFilters(open, vandaag, zoekend, actief) {
   const f = $('doenFilters');
   f.innerHTML = '';
@@ -6791,7 +6794,14 @@ function tekenDoenFilters(open, vandaag, zoekend, actief) {
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('click', () => {
-      if (zoekend) doen.zoekIn = doen.zoekIn === k ? '' : k; else doen.filter = k;
+      if (zoekend) { doen.zoekIn = doen.zoekIn === k ? '' : k; tekenDoen(); return; }
+      /* Dubbeltik op het filter dat al actief was (2 dec): wisselen tussen Per lijst en Eén lijst. Een tik op een
+         ander filter kiest alleen dat filter, ook als er snel een tweede tik op volgt. */
+      const t = performance.now();
+      if (!aan) filterTik = { k: '', t: 0 };
+      else if (filterTik.k === k && t - filterTik.t < DUBBELTIK_MS) { filterTik = { k: '', t: 0 }; if (indelingKiesbaar()) sorteerKiezen(platLijst ? 'lijst' : 'plat'); return; }
+      else filterTik = { k, t };
+      doen.filter = k;
       tekenDoen();
     });
     f.appendChild(b);
