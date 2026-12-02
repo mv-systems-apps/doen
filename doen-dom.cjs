@@ -1524,7 +1524,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     /* Bewerken: kleur en naam. */
     d.getElementById('tab-mappen').click(); await slaap(30);
     d.querySelector('#mapLijst .maprij[data-id="' + werk + '"] .nm').click(); await slaap(30);
-    controle('tik op de naam: het mapscherm (terug, naam, ster, potlood; Lijsten)', !d.getElementById('mapScherm').hidden && d.querySelector('#mapScherm h2').textContent === 'Werk' && !!d.querySelector('#mapScherm .terug') && !!d.querySelector('#mapScherm .ster')
+    controle('tik op de naam: het mapscherm (terug, naam, potlood; ster in het bewerkvenster, 2 dec; Lijsten)', !d.getElementById('mapScherm').hidden && d.querySelector('#mapScherm h2').textContent === 'Werk' && !!d.querySelector('#mapScherm .terug') && !d.querySelector('#mapScherm .wdkop .ster') && !!d.querySelector('#mapScherm .wdkop .bewerk')
       && /Lijsten/.test(d.querySelector('#mapScherm .kopbalk').textContent) && w.eval('gekozen') === werk);
     d.querySelector('#mapScherm .bewerk').click(); await slaap(30);
     const k = d.getElementById('keuze');
@@ -2082,11 +2082,13 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('mapscherm zonder favorieten: één blok Lijsten op naam, lijsticoon in de mapkleur', !d.getElementById('lijstFav') && msNamen('#lijstRest') === 'Afval,Klussen,Tuin' && /Lijsten/.test(d.querySelector('#lijstRest .kopbalk').textContent)
       && d.querySelector('#lijstRest .maprij .lijstic svg').getAttribute('stroke') === '#2D69EB', msNamen('#lijstRest'));
     w.eval("lijstOpenen('l1111')"); await slaap(30);
-    const ster = () => d.querySelector('#mapScherm .wdkop .ster');
-    controle('lijstscherm: ster in de kop (uit), lijsticoon in de mapkleur', !!ster() && ster().getAttribute('aria-pressed') === 'false' && d.querySelector('#mapScherm .wdkop .kopicoon svg').getAttribute('stroke') === '#2D69EB');
+    const ster = () => d.querySelector('#keuze .kop .ster'), bewerk = async (l) => { w.eval("lijstBewerken('" + l + "', '" + huis + "')"); await slaap(30); };
+    controle('lijstscherm (2 dec): geen ster in de kop; lijsticoon in de mapkleur', !d.querySelector('#mapScherm .wdkop .ster') && d.querySelector('#mapScherm .wdkop .kopicoon svg').getAttribute('stroke') === '#2D69EB');
+    await bewerk('l1111');
+    controle('bewerkvenster van een lijst: ster en ↓ naast het kruisje (uit)', !!ster() && ster().getAttribute('aria-pressed') === 'false' && ster().nextElementSibling.classList.contains('opzij') && ster().nextElementSibling.nextElementSibling.classList.contains('kruis'));
     ster().click(); await slaap(30);
     controle('ster: Tuin favoriet (fav 1), meteen', ster().getAttribute('aria-pressed') === 'true' && w.eval("modelVan('" + huis + "').lijsten.get('l1111').fav") === '1');
-    w.eval("lijstSluiten(); lijstOpenen('l2222')"); await slaap(30); ster().click(); await slaap(30);
+    w.eval('sluitKeuze()'); await bewerk('l2222'); ster().click(); await slaap(30); w.eval('sluitKeuze()');
     w.eval('lijstSluiten()'); await slaap(30);
     controle('mapscherm: Favorieten (eigen volgorde) en Lijsten (op naam; 2 dec)', msNamen('#lijstFav') === 'Tuin,Klussen' && msNamen('#lijstRest') === 'Afval' && /Lijsten/.test(d.querySelector('#lijstRest .kopbalk').textContent), msNamen('#lijstFav') + '|' + msNamen('#lijstRest'));
     d.getElementById('lijstVolgorde').click(); await slaap(20);
@@ -2098,7 +2100,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     d.querySelector('#lijstRest .kopbalk').click(); await slaap(20);
     controle('Overige dichtklappen: onthouden per apparaat', !d.querySelector('#lijstRest .maprij') && w.eval("doen.dicht.has('m:rest')"));
     d.querySelector('#lijstRest .kopbalk').click(); await slaap(20);
-    w.eval("lijstOpenen('l2222')"); await slaap(30); ster().click(); await slaap(30);
+    await bewerk('l2222'); ster().click(); await slaap(30); w.eval('sluitKeuze()');
     controle('ster uit: Klussen eraf, Tuin schuift naar 1', w.eval("[...modelVan('" + huis + "').lijsten.values()].map((l) => l.naam + (l.fav || '')).join()") === 'Tuin1,Klussen,Afval');
     w.eval('mapSluiten()'); await slaap(20); d.getElementById('tab-doen').click(); await slaap(20);
     controle('tab Lijsten: Lijst?, favorieten, dan op naam', volg() === 'Lijst?,Tuin,Afval,Klussen', volg());
@@ -3239,18 +3241,20 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Zolder' } }, { actie: 'nieuw', soort: 'item', id: 'z1111', velden: { naam: 'Dozen', lijst: 'l2222' } }, { actie: 'nieuw', soort: 'item', id: 'z2222', velden: { naam: 'Gras', lijst: 'l1111' } }], '" + huis + "'))"); await rust(2500);
     d.getElementById('tab-mappen').click(); await slaap(30);
     w.eval("mapOpenen('" + oud + "')"); await slaap(40);
-    const o = () => d.querySelector('#mapScherm .wdkop .opzij');
-    controle('mapscherm: naast de ster een ↓ (Naar Overig), uit', !!o() && o().previousElementSibling.classList.contains('ster') && o().getAttribute('aria-pressed') === 'false' && o().getAttribute('aria-label') === 'Naar Overig');
+    controle('mapscherm (2 dec, middag): geen ster en ↓ in de kop', !d.querySelector('#mapScherm .wdkop .ster') && !d.querySelector('#mapScherm .wdkop .opzij'));
+    w.eval("mapBewerken('" + oud + "')"); await slaap(30);
+    const o = () => d.querySelector('#keuze .kop .opzij');
+    controle('bewerkvenster: naast de ster een ↓ (Naar Overig), uit', !!o() && o().previousElementSibling.classList.contains('ster') && o().getAttribute('aria-pressed') === 'false' && o().getAttribute('aria-label') === 'Naar Overig');
     o().click(); await slaap(30);
     const c = () => w.eval("JSON.stringify(model.mappen.get('" + oud + "'))");
     controle('↓ aan: prio laag, de ster (favoriet) eraf', JSON.parse(c()).prio === 'laag' && !JSON.parse(c()).fav && o().getAttribute('aria-pressed') === 'true', c());
-    w.eval('mapSluiten()'); await slaap(30);
+    w.eval('sluitKeuze(); mapSluiten()'); await slaap(30);
     const koppen = () => [...d.querySelectorAll('#mapLijst .kopbalk')].map((k) => k.textContent.replace(/\s+/g, ' ').trim()).join('|');
     controle('Mappen: onderaan Overig, standaard dicht (geen regels)', /Overig ?1/.test(koppen()) && ![...d.querySelectorAll('#mapLijst .maprij .nm')].some((x) => x.textContent === 'Oud'), koppen());
     w.eval("mapOpenen('" + oud + "')"); await slaap(40);
-    d.querySelector('#mapScherm .wdkop .ster').click(); await slaap(30);
-    controle('ster aan: ↓ eraf (sluiten elkaar uit)', JSON.parse(c()).fav === '1' && !JSON.parse(c()).prio, c());
     w.eval("mapBewerken('" + oud + "')"); await slaap(30);
+    d.querySelector('#keuze .kop .ster').click(); await slaap(30);
+    controle('ster aan: ↓ eraf (sluiten elkaar uit)', JSON.parse(c()).fav === '1' && !JSON.parse(c()).prio && o().getAttribute('aria-pressed') === 'false', c());
     const pk = d.querySelector('#keuze .kop');
     controle('bewerkvenster van een map: de ↓ direct naast de ster, voor het kruisje', !!pk.querySelector('.opzij') && pk.querySelector('.ster').nextElementSibling === pk.querySelector('.opzij') && pk.querySelector('.opzij').nextElementSibling.classList.contains('kruis'));
     pk.querySelector('.opzij').click(); await slaap(30);
@@ -3259,8 +3263,9 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     d.querySelector('#keuze .kruis').click(); await slaap(30);
     w.eval('mapSluiten()'); await slaap(20);
     w.eval("mapOpenen('" + huis + "')"); await slaap(40); w.eval("lijstOpenen('l2222')"); await slaap(40);
-    o().click(); await slaap(30);
-    controle('lijstscherm: ↓ zet de lijst in Overig', w.eval("modelVan('" + huis + "').lijsten.get('l2222').prio") === 'laag');
+    w.eval("lijstBewerken('l2222', '" + huis + "')"); await slaap(30);
+    o().click(); await slaap(30); w.eval('sluitKeuze()');
+    controle('bewerkvenster van een lijst: ↓ zet de lijst in Overig', w.eval("modelVan('" + huis + "').lijsten.get('l2222').prio") === 'laag');
     w.eval('lijstSluiten()'); await slaap(30);
     controle('mapscherm: Lijsten en daaronder Overig, dicht', !!d.getElementById('lijstRest') && !!d.getElementById('lijstOverig') && !d.querySelector('#lijstOverig .maprij') && /Overig/.test(d.querySelector('#lijstOverig .kopbalk').textContent));
     d.querySelector('#lijstOverig .kopbalk').click(); await slaap(30);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JdI5/U4uW3gg1wSQsXQMREMFl1jNml4v0AMLOhsm8wc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TkV8KdfR9GVNAn2C+2Zj46arUgA2YQTXDDK3ztXE0pU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -45,8 +45,8 @@
   #sorteren{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #sorteren[hidden]{display:none}
   #wolk svg{flex-shrink:0}
-  /* Laptopmodus (30 nov, per apparaat): geen tabbalk (de kop wisselt tussen Lijsten en Mappen); de filters lager,
-     het aantal naast het icoon. */
+  /* Laptopmodus (30 nov, per apparaat): geen tabbalk (de kop wisselt tussen Lijsten en Mappen); de balk onderaan zo
+     breed als de inhoud; Wanneer en Herhalen met het onderschrift naast het icoon. (De filters zijn sinds 2 dec overal gelijk.) */
   body.laptop nav{display:none}
   /* Iconen in de velden (30 nov avond): notitie en link links in het vak, lijst in het kiesveld (zoals de map). */
   .metic{position:relative;display:block}
@@ -715,7 +715,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-014</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-015</div>
   </section>
 </main>
 
@@ -5531,14 +5531,11 @@ function tekenMapScherm() {
   sorteerKnop();
   const doel = $('mapScherm');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar mappen">' + PIJL_TERUG + '</button><h2></h2>' +
-    '<button class="icoonknop ster" type="button"></button><button class="icoonknop opzij" type="button"></button><button class="icoonknop bewerk" type="button" aria-label="Map bewerken">' + POTLOOD + '</button></div><div class="mapinhoud"></div>';
+    '<button class="icoonknop bewerk" type="button" aria-label="Map bewerken">' + POTLOOD + '</button></div><div class="mapinhoud"></div>';
   doel.querySelector('h2').textContent = c.naam;
   doel.querySelector('h2').insertAdjacentHTML('beforebegin', '<button class="kopicoon" type="button">' + MAP_IC(kleurVan(c)) + '</button>');
   kopKlapbaar(doel.querySelector('.wdkop'), cs);
-  const aan = !!favNr(c), ster = doel.querySelector('.ster');
-  ster.innerHTML = STER_GEEL(aan); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', 'Favoriet');
-  ster.addEventListener('click', () => { favorietWisselen(cs.id); tekenMapScherm(); });
-  { const o = doel.querySelector('.opzij'), id = cs.id; opzijKnop(o, c.prio === 'laag' && !favNr(c)); o.addEventListener('click', () => { opzijWisselen('map', undefined, id); tekenMapScherm(); }); }
+  /* Ster en ↓ niet meer in de kop (2 dec, middag): in het bewerkvenster naast het kruisje, zoals bij acties. */
   doel.querySelector('.terug').addEventListener('click', mapSluiten);
   doel.querySelector('.bewerk').addEventListener('click', () => mapBewerken(cs.id));
   /* De link alleen als hij veilig is (https), net als bij items (review 30 nov: een handbewerkt bestand). */
@@ -5600,18 +5597,14 @@ function tekenLijstScherm(c) {
   const lid = l.id;
   const doel = $('mapScherm');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><span class="kopicoon" aria-hidden="true">' + lijstIcoon(kleurVan(c), false) + '</span>' +
-    '<h2 class="metsub"><span class="nm"></span><span class="sub"></span></h2><button class="icoonknop ster" type="button"></button><button class="icoonknop opzij" type="button"></button><button class="icoonknop bewerk" type="button" aria-label="Lijst bewerken">' + POTLOOD + '</button></div>' +
+    '<h2 class="metsub"><span class="nm"></span><span class="sub"></span></h2><button class="icoonknop bewerk" type="button" aria-label="Lijst bewerken">' + POTLOOD + '</button></div>' +
     '<div class="mapinhoud"></div>';
   doel.querySelector('h2 .nm').textContent = l.naam;
   doel.querySelector('h2 .sub').textContent = c.naam;
   doel.querySelector('.terug').setAttribute('aria-label', 'Terug naar ' + c.naam);
   doel.querySelector('.terug').addEventListener('click', lijstSluiten);
   doel.querySelector('.bewerk').addEventListener('click', () => lijstBewerken(lid, b));
-  /* Favoriet (1 dec): de ster, zoals in de kop van een map; meteen. */
-  const aan = !!favNr(l), ster = doel.querySelector('.ster');
-  ster.innerHTML = STER_GEEL(aan); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', 'Favoriet');
-  ster.addEventListener('click', () => lijstFavorietWisselen(b, lid));
-  { const o = doel.querySelector('.opzij'); opzijKnop(o, opzij(l)); o.addEventListener('click', () => { opzijWisselen('lijst', b, lid); tekenMapScherm(); }); }
+  /* Ster en ↓: in het bewerkvenster (potlood), naast het kruisje (2 dec, middag). */
   const q = $('mapTekst').value, past = schoonTekst(q) && q[0] !== '/' ? zoekerOok(q) : null; // # zoekt op tag (1 dec)
   const vandaag = datumTekst(new Date());
   const act = [], laat = [], not = [];
@@ -6374,6 +6367,14 @@ function lijstBewerken(id, b) {
   if (!l) return;
   sluitKeuze();
   const k = keuzePaneel('Lijst');
+  /* Ster en ↓ naast het kruisje (2 dec, middag), zoals bij een map; meteen, los van Opslaan. */
+  { const ster = document.createElement('button'), onb = document.createElement('button');
+    ster.type = onb.type = 'button'; ster.className = 'icoonknop ster'; onb.className = 'icoonknop opzij';
+    const zet = () => { const nu = modelVan(b) && modelVan(b).lijsten.get(id); const aan = !!(nu && favNr(nu)); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', aan ? 'Geen favoriet meer' : 'Favoriet'); ster.innerHTML = STER_GEEL(aan); opzijKnop(onb, !!nu && opzij(nu)); };
+    zet();
+    ster.addEventListener('click', () => { lijstFavorietWisselen(b, id); zet(); if (cs.id) tekenMapScherm(); });
+    onb.addEventListener('click', () => { opzijWisselen('lijst', b, id); zet(); if (cs.id) tekenMapScherm(); });
+    k.querySelector('.kop').insertBefore(ster, k.querySelector('.kruis')); k.querySelector('.kop').insertBefore(onb, k.querySelector('.kruis')); }
   k.querySelector('.opties').outerHTML = '<div class="bewerk"><div class="veld"><label for="lijstNaam" class="vh">Naam</label><input id="lijstNaam" type="text" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div></div>' +
     '<div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" type="button" aria-label="Lijst verwijderen">' + PRULLENBAK + '</button><button class="knop" id="lijstOpslaan" type="button">Opslaan</button></div>';
   const inp = k.querySelector('#lijstNaam'); inp.value = l.naam;
