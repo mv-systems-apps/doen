@@ -322,6 +322,23 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.close();
   }
 
+  if (deel('5zAK bewerkscherm in een andere map toont na opslaan de nieuwe waarde (2 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const club = await maak('Club'); const huis = await maak('Huis');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l9001', velden: { naam: 'Bestuur' } }, { actie: 'nieuw', soort: 'item', id: 'i9001', velden: { naam: 'Oud', lijst: 'l9001' } }], '" + club + "'))"); await rust(2600);
+    w.eval("toonScherm('mappen'); mapOpenen('" + club + "')"); await slaap(40); w.eval("lijstOpenen('l9001')"); await slaap(40);
+    const rij = () => d.querySelector('#mapScherm .zoekrij[data-id="i9001"]');
+    rij().querySelector('.tekstknop').click(); await slaap(40);
+    controle('andere map dan gekozen: het bewerkscherm opent met de naam', w.eval('gekozen') === huis && d.getElementById('actieNaam').value === 'Oud');
+    d.getElementById('actieNaam').value = 'Nieuw'; d.getElementById('actieNaam').dispatchEvent(new w.Event('input')); d.getElementById('actieOpslaan').click(); await slaap(40);
+    rij().querySelector('.tekstknop').click(); await slaap(40);
+    controle('na opslaan opnieuw openen: de nieuwe naam, ook in het bewerkscherm (niet de oude uit het geheugen)', rij().querySelector('.nm').textContent === 'Nieuw' && d.getElementById('actieNaam').value === 'Nieuw', d.getElementById('actieNaam').value);
+    d.getElementById('actieDicht').click(); await slaap(30);
+    w.close();
+  }
+
   if (deel('5zAG sorteerknop A–Z of datum (1 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
@@ -1050,7 +1067,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       wW.eval("bd.datum = '" + terug + "'; tekenWanneer()");
       controle('datumveld, kwartaal: het icoon volgt het gekozen kwartaal (K1 rechtsboven, K3 linksonder)', k1 === wW.eval('KWART[0]') && k3 === wW.eval('KWART[2]'), k1 + ' / ' + k3);
     }
-    controle('lijstregel volgende week: "wk (7–13 dec)" met de eigen pijl, geen teken → (1 dec)', wW.eval("(() => { const s = document.createElement('span'); dagIn(s, '', periodeRegel('" + volgende + "', datumTekst(new Date()))); return /^wk \\(\\d/.test(s.textContent) && s.querySelectorAll('svg.pijl').length === 1 && s.querySelector('svg.pijl').getAttribute('aria-label') === 'volgende'; })()"));
+    controle('lijstregel volgende week: "wk 7–13 dec" met de eigen pijl, zonder haakjes (2 dec), geen teken → (1 dec)', wW.eval("(() => { const s = document.createElement('span'); dagIn(s, '', periodeRegel('" + volgende + "', datumTekst(new Date()))); return /^wk \\d/.test(s.textContent) && !/[()]/.test(s.textContent) && s.querySelectorAll('svg.pijl').length === 1 && s.querySelector('svg.pijl').getAttribute('aria-label') === 'volgende'; })()"));
     const inp = dW.querySelector('#wanneerBlader input[type="date"]');
     const verder = wW.eval("verschuif(datumTekst(new Date()), 21, 'dag')");
     inp.value = verder; inp.dispatchEvent(new wW.Event('change')); await slaap(10);
@@ -1060,7 +1077,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     dW.getElementById('actieOpslaan') ? dW.getElementById('actieOpslaan').click() : dW.querySelector('#actieScherm .opslaan').click(); await slaap(40);
     controle('opgeslagen als ISO-week', wW.eval("acties.find((a) => a.naam === 'Ramen lappen').datum") === nu, wW.eval("acties.find((a) => a.naam === 'Ramen lappen').datum"));
     const wanneer = () => { const r = [...dW.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === 'Ramen lappen'); return r && r.querySelector('.wanneer') ? r.querySelector('.wanneer').textContent : ''; };
-    controle('in de lijst: "nu (…)" met het icoon van Week (30 nov: kort)', wanneer().startsWith('nu (') && !!dW.querySelector('#doenLijst .actierij .wicoon'), wanneer());
+    controle('in de lijst: "nu 30 nov – 6 dec" zonder haakjes (2 dec) met het icoon van Week', /^nu \d/.test(wanneer()) && !/[()]/.test(wanneer()) && !!dW.querySelector('#doenLijst .actierij .wicoon'), wanneer());
     wW.eval("Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return this.classList.contains('pas') ? 80 : 0; } }); Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get() { return this.classList.contains('pas') ? 200 : 0; } })");
     wW.eval("handelen([{ actie: 'zet', soort: 'item', id: acties.find((a) => a.naam === 'Ramen lappen').id, veld: 'datum', oud: '" + nu + "', nieuw: '" + wW.eval("verschuif('" + nu + "', 3, 'week')") + "' }])"); await slaap(60);
     controle('past niet (gemeten): "wkN" (1 dec: zonder spatie)', /^wk\d+$/.test(wanneer()), wanneer());

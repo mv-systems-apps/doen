@@ -397,10 +397,13 @@ async def main():
           const uit = [n.top - x.bottom, d.top - n.bottom, k.top - d.bottom, p.bottom - k.bottom, o.width].map(Math.round).join('/') + ',' + labels + ',' + getComputedStyle(document.querySelector('#keuze .opnknop')).backgroundColor;
           sluitKeuze(); logSluiten(); for (const x of document.querySelectorAll('.melding')) x.remove(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
         check('venster Archief-regel: geen zichtbare labels, 12 px tussen alles, 16 eronder, Opnieuw grijs 48 px', r == '12/12/12/16/48,true,rgb(226, 232, 239)', r)
-        # Titelbalk (review 2 dec): een lange status kapt af, een korte mapnaam blijft heel (360 px, met de sorteerknop).
-        r = await pg.evaluate('''async () => { toonScherm('doen'); const t = $('wolkTekst').textContent; $('wolkTekst').textContent = 'geen OneDrive-map'; $('sorteren').hidden = false; $('kopNaam').textContent = 'Vereniging Oost'; await new Promise((x) => setTimeout(x, 30));
-          const n = $('kopNaam'), w = $('wolkTekst'); const uit = (n.clientWidth >= 90) + ',' + (w.scrollWidth > w.clientWidth) + ',' + (document.documentElement.scrollWidth <= innerWidth) + ',' + n.clientWidth; $('wolkTekst').textContent = t; kopTekenen(); return uit; }''')
-        check('titelbalk: lange status kapt af, de mapnaam houdt ruimte; niets breder dan het scherm', r.startswith('true,true,true'), r)
+        # Titelbalk (review 2 dec, 360 px, met de sorteerknop): past de mapnaam niet, dan kapt een lange status af (hooguit
+        # 45%); een tijd blijft heel; met een korte mapnaam blijft ook een lange status heel.
+        r = await pg.evaluate('''async () => { toonScherm('doen'); const t = $('wolkTekst').textContent, nm = $('kopNaam').textContent; $('sorteren').hidden = false;
+          const zet = async (n, st) => { $('kopNaam').textContent = n; $('wolkTekst').textContent = st; kopPassen(); await new Promise((x) => setTimeout(x, 30)); const a = $('kopNaam'), b = $('wolkTekst'); return [a.scrollWidth <= a.clientWidth, b.scrollWidth <= b.clientWidth, a.clientWidth >= 90, document.documentElement.scrollWidth <= innerWidth]; };
+          const een = await zet('Vereniging Oost', 'geen OneDrive-map'), twee = await zet('Werk en vereniging met een lange naam', '06:01'), drie = await zet('Doen', 'niet aangemeld');
+          $('wolkTekst').textContent = t; $('kopNaam').textContent = nm; kopTekenen(); return [een[1], een[2], een[3], twee[1], twee[0], drie[0], drie[1]].join(); }''')
+        check('titelbalk: lange status kapt af als de naam niet past (naam houdt ruimte), een tijd blijft heel, korte naam: alles heel', r == 'false,true,true,true,false,true,true', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 50));
@@ -409,7 +412,7 @@ async def main():
           return Math.round((v - l) * 10) / 10 + ''; }''')
         check('kop Vastgezet: de naam op dezelfde lijn als de lijstnamen (1 dec)', r == '0', r)
         # De pijl van volgende week (1 dec): aan beide kanten ongeveer even veel ruimte (2–4 px).
-        r = await pg.evaluate('''async () => { const el = document.createElement('span'); el.style.fontSize = '17px'; document.body.appendChild(el); metPijl(el, 'wk→ (7–13 dec)');
+        r = await pg.evaluate('''async () => { const el = document.createElement('span'); el.style.fontSize = '17px'; document.body.appendChild(el); metPijl(el, 'wk→ 7–13 dec');
           const p = el.querySelector('svg.pijl').getBoundingClientRect(), r1 = document.createRange(); r1.selectNodeContents(el.firstChild); const a = r1.getBoundingClientRect();
           const r2 = document.createRange(); r2.setStart(el.lastChild, 1); r2.setEnd(el.lastChild, 2); const b = r2.getBoundingClientRect(); el.remove();
           const v = p.left - a.right, n = b.left - p.right; return (v >= 2 && v <= 4 && n >= 2 && n <= 4 && Math.abs(v - n) <= 1) + '|' + v.toFixed(1) + '|' + n.toFixed(1); }''')

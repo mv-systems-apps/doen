@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K+M4aRZ1kdeB9ACTU+dzpnFHH/xBr5x5ZiZNuuG9lis='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MqcNgyv9WOCsQO61ZprRkwMBFKrbfvm66EOVk1laMQU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -37,7 +37,9 @@
   .merk span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .merk svg{flex-shrink:0}
   .merk .appic{margin-right:4px}
-  #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E6ECF2;font-size:17px;margin-left:auto;flex-shrink:1;min-width:0} /* review 2 dec: een lange status kapt af, niet alleen de mapnaam */
+  #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E6ECF2;font-size:17px;margin-left:auto;flex-shrink:0;min-width:0}
+  /* Krap (review 2 dec): past de mapnaam niet, dan krijgt de status hooguit 45% en kapt die af; een tijd blijft heel. */
+  #wolk.krap{max-width:45%}
   #wolkTekst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #sorteren{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #sorteren[hidden]{display:none}
@@ -714,7 +716,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352951-052</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352951-053</div>
   </section>
 </main>
 
@@ -1963,7 +1965,8 @@ function periodeTekst(d, vandaag, lang) {
   /* Kort in de lijst (29 nov): "dec" en "K4" (1 dec, was Q4); lang (lezen, bladeren) voluit. */
   if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1] + jr;
   /* Kort "wk51" (1 dec: zonder spatie, dan lees je het als één geheel naast de data). */
-  if (s === 'week') return (lang ? 'week ' : 'wk') + +d.slice(6) + jr + ' (' + weekBereik(d, lang) + ')';
+  /* In de lijst zonder haakjes (2 dec: "wk49 30 nov – 6 dec", zoals het datumveld); lang (lezen, meldingen) met. */
+  if (s === 'week') return lang ? 'week ' + +d.slice(6) + jr + ' (' + weekBereik(d, lang) + ')' : 'wk' + +d.slice(6) + jr + ' ' + weekBereik(d, lang);
   if (s === 'kwartaal') return (lang ? 'kwartaal ' : 'K') + d.slice(6) + jr;
   return s === 'jaar' ? j : '';
 }
@@ -3067,11 +3070,14 @@ function hm() { return gekozen ? modelVan(gekozen) || LEEG_MODEL : model; }
 function zoekItem(id) { return acties.find((x) => x.id === id) || notities.find((x) => x.id === id) || (bd.b !== undefined && bd.b !== gekozen ? vreemdItem(bd.b, id) : null); }
 /* Een item uit een andere map dan de gekozen (1 dec: bewerken vanuit het mapscherm, de gekozen map blijft): zoals in
    acties/notities, één keer per stand van het record (zelfde object zolang het record niet verandert). */
-const vreemd = { r: null, x: null };
+const vreemd = { r: null, sig: '', b: '', x: null };
 function vreemdItem(b, id) {
   const m = modelVan(b), r = m && m.items.get(id);
   if (!r) return null;
-  if (vreemd.r !== r) { vreemd.r = r; vreemd.x = Object.assign(r.soort === 'notitie' ? notitieVan(r, m) : actieVan(r, m), { b }); }
+  /* Het record wordt ter plekke gewijzigd (pasToe): vergelijk ook de inhoud, anders toonde het bewerkscherm na
+     opslaan in een andere map de oude naam (2 dec). */
+  const sig = JSON.stringify(r);
+  if (vreemd.r !== r || vreemd.sig !== sig || vreemd.b !== b) { vreemd.r = r; vreemd.sig = sig; vreemd.b = b; vreemd.x = Object.assign(r.soort === 'notitie' ? notitieVan(r, m) : actieVan(r, m), { b }); }
   return vreemd.x;
 }
 /* De open acties en notities van één map, voor de naamcontrole. */
@@ -4082,7 +4088,7 @@ function tekenWolk() {
     else if (sync.fout) tekst = 'niet gelukt';
     else if (sync.laatst) tekst = new Date(sync.laatst).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
     else tekst = 'gekoppeld';
-    $('wolkTekst').textContent = tekst;
+    $('wolkTekst').textContent = tekst; kopPassen();
     $('wolk').setAttribute('aria-label', 'Synchroniseren: ' + tekst + (sync.fout ? ' (' + sync.fout + ')' : ''));
   }));
 }
@@ -4252,8 +4258,9 @@ function relDag(datum) {
   return relDagen.m.get(String(datum || '').slice(0, 10)) || '';
 }
 /* { lang, kort }: lang = "gisteren 27 sep" (of de gewone tekst), kort = "gisteren" (of gelijk aan lang). */
-/* Een periode van een actie, { lang, kort }: dag zoals dagTekst; een week "deze week (30 nov – 6 dec)" /
-   "volgende week (…)" (kort zonder haakjes), anders "week 49 (30 nov – 6 dec)", kort "wk 49" (10). */
+/* Een periode van een actie, { lang, kort }: dag zoals dagTekst; een week in de lijst "nu 30 nov – 6 dec" /
+   "wk→ 7 – 13 dec" / "wk49 30 nov – 6 dec" (2 dec: zonder haakjes), kort "nu", "wk→", "wk49"; lang (lezen,
+   meldingen) "deze week (30 nov – 6 dec)". */
 function periodeRegel(d, vandaag, lang) {
   const gewoon = periodeTekst(d, vandaag, lang);
   /* Een maand in de regel (1 dec): voluit ("december", "januari '27"); past het niet, dan kort ("dec", "jan '27"). */
@@ -4261,8 +4268,8 @@ function periodeRegel(d, vandaag, lang) {
   if (periodeSoort(d) !== 'week') return dagTekst(d, gewoon, lang);
   /* In de regel kort (30 nov): "nu", "wk→" (volgende week; 30 nov avond; 1 dec zonder spatie), "wk51"; lang (lezen, meldingen) voluit. */
   const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : 'wk→') : '';
-  const haak = gewoon.slice(gewoon.indexOf(' ('));
-  return w ? { lang: w + haak, kort: w } : { lang: gewoon, kort: gewoon.slice(0, gewoon.indexOf(' (')) };
+  const bereik = weekBereik(d, lang), staart = lang ? ' (' + bereik + ')' : ' ' + bereik; // zonder haakjes in de lijst (2 dec)
+  return w ? { lang: w + staart, kort: w } : { lang: gewoon, kort: gewoon.slice(0, gewoon.length - staart.length) };
 }
 /* De pijl van volgende week (1 dec): een eigen, korte en dikke pijl in plaats van het teken →, overal even
    groot (0,7 keer de letter) en in de kleur van de tekst. De tekst zelf gaat als textContent. */
@@ -5246,6 +5253,7 @@ function kopTekenen() {
   const c = opLijsten ? huidigeMap() : null;
   const k = $('kopMap');
   $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Map?' : 'Doen';
+  kopPassen();
   /* De kop is overal een knop (Lijsten: naar Mappen; elders: naar Lijsten); zonder pijltje (1 dec, avond). */
   k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');
   document.documentElement.style.setProperty('--kop', c ? kleurVan(c) : KLEUR_HEX.leisteen);
@@ -6099,6 +6107,14 @@ const KLAP_UIT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" st
 /* Naast de klapknop (1 dec): de sortering die aan staat; een tik wisselt tussen A–Z en datum. */
 const SORT_AZ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5L6.5 3 9 9.5M4.8 7.5h3.4M4 14h5l-5 7h5"></path><path d="M17 4v16M13.5 16.5L17 20l3.5-3.5"></path></svg>';
 const SORT_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="7" width="9" height="9" stroke-width="1.8"></rect><path d="M1.5 10.5h9M4 5v3M8 5v3" stroke-width="1.8"></path><path d="M18.5 4v16M15.5 17l3 3 3-3"></path></svg>'; // 1 dec: het kalendertje los van de pijl
+/* Titelbalk (review 2 dec): alleen als de mapnaam niet past, mag de status inkorten (tot 45%); anders staan beide
+   heel. Eén meting bij een andere naam, status of breedte. */
+function kopPassen() {
+  const w = $('wolk'), n = $('kopNaam');
+  w.classList.remove('krap');
+  if (n.scrollWidth > n.clientWidth) w.classList.add('krap');
+}
+window.addEventListener('resize', kopPassen);
 /* De sorteerknop in de kop (1 dec, avond): op Lijsten en in een lijstscherm (de acties daar), niet met een ander
    deelscherm (editor, Archief) erover. */
 function sorteerKnop() {
