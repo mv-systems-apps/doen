@@ -205,7 +205,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const groepen = () => [...dC.querySelectorAll('#doenLijst .kopbalk')].map((k) => k.textContent.replace(/\s+/g, ' ').trim()).join('|');
     const rijC = (n) => [...dC.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
     const laat = (n) => !!rijC(n) && !!rijC(n).querySelector('.wanneer.laat');
-    controle('doen: nieuwe acties in Alles, zonder tussenkop (28 nov) en zonder datum', groepen() === '' && dC.querySelectorAll('#doenLijst .actierij').length === 2 && !rijC('Lamp vervangen').querySelector('.wanneer'), groepen());
+    controle('doen: nieuwe acties in Alles, in het blok Nieuw (2 dec laat) en zonder datum', groepen() === 'Nieuw2' && dC.querySelectorAll('#doenLijst .actierij').length === 2 && !rijC('Lamp vervangen').querySelector('.wanneer'), groepen());
     rijC('Vuilnis buiten zetten').querySelector('.tekst').click(); await slaap(30);
     controle('doen: bewerkscherm met Actie, Notitie, Link, Wanneer (niets gekozen, Herh. rechts en uit, 1 dec avond), geen Herhalen', !dC.getElementById('actieScherm').hidden && dC.getElementById('actieNaam').value === 'Vuilnis buiten zetten'
       && [...dC.querySelectorAll('#wanneerSoort button')].map((b) => b.textContent).join() === 'Dag,Wk,Mnd,Kw.,Jr,Herh.' && !dC.querySelector('#wanneerSoort [role="radio"][aria-checked="true"]') && dC.getElementById('herhaalAan').disabled && dC.getElementById('herhaalVeld').hidden);
@@ -1484,7 +1484,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const dv = d.getElementById('doenTekst'); dv.value = 'Kraan repareren'; dv.dispatchEvent(new w.Event('input')); d.defaultView.eval('actieToevoegen()'); await rust(2500);
     controle('een nieuwe actie komt in de gekozen map (niet in doen.json)', !!Object.values(JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).items).find((x) => x.naam === 'Kraan repareren') && !Object.values(JSON.parse(od.bestanden['doen.json'].tekst).items).find((x) => x.naam === 'Kraan repareren'));
     { const blok = (b) => { const s = d.querySelector('#doenLijst [data-blok="' + b + '"]'); return s ? s.textContent : ''; };
-      controle('Lijsten toont alleen de gekozen map; Zonder map niet (29 nov)', /Kraan repareren/.test(blok('lijst:')) && !/Los/.test(d.getElementById('doenLijst').textContent) && !d.querySelector('#doenLijst [data-blok="zonder"]'), blok('lijst:'));
+      controle('Lijsten toont alleen de gekozen map; Zonder map niet (29 nov)', /Kraan repareren/.test(blok('lijst:') + blok('nieuw')) && !/Los/.test(d.getElementById('doenLijst').textContent) && !d.querySelector('#doenLijst [data-blok="zonder"]'), blok('lijst:'));
       d.getElementById('tab-mappen').click(); await slaap(30);
       d.querySelector('#mapLijst .maprij.zonder').click(); await slaap(40);
       controle('Zonder map kiezen (tik op de regel): kop "Zonder map", alleen Los, geen lijstblokken', w.eval('gekozen') === '' && d.getElementById('kopNaam').textContent === 'Map?' && /Los/.test(d.getElementById('doenLijst').textContent) && !/Kraan/.test(d.getElementById('doenLijst').textContent));
@@ -2060,7 +2060,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     kop('l1111').querySelector('.lijstnaam').click(); await slaap(20);
     vak.value = 'Gras maaien'; vak.dispatchEvent(new w.Event('input')); d.defaultView.eval('actieToevoegen()'); await slaap(40);
     const gras = w.eval("acties.find((a) => a.naam === 'Gras maaien').id");
-    controle('+ voegt altijd toe in Lijst?', w.eval("hm().items.get('" + gras + "').lijst || ''") === '' && !!d.querySelector('[data-blok="lijst:"] .actierij[data-id="' + gras + '"]'));
+    controle('+ voegt altijd toe in Lijst? (te zien in Nieuw, 2 dec laat)', w.eval("hm().items.get('" + gras + "').lijst || ''") === '' && !!d.querySelector('[data-blok="nieuw"] .actierij[data-id="' + gras + '"]'));
     /* Favorieten: de ster in de kop van het lijstscherm. */
     w.eval("mapOpenen('" + huis + "')"); await slaap(30);
     const msNamen = (sel) => [...d.querySelectorAll('#mapScherm ' + sel + ' .maprij .nm')].map((x) => x.textContent).join();
@@ -2108,7 +2108,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     rm().querySelectorAll('button')[1].click(); await slaap(30);
     const k = d.getElementById('keuze');
     const opt = () => [...d.getElementById('keuze').querySelectorAll('.opties > *')].map((o) => o.classList.contains('optie') ? o.querySelector('.nm').textContent + (o.classList.contains('actief') ? '*' : '') : '[' + o.textContent.replace(/\s+/g, ' ').trim() + ']').join(',');
-    controle('Welke lijst?: Lijst? (actief, gestippeld), Favorieten open, Lijsten dicht; lijsticoon in de mapkleur', !!k && /Welke lijst\?/.test(k.textContent) && /^Lijst\?\*,\[Favorieten ?1\],Tuin,\[Lijsten ?2\]$/.test(opt())
+    controle('Welke lijst?: Lijst? (actief, gestippeld), Favorieten open, Lijsten dicht; lijsticoon in de mapkleur', !!k && /Welke lijst\?/.test(k.textContent) && /^Lijst\?\*,\[Favorieten ?1\],Tuin(, favoriet)?,\[Lijsten ?2\]$/.test(opt())
       && k.querySelector('.optie .lijstic svg').hasAttribute('stroke-dasharray') && k.querySelectorAll('.optie .lijstic svg')[1].getAttribute('stroke') === '#2D69EB', opt());
     const zk = k.querySelector('.zoek input'); zk.value = 'klu'; zk.dispatchEvent(new w.Event('input')); await slaap(20);
     controle('zoeken: alles open, alleen wat past', [...k.querySelectorAll('.opties .optie:not([hidden]) .nm')].map((x) => x.textContent).join() === 'Klussen');
@@ -3629,6 +3629,40 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     k.click(); await slaap(20);
     controle('lijstscherm: geen Acties/Notities in het menu', !r('acties'));
     k.click(); await slaap(20);
+    w.close();
+  }
+  if (deel('5zB3 Nieuw: snel toegevoegd, nog niet bekeken (2 dec laat)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const huis = await maak('Huis');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'b0001', velden: { naam: 'Bewust ooit' } }, { actie: 'nieuw', soort: 'item', id: 'b0002', velden: { naam: 'Oud nieuw', nieuw: '1', op: '2026-11-01T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'b0003', velden: { naam: 'Ander nieuw', nieuw: '1', op: '2026-11-20T10:00' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const vak = d.getElementById('doenTekst');
+    const voeg = async (n, soort) => { vak.value = n; vak.dispatchEvent(new w.Event('input')); w.eval("actieToevoegen('" + (soort || 'actie') + "')"); await slaap(60); };
+    await voeg('Fietsband');
+    const kies = d.querySelector('[data-blok="lijst:l1111"] .lijstkies'); kies.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); kies.click(); await slaap(20);
+    await voeg('Dakgoot');
+    await voeg('Idee', 'notitie');
+    const blok = (k) => [...d.querySelectorAll('#doenLijst [data-blok="' + k + '"] .actierij .nm')].map((x) => x.firstChild.textContent).join();
+    const rec = (n) => w.eval("JSON.stringify([...modelVan('" + huis + "').items.values()].find((r) => r.naam === '" + n + "') || null)");
+    controle('Alles: blok Nieuw bovenaan, nieuwste eerst; niet nog eens in Lijst? of Tuin; een notitie niet', d.querySelector('#doenLijst [data-blok]').dataset.blok === 'nieuw' && blok('nieuw') === 'Dakgoot,Fietsband,Ander nieuw,Oud nieuw' && !/Fietsband/.test(blok('lijst:')) && !/Dakgoot/.test(blok('lijst:l1111')) && JSON.parse(rec('Dakgoot')).nieuw === '1' && !JSON.parse(rec('Idee')).nieuw, blok('nieuw') + ' | ' + blok('lijst:'));
+    controle('Nieuw: de vooraf gekozen lijst staat in de regel; het inbox-icoon in de kop', /Tuin/.test(d.querySelector('[data-blok="nieuw"] .actierij[data-id="' + JSON.parse(rec('Dakgoot')).id + '"]').textContent) && !!d.querySelector('[data-blok="nieuw"] .pinkop path[d="M3 13l3-8h12l3 8v6H3z"]'));
+    const tal = (k) => { const f = [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k] + ',')); return f && f.textContent.trim(); };
+    w.eval("doen.filter = 'ooit'; tekenDoen()"); await slaap(20);
+    const namen = () => [...d.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.firstChild.textContent).sort().join();
+    controle('Ooit: alleen wat bewust geen datum heeft (geen Nieuw, geen blok Nieuw); de teller ook', namen() === 'Bewust ooit,Idee' && !d.querySelector('[data-blok="nieuw"]') && tal('ooit') === '2', namen() + ' ' + tal('ooit'));
+    w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const id = JSON.parse(rec('Fietsband')).id;
+    w.eval("actieMerk('" + id + "', 'vast', '1')"); w.eval("actieMerk('" + id + "', 'prio', 'hoog')"); await slaap(40);
+    controle('vastzetten of belangrijk maken: blijft in Nieuw', /Fietsband/.test(blok('nieuw')) && !/Fietsband/.test(blok('vast')), blok('nieuw') + ' | ' + blok('vast'));
+    w.eval("actieOpenen('" + id + "')"); await slaap(40); d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('één keer opgeslagen in het bewerkscherm: uit Nieuw, het veld weg', !/Fietsband/.test(blok('nieuw')) && !JSON.parse(rec('Fietsband')).nieuw, rec('Fietsband'));
+    const id2 = JSON.parse(rec('Dakgoot')).id;
+    w.eval("actieAfvinken(zoekItem('" + id2 + "'))"); await slaap(1700);
+    controle('afgevinkt: onder Gedaan, niet in Nieuw', !/Dakgoot/.test(blok('nieuw')) && w.eval("!zoekItem('" + id2 + "').open"));
+    w.eval("actieHeropenen(zoekItem('" + id2 + "'), true)"); await slaap(60);
+    controle('teruggehaald zonder bekeken: weer in Nieuw', /^Dakgoot,/.test(blok('nieuw')), blok('nieuw'));
     w.close();
   }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {

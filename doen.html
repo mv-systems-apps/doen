@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-sAIeeEbLakIEKXQxvWphS0aVGMSWDcTn4PRiGXma5Rg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-E2RJInaCoS6Rm6GnZHOMOzdnxO/FwJZdxnH6Wne/yOI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -749,7 +749,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-030</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-031</div>
   </section>
 </main>
 
@@ -890,6 +890,8 @@ const SCHEMA = {
        blok) of "laag" (onbelangrijk, onderaan). */
     vast: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
     prio: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === 'hoog' || v === 'laag') },
+    /* nieuw "1" (2 dec laat): snel toegevoegd, nog niet bekeken; tot je het één keer opslaat in het bewerkscherm. */
+    nieuw: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
     van: { type: 'tekst', streng: true, zet: true, geldig: ALS_ID, samen: 'stil' },
     op: { type: 'tekst', streng: true, geldig: ALS_TIJD },
     opu: { type: 'tekst', streng: true, geldig: ALS_TIJD },
@@ -2014,7 +2016,7 @@ function actieVan(r, model) {
     const datum = periodeSoort(r.datum) ? r.datum : '';
     const herhaal = datum && HERHAAL_BIJ[periodeSoort(datum)].indexOf(r.herhaal) !== -1 ? r.herhaal : '';
     return { id: r.id, naam: r.naam, datum, herhaal, maanddag: /^([1-9]|[12]\d|3[01])$/.test(r.maanddag || '') ? +r.maanddag : 0, notitie: r.notitie || '', link: veiligeLink(r.link) || '', klaar: r.klaar || '',
-      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: r.prio || '',
+      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: r.prio || '', nieuw: r.nieuw === '1' && !datum,
       lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', van: r.van || '', rec: r };
   }
 }
@@ -4160,6 +4162,7 @@ const RONDJE = {
 const PIJL_IN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FB3C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>';
 const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>';
 /* Vastzetten (punaise) en ster bij acties (29 nov): de ster geel als hij aan staat (zoals in de lijst). */
+const INBOX_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
 const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#334E68' : 'none') + '" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
 const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? '#E0A458' : 'none') + '" stroke="' + (aan ? '#B7791F' : '#334E68') + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
 /* Prioriteit (2 dec): belangrijk een rood uitroepteken, onbelangrijk een blauwe pijl omlaag, zonder rondje; uit: leisteen. */
@@ -6299,9 +6302,9 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   const kop = !titel ? null : o.lijstId !== undefined ? lijstKop(titel, tal, pijl, klik, o.lijstId, o.alles) : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.alles, klik }) : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.knop, klik })
     : klapKop(titel, tal, pijl, klik, { klasse: o.kopKlasse || '' });
   /* Vastgezet (30 nov): de punaise voor de naam (1 dec: met de naam erbij, zoals de andere blokken een icoon en een naam). */
-  if (kop && o.pin) {
+  if (kop && (o.pin || o.inbox)) {
     const kn = kop.querySelector('.kopnaam');
-    kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = PIN(true);
+    kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = o.inbox ? INBOX_IC : PIN(true);
     const t = document.createElement('span'); t.textContent = titel; kn.appendChild(t);
   }
   if (kop) { const h = alsKop(kop); if (o.lijstId !== undefined) h.setAttribute('aria-label', titel); sec.appendChild(h); } // de kop heet de lijst, niet "Nieuw item in …" (review 2 dec)
@@ -6825,7 +6828,10 @@ function tekenDoen() {
   /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
   const actief = z ? doen.zoekIn : doen.filter;
   tekenDoenFilters(open, vandaag, !!z, actief, zichtN.length);
-  const inF = (a) => !actief || inDoenFilter(a.datum, actief, vandaag, a.herhaal);
+  /* Nieuw (2 dec laat): alleen bij Alles, in een eigen blok; niet bij Ooit (daar staat alleen wat bewust geen datum heeft). */
+  const inF = (a) => !actief || (actief === 'ooit' && a.nieuw ? false : inDoenFilter(a.datum, actief, vandaag, a.herhaal));
+  const nieuwRijen = !z && (!actief || actief === 'alles') ? open.filter((a) => a.nieuw && (!gekozen || a.b === gekozen)) : [];
+  const inNieuw = new Set(nieuwRijen.map((a) => a.id));
   const openF = open.filter(inF);
   /* Gedaan houdt zijn datum: in een filter alleen de gedane die daarbij horen (besloten 29 nov). */
   /* Een gedane kopie van een herhalende telt ook bij Herhalend (1 dec). */
@@ -6839,12 +6845,13 @@ function tekenDoen() {
   const blokken = [];
   /* Vastgezet: in elk filter bovenaan (ook wat buiten het filter valt), en dan niet nog eens eronder. Zoeken binnen
      een filter: ook hiervan alleen wat in dat filter hoort (29 nov). Notities: alleen bij Alles. */
-  const vast = (z && actief ? openF : open).filter((a) => a.vast).concat(notF.filter((n) => n.vast));
+  const vast = (z && actief ? openF : open).filter((a) => a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => n.vast));
   const vastRijen = blokVolgorde(vast, vandaag, actief).map(([x, g]) => [x, g === 'laat' ? 'laat' : 'vast']);
   /* Eén lijst (2 dec): zoals tijdens zoeken één blok zonder koppen, vastgezet eerst, de lijst achter de datum. */
   const plat = !z && !!gekozen && platLijst;
+  if (nieuwRijen.length) blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort((x, y) => ((y.rec.op || '') < (x.rec.op || '') ? -1 : (y.rec.op || '') > (x.rec.op || '') ? 1 : 0)).map((x) => [x, '']), { inbox: true, metLijst: true }]);
   if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);
-  const rest = openF.filter((a) => !a.vast).concat(notF.filter((n) => !n.vast));
+  const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => !n.vast));
   /* Zoeken (1 dec, avond): geen lijstkoppen; alles in één blok, vastgezet eerst, dan volgens de sorteerknop; in elke
      regel de lijst achter de datum. Gedaan blijft eronder. */
   if (z || plat) { const rijen = vastRijen.concat(blokVolgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest, vandaag, actief)); if (rijen.length) blokken.push([z ? 'zoek' : 'plat', '', rijen, { metLijst: true }]); }
@@ -6888,7 +6895,7 @@ function tekenDoenFilters(open, vandaag, zoekend, actief, notTal) {
   f.innerHTML = '';
   for (const k of DOEN_FILTERS) {
     /* Notities tellen mee bij Alles en Ooit (2 dec avond). */
-    const n = open.filter((a) => inDoenFilter(a.datum, k, vandaag, a.herhaal)).length + (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);
+    const n = open.filter((a) => inDoenFilter(a.datum, k, vandaag, a.herhaal) && !(k === 'ooit' && a.nieuw)).length + (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);
     const aan = actief === k;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'filter';
@@ -7075,7 +7082,7 @@ function actieToevoegen(soort) {
   }
   else if (!bestaand) {
     /* Nieuw komt in Lijst?, of in de lijst die je net koos (2 dec). */
-    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, inLijst ? { lijst: inLijst } : {}, soort === 'notitie' ? { soort: 'notitie' } : {}, aangemaakt()) }], gekozen));
+    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, inLijst ? { lijst: inLijst } : {}, soort === 'notitie' ? { soort: 'notitie' } : { nieuw: '1' }, aangemaakt()) }], gekozen));
   }
   /* Altijd zichtbaar maken: valt hij buiten het filter, dan naar het filter waar hij staat (een notitie: Alles);
      het blok gaat open; daarna licht hij op. */
@@ -7799,6 +7806,8 @@ function actieOpslaan() {
   const omgezet = bd.soort !== soortVan(o);
   const wasAf = !!(huidig && huidig.klaar); // vóór handelen: het record verandert ter plekke
   if (omgezet) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'soort', oud: huidig && huidig.soort || '', nieuw: notitie ? 'notitie' : '' });
+  /* Eén keer opgeslagen in het bewerkscherm: niet meer Nieuw (2 dec laat). */
+  if (huidig && huidig.nieuw) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw, nieuw: '' });
   if (omgezet && notitie && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   if (notitie && huidig && huidig.van) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'van', oud: huidig.van, nieuw: '' });
   /* Herhalen uitgezet bij een actie die al eens is gedaan: weer gewoon open, anders

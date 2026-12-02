@@ -382,9 +382,17 @@ M = [
  ('merk: niet achter de lijstnaam in de regels', "        if (merkVan(l)) blokMerk(r.querySelector('.nm'), merkVan(l));\n", ''),
  ('merk: niet in Welke map?/lijst?', "  if (o.merk) { b.querySelector('.nm').dataset.merkVh = ''; blokMerk(b.querySelector('.nm'), o.merk); }\n", ''),
  ('merk: ster en pijl verwisseld', "const merkVan = (c) => (!c ? '' : favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : '');", "const merkVan = (c) => (!c ? '' : favNr(c) ? 'laag' : c.prio === 'laag' ? 'fav' : '');"),
+ ('nieuw: niet gezet bij toevoegen', "soort === 'notitie' ? { soort: 'notitie' } : { nieuw: '1' }, aangemaakt())", "soort === 'notitie' ? { soort: 'notitie' } : {}, aangemaakt())"),
+ ('nieuw: opslaan haalt niet weg', "  if (huidig && huidig.nieuw) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw, nieuw: '' });\n", ''),
+ ('nieuw: ook bij Ooit', "(actief === 'ooit' && a.nieuw ? false : inDoenFilter(a.datum, actief, vandaag, a.herhaal))", '(inDoenFilter(a.datum, actief, vandaag, a.herhaal))'),
+ ('nieuw: teller Ooit telt Nieuw', "inDoenFilter(a.datum, k, vandaag, a.herhaal) && !(k === 'ooit' && a.nieuw)).length", 'inDoenFilter(a.datum, k, vandaag, a.herhaal)).length'),
+ ('nieuw: ook nog in zijn lijst', '  const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id))', '  const rest = openF.filter((a) => !a.vast)'),
+ ('nieuw: vastgezet niet in Nieuw', 'filter((a) => a.vast && !inNieuw.has(a.id)).concat(notF', 'filter((a) => a.vast).concat(notF'),
+ ('nieuw: oudste eerst', "nieuwRijen.slice().sort((x, y) => ((y.rec.op || '') < (x.rec.op || '') ? -1", "nieuwRijen.slice().sort((x, y) => ((y.rec.op || '') > (x.rec.op || '') ? -1"),
+ ('nieuw: geen inbox-icoon', 'kn.innerHTML = o.inbox ? INBOX_IC : PIN(true);', 'kn.innerHTML = PIN(true);'),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
