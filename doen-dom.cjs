@@ -2795,7 +2795,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, de drie notitieknoppen, punaise, ster, kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Regel bovenaan,Regel onderaan,Vastzetten,Ster,actieDicht'
+    controle('kop: wisselknop, de drie notitieknoppen, punaise, prioriteit, kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Regel bovenaan,Regel onderaan,Vastzetten,Prioriteit: gewoon, wisselen,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: het blaadje (waar hij heen gaat), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && om.querySelector('path[d="M14.5 2.5v4h4"]') !== null
@@ -3171,7 +3171,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.close();
   }
   if (deel('5zAO oude formaten: elk mapbestand één keer in het huidige formaat (2 dec)')) {
-    const od = onedrive(null), F = '1352909-51D';
+    const od = onedrive(null), F = /const FORMAAT = '([^']+)'/.exec(html)[1];
     od.zet('doen.json', JSON.stringify({ versie: F, instellingen: {}, mappen: { c1111: { naam: 'Huis' }, c2222: { naam: 'Werk' }, c3333: { naam: 'Weg' } }, items: {} }));
     od.zet('doen_c1111.json', JSON.stringify({ versie: '1352909-51C', instellingen: { afgerond: { bewaren: '1w' } }, map: { id: 'c1111', naam: 'Huis' }, lijsten: [], items: { a1111: { naam: 'Kraan' } }, archief: {} }));
     od.zet('doen_c2222.json', JSON.stringify({ versie: F, instellingen: {}, map: { id: 'c2222', naam: 'Werk' }, lijsten: [], items: { b1111: { naam: 'Mail' } }, archief: {} }));
