@@ -757,5 +757,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12dg. **2 dec (versie 1352952-00F):** Kleine filters (compact en tijdens zoeken) uitgelijnd zoals in de laptopmodus: icoon en aantal samen in het midden, 8 px ertussen (vervangt 00E).
 12dh. **2 dec (versie 1352952-010):** Kleine filters houden hun tint (de kleuren hebben betekenis), het gekozen filter in zijn kleur; zo zijn ze gelijk aan de laptopmodus, alleen lager.
 12di. **2 dec (versie 1352952-011):** Toch weer Lijst? en Map? (kort), maar schuin en grijs zoals in 00D (titelbalk schuin). @ vult weer "@Huis ?" in.
+12dj. **2 dec (versie 1352952-012):** Overig: een map of lijst met ↓ (prio laag; ↓ naast de ster in de kop van map en lijst; ster en ↓ sluiten elkaar uit) staat onderaan in een blok Overig, standaard dicht. Mappen: Favorieten, Mappen, Overig. Mapscherm: Favorieten, Lijsten, Overig. Op Lijsten staat een lijst in Overig als laatste en standaard dicht. In "Welke map?" en "Welke lijst?" onderaan, dicht (open als de huidige erin staat). Optioneel veld: geen nieuw formaat.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

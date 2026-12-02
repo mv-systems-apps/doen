@@ -185,10 +185,10 @@ M = [
  ("laptop: niet toegepast bij starten", "    laptopToepassen();\n    openMetToepassen();", "    openMetToepassen();"),
  ("Gedaan: terugzetten houdt Archief", "else actieHeropenen(a, true); }", "else actieHeropenen(a); }"),
  ("lijstveld zonder icoon", "  $('actieLijst').querySelector('.lijstplek').innerHTML = l ?", "  if (0) $('actieLijst').querySelector('.lijstplek').innerHTML = l ?"),
- ("klapknop: standaard zet Gedaan niet dicht", "else { for (const x of sleutels) doen.dicht.delete(x); doen.dicht.add('gedaan'); }", "else { for (const x of sleutels) doen.dicht.delete(x); }"),
- ("klapknop: standaard negeert Gedaan", "(x === 'gedaan' ? doen.dicht.has(x) : !doen.dicht.has(x))", "(x === 'gedaan' || !doen.dicht.has(x))"),
+ ("klapknop: standaard zet Gedaan niet dicht", "    for (const x of sleutels) blokZet(x, standaard || standaardDicht(x));", "    for (const x of sleutels) blokZet(x, standaard);"),
+ ("klapknop: standaard negeert Gedaan", "const standaard = sleutels.every((x) => blokDicht(x) === standaardDicht(x));", "const standaard = sleutels.every((x) => !blokDicht(x) || x === 'gedaan');"),
  ("klapknop: icoon toont de huidige stand", "k.innerHTML = standaard ? KLAP_IN : KLAP_UIT;", "k.innerHTML = standaard ? KLAP_UIT : KLAP_IN;"),
- ("klapknop: eerste tik laat Gedaan open", "if (standaard) for (const x of sleutels) doen.dicht.add(x);", "if (standaard) { for (const x of sleutels) doen.dicht.add(x); doen.dicht.delete('gedaan'); }"),
+ ("klapknop: eerste tik laat Gedaan open", "    for (const x of sleutels) blokZet(x, standaard || standaardDicht(x));", "    for (const x of sleutels) blokZet(x, standaard ? x !== 'gedaan' : standaardDicht(x));"),
  ("oude ster:-sleutels blijven", " && x.indexOf('ster:') !== 0).slice(0, 500)", ").slice(0, 500)"),
  ("archiveren: niet naar Archief", "    if (g) { hs.push(", "    if (false) { hs.push("),
  ("archief bijhouden: geen Uit in de lijst", "[{ id: '0', naam: 'Uit', actief: !nu }].concat(waarden", "[].concat(waarden"),
@@ -213,6 +213,13 @@ M = [
  ("leesknop: geen vraag bij wijzigingen", "if (bdGewijzigd()) actieVraag(lees); else { actieDicht(); lees(); }", "actieDicht(); lees();"),
  ("leesknop: leesvenster niet open", "lees = () => { const x = (bb !== undefined && itemIn(bb, id)) || zoekItem(id); if (x) actieLezen(x); };", "lees = () => {};"),
  ("merkknoppen: andere map niet", "const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));", "const vind = () => itemVan(zoekItem(id));"),
+ ("overig: map niet apart", "const over = rest.filter((c) => !favNr(c) && !opzij(c)), overig = rest.filter(opzij);", "const over = rest.filter((c) => !favNr(c)), overig = [];"),
+ ("overig: niet standaard dicht", "dicht: { fav: false, rest: false, overig: true }", "dicht: { fav: false, rest: false, overig: false }"),
+ ("overig: ster blijft bij ↓", "  if (favNr(r)) {\n    hs.push({ actie: 'zet', soort, b: bb, id, veld: 'fav', oud: r.fav, nieuw: '' });", "  if (false) {\n    hs.push({ actie: 'zet', soort, b: bb, id, veld: 'fav', oud: r.fav, nieuw: '' });"),
+ ("overig: ↓ blijft bij ster", "    .concat(c.prio === 'laag' ? [{ actie: 'zet', soort: 'map'", "    .concat(false ? [{ actie: 'zet', soort: 'map'"),
+ ("overig: lijst niet omgekeerd", "  return !!l && opzij(l);\n}", "  return false;\n}"),
+ ("overig: lijst niet onderaan", "function lijstOverige(m) { return lijstGewoon(m).concat(lijstOpzij(m)); }", "function lijstOverige(m) { return lijstOpzij(m).concat(lijstGewoon(m)); }"),
+ ("overig: m:overig niet omgekeerd", "  if (s === 'm:overig') return true;\n", ""),
  ("archiveren: melding zegt verwijderd", "(archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')", "' verwijderd.'"),
  ("archiveren: notitie niet mee", "  if (r.notitie) v.notitie = r.notitie;\n", ""),
  ("archiveren: herhaal van de herhalende niet mee", "const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');", "const her = r.herhaal || '';"),
@@ -240,15 +247,15 @@ M = [
  ("nieuw in de lijst van de kop", "handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, aangemaakt()) }], gekozen));", "handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, hm() && hm().lijsten.size ? { lijst: hm().lijsten.keys().next().value } : {}, aangemaakt()) }], gekozen));"),
  ("lijsten in bestandsvolgorde", "    for (const l of lijstVolgorde(hier)) {", "    for (const l of hier.lijsten.values()) {"),
  ("favorieten op naam in plaats van nummer", "Array.from(m.lijsten.values()).filter(favNr).sort((a, b) => favNr(a) - favNr(b) || SORTEER.compare(a.naam, b.naam))", "Array.from(m.lijsten.values()).filter(favNr).sort((a, b) => SORTEER.compare(a.naam, b.naam))"),
- ("overige niet op naam", "filter((l) => !favNr(l)).sort((a, b) => SORTEER.compare(a.naam, b.naam))", "filter((l) => !favNr(l))"),
+ ("overige niet op naam", "filter((l) => !favNr(l) && !opzij(l)).sort((a, b) => SORTEER.compare(a.naam, b.naam))", "filter((l) => !favNr(l) && !opzij(l))"),
  ("ster eraf: anderen schuiven niet aan", "    fav.filter((x) => x.id !== id).forEach((x, i) => { const nr = String(i + 1); if (x.fav !== nr) hs.push({ actie: 'zet', soort: 'lijst'", "    [].forEach((x, i) => { const nr = String(i + 1); if (x.fav !== nr) hs.push({ actie: 'zet', soort: 'lijst'"),
  ("lijstscherm: geen ster", "  ster.addEventListener('click', () => lijstFavorietWisselen(b, lid));", ""),
  ("volgorde favorieten niet gezet", "if (l && (l.fav || '') !== nr) hs.push({ actie: 'zet', soort: 'lijst'", "if (false) hs.push({ actie: 'zet', soort: 'lijst'"),
- ("mapscherm: grepen ook bij overige", "    blok('Favorieten', fav, { sleutel: 'm:fav', knop, greep: volgorde && fav.length > 1, id: 'lijstFav' });\n  }\n  if (over.length || !fav.length) blok(fav.length ? 'Overige' : 'Lijsten', over, { sleutel: 'm:rest', id: 'lijstRest' });", "    blok('Favorieten', fav, { sleutel: 'm:fav', knop, greep: volgorde && fav.length > 1, id: 'lijstFav' });\n  }\n  if (over.length || !fav.length) blok(fav.length ? 'Overige' : 'Lijsten', over, { sleutel: 'm:rest', id: 'lijstRest', greep: volgorde });"),
- ("mapscherm: Overige niet inklapbaar", "blok(fav.length ? 'Overige' : 'Lijsten', over, { sleutel: 'm:rest', id: 'lijstRest' });", "blok(fav.length ? 'Overige' : 'Lijsten', over, { id: 'lijstRest' });"),
+ ("mapscherm: grepen ook bij overige", "blok('Lijsten', over, { sleutel: 'm:rest', id: 'lijstRest' });", "blok('Lijsten', over, { sleutel: 'm:rest', id: 'lijstRest', greep: volgorde });"),
+ ("mapscherm: Overige niet inklapbaar", "blok('Lijsten', over, { sleutel: 'm:rest', id: 'lijstRest' });", "blok('Lijsten', over, { id: 'lijstRest' });"),
  ("lijsticoon mapscherm niet in de mapkleur", "  const m = modelVan(b), kleur = kleurVan(model.mappen.get(b));", "  const m = modelVan(b), kleur = '#334E68';"),
- ("Welke lijst?: Overige open", "ingeklapt: !!fav.length && !over.some((l) => l.id === huidig) }] });", "ingeklapt: false }] });"),
- ("Welke lijst?: Overige dicht ook met de huidige erin", "ingeklapt: !!fav.length && !over.some((l) => l.id === huidig) }] });", "ingeklapt: !!fav.length }] });"),
+ ("Welke lijst?: Overige open", "ingeklapt: !!fav.length && !over.some((l) => l.id === huidig) }]", "ingeklapt: false }]"),
+ ("Welke lijst?: Overige dicht ook met de huidige erin", "ingeklapt: !!fav.length && !over.some((l) => l.id === huidig) }]", "ingeklapt: !!fav.length }]"),
  ("Welke lijst?: zoeken opent niet alles", "    if (q) k.openAlles();\n", ""),
  ("Welke lijst?: Lijst? niet gestippeld", "icoon: '<span class=\"lijstic\">' + lijstIcoon(kleur, true) + '</span>' }] },", "icoon: '<span class=\"lijstic\">' + lijstIcoon(kleur, false) + '</span>' }] },"),
  ("vegen links: leesvenster", "links: a ? () => actieLezen(a) : null, lezen", "links: a ? (lijst ? () => lijstWisselen(a) : () => actieLezen(a)) : null, lezen"),
@@ -310,7 +317,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAP,5zAQ'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAP,5zAQ,5zAR'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
