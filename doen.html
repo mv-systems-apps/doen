@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Jr3UYxU9p9OTTBJfJWE1DqIyigkOxjwtvpII26HJGZw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9yGDpPRlZmHHFAMeKrrpMnFUWSZ+dJy1PcVed8PCi3o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -38,8 +38,9 @@
   .merk svg{flex-shrink:0}
   .merk .appic{margin-right:4px}
   #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E6ECF2;font-size:17px;margin-left:auto;flex-shrink:0;min-width:0}
-  /* Krap (review 2 dec): past de mapnaam niet, dan krijgt de status hooguit 45% en kapt die af; een tijd blijft heel. */
-  #wolk.krap{max-width:45%}
+  /* De status blijft heel (2 dec); de mapnaam kapt af, en blijven er minder dan ~3 letters over, dan alleen het icoon
+     (de kleur zegt welke map). Past de status dan nog niet (heel smal, grote letters), dan kapt die alsnog af. */
+  #wolk.krap{flex-shrink:1}
   #wolkTekst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #sorteren{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #sorteren[hidden]{display:none}
@@ -720,7 +721,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-002</div>
   </section>
 </main>
 
@@ -6129,10 +6130,11 @@ const SORT_AZ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" str
 const SORT_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="7" width="9" height="9" stroke-width="1.8"></rect><path d="M1.5 10.5h9M4 5v3M8 5v3" stroke-width="1.8"></path><path d="M18.5 4v16M15.5 17l3 3 3-3"></path></svg>'; // 1 dec: het kalendertje los van de pijl
 /* Titelbalk (review 2 dec): alleen als de mapnaam niet past, mag de status inkorten (tot 45%); anders staan beide
    heel. Eén meting bij een andere naam, status of breedte. */
+const KOP_MIN = 64; // px: ongeveer 3 letters en "…" (22 px vet)
 function kopPassen() {
   const w = $('wolk'), n = $('kopNaam');
-  w.classList.remove('krap');
-  if (n.scrollWidth > n.clientWidth) w.classList.add('krap');
+  w.classList.remove('krap'); n.classList.remove('vh');
+  if (n.scrollWidth > n.clientWidth && n.clientWidth < KOP_MIN) { n.classList.add('vh'); w.classList.add('krap'); }
 }
 window.addEventListener('resize', kopPassen);
 /* De sorteerknop in de kop (1 dec, avond): op Lijsten en in een lijstscherm (de acties daar), niet met een ander
