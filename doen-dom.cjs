@@ -263,27 +263,11 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('formaatwissel: wat niet meer past, vervalt met een melding (30 nov: met de waarde)', [...wF.document.querySelectorAll('#meldingen .melding')].some((m) => /niet doorgevoerd/i.test(m.textContent)));
   }
 
-  if (deel('5zAE Archief en Gedaan: wachtrij, kopie en keuzes van een oudere versie (1 dec)')) {
+  if (deel('5zAE Archief en Gedaan: namen in Lijsten en Instellingen (1 dec; 2 dec zonder de oude wachtrij)')) {
     const odA = onedrive('actie;Schilder bellen\n');
-    const wA = await start(odA, {
-      doenDicht: ['afgerond', 'lijst:x'],
-      wachtrij: [
-        /* 51B (geen fv): gedaan = het archief; instelling gedaan = het aantal in het archief; afgerond = de bewaartijd. */
-        { actie: 'gedaan', soort: 'gedaan', id: 'hnie1', naam: 'Ramen lappen', tijd: '2026-11-30T10:00', archief: '1', t: '2026-11-30T10:00', wie: 'Testspeler', hid: 'hidA01' },
-        { actie: 'instelling', naam: 'gedaan', veld: 'bewaren', nieuw: '100', t: '2026-11-30T10:01', wie: 'Testspeler', hid: 'hidA02' },
-        { actie: 'instelling', naam: 'afgerond', veld: 'bewaren', nieuw: '1w', t: '2026-11-30T10:02', wie: 'Testspeler', hid: 'hidA03' }
-      ]
-    });
+    const wA = await start(odA, { doenDicht: ['afgerond', 'lijst:x'] });
     await rust(2500);
-    const t = odA.bestanden['doen.json'].tekst, j = JSON.parse(t);
-    controle('wachtrij van een oudere versie: gedaan → archief (met volledig), instelling gedaan → archief, afgerond → gedaan; verstuurd', !!j.archief && !!j.archief.hnie1 && j.archief.hnie1.naam === 'Ramen lappen' && j.archief.hnie1.volledig === '1' && !('archief' in j.archief.hnie1)
-      && j.instellingen.archief && j.instellingen.archief.bewaren === '100' && j.instellingen.gedaan && j.instellingen.gedaan.bewaren === '1w' && !('afgerond' in j.instellingen) && j.versie === wA.eval('FORMAAT'), t);
-    controle('na het versturen: wachtrij leeg, geen melding dat iets niet doorging', wA.eval('wachtrij.length') === 0 && ![...wA.document.querySelectorAll('#meldingen .melding')].some((m) => /niet doorgevoerd|nieuwste versie/i.test(m.textContent)));
     controle('open/dicht van een oudere versie: afgerond heet gedaan', wA.eval('doen.dicht.has("gedaan") && !doen.dicht.has("afgerond") && doen.dicht.has("lijst:x")'));
-    /* Een nieuwe handeling krijgt het formaat mee en wordt niet nog eens omgezet (instelling gedaan blijft de bewaartijd). */
-    wA.eval("handelen([{ actie: 'instelling', naam: 'gedaan', veld: 'bewaren', nieuw: '1m' }])");
-    controle('nieuwe handeling: met fv; opnieuw gelezen blijft instelling gedaan gedaan', wA.eval("wachtrij.length ? wachtrij[wachtrij.length - 1].fv === FORMAAT && metKenmerk([wachtrij[wachtrij.length - 1]])[0].naam === 'gedaan' : true") && wA.eval("metKenmerk([{ actie: 'instelling', naam: 'gedaan', veld: 'bewaren', nieuw: '1m', fv: FORMAAT }])[0].naam") === 'gedaan' && wA.eval("metKenmerk(metKenmerk([{ actie: 'instelling', naam: 'afgerond', veld: 'bewaren', nieuw: '1m' }]))[0].naam") === 'gedaan');
-    await rust(2500);
     wA.document.getElementById('tab-doen').click(); await slaap(30);
     controle('Lijsten: de regel heet Archief', [...wA.document.querySelectorAll('#doenLijst .naaraankopen')].some((k) => /^Archief/.test(k.textContent.trim())));
     wA.document.getElementById('tab-instellingen').click(); await slaap(30);
@@ -2170,17 +2154,13 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.close();
   }
 
-  /* 5z90. Context heet map (29 nov): een oud bestand (51A) en een wachtende handeling met soort context. */
-  if (deel('5z90 context heet map: oud bestand en oude wachtrij')) {
+  /* 5z90. Oude formaten (2 dec, stap 2): een bestand in 51A wordt niet meer gelezen; melding, het bestand blijft. */
+  if (deel('5z90 oud formaat: niet gelezen, melding, bestand blijft')) {
     const od = onedrive(null);
-    od.zet('doen.json', JSON.stringify({ versie: '1352909-51A', instellingen: {}, contexten: { c1111: { naam: 'Huis', kleur: 'groen' } }, items: { a1111: { naam: 'Los' } } }));
-    const w = await start(od, { wachtrij: [{ actie: 'nieuw', soort: 'context', b: '', id: 'c2222', velden: { naam: 'Werk' }, t: '2026-11-29T20:00', tu: '2026-11-29T19:00' }] }); await rust(3000); const d = w.document;
-    const c = JSON.parse(od.bestanden['doen.json'].tekst);
-    controle('oud bestand gelezen en bij de eerste wijziging omgezet: mappen (Huis en Werk), geen contexten', c.versie === w.eval('FORMAAT') && !!c.mappen && c.mappen.c1111.naam === 'Huis' && c.mappen.c2222.naam === 'Werk' && !c.contexten && c.items.a1111.naam === 'Los', JSON.stringify(c));
-    d.getElementById('tab-mappen').click(); await slaap(30);
-    const rijHuis = [...d.querySelectorAll('#mapLijst .maprij')].find((r) => r.querySelector('.nm').textContent === 'Huis');
-    controle('tabblad Mappen toont ze, met een gevuld mapicoon in de kleur; Zonder map grijs en leeg', !!rijHuis && rijHuis.querySelector('.mapknop .mapic').getAttribute('fill') === w.eval("KLEUR_HEX.groen")
-      && /Werk/.test(d.getElementById('mapLijst').textContent) && d.querySelector('#mapLijst .maprij.zonder .mapic').getAttribute('fill') === 'none' && w.eval('wachtrij.length') === 0 && d.getElementById('tab-mappen').getAttribute('aria-label') === 'Mappen');
+    const oud = JSON.stringify({ versie: '1352909-51A', instellingen: {}, contexten: { c1111: { naam: 'Huis' } }, items: { a1111: { naam: 'Los' } } });
+    od.zet('doen.json', oud);
+    const w = await start(od); await rust(3000); const d = w.document;
+    controle('51A: niet gelezen, een melding (oud formaat), het bestand ongewijzigd', od.bestanden['doen.json'].tekst === oud && /oud formaat/.test(d.getElementById('meldingen').textContent), d.getElementById('meldingen').textContent);
     w.close();
   }
 
@@ -3175,12 +3155,12 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
   if (deel('5zAO oude formaten: elk mapbestand één keer in het huidige formaat (2 dec)')) {
     const od = onedrive(null), F = /const FORMAAT = '([^']+)'/.exec(html)[1];
     od.zet('doen.json', JSON.stringify({ versie: F, instellingen: {}, mappen: { c1111: { naam: 'Huis' }, c2222: { naam: 'Werk' }, c3333: { naam: 'Weg' } }, items: {} }));
-    od.zet('doen_c1111.json', JSON.stringify({ versie: '1352909-51C', instellingen: { afgerond: { bewaren: '1w' } }, map: { id: 'c1111', naam: 'Huis' }, lijsten: [], items: { a1111: { naam: 'Kraan' } }, archief: {} }));
+    od.zet('doen_c1111.json', JSON.stringify({ versie: '1352909-51D', instellingen: {}, map: { id: 'c1111', naam: 'Huis' }, lijsten: [], items: { a1111: { naam: 'Kraan', ster: '1' } }, archief: {} }));
     od.zet('doen_c2222.json', JSON.stringify({ versie: F, instellingen: {}, map: { id: 'c2222', naam: 'Werk' }, lijsten: [], items: { b1111: { naam: 'Mail' } }, archief: {} }));
     const eWerk = od.bestanden['doen_c2222.json'].eTag;
     const w = await start(od); await rust(3000);
     const huis = JSON.parse(od.bestanden['doen_c1111.json'].tekst);
-    controle('een niet gekozen map in een oud formaat: meteen in het huidige, niets kwijt', huis.versie === w.eval('FORMAAT') && huis.items.a1111.naam === 'Kraan' && huis.instellingen.gedaan && !huis.instellingen.afgerond, JSON.stringify(huis));
+    controle('een niet gekozen map in een oud formaat: meteen in het huidige, niets kwijt', huis.versie === w.eval('FORMAAT') && huis.items.a1111.naam === 'Kraan' && huis.items.a1111.prio === 'hoog' && !huis.items.a1111.ster, JSON.stringify(huis));
     controle('een map in het huidige formaat: niet opnieuw geschreven', od.bestanden['doen_c2222.json'].eTag === eWerk);
     controle('onthouden per apparaat', (await w.eval("kvGet('formaatNagekeken')")) === w.eval('FORMAAT'));
     controle('een map zonder bestand: bij het langslopen niet aangemaakt', !od.bestanden['doen_c3333.json']);

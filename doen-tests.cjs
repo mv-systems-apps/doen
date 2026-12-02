@@ -210,7 +210,7 @@ controle('bestand: geen geldige UTF-8 wordt niet gelezen', () => gelijk(K.leesBe
 controle('bestand: kapotte JSON wordt niet gelezen', () => gelijk([K.leesBestand('{"versie": "' + K.FORMAAT + '", "items": {').reden, K.leesBestand('[1]').reden].join(), 'geen-json,geen-json'));
 controle('bestand: versie — nieuwer weigert (melding bijwerken), ouder of ontbrekend ook; leeg is niet geldig (B1)', () => gelijk(
   [K.leesBestand('{"versie": "FFFFFFFF-FFFF"}').reden, K.leesBestand('{"versie": "1352902-3FF"}').reden, K.leesBestand('{}').reden, K.leesBestand('').reden, K.leesBestand(' \n').reden].join(),
-  'nieuwer-formaat,onbekend-formaat,onbekend-formaat,leeg,leeg'));
+  'nieuwer-formaat,te-oud-formaat,onbekend-formaat,leeg,leeg'));
 controle('ronde: een leeg bestand op OneDrive wordt niet overschreven (B1)', () => {
   const r = K.synchroniseer('', [{ actie: 'nieuw', soort: 'item', id: 'act01', velden: { naam: 'Bellen' } }], NU);
   return gelijk(r.ok + '|' + r.reden + '|' + (r.tekst === undefined), 'false|leeg|true');
@@ -671,36 +671,10 @@ controle('stap 8: volgorde blijft na schrijven en lezen', () => bouwTest(
     return gelijk(Array.from(terug.lijsten.keys()).join(), 'l2222,l1111');
   }));
 
-/* ---------- context heet map (29 nov, formaat 51A → 51B) ---------- */
-controle('omzetting 51A → 51B: contexten en context worden mappen en map; omgezet, verder niets kwijt', () => {
-  const oud = JSON.stringify({ versie: '1352909-51A', instellingen: {}, contexten: { c1111: { naam: 'Huis', kleur: 'groen' } }, items: { a1111: { naam: 'Bellen' } } });
-  const r = K.leesBestand(oud);
-  const ctxBestand = JSON.stringify({ versie: '1352909-51A', instellingen: {}, context: { id: 'c1111', naam: 'Huis' }, lijsten: [{ id: 'l1111', naam: 'Tuin' }], items: {} });
-  const r2 = K.leesBestand(ctxBestand);
-  const t = JSON.parse(K.schrijfBestand(r.model));
-  return gelijk([r.ok, r.omgezet, r.model.mappen.get('c1111').naam, r.model.items.get('a1111').naam, r2.ok, r2.model.map.naam, r2.model.lijsten.size, 'mappen' in t, 'contexten' in t, t.versie].join('|'),
-    'true|true|Huis|Bellen|true|Huis|1|true|false|' + K.FORMAAT);
-});
-
-/* ---------- Gedaan heet Archief (1 dec, 51B → 51C) en Afgerond heet Gedaan (1 dec, 51C → 51D) ---------- */
-controle('omzetting 51B → 51D: deel gedaan → archief, instelling gedaan → archief, afgerond → gedaan, veld archief → volledig; omgezet, verder niets kwijt', () => {
-  const oud = JSON.stringify({ versie: '1352909-51B', instellingen: { gedaan: { bewaren: '50' }, afgerond: { bewaren: '1m' } }, items: { a1111: { naam: 'Bellen' } }, gedaan: { h1111: { naam: 'Ramen lappen', tijd: '2026-11-20T15:30', datum: '2026-W47', archief: '1' } } });
-  const r = K.leesBestand(oud);
-  const t = JSON.parse(K.schrijfBestand(r.model));
-  return gelijk([r.ok, r.omgezet, r.model.archief.get('h1111').naam, K.instelling(r.model, 'archief', 'bewaren'), K.instelling(r.model, 'gedaan', 'bewaren'), 'archief' in t, 'gedaan' in t, 'afgerond' in t.instellingen, t.instellingen.archief.bewaren, t.instellingen.gedaan.bewaren, t.versie, r.model.archief.get('h1111').volledig, JSON.stringify(t.archief.h1111)].join('|'),
-    'true|true|Ramen lappen|50|1m|true|false|false|50|1m|' + K.FORMAAT + '|1|{"naam":"Ramen lappen","tijd":"2026-11-20T15:30","datum":"2026-W47","volledig":"1"}');
-});
-controle('omzetting 51C → 51D: de instelling afgerond (bewaartijd) heet gedaan; het archief blijft', () => {
-  const oud = JSON.stringify({ versie: '1352909-51C', instellingen: { archief: { bewaren: '100' }, afgerond: { bewaren: '1w' } }, items: {}, archief: { h1111: { naam: 'Oud', tijd: '2026-11-01T10:00', volledig: '1' } } });
-  const r = K.leesBestand(oud);
-  const t = JSON.parse(K.schrijfBestand(r.model));
-  return gelijk([r.ok, r.omgezet, K.instelling(r.model, 'gedaan', 'bewaren'), K.instelling(r.model, 'archief', 'bewaren'), r.model.archief.size, 'afgerond' in t.instellingen, t.instellingen.gedaan.bewaren, t.versie].join('|'), 'true|true|1w|100|1|false|1w|' + K.FORMAAT);
-});
-controle('omzetting 51A → 51D in één keer (map, archief en gedaan)', () => {
-  const oud = JSON.stringify({ versie: '1352909-51A', instellingen: { gedaan: { bewaren: '0' }, afgerond: { bewaren: '1w' } }, contexten: { c1111: { naam: 'Huis' } }, items: {}, gedaan: { h1111: { naam: 'Oud', tijd: '2026-11-01T10:00' } } });
-  const r = K.leesBestand(oud);
-  return gelijk([r.ok, r.model.mappen.size, r.model.archief.size, K.instelling(r.model, 'archief', 'bewaren'), K.instelling(r.model, 'gedaan', 'bewaren')].join('|'), 'true|1|1|0|1w');
-});
+/* ---------- oude formaten (2 dec, stap 2): 51A–51C niet meer te lezen, met een eigen reden ---------- */
+controle('oude formaten 51A, 51B en 51C: niet gelezen, reden te-oud-formaat (2 dec, stap 2); 51D wel', () => gelijk(
+  ['51A', '51B', '51C', '51D'].map((v) => { const r = K.leesBestand(JSON.stringify({ versie: '1352909-' + v, instellingen: {}, items: {} })); return r.ok ? 'ok' : r.reden; }).join(),
+  'te-oud-formaat,te-oud-formaat,te-oud-formaat,ok'));
 controle('een bestand van een nieuwere versie wordt niet gelezen (zo leest een oud apparaat 51E niet)', () => gelijk(K.leesBestand(JSON.stringify({ versie: '1352909-51F', items: {} })).reden, 'nieuwer-formaat'));
 controle('omzetting 51D → 51E (2 dec): ster "1" wordt prio hoog, een andere ster verdwijnt; omgezet', () => {
   const oud = JSON.stringify({ versie: '1352909-51D', instellingen: {}, items: { a1111: { naam: 'Bellen', ster: '1' }, a2222: { naam: 'Mailen', ster: 'x' }, a3333: { naam: 'Kopen' } } });
@@ -928,7 +902,7 @@ controle('ronde (review 2.1): meerDanWachtrij alleen als er iets anders verander
   return gelijk([K.synchroniseer(OUD(), [], NU).meerDanWachtrij, K.synchroniseer(t2, [], NU).meerDanWachtrij, K.synchroniseer(t2, [H({ actie: 'zet', soort: 'item', id: 'nie01', veld: 'notitie', oud: '', nieuw: 'x' })], NU).meerDanWachtrij].join(), 'true,false,false');
 });
 controle('ronde (2 dec): een bestand in een ouder formaat wordt meteen in het huidige geschreven, ook zonder wachtrij', () => {
-  const oud = JSON.stringify({ versie: '1352909-51C', instellingen: { afgerond: { bewaren: '1w' } }, items: {}, archief: {} });
+  const oud = JSON.stringify({ versie: '1352909-51D', instellingen: {}, items: { a1111: { naam: 'Bellen', ster: '1' } }, archief: {} });
   const r = K.synchroniseer(oud, [], NU);
   return gelijk([r.ok, r.gewijzigd, JSON.parse(r.tekst).versie, K.synchroniseer(r.tekst, [], NU).gewijzigd].join('|'), 'true|true|' + K.FORMAAT + '|false');
 });

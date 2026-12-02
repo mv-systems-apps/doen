@@ -3,10 +3,6 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
-  ("51D: afgerond blijft", "{ if (!Object.prototype.hasOwnProperty.call(o, 'gedaan')) o.gedaan = o.afgerond; delete o.afgerond; }", "{ }"),
-  ("51C: veld archief blijft", "    if (d.archief && typeof d.archief === 'object') for (const id of Object.keys(d.archief))", "    if (false) for (const id of Object.keys(d.archief))"),
-  ("51C: gedaan blijft", "    hernoem(d); hernoem(d.instellingen);", "    hernoem(d.instellingen);"),
-  ("51C: instelling blijft", "    hernoem(d); hernoem(d.instellingen);", "    hernoem(d);"),
   ("jaar voluit in de korte tekst", "const jr = !ander ? '' : lang ? ' ' + j : \" '\" + j.slice(2);", "const jr = !ander ? '' : ' ' + j;"),
   ("kwartaal kort als Q", "return (lang ? 'kwartaal ' : 'K') + d.slice(6)", "return (lang ? 'kwartaal ' : 'Q') + d.slice(6)"),
   ("herhaaltekst: maanden voluit", "if (s === 'maand') return 'Elk jaar in ' + MAANDEN[+d.slice(5, 7) - 1];", "if (s === 'maand') return 'Elk jaar in ' + MAANDEN_LANG[+d.slice(5, 7) - 1];"),
@@ -128,10 +124,10 @@ MUTATIES = [
   ("volgende week: pas de dag na de ingestelde", "const erbij = volgendeWeekVanaf && dag >= volgendeWeekVanaf ? 7 : 0;", "const erbij = volgendeWeekVanaf && dag > volgendeWeekVanaf ? 7 : 0;"),
   ("volgende week: geheugen kent de instelling niet", "if (zondagGeheugen.v === vandaag && zondagGeheugen.w === volgendeWeekVanaf) return", "if (zondagGeheugen.v === vandaag) return"),
   ("volgende week: ongeldige waarde telt", "volgendeWeekVanaf = Number.isInteger(n) && n >= 0 && n <= 7 ? n : 0;", "volgendeWeekVanaf = n;"),
-  ("omzetting: contexten blijft staan", "[['contexten', 'mappen'], ['context', 'map']]", "[['context', 'map']]"),
   ("reeks: maanden voluit", "e = dagVan(g.eind), M = MAANDEN;", "e = dagVan(g.eind), M = MAANDEN_LANG;"),
   ("omzetting 51D: ster blijft", "    if (it && typeof it === 'object') for (const id of Object.keys(it)) sterNaarPrio(it[id]);", ""),
   ("omzetting: ster x wordt hoog", "  if (r.ster === '1' && !Object.prototype.hasOwnProperty.call(r, 'prio')) r.prio = 'hoog';", "  if (!Object.prototype.hasOwnProperty.call(r, 'prio')) r.prio = 'hoog';"),
+  ("oud formaat toch gelezen", "  if (v < formaatGetal(OUDSTE_FORMAAT)) return { ok: false, reden: 'te-oud-formaat' };\n", ""),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

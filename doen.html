@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ssa88aKiWatLzVrl9lx9u/vFlRW9iaq0KcDDiJ1nMB4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mhEJevIUrdV2VC5Ll3T+NyOKeiqORdrZCAis7TnRcCQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -716,7 +716,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-016</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-017</div>
   </section>
 </main>
 
@@ -1037,25 +1037,10 @@ function recordSleutel(soort, r) {
    Regel: een optioneel veld erbij is géén nieuw formaat (onbekende velden blijven
    bewaard); FORMAAT gaat alleen omhoog bij een andere opbouw, en dan komt hier
    een omzetting bij (ook als er niets om te zetten valt: dan alleen het nummer). */
-/* 51A → 51B (29 nov): context heet map; in het bestand worden de delen contexten en context mappen en map. 51B → 51C: zie daar. */
+/* Oudere formaten (51A–51C) leest de app niet meer (2 dec, stap 2: elk bestand staat sinds versie 006 in het
+   huidige formaat); alleen 51D → 51E blijft voorlopig. */
+const OUDSTE_FORMAAT = '1352909-51D';
 const MIGRATIES = [
-  { van: '1352909-51A', naar: '1352909-51B', doe: (d) => {
-    if (d && typeof d === 'object') for (const [oud, nieuw] of [['contexten', 'mappen'], ['context', 'map']]) if (Object.prototype.hasOwnProperty.call(d, oud)) { if (!Object.prototype.hasOwnProperty.call(d, nieuw)) d[nieuw] = d[oud]; delete d[oud]; }
-  } },
-  /* 51B → 51C (1 dec): Gedaan heet Archief; in het bestand worden het deel gedaan en de instelling gedaan archief, en in
-     een regel het veld archief volledig. */
-  { van: '1352909-51B', naar: '1352909-51C', doe: (d) => {
-    if (!d || typeof d !== 'object') return;
-    const hernoem = (o) => { if (o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, 'gedaan')) { if (!Object.prototype.hasOwnProperty.call(o, 'archief')) o.archief = o.gedaan; delete o.gedaan; } };
-    hernoem(d); hernoem(d.instellingen);
-    /* Het veld archief="1" in een regel heet volledig (anders archief.archief). */
-    if (d.archief && typeof d.archief === 'object') for (const id of Object.keys(d.archief)) { const r = d.archief[id]; if (r && typeof r === 'object' && Object.prototype.hasOwnProperty.call(r, 'archief')) { if (!Object.prototype.hasOwnProperty.call(r, 'volledig')) r.volledig = r.archief; delete r.archief; } }
-  } },
-  /* 51C → 51D (1 dec): Afgerond heet Gedaan; in het bestand wordt de instelling afgerond (de bewaartijd) gedaan. */
-  { van: '1352909-51C', naar: '1352909-51D', doe: (d) => {
-    const o = d && typeof d === 'object' ? d.instellingen : null;
-    if (o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, 'afgerond')) { if (!Object.prototype.hasOwnProperty.call(o, 'gedaan')) o.gedaan = o.afgerond; delete o.afgerond; }
-  } },
   /* 51D → 51E (2 dec): de ster van een item wordt prioriteit; ster "1" = prio "hoog" (belangrijk). */
   { van: '1352909-51D', naar: '1352909-51E', doe: (d) => {
     const it = d && typeof d === 'object' ? d.items : null;
@@ -1101,6 +1086,7 @@ function leesBestand(invoer) {
   const v = formaatGetal(data.versie);
   if (v === null) return { ok: false, reden: 'onbekend-formaat' };
   if (v > formaatGetal(FORMAAT)) return { ok: false, reden: 'nieuwer-formaat' };
+  if (v < formaatGetal(OUDSTE_FORMAAT)) return { ok: false, reden: 'te-oud-formaat' };
   /* Ouder formaat: stap voor stap omzetten naar het huidige (ook voor backups). */
   const omgezet = v < formaatGetal(FORMAAT);
   if (omgezet && !migreren(data)) return { ok: false, reden: 'onbekend-formaat' };
@@ -3481,7 +3467,8 @@ const LEESREDEN = {
   'geen-json': 'is beschadigd.',
   'onjuiste-opbouw': 'heeft een opbouw die de app niet kent.',
   'nieuwer-formaat': 'is gemaakt door een nieuwere versie van de app. Werk de app bij.',
-  'onbekend-formaat': 'heeft een onbekend formaat.'
+  'onbekend-formaat': 'heeft een onbekend formaat.',
+  'te-oud-formaat': 'is in een oud formaat dat deze versie niet meer leest.'
 };
 
 /* Nog geen bestand: een leeg aanmaken. Een bestand dat er was en nu weg is,
@@ -4469,31 +4456,13 @@ async function standNagaan() {
   } catch (e) { return false; }
 }
 /* Elke handeling heeft een eigen kenmerk (hid): een ronde haalt precies de verstuurde handelingen uit de wachtrij. */
-/* Bij het lezen van de wachtrij: elke handeling een kenmerk, en een handeling van vóór 29 nov met soort context heet nu
-   map (context werd map). */
+/* Bij het lezen van de wachtrij: elke handeling een kenmerk; een handeling van een ouder formaat (of zonder fv) gaat
+   door sterHandeling (2 dec); de omzettingen van vóór 1 dec zijn weg (stap 2). */
 function metKenmerk(rij) {
   return rij.map((h) => {
-    if (h && typeof h === 'object' && h.fv === undefined) h = oudeHandeling(h);
-    else if (h && typeof h === 'object' && h.fv !== FORMAAT && formaatGetal(h.fv) !== null && formaatGetal(h.fv) < formaatGetal(FORMAAT)) h = sterHandeling(h);
+    if (h && typeof h === 'object' && h.fv !== FORMAAT && (h.fv === undefined || (formaatGetal(h.fv) !== null && formaatGetal(h.fv) < formaatGetal(FORMAAT)))) h = sterHandeling(h);
     return h && !h.hid ? Object.assign({}, h, { hid: willekeurig(6) }) : h;
   });
-}
-/* Een handeling van een oudere versie (zonder fv, het formaat waarmee hij gemaakt is; 1 dec): omzetten en merken, zodat
-   hij maar één keer wordt omgezet. Eén vertaling per naam, nooit achter elkaar: in 51B betekende instelling "gedaan"
-   het archief, sinds 51D de bewaartijd van Gedaan (tot dan "afgerond"). */
-const OUDE_INSTELLING = { gedaan: 'archief', afgerond: 'gedaan' };
-function oudeHandeling(h0) {
-  const h = Object.assign({}, h0, { fv: FORMAAT });
-  /* 29 nov (51A → 51B): context heet map. */
-  if (h.soort === 'context') h.soort = 'map';
-  /* 1 dec (51B → 51C): Gedaan heet Archief; het veld archief in een regel heet volledig. */
-  if (h.soort === 'gedaan') {
-    h.soort = 'archief'; if (h.actie === 'gedaan') h.actie = 'archief';
-    if ('archief' in h) { if (!('volledig' in h)) h.volledig = h.archief; delete h.archief; }
-  }
-  /* 1 dec (51C → 51D): Afgerond heet Gedaan. */
-  if (h.actie === 'instelling' && typeof h.naam === 'string' && Object.prototype.hasOwnProperty.call(OUDE_INSTELLING, h.naam)) h.naam = OUDE_INSTELLING[h.naam];
-  return sterHandeling(h);
 }
 /* 2 dec (51D → 51E): een handeling met de ster van een item wordt prioriteit (zet, nieuw, terug). */
 function sterHandeling(h0) {
@@ -4532,7 +4501,8 @@ async function gegevensLaden() {
       kopie = null;
       /* Door een nieuwere versie geschreven (tweede venster, al bijgewerkte app): alleen niet gebruiken; de kopie en
          de keuzes per telefoon blijven (review 1.4). */
-      if (g.reden !== 'nieuwer-formaat') { await kvDel('kopie'); await keuzesWissen(true); }
+      if (g.reden === 'te-oud-formaat') await kvDel('kopie'); // het bestand in OneDrive is al omgezet: opnieuw ophalen, de keuzes blijven
+      else if (g.reden !== 'nieuwer-formaat') { await kvDel('kopie'); await keuzesWissen(true); }
     }
     if (wachtrij.length) logboek(['Nieuwe app-versie: ' + telTekst(wachtrij.length, 'wijziging', 'wijzigingen') + ' van vóór de update worden alsnog verstuurd.']);
   }
