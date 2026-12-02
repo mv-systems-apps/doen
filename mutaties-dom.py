@@ -353,11 +353,8 @@ M = [
  ('archief: geen datumregel', "    if (x.datum) { r.classList.add('metnotitie'); r.appendChild(archiefDatumRegel(x, vandaag)); }\n", ''),
  ('archief: datum met vandaag', "  if (t === 'vandaag' || t === 'morgen') { const d = dagVan(x.datum);", '  if (false) { const d = dagVan(x.datum);'),
  ('archief: tags en link zichtbaar', '  .logrij .notitie>:not(.ntekst){display:none}', '  .logrij .notitie>:not(.ntekst){}'),
- ('merk: niet in klapkoppen', '  naam.textContent = o.titel;\n  blokMerk(naam, BLOK_MERK[o.titel]);', '  naam.textContent = o.titel;'),
- ('merk: niet in Welke lijst?', "  blokMerk(kb.querySelector('span'), BLOK_MERK[titel]);\n", ''),
  ('merk: niet achter de mapnaam', "blokMerk(h, favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : ''); } // achter de naam (2 dec)", '} // achter de naam (2 dec)'),
  ('merk: niet achter de lijstnaam', "blokMerk(h, favNr(l) ? 'fav' : l.prio === 'laag' ? 'laag' : ''); } // achter de naam (2 dec)", '} // achter de naam (2 dec)'),
- ('merk: ster en pijl verwisseld', "const BLOK_MERK = { Favorieten: 'fav', Overig: 'laag' };", "const BLOK_MERK = { Favorieten: 'laag', Overig: 'fav' };"),
  ('klapknop: Overig klapt niet mee open', "const openStand = (s) => s === 'gedaan';", "const openStand = (s) => s === 'gedaan' || omgekeerd(s);"),
  ('gedane notitie: opslaan wist klaar', '  if (omgezet && notitie && huidig && huidig.klaar) h.push(', '  if (notitie && huidig && huidig.klaar) h.push('),
  ('gedane notitie: naam bezet', '  const blijftAf = !!(o.klaar && !o.herhaal && bd.soort === soortVan(o));', "  const blijftAf = !!(o.klaar && !o.herhaal && bd.soort === 'actie');"),
@@ -366,7 +363,6 @@ M = [
  ('lijstkeus: keuze boven + blijft open', "  if (!tagLijst.hidden && tagLijst.querySelector('.plusdoel')) tagLijst.hidden = true;\n", ''),
  ('alles klappen: ook met alleen Gedaan', "sleutels.some((x) => x !== 'gedaan') ? kopKnoppen(sleutels)", 'sleutels.length ? kopKnoppen(sleutels)'),
  ('lijstkeus: toetsenbord niet naar de balk', "    if (lijstKeus && !(Date.now() - (+kies.dataset.aangeraakt || 0) < 1500)) $('doenTekst').focus();\n", ''),
- ('merk: niet in Huidig', "  const merk = o.merk ? (favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : '') : '';", "  const merk = '';"),
  ('review: Map?-teller telt gedane notities', 'filter((r) => !isGedaan(r)).length; // gedane notities tellen niet', "filter((r) => r.soort === 'notitie' || !r.klaar || r.herhaal).length; // gedane notities tellen niet"),
  ('review: opnieuw kijkt alleen naar dezelfde soort', '  const zelfde = acties.concat(notities).filter((y) => y.b === gekozen', '  const zelfde = (isNot ? notities : acties).filter((y) => y.b === gekozen'),
  ('review: sorteermenu focus kwijt', "  if (metFocus) $('sorteren').focus();\n", ''),
@@ -382,7 +378,10 @@ M = [
  ('tonen: teller zonder notities', "+ (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);", '+ 0;'),
  ('tonen: allebei uit kan', "    if (!toonActies && !toonNotities) { if (wat === 'acties') toonNotities = true; else toonActies = true; }\n", ''),
  ('tonen: niet bewaard', "    keuzeBewaren('toonActies'); keuzeBewaren('toonNotities');\n", ''),
- ('uitklapper: ook de ster draait', "kb.querySelector(':scope > svg').style.transform", "kb.querySelector('svg').style.transform"),
+ ('merk: niet achter de mapnaam in de regels', "  const merk = merkVan(c);\n  if (merk) blokMerk(r.querySelector('.nm'), merk);", '  const merk = merkVan(c);'),
+ ('merk: niet achter de lijstnaam in de regels', "        if (merkVan(l)) blokMerk(r.querySelector('.nm'), merkVan(l));\n", ''),
+ ('merk: niet in Welke map?/lijst?', "  if (o.merk) { b.querySelector('.nm').dataset.merkVh = ''; blokMerk(b.querySelector('.nm'), o.merk); }\n", ''),
+ ('merk: ster en pijl verwisseld', "const merkVan = (c) => (!c ? '' : favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : '');", "const merkVan = (c) => (!c ? '' : favNr(c) ? 'laag' : c.prio === 'laag' ? 'fav' : '');"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2'
