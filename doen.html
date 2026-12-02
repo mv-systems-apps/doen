@@ -329,10 +329,11 @@
   .filter .n{font-weight:400}
   .filter{flex:1;height:46px;border:0;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
   /* Tijdens zoeken (1 dec, avond): klein, over de hele breedte verdeeld, icoon met aantal (zoals Archief). */
-  /* Vijf gelijke vakken (1 dec, avond: de breedte volgde het aantal); het icoon links, het aantal midden in de rest. */
-  #doenFilters.mini .filter{flex:1 1 0;min-width:0;height:36px;flex-direction:row;justify-content:flex-start;gap:0;padding:0 0 0 8px;font-size:16px;border-radius:var(--r)}
+  /* Vijf gelijke vakken (1 dec, avond: de breedte volgde het aantal); het icoon links, het aantal rechts (2 dec), even ver
+     van de rand als het icoon links. */
+  #doenFilters.mini .filter{flex:1 1 0;min-width:0;height:36px;flex-direction:row;justify-content:flex-start;gap:0;padding:0 8px;font-size:16px;border-radius:var(--r)}
   #doenFilters.mini .filter svg{flex-shrink:0}
-  #doenFilters.mini .filter .n{flex:1;min-width:0;text-align:center}
+  #doenFilters.mini .filter .n{flex:1;min-width:0;text-align:right}
   /* Compacte filters (1 dec, avond): ook de koppen lager, 41 in plaats van 49 px (knoppen 32 px); overal, ook Instellingen. */
   body.filtersklein :is(#midden,#deel) .kopbalk{min-height:40px;padding-top:4px;padding-bottom:4px}
   body.filtersklein :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.klappijl,.volgorde){height:32px}
@@ -723,7 +724,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-00D</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-00E</div>
   </section>
 </main>
 
