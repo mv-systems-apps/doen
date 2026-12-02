@@ -126,6 +126,8 @@ MUTATIES = [
   ("reeks: maanden voluit", "e = dagVan(g.eind), M = MAANDEN;", "e = dagVan(g.eind), M = MAANDEN_LANG;"),
   ("oud formaat toch gelezen", "  if (v < formaatGetal(OUDSTE_FORMAAT)) return { ok: false, reden: 'te-oud-formaat' };\n", ""),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
+  ('rechtzetten: oud klaar op notitie blijft', "    if (r.soort === 'notitie' && r.klaar && r.klaar < NOTITIE_GEDAAN_VANAF) { delete r.klaar;", '    if (false) { delete r.klaar;'),
+  ('rechtzetten: telt niet als omgezet', '  return { ok: true, model, omgezet: omgezet || !!model.rechtgezet };', '  return { ok: true, model, omgezet };'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

@@ -3159,14 +3159,21 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     od.zet('doen.json', JSON.stringify({ versie: F, instellingen: {}, mappen: { c1111: { naam: 'Huis' }, c2222: { naam: 'Werk' }, c3333: { naam: 'Weg' } }, items: {} }));
     od.zet('doen_c1111.json', JSON.stringify({ versie: F, instellingen: {}, map: { id: 'c1111', naam: 'Huis' }, lijsten: [], items: { a1111: { naam: 'Kraan' } }, archief: {} }));
     od.zet('doen_c2222.json', JSON.stringify({ versie: F, instellingen: {}, map: { id: 'c2222', naam: 'Werk' }, lijsten: [], items: { b1111: { naam: 'Mail' } }, archief: {} }));
+    /* review 2 dec: een notitie met een oud klaar-moment (samenloop) wordt bij het langslopen open en weggeschreven. */
+    od.zet('doen_c1111.json', JSON.stringify({ versie: F, instellingen: {}, map: { id: 'c1111', naam: 'Huis' }, lijsten: [], items: { a1111: { naam: 'Kraan' }, n1111: { naam: 'Maten', soort: 'notitie', klaar: '2025-05-01T10:00' } }, archief: {} }));
     const eWerk = od.bestanden['doen_c2222.json'].eTag;
     const w = await start(od); await rust(3000);
     controle('de eerste keer: ook de niet gekozen mappen opgehaald', od.verzoeken.some((x) => /doen_c1111/.test(x)) && od.verzoeken.some((x) => /doen_c2222/.test(x)) && !!w.eval("kopieVan('c2222')"));
     controle('een map in het huidige formaat: niet opnieuw geschreven', od.bestanden['doen_c2222.json'].eTag === eWerk);
-    controle('onthouden per apparaat', (await w.eval("kvGet('formaatNagekeken')")) === w.eval('FORMAAT'));
+    controle('onthouden per apparaat', (await w.eval("kvGet('formaatNagekeken')")) === w.eval('NAGEKEKEN'));
     controle('een map zonder bestand: bij het langslopen niet aangemaakt', !od.bestanden['doen_c3333.json']);
+    controle('notitie met een oud klaar-moment: in OneDrive weer open (bestand herschreven)', !JSON.parse(od.bestanden['doen_c1111.json'].tekst).items.n1111.klaar && !!JSON.parse(od.bestanden['doen_c1111.json'].tekst).items.n1111, od.bestanden['doen_c1111.json'].tekst.slice(0, 300));
     od.verzoeken.length = 0; w.eval('planSync(0, true)'); await rust(2000);
     controle('daarna niet meer alle mappen langs', !od.verzoeken.some((x) => /doen_c(1111|2222)/.test(x)), od.verzoeken.join(' | '));
+    /* Een apparaat dat vóór de notitieschoonmaak al langsliep (stempel = FORMAAT): nog één keer langs. */
+    od.zet('doen_c1111.json', JSON.stringify({ versie: F, instellingen: {}, map: { id: 'c1111', naam: 'Huis' }, lijsten: [], items: { a1111: { naam: 'Kraan' }, n1111: { naam: 'Maten', soort: 'notitie', klaar: '2025-05-01T10:00' } }, archief: {} }));
+    await w.eval("kvSet('formaatNagekeken', FORMAAT)"); w.eval('sync.omzetten = null'); w.eval('planSync(0, true)'); await rust(2500);
+    controle('al eerder langsgelopen (stempel van vóór 2 dec avond): nog één keer, de notitie weer open', !JSON.parse(od.bestanden['doen_c1111.json'].tekst).items.n1111.klaar && (await w.eval("kvGet('formaatNagekeken')")) === w.eval('NAGEKEKEN'));
     w.close();
   }
   if (deel('5zAQ Enter in een zoekbalk: het bovenste resultaat in het bewerkscherm (2 dec)')) {

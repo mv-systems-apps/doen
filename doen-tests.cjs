@@ -290,10 +290,15 @@ controle('notities horen niet bij de acties (actieLijst, opruimen); in de CSV al
   return gelijk(K.actieLijst(m).map((a) => a.naam).join() + '|' + /\nMap\?;;Notitie;Maten;;x;;;\r/.test(K.backupCsv(m)), 'Bellen|true');
 });
 controle('2 dec: een gedane notitie gaat na de bewaartijd naar Archief, als notitie (was: nooit opgeruimd)', () => {
-  const m = lees({ items: { a1111: { naam: 'Oud af', klaar: '2025-01-01T10:00' }, n1111: { naam: 'Maten', soort: 'notitie', klaar: '2025-01-01T10:00', notitie: 'x' }, n2222: { naam: 'Open', soort: 'notitie' } } });
-  const n = K.opruimen(m, NU);
+  const m = lees({ items: { a1111: { naam: 'Oud af', klaar: '2026-12-02T10:00' }, n1111: { naam: 'Maten', soort: 'notitie', klaar: '2026-12-02T10:00', notitie: 'x' }, n2222: { naam: 'Open', soort: 'notitie' } } });
+  const n = K.opruimen(m, new Date(2028, 0, 10, 10, 0));
   const arch = Array.from(m.archief.values()).map((r) => r.naam + ':' + (r.wat || '')).sort().join();
   return gelijk(n + '|' + Array.from(m.items.keys()).join() + '|' + arch, '2|n2222|Maten:notitie,Oud af:');
+});
+controle('review 2 dec: een notitie met een klaar-moment van vóór 2 dec (samenloop) is open; het bestand telt als omgezet', () => {
+  const r = kern().leesBestand(B({ items: { n1111: { naam: 'Oud', soort: 'notitie', klaar: '2025-06-01T10:00' }, n2222: { naam: 'Nieuw', soort: 'notitie', klaar: '2026-12-02T09:00' }, a1111: { naam: 'Actie', klaar: '2025-06-01T10:00' } } }));
+  const r2 = kern().leesBestand(B({ items: { n2222: { naam: 'Nieuw', soort: 'notitie', klaar: '2026-12-02T09:00' } } }));
+  return gelijk([r.omgezet, r.model.items.get('n1111').klaar || '-', r.model.items.get('n2222').klaar, r.model.items.get('a1111').klaar, r2.omgezet].join('|'), 'true|-|2026-12-02T09:00|2025-06-01T10:00|false');
 });
 controle('mappen: naam, notitie, link, kleur uit de vaste reeks, fav als volgnummer; op naam in het bestand', () => {
   const r = K.leesBestand(B({ mappen: { k2222: { naam: 'Werk', kleur: 'kobalt', fav: '2' }, k1111: { naam: 'Huis', kleur: 'leisteen', fav: '1', link: 'https://voorbeeld.nl/' },

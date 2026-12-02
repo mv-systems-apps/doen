@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-E2wqJPJWhIxj2ZKOY7kD+LSsQaln0Wwxfzn2K0XCAlo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iZ8JtpKoRUxZbFklQIr4AEWJmIRXFBISKyOaUM6LqK8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -750,7 +750,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-025</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-026</div>
   </section>
 </main>
 
@@ -1118,7 +1118,7 @@ function leesBestand(invoer) {
   if (omgezet && !migreren(data)) return { ok: false, reden: 'onbekend-formaat' };
   try { leesDelen(data, model); } catch (e) { return { ok: false, reden: 'onjuiste-opbouw', detail: e.message }; }
   rechtzetten(model);
-  return { ok: true, model, omgezet };
+  return { ok: true, model, omgezet: omgezet || !!model.rechtgezet };
 }
 
 /* De delen van het bestand → model. Gooit bij een opbouw die niet klopt. */
@@ -1186,9 +1186,16 @@ function leesReeks(model, k, soort, deel, verz) {
 }
 
 /* Onschuldige afwijkingen melden of rechtzetten (een onbekende datum: getoond zonder periode). */
+/* Een notitie kan pas sinds 2 dec gedaan zijn. Een klaar-moment van daarvoor komt uit een samenloop (afgevinkt op het
+   ene apparaat, omgezet op het andere) en betekende toen niets: weg, zodat zo'n notitie open blijft (review 2 dec).
+   Telt als omgezet, zodat het bestand meteen goed in OneDrive komt. */
+const NOTITIE_GEDAAN_VANAF = '2026-12-02';
+/* Eenmalig per apparaat alle mappen langs (formaatNagekeken): bij een nieuw formaat, en voor de notities hierboven. */
+const NAGEKEKEN = FORMAAT + '+notities';
 function rechtzetten(model) {
   for (const r of model.items.values()) {
     if (r.datum && !periodeSoort(r.datum)) model.opgelost.push(r.naam + ': onbekende datum "' + r.datum + '", getoond zonder periode');
+    if (r.soort === 'notitie' && r.klaar && r.klaar < NOTITIE_GEDAAN_VANAF) { delete r.klaar; model.rechtgezet = (model.rechtgezet || 0) + 1; }
   }
 }
 
@@ -3710,7 +3717,7 @@ async function syncRonde() {
   try { if (await wachtrijVerversen()) { bouwModel(); tekenAlles(); } } catch (e) { /* dan de eigen wachtrij */ }
   /* Bestanden in een ouder formaat omzetten (2 dec): eens per apparaat elke map uit doen.json ophalen en (alleen als hij
      oud is) in het huidige formaat terugschrijven. Daarna onthouden, per formaat: kost één keer één ophaalronde per map. */
-  if (sync.omzetten === null) sync.omzetten = (await kvGet('formaatNagekeken')) !== FORMAAT;
+  if (sync.omzetten === null) sync.omzetten = (await kvGet('formaatNagekeken')) !== NAGEKEKEN;
   const vorigeFout = sync.fout;
   sync.bezig = true; sync.fout = ''; sync.offline = false; tekenWolk();
   const dezeRonde = ++sync.gestart;
@@ -3734,7 +3741,7 @@ async function syncRonde() {
     }
     /* Alleen opslaan op de telefoon als er iets veranderde. */
     if (veranderd.size) await naRondeOpslaan(verstuurd, veranderd);
-    if (sync.omzetten && !fout) { sync.omzetten = false; await kvSet('formaatNagekeken', FORMAAT); }
+    if (sync.omzetten && !fout) { sync.omzetten = false; await kvSet('formaatNagekeken', NAGEKEKEN); }
     if (fout) { sync.fout = fout; } else {
       sync.laatst = Date.now();
       sync.aanmelden = false;
