@@ -3380,6 +3380,57 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('Zonder map: een dubbeltik doet niets', w.eval('platLijst'));
     w.close();
   }
+  if (deel('5zAV vegen: notitie naar Gedaan, Gedaan naar Archief, ook in het map- en lijstscherm (2 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const huis = await maak('Huis');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'v0001', velden: { naam: 'Recept', soort: 'notitie', notitie: 'Pasta' } }, { actie: 'nieuw', soort: 'item', id: 'v0002', velden: { naam: 'Gras', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'v0003', velden: { naam: 'Losse actie' } }, { actie: 'nieuw', soort: 'item', id: 'v0004', velden: { naam: 'Zaadjes', soort: 'notitie', lijst: 'l1111' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const rij = (id, waar) => d.querySelector((waar || '#doenLijst') + ' .actierij[data-id="' + id + '"]');
+    const rec = (id) => w.eval("JSON.stringify(modelVan('" + huis + "').items.get('" + id + "') || null)");
+    const va = w.veegActies(rij('v0001'));
+    controle('notitie: naar rechts kan nu (niet meer alleen links)', typeof va.rechts === 'function' && !va.archief);
+    w.eval("blokOpen('gedaan'); tekenDoen()"); await slaap(20);
+    va.rechts(); await slaap(30);
+    controle('naar rechts: de notitie vertrekt (doorgestreept)', rij('v0001').classList.contains('vertrekt') && rij('v0001').classList.contains('gedaan'));
+    await slaap(1700);
+    const gr = () => d.querySelector('#gedaan .actierij[data-id="v0001"]');
+    controle('na 1,5 s: de notitie onder Gedaan, met een klaar-moment, "gedaan" in de regel; het blaadje heropent', !!gr() && !!JSON.parse(rec('v0001')).klaar && /gedaan/.test(gr().textContent) && /heropenen$/.test(gr().querySelector('.blaadje').getAttribute('aria-label')) && !d.querySelector('[data-blok="lijst:"] .actierij[data-id="v0001"]'), rec('v0001'));
+    gr().querySelector('.blaadje').click(); await slaap(50);
+    controle('tik op het blaadje in Gedaan: weer open', !JSON.parse(rec('v0001')).klaar && !gr(), rec('v0001'));
+    w.veegActies(rij('v0001')).rechts(); await slaap(1700);
+    const vg = w.veegActies(gr());
+    controle('in Gedaan: naar rechts = naar Archief', vg.archief === true, JSON.stringify(Object.keys(vg)));
+    vg.rechts(); await slaap(50);
+    const arch = () => w.eval("JSON.stringify([...modelVan('" + huis + "').archief.values()].map((r) => r.naam + ':' + (r.wat || '')))");
+    controle('naar Archief: weg uit Gedaan, in Archief als notitie; melding "1 notitie naar Archief."', rec('v0001') === 'null' && /Recept:notitie/.test(arch()) && /1 notitie naar Archief\./.test(d.getElementById('meldingen').textContent), arch());
+    w.veegActies(rij('v0003')).rechts(); await slaap(1700);
+    w.veegActies(d.querySelector('#gedaan .actierij[data-id="v0003"]')).rechts(); await slaap(50);
+    controle('een gedane actie naar rechts: ook naar Archief', rec('v0003') === 'null' && /Losse actie:"|Losse actie:\]|Losse actie:,|"Losse actie:"/.test(arch()), arch());
+    const aid = w.eval("[...modelVan('" + huis + "').archief.values()].find((r) => r.naam === 'Recept').id");
+    w.eval("logStand.open = 'archief'"); w.eval("logOpnieuw('archief', '" + aid + "')"); await slaap(50);
+    controle('Opnieuw uit Archief: weer een notitie', w.eval("notities.some((n) => n.naam === 'Recept' && n.open)"));
+    d.getElementById('tab-mappen').click(); await slaap(30);
+    w.eval("mapOpenen('" + huis + "')"); await slaap(40);
+    if (!w.eval('cs.losOpen')) { d.querySelector('#mapLos .kopbalk').click(); await slaap(30); }
+    const mr = (id) => rij(id, '#mapScherm');
+    const vm = w.veegActies(mr('v0004') ? mr('v0004') : mr('v0002') || d.querySelector('#mapScherm .zoekrij'));
+    controle('mapscherm: regels in Lijst? kun je vegen (rechts, links, lang)', !!mr(w.eval("notities.find((n) => n.naam === 'Recept').id")) && ['rechts', 'links', 'lang'].every((k) => typeof w.veegActies(mr(w.eval("notities.find((n) => n.naam === 'Recept').id")))[k] === 'function'));
+    w.veegActies(mr(w.eval("notities.find((n) => n.naam === 'Recept').id"))).links(); await slaap(40);
+    controle('mapscherm: naar links = het leesvenster', !!d.getElementById('keuze') && /Pasta/.test(d.getElementById('keuze').textContent));
+    w.eval('sluitKeuze()'); await slaap(20);
+    w.eval("lijstOpenen('l1111')"); await slaap(40);
+    w.veegActies(mr('v0002')).rechts(); await slaap(1700);
+    controle('lijstscherm: naar rechts vinkt af', !!JSON.parse(rec('v0002')).klaar, rec('v0002'));
+    w.veegActies(mr('v0004')).rechts(); await slaap(1700);
+    controle('lijstscherm: een notitie naar rechts gaat naar Gedaan', !!JSON.parse(rec('v0004')).klaar, rec('v0004'));
+    w.eval('lijstSluiten(); mapSluiten()'); await slaap(30);
+    d.getElementById('tab-doen').click(); await slaap(30); d.getElementById('doenTekst').value = '/Gras'; d.getElementById('doenTekst').dispatchEvent(new w.Event('input')); await slaap(60);
+    const zr = d.querySelector('#doenLijst .zoekrij');
+    controle('zoeken in alle mappen: geen vegen', !!zr && Object.keys(w.veegActies(zr)).length === 0);
+    w.close();
+  }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {
     const od = onedrive('actie;Kast;klaar=2026-10-01T10:00;notitie=Zolder\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');
     const w = await start(od); await rust(800); const d = w.document;
