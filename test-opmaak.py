@@ -222,11 +222,11 @@ async def main():
         check('Lijst-veld als de andere velden (hoogte, rand, hoek, letter, afstand tot het label); wisselknop zo groot als het kruisje (1 dec)', r == 'true,true,true,true,true,true', r)
         r = await pg.evaluate('''async () => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Opmaak' } }]); mapBewerken(id); await new Promise((x) => setTimeout(x, 50));
           const kn = [...document.querySelectorAll('#keuze .kop .notknop')].map((b) => b.getBoundingClientRect()), kr = document.querySelector('#keuze .kop .kruis').getBoundingClientRect();
-          const res = [kn.length === 3 && kn.every((x) => Math.round(x.height) === Math.round(kr.height) && Math.round(x.width) === Math.round(kr.width) && Math.round(x.top) === Math.round(kr.top)),
+          const res = [kn.length === 0,
             ['mapNaam', 'mapNotitie'].every((f) => document.querySelector('#keuze label[for="' + f + '"]').classList.contains('vh')), (() => { const m = document.querySelector('#mapNotitie').closest('.metic'); return !!m && !!m.querySelector('.vakic svg'); })(),
-            !!document.querySelector('#keuze .kop .notknoppen') && !document.querySelector('#keuze .notkop')];
+            !document.querySelector('#keuze .kop .notknoppen') && !document.querySelector('#keuze .notkop')];
           sluitKeuze(); return res.join(); }''')
-        check('map bewerken (1 dec): de notitieknoppen in de kop, zo groot als het kruisje; geen labels boven Naam en Notitie; het notitie-icoon in het veld', r == 'true,true,true,true', r)
+        check('map bewerken (2 dec): geen notitieknoppen; geen labels boven Naam en Notitie; het notitie-icoon in het veld', r == 'true,true,true,true', r)
         # Vensters met velden (1 dec): 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen; de kleuren
         # op één rij, het eerste en laatste rondje gelijk met de randen van de velden.
         r = await pg.evaluate('''async () => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Ruimte' } }]); mapBewerken(id); await new Promise((x) => setTimeout(x, 50));

@@ -219,6 +219,8 @@ M = [
  ("overig: m:overig niet omgekeerd", "  if (s === 'm:overig') return true;\n", ""),
  ("filters: icoon 22", "b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 20) + '<span class=\"n\">'", "b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 22) + '<span class=\"n\">'"),
  ("filters: zonder tint", "b.style.background = aan ? DOEN_KLEUR[k] : DOEN_TINT[k];", "b.style.background = aan ? DOEN_KLEUR[k] : 'transparent';"),
+ ("mappaneel: titel weer tekst", "  titelIc();\n  const ster = document.createElement('button');", "  const ster = document.createElement('button');"),
+ ("lijstpaneel: titel weer tekst", "  k.querySelector('.kop h3').innerHTML = '<span class=\"paneelic\" aria-hidden=\"true\">' + lijstIcoon(", "  if (0) k.querySelector('.kop h3').innerHTML = '<span class=\"paneelic\" aria-hidden=\"true\">' + lijstIcoon("),
  ("archiveren: melding zegt verwijderd", "(archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')", "' verwijderd.'"),
  ("archiveren: notitie niet mee", "  if (r.notitie) v.notitie = r.notitie;\n", ""),
  ("archiveren: herhaal van de herhalende niet mee", "const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');", "const her = r.herhaal || '';"),

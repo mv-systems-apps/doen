@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TkV8KdfR9GVNAn2C+2Zj46arUgA2YQTXDDK3ztXE0pU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ssa88aKiWatLzVrl9lx9u/vFlRW9iaq0KcDDiJ1nMB4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -520,6 +520,7 @@
   #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* 1 dec: zo breed als de inhoud (640 min 2 × 14) */
   #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px} /* knoppen bovenaan, ook bij een titel van meer regels (1 dec, avond) */
   #keuze .kop h3{line-height:22px;padding:11px 0} /* de eerste regel midden naast de knoppen (44 px) */
+  #keuze .kop h3 .paneelic{display:flex;align-items:center;height:22px} /* een icoon als titel (map, lijst; 2 dec) */
   /* Leesvenster (1 dec, avond): lijst en map links in de knoppenrij, de naam eronder over de volle breedte. */
   #keuze .leesplek{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--grijs);font-size:17px}
   #keuze .leesplek svg{flex-shrink:0}
@@ -715,7 +716,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-015</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-016</div>
   </section>
 </main>
 
@@ -5768,7 +5769,8 @@ function favVolgordeZetten(volgorde) {
   volgorde.forEach((id, i) => { const c = model.mappen.get(id); const nr = String(i + 1); if (c && (c.fav || '') !== nr) hs.push({ actie: 'zet', soort: 'map', b: '', id, veld: 'fav', oud: c.fav || '', nieuw: nr }); });
   if (hs.length) handelen(hs); else tekenMappen();
 }
-/* Bewerken (potlood): naam, kleur, notitie, link; de ster in de kop zet hem meteen bij de favorieten (of eraf).
+/* Bewerken (potlood): naam, kleur, notitie, link; ster en ↓ naast het kruisje zetten hem meteen bij de favorieten of in
+   Overig (of eraf). Titel: het mapicoon.
    Verwijderen: de prullenbak (mapVerwijderen; de items gaan naar Map?). */
 function mapBewerken(id) {
   const c = model.mappen.get(id);
@@ -5776,6 +5778,9 @@ function mapBewerken(id) {
   const st = { naam: c.naam, kleur: c.kleur || 'leisteen', notitie: c.notitie || '', link: linkTekst(c.link || '') };
   sluitKeuze();
   const k = keuzePaneel('Map');
+  /* De titel is het mapicoon (2 dec, middag; geen knop), in de gekozen kleur; "Map" voor de schermlezer. */
+  const titelIc = () => { k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + MAP_IC(KLEUR_HEX[st.kleur] || KLEUR_HEX.leisteen, false, 24) + '</span><span class="vh">Map</span>'; };
+  titelIc();
   const ster = document.createElement('button');
   ster.type = 'button'; ster.className = 'icoonknop ster';
   const sterZet = () => { const nu = model.mappen.get(id); const aan = !!(nu && favNr(nu)); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', aan ? 'Geen favoriet meer' : 'Favoriet'); ster.innerHTML = STER_GEEL(aan); };
@@ -5804,7 +5809,7 @@ function mapBewerken(id) {
       b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(st.kleur === sl)); b.setAttribute('aria-label', KLEUR_NAAM[sl]);
       b.style.setProperty('--k', KLEUR_HEX[sl]);
       if (st.kleur === sl) b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
-      b.addEventListener('click', () => { st.kleur = sl; kleuren(); });
+      b.addEventListener('click', () => { st.kleur = sl; kleuren(); titelIc(); });
       kleurDoel.appendChild(b);
     }
   };
@@ -5812,7 +5817,7 @@ function mapBewerken(id) {
   const naamEl = k.querySelector('#mapNaam'), notEl = k.querySelector('#mapNotitie'), linkEl = k.querySelector('#mapLink');
   naamEl.value = st.naam; notEl.value = st.notitie; linkEl.value = st.link;
   linkKnop(k.querySelector('#mapLinkOpen'), linkEl);
-  notitieKnoppen(notEl, k.querySelector('.kop h3, .kop h2'));
+  /* Geen notitieknoppen bij een map (2 dec, middag); die blijven bij acties en notities. */
   /* Groeit mee over meerdere regels (zoals het paneel in thuis). */
   const hoog = () => vakGroei(notEl);
   notEl.addEventListener('input', hoog);
@@ -6367,6 +6372,8 @@ function lijstBewerken(id, b) {
   if (!l) return;
   sluitKeuze();
   const k = keuzePaneel('Lijst');
+  /* De titel is het lijsticoon in de kleur van de map (2 dec, middag; geen knop); "Lijst" voor de schermlezer. */
+  k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + lijstIcoon(kleurVan(model && model.mappen.get(b)), false).replace('width="22" height="22"', 'width="24" height="24"') + '</span><span class="vh">Lijst</span>';
   /* Ster en ↓ naast het kruisje (2 dec, middag), zoals bij een map; meteen, los van Opslaan. */
   { const ster = document.createElement('button'), onb = document.createElement('button');
     ster.type = onb.type = 'button'; ster.className = 'icoonknop ster'; onb.className = 'icoonknop opzij';

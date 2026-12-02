@@ -1625,12 +1625,11 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     dR.getElementById('actieDicht').click(); await slaap(20);
     const mapId = wR.eval("(() => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Huis' } }]); return id; })()"); await slaap(20);
     wR.eval("mapBewerken('" + mapId + "')"); await slaap(30);
-    const kp = dR.getElementById('keuze'), vc = dR.getElementById('mapNotitie');
-    controle('mappaneel: ook de drie knoppen, in de kop (1 dec)', !!kp && kp.querySelectorAll('.kop .notknoppen .notknop').length === 3);
-    knop(kp, 'Regel onderaan').click(); await slaap(20);
-    controle('leeg veld: alleen de cursor erin', vc.value === '' && dR.activeElement === vc);
-    knop(kp, 'Datum bovenaan').click(); await slaap(20);
-    controle('leeg veld en datum: alleen "dd-mm "', vc.value === dk && vc.selectionStart === dk.length);
+    const kp = dR.getElementById('keuze');
+    controle('mappaneel (2 dec, middag): geen notitieknoppen; als titel het mapicoon (geen knop), "Map" voor de schermlezer', !!kp && !kp.querySelector('.notknop') && !!kp.querySelector('.kop h3 .paneelic svg.mapic') && kp.querySelector('.kop h3 .vh').textContent === 'Map' && !kp.querySelector('.kop h3 button'));
+    wR.eval('sluitKeuze()'); wR.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lp001', velden: { naam: 'Tuin' } }], '" + mapId + "'))"); await slaap(20);
+    { const m = wR.eval("modellen.has('" + mapId + "')"); if (m) { wR.eval("lijstBewerken('lp001', '" + mapId + "')"); await slaap(30);
+      const kl = dR.getElementById('keuze'); controle('lijstpaneel: als titel het lijsticoon, "Lijst" voor de schermlezer', !!kl && !!kl.querySelector('.kop h3 .paneelic svg.lijstic') && kl.querySelector('.kop h3 .vh').textContent === 'Lijst'); } }
     wR.close();
   }
 

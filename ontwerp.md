@@ -761,5 +761,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12dk. **2 dec (versie 1352952-013):** De ↓ staat altijd naast de ster, ook in het bewerkvenster van een map.
 12dl. **2 dec (versie 1352952-014):** Eén versie van de filterknoppen (was gewoon 58 px, laptop 46 px, compact en zoeken 36 px): 40 px hoog, icoon (20 px) en aantal (17 px) naast elkaar in het midden, 8 px ertussen, in hun tint; ook tijdens zoeken, dus niets verspringt meer. De instelling Compacte filters is weg: de koppen zijn altijd 41 px, de regel Archief 40 px, de tabbalk 44 px. Dode CSS voor #filters weg.
 12dm. **2 dec (versie 1352952-015):** Ster en ↓ niet meer in de kop van het map- en lijstscherm, maar in het bewerkvenster (potlood) naast het kruisje, zoals bij acties en notities (leesvenster). Ook het venster van een lijst heeft ze nu.
+12dn. **2 dec (versie 1352952-016):** Bewerkvenster van een map en een lijst: als titel het icoon (map in de gekozen kleur, lijst in de mapkleur; geen knop, de naam voor de schermlezer). Bij een map geen notitieknoppen meer (die blijven bij acties en notities).
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.
