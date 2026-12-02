@@ -207,6 +207,10 @@ M = [
  ("wachtrij: ster niet omgezet", "  if (h.actie === 'zet' && h.veld === 'ster') { h.veld = 'prio'; h.oud = p(h.oud); h.nieuw = p(h.nieuw); }\n", ""),
  ("wachtrij: velden niet omgezet", "  if (h.velden && typeof h.velden === 'object') { h.velden = Object.assign({}, h.velden); sterNaarPrio(h.velden); }\n", ""),
  ("wachtrij 51D niet herkend", "    else if (h && typeof h === 'object' && h.fv !== FORMAAT && formaatGetal(h.fv) !== null && formaatGetal(h.fv) < formaatGetal(FORMAAT)) h = sterHandeling(h);\n", ""),
+ ("Enter: weer toevoegen", "$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); } });", "$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); } });"),
+ ("Enter: ook bij een leeg vak", "  if (!schoonTekst(vak.value)) return;\n  const rijen", "  const rijen"),
+ ("Enter mapscherm: toevoegen", "if (cs.id) { bovensteOpenen($('mapScherm'), vak, cs.id); return; }", "if (cs.id) { mapPlusDoen(); return; }"),
+ ("Enter Mappen: nieuwe map", "  if (r) { vak.blur(); r.querySelector('.nm').click(); }", "  mapToevoegen();"),
  ("archiveren: melding zegt verwijderd", "(archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')", "' verwijderd.'"),
  ("archiveren: notitie niet mee", "  if (r.notitie) v.notitie = r.notitie;\n", ""),
  ("archiveren: herhaal van de herhalende niet mee", "const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');", "const her = r.herhaal || '';"),
@@ -304,7 +308,7 @@ M = [
  ("lijstscherm: lijst licht niet op bij terug", "  oplichten($('mapScherm').querySelector('.maprij[data-id=\"' + id + '\"]'));\n}", "}"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAP'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAP,5zAQ'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

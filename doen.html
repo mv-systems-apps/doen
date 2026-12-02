@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-a2t2rjNvhysdvrdwR7O4rcLBpxku60LHwGPdhXMfwao='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-D1hTMwLPISea41ZEMn1OJ8VymkqHbCygZ9zt4azuEC8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -721,7 +721,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-00B</div>
   </section>
 </main>
 
@@ -5698,7 +5698,16 @@ $('mapTekst').addEventListener('input', mapVakTekenen);
 /* Enter (1 dec): meteen de standaard: in het mapscherm een lijst (bestaat hij al, dan licht hij op), in een lijst een
    actie. De + toont de keuze (plusKeuze). */
 const mapPlusDoen = () => { if (cs.id) mapHier(cs.lijst ? 'actie' : 'lijst'); else mapToevoegen(); };
-$('mapTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); mapPlusDoen(); } });
+/* Enter (2 dec): in het map- en lijstscherm het bovenste resultaat in het bewerkscherm; in Mappen de bovenste map. */
+$('mapTekst').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const vak = $('mapTekst');
+  if (cs.id) { bovensteOpenen($('mapScherm'), vak, cs.id); return; }
+  if (!schoonTekst(vak.value)) return;
+  const r = $('mapLijst').querySelector('.maprij[data-id]:not(.zonder)');
+  if (r) { vak.blur(); r.querySelector('.nm').click(); }
+});
 for (const ev of ['pointerdown', 'mousedown']) $('mapPlus').addEventListener(ev, (e) => { if (cs.id && document.activeElement === $('mapTekst')) e.preventDefault(); });
 plusKeuze('mapTekst', 'mapPlus', () => (cs.id && modelVan(cs.id) ? (cs.lijst ? ['actie', 'notitie'] : ['lijst', 'actie', 'notitie']) : []), (nn, k) => {
   const m = modelVan(cs.id);
@@ -7036,7 +7045,16 @@ plusKeuze('doenTekst', 'doenPlus', () => ['actie', 'notitie'], (nn) => !!openOpN
 /* Na de tag- en de pluskeuze: bij @ de mappen en lijsten (1 dec). */
 $('doenTekst').addEventListener('input', atKeuze);
 $('doenTekst').addEventListener('focus', atKeuze);
-$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); } });
+/* Enter (2 dec): het bovenste resultaat in het bewerkscherm (een open item eerst); toevoegen gaat via + (twee tikken). */
+function bovensteOpenen(waar, vak, b) {
+  if (!schoonTekst(vak.value)) return;
+  const rijen = [...waar.querySelectorAll('.actierij[data-id]')], r = rijen.find((x) => !x.classList.contains('gedaan')) || rijen[0];
+  if (!r) return;
+  vak.blur();
+  if (r.dataset.b !== undefined) actieOpenen(r.dataset.id, r.dataset.b);
+  else { const a = zoekItem(r.dataset.id); if (a) actieOpenen(a.id, b); }
+}
+$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); } });
 /* Acties achter elkaar invoeren: het toetsenbord blijft open na +. */
 for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev, (e) => { if (document.activeElement === $('doenTekst')) e.preventDefault(); });
 
