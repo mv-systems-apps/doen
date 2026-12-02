@@ -119,7 +119,7 @@ MUTATIES = [
   ("lang: maand ook kort", "  if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1]", "  if (s === 'maand') return MAANDEN[+d.slice(5, 7) - 1]"),
   ("notitie met klaar is gedaan", "const isGedaan = (r) => !!(r && r.klaar && !r.herhaal && r.soort !== 'notitie');", "const isGedaan = (r) => !!(r && r.klaar && !r.herhaal);"),
   ("CSV zonder mapkolom", "  const rij = (o) => regels.push(CSV_KOP.map((k) => (k === 'map' ? mapNaam : o[k]) || ''));", "  const rij = (o) => regels.push(CSV_KOP.map((k) => o[k] || ''));"),
-  ("CSV lijst? weg", "return l ? l.naam : model.map ? 'Lijst?' : '';", "return l ? l.naam : '';"),
+  ("CSV lijst? weg", "return l ? l.naam : model.map ? 'Zonder lijst' : '';", "return l ? l.naam : '';"),
   ("dubbele mapnaam weer samengevoegd", "  if (zelfde && (h.soort === 'map' || h.soort === 'lijst')) {", "  if (zelfde && false) {"),
   ("half jaar verschuift als een kwartaal", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 6 : 12);", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 3 : 12);"),
   ("half jaar: kwartaal schuift 1 in plaats van 2", "n * (stap === 'jaar' ? 4 : stap === 'halfjaar' ? 2 : 1)", "n * (stap === 'jaar' ? 4 : 1)"),

@@ -105,7 +105,7 @@ M = [
  ("zoeken: gedane voor open", "    secties.push([b, m, open.concat(af), arch]);", "    secties.push([b, m, af.concat(open), arch]);"),
  ("zoeken: ontbrekende mappen niet ophalen", "    for (const b of model.mappen.keys()) sync.zoek.add(b);", ""),
  ("zoeken: + doet ook met /", "  if (naam[0] === '#' || naam[0] === '/' || naam[0] === '@') { inp.blur(); return; }", "  if (naam[0] === '#' || naam[0] === '@') { inp.blur(); return; }"),
- ("kop: Mappen toont de map", "  $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Map?' : 'Doen';", "  $('kopNaam').textContent = huidigeMap() ? huidigeMap().naam : 'Doen';"),
+ ("kop: Mappen toont de map", "  $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Zonder map' : 'Doen';", "  $('kopNaam').textContent = huidigeMap() ? huidigeMap().naam : 'Doen';"),
  ("kop niet bijgewerkt bij tabwissel", "  $('balk-doen').hidden = naam !== 'doen';\n  kopTekenen();\n", "  $('balk-doen').hidden = naam !== 'doen';\n"),
  ("nieuwe map kiest en gaat naar Lijsten", "  handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);\n  mapAanwijzen(id);", "  handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);\n  kiesMap(id);"),
  ("mapscherm zonder balk", "  deelOpen($('mapScherm'), 'balk-mappen');", "  deelOpen($('mapScherm'), '');"),
