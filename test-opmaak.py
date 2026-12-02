@@ -573,6 +573,11 @@ async def main():
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const p = $('actieWeg'), k = $('actieDicht');
           const res = [getComputedStyle(p).backgroundColor === getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; actieDicht(); return res.join(); }''')
         check('prullenbak: gewone achtergrond (als de andere knoppen), het icoon rood (1 dec)', r == 'true,#B4232A', r)
+        # Archief (2 dec): Herhaal op dezelfde afstand als de tijdfilters.
+        r = await pg.evaluate("""async () => { toonScherm('doen'); logOpenen('archief'); await new Promise((x) => setTimeout(x, 50));
+          const b = [...document.querySelectorAll('#archiefScherm .wdkop .logfilter')].map((x) => x.getBoundingClientRect()); logSluiten();
+          return b.slice(1).map((x, i) => Math.round(x.left - b[i].left)).join(); }""")
+        check('Archief: vier tijdfilters en Herhaal op gelijke afstand', len(set(r.split(','))) == 1 and len(r.split(',')) == 4, r)
         # Typen in een lange notitie (2 dec): het vak groeit mee en de regel waar je typt blijft boven het toetsenbord
         # (lage viewport = toetsenbord open), ook onderaan gescrold en midden in de tekst. Een notitie: weinig onder het vak.
         await pg.set_viewport_size({'width': 360, 'height': 420}); await pg.wait_for_timeout(300)
