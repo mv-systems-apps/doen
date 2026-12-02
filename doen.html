@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0AktHfiSCQGCiV5ylGbVmssBYbWezD1GMuGnzRZHAvM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-a2t2rjNvhysdvrdwR7O4rcLBpxku60LHwGPdhXMfwao='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -562,6 +562,7 @@
   /* Punaise en ster (1 dec, avond): 20 px onder elkaar (punaise boven), één alleen in het midden; altijd 20 px breed. */
   .actierij .rijmerk{display:flex;flex-direction:column;gap:2px;align-items:center;flex-shrink:0;align-self:center}
   .actierij .rijmerk svg{display:block;width:20px;height:20px}
+  .bladrij{transform:translate(1px,1.5px)} /* het blaadje in een regel, optisch midden (2 dec) */
   #keuze .kop .icoonknop.klein{width:44px;height:44px;margin-right:-4px}
   .notitievol .hic{width:17px;flex-shrink:0;display:flex;justify-content:center;margin-top:1px}
   /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen in het accent met een vinkje, links-vegen lichtgrijsblauw met het notitie-icoon
@@ -720,7 +721,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-00A</div>
   </section>
 </main>
 
@@ -6074,6 +6075,9 @@ function actieMerkKnoppen(kop, id, klasse, rond) {
 /* De wisselknop naar een actie (1 dec): een rondje met een vinkje. */
 const ACTIE_VINK = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l3 3 5-6"></path></svg>';
 const BLAADJE = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M5.5 2.5h9l4 4v15h-13z"></path><path d="M14.5 2.5v4h4"></path><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4.5"></path></svg>';
+/* In een regel (2 dec): optisch 1 px naar rechts en 1,5 px omlaag; gemeten staat hij in het midden, maar het omgevouwen
+   hoekje en de lengte laten hem links en hoog ogen naast het rondje. */
+const BLAADJE_RIJ = BLAADJE.replace('<svg ', '<svg class="bladrij" ');
 const ARCHIEF_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>';
 /* Lijsticoon in een kleur (de mapkleur); gestippeld voor Lijst? (nog geen lijst; 1 dec). */
 function lijstIcoon(kleur, stippel) {
@@ -6087,7 +6091,7 @@ function notitieRij(n, metLijst) {
   rij.className = 'actierij notitierij';
   rij.dataset.id = n.id;
   rij.innerHTML = '<button class="blaadje" type="button"></button><div class="tekst"><button class="tekstknop" type="button"><span class="nm"></span></button></div>';
-  rij.querySelector('.blaadje').innerHTML = BLAADJE;
+  rij.querySelector('.blaadje').innerHTML = BLAADJE_RIJ;
   rij.querySelector('.blaadje').setAttribute('aria-label', n.naam + ' lezen');
   rij.querySelector('.nm').textContent = n.naam;
   if (n.link) rij.querySelector('.nm').appendChild(heeftLink(n.link));
@@ -6534,7 +6538,7 @@ function zoekRij(r, m, b, q, o) {
   rij.className = 'actierij zoekrij' + (af ? ' gedaan' : '') + (weg ? ' vertrekt' : '');
   rij.dataset.id = r.id; rij.dataset.b = b;
   rij.innerHTML = (vink ? '<button class="rondje" type="button"></button>' : '<span class="rondje" aria-hidden="true"></span>') + '<div class="tekst"><button class="tekstknop" type="button"><span class="nm"></span></button></div>';
-  rij.querySelector('.rondje').innerHTML = notitie ? BLAADJE : af ? RONDJE.vol : RONDJE.leeg;
+  rij.querySelector('.rondje').innerHTML = notitie ? BLAADJE_RIJ : af ? RONDJE.vol : RONDJE.leeg;
   if (vink) rij.querySelector('.rondje').setAttribute('aria-label', r.naam + (af ? ' heropenen' : ' gedaan'));
   rij.querySelector('.nm').textContent = r.naam;
   /* Het linkje naast de naam, niet erin (review 2 dec): de naam staat op één regel met "…", het linkje blijft zichtbaar. */

@@ -573,6 +573,14 @@ async def main():
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const p = $('actieWeg'), k = $('actieDicht');
           const res = [getComputedStyle(p).backgroundColor === getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; actieDicht(); return res.join(); }''')
         check('prullenbak: gewone achtergrond (als de andere knoppen), het icoon rood (1 dec)', r == 'true,#B4232A', r)
+        # Het blaadje in een regel (2 dec): optisch 1 px rechts en 1,5 px lager dan het midden van het rondje erboven.
+        r = await pg.evaluate("""async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'ib001', velden: { naam: 'Blad', lijst: 'lv001', soort: 'notitie' } });
+          const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 60));
+          const c = (e) => { const r = e.getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; };
+          const rij = document.querySelector('#doenLijst .actierij[data-id="ib001"]'), b = c(rij.querySelector('.blaadje svg')), tk = rij.querySelector('.blaadje').getBoundingClientRect();
+          const uit = [(b[0] - (tk.left + tk.right) / 2).toFixed(1), (b[1] - (tk.top + tk.bottom) / 2).toFixed(1)].join();
+          pasToe(m, { actie: 'weg', soort: 'item', id: 'ib001' }); gekozen = oud; afgeleid(); tekenDoen(); return uit; }""")
+        check('blaadje in de regel: 1 px rechts, 1,5 px lager dan het midden van zijn vak', r == '1.0,1.5', r)
         # Archief (2 dec): Herhaal op dezelfde afstand als de tijdfilters.
         r = await pg.evaluate("""async () => { toonScherm('doen'); logOpenen('archief'); await new Promise((x) => setTimeout(x, 50));
           const b = [...document.querySelectorAll('#archiefScherm .wdkop .logfilter')].map((x) => x.getBoundingClientRect()); logSluiten();
