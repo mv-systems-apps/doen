@@ -3502,6 +3502,8 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     w.eval("actieOpenen('y0001')"); await slaap(30); d.getElementById('actieLijst').click(); await slaap(30);
     const uk = (t) => [...d.querySelectorAll('#keuze .uitklapper')].find((x) => x.textContent.indexOf(t) === 0);
     controle('Welke lijst?: ↓ achter Overig', merk(uk('Overig')) === 'pijl');
+    { const o = uk('Overig'); if (o.getAttribute('aria-expanded') === 'false') { o.click(); await slaap(30); } }
+    controle('Welke lijst?, Overig open: de ↓ draait niet mee, de pijl rechts wel', !uk('Overig').querySelector('.blokmerk svg').style.transform && /rotate\(90deg\)/.test(uk('Overig').querySelector(':scope > svg').style.transform), uk('Overig').querySelector('.blokmerk svg').style.transform);
     d.getElementById('tab-mappen').click(); await slaap(30);
     const hr = d.querySelector('#mapLijst .maprij.huidig .nm');
     controle('review: Huidig (favoriet): de ster achter de naam; ook voor de schermlezer', merk(hr) === 'ster' && /, favoriet, openen$/.test(hr.getAttribute('aria-label')), hr && hr.getAttribute('aria-label'));

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Sfe7SW+6JOZPAxDPnqmOPFRPhDC0P+/zz/dUvMHSDB4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Z9REW/tUKv0EgziAD+oNOE8kjsp2Yuit3KBcj2lRqOk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -749,7 +749,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-02E</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-02F</div>
   </section>
 </main>
 
@@ -4584,7 +4584,7 @@ function keuzeUitklapper(titel, open, wissel, tal) {
   if (wissel) {
     kb.type = 'button';
     kb.setAttribute('aria-expanded', String(open));
-    kb.querySelector('svg').style.transform = 'rotate(' + (open ? 90 : 0) + 'deg)';
+    kb.querySelector(':scope > svg').style.transform = 'rotate(' + (open ? 90 : 0) + 'deg)'; // alleen de pijl, niet de ster of ↓ achter de titel
     kb.addEventListener('click', wissel);
   }
   return kb;
