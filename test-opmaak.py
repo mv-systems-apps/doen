@@ -472,8 +472,8 @@ async def main():
         await pg.evaluate("() => { handelen([{ actie: 'nieuw', soort: 'item', id: 'ar001', velden: { naam: 'Archiefactie', klaar: tijdstipTekst(new Date()) } }]); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); }"); await pg.wait_for_timeout(150)
         r = await pg.evaluate('''() => { const k = $('gedaanNaarArchief'); if (!k) return 'geen knop'; const r = k.getBoundingClientRect(), c = getComputedStyle(k);
           const a = $('allesKlappen'); const ca = a ? getComputedStyle(a).backgroundColor : c.backgroundColor;
-          return Math.round(r.width) + 'x' + Math.round(r.height) + '|' + (c.backgroundColor === ca && c.backgroundColor !== 'rgba(0, 0, 0, 0)') + '|' + k.querySelector('svg').getAttribute('stroke'); }''')
-        check('Gedaan naar Archief: 32x32 knop als de inklapknop (koppen altijd compact, 2 dec), archiefknop leisteen', r == '32x32|true|#334E68', r)
+          return Math.round(r.width) + 'x' + Math.round(r.height) + '|' + (c.backgroundColor === ca) + '|' + k.querySelector('svg').getAttribute('stroke'); }''')
+        check('Gedaan naar Archief: 32x32 knop als de inklapknop (koppen altijd compact, 2 dec; zonder vlak 3 dec), archiefknop leisteen', r == '32x32|true|#334E68', r)
         # Koppen (30 nov, zoals thuis 1352909-00C): pijl tot icoon hooguit 8 px; een lange naam houdt de kop 60 px hoog;
         # open via icoon en naam, ook na opnieuw tekenen.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
@@ -695,8 +695,28 @@ async def main():
         tp = await b.new_page(viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True)
         await tp.goto(BASIS + 'doen.html'); await tp.wait_for_timeout(600)
         r = await tp.evaluate("() => { const k = document.querySelector('.kopbalk'); return matchMedia('(pointer:coarse)').matches + ',' + (k ? getComputedStyle(k).userSelect || getComputedStyle(k).webkitUserSelect : '-'); }")
+        # Vegen op de titelbalk = als de tabbalk (meteen een ander tabblad); op de zoekbalk = als in de lijst (eerst de filters).
+        cdpT = await tp.context.new_cdp_session(tp)
+        async def veegT(sel, dx):
+            x, y = await tp.evaluate("(s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }", sel)
+            await cdpT.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+            for i in range(1, 13):
+                await cdpT.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x + dx * i / 12, 'y': y}]}); await tp.wait_for_timeout(16)
+            await cdpT.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await tp.wait_for_timeout(250)
+        stand = "() => [['mappen','doen','instellingen'].find((n) => !document.getElementById('scherm-' + n).hidden), doen.filter].join()"
+        await tp.evaluate("() => { toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); $('balk-doen').hidden = false; $('doenFilters').hidden = false; }"); await tp.wait_for_timeout(100)  # zonder aanmelding en gegevens verborgen
+        await veegT('#balk-doen', -150); z1 = await tp.evaluate(stand)
+        await tp.evaluate("() => { doen.filter = 'alles'; toonScherm('doen'); tekenDoen(); }"); await tp.wait_for_timeout(100)
+        await veegT('header', -150); z2 = await tp.evaluate(stand)
         await tp.close()
         check('aanraakscherm: koppen niet selecteerbaar', r == 'true,none', r)
+        check('vegen op de zoekbalk: eerst het volgende filter (zoals in de lijst); op de titelbalk: meteen het volgende tabblad', z1 == 'doen,nu' and z2.startswith('instellingen'), z1 + ' | ' + z2)
+        # Knoppen in koppen en het potlood in de titelregel: zonder vlak (de 9 puntjes in de volgordestand wel).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
+          const a = document.querySelector('.kopbalk :is(.alleskl, .kopicoon)'), uit = [a ? getComputedStyle(a).backgroundColor : 'geen'];
+          toonScherm('mappen'); mapOpenen('cv001'); await w(); const pot = document.querySelector('#mapScherm .wdkop .bewerk'); uit.push(pot ? getComputedStyle(pot).backgroundColor : 'geen');
+          mapSluiten && mapSluiten(); toonScherm('doen'); return uit.join('|'); }''')
+        check('kopknoppen en potlood zonder vlak', r == 'rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

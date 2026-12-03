@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GksWsksEcmlWg5e6QHdn5+ZPV3zCoSXvsc4HTVP2bu0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MvnHvR2VtLDw00tA0VyLrYZzxMlmNV0K/NSSYzraRrI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -392,7 +392,8 @@
   .rondje,.blaadje{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
   /* Stap 8: de regel onder de filters (2 van 10, Volgorde, alles klappen), Zonder map grijs, Gedaan. */
   /* Alles klappen op de eerste kop (9 puntjes) en een tweede knop ernaast (Gedaan: leegmaken). */
-  .kopbalk .alleskl,.kopbalk .kopicoon{width:36px;height:36px;background:rgba(51,78,104,.10)}
+  /* Knoppen in een kop zonder vlak, zoals de 9 puntjes: een hint, de kop blijft rustig (alles kan ook anders). */
+  .kopbalk .alleskl,.kopbalk .kopicoon{width:36px;height:36px;background:transparent}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
   /* Mappen: het bolletje is de knop om te kiezen (44 x 44); de rest van de regel opent het mapscherm. */
   /* alleen het icoon (geen grijs vlak); bij het indrukken even lichtgrijs, zodat je ziet dat het een knop is. */
@@ -535,6 +536,7 @@
   .naaraankopen .label{color:var(--accent);font-weight:700}
   /* Icoonknop: vierkant van 44 px, lichte tint, geen rand. */
   .icoonknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
+  .wdkop .icoonknop.bewerk{background:transparent} /* het potlood in de titelregel: zonder vlak, zoals de terugpijl */
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
   /* scrollbar-gutter: dezelfde ruimte rechts als de inhoud, zodat een paneel precies boven de inhoud staat. */
@@ -763,7 +765,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-055</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-056</div>
   </section>
 </main>
 
@@ -8698,7 +8700,7 @@ function veegEind(e) {
   const t = e.changedTouches[0];
   const dx = t.clientX - veeg.x, dy = t.clientY - veeg.y;
   if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
-  const nu = TABS.findIndex((n) => !$('scherm-' + n).hidden), opBalk = !!(e.currentTarget && e.currentTarget.tagName === 'NAV');
+  const nu = TABS.findIndex((n) => !$('scherm-' + n).hidden), opBalk = !!(e.currentTarget && /^(NAV|HEADER)$/.test(e.currentTarget.tagName));
   /* Een veeg op de tabbalk is geen tik op een tab. */
   if (opBalk) e.preventDefault();
   /* Op Lijsten: eerst langs de filters (naar links: het volgende), pas voorbij het eerste of laatste naar het
@@ -8708,6 +8710,11 @@ function veegEind(e) {
 }
 $('midden').addEventListener('touchend', veegEind, { passive: true });
 document.querySelector('nav').addEventListener('touchend', veegEind);
+/* Ook vegen op de titelbalk (als de tabbalk: meteen naar het andere tabblad) en op de zoekbalk onderin (als in de
+   lijst: op Lijsten eerst langs de filters); handig in de laptopmodus, zonder tabbalk. Niet tijdens het typen. */
+document.querySelector('header').addEventListener('touchstart', (e) => veegStart(e, true), { passive: true });
+document.querySelector('header').addEventListener('touchend', veegEind);
+for (const b of document.querySelectorAll('.onderbalk')) { b.addEventListener('touchstart', (e) => veegStart(e, true), { passive: true }); b.addEventListener('touchend', veegEind, { passive: true }); }
 
 /* De browser mag opslag bij ruimtegebrek wissen; vastzetten voorkomt dat, zodat
    een wachtrij die nog niet in OneDrive staat niet verloren gaat. Lukt het niet,
