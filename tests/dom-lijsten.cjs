@@ -1103,7 +1103,7 @@ module.exports = async () => {
     controle('vergrootglas: Zoeken met een menu', knop.getAttribute('aria-label') === 'Zoeken' && knop.getAttribute('aria-haspopup') === 'menu' && namen() === 'Adres,Bank,Kast,Recept', namen());
     knop.click(); await slaap(20);
     const opties = () => [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join('|');
-    controle('tik: menu met belangrijk, onbelangrijk, @ (map en lijst), / (alle mappen) en # (tag) (2 dec)', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === 'hoog:Belangrijk|laag:Onbelangrijk|@:Map en lijst|/:Zoeken in alle mappen|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
+    controle('tik: menu met / (alle mappen) bovenaan (3 dec), dan belangrijk, onbelangrijk, @ (map en lijst) en # (tag)', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|hoog:Belangrijk|laag:Onbelangrijk|@:Map en lijst|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
     knop.click(); await slaap(20);
     controle('nog een tik: menu dicht', tl.hidden && knop.getAttribute('aria-expanded') === 'false');
     knop.click(); await slaap(20);

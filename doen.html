@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uy3dPRv3usrBMqdz25d9g868kyoDO16XgB6s9Lb1rRo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rymTjpSuq+rEbxk6tQ22+1ABRc8ANNM9d4qz/gggN94='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -755,7 +755,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-046</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-047</div>
   </section>
 </main>
 
@@ -7197,9 +7197,10 @@ function linksKnop(knopId, vakId, opnieuwTekenen, rust) {
   vak.addEventListener('input', bij);
   bij();
 }
-/* Het zoekmenu van Lijsten: ! (alleen belangrijk), ↓ (alleen onbelangrijk), @ (map en
-   lijst), / (alle mappen), # (tag). Staat ! of ↓ aan, dan staat die op de plek van het vergrootglas; een tik zet hem uit. */
-const ZOEKMENU = [['hoog', 'Belangrijk'], ['laag', 'Onbelangrijk'], ['@', 'Map en lijst'], ['/', 'Zoeken in alle mappen'], ['#', 'Tag']];
+/* Het zoekmenu van Lijsten: / (alle mappen) bovenaan, het meest gebruikt; dan ! (alleen belangrijk), ↓ (alleen
+   onbelangrijk), @ (map en lijst), # (tag). Staat ! of ↓ aan, dan staat die op de plek van het vergrootglas; een tik
+   zet hem uit. */
+const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['hoog', 'Belangrijk'], ['laag', 'Onbelangrijk'], ['@', 'Map en lijst'], ['#', 'Tag']];
 let zoekMenuOpen = null; // de knop waarvan het menu open is
 function zoekMenuDicht() {
   if (!zoekMenuOpen) return;
