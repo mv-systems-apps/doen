@@ -667,6 +667,17 @@ async def main():
           const na = getComputedStyle(n).boxShadow; v.scrollTop = 0; v.dispatchEvent(new Event('scroll')); await new Promise((x) => setTimeout(x, 30));
           const terug = getComputedStyle(n).boxShadow; sluitKeuze(); return [boven, voor === 'none', na !== 'none', terug === 'none'].join(); }''')
         check('leesvenster, lange notitie: tot 8 px onder de titelbalk; lijn onder de naam alleen tijdens scrollen (2 dec)', r == '8,true,true,true', r)
+        # Review 3 dec: focus die de app zelf zet na aanraken (terug naar de mapknop na een paneel) tekent geen rand; met Tab wel.
+        await pg.evaluate("() => { toonScherm('mappen'); tekenMappen(); }"); await pg.wait_for_timeout(100)
+        await pg.touchscreen.tap(200, 300); await pg.wait_for_timeout(50)
+        r = await pg.evaluate('''async () => { const k = document.querySelector('#mapLijst .mapknop'); if (!k) return 'geen knop';
+          const w = () => new Promise((x) => setTimeout(x, 30));
+          const v = document.getElementById('mapTekst'); v.focus(); await w(); // een invoerveld heeft altijd focus-visible: Chrome geeft dat door
+          k.focus(); await w(); const na = getComputedStyle(k).outlineStyle + (k.classList.contains('stilfocus') ? '+stil' : '');
+          return na; }''')
+        await pg.keyboard.press('Tab'); await pg.keyboard.press('Shift+Tab'); await pg.wait_for_timeout(50)
+        r += '/' + await pg.evaluate('''async () => { const a = document.activeElement; const uit = a && a.classList.contains('mapknop') ? getComputedStyle(a).outlineStyle : 'focus: ' + (a && a.className); a && a.blur(); toonScherm('doen'); return uit; }''')
+        check('focus die de app zet na aanraken: stil (geen rand, ook niet als Chrome hem van een invoerveld doorgeeft); na Tab wel (review 3 dec)', r == 'none+stil/solid', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
