@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tzJR3LSDAAt9T5jMp4+cz19OCoF+DvpuBmfCPt/urhI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-x4tbivbb18/+Sws3cKHI20FDpzRIzX44DAcrAqJ2qo4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -745,7 +745,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-039</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-040</div>
   </section>
 </main>
 
@@ -8653,6 +8653,9 @@ document.addEventListener('visibilitychange', () => {
     planSync(300, true); // terug in de app: meteen, ook tijdens de wachttijd na een mislukte ronde (29 nov)
   });
 });
+/* Een tabblad of venster sluiten met een niet-opgeslagen wijziging in het bewerkscherm (3 dec): de vraag van de browser
+   (de tekst kiest de browser). Zonder wijziging sluit het gewoon. */
+window.addEventListener('beforeunload', (e) => { if (bd.id && bdGewijzigd()) { e.preventDefault(); e.returnValue = ''; } });
 window.addEventListener('online', () => planSync(300, true)); // weer verbinding: meteen, niet de wachttijd na een mislukte ronde
 window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
 

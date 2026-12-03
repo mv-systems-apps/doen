@@ -342,4 +342,15 @@ module.exports = async () => {
     w.eval('bd.oud = null; actieDicht()'); await slaap(20);
     w.close();
   }
+  if (deel('5zBA sluiten met een niet-opgeslagen wijziging: de browser vraagt het eerst (3 dec)')) {
+    const od = onedrive('actie;Bellen\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const vraag = () => { const e = new w.Event('beforeunload', { cancelable: true }); w.dispatchEvent(e); return e.defaultPrevented; };
+    controle('zonder bewerkscherm: geen vraag', !vraag());
+    w.eval('actieOpenen(acties[0].id)'); await slaap(30);
+    controle('bewerkscherm zonder wijziging: geen vraag', !vraag());
+    d.getElementById('actieNaam').value = 'Bellen!'; d.getElementById('actieNaam').dispatchEvent(new w.Event('input')); await slaap(10);
+    controle('bewerkscherm met een wijziging: de browser vraagt het', vraag());
+    w.close();
+  }
 };
