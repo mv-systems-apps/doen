@@ -539,9 +539,11 @@
   .wdkop .icoonknop.bewerk{background:transparent} /* het potlood in de titelregel: zonder vlak, zoals de terugpijl */
   /* Weergave "Knoppen zonder vlak": losse icoonknoppen zonder vlak; bij keuzeknoppen alleen de gekozen met vlak
      (zoals in het archief). Ingedrukte knoppen, de + en de teller houden hun vlak. */
-  body.vlakloos :is(.icoonknop,.notknop,.prul,.terugknop,.kruis):not(.plusknop,[aria-pressed="true"]),body.vlakloos :is(#keuze,#actieScherm) :is(.icoonknop,.notknop,.prul,.kruis):not(.plusknop,[aria-pressed="true"]){background:transparent}
+  /* Ook ingedrukt (ster, punaise, prioriteit): het icoon toont de stand al. Alleen de volgordeknop houdt zijn vlak (wit icoon). */
+  body.vlakloos :is(.icoonknop,.notknop,.prul,.terugknop,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]),body.vlakloos :is(#keuze,#actieScherm) :is(.icoonknop,.notknop,.prul,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]),body.vlakloos #sorteren{background:transparent}
   /* Weergave "Filters zonder vlak": de iconen hebben de kleur al; alleen het gekozen filter met vlak (de achtergrond staat in de stijl van de knop). */
   body.filterloos .filter:not([aria-pressed="true"]){background:transparent !important}
+  body.filterloos .doenkeuze:not([aria-checked="true"]){background:transparent !important} /* Instellingen, Standaardfilter: als de filters */
   body.vlakloos :is(.segment,.dagen) button:not([aria-checked="true"]),body.vlakloos :is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   /* Weergave "Velden zonder rand": alleen waar het veld op grijs staat (het bewerkscherm); op wit blijft de rand. */
   body.randloos #actieScherm{--veldrand:transparent}
@@ -776,7 +778,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-058</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-059</div>
   </section>
 </main>
 

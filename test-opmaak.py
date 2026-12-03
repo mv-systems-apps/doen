@@ -734,6 +734,16 @@ async def main():
             const f = [...document.querySelectorAll('#doenFilters .filter')]; u.push(bg(f.find((x) => x.getAttribute('aria-pressed') === 'true')) !== T, f.filter((x) => x.getAttribute('aria-pressed') === 'false').every((x) => bg(x) === T)); return u.join(); };
           const uit = await meet(); vlakloos = true; filterloos = true; laptopToepassen(); const aan = await meet(); vlakloos = false; filterloos = false; laptopToepassen(); return uit + ' | ' + aan; }''')
         check('paneelknoppen volgen Knoppen zonder vlak; Filters zonder vlak: alleen het gekozen filter met vlak', r == 'false,false,true,false | true,true,true,true', r)
+        # Alle schermen nagelopen (3 dec): ook ingedrukte ster/punaise zonder vlak (het icoon toont de stand), de ingedrukte volgordeknop
+        # houdt zijn vlak; in Instellingen het standaardfilter als de filters.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), T = 'rgba(0, 0, 0, 0)', bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen';
+          vlakloos = true; filterloos = true; laptopToepassen(); const u = [];
+          const n = acties.find((a) => !a.klaar); const vast = n.vast; actieLezen(n); await w(); const m = document.querySelector('#keuze .merk-vast');
+          m.setAttribute('aria-pressed', 'true'); u.push(bg(m) === T); sluitKeuze(); await w();
+          const v = document.createElement('button'); v.className = 'icoonknop volgorde'; v.setAttribute('aria-pressed', 'true'); const kb = document.querySelector('.kopbalk'); kb.appendChild(v); u.push(bg(v) !== T); v.remove();
+          toonScherm('instellingen'); await w(); const dk = [...document.querySelectorAll('.doenkeuze')]; u.push(dk.filter((x) => x.getAttribute('aria-checked') === 'false').every((x) => bg(x) === T) && dk.some((x) => x.getAttribute('aria-checked') === 'true' && bg(x) !== T));
+          vlakloos = false; filterloos = false; laptopToepassen(); toonScherm('doen'); return u.join(); }''')
+        check('ingedrukte merkknop zonder vlak, volgordeknop met vlak, standaardfilter in Instellingen als de filters', r == 'true,true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
