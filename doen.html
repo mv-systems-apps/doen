@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rymTjpSuq+rEbxk6tQ22+1ABRc8ANNM9d4qz/gggN94='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gia84sgIXYTrk2LqPZjjMiQeW0jJpaG6Wur8qhye/kk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -755,7 +755,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-047</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-048</div>
   </section>
 </main>
 
@@ -5595,9 +5595,10 @@ function tekenMappen() {
 }
 $('mapLijst').addEventListener('click', (e) => {
   const r = e.target.closest('.maprij');
-  if (r && r.classList.contains('zonder')) { kiesMap(''); return; }
+  /* Kiezen via Mappen: naar Lijsten op Alles, de hele map (met de notities); Nu of een ander filter kies je zelf. */
+  if (r && r.classList.contains('zonder')) { doen.filter = 'alles'; kiesMap(''); return; }
   if (!r || !r.dataset.id || e.target.closest('.greep') || mapStand.volgorde) return;
-  if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else kiesMap(r.dataset.id); // de regel kiest, het pijltje opent
+  if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else { doen.filter = 'alles'; kiesMap(r.dataset.id); } // de regel kiest, het pijltje opent
 });
 /* Het mapscherm: kop met terug, naam, ster en potlood; daaronder de lijsten van deze map. */
 const cs = { id: '', laag: null, volgorde: false, max: 50, losOpen: false, losMax: 50, lijst: '', lijstLaag: null, lijstMax: 50 };

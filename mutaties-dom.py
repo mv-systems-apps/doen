@@ -95,7 +95,7 @@ M = [
  ("verwijderen: geen [Huis] bij een bezette naam", "    record.naam = vrijeNaam(r.naam, verz, r.id, c.naam);", "    record.naam = r.naam;"),
  ("elders verwijderd: toch versturen", "  if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return mapEldersWeg(b, voorDit());", ""),
  ("mapscherm blijft open bij een ander tabblad", "  if (cs.id) mapSluiten();\n", ""),
- ('mapscherm: de regel opent in plaats van kiezen', "if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else kiesMap(r.dataset.id);", 'mapOpenen(r.dataset.id);'),
+ ('mapscherm: de regel opent in plaats van kiezen', "if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else { doen.filter = 'alles'; kiesMap(r.dataset.id); }", 'mapOpenen(r.dataset.id);'),
  ("zoeken: gedane voor open", "    secties.push([b, m, open.concat(af), arch]);", "    secties.push([b, m, af.concat(open), arch]);"),
  ("zoeken: ontbrekende mappen niet ophalen", "    for (const b of model.mappen.keys()) sync.zoek.add(b);", ""),
  ("zoeken: + doet ook met /", "  if (naam[0] === '#' || naam[0] === '/' || naam[0] === '@') { inp.blur(); return; }", "  if (naam[0] === '#' || naam[0] === '@') { inp.blur(); return; }"),
@@ -415,7 +415,7 @@ M = [
     ('nieuw item: bewerken in Lijsten uit', '  if (!bestaand && nieuwBewerken && a) actieOpenen(id);', ''),
     ('nieuw item: bewerken in mapscherm uit', '  if (!er && nieuwBewerken) actieOpenen(id, b);', ''),
     ('inzoomen: viewport niet aangepast', "  if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);", ''),
-    ('mapregel: pijltje kiest ook', "if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else kiesMap(r.dataset.id);", 'kiesMap(r.dataset.id);'),
+    ('mapregel: pijltje kiest ook', "if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else { doen.filter = 'alles'; kiesMap(r.dataset.id); }", "{ doen.filter = 'alles'; kiesMap(r.dataset.id); }"),
     ('mapregel: pijltje geen knop', '\'<button class="nm" type="button"></button><button class="naar" type="button">\' + PIJL_RECHTS + \'</button>\'', '\'<button class="nm" type="button"></button><span class="naar" aria-hidden="true">\' + PIJL_RECHTS + \'</span>\''),
     ('lijst: notitie niet bewaard', "for (const veld of ['naam', 'notitie', 'link']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'", "for (const veld of ['naam']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'"),
     ('lijstscherm: geen notitie onder de kop', "if (l.notitie || ll) { const n = document.createElement('div'); n.className = 'kopnotitie';", "if (false) { const n = document.createElement('div'); n.className = 'kopnotitie';"),
@@ -426,6 +426,7 @@ M = [
     ('fouten: niet gelogd', "  logboek(['Onverwachte fout: ' + String(tekst || 'onbekend').slice(0, 200)]).catch(() => {});", ''),
     ('fouten: geen grens', '  if (foutenGelogd >= 5) return;\n', ''),
     ('zoekmenu: alle mappen niet bovenaan', "const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['hoog', 'Belangrijk'], ['laag', 'Onbelangrijk'], ['@', 'Map en lijst'], ['#', 'Tag']];", "const ZOEKMENU = [['hoog', 'Belangrijk'], ['laag', 'Onbelangrijk'], ['@', 'Map en lijst'], ['/', 'Zoeken in alle mappen'], ['#', 'Tag']];"),
+    ('mappen: filter blijft bij kiezen', "else { doen.filter = 'alles'; kiesMap(r.dataset.id); }", 'else { kiesMap(r.dataset.id); }'),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF'

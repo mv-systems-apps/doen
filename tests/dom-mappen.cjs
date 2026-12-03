@@ -660,8 +660,8 @@ module.exports = async () => {
     const id = (n) => w.eval("mapLijst().find((c) => c.naam === '" + n + "').id");
     w.eval("toonScherm('mappen'); tekenMappen()"); await slaap(30);
     const rij = (n) => d.querySelector('#mapLijst .maprij[data-id="' + id(n) + '"]');
-    rij('Werk').querySelector('.nm').click(); await slaap(50);
-    controle('tik op de naam: die map gekozen, naar Lijsten', w.eval('gekozen') === id('Werk') && !d.getElementById('scherm-doen').hidden);
+    w.eval("doen.filter = 'nu'"); rij('Werk').querySelector('.nm').click(); await slaap(50);
+    controle('tik op de naam: die map gekozen, naar Lijsten op Alles (ook als Nu aan stond)', w.eval('gekozen') === id('Werk') && !d.getElementById('scherm-doen').hidden && w.eval('doen.filter') === 'alles', w.eval('doen.filter'));
     w.eval("toonScherm('mappen'); tekenMappen()"); await slaap(30);
     rij('Huis').click(); await slaap(50);
     controle('tik ergens op de regel (naast de naam): ook kiezen', w.eval('gekozen') === id('Huis'));
