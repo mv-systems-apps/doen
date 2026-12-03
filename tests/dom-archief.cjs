@@ -282,4 +282,30 @@ module.exports = async () => {
     controle('Archief: de notitie als tweede regel', !!rij && rij.classList.contains('metnotitie') && /Zolder/.test(rij.textContent), rij && rij.outerHTML.slice(0, 200));
     w.close();
   }
+  if (deel('5zB8 Archief-venster: notitie, link, lijst en wanneer; de link gaat mee; titels als icoon (3 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.eval('gekozen');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Heg knippen', lijst: 'l1111', datum: weekVan(datumTekst(new Date())), herhaal: 'week', notitie: 'Schaar uit de schuur', link: 'https://example.org/heg', klaar: tijdstipTekst(new Date()) } }, { actie: 'nieuw', soort: 'item', id: 'i0002', velden: { naam: 'Maten hek', soort: 'notitie', notitie: 'Breedte 3,20 m', klaar: tijdstipTekst(new Date()) } }], '" + huis + "'))"); await rust(2500);
+    w.eval("afgeleid(); gedaanNaarArchief(acties.concat(notities).filter((a) => a.id === 'i0001' || a.id === 'i0002'))"); await rust(2500);
+    const g = JSON.parse(w.eval("JSON.stringify(recordNaarJson('archief', modelVan('" + huis + "').archief.get('gi0001')))"));
+    controle('archiveren: de link gaat mee naar Archief', g.link === 'https://example.org/heg', JSON.stringify(g));
+    w.eval("logOpenen('archief')"); await slaap(50);
+    const h2 = d.querySelector('#archiefScherm h2.logtitel');
+    controle('Archief-scherm: in de kop alleen het archiefdoosje (de titel voor de schermlezer)', !!h2 && h2.classList.contains('vh') && h2.textContent === 'Archief' && !!d.querySelector('#archiefScherm .logicoon svg'));
+    [...d.querySelectorAll('#archiefScherm .logrij')].find((x) => /Heg knippen/.test(x.textContent)).click(); await slaap(50);
+    let k = d.getElementById('keuze');
+    const info = k && k.querySelector('.archiefinfo');
+    controle('Archief-venster: titel het archiefdoosje; notitie, link, lijst en map, wanneer en herhaling (alleen lezen)', !!info && !!k.querySelector('.kop h3 .paneelic svg') && /Archief/.test(k.querySelector('.kop h3 .vh').textContent) && /Schaar uit de schuur/.test(info.textContent) && !!info.querySelector('.nlink .link') && /Tuin · Huis/.test(info.textContent) && /deze week|week/.test(info.textContent) && /Elke week/.test(info.textContent) && !info.querySelector('input, textarea'), info ? info.textContent : 'geen info');
+    controle('Archief-venster: het naamveld heet Actie', k.querySelector('label[for=lzNaam]').textContent === 'Actie');
+    k.querySelector('.opnknop').click(); await slaap(80);
+    const terug = JSON.parse(w.eval("JSON.stringify(acties.filter((a) => a.naam === 'Heg knippen' && a.open).map((a) => a.link))"));
+    controle('Opnieuw: de link komt terug', terug.join() === 'https://example.org/heg', JSON.stringify(terug));
+    w.eval("logOpenen('archief')"); await slaap(50);
+    [...d.querySelectorAll('#archiefScherm .logrij')].find((x) => /Maten hek/.test(x.textContent)).click(); await slaap(50);
+    k = d.getElementById('keuze');
+    controle('Archief-venster van een notitie: het naamveld heet Notitie, geen wanneer', k.querySelector('label[for=lzNaam]').textContent === 'Notitie' && /Breedte/.test(k.querySelector('.archiefinfo').textContent) && !/geen datum|week/.test(k.querySelector('.archiefinfo').textContent), k.querySelector('label[for=lzNaam]').textContent + ' | ' + k.querySelector('.archiefinfo').textContent);
+    w.close();
+  }
 };

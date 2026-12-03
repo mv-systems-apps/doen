@@ -11,7 +11,7 @@ MUTATIES = [
   ("herhaaltekst: Elk kwartaal voluit bij een dag", "return (herhaal === 'kwartaal' ? 'Elk kw.' : elk) + ': '", "return elk + ': '"),
   ("opruimen: niet naar Archief", "    if (archief && !model.archief.has(archiefId(r.id))) {", "    if (false) {"),
   ("archief: tijd is nu in plaats van gedaan", "const v = { naam: r.naam, tijd: r.klaar, volledig: '1' };", "const v = { naam: r.naam, tijd: r.klaar.slice(0, 11) + '00:00', volledig: '1' };"),
-  ("archief: lijst niet mee", "  if (r.lijst) v.lijst = r.lijst;\n  return v;", "  return v;"),
+  ('archief: lijst niet mee', '  if (r.lijst) v.lijst = r.lijst;\n  if (r.link && veiligeLink(r.link) === r.link) v.link = r.link;\n  return v;', '  if (r.link && veiligeLink(r.link) === r.link) v.link = r.link;\n  return v;'),
   ("archief: datum niet mee", "  if (r.datum) v.datum = r.datum;\n  if (her)", "  if (her)"),
   ("al afgevinkt: toch een kopie en Archief", "if (r && r.herhaal && r.datum !== h.voor) return { status: 'al', reden: 'al-gedaan' }; }", "}"),
   ("al afgevinkt: kopie na het doorschuiven (eigen kopie valt weg)", "  if (a.herhaal && kopieId) {\n", "  if (false) {\n"),

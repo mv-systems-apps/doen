@@ -218,7 +218,7 @@ M = [
  ("archiveren: melding zegt verwijderd", "(archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')", "' verwijderd.'"),
  ("archiveren: notitie niet mee", "  if (r.notitie) v.notitie = r.notitie;\n", ""),
  ("archiveren: herhaal van de herhalende niet mee", "const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');", "const her = r.herhaal || '';"),
- ('handelLog: velden niet mee', "for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'volledig', 'wat']) if", 'for (const k of []) if'),
+ ('handelLog: velden niet mee', "for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'link', 'volledig', 'wat']) if", 'for (const k of []) if'),
  ("Gedaan: kopie niet onder Herhalend", "a.herhaal || (a.van ? 'van' : '')", "a.herhaal"),
  ("Archief: kop volgt het filter", "String(verz.size)", "String([...verz.values()].filter((g) => !doen.filter || doen.filter === 'alles' || g.datum).length)"),
  ("archief: herhaal-knop doet niets", "logStand.herhaal = !logStand.herhaal; logStand.max", "logStand.max"),
@@ -400,9 +400,16 @@ M = [
     ('archief-naam: regeleinden blijven', "naamEl.addEventListener('input', () => { if (/[\\r\\n]/.test(naamEl.value))", "naamEl.addEventListener('input', () => { if (false)"),
     ('lijstscherm: blaadje leest niet', "  if (e.target.closest('.blaadje')) { if (!a.open || doen.vertrekt.has(a.id)) { actieHeropenen(a, true); tekenMapScherm(); } else actieLezen(a); return; }\n", ''),
     ('link in de naam (wordt afgekapt)', '  if (a.link) naamMetLink(rij, a.link);', "  if (a.link) rij.querySelector('.nm').appendChild(heeftLink(a.link));"),
+    ('archief: link niet mee', '  if (r.link && veiligeLink(r.link) === r.link) v.link = r.link;\n  return v;', '  return v;'),
+    ('archief opnieuw: link niet terug', 'veiligeLink(x.link) ? { link: x.link } : {}, x.lijst', 'x.lijst'),
+    ('archief-venster: geen info', "    vol.classList.add('archiefinfo'); naamEl.closest('.veld').after(vol); }", '    }'),
+    ('archief-venster: geen lijstregel', "pl.classList.add('leesplekregel'); vol.insertBefore(pl, vol.querySelector('.nregel.grijs')); }", '}'),
+    ('archief-venster: label altijd Actie', "(x.wat === 'notitie' ? 'Notitie' : 'Actie')", "'Actie'"),
+    ('archief-scherm: woord in de kop', "h2.className = 'logtitel vh';", "h2.className = 'logtitel';"),
+    ('archief-venster: titel het woord', '  k.querySelector(\'.kop h3\').innerHTML = \'<span class="paneelic" aria-hidden="true">\' + ARCHIEF_IC + \'</span><span class="vh">Archief</span>\';\n', ''),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

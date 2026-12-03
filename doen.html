@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Fo/WybkxzHJjZmMoPLCd0t4WT8UoIsZrTZkP4z2s0Vc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+SbArarXtEeQ4oRCJNGqCRvdc35B7eZkRnzZjMOzZh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -411,7 +411,6 @@
   .wdkop .logtijd{display:flex;gap:4px} /* Herhaal op dezelfde afstand erachter (2 dec); het groen onderscheidt */
   /* Archief (1 dec, avond): het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
      op één regel; past hij niet naast de filters (34 px), dan alleen het symbool (de schermlezer hoort de naam). */
-  .wdkop h2.logtitel{white-space:nowrap;overflow:hidden}
   .wdkop .logfilter{width:34px;height:36px;border:0;padding:0;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
   /* Het lijstscherm (30 nov, zoals een afdeling in thuis): naam en eronder de map. */
   .wdkop h2.metsub{display:flex;flex-direction:column;line-height:1.15}
@@ -519,6 +518,9 @@
   #keuze .bewerkknoppen .knop{flex:1;min-height:48px;font-size:18px}
   #keuze .bewerkknoppen .opnknop{flex:0 0 48px}
   .logvelden .lzrij{flex-direction:row;gap:10px}
+  /* Archief-venster (3 dec): wat er bewaard is, uitgelijnd met de velden; een lange notitie scrolt in het venster. */
+  .logvelden .notitievol.archiefinfo{padding:0 16px;margin:6px 0;overflow:visible}
+  #keuze .logvelden{overflow-y:auto;min-height:0}
   .logvelden .lzrij > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
   .logvelden .lzrij > div:first-child{flex:1.4}
   .item div.tekst,.actierij div.tekst{cursor:pointer}
@@ -743,7 +745,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-037</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-038</div>
   </section>
 </main>
 
@@ -901,6 +903,8 @@ const SCHEMA = {
     herhaal: { type: 'tekst', geldig: OOK_LEEG((v) => HERHAAL_BIJ.dag.indexOf(v) !== -1) },
     notitie: { type: 'tekst' },
     lijst: { type: 'tekst', streng: true, geldig: ALS_ID },
+    /* 3 dec: de link gaat mee naar Archief (en met Opnieuw terug); een optioneel veld, geen nieuw formaat. */
+    link: { type: 'tekst', geldig: OOK_LEEG((v) => veiligeLink(v) === v) },
     volledig: { type: 'tekst', geldig: OOK_LEEG((v) => v === '1') },
     /* 2 dec: een gearchiveerde notitie (Opnieuw maakt weer een notitie). Niet "soort": dat is in een handeling al de
        soort van het record (archief). */
@@ -1450,7 +1454,7 @@ function handelVolgorde(model, h, verz) {
 function handelLog(model, h, verz) {
   if (verz.has(h.id)) return { status: 'al' };
   const v = { naam: h.naam, tijd: h.tijd };
-  for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'volledig', 'wat']) if (typeof h[k] === 'string' && h[k]) v[k] = h[k];
+  for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'link', 'volledig', 'wat']) if (typeof h[k] === 'string' && h[k]) v[k] = h[k];
   try { verz.set(h.id, recordUitJson(h.soort, h.id, v)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
   return { status: 'ok' };
 }
@@ -1466,6 +1470,7 @@ function archiefVelden(model, r) {
   if (her) v.herhaal = her;
   if (r.notitie) v.notitie = r.notitie;
   if (r.lijst) v.lijst = r.lijst;
+  if (r.link && veiligeLink(r.link) === r.link) v.link = r.link;
   return v;
 }
 
@@ -4741,15 +4746,6 @@ function logRij(doel, soort) {
   k.querySelector('button').addEventListener('click', () => logOpenen(soort));
   doel.appendChild(k);
 }
-/* Past de titel van Archief niet naast de filters (smal scherm, grote letters): alleen het symbool; de titel blijft
-   voor de schermlezer. Eén meting bij openen en bij een andere breedte. */
-function logTitelPassen() {
-  const h = logStand.open && $(LOG[logStand.open].doel).querySelector('h2.logtitel');
-  if (!h) return;
-  h.classList.remove('vh');
-  if (h.scrollWidth > h.clientWidth) h.classList.add('vh');
-}
-window.addEventListener('resize', logTitelPassen);
 function logOpenen(soort, doelId) {
   const c = LOG[soort];
   logStand.open = soort; logStand.max = PER; logStand.z = ''; logStand.filter = 'alles'; logStand.herhaal = false; logStand.dicht = new Set();
@@ -4759,7 +4755,8 @@ function logOpenen(soort, doelId) {
   deelOpen(doel, 'balk-log');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><h2></h2></div><div class="loglijst"></div>';
   doel.querySelector('.terug').setAttribute('aria-label', c.terug);
-  const h2 = doel.querySelector('h2'); h2.className = 'logtitel'; h2.textContent = c.titel;
+  /* Alleen het archiefdoosje (3 dec); de titel voor de schermlezer. */
+  const h2 = doel.querySelector('h2'); h2.className = 'logtitel vh'; h2.textContent = c.titel;
   h2.insertAdjacentHTML('beforebegin', '<span class="kopicoon logicoon">' + ARCHIEF_IC + '</span>');
   /* De filters (2 dec): klein rechts in de kop; openen op Alles, Herhaal uit. */
   const fw = document.createElement('div'); fw.className = 'logfilters';
@@ -4786,7 +4783,6 @@ function logOpenen(soort, doelId) {
   };
   tekenFilters();
   doel.querySelector('.wdkop').appendChild(fw);
-  logTitelPassen();
   /* Zoeken onderaan in een vaste balk, net als op de tabbladen. */
   vakLeeg($('logZoek'));
   $('logZoek').setAttribute('aria-label', c.titel + ' zoeken');
@@ -4870,14 +4866,25 @@ function logRegelWeg(soort, id) {
   if (!x) return;
   const st = { naam: x.naam, datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16) };
   const k = keuzePaneel('Archief');
+  /* Titel: het archiefdoosje (3 dec), "Archief" voor de schermlezer. */
+  k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + ARCHIEF_IC + '</span><span class="vh">Archief</span>';
   /* Zoals de andere vensters (1 dec, avond): geen zichtbare labels, 12 px tussen alles, Opnieuw grijs als de prullenbak. */
   k.querySelector('.opties').outerHTML = '<div class="logvelden bewerk">' +
-    '<div class="veld"><label for="lzNaam" class="vh">Actie</label><textarea id="lzNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
+    '<div class="veld"><label for="lzNaam" class="vh">' + (x.wat === 'notitie' ? 'Notitie' : 'Actie') + '</label><textarea id="lzNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd" class="vh">Tijd</label><input id="lzTijd" type="time"></div></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 16px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
     '<button class="prul opnknop" type="button" aria-label="Opnieuw">' + HERHAAL_IC.replace('width="16" height="16"', 'width="26" height="26"').replace('currentColor', '#334E68') + '</button>' +
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
   const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
+  /* Wat er bewaard is (3 dec): notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
+  { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: x.notitie || '', link: veiligeLink(x.link) || '' });
+    const c = gekozen && model ? model.mappen.get(gekozen) : null, l = x.lijst && hm() ? hm().lijsten.get(x.lijst) : null;
+    if (c) { const tmp = document.createElement('div'), tx = document.createElement('span'), l1 = document.createElement('span');
+      l1.textContent = l ? l.naam : 'Lijst?'; if (!l) l1.className = 'zonder'; tx.append(l1, ' · ' + c.naam);
+      nregel(tmp, lijstIcoon('#6B7482', !l).replace(/width="22" height="22"/, 'width="17" height="17"'), tx, 'grijs');
+      const pl = tmp.firstChild; pl.classList.add('leesplekregel'); vol.insertBefore(pl, vol.querySelector('.nregel.grijs')); }
+    vol.classList.add('archiefinfo'); naamEl.closest('.veld').after(vol); }
+  { const kopOnder = document.querySelector('header').getBoundingClientRect().bottom; k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)'; }
   naamEl.value = st.naam; datumEl.value = st.datum; tijdEl.value = st.tijd;
   datumEl.max = datumTekst(new Date());
   const lees = () => { st.naam = naamEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; };
@@ -4926,7 +4933,7 @@ function logOpnieuw(soort, id) {
   }
   const nid = nieuweId();
   /* Nieuw (gearchiveerd, 1 dec): met de notitie en de lijst van toen (als die lijst er nog is), zonder datum. */
-  const v = Object.assign({ naam: x.naam }, isNot ? { soort: 'notitie' } : {}, x.notitie ? { notitie: x.notitie } : {}, x.lijst && hm().lijsten.has(x.lijst) ? { lijst: x.lijst } : {}, aangemaakt());
+  const v = Object.assign({ naam: x.naam }, isNot ? { soort: 'notitie' } : {}, x.notitie ? { notitie: x.notitie } : {}, veiligeLink(x.link) ? { link: x.link } : {}, x.lijst && hm().lijsten.has(x.lijst) ? { lijst: x.lijst } : {}, aangemaakt());
   handelen([{ actie: 'nieuw', soort: 'item', id: nid, velden: v }]);
   ongedaanMelding([{ vet: x.naam }, ' staat weer open.'], [{ actie: 'weg', soort: 'item', id: nid }]);
 }

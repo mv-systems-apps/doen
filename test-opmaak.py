@@ -362,12 +362,12 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); toonScherm('doen'); logOpenen('archief'); await w();
           const k = [...document.querySelectorAll('#deel .wdkop')].find((x) => x.offsetParent), h = k.querySelector('h2'), ic = k.querySelector('.logicoon svg').getBoundingClientRect(), f = k.querySelector('.logfilter').getBoundingClientRect(), t = k.querySelector('.terug svg').getBoundingClientRect();
           const eerste = k.nextElementSibling.firstElementChild.getBoundingClientRect(), mid = (b) => Math.round(b.top + b.height / 2);
-          const uit = [Math.round(ic.left), mid(ic) === mid(f) && mid(t) === mid(f), !h.classList.contains('vh') && h.scrollWidth <= h.clientWidth, Math.round(eerste.top - f.bottom)]; logSluiten(); return uit.join(); }''')
+          const uit = [Math.round(ic.left), mid(ic) === mid(f) && mid(t) === mid(f), h.classList.contains('vh') && h.textContent === 'Archief', Math.round(eerste.top - f.bottom)]; logSluiten(); return uit.join(); }''')
         await pg.set_viewport_size({'width': 300, 'height': 700}); await pg.wait_for_timeout(200)
         r2 = await pg.evaluate('''async () => { logOpenen('archief'); await new Promise((x) => setTimeout(x, 80)); const h = [...document.querySelectorAll('#deel .wdkop')].find((x) => x.offsetParent).querySelector('h2'); const u = h.classList.contains('vh') && h.textContent === 'Archief'; logSluiten(); return u; }''')
         await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(200)
         r3 = await pg.evaluate('''async () => { toonScherm('mappen'); mapOpenen(mapLijst()[0].id); await new Promise((x) => setTimeout(x, 80)); const ic = [...document.querySelectorAll('.wdkop')].find((x) => x.offsetParent).querySelector('.kopicoon svg').getBoundingClientRect(); mapSluiten(); toonScherm('doen'); return Math.round(ic.left); }''')
-        check('Archief: symbool op de plek van het mapicoon, op één hoogte met pijl en filters; titel past op 360 px; 12 px eronder; op 300 px alleen het symbool', r == str(r3) + ',true,true,12' and r2, (r, r2, r3))
+        check('Archief: symbool op de plek van het mapicoon, op één hoogte met pijl en filters; alleen het symbool (3 dec; de titel voor de schermlezer); 12 px eronder', r == str(r3) + ',true,true,12' and r2, (r, r2, r3))
         # Punaise en prioriteit (1 dec, avond; 2 dec): 20 px, onder elkaar (punaise boven), één alleen verticaal in het midden van de rij.
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Beide', lijst: 'lv001', vast: '1', prio: 'hoog' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv005', velden: { naam: 'Alleen prio', lijst: 'lv001', prio: 'laag' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 60));
@@ -405,11 +405,12 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001'); const oud = gekozen; gekozen = 'cv001'; afgeleid();
           pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv009', velden: { naam: 'Archiefding', lijst: 'lv001', klaar: '2026-11-30T10:00' } }); afgeleid(); toonScherm('doen'); tekenDoen(); gedaanNaarArchief(acties.filter((a) => a.id === 'iv009')); await w();
           logOpenen('archief'); await w(); [...document.querySelectorAll('#archiefScherm .logrij')].find((r) => /Archiefding/.test(r.textContent)).click(); await w();
-          const g = (q) => document.querySelector(q).getBoundingClientRect(); const x = g('#keuze .kruis'), n = g('#lzNaam'), d = g('#lzDatum'), k = g('#keuze .bewerkknoppen .prul'), p = g('#keuze .paneel'), o = g('#keuze .opnknop');
+          const g = (q) => document.querySelector(q).getBoundingClientRect(); const x = g('#keuze .kruis'), n = g('#lzNaam'), a = g('#keuze .archiefinfo'), d = g('#lzDatum'), k = g('#keuze .bewerkknoppen .prul'), p = g('#keuze .paneel'), o = g('#keuze .opnknop');
           const labels = [...document.querySelectorAll('#keuze .logvelden label')].every((l) => l.classList.contains('vh'));
-          const uit = [n.top - x.bottom, d.top - n.bottom, k.top - d.bottom, p.bottom - k.bottom, o.width].map(Math.round).join('/') + ',' + labels + ',' + getComputedStyle(document.querySelector('#keuze .opnknop')).backgroundColor;
+          const ai = document.querySelector('#keuze .archiefinfo .nregel svg').getBoundingClientRect();
+          const uit = [n.top - x.bottom, a.top - n.bottom, d.top - a.bottom, k.top - d.bottom, p.bottom - k.bottom, o.width, Math.abs(ai.left - n.left) <= 4 ? 'lijn' : 'scheef ' + Math.round(ai.left - n.left)].map((v) => typeof v === 'number' ? Math.round(v) : v).join('/') + ',' + labels + ',' + getComputedStyle(document.querySelector('#keuze .opnknop')).backgroundColor;
           sluitKeuze(); logSluiten(); for (const x of document.querySelectorAll('.melding')) x.remove(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
-        check('venster Archief-regel: geen zichtbare labels, 12 px tussen alles, 16 eronder, Opnieuw grijs 48 px', r == '12/12/12/16/48,true,rgb(226, 232, 239)', r)
+        check('venster Archief-regel: geen zichtbare labels, 12 px tussen alles (ook rond wat er bewaard is, 3 dec), 16 eronder, Opnieuw grijs 48 px', r == '12/12/12/12/16/48/lijn,true,rgb(226, 232, 239)', r)
         # Review 3 dec: de naam groeit mee (zoals in het bewerkscherm), zonder schuifbalk.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001'); const oud = gekozen; gekozen = 'cv001'; afgeleid();
           pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv010', velden: { naam: 'Een heel lange naam van een gearchiveerde actie die op een telefoon zeker over meer dan één regel loopt', klaar: '2026-11-30T10:00' } }); afgeleid(); toonScherm('doen'); tekenDoen(); gedaanNaarArchief(acties.filter((a) => a.id === 'iv010')); await w();
