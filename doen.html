@@ -605,7 +605,8 @@
   .vegen>.vonder.weg{background:#B4232A;justify-content:flex-end}
   .veegterug>*{transition:transform .15s ease-out}
   /* Lang indrukken (34): geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
-  @media (pointer:coarse){.item,.actierij{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+  /* Ook de koppen (lang indrukken klapt alles): geen tekstselectie of menu op een aanraakscherm. */
+  @media (pointer:coarse){.item,.actierij,.kopbalk,.naaraankopen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   #keuze .optie.nieuw{color:var(--accent);font-weight:700}
   #keuze .optie{width:100%;min-height:56px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:6px 16px;font-size:20px;color:var(--tekst);text-align:left}
   #keuze .optie .nm{flex:1;min-width:0;line-height:1.3;overflow-wrap:anywhere}
@@ -758,7 +759,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-053</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-054</div>
   </section>
 </main>
 

@@ -801,5 +801,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 12eo. **3 dec (versie 1352952-051):** lang indrukken werkt op elke kop van een lijstscherm, ook als die zelf niet klapt (Huidig in Mappen, de regel naar Archief op Lijsten): alle klapkoppen van dat scherm dicht of open; een tik doet wat hij deed. Niet in Instellingen en niet in een paneel.
 12ep. **3 dec (versie 1352952-052):** Inzoomen werkte niet: de pagina blokkeerde knijpen ook met touch-action (en ctrl+wiel/touchpad). Met Inzoomen aan: html.zoom laat knijpen toe op de pagina en op de regels, en ctrl+wiel wordt niet meer tegengehouden.
 12eq. **3 dec (versie 1352952-053):** de 30-secondenregel gold alleen voor terugkomen; na de achtergrond kwamen ook de vaste ronde (achterstallig) en "weer online" (netwerk terug) meteen, dus er werd toch opgehaald. Nu één regel (netGesynct) voor alle drie; na echt offline zijn wel meteen.
+12er. **3 dec (versie 1352952-054):** op een aanraakscherm zijn de koppen (en de regel naar Archief) niet selecteerbaar: lang indrukken klapt alles en selecteert geen tekst.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

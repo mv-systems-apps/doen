@@ -691,6 +691,12 @@ async def main():
           const was = inzoomen; inzoomen = false; laptopToepassen(); await w(); const uit = ta(); inzoomen = true; laptopToepassen(); await w(); const aan = ta();
           inzoomen = was; laptopToepassen(); return uit + ' / ' + aan; }''')
         check('inzoomen: uit geen knijpen, aan knijpen op de pagina en op de regels', '/' in r and 'pinch' not in r.split(' / ')[0] and all(x in ('manipulation',) or 'pinch-zoom' in x for x in r.split(' / ')[1].split('|')), r)
+        # Aanraakscherm: geen tekstselectie op koppen (lang indrukken klapt alles).
+        tp = await b.new_page(viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True)
+        await tp.goto(BASIS + 'doen.html'); await tp.wait_for_timeout(600)
+        r = await tp.evaluate("() => { const k = document.querySelector('.kopbalk'); return matchMedia('(pointer:coarse)').matches + ',' + (k ? getComputedStyle(k).userSelect || getComputedStyle(k).webkitUserSelect : '-'); }")
+        await tp.close()
+        check('aanraakscherm: koppen niet selecteerbaar', r == 'true,none', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
