@@ -1080,7 +1080,9 @@ module.exports = async () => {
     w.eval("actieMerk('" + id + "', 'vast', '1')"); w.eval("actieMerk('" + id + "', 'prio', 'hoog')"); await slaap(40);
     controle('vastzetten of belangrijk maken: blijft in Nieuw', /Fietsband/.test(blok('nieuw')) && !/Fietsband/.test(blok('vast')), blok('nieuw') + ' | ' + blok('vast'));
     w.eval("actieOpenen('" + id + "')"); await slaap(40); d.getElementById('actieOpslaan').click(); await slaap(60);
-    controle('één keer opgeslagen in het bewerkscherm: uit Nieuw, het veld weg', !/Fietsband/.test(blok('nieuw')) && !JSON.parse(rec('Fietsband')).nieuw, rec('Fietsband'));
+    controle('Opslaan zonder wijziging: blijft in Nieuw (3 dec)', /Fietsband/.test(blok('nieuw')) && JSON.parse(rec('Fietsband')).nieuw === '1', rec('Fietsband'));
+    w.eval("actieOpenen('" + id + "')"); await slaap(40); { const n = d.getElementById('actieNotitie'); n.value = 'Ventiel'; n.dispatchEvent(new w.Event('input')); } d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('opgeslagen mét een wijziging: uit Nieuw, het veld weg', !/Fietsband/.test(blok('nieuw')) && !JSON.parse(rec('Fietsband')).nieuw, rec('Fietsband'));
     const id2 = JSON.parse(rec('Dakgoot')).id;
     w.eval("actieAfvinken(zoekItem('" + id2 + "'))"); await slaap(1700);
     controle('afgevinkt: onder Gedaan, niet in Nieuw', !/Dakgoot/.test(blok('nieuw')) && w.eval("!zoekItem('" + id2 + "').open"));
