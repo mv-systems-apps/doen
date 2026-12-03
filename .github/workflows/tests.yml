@@ -63,6 +63,14 @@ jobs:
           pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
           npm install --no-save --prefix ../testenv axe-core@4
+      - name: lettertype als bij het maken van de tests (Inter voor system-ui en sans-serif)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-inter
+          mkdir -p ~/.config/fontconfig
+          printf '%s\n' '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd">' '<fontconfig>' \
+            '<alias><family>system-ui</family><prefer><family>Inter</family></prefer></alias>' \
+            '<alias><family>sans-serif</family><prefer><family>Inter</family></prefer></alias>' '</fontconfig>' > ~/.config/fontconfig/fonts.conf
+          fc-cache -f >/dev/null; fc-match system-ui; fc-match sans-serif
       - name: opmaak
         run: python test-opmaak.py
       - name: service worker
