@@ -7,7 +7,7 @@ M = [
  ("zoeken /: alleen archief geeft niets gevonden", "  if (!secties.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden';", "  if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden';"),
  ("vreemd item: oude waarde uit het geheugen", "if (vreemd.r !== r || vreemd.sig !== sig || vreemd.b !== b) {", "if (vreemd.r !== r) {"),
  ("lijstscherm: notitie licht niet op", "if (cs.lijst) { oplichten($('mapScherm').querySelector('.mapinhoud .zoekrij[data-id=\"' + id + '\"]')); return; }", "if (cs.lijst) { oplichten($('mapScherm').querySelector('#lijstItems .zoekrij[data-id=\"' + id + '\"]')); return; }"),
- ("zoekrij: geen punaise en prioriteit", "  if (!af && (r.vast === '1' || pr)) {", "  if (false) {"),
+ ('zoekrij: geen punaise en prioriteit', '  if (a.open && (a.vast || a.prio)) {', '  if (false) {'),
  ("herhaalknop: zonder datum te kiezen", "    hk.disabled = !soort;\n", ""),
  ("herhaalknop: weer links", "    $('wanneerSoort').appendChild(hk); }", "    $('wanneerSoort').prepend(hk); }"),
  ("lokale backup: oude uit-stand niet naar Nooit", "lokaal.herinner = 'aan' in o && o.aan !== true ? 'nooit' : LOKAAL_HERINNER", "lokaal.herinner = LOKAAL_HERINNER"),
@@ -66,7 +66,7 @@ M = [
  ("zoeken alle mappen: naar de map", "    else actieOpenen(z.id, b);\n    return;", "    else { kiesMap(b); actieOpenen(z.id); }\n    return;"),
  ("bewerken: gekozen map blijft niet", "  if (b === gekozen) return acties.find(", "  if (true) return acties.find("),
  ("bewerken: terug naar tabblad", "  if (onder && cs.id) deelTerug(onder, tekenMapScherm); else deelDicht();", "  deelDicht();"),
- ("afvinken mapscherm uit", "  if (!rij) return;\n  if (e.target.closest('button.rondje')) {", "  if (!rij) return;\n  if (false) {"),
+ ('afvinken mapscherm uit', "  if (e.target.closest('button.rondje')) {\n    if (a.open && !doen.vertrekt.has(a.id)) actieAfvinken(a); else actieHeropenen(a, true);\n    tekenMapScherm();", '  if (false) {\n    if (a.open && !doen.vertrekt.has(a.id)) actieAfvinken(a); else actieHeropenen(a, true);\n    tekenMapScherm();'),
  ("Lijst? ook leeg", "    if (zonderLijst.length) blokken.push(", "    if (true) blokken.push("),
  ("naamcontrole alleen gekozen", "itemsVan(o.b || '').some(", "acties.concat(notities).some("),
  ("greep lijst links", "r.innerHTML = '<span class=\"lijstic\">' + ic + '</span><span class=\"nm\"></span>' +", "r.innerHTML = (grepen ? '<span class=\"greep\"></span>' : '') + '<span class=\"lijstic\">' + ic + '</span><span class=\"nm\"></span>' +"),
@@ -139,7 +139,7 @@ M = [
  ("punt 7: verwijderen niet vers", "    await wachtOpRonde(15000);\n    if (!al) sync.zoek.delete(id);", "    if (!al) sync.zoek.delete(id);"),
  ("punt 7: offline oude kopie toch", "  } else if (Date.now() - (kopieVan(id).tijd || 0) > 864e5) {", "  } else if (false) {"),
  ("punt 8: / niet in de notitie", "  const past = zoekerOok(q), za = zoekVorm(q);", "  const past = zoeker(q), za = zoekVorm(q);"),
- ("punt 8: geen stukje notitie", "    if (st) { const n = document.createElement('span'); n.className = 'wanneer stukje'; n.textContent = st; rij.querySelector('.tekstknop').appendChild(n); }", ""),
+ ('punt 8: geen stukje notitie', "    if (st) { const n = document.createElement('span'); n.className = 'notitie stukje';", "    if (false) { const n = document.createElement('span'); n.className = 'notitie stukje';"),
  ("afvinken: toch een melding", "    handelen(hs);\n    /* Geen melding met Ongedaan maken", "    handelen(hs); ongedaanMelding([{ vet: a.naam }, ' gedaan.'], () => {}, 'm-af-');\n    /* Geen melding met Ongedaan maken"),
  ("punt 12: Map? niet grijs", "<span class=\"tal\"></span>';\n    r.querySelector('.mapknop').setAttribute('aria-label', 'Zonder map'", "<span class=\"tal\"></span>';\n    r.querySelector('.nm').classList.remove('grijs'); r.querySelector('.mapknop').setAttribute('aria-label', 'Zonder map'"),
  ("punt 13: verplaatsmelding generiek", "    if (r) r.verplaatsGemeld = true;", "    if (r) r.verplaatsGemeld = false; continue;"),
@@ -302,7 +302,7 @@ M = [
  ("klok: tu niet gecorrigeerd", "  const tu = new Date(nu.getTime() - (sch !== null && Math.abs(sch) > SCHEEF_GRENS ? sch : 0)).toISOString().slice(0, 16);", "  const tu = nu.toISOString().slice(0, 16);"),
  ("klok: niet eerst meten", "      if (scheefNu() === null && !sync.scheefGepeild) {", "      if (false) {"),
  ("naam: zonder aria-label", ' aria-label="Naam" rows="1"', ' rows="1"'),
- ("spring: lijstnaam in plaats van datum", "  if (o && o.spring) {", "  if (false) {"),
+ ('spring: lijstnaam in plaats van datum', 'metLijst = !(o && o.spring);', 'metLijst = true;'),
  ("lijsttal: gedane tellen mee", "if (r.lijst && !isGedaan(r) && prioPast(r.prio))", "if (r.lijst && prioPast(r.prio))"),
  ("lijst: geen knop naar het lijstscherm", "      r.addEventListener('click', () => lijstOpenen(l.id));\n", ""),
  ("lijstscherm: gedane erbij", "if (r.lijst !== lid || isGedaan(r) ||", "if (r.lijst !== lid ||"),
@@ -398,9 +398,11 @@ M = [
     ('token: geen nieuwe code van ander venster', '    if (a.access && a.accessTot - Date.now() > 60000) return a;\n    return tokenAanvraag(', '    return tokenAanvraag('),
     ('logboek: niet na elkaar', 'const na = (logboek.rij || Promise.resolve()).then(() => logboekDoe(regels))', 'const na = logboekDoe(regels)'),
     ('archief-naam: regeleinden blijven', "naamEl.addEventListener('input', () => { if (/[\\r\\n]/.test(naamEl.value))", "naamEl.addEventListener('input', () => { if (false)"),
+    ('lijstscherm: blaadje leest niet', "  if (e.target.closest('.blaadje')) { if (!a.open || doen.vertrekt.has(a.id)) { actieHeropenen(a, true); tekenMapScherm(); } else actieLezen(a); return; }\n", ''),
+    ('link in de naam (wordt afgekapt)', '  if (a.link) naamMetLink(rij, a.link);', "  if (a.link) rij.querySelector('.nm').appendChild(heeftLink(a.link));"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

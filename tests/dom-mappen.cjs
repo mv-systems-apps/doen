@@ -293,12 +293,14 @@ module.exports = async () => {
     await typ('/bel'); await rust(4000);
     const secties = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.querySelector('.kopnaam').textContent + ':' + [...s.querySelectorAll('.zoekrij .nm')].map((x) => x.textContent).join('+')).join(' | ');
     controle('"/bel": per map, huidige eerst, Zonder map laatst; open voor gedaan; ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder+Bellen loodgieter | Werk:Bellen klant+Notulen | Map?:Bellen tandarts' && !!w.eval("kopieVan('" + werk + "')") && d.getElementById('doenFilters').hidden, secties());
-    controle('grijs eronder de lijst en "gedaan"; in de notitie gevonden: een stukje ervan (30 nov)', [...d.querySelectorAll('.zoekrij')].map((r) => [...r.querySelectorAll('.wanneer')].map((x) => x.textContent).join('+')).join('|') === 'Tuin|gedaan||bellen terug|', [...d.querySelectorAll('.zoekrij')].map((r) => (r.querySelector('.wanneer') || {}).textContent || '').join('|'));
+    /* 3 dec: dezelfde regel als op Lijsten: de lijst als label, gedaan in de wanneer-regel, het stukje op de plek van de notitie. */
+    const regels = () => [...d.querySelectorAll('.zoekrij')].map((r) => [(r.querySelector('.lijstlabel') || {}).textContent || '', /^gedaan/.test((r.querySelector('.wanneer') || {}).textContent || '') ? 'gedaan' : '', (r.querySelector('.notitie.stukje') || {}).textContent || ''].join('/')).join('|');
+    controle('grijs eronder de lijst en "gedaan"; in de notitie gevonden: een stukje ervan (30 nov; 3 dec als op Lijsten)', regels() === 'Tuin//|/gedaan/|//|//bellen terug|//', regels());
     controle('+ is uit met "/"', d.getElementById('doenPlus').classList.contains('uit') && !d.querySelector('#tagLijst .tagoptie.nieuw:not([hidden])'));
     d.getElementById('doenPlus').click(); await slaap(30);
     controle('+ doet met "/" niets', w.eval("Array.from(modelVan('" + huis + "').items.values()).length") === 2 && vak.value === '/bel');
     await typ('/#'); await slaap(10); await typ('/notu'); await slaap(10);
-    controle('notities ook (naam), met blaadje', secties() === 'Werk:Notulen' && !!d.querySelector('.zoekrij .rondje svg'), secties());
+    controle('notities ook (naam), met blaadje', secties() === 'Werk:Notulen' && !!d.querySelector('.zoekrij .blaadje svg'), secties());
     await typ('/bel');
     [...d.querySelectorAll('.zoekrij')].find((r) => r.querySelector('.nm').textContent === 'Bellen klant').querySelector('.tekstknop').click(); await slaap(60);
     controle('tik: meteen het bewerkscherm van Bellen klant (map Werk); de gekozen map en het zoeken blijven (1 dec)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Bellen klant' && w.eval('bd.map') === werk && w.eval('gekozen') === huis && vak.value === '/bel', w.eval('gekozen') + ' ' + vak.value);
@@ -629,6 +631,26 @@ module.exports = async () => {
     await typ('Werk');
     d.getElementById('mapPlus').click(); await slaap(30);
     controle('Mappen + bestaande naam: blijft in Mappen, regel licht op (niet kiezen)', !d.getElementById('scherm-mappen').hidden && !!d.querySelector('#mapLijst .maprij.oplicht[data-id="' + werk + '"]'));
+    w.close();
+  }
+  if (deel('5zB7 lijstscherm: dezelfde regel als op Lijsten (notitieregel, link naast de naam) (3 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.eval('gekozen');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Rooster maken', lijst: 'l1111', notitie: 'Uitnodiging en zaal', link: 'https://example.org' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const lijstenRij = d.querySelector('#doenLijst .actierij[data-id="i0001"]');
+    w.eval("toonScherm('mappen'); mapOpenen('" + huis + "'); lijstOpenen('l1111')"); await slaap(50);
+    const rij = d.querySelector('#mapScherm .zoekrij[data-id="i0001"]');
+    const notitie = (r) => ((r && r.querySelector('.tekst > .notitie')) || {}).textContent || '';
+    controle('lijstscherm: de notitieregel onder de actie, zoals op Lijsten', !!rij && /Uitnodiging en zaal/.test(notitie(rij)) && notitie(rij) === notitie(lijstenRij), notitie(rij) + ' | ' + notitie(lijstenRij));
+    controle('link naast de naam (niet erin), op Lijsten en in het lijstscherm', [lijstenRij, rij].every((r) => !!r && !!r.querySelector('.nmrij > .heeftlink') && !r.querySelector('.nm .heeftlink')));
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'i0002', velden: { naam: 'Maten hek', soort: 'notitie', lijst: 'l1111', notitie: 'Breedte 3,20 m' } }], '" + huis + "'))"); await slaap(50);
+    w.eval('tekenMapScherm()'); await slaap(20);
+    d.querySelector('#mapScherm .zoekrij[data-id="i0002"] .blaadje').click(); await slaap(50);
+    const k = d.getElementById('keuze');
+    controle('lijstscherm: een tik op het blaadje opent het leesvenster, zoals op Lijsten', !!k && (k.querySelector('.leesnaam') || {}).textContent === 'Maten hek' && d.getElementById('actieScherm').hidden, k ? k.textContent.slice(0, 60) : 'geen venster');
     w.close();
   }
 };

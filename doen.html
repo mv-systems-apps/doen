@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TcyKXiHaculrFD+tcGpp4NTglTngFRb+Sf+V6s4vHHA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Fo/WybkxzHJjZmMoPLCd0t4WT8UoIsZrTZkP4z2s0Vc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -176,7 +176,6 @@
   .actierij .nmrij{display:flex;align-items:center;gap:6px;min-width:0}
   .actierij .nmrij .heeftlink{flex-shrink:0}
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel (review 2 dec). */
-  .zoekrij .zoeksub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
   .actierij .wanneer.laat{color:#B42318} /* 2 dec: te laat warm rood, familie van Nu */
   .actierij.gedaan .nm{text-decoration:line-through;color:#6B7482}
@@ -744,7 +743,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-036</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-037</div>
   </section>
 </main>
 
@@ -5636,9 +5635,10 @@ function tekenMapScherm() {
 function bewerkHier(e, b) {
   const rij = e.target.closest('.zoekrij');
   if (!rij) return;
+  const a = itemIn(b, rij.dataset.id);
+  if (!a) return;
+  if (e.target.closest('.blaadje')) { if (!a.open || doen.vertrekt.has(a.id)) { actieHeropenen(a, true); tekenMapScherm(); } else actieLezen(a); return; }
   if (e.target.closest('button.rondje')) {
-    const a = itemIn(b, rij.dataset.id);
-    if (!a) return;
     if (a.open && !doen.vertrekt.has(a.id)) actieAfvinken(a); else actieHeropenen(a, true);
     tekenMapScherm();
     return;
@@ -6107,6 +6107,10 @@ function wanneerRegel(a, vandaag, groep) {
   }
   return null;
 }
+/* Het linkje naast de naam, niet erin (review 2 dec): de naam staat op één regel met "…", het linkje blijft zichtbaar. */
+function naamMetLink(rij, link) { const nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm, heeftLink(link)); }
+/* Eén regel voor een actie of notitie, overal hetzelfde (3 dec): Lijsten is de basis; het map- en lijstscherm en zoeken
+   in alle mappen gebruiken dezelfde regel (zoekRij voegt alleen toe wat daar nodig is). */
 function actieRij(a, vandaag, groep, metLijst) {
   const rij = document.createElement('div');
   const klaar = !a.open || doen.vertrekt.has(a.id);
@@ -6117,7 +6121,7 @@ function actieRij(a, vandaag, groep, metLijst) {
   r.innerHTML = klaar ? RONDJE.vol : RONDJE.leeg;
   r.setAttribute('aria-label', klaar ? a.naam + ' heropenen' : a.naam + ' gedaan');
   rij.querySelector('.nm').textContent = a.naam;
-  if (a.link) rij.querySelector('.nm').appendChild(heeftLink(a.link));
+  if (a.link) naamMetLink(rij, a.link);
   const tekst = rij.querySelector('.tekst');
   const knop = rij.querySelector('.tekstknop');
   const wr = wanneerRegel(a, vandaag, groep);
@@ -6221,7 +6225,7 @@ function notitieRij(n, metLijst) {
   rij.querySelector('.blaadje').innerHTML = BLAADJE_RIJ;
   rij.querySelector('.blaadje').setAttribute('aria-label', n.naam + (klaar ? ' heropenen' : ' lezen'));
   rij.querySelector('.nm').textContent = n.naam;
-  if (n.link) rij.querySelector('.nm').appendChild(heeftLink(n.link));
+  if (n.link) naamMetLink(rij, n.link);
   if (n.vast || n.prio) {
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (n.vast ? ', vastgezet' : '') + (n.prio ? ', ' + PRIO_NAAM[n.prio] : '');
     rij.querySelector('.tekstknop').appendChild(sr);
@@ -6769,45 +6773,17 @@ function tekenAlleZoeken(doel, q) {
   if (!secties.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
   if (niet) { const p = document.createElement('div'); p.className = 'leegregel nietdoorzocht'; p.textContent = telTekst(niet, 'map', 'mappen') + ' niet doorzocht'; doel.appendChild(p); }
 }
-/* o.spring (mapscherm en lijstscherm): de tweede regel zoals op Lijsten (datum, herhaling; geen lijstnaam, je bent
-   in de map of de lijst). Zonder o (zoeken in alle mappen): de lijstnaam. */
+/* Een regel in het map- en lijstscherm (o.spring) en bij zoeken in alle mappen (o.vink): dezelfde regel als op Lijsten
+   (3 dec), met de map erbij (data-b). In alle mappen ook de lijstnaam (je weet niet waar hij staat). Gevonden in de
+   notitie en niet in de naam: dat stukje op de plek van de notitieregel, zodat je ziet waarom. */
 function zoekRij(r, m, b, q, o) {
-  const notitie = r.soort === 'notitie', weg = doen.vertrekt.has(r.id), af = isGedaan(r) || weg;
-  /* Afvinken in het map- en lijstscherm en bij zoeken in alle mappen (1 dec): het rondje is een knop, zoals op Lijsten. */
-  const vink = !!(o && (o.spring || o.vink)) && !notitie;
-  const rij = document.createElement('div');
-  rij.className = 'actierij zoekrij' + (af ? ' gedaan' : '') + (weg ? ' vertrekt' : '');
-  rij.dataset.id = r.id; rij.dataset.b = b;
-  rij.innerHTML = (vink ? '<button class="rondje" type="button"></button>' : '<span class="rondje" aria-hidden="true"></span>') + '<div class="tekst"><button class="tekstknop" type="button"><span class="nm"></span></button></div>';
-  rij.querySelector('.rondje').innerHTML = notitie ? BLAADJE_RIJ : af ? RONDJE.vol : RONDJE.leeg;
-  if (vink) rij.querySelector('.rondje').setAttribute('aria-label', r.naam + (af ? ' heropenen' : ' gedaan'));
-  rij.querySelector('.nm').textContent = r.naam;
-  /* Het linkje naast de naam, niet erin (review 2 dec): de naam staat op één regel met "…", het linkje blijft zichtbaar. */
-  if (veiligeLink(r.link)) { const nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm, heeftLink(veiligeLink(r.link))); }
-  if (o && o.spring) {
-    const vandaag = o.vandaag || datumTekst(new Date());
-    const w = notitie ? null : wanneerRegel({ open: !af, klaar: r.klaar || '', datum: r.datum, herhaal: r.herhaal }, vandaag, actieGroep(r.datum, vandaag) === 'laat' ? 'laat' : '');
-    if (w) rij.querySelector('.tekstknop').appendChild(w);
-  } else {
-    const l = r.lijst && m.lijsten.get(r.lijst);
-    if (l || af) {
-      const w = document.createElement('span'); w.className = 'wanneer zoeksub';
-      w.textContent = [l ? l.naam : '', af ? 'gedaan' : ''].filter(Boolean).join(' · ');
-      rij.querySelector('.tekstknop').appendChild(w);
-    }
-  }
-  /* Punaise en prioriteit rechts, zoals op Lijsten (review 2 dec: in het map- en lijstscherm ontbraken ze). */
-  const pr = PRIO_NAAM[r.prio] ? r.prio : '';
-  if (!af && (r.vast === '1' || pr)) {
-    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (r.vast === '1' ? ', vastgezet' : '') + (pr ? ', ' + PRIO_NAAM[pr] : '');
-    rij.querySelector('.tekstknop').appendChild(sr);
-    const mk = document.createElement('span'); mk.className = 'rijmerk'; mk.innerHTML = (r.vast === '1' ? PIN(true) : '') + (pr ? PRIO(pr, true) : '');
-    rij.appendChild(mk);
-  }
-  /* Gevonden in de notitie (niet in de naam): grijs een stukje eromheen, zodat je ziet waarom. */
-  if (q && r.notitie && zoekVorm(r.naam).indexOf(zoekVorm(q)) === -1) {
-    const st = notitieStukje(r.notitie, q);
-    if (st) { const n = document.createElement('span'); n.className = 'wanneer stukje'; n.textContent = st; rij.querySelector('.tekstknop').appendChild(n); }
+  const x = Object.assign(r.soort === 'notitie' ? notitieVan(r, m) : actieVan(r, m), { b });
+  const vandaag = (o && o.vandaag) || datumTekst(new Date()), metLijst = !(o && o.spring);
+  const rij = x.soort === 'notitie' ? notitieRij(x, metLijst) : actieRij(x, vandaag, actieGroep(x.datum, vandaag) === 'laat' ? 'laat' : '', metLijst);
+  rij.classList.add('zoekrij'); rij.dataset.b = b;
+  if (q && x.notitie && zoekVorm(x.naam).indexOf(zoekVorm(q)) === -1) {
+    const st = notitieStukje(x.notitie, q);
+    if (st) { const n = document.createElement('span'); n.className = 'notitie stukje'; n.textContent = st; const oud = rij.querySelector('.tekst > .notitie'); if (oud) oud.replaceWith(n); else rij.querySelector('.tekst').appendChild(n); }
   }
   return rij;
 }
@@ -7001,7 +6977,8 @@ $('doenLijst').addEventListener('click', (e) => {
   if (rij.classList.contains('zoekrij')) {
     const b = rij.dataset.b, z = itemIn(b, rij.dataset.id);
     if (!z) return;
-    if (e.target.closest('button.rondje')) { if (z.open && !doen.vertrekt.has(z.id)) actieAfvinken(z); else actieHeropenen(z, true); tekenDoen(); }
+    if (e.target.closest('.blaadje')) { if (!z.open || doen.vertrekt.has(z.id)) { actieHeropenen(z, true); tekenDoen(); } else actieLezen(z); }
+    else if (e.target.closest('button.rondje')) { if (z.open && !doen.vertrekt.has(z.id)) actieAfvinken(z); else actieHeropenen(z, true); tekenDoen(); }
     else actieOpenen(z.id, b);
     return;
   }
