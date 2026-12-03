@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MvnHvR2VtLDw00tA0VyLrYZzxMlmNV0K/NSSYzraRrI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WkE4Hd8Lu1oxcY5Z30SWInUtq33z+l5LoJ8dpLzcato='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -475,6 +475,7 @@
   .greep{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   /* Notitieknoppen: in de kop van het bewerkscherm en van het venster Map; de opmaak per plek staat daar. */
   .notknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:#E2E8EF;display:flex;align-items:center;justify-content:center}
+  .notknoppen .notknop{background:transparent} /* de notitieknoppen (datum, regel boven, regel onder): altijd zonder vlak */
   .leegregel{padding:16px 14px;font-size:18px;color:var(--grijs)}
   /* Mappen: een regel met het kleurbolletje, de naam, rechts het potlood (of de greep bij Volgorde). */
   .maprij{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;text-align:left;color:var(--tekst)}
@@ -537,6 +538,12 @@
   /* Icoonknop: vierkant van 44 px, lichte tint, geen rand. */
   .icoonknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
   .wdkop .icoonknop.bewerk{background:transparent} /* het potlood in de titelregel: zonder vlak, zoals de terugpijl */
+  /* Weergave "Knoppen zonder vlak": losse icoonknoppen zonder vlak; bij keuzeknoppen alleen de gekozen met vlak
+     (zoals in het archief). Ingedrukte knoppen, de + en de teller houden hun vlak. */
+  body.vlakloos :is(.icoonknop,.notknop,.prul,.terugknop):not(.plusknop,[aria-pressed="true"]){background:transparent}
+  body.vlakloos :is(.segment,.dagen) button:not([aria-checked="true"]),body.vlakloos :is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
+  /* Weergave "Velden zonder rand": alleen waar het veld op grijs staat (het bewerkscherm); op wit blijft de rand. */
+  body.randloos #actieScherm{--veldrand:transparent}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
   /* scrollbar-gutter: dezelfde ruimte rechts als de inhoud, zodat een paneel precies boven de inhoud staat. */
@@ -727,6 +734,8 @@
         <div class="rij"><span class="label" id="laptopLabel">Laptopmodus</span><button class="schakel" id="swLaptop" type="button" role="switch" aria-labelledby="laptopLabel"></button></div>
         <div class="rij"><span class="label" id="compactLabel">Knoppen zonder bijschrift</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
         <div class="rij"><span class="label" id="zoomLabel">Inzoomen</span><button class="schakel" id="swZoom" type="button" role="switch" aria-labelledby="zoomLabel"></button></div>
+        <div class="rij"><span class="label" id="vlakLabel">Knoppen zonder vlak</span><button class="schakel" id="swVlak" type="button" role="switch" aria-labelledby="vlakLabel"></button></div>
+        <div class="rij"><span class="label" id="randLabel">Velden zonder rand</span><button class="schakel" id="swRand" type="button" role="switch" aria-labelledby="randLabel"></button></div>
       </div>
     </div>
     <div class="blok">
@@ -765,7 +774,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-056</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-057</div>
   </section>
 </main>
 
@@ -2806,6 +2815,8 @@ const KEUZES = {
   zoekPrio: { lees: (v) => { zoekPrio = v === 'hoog' || v === 'laag' ? v : ''; }, waarde: () => zoekPrio, leeg: () => { zoekPrio = ''; } },
   laptop: { lees: (v) => { laptop = v === '1'; }, waarde: () => (laptop ? '1' : ''), leeg: () => { laptop = false; } },
   inzoomen: { lees: (v) => { inzoomen = v === '1'; }, waarde: () => (inzoomen ? '1' : ''), leeg: () => { inzoomen = false; } },
+  vlakloos: { lees: (v) => { vlakloos = v === '1'; }, waarde: () => (vlakloos ? '1' : ''), leeg: () => { vlakloos = false; } },
+  randloos: { lees: (v) => { randloos = v === '1'; }, waarde: () => (randloos ? '1' : ''), leeg: () => { randloos = false; } },
   nieuwItem: { lees: (v) => { nieuwBewerken = v === 'bewerken'; }, waarde: () => (nieuwBewerken ? 'bewerken' : ''), leeg: () => { nieuwBewerken = false; } },
   /* Compacte modus (opnieuw; per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
   compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
@@ -3136,6 +3147,8 @@ let zoekPrio = '';          // zoekmenu (per apparaat; was de ster): Lijsten too
 const prioPast = (p) => !zoekPrio || p === zoekPrio;
 let laptop = false;          // laptopmodus (per apparaat): zie de CSS bij body.laptop
 let inzoomen = false;        // inzoomen toestaan (per apparaat); standaard uit
+let vlakloos = false;        // icoonknoppen zonder vlak, bij keuzeknoppen alleen de gekozen (per apparaat); standaard uit
+let randloos = false;        // velden op grijs zonder rand (per apparaat); standaard uit
 let nieuwBewerken = false;   // Nieuw item (per apparaat): na toevoegen meteen het bewerkscherm
 let gekoppeld = false;
 const sync = { nieuwsteDag: '', gestart: 0, rondeKlaar: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), omzetten: null, centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
@@ -8002,12 +8015,16 @@ function laptopToepassen() {
   /* Inzoomen: met twee vingers, als je dat wilt; standaard uit (iOS laat het altijd toe). */
   $('swZoom').setAttribute('aria-checked', String(inzoomen));
   document.documentElement.classList.toggle('zoom', inzoomen);
+  document.body.classList.toggle('vlakloos', vlakloos); $('swVlak').setAttribute('aria-checked', String(vlakloos));
+  document.body.classList.toggle('randloos', randloos); $('swRand').setAttribute('aria-checked', String(randloos));
   const vp = document.querySelector('meta[name="viewport"]'), inhoud = 'width=device-width, initial-scale=1' + (inzoomen ? '' : ', maximum-scale=1') + ', viewport-fit=cover, interactive-widget=resizes-content';
   if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);
 }
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); laptopToepassen(); });
 $('swLaptop').addEventListener('click', () => { laptop = !laptop; keuzeBewaren('laptop'); laptopToepassen(); });
 $('swZoom').addEventListener('click', () => { inzoomen = !inzoomen; keuzeBewaren('inzoomen'); laptopToepassen(); });
+$('swVlak').addEventListener('click', () => { vlakloos = !vlakloos; keuzeBewaren('vlakloos'); laptopToepassen(); });
+$('swRand').addEventListener('click', () => { randloos = !randloos; keuzeBewaren('randloos'); laptopToepassen(); });
 $('nieuwItem').addEventListener('click', () => keuzeLijst({ titel: 'Nieuw item',
   secties: [{ opties: [{ id: '', naam: 'Direct', actief: !nieuwBewerken }, { id: 'bewerken', naam: 'Bewerken', actief: nieuwBewerken }] }],
   kies: (id) => { nieuwBewerken = id === 'bewerken'; keuzeBewaren('nieuwItem'); tekenInstellingen(); } }));

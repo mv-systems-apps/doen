@@ -717,6 +717,15 @@ async def main():
           toonScherm('mappen'); mapOpenen('cv001'); await w(); const pot = document.querySelector('#mapScherm .wdkop .bewerk'); uit.push(pot ? getComputedStyle(pot).backgroundColor : 'geen');
           mapSluiten && mapSluiten(); toonScherm('doen'); return uit.join('|'); }''')
         check('kopknoppen en potlood zonder vlak', r == 'rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)', r)
+        # Weergave "Knoppen zonder vlak" en "Velden zonder rand" (3 dec): standaard uit; aan: icoonknoppen zonder vlak, keuzeknoppen
+        # alleen de gekozen; velden in het bewerkscherm (op grijs) zonder rand, op wit (Instellingen) met rand.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen', rand = (e) => e ? getComputedStyle(e).borderTopColor : 'geen';
+          const meet = async () => { const id = 'vw001'; if (!acties.some((a) => a.id === id)) { handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Vlakproef', datum: datumTekst(new Date()) } }]); await w(); } actieOpenen(id); await w();
+            const k = document.getElementById('actieDicht'), nk = document.querySelectorAll('#actieScherm .notknop'), s = [...document.querySelectorAll('#wanneerSoort button')], g = s.find((x) => x.getAttribute('aria-checked') === 'true') || s[0], n = s.filter((x) => x !== g).map(bg).find((x) => x !== 'rgba(0, 0, 0, 0)') || 'rgba(0, 0, 0, 0)';
+            const u = [bg(k), nk.length === 3 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
+            u.push(rand(document.getElementById('archiefBewaren'))); return u.join('|'); };
+          const uit = await meet(); vlakloos = true; randloos = true; laptopToepassen(); const aan = await meet(); vlakloos = false; randloos = false; laptopToepassen(); return uit + ' || ' + aan; }''')
+        check('notitieknoppen altijd zonder vlak; weergave uit: vlakken en randen; aan: icoonknop zonder vlak, alleen de gekozen keuze met vlak, bewerkvelden zonder rand, op wit met rand', r == 'rgb(226, 232, 239)|true|true|rgb(226, 232, 239)|rgb(199, 208, 218)|rgb(199, 208, 218) || rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)|rgb(199, 208, 218)', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

@@ -284,4 +284,22 @@ module.exports = async () => {
     controle('Lijsten en Mappen: type search, zonder automatisch aanvullen', ['doenTekst', 'mapTekst'].every((id) => d.getElementById(id).type === 'search' && d.getElementById(id).getAttribute('autocomplete') === 'off'));
     w.close();
   }
+  /* 5zBI. Weergave: Knoppen zonder vlak en Velden zonder rand (3 dec, per apparaat, standaard uit). */
+  if (deel('5zBI weergave: knoppen zonder vlak, velden zonder rand')) {
+    const od = onedrive('');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    let w = await start(od, null, idb); await rust(800); let d = w.document;
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    const blok = (id) => d.getElementById(id).closest('.blok').querySelector('h2').textContent;
+    controle('beide onder Weergave, standaard uit', blok('swVlak') === 'Weergave' && blok('swRand') === 'Weergave' && d.getElementById('swVlak').getAttribute('aria-checked') === 'false' && d.getElementById('swRand').getAttribute('aria-checked') === 'false' && !d.body.classList.contains('vlakloos') && !d.body.classList.contains('randloos'));
+    d.getElementById('swVlak').click(); d.getElementById('swRand').click(); await rust(300);
+    controle('aan: klasse op de pagina en schakelaar aan', d.body.classList.contains('vlakloos') && d.body.classList.contains('randloos') && d.getElementById('swVlak').getAttribute('aria-checked') === 'true' && d.getElementById('swRand').getAttribute('aria-checked') === 'true');
+    w.close(); vensters.length = 0;
+    w = await start(od, null, idb); await rust(1000); d = w.document;
+    controle('opnieuw starten: beide nog aan (bewaard op dit apparaat)', d.body.classList.contains('vlakloos') && d.body.classList.contains('randloos'));
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    d.getElementById('swVlak').click(); await slaap(30);
+    controle('weer uit', !d.body.classList.contains('vlakloos') && d.body.classList.contains('randloos'));
+  }
+
 };
