@@ -741,9 +741,10 @@ async def main():
           const n = acties.find((a) => !a.klaar); const vast = n.vast; actieLezen(n); await w(); const m = document.querySelector('#keuze .merk-vast');
           m.setAttribute('aria-pressed', 'true'); u.push(bg(m) === T); sluitKeuze(); await w();
           const v = document.createElement('button'); v.className = 'icoonknop volgorde'; v.setAttribute('aria-pressed', 'true'); const kb = document.querySelector('.kopbalk'); kb.appendChild(v); u.push(bg(v) !== T); v.remove();
+          toonScherm('doen'); await w(); sorteerMenu(); await w(); u.push(bg(document.getElementById('sorteren')) !== T); sorteerMenuDicht(); await w();
           toonScherm('instellingen'); await w(); const dk = [...document.querySelectorAll('.doenkeuze')]; u.push(dk.filter((x) => x.getAttribute('aria-checked') === 'false').every((x) => bg(x) === T) && dk.some((x) => x.getAttribute('aria-checked') === 'true' && bg(x) !== T));
           vlakloos = false; filterloos = false; laptopToepassen(); toonScherm('doen'); return u.join(); }''')
-        check('ingedrukte merkknop zonder vlak, volgordeknop met vlak, standaardfilter in Instellingen als de filters', r == 'true,true,true', r)
+        check('ingedrukte merkknop zonder vlak, volgordeknop en open sorteerknop met vlak, standaardfilter in Instellingen als de filters', r == 'true,true,true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

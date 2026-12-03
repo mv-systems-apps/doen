@@ -539,8 +539,9 @@
   .wdkop .icoonknop.bewerk{background:transparent} /* het potlood in de titelregel: zonder vlak, zoals de terugpijl */
   /* Weergave "Knoppen zonder vlak": losse icoonknoppen zonder vlak; bij keuzeknoppen alleen de gekozen met vlak
      (zoals in het archief). Ingedrukte knoppen, de + en de teller houden hun vlak. */
-  /* Ook ingedrukt (ster, punaise, prioriteit): het icoon toont de stand al. Alleen de volgordeknop houdt zijn vlak (wit icoon). */
-  body.vlakloos :is(.icoonknop,.notknop,.prul,.terugknop,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]),body.vlakloos :is(#keuze,#actieScherm) :is(.icoonknop,.notknop,.prul,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]),body.vlakloos #sorteren{background:transparent}
+  /* Ook ingedrukt (ster, punaise, prioriteit): het icoon toont de stand al. Alleen de volgordeknop houdt zijn vlak (wit icoon);
+     de sorteerknop in de titelbalk houdt zijn vlak zolang het menu open is (een keuzestand). */
+  body.vlakloos :is(.icoonknop,.notknop,.prul,.terugknop,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]),body.vlakloos :is(#keuze,#actieScherm) :is(.icoonknop,.notknop,.prul,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]){background:transparent}
   /* Weergave "Filters zonder vlak": de iconen hebben de kleur al; alleen het gekozen filter met vlak (de achtergrond staat in de stijl van de knop). */
   body.filterloos .filter:not([aria-pressed="true"]){background:transparent !important}
   body.filterloos .doenkeuze:not([aria-checked="true"]){background:transparent !important} /* Instellingen, Standaardfilter: als de filters */
