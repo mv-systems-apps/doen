@@ -105,7 +105,7 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
     const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await slaap(30); };
     d.getElementById('doenLinks').click(); await slaap(20);
-    controle('menu: ! ↓ @ / # (2 dec; @ = Map en lijst)', [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join() === 'hoog,laag,@,/,#' && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
+    controle('menu: / ! ↓ @ # (3 dec: alle mappen bovenaan; @ = Map en lijst)', [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join() === '/,hoog,laag,@,#' && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
     tl.querySelector('[data-menu="@"]').click(); await slaap(40);
     controle('@: de mappen en Map? boven de balk; + uit', vak.value === '@' && opties() === 'Huis,Werk,Werk BV,Map?' && d.getElementById('doenPlus').classList.contains('uit'), opties());
     await typ('@we');
