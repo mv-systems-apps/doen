@@ -307,14 +307,12 @@
   /* ---------- invoerbalk, filters en lijsten ---------- */
   /* Kruisje om een zoekvak leeg te maken; alleen als er iets in staat. */
   .wis{width:44px;flex-shrink:0;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
-  /* Knoppen onderin hooguit zo hoog als de zoekbalk (48 px), 8 px erboven en eronder (1 dec). Laptop: de balk zo breed
-     als de lijsten (612 px) en precies erboven: het witte vlak is een ::before binnen de ruimte naast de scrollbalk. */
+  /* Knoppen onderin hooguit zo hoog als de zoekbalk (48 px), 8 px erboven en eronder. Laptopmodus: dezelfde zoekbalk
+     als op de telefoon (14 px van de rand, hooguit 612 px); het enige verschil is de tabbalk (3 dec). */
   /* De onderbalken (1 dec): geen wit vlak erachter, de achtergrond van de app loopt door (ook bij het bewerkscherm). */
   #balk-doen,#balk-mappen,#balk-log,#balk-actie{background:transparent;border-top:0;box-shadow:none}
-  body.laptop .onderbalk{position:relative;z-index:0;background:transparent;border-top:0;box-shadow:none;padding-left:0;padding-right:0}
-  body.laptop .onderbalk::before{display:none}
+  body.laptop .onderbalk{position:relative;z-index:0;background:transparent;border-top:0;box-shadow:none}
   body.laptop .onderbalk{padding-bottom:14px} /* geen tabbalk eronder: wat meer ruimte tot de rand van het venster */
-  body.laptop .onderbalk::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:612px;transform:translateX(-50%);background:#FFFFFF;border-top:1px solid var(--lijn);box-shadow:0 -4px 12px rgba(16,32,48,.06)}
   .onderbalk{flex-shrink:0;padding:8px 14px 8px;background:#FFFFFF;border-top:1px solid var(--lijn);box-shadow:0 -4px 12px rgba(16,32,48,.06)}
   /* Zoekbalken 48 px, zoals alle invoervelden (28 nov; was 56, keuzelijst 54: na testen eventueel terug). */
   .onderbalk .invoerbalk{max-width:612px;margin:0 auto;height:48px;box-shadow:none}
@@ -746,7 +744,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-035</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-036</div>
   </section>
 </main>
 

@@ -567,7 +567,7 @@ async def main():
         lctx3 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp3 = await lctx3.new_page()
         await lp3.goto(BASIS + 'doen.html'); await lp3.wait_for_timeout(600); await lp3.evaluate(DATA); await lp3.wait_for_timeout(100)
         r = await lp3.evaluate('''async () => { laptop = true; laptopToepassen(); toonScherm('doen'); const i = document.querySelector('#balk-doen .invoerbalk').getBoundingClientRect(), m = $('doenLijst').getBoundingClientRect();
-          const zoek = [Math.round(i.left) === Math.round(m.left) && Math.round(i.right) === Math.round(m.right), getComputedStyle($('balk-doen')).backgroundColor, getComputedStyle($('balk-doen'), '::before').display];
+          const zoek = [Math.round(i.left) === Math.round(m.left) && Math.round(i.right) === Math.round(m.right), getComputedStyle($('balk-doen')).backgroundColor, getComputedStyle($('balk-doen'), '::before').content];
           actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const k = document.querySelector('#balk-actie .bewerkknoppen').getBoundingClientRect(), v = $('actieNaam').getBoundingClientRect();
           const res = zoek.concat([getComputedStyle($('balk-actie')).backgroundColor, Math.round(k.left) === Math.round(v.left) && Math.round(k.right) === Math.round(v.right), Math.round(innerHeight - k.bottom)]); actieDicht(); return res.join(); }''')
         await lctx3.close()
@@ -678,6 +678,12 @@ async def main():
         await pg.keyboard.press('Tab'); await pg.keyboard.press('Shift+Tab'); await pg.wait_for_timeout(50)
         r += '/' + await pg.evaluate('''async () => { const a = document.activeElement; const uit = a && a.classList.contains('mapknop') ? getComputedStyle(a).outlineStyle : 'focus: ' + (a && a.className); a && a.blur(); toonScherm('doen'); return uit; }''')
         check('focus die de app zet na aanraken: stil (geen rand, ook niet als Chrome hem van een invoerveld doorgeeft); na Tab wel (review 3 dec)', r == 'none+stil/solid', r)
+        # 3 dec: laptopmodus heeft dezelfde zoekbalk als de telefoon; het enige verschil is de tabbalk.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); toonScherm('doen'); tekenDoen(); await w();
+          const maat = () => { const r = document.querySelector('#balk-doen .invoerbalk').getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.width); };
+          const was = laptop; laptop = false; laptopToepassen(); await w(); const tel = maat(); laptop = true; laptopToepassen(); await w(); const lap = maat();
+          laptop = was; laptopToepassen(); await w(); return tel === lap ? 'gelijk' : tel + ' / ' + lap; }''')
+        check('laptopmodus: zoekbalk even breed en op dezelfde plek als zonder (3 dec)', r == 'gelijk', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
