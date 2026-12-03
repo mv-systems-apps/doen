@@ -657,4 +657,15 @@ module.exports = async () => {
     controle('venster B toont Appels binnen een halve seconde, zonder eerst uit beeld te gaan', inB());
     A.close(); B.close();
   }
+  if (deel('5zBB terug in de app binnen 30 s na een geslaagde ronde: geen nieuwe ronde (3 dec)')) {
+    const od = onedrive('actie;Bellen\n');
+    const w = await start(od); await rust(2500);
+    const n0 = od.verzoeken.length;
+    w.document.dispatchEvent(new w.Event('visibilitychange')); await slaap(800);
+    controle('net gesynchroniseerd en niets klaar: terugkomen haalt niets op', od.verzoeken.length === n0, od.verzoeken.slice(n0).join(' '));
+    w.eval('sync.laatst = Date.now() - 31000'); const n1 = od.verzoeken.length;
+    w.document.dispatchEvent(new w.Event('visibilitychange')); await rust(2500);
+    controle('langer dan 30 s geleden: terugkomen synchroniseert wel', od.verzoeken.length > n1);
+    w.close();
+  }
 };

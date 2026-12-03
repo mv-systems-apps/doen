@@ -6,7 +6,7 @@ M = [
  ("zoeken /: geen archief", "    if (arch) {\n      const wa", "    if (false) {\n      const wa"),
  ("zoeken /: alleen archief geeft niets gevonden", "  if (!secties.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden';", "  if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden';"),
  ("vreemd item: oude waarde uit het geheugen", "if (vreemd.r !== r || vreemd.sig !== sig || vreemd.b !== b) {", "if (vreemd.r !== r) {"),
- ("lijstscherm: notitie licht niet op", "if (cs.lijst) { oplichten($('mapScherm').querySelector('.mapinhoud .zoekrij[data-id=\"' + id + '\"]')); return; }", "if (cs.lijst) { oplichten($('mapScherm').querySelector('#lijstItems .zoekrij[data-id=\"' + id + '\"]')); return; }"),
+ ('lijstscherm: notitie licht niet op', '  if (cs.lijst) oplichten($(\'mapScherm\').querySelector(\'.mapinhoud .zoekrij[data-id="\' + id + \'"]\'));', '  if (cs.lijst) oplichten($(\'mapScherm\').querySelector(\'#lijstItems .zoekrij[data-id="\' + id + \'"]\'));'),
  ('zoekrij: geen punaise en prioriteit', '  if (a.open && (a.vast || a.prio)) {', '  if (false) {'),
  ("herhaalknop: zonder datum te kiezen", "    hk.disabled = !soort;\n", ""),
  ("herhaalknop: weer links", "    $('wanneerSoort').appendChild(hk); }", "    $('wanneerSoort').prepend(hk); }"),
@@ -410,9 +410,14 @@ M = [
     ('vensters: geen stand-bericht', "{ if (vensterKanaal) try { vensterKanaal.postMessage({ type: 'stand' }); }", "{ if (false) try { vensterKanaal.postMessage({ type: 'stand' }); }"),
     ('vensters: stand-bericht genegeerd', "if (e.data && e.data.type === 'stand' && !document.hidden)", 'if (false)'),
     ('sluiten: geen vraag', "if (bd.id && bdGewijzigd()) { e.preventDefault(); e.returnValue = ''; }", "if (false) { e.preventDefault(); e.returnValue = ''; }"),
+    ('terug: altijd een ronde', '    if (!(sync.laatst && Date.now() - sync.laatst < TERUG_RUST && !wachtrij.length && !sync.mislukt && !sync.fout)) planSync(300, true);', '    planSync(300, true);'),
+    ('terug: nooit een ronde', '    if (!(sync.laatst && Date.now() - sync.laatst < TERUG_RUST && !wachtrij.length && !sync.mislukt && !sync.fout)) planSync(300, true);', '    if (false) planSync(300, true);'),
+    ('nieuw item: bewerken in Lijsten uit', '  if (!bestaand && nieuwBewerken && a) actieOpenen(id);', ''),
+    ('nieuw item: bewerken in mapscherm uit', '  if (!er && nieuwBewerken) actieOpenen(id, b);', ''),
+    ('inzoomen: viewport niet aangepast', "  if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);", ''),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

@@ -46,7 +46,7 @@ module.exports = async () => {
     wG.eval('logboekOpenen()'); await slaap(50);
     const kop = dG.querySelector('#backupScherm .kopbalk');
     { const waar = [...dG.querySelectorAll('#scherm-instellingen .pertel')].map((x) => (x.closest('.kopbalk') ? 'kop:' + x.closest('.kopbalk').querySelector('h2').textContent : 'regel:' + x.closest('.label').textContent.trim())).join();
-      controle('per telefoon: telefoontje bij Lijsten, Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Lijsten,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op dit apparaat'), waar); }
+      controle('per telefoon: telefoontje bij Lijsten, Weergave (3 dec), Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Lijsten,kop:Weergave,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op dit apparaat'), waar); }
     controle('logboek: kop "Regels" met alleen het getal', kop.querySelector('h3').textContent === 'Regels' && kop.querySelector('.tal').textContent === '25', kop.textContent);
     wG.close();
   }
@@ -240,5 +240,31 @@ module.exports = async () => {
     d2.getElementById('tab-instellingen').click(); await slaap(30);
     d2.getElementById('swLaptop').click(); await slaap(30);
     controle('uit: weer zonder laptop', !d2.body.classList.contains('laptop') && d2.getElementById('swLaptop').getAttribute('aria-checked') === 'false');
+  }
+  if (deel('5zBC Instellingen: Weergave (laptopmodus, knoppen, inzoomen) en Nieuw item: Direct of Bewerken (3 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    const blokVan = (id) => d.getElementById(id).closest('.blok').querySelector('h2').textContent;
+    controle('kop Weergave met Laptopmodus, Knoppen zonder bijschrift en Inzoomen; Nieuw item onder Lijsten', blokVan('swLaptop') === 'Weergave' && blokVan('swCompact') === 'Weergave' && blokVan('swZoom') === 'Weergave' && blokVan('nieuwItem') === 'Lijsten' && d.getElementById('nieuwItem').textContent.trim() === 'Direct');
+    const vp = () => d.querySelector('meta[name="viewport"]').getAttribute('content');
+    controle('inzoomen standaard uit', d.getElementById('swZoom').getAttribute('aria-checked') === 'false' && /maximum-scale=1/.test(vp()), vp());
+    d.getElementById('swZoom').click(); await slaap(30);
+    controle('inzoomen aan: geen maximum meer, bewaard per apparaat', d.getElementById('swZoom').getAttribute('aria-checked') === 'true' && !/maximum-scale/.test(vp()) && w.eval('inzoomen') === true, vp());
+    d.getElementById('nieuwItem').click(); await slaap(30);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /Bewerken/.test(b.textContent)).click(); await slaap(30);
+    controle('Nieuw item op Bewerken', d.getElementById('nieuwItem').textContent.trim() === 'Bewerken');
+    d.getElementById('tab-doen').click(); await slaap(30);
+    const vak = d.getElementById('doenTekst'); vak.value = 'Dakgoot'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await slaap(80);
+    controle('Lijsten: + met Bewerken opent het bewerkscherm van de nieuwe actie (die al in Nieuw staat)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Dakgoot' && w.eval("acties.some((a) => a.naam === 'Dakgoot' && a.nieuw)"));
+    d.getElementById('actieDicht').click(); await slaap(30);
+    controle('sluiten zonder opslaan: de actie blijft in Nieuw', w.eval("acties.some((a) => a.naam === 'Dakgoot' && a.nieuw)") && d.getElementById('actieScherm').hidden);
+    d.getElementById('kopMap').click(); await slaap(30); const mv = d.getElementById('mapTekst'); mv.value = 'Huis'; mv.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+    const huis = w.eval("mapLijst().find((c) => c.naam === 'Huis').id");
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }], '" + huis + "'))"); await rust(2500);
+    w.eval("toonScherm('mappen'); mapOpenen('" + huis + "'); lijstOpenen('l1111')"); await slaap(50);
+    mv.value = 'Snoeien'; mv.dispatchEvent(new w.Event('input')); w.eval("mapHier('notitie')"); await slaap(80);
+    controle('lijstscherm: een nieuwe notitie met Bewerken opent het bewerkscherm, de notitie staat al in Tuin', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Snoeien' && w.eval("[...modelVan('" + huis + "').items.values()].some((r) => r.naam === 'Snoeien' && r.lijst === 'l1111' && r.soort === 'notitie')"));
+    w.close();
   }
 };

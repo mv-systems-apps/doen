@@ -26,6 +26,7 @@ function deel(naam) {
   const nummer = naam.split(' ')[0].toLowerCase(), titel = naam.toLowerCase();
   const ja = !DELEN.length || DELEN.some((x) => (/^\d[0-9a-z]*$/.test(x) ? x === nummer : titel.includes(x)));
   if (ja) vensters.length = 0;
+  if (ja && process.env.VOLG) console.log('DEEL ' + naam); // VOLG=1: laat zien welk deel draait (bij vastlopen)
   return ja;
 }
 async function rust(max) {

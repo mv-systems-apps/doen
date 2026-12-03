@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-x4tbivbb18/+Sws3cKHI20FDpzRIzX44DAcrAqJ2qo4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aYaJlTQITKwpgRJxYtPnMpOcNART4UJZLpWDiMvn6ZM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -704,9 +704,16 @@
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="nieuwItemLabel">Nieuw item</span><button class="mveld" id="nieuwItem" type="button" aria-labelledby="nieuwItemLabel nieuwItem" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+      </div>
+    </div>
+    <div class="blok">
+      <div class="kopbalk"><h2>Weergave</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
+      <div class="kaart">
         <div class="rij"><span class="label" id="laptopLabel">Laptopmodus</span><button class="schakel" id="swLaptop" type="button" role="switch" aria-labelledby="laptopLabel"></button></div>
         <div class="rij"><span class="label" id="compactLabel">Knoppen zonder bijschrift</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
+        <div class="rij"><span class="label" id="zoomLabel">Inzoomen</span><button class="schakel" id="swZoom" type="button" role="switch" aria-labelledby="zoomLabel"></button></div>
       </div>
     </div>
     <div class="blok">
@@ -745,7 +752,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-040</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-042</div>
   </section>
 </main>
 
@@ -2786,6 +2793,8 @@ const KEUZES = {
   toonNotities: { lees: (v) => { toonNotities = v !== '0'; }, waarde: () => (toonNotities ? '' : '0'), leeg: () => { toonNotities = true; } },
   zoekPrio: { lees: (v) => { zoekPrio = v === 'hoog' || v === 'laag' ? v : ''; }, waarde: () => zoekPrio, leeg: () => { zoekPrio = ''; } },
   laptop: { lees: (v) => { laptop = v === '1'; }, waarde: () => (laptop ? '1' : ''), leeg: () => { laptop = false; } },
+  inzoomen: { lees: (v) => { inzoomen = v === '1'; }, waarde: () => (inzoomen ? '1' : ''), leeg: () => { inzoomen = false; } },
+  nieuwItem: { lees: (v) => { nieuwBewerken = v === 'bewerken'; }, waarde: () => (nieuwBewerken ? 'bewerken' : ''), leeg: () => { nieuwBewerken = false; } },
   /* Compacte modus (1 dec, opnieuw; per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
   compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
   /* Compacte filters (1 dec, avond; per apparaat): de filters in Lijsten altijd klein, zoals tijdens zoeken. */
@@ -3097,6 +3106,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
    toegepast en na een korte pauze gebundeld verstuurd. */
 const SYNC_PAUZE = 1500;
 const VERVERS_GEWOON = 3 * 60 * 1000;
+const TERUG_RUST = 30 * 1000; // terug in de app binnen deze tijd na een geslaagde ronde: geen nieuwe (3 dec)
 
 let kopie = null;          // kopie van doen.json: { formaat, tekst, eTag, fileId, tijd, serverDag, scheef }
 const kopieen = new Map(); // b → kopie van een mapbestand (los opgeslagen als kopie_<b>)
@@ -3113,6 +3123,8 @@ let toonActies = true, toonNotities = true; // Lijsten (2 dec avond, per apparaa
 let zoekPrio = '';          // zoekmenu (2 dec, per apparaat; was de ster): Lijsten toont alleen wat belangrijk (hoog) of onbelangrijk (laag) is
 const prioPast = (p) => !zoekPrio || p === zoekPrio;
 let laptop = false;          // laptopmodus (30 nov, per apparaat): zie de CSS bij body.laptop
+let inzoomen = false;        // inzoomen toestaan (3 dec, per apparaat); standaard uit
+let nieuwBewerken = false;   // Nieuw item (3 dec, per apparaat): na toevoegen meteen het bewerkscherm
 let gekoppeld = false;
 const sync = { nieuwsteDag: '', gestart: 0, rondeKlaar: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), omzetten: null, centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
 
@@ -5821,8 +5833,10 @@ function mapHier(soort) {
   if (!lijst) cs.losOpen = true;
   vakLeeg(vak);
   tekenMapScherm();
-  if (cs.lijst) { oplichten($('mapScherm').querySelector('.mapinhoud .zoekrij[data-id="' + id + '"]')); return; } // ook een notitie (review 2 dec)
-  oplichten($('mapScherm').querySelector(lijst ? '.maprij[data-id="' + lijst + '"]' : '#mapLos .zoekrij[data-id="' + id + '"]'));
+  if (cs.lijst) oplichten($('mapScherm').querySelector('.mapinhoud .zoekrij[data-id="' + id + '"]')); // ook een notitie (review 2 dec)
+  else oplichten($('mapScherm').querySelector(lijst ? '.maprij[data-id="' + lijst + '"]' : '#mapLos .zoekrij[data-id="' + id + '"]'));
+  /* Nieuw item: Bewerken (3 dec): een nieuwe actie of notitie meteen in het bewerkscherm, hier eroverheen. */
+  if (!er && nieuwBewerken) actieOpenen(id, b);
 }
 function mapVakTekenen() { if (cs.id) { cs.max = PER; tekenMapScherm(); } else tekenMappen(); }
 $('mapTekst').addEventListener('input', mapVakTekenen);
@@ -7133,6 +7147,8 @@ function actieToevoegen(soort) {
   }
   tekenDoen();
   oplichten($('doenLijst').querySelector('.actierij[data-id="' + id + '"]'));
+  /* Nieuw item: Bewerken (3 dec): een nieuwe actie meteen in het bewerkscherm (hij bestaat al; sluiten laat hem in Nieuw). */
+  if (!bestaand && nieuwBewerken && a) actieOpenen(id);
 }
 $('doenTekst').addEventListener('input', tekenDoen);
 
@@ -7917,9 +7933,17 @@ function laptopToepassen() {
   $('swLaptop').setAttribute('aria-checked', String(laptop));
   document.body.classList.toggle('compact', compact);
   $('swCompact').setAttribute('aria-checked', String(compact));
+  /* Inzoomen (3 dec): met twee vingers, als je dat wilt; standaard uit (iOS laat het altijd toe). */
+  $('swZoom').setAttribute('aria-checked', String(inzoomen));
+  const vp = document.querySelector('meta[name="viewport"]'), inhoud = 'width=device-width, initial-scale=1' + (inzoomen ? '' : ', maximum-scale=1') + ', viewport-fit=cover, interactive-widget=resizes-content';
+  if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);
 }
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); laptopToepassen(); });
 $('swLaptop').addEventListener('click', () => { laptop = !laptop; keuzeBewaren('laptop'); laptopToepassen(); });
+$('swZoom').addEventListener('click', () => { inzoomen = !inzoomen; keuzeBewaren('inzoomen'); laptopToepassen(); });
+$('nieuwItem').addEventListener('click', () => keuzeLijst({ titel: 'Nieuw item',
+  secties: [{ opties: [{ id: '', naam: 'Direct', actief: !nieuwBewerken }, { id: 'bewerken', naam: 'Bewerken', actief: nieuwBewerken }] }],
+  kies: (id) => { nieuwBewerken = id === 'bewerken'; keuzeBewaren('nieuwItem'); tekenInstellingen(); } }));
 function openMetToepassen() {
   if (openMet === '-') { gekozen = ''; return; }
   if (!openMet) return;
@@ -7947,6 +7971,7 @@ function tekenInstellingen() {
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
   $('openMet').querySelector('span').textContent = openMetTekst();
+  $('nieuwItem').querySelector('span').textContent = nieuwBewerken ? 'Bewerken' : 'Direct';
   /* Doen: standaard filter, per telefoon; Alles vooraan, zoals in de filterbalk. */
   const ds = $('doenStandaard');
   ds.innerHTML = '';
@@ -8650,7 +8675,9 @@ document.addEventListener('visibilitychange', () => {
     if (!opnieuw && !navigator.onLine && model && kopie) { bouwModel(); tekenAlles(); }
     /* Online, maar een nieuwe dag: eerst zelf uitrekenen. */
     else if (!opnieuw) dagNagaan();
-    planSync(300, true); // terug in de app: meteen, ook tijdens de wachttijd na een mislukte ronde (29 nov)
+    /* Terug in de app: meteen, ook tijdens de wachttijd na een mislukte ronde. Was de vorige geslaagde ronde minder dan
+       30 s geleden en staat er niets klaar, dan niet nog een (3 dec: snel wisselen tussen apps); de vaste ronde loopt door. */
+    if (!(sync.laatst && Date.now() - sync.laatst < TERUG_RUST && !wachtrij.length && !sync.mislukt && !sync.fout)) planSync(300, true);
   });
 });
 /* Een tabblad of venster sluiten met een niet-opgeslagen wijziging in het bewerkscherm (3 dec): de vraag van de browser
