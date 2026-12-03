@@ -1,0 +1,168 @@
+/* Gedeelde hulp voor de DOM-tests (tests/dom-*.cjs): de gesimuleerde OneDrive, de app starten in jsdom, controle
+   en de keuze welke delen draaien (DEEL). Zie doen-dom.cjs voor hoe je ze draait. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { JSDOM } = require('jsdom');
+
+const APP = process.env.APP || path.join(__dirname, '..', 'doen.html');
+const html = fs.readFileSync(APP, 'utf8');
+/* Een nieuwe map kiezen na + (29 nov: + blijft in Mappen): tik op het mapicoon van de regel met die naam. */
+/* De sorteerknop opent een menu (2 dec): kies daarin 'lijst', 'plat', 'datum' of 'az'. */
+async function sorteerKies(w, d, wat) { d.getElementById('sorteren').click(); await new Promise((r) => setTimeout(r, 20)); d.querySelector('#sorteerMenu [data-wat="' + wat + '"]').click(); await new Promise((r) => setTimeout(r, 30)); }
+async function kiesMapNaam(w, d, naam) { const id = w.eval('mapLijst()').find((c) => c.naam === naam).id; d.querySelector('#mapLijst .maprij[data-id="' + id + '"] .mapknop').click(); await new Promise((r) => setTimeout(r, 300)); }
+const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
+/* Wachten tot elk geopend venster rustig is (geen geplande of lopende ronde), met een
+   maximum: sneller dan een vaste tijd, en even betrouwbaar. */
+const vensters = [];
+/* Een fout in een klik- of timerafhandeling van de app (buiten de test om) telt als fout, niet als stil einde (review 30 nov). */
+for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, (e) => { console.log('FOUT  onverwachte fout in de app — ' + (e && e.message || e)); process.exit(1); });
+/* Alleen een deel draaien: DEEL=doen node doen-dom.cjs (of DEEL=5z3,backup). Een deel
+   draait als zijn nummer precies klopt (5z1 niet 5z10) of als een woord in zijn titel staat
+   (hoofdletters maken niet uit). Zonder DEEL: alles. Het begin (1–5e) hoort bij "basis". */
+const DELEN = (process.env.DEEL || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
+function deel(naam) {
+  /* Een nummer (5z1) telt alleen als het precies klopt; een woord zoekt in de titel. */
+  const nummer = naam.split(' ')[0].toLowerCase(), titel = naam.toLowerCase();
+  const ja = !DELEN.length || DELEN.some((x) => (/^\d[0-9a-z]*$/.test(x) ? x === nummer : titel.includes(x)));
+  if (ja) vensters.length = 0;
+  return ja;
+}
+async function rust(max) {
+  const eind = Date.now() + max;
+  await slaap(20);
+  while (Date.now() < eind) {
+    if (vensters.every((w) => { try { return !w.__gepland && !w.__loopt && !w.eval('sync.bezig'); } catch (e) { return true; } })) return;
+    await slaap(20);
+  }
+  if (process.env.RUSTLOG) console.log('rust: max', max, vensters.map((w) => { try { return (w.__gepland ? 'G' : '-') + (w.eval('sync.bezig') ? 'B' : '-'); } catch (e) { return 'x'; } }).join(' '));
+}
+
+let goed = 0, fout = 0;
+function controle(naam, ok, extra) {
+  if (ok) { goed++; return; }
+  fout++; console.log('FOUT  ' + naam + (extra ? ' — ' + extra : ''));
+  /* Mutatietests (STOP=1): de eerste fout is genoeg; meteen stoppen scheelt uren. */
+  if (process.env.STOP) process.exit(1);
+}
+
+/* ---------- gesimuleerde OneDrive ---------- */
+function onedrive(begintekst) {
+  const od = { bestanden: {}, puts: 0, verzoeken: [], botsBijVolgendePut: null };
+  let teller = 1;
+  const zet = (naam, tekst) => { const id = od.bestanden[naam] ? od.bestanden[naam].id : 'id-' + naam + (od.nieuweIds ? '-' + teller : ''); od.bestanden[naam] = { tekst, eTag: '"e' + (teller++) + '"', id, gewijzigd: od.serverNu || new Date().toISOString() }; };
+  if (begintekst !== null) zet('doen.json', J(begintekst));
+  od.zet = zet;
+  const antwoord = (status, body) => ({
+    ok: status >= 200 && status < 300, status,
+    json: async () => body,
+    arrayBuffer: async () => (body instanceof Uint8Array ? body : new TextEncoder().encode(String(body))).buffer
+  });
+  /* Zoals de app-map: met $select geen downloadlink (gemeten in stap 1). */
+  const metSelectie = (it, g) => { if (/\$select/.test(g)) delete it['@microsoft.graph.downloadUrl']; return it; };
+  const item = (naam) => ({ id: od.bestanden[naam].id, name: naam, eTag: od.bestanden[naam].eTag, lastModifiedDateTime: od.bestanden[naam].gewijzigd, '@microsoft.graph.downloadUrl': 'https://download.test/' + naam });
+  const naamVanId = (id) => Object.keys(od.bestanden).find((n) => od.bestanden[n].id === id);
+  od.fetch = async (url, init) => {
+    init = init || {};
+    const methode = init.method || 'GET';
+    od.verzoeken.push(methode + ' ' + url);
+    if (url.startsWith('https://download.test/')) {
+      /* od.hangDownload: de inhoud komt nooit (zwak bereik); alleen afbreken (de tijdsgrens) maakt er een einde aan. */
+      if (od.hangDownload) { od.hangDownload = false; const sig = init && init.signal; return { ok: true, status: 200, arrayBuffer: () => new Promise((_, nee) => { if (sig) sig.addEventListener('abort', () => { const e = new Error('aborted'); e.name = 'AbortError'; nee(e); }); }) }; }
+      const b = od.bestanden[decodeURIComponent(url.slice(22))];
+      return b ? antwoord(200, b.bytes || b.tekst) : antwoord(404, {});
+    }
+    if (url.includes('/.well-known/openid-configuration')) return od.microsoftWeg ? Promise.reject(new TypeError('Failed to fetch')) : antwoord(200, {});
+    if (url.includes('/oauth2/')) return antwoord(200, { access_token: 'a', refresh_token: 'r', expires_in: 3600 });
+    const g = url.replace('https://graph.microsoft.com/v1.0', '');
+    if (/^\/me(\?|$)/.test(g)) { od.meGevraagd = (od.meGevraagd || 0) + 1; return antwoord(403, {}); } // geen User.Read
+    if (od.geenToegang) return antwoord(404, {});
+    /* od.netwerkFout: zoveel keer geen verbinding (zwak bereik). */
+    if (od.netwerkFout > 0) { od.netwerkFout--; throw new TypeError('Failed to fetch'); }
+    /* od.token401: zoveel keer 401 (het toegangstoken geldt niet meer). */
+    if (od.token401 > 0) { od.token401--; return antwoord(401, {}); }
+    let m = /^\/me\/drive\/special\/approot:\/([^:?]+)(:\/content)?/.exec(g);
+    if (m) {
+      const naam = decodeURIComponent(m[1]);
+      if (methode === 'GET') return od.bestanden[naam] ? antwoord(200, metSelectie(item(naam), g)) : antwoord(404, {});
+      if (methode === 'DELETE') { if (!od.bestanden[naam]) return antwoord(404, {}); delete od.bestanden[naam]; od.gewist = (od.gewist || []).concat(naam); return antwoord(204, {}); }
+      if (methode === 'PUT') {
+        if (od.bestanden[naam] && /conflictBehavior=fail/.test(g)) return antwoord(409, {});
+        zet(naam, String(init.body));
+        return antwoord(201, item(naam));
+      }
+    }
+    if (/^\/me\/drive\/special\/approot(\?|$)/.test(g)) return antwoord(200, { id: 'MAP', name: 'doen', folder: {} });
+    if (/^\/me\/drive\/special\/approot\/children/.test(g)) return antwoord(200, { value: Object.keys(od.bestanden).map((n) => ({ id: od.bestanden[n].id, name: n, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd })) });
+    m = /^\/me\/drive\/items\/([^/?]+)(\/content)?/.exec(g);
+    if (m) {
+      const naam = naamVanId(m[1]);
+      if (!naam) return antwoord(404, {});
+      if (methode === 'DELETE') { delete od.bestanden[naam]; od.gewist = (od.gewist || []).concat(naam); return antwoord(204, {}); }
+      if (methode === 'GET') return antwoord(200, metSelectie(item(naam), g));
+      if (methode === 'PUT') {
+        /* od.weigerPut(naam): schrijven naar dat bestand mislukt (serverfout). */
+        if (od.weigerPut && od.weigerPut(naam)) return antwoord(500, {});
+        od.puts++;
+        if (od.botsBijVolgendePut) { const b = od.botsBijVolgendePut; od.botsBijVolgendePut = null; zet(naam, b(od.bestanden[naam].tekst)); }
+        const h = init.headers || {};
+        if (h['If-Match'] && h['If-Match'] !== od.bestanden[naam].eTag) return antwoord(412, {});
+        zet(naam, String(init.body));
+        /* od.verliesAntwoord: de upload lukt, maar het antwoord komt nooit aan (verbinding weg). */
+        if (od.verliesAntwoord) { od.verliesAntwoord = false; throw new TypeError('Failed to fetch'); }
+        return antwoord(200, item(naam));
+      }
+    }
+    return antwoord(400, { error: { code: 'onbekend', message: g } });
+  };
+  return od;
+}
+
+/* ---------- app starten ---------- */
+async function start(od, vooraf, gedeeld, adres) {
+  const fakeIdb = require('fake-indexeddb');
+  const idb = gedeeld || new fakeIdb.IDBFactory();
+  // vooraf: aangemeld en een gekoppelde map
+  await new Promise((resolve, reject) => {
+    const req = idb.open('doen', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => {
+      const t = req.result.transaction('kv', 'readwrite');
+      t.objectStore('kv').put({ access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() }, 'auth');
+      t.objectStore('kv').put({ naam: 'Apps/doen' }, 'map');
+      const kv = Object.assign({}, vooraf || {});
+      for (const [k, v] of Object.entries(kv)) if (v !== undefined) t.objectStore('kv').put(v, k);
+      t.oncomplete = () => { req.result.close(); resolve(); };
+      t.onerror = () => reject(t.error);
+    };
+    req.onerror = () => reject(req.error);
+  });
+  const dom = new JSDOM(html, {
+    url: adres || 'https://mv-systems-apps.github.io/doen/doen.html',
+    runScripts: 'dangerously', pretendToBeVisual: true,
+    beforeParse(w) {
+      w.indexedDB = idb;
+      w.fetch = (...a) => od.fetch(...a);
+      w.TextDecoder = TextDecoder; w.TextEncoder = TextEncoder;
+      w.matchMedia = () => ({ matches: true, addEventListener() {} });
+      w.scrollTo = () => {};
+      w.console.error = () => {};
+      /* od.klokVoor (ms): de klok van dit apparaat loopt zoveel voor (review punt 10). */
+      if (od.klokVoor) { const E = w.Date, voor = od.klokVoor; class D extends E { constructor(...a) { if (a.length) super(...a); else super(E.now() + voor); } static now() { return E.now() + voor; } } w.Date = D; }
+    }
+  });
+  const w = dom.window;
+  /* Bijhouden of er een ronde gepland staat (planSync) die nog niet begon (voor rust()). */
+  /* __gepland: een ronde staat gepland; __loopt: synchroniseerNu loopt (van begin tot eind,
+     dus ook de leesacties vóór sync.bezig). Samen dekken ze het hele traject. */
+  w.eval("window.__gepland = false; window.__loopt = 0; { const plan = planSync, nu = synchroniseerNu; planSync = function () { window.__gepland = true; return plan.apply(this, arguments); }; synchroniseerNu = async function () { window.__gepland = false; window.__loopt++; try { return await nu.apply(this, arguments); } finally { window.__loopt--; } }; }");
+  vensters.push(w);
+  await slaap(600);
+  return w;
+}
+function datumTekstT(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('../test-hulp.cjs');
+
+module.exports = { APP, html, vensters, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, DELEN,
+  telling: () => ({ goed, fout }) };

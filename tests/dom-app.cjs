@@ -1,0 +1,244 @@
+'use strict';
+/* DOM-tests: Instellingen, logboek, laptopmodus, openen met en app-brede zaken. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
+const { html, vensters, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
+
+module.exports = async () => {
+  if (deel('5k Toestand bovenaan Instellingen en het logboek.')) {
+    const odA = onedrive('actie;Schilder bellen\n');
+    const wA = await start(odA);
+    await slaap(900);
+    const dA = wA.document;
+    dA.getElementById('tab-instellingen').click(); await slaap(50);
+    controle('toestand: Bijgewerkt om hh:mm, knop Nu synchroniseren', dA.getElementById('syncWoord').textContent === 'Bijgewerkt' && /^om \d{2}:\d{2}$/.test(dA.getElementById('syncSub').textContent) && dA.getElementById('btnSyncNu').textContent === 'Nu synchroniseren',
+      dA.getElementById('syncWoord').textContent + ' / ' + dA.getElementById('syncSub').textContent);
+    wA.eval("sync.offline = true; wachtrij.push({}, {}, {}); tekenWolk();"); await slaap(50);
+    controle('toestand: Offline in oranje met wachtende wijzigingen', dA.getElementById('syncWoord').textContent === 'Offline' && /^3 wijzigingen wachten · laatst bijgewerkt \d{2}:\d{2}$/.test(dA.getElementById('syncSub').textContent) && dA.getElementById('syncToestand').classList.contains('warn'),
+      dA.getElementById('syncSub').textContent);
+    wA.eval("wachtrij.length = 0; sync.offline = false; sync.aanmelden = true; tekenWolk();"); await slaap(50);
+    controle('toestand: opnieuw aanmelden wordt de knop', dA.getElementById('btnSyncNu').textContent === 'Opnieuw aanmelden');
+    wA.eval("sync.aanmelden = false; tekenWolk();");
+    await wA.eval("logboek(['Eerste regel', 'Tweede <b>regel</b>'])");
+    dA.getElementById('tab-doen').click(); dA.getElementById('tab-instellingen').click(); await slaap(50);
+    controle('logboek: aantal bij de regel onder Gegevens', dA.getElementById('logboekAantal').textContent === '2');
+    dA.getElementById('naarLogboek').click(); await slaap(50);
+    const regels = [...dA.querySelectorAll('#backupScherm .logregel')];
+    controle('logboek: nieuwste eerst, met "vandaag hh:mm", als tekst', regels.length === 2 && /Tweede <b>regel<\/b>$/.test(regels[0].textContent) && !regels[0].querySelector('b') && /^vandaag \d{2}:\d{2}/.test(regels[0].querySelector('.tijd').textContent),
+      regels.map((r) => r.textContent).join(' | '));
+    dA.querySelector('#backupScherm .terug').click(); await slaap(50);
+  }
+
+  /* 5z1e. Logboek: aantal regels (per telefoon) 25 (standaard), 50, 100; kop "Regels" met alleen het getal (review punt 8). */
+  if (deel('5z1e logboek: aantal regels')) {
+    const odG = onedrive('actie;Schilder bellen\n');
+    const regels = Array.from({ length: 40 }, (_, i) => '2026-11-2' + (i % 7) + ' 10:' + String(i).padStart(2, '0') + ' · regel ' + i);
+    const wG = await start(odG, { logboek: regels, logboekRegels: 50 }); await rust(800); const dG = wG.document;
+    dG.getElementById('tab-instellingen').click(); await slaap(30);
+    const veld = () => dG.getElementById('logboekRegels').textContent;
+    dG.getElementById('logboekRegels').click(); await slaap(20);
+    const opties = [...dG.querySelectorAll('#keuze .optie')].map((b) => b.textContent + (b.classList.contains('actief') ? '*' : '')).join();
+    controle('logboek: keuzeveld "50 regels" (bewaard); paneel 25, 50, 100 regels', veld() === '50 regels' && opties === '25 regels,50 regels*,100 regels', veld() + ' | ' + opties);
+    dG.querySelector('#keuze .optie').click(); await slaap(30);
+    const k = dG.getElementById('keuze');
+    controle('logboek: minder dan er nu zijn: eerst vragen', !!k && /15 oudste regels uit het logboek verwijderen\?/.test(k.textContent), k && k.textContent);
+    [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(50);
+    const over = (await wG.eval("kvGet('logboek')")) || [];
+    controle('logboek: de oudste weg, 25 over; keuze bewaard per telefoon', over.length === 25 && over[0].endsWith('regel 15') && veld() === '25 regels' && (await wG.eval("kvGet('logboekRegels')")) === 25, over.length + ' ' + veld());
+    wG.eval('logboekOpenen()'); await slaap(50);
+    const kop = dG.querySelector('#backupScherm .kopbalk');
+    { const waar = [...dG.querySelectorAll('#scherm-instellingen .pertel')].map((x) => (x.closest('.kopbalk') ? 'kop:' + x.closest('.kopbalk').querySelector('h2').textContent : 'regel:' + x.closest('.label').textContent.trim())).join();
+      controle('per telefoon: telefoontje bij Lijsten, Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Lijsten,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op dit apparaat'), waar); }
+    controle('logboek: kop "Regels" met alleen het getal', kop.querySelector('h3').textContent === 'Regels' && kop.querySelector('.tal').textContent === '25', kop.textContent);
+    wG.close();
+  }
+
+  if (deel('5zB6 review 3 dec: twee logboekregels tegelijk: allebei bewaard')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800);
+    await w.eval("Promise.all([logboek(['Regel een']), logboek(['Regel twee'])])"); await slaap(50);
+    const r = await w.eval("kvGet('logboek').then((x) => (x || []).join('|'))");
+    controle('logboek: twee aanroepen tegelijk, beide regels staan erin', /Regel een/.test(r) && /Regel twee/.test(r), r);
+    /* Archief-venster: de naam is een tekstvak dat meegroeit, zonder regeleinden. */
+    await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }]); afgeleid(); gedaanNaarArchief(acties.filter((a) => a.id === 'q0001'))"); await slaap(50);
+    w.eval("logOpenen('archief')"); await slaap(50);
+    [...w.document.querySelectorAll('#archiefScherm .logrij')].find((x) => /Gieter/.test(x.textContent)).click(); await slaap(50);
+    const n = w.document.getElementById('lzNaam'); n.value = 'Gieter\nvullen'; n.dispatchEvent(new w.Event('input')); await slaap(10);
+    controle('Archief-venster: de naam is een tekstvak; een regeleinde wordt een spatie', n.tagName === 'TEXTAREA' && n.value === 'Gieter vullen', n.tagName + ' ' + JSON.stringify(n.value));
+    w.close();
+  }
+
+  if (deel('5z35 deelschermen: tabblad eronder en scrollpositie')) {
+    const nu = new Date(); const tijd = datumTekstT(0) + 'T09:00';
+    const odS = onedrive('actie;Afval;herhaal=week;datum=' + datumTekstT(3) + '\nactie;Bellen\n' +
+      'archief;Bellen;tijd=' + tijd + '\n');
+    const wS = await start(odS); await rust(1500); const dS = wS.document;
+    const midden = dS.getElementById('midden');
+    dS.getElementById('tab-doen').click(); await slaap(30);
+    wS.eval("doen.filter = 'alles'; tekenDoen()");
+    midden.scrollTop = 150;
+    const aid = wS.eval("acties.find((a) => a.naam === 'Afval').id");
+    [...dS.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes('Afval')).querySelector('.nm').click(); await slaap(30);
+    controle('actie-editor open: in de laag, Doen verborgen, balk Opslaan', !dS.getElementById('actieScherm').hidden && midden.classList.contains('indeel') && dS.getElementById('balk-doen').hidden && !dS.getElementById('balk-actie').hidden && midden.scrollTop === 0);
+    const lijstVoor = dS.getElementById('doenLijst').innerHTML;
+    const j = JSON.parse(odS.bestanden['doen.json'].tekst); j.items.nwx01 = { naam: 'Ramen lappen' }; odS.zet('doen.json', JSON.stringify(j));
+    wS.eval('planSync(0)'); await rust(2500);
+    controle('sync met de editor open: Doen eronder niet hertekend', wS.eval("acties.some((a) => a.naam === 'Ramen lappen')") && dS.getElementById('doenLijst').innerHTML === lijstVoor && !/Ramen lappen/.test(dS.getElementById('doenLijst').textContent));
+    dS.getElementById('actieDicht').click(); await slaap(30);
+    controle('editor dicht: Doen bijgewerkt, zelfde scrollpositie, balk Doen terug', /Ramen lappen/.test(dS.getElementById('doenLijst').textContent) && midden.scrollTop === 150 &&
+      !midden.classList.contains('indeel') && dS.getElementById('deel').hidden && !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-actie').hidden, midden.scrollTop);
+    /* Historie */
+    midden.scrollTop = 120;
+    [...dS.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent)).querySelector('button').click(); await slaap(30);
+    controle('Historie open: balk zoeken, Doen-balk weg, bovenaan', !dS.getElementById('archiefScherm').hidden && !dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
+    const doenVoor = dS.getElementById('doenLijst').innerHTML;
+    const j2 = JSON.parse(odS.bestanden['doen.json'].tekst); j2.items.nwx02 = { naam: 'Gras maaien' }; odS.zet('doen.json', JSON.stringify(j2));
+    wS.eval('planSync(0)'); await rust(2500);
+    controle('sync met Historie open: Doen eronder niet hertekend', wS.eval("acties.some((a) => a.naam === 'Gras maaien')") && dS.getElementById('doenLijst').innerHTML === doenVoor);
+    dS.querySelector('#archiefScherm .terug').click(); await slaap(30);
+    controle('Historie dicht: Doen bijgewerkt', /Gras maaien/.test(dS.getElementById('doenLijst').textContent));
+    controle('Historie dicht: zelfde plek, balk Doen terug, zoekbalk weg', midden.scrollTop === 120 && !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-log').hidden && dS.getElementById('archiefScherm').innerHTML === '');
+    /* Historie open en dan een ander tabblad: alles dicht, nieuw tabblad bovenaan */
+    dS.getElementById('tab-doen').click(); await slaap(30);
+    [...dS.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent)).querySelector('button').click(); await slaap(30);
+    dS.getElementById('tab-instellingen').click(); await slaap(30);
+    controle('Historie open, ander tabblad: laag dicht, geen balk', dS.getElementById('deel').hidden && !midden.classList.contains('indeel') && !dS.getElementById('scherm-instellingen').hidden &&
+      dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
+    wS.close();
+  }
+  if (deel('5z75 app-brede review: focus terug, herladen, lege backup (review)')) {
+    const od5 = onedrive('actie;Bellen\nactie;Mailen\n');
+    const w5 = await start(od5); await rust(1500); const d5 = w5.document;
+    d5.getElementById('tab-doen').click(); await slaap(30);
+    const rij = [...d5.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === 'Mailen');
+    rij.querySelector('.tekstknop').focus(); rij.querySelector('.tekstknop').click(); await slaap(30);
+    d5.getElementById('actieDicht').click(); await slaap(30);
+    const f = d5.activeElement, fr = f && f.closest && f.closest('[data-id]');
+    controle('bewerkscherm dicht: de focus terug op de regel (niet op body)', !!fr && fr.dataset.id === rij.dataset.id, f && f.tagName);
+    w5.eval("actieOpenen(acties.find((a) => a.naam === 'Bellen').id)"); await slaap(30);
+    d5.getElementById('actieNaam').value = 'Bellen!'; d5.getElementById('actieNaam').dispatchEvent(new w5.Event('input')); await slaap(10);
+    let herladen = 0; w5.eval('herlaadMetWachtendeWorker = () => { window.__herladen = (window.__herladen || 0) + 1; }');
+    await w5.eval('herlaadVoorUpdate()'); await slaap(30); herladen = w5.eval('window.__herladen || 0');
+    controle('herladen met een gewijzigd bewerkscherm: eerst opslaan of weggooien (niets weg)', herladen === 0 && /Sla eerst je wijziging op/.test((d5.getElementById('m-herladen') || {}).textContent || ''));
+    w5.close();
+    const od6 = onedrive(null);
+    const w6 = await start(od6); await rust(800);
+    w6.close();
+    const od7 = onedrive('actie;Schilder bellen\n');
+    const w7b = await start(od7); await rust(1500);
+    od7.zet('doen.json', '{"versie": "FFFFFFFF-FFFF"}');
+    const dl = () => od7.verzoeken.filter((v) => v.startsWith('GET https://download.test/')).length;
+    w7b.eval('planSync(0)'); await rust(1500); const n1 = dl();
+    w7b.eval('planSync(0)'); await rust(1500); w7b.eval('planSync(0)'); await rust(1500);
+    controle('nieuwer of onleesbaar bestand: niet elke ronde opnieuw downloaden; Nu synchroniseren wel (review)', n1 >= 1 && dl() === n1 && (w7b.document.getElementById('btnSyncNu').click(), true), n1 + '/' + dl());
+    await rust(1500);
+    controle('… na Nu synchroniseren één keer opnieuw', dl() === n1 + 1, n1 + '/' + dl());
+    w7b.close();
+    const w6b = await start(onedrive(null)); await rust(800);
+    w6b.eval('lokaalMaken()'); await slaap(30);
+    controle('lokale backup van een lege lijst: niet gemaakt, met melding', /geen backup gemaakt/.test((w6b.document.getElementById('m-lokaal-klaar') || {}).textContent || '') && w6b.eval('lokaal.laatst') === 0);
+    w6b.close();
+  }
+
+  /* 5z96. Review-besluiten 30 nov, UI: verplaatsmelding, mapscherm vers, alleen inlezen wat veranderde, Map?/Lijst?,
+     rondje leisteen, mapregel met twee knoppen. */
+  if (deel('5z96 review-besluiten 30 nov: UI')) {
+    const od = onedrive('actie;Los\n');
+    const echt = od.fetch; let uit = false;
+    od.fetch = async (u, i) => { if (uit) throw new TypeError('Failed to fetch'); return echt(u, i); };
+    const w = await start(od); await rust(1500); const d = w.document;
+    const onLine = (x) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => x });
+    const plus = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const bestand = (b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst);
+    const zetServer = (b, f) => { const j = bestand(b); f(j); od.zet('doen_' + b + '.json', JSON.stringify(j)); };
+    const huis = await plus('Huis'), werk = await plus('Werk');
+    w.eval("kiesMap('" + werk + "')"); await rust(2000); w.eval("kiesMap('" + huis + "')"); await rust(2000);
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'k1111', velden: { naam: 'Kraan' } }], '" + huis + "'))"); await rust(2500);
+    /* Mapregel: het icoon en de naam zijn twee knoppen, de regel zelf niet. */
+    d.getElementById('tab-mappen').click(); await slaap(30);
+    const rw = d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]');
+    controle('mapregel: icoon (kiezen) en naam (openen) als twee knoppen; de regel zelf geen knop; Map? grijs', !rw.getAttribute('role') && rw.querySelector('button.mapknop') && rw.querySelector('button.nm').getAttribute('aria-label') === 'Werk openen' && d.querySelector('#mapLijst .maprij.zonder button.nm').classList.contains('grijs') && d.querySelector('#mapLijst .maprij.zonder .nm').textContent === 'Map?');
+    d.getElementById('tab-doen').click(); await slaap(30);
+    /* Punt 16: niets veranderd in Werk: zijn model wordt niet opnieuw ingelezen. */
+    const voor = w.eval("(window.__m = modelVan('" + werk + "'), 1)");
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], '" + huis + "'))"); w.eval('bouwModel()');
+    controle('punt 16: een wijziging in Huis leest Werk niet opnieuw in (zelfde model)', voor === 1 && w.eval("window.__m === modelVan('" + werk + "')") && w.eval("modelVan('" + huis + "').items.has('h2222')"));
+    await rust(2500);
+    /* Punt 13: verplaatst, maar in Werk bestond die naam intussen al: eigen melding, blijft in Huis. */
+    uit = true; onLine(false);
+    w.eval("actieOpenen('k1111')"); await slaap(50); w.eval("bd.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+    zetServer(werk, (j) => { j.items.z9999 = { naam: 'Kraan' }; });
+    uit = false; onLine(true); w.eval('planSync(0, true)'); await rust(4000); await rust(3000);
+    controle('punt 13: "Kraan niet verplaatst: in Werk bestond die naam al. Hij staat nog in Huis."', /Kraan niet verplaatst: in Werk bestond die naam al\. Hij staat nog in Huis\./.test(d.getElementById('meldingen').textContent) && !!bestand(huis).items.k1111 && !/Niet doorgevoerd/.test(d.getElementById('meldingen').textContent), d.getElementById('meldingen').textContent);
+    /* Punt 14: het mapscherm van een niet-gekozen map met een oude kopie haalt hem vers op. */
+    zetServer(werk, (j) => { j.lijsten = (j.lijsten || []).concat([{ id: 'l7777', naam: 'Offertes' }]); });
+    w.eval("kopieen.get('" + werk + "').tijd = Date.now() - 5 * 60000");
+    d.getElementById('tab-mappen').click(); await slaap(30);
+    w.eval("mapOpenen('" + werk + "')");
+    const eerst = [...d.querySelectorAll('#mapScherm .maprij .nm')].map((x) => x.textContent).join();
+    await rust(3000); await slaap(300);
+    const daarna = [...d.querySelectorAll('#mapScherm .maprij .nm')].map((x) => x.textContent).join();
+    controle('punt 14: mapscherm toont eerst de kopie, daarna vers (met Offertes)', !/Offertes/.test(eerst) && /Offertes/.test(daarna), eerst + ' → ' + daarna);
+    w.eval('mapSluiten()');
+    /* Punt 10: het afgevinkte rondje is leisteen. */
+    controle('punt 10: afgevinkt rondje leisteen (#334E68)', /fill="#334E68"/.test(w.eval('RONDJE.vol')) && !/14B3BF/.test(w.eval('RONDJE.vol')));
+    w.close(); vensters.length = 0;
+  }
+
+  /* 5z97. Openen met (30 nov, per apparaat): laatst gekozen, Map? of een vaste map. */
+  if (deel('5z97 openen met')) {
+    const od = onedrive('actie;Los\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    let w = await start(od, null, idb); await rust(1500); let d = w.document;
+    const plus = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const huis = await plus('Huis'), werk = await plus('Werk');
+    w.eval("kiesMap('" + huis + "')"); await rust(2000);
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    controle('Instellingen: "Openen met" staat op Laatste', d.querySelector('#openMet span').textContent === 'Laatste');
+    d.getElementById('openMet').click(); await slaap(30);
+    const opties = [...d.querySelectorAll('#keuze .optie .nm')].map((x) => x.textContent).join();
+    controle('keuzes: Laatst gekozen, Map? (grijs), dan de mappen', opties === 'Laatste,Map?,Huis,Werk' && d.querySelectorAll('#keuze .optie .nm')[1].classList.contains('grijs'), opties);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /Werk/.test(b.textContent)).click(); await slaap(50);
+    controle('gekozen: Werk in de regel', d.querySelector('#openMet span').textContent === 'Werk');
+    w.close(); vensters.length = 0;
+    w = await start(od, null, idb); await rust(2000); d = w.document;
+    controle('opnieuw starten: opent met Werk (de laatst gekozen was Huis)', w.eval('gekozen') === werk && d.getElementById('kopNaam').textContent === 'Werk');
+    w.eval("kiesMap('" + huis + "')"); await rust(1500);
+    w.eval("openMet = '-'; keuzeBewaren('openMet')"); await slaap(50);
+    w.close(); vensters.length = 0;
+    w = await start(od, null, idb); await rust(2000); d = w.document;
+    controle('Openen met Map?: opent zonder map', w.eval('gekozen') === '' && d.getElementById('kopNaam').textContent === 'Map?');
+    w.eval("kiesMap('" + huis + "')"); await slaap(50); d.getElementById('tab-mappen').click(); await slaap(30);
+    d.getElementById('kopMap').click(); await slaap(50);
+    controle('tik op "Doen" (Mappen): naar Lijsten in de laatste map (niet de startmap; 30 nov avond)', !d.getElementById('scherm-doen').hidden && w.eval('gekozen') === huis);
+    w.eval("openMet = '" + werk + "'; keuzeBewaren('openMet')"); await slaap(50);
+    await w.eval("mapVerwijderen('" + werk + "')"); await slaap(100);
+    const ja = [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen'); if (ja) ja.click();
+    await slaap(7600); await rust(4000); await rust(3000);
+    w.eval("kiesMap('" + huis + "')"); await rust(1500);
+    w.close(); vensters.length = 0;
+    w = await start(od, null, idb); await rust(2000); d = w.document;
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    controle('vaste map verwijderd: weer de laatst gekozen (Huis), instelling terug op Laatste', w.eval('gekozen') === huis && d.querySelector('#openMet span').textContent === 'Laatste' && w.eval('openMet') === '');
+    w.close(); vensters.length = 0;
+  }
+  if (deel('5z9l laptopmodus: geen tabbalk, de kop wisselt')) {
+    const od = onedrive('actie;Los\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    const sw = d.getElementById('swLaptop'), kop = d.getElementById('kopMap');
+    controle('standaard uit, schakelaar uit', !d.body.classList.contains('laptop') && sw.getAttribute('aria-checked') === 'false');
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    sw.click(); await slaap(30);
+    controle('aan: laptop', d.body.classList.contains('laptop') && sw.getAttribute('aria-checked') === 'true');
+    kop.click(); await slaap(30);
+    controle('kop op Instellingen: naar Lijsten', !d.getElementById('scherm-doen').hidden);
+    kop.click(); await slaap(30);
+    controle('kop op Lijsten: naar Mappen', !d.getElementById('scherm-mappen').hidden);
+    kop.click(); await slaap(30);
+    controle('kop op Mappen: naar Lijsten', !d.getElementById('scherm-doen').hidden);
+    const w2 = await start(od, null, idb); await rust(1500); const d2 = w2.document;
+    controle('onthouden op dit apparaat (na opnieuw openen nog aan)', d2.body.classList.contains('laptop'));
+    d2.getElementById('tab-instellingen').click(); await slaap(30);
+    d2.getElementById('swLaptop').click(); await slaap(30);
+    controle('uit: weer zonder laptop', !d2.body.classList.contains('laptop') && d2.getElementById('swLaptop').getAttribute('aria-checked') === 'false');
+  }
+};

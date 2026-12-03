@@ -1,0 +1,285 @@
+'use strict';
+/* DOM-tests: Gedaan en Archief. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
+const { html, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
+
+module.exports = async () => {
+
+  if (deel('5zAE Archief en Gedaan: namen in Lijsten en Instellingen (1 dec; 2 dec zonder de oude wachtrij)')) {
+    const odA = onedrive('actie;Schilder bellen\n');
+    const wA = await start(odA, { doenDicht: ['afgerond', 'lijst:x'] });
+    await rust(2500);
+    controle('open/dicht van een oudere versie: afgerond heet gedaan', wA.eval('doen.dicht.has("gedaan") && !doen.dicht.has("afgerond") && doen.dicht.has("lijst:x")'));
+    wA.document.getElementById('tab-doen').click(); await slaap(30);
+    controle('Lijsten: de regel heet Archief', [...wA.document.querySelectorAll('#doenLijst .naaraankopen')].some((k) => /^Archief/.test(k.textContent.trim())));
+    wA.document.getElementById('tab-instellingen').click(); await slaap(30);
+    controle('Instellingen: Archief bijhouden (1 dec) en Gedaan naar Archief na', wA.document.getElementById('archiefLabel').textContent === 'Archief bijhouden' && wA.document.getElementById('gedaanLabel').textContent === 'Gedaan naar Archief na');
+  }
+
+  if (deel('5zAL zoeken met / telt ook Archief (2 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const club = await maak('Club');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'i8001', velden: { naam: 'Kas bijwerken' } }, { actie: 'nieuw', soort: 'item', id: 'i8002', velden: { naam: 'Kascontrole plannen', klaar: '2026-11-01T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'i8003', velden: { naam: 'Kaskraam', klaar: '2026-11-02T10:00' } }], '" + club + "')); afgeleid(); gedaanNaarArchief(acties.filter((a) => !a.open))"); await rust(2600);
+    const huis = await maak('Huis');
+    w.eval("doen.filter = 'nu'; tekenDoen()");
+    const v = d.getElementById('doenTekst'); v.focus(); v.value = '/kas'; v.dispatchEvent(new w.Event('input')); await rust(800);
+    const sec = d.querySelector('#doenLijst [data-blok="zoek:' + club + '"]');
+    const za = sec && sec.querySelector('.zoekarchief');
+    controle('zoeken met /: in de map Club de open treffer en onderaan "In Archief 2"', !!sec && sec.querySelectorAll('.zoekrij').length === 1 && !!za && za.querySelector('.label').textContent === 'In Archief' && za.querySelector('.waarde').textContent === '2', sec ? sec.textContent : 'geen sectie');
+    za.querySelector('button').click(); await slaap(60);
+    controle('tik: Archief van Club open, op Alles, met de zoektekst; beide regels zichtbaar', w.eval('gekozen') === club && w.eval('logStand.open') === 'archief' && w.eval('logStand.filter') === 'alles' && d.getElementById('logZoek').value === 'kas' && d.querySelectorAll('#archiefScherm .logrij').length === 2);
+    w.eval('logSluiten()'); v.value = '/kaskraam'; v.dispatchEvent(new w.Event('input')); await rust(400);
+    controle('alleen in Archief gevonden: de map met alleen de archiefregel, geen "Niets gevonden"', !!d.querySelector('#doenLijst [data-blok="zoek:' + club + '"] .zoekarchief') && !/Niets gevonden/.test(d.getElementById('doenLijst').textContent));
+    w.close();
+  }
+
+  /* 5z11. Archief: afvinken komt in Archief; een regel weggooien vraagt eerst. */
+  if (deel('5z11 Archief: afvinken komt in Archief; een regel weggooien vraagt eerst')) {
+    const odH = onedrive('actie;Afval;datum=2026-11-28;herhaal=week\nactie;Bellen;notitie=Na tienen\n');
+    const wH2 = await start(odH); await rust(800); const dH2 = wH2.document;
+    dH2.getElementById('tab-doen').click(); await slaap(30);
+    wH2.eval("doen.filter = 'alles'; tekenDoen()");
+    const rondje = (n) => [...dH2.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes(n)).querySelector('.rondje');
+    rondje('Afval').click(); rondje('Bellen').click(); await slaap(1700); await rust(2600);
+    const tA = R(odH.bestanden['doen.json'].tekst);
+    controle('afvinken: nog niet in Archief (1 dec), wel in Gedaan', !/^archief;/m.test(tA) && /Gedaan\s*2/.test(dH2.getElementById('gedaan').textContent), tA);
+    controle('Gedaan: archiefknop (geen prullenbak) met aria Gedaan naar Archief', dH2.getElementById('gedaanNaarArchief').getAttribute('aria-label') === 'Gedaan naar Archief' && !dH2.querySelector('#gedaanNaarArchief .prul'));
+    dH2.getElementById('gedaanNaarArchief').click(); await slaap(30); await rust(2600);
+    const tH = R(odH.bestanden['doen.json'].tekst);
+    controle('historie: archiefknop zet gedaan (ook herhalend) in Archief, met datum, herhaal en notitie; acties weg', (tH.match(/^archief;(Afval|Bellen);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/gm) || []).length === 2
+      && /^archief;Afval;.*herhaal=week/m.test(tH) && /^archief;Bellen;.*notitie=Na tienen/m.test(tH) && !/^actie;Bellen/m.test(tH) && !dH2.getElementById('gedaan')
+      && [...dH2.querySelectorAll('.melding')].some((m) => /2 acties naar Archief/.test(m.textContent)), tH);
+    const kop = [...dH2.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent));
+    controle('historie: kop onderaan Doen met het aantal', !!kop && /2/.test(kop.textContent));
+    kop.querySelector('button').click(); await slaap(50);
+    const hs = dH2.getElementById('archiefScherm');
+    controle('historie: zonder tijdstip', !dH2.querySelector('#archiefScherm .logrij .tijd'));
+    controle('historie: scherm met de regels, zoekbalk onderaan, Doen-balk weg', !hs.hidden && hs.querySelectorAll('.logrij').length === 2 && !dH2.getElementById('balk-log').hidden && dH2.getElementById('balk-doen').hidden);
+    [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await slaap(20);
+    const vH = dH2.getElementById('keuze');
+    controle('historie: tik op een regel: velden Actie, Datum, Tijd (geen winkel); onderin prullenbak, Opnieuw (icoon), Opslaan (28 nov)', !!vH && vH.querySelector('#lzNaam').value === 'Bellen' && vH.querySelector('#lzDatum').value === wH2.eval('datumTekst(new Date())') && /^\d\d:\d\d$/.test(vH.querySelector('#lzTijd').value) && !vH.querySelector('#lzWinkel')
+      && vH.querySelector('.bewerkknoppen').firstElementChild.classList.contains('prul') && vH.querySelector('.opnknop').getAttribute('aria-label') === 'Opnieuw' && vH.querySelector('#lzOpslaan').textContent === 'Opslaan', vH && vH.innerHTML.slice(0, 200));
+    vH.querySelector('.bewerkknoppen .opnknop').click(); await slaap(30);
+    const bellen = () => wH2.eval("acties.find((a) => a.naam === 'Bellen')");
+    controle('historie: Opnieuw na archiveren: nieuwe actie met de notitie, zonder datum; de regel blijft; melding met Ongedaan maken', !!bellen() && bellen().open && bellen().datum === '' && wH2.eval("hm().items.get(acties.find((a) => a.naam === 'Bellen').id).notitie") === 'Na tienen'
+      && hs.querySelectorAll('.logrij').length === 2 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer open/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)));
+    [...[...dH2.querySelectorAll('.melding')].find((m) => /staat weer open/.test(m.textContent)).querySelectorAll('button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await slaap(30);
+    controle('historie: Ongedaan maken: nieuwe actie weer weg', !bellen());
+    wH2.eval("logOpnieuw('archief', Array.from(model.archief.values()).find((x) => x.naam === 'Afval').id)"); await slaap(20);
+    controle('historie: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen', /Afval staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || ''));
+    [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await slaap(20);
+    dH2.querySelector('#keuze .bewerkknoppen .prul').click(); await rust(2600);
+    controle('historie: prullenbak: regel weg bij allebei, met Ongedaan maken', !/^archief;Bellen/m.test(R(odH.bestanden['doen.json'].tekst)) && /^archief;Afval/m.test(R(odH.bestanden['doen.json'].tekst)) && hs.querySelectorAll('.logrij').length === 1 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen verwijderd/.test(m.textContent)));
+    hs.querySelector('.terug').click(); await slaap(30);
+    controle('historie: terug naar Doen, balken goed', hs.hidden && !dH2.getElementById('balk-doen').hidden && dH2.getElementById('balk-log').hidden);
+    wH2.close();
+  }
+  if (deel('5z9g terugzetten uit Gedaan (Archief pas bij archiveren, 1 dec)')) {
+    const od = onedrive('actie;Bellen\nactie;Mailen\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
+    for (const n of ['Bellen', 'Mailen']) { rij(n).querySelector('.rondje').click(); await slaap(1700); }
+    controle('twee keer afgevinkt: nog niets in Archief (pas bij archiveren, 1 dec)', w.eval('model.archief.size') === 0);
+    w.eval("doen.dicht.delete('gedaan'); tekenDoen()"); await slaap(20);
+    d.querySelector('#gedaan .actierij[data-id="' + w.eval("acties.find((a) => a.naam === 'Bellen').id") + '"] .rondje').click(); await slaap(30);
+    controle('tik in Gedaan: Bellen weer open; Archief leeg', w.eval("acties.find((a) => a.naam === 'Bellen').open") && w.eval('model.archief.size') === 0);
+    const v = d.getElementById('doenTekst'); v.value = 'Mailen'; v.dispatchEvent(new w.Event('input')); d.defaultView.eval('actieToevoegen()'); await slaap(30);
+    controle('opnieuw intypen: een open Mailen', w.eval("acties.some((a) => a.naam === 'Mailen' && a.open)"));
+    w.close();
+    /* Een regel in Archief van vóór 1 dec (toen kwam afvinken meteen in Archief): terugzetten haalt hem weg. */
+    const t = new Date(Date.now() - 864e5).toISOString().slice(0, 16);
+    const od2 = onedrive('actie;Schuur;klaar=' + t + '\narchief;Schuur;tijd=' + t + '\n');
+    const w2 = await start(od2); await rust(1500); const d2 = w2.document;
+    w2.eval("doen.filter = 'alles'; doen.dicht.delete('gedaan'); tekenDoen()"); await slaap(20);
+    d2.querySelector('#gedaan .actierij .rondje').click(); await slaap(30);
+    controle('oude Archief-regel (van vóór 1 dec): terugzetten uit Gedaan haalt hem weg', w2.eval("acties.find((a) => a.naam === 'Schuur').open") && w2.eval('model.archief.size') === 0, w2.eval('model.archief.size') + '');
+    w2.close();
+  }
+  if (deel('5zAJ Archief: dagen inklappen; één Gedaan-item naar Archief (1 dec, avond)')) {
+    const od = onedrive('actie;Bellen\nactie;Schuur\narchief;Oud;tijd=2026-11-01T10:00\narchief;Ouder;tijd=2026-10-01T10:00\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("doen.filter = 'alles'; tekenDoen()");
+    for (const nm of ['Bellen', 'Schuur']) w.eval("actieAfvinken(acties.find((a) => a.naam === '" + nm + "' && a.open))");
+    await slaap(1700); await rust(2000);
+    w.eval("doen.dicht.delete('gedaan'); tekenDoen()"); await slaap(20);
+    const bellen = () => d.querySelector('#gedaan .actierij[data-id="' + w.eval("acties.find((a) => a.naam === 'Bellen').id") + '"]');
+    w.veegActies(bellen()).links(); await slaap(30);
+    const kn = d.getElementById('eenNaarArchief');
+    controle('leesvenster van een Gedaan-item: een archiefknop voor het kruisje, geen punaise en ster', !!kn && kn.nextElementSibling.classList.contains('kruis') && kn.getAttribute('aria-label') === 'Naar Archief' && !d.querySelector('#keuze .merk-vast'));
+    kn.click(); await slaap(30); await rust(2600);
+    const t = R(od.bestanden['doen.json'].tekst);
+    controle('alleen Bellen naar Archief, Schuur blijft gedaan; melding met Ongedaan maken', /^archief;Bellen;/m.test(t) && !/^archief;Schuur/m.test(t) && /^actie;Schuur;/m.test(t) && !d.getElementById('keuze') && /1 actie naar Archief/.test(d.getElementById('meldingen').textContent), t);
+    w.veegActies(d.querySelector('#gedaan .actierij')).links(); await slaap(30);
+    w.eval('sluitKeuze()'); w.eval("const a = acties.find((x) => x.naam === 'Schuur'); actieHeropenen(a, true)"); await slaap(30); await rust(2000);
+    w.veegActies(d.querySelector('#doenLijst .actierij')).links(); await slaap(30);
+    controle('een open item: geen archiefknop', !d.getElementById('eenNaarArchief'));
+    w.eval('sluitKeuze()'); w.eval("logOpenen('archief')"); await slaap(50);
+    const hs = d.getElementById('archiefScherm'), dagen = () => [...hs.querySelectorAll('.loggroep')].map((g) => g.dataset.dag + ':' + g.querySelectorAll('.logrij').length).join();
+    const voor = dagen();
+    controle('Archief: elke dag een inklapbare kop met pijltje, open', [...hs.querySelectorAll('.loggroep .kopbalk')].every((k) => k.getAttribute('aria-expanded') === 'true' && !!k.querySelector('svg')) && hs.querySelectorAll('.loggroep').length === 3 && !/:0/.test(voor), voor);
+    hs.querySelectorAll('.loggroep .kopbalk')[1].click(); await slaap(30);
+    controle('tik op een dagkop: die dag dicht (aantal blijft), de rest open', /2026-11-01:0/.test(dagen()) && hs.querySelectorAll('.loggroep')[1].querySelector('.tal').textContent === '1' && !/2026-10-01:0/.test(dagen()), dagen());
+    d.getElementById('logZoek').value = 'o'; d.getElementById('logZoek').dispatchEvent(new w.Event('input')); await slaap(30);
+    controle('tijdens zoeken alles open', !/:0/.test(dagen()), dagen());
+    d.getElementById('logZoek').value = ''; d.getElementById('logZoek').dispatchEvent(new w.Event('input')); await slaap(30);
+    w.eval('logSluiten()'); w.eval("logOpenen('archief')"); await slaap(50);
+    controle('opnieuw openen: alles weer open', !/:0/.test(dagen()), dagen());
+    w.close();
+  }
+
+  if (deel('5zAB Gedaan volgt het filter, Archief telt alles; archiveren alleen wat zichtbaar is (1 dec)')) {
+    const n = new Date(), vd = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+    const od = onedrive('actie;Bellen;datum=' + vd + '\nactie;Schuur\nactie;Afval;datum=' + vd + ';herhaal=week\narchief;Oud;tijd=2026-11-01T10:00\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("doen.filter = 'alles'; tekenDoen()");
+    for (const nm of ['Bellen', 'Schuur', 'Afval']) w.eval("actieAfvinken(acties.find((a) => a.naam === '" + nm + "' && a.open))");
+    await slaap(1700); await rust(2000);
+    const afTal = () => (d.querySelector('#gedaan .tal') || {}).textContent;
+    const gdKop = () => [...d.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent));
+    const gdTal = () => gdKop() && gdKop().querySelector('.waarde').textContent;
+    controle('Alles: Gedaan 3, Archief 1 (de oude regel)', afTal() === '3' && gdTal() === '1', afTal() + ' ' + gdTal());
+    w.eval("doen.filter = 'herhaal'; tekenDoen()"); await slaap(20);
+    controle('Herhalend: Gedaan toont de gedane kopie van de herhalende (1); Archief telt alles (1, 2 dec)', afTal() === '1' && gdTal() === '1', afTal() + ' ' + gdTal());
+    d.getElementById('gedaanNaarArchief').click(); await slaap(30); await rust(2600);
+    const t = R(od.bestanden['doen.json'].tekst);
+    controle('archiveren in Herhalend: alleen de kopie van Afval naar Archief; Bellen en Schuur blijven gedaan', (t.match(/^archief;Afval;/gm) || []).length === 1 && !/^archief;(Bellen|Schuur)/m.test(t) && /^actie;Bellen;/m.test(t) && /^actie;Schuur;/m.test(t), t);
+    controle('Herhalend: Archief telt nu 2', gdTal() === '2', gdTal());
+    gdKop().querySelector('button').click(); await slaap(50);
+    const hs = d.getElementById('archiefScherm');
+    controle('Archief opent op Alles, los van het filter van Lijsten (2 dec): beide regels', hs.querySelectorAll('.logrij').length === 2 && !!hs.querySelector('.wdkop .logfilter.aan') && hs.querySelector('.wdkop .logfilter.aan').dataset.filter === 'alles', hs.innerHTML.slice(0, 300));
+    const fl = () => [...hs.querySelectorAll('.wdkop .logtijd .logfilter')], hk = () => hs.querySelector('.wdkop .logherhaal');
+    { const h = hs.querySelector('.loggroep .kopnaam').textContent, v = w.eval("(() => { const t = dagTekst(datumTekst(new Date()), periodeTekst(datumTekst(new Date()), datumTekst(new Date()))).lang; return t[0].toUpperCase() + t.slice(1); })()");
+      controle('groepkop in Archief zoals in Lijsten ("Vandaag 1 dec"), zonder weekdag en ·', !/·/.test(h) && (h === v || /^(Gisteren|Morgen) \d+ [a-z]+$|^[A-Z][a-z] \d+ [a-z]+( '\d\d)?$/.test(h)), h); }
+    controle('vier tijdfilters en de Herhaal-knop rechts in de kop (2 dec), Alles gekozen, Herhaal uit', fl().map((b) => b.dataset.filter + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'alles*,w,m,k'
+      && hs.querySelector('.logtijd').getAttribute('role') === 'radiogroup' && !!hk() && hk().getAttribute('aria-pressed') === 'false' && hs.querySelectorAll('.wdkop .logfilter').length === 5);
+    hk().click(); await slaap(30);
+    controle('Herhaal aan: alleen Afval; Lijsten houdt zijn filter', hs.querySelectorAll('.logrij').length === 1 && hk().getAttribute('aria-pressed') === 'true' && w.eval('doen.filter') === 'herhaal' && d.activeElement === hk());
+    hs.querySelector('.terug').click(); await slaap(30);
+    gdKop().querySelector('button').click(); await slaap(50);
+    controle('opnieuw openen: weer Alles, Herhaal uit', d.querySelector('#archiefScherm .wdkop .logfilter.aan').dataset.filter === 'alles' && d.querySelector('#archiefScherm .logherhaal').getAttribute('aria-pressed') === 'false' && d.getElementById('archiefScherm').querySelectorAll('.logrij').length === 2);
+    d.querySelector('#archiefScherm .terug').click(); await slaap(30);
+    w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    w.eval("doen.filter = 'ooit'; tekenDoen()"); await slaap(20);
+    controle('Ooit: Archief telt alles (2)', gdTal() === '2', gdTal());
+    w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    controle('Alles: Gedaan 2, Archief 2', afTal() === '2' && gdTal() === '2', afTal() + ' ' + gdTal());
+    gdKop().querySelector('button').click(); await slaap(50);
+    controle('Archief-scherm bij Alles: beide regels, Alles gekozen', hs.querySelectorAll('.logrij').length === 2 && hs.querySelector('.wdkop .logfilter.aan').dataset.filter === 'alles');
+    hs.querySelector('.terug').click(); await slaap(30);
+    w.close();
+  }
+  if (deel('5zAM Archief: filters op wanneer gearchiveerd, en Herhaal (2 dec)')) {
+    const dg = (n) => { const x = new Date(); x.setDate(x.getDate() - n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    const od = onedrive('archief;Vandaag;tijd=' + dg(0) + 'T09:00;volledig=1\narchief;Week;tijd=' + dg(7) + 'T09:00;volledig=1;herhaal=week\narchief;Acht;tijd=' + dg(8) + 'T09:00;volledig=1\narchief;Veertig;tijd=' + dg(40) + 'T09:00;volledig=1;herhaal=maand\narchief;Oud;tijd=' + dg(120) + 'T09:00\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(20);
+    const kop = [...d.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent));
+    controle('Archief in Lijsten telt alles, ook bij Nu', !!kop && kop.querySelector('.waarde').textContent === '5', kop && kop.textContent);
+    kop.querySelector('button').click(); await slaap(50);
+    const hs = d.getElementById('archiefScherm'), nm = () => [...hs.querySelectorAll('.logrij .nm')].map((x) => x.textContent).join(',');
+    const kies = async (f) => { hs.querySelector('.logtijd .logfilter[data-filter="' + f + '"]').click(); await slaap(30); };
+    controle('Alles: vijf regels', nm() === 'Vandaag,Week,Acht,Veertig,Oud', nm());
+    await kies('w');
+    controle('Afgelopen week: t/m dezelfde dag vorige week', nm() === 'Vandaag,Week' && d.activeElement === hs.querySelector('.logtijd .aan'), nm());
+    await kies('m');
+    controle('Afgelopen maand: zonder 40 dagen terug', nm() === 'Vandaag,Week,Acht', nm());
+    await kies('k');
+    controle('Afgelopen 3 maanden: zonder 120 dagen terug', nm() === 'Vandaag,Week,Acht,Veertig', nm());
+    hs.querySelector('.logherhaal').click(); await slaap(30);
+    controle('3 maanden + Herhaal: alleen de herhalende', nm() === 'Week,Veertig', nm());
+    await kies('w');
+    controle('week + Herhaal', nm() === 'Week' && hs.querySelector('.logherhaal').getAttribute('aria-pressed') === 'true', nm());
+    controle('een tijdfilter verandert Lijsten niet', w.eval('doen.filter') === 'nu');
+    hs.querySelector('.terug').click(); await slaap(30);
+    kop.isConnected ? kop.querySelector('button').click() : [...d.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent)).querySelector('button').click(); await slaap(50);
+    controle('opnieuw openen: Alles, Herhaal uit', hs.querySelector('.logtijd .aan').dataset.filter === 'alles' && hs.querySelector('.logherhaal').getAttribute('aria-pressed') === 'false' && nm().split(',').length === 5, nm());
+    await kies('w'); hs.querySelector('.logherhaal').click(); await slaap(30);
+    d.getElementById('logZoek').value = 'vee'; w.eval('tekenLog()'); await slaap(20);
+    controle('zoeken binnen het filter: niets gevonden', /Niets gevonden/.test(hs.querySelector('.loglijst').textContent));
+    await kies('alles');
+    controle('zoeken + Alles + Herhaal: Veertig', nm() === 'Veertig', nm());
+    const g = (s) => w.eval("archiefGrens('" + s.split('|')[0] + "', new Date(" + s.split('|')[1] + "))");
+    controle('grens: 31 mrt een maand terug = 29 feb (schrikkeljaar), 31 mei 3 maanden = 28 feb, 3 jan week = 27 dec',
+      g('m|2028, 2, 31') === '2028-02-29' && g('k|2027, 4, 31') === '2027-02-28' && g('w|2027, 0, 3') === '2026-12-27' && g('m|2027, 0, 15') === '2026-12-15' && g('alles|2027, 0, 15') === '', [g('m|2028, 2, 31'), g('k|2027, 4, 31'), g('w|2027, 0, 3')].join());
+    w.close();
+  }
+  if (deel('5zAN Archief bijhouden: Uit in de lijst, geen schakelaar (2 dec)')) {
+    const od = onedrive('archief;Een;tijd=2026-11-01T10:00\narchief;Twee;tijd=2026-11-02T10:00\narchief;Drie;tijd=2026-11-03T10:00\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    const veld = () => d.querySelector('#archiefBewaren span').textContent;
+    const open = async () => { d.getElementById('archiefBewaren').click(); await slaap(20); return [...d.querySelectorAll('#keuze .optie')]; };
+    const lijst = (o) => o.map((b) => b.textContent + (b.getAttribute('aria-current') === 'true' ? '*' : '') + (b.disabled ? '-' : '')).join();
+    let o = await open();
+    controle('venster: Uit en de aantallen in één lijst, geen schakelaar', lijst(o) === 'Uit,50 regels,100 regels,250 regels,500 regels*' && !d.querySelector('#keuze .schakel') && veld() === '500', lijst(o) + ' ' + veld());
+    o[1].click(); await slaap(50);
+    controle('50 kiezen (meer dan er zijn): meteen, zonder vraag', !d.getElementById('keuze') && veld() === '50' && w.eval('archiefBewaren(model)') === 50, veld());
+    o = await open(); o[0].click(); await slaap(30);
+    const k = d.getElementById('keuze');
+    controle('Uit kiezen met regels: eerst de vraag', !!k && /Alle 3 regels uit Archief verwijderen\?/.test(k.textContent), k && k.textContent);
+    [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(50); await rust(2600);
+    controle('Uit: veld "Uit", Archief leeg', veld() === 'Uit' && w.eval('archiefBewaren(model)') === 0 && w.eval('hm().archief.size') === 0, veld());
+    o = await open();
+    controle('bij Uit: Uit gekozen, de aantallen gewoon te kiezen', lijst(o) === 'Uit*,50 regels,100 regels,250 regels,500 regels', lijst(o));
+    o[4].click(); await slaap(50);
+    controle('weer aan: 500', veld() === '500' && w.eval('archiefBewaren(model)') === 500, veld());
+    w.close();
+  }
+  if (deel('5zAX Archief: datumregel en notitie op één regel (2 dec)')) {
+    const v0 = new Date(); const vandaagT = v0.getFullYear() + '-' + String(v0.getMonth() + 1).padStart(2, '0') + '-' + String(v0.getDate()).padStart(2, '0');
+    const od = onedrive('actie;Kast;datum=' + vandaagT + ';notitie=Eerste regel #zolder https://voorbeeld.nl/x;klaar=' + new Date().toISOString().slice(0, 16) + '\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("gedaanNaarArchief(acties.filter((a) => !a.open)); logOpenen('archief')"); await slaap(60);
+    const rij = (n) => [...d.querySelectorAll('#archiefScherm .logrij')].find((r) => r.querySelector('.nm').textContent === n);
+    const k = rij('Kast'), l = rij('Los');
+    const wa = k && k.querySelector('.wanneer');
+    controle('datumregel: de periode van toen, zonder "vandaag", grijs icoon', !!wa && !/vandaag|nu /.test(wa.textContent) && /\d/.test(wa.textContent) && wa.querySelector('svg').getAttribute('stroke') === '#5A6472', wa && wa.textContent);
+    controle('volgorde: naam, datum, notitie; van de notitie alleen de tekst (geen tags, geen link)', !!k && k.children[1] === wa && k.children[2].classList.contains('notitie') && w.getComputedStyle(k.querySelector('.notitie .ntekst')).display !== 'none' && [...k.querySelector('.notitie').children].filter((x) => !x.classList.contains('ntekst')).every((x) => w.getComputedStyle(x).display === 'none'));
+    controle('zonder datum en notitie: alleen de naam', !!l && l.children.length === 1 && !l.classList.contains('metnotitie'));
+    w.close();
+  }
+  if (deel('5zB0 een gedane notitie bewerken blijft gedaan (review 2 dec)')) {
+    const k = new Date().toISOString().slice(0, 16);
+    const od = onedrive('actie;Recept;soort=notitie;notitie=pasta;klaar=' + k + '\nactie;Lijstje;soort=notitie;klaar=' + k + '\nactie;Lijstje;soort=notitie\nactie;Oud af;klaar=' + k + '\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    const rec = (n) => w.eval("JSON.stringify([...model.items.values()].filter((r) => r.naam === '" + n + "').map((r) => [r.soort || '', r.klaar ? 'af' : 'open', r.notitie || '']))");
+    const id = (n, af) => w.eval("[...model.items.values()].find((r) => r.naam === '" + n + "' && !!r.klaar === " + af + ").id");
+    w.eval("actieOpenen('" + id('Recept', true) + "')"); await slaap(40);
+    const nt = d.getElementById('actieNotitie'); nt.value = 'pasta met saus'; nt.dispatchEvent(new w.Event('input')); await slaap(20);
+    d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('gedane notitie bewerkt en opgeslagen: blijft gedaan, de wijziging staat erin', rec('Recept') === '[["notitie","af","pasta met saus"]]', rec('Recept'));
+    w.eval("actieOpenen('" + id('Recept', true) + "')"); await slaap(40);
+    const nm2 = d.getElementById('actieNaam'); nm2.value = 'Lijstje'; nm2.dispatchEvent(new w.Event('input')); await slaap(20);
+    d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('gedane notitie hernoemd naar de naam van een open notitie: mag, zoals bij een gedane actie (geen "naam bezet")', d.getElementById('actieScherm').hidden && (rec('Lijstje').match(/"af"/g) || []).length === 2, rec('Lijstje'));
+    w.eval("actieOpenen('" + id('Oud af', true) + "')"); await slaap(40);
+    d.querySelector('#actieSoort [data-soort="notitie"], #soortNotitie') && d.querySelector('#actieSoort [data-soort="notitie"], #soortNotitie').click(); await slaap(20);
+    w.eval("bd.soort = 'notitie'"); d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('een gedane actie omgezet naar notitie: wel weer open', rec('Oud af') === '[["notitie","open",""]]', rec('Oud af'));
+    w.close();
+  }
+  if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {
+    const od = onedrive('actie;Kast;klaar=2026-10-01T10:00;notitie=Zolder\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    controle('instelling heet Gedaan naar Archief na', d.getElementById('gedaanLabel').textContent === 'Gedaan naar Archief na');
+    d.getElementById('gedaanBewaren').click(); await slaap(20);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /1 maand/.test(b.textContent)).click(); await slaap(30);
+    const k = d.getElementById('keuze');
+    controle('korter: vraagt "naar Archief?" met knop Naar Archief (niet rood)', !!k && /1 gedane actie naar Archief\?/.test(k.textContent) && !!k.querySelector('.knop:not(.rood)') && [...k.querySelectorAll('.knop')].some((b) => b.textContent === 'Naar Archief' && !b.classList.contains('rood')), k && k.textContent);
+    [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Naar Archief').click(); await slaap(50); await rust(2600);
+    const t = R(od.bestanden['doen.json'].tekst);
+    controle('daarna: Kast in Archief met notitie, de actie weg; Los blijft', /^archief;Kast;.*notitie=Zolder/m.test(t) && !/^actie;Kast/m.test(t) && /^actie;Los/m.test(t), t);
+    d.getElementById('tab-doen').click(); await slaap(30);
+    [...d.querySelectorAll('#doenLijst .naaraankopen')].find((x) => /Archief/.test(x.textContent)).querySelector('button').click(); await slaap(50);
+    const rij = d.querySelector('#archiefScherm .logrij');
+    controle('Archief: de notitie als tweede regel', !!rij && rij.classList.contains('metnotitie') && /Zolder/.test(rij.textContent), rij && rij.outerHTML.slice(0, 200));
+    w.close();
+  }
+};
