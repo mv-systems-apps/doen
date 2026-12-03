@@ -240,7 +240,7 @@ module.exports = async () => {
     const wa = k && k.querySelector('.wanneer');
     controle('datumregel: de periode van toen, zonder "vandaag", grijs icoon', !!wa && !/vandaag|nu /.test(wa.textContent) && /\d/.test(wa.textContent) && wa.querySelector('svg').getAttribute('stroke') === '#5A6472', wa && wa.textContent);
     controle('volgorde: naam, datum, notitie; van de notitie alleen de tekst (geen tags, geen link)', !!k && k.children[1] === wa && k.children[2].classList.contains('notitie') && w.getComputedStyle(k.querySelector('.notitie .ntekst')).display !== 'none' && [...k.querySelector('.notitie').children].filter((x) => !x.classList.contains('ntekst')).every((x) => w.getComputedStyle(x).display === 'none'));
-    controle('zonder datum en notitie: alleen de naam', !!l && l.children.length === 1 && !l.classList.contains('metnotitie'));
+    controle('zonder datum en notitie: alleen de naam (plus de tekst voor de schermlezer)', !!l && [...l.children].filter((c) => !c.classList.contains('vh')).length === 1 && !l.classList.contains('metnotitie'));
     w.close();
   }
   if (deel('5zB0 een gedane notitie bewerken blijft gedaan (review 2 dec)')) {

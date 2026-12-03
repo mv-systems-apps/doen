@@ -47,7 +47,7 @@ jobs:
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node doen-dom.cjs
 
   browser:
-    name: opmaak, service worker en prestaties (Chromium)
+    name: opmaak, service worker, prestaties en toegankelijkheid (Chromium)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -55,13 +55,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: testgereedschap
         run: |
           pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
+          npm install --no-save --prefix ../testenv axe-core@4
       - name: opmaak
         run: python test-opmaak.py
       - name: service worker
         run: for f in test-sw-*.py; do echo "== $f"; python "$f" || exit 1; done
       - name: prestaties (2000 acties, 4x tragere processor)
         run: python test-prestaties.py
+      - name: toegankelijkheid (axe, WCAG 2.1 A en AA)
+        run: AXE="$(cd ../testenv/node_modules/axe-core && pwd)/axe.min.js" python test-toegankelijk.py

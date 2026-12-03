@@ -175,7 +175,7 @@ M = [
  ("Lijst?: lijst die niet bestaat telt als lijst", "!(r.lijst && m.lijsten.has(r.lijst))) los.push(r);", "!r.lijst) los.push(r);"),
  ("laptop: niet onthouden", "laptop: { lees: (v) => { laptop = v === '1'; }", "laptop: { lees: (v) => { laptop = false; }"),
  ("kop: elders naar Mappen", "toonScherm($('scherm-doen').hidden ? 'doen' : 'mappen')", "toonScherm('mappen')"),
- ("kop: pijltje alleen op Lijsten", "  k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');", "  k.querySelector('svg:not(.appic)').style.display = opLijsten ? '' : 'none'; k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');"),
+ ('kop: pijltje alleen op Lijsten', "  k.setAttribute('aria-label', $('kopNaam').textContent + (opLijsten ? ', map kiezen' : ', naar Lijsten'));", "  k.querySelector('svg:not(.appic)').style.display = opLijsten ? '' : 'none'; k.setAttribute('aria-label', $('kopNaam').textContent + (opLijsten ? ', map kiezen' : ', naar Lijsten'));"),
  ("laptop: niet toegepast bij starten", "    laptopToepassen();\n    openMetToepassen();", "    openMetToepassen();"),
  ("Gedaan: terugzetten houdt Archief", "else actieHeropenen(a, true); }", "else actieHeropenen(a); }"),
  ("lijstveld zonder icoon", "  $('actieLijst').querySelector('.lijstplek').innerHTML = l ?", "  if (0) $('actieLijst').querySelector('.lijstplek').innerHTML = l ?"),
@@ -212,7 +212,7 @@ M = [
  ("overig: lijst niet onderaan", "function lijstOverige(m) { return lijstGewoon(m).concat(lijstOpzij(m)); }", "function lijstOverige(m) { return lijstOpzij(m).concat(lijstGewoon(m)); }"),
  ("overig: m:overig niet omgekeerd", "  if (s === 'm:overig') return true;\n", ""),
  ("filters: icoon 22", "b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 20) + '<span class=\"n\">'", "b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 22) + '<span class=\"n\">'"),
- ('filters: zonder tint', 'b.style.background = aan ? DOEN_KLEUR[k] : DOEN_TINT[k]; // 2 dec: ook klein de tint', "b.style.background = aan ? DOEN_KLEUR[k] : 'transparent'; // 2 dec: ook klein de tint"),
+ ('filters: zonder tint', 'b.style.background = aan ? DOEN_KLEUR[k] : DOEN_TINT[k]; // ook klein de tint', "b.style.background = aan ? DOEN_KLEUR[k] : 'transparent';"),
  ("mappaneel: titel weer tekst", "  titelIc();\n  const ster = document.createElement('button');", "  const ster = document.createElement('button');"),
  ("lijstpaneel: titel weer tekst", "  k.querySelector('.kop h3').innerHTML = '<span class=\"paneelic\" aria-hidden=\"true\">' + lijstIcoon(", "  if (0) k.querySelector('.kop h3').innerHTML = '<span class=\"paneelic\" aria-hidden=\"true\">' + lijstIcoon("),
  ("archiveren: melding zegt verwijderd", "(archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')", "' verwijderd.'"),
@@ -352,13 +352,13 @@ M = [
  ('archief: geen datumregel', "    if (x.datum) { r.classList.add('metnotitie'); r.appendChild(archiefDatumRegel(x, vandaag)); }\n", ''),
  ('archief: datum met vandaag', "  if (t === 'vandaag' || t === 'morgen') { const d = dagVan(x.datum);", '  if (false) { const d = dagVan(x.datum);'),
  ('archief: tags en link zichtbaar', '  .logrij .notitie>:not(.ntekst){display:none}', '  .logrij .notitie>:not(.ntekst){}'),
- ('merk: niet achter de mapnaam', "blokMerk(h, favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : ''); } // achter de naam (2 dec)", '} // achter de naam (2 dec)'),
- ('merk: niet achter de lijstnaam', "blokMerk(h, favNr(l) ? 'fav' : l.prio === 'laag' ? 'laag' : ''); } // achter de naam (2 dec)", '} // achter de naam (2 dec)'),
+ ('merk: niet achter de mapnaam', "blokMerk(h, favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : ''); }", '}'),
+ ('merk: niet achter de lijstnaam', "blokMerk(h, favNr(l) ? 'fav' : l.prio === 'laag' ? 'laag' : ''); }", '}'),
  ('klapknop: Overig klapt niet mee open', "const openStand = (s) => s === 'gedaan';", "const openStand = (s) => s === 'gedaan' || omgekeerd(s);"),
  ('gedane notitie: opslaan wist klaar', '  if (omgezet && notitie && huidig && huidig.klaar) h.push(', '  if (notitie && huidig && huidig.klaar) h.push('),
  ('gedane notitie: naam bezet', '  const blijftAf = !!(o.klaar && !o.herhaal && bd.soort === soortVan(o));', "  const blijftAf = !!(o.klaar && !o.herhaal && bd.soort === 'actie');"),
  ('langslopen: niet opnieuw voor de notities', "  if (sync.omzetten === null) sync.omzetten = (await kvGet('formaatNagekeken')) !== NAGEKEKEN;", "  if (sync.omzetten === null) sync.omzetten = (await kvGet('formaatNagekeken')) !== FORMAAT;"),
- ('lijstlabel: blijft bij / en @', '  /* Het label van de gekozen lijst vóór de vroege uitgangen hieronder (/, @, Laden…): anders blijft het staan (review 2 dec). */\n  lijstKeusInvoer();\n', ''),
+ ('lijstlabel: blijft bij / en @', '  lijstKeusInvoer();\n', ''),
  ('alles klappen: ook met alleen Gedaan', "sleutels.some((x) => x !== 'gedaan') ? kopKnoppen(sleutels)", 'sleutels.length ? kopKnoppen(sleutels)'),
  ('lijstkeus: toetsenbord niet naar de balk', "    if (lijstKeus && !(Date.now() - (+kies.dataset.aangeraakt || 0) < 1500)) $('doenTekst').focus();\n", ''),
  ('review: Map?-teller telt gedane notities', 'filter((r) => !isGedaan(r)).length; // gedane notities tellen niet', "filter((r) => r.soort === 'notitie' || !r.klaar || r.herhaal).length; // gedane notities tellen niet"),
@@ -419,12 +419,15 @@ M = [
     ('mapregel: pijltje geen knop', '\'<button class="nm" type="button"></button><button class="naar" type="button">\' + PIJL_RECHTS + \'</button>\'', '\'<button class="nm" type="button"></button><span class="naar" aria-hidden="true">\' + PIJL_RECHTS + \'</span>\''),
     ('lijst: notitie niet bewaard', "for (const veld of ['naam', 'notitie', 'link']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'", "for (const veld of ['naam']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'"),
     ('lijstscherm: geen notitie onder de kop', "if (l.notitie || ll) { const n = document.createElement('div'); n.className = 'kopnotitie';", "if (false) { const n = document.createElement('div'); n.className = 'kopnotitie';"),
-    ('mapscherm: geen linkteken bij een lijst', "        if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(l.link))); // 3 dec: zoals bij een map\n", ''),
+    ('mapscherm: geen linkteken bij een lijst', "        if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(l.link))); // zoals bij een map\n", ''),
     ('lijsten-tab: geen linkteken in de kop', 'if (lj && veiligeLink(lj.link)) nm.appendChild(heeftLink(veiligeLink(lj.link)));', ''),
-    ('lijst zoeken: notitie niet', " || zoekVorm(l.notitie || '').indexOf(z) !== -1); // ook de notitie (3 dec)", ');'),
+    ('lijst zoeken: notitie niet', " || zoekVorm(l.notitie || '').indexOf(z) !== -1);", ');'),
+    ('kop: naam niet in het label', "k.setAttribute('aria-label', $('kopNaam').textContent + (opLijsten ? ', map kiezen' : ', naar Lijsten'));", "k.setAttribute('aria-label', opLijsten ? 'Map kiezen' : 'Naar Lijsten');"),
+    ('fouten: niet gelogd', "  logboek(['Onverwachte fout: ' + String(tekst || 'onbekend').slice(0, 200)]).catch(() => {});", ''),
+    ('fouten: geen grens', '  if (foutenGelogd >= 5) return;\n', ''),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

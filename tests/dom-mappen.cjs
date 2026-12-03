@@ -64,7 +64,7 @@ module.exports = async () => {
     controle('terug: weer Mappen', d.getElementById('mapScherm').hidden && !d.getElementById('scherm-mappen').hidden);
     const cw = JSON.parse(od.bestanden['doen.json'].tekst).mappen[werk];
     controle('opslaan: naam en kleur in doen.json; de kop in de kleur van de map', !d.getElementById('keuze') && cw.naam === 'Werk BV' && cw.kleur === 'kobalt' && d.getElementById('kopNaam').textContent === 'Doen', JSON.stringify(cw));
-    { const kop = () => [d.getElementById('kopNaam').textContent, !d.querySelector('#kopMap svg:not(.appic)') && !!d.querySelector('#kopMap .appic'), d.getElementById('kopMap').getAttribute('aria-label') === 'Naar Lijsten', w.document.documentElement.style.getPropertyValue('--kop') + (d.querySelector('meta[name="theme-color"]').getAttribute('content') === w.document.documentElement.style.getPropertyValue('--kop') ? '' : ' statusbalk anders')].join('|');
+    { const kop = () => [d.getElementById('kopNaam').textContent, !d.querySelector('#kopMap svg:not(.appic)') && !!d.querySelector('#kopMap .appic'), /, naar Lijsten$/.test(d.getElementById('kopMap').getAttribute('aria-label')), w.document.documentElement.style.getPropertyValue('--kop') + (d.querySelector('meta[name="theme-color"]').getAttribute('content') === w.document.documentElement.style.getPropertyValue('--kop') ? '' : ' statusbalk anders')].join('|');
       const inMappen = kop();
       d.getElementById('tab-instellingen').click(); await slaap(30); const inInst = kop();
       d.getElementById('kopMap').click(); await slaap(30); const naarStart = !d.getElementById('scherm-doen').hidden && w.eval('gekozen') === werk;

@@ -1,0 +1,70 @@
+"""Toegankelijkheid in een echte browser (axe-core, alleen testgereedschap; komt nooit in de app): de belangrijkste
+schermen op de regels van WCAG 2.1 A en AA (labels, contrast, rollen, namen van knoppen). Een overtreding = FOUT.
+  python3 test-toegankelijk.py   (AXE=<pad naar axe.min.js>; standaard uit NODE_PATH of /tmp/testenv)
+  APP=<map> python3 test-toegankelijk.py
+"""
+import asyncio, http.server, threading, functools, os, sys, glob
+from playwright.async_api import async_playwright
+
+MAP = os.environ.get('APP') or os.path.dirname(os.path.abspath(__file__))
+AXE = os.environ.get('AXE') or next((p for p in [os.path.join(d, 'axe-core', 'axe.min.js') for d in (os.environ.get('NODE_PATH') or '').split(os.pathsep) if d] + ['/tmp/testenv/node_modules/axe-core/axe.min.js'] if os.path.exists(p)), None)
+if not AXE: sys.exit('axe-core niet gevonden (npm i axe-core; AXE=<pad naar axe.min.js>)')
+
+H = type('S', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None})
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=MAP))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASIS = f'http://127.0.0.1:{srv.server_address[1]}/'
+
+# Verzonnen gegevens: twee mappen, lijsten, acties met notitie en link, een notitie, iets in Gedaan en Archief.
+DATA = r"""async () => { gekoppeld = true; await kvSet('auth', { refresh: 'x', aangemeldOp: Date.now() });
+  const v = datumTekst(new Date()), wk = weekVan(v);
+  handelen([{ actie: 'nieuw', soort: 'map', id: 'c0001', velden: { naam: 'Huis', kleur: 'groen', fav: '1', link: 'https://example.org/huis' } }, { actie: 'nieuw', soort: 'map', id: 'c0002', velden: { naam: 'Vereniging', kleur: 'kobalt' } }]);
+  for (const id of ['c0001', 'c0002']) { const m = leegModel(); m.map = { naam: id }; modellen.set(id, m); kopieen.set(id, { formaat: FORMAAT, tekst: '{}', eTag: '' }); }
+  gekozen = 'c0001';
+  handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l0001', velden: { naam: 'Tuin', fav: '1', notitie: 'Bonnetjes in de la', link: 'https://example.org/tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l0002', velden: { naam: 'Boodschappen' } },
+    { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Gras maaien', lijst: 'l0001', datum: v } }, { actie: 'nieuw', soort: 'item', id: 'i0002', velden: { naam: 'Heg knippen', lijst: 'l0001', datum: wk, herhaal: 'week', notitie: 'Schaar uit de schuur', link: 'https://example.org/heg', prio: 'hoog' } },
+    { actie: 'nieuw', soort: 'item', id: 'i0003', velden: { naam: 'Melk', lijst: 'l0002', vast: '1' } }, { actie: 'nieuw', soort: 'item', id: 'i0004', velden: { naam: 'Recept', soort: 'notitie', notitie: 'Pasta' } },
+    { actie: 'nieuw', soort: 'item', id: 'i0005', velden: { naam: 'Lamp vervangen', klaar: v + 'T09:00' } }, { actie: 'nieuw', soort: 'item', id: 'i0006', velden: { naam: 'Band plakken', klaar: v + 'T08:00', notitie: 'Ventiel' } }], 'c0001'));
+  afgeleid(); gedaanNaarArchief(acties.filter((a) => a.id === 'i0006')); doen.filter = 'alles'; doen.dicht.delete('gedaan'); toonScherm('doen'); tekenDoen(); }"""
+
+# Scherm openen, dan axe. Elk scherm: (naam, script dat het opent).
+SCHERMEN = [
+    ('Lijsten', "() => { sluitKeuze(); toonScherm('doen'); tekenDoen(); }"),
+    ('Mappen', "() => { toonScherm('mappen'); tekenMappen(); }"),
+    ('mapscherm', "() => { toonScherm('mappen'); mapOpenen('c0001'); }"),
+    ('lijstscherm', "() => { lijstOpenen('l0001'); }"),
+    ('lijst bewerken', "() => { lijstBewerken('l0001', 'c0001'); }"),
+    ('map bewerken', "() => { sluitKeuze(); mapSluiten && mapSluiten(); mapBewerken('c0001'); }"),
+    ('leesvenster', "() => { sluitKeuze(); toonScherm('doen'); tekenDoen(); actieLezen(zoekItem('i0002')); }"),
+    ('bewerkscherm', "() => { sluitKeuze(); actieOpenen('i0002'); }"),
+    ('Archief', "() => { actieDicht(); logOpenen('archief'); }"),
+    ('Archief-venster', "() => { document.querySelector('#archiefScherm .logrij').click(); }"),
+    ('Instellingen', "() => { sluitKeuze(); logSluiten(); toonScherm('instellingen'); }"),
+]
+
+AXE_RUN = """async () => { const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'],
+    rules: { 'meta-viewport': { enabled: false } } }); // inzoomen staat bewust standaard uit (instelling Inzoomen, 3 dec)
+  return r.violations.map((v) => v.id + ' (' + v.impact + '): ' + v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')); }"""
+
+async def main():
+    fouten = []
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        ctx = await b.new_context(viewport={'width': 390, 'height': 760}, bypass_csp=True)  # axe als los script erbij
+        pg = await ctx.new_page()
+        pagefout = []
+        pg.on('pageerror', lambda e: pagefout.append(str(e)))
+        await pg.goto(BASIS + 'doen.html'); await pg.wait_for_timeout(800)
+        await pg.evaluate(DATA); await pg.wait_for_timeout(300)
+        await pg.add_script_tag(path=AXE)
+        for naam, js in SCHERMEN:
+            await pg.evaluate(js); await pg.wait_for_timeout(250)
+            v = await pg.evaluate(AXE_RUN)
+            print(f"  {'ok  ' if not v else 'FOUT'} {naam}" + ('' if not v else ' — ' + '; '.join(v)))
+            if v: fouten.append(naam)
+        if pagefout: print('  FOUT pagina: ' + '; '.join(pagefout)); fouten.append('pagina')
+        await b.close()
+    print('\n' + ('GEEN FOUTEN' if not fouten else f'{len(fouten)} FOUT(EN): ' + ', '.join(fouten)))
+    sys.exit(1 if fouten else 0)
+
+asyncio.run(main())

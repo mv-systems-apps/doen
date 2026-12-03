@@ -267,4 +267,13 @@ module.exports = async () => {
     controle('lijstscherm: een nieuwe notitie met Bewerken opent het bewerkscherm, de notitie staat al in Tuin', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Snoeien' && w.eval("[...modelVan('" + huis + "').items.values()].some((r) => r.naam === 'Snoeien' && r.lijst === 'l1111' && r.soort === 'notitie')"));
     w.close();
   }
+  if (deel('5zBF onverwachte fouten in het logboek, hooguit vijf (3 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800);
+    for (let i = 1; i <= 7; i++) w.dispatchEvent(new w.ErrorEvent('error', { message: 'Testfout ' + i, lineno: 12 }));
+    await slaap(100);
+    const r = await w.eval("kvGet('logboek').then((x) => (x || []).filter((l) => /Onverwachte fout/.test(l)))");
+    controle('een onverwachte fout komt als regel in het logboek (met het regelnummer), hooguit vijf', r.length === 5 && /Onverwachte fout: Testfout 1 \(regel 12\)/.test(r[0]), JSON.stringify(r));
+    w.close();
+  }
 };
