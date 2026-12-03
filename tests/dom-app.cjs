@@ -278,4 +278,10 @@ module.exports = async () => {
     controle('een onverwachte fout komt als regel in het logboek (met het regelnummer), hooguit vijf', r.length === 5 && /Onverwachte fout: Testfout 1 \(regel 12\)/.test(r[0]), JSON.stringify(r));
     w.close();
   }
+  if (deel('5zBH zoekvelden onderin zijn zoekvelden (buiten automatisch invullen van Chrome) (3 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    controle('Lijsten en Mappen: type search, zonder automatisch aanvullen', ['doenTekst', 'mapTekst'].every((id) => d.getElementById(id).type === 'search' && d.getElementById(id).getAttribute('autocomplete') === 'off'));
+    w.close();
+  }
 };
