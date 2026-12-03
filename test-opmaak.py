@@ -745,6 +745,11 @@ async def main():
           toonScherm('instellingen'); await w(); const dk = [...document.querySelectorAll('.doenkeuze')]; u.push(dk.filter((x) => x.getAttribute('aria-checked') === 'false').every((x) => bg(x) === T) && dk.some((x) => x.getAttribute('aria-checked') === 'true' && bg(x) !== T));
           vlakloos = false; filterloos = false; laptopToepassen(); toonScherm('doen'); return u.join(); }''')
         check('ingedrukte merkknop zonder vlak, volgordeknop en open sorteerknop met vlak, standaardfilter in Instellingen als de filters', r == 'true,true,true,true', r)
+        # Pop-ups licht grijs, zoals het bewerkscherm (4 dec); de rand van hun velden volgt "Velden zonder rand".
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)); const m = mapLijst()[0]; if (!m) return 'geen map'; mapBewerken(m.id); await w();
+          const p = document.querySelector('#keuze .paneel'), v = document.getElementById('mapNaam'), u = [getComputedStyle(p).backgroundColor, getComputedStyle(v).borderTopColor];
+          randloos = true; laptopToepassen(); u.push(getComputedStyle(v).borderTopColor); randloos = false; laptopToepassen(); sluitKeuze(); await w(); return u.join('|'); }''')
+        check('pop-ups grijs; rand van hun velden volgt Velden zonder rand', r == 'rgb(243, 245, 248)|rgb(199, 208, 218)|rgba(0, 0, 0, 0)', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

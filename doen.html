@@ -546,8 +546,8 @@
   body.filterloos .filter:not([aria-pressed="true"]){background:transparent !important}
   body.filterloos .doenkeuze:not([aria-checked="true"]){background:transparent !important} /* Instellingen, Standaardfilter: als de filters */
   body.vlakloos :is(.segment,.dagen) button:not([aria-checked="true"]),body.vlakloos :is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
-  /* Weergave "Velden zonder rand": alleen waar het veld op grijs staat (het bewerkscherm); op wit blijft de rand. */
-  body.randloos #actieScherm{--veldrand:transparent}
+  /* Weergave "Velden zonder rand": alleen waar het veld op grijs staat (bewerkscherm, pop-ups); op wit (Instellingen) blijft de rand. */
+  body.randloos :is(#actieScherm,#keuze .paneel){--veldrand:transparent} /* pop-ups zijn grijs (4 dec), zoals het bewerkscherm */
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
   /* scrollbar-gutter: dezelfde ruimte rechts als de inhoud, zodat een paneel precies boven de inhoud staat. */
@@ -558,7 +558,7 @@
   #keuze .paneeltekst{margin:0;padding:4px 16px 6px;font-size:18px;color:var(--tekst)}
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
-  #keuze .paneel{background:#FFFFFF;max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* zo breed als de inhoud (640 min 2 × 14) */
+  #keuze .paneel{background:var(--achter);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* zo breed als de inhoud (640 min 2 × 14) */
   #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px} /* knoppen bovenaan, ook bij een titel van meer regels */
   #keuze .kop h3{line-height:22px;padding:11px 0} /* de eerste regel midden naast de knoppen (44 px) */
   #keuze .kop h3 .paneelic{display:flex;align-items:center;height:22px} /* een icoon als titel (map, lijst) */
@@ -779,7 +779,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-060</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-061</div>
   </section>
 </main>
 
