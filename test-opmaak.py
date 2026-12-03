@@ -685,6 +685,12 @@ async def main():
           const was = laptop; laptop = false; laptopToepassen(); await w(); const tel = maat(); laptop = true; laptopToepassen(); await w(); const lap = maat();
           laptop = was; laptopToepassen(); await w(); return tel === lap ? 'gelijk' : tel + ' / ' + lap; }''')
         check('laptopmodus: zoekbalk even breed en op dezelfde plek als zonder (3 dec)', r == 'gelijk', r)
+        # Inzoomen aan: knijpen mag ook volgens touch-action (pagina en regels), uit: niet.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
+          const rij = document.querySelector('#doenLijst .actierij'), ta = () => getComputedStyle(document.documentElement).touchAction + '|' + (rij ? getComputedStyle(rij).touchAction : '-');
+          const was = inzoomen; inzoomen = false; laptopToepassen(); await w(); const uit = ta(); inzoomen = true; laptopToepassen(); await w(); const aan = ta();
+          inzoomen = was; laptopToepassen(); return uit + ' / ' + aan; }''')
+        check('inzoomen: uit geen knijpen, aan knijpen op de pagina en op de regels', '/' in r and 'pinch' not in r.split(' / ')[0] and all(x in ('manipulation',) or 'pinch-zoom' in x for x in r.split(' / ')[1].split('|')), r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

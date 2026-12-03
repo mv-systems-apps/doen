@@ -250,6 +250,8 @@ module.exports = async () => {
     const vp = () => d.querySelector('meta[name="viewport"]').getAttribute('content');
     controle('inzoomen standaard uit', d.getElementById('swZoom').getAttribute('aria-checked') === 'false' && /maximum-scale=1/.test(vp()), vp());
     d.getElementById('swZoom').click(); await slaap(30);
+    { const e = new w.WheelEvent('wheel', { ctrlKey: true, cancelable: true }); w.dispatchEvent(e);
+      controle('inzoomen aan: ctrl+wiel en knijpen op het touchpad worden niet tegengehouden', !e.defaultPrevented && d.documentElement.classList.contains('zoom')); }
     controle('inzoomen aan: geen maximum meer, bewaard per apparaat', d.getElementById('swZoom').getAttribute('aria-checked') === 'true' && !/maximum-scale/.test(vp()) && w.eval('inzoomen') === true, vp());
     d.getElementById('nieuwItem').click(); await slaap(30);
     [...d.querySelectorAll('#keuze .optie')].find((b) => /Bewerken/.test(b.textContent)).click(); await slaap(30);

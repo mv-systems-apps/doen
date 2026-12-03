@@ -435,6 +435,8 @@ M = [
     ('filter lang: geen sortering', 'if (filter) sorteringWisselen(); else allesKlappenVanaf(kop);', 'allesKlappenVanaf(kop);'),
     ('Huidig: niet lang indrukbaar', "  const kop = filter || e.target.closest(KLAPKOP + ', .kopbalk, .naaraankopen > button');", '  const kop = filter || e.target.closest(KLAPKOP);'),
     ('lang indrukken ook in Instellingen', "if (!kop || kop.closest('#scherm-instellingen, #keuze') ||", 'if (!kop ||'),
+    ('inzoomen: touchpad blijft geblokkeerd', 'if (e.ctrlKey && !inzoomen) e.preventDefault();', 'if (e.ctrlKey) e.preventDefault();'),
+    ('inzoomen: geen zoom-klasse', "  document.documentElement.classList.toggle('zoom', inzoomen);\n", ''),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG'

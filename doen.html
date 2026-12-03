@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-i5DiQAgZtkl6VwUKzqBmlO6PieOlrzsq98iEybIdwBo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hsVc6CD1m4Oc1+mFImDwxCOenGoYdGsgG39DvWQNOHs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -19,7 +19,7 @@
   /* Een eigen display (flex) mag hidden niet overstemmen. */
   [hidden]{display:none!important}
   html,body{height:100%}
-  /* Geen knijpzoom (telefoon, touchpad): dat vergroot alleen het zichtbare deel, waardoor rand en tabbalk
+  /* Geen knijpzoom (telefoon, touchpad), tenzij Inzoomen aan staat (html.zoom, verderop): dat vergroot alleen het zichtbare deel, waardoor rand en tabbalk
      buiten beeld vallen. Ctrl+ / Ctrl− (de hele pagina) blijft werken; Ctrl+muiswiel niet (de browser
      geeft dat hetzelfde door als knijpen op het touchpad). */
   html{touch-action:pan-x pan-y}
@@ -593,6 +593,9 @@
   /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen in het accent met een vinkje, links-vegen lichtgrijsblauw met het notitie-icoon
      (zonder notitie grijs), in Archief en Aankopen rood met de prullenbak. */
   .item,.actierij,.logrij{touch-action:pan-y}
+  /* Inzoomen aan: knijpen mag (touch-action blokkeerde het, los van de viewport). */
+  html.zoom{touch-action:pan-x pan-y pinch-zoom}
+  html.zoom .item,html.zoom .actierij,html.zoom .logrij{touch-action:pan-y pinch-zoom}
   .vegen{position:relative;overflow:hidden}
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
   .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:#FFFFFF}
@@ -755,7 +758,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-051</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-052</div>
   </section>
 </main>
 
@@ -2407,7 +2410,7 @@ function meldingWeg(id) {
 }
 
 /* Knijpzoom op het touchpad komt binnen als wiel + Ctrl (Chromium) of als gesture (Safari): tegenhouden. */
-window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+window.addEventListener('wheel', (e) => { if (e.ctrlKey && !inzoomen) e.preventDefault(); }, { passive: false }); // Inzoomen aan: ook knijpen op het touchpad
 for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault());
 
 /* ---------- terugknop ---------- */
@@ -7991,6 +7994,7 @@ function laptopToepassen() {
   $('swCompact').setAttribute('aria-checked', String(compact));
   /* Inzoomen: met twee vingers, als je dat wilt; standaard uit (iOS laat het altijd toe). */
   $('swZoom').setAttribute('aria-checked', String(inzoomen));
+  document.documentElement.classList.toggle('zoom', inzoomen);
   const vp = document.querySelector('meta[name="viewport"]'), inhoud = 'width=device-width, initial-scale=1' + (inzoomen ? '' : ', maximum-scale=1') + ', viewport-fit=cover, interactive-widget=resizes-content';
   if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);
 }
