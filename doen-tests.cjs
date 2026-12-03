@@ -974,5 +974,13 @@ controle('rondjes: krimpen nooit (flex-shrink:0)', () => /\.rondsvg\{flex-shrink
 controle('tabbalk: alleen weg als het toetsenbord echt open is (niet op focus alleen)', () =>
   /visualViewport/.test(scripts) && !/addEventListener\('focus', \(\) => document\.body\.classList\.add\('typen'\)\)/.test(scripts) || 'tabbalk verdwijnt al bij focus');
 
+/* De mutaties grijpen nog aan (3 dec): de snelle controle hoort bij de gewone run, niet pas bij de lange mutatieloop.
+   Niet tijdens een mutatierun (APP gezet): daar ontbreekt de gemuteerde tekst juist, en dan zou deze controle een
+   mutatie vangen die de tests zelf missen. */
+if (!process.env.APP) controle('mutaties grijpen nog aan (elk precies één keer in doen.html)', () => {
+  const r = require('child_process').spawnSync('python3', [path.join(__dirname, 'mutaties-controle.py')], { encoding: 'utf8' });
+  return r.status === 0 || (r.stdout || r.stderr || 'python3 ontbreekt').trim().split('\n').filter((l) => !/: \d+ mutaties$/.test(l)).join('; ');
+});
+
 console.log((fout ? 'FOUT' : 'OK') + ': ' + goed + ' goed, ' + fout + ' fout  (' + path.basename(path.dirname(APP)) + '/' + path.basename(APP) + ')');
 process.exit(fout ? 1 : 0);

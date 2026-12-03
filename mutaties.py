@@ -68,7 +68,8 @@ MUTATIES = [
   ("herhaaltekst: onthouden dag genegeerd", "const x = dagVan(d), dag = maanddag || x.getDate();", "const x = dagVan(d), dag = x.getDate();"),
   ("bewaren 6 maanden telt als een jaar", "'6m': 183,", "'6m': 365,"),
   ("Archief niet begrensd", "logBeperken(model.archief, archiefBewaren(model))", "0"),
-  ("kapot record niet teruggeschreven", "    for (const x of kapot) regels.push(", "    for (const x of []) regels.push("),
+  ("kapot record niet teruggeschreven", "    for (const x of kapot) regels.push(' ' + JSON.stringify(x.id) + ': '", "    for (const x of []) regels.push(' ' + JSON.stringify(x.id) + ': '"),
+  ("kapot element van een reeks niet teruggeschreven", "      for (const x of kapot) regels.push(' ' + JSON.stringify(x.raw));", "      for (const x of []) regels.push(' ' + JSON.stringify(x.raw));"),
   ("kapot record maakt bestand weer onleesbaar", "      catch (e) {\n        if (id === '__proto__') throw e;", "      catch (e) {\n        throw e;"),
   ("3.1 afvinken: dag van de maand vergeten", "    const md = wens && +volgende.slice(8, 10) !== wens ? String(wens) : '';\n    if (md !== (record.maanddag || ''))", "    const md = '';\n    if (md !== (record.maanddag || ''))"),
   ("3.1 afvinken: Archief ook zonder id", "  if (archiefRegelId) hs.push(Object.assign({ actie: 'archief'", "  hs.push(Object.assign({ actie: 'archief'"),
@@ -134,8 +135,8 @@ t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 map_ = tempfile.mkdtemp(prefix='doen-mut-'); shutil.copy(os.path.join(hier, 'sw-doen.js'), map_)
 slecht = 0
 for naam, van, naar in MUTATIES:
-    if van not in t:
-        print(f'{naam}: grijpt niet meer aan (tekst niet gevonden)'); slecht += 1; continue
+    if t.count(van) != 1:  # precies één keer: anders verandert de mutatie misschien een andere plek (3 dec)
+        print(f'{naam}: grijpt niet aan (tekst {t.count(van)} keer gevonden)'); slecht += 1; continue
     open(os.path.join(map_, 'doen.html'), 'w', encoding='utf-8').write(t.replace(van, naar, 1))
     r = subprocess.run(['node', os.path.join(hier, 'doen-tests.cjs')], env=dict(os.environ, APP=os.path.join(map_, 'doen.html')), capture_output=True, text=True)
     rood = [l.split(' — ')[0][6:] for l in r.stdout.splitlines() if l.startswith('FOUT ')]
