@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gia84sgIXYTrk2LqPZjjMiQeW0jJpaG6Wur8qhye/kk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GsbM+8w74G5TkpeU1Wj5GJAm8XReVT19vDWBtQB7dWM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -755,7 +755,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-048</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-050</div>
   </section>
 </main>
 
@@ -5013,6 +5013,46 @@ function herbasis(klad, oud, nieuw, velden) {
 }
 
 /* ---------- vegen en lang indrukken op een rij; typen ---------- */
+/* Een korte tril bij lang indrukken (Android; iOS kan het niet): 25 ms, korter voel je op veel telefoons niet. */
+function tril() { if (navigator.vibrate) try { navigator.vibrate(25); } catch (x) { /* niet nodig */ } }
+
+/* Lang indrukken op een inklapkop: alle koppen van dat scherm dicht, of open als ze al dicht waren; op Lijsten
+   precies de klapknop. Kort tikken blijft die ene kop. Werkt met elke kop (button met aria-expanded, of een kop met
+   een knop erin en een pijltje): het scherm hoeft er niets voor te weten. Buiten Lijsten tekent elke kop het scherm
+   opnieuw; dat is een paar keer, het zijn weinig koppen (bewust simpel). */
+const KLAPKOP = 'button.kopbalk[aria-expanded], .kopbalk.klapbaar';
+const kopLang = { timer: 0, kop: null, x: 0, y: 0, scroll: 0, slik: false };
+function kopOpen(k) { const x = k.hasAttribute('aria-expanded') ? k : k.querySelector('[aria-expanded]'); return !!x && x.getAttribute('aria-expanded') === 'true'; }
+function allesKlappenVanaf(kop) {
+  const lijsten = kop.closest('#doenLijst');
+  if (lijsten && $('allesKlappen')) { $('allesKlappen').click(); return; }
+  /* Het scherm: een vaste houder die blijft staan als het scherm opnieuw getekend wordt. */
+  const plek = kop.closest('#doenLijst, #mapScherm, #mapLijst, #archiefScherm, #backupScherm, .scherm');
+  if (!plek) return;
+  const koppen = () => [...plek.querySelectorAll(KLAPKOP)];
+  const sluiten = koppen().some(kopOpen);
+  for (let i = 0; i < 60; i++) { const k = koppen().find((x) => kopOpen(x) === sluiten); if (!k) break; k.click(); }
+}
+/* Lang indrukken op een filterknop van Lijsten: wisselen tussen op datum en A–Z (zoals in het sorteermenu). */
+function sorteringWisselen() { sorteerKiezen(sorteerDatum ? 'az' : 'datum'); }
+document.addEventListener('pointerdown', (e) => {
+  clearTimeout(kopLang.timer); kopLang.kop = null;
+  if (e.pointerType === 'mouse' || !e.isPrimary || !e.target.closest) return;
+  const filter = e.target.closest('#doenFilters button');
+  const kop = filter || e.target.closest(KLAPKOP);
+  if (!kop || (!filter && e.target.closest('.kopknoppen, .greep, .volgorde, .heeftlink'))) return;
+  const sc = kop.closest('#midden, #deel');
+  Object.assign(kopLang, { kop, x: e.clientX, y: e.clientY, scroll: sc ? sc.scrollTop : 0 });
+  kopLang.timer = setTimeout(() => {
+    if (kopLang.kop !== kop || (sc && Math.abs(sc.scrollTop - kopLang.scroll) >= 4)) return;
+    kopLang.kop = null; tril(); if (filter) sorteringWisselen(); else allesKlappenVanaf(kop); kopLang.slik = true; // na het klappen: die klikken zelf gaan wel door
+  }, 500);
+}, { passive: true, capture: true });
+document.addEventListener('pointermove', (e) => { if (kopLang.kop && (Math.abs(e.clientX - kopLang.x) > 10 || Math.abs(e.clientY - kopLang.y) > 10)) { clearTimeout(kopLang.timer); kopLang.kop = null; } }, { passive: true });
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { clearTimeout(kopLang.timer); kopLang.kop = null; setTimeout(() => { kopLang.slik = false; }, 400); }, { passive: true });
+/* De klik die na lang indrukken komt: niet ook nog die ene kop klappen; geen contextmenu. */
+document.addEventListener('click', (e) => { if (kopLang.slik) { kopLang.slik = false; e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('contextmenu', (e) => { if (kopLang.slik || kopLang.kop) e.preventDefault(); }, true);
 /* Een rij vegen (aanraken), in Doen en Archief. Naar rechts = het rondje (afvinken), naar links = Welke lijst? (zonder map het leesvenster); lang indrukken = het leesvenster; in Archief naar links = verwijderen, met Ongedaan maken. Een rij heeft touch-action: pan-y: verticaal scrollt de telefoon zelf (dan komt
    pointercancel), opzij komt bij de app. Zo hoeft scrollen nooit op de app te wachten (alles passief).
    Loslaten na een derde van de breedte voert het uit, anders schuift de rij terug. */
@@ -5123,7 +5163,7 @@ $('midden').addEventListener('pointerdown', (e) => {
       const act = veegActies(r);
       if (!act.lang || act.weg || Math.abs($('midden').scrollTop - rijLang.scroll) >= 4) { rijLangStop(); return; }
       rijLang.klaar = true;
-      if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) { /* niet nodig */ }
+      tril();
       rijLang.slik = Infinity;
       document.body.classList.add('geenselectie');
       rijVeeg.rij = null; // geen vegen meer met deze vinger

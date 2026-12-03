@@ -1159,4 +1159,44 @@ module.exports = async () => {
     controle('leesvenster: de naam helemaal onder de knoppenrij, niet ingekort en geen knop (1 dec, avond)', !!h && h.textContent === '' + lang + '' && !h.classList.contains('kort') && !h.getAttribute('role') && !d.querySelector('#keuze .kop h3') && d.querySelector('#keuze .leesplek').textContent === '');
     w.close(); vensters.length = 0;
   }
+  if (deel('5zBG lang indrukken op een inklapkop: alles in of uit; tril, ook bij een regel (3 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const tril = []; w.navigator.vibrate = (ms) => { tril.push(ms); return true; };
+    d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.eval('gekozen');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Gras maaien', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'i0002', velden: { naam: 'Lamp', lijst: 'l2222' } }, { actie: 'nieuw', soort: 'item', id: 'i0003', velden: { naam: 'Recept', soort: 'notitie', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'i0004', velden: { naam: 'Band plakken', lijst: 'l1111', klaar: tijdstipTekst(new Date()) } }], '" + huis + "'))"); await rust(2500);
+    /* Zoals een vinger: pointerdown, wachten, pointerup en de klik op wat er dan op die plek staat (opnieuw getekend: de nieuwe kop). */
+    const druk = async (zoek, ms) => { const el = zoek(); const e = new w.Event('pointerdown', { bubbles: true }); Object.defineProperties(e, { pointerType: { value: 'touch' }, isPrimary: { value: true }, clientX: { value: 50 }, clientY: { value: 50 }, pointerId: { value: 1 } }); el.dispatchEvent(e); await slaap(ms); const u = new w.Event('pointerup', { bubbles: true }); Object.defineProperties(u, { pointerType: { value: 'touch' }, pointerId: { value: 1 } }); el.dispatchEvent(u); zoek().dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await slaap(30); };
+    /* Lijsten: de klapknop */
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const open = (sl) => !w.eval("blokDicht('" + sl + "')");
+    await druk(() => d.querySelector('[data-blok="lijst:l1111"] .kopbalk'), 600);
+    controle('Lijsten: lang indrukken op een kop = de klapknop (alles dicht), met een tril; de klik erna klapt niet nog eens', !open('lijst:l1111') && !open('lijst:l2222') && tril.length === 1 && tril[0] === 25, JSON.stringify(tril));
+    await druk(() => d.querySelector('[data-blok="lijst:l2222"] .kopbalk'), 600);
+    controle('nog eens: alles weer open, Gedaan blijft dicht (zoals de klapknop)', open('lijst:l1111') && open('lijst:l2222') && !open('gedaan'));
+    await druk(() => d.querySelector('[data-blok="lijst:l2222"] .kopbalk'), 100);
+    controle('kort tikken: alleen die ene kop', open('lijst:l1111') && !open('lijst:l2222'));
+    /* een filterknop lang indrukken: op datum <-> A–Z; het filter blijft */
+    { const voor = w.eval('sorteerDatum'), f = w.eval('doen.filter');
+      await druk(() => d.querySelector('#doenFilters button[data-f="nu"]') || d.querySelectorAll('#doenFilters button')[1], 600);
+      controle('filterknop lang indrukken: wisselt tussen op datum en A–Z, het filter blijft staan', w.eval('sorteerDatum') === !voor && w.eval('doen.filter') === f, w.eval('sorteerDatum') + ' ' + w.eval('doen.filter'));
+      await druk(() => d.querySelectorAll('#doenFilters button')[0], 600);
+      controle('nog eens: terug', w.eval('sorteerDatum') === voor); }
+    /* lijstscherm: Acties en Notities */
+    w.eval("toonScherm('mappen'); mapOpenen('" + huis + "'); lijstOpenen('l1111')"); await slaap(50);
+    const ms = () => [...d.querySelectorAll('#mapScherm button.kopbalk[aria-expanded]')].map((k) => k.getAttribute('aria-expanded')).join();
+    controle('lijstscherm: twee koppen open', ms() === 'true,true', ms());
+    await druk(() => d.querySelector('#mapScherm button.kopbalk[aria-expanded]'), 600);
+    controle('lijstscherm: lang indrukken klapt alle koppen dicht', ms() === 'false,false', ms());
+    await druk(() => d.querySelector('#mapScherm button.kopbalk[aria-expanded]'), 600);
+    controle('en weer open', ms() === 'true,true', ms());
+    /* een regel lang indrukken: ook de tril */
+    const n = tril.length;
+    w.eval("toonScherm('doen'); tekenDoen()"); await slaap(30);
+    const rij = d.querySelector('#doenLijst .actierij[data-id="i0001"]');
+    const e = new w.Event('pointerdown', { bubbles: true }); Object.defineProperties(e, { pointerType: { value: 'touch' }, isPrimary: { value: true }, clientX: { value: 50 }, clientY: { value: 50 }, pointerId: { value: 2 } }); rij.dispatchEvent(e); await slaap(600);
+    controle('een actie lang indrukken: ook een tril van 25 ms', tril.length === n + 1 && tril[n] === 25, JSON.stringify(tril));
+    w.close();
+  }
 };
