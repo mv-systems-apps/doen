@@ -725,7 +725,15 @@ async def main():
             const u = [bg(k), nk.length === 3 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
             u.push(rand(document.getElementById('archiefBewaren'))); return u.join('|'); };
           const uit = await meet(); vlakloos = true; randloos = true; laptopToepassen(); const aan = await meet(); vlakloos = false; randloos = false; laptopToepassen(); return uit + ' || ' + aan; }''')
-        check('notitieknoppen altijd zonder vlak; weergave uit: vlakken en randen; aan: icoonknop zonder vlak, alleen de gekozen keuze met vlak, bewerkvelden zonder rand, op wit met rand', r == 'rgb(226, 232, 239)|true|true|rgb(226, 232, 239)|rgb(199, 208, 218)|rgb(199, 208, 218) || rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)|rgb(199, 208, 218)', r)
+        check('weergave uit: vlakken en randen (ook de notitieknoppen); aan: icoonknop zonder vlak, alleen de gekozen keuze met vlak, bewerkvelden zonder rand, op wit met rand', r == 'rgb(226, 232, 239)|false|true|rgb(226, 232, 239)|rgb(199, 208, 218)|rgb(199, 208, 218) || rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)|rgb(199, 208, 218)', r)
+        # Ook het kruisje en de merkknoppen in een paneel (zoals Archief bewerken en het leesvenster) volgen "Knoppen zonder vlak";
+        # "Filters zonder vlak" (3 dec): alleen het gekozen filter met vlak.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen', T = 'rgba(0, 0, 0, 0)';
+          const meet = async () => { const n = notities[0] || acties.find((a) => !a.klaar); actieLezen(n); await w(); const k = document.querySelector('#keuze .kruis'), m = document.querySelector('#keuze .merkknop[aria-pressed="false"]');
+            const u = [bg(k) === T, bg(m) === T]; sluitKeuze(); await w(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
+            const f = [...document.querySelectorAll('#doenFilters .filter')]; u.push(bg(f.find((x) => x.getAttribute('aria-pressed') === 'true')) !== T, f.filter((x) => x.getAttribute('aria-pressed') === 'false').every((x) => bg(x) === T)); return u.join(); };
+          const uit = await meet(); vlakloos = true; filterloos = true; laptopToepassen(); const aan = await meet(); vlakloos = false; filterloos = false; laptopToepassen(); return uit + ' | ' + aan; }''')
+        check('paneelknoppen volgen Knoppen zonder vlak; Filters zonder vlak: alleen het gekozen filter met vlak', r == 'false,false,true,false | true,true,true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
