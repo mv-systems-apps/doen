@@ -309,7 +309,7 @@ async def main():
           actieLezen(acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 50));
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
           const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)); sluitKeuze(); return a.join() + '|' + b.join(); }''')
-        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm, 1 dec) en in het leesvenster (2 dec: punaise, !, ↓, kruisje)', r == '4,4,4,gat,4|4,4,4', r)
+        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm, 1 dec) en in het leesvenster (4 dec: Nieuw, punaise, !, ↓, kruisje)', r == '4,4,4,gat,4|4,4,4,4', r)
         # Grote knoppen (1 dec): 48 px, zo hoog als de zoekvelden (Instellingen: Aanmelden e.d.).
         r = await pg.evaluate('''async () => { toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 50));
           const h = [...document.querySelectorAll('#scherm-instellingen .knop')].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)); toonScherm('doen');

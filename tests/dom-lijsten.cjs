@@ -426,6 +426,8 @@ module.exports = async () => {
     d.getElementById('actieDicht').click(); await slaap(30);
     const gras = w.eval("acties.find((a) => a.naam === 'Gras maaien').id");
     w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: '" + gras + "', veld: 'lijst', oud: '', nieuw: '" + lijstId + "' }, { actie: 'zet', soort: 'item', id: '" + gras + "', veld: 'datum', oud: '', nieuw: datumTekst(new Date()) }, { actie: 'zet', soort: 'item', id: '" + gras + "', veld: 'herhaal', oud: '', nieuw: 'week' }], gekozen))"); await slaap(30);
+    /* Sinds 4 dec telt een datum niet meer als verwerkt: zoals na opslaan in het bewerkscherm ook uit Nieuw. */
+    if (w.eval("zoekItem('" + gras + "').nieuw")) { w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: '" + gras + "', veld: 'nieuw', oud: '1', nieuw: '' }], gekozen))"); await slaap(40); }
     controle('item in een lijst: in dat blok, met het aantal in de kop', !!d.querySelector('[data-blok="lijst:' + lijstId + '"] .actierij[data-id="' + gras + '"]') && d.querySelector('[data-blok="lijst:' + lijstId + '"] .tal').textContent === '1');
     rij('Gras maaien').querySelector('.rondje').click(); await slaap(1700);
     const kopie = w.eval("acties.find((a) => a.naam === 'Gras maaien' && a.van) ? acties.find((a) => a.naam === 'Gras maaien' && a.van).id : ''");
@@ -1216,4 +1218,31 @@ module.exports = async () => {
     controle('een actie lang indrukken: ook een tril van 25 ms', tril.length === n + 1 && tril[n] === 25, JSON.stringify(tril));
     w.close();
   }
+  /* 5zBJ. Nieuw-knop in het leesvenster (4 dec): een bestaande actie zelf in Nieuw, ook met een datum; nog een tik haalt hem eruit;
+     niet bij een notitie; een herhalende die je afvinkt gaat uit Nieuw. */
+  if (deel('5zBJ Nieuw-knop in het leesvenster')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await slaap(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); } await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.eval("mapLijst().find((c) => c.naam === 'Huis').id");
+    const vandaag = w.eval('datumTekst(new Date())');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'c0001', velden: { naam: 'Met datum', datum: '" + vandaag + "' } }, { actie: 'nieuw', soort: 'item', id: 'c0002', velden: { naam: 'Wekelijks', datum: '" + vandaag + "', herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'c0003', velden: { naam: 'Gedachte', soort: 'notitie' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const blok = (k) => [...d.querySelectorAll('#doenLijst [data-blok="' + k + '"] .actierij .nm')].map((x) => x.firstChild.textContent).join();
+    const lees = async (id) => { w.eval("actieLezen(zoekItem('" + id + "'))"); await slaap(40); return d.querySelector('#keuze .merk-nieuw'); };
+    let k = await lees('c0001');
+    controle('leesvenster: Nieuw-knop, uit', !!k && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Nieuw');
+    k.click(); await slaap(60);
+    controle('tik: in Nieuw, ook met een datum', /Met datum/.test(blok('nieuw')) && k.getAttribute('aria-pressed') === 'true' && w.eval("zoekItem('c0001').nieuw") === true, blok('nieuw'));
+    k.click(); await slaap(60);
+    controle('nog een tik: uit Nieuw', !/Met datum/.test(blok('nieuw')) && w.eval("zoekItem('c0001').nieuw") === false, blok('nieuw'));
+    w.eval('sluitKeuze()'); await slaap(20);
+    controle('notitie: geen Nieuw-knop', !(await lees('c0003')) && !!d.querySelector('#keuze .merk-vast'));
+    w.eval('sluitKeuze()'); await slaap(20);
+    k = await lees('c0002'); k.click(); await slaap(60); w.eval('sluitKeuze()'); await slaap(20);
+    controle('herhalend in Nieuw', /Wekelijks/.test(blok('nieuw')), blok('nieuw'));
+    w.eval("actieAfvinken(zoekItem('c0002'))"); await slaap(1700);
+    controle('herhalend afgevinkt: volgende datum, uit Nieuw', !/Wekelijks/.test(blok('nieuw')) && w.eval("zoekItem('c0002').datum") !== vandaag && w.eval("zoekItem('c0002').nieuw") === false, blok('nieuw'));
+  }
+
 };
