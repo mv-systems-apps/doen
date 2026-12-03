@@ -648,4 +648,13 @@ module.exports = async () => {
     controle('herladen in venster B bewaart de wachtrij samengevoegd: Appels uit venster A gaat niet verloren', namen === 'Appels,Schilder bellen', namen);
     C.close();
   }
+  if (deel('5zB9 twee vensters in beeld: een opslag in het ene venster staat meteen in het andere (3 dec)')) {
+    const od = onedrive('actie;Schilder bellen\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const A = await start(od, null, idb); const B = await start(od, null, idb); await rust(2500);
+    const i = A.document.getElementById('doenTekst'); i.value = 'Appels'; i.dispatchEvent(new A.Event('input')); A.eval('actieToevoegen()'); await slaap(500);
+    const inB = () => B.eval("acties.some((a) => a.naam === 'Appels')") && !![...B.document.querySelectorAll('#doenLijst .actierij .nm')].find((x) => x.firstChild.textContent === 'Appels');
+    controle('venster B toont Appels binnen een halve seconde, zonder eerst uit beeld te gaan', inB());
+    A.close(); B.close();
+  }
 };

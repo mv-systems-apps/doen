@@ -118,6 +118,20 @@ function onedrive(begintekst) {
   return od;
 }
 
+/* Een eenvoudig BroadcastChannel per opslag: een bericht gaat (later, zoals in de browser) naar de andere kanalen met
+   dezelfde naam, niet naar zichzelf. */
+const kanalen = new Map();
+function kanaalVoor(idb) {
+  if (!kanalen.has(idb)) kanalen.set(idb, []);
+  const alle = kanalen.get(idb);
+  return class {
+    constructor(naam) { this.naam = naam; this.luisteraars = []; this.dicht = false; alle.push(this); }
+    addEventListener(soort, f) { if (soort === 'message') this.luisteraars.push(f); }
+    postMessage(data) { for (const k of alle) if (k !== this && k.naam === this.naam && !k.dicht) setTimeout(() => { if (!k.dicht) for (const f of k.luisteraars) f({ data }); }, 0); }
+    close() { this.dicht = true; }
+  };
+}
+
 /* ---------- app starten ---------- */
 async function start(od, vooraf, gedeeld, adres) {
   const fakeIdb = require('fake-indexeddb');
@@ -142,6 +156,9 @@ async function start(od, vooraf, gedeeld, adres) {
     runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w) {
       w.indexedDB = idb;
+      /* Vensters op dezelfde opslag (gedeeld): ook een BroadcastChannel tussen die vensters, zoals in een browser
+         (jsdom heeft er geen). Per opslag, zodat vensters uit andere delen elkaar niet horen. */
+      if (gedeeld) w.BroadcastChannel = kanaalVoor(gedeeld);
       w.fetch = (...a) => od.fetch(...a);
       w.TextDecoder = TextDecoder; w.TextEncoder = TextEncoder;
       w.matchMedia = () => ({ matches: true, addEventListener() {} });

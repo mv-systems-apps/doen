@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+SbArarXtEeQ4oRCJNGqCRvdc35B7eZkRnzZjMOzZh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tzJR3LSDAAt9T5jMp4+cz19OCoF+DvpuBmfCPt/urhI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -745,7 +745,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-038</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-039</div>
   </section>
 </main>
 
@@ -2218,6 +2218,13 @@ function standBij(store, sleutel) {
   store.put(s, 'stand');
   return s;
 }
+/* Na een opslag (3 dec): de andere vensters van de app in deze browser lezen meteen opnieuw (standNagaan), niet pas bij
+   hun volgende ronde of als ze weer in beeld komen. Gebundeld: een ronde slaat vaak een paar dingen achter elkaar op. */
+let standKlok = 0;
+function standGemeld() {
+  clearTimeout(standKlok);
+  standKlok = setTimeout(() => { if (vensterKanaal) try { vensterKanaal.postMessage({ type: 'stand' }); } catch (x) { /* dan bij terugkomen */ } }, 100);
+}
 async function kvSet(sleutel, waarde) {
   KV_GEHEUGEN.delete(sleutel);
   const d = await db();
@@ -2225,7 +2232,7 @@ async function kvSet(sleutel, waarde) {
     const t = d.transaction('kv', 'readwrite');
     t.objectStore('kv').put(waarde, sleutel);
     const s = standBij(t.objectStore('kv'), sleutel);
-    t.oncomplete = () => { if (s) mijnStand = s; resolve(); };
+    t.oncomplete = () => { if (s) { mijnStand = s; standGemeld(); } resolve(); };
     t.onerror = () => reject(t.error);
   });
 }
@@ -2286,7 +2293,7 @@ async function kvSetWachtrij(waarde) {
       if (nieuwWeg.length) st.put(Array.from(weg).slice(-WEG_MAX), 'wegHids');
       s = standBij(st, 'wachtrij');
     };
-    t.oncomplete = () => { if (s) mijnStand = s; resolve(); };
+    t.oncomplete = () => { if (s) { mijnStand = s; standGemeld(); } resolve(); };
     t.onerror = () => reject(t.error);
   });
   if (wachtrijSamen(opgeslagen, weg)) {
@@ -3039,10 +3046,14 @@ function vraagSwUpdate() {
 
 /* Berichten tussen vensters van deze app (zelfde browser): na een update herladen ze allemaal. */
 const vensterKanaal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('doen-vensters') : null;
+let standLeesKlok = 0;
 if (vensterKanaal) vensterKanaal.addEventListener('message', (e) => {
   if (e.data && e.data.type === 'herladen') herlaadVoorUpdate({ anderVenster: true });
   /* Een ander venster koos een andere map: meegaan (de keuze geldt per apparaat). */
   if (e.data && e.data.type === 'gekozen' && isTekst(e.data.id) && e.data.id !== gekozen) { gekozen = e.data.id; mapGewisseld(); }
+  /* Een ander venster sloeg iets op (3 dec): meteen opnieuw lezen. Een open bewerkscherm blijft staan (tekenDoen wacht
+     daarop); op de achtergrond niet, dat gebeurt bij terugkomen. */
+  if (e.data && e.data.type === 'stand' && !document.hidden) { clearTimeout(standLeesKlok); standLeesKlok = setTimeout(() => standNagaan(), 50); }
 });
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', (e) => {
