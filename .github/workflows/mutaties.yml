@@ -1,0 +1,63 @@
+# De mutatiereeks 's nachts (02:13 UTC, 03:13 in Nederland in de winter), alleen als er sinds de vorige nacht iets
+# gepusht is; met de hand altijd via "Run workflow". De DOM-mutaties in zes stukken tegelijk (SCHIJF), elk met vier
+# tegelijk; samen ongeveer een uur. Faalt er één, dan stuurt GitHub een e-mail.
+name: mutaties
+
+on:
+  schedule:
+    - cron: '13 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nodig:
+    name: iets nieuws sinds gisteren?
+    runs-on: ubuntu-latest
+    outputs:
+      draaien: ${{ steps.kijk.outputs.draaien }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - id: kijk
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -n "$(git log --since='25 hours ago' --format=%h | head -1)" ]; then
+            echo "draaien=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "draaien=nee" >> "$GITHUB_OUTPUT"; echo "Niets nieuws sinds gisteren: overgeslagen."
+          fi
+
+  kern:
+    name: kernmutaties
+    needs: nodig
+    if: needs.nodig.outputs.draaien == 'ja'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 mutaties.py
+
+  dom:
+    name: DOM-mutaties ${{ matrix.schijf }}/6
+    needs: nodig
+    if: needs.nodig.outputs.draaien == 'ja'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        schijf: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: testgereedschap
+        run: npm install --no-save --prefix ../testenv jsdom@31 fake-indexeddb@6
+      - name: DOM-mutaties
+        run: SCHIJF=${{ matrix.schijf }}/6 PARALLEL=4 NODE_PATH="$(cd ../testenv/node_modules && pwd)" python3 mutaties-dom.py

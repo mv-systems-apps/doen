@@ -1,0 +1,67 @@
+# Tests bij elke push naar main (en met de hand via "Run workflow"). Drie taken naast elkaar; faalt er één, dan
+# stuurt GitHub een e-mail en staat er een rood kruisje bij de commit. Het testgereedschap (jsdom, fake-indexeddb,
+# playwright met Chromium) wordt hier geïnstalleerd en komt nooit in de app.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kern:
+    name: kern, mutatiecontrole en check_app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: apps-basis ophalen (check_app.py)
+        run: git clone --depth 1 https://github.com/mv-systems-apps/apps-basis.git ../apps-basis
+      - name: check_app
+        run: python3 ../apps-basis/check_app.py doen.html --basis ../apps-basis
+      - name: kerntests (met de controle of de mutaties nog aangrijpen)
+        run: node doen-tests.cjs
+
+  dom:
+    name: DOM-tests (jsdom)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: testgereedschap
+        run: npm install --no-save --prefix ../testenv jsdom@31 fake-indexeddb@6
+      - name: DOM-tests
+        run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node doen-dom.cjs
+
+  browser:
+    name: opmaak, service worker en prestaties (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: testgereedschap
+        run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
+      - name: opmaak
+        run: python test-opmaak.py
+      - name: service worker
+        run: for f in test-sw-*.py; do echo "== $f"; python "$f" || exit 1; done
+      - name: prestaties (2000 acties, 4x tragere processor)
+        run: python test-prestaties.py

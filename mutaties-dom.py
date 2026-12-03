@@ -412,6 +412,11 @@ def proef(m):
     if not rood and r.returncode != 0: rood = ['gestopt met code %d' % r.returncode]
     shutil.rmtree(d, ignore_errors=True)
     return naam, rood
+# Een deel van de mutaties (3 dec, voor de nachtrun op GitHub in parallelle stukken): SCHIJF=2/6 = de tweede van zes.
+if os.environ.get('SCHIJF'):
+    i, n = (int(x) for x in os.environ['SCHIJF'].split('/'))
+    M = M[i - 1::n]
+    print('schijf %d/%d: %d mutaties' % (i, n, len(M)), flush=True)
 # Twee tegelijk (30 nov: met 80+ mutaties duurde het achter elkaar uren); de volgorde van de uitvoer blijft die van M.
 from concurrent.futures import ThreadPoolExecutor
 slecht = 0
