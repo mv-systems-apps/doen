@@ -410,6 +410,13 @@ async def main():
           const uit = [n.top - x.bottom, d.top - n.bottom, k.top - d.bottom, p.bottom - k.bottom, o.width].map(Math.round).join('/') + ',' + labels + ',' + getComputedStyle(document.querySelector('#keuze .opnknop')).backgroundColor;
           sluitKeuze(); logSluiten(); for (const x of document.querySelectorAll('.melding')) x.remove(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
         check('venster Archief-regel: geen zichtbare labels, 12 px tussen alles, 16 eronder, Opnieuw grijs 48 px', r == '12/12/12/16/48,true,rgb(226, 232, 239)', r)
+        # Review 3 dec: de naam groeit mee (zoals in het bewerkscherm), zonder schuifbalk.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001'); const oud = gekozen; gekozen = 'cv001'; afgeleid();
+          pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv010', velden: { naam: 'Een heel lange naam van een gearchiveerde actie die op een telefoon zeker over meer dan één regel loopt', klaar: '2026-11-30T10:00' } }); afgeleid(); toonScherm('doen'); tekenDoen(); gedaanNaarArchief(acties.filter((a) => a.id === 'iv010')); await w();
+          logOpenen('archief'); await w(); [...document.querySelectorAll('#archiefScherm .logrij')].find((r) => /gearchiveerde/.test(r.textContent)).click(); await w();
+          const n = document.getElementById('lzNaam'), h = Math.round(n.getBoundingClientRect().height), past = n.scrollHeight <= n.clientHeight + 1;
+          sluitKeuze(); logSluiten(); for (const x of document.querySelectorAll('.melding')) x.remove(); gekozen = oud; afgeleid(); tekenDoen(); return [h > 60, past].join(); }''')
+        check('venster Archief-regel: een lange naam groeit mee, zonder schuifbalk (review 3 dec)', r == 'true,true', r)
         # Titelbalk (2 dec, 360 px, met de sorteerknop): de status blijft heel; de mapnaam kapt af, en met minder dan
         # ~3 letters over alleen het icoon (naam blijft voor de schermlezer).
         r = await pg.evaluate('''async () => { toonScherm('doen'); const t = $('wolkTekst').textContent, nm = $('kopNaam').textContent; $('sorteren').hidden = false;

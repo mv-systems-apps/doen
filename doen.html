@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-l53eH6zeDYMXr08jQFeUKnoH5axnVChXvMzK6u2R+O8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FJ25dvtYBlDnkjhN1p/TRGDOqfGhmNSKjEM+a6KcWzc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -746,7 +746,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-033</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-034</div>
   </section>
 </main>
 
@@ -2670,12 +2670,26 @@ async function terugVanMicrosoft() {
 
 /* Geeft een geldige toegangscode, of gooit een fout. Een verlopen aanmelding
    blokkeert niets: er komt een rustige melding met de weg terug. */
+/* Vernieuwen (review 3 dec): eerst de opgeslagen aanmelding lezen, niet die in het geheugen. Een ander venster kan
+   intussen vernieuwd of opnieuw aangemeld hebben; dan is er al een geldige code, en anders zou dit venster met een oude
+   vernieuwcode vragen en de nieuwe aanmelding (en zijn grens van 24 uur) overschrijven. Over vensters heen één
+   tegelijk (Web Locks), binnen een venster via toegang.bezig. */
+function tokenVernieuwen() {
+  const ronde = async () => {
+    KV_GEHEUGEN.delete('auth');
+    const a = await kvGet('auth');
+    if (!a || !a.refresh) throw new Error('niet aangemeld');
+    if (a.access && a.accessTot - Date.now() > 60000) return a;
+    return tokenAanvraag({ grant_type: 'refresh_token', refresh_token: a.refresh });
+  };
+  return navigator.locks && navigator.locks.request ? navigator.locks.request('doen-token', ronde) : ronde();
+}
 async function toegang() {
   const auth = await kvGet('auth');
   if (!auth || !auth.refresh) throw new Error('niet aangemeld');
   if (auth.access && auth.accessTot - Date.now() > 60000) return auth.access;
   /* Eén vernieuwing tegelijk: gelijktijdige verzoeken wachten op dezelfde. */
-  if (!toegang.bezig) toegang.bezig = tokenAanvraag({ grant_type: 'refresh_token', refresh_token: auth.refresh }).finally(() => { toegang.bezig = null; });
+  if (!toegang.bezig) toegang.bezig = tokenVernieuwen().finally(() => { toegang.bezig = null; });
   try {
     return (await toegang.bezig).access;
   } catch (e) {
@@ -2972,7 +2986,9 @@ async function herlaadVoorUpdate(e) {
   bezigKnop(e && e.currentTarget, 'Herladen…');
   const tot = Date.now() + 5000;
   while (sync.bezig && Date.now() < tot) await new Promise((r) => setTimeout(r, 200));
-  await kvSet('wachtrij', wachtrij);
+  /* Samengevoegd opslaan (review 3 dec): met kvSet overschreef dit venster wat een ander venster intussen in de wachtrij
+     zette; herlaadt dat venster ook (het krijgt hetzelfde bericht), dan was dat weg. */
+  await bewaar('wachtrij', wachtrij);
   herlaadMetWachtendeWorker();
 }
 
@@ -3487,8 +3503,15 @@ async function dagbackup(appMap, tekst, b) {
 }
 
 /* Logboek van wat de app stil rechtzette (te zien onder Instellingen → Logboek). */
-async function logboek(regels) {
-  if (!regels.length) return;
+/* Na elkaar (review 3 dec): twee aanroepen tegelijk lazen hetzelfde oude logboek en de tweede schreef de regels van de
+   eerste weg. */
+function logboek(regels) {
+  if (!regels.length) return Promise.resolve();
+  const na = (logboek.rij || Promise.resolve()).then(() => logboekDoe(regels)).catch(() => {});
+  logboek.rij = na;
+  return na;
+}
+async function logboekDoe(regels) {
   const tijd = tijdstipTekst(new Date()).replace('T', ' ');
   const oud = (await kvGet('logboek')) || [];
   /* Een regel die er al staat, niet nog eens (anders loopt het logboek vol met herhalingen). */
@@ -4844,7 +4867,7 @@ function logRegelWeg(soort, id) {
   const k = keuzePaneel('Archief');
   /* Zoals de andere vensters (1 dec, avond): geen zichtbare labels, 12 px tussen alles, Opnieuw grijs als de prullenbak. */
   k.querySelector('.opties').outerHTML = '<div class="logvelden bewerk">' +
-    '<div class="veld"><label for="lzNaam" class="vh">Actie</label><input id="lzNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
+    '<div class="veld"><label for="lzNaam" class="vh">Actie</label><textarea id="lzNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd" class="vh">Tijd</label><input id="lzTijd" type="time"></div></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 16px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
     '<button class="prul opnknop" type="button" aria-label="Opnieuw">' + HERHAAL_IC.replace('width="16" height="16"', 'width="26" height="26"').replace('currentColor', '#334E68') + '</button>' +
@@ -4857,7 +4880,10 @@ function logRegelWeg(soort, id) {
   k.querySelector('.opnknop').addEventListener('click', () => { sluitKeuze(); logOpnieuw(soort, id); });
   k.querySelector('#lzOpslaan').addEventListener('click', () => { lees(); if (logOpslaan(soort, id, st)) sluitKeuze(); });
   naamEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); naamEl.blur(); } });
+  /* De naam groeit mee, zoals in het bewerkscherm (review 3 dec); geen regeleinden. */
+  naamEl.addEventListener('input', () => { if (/[\r\n]/.test(naamEl.value)) naamEl.value = naamEl.value.replace(/[\r\n]+/g, ' '); vakGroei(naamEl); });
   keuzeTonen(k);
+  vakGroei(naamEl);
 }
 /* Opslaan: alleen wat veranderde (logZet). Geeft false als er iets niet klopt (dan blijft het paneel open). */
 function logOpslaan(soort, id, st) {

@@ -933,6 +933,30 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     controle('aanmelding: gelijktijdige vernieuwing gebeurt één keer (B8)', odV.verzoeken.filter((v) => v.includes('/oauth2/')).length - voor === 1, String(odV.verzoeken.filter((v) => v.includes('/oauth2/')).length - voor));
   }
 
+  if (deel('5zB6 review 3 dec: twee logboekregels tegelijk: allebei bewaard')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800);
+    await w.eval("Promise.all([logboek(['Regel een']), logboek(['Regel twee'])])"); await slaap(50);
+    const r = await w.eval("kvGet('logboek').then((x) => (x || []).join('|'))");
+    controle('logboek: twee aanroepen tegelijk, beide regels staan erin', /Regel een/.test(r) && /Regel twee/.test(r), r);
+    /* Archief-venster: de naam is een tekstvak dat meegroeit, zonder regeleinden. */
+    await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }]); afgeleid(); gedaanNaarArchief(acties.filter((a) => a.id === 'q0001'))"); await slaap(50);
+    w.eval("logOpenen('archief')"); await slaap(50);
+    [...w.document.querySelectorAll('#archiefScherm .logrij')].find((x) => /Gieter/.test(x.textContent)).click(); await slaap(50);
+    const n = w.document.getElementById('lzNaam'); n.value = 'Gieter\nvullen'; n.dispatchEvent(new w.Event('input')); await slaap(10);
+    controle('Archief-venster: de naam is een tekstvak; een regeleinde wordt een spatie', n.tagName === 'TEXTAREA' && n.value === 'Gieter vullen', n.tagName + ' ' + JSON.stringify(n.value));
+    w.close();
+  }
+  if (deel('5zB5 review 3 dec: token vernieuwen leest eerst de opgeslagen aanmelding (ander venster)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800);
+    await w.eval("(async () => { await kvSet('auth', { access: 'vers', accessTot: Date.now() + 3600e3, refresh: 'r2', aangemeldOp: Date.now() }); KV_GEHEUGEN.set('auth', { access: '', accessTot: 0, refresh: 'oud', aangemeldOp: 1 }); })()");
+    const voor = od.verzoeken.filter((v) => v.includes('/oauth2/')).length;
+    const code = await w.eval('toegang()');
+    const op = await w.eval("kvGet('auth').then((a) => a.aangemeldOp)");
+    controle('ander venster meldde opnieuw aan: geen vernieuwing met de oude code, de nieuwe aanmelding blijft staan', code === 'vers' && od.verzoeken.filter((v) => v.includes('/oauth2/')).length === voor && op > 1, code + ' ' + op);
+    w.close();
+  }
   /* 5w. 024: hernoemen naar een naam met # vooraan wordt geweigerd (net als toevoegen). */
   if (deel('5w 024: hernoemen naar een naam met # vooraan wordt geweigerd (net als toevoegen).')) {
     const odH = onedrive('actie;Kaars kopen\n');
@@ -3653,6 +3677,18 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('./test-hulp.c
     const rij = () => { const r = JSON.parse(rec('Regenton') || 'null'); return r && d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + r.id + '"]'); };
     controle('+ vanuit Nu: een actie, geen keuze; filter Alles, Nieuw open, de nieuwe licht op', d.getElementById('tagLijst').hidden && w.eval('doen.filter') === 'alles' && !!rij() && rij().classList.contains('oplicht') && /^Regenton,/.test(blok('nieuw')), w.eval('doen.filter') + ' ' + blok('nieuw') + ' ' + !!rij());
     w.close();
+  }
+  if (deel('5zB4 review 3 dec: herladen na een update overschrijft de wachtrij van een ander venster niet')) {
+    const od = onedrive('actie;Schilder bellen\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const A = await start(od, null, idb); const B = await start(od, null, idb); await slaap(1500);
+    const i = A.document.getElementById('doenTekst'); i.value = 'Appels'; i.dispatchEvent(new A.Event('input')); A.eval('actieToevoegen()'); await slaap(100);
+    B.eval('herlaadMetWachtendeWorker = () => {}'); await B.eval('herlaadVoorUpdate({ anderVenster: true })'); await slaap(100);
+    A.close(); B.close(); // A herlaadde ook, vóór zijn ronde: zijn geheugen is weg
+    const C = await start(od, null, idb); await rust(2500);
+    const namen = R(od.bestanden['doen.json'].tekst).split('\n').filter((x) => x.startsWith('actie')).map((x) => x.split(';')[1]).sort().join();
+    controle('herladen in venster B bewaart de wachtrij samengevoegd: Appels uit venster A gaat niet verloren', namen === 'Appels,Schilder bellen', namen);
+    C.close();
   }
   if (deel('5zAC bewaartijd Gedaan: naar Archief (1 dec)')) {
     const od = onedrive('actie;Kast;klaar=2026-10-01T10:00;notitie=Zolder\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');

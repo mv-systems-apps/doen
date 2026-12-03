@@ -66,7 +66,7 @@ M = [
  ("zoeken alle mappen: naar de map", "    else actieOpenen(z.id, b);\n    return;", "    else { kiesMap(b); actieOpenen(z.id); }\n    return;"),
  ("bewerken: gekozen map blijft niet", "  if (b === gekozen) return acties.find(", "  if (true) return acties.find("),
  ("bewerken: terug naar tabblad", "  if (onder && cs.id) deelTerug(onder, tekenMapScherm); else deelDicht();", "  deelDicht();"),
- ("afvinken mapscherm uit", "  if (e.target.closest('button.rondje')) {", "  if (false) {"),
+ ("afvinken mapscherm uit", "  if (!rij) return;\n  if (e.target.closest('button.rondje')) {", "  if (!rij) return;\n  if (false) {"),
  ("Lijst? ook leeg", "    if (zonderLijst.length) blokken.push(", "    if (true) blokken.push("),
  ("naamcontrole alleen gekozen", "itemsVan(o.b || '').some(", "acties.concat(notities).some("),
  ("greep lijst links", "r.innerHTML = '<span class=\"lijstic\">' + ic + '</span><span class=\"nm\"></span>' +", "r.innerHTML = (grepen ? '<span class=\"greep\"></span>' : '') + '<span class=\"lijstic\">' + ic + '</span><span class=\"nm\"></span>' +"),
@@ -393,9 +393,14 @@ M = [
     ('+ weer met keuze actie/notitie', "plusKeuze('doenTekst', 'doenPlus', () => ['actie'],", "plusKeuze('doenTekst', 'doenPlus', () => ['actie', 'notitie'],"),
     ('Nieuw: binnen de minuut geen volgorde', '(volg.get(y.id) || 0) - (volg.get(x.id) || 0)', '0'),
     ('Nieuw: gelijke minuut nooit gezien', "per.get(x.rec.op || '') > 1", "per.get(x.rec.op || '') > 9"),
+    ('herladen: wachtrij overschrijven', "  await bewaar('wachtrij', wachtrij);\n  herlaadMetWachtendeWorker();", "  await kvSet('wachtrij', wachtrij);\n  herlaadMetWachtendeWorker();"),
+    ('token: geheugen niet ververst', "    KV_GEHEUGEN.delete('auth');\n    const a = await kvGet('auth');", "    const a = await kvGet('auth');"),
+    ('token: geen nieuwe code van ander venster', '    if (a.access && a.accessTot - Date.now() > 60000) return a;\n    return tokenAanvraag(', '    return tokenAanvraag('),
+    ('logboek: niet na elkaar', 'const na = (logboek.rij || Promise.resolve()).then(() => logboekDoe(regels))', 'const na = logboekDoe(regels)'),
+    ('archief-naam: regeleinden blijven', "naamEl.addEventListener('input', () => { if (/[\\r\\n]/.test(naamEl.value))", "naamEl.addEventListener('input', () => { if (false)"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
