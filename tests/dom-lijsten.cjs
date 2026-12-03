@@ -1191,6 +1191,21 @@ module.exports = async () => {
     controle('lijstscherm: lang indrukken klapt alle koppen dicht', ms() === 'false,false', ms());
     await druk(() => d.querySelector('#mapScherm button.kopbalk[aria-expanded]'), 600);
     controle('en weer open', ms() === 'true,true', ms());
+    /* Mappen: lang indrukken op Huidig (zelf geen klapkop) klapt de andere koppen */
+    for (const n of ['Werk', 'Club']) { d.getElementById('kopMap').click(); await slaap(30); const mv = d.getElementById('mapTekst'); mv.value = n; mv.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); }
+    await kiesMapNaam(w, d, 'Huis'); w.eval("toonScherm('mappen'); tekenMappen()"); await slaap(30);
+    const mk = () => [...d.querySelectorAll('#mapLijst :is(button.kopbalk[aria-expanded], .kopbalk.klapbaar)')].map((k) => (k.hasAttribute('aria-expanded') ? k : k.querySelector('[aria-expanded]')).getAttribute('aria-expanded')).join();
+    const voorM = mk();
+    await druk(() => [...d.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent)), 600);
+    controle('Mappen: lang indrukken op Huidig klapt de koppen (dicht)', voorM.length > 0 && /true/.test(voorM) && !/true/.test(mk()), voorM + ' -> ' + mk());
+    /* Lijsten: lang indrukken op de regel naar Archief klapt ook (en opent Archief niet); Instellingen: niets */
+    w.eval("toonScherm('doen'); doen.filter = 'alles'; tekenDoen()"); await slaap(30);
+    { const st = () => [open('lijst:l1111'), open('lijst:l2222')].join(), voorL = st(), knop = d.querySelector('#doenLijst .naaraankopen > button');
+      await druk(() => d.querySelector('#doenLijst .naaraankopen > button'), 600);
+      controle('Lijsten: lang indrukken op de regel naar Archief klapt de koppen (als de klapknop), Archief opent niet', !!knop && st() !== voorL && (st() === 'true,true' || st() === 'false,false') && d.getElementById('archiefScherm').hidden, voorL + ' -> ' + st() + ' ' + !!knop); }
+    { d.getElementById('tab-instellingen').click(); await slaap(30); const n = tril.length;
+      await druk(() => d.querySelector('#scherm-instellingen .kopbalk'), 600);
+      controle('Instellingen: lang indrukken op een kop doet niets (geen tril)', tril.length === n); d.getElementById('tab-doen').click(); await slaap(30); }
     /* een regel lang indrukken: ook de tril */
     const n = tril.length;
     w.eval("toonScherm('doen'); tekenDoen()"); await slaap(30);
