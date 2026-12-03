@@ -60,7 +60,7 @@ jobs:
           node-version: '22'
       - name: testgereedschap
         run: |
-          pip install playwright==1.63.0
+          pip install playwright==1.63.0 pillow
           python -m playwright install --with-deps chromium
           npm install --no-save --prefix ../testenv axe-core@4
       - name: lettertype als bij het maken van de tests (Inter voor system-ui en sans-serif)
