@@ -95,7 +95,7 @@ M = [
  ("verwijderen: geen [Huis] bij een bezette naam", "    record.naam = vrijeNaam(r.naam, verz, r.id, c.naam);", "    record.naam = r.naam;"),
  ("elders verwijderd: toch versturen", "  if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return mapEldersWeg(b, voorDit());", ""),
  ("mapscherm blijft open bij een ander tabblad", "  if (cs.id) mapSluiten();\n", ""),
- ("mapscherm: bolletje opent in plaats van kiezen", "  if (e.target.closest('.mapknop')) kiesMap(r.dataset.id);", "  if (false) kiesMap(r.dataset.id);"),
+ ('mapscherm: de regel opent in plaats van kiezen', "if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else kiesMap(r.dataset.id);", 'mapOpenen(r.dataset.id);'),
  ("zoeken: gedane voor open", "    secties.push([b, m, open.concat(af), arch]);", "    secties.push([b, m, af.concat(open), arch]);"),
  ("zoeken: ontbrekende mappen niet ophalen", "    for (const b of model.mappen.keys()) sync.zoek.add(b);", ""),
  ("zoeken: + doet ook met /", "  if (naam[0] === '#' || naam[0] === '/' || naam[0] === '@') { inp.blur(); return; }", "  if (naam[0] === '#' || naam[0] === '@') { inp.blur(); return; }"),
@@ -145,7 +145,7 @@ M = [
  ("punt 13: verplaatsmelding generiek", "    if (r) r.verplaatsGemeld = true;", "    if (r) r.verplaatsGemeld = false; continue;"),
  ("punt 14: mapscherm niet vers", "  else if (navigator.onLine && gekoppeld && Date.now() - (kopieVan(id).tijd || 0) > 60000) {", "  else if (false) {"),
  ("punt 16: alles opnieuw inlezen", "  if (g && g.k === k && g.sleutel === sleutel) {", "  if (false) {"),
- ('punt 17: regel weer een knop', "  if (!o.greep) r.querySelector('.nm').setAttribute('aria-label', c.naam + (merk === 'fav'", "  if (!o.greep) r.setAttribute('role', 'button'); if (!o.greep) r.querySelector('.nm').setAttribute('aria-label', c.naam + (merk === 'fav'"),
+ ('punt 17: regel weer een knop', "  if (!o.greep) {\n    r.querySelector('.nm').setAttribute('aria-label',", "  if (!o.greep) {\n    r.setAttribute('role', 'button'); r.querySelector('.nm').setAttribute('aria-label',"),
  ("openen met: niet toegepast", "    openMetToepassen();\n", ""),
  ("openen met: verwijderde map blijft staan", "  else if (model && kopie) { openMet = ''; keuzeBewaren('openMet'); }", ""),
  ("koppen: naam niet ingekort", "  h.classList.add('kort');\n  const zet = () =>", "  const zet = () =>"),
@@ -200,7 +200,7 @@ M = [
  ("Enter: weer toevoegen", "$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); } });", "$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); } });"),
  ("Enter: ook bij een leeg vak", "  if (!schoonTekst(vak.value)) return;\n  const rijen", "  const rijen"),
  ("Enter mapscherm: toevoegen", "if (cs.id) { bovensteOpenen($('mapScherm'), vak, cs.id); return; }", "if (cs.id) { mapPlusDoen(); return; }"),
- ("Enter Mappen: nieuwe map", "  if (r) { vak.blur(); r.querySelector('.nm').click(); }", "  mapToevoegen();"),
+ ("Enter Mappen: nieuwe map", "  if (r) { vak.blur(); (r.querySelector('.naar') || r.querySelector('.nm')).click(); }", "  mapToevoegen();"),
  ("leesknop: geen vraag bij wijzigingen", "if (bdGewijzigd()) actieVraag(lees); else { actieDicht(); lees(); }", "actieDicht(); lees();"),
  ("leesknop: leesvenster niet open", "lees = () => { const x = (bb !== undefined && itemIn(bb, id)) || zoekItem(id); if (x) actieLezen(x); };", "lees = () => {};"),
  ("merkknoppen: andere map niet", "const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));", "const vind = () => itemVan(zoekItem(id));"),
@@ -415,9 +415,11 @@ M = [
     ('nieuw item: bewerken in Lijsten uit', '  if (!bestaand && nieuwBewerken && a) actieOpenen(id);', ''),
     ('nieuw item: bewerken in mapscherm uit', '  if (!er && nieuwBewerken) actieOpenen(id, b);', ''),
     ('inzoomen: viewport niet aangepast', "  if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);", ''),
+    ('mapregel: pijltje kiest ook', "if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else kiesMap(r.dataset.id);", 'kiesMap(r.dataset.id);'),
+    ('mapregel: pijltje geen knop', '\'<button class="nm" type="button"></button><button class="naar" type="button">\' + PIJL_RECHTS + \'</button>\'', '\'<button class="nm" type="button"></button><span class="naar" aria-hidden="true">\' + PIJL_RECHTS + \'</span>\''),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

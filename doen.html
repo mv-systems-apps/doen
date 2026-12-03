@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aYaJlTQITKwpgRJxYtPnMpOcNART4UJZLpWDiMvn6ZM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-40qQTQfGUu76/TaJR3SxVjoGESNISM+UstKwtr6yjqw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -400,6 +400,9 @@
   .maprij .mapknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;margin:-4px -11px -4px -11px;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   .maprij .mapknop:active{background:#EEF1F5}
   .maprij .naar{flex-shrink:0;display:flex;align-items:center}
+  /* Het pijltje is een eigen knop (3 dec): 56 px over de hele hoogte, met een streepje ervoor. */
+  .maprij button.naar{position:relative;align-self:stretch;width:56px;margin:-6px -6px -6px 0;padding:0;border:0;background:transparent;justify-content:center;cursor:pointer}
+  .maprij button.naar::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:1px;background:#D5DEE8}
   .logrij.metnotitie{flex-direction:column;align-items:flex-start;gap:2px}
   /* Archief (2 dec): de periode van toen in grijs, en de notitie op één regel (tags en link niet). */
   .logrij .wanneer{display:flex;align-items:center;gap:4px;font-size:17px;color:var(--grijs);line-height:1.3;max-width:100%}
@@ -752,7 +755,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-042</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-043</div>
   </section>
 </main>
 
@@ -5513,15 +5516,19 @@ function mapRij(c, o) {
   if (o.huidig) r.style.setProperty('--streep', kleurVan(c));
   /* Het bolletje kiest (één tik, naar Lijsten); de naam opent het mapscherm (29 nov, zoals een winkel in Thuis). */
   /* De greep rechts (1 dec, evenwichtiger). */
-  r.innerHTML = '<button class="mapknop" type="button">' + MAP_IC(kleurVan(c)) + '</button>' + (o.greep ? '<span class="nm"></span>' + '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '<button class="nm" type="button"></button><span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
-  r.querySelector('.mapknop').setAttribute('aria-label', c.naam + (o.huidig ? ' (gekozen)' : ' kiezen'));
+  r.innerHTML = '<button class="mapknop" type="button">' + MAP_IC(kleurVan(c)) + '</button>' + (o.greep ? '<span class="nm"></span>' + '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '<button class="nm" type="button"></button><button class="naar" type="button">' + PIJL_RECHTS + '</button>');
+  /* 3 dec: de hele regel kiest de map (icoon en naam); het pijltje rechts opent het mapscherm. Voor toetsenbord en
+     schermlezer twee knoppen: de naam (kiezen) en het pijltje (openen); het icoon doet hetzelfde als de naam. */
+  r.querySelector('.mapknop').setAttribute('tabindex', '-1'); r.querySelector('.mapknop').setAttribute('aria-hidden', 'true');
   r.querySelector('.nm').textContent = c.naam;
   if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(c.link))); // zoals in thuis: het teken achter de naam (29 nov)
   /* De ster of ↓ achter de naam (2 dec laat: in elke regel, niet meer achter de blokkop). */
   const merk = merkVan(c);
   if (merk) blokMerk(r.querySelector('.nm'), merk);
-  /* Twee knoppen naast elkaar, geen knop in een knop (30 nov, toegankelijkheid): het icoon kiest, de naam opent. */
-  if (!o.greep) r.querySelector('.nm').setAttribute('aria-label', c.naam + (merk === 'fav' ? ', favoriet,' : merk === 'laag' ? ', Overig,' : '') + ' openen');
+  if (!o.greep) {
+    r.querySelector('.nm').setAttribute('aria-label', c.naam + (merk === 'fav' ? ', favoriet' : merk === 'laag' ? ', Overig' : '') + (o.huidig ? ' (gekozen)' : ''));
+    r.querySelector('.naar').setAttribute('aria-label', c.naam + ' openen');
+  }
   return r;
 }
 function mapBlok(doel, titel, aantal, lijst, o) {
@@ -5595,8 +5602,7 @@ $('mapLijst').addEventListener('click', (e) => {
   const r = e.target.closest('.maprij');
   if (r && r.classList.contains('zonder')) { kiesMap(''); return; }
   if (!r || !r.dataset.id || e.target.closest('.greep') || mapStand.volgorde) return;
-  if (e.target.closest('.mapknop')) kiesMap(r.dataset.id);
-  else mapOpenen(r.dataset.id);
+  if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else kiesMap(r.dataset.id); // 3 dec: de regel kiest, het pijltje opent
 });
 /* Het mapscherm (29 nov): kop met terug, naam, ster en potlood; daaronder de lijsten van deze map. */
 const cs = { id: '', laag: null, volgorde: false, max: 50, losOpen: false, losMax: 50, lijst: '', lijstLaag: null, lijstMax: 50 };
@@ -5851,7 +5857,7 @@ $('mapTekst').addEventListener('keydown', (e) => {
   if (cs.id) { bovensteOpenen($('mapScherm'), vak, cs.id); return; }
   if (!schoonTekst(vak.value)) return;
   const r = $('mapLijst').querySelector('.maprij[data-id]:not(.zonder)');
-  if (r) { vak.blur(); r.querySelector('.nm').click(); }
+  if (r) { vak.blur(); (r.querySelector('.naar') || r.querySelector('.nm')).click(); } // het mapscherm (3 dec: de naam kiest nu)
 });
 for (const ev of ['pointerdown', 'mousedown']) $('mapPlus').addEventListener(ev, (e) => { if (cs.id && document.activeElement === $('mapTekst')) e.preventDefault(); });
 plusKeuze('mapTekst', 'mapPlus', () => (cs.id && modelVan(cs.id) ? (cs.lijst ? ['actie', 'notitie'] : ['lijst', 'actie', 'notitie']) : []), (nn, k) => {

@@ -155,7 +155,7 @@ module.exports = async () => {
     /* Mapregel: het icoon en de naam zijn twee knoppen, de regel zelf niet. */
     d.getElementById('tab-mappen').click(); await slaap(30);
     const rw = d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]');
-    controle('mapregel: icoon (kiezen) en naam (openen) als twee knoppen; de regel zelf geen knop; Map? grijs', !rw.getAttribute('role') && rw.querySelector('button.mapknop') && rw.querySelector('button.nm').getAttribute('aria-label') === 'Werk openen' && d.querySelector('#mapLijst .maprij.zonder button.nm').classList.contains('grijs') && d.querySelector('#mapLijst .maprij.zonder .nm').textContent === 'Map?');
+    controle('mapregel: naam (kiezen) en pijltje (openen) als twee knoppen (3 dec); de regel zelf geen knop; Map? grijs', !rw.getAttribute('role') && rw.querySelector('button.mapknop') && rw.querySelector('button.nm').getAttribute('aria-label') === 'Werk' && rw.querySelector('button.naar').getAttribute('aria-label') === 'Werk openen' && d.querySelector('#mapLijst .maprij.zonder button.nm').classList.contains('grijs') && d.querySelector('#mapLijst .maprij.zonder .nm').textContent === 'Map?');
     d.getElementById('tab-doen').click(); await slaap(30);
     /* Punt 16: niets veranderd in Werk: zijn model wordt niet opnieuw ingelezen. */
     const voor = w.eval("(window.__m = modelVan('" + werk + "'), 1)");

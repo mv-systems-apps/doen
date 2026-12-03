@@ -163,7 +163,7 @@ module.exports = async () => {
     vak.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(30);
     controle('Mappen, Enter bij #: geen nieuwe map en geen foutmelding', w.eval('mapLijst().length') === 2 && !d.querySelector('#meldingen .melding.fout'));
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await slaap(30);
-    d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .nm').click(); await slaap(40);
+    d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .naar').click(); await slaap(40);
     knop.click(); await slaap(20);
     controle('mapscherm: menu met !, ↓ en # (2 dec)', menu() === 'hoog,laag,#', menu());
     tl.querySelector('[data-menu="#"]').click(); await slaap(20);
@@ -955,7 +955,7 @@ module.exports = async () => {
     controle('Welke lijst?: ster achter Tuin, ↓ achter Zolder; de pijl van Overig draait', merk(ko('Tuin')) === 'ster' && merk(ko('Zolder')) === 'pijl' && /, Overig/.test(ko('Zolder').textContent) && /rotate\(90deg\)/.test(uk('Overig').querySelector(':scope > svg').style.transform));
     d.getElementById('tab-mappen').click(); await slaap(30);
     const hr = d.querySelector('#mapLijst .maprij.huidig .nm');
-    controle('review: Huidig (favoriet): de ster achter de naam; ook voor de schermlezer', merk(hr) === 'ster' && /, favoriet, openen$/.test(hr.getAttribute('aria-label')), hr && hr.getAttribute('aria-label'));
+    controle('review: Huidig (favoriet): de ster achter de naam; ook voor de schermlezer', merk(hr) === 'ster' && /, favoriet( \(gekozen\))?$/.test(hr.getAttribute('aria-label')), hr && hr.getAttribute('aria-label'));
     const mv = d.getElementById('mapTekst'); mv.value = 'oud'; mv.dispatchEvent(new w.Event('input')); await slaap(30);
     const gv = [...d.querySelectorAll('#mapLijst .maprij .nm')].find((x) => x.textContent.indexOf('Oud') === 0);
     controle('review: Gevonden (Overig): de ↓ achter de naam', merk(gv) === 'pijl');
