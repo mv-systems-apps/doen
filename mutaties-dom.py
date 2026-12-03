@@ -103,7 +103,7 @@ M = [
  ("kop niet bijgewerkt bij tabwissel", "  $('balk-doen').hidden = naam !== 'doen';\n  kopTekenen();\n", "  $('balk-doen').hidden = naam !== 'doen';\n"),
  ("nieuwe map kiest en gaat naar Lijsten", "  handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);\n  mapAanwijzen(id);", "  handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);\n  kiesMap(id);"),
  ("mapscherm zonder balk", "  deelOpen($('mapScherm'), 'balk-mappen');", "  deelOpen($('mapScherm'), '');"),
- ("mapscherm: lijsten niet gefilterd", "    const zicht = lijstVolgorde(m).filter((l) => zoekVorm(l.naam).indexOf(z) !== -1);", "    const zicht = lijstVolgorde(m);"),
+ ('mapscherm: lijsten niet gefilterd', "const zicht = lijstVolgorde(m).filter((l) => zoekVorm(l.naam).indexOf(z) !== -1 || zoekVorm(l.notitie || '').indexOf(z) !== -1);", 'const zicht = lijstVolgorde(m);'),
  ("mapscherm: geen treffers", "  const treffers = z && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;", "  const treffers = false;"),
  ("mapscherm: actie in de gekozen map", "    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, al ? { lijst: al } : {}, aangemaakt()) }], b));", "    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, soort === 'notitie' ? { soort: 'notitie' } : {}, al ? { lijst: al } : {}, aangemaakt()) }], gekozen));"),
  ("mapscherm: placeholder blijft Map", "  const v = $('mapTekst'); vakLeeg(v); v.blur(); mapBalk('Lijst, actie of notitie');", "  const v = $('mapTekst'); vakLeeg(v); v.blur();"),
@@ -417,9 +417,14 @@ M = [
     ('inzoomen: viewport niet aangepast', "  if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);", ''),
     ('mapregel: pijltje kiest ook', "if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else kiesMap(r.dataset.id);", 'kiesMap(r.dataset.id);'),
     ('mapregel: pijltje geen knop', '\'<button class="nm" type="button"></button><button class="naar" type="button">\' + PIJL_RECHTS + \'</button>\'', '\'<button class="nm" type="button"></button><span class="naar" aria-hidden="true">\' + PIJL_RECHTS + \'</span>\''),
+    ('lijst: notitie niet bewaard', "for (const veld of ['naam', 'notitie', 'link']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'", "for (const veld of ['naam']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'"),
+    ('lijstscherm: geen notitie onder de kop', "if (l.notitie || ll) { const n = document.createElement('div'); n.className = 'kopnotitie';", "if (false) { const n = document.createElement('div'); n.className = 'kopnotitie';"),
+    ('mapscherm: geen linkteken bij een lijst', "        if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(l.link))); // 3 dec: zoals bij een map\n", ''),
+    ('lijsten-tab: geen linkteken in de kop', 'if (lj && veiligeLink(lj.link)) nm.appendChild(heeftLink(veiligeLink(lj.link)));', ''),
+    ('lijst zoeken: notitie niet', " || zoekVorm(l.notitie || '').indexOf(z) !== -1); // ook de notitie (3 dec)", ');'),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

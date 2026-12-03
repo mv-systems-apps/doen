@@ -672,4 +672,30 @@ module.exports = async () => {
     controle('tik op het pijltje: het mapscherm van Werk; de gekozen map blijft', !d.getElementById('mapScherm').hidden && w.eval('cs.id') === id('Werk') && w.eval('gekozen') === id('Huis'));
     w.close();
   }
+  if (deel('5zBE lijst: notitie en link, zoals bij een map (3 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.eval('gekozen');
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }], '" + huis + "'))"); await rust(2500);
+    w.eval("toonScherm('mappen'); mapOpenen('" + huis + "'); lijstOpenen('l1111')"); await slaap(50);
+    d.querySelector('#mapScherm .wdkop .bewerk').click(); await slaap(30);
+    const k = d.getElementById('keuze');
+    controle('lijst bewerken: velden Notitie en Link (geen labels in beeld)', !!k.querySelector('#lijstNotitie') && !!k.querySelector('#lijstLink') && !!k.querySelector('#lijstLinkOpen'));
+    k.querySelector('#lijstNotitie').value = 'Bonnetjes in de la'; k.querySelector('#lijstLink').value = 'example.org/tuin';
+    k.querySelector('#lijstOpslaan').click(); await slaap(80);
+    const l = JSON.parse(w.eval("JSON.stringify(recordNaarJson('lijst', modelVan('" + huis + "').lijsten.get('l1111')))"));
+    controle('opgeslagen in de lijst (link met https://)', l.notitie === 'Bonnetjes in de la' && l.link === 'https://example.org/tuin', JSON.stringify(l));
+    w.eval('tekenMapScherm()'); await slaap(30);
+    const kn = d.querySelector('#mapScherm .kopnotitie');
+    controle('lijstscherm: notitie en link onder de kop', !!kn && /Bonnetjes in de la/.test(kn.textContent) && !!kn.querySelector('.nlink .link'));
+    w.eval('lijstSluiten()'); await slaap(30);
+    controle('mapscherm: linkteken achter de lijstnaam', !!d.querySelector('#mapScherm .maprij[data-id="l1111"] .nm .heeftlink'));
+    const mv = d.getElementById('mapTekst'); mv.value = 'bonnetjes'; mv.dispatchEvent(new w.Event('input')); await slaap(30);
+    controle('zoeken in het mapscherm vindt de lijst ook op zijn notitie', !!d.querySelector('#mapScherm .maprij[data-id="l1111"]'));
+    mv.value = ''; mv.dispatchEvent(new w.Event('input'));
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(30);
+    controle('Lijsten: linkteken in de lijstkop', !!d.querySelector('[data-blok="lijst:l1111"] .lijstnaam .heeftlink'));
+    w.close();
+  }
 };

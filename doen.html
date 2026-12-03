@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-40qQTQfGUu76/TaJR3SxVjoGESNISM+UstKwtr6yjqw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rqalxLqBdi++6mZQyWnFymWkO4wu7L65hC/UwGWS5as='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -755,7 +755,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-043</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-044</div>
   </section>
 </main>
 
@@ -931,6 +931,9 @@ const SCHEMA = {
   /* Een lijst in een map (in het mapbestand). fav (1 dec): favoriet met volgnummer, zoals een map; de andere lijsten
      staan op naam (de volgorde in het bestand telt niet meer). */
   lijst: {
+    /* 3 dec: een notitie en een link, zoals bij een map; optionele velden, geen nieuw formaat. */
+    notitie: { type: 'tekst', zet: true },
+    link: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => veiligeLink(v) === v) },
     fav: { type: 'tekst', streng: true, zet: true, geldig: OOK_LEEG((v) => /^[1-9]\d{0,2}$/.test(v)), samen: 'stil' },
     prio: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === 'laag') }
   }
@@ -5721,6 +5724,8 @@ function tekenLijstScherm(c) {
   doel.querySelector('.terug').setAttribute('aria-label', 'Terug naar ' + c.naam);
   doel.querySelector('.terug').addEventListener('click', lijstSluiten);
   doel.querySelector('.bewerk').addEventListener('click', () => lijstBewerken(lid, b));
+  /* Notitie en link van de lijst onder de kop (3 dec), zoals in het mapscherm bij een map. */
+  { const ll = veiligeLink(l.link) || ''; if (l.notitie || ll) { const n = document.createElement('div'); n.className = 'kopnotitie'; n.appendChild(notitieRegel({ notitie: l.notitie, link: ll })); doel.querySelector('.wdkop').after(n); } }
   /* Ster en ↓: in het bewerkvenster (potlood), naast het kruisje (2 dec, middag). */
   const q = $('mapTekst').value, past = schoonTekst(q) && q[0] !== '/' ? zoekerOok(q) : null; // # zoekt op tag (1 dec)
   const vandaag = datumTekst(new Date());
@@ -6352,6 +6357,7 @@ function lijstKop(titel, tal, open, klik, lijstId, extra) {
   if (gekozenHier) lijstKeusBalk(kop);
   const nm = document.createElement('span'); nm.className = 'lijstnaam';
   const nt = document.createElement('span'); nt.className = 'lnm'; nt.textContent = titel; nm.appendChild(nt);
+  { const lj = lijstId && hm() ? hm().lijsten.get(lijstId) : null; if (lj && veiligeLink(lj.link)) nm.appendChild(heeftLink(veiligeLink(lj.link))); } // 3 dec
   const t = document.createElement('span'); t.className = 'tal'; t.textContent = tal;
   kop.append(kies, nm, t);
   if (extra) kop.appendChild(extra);
@@ -6544,6 +6550,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
         r.innerHTML = '<span class="lijstic">' + ic + '</span><span class="nm"></span>' +
           (grepen ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '<span class="lijsttal"></span><span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
         r.querySelector('.nm').textContent = l.naam;
+        if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(l.link))); // 3 dec: zoals bij een map
         if (merkVan(l)) blokMerk(r.querySelector('.nm'), merkVan(l));
         if (!grepen) {
           r.type = 'button';
@@ -6560,7 +6567,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
     doel.appendChild(sec);
   };
   if (z) {
-    const zicht = lijstVolgorde(m).filter((l) => zoekVorm(l.naam).indexOf(z) !== -1);
+    const zicht = lijstVolgorde(m).filter((l) => zoekVorm(l.naam).indexOf(z) !== -1 || zoekVorm(l.notitie || '').indexOf(z) !== -1); // ook de notitie (3 dec)
     /* Zoeken zonder passende lijst: het blok verdwijnt (zoals de route in een winkel in thuis). */
     if (!zicht.length) return false;
     blok('Lijsten', zicht, {});
@@ -6599,9 +6606,15 @@ function lijstBewerken(id, b) {
     ster.addEventListener('click', () => { lijstFavorietWisselen(b, id); zet(); if (cs.id) tekenMapScherm(); });
     onb.addEventListener('click', () => { opzijWisselen('lijst', b, id); zet(); if (cs.id) tekenMapScherm(); });
     k.querySelector('.kop').insertBefore(ster, k.querySelector('.kruis')); k.querySelector('.kop').insertBefore(onb, k.querySelector('.kruis')); }
-  k.querySelector('.opties').outerHTML = '<div class="bewerk"><div class="veld"><label for="lijstNaam" class="vh">Naam</label><input id="lijstNaam" type="text" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div></div>' +
+  k.querySelector('.opties').outerHTML = '<div class="bewerk"><div class="veld"><label for="lijstNaam" class="vh">Naam</label><input id="lijstNaam" type="text" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' + '<div class="veld"><label for="lijstNotitie" class="vh">Notitie</label><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="lijstNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' + '<div class="veld"><label for="lijstLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="lijstLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><input id="lijstLink" type="text" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' + '</div>' +
     '<div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" type="button" aria-label="Lijst verwijderen">' + PRULLENBAK + '</button><button class="knop" id="lijstOpslaan" type="button">Opslaan</button></div>';
   const inp = k.querySelector('#lijstNaam'); inp.value = l.naam;
+  /* Notitie en link (3 dec), zoals bij een map. */
+  const notEl = k.querySelector('#lijstNotitie'), linkEl = k.querySelector('#lijstLink');
+  notEl.value = l.notitie || ''; linkEl.value = linkTekst(l.link || '');
+  linkKnop(k.querySelector('#lijstLinkOpen'), linkEl);
+  notEl.addEventListener('input', () => vakGroei(notEl)); setTimeout(() => vakGroei(notEl), 0);
+  linkEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); linkEl.blur(); } });
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
   k.querySelector('#lijstOpslaan').addEventListener('click', () => {
     const naam = schoonTekst(inp.value);
@@ -6609,8 +6622,12 @@ function lijstBewerken(id, b) {
     const nn = normNaam(naam);
     const nf = naamFout(naam, l.naam, Array.from(m.lijsten.values()).some((x) => x.id !== id && normNaam(x.naam) === nn), 'een lijst');
     if (nf) { foutMelding(nf, true); return; }
+    const link = linkVanInvoer(linkEl.value);
+    if (link === null) { foutMelding(LINK_FOUT, true); return; }
     foutWeg(); sluitKeuze();
-    if (naam !== l.naam) handelen([{ actie: 'zet', soort: 'lijst', b, id, veld: 'naam', oud: l.naam, nieuw: naam }]);
+    const nieuw = { naam, notitie: schoonNotitie(notEl.value), link: link || '' }, hs = [];
+    for (const veld of ['naam', 'notitie', 'link']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst', b, id, veld, oud: l[veld] || '', nieuw: nieuw[veld] });
+    if (hs.length) handelen(hs);
   });
   k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); lijstVerwijderen(id, b); });
   keuzeTonen(k);
