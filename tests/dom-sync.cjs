@@ -663,6 +663,12 @@ module.exports = async () => {
     const n0 = od.verzoeken.length;
     w.document.dispatchEvent(new w.Event('visibilitychange')); await slaap(800);
     controle('net gesynchroniseerd en niets klaar: terugkomen haalt niets op', od.verzoeken.length === n0, od.verzoeken.slice(n0).join(' '));
+    { const n = od.verzoeken.length; w.dispatchEvent(new w.Event('online')); await slaap(800);
+      controle('net gesynchroniseerd: "weer online" (na de achtergrond vaak meteen) haalt ook niets op', od.verzoeken.length === n, od.verzoeken.slice(n).join(' ')); }
+    { const n = od.verzoeken.length; w.eval('vasteRonde()'); await slaap(800);
+      controle('net gesynchroniseerd: de vaste ronde (na de achtergrond vaak meteen achterstallig) haalt ook niets op', od.verzoeken.length === n); }
+    { w.eval('sync.offline = true'); const n = od.verzoeken.length; w.dispatchEvent(new w.Event('online')); await rust(2500);
+      controle('was echt offline: weer online synchroniseert wel', od.verzoeken.length > n); }
     w.eval('sync.laatst = Date.now() - 31000'); const n1 = od.verzoeken.length;
     w.document.dispatchEvent(new w.Event('visibilitychange')); await rust(2500);
     controle('langer dan 30 s geleden: terugkomen synchroniseert wel', od.verzoeken.length > n1);

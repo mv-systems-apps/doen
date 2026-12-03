@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hsVc6CD1m4Oc1+mFImDwxCOenGoYdGsgG39DvWQNOHs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GksWsksEcmlWg5e6QHdn5+ZPV3zCoSXvsc4HTVP2bu0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -758,7 +758,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-052</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-053</div>
   </section>
 </main>
 
@@ -8722,7 +8722,11 @@ async function opslagVastzetten() {
    Alle timers en app-brede luisteraars voor de gegevens op één plek (de update-
    controle staat bij "nieuwe versie"). */
 /* Verversen: elke paar minuten zolang de app in beeld is, en bij terugkomen of weer online. */
-setInterval(() => { if (!document.hidden) { dagNagaan(); planSync(0); } }, VERVERS_GEWOON);
+/* Pas net een geslaagde ronde en niets klaar: geen nieuwe. Ook voor de vaste ronde en voor "weer online": na de
+   achtergrond komen die vaak meteen (een achterstallige klok, het netwerk dat terugkomt), naast het terugkomen zelf. */
+function netGesynct() { return !!(sync.laatst && Date.now() - sync.laatst < TERUG_RUST && !wachtrij.length && !sync.mislukt && !sync.fout && !sync.offline); }
+function vasteRonde() { if (!document.hidden) { dagNagaan(); if (!netGesynct()) planSync(0); } }
+setInterval(vasteRonde, VERVERS_GEWOON);
 document.addEventListener('visibilitychange', () => {
   /* Naar de achtergrond met iets in de wachtrij: meteen versturen, niet pas bij de volgende keer openen. */
   if (document.hidden) { if (wachtrij.length && navigator.onLine) planSync(0); return; }
@@ -8737,13 +8741,13 @@ document.addEventListener('visibilitychange', () => {
     else if (!opnieuw) dagNagaan();
     /* Terug in de app: meteen, ook tijdens de wachttijd na een mislukte ronde. Was de vorige geslaagde ronde minder dan
        30 s geleden en staat er niets klaar, dan niet nog een (snel wisselen tussen apps); de vaste ronde loopt door. */
-    if (!(sync.laatst && Date.now() - sync.laatst < TERUG_RUST && !wachtrij.length && !sync.mislukt && !sync.fout)) planSync(300, true);
+    if (!netGesynct()) planSync(300, true);
   });
 });
 /* Een tabblad of venster sluiten met een niet-opgeslagen wijziging in het bewerkscherm: de vraag van de browser
    (de tekst kiest de browser). Zonder wijziging sluit het gewoon. */
 window.addEventListener('beforeunload', (e) => { if (bd.id && bdGewijzigd()) { e.preventDefault(); e.returnValue = ''; } });
-window.addEventListener('online', () => planSync(300, true)); // weer verbinding: meteen, niet de wachttijd na een mislukte ronde
+window.addEventListener('online', () => { if (!netGesynct()) planSync(300, true); }); // weer verbinding: meteen, niet de wachttijd na een mislukte ronde
 window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
 
 /* Een onverwachte fout: een regel in het logboek (Instellingen), niet in beeld; op de telefoon zie je de
