@@ -117,6 +117,9 @@
   /* De kop van het bewerkscherm: links de wisselknop en de drie notitieknoppen, rechts punaise, ster, kruisje. */
   #actieScherm .wdkop .notknoppen{display:flex;gap:4px;margin:0 auto 0 -2px;align-self:center}
   #actieScherm .wdkop .notknoppen .icoonknop.notknop{margin:0}
+  /* De rij Dag/Wk/Mnd 4 px dichter op de velden (4 dec): de niet-gekozen knoppen hebben geen vlak, zodat 12 px tot het vak
+     zichtbaar als zo'n 20 px wit oogde. */
+  #actieScherm #wanneerVeld{margin-top:-4px;margin-bottom:-4px}
   .notknoppen.verstopt{visibility:hidden} /* alleen in het notitieveld zichtbaar; de plek blijft */
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
   #actieScherm .wdkop .notknop svg{width:22px;height:22px}
@@ -781,7 +784,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-078</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-079</div>
   </section>
 </main>
 
