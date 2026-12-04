@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-w5XeigECHf/ZoIM21XWJ+dCXW/8Aa+7vjRO/FUHfMo8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PYSeZdyUnPTAGzzMLYuUISQTXLjwjJ0vC1AUj+FEcag='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -805,7 +805,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-09D</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-09E</div>
   </section>
 </main>
 
@@ -4985,7 +4985,7 @@ const VERTRAGING = 1500;
 const LOG = {
   archief: { titel: 'Archief', doel: 'archiefScherm', leeg: 'Nog niets gearchiveerd' }
 };
-const logStand = { open: '', max: 50, z: '', filter: 'alles', herhaal: false, anders: new Set() }; // anders: dagen die je zelf open- of dichtklapte (standaard alleen vandaag open, 4 dec), zolang Archief open is
+const logStand = { open: '', max: 50, z: '', filter: 'alles', herhaal: false, anders: new Set() }; // anders: dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open, 4 dec), zolang Archief open is
 /* De filters van Archief: wanneer gearchiveerd (alles, afgelopen week, maand, 3 maanden), los van Lijsten;
    Herhaal apart aan/uit. */
 const LOG_TIJD = [
@@ -5086,6 +5086,8 @@ function tekenLog() {
   /* Het aantal per dag over alles (ook wat nog niet getoond is). */
   const perDag = new Map();
   for (const x of alle) { const d = x.tijd.slice(0, 10); perDag.set(d, (perDag.get(d) || 0) + 1); }
+  /* Standaard open: de meest recente dag die er staat (4 dec; eerst alleen vandaag, wat zonder regel van vandaag alles dicht liet). */
+  const recent = alle.length ? alle[0].tijd.slice(0, 10) : '';
   let dag = '', lijst = null;
   for (const x of alle.slice(0, logStand.max)) {
     const d = x.tijd.slice(0, 10);
@@ -5093,8 +5095,8 @@ function tekenLog() {
       dag = d;
       const g = document.createElement('section'); g.className = 'blok loggroep'; g.dataset.dag = d;
       /* zoals in Lijsten ("gisteren 30 nov", "za 28 nov", "do 20 nov '25"), met een hoofdletter (een kop).
-         Inklapbaar, zoals de blokken in Lijsten; bij openen alleen vandaag open (4 dec); tijdens zoeken alles open. */
-      const kt = dagTekst(d, periodeTekst(d, vandaag)).lang, open = !!z || (d === vandaag) !== logStand.anders.has(d), dd = d;
+         Inklapbaar, zoals de blokken in Lijsten; bij openen alleen de meest recente dag open (4 dec); tijdens zoeken alles open. */
+      const kt = dagTekst(d, periodeTekst(d, vandaag)).lang, open = !!z || (d === recent) !== logStand.anders.has(d), dd = d;
       g.appendChild(alsKop(klapKop(kt[0].toUpperCase() + kt.slice(1), String(perDag.get(d)), open, () => { if (logStand.anders.has(dd)) logStand.anders.delete(dd); else logStand.anders.add(dd); tekenLog(); })));
       lijst = null;
       if (open) { lijst = document.createElement('div'); lijst.className = 'lijst'; g.appendChild(lijst); }

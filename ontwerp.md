@@ -850,5 +850,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 14l. **4 dec (versie 1352952-09B):** vegen op een (inklap)kop doet niets meer (geen ander filter of tabblad).
 14m. **4 dec (versie 1352952-09C):** Archief: rechts van het doosje het aantal regels in Archief (alle, los van filter en zoeken).
 14n. **4 dec (versie 1352952-09D):** Archief opent met alleen vandaag uitgeklapt; de andere dagen dicht (met hun aantal). Zelf open- of dichtklappen geldt zolang Archief open is; tijdens zoeken alles open.
+14o. **4 dec (versie 1352952-09E):** Archief opent met de meest recente dag uitgeklapt (ook als er vandaag niets is), de rest dicht.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

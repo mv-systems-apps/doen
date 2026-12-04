@@ -119,7 +119,7 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); w.eval("logOpenen('archief')"); await slaap(50);
     const hs = d.getElementById('archiefScherm'), dagen = () => [...hs.querySelectorAll('.loggroep')].map((g) => g.dataset.dag + ':' + g.querySelectorAll('.logrij').length).join();
     const voor = dagen(), vd = w.__doen.datumTekst(new Date());
-    controle('Archief bij openen (4 dec): elke dag een inklapbare kop met pijltje, alleen vandaag open', [...hs.querySelectorAll('.loggroep .kopbalk')].every((k) => !!k.querySelector('svg')) && hs.querySelectorAll('.loggroep').length === 3 && voor === vd + ':1,2026-11-01:0,2026-10-01:0'
+    controle('Archief bij openen (4 dec): elke dag een inklapbare kop met pijltje, alleen de meest recente dag (vandaag) open', [...hs.querySelectorAll('.loggroep .kopbalk')].every((k) => !!k.querySelector('svg')) && hs.querySelectorAll('.loggroep').length === 3 && voor === vd + ':1,2026-11-01:0,2026-10-01:0'
       && hs.querySelectorAll('.loggroep')[1].querySelector('.tal').textContent === '1', voor);
     hs.querySelectorAll('.loggroep .kopbalk')[1].click(); await slaap(30);
     controle('tik op een dichte dag: open; vandaag blijft open, de andere dicht', dagen() === vd + ':1,2026-11-01:1,2026-10-01:0', dagen());
@@ -130,6 +130,9 @@ module.exports = async () => {
     d.getElementById('logZoek').value = ''; d.getElementById('logZoek').dispatchEvent(new w.Event('input')); await slaap(30);
     w.eval('logSluiten()'); w.eval("logOpenen('archief')"); await slaap(50);
     controle('opnieuw openen: weer alleen vandaag open', dagen() === voor, dagen());
+    w.eval("logSluiten(); handelen(metDoel([{ actie: 'weg', soort: 'archief', id: [...hm().archief.entries()].find(([, g]) => g.tijd.slice(0, 10) === datumTekst(new Date()))[0] }], gekozen))"); await rust(500);
+    w.eval("logOpenen('archief')"); await slaap(50);
+    controle('niets van vandaag: de meest recente dag open, de rest dicht (4 dec)', dagen() === '2026-11-01:1,2026-10-01:0', dagen());
     w.close();
   }
 
