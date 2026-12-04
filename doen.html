@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IeetoSe2X+yxFNOenWLcRUCeFJ+0BFZAy7BRPFfT6A0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NInLVyMvockw4iqWjojbr/AE/cjw0Z2EPyWch/uVaOU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -780,7 +780,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-076</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-077</div>
   </section>
 </main>
 
@@ -1744,11 +1744,15 @@ function verwerktLezen(model) {
 function verwerktBij(model, apparaat, hids, nu, opruimen) {
   const v = verwerktLezen(model);
   if (hids.length) {
-    const e = v[apparaat] || { t: model.nu, r: [] };
-    e.t = model.nu; e.r.push({ t: model.nu, h: hids });
+    const e = v[apparaat] || { t: model.nu, r: [] }, laatst = e.r[e.r.length - 1];
+    /* Eén groep per dag (review 4 dec): zo blijft het deel klein, ook bij veel kleine uploads (elk bestand gaat bij elke
+       ronde heen en weer). */
+    e.t = model.nu;
+    if (laatst && laatst.t.slice(0, 10) === model.nu.slice(0, 10)) { laatst.t = model.nu; laatst.h = laatst.h.concat(hids); } else e.r.push({ t: model.nu, h: hids });
     if (opruimen) { const grens = tijdstipTekst(new Date(nu.getTime() - VERWERKT_DAGEN * 864e5)); e.r = e.r.filter((x) => x.t >= grens); }
     let tel = 0;
     for (let i = e.r.length - 1; i >= 0; i--) { tel += e.r[i].h.length; if (tel > VERWERKT_MAX && i < e.r.length - 1) { e.r = e.r.slice(i + 1); break; } }
+    { const l = e.r[e.r.length - 1]; if (l.h.length > VERWERKT_MAX) l.h = l.h.slice(-VERWERKT_MAX); } // ook binnen één dag hoogstens 300
     v[apparaat] = e;
   }
   if (opruimen) { const grens = tijdstipTekst(new Date(nu.getTime() - VERWERKT_WEG * 864e5)); for (const id of Object.keys(v)) if (v[id].t < grens) delete v[id]; }
@@ -2177,12 +2181,15 @@ function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId) {
     if (record.link) v.link = record.link;
     hs.push(Object.assign({ actie: 'nieuw', soort: 'item', id: kopieId, velden: v }, keer));
   }
-  if (a.herhaal) hs.push(klaarZet);
   if (a.herhaal) {
+    /* Het doorschuiven en klaar dragen ook bij/voorKlaar (review 4 dec): was deze keer intussen elders al afgevinkt (ook
+       een keer later), dan slaat de kern het hele afvinken over; anders schoof een achterlopend apparaat de datum met een
+       botsing terug. Klaar komt als laatste, zodat de eerdere handelingen nog de stand van vóór dit afvinken zien. */
     const volgende = volgendeKeer(a.datum, a.herhaal, vandaag, wens);
-    hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende });
+    hs.push(Object.assign({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende }, keer));
     const md = wens && +volgende.slice(8, 10) !== wens ? String(wens) : '';
-    if (md !== (record.maanddag || '')) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'maanddag', oud: record.maanddag || '', nieuw: md });
+    if (md !== (record.maanddag || '')) hs.push(Object.assign({ actie: 'zet', soort: 'item', id: a.id, veld: 'maanddag', oud: record.maanddag || '', nieuw: md }, keer));
+    hs.push(Object.assign(klaarZet, keer));
   } else {
     /* Klaar (niet herhalend): niet meer vastgezet en geen prioriteit; heropenen zet ze niet terug. */
     for (const veld of ['vast', 'prio']) if (record[veld]) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld, oud: record[veld], nieuw: '' });
@@ -2953,7 +2960,11 @@ function backupTalZetten(n) { if (backupTal.n === n) return; backupTal.n = n; ke
 function keuzeBewaren(k) { return bewaar(k, KEUZES[k].waarde()); }
 /* Het eigen kenmerk van deze browser (voor het deel "verwerkt" in de bestanden; 4 dec); bij de eerste start gemaakt. */
 let apparaat = '';
-async function apparaatLaden() { const v = await kvGet('apparaat'); if (isTekst(v) && APPARAAT.test(v)) apparaat = v; else { apparaat = willekeurig(6); await bewaar('apparaat', apparaat); } }
+async function apparaatLaden() {
+  /* Twee vensters die tegelijk voor het eerst starten: één tegelijk (Web Locks), zodat ze hetzelfde kenmerk krijgen (review 4 dec). */
+  const doe = async () => { const v = await kvGet('apparaat'); if (isTekst(v) && APPARAAT.test(v)) apparaat = v; else { apparaat = willekeurig(6); await bewaar('apparaat', apparaat); } };
+  return navigator.locks && navigator.locks.request ? navigator.locks.request('doen-apparaat', doe) : doe();
+}
 async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); kvDel('alleenSter'); kvDel('filtersKlein'); for (const k of ['vlakloos', 'filterloos', 'randloos']) kvDel(k); } // alleenSter en filtersKlein: keuzes van vóór 2 dec
 /* Keuzes wissen (op de telefoon en in het geheugen); alleenPerAppMap: alleen wat bij de map hoort. */
 async function keuzesWissen(alleenPerAppMap) {

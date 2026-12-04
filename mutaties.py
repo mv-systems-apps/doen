@@ -147,10 +147,14 @@ MUTATIES = [
   ('verwerkt: niet overgeslagen', '  const wachtrij = wachtrij0.filter((h) => !(h && h.hid && gedaan.has(h.hid)));', '  const wachtrij = wachtrij0.slice();'),
   ('verwerkt: niet bijgehouden', '  if (eigenApparaat && (wachtrij.length || gedaan.size)) verwerktBij(', '  if (false) verwerktBij('),
   ('verwerkt: alle apparaten tellen', 'const e = verwerktLezen(model)[eigenApparaat]; if (e) for (const x of e.r)', 'for (const e of Object.values(verwerktLezen(model))) for (const x of e.r)'),
-  ('verwerkt: alleen de laatste upload', 'e.t = model.nu; e.r.push({ t: model.nu, h: hids });', 'e.t = model.nu; e.r = [{ t: model.nu, h: hids }];'),
+  ('verwerkt: alleen de laatste upload', 'laatst.t = model.nu; laatst.h = laatst.h.concat(hids); }', 'laatst.t = model.nu; laatst.h = hids; }'),
+  ('verwerkt: niet per dag', 'if (laatst && laatst.t.slice(0, 10) === model.nu.slice(0, 10))', 'if (false)'),
   ('verwerkt: geen 14 dagen', 'e.r = e.r.filter((x) => x.t >= grens); }', '}'),
   ('verwerkt: geen maximum', 'if (tel > VERWERKT_MAX && i < e.r.length - 1)', 'if (false)'),
   ('verwerkt: oude regels blijven', 'for (const id of Object.keys(v)) if (v[id].t < grens) delete v[id]; }', '}'),
+  ('dubbel afvinken: doorschuiven zonder keer', "hs.push(Object.assign({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende }, keer));", "hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende });"),
+  ('dubbel afvinken: klaar zonder keer', '    hs.push(Object.assign(klaarZet, keer));', '    hs.push(klaarZet);'),
+  ('verwerkt: één dag onbegrensd', ' if (l.h.length > VERWERKT_MAX) l.h = l.h.slice(-VERWERKT_MAX); }', ' }'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

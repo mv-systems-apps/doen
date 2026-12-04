@@ -587,7 +587,7 @@ controle('3.1 afvinken: herhalend schuift door en onthoudt de dag van de maand; 
     const h1 = k.bouwAfvinken(huur, m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111');
     const h2 = k.bouwAfvinken(bel, m.items.get('a2222'), '2026-02-01T10:00', '2026-02-01', '');
     return gelijk([h1.map((h) => h.actie + (h.veld ? ':' + h.veld + '=' + h.nieuw : '')).join(), h2.map((h) => h.actie).join()].join('|'),
-      'archief,zet:klaar=2026-02-01T10:00,zet:datum=2026-02-28,zet:maanddag=31|zet');
+      'archief,zet:datum=2026-02-28,zet:maanddag=31,zet:klaar=2026-02-01T10:00|zet');
   }));
 controle('afvinken (29 nov): eenmalig → vast en prioriteit eraf; herhalend houdt ze', () => bouwTest(
   { items: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand', vast: '1', prio: 'hoog' }, a2222: { naam: 'Bellen', vast: '1', prio: 'hoog' }, a3333: { naam: 'Mailen', prio: 'laag' } } }, (k, m) => {
@@ -705,6 +705,15 @@ controle('4 dec: hernoemd en dan teruggetikt: precies zijn regel in Archief weg 
     const v = (tekst) => JSON.stringify(JSON.parse(tekst).verwerkt);
     return gelijk([lees(ander.tekst).items.get('b1111').notitie, v(oud.tekst) === v(F1), /telA0001/.test(v(F1))].join('|'), 'x|true|true');
   });
+  controle('review 4 dec: verwerkt: één groep per dag', () => {
+    let F = B({ items: { a1111: { naam: 'Bellen' } } }), oud = '';
+    const z = (hid, nu) => { F = K.synchroniseer(F, [H({ hid, actie: 'zet', soort: 'item', id: 'a1111', veld: 'notitie', oud, nieuw: hid })], nu, undefined, undefined, 'telA0001').tekst; oud = hid; };
+    z('d1a', new Date('2026-11-21T09:00:00')); z('d1b', new Date('2026-11-21T12:00:00')); z('d1c', new Date('2026-11-21T18:00:00')); z('d2a', new Date('2026-11-22T09:00:00'));
+    const r = JSON.parse(F).verwerkt.telA0001.r;
+    const veel = Array.from({ length: 320 }, (_, i) => H({ hid: 'v' + i, actie: 'zet', soort: 'item', id: 'a1111', veld: 'notitie', oud: i ? 'v' + (i - 1) : 'd2a', nieuw: 'v' + i }));
+    const groot = JSON.parse(K.synchroniseer(F, veel, new Date('2026-11-22T12:00:00'), undefined, undefined, 'telA0001').tekst).verwerkt.telA0001.r;
+    return gelijk(r.map((x) => x.h.join('+')).join(' / ') + ' | ' + groot.length + '/' + groot[0].h.length + '/' + groot[0].h[299], 'd1a+d1b+d1c / d2a | 1/300/v319');
+  });
   controle('4 dec: verwerkt opruimen: eigen uploads ouder dan 14 dagen weg, hoogstens 300 kenmerken, een regel van 90 dagen niet bijgewerkt weg', () => {
     const veel = Array.from({ length: 320 }, (_, i) => 'k' + i);
     const F = JSON.stringify(Object.assign(JSON.parse(B({ items: { a1111: { naam: 'Bellen' } } })), { verwerkt: { telA0001: { t: '2026-11-20T10:00', r: [{ t: '2026-11-01T10:00', h: ['oudje'] }, { t: '2026-11-20T10:00', h: veel }] }, telC0001: { t: '2026-08-01T10:00', r: [{ t: '2026-08-01T10:00', h: ['zzz'] }] }, telD0001: { t: '2026-10-01T10:00', r: [{ t: '2026-10-01T10:00', h: ['yyy'] }] } } }));
@@ -717,6 +726,15 @@ controle('4 dec: hernoemd en dan teruggetikt: precies zijn regel in Archief weg 
     return gelijk([Object.keys(v).join(), alle.includes('oudje'), alle.includes('nieuw1'), alle.length <= 301, alle2.join()].join('|'), 'telA0001,telD0001|false|true|true|jonger,nieuw2');
   });
 }
+controle('review 4 dec: een achterlopend apparaat vinkt een keer af die elders al twee keer verder is: niets verandert (geen datum terug, geen botsing)', () => bouwTest(
+  { items: { a1111: { naam: 'Gras', datum: '2026-02-01', herhaal: 'week' } } }, (k, m) => {
+    const oud = JSON.parse(JSON.stringify(m.items.get('a1111'))), a0 = k.actieLijst(m)[0];
+    for (const h of k.bouwAfvinken(a0, m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111')) k.pasToe(m, H(h));
+    for (const h of k.bouwAfvinken(k.actieLijst(m).find((x) => x.id === 'a1111'), m.items.get('a1111'), '2026-02-08T10:00', '2026-02-08', 'h2222', 'k2222')) k.pasToe(m, H(h));
+    const st = k.bouwAfvinken(a0, oud, '2026-02-09T10:00', '2026-02-01', 'h3333', 'k3333').map((h) => k.pasToe(m, H(h)).status);
+    const r = m.items.get('a1111');
+    return gelijk([r.datum, r.klaar, m.archief.size, st.every((x) => x === 'al')].join('|'), '2026-02-15|2026-02-08T10:00|2|true');
+  }));
 controle('30 nov: terugzetten uit Gedaan haalt de regel in Archief weg (zelfde naam en moment); zonder archief blijft hij', () => bouwTest(
   { items: { a1111: { naam: 'Bellen', klaar: '2026-02-01T10:00' }, a2222: { naam: 'Mailen', klaar: '2026-02-01T10:00' } },
     archief: { h3333: { naam: 'Mailen', tijd: '2026-02-01T10:00' }, h1111: { naam: 'Bellen', tijd: '2026-02-01T10:00' }, h2222: { naam: 'Bellen', tijd: '2026-01-01T10:00' } } }, (k, m) => {
@@ -745,7 +763,7 @@ controle('1 dec: een herhalende die al voor deze keer afgevinkt is (datum doorge
     for (const h of k.bouwAfvinken(oud, m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111')) k.pasToe(m, H(h));
     const tweede = k.bouwAfvinken(oud, rec, '2026-02-01T10:05', '2026-02-01', 'h2222', 'k2222');
     const st = tweede.map((h) => k.pasToe(m, H(h)));
-    return gelijk([m.archief.size, Array.from(m.items.values()).filter((x) => x.van === 'a1111').length, m.items.get('a1111').datum, st.filter((r) => r.reden === 'al-gedaan').length].join('|'), '1|1|2026-03-01|2');
+    return gelijk([m.archief.size, Array.from(m.items.values()).filter((x) => x.van === 'a1111').length, m.items.get('a1111').datum, st.filter((r) => r.reden === 'al-gedaan').length].join('|'), '1|1|2026-03-01|' + tweede.length); // sinds 4 dec het hele afvinken
   }));
 controle('1 dec: gewoon afvinken (één apparaat): de kopie en Archief komen er wel', () => bouwTest(
   { items: { a1111: { naam: 'Filter', datum: '2026-02-01', herhaal: 'maand' } } }, (k, m) => {
