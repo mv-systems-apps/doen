@@ -775,6 +775,18 @@ async def main():
         r = await pg.evaluate('''() => { const terug = (x) => /M9 14 4 9l5-5/.test(x) && !/M4 12a8 8 0 0 1 14-5\.3/.test(x);
           return [terug(VEEG_ICOON.opn), typeof OPNIEUW_IC === 'function' && terug(OPNIEUW_IC('#334E68', 26)), /M4 12a8 8 0 0 1 14-5\.3/.test(HERHAAL_IC)].join(); }''')
         check('Opnieuw: terug-pijl (Archief en vegen); Herhalen houdt het ronde icoon', r == 'true,true,true', r)
+        # Notitieknoppen alleen zichtbaar in het notitieveld (4 dec); een tik op een knop houdt de focus in het veld.
+        await pg.evaluate("async () => { const id = acties.find((a) => !a.klaar && a.soort !== 'notitie').id; actieOpenen(id); await new Promise((x) => setTimeout(x, 150)); }")
+        await pg.mouse.click(5, 5); await pg.wait_for_timeout(50)
+        zicht = "() => getComputedStyle(document.querySelector('#actieScherm .notknoppen')).visibility"
+        z0 = await pg.evaluate(zicht)
+        await pg.click('#actieNotitie'); await pg.wait_for_timeout(80); z1 = await pg.evaluate(zicht)
+        await pg.click('#actieScherm .notknop[aria-label="Regel onderaan"]'); await pg.wait_for_timeout(80)
+        z2 = await pg.evaluate("() => [getComputedStyle(document.querySelector('#actieScherm .notknoppen')).visibility, document.activeElement.id].join('/')")
+        await pg.click('#actieNaam'); await pg.wait_for_timeout(80); z3 = await pg.evaluate(zicht)
+        await pg.keyboard.press('Tab'); await pg.wait_for_timeout(80); z4 = await pg.evaluate(zicht)
+        await pg.evaluate("() => { document.getElementById('actieNotitie').value = ''; actieDicht(); }")
+        check('notitieknoppen alleen zichtbaar in het notitieveld (met het toetsenbord altijd); tikken houdt de focus daar', [z0, z1, z2, z3, z4] == ['hidden', 'visible', 'visible/actieNotitie', 'hidden', 'visible'], str([z0, z1, z2, z3, z4]))
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)

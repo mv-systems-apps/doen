@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NInLVyMvockw4iqWjojbr/AE/cjw0Z2EPyWch/uVaOU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xQn7Hks5Xev+2Yn/vVE//ZcLeGWJvNGNJ22H+Ia3iCA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -117,6 +117,7 @@
   /* De kop van het bewerkscherm: links de wisselknop en de drie notitieknoppen, rechts punaise, ster, kruisje. */
   #actieScherm .wdkop .notknoppen{display:flex;gap:4px;margin:0 auto 0 -2px;align-self:center}
   #actieScherm .wdkop .notknoppen .icoonknop.notknop{margin:0}
+  .notknoppen.verstopt{visibility:hidden} /* alleen in het notitieveld zichtbaar; de plek blijft */
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
   #actieScherm .wdkop .notknop svg{width:22px;height:22px}
   /* De datum: als een invoerveld, met het kalendericoon links, de datum links en de pijlen samen rechts. */
@@ -780,7 +781,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-077</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-078</div>
   </section>
 </main>
 
@@ -5608,6 +5609,15 @@ function notitieKnoppen(vak, na) {
     b.addEventListener('click', () => regelErbij(vak, waar));
     rij.appendChild(b);
   }
+  /* Alleen zichtbaar als je in het notitieveld zit (4 dec); de plek blijft (de kop verspringt niet). Een tik op een knop houdt
+     de focus in het veld (hierboven). Met het toetsenbord blijven ze zichtbaar, anders kun je er niet heen tabben. */
+  const stand = () => { rij.classList.toggle('verstopt', !(metToetsen || document.activeElement === vak || rij.contains(document.activeElement))); };
+  vak.addEventListener('focus', stand); vak.addEventListener('blur', () => setTimeout(stand, 0));
+  rij.addEventListener('focusout', () => setTimeout(stand, 0));
+  /* Wisselen tussen toetsenbord en aanraken: opnieuw kijken (metToetsen wordt eerder in die gebeurtenis gezet). */
+  const wissel = (e) => { if (!rij.isConnected) { document.removeEventListener('keydown', wissel); document.removeEventListener('pointerdown', wissel, true); return; } if (e.type !== 'keydown' || e.key === 'Tab') setTimeout(stand, 0); };
+  document.addEventListener('keydown', wissel); document.addEventListener('pointerdown', wissel, true);
+  stand();
 }
 /* De datum van vandaag als "dd-mm " (met een spatie erachter: daar begin je te typen). */
 function datumKort(d) { return tweeCijfers(d.getDate()) + '-' + tweeCijfers(d.getMonth() + 1) + ' '; }
