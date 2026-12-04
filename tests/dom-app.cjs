@@ -9,7 +9,7 @@ module.exports = async () => {
     await slaap(900);
     const dA = wA.document;
     dA.getElementById('tab-instellingen').click(); await slaap(50);
-    controle('toestand: Bijgewerkt om hh:mm, knop Nu synchroniseren', dA.getElementById('syncWoord').textContent === 'Bijgewerkt' && /^om \d{2}:\d{2}$/.test(dA.getElementById('syncSub').textContent) && dA.getElementById('btnSyncNu').textContent === 'Nu synchroniseren',
+    controle('toestand: Bijgewerkt hh:mm (zonder om, 4 dec), knop Nu synchroniseren', dA.getElementById('syncWoord').textContent === 'Bijgewerkt' && /^\d{2}:\d{2}$/.test(dA.getElementById('syncSub').textContent) && dA.getElementById('btnSyncNu').textContent === 'Nu synchroniseren',
       dA.getElementById('syncWoord').textContent + ' / ' + dA.getElementById('syncSub').textContent);
     wA.eval("sync.offline = true; wachtrij.push({}, {}, {}); tekenWolk();"); await slaap(50);
     controle('toestand: Offline in oranje met wachtende wijzigingen', dA.getElementById('syncWoord').textContent === 'Offline' && /^3 wijzigingen wachten · laatst bijgewerkt \d{2}:\d{2}$/.test(dA.getElementById('syncSub').textContent) && dA.getElementById('syncToestand').classList.contains('warn'),

@@ -223,7 +223,7 @@ M = [
  ("filters: icoon 22", "b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 20) + '<span class=\"n\">'", "b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 22) + '<span class=\"n\">'"),
  ('filters: gekozen zonder kleur', '    if (aan) b.style.background = DOEN_KLEUR[k]; // alleen het gekozen filter', '    if (!aan) b.style.background = DOEN_KLEUR[k]; // alleen het gekozen filter'),
  ("mappaneel: titel weer tekst", "  titelIc();\n  const ster = document.createElement('button');", "  const ster = document.createElement('button');"),
- ("lijstpaneel: titel weer tekst", "  k.querySelector('.kop h3').innerHTML = '<span class=\"paneelic\" aria-hidden=\"true\">' + lijstIcoon(", "  if (0) k.querySelector('.kop h3').innerHTML = '<span class=\"paneelic\" aria-hidden=\"true\">' + lijstIcoon("),
+ ("lijstpaneel: titel weer tekst", "  k.querySelector('.kop h3').innerHTML = '<span class=\"paneelic\" aria-hidden=\"true\">' + LIJST_VOL(", "  if (0) k.querySelector('.kop h3').innerHTML = '<span class=\"paneelic\" aria-hidden=\"true\">' + LIJST_VOL("),
  ("archiveren: melding zegt verwijderd", "(archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')", "' verwijderd.'"),
  ("archiveren: notitie niet mee", "  if (r.notitie) v.notitie = r.notitie;\n", ""),
  ("archiveren: herhaal van de herhalende niet mee", "const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');", "const her = r.herhaal || '';"),
@@ -413,7 +413,7 @@ M = [
     ('archief-venster: geen lijstregel', "pl.classList.add('leesplekregel'); vol.insertBefore(pl, vol.querySelector('.nregel.grijs')); }", '}'),
     ('archief-venster: label altijd Actie', "(x.wat === 'notitie' ? 'Notitie' : 'Actie')", "'Actie'"),
     ('archief-scherm: woord in de kop', "h2.className = 'logtitel vh';", "h2.className = 'logtitel';"),
-    ('archief-venster: titel het woord', '  k.querySelector(\'.kop h3\').innerHTML = \'<span class="paneelic" aria-hidden="true">\' + ARCHIEF_IC + \'</span><span class="vh">Archief</span>\';\n', ''),
+    ('archief-venster: titel het woord', '  k.querySelector(\'.kop h3\').innerHTML = \'<span class="paneelic" aria-hidden="true">\' + ARCHIEF_VOL + \'</span><span class="vh">Archief</span>\';\n', ''),
     ('vensters: geen stand-bericht', "{ if (vensterKanaal) try { vensterKanaal.postMessage({ type: 'stand' }); }", "{ if (false) try { vensterKanaal.postMessage({ type: 'stand' }); }"),
     ('vensters: stand-bericht genegeerd', "if (e.data && e.data.type === 'stand' && !document.hidden)", 'if (false)'),
     ('sluiten: geen vraag', "if (bd.id && bdGewijzigd()) { e.preventDefault(); e.returnValue = ''; }", "if (false) { e.preventDefault(); e.returnValue = ''; }"),
@@ -509,6 +509,12 @@ M = [
     ('Archief: alle dagen open bij openen', "open = !!z || (d === recent) !== logStand.anders.has(d)", "open = !!z || !logStand.anders.has(d)"),
     ('Archief: alleen vandaag open (niet de meest recente dag)', "open = !!z || (d === recent) !== logStand.anders.has(d)", "open = !!z || (d === vandaag) !== logStand.anders.has(d)"),
     ('Archief: open dag volgt het filter', "let recent = ''; for (const x of verz.values()) if", "let recent = ''; for (const x of alle) if"),
+    ('titelicoon: leesvenster weer lijn', "  k.querySelector('.leesplek').innerHTML = OOG_VOL;", "  k.querySelector('.leesplek').innerHTML = OOG(24);"),
+    ('titelicoon: Archief weer lijn', "'<span class=\"kopicoon logicoon\">' + ARCHIEF_VOL", "'<span class=\"kopicoon logicoon\">' + ARCHIEF_IC"),
+    ('titelicoon: Archief-venster weer lijn', "aria-hidden=\"true\">' + ARCHIEF_VOL + '</span><span class=\"vh\">Archief</span>'", "aria-hidden=\"true\">' + ARCHIEF_IC + '</span><span class=\"vh\">Archief</span>'"),
+    ('titelicoon: lijstscherm weer lijn', "<span class=\"kopicoon\" aria-hidden=\"true\">' + LIJST_VOL(kleurVan(c)) + '</span>", "<span class=\"kopicoon\" aria-hidden=\"true\">' + lijstIcoon(kleurVan(c), false) + '</span>"),
+    ('titelicoon: lijstpaneel weer lijn', "aria-hidden=\"true\">' + LIJST_VOL(kleurVan(model && model.mappen.get(b))) + '</span>", "aria-hidden=\"true\">' + lijstIcoon(kleurVan(model && model.mappen.get(b)), false) + '</span>"),
+    ('Instellingen: weer om voor de tijd', "woord = 'Bijgewerkt'; sub = tijd(sync.laatst)", "woord = 'Bijgewerkt'; sub = 'om ' + tijd(sync.laatst)"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS'

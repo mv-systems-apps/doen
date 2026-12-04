@@ -531,7 +531,7 @@ module.exports = async () => {
       && d.querySelector('#lijstRest .maprij .lijstic svg').getAttribute('stroke') === '#2D69EB', msNamen('#lijstRest'));
     w.__doen.lijstOpenen('l1111'); await slaap(30);
     const ster = () => d.querySelector('#keuze .kop .ster'), bewerk = async (l) => { w.eval("lijstBewerken('" + l + "', '" + huis + "')"); await slaap(30); };
-    controle('lijstscherm (2 dec): geen ster in de kop; lijsticoon in de mapkleur', !d.querySelector('#mapScherm .wdkop .ster') && d.querySelector('#mapScherm .wdkop .kopicoon svg').getAttribute('stroke') === '#2D69EB');
+    controle('lijstscherm (2 dec): geen ster in de kop; lijsticoon gevuld in de mapkleur (4 dec)', !d.querySelector('#mapScherm .wdkop .ster') && d.querySelector('#mapScherm .wdkop .kopicoon svg').getAttribute('fill') === '#2D69EB' && d.querySelector('#mapScherm .wdkop .kopicoon svg').classList.contains('lijstvol'));
     await bewerk('l1111');
     controle('bewerkvenster van een lijst: ster en ↓ naast het kruisje (uit)', !!ster() && ster().getAttribute('aria-pressed') === 'false' && ster().nextElementSibling.classList.contains('opzij') && ster().nextElementSibling.nextElementSibling.classList.contains('kruis'));
     ster().click(); await slaap(30);

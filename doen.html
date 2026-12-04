@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QRzrKtIvMdWwRIDudf7QzKNm8r4A+S0hn2Djz+A8fyQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mp//wh59np9m352cjhq73EG8MJX4ISf+BU6ln9RDG68='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -805,7 +805,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-09E</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-09F</div>
   </section>
 </main>
 
@@ -4374,7 +4374,7 @@ function tekenToestand(auth, appMap) {
   else if (sync.bezig) { woord = 'Bezig…'; ic = WOLK('#334E68', ''); }
   else if (sync.offline) { woord = 'Offline'; sub = [wacht, sync.laatst ? 'laatst bijgewerkt ' + tijd(sync.laatst) : ''].filter(Boolean).join(' · '); warn = true; ic = WOLK('#A84A0A', '<path d="M4 4l16 16"></path>'); }
   else if (sync.fout) { woord = 'Niet gelukt'; sub = sync.fout; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); }
-  else if (sync.laatst) { woord = 'Bijgewerkt'; sub = 'om ' + tijd(sync.laatst) + (wacht ? ' · ' + wacht : ''); }
+  else if (sync.laatst) { woord = 'Bijgewerkt'; sub = tijd(sync.laatst) + (wacht ? ' · ' + wacht : ''); } // zonder "om" (4 dec)
   else { woord = 'Gekoppeld'; sub = wacht; }
   $('syncToestand').className = 'synctoestand' + (warn ? ' warn' : '');
   $('syncIcoon').innerHTML = ic;
@@ -5029,7 +5029,7 @@ function archiefTonen() {
   /* Geen terug-pijl (een tabblad); links het archiefdoosje, rechts de filters; de titel voor de schermlezer. */
   doel.innerHTML = '<div class="wdkop"><h2></h2></div><div class="loglijst"></div>';
   const h2 = doel.querySelector('h2'); h2.className = 'logtitel vh'; h2.textContent = c.titel;
-  h2.insertAdjacentHTML('beforebegin', '<span class="kopicoon logicoon">' + ARCHIEF_IC + '</span><span class="tal logtal"></span>');
+  h2.insertAdjacentHTML('beforebegin', '<span class="kopicoon logicoon">' + ARCHIEF_VOL + '</span><span class="tal logtal"></span>');
   /* De filters: klein rechts in de kop; openen op Alles, Herhaal uit. */
   const fw = document.createElement('div'); fw.className = 'logfilters';
   const tekenFilters = (focus) => {
@@ -5142,7 +5142,7 @@ function logRegelWeg(soort, id) {
   const st = { naam: x.naam, datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16) };
   const k = keuzePaneel('Archief');
   /* Titel: het archiefdoosje, "Archief" voor de schermlezer. */
-  k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + ARCHIEF_IC + '</span><span class="vh">Archief</span>';
+  k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + ARCHIEF_VOL + '</span><span class="vh">Archief</span>';
   /* Zoals de andere vensters: geen zichtbare labels, 12 px tussen alles, Opnieuw grijs als de prullenbak. */
   k.querySelector('.opties').outerHTML = '<div class="logvelden bewerk">' +
     '<div class="veld"><label for="lzNaam" class="vh">' + (x.wat === 'notitie' ? 'Notitie' : 'Actie') + '</label><textarea id="lzNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
@@ -5533,7 +5533,7 @@ function notitiePaneel(a, inhoud) {
      knoppen; daaronder de naam helemaal, over de volle breedte; lijst en map direct boven de datumregel. */
   k.innerHTML = '<div class="paneel"><div class="kop"><span class="leesplek"></span><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><h3 class="leesnaam"></h3></div>';
   k.querySelector('.leesnaam').textContent = a.naam;
-  k.querySelector('.leesplek').innerHTML = OOG(24);
+  k.querySelector('.leesplek').innerHTML = OOG_VOL;
   { const c = a.b && model ? model.mappen.get(a.b) : null, lnv = a.lijstNaam || lijstNaamVan(a), ln = c ? (lnv || 'Lijst?') : '';
     if (c) { const tmp = document.createElement('div');
       const tx = document.createElement('span'), l1 = document.createElement('span'); l1.textContent = ln; if (!lnv) l1.className = 'zonder';
@@ -6033,7 +6033,7 @@ function tekenLijstScherm(c) {
   if (!l) { lijstSluiten(); return; }
   const lid = l.id;
   const doel = $('mapScherm');
-  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><span class="kopicoon" aria-hidden="true">' + lijstIcoon(kleurVan(c), false) + '</span>' +
+  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><span class="kopicoon" aria-hidden="true">' + LIJST_VOL(kleurVan(c)) + '</span>' +
     '<h2 class="metsub"><span class="nm"></span><span class="sub"></span></h2><button class="icoonknop bewerk" type="button" aria-label="Lijst bewerken">' + POTLOOD + '</button></div>' +
     '<div class="mapinhoud"></div>';
   doel.querySelector('h2 .nm').textContent = l.naam;
@@ -6589,8 +6589,13 @@ const BLAADJE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="28" heig
 const BLAADJE_RIJ = BLAADJE.replace('<svg ', '<svg class="bladrij" ');
 /* De wisselknop in het bewerkscherm (4 dec): gevuld, en toont wat het is (actie: rondje met vinkje, notitie: blaadje);
    een tik zet om naar het andere. */
-const ACTIE_VOL = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.9" fill="#334E68"></circle><path d="M8 12.5l3 3 5-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
-const BLAADJE_VOL = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z" fill="#334E68" stroke="#334E68" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9 10h6M9 14h6M9 18h4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="square"></path></svg>';
+const ACTIE_VOL = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.9" fill="#334E68"></circle><path d="M7.6 12.4l3.2 3.2 5.6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+const BLAADJE_VOL = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h11l5 5v15H4z" fill="#334E68" stroke="#334E68" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8 10.5h8M8 14.5h8M8 18.5h5" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="square"></path></svg>';
+/* Titelicoontjes linksboven in de gevulde stijl van de wisselknop (4 dec; ongeveer 22 px): het leesvenster (oog), Archief (doosje)
+   en een lijst (in de mapkleur). De knoppen rechts blijven lijnen. */
+const OOG_VOL = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12s3.8-7.5 10.5-7.5S22.5 12 22.5 12s-3.8 7.5-10.5 7.5S1.5 12 1.5 12z" fill="#334E68"></path><circle cx="12" cy="12" r="3.4" fill="#FFFFFF"></circle></svg>';
+const ARCHIEF_VOL = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2.5" width="20" height="6" rx="1.3" fill="#334E68"></rect><path d="M4 10h16v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" fill="#334E68"></path><path d="M9.5 13.8h5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path></svg>';
+const LIJST_VOL = (kleur) => '<svg class="lijstic lijstvol" width="24" height="24" viewBox="0 0 24 24" fill="' + kleur + '" aria-hidden="true"><rect x="2" y="2.5" width="20" height="8" rx="1.8"></rect><rect x="2" y="13.5" width="20" height="8" rx="1.8"></rect></svg>';
 const ARCHIEF_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>';
 /* Lijsticoon in een kleur (de mapkleur); gestippeld voor Lijst? (nog geen lijst). */
 function lijstIcoon(kleur, stippel) {
@@ -6937,7 +6942,7 @@ function lijstBewerken(id, b) {
   sluitKeuze();
   const k = keuzePaneel('Lijst');
   /* De titel is het lijsticoon in de kleur van de map (geen knop); "Lijst" voor de schermlezer. */
-  k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + lijstIcoon(kleurVan(model && model.mappen.get(b)), false).replace('width="22" height="22"', 'width="24" height="24"') + '</span><span class="vh">Lijst</span>';
+  k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + LIJST_VOL(kleurVan(model && model.mappen.get(b))) + '</span><span class="vh">Lijst</span>';
   /* Ster en ↓ naast het kruisje, zoals bij een map; meteen, los van Opslaan. */
   { const ster = document.createElement('button'), onb = document.createElement('button');
     ster.type = onb.type = 'button'; ster.className = 'icoonknop ster'; onb.className = 'icoonknop opzij';
