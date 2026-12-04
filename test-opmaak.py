@@ -309,7 +309,7 @@ async def main():
           actieLezen(acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 50));
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
           const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)); sluitKeuze(); return a.join() + '|' + b.join(); }''')
-        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm 4 dec: omzetten | punaise ! ↓ oog kruisje) en in het leesvenster (Nieuw, punaise, !, ↓, kruisje)', r == 'gat,4,4,4,4|4,4,4,4', r)
+        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm 4 dec: omzetten | punaise ! ↓ oog kruisje) en in het leesvenster (op 360 px alleen Nieuw en het kruisje)', r == 'gat,4,4,4,4|4', r)
         # Grote knoppen (1 dec): 48 px, zo hoog als de zoekvelden (Instellingen: Aanmelden e.d.).
         r = await pg.evaluate('''async () => { toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 50));
           const h = [...document.querySelectorAll('#scherm-instellingen .knop')].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)); toonScherm('doen');
@@ -738,8 +738,8 @@ async def main():
         # houdt zijn vlak; in Instellingen het standaardfilter als de filters.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), T = 'rgba(0, 0, 0, 0)', bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen';
           const u = [];
-          const n = acties.find((a) => !a.klaar); const vast = n.vast; actieLezen(n); await w(); const m = document.querySelector('#keuze .merk-vast');
-          m.setAttribute('aria-pressed', 'true'); u.push(bg(m) === T); sluitKeuze(); await w();
+          const n = acties.find((a) => !a.klaar && a.soort !== 'notitie'); actieOpenen(n.id); await w(); const m = document.querySelector('#actieScherm .wdkop .merk-vast'); // 4 dec: in de kop van het bewerkscherm
+          m.setAttribute('aria-pressed', 'true'); u.push(bg(m) === T); actieDicht(); await w();
           const v = document.createElement('button'); v.className = 'icoonknop volgorde'; v.setAttribute('aria-pressed', 'true'); const kb = document.querySelector('.kopbalk'); kb.appendChild(v); u.push(bg(v) !== T); v.remove();
           toonScherm('doen'); await w(); sorteerMenu(); await w(); u.push(bg(document.getElementById('sorteren')) !== T); sorteerMenuDicht(); await w();
           toonScherm('instellingen'); await w(); const dk = [...document.querySelectorAll('.doenkeuze')]; u.push(dk.filter((x) => x.getAttribute('aria-checked') === 'false').every((x) => bg(x) === T) && dk.some((x) => x.getAttribute('aria-checked') === 'true' && bg(x) !== T));
@@ -794,6 +794,21 @@ async def main():
         k1 = await pg.evaluate(kz); await pg.click('#actieNotitie'); await pg.wait_for_timeout(80); k2 = await pg.evaluate(kz)
         await pg.evaluate("() => actieDicht()")
         check('bewerkscherm: buiten de notitie punaise, ! en ↓ in de kop; in de notitie de notitieknoppen; Nieuw niet in het bewerkscherm', k1.split(',')[1:4] == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'] and 'Nieuw' not in k1 and k2.split(',')[1:4] == ['Datum bovenaan', 'Regel bovenaan', 'Regel onderaan'] and 'Vastzetten' not in k2, k1 + ' / ' + k2)
+        # Overloop (4 dec): wat niet in de kop van het bewerkscherm past, staat in het leesvenster; niets dubbel, samen alle drie.
+        ov = []
+        for bw in (280, 296, 310, 320, 360, 1280):
+            octx = await b.new_context(viewport={'width': bw, 'height': 760}); op = await octx.new_page()
+            await op.goto(BASIS + 'doen.html'); await op.wait_for_timeout(500); await op.evaluate(DATA); await op.wait_for_timeout(100)
+            if bw > 1000: await op.evaluate("() => { laptop = true; laptopToepassen(); }")
+            await op.evaluate("async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 150)); }")
+            await op.mouse.click(2, 400); await op.wait_for_timeout(60)
+            kop = await op.evaluate("() => [...document.querySelectorAll('#actieScherm .wdkop .merkknop')].filter((x) => x.offsetParent).map((x) => x.getAttribute('aria-label'))")
+            await op.evaluate("async () => { actieDicht(); actieLezen(acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 80)); }")
+            lees = await op.evaluate("() => [...document.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).filter((x) => x !== 'Nieuw')")
+            nw = await op.evaluate("() => !!document.querySelector('#keuze .kop .merk-nieuw')")
+            ov.append((bw, kop, lees, nw)); await octx.close()
+        goed = all(sorted(k + l) == ['Belangrijk', 'Onbelangrijk', 'Vastzetten'] and not set(k) & set(l) and n for (_, k, l, n) in ov)
+        check('overloop: kop van het bewerkscherm + leesvenster samen precies punaise, ! en ↓ (niets dubbel), Nieuw in het leesvenster; 280–1280 px', goed and len(ov[3][1]) == 3, str([(w, len(k), len(l)) for (w, k, l, n) in ov]))
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)

@@ -334,7 +334,9 @@ module.exports = async () => {
     const id = (n) => wP.eval("acties.find((a) => a.naam === " + JSON.stringify(n) + ").id");
     const namen = () => [...dP.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.textContent).join(',');
     const koppen = () => [...dP.querySelectorAll('#doenLijst .kopbalk')].map((k) => k.firstChild.textContent).join(',');
-    /* Leesvenster: punaise en ster in de kop, meteen */
+    /* Leesvenster: punaise en ster in de kop, meteen. Sinds 4 dec alleen wat niet in de kop van het bewerkscherm past:
+       een smal scherm, dan staan ze allemaal hier. */
+    Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 200 });
     wP.veegActies(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"]')).links(); await slaap(20);
     const k = dP.getElementById('keuze');
     controle('leesvenster: punaise, ! en ↓ in de kop (2 dec), uit', !!k.querySelector('.kop .merk-vast') && k.querySelector('.kop .merk-vast').getAttribute('aria-pressed') === 'false' && k.querySelector('.kop .merk-vast').nextElementSibling === k.querySelector('.kop .merk-hoog') && k.querySelector('.kop .merk-hoog').nextElementSibling === k.querySelector('.kop .merk-laag') && k.querySelector('.kop .merk-laag').nextElementSibling.classList.contains('kruis') && k.querySelector('.kop .merk-hoog').getAttribute('aria-label') === 'Belangrijk');
@@ -352,11 +354,13 @@ module.exports = async () => {
       controle('vastgezet ook in ' + f, koppen().split(',')[0] === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten', koppen() + ' ' + namen());
     }
     [...dP.querySelectorAll('#doenFilters .filter')][0].click(); await slaap(20);
+    Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 1024 });
     wP.eval("actieOpenen(" + JSON.stringify(id('APK')) + ")"); await slaap(30);
     const kop = dP.querySelector('#actieScherm .wdkop');
         const prio = () => wP.eval("model.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
     controle('bewerkscherm (4 dec): punaise, ! en ↓ in de kop (geen Nieuw); links van het kruisje de leesknop (oog)', kop.querySelectorAll('.merkknop').length === 3 && !kop.querySelector('.merk-nieuw') && dP.getElementById('actieLees').nextElementSibling.id === 'actieDicht' && dP.getElementById('actieLees').getAttribute('aria-label') === 'Lezen');
     const an = dP.getElementById('actieNaam'); an.value = 'APK keuring'; an.dispatchEvent(new wP.Event('input'));
+    Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 200 }); // smal: punaise en prioriteit in het leesvenster
     dP.getElementById('actieLees').click(); await slaap(40);
     controle('leesknop met een wijziging (4 dec): geen vraag, automatisch opgeslagen, het leesvenster open', dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && dP.querySelector('#keuze .leesnaam').textContent === 'APK keuring');
     { const ak = wP.eval("[...model.items.values()].find((r) => r.naam === 'APK keuring').id"); wP.eval("handelen([{ actie: 'zet', soort: 'item', id: '" + ak + "', veld: 'naam', oud: 'APK keuring', nieuw: 'APK' }])"); await slaap(30); } // de rest van de test gaat over 'APK'
@@ -1230,7 +1234,7 @@ module.exports = async () => {
     const blok = (k) => [...d.querySelectorAll('#doenLijst [data-blok="' + k + '"] .actierij .nm')].map((x) => x.firstChild.textContent).join();
     const lees = async (id) => { w.eval("actieLezen(zoekItem('" + id + "'))"); await slaap(40); return d.querySelector('#keuze .merk-nieuw'); };
     let k = await lees('c0001');
-    controle('leesvenster: Nieuw-knop, uit', !!k && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Nieuw');
+    controle('leesvenster: Nieuw-knop, uit; breed scherm: punaise, ! en ↓ niet dubbel (staan in de kop van het bewerkscherm)', !!k && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Nieuw' && !d.querySelector('#keuze .merk-vast, #keuze .merk-hoog'));
     k.click(); await slaap(60);
     controle('tik: in Nieuw, de datum eraf; alleen in Nieuw, niet in een ander blok of in Zonder periode', /Met datum/.test(blok('nieuw')) && k.getAttribute('aria-pressed') === 'true' && w.eval("zoekItem('c0001').nieuw") === true && w.eval("zoekItem('c0001').datum") === ''
       && [...d.querySelectorAll('#doenLijst .actierij[data-id="c0001"]')].length === 1, blok('nieuw'));
@@ -1242,7 +1246,7 @@ module.exports = async () => {
     w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'c0001', veld: 'nieuw', oud: '', nieuw: '1' }, { actie: 'zet', soort: 'item', id: 'c0001', veld: 'datum', oud: '', nieuw: datumTekst(new Date()) }], zoekItem('c0001').b))"); await slaap(60);
     controle('nieuw=1 mét een datum (van elders): niet in Nieuw', !/Met datum/.test(blok('nieuw')) && w.eval("zoekItem('c0001').nieuw") === false, blok('nieuw'));
     w.eval('sluitKeuze()'); await slaap(20);
-    controle('notitie: geen Nieuw-knop', !(await lees('c0003')) && !!d.querySelector('#keuze .merk-vast'));
+    controle('notitie: geen Nieuw-knop', !(await lees('c0003')) && !!d.querySelector('#keuze .kruis'));
     w.eval('sluitKeuze()'); await slaap(20);
     k = await lees('c0002'); k.click(); await slaap(60); w.eval('sluitKeuze()'); await slaap(20);
     controle('herhalend in Nieuw: datum en herhalen eraf', /Wekelijks/.test(blok('nieuw')) && w.eval("zoekItem('c0002').datum") === '' && w.eval("zoekItem('c0002').herhaal") === '', blok('nieuw'));

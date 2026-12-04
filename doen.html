@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-785GP9lwxIPHFps+v5/habDPzJzQMGbxP2cFGI/Gewc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SamDg98M7GQvhX8aiQJ8BwC9gDI+wBYiL0ByXGPoL4E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-080</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-081</div>
   </section>
 </main>
 
@@ -5281,7 +5281,7 @@ function veegActies(r) {
 }
 /* Het leesvenster (vegen naar links, lang indrukken, of een tik op het blaadje van een notitie). */
 function actieLezen(a) {
-  notitiePaneel(a, actieVol(a)); const k = $('keuze'); if (k && a.open) actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b);
+  notitiePaneel(a, actieVol(a)); const k = $('keuze'); if (k && a.open) actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b, true);
   /* Gedaan: één item naar Archief, met Ongedaan maken; op de plek van punaise en ster. */
   if (k && !a.open && !doen.vertrekt.has(a.id)) {
     const kn = document.createElement('button'); kn.type = 'button'; kn.className = 'icoonknop klein'; kn.id = 'eenNaarArchief';
@@ -5621,8 +5621,10 @@ function notitieKnoppen(vak, na) {
     rij.classList.toggle('verstopt', !zien); if (kop) kop.classList.toggle('metnot', zien);
     /* De merkknoppen wisselen met de notitieknoppen; wat niet past (smal scherm, toetsenbord) gaat weg, van rechts af. */
     const merk = kop ? [...kop.querySelectorAll('.merkknop')] : [];
-    for (const m of merk) m.hidden = zien && !metToetsen;
-    for (let i = merk.length - 1; i >= 0 && kop.scrollWidth > kop.clientWidth + 1; i--) merk[i].hidden = true;
+    /* Hoeveel er passen: dezelfde rekensom als het leesvenster (merkInKop), zodat niets dubbel of nergens staat. */
+    const past = merkInKop();
+    merk.forEach((m, i) => { m.hidden = (zien && !metToetsen) || i >= past; });
+    for (let i = merk.length - 1; i >= 0 && kop.scrollWidth > kop.clientWidth + 1; i--) merk[i].hidden = true; // toetsenbord: beide rijen
   };
   rij.stand = stand;
   vak.addEventListener('focus', stand); vak.addEventListener('blur', () => setTimeout(stand, 0));
@@ -5630,6 +5632,7 @@ function notitieKnoppen(vak, na) {
   /* Wisselen tussen toetsenbord en aanraken: opnieuw kijken (metToetsen wordt eerder in die gebeurtenis gezet). */
   const wissel = (e) => { if (!rij.isConnected) { document.removeEventListener('keydown', wissel); document.removeEventListener('pointerdown', wissel, true); return; } if (e.type !== 'keydown' || e.key === 'Tab') setTimeout(stand, 0); };
   document.addEventListener('keydown', wissel); document.addEventListener('pointerdown', wissel, true);
+  const draai = () => { if (!rij.isConnected) { window.removeEventListener('resize', draai); return; } stand(); }; window.addEventListener('resize', draai); // telefoon gedraaid
   stand();
 }
 /* De datum van vandaag als "dd-mm " (met een spatie erachter: daar begin je te typen). */
@@ -6468,7 +6471,14 @@ function actieMerk(id, veld, waarde, b) {
 /* De drie knoppen (punaise, belangrijk, onbelangrijk) in de kop van het leesvenster, vóór het kruisje (niet
    meer in het bewerkscherm, daar staat de leesknop). */
 /* b: de map van het item als dat niet de gekozen is (ook dan de knoppen, vanuit het mapscherm). */
-function actieMerkKnoppen(kop, id, klasse, b) {
+/* Hoeveel van punaise, ! en ↓ er in de kop van het bewerkscherm passen bij deze schermbreedte (4 dec): het leesvenster
+   toont alleen de rest (geen dubbele knoppen). Uit de opmaak van die kop: links het wisselicoon, rechts oog en kruisje,
+   elke merkknop 44 + 4 px; een test houdt dit gelijk aan wat het bewerkscherm echt laat zien. */
+function merkInKop() {
+  const kop = Math.min(window.innerWidth - 15, 612), vast = 8 + 44 + 6 + 44 + 4 + 44 + 6;
+  return Math.max(0, Math.min(3, Math.floor((kop - vast) / 48)));
+}
+function actieMerkKnoppen(kop, id, klasse, b, overloop) {
   const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
   if (!vind()) return;
   const kruis = kop.querySelector('.kruis, #actieLees, #actieDicht'); // in het bewerkscherm links van het oog
@@ -6478,7 +6488,9 @@ function actieMerkKnoppen(kop, id, klasse, b) {
   /* Nieuw (4 dec): een bestaande actie zelf weer in Nieuw zetten, of eruit halen; niet bij een notitie (die komt nooit in Nieuw). */
   /* Niet in het bewerkscherm (4 dec): Nieuw haalt de datum weg terwijl het scherm die nog toont. */
   const inNieuw = vind().soort === 'notitie' || kop.closest('#actieScherm') ? [] : [['nieuw', '1', INBOX, 'Nieuw', 'nieuw']];
-  for (const [veld, waarde, ic, naam, kl] of [...inNieuw, ['vast', '1', PIN, 'Vastzetten', 'vast'], ['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'hoog'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'laag']]) {
+  const merk = [['vast', '1', PIN, 'Vastzetten', 'vast'], ['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'hoog'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'laag']];
+  /* overloop (het leesvenster): alleen wat niet in de kop van het bewerkscherm past, en Nieuw. */
+  for (const [veld, waarde, ic, naam, kl] of [...inNieuw, ...(overloop ? merk.slice(merkInKop()) : merk)]) {
     const k = document.createElement('button');
     k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop merk-' + kl;
     k.setAttribute('aria-label', naam);
