@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-M3LtZOTjpyNSdMBEotwdOoiEaw76HNGrkBTXJwFLLBE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IeetoSe2X+yxFNOenWLcRUCeFJ+0BFZAy7BRPFfT6A0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -780,7 +780,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-075</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-076</div>
   </section>
 </main>
 
@@ -4356,6 +4356,8 @@ const PRIO = (p, aan, maat) => { const k = aan ? PRIO_KLEUR[p] : '#334E68';
   return '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + k + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PRIO_IC[p](k) + '</svg>'; };
 const PRIO_NAAM = { hoog: 'belangrijk', laag: 'onbelangrijk' };
 const PRULLENBAK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B4232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>';
+/* Opnieuw (uit Archief terug op de lijst, 4 dec): een terug-pijl, niet het ronde icoon van Herhalen (dat leek op synchroniseren). */
+const OPNIEUW_IC = (kleur, maat) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + kleur + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg>';
 const HERHAAL_IC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>';
 const LOEP = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8D96A6" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20"></path></svg>';
 const TERUG_PIJL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>';
@@ -5062,7 +5064,7 @@ function logRegelWeg(soort, id) {
     '<div class="veld"><label for="lzNaam" class="vh">' + (x.wat === 'notitie' ? 'Notitie' : 'Actie') + '</label><textarea id="lzNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd" class="vh">Tijd</label><input id="lzTijd" type="time"></div></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 16px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
-    '<button class="prul opnknop" type="button" aria-label="Opnieuw">' + HERHAAL_IC.replace('width="16" height="16"', 'width="26" height="26"').replace('currentColor', '#334E68') + '</button>' +
+    '<button class="prul opnknop" type="button" aria-label="Opnieuw">' + OPNIEUW_IC('#334E68', 26) + '</button>' +
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
   const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   /* Wat er bewaard is: notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
@@ -5232,7 +5234,7 @@ const VEEG_VINK = '<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="
 const OOG = (maat, kleur) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + (kleur || '#334E68') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
 const VEEG_NOTITIE = OOG(28);
 /* Per kant het icoon onder de rij; zonder notitie hetzelfde icoon grijs. */
-const VEEG_ICOON = { r: VEEG_VINK, opn: HERHAAL_IC.replace('currentColor', '#FFFFFF').replace('width="16" height="16"', 'width="28" height="28"').replace(' style="vertical-align:-2px;margin-right:3px"', ''), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replace(/#334E68/g, '#9FB3C8'),
+const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC('#FFFFFF', 28), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replace(/#334E68/g, '#9FB3C8'),
   weg: PRULLENBAK.replace(/#B4232A/g, '#FFFFFF').replace('width="24" height="24"', 'width="28" height="28"'),
   /* Gedaan naar rechts: naar Archief, of (Archief uit) verwijderen. */
   get arch() { return ARCHIEF_IC.replace(/#334E68/g, '#FFFFFF').replace('width="22" height="22"', 'width="28" height="28"'); }, // ARCHIEF_IC staat verderop

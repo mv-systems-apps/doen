@@ -823,5 +823,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 13k. **4 dec (versie 1352952-073), weergave vast:** de schakelaars Knoppen zonder vlak, Filters zonder vlak en Velden zonder rand zijn weg. Vast: knoppen en filters zonder vlak (zoals met de schakelaars aan), velden met rand op de grijze achtergrond (zoals met Velden zonder rand uit). Oude bewaarde keuzes worden bij het starten opgeruimd.
 13l. **4 dec (versie 1352952-074):** de prullenbak naast Opslaan krijgt een licht rood vlak (#FBE9EA), 48 px zoals Opslaan: samen een paar, de kleur zegt dat hij iets weghaalt. Ook in map, lijst en archief bewerken; Opnieuw blijft zonder vlak.
 13m. **4 dec (versie 1352952-075):** in plaats van het licht rode vlak: een lijn zoals in Instellingen (wit, 2 px): de prullenbak rood, Opnieuw in Archief bewerken blauwgrijs; ook in map en lijst bewerken.
+13n. **4 dec (versie 1352952-076):** Opnieuw (uit Archief terug op de lijst) krijgt een terug-pijl in Archief bewerken en bij het vegen; het ronde icoon van Herhalen leek op synchroniseren. Herhalen houdt het ronde icoon. Ongedaan maken is alleen tekst, dus geen verwarring.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

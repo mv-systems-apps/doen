@@ -771,6 +771,10 @@ async def main():
           document.getElementById('actieDicht').click(); await w(); mapBewerken(mapLijst()[0].id); await w(); u.push(c(document.getElementById('mapWeg')).borderTopColor); sluitKeuze(); await w();
           const o = document.createElement('div'); o.id = 'keuze'; o.innerHTML = '<div class="bewerkknoppen"><button class="prul opnknop"></button></div>'; document.body.appendChild(o); u.push(c(o.querySelector('.opnknop')).borderTopColor); o.remove(); return u.join('|'); }''')
         check('knoppen naast Opslaan: lijn, even hoog; prullenbak rood (ook map bewerken), Opnieuw blauwgrijs', r == 'rgb(255, 255, 255) 2px rgb(180, 35, 24)|48/48|rgb(180, 35, 24)|rgb(51, 78, 104)', r)
+        # Opnieuw (4 dec): een terug-pijl in Archief bewerken en bij het vegen, niet het ronde icoon van Herhalen.
+        r = await pg.evaluate('''() => { const terug = (x) => /M9 14 4 9l5-5/.test(x) && !/M4 12a8 8 0 0 1 14-5\.3/.test(x);
+          return [terug(VEEG_ICOON.opn), typeof OPNIEUW_IC === 'function' && terug(OPNIEUW_IC('#334E68', 26)), /M4 12a8 8 0 0 1 14-5\.3/.test(HERHAAL_IC)].join(); }''')
+        check('Opnieuw: terug-pijl (Archief en vegen); Herhalen houdt het ronde icoon', r == 'true,true,true', r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
