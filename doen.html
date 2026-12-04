@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-z53cc+ak9z6J7f1jmWYzj235HzwKI7R3d+3LHKz7dlE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jXam4W99HRbj3epldJ6XtlEYVTGB1TLtZCcxMMafNPo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -405,6 +405,9 @@
   /* Alles klappen op de eerste kop (9 puntjes) en een tweede knop ernaast (Gedaan: leegmaken). */
   /* Knoppen in een kop zonder vlak, zoals de 9 puntjes: een hint, de kop blijft rustig (alles kan ook anders). */
   .kopbalk .alleskl,.kopbalk .kopicoon{width:36px;height:36px;background:transparent}
+  /* Precies midden tussen het aantal en het klappijltje (4 dec: gemeten 13 | 17 en 12 | 8 px). */
+  .kopbalk .alleskl{position:relative;left:2px}
+  .kopbalk .volgorde{position:relative;left:-2px}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
   /* Mappen: het bolletje is de knop om te kiezen (44 x 44); de rest van de regel opent het mapscherm. */
   /* alleen het icoon (geen grijs vlak); bij het indrukken even lichtgrijs, zodat je ziet dat het een knop is. */
@@ -806,7 +809,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0A0</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0A1</div>
   </section>
 </main>
 
@@ -4986,7 +4989,7 @@ const VERTRAGING = 1500;
 /* Logboek Archief op Doen: per dag, nieuwste eerst; zoeken in de balk onderaan; een tik op een
    regel = een paneel met Opnieuw en de prullenbak (verwijderen met Ongedaan maken). */
 const LOG = {
-  archief: { titel: 'Archief', doel: 'archiefScherm', leeg: 'Nog niets gearchiveerd' }
+  archief: { titel: 'Archief', doel: 'archiefScherm', leeg: 'Niets gearchiveerd' } // zonder "nog" (4 dec): ook als een filter niets toont
 };
 const logStand = { open: '', max: 50, z: '', filter: 'alles', herhaal: false, anders: new Set() }; // anders: dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open, 4 dec), zolang Archief open is
 /* De filters van Archief: wanneer gearchiveerd (alles, afgelopen week, maand, 3 maanden), los van Lijsten;

@@ -519,6 +519,7 @@ M = [
     ('5zAY ster weer onder Favorieten (mapscherm)', "if (merkVan(l) && !(o.geenSter && merkVan(l) === 'fav')) blokMerk(", "if (merkVan(l)) blokMerk("),
     ('5zAY ster weg bij Huidig', "mapBlok(doel, 'Huidig', 1, [huidig], { huidig: true });", "mapBlok(doel, 'Huidig', 1, [huidig], { huidig: true, geenSter: true });"),
     ('5zBS titel zonder vet Doen', "h.append(b, ' afsluiten?');", "h.append('Doen afsluiten?');"),
+    ('Archief: weer nog niets', "leeg: 'Niets gearchiveerd' }", "leeg: 'Nog niets gearchiveerd' }"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS'

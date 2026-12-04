@@ -399,6 +399,7 @@ module.exports = async () => {
     controle('Archief in de titelbalk: het doosje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Archief' && ka.getAttribute('aria-pressed') === 'false');
     ka.click(); await slaap(40);
     controle('tik: het Archief, de knop ingedrukt', !d2.getElementById('scherm-archief').hidden && ka.getAttribute('aria-pressed') === 'true');
+    controle('leeg Archief: "Niets gearchiveerd" (zonder nog, 4 dec)', (d2.querySelector('#archiefScherm .leegregel') || {}).textContent === 'Niets gearchiveerd');
     ka.click(); await slaap(40);
     controle('nog een tik: terug naar Lijsten', !d2.getElementById('scherm-doen').hidden && ka.getAttribute('aria-pressed') === 'false');
     /* Mappen: het archiefdoosje rechts in de kop Huidig (4 dec; ook zonder map) */
