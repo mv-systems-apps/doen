@@ -765,11 +765,12 @@ async def main():
           const u = [c(v).backgroundColor, c(v).borderTopColor, typeof randloos, typeof vlakloos, typeof filterloos]; toonScherm('doen'); const id = acties.find((a) => !a.klaar).id; actieOpenen(id); await w();
           u.push(c(document.body).backgroundColor, c(document.getElementById('actieNaam')).backgroundColor); document.getElementById('actieDicht').click(); await w(); return u.join('|'); }''')
         check('geen schakelaars meer: velden wit met rand, bewerkscherm grijs', r == 'rgb(255, 255, 255)|rgb(199, 208, 218)|undefined|undefined|undefined|rgb(243, 245, 248)|rgb(255, 255, 255)', r)
-        # De prullenbak naast Opslaan (4 dec): licht rood vlak, 48 px zoals Opslaan; Opnieuw zonder vlak.
+        # De knoppen naast Opslaan (4 dec): een lijn zoals in Instellingen, 48 px zoals Opslaan; prullenbak rood, Opnieuw blauwgrijs.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), c = (e) => getComputedStyle(e); const id = acties.find((a) => !a.klaar).id; actieOpenen(id); await w();
-          const p = document.getElementById('actieWeg'), u = [c(p).backgroundColor, Math.round(p.getBoundingClientRect().height) + '/' + Math.round(document.getElementById('actieOpslaan').getBoundingClientRect().height)];
-          document.getElementById('actieDicht').click(); await w(); mapBewerken(mapLijst()[0].id); await w(); u.push(c(document.getElementById('mapWeg')).backgroundColor); sluitKeuze(); await w(); return u.join('|'); }''')
-        check('prullenbak naast Opslaan: licht rood vlak, even hoog (ook in map bewerken)', r == 'rgb(251, 233, 234)|48/48|rgb(251, 233, 234)', r)
+          const p = document.getElementById('actieWeg'), u = [c(p).backgroundColor + ' ' + c(p).borderTopWidth + ' ' + c(p).borderTopColor, Math.round(p.getBoundingClientRect().height) + '/' + Math.round(document.getElementById('actieOpslaan').getBoundingClientRect().height)];
+          document.getElementById('actieDicht').click(); await w(); mapBewerken(mapLijst()[0].id); await w(); u.push(c(document.getElementById('mapWeg')).borderTopColor); sluitKeuze(); await w();
+          const o = document.createElement('div'); o.id = 'keuze'; o.innerHTML = '<div class="bewerkknoppen"><button class="prul opnknop"></button></div>'; document.body.appendChild(o); u.push(c(o.querySelector('.opnknop')).borderTopColor); o.remove(); return u.join('|'); }''')
+        check('knoppen naast Opslaan: lijn, even hoog; prullenbak rood (ook map bewerken), Opnieuw blauwgrijs', r == 'rgb(255, 255, 255) 2px rgb(180, 35, 24)|48/48|rgb(180, 35, 24)|rgb(51, 78, 104)', r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
