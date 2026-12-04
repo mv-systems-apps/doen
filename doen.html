@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-S10jbLwIio7yFBnoQn+Fp40pFeyd4rI2Ynn0nZMTyNs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jgghAndtbpsccDQ3FL1eis78ydTFlvmZYO1QuqLWpkY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -551,12 +551,11 @@
      de sorteerknop in de titelbalk houdt zijn vlak zolang het menu open is (een keuzestand). */
   :is(.icoonknop,.notknop,.prul,.terugknop,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]),:is(#keuze,#actieScherm) :is(.icoonknop,.notknop,.prul,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]){background:transparent}
   /* Filters zonder vlak (vast sinds 4 dec): de iconen hebben de kleur al; alleen het gekozen filter met vlak (de achtergrond staat in de stijl van de knop). */
-  .filter:not([aria-pressed="true"]){background:transparent !important}
+  .filter:not([aria-pressed="true"]){background:transparent} /* alleen het gekozen filter een vlak (JS zet de kleur) */
   /* De knoppen naast Opslaan (4 dec): een lijn zoals in Instellingen (.knop.rood, .knop.tweede), even hoog als Opslaan.
      De prullenbak rood; Opnieuw (Archief bewerken) blauwgrijs. Ook in map en lijst bewerken. */
   #balk-actie .bewerkknoppen .prul,#keuze .bewerkknoppen .prul{background:#FFFFFF;border:2px solid var(--rood);border-radius:var(--r);box-sizing:border-box}
   #keuze .bewerkknoppen .prul.opnknop{border-color:var(--accent)}
-  .doenkeuze:not([aria-checked="true"]){background:transparent !important} /* Instellingen, Standaardfilter: als de filters */
   :is(.segment,.dagen) button:not([aria-checked="true"]),:is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
@@ -786,7 +785,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-088</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-089</div>
   </section>
 </main>
 
@@ -6360,7 +6359,6 @@ const doen = { dicht: new Set(['gedaan']), vertrekt: new Map(), filter: 'alles',
    Herhaal: de herhaalpijlen; Alles: een lijst. */
 const DOEN_KORT = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhaal', alles: 'Alles' };
 const DOEN_KLEUR = { nu: '#C2410C', later: '#0E6E8C', ooit: '#5A6472', herhaal: '#2F7D32', alles: '#334E68' };
-const DOEN_TINT = { nu: '#FFEDD5', later: '#DDEEF3', ooit: '#ECEEF1', herhaal: '#E8F4E9', alles: '#D3DCE6' }; // Ooit weer zijn eigen grijs; Alles iets donkerder (anders gelijk aan Ooit). Nu licht oranje (was zalmroze); Nu en Herhalend licht genoeg voor 4,5:1
 const LAAT_KLEUR = '#B42318'; // te laat: tekst en icoon in de regel
 const KWART = ['M12 12V3.5A8.5 8.5 0 0 1 20.5 12z', 'M12 12H20.5A8.5 8.5 0 0 1 12 20.5z', 'M12 12V20.5A8.5 8.5 0 0 1 3.5 12z', 'M12 12H3.5A8.5 8.5 0 0 1 12 3.5z'];
 const KAL = '<rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>';
@@ -7249,7 +7247,7 @@ function tekenDoenFilters(open, vandaag, zoekend, actief, notTal) {
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', DOEN_LANG[k] + ', ' + n);
     const kl = aan ? '#FFFFFF' : DOEN_KLEUR[k];
-    b.style.background = aan ? DOEN_KLEUR[k] : DOEN_TINT[k]; // ook klein de tint, de kleuren hebben betekenis
+    if (aan) b.style.background = DOEN_KLEUR[k]; // alleen het gekozen filter een vlak; de iconen hebben de kleur al
     b.style.color = kl;
     b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 20) + '<span class="n">' + n + '</span>';
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
@@ -8312,7 +8310,7 @@ function tekenInstellingen() {
     /* Hetzelfde icoon en dezelfde kleur als het filter in Doen, met de kortste naam. */
     const aan = doen.standaard === k, kl = aan ? '#FFFFFF' : DOEN_KLEUR[k];
     b.className = 'doenkeuze';
-    b.style.background = aan ? DOEN_KLEUR[k] : DOEN_TINT[k]; b.style.color = kl;
+    if (aan) b.style.background = DOEN_KLEUR[k]; b.style.color = kl; // niet gekozen zonder vlak (segment-CSS)
     b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 22) + '<span></span>';
     b.lastChild.textContent = DOEN_KORT[k];
     b.addEventListener('click', () => { doen.standaard = k; doen.filter = k; keuzeBewaren('doenStandaard'); tekenInstellingen(); });

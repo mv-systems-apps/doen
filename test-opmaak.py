@@ -832,6 +832,12 @@ async def main():
           actieLezen(acties.find((x) => x.id === 'ac1')); await w(); const lees = maat('#keuze .kop button svg'); sluitKeuze();
           return JSON.stringify([...new Set(kop.concat(not, lees))]) + ' ' + kop.length + '/' + not.length + '/' + lees.length; }''')
         check('kop bewerkscherm (ook wisselknop en notitieknoppen) en leesvenster (ook Nieuw): alle iconen 24 px', r.startswith('["24x24"]') and not r.endswith('/0'), r)
+        # Filters (review 4 dec): alleen het gekozen filter een vlak, in Doen en bij Standaardfilter; geen tint meer in de code.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const bg = (e) => getComputedStyle(e).backgroundColor;
+          toonScherm('doen'); tekenDoen(); await w(); const f = [...document.querySelectorAll('.filter')].map((e) => e.getAttribute('aria-pressed') + ':' + (bg(e) === 'rgba(0, 0, 0, 0)' ? 'leeg' : 'vlak'));
+          toonScherm('instellingen'); await w(); const k = [...document.querySelectorAll('.doenkeuze')].map((e) => e.getAttribute('aria-checked') + ':' + (bg(e) === 'rgba(0, 0, 0, 0)' ? 'leeg' : 'vlak'));
+          toonScherm('doen'); return JSON.stringify([...new Set(f)].sort()) + JSON.stringify([...new Set(k)].sort()) + (typeof DOEN_TINT); }''')
+        check('filters en Standaardfilter: gekozen met vlak, de rest zonder; geen DOEN_TINT', r == '["false:leeg","true:vlak"]["false:leeg","true:vlak"]undefined', r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
