@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Instellingen, logboek, laptopmodus, openen met en app-brede zaken. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
+const { html, vensters, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
   if (deel('5k Toestand bovenaan Instellingen en het logboek.')) {
@@ -59,7 +59,7 @@ module.exports = async () => {
     controle('logboek: twee aanroepen tegelijk, beide regels staan erin', /Regel een/.test(r) && /Regel twee/.test(r), r);
     /* Archief-venster: de naam is een tekstvak dat meegroeit, zonder regeleinden. */
     await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }]); afgeleid(); gedaanNaarArchief(acties.filter((a) => a.id === 'q0001'))"); await slaap(50);
-    w.eval("logOpenen('archief')"); await slaap(50);
+    w.eval("logOpenen('archief')"); await slaap(50); await archiefOpen(w.document);
     [...w.document.querySelectorAll('#archiefScherm .logrij')].find((x) => /Gieter/.test(x.textContent)).click(); await slaap(50);
     const n = w.document.getElementById('lzNaam'); n.value = 'Gieter\nvullen'; n.dispatchEvent(new w.Event('input')); await slaap(10);
     controle('Archief-venster: de naam is een tekstvak; een regeleinde wordt een spatie', n.tagName === 'TEXTAREA' && n.value === 'Gieter vullen', n.tagName + ' ' + JSON.stringify(n.value));
@@ -87,7 +87,7 @@ module.exports = async () => {
       !midden.classList.contains('indeel') && dS.getElementById('deel').hidden && !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-actie').hidden, midden.scrollTop);
     /* Historie */
     midden.scrollTop = 120;
-    dS.getElementById('tab-archief').click(); await slaap(30);
+    dS.getElementById('tab-archief').click(); await slaap(30); await archiefOpen(dS);
     controle('Archief (tabblad, 4 dec) open: balk zoeken, Doen-balk weg, bovenaan', !dS.getElementById('scherm-archief').hidden && !dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
     const doenVoor = dS.getElementById('doenLijst').innerHTML;
     const j2 = JSON.parse(odS.bestanden['doen.json'].tekst); j2.items.nwx02 = { naam: 'Gras maaien' }; odS.zet('doen.json', JSON.stringify(j2));
@@ -98,7 +98,7 @@ module.exports = async () => {
     controle('naar Lijsten: balk Doen terug, zoekbalk weg, Archief leeg (zoals een ander tabblad: bovenaan)', !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-log').hidden && dS.getElementById('archiefScherm').innerHTML === '');
     /* Historie open en dan een ander tabblad: alles dicht, nieuw tabblad bovenaan */
     dS.getElementById('tab-doen').click(); await slaap(30);
-    dS.getElementById('tab-archief').click(); await slaap(30);
+    dS.getElementById('tab-archief').click(); await slaap(30); await archiefOpen(dS);
     dS.getElementById('tab-instellingen').click(); await slaap(30);
     controle('Historie open, ander tabblad: laag dicht, geen balk', dS.getElementById('deel').hidden && !midden.classList.contains('indeel') && !dS.getElementById('scherm-instellingen').hidden &&
       dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
@@ -384,7 +384,7 @@ module.exports = async () => {
     d.getElementById('tab-mappen').click(); await slaap(30);
     w.history.back(); await slaap(150);
     controle('op Mappen: terug gaat naar Lijsten, zonder vraag', !d.getElementById('scherm-doen').hidden && !vraag());
-    d.getElementById('tab-archief').click(); await slaap(30);
+    d.getElementById('tab-archief').click(); await slaap(30); await archiefOpen(d);
     w.history.back(); await slaap(150);
     controle('in Archief: terug gaat naar Lijsten, zonder vraag', !d.getElementById('scherm-doen').hidden && !vraag());
     w.history.back(); await slaap(150);

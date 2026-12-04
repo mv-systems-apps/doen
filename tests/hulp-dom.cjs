@@ -187,5 +187,9 @@ function datumTekstT(n) { const d = new Date(); d.setDate(d.getDate() + n); retu
 
 const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('../test-hulp.cjs');
 
-module.exports = { APP, html, vensters, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, DELEN,
+/* Archief klapt bij openen alles behalve vandaag in (4 dec); tests die regels tellen klappen eerst alle dagen open. */
+async function archiefOpen(doc) {
+  for (let i = 0; i < 60; i++) { const k = doc.querySelector('#archiefScherm .loggroep .kopbalk[aria-expanded="false"]'); if (!k) return; k.click(); await slaap(5); }
+}
+module.exports = { APP, html, vensters, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen,
   telling: () => ({ goed, fout }) };
