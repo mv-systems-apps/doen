@@ -770,6 +770,9 @@ async def main():
           document.getElementById('actieDicht').click(); await w(); u.push(bg(document.body)); const m = mapLijst()[0]; mapBewerken(m.id); await w();
           u.push(bg(document.querySelector('#keuze .paneel')), bg(document.getElementById('mapNaam'))); sluitKeuze(); randloos = false; laptopToepassen(); await w(); return u.join('|'); }''')
         check('Velden zonder rand: bewerkscherm en pop-ups wit met grijze velden; lijsten blijven grijs', r == 'rgb(255, 255, 255)|rgb(243, 245, 248)|rgb(255, 255, 255)|rgb(243, 245, 248)|rgb(255, 255, 255)|rgb(243, 245, 248)', r)
+        # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
+        r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
+        check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
