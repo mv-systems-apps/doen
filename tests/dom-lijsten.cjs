@@ -1219,7 +1219,7 @@ module.exports = async () => {
     w.close();
   }
   /* 5zBJ. Nieuw-knop in het leesvenster (4 dec): een bestaande actie zelf in Nieuw, ook met een datum; nog een tik haalt hem eruit;
-     niet bij een notitie; een herhalende die je afvinkt gaat uit Nieuw. */
+     niet bij een notitie. In Nieuw zetten haalt de datum eraf; met een datum nooit in Nieuw (4 dec). */
   if (deel('5zBJ Nieuw-knop in het leesvenster')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
@@ -1233,16 +1233,20 @@ module.exports = async () => {
     let k = await lees('c0001');
     controle('leesvenster: Nieuw-knop, uit', !!k && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Nieuw');
     k.click(); await slaap(60);
-    controle('tik: in Nieuw, ook met een datum', /Met datum/.test(blok('nieuw')) && k.getAttribute('aria-pressed') === 'true' && w.eval("zoekItem('c0001').nieuw") === true, blok('nieuw'));
+    controle('tik: in Nieuw, de datum eraf; alleen in Nieuw, niet in een ander blok of in Zonder periode', /Met datum/.test(blok('nieuw')) && k.getAttribute('aria-pressed') === 'true' && w.eval("zoekItem('c0001').nieuw") === true && w.eval("zoekItem('c0001').datum") === ''
+      && [...d.querySelectorAll('#doenLijst .actierij[data-id="c0001"]')].length === 1, blok('nieuw'));
+    w.eval("doen.filter = 'ooit'; tekenDoen()"); await slaap(20);
+    controle('Zonder periode: niet daar', !d.querySelector('#doenLijst .actierij[data-id="c0001"]'));
+    w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     k.click(); await slaap(60);
-    controle('nog een tik: uit Nieuw', !/Met datum/.test(blok('nieuw')) && w.eval("zoekItem('c0001').nieuw") === false, blok('nieuw'));
+    controle('nog een tik: uit Nieuw (zonder datum)', !/Met datum/.test(blok('nieuw')) && w.eval("zoekItem('c0001').nieuw") === false, blok('nieuw'));
+    w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'c0001', veld: 'nieuw', oud: '', nieuw: '1' }, { actie: 'zet', soort: 'item', id: 'c0001', veld: 'datum', oud: '', nieuw: datumTekst(new Date()) }], zoekItem('c0001').b))"); await slaap(60);
+    controle('nieuw=1 mét een datum (van elders): niet in Nieuw', !/Met datum/.test(blok('nieuw')) && w.eval("zoekItem('c0001').nieuw") === false, blok('nieuw'));
     w.eval('sluitKeuze()'); await slaap(20);
     controle('notitie: geen Nieuw-knop', !(await lees('c0003')) && !!d.querySelector('#keuze .merk-vast'));
     w.eval('sluitKeuze()'); await slaap(20);
     k = await lees('c0002'); k.click(); await slaap(60); w.eval('sluitKeuze()'); await slaap(20);
-    controle('herhalend in Nieuw', /Wekelijks/.test(blok('nieuw')), blok('nieuw'));
-    w.eval("actieAfvinken(zoekItem('c0002'))"); await slaap(1700);
-    controle('herhalend afgevinkt: volgende datum, uit Nieuw', !/Wekelijks/.test(blok('nieuw')) && w.eval("zoekItem('c0002').datum") !== vandaag && w.eval("zoekItem('c0002').nieuw") === false, blok('nieuw'));
+    controle('herhalend in Nieuw: datum en herhalen eraf', /Wekelijks/.test(blok('nieuw')) && w.eval("zoekItem('c0002').datum") === '' && w.eval("zoekItem('c0002').herhaal") === '', blok('nieuw'));
   }
 
 };

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CDhkGGt+AVwHjYhKOYsJgP2NS9iTszMoac2zs93Pg8o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rVHYXauUVZfC6HVRJAvjN6tLzO/rvHZpfnGDNUpXzZ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -779,7 +779,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-062</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-063</div>
   </section>
 </main>
 
@@ -2050,7 +2050,7 @@ function actieVan(r, model) {
     const datum = periodeSoort(r.datum) ? r.datum : '';
     const herhaal = datum && HERHAAL_BIJ[periodeSoort(datum)].indexOf(r.herhaal) !== -1 ? r.herhaal : '';
     return { id: r.id, naam: r.naam, datum, herhaal, maanddag: /^([1-9]|[12]\d|3[01])$/.test(r.maanddag || '') ? +r.maanddag : 0, notitie: r.notitie || '', link: veiligeLink(r.link) || '', klaar: r.klaar || '',
-      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: r.prio || '', nieuw: r.nieuw === '1', // ook met een datum (4 dec)
+      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: r.prio || '', nieuw: r.nieuw === '1' && !datum, // met een datum nooit in Nieuw (4 dec)
       lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', van: r.van || '', rec: r };
   }
 }
@@ -2086,8 +2086,6 @@ function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId) {
     hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende });
     const md = wens && +volgende.slice(8, 10) !== wens ? String(wens) : '';
     if (md !== (record.maanddag || '')) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'maanddag', oud: record.maanddag || '', nieuw: md });
-    /* Afgevinkt (herhalend): verwerkt, niet met de volgende datum in Nieuw blijven. */
-    if (record.nieuw) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'nieuw', oud: record.nieuw, nieuw: '' });
   } else {
     /* Klaar (niet herhalend): niet meer vastgezet en geen prioriteit; heropenen zet ze niet terug. */
     for (const veld of ['vast', 'prio']) if (record[veld]) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld, oud: record[veld], nieuw: '' });
@@ -6288,7 +6286,10 @@ function actieMerk(id, veld, waarde, b) {
   const a = b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id), r = itemVan(a);
   if (!r) return;
   const oud = r[veld] || '', aan = waarde || '1';
-  handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld, oud, nieuw: oud === aan ? '' : aan }], a.b));
+  const hs = [{ actie: 'zet', soort: 'item', id, veld, oud, nieuw: oud === aan ? '' : aan }];
+  /* In Nieuw zetten (4 dec): de datum (en herhalen) gaat eraf; een actie in Nieuw heeft nooit een datum. */
+  if (veld === 'nieuw' && oud !== aan) for (const v of ['datum', 'herhaal', 'maanddag']) if (r[v]) hs.push({ actie: 'zet', soort: 'item', id, veld: v, oud: r[v], nieuw: '' });
+  handelen(metDoel(hs, a.b));
 }
 /* De drie knoppen (punaise, belangrijk, onbelangrijk) in de kop van het leesvenster, vóór het kruisje (niet
    meer in het bewerkscherm, daar staat de leesknop). */
