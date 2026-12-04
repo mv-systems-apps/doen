@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-N4kT5dtMHb4eCN0O9YvxMZAPPbPGBZJNlkaoleFgrLM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-By+5677jvAuKhxEGm9Fz9NJw4cSfLltI4h6xL70oSoA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-082</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-083</div>
   </section>
 </main>
 
@@ -5281,7 +5281,7 @@ function veegActies(r) {
 }
 /* Het leesvenster (vegen naar links, lang indrukken, of een tik op het blaadje van een notitie). */
 function actieLezen(a) {
-  notitiePaneel(a, actieVol(a)); const k = $('keuze'); if (k && a.open) actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b, true);
+  notitiePaneel(a, actieVol(a)); const k = $('keuze'); if (k && a.open) actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b);
   /* Gedaan: één item naar Archief, met Ongedaan maken; op de plek van punaise en ster. */
   if (k && !a.open && !doen.vertrekt.has(a.id)) {
     const kn = document.createElement('button'); kn.type = 'button'; kn.className = 'icoonknop klein'; kn.id = 'eenNaarArchief';
@@ -6491,7 +6491,7 @@ function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
   const geenNieuw = nieuwEigen !== undefined ? !nieuwEigen : vind().soort === 'notitie' || kop.closest('#actieScherm');
   const inNieuw = geenNieuw ? [] : [['nieuw', '1', INBOX, 'Nieuw', 'nieuw']];
   const merk = [['vast', '1', PIN, 'Vastzetten', 'vast'], ['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'hoog'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'laag']];
-  /* overloop (het leesvenster): alleen wat niet in de kop van het bewerkscherm past, en Nieuw. */
+  /* overloop (het leesvenster vanuit het bewerkscherm): alleen wat niet in de kop past, en Nieuw. Vanuit de lijst alles (4 dec). */
   for (const [veld, waarde, ic, naam, kl] of [...inNieuw, ...(overloop ? merk.slice(merkInKop()) : merk)]) {
     const k = document.createElement('button');
     k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop merk-' + kl;

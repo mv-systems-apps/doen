@@ -466,6 +466,7 @@ M = [
     ('5zBO focus niet terug op het oog', "  k.terugFocus = $('actieLees');\n", ''),
     ('5zBO knoppen ook bij een gedaan item', "if (r && !r.klaar) actieMerkKnoppen(k.querySelector('.kop'), id", "if (r) actieMerkKnoppen(k.querySelector('.kop'), id"),
     ('5zBP Nieuw weer boven Vastgezet', "  /* Vastgezet bovenaan, Nieuw er direct onder (4 dec). */\n  if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);\n", '  /* Vastgezet bovenaan, Nieuw er direct onder (4 dec). */\n'),
+    ('5zBJ leesvenster vanuit de lijst alleen de overloop', "actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b);", "actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b, true);"),
     ('5zBJ overloop: alles dubbel in het leesvenster', '...(overloop ? merk.slice(merkInKop()) : merk)', '...merk'),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

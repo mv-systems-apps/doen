@@ -1235,7 +1235,7 @@ module.exports = async () => {
     const blok = (k) => [...d.querySelectorAll('#doenLijst [data-blok="' + k + '"] .actierij .nm')].map((x) => x.firstChild.textContent).join();
     const lees = async (id) => { w.eval("actieLezen(zoekItem('" + id + "'))"); await slaap(40); return d.querySelector('#keuze .merk-nieuw'); };
     let k = await lees('c0001');
-    controle('leesvenster: Nieuw-knop, uit; breed scherm: punaise, ! en ↓ niet dubbel (staan in de kop van het bewerkscherm)', !!k && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Nieuw' && !d.querySelector('#keuze .merk-vast, #keuze .merk-hoog'));
+    controle('leesvenster vanuit de lijst: Nieuw-knop, uit; daarna punaise, ! en ↓, ook op een breed scherm (4 dec)', !!k && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Nieuw' && [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join() === 'Nieuw,Vastzetten,Belangrijk,Onbelangrijk');
     k.click(); await slaap(60);
     controle('tik: in Nieuw, de datum eraf; alleen in Nieuw, niet in een ander blok of in Zonder periode', /Met datum/.test(blok('nieuw')) && k.getAttribute('aria-pressed') === 'true' && w.eval("zoekItem('c0001').nieuw") === true && w.eval("zoekItem('c0001').datum") === ''
       && [...d.querySelectorAll('#doenLijst .actierij[data-id="c0001"]')].length === 1, blok('nieuw'));

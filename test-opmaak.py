@@ -309,7 +309,7 @@ async def main():
           actieLezen(acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 50));
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
           const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)); sluitKeuze(); return a.join() + '|' + b.join(); }''')
-        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm 4 dec: omzetten | punaise ! ↓ oog kruisje) en in het leesvenster (op 360 px alleen Nieuw en het kruisje)', r == 'gat,4,4,4,4|4', r)
+        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm 4 dec: omzetten | punaise ! ↓ oog kruisje) en in het leesvenster vanuit de lijst (Nieuw, punaise, ! en ↓, kruisje)', r == 'gat,4,4,4,4|4,4,4,4', r)
         # Grote knoppen (1 dec): 48 px, zo hoog als de zoekvelden (Instellingen: Aanmelden e.d.).
         r = await pg.evaluate('''async () => { toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 50));
           const h = [...document.querySelectorAll('#scherm-instellingen .knop')].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)); toonScherm('doen');
@@ -803,12 +803,16 @@ async def main():
             await op.evaluate("async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 150)); }")
             await op.mouse.click(2, 400); await op.wait_for_timeout(60)
             kop = await op.evaluate("() => [...document.querySelectorAll('#actieScherm .wdkop .merkknop')].filter((x) => x.offsetParent).map((x) => x.getAttribute('aria-label'))")
-            await op.evaluate("async () => { actieDicht(); actieLezen(acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 80)); }")
+            await op.evaluate("async () => { actieVoorbeeld(); await new Promise((x) => setTimeout(x, 80)); }")
             lees = await op.evaluate("() => [...document.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).filter((x) => x !== 'Nieuw')")
             nw = await op.evaluate("() => !!document.querySelector('#keuze .kop .merk-nieuw')")
-            ov.append((bw, kop, lees, nw)); await octx.close()
-        goed = all(sorted(k + l) == ['Belangrijk', 'Onbelangrijk', 'Vastzetten'] and not set(k) & set(l) and n for (_, k, l, n) in ov)
-        check('overloop: kop van het bewerkscherm + leesvenster samen precies punaise, ! en ↓ (niets dubbel), Nieuw in het leesvenster; 280–1280 px', goed and len(ov[3][1]) == 3, str([(w, len(k), len(l)) for (w, k, l, n) in ov]))
+            # Vanuit de lijst (4 dec): alles, ook wat in de kop van het bewerkscherm past; alles in beeld.
+            await op.evaluate("async () => { sluitKeuze(); actieDicht(); actieLezen(acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 80)); }")
+            lijst = await op.evaluate("() => { const kp = document.querySelector('#keuze .kop'), r = kp.getBoundingClientRect(); return [...kp.querySelectorAll('.merkknop, .kruis')].every((x) => { const q = x.getBoundingClientRect(); return q.width > 0 && q.left >= r.left - 0.5 && q.right <= r.right + 0.5; }) ? [...kp.querySelectorAll('.merkknop')].map((x) => x.getAttribute('aria-label')).join() : 'buiten beeld'; }")
+            ov.append((bw, kop, lees, nw, lijst)); await octx.close()
+        goed = all(sorted(k + l) == ['Belangrijk', 'Onbelangrijk', 'Vastzetten'] and not set(k) & set(l) and n for (_, k, l, n, _l) in ov)
+        check('overloop: kop van het bewerkscherm + leesvenster (via het oog) samen precies punaise, ! en ↓ (niets dubbel), Nieuw in het leesvenster; 280–1280 px', goed and len(ov[3][1]) == 3, str([(w, len(k), len(l)) for (w, k, l, n, _l) in ov]))
+        check('leesvenster vanuit de lijst: Nieuw, punaise, ! en ↓, alles in beeld; 280–1280 px', all(x[4] == 'Nieuw,Vastzetten,Belangrijk,Onbelangrijk' for x in ov), str([(x[0], x[4]) for x in ov]))
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
