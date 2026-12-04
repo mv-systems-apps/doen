@@ -3,7 +3,7 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
-  ("jaar voluit in de korte tekst", "const jr = !ander ? '' : lang ? ' ' + j : \" '\" + j.slice(2);", "const jr = !ander ? '' : ' ' + j;"),
+  ("jaar voluit in de korte tekst", "lang ? ' ' + j : o.jaar === 'cijfers' ? ' ' + j.slice(2) : \" '\" + j.slice(2);", "lang ? ' ' + j : o.jaar === 'cijfers' ? ' ' + j.slice(2) : ' ' + j;"),
   ("kwartaal kort als Q", "return (lang ? 'kwartaal ' : 'K') + d.slice(6)", "return (lang ? 'kwartaal ' : 'Q') + d.slice(6)"),
   ("herhaaltekst: maanden voluit", "if (s === 'maand') return 'Elk jaar in ' + MAANDEN[+d.slice(5, 7) - 1];", "if (s === 'maand') return 'Elk jaar in ' + MAANDEN_LANG[+d.slice(5, 7) - 1];"),
   ("herhaaltekst: kwartaal voluit", "return 'Elk jaar in K' + d.slice(6);", "return 'Elk jaar in kwartaal ' + d.slice(6);"),
@@ -112,7 +112,7 @@ MUTATIES = [
   ("stap 10: dubbel ook bij gelijke ontv", "    if (winnaars.length !== 1) continue;", ""),
   ("stap 10: dubbel: nieuwste weg", "(y[1] > x ? y[1] : x), '')", "(y[1] < x || !x ? y[1] : x), '')"),
   ("kort: kwartaal voluit", "return (lang ? 'kwartaal ' : 'K') + d.slice(6)", "return 'kwartaal ' + d.slice(6)"),
-  ("lang: maand ook kort", "  if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1]", "  if (s === 'maand') return MAANDEN[+d.slice(5, 7) - 1]"),
+  ("lang: maand ook kort", "  if (s === 'maand') return (lang || o.maand === 'lang' ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1]", "  if (s === 'maand') return (o.maand === 'lang' ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1]"),
   ("notitie met klaar telt niet als gedaan", "const isGedaan = (r) => !!(r && r.klaar && !r.herhaal);", "const isGedaan = (r) => !!(r && r.klaar && !r.herhaal && r.soort !== 'notitie');"),
   ("CSV zonder mapkolom", "  const rij = (o) => regels.push(CSV_KOP.map((k) => (k === 'map' ? mapNaam : o[k]) || ''));", "  const rij = (o) => regels.push(CSV_KOP.map((k) => o[k] || ''));"),
   ("CSV lijst? weg", "return l ? l.naam : model.map ? 'Lijst?' : '';", "return l ? l.naam : '';"),

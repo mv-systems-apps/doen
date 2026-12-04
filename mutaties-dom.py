@@ -55,8 +55,8 @@ M = [
  ("linkteken opent ook de regel", "  if (!h || !h.link) return;\n  e.preventDefault(); e.stopPropagation();", "  if (!h || !h.link) return;"),
  ("linkknop altijd aan", "  const kan = () => { knop.disabled = !linkVanInvoer(veld.value); };", "  const kan = () => {};"),
  ("map: linkicoon opent niet", "  linkKnop(k.querySelector('#mapLinkOpen'), linkEl);", ""),
- ("maand kort", "  if (periodeSoort(d) === 'maand' && !lang) {", "  if (false) {"),
- ("maand jaar eerst weg", "const r = periodeSoort(d) === 'maand' ? [t.lang].concat(kort(t.kort)) :", "const r = false ? 0 :"),
+ ("maand kort", "  if (periodeSoort(d) === 'maand' && !lang) return {", "  if (false) return {"),
+ ("maand jaar eerst weg", "const r = periodeSoort(d) === 'maand' ? [t.lang, t.kort, c.kort, g.kort] :", "const r = false ? 0 :"),
  ('prioriteit filtert niet', 'acties.filter((a) => prioPast(a.prio) &&', 'acties.filter((a) => (true) &&'),
  ('prioriteit notities niet', 'notities.filter((n) => prioPast(n.prio) &&', 'notities.filter((n) => (true) &&'),
  ("prioriteit niet bewaard", "zoekPrio = p; keuzeBewaren('zoekPrio');", "zoekPrio = p;"),
@@ -154,7 +154,7 @@ M = [
  ("koppen: open blijft na ander scherm", "  cs.id = id; cs.volgorde = false; cs.kopVol = false;", "  cs.id = id; cs.volgorde = false;"),
  ("lezen: de naam niet onder de knoppen", "  k.querySelector('.leesnaam').textContent = a.naam;", "  k.querySelector('.leesnaam').textContent = a.naam.slice(0, 20);"),
  ("kort: deze week voluit", "w = d === nu ? (lang ? 'deze week' : 'nu')", "w = d === nu ? 'deze week'"),
- ("kort: week voluit", ": 'wk' + +d.slice(6) + jr + ' ' + weekBereik(d);", ": 'week ' + +d.slice(6) + jr + ' ' + weekBereik(d);"),
+ ("kort: week voluit", ": (o.weekWoord || 'wk') + +d.slice(6) + jr + (o.bereik === false", ": (o.weekWoord || 'week ') + +d.slice(6) + jr + (o.bereik === false"),
  ("bestaande lijstnaam dubbel", "    if (al) kies(al.id); else nieuw(naam);", "    nieuw(naam);"),
  ("nieuwe lijst meteen gemaakt", "(naam) => { bd.nieuweLijst = { id: nieuweId(), naam }; kies(bd.nieuweLijst.id); }", "(naam) => { bd.nieuweLijst = { id: nieuweId(), naam }; handelen([{ actie: 'nieuw', soort: 'lijst', b: bd.map, id: bd.nieuweLijst.id, velden: { naam } }]); kies(bd.nieuweLijst.id); }"),
  ("nieuwe lijst nooit gemaakt", "if (al) lijst = al.id; else voor.push(", "if (al) lijst = al.id; else (() => {})("),
@@ -278,13 +278,13 @@ M = [
  ("datumveld niet onder de notitie", "    ('<div class=\"veld\" id=\"datumVeld\"><div id=\"wanneerBlader\"></div></div>' +\n    '<div class=\"veld\" id=\"wanneerVeld\"><span class=\"vh\" id=\"wanneerLabel\">Wanneer</span><div class=\"segment\" id=\"wanneerSoort\" role=\"radiogroup\" aria-labelledby=\"wanneerLabel\"></div></div>' +", "    ('<div class=\"veld\" id=\"wanneerVeld\"><span class=\"vh\" id=\"wanneerLabel\">Wanneer</span><div class=\"segment\" id=\"wanneerSoort\" role=\"radiogroup\" aria-labelledby=\"wanneerLabel\"></div></div>' +\n    '<div class=\"veld\" id=\"datumVeld\"><div id=\"wanneerBlader\"></div></div>' +"),
  ("weektreden: 27 niet kort", "w + ' ' + dagen + (jr ? ' ' + jr : '')", "w + ' ' + dagen + (jr ? \" '\" + jr : '')"),
  ("weektreden: geen alleen-dagen", "concat(twee ? [dagen] : [], [woord, w])", "concat([woord, w])"),
- ("datumtreden: geen 27", "  const kort = (x) => [x, x.replace(/ '(\\d\\d)$/, ' $1'), x.replace(/ '\\d\\d$/, '')];", "  const kort = (x) => [x, x.replace(/ '\\d\\d$/, '')];"),
+ ("datumtreden: geen 27", "[t.lang, c.lang, g.lang].concat(t.kort !== t.lang ? [t.kort, c.kort, g.kort] : [])", "[t.lang, g.lang].concat(t.kort !== t.lang ? [t.kort, g.kort] : [])"),
  ("datumveld: altijd het kalendericoon", ": SEG[segNaam].pad('#5A6472');", ": SEG.Dag.pad('#5A6472');"),
  ("bewaartijd: rode knop", "archief ? { ja: 'Naar Archief', rood: false } : {}", "{}"),
  ("notitie: datumveld blijft staan", "{ $('herhaalVeld').hidden = true; $('datumVeld').hidden = true; }", "{ $('herhaalVeld').hidden = true; }"),
  ("mapscherm: lijst niet eerst in de plus-keuze", "['lijst', 'actie', 'notitie'])", "['actie', 'notitie', 'lijst'])"),
- ("volgende week weer voluit", "(lang ? 'volgende week' : 'wk\u2192')", "(lang ? 'volgende week' : 'volgende wk')"),
- ("datumveld lang als vroeger", "  const t = periodeRegel(d, vandaag);\n  if (periodeSoort(d) === 'week')", "  const t = periodeRegel(d, vandaag, true);\n  if (periodeSoort(d) === 'week')"),
+ ("volgende week weer voluit", "(lang ? 'volgende week' : (o.weekWoord || 'wk') + '\u2192')", "(lang ? 'volgende week' : 'volgende wk')"),
+ ("datumveld lang als vroeger", "  const t = periodeRegel(d, vandaag), c = periodeRegel(", "  const t = periodeRegel(d, vandaag, true), c = periodeRegel("),
  ("wachtrij: weg niet onthouden", "      if (nieuwWeg.length) st.put(Array.from(weg).slice(-WEG_MAX), 'wegHids');\n", ""),
  ("wachtrij: weg niet gefilterd", "      opgeslagen = waarde.filter((h) => !(h && h.hid && (weg.has(h.hid) || hierWeg.has(h.hid)))).concat(erbij);", "      opgeslagen = waarde.concat(erbij);"),
  ("wachtrij: niet verversen bij de ronde", "  try { if (await wachtrijVerversen()) { bouwModel(); tekenAlles(); } } catch (e) {", "  try { } catch (e) {"),
@@ -458,7 +458,7 @@ M = [
     ('5zBM apparaat niet meegegeven', 'b && model ? model.instellingen : undefined, apparaat);\n    if (!ronde.ok && vervangt)', 'b && model ? model.instellingen : undefined);\n    if (!ronde.ok && vervangt)'),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

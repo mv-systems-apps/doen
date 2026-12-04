@@ -316,4 +316,39 @@ module.exports = async () => {
     controle('een tijdelijke melding zelf gaat na 6 s wel weg', !d.getElementById('m-lokaal'));
   }
 
+  /* 5zBN. Alle korte en lange datumvormen (4 dec): exact gelijk aan wat de app vóór het opruimen van het knippen en de regex
+     achteraf liet zien (tests/datumvormen.json, vastgelegd met de code van 071). SCHRIJF_DATUMVORMEN=1 legt opnieuw vast. */
+  if (deel('5zBN datumvormen: alle vormen ongewijzigd')) {
+    const w = await start(onedrive('')); await rust(800);
+    const uit = w.eval(`(() => {
+      const r = {};
+      for (const v of ['2026-12-04', '2026-12-28', '2027-01-02', '2026-03-30']) {
+        relDagen = { tot: Infinity, m: new Map([[verschuif(v, -1, 'dag'), 'gisteren'], [v, 'vandaag'], [verschuif(v, 1, 'dag'), 'morgen']]) }; // gisteren/vandaag/morgen bij v, niet bij vandaag
+        const j = +v.slice(0, 4), ds = [];
+        for (let i = -9; i <= 9; i++) ds.push(verschuif(v, i, 'dag'));
+        ds.push(verschuif(v, 40, 'dag'), verschuif(v, -40, 'dag'), (j + 1) + '-01-15', (j - 1) + '-06-30', (j + 1) + '-02-28');
+        const wk = weekVan(v); for (let i = -2; i <= 6; i++) ds.push(verschuif(wk, i, 'week'));
+        ds.push((j + 1) + '-W01', (j + 1) + '-W20', (j - 1) + '-W52', '2026-W53', '2026-W49', '2027-W05');
+        const mnd = v.slice(0, 7); for (let i = -2; i <= 14; i++) ds.push(verschuif(mnd, i, 'maand'));
+        for (let i = -1; i <= 5; i++) ds.push(verschuif(j + '-K' + (Math.floor((+v.slice(5, 7) - 1) / 3) + 1), i, 'kwartaal'));
+        ds.push(String(j), String(j + 1), String(j - 1));
+        for (const d of ds) {
+          if (!periodeSoort(d)) continue;
+          const x = { pk: periodeTekst(d, v), pl: periodeTekst(d, v, true), rk: periodeRegel(d, v), rl: periodeRegel(d, v, true), wt: wanneerTreden(d, v) };
+          if (periodeSoort(d) === 'week') x.wb = weekBereik(d);
+          if (periodeSoort(d) === 'dag') { x.dt = dagTekst(d + 'T10:00', periodeTekst(d, v)); x.dtl = dagTekst(d + 'T10:00', periodeTekst(d, v, true), true); }
+          r[v + ' ' + d] = x;
+        }
+      }
+      relDagen = { tot: 0, m: new Map() };
+      return JSON.stringify(r, null, 0);
+    })()`);
+    const pad = require('path').join(__dirname, 'datumvormen.json');
+    if (process.env.SCHRIJF_DATUMVORMEN) require('fs').writeFileSync(pad, JSON.stringify(JSON.parse(uit), null, 1) + '\n');
+    const vast = JSON.parse(require('fs').readFileSync(pad, 'utf8')), nu = JSON.parse(uit);
+    const anders = Object.keys(vast).filter((k) => JSON.stringify(vast[k]) !== JSON.stringify(nu[k]));
+    controle('alle datumvormen exact zoals vastgelegd (' + Object.keys(vast).length + ' gevallen)', Object.keys(vast).length > 200 && !anders.length && Object.keys(nu).length === Object.keys(vast).length, anders.slice(0, 3).map((k) => k + ': ' + JSON.stringify(nu[k])).join(' | '));
+    w.close();
+  }
+
 };

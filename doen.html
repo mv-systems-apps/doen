@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2Clolr+MH6DNCUJSBRLVdx6zaO9KuTf9Hy50FkQ+XA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pZXlWYPpri5HTqEB/dmYmCbDYmWiZRIiywxO/1EHOVI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-071</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-072</div>
   </section>
 </main>
 
@@ -2111,22 +2111,27 @@ function naarSoort(d, soort, vandaag) {
    bij het bladeren en lezen; het jaar alleen als het niet dit jaar is. */
 /* "1–7 dec", over een maandgrens "29 dec – 4 jan" (lang: met de hele maandnaam). */
 /* Een reeks altijd met korte maanden, ook in het leesvenster: "30 nov – 6 dec". */
-function weekBereik(d) {
+/* krap: over een maandgrens zonder spaties om het streepje ("29 dec–4 jan"; het datumveld). */
+function weekBereik(d, krap) {
   const g = periodeGrenzen(d), b = dagVan(g.begin), e = dagVan(g.eind), MND = MAANDEN;
-  return b.getMonth() === e.getMonth() ? b.getDate() + '–' + e.getDate() + ' ' + MND[e.getMonth()] : b.getDate() + ' ' + MND[b.getMonth()] + ' – ' + e.getDate() + ' ' + MND[e.getMonth()];
+  return b.getMonth() === e.getMonth() ? b.getDate() + '–' + e.getDate() + ' ' + MND[e.getMonth()] : b.getDate() + ' ' + MND[b.getMonth()] + (krap ? '–' : ' – ') + e.getDate() + ' ' + MND[e.getMonth()];
 }
-function periodeTekst(d, vandaag, lang) {
+/* o (4 dec): de vorm direct opvragen in plaats van achteraf knippen of vervangen. jaar: 'cijfers' ("27") of 'geen'
+   (anders kort "'27", lang "2027"); bereik: false = een week zonder de dagen; weekWoord: 'w' in plaats van "wk";
+   maand: 'lang' = de hele maandnaam in de korte vorm ("januari '27"). */
+function periodeTekst(d, vandaag, lang, o) {
+  o = o || {};
   const s = periodeSoort(d), j = d.slice(0, 4), ander = j !== vandaag.slice(0, 4);
   /* Het jaar kort ("'27"); lang (lezen, meldingen) voluit. */
-  const jr = !ander ? '' : lang ? ' ' + j : " '" + j.slice(2);
+  const jr = !ander || o.jaar === 'geen' ? '' : lang ? ' ' + j : o.jaar === 'cijfers' ? ' ' + j.slice(2) : " '" + j.slice(2);
   if (s === 'dag' && !lang && d === vandaag) return 'vandaag';
   if (s === 'dag' && !lang && vandaag && d === verschuif(vandaag, 1, 'dag')) return 'morgen';
   if (s === 'dag') { const x = dagVan(d); return WEEKDAGEN[x.getDay()] + ' ' + x.getDate() + ' ' + (lang ? MAANDEN_LANG : MAANDEN)[x.getMonth()] + jr; }
   /* Kort in de lijst: "dec" en "K4" (was Q4); lang (lezen, bladeren) voluit. */
-  if (s === 'maand') return (lang ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1] + jr;
+  if (s === 'maand') return (lang || o.maand === 'lang' ? MAANDEN_LANG : MAANDEN)[+d.slice(5, 7) - 1] + jr;
   /* Kort "wk51" (zonder spatie, dan lees je het als één geheel naast de data). */
   /* In de lijst zonder haakjes ("wk49 30 nov – 6 dec", zoals het datumveld); lang (lezen, meldingen) met. */
-  if (s === 'week') return lang ? 'week ' + +d.slice(6) + jr + ' (' + weekBereik(d) + ')' : 'wk' + +d.slice(6) + jr + ' ' + weekBereik(d);
+  if (s === 'week') return lang ? 'week ' + +d.slice(6) + jr + (o.bereik === false ? '' : ' (' + weekBereik(d) + ')') : (o.weekWoord || 'wk') + +d.slice(6) + jr + (o.bereik === false ? '' : ' ' + weekBereik(d));
   if (s === 'kwartaal') return (lang ? 'kwartaal ' : 'K') + d.slice(6) + jr;
   return s === 'jaar' ? j : '';
 }
@@ -4525,15 +4530,17 @@ function relDag(datum) {
 /* Een periode van een actie, { lang, kort }: dag zoals dagTekst; een week in de lijst "nu 30 nov – 6 dec" /
    "wk→ 7 – 13 dec" / "wk49 30 nov – 6 dec" (zonder haakjes), kort "nu", "wk→", "wk49"; lang (lezen,
    meldingen) "deze week (30 nov – 6 dec)". */
-function periodeRegel(d, vandaag, lang) {
-  const gewoon = periodeTekst(d, vandaag, lang);
+/* o: zoals bij periodeTekst (jaar, weekWoord). */
+function periodeRegel(d, vandaag, lang, o) {
+  o = o || {};
+  const gewoon = periodeTekst(d, vandaag, lang, o);
   /* Een maand in de regel: voluit ("december", "januari '27"); past het niet, dan kort ("dec", "jan '27"). */
-  if (periodeSoort(d) === 'maand' && !lang) { const sp = gewoon.indexOf(' '); return { lang: MAANDEN_LANG[+d.slice(5, 7) - 1] + (sp === -1 ? '' : gewoon.slice(sp)), kort: gewoon }; }
+  if (periodeSoort(d) === 'maand' && !lang) return { lang: periodeTekst(d, vandaag, false, Object.assign({}, o, { maand: 'lang' })), kort: gewoon };
   if (periodeSoort(d) !== 'week') return dagTekst(d, gewoon, lang);
   /* In de regel kort: "nu", "wk→" (volgende week), "wk51"; lang (lezen, meldingen) voluit. */
-  const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : 'wk→') : '';
+  const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : (o.weekWoord || 'wk') + '→') : '';
   const bereik = weekBereik(d), staart = lang ? ' (' + bereik + ')' : ' ' + bereik; // zonder haakjes in de lijst
-  return w ? { lang: w + staart, kort: w } : { lang: gewoon, kort: gewoon.slice(0, gewoon.length - staart.length) };
+  return w ? { lang: w + staart, kort: w } : { lang: gewoon, kort: periodeTekst(d, vandaag, lang, Object.assign({}, o, { bereik: false })) };
 }
 /* De pijl van volgende week: een eigen, korte en dikke pijl in plaats van het teken →, overal even
    groot (0,7 keer de letter) en in de kleur van de tekst. De tekst zelf gaat als textContent. */
@@ -4607,21 +4614,21 @@ function pasTreden(el, zet, treden) {
 /* Het datumveld: dezelfde tekst als in de lijsten ("vandaag 30 nov", "wk → (7–13 dec)", "K4"); past
    het niet, dan de korte vorm. */
 function wanneerTreden(d, vandaag) {
-  const t = periodeRegel(d, vandaag);
-  if (periodeSoort(d) === 'week') return weekTreden(d, t.kort);
-  /* Een ander jaar: "'27", te smal "27", dan zonder jaar. */
-  const kort = (x) => [x, x.replace(/ '(\d\d)$/, ' $1'), x.replace(/ '\d\d$/, '')];
+  if (periodeSoort(d) === 'week') return weekTreden(d, vandaag);
+  /* Een ander jaar: "'27", te smal "27", dan zonder jaar (elke vorm direct opgevraagd, 4 dec). */
+  const t = periodeRegel(d, vandaag), c = periodeRegel(d, vandaag, false, { jaar: 'cijfers' }), g = periodeRegel(d, vandaag, false, { jaar: 'geen' });
   /* Een maand: eerst "januari '27", dan "jan '27", "jan 27", "jan" (het jaar blijft zo lang mogelijk). */
-  const r = periodeSoort(d) === 'maand' ? [t.lang].concat(kort(t.kort)) : kort(t.lang).concat(t.kort !== t.lang ? kort(t.kort) : []);
+  const r = periodeSoort(d) === 'maand' ? [t.lang, t.kort, c.kort, g.kort] : [t.lang, c.lang, g.lang].concat(t.kort !== t.lang ? [t.kort, c.kort, g.kort] : []);
   return r.filter((x, i) => r.indexOf(x) === i);
 }
 /* Een week in het datumveld: zonder haakjes, de dagen direct achter het weekwoord ("wk51 14–20 dec",
    "wk1 4–10 jan '27"). Te smal: eerst "w" en "27" in plaats van "wk" en "'27", dan het jaar weg, dan (een week over
    twee maanden) alleen de dagen, dan alleen het weekwoord. */
-function weekTreden(d, kort) {
-  const g = periodeGrenzen(d), b = dagVan(g.begin), e = dagVan(g.eind), twee = b.getMonth() !== e.getMonth();
-  const dagen = twee ? b.getDate() + ' ' + MAANDEN[b.getMonth()] + '–' + e.getDate() + ' ' + MAANDEN[e.getMonth()] : b.getDate() + '–' + e.getDate() + ' ' + MAANDEN[e.getMonth()];
-  const m = / '(\d\d)$/.exec(kort), woord = m ? kort.slice(0, m.index) : kort, jr = m ? m[1] : '', w = woord.replace(/^wk/, 'w');
+function weekTreden(d, vandaag) {
+  const g = periodeGrenzen(d), twee = g.begin.slice(5, 7) !== g.eind.slice(5, 7), dagen = weekBereik(d, true);
+  /* Het weekwoord met en zonder jaar, en met "w": direct opgevraagd (4 dec). */
+  const woord = periodeRegel(d, vandaag, false, { jaar: 'geen' }).kort, w = periodeRegel(d, vandaag, false, { jaar: 'geen', weekWoord: 'w' }).kort;
+  const jr = periodeRegel(d, vandaag).kort !== woord ? d.slice(2, 4) : '';
   const t = [woord + ' ' + dagen + (jr ? " '" + jr : ''), w + ' ' + dagen + (jr ? ' ' + jr : ''), w + ' ' + dagen].concat(twee ? [dagen] : [], [woord, w]);
   return t.filter((x, i) => t.indexOf(x) === i);
 }
