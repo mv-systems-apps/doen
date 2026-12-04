@@ -833,5 +833,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 13u. **4 dec (versie 1352952-083):** het leesvenster vanuit de lijst toont altijd Nieuw, punaise, ! en ↓; de overloop (alleen wat niet in de kop past) geldt alleen vanuit het bewerkscherm.
 13v. **4 dec (versie 1352952-084):** de wisselknop in het bewerkscherm toont wat het item is, gevuld (actie: rondje met wit vinkje, notitie: blaadje); een tik zet om.
 13w. **4 dec (versie 1352952-085):** Opnieuw (uit Archief terug op de lijst) krijgt een lijst met een plus in plaats van de terug-pijl, in Archief bewerken en bij het vegen.
+13x. **4 dec (versie 1352952-086):** alle iconen in de kop van het bewerkscherm (ook wisselknop en notitieknoppen) en in het leesvenster (ook Nieuw) 24 px; filters (20) en titelbalk ongewijzigd.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

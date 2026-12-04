@@ -400,7 +400,7 @@ async def main():
           const p = document.querySelector('#keuze .paneel').getBoundingClientRect(), x = document.querySelector('#keuze .kruis').getBoundingClientRect(), kn = document.querySelector('#keuze .bewerkknoppen .knop').getBoundingClientRect();
           const vraag = Math.round(kn.top - x.bottom) + '/' + Math.round(p.bottom - kn.bottom); sluitKeuze(); actieDicht(); await w(); if ($('keuze')) { document.querySelector('#keuze .knop.tweede').click(); await w(); }
           gekozen = oud; afgeleid(); tekenDoen(); return [kort.join('/'), lang.join('/'), wi, vraag].join(','); }''')
-        check('vensters onderin: knoppen bovenaan (6 px); leesvenster: het oog links in de knoppenrij, de naam eronder over de volle breedte, lijst en map direct boven de datumregel (2 dec, middag); wisselicoon 22 px; vraag 12 px tussen, 16 eronder', r == '6/true,6/true,22,12/16', r)
+        check('vensters onderin: knoppen bovenaan (6 px); leesvenster: het oog links in de knoppenrij, de naam eronder over de volle breedte, lijst en map direct boven de datumregel (2 dec, middag); wisselicoon 24 px (4 dec); vraag 12 px tussen, 16 eronder', r == '6/true,6/true,24,12/16', r)
         # Venster van een Archief-regel (1 dec, avond): geen zichtbare labels, 12 px tussen alles, 16 eronder; Opnieuw grijs, 48 px.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001'); const oud = gekozen; gekozen = 'cv001'; afgeleid();
           pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv009', velden: { naam: 'Archiefding', lijst: 'lv001', klaar: '2026-11-30T10:00' } }); afgeleid(); toonScherm('doen'); tekenDoen(); gedaanNaarArchief(acties.filter((a) => a.id === 'iv009')); await w();
@@ -813,6 +813,12 @@ async def main():
         goed = all(sorted(k + l) == ['Belangrijk', 'Onbelangrijk', 'Vastzetten'] and not set(k) & set(l) and n for (_, k, l, n, _l) in ov)
         check('overloop: kop van het bewerkscherm + leesvenster (via het oog) samen precies punaise, ! en ↓ (niets dubbel), Nieuw in het leesvenster; 280–1280 px', goed and len(ov[3][1]) == 3, str([(w, len(k), len(l)) for (w, k, l, n, _l) in ov]))
         check('leesvenster vanuit de lijst: Nieuw, punaise, ! en ↓, alles in beeld; 280–1280 px', all(x[4] == 'Nieuw,Vastzetten,Belangrijk,Onbelangrijk' for x in ov), str([(x[0], x[4]) for x in ov]))
+        # Iconen in de kop van het bewerkscherm en in het leesvenster allemaal 24 px (4 dec).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const maat = (sel) => [...document.querySelectorAll(sel)].filter((s) => s.closest('button').offsetParent).map((s) => Math.round(s.getBoundingClientRect().width) + 'x' + Math.round(s.getBoundingClientRect().height));
+          toonScherm('doen'); actieOpenen('ac1'); await w(); const kop = maat('#actieScherm .wdkop button svg'); document.getElementById('actieNotitie').focus(); await w(); const not = maat('#actieScherm .wdkop .notknop svg'); actieDicht();
+          actieLezen(acties.find((x) => x.id === 'ac1')); await w(); const lees = maat('#keuze .kop button svg'); sluitKeuze();
+          return JSON.stringify([...new Set(kop.concat(not, lees))]) + ' ' + kop.length + '/' + not.length + '/' + lees.length; }''')
+        check('kop bewerkscherm (ook wisselknop en notitieknoppen) en leesvenster (ook Nieuw): alle iconen 24 px', r.startswith('["24x24"]') and not r.endswith('/0'), r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)

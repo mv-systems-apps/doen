@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xtUDiMCbS7e5ZdGA+nL+YKjbKuwH1y+UEXk9XdL2x4I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0w9gvGAN0UQh56MRp7SEvQQKXafABXnEr7HeB9uEsCM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -68,7 +68,7 @@
   /* Notitieknoppen in de kop van een venster (map bewerken): even groot als de andere knoppen daar, na de titel. */
   #keuze .kop .notknoppen{display:flex;gap:4px;margin:0 auto 0 8px;align-self:center}
   #keuze .kop .notknop{width:44px;height:44px;margin:0}
-  #keuze .kop .notknop svg{width:22px;height:22px}
+  #keuze .kop .notknop svg{width:24px;height:24px}
   .kiesveld .lijstplek{display:flex;flex-shrink:0}
   /* Compacte modus (per apparaat): geen labels bij Notitie, Link, Lijst en Map; de iconen zeggen het. */
   .rij .schakel{margin-left:auto}
@@ -124,7 +124,7 @@
   #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* zonder notitieknoppen: de rest naar rechts */
   #actieScherm .wdkop{min-height:50px;height:50px} /* 4 dec: 10 px lager, minder wit boven de naam */
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
-  #actieScherm .wdkop .notknop svg{width:22px;height:22px}
+  #actieScherm .wdkop .notknop svg{width:24px;height:24px}
   /* De datum: als een invoerveld, met het kalendericoon links, de datum links en de pijlen samen rechts. */
   #wanneerBlader.blader{height:48px;border:2px solid var(--veldrand);border-radius:var(--r);padding-left:12px;box-sizing:border-box}
   #wanneerBlader.blader span.pas,#wanneerBlader.blader label{text-align:left;justify-content:flex-start;font-size:20px;font-weight:400;color:var(--tekst);text-decoration:none}
@@ -580,7 +580,7 @@
   #keuze .leesnaam{margin:0;padding:5px 16px 0;font-size:20px;line-height:1.3;color:var(--tekst);overflow-wrap:anywhere}
   #keuze .leesnaam + .notitievol{padding-top:4px}
   #keuze .leesnaam.gescrold{box-shadow:0 1px 0 var(--lijn)}
-  #actieOmzetten svg{width:22px;height:22px} /* zoals de drie notitieknoppen ernaast */ /* 56 px met het kruisje, zo hoog als de rijen */
+  #actieOmzetten svg{width:24px;height:24px} /* alle iconen in de kop 24 px (4 dec) */ /* 56 px met het kruisje, zo hoog als de rijen */
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje. */
   /* Vensters met velden: 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
      bewerkscherm (de kop heeft er 6 onder, de knoppenrij 10 boven). */
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-085</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-086</div>
   </section>
 </main>
 
@@ -4362,7 +4362,7 @@ const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
 const INBOX_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
 /* Nieuw (inbox) als knop: aan in de kleuren van het Nieuw-label. */
 const INBOX_KLEIN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#DDF1F2" stroke="#0A6570" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
-const INBOX = (aan) => '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + (aan ? '#DDF1F2' : 'none') + '" stroke="' + (aan ? '#0A6570' : '#334E68') + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
+const INBOX = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#DDF1F2' : 'none') + '" stroke="' + (aan ? '#0A6570' : '#334E68') + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
 const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#334E68' : 'none') + '" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
 const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? '#E0A458' : 'none') + '" stroke="' + (aan ? '#B7791F' : '#334E68') + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
 /* Prioriteit: belangrijk een rood uitroepteken, onbelangrijk een blauwe pijl omlaag, zonder rondje; uit: leisteen. */
