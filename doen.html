@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-abtjd3fjF2vs7lmaTLg99QOQ4Vk4qGLOa3Vzcz0hU50='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gH4b6CX45kJLGER+hGqAcsT/XCm5A8oHF06BsdsTL3o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -422,6 +422,7 @@
   .logrij .notitie>:not(.ntekst){display:none}
   /* Archief: de vijf filters klein rechts in de kop; de gekozen gevuld in zijn kleur. */
   .wdkop .logfilters{margin-left:auto;margin-right:4px;display:flex;gap:4px} /* rechts in de kop; links het archiefdoosje */
+  .kopbalk .naararchief{margin-left:auto} /* rechts in de kop Huidig */
   #archiefScherm .wdkop .logicoon{width:44px;height:44px;display:flex;align-items:center;justify-content:center} /* 4 px: twee gevulde knoppen raken elkaar niet */
   .wdkop .logtijd{display:flex;gap:4px} /* Herhaal op dezelfde afstand erachter; het groen onderscheidt */
   /* Archief: het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
@@ -798,7 +799,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-096</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-097</div>
   </section>
 </main>
 
@@ -5270,7 +5271,7 @@ document.addEventListener('pointerdown', (e) => {
   /* Elke kop van een lijstscherm telt, ook een die zelf niet klapt (Huidig, de regel naar Archief); niet in
      Instellingen en niet in een paneel. */
   const kop = filter || e.target.closest(KLAPKOP + ', .kopbalk, .naaraankopen > button');
-  if (!kop || kop.closest('#scherm-instellingen, #keuze') || (!filter && e.target.closest('.kopknoppen, .greep, .volgorde, .heeftlink'))) return;
+  if (!kop || kop.closest('#scherm-instellingen, #keuze') || (!filter && e.target.closest('.kopknoppen, .greep, .volgorde, .heeftlink, .naararchief'))) return;
   const sc = kop.closest('#midden, #deel');
   Object.assign(kopLang, { kop, x: e.clientX, y: e.clientY, scroll: sc ? sc.scrollTop : 0 });
   kopLang.timer = setTimeout(() => {
@@ -5817,6 +5818,13 @@ function mapRij(c, o) {
   }
   return r;
 }
+/* Rechts in de kop Huidig (Mappen, 4 dec): het archiefdoosje, naar het Archief van de huidige map. */
+function huidigArchiefKnop(kop) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop klein kopicoon naararchief';
+  b.setAttribute('aria-label', 'Archief'); b.innerHTML = ARCHIEF_IC;
+  b.addEventListener('click', () => logOpenen());
+  kop.appendChild(b);
+}
 function mapBlok(doel, titel, aantal, lijst, o) {
   const blok = document.createElement('section'); blok.className = 'blok';
   const sleutel = o.sleutel;
@@ -5826,7 +5834,7 @@ function mapBlok(doel, titel, aantal, lijst, o) {
     const knop = o.knop || null;
     kop = knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(aantal), open, knop, klik: () => { mapStand.dicht[sleutel] = !mapStand.dicht[sleutel]; tekenMappen(); } })
       : klapKop(titel, String(aantal), open, () => { mapStand.dicht[sleutel] = !mapStand.dicht[sleutel]; tekenMappen(); });
-  } else { kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.textContent = titel; kop.appendChild(h); }
+  } else { kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.textContent = titel; kop.appendChild(h); if (o.huidig) huidigArchiefKnop(kop); }
   blok.appendChild(kop);
   if (open) {
     const k = document.createElement('div'); k.className = 'kaart';
@@ -5864,7 +5872,7 @@ function tekenMappen() {
   };
   const huidig = huidigeMap();
   const zk = document.createElement('section'); zk.className = 'blok';
-  if (!gekozen) { const kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.textContent = 'Huidig'; kop.appendChild(h); zk.appendChild(kop); }
+  if (!gekozen) { const kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.textContent = 'Huidig'; kop.appendChild(h); huidigArchiefKnop(kop); zk.appendChild(kop); }
   const zkk = document.createElement('div'); zkk.className = 'kaart'; zkk.appendChild(zonderRij()); zk.appendChild(zkk);
   doel.appendChild(zk);
   if (huidig) mapBlok(doel, 'Huidig', 1, [huidig], { huidig: true });

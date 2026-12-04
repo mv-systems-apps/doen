@@ -380,6 +380,12 @@ module.exports = async () => {
     controle('tik: het Archief, de knop ingedrukt', !d2.getElementById('scherm-archief').hidden && ka.getAttribute('aria-pressed') === 'true');
     ka.click(); await slaap(40);
     controle('nog een tik: terug naar Lijsten', !d2.getElementById('scherm-doen').hidden && ka.getAttribute('aria-pressed') === 'false');
+    /* Mappen: het archiefdoosje rechts in de kop Huidig (4 dec; ook zonder map) */
+    w2.eval('laptop = false; laptopToepassen()'); d2.getElementById('tab-mappen').click(); await slaap(40);
+    const hk = [...d2.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent));
+    controle('Mappen: in de kop Huidig rechts het archiefdoosje', !!hk && !!hk.querySelector('.naararchief') && hk.lastElementChild.classList.contains('naararchief') && hk.querySelector('.naararchief').getAttribute('aria-label') === 'Archief');
+    hk.querySelector('.naararchief').click(); await slaap(40);
+    controle('tik op het doosje: het tabblad Archief', !d2.getElementById('scherm-archief').hidden && d2.getElementById('tab-archief').getAttribute('aria-current') === 'page');
     w2.close();
   }
 

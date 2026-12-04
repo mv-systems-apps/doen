@@ -850,6 +850,10 @@ async def main():
           toonScherm('archief'); await w(); const b = Math.round(document.getElementById('kopArchief').getBoundingClientRect().right); toonScherm('doen'); s.hidden = sv; laptop = false; laptopToepassen(); await w();
           return [knop, vak, a === b, a > 0].join(); }''')
         check('knoppen: geen tekst selecteren, tekstvakken wel; laptopstand: archiefdoosje rechts op dezelfde plek in Lijsten en Archief', r == 'true,true,true,true', r)
+        # Mappen (4 dec): het archiefdoosje rechts in de kop Huidig (met een gekozen map).
+        r = await pg.evaluate('''async () => { toonScherm('mappen'); await new Promise((x) => setTimeout(x, 60)); const k = document.querySelector('#mapLijst .naararchief');
+          const kop = k && k.closest('.kopbalk'); const uit = !!k && /Huidig/.test(kop.textContent) && kop.lastElementChild === k && kop.getBoundingClientRect().right - k.getBoundingClientRect().right <= 20; toonScherm('doen'); return String(uit); }''')
+        check('Mappen: archiefdoosje rechts in de kop Huidig', r == 'true', r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
