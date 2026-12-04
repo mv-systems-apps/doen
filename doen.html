@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mp//wh59np9m352cjhq73EG8MJX4ISf+BU6ln9RDG68='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-z53cc+ak9z6J7f1jmWYzj235HzwKI7R3d+3LHKz7dlE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -578,6 +578,7 @@
   #keuze .paneelmeldingen:empty{display:none}
   #keuze .paneel{background:var(--achter);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* zo breed als de inhoud (640 min 2 × 14) */
   #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px} /* knoppen bovenaan, ook bij een titel van meer regels */
+  #keuze .kop .ster + .opzij,#keuze .kop .opzij + .kruis{margin-left:-4px} /* map en lijst bewerken: 4 px tussen ster, ↓ en kruisje, zoals elders (4 dec) */
   #keuze .kop h3{line-height:22px;padding:11px 0} /* de eerste regel midden naast de knoppen (44 px) */
   #keuze .kop h3 .paneelic{display:flex;align-items:center;height:22px} /* een icoon als titel (map, lijst) */
   /* Leesvenster: lijst en map links in de knoppenrij, de naam eronder over de volle breedte. */
@@ -805,7 +806,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-09F</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0A0</div>
   </section>
 </main>
 
@@ -2602,8 +2603,10 @@ function laagOpen(sluit) { const l = { nr: 0, sluit }; laagPush(l); return l; }
    vorige pagina). Nee, het kruisje of nog eens terug: blijven. */
 let basisLaag = null;
 function sluitenVraag() {
-  const k = bevestigPaneel({ titel: 'Doen sluiten?', ja: 'Ja', nee: 'Nee', rood: false, toon: false,
+  const k = bevestigPaneel({ titel: 'Doen afsluiten?', ja: 'Ja', nee: 'Nee', rood: false, toon: false,
     opJa: () => { laagDicht(basisLaag); basisLaag = null; history.back(); } });
+  /* Titel: "Doen" vet, "afsluiten?" gewoon (4 dec). */
+  { const h = k.querySelector('.kop h3'); h.textContent = ''; const b = document.createElement('strong'); b.textContent = 'Doen'; h.append(b, ' afsluiten?'); h.style.fontWeight = '400'; }
   const rij = k.querySelector('.bewerkknoppen');
   rij.querySelector('.knop:last-child').className = 'knop tweede grijs';
   rij.style.paddingBottom = '0';
@@ -5835,9 +5838,9 @@ function mapRij(c, o) {
   r.querySelector('.mapknop').setAttribute('tabindex', '-1'); r.querySelector('.mapknop').setAttribute('aria-hidden', 'true');
   r.querySelector('.nm').textContent = c.naam;
   if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(c.link))); // zoals in thuis: het teken achter de naam
-  /* De ster of ↓ achter de naam (in elke regel, niet meer achter de blokkop). */
+  /* De ster of ↓ achter de naam; geen ster onder de kop Favorieten (4 dec: de kop zegt het al), wel bij Huidig. */
   const merk = merkVan(c);
-  if (merk) blokMerk(r.querySelector('.nm'), merk);
+  if (merk && !(o.geenSter && merk === 'fav')) blokMerk(r.querySelector('.nm'), merk);
   if (!o.greep) {
     r.querySelector('.nm').setAttribute('aria-label', c.naam + (merk === 'fav' ? ', favoriet' : merk === 'laag' ? ', Overig' : '') + (o.huidig ? ' (gekozen)' : ''));
     r.querySelector('.naar').setAttribute('aria-label', c.naam + ' openen');
@@ -5910,7 +5913,7 @@ function tekenMappen() {
     knop.setAttribute('aria-label', 'Volgorde');
     knop.innerHTML = GREEP;
     knop.addEventListener('click', () => { mapStand.volgorde = !mapStand.volgorde; mapStand.dicht.fav = false; tekenMappen(); });
-    mapBlok(doel, 'Favorieten', fav.length, fav, { sleutel: 'fav', knop, greep: mapStand.volgorde });
+    mapBlok(doel, 'Favorieten', fav.length, fav, { sleutel: 'fav', knop, greep: mapStand.volgorde, geenSter: true });
   }
   /* Favorieten, Mappen, Overig (↓, standaard dicht). */
   const over = rest.filter((c) => !favNr(c) && !opzij(c)), overig = rest.filter(opzij);
@@ -6896,7 +6899,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
           (grepen ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '<span class="lijsttal"></span><span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
         r.querySelector('.nm').textContent = l.naam;
         if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(l.link))); // zoals bij een map
-        if (merkVan(l)) blokMerk(r.querySelector('.nm'), merkVan(l));
+        if (merkVan(l) && !(o.geenSter && merkVan(l) === 'fav')) blokMerk(r.querySelector('.nm'), merkVan(l)); // geen ster onder de kop Favorieten (4 dec)
         if (!grepen) {
           r.type = 'button';
           r.querySelector('.lijsttal').textContent = String(n);
@@ -6928,7 +6931,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
       knop.setAttribute('aria-pressed', String(volgorde)); knop.setAttribute('aria-label', 'Volgorde van de favorieten'); knop.innerHTML = GREEP;
       knop.addEventListener('click', () => { doen.dicht.delete('m:fav'); wissel(); });
     }
-    blok('Favorieten', fav, { sleutel: 'm:fav', knop, greep: volgorde && fav.length > 1, id: 'lijstFav' });
+    blok('Favorieten', fav, { sleutel: 'm:fav', knop, greep: volgorde && fav.length > 1, id: 'lijstFav', geenSter: true });
   }
   /* Favorieten, Lijsten, Overig (↓, standaard dicht). */
   if (over.length || (!fav.length && !overig.length)) blok('Lijsten', over, { sleutel: 'm:rest', id: 'lijstRest' });

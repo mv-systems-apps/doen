@@ -863,6 +863,10 @@ async def main():
         r = await pg.evaluate('''async () => { toonScherm('mappen'); await new Promise((x) => setTimeout(x, 60)); const k = document.querySelector('#mapLijst .naararchief');
           const kop = k && k.closest('.kopbalk'); const uit = !!k && /Huidig/.test(kop.textContent) && kop.lastElementChild === k && kop.getBoundingClientRect().right - k.getBoundingClientRect().right <= 20; toonScherm('doen'); return String(uit); }''')
         check('Mappen: archiefdoosje rechts in de kop Huidig', r == 'true', r)
+        # Panelen (4 dec): 4 px tussen de knoppen in de kop, ook bij map en lijst bewerken (ster, ↓, kruisje).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const gat = () => { const k = [...document.querySelectorAll('#keuze .kop button')].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect()); return k.slice(1).map((r, i) => Math.round(r.left - k[i].right)).join(','); };
+          mapBewerken(mapLijst()[0].id); await w(); const m = gat(); sluitKeuze(); return m; }''')
+        check('map bewerken: 4 px tussen ster, ↓ en kruisje', r == '4,4', r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)

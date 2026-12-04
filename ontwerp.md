@@ -852,5 +852,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 14n. **4 dec (versie 1352952-09D):** Archief opent met alleen vandaag uitgeklapt; de andere dagen dicht (met hun aantal). Zelf open- of dichtklappen geldt zolang Archief open is; tijdens zoeken alles open.
 14o. **4 dec (versie 1352952-09E):** Archief opent met de meest recente dag uitgeklapt (ook als er vandaag niets is), de rest dicht.
 14p. **4 dec (versie 1352952-09F):** wisselknop 2 px groter (rondje 22 px, blaadje 16 × 20); titelicoontjes linksboven gevuld zoals de wisselknop: oog (leesvenster), archiefdoosje (Archief, archiefvenster), lijst in de mapkleur (lijstscherm, lijst bewerken). Bovenaan Instellingen "Bijgewerkt 17:34" (zonder om).
+14q. **4 dec (versie 1352952-0A0):** geen ster achter de namen onder de kop Favorieten (Mappen en mapscherm; de schermlezer hoort nog "favoriet"), wel bij Huidig. Map en lijst bewerken: 4 px tussen ster, ↓ en kruisje. De vraag heet "**Doen** afsluiten?" (Doen vet).
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

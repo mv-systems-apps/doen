@@ -367,11 +367,12 @@ module.exports = async () => {
      Lijsten, zonder vraag. Laptopstand: het archiefdoosje in de titelbalk wisselt tussen Archief en Lijsten. */
   if (deel('5zBS terug op Lijsten vraagt Doen sluiten; archiefknop in de titelbalk')) {
     const w = await start(onedrive('actie;Bellen\n')); await rust(800); const d = w.document;
-    const vraag = () => { const k = d.getElementById('keuze'); return k && /Doen sluiten\?/.test(k.textContent) ? k : null; };
+    const vraag = () => { const k = d.getElementById('keuze'); return k && /Doen afsluiten\?/.test(k.textContent) ? k : null; };
     controle('bij het starten: Lijsten, geen vraag', !d.getElementById('scherm-doen').hidden && !vraag());
     w.history.back(); await slaap(150);
     const k = vraag();
-    controle('terug op Lijsten: Doen sluiten? met Nee | Ja (licht) en daaronder Archief (de voorkeur, met de focus)', !!k && [...k.querySelectorAll('.bewerkknoppen .knop')].map((b) => b.textContent).join() === 'Nee,Ja,Archief' && !k.querySelector('.knop.rood')
+    controle('terug op Lijsten: titel "Doen" vet en "afsluiten?" (4 dec)', !!vraag() && vraag().querySelector('.kop h3 strong').textContent === 'Doen' && vraag().querySelector('.kop h3').textContent === 'Doen afsluiten?');
+    controle('terug op Lijsten: Doen afsluiten? met Nee | Ja (licht) en daaronder Archief (de voorkeur, met de focus)', !!k && [...k.querySelectorAll('.bewerkknoppen .knop')].map((b) => b.textContent).join() === 'Nee,Ja,Archief' && !k.querySelector('.knop.rood')
       && [...k.querySelectorAll('.bewerkknoppen .knop')].slice(0, 2).every((b) => b.classList.contains('tweede')) && !k.querySelector('#sluitenArchief').classList.contains('tweede') && d.activeElement === k.querySelector('#sluitenArchief'));
     w.history.back(); await slaap(150);
     controle('nog eens terug terwijl de vraag openstaat: de vraag dicht, nog in de app op Lijsten', !vraag() && !d.getElementById('scherm-doen').hidden && !!w.eval('basisLaag'));

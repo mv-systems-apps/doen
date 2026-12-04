@@ -935,13 +935,13 @@ module.exports = async () => {
     const kopVan = (doel, t) => [...d.querySelectorAll(doel + ' .kopbalk')].find((k) => k.textContent.indexOf(t) === 0);
     w.eval('mapStand.dicht.overig = false; tekenMappen()'); await slaap(30);
     const mr = (n) => [...d.querySelectorAll('#mapLijst .maprij .nm')].find((x) => x.textContent.indexOf(n) === 0);
-    controle('Mappen (2 dec laat): geen icoon achter de blokkoppen; ster achter Werk, ↓ achter Oud, niets bij een gewone map', merk(kopVan('#mapLijst', 'Favorieten')) === '-' && merk(kopVan('#mapLijst', 'Overig')) === '-' && merk(mr('Werk')) === 'ster' && merk(mr('Oud')) === 'pijl', [merk(kopVan('#mapLijst', 'Favorieten')), merk(kopVan('#mapLijst', 'Overig')), merk(kopVan('#mapLijst', 'Mappen'))].join());
+    controle('Mappen: geen icoon achter de blokkoppen; geen ster onder de kop Favorieten (Werk, 4 dec), ↓ achter Oud, niets bij een gewone map', merk(kopVan('#mapLijst', 'Favorieten')) === '-' && merk(kopVan('#mapLijst', 'Overig')) === '-' && merk(mr('Werk')) === '-' && merk(mr('Oud')) === 'pijl', [merk(kopVan('#mapLijst', 'Favorieten')), merk(kopVan('#mapLijst', 'Overig')), merk(kopVan('#mapLijst', 'Mappen'))].join());
     w.eval("mapOpenen('" + huis + "')"); await slaap(40);
     const h2 = d.querySelector('#mapScherm .wdkop h2');
     controle('geopende map (favoriet): de ster achter de naam, met "favoriet" voor de schermlezer; geen knop', merk(h2) === 'ster' && /, favoriet$/.test(h2.textContent) && !h2.querySelector('button'), h2.textContent);
     { const o = kopVan('#mapScherm', 'Overig'); if (o && !d.querySelector('#mapScherm .maprij[data-id="l2222"]')) { o.click(); await slaap(30); } }
     const lr = (n) => [...d.querySelectorAll('#mapScherm .maprij')].find((x) => x.querySelector('.nm').textContent.indexOf(n) === 0);
-    controle('mapscherm: ster achter Tuin, ↓ achter Zolder, niets bij Gewoon of de blokkoppen; ook voor de schermlezer', merk(kopVan('#mapScherm', 'Favorieten')) === '-' && merk(kopVan('#mapScherm', 'Overig')) === '-' && merk(lr('Tuin')) === 'ster' && merk(lr('Zolder')) === 'pijl' && merk(lr('Gewoon')) === '-' && /, favoriet, openen$/.test(lr('Tuin').querySelector(':scope > .vh').textContent) && !lr('Tuin').hasAttribute('aria-label'));
+    controle('mapscherm: geen ster bij Tuin onder de kop Favorieten (4 dec; de schermlezer hoort nog favoriet), ↓ achter Zolder, niets bij Gewoon of de blokkoppen', merk(kopVan('#mapScherm', 'Favorieten')) === '-' && merk(kopVan('#mapScherm', 'Overig')) === '-' && merk(lr('Tuin')) === '-' && merk(lr('Zolder')) === 'pijl' && merk(lr('Gewoon')) === '-' && /, favoriet, openen$/.test(lr('Tuin').querySelector(':scope > .vh').textContent) && !lr('Tuin').hasAttribute('aria-label'));
     w.__doen.lijstOpenen('l1111'); await slaap(40);
     controle('geopende lijst (favoriet): de ster achter de naam', merk(d.querySelector('#mapScherm .wdkop h2 .nm')) === 'ster');
     w.__doen.lijstSluiten(); await slaap(30); w.__doen.lijstOpenen('l3333'); await slaap(40);
