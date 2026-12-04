@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4KZVnzVuD29NJj9vNoPjVcUtH1ldOpfh3WkU6KlBaRI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-He9ncfv5IaV4mXGnJQdMyfm9XU7AMlZoyIDdVrd4yQE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -785,7 +785,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-090</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-091</div>
   </section>
 </main>
 
@@ -3281,7 +3281,19 @@ let laptop = false;          // laptopmodus (per apparaat): zie de CSS bij body.
 let inzoomen = false;        // inzoomen toestaan (per apparaat); standaard uit
 let nieuwBewerken = false;   // Nieuw item (per apparaat): na toevoegen meteen het bewerkscherm
 let gekoppeld = false;
-const sync = { nieuwsteDag: '', gestart: 0, rondeKlaar: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), omzetten: null, centraal: null, rondes: 0, halen: new Set(), gepeild: false, scheefGepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
+/* De toestand van de synchronisatie. Elk veld staat hier (een kerntest bewaakt dat). */
+const sync = {
+  /* De ronde: teller (gestart/klaar), aantal rondes, bezig, nog een ronde nodig, de timer, laatst gelukt, en per bestand de sleutel om over te slaan. */
+  gestart: 0, rondeKlaar: 0, rondes: 0, bezig: false, opnieuw: false, klok: null, laatst: 0, overslaan: new Map(),
+  /* Mislukt: foutmelding, offline, opnieuw aanmelden nodig, aantal en tijd van de laatste mislukte ronde (wachten), onleesbare bestanden. */
+  fout: '', offline: false, aanmelden: false, mislukt: 0, mislukOp: 0, leesFout: new Set(),
+  /* Klok: de nieuwste dag volgens de server, en of de verdachte klok en het klokverschil al gemeten zijn (rondeBestand). */
+  nieuwsteDag: '', gepeild: false, scheefGepeild: false,
+  /* Andere mapbestanden: op te halen (halen, zoek), zoekend naar verhuisde items (zwervers), oude formaten omzetten, de mappen volgens doen.json. */
+  halen: new Set(), zoek: new Set(), zwervers: [], zwerverZoek: [], omzetten: null, centraal: null,
+  /* Overig: hoeveel handelingen op een nieuwere versie wachten (melding), en of om vaste opslag is gevraagd. */
+  nieuwer: 0, persistGevraagd: false
+};
 
 /* Een nieuwe id, uniek over alle bestanden die deze telefoon kent (een item kan later verhuizen). */
 function nieuweId() {
@@ -3846,7 +3858,6 @@ function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
 function rondeSleutel(eTag) { return eTag + '|' + datumTekst(new Date()); }
 /* Onderdelen van de ronde. */
 function geenToegangMelden(appMap) {
-  sync.geenToegang = true;
   melding(M.toegang, ['Geen toegang tot de OneDrive-map ', { vet: appMap.naam }, '. De gegevens op dit apparaat blijven staan.'], [
     { tekst: 'Opnieuw aanmelden', actie: (e) => { meldingWeg(M.toegang); aanmelden(e); } }]);
   sync.fout = 'geen toegang tot de OneDrive-map';
@@ -4116,7 +4127,6 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
   for (let poging = 0; poging < 8 && botsingen < 4; poging++) {
     const opgehaald = await bestandOphalen(appMap, b);
     if (opgehaald.geenToegang) { geenToegangMelden(appMap); return { geenToegang: true }; }
-    sync.geenToegang = false;
     meldingWeg(M.toegang);
     if (opgehaald.weg && alleenOmzetten) return { veranderd: false, zelfde: true };
     if (opgehaald.weg) {
@@ -6511,8 +6521,6 @@ function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
   }
 }
 /* Blaadje (notitie, stap 8): op de plek van het rondje, even groot, zodat de namen uitgelijnd blijven. */
-/* De wisselknop naar een actie: een rondje met een vinkje. */
-const ACTIE_VINK = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l3 3 5-6"></path></svg>';
 /* Het notitie-icoon: het blaadje zonder vouwlijn, zoals NOTITIE_ICOON (dat eerder ook bij vegen stond). */
 const BLAADJE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="28" height="28"').replace('stroke-width="2"', 'stroke-width="1.8"');
 /* In een regel: optisch 1 px naar rechts en 1,5 px omlaag; gemeten staat hij in het midden, maar het omgevouwen

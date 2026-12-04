@@ -132,6 +132,19 @@ controle('geen dubbele namen bovenin het script (29 nov: een tweede function met
   return !dubbel.length || 'dubbel: ' + Array.from(new Set(dubbel)).join(', ');
 });
 
+controle('sync: elk veld dat de code gebruikt staat in de declaratie, en elk gedeclareerd veld wordt gelezen (review 4 dec)', () => {
+  const m = /^const sync = \{([\s\S]*?)\n\};/m.exec(scripts);
+  if (!m) return 'declaratie van sync niet gevonden (const sync = { … }; over meerdere regels)';
+  const decl = new Set([...m[1].replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([A-Za-z]+):/g)].map((x) => x[1]));
+  const rest = scripts.replace(m[0], '');
+  const gebruikt = new Set([...rest.matchAll(/\bsync\.([A-Za-z]+)/g)].map((x) => x[1]));
+  const mist = [...gebruikt].filter((x) => !decl.has(x));
+  /* Gelezen: minstens één gebruik dat geen toewijzing is (sync.x = …, maar niet ===). */
+  const gelezen = (x) => [...rest.matchAll(new RegExp('\\bsync\\.' + x + '\\b(.{0,3})', 'g'))].some((g) => !/^\s*=[^=]/.test(g[1]));
+  const ongelezen = [...decl].filter((x) => !gelezen(x));
+  return (!mist.length && !ongelezen.length) || 'niet gedeclareerd: ' + mist.join(', ') + '; nooit gelezen: ' + ongelezen.join(', ');
+});
+
 /* ---------- service worker ---------- */
 const swPad = path.join(path.dirname(APP), 'sw-doen.js');
 controle('service worker: eigen cachenaam en doen.html in de verplichte lijst', () => {

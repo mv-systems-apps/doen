@@ -155,6 +155,8 @@ MUTATIES = [
   ('dubbel afvinken: doorschuiven zonder keer', "hs.push(Object.assign({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende }, keer));", "hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende });"),
   ('dubbel afvinken: klaar zonder keer', '    hs.push(Object.assign(klaarZet, keer));', '    hs.push(klaarZet);'),
   ('verwerkt: één dag onbegrensd', ' if (l.h.length > VERWERKT_MAX) l.h = l.h.slice(-VERWERKT_MAX); }', ' }'),
+  ('sync: veld niet gedeclareerd', '  nieuwer: 0, persistGevraagd: false\n};', '  nieuwer: 0\n};'),
+  ('sync: veld alleen geschreven', '    meldingWeg(M.toegang);\n    if (opgehaald.weg', '    sync.geenToegang = false; meldingWeg(M.toegang);\n    if (opgehaald.weg'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
