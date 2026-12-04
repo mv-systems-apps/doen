@@ -27,7 +27,7 @@ module.exports = async () => {
     d.getElementById('actieDicht').click(); await slaap(30);
     if (d.getElementById('keuze')) { [...d.querySelectorAll('#keuze .knop')][0].click(); await slaap(30); }
     /* Het bewerkscherm van een map (1 dec): het linkveld zoals bij een actie. */
-    const mid = w.eval("(() => { handelen([{ actie: 'nieuw', soort: 'map', b: '', id: 'cl001', velden: { naam: 'Club', link: 'https://www.voorbeeld.nl/club' } }]); return 'cl001'; })()"); await slaap(30);
+    const mid = (() => { w.__doen.handelen([{ actie: 'nieuw', soort: 'map', b: '', id: 'cl001', velden: { naam: 'Club', link: 'https://www.voorbeeld.nl/club' } }]); return 'cl001'; })(); await slaap(30);
     w.eval("mapBewerken('" + mid + "')"); await slaap(30);
     const mk = d.getElementById('mapLinkOpen');
     controle('map bewerken: geen label Link erboven; het linkicoon is een knop die de link opent', !!mk && mk.tagName === 'BUTTON' && !mk.disabled && d.querySelector('label[for="mapLink"]').classList.contains('vh') && (mk.click(), open[open.length - 1].startsWith('https://www.voorbeeld.nl/club|')), open.join(' '));
@@ -39,13 +39,13 @@ module.exports = async () => {
   if (deel('5zAK bewerkscherm in een andere map toont na opslaan de nieuwe waarde (2 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
-    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.eval('gekozen'); };
+    const maak = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
     const club = await maak('Club'); const huis = await maak('Huis');
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l9001', velden: { naam: 'Bestuur' } }, { actie: 'nieuw', soort: 'item', id: 'i9001', velden: { naam: 'Oud', lijst: 'l9001' } }], '" + club + "'))"); await rust(2600);
-    w.eval("toonScherm('mappen'); mapOpenen('" + club + "')"); await slaap(40); w.eval("lijstOpenen('l9001')"); await slaap(40);
+    w.eval("toonScherm('mappen'); mapOpenen('" + club + "')"); await slaap(40); w.__doen.lijstOpenen('l9001'); await slaap(40);
     const rij = () => d.querySelector('#mapScherm .zoekrij[data-id="i9001"]');
     rij().querySelector('.tekstknop').click(); await slaap(40);
-    controle('andere map dan gekozen: het bewerkscherm opent met de naam', w.eval('gekozen') === huis && d.getElementById('actieNaam').value === 'Oud');
+    controle('andere map dan gekozen: het bewerkscherm opent met de naam', w.__doen.gekozen === huis && d.getElementById('actieNaam').value === 'Oud');
     d.getElementById('actieNaam').value = 'Nieuw'; d.getElementById('actieNaam').dispatchEvent(new w.Event('input')); d.getElementById('actieOpslaan').click(); await slaap(40);
     rij().querySelector('.tekstknop').click(); await slaap(40);
     controle('na opslaan opnieuw openen: de nieuwe naam, ook in het bewerkscherm (niet de oude uit het geheugen)', rij().querySelector('.nm').textContent === 'Nieuw' && d.getElementById('actieNaam').value === 'Nieuw', d.getElementById('actieNaam').value);
@@ -61,7 +61,7 @@ module.exports = async () => {
     wE.eval("{ const a = acties.find((x) => x.naam === 'Schilder bellen'); notitiePaneel(a, actieVol(a)); }"); await slaap(20);
     await esc();
     controle('Escape sluit een paneel', !dE.getElementById('keuze'));
-    const id = wE.eval("acties.find((a) => a.naam === 'Schilder bellen').id");
+    const id = wE.__doen.acties.find((a) => a.naam === 'Schilder bellen').id;
     wE.eval("actieOpenen('" + id + "')"); await slaap(30);
     await esc();
     controle('Escape sluit de editor zonder wijzigingen', dE.getElementById('actieScherm').hidden);
@@ -78,16 +78,16 @@ module.exports = async () => {
     await rust(800);
     const dK = wK.document;
     dK.getElementById('tab-doen').click(); await slaap(30);
-    const kid = wK.eval("acties.find((a) => a.naam === 'Kaars kopen').id");
+    const kid = wK.__doen.acties.find((a) => a.naam === 'Kaars kopen').id;
     wK.eval("actieOpenen('" + kid + "')"); await slaap(30);
     dK.getElementById('actieNotitie').value = 'wit'; dK.getElementById('actieNotitie').dispatchEvent(new wK.Event('input'));
     wK.eval("handelen([{ actie: 'weg', soort: 'item', id: '" + kid + "' }])"); await slaap(50);
     const m = dK.getElementById('m-weg-' + kid);
     controle('editor: intussen verwijderd = melding met Terugzetten, niet stil (K12)', dK.getElementById('actieScherm').hidden && !!m && /Kaars kopen is intussen verwijderd/.test(m.textContent));
     [...m.querySelectorAll('button')].find((b) => /Terugzetten/.test(b.textContent)).click(); await slaap(50);
-    controle('terugzetten met mijn wijzigingen: actie terug, met de nieuwe notitie', wK.eval("(acties.find((a) => a.naam === 'Kaars kopen') || {}).notitie") === 'wit');
+    controle('terugzetten met mijn wijzigingen: actie terug, met de nieuwe notitie', (wK.__doen.acties.find((a) => a.naam === 'Kaars kopen') || {}).notitie === 'wit');
     dK.getElementById('doenTekst').value = 'kaars KOPEN'; dK.getElementById('doenTekst').dispatchEvent(new wK.Event('input'));
-    dK.defaultView.eval('actieToevoegen()'); await slaap(30);
+    dK.defaultView.__doen.actieToevoegen(); await slaap(30);
     const rij = dK.querySelector('#doenLijst .actierij[data-id="' + kid + '"]');
     controle('toevoegen van iets dat er al staat: de regel licht op (K15)', !!rij && rij.classList.contains('oplicht'));
     /* K5 */
@@ -102,10 +102,10 @@ module.exports = async () => {
     const wH = await start(odH);
     await rust(800);
     const dH = wH.document;
-    wH.eval("actieOpenen(acties[0].id)"); await slaap(30);
+    wH.__doen.actieOpenen(wH.__doen.acties[0].id); await slaap(30);
     dH.getElementById('actieNaam').value = '#kerst'; dH.getElementById('actieNaam').dispatchEvent(new wH.Event('input'));
     dH.getElementById('actieOpslaan').click(); await slaap(30);
-    controle('hernoemen naar #… geweigerd: melding, editor blijft open', !dH.getElementById('actieScherm').hidden && /niet met # beginnen/.test((dH.getElementById('m-fout') || {}).textContent || '') && wH.eval("acties[0].naam") === 'Kaars kopen');
+    controle('hernoemen naar #… geweigerd: melding, editor blijft open', !dH.getElementById('actieScherm').hidden && /niet met # beginnen/.test((dH.getElementById('m-fout') || {}).textContent || '') && wH.__doen.acties[0].naam === 'Kaars kopen');
   }
 
   /* 5z82. Notitie: regel bovenaan en onderaan (als thuis 5z77), plus de datum bovenaan (29 nov). */
@@ -121,7 +121,7 @@ module.exports = async () => {
     const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Regel onderaan').dispatchEvent(pd);
     controle('de knoppen nemen de focus niet over (mousedown tegengehouden)', pd.defaultPrevented);
     knop(sch, 'Regel onderaan').click(); await slaap(20);
-    controle('onderaan: lege regel erbij, cursor erop; een lege regel alleen telt niet als wijziging', va.value === 'nummer\n' && dR.activeElement === va && va.selectionStart === va.value.length && !wR.eval('bdGewijzigd()'), JSON.stringify(va.value) + ' ' + va.selectionStart + ' ' + wR.eval('bdGewijzigd()'));
+    controle('onderaan: lege regel erbij, cursor erop; een lege regel alleen telt niet als wijziging', va.value === 'nummer\n' && dR.activeElement === va && va.selectionStart === va.value.length && !wR.__doen.bdGewijzigd(), JSON.stringify(va.value) + ' ' + va.selectionStart + ' ' + wR.__doen.bdGewijzigd());
     knop(sch, 'Regel onderaan').click(); await slaap(20);
     controle('nog eens onderaan: geen tweede lege regel', va.value === 'nummer\n');
     knop(sch, 'Regel bovenaan').click(); await slaap(20);
@@ -130,7 +130,7 @@ module.exports = async () => {
     controle('nog eens bovenaan: geen tweede lege regel', va.value === '\nnummer\n');
     const dk = wR.eval('datumKort(new Date())');
     knop(sch, 'Datum bovenaan').click(); await slaap(20);
-    controle('datum: de lege eerste regel wordt "dd-mm ", cursor erachter; dat telt wel als wijziging', /^\d\d-\d\d $/.test(dk) && va.value === dk + '\nnummer\n' && va.selectionStart === dk.length && wR.eval('bdGewijzigd()'), JSON.stringify(va.value));
+    controle('datum: de lege eerste regel wordt "dd-mm ", cursor erachter; dat telt wel als wijziging', /^\d\d-\d\d $/.test(dk) && va.value === dk + '\nnummer\n' && va.selectionStart === dk.length && wR.__doen.bdGewijzigd(), JSON.stringify(va.value));
     knop(sch, 'Datum bovenaan').click(); await slaap(20);
     controle('nog eens datum (nog niets getypt): geen tweede datumregel', va.value === dk + '\nnummer\n');
     va.setSelectionRange(va.value.length, va.value.length); va.value = dk + 'gebeld\nnummer\n'; va.dispatchEvent(new wR.Event('input'));
@@ -150,7 +150,7 @@ module.exports = async () => {
     wR.eval("mapBewerken('" + mapId + "')"); await slaap(30);
     const kp = dR.getElementById('keuze');
     controle('mappaneel (2 dec, middag): geen notitieknoppen; als titel het mapicoon (geen knop), "Map" voor de schermlezer', !!kp && !kp.querySelector('.notknop') && !!kp.querySelector('.kop h3 .paneelic svg.mapic') && kp.querySelector('.kop h3 .vh').textContent === 'Map' && !kp.querySelector('.kop h3 button'));
-    wR.eval('sluitKeuze()'); wR.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lp001', velden: { naam: 'Tuin' } }], '" + mapId + "'))"); await slaap(20);
+    wR.__doen.sluitKeuze(); wR.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lp001', velden: { naam: 'Tuin' } }], '" + mapId + "'))"); await slaap(20);
     { const m = wR.eval("modellen.has('" + mapId + "')"); if (m) { wR.eval("lijstBewerken('lp001', '" + mapId + "')"); await slaap(30);
       const kl = dR.getElementById('keuze'); controle('lijstpaneel: als titel het lijsticoon, "Lijst" voor de schermlezer', !!kl && !!kl.querySelector('.kop h3 .paneelic svg.lijstic') && kl.querySelector('.kop h3 .vh').textContent === 'Lijst'); } }
     wR.close();
@@ -163,18 +163,18 @@ module.exports = async () => {
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     d.getElementById('kopMap').click(); await slaap(30);
     const mapStand = d.getElementById('mapTekst'); mapStand.value = 'Huis'; mapStand.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
-    const v = w.eval('datumTekst(new Date())');
+    const v = w.__doen.datumTekst(new Date());
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'i1111', velden: { naam: 'Gras maaien', datum: '" + v + "', herhaal: 'week' } }," +
       "{ actie: 'nieuw', soort: 'item', id: 'i2222', velden: { naam: 'Lamp', klaar: '" + v + "T09:00' } }, { actie: 'nieuw', soort: 'item', id: 'i3333', velden: { naam: 'Maten', soort: 'notitie' } }], gekozen))"); await slaap(30);
     const rec = (id) => w.eval("JSON.stringify(recordNaarJson('item', hm().items.get('" + id + "')))");
-    const huisId = w.eval('gekozen');
-    w.eval("kiesMap('')"); await slaap(30);
-    const losId = w.eval("acties.find((a) => a.naam === 'Los').id");
+    const huisId = w.__doen.gekozen;
+    w.__doen.kiesMap(''); await slaap(30);
+    const losId = w.__doen.acties.find((a) => a.naam === 'Los').id;
     w.eval("actieOpenen('" + losId + "')"); await slaap(30);
     controle('Zonder map: Map-veld "Geen", geen Lijst-veld (stap 10)', d.querySelector('#actieMap .nm').textContent === 'Map?' && d.getElementById('lijstVeld').hidden);
     d.getElementById('actieDicht').click(); await slaap(30);
     w.eval("kiesMap('" + huisId + "')"); await slaap(30);
-    w.eval("actieOpenen('i1111')"); await slaap(30);
+    w.__doen.actieOpenen('i1111'); await slaap(30);
     const velden = [...d.querySelectorAll('#actieScherm .veld')].map((x) => { const l = x.querySelector(':scope > label, :scope > .label2, :scope > .vh'); return l ? l.textContent + (l.classList.contains('vh') ? '' : '!') : ''; }).join();
     controle('velden: geen zichtbare labels meer (1 dec); Wanneer, Herhalen, Link, Lijst en Map alleen voor de schermlezer; Lijst toont Geen (grijs)', velden === ',,,Wanneer,Herhalen,Link,Lijst,Map' && d.getElementById('actieNaam').getAttribute('aria-label') === 'Naam' && d.querySelector('#actieLijst .nm').textContent === 'Lijst?' && d.querySelector('#actieLijst .nm').classList.contains('grijs'), velden);
     controle('omzetknop naast de prullenbak: Omzetten naar notitie', d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar notitie' && !d.getElementById('actieOmzetten').closest('[hidden]'));
@@ -182,10 +182,10 @@ module.exports = async () => {
     const opts = () => [...d.querySelectorAll('#keuze .optie')].filter((o) => !o.hidden).map((o) => o.textContent).join();
     controle('paneel "Welke lijst?": Geen bovenaan, dan de lijsten; zoekvak onderaan', d.getElementById('keuze').getAttribute('aria-label') === 'Welke lijst?' && opts() === 'Lijst?,Tuin' && !!d.querySelector('#keuze .zoek input'), opts());
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'Tuin').click(); await slaap(20);
-    controle('kiezen: veld toont Tuin, telt als wijziging, nog niet opgeslagen', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && w.eval('bdGewijzigd()') && !/lijst/.test(rec('i1111')));
+    controle('kiezen: veld toont Tuin, telt als wijziging, nog niet opgeslagen', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && w.__doen.bdGewijzigd() && !/lijst/.test(rec('i1111')));
     d.getElementById('actieOpslaan').click(); await slaap(30);
     controle('Opslaan: item in Tuin, in dat blok', JSON.parse(rec('i1111')).lijst === 'l1111' && !!d.querySelector('[data-blok="lijst:l1111"] .actierij[data-id="i1111"]'));
-    w.eval("actieOpenen('i1111')"); await slaap(30);
+    w.__doen.actieOpenen('i1111'); await slaap(30);
     d.getElementById('actieLijst').click(); await slaap(20);
     const zi = d.querySelector('#keuze .zoek input'); zi.value = 'tu'; zi.dispatchEvent(new w.Event('input')); await slaap(10);
     controle('zoeken in het paneel filtert', opts() === 'Tuin', opts());
@@ -195,29 +195,29 @@ module.exports = async () => {
     d.getElementById('actieLijst').click(); await slaap(20);
     controle('paneel opnieuw: de nieuwe staat erbij en is gekozen', opts() === 'Lijst?,Tuin,Schuur' && /Schuur/.test(d.querySelector('#keuze .optie.actief').textContent), opts());
     const zi2 = d.querySelector('#keuze .zoek input'); zi2.value = 'tuin'; zi2.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(20);
-    controle('bestaande naam intypen kiest die (geen dubbele lijst)', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && w.eval('hm().lijsten.size') === 1);
+    controle('bestaande naam intypen kiest die (geen dubbele lijst)', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && w.__doen.hm().lijsten.size === 1);
     d.getElementById('actieLijst').click(); await slaap(20);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'Schuur').click(); await slaap(20);
     d.getElementById('actieDicht').click(); await slaap(20);
     [...d.getElementById('keuze').querySelectorAll('.knop')][0].click(); await slaap(30);
-    controle('weggooien laat geen lege lijst achter', d.getElementById('actieScherm').hidden && !lijstNaam('Schuur') && w.eval('hm().lijsten.size') === 1);
-    w.eval("actieOpenen('i1111')"); await slaap(30);
+    controle('weggooien laat geen lege lijst achter', d.getElementById('actieScherm').hidden && !lijstNaam('Schuur') && w.__doen.hm().lijsten.size === 1);
+    w.__doen.actieOpenen('i1111'); await slaap(30);
     d.getElementById('actieLijst').click(); await slaap(20);
     const zi3 = d.querySelector('#keuze .zoek input'); zi3.value = 'Schuur'; zi3.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(20);
     d.getElementById('actieOpslaan').click(); await slaap(30);
-    const schuur = w.eval("(Array.from(hm().lijsten.values()).find((l) => l.naam === 'Schuur') || {}).id || ''");
+    const schuur = (Array.from(w.__doen.hm().lijsten.values()).find((l) => l.naam === 'Schuur') || {}).id || '';
     controle('Opslaan: de lijst bestaat nu en het item staat erin', !!schuur && JSON.parse(rec('i1111')).lijst === schuur && !!d.querySelector('[data-blok="lijst:' + schuur + '"] .actierij[data-id="i1111"]'));
-    w.eval("actieOpenen('i1111')"); await slaap(30);
+    w.__doen.actieOpenen('i1111'); await slaap(30);
     d.getElementById('actieLijst').click(); await slaap(20);
     const zi4 = d.querySelector('#keuze .zoek input'); zi4.value = 'Hok'; zi4.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(20);
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l9999', velden: { naam: 'Hok' } }], gekozen))"); await slaap(20);
     d.getElementById('actieOpslaan').click(); await slaap(30);
-    controle('intussen elders een lijst met die naam: die wordt gebruikt, geen tweede', JSON.parse(rec('i1111')).lijst === 'l9999' && w.eval("Array.from(hm().lijsten.values()).filter((l) => l.naam === 'Hok').length") === 1);
-    w.eval("actieOpenen('i1111')"); await slaap(30);
+    controle('intussen elders een lijst met die naam: die wordt gebruikt, geen tweede', JSON.parse(rec('i1111')).lijst === 'l9999' && Array.from(w.__doen.hm().lijsten.values()).filter((l) => l.naam === 'Hok').length === 1);
+    w.__doen.actieOpenen('i1111'); await slaap(30);
     d.getElementById('actieLijst').click(); await slaap(20);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'Tuin').click(); await slaap(20);
     d.getElementById('actieOmzetten').click(); await slaap(20);
-    controle('omzetten: kop Notitie, Wanneer en Herhalen weg, knop wordt Omzetten naar actie', d.getElementById('actieKop').textContent === 'Notitie' && d.getElementById('wanneerVeld').hidden && d.getElementById('herhaalVeld').hidden && d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar actie' && w.eval('bdGewijzigd()'));
+    controle('omzetten: kop Notitie, Wanneer en Herhalen weg, knop wordt Omzetten naar actie', d.getElementById('actieKop').textContent === 'Notitie' && d.getElementById('wanneerVeld').hidden && d.getElementById('herhaalVeld').hidden && d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar actie' && w.__doen.bdGewijzigd());
     d.getElementById('actieOmzetten').click(); await slaap(20);
     controle('nog een keer: weer Actie met Wanneer en Herhalen zoals ze waren', d.getElementById('actieKop').textContent === 'Actie' && !d.getElementById('wanneerVeld').hidden && !d.getElementById('herhaalVeld').hidden && d.querySelector('#wanneerSoort [role="radio"][aria-checked="true"]').textContent === 'Dag');
     d.getElementById('actieOmzetten').click(); await slaap(20);
@@ -228,11 +228,11 @@ module.exports = async () => {
     [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await slaap(30);
     const r2 = JSON.parse(rec('i1111'));
     controle('Ongedaan maken: weer een actie met datum en herhalen', !r2.soort && r2.datum === v && r2.herhaal === 'week', JSON.stringify(r2));
-    w.eval("actieOpenen('i2222')"); await slaap(30);
+    w.__doen.actieOpenen('i2222'); await slaap(30);
     d.getElementById('actieOmzetten').click(); d.getElementById('actieOpslaan').click(); await slaap(30);
     const r3 = JSON.parse(rec('i2222'));
     controle('gedane actie omzetten: notitie, niet meer gedaan, weer in de lijst', r3.soort === 'notitie' && !r3.klaar && !!d.querySelector('.notitierij[data-id="i2222"]') && /is nu een notitie/.test(d.getElementById('meldingen').textContent), JSON.stringify(r3) + !!d.querySelector('.notitierij[data-id="i2222"]') + d.getElementById('meldingen').textContent);
-    w.eval("actieOpenen('i3333')"); await slaap(30);
+    w.__doen.actieOpenen('i3333'); await slaap(30);
     controle('notitie: knop Omzetten naar actie', d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar actie' && d.getElementById('wanneerVeld').hidden);
     d.getElementById('actieOmzetten').click(); await slaap(20);
     controle('omzetten alleen: telt als wijziging (sluiten vraagt eerst)', (d.getElementById('actieDicht').click(), !!d.getElementById('keuze') && !d.getElementById('actieScherm').hidden));
@@ -242,12 +242,12 @@ module.exports = async () => {
     const r4 = JSON.parse(rec('i3333'));
     controle('Opslaan: open actie zonder datum, met rondje', !r4.soort && !r4.datum && !!d.querySelector('.actierij[data-id="i3333"] .rondje'), JSON.stringify(r4));
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'k1111', velden: { naam: 'Gras maaien', datum: '" + v + "', klaar: '" + v + "T10:00', van: 'i1111' } }], gekozen))"); await slaap(20);
-    w.eval("actieOpenen('k1111')"); await slaap(30);
+    w.__doen.actieOpenen('k1111'); await slaap(30);
     d.getElementById('actieOmzetten').click(); d.getElementById('actieNaam').value = 'Gras notitie'; d.getElementById('actieNaam').dispatchEvent(new w.Event('input')); d.getElementById('actieOpslaan').click(); await slaap(30);
     const r5 = JSON.parse(rec('k1111'));
     controle('kopie van een herhalende omzetten: geen verwijzing meer, niet gedaan, geen datum', r5.soort === 'notitie' && !r5.van && !r5.klaar && !r5.datum, JSON.stringify(r5));
     /* Bewerkscherm open terwijl het item elders verandert: wat je niet aanraakte volgt, wat je wel veranderde blijft. */
-    w.eval("actieOpenen('i1111')"); await slaap(30);
+    w.__doen.actieOpenen('i1111'); await slaap(30);
     const nv = d.getElementById('actieNotitie'); nv.value = 'mijn notitie'; nv.dispatchEvent(new w.Event('input'));
     w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'i1111', veld: 'naam', oud: 'Gras maaien', nieuw: 'Gazon maaien' }, { actie: 'zet', soort: 'item', id: 'i1111', veld: 'notitie', oud: '', nieuw: 'van elders' }," +
       "{ actie: 'zet', soort: 'item', id: 'i1111', veld: 'lijst', oud: 'l1111', nieuw: '' }], gekozen))"); await slaap(30);
@@ -274,11 +274,11 @@ module.exports = async () => {
     hj.click(); await slaap(20);
     controle('gekozen: uitleg "Elk half jaar: 5 mrt en 5 sep"', d.getElementById('herhaalUitleg').textContent === 'Elk half jaar: 5 mrt en 5 sep', d.getElementById('herhaalUitleg').textContent);
     [...d.querySelectorAll('#wanneerSoort button')].find((b) => b.getAttribute('aria-label') === 'Week').click(); await slaap(10);
-    controle('Wanneer naar Week terwijl ½ jr gekozen is: herhaling wordt elke week (past bij de nieuwe periode, 1 dec)', w.eval('bd.herhaal') === 'week' && d.getElementById('herhaalAan').getAttribute('aria-checked') === 'true', w.eval('bd.herhaal'));
+    controle('Wanneer naar Week terwijl ½ jr gekozen is: herhaling wordt elke week (past bij de nieuwe periode, 1 dec)', w.__doen.bd.herhaal === 'week' && d.getElementById('herhaalAan').getAttribute('aria-checked') === 'true', w.__doen.bd.herhaal);
     [...d.querySelectorAll('#wanneerSoort button')].find((b) => b.getAttribute('aria-label') === 'Dag').click(); await slaap(10);
     w.eval("bd.datum = '2027-03-05'; tekenWanneer()"); [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === '½ jr').click(); await slaap(10);
     [...d.querySelectorAll('#wanneerSoort button')].find((b) => b.getAttribute('aria-label') === 'Dag').click(); await slaap(10);
-    controle('nog een tik op de gekozen Dag: geen periode (1 dec); geen herhaling, geen datumveld, de herhaalknop grijs (1 dec, avond)', !d.querySelector('#wanneerSoort [role="radio"][aria-checked="true"]') && w.eval('bd.herhaal') === '' && d.getElementById('herhaalAan').disabled && d.getElementById('datumVeld').hidden && d.getElementById('herhaalVeld').hidden);
+    controle('nog een tik op de gekozen Dag: geen periode (1 dec); geen herhaling, geen datumveld, de herhaalknop grijs (1 dec, avond)', !d.querySelector('#wanneerSoort [role="radio"][aria-checked="true"]') && w.__doen.bd.herhaal === '' && d.getElementById('herhaalAan').disabled && d.getElementById('datumVeld').hidden && d.getElementById('herhaalVeld').hidden);
     [...d.querySelectorAll('#wanneerSoort button')].find((b) => b.getAttribute('aria-label') === 'Dag').click(); await slaap(10);
     w.eval("bd.datum = '2027-03-05'; tekenWanneer()"); await aan(); [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === '½ jr').click(); await slaap(10);
     d.getElementById('actieOpslaan').click(); await slaap(40);
@@ -288,14 +288,14 @@ module.exports = async () => {
     controle('in het bestand: herhaal=halfjaar', /^actie;Filter vervangen;datum=2027-03-05;herhaal=halfjaar/m.test(R(od.bestanden['doen.json'].tekst)), R(od.bestanden['doen.json'].tekst));
     w.eval("actieOpenen('" + id('Dakgoot') + "')"); await slaap(30);
     await aan();
-    controle('maand: aan kiest elke maand; Wk grijs', knoppen() === 'Wk-,Mnd,Kw.,½ jr,Jr' && w.eval('bd.herhaal') === 'maand', knoppen());
+    controle('maand: aan kiest elke maand; Wk grijs', knoppen() === 'Wk-,Mnd,Kw.,½ jr,Jr' && w.__doen.bd.herhaal === 'maand', knoppen());
     [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === '½ jr').click(); await slaap(20);
     controle('maand: "Elk half jaar: mrt en sep" (1 dec, kort)', d.getElementById('herhaalUitleg').textContent === 'Elk half jaar: mrt en sep', d.getElementById('herhaalUitleg').textContent);
     d.getElementById('actieDicht').click(); await slaap(20); [...d.getElementById('keuze').querySelectorAll('.knop')][0].click(); await slaap(20);
     w.eval("actieOpenen('" + id('Week') + "')"); await slaap(30);
     await aan(); const wk = knoppen(); await aan(); d.getElementById('actieDicht').click(); await slaap(20);
     w.eval("actieOpenen('" + id('Jaar') + "')"); await slaap(30);
-    await aan(); const jr = knoppen(); const jh = w.eval('bd.herhaal'); await aan(); d.getElementById('actieDicht').click(); await slaap(20);
+    await aan(); const jr = knoppen(); const jh = w.__doen.bd.herhaal; await aan(); d.getElementById('actieDicht').click(); await slaap(20);
     controle('week en jaar: alleen Wk of Jr te kiezen, de rest grijs; jaar aan = elk jaar', wk === 'Wk,Mnd-,Kw.-,½ jr-,Jr-' && jr === 'Wk-,Mnd-,Kw.-,½ jr-,Jr' && jh === 'jaar', wk + ' / ' + jr);
     controle('botsingsmelding: "elk kwartaal", "elk half jaar"', w.eval("waardeTekst('herhaal', 'kwartaal') + '|' + waardeTekst('herhaal', 'halfjaar')") === 'elk kwartaal|elk half jaar');
     w.close();
@@ -308,11 +308,11 @@ module.exports = async () => {
     controle('compacte modus: een bewaarde keuze geldt (per apparaat), de schakelaar staat aan', d.body.classList.contains('compact') && d.getElementById('swCompact').getAttribute('aria-checked') === 'true');
     controle('instellingen: Volgende week vanaf staat boven Laptopmodus (1 dec)', !!(d.getElementById('volgendeWeek').compareDocumentPosition(d.getElementById('swLaptop')) & 4));
     d.getElementById('swCompact').click(); await slaap(20);
-    controle('compact uit: weg van de body, bewaard', !d.body.classList.contains('compact') && (await w.eval("kvGet('compact')")) === '');
-    controle('instellingen (2 dec): geen schakelaar Compacte filters meer; de filters altijd 40 px, icoon en aantal naast elkaar, gekozen in zijn kleur, de rest in zijn tint', !d.getElementById('swFiltersKlein') && d.getElementById('compactLabel').textContent === 'Knoppen zonder bijschrift');
-    w.eval("toonScherm('doen')"); await slaap(20);
+    controle('compact uit: weg van de body, bewaard', !d.body.classList.contains('compact') && (await w.__doen.kvGet('compact')) === '');
+    controle('instellingen (2 dec): geen schakelaar Compacte filters meer; de filters altijd 40 px, icoon en aantal naast elkaar, gekozen in zijn kleur, de rest zonder vlak', !d.getElementById('swFiltersKlein') && d.getElementById('compactLabel').textContent === 'Knoppen zonder bijschrift');
+    w.__doen.toonScherm('doen'); await slaap(20);
     { const fk = d.getElementById('doenFilters'), aan = [...fk.querySelectorAll('.filter')].find((b) => b.getAttribute('aria-pressed') === 'true');
-      controle('filters: het gekozen in zijn kleur, de rest in zijn tint', !!aan && [...fk.querySelectorAll('.filter')].filter((b) => b !== aan).every((b) => /rgb|#/.test(b.style.background) && b.style.background !== aan.style.background) && [...fk.querySelectorAll('.filter svg')].every((s) => s.getAttribute('width') === '20')); }
+      controle('filters (4 dec): het gekozen in zijn kleur, de rest zonder vlak', !!aan && /rgb|#/.test(aan.style.background) && [...fk.querySelectorAll('.filter')].filter((b) => b !== aan).every((b) => b.style.background === '') && [...fk.querySelectorAll('.filter svg')].every((s) => s.getAttribute('width') === '20')); }
     w.eval("actieOpenen(acties[0].id); tekenLijstVeld()"); await slaap(30);
     const iconen = () => [!!d.getElementById('actieNotitie').closest('.metic').querySelector('.vakic svg'), d.getElementById('actieNotitie').placeholder, !!d.getElementById('actieLink').closest('.metic').querySelector('.vakic svg'),
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
@@ -328,8 +328,8 @@ module.exports = async () => {
     controle('datumveld (1 dec): direct onder de notitie; kalendericoon (knop Vandaag), de datum, de pijlen; de herhaalknop is de laatste knop van de wanneer-rij (Herh., 1 dec avond)', bl.parentNode.id === 'datumVeld' && bl.parentNode.previousElementSibling.id === 'notitieVeld' && bl.firstElementChild.id === 'wanneerNu' && !!bl.firstElementChild.querySelector('svg')
       && bl.children[1].tagName === 'LABEL' && [...bl.children].slice(2).map((b) => b.getAttribute('aria-label')).join() === 'Eerder,Later' && bl.firstElementChild.getAttribute('aria-label') === 'Vandaag'
       && d.querySelector('#wanneerSoort button:last-child').id === 'herhaalAan' && d.querySelector('#wanneerSoort button:last-child').getAttribute('role') === 'switch' && !d.querySelector('#wanneerSoort button:last-child').disabled && d.querySelector('#wanneerSoort button:last-child').textContent === 'Herh.', [...bl.children].map((x) => x.tagName + '.' + x.className).join());
-    const voor = w.eval('bd.datum'); bl.querySelector('[aria-label="Later"]').click(); await slaap(20);
-    controle('de pijlen werken', w.eval('bd.datum') === w.eval("verschuif('" + voor + "', 1, 'dag')"));
+    const voor = w.__doen.bd.datum; bl.querySelector('[aria-label="Later"]').click(); await slaap(20);
+    controle('de pijlen werken', w.__doen.bd.datum === w.eval("verschuif('" + voor + "', 1, 'dag')"));
     [...d.querySelectorAll('#wanneerSoort button')][2].click(); await slaap(20);
     const zelfde = (s) => d.querySelector('#wanneerNu svg').innerHTML === d.querySelector('#wanneerSoort button[aria-label="' + s + '"] svg').innerHTML.replace(/#334E68|#FFFFFF/g, '#5A6472');
     controle('maand: het icoon van Mnd (grijs) is de knop Deze maand; tekst gewoon (1 dec)', d.getElementById('wanneerBlader').firstElementChild.getAttribute('aria-label') === 'Deze maand' && !!d.querySelector('#wanneerBlader span.pas') && zelfde('Maand'), d.getElementById('wanneerNu').innerHTML.slice(0, 160));
@@ -339,7 +339,7 @@ module.exports = async () => {
     { const nv = d.getElementById('actieNotitie'); nv.value = 'Punten'; nv.dispatchEvent(new w.Event('input')); }
     d.querySelector('#actieScherm .wdkop .notknop[aria-label="Regel onderaan"]').click(); await slaap(20);
     controle('notitieknop in de kop werkt nog (een regel onderaan, de cursor erin)', /^Punten\n$/.test(d.getElementById('actieNotitie').value) && d.activeElement === d.getElementById('actieNotitie'), JSON.stringify(d.getElementById('actieNotitie').value));
-    w.eval('bd.oud = null; actieDicht()'); await slaap(20);
+    (w.__doen.bd.oud = null, w.__doen.actieDicht()); await slaap(20);
     w.close();
   }
   if (deel('5zBA sluiten met een niet-opgeslagen wijziging: de browser vraagt het eerst (3 dec)')) {
@@ -347,7 +347,7 @@ module.exports = async () => {
     const w = await start(od); await rust(1500); const d = w.document;
     const vraag = () => { const e = new w.Event('beforeunload', { cancelable: true }); w.dispatchEvent(e); return e.defaultPrevented; };
     controle('zonder bewerkscherm: geen vraag', !vraag());
-    w.eval('actieOpenen(acties[0].id)'); await slaap(30);
+    w.__doen.actieOpenen(w.__doen.acties[0].id); await slaap(30);
     controle('bewerkscherm zonder wijziging: geen vraag', !vraag());
     d.getElementById('actieNaam').value = 'Bellen!'; d.getElementById('actieNaam').dispatchEvent(new w.Event('input')); await slaap(10);
     controle('bewerkscherm met een wijziging: de browser vraagt het', vraag());
@@ -360,68 +360,68 @@ module.exports = async () => {
     w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'n0001', velden: { naam: 'Plantjes', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'd0001', velden: { naam: 'Snoeien', datum: weekVan(datumTekst(new Date())), herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'e0001', velden: { naam: 'Lamp' } }, { actie: 'nieuw', soort: 'item', id: 't0001', velden: { naam: 'Idee', soort: 'notitie' } }, { actie: 'nieuw', soort: 'item', id: 'k0001', velden: { naam: 'Band plakken', klaar: datumTekst(new Date()) + 'T09:00' } }])"); await rust(300);
     const rec = (id) => JSON.parse(w.eval("JSON.stringify(itemVan(zoekItem('" + id + "')))"));
     const zie = () => !d.getElementById('actieScherm').hidden;
-    w.eval("actieOpenen('n0001')"); await slaap(60);
+    w.__doen.actieOpenen('n0001'); await slaap(60);
     const n = d.getElementById('actieNaam'); n.value = 'Plantjes water'; n.dispatchEvent(new w.Event('input'));
-    w.eval("handelen([{ actie: 'nieuw', soort: 'map', b: '', id: 'cm001', velden: { naam: 'Huis' } }]); bd.map = 'cm001'; bd.nieuweLijst = { id: 'lnw00001', naam: 'Kamerplanten' }; bd.lijst = 'lnw00001'"); await slaap(20);
+    (w.__doen.handelen([{ actie: 'nieuw', soort: 'map', b: '', id: 'cm001', velden: { naam: 'Huis' } }]), w.__doen.bd.map = 'cm001', w.__doen.bd.nieuweLijst = { id: 'lnw00001', naam: 'Kamerplanten' }, w.__doen.bd.lijst = 'lnw00001'); await slaap(20);
     d.getElementById('actieLees').click(); await slaap(60);
     const k = d.getElementById('keuze');
-    controle('oog: leesvenster met de wijziging (ook een nieuwe lijst), bewerkscherm eronder, niets opgeslagen', !!k && k.querySelector('.leesnaam').textContent === 'Plantjes water' && zie() && rec('n0001').naam === 'Plantjes' && rec('n0001').nieuw === '1' && !!k.querySelector('.leesplekregel') && /Kamerplanten/.test(k.querySelector('.leesplekregel').textContent), String(w.eval('bd.map')) + '|' + String(k && k.querySelector('.leesplekregel') && k.querySelector('.leesplekregel').textContent));
+    controle('oog: leesvenster met de wijziging (ook een nieuwe lijst), bewerkscherm eronder, niets opgeslagen', !!k && k.querySelector('.leesnaam').textContent === 'Plantjes water' && zie() && rec('n0001').naam === 'Plantjes' && rec('n0001').nieuw === '1' && !!k.querySelector('.leesplekregel') && /Kamerplanten/.test(k.querySelector('.leesplekregel').textContent), String(w.__doen.bd.map) + '|' + String(k && k.querySelector('.leesplekregel') && k.querySelector('.leesplekregel').textContent));
     controle('leesvenster: geen Naar Archief; Nieuw staat aan', !k.querySelector('#eenNaarArchief') && k.querySelector('.merk-nieuw').getAttribute('aria-pressed') === 'true');
     k.querySelector('.kruis').click(); await slaap(40);
     controle('kruisje: terug in het bewerkscherm, de wijziging staat er nog, focus op het oog', !d.getElementById('keuze') && zie() && d.getElementById('actieNaam').value === 'Plantjes water' && d.activeElement === d.getElementById('actieLees') && rec('n0001').naam === 'Plantjes');
-    w.eval("bd.map = ''; bd.nieuweLijst = null; bd.lijst = ''");
+    (w.__doen.bd.map = '', w.__doen.bd.nieuweLijst = null, w.__doen.bd.lijst = '');
     d.getElementById('actieOpslaan').click(); await slaap(60);
     controle('Opslaan met een wijziging (Nieuw niet aangetikt): opgeslagen en uit Nieuw', rec('n0001').naam === 'Plantjes water' && !rec('n0001').nieuw);
-    w.eval("actieOpenen('n0001')"); await slaap(60); w.eval("actieDicht()"); await slaap(20);
+    w.__doen.actieOpenen('n0001'); await slaap(60); w.__doen.actieDicht(); await slaap(20);
     // Nieuw in het leesvenster: datum en herhalen eraf in het bewerkscherm, nog een tik zet ze terug.
-    w.eval("actieOpenen('d0001')"); await slaap(60);
-    const wk = w.eval('bd.datum');
+    w.__doen.actieOpenen('d0001'); await slaap(60);
+    const wk = w.__doen.bd.datum;
     d.getElementById('actieLees').click(); await slaap(40);
     d.querySelector('#keuze .merk-nieuw').click(); await slaap(40);
-    controle('Nieuw: leesvenster dicht, datum en herhalen weg in het bewerkscherm, item nog onveranderd, kruisje vraagt', !d.getElementById('keuze') && zie() && w.eval('bd.datum') === '' && w.eval('bd.herhaal') === '' && d.getElementById('datumVeld').hidden && rec('d0001').datum === wk && !rec('d0001').nieuw && w.eval('bdGewijzigd()'));
+    controle('Nieuw: leesvenster dicht, datum en herhalen weg in het bewerkscherm, item nog onveranderd, kruisje vraagt', !d.getElementById('keuze') && zie() && w.__doen.bd.datum === '' && w.__doen.bd.herhaal === '' && d.getElementById('datumVeld').hidden && rec('d0001').datum === wk && !rec('d0001').nieuw && w.__doen.bdGewijzigd());
     d.getElementById('actieLees').click(); await slaap(40);
     controle('opnieuw het oog: Nieuw aan, geen datum', d.querySelector('#keuze .merk-nieuw').getAttribute('aria-pressed') === 'true' && /geen datum/.test(d.querySelector('#keuze .notitievol').textContent));
     d.querySelector('#keuze .merk-nieuw').click(); await slaap(40);
-    controle('nog een tik: datum en herhalen terug, geen wijziging meer', w.eval('bd.datum') === wk && w.eval('bd.herhaal') === 'week' && !w.eval('bdGewijzigd()'));
+    controle('nog een tik: datum en herhalen terug, geen wijziging meer', w.__doen.bd.datum === wk && w.__doen.bd.herhaal === 'week' && !w.__doen.bdGewijzigd());
     d.getElementById('actieLees').click(); await slaap(40); d.querySelector('#keuze .merk-nieuw').click(); await slaap(40);
     d.getElementById('actieOpslaan').click(); await slaap(60);
     controle('Opslaan na Nieuw: in Nieuw, zonder datum en herhalen', rec('d0001').nieuw === '1' && !rec('d0001').datum && !rec('d0001').herhaal, JSON.stringify(rec('d0001')));
     // Alleen Nieuw aangetikt (geen datum): ook dat is een wijziging, het kruisje vraagt.
-    w.eval("actieOpenen('e0001')"); await slaap(60);
+    w.__doen.actieOpenen('e0001'); await slaap(60);
     d.getElementById('actieLees').click(); await slaap(40); d.querySelector('#keuze .merk-nieuw').click(); await slaap(40);
-    controle('alleen Nieuw aangetikt: telt als wijziging', w.eval('bdGewijzigd()'));
-    w.eval('bd.oud = null; actieDicht()'); await slaap(20);
+    controle('alleen Nieuw aangetikt: telt als wijziging', w.__doen.bdGewijzigd());
+    (w.__doen.bd.oud = null, w.__doen.actieDicht()); await slaap(20);
     // Nieuw aan en daarna toch een periode gekozen: geen Nieuw (een item met datum staat nooit in Nieuw).
-    w.eval("actieOpenen('e0001')"); await slaap(60);
+    w.__doen.actieOpenen('e0001'); await slaap(60);
     d.getElementById('actieLees').click(); await slaap(40); d.querySelector('#keuze .merk-nieuw').click(); await slaap(40);
     [...d.querySelectorAll('#wanneerSoort button')].find((x) => x.getAttribute('aria-label') === 'Week').click(); await slaap(10);
     d.getElementById('actieOpslaan').click(); await slaap(60);
     controle('Nieuw en dan een periode: opgeslagen met datum, niet in Nieuw', !!rec('e0001').datum && !rec('e0001').nieuw, JSON.stringify(rec('e0001')));
     // Een notitie: geen Nieuw.
-    w.eval("actieOpenen('t0001')"); await slaap(60); d.getElementById('actieLees').click(); await slaap(40);
+    w.__doen.actieOpenen('t0001'); await slaap(60); d.getElementById('actieLees').click(); await slaap(40);
     controle('notitie: geen Nieuw in het leesvenster', !!d.getElementById('keuze') && !d.querySelector('#keuze .merk-nieuw'));
-    w.eval('sluitKeuze(); actieDicht()'); await slaap(20);
+    (w.__doen.sluitKeuze(), w.__doen.actieDicht()); await slaap(20);
     // Een gedaan item: geen knoppen (geen Naar Archief, geen Nieuw), zoals in de kop.
-    w.eval("actieOpenen('k0001')"); await slaap(60); d.getElementById('actieLees').click(); await slaap(40);
+    w.__doen.actieOpenen('k0001'); await slaap(60); d.getElementById('actieLees').click(); await slaap(40);
     controle('gedaan item: leesvenster zonder knoppen', !!d.getElementById('keuze') && !d.querySelector('#keuze .merkknop, #keuze #eenNaarArchief'));
-    w.eval('sluitKeuze(); actieDicht()'); await slaap(20);
+    (w.__doen.sluitKeuze(), w.__doen.actieDicht()); await slaap(20);
   }
 
   /* 5zBR. Met het toetsenbord (review 4 dec): het leesvenster vanuit het bewerkscherm toont precies de merkknoppen die de kop
      verbergt (gemeten), niet de rekensom; zonder toetsenbord de rekensom. */
   if (deel('5zBR overloop met het toetsenbord: wat de kop verbergt')) {
     const w = await start(onedrive('')); await rust(800); const d = w.document;
-    w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'o0001', velden: { naam: 'Ramen lappen' } }])"); await rust(300);
-    w.eval("actieOpenen('o0001')"); await slaap(60);
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'o0001', velden: { naam: 'Ramen lappen' } }]); await rust(300);
+    w.__doen.actieOpenen('o0001'); await slaap(60);
     w.eval('metToetsen = true');
     d.querySelector('#actieScherm .wdkop .merk-laag').hidden = true; // zo verbergt de kop hem als hij niet past
-    w.eval('actieVoorbeeld()'); await slaap(40);
+    w.__doen.actieVoorbeeld(); await slaap(40);
     const lees = () => [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join();
     controle('toetsenbord: in het leesvenster Nieuw en precies de verborgen ↓', lees() === 'Nieuw,Onbelangrijk', lees());
     w.eval('sluitKeuze(); metToetsen = false'); await slaap(20);
-    w.eval('actieVoorbeeld()'); await slaap(40);
+    w.__doen.actieVoorbeeld(); await slaap(40);
     controle('zonder toetsenbord (breed scherm): alleen Nieuw', lees() === 'Nieuw', lees());
-    w.eval('sluitKeuze(); actieDicht()'); await slaap(20);
+    (w.__doen.sluitKeuze(), w.__doen.actieDicht()); await slaap(20);
   }
 
 };

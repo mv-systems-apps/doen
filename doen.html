@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-He9ncfv5IaV4mXGnJQdMyfm9XU7AMlZoyIDdVrd4yQE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jztoRfp+HeYF8qg0ANLtIVlOKLH3ykVEaUfAKGrygE0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -785,7 +785,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-091</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-092</div>
   </section>
 </main>
 
@@ -9041,6 +9041,18 @@ function foutLoggen(tekst) {
 }
 window.addEventListener('error', (e) => foutLoggen((e.message || 'onbekend') + (e.lineno ? ' (regel ' + e.lineno + ')' : '')));
 window.addEventListener('unhandledrejection', (e) => foutLoggen(e.reason && e.reason.message ? e.reason.message : e.reason));
+
+/* ---------- testhaak (review 4 dec) ----------
+   Voor de DOM-tests: de toestand en de meest gebruikte functies onder vaste namen, zodat de tests niet aan interne namen
+   hangen (hernoemen = alleen hier aanpassen). Geeft geen nieuwe toegang: script in de pagina kan al bij alles; de CSP
+   en geen code van derden blijven de bescherming. Een kerntest bewaakt dat elke naam bestaat en dat het object bevroren is. */
+Object.defineProperty(window, '__doen', { value: Object.freeze({
+  get gekozen() { return gekozen; }, get doen() { return doen; }, get bd() { return bd; }, get sync() { return sync; },
+  get wachtrij() { return wachtrij; }, get model() { return model; }, get acties() { return acties; },
+  handelen, actieOpenen, actieDicht, actieLezen, actieVoorbeeld, actieToevoegen, actieAfvinken, actieMerk, bdGewijzigd,
+  planSync, kiesMap, modelVan, mapLijst, hm, zoekItem, itemVan, mapOpenen, mapSluiten, mapBewerken, mapVerwijderen,
+  lijstOpenen, lijstSluiten, sluitKeuze, toonScherm, tekenDoen, kvGet, datumTekst, verschuif
+}) });
 
 /* ---------- start ---------- */
 (async () => {

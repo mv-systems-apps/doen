@@ -145,6 +145,16 @@ controle('sync: elk veld dat de code gebruikt staat in de declaratie, en elk ged
   return (!mist.length && !ongelezen.length) || 'niet gedeclareerd: ' + mist.join(', ') + '; nooit gelezen: ' + ongelezen.join(', ');
 });
 
+controle('testhaak window.__doen: bevroren, niet te overschrijven, en elke naam bestaat in het script (review 4 dec)', () => {
+  const m = /Object\.defineProperty\(window, '__doen', \{ value: Object\.freeze\(\{([\s\S]*?)\}\) \}\);/.exec(scripts);
+  if (!m) return 'testhaak niet gevonden (Object.defineProperty(window, \'__doen\', { value: Object.freeze({ … }) }))';
+  const getters = [...m[1].matchAll(/get (\w+)\(\) \{ return (\w+); \}/g)].map((x) => x[2]);
+  const functies = m[1].replace(/get \w+\(\) \{ return \w+; \}/g, '').split(/[,\s]+/).filter(Boolean);
+  const bestaat = (n) => new RegExp('^(?:async )?function ' + n + '\\(|^(?:const|let) ' + n + '\\b', 'm').test(scripts);
+  const mist = getters.concat(functies).filter((n) => !bestaat(n));
+  return (getters.length >= 7 && functies.length >= 20 && !mist.length) || 'ontbreekt: ' + mist.join(', ') + ' (' + getters.length + ' getters, ' + functies.length + ' functies)';
+});
+
 /* ---------- service worker ---------- */
 const swPad = path.join(path.dirname(APP), 'sw-doen.js');
 controle('service worker: eigen cachenaam en doen.html in de verplichte lijst', () => {

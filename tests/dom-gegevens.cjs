@@ -9,13 +9,13 @@ module.exports = async () => {
     const odL5 = onedrive('actie;Melk\n');
     const wL5 = await start(odL5); await rust(800); const dL5 = wL5.document;
     delete odL5.bestanden['doen.json'];
-    wL5.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }])");
+    wL5.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }]);
     await rust(2500);
     [...dL5.getElementById('m-weg').querySelectorAll('button')].find((b) => b.textContent === 'Leeg beginnen').click(); await slaap(20);
     const vL5 = dL5.getElementById('keuze');
     controle('leeg beginnen: de vraag noemt de wachtende wijziging (L5)', !!vL5 && /maar 1 wijziging in Map\? die nog niet is opgeslagen, verdwijnt ook/.test(vL5.textContent), vL5 && vL5.textContent);
     [...vL5.querySelectorAll('.knop')].find((b) => b.textContent === 'Leeg beginnen').click(); await slaap(100);
-    controle('leeg beginnen: meteen een lege lijst, wachtrij leeg', wL5.eval('acties.length') === 0 && wL5.eval('wachtrij.length') === 0);
+    controle('leeg beginnen: meteen een lege lijst, wachtrij leeg', wL5.__doen.acties.length === 0 && wL5.__doen.wachtrij.length === 0);
     await rust(2500);
     controle('leeg beginnen: nieuw leeg bestand, zonder Kaas', !!odL5.bestanden['doen.json'] && !/Kaas|Melk/.test(R(odL5.bestanden['doen.json'].tekst)), odL5.bestanden['doen.json'] ? R(odL5.bestanden['doen.json'].tekst) : 'geen bestand');
     wL5.close();
@@ -40,13 +40,13 @@ module.exports = async () => {
     odB3.zet('doen_backup_20261122.json', J('actie;Koffie\nactie;Thee\n'));
     const wB3 = await start(odB3); await slaap(1500);
     odB3.zet('doen.json', '{"versie": "kapot');
-    wB3.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'brd01', velden: { naam: 'Brood' } }])"); await rust(2500);
+    wB3.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'brd01', velden: { naam: 'Brood' } }]); await rust(2500);
     const mB = wB3.document.getElementById('m-bestand');
     controle('beschadigd bestand: melding met Backups (M3 data)', !!mB && /Backups/.test(mB.textContent));
     const ok = await wB3.eval('terugzetten(' + JSON.stringify(odB3.bestanden['doen_backup_20261122.json'].tekst) + ', true)');
     await rust(2500);
     const tB3 = R(odB3.bestanden['doen.json'].tekst);
-    controle('beschadigd bestand: terugzetten lukt ondanks wachtende wijziging, die komt erbij', ok === true && /^actie;Thee$/m.test(tB3) && /^actie;Brood$/m.test(tB3) && wB3.eval('wachtrij.length') === 0, tB3);
+    controle('beschadigd bestand: terugzetten lukt ondanks wachtende wijziging, die komt erbij', ok === true && /^actie;Thee$/m.test(tB3) && /^actie;Brood$/m.test(tB3) && wB3.__doen.wachtrij.length === 0, tB3);
     wB3.close();
   }
 
@@ -57,7 +57,7 @@ module.exports = async () => {
     await rust(800);
     const dB = wB.document;
     delete odB.bestanden['doen.json'];
-    wB.eval("handelen([{ actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'x' }])");
+    wB.__doen.handelen([{ actie: 'zet', soort: 'item', id: wB.__doen.acties[0].id, veld: 'notitie', oud: '', nieuw: 'x' }]);
     await rust(2500);
     const m = dB.getElementById('m-weg');
     const knoppen = m ? [...m.querySelectorAll('button')].map((b) => b.textContent).join() : '';
@@ -77,11 +77,11 @@ module.exports = async () => {
     odK.zet('doen.json', JSON.stringify({ versie: fmt, items: { mel01: { naam: 'Melk' }, kap01: { naam: 'Raar', notitie: 3 } } }));
     const wK = await start(odK); await rust(1500); const dK = wK.document;
     const m = dK.getElementById('m-kapot');
-    controle('kapot record: de rest werkt (Melk), melding met uitleg', wK.eval("acties.some((a) => a.naam === 'Melk') && !acties.some((a) => a.naam === 'Raar')") && !!m && /1 regel in doen\.json klopt niet en wordt overgeslagen/.test(m.textContent), m && m.textContent);
+    controle('kapot record: de rest werkt (Melk), melding met uitleg', wK.__doen.acties.some((a) => a.naam === 'Melk') && !wK.__doen.acties.some((a) => a.naam === 'Raar') && !!m && /1 regel in doen\.json klopt niet en wordt overgeslagen/.test(m.textContent), m && m.textContent);
     [...m.querySelectorAll('button')].find((b) => /Sluiten/.test(b.textContent)).click(); await slaap(20);
     wK.eval('bouwModel(); tekenAlles()'); await slaap(20);
     controle('kapot: na Sluiten niet steeds opnieuw (review F)', !dK.getElementById('m-kapot'));
-    wK.eval("handelen([{ actie: 'zet', soort: 'item', id: 'mel01', veld: 'notitie', oud: '', nieuw: 'x' }])"); await rust(2600);
+    wK.__doen.handelen([{ actie: 'zet', soort: 'item', id: 'mel01', veld: 'notitie', oud: '', nieuw: 'x' }]); await rust(2600);
     const t = JSON.parse(odK.bestanden['doen.json'].tekst);
     controle('na schrijven: het kapotte record staat er ongewijzigd in', t.items && JSON.stringify(t.items.kap01) === '{"naam":"Raar","notitie":3}' && t.items.mel01.notitie === 'x', odK.bestanden['doen.json'].tekst.slice(0, 300));
     wK.close();
@@ -225,11 +225,11 @@ module.exports = async () => {
     controle('offline: oranje bevestiging met de gevolgen', /Je bent offline/.test(kz.textContent) && ja.classList.contains('oranje'));
     ja.click(); await slaap(100);
     controle('meteen in beeld: Huis zoals in de backup (Dakgoot weg), met Kraan die hier nog wachtte; melding blijft staan', w.eval("Array.from(modelVan('" + huis + "').items.values()).map((x) => x.naam).sort().join()") === 'Gras,Kraan,Lamp' && !!d.getElementById('m-terug-wacht'), w.eval("Array.from(modelVan('" + huis + "').items.values()).map((x) => x.naam).sort().join()"));
-    onLine(true); offline = false; w.eval('planSync(0, true)'); await rust(3000);
+    onLine(true); offline = false; w.__doen.planSync(0, true); await rust(3000);
     controle('bij verbinding: in OneDrive vervangen (met Kraan), de stand ervoor bewaard, melding weg', items(huis) === 'Gras,Kraan,Lamp' && /Dakgoot/.test((od.bestanden['doen_' + huis + '_voor_terugzetten.json'] || {}).tekst || '') && !d.getElementById('m-terug-wacht'), items(huis));
     /* 6. Alles terugzetten brengt een verwijderde map terug; een nieuwere map blijft. */
     const nieuw = await plus('Club');
-    controle('nieuwe map, niet gekozen: zijn bestand staat meteen in OneDrive (30 nov)', !!od.bestanden['doen_' + nieuw + '.json'] && w.eval('gekozen') !== nieuw);
+    controle('nieuwe map, niet gekozen: zijn bestand staat meteen in OneDrive (30 nov)', !!od.bestanden['doen_' + nieuw + '.json'] && w.__doen.gekozen !== nieuw);
     await w.eval("mapVerwijderen('" + werk + "')"); await slaap(100);
     [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click();
     await slaap(7600); await rust(4000); await rust(3000);
@@ -242,7 +242,7 @@ module.exports = async () => {
     w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await slaap(30);
     [...d.querySelectorAll('#keuze .optie')].find((b) => /Alles/.test(b.textContent)).click(); await slaap(30);
     [...d.querySelectorAll('#keuze .bewerkknoppen .knop')].pop().click(); await rust(3000); await rust(3000);
-    const mappen = w.eval('mapLijst().map((c) => c.naam).sort().join()');
+    const mappen = w.__doen.mapLijst().map((c) => c.naam).sort().join();
     controle('Alles: Werk terug (bestand en in de lijst), Club (nieuwer dan de backup) blijft', mappen === 'Club,Huis,Werk' && !!od.bestanden['doen_' + werk + '.json'] && !!od.bestanden['doen_' + nieuw + '.json'], mappen);
     w.close(); vensters.length = 0;
   }
@@ -265,7 +265,7 @@ module.exports = async () => {
       B.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'o1111', velden: { naam: 'Offerte sturen' } }], '" + werkB + "'))"); await slaap(50);
       net.uit = false;
       const werkA = await plus(A, 'Werk');
-      Object.defineProperty(B.navigator, 'onLine', { configurable: true, get: () => true }); B.eval('planSync(0, true)'); await rust(4000);
+      Object.defineProperty(B.navigator, 'onLine', { configurable: true, get: () => true }); B.__doen.planSync(0, true); await rust(4000);
       const c = JSON.parse(od.bestanden['doen.json'].tekst).mappen;
       controle('punt 4: twee keer offline "Werk": de tweede heet "Werk 2", het item staat in zijn bestand', c[werkA].naam === 'Werk' && c[werkB] && c[werkB].naam === 'Werk 2' && !!bestand(od, werkB).items.o1111, JSON.stringify(c));
       A.close(); B.close(); vensters.length = 0;
@@ -284,7 +284,7 @@ module.exports = async () => {
       zetServer(od, huis, (j) => { delete j.items.k1111; });
       zetServer(od, werk, (j) => { j.items.k1111 = Object.assign({}, rec, { ontv: '2026-11-30T05:00' }); });
       net.uit = false; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
-      w.eval('planSync(0, true)'); await rust(4000); await rust(4000);
+      w.__doen.planSync(0, true); await rust(4000); await rust(4000);
       controle('punt 3: de notitie staat in Werk; melding "staat nu in Werk"', bestand(od, werk).items.k1111.notitie === 'pakking 15 mm' && /Kraan staat nu in Werk; je wijziging is daar doorgevoerd/.test(d.getElementById('meldingen').textContent), JSON.stringify(bestand(od, werk).items.k1111) + ' ' + d.getElementById('meldingen').textContent);
       w.close(); vensters.length = 0;
     }
@@ -296,10 +296,10 @@ module.exports = async () => {
       w.eval("kiesMap('" + werk + "')"); await rust(2000); w.eval("kiesMap('" + huis + "')"); await rust(2000);
       w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'f1111', velden: { naam: 'Offerte', notitie: 'versie 1' } }], '" + huis + "'))"); await rust(2500);
       net.uit = true; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
-      w.eval("actieOpenen('f1111')"); await slaap(50); w.eval("bd.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+      w.__doen.actieOpenen('f1111'); await slaap(50); w.eval("bd.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
       zetServer(od, huis, (j) => { j.items.f1111.notitie = 'versie 1, aangevuld op de laptop'; });
       net.uit = false; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
-      w.eval('planSync(0, true)'); await rust(4000); await rust(4000);
+      w.__doen.planSync(0, true); await rust(4000); await rust(4000);
       const f = bestand(od, werk).items.f1111;
       controle('punt 2: in Werk staat de aangevulde notitie; weg uit Huis', !!f && f.notitie === 'versie 1, aangevuld op de laptop' && !bestand(od, huis).items.f1111, JSON.stringify(f));
       w.close(); vensters.length = 0;
@@ -332,7 +332,7 @@ module.exports = async () => {
       const c = JSON.parse(od.bestanden['doen.json'].tekst); delete c.mappen[huis]; c.items.g1111 = { naam: 'Gras', ontv: '2026-11-30T05:00' };
       od.zet('doen.json', JSON.stringify(c)); delete od.bestanden['doen_' + huis + '.json'];
       net.uit = false; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
-      w.eval('planSync(0, true)'); await rust(4000);
+      w.__doen.planSync(0, true); await rust(4000);
       const knop = [...d.querySelectorAll('#meldingen .knop')].find((b) => /Terugzetten met mijn wijzigingen/.test(b.textContent));
       if (knop) knop.click(); await rust(4000); await rust(4000);
       const c2 = JSON.parse(od.bestanden['doen.json'].tekst);
@@ -344,7 +344,7 @@ module.exports = async () => {
       controle('punt 7: offline met een oude kopie: niet verwijderen, melding', !d.getElementById('keuze') && /kan zonder verbinding niet verwijderd worden/.test(d.getElementById('meldingen').textContent) && w.eval("model.mappen.has('" + huis + "')"));
       Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
       /* Punt 6: Leeg beginnen leegt alleen Map?; Huis blijft (ook in een nieuwe doen.json). */
-      delete od.bestanden['doen.json']; w.eval('planSync(0, true)'); await rust(3000);
+      delete od.bestanden['doen.json']; w.__doen.planSync(0, true); await rust(3000);
       const lb = [...d.querySelectorAll('#m-weg button')].find((b) => b.textContent === 'Leeg beginnen');
       if (lb) lb.click(); await slaap(30);
       [...d.querySelectorAll('#keuze .knop')].pop().click(); await slaap(100); await rust(3000);
@@ -365,13 +365,13 @@ module.exports = async () => {
     const T = await start(odP, null, new (require('fake-indexeddb').IDBFactory)()); await rust(2000);
     T.eval("kiesMap('" + werk + "')"); await rust(2000); T.eval("kiesMap('" + huis + "')"); await rust(2000);
     P.uit = true; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => false });
-    T.eval("actieOpenen('x1111')"); await slaap(50); T.eval("bd.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(300);
+    T.__doen.actieOpenen('x1111'); await slaap(50); T.eval("bd.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(300);
     await slaap(61000); /* een andere minuut */
     L.eval("mapVerwijderen('" + huis + "')"); await rust(3000); await slaap(200);
     [...L.document.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(7600); await rust(4000); await rust(4000);
-    P.uit = false; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => true }); T.eval('planSync(0,true)'); await rust(4000); await rust(4000);
+    P.uit = false; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => true }); T.__doen.planSync(0,true); await rust(4000); await rust(4000);
     const knop = [...T.document.querySelectorAll('#meldingen button')].find((b) => /Terugzetten met/.test(b.textContent));
-    if (knop) { knop.click(); await rust(4000); await rust(4000); T.eval('planSync(0,true)'); await rust(4000); L.eval('planSync(0,true)'); await rust(4000); }
+    if (knop) { knop.click(); await rust(4000); await rust(4000); T.__doen.planSync(0,true); await rust(4000); L.__doen.planSync(0,true); await rust(4000); }
     const overal = Object.keys(od.bestanden).filter((n) => !/backup|voor_/.test(n)).filter((n) => Object.values(JSON.parse(od.bestanden[n].tekst).items || {}).some((x) => x.naam === 'Kraan'));
     controle('na Terugzetten met mijn wijzigingen staat Kraan nog ergens (precies één keer); Gras terug in Huis', !!knop && overal.length === 1 && Object.values(JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).items).some((x) => x.naam === 'Gras'), overal.join());
   }
@@ -391,7 +391,7 @@ module.exports = async () => {
     L.eval("mapVerwijderen('" + huis + "')"); await rust(3000); await slaap(200);
     [...L.document.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(7600); await rust(4000); await rust(4000);
     const nieuwHuis = await plus(L, 'Huis');
-    P.uit = false; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => true }); T.eval('planSync(0,true)'); await rust(4000); await rust(4000);
+    P.uit = false; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => true }); T.__doen.planSync(0,true); await rust(4000); await rust(4000);
     const knop = [...T.document.querySelectorAll('#meldingen button')].find((b) => /Terugzetten met/.test(b.textContent));
     if (knop) { knop.click(); await rust(4000); await rust(4000); }
     const c = JSON.parse(od.bestanden['doen.json'].tekst);
@@ -410,20 +410,20 @@ module.exports = async () => {
     /* 1. Op dit apparaat al zichtbaar onleesbaar: niet verwijderen, meteen zeggen. */
     { const j = JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst); j.items.k9999 = { naam: 123 }; od.zet('doen_' + huis + '.json', JSON.stringify(j)); }
     await w.eval("mapVerwijderen('" + huis + "')"); await rust(3000); await slaap(200);
-    controle('onleesbare regel in de kopie: niet verwijderen, melding met Backups, geen vraag', !d.getElementById('keuze') && /niet kan lezen/.test(d.getElementById('meldingen').textContent) && !w.eval("wachtrij.some((h) => h.actie === 'bestandWeg')") && w.eval("model.mappen.has('" + huis + "')"));
+    controle('onleesbare regel in de kopie: niet verwijderen, melding met Backups, geen vraag', !d.getElementById('keuze') && /niet kan lezen/.test(d.getElementById('meldingen').textContent) && !w.__doen.wachtrij.some((h) => h.actie === 'bestandWeg') && w.eval("model.mappen.has('" + huis + "')"));
     [...d.querySelectorAll('#meldingen .melding')].forEach((m) => { const k = [...m.querySelectorAll('.knop')].find((b) => b.textContent === 'Sluiten'); if (k) k.click(); });
     /* 2. Pas bij het weggooien onleesbaar (elders net een kapotte regel): één keer, dan klaar. */
     { const j = JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst); delete j.items.k9999; od.zet('doen_' + huis + '.json', JSON.stringify(j)); }
-    w.eval('planSync(0, true)'); await rust(3000);
+    w.__doen.planSync(0, true); await rust(3000);
     await w.eval("mapVerwijderen('" + huis + "')"); await rust(3000); await slaap(200);
     [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(300);
     { const j = JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst); j.items.k9999 = { naam: 123 }; od.zet('doen_' + huis + '.json', JSON.stringify(j)); }
     await slaap(7600); await rust(4000); await rust(4000);
     const n0 = od.verzoeken.length;
-    w.eval('planSync(0, true)'); await rust(4000); w.eval('planSync(0, true)'); await rust(4000);
+    w.__doen.planSync(0, true); await rust(4000); w.__doen.planSync(0, true); await rust(4000);
     const naar = od.verzoeken.slice(n0).filter((x) => /download/.test(x)).length;
     controle('bij het weggooien onleesbaar: niet weggegooid, één melding, niets meer in de wachtrij, geen downloads meer elke ronde', !!od.bestanden['doen_' + huis + '.json'] && /niet kan lezen/.test(d.getElementById('meldingen').textContent)
-      && w.eval('wachtrij.length') === 0 && naar === 0 && JSON.parse(od.bestanden['doen.json'].tekst).items.g1111, w.eval('wachtrij.length') + ' ' + naar);
+      && w.__doen.wachtrij.length === 0 && naar === 0 && JSON.parse(od.bestanden['doen.json'].tekst).items.g1111, w.__doen.wachtrij.length + ' ' + naar);
   }
   if (deel('5zA8 herhalende op twee apparaten afgevinkt: één keer in Gedaan en Archief (review 30 nov middag, punt 8)')) {
     const v = w0dag();
@@ -436,12 +436,12 @@ module.exports = async () => {
     const tik = async (w, naam) => { const id = w.eval("acties.find((a) => a.naam === '" + naam + "' && a.open).id"); w.document.querySelector('.actierij[data-id="' + id + '"] .rondje').click(); await slaap(2000); };
     await tik(T, 'Filter vervangen');
     await tik(L, 'Filter vervangen'); await rust(3000);
-    P.uit = false; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => true }); T.eval('planSync(0,true)'); await rust(4000);
-    L.eval('planSync(0,true)'); await rust(3000);
+    P.uit = false; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => true }); T.__doen.planSync(0,true); await rust(4000);
+    L.__doen.planSync(0,true); await rust(3000);
     const tekst = R(od.bestanden['doen.json'].tekst);
     const kopie = tekst.split('\n').filter((x) => /^actie;Filter vervangen;.*van=/.test(x)).length, gedaan = tekst.split('\n').filter((x) => /^archief;Filter vervangen/.test(x)).length;
-    controle('één kopie in Gedaan, nog niets in Archief (1 dec); de datum één keer door', kopie === 1 && gedaan === 0 && L.eval("acties.filter((a) => !a.open).length") === 1, kopie + ' ' + gedaan);
-    controle('in het logboek van het tweede apparaat: al afgevinkt', /al afgevinkt op een ander apparaat/.test(JSON.stringify(await T.eval("kvGet('logboek')"))));
+    controle('één kopie in Gedaan, nog niets in Archief (1 dec); de datum één keer door', kopie === 1 && gedaan === 0 && L.__doen.acties.filter((a) => !a.open).length === 1, kopie + ' ' + gedaan);
+    controle('in het logboek van het tweede apparaat: al afgevinkt', /al afgevinkt op een ander apparaat/.test(JSON.stringify(await T.__doen.kvGet('logboek'))));
   }
 
   if (deel('bestand: geen UTF-8, kapot, nieuwer formaat, nog geen bestand')) {
@@ -464,8 +464,8 @@ module.exports = async () => {
     const m = w.document.getElementById('m-bestand');
     controle(naam + ': melding en geen schrijfactie', !!m && m.textContent.includes(woord) && od.puts === 0, 'puts=' + od.puts + ' ' + (m && m.textContent));
     if (naam === 'verkeerde opbouw') {
-      w.eval('planSync(0)'); await rust(800);
-      const log = (await w.eval("kvGet('logboek')")) || [];
+      w.__doen.planSync(0); await rust(800);
+      const log = (await w.__doen.kvGet('logboek')) || [];
       const regels = log.filter((r) => /doen\.json niet te lezen: items/.test(r));
       controle('verkeerde opbouw: de precieze reden in het logboek, één keer (niet bij elke ronde)', regels.length === 1, JSON.stringify(log));
     }
