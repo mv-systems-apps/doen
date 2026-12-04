@@ -610,6 +610,32 @@ controle('stap 8: kopie terugtikken (de laatste keer) zet de herhalende terug en
     const her = m.items.get('a1111');
     return gelijk([m.items.has('k1111'), her.datum, her.klaar || ''].join('|'), 'false|2026-02-01|');
   }));
+controle('4 dec: maandelijks op de laatste dag (30 nov, maanddag 31): afronden, terugtikken, opnieuw afronden → 31 dec, niet 30 dec', () => bouwTest(
+  { items: { a1111: { naam: 'Huur', datum: '2026-11-30', herhaal: 'maand', maanddag: '31' } } }, (k, m) => {
+    const her = () => m.items.get('a1111'), st = [];
+    for (const h of k.bouwAfvinken(k.actieLijst(m)[0], her(), '2026-11-30T10:00', '2026-11-30', '', 'k1111')) k.pasToe(m, H(h));
+    st.push(her().datum + '/' + (her().maanddag || '') + '/kopie ' + (m.items.get('k1111').maanddag || ''));
+    for (const h of k.bouwTerugGedaan(k.actieLijst(m).find((x) => x.id === 'k1111'), m.items.get('k1111'), her())) k.pasToe(m, H(h));
+    st.push(her().datum + '/' + (her().maanddag || ''));
+    for (const h of k.bouwAfvinken(k.actieLijst(m).find((x) => x.id === 'a1111'), her(), '2026-11-30T11:00', '2026-11-30', '', 'k2222')) k.pasToe(m, H(h));
+    st.push(her().datum + '/' + (her().maanddag || ''));
+    return gelijk(st.join(' | '), '2026-12-31//kopie 31 | 2026-11-30/31 | 2026-12-31/');
+  }));
+controle('4 dec: terugtikken met de datum op de gewenste dag laat de maanddag leeg (31 jan → 28 feb met maanddag 31 → terug: 31 jan, leeg)', () => bouwTest(
+  { items: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand' } } }, (k, m) => {
+    const her = () => m.items.get('a1111');
+    for (const h of k.bouwAfvinken(k.actieLijst(m)[0], her(), '2026-01-31T10:00', '2026-01-31', '', 'k1111')) k.pasToe(m, H(h));
+    const na = her().datum + '/' + (her().maanddag || '');
+    for (const h of k.bouwTerugGedaan(k.actieLijst(m).find((x) => x.id === 'k1111'), m.items.get('k1111'), her())) k.pasToe(m, H(h));
+    return gelijk(na + ' | ' + her().datum + '/' + (her().maanddag || ''), '2026-02-28/31 | 2026-01-31/');
+  }));
+controle('4 dec: een oude kopie zonder maanddag laat de maanddag van de herhalende ongemoeid; per week krijgt de kopie geen maanddag', () => bouwTest(
+  { items: { a1111: { naam: 'Huur', datum: '2026-02-28', herhaal: 'maand', maanddag: '31', klaar: '2026-01-31T10:00' }, k1111: { naam: 'Huur', datum: '2026-01-31', klaar: '2026-01-31T10:00', van: 'a1111' },
+    a2222: { naam: 'Gras', datum: '2026-02-04', herhaal: 'week' } } }, (k, m) => {
+    for (const h of k.bouwTerugGedaan(k.actieLijst(m).find((x) => x.id === 'k1111'), m.items.get('k1111'), m.items.get('a1111'))) k.pasToe(m, H(h));
+    const w = k.bouwAfvinken(k.actieLijst(m).find((x) => x.id === 'a2222'), m.items.get('a2222'), '2026-02-04T10:00', '2026-02-04', '', 'k2222').find((h) => h.actie === 'nieuw');
+    return gelijk(m.items.get('a1111').datum + '/' + (m.items.get('a1111').maanddag || '') + ' | week ' + (w.velden.maanddag || '-'), '2026-01-31/31 | week -');
+  }));
 controle('30 nov: terugzetten uit Gedaan haalt de regel in Archief weg (zelfde naam en moment); zonder archief blijft hij', () => bouwTest(
   { items: { a1111: { naam: 'Bellen', klaar: '2026-02-01T10:00' }, a2222: { naam: 'Mailen', klaar: '2026-02-01T10:00' } },
     archief: { h3333: { naam: 'Mailen', tijd: '2026-02-01T10:00' }, h1111: { naam: 'Bellen', tijd: '2026-02-01T10:00' }, h2222: { naam: 'Bellen', tijd: '2026-01-01T10:00' } } }, (k, m) => {

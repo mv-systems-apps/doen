@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-suALYiAQaAL0pRC5p89OjsvMQPAhMlImMZhnxPKp7sE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cm/CABKopBOyJRB82PKSOsKzuM9/KWoZ+a84BryJ4KY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-066</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-067</div>
   </section>
 </main>
 
@@ -2078,17 +2078,19 @@ function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId) {
   /* Bij een herhalende: Archief en de kopie onthouden bij welke keer ze horen (bij, voor), en komen vóór het doorschuiven. */
   const keer = a.herhaal ? { bij: a.id, voor: a.datum || '' } : {};
   if (archiefRegelId) hs.push(Object.assign({ actie: 'archief', soort: 'archief', id: archiefRegelId, naam: a.naam, tijd: t }, keer));
+  /* Per maand/kwartaal/jaar op een dag: de gewenste dag van de maand (maanddag, anders de dag van de datum). */
+  const opDag = a.herhaal && periodeSoort(a.datum) === 'dag' && a.herhaal !== 'week';
+  const wens = opDag ? (a.maanddag || +a.datum.slice(8, 10)) : 0;
   if (a.herhaal && kopieId) {
     const v = { naam: a.naam, datum: a.datum, klaar: t, van: a.id };
+    /* De kopie onthoudt de gewenste dag, zodat terugtikken de maanddag van de herhalende kan herstellen (4 dec). */
+    if (wens) v.maanddag = String(wens);
     if (record.lijst) v.lijst = record.lijst;
     if (record.notitie) v.notitie = record.notitie;
     if (record.link) v.link = record.link;
     hs.push(Object.assign({ actie: 'nieuw', soort: 'item', id: kopieId, velden: v }, keer));
   }
   if (a.herhaal) {
-    /* Per maand/kwartaal/jaar op een dag: de oorspronkelijke dag van de maand onthouden. */
-    const opDag = periodeSoort(a.datum) === 'dag' && a.herhaal !== 'week';
-    const wens = opDag ? (a.maanddag || +a.datum.slice(8, 10)) : 0;
     const volgende = volgendeKeer(a.datum, a.herhaal, vandaag, wens);
     hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende });
     const md = wens && +volgende.slice(8, 10) !== wens ? String(wens) : '';
@@ -2113,6 +2115,12 @@ function bouwTerugGedaan(a, record, herhalend, archief) {
   if (a.van && herhalend && herhalend.klaar === record.klaar) {
     const hs = uitArchief(record, archief);
     if (herhalend.datum !== record.datum) hs.push({ actie: 'zet', soort: 'item', id: herhalend.id, veld: 'datum', oud: herhalend.datum || '', nieuw: record.datum || '' });
+    /* De maanddag terug zoals vóór het afronden: leeg als de datum op de gewenste dag valt, anders die dag (bv. 30 nov bij 31).
+       Een kopie zonder maanddag (van vóór 4 dec, of per week/periode): de maanddag blijft ongemoeid. */
+    if (/^([1-9]|[12]\d|3[01])$/.test(record.maanddag || '') && periodeSoort(record.datum) === 'dag') {
+      const md = +record.datum.slice(8, 10) === +record.maanddag ? '' : record.maanddag;
+      if (md !== (herhalend.maanddag || '')) hs.push({ actie: 'zet', soort: 'item', id: herhalend.id, veld: 'maanddag', oud: herhalend.maanddag || '', nieuw: md });
+    }
     hs.push({ actie: 'zet', soort: 'item', id: herhalend.id, veld: 'klaar', oud: herhalend.klaar, nieuw: '' });
     hs.push({ actie: 'weg', soort: 'item', id: a.id });
     return hs;

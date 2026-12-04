@@ -129,6 +129,11 @@ MUTATIES = [
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
   ('rechtzetten: oud klaar op notitie blijft', "    if (r.soort === 'notitie' && r.klaar && r.klaar < NOTITIE_GEDAAN_VANAF) { delete r.klaar;", '    if (false) { delete r.klaar;'),
   ('rechtzetten: telt niet als omgezet', '  return { ok: true, model, omgezet: omgezet || !!model.rechtgezet };', '  return { ok: true, model, omgezet };'),
+  ('maanddag: kopie zonder gewenste dag', '    if (wens) v.maanddag = String(wens);\n', ''),
+  ('maanddag: terugtikken herstelt niet', "      if (md !== (herhalend.maanddag || '')) hs.push({ actie: 'zet', soort: 'item', id: herhalend.id, veld: 'maanddag', oud: herhalend.maanddag || '', nieuw: md });\n", ''),
+  ('maanddag: op de gewenste dag toch gezet', "const md = +record.datum.slice(8, 10) === +record.maanddag ? '' : record.maanddag;", 'const md = record.maanddag;'),
+  ('maanddag: oude kopie wist maanddag', "if (/^([1-9]|[12]\\d|3[01])$/.test(record.maanddag || '') && periodeSoort(record.datum) === 'dag') {", "if (periodeSoort(record.datum) === 'dag') {"),
+  ('maanddag: ook per week', "const opDag = a.herhaal && periodeSoort(a.datum) === 'dag' && a.herhaal !== 'week';", "const opDag = a.herhaal && periodeSoort(a.datum) === 'dag';"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
