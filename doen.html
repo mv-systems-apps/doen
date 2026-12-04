@@ -546,6 +546,9 @@
   :is(.icoonknop,.notknop,.prul,.terugknop,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]),:is(#keuze,#actieScherm) :is(.icoonknop,.notknop,.prul,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]){background:transparent}
   /* Filters zonder vlak (vast sinds 4 dec): de iconen hebben de kleur al; alleen het gekozen filter met vlak (de achtergrond staat in de stijl van de knop). */
   .filter:not([aria-pressed="true"]){background:transparent !important}
+  /* De prullenbak naast Opslaan (4 dec): een licht rood vlak, even hoog als Opslaan; samen een paar, de kleur zegt dat hij iets
+     weghaalt. Ook in map, lijst en archief bewerken. Opnieuw (ook een .prul) blijft zonder vlak. */
+  #balk-actie .bewerkknoppen .prul:not(.opnknop),#keuze .bewerkknoppen .prul:not(.opnknop){background:#FBE9EA;border-radius:var(--r)}
   .doenkeuze:not([aria-checked="true"]){background:transparent !important} /* Instellingen, Standaardfilter: als de filters */
   :is(.segment,.dagen) button:not([aria-checked="true"]),:is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
@@ -776,7 +779,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-073</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-074</div>
   </section>
 </main>
 

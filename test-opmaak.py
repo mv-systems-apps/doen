@@ -604,8 +604,8 @@ async def main():
           toonScherm('doen'); logOpenen('archief'); await w(); uit.push(kop('#archiefScherm')); logSluiten(); return uit.join(); }''')
         check('koppen van map, lijst en Archief in de kleur van de app, zonder lijn; de notitie van de map zonder wit vlak (1 dec)', r == 'true/0px,rgba(0, 0, 0, 0),true/0px,true/0px', r)
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const p = $('actieWeg'), k = $('actieDicht');
-          const res = [getComputedStyle(p).backgroundColor === getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; actieDicht(); return res.join(); }''')
-        check('prullenbak: gewone achtergrond (als de andere knoppen), het icoon rood (1 dec)', r == 'true,#B4232A', r)
+          const res = [getComputedStyle(p).backgroundColor !== getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; actieDicht(); return res.join(); }''')
+        check('prullenbak: het icoon rood (1 dec); sinds 4 dec een eigen licht rood vlak (niet als de andere knoppen)', r == 'true,#B4232A', r)
         # Het blaadje in een regel (2 dec): optisch 1 px rechts en 1,5 px lager dan het midden van het rondje erboven.
         r = await pg.evaluate("""async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'ib001', velden: { naam: 'Blad', lijst: 'lv001', soort: 'notitie' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 60));
@@ -765,6 +765,11 @@ async def main():
           const u = [c(v).backgroundColor, c(v).borderTopColor, typeof randloos, typeof vlakloos, typeof filterloos]; toonScherm('doen'); const id = acties.find((a) => !a.klaar).id; actieOpenen(id); await w();
           u.push(c(document.body).backgroundColor, c(document.getElementById('actieNaam')).backgroundColor); document.getElementById('actieDicht').click(); await w(); return u.join('|'); }''')
         check('geen schakelaars meer: velden wit met rand, bewerkscherm grijs', r == 'rgb(255, 255, 255)|rgb(199, 208, 218)|undefined|undefined|undefined|rgb(243, 245, 248)|rgb(255, 255, 255)', r)
+        # De prullenbak naast Opslaan (4 dec): licht rood vlak, 48 px zoals Opslaan; Opnieuw zonder vlak.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), c = (e) => getComputedStyle(e); const id = acties.find((a) => !a.klaar).id; actieOpenen(id); await w();
+          const p = document.getElementById('actieWeg'), u = [c(p).backgroundColor, Math.round(p.getBoundingClientRect().height) + '/' + Math.round(document.getElementById('actieOpslaan').getBoundingClientRect().height)];
+          document.getElementById('actieDicht').click(); await w(); mapBewerken(mapLijst()[0].id); await w(); u.push(c(document.getElementById('mapWeg')).backgroundColor); sluitKeuze(); await w(); return u.join('|'); }''')
+        check('prullenbak naast Opslaan: licht rood vlak, even hoog (ook in map bewerken)', r == 'rgb(251, 233, 234)|48/48|rgb(251, 233, 234)', r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
