@@ -173,6 +173,12 @@ async def main():
         stappen.append(await pg.evaluate("() => document.getElementById('scherm-doen').hidden ? 'tab:' + TABS.find((n) => !$('scherm-' + n).hidden) : doen.filter"))
         await pg.evaluate("() => { toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); }")
         check('vegen op Lijsten: eerst de filters (Nu, Later, Ooit, Herhaal), dan Archief (4 dec); terug vanaf Alles: Mappen', stappen == ['nu', 'later', 'ooit', 'herhaal', 'tab:archief', 'tab:mappen'], stappen)
+        # Vegen op een (inklap)kop doet niets (4 dec): geen ander filter of tabblad.
+        await pg.evaluate("() => { toonScherm('mappen'); const k = document.querySelector('#mapLijst .kopbalk'); k.id = 'veegkop'; k.scrollIntoView({ block: 'center' }); }"); await pg.wait_for_timeout(150)
+        await veeg('#veegkop', -200)
+        kopveeg = await pg.evaluate("() => TABS.find((n) => !$('scherm-' + n).hidden)")
+        await pg.evaluate("() => toonScherm('doen')")
+        check('vegen op een kop (Mappen): niets, het tabblad blijft', kopveeg == 'mappen', kopveeg)
 
         # 15. Regelafstand in het notitiepaneel gelijk aan de lijsten
         maat = await pg.evaluate("""async () => {

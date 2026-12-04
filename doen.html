@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kuX6az8gJSPKpfNM59S7ZiDx5CV/CTYWRCZUh3qOi3M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+zJYpMqgwqtLFyHtAYMHSZwRP88QFl1EKfeHV7TI6x8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -804,7 +804,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-09A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-09B</div>
   </section>
 </main>
 
@@ -9017,11 +9017,12 @@ function filterVegen(stap) {
   return true;
 }
 const veeg = { x: 0, y: 0, actief: false };
-/* In de lijsten is vegen op een rij voor die rij; vegen ernaast of op de tabbalk wisselt van tabblad. */
+/* In de lijsten is vegen op een rij voor die rij; op een (inklap)kop doet vegen niets (4 dec); vegen ernaast of op de
+   tabbalk wisselt van tabblad. */
 function veegStart(e, opBalk) {
   const t = e.touches[0];
   veeg.actief = e.touches.length === 1 && !(e.target.closest && e.target.closest('.greep')) && t.clientX > 24 && t.clientX < window.innerWidth - 24 &&
-    !$('keuze') && !document.body.classList.contains('typen') && (opBalk || !(e.target.closest && e.target.closest('.actierij, .logrij')));
+    !$('keuze') && !document.body.classList.contains('typen') && (opBalk || !(e.target.closest && e.target.closest('.actierij, .logrij, .kopbalk')));
   veeg.x = t.clientX; veeg.y = t.clientY;
 }
 $('midden').addEventListener('touchstart', (e) => veegStart(e, false), { passive: true });
