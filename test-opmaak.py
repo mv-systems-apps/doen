@@ -410,7 +410,7 @@ async def main():
           const ai = document.querySelector('#keuze .archiefinfo .nregel svg').getBoundingClientRect();
           const uit = [n.top - x.bottom, a.top - n.bottom, d.top - a.bottom, k.top - d.bottom, p.bottom - k.bottom, o.width, Math.abs(ai.left - n.left) <= 4 ? 'lijn' : 'scheef ' + Math.round(ai.left - n.left)].map((v) => typeof v === 'number' ? Math.round(v) : v).join('/') + ',' + labels + ',' + getComputedStyle(document.querySelector('#keuze .opnknop')).backgroundColor;
           sluitKeuze(); logSluiten(); for (const x of document.querySelectorAll('.melding')) x.remove(); gekozen = oud; afgeleid(); tekenDoen(); return uit; }''')
-        check('venster Archief-regel: geen zichtbare labels, 12 px tussen alles (ook rond wat er bewaard is, 3 dec), 16 eronder, Opnieuw grijs 48 px', r == '12/12/12/12/16/48/lijn,true,rgb(226, 232, 239)', r)
+        check('venster Archief-regel: geen zichtbare labels, 12 px tussen alles (ook rond wat er bewaard is, 3 dec), 16 eronder, Opnieuw 48 px, zonder vlak (4 dec)', r == '12/12/12/12/16/48/lijn,true,rgba(0, 0, 0, 0)', r)
         # Review 3 dec: de naam groeit mee (zoals in het bewerkscherm), zonder schuifbalk.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = modellen.get('cv001'); const oud = gekozen; gekozen = 'cv001'; afgeleid();
           pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv010', velden: { naam: 'Een heel lange naam van een gearchiveerde actie die op een telefoon zeker over meer dan één regel loopt', klaar: '2026-11-30T10:00' } }); afgeleid(); toonScherm('doen'); tekenDoen(); gedaanNaarArchief(acties.filter((a) => a.id === 'iv010')); await w();
@@ -554,7 +554,7 @@ async def main():
           const hk = document.querySelector('#herhaalSoort button[aria-checked="true"]'), hu = document.querySelector('#herhaalSoort button[aria-checked="false"]');
           const kl = [getComputedStyle(hk).backgroundColor, getComputedStyle(hu).backgroundColor, getComputedStyle($('herhaalAan')).backgroundColor, $('herhaalAan').textContent];
           actieDicht(); handelen([{ actie: 'weg', soort: 'item', id: 'rh001' }]); return gaten.join() + '|' + kl.join(); }''')
-        check('ruimte 12 px tussen velden, ook tussen datum en wanneer-knoppen (1 dec); 6 px tussen toelichting en herhaalknoppen; herhaalknoppen en Herh. (aan) blauwgrijs', r == '12,12,12,12,6,12|rgb(91, 108, 143),rgb(230, 234, 242),rgb(91, 108, 143),Herh.', r)
+        check('ruimte 12 px tussen velden, ook tussen datum en wanneer-knoppen (1 dec); 6 px tussen toelichting en herhaalknoppen; herhaalknoppen en Herh. (aan) blauwgrijs, Herh. uit zonder vlak (4 dec)', r == '12,12,12,12,6,12|rgb(91, 108, 143),rgba(0, 0, 0, 0),rgb(91, 108, 143),Herh.', r)
         # Knoppen onderin (1 dec): hooguit zo hoog als de zoekbalk (48 px) in de onderbalk, de melding en de panelen; 8 px
         # boven en onder in de onderbalk; op de laptop de onderbalk 640 px breed in het midden.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), h = (e) => Math.round(e.getBoundingClientRect().height);
@@ -717,39 +717,39 @@ async def main():
           toonScherm('mappen'); mapOpenen('cv001'); await w(); const pot = document.querySelector('#mapScherm .wdkop .bewerk'); uit.push(pot ? getComputedStyle(pot).backgroundColor : 'geen');
           mapSluiten && mapSluiten(); toonScherm('doen'); return uit.join('|'); }''')
         check('kopknoppen en potlood zonder vlak', r == 'rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)', r)
-        # Weergave "Knoppen zonder vlak" en "Velden zonder rand" (3 dec): standaard uit; aan: icoonknoppen zonder vlak, keuzeknoppen
-        # alleen de gekozen; velden in het bewerkscherm (op grijs) zonder rand, op wit (Instellingen) met rand.
+        # Knoppen zonder vlak, velden met rand (vast sinds 4 dec, de schakelaars zijn weg): icoonknoppen en notitieknoppen zonder vlak,
+        # keuzeknoppen alleen de gekozen; velden in het bewerkscherm en in Instellingen met rand.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen', rand = (e) => e ? getComputedStyle(e).borderTopColor : 'geen';
           const meet = async () => { const id = 'vw001'; if (!acties.some((a) => a.id === id)) { handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Vlakproef', datum: datumTekst(new Date()) } }]); await w(); } actieOpenen(id); await w();
             const k = document.getElementById('actieDicht'), nk = document.querySelectorAll('#actieScherm .notknop'), s = [...document.querySelectorAll('#wanneerSoort button')], g = s.find((x) => x.getAttribute('aria-checked') === 'true') || s[0], n = s.filter((x) => x !== g).map(bg).find((x) => x !== 'rgba(0, 0, 0, 0)') || 'rgba(0, 0, 0, 0)';
             const u = [bg(k), nk.length === 3 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
             u.push(rand(document.getElementById('archiefBewaren'))); return u.join('|'); };
-          const uit = await meet(); vlakloos = true; randloos = true; laptopToepassen(); const aan = await meet(); vlakloos = false; randloos = false; laptopToepassen(); return uit + ' || ' + aan; }''')
-        check('weergave uit: vlakken en randen (ook de notitieknoppen); aan: icoonknop zonder vlak, alleen de gekozen keuze met vlak, bewerkvelden zonder rand, in Instellingen ook (grijs vlak, 4 dec)', r == 'rgb(226, 232, 239)|false|true|rgb(226, 232, 239)|rgb(199, 208, 218)|rgb(199, 208, 218) || rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)', r)
+          return await meet(); }''')
+        check('knoppen zonder vlak (ook de notitieknoppen), alleen de gekozen keuze met vlak; velden met rand', r == 'rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgb(199, 208, 218)|rgb(199, 208, 218)', r)
         # Ook het kruisje en de merkknoppen in een paneel (zoals Archief bewerken en het leesvenster) volgen "Knoppen zonder vlak";
         # "Filters zonder vlak" (3 dec): alleen het gekozen filter met vlak.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen', T = 'rgba(0, 0, 0, 0)';
           const meet = async () => { const n = notities[0] || acties.find((a) => !a.klaar); actieLezen(n); await w(); const k = document.querySelector('#keuze .kruis'), m = document.querySelector('#keuze .merkknop[aria-pressed="false"]');
             const u = [bg(k) === T, bg(m) === T]; sluitKeuze(); await w(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
             const f = [...document.querySelectorAll('#doenFilters .filter')]; u.push(bg(f.find((x) => x.getAttribute('aria-pressed') === 'true')) !== T, f.filter((x) => x.getAttribute('aria-pressed') === 'false').every((x) => bg(x) === T)); return u.join(); };
-          const uit = await meet(); vlakloos = true; filterloos = true; laptopToepassen(); const aan = await meet(); vlakloos = false; filterloos = false; laptopToepassen(); return uit + ' | ' + aan; }''')
-        check('paneelknoppen volgen Knoppen zonder vlak; Filters zonder vlak: alleen het gekozen filter met vlak', r == 'false,false,true,false | true,true,true,true', r)
+          return await meet(); }''')
+        check('paneelknoppen zonder vlak; filters: alleen het gekozen filter met vlak', r == 'true,true,true,true', r)
         # Alle schermen nagelopen (3 dec): ook ingedrukte ster/punaise zonder vlak (het icoon toont de stand), de ingedrukte volgordeknop
         # houdt zijn vlak; in Instellingen het standaardfilter als de filters.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), T = 'rgba(0, 0, 0, 0)', bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen';
-          vlakloos = true; filterloos = true; laptopToepassen(); const u = [];
+          const u = [];
           const n = acties.find((a) => !a.klaar); const vast = n.vast; actieLezen(n); await w(); const m = document.querySelector('#keuze .merk-vast');
           m.setAttribute('aria-pressed', 'true'); u.push(bg(m) === T); sluitKeuze(); await w();
           const v = document.createElement('button'); v.className = 'icoonknop volgorde'; v.setAttribute('aria-pressed', 'true'); const kb = document.querySelector('.kopbalk'); kb.appendChild(v); u.push(bg(v) !== T); v.remove();
           toonScherm('doen'); await w(); sorteerMenu(); await w(); u.push(bg(document.getElementById('sorteren')) !== T); sorteerMenuDicht(); await w();
           toonScherm('instellingen'); await w(); const dk = [...document.querySelectorAll('.doenkeuze')]; u.push(dk.filter((x) => x.getAttribute('aria-checked') === 'false').every((x) => bg(x) === T) && dk.some((x) => x.getAttribute('aria-checked') === 'true' && bg(x) !== T));
-          vlakloos = false; filterloos = false; laptopToepassen(); toonScherm('doen'); return u.join(); }''')
+          toonScherm('doen'); return u.join(); }''')
         check('ingedrukte merkknop zonder vlak, volgordeknop en open sorteerknop met vlak, standaardfilter in Instellingen als de filters', r == 'true,true,true,true', r)
-        # Pop-ups licht grijs, zoals het bewerkscherm (4 dec); de rand van hun velden volgt "Velden zonder rand".
+        # Pop-ups licht grijs, zoals het bewerkscherm (4 dec); hun velden met rand.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)); const m = mapLijst()[0]; if (!m) return 'geen map'; mapBewerken(m.id); await w();
           const p = document.querySelector('#keuze .paneel'), v = document.getElementById('mapNaam'), u = [getComputedStyle(p).backgroundColor, getComputedStyle(v).borderTopColor];
-          randloos = true; laptopToepassen(); u.push(getComputedStyle(v).borderTopColor); randloos = false; laptopToepassen(); sluitKeuze(); await w(); return u.join('|'); }''')
-        check('pop-ups grijs; rand van hun velden volgt Velden zonder rand', r == 'rgb(243, 245, 248)|rgb(199, 208, 218)|rgba(0, 0, 0, 0)', r)
+          sluitKeuze(); await w(); return u.join('|'); }''')
+        check('pop-ups grijs, hun velden met rand', r == 'rgb(243, 245, 248)|rgb(199, 208, 218)', r)
         # Tekens achter een naam (4 dec): link, Nieuw en ster allemaal 11 px na de naam (tot de tekening).
         r = await pg.evaluate('''() => { toonScherm('doen'); const box = document.getElementById('doenLijst'), vandaag = datumTekst(new Date());
           const eind = (nm) => { const g = document.createRange(); g.selectNodeContents(nm); return [...g.getClientRects()].pop().right; };
@@ -760,16 +760,11 @@ async def main():
           const u = [links(a.querySelector('.innieuw')) - eind(a.querySelector('.nm')), links(l.querySelector('.heeftlink')) - eind(l.querySelector('.nm')), links(kop.querySelector('.blokmerk')) - eind(sp)].map(Math.round);
           a.remove(); l.remove(); kop.remove(); return u.join('|'); }''')
         check('Nieuw-teken, link en ster: 11 px na de naam', r == '11|11|11', r)
-        # Velden zonder rand in Instellingen (witte kaarten): licht grijs vlak, geen rand.
-        r = await pg.evaluate('''() => { toonScherm('instellingen'); const v = document.getElementById('archiefBewaren'), c = () => getComputedStyle(v);
-          const u = [c().backgroundColor, c().borderTopColor]; randloos = true; laptopToepassen(); u.push(c().backgroundColor, c().borderTopColor); randloos = false; laptopToepassen(); toonScherm('doen'); return u.join('|'); }''')
-        check('Instellingen: Velden zonder rand geeft de velden een licht grijs vlak', r == 'rgb(255, 255, 255)|rgb(199, 208, 218)|rgb(243, 245, 248)|rgba(0, 0, 0, 0)', r)
-        # Velden zonder rand (4 dec): grijze velden op wit, ook in het bewerkscherm en de pop-ups (zoals Instellingen).
-        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => getComputedStyle(e).backgroundColor; randloos = true; laptopToepassen();
-          const id = acties.find((a) => !a.klaar).id; actieOpenen(id); await w(); const u = [bg(document.getElementById('actieScherm')), bg(document.getElementById('actieNaam')), bg(document.body)];
-          document.getElementById('actieDicht').click(); await w(); u.push(bg(document.body)); const m = mapLijst()[0]; mapBewerken(m.id); await w();
-          u.push(bg(document.querySelector('#keuze .paneel')), bg(document.getElementById('mapNaam'))); sluitKeuze(); randloos = false; laptopToepassen(); await w(); return u.join('|'); }''')
-        check('Velden zonder rand: bewerkscherm en pop-ups wit met grijze velden; lijsten blijven grijs', r == 'rgb(255, 255, 255)|rgb(243, 245, 248)|rgb(255, 255, 255)|rgb(243, 245, 248)|rgb(255, 255, 255)|rgb(243, 245, 248)', r)
+        # De schakelaars zijn weg (4 dec): velden in Instellingen wit met rand; het bewerkscherm licht grijs met witte velden.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), c = (e) => getComputedStyle(e); toonScherm('instellingen'); const v = document.getElementById('archiefBewaren');
+          const u = [c(v).backgroundColor, c(v).borderTopColor, typeof randloos, typeof vlakloos, typeof filterloos]; toonScherm('doen'); const id = acties.find((a) => !a.klaar).id; actieOpenen(id); await w();
+          u.push(c(document.body).backgroundColor, c(document.getElementById('actieNaam')).backgroundColor); document.getElementById('actieDicht').click(); await w(); return u.join('|'); }''')
+        check('geen schakelaars meer: velden wit met rand, bewerkscherm grijs', r == 'rgb(255, 255, 255)|rgb(199, 208, 218)|undefined|undefined|undefined|rgb(243, 245, 248)|rgb(255, 255, 255)', r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)

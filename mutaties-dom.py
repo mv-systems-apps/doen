@@ -442,9 +442,6 @@ M = [
     ('online: nooit na offline', ' && !sync.fout && !sync.offline); }', ' && !sync.fout); }'),
     ('vaste ronde: altijd', 'function vasteRonde() { if (!document.hidden) { dagNagaan(); if (!netGesynct()) planSync(0); } }', 'function vasteRonde() { if (!document.hidden) { dagNagaan(); planSync(0); } }'),
     ('zoekveld: weer tekstveld', '<input id="doenTekst" type="search"', '<input id="doenTekst" type="text"'),
-    ('5zBI vlakloos niet toegepast', "document.body.classList.toggle('vlakloos', vlakloos);", "document.body.classList.toggle('vlakloos', false);"),
-    ('5zBI randloos niet bewaard', "randloos: { lees: (v) => { randloos = v === '1'; }", 'randloos: { lees: (v) => { randloos = false; }'),
-    ('5zBI filterloos niet bewaard', "filterloos: { lees: (v) => { filterloos = v === '1'; }", 'filterloos: { lees: (v) => { filterloos = false; }'),
     ('5zBJ geen Nieuw-knop', "[['nieuw', '1', INBOX, 'Nieuw', 'nieuw']]", '[]'),
     ('5zBJ Nieuw-knop ook bij notitie', "vind().soort === 'notitie' ? [] :", 'false ? [] :'),
     ('5zBJ nieuw ook met datum', "nieuw: r.nieuw === '1' && !datum, // met een datum nooit", "nieuw: r.nieuw === '1', // met een datum nooit"),
@@ -456,6 +453,7 @@ M = [
     ('5zBL timer kijkt niet naar het volgnummer', 'if (nu && nu.dataset.keer === keer) meldingWeg(id);', 'if (nu) meldingWeg(id);'),
     ('5zBL geen nieuw volgnummer', '  el.dataset.keer = String(++meldingKeer);\n', ''),
     ('5zBM apparaat niet meegegeven', 'b && model ? model.instellingen : undefined, apparaat);\n    if (!ronde.ok && vervangt)', 'b && model ? model.instellingen : undefined);\n    if (!ronde.ok && vervangt)'),
+    ('5zBI oude keuzes blijven staan', " for (const k of ['vlakloos', 'filterloos', 'randloos']) kvDel(k); }", ' }'),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN'

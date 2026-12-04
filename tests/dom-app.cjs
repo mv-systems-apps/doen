@@ -284,22 +284,18 @@ module.exports = async () => {
     controle('Lijsten en Mappen: type search, zonder automatisch aanvullen', ['doenTekst', 'mapTekst'].every((id) => d.getElementById(id).type === 'search' && d.getElementById(id).getAttribute('autocomplete') === 'off'));
     w.close();
   }
-  /* 5zBI. Weergave: Knoppen zonder vlak en Velden zonder rand (3 dec, per apparaat, standaard uit). */
-  if (deel('5zBI weergave: knoppen zonder vlak, filters zonder vlak, velden zonder rand')) {
+  /* 5zBI. Weergave (4 dec): de schakelaars Knoppen zonder vlak, Filters zonder vlak en Velden zonder rand zijn weg; de keuze
+     is vast (knoppen en filters zonder vlak, velden met rand). Bewaarde waarden van toen worden opgeruimd. */
+  if (deel('5zBI weergave: geen schakelaars voor vlak en rand meer, oude keuzes opgeruimd')) {
     const od = onedrive('');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     let w = await start(od, null, idb); await rust(800); let d = w.document;
-    d.getElementById('tab-instellingen').click(); await slaap(30);
-    const blok = (id) => d.getElementById(id).closest('.blok').querySelector('h2').textContent;
-    controle('beide onder Weergave, standaard uit', blok('swVlak') === 'Weergave' && blok('swFilter') === 'Weergave' && blok('swRand') === 'Weergave' && d.getElementById('swFilter').getAttribute('aria-checked') === 'false' && !d.body.classList.contains('filterloos') && d.getElementById('swVlak').getAttribute('aria-checked') === 'false' && d.getElementById('swRand').getAttribute('aria-checked') === 'false' && !d.body.classList.contains('vlakloos') && !d.body.classList.contains('randloos'));
-    d.getElementById('swVlak').click(); d.getElementById('swFilter').click(); d.getElementById('swRand').click(); await rust(300);
-    controle('aan: klasse op de pagina en schakelaar aan', d.body.classList.contains('vlakloos') && d.body.classList.contains('randloos') && d.getElementById('swVlak').getAttribute('aria-checked') === 'true' && d.getElementById('swRand').getAttribute('aria-checked') === 'true');
+    controle('geen schakelaars meer in Instellingen', !d.getElementById('swVlak') && !d.getElementById('swFilter') && !d.getElementById('swRand') && !/zonder vlak|zonder rand/i.test(d.getElementById('scherm-instellingen').textContent));
+    await w.eval("Promise.all([bewaar('vlakloos', '1'), bewaar('filterloos', '1'), bewaar('randloos', '1')])"); await rust(200);
     w.close(); vensters.length = 0;
     w = await start(od, null, idb); await rust(1000); d = w.document;
-    controle('opnieuw starten: alle drie nog aan (bewaard op dit apparaat)', d.body.classList.contains('vlakloos') && d.body.classList.contains('filterloos') && d.body.classList.contains('randloos'));
-    d.getElementById('tab-instellingen').click(); await slaap(30);
-    d.getElementById('swVlak').click(); await slaap(30);
-    controle('weer uit', !d.body.classList.contains('vlakloos') && d.body.classList.contains('randloos'));
+    const over = await w.eval("Promise.all(['vlakloos', 'filterloos', 'randloos'].map((k) => kvGet(k)))");
+    controle('opnieuw starten: de oude keuzes zijn opgeruimd', over.every((x) => x === undefined || x === null), JSON.stringify(over));
   }
 
   /* 5zBL. Een tijdelijke melding haalt na 6 s alleen zichzelf weg, niet een nieuwere met dezelfde naam (4 dec). */
