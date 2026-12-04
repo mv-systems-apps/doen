@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b5ZUrmPQFb52zovw7bdLhtm5X09gBND0AuTMRUfJMIo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IflP7BJMXc9AHNPs9YgNjt+Zt0Pnhwgzp5vQfvUV0zc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -800,7 +800,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-098</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-099</div>
   </section>
 </main>
 
@@ -2604,7 +2604,7 @@ function sluitenVraag() {
   rij.style.paddingBottom = '0';
   const onder = document.createElement('div'); onder.className = 'bewerkknoppen'; onder.style.padding = '12px 16px 16px';
   const a = document.createElement('button'); a.type = 'button'; a.className = 'knop naararchiefknop'; a.id = 'sluitenArchief';
-  a.innerHTML = ARCHIEF_IC.replace(/#334E68/g, '#FFFFFF') + '<span>Naar Archief</span>';
+  a.innerHTML = ARCHIEF_IC.replace(/#334E68/g, '#FFFFFF') + '<span>Archief</span>';
   a.addEventListener('click', () => { sluitKeuze(); logOpenen(); });
   onder.appendChild(a); rij.after(onder);
   keuzeTonen(k);
