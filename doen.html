@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jgghAndtbpsccDQ3FL1eis78ydTFlvmZYO1QuqLWpkY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4KZVnzVuD29NJj9vNoPjVcUtH1ldOpfh3WkU6KlBaRI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -785,7 +785,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-089</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-090</div>
   </section>
 </main>
 
@@ -4372,7 +4372,8 @@ const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + 
 /* Prioriteit: belangrijk een rood uitroepteken, onbelangrijk een blauwe pijl omlaag, zonder rondje; uit: leisteen. */
 const PRIO_KLEUR = { hoog: '#C62828', laag: '#1F63B8' };
 /* Het uitroepteken: een gevulde wig met een punt, zo valt hij even goed op als de pijl. */
-const PRIO_IC = { hoog: (k) => '<path d="M9.9 3.2h4.2l-.75 12.3h-2.7z" fill="' + k + '" stroke-width="1"></path><circle cx="12" cy="19.6" r="2.3" fill="' + k + '" stroke="none"></circle>', laag: () => '<path d="M12 4v15M6 13.5l6 6 6-6" stroke-width="2.8"></path>' };
+/* ! en ↓ ongeveer 16 px hoog, zoals punaise en oog (4 dec; eerst 18,5 px, ze leken te groot). */
+const PRIO_IC = { hoog: (k) => '<path d="M10.2 4.6h3.6l-.65 10.4h-2.3z" fill="' + k + '" stroke-width="1"></path><circle cx="12" cy="18.4" r="2" fill="' + k + '" stroke="none"></circle>', laag: () => '<path d="M12 5v13.5M6.8 13.3l5.2 5.2 5.2-5.2" stroke-width="2.6"></path>' };
 const PRIO = (p, aan, maat) => { const k = aan ? PRIO_KLEUR[p] : '#334E68';
   return '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + k + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PRIO_IC[p](k) + '</svg>'; };
 const PRIO_NAAM = { hoog: 'belangrijk', laag: 'onbelangrijk' };

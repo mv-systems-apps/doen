@@ -838,6 +838,12 @@ async def main():
           toonScherm('instellingen'); await w(); const k = [...document.querySelectorAll('.doenkeuze')].map((e) => e.getAttribute('aria-checked') + ':' + (bg(e) === 'rgba(0, 0, 0, 0)' ? 'leeg' : 'vlak'));
           toonScherm('doen'); return JSON.stringify([...new Set(f)].sort()) + JSON.stringify([...new Set(k)].sort()) + (typeof DOEN_TINT); }''')
         check('filters en Standaardfilter: gekozen met vlak, de rest zonder; geen DOEN_TINT', r == '["false:leeg","true:vlak"]["false:leeg","true:vlak"]undefined', r)
+        # ! en ↓ (4 dec): ongeveer 16 px hoog, zoals de punaise (niet hoger dan de punaise + 1 px).
+        r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 80));
+          const h = (kl) => { const s = document.querySelector('#actieScherm .wdkop .merk-' + kl + ' svg'); let t = 0; for (const e of s.querySelectorAll('path,circle')) { const r = e.getBBox(); t = Math.max(t, r.y + r.height) ; } let o = 99; for (const e of s.querySelectorAll('path,circle')) o = Math.min(o, e.getBBox().y); return Math.round((t - o) * 10) / 10; };
+          const u = [h('vast'), h('hoog'), h('laag')]; actieDicht(); return u.join(); }''')
+        hv = [float(x) for x in r.split(',')]
+        check('! en ↓ niet hoger dan de punaise (+1); ongeveer 16 px', hv[1] <= hv[0] + 1 and hv[2] <= hv[0] + 1, r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
