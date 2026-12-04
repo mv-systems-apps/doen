@@ -725,7 +725,7 @@ async def main():
             const u = [bg(k), nk.length === 3 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
             u.push(rand(document.getElementById('archiefBewaren'))); return u.join('|'); };
           const uit = await meet(); vlakloos = true; randloos = true; laptopToepassen(); const aan = await meet(); vlakloos = false; randloos = false; laptopToepassen(); return uit + ' || ' + aan; }''')
-        check('weergave uit: vlakken en randen (ook de notitieknoppen); aan: icoonknop zonder vlak, alleen de gekozen keuze met vlak, bewerkvelden zonder rand, op wit met rand', r == 'rgb(226, 232, 239)|false|true|rgb(226, 232, 239)|rgb(199, 208, 218)|rgb(199, 208, 218) || rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)|rgb(199, 208, 218)', r)
+        check('weergave uit: vlakken en randen (ook de notitieknoppen); aan: icoonknop zonder vlak, alleen de gekozen keuze met vlak, bewerkvelden zonder rand, in Instellingen ook (grijs vlak, 4 dec)', r == 'rgb(226, 232, 239)|false|true|rgb(226, 232, 239)|rgb(199, 208, 218)|rgb(199, 208, 218) || rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0)', r)
         # Ook het kruisje en de merkknoppen in een paneel (zoals Archief bewerken en het leesvenster) volgen "Knoppen zonder vlak";
         # "Filters zonder vlak" (3 dec): alleen het gekozen filter met vlak.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen', T = 'rgba(0, 0, 0, 0)';
@@ -750,6 +750,20 @@ async def main():
           const p = document.querySelector('#keuze .paneel'), v = document.getElementById('mapNaam'), u = [getComputedStyle(p).backgroundColor, getComputedStyle(v).borderTopColor];
           randloos = true; laptopToepassen(); u.push(getComputedStyle(v).borderTopColor); randloos = false; laptopToepassen(); sluitKeuze(); await w(); return u.join('|'); }''')
         check('pop-ups grijs; rand van hun velden volgt Velden zonder rand', r == 'rgb(243, 245, 248)|rgb(199, 208, 218)|rgba(0, 0, 0, 0)', r)
+        # Tekens achter een naam (4 dec): link, Nieuw en ster allemaal 11 px na de naam (tot de tekening).
+        r = await pg.evaluate('''() => { toonScherm('doen'); const box = document.getElementById('doenLijst'), vandaag = datumTekst(new Date());
+          const eind = (nm) => { const g = document.createRange(); g.selectNodeContents(nm); return [...g.getClientRects()].pop().right; };
+          const links = (el) => Math.min(...[...el.querySelectorAll('path, polygon')].map((x) => x.getBoundingClientRect().left));
+          const a = actieRij({ id: 'zz1', naam: 'Proef', open: true, nieuw: true, datum: '', notitie: '', rec: {} }, vandaag, '', false);
+          const l = actieRij({ id: 'zz2', naam: 'Proef', open: true, link: 'https://example.org', datum: '', notitie: '', rec: {} }, vandaag, '', false);
+          const kop = document.createElement('div'); const sp = document.createElement('span'); sp.textContent = 'Proef'; kop.appendChild(sp); blokMerk(kop, 'fav'); box.prepend(a, l, kop);
+          const u = [links(a.querySelector('.innieuw')) - eind(a.querySelector('.nm')), links(l.querySelector('.heeftlink')) - eind(l.querySelector('.nm')), links(kop.querySelector('.blokmerk')) - eind(sp)].map(Math.round);
+          a.remove(); l.remove(); kop.remove(); return u.join('|'); }''')
+        check('Nieuw-teken, link en ster: 11 px na de naam', r == '11|11|11', r)
+        # Velden zonder rand in Instellingen (witte kaarten): licht grijs vlak, geen rand.
+        r = await pg.evaluate('''() => { toonScherm('instellingen'); const v = document.getElementById('archiefBewaren'), c = () => getComputedStyle(v);
+          const u = [c().backgroundColor, c().borderTopColor]; randloos = true; laptopToepassen(); u.push(c().backgroundColor, c().borderTopColor); randloos = false; laptopToepassen(); toonScherm('doen'); return u.join('|'); }''')
+        check('Instellingen: Velden zonder rand geeft de velden een licht grijs vlak', r == 'rgb(255, 255, 255)|rgb(199, 208, 218)|rgb(243, 245, 248)|rgba(0, 0, 0, 0)', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

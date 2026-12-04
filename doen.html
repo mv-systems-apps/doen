@@ -94,6 +94,7 @@
   /* 15 px, zoals de knoppen met icoon en onderschrift in het bewerkscherm: Herhaal past ook op 360 px. */
   .dagen button.doenkeuze{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:15px;font-weight:400;padding:0 2px}
   /* Tijd en aantal in Instellingen: een knop met de waarde; kiezen in een eigen paneel (UI). */
+  body.randloos #scherm-instellingen{--veldrand:transparent} body.randloos #scherm-instellingen .mveld{background-color:var(--achter)} /* velden zonder rand op witte kaarten: licht grijs vlak */
   .mveld{width:150px;flex:none;height:44px;border:2px solid var(--veldrand);background:#FFFFFF;color:var(--tekst);font:inherit;font-size:18px;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
   .mveld:disabled{opacity:.5}
   /* Een lang label loopt door op twee regels; de keuzevelden blijven even breed. */
@@ -175,7 +176,7 @@
   .actierij .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
   .actierij .nmrij{display:flex;align-items:center;gap:6px;min-width:0}
   .actierij .nmrij .heeftlink,.actierij .nmrij .innieuw{flex-shrink:0}
-  .innieuw{display:inline-block;margin:-10px -6px -10px -2px;padding:10px;vertical-align:-1px;cursor:pointer}
+  .innieuw{display:inline-block;margin:-10px -6px -10px -7px;padding:10px;vertical-align:-1px;cursor:pointer}
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
   .actierij .wanneer.laat{color:#B42318} /* te laat warm rood, familie van Nu */
@@ -446,7 +447,8 @@
   .wkaart > *:first-child{border-top:0}
   .keuzerij{width:100%;min-height:60px;border:0;background:#FFFFFF;display:flex;align-items:center;gap:19px;padding:6px 12px 6px 14px;text-align:left;color:var(--tekst)}
   /* Het tikvlak om het linkteken groter dan het teken (een tik opent de link); de regel blijft even hoog. */
-  .heeftlink{display:inline-block;margin:-10px -10px -10px -2px;padding:10px;color:var(--accent);vertical-align:-1px;cursor:pointer}
+  /* Tekens achter een naam (link, Nieuw, ster): de tekening overal 11 px na de naam (4 dec). */
+  .heeftlink{display:inline-block;margin:-10px -10px -10px -7px;padding:10px;color:var(--accent);vertical-align:-1px;cursor:pointer}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .keuzerij .sub{display:block;font-size:17px;color:var(--grijs)}
   .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:#FFFFFF;border-bottom:1px solid var(--lijn)}
@@ -780,7 +782,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-064</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-065</div>
   </section>
 </main>
 
