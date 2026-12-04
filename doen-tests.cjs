@@ -116,6 +116,16 @@ controle('meldingen verdwijnen niet vanzelf, behalve via meldingTijdelijk (één
   return (!!f && timers[0].i >= f.index && timers[0].i < f.index + f[0].length && wie === 4) || 'de timer staat niet in meldingTijdelijk, of die wordt niet precies 4 keer gebruikt (' + wie + ')';
 });
 
+controle('4 dec: alle meldingsnamen in één tabel M (geen dubbele waarden), nergens anders een losse \'m-…\'', () => {
+  const m = /const M = Object\.freeze\(\{\n([\s\S]*?)\n\}\);/.exec(scripts);
+  if (!m) return 'geen tabel M';
+  const paren = m[1].split(',\n').map((r) => /^\s*([A-Za-z]+): '(m-[a-z0-9-]*)'$/.exec(r));
+  if (paren.some((x) => !x)) return 'regel in M niet in de vorm naam: \'m-…\'';
+  const waarden = paren.map((x) => x[2]), dubbel = waarden.filter((v, i) => waarden.indexOf(v) !== i);
+  const buiten = scripts.slice(0, m.index) + scripts.slice(m.index + m[0].length);
+  const los = buiten.match(/['"`]m-[a-z0-9-]*['"`]/g) || [];
+  return (paren.length >= 30 && !dubbel.length && !los.length) || ('dubbel: ' + dubbel.join() + '; los: ' + los.join());
+});
 controle('geen dubbele namen bovenin het script (29 nov: een tweede function met dezelfde naam vervangt stil de eerste, ook in de kern)', () => {
   const namen = [...scripts.matchAll(/^(?:async )?function ([A-Za-z0-9_$]+)|^(?:const|let|var) ([A-Za-z0-9_$]+)/gm)].map((m) => m[1] || m[2]);
   const dubbel = namen.filter((n, i) => namen.indexOf(n) !== i);
@@ -1002,7 +1012,7 @@ controle('mapbestand: de bewaartijden van doen.json gelden (centraal); geen leeg
 controle('tabbalk staat altijd in beeld: body vast aan de schermranden, geen 100dvh; scherm krimpt met het toetsenbord', () =>
   (/body\{[^}]*position:fixed;inset:0\}/.test(html) && !/body\{[^}]*100dvh/.test(html) && /interactive-widget=resizes-content/.test(html)) || 'opbouw klopt niet');
 controle('nieuwe versie: oranje melding bovenaan met gevulde knop Herladen (zoals events)', () =>
-  (/melding\('m-versie', 'Nieuwe versie beschikbaar\.', \[\{ tekst: 'Herladen', klasse: 'warn'/.test(scripts) && /\$\('meldingen'\)\.prepend\(\$\('m-versie'\)\)/.test(scripts) &&
+  (/melding\(M\.versie, 'Nieuwe versie beschikbaar\.', \[\{ tekst: 'Herladen', klasse: 'warn'/.test(scripts) && /\$\('meldingen'\)\.prepend\(\$\(M\.versie\)\)/.test(scripts) &&
    /\.melding \.knop\.warn\{background:#E0A458/.test(html) && !/update-bar/.test(html)) || 'niet zoals events');
 controle('veiligheid: CSP — alleen eigen bestanden en Microsoft, alleen het eigen script (hash, 6.1), geen formulieren of base', () => {
   const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1KXqh/lqsfls5pWVDfjCx01YmccImLyYGI/8MN4wT70='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vp15GvDaboyGwEoaH+VB4WY0MO8AtSO+tnLWPQDvGKs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-069</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-070</div>
   </section>
 </main>
 
@@ -839,6 +839,46 @@
 
 <script>
 'use strict';
+/* Alle meldingsnamen (id's van de meldingen) op één plek; in de code alleen M.naam (4 dec). wegVoor: het begin van de
+   id's van Ongedaan maken en Terugzetten (met een eigen stuk erachter); mid() zet er bij een map de map-id achter. */
+const M = Object.freeze({
+  aanmelden: 'm-aanmelden',
+  afmelden: 'm-afmelden',
+  bestand: 'm-bestand',
+  bijwerken: 'm-bijwerken',
+  botsing: 'm-botsing',
+  db: 'm-db',
+  door: 'm-door',
+  fout: 'm-fout',
+  herladen: 'm-herladen',
+  kapot: 'm-kapot',
+  klok: 'm-klok',
+  kopie: 'm-kopie',
+  later: 'm-later',
+  leeg: 'm-leeg',
+  lokaal: 'm-lokaal',
+  lokaalKlaar: 'm-lokaal-klaar',
+  lokaalOntbreekt: 'm-lokaal-ontbreekt',
+  map: 'm-map',
+  mapterug: 'm-mapterug',
+  mapweg: 'm-mapweg',
+  nergens: 'm-nergens',
+  nietweg: 'm-nietweg',
+  nieuwer: 'm-nieuwer',
+  opnieuw: 'm-opnieuw',
+  opslag: 'm-opslag',
+  paneelfout: 'm-paneelfout',
+  start: 'm-start',
+  terug: 'm-terug',
+  terugKlaar: 'm-terug-klaar',
+  terugWacht: 'm-terug-wacht',
+  toegang: 'm-toegang',
+  verplaats: 'm-verplaats',
+  versie: 'm-versie',
+  vervallen: 'm-vervallen',
+  weg: 'm-weg',
+  wegVoor: 'm-weg-'
+});
 /* doen — acties en notities voor één persoon, in de eigen OneDrive (ontwerp.md): mappen (elk een eigen bestand), lijsten
    en Map? (doen.json). Gekloond van thuis. Opbouw van dit script, van boven naar beneden
    (elk deel begint met een kop "---------- naam ----------"):
@@ -1391,7 +1431,7 @@ function handelTerug(model, h, verz) {
   try { verz.set(h.id, recordUitJson(h.soort, h.id, rec)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
   return hernoemd ? { status: 'ok', hernoemd } : { status: 'ok' };
 }
-function mapHernoemdMelden(b, was, naam) { sluitMelding(mid('m-mapterug', b), [{ vet: was }, ' is teruggezet als ', { vet: naam }, ': die naam was intussen bezet.'], 'info'); }
+function mapHernoemdMelden(b, was, naam) { sluitMelding(mid(M.mapterug, b), [{ vet: was }, ' is teruggezet als ', { vet: naam }, ': die naam was intussen bezet.'], 'info'); }
 function vrijNummer(verz, naam) {
   for (let n = 2; ; n++) { const x = naam + ' ' + n; if (!zoekOpNaam(verz, x)) return x; }
 }
@@ -2033,8 +2073,8 @@ function naarSoort(d, soort, vandaag) {
 /* "1–7 dec", over een maandgrens "29 dec – 4 jan" (lang: met de hele maandnaam). */
 /* Een reeks altijd met korte maanden, ook in het leesvenster: "30 nov – 6 dec". */
 function weekBereik(d) {
-  const g = periodeGrenzen(d), b = dagVan(g.begin), e = dagVan(g.eind), M = MAANDEN;
-  return b.getMonth() === e.getMonth() ? b.getDate() + '–' + e.getDate() + ' ' + M[e.getMonth()] : b.getDate() + ' ' + M[b.getMonth()] + ' – ' + e.getDate() + ' ' + M[e.getMonth()];
+  const g = periodeGrenzen(d), b = dagVan(g.begin), e = dagVan(g.eind), MND = MAANDEN;
+  return b.getMonth() === e.getMonth() ? b.getDate() + '–' + e.getDate() + ' ' + MND[e.getMonth()] : b.getDate() + ' ' + MND[b.getMonth()] + ' – ' + e.getDate() + ' ' + MND[e.getMonth()];
 }
 function periodeTekst(d, vandaag, lang) {
   const s = periodeSoort(d), j = d.slice(0, 4), ander = j !== vandaag.slice(0, 4);
@@ -2247,7 +2287,7 @@ function db() {
     req.onsuccess = () => { const d = req.result; d.onversionchange = () => { d.close(); __db = null; }; resolve(d); };
     /* Mislukt: niet voor altijd onthouden, de volgende keer opnieuw proberen. */
     req.onerror = () => { __db = null; reject(req.error); };
-    req.onblocked = () => sluitMelding('m-db', 'Sluit de app in andere vensters of tabbladen; daarna gaat het verder.');
+    req.onblocked = () => sluitMelding(M.db, 'Sluit de app in andere vensters of tabbladen; daarna gaat het verder.');
   });
   return __db;
 }
@@ -2390,6 +2430,7 @@ async function kvDel(sleutel) {
 
 /* ---------- meldingen ---------- */
 /* doel: waar de melding komt; standaard bovenaan het scherm, in een paneel bovenin dat paneel. */
+let meldingKeer = 0;
 function melding(id, tekst, knoppen, soort, doel) {
   let el = $(id);
   if (!el) {
@@ -2398,6 +2439,9 @@ function melding(id, tekst, knoppen, soort, doel) {
     (doel || $('meldingen')).appendChild(el);
   }
   el.className = 'melding' + (soort ? ' ' + soort : '');
+  /* Elke keer vullen een nieuw volgnummer: een tijdelijke melding haalt na 6 s alleen zichzelf weg, niet een nieuwere
+     melding met dezelfde naam (4 dec). */
+  el.dataset.keer = String(++meldingKeer);
   /* soort 'fout': meteen een alert (een schermlezer leest hem direct voor), ook in een paneel. */
   el.setAttribute('role', soort === 'fout' ? 'alert' : 'status');
   el.textContent = '';
@@ -2718,7 +2762,7 @@ async function terugVanMicrosoft() {
     const code = q.get('error');
     /* Stil (5.1) niet gelukt: niets aan de hand, gewoon de bekende melding om opnieuw aan te melden. */
     if (pkce.stil) { await kvSet('stilMislukt', Date.now()); return; }
-    if (code !== 'access_denied') melding('m-aanmelden', 'Aanmelden is niet gelukt' + (/^[a-z_]{3,40}$/.test(code) ? ' (' + code + ').' : '.'), [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
+    if (code !== 'access_denied') melding(M.aanmelden, 'Aanmelden is niet gelukt' + (/^[a-z_]{3,40}$/.test(code) ? ' (' + code + ').' : '.'), [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
     return;
   }
   await kvDel('pkce');
@@ -2726,15 +2770,15 @@ async function terugVanMicrosoft() {
   if (!pkce && (await kvGet('auth'))) return;
   /* Een aanmeldpoging is 30 minuten geldig. */
   if (!pkce || pkce.state !== q.get('state') || !(Date.now() - (pkce.t || 0) < 30 * 60 * 1000)) {
-    melding('m-aanmelden', 'Aanmelden is niet gelukt: de aanmeldpoging is verlopen.', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
+    melding(M.aanmelden, 'Aanmelden is niet gelukt: de aanmeldpoging is verlopen.', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
     return;
   }
   try {
     await tokenAanvraag({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: pkce.verifier });
-    meldingWeg('m-aanmelden');
+    meldingWeg(M.aanmelden);
     await appMapNaamLezen();
   } catch (e) {
-    melding('m-aanmelden', 'Aanmelden is niet gelukt (' + e.message + ').', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
+    melding(M.aanmelden, 'Aanmelden is niet gelukt (' + e.message + ').', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
   }
 }
 
@@ -2764,7 +2808,7 @@ async function toegang() {
     return (await toegang.bezig).access;
   } catch (e) {
     if (e.opnieuwAanmelden) {
-      melding('m-aanmelden', 'De aanmelding bij Microsoft is verlopen.', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
+      melding(M.aanmelden, 'De aanmelding bij Microsoft is verlopen.', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
     }
     throw e;
   }
@@ -2809,7 +2853,7 @@ async function aanmeldingOpTijd() {
   stilMag = false;
   const over = AANMELD_GRENS - (Date.now() - auth.aangemeldOp);
   if (over < 4 * 3600 * 1000) {
-    melding('m-aanmelden', over > 0
+    melding(M.aanmelden, over > 0
       ? 'De aanmelding bij Microsoft verloopt over ' + duurTekst(over) + '. Vernieuw hem nu, dan werkt alles straks ook onderweg.'
       : 'De aanmelding bij Microsoft is verlopen.', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
   }
@@ -2885,11 +2929,11 @@ async function keuzesWissen(alleenPerAppMap) {
 const ALLE_SLEUTELS = ['auth', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap', 'formaatNagekeken'].concat(Object.keys(KEUZES));
 async function afmelden() {
   /* Niet tijdens een lopende synchronisatie: die zou de lijst daarna weer opslaan. */
-  if (sync.bezig) { sluitMelding('m-afmelden', 'Even geduld: de app is aan het synchroniseren. Probeer het zo opnieuw.'); return; }
+  if (sync.bezig) { sluitMelding(M.afmelden, 'Even geduld: de app is aan het synchroniseren. Probeer het zo opnieuw.'); return; }
   if (wachtrij.length) {
-    melding('m-afmelden', wachtrijVerlorenTekst('afmelden'), [
-      { tekst: 'Toch afmelden', actie: async () => { wachtrij = []; meldingWeg('m-afmelden'); await afmelden(); } },
-      { tekst: 'Annuleren', tweede: true, actie: () => meldingWeg('m-afmelden') }
+    melding(M.afmelden, wachtrijVerlorenTekst('afmelden'), [
+      { tekst: 'Toch afmelden', actie: async () => { wachtrij = []; meldingWeg(M.afmelden); await afmelden(); } },
+      { tekst: 'Annuleren', tweede: true, actie: () => meldingWeg(M.afmelden) }
     ]);
     return;
   }
@@ -2899,7 +2943,7 @@ async function afmelden() {
   await keuzesWissen(false);
   kopie = null; kopieen.clear(); wachtrij = []; sync.omzetten = null;
   bouwModel(); tekenAlles();
-  meldingWeg('m-aanmelden');
+  meldingWeg(M.aanmelden);
   await toonStatus();
 }
 
@@ -2943,9 +2987,9 @@ function toonUpdateBalk() {
   if (updateBarShown) return;
   if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) return;
   updateBarShown = true;
-  melding('m-versie', 'Nieuwe versie beschikbaar.', [{ tekst: 'Herladen', klasse: 'warn', actie: herlaadVoorUpdate }]);
+  melding(M.versie, 'Nieuwe versie beschikbaar.', [{ tekst: 'Herladen', klasse: 'warn', actie: herlaadVoorUpdate }]);
   /* Altijd bovenaan, boven andere meldingen. */
-  $('meldingen').prepend($('m-versie'));
+  $('meldingen').prepend($(M.versie));
 }
 
 function currentVersionStamp() {
@@ -3049,8 +3093,8 @@ async function herlaadVoorUpdate(e) {
   const ander = !!(e && e.anderVenster);
   /* Een open bewerkscherm met wijzigingen: niet stil weggooien. */
   if (bd.id && bdGewijzigd()) {
-    if (ander) melding('m-herladen', 'Nieuwe versie geladen in een ander venster. Sla je wijziging op (of gooi hem weg); daarna herladen.', [{ tekst: 'Herladen', klasse: 'warn', actie: herlaadVoorUpdate }]);
-    else sluitMelding('m-herladen', 'Sla eerst je wijziging op (of gooi hem weg); daarna herladen.');
+    if (ander) melding(M.herladen, 'Nieuwe versie geladen in een ander venster. Sla je wijziging op (of gooi hem weg); daarna herladen.', [{ tekst: 'Herladen', klasse: 'warn', actie: herlaadVoorUpdate }]);
+    else sluitMelding(M.herladen, 'Sla eerst je wijziging op (of gooi hem weg); daarna herladen.');
     return;
   }
   /* Andere vensters van deze app herladen mee.
@@ -3096,7 +3140,7 @@ async function appBijwerken(e) {
   while (!(await nieuwer()) && Date.now() < tot) await new Promise((r) => setTimeout(r, 500));
   if (await nieuwer()) { await herlaadVoorUpdate(); return; }
   herstel();
-  sluitMelding('m-bijwerken', 'Nog geen nieuwere versie gevonden. Probeer het straks opnieuw, met bereik.');
+  sluitMelding(M.bijwerken, 'Nog geen nieuwere versie gevonden. Probeer het straks opnieuw, met bereik.');
 }
 
 const SW_UPDATE_INTERVAL = 30 * 60 * 1000;
@@ -3261,12 +3305,12 @@ function bouwModel() {
   /* Een kopie op deze telefoon die niet te lezen is: zeggen, niet stil een lege lijst. */
   if (kopie && !gelezen.ok) kopie = Object.assign({}, kopie, { eTag: '' }); // de volgende sync haalt hem dan opnieuw op
   /* Nieuwer formaat: opnieuw ophalen helpt dan niet, de app moet bijgewerkt. */
-  if (kopie && !gelezen.ok && !$('m-kopie')) melding('m-kopie', ['De kopie op dit apparaat ' + (LEESREDEN[gelezen.reden] || 'is niet te lezen.') + (gelezen.reden === 'nieuwer-formaat' ? ' Werk de app bij.' : ' Hij wordt opnieuw opgehaald zodra er verbinding is.')]);
-  else if (gelezen.ok) meldingWeg('m-kopie');
+  if (kopie && !gelezen.ok && !$(M.kopie)) melding(M.kopie, ['De kopie op dit apparaat ' + (LEESREDEN[gelezen.reden] || 'is niet te lezen.') + (gelezen.reden === 'nieuwer-formaat' ? ' Werk de app bij.' : ' Hij wordt opnieuw opgehaald zodra er verbinding is.')]);
+  else if (gelezen.ok) meldingWeg(M.kopie);
   /* Review 1.3: een record dat niet klopt, is overgeslagen; zeggen (één keer zolang het zo is). */
   const kapotSleutel = gelezen.ok ? model.kapot.map((x) => x.deel + '/' + x.id).sort().join() : '';
-  if (gelezen.ok && model.kapot.length && !$('m-kapot') && kapotSleutel !== kapotGesloten) melding('m-kapot', [telTekst(model.kapot.length, 'regel', 'regels') + ' in ', { vet: BESTAND }, ' ' + (model.kapot.length === 1 ? 'klopt' : 'kloppen') + ' niet en ' + (model.kapot.length === 1 ? 'wordt' : 'worden') + ' overgeslagen (blijft wel in het bestand). Details in het logboek.'], [{ tekst: 'Sluiten', tweede: true, actie: () => { kapotGesloten = kapotSleutel; meldingWeg('m-kapot'); } }]);
-  else if (gelezen.ok && !model.kapot.length) { meldingWeg('m-kapot'); kapotGesloten = ''; }
+  if (gelezen.ok && model.kapot.length && !$(M.kapot) && kapotSleutel !== kapotGesloten) melding(M.kapot, [telTekst(model.kapot.length, 'regel', 'regels') + ' in ', { vet: BESTAND }, ' ' + (model.kapot.length === 1 ? 'klopt' : 'kloppen') + ' niet en ' + (model.kapot.length === 1 ? 'wordt' : 'worden') + ' overgeslagen (blijft wel in het bestand). Details in het logboek.'], [{ tekst: 'Sluiten', tweede: true, actie: () => { kapotGesloten = kapotSleutel; meldingWeg(M.kapot); } }]);
+  else if (gelezen.ok && !model.kapot.length) { meldingWeg(M.kapot); kapotGesloten = ''; }
   model.nu = tijdstipTekst(new Date());
   const klokGoed = gelezen.ok && !klokIsVerdacht(klokInfo(null, ''), model, new Date());
   const { alias } = pasAllesToe(model, wachtrij.filter((h) => !doelVan(h)));
@@ -3339,8 +3383,8 @@ async function bewaar(sleutelKv, waarde) {
     nietBewaard.add(sleutelKv);
   }
   if (nietBewaard.size) {
-    melding('m-opslag', 'Opslaan niet gelukt', [{ tekst: 'Opnieuw proberen', actie: () => bewaarOpnieuw() }]);
-  } else meldingWeg('m-opslag');
+    melding(M.opslag, 'Opslaan niet gelukt', [{ tekst: 'Opnieuw proberen', actie: () => bewaarOpnieuw() }]);
+  } else meldingWeg(M.opslag);
 }
 function bewaarOpnieuw() {
   for (const k of Array.from(nietBewaard)) {
@@ -3623,7 +3667,7 @@ async function bestandMaken(appMap, b) {
   if (k && k.fileId) {
     /* Hoofdknop: de lijst van deze telefoon wordt het nieuwe bestand; leeg beginnen
        alleen na een bevestiging (alleen bij doen.json; een elders verwijderde map: mapEldersWeg). */
-    melding(mid('m-weg', b), [{ vet: bestandsnaam(b) }, ' staat niet meer in de OneDrive-map ', { vet: appMap.naam }, '. Er is niets opgeslagen.'], [
+    melding(mid(M.weg, b), [{ vet: bestandsnaam(b) }, ' staat niet meer in de OneDrive-map ', { vet: appMap.naam }, '. Er is niets opgeslagen.'], [
       { tekst: 'Terugzetten vanaf dit apparaat', actie: () => bestandTerugVanTelefoon(appMap, b) }].concat(b ? [] : [
       { tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]));
     return false;
@@ -3641,7 +3685,7 @@ async function bestandMaken(appMap, b) {
 async function bestandTerugVanTelefoon(appMap, b) {
   b = b || '';
   const k = kopieVan(b);
-  const fout = (x) => melding(mid('m-weg', b), x, b ? [{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid('m-weg', b)) }] : [{ tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]);
+  const fout = (x) => melding(mid(M.weg, b), x, b ? [{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid(M.weg, b)) }] : [{ tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]);
   if (!k || !leesBestand(k.tekst).ok) { fout('De gegevens op dit apparaat zijn niet te lezen.'); return; }
   try {
     const res = await OPSLAG.maken(appMap, bestandsnaam(b), k.tekst);
@@ -3649,7 +3693,7 @@ async function bestandTerugVanTelefoon(appMap, b) {
     if (res.fout) { fout('Terugzetten niet gelukt (code ' + res.fout + ').'); return; }
     zetKopie(b, res.item ? Object.assign({}, k, { eTag: res.item.eTag, fileId: res.item.id }) : Object.assign({}, k, { fileId: '' }));
     await bewaarKopie(b);
-    meldingWeg(mid('m-weg', b));
+    meldingWeg(mid(M.weg, b));
     planSync(0);
   } catch (e) { fout('Terugzetten niet gelukt (' + e.message + ').'); }
 }
@@ -3693,16 +3737,16 @@ function leegBeginnenVraag() {
     /* Ook de wachtrij weg en meteen de lege lijst. */
     opJa: async () => {
       /* Niet midden in een sync (die zou de kopie daarna terugzetten): even wachten. */
-      if (sync.bezig) sluitMelding('m-leeg', 'Even wachten: synchroniseren is bezig…');
+      if (sync.bezig) sluitMelding(M.leeg, 'Even wachten: synchroniseren is bezig…');
       for (let i = 0; i < 100 && sync.bezig; i++) await new Promise((k) => setTimeout(k, 100));
-      meldingWeg('m-leeg');
-      if (sync.bezig) { sluitMelding('m-leeg', 'Synchroniseren is nog bezig; probeer het zo opnieuw.'); return; } // na 10 s
+      meldingWeg(M.leeg);
+      if (sync.bezig) { sluitMelding(M.leeg, 'Synchroniseren is nog bezig; probeer het zo opnieuw.'); return; } // na 10 s
       /* Alleen Map? (doen.json); de mappen en hun wachtende wijzigingen blijven. */
       mappenOnthouden = model ? new Map(model.mappen) : null;
       kopie = null; uitWachtrij((h) => !doelVan(h));
       await kvDel('kopie'); await bewaar('wachtrij', wachtrij);
       bouwModel(); tekenAlles();
-      meldingWeg('m-weg'); planSync(0);
+      meldingWeg(M.weg); planSync(0);
     } });
 }
 
@@ -3725,7 +3769,7 @@ function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
     const naamMap = (b) => (b ? ((model && model.mappen.get(b)) || mapRegels.get(b) || {}).naam || 'een map' : 'Map?');
     const naam = (h.record && h.record.naam) || 'Een item';
     if (r) r.verplaatsGemeld = true;
-    sluitMelding(mid('m-verplaats', h.id), r && r.reden === 'naam-bezet'
+    sluitMelding(mid(M.verplaats, h.id), r && r.reden === 'naam-bezet'
       ? [{ vet: naam }, ' niet verplaatst: in ' + naamMap(doelVan(h)) + ' bestond die naam al. Hij staat nog in ' + naamMap(bron) + '.']
       : [{ vet: naam }, ' niet verplaatst: ' + (doelVan(h) ? naamMap(doelVan(h)) + ' bestaat niet meer' : 'dat lukte niet') + '. Hij staat nog in ' + naamMap(bron) + '.']);
   }
@@ -3752,12 +3796,12 @@ function rondeSleutel(eTag) { return eTag + '|' + datumTekst(new Date()); }
 /* Onderdelen van de ronde. */
 function geenToegangMelden(appMap) {
   sync.geenToegang = true;
-  melding('m-toegang', ['Geen toegang tot de OneDrive-map ', { vet: appMap.naam }, '. De gegevens op dit apparaat blijven staan.'], [
-    { tekst: 'Opnieuw aanmelden', actie: (e) => { meldingWeg('m-toegang'); aanmelden(e); } }]);
+  melding(M.toegang, ['Geen toegang tot de OneDrive-map ', { vet: appMap.naam }, '. De gegevens op dit apparaat blijven staan.'], [
+    { tekst: 'Opnieuw aanmelden', actie: (e) => { meldingWeg(M.toegang); aanmelden(e); } }]);
   sync.fout = 'geen toegang tot de OneDrive-map';
 }
 function opnieuwAangemaaktMelden(b) {
-  const id = mid('m-opnieuw', b);
+  const id = mid(M.opnieuw, b);
   melding(id, [{ vet: bestandsnaam(b) }, ' is opnieuw aangemaakt op een ander apparaat. Klopt het niet, zet dan een backup terug.'], [
     { tekst: 'Backups', actie: () => { meldingWeg(id); toonScherm('instellingen'); backupsOpenen(); } },
     { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(id) }]);
@@ -3766,7 +3810,7 @@ function opnieuwAangemaaktMelden(b) {
    Niet opnieuw proberen tot er iets verandert (app openen, Nu synchroniseren, de gewone ronde). */
 function onleesbaarMelden(ronde, b) {
   const naam = bestandsnaam(b);
-  melding(mid('m-bestand', b), [{ vet: naam }, ' ' + (LEESREDEN[ronde.reden] || 'is niet te lezen.') + ' De app schrijft er niets in.'],
+  melding(mid(M.bestand, b), [{ vet: naam }, ' ' + (LEESREDEN[ronde.reden] || 'is niet te lezen.') + ' De app schrijft er niets in.'],
     ronde.reden === 'nieuwer-formaat' ? [{ tekst: 'App bijwerken', actie: appBijwerken }]
       : [{ tekst: 'Backups', actie: () => { toonScherm('instellingen'); backupsOpenen(); } }]);
   /* De precieze reden (bijvoorbeeld "item Kraan: datum is geen tekst") in het logboek, één keer per reden. */
@@ -3784,7 +3828,7 @@ async function naRondeOpslaan(verstuurd, bestanden) {
   for (const b of bestanden) await bewaarKopie(b);
   await bewaar('wachtrij', wachtrij);
   /* Een offline teruggezette backup is verstuurd: de melding weg. */
-  if (!wachtrij.some((h) => h.actie === 'vervang')) meldingWeg('m-terug-wacht');
+  if (!wachtrij.some((h) => h.actie === 'vervang')) meldingWeg(M.terugWacht);
 }
 /* Welke bestanden een ronde behandelt (ontwerp §4.3): doen.json, de gekozen map en elk bestand waarvoor nog
    iets in de wachtrij staat; eerst de bestanden met handelingen (in de volgorde van de wachtrij), dan de rest.
@@ -3924,9 +3968,9 @@ async function bestandWegDoen(appMap, b, verstuurd) {
   return { veranderd: true, zelfde: false };
 }
 function mapNietWegMelden(b, naam, bestandBlijft) {
-  melding(mid('m-nietweg', b), [{ vet: naam }, bestandBlijft ? ': het bestand is niet verwijderd: er staat een regel in die de app niet kan lezen. Wat te lezen was, staat in Map?.'
+  melding(mid(M.nietweg, b), [{ vet: naam }, bestandBlijft ? ': het bestand is niet verwijderd: er staat een regel in die de app niet kan lezen. Wat te lezen was, staat in Map?.'
     : ' kon niet worden verwijderd: er staat een regel in die de app niet kan lezen.'],
-    [{ tekst: 'Backups', actie: () => { meldingWeg(mid('m-nietweg', b)); toonScherm('instellingen'); backupsOpenen(); } }, { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid('m-nietweg', b)) }]);
+    [{ tekst: 'Backups', actie: () => { meldingWeg(mid(M.nietweg, b)); toonScherm('instellingen'); backupsOpenen(); } }, { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid(M.nietweg, b)) }]);
 }
 /* Alles van een map op deze telefoon weg: wachtrij, kopie, model; was hij gekozen, dan geen. */
 function mapHierWeg(b, verstuurd) {
@@ -3951,10 +3995,10 @@ function mapEldersWeg(b, wachtend) {
   if (!wachtend.length) {
     const was = gekozen === b;
     mapHierWeg(b, null);
-    if (was) { sluitMelding(mid('m-mapweg', b), [{ vet: naam }, ' is op een ander apparaat verwijderd.']); setTimeout(mapGewisseld, 0); }
+    if (was) { sluitMelding(mid(M.mapweg, b), [{ vet: naam }, ' is op een ander apparaat verwijderd.']); setTimeout(mapGewisseld, 0); }
     return { veranderd: true, zelfde: false };
   }
-  const id = mid('m-mapweg', b);
+  const id = mid(M.mapweg, b);
   melding(id, [{ vet: naam }, ' is op een ander apparaat verwijderd. ' + telTekst(wachtend.length, 'wijziging staat', 'wijzigingen staan') + ' nog op dit apparaat.'], [
     { tekst: 'Terugzetten met mijn wijzigingen', actie: () => { meldingWeg(id); mapTerugzetten(b, naam, regel); } },
     { tekst: 'Weggooien', tweede: true, actie: () => { meldingWeg(id); const was = gekozen === b; mapHierWeg(b, null); bewaar('wachtrij', wachtrij); bewaarKopie(b); bouwModel(); if (was) mapGewisseld(); else tekenAlles(); } }]);
@@ -3970,7 +4014,7 @@ async function mapTerugzetten(b, naam, regel) {
   try {
     const opgehaald = await bestandOphalen(appMap, b);
     if (opgehaald.weg) await bestandTerugVanTelefoon(appMap, b);
-  } catch (e) { sluitMelding(mid('m-mapweg', b), 'Terugzetten niet gelukt; probeer het zo opnieuw.'); return; }
+  } catch (e) { sluitMelding(mid(M.mapweg, b), 'Terugzetten niet gelukt; probeer het zo opnieuw.'); return; }
   const k = kopieVan(b), g = k && leesBestand(k.tekst);
   /* Een item waarvoor op dit apparaat nog een verplaatsing wacht (vertrek uit deze map), blijft in Map? staan: de
      verplaatsing haalt het straks uit de map, en anders was het nergens meer. */
@@ -4019,14 +4063,14 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     const opgehaald = await bestandOphalen(appMap, b);
     if (opgehaald.geenToegang) { geenToegangMelden(appMap); return { geenToegang: true }; }
     sync.geenToegang = false;
-    meldingWeg('m-toegang');
+    meldingWeg(M.toegang);
     if (opgehaald.weg && alleenOmzetten) return { veranderd: false, zelfde: true };
     if (opgehaald.weg) {
       /* Verdwenen: niet blijven proberen tot er iets verandert (melding staat er). */
       if (!(await bestandMaken(appMap, b))) return { fout: naam + ' staat niet meer in de OneDrive-map' };
       continue;
     }
-    meldingWeg(mid('m-weg', b));
+    meldingWeg(mid(M.weg, b));
     /* Het bestand is opnieuw aangemaakt (andere id): niet stil overnemen. */
     if (opgehaald.opnieuw) opnieuwAangemaaktMelden(b);
     const inBehandeling = voorDit();
@@ -4060,10 +4104,10 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     const onl = onleesbaarVan(b);
     if (!ronde.ok) { onl.eTag = opgehaald.item.eTag; onl.inhoud = remote; return { fout: onleesbaarMelden(ronde, b) }; }
     onl.eTag = ''; onl.inhoud = null;
-    meldingWeg(mid('m-bestand', b));
+    meldingWeg(mid(M.bestand, b));
     for (const x of Array.from(sync.leesFout)) if (x.indexOf(naam + ' ') === 0) sync.leesFout.delete(x);
-    if (ronde.klokVerdacht) sluitMelding('m-klok', 'De datum van dit apparaat lijkt niet te kloppen. Opruimen wacht tot hij klopt.');
-    else meldingWeg('m-klok');
+    if (ronde.klokVerdacht) sluitMelding(M.klok, 'De datum van dit apparaat lijkt niet te kloppen. Opruimen wacht tot hij klopt.');
+    else meldingWeg(M.klok);
     /* Verdacht (bv. na lang niet gebruiken): één keer hetzelfde bestand terugschrijven om de servertijd te
        meten, ook als er iets te schrijven is (veilig: zelfde inhoud); daarna opnieuw, dan meestal niet meer verdacht. */
     if (ronde.klokVerdacht && !sync.gepeild) {
@@ -4126,8 +4170,8 @@ function nieuwereWijzigingenMelden() {
   const n = wachtrij.length - verstuurbaar(wachtrij);
   if (n === sync.nieuwer) return; // niet elke ronde opnieuw opbouwen (en voorlezen)
   sync.nieuwer = n;
-  if (!n) { meldingWeg('m-nieuwer'); return; }
-  melding('m-nieuwer', telTekst(n, 'wijziging wacht', 'wijzigingen wachten') + ' op de nieuwste versie van de app.', [{ tekst: 'Werk de app bij', actie: appBijwerken }]);
+  if (!n) { meldingWeg(M.nieuwer); return; }
+  melding(M.nieuwer, telTekst(n, 'wijziging wacht', 'wijzigingen wachten') + ' op de nieuwste versie van de app.', [{ tekst: 'Werk de app bij', actie: appBijwerken }]);
 }
 
 /* De naam bij een handeling, voor een melding. */
@@ -4172,9 +4216,9 @@ function zwerversAfhandelen() {
     if (naar !== undefined) {
       wachtrij.push(Object.assign({}, z.h, { b: naar, hid: willekeurig(6) })); door = true;
       const c = naar && model && model.mappen.get(naar);
-      sluitMelding(mid('m-door', z.h.id), [{ vet: z.naam }, ' staat nu in ' + (naar ? (c ? c.naam : 'een andere map') : 'Map?') + '; je wijziging is daar doorgevoerd.']);
+      sluitMelding(mid(M.door, z.h.id), [{ vet: z.naam }, ' staat nu in ' + (naar ? (c ? c.naam : 'een andere map') : 'Map?') + '; je wijziging is daar doorgevoerd.']);
     } else if (!z.gezocht && navigator.onLine && model && model.mappen.size) { z.gezocht = true; zoeken = true; nog.push(z); }
-    else if (z.h.actie === 'zet') sluitMelding(mid('m-nergens', z.h.id), [{ vet: z.naam }, ' is intussen verwijderd; niet doorgevoerd: ' + z.h.veld + ' ' + waardeTekst(z.h.veld, z.h.nieuw) + '.']);
+    else if (z.h.actie === 'zet') sluitMelding(mid(M.nergens, z.h.id), [{ vet: z.naam }, ' is intussen verwijderd; niet doorgevoerd: ' + z.h.veld + ' ' + waardeTekst(z.h.veld, z.h.nieuw) + '.']);
   }
   sync.zwervers = nog;
   if (zoeken) for (const b of model.mappen.keys()) if (!sync.zoek.has(b)) { sync.zoek.add(b); sync.zwerverZoek.push(b); }
@@ -4185,16 +4229,16 @@ function meldResultaten(resultaten) {
   /* Een teruggezette map waarvan de naam bij het versturen bezet bleek: met een nummer erachter. */
   for (const r of resultaten) if (r.status === 'ok' && r.hernoemd && r.h && r.h.record) mapHernoemdMelden(r.h.id, r.h.record.naam, r.hernoemd);
   const later = resultaten.filter((r) => r.status === 'vervallen' && r.reden === 'later-gewijzigd').map((r) => naamVan(r.h));
-  if (later.length) sluitMelding('m-later', ['Niet doorgevoerd, want intussen later nog gewijzigd: ', { vet: Array.from(new Set(later)).join(', ') }, '.']);
+  if (later.length) sluitMelding(M.later, ['Niet doorgevoerd, want intussen later nog gewijzigd: ', { vet: Array.from(new Set(later)).join(', ') }, '.']);
   const vervallen = resultaten.filter((r) => r.status === 'vervallen' && r.reden !== 'later-gewijzigd' && !r.zwerft && !r.verplaatsGemeld && r.h.actie !== 'vertrek' && r.h.actie !== 'ontvang').map((r) => naamVan(r.h));
   if (vervallen.length) {
-    sluitMelding('m-vervallen', ['Niet doorgevoerd, want intussen verwijderd of de naam bestond al: ', { vet: Array.from(new Set(vervallen)).join(', ') }, '.']);
+    sluitMelding(M.vervallen, ['Niet doorgevoerd, want intussen verwijderd of de naam bestond al: ', { vet: Array.from(new Set(vervallen)).join(', ') }, '.']);
   }
   const botsing = resultaten.filter((r) => r.status === 'botsing');
   if (botsing.length) {
     /* Eén melding per botsing; ook in het logboek. */
     botsing.forEach((r, i) => {
-      const id = 'm-botsing' + (i ? '-' + i : '');
+      const id = M.botsing + (i ? '-' + i : '');
       logboek([naamVan(r.h) + ' was intussen ook gewijzigd; de andere versie was: ' + waardeTekst(r.h.veld, r.vorige) + '.']);
       melding(id, [{ vet: naamVan(r.h) }, ' was intussen ook gewijzigd. Jouw versie staat erin; de andere was: ' + waardeTekst(r.h.veld, r.vorige) + '.'], [
         { tekst: 'Andere terugzetten', actie: () => { meldingWeg(id); handelen([{ actie: 'zet', soort: r.h.soort, id: r.h.id, veld: r.h.veld, oud: r.h.nieuw, nieuw: r.vorige }]); } },
@@ -5008,12 +5052,12 @@ function logRegelWeg(soort, id) {
 /* Opslaan: alleen wat veranderde (logZet). Geeft false als er iets niet klopt (dan blijft het paneel open). */
 function logOpslaan(soort, id, st) {
   const x = verzameling(hm(), soort).get(id);
-  if (!x) { sluitMelding('m-fout', 'Deze regel is intussen verwijderd.', 'fout'); return true; }
+  if (!x) { sluitMelding(M.fout, 'Deze regel is intussen verwijderd.', 'fout'); return true; }
   const naam = schoonTekst(st.naam || ''), tijd = (st.datum || '') + 'T' + (st.tijd || '');
-  if (!naam) { sluitMelding('m-fout', 'Geef een naam.', 'fout'); return false; }
-  if (!TIJDSTIP.test(tijd)) { sluitMelding('m-fout', 'Geef een datum en een tijd.', 'fout'); return false; }
+  if (!naam) { sluitMelding(M.fout, 'Geef een naam.', 'fout'); return false; }
+  if (!TIJDSTIP.test(tijd)) { sluitMelding(M.fout, 'Geef een datum en een tijd.', 'fout'); return false; }
   /* Niet in de toekomst. */
-  if (tijd > tijdstipTekst(new Date())) { sluitMelding('m-fout', 'Een datum en tijd in de toekomst kan niet.', 'fout'); return false; }
+  if (tijd > tijdstipTekst(new Date())) { sluitMelding(M.fout, 'Een datum en tijd in de toekomst kan niet.', 'fout'); return false; }
   const h = { actie: 'logZet', soort, id };
   if (naam !== x.naam) h.naam = naam;
   if (tijd !== x.tijd) h.tijd = tijd;
@@ -5032,7 +5076,7 @@ function logOpnieuw(soort, id) {
   /* Een open item met dezelfde naam van de andere soort telt ook: anders voegt het stil samen. */
   const zelfde = acties.concat(notities).filter((y) => y.b === gekozen && normNaam(y.naam) === nn);
   const a = zelfde.find((y) => y.open) || zelfde[0];
-  if (a && a.open) { sluitMelding('m-opnieuw', [{ vet: a.naam }, ' staat al open.']); return; }
+  if (a && a.open) { sluitMelding(M.opnieuw, [{ vet: a.naam }, ' staat al open.']); return; }
   if (a && itemVan(a)) {
     const oud = itemVan(a).klaar || '';
     handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud, nieuw: '' }], a.b));
@@ -5072,7 +5116,7 @@ function telTekst(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
 /* Melding met Ongedaan maken, 6 s in beeld. terug: handelingen, of een functie
    (voor wat alleen op deze telefoon staat). Geeft de id. */
 function ongedaanMelding(tekst, terug, voorvoegsel) {
-  const id = (voorvoegsel || 'm-weg-') + willekeurig(6);
+  const id = (voorvoegsel || M.wegVoor) + willekeurig(6);
   melding(id, tekst, [{ tekst: 'Ongedaan maken', aftel: ONGEDAAN, actie: () => {
     meldingWeg(id);
     if (typeof terug === 'function') terug(); else handelen(terug);
@@ -5082,7 +5126,7 @@ function ongedaanMelding(tekst, terug, voorvoegsel) {
 }
 /* De enige meldingen die vanzelf weggaan (6 s, met een aftelbalkje): Ongedaan maken (ook na terugzetten), en bij de lokale backup de
    herinnering en "opgeslagen" (bewust). Alle andere blijven tot je ze wegtikt. */
-function meldingTijdelijk(id) { setTimeout(() => meldingWeg(id), ONGEDAAN); }
+function meldingTijdelijk(id) { const el = $(id), keer = el && el.dataset.keer; setTimeout(() => { const nu = $(id); if (nu && nu.dataset.keer === keer) meldingWeg(id); }, ONGEDAAN); }
 /* Focus bij het openen van een bewerkscherm: met muis/toetsenbord in het naamveld; op touch de kop, zodat er geen
    toetsenbord opspringt maar een schermlezer wel het bewerkscherm meldt. */
 function bewerkFocus(doel, naamId) {
@@ -5426,11 +5470,11 @@ function foutMelding(tekst, paneel) {
   if (p) {
     let plek = p.querySelector('.paneelmeldingen');
     if (!plek) { plek = document.createElement('div'); plek.className = 'paneelmeldingen'; const kn = p.querySelector('.bewerkknoppen'); (kn ? kn.parentNode : p.querySelector('.paneel') || p).insertBefore(plek, kn || null); }
-    melding('m-paneelfout', tekst, null, 'fout', plek);
+    melding(M.paneelfout, tekst, null, 'fout', plek);
   }
-  else { sluitMelding('m-fout', tekst, 'fout'); naarBoven(); }
+  else { sluitMelding(M.fout, tekst, 'fout'); naarBoven(); }
 }
-function foutWeg() { meldingWeg('m-fout'); }
+function foutWeg() { meldingWeg(M.fout); }
 /* De naam: '' als hij goed is, anders de fouttekst. Met # vooraan is het een tag;
    bestaat: of een ander record (van dezelfde soort) al zo heet. */
 function naamFout(naam, oud, bestaat, wat) {
@@ -5614,7 +5658,7 @@ function kiesMap(id) {
   const c = id ? model && model.mappen.get(id) : { naam: 'Map?' };
   if (!c) return;
   if (id !== gekozen) {
-    if (!kopieVan(id) && !navigator.onLine) { sluitMelding('m-map', [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
+    if (!kopieVan(id) && !navigator.onLine) { sluitMelding(M.map, [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
     mapStand.vorige = gekozen;
     gekozen = id;
     keuzeBewaren('gekozen');
@@ -5627,7 +5671,7 @@ function kiesMap(id) {
 }
 function mapNietBeschikbaar() {
   const c = huidigeMap();
-  sluitMelding('m-map', [{ vet: c ? c.naam : 'Deze map' }, ' is niet beschikbaar zonder verbinding.']);
+  sluitMelding(M.map, [{ vet: c ? c.naam : 'Deze map' }, ' is niet beschikbaar zonder verbinding.']);
   gekozen = mapStand.vorige && (kopieVan(mapStand.vorige) || !mapStand.vorige) ? mapStand.vorige : '';
   mapStand.vorige = '';
   keuzeBewaren('gekozen');
@@ -6090,7 +6134,7 @@ async function mapVerwijderen(id) {
   const c = model && model.mappen.get(id);
   if (!c) return;
   if (!(kopieVan(id) && modelVan(id))) {
-    if (!navigator.onLine || !(await kopieHalen(id))) { sluitMelding('m-map', [{ vet: c.naam }, ' is ' + (navigator.onLine ? 'nu' : 'zonder verbinding') + ' niet beschikbaar.']); return; }
+    if (!navigator.onLine || !(await kopieHalen(id))) { sluitMelding(M.map, [{ vet: c.naam }, ' is ' + (navigator.onLine ? 'nu' : 'zonder verbinding') + ' niet beschikbaar.']); return; }
   } else if (navigator.onLine) {
     /* Eerst vers ophalen: dan gaan ook wijzigingen van elders aan bestaande items mee en klopt het
        aantal in de vraag. */
@@ -6100,7 +6144,7 @@ async function mapVerwijderen(id) {
     if (!al) sync.zoek.delete(id);
     if (!(model && model.mappen.has(id) && modelVan(id))) return; // intussen elders verwijderd
   } else if (Date.now() - (kopieVan(id).tijd || 0) > 864e5) {
-    sluitMelding('m-map', [{ vet: c.naam }, ' kan zonder verbinding niet verwijderd worden.']); return;
+    sluitMelding(M.map, [{ vet: c.naam }, ' kan zonder verbinding niet verwijderd worden.']); return;
   }
   const m = modelVan(id);
   /* Een regel die de app niet kan lezen, kan niet mee naar Map?: dan niet verwijderen. */
@@ -6134,7 +6178,7 @@ function mapWegUitvoeren(id, c, mee) {
       (hernoemd ? ' (' + telTekst(hernoemd, 'naam', 'namen') + ' met [' + c.naam + '] erbij)' : '') + '.' : '.')], () => {
     /* Nog niets verstuurd (de wachttijd loopt nog): de handelingen gewoon weer uit de wachtrij. */
     const nog = wachtrij.filter((h) => h.groep === groep);
-    if (nog.length !== hs.length) { sluitMelding('m-fout', 'Te laat: het verwijderen is al doorgevoerd.', 'fout'); return; }
+    if (nog.length !== hs.length) { sluitMelding(M.fout, 'Te laat: het verwijderen is al doorgevoerd.', 'fout'); return; }
     uitWachtrij((h) => h.groep === groep);
     bewaar('wachtrij', wachtrij);
     if (wasGekozen) { gekozen = id; keuzeBewaren('gekozen'); }
@@ -6144,7 +6188,7 @@ function mapWegUitvoeren(id, c, mee) {
 }
 function mapOpslaan(id, st) {
   const c = model.mappen.get(id);
-  if (!c) { sluitMelding('m-fout', 'Deze map is intussen verwijderd.', 'fout'); return true; }
+  if (!c) { sluitMelding(M.fout, 'Deze map is intussen verwijderd.', 'fout'); return true; }
   const naam = schoonTekst(st.naam);
   if (!naam) { foutMelding('Geef een naam.', true); return false; }
   const nn = normNaam(naam);
@@ -7627,12 +7671,12 @@ async function mapVeldZetten(id) {
   if (id && !c) return;
   const open = bd.id;
   if (id && !(kopieVan(id) && modelVan(id))) {
-    if (!navigator.onLine) { sluitMelding('m-map', [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
+    if (!navigator.onLine) { sluitMelding(M.map, [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
     bd.laden = true; tekenPlekVelden();
     const ok = await kopieHalen(id);
     bd.laden = false;
     if (bd.id !== open) return; // intussen gesloten
-    if (!ok) { tekenPlekVelden(); sluitMelding('m-map', [{ vet: c.naam }, ' is nu niet beschikbaar.']); return; }
+    if (!ok) { tekenPlekVelden(); sluitMelding(M.map, [{ vet: c.naam }, ' is nu niet beschikbaar.']); return; }
   }
   bd.map = id; bd.lijst = ''; bd.nieuweLijst = null;
   /* Terug naar het eigen bestand: de eigen lijst weer. */
@@ -7938,10 +7982,10 @@ function actieBijwerken() {
   for (const [x, m] of modellen) if (x !== (o.b || '') && m.items.has(o.id)) {
     actieDicht();
     const c = model && model.mappen.get(x);
-    sluitMelding(mid('m-weg', o.id), [{ vet: o.naam }, ' staat nu in ' + (c ? c.naam : 'een andere map') + '.']);
+    sluitMelding(mid(M.weg, o.id), [{ vet: o.naam }, ' staat nu in ' + (c ? c.naam : 'een andere map') + '.']);
     return;
   }
-  if ((o.b || '') && model && model.items.has(o.id)) { actieDicht(); sluitMelding(mid('m-weg', o.id), [{ vet: o.naam }, ' staat nu in Map?.']); return; }
+  if ((o.b || '') && model && model.items.has(o.id)) { actieDicht(); sluitMelding(mid(M.weg, o.id), [{ vet: o.naam }, ' staat nu in Map?.']); return; }
   /* Intussen verwijderd: niet stil sluiten. */
   const link = linkVanInvoer(bd.link) || '';
   const record = { naam: schoonTekst(bd.naam) || o.naam };
@@ -7954,7 +7998,7 @@ function actieBijwerken() {
 }
 /* "… is intussen verwijderd" met Terugzetten (met wat je had ingevuld). */
 function weerTerugMelding(id, soort, record, b) {
-  const mid = 'm-weg-' + id;
+  const mid = M.wegVoor + id;
   melding(mid, [{ vet: record.naam }, ' is intussen verwijderd.'], [
     { tekst: 'Terugzetten', actie: () => { meldingWeg(mid); handelen(b === undefined ? [{ actie: 'terug', soort, id, record }] : metDoel([{ actie: 'terug', soort, id, record }], b)); } },
     { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid) }]);
@@ -8224,7 +8268,7 @@ function tekenLokaal() {
 }
 $('lokaalHerinner').addEventListener('click', () => keuzeLijst({ titel: 'Lokale backup: herinneren',
   secties: [{ opties: Object.keys(LOKAAL_HER_NAAM).map((k) => ({ id: k, naam: LOKAAL_HER_NAAM[k], actief: lokaal.herinner === k })) }],
-  kies: (id) => { lokaal.herinner = id; if (id === 'nooit') meldingWeg('m-lokaal'); keuzeBewaren('lokaal'); tekenLokaal(); } }));
+  kies: (id) => { lokaal.herinner = id; if (id === 'nooit') meldingWeg(M.lokaal); keuzeBewaren('lokaal'); tekenLokaal(); } }));
 $('lokaalBewaar').addEventListener('click', () => keuzeLijst({ titel: 'Lokale backup: bewaren',
   secties: [{ opties: LOKAAL_BEWAAR.map((k) => ({ id: String(k), naam: k === 1 ? '1 maand' : k + ' maanden', actief: lokaal.bewaar === k })) }],
   kies: (id) => { lokaal.bewaar = +id; keuzeBewaren('lokaal'); tekenLokaal(); } }));
@@ -8296,11 +8340,11 @@ function lokaalLezen(tekst) {
   return { bestanden: { [bestandsnaam('')]: String(tekst) }, ontbreken: [] };
 }
 async function lokaalMaken() {
-  meldingWeg('m-lokaal');
+  meldingWeg(M.lokaal);
   const v = await lokaalVerzamelen();
   /* Niets (bv. een onleesbare kopie): geen lege backup, die zou in een eigen map goede backups wegduwen. */
   const n = v.delen.reduce((t, d) => t + d.model.items.size, 0);
-  if (!n && !v.delen.some((d) => d.model.map)) { sluitMelding('m-lokaal-klaar', 'Er staat nog niets in: geen backup gemaakt.'); return; }
+  if (!n && !v.delen.some((d) => d.model.map)) { sluitMelding(M.lokaalKlaar, 'Er staat nog niets in: geen backup gemaakt.'); return; }
   const nu = new Date(), stam = lokaalStam(nu), json = lokaalJson(v, nu), csv = backupCsv(v.delen);
   let waar = '';
   const backupMap = lokaal.backupMapNaam ? lokaalMapH || (lokaalMapH = await kvGet('lokaalMap')) : null;
@@ -8326,9 +8370,9 @@ async function lokaalMaken() {
     lokaalDownload(stam + '.csv', csv, 'text/csv');
   }
   lokaal.laatst = Date.now(); keuzeBewaren('lokaal'); tekenLokaal();
-  const id = 'm-lokaal-klaar';
+  const id = M.lokaalKlaar;
   /* Offline en niet alles hier: oranje, en blijft staan (ook in het bestand vermeld). */
-  if (v.ontbreken.length) sluitMelding('m-lokaal-ontbreekt', [telTekst(v.ontbreken.length, 'map ontbreekt', 'mappen ontbreken') + ' in de backup (offline): ', { vet: v.ontbreken.join(', ') }]);
+  if (v.ontbreken.length) sluitMelding(M.lokaalOntbreekt, [telTekst(v.ontbreken.length, 'map ontbreekt', 'mappen ontbreken') + ' in de backup (offline): ', { vet: v.ontbreken.join(', ') }]);
   if (backupMap && !waar) sluitMelding(id, ['Geen toegang tot de backupmap ', { vet: lokaal.backupMapNaam }, ': de backup staat in Downloads.']);
   else { melding(id, waar ? ['Backup opgeslagen in ', { vet: waar }] : 'Backup opgeslagen in Downloads', [], 'info'); meldingTijdelijk(id); }
 }
@@ -8340,7 +8384,7 @@ $('lokaalBestand').addEventListener('change', async () => {
   const f = $('lokaalBestand').files && $('lokaalBestand').files[0];
   if (!f) return;
   let tekst = '';
-  try { tekst = await f.text(); } catch (e) { sluitMelding('m-terug', 'Dit bestand is niet te lezen.'); return; }
+  try { tekst = await f.text(); } catch (e) { sluitMelding(M.terug, 'Dit bestand is niet te lezen.'); return; }
   lokaalTerugVragen(f.name, f.lastModified, tekst);
 });
 /* Uit bestand terugzetten: alles of één bestand; daarna bevestigen. Online gaat elk bestand via terugzetten
@@ -8349,17 +8393,17 @@ $('lokaalBestand').addEventListener('change', async () => {
    Mappen die nu bestaan maar niet in de backup zitten, blijven zoals ze zijn. */
 function lokaalTerugVragen(naam, gewijzigd, tekst) {
   const l = lokaalLezen(tekst);
-  if (!l) { sluitMelding('m-terug', 'Dit bestand is geen leesbare backup.'); return; }
+  if (!l) { sluitMelding(M.terug, 'Dit bestand is geen leesbare backup.'); return; }
   const delen = [];
   for (const [n, t] of Object.entries(l.bestanden)) {
     const g = leesBestand(t);
-    if (!g.ok) { sluitMelding('m-terug', g.reden === 'nieuwer-formaat' ? 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.' : 'Dit bestand is geen leesbare backup.'); return; }
+    if (!g.ok) { sluitMelding(M.terug, g.reden === 'nieuwer-formaat' ? 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.' : 'Dit bestand is geen leesbare backup.'); return; }
     const b = n === bestandsnaam('') ? '' : n.slice(5, -5);
-    if (b ? !(g.model.map && g.model.map.id === b) : !!g.model.map) { sluitMelding('m-terug', 'Dit bestand is geen leesbare backup.'); return; }
+    if (b ? !(g.model.map && g.model.map.id === b) : !!g.model.map) { sluitMelding(M.terug, 'Dit bestand is geen leesbare backup.'); return; }
     const c = b && model && model.mappen.get(b);
     delen.push({ b, tekst: t, naam: b ? (c ? c.naam : g.model.map.naam || 'Map') : 'Mappenlijst en Map?', n: g.model.items.size, kleur: c ? kleurVan(c) : '' });
   }
-  if (!delen.length) { sluitMelding('m-terug', 'Dit bestand is geen leesbare backup.'); return; }
+  if (!delen.length) { sluitMelding(M.terug, 'Dit bestand is geen leesbare backup.'); return; }
   delen.sort((x, y) => (x.b ? 1 : 0) - (y.b ? 1 : 0) || SORTEER.compare(x.naam, y.naam));
   const m = LOKAAL_NAAM.exec(naam);
   const d = m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : new Date(gewijzigd || Date.now());
@@ -8402,16 +8446,16 @@ function lokaalTerugOffline(keus, label) {
     if (eerste !== -1 && eerste < i) { wachtrij.splice(i, 1); wachtrij.splice(eerste, 0, h); }
   }
   bewaar('wachtrij', wachtrij); bouwModel(); tekenAlles();
-  melding('m-terug-wacht', ['Backup van ', { vet: label }, ' staat klaar; bij de volgende verbinding gaat hij naar OneDrive.'], []);
+  melding(M.terugWacht, ['Backup van ', { vet: label }, ' staat klaar; bij de volgende verbinding gaat hij naar OneDrive.'], []);
 }
 /* Bij het starten: tijd voor een backup? Een oranje melding, 6 s (Downloaden of het kruisje). */
 function lokaalHerinneren() {
   const dagen = LOKAAL_HERINNER[lokaal.herinner];
   if (!dagen || !model || (!model.items.size && !model.mappen.size)) return;
   if (lokaal.laatst && Date.now() - lokaal.laatst < dagen * 864e5) return;
-  melding('m-lokaal', lokaal.laatst ? 'Lokale backup ' + lokaalGeleden(lokaal.laatst).toLowerCase() : 'Nog geen lokale backup',
+  melding(M.lokaal, lokaal.laatst ? 'Lokale backup ' + lokaalGeleden(lokaal.laatst).toLowerCase() : 'Nog geen lokale backup',
     [{ tekst: 'Downloaden', aftel: ONGEDAAN, kruis: true, actie: lokaalMaken }]);
-  meldingTijdelijk('m-lokaal');
+  meldingTijdelijk(M.lokaal);
 }
 
 /* Archief bijhouden: één lijst, Uit (0, in het bestand) en de aantallen 50, 100, 250, 500; geen schakelaar.
@@ -8636,7 +8680,7 @@ async function backupBekijken(b) {
 /* Na terugzetten (OneDrive-backup of lokaal bestand): met Ongedaan maken (de stand van vóór het terugzetten). */
 function teruggezetMelding(label, bestanden) {
   bestanden = bestanden || [''];
-  const id = 'm-terug';
+  const id = M.terug;
   /* Zoals elke Ongedaan maken: 6 s met een aftelbalkje en een vinkje (klaar). De uitkomst krijgt een eigen id, zodat
      de timer van deze melding hem niet weghaalt. */
   melding(id, ['Backup van ', { vet: label }, ' teruggezet.'], [{ tekst: 'Ongedaan maken', aftel: ONGEDAAN, actie: async (e) => {
@@ -8645,8 +8689,8 @@ function teruggezetMelding(label, bestanden) {
       let ok = true;
       /* Per bestand de eigen stand van vóór het terugzetten. */
       for (const b of bestanden) ok = (await terugzetten(new TextDecoder().decode(await bestandInhoudOpNaam(voorNaam(b))), false, b)) && ok;
-      if (ok) { meldingWeg(id); sluitMelding('m-terug-klaar', 'Terugzetten ongedaan gemaakt.', 'info'); } }
-    catch (e) { meldingWeg(id); sluitMelding('m-terug-klaar', 'Ongedaan maken niet gelukt (' + e.message + ').'); }
+      if (ok) { meldingWeg(id); sluitMelding(M.terugKlaar, 'Terugzetten ongedaan gemaakt.', 'info'); } }
+    catch (e) { meldingWeg(id); sluitMelding(M.terugKlaar, 'Ongedaan maken niet gelukt (' + e.message + ').'); }
   } }], 'info');
   meldingTijdelijk(id);
 }
@@ -8666,7 +8710,7 @@ function mapKopRecord(kop) {
 }
 async function terugzetten(tekst, voorBewaren, b) {
   b = b || '';
-  const fout = (t) => { sluitMelding('m-terug', t); return false; };
+  const fout = (t) => { sluitMelding(M.terug, t); return false; };
   const terug = leesBestand(tekst);
   if (!terug.ok) return fout('Deze backup is niet te lezen.');
   /* Een mapbestand alleen op zijn eigen plek: de kop moet bij die map horen. */
@@ -8728,7 +8772,7 @@ async function terugzetten(tekst, voorBewaren, b) {
     if (res.fout) return fout('Terugzetten niet gelukt (code ' + res.fout + ').');
     zetKopie(b, nieuweKopie(tekst, res.item));
     terugzetten.vorige.set(b, { tijd: Date.now(), eigen: eigenTeller });
-    meldingWeg(mid('m-bestand', b));
+    meldingWeg(mid(M.bestand, b));
     if (wachtrij.length) sync.opnieuw = true;
     await bewaarKopie(b);
     bouwModel();
@@ -8881,7 +8925,7 @@ window.addEventListener('unhandledrejection', (e) => foutLoggen(e.reason && e.re
     planSync(0);
     lokaalHerinneren();
   } catch (e) {
-    melding('m-start', 'De app kon zijn gegevens in de browser niet openen (' + (e.message || e) + ').', []);
+    melding(M.start, 'De app kon zijn gegevens in de browser niet openen (' + (e.message || e) + ').', []);
   }
 })();
 </script>

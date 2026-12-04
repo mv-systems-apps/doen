@@ -85,7 +85,7 @@ M = [
  ("dubbele id niet rechtgezet", "  if (dubbel.length) setTimeout(() => dubbelRechtzetten(dubbel), 0);", ""),
  ("verplaatsen: naam in doel niet aangevuld", "vrijeNaam(naam, doelM.items, o.id, herkomstVan(o.b || ''))", "naam"),
  ("verplaatsen: terug naar de eigen map zonder de eigen lijst", "  if (id === (bd.oud.b || '')) bd.lijst = bd.oud.lijst || '';", ""),
- ("verplaatsen offline zonder kopie toegestaan", "    if (!navigator.onLine) { sluitMelding('m-map'", "    if (false) { sluitMelding('m-map'"),
+ ("verplaatsen offline zonder kopie toegestaan", "    if (!navigator.onLine) { sluitMelding(M.map", "    if (false) { sluitMelding(M.map"),
  ("half jaar in de lijst als halfjaar", "const HERHAAL_KORT = { dag: 'dag', week: 'wk', maand: 'mnd', kwartaal: 'kw.', halfjaar: '½ jr', jaar: 'jr' };", "const HERHAAL_KORT = { dag: 'dag', week: 'wk', maand: 'mnd', kwartaal: 'kw.', jaar: 'jr' };"),
  ("geen knop ½ jr", "h === 'halfjaar' ? '½ jr' : ", ""),
  ("verwijderen: wacht niet op de Ongedaan-tijd", "  const i = rij.findIndex((h) => h && h.wacht > Date.now());", "  const i = -1;"),
@@ -121,13 +121,13 @@ M = [
  ("stap 12: terugzetten altijd doen.json", "    const gelukt = await terugzetten(new TextDecoder().decode(bytes), true, b.b || '');", "    const gelukt = await terugzetten(new TextDecoder().decode(bytes), true, '');"),
  ("stap 12: geen voor_terugzetten per bestand", "function voorNaam(b) { return b ? 'doen_' + b + '_voor_terugzetten.json' : VOOR_TERUGZETTEN; }", "function voorNaam(b) { return VOOR_TERUGZETTEN; }"),
  ("stap 12: lokale backup zonder ronde", "    await wachtOpRonde(20000);", ""),
- ("stap 12: ontbrekende map niet gemeld", "  if (v.ontbreken.length) sluitMelding('m-lokaal-ontbreekt',", "  if (false) sluitMelding('m-lokaal-ontbreekt',"),
+ ("stap 12: ontbrekende map niet gemeld", "  if (v.ontbreken.length) sluitMelding(M.lokaalOntbreekt,", "  if (false) sluitMelding(M.lokaalOntbreekt,"),
  ("stap 12: mappen uit de backup vervangen nieuwere", "      for (const [id, r] of nu) if (!terug.model.mappen.has(id)) { terug.model.mappen.set(id, r); erbij++; }", ""),
  ("stap 12: verwijderde map niet terug", "      setTimeout(() => handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record }]), 0);", ""),
  ("stap 12: offline vervang achteraan", "    if (eerste !== -1 && eerste < i) { wachtrij.splice(i, 1); wachtrij.splice(eerste, 0, h); }", ""),
  ("stap 12: vervang zonder voor-stand", "      if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))", "      if (false && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))"),
  ("stap 12: offline zonder oranje", "  if (o.oranje) k.querySelector('.bewerkknoppen .knop:last-child').classList.add('oranje');", ""),
- ("stap 12: melding blijft na versturen", "  if (!wachtrij.some((h) => h.actie === 'vervang')) meldingWeg('m-terug-wacht');", ""),
+ ("stap 12: melding blijft na versturen", "  if (!wachtrij.some((h) => h.actie === 'vervang')) meldingWeg(M.terugWacht);", ""),
  ("punt 2: verplaatsen zonder basis", "  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel, oorspronkelijk)));", "  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel)));"),
  ("punt 2: na niet in de wachtrij", "  for (const r of ronde.resultaten) if (r.na && r.na.length) for (const z of r.na) wachtrij.push(Object.assign({ hid: willekeurig(6), fv: FORMAAT }, z));", ""),
  ("punt 3: niet doorsturen", "      wachtrij.push(Object.assign({}, z.h, { b: naar, hid: willekeurig(6) })); door = true;", "      door = false;"),
@@ -453,9 +453,11 @@ M = [
     ('5zBK teken ook in blok Nieuw', "a.open && groep !== 'nieuw') naamMetTeken", 'a.open) naamMetTeken'),
     ('5zBK tik doet niets', '  naarNieuw(r.dataset.b !== undefined ? r.dataset.b : gekozen, r.dataset.id);\n', ''),
     ('5zBK blok niet open', "doen.filter = 'alles'; blokOpen('nieuw'); keuzeBewaren", "doen.filter = 'alles'; keuzeBewaren"),
+    ('5zBL timer kijkt niet naar het volgnummer', 'if (nu && nu.dataset.keer === keer) meldingWeg(id);', 'if (nu) meldingWeg(id);'),
+    ('5zBL geen nieuw volgnummer', '  el.dataset.keer = String(++meldingKeer);\n', ''),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

@@ -302,4 +302,18 @@ module.exports = async () => {
     controle('weer uit', !d.body.classList.contains('vlakloos') && d.body.classList.contains('randloos'));
   }
 
+  /* 5zBL. Een tijdelijke melding haalt na 6 s alleen zichzelf weg, niet een nieuwere met dezelfde naam (4 dec). */
+  if (deel('5zBL tijdelijke melding haalt een nieuwere met dezelfde naam niet weg')) {
+    const w = await start(onedrive('')); await rust(800); const d = w.document;
+    const zes = w.eval('ONGEDAAN');
+    w.eval("melding('m-lokaal', 'Backup opgeslagen.', [], 'info'); meldingTijdelijk('m-lokaal')");
+    await slaap(zes / 2);
+    w.eval("melding('m-lokaal', 'Backup mislukt.', [], 'fout')");
+    await slaap(zes / 2 + 400);
+    const el = d.getElementById('m-lokaal');
+    controle('na 6 s staat de nieuwere (fout)melding er nog', !!el && /mislukt/.test(el.textContent));
+    w.eval("meldingTijdelijk('m-lokaal')"); await slaap(zes + 400);
+    controle('een tijdelijke melding zelf gaat na 6 s wel weg', !d.getElementById('m-lokaal'));
+  }
+
 };

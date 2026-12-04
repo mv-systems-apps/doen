@@ -124,7 +124,7 @@ MUTATIES = [
   ("volgende week: pas de dag na de ingestelde", "const erbij = volgendeWeekVanaf && dag >= volgendeWeekVanaf ? 7 : 0;", "const erbij = volgendeWeekVanaf && dag > volgendeWeekVanaf ? 7 : 0;"),
   ("volgende week: geheugen kent de instelling niet", "if (zondagGeheugen.v === vandaag && zondagGeheugen.w === volgendeWeekVanaf) return", "if (zondagGeheugen.v === vandaag) return"),
   ("volgende week: ongeldige waarde telt", "volgendeWeekVanaf = Number.isInteger(n) && n >= 0 && n <= 7 ? n : 0;", "volgendeWeekVanaf = n;"),
-  ("reeks: maanden voluit", "e = dagVan(g.eind), M = MAANDEN;", "e = dagVan(g.eind), M = MAANDEN_LANG;"),
+  ("reeks: maanden voluit", "e = dagVan(g.eind), MND = MAANDEN;", "e = dagVan(g.eind), MND = MAANDEN_LANG;"),
   ("oud formaat toch gelezen", "  if (v < formaatGetal(OUDSTE_FORMAAT)) return { ok: false, reden: 'te-oud-formaat' };\n", ""),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
   ('rechtzetten: oud klaar op notitie blijft', "    if (r.soort === 'notitie' && r.klaar && r.klaar < NOTITIE_GEDAAN_VANAF) { delete r.klaar;", '    if (false) { delete r.klaar;'),
@@ -142,6 +142,8 @@ MUTATIES = [
   ('archief-id: gewone actie zonder id', "  if (!a.herhaal && (archiefRegelId || record.archief) && (record.archief || '') !== (archiefRegelId || '')) hs.push(", '  if (false) hs.push('),
   ('archief-id: terugtikken zoekt op naam', "  if (record.archief) return archief.has(record.archief) ? [{ actie: 'weg', soort: 'archief', id: record.archief }] : [];\n", ''),
   ('archief-id: blijft na terugtikken', "  if (record.archief) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'archief', oud: record.archief, nieuw: '' });\n", ''),
+  ('meldingen: dubbele waarde in M', "  bestand: 'm-bestand',", "  bestand: 'm-botsing',"),
+  ('meldingen: losse naam buiten M', 'melding(M.versie,', "melding('m-versie',"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
