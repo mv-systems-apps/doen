@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Z+QPZTOSKXPBMFfnSvXtDXjvZ3uUk4EKg5bACB/FcWU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-abtjd3fjF2vs7lmaTLg99QOQ4Vk4qGLOa3Vzcz0hU50='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -796,7 +796,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-094</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-095</div>
   </section>
 </main>
 
@@ -4981,6 +4981,20 @@ function archiefGrens(f, nu) {
 function archiefInFilter(g, grens, herhaal) {
   return (!grens || g.tijd.slice(0, 10) >= grens) && (!herhaal || !!g.herhaal);
 }
+/* De regel "Archief n" onderaan Lijsten: naast het tabblad een tweede ingang (4 dec, op verzoek gebleven); opent het tabblad. */
+function logRij(doel, soort) {
+  const verz = verzameling(hm(), soort);
+  /* Archief uit (0) en niets bewaard: geen regel. */
+  if (archiefBewaren(model) === 0 && !verz.size) return;
+  const k = document.createElement('div');
+  k.className = 'kaart naaraankopen';
+  k.innerHTML = '<button class="rij knoprij" type="button"><span class="label"></span><span class="waarde"></span>' + PIJL_IN + '</button>';
+  k.querySelector('.label').textContent = LOG[soort].titel;
+  /* Ook bij 0: een leeg vak lijkt op "nog niet bekend". */
+  k.querySelector('.waarde').textContent = String(verz.size);
+  k.querySelector('button').addEventListener('click', () => logOpenen(soort));
+  doel.appendChild(k);
+}
 /* Archief openen (4 dec: een tabblad). */
 function logOpenen() { toonScherm('archief'); }
 /* Het tabblad Archief tekenen: op Alles, Herhaal uit, zoeken leeg. */
@@ -7250,6 +7264,7 @@ function tekenDoen() {
     doenBlok(doel, 'gedaan', 'Gedaan', gedaan.map((a) => [a, 'af']), vandaag, { knop }).id = 'gedaan';
   }
   if (!blokken.length && !gedaan.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : zoekPrio ? 'Niets ' + PRIO_NAAM[zoekPrio] + 's' : 'Geen acties of notities'; doel.appendChild(p); }
+  if (!z) logRij(doel, 'archief');
 }
 /* De filterknoppen: icoon en aantal (te laat telt mee). */
 const DUBBELTIK_MS = 350;
