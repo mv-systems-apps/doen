@@ -1,0 +1,6 @@
+# Werkbestanden (mockups, schermafbeeldingen) horen niet in de repo; alleen de app-iconen.
+/*.png
+!/icon-192.png
+!/icon-512.png
+!/icon-maskable-192.png
+!/icon-maskable-512.png
