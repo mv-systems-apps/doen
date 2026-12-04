@@ -74,7 +74,7 @@ module.exports = async () => {
     w.__doen.doen.filter = 'alles'; d.getElementById('tab-doen').click(); await slaap(30);
     const volg = () => [...d.querySelectorAll('#doenLijst .actierij:not(.gedaan) .nm')].map((x) => x.firstChild.textContent).join();
     const k = () => d.getElementById('sorteren');
-    controle('sorteerknop rechts in de titelbalk, na de wolk (1 dec, avond), niet meer in de lijstkop; standaard A–Z, ook te laat op naam (2 dec)', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && k().previousElementSibling === d.getElementById('wolk') && !d.querySelector('#doenLijst #sorteren') && k().getAttribute('aria-label') === 'Per lijst, A–Z' && volg() === 'Appel,Bank,Kast,Mest,Zaag', volg());
+    controle('sorteerknop rechts in de titelbalk, na de wolk (en de archiefknop van de laptopstand, 4 dec), niet meer in de lijstkop; standaard A–Z, ook te laat op naam (2 dec)', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && k().previousElementSibling === d.getElementById('kopArchief') && d.getElementById('kopArchief').previousElementSibling === d.getElementById('wolk') && !d.querySelector('#doenLijst #sorteren') && k().getAttribute('aria-label') === 'Per lijst, A–Z' && volg() === 'Appel,Bank,Kast,Mest,Zaag', volg());
     await sorteerKies(w, d, 'datum');
     controle('Op datum (menu, 2 dec): zonder datum achteraan; het icoon wisselt (kalendertje los van de pijl); bewaard', volg() === 'Mest,Zaag,Bank,Kast,Appel' && !!k().querySelector('rect[x="1.5"][width="9"]') && k().getAttribute('aria-label') === 'Per lijst, op datum' && (await w.__doen.kvGet('sorteerDatum')) === '1', volg());
     (w.__doen.doen.filter = 'later', w.__doen.tekenDoen()); await slaap(20);
@@ -858,20 +858,18 @@ module.exports = async () => {
     const wann = (id) => d.querySelector('#doenLijst .actierij[data-id="' + id + '"] .wanneer');
     controle('te laat: datum en icoon warm rood; vandaag: icoon in de kleur van Nu, gewone tekst', wann('u0002').classList.contains('laat') && w.getComputedStyle(wann('u0002')).color === rgb('#B42318') && wann('u0002').querySelector('.wicoon svg').getAttribute('stroke') === '#B42318' && wann('u0001').querySelector('.wicoon svg').getAttribute('stroke') === '#C2410C' && !wann('u0001').classList.contains('laat'));
     const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok]')].map((b) => b.dataset.blok).join();
+    const sd = () => w.eval('sorteerDatum'), sd0 = sd();
     f('alles').click(); await slaap(10); f('alles').click(); await slaap(30);
-    controle('dubbeltik op het actieve filter: Eén lijst', w.eval('platLijst') && /^plat/.test(blokken()) && w.__doen.doen.filter === 'alles', blokken());
+    controle('dubbeltik op het actieve filter (4 dec): wisselt op datum / A–Z; de indeling en het filter blijven', sd() === !sd0 && !w.eval('platLijst') && w.__doen.doen.filter === 'alles', String(sd()));
     f('alles').click(); await slaap(10); f('alles').click(); await slaap(30);
-    controle('nog een dubbeltik: Per lijst', !w.eval('platLijst') && /lijst:l1111/.test(blokken()), blokken());
+    controle('nog een dubbeltik: terug', sd() === sd0);
     f('nu').click(); await slaap(10); f('nu').click(); await slaap(30);
-    controle('dubbeltik op een ander filter: alleen dat filter, de indeling blijft', w.__doen.doen.filter === 'nu' && !w.eval('platLijst'), blokken());
+    controle('dubbeltik op een ander filter: alleen dat filter, de sortering blijft', w.__doen.doen.filter === 'nu' && sd() === sd0);
     await slaap(450);
     f('nu').click(); await slaap(450); f('nu').click(); await slaap(30);
-    controle('twee tikken met een pauze: geen wissel', !w.eval('platLijst'));
+    controle('twee tikken met een pauze: geen wissel', sd() === sd0);
     f('nu').click(); await slaap(10); f('nu').click(); await slaap(30);
-    controle('en daarna snel: wel', w.eval('platLijst'));
-    w.eval("gekozen = ''; afgeleid(); tekenDoen()"); await slaap(450);
-    f('alles').click(); await slaap(10); f('alles').click(); await slaap(10); f('alles').click(); await slaap(10); f('alles').click(); await slaap(30);
-    controle('Zonder map: een dubbeltik doet niets', w.eval('platLijst'));
+    controle('en daarna snel: wel', sd() === !sd0);
     w.close();
   }
   if (deel('5zAV vegen: notitie naar Gedaan, Gedaan naar Archief, ook in het map- en lijstscherm (2 dec)')) {
@@ -1185,12 +1183,16 @@ module.exports = async () => {
     controle('nog eens: alles weer open, Gedaan blijft dicht (zoals de klapknop)', open('lijst:l1111') && open('lijst:l2222') && !open('gedaan'));
     await druk(() => d.querySelector('[data-blok="lijst:l2222"] .kopbalk'), 100);
     controle('kort tikken: alleen die ene kop', open('lijst:l1111') && !open('lijst:l2222'));
-    /* een filterknop lang indrukken: op datum <-> A–Z; het filter blijft */
-    { const voor = w.eval('sorteerDatum'), f = w.__doen.doen.filter;
+    /* een filterknop lang indrukken (4 dec): Per lijst <-> Eén lijst; het filter en de sortering blijven */
+    { const voor = w.eval('platLijst'), f = w.__doen.doen.filter, sd = w.eval('sorteerDatum');
       await druk(() => d.querySelector('#doenFilters button[data-f="nu"]') || d.querySelectorAll('#doenFilters button')[1], 600);
-      controle('filterknop lang indrukken: wisselt tussen op datum en A–Z, het filter blijft staan', w.eval('sorteerDatum') === !voor && w.__doen.doen.filter === f, w.eval('sorteerDatum') + ' ' + w.__doen.doen.filter);
+      controle('filterknop lang indrukken: wisselt tussen Per lijst en Eén lijst, het filter en de sortering blijven', w.eval('platLijst') === !voor && w.__doen.doen.filter === f && w.eval('sorteerDatum') === sd, w.eval('platLijst') + ' ' + w.__doen.doen.filter);
       await druk(() => d.querySelectorAll('#doenFilters button')[0], 600);
-      controle('nog eens: terug', w.eval('sorteerDatum') === voor); }
+      controle('nog eens: terug', w.eval('platLijst') === voor);
+      const g0 = w.__doen.gekozen; w.eval("gekozen = ''; afgeleid(); tekenDoen()"); await slaap(30);
+      await druk(() => d.querySelectorAll('#doenFilters button')[0], 600);
+      controle('Zonder map (geen lijsten): lang indrukken wisselt de indeling niet', w.eval('platLijst') === voor);
+      w.eval("gekozen = '" + g0 + "'; afgeleid(); tekenDoen()"); await slaap(30); }
     /* lijstscherm: Acties en Notities */
     w.eval("toonScherm('mappen'); mapOpenen('" + huis + "'); lijstOpenen('l1111')"); await slaap(50);
     const ms = () => [...d.querySelectorAll('#mapScherm button.kopbalk[aria-expanded]')].map((k) => k.getAttribute('aria-expanded')).join();

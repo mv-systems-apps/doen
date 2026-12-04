@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qblG65EmI0lW68WwFUSunKlbkuCdj+wMpUHNPuB91ns='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Z+QPZTOSKXPBMFfnSvXtDXjvZ3uUk4EKg5bACB/FcWU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -44,6 +44,9 @@
   #wolkTekst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #sorteren{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #sorteren[hidden]{display:none}
+  #kopArchief{display:none;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;align-items:center;justify-content:center;border-radius:var(--r)}
+  body.laptop #kopArchief{display:flex} /* alleen in de laptopstand: daar is geen tabbalk */
+  #kopArchief[aria-pressed="true"]{background:rgba(255,255,255,.22)} /* in het Archief: een tik gaat terug naar Lijsten */
   #sorteren[aria-expanded="true"]{background:rgba(255,255,255,.22)}
   #sorteerMenu{position:fixed;z-index:60;width:230px;background:#FFFFFF;border:2px solid var(--accent);border-radius:var(--r);box-shadow:0 6px 20px rgba(51,78,104,.25);overflow:hidden}
   #sorteerMenu[hidden]{display:none}
@@ -418,8 +421,8 @@
   .logrij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   .logrij .notitie>:not(.ntekst){display:none}
   /* Archief: de vijf filters klein rechts in de kop; de gekozen gevuld in zijn kleur. */
-  .wdkop .logfilters{margin-right:4px;display:flex;gap:4px} /* links, zoals de filters op Lijsten (4 dec) */
-  #archiefScherm .wdkop{padding-left:14px} /* geen terug-pijl: de filters op de rand van de inhoud, als op Lijsten */ /* 4 px: twee gevulde knoppen raken elkaar niet */
+  .wdkop .logfilters{margin-left:auto;margin-right:4px;display:flex;gap:4px} /* rechts in de kop; links het archiefdoosje */
+  #archiefScherm .wdkop .logicoon{width:44px;height:44px;display:flex;align-items:center;justify-content:center} /* 4 px: twee gevulde knoppen raken elkaar niet */
   .wdkop .logtijd{display:flex;gap:4px} /* Herhaal op dezelfde afstand erachter; het groen onderscheidt */
   /* Archief: het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
      op één regel; past hij niet naast de filters (34 px), dan alleen het symbool (de schermlezer hoort de naam). */
@@ -696,6 +699,10 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E6ECF2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path id="wolkTeken" d="M9.5 13.5l2 2 3.5-3.5"></path></svg>
     <span id="wolkTekst">—</span>
   </button>
+  <!-- Laptopstand (geen tabbalk): naar het Archief en terug naar Lijsten. -->
+  <button id="kopArchief" type="button" aria-label="Archief" aria-pressed="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E6ECF2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>
+  </button>
   <!-- De sorteerknop van Lijsten: rechts in de kop, altijd te bereiken, ook tijdens zoeken. -->
   <button id="sorteren" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="sorteerMenu" hidden></button>
 </header>
@@ -789,7 +796,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-093</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-094</div>
   </section>
 </main>
 
@@ -2581,6 +2588,13 @@ function laagPush(l) {
 let scrollDoorApp = 0;
 function naarBoven() { const m = $('midden'); if (m.scrollTop !== 0) { scrollDoorApp = Date.now(); m.scrollTop = 0; } }
 function laagOpen(sluit) { const l = { nr: 0, sluit }; laagPush(l); return l; }
+/* De onderste laag (4 dec): terug op Lijsten, met niets erboven, vraagt eerst "Doen sluiten?". Ja: deze laag weg en verder
+   terug (de app uit; in een browsertabblad de vorige pagina). Nee, het kruisje of nog eens terug: blijven. */
+let basisLaag = null;
+function basisLaagOpen() {
+  basisLaag = laagOpen(() => () => bevestigPaneel({ titel: 'Doen sluiten?', ja: 'Ja', nee: 'Nee', rood: false,
+    opJa: () => { laagDicht(basisLaag); basisLaag = null; history.back(); } }));
+}
 function laagDicht(l) { if (l) lagen.delete(l.nr); }
 
 /* ---------- deelschermen ---------- */
@@ -2703,6 +2717,7 @@ function tabWisselen(vorig, naam) {
   $('balk-mappen').hidden = naam !== 'mappen';
   $('balk-actie').hidden = true;
   $('balk-log').hidden = naam !== 'archief';
+  $('kopArchief').setAttribute('aria-pressed', String(naam === 'archief'));
   naarBoven();
   if (naam === 'doen') tekenDoen();
   if (naam === 'mappen') { mapStand.volgorde = false; tekenMappen(); }
@@ -2719,6 +2734,8 @@ $('wolk').addEventListener('click', () => toonScherm('instellingen'));
 /* De kop: op Lijsten naar Mappen (andere map kiezen); elders ("Doen") terug naar Lijsten, in de laatst gekozen map
    (zo werkt de kop ook als wissel in de laptopmodus). */
 $('kopMap').addEventListener('click', () => toonScherm($('scherm-doen').hidden ? 'doen' : 'mappen'));
+/* Laptopstand: het doosje naar het Archief; in het Archief terug naar Lijsten (zoals de kop heen en weer gaat). */
+$('kopArchief').addEventListener('click', () => toonScherm($('scherm-archief').hidden ? 'archief' : 'doen'));
 
 /* ---------- netwerk met tijdsgrens ---------- */
 /* De grens geldt ook voor het lezen van de inhoud, en groeit bij uploaden met de grootte: 10 s plus 1 s per 25 kB. */
@@ -4971,9 +4988,10 @@ function archiefTonen() {
   const soort = 'archief', c = LOG[soort];
   logStand.open = soort; logStand.max = PER; logStand.z = ''; logStand.filter = 'alles'; logStand.herhaal = false; logStand.dicht = new Set();
   const doel = $(c.doel);
-  /* Geen terug-pijl en geen doosje (het tabblad zegt waar je bent); de titel voor de schermlezer. */
+  /* Geen terug-pijl (een tabblad); links het archiefdoosje, rechts de filters; de titel voor de schermlezer. */
   doel.innerHTML = '<div class="wdkop"><h2></h2></div><div class="loglijst"></div>';
   const h2 = doel.querySelector('h2'); h2.className = 'logtitel vh'; h2.textContent = c.titel;
+  h2.insertAdjacentHTML('beforebegin', '<span class="kopicoon logicoon">' + ARCHIEF_IC + '</span>');
   /* De filters: klein rechts in de kop; openen op Alles, Herhaal uit. */
   const fw = document.createElement('div'); fw.className = 'logfilters';
   const tekenFilters = (focus) => {
@@ -5225,8 +5243,10 @@ function allesKlappenVanaf(kop) {
   const sluiten = koppen().some(kopOpen);
   for (let i = 0; i < 60; i++) { const k = koppen().find((x) => kopOpen(x) === sluiten); if (!k) break; k.click(); }
 }
-/* Lang indrukken op een filterknop van Lijsten: wisselen tussen op datum en A–Z (zoals in het sorteermenu). */
+/* Dubbeltik op het gekozen filter: wisselen tussen op datum en A–Z; lang indrukken op een filterknop: tussen Per lijst en
+   Eén lijst (4 dec omgedraaid), zoals in het sorteermenu. */
 function sorteringWisselen() { sorteerKiezen(sorteerDatum ? 'az' : 'datum'); }
+function indelingWisselen() { if (indelingKiesbaar()) sorteerKiezen(platLijst ? 'lijst' : 'plat'); }
 document.addEventListener('pointerdown', (e) => {
   clearTimeout(kopLang.timer); kopLang.kop = null;
   if (e.pointerType === 'mouse' || !e.isPrimary || !e.target.closest) return;
@@ -5239,7 +5259,7 @@ document.addEventListener('pointerdown', (e) => {
   Object.assign(kopLang, { kop, x: e.clientX, y: e.clientY, scroll: sc ? sc.scrollTop : 0 });
   kopLang.timer = setTimeout(() => {
     if (kopLang.kop !== kop || (sc && Math.abs(sc.scrollTop - kopLang.scroll) >= 4)) return;
-    kopLang.kop = null; tril(); if (filter) sorteringWisselen(); else allesKlappenVanaf(kop); kopLang.slik = true; // na het klappen: die klikken zelf gaan wel door
+    kopLang.kop = null; tril(); if (filter) indelingWisselen(); else allesKlappenVanaf(kop); kopLang.slik = true; // na het klappen: die klikken zelf gaan wel door
   }, 500);
 }, { passive: true, capture: true });
 document.addEventListener('pointermove', (e) => { if (kopLang.kop && (Math.abs(e.clientX - kopLang.x) > 10 || Math.abs(e.clientY - kopLang.y) > 10)) { clearTimeout(kopLang.timer); kopLang.kop = null; } }, { passive: true });
@@ -7253,11 +7273,11 @@ function tekenDoenFilters(open, vandaag, zoekend, actief, notTal) {
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('click', () => {
       if (zoekend) { doen.zoekIn = doen.zoekIn === k ? '' : k; tekenDoen(); return; }
-      /* Dubbeltik op het filter dat al actief was: wisselen tussen Per lijst en Eén lijst. Een tik op een
-         ander filter kiest alleen dat filter, ook als er snel een tweede tik op volgt. */
+      /* Dubbeltik op het filter dat al actief was: wisselen tussen op datum en A–Z (4 dec; was Per lijst/Eén lijst,
+         dat is nu lang indrukken). Een tik op een ander filter kiest alleen dat filter, ook bij een snelle tweede tik. */
       const t = performance.now();
       if (!aan) filterTik = { k: '', t: 0 };
-      else if (filterTik.k === k && t - filterTik.t < DUBBELTIK_MS) { filterTik = { k: '', t: 0 }; if (indelingKiesbaar()) sorteerKiezen(platLijst ? 'lijst' : 'plat'); return; }
+      else if (filterTik.k === k && t - filterTik.t < DUBBELTIK_MS) { filterTik = { k: '', t: 0 }; sorteringWisselen(); return; }
       else filterTik = { k, t };
       doen.filter = k;
       tekenDoen();
@@ -9055,6 +9075,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
     mapGewisseld();
     /* Altijd op Lijsten: geen map gekozen = Zonder map. */
     toonScherm('doen');
+    basisLaagOpen();
     opslagVastzetten();
     await terugVanMicrosoft();
     stilMag = true; // 5.1: alleen bij het starten

@@ -290,7 +290,7 @@ module.exports = async () => {
     controle('archiveren: de link gaat mee naar Archief', g.link === 'https://example.org/heg', JSON.stringify(g));
     w.eval("logOpenen('archief')"); await slaap(50);
     const h2 = d.querySelector('#archiefScherm h2.logtitel');
-    controle('Archief-scherm (tabblad, 4 dec): geen terug-pijl en geen doosje in de kop; de titel voor de schermlezer', !!h2 && h2.classList.contains('vh') && h2.textContent === 'Archief' && !d.querySelector('#archiefScherm .logicoon, #archiefScherm .terug'));
+    controle('Archief-scherm (tabblad, 4 dec): geen terug-pijl; links het doosje, dan de filters; de titel voor de schermlezer', !!h2 && h2.classList.contains('vh') && h2.textContent === 'Archief' && !d.querySelector('#archiefScherm .terug') && !!d.querySelector('#archiefScherm .wdkop > .logicoon svg') && d.querySelector('#archiefScherm .wdkop').lastElementChild.classList.contains('logfilters'));
     [...d.querySelectorAll('#archiefScherm .logrij')].find((x) => /Heg knippen/.test(x.textContent)).click(); await slaap(50);
     let k = d.getElementById('keuze');
     const info = k && k.querySelector('.archiefinfo');

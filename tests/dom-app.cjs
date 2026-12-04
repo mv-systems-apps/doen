@@ -347,4 +347,40 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zBS. Terug op Lijsten (4 dec): eerst "Doen sluiten?" (Ja/Nee); nog eens terug of Nee: blijven. Andere tabbladen: terug naar
+     Lijsten, zonder vraag. Laptopstand: het archiefdoosje in de titelbalk wisselt tussen Archief en Lijsten. */
+  if (deel('5zBS terug op Lijsten vraagt Doen sluiten; archiefknop in de laptopstand')) {
+    const w = await start(onedrive('actie;Bellen\n')); await rust(800); const d = w.document;
+    const vraag = () => { const k = d.getElementById('keuze'); return k && /Doen sluiten\?/.test(k.textContent) ? k : null; };
+    controle('bij het starten: Lijsten, geen vraag', !d.getElementById('scherm-doen').hidden && !vraag());
+    w.history.back(); await slaap(150);
+    const k = vraag();
+    controle('terug op Lijsten: de vraag Doen sluiten? met Nee en Ja (Ja niet rood)', !!k && [...k.querySelectorAll('.bewerkknoppen .knop')].map((b) => b.textContent).join() === 'Nee,Ja' && !k.querySelector('.knop.rood'));
+    w.history.back(); await slaap(150);
+    controle('nog eens terug terwijl de vraag openstaat: de vraag dicht, nog in de app op Lijsten', !vraag() && !d.getElementById('scherm-doen').hidden && !!w.eval('basisLaag'));
+    w.history.back(); await slaap(150);
+    vraag().querySelector('.knop.tweede').click(); await slaap(50);
+    controle('Nee: blijven, de vraag komt de volgende keer weer', !vraag() && !d.getElementById('scherm-doen').hidden);
+    d.getElementById('tab-mappen').click(); await slaap(30);
+    w.history.back(); await slaap(150);
+    controle('op Mappen: terug gaat naar Lijsten, zonder vraag', !d.getElementById('scherm-doen').hidden && !vraag());
+    d.getElementById('tab-archief').click(); await slaap(30);
+    w.history.back(); await slaap(150);
+    controle('in Archief: terug gaat naar Lijsten, zonder vraag', !d.getElementById('scherm-doen').hidden && !vraag());
+    w.history.back(); await slaap(150);
+    const kj = vraag(); kj.querySelector('.bewerkknoppen .knop:last-child').click(); await slaap(50);
+    controle('Ja: de onderste laag weg (de app gaat verder terug, dus uit)', !vraag() && w.eval('basisLaag') === null);
+    w.close();
+    const w2 = await start(onedrive('actie;Bellen\n')); await rust(800); const d2 = w2.document;
+    controle('telefoonstand: geen archiefknop in de titelbalk', w2.getComputedStyle(d2.getElementById('kopArchief')).display === 'none');
+    w2.eval('laptop = true; laptopToepassen()');
+    const ka = d2.getElementById('kopArchief');
+    controle('laptopstand: het archiefdoosje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Archief' && ka.getAttribute('aria-pressed') === 'false');
+    ka.click(); await slaap(40);
+    controle('tik: het Archief, de knop ingedrukt', !d2.getElementById('scherm-archief').hidden && ka.getAttribute('aria-pressed') === 'true');
+    ka.click(); await slaap(40);
+    controle('nog een tik: terug naar Lijsten', !d2.getElementById('scherm-doen').hidden && ka.getAttribute('aria-pressed') === 'false');
+    w2.close();
+  }
+
 };

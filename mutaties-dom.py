@@ -340,9 +340,9 @@ M = [
  ('mapscherm: geen sorteerknop', "  const mapScherm = !!cs.id && deel.el === $('mapScherm')", "  const mapScherm = !!cs.lijst && deel.el === $('mapScherm')"),
  ('mapscherm Lijst?: altijd A–Z', 'const rijen = actiesOpVolgorde(laat, act).concat(', 'const rijen = act.concat(laat).sort(naam).concat('),
  ('dubbeltik: ook op een ander filter', "      if (!aan) filterTik = { k: '', t: 0 };", "      if (false) filterTik = { k: '', t: 0 };"),
- ('dubbeltik: wisselt niet', "if (indelingKiesbaar()) sorteerKiezen(platLijst ? 'lijst' : 'plat'); return; }", 'return; }'),
+ ('dubbeltik: wisselt niet', "filterTik = { k: '', t: 0 }; sorteringWisselen(); return; }", "filterTik = { k: '', t: 0 }; return; }"),
  ('dubbeltik: geen tijdslimiet', 'filterTik.k === k && t - filterTik.t < DUBBELTIK_MS', 'filterTik.k === k'),
- ('dubbeltik: ook zonder map', "if (indelingKiesbaar()) sorteerKiezen(platLijst ? 'lijst' : 'plat');", "sorteerKiezen(platLijst ? 'lijst' : 'plat');"),
+ ('lang indrukken: indeling ook als die niet te kiezen is', "function indelingWisselen() { if (indelingKiesbaar()) sorteerKiezen", "function indelingWisselen() { if (true) sorteerKiezen"),
  ('te laat: oude tekstkleur', '.actierij .wanneer.laat{color:#B42318}', '.actierij .wanneer.laat{color:#A84A0A}'),
  ('te laat: icoon in de kleur van Nu', "const kl = groep === 'laat' ? LAAT_KLEUR : DOEN_KLEUR[band];", 'const kl = DOEN_KLEUR[band];'),
  ('vegen: notitie blijft altijd open', "klaar: r.klaar || '', open: !r.klaar, datum: '', herhaal: '', rec: r };", "klaar: r.klaar || '', open: true, datum: '', herhaal: '', rec: r };"),
@@ -434,12 +434,12 @@ M = [
     ('fouten: geen grens', '  if (foutenGelogd >= 5) return;\n', ''),
     ('zoekmenu: alle mappen niet bovenaan', "const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['hoog', 'Belangrijk'], ['laag', 'Onbelangrijk'], ['@', 'Map en lijst'], ['#', 'Tag']];", "const ZOEKMENU = [['hoog', 'Belangrijk'], ['laag', 'Onbelangrijk'], ['@', 'Map en lijst'], ['/', 'Zoeken in alle mappen'], ['#', 'Tag']];"),
     ('mappen: filter blijft bij kiezen', "else { doen.filter = 'alles'; kiesMap(r.dataset.id); }", 'else { kiesMap(r.dataset.id); }'),
-    ('kop lang: niets', '    kopLang.kop = null; tril(); if (filter) sorteringWisselen(); else allesKlappenVanaf(kop); kopLang.slik = true;', '    kopLang.kop = null; kopLang.slik = true;'),
+    ('kop lang: niets', '    kopLang.kop = null; tril(); if (filter) indelingWisselen(); else allesKlappenVanaf(kop); kopLang.slik = true;', '    kopLang.kop = null; kopLang.slik = true;'),
     ('kop lang: klik erna niet geslikt', 'if (kopLang.slik) { kopLang.slik = false; e.preventDefault(); e.stopPropagation(); }', 'if (false) { }'),
     ('kop lang: alleen sluiten', '  const sluiten = koppen().some(kopOpen);', '  const sluiten = true;'),
     ('tril: 10 ms', 'navigator.vibrate(25);', 'navigator.vibrate(10);'),
     ('kop lang: Lijsten generiek', "  if (lijsten && $('allesKlappen')) { $('allesKlappen').click(); return; }\n", ''),
-    ('filter lang: geen sortering', 'if (filter) sorteringWisselen(); else allesKlappenVanaf(kop);', 'allesKlappenVanaf(kop);'),
+    ('filter lang: geen indeling', 'if (filter) indelingWisselen(); else allesKlappenVanaf(kop);', 'allesKlappenVanaf(kop);'),
     ('Huidig: niet lang indrukbaar', "  const kop = filter || e.target.closest(KLAPKOP + ', .kopbalk, .naaraankopen > button');", '  const kop = filter || e.target.closest(KLAPKOP);'),
     ('lang indrukken ook in Instellingen', "if (!kop || kop.closest('#scherm-instellingen, #keuze') ||", 'if (!kop ||'),
     ('inzoomen: touchpad blijft geblokkeerd', 'if (e.ctrlKey && !inzoomen) e.preventDefault();', 'if (e.ctrlKey) e.preventDefault();'),
@@ -487,9 +487,14 @@ M = [
     ('Archief-tab: zoekbalk blijft', "  $('balk-log').hidden = naam !== 'archief';\n", ''),
     ('Archief-tab: blijft open na wisselen', "archiefTonen(); else if (logStand.open) logSluiten();", "archiefTonen(); else if (false) logSluiten();"),
     ('Archief-tab: logOpenen opent de tab niet', "function logOpenen() { toonScherm('archief'); }", "function logOpenen() { }"),
+    ('5zBS terug op Lijsten: geen vraag', "    basisLaagOpen();\n", ''),
+    ('5zBS Ja: laag blijft', "opJa: () => { laagDicht(basisLaag); basisLaag = null; history.back(); }", "opJa: () => { history.back(); }"),
+    ('5zBS Ja rood', "ja: 'Ja', nee: 'Nee', rood: false,", "ja: 'Ja', nee: 'Nee',"),
+    ('5zBS laptopknop: alleen heen', "toonScherm($('scherm-archief').hidden ? 'archief' : 'doen')", "toonScherm('archief')"),
+    ('5zBS laptopknop: niet ingedrukt', "  $('kopArchief').setAttribute('aria-pressed', String(naam === 'archief'));\n", ''),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

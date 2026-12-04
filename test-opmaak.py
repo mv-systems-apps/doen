@@ -357,14 +357,14 @@ async def main():
           toonScherm('mappen'); await w(); const m = meet('#mapLijst .maprij'); const kn = document.querySelector('#mapLijst .mapknop').getBoundingClientRect();
           mapOpenen('cv001'); await w(); const l = meet('#mapScherm .maprij'); mapSluiten(); toonScherm('doen'); return m.join('/') + '|' + l.join('/') + '|' + Math.round(kn.width); }''')
         check('Mappen: mapicoon op de plek van het lijsticoon, 12 px tot de naam; tikvlak 44 px', r.split('|')[0] == r.split('|')[1] and r.split('|')[0].endswith('/12') and r.endswith('|44'), r)
-        # Archief als tabblad (4 dec): geen pijl en geen symbool; de filters beginnen links, zoals op Lijsten; de titel voor de
-        # schermlezer; 12 px onder de knoppen.
-        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); toonScherm('doen'); await w(); const lijsten = Math.round(document.querySelector('#doenFilters button').getBoundingClientRect().left);
-          logOpenen('archief'); await w();
-          const k = document.querySelector('#archiefScherm .wdkop'), h = k.querySelector('h2'), f = k.querySelector('.logfilter').getBoundingClientRect();
-          const eerste = k.nextElementSibling.firstElementChild.getBoundingClientRect();
-          const uit = [Math.round(f.left) === lijsten, !k.querySelector('.terug, .logicoon'), h.classList.contains('vh') && h.textContent === 'Archief', Math.round(eerste.top - f.bottom)]; toonScherm('doen'); return uit.join(); }''')
-        check('Archief (tabblad): filters links zoals op Lijsten, geen pijl of symbool, titel voor de schermlezer; 12 px eronder', r == 'true,true,true,12', r)
+        # Archief als tabblad (4 dec): geen pijl; links het doosje (op de plek van het mapicoon in het mapscherm), de filters
+        # rechts tegen de rand van de inhoud; op één hoogte; de titel voor de schermlezer; 12 px onder de knoppen.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); logOpenen('archief'); await w();
+          const k = document.querySelector('#archiefScherm .wdkop'), h = k.querySelector('h2'), ic = k.querySelector('.logicoon svg').getBoundingClientRect(), fs = [...k.querySelectorAll('.logfilter')].map((x) => x.getBoundingClientRect()), f = fs[0], l = fs[fs.length - 1];
+          const kaart = k.nextElementSibling.firstElementChild.getBoundingClientRect(), mid = (b) => Math.round(b.top + b.height / 2);
+          const uit = [Math.abs(Math.round(ic.left) - Math.round(kaart.left)) <= 2, mid(ic) === mid(f), Math.abs(Math.round(l.right) - Math.round(kaart.right)) <= 8, !k.querySelector('.terug'), h.classList.contains('vh') && h.textContent === 'Archief', Math.round(kaart.top - f.bottom)]; toonScherm('doen'); return uit.join(); }''')
+        r3 = await pg.evaluate('''async () => { toonScherm('mappen'); mapOpenen(mapLijst()[0].id); await new Promise((x) => setTimeout(x, 80)); const ic = [...document.querySelectorAll('.wdkop')].find((x) => x.offsetParent).querySelector('.kopicoon svg').getBoundingClientRect(); mapSluiten(); toonScherm('doen'); return Math.round(ic.left); }''')
+        check('Archief (tabblad): doosje links op de rand van de inhoud, filters rechts tegen de rand, op één hoogte, geen pijl; titel voor de schermlezer; 12 px eronder', r == 'true,true,true,true,true,12', (r, r3))
         # Punaise en prioriteit (1 dec, avond; 2 dec): 20 px, onder elkaar (punaise boven), één alleen verticaal in het midden van de rij.
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Beide', lijst: 'lv001', vast: '1', prio: 'hoog' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv005', velden: { naam: 'Alleen prio', lijst: 'lv001', prio: 'laag' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 60));
