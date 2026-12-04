@@ -155,6 +155,57 @@ controle('testhaak window.__doen: bevroren, niet te overschrijven, en elke naam 
   return (getters.length >= 7 && functies.length >= 20 && !mist.length) || 'ontbreekt: ' + mist.join(', ') + ' (' + getters.length + ' getters, ' + functies.length + ' functies)';
 });
 
+/* ---------- Lijsten indelen: doenBlokken (puur; review 4 dec, punt 8) ---------- */
+function blokkenOmgeving() {
+  const Kk = kern();
+  const opPrio = (/^const opPrio = [^\n]*$/m.exec(scripts) || [''])[0];
+  if (!opPrio) throw new Error('opPrio niet gevonden');
+  const ctx = vm.createContext({ actieGroep: Kk.actieGroep, inDoenFilter: Kk.inDoenFilter, SORTEER: new Intl.Collator('nl', { sensitivity: 'base', numeric: true }), sorteerDatum: false, Map, Set });
+  vm.runInContext(opPrio + '\n' + functieBron('blokVolgorde') + '\n' + functieBron('doenBlokken') + '\n;this.__b = doenBlokken;', ctx);
+  return ctx.__b;
+}
+const VDG = '2026-11-21';
+const it = (id, x) => Object.assign({ id, naam: id, soort: '', open: true, vast: '', nieuw: false, b: 'm1', lijst: '', prio: '', datum: '', begin: '', eind: '', klaar: '', herhaal: '', rec: { op: '' }, notitie: '' }, x);
+const stBasis = (x) => Object.assign({ acties: [], notities: [], toonActies: true, toonNotities: true, z: '', past: () => true, prioPast: () => true, zoekPrio: '', actief: 'alles', gekozen: 'm1', platLijst: false, vertrekt: new Map(), vandaag: VDG, sorteerDatum: false, lijsten: [{ id: 'l1', naam: 'Tuin' }, { id: 'l2', naam: 'Leeg' }], volgVan: () => new Map() }, x);
+const blokSleutels = (r) => r.blokken.map((b) => b[0] + '=' + b[2].map((x) => x[0].id).join('+')).join(' ');
+controle('doenBlokken: Vastgezet bovenaan, Nieuw eronder (niet dubbel), dan Lijst? en de lijsten; een lege lijst blijft bij Alles', () => {
+  const B = blokkenOmgeving();
+  const r = B(stBasis({ acties: [it('a', { vast: '1', lijst: 'l1' }), it('n', { nieuw: true, vast: '1' }), it('b', { lijst: 'l1' }), it('c')] }));
+  return gelijk(blokSleutels(r), 'vast=a nieuw=n lijst:=c lijst:l1=b lijst:l2=');
+});
+controle('doenBlokken: in een filter verdwijnen lege lijsten en Nieuw; Vastgezet blijft (ook buiten het filter)', () => {
+  const B = blokkenOmgeving();
+  const r = B(stBasis({ actief: 'nu', acties: [it('a', { vast: '1' }), it('n', { nieuw: true }), it('b', { lijst: 'l1', datum: VDG, eind: VDG })] }));
+  return gelijk(blokSleutels(r), 'vast=a lijst:l1=b');
+});
+controle('doenBlokken: zoeken en Eén lijst: één blok zonder kop, vastgezet eerst, geen apart Vastgezet', () => {
+  const B = blokkenOmgeving();
+  const a = [it('z1', { naam: 'Zaag', lijst: 'l1' }), it('v', { naam: 'Vast', vast: '1' }), it('a1', { naam: 'Appel' })];
+  const zoek = B(stBasis({ z: 'a', acties: a })), plat = B(stBasis({ platLijst: true, acties: a }));
+  return gelijk(blokSleutels(zoek) + ' | ' + blokSleutels(plat), 'zoek=v+a1+z1 | plat=v+a1+z1');
+});
+controle('doenBlokken: A–Z of op datum; belangrijk boven, onbelangrijk onder; notities erna', () => {
+  const B = blokkenOmgeving();
+  const a = [it('b', { naam: 'Bel', datum: '2026-11-25', eind: '2026-11-25' }), it('a', { naam: 'Aap', datum: '2026-11-30', eind: '2026-11-30' }), it('h', { naam: 'Hoog', prio: 'hoog' }), it('l', { naam: 'Laag', prio: 'laag' })];
+  const n = [it('nt', { naam: 'Notitie', soort: 'notitie' })];
+  const az = B(stBasis({ gekozen: '', acties: a, notities: n })), dt = B(stBasis({ gekozen: '', acties: a, notities: n, sorteerDatum: true }));
+  return gelijk(blokSleutels(az) + ' | ' + blokSleutels(dt), 'zonder=h+a+b+l+nt | zonder=h+b+a+l+nt');
+});
+controle('doenBlokken: Nieuw nieuwste eerst; binnen dezelfde minuut de volgorde van toevoegen (volgVan)', () => {
+  const B = blokkenOmgeving();
+  const a = [it('n1', { nieuw: true, rec: { op: '2026-11-21T09:00' } }), it('n2', { nieuw: true, rec: { op: '2026-11-21T10:00' } }), it('n3', { nieuw: true, rec: { op: '2026-11-21T10:00' } })];
+  const r = B(stBasis({ acties: a, volgVan: () => new Map([['n2', 0], ['n3', 1]]) }));
+  return gelijk(r.blokken[0][0] + '=' + r.blokken[0][2].map((x) => x[0].id).join('+'), 'nieuw=n3+n2+n1');
+});
+controle('doenBlokken: Gedaan nieuwste eerst; gedane notities alleen bij Alles en Ooit; wat nog vertrekt staat nog open', () => {
+  const B = blokkenOmgeving();
+  const a = [it('g1', { open: false, klaar: '2026-11-20T10:00' }), it('g2', { open: false, klaar: '2026-11-21T08:00' }), it('w', { open: false, klaar: '2026-11-21T09:00' })];
+  const n = [it('gn', { soort: 'notitie', open: false, klaar: '2026-11-19T10:00' })];
+  const vertrekt = new Map([['w', {}]]);
+  const alles = B(stBasis({ gekozen: '', acties: a, notities: n, vertrekt })), nu = B(stBasis({ gekozen: '', actief: 'nu', acties: a, notities: n, vertrekt }));
+  return gelijk(alles.gedaan.map((x) => x.id).join('+') + ' ' + alles.open.map((x) => x.id).join('+') + ' | ' + nu.gedaan.map((x) => x.id).join('+'), 'g2+g1+gn w | ');
+});
+
 /* ---------- service worker ---------- */
 const swPad = path.join(path.dirname(APP), 'sw-doen.js');
 controle('service worker: eigen cachenaam en doen.html in de verplichte lijst', () => {

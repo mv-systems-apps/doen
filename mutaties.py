@@ -157,6 +157,11 @@ MUTATIES = [
   ('verwerkt: één dag onbegrensd', ' if (l.h.length > VERWERKT_MAX) l.h = l.h.slice(-VERWERKT_MAX); }', ' }'),
   ('sync: veld niet gedeclareerd', '  nieuwer: 0, persistGevraagd: false\n};', '  nieuwer: 0\n};'),
   ('sync: veld alleen geschreven', '    meldingWeg(M.toegang);\n    if (opgehaald.weg', '    sync.geenToegang = false; meldingWeg(M.toegang);\n    if (opgehaald.weg'),
+  ('doenBlokken: Nieuw boven Vastgezet', "  if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);\n  if (nieuwRijen.length) {", "  if (nieuwRijen.length) {"),
+  ('doenBlokken: lege lijst ook in een filter', "if (erin.length || (!z && !zoekPrio && (!actief || actief === 'alles')))", "if (true)"),
+  ('doenBlokken: Eén lijst zonder vastgezet eerst', "const rijen = vastRijen.concat(volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest));", "const rijen = volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest);"),
+  ('doenBlokken: sortering vast op A–Z', "  const volgorde = (l) => blokVolgorde(l, vandaag, actief, sorteerDatum);", "  const volgorde = (l) => blokVolgorde(l, vandaag, actief, false);"),
+  ('doenBlokken: volgVan genegeerd', "      if (gelijk.length) volg = volgVan(gelijk);", ""),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

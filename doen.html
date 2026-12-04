@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jXam4W99HRbj3epldJ6XtlEYVTGB1TLtZCcxMMafNPo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zKVMoUtY19ssjK7U402aUdNf0mqL/B/8RECAl9nYlpU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -809,7 +809,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0A2</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0A3</div>
   </section>
 </main>
 
@@ -6649,7 +6649,7 @@ function rijVoor(x, vandaag, groep, metLijst) {
    zegt genoeg); belangrijk bovenaan, onbelangrijk onderaan; notities erna (op naam, ook zo). */
 /* Belangrijk bovenaan, onbelangrijk onderaan; binnen elke groep de volgorde zoals hij was. */
 const opPrio = (l) => l.filter((a) => a.prio === 'hoog').concat(l.filter((a) => a.prio !== 'hoog' && a.prio !== 'laag'), l.filter((a) => a.prio === 'laag'));
-function blokVolgorde(lijst, vandaag, actief) {
+function blokVolgorde(lijst, vandaag, actief, opDatumSort = sorteerDatum) {
   const opDatum = (x, y) => { const ex = x.eind || '9', ey = y.eind || '9', bx = x.begin || '9', by = y.begin || '9';
     return ex < ey ? -1 : ex > ey ? 1 : bx < by ? -1 : bx > by ? 1 : SORTEER.compare(x.naam, y.naam); };
   const act = lijst.filter((x) => x.soort !== 'notitie'), not = lijst.filter((x) => x.soort === 'notitie');
@@ -6657,7 +6657,7 @@ function blokVolgorde(lijst, vandaag, actief) {
   const isLaat = (a) => actieGroep(a.datum, vandaag) === 'laat';
   /* De sorteerknop: A–Z of op datum (te laat vanzelf eerst), in elk filter; dan op prioriteit. */
   const opNaam = (x, y) => SORTEER.compare(x.naam, y.naam);
-  const acties = opPrio(act.slice().sort(sorteerDatum ? opDatum : opNaam));
+  const acties = opPrio(act.slice().sort(opDatumSort ? opDatum : opNaam));
   return acties.map((a) => [a, isLaat(a) ? 'laat' : groep]).concat(opPrio(not).map((n) => [n, 'n']));
 }
 /* De lijsten van een map in de vaste volgorde: favorieten op hun nummer, dan de andere op naam. */
@@ -7192,6 +7192,77 @@ function zoekRij(r, m, b, q, o) {
   }
   return rij;
 }
+/* Lijsten indelen (review 4 dec, punt 8): welke items in welk blok staan en in welke volgorde, zonder iets te tekenen of
+   globale toestand te lezen; alles komt binnen in st. Geeft de open items (voor de filtertellers), de zichtbare
+   notities, Gedaan en de blokken [sleutel, titel, rijen, opties]. tekenDoen tekent ze; de kerntests testen dit los. */
+function doenBlokken(st) {
+  const { acties, notities, toonActies, toonNotities, z, past, prioPast, zoekPrio, actief, gekozen, platLijst, vertrekt, vandaag, sorteerDatum, lijsten, volgVan } = st;
+  const volgorde = (l) => blokVolgorde(l, vandaag, actief, sorteerDatum);
+  const zichtA = !toonActies ? [] : acties.filter((a) => prioPast(a.prio) && (!z || past(a.naam, a.notitie)));
+  const alleN = !toonNotities ? [] : notities.filter((n) => prioPast(n.prio) && (!z || past(n.naam, n.notitie)));
+  const zichtN = alleN.filter((n) => n.open || vertrekt.has(n.id)); // gedane notities staan onder Gedaan
+  const open = zichtA.filter((a) => a.open || vertrekt.has(a.id));
+  /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
+  /* Nieuw: alleen bij Alles, in een eigen blok; niet bij Ooit (daar staat alleen wat bewust geen datum heeft). */
+  const inF = (a) => !actief || (actief === 'ooit' && a.nieuw ? false : inDoenFilter(a.datum, actief, vandaag, a.herhaal));
+  const nieuwRijen = !z && (!actief || actief === 'alles') ? open.filter((a) => a.nieuw && (!gekozen || a.b === gekozen)) : [];
+  const inNieuw = new Set(nieuwRijen.map((a) => a.id));
+  const openF = open.filter(inF);
+  /* Gedaan houdt zijn datum: in een filter alleen de gedane die daarbij horen. */
+  /* Een gedane kopie van een herhalende telt ook bij Herhalend. */
+  const inFAf = (a) => !actief || inDoenFilter(a.datum, actief, vandaag, a.herhaal || (a.van ? 'van' : ''));
+  /* Notities (geen datum) bij Alles en bij Ooit (eerder alleen Alles). */
+  const notInF = !actief || actief === 'alles' || actief === 'ooit';
+  const gedaan = zichtA.concat(notInF ? alleN : []).filter((a) => !a.open && !vertrekt.has(a.id) && inFAf(a)).sort((x, y) => (x.klaar < y.klaar ? 1 : x.klaar > y.klaar ? -1 : 0));
+  const notF = notInF ? zichtN : [];
+  const blokken = [];
+  /* Vastgezet: in elk filter bovenaan (ook wat buiten het filter valt), en dan niet nog eens eronder. Zoeken binnen
+     een filter: ook hiervan alleen wat in dat filter hoort. Notities: alleen bij Alles. */
+  const vast = (z && actief ? openF : open).filter((a) => a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => n.vast));
+  const vastRijen = volgorde(vast).map(([x, g]) => [x, g === 'laat' ? 'laat' : 'vast']);
+  /* Eén lijst: zoals tijdens zoeken één blok zonder koppen, vastgezet eerst, de lijst achter de datum. */
+  const plat = !z && !!gekozen && platLijst;
+  /* Vastgezet bovenaan, Nieuw er direct onder (4 dec). */
+  if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);
+  if (nieuwRijen.length) {
+    /* Nieuwste eerst; op telt in minuten, binnen dezelfde minuut beslist de volgorde van toevoegen.
+       Alleen bij zo'n gelijke minuut één ronde over de items, en alleen van de map(pen) waar dat speelt. */
+    let volg = new Map();
+    if (nieuwRijen.length > 1) {
+      const per = new Map(); // op -> aantal
+      for (const x of nieuwRijen) per.set(x.rec.op || '', (per.get(x.rec.op || '') || 0) + 1);
+      const gelijk = nieuwRijen.filter((x) => per.get(x.rec.op || '') > 1);
+      if (gelijk.length) volg = volgVan(gelijk);
+    }
+    const vgl = (x, y) => ((y.rec.op || '') < (x.rec.op || '') ? -1 : (y.rec.op || '') > (x.rec.op || '') ? 1 : (volg.get(y.id) || 0) - (volg.get(x.id) || 0));
+    blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort(vgl).map((x) => [x, 'nieuw']), { inbox: true, metLijst: true }]);
+  }
+  const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => !n.vast));
+  /* Zoeken: geen lijstkoppen; alles in één blok, vastgezet eerst, dan volgens de sorteerknop; in elke
+     regel de lijst achter de datum. Gedaan blijft eronder. */
+  if (z || plat) { const rijen = vastRijen.concat(volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest)); if (rijen.length) blokken.push([z ? 'zoek' : 'plat', '', rijen, { metLijst: true }]); }
+  else if (gekozen) {
+    /* Eén keer verdelen over de lijsten (niet per lijst opnieuw door alles). */
+    const perLijst = new Map();
+    for (const x of rest) if (x.b === gekozen) { const k = x.lijst || ''; if (!perLijst.has(k)) perLijst.set(k, []); perLijst.get(k).push(x); }
+    const zonderLijst = perLijst.get('') || [];
+    /* Lijst? alleen als er iets in staat (er is geen actieve lijst meer die hem leeg nodig had). */
+    if (zonderLijst.length) blokken.push(['lijst:', 'Lijst?', volgorde(zonderLijst), { lijstId: '' }]);
+    for (const l of lijsten) {
+      const erin = perLijst.get(l.id) || [];
+      /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */
+      if (erin.length || (!z && !zoekPrio && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, volgorde(erin), { lijstId: l.id }]);
+    }
+  /* Zonder map gekozen: de items van doen.json, zonder kop (de kop van de app zegt het al). */
+  } else if (rest.length) blokken.push(['zonder', '', volgorde(rest)]);
+  return { open, zichtN, gedaan, blokken };
+}
+/* De volgorde van toevoegen bij Nieuw binnen dezelfde minuut: de plek in het bestand van de map. */
+function nieuwVolgorde(gelijk) {
+  const volg = new Map(), ids = new Set(gelijk.map((x) => x.id)); let i = 0;
+  for (const b of new Set(gelijk.map((x) => x.b))) { const m = modelVan(b); if (m) for (const id of m.items.keys()) if (ids.has(id)) volg.set(id, i++); }
+  return volg;
+}
 function tekenDoen() {
   /* Met een deelscherm open (editor, Archief) niet: dat tekent bij sluiten. */
   if (!model || $('scherm-doen').hidden || deel.el) return;
@@ -7231,70 +7302,12 @@ function tekenDoen() {
   const past = zoeker($('doenTekst').value);
   /* Alleen belangrijk of onbelangrijk (het zoekmenu): ook de tellers van de filters volgen. */
   /* Acties / Notities tonen (sorteermenu). */
-  const zichtA = !toonActies ? [] : acties.filter((a) => prioPast(a.prio) && (!z || past(a.naam, a.notitie)));
-  const alleN = !toonNotities ? [] : notities.filter((n) => prioPast(n.prio) && (!z || past(n.naam, n.notitie)));
-  const zichtN = alleN.filter((n) => n.open || doen.vertrekt.has(n.id)); // gedane notities staan onder Gedaan
-  const open = zichtA.filter((a) => a.open || doen.vertrekt.has(a.id));
-  /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
-  const actief = z ? doen.zoekIn : doen.filter;
-  tekenDoenFilters(open, vandaag, !!z, actief, zichtN.length);
-  /* Nieuw: alleen bij Alles, in een eigen blok; niet bij Ooit (daar staat alleen wat bewust geen datum heeft). */
-  const inF = (a) => !actief || (actief === 'ooit' && a.nieuw ? false : inDoenFilter(a.datum, actief, vandaag, a.herhaal));
-  const nieuwRijen = !z && (!actief || actief === 'alles') ? open.filter((a) => a.nieuw && (!gekozen || a.b === gekozen)) : [];
-  const inNieuw = new Set(nieuwRijen.map((a) => a.id));
-  const openF = open.filter(inF);
-  /* Gedaan houdt zijn datum: in een filter alleen de gedane die daarbij horen. */
-  /* Een gedane kopie van een herhalende telt ook bij Herhalend. */
-  const inFAf = (a) => !actief || inDoenFilter(a.datum, actief, vandaag, a.herhaal || (a.van ? 'van' : ''));
-  /* Notities (geen datum) bij Alles en bij Ooit (eerder alleen Alles). */
-  const notInF = !actief || actief === 'alles' || actief === 'ooit';
-  const gedaan = zichtA.concat(notInF ? alleN : []).filter((a) => !a.open && !doen.vertrekt.has(a.id) && inFAf(a)).sort((x, y) => (x.klaar < y.klaar ? 1 : x.klaar > y.klaar ? -1 : 0));
-  const notF = notInF ? zichtN : [];
-  const hier = hm();
+  /* Wat in welk blok staat: doenBlokken (puur, in de kerntests getest); hier alleen tekenen. */
+  const { open, zichtN, gedaan, blokken } = doenBlokken({ acties, notities, toonActies, toonNotities, z, past, prioPast, zoekPrio,
+    actief: z ? doen.zoekIn : doen.filter, gekozen, platLijst, vertrekt: doen.vertrekt, vandaag, sorteerDatum,
+    lijsten: gekozen ? lijstVolgorde(hm()) : [], volgVan: nieuwVolgorde });
+  tekenDoenFilters(open, vandaag, !!z, z ? doen.zoekIn : doen.filter, zichtN.length);
   const sleutels = [];
-  const blokken = [];
-  /* Vastgezet: in elk filter bovenaan (ook wat buiten het filter valt), en dan niet nog eens eronder. Zoeken binnen
-     een filter: ook hiervan alleen wat in dat filter hoort. Notities: alleen bij Alles. */
-  const vast = (z && actief ? openF : open).filter((a) => a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => n.vast));
-  const vastRijen = blokVolgorde(vast, vandaag, actief).map(([x, g]) => [x, g === 'laat' ? 'laat' : 'vast']);
-  /* Eén lijst: zoals tijdens zoeken één blok zonder koppen, vastgezet eerst, de lijst achter de datum. */
-  const plat = !z && !!gekozen && platLijst;
-  /* Vastgezet bovenaan, Nieuw er direct onder (4 dec). */
-  if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);
-  if (nieuwRijen.length) {
-    /* Nieuwste eerst; op telt in minuten, binnen dezelfde minuut beslist de volgorde van toevoegen.
-       Alleen bij zo'n gelijke minuut één ronde over de items, en alleen van de map(pen) waar dat speelt. */
-    const volg = new Map();
-    if (nieuwRijen.length > 1) {
-      const per = new Map(); // op -> aantal
-      for (const x of nieuwRijen) per.set(x.rec.op || '', (per.get(x.rec.op || '') || 0) + 1);
-      const gelijk = nieuwRijen.filter((x) => per.get(x.rec.op || '') > 1);
-      if (gelijk.length) {
-        const ids = new Set(gelijk.map((x) => x.id)); let i = 0;
-        for (const b of new Set(gelijk.map((x) => x.b))) { const m = modelVan(b); if (m) for (const id of m.items.keys()) if (ids.has(id)) volg.set(id, i++); }
-      }
-    }
-    const vgl = (x, y) => ((y.rec.op || '') < (x.rec.op || '') ? -1 : (y.rec.op || '') > (x.rec.op || '') ? 1 : (volg.get(y.id) || 0) - (volg.get(x.id) || 0));
-    blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort(vgl).map((x) => [x, 'nieuw']), { inbox: true, metLijst: true }]);
-  }
-  const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => !n.vast));
-  /* Zoeken: geen lijstkoppen; alles in één blok, vastgezet eerst, dan volgens de sorteerknop; in elke
-     regel de lijst achter de datum. Gedaan blijft eronder. */
-  if (z || plat) { const rijen = vastRijen.concat(blokVolgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest, vandaag, actief)); if (rijen.length) blokken.push([z ? 'zoek' : 'plat', '', rijen, { metLijst: true }]); }
-  else if (gekozen) {
-    /* Eén keer verdelen over de lijsten (niet per lijst opnieuw door alles). */
-    const perLijst = new Map();
-    for (const x of rest) if (x.b === gekozen) { const k = x.lijst || ''; if (!perLijst.has(k)) perLijst.set(k, []); perLijst.get(k).push(x); }
-    const zonderLijst = perLijst.get('') || [];
-    /* Lijst? alleen als er iets in staat (er is geen actieve lijst meer die hem leeg nodig had). */
-    if (zonderLijst.length) blokken.push(['lijst:', 'Lijst?', blokVolgorde(zonderLijst, vandaag, actief), { lijstId: '' }]);
-    for (const l of lijstVolgorde(hier)) {
-      const erin = perLijst.get(l.id) || [];
-      /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */
-      if (erin.length || (!z && !zoekPrio && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, blokVolgorde(erin, vandaag, actief), { lijstId: l.id }]);
-    }
-  /* Zonder map gekozen: de items van doen.json, zonder kop (de kop van de app zegt het al). */
-  } else if (rest.length) blokken.push(['zonder', '', blokVolgorde(rest, vandaag, actief)]);
   for (const b of blokken) if (b[1]) sleutels.push(b[0]);
   if (gedaan.length) sleutels.push('gedaan');
   /* Alles klappen op de eerste kop (niet tijdens zoeken: dan staat alles open). */
