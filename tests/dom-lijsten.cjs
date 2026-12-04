@@ -318,9 +318,9 @@ module.exports = async () => {
     wW.eval("handelen([{ actie: 'zet', soort: 'item', id: acties.find((a) => a.naam === 'Ramen lappen').id, veld: 'datum', oud: '" + nu + "', nieuw: '" + wW.eval("verschuif('" + nu + "', 3, 'week')") + "' }])"); await slaap(60);
     controle('past niet (gemeten): "wkN" (1 dec: zonder spatie)', /^wk\d+$/.test(wanneer()), wanneer());
     controle('datumveld, weektreden (1 dec): voluit, dan w en 27, dan zonder jaar, dan (over twee maanden) alleen de dagen, dan het woord',
-      wW.eval("weekTreden('2027-W35', \"wk35 '27\").join('|')") === "wk35 30 aug–5 sep '27|w35 30 aug–5 sep 27|w35 30 aug–5 sep|30 aug–5 sep|wk35|w35"
-      && wW.eval("weekTreden('2026-W51', 'wk51').join('|')") === 'wk51 14–20 dec|w51 14–20 dec|wk51|w51' && wW.eval("weekTreden('2026-W50', 'wk\u2192').join('|')") === 'wk\u2192 7–13 dec|w\u2192 7–13 dec|wk\u2192|w\u2192',
-      wW.eval("weekTreden('2027-W35', \"wk35 '27\").join('|')") + ' / ' + wW.eval("weekTreden('2026-W51', 'wk51').join('|')"));
+      wW.eval("weekTreden('2027-W35', '2026-12-04').join('|')") === "wk35 30 aug–5 sep '27|w35 30 aug–5 sep 27|w35 30 aug–5 sep|30 aug–5 sep|wk35|w35"
+      && wW.eval("weekTreden('2026-W51', '2026-12-04').join('|')") === 'wk51 14–20 dec|w51 14–20 dec|wk51|w51' && wW.eval("weekTreden('2026-W50', '2026-12-04').join('|')") === 'wk\u2192 7–13 dec|w\u2192 7–13 dec|wk\u2192|w\u2192',
+      wW.eval("weekTreden('2027-W35', '2026-12-04').join('|')") + ' / ' + wW.eval("weekTreden('2026-W51', '2026-12-04').join('|')"));
     controle('datumveld, dag in een ander jaar: \'27, dan 27, dan zonder jaar', wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')") === "ma 30 sep '30|ma 30 sep 30|ma 30 sep", wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')"));
     void volgende;
     wW.close();
