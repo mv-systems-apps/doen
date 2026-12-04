@@ -764,6 +764,12 @@ async def main():
         r = await pg.evaluate('''() => { toonScherm('instellingen'); const v = document.getElementById('archiefBewaren'), c = () => getComputedStyle(v);
           const u = [c().backgroundColor, c().borderTopColor]; randloos = true; laptopToepassen(); u.push(c().backgroundColor, c().borderTopColor); randloos = false; laptopToepassen(); toonScherm('doen'); return u.join('|'); }''')
         check('Instellingen: Velden zonder rand geeft de velden een licht grijs vlak', r == 'rgb(255, 255, 255)|rgb(199, 208, 218)|rgb(243, 245, 248)|rgba(0, 0, 0, 0)', r)
+        # Velden zonder rand (4 dec): grijze velden op wit, ook in het bewerkscherm en de pop-ups (zoals Instellingen).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => getComputedStyle(e).backgroundColor; randloos = true; laptopToepassen();
+          const id = acties.find((a) => !a.klaar).id; actieOpenen(id); await w(); const u = [bg(document.getElementById('actieScherm')), bg(document.getElementById('actieNaam')), bg(document.body)];
+          document.getElementById('actieDicht').click(); await w(); u.push(bg(document.body)); const m = mapLijst()[0]; mapBewerken(m.id); await w();
+          u.push(bg(document.querySelector('#keuze .paneel')), bg(document.getElementById('mapNaam'))); sluitKeuze(); randloos = false; laptopToepassen(); await w(); return u.join('|'); }''')
+        check('Velden zonder rand: bewerkscherm en pop-ups wit met grijze velden; lijsten blijven grijs', r == 'rgb(255, 255, 255)|rgb(243, 245, 248)|rgb(255, 255, 255)|rgb(243, 245, 248)|rgb(255, 255, 255)|rgb(243, 245, 248)', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

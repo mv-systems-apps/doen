@@ -550,7 +550,11 @@
   body.filterloos .doenkeuze:not([aria-checked="true"]){background:transparent !important} /* Instellingen, Standaardfilter: als de filters */
   body.vlakloos :is(.segment,.dagen) button:not([aria-checked="true"]),body.vlakloos :is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   /* Weergave "Velden zonder rand": alleen waar het veld op grijs staat (bewerkscherm, pop-ups); op wit (Instellingen) blijft de rand. */
-  body.randloos :is(#actieScherm,#keuze .paneel){--veldrand:transparent} /* pop-ups zijn grijs (4 dec), zoals het bewerkscherm */
+  /* Velden zonder rand (4 dec): overal grijze velden op wit, zoals in Instellingen. Het bewerkscherm en de pop-ups worden
+     dan wit (anders licht grijs met witte velden); de lijsten blijven witte kaarten op grijs. */
+  body.randloos :is(#actieScherm,#keuze .paneel){--veldrand:transparent}
+  body.randloos:has(#actieScherm:not([hidden])),body.randloos #actieScherm,body.randloos #actieScherm .wdkop,body.randloos #balk-actie,body.randloos #keuze .paneel{background-color:#FFFFFF}
+  body.randloos :is(#actieScherm,#keuze .paneel) :is(textarea,input,.kiesveld,.mveld,.blader):not(.invoerbalk *){background-color:var(--achter)}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
   /* scrollbar-gutter: dezelfde ruimte rechts als de inhoud, zodat een paneel precies boven de inhoud staat. */
@@ -782,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-065</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-066</div>
   </section>
 </main>
 
