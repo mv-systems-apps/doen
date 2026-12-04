@@ -834,5 +834,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 13v. **4 dec (versie 1352952-084):** de wisselknop in het bewerkscherm toont wat het item is, gevuld (actie: rondje met wit vinkje, notitie: blaadje); een tik zet om.
 13w. **4 dec (versie 1352952-085):** Opnieuw (uit Archief terug op de lijst) krijgt een lijst met een plus in plaats van de terug-pijl, in Archief bewerken en bij het vegen.
 13x. **4 dec (versie 1352952-086):** alle iconen in de kop van het bewerkscherm (ook wisselknop en notitieknoppen) en in het leesvenster (ook Nieuw) 24 px; filters (20) en titelbalk ongewijzigd.
+13y. **4 dec (versie 1352952-087), review punt 2, opnieuw proberen:** in een ronde per bestand telt alleen "intussen gewijzigd" (412) voor het maximum van 4; opnieuw aanmaken en de twee klokmetingen gebeuren elk hooguit één keer, met 8 als harde grens. De meetvlag van de verdachte klok gaat terug na een ronde die niet verdacht is, die van het klokverschil zodra de handelingen met een ruwe tijd verwerkt zijn. Eerst: een meting en drie botsingen gaven al "werd steeds tegelijk gewijzigd", en een venster dat dagen openstond mat maar één keer.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

@@ -691,4 +691,44 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zBQ. Opnieuw proberen (review 4 dec): een klokmeting gebruikt geen poging van de botsingen; de meetvlaggen gaan terug. */
+  if (deel('5zBQ opnieuw proberen: botsingen apart geteld, meetvlaggen terug')) {
+    const od = onedrive('actie;Schilder bellen\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    // Pas nu klopt de klok niet meer (servertijd 90 dagen terug): de volgende ronde meet eerst.
+    od.serverNu = new Date(Date.now() - 90 * 864e5).toISOString();
+    od.zet('doen.json', od.bestanden['doen.json'].tekst);
+    const fouten = () => [...d.querySelectorAll('#meldingen .melding')].map((m) => m.textContent).join(' | ') + ' ' + String(w.eval('sync.fout'));
+    od.botsAantal = 4; const puts0 = od.puts; // de klokmeting en dan drie keer een echte botsing
+    w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }])");
+    await rust(2500);
+    controle('verdachte klok + 3 botsingen: toch opgeslagen, geen "steeds tegelijk gewijzigd"', /Kaas/.test(R(od.bestanden['doen.json'].tekst)) && !/steeds tegelijk/.test(fouten()), fouten() + ' botsAantal=' + od.botsAantal);
+    controle('klok verdacht: één meting en drie botsingen, de vijfde keer geschreven', od.puts - puts0 === 5, 'puts=' + (od.puts - puts0));
+    controle('klokverschil gemeten en de handelingen verwerkt: meetvlag terug (nieuwe handelingen zonder meting worden weer gemeten)', w.eval('sync.scheefGepeild') === false, String(w.eval('sync.scheefGepeild')));
+    w.close();
+    // Vijf botsingen achter elkaar: wel de melding (het maximum blijft 4).
+    const od2 = onedrive('actie;Melk\n');
+    const w2 = await start(od2); await rust(1500);
+    od2.botsAantal = 50; const p2 = od2.puts;
+    w2.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa03', velden: { naam: 'Eieren' } }])"); await rust(2500);
+    controle('steeds botsingen: na vier botsingen (plus de ene klokmeting) de fout, geen valse "Bijgewerkt"', od2.puts - p2 === 5 && /steeds tegelijk/.test([...w2.document.querySelectorAll('#meldingen .melding')].map((m) => m.textContent).join(' ') + ' ' + String(w2.eval('sync.fout'))) && !/Eieren/.test(R(od2.bestanden['doen.json'].tekst)), String(w2.eval('sync.fout')) + ' puts=' + (od2.puts - p2) + ' ' + [...w2.document.querySelectorAll('#meldingen .melding')].map((m) => m.textContent).join('|'));
+    w2.close();
+    // Verdachte klok bij het starten (gemeten), daarna klopt hij weer: de vlag gaat terug.
+    const od3 = onedrive('actie;Kaas\n');
+    od3.serverNu = new Date(Date.now() - 90 * 864e5).toISOString(); od3.zet('doen.json', od3.bestanden['doen.json'].tekst);
+    const w3 = await start(od3); await rust(1500);
+    const voor = w3.eval('sync.gepeild');
+    od3.serverNu = null; od3.zet('doen.json', od3.bestanden['doen.json'].tekst);
+    w3.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa04', velden: { naam: 'Brood' } }])"); await rust(2500);
+    od3.zet('doen.json', od3.bestanden['doen.json'].tekst); w3.eval('planSync(0)'); await rust(1500); // een volgende ronde (bestand elders bijgewerkt): het gemeten verschil is nu klein
+    controle('verdachte klok gemeten; klok weer goed: meetvlag terug (een volgende keer verdacht wordt weer gemeten)', voor === true && /Brood/.test(R(od3.bestanden['doen.json'].tekst)) && w3.eval('sync.gepeild') === false, voor + ' ' + w3.eval('sync.gepeild'));
+    w3.close();
+    // Nog geen bestand (nieuw apparaat) en na aanmaken meteen weer weg: één keer aanmaken per ronde, dan de melding (niet vier keer).
+    const od4 = onedrive(null); od4.verdwijntNaMaken = 10;
+    const w4 = await start(od4); await rust(1500);
+    const gemaakt = od4.verzoeken.filter((v) => /^PUT .*approot:\/doen\.json/.test(v)).length;
+    controle('bestand verdwijnt steeds: één keer aangemaakt in de eerste ronde', gemaakt === 1, 'aangemaakt ' + gemaakt + ' keer');
+    w4.close();
+  }
+
 };

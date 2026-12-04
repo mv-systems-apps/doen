@@ -90,7 +90,10 @@ function onedrive(begintekst) {
       if (methode === 'PUT') {
         if (od.bestanden[naam] && /conflictBehavior=fail/.test(g)) return antwoord(409, {});
         zet(naam, String(init.body));
-        return antwoord(201, item(naam));
+        const nieuw = item(naam);
+        /* od.verdwijntNaMaken: zoveel keer is een net aangemaakt bestand meteen weer weg (elders verwijderd). */
+        if (od.verdwijntNaMaken > 0) { od.verdwijntNaMaken--; delete od.bestanden[naam]; }
+        return antwoord(201, nieuw);
       }
     }
     if (/^\/me\/drive\/special\/approot(\?|$)/.test(g)) return antwoord(200, { id: 'MAP', name: 'doen', folder: {} });
@@ -105,6 +108,8 @@ function onedrive(begintekst) {
         /* od.weigerPut(naam): schrijven naar dat bestand mislukt (serverfout). */
         if (od.weigerPut && od.weigerPut(naam)) return antwoord(500, {});
         od.puts++;
+        /* od.botsAantal: zoveel keer achter elkaar "intussen gewijzigd" (412). */
+        if (od.botsAantal > 0) { od.botsAantal--; return antwoord(412, {}); }
         if (od.botsBijVolgendePut) { const b = od.botsBijVolgendePut; od.botsBijVolgendePut = null; zet(naam, b(od.bestanden[naam].tekst)); }
         const h = init.headers || {};
         if (h['If-Match'] && h['If-Match'] !== od.bestanden[naam].eTag) return antwoord(412, {});

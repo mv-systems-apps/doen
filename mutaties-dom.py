@@ -468,9 +468,15 @@ M = [
     ('5zBJ leesvenster vanuit de lijst alleen de overloop', "actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b);", "actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b, true);"),
     ('5zBJ overloop: alles dubbel in het leesvenster', '...(overloop ? merk.slice(merkInKop()) : merk)', '...merk'),
     ('5z9c wisselknop toont weer waar hij heen gaat', 'k.innerHTML = notitie ? BLAADJE_VOL : ACTIE_VOL;', 'k.innerHTML = notitie ? ACTIE_VOL : BLAADJE_VOL;'),
+    ('5zBQ meting telt als botsing', '{ botsingen++; continue; } // intussen', '{ continue; } // intussen'),
+    ('5zBQ meting kost een poging', 'for (let poging = 0; poging < 8 && botsingen < 4; poging++)', 'for (let poging = 0; poging < 4 && botsingen < 4; poging++)'),
+    ('5zBQ maximum botsingen weg', 'poging < 8 && botsingen < 4;', 'poging < 8;'),
+    ('5zBQ klokverschil-vlag blijft', "      sync.scheefGepeild = false;\n    }\n", "    }\n"),
+    ('5zBQ klokvlag blijft', '{ meldingWeg(M.klok); sync.gepeild = false; }', 'meldingWeg(M.klok);'),
+    ('5zBQ aanmaken steeds opnieuw', 'if (gemaakt || !(await bestandMaken', 'if (!(await bestandMaken'),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

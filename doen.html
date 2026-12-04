@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0w9gvGAN0UQh56MRp7SEvQQKXafABXnEr7HeB9uEsCM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/X/vi6MRG0zYr+nGhrnLUV585K4lDRnmYgcyG8MTfRE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-086</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-087</div>
   </section>
 </main>
 
@@ -3282,7 +3282,7 @@ let laptop = false;          // laptopmodus (per apparaat): zie de CSS bij body.
 let inzoomen = false;        // inzoomen toestaan (per apparaat); standaard uit
 let nieuwBewerken = false;   // Nieuw item (per apparaat): na toevoegen meteen het bewerkscherm
 let gekoppeld = false;
-const sync = { nieuwsteDag: '', gestart: 0, rondeKlaar: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), omzetten: null, centraal: null, rondes: 0, halen: new Set(), gepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
+const sync = { nieuwsteDag: '', gestart: 0, rondeKlaar: 0, zwervers: [], zwerverZoek: [], zoek: new Set(), omzetten: null, centraal: null, rondes: 0, halen: new Set(), gepeild: false, scheefGepeild: false, overslaan: new Map(), bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: new Set(), nieuwer: 0, mislukt: 0, mislukOp: 0 };
 
 /* Een nieuwe id, uniek over alle bestanden die deze telefoon kent (een item kan later verhuizen). */
 function nieuweId() {
@@ -4111,7 +4111,10 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
   const kent = (sync.centraal ? sync.centraal.has(b) : !!(model && model.mappen.has(b)))
     || wachtrij.some((h) => h.soort === 'map' && h.id === b && (h.actie === 'nieuw' || h.actie === 'terug'));
   if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return mapEldersWeg(b, voorDit());
-  for (let poging = 0; poging < 4; poging++) {
+  /* Opnieuw proberen (review 4 dec): alleen "intussen gewijzigd" telt voor het maximum van 4; opnieuw aanmaken en de twee
+     klokmetingen gebeuren elk hooguit één keer (de meetvlaggen), en 8 rondes is de harde grens. */
+  let botsingen = 0, gemaakt = false;
+  for (let poging = 0; poging < 8 && botsingen < 4; poging++) {
     const opgehaald = await bestandOphalen(appMap, b);
     if (opgehaald.geenToegang) { geenToegangMelden(appMap); return { geenToegang: true }; }
     sync.geenToegang = false;
@@ -4119,7 +4122,8 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     if (opgehaald.weg && alleenOmzetten) return { veranderd: false, zelfde: true };
     if (opgehaald.weg) {
       /* Verdwenen: niet blijven proberen tot er iets verandert (melding staat er). */
-      if (!(await bestandMaken(appMap, b))) return { fout: naam + ' staat niet meer in de OneDrive-map' };
+      if (gemaakt || !(await bestandMaken(appMap, b))) return { fout: naam + ' staat niet meer in de OneDrive-map' };
+      gemaakt = true;
       continue;
     }
     meldingWeg(mid(M.weg, b));
@@ -4129,14 +4133,14 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     /* Niets veranderd sinds de vorige ronde (zelfde bestand, niets in de wachtrij, zelfde dag): niets uit te rekenen. */
     if (!opgehaald.bytes && !inBehandeling.length && sync.overslaan.get(b) === rondeSleutel(opgehaald.item.eTag)) return { veranderd: false, zelfde: true };
     const remote = opgehaald.bytes || opgehaald.tekst;
+    const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
     /* Handelingen met een nog niet gecorrigeerde tijd (tuRuw) en nog geen gemeten klokverschil: eerst één keer hetzelfde
        bestand terugschrijven (veilig: zelfde inhoud) om het te meten, dan de tijden corrigeren. */
     if (inBehandeling.some((h) => h.tuRuw)) {
       if (scheefNu() === null && !sync.scheefGepeild) {
         sync.scheefGepeild = true;
-        const tekstNu = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
-        const pr = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, tekstNu);
-        if (pr.item) { zetKopie(b, nieuweKopie(tekstNu, pr.item)); await bewaarKopie(b); }
+        const pr = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, remoteTekst);
+        if (pr.item) { zetKopie(b, nieuweKopie(remoteTekst, pr.item)); await bewaarKopie(b); }
         continue;
       }
       const sch = scheefNu();
@@ -4144,8 +4148,9 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
         if (sch !== null && Math.abs(sch) > SCHEEF_GRENS && TIJDSTIP.test(String(h.tu || ''))) h.tu = new Date(Date.parse(h.tu + 'Z') - sch).toISOString().slice(0, 16);
         delete h.tuRuw;
       }
+      /* Verwerkt: komen er later weer handelingen zonder gemeten klokverschil, dan opnieuw meten. */
+      sync.scheefGepeild = false;
     }
-    const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
     /* Offline teruggezet (vervang vooraan, stap 12): ook als het bestand in OneDrive onleesbaar is, met de backup
        als basis (die vervangt toch alles). */
     const vervangt = inBehandeling.find((h) => h.actie === 'vervang');
@@ -4159,7 +4164,7 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     meldingWeg(mid(M.bestand, b));
     for (const x of Array.from(sync.leesFout)) if (x.indexOf(naam + ' ') === 0) sync.leesFout.delete(x);
     if (ronde.klokVerdacht) sluitMelding(M.klok, 'De datum van dit apparaat lijkt niet te kloppen. Opruimen wacht tot hij klopt.');
-    else meldingWeg(M.klok);
+    else { meldingWeg(M.klok); sync.gepeild = false; } // weer verdacht later: opnieuw meten
     /* Verdacht (bv. na lang niet gebruiken): één keer hetzelfde bestand terugschrijven om de servertijd te
        meten, ook als er iets te schrijven is (veilig: zelfde inhoud); daarna opnieuw, dan meestal niet meer verdacht. */
     if (ronde.klokVerdacht && !sync.gepeild) {
@@ -4180,7 +4185,7 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
       /* Terugzetten (vervang): eerst de stand van daarvoor bewaren; lukt dat niet, dan nu niet schrijven. */
       if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst))) throw new Error('de stand van vóór het terugzetten van ' + naam + ' kon niet worden bewaard');
       const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
-      if (res.botsing) continue; // intussen gewijzigd: opnieuw lezen en toepassen
+      if (res.botsing) { botsingen++; continue; } // intussen gewijzigd: opnieuw lezen en toepassen
       if (res.fout) throw new Error('schrijven ' + naam + ': code ' + res.fout);
       zetKopie(b, nieuweKopie(ronde.tekst, res.item));
       veranderd = true;
