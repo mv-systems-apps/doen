@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-By+5677jvAuKhxEGm9Fz9NJw4cSfLltI4h6xL70oSoA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ejKIRVux0+pDKuBFsj0/6yPokwXlaQ96Ec0vVWXebp4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-083</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-084</div>
   </section>
 </main>
 
@@ -6512,6 +6512,10 @@ const BLAADJE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="28" heig
 /* In een regel: optisch 1 px naar rechts en 1,5 px omlaag; gemeten staat hij in het midden, maar het omgevouwen
    hoekje en de lengte laten hem links en hoog ogen naast het rondje. */
 const BLAADJE_RIJ = BLAADJE.replace('<svg ', '<svg class="bladrij" ');
+/* De wisselknop in het bewerkscherm (4 dec): gevuld, en toont wat het is (actie: rondje met vinkje, notitie: blaadje);
+   een tik zet om naar het andere. */
+const ACTIE_VOL = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.9" fill="#334E68"></circle><path d="M8 12.5l3 3 5-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+const BLAADJE_VOL = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z" fill="#334E68" stroke="#334E68" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9 10h6M9 14h6M9 18h4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="square"></path></svg>';
 const ARCHIEF_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>';
 /* Lijsticoon in een kleur (de mapkleur); gestippeld voor Lijst? (nog geen lijst). */
 function lijstIcoon(kleur, stippel) {
@@ -7716,7 +7720,7 @@ function tekenSoort() {
   $('wanneerVeld').hidden = notitie;
   if (notitie) { $('herhaalVeld').hidden = true; $('datumVeld').hidden = true; } else tekenWanneer();
   const k = $('actieOmzetten');
-  k.innerHTML = notitie ? ACTIE_VINK : BLAADJE;
+  k.innerHTML = notitie ? BLAADJE_VOL : ACTIE_VOL;
   k.setAttribute('aria-label', notitie ? 'Omzetten naar actie' : 'Omzetten naar notitie');
   $('actieWeg').setAttribute('aria-label', notitie ? 'Notitie verwijderen' : 'Actie verwijderen');
 }

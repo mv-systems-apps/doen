@@ -321,7 +321,7 @@ module.exports = async () => {
     controle('kop: wisselknop, de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), lezen, kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Regel bovenaan,Regel onderaan,Vastzetten,Belangrijk,Onbelangrijk,actieLees,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
-    controle('wisselknop bij een actie: het blaadje (waar hij heen gaat; 2 dec, middag zonder vouwlijn), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && om.querySelector('path[d="M5 3h10l4 4v14H5z"]') !== null && om.querySelector('path[d="M14.5 2.5v4h4"]') === null
+    controle('wisselknop bij een actie: gevuld rondje met vinkje (wat het is; 4 dec), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && !!om.querySelector('circle[fill="#334E68"]') && !!om.querySelector('path[d="M8 12.5l3 3 5-6"][stroke="#FFFFFF"]') && !om.querySelector('path[d="M5 3h10l4 4v14H5z"]')
       && !d.querySelector('#balk-actie #actieOmzetten') && [...d.querySelectorAll('#balk-actie .bewerkknoppen > *')].map((b) => b.id).join() === 'actieWeg,actieOpslaan');
     [...d.querySelectorAll('#wanneerSoort button')][0].click(); await slaap(20);
     const bl = d.getElementById('wanneerBlader');
@@ -334,7 +334,7 @@ module.exports = async () => {
     const zelfde = (s) => d.querySelector('#wanneerNu svg').innerHTML === d.querySelector('#wanneerSoort button[aria-label="' + s + '"] svg').innerHTML.replace(/#334E68|#FFFFFF/g, '#5A6472');
     controle('maand: het icoon van Mnd (grijs) is de knop Deze maand; tekst gewoon (1 dec)', d.getElementById('wanneerBlader').firstElementChild.getAttribute('aria-label') === 'Deze maand' && !!d.querySelector('#wanneerBlader span.pas') && zelfde('Maand'), d.getElementById('wanneerNu').innerHTML.slice(0, 160));
     om.click(); await slaap(20);
-    controle('omgezet naar notitie: wisselknop toont het rondje met vinkje, Omzetten naar actie; kop Notitie voor de schermlezer', d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar actie' && !!d.querySelector('#actieOmzetten circle') && !!d.querySelector('#actieOmzetten path[d="M8 12.5l3 3 5-6"]')
+    controle('omgezet naar notitie: wisselknop toont het gevulde blaadje (4 dec), Omzetten naar actie; kop Notitie voor de schermlezer', d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar actie' && !!d.querySelector('#actieOmzetten path[d="M5 3h10l4 4v14H5z"][fill="#334E68"]') && !d.querySelector('#actieOmzetten circle')
       && d.getElementById('actieKop').textContent === 'Notitie' && d.getElementById('datumVeld').hidden);
     { const nv = d.getElementById('actieNotitie'); nv.value = 'Punten'; nv.dispatchEvent(new w.Event('input')); }
     d.querySelector('#actieScherm .wdkop .notknop[aria-label="Regel onderaan"]').click(); await slaap(20);
