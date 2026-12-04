@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rVHYXauUVZfC6HVRJAvjN6tLzO/rvHZpfnGDNUpXzZ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-suALYiAQaAL0pRC5p89OjsvMQPAhMlImMZhnxPKp7sE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -174,7 +174,8 @@
   /* De naam op één regel met "…"; helemaal in het leesvenster (naar links vegen). Archief niet (.logrij). */
   .actierij .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
   .actierij .nmrij{display:flex;align-items:center;gap:6px;min-width:0}
-  .actierij .nmrij .heeftlink{flex-shrink:0}
+  .actierij .nmrij .heeftlink,.actierij .nmrij .innieuw{flex-shrink:0}
+  .innieuw{display:inline-block;margin:-10px -6px -10px -2px;padding:10px;vertical-align:-1px;cursor:pointer}
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
   .actierij .wanneer.laat{color:#B42318} /* te laat warm rood, familie van Nu */
@@ -779,7 +780,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-063</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-064</div>
   </section>
 </main>
 
@@ -4237,6 +4238,7 @@ const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
 /* Vastzetten (punaise) en ster bij acties: de ster geel als hij aan staat (zoals in de lijst). */
 const INBOX_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
 /* Nieuw (inbox) als knop: aan in de kleuren van het Nieuw-label. */
+const INBOX_KLEIN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#DDF1F2" stroke="#0A6570" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
 const INBOX = (aan) => '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + (aan ? '#DDF1F2' : 'none') + '" stroke="' + (aan ? '#0A6570' : '#334E68') + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
 const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#334E68' : 'none') + '" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
 const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? '#E0A458' : 'none') + '" stroke="' + (aan ? '#B7791F' : '#334E68') + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
@@ -4518,6 +4520,13 @@ function dagIn(el, voor, t, na) {
 /* Een link staat nooit in een lijst; wel dit teken achter de naam. Een tik op het teken opent de link; de
    regel zelf blijft één knop (geen knop in een knop), dus het teken is geen eigen knop: de klik wordt hieronder
    onderschept. Met het toetsenbord open je de link in het bewerkscherm of het leesvenster. */
+/* In Nieuw (4 dec): achter de naam in het map- en lijstscherm en bij zoeken (niet in het blok Nieuw zelf); een tik gaat
+   naar het blok Nieuw op Lijsten. */
+function inNieuwTeken() {
+  const l = document.createElement('span'); l.className = 'innieuw'; l.innerHTML = INBOX_KLEIN;
+  l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'in Nieuw');
+  return l;
+}
 function heeftLink(url) {
   const l = document.createElement('span'); l.className = 'heeftlink'; l.innerHTML = EXTERN;
   if (url) l.link = url;
@@ -4542,6 +4551,25 @@ document.addEventListener('click', (e) => {
   if ((r && r.veegTot && Date.now() < r.veegTot) || Date.now() < rijLang.slik) return;
   linkOpenen(h.link);
 }, true);
+/* Het Nieuw-teken in een regel: naar het blok Nieuw op Lijsten (de map van de actie, filter Alles, blok open). */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest && e.target.closest('.innieuw');
+  if (!t) return;
+  e.preventDefault(); e.stopPropagation();
+  const r = t.closest('.actierij');
+  if (!r || (r.veegTot && Date.now() < r.veegTot) || Date.now() < rijLang.slik) return;
+  naarNieuw(r.dataset.b !== undefined ? r.dataset.b : gekozen, r.dataset.id);
+}, true);
+function naarNieuw(b, id) {
+  if ($('keuze')) sluitKeuze();
+  if (!$('mapScherm').hidden) mapSluiten();
+  if (b !== gekozen) kiesMap(b); else toonScherm('doen');
+  if (b !== gekozen) return; // niet beschikbaar (zonder verbinding): kiesMap meldde het
+  doen.filter = 'alles'; blokOpen('nieuw'); keuzeBewaren('doenDicht');
+  const v = $('doenTekst'); if (v.value) { vakLeeg(v); }
+  tekenDoen();
+  oplichten(document.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + id + '"]'));
+}
 /* Lange lijsten (16): per 50; onderaan "Toon meer (nog n)", een tik toont er 50 bij. */
 const PER = 50;
 function toonMeerKnop(rest, klik) {
@@ -6217,7 +6245,8 @@ function wanneerRegel(a, vandaag, groep) {
   return null;
 }
 /* Het linkje naast de naam, niet erin: de naam staat op één regel met "…", het linkje blijft zichtbaar. */
-function naamMetLink(rij, link) { const nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm, heeftLink(link)); }
+function naamMetLink(rij, link) { naamMetTeken(rij, heeftLink(link)); }
+function naamMetTeken(rij, teken) { let nr = rij.querySelector('.nmrij'); if (!nr) { nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm); } nr.append(teken); }
 /* Eén regel voor een actie of notitie, overal hetzelfde: Lijsten is de basis; het map- en lijstscherm en zoeken
    in alle mappen gebruiken dezelfde regel (zoekRij voegt alleen toe wat daar nodig is). */
 function actieRij(a, vandaag, groep, metLijst) {
@@ -6230,6 +6259,7 @@ function actieRij(a, vandaag, groep, metLijst) {
   r.innerHTML = klaar ? RONDJE.vol : RONDJE.leeg;
   r.setAttribute('aria-label', klaar ? a.naam + ' heropenen' : a.naam + ' gedaan');
   rij.querySelector('.nm').textContent = a.naam;
+  if (a.nieuw && a.open && groep !== 'nieuw') naamMetTeken(rij, inNieuwTeken());
   if (a.link) naamMetLink(rij, a.link);
   const tekst = rij.querySelector('.tekst');
   const knop = rij.querySelector('.tekstknop');
@@ -6993,7 +7023,7 @@ function tekenDoen() {
       }
     }
     const vgl = (x, y) => ((y.rec.op || '') < (x.rec.op || '') ? -1 : (y.rec.op || '') > (x.rec.op || '') ? 1 : (volg.get(y.id) || 0) - (volg.get(x.id) || 0));
-    blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort(vgl).map((x) => [x, '']), { inbox: true, metLijst: true }]);
+    blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort(vgl).map((x) => [x, 'nieuw']), { inbox: true, metLijst: true }]);
   }
   if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);
   const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => !n.vast));

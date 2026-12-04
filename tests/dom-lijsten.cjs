@@ -1249,4 +1249,21 @@ module.exports = async () => {
     controle('herhalend in Nieuw: datum en herhalen eraf', /Wekelijks/.test(blok('nieuw')) && w.eval("zoekItem('c0002').datum") === '' && w.eval("zoekItem('c0002').herhaal") === '', blok('nieuw'));
   }
 
+  /* 5zBK. Nieuw met een lijst (4 dec): in het lijstscherm zichtbaar met het Nieuw-teken achter de naam; een tik gaat naar het blok Nieuw. */
+  if (deel('5zBK Nieuw-teken in het lijstscherm, tik naar Nieuw')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await slaap(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); } await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.eval("mapLijst().find((c) => c.naam === 'Huis').id");
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'd0001', velden: { naam: 'Snoeien', lijst: 'l2222', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'd0002', velden: { naam: 'Harken', lijst: 'l2222' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; blokZet('nieuw', false); tekenDoen()"); await slaap(20);
+    controle('in het blok Nieuw zelf geen teken; niet in een ander blok', !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="d0001"]') && !d.querySelector('#doenLijst .innieuw') && d.querySelectorAll('#doenLijst .actierij[data-id="d0001"]').length === 1);
+    w.eval("blokZet('nieuw', true); doen.filter = 'nu'; tekenDoen()"); await slaap(20);
+    d.getElementById('tab-mappen').click(); await slaap(30); w.eval("mapOpenen('" + huis + "')"); await slaap(60); w.eval("lijstOpenen('l2222')"); await slaap(60);
+    const r = d.querySelector('#mapScherm .actierij[data-id="d0001"]');
+    controle('lijstscherm: zichtbaar met het Nieuw-teken achter de naam; een gewone actie zonder', !!r && !!r.querySelector('.nmrij .nm + .innieuw') && r.querySelector('.innieuw').getAttribute('aria-label') === 'in Nieuw' && !!d.querySelector('#mapScherm .actierij[data-id="d0002"]') && !d.querySelector('#mapScherm .actierij[data-id="d0002"] .innieuw'));
+    r.querySelector('.innieuw').click(); await slaap(80);
+    controle('tik op het teken: Lijsten, Alles, blok Nieuw open met de actie', !d.getElementById('scherm-doen').hidden && d.getElementById('mapScherm').hidden && w.eval('doen.filter') === 'alles' && !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="d0001"]') && d.getElementById('actieScherm').hidden);
+  }
+
 };
