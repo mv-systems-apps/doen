@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xQn7Hks5Xev+2Yn/vVE//ZcLeGWJvNGNJ22H+Ia3iCA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-785GP9lwxIPHFps+v5/habDPzJzQMGbxP2cFGI/Gewc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -120,7 +120,9 @@
   /* De rij Dag/Wk/Mnd 4 px dichter op de velden (4 dec): de niet-gekozen knoppen hebben geen vlak, zodat 12 px tot het vak
      zichtbaar als zo'n 20 px wit oogde. */
   #actieScherm #wanneerVeld{margin-top:-4px;margin-bottom:-4px}
-  .notknoppen.verstopt{visibility:hidden} /* alleen in het notitieveld zichtbaar; de plek blijft */
+  #actieScherm .wdkop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
+  #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* zonder notitieknoppen: de rest naar rechts */
+  #actieScherm .wdkop{min-height:50px;height:50px} /* 4 dec: 10 px lager, minder wit boven de naam */
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
   #actieScherm .wdkop .notknop svg{width:22px;height:22px}
   /* De datum: als een invoerveld, met het kalendericoon links, de datum links en de pijlen samen rechts. */
@@ -784,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-079</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-080</div>
   </section>
 </main>
 
@@ -5614,7 +5616,15 @@ function notitieKnoppen(vak, na) {
   }
   /* Alleen zichtbaar als je in het notitieveld zit (4 dec); de plek blijft (de kop verspringt niet). Een tik op een knop houdt
      de focus in het veld (hierboven). Met het toetsenbord blijven ze zichtbaar, anders kun je er niet heen tabben. */
-  const stand = () => { rij.classList.toggle('verstopt', !(metToetsen || document.activeElement === vak || rij.contains(document.activeElement))); };
+  const stand = () => {
+    const zien = metToetsen || document.activeElement === vak || rij.contains(document.activeElement), kop = rij.parentElement;
+    rij.classList.toggle('verstopt', !zien); if (kop) kop.classList.toggle('metnot', zien);
+    /* De merkknoppen wisselen met de notitieknoppen; wat niet past (smal scherm, toetsenbord) gaat weg, van rechts af. */
+    const merk = kop ? [...kop.querySelectorAll('.merkknop')] : [];
+    for (const m of merk) m.hidden = zien && !metToetsen;
+    for (let i = merk.length - 1; i >= 0 && kop.scrollWidth > kop.clientWidth + 1; i--) merk[i].hidden = true;
+  };
+  rij.stand = stand;
   vak.addEventListener('focus', stand); vak.addEventListener('blur', () => setTimeout(stand, 0));
   rij.addEventListener('focusout', () => setTimeout(stand, 0));
   /* Wisselen tussen toetsenbord en aanraken: opnieuw kijken (metToetsen wordt eerder in die gebeurtenis gezet). */
@@ -6461,12 +6471,13 @@ function actieMerk(id, veld, waarde, b) {
 function actieMerkKnoppen(kop, id, klasse, b) {
   const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
   if (!vind()) return;
-  const kruis = kop.querySelector('.kruis, #actieDicht');
+  const kruis = kop.querySelector('.kruis, #actieLees, #actieDicht'); // in het bewerkscherm links van het oog
   /* Eén keer maken en daarna alleen bijwerken: de focus blijft op de knop die je aantikte. */
   const knoppen = [];
   /* Het bewerkscherm (rond): één prioriteitsknop die rondgaat (gewoon → ! → ↓), anders past de kop niet op 360 px. */
   /* Nieuw (4 dec): een bestaande actie zelf weer in Nieuw zetten, of eruit halen; niet bij een notitie (die komt nooit in Nieuw). */
-  const inNieuw = vind().soort === 'notitie' ? [] : [['nieuw', '1', INBOX, 'Nieuw', 'nieuw']];
+  /* Niet in het bewerkscherm (4 dec): Nieuw haalt de datum weg terwijl het scherm die nog toont. */
+  const inNieuw = vind().soort === 'notitie' || kop.closest('#actieScherm') ? [] : [['nieuw', '1', INBOX, 'Nieuw', 'nieuw']];
   for (const [veld, waarde, ic, naam, kl] of [...inNieuw, ['vast', '1', PIN, 'Vastzetten', 'vast'], ['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'hoog'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'laag']]) {
     const k = document.createElement('button');
     k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop merk-' + kl;
@@ -7143,6 +7154,8 @@ function tekenDoen() {
   const vastRijen = blokVolgorde(vast, vandaag, actief).map(([x, g]) => [x, g === 'laat' ? 'laat' : 'vast']);
   /* Eén lijst: zoals tijdens zoeken één blok zonder koppen, vastgezet eerst, de lijst achter de datum. */
   const plat = !z && !!gekozen && platLijst;
+  /* Vastgezet bovenaan, Nieuw er direct onder (4 dec). */
+  if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);
   if (nieuwRijen.length) {
     /* Nieuwste eerst; op telt in minuten, binnen dezelfde minuut beslist de volgorde van toevoegen.
        Alleen bij zo'n gelijke minuut één ronde over de items, en alleen van de map(pen) waar dat speelt. */
@@ -7159,7 +7172,6 @@ function tekenDoen() {
     const vgl = (x, y) => ((y.rec.op || '') < (x.rec.op || '') ? -1 : (y.rec.op || '') > (x.rec.op || '') ? 1 : (volg.get(y.id) || 0) - (volg.get(x.id) || 0));
     blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort(vgl).map((x) => [x, 'nieuw']), { inbox: true, metLijst: true }]);
   }
-  if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);
   const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => !n.vast));
   /* Zoeken: geen lijstkoppen; alles in één blok, vastgezet eerst, dan volgens de sorteerknop; in elke
      regel de lijst achter de datum. Gedaan blijft eronder. */
@@ -7883,12 +7895,15 @@ function actieOpenen(id, b) {
   link.addEventListener('input', () => { bd.link = link.value; });
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
   $('actieDicht').addEventListener('click', () => { if (bdGewijzigd()) actieVraag(); else actieDicht(); });
-  /* Lezen: links van het kruisje; punaise en prioriteit zet je in het leesvenster. Met wijzigingen eerst
-     de vraag, zoals bij het kruisje; daarna het leesvenster. */
+  /* Lezen: links van het kruisje. Met wijzigingen eerst automatisch opslaan (4 dec; Nieuw blijft), dan het leesvenster. */
   { const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'icoonknop'; lk.id = 'actieLees'; lk.setAttribute('aria-label', 'Lezen'); lk.innerHTML = OOG(24);
     $('actieDicht').before(lk);
+    /* Punaise, belangrijk en onbelangrijk in de kop (4 dec), op de plek van de notitieknoppen (die alleen in het notitieveld).
+       Bij een open actie of notitie; wat niet past staat in het leesvenster. */
+    const r0 = itemVan(bd.oud); if (r0 && !r0.klaar) actieMerkKnoppen(document.querySelector('#actieScherm .wdkop'), id, 'icoonknop', bd.b);
+    const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand();
     lk.addEventListener('click', () => { const bb = bd.b, lees = () => { const x = (bb !== undefined && itemIn(bb, id)) || zoekItem(id); if (x) actieLezen(x); };
-      if (bdGewijzigd()) actieVraag(lees); else { actieDicht(); lees(); } }); }
+      if (bdGewijzigd()) { actieOpslaan({ nieuwHouden: true }); if (!bd.id) lees(); } else { actieDicht(); lees(); } }); }
   $('actieLijst').addEventListener('click', lijstKiezen);
   if ($('actieMap')) $('actieMap').addEventListener('click', mapVeldKiezen);
   tekenPlekVelden();
@@ -8066,7 +8081,8 @@ function weerTerugMelding(id, soort, record, b) {
     { tekst: 'Terugzetten', actie: () => { meldingWeg(mid); handelen(b === undefined ? [{ actie: 'terug', soort, id, record }] : metDoel([{ actie: 'terug', soort, id, record }], b)); } },
     { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid) }]);
 }
-function actieOpslaan() {
+/* nieuwHouden: automatisch opgeslagen (het oog, 4 dec): Nieuw blijft. */
+function actieOpslaan(opties) {
   const o = bd.oud;
   const naam = schoonTekst(bd.naam);
   if (!naam) { $('actieNaam').focus(); return; }
@@ -8111,7 +8127,7 @@ function actieOpslaan() {
   const wasAf = !!(huidig && huidig.klaar); // vóór handelen: het record verandert ter plekke
   if (omgezet) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'soort', oud: huidig && huidig.soort || '', nieuw: notitie ? 'notitie' : '' });
   /* Opgeslagen mét een wijziging (ook verplaatsen): niet meer Nieuw. Sluiten of Opslaan zonder wijziging laat hem in Nieuw. */
-  if (huidig && huidig.nieuw && (h.length || verhuist)) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw, nieuw: '' });
+  if (huidig && huidig.nieuw && (h.length || verhuist) && !(opties && opties.nieuwHouden)) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw, nieuw: '' });
   if (omgezet && notitie && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   if (notitie && huidig && huidig.van) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'van', oud: huidig.van, nieuw: '' });
   /* Herhalen uitgezet bij een actie die al eens is gedaan: weer gewoon open, anders

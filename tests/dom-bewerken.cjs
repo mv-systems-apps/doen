@@ -318,7 +318,7 @@ module.exports = async () => {
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, de drie notitieknoppen, lezen, kruisje (2 dec, middag); de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Regel bovenaan,Regel onderaan,actieLees,actieDicht'
+    controle('kop: wisselknop, de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), lezen, kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Regel bovenaan,Regel onderaan,Vastzetten,Belangrijk,Onbelangrijk,actieLees,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: het blaadje (waar hij heen gaat; 2 dec, middag zonder vouwlijn), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && om.querySelector('path[d="M5 3h10l4 4v14H5z"]') !== null && om.querySelector('path[d="M14.5 2.5v4h4"]') === null
@@ -353,4 +353,20 @@ module.exports = async () => {
     controle('bewerkscherm met een wijziging: de browser vraagt het', vraag());
     w.close();
   }
+  /* 5zBO. Het oog in het bewerkscherm slaat automatisch op (4 dec) en opent het leesvenster; een actie in Nieuw blijft in Nieuw. */
+  if (deel('5zBO oog slaat automatisch op, Nieuw blijft')) {
+    const w = await start(onedrive('')); await rust(800); const d = w.document;
+    w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'n0001', velden: { naam: 'Plantjes', nieuw: '1' } }])"); await rust(300);
+    w.eval("actieOpenen('n0001')"); await slaap(60);
+    const n = d.getElementById('actieNaam'); n.value = 'Plantjes water'; n.dispatchEvent(new w.Event('input'));
+    d.getElementById('actieLees').click(); await slaap(80);
+    const r = w.eval("JSON.stringify(itemVan(zoekItem('n0001')))");
+    controle('opgeslagen zonder vraag, leesvenster open, nog in Nieuw', JSON.parse(r).naam === 'Plantjes water' && JSON.parse(r).nieuw === '1' && d.getElementById('actieScherm').hidden && !!d.querySelector('#keuze .leesnaam') && d.querySelector('#keuze .leesnaam').textContent === 'Plantjes water' && !d.querySelector('#keuze .bewaarvraag, #keuze [data-vraag]'), r);
+    w.eval('sluitKeuze()'); await slaap(20);
+    w.eval("actieOpenen('n0001')"); await slaap(60);
+    const n2 = d.getElementById('actieNaam'); n2.value = 'Plantjes water geven'; n2.dispatchEvent(new w.Event('input'));
+    d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('Opslaan met een wijziging haalt hem wel uit Nieuw', !w.eval("itemVan(zoekItem('n0001')).nieuw"));
+  }
+
 };

@@ -355,12 +355,11 @@ module.exports = async () => {
     wP.eval("actieOpenen(" + JSON.stringify(id('APK')) + ")"); await slaap(30);
     const kop = dP.querySelector('#actieScherm .wdkop');
         const prio = () => wP.eval("model.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
-    controle('bewerkscherm (2 dec, middag): geen punaise en prioriteit; links van het kruisje de leesknop (oog)', !kop.querySelector('.merkknop') && dP.getElementById('actieLees').nextElementSibling.id === 'actieDicht' && dP.getElementById('actieLees').getAttribute('aria-label') === 'Lezen');
+    controle('bewerkscherm (4 dec): punaise, ! en ↓ in de kop (geen Nieuw); links van het kruisje de leesknop (oog)', kop.querySelectorAll('.merkknop').length === 3 && !kop.querySelector('.merk-nieuw') && dP.getElementById('actieLees').nextElementSibling.id === 'actieDicht' && dP.getElementById('actieLees').getAttribute('aria-label') === 'Lezen');
     const an = dP.getElementById('actieNaam'); an.value = 'APK keuring'; an.dispatchEvent(new wP.Event('input'));
-    dP.getElementById('actieLees').click(); await slaap(30);
-    controle('leesknop met een wijziging: eerst de vraag', !dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && /Wijzigingen opslaan\?/.test(dP.getElementById('keuze').getAttribute('aria-label')));
-    [...dP.querySelectorAll('#keuze .knop')].find((b) => /Niet opslaan|Weggooien|Nee/.test(b.textContent)).click(); await slaap(40);
-    controle('niet opslaan: het bewerkscherm dicht, het leesvenster van APK open, naam ongewijzigd', dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && dP.querySelector('#keuze .leesnaam').textContent === 'APK');
+    dP.getElementById('actieLees').click(); await slaap(40);
+    controle('leesknop met een wijziging (4 dec): geen vraag, automatisch opgeslagen, het leesvenster open', dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && dP.querySelector('#keuze .leesnaam').textContent === 'APK keuring');
+    { const ak = wP.eval("[...model.items.values()].find((r) => r.naam === 'APK keuring').id"); wP.eval("handelen([{ actie: 'zet', soort: 'item', id: '" + ak + "', veld: 'naam', oud: 'APK keuring', nieuw: 'APK' }])"); await slaap(30); } // de rest van de test gaat over 'APK'
     dP.querySelector('#keuze .merk-hoog').click(); await slaap(30);
     controle('belangrijk via het leesvenster: meteen', prio() === 'hoog' && dP.querySelector('#keuze .merk-hoog svg path').getAttribute('fill') === '#C62828');
     dP.querySelector('#keuze .kruis').click(); await slaap(30);
@@ -1264,6 +1263,18 @@ module.exports = async () => {
     controle('lijstscherm: zichtbaar met het Nieuw-teken achter de naam; een gewone actie zonder', !!r && !!r.querySelector('.nmrij .nm + .innieuw') && r.querySelector('.innieuw').getAttribute('aria-label') === 'in Nieuw' && !!d.querySelector('#mapScherm .actierij[data-id="d0002"]') && !d.querySelector('#mapScherm .actierij[data-id="d0002"] .innieuw'));
     r.querySelector('.innieuw').click(); await slaap(80);
     controle('tik op het teken: Lijsten, Alles, blok Nieuw open met de actie', !d.getElementById('scherm-doen').hidden && d.getElementById('mapScherm').hidden && w.eval('doen.filter') === 'alles' && !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="d0001"]') && d.getElementById('actieScherm').hidden);
+  }
+
+  /* 5zBP. Bij Alles: Vastgezet bovenaan, Nieuw er direct onder (4 dec). */
+  if (deel('5zBP Vastgezet boven Nieuw')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await slaap(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); } await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.eval("mapLijst().find((c) => c.naam === 'Huis').id");
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'e0001', velden: { naam: 'Vast iets', vast: '1' } }, { actie: 'nieuw', soort: 'item', id: 'e0002', velden: { naam: 'Binnen', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'e0003', velden: { naam: 'Gewoon' } }], '" + huis + "'))"); await rust(2500);
+    d.getElementById('tab-doen').click(); await slaap(30); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const volg = [...d.querySelectorAll('#doenLijst [data-blok]')].map((x) => x.dataset.blok).filter((x, i, a) => a.indexOf(x) === i);
+    controle('volgorde: Vastgezet, dan Nieuw, dan de rest', volg[0] === 'vast' && volg[1] === 'nieuw', volg.join());
   }
 
 };

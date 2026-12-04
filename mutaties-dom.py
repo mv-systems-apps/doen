@@ -201,7 +201,7 @@ M = [
  ("Enter: ook bij een leeg vak", "  if (!schoonTekst(vak.value)) return;\n  const rijen", "  const rijen"),
  ("Enter mapscherm: toevoegen", "if (cs.id) { bovensteOpenen($('mapScherm'), vak, cs.id); return; }", "if (cs.id) { mapPlusDoen(); return; }"),
  ("Enter Mappen: nieuwe map", "  if (r) { vak.blur(); (r.querySelector('.naar') || r.querySelector('.nm')).click(); }", "  mapToevoegen();"),
- ("leesknop: geen vraag bij wijzigingen", "if (bdGewijzigd()) actieVraag(lees); else { actieDicht(); lees(); }", "actieDicht(); lees();"),
+ ("leesknop: wijzigingen niet opgeslagen", "if (bdGewijzigd()) { actieOpslaan({ nieuwHouden: true }); if (!bd.id) lees(); } else { actieDicht(); lees(); }", "actieDicht(); lees();"),
  ("leesknop: leesvenster niet open", "lees = () => { const x = (bb !== undefined && itemIn(bb, id)) || zoekItem(id); if (x) actieLezen(x); };", "lees = () => {};"),
  ("merkknoppen: andere map niet", "const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));", "const vind = () => itemVan(zoekItem(id));"),
  ("overig: map niet apart", "const over = rest.filter((c) => !favNr(c) && !opzij(c)), overig = rest.filter(opzij);", "const over = rest.filter((c) => !favNr(c)), overig = [];"),
@@ -381,8 +381,8 @@ M = [
  ('merk: niet in Welke map?/lijst?', "  if (o.merk) { b.querySelector('.nm').dataset.merkVh = ''; blokMerk(b.querySelector('.nm'), o.merk); }\n", ''),
  ('merk: ster en pijl verwisseld', "const merkVan = (c) => (!c ? '' : favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : '');", "const merkVan = (c) => (!c ? '' : favNr(c) ? 'laag' : c.prio === 'laag' ? 'fav' : '');"),
  ('nieuw: niet gezet bij toevoegen', "soort === 'notitie' ? { soort: 'notitie' } : { nieuw: '1' }, aangemaakt())", "soort === 'notitie' ? { soort: 'notitie' } : {}, aangemaakt())"),
- ('nieuw: opslaan haalt niet weg', "  if (huidig && huidig.nieuw && (h.length || verhuist)) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw, nieuw: '' });\n", ''),
-    ('nieuw: opslaan zonder wijziging haalt weg', "if (huidig && huidig.nieuw && (h.length || verhuist)) h.push(", "if (huidig && huidig.nieuw) h.push("),
+ ('nieuw: opslaan haalt niet weg', "  if (huidig && huidig.nieuw && (h.length || verhuist) && !(opties && opties.nieuwHouden)) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw, nieuw: '' });\n", ''),
+    ('nieuw: opslaan zonder wijziging haalt weg', "if (huidig && huidig.nieuw && (h.length || verhuist) && !(opties", "if (huidig && huidig.nieuw && !(opties"),
  ('nieuw: ook bij Ooit', "(actief === 'ooit' && a.nieuw ? false : inDoenFilter(a.datum, actief, vandaag, a.herhaal))", '(inDoenFilter(a.datum, actief, vandaag, a.herhaal))'),
  ('nieuw: teller Ooit telt Nieuw', "inDoenFilter(a.datum, k, vandaag, a.herhaal) && !(k === 'ooit' && a.nieuw)).length", 'inDoenFilter(a.datum, k, vandaag, a.herhaal)).length'),
  ('nieuw: ook nog in zijn lijst', '  const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id))', '  const rest = openF.filter((a) => !a.vast)'),
@@ -443,7 +443,7 @@ M = [
     ('vaste ronde: altijd', 'function vasteRonde() { if (!document.hidden) { dagNagaan(); if (!netGesynct()) planSync(0); } }', 'function vasteRonde() { if (!document.hidden) { dagNagaan(); planSync(0); } }'),
     ('zoekveld: weer tekstveld', '<input id="doenTekst" type="search"', '<input id="doenTekst" type="text"'),
     ('5zBJ geen Nieuw-knop', "[['nieuw', '1', INBOX, 'Nieuw', 'nieuw']]", '[]'),
-    ('5zBJ Nieuw-knop ook bij notitie', "vind().soort === 'notitie' ? [] :", 'false ? [] :'),
+    ('5zBJ Nieuw-knop ook bij notitie', "vind().soort === 'notitie' || kop.closest('#actieScherm') ? [] :", "kop.closest('#actieScherm') ? [] :"),
     ('5zBJ nieuw ook met datum', "nieuw: r.nieuw === '1' && !datum, // met een datum nooit", "nieuw: r.nieuw === '1', // met een datum nooit"),
     ('5zBJ datum blijft bij in Nieuw zetten', "if (veld === 'nieuw' && oud !== aan) for", 'if (false) for'),
     ('5zBK geen Nieuw-teken', "  if (a.nieuw && a.open && groep !== 'nieuw') naamMetTeken(rij, inNieuwTeken());\n", ''),
@@ -454,9 +454,12 @@ M = [
     ('5zBL geen nieuw volgnummer', '  el.dataset.keer = String(++meldingKeer);\n', ''),
     ('5zBM apparaat niet meegegeven', 'b && model ? model.instellingen : undefined, apparaat);\n    if (!ronde.ok && vervangt)', 'b && model ? model.instellingen : undefined);\n    if (!ronde.ok && vervangt)'),
     ('5zBI oude keuzes blijven staan', " for (const k of ['vlakloos', 'filterloos', 'randloos']) kvDel(k); }", ' }'),
+    ('5zBO oog vraagt weer', 'if (bdGewijzigd()) { actieOpslaan({ nieuwHouden: true }); if (!bd.id) lees(); }', 'if (bdGewijzigd()) actieVraag(lees);'),
+    ('5zBO automatisch opslaan haalt uit Nieuw', '(h.length || verhuist) && !(opties && opties.nieuwHouden)) h.push(', '(h.length || verhuist)) h.push('),
+    ('5zBP Nieuw weer boven Vastgezet', "  /* Vastgezet bovenaan, Nieuw er direct onder (4 dec). */\n  if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);\n", '  /* Vastgezet bovenaan, Nieuw er direct onder (4 dec). */\n'),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
