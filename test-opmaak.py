@@ -172,7 +172,7 @@ async def main():
         await veeg('#veegvlak', 200)
         stappen.append(await pg.evaluate("() => document.getElementById('scherm-doen').hidden ? 'tab:' + TABS.find((n) => !$('scherm-' + n).hidden) : doen.filter"))
         await pg.evaluate("() => { toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); }")
-        check('vegen op Lijsten: eerst de filters (Nu, Later, Ooit, Herhaal), dan Instellingen; terug vanaf Alles: Mappen (1 dec)', stappen == ['nu', 'later', 'ooit', 'herhaal', 'tab:instellingen', 'tab:mappen'], stappen)
+        check('vegen op Lijsten: eerst de filters (Nu, Later, Ooit, Herhaal), dan Archief (4 dec); terug vanaf Alles: Mappen', stappen == ['nu', 'later', 'ooit', 'herhaal', 'tab:archief', 'tab:mappen'], stappen)
 
         # 15. Regelafstand in het notitiepaneel gelijk aan de lijsten
         maat = await pg.evaluate("""async () => {
@@ -346,7 +346,7 @@ async def main():
         check('lijstkoppen altijd 41 px (2 dec: geen Compacte filters meer)', r == '41|41', r)
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); toonScherm('doen'); tekenDoen(); await w(); const h = () => { const e = document.querySelector('#doenLijst .naaraankopen .rij'); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
           const a = h(); tekenDoen(); await w(); const b = h(); tekenDoen(); return a + '|' + b; }''')
-        check('regel Archief in Lijsten: zo laag als de koppen (40)', r == '40|40', r)
+        check('geen regel Archief meer onder Lijsten (4 dec: een tabblad)', r == '0|0', r)
         # Ook in Mappen (met de volgordeknop) en het mapscherm lager; Instellingen niet (1 dec, avond).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const max = () => Math.max(...[...document.querySelectorAll('.kopbalk')].filter((k) => k.offsetParent).map((k) => Math.round(k.getBoundingClientRect().height)));
           toonScherm('mappen'); await w(); const m = max(); mapOpenen('cv001'); await w(); const ms = max(); mapSluiten(); toonScherm('instellingen'); await w(); const i = max();
@@ -357,17 +357,14 @@ async def main():
           toonScherm('mappen'); await w(); const m = meet('#mapLijst .maprij'); const kn = document.querySelector('#mapLijst .mapknop').getBoundingClientRect();
           mapOpenen('cv001'); await w(); const l = meet('#mapScherm .maprij'); mapSluiten(); toonScherm('doen'); return m.join('/') + '|' + l.join('/') + '|' + Math.round(kn.width); }''')
         check('Mappen: mapicoon op de plek van het lijsticoon, 12 px tot de naam; tikvlak 44 px', r.split('|')[0] == r.split('|')[1] and r.split('|')[0].endswith('/12') and r.endswith('|44'), r)
-        # Archief (1 dec, avond): het symbool voor de titel waar het mapicoon in het mapscherm staat, op één hoogte met pijl
-        # en filters; 12 px onder de knoppen; op 360 px de titel erbij, op 300 px alleen het symbool (titel voor de schermlezer).
-        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); toonScherm('doen'); logOpenen('archief'); await w();
-          const k = [...document.querySelectorAll('#deel .wdkop')].find((x) => x.offsetParent), h = k.querySelector('h2'), ic = k.querySelector('.logicoon svg').getBoundingClientRect(), f = k.querySelector('.logfilter').getBoundingClientRect(), t = k.querySelector('.terug svg').getBoundingClientRect();
-          const eerste = k.nextElementSibling.firstElementChild.getBoundingClientRect(), mid = (b) => Math.round(b.top + b.height / 2);
-          const uit = [Math.round(ic.left), mid(ic) === mid(f) && mid(t) === mid(f), h.classList.contains('vh') && h.textContent === 'Archief', Math.round(eerste.top - f.bottom)]; logSluiten(); return uit.join(); }''')
-        await pg.set_viewport_size({'width': 300, 'height': 700}); await pg.wait_for_timeout(200)
-        r2 = await pg.evaluate('''async () => { logOpenen('archief'); await new Promise((x) => setTimeout(x, 80)); const h = [...document.querySelectorAll('#deel .wdkop')].find((x) => x.offsetParent).querySelector('h2'); const u = h.classList.contains('vh') && h.textContent === 'Archief'; logSluiten(); return u; }''')
-        await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(200)
-        r3 = await pg.evaluate('''async () => { toonScherm('mappen'); mapOpenen(mapLijst()[0].id); await new Promise((x) => setTimeout(x, 80)); const ic = [...document.querySelectorAll('.wdkop')].find((x) => x.offsetParent).querySelector('.kopicoon svg').getBoundingClientRect(); mapSluiten(); toonScherm('doen'); return Math.round(ic.left); }''')
-        check('Archief: symbool op de plek van het mapicoon, op één hoogte met pijl en filters; alleen het symbool (3 dec; de titel voor de schermlezer); 12 px eronder', r == str(r3) + ',true,true,12' and r2, (r, r2, r3))
+        # Archief als tabblad (4 dec): geen pijl en geen symbool; de filters beginnen links, zoals op Lijsten; de titel voor de
+        # schermlezer; 12 px onder de knoppen.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); toonScherm('doen'); await w(); const lijsten = Math.round(document.querySelector('#doenFilters button').getBoundingClientRect().left);
+          logOpenen('archief'); await w();
+          const k = document.querySelector('#archiefScherm .wdkop'), h = k.querySelector('h2'), f = k.querySelector('.logfilter').getBoundingClientRect();
+          const eerste = k.nextElementSibling.firstElementChild.getBoundingClientRect();
+          const uit = [Math.round(f.left) === lijsten, !k.querySelector('.terug, .logicoon'), h.classList.contains('vh') && h.textContent === 'Archief', Math.round(eerste.top - f.bottom)]; toonScherm('doen'); return uit.join(); }''')
+        check('Archief (tabblad): filters links zoals op Lijsten, geen pijl of symbool, titel voor de schermlezer; 12 px eronder', r == 'true,true,true,12', r)
         # Punaise en prioriteit (1 dec, avond; 2 dec): 20 px, onder elkaar (punaise boven), één alleen verticaal in het midden van de rij.
         r = await pg.evaluate('''async () => { const m = modellen.get('cv001'); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Beide', lijst: 'lv001', vast: '1', prio: 'hoog' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv005', velden: { naam: 'Alleen prio', lijst: 'lv001', prio: 'laag' } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await new Promise((x) => setTimeout(x, 60));
@@ -703,14 +700,14 @@ async def main():
             for i in range(1, 13):
                 await cdpT.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x + dx * i / 12, 'y': y}]}); await tp.wait_for_timeout(16)
             await cdpT.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await tp.wait_for_timeout(250)
-        stand = "() => [['mappen','doen','instellingen'].find((n) => !document.getElementById('scherm-' + n).hidden), doen.filter].join()"
+        stand = "() => [TABS.find((n) => !document.getElementById('scherm-' + n).hidden), doen.filter].join()"
         await tp.evaluate("() => { toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); $('balk-doen').hidden = false; $('doenFilters').hidden = false; }"); await tp.wait_for_timeout(100)  # zonder aanmelding en gegevens verborgen
         await veegT('#balk-doen', -150); z1 = await tp.evaluate(stand)
         await tp.evaluate("() => { doen.filter = 'alles'; toonScherm('doen'); tekenDoen(); }"); await tp.wait_for_timeout(100)
         await veegT('header', -150); z2 = await tp.evaluate(stand)
         await tp.close()
         check('aanraakscherm: koppen niet selecteerbaar', r == 'true,none', r)
-        check('vegen op de zoekbalk: eerst het volgende filter (zoals in de lijst); op de titelbalk: meteen het volgende tabblad', z1 == 'doen,nu' and z2.startswith('instellingen'), z1 + ' | ' + z2)
+        check('vegen op de zoekbalk: eerst het volgende filter (zoals in de lijst); op de titelbalk: meteen het volgende tabblad (Archief, 4 dec)', z1 == 'doen,nu' and z2.startswith('archief'), z1 + ' | ' + z2)
         # Knoppen in koppen en het potlood in de titelregel: zonder vlak (de 9 puntjes in de volgordestand wel).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
           const a = document.querySelector('.kopbalk :is(.alleskl, .kopicoon)'), uit = [a ? getComputedStyle(a).backgroundColor : 'geen'];

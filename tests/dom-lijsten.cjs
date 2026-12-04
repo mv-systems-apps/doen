@@ -1206,11 +1206,6 @@ module.exports = async () => {
     const voorM = mk();
     await druk(() => [...d.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent)), 600);
     controle('Mappen: lang indrukken op Huidig klapt de koppen (dicht)', voorM.length > 0 && /true/.test(voorM) && !/true/.test(mk()), voorM + ' -> ' + mk());
-    /* Lijsten: lang indrukken op de regel naar Archief klapt ook (en opent Archief niet); Instellingen: niets */
-    (w.__doen.toonScherm('doen'), w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await slaap(30);
-    { const st = () => [open('lijst:l1111'), open('lijst:l2222')].join(), voorL = st(), knop = d.querySelector('#doenLijst .naaraankopen > button');
-      await druk(() => d.querySelector('#doenLijst .naaraankopen > button'), 600);
-      controle('Lijsten: lang indrukken op de regel naar Archief klapt de koppen (als de klapknop), Archief opent niet', !!knop && st() !== voorL && (st() === 'true,true' || st() === 'false,false') && d.getElementById('archiefScherm').hidden, voorL + ' -> ' + st() + ' ' + !!knop); }
     { d.getElementById('tab-instellingen').click(); await slaap(30); const n = tril.length;
       await druk(() => d.querySelector('#scherm-instellingen .kopbalk'), 600);
       controle('Instellingen: lang indrukken op een kop doet niets (geen tril)', tril.length === n); d.getElementById('tab-doen').click(); await slaap(30); }

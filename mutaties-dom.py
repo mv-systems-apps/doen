@@ -229,7 +229,6 @@ M = [
  ("archiveren: herhaal van de herhalende niet mee", "const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');", "const her = r.herhaal || '';"),
  ('handelLog: velden niet mee', "for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'link', 'volledig', 'wat']) if", 'for (const k of []) if'),
  ("Gedaan: kopie niet onder Herhalend", "a.herhaal || (a.van ? 'van' : '')", "a.herhaal"),
- ("Archief: kop volgt het filter", "String(verz.size)", "String([...verz.values()].filter((g) => !doen.filter || doen.filter === 'alles' || g.datum).length)"),
  ("archief: herhaal-knop doet niets", "logStand.herhaal = !logStand.herhaal; logStand.max", "logStand.max"),
  ("archief: herhaal blijft van vorige keer", "logStand.filter = 'alles'; logStand.herhaal = false;", "logStand.filter = 'alles';"),
  ("archief: herhaal niet in de sleutel", "logStand.filter + '\\u0001' + logStand.herhaal + '\\u0001'", "logStand.filter + '\\u0001'"),
@@ -484,6 +483,10 @@ M = [
     ('5zBQ aanmaken steeds opnieuw', 'if (gemaakt || !(await bestandMaken', 'if (!(await bestandMaken'),
     ('5zBR toetsenbord: weer de rekensom', 'const over = metToetsen && kopM.length ?', 'const over = false ?'),
     ('5zBR lijst genegeerd', 'Array.isArray(overloop) ? merk.filter((x) => overloop.includes(x[4])) :', 'Array.isArray(overloop) ? merk :'),
+    ('Archief-tab: niet getekend', "if (naam === 'archief') archiefTonen(); else if", "if (false) archiefTonen(); else if"),
+    ('Archief-tab: zoekbalk blijft', "  $('balk-log').hidden = naam !== 'archief';\n", ''),
+    ('Archief-tab: blijft open na wisselen', "archiefTonen(); else if (logStand.open) logSluiten();", "archiefTonen(); else if (false) logSluiten();"),
+    ('Archief-tab: logOpenen opent de tab niet', "function logOpenen() { toonScherm('archief'); }", "function logOpenen() { }"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR'

@@ -85,10 +85,10 @@ controle('duurTekst boven het uur', () => gelijk(laad('duurTekst').duurTekst(90 
 controle('duurTekst nooit negatief', () => gelijk(laad('duurTekst').duurTekst(-5 * 60000), '0 min'));
 
 /* ---------- opbouw van de pagina ---------- */
-controle('tabbalk heeft precies Mappen, Lijsten en Instellingen', () => {
+controle('tabbalk heeft precies Mappen, Lijsten, Archief en Instellingen (Archief derde, 4 dec)', () => {
   const nav = (html.match(/<nav[\s\S]*?<\/nav>/) || [''])[0];
   const labels = [...nav.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
-  return gelijk(labels.join('|'), 'Mappen|Lijsten|Instellingen');
+  return gelijk(labels.join('|'), 'Mappen|Lijsten|Archief|Instellingen');
 });
 controle('nieuwe-versie-melding aanwezig, alleen op de eigen cache (doen-)', () => {
   if (!/async function checkAppUpdate\s*\(/.test(scripts)) return 'checkAppUpdate ontbreekt';

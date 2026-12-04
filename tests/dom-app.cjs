@@ -87,18 +87,18 @@ module.exports = async () => {
       !midden.classList.contains('indeel') && dS.getElementById('deel').hidden && !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-actie').hidden, midden.scrollTop);
     /* Historie */
     midden.scrollTop = 120;
-    [...dS.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent)).querySelector('button').click(); await slaap(30);
-    controle('Historie open: balk zoeken, Doen-balk weg, bovenaan', !dS.getElementById('archiefScherm').hidden && !dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
+    dS.getElementById('tab-archief').click(); await slaap(30);
+    controle('Archief (tabblad, 4 dec) open: balk zoeken, Doen-balk weg, bovenaan', !dS.getElementById('scherm-archief').hidden && !dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
     const doenVoor = dS.getElementById('doenLijst').innerHTML;
     const j2 = JSON.parse(odS.bestanden['doen.json'].tekst); j2.items.nwx02 = { naam: 'Gras maaien' }; odS.zet('doen.json', JSON.stringify(j2));
     wS.__doen.planSync(0); await rust(2500);
-    controle('sync met Historie open: Doen eronder niet hertekend', wS.__doen.acties.some((a) => a.naam === 'Gras maaien') && dS.getElementById('doenLijst').innerHTML === doenVoor);
-    dS.querySelector('#archiefScherm .terug').click(); await slaap(30);
-    controle('Historie dicht: Doen bijgewerkt', /Gras maaien/.test(dS.getElementById('doenLijst').textContent));
-    controle('Historie dicht: zelfde plek, balk Doen terug, zoekbalk weg', midden.scrollTop === 120 && !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-log').hidden && dS.getElementById('archiefScherm').innerHTML === '');
+    controle('sync met het Archief open: Lijsten (verborgen) niet hertekend', wS.__doen.acties.some((a) => a.naam === 'Gras maaien') && dS.getElementById('doenLijst').innerHTML === doenVoor);
+    dS.getElementById('tab-doen').click(); await slaap(30);
+    controle('naar Lijsten: bijgewerkt', /Gras maaien/.test(dS.getElementById('doenLijst').textContent));
+    controle('naar Lijsten: balk Doen terug, zoekbalk weg, Archief leeg (zoals een ander tabblad: bovenaan)', !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-log').hidden && dS.getElementById('archiefScherm').innerHTML === '');
     /* Historie open en dan een ander tabblad: alles dicht, nieuw tabblad bovenaan */
     dS.getElementById('tab-doen').click(); await slaap(30);
-    [...dS.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent)).querySelector('button').click(); await slaap(30);
+    dS.getElementById('tab-archief').click(); await slaap(30);
     dS.getElementById('tab-instellingen').click(); await slaap(30);
     controle('Historie open, ander tabblad: laag dicht, geen balk', dS.getElementById('deel').hidden && !midden.classList.contains('indeel') && !dS.getElementById('scherm-instellingen').hidden &&
       dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);

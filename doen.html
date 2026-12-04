@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jztoRfp+HeYF8qg0ANLtIVlOKLH3ykVEaUfAKGrygE0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qblG65EmI0lW68WwFUSunKlbkuCdj+wMpUHNPuB91ns='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -295,11 +295,11 @@
   .melding .knop.warn{background:#E0A458;color:#2A1A02;border-color:#E0A458}
   body.geenselectie,body.geenselectie *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid #E0A458}
-  nav{flex-shrink:0;height:54px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#FFFFFF;border-top:1px solid var(--lijn);
+  nav{flex-shrink:0;height:54px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#FFFFFF;border-top:1px solid var(--lijn);
       padding-bottom:env(safe-area-inset-bottom);
       /* Op een breed scherm (laptop) de knoppen even breed als de inhoud (612 px), de balk zelf over de hele breedte. */
       justify-content:center}
-  @media (min-width:640px){nav{grid-template-columns:repeat(3,minmax(0,204px))}}
+  @media (min-width:640px){nav{grid-template-columns:repeat(4,minmax(0,153px))}} /* 4 × 153 = 612, de breedte van de inhoud */
   /* Laptop: dezelfde ruimte voor de scrollbalk als de lijst (midden), zodat zoekbalk en tabbalk recht onder de inhoud
      staan (scheelde 7 px). Telefoon: scrollbalk over de inhoud heen, dus geen ruimte en geen verschil. */
   .onderbalk,nav{overflow-y:hidden;scrollbar-gutter:stable}
@@ -418,7 +418,8 @@
   .logrij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   .logrij .notitie>:not(.ntekst){display:none}
   /* Archief: de vijf filters klein rechts in de kop; de gekozen gevuld in zijn kleur. */
-  .wdkop .logfilters{margin-left:auto;margin-right:4px;display:flex;gap:4px} /* 4 px: twee gevulde knoppen raken elkaar niet */
+  .wdkop .logfilters{margin-right:4px;display:flex;gap:4px} /* links, zoals de filters op Lijsten (4 dec) */
+  #archiefScherm .wdkop{padding-left:14px} /* geen terug-pijl: de filters op de rand van de inhoud, als op Lijsten */ /* 4 px: twee gevulde knoppen raken elkaar niet */
   .wdkop .logtijd{display:flex;gap:4px} /* Herhaal op dezelfde afstand erachter; het groen onderscheidt */
   /* Archief: het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
      op één regel; past hij niet naast de filters (34 px), dan alleen het symbool (de schermlezer hoort de naam). */
@@ -705,7 +706,6 @@
   <div id="meldingen" aria-live="polite"></div>
   <section class="scherm" id="deel" hidden>
     <div id="actieScherm" hidden></div>
-    <div id="archiefScherm" hidden></div>
     <div id="mapScherm" hidden></div>
     <div id="backupScherm" hidden></div>
   </section>
@@ -717,6 +717,10 @@
     <div id="doenLijst"></div>
   </section>
 
+  <!-- Archief als derde tabblad (4 dec): van de gekozen map, zoeken onderaan in balk-log. -->
+  <section class="scherm" id="scherm-archief" aria-labelledby="tab-archief" hidden>
+    <div id="archiefScherm"></div>
+  </section>
   <section class="scherm" id="scherm-instellingen" aria-labelledby="tab-instellingen" hidden>
     <div class="blok">
       <div class="kopbalk"><h2>Synchroniseren</h2></div>
@@ -785,7 +789,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-092</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-093</div>
   </section>
 </main>
 
@@ -830,6 +834,9 @@
   </button>
   <button id="tab-doen" type="button" data-scherm="doen" aria-label="Lijsten" aria-current="page">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="6" rx="1.5"></rect><rect x="3.5" y="14" width="17" height="6" rx="1.5"></rect></svg>
+  </button>
+  <button id="tab-archief" type="button" data-scherm="archief" aria-label="Archief">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>
   </button>
   <button id="tab-instellingen" type="button" data-scherm="instellingen" aria-label="Instellingen">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
@@ -2695,11 +2702,12 @@ function tabWisselen(vorig, naam) {
   kopTekenen();
   $('balk-mappen').hidden = naam !== 'mappen';
   $('balk-actie').hidden = true;
+  $('balk-log').hidden = naam !== 'archief';
   naarBoven();
   if (naam === 'doen') tekenDoen();
   if (naam === 'mappen') { mapStand.volgorde = false; tekenMappen(); }
-  /* Een open logboek (Archief) sluit bij elke tik op een tabblad, net als een editor. */
-  if (logStand.open) logSluiten();
+  /* Archief (tabblad, 4 dec): bij elke tik op het tabblad opnieuw (Alles, Herhaal uit, zoeken leeg); weg = dicht. */
+  if (naam === 'archief') archiefTonen(); else if (logStand.open) logSluiten();
   /* Backups/Logboek sluit bij wisselen, zodat terug meteen werkt. */
   if (naam !== 'instellingen' && !$('backupScherm').hidden) backupSluiten();
   if (naam === 'instellingen') { backupSluiten(); tekenInstellingen(); backupsTellen(); logboekTellen(); tekenWolk(); }
@@ -4934,9 +4942,9 @@ const VERTRAGING = 1500;
 /* Logboek Archief op Doen: per dag, nieuwste eerst; zoeken in de balk onderaan; een tik op een
    regel = een paneel met Opnieuw en de prullenbak (verwijderen met Ongedaan maken). */
 const LOG = {
-  archief: { titel: 'Archief', doel: 'archiefScherm', terug: 'Terug naar Lijsten', leeg: 'Nog niets gearchiveerd' }
+  archief: { titel: 'Archief', doel: 'archiefScherm', leeg: 'Nog niets gearchiveerd' }
 };
-const logStand = { open: '', laag: null, max: 50, z: '', filter: 'alles', herhaal: false, dicht: new Set() }; // dicht: ingeklapte dagen, zolang Archief open is
+const logStand = { open: '', max: 50, z: '', filter: 'alles', herhaal: false, dicht: new Set() }; // dicht: ingeklapte dagen, zolang Archief open is
 /* De filters van Archief: wanneer gearchiveerd (alles, afgelopen week, maand, 3 maanden), los van Lijsten;
    Herhaal apart aan/uit. */
 const LOG_TIJD = [
@@ -4956,31 +4964,16 @@ function archiefGrens(f, nu) {
 function archiefInFilter(g, grens, herhaal) {
   return (!grens || g.tijd.slice(0, 10) >= grens) && (!herhaal || !!g.herhaal);
 }
-function logRij(doel, soort) {
-  const verz = verzameling(hm(), soort);
-  /* Archief uit (0) en niets bewaard: geen regel. */
-  if (archiefBewaren(model) === 0 && !verz.size) return;
-  const k = document.createElement('div');
-  k.className = 'kaart naaraankopen';
-  k.innerHTML = '<button class="rij knoprij" type="button"><span class="label"></span><span class="waarde"></span>' + PIJL_IN + '</button>';
-  k.querySelector('.label').textContent = LOG[soort].titel;
-  /* Ook bij 0: een leeg vak lijkt op "nog niet bekend". */
-  k.querySelector('.waarde').textContent = String(verz.size);
-  k.querySelector('button').addEventListener('click', () => logOpenen(soort));
-  doel.appendChild(k);
-}
-function logOpenen(soort, doelId) {
-  const c = LOG[soort];
+/* Archief openen (4 dec: een tabblad). */
+function logOpenen() { toonScherm('archief'); }
+/* Het tabblad Archief tekenen: op Alles, Herhaal uit, zoeken leeg. */
+function archiefTonen() {
+  const soort = 'archief', c = LOG[soort];
   logStand.open = soort; logStand.max = PER; logStand.z = ''; logStand.filter = 'alles'; logStand.herhaal = false; logStand.dicht = new Set();
-  /* Naar een bepaalde regel (vanaf een kaart): zoveel tonen dat die erbij is (16). */
-  if (doelId) { const i = opTijd(verzameling(hm(), soort)).findIndex((x) => x.id === doelId); if (i >= 0) logStand.max = Math.ceil((i + 1) / PER) * PER; }
   const doel = $(c.doel);
-  deelOpen(doel, 'balk-log');
-  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><h2></h2></div><div class="loglijst"></div>';
-  doel.querySelector('.terug').setAttribute('aria-label', c.terug);
-  /* Alleen het archiefdoosje; de titel voor de schermlezer. */
+  /* Geen terug-pijl en geen doosje (het tabblad zegt waar je bent); de titel voor de schermlezer. */
+  doel.innerHTML = '<div class="wdkop"><h2></h2></div><div class="loglijst"></div>';
   const h2 = doel.querySelector('h2'); h2.className = 'logtitel vh'; h2.textContent = c.titel;
-  h2.insertAdjacentHTML('beforebegin', '<span class="kopicoon logicoon">' + ARCHIEF_IC + '</span>');
   /* De filters: klein rechts in de kop; openen op Alles, Herhaal uit. */
   const fw = document.createElement('div'); fw.className = 'logfilters';
   const tekenFilters = (focus) => {
@@ -5009,9 +5002,7 @@ function logOpenen(soort, doelId) {
   /* Zoeken onderaan in een vaste balk, net als op de tabbladen. */
   vakLeeg($('logZoek'));
   $('logZoek').setAttribute('aria-label', c.titel + ' zoeken');
-  doel.querySelector('.terug').addEventListener('click', () => logSluiten());
   doel.querySelector('.loglijst').addEventListener('click', (e) => { const rij = e.target.closest('.logrij'); if (rij) logRegelWeg(soort, rij.dataset.id); });
-  logStand.laag = laagOpen(() => { logStand.laag = null; logSluiten(); return true; });
   tekenLog();
 }
 function tekenLog() {
@@ -5173,12 +5164,11 @@ function logRegelWegMetOngedaan(soort, id) {
 function logSluiten() {
   const soort = logStand.open;
   if (!soort) return;
-  laagDicht(logStand.laag); logStand.laag = null;
   logStand.open = '';
   sluitKeuze();
   vakLeeg($('logZoek'));
   $('logZoek').blur();
-  deelDicht();
+  $('archiefScherm').innerHTML = '';
 }
 /* Verwijderen gebeurt meteen; Ongedaan maken zet het met dezelfde id terug. */
 const ONGEDAAN = 6 * 1000;
@@ -5574,6 +5564,7 @@ function tekenTab() {
   if (!$('scherm-mappen').hidden) tekenMappen();
   if (!$('scherm-doen').hidden) tekenDoen();
   if (!$('scherm-instellingen').hidden) tekenInstellingen();
+  if (!$('scherm-archief').hidden) tekenLog();
 }
 
 /* Bij elk notitieveld (als thuis): rechts naast "Notitie" knoppen voor een regel bovenaan en een
@@ -7239,7 +7230,6 @@ function tekenDoen() {
     doenBlok(doel, 'gedaan', 'Gedaan', gedaan.map((a) => [a, 'af']), vandaag, { knop }).id = 'gedaan';
   }
   if (!blokken.length && !gedaan.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : zoekPrio ? 'Niets ' + PRIO_NAAM[zoekPrio] + 's' : 'Geen acties of notities'; doel.appendChild(p); }
-  if (!z) logRij(doel, 'archief');
 }
 /* De filterknoppen: icoon en aantal (te laat telt mee). */
 const DUBBELTIK_MS = 350;
@@ -8944,7 +8934,7 @@ document.addEventListener('click', (e) => {
 /* Niet vanaf de rand (daar zit het terug-gebaar van Android), niet tijdens typen,
    niet als er een menu of keuzelijst open is, en alleen bij een duidelijk
    horizontale beweging. */
-const TABS = ['mappen', 'doen', 'instellingen'];
+const TABS = ['mappen', 'doen', 'archief', 'instellingen'];
 /* Een filter verder of terug (-1); false als dat niet kan (zoeken, of al bij het eerste of laatste). */
 function filterVegen(stap) {
   if ($('doenFilters').hidden || schoonTekst($('doenTekst').value)) return false;
