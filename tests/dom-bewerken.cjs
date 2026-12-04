@@ -407,4 +407,21 @@ module.exports = async () => {
     w.eval('sluitKeuze(); actieDicht()'); await slaap(20);
   }
 
+  /* 5zBR. Met het toetsenbord (review 4 dec): het leesvenster vanuit het bewerkscherm toont precies de merkknoppen die de kop
+     verbergt (gemeten), niet de rekensom; zonder toetsenbord de rekensom. */
+  if (deel('5zBR overloop met het toetsenbord: wat de kop verbergt')) {
+    const w = await start(onedrive('')); await rust(800); const d = w.document;
+    w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'o0001', velden: { naam: 'Ramen lappen' } }])"); await rust(300);
+    w.eval("actieOpenen('o0001')"); await slaap(60);
+    w.eval('metToetsen = true');
+    d.querySelector('#actieScherm .wdkop .merk-laag').hidden = true; // zo verbergt de kop hem als hij niet past
+    w.eval('actieVoorbeeld()'); await slaap(40);
+    const lees = () => [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join();
+    controle('toetsenbord: in het leesvenster Nieuw en precies de verborgen ↓', lees() === 'Nieuw,Onbelangrijk', lees());
+    w.eval('sluitKeuze(); metToetsen = false'); await slaap(20);
+    w.eval('actieVoorbeeld()'); await slaap(40);
+    controle('zonder toetsenbord (breed scherm): alleen Nieuw', lees() === 'Nieuw', lees());
+    w.eval('sluitKeuze(); actieDicht()'); await slaap(20);
+  }
+
 };

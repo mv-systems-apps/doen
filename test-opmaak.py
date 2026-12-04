@@ -813,6 +813,19 @@ async def main():
         goed = all(sorted(k + l) == ['Belangrijk', 'Onbelangrijk', 'Vastzetten'] and not set(k) & set(l) and n for (_, k, l, n, _l) in ov)
         check('overloop: kop van het bewerkscherm + leesvenster (via het oog) samen precies punaise, ! en ↓ (niets dubbel), Nieuw in het leesvenster; 280–1280 px', goed and len(ov[3][1]) == 3, str([(w, len(k), len(l)) for (w, k, l, n, _l) in ov]))
         check('leesvenster vanuit de lijst: Nieuw, punaise, ! en ↓, alles in beeld; 280–1280 px', all(x[4] == 'Nieuw,Vastzetten,Belangrijk,Onbelangrijk' for x in ov), str([(x[0], x[4]) for x in ov]))
+        # Met het toetsenbord (review 4 dec): notitie- en merkknoppen samen in de kop; wat daar niet past staat in het leesvenster.
+        tb = []
+        for bw in (280, 320, 360, 420):
+            octx = await b.new_context(viewport={'width': bw, 'height': 760}); op = await octx.new_page()
+            await op.goto(BASIS + 'doen.html'); await op.wait_for_timeout(500); await op.evaluate(DATA); await op.wait_for_timeout(100)
+            await op.evaluate("async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 150)); }")
+            await op.keyboard.press('Shift'); await op.keyboard.press('Tab'); await op.wait_for_timeout(80)
+            kop = await op.evaluate("() => { const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand(); return [...document.querySelectorAll('#actieScherm .wdkop .merkknop')].filter((x) => !x.hidden && x.offsetParent).map((x) => x.getAttribute('aria-label')); }")
+            await op.evaluate("async () => { actieVoorbeeld(); await new Promise((x) => setTimeout(x, 80)); }")
+            lees = await op.evaluate("() => [...document.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).filter((x) => x !== 'Nieuw')")
+            tm = await op.evaluate('metToetsen')
+            tb.append((bw, kop, lees, tm)); await octx.close()
+        check('toetsenbord: kop + leesvenster samen precies punaise, ! en ↓ (niets dubbel, niets kwijt); 280–420 px', all(sorted(k + l) == ['Belangrijk', 'Onbelangrijk', 'Vastzetten'] and not set(k) & set(l) and t for (_, k, l, t) in tb) and any(l for (_, k, l, t) in tb), str([(w, k, l, t) for (w, k, l, t) in tb]))
         # Iconen in de kop van het bewerkscherm en in het leesvenster allemaal 24 px (4 dec).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const maat = (sel) => [...document.querySelectorAll(sel)].filter((s) => s.closest('button').offsetParent).map((s) => Math.round(s.getBoundingClientRect().width) + 'x' + Math.round(s.getBoundingClientRect().height));
           toonScherm('doen'); actieOpenen('ac1'); await w(); const kop = maat('#actieScherm .wdkop button svg'); document.getElementById('actieNotitie').focus(); await w(); const not = maat('#actieScherm .wdkop .notknop svg'); actieDicht();

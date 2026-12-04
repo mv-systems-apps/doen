@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/X/vi6MRG0zYr+nGhrnLUV585K4lDRnmYgcyG8MTfRE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-S10jbLwIio7yFBnoQn+Fp40pFeyd4rI2Ynn0nZMTyNs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-087</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-088</div>
   </section>
 </main>
 
@@ -6497,7 +6497,9 @@ function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
   const inNieuw = geenNieuw ? [] : [['nieuw', '1', INBOX, 'Nieuw', 'nieuw']];
   const merk = [['vast', '1', PIN, 'Vastzetten', 'vast'], ['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'hoog'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'laag']];
   /* overloop (het leesvenster vanuit het bewerkscherm): alleen wat niet in de kop past, en Nieuw. Vanuit de lijst alles (4 dec). */
-  for (const [veld, waarde, ic, naam, kl] of [...inNieuw, ...(overloop ? merk.slice(merkInKop()) : merk)]) {
+  /* overloop: true = wat volgens merkInKop niet in de kop past; een lijst = precies die knoppen (zoals de kop ze nu verbergt). */
+  const over = Array.isArray(overloop) ? merk.filter((x) => overloop.includes(x[4])) : overloop ? merk.slice(merkInKop()) : merk;
+  for (const [veld, waarde, ic, naam, kl] of [...inNieuw, ...over]) {
     const k = document.createElement('button');
     k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop merk-' + kl;
     k.setAttribute('aria-label', naam);
@@ -7952,7 +7954,11 @@ function actieVoorbeeld() {
   notitiePaneel(a, actieVol(a));
   const k = $('keuze');
   k.terugFocus = $('actieLees');
-  if (r && !r.klaar) actieMerkKnoppen(k.querySelector('.kop'), id, 'icoonknop klein', bd.b, true, notitie ? null : { aan: () => bd.nieuwAan, wissel: actieNieuwWissel });
+  /* Met het toetsenbord staan notitie- en merkknoppen samen in de kop en verbergt de kop wat niet past (gemeten): hier precies
+     die knoppen (review 4 dec), anders stond een knop nergens. Zonder toetsenbord de rekensom (de kop wisselt met de notitie). */
+  const kopM = [...document.querySelectorAll('#actieScherm .wdkop .merkknop')];
+  const over = metToetsen && kopM.length ? kopM.filter((m) => m.hidden).map((m) => (/merk-(\w+)/.exec(m.className) || [])[1]) : true;
+  if (r && !r.klaar) actieMerkKnoppen(k.querySelector('.kop'), id, 'icoonknop klein', bd.b, over, notitie ? null : { aan: () => bd.nieuwAan, wissel: actieNieuwWissel });
 }
 function actieNieuwWissel() {
   if (!bd.id) return;
