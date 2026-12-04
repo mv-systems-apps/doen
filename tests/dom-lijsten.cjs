@@ -362,11 +362,12 @@ module.exports = async () => {
     const an = dP.getElementById('actieNaam'); an.value = 'APK keuring'; an.dispatchEvent(new wP.Event('input'));
     Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 200 }); // smal: punaise en prioriteit in het leesvenster
     dP.getElementById('actieLees').click(); await slaap(40);
-    controle('leesknop met een wijziging (4 dec): geen vraag, automatisch opgeslagen, het leesvenster open', dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && dP.querySelector('#keuze .leesnaam').textContent === 'APK keuring');
-    { const ak = wP.eval("[...model.items.values()].find((r) => r.naam === 'APK keuring').id"); wP.eval("handelen([{ actie: 'zet', soort: 'item', id: '" + ak + "', veld: 'naam', oud: 'APK keuring', nieuw: 'APK' }])"); await slaap(30); } // de rest van de test gaat over 'APK'
+    controle('leesknop met een wijziging (4 dec): geen vraag, niets opgeslagen, het leesvenster over het bewerkscherm', !dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && dP.querySelector('#keuze .leesnaam').textContent === 'APK keuring' && wP.eval("model.items.get(" + JSON.stringify(id('APK')) + ").naam") === 'APK');
     dP.querySelector('#keuze .merk-hoog').click(); await slaap(30);
     controle('belangrijk via het leesvenster: meteen', prio() === 'hoog' && dP.querySelector('#keuze .merk-hoog svg path').getAttribute('fill') === '#C62828');
     dP.querySelector('#keuze .kruis').click(); await slaap(30);
+    controle('kruisje van het leesvenster: terug in het bewerkscherm', !dP.getElementById('actieScherm').hidden && dP.getElementById('actieNaam').value === 'APK keuring');
+    wP.eval('actieDicht()'); await slaap(30);
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'prio', 'hoog')"); await slaap(30);
     controle('Vastgezet: belangrijk eerst; schermlezer hoort "vastgezet, belangrijk"', namen().split(',').slice(0, 2).join() === 'Zomaar,Kerstkaarten' && /, vastgezet, belangrijk/.test(dP.querySelector('.actierij[data-id="' + id('Zomaar') + '"] .tekstknop').textContent), namen());
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'prio', 'hoog')"); await slaap(30);

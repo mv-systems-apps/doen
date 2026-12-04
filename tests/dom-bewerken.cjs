@@ -353,20 +353,58 @@ module.exports = async () => {
     controle('bewerkscherm met een wijziging: de browser vraagt het', vraag());
     w.close();
   }
-  /* 5zBO. Het oog in het bewerkscherm slaat automatisch op (4 dec) en opent het leesvenster; een actie in Nieuw blijft in Nieuw. */
-  if (deel('5zBO oog slaat automatisch op, Nieuw blijft')) {
+  /* 5zBO. Het oog in het bewerkscherm (4 dec): het leesvenster komt óver het bewerkscherm met wat daar nu staat, niets
+     opgeslagen; sluiten brengt je terug. Nieuw is daar een wijziging in het bewerkscherm (datum eraf, terug), vastgelegd bij Opslaan. */
+  if (deel('5zBO oog: leesvenster over het bewerkscherm, niets opgeslagen')) {
     const w = await start(onedrive('')); await rust(800); const d = w.document;
-    w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'n0001', velden: { naam: 'Plantjes', nieuw: '1' } }])"); await rust(300);
+    w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'n0001', velden: { naam: 'Plantjes', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'd0001', velden: { naam: 'Snoeien', datum: weekVan(datumTekst(new Date())), herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'e0001', velden: { naam: 'Lamp' } }, { actie: 'nieuw', soort: 'item', id: 't0001', velden: { naam: 'Idee', soort: 'notitie' } }, { actie: 'nieuw', soort: 'item', id: 'k0001', velden: { naam: 'Band plakken', klaar: datumTekst(new Date()) + 'T09:00' } }])"); await rust(300);
+    const rec = (id) => JSON.parse(w.eval("JSON.stringify(itemVan(zoekItem('" + id + "')))"));
+    const zie = () => !d.getElementById('actieScherm').hidden;
     w.eval("actieOpenen('n0001')"); await slaap(60);
     const n = d.getElementById('actieNaam'); n.value = 'Plantjes water'; n.dispatchEvent(new w.Event('input'));
-    d.getElementById('actieLees').click(); await slaap(80);
-    const r = w.eval("JSON.stringify(itemVan(zoekItem('n0001')))");
-    controle('opgeslagen zonder vraag, leesvenster open, nog in Nieuw', JSON.parse(r).naam === 'Plantjes water' && JSON.parse(r).nieuw === '1' && d.getElementById('actieScherm').hidden && !!d.querySelector('#keuze .leesnaam') && d.querySelector('#keuze .leesnaam').textContent === 'Plantjes water' && !d.querySelector('#keuze .bewaarvraag, #keuze [data-vraag]'), r);
-    w.eval('sluitKeuze()'); await slaap(20);
-    w.eval("actieOpenen('n0001')"); await slaap(60);
-    const n2 = d.getElementById('actieNaam'); n2.value = 'Plantjes water geven'; n2.dispatchEvent(new w.Event('input'));
+    w.eval("handelen([{ actie: 'nieuw', soort: 'map', b: '', id: 'cm001', velden: { naam: 'Huis' } }]); bd.map = 'cm001'; bd.nieuweLijst = { id: 'lnw00001', naam: 'Kamerplanten' }; bd.lijst = 'lnw00001'"); await slaap(20);
+    d.getElementById('actieLees').click(); await slaap(60);
+    const k = d.getElementById('keuze');
+    controle('oog: leesvenster met de wijziging (ook een nieuwe lijst), bewerkscherm eronder, niets opgeslagen', !!k && k.querySelector('.leesnaam').textContent === 'Plantjes water' && zie() && rec('n0001').naam === 'Plantjes' && rec('n0001').nieuw === '1' && !!k.querySelector('.leesplekregel') && /Kamerplanten/.test(k.querySelector('.leesplekregel').textContent), String(w.eval('bd.map')) + '|' + String(k && k.querySelector('.leesplekregel') && k.querySelector('.leesplekregel').textContent));
+    controle('leesvenster: geen Naar Archief; Nieuw staat aan', !k.querySelector('#eenNaarArchief') && k.querySelector('.merk-nieuw').getAttribute('aria-pressed') === 'true');
+    k.querySelector('.kruis').click(); await slaap(40);
+    controle('kruisje: terug in het bewerkscherm, de wijziging staat er nog, focus op het oog', !d.getElementById('keuze') && zie() && d.getElementById('actieNaam').value === 'Plantjes water' && d.activeElement === d.getElementById('actieLees') && rec('n0001').naam === 'Plantjes');
+    w.eval("bd.map = ''; bd.nieuweLijst = null; bd.lijst = ''");
     d.getElementById('actieOpslaan').click(); await slaap(60);
-    controle('Opslaan met een wijziging haalt hem wel uit Nieuw', !w.eval("itemVan(zoekItem('n0001')).nieuw"));
+    controle('Opslaan met een wijziging (Nieuw niet aangetikt): opgeslagen en uit Nieuw', rec('n0001').naam === 'Plantjes water' && !rec('n0001').nieuw);
+    w.eval("actieOpenen('n0001')"); await slaap(60); w.eval("actieDicht()"); await slaap(20);
+    // Nieuw in het leesvenster: datum en herhalen eraf in het bewerkscherm, nog een tik zet ze terug.
+    w.eval("actieOpenen('d0001')"); await slaap(60);
+    const wk = w.eval('bd.datum');
+    d.getElementById('actieLees').click(); await slaap(40);
+    d.querySelector('#keuze .merk-nieuw').click(); await slaap(40);
+    controle('Nieuw: leesvenster dicht, datum en herhalen weg in het bewerkscherm, item nog onveranderd, kruisje vraagt', !d.getElementById('keuze') && zie() && w.eval('bd.datum') === '' && w.eval('bd.herhaal') === '' && d.getElementById('datumVeld').hidden && rec('d0001').datum === wk && !rec('d0001').nieuw && w.eval('bdGewijzigd()'));
+    d.getElementById('actieLees').click(); await slaap(40);
+    controle('opnieuw het oog: Nieuw aan, geen datum', d.querySelector('#keuze .merk-nieuw').getAttribute('aria-pressed') === 'true' && /geen datum/.test(d.querySelector('#keuze .notitievol').textContent));
+    d.querySelector('#keuze .merk-nieuw').click(); await slaap(40);
+    controle('nog een tik: datum en herhalen terug, geen wijziging meer', w.eval('bd.datum') === wk && w.eval('bd.herhaal') === 'week' && !w.eval('bdGewijzigd()'));
+    d.getElementById('actieLees').click(); await slaap(40); d.querySelector('#keuze .merk-nieuw').click(); await slaap(40);
+    d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('Opslaan na Nieuw: in Nieuw, zonder datum en herhalen', rec('d0001').nieuw === '1' && !rec('d0001').datum && !rec('d0001').herhaal, JSON.stringify(rec('d0001')));
+    // Alleen Nieuw aangetikt (geen datum): ook dat is een wijziging, het kruisje vraagt.
+    w.eval("actieOpenen('e0001')"); await slaap(60);
+    d.getElementById('actieLees').click(); await slaap(40); d.querySelector('#keuze .merk-nieuw').click(); await slaap(40);
+    controle('alleen Nieuw aangetikt: telt als wijziging', w.eval('bdGewijzigd()'));
+    w.eval('bd.oud = null; actieDicht()'); await slaap(20);
+    // Nieuw aan en daarna toch een periode gekozen: geen Nieuw (een item met datum staat nooit in Nieuw).
+    w.eval("actieOpenen('e0001')"); await slaap(60);
+    d.getElementById('actieLees').click(); await slaap(40); d.querySelector('#keuze .merk-nieuw').click(); await slaap(40);
+    [...d.querySelectorAll('#wanneerSoort button')].find((x) => x.getAttribute('aria-label') === 'Week').click(); await slaap(10);
+    d.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('Nieuw en dan een periode: opgeslagen met datum, niet in Nieuw', !!rec('e0001').datum && !rec('e0001').nieuw, JSON.stringify(rec('e0001')));
+    // Een notitie: geen Nieuw.
+    w.eval("actieOpenen('t0001')"); await slaap(60); d.getElementById('actieLees').click(); await slaap(40);
+    controle('notitie: geen Nieuw in het leesvenster', !!d.getElementById('keuze') && !d.querySelector('#keuze .merk-nieuw'));
+    w.eval('sluitKeuze(); actieDicht()'); await slaap(20);
+    // Een gedaan item: geen knoppen (geen Naar Archief, geen Nieuw), zoals in de kop.
+    w.eval("actieOpenen('k0001')"); await slaap(60); d.getElementById('actieLees').click(); await slaap(40);
+    controle('gedaan item: leesvenster zonder knoppen', !!d.getElementById('keuze') && !d.querySelector('#keuze .merkknop, #keuze #eenNaarArchief'));
+    w.eval('sluitKeuze(); actieDicht()'); await slaap(20);
   }
 
 };

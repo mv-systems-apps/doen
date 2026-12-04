@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SamDg98M7GQvhX8aiQJ8BwC9gDI+wBYiL0ByXGPoL4E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-N4kT5dtMHb4eCN0O9YvxMZAPPbPGBZJNlkaoleFgrLM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-081</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-082</div>
   </section>
 </main>
 
@@ -5466,11 +5466,11 @@ function notitiePaneel(a, inhoud) {
   k.innerHTML = '<div class="paneel"><div class="kop"><span class="leesplek"></span><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><h3 class="leesnaam"></h3></div>';
   k.querySelector('.leesnaam').textContent = a.naam;
   k.querySelector('.leesplek').innerHTML = OOG(24);
-  { const c = a.b && model ? model.mappen.get(a.b) : null, ln = c ? (lijstNaamVan(a) || 'Lijst?') : '';
+  { const c = a.b && model ? model.mappen.get(a.b) : null, lnv = a.lijstNaam || lijstNaamVan(a), ln = c ? (lnv || 'Lijst?') : '';
     if (c) { const tmp = document.createElement('div');
-      const tx = document.createElement('span'), l1 = document.createElement('span'); l1.textContent = ln; if (!lijstNaamVan(a)) l1.className = 'zonder';
+      const tx = document.createElement('span'), l1 = document.createElement('span'); l1.textContent = ln; if (!lnv) l1.className = 'zonder';
       tx.append(l1, ' · ' + c.naam);
-      nregel(tmp, lijstIcoon('#6B7482', !lijstNaamVan(a)).replace(/width="22" height="22"/, 'width="17" height="17"'), tx, 'grijs');
+      nregel(tmp, lijstIcoon('#6B7482', !lnv).replace(/width="22" height="22"/, 'width="17" height="17"'), tx, 'grijs');
       const pl = tmp.firstChild; pl.classList.add('leesplekregel');
       inhoud.insertBefore(pl, inhoud.querySelector('.nregel.grijs')); } }
   k.querySelector('.paneel').appendChild(inhoud);
@@ -6478,7 +6478,7 @@ function merkInKop() {
   const kop = Math.min(window.innerWidth - 15, 612), vast = 8 + 44 + 6 + 44 + 4 + 44 + 6;
   return Math.max(0, Math.min(3, Math.floor((kop - vast) / 48)));
 }
-function actieMerkKnoppen(kop, id, klasse, b, overloop) {
+function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
   const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
   if (!vind()) return;
   const kruis = kop.querySelector('.kruis, #actieLees, #actieDicht'); // in het bewerkscherm links van het oog
@@ -6487,17 +6487,20 @@ function actieMerkKnoppen(kop, id, klasse, b, overloop) {
   /* Het bewerkscherm (rond): één prioriteitsknop die rondgaat (gewoon → ! → ↓), anders past de kop niet op 360 px. */
   /* Nieuw (4 dec): een bestaande actie zelf weer in Nieuw zetten, of eruit halen; niet bij een notitie (die komt nooit in Nieuw). */
   /* Niet in het bewerkscherm (4 dec): Nieuw haalt de datum weg terwijl het scherm die nog toont. */
-  const inNieuw = vind().soort === 'notitie' || kop.closest('#actieScherm') ? [] : [['nieuw', '1', INBOX, 'Nieuw', 'nieuw']];
+  /* nieuwEigen (het leesvenster vanuit het bewerkscherm): { aan, wissel } in plaats van meteen zetten; null = geen Nieuw. */
+  const geenNieuw = nieuwEigen !== undefined ? !nieuwEigen : vind().soort === 'notitie' || kop.closest('#actieScherm');
+  const inNieuw = geenNieuw ? [] : [['nieuw', '1', INBOX, 'Nieuw', 'nieuw']];
   const merk = [['vast', '1', PIN, 'Vastzetten', 'vast'], ['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'hoog'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'laag']];
   /* overloop (het leesvenster): alleen wat niet in de kop van het bewerkscherm past, en Nieuw. */
   for (const [veld, waarde, ic, naam, kl] of [...inNieuw, ...(overloop ? merk.slice(merkInKop()) : merk)]) {
     const k = document.createElement('button');
     k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop merk-' + kl;
     k.setAttribute('aria-label', naam);
-    const zet = () => { const r = vind(), aan = !!r && r[veld] === waarde; k.setAttribute('aria-pressed', String(aan)); k.innerHTML = ic(aan); };
+    const eigen = veld === 'nieuw' && nieuwEigen;
+    const zet = () => { const r = vind(), aan = eigen ? nieuwEigen.aan() : !!r && r[veld] === waarde; k.setAttribute('aria-pressed', String(aan)); k.innerHTML = ic(aan); };
     zet(); knoppen.push(zet);
     /* Belangrijk en onbelangrijk sluiten elkaar uit: na een tik beide bijwerken. */
-    k.addEventListener('click', () => { actieMerk(id, veld, waarde, b); for (const z of knoppen) z(); });
+    k.addEventListener('click', () => { if (eigen) { nieuwEigen.wissel(); return; } actieMerk(id, veld, waarde, b); for (const z of knoppen) z(); });
     kop.insertBefore(k, kruis);
   }
 }
@@ -7703,7 +7706,7 @@ const bd = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: ''
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
 function bdGewijzigd() {
   const o = bd.oud;
-  return !!o && (schoonTekst(bd.naam) !== o.naam || schoonNotitie(bd.notitie) !== o.notitie || bd.link.trim() !== linkTekst(o.link) || bd.soort !== soortVan(o) || bd.lijst !== (o.lijst || '') || bd.map !== (o.b || '') ||
+  return !!o && (schoonTekst(bd.naam) !== o.naam || schoonNotitie(bd.notitie) !== o.notitie || bd.link.trim() !== linkTekst(o.link) || bd.soort !== soortVan(o) || bd.lijst !== (o.lijst || '') || bd.map !== (o.b || '') || bd.nieuwAan !== !!o.nieuw ||
     (bd.soort === 'actie' && (bd.datum !== o.datum || bd.herhaal !== o.herhaal)));
 }
 /* Kop, Wanneer/Herhalen en de omzetknop volgens bd.soort. */
@@ -7866,7 +7869,7 @@ function actieOpenen(id, b) {
   if (!a) { bd.b = vorige; return; }
   /* Een notitie: zonder Wanneer en Herhalen; de kop zegt welke soort het is. Omzetten wisselt
      meteen kop en velden; Opslaan legt het vast. */
-  Object.assign(bd, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, map: a.b || '' });
+  Object.assign(bd, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, map: a.b || '', nieuwAan: !!a.nieuw, nieuwGetikt: false, voorNieuw: null });
   bd.laag = laagOpen(() => {
     if (!bd.id) return true;
     if (bdGewijzigd()) return () => { if (!$('keuze')) actieVraag(); };
@@ -7907,15 +7910,14 @@ function actieOpenen(id, b) {
   link.addEventListener('input', () => { bd.link = link.value; });
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
   $('actieDicht').addEventListener('click', () => { if (bdGewijzigd()) actieVraag(); else actieDicht(); });
-  /* Lezen: links van het kruisje. Met wijzigingen eerst automatisch opslaan (4 dec; Nieuw blijft), dan het leesvenster. */
+  /* Lezen: links van het kruisje. Het leesvenster komt óver het bewerkscherm, met wat er nu in staat; niets opgeslagen (4 dec). */
   { const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'icoonknop'; lk.id = 'actieLees'; lk.setAttribute('aria-label', 'Lezen'); lk.innerHTML = OOG(24);
     $('actieDicht').before(lk);
     /* Punaise, belangrijk en onbelangrijk in de kop (4 dec), op de plek van de notitieknoppen (die alleen in het notitieveld).
        Bij een open actie of notitie; wat niet past staat in het leesvenster. */
     const r0 = itemVan(bd.oud); if (r0 && !r0.klaar) actieMerkKnoppen(document.querySelector('#actieScherm .wdkop'), id, 'icoonknop', bd.b);
     const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand();
-    lk.addEventListener('click', () => { const bb = bd.b, lees = () => { const x = (bb !== undefined && itemIn(bb, id)) || zoekItem(id); if (x) actieLezen(x); };
-      if (bdGewijzigd()) { actieOpslaan({ nieuwHouden: true }); if (!bd.id) lees(); } else { actieDicht(); lees(); } }); }
+    lk.addEventListener('click', actieVoorbeeld); }
   $('actieLijst').addEventListener('click', lijstKiezen);
   if ($('actieMap')) $('actieMap').addEventListener('click', mapVeldKiezen);
   tekenPlekVelden();
@@ -7927,6 +7929,31 @@ function actieOpenen(id, b) {
 /* Het paneel van een actie (naar links vegen): de notitie (met link en tags), dan grijs wanneer (of "gedaan …",
    of "geen datum") en, als hij herhaalt, hoe ("Elke zondag"). Er staat dus altijd iets (31). */
 const KALENDER = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B7482" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>';
+/* Het leesvenster vanuit het bewerkscherm (4 dec): het item zoals het bewerkscherm het nu toont, over dat scherm heen;
+   sluiten brengt je terug in het bewerkscherm. Punaise, ! en ↓ (wat niet in de kop past) werken meteen, zoals in de kop;
+   Nieuw is hier een wijziging in het bewerkscherm (datum en herhalen eraf, nog een tik zet ze terug), vastgelegd bij
+   Opslaan. Geen Naar Archief: het item zou verdwijnen terwijl je het bewerkt. */
+function actieVoorbeeld() {
+  const id = bd.id, x = (bd.b !== undefined && itemIn(bd.b, id)) || zoekItem(id), r = itemVan(x);
+  if (!x) return;
+  const notitie = bd.soort === 'notitie', datum = notitie ? '' : bd.datum, link = linkVanInvoer(bd.link);
+  const n = bd.nieuweLijst, nl = n && n.id === bd.lijst ? n.naam : '';
+  const a = Object.assign({}, x, { naam: schoonTekst(bd.naam) || x.naam, notitie: schoonNotitie(bd.notitie), link: link === null ? '' : link, soort: notitie ? 'notitie' : '',
+    datum, herhaal: datum ? bd.herhaal : '', maanddag: datum === (x.datum || '') ? x.maanddag : '', lijst: bd.lijst, b: bd.map, lijstNaam: nl });
+  notitiePaneel(a, actieVol(a));
+  const k = $('keuze');
+  k.terugFocus = $('actieLees');
+  if (r && !r.klaar) actieMerkKnoppen(k.querySelector('.kop'), id, 'icoonknop klein', bd.b, true, notitie ? null : { aan: () => bd.nieuwAan, wissel: actieNieuwWissel });
+}
+function actieNieuwWissel() {
+  if (!bd.id) return;
+  if (!bd.nieuwAan) { bd.voorNieuw = { datum: bd.datum, herhaal: bd.herhaal }; bd.datum = ''; bd.herhaal = ''; bd.nieuwAan = true; }
+  else { const v = bd.voorNieuw; bd.nieuwAan = false; bd.voorNieuw = null; if (v) { bd.datum = v.datum; bd.herhaal = v.herhaal; } }
+  bd.nieuwGetikt = true;
+  /* Meteen terug: je ziet dat de datum eraf is (of terug). */
+  sluitKeuze();
+  tekenSoort();
+}
 function actieVol(a) {
   const vol = document.createElement('div');
   vol.className = 'notitievol';
@@ -8093,8 +8120,7 @@ function weerTerugMelding(id, soort, record, b) {
     { tekst: 'Terugzetten', actie: () => { meldingWeg(mid); handelen(b === undefined ? [{ actie: 'terug', soort, id, record }] : metDoel([{ actie: 'terug', soort, id, record }], b)); } },
     { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid) }]);
 }
-/* nieuwHouden: automatisch opgeslagen (het oog, 4 dec): Nieuw blijft. */
-function actieOpslaan(opties) {
+function actieOpslaan() {
   const o = bd.oud;
   const naam = schoonTekst(bd.naam);
   if (!naam) { $('actieNaam').focus(); return; }
@@ -8138,8 +8164,10 @@ function actieOpslaan(opties) {
   const omgezet = bd.soort !== soortVan(o);
   const wasAf = !!(huidig && huidig.klaar); // vóór handelen: het record verandert ter plekke
   if (omgezet) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'soort', oud: huidig && huidig.soort || '', nieuw: notitie ? 'notitie' : '' });
-  /* Opgeslagen mét een wijziging (ook verplaatsen): niet meer Nieuw. Sluiten of Opslaan zonder wijziging laat hem in Nieuw. */
-  if (huidig && huidig.nieuw && (h.length || verhuist) && !(opties && opties.nieuwHouden)) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw, nieuw: '' });
+  /* Opgeslagen mét een wijziging (ook verplaatsen): niet meer Nieuw. Sluiten of Opslaan zonder wijziging laat hem in Nieuw.
+     Nieuw zelf aan- of uitgetikt (leesvenster, 4 dec): dat geldt; alleen een actie zonder datum kan in Nieuw. */
+  const nieuwWil = bd.nieuwGetikt ? (bd.nieuwAan && !notitie && !velden.datum ? '1' : '') : huidig && huidig.nieuw && !(h.length || verhuist) ? huidig.nieuw : '';
+  if (huidig && (huidig.nieuw || '') !== nieuwWil) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw || '', nieuw: nieuwWil });
   if (omgezet && notitie && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   if (notitie && huidig && huidig.van) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'van', oud: huidig.van, nieuw: '' });
   /* Herhalen uitgezet bij een actie die al eens is gedaan: weer gewoon open, anders
