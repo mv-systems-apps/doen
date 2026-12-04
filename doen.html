@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gH4b6CX45kJLGER+hGqAcsT/XCm5A8oHF06BsdsTL3o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b5ZUrmPQFb52zovw7bdLhtm5X09gBND0AuTMRUfJMIo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -423,6 +423,7 @@
   /* Archief: de vijf filters klein rechts in de kop; de gekozen gevuld in zijn kleur. */
   .wdkop .logfilters{margin-left:auto;margin-right:4px;display:flex;gap:4px} /* rechts in de kop; links het archiefdoosje */
   .kopbalk .naararchief{margin-left:auto} /* rechts in de kop Huidig */
+  #keuze .naararchiefknop{flex:1;display:flex;align-items:center;justify-content:center;gap:8px} /* Doen sluiten?: de voorkeursknop, over de hele breedte */
   #archiefScherm .wdkop .logicoon{width:44px;height:44px;display:flex;align-items:center;justify-content:center} /* 4 px: twee gevulde knoppen raken elkaar niet */
   .wdkop .logtijd{display:flex;gap:4px} /* Herhaal op dezelfde afstand erachter; het groen onderscheidt */
   /* Archief: het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
@@ -799,7 +800,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-097</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-098</div>
   </section>
 </main>
 
@@ -2591,13 +2592,25 @@ function laagPush(l) {
 let scrollDoorApp = 0;
 function naarBoven() { const m = $('midden'); if (m.scrollTop !== 0) { scrollDoorApp = Date.now(); m.scrollTop = 0; } }
 function laagOpen(sluit) { const l = { nr: 0, sluit }; laagPush(l); return l; }
-/* De onderste laag (4 dec): terug op Lijsten, met niets erboven, vraagt eerst "Doen sluiten?". Ja: deze laag weg en verder
-   terug (de app uit; in een browsertabblad de vorige pagina). Nee, het kruisje of nog eens terug: blijven. */
+/* De onderste laag (4 dec): terug op Lijsten, met niets erboven, vraagt eerst "Doen sluiten?". Nee | Ja, daaronder groot
+   Naar Archief (de voorkeur: gevuld, met de focus). Ja: deze laag weg en verder terug (de app uit; in een browsertabblad de
+   vorige pagina). Nee, het kruisje of nog eens terug: blijven. */
 let basisLaag = null;
-function basisLaagOpen() {
-  basisLaag = laagOpen(() => () => bevestigPaneel({ titel: 'Doen sluiten?', ja: 'Ja', nee: 'Nee', rood: false,
-    opJa: () => { laagDicht(basisLaag); basisLaag = null; history.back(); } }));
+function sluitenVraag() {
+  const k = bevestigPaneel({ titel: 'Doen sluiten?', ja: 'Ja', nee: 'Nee', rood: false, toon: false,
+    opJa: () => { laagDicht(basisLaag); basisLaag = null; history.back(); } });
+  const rij = k.querySelector('.bewerkknoppen');
+  rij.querySelector('.knop:last-child').className = 'knop tweede grijs';
+  rij.style.paddingBottom = '0';
+  const onder = document.createElement('div'); onder.className = 'bewerkknoppen'; onder.style.padding = '12px 16px 16px';
+  const a = document.createElement('button'); a.type = 'button'; a.className = 'knop naararchiefknop'; a.id = 'sluitenArchief';
+  a.innerHTML = ARCHIEF_IC.replace(/#334E68/g, '#FFFFFF') + '<span>Naar Archief</span>';
+  a.addEventListener('click', () => { sluitKeuze(); logOpenen(); });
+  onder.appendChild(a); rij.after(onder);
+  keuzeTonen(k);
+  a.focus({ preventScroll: true });
 }
+function basisLaagOpen() { basisLaag = laagOpen(() => () => sluitenVraag()); }
 function laagDicht(l) { if (l) lagen.delete(l.nr); }
 
 /* ---------- deelschermen ---------- */

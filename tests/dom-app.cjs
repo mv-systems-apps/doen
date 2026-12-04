@@ -355,12 +355,16 @@ module.exports = async () => {
     controle('bij het starten: Lijsten, geen vraag', !d.getElementById('scherm-doen').hidden && !vraag());
     w.history.back(); await slaap(150);
     const k = vraag();
-    controle('terug op Lijsten: de vraag Doen sluiten? met Nee en Ja (Ja niet rood)', !!k && [...k.querySelectorAll('.bewerkknoppen .knop')].map((b) => b.textContent).join() === 'Nee,Ja' && !k.querySelector('.knop.rood'));
+    controle('terug op Lijsten: Doen sluiten? met Nee | Ja (licht) en daaronder Naar Archief (de voorkeur, met de focus)', !!k && [...k.querySelectorAll('.bewerkknoppen .knop')].map((b) => b.textContent).join() === 'Nee,Ja,Naar Archief' && !k.querySelector('.knop.rood')
+      && [...k.querySelectorAll('.bewerkknoppen .knop')].slice(0, 2).every((b) => b.classList.contains('tweede')) && !k.querySelector('#sluitenArchief').classList.contains('tweede') && d.activeElement === k.querySelector('#sluitenArchief'));
     w.history.back(); await slaap(150);
     controle('nog eens terug terwijl de vraag openstaat: de vraag dicht, nog in de app op Lijsten', !vraag() && !d.getElementById('scherm-doen').hidden && !!w.eval('basisLaag'));
     w.history.back(); await slaap(150);
     vraag().querySelector('.knop.tweede').click(); await slaap(50);
     controle('Nee: blijven, de vraag komt de volgende keer weer', !vraag() && !d.getElementById('scherm-doen').hidden);
+    w.history.back(); await slaap(150);
+    vraag().querySelector('#sluitenArchief').click(); await slaap(50);
+    controle('Naar Archief: het tabblad Archief, de vraag dicht', !vraag() && !d.getElementById('scherm-archief').hidden);
     d.getElementById('tab-mappen').click(); await slaap(30);
     w.history.back(); await slaap(150);
     controle('op Mappen: terug gaat naar Lijsten, zonder vraag', !d.getElementById('scherm-doen').hidden && !vraag());
