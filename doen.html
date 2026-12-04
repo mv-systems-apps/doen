@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1ZbJJDCC/VfWbK4HGFGH8sHcBVin8V6Ldz9fGAYoI7Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1KXqh/lqsfls5pWVDfjCx01YmccImLyYGI/8MN4wT70='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-068</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-069</div>
   </section>
 </main>
 
@@ -930,6 +930,8 @@ const SCHEMA = {
     /* nieuw "1": snel toegevoegd, nog niet bekeken; tot je het één keer opslaat in het bewerkscherm. */
     nieuw: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
     van: { type: 'tekst', streng: true, zet: true, geldig: ALS_ID, samen: 'stil' },
+    /* archief: de id van de regel in Archief bij dit afvinken (gewone actie, of de gedane kopie); terugtikken haalt die weg. */
+    archief: { type: 'tekst', streng: true, zet: true, geldig: ALS_ID, samen: 'stil' },
     op: { type: 'tekst', streng: true, geldig: ALS_TIJD },
     opu: { type: 'tekst', streng: true, geldig: ALS_TIJD },
     /* ontv: wanneer het item in dit bestand kwam door verplaatsen (wereldtijd van de handeling). Staat
@@ -1341,10 +1343,11 @@ function handelVervang(model, h) {
 function pasToe(model, h) {
   const regel = eigen(HANDELINGEN, h.actie);
   if (!regel || (regel.soort && regel.soort !== h.soort)) return { status: 'vervallen', reden: 'onbekend' };
-  /* De regel in Archief en de gedane kopie van een herhalende (bij: de herhalende, voor: zijn datum bij het afvinken):
-     is die datum intussen al doorgeschoven, dan was hij voor deze keer al afgevinkt (op een ander apparaat): niet nog
-     eens. */
-  if (h.bij && typeof h.voor === 'string') { const r = model.items.get(h.bij); if (r && r.herhaal && r.datum !== h.voor) return { status: 'al', reden: 'al-gedaan' }; }
+  /* De regel in Archief en de gedane kopie van een herhalende (bij: de herhalende, voorKlaar: zijn afvinkmoment vóór dit
+     afvinken; 4 dec): is hij intussen ergens anders afgevinkt (klaar veranderd), dan niet nog eens. Een met de hand
+     verschoven datum telt niet als gedaan. Oud (voor: de datum bij het afvinken) nog uit een wachtrij: zoals vroeger. */
+  if (h.bij && typeof h.voorKlaar === 'string') { const r = model.items.get(h.bij); if (r && r.herhaal && (r.klaar || '') !== h.voorKlaar) return { status: 'al', reden: 'al-gedaan' }; }
+  else if (h.bij && typeof h.voor === 'string') { const r = model.items.get(h.bij); if (r && r.herhaal && r.datum !== h.voor) return { status: 'al', reden: 'al-gedaan' }; }
   return pasToeIn(model, h, regel, verzameling(model, h.soort));
 }
 function pasToeIn(model, h, regel, verz) {
@@ -2074,10 +2077,15 @@ function notitieVan(r, model) {
 /* Een herhalende actie: in Gedaan komt een losse gedane kopie (kopieId) met de keer die nu af is (datum),
    de lijst en de notitie, en van = de herhalende. */
 function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId) {
-  const hs = [{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: t }];
-  /* Bij een herhalende: Archief en de kopie onthouden bij welke keer ze horen (bij, voor), en komen vóór het doorschuiven. */
-  const keer = a.herhaal ? { bij: a.id, voor: a.datum || '' } : {};
+  const klaarZet = { actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: t };
+  /* Bij een herhalende: Archief en de kopie onthouden bij welke keer ze horen (bij, voorKlaar = het afvinkmoment ervoor)
+     en komen vóór het zetten van klaar (anders slaat de kern ze zelf over) en vóór het doorschuiven. */
+  const keer = a.herhaal ? { bij: a.id, voorKlaar: record.klaar || '' } : {};
+  const hs = a.herhaal ? [] : [klaarZet];
   if (archiefRegelId) hs.push(Object.assign({ actie: 'archief', soort: 'archief', id: archiefRegelId, naam: a.naam, tijd: t }, keer));
+  /* De actie (of bij een herhalende de kopie) onthoudt de id van zijn regel in Archief: terugtikken haalt precies die weg,
+     ook na hernoemen (4 dec). Zonder regel: een oude id eraf. */
+  if (!a.herhaal && (archiefRegelId || record.archief) && (record.archief || '') !== (archiefRegelId || '')) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'archief', oud: record.archief || '', nieuw: archiefRegelId || '' });
   /* Per maand/kwartaal/jaar op een dag: de gewenste dag van de maand (maanddag, anders de dag van de datum). */
   const opDag = a.herhaal && periodeSoort(a.datum) === 'dag' && a.herhaal !== 'week';
   const wens = opDag ? (a.maanddag || +a.datum.slice(8, 10)) : 0;
@@ -2085,11 +2093,13 @@ function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId) {
     const v = { naam: a.naam, datum: a.datum, klaar: t, van: a.id };
     /* De kopie onthoudt de gewenste dag, zodat terugtikken de maanddag van de herhalende kan herstellen (4 dec). */
     if (wens) v.maanddag = String(wens);
+    if (archiefRegelId) v.archief = archiefRegelId;
     if (record.lijst) v.lijst = record.lijst;
     if (record.notitie) v.notitie = record.notitie;
     if (record.link) v.link = record.link;
     hs.push(Object.assign({ actie: 'nieuw', soort: 'item', id: kopieId, velden: v }, keer));
   }
+  if (a.herhaal) hs.push(klaarZet);
   if (a.herhaal) {
     const volgende = volgendeKeer(a.datum, a.herhaal, vandaag, wens);
     hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende });
@@ -2108,6 +2118,8 @@ function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId) {
    ook weg, want hij was dus niet gedaan. Niet meegegeven (opnieuw intypen): Archief blijft. */
 function uitArchief(record, archief) {
   if (!archief || !record.klaar) return [];
+  /* Met de id van zijn regel (4 dec): precies die (staat hij er niet meer, dan niets); zonder: op naam en tijd. */
+  if (record.archief) return archief.has(record.archief) ? [{ actie: 'weg', soort: 'archief', id: record.archief }] : [];
   for (const [id, g] of archief) if (g.tijd === record.klaar && g.naam === record.naam) return [{ actie: 'weg', soort: 'archief', id }];
   return [];
 }
@@ -2127,6 +2139,7 @@ function bouwTerugGedaan(a, record, herhalend, archief) {
   }
   const hs = uitArchief(record, archief).concat([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: '' }]);
   if (record.van) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'van', oud: record.van, nieuw: '' });
+  if (record.archief) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'archief', oud: record.archief, nieuw: '' });
   return hs;
 }
 /* ---- lokale backup: CSV en opruimen ---- */

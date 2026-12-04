@@ -134,6 +134,14 @@ MUTATIES = [
   ('maanddag: op de gewenste dag toch gezet', "const md = +record.datum.slice(8, 10) === +record.maanddag ? '' : record.maanddag;", 'const md = record.maanddag;'),
   ('maanddag: oude kopie wist maanddag', "if (/^([1-9]|[12]\\d|3[01])$/.test(record.maanddag || '') && periodeSoort(record.datum) === 'dag') {", "if (periodeSoort(record.datum) === 'dag') {"),
   ('maanddag: ook per week', "const opDag = a.herhaal && periodeSoort(a.datum) === 'dag' && a.herhaal !== 'week';", "const opDag = a.herhaal && periodeSoort(a.datum) === 'dag';"),
+  ('dubbel afvinken: weer op de datum', "if (h.bij && typeof h.voorKlaar === 'string') { const r = model.items.get(h.bij); if (r && r.herhaal && (r.klaar || '') !== h.voorKlaar)", "if (h.bij && typeof h.voorKlaar === 'string') { const r = model.items.get(h.bij); if (r && r.herhaal && r.datum !== (h.voor || '2026-02-01'))"),
+  ('dubbel afvinken: geen bescherming', "(r.klaar || '') !== h.voorKlaar) return { status: 'al', reden: 'al-gedaan' }; }", "false) return { status: 'al', reden: 'al-gedaan' }; }"),
+  ('dubbel afvinken: klaar vóór de kopie', '  const hs = a.herhaal ? [] : [klaarZet];', '  const hs = [klaarZet];'),
+  ('dubbel afvinken: oude wachtrij genegeerd', "  else if (h.bij && typeof h.voor === 'string') {", '  else if (false) {'),
+  ('archief-id: kopie zonder id', '    if (archiefRegelId) v.archief = archiefRegelId;\n', ''),
+  ('archief-id: gewone actie zonder id', "  if (!a.herhaal && (archiefRegelId || record.archief) && (record.archief || '') !== (archiefRegelId || '')) hs.push(", '  if (false) hs.push('),
+  ('archief-id: terugtikken zoekt op naam', "  if (record.archief) return archief.has(record.archief) ? [{ actie: 'weg', soort: 'archief', id: record.archief }] : [];\n", ''),
+  ('archief-id: blijft na terugtikken', "  if (record.archief) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'archief', oud: record.archief, nieuw: '' });\n", ''),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

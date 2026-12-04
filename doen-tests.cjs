@@ -72,11 +72,11 @@ controle('notitie: datum, regel bovenaan en onderaan (een lege regel wordt herge
     '05-03  "a\\n"@2input "a\\n"@2input "\\na"@0input "\\na"@0input ""@0input "05-03 \\na"@6input "05-03 \\na"@6input "05-03 "@6input "05-03 "@6input "05-03 \\na"@6input');
 });
 
-controle('notitie-iconen: het gevulde blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder)', () => {
+controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder); sinds 4 dec zonder grijze vulling', () => {
   const ic = (n) => (scripts.match(new RegExp('const ' + n + " = '([^\\n]*)';")) || [])[1] || '';
   const boven = ic('REGEL_BOVEN'), onder = ic('REGEL_ONDER');
   const blok = (t) => t.indexOf('<rect'), streep = (t) => t.indexOf('M4 ');
-  return (/<rect[^>]*fill="#[0-9A-F]{6}"/.test(boven) && /<rect[^>]*fill="#[0-9A-F]{6}"/.test(onder) && blok(boven) < streep(boven) && streep(onder) < blok(onder) && /y="3"/.test(boven) && /y="13"/.test(onder)) || [boven, onder].join(' | ');
+  return (/<rect[^>]*fill="none"/.test(boven) && /<rect[^>]*fill="none"/.test(onder) && blok(boven) < streep(boven) && streep(onder) < blok(onder) && /y="3"/.test(boven) && /y="13"/.test(onder)) || [boven, onder].join(' | ');
 });
 
 /* ---------- duur ---------- */
@@ -577,7 +577,7 @@ controle('3.1 afvinken: herhalend schuift door en onthoudt de dag van de maand; 
     const h1 = k.bouwAfvinken(huur, m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111');
     const h2 = k.bouwAfvinken(bel, m.items.get('a2222'), '2026-02-01T10:00', '2026-02-01', '');
     return gelijk([h1.map((h) => h.actie + (h.veld ? ':' + h.veld + '=' + h.nieuw : '')).join(), h2.map((h) => h.actie).join()].join('|'),
-      'zet:klaar=2026-02-01T10:00,archief,zet:datum=2026-02-28,zet:maanddag=31|zet');
+      'archief,zet:klaar=2026-02-01T10:00,zet:datum=2026-02-28,zet:maanddag=31|zet');
   }));
 controle('afvinken (29 nov): eenmalig → vast en prioriteit eraf; herhalend houdt ze', () => bouwTest(
   { items: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand', vast: '1', prio: 'hoog' }, a2222: { naam: 'Bellen', vast: '1', prio: 'hoog' }, a3333: { naam: 'Mailen', prio: 'laag' } } }, (k, m) => {
@@ -635,6 +635,41 @@ controle('4 dec: een oude kopie zonder maanddag laat de maanddag van de herhalen
     for (const h of k.bouwTerugGedaan(k.actieLijst(m).find((x) => x.id === 'k1111'), m.items.get('k1111'), m.items.get('a1111'))) k.pasToe(m, H(h));
     const w = k.bouwAfvinken(k.actieLijst(m).find((x) => x.id === 'a2222'), m.items.get('a2222'), '2026-02-04T10:00', '2026-02-04', '', 'k2222').find((h) => h.actie === 'nieuw');
     return gelijk(m.items.get('a1111').datum + '/' + (m.items.get('a1111').maanddag || '') + ' | week ' + (w.velden.maanddag || '-'), '2026-01-31/31 | week -');
+  }));
+controle('4 dec: dezelfde keer op twee apparaten afgevinkt: één regel in Archief, één kopie, één keer doorschuiven', () => bouwTest(
+  { items: { a1111: { naam: 'Gras', datum: '2026-02-01', herhaal: 'week' } } }, (k, m) => {
+    const snap = JSON.parse(JSON.stringify(m.items.get('a1111'))), a = k.actieLijst(m)[0];
+    const hs = k.bouwAfvinken(a, snap, '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111').concat(k.bouwAfvinken(a, snap, '2026-02-01T10:05', '2026-02-01', 'h2222', 'k2222'));
+    for (const h of hs) k.pasToe(m, H(h));
+    return gelijk([m.archief.size, [...m.items.values()].filter((r) => r.van).length, m.items.get('a1111').datum].join('|'), '1|1|2026-02-08');
+  }));
+controle('4 dec: datum met de hand verschoven terwijl elders dezelfde keer wordt afgevinkt: Archief-regel en kopie komen toch door', () => bouwTest(
+  { items: { a1111: { naam: 'Gras', datum: '2026-02-01', herhaal: 'week' } } }, (k, m) => {
+    const snap = JSON.parse(JSON.stringify(m.items.get('a1111'))), a = k.actieLijst(m)[0];
+    const hs = k.bouwAfvinken(a, snap, '2026-02-01T10:05', '2026-02-01', 'h2222', 'k2222');
+    k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a1111', veld: 'datum', oud: '2026-02-01', nieuw: '2026-02-15' }));
+    for (const h of hs) k.pasToe(m, H(h));
+    return gelijk([m.archief.size, m.items.has('k2222'), m.items.get('a1111').klaar].join('|'), '1|true|2026-02-01T10:05');
+  }));
+controle('4 dec: een oude handeling (voor = datum) uit de wachtrij gaat op de oude manier', () => bouwTest(
+  { items: { a1111: { naam: 'Gras', datum: '2026-02-08', herhaal: 'week', klaar: '2026-02-01T10:00' } } }, (k, m) => {
+    const oud = k.pasToe(m, H({ actie: 'archief', soort: 'archief', id: 'h3333', naam: 'Gras', tijd: '2026-02-01T10:05', bij: 'a1111', voor: '2026-02-01' })).status;
+    const goed = k.pasToe(m, H({ actie: 'archief', soort: 'archief', id: 'h4444', naam: 'Gras', tijd: '2026-02-08T10:05', bij: 'a1111', voor: '2026-02-08' })).status;
+    return gelijk(oud + '|' + goed + '|' + m.archief.size, 'al|ok|1');
+  }));
+controle('4 dec: hernoemd en dan teruggetikt: precies zijn regel in Archief weg (kopie en gewone actie); een oude zonder id op naam en tijd', () => bouwTest(
+  { items: { a1111: { naam: 'Gras', datum: '2026-02-01', herhaal: 'week' }, b1111: { naam: 'Bellen' }, c1111: { naam: 'Mailen', klaar: '2026-01-05T09:00' } },
+    archief: { h9999: { naam: 'Mailen', tijd: '2026-01-05T09:00' } } }, (k, m) => {
+    for (const h of k.bouwAfvinken(k.actieLijst(m).find((x) => x.id === 'a1111'), m.items.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111')) k.pasToe(m, H(h));
+    k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'k1111', veld: 'naam', oud: 'Gras', nieuw: 'Gras maaien' }));
+    for (const h of k.bouwTerugGedaan(k.actieLijst(m).find((x) => x.id === 'k1111'), m.items.get('k1111'), m.items.get('a1111'), m.archief)) k.pasToe(m, H(h));
+    const r1 = m.archief.has('h1111');
+    for (const h of k.bouwAfvinken(k.actieLijst(m).find((x) => x.id === 'b1111'), m.items.get('b1111'), '2026-02-01T11:00', '2026-02-01', 'h2222', '')) k.pasToe(m, H(h));
+    const idMee = m.items.get('b1111').archief;
+    k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'b1111', veld: 'naam', oud: 'Bellen', nieuw: 'Bellen met de bank' }));
+    for (const h of k.bouwTerugGedaan(k.actieLijst(m).find((x) => x.id === 'b1111'), m.items.get('b1111'), null, m.archief)) k.pasToe(m, H(h));
+    for (const h of k.bouwTerugGedaan(k.actieLijst(m).find((x) => x.id === 'c1111'), m.items.get('c1111'), null, m.archief)) k.pasToe(m, H(h));
+    return gelijk([r1, idMee, m.archief.has('h2222'), m.items.get('b1111').archief || '', m.archief.has('h9999')].join('|'), 'false|h2222|false||false');
   }));
 controle('30 nov: terugzetten uit Gedaan haalt de regel in Archief weg (zelfde naam en moment); zonder archief blijft hij', () => bouwTest(
   { items: { a1111: { naam: 'Bellen', klaar: '2026-02-01T10:00' }, a2222: { naam: 'Mailen', klaar: '2026-02-01T10:00' } },
