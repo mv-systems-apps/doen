@@ -854,5 +854,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 14p. **4 dec (versie 1352952-09F):** wisselknop 2 px groter (rondje 22 px, blaadje 16 × 20); titelicoontjes linksboven gevuld zoals de wisselknop: oog (leesvenster), archiefdoosje (Archief, archiefvenster), lijst in de mapkleur (lijstscherm, lijst bewerken). Bovenaan Instellingen "Bijgewerkt 17:34" (zonder om).
 14q. **4 dec (versie 1352952-0A0):** geen ster achter de namen onder de kop Favorieten (Mappen en mapscherm; de schermlezer hoort nog "favoriet"), wel bij Huidig. Map en lijst bewerken: 4 px tussen ster, ↓ en kruisje. De vraag heet "**Doen** afsluiten?" (Doen vet).
 14r. **4 dec (versie 1352952-0A1):** de knop Alles in- of uitklappen en de volgordeknop staan precies midden tussen het aantal en het klappijltje; een leeg Archief (of een filter zonder regels) zegt "Niets gearchiveerd".
+14s. **4 dec (versie 1352952-0A2):** het vergrootglas links in elk zoekveld (Lijsten, Mappen, Archief, Welke lijst? en de andere keuzevensters) weer op een licht grijs vlak (#F3F5F8), zoals in Thuis; Knoppen zonder vlak had het weggehaald.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

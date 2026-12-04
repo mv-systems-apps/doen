@@ -876,6 +876,12 @@ async def main():
           toonScherm('mappen'); await w(); const k2 = [...document.querySelectorAll('#mapLijst .kopbalk')].find((k) => k.querySelector('.volgorde'));
           const uit = [k1 ? mid(k1, '#allesKlappen') <= 1 : 'geen', k2 ? mid(k2, '.volgorde') <= 1 : 'geen'].join(); gekozen = oud; platLijst = pl; afgeleid(); toonScherm('doen'); return uit; }''')
         check('kopknoppen: alles klappen en volgorde precies midden tussen aantal en klappijltje', r == 'true,true', r)
+        # Zoekvelden (4 dec): het vergrootglas links op een licht grijs vlak (#F3F5F8), in elk zoekveld van de app.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const bg = (e) => getComputedStyle(e).backgroundColor, uit = [];
+          for (const id of ['doenLinks', 'mapLinks', 'logLinks']) uit.push(id + ':' + bg(document.getElementById(id)));
+          toonScherm('doen'); actieOpenen('ac1'); await w(); document.getElementById('actieLijst').click(); await w(); const z = document.querySelector('#keuze .zoeklinks, #keuze .linksknop'); uit.push('keuze:' + (z ? bg(z) : 'geen')); sluitKeuze(); actieDicht();
+          return uit.join('|'); }''')
+        check('zoekvelden: vergrootglas op een licht grijs vlak (Lijsten, Mappen, Archief, Welke lijst?)', r.count('rgb(243, 245, 248)') == 4, r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)

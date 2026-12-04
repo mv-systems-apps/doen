@@ -331,7 +331,7 @@
      onderaan boven het vak, maar op de telefoon schoof het vak dan over de treffers). De filters blijven staan. */
   .invoerbalk{position:relative;display:flex;align-items:stretch;height:60px;background:#FFFFFF;border:2px solid var(--accent);box-shadow:0 4px 14px rgba(51,78,104,.14)}
   .invoerbalk input{flex:1;min-width:0;border:0;outline:none;padding:0 12px;font-size:20px;color:var(--tekst);background:transparent}
-  .terugknop{background:#F3F5F8}
+  .terugknop{background:#F3F5F8} /* het vergrootglas links in elk zoekveld: licht grijs vlak, zoals in Thuis (4 dec: weer, na Knoppen zonder vlak) */
   .linksknop{width:52px;flex-shrink:0;border:0;border-right:1px solid var(--lijn);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
   .plusknop.uit{background:#C9CDD5 !important;cursor:default}
   .plusknop{width:56px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent2))}
@@ -561,7 +561,7 @@
      (zoals in het archief). De + en de teller houden hun vlak. */
   /* Ook ingedrukt (ster, punaise, prioriteit): het icoon toont de stand al. Alleen de volgordeknop houdt zijn vlak (wit icoon);
      de sorteerknop in de titelbalk houdt zijn vlak zolang het menu open is (een keuzestand). */
-  :is(.icoonknop,.notknop,.prul,.terugknop,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]),:is(#keuze,#actieScherm) :is(.icoonknop,.notknop,.prul,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]){background:transparent}
+  :is(.icoonknop,.notknop,.prul,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]),:is(#keuze,#actieScherm) :is(.icoonknop,.notknop,.prul,.kruis):not(.plusknop,.volgorde[aria-pressed="true"]){background:transparent}
   /* Filters zonder vlak (vast sinds 4 dec): de iconen hebben de kleur al; alleen het gekozen filter met vlak (de achtergrond staat in de stijl van de knop). */
   .filter:not([aria-pressed="true"]){background:transparent} /* alleen het gekozen filter een vlak (JS zet de kleur) */
   /* De knoppen naast Opslaan (4 dec): een lijn zoals in Instellingen (.knop.rood, .knop.tweede), even hoog als Opslaan.
@@ -809,7 +809,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0A1</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0A2</div>
   </section>
 </main>
 
