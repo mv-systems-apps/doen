@@ -841,6 +841,15 @@ async def main():
           const u = [h('vast'), h('hoog'), h('laag')]; actieDicht(); return u.join(); }''')
         hv = [float(x) for x in r.split(',')]
         check('! en ↓ niet hoger dan de punaise (+1); ongeveer 16 px', hv[1] <= hv[0] + 1 and hv[2] <= hv[0] + 1, r)
+        # Knoppen (4 dec): geen tekst selecteren (filters, tabs, kop); tekstvakken wel. Laptopstand: het archiefdoosje helemaal
+        # rechts in de titelbalk, op dezelfde plek op Lijsten (met sorteerknop) en in het Archief (zonder).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); toonScherm('doen'); tekenDoen(); await w();
+          const us = (e) => getComputedStyle(e).userSelect || getComputedStyle(e).webkitUserSelect;
+          const knop = [...document.querySelectorAll('#doenFilters button, nav button, header button')].every((b) => us(b) === 'none'), vak = us(document.getElementById('doenTekst')) !== 'none';
+          laptop = true; laptopToepassen(); const s = document.getElementById('sorteren'), sv = s.hidden; s.hidden = false; await w(); const a = Math.round(document.getElementById('kopArchief').getBoundingClientRect().right);
+          toonScherm('archief'); await w(); const b = Math.round(document.getElementById('kopArchief').getBoundingClientRect().right); toonScherm('doen'); s.hidden = sv; laptop = false; laptopToepassen(); await w();
+          return [knop, vak, a === b, a > 0].join(); }''')
+        check('knoppen: geen tekst selecteren, tekstvakken wel; laptopstand: archiefdoosje rechts op dezelfde plek in Lijsten en Archief', r == 'true,true,true,true', r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
