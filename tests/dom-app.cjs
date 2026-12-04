@@ -220,33 +220,49 @@ module.exports = async () => {
     controle('vaste map verwijderd: weer de laatst gekozen (Huis), instelling terug op Laatste', w.__doen.gekozen === huis && d.querySelector('#openMet span').textContent === 'Laatste' && w.eval('openMet') === '');
     w.close(); vensters.length = 0;
   }
-  if (deel('5z9l laptopmodus: geen tabbalk, de kop wisselt')) {
+  /* 5z9l. Weergave (4 dec; Laptopmodus opgesplitst): Tabbalk (standaard aan), Archief in de titelbalk, Knoppen zonder bijschrift,
+     Bijschrift naast het icoon (grijs als Knoppen zonder bijschrift aan staat), Inzoomen; per apparaat bewaard. */
+  if (deel('5z9l weergave: tabbalk, archief in de titelbalk, bijschrift naast het icoon')) {
     const od = onedrive('actie;Los\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
-    const sw = d.getElementById('swLaptop'), kop = d.getElementById('kopMap');
-    controle('standaard uit, schakelaar uit', !d.body.classList.contains('laptop') && sw.getAttribute('aria-checked') === 'false');
+    const sw = (id) => d.getElementById(id), aan = (id) => sw(id).getAttribute('aria-checked') === 'true', kop = d.getElementById('kopMap');
+    const rijen = () => [...sw('swTabbalk').closest('.kaart').querySelectorAll('.rij .label')].map((x) => x.textContent).join('|');
+    controle('volgorde: Tabbalk, Archief in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen; geen Laptopmodus', rijen() === 'Tabbalk|Archief in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen' && !sw('swLaptop'), rijen());
+    controle('standaard: tabbalk aan, de rest uit', aan('swTabbalk') && !aan('swTitelArchief') && !aan('swCompact') && !aan('swNaast') && !aan('swZoom') && !d.body.classList.contains('geentabbalk') && !d.body.classList.contains('titelarchief') && !d.body.classList.contains('naast'));
     d.getElementById('tab-instellingen').click(); await slaap(30);
-    sw.click(); await slaap(30);
-    controle('aan: laptop', d.body.classList.contains('laptop') && sw.getAttribute('aria-checked') === 'true');
+    sw('swTabbalk').click(); await slaap(30);
+    controle('Tabbalk uit: geen tabbalk', !aan('swTabbalk') && d.body.classList.contains('geentabbalk') && w.getComputedStyle(d.querySelector('nav')).display === 'none');
     kop.click(); await slaap(30);
     controle('kop op Instellingen: naar Lijsten', !d.getElementById('scherm-doen').hidden);
     kop.click(); await slaap(30);
     controle('kop op Lijsten: naar Mappen', !d.getElementById('scherm-mappen').hidden);
     kop.click(); await slaap(30);
     controle('kop op Mappen: naar Lijsten', !d.getElementById('scherm-doen').hidden);
+    d.getElementById('wolk').click(); await slaap(30);
+    sw('swTitelArchief').click(); await slaap(30);
+    controle('Archief in de titelbalk aan (los van de tabbalk)', aan('swTitelArchief') && w.getComputedStyle(d.getElementById('kopArchief')).display !== 'none');
+    sw('swNaast').click(); await slaap(30);
+    controle('Bijschrift naast het icoon aan', aan('swNaast') && d.body.classList.contains('naast') && !sw('swNaast').disabled);
+    sw('swCompact').click(); await slaap(30);
+    controle('Knoppen zonder bijschrift aan: Bijschrift naast het icoon grijs en niet te wijzigen (stand blijft)', aan('swCompact') && sw('swNaast').disabled && aan('swNaast'));
+    sw('swNaast').click(); await slaap(30);
+    controle('grijs: een tik verandert niets', aan('swNaast') && w.eval('naast') === true);
+    sw('swCompact').click(); await slaap(30);
+    controle('Knoppen zonder bijschrift weer uit: Bijschrift naast het icoon weer te gebruiken, nog aan', !sw('swNaast').disabled && aan('swNaast'));
+    w.close(); vensters.length = 0;
     const w2 = await start(od, null, idb); await rust(1500); const d2 = w2.document;
-    controle('onthouden op dit apparaat (na opnieuw openen nog aan)', d2.body.classList.contains('laptop'));
-    d2.getElementById('tab-instellingen').click(); await slaap(30);
-    d2.getElementById('swLaptop').click(); await slaap(30);
-    controle('uit: weer zonder laptop', !d2.body.classList.contains('laptop') && d2.getElementById('swLaptop').getAttribute('aria-checked') === 'false');
+    controle('onthouden op dit apparaat (na opnieuw openen)', d2.body.classList.contains('geentabbalk') && d2.body.classList.contains('titelarchief') && d2.body.classList.contains('naast') && d2.getElementById('swTabbalk').getAttribute('aria-checked') === 'false');
+    d2.getElementById('wolk').click(); await slaap(30);
+    d2.getElementById('swTabbalk').click(); await slaap(30);
+    controle('Tabbalk weer aan', !d2.body.classList.contains('geentabbalk') && d2.getElementById('swTabbalk').getAttribute('aria-checked') === 'true');
   }
   if (deel('5zBC Instellingen: Weergave (laptopmodus, knoppen, inzoomen) en Nieuw item: Direct of Bewerken (3 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
     d.getElementById('tab-instellingen').click(); await slaap(30);
     const blokVan = (id) => d.getElementById(id).closest('.blok').querySelector('h2').textContent;
-    controle('kop Weergave met Laptopmodus, Knoppen zonder bijschrift en Inzoomen; Nieuw item onder Lijsten', blokVan('swLaptop') === 'Weergave' && blokVan('swCompact') === 'Weergave' && blokVan('swZoom') === 'Weergave' && blokVan('nieuwItem') === 'Lijsten' && d.getElementById('nieuwItem').textContent.trim() === 'Direct');
+    controle('kop Weergave met Tabbalk, Knoppen zonder bijschrift en Inzoomen; Nieuw item onder Lijsten', blokVan('swTabbalk') === 'Weergave' && blokVan('swCompact') === 'Weergave' && blokVan('swZoom') === 'Weergave' && blokVan('nieuwItem') === 'Lijsten' && d.getElementById('nieuwItem').textContent.trim() === 'Direct');
     const vp = () => d.querySelector('meta[name="viewport"]').getAttribute('content');
     controle('inzoomen standaard uit', d.getElementById('swZoom').getAttribute('aria-checked') === 'false' && /maximum-scale=1/.test(vp()), vp());
     d.getElementById('swZoom').click(); await slaap(30);
@@ -291,11 +307,11 @@ module.exports = async () => {
     const idb = new (require('fake-indexeddb').IDBFactory)();
     let w = await start(od, null, idb); await rust(800); let d = w.document;
     controle('geen schakelaars meer in Instellingen', !d.getElementById('swVlak') && !d.getElementById('swFilter') && !d.getElementById('swRand') && !/zonder vlak|zonder rand/i.test(d.getElementById('scherm-instellingen').textContent));
-    await w.eval("Promise.all([bewaar('vlakloos', '1'), bewaar('filterloos', '1'), bewaar('randloos', '1')])"); await rust(200);
+    await w.eval("Promise.all([bewaar('vlakloos', '1'), bewaar('filterloos', '1'), bewaar('randloos', '1'), bewaar('laptop', '1')])"); await rust(200);
     w.close(); vensters.length = 0;
     w = await start(od, null, idb); await rust(1000); d = w.document;
-    const over = await Promise.all(['vlakloos', 'filterloos', 'randloos'].map((k) => w.__doen.kvGet(k)));
-    controle('opnieuw starten: de oude keuzes zijn opgeruimd', over.every((x) => x === undefined || x === null), JSON.stringify(over));
+    const over = await Promise.all(['vlakloos', 'filterloos', 'randloos', 'laptop'].map((k) => w.__doen.kvGet(k)));
+    controle('opnieuw starten: de oude keuzes zijn opgeruimd (ook Laptopmodus, 4 dec), zonder iets over te zetten', !d.body.classList.contains('geentabbalk') &&  over.every((x) => x === undefined || x === null), JSON.stringify(over));
   }
 
   /* 5zBL. Een tijdelijke melding haalt na 6 s alleen zichzelf weg, niet een nieuwere met dezelfde naam (4 dec). */
@@ -349,7 +365,7 @@ module.exports = async () => {
 
   /* 5zBS. Terug op Lijsten (4 dec): eerst "Doen sluiten?" (Ja/Nee); nog eens terug of Nee: blijven. Andere tabbladen: terug naar
      Lijsten, zonder vraag. Laptopstand: het archiefdoosje in de titelbalk wisselt tussen Archief en Lijsten. */
-  if (deel('5zBS terug op Lijsten vraagt Doen sluiten; archiefknop in de laptopstand')) {
+  if (deel('5zBS terug op Lijsten vraagt Doen sluiten; archiefknop in de titelbalk')) {
     const w = await start(onedrive('actie;Bellen\n')); await rust(800); const d = w.document;
     const vraag = () => { const k = d.getElementById('keuze'); return k && /Doen sluiten\?/.test(k.textContent) ? k : null; };
     controle('bij het starten: Lijsten, geen vraag', !d.getElementById('scherm-doen').hidden && !vraag());
@@ -376,16 +392,16 @@ module.exports = async () => {
     controle('Ja: de onderste laag weg (de app gaat verder terug, dus uit)', !vraag() && w.eval('basisLaag') === null);
     w.close();
     const w2 = await start(onedrive('actie;Bellen\n')); await rust(800); const d2 = w2.document;
-    controle('telefoonstand: geen archiefknop in de titelbalk', w2.getComputedStyle(d2.getElementById('kopArchief')).display === 'none');
-    w2.eval('laptop = true; laptopToepassen()');
+    controle('standaard: geen archiefknop in de titelbalk', w2.getComputedStyle(d2.getElementById('kopArchief')).display === 'none');
+    w2.eval('titelArchief = true; weergaveToepassen()');
     const ka = d2.getElementById('kopArchief');
-    controle('laptopstand: het archiefdoosje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Archief' && ka.getAttribute('aria-pressed') === 'false');
+    controle('Archief in de titelbalk: het doosje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Archief' && ka.getAttribute('aria-pressed') === 'false');
     ka.click(); await slaap(40);
     controle('tik: het Archief, de knop ingedrukt', !d2.getElementById('scherm-archief').hidden && ka.getAttribute('aria-pressed') === 'true');
     ka.click(); await slaap(40);
     controle('nog een tik: terug naar Lijsten', !d2.getElementById('scherm-doen').hidden && ka.getAttribute('aria-pressed') === 'false');
     /* Mappen: het archiefdoosje rechts in de kop Huidig (4 dec; ook zonder map) */
-    w2.eval('laptop = false; laptopToepassen()'); d2.getElementById('tab-mappen').click(); await slaap(40);
+    w2.eval('titelArchief = false; weergaveToepassen()'); d2.getElementById('tab-mappen').click(); await slaap(40);
     const hk = [...d2.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent));
     controle('Mappen: in de kop Huidig rechts het archiefdoosje', !!hk && !!hk.querySelector('.naararchief') && hk.lastElementChild.classList.contains('naararchief') && hk.querySelector('.naararchief').getAttribute('aria-label') === 'Archief');
     hk.querySelector('.naararchief').click(); await slaap(40);

@@ -846,5 +846,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 14h. **4 dec (versie 1352952-096):** knoppen (filters, tabs, titelbalk, menu's) laten nooit tekst selecteren. Laptopstand: het archiefdoosje helemaal rechts in de titelbalk (na de sorteerknop), zodat het op Lijsten en in het Archief op dezelfde plek staat.
 14i. **4 dec (versie 1352952-097):** Mappen: het archiefdoosje rechts in de kop Huidig (ook zonder map); een tik opent het tabblad Archief.
 14j. **4 dec (versie 1352952-098/099):** Doen sluiten?: Nee | Ja (licht) en daaronder groot "Archief" (de voorkeur: gevuld, met de focus), dat het tabblad Archief opent.
+14k. **4 dec (versie 1352952-09A), Weergave los:** Laptopmodus is opgesplitst (per apparaat): Tabbalk (standaard aan), Archief in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon (grijs zolang Knoppen zonder bijschrift aan staat; die wint), Inzoomen; de rest standaard uit. De oude keuze Laptopmodus wordt opgeruimd, zonder iets over te zetten.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

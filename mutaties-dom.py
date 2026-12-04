@@ -182,10 +182,10 @@ M = [
  ("mapscherm: tekst blijft na toevoegen", "  if (!lijst) cs.losOpen = true;\n  vakLeeg(vak);\n", "  if (!lijst) cs.losOpen = true;\n"),
  ('Lijst?: notities door de acties', "const rijen = actiesOpVolgorde(laat, act).concat(opPrio(los.filter((r) => r.soort === 'notitie').sort(naam)));", 'const rijen = opPrio(los.slice().sort(naam));'),
  ("Lijst?: lijst die niet bestaat telt als lijst", "!(r.lijst && m.lijsten.has(r.lijst))) los.push(r);", "!r.lijst) los.push(r);"),
- ("laptop: niet onthouden", "laptop: { lees: (v) => { laptop = v === '1'; }", "laptop: { lees: (v) => { laptop = false; }"),
+ ("tabbalk: niet onthouden", "tabbalk: { lees: (v) => { tabbalk = v !== '0'; }", "tabbalk: { lees: (v) => { tabbalk = true; }"),
  ("kop: elders naar Mappen", "toonScherm($('scherm-doen').hidden ? 'doen' : 'mappen')", "toonScherm('mappen')"),
  ('kop: pijltje alleen op Lijsten', "  k.setAttribute('aria-label', $('kopNaam').textContent + (opLijsten ? ', map kiezen' : ', naar Lijsten'));", "  k.querySelector('svg:not(.appic)').style.display = opLijsten ? '' : 'none'; k.setAttribute('aria-label', $('kopNaam').textContent + (opLijsten ? ', map kiezen' : ', naar Lijsten'));"),
- ("laptop: niet toegepast bij starten", "    laptopToepassen();\n    openMetToepassen();", "    openMetToepassen();"),
+ ("weergave: niet toegepast bij starten", "    weergaveToepassen();\n    openMetToepassen();", "    openMetToepassen();"),
  ("Gedaan: terugzetten houdt Archief", "else actieHeropenen(a, true); }", "else actieHeropenen(a); }"),
  ("lijstveld zonder icoon", "  $('actieLijst').querySelector('.lijstplek').innerHTML = l ?", "  if (0) $('actieLijst').querySelector('.lijstplek').innerHTML = l ?"),
  ('klapknop: standaard zet Gedaan niet dicht', '    for (const x of sleutels) blokZet(x, allesOpen || openStand(x));', '    for (const x of sleutels) blokZet(x, allesOpen);'),
@@ -459,7 +459,7 @@ M = [
     ('5zBL timer kijkt niet naar het volgnummer', 'if (nu && nu.dataset.keer === keer) meldingWeg(id);', 'if (nu) meldingWeg(id);'),
     ('5zBL geen nieuw volgnummer', '  el.dataset.keer = String(++meldingKeer);\n', ''),
     ('5zBM apparaat niet meegegeven', 'b && model ? model.instellingen : undefined, apparaat);\n    if (!ronde.ok && vervangt)', 'b && model ? model.instellingen : undefined);\n    if (!ronde.ok && vervangt)'),
-    ('5zBI oude keuzes blijven staan', " for (const k of ['vlakloos', 'filterloos', 'randloos']) kvDel(k); }", ' }'),
+    ('5zBI oude keuzes blijven staan', " for (const k of ['vlakloos', 'filterloos', 'randloos', 'laptop']) kvDel(k); }", ' }'),
     ('5zBO voorbeeld toont de opgeslagen stand', 'naam: schoonTekst(bd.naam) || x.naam, notitie: schoonNotitie(bd.notitie),', 'naam: x.naam, notitie: x.notitie,'),
     ('5zBO Nieuw-tik telt niet bij opslaan', 'bd.nieuwGetikt ? (', 'false ? ('),
     ('5zBO Nieuw uit zet de datum niet terug', 'if (v) { bd.datum = v.datum; bd.herhaal = v.herhaal; }', ''),
@@ -499,6 +499,11 @@ M = [
     ('5zBS Naar Archief doet niets', "  a.addEventListener('click', () => { sluitKeuze(); logOpenen(); });\n", ''),
     ('5zBS geen focus op Naar Archief', "  keuzeTonen(k);\n  a.focus({ preventScroll: true });", "  keuzeTonen(k);"),
     ('5zBS Ja weer gevuld', "  rij.querySelector('.knop:last-child').className = 'knop tweede grijs';\n", ''),
+    ('weergave: titelArchief niet onthouden', "titelArchief: { lees: (v) => { titelArchief = v === '1'; }", "titelArchief: { lees: (v) => { titelArchief = false; }"),
+    ('weergave: naast niet onthouden', "naast: { lees: (v) => { naast = v === '1'; }", "naast: { lees: (v) => { naast = false; }"),
+    ('weergave: naast niet grijs bij zonder bijschrift', "  $('swNaast').disabled = compact;", "  $('swNaast').disabled = false;"),
+    ('weergave: titelarchief-klasse niet gezet', "  document.body.classList.toggle('titelarchief', titelArchief);\n", ''),
+    ('weergave: laptop-sleutel blijft', ", 'randloos', 'laptop']) kvDel(k);", ", 'randloos']) kvDel(k);"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS'

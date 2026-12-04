@@ -320,7 +320,7 @@ async def main():
           pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin' } }); pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv001', velden: { naam: 'Dakgoot', lijst: 'lv001', vast: '1', datum: verschuif(weekVan(datumTekst(new Date())), 1, 'week') } });
           const oud = gekozen; gekozen = 'cv001'; afgeleid(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
           const meet = () => { const r = document.querySelector('#doenLijst .actierij[data-id="iv001"]'); const d = r.querySelector('.metlijst .wanneer').getBoundingClientRect(), l = r.querySelector('.metlijst .lijstlabel').getBoundingClientRect(); return (l.top >= d.bottom - 1 ? 'onder' : Math.abs(l.top - d.top) < 6 && l.left > d.right ? 'achter' : 'anders'); };
-          const tel = meet(); laptop = true; laptopToepassen(); tekenDoen(); await w(); const lap = meet(); laptop = false; laptopToepassen(); gekozen = oud; afgeleid(); tekenDoen(); return tel + '|' + lap; }''')
+          const tel = meet(); tabbalk = false; titelArchief = true; naast = true; weergaveToepassen(); tekenDoen(); await w(); const lap = meet(); tabbalk = true; titelArchief = false; naast = false; weergaveToepassen(); gekozen = oud; afgeleid(); tekenDoen(); return tel + '|' + lap; }''')
         check('Vastgezet: lijstnaam achter de datum, ook op de telefoon (1 dec, avond); één regel', r == 'achter|achter', r)
         # Zoeken (1 dec, avond): kleine filters over de hele breedte, 12 px eronder; lange lijstnaam afgekapt op één regel; wolk en sorteerknop rechts.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const m = modellen.get('cv001');
@@ -507,13 +507,13 @@ async def main():
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), nav = document.querySelector('nav');
           toonScherm('doen'); tekenDoen(); await wacht();
           const tel = Math.round(nav.getBoundingClientRect().height);
-          $('swLaptop').click(); await wacht(); tekenDoen(); await wacht();
+          $('swTabbalk').click(); await wacht(); tekenDoen(); await wacht();
           const f = document.querySelector('#doenFilters .filter'), ic = f.querySelector('svg').getBoundingClientRect(), n = f.querySelector('.n').getBoundingClientRect();
           const lap = [getComputedStyle(nav).display, Math.round(f.getBoundingClientRect().height), n.left > ic.right && Math.abs((n.top + n.bottom) / 2 - (ic.top + ic.bottom) / 2) < 4];
-          $('swLaptop').click(); await wacht(); tekenDoen(); await wacht();
+          $('swTabbalk').click(); await wacht(); tekenDoen(); await wacht();
           const terug = [getComputedStyle(nav).display !== 'none', Math.round(document.querySelector('#doenFilters .filter').getBoundingClientRect().height)];
           return [tel, lap.join(), terug.join()].join('|'); }''')
-        check('tabbalk 44 px; laptopmodus: geen tabbalk; de filters overal 40 px met het aantal ernaast (2 dec: één versie)', r == '44|none,40,true|true,40', r)
+        check('tabbalk 44 px; Tabbalk uit: geen tabbalk; de filters overal 40 px met het aantal ernaast (2 dec: één versie)', r == '44|none,40,true|true,40', r)
         # De kop onder de titelbalk staat vast (30 nov avond: hij schoof 14 px mee); geen label "Naam" in het bewerkscherm.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), m = $('midden'), h = document.querySelector('header');
           toonScherm('doen'); actieOpenen('ac1'); await wacht();
@@ -537,10 +537,11 @@ async def main():
           const meet = () => { const b = document.querySelector('#wanneerSoort button[aria-label="Dag"]'), ic = b.querySelector('svg').getBoundingClientRect(), t = b.querySelector('span');
             const z = t.getClientRects().length > 0; return [z ? (t.getBoundingClientRect().left >= ic.right ? 'rechts' : 'onder') : 'weg', Math.round(b.getBoundingClientRect().height)].join(' '); };
           toonScherm('doen'); actieOpenen('ac1'); await wacht(); const a = meet(); actieDicht();
-          $('swLaptop').click(); actieOpenen('ac1'); await wacht(); const l = meet(); actieDicht(); $('swLaptop').click();
+          $('swNaast').click(); actieOpenen('ac1'); await wacht(); const l = meet(); actieDicht();
+          $('swCompact').click(); actieOpenen('ac1'); await wacht(); const nc = meet(); actieDicht(); $('swCompact').click(); $('swNaast').click();
           $('swCompact').click(); actieOpenen('ac1'); await wacht(); const c = meet(); actieDicht(); $('swCompact').click();
-          return [a, l, c].join('|'); }''')
-        check('wanneer-knoppen: gewoon het onderschrift onder het icoon, laptop rechts ervan, compact alleen het icoon (44 px)', r == 'onder 54|rechts 44|weg 44', r)
+          return [a, l, c, nc].join('|'); }''')
+        check('wanneer-knoppen: gewoon het onderschrift onder het icoon, Bijschrift naast het icoon rechts ervan, Knoppen zonder bijschrift alleen het icoon (44 px), ook als naast aan staat', r == 'onder 54|rechts 44|weg 44|weg 44', r)
         # Ruimte en kleur (1 dec): 12 px tussen de velden, 6 px binnen een groep; herhaalknoppen en Herhalen blauwgrijs.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
           handelen([{ actie: 'nieuw', soort: 'item', id: 'rh001', velden: { naam: 'Ruimte', datum: datumTekst(new Date()), herhaal: 'week', notitie: 'x' } }]); afgeleid();
@@ -564,12 +565,12 @@ async def main():
         check('knoppen onderin, in de melding en in panelen hooguit 48 px (de zoekbalk); onderbalk 8 px boven en onder', r == '48,8px,8px,true,true,true', r)
         lctx3 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp3 = await lctx3.new_page()
         await lp3.goto(BASIS + 'doen.html'); await lp3.wait_for_timeout(600); await lp3.evaluate(DATA); await lp3.wait_for_timeout(100)
-        r = await lp3.evaluate('''async () => { laptop = true; laptopToepassen(); toonScherm('doen'); const i = document.querySelector('#balk-doen .invoerbalk').getBoundingClientRect(), m = $('doenLijst').getBoundingClientRect();
+        r = await lp3.evaluate('''async () => { tabbalk = false; weergaveToepassen(); toonScherm('doen'); const i = document.querySelector('#balk-doen .invoerbalk').getBoundingClientRect(), m = $('doenLijst').getBoundingClientRect();
           const zoek = [Math.round(i.left) === Math.round(m.left) && Math.round(i.right) === Math.round(m.right), getComputedStyle($('balk-doen')).backgroundColor, getComputedStyle($('balk-doen'), '::before').content];
           actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const k = document.querySelector('#balk-actie .bewerkknoppen').getBoundingClientRect(), v = $('actieNaam').getBoundingClientRect();
           const res = zoek.concat([getComputedStyle($('balk-actie')).backgroundColor, Math.round(k.left) === Math.round(v.left) && Math.round(k.right) === Math.round(v.right), Math.round(innerHeight - k.bottom)]); actieDicht(); return res.join(); }''')
         await lctx3.close()
-        check('laptop: zoekbalk en knoppen van het bewerkscherm zo breed als de lijsten en velden, zonder wit vlak; 14 px tot de onderrand (1 dec)', r == 'true,rgba(0, 0, 0, 0),none,rgba(0, 0, 0, 0),true,14', r)
+        check('zonder tabbalk (laptop): zoekbalk en knoppen van het bewerkscherm zo breed als de lijsten en velden, zonder wit vlak; 14 px tot de onderrand (1 dec)', r == 'true,rgba(0, 0, 0, 0),none,rgba(0, 0, 0, 0),true,14', r)
         r = await pg.evaluate('''() => { toonScherm('doen'); const b = getComputedStyle($('balk-doen')), a = getComputedStyle($('balk-actie')); return [b.backgroundColor, b.borderTopWidth, b.boxShadow, a.backgroundColor, a.boxShadow].join('|'); }''')
         check('telefoon: geen wit vlak achter de zoekbalk en de knoppen van het bewerkscherm (1 dec)', r == 'rgba(0, 0, 0, 0)|0px|none|rgba(0, 0, 0, 0)|none', r)
         r = await pg.evaluate('''async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const k = getComputedStyle(document.querySelector('#actieScherm .wdkop'));
@@ -676,17 +677,17 @@ async def main():
         await pg.keyboard.press('Tab'); await pg.keyboard.press('Shift+Tab'); await pg.wait_for_timeout(50)
         r += '/' + await pg.evaluate('''async () => { const a = document.activeElement; const uit = a && a.classList.contains('mapknop') ? getComputedStyle(a).outlineStyle : 'focus: ' + (a && a.className); a && a.blur(); toonScherm('doen'); return uit; }''')
         check('focus die de app zet na aanraken: stil (geen rand, ook niet als Chrome hem van een invoerveld doorgeeft); na Tab wel (review 3 dec)', r == 'none+stil/solid', r)
-        # 3 dec: laptopmodus heeft dezelfde zoekbalk als de telefoon; het enige verschil is de tabbalk.
+        # 3 dec: zonder tabbalk dezelfde zoekbalk als met; het enige verschil is de tabbalk.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); toonScherm('doen'); tekenDoen(); await w();
           const maat = () => { const r = document.querySelector('#balk-doen .invoerbalk').getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.width); };
-          const was = laptop; laptop = false; laptopToepassen(); await w(); const tel = maat(); laptop = true; laptopToepassen(); await w(); const lap = maat();
-          laptop = was; laptopToepassen(); await w(); return tel === lap ? 'gelijk' : tel + ' / ' + lap; }''')
-        check('laptopmodus: zoekbalk even breed en op dezelfde plek als zonder (3 dec)', r == 'gelijk', r)
+          const was = tabbalk; tabbalk = true; weergaveToepassen(); await w(); const tel = maat(); tabbalk = false; weergaveToepassen(); await w(); const lap = maat();
+          tabbalk = was; weergaveToepassen(); await w(); return tel === lap ? 'gelijk' : tel + ' / ' + lap; }''')
+        check('zonder tabbalk: zoekbalk even breed en op dezelfde plek als met (3 dec)', r == 'gelijk', r)
         # Inzoomen aan: knijpen mag ook volgens touch-action (pagina en regels), uit: niet.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); await w();
           const rij = document.querySelector('#doenLijst .actierij'), ta = () => getComputedStyle(document.documentElement).touchAction + '|' + (rij ? getComputedStyle(rij).touchAction : '-');
-          const was = inzoomen; inzoomen = false; laptopToepassen(); await w(); const uit = ta(); inzoomen = true; laptopToepassen(); await w(); const aan = ta();
-          inzoomen = was; laptopToepassen(); return uit + ' / ' + aan; }''')
+          const was = inzoomen; inzoomen = false; weergaveToepassen(); await w(); const uit = ta(); inzoomen = true; weergaveToepassen(); await w(); const aan = ta();
+          inzoomen = was; weergaveToepassen(); return uit + ' / ' + aan; }''')
         check('inzoomen: uit geen knijpen, aan knijpen op de pagina en op de regels', '/' in r and 'pinch' not in r.split(' / ')[0] and all(x in ('manipulation',) or 'pinch-zoom' in x for x in r.split(' / ')[1].split('|')), r)
         # Aanraakscherm: geen tekstselectie op koppen (lang indrukken klapt alles).
         tp = await b.new_page(viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True)
@@ -796,7 +797,7 @@ async def main():
         for bw in (280, 296, 310, 320, 360, 1280):
             octx = await b.new_context(viewport={'width': bw, 'height': 760}); op = await octx.new_page()
             await op.goto(BASIS + 'doen.html'); await op.wait_for_timeout(500); await op.evaluate(DATA); await op.wait_for_timeout(100)
-            if bw > 1000: await op.evaluate("() => { laptop = true; laptopToepassen(); }")
+            if bw > 1000: await op.evaluate("() => { tabbalk = false; titelArchief = true; naast = true; weergaveToepassen(); }")
             await op.evaluate("async () => { toonScherm('doen'); actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 150)); }")
             await op.mouse.click(2, 400); await op.wait_for_timeout(60)
             kop = await op.evaluate("() => [...document.querySelectorAll('#actieScherm .wdkop .merkknop')].filter((x) => x.offsetParent).map((x) => x.getAttribute('aria-label'))")
@@ -846,8 +847,8 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); toonScherm('doen'); tekenDoen(); await w();
           const us = (e) => getComputedStyle(e).userSelect || getComputedStyle(e).webkitUserSelect;
           const knop = [...document.querySelectorAll('#doenFilters button, nav button, header button')].every((b) => us(b) === 'none'), vak = us(document.getElementById('doenTekst')) !== 'none';
-          laptop = true; laptopToepassen(); const s = document.getElementById('sorteren'), sv = s.hidden; s.hidden = false; await w(); const a = Math.round(document.getElementById('kopArchief').getBoundingClientRect().right);
-          toonScherm('archief'); await w(); const b = Math.round(document.getElementById('kopArchief').getBoundingClientRect().right); toonScherm('doen'); s.hidden = sv; laptop = false; laptopToepassen(); await w();
+          titelArchief = true; weergaveToepassen(); const s = document.getElementById('sorteren'), sv = s.hidden; s.hidden = false; await w(); const a = Math.round(document.getElementById('kopArchief').getBoundingClientRect().right);
+          toonScherm('archief'); await w(); const b = Math.round(document.getElementById('kopArchief').getBoundingClientRect().right); toonScherm('doen'); s.hidden = sv; titelArchief = false; weergaveToepassen(); await w();
           return [knop, vak, a === b, a > 0].join(); }''')
         check('knoppen: geen tekst selecteren, tekstvakken wel; laptopstand: archiefdoosje rechts op dezelfde plek in Lijsten en Archief', r == 'true,true,true,true', r)
         # Mappen (4 dec): het archiefdoosje rechts in de kop Huidig (met een gekozen map).
