@@ -427,10 +427,10 @@ module.exports = async () => {
     odN.verliesAntwoord = true;
     wN.eval("(() => { const a = acties.find((x) => x.naam === 'Schilder bellen'); handelen(bouwAfvinken(a, model.items.get(a.id), tijdstipTekst(new Date()), datumTekst(new Date()), 'h7777')); })()");
     await rust(2600);
-    controle('antwoord kwijt: fout, wachtrij blijft', !!wN.eval('sync.fout') && wN.eval('wachtrij.length') === 2, wN.eval('sync.fout') + ' ' + wN.eval('wachtrij.length'));
+    controle('antwoord kwijt: fout, wachtrij blijft (klaar, Archief, en sinds 4 dec de id van de regel)', !!wN.eval('sync.fout') && wN.eval('wachtrij.length') === 3, wN.eval('sync.fout') + ' ' + wN.eval('wachtrij.length'));
     wN.eval('planSync(0, true)'); await rust(2000);
     const tk = R(odN.bestanden['doen.json'].tekst);
-    controle('volgende ronde: wachtrij leeg, één regel in Archief, gedaan, geen botsing', wN.eval('wachtrij.length') === 0 && (tk.match(/^archief;/gm) || []).length === 1 && /^actie;Schilder bellen;klaar=\d{4}-\d\d-\d\dT\d\d:\d\d$/m.test(tk) && !dN.getElementById('m-botsing'), tk);
+    controle('volgende ronde: wachtrij leeg, één regel in Archief, gedaan, geen botsing', wN.eval('wachtrij.length') === 0 && (tk.match(/^archief;/gm) || []).length === 1 && /^actie;Schilder bellen;klaar=\d{4}-\d\d-\d\dT\d\d:\d\d;archief=h7777$/m.test(tk) && !dN.getElementById('m-botsing'), tk);
     wN.close();
   }
   if (deel('5z59 starten en terugkomen: niet onnodig tekenen (2.6)')) {
@@ -674,4 +674,21 @@ module.exports = async () => {
     controle('langer dan 30 s geleden: terugkomen synchroniseert wel', od.verzoeken.length > n1);
     w.close();
   }
+  /* 5zBM. Verloren antwoord met een wijziging van een ander apparaat ertussen (4 dec): die blijft staan, geen botsing. */
+  if (deel('5zBM verloren antwoord, ander apparaat ertussen: niets terug, geen botsing')) {
+    const od = onedrive('actie;Bellen\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const id = w.eval("acties.find((a) => a.naam === 'Bellen').id");
+    /* Eerst één gewone ronde (de klok is dan gemeten), zodat de verloren upload de echte is. */
+    w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }])"); await rust(2600);
+    od.verliesAntwoord = true;
+    w.eval("handelen([{ actie: 'zet', soort: 'item', id: '" + id + "', veld: 'notitie', oud: '', nieuw: 'om 3 uur' }])"); await rust(2600);
+    controle('antwoord kwijt: fout, wachtrij blijft; het bestand heeft "verwerkt" met het kenmerk van dit apparaat', !!w.eval('sync.fout') && w.eval('wachtrij.length') === 1 && !!JSON.parse(od.bestanden['doen.json'].tekst).verwerkt && !!JSON.parse(od.bestanden['doen.json'].tekst).verwerkt[w.eval('apparaat')]);
+    { const j = JSON.parse(od.bestanden['doen.json'].tekst); j.items[id].notitie = 'om 4 uur'; od.zet('doen.json', JSON.stringify(j)); }
+    w.eval('planSync(0, true)'); await rust(2000);
+    const j = JSON.parse(od.bestanden['doen.json'].tekst);
+    controle('volgende ronde: de wijziging van de ander blijft staan, wachtrij leeg, geen botsingsmelding', j.items[id].notitie === 'om 4 uur' && w.eval('wachtrij.length') === 0 && !d.querySelector('#meldingen [id^="m-botsing"]') && !/botsing|tegelijk/i.test(d.getElementById('meldingen').textContent), d.getElementById('meldingen').textContent + ' ' + j.items[id].notitie);
+    w.close();
+  }
+
 };

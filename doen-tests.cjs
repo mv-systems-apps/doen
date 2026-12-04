@@ -681,6 +681,42 @@ controle('4 dec: hernoemd en dan teruggetikt: precies zijn regel in Archief weg 
     for (const h of k.bouwTerugGedaan(k.actieLijst(m).find((x) => x.id === 'c1111'), m.items.get('c1111'), null, m.archief)) k.pasToe(m, H(h));
     return gelijk([r1, idMee, m.archief.has('h2222'), m.items.get('b1111').archief || '', m.archief.has('h9999')].join('|'), 'false|h2222|false||false');
   }));
+{
+  /* Verloren antwoord (4 dec): de upload lukte, de app weet het niet en stuurt dezelfde wachtrij nog eens. */
+  const NU2 = new Date('2026-11-21T10:00:00'), F0 = B({ items: { a1111: { naam: 'Bellen' }, b1111: { naam: 'Mailen' } } });
+  const hA = [H({ hid: 'aaaaaa', actie: 'zet', soort: 'item', id: 'a1111', veld: 'notitie', oud: '', nieuw: 'om 3 uur' }), H({ hid: 'aaaaab', actie: 'nieuw', soort: 'item', id: 'c1111', velden: { naam: 'Kopen' } })];
+  const hB = [H({ hid: 'bbbbbb', actie: 'zet', soort: 'item', id: 'a1111', veld: 'notitie', oud: 'om 3 uur', nieuw: 'om 4 uur' }), H({ hid: 'bbbbbc', actie: 'weg', soort: 'item', id: 'c1111' })];
+  controle('4 dec: verloren antwoord, een ander apparaat ertussen: de tweede keer versturen verandert niets (geen botsing, niets terug)', () => {
+    const F1 = K.synchroniseer(F0, hA, NU2, undefined, undefined, 'telA0001').tekst;
+    const F2 = K.synchroniseer(F1, hB, NU2, undefined, undefined, 'telB0001').tekst;
+    const r = K.synchroniseer(F2, hA, NU2, undefined, undefined, 'telA0001'), m = lees(r.tekst);
+    return gelijk([m.items.get('a1111').notitie, m.items.has('c1111'), r.resultaten.map((x) => x.status + ':' + (x.reden || '')).join(','), r.gewijzigd].join('|'), 'om 4 uur|false|al:verwerkt,al:verwerkt|false');
+  });
+  controle('4 dec: verloren antwoord, twee vensters op één apparaat: ook na een upload van het andere venster overgeslagen', () => {
+    const F1 = K.synchroniseer(F0, hA, NU2, undefined, undefined, 'telA0001').tekst;
+    const F2 = K.synchroniseer(F1, hB, NU2, undefined, undefined, 'telA0001').tekst;
+    const r = K.synchroniseer(F2, hA.concat([H({ hid: 'aaaaac', actie: 'nieuw', soort: 'item', id: 'd1111', velden: { naam: 'Later erbij' } })]), NU2, undefined, undefined, 'telA0001'), m = lees(r.tekst);
+    return gelijk([m.items.get('a1111').notitie, m.items.has('c1111'), m.items.has('d1111'), r.resultaten.filter((x) => x.reden === 'verwerkt').length].join('|'), 'om 4 uur|false|true|2');
+  });
+  controle('4 dec: verwerkt: alleen de eigen regel telt; een oudere app (zonder kenmerk) laat het deel staan', () => {
+    const F1 = K.synchroniseer(F0, hA, NU2, undefined, undefined, 'telA0001').tekst;
+    const ander = K.synchroniseer(F1, [H({ hid: 'aaaaaa', actie: 'zet', soort: 'item', id: 'b1111', veld: 'notitie', oud: '', nieuw: 'x' })], NU2, undefined, undefined, 'telB0001');
+    const oud = K.synchroniseer(F1, [H({ hid: 'cccccc', actie: 'zet', soort: 'item', id: 'b1111', veld: 'notitie', oud: '', nieuw: 'y' })], NU2);
+    const v = (tekst) => JSON.stringify(JSON.parse(tekst).verwerkt);
+    return gelijk([lees(ander.tekst).items.get('b1111').notitie, v(oud.tekst) === v(F1), /telA0001/.test(v(F1))].join('|'), 'x|true|true');
+  });
+  controle('4 dec: verwerkt opruimen: eigen uploads ouder dan 14 dagen weg, hoogstens 300 kenmerken, een regel van 90 dagen niet bijgewerkt weg', () => {
+    const veel = Array.from({ length: 320 }, (_, i) => 'k' + i);
+    const F = JSON.stringify(Object.assign(JSON.parse(B({ items: { a1111: { naam: 'Bellen' } } })), { verwerkt: { telA0001: { t: '2026-11-20T10:00', r: [{ t: '2026-11-01T10:00', h: ['oudje'] }, { t: '2026-11-20T10:00', h: veel }] }, telC0001: { t: '2026-08-01T10:00', r: [{ t: '2026-08-01T10:00', h: ['zzz'] }] }, telD0001: { t: '2026-10-01T10:00', r: [{ t: '2026-10-01T10:00', h: ['yyy'] }] } } }));
+    const r = K.synchroniseer(F, [H({ hid: 'nieuw1', actie: 'zet', soort: 'item', id: 'a1111', veld: 'notitie', oud: '', nieuw: 'x' })], NU2, undefined, undefined, 'telA0001');
+    const v = JSON.parse(r.tekst).verwerkt, e = v.telA0001, alle = e.r.flatMap((x) => x.h);
+    /* Zonder het maximum: oudje (20 dagen) gaat er alleen om de 14 dagen uit. */
+    const F2 = JSON.stringify(Object.assign(JSON.parse(B({ items: { a1111: { naam: 'Bellen' } } })), { verwerkt: { telA0001: { t: '2026-11-20T10:00', r: [{ t: '2026-11-01T10:00', h: ['oudje'] }, { t: '2026-11-10T10:00', h: ['jonger'] }] } } }));
+    const r2 = K.synchroniseer(F2, [H({ hid: 'nieuw2', actie: 'zet', soort: 'item', id: 'a1111', veld: 'notitie', oud: '', nieuw: 'x' })], NU2, undefined, undefined, 'telA0001');
+    const alle2 = JSON.parse(r2.tekst).verwerkt.telA0001.r.flatMap((x) => x.h);
+    return gelijk([Object.keys(v).join(), alle.includes('oudje'), alle.includes('nieuw1'), alle.length <= 301, alle2.join()].join('|'), 'telA0001,telD0001|false|true|true|jonger,nieuw2');
+  });
+}
 controle('30 nov: terugzetten uit Gedaan haalt de regel in Archief weg (zelfde naam en moment); zonder archief blijft hij', () => bouwTest(
   { items: { a1111: { naam: 'Bellen', klaar: '2026-02-01T10:00' }, a2222: { naam: 'Mailen', klaar: '2026-02-01T10:00' } },
     archief: { h3333: { naam: 'Mailen', tijd: '2026-02-01T10:00' }, h1111: { naam: 'Bellen', tijd: '2026-02-01T10:00' }, h2222: { naam: 'Bellen', tijd: '2026-01-01T10:00' } } }, (k, m) => {

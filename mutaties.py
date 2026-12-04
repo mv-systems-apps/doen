@@ -144,6 +144,13 @@ MUTATIES = [
   ('archief-id: blijft na terugtikken', "  if (record.archief) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'archief', oud: record.archief, nieuw: '' });\n", ''),
   ('meldingen: dubbele waarde in M', "  bestand: 'm-bestand',", "  bestand: 'm-botsing',"),
   ('meldingen: losse naam buiten M', 'melding(M.versie,', "melding('m-versie',"),
+  ('verwerkt: niet overgeslagen', '  const wachtrij = wachtrij0.filter((h) => !(h && h.hid && gedaan.has(h.hid)));', '  const wachtrij = wachtrij0.slice();'),
+  ('verwerkt: niet bijgehouden', '  if (eigenApparaat && (wachtrij.length || gedaan.size)) verwerktBij(', '  if (false) verwerktBij('),
+  ('verwerkt: alle apparaten tellen', 'const e = verwerktLezen(model)[eigenApparaat]; if (e) for (const x of e.r)', 'for (const e of Object.values(verwerktLezen(model))) for (const x of e.r)'),
+  ('verwerkt: alleen de laatste upload', 'e.t = model.nu; e.r.push({ t: model.nu, h: hids });', 'e.t = model.nu; e.r = [{ t: model.nu, h: hids }];'),
+  ('verwerkt: geen 14 dagen', 'e.r = e.r.filter((x) => x.t >= grens); }', '}'),
+  ('verwerkt: geen maximum', 'if (tel > VERWERKT_MAX && i < e.r.length - 1)', 'if (false)'),
+  ('verwerkt: oude regels blijven', 'for (const id of Object.keys(v)) if (v[id].t < grens) delete v[id]; }', '}'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

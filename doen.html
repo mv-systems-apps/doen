@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vp15GvDaboyGwEoaH+VB4WY0MO8AtSO+tnLWPQDvGKs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2Clolr+MH6DNCUJSBRLVdx6zaO9KuTf9Hy50FkQ+XA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -786,7 +786,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-070</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-071</div>
   </section>
 </main>
 
@@ -1728,7 +1728,39 @@ function gedaanGrens(model, nu, b) {
 /* serverDatum: de dag (JJJJ-MM-DD) waarop het bestand volgens OneDrive het laatst
    gewijzigd is, de klok van de server. Daartegen wordt de klok van de telefoon
    afgezet; zonder (tests, oude kopie) de nieuwste datum in het bestand. */
-function synchroniseer(remote, wachtrij, nu, klok, centraal) {
+/* Verloren antwoord (4 dec): lukte een upload maar kwam het antwoord niet aan, dan stuurt de app dezelfde wachtrij
+   nog eens. Daarom houdt elk bestand een optioneel deel "verwerkt" bij: per apparaat (zijn eigen kenmerk)
+   { t: laatst bijgewerkt, r: [{ t, h: [kenmerken (hid) van die upload] }, …] }. Een volgende ronde slaat precies die
+   kenmerken over, waar ze ook in de wachtrij staan (niet "alles tot en met": bij twee vensters kan er iets tussen
+   zitten). Uploads van de laatste 14 dagen, hoogstens 300 kenmerken (twee vensters op één apparaat delen de regel);
+   een regel die 90 dagen niet is bijgewerkt verdwijnt. Een oudere app laat het deel staan (onbekend deel). */
+const VERWERKT_DAGEN = 14, VERWERKT_MAX = 300, VERWERKT_WEG = 90;
+const APPARAAT = /^[A-Za-z0-9_-]{8}$/;
+function verwerktLezen(model) {
+  const v = model.extra.verwerkt, uit = Object.create(null);
+  if (!isObject(v)) return uit;
+  for (const id of Object.keys(v)) {
+    const e = v[id];
+    if (!APPARAAT.test(id) || !isObject(e) || !TIJDSTIP.test(String(e.t || '')) || !Array.isArray(e.r)) continue;
+    const r = e.r.filter((x) => isObject(x) && TIJDSTIP.test(String(x.t || '')) && Array.isArray(x.h)).map((x) => ({ t: x.t, h: x.h.filter((y) => isTekst(y) && y.length <= 20) }));
+    uit[id] = { t: e.t, r };
+  }
+  return uit;
+}
+function verwerktBij(model, apparaat, hids, nu, opruimen) {
+  const v = verwerktLezen(model);
+  if (hids.length) {
+    const e = v[apparaat] || { t: model.nu, r: [] };
+    e.t = model.nu; e.r.push({ t: model.nu, h: hids });
+    if (opruimen) { const grens = tijdstipTekst(new Date(nu.getTime() - VERWERKT_DAGEN * 864e5)); e.r = e.r.filter((x) => x.t >= grens); }
+    let tel = 0;
+    for (let i = e.r.length - 1; i >= 0; i--) { tel += e.r[i].h.length; if (tel > VERWERKT_MAX && i < e.r.length - 1) { e.r = e.r.slice(i + 1); break; } }
+    v[apparaat] = e;
+  }
+  if (opruimen) { const grens = tijdstipTekst(new Date(nu.getTime() - VERWERKT_WEG * 864e5)); for (const id of Object.keys(v)) if (v[id].t < grens) delete v[id]; }
+  if (Object.keys(v).length) { const g = {}; for (const id of Object.keys(v).sort()) g[id] = v[id]; model.extra.verwerkt = g; } else delete model.extra.verwerkt;
+}
+function synchroniseer(remote, wachtrij0, nu, klok, centraal, apparaat) {
   const gelezen = leesBestand(remote);
   if (!gelezen.ok) return { ok: false, reden: gelezen.reden, detail: gelezen.detail };
   const model = gelezen.model;
@@ -1744,7 +1776,14 @@ function synchroniseer(remote, wachtrij, nu, klok, centraal) {
      zolang zijn klok niet klopt. Na lang niet gebruiken of een oude backup:
      één ronde voorzichtig, daarna gewoon. */
   const verdacht = klokIsVerdacht(klok, model, nu);
-  const { resultaten, alias } = pasAllesToe(model, wachtrij);
+  /* Al verwerkt (verloren antwoord): stil overslaan en als "al" teruggeven, zodat ze uit de wachtrij gaan. */
+  const eigenApparaat = isTekst(apparaat) && APPARAAT.test(apparaat) ? apparaat : '';
+  const gedaan = new Set();
+  if (eigenApparaat) { const e = verwerktLezen(model)[eigenApparaat]; if (e) for (const x of e.r) for (const h of x.h) gedaan.add(h); }
+  const wachtrij = wachtrij0.filter((h) => !(h && h.hid && gedaan.has(h.hid)));
+  const pas = pasAllesToe(model, wachtrij), alias = pas.alias;
+  const resultaten = pas.resultaten.concat(wachtrij0.filter((h) => !wachtrij.includes(h)).map((h) => ({ h, status: 'al', reden: 'verwerkt' })));
+  if (eigenApparaat && (wachtrij.length || gedaan.size)) verwerktBij(model, eigenApparaat, wachtrij.filter((h) => h && h.hid).map((h) => h.hid), nu, !verdacht);
   let opgeruimd = 0;
   if (verdacht) model.opgelost.push('Datum van dit apparaat (' + datumTekst(nu) + ') lijkt niet te kloppen: niet opgeruimd');
   else opgeruimd += opruimen(model, nu);
@@ -2916,6 +2955,9 @@ const LOKAAL_HER_NAAM = { nooit: 'Nooit', w: 'Elke week', '2w': 'Elke 2 weken', 
 const LOKAAL_BEWAAR = [1, 3, 6, 12];
 function backupTalZetten(n) { if (backupTal.n === n) return; backupTal.n = n; keuzeBewaren('backupTal'); if ($('backupAantal')) $('backupAantal').textContent = n; }
 function keuzeBewaren(k) { return bewaar(k, KEUZES[k].waarde()); }
+/* Het eigen kenmerk van deze browser (voor het deel "verwerkt" in de bestanden; 4 dec); bij de eerste start gemaakt. */
+let apparaat = '';
+async function apparaatLaden() { const v = await kvGet('apparaat'); if (isTekst(v) && APPARAAT.test(v)) apparaat = v; else { apparaat = willekeurig(6); await bewaar('apparaat', apparaat); } }
 async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); kvDel('alleenSter'); kvDel('filtersKlein'); } // alleenSter en filtersKlein: keuzes van vóór 2 dec
 /* Keuzes wissen (op de telefoon en in het geheugen); alleenPerAppMap: alleen wat bij de map hoort. */
 async function keuzesWissen(alleenPerAppMap) {
@@ -2926,7 +2968,7 @@ async function keuzesWissen(alleenPerAppMap) {
   }
 }
 /* Elke sleutel die de app op de telefoon bewaart: de verbinding en de gegevens, plus de keuzes. */
-const ALLE_SLEUTELS = ['auth', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap', 'formaatNagekeken'].concat(Object.keys(KEUZES));
+const ALLE_SLEUTELS = ['auth', 'apparaat', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap', 'formaatNagekeken'].concat(Object.keys(KEUZES));
 async function afmelden() {
   /* Niet tijdens een lopende synchronisatie: die zou de lijst daarna weer opslaan. */
   if (sync.bezig) { sluitMelding(M.afmelden, 'Even geduld: de app is aan het synchroniseren. Probeer het zo opnieuw.'); return; }
@@ -4097,8 +4139,8 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     /* Offline teruggezet (vervang vooraan, stap 12): ook als het bestand in OneDrive onleesbaar is, met de backup
        als basis (die vervangt toch alles). */
     const vervangt = inBehandeling.find((h) => h.actie === 'vervang');
-    let ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && model ? model.instellingen : undefined);
-    if (!ronde.ok && vervangt) ronde = synchroniseer(vervangt.tekst, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && model ? model.instellingen : undefined);
+    let ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && model ? model.instellingen : undefined, apparaat);
+    if (!ronde.ok && vervangt) ronde = synchroniseer(vervangt.tekst, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && model ? model.instellingen : undefined, apparaat);
     /* Het bestand was precies de eigen kopie (niet opnieuw gedownload) en er veranderde niets anders dan de eigen wachtrij. */
     const zelfde = !opgehaald.bytes && getekendeETag(b) === opgehaald.item.eTag && !!ronde.ok && !ronde.meerDanWachtrij;
     const onl = onleesbaarVan(b);
@@ -8912,6 +8954,7 @@ window.addEventListener('unhandledrejection', (e) => foutLoggen(e.reason && e.re
   try {
     await gegevensLaden();
     await keuzesLaden();
+    await apparaatLaden();
     laptopToepassen();
     openMetToepassen();
     mapGewisseld();
