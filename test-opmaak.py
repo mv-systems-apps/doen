@@ -771,10 +771,10 @@ async def main():
           document.getElementById('actieDicht').click(); await w(); mapBewerken(mapLijst()[0].id); await w(); u.push(c(document.getElementById('mapWeg')).borderTopColor); sluitKeuze(); await w();
           const o = document.createElement('div'); o.id = 'keuze'; o.innerHTML = '<div class="bewerkknoppen"><button class="prul opnknop"></button></div>'; document.body.appendChild(o); u.push(c(o.querySelector('.opnknop')).borderTopColor); o.remove(); return u.join('|'); }''')
         check('knoppen naast Opslaan: lijn, even hoog; prullenbak rood (ook map bewerken), Opnieuw blauwgrijs', r == 'rgb(255, 255, 255) 2px rgb(180, 35, 24)|48/48|rgb(180, 35, 24)|rgb(51, 78, 104)', r)
-        # Opnieuw (4 dec): een terug-pijl in Archief bewerken en bij het vegen, niet het ronde icoon van Herhalen.
-        r = await pg.evaluate('''() => { const terug = (x) => /M9 14 4 9l5-5/.test(x) && !/M4 12a8 8 0 0 1 14-5\.3/.test(x);
+        # Opnieuw: een lijst met een plus in Archief bewerken en bij het vegen, niet het ronde icoon van Herhalen of een terug-pijl.
+        r = await pg.evaluate('''() => { const terug = (x) => /M4 6h10M4 12h10M4 18h6/.test(x) && /M18 14v6M15 17h6/.test(x) && !/M9 14 4 9l5-5/.test(x) && !/M4 12a8 8 0 0 1 14-5\.3/.test(x);
           return [terug(VEEG_ICOON.opn), typeof OPNIEUW_IC === 'function' && terug(OPNIEUW_IC('#334E68', 26)), /M4 12a8 8 0 0 1 14-5\.3/.test(HERHAAL_IC)].join(); }''')
-        check('Opnieuw: terug-pijl (Archief en vegen); Herhalen houdt het ronde icoon', r == 'true,true,true', r)
+        check('Opnieuw: lijst met plus (Archief en vegen); Herhalen houdt het ronde icoon', r == 'true,true,true', r)
         # Notitieknoppen alleen zichtbaar in het notitieveld (4 dec); een tik op een knop houdt de focus in het veld.
         await pg.evaluate("async () => { const id = acties.find((a) => !a.klaar && a.soort !== 'notitie').id; actieOpenen(id); await new Promise((x) => setTimeout(x, 150)); }")
         await pg.mouse.click(5, 5); await pg.wait_for_timeout(50)
