@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PYSeZdyUnPTAGzzMLYuUISQTXLjwjJ0vC1AUj+FEcag='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QRzrKtIvMdWwRIDudf7QzKNm8r4A+S0hn2Djz+A8fyQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5086,8 +5086,9 @@ function tekenLog() {
   /* Het aantal per dag over alles (ook wat nog niet getoond is). */
   const perDag = new Map();
   for (const x of alle) { const d = x.tijd.slice(0, 10); perDag.set(d, (perDag.get(d) || 0) + 1); }
-  /* Standaard open: de meest recente dag die er staat (4 dec; eerst alleen vandaag, wat zonder regel van vandaag alles dicht liet). */
-  const recent = alle.length ? alle[0].tijd.slice(0, 10) : '';
+  /* Standaard open: de meest recente dag in Archief (4 dec; eerst alleen vandaag, wat zonder regel van vandaag alles dicht liet).
+     Uit alle regels, niet uit wat het filter toont: anders verspringt wat open staat bij een ander filter. */
+  let recent = ''; for (const x of verz.values()) if (x.tijd.slice(0, 10) > recent) recent = x.tijd.slice(0, 10);
   let dag = '', lijst = null;
   for (const x of alle.slice(0, logStand.max)) {
     const d = x.tijd.slice(0, 10);
