@@ -1,5 +1,14 @@
-"""Mutaties op het bewerkscherm (stap 9 en 10, half jaar), gevangen door de DOM-tests 5z84 t/m 5z88. Faalt als een mutatie niet aangrijpt of niet
-wordt gevangen.   python3 mutaties-dom.py   (standaard 7 tegelijk, ongeveer 3,5 uur; PARALLEL=1 voor één tegelijk)"""
+"""Mutaties op de schermen (DOM-tests). Elke mutatie vervangt een stuk doen.html dat er precies één keer in staat; een
+DOM-test moet dan falen. Faalt als een mutatie niet aangrijpt of niet wordt gevangen.
+
+   python3 mutaties-dom.py          alles (standaard 7 tegelijk; 's nachts op GitHub in zes stukken, SCHIJF=i/6)
+   (m[3], optioneel)                 de testonderdelen die de mutatie draaien; anders DELEN hieronder
+
+Elke regel van de uitvoer zegt door welk testonderdeel de mutatie gevangen is ("gevangen door 5zXX"); daarmee krijgt
+elke mutatie zijn eigen onderdelen (m[3]) en kan de lijst DELEN weg (review 4 dec, stap 2).
+
+Afspraak (review 4 dec): grijpt een mutatie niet meer aan omdat de code is herschreven, dan wordt hij opnieuw
+verankerd of verwijderd; de code past zich nooit aan een mutatie aan."""
 import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
@@ -481,24 +490,28 @@ DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
-    if t.count(a) != 1: return naam, None  # precies één keer (3 dec): zie mutaties-controle.py
+    if t.count(a) != 1: return naam, None, ''  # precies één keer (3 dec): zie mutaties-controle.py
     d = tempfile.mkdtemp(); shutil.copy(os.path.join(hier, 'sw-doen.js'), d)
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL=delen, STOP='1', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
-    rood = [l for l in r.stdout.splitlines() if l.startswith('FOUT ')]
-    if not rood and r.returncode != 0: rood = ['gestopt met code %d' % r.returncode]
+    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=os.path.join(d, 'doen.html'), DEEL=delen, STOP='1', VOLG='1', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+    rood, deel, door = [], '', ''
+    for l in r.stdout.splitlines():
+        if l.startswith('DEEL '): deel = l[5:].split(' ')[0]
+        elif l.startswith('FOUT ') and not door: rood.append(l); door = deel
+        elif l.startswith('FOUT '): rood.append(l)
+    if not rood and r.returncode != 0: rood = ['gestopt met code %d' % r.returncode]; door = deel
     shutil.rmtree(d, ignore_errors=True)
-    return naam, rood
+    return naam, rood, door
 # Een deel van de mutaties (3 dec, voor de nachtrun op GitHub in parallelle stukken): SCHIJF=2/6 = de tweede van zes.
 if os.environ.get('SCHIJF'):
     i, n = (int(x) for x in os.environ['SCHIJF'].split('/'))
     M = M[i - 1::n]
     print('schijf %d/%d: %d mutaties' % (i, n, len(M)), flush=True)
-# Twee tegelijk (30 nov: met 80+ mutaties duurde het achter elkaar uren); de volgorde van de uitvoer blijft die van M.
+# Meerdere tegelijk (PARALLEL, standaard 7); de volgorde van de uitvoer blijft die van M.
 from concurrent.futures import ThreadPoolExecutor
 slecht = 0
 with ThreadPoolExecutor(int(os.environ.get('PARALLEL', '7'))) as ex:
-    for naam, rood in ex.map(proef, M):
+    for naam, rood, door in ex.map(proef, M):
         if rood is None: print(naam, ': grijpt niet aan', flush=True); slecht += 1; continue
-        print(naam, ':', len(rood), 'rood', flush=True); slecht += 0 if rood else 1
+        print(naam, ':', len(rood), 'rood' + (' (gevangen door %s)' % door if rood else ''), flush=True); slecht += 0 if rood else 1
 sys.exit(1 if slecht else 0)
