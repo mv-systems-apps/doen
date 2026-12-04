@@ -185,6 +185,7 @@ module.exports = async () => {
     controle('Alles: vijf regels', nm() === 'Vandaag,Week,Acht,Veertig,Oud', nm());
     await kies('w');
     controle('Afgelopen week: t/m dezelfde dag vorige week', nm() === 'Vandaag,Week' && d.activeElement === hs.querySelector('.logtijd .aan'), nm());
+    controle('rechts van het doosje het aantal regels in Archief (alle, los van het filter; 4 dec)', hs.querySelector('.wdkop .logicoon').nextElementSibling.classList.contains('logtal') && hs.querySelector('.logtal').textContent === '5' && /5 regels in Archief/.test(hs.querySelector('.logtal').getAttribute('aria-label')), hs.querySelector('.logtal') && hs.querySelector('.logtal').textContent);
     await kies('m');
     controle('Afgelopen maand: zonder 40 dagen terug', nm() === 'Vandaag,Week,Acht', nm());
     await kies('k');
