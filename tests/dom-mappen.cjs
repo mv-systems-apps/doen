@@ -315,7 +315,7 @@ module.exports = async () => {
     controle('notities ook (naam), met blaadje', secties() === 'Werk:Notulen' && !!d.querySelector('.zoekrij .blaadje svg'), secties());
     await typ('/bel');
     [...d.querySelectorAll('.zoekrij')].find((r) => r.querySelector('.nm').textContent === 'Bellen klant').querySelector('.tekstknop').click(); await slaap(60);
-    controle('tik: meteen het bewerkscherm van Bellen klant (map Werk); de gekozen map en het zoeken blijven (1 dec)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Bellen klant' && w.__doen.bd.map === werk && w.__doen.gekozen === huis && vak.value === '/bel', w.__doen.gekozen + ' ' + vak.value);
+    controle('tik: meteen het bewerkscherm van Bellen klant (map Werk); de gekozen map en het zoeken blijven (1 dec)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Bellen klant' && w.__doen.bewerkStand.map === werk && w.__doen.gekozen === huis && vak.value === '/bel', w.__doen.gekozen + ' ' + vak.value);
     w.history.back(); await slaap(150);
     controle('terug: weer het zoeken met "/bel"', vak.value === '/bel' && !!d.querySelector('.zoekrij'), vak.value);
     const zr = (n) => [...d.querySelectorAll('.zoekrij')].find((r) => r.querySelector('.nm').textContent === n);
@@ -395,7 +395,7 @@ module.exports = async () => {
       w.eval("kiesMap('" + werk + "')"); await rust(2000); w.eval("kiesMap('" + huis + "')"); await rust(2000);
       w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'x1111', velden: { naam: 'Paspoort verlengen', notitie: 'voor 1 maart' } }], '" + huis + "'))"); await rust(2500);
       offline = true;
-      w.__doen.actieOpenen('x1111'); await slaap(50); w.eval("bd.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+      w.__doen.actieOpenen('x1111'); await slaap(50); w.eval("bewerkStand.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
       const c = JSON.parse(od.bestanden['doen.json'].tekst); delete c.mappen[werk]; od.zet('doen.json', JSON.stringify(c)); delete od.bestanden['doen_' + werk + '.json'];
       offline = false; w.__doen.planSync(0, true); await rust(4000);
       const knop = [...d.querySelectorAll('#meldingen .knop')].find((b) => b.textContent === 'Weggooien');
@@ -606,7 +606,7 @@ module.exports = async () => {
     const kozen = w.__doen.gekozen;
     d.querySelector('#mapLos .zoekrij[data-id="' + zid + '"] .tekstknop').click(); await slaap(40);
     controle('tik in Lijst? (Huis is niet de gekozen map): het bewerkscherm met Afvoer, map Huis; de gekozen map blijft (1 dec)', kozen !== huis && !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Afvoer'
-      && w.__doen.bd.map === huis && w.__doen.gekozen === kozen && d.getElementById('scherm-doen').hidden, kozen + ' ' + w.__doen.bd.map);
+      && w.__doen.bewerkStand.map === huis && w.__doen.gekozen === kozen && d.getElementById('scherm-doen').hidden, kozen + ' ' + w.__doen.bewerkStand.map);
     controle('bewerkscherm van een andere map: de leesknop, en punaise, ! en ↓ in de kop (4 dec)', !!d.getElementById('actieLees') && d.querySelectorAll('#actieScherm .wdkop .merkknop').length === 3);
     d.getElementById('actieLees').click(); await slaap(40);
     controle('leesknop: het leesvenster van Afvoer (Huis) over het bewerkscherm (4 dec)', !!d.getElementById('keuze') && d.querySelector('#keuze .leesnaam').textContent === 'Afvoer' && !d.getElementById('actieScherm').hidden);
@@ -682,7 +682,7 @@ module.exports = async () => {
     const naar = rij('Werk').querySelector('button.naar');
     controle('het pijltje is een knop "Werk openen"; de naam heet "Werk"; het icoon is niet apart bereikbaar', !!naar && naar.getAttribute('aria-label') === 'Werk openen' && rij('Werk').querySelector('.nm').getAttribute('aria-label') === 'Werk' && rij('Werk').querySelector('.mapknop').getAttribute('tabindex') === '-1');
     naar.click(); await slaap(50);
-    controle('tik op het pijltje: het mapscherm van Werk; de gekozen map blijft', !d.getElementById('mapScherm').hidden && w.eval('cs.id') === id('Werk') && w.__doen.gekozen === id('Huis'));
+    controle('tik op het pijltje: het mapscherm van Werk; de gekozen map blijft', !d.getElementById('mapScherm').hidden && w.eval('mapSchermStand.id') === id('Werk') && w.__doen.gekozen === id('Huis'));
     w.close();
   }
   if (deel('5zBE lijst: notitie en link, zoals bij een map (3 dec)')) {

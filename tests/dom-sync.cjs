@@ -384,9 +384,9 @@ module.exports = async () => {
     const ha = dN.getElementById('herhaalAan');
     controle('Herhalen (1 dec): schakelaar aan bij een herhalende, geen knop Nee', ha.getAttribute('aria-checked') === 'true' && ha.getAttribute('role') === 'switch' && !dN.querySelector('#herhaalSoort [aria-label="Niet herhalen"]') && !dN.getElementById('herhaalVeld').hidden);
     ha.click(); await slaap(10);
-    controle('Herhalen uit: geen herhaling, de knoppen weg', dN.getElementById('herhaalAan').getAttribute('aria-checked') === 'false' && wN.__doen.bd.herhaal === '' && dN.getElementById('herhaalVeld').hidden);
+    controle('Herhalen uit: geen herhaling, de knoppen weg', dN.getElementById('herhaalAan').getAttribute('aria-checked') === 'false' && wN.__doen.bewerkStand.herhaal === '' && dN.getElementById('herhaalVeld').hidden);
     dN.getElementById('herhaalAan').click(); await slaap(10);
-    controle('weer aan: elke week (past bij een week)', wN.__doen.bd.herhaal === 'week');
+    controle('weer aan: elke week (past bij een week)', wN.__doen.bewerkStand.herhaal === 'week');
     wN.close();
   }
   if (deel('5z66 stil opnieuw aanmelden (5.1)')) {
@@ -529,7 +529,7 @@ module.exports = async () => {
       w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'f1111', velden: { naam: 'Offerte', notitie: 'versie 1' } }], '" + huis + "'))"); await rust(2500);
       const B = await start(od, null, idb); await rust(2000);
       net.uit = true; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
-      w.__doen.actieOpenen('f1111'); await slaap(50); w.eval("bd.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+      w.__doen.actieOpenen('f1111'); await slaap(50); w.eval("bewerkStand.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
       zetServer(od, huis, (j) => { j.items.f1111.notitie = 'versie 1, aangevuld op de telefoon'; });
       const huisId = od.bestanden['doen_' + huis + '.json'].id;
       let gedaan = false;
@@ -604,11 +604,11 @@ module.exports = async () => {
         T.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'x1111', veld: 'notitie', oud: '', nieuw: 'lekt' }], '" + huis + "'))"); await rust(4000);
         controle('T heeft zijn klokverschil gemeten (ongeveer 5 minuten)', Math.abs(T.eval('scheefNu()') - 300000) < 20000, String(T.eval('scheefNu()')));
       }
-      T.__doen.actieOpenen('x1111'); await slaap(50); T.eval("bd.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
+      T.__doen.actieOpenen('x1111'); await slaap(50); T.eval("bewerkStand.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
       const waar = () => [huis, werk].filter((b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst).items.x1111).map((b) => (b === huis ? 'Huis' : 'Werk')).join();
       const naHeen = waar();
       L.__doen.planSync(0, true); await rust(3000); L.eval("kiesMap('" + werk + "')"); await rust(3000);
-      L.__doen.actieOpenen('x1111'); await slaap(50); L.eval("bd.map = '" + huis + "'"); L.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
+      L.__doen.actieOpenen('x1111'); await slaap(50); L.eval("bewerkStand.map = '" + huis + "'"); L.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
       T.__doen.planSync(0, true); await rust(4000); L.__doen.planSync(0, true); await rust(4000);
       controle('T (klok 5 min voor) verplaatst naar Werk' + (eerstAnders ? '' : ' (als eerste wijziging)') + ', L zet hem daarna terug: Kraan staat in Huis, één keer', naHeen === 'Werk' && waar() === 'Huis', naHeen + ' -> ' + waar());
 

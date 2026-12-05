@@ -105,7 +105,7 @@ async def main():
 
         # 12. Scrollbalk verspringt niet; knop terug naar nu onder de datum
         sg = await pg.evaluate("() => getComputedStyle(document.querySelector('main')).scrollbarGutter")
-        await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); bd.datum = verschuif(datumTekst(new Date()), 3, 'dag'); tekenWanneer(); }"); await pg.wait_for_timeout(100)
+        await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); bewerkStand.datum = verschuif(datumTekst(new Date()), 3, 'dag'); tekenWanneer(); }"); await pg.wait_for_timeout(100)
         nu = await pg.evaluate("() => { const bl = document.getElementById('wanneerBlader'), n = document.getElementById('wanneerNu').getBoundingClientRect(), b = bl.getBoundingClientRect(), pijl = [...bl.querySelectorAll('[aria-label=Eerder],[aria-label=Later]')].map((x) => Math.round(x.getBoundingClientRect().width)); return [document.getElementById('wanneerNu').getAttribute('aria-label'), Math.round(n.width) >= 44 && Math.round(n.height) >= 44, Math.abs(n.left - b.left) <= 3, pijl.join(), document.getElementById('datumVeld').previousElementSibling.id]; }")
         await pg.evaluate("() => actieDicht()")
         check('scrollbalk: ruimte blijft vrij; datumveld onder de notitie, kalendericoon links is de knop Vandaag (44 px), pijlen 40 px (1 dec)', sg == 'stable' and nu == ['Vandaag', True, True, '40,40', 'notitieVeld'], [sg, nu])
@@ -299,7 +299,7 @@ async def main():
           handelen([{ actie: 'nieuw', soort: 'map', id: 'cv001', velden: { naam: 'Vereniging' } }]);
           const m = leegModel(); m.map = { naam: 'Huis' }; modellen.set('cv001', m); kopieen.set('cv001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); gekozen = 'cv001'; afgeleid();
           pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin', fav: '1' } }); pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv002', velden: { naam: 'Klussen', fav: '2' } }); // Volgorde alleen bij favorieten (1 dec)
-          toonScherm('mappen'); mapOpenen('cv001'); if (!document.getElementById('lijstVolgorde')) return 'GEEN ' + [cs.id, document.getElementById('mapScherm').hidden, document.getElementById('mapScherm').textContent.slice(0, 200), deel.el && deel.el.id].join('/'); document.getElementById('lijstVolgorde').click();
+          toonScherm('mappen'); mapOpenen('cv001'); if (!document.getElementById('lijstVolgorde')) return 'GEEN ' + [mapSchermStand.id, document.getElementById('mapScherm').hidden, document.getElementById('mapScherm').textContent.slice(0, 200), deel.el && deel.el.id].join('/'); document.getElementById('lijstVolgorde').click();
           const k = document.getElementById('lijstVolgorde'), uit = [k.getAttribute('aria-pressed'), getComputedStyle(k).backgroundColor, getComputedStyle(k.querySelector('svg')).fill].join('|');
           mapSluiten(); toonScherm('mappen');
           const bk = document.querySelector('#mapLijst .maprij .mapknop').getBoundingClientRect();
@@ -647,7 +647,7 @@ async def main():
         # Typen in een lange notitie (2 dec): het vak groeit mee en de regel waar je typt blijft boven het toetsenbord
         # (lage viewport = toetsenbord open), ook onderaan gescrold en midden in de tekst. Een notitie: weinig onder het vak.
         await pg.set_viewport_size({'width': 360, 'height': 420}); await pg.wait_for_timeout(300)
-        await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); if (bd.soort !== 'notitie') actieOmzetten(); }"); await pg.wait_for_timeout(150)
+        await pg.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); if (bewerkStand.soort !== 'notitie') actieOmzetten(); }"); await pg.wait_for_timeout(150)
         await pg.click('#actieNotitie'); await pg.keyboard.press('Control+A'); await pg.keyboard.press('Delete')
         zicht = []
         caret = """() => { const v = $('actieNotitie'), m = $('midden').getBoundingClientRect(), cs = getComputedStyle(v), d = document.createElement('div');
@@ -667,7 +667,7 @@ async def main():
             await pg.keyboard.type('extra ' + str(i)); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(40)
             zicht.append(await pg.evaluate(caret))
         check('typen in een lange notitie: de regel met de cursor blijft 16 px boven de onderrand, ook onderaan gescrold en midden in de tekst', min(zicht) >= 16, zicht)
-        await pg.evaluate("() => { bd.notitie = ''; actieDicht(); }")
+        await pg.evaluate("() => { bewerkStand.notitie = ''; actieDicht(); }")
         await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(300)
         # Archief (2 dec): een lange notitie op één regel.
         r = await pg.evaluate('''async () => { handelen([{ actie: 'nieuw', soort: 'item', id: 'ar901', velden: { naam: 'Archiefnotitie', notitie: 'Een heel lange notitie die op een telefoon nooit op één regel past, want hij gaat maar door en door #tag', klaar: tijdstipTekst(new Date()) } }]);

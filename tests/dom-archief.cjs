@@ -63,7 +63,7 @@ module.exports = async () => {
       && vH.querySelector('.bewerkknoppen').firstElementChild.classList.contains('prul') && vH.querySelector('.opnknop').getAttribute('aria-label') === 'Opnieuw' && vH.querySelector('#lzOpslaan').textContent === 'Opslaan', vH && vH.innerHTML.slice(0, 200));
     vH.querySelector('.bewerkknoppen .opnknop').click(); await slaap(30);
     const bellen = () => wH2.__doen.acties.find((a) => a.naam === 'Bellen');
-    controle('historie: Opnieuw na archiveren: nieuwe actie met de notitie, zonder datum; de regel blijft; melding met Ongedaan maken', !!bellen() && bellen().open && bellen().datum === '' && wH2.__doen.hm().items.get(wH2.__doen.acties.find((a) => a.naam === 'Bellen').id).notitie === 'Na tienen'
+    controle('historie: Opnieuw na archiveren: nieuwe actie met de notitie, zonder datum; de regel blijft; melding met Ongedaan maken', !!bellen() && bellen().open && bellen().datum === '' && wH2.__doen.huidigModel().items.get(wH2.__doen.acties.find((a) => a.naam === 'Bellen').id).notitie === 'Na tienen'
       && hs.querySelectorAll('.logrij').length === 2 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer open/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)));
     [...[...dH2.querySelectorAll('.melding')].find((m) => /staat weer open/.test(m.textContent)).querySelectorAll('button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await slaap(30);
     controle('historie: Ongedaan maken: nieuwe actie weer weg', !bellen());
@@ -130,7 +130,7 @@ module.exports = async () => {
     d.getElementById('logZoek').value = ''; d.getElementById('logZoek').dispatchEvent(new w.Event('input')); await slaap(30);
     w.eval('logSluiten()'); w.eval("logOpenen('archief')"); await slaap(50);
     controle('opnieuw openen: weer alleen vandaag open', dagen() === voor, dagen());
-    w.eval("logSluiten(); handelen(metDoel([{ actie: 'weg', soort: 'archief', id: [...hm().archief.entries()].find(([, g]) => g.tijd.slice(0, 10) === datumTekst(new Date()))[0] }], gekozen))"); await rust(500);
+    w.eval("logSluiten(); handelen(metDoel([{ actie: 'weg', soort: 'archief', id: [...huidigModel().archief.entries()].find(([, g]) => g.tijd.slice(0, 10) === datumTekst(new Date()))[0] }], gekozen))"); await rust(500);
     w.eval("logOpenen('archief')"); await slaap(50);
     controle('niets van vandaag: de meest recente dag open, de rest dicht (4 dec)', dagen() === '2026-11-01:1,2026-10-01:0', dagen());
     w.close();
@@ -145,7 +145,7 @@ module.exports = async () => {
     for (const nm of ['Bellen', 'Schuur', 'Afval']) w.eval("actieAfvinken(acties.find((a) => a.naam === '" + nm + "' && a.open))");
     await slaap(1700); await rust(2000);
     const afTal = () => (d.querySelector('#gedaan .tal') || {}).textContent;
-    const gdTal = () => String(w.eval("verzameling(hm(), 'archief').size")); // geen regel meer onder Lijsten (4 dec): het aantal in Archief
+    const gdTal = () => String(w.eval("verzameling(huidigModel(), 'archief').size")); // geen regel meer onder Lijsten (4 dec): het aantal in Archief
     controle('Alles: Gedaan 3, Archief 1 (de oude regel)', afTal() === '3' && gdTal() === '1', afTal() + ' ' + gdTal());
     (w.__doen.doen.filter = 'herhaal', w.__doen.tekenDoen()); await slaap(20);
     controle('Herhalend: Gedaan toont de gedane kopie van de herhalende (1); Archief telt alles (1, 2 dec)', afTal() === '1' && gdTal() === '1', afTal() + ' ' + gdTal());
@@ -229,7 +229,7 @@ module.exports = async () => {
     const k = d.getElementById('keuze');
     controle('Uit kiezen met regels: eerst de vraag', !!k && /Alle 3 regels uit Archief verwijderen\?/.test(k.textContent), k && k.textContent);
     [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(50); await rust(2600);
-    controle('Uit: veld "Uit", Archief leeg', veld() === 'Uit' && w.eval('archiefBewaren(model)') === 0 && w.__doen.hm().archief.size === 0, veld());
+    controle('Uit: veld "Uit", Archief leeg', veld() === 'Uit' && w.eval('archiefBewaren(model)') === 0 && w.__doen.huidigModel().archief.size === 0, veld());
     o = await open();
     controle('bij Uit: Uit gekozen, de aantallen gewoon te kiezen', lijst(o) === 'Uit*,50 regels,100 regels,250 regels,500 regels', lijst(o));
     o[4].click(); await slaap(50);
@@ -243,7 +243,7 @@ module.exports = async () => {
     const w = await start(od); await rust(800); const d = w.document;
     d.getElementById('tab-doen').click(); await slaap(30);
     d.getElementById('gedaanNaarArchief').click(); await slaap(40);
-    controle('Archief aan: geen vraag, meteen naar Archief', !d.getElementById('keuze') && w.__doen.hm().archief.size === 2, w.__doen.hm().archief.size);
+    controle('Archief aan: geen vraag, meteen naar Archief', !d.getElementById('keuze') && w.__doen.huidigModel().archief.size === 2, w.__doen.huidigModel().archief.size);
     const od2 = onedrive('actie;Band plakken;klaar=' + k0 + '\nactie;Lamp vervangen;klaar=' + k0 + '\nactie;Open ding\n');
     w.close();
     const w2 = await start(od2); await rust(800); const d2 = w2.document;
@@ -333,7 +333,7 @@ module.exports = async () => {
     controle('gedane notitie hernoemd naar de naam van een open notitie: mag, zoals bij een gedane actie (geen "naam bezet")', d.getElementById('actieScherm').hidden && (rec('Lijstje').match(/"af"/g) || []).length === 2, rec('Lijstje'));
     w.eval("actieOpenen('" + id('Oud af', true) + "')"); await slaap(40);
     d.querySelector('#actieSoort [data-soort="notitie"], #soortNotitie') && d.querySelector('#actieSoort [data-soort="notitie"], #soortNotitie').click(); await slaap(20);
-    w.__doen.bd.soort = 'notitie'; d.getElementById('actieOpslaan').click(); await slaap(60);
+    w.__doen.bewerkStand.soort = 'notitie'; d.getElementById('actieOpslaan').click(); await slaap(60);
     controle('een gedane actie omgezet naar notitie: wel weer open', rec('Oud af') === '[["notitie","open",""]]', rec('Oud af'));
     w.close();
   }

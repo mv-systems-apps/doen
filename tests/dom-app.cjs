@@ -164,7 +164,7 @@ module.exports = async () => {
     await rust(2500);
     /* Punt 13: verplaatst, maar in Werk bestond die naam intussen al: eigen melding, blijft in Huis. */
     uit = true; onLine(false);
-    w.__doen.actieOpenen('k1111'); await slaap(50); w.eval("bd.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+    w.__doen.actieOpenen('k1111'); await slaap(50); w.eval("bewerkStand.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
     zetServer(werk, (j) => { j.items.z9999 = { naam: 'Kraan' }; });
     uit = false; onLine(true); w.__doen.planSync(0, true); await rust(4000); await rust(3000);
     controle('punt 13: "Kraan niet verplaatst: in Werk bestond die naam al. Hij staat nog in Huis."', /Kraan niet verplaatst: in Werk bestond die naam al\. Hij staat nog in Huis\./.test(d.getElementById('meldingen').textContent) && !!bestand(huis).items.k1111 && !/Niet doorgevoerd/.test(d.getElementById('meldingen').textContent), d.getElementById('meldingen').textContent);
