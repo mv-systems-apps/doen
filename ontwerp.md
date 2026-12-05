@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (5-12-2026): in gebruik, versie 1352952-0B3, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (5-12-2026): in gebruik, versie 1352952-0B4, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -251,7 +251,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   (≤ 60 ms) of animatieframe heeft; `slaap` alleen voor bewuste wachttijden (1,5 s afvinken, lang indrukken, aftellen).
 - `mutaties.py` (kern) en `mutaties-dom.py` (DOM): elke mutatie moet gevangen worden; een kapotte mutatie opnieuw
   verankeren of weghalen, nooit de code eraan aanpassen.
-- `test-opmaak.py`, `test-toegankelijk.py` (axe), `test-prestaties.py`, `test-sw-*.py`.
+- `test-opmaak.py`, `test-toegankelijk.py` (axe), `test-prestaties.py`, `test-sw-*.py`. De drie browsertests gebruiken
+  ook de testhaak en `stil()` (pw_hulp.py, met een init-script dat de korte timers bijhoudt).
 - Per wijziging de bijbehorende tests, met een test die faalt op de oude code. GitHub Actions: tests per push,
   mutaties 's nachts.
 

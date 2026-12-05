@@ -5,6 +5,7 @@ Gebruik: python3 test-prestaties.py   (Chrome via playwright; APP=map met doen.h
 """
 import asyncio, http.server, threading, functools, json, sys, os
 from playwright.async_api import async_playwright
+from pw_hulp import KORT, stil  # wachten tot het scherm klaar is (zie pw_hulp.py)
 H = type('S', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None})
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=os.environ.get('APP') or os.path.dirname(os.path.abspath(__file__))))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -49,7 +50,7 @@ async def main():
         b = await p.chromium.launch(executable_path=CHROME)
         pg = await b.new_page(viewport={'width':390,'height':800})
         cdp = await pg.context.new_cdp_session(pg)
-        await pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/doen.html'); await pg.wait_for_timeout(800)
+        await pg.add_init_script(KORT); await pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/doen.html'); await pg.wait_for_timeout(800)
         t = await pg.evaluate(DATA, N)
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
         r = await pg.evaluate(MEET)

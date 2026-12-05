@@ -5,6 +5,7 @@ schermen op de regels van WCAG 2.1 A en AA (labels, contrast, rollen, namen van 
 """
 import asyncio, http.server, threading, functools, os, sys, glob
 from playwright.async_api import async_playwright
+from pw_hulp import KORT, stil  # wachten tot het scherm klaar is (zie pw_hulp.py)
 
 MAP = os.environ.get('APP') or os.path.dirname(os.path.abspath(__file__))
 AXE = os.environ.get('AXE') or next((p for p in [os.path.join(d, 'axe-core', 'axe.min.js') for d in (os.environ.get('NODE_PATH') or '').split(os.pathsep) if d] + ['/tmp/testenv/node_modules/axe-core/axe.min.js'] if os.path.exists(p)), None)
@@ -54,7 +55,7 @@ async def main():
         pg = await ctx.new_page()
         pagefout = []
         pg.on('pageerror', lambda e: pagefout.append(str(e)))
-        await pg.goto(BASIS + 'doen.html'); await pg.wait_for_timeout(800)
+        await pg.add_init_script(KORT); await pg.goto(BASIS + 'doen.html'); await pg.wait_for_timeout(800)
         await pg.evaluate(DATA); await pg.wait_for_timeout(300)
         await pg.add_script_tag(path=AXE)
         for naam, js in SCHERMEN:
