@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xphR7drZYMtKKPIcZV76QX18eQMRr+12FGtWX0daXcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8akjIll3dSKgvvJ2xk9EdddYedH3rQ1i4jsilQxZIlc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -809,7 +809,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0A6</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0A7</div>
   </section>
 </main>
 
@@ -7399,7 +7399,7 @@ function tekenDoen() {
   const doel = $('doenLijst');
   doel.innerHTML = '';
   if (actieGeheugen.size > acties.length + notities.length + 50) actieGeheugen.clear();
-  /* Niet aangemeld: meteen de knop (eerste start, ontwerp §12 stap 4). */
+  /* Niet aangemeld: meteen de knop (eerste start, bouwlog.md stap 4). */
   if (!gekoppeld) {
     $('doenFilters').hidden = true;
     $('balk-doen').hidden = true; // eerst aanmelden

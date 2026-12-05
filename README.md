@@ -5,12 +5,10 @@ Vijfde app naast golf-score, trends, events en thuis; gekloond van thuis.
 
 De gedeelde afspraken voor alle apps staan in de repo
 [apps-basis](https://github.com/mv-systems-apps/apps-basis): lees eerst `conventies.md` en `README.md` daar.
-Het ontwerp van deze app staat in `ontwerp.md` (met het bouwplan in §12).
+Het ontwerp van deze app staat in `ontwerp.md` (de huidige stand); het bouwplan en de geschiedenis per versie in
+`bouwlog.md`.
 
-Stand (29 november 2026): in opbouw. Stap 1 (aanmelden met de app-map, schrijven met If-Match) is beproefd;
-stappen 2 t/m 11 zijn gedaan: opslag in de eigen app-map, een bestand per map, het tabblad Mappen, het tabblad
-Lijsten (lijsten, notities, Afgerond), het bewerkscherm met Lijst-veld en omzetten, verplaatsen tussen mappen,
-mappen verwijderen, zoeken over alle mappen (`/`) en het mapscherm met zoeken en toevoegen. Backups per bestand volgen (bouwplan §12 in ontwerp.md).
+Stand (5 december 2026): in gebruik; zie `ontwerp.md`.
 
 Tests (overgenomen van thuis, omgezet naar acties):
 - `node doen-tests.cjs` — kern (bestand, samenvoegen) en opbouw
