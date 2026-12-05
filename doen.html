@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nv8x5Lir0PhidxfpMoSso4HuPkvDT18RBNJN4IBYDTA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Y3VBxt0OBzWs7VNeLSKv0HTnW5G3sW24epDOqbXAWFs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -838,7 +838,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0B8</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0B9</div>
   </section>
 </main>
 
@@ -4995,18 +4995,25 @@ function naarNieuw(b, id) {
   tekenDoen();
   oplichten(document.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + id + '"]'));
 }
-/* Lange lijsten (16): per 50; onderaan "Toon meer (nog n)", een tik toont er 50 bij. */
+/* Lange lijsten (16): per PER; onderaan "Toon meer (nog n)", een tik toont er PER bij en tekent opnieuw.
+   Elk blok heeft een eigen teller en een eigen sleutel: na het opnieuw tekenen krijgt de knop van dát blok de focus
+   (staat alles er nu, dan blijft de focus op de pagina). */
 const PER = 50;
-function toonMeerKnop(rest, klik) {
+function toonMeerKnop(rest, sleutel, klik) {
   const m = document.createElement('button');
-  m.type = 'button'; m.className = 'meerb';
+  m.type = 'button'; m.className = 'meerb'; m.dataset.meer = sleutel;
   m.textContent = 'Toon meer (nog ' + rest + ')';
   m.addEventListener('click', () => {
     klik();
-    /* De knop is opnieuw getekend: de focus naar de nieuwe (of blijft op de pagina als alles er nu staat). */
-    const nieuw = document.querySelector('.meerb'); if (nieuw) nieuw.focus({ preventScroll: true });
+    const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);
+    if (nieuw) nieuw.focus({ preventScroll: true });
   });
   return m;
+}
+/* De eerste max rijen in lijst, en zijn er meer: de knop in knopIn; meer() hoogt de teller op en tekent opnieuw. */
+function eersteRijen(lijst, knopIn, rijen, max, maakRij, sleutel, meer) {
+  for (const r of rijen.slice(0, max)) lijst.appendChild(maakRij(r));
+  if (rijen.length > max) knopIn.appendChild(toonMeerKnop(rijen.length - max, sleutel, meer));
 }
 /* Stond het er al: de regel licht even op en komt in beeld. */
 function oplichten(rij) {
@@ -5349,7 +5356,7 @@ function tekenLog() {
     { const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = ', opnieuw of verwijderen'; r.appendChild(vh); } // naam = wat je ziet + dit (axe)
     lijst.appendChild(r);
   }
-  if (alle.length > logStand.max) frag.appendChild(toonMeerKnop(alle.length - logStand.max, () => { logStand.max += PER; tekenLog(); }));
+  if (alle.length > logStand.max) frag.appendChild(toonMeerKnop(alle.length - logStand.max, 'log', () => { logStand.max += PER; tekenLog(); }));
   lijstEl.appendChild(frag);
 }
 /* De datumregel in Archief: de periode zonder verwijzing naar vandaag, grijs kalendericoon; herhaling erachter. */
@@ -6169,7 +6176,7 @@ $('mapLijst').addEventListener('click', (e) => {
   if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else { doen.filter = 'alles'; kiesMap(r.dataset.id); } // de regel kiest, het pijltje opent
 });
 /* Het mapscherm: kop met terug, naam, ster en potlood; daaronder de lijsten van deze map. */
-const mapSchermStand = { id: '', laag: null, volgorde: false, max: 50, losOpen: false, losMax: 50, lijst: '', lijstLaag: null, lijstMax: 50 };
+const mapSchermStand = { id: '', laag: null, volgorde: false, max: PER, losOpen: false, losMax: PER, lijst: '', lijstLaag: null, lijstMeer: new Map() }; // lijstMeer: per blok van het lijstscherm hoeveel rijen (anders PER)
 function mapOpenen(id) {
   if (!centraalModel || !centraalModel.mappen.get(id)) return;
   mapSchermStand.id = id; mapSchermStand.volgorde = false; mapSchermStand.kopVol = false; mapSchermStand.losOpen = false; mapSchermStand.losMax = PER; // Lijst? bij openen dicht
@@ -6255,7 +6262,7 @@ function itemIn(b, id) {
    laat eerst, dan op naam, notities erna. Typen filtert; + en Enter voegen in deze lijst toe. Terug: het mapscherm. */
 function lijstOpenen(id) {
   if (!mapSchermStand.id) return;
-  mapSchermStand.lijst = id; mapSchermStand.lijstMax = PER;
+  mapSchermStand.lijst = id; mapSchermStand.lijstMeer.clear();
   const v = $('mapTekst'); vakLeeg(v); tagLijst.hidden = true; mapBalk('Actie of notitie');
   laagDicht(mapSchermStand.lijstLaag);
   mapSchermStand.lijstLaag = laagOpen(() => { mapSchermStand.lijstLaag = null; lijstSluiten(); return true; });
@@ -6308,14 +6315,10 @@ function tekenLijstScherm(c) {
     sec.appendChild(alsKop(klapKop(titel, String(rijen.length), open, () => { if (doen.dicht.has(sleutel)) doen.dicht.delete(sleutel); else doen.dicht.add(sleutel); keuzeBewaren('doenDicht'); tekenMapScherm(); })));
     if (open) {
       const lijst = document.createElement('div'); lijst.className = 'lijst';
-      for (const r of rijen.slice(0, mapSchermStand.lijstMax)) {
-        /* In het lijstscherm van die lijst zelf geen lijstnaam achter de datum (ook niet bij vastgezet). */
-        const rij = zoekRij(r, m, b, past ? q : '', { spring: true, vandaag }), ll = rij.querySelector('.lijstlabel');
-        if (ll) ll.remove();
-        lijst.appendChild(rij);
-      }
       sec.appendChild(lijst);
-      if (rijen.length > mapSchermStand.lijstMax) sec.appendChild(toonMeerKnop(rijen.length - mapSchermStand.lijstMax, () => { mapSchermStand.lijstMax += PER; tekenMapScherm(); }));
+      /* In het lijstscherm van die lijst zelf geen lijstnaam achter de datum (ook niet bij vastgezet). */
+      eersteRijen(lijst, sec, rijen, mapSchermStand.lijstMeer.get(id) || PER, (r) => { const rij = zoekRij(r, m, b, past ? q : '', { spring: true, vandaag }), ll = rij.querySelector('.lijstlabel'); if (ll) ll.remove(); return rij; },
+        'ls:' + id, () => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || PER) + PER); tekenMapScherm(); });
       lijst.addEventListener('click', (e) => bewerkHier(e, b));
     }
     inhoud.appendChild(sec);
@@ -6339,13 +6342,9 @@ function tekenLijstScherm(c) {
     sec.appendChild(alsKop(klapKop('Elders in ' + c.naam, String(elders.length), open, () => { if (doen.dicht.has('ls:elders')) doen.dicht.delete('ls:elders'); else doen.dicht.add('ls:elders'); keuzeBewaren('doenDicht'); tekenMapScherm(); }, { klasse: 'grijs' })));
     if (open) {
       const lijst = document.createElement('div'); lijst.className = 'lijst';
-      for (const r of elders.slice(0, mapSchermStand.lijstMax)) {
-        const rij = zoekRij(r, m, b, q, { vandaag }), kn = rij.querySelector('.tekstknop');
-        if (kn && !rij.querySelector('.lijstlabel')) metLijstLabel(kn, Object.assign({}, r, { b }), true);
-        lijst.appendChild(rij);
-      }
       sec.appendChild(lijst);
-      if (elders.length > mapSchermStand.lijstMax) sec.appendChild(toonMeerKnop(elders.length - mapSchermStand.lijstMax, () => { mapSchermStand.lijstMax += PER; tekenMapScherm(); }));
+      eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || PER, (r) => { const rij = zoekRij(r, m, b, q, { vandaag }), kn = rij.querySelector('.tekstknop'); if (kn && !rij.querySelector('.lijstlabel')) metLijstLabel(kn, Object.assign({}, r, { b }), true); return rij; },
+        'ls:elders', () => { mapSchermStand.lijstMeer.set('lijstElders', (mapSchermStand.lijstMeer.get('lijstElders') || PER) + PER); tekenMapScherm(); });
       lijst.addEventListener('click', (e) => bewerkHier(e, b));
     }
     inhoud.appendChild(sec);
@@ -6381,9 +6380,8 @@ function mapLosBlok(doel, b) {
     for (const r of los) if (r.soort !== 'notitie') (actieGroep(r.datum, vandaag) === 'laat' ? laat : act).push(r);
     const rijen = actiesOpVolgorde(laat, act).concat(opPrio(los.filter((r) => r.soort === 'notitie').sort(naam)));
     const l = document.createElement('div'); l.className = 'lijst';
-    for (const r of rijen.slice(0, mapSchermStand.losMax)) l.appendChild(zoekRij(r, m, b, '', { spring: true, vandaag }));
     sec.appendChild(l);
-    if (rijen.length > mapSchermStand.losMax) sec.appendChild(toonMeerKnop(rijen.length - mapSchermStand.losMax, () => { mapSchermStand.losMax += PER; tekenMapScherm(); }));
+    eersteRijen(l, sec, rijen, mapSchermStand.losMax, (r) => zoekRij(r, m, b, '', { spring: true, vandaag }), 'map:los', () => { mapSchermStand.losMax += PER; tekenMapScherm(); });
     l.addEventListener('click', (e) => bewerkHier(e, b));
   }
   doel.appendChild(sec);
@@ -6402,8 +6400,7 @@ function mapTreffers(doel, b, q) {
   sec.querySelector('.tal').textContent = String(rijen.length);
   const l = sec.querySelector('.lijst');
   const vandaag = datumTekst(new Date());
-  for (const r of rijen.slice(0, mapSchermStand.max)) l.appendChild(zoekRij(r, m, b, q, { spring: true, vandaag }));
-  if (rijen.length > mapSchermStand.max) sec.appendChild(toonMeerKnop(rijen.length - mapSchermStand.max, () => { mapSchermStand.max += PER; tekenMapScherm(); }));
+  eersteRijen(l, sec, rijen, mapSchermStand.max, (r) => zoekRij(r, m, b, q, { spring: true, vandaag }), 'map:treffers', () => { mapSchermStand.max += PER; tekenMapScherm(); });
   l.addEventListener('click', (e) => bewerkHier(e, b));
   doel.appendChild(sec);
   return true;
@@ -6443,7 +6440,7 @@ function mapHier(soort) {
   /* Nieuw item: Bewerken: een nieuwe actie of notitie meteen in het bewerkscherm, hier eroverheen. */
   if (!er && nieuwBewerken) actieOpenen(id, b);
 }
-function mapVakTekenen() { if (mapSchermStand.id) { mapSchermStand.max = PER; tekenMapScherm(); } else tekenMappen(); }
+function mapVakTekenen() { if (mapSchermStand.id) { mapSchermStand.max = PER; mapSchermStand.lijstMeer.delete('lijstElders'); tekenMapScherm(); } else tekenMappen(); }
 $('mapTekst').addEventListener('input', mapVakTekenen);
 /* Enter: meteen de standaard: in het mapscherm een lijst (bestaat hij al, dan licht hij op), in een lijst een
    actie. De + toont de keuze (plusKeuze). */
@@ -7014,8 +7011,7 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   if (open) {
     const l = document.createElement('div'); l.className = 'lijst';
     const max = doen.max.get(sleutel) || PER;
-    for (const [x, groep] of rijen.slice(0, max)) l.appendChild(rijVoor(x, vandaag, groep, !!o.metLijst));
-    if (rijen.length > max) l.appendChild(toonMeerKnop(rijen.length - max, () => { doen.max.set(sleutel, max + PER); tekenDoen(); }));
+    eersteRijen(l, l, rijen, max, ([x, groep]) => rijVoor(x, vandaag, groep, !!o.metLijst), 'doen:' + sleutel, () => { doen.max.set(sleutel, max + PER); tekenDoen(); });
     sec.appendChild(l);
   }
   doel.appendChild(sec);
@@ -7367,7 +7363,7 @@ function tekenAtZoeken(doel, d) {
     for (const r of rijen) { if (getoond >= alleZoek.max) break; l.appendChild(zoekRij(r, m, b, '', { spring: true })); getoond++; }
     sec.appendChild(l); doel.appendChild(sec);
   }
-  if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, () => { alleZoek.max += PER; tekenDoen(); }));
+  if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, 'allezoek', () => { alleZoek.max += PER; tekenDoen(); }));
   if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
 }
 /* Boven de balk bij @: eerst de mappen (met Map?), na een map de lijsten (met Lijst?); typen filtert, een tik vult aan. */
@@ -7463,7 +7459,7 @@ function tekenAlleZoeken(doel, q) {
     }
     doel.appendChild(sec);
   }
-  if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, () => { alleZoek.max += PER; tekenDoen(); }));
+  if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, 'allezoek', () => { alleZoek.max += PER; tekenDoen(); }));
   if (!secties.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
   if (niet) { const p = document.createElement('div'); p.className = 'leegregel nietdoorzocht'; p.textContent = telTekst(niet, 'map', 'mappen') + ' niet doorzocht'; doel.appendChild(p); }
 }

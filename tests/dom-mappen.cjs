@@ -676,6 +676,36 @@ module.exports = async () => {
     controle('alleen elders iets: Elders, geen "Niets gevonden"', !!d.getElementById('lijstElders') && !/Niets gevonden/.test(d.getElementById('mapScherm').textContent));
     w.close();
   }
+  /* 5zC2. Toon meer (review techniek punt 7): elk blok een eigen teller, de focus op de knop van dat blok. */
+  if (deel('5zC2 Toon meer: eigen teller per blok, focus op de eigen knop (5 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.__doen.gekozen, h = [{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Zolder' } }];
+    const nr = (i) => String(1000 + i);
+    for (let i = 0; i < 120; i++) h.push({ actie: 'nieuw', soort: 'item', id: 'a' + nr(i), velden: { naam: 'Doos ' + nr(i), lijst: 'l1111' } });
+    for (let i = 0; i < 60; i++) h.push({ actie: 'nieuw', soort: 'item', id: 'n' + nr(i), velden: { naam: 'Briefje ' + nr(i), lijst: 'l1111', soort: 'notitie' } });
+    for (let i = 0; i < 60; i++) h.push({ actie: 'nieuw', soort: 'item', id: 'e' + nr(i), velden: { naam: 'Doos los ' + nr(i) } });
+    w.__doen.handelen(w.__doen.metDoel(h, huis)); await stil(80);
+    (w.__doen.toonScherm('mappen'), w.__doen.mapOpenen(huis), w.__doen.lijstOpenen('l1111')); await stil(80);
+    const tel = (id) => d.querySelectorAll('#' + id + ' .zoekrij').length, knop = (id) => d.querySelector('#' + id + ' .meerb');
+    controle('lijstscherm: Acties en Notities elk 50, elk een eigen Toon meer', tel('lijstItems') === 50 && tel('lijstNotities') === 50 && /nog 70/.test(knop('lijstItems').textContent) && /nog 10/.test(knop('lijstNotities').textContent),
+      tel('lijstItems') + ' ' + tel('lijstNotities'));
+    knop('lijstNotities').click(); await stil(60);
+    controle('Toon meer onder Notities: Notities alle 60, Acties blijft 50; de focus springt niet naar de knop van Acties', tel('lijstNotities') === 60 && tel('lijstItems') === 50 && !knop('lijstNotities') && d.activeElement !== knop('lijstItems'), tel('lijstItems') + ' ' + tel('lijstNotities'));
+    knop('lijstItems').click(); await stil(60);
+    controle('Toon meer onder Acties: 100, Notities blijft 60; de focus op de knop van Acties', tel('lijstItems') === 100 && tel('lijstNotities') === 60 && d.activeElement === knop('lijstItems'), tel('lijstItems') + ' ' + tel('lijstNotities') + ' ' + (d.activeElement && d.activeElement.className));
+    (w.__doen.lijstOpenen('l1111')); await stil(60);
+    controle('het lijstscherm opnieuw openen: weer 50 en 50', tel('lijstItems') === 50 && tel('lijstNotities') === 50);
+    const vak = d.getElementById('mapTekst'); vak.value = 'Doos'; vak.dispatchEvent(new w.Event('input')); await stil(80);
+    controle('zoeken: Elders 50 met een eigen Toon meer', tel('lijstElders') === 50 && !!knop('lijstElders') && tel('lijstItems') === 50, tel('lijstElders') + ' ' + tel('lijstItems'));
+    knop('lijstElders').click(); await stil(60);
+    controle('Toon meer onder Elders: Elders 60, de lijst blijft 50; de focus springt niet naar de knop van Acties', tel('lijstElders') === 60 && tel('lijstItems') === 50 && d.activeElement !== knop('lijstItems'),
+      tel('lijstElders') + ' ' + tel('lijstItems'));
+    vak.value = 'Doos 1'; vak.dispatchEvent(new w.Event('input')); await stil(60); vak.value = 'Doos'; vak.dispatchEvent(new w.Event('input')); await stil(60);
+    controle('andere zoektekst: Elders weer 50', tel('lijstElders') === 50, String(tel('lijstElders')));
+    w.close();
+  }
   if (deel('5zB7 lijstscherm: dezelfde regel als op Lijsten (notitieregel, link naast de naam) (3 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;

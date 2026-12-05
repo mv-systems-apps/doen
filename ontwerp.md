@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (5-12-2026): in gebruik, versie 1352952-0B8, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (5-12-2026): in gebruik, versie 1352952-0B9, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -242,7 +242,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   kopie met dezelfde versie en tekst geeft hetzelfde model (ook na opnieuw lezen of een ronde).
 - Kopie per bestand apart opslaan.
 - De indeling van Lijsten is een pure functie (`doenBlokken`); lijstregels hergebruiken op `recordSleutel`;
-  `content-visibility:auto`; per 50 met "Toon meer (nog n)"; een ingeklapt blok wordt niet opgebouwd.
+  `content-visibility:auto`; per 50 met "Toon meer (nog n)" (elk blok een eigen teller; een tik tekent opnieuw en zet de focus op de knop van
+  dat blok; één hulpfunctie `eersteRijen`); een ingeklapt blok wordt niet opgebouwd.
 - Zoeken op vooraf genormaliseerde naam, één keer per toets.
 - Meten met `test-prestaties.py`: 10 mappen, 2000 items in één map, 4× tragere processor.
 
