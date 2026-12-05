@@ -623,7 +623,7 @@ async def main():
         check('koppen van map, lijst en Archief in de kleur van de app, zonder lijn; de notitie van de map zonder wit vlak (1 dec)', r == 'true/0px,rgba(0, 0, 0, 0),true/0px,true/0px', r)
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const p = $('actieWeg'), k = $('actieDicht');
           const res = [getComputedStyle(p).backgroundColor !== getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; window.__doen.actieDicht(); return res.join(); }''')
-        check('prullenbak: het icoon rood (1 dec); sinds 4 dec een eigen licht rood vlak (niet als de andere knoppen)', r == 'true,#B4232A', r)
+        check('prullenbak: het icoon rood (1 dec); sinds 4 dec een eigen licht rood vlak (niet als de andere knoppen)', r == 'true,#B42318', r)
         # Het blaadje in een regel (2 dec): optisch 1 px rechts en 1,5 px lager dan het midden van het rondje erboven.
         r = await pg.evaluate("""async () => { const m = window.__doen.modellen.get('cv001'); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'ib001', velden: { naam: 'Blad', lijst: 'lv001', soort: 'notitie' } });
           const oud = gekozen; gekozen = 'cv001'; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.doen.filter = 'alles'; window.__doen.tekenDoen(); await new Promise((x) => setTimeout(x, 60));

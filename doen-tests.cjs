@@ -80,7 +80,7 @@ controle('iconen op één plek (review techniek punt 5): elke tekening in ICOON 
   return (regels.length >= 30 && !mis.length && !bewerk.length) || JSON.stringify({ regels: regels.length, mis, bewerk });
 });
 controle('icoon(): zonder opties het standaardicoon; maat, kleur en dikte vervangen alleen hun eigen plaatshouder', () => {
-  const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], acc = (/const ACCENT = '[^']*';/.exec(scripts) || [''])[0];
+  const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], acc = ((/const KLEUR = Object\.freeze\(\{[\s\S]*?\n\}\);/.exec(scripts) || [''])[0]) + '\n' + ((/const ACCENT = [^;]*;/.exec(scripts) || [''])[0]);
   const c = vm.createContext({}); const fn = (/function icoon\(naam, o = \{\}\) \{[\s\S]*?\n\}/.exec(scripts) || [''])[0]; /* functieBron struikelt over de standaardwaarde {} */
   vm.runInContext(acc + '\n' + tabel + '\n' + fn + '\nthis.icoon = icoon; this.ACCENT = ACCENT;', c);
   const kaal = c.icoon('KRUIS'), groot = c.icoon('KRUIS', { maat: 31 }), rood = c.icoon('KRUIS', { kleur: '#AA0000' }), dik = c.icoon('KRUIS', { dikte: '3.3' }), wit = c.icoon('VINK_WIT');
@@ -88,8 +88,9 @@ controle('icoon(): zonder opties het standaardicoon; maat, kleur en dikte vervan
     && /width="31" height="31"/.test(groot) && groot.includes('viewBox="0 0 24 24"') && groot.replace(/31/g, '24') === kaal
     && rood.includes('stroke="#AA0000"') && !rood.includes(c.ACCENT) && /width="24"/.test(rood)
     && dik.includes('stroke-width="3.3"') && dik.replace('3.3', '2') === kaal
-    && wit.includes('stroke="#FFFFFF"') && wit.includes('stroke-width="2.6"');
-  return ok || [kaal, groot, rood, dik, wit].join('\n');
+    && wit.includes('stroke="#FFFFFF"') && wit.includes('stroke-width="2.6"')
+    && !/[{}]/.test(c.icoon('ACTIE_VOL')) && c.icoon('ACTIE_VOL').includes('#FFFFFF') && c.icoon('INBOX_KLEIN').includes('#0A6570');
+  return ok || [kaal, groot, rood, dik, wit, c.icoon('ACTIE_VOL')].join('\n');
 });
 controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder); sinds 4 dec zonder grijze vulling', () => {
   /* de tekening staat in de icoontabel (ICOON) */
@@ -1220,7 +1221,7 @@ controle('tabbalk staat altijd in beeld: body vast aan de schermranden, geen 100
   (/body\{[^}]*position:fixed;inset:0\}/.test(html) && !/body\{[^}]*100dvh/.test(html) && /interactive-widget=resizes-content/.test(html)) || 'opbouw klopt niet');
 controle('nieuwe versie: oranje melding bovenaan met gevulde knop Herladen (zoals events)', () =>
   (/melding\(M\.versie, 'Nieuwe versie beschikbaar\.', \[\{ tekst: 'Herladen', klasse: 'warn'/.test(scripts) && /\$\('meldingen'\)\.prepend\(\$\(M\.versie\)\)/.test(scripts) &&
-   /\.melding \.knop\.warn\{background:#E0A458/.test(html) && !/update-bar/.test(html)) || 'niet zoals events');
+   /\.melding \.knop\.warn\{background:var\(--geel\)/.test(html) && !/update-bar/.test(html)) || 'niet zoals events');
 controle('veiligheid: CSP — alleen eigen bestanden en Microsoft, alleen het eigen script (hash, 6.1), geen formulieren of base', () => {
   const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html);
   if (!m) return 'CSP ontbreekt';
@@ -1240,11 +1241,34 @@ controle('veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen e
   return !verdacht.length || verdacht.join(' | ');
 });
 controle('meldingen: systeemknoppen over de breedte en omrand (zoals Afmelden), niet gevuld', () =>
-  (/\.melding \.knoppen \.knop\{flex:1 1 0/.test(html) && /\.melding \.knop\{background:#FFFFFF;color:var\(--accent\);border:2px solid var\(--accent\)\}/.test(html)) || 'stijl ontbreekt');
-controle('accentkleur op één plek: in het script alleen ACCENT (en leisteen als mapkleur), in CSS en HTML alleen --accent (en theme-color)', () => {
-  const inScript = scripts.split('\n').filter((l) => l.includes('#334E68') && !/^const ACCENT = '#334E68';$/.test(l) && !/^const KLEUR_HEX = \{ leisteen: '#334E68'/.test(l));
-  const rest = html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, '').split('\n').filter((l) => l.includes('#334E68') && !/--accent:#334E68;/.test(l) && !/name="theme-color"/.test(l));
-  return (inScript.length === 0 && rest.length === 0) || JSON.stringify(inScript.concat(rest).map((l) => l.trim().slice(0, 80)));
+  (/\.melding \.knoppen \.knop\{flex:1 1 0/.test(html) && /\.melding \.knop\{background:var\(--wit\);color:var\(--accent\);border:2px solid var\(--accent\)\}/.test(html)) || 'stijl ontbreekt');
+controle('kleuren op één plek (review techniek punt 6): het palet in :root, het script spiegelt het in KLEUR, verder nergens een kleurcode', () => {
+  const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || ['', ''])[1];
+  const rootTekst = [...css.matchAll(/:root\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
+  const palet = {}; for (const m of rootTekst.matchAll(/--([\w-]+):\s*([^;}]+)/g)) palet[m[1]] = m[2].trim();
+  const fout = [];
+  /* 1. CSS buiten :root: geen kleurcodes; doorzichtig alleen als rgba(var(--…-rgb), a) */
+  const cssRest = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/:root\{[^}]*\}/g, '');
+  (cssRest.match(/#[0-9A-Fa-f]{3,8}\b|rgba?\((?!var\(--[\w-]+-rgb\),[\d.]+\))[^)]*\)/g) || []).forEach((k) => fout.push('css ' + k));
+  /* 2. HTML buiten style en script: alleen theme-color */
+  html.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, '').split('\n').filter((l) => /#[0-9A-Fa-f]{6}/.test(l) && !/name="theme-color"/.test(l)).forEach((l) => fout.push('html ' + l.trim().slice(0, 60)));
+  /* 3. script: kleurcodes alleen in KLEUR */
+  const kb = (/const KLEUR = Object\.freeze\(\{([\s\S]*?)\n\}\);/.exec(scripts) || ['', ''])[1];
+  (scripts.replace(kb, '').match(/#[0-9A-Fa-f]{6}\b/g) || []).forEach((k) => fout.push('script ' + k));
+  /* 4. elke KLEUR-waarde gelijk aan zijn variabele in :root; de theme-color is het accent */
+  const kleur = {}; for (const m of kb.matchAll(/(\w+): '(#[0-9A-F]{6})'/g)) kleur[m[1]] = m[2];
+  for (const [k, v] of Object.entries(kleur)) { const n = k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()); if (palet[n] !== v) fout.push('KLEUR.' + k + ' ' + v + ' ≠ --' + n + ' ' + palet[n]); }
+  if ((/name="theme-color" content="([^"]+)"/.exec(html) || [])[1] !== palet.accent) fout.push('theme-color');
+  /* 5. het palet heeft elke kleur één keer, en de kanalen kloppen met hun kleur */
+  const hex = Object.entries(palet).filter(([, v]) => /^#/.test(v)), dubbel = hex.filter(([, v], i) => hex.findIndex(([, w]) => w === v) !== i);
+  dubbel.forEach(([n]) => fout.push('dubbel --' + n));
+  for (const [n, v] of Object.entries(palet)) if (/-rgb$/.test(n) && palet[n.slice(0, -4)]) { const h = palet[n.slice(0, -4)]; if ([1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join() !== v.replace(/\s/g, '')) fout.push('kanaal ' + n); }
+  /* 6. elke var(--…) bestaat (in :root of door het script gezet), en elke kleurnaam in een icoontekening bestaat in KLEUR */
+  const gezet = new Set([...scripts.matchAll(/setProperty\('--([\w-]+)'|'--([\w-]+):/g)].map((m) => m[1] || m[2]));
+  [...new Set([...html.matchAll(/var\(--([\w-]+)/g)].map((m) => m[1]))].filter((n) => !(n in palet) && !gezet.has(n)).forEach((n) => fout.push('onbekend --' + n));
+  const tabel = (/const ICOON = \{([\s\S]*?)\n\};/.exec(scripts) || ['', ''])[1];
+  [...tabel.matchAll(/\{(\w+)\}/g)].filter((m) => !(m[1] in kleur)).forEach((m) => fout.push('icoon {' + m[1] + '}'));
+  return (Object.keys(kleur).length >= 20 && hex.length >= 40 && !fout.length) || JSON.stringify(fout.slice(0, 8));
 });
 controle('rondjes: één definitie (leeg en vol; 30 nov: de rest van thuis weg), gevuld even groot als de buitenkant van open (13,5 = 12,4 + 2,2/2)', () => {
   const r = (scripts.match(/const RONDJE = \{[\s\S]*?\n\};/) || [''])[0];

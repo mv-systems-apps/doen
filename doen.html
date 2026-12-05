@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mKcbRi7jVV+WDtfi32v0FmXUncKFjPSrd2vy+PgXEqU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nv8x5Lir0PhidxfpMoSso4HuPkvDT18RBNJN4IBYDTA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -11,9 +11,27 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root{
-    --kopknop:44px; --veldrand:#C7D0DA; --accent:#334E68; --accent2:#486581; --kop:var(--accent);
-    --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472; --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF;
-    --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318;
+    /* Het palet: elke kleur van de app staat hier één keer; het script spiegelt wat het nodig heeft in KLEUR (kerntest). */
+    --kopknop:44px; --kop:var(--accent);
+    /* basis */
+    --accent:#334E68; --accent2:#486581; --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472;
+    --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF; --veldrand:#C7D0DA;
+    --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318; --wit:#FFFFFF;
+    /* grijzen en vlakken */
+    --grijs-licht:#6B7482; --grijs-icoon:#8D96A6; --grijs-uit:#9AA0AA; --knop-uit:#C9CDD5; --blauwgrijs:#9FB3C8;
+    --kop-licht:#D9E2EC; --kop-icoon:#E6ECF2; --druk:#EEF1F5; --vlak:#EEF2F6; --kop-grijs:#EDEFF2;
+    --markeer:#D5DEE8;
+    /* signalen */
+    --herhaal:#5B6C8F; --herhaal-vlak:#E6EAF2; --waarschuw:#A84A0A; --geel:#E0A458; --geel-rand:#B7791F;
+    --geel-tekst:#2A1A02; --nieuw-vlak:#DDF1F2; --nieuw:#0A6570; --sync-ok:#0A7581; --prio-hoog:#C62828;
+    --prio-laag:#1F63B8; --prio-hoog-vlak:#FDE7E7; --prio-laag-vlak:#E3EDFA;
+    /* filters */
+    --filter-nu:#C2410C; --filter-later:#0E6E8C; --filter-herhaal:#2F7D32;
+    /* mapkleuren (leisteen = accent) */
+    --map-kobalt:#2D69EB; --map-paars:#8850E9; --map-framboos:#D81B79; --map-steenrood:#D92E1B; --map-oker:#AF5B07;
+    --map-groen:#178344; --map-groenblauw:#0C7D8F;
+    /* kanalen voor doorzichtige tinten: rgba(var(--…-rgb), a) */
+    --accent-rgb:51,78,104; --wit-rgb:255,255,255; --schaduw-rgb:20,30,50; --schaduw-donker-rgb:16,32,48; --schaduw-paars-rgb:30,20,80; --zwart-rgb:0,0,0;
   }
   *{box-sizing:border-box}
   /* Een eigen display (flex) mag hidden niet overstemmen. */
@@ -31,13 +49,13 @@
      scherm mee met het toetsenbord, zodat het invoervak erboven blijft. */
   button,input{font:inherit}
   /* Vaste kop, scrollend midden, vaste tabbalk: de navigatie scrollt niet weg. */
-  header{flex-shrink:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:#FFFFFF;
+  header{flex-shrink:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:var(--wit);
          background:var(--kop)}
-  .merk{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:0;border:0;background:transparent;color:#FFFFFF;font-size:22px;font-weight:700;text-align:left}
+  .merk{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:0;border:0;background:transparent;color:var(--wit);font-size:22px;font-weight:700;text-align:left}
   .merk span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .merk svg{flex-shrink:0}
   .merk .appic{margin-right:4px}
-  #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#FFFFFF;font-size:17px;margin-left:auto;flex-shrink:0;min-width:0} /* wit: genoeg contrast op elke kopkleur (axe) */
+  #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:var(--wit);font-size:17px;margin-left:auto;flex-shrink:0;min-width:0} /* wit: genoeg contrast op elke kopkleur (axe) */
   /* De status blijft heel; de mapnaam kapt af, en blijven er minder dan ~3 letters over, dan alleen het icoon
      (de kleur zegt welke map). Past de status dan nog niet (heel smal, grote letters), dan kapt die alsnog af. */
   #wolk.krap{flex-shrink:1}
@@ -46,13 +64,13 @@
   #sorteren[hidden]{display:none}
   #kopArchief{display:none;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;align-items:center;justify-content:center;border-radius:var(--r)}
   body.titelarchief #kopArchief{display:flex} /* Weergave: Archief in de titelbalk */
-  #kopArchief[aria-pressed="true"]{background:rgba(255,255,255,.22)} /* in het Archief: een tik gaat terug naar Lijsten */
-  #sorteren[aria-expanded="true"]{background:rgba(255,255,255,.22)}
-  #sorteerMenu{position:fixed;z-index:60;width:230px;background:#FFFFFF;border:2px solid var(--accent);border-radius:var(--r);box-shadow:0 6px 20px rgba(51,78,104,.25);overflow:hidden}
+  #kopArchief[aria-pressed="true"]{background:rgba(var(--wit-rgb),.22)} /* in het Archief: een tik gaat terug naar Lijsten */
+  #sorteren[aria-expanded="true"]{background:rgba(var(--wit-rgb),.22)}
+  #sorteerMenu{position:fixed;z-index:60;width:230px;background:var(--wit);border:2px solid var(--accent);border-radius:var(--r);box-shadow:0 6px 20px rgba(var(--accent-rgb),.25);overflow:hidden}
   #sorteerMenu[hidden]{display:none}
-  #sorteerMenu button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;border-bottom:1px solid var(--lijn);background:#FFFFFF;font:inherit;font-size:18px;color:var(--accent);text-align:left;cursor:pointer}
+  #sorteerMenu button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;border-bottom:1px solid var(--lijn);background:var(--wit);font:inherit;font-size:18px;color:var(--accent);text-align:left;cursor:pointer}
   #sorteerMenu button:last-child{border-bottom:0}
-  #sorteerMenu button.groep{border-top:2px solid #E2E8EF}
+  #sorteerMenu button.groep{border-top:2px solid var(--tint)}
   #sorteerMenu button svg{flex:none}
   #sorteerMenu button[role="menuitemradio"][aria-checked="true"]{font-weight:700}
   #sorteerMenu .vink{margin-left:auto}
@@ -80,24 +98,24 @@
   main{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
   .scherm{padding:14px;display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
   h2{margin:0 0 6px 2px;font-size:17px;font-weight:700;color:var(--accent)}
-  .kaart{background:#FFFFFF;border:1px solid var(--lijn)}
+  .kaart{background:var(--wit);border:1px solid var(--lijn)}
   .rij{display:flex;align-items:center;gap:10px;min-height:56px;padding:5px 14px;border-bottom:1px solid var(--rij)} /* alle rijen 56 px, ook met een keuzeveld */
   .rij:last-child{border-bottom:0}
   .rij .label{flex:1}
   .rij .waarde{font-size:17px;color:var(--grijs);text-align:right}
-  .schakel{position:relative;width:52px;height:32px;flex-shrink:0;border:0;padding:0;background:#C7D0DA}
-  .schakel::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+  .schakel{position:relative;width:52px;height:32px;flex-shrink:0;border:0;padding:0;background:var(--veldrand)}
+  .schakel::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;background:var(--wit);box-shadow:0 1px 3px rgba(var(--zwart-rgb),.25);transition:left .15s}
   .schakel[aria-checked="true"]{background:var(--accent)}
   .schakel[aria-checked="true"]::after{left:23px}
-  .knoprij{width:100%;border:0;border-bottom:1px solid var(--rij);background:#FFFFFF;font:inherit;color:var(--tekst);text-align:left}
+  .knoprij{width:100%;border:0;border-bottom:1px solid var(--rij);background:var(--wit);font:inherit;color:var(--tekst);text-align:left}
   .label2{font-size:17px;color:var(--grijs)}
   .dagen{display:flex;gap:4px}
-  .dagen button{flex:1;min-width:0;height:44px;border:0;background:#E2E8EF;color:var(--accent);font-size:17px;font-weight:600}
-  .dagen button[aria-checked="true"]{background:var(--accent);color:#FFFFFF}
+  .dagen button{flex:1;min-width:0;height:44px;border:0;background:var(--tint);color:var(--accent);font-size:17px;font-weight:600}
+  .dagen button[aria-checked="true"]{background:var(--accent);color:var(--wit)}
   /* 15 px, zoals de knoppen met icoon en onderschrift in het bewerkscherm: Herhaal past ook op 360 px. */
   .dagen button.doenkeuze{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:15px;font-weight:400;padding:0 2px}
   /* Tijd en aantal in Instellingen: een knop met de waarde; kiezen in een eigen paneel (UI). */
-  .mveld{width:150px;flex:none;height:44px;border:2px solid var(--veldrand);background:#FFFFFF;color:var(--tekst);font:inherit;font-size:18px;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+  .mveld{width:150px;flex:none;height:44px;border:2px solid var(--veldrand);background:var(--wit);color:var(--tekst);font:inherit;font-size:18px;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
   .mveld:disabled{opacity:.5}
   /* Een lang label loopt door op twee regels; de keuzevelden blijven even breed. */
   .rij:has(> .mveld) > .label{flex:1;min-width:0}
@@ -106,7 +124,7 @@
   .loglijst{padding-top:0} /* de kop heeft onder de knoppen al 12 px, zoals onder de filters in Lijsten */
   /* Regels buiten beeld slaat de browser over bij het opmaken, tot je ernaartoe scrolt. */
   .item,.actierij,.logrij{content-visibility:auto;contain-intrinsic-size:auto 56px}
-  .logrij{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .logrij{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--rij);background:var(--wit);font:inherit;color:inherit;text-align:left;cursor:pointer}
   .logrij:first-child{border-top:0}
   .logrij .nm{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere}
   .logrij .sub{display:block;font-size:17px;color:var(--grijs)}
@@ -115,7 +133,7 @@
   .soorten button{flex:1;min-width:0;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:17px;font-weight:600}
   #balk-actie .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
   /* Prullenbak: de gewone achtergrond van de knoppen, alleen het icoon rood. */
-  .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
+  .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--tint)}
   /* Omzetten: even groot als de prullenbak, maar neutraal (niets gaat verloren). */
   /* De kop van het bewerkscherm: links de wisselknop en de drie notitieknoppen, rechts punaise, ster, kruisje. */
   #actieScherm .wdkop .notknoppen{display:flex;gap:4px;margin:0 auto 0 -2px;align-self:center}
@@ -135,8 +153,8 @@
   #balk-actie .knop{flex:1;min-height:48px;font-size:18px}
   /* ---------- tags kiezen ---------- */
   /* Rand in het accent zoals het vak waarin je typt; de schaduw laat zien dat hij erboven zweeft (bij een notitie ligt hij over Naam). */
-  #tagLijst{position:fixed;left:14px;right:14px;z-index:25;overflow-y:auto;background:#FFFFFF;border:2px solid var(--accent);box-shadow:0 10px 28px rgba(30,20,80,.28)}
-  #tagLijst .tagoptie{width:100%;min-height:52px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;display:flex;align-items:center;gap:6px;padding:0 14px;font-size:20px;color:var(--tekst);text-align:left}
+  #tagLijst{position:fixed;left:14px;right:14px;z-index:25;overflow-y:auto;background:var(--wit);border:2px solid var(--accent);box-shadow:0 10px 28px rgba(var(--schaduw-paars-rgb),.28)}
+  #tagLijst .tagoptie{width:100%;min-height:52px;border:0;border-top:1px solid var(--rij);background:var(--wit);display:flex;align-items:center;gap:6px;padding:0 14px;font-size:20px;color:var(--tekst);text-align:left}
   #tagLijst .tagoptie:first-child{border-top:0}
   #tagLijst .h{color:var(--accent);font-weight:700}
   #tagLijst .h svg{display:block}
@@ -145,17 +163,17 @@
   #tagLijst .tagoptie.nieuw .nm{color:var(--accent);font-weight:700}
   #tagLijst .tagoptie svg{flex-shrink:0}
   /* Rechtermuisknop op een regel: een klein menu bij de muis. */
-  .rijmenu{position:fixed;z-index:30;min-width:180px;background:#FFFFFF;border:1px solid var(--lijn);border-radius:var(--r);box-shadow:0 8px 24px rgba(20,30,50,.22);padding:4px 0}
+  .rijmenu{position:fixed;z-index:30;min-width:180px;background:var(--wit);border:1px solid var(--lijn);border-radius:var(--r);box-shadow:0 8px 24px rgba(var(--schaduw-rgb),.22);padding:4px 0}
   .rijmenu button{width:100%;min-height:44px;border:0;background:transparent;display:flex;align-items:center;gap:10px;padding:0 14px;font:inherit;font-size:17px;color:var(--tekst);text-align:left;cursor:pointer}
-  .rijmenu button:hover,.rijmenu button:focus-visible{background:#EEF1F5}
+  .rijmenu button:hover,.rijmenu button:focus-visible{background:var(--druk)}
   .rijmenu .ric{width:22px;display:flex;justify-content:center}
   .rijmenu .ric svg{width:20px;height:20px}
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
   #tagLijst .atoptie .nm.grijs{color:var(--grijs)}
   #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
   /* Het prioriteitsfilter aan: ! of ↓ op de plek van het vergrootglas, op een lichte tint van zijn kleur. */
-  .linksknop.prio-hoog{background:#FDE7E7}
-  .linksknop.prio-laag{background:#E3EDFA}
+  .linksknop.prio-hoog{background:var(--prio-hoog-vlak)}
+  .linksknop.prio-laag{background:var(--prio-laag-vlak)}
   .plusnaam{display:inline-flex;align-items:center;gap:8px}
   #tagLijst .tagoptie .sub{display:block;font-size:17px;line-height:1.3;color:var(--grijs)}
   #tagLijst .tagoptie:has(.sub){padding-top:6px;padding-bottom:6px}
@@ -170,13 +188,13 @@
   /* De kop krijgt de focus (schermlezer, geen toetsenbord omhoog); geen zichtbare rand daaromheen. */
   .wdkop h2[tabindex="-1"]:focus{outline:none}
   #actieScherm .veld{padding:0}
-  #actieScherm textarea,#actieScherm input{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;width:100%;box-sizing:border-box;resize:none;overflow:hidden;background:#FFFFFF;color:var(--tekst)}
+  #actieScherm textarea,#actieScherm input{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;width:100%;box-sizing:border-box;resize:none;overflow:hidden;background:var(--wit);color:var(--tekst)}
   #actieScherm textarea:focus,#actieScherm input:focus{outline:none;border-color:var(--accent)}
   /* Keuzeveld (Lijst, stap 9): zo hoog en omrand als de andere velden; tik = het paneel. */
-  .kiesveld{width:100%;min-height:48px;border:2px solid var(--veldrand);background:#FFFFFF;display:flex;align-items:center;gap:8px;padding:0 12px;font:inherit;font-size:20px;color:var(--tekst);text-align:left}
+  .kiesveld{width:100%;min-height:48px;border:2px solid var(--veldrand);background:var(--wit);display:flex;align-items:center;gap:8px;padding:0 12px;font:inherit;font-size:20px;color:var(--tekst);text-align:left}
   .kiesveld .nm{flex:1;min-width:0;overflow-wrap:anywhere}
   .kiesveld .nm.grijs{color:var(--grijs)}
-  .actierij{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 10px 4px 5px;border-top:1px solid var(--rij);background:#FFFFFF}
+  .actierij{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 10px 4px 5px;border-top:1px solid var(--rij);background:var(--wit)}
   .actierij:first-child{border-top:0}
   .actierij .tekst{flex:1;min-width:0;min-height:44px;border:0;background:transparent;padding:4px 0;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--tekst)}
   .actierij .nm{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
@@ -187,12 +205,12 @@
   .innieuw{display:inline-block;margin:-10px -6px -10px -7px;padding:10px;vertical-align:-1px;cursor:pointer}
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
-  .actierij .wanneer.laat{color:#B42318} /* te laat warm rood, familie van Nu */
-  .actierij.gedaan .nm{text-decoration:line-through;color:#6B7482}
+  .actierij .wanneer.laat{color:var(--rood)} /* te laat warm rood, familie van Nu */
+  .actierij.gedaan .nm{text-decoration:line-through;color:var(--grijs-licht)}
   .actierij.vertrekt{opacity:.55}
   .segment{display:flex;gap:4px}
-  .segment button{flex:1;min-width:0;height:44px;border:0;padding:0;background:#E2E8EF;color:var(--accent);font-size:17px;font-weight:600}
-  .segment button[aria-checked="true"]{background:var(--accent);color:#FFFFFF}
+  .segment button{flex:1;min-width:0;height:44px;border:0;padding:0;background:var(--tint);color:var(--accent);font-size:17px;font-weight:600}
+  .segment button[aria-checked="true"]{background:var(--accent);color:var(--wit)}
   .segment button.segic{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:15px;font-weight:400}
   /* Bijschrift naast het icoon: rechts ervan; Knoppen zonder bijschrift: alleen het icoon, 44 px (de schermlezer hoort aria-label);
      die laatste wint. */
@@ -200,17 +218,17 @@
   body.compact .segment button.segic{height:44px}
   body.compact .segment button.segic span{display:none}
   /* Herhalen: blauwgrijs, rustig en anders dan de wanneer-knoppen; het woord Herhalen aan in dezelfde kleur. */
-  #herhaalSoort button.segic{background:#E6EAF2;color:#5B6C8F}
-  #herhaalSoort button.segic[aria-checked="true"]{background:#5B6C8F;color:#FFFFFF}
+  #herhaalSoort button.segic{background:var(--herhaal-vlak);color:var(--herhaal)}
+  #herhaalSoort button.segic[aria-checked="true"]{background:var(--herhaal);color:var(--wit)}
   /* Ruimte: 12 px tussen de velden, 6 px binnen een groep (een textarea als blok: geen regelruimte eronder). */
   .metic > textarea{display:block}
-  .blader{display:flex;align-items:center;height:52px;background:#FFFFFF;border:1px solid var(--lijn)}
+  .blader{display:flex;align-items:center;height:52px;background:var(--wit);border:1px solid var(--lijn)}
   .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
   .blader span{flex:1;text-align:center;font-size:20px;font-weight:600}
   .blader .pas,.blader label{min-width:0}
   .blader button{flex-shrink:0}
   /* Bij een dag: een tik op de datum opent de kalender van de telefoon (onzichtbaar datumvak eroverheen). */
-  .blader label{flex:1;align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--accent);text-decoration:underline;text-decoration-color:#C7D0DA;text-underline-offset:4px}
+  .blader label{flex:1;align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--accent);text-decoration:underline;text-decoration-color:var(--veldrand);text-underline-offset:4px}
   /* Met #actieScherm erbij: anders wint de algemene invoerregel van de editor (min-height 54 px). */
   /* Terug naar nu: Vandaag, Deze maand, …; grijs als je er al staat (blijft staan, zodat niets verspringt). */
   /* Terug naar nu rechts in de kopregel van Wanneer (was een eigen regel onder de datum). */
@@ -220,8 +238,8 @@
   #wanneerBlader .naarnu{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0}
   #wanneerBlader .naarnu:disabled{cursor:default}
   /* De herhaalknop: de eerste knop van de wanneer-rij als er een datum is; uit licht blauwgrijs, aan gevuld. */
-  #wanneerSoort .herhaalaan{background:#E6EAF2;color:#5B6C8F}
-  #wanneerSoort .herhaalaan[aria-checked="true"]{background:#5B6C8F;color:#FFFFFF}
+  #wanneerSoort .herhaalaan{background:var(--herhaal-vlak);color:var(--herhaal)}
+  #wanneerSoort .herhaalaan[aria-checked="true"]{background:var(--herhaal);color:var(--wit)}
   #wanneerBlader.blader button[aria-label="Eerder"],#wanneerBlader.blader button[aria-label="Later"]{width:40px}
   .segment button:disabled{opacity:.35;cursor:default}
   #herhaalUitleg{color:var(--grijs);font-size:17px;line-height:1.3;margin-top:0}
@@ -232,7 +250,7 @@
   .synctoestand .ic{flex-shrink:0;display:flex}
   .synctoestand .woord{font-size:20px;font-weight:700}
   .synctoestand .sub{font-size:17px;color:var(--grijs)}
-  .synctoestand.warn .woord,.synctoestand.warn .sub{color:#A84A0A}
+  .synctoestand.warn .woord,.synctoestand.warn .sub{color:var(--waarschuw)}
   .logregel{padding:10px 14px;font-size:17px;line-height:1.35;white-space:pre-line}
   .logregel .tijd{display:block;color:var(--grijs)}
   .backuprij .nm{flex:1;line-height:1.3}
@@ -249,18 +267,18 @@
   .bic{display:flex;align-items:center;flex-shrink:0}
   .leeg{padding:28px 18px;text-align:center;color:var(--zacht);font-size:17px;line-height:1.45}
   /* grote knoppen 48 px, zo hoog als de zoekvelden (was 52). */
-  .knop{min-height:48px;border:0;padding:0 16px;font-size:18px;font-weight:600;color:#FFFFFF;background:linear-gradient(135deg,var(--accent),var(--accent2))}
-  .knop.tweede{background:#FFFFFF;color:var(--accent);border:2px solid var(--accent)}
-  .knop.rood{background:#FFFFFF;color:var(--rood);border:2px solid var(--rood)}
+  .knop{min-height:48px;border:0;padding:0 16px;font-size:18px;font-weight:600;color:var(--wit);background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .knop.tweede{background:var(--wit);color:var(--accent);border:2px solid var(--accent)}
+  .knop.rood{background:var(--wit);color:var(--rood);border:2px solid var(--rood)}
   .knop:disabled{opacity:.45}
   .knoppen{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
   .knoppen.vol .knop{flex:1 1 100%}
   /* Invoervelden 48 px, label 6 px erboven (zelfde maten als golf; ruimte voor wat eronder staat, zoals Te koop bij). */
   .veld{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
   .veld label{font-size:17px;font-weight:600;color:var(--accent)}
-  .veld textarea{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;width:100%;box-sizing:border-box;resize:none;background:#FFFFFF;color:var(--tekst);border-radius:var(--r)}
+  .veld textarea{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;width:100%;box-sizing:border-box;resize:none;background:var(--wit);color:var(--tekst);border-radius:var(--r)}
   .veld textarea:focus{outline:none;border-color:var(--accent)}
-  .veld input{height:48px;box-sizing:border-box;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;width:100%;background:#FFFFFF;color:var(--tekst)}
+  .veld input{height:48px;box-sizing:border-box;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;width:100%;background:var(--wit);color:var(--tekst)}
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
@@ -270,7 +288,7 @@
   .melding{background:var(--oranje-bg);color:var(--oranje);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
   /* Ongedaan maken en andere info: leisteen verloop met witte tekst en een witte knop, zodat de melding
      opvalt tegen de lichte achtergrond. */
-  .melding.info{background:linear-gradient(115deg,var(--accent),var(--accent2));color:#FFFFFF;box-shadow:0 6px 18px rgba(30,20,80,.3)}
+  .melding.info{background:linear-gradient(115deg,var(--accent),var(--accent2));color:var(--wit);box-shadow:0 6px 18px rgba(var(--schaduw-paars-rgb),.3)}
   .melding p{margin:0;font-size:17px;line-height:1.4}
   .melding .knoppen{padding:0}
   /* Knoppen in een melding vullen de breedte: één knop over de hele breedte, twee naast elkaar elk de helft. */
@@ -278,7 +296,7 @@
   .melding .knoppen .knop.vinkknop{flex:0 0 48px;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2))}
   /* Systeemknoppen (in meldingen) omrand, zoals Afmelden, zodat ze zich onderscheiden
      van de gewone, gevulde knoppen. Sluiten en Annuleren grijs omrand. */
-  .melding .knop{background:#FFFFFF;color:var(--accent);border:2px solid var(--accent)}
+  .melding .knop{background:var(--wit);color:var(--accent);border:2px solid var(--accent)}
   /* Indrukken: elke knop reageert meteen zichtbaar (iets donkerder; kleine knoppen ook iets kleiner). */
   button:active:not(:disabled){filter:brightness(.9)}
   .knop:active:not(:disabled),.icoonknop:active,.plusknop:active,.filter:active,.rondje:active,.kruis:active{transform:scale(.96)}
@@ -287,19 +305,19 @@
   .draai{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-2px;box-sizing:border-box;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:draai .8s linear infinite}
   @keyframes draai{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.draai{animation:none;border-right-color:currentColor;opacity:.6}}
-  .melding .knop.tweede,.knop.grijs{color:var(--grijs);border-color:#C7D0DA}
-  .knop.oranje{background:var(--oranje);border-color:var(--oranje);color:#FFFFFF}
-  .melding.info .knop{border-color:#FFFFFF}
-  .melding.info .knoppen .knop.vinkknop{background:rgba(255,255,255,.18);border:2px solid #FFFFFF}
+  .melding .knop.tweede,.knop.grijs{color:var(--grijs);border-color:var(--veldrand)}
+  .knop.oranje{background:var(--oranje);border-color:var(--oranje);color:var(--wit)}
+  .melding.info .knop{border-color:var(--wit)}
+  .melding.info .knoppen .knop.vinkknop{background:rgba(var(--wit-rgb),.18);border:2px solid var(--wit)}
   /* Nieuwe versie: bovenaan, in oranje, met een gevulde oranje knop (zoals events). */
   .melding .knop{position:relative;overflow:hidden}
-  .aftel{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#9FB3C8;transform-origin:left;animation:aftellen linear forwards}
+  .aftel{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--blauwgrijs);transform-origin:left;animation:aftellen linear forwards}
   @keyframes aftellen{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   @media (prefers-reduced-motion:reduce){.aftel{animation-timing-function:steps(6)}}
-  .melding .knop.warn{background:#E0A458;color:#2A1A02;border-color:#E0A458}
+  .melding .knop.warn{background:var(--geel);color:var(--geel-tekst);border-color:var(--geel)}
   body.geenselectie,body.geenselectie *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid #E0A458}
-  nav{flex-shrink:0;height:54px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#FFFFFF;border-top:1px solid var(--lijn);
+  .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid var(--geel)}
+  nav{flex-shrink:0;height:54px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--wit);border-top:1px solid var(--lijn);
       padding-bottom:env(safe-area-inset-bottom);
       /* Op een breed scherm (laptop) de knoppen even breed als de inhoud (612 px), de balk zelf over de hele breedte. */
       justify-content:center}
@@ -307,9 +325,9 @@
   /* Laptop: dezelfde ruimte voor de scrollbalk als de lijst (midden), zodat zoekbalk en tabbalk recht onder de inhoud
      staan (scheelde 7 px). Telefoon: scrollbalk over de inhoud heen, dus geen ruimte en geen verschil. */
   .onderbalk,nav{overflow-y:hidden;scrollbar-gutter:stable}
-  nav button{border:0;border-top:3px solid transparent;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
-  nav button svg{width:28px;height:28px;stroke:#6B7482;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  nav button[aria-current="page"]{border-top-color:var(--accent);background:#EEF2F6}
+  nav button{border:0;border-top:3px solid transparent;background:var(--wit);display:flex;align-items:center;justify-content:center}
+  nav button svg{width:28px;height:28px;stroke:var(--grijs-licht);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  nav button[aria-current="page"]{border-top-color:var(--accent);background:var(--vlak)}
   nav button[aria-current="page"] svg{stroke:var(--accent)}
   /* De tabbalk 44 px, iconen 24 px. */
   nav{height:44px}
@@ -323,17 +341,17 @@
   #balk-doen,#balk-mappen,#balk-log,#balk-actie{background:transparent;border-top:0;box-shadow:none}
   body.geentabbalk .onderbalk{position:relative;z-index:0;background:transparent;border-top:0;box-shadow:none}
   body.geentabbalk .onderbalk{padding-bottom:14px} /* geen tabbalk eronder: wat meer ruimte tot de rand van het venster */
-  .onderbalk{flex-shrink:0;padding:8px 14px 8px;background:#FFFFFF;border-top:1px solid var(--lijn);box-shadow:0 -4px 12px rgba(16,32,48,.06)}
+  .onderbalk{flex-shrink:0;padding:8px 14px 8px;background:var(--wit);border-top:1px solid var(--lijn);box-shadow:0 -4px 12px rgba(var(--schaduw-donker-rgb),.06)}
   /* Zoekbalken 48 px, zoals alle invoervelden (was 56, keuzelijst 54: na testen eventueel terug). */
   .onderbalk .invoerbalk{max-width:612px;margin:0 auto;height:48px;box-shadow:none}
   .invoerbalk .plusknop{width:48px}
   /* Tijdens het typen staan de treffers bovenaan, onder de filters, ook als het er weinig zijn (eerder
      onderaan boven het vak, maar op de telefoon schoof het vak dan over de treffers). De filters blijven staan. */
-  .invoerbalk{position:relative;display:flex;align-items:stretch;height:60px;background:#FFFFFF;border:2px solid var(--accent);box-shadow:0 4px 14px rgba(51,78,104,.14)}
+  .invoerbalk{position:relative;display:flex;align-items:stretch;height:60px;background:var(--wit);border:2px solid var(--accent);box-shadow:0 4px 14px rgba(var(--accent-rgb),.14)}
   .invoerbalk input{flex:1;min-width:0;border:0;outline:none;padding:0 12px;font-size:20px;color:var(--tekst);background:transparent}
-  .terugknop{background:#F3F5F8} /* het vergrootglas links in elk zoekveld: licht grijs vlak, zoals in Thuis */
+  .terugknop{background:var(--achter)} /* het vergrootglas links in elk zoekveld: licht grijs vlak, zoals in Thuis */
   .linksknop{width:52px;flex-shrink:0;border:0;border-right:1px solid var(--lijn);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
-  .plusknop.uit{background:#C9CDD5 !important;cursor:default}
+  .plusknop.uit{background:var(--knop-uit) !important;cursor:default}
   .plusknop{width:56px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent2))}
   .filters{display:flex;gap:6px}
   /* Filterrijen (Doen): boven het icoon of de naam, eronder het aantal. */
@@ -361,7 +379,7 @@
   /* Per telefoon (niet in doen.json): een klein grijs telefoontje, rechts in de kop of achter het label. */
   .kopbalk .pertel{margin-left:auto;flex-shrink:0}
   .pertel.klein{vertical-align:-2px;margin-left:2px}
-  .kopbalk{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 14px;background:#E2E8EF;border:1px solid var(--lijn);border-bottom:0;text-align:left;font:inherit}
+  .kopbalk{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--tint);border:1px solid var(--lijn);border-bottom:0;text-align:left;font:inherit}
   .blokmerk{display:inline-block;margin-left:8px;vertical-align:-3px;line-height:0}
   .blokmerk svg{display:inline-block}
   .kopbalk h2,.kopbalk h3,.kopbalk .kopnaam{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700;color:var(--accent)}
@@ -369,15 +387,15 @@
   .kopbalk svg{flex-shrink:0}
   button.kopbalk{cursor:pointer}
   .blok{display:flex;flex-direction:column}
-  .lijst{background:#FFFFFF;border:1px solid var(--lijn)}
+  .lijst{background:var(--wit);border:1px solid var(--lijn)}
   .item{display:flex;align-items:center;gap:6px;min-height:54px;padding:4px 6px 4px 7px;border-bottom:1px solid var(--rij)}
   .item:last-child{border-bottom:0}
   .item .icoon{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:transparent}
   .item .aantal{margin-left:8px;font-size:18px;color:var(--accent);font-weight:700;white-space:nowrap}
-  .item .aantal.onbekend{color:#A84A0A}
-  .teller{display:flex;align-items:center;gap:0;padding:6px 14px 8px 58px;background:#EEF2F6;border-bottom:1px solid var(--rij)}
+  .item .aantal.onbekend{color:var(--waarschuw)}
+  .teller{display:flex;align-items:center;gap:0;padding:6px 14px 8px 58px;background:var(--vlak);border-bottom:1px solid var(--rij)}
   .teller > span:first-child{flex:1;font-size:17px;color:var(--grijs)}
-  .teller button{width:44px;height:44px;border:0;padding:0;background:#E2E8EF;color:var(--accent);font-size:22px;font-weight:700}
+  .teller button{width:44px;height:44px;border:0;padding:0;background:var(--tint);color:var(--accent);font-size:22px;font-weight:700}
   .teller button:disabled{opacity:.4}
   .teller .n{width:40px;text-align:center;font-size:18px;font-weight:700}
   .item .tekst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:44px;border:0;background:transparent;padding:0;color:var(--tekst);text-align:left}
@@ -405,8 +423,8 @@
   .wicoon{display:inline-block;vertical-align:-2px;margin-right:5px}
   .wicoon svg{display:block}
   .wicoon + .pasblok{max-width:calc(100% - 21px)}
-  .meerb{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;font:inherit;font-size:18px;color:var(--accent);font-weight:600}
-  .item .nieuw{padding:1px 7px;background:#DDF1F2;color:#0A6570;font-size:17px;font-weight:600}
+  .meerb{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--rij);background:var(--wit);font:inherit;font-size:18px;color:var(--accent);font-weight:600}
+  .item .nieuw{padding:1px 7px;background:var(--nieuw-vlak);color:var(--nieuw);font-size:17px;font-weight:600}
   .rondje,.blaadje{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
   /* Stap 8: de regel onder de filters (2 van 10, Volgorde, alles klappen), Zonder map grijs, Gedaan. */
   /* Alles klappen op de eerste kop (9 puntjes) en een tweede knop ernaast (Gedaan: leegmaken). */
@@ -420,11 +438,11 @@
   /* alleen het icoon (geen grijs vlak); bij het indrukken even lichtgrijs, zodat je ziet dat het een knop is. */
   /* het icoon op de plek van het lijsticoon in het mapscherm, 12 px tot de naam; het tikvlak blijft 44 px. */
   .maprij .mapknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;margin:-4px -11px -4px -11px;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
-  .maprij .mapknop:active{background:#EEF1F5}
+  .maprij .mapknop:active{background:var(--druk)}
   .maprij .naar{flex-shrink:0;display:flex;align-items:center}
   /* Het pijltje is een eigen knop: 56 px over de hele hoogte, met een streepje ervoor. */
   .maprij button.naar{position:relative;align-self:stretch;width:56px;margin:-6px -6px -6px 0;padding:0;border:0;background:transparent;justify-content:center;cursor:pointer}
-  .maprij button.naar::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:1px;background:#D5DEE8}
+  .maprij button.naar::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--markeer)}
   .logrij.metnotitie{flex-direction:column;align-items:flex-start;gap:2px}
   /* Archief: de periode van toen in grijs, en de notitie op één regel (tags en link niet). */
   .logrij .wanneer{display:flex;align-items:center;gap:4px;font-size:17px;color:var(--grijs);line-height:1.3;max-width:100%}
@@ -462,21 +480,21 @@
   .actierij .lijstlabel svg{flex-shrink:0}
   .actierij .lijstlabel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .actierij .lijstlabel.zonder span{font-style:italic}
-  .kopbalk.grijs{background:#EDEFF2}
-  .kopbalk.grijs .kopnaam{color:#5A6472}
+  .kopbalk.grijs{background:var(--kop-grijs)}
+  .kopbalk.grijs .kopnaam{color:var(--grijs)}
   .lijst .leeg{padding:16px 14px;text-align:left;font-size:18px;color:var(--grijs)}
   /* Tijdens het typen de onderbalk weg: dan is er ruimte voor de zoekresultaten. */
   body.typen nav{display:none}
-  .wkaart{background:#FFFFFF;border:1px solid var(--lijn)}
+  .wkaart{background:var(--wit);border:1px solid var(--lijn)}
   .wkaart > *{border-top:1px solid var(--rij)}
   .wkaart > *:first-child{border-top:0}
-  .keuzerij{width:100%;min-height:60px;border:0;background:#FFFFFF;display:flex;align-items:center;gap:19px;padding:6px 12px 6px 14px;text-align:left;color:var(--tekst)}
+  .keuzerij{width:100%;min-height:60px;border:0;background:var(--wit);display:flex;align-items:center;gap:19px;padding:6px 12px 6px 14px;text-align:left;color:var(--tekst)}
   /* Het tikvlak om het linkteken groter dan het teken (een tik opent de link); de regel blijft even hoog. */
   /* Tekens achter een naam (link, Nieuw, ster): de tekening overal 11 px na de naam. */
   .heeftlink{display:inline-block;margin:-10px -10px -10px -7px;padding:10px;color:var(--accent);vertical-align:-1px;cursor:pointer}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .keuzerij .sub{display:block;font-size:17px;color:var(--grijs)}
-  .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:#FFFFFF;border-bottom:1px solid var(--lijn)}
+  .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:var(--wit);border-bottom:1px solid var(--lijn)}
   #backupScherm:not([hidden]){display:flex;flex-direction:column;gap:12px}
   .wdkop h2{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;color:var(--tekst);overflow-wrap:anywhere;line-height:1.2}
   .wdkop{min-height:60px;height:auto}
@@ -502,10 +520,10 @@
   .kopbalk.klapbaar{cursor:pointer}
   .greep{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   /* Notitieknoppen: in de kop van het bewerkscherm en van het venster Map; de opmaak per plek staat daar. */
-  .notknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:#E2E8EF;display:flex;align-items:center;justify-content:center}
+  .notknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:var(--tint);display:flex;align-items:center;justify-content:center}
   .leegregel{padding:16px 14px;font-size:18px;color:var(--grijs)}
   /* Mappen: een regel met het kleurbolletje, de naam, rechts het potlood (of de greep bij Volgorde). */
-  .maprij{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;text-align:left;color:var(--tekst)}
+  .maprij{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;border:0;border-top:1px solid var(--rij);background:var(--wit);text-align:left;color:var(--tekst)}
   .maprij:first-child{border-top:0}
   /* Een map: een mapicoon in zijn kleur (gevuld); Geen/Zonder map: grijs en leeg. */
   .mapic{display:block;flex-shrink:0}
@@ -519,7 +537,7 @@
   .lijstkop.keus.keusvast::before{animation:none;transform:scaleY(var(--keusrest))}
   @keyframes lijstAftel{from{transform:scaleY(1)}to{transform:scaleY(0)}}
   @media (prefers-reduced-motion:reduce){.lijstkop.keus::before{animation-timing-function:steps(6)}}
-  .doeldoel{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:6px;padding:0 12px;pointer-events:none;color:#5A6472;font-size:20px;white-space:nowrap;overflow:hidden}
+  .doeldoel{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:6px;padding:0 12px;pointer-events:none;color:var(--grijs);font-size:20px;white-space:nowrap;overflow:hidden}
   .doeldoel svg{flex:none;width:18px;height:18px}
   .doeldoel .lnm{overflow:hidden;text-overflow:ellipsis}
   .doeldoel.zonder .lnm{font-style:italic}
@@ -528,7 +546,7 @@
   .maprij .tal{flex-shrink:0;font-size:17px;color:var(--grijs);padding-right:8px}
   .maprij.huidig{box-shadow:inset 6px 0 0 var(--streep)}
   .maprij.zonder .nm{color:var(--grijs)}
-  .maprij.sleept{position:relative;z-index:2;box-shadow:0 4px 14px rgba(20,30,50,.25)}
+  .maprij.sleept{position:relative;z-index:2;box-shadow:0 4px 14px rgba(var(--schaduw-rgb),.25)}
   .greep{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   /* Kleuren: alle acht op één rij, van de linker- tot de rechterrand van de velden; tikvlak 44 px, het rondje
      36 px; de gekozen met een ring binnen het tikvlak (steekt niet uit). */
@@ -536,17 +554,17 @@
   .kleuren button{position:relative;width:44px;height:44px;margin:0 -4px;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:50%}
   .kleuren button::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--k)}
   .kleuren button svg{position:relative}
-  .kleuren button[aria-checked="true"]::before{inset:6px;box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px var(--tekst)}
+  .kleuren button[aria-checked="true"]::before{inset:6px;box-shadow:0 0 0 2px var(--wit),0 0 0 4px var(--tekst)}
   .kopbalk .volgorde{margin-right:-8px}
   .kopbalk .volgorde[aria-pressed="true"]{background:var(--accent)}
   /* Aan: witte rondjes op het accent. */
-  .volgorde[aria-pressed="true"] svg{fill:#FFFFFF}
+  .volgorde[aria-pressed="true"] svg{fill:var(--wit)}
   #keuze .naamveld{display:flex;flex-direction:column;gap:6px;padding:8px 16px 14px}
   #keuze .naamveld label{font-size:17px;font-weight:600;color:var(--accent)}
   #keuze .naamveld input{height:48px;box-sizing:border-box;border:2px solid var(--accent);padding:0 12px;font-size:20px;outline:none}
   #keuze .naamveld textarea{min-height:48px;border:2px solid var(--accent);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;resize:none;overflow:hidden;outline:none;color:var(--tekst)}
   #keuze .bewerkknoppen{display:flex;gap:10px;padding:0 16px 14px}
-  #keuze .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
+  #keuze .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--tint)}
   #keuze .bewerkknoppen .knop{flex:1;min-height:48px;font-size:18px}
   #keuze .bewerkknoppen .opnknop{flex:0 0 48px}
   .logvelden .lzrij{flex-direction:row;gap:10px}
@@ -558,13 +576,13 @@
   .item div.tekst,.actierij div.tekst{cursor:pointer}
   .item .tekstknop,.actierij .tekstknop{display:flex;flex-direction:column;width:100%;min-width:0;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
   /* Zelfde maat als de koppen erboven: 46 px hoog, pijl rechts op dezelfde plek. */
-  .archiefregel .rij{background:#E2E8EF;min-height:40px;padding:4px 14px;gap:8px} /* zo hoog als de koppen */
+  .archiefregel .rij{background:var(--tint);min-height:40px;padding:4px 14px;gap:8px} /* zo hoog als de koppen */
   .archiefregel .rij svg{stroke:var(--accent)}
   .mveld>svg{color:var(--accent)} /* het pijltje in een keuzeveld (stroke=currentColor) */
   .archiefregel .waarde{font-size:17px;color:var(--grijs)}
   .archiefregel .label{color:var(--accent);font-weight:700}
   /* Icoonknop: vierkant van 44 px, lichte tint, geen rand. */
-  .icoonknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
+  .icoonknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--tint)}
   .wdkop .icoonknop.bewerk{background:transparent} /* het potlood in de titelregel: zonder vlak, zoals de terugpijl */
   /* Knoppen zonder vlak: losse icoonknoppen zonder vlak; bij keuzeknoppen alleen de gekozen met vlak
      (zoals in het archief). De + en de teller houden hun vlak. */
@@ -575,16 +593,16 @@
   .filter:not([aria-pressed="true"]){background:transparent} /* alleen het gekozen filter een vlak (JS zet de kleur) */
   /* De knoppen naast Opslaan: een lijn zoals in Instellingen (.knop.rood, .knop.tweede), even hoog als Opslaan.
      De prullenbak rood; Opnieuw (Archief bewerken) blauwgrijs. Ook in map en lijst bewerken. */
-  #balk-actie .bewerkknoppen .prul,#keuze .bewerkknoppen .prul{background:#FFFFFF;border:2px solid var(--rood);border-radius:var(--r);box-sizing:border-box}
+  #balk-actie .bewerkknoppen .prul,#keuze .bewerkknoppen .prul{background:var(--wit);border:2px solid var(--rood);border-radius:var(--r);box-sizing:border-box}
   #keuze .bewerkknoppen .prul.opnknop{border-color:var(--accent)}
   :is(.segment,.dagen) button:not([aria-checked="true"]),:is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
   /* scrollbar-gutter: dezelfde ruimte rechts als de inhoud, zodat een paneel precies boven de inhoud staat. */
-  #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(16,32,48,.35);overflow-y:hidden;scrollbar-gutter:stable}
+  #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(var(--schaduw-donker-rgb),.35);overflow-y:hidden;scrollbar-gutter:stable}
   .oplicht{animation:oplichten 1s ease-out}
-  @keyframes oplichten{0%,40%{background:#D5DEE8}100%{background:#FFFFFF}}
-  @media (prefers-reduced-motion:reduce){.oplicht{animation:none;outline:3px solid #D5DEE8}}
+  @keyframes oplichten{0%,40%{background:var(--markeer)}100%{background:var(--wit)}}
+  @media (prefers-reduced-motion:reduce){.oplicht{animation:none;outline:3px solid var(--markeer)}}
   #keuze .paneeltekst{margin:0;padding:4px 16px 6px;font-size:18px;color:var(--tekst)}
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
@@ -614,10 +632,10 @@
   /* Een titel met namen erin: de namen vet, de rest gewoon. */
   #keuze h3.delen{font-weight:400}
   #keuze h3.delen b{font-weight:700}
-  #keuze .kruis{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
+  #keuze .kruis{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--tint)}
   #keuze .opties{flex:1;min-height:120px;overflow-y:auto}
-  #keuze .optie:disabled{color:#9AA0AA;cursor:default}
-  #keuze .optie.actief:disabled{color:#9AA0AA}
+  #keuze .optie:disabled{color:var(--grijs-uit);cursor:default}
+  #keuze .optie.actief:disabled{color:var(--grijs-uit)}
   /* Het paneel van een actie (na naar links vegen): notitie, wanneer en herhalen, elk met een icoon ervoor. */
   /* Zelfde letter en regelafstand als de lijsten en de band (17 px, 1,3), geen extra ruimte tussen de regels. */
   .notitievol{overflow-y:auto;padding:8px 16px 16px;display:flex;flex-direction:column}
@@ -646,11 +664,11 @@
   html.zoom .item,html.zoom .actierij,html.zoom .logrij{touch-action:pan-y pinch-zoom}
   .vegen{position:relative;overflow:hidden}
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
-  .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:#FFFFFF}
+  .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:var(--wit)}
   .vegen>.vonder{position:absolute;inset:0;z-index:0;transform:none;display:flex;align-items:center;padding:0 22px}
   .vegen>.vonder.r,.vegen>.vonder.opn,.vegen>.vonder.arch,.vegen>.vonder.archweg{background:var(--accent);justify-content:flex-start}
-  .vegen>.vonder.not,.vegen>.vonder.leeg{background:#E2E8EF;justify-content:flex-end}
-  .vegen>.vonder.weg{background:#B4232A;justify-content:flex-end}
+  .vegen>.vonder.not,.vegen>.vonder.leeg{background:var(--tint);justify-content:flex-end}
+  .vegen>.vonder.weg{background:var(--rood);justify-content:flex-end}
   .veegterug>*{transition:transform .15s ease-out}
   /* Lang indrukken (34): geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
   /* Ook de koppen (lang indrukken klapt alles): geen tekstselectie of menu op een aanraakscherm. */
@@ -658,7 +676,7 @@
   /* Knoppen (filters, tabs, kop, menu's): nooit tekst selecteren, ook niet met de muis. */
   button,[role="button"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #keuze .optie.nieuw{color:var(--accent);font-weight:700}
-  #keuze .optie{width:100%;min-height:56px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:6px 16px;font-size:20px;color:var(--tekst);text-align:left}
+  #keuze .optie{width:100%;min-height:56px;border:0;border-top:1px solid var(--rij);background:var(--wit);display:flex;align-items:center;gap:10px;padding:6px 16px;font-size:20px;color:var(--tekst);text-align:left}
   #keuze .optie .nm{flex:1;min-width:0;line-height:1.3;overflow-wrap:anywhere}
   #keuze .optie .sub{display:block;font-size:17px;color:var(--grijs)}
   /* De gekozen optie: licht met een streep in het accent links. */
@@ -669,7 +687,7 @@
   #keuze .optie.metsub .sub .namen{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #keuze .optie .tal,#keuze .uitklapper .tal{flex:0 0 auto;font-size:17px;font-weight:400;color:var(--grijs)}
   /* Alle koppen in een keuzelijst gelijk: accent op lichtgrijsblauw, rechts het aantal. */
-  #keuze .uitklapper{width:100%;min-height:46px;border:0;border-top:1px solid var(--lijn);background:#E2E8EF;display:flex;align-items:center;gap:8px;padding:0 16px;font-size:18px;font-weight:700;color:var(--accent);text-align:left}
+  #keuze .uitklapper{width:100%;min-height:46px;border:0;border-top:1px solid var(--lijn);background:var(--tint);display:flex;align-items:center;gap:8px;padding:0 16px;font-size:18px;font-weight:700;color:var(--accent);text-align:left}
   #keuze .uitklapper span{flex:1}
   #keuze .leeg{padding:16px;font-size:18px;color:var(--grijs)}
   #keuze .zoek .invoerbalk{height:48px;box-shadow:none}
@@ -683,7 +701,7 @@
      en een los vak krijgt een rand in het accent. */
   input:focus,input:focus-visible{outline:none}
   .stilfocus:focus-visible{outline:none !important;box-shadow:none !important}
-  .invoerbalk:focus-within{box-shadow:0 0 0 3px rgba(51,78,104,.35)}
+  .invoerbalk:focus-within{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.35)}
   .veld input:focus{border-color:var(--accent)}
   /* Gedane hoeken, op één plek: knoppen en velden --r (6px), kaarten en lijsten --rk (10px). Containers
      knippen hun inhoud af (overflow:hidden; clip kent een oudere iPhone niet), zodat koppen, rijen en veeglagen de ronde hoek volgen; de focusrand van een
@@ -697,7 +715,7 @@
   #keuze .paneel{border-radius:14px 14px 0 0;overflow:hidden}
   .item .nieuw{border-radius:4px}
   .schakel{border-radius:16px}.schakel::after{border-radius:50%}
-  :is(.kaart,.lijst,.wkaart,#tagLijst,.invoerbalk,.blader,#keuze .paneel) :is(button,[role="button"],[role="link"],[tabindex="0"]):focus-visible{outline-offset:-3px;box-shadow:inset 0 0 0 5px #FFFFFF}
+  :is(.kaart,.lijst,.wkaart,#tagLijst,.invoerbalk,.blader,#keuze .paneel) :is(button,[role="button"],[role="link"],[tabindex="0"]):focus-visible{outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--wit)}
   /* Een kop met zijn kaart of lijst is één blok: de kop rond aan de bovenkant, wat eronder hangt alleen onderaan.
      Staat er niets (zichtbaars) onder (ingeklapt), dan de kop helemaal rond. Een kaart in een kaart: recht. */
   .kopbalk{border-radius:var(--rk) var(--rk) 0 0}
@@ -705,25 +723,27 @@
   .blok > .kopbalk:not(:has(~ :is(.kaart,.lijst,.wkaart):not([hidden]))),
   .blok > .klapkop:not(:has(~ :is(.kaart,.lijst,.wkaart):not([hidden]))) > .kopbalk{border-radius:var(--rk)}
   :is(.kaart,.lijst,.wkaart) :is(.kaart,.lijst,.wkaart){border-radius:0}
+  /* vaste iconen in de HTML: kleur uit het palet (stroke="currentColor") */
+  svg.kl-kop-licht{color:var(--kop-licht)} svg.kl-kop-icoon{color:var(--kop-icoon)} svg.kl-grijs{color:var(--grijs)} svg.kl-blauwgrijs{color:var(--blauwgrijs)} svg.kl-grijs-icoon{color:var(--grijs-icoon)} svg.kl-wit{color:var(--wit)}
 </style>
 </head>
 <body>
 <header>
   <button class="merk" id="kopMap" type="button" aria-label="Map kiezen">
     <!-- Het app-icoon (cirkel met vinkje), zoals thuis zijn huisje in de kop heeft. -->
-    <svg class="appic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9E2EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.6 12.3l2.4 2.4 4.4-4.8"></path></svg>
+    <svg class="appic kl-kop-licht" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.6 12.3l2.4 2.4 4.4-4.8"></path></svg>
     <span id="kopNaam">Doen</span>
     <!-- Geen pijltje meer: de kop blijft een knop (Lijsten: naar Mappen; elders: naar Lijsten). -->
   </button>
   <button id="wolk" type="button" aria-label="Synchroniseren">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E6ECF2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path id="wolkTeken" d="M9.5 13.5l2 2 3.5-3.5"></path></svg>
+    <svg class="kl-kop-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path id="wolkTeken" d="M9.5 13.5l2 2 3.5-3.5"></path></svg>
     <span id="wolkTekst">—</span>
   </button>
   <!-- De sorteerknop van Lijsten: rechts in de kop, altijd te bereiken, ook tijdens zoeken. -->
   <button id="sorteren" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="sorteerMenu" hidden></button>
   <!-- Weergave Archief in de titelbalk: naar het Archief en terug naar Lijsten; helemaal rechts, zodat hij niet verspringt als de sorteerknop wegvalt. -->
   <button id="kopArchief" type="button" aria-label="Archief" aria-pressed="false">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E6ECF2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>
+    <svg class="kl-kop-icoon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>
   </button>
 </header>
 
@@ -764,7 +784,7 @@
       </div>
     </div>
     <div class="blok">
-      <div class="kopbalk"><h2>Lijsten</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
+      <div class="kopbalk"><h2>Lijsten</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -773,7 +793,7 @@
       </div>
     </div>
     <div class="blok">
-      <div class="kopbalk"><h2>Weergave</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
+      <div class="kopbalk"><h2>Weergave</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="rij"><span class="label" id="tabbalkLabel">Tabbalk</span><button class="schakel" id="swTabbalk" type="button" role="switch" aria-labelledby="tabbalkLabel"></button></div>
         <div class="rij"><span class="label" id="titelArchiefLabel">Archief in de titelbalk</span><button class="schakel" id="swTitelArchief" type="button" role="switch" aria-labelledby="titelArchiefLabel"></button></div>
@@ -787,11 +807,11 @@
       <div class="kaart">
         <div class="rij"><span class="label" id="archiefLabel">Archief bijhouden</span><button class="mveld" id="archiefBewaren" type="button" aria-labelledby="archiefLabel archiefBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="gedaanLabel">Gedaan naar Archief na</span><button class="mveld" id="gedaanBewaren" type="button" aria-labelledby="gedaanLabel gedaanBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein kl-grijs" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
     <div class="blok">
-      <div class="kopbalk" id="lokaalKop"><h2 id="lokaalTitel">Lokale backup</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
+      <div class="kopbalk" id="lokaalKop"><h2 id="lokaalTitel">Lokale backup</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart" id="lokaalKaart">
         <div class="rij"><span class="label">Laatste</span><span class="waarde" id="lokaalLaatst">—</span></div>
         <div class="rij" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Backupmap</span><button class="mveld" id="lokaalMap" type="button" aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -805,9 +825,9 @@
       <div class="kopbalk"><h2>Gegevens</h2></div>
       <div class="kaart">
         <button class="rij knoprij" id="naarBackups" type="button"><span class="label">Backups</span><span class="waarde" id="backupAantal"></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FB3C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
-        <button class="rij knoprij" id="naarLogboek" type="button"><span class="label">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><span class="waarde" id="logboekAantal"></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FB3C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+          <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+        <button class="rij knoprij" id="naarLogboek" type="button"><span class="label">Logboek <svg class="pertel klein kl-grijs" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><span class="waarde" id="logboekAantal"></span>
+          <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
     <div class="blok">
@@ -818,7 +838,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0B7</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0B8</div>
   </section>
 </main>
 
@@ -826,7 +846,7 @@
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="logLinks" type="button" aria-label="Zoeken"></button>
     <input id="logZoek" type="text" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" autocapitalize="sentences" enterkeyhint="search">
-    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg class="kl-grijs-icoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
   </div>
 </div>
 <div class="onderbalk" id="balk-doen" hidden>
@@ -834,9 +854,9 @@
     <button class="linksknop terugknop links" id="doenLinks" type="button" aria-label="Zoeken"></button>
     <input id="doenTekst" type="search" placeholder="Actie of notitie" aria-label="Zoeken of toevoegen" aria-describedby="doenDoel" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter">
     <div class="doeldoel" id="doenDoel" hidden></div>
-    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg class="kl-grijs-icoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     <button class="plusknop" id="doenPlus" type="button" aria-label="Toevoegen">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      <svg class="kl-wit" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
     </button>
   </div>
 </div>
@@ -844,9 +864,9 @@
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="mapLinks" type="button" aria-label="Zoeken"></button>
     <input id="mapTekst" type="search" placeholder="Map" aria-label="Map zoeken of toevoegen" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter">
-    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg class="kl-grijs-icoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     <button class="plusknop" id="mapPlus" type="button" aria-label="Map toevoegen">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      <svg class="kl-wit" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
     </button>
   </div>
 </div>
@@ -877,34 +897,44 @@
 /* Alle meldingsnamen (id's van de meldingen) op één plek; in de code alleen M.naam. wegVoor: het begin van de
    id's van Ongedaan maken en Terugzetten (met een eigen stuk erachter); mid() zet er bij een map de map-id achter. */
 /* De accentkleur van Doen (ontwerp §5.6): voor de iconen; de CSS gebruikt var(--accent). Wisselen = hier en daar. */
-const ACCENT = '#334E68';
+/* Kleuren in het script: een spiegel van het palet in :root (zelfde namen, zonder streepjes; een kerntest vergelijkt de waarden).
+   Alleen hier staan kleurcodes in het script. */
+const KLEUR = Object.freeze({
+  accent: '#334E68', grijs: '#5A6472', rood: '#B42318', wit: '#FFFFFF', grijsLicht: '#6B7482',
+  grijsIcoon: '#8D96A6', blauwgrijs: '#9FB3C8', herhaal: '#5B6C8F', waarschuw: '#A84A0A', geel: '#E0A458',
+  geelRand: '#B7791F', geelTekst: '#2A1A02', nieuwVlak: '#DDF1F2', nieuw: '#0A6570', syncOk: '#0A7581',
+  prioHoog: '#C62828', prioLaag: '#1F63B8', filterNu: '#C2410C', filterLater: '#0E6E8C', filterHerhaal: '#2F7D32',
+  mapKobalt: '#2D69EB', mapPaars: '#8850E9', mapFramboos: '#D81B79', mapSteenrood: '#D92E1B', mapOker: '#AF5B07',
+  mapGroen: '#178344', mapGroenblauw: '#0C7D8F'
+});
+const ACCENT = KLEUR.accent;
 /* Iconen op één plek (review techniek punt 5): per icoon de tekening met plaatshouders: § = maat (breedte en hoogte),
    ¤ = hoofdkleur (standaard ACCENT, of de eigen kleur k), ‡ = lijndikte. icoon(naam, { maat, kleur, dikte }) vult ze in;
    zonder opties precies het oude icoon. Een variant vraag je hier op, niet door de tekst achteraf te bewerken. */
 const ICOON = {
-  VINK_WIT: { m: 24, k: '#FFFFFF', w: '2.6', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>' },
+  VINK_WIT: { m: 24, k: KLEUR.wit, w: '2.6', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>' },
   KRUIS: { m: 24, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>' },
-  PIJL_RECHTS: { m: 20, k: '#5A6472', w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>' },
-  PIJL_IN: { m: 20, k: '#9FB3C8', w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>' },
+  PIJL_RECHTS: { m: 20, k: KLEUR.grijs, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>' },
+  PIJL_IN: { m: 20, k: KLEUR.blauwgrijs, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>' },
   PIJL_TERUG: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>' },
   INBOX_IC: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
-  INBOX_KLEIN: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="#DDF1F2" stroke="#0A6570" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
-  PRULLENBAK: { m: 24, k: '#B4232A', w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>' },
+  INBOX_KLEIN: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="{nieuwVlak}" stroke="{nieuw}" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
+  PRULLENBAK: { m: 24, k: KLEUR.rood, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>' },
   HERHAAL_IC: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>' },
-  LOEP: { m: 22, k: '#8D96A6', w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20"></path></svg>' },
-  TERUG_PIJL: { m: 22, k: '#5A6472', w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>' },
+  LOEP: { m: 22, k: KLEUR.grijsIcoon, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20"></path></svg>' },
+  TERUG_PIJL: { m: 22, k: KLEUR.grijs, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>' },
   NOTITIE_ICOON: { m: 17, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M9 10h6M9 14h6M9 18h4"></path></svg>' },
   EXTERN: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9"></path><path d="M19 13v8H3V5h8"></path></svg>' },
-  VEEG_VINK: { m: 30, k: '#FFFFFF', s: '<svg width="§" height="§" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="¤" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>' },
+  VEEG_VINK: { m: 30, k: KLEUR.wit, s: '<svg width="§" height="§" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="¤" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>' },
   REGEL_DATUM: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4M9 15.5h6"></path></svg>' },
   REGEL_BOVEN: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="8" rx="1.5" fill="none"></rect><path d="M12 5v4M10 7h4"></path><path d="M4 15h16M4 19.5h11"></path></svg>' },
   REGEL_ONDER: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16M4 9h11"></path><rect x="3.5" y="13" width="17" height="8" rx="1.5" fill="none"></rect><path d="M12 15v4M10 17h4"></path></svg>' },
   POTLOOD: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>' },
   GREEP: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="¤" aria-hidden="true"><circle cx="9" cy="6" r="1.9"></circle><circle cx="15" cy="6" r="1.9"></circle><circle cx="9" cy="12" r="1.9"></circle><circle cx="15" cy="12" r="1.9"></circle><circle cx="9" cy="18" r="1.9"></circle><circle cx="15" cy="18" r="1.9"></circle></svg>' },
-  ACTIE_VOL: { m: 28, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.9" fill="¤"></circle><path d="M7.6 12.4l3.2 3.2 5.6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg>' },
-  BLAADJE_VOL: { m: 28, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h11l5 5v15H4z" fill="¤" stroke="¤" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8 10.5h8M8 14.5h8M8 18.5h5" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="square"></path></svg>' },
-  OOG_VOL: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12s3.8-7.5 10.5-7.5S22.5 12 22.5 12s-3.8 7.5-10.5 7.5S1.5 12 1.5 12z" fill="¤"></path><circle cx="12" cy="12" r="3.4" fill="#FFFFFF"></circle></svg>' },
-  ARCHIEF_VOL: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2.5" width="20" height="6" rx="1.3" fill="¤"></rect><path d="M4 10h16v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" fill="¤"></path><path d="M9.5 13.8h5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path></svg>' },
+  ACTIE_VOL: { m: 28, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.9" fill="¤"></circle><path d="M7.6 12.4l3.2 3.2 5.6-6.4" fill="none" stroke="{wit}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg>' },
+  BLAADJE_VOL: { m: 28, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h11l5 5v15H4z" fill="¤" stroke="¤" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8 10.5h8M8 14.5h8M8 18.5h5" stroke="{wit}" stroke-width="1.9" stroke-linecap="square"></path></svg>' },
+  OOG_VOL: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12s3.8-7.5 10.5-7.5S22.5 12 22.5 12s-3.8 7.5-10.5 7.5S1.5 12 1.5 12z" fill="¤"></path><circle cx="12" cy="12" r="3.4" fill="{wit}"></circle></svg>' },
+  ARCHIEF_VOL: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2.5" width="20" height="6" rx="1.3" fill="¤"></rect><path d="M4 10h16v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" fill="¤"></path><path d="M9.5 13.8h5" stroke="{wit}" stroke-width="2" stroke-linecap="round"></path></svg>' },
   ARCHIEF_IC: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>' },
   LIJST_IC: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="6" rx="1.5"></rect><rect x="3.5" y="14" width="17" height="6" rx="1.5"></rect></svg>' },
   KLAP_IN: { m: 22, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"></path></svg>' },
@@ -915,13 +945,13 @@ const ICOON = {
   ACTIE_IC: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle></svg>' },
   NOT_IC: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4.5" stroke-linecap="round"></path></svg>' },
   PLAT_IC: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"></path></svg>' },
-  VAK_LINK: { m: 22, k: '#5A6472', w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>' },
-  KALENDER: { m: 17, k: '#6B7482', w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" aria-hidden="true"><rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>' },
+  VAK_LINK: { m: 22, k: KLEUR.grijs, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>' },
+  KALENDER: { m: 17, k: KLEUR.grijsLicht, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" aria-hidden="true"><rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>' },
   HERHAAL_AAN_IC: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>' }
 };
 function icoon(naam, o = {}) {
   const d = ICOON[naam];
-  return d.s.replaceAll('§', String(o.maat || d.m)).replaceAll('¤', o.kleur || d.k || ACCENT).replaceAll('‡', String(o.dikte || d.w));
+  return d.s.replaceAll('§', String(o.maat || d.m)).replaceAll('¤', o.kleur || d.k || ACCENT).replaceAll('‡', String(o.dikte || d.w)).replace(/\{(\w+)\}/g, (_, n) => KLEUR[n]);
 }
 const M = Object.freeze({
   aanmelden: 'm-aanmelden',
@@ -2630,7 +2660,7 @@ function melding(id, tekst, knoppen, soort, doel) {
       v.type = 'button';
       v.className = 'knop vinkknop' + (kruis ? ' kruisknop' : '');
       v.setAttribute('aria-label', kruis ? 'Sluiten' : 'Klaar');
-      v.innerHTML = kruis ? icoon('KRUIS', { maat: 22, kleur: '#2A1A02', dikte: '2.4' })
+      v.innerHTML = kruis ? icoon('KRUIS', { maat: 22, kleur: KLEUR.geelTekst, dikte: '2.4' })
         : icoon('VINK_WIT');
       v.addEventListener('click', () => meldingWeg(id));
       rij.appendChild(v);
@@ -2696,7 +2726,7 @@ function sluitenVraag() {
   rij.style.paddingBottom = '0';
   const onder = document.createElement('div'); onder.className = 'bewerkknoppen'; onder.style.padding = '12px 16px 16px';
   const a = document.createElement('button'); a.type = 'button'; a.className = 'knop naararchiefknop'; a.id = 'sluitenArchief';
-  a.innerHTML = icoon('ARCHIEF_IC', { kleur: '#FFFFFF' }) + '<span>Archief</span>';
+  a.innerHTML = icoon('ARCHIEF_IC', { kleur: KLEUR.wit }) + '<span>Archief</span>';
   a.addEventListener('click', () => { sluitKeuze(); logOpenen(); });
   onder.appendChild(a); rij.after(onder);
   keuzeTonen(k);
@@ -4571,13 +4601,13 @@ async function botsingenTerug() { for (const e of (await kvGet('botsingen')) || 
 function tekenToestand(auth, appMap) {
   const tijd = (t) => new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
   const wacht = wachtrij.length ? telTekst(wachtrij.length, 'wijziging wacht', 'wijzigingen wachten') : '';
-  let woord, sub = '', warn = false, ic = WOLK('#0A7581', '<path d="M9.5 13.5l2 2 3.5-3.5"></path>'), knop = 'Nu synchroniseren';
-  if (!auth || !auth.refresh) { woord = 'Niet aangemeld'; ic = WOLK('#5A6472', ''); knop = ''; }
-  else if (sync.aanmelden) { woord = 'Opnieuw aanmelden'; sub = wacht; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); knop = 'Opnieuw aanmelden'; }
-  else if (!appMap) { woord = 'Geen OneDrive-map'; ic = WOLK('#5A6472', ''); knop = ''; }
+  let woord, sub = '', warn = false, ic = WOLK(KLEUR.syncOk, '<path d="M9.5 13.5l2 2 3.5-3.5"></path>'), knop = 'Nu synchroniseren';
+  if (!auth || !auth.refresh) { woord = 'Niet aangemeld'; ic = WOLK(KLEUR.grijs, ''); knop = ''; }
+  else if (sync.aanmelden) { woord = 'Opnieuw aanmelden'; sub = wacht; warn = true; ic = WOLK(KLEUR.waarschuw, '<path d="M12 11v3M12 16.5h.01"></path>'); knop = 'Opnieuw aanmelden'; }
+  else if (!appMap) { woord = 'Geen OneDrive-map'; ic = WOLK(KLEUR.grijs, ''); knop = ''; }
   else if (sync.bezig) { woord = 'Bezig…'; ic = WOLK(ACCENT, ''); }
-  else if (sync.offline) { woord = 'Offline'; sub = [wacht, sync.laatst ? 'laatst bijgewerkt ' + tijd(sync.laatst) : ''].filter(Boolean).join(' · '); warn = true; ic = WOLK('#A84A0A', '<path d="M4 4l16 16"></path>'); }
-  else if (sync.fout) { woord = 'Niet gelukt'; sub = sync.fout; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); }
+  else if (sync.offline) { woord = 'Offline'; sub = [wacht, sync.laatst ? 'laatst bijgewerkt ' + tijd(sync.laatst) : ''].filter(Boolean).join(' · '); warn = true; ic = WOLK(KLEUR.waarschuw, '<path d="M4 4l16 16"></path>'); }
+  else if (sync.fout) { woord = 'Niet gelukt'; sub = sync.fout; warn = true; ic = WOLK(KLEUR.waarschuw, '<path d="M12 11v3M12 16.5h.01"></path>'); }
   else if (sync.laatst) { woord = 'Bijgewerkt'; sub = tijd(sync.laatst) + (wacht ? ' · ' + wacht : ''); }
   else { woord = 'Gekoppeld'; sub = wacht; }
   $('syncToestand').className = 'synctoestand' + (warn ? ' warn' : '');
@@ -4621,7 +4651,7 @@ const PIJL_RECHTS = icoon('PIJL_RECHTS');
    de buitenkant van het open rondje (lijn meegerekend). Ze krimpen nooit. */
 const RONDJE = {
   leeg: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="' + ACCENT + '" stroke-width="2.2"></circle></svg>',
-  vol: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="' + ACCENT + '"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+  vol: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="' + ACCENT + '"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="' + KLEUR.wit + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
 };
 const PIJL_IN = icoon('PIJL_IN');
 const PIJL_TERUG = icoon('PIJL_TERUG');
@@ -4629,11 +4659,11 @@ const PIJL_TERUG = icoon('PIJL_TERUG');
 const INBOX_IC = icoon('INBOX_IC');
 /* Nieuw (inbox) als knop: aan in de kleuren van het Nieuw-label. */
 const INBOX_KLEIN = icoon('INBOX_KLEIN');
-const INBOX = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#DDF1F2' : 'none') + '" stroke="' + (aan ? '#0A6570' : ACCENT) + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
+const INBOX = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? KLEUR.nieuwVlak : 'none') + '" stroke="' + (aan ? KLEUR.nieuw : ACCENT) + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
 const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? ACCENT : 'none') + '" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
-const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? '#E0A458' : 'none') + '" stroke="' + (aan ? '#B7791F' : ACCENT) + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
+const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? KLEUR.geel : 'none') + '" stroke="' + (aan ? KLEUR.geelRand : ACCENT) + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
 /* Prioriteit: belangrijk een rood uitroepteken, onbelangrijk een blauwe pijl omlaag, zonder rondje; uit: leisteen. */
-const PRIO_KLEUR = { hoog: '#C62828', laag: '#1F63B8' };
+const PRIO_KLEUR = { hoog: KLEUR.prioHoog, laag: KLEUR.prioLaag };
 /* Het uitroepteken: een gevulde wig met een punt, zo valt hij even goed op als de pijl. */
 /* ! en ↓ ongeveer 16 px hoog, zoals punaise en oog. */
 const PRIO_IC = { hoog: (k) => '<path d="M10.2 4.6h3.6l-.65 10.4h-2.3z" fill="' + k + '" stroke-width="1"></path><circle cx="12" cy="18.4" r="2" fill="' + k + '" stroke="none"></circle>', laag: () => '<path d="M12 5v13.5M6.8 13.3l5.2 5.2 5.2-5.2" stroke-width="2.6"></path>' };
@@ -5241,7 +5271,7 @@ function archiefTonen() {
     fw.innerHTML = '';
     const rg = document.createElement('div'); rg.className = 'logtijd'; rg.setAttribute('role', 'radiogroup'); rg.setAttribute('aria-label', 'Gearchiveerd');
     for (const t of LOG_TIJD) {
-      const aan = logStand.filter === t.f, b = document.createElement('button'), k = aan ? '#FFFFFF' : DOEN_KLEUR.alles;
+      const aan = logStand.filter === t.f, b = document.createElement('button'), k = aan ? KLEUR.wit : DOEN_KLEUR.alles;
       b.type = 'button'; b.className = 'logfilter' + (aan ? ' aan' : ''); b.dataset.filter = t.f;
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); b.setAttribute('aria-label', t.lang);
       b.style.background = aan ? DOEN_KLEUR.alles : 'transparent';
@@ -5250,7 +5280,7 @@ function archiefTonen() {
       rg.appendChild(b);
     }
     fw.appendChild(rg);
-    const h = logStand.herhaal, hk = h ? '#FFFFFF' : DOEN_KLEUR.herhaal, hb = document.createElement('button');
+    const h = logStand.herhaal, hk = h ? KLEUR.wit : DOEN_KLEUR.herhaal, hb = document.createElement('button');
     hb.type = 'button'; hb.className = 'logfilter logherhaal'; hb.setAttribute('aria-pressed', String(h)); hb.setAttribute('aria-label', 'Alleen herhalend');
     hb.style.background = h ? DOEN_KLEUR.herhaal : 'transparent';
     hb.innerHTML = svgIcoon(DOEN_PAD.herhaal(hk), hk, 20);
@@ -5325,7 +5355,7 @@ function tekenLog() {
 /* De datumregel in Archief: de periode zonder verwijzing naar vandaag, grijs kalendericoon; herhaling erachter. */
 function archiefDatumRegel(x, vandaag) {
   const w = document.createElement('span'); w.className = 'wanneer';
-  w.innerHTML = svgIcoon(DOEN_PAD.nu('#5A6472'), '#5A6472', 16);
+  w.innerHTML = svgIcoon(DOEN_PAD.nu(KLEUR.grijs), KLEUR.grijs, 16);
   let t = periodeTekst(x.datum, vandaag);
   if (t === 'vandaag' || t === 'morgen') { const d = dagVan(x.datum); t = WEEKDAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()]; }
   const s = document.createElement('span'); s.textContent = t; w.appendChild(s);
@@ -5361,7 +5391,7 @@ function logRegelWeg(soort, id) {
     const c = gekozen && centraalModel ? centraalModel.mappen.get(gekozen) : null, l = x.lijst && huidigModel() ? huidigModel().lijsten.get(x.lijst) : null;
     if (c) { const tmp = document.createElement('div'), tx = document.createElement('span'), l1 = document.createElement('span');
       l1.textContent = l ? l.naam : 'Lijst?'; if (!l) l1.className = 'zonder'; tx.append(l1, ' · ' + c.naam);
-      nregel(tmp, lijstIcoon('#6B7482', !l, 17), tx, 'grijs');
+      nregel(tmp, lijstIcoon(KLEUR.grijsLicht, !l, 17), tx, 'grijs');
       const pl = tmp.firstChild; pl.classList.add('leesplekregel'); vol.insertBefore(pl, vol.querySelector('.nregel.grijs')); }
     vol.classList.add('archiefinfo'); naamEl.closest('.veld').after(vol); }
   { const kopOnder = document.querySelector('header').getBoundingClientRect().bottom; k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)'; }
@@ -5524,11 +5554,11 @@ const VEEG_VINK = icoon('VEEG_VINK');
 const OOG = (maat, kleur) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + (kleur || ACCENT) + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
 const VEEG_NOTITIE = OOG(28);
 /* Per kant het icoon onder de rij; zonder notitie hetzelfde icoon grijs. */
-const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC('#FFFFFF', 28), not: VEEG_NOTITIE, leeg: OOG(28, '#9FB3C8'),
-  weg: icoon('PRULLENBAK', { kleur: '#FFFFFF', maat: 28 }),
+const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KLEUR.wit, 28), not: VEEG_NOTITIE, leeg: OOG(28, KLEUR.blauwgrijs),
+  weg: icoon('PRULLENBAK', { kleur: KLEUR.wit, maat: 28 }),
   /* Gedaan naar rechts: naar Archief, of (Archief uit) verwijderen. */
-  get arch() { return icoon('ARCHIEF_IC', { kleur: '#FFFFFF', maat: 28 }); }, // ARCHIEF_IC staat verderop
-  archweg: icoon('PRULLENBAK', { kleur: '#FFFFFF', maat: 28 }) };
+  get arch() { return icoon('ARCHIEF_IC', { kleur: KLEUR.wit, maat: 28 }); }, // ARCHIEF_IC staat verderop
+  archweg: icoon('PRULLENBAK', { kleur: KLEUR.wit, maat: 28 }) };
 const VEEG_RIJ = '.actierij, .logrij';
 /* Wat vegen met deze rij doet: { rechts, links, weg } (functies of null). Pas bij het vegen uitgerekend. */
 function veegActies(r) {
@@ -5744,7 +5774,7 @@ function notitiePaneel(a, inhoud) {
     if (c) { const tmp = document.createElement('div');
       const tx = document.createElement('span'), l1 = document.createElement('span'); l1.textContent = ln; if (!lnv) l1.className = 'zonder';
       tx.append(l1, ' · ' + c.naam);
-      nregel(tmp, lijstIcoon('#6B7482', !lnv, 17), tx, 'grijs');
+      nregel(tmp, lijstIcoon(KLEUR.grijsLicht, !lnv, 17), tx, 'grijs');
       const pl = tmp.firstChild; pl.classList.add('leesplekregel');
       inhoud.insertBefore(pl, inhoud.querySelector('.nregel.grijs')); } }
   k.querySelector('.paneel').appendChild(inhoud);
@@ -5947,14 +5977,14 @@ function regelErbij(vak, waar) {
    typen filtert, + maakt aan (of springt naar de bestaande). ontwerp §5.1. */
 /* leisteen rustig, de andere levendig: zo licht en verzadigd als kan met witte tekst erop (contrast ongeveer 4,8;
    de norm is 4,5). */
-const KLEUR_HEX = { leisteen: '#334E68', kobalt: '#2D69EB', paars: '#8850E9', framboos: '#D81B79', steenrood: '#D92E1B', oker: '#AF5B07', groen: '#178344', groenblauw: '#0C7D8F' };
+const KLEUR_HEX = { leisteen: KLEUR.accent, kobalt: KLEUR.mapKobalt, paars: KLEUR.mapPaars, framboos: KLEUR.mapFramboos, steenrood: KLEUR.mapSteenrood, oker: KLEUR.mapOker, groen: KLEUR.mapGroen, groenblauw: KLEUR.mapGroenblauw };
 const KLEUR_NAAM = { leisteen: 'Leisteen', kobalt: 'Kobalt', paars: 'Paars', framboos: 'Framboos', steenrood: 'Steenrood', oker: 'Okergeel', groen: 'Groen', groenblauw: 'Groenblauw' };
 const MAP_PAD = 'M3.5 6.5a2 2 0 0 1 2-2h4l2.2 2.5h6.8a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z';
 function MAP_IC(kleur, leeg, maat) {
   const m = maat || 22;
   return '<svg class="mapic" width="' + m + '" height="' + m + '" viewBox="0 0 24 24" fill="' + (leeg ? 'none' : kleur) + '" stroke="' + kleur + '" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="' + MAP_PAD + '"></path></svg>';
 }
-const MAP_GEEN = (maat) => MAP_IC('#8D96A6', true, maat);
+const MAP_GEEN = (maat) => MAP_IC(KLEUR.grijsIcoon, true, maat);
 const kleurVan = (c) => KLEUR_HEX[(c && c.kleur) || 'leisteen'] || KLEUR_HEX.leisteen;
 const POTLOOD = icoon('POTLOOD');
 const GREEP = icoon('GREEP');
@@ -6100,7 +6130,7 @@ function tekenMappen() {
   const zonder = Array.from(centraalModel.items.values()).filter((r) => !isGedaan(r)).length; // gedane notities tellen niet
   const zonderRij = () => {
     const r = document.createElement('div'); r.className = 'maprij zonder' + (gekozen ? '' : ' huidig');
-    if (!gekozen) r.style.setProperty('--streep', '#8D96A6');
+    if (!gekozen) r.style.setProperty('--streep', KLEUR.grijsIcoon);
     r.innerHTML = '<button class="mapknop" type="button">' + MAP_GEEN() + '</button><button class="nm grijs" type="button">Map?</button><span class="tal"></span>';
     /* Voor de schermlezer eerst wat je ziet (Map?), dan wat het betekent (WCAG 2.5.3). */
     const aria = 'Map?, zonder map, ' + (gekozen ? 'kiezen' : 'gekozen');
@@ -6676,8 +6706,8 @@ const doen = { dicht: new Set(['gedaan']), vertrekt: new Map(), filter: 'alles',
    Nu: kalender met één rij (deze week); Later: kalender met een pijl; Ooit: kalender met een streep (geen periode);
    Herhaal: de herhaalpijlen; Alles: een lijst. */
 const DOEN_KORT = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhaal', alles: 'Alles' };
-const DOEN_KLEUR = { nu: '#C2410C', later: '#0E6E8C', ooit: '#5A6472', herhaal: '#2F7D32', alles: ACCENT };
-const LAAT_KLEUR = '#B42318'; // te laat: tekst en icoon in de regel
+const DOEN_KLEUR = { nu: KLEUR.filterNu, later: KLEUR.filterLater, ooit: KLEUR.grijs, herhaal: KLEUR.filterHerhaal, alles: ACCENT };
+const LAAT_KLEUR = KLEUR.rood; // te laat: tekst en icoon in de regel
 const KWART = ['M12 12V3.5A8.5 8.5 0 0 1 20.5 12z', 'M12 12H20.5A8.5 8.5 0 0 1 12 20.5z', 'M12 12V20.5A8.5 8.5 0 0 1 3.5 12z', 'M12 12H3.5A8.5 8.5 0 0 1 12 3.5z'];
 const KAL = '<rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>';
 const DOEN_PAD = {
@@ -6760,7 +6790,7 @@ function metLijstLabel(knop, x, zonderOok) {
   const w = knop.querySelector('.wanneer');
   if (w) w.replaceWith(regel), regel.appendChild(w);
   const l = document.createElement('span'); l.className = 'lijstlabel' + (naam ? '' : ' zonder');
-  l.innerHTML = naam ? lijstKlein || (lijstKlein = icoon('LIJST_IC', { maat: 16, kleur: '#5A6472' })) : lijstIcoon('#5A6472', true, 16);
+  l.innerHTML = naam ? lijstKlein || (lijstKlein = icoon('LIJST_IC', { maat: 16, kleur: KLEUR.grijs })) : lijstIcoon(KLEUR.grijs, true, 16);
   const t = document.createElement('span'); t.textContent = naam || 'Lijst?'; l.appendChild(t);
   l.setAttribute('aria-label', naam ? 'lijst ' + naam : 'Lijst?, zonder lijst');
   regel.appendChild(l);
@@ -7024,13 +7054,13 @@ function sorteerKnop() {
   const l = (indelingKiesbaar() ? (platLijst ? 'Eén lijst, ' : 'Per lijst, ') : '') + (sorteerDatum ? 'op datum' : 'A–Z');
   if (k.getAttribute('aria-label') === l) return;
   k.setAttribute('aria-label', l);
-  k.innerHTML = icoon(sorteerDatum ? 'SORT_DATUM' : 'SORT_AZ', { kleur: '#FFFFFF' });
+  k.innerHTML = icoon(sorteerDatum ? 'SORT_DATUM' : 'SORT_AZ', { kleur: KLEUR.wit });
 }
 const VINK = icoon('VINK');
 const ACTIE_IC = icoon('ACTIE_IC');
 const NOT_IC = icoon('NOT_IC');
 const VINKVAK = (aan) => '<svg class="vink" width="22" height="22" viewBox="0 0 24 24" fill="' + (aan ? ACCENT : 'none') + '" stroke="' + ACCENT + '" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect>' +
-  (aan ? '<path d="M7 12.5l3.5 3.5L17 9" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>' : '') + '</svg>';
+  (aan ? '<path d="M7 12.5l3.5 3.5L17 9" stroke="' + KLEUR.wit + '" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>' : '') + '</svg>';
 const PLAT_IC = icoon('PLAT_IC');
 function sorteerMenuDicht() {
   const m = $('sorteerMenu');
@@ -7598,7 +7628,7 @@ function tekenDoenFilters(open, vandaag, zoekend, actief, notTal) {
     b.type = 'button'; b.className = 'filter';
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', DOEN_LANG[k] + ', ' + n);
-    const kl = aan ? '#FFFFFF' : DOEN_KLEUR[k];
+    const kl = aan ? KLEUR.wit : DOEN_KLEUR[k];
     if (aan) b.style.background = DOEN_KLEUR[k]; // alleen het gekozen filter een vlak; de iconen hebben de kleur al
     b.style.color = kl;
     b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 20) + '<span class="n">' + n + '</span>';
@@ -8100,11 +8130,11 @@ function tekenLijstVeld() {
   const nm = $('actieLijst').querySelector('.nm');
   nm.textContent = l ? l.naam : 'Lijst?';
   nm.classList.toggle('grijs', !l);
-  $('actieLijst').querySelector('.lijstplek').innerHTML = l ? LIJST_IC : icoon('LIJST_IC', { kleur: '#5A6472' });
+  $('actieLijst').querySelector('.lijstplek').innerHTML = l ? LIJST_IC : icoon('LIJST_IC', { kleur: KLEUR.grijs });
 }
 /* Iconen in de velden notitie en link. */
 const VAK_LINK = icoon('VAK_LINK');
-const VAK_NOTITIE = icoon('NOTITIE_ICOON', { maat: 22, kleur: '#5A6472', dikte: '1.8' }); // zonder vouwlijn, zoals het blaadje
+const VAK_NOTITIE = icoon('NOTITIE_ICOON', { maat: 22, kleur: KLEUR.grijs, dikte: '1.8' }); // zonder vouwlijn, zoals het blaadje
 /* "Welke map?": Geen bovenaan, dan Favorieten (eigen volgorde) en Overige (alfabetisch). Een map zonder kopie
    op dit apparaat: eerst ophalen; zonder verbinding kan dat niet (§4.5). Een andere map: Lijst wordt Geen. */
 function mapVeldKiezen() {
@@ -8179,7 +8209,7 @@ function lijstPaneel(m, kleur, huidig, kies, nieuw, extra) {
   const z = document.createElement('div'); z.className = 'zoek';
   /* dezelfde zoekbalk als onderaan de tabbladen: links het vergrootglas (tijdens typen de pijl terug), 48 px. */
   z.innerHTML = '<div class="invoerbalk"><button class="linksknop terugknop links" id="lzLinks" type="button" aria-label="Zoeken"></button><input id="lzZoek" type="text" placeholder="Lijst" aria-label="Lijst zoeken of toevoegen" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">' +
-    '<button class="plusknop" type="button" aria-label="Lijst toevoegen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>';
+    '<button class="plusknop" type="button" aria-label="Lijst toevoegen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + KLEUR.wit + '" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>';
   k.querySelector('.paneel').appendChild(z);
   const inp = z.querySelector('input');
   linksKnop('lzLinks', 'lzZoek', () => inp.dispatchEvent(new Event('input')));
@@ -8351,7 +8381,7 @@ function segment(doel, opties, nu, kies, kleur) {
   doel.innerHTML = '';
   for (const [waarde, tekst, uit] of opties) {
     /* "Geen keuze" grijs, zoals Ooit: n.v.t. (geen periode) en Nee (niet herhalen); de rest in het accent. */
-    const b = document.createElement('button'), aan = nu === waarde, kl = aan ? '#FFFFFF' : kleur || (tekst === 'n.v.t.' || tekst === 'Nee' ? '#5A6472' : ACCENT), g = SEG[tekst];
+    const b = document.createElement('button'), aan = nu === waarde, kl = aan ? KLEUR.wit : kleur || (tekst === 'n.v.t.' || tekst === 'Nee' ? KLEUR.grijs : ACCENT), g = SEG[tekst];
     b.type = 'button'; b.className = 'segic';
     b.innerHTML = svgIcoon(g.pad(kl), kl, 20) + '<span></span>';
     b.lastChild.textContent = g.kort;
@@ -8367,7 +8397,7 @@ function segment(doel, opties, nu, kies, kleur) {
 /* De herhaalknop in het datumveld: uit grijs, aan wit op blauwgrijs (CSS). */
 const HERHAAL_AAN_IC = icoon('HERHAAL_AAN_IC');
 /* De herhaling die bij een periode past: bij een dag elke week, anders dezelfde periode. */
-const HERHAAL_KLEUR = '#5B6C8F'; // de herhaalknoppen en het woord Herhalen, zie ook de CSS
+const HERHAAL_KLEUR = KLEUR.herhaal; // de herhaalknoppen en het woord Herhalen, zie ook de CSS
 function herhaalBij(soort) { return soort === 'dag' ? 'week' : soort; }
 function tekenWanneer() {
   const vandaag = datumTekst(new Date()), soort = periodeSoort(bewerkStand.datum);
@@ -8398,8 +8428,8 @@ function tekenWanneer() {
     /* Het icoon van de gekozen periode, grijs zoals de iconen in de andere velden. */
     const segNaam = { dag: 'Dag', week: 'Week', maand: 'Maand', kwartaal: 'Kw.', jaar: 'Jaar' }[soort];
     /* Kwartaal: het kwadrant van het gekozen kwartaal (K1 rechtsboven). */
-    const ic = soort === 'kwartaal' ? DOEN_PAD.kwartaal('#5A6472', +bewerkStand.datum.slice(6)) : SEG[segNaam].pad('#5A6472');
-    bl.innerHTML = '<button class="naarnu" type="button" id="wanneerNu">' + svgIcoon(ic, '#5A6472', 22) + '</button><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
+    const ic = soort === 'kwartaal' ? DOEN_PAD.kwartaal(KLEUR.grijs, +bewerkStand.datum.slice(6)) : SEG[segNaam].pad(KLEUR.grijs);
+    bl.innerHTML = '<button class="naarnu" type="button" id="wanneerNu">' + svgIcoon(ic, KLEUR.grijs, 22) + '</button><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
     if (soort !== 'dag' && soort !== 'week') { const sp = bl.querySelector('span:not(.vakic)'); sp.classList.add('pas'); pasTreden(sp, (x) => { metPijl(sp, x); }, wanneerTreden(bewerkStand.datum, vandaag)); }
     if (soort === 'dag' || soort === 'week') {
       /* Verder weg in één keer: de kalender van de telefoon (bij een week: een dag in die week). */
@@ -8714,7 +8744,7 @@ function tekenInstellingen() {
     b.setAttribute('aria-checked', String(doen.standaard === k));
     b.setAttribute('aria-label', DOEN_LANG[k]);
     /* Hetzelfde icoon en dezelfde kleur als het filter in Doen, met de kortste naam. */
-    const aan = doen.standaard === k, kl = aan ? '#FFFFFF' : DOEN_KLEUR[k];
+    const aan = doen.standaard === k, kl = aan ? KLEUR.wit : DOEN_KLEUR[k];
     b.className = 'doenkeuze';
     if (aan) b.style.background = DOEN_KLEUR[k]; b.style.color = kl; // niet gekozen zonder vlak (segment-CSS)
     b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 22) + '<span></span>';
@@ -9420,7 +9450,7 @@ async function opslagVastzetten() {
     }
   } catch (e) { vast = false; }
   $('appOpslag').textContent = vast ? 'ja' : 'nee';
-  $('appOpslag').style.color = vast ? '' : '#A84A0A';
+  $('appOpslag').style.color = vast ? '' : KLEUR.waarschuw;
 }
 
 /* ---------- levenscyclus: verversen, terugkomen, online/offline ----------

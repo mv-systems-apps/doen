@@ -177,6 +177,13 @@ MUTATIES = [
   ('icoon: standaardkleur van de tabel genegeerd', "replaceAll('¤', o.kleur || d.k || ACCENT)", "replaceAll('¤', o.kleur || ACCENT)"),
   ('icoon: dikte genegeerd', "replaceAll('‡', String(o.dikte || d.w))", "replaceAll('‡', String(d.w))"),
   ('icoon: alleen de eerste plaatshouder', "return d.s.replaceAll('§'", "return d.s.replace('§'"),
+  ('kleur: weer een kleurcode in de CSS', '.actierij .wanneer.laat{color:var(--rood)}', '.actierij .wanneer.laat{color:#B42318}'),
+  ('kleur: KLEUR wijkt af van :root', "grijs: '#5A6472'", "grijs: '#5A6473'"),
+  ('kleur: dubbele kleur in het palet', '--druk:#EEF1F5;', '--druk:#EEF2F6;'),
+  ('kleur: kanaal klopt niet met de kleur', '--accent-rgb:51,78,104;', '--accent-rgb:52,78,104;'),
+  ('kleur: onbekende variabele', 'background:var(--kop-grijs)', 'background:var(--kopgrijs)'),
+  ('kleur: vast icoon in de HTML weer met kleurcode', '<svg class="appic kl-kop-licht" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"', '<svg class="appic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9E2EC"'),
+  ('icoon: kleurnamen in de tekening niet ingevuld', ".replace(/\\{(\\w+)\\}/g, (_, n) => KLEUR[n])", ""),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
