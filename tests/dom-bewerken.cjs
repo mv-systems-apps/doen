@@ -108,8 +108,8 @@ module.exports = async () => {
     controle('toevoegen van iets dat er al staat: de regel licht op (K15)', !!rij && rij.classList.contains('oplicht'));
     /* K5 */
     dK.getElementById('tab-doen').click(); await stil(30);
-    wK.eval("actieAfvinken(actieLijst(model).find((a) => a.naam === 'Huur'))"); await stil(30);
-    const huur = wK.eval("JSON.stringify((({ datum, maanddag }) => ({ datum, maanddag }))(actieLijst(model).find((a) => a.naam === 'Huur')))");
+    wK.eval("actieAfvinken(actieLijst(centraalModel).find((a) => a.naam === 'Huur'))"); await stil(30);
+    const huur = wK.eval("JSON.stringify((({ datum, maanddag }) => ({ datum, maanddag }))(actieLijst(centraalModel).find((a) => a.naam === 'Huur')))");
     controle('maandelijks afvinken: datum verschuift, dag 31 onthouden waar de maand korter is (K5)', /"maanddag":(0|31)/.test(huur) && (/"maanddag":31/.test(huur) ? !/-31"/.test(huur) : /-31"/.test(huur)), huur);
   }
   /* 5w. 024: hernoemen naar een naam met # vooraan wordt geweigerd (net als toevoegen). */

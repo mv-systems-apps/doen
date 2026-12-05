@@ -151,7 +151,7 @@ module.exports = async () => {
     const tekstI = odI.bestanden['doen.json'].tekst;
     odI.nieuweIds = true; delete odI.bestanden['doen.json']; odI.zet('doen.json', (() => { const j = JSON.parse(tekstI); j.items.brd01 = { naam: 'Brood' }; return JSON.stringify(j); })());
     wI.__doen.planSync(0); await slaap(1000);
-    controle('nieuwe id: geen melding "weg", nieuwe inhoud binnen (M2 ronde 4)', !wI.document.getElementById('m-weg') && wI.__doen.acties.some((a) => a.naam === 'Brood') && wI.eval('kopie.fileId') === odI.bestanden['doen.json'].id, [!wI.document.getElementById('m-weg'), wI.__doen.acties.some((a) => a.naam === 'Brood'), wI.eval('kopie.fileId'), odI.bestanden['doen.json'].id].join());
+    controle('nieuwe id: geen melding "weg", nieuwe inhoud binnen (M2 ronde 4)', !wI.document.getElementById('m-weg') && wI.__doen.acties.some((a) => a.naam === 'Brood') && wI.eval('centraalKopie.fileId') === odI.bestanden['doen.json'].id, [!wI.document.getElementById('m-weg'), wI.__doen.acties.some((a) => a.naam === 'Brood'), wI.eval('centraalKopie.fileId'), odI.bestanden['doen.json'].id].join());
     const mO = wI.document.getElementById('m-opnieuw');
     controle('nieuwe id: wel een melding "opnieuw aangemaakt" met Backups (M2 data)', !!mO && /opnieuw aangemaakt/.test(mO.textContent) && /Backups/.test(mO.textContent));
     wI.close();
@@ -230,7 +230,7 @@ module.exports = async () => {
   if (deel('5z23 H3 performance: na een eigen tik zonder iets van buiten niet opnieuw inlezen en ')) {
     const odP3 = onedrive('actie;Schilder bellen\n');
     const wP3 = await start(odP3); await slaap(1500);
-    wP3.eval('kopie.scheef = 0'); // klokverschil al gemeten (anders meet de eerste tik het eerst: één keer per apparaat)
+    wP3.eval('centraalKopie.scheef = 0'); // klokverschil al gemeten (anders meet de eerste tik het eerst: één keer per apparaat)
     wP3.eval('window.__bouw = 0; const echtBouw = bouwModel; bouwModel = function () { window.__bouw++; return echtBouw.apply(this, arguments); };');
     wP3.__doen.handelen([{ actie: 'zet', soort: 'item', id: wP3.__doen.acties[0].id, veld: 'notitie', oud: '', nieuw: 'halfvol' }]); await rust(2500);
     const n1 = wP3.eval('window.__bouw');
@@ -426,7 +426,7 @@ module.exports = async () => {
     controle('volgende ronde (direct; anders na de wachttijd): wel binnen (Kaas van de ander)', wN.__doen.acties.some((a) => a.naam === 'Kaas') && !wN.__doen.sync.fout, wN.__doen.sync.fout);
     /* 2. Afvinken; de upload lukt, het antwoord gaat verloren: de volgende ronde past de wachtrij nog eens toe, zonder dubbel. */
     odN.verliesAntwoord = true;
-    wN.eval("(() => { const a = acties.find((x) => x.naam === 'Schilder bellen'); handelen(bouwAfvinken(a, model.items.get(a.id), tijdstipTekst(new Date()), datumTekst(new Date()), 'h7777')); })()");
+    wN.eval("(() => { const a = acties.find((x) => x.naam === 'Schilder bellen'); handelen(bouwAfvinken(a, centraalModel.items.get(a.id), tijdstipTekst(new Date()), datumTekst(new Date()), 'h7777')); })()");
     await rust(2600);
     controle('antwoord kwijt: fout, wachtrij blijft (klaar, Archief, en sinds 4 dec de id van de regel)', !!wN.__doen.sync.fout && wN.__doen.wachtrij.length === 3, wN.__doen.sync.fout + ' ' + wN.__doen.wachtrij.length);
     wN.__doen.planSync(0, true); await rust(2000);

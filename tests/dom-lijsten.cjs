@@ -341,11 +341,11 @@ module.exports = async () => {
     const k = dP.getElementById('keuze');
     controle('leesvenster: punaise, ! en ↓ in de kop (2 dec), uit', !!k.querySelector('.kop .merk-vast') && k.querySelector('.kop .merk-vast').getAttribute('aria-pressed') === 'false' && k.querySelector('.kop .merk-vast').nextElementSibling === k.querySelector('.kop .merk-hoog') && k.querySelector('.kop .merk-hoog').nextElementSibling === k.querySelector('.kop .merk-laag') && k.querySelector('.kop .merk-laag').nextElementSibling.classList.contains('kruis') && k.querySelector('.kop .merk-hoog').getAttribute('aria-label') === 'Belangrijk');
     k.querySelector('.merk-laag').click(); await stil(30); k.querySelector('.merk-hoog').click(); await stil(30);
-    controle('leesvenster: ↓ dan !: ! aan, ↓ weer uit (sluiten elkaar uit)', k.querySelector('.merk-hoog').getAttribute('aria-pressed') === 'true' && k.querySelector('.merk-laag').getAttribute('aria-pressed') === 'false' && wP.eval("model.items.get(" + JSON.stringify(id('Kerstkaarten')) + ").prio") === 'hoog');
+    controle('leesvenster: ↓ dan !: ! aan, ↓ weer uit (sluiten elkaar uit)', k.querySelector('.merk-hoog').getAttribute('aria-pressed') === 'true' && k.querySelector('.merk-laag').getAttribute('aria-pressed') === 'false' && wP.eval("centraalModel.items.get(" + JSON.stringify(id('Kerstkaarten')) + ").prio") === 'hoog');
     k.querySelector('.merk-hoog').click(); await stil(30);
     k.querySelector('.merk-vast').focus(); k.querySelector('.merk-vast').click(); await stil(30);
     controle('punaise: de focus blijft op de knop (review)', dP.activeElement === k.querySelector('.merk-vast'));
-    controle('punaise: meteen vastgezet (zonder Opslaan), knop aan, in het bestand gaat het mee', k.querySelector('.merk-vast').getAttribute('aria-pressed') === 'true' && wP.eval("model.items.get(" + JSON.stringify(id('Kerstkaarten')) + ").vast") === '1');
+    controle('punaise: meteen vastgezet (zonder Opslaan), knop aan, in het bestand gaat het mee', k.querySelector('.merk-vast').getAttribute('aria-pressed') === 'true' && wP.eval("centraalModel.items.get(" + JSON.stringify(id('Kerstkaarten')) + ").vast") === '1');
     k.querySelector('.kruis').click(); await stil(20);
     controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder; de punaise in de kop en (1 dec, avond) ook rechts in de regel; de schermlezer hoort "vastgezet"', koppen() === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1
       && !!dP.querySelector('[data-blok="vast"] .kopnaam.pinkop svg') && !!dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg') && /vastgezet/.test(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .vh').textContent), koppen() + ' ' + namen());
@@ -357,12 +357,12 @@ module.exports = async () => {
     Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 1024 });
     wP.__doen.actieOpenen(id('APK')); await stil(30);
     const kop = dP.querySelector('#actieScherm .wdkop');
-        const prio = () => wP.eval("model.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
+        const prio = () => wP.eval("centraalModel.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
     controle('bewerkscherm (4 dec): punaise, ! en ↓ in de kop (geen Nieuw); links van het kruisje de leesknop (oog)', kop.querySelectorAll('.merkknop').length === 3 && !kop.querySelector('.merk-nieuw') && dP.getElementById('actieLees').nextElementSibling.id === 'actieDicht' && dP.getElementById('actieLees').getAttribute('aria-label') === 'Lezen');
     const an = dP.getElementById('actieNaam'); an.value = 'APK keuring'; an.dispatchEvent(new wP.Event('input'));
     Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 200 }); // smal: punaise en prioriteit in het leesvenster
     dP.getElementById('actieLees').click(); await stil(40);
-    controle('leesknop met een wijziging (4 dec): geen vraag, niets opgeslagen, het leesvenster over het bewerkscherm', !dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && dP.querySelector('#keuze .leesnaam').textContent === 'APK keuring' && wP.eval("model.items.get(" + JSON.stringify(id('APK')) + ").naam") === 'APK');
+    controle('leesknop met een wijziging (4 dec): geen vraag, niets opgeslagen, het leesvenster over het bewerkscherm', !dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && dP.querySelector('#keuze .leesnaam').textContent === 'APK keuring' && wP.eval("centraalModel.items.get(" + JSON.stringify(id('APK')) + ").naam") === 'APK');
     dP.querySelector('#keuze .merk-hoog').click(); await stil(30);
     controle('belangrijk via het leesvenster: meteen', prio() === 'hoog' && dP.querySelector('#keuze .merk-hoog svg path').getAttribute('fill') === '#C62828');
     dP.querySelector('#keuze .kruis').click(); await stil(30);
@@ -387,7 +387,7 @@ module.exports = async () => {
     controle('in het bestand: prio=hoog (gedeeld), vast weg', /^actie;APK;.*prio=hoog/m.test(R(odP.bestanden['doen.json'].tekst)) && !/vast=1/.test(R(odP.bestanden['doen.json'].tekst)), R(odP.bestanden['doen.json'].tekst));
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'prio', 'hoog')"); await stil(30);
     wP.__doen.actieAfvinken(wP.__doen.acties.find((a) => a.naam === 'Zomaar')); await slaap(1800);
-    controle('afvinken (niet herhalend): punaise en prioriteit eraf (29 nov)', wP.eval("[model.items.get(" + JSON.stringify(id('Zomaar')) + ").vast, model.items.get(" + JSON.stringify(id('Zomaar')) + ").prio, !!model.items.get(" + JSON.stringify(id('Zomaar')) + ").klaar].join()") === ',,true', wP.eval("JSON.stringify(model.items.get(" + JSON.stringify(id('Zomaar')) + "))"));
+    controle('afvinken (niet herhalend): punaise en prioriteit eraf (29 nov)', wP.eval("[centraalModel.items.get(" + JSON.stringify(id('Zomaar')) + ").vast, centraalModel.items.get(" + JSON.stringify(id('Zomaar')) + ").prio, !!centraalModel.items.get(" + JSON.stringify(id('Zomaar')) + ").klaar].join()") === ',,true', wP.eval("JSON.stringify(centraalModel.items.get(" + JSON.stringify(id('Zomaar')) + "))"));
     wP.close();
   }
 

@@ -23,10 +23,10 @@ DATA = """(N) => { gekoppeld = true; const v = datumTekst(new Date()); const hs 
 MEET = """async () => {
   const uit = {}; const m = (naam, f) => { const t0 = performance.now(); f(); const d = performance.now() - t0; uit[naam] = Math.round(d); };
   const lay = () => document.body.offsetHeight;
-  { const t = schrijfBestand(model); uit['rondgang gelijk'] = t === schrijfBestand(leesBestand(t).model) && !synchroniseer(t, [], new Date(), null).gewijzigd; }
-  m('synchroniseer zonder wachtrij', () => synchroniseer(schrijfBestand(model), [], new Date(), null));
-  m('bestand schrijven', () => schrijfBestand(model)); uit['bestand KB'] = Math.round(schrijfBestand(model).length / 1024);
-  m('lezen + model', () => { const r = leesBestand(schrijfBestand(model)); });
+  { const t = schrijfBestand(window.__doen.model); uit['rondgang gelijk'] = t === schrijfBestand(leesBestand(t).model) && !synchroniseer(t, [], new Date(), null).gewijzigd; }
+  m('synchroniseer zonder wachtrij', () => synchroniseer(schrijfBestand(window.__doen.model), [], new Date(), null));
+  m('bestand schrijven', () => schrijfBestand(window.__doen.model)); uit['bestand KB'] = Math.round(schrijfBestand(window.__doen.model).length / 1024);
+  m('lezen + model', () => { const r = leesBestand(schrijfBestand(window.__doen.model)); });
   toonScherm('doen');
   for (const f of ['alles', 'nu', 'later', 'ooit', 'herhaal']) m('Doen filter ' + f, () => { doen.filter = f; tekenDoen(); lay(); });
   doen.filter = 'alles';
@@ -36,9 +36,9 @@ MEET = """async () => {
   vak.focus(); m('zoeken "b"', () => typ('b')); m('zoeken "be"', () => typ('be')); m('zoeken "bel"', () => typ('bel')); m('zoeken "#tag1"', () => typ('#tag1')); typ(''); vak.blur();
   m('één actie afvinken (handelen)', () => { actieAfvinken(acties.find((a) => a.open && !a.herhaal)); lay(); });
   m('  afgeleid()', () => afgeleid());
-  m('  actieLijst', () => actieLijst(model));
+  m('  actieLijst', () => actieLijst(window.__doen.model));
   m('  tekenAlles()', () => { tekenAlles(); lay(); });
-  m('  pasAllesToe 1 handeling', () => pasAllesToe(model, [{ actie: 'zet', soort: 'item', id: acties[5].id, veld: 'notitie', oud: acties[5].notitie || '', nieuw: 'x', t: tijdstipTekst(new Date()) }]));
+  m('  pasAllesToe 1 handeling', () => pasAllesToe(window.__doen.model, [{ actie: 'zet', soort: 'item', id: acties[5].id, veld: 'notitie', oud: acties[5].notitie || '', nieuw: 'x', t: tijdstipTekst(new Date()) }]));
   m('  bewaar-voorbereiding: JSON wachtrij', () => JSON.stringify(wachtrij));
   m('tab Instellingen', () => { toonScherm('instellingen'); lay(); });
   m('tab Doen', () => { toonScherm('doen'); lay(); });

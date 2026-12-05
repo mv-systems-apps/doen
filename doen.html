@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eXwWjldsQYHqryPqZ36Xm1huPO/RbTdjfPDyoWS5IgE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lmXSMSKtk6FmUBqPsx3PTwEMQOgAtvTWVtkzNeoyeVo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -818,7 +818,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0B5</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0B6</div>
   </section>
 </main>
 
@@ -3087,7 +3087,7 @@ async function afmelden() {
   for (const k of ALLE_SLEUTELS) if (!eigen(KEUZES, k)) await kvDel(k);
   for (const k of await kvSleutels('kopie_')) await kvDel(k);
   await keuzesWissen(false);
-  kopie = null; kopieen.clear(); wachtrij = []; sync.omzetten = null;
+  centraalKopie = null; kopieen.clear(); wachtrij = []; sync.omzetten = null;
   bouwModel(); tekenAlles();
   meldingWeg(M.aanmelden);
   await toonStatus();
@@ -3355,10 +3355,10 @@ const SYNC_PAUZE = 1500;
 const VERVERS_GEWOON = 3 * 60 * 1000;
 const TERUG_RUST = 30 * 1000; // terug in de app binnen deze tijd na een geslaagde ronde: geen nieuwe
 
-let kopie = null;          // kopie van doen.json: { formaat, tekst, eTag, fileId, tijd, serverDag, scheef }
+let centraalKopie = null;          // kopie van doen.json: { formaat, tekst, eTag, fileId, tijd, serverDag, scheef }
 const kopieen = new Map(); // b → kopie van een mapbestand (los opgeslagen als kopie_<b>)
 let wachtrij = [];         // handelingen, oudste eerst, voor alle bestanden (b)
-let model = null;          // doen.json: kopie + wachtrij, voor de weergave
+let centraalModel = null;          // doen.json: kopie + wachtrij, voor de weergave
 const modellen = new Map(); // b → model van een mapbestand
 let gekozen = '';          // de gekozen map; een ronde behandelt die altijd
 let acties = [];           // actieLijst van de gekozen map (en Zonder map), één keer per wijziging; elk met b
@@ -3390,23 +3390,23 @@ const sync = {
 /* Een nieuwe id, uniek over alle bestanden die deze telefoon kent (een item kan later verhuizen). */
 function nieuweId() {
   for (;;) {
-    const id = maakId(model, (n) => crypto.getRandomValues(new Uint8Array(n)));
+    const id = maakId(centraalModel, (n) => crypto.getRandomValues(new Uint8Array(n)));
     /* Ook in mappen die nog tekst zijn: komt de id daar voor, dan een andere. */
     const zoek = JSON.stringify(id);
     if (!Array.from(modellen.values()).some((m) => bestaatId(m, id)) && !Array.from(kopieen).some(([b, k]) => !modellen.has(b) && k.tekst.indexOf(zoek) !== -1)) return id;
   }
 }
 /* Kopie en model per bestand (b: '' = doen.json). */
-function kopieVan(b) { return b ? kopieen.get(b) || null : kopie; }
+function kopieVan(b) { return b ? kopieen.get(b) || null : centraalKopie; }
 function kopieSleutel(b) { return b ? 'kopie_' + b : 'kopie'; }
-function zetKopie(b, k) { if (!b) kopie = k; else if (k) kopieen.set(b, k); else kopieen.delete(b); }
+function zetKopie(b, k) { if (!b) centraalKopie = k; else if (k) kopieen.set(b, k); else kopieen.delete(b); }
 function bewaarKopie(b) { const k = kopieVan(b); return k ? bewaar(kopieSleutel(b), k) : kvDel(kopieSleutel(b)); }
 /* Een mapmodel pas inlezen als het nodig is (ontwerp §7): de kopie blijft tekst tot iemand de map
    vraagt; daarna bewaard (mapModelGeheugen) tot hij verandert of na zoeken met / wordt losgelaten. */
 const mapDoel = { wacht: new Set(), weg: new Set() }; // doelen in de wachtrij en mappen die hier verwijderd worden (bouwModel)
-function mapNodig(b) { return !!model && !mapDoel.weg.has(b) && (kopieen.has(b) || mapDoel.wacht.has(b)); }
+function mapNodig(b) { return !!centraalModel && !mapDoel.weg.has(b) && (kopieen.has(b) || mapDoel.wacht.has(b)); }
 function modelVan(b) {
-  if (!b) return model;
+  if (!b) return centraalModel;
   let m = modellen.get(b);
   if (m || !mapNodig(b)) return m || null;
   m = bouwMapModel(b);
@@ -3442,7 +3442,7 @@ function modellenLoslaten() {
 /* Het model van wat in beeld is: de gekozen map, of doen.json zonder gekozen map. Nog geen kopie van de
    gekozen map (laden): een leeg model. */
 const LEEG_MODEL = leegModel();
-function huidigModel() { return gekozen ? modelVan(gekozen) || LEEG_MODEL : model; }
+function huidigModel() { return gekozen ? modelVan(gekozen) || LEEG_MODEL : centraalModel; }
 /* Een item uit acties of notities, het record in zijn eigen bestand, en handelingen met dat bestand als doel. */
 function zoekItem(id) { return acties.find((x) => x.id === id) || notities.find((x) => x.id === id) || (bewerkStand.b !== undefined && bewerkStand.b !== gekozen ? vreemdItem(bewerkStand.b, id) : null); }
 /* Een item uit een andere map dan de gekozen (bewerken vanuit het mapscherm, de gekozen map blijft): zoals in
@@ -3486,7 +3486,7 @@ const getekend = { sleutel: '', eTag: null, eTags: new Map() };
 function getekendeETag(b) { return b ? (getekend.eTags.has(b) ? getekend.eTags.get(b) : null) : getekend.eTag; }
 function momentSleutel(nu) { return datumTekst(nu); }
 function dagNagaan() {
-  if (!model || !kopie || sync.bezig) return;
+  if (!centraalModel || !centraalKopie || sync.bezig) return;
   if (momentSleutel(new Date()) === getekend.sleutel) return;
   bouwModel(); tekenAlles();
 }
@@ -3494,27 +3494,27 @@ function dagNagaan() {
 /* Welke kapotte regels (1.3) al gemeld en weggeklikt zijn: dan niet opnieuw, tot er iets verandert. */
 let kapotGesloten = '';
 function bouwModel() {
-  const gelezen = leesBestand(kopie ? kopie.tekst : '');
-  model = gelezen.ok ? gelezen.model : leegModel();
+  const gelezen = leesBestand(centraalKopie ? centraalKopie.tekst : '');
+  centraalModel = gelezen.ok ? gelezen.model : leegModel();
   /* Een kopie op deze telefoon die niet te lezen is: zeggen, niet stil een lege lijst. */
-  if (kopie && !gelezen.ok) kopie = Object.assign({}, kopie, { eTag: '' }); // de volgende sync haalt hem dan opnieuw op
+  if (centraalKopie && !gelezen.ok) centraalKopie = Object.assign({}, centraalKopie, { eTag: '' }); // de volgende sync haalt hem dan opnieuw op
   /* Nieuwer formaat: opnieuw ophalen helpt dan niet, de app moet bijgewerkt. */
-  if (kopie && !gelezen.ok && !$(M.kopie)) melding(M.kopie, ['De kopie op dit apparaat ' + (LEESREDEN[gelezen.reden] || 'is niet te lezen.') + (gelezen.reden === 'nieuwer-formaat' ? ' Werk de app bij.' : ' Hij wordt opnieuw opgehaald zodra er verbinding is.')]);
+  if (centraalKopie && !gelezen.ok && !$(M.kopie)) melding(M.kopie, ['De kopie op dit apparaat ' + (LEESREDEN[gelezen.reden] || 'is niet te lezen.') + (gelezen.reden === 'nieuwer-formaat' ? ' Werk de app bij.' : ' Hij wordt opnieuw opgehaald zodra er verbinding is.')]);
   else if (gelezen.ok) meldingWeg(M.kopie);
   /* Review 1.3: een record dat niet klopt, is overgeslagen; zeggen (één keer zolang het zo is). */
-  const kapotSleutel = gelezen.ok ? model.kapot.map((x) => x.deel + '/' + x.id).sort().join() : '';
-  if (gelezen.ok && model.kapot.length && !$(M.kapot) && kapotSleutel !== kapotGesloten)
-    melding(M.kapot, [telTekst(model.kapot.length, 'regel', 'regels') + ' in ', { vet: BESTAND }, ' ' + (model.kapot.length === 1 ? 'klopt' : 'kloppen') +
-      ' niet en ' + (model.kapot.length === 1 ? 'wordt' : 'worden') + ' overgeslagen (blijft wel in het bestand). Details in het logboek.'],
+  const kapotSleutel = gelezen.ok ? centraalModel.kapot.map((x) => x.deel + '/' + x.id).sort().join() : '';
+  if (gelezen.ok && centraalModel.kapot.length && !$(M.kapot) && kapotSleutel !== kapotGesloten)
+    melding(M.kapot, [telTekst(centraalModel.kapot.length, 'regel', 'regels') + ' in ', { vet: BESTAND }, ' ' + (centraalModel.kapot.length === 1 ? 'klopt' : 'kloppen') +
+      ' niet en ' + (centraalModel.kapot.length === 1 ? 'wordt' : 'worden') + ' overgeslagen (blijft wel in het bestand). Details in het logboek.'],
       [{ tekst: 'Sluiten', tweede: true, actie: () => { kapotGesloten = kapotSleutel; meldingWeg(M.kapot); } }]);
-  else if (gelezen.ok && !model.kapot.length) { meldingWeg(M.kapot); kapotGesloten = ''; }
-  model.nu = tijdstipTekst(new Date());
-  const klokGoed = gelezen.ok && !klokIsVerdacht(klokInfo(null, ''), model, new Date());
-  const { alias } = pasAllesToe(model, wachtrij.filter((h) => !doelVan(h)));
+  else if (gelezen.ok && !centraalModel.kapot.length) { meldingWeg(M.kapot); kapotGesloten = ''; }
+  centraalModel.nu = tijdstipTekst(new Date());
+  const klokGoed = gelezen.ok && !klokIsVerdacht(klokInfo(null, ''), centraalModel, new Date());
+  const { alias } = pasAllesToe(centraalModel, wachtrij.filter((h) => !doelVan(h)));
   if (alias.size) vervangLokaal(alias);
   /* Opruimen en Archief beperken ook op de telefoon, net als de sync (zelfde regels en
      klokcontrole): korter bewaren is zo meteen te zien, ook offline. */
-  if (klokGoed) { opruimen(model, new Date()); archiefBeperken(model); }
+  if (klokGoed) { opruimen(centraalModel, new Date()); archiefBeperken(centraalModel); }
   mapRegelsBij();
   /* De mapbestanden: elk met een kopie, plus elk bestand waarvoor nog iets in de wachtrij staat. */
   modellen.clear(); getekend.eTags.clear();
@@ -3526,28 +3526,28 @@ function bouwModel() {
   afgeleid();
   dubbelNagaan();
   getekend.sleutel = momentSleutel(new Date());
-  getekend.eTag = kopie ? kopie.eTag : null;
+  getekend.eTag = centraalKopie ? centraalKopie.eTag : null;
 }
 /* Dezelfde id in twee bestanden (verplaatsen bleef ergens steken): de oudste weg, met een regel in het logboek. Over de
    ingelezen mappen; bij elke map die erbij komt opnieuw. Alleen mappen die in de lijst staan: een elders verwijderde map
    met wachtende wijzigingen (Terugzetten met mijn wijzigingen) niet leeghalen omdat zijn items intussen in Map? staan. */
 function dubbelNagaan() {
-  if (!model || dubbelNagaan.bezig) return;
+  if (!centraalModel || dubbelNagaan.bezig) return;
   dubbelNagaan.bezig = true;
   try {
     /* Welke ids in meer dan één bestand staan: ingelezen mappen via hun model, de rest via de ids uit de kopie (alleen
        JSON.parse, bewaard zolang de kopie gelijk is). Alleen de betrokken mappen worden ingelezen. */
     const waar = new Map(), bij = (id, b) => { const l = waar.get(id); if (l) l.push(b); else waar.set(id, [b]); };
-    for (const id of model.items.keys()) bij(id, '');
+    for (const id of centraalModel.items.keys()) bij(id, '');
     for (const b of mapDoelen()) {
-      if (!model.mappen.has(b)) continue;
+      if (!centraalModel.mappen.has(b)) continue;
       const m = modellen.get(b);
       for (const id of (m ? m.items.keys() : kopieIds(b))) bij(id, b);
     }
     const betrokken = new Set();
     for (const l of waar.values()) if (l.length > 1) for (const b of l) if (b) betrokken.add(b);
     if (!betrokken.size) return;
-    const dubbel = dubbeleIds([['', model]].concat(Array.from(betrokken).map((b) => [b, modelVan(b)]).filter(([, m]) => !!m)));
+    const dubbel = dubbeleIds([['', centraalModel]].concat(Array.from(betrokken).map((b) => [b, modelVan(b)]).filter(([, m]) => !!m)));
     if (dubbel.length) setTimeout(() => dubbelRechtzetten(dubbel), 0);
   } finally { dubbelNagaan.bezig = false; }
 }
@@ -3577,11 +3577,11 @@ const mapModelGeheugen = new Map();
 function bouwMapModel(b) {
   const k = kopieen.get(b);
   const hs = wachtrij.filter((h) => doelVan(h) === b);
-  const sleutel = hs.map((h) => h.hid).join() + '|' + datumTekst(new Date()) + '|' + JSON.stringify(model ? model.instellingen : null);
+  const sleutel = hs.map((h) => h.hid).join() + '|' + datumTekst(new Date()) + '|' + JSON.stringify(centraalModel ? centraalModel.instellingen : null);
   const g = mapModelGeheugen.get(b);
   /* Dezelfde kopie: hetzelfde object, of (na een ronde of opnieuw lezen) een nieuw object met dezelfde versie en tekst. */
   const zelfde = g && (g.k === k || (!!g.k && !!k && g.k.eTag === k.eTag && g.k.formaat === k.formaat && g.k.tekst === k.tekst));
-  if (zelfde && g.sleutel === sleutel) { g.k = k; getekend.eTags.set(b, k ? k.eTag : null); if (model) g.m.centraal = model.instellingen; return g.m; }
+  if (zelfde && g.sleutel === sleutel) { g.k = k; getekend.eTags.set(b, k ? k.eTag : null); if (centraalModel) g.m.centraal = centraalModel.instellingen; return g.m; }
   const m = bouwMapModelNieuw(b, k, hs);
   mapModelGeheugen.set(b, { k: kopieen.get(b), sleutel, m });
   return m;
@@ -3591,7 +3591,7 @@ function bouwMapModelNieuw(b, k, hs) {
   if (k && !gelezen.ok) kopieen.set(b, Object.assign({}, k, { eTag: '' })); // de volgende ronde haalt hem opnieuw op
   const m = gelezen.ok ? gelezen.model : leegModel();
   m.nu = tijdstipTekst(new Date());
-  if (model) m.centraal = model.instellingen; // bewaartijden uit doen.json
+  if (centraalModel) m.centraal = centraalModel.instellingen; // bewaartijden uit doen.json
   const { alias } = pasAllesToe(m, hs);
   if (alias.size) vervangLokaal(alias);
   if (gelezen.ok && !klokIsVerdacht(klokInfo(null, b), m, new Date())) { opruimen(m, new Date()); archiefBeperken(m); }
@@ -3619,7 +3619,7 @@ async function bewaar(sleutelKv, waarde) {
 function bewaarOpnieuw() {
   for (const k of Array.from(nietBewaard)) {
     if (k === 'wachtrij') bewaar('wachtrij', wachtrij);
-    else if (k === 'kopie') bewaar('kopie', kopie);
+    else if (k === 'kopie') bewaar('kopie', centraalKopie);
     else if (k.indexOf('kopie_') === 0) bewaarKopie(k.slice(6));
     else if (eigen(KEUZES, k)) keuzeBewaren(k);
   }
@@ -3913,7 +3913,7 @@ async function bestandMaken(appMap, b) {
   }
   /* Een nieuw mapbestand zegt zelf bij welke map het hoort (vangnet als doen.json weg is). */
   const start = leegModel();
-  if (b) { const c = model && model.mappen.get(b); start.map = { id: b, naam: c ? c.naam : b }; }
+  if (b) { const c = centraalModel && centraalModel.mappen.get(b); start.map = { id: b, naam: c ? c.naam : b }; }
   /* Een nieuwe doen.json (na Leeg beginnen, of hij was weg): de mappen die dit apparaat kent, blijven in de lijst; hun bestanden staan nog in OneDrive. */
   else for (const [id, r] of mappenVangnet()) start.mappen.set(id, r);
   const res = await OPSLAG.maken(appMap, bestandsnaam(b), schrijfBestand(start));
@@ -3981,8 +3981,8 @@ function leegBeginnenVraag() {
       meldingWeg(M.leeg);
       if (sync.bezig) { sluitMelding(M.leeg, 'Synchroniseren is nog bezig; probeer het zo opnieuw.'); return; } // na 10 s
       /* Alleen Map? (doen.json); de mappen en hun wachtende wijzigingen blijven. */
-      mappenOnthouden = model ? new Map(model.mappen) : null;
-      kopie = null; uitWachtrij((h) => !doelVan(h));
+      mappenOnthouden = centraalModel ? new Map(centraalModel.mappen) : null;
+      centraalKopie = null; uitWachtrij((h) => !doelVan(h));
       await kvDel('kopie'); await bewaar('wachtrij', wachtrij);
       bouwModel(); tekenAlles();
       meldingWeg(M.weg); planSync(0);
@@ -4005,7 +4005,7 @@ function rondeKlaar(ronde, verstuurdeHandelingen, verstuurd) {
        dat regelt bestandWegDoen zelf. */
     if (bron === null) continue;
     const r = ronde.resultaten.find((x) => x.h === h || x.h.hid === h.hid);
-    const naamMap = (b) => (b ? ((model && model.mappen.get(b)) || mapRegels.get(b) || {}).naam || 'een map' : 'Map?');
+    const naamMap = (b) => (b ? ((centraalModel && centraalModel.mappen.get(b)) || mapRegels.get(b) || {}).naam || 'een map' : 'Map?');
     const naam = (h.record && h.record.naam) || 'Een item';
     if (r) r.verplaatsGemeld = true;
     sluitMelding(mid(M.verplaats, h.id), r && r.reden === 'naam-bezet'
@@ -4118,7 +4118,7 @@ async function syncRonde() {
       const b = bestanden[i];
       const r = await rondeBestand(appMap, b, verstuurd, i >= gewoon);
       /* doen.json net opgehaald: welke mappen hij kent (voor de mapbestanden in dezelfde ronde). */
-      if (b === '' && !r.fout && kopie) { const g = leesBestand(kopie.tekst); if (g.ok) sync.centraal = new Set(g.model.mappen.keys()); }
+      if (b === '' && !r.fout && centraalKopie) { const g = leesBestand(centraalKopie.tekst); if (g.ok) sync.centraal = new Set(g.model.mappen.keys()); }
       /* Nog om te zetten: alle mappen erachter (for...of loopt ook over wat er tijdens de lus bij komt). */
       if (b === '' && sync.omzetten && sync.centraal) for (const x of sync.centraal) if (bestanden.indexOf(x) === -1) bestanden.push(x);
       if (r.geenToegang) return;
@@ -4136,8 +4136,8 @@ async function syncRonde() {
     }
     /* Was elk bestand gelijk aan de eigen kopie (niets van een ander apparaat) en veranderde alleen de eigen wachtrij,
        dan klopt wat dit scherm toont al: niet opnieuw inlezen en tekenen. */
-    if (veranderd.size && !(model && !wachtrij.length && alleZelfde)) { bouwModel(); tekenAlles(); }
-    else for (const b of veranderd) { if (b) getekend.eTags.set(b, kopieVan(b) && kopieVan(b).eTag); else if (kopie) getekend.eTag = kopie.eTag; }
+    if (veranderd.size && !(centraalModel && !wachtrij.length && alleZelfde)) { bouwModel(); tekenAlles(); }
+    else for (const b of veranderd) { if (b) getekend.eTags.set(b, kopieVan(b) && kopieVan(b).eTag); else if (centraalKopie) getekend.eTag = centraalKopie.eTag; }
   } catch (e) {
     sync.fout = e.message;
     sync.mislukt++; sync.mislukOp = Date.now();
@@ -4181,7 +4181,7 @@ async function bestandWegDoen(appMap, b, verstuurd) {
       mapNietWegMelden(b, (g.ok && g.model.map && g.model.map.naam) || bestandsnaam(b), true);
       return { veranderd: true, zelfde: false };
     }
-    const kc = kopieVan(''), c = kc && leesBestand(kc.tekst), cm = c && c.ok ? c.model : model;
+    const kc = kopieVan(''), c = kc && leesBestand(kc.tekst), cm = c && c.ok ? c.model : centraalModel;
     const elders = (id) => cm.items.has(id) || mappenMet(id).some((x) => x !== b);
     const missen = Array.from(g.model.items.values()).filter((r) => !isGedaan(r) && !elders(r.id));
     if (missen.length) {
@@ -4225,11 +4225,11 @@ function mapHierWeg(b, verstuurd) {
    versturen, maar vragen (§4.6). */
 /* De laatst bekende regel van elke map (voor Terugzetten met mijn wijzigingen na elders verwijderen). */
 const mapRegels = new Map();
-function mapRegelsBij() { if (model) for (const [id, r] of model.mappen) mapRegels.set(id, recordNaarJson('map', r)); }
+function mapRegelsBij() { if (centraalModel) for (const [id, r] of centraalModel.mappen) mapRegels.set(id, recordNaarJson('map', r)); }
 function mapEldersWeg(b, wachtend) {
   const m = modelVan(b), naam = (m && m.map && m.map.naam) || 'Een map';
   /* De regel zoals hij was (kleur, favoriet, notitie, link): het model is nog dat van vóór deze ronde. */
-  const regel = model && model.mappen.get(b) ? recordNaarJson('map', model.mappen.get(b)) : mapRegels.get(b) || null;
+  const regel = centraalModel && centraalModel.mappen.get(b) ? recordNaarJson('map', centraalModel.mappen.get(b)) : mapRegels.get(b) || null;
   if (!wachtend.length) {
     const was = gekozen === b;
     mapHierWeg(b, null);
@@ -4257,7 +4257,7 @@ async function mapTerugzetten(b, naam, regel) {
   /* Een item waarvoor op dit apparaat nog een verplaatsing wacht (vertrek uit deze map), blijft in Map? staan: de
      verplaatsing haalt het straks uit de map, en anders was het nergens meer. */
   const vertrekt = new Set(wachtrij.filter((h) => h.actie === 'vertrek' && doelVan(h) === b).map((h) => h.id));
-  const ids = g && g.ok ? Array.from(g.model.items.keys()).filter((id) => model && model.items.has(id) && !vertrekt.has(id)) : [];
+  const ids = g && g.ok ? Array.from(g.model.items.keys()).filter((id) => centraalModel && centraalModel.items.has(id) && !vertrekt.has(id)) : [];
   /* Naam intussen bezet (een nieuwe map met dezelfde naam): de kern zet hem terug als "Huis 2"; de ronde meldt dat. */
   handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record: Object.assign({ naam }, regel || {}) }].concat(ids.map((id) => ({ actie: 'weg', soort: 'item', b: '', id }))));
 }
@@ -4284,7 +4284,7 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     return i === -1 ? l : l.slice(0, i);
   };
   /* Onbekend: niet hier, niet in het model en niet in het net opgehaalde doen.json (dat telt ook bij de eerste ronde). */
-  if (b && !kopieVan(b) && !(model && model.mappen.has(b)) && !(sync.centraal && sync.centraal.has(b))) {
+  if (b && !kopieVan(b) && !(centraalModel && centraalModel.mappen.has(b)) && !(sync.centraal && sync.centraal.has(b))) {
     const weg = voorDit();
     if (weg.length) onbekendeMapVervallen(b, weg);
     return { veranderd: false, zelfde: true };
@@ -4294,7 +4294,7 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
   /* Op een ander apparaat verwijderd (doen.json kent hem niet meer), terwijl hier nog een kopie staat (§4.6). */
   /* Ook een map die deze telefoon zelf nog aanmaakt (of terugzet) en die nog in de wachtrij staat, bijvoorbeeld
      achter een map verwijderen met Ongedaan maken: die is niet elders verwijderd. */
-  const kent = (sync.centraal ? sync.centraal.has(b) : !!(model && model.mappen.has(b)))
+  const kent = (sync.centraal ? sync.centraal.has(b) : !!(centraalModel && centraalModel.mappen.has(b)))
     || wachtrij.some((h) => h.soort === 'map' && h.id === b && (h.actie === 'nieuw' || h.actie === 'terug'));
   if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return mapEldersWeg(b, voorDit());
   /* Opnieuw proberen: alleen "intussen gewijzigd" telt voor het maximum van 4; opnieuw aanmaken en de twee
@@ -4339,8 +4339,8 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     /* Offline teruggezet (vervang vooraan, stap 12): ook als het bestand in OneDrive onleesbaar is, met de backup
        als basis (die vervangt toch alles). */
     const vervangt = inBehandeling.find((h) => h.actie === 'vervang');
-    let ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && model ? model.instellingen : undefined, apparaat);
-    if (!ronde.ok && vervangt) ronde = synchroniseer(vervangt.tekst, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && model ? model.instellingen : undefined, apparaat);
+    let ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && centraalModel ? centraalModel.instellingen : undefined, apparaat);
+    if (!ronde.ok && vervangt) ronde = synchroniseer(vervangt.tekst, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && centraalModel ? centraalModel.instellingen : undefined, apparaat);
     /* Het bestand was precies de eigen kopie (niet opnieuw gedownload) en er veranderde niets anders dan de eigen wachtrij. */
     const zelfde = !opgehaald.bytes && getekendeETag(b) === opgehaald.item.eTag && !!ronde.ok && !ronde.meerDanWachtrij;
     const onl = onleesbaarVan(b);
@@ -4422,7 +4422,7 @@ function naamVan(h) {
   if (h.record && h.record.naam) return h.record.naam;
   /* Ook in de mappen zoeken (de naam van een item in een map). */
   let r = null;
-  for (const m of [modelVan(doelVan(h)), model].concat(Array.from(modellen.values()))) { const verz = m && verzameling(m, h.soort); r = verz && verz.get(h.id); if (r) break; }
+  for (const m of [modelVan(doelVan(h)), centraalModel].concat(Array.from(modellen.values()))) { const verz = m && verzameling(m, h.soort); r = verz && verz.get(h.id); if (r) break; }
   if (h.wat) return h.wat;
   if (r) return r.naam;
   if (h.veld === 'naam' && h.oud) return h.oud;
@@ -4458,13 +4458,13 @@ function zwerversAfhandelen() {
     const naar = [''].concat(mappenMet(z.h.id)).find((x) => { const m = modelVan(x); return x !== z.van && !!m && m.items.has(z.h.id); });
     if (naar !== undefined) {
       wachtrij.push(Object.assign({}, z.h, { b: naar, hid: willekeurig(6) })); door = true;
-      const c = naar && model && model.mappen.get(naar);
+      const c = naar && centraalModel && centraalModel.mappen.get(naar);
       sluitMelding(mid(M.door, z.h.id), [{ vet: z.naam }, ' staat nu in ' + (naar ? (c ? c.naam : 'een andere map') : 'Map?') + '; je wijziging is daar doorgevoerd.']);
-    } else if (!z.gezocht && navigator.onLine && model && model.mappen.size) { z.gezocht = true; zoeken = true; nog.push(z); }
+    } else if (!z.gezocht && navigator.onLine && centraalModel && centraalModel.mappen.size) { z.gezocht = true; zoeken = true; nog.push(z); }
     else if (z.h.actie === 'zet') sluitMelding(mid(M.nergens, z.h.id), [{ vet: z.naam }, ' is intussen verwijderd; niet doorgevoerd: ' + z.h.veld + ' ' + waardeTekst(z.h.veld, z.h.nieuw) + '.']);
   }
   sync.zwervers = nog;
-  if (zoeken) for (const b of model.mappen.keys()) if (!sync.zoek.has(b)) { sync.zoek.add(b); sync.zwerverZoek.push(b); }
+  if (zoeken) for (const b of centraalModel.mappen.keys()) if (!sync.zoek.has(b)) { sync.zoek.add(b); sync.zwerverZoek.push(b); }
   if (door) { bewaar('wachtrij', wachtrij); bouwModel(); tekenAlles(); }
   if (zoeken || door) planSync(0, true);
 }
@@ -4949,11 +4949,11 @@ function oplichten(rij) {
 async function standNagaan() {
   try {
     const s = (await kvLees('stand')) || '';
-    if (s === mijnStand || sync.bezig || !model) return false;
+    if (s === mijnStand || sync.bezig || !centraalModel) return false;
     const k = await kvLees('kopie');
     /* Zoals bij het starten (gegevensLaden): een ouder formaat zet leesBestand om; alleen onleesbaar of nieuwer telt
        niet. */
-    kopie = k && (k.formaat === FORMAAT || leesBestand(k.tekst).ok) ? k : null;
+    centraalKopie = k && (k.formaat === FORMAAT || leesBestand(k.tekst).ok) ? k : null;
     await kopieenLezen(false);
     wachtrijSamen(metKenmerk((await kvLees('wachtrij')) || []), new Set((await kvLees('wegHids')) || []));
     mijnStand = s;
@@ -4981,7 +4981,7 @@ async function kopieenLezen(opruimen) {
 }
 async function gegevensLaden() {
   mijnStand = (await kvLees('stand')) || '';
-  kopie = await kvGet('kopie');
+  centraalKopie = await kvGet('kopie');
   await kopieenLezen(true);
   wachtrij = metKenmerk((await kvGet('wachtrij')) || []);
   hidsKennen(wachtrij);
@@ -4990,10 +4990,10 @@ async function gegevensLaden() {
      lezen (onleesbaar of nieuwer) telt niet, en dan ook de keuzes niet.
      De wachtrij blijft altijd: wat nog niet verstuurd is, gaat niet stil verloren. Bij de sync wordt elke
      handeling gecontroleerd; wat niet meer past, vervalt met de gewone melding. */
-  if (kopie && kopie.formaat !== FORMAAT) {
-    const g = leesBestand(kopie.tekst);
+  if (centraalKopie && centraalKopie.formaat !== FORMAAT) {
+    const g = leesBestand(centraalKopie.tekst);
     if (!g.ok) {
-      kopie = null;
+      centraalKopie = null;
       /* Door een nieuwere versie geschreven (tweede venster, al bijgewerkte app): alleen niet gebruiken; de kopie en
          de keuzes per telefoon blijven. */
       if (g.reden === 'te-oud-formaat') await kvDel('kopie'); // het bestand in OneDrive is al omgezet: opnieuw ophalen, de keuzes blijven
@@ -5169,7 +5169,7 @@ function archiefInFilter(g, grens, herhaal) {
 function logRij(doel, soort) {
   const verz = verzameling(huidigModel(), soort);
   /* Archief uit (0) en niets bewaard: geen regel. */
-  if (archiefBewaren(model) === 0 && !verz.size) return;
+  if (archiefBewaren(centraalModel) === 0 && !verz.size) return;
   const k = document.createElement('div');
   k.className = 'kaart archiefregel';
   k.innerHTML = '<button class="rij knoprij" type="button"><span class="label"></span><span class="waarde"></span>' + PIJL_IN + '</button>';
@@ -5313,7 +5313,7 @@ function logRegelWeg(soort, id) {
   const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   /* Wat er bewaard is: notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
   { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: x.notitie || '', link: veiligeLink(x.link) || '' });
-    const c = gekozen && model ? model.mappen.get(gekozen) : null, l = x.lijst && huidigModel() ? huidigModel().lijsten.get(x.lijst) : null;
+    const c = gekozen && centraalModel ? centraalModel.mappen.get(gekozen) : null, l = x.lijst && huidigModel() ? huidigModel().lijsten.get(x.lijst) : null;
     if (c) { const tmp = document.createElement('div'), tx = document.createElement('span'), l1 = document.createElement('span');
       l1.textContent = l ? l.naam : 'Lijst?'; if (!l) l1.className = 'zonder'; tx.append(l1, ' · ' + c.naam);
       nregel(tmp, lijstIcoon('#6B7482', !l).replace(/width="22" height="22"/, 'width="17" height="17"'), tx, 'grijs');
@@ -5611,7 +5611,7 @@ $('midden').addEventListener('pointermove', (e) => {
   /* Naar rechts alleen met een rondje. */
   v.dx = v.acties.rechts ? dx : Math.min(0, dx);
   const onder = r.querySelector(':scope > .vonder');
-  const k = v.dx >= 0 ? (v.acties.opnieuw ? 'opn' : v.acties.archief ? (archiefBewaren(model) > 0 ? 'arch' : 'archweg') : 'r') : v.acties.weg ? 'weg' : v.acties.links ? 'not' : 'leeg';
+  const k = v.dx >= 0 ? (v.acties.opnieuw ? 'opn' : v.acties.archief ? (archiefBewaren(centraalModel) > 0 ? 'arch' : 'archweg') : 'r') : v.acties.weg ? 'weg' : v.acties.links ? 'not' : 'leeg';
   if (onder.dataset.k !== k) { onder.dataset.k = k; onder.className = 'vonder ' + k; onder.innerHTML = VEEG_ICOON[k]; }
   r.style.setProperty('--dx', v.dx + 'px');
 }, { passive: true });
@@ -5695,7 +5695,7 @@ function notitiePaneel(a, inhoud) {
   k.innerHTML = '<div class="paneel"><div class="kop"><span class="leesplek"></span><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><h3 class="leesnaam"></h3></div>';
   k.querySelector('.leesnaam').textContent = a.naam;
   k.querySelector('.leesplek').innerHTML = OOG_VOL;
-  { const c = a.b && model ? model.mappen.get(a.b) : null, lnv = a.lijstNaam || lijstNaamVan(a), ln = c ? (lnv || 'Lijst?') : '';
+  { const c = a.b && centraalModel ? centraalModel.mappen.get(a.b) : null, lnv = a.lijstNaam || lijstNaamVan(a), ln = c ? (lnv || 'Lijst?') : '';
     if (c) { const tmp = document.createElement('div');
       const tx = document.createElement('span'), l1 = document.createElement('span'); l1.textContent = ln; if (!lnv) l1.className = 'zonder';
       tx.append(l1, ' · ' + c.naam);
@@ -5914,8 +5914,8 @@ const kleurVan = (c) => KLEUR_HEX[(c && c.kleur) || 'leisteen'] || KLEUR_HEX.lei
 const POTLOOD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>';
 const GREEP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + ACCENT + '" aria-hidden="true"><circle cx="9" cy="6" r="1.9"></circle><circle cx="15" cy="6" r="1.9"></circle><circle cx="9" cy="12" r="1.9"></circle><circle cx="15" cy="12" r="1.9"></circle><circle cx="9" cy="18" r="1.9"></circle><circle cx="15" cy="18" r="1.9"></circle></svg>';
 const mapStand = { dicht: { fav: false, rest: false, overig: true }, volgorde: false, sleept: false, vorige: '' };
-function mapLijst() { return model ? opNaam(model.mappen) : []; }
-function huidigeMap() { return gekozen && model ? model.mappen.get(gekozen) || null : null; }
+function mapLijst() { return centraalModel ? opNaam(centraalModel.mappen) : []; }
+function huidigeMap() { return gekozen && centraalModel ? centraalModel.mappen.get(gekozen) || null : null; }
 const favNr = (c) => (/^[1-9]\d{0,2}$/.test(c.fav || '') ? +c.fav : 0);
 function favorieten() { return mapLijst().filter(favNr).sort((a, b) => favNr(a) - favNr(b) || SORTEER.compare(a.naam, b.naam)); }
 /* Overig: een map of lijst met ↓ (prio laag) staat onderaan en standaard ingeklapt; een favoriet nooit. */
@@ -5924,7 +5924,7 @@ function mappenGewoon() { return mapLijst().filter((c) => !favNr(c) && !opzij(c)
 function mappenOpzij() { return mapLijst().filter(opzij); }
 /* ↓ aan of uit (map: b undefined; lijst: b de map). Aan haalt de ster eraf (de andere favorieten schuiven op). */
 function opzijWisselen(soort, b, id) {
-  const m = soort === 'map' ? model : modelVan(b), r = m && (soort === 'map' ? m.mappen : m.lijsten).get(id);
+  const m = soort === 'map' ? centraalModel : modelVan(b), r = m && (soort === 'map' ? m.mappen : m.lijsten).get(id);
   if (!r) return;
   const bb = soort === 'map' ? '' : b;
   if (r.prio === 'laag') { handelen([{ actie: 'zet', soort, b: bb, id, veld: 'prio', oud: 'laag', nieuw: '' }]); return; }
@@ -5945,8 +5945,8 @@ function kopTekenen() {
   const opMap = !$('scherm-doen').hidden || !$('scherm-archief').hidden;
   const c = opMap ? huidigeMap() : null;
   const k = $('kopMap');
-  $('kopNaam').textContent = c ? c.naam : opMap && model && model.mappen.size ? 'Map?' : 'Doen';
-  $('kopNaam').classList.toggle('zonder', !c && opMap && !!model && model.mappen.size > 0);
+  $('kopNaam').textContent = c ? c.naam : opMap && centraalModel && centraalModel.mappen.size ? 'Map?' : 'Doen';
+  $('kopNaam').classList.toggle('zonder', !c && opMap && !!centraalModel && centraalModel.mappen.size > 0);
   kopPassen();
   /* De kop is overal een knop (Lijsten: naar Mappen; elders: naar Lijsten); zonder pijltje. */
   /* De naam die je ziet staat vooraan in wat de schermlezer zegt (WCAG 2.5.3; axe). */
@@ -5966,7 +5966,7 @@ function mapGewisseld() {
 /* Kiezen (ontwerp §4.4): met een kopie meteen, daarna ververst de ronde; zonder kopie eerst ophalen ("Laden…"),
    offline kan dat niet. */
 function kiesMap(id) {
-  const c = id ? model && model.mappen.get(id) : { naam: 'Map?' };
+  const c = id ? centraalModel && centraalModel.mappen.get(id) : { naam: 'Map?' };
   if (!c) return;
   if (id !== gekozen) {
     if (!kopieVan(id) && !navigator.onLine) { sluitMelding(M.map, [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
@@ -6037,7 +6037,7 @@ function mapBlok(doel, titel, aantal, lijst, o) {
   doel.appendChild(blok);
 }
 function tekenMappen() {
-  if (!model || $('scherm-mappen').hidden) return;
+  if (!centraalModel || $('scherm-mappen').hidden) return;
   const doel = $('mapLijst');
   doel.innerHTML = '';
   if (!gekoppeld) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niet aangemeld'; doel.appendChild(p); return; }
@@ -6052,7 +6052,7 @@ function tekenMappen() {
   }
   /* Zonder map: een gewone keuze, zonder lijsten (dus geen mapscherm); een tik op de regel kiest hem. Gekozen:
      onder Huidig. */
-  const zonder = Array.from(model.items.values()).filter((r) => !isGedaan(r)).length; // gedane notities tellen niet
+  const zonder = Array.from(centraalModel.items.values()).filter((r) => !isGedaan(r)).length; // gedane notities tellen niet
   const zonderRij = () => {
     const r = document.createElement('div'); r.className = 'maprij zonder' + (gekozen ? '' : ' huidig');
     if (!gekozen) r.style.setProperty('--streep', '#8D96A6');
@@ -6096,7 +6096,7 @@ $('mapLijst').addEventListener('click', (e) => {
 /* Het mapscherm: kop met terug, naam, ster en potlood; daaronder de lijsten van deze map. */
 const mapSchermStand = { id: '', laag: null, volgorde: false, max: 50, losOpen: false, losMax: 50, lijst: '', lijstLaag: null, lijstMax: 50 };
 function mapOpenen(id) {
-  if (!model || !model.mappen.get(id)) return;
+  if (!centraalModel || !centraalModel.mappen.get(id)) return;
   mapSchermStand.id = id; mapSchermStand.volgorde = false; mapSchermStand.kopVol = false; mapSchermStand.losOpen = false; mapSchermStand.losMax = PER; // Lijst? bij openen dicht
   laagDicht(mapSchermStand.lijstLaag); mapSchermStand.lijstLaag = null; mapSchermStand.lijst = '';
   /* De invoerbalk blijft (zoals een winkel in thuis): zoeken en toevoegen van lijst, actie of notitie. */
@@ -6128,7 +6128,7 @@ function mapBalk(wat) {
 }
 function tekenMapScherm() {
   if (!mapSchermStand.id) return;
-  const c = model && model.mappen.get(mapSchermStand.id);
+  const c = centraalModel && centraalModel.mappen.get(mapSchermStand.id);
   if (!c) { mapSluiten(); return; }
   if (mapSchermStand.lijst) { tekenLijstScherm(c); sorteerKnop(); return; }
   sorteerKnop();
@@ -6296,7 +6296,7 @@ function mapLosBlok(doel, b) {
   const sec = document.createElement('section'); sec.className = 'blok'; sec.id = 'mapLos';
   const lk = klapKop('Lijst?', String(los.length), mapSchermStand.losOpen, () => { mapSchermStand.losOpen = !mapSchermStand.losOpen; tekenMapScherm(); }, { klasse: 'zonderlijst lijstkop' });
   /* Het gestippelde lijsticoon in de mapkleur, zoals op Lijsten. */
-  const kn = lk.querySelector('.kopnaam'); if (kn) kn.insertAdjacentHTML('beforebegin', lijstIcoon(kleurVan(model.mappen.get(b)), true));
+  const kn = lk.querySelector('.kopnaam'); if (kn) kn.insertAdjacentHTML('beforebegin', lijstIcoon(kleurVan(centraalModel.mappen.get(b)), true));
   sec.appendChild(alsKop(lk));
   if (mapSchermStand.losOpen) {
     const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
@@ -6416,14 +6416,14 @@ function mapAanwijzen(id) {
 /* Volgorde van de favorieten: fav = 1, 2, 3 … in de nieuwe volgorde (alleen wat verandert). */
 function favVolgordeZetten(volgorde) {
   const hs = [];
-  volgorde.forEach((id, i) => { const c = model.mappen.get(id); const nr = String(i + 1); if (c && (c.fav || '') !== nr) hs.push({ actie: 'zet', soort: 'map', b: '', id, veld: 'fav', oud: c.fav || '', nieuw: nr }); });
+  volgorde.forEach((id, i) => { const c = centraalModel.mappen.get(id); const nr = String(i + 1); if (c && (c.fav || '') !== nr) hs.push({ actie: 'zet', soort: 'map', b: '', id, veld: 'fav', oud: c.fav || '', nieuw: nr }); });
   if (hs.length) handelen(hs); else tekenMappen();
 }
 /* Bewerken (potlood): naam, kleur, notitie, link; ster en ↓ naast het kruisje zetten hem meteen bij de favorieten of in
    Overig (of eraf). Titel: het mapicoon.
    Verwijderen: de prullenbak (mapVerwijderen; de items gaan naar Map?). */
 function mapBewerken(id) {
-  const c = model.mappen.get(id);
+  const c = centraalModel.mappen.get(id);
   if (!c) return;
   const st = { naam: c.naam, kleur: c.kleur || 'leisteen', notitie: c.notitie || '', link: linkTekst(c.link || '') };
   sluitKeuze();
@@ -6433,10 +6433,10 @@ function mapBewerken(id) {
   titelIc();
   const ster = document.createElement('button');
   ster.type = 'button'; ster.className = 'icoonknop ster';
-  const sterZet = () => { const nu = model.mappen.get(id); const aan = !!(nu && favNr(nu)); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', aan ? 'Geen favoriet meer' : 'Favoriet'); ster.innerHTML = STER_GEEL(aan); };
+  const sterZet = () => { const nu = centraalModel.mappen.get(id); const aan = !!(nu && favNr(nu)); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', aan ? 'Geen favoriet meer' : 'Favoriet'); ster.innerHTML = STER_GEEL(aan); };
   /* De ↓ altijd naast de ster: ook hier; ze sluiten elkaar uit, dus beide bijwerken. */
   const onb = document.createElement('button'); onb.type = 'button'; onb.className = 'icoonknop opzij';
-  const onbZet = () => { const nu = model.mappen.get(id); opzijKnop(onb, !!nu && opzij(nu)); };
+  const onbZet = () => { const nu = centraalModel.mappen.get(id); opzijKnop(onb, !!nu && opzij(nu)); };
   sterZet(); onbZet();
   ster.addEventListener('click', () => { favorietWisselen(id); sterZet(); onbZet(); });
   onb.addEventListener('click', () => { opzijWisselen('map', undefined, id); sterZet(); onbZet(); });
@@ -6484,7 +6484,7 @@ function mapBewerken(id) {
    daar al bestaat krijgt "[Huis]" erbij); Gedaan en Archief gaan met het bestand naar de prullenbak van OneDrive.
    Met items eerst een vraag. Ongedaan maken (6 s): de app verstuurt pas daarna, dus er is dan nog niets veranderd. */
 async function mapVerwijderen(id) {
-  const c = model && model.mappen.get(id);
+  const c = centraalModel && centraalModel.mappen.get(id);
   if (!c) return;
   if (!(kopieVan(id) && modelVan(id))) {
     if (!navigator.onLine || !(await kopieHalen(id))) { sluitMelding(M.map, [{ vet: c.naam }, ' is ' + (navigator.onLine ? 'nu' : 'zonder verbinding') + ' niet beschikbaar.']); return; }
@@ -6495,7 +6495,7 @@ async function mapVerwijderen(id) {
     sync.zoek.add(id);
     await wachtOpRonde(15000);
     if (!al) sync.zoek.delete(id);
-    if (!(model && model.mappen.has(id) && modelVan(id))) return; // intussen elders verwijderd
+    if (!(centraalModel && centraalModel.mappen.has(id) && modelVan(id))) return; // intussen elders verwijderd
   } else if (Date.now() - (kopieVan(id).tijd || 0) > 864e5) {
     sluitMelding(M.map, [{ vet: c.naam }, ' kan zonder verbinding niet verwijderd worden.']); return;
   }
@@ -6509,7 +6509,7 @@ async function mapVerwijderen(id) {
 }
 function mapWegUitvoeren(id, c, mee) {
   const paar = willekeurig(8), groep = willekeurig(6), wacht = Date.now() + ONGEDAAN + 1000;
-  const verz = new Map(model.items);
+  const verz = new Map(centraalModel.items);
   const hs = [];
   let hernoemd = 0;
   for (const r of mee) {
@@ -6540,7 +6540,7 @@ function mapWegUitvoeren(id, c, mee) {
   });
 }
 function mapOpslaan(id, st) {
-  const c = model.mappen.get(id);
+  const c = centraalModel.mappen.get(id);
   if (!c) { sluitMelding(M.fout, 'Deze map is intussen verwijderd.', 'fout'); return true; }
   const naam = schoonTekst(st.naam);
   if (!naam) { foutMelding('Geef een naam.', true); return false; }
@@ -6559,7 +6559,7 @@ function mapOpslaan(id, st) {
 }
 /* Ster: favoriet erbij (achteraan) of eraf (de rest schuift op). */
 function favorietWisselen(id) {
-  const c = model.mappen.get(id);
+  const c = centraalModel.mappen.get(id);
   if (!c) return;
   if (favNr(c)) {
     const hs = [{ actie: 'zet', soort: 'map', b: '', id, veld: 'fav', oud: c.fav, nieuw: '' }];
@@ -7079,7 +7079,7 @@ function blokOpen(sleutel) { blokZet(sleutel, false); }
    inklapbaar en per apparaat onthouden (doen.dicht: m:fav, m:rest), zoals Favorieten en Overige bij Mappen. Zonder
    favorieten heet het tweede blok Lijsten. Tijdens zoeken één blok Lijsten met wat past. */
 function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
-  const m = modelVan(b), kleur = kleurVan(model.mappen.get(b));
+  const m = modelVan(b), kleur = kleurVan(centraalModel.mappen.get(b));
   /* Per lijst het aantal open acties en notities: één keer door de items. */
   const tel = new Map();
   for (const r of m.items.values()) if (r.lijst && !isGedaan(r) && prioPast(r.prio)) tel.set(r.lijst, (tel.get(r.lijst) || 0) + 1);
@@ -7149,7 +7149,7 @@ function lijstBewerken(id, b) {
   sluitKeuze();
   const k = keuzePaneel('Lijst');
   /* De titel is het lijsticoon in de kleur van de map (geen knop); "Lijst" voor de schermlezer. */
-  k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + LIJST_VOL(kleurVan(model && model.mappen.get(b))) + '</span><span class="vh">Lijst</span>';
+  k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + LIJST_VOL(kleurVan(centraalModel && centraalModel.mappen.get(b))) + '</span><span class="vh">Lijst</span>';
   /* Ster en ↓ naast het kruisje, zoals bij een map; meteen, los van Opslaan. */
   { const ster = document.createElement('button'), onb = document.createElement('button');
     ster.type = onb.type = 'button'; ster.className = 'icoonknop ster'; onb.className = 'icoonknop opzij';
@@ -7211,7 +7211,7 @@ function gedaanTel(lijst) {
 function gedaanNaarArchief(lijst, gevraagd) {
   if (!lijst.length) return;
   /* Archief uit: dan is het verwijderen; eerst de vraag (de knop in de kop; vegen van één regel heeft Ongedaan maken). */
-  if (gevraagd === false && !(archiefBewaren(model) > 0)) {
+  if (gevraagd === false && !(archiefBewaren(centraalModel) > 0)) {
     bevestigPaneel({ titel: gedaanTel(lijst) + ' verwijderen?',
       tekst: 'Archief staat uit.', ja: 'Verwijderen', opJa: () => gedaanNaarArchief(lijst, true) });
     return;
@@ -7220,13 +7220,13 @@ function gedaanNaarArchief(lijst, gevraagd) {
   for (const a of lijst) {
     const r = itemVan(a), m = modelVan(a.b || '');
     if (!r || !m) continue;
-    const g = archiefBewaren(model) > 0 && !m.archief.has(archiefId(r.id));
+    const g = archiefBewaren(centraalModel) > 0 && !m.archief.has(archiefId(r.id));
     if (g) { hs.push(Object.assign({ actie: 'archief', soort: 'archief', b: a.b, id: archiefId(r.id) }, archiefVelden(m, r))); terug.push({ actie: 'weg', soort: 'archief', b: a.b, id: archiefId(r.id) }); }
     hs.push({ actie: 'weg', soort: 'item', b: a.b, id: a.id });
     terug.push({ actie: 'terug', soort: 'item', b: a.b, id: a.id, record: recordNaarJson('item', r) });
   }
   handelen(hs);
-  ongedaanMelding([gedaanTel(lijst) + (archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')], terug);
+  ongedaanMelding([gedaanTel(lijst) + (archiefBewaren(centraalModel) > 0 ? ' naar Archief.' : ' verwijderd.')], terug);
 }
 /* Zoeken in alle mappen: "/" vooraan. Bij de eerste "/" haalt de ronde ontbrekende en
    gewijzigde mapbestanden op (eTag); offline wat er is, met grijs hoeveel mappen niet doorzocht zijn. Volgorde: de
@@ -7260,13 +7260,13 @@ function atDelen(ruw) {
 const atHalen = new Set(); // mapbestanden die voor @ worden opgehaald (één keer tegelijk)
 function tekenAtZoeken(doel, d) {
   if (!d.heel) return; // nog geen map: de keuze boven de balk
-  const b = d.b, m = b ? modelVan(b) : model;
+  const b = d.b, m = b ? modelVan(b) : centraalModel;
   if (b && !m) {
     /* Nog niet op dit apparaat: ophalen, dan opnieuw tekenen (zoals het mapscherm). */
     if (navigator.onLine && !atHalen.has(b)) { atHalen.add(b); kopieHalen(b).then(() => { atHalen.delete(b); if (/^\s*@/.test($('doenTekst').value)) tekenDoen(); }); }
     const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = navigator.onLine ? 'Laden…' : 'Niet doorzocht (offline)'; doel.appendChild(p); return;
   }
-  const kleur = kleurVan(b ? model.mappen.get(b) : null);
+  const kleur = kleurVan(b ? centraalModel.mappen.get(b) : null);
   /* Welke lijsten: alle (leeg), Lijst? ("?"), of die met deze naam beginnen. */
   const lijsten = [['', 'Lijst?']].concat((b ? lijstVolgorde(m) : []).map((l) => [l.id, l.naam]))
     .filter(([id, naam]) => !d.lijst || (zonderLijstTeken(d.lijst) ? id === '' : id !== '' && zoekVorm(naam).indexOf(d.lijst) === 0));
@@ -7307,7 +7307,7 @@ function atKeuze() {
     opties = mapLijst().filter((c) => zoekVorm(c.naam).indexOf(w) === 0).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' '])
       .concat(zoekVorm('Map?').indexOf(w) === 0 ? [[MAP_GEEN(), 'Map?', true, '@Map? ']] : []);
   } else if (d.b) {
-    const m = modelVan(d.b), kleur = kleurVan(model.mappen.get(d.b));
+    const m = modelVan(d.b), kleur = kleurVan(centraalModel.mappen.get(d.b));
     const exact = m && d.lijst && !zonderLijstTeken(d.lijst) && Array.from(m.lijsten.values()).some((l) => zoekVorm(l.naam) === d.lijst);
     if (m && !exact && !zonderLijstTeken(d.lijst)) {
       opties = [[lijstIcoon(kleur, true), 'Lijst?', true, '@' + d.mapNaam + ' ?']].filter(() => !d.lijst)
@@ -7337,7 +7337,7 @@ function atKeuze() {
 function tekenAlleZoeken(doel, q) {
   if (!alleZoek.aan) {
     alleZoek.aan = true;
-    for (const b of model.mappen.keys()) sync.zoek.add(b);
+    for (const b of centraalModel.mappen.keys()) sync.zoek.add(b);
     if (navigator.onLine) planSync(0, true);
   }
   if (q !== alleZoek.q) { alleZoek.q = q; alleZoek.max = PER; }
@@ -7346,7 +7346,7 @@ function tekenAlleZoeken(doel, q) {
   let getoond = 0, niet = 0, totaal = 0;
   const secties = [];
   for (const b of zoekVolgorde()) {
-    const m = b ? modelVan(b) : model;
+    const m = b ? modelVan(b) : centraalModel;
     if (b && !m) { niet++; continue; }
     const gevonden = Array.from(m.items.values()).filter((r) => past(r.naam, r.notitie || ''));
     /* Archief: alleen het aantal, zoals Archief zelf zoekt (op naam); het zit al in het bestand van de map. */
@@ -7359,7 +7359,7 @@ function tekenAlleZoeken(doel, q) {
   }
   for (const [b, m, rijen, arch] of secties) {
     if (getoond >= alleZoek.max) break;
-    const c = b ? model.mappen.get(b) : null;
+    const c = b ? centraalModel.mappen.get(b) : null;
     const sec = document.createElement('section'); sec.className = 'blok'; sec.dataset.blok = 'zoek:' + b;
     const kop = document.createElement('div'); kop.className = 'kopbalk grijs';
     kop.innerHTML = c ? MAP_IC(kleurVan(c), false, 20) : MAP_GEEN(20);
@@ -7478,7 +7478,7 @@ function nieuwVolgorde(gelijk) {
 }
 function tekenDoen() {
   /* Met een deelscherm open (editor, Archief) niet: dat tekent bij sluiten. */
-  if (!model || $('scherm-doen').hidden || deel.el) return;
+  if (!centraalModel || $('scherm-doen').hidden || deel.el) return;
   sorteerKnop();
   const doel = $('doenLijst');
   doel.innerHTML = '';
@@ -8039,7 +8039,7 @@ function tekenSoort() {
 }
 /* Map en Lijst: de map met zijn kleur, of Geen; Lijst alleen bij een map. */
 function tekenPlekVelden() {
-  const c = bewerkStand.map && model ? model.mappen.get(bewerkStand.map) : null;
+  const c = bewerkStand.map && centraalModel ? centraalModel.mappen.get(bewerkStand.map) : null;
   const kv = $('actieMap');
   if (kv) {
     kv.querySelector('.nm').textContent = bewerkStand.laden ? 'Laden…' : c ? c.naam : 'Map?';
@@ -8063,7 +8063,7 @@ const VAK_NOTITIE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="22" 
 /* "Welke map?": Geen bovenaan, dan Favorieten (eigen volgorde) en Overige (alfabetisch). Een map zonder kopie
    op dit apparaat: eerst ophalen; zonder verbinding kan dat niet (§4.5). Een andere map: Lijst wordt Geen. */
 function mapVeldKiezen() {
-  if (!model || bewerkStand.laden) return;
+  if (!centraalModel || bewerkStand.laden) return;
   const optie = (c) => ({ id: c.id, naam: c.naam, actief: bewerkStand.map === c.id, icoon: MAP_IC(kleurVan(c)), merk: merkVan(c) });
   const fav = favorieten(), rest = mappenGewoon(), overig = mappenOpzij();
   const secties = [{ opties: [{ id: '', naam: 'Map?', grijs: true, actief: !bewerkStand.map, icoon: MAP_GEEN() }] }];
@@ -8074,7 +8074,7 @@ function mapVeldKiezen() {
 }
 async function mapVeldZetten(id) {
   if (id === bewerkStand.map) return;
-  const c = id ? model.mappen.get(id) : null;
+  const c = id ? centraalModel.mappen.get(id) : null;
   if (id && !c) return;
   const open = bewerkStand.id;
   if (id && !(kopieVan(id) && modelVan(id))) {
@@ -8115,7 +8115,7 @@ function lijstKiezen() {
   const kies = (id) => { bewerkStand.lijst = id; if ($('actieLijst')) tekenLijstVeld(); };
   /* Toevoegen: bestaat de naam al (ook de nog niet opgeslagen nieuwe), dan die kiezen; anders een nieuwe, die pas
      met Opslaan echt wordt gemaakt. */
-  lijstPaneel(m, kleurVan(model.mappen.get(bewerkStand.map)), bewerkStand.lijst, kies, (naam) => { bewerkStand.nieuweLijst = { id: nieuweId(), naam }; kies(bewerkStand.nieuweLijst.id); },
+  lijstPaneel(m, kleurVan(centraalModel.mappen.get(bewerkStand.map)), bewerkStand.lijst, kies, (naam) => { bewerkStand.nieuweLijst = { id: nieuweId(), naam }; kies(bewerkStand.nieuweLijst.id); },
     bewerkStand.nieuweLijst && !m.lijsten.has(bewerkStand.nieuweLijst.id) ? bewerkStand.nieuweLijst : null);
 }
 /* Welke lijst?: Lijst? bovenaan, dan Favorieten (open) en Overige (dicht, behalve als de huidige erin staat),
@@ -8161,7 +8161,7 @@ function lijstWisselen(a) {
   const b = a.b || '', m = modelVan(b), r = itemVan(a);
   if (!b || !m || !r) return;
   const zet = (lijst) => { if ((r.lijst || '') !== lijst) handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'lijst', oud: r.lijst || '', nieuw: lijst }], b)); };
-  lijstPaneel(m, kleurVan(model.mappen.get(b)), r.lijst && m.lijsten.has(r.lijst) ? r.lijst : '', zet, (naam) => {
+  lijstPaneel(m, kleurVan(centraalModel.mappen.get(b)), r.lijst && m.lijsten.has(r.lijst) ? r.lijst : '', zet, (naam) => {
     const id = nieuweId();
     handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id, velden: { naam } }, { actie: 'zet', soort: 'item', id: a.id, veld: 'lijst', oud: r.lijst || '', nieuw: id }], b));
   });
@@ -8210,7 +8210,7 @@ function actieOpenen(id, b) {
     /* geen zichtbare labels bij Link, Lijst en Map (het icoon in het veld zegt het; de schermlezer hoort het). */
     '<div class="veld"><label for="actieLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="actieLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><input id="actieLink" aria-label="Link" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
     '<div class="veld" id="lijstVeld"><span class="vh" id="lijstLabel">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
-    (a.b || model.mappen.size ? '<div class="veld"><span class="vh" id="mapLabel">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '');
+    (a.b || centraalModel.mappen.size ? '<div class="veld"><span class="vh" id="mapLabel">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '');
   tagKeuze('actieNotitie', notitieTeksten, true);
   notitieKnoppen($('actieNotitie'), $('actieOmzetten'));
   $('actieOmzetten').addEventListener('click', actieOmzetten);
@@ -8419,11 +8419,11 @@ function actieBijwerken() {
   /* Elders naar een andere map verplaatst: zeggen waar hij nu staat, niet "verwijderd". */
   for (const x of mappenMet(o.id)) if (x !== (o.b || '')) {
     actieDicht();
-    const c = model && model.mappen.get(x);
+    const c = centraalModel && centraalModel.mappen.get(x);
     sluitMelding(mid(M.weg, o.id), [{ vet: o.naam }, ' staat nu in ' + (c ? c.naam : 'een andere map') + '.']);
     return;
   }
-  if ((o.b || '') && model && model.items.has(o.id)) { actieDicht(); sluitMelding(mid(M.weg, o.id), [{ vet: o.naam }, ' staat nu in Map?.']); return; }
+  if ((o.b || '') && centraalModel && centraalModel.items.has(o.id)) { actieDicht(); sluitMelding(mid(M.weg, o.id), [{ vet: o.naam }, ' staat nu in Map?.']); return; }
   /* Intussen verwijderd: niet stil sluiten. */
   const link = linkVanInvoer(bewerkStand.link) || '';
   const record = { naam: schoonTekst(bewerkStand.naam) || o.naam };
@@ -8513,7 +8513,7 @@ function verplaatsen(o, huidig, zets, voor, doel, naam) {
   const gewenst = record.naam, hernoemd = gewenst !== naam;
   record.naam = naam;
   handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel, oorspronkelijk)));
-  const c = doel ? model.mappen.get(doel) : null;
+  const c = doel ? centraalModel.mappen.get(doel) : null;
   ongedaanMelding(hernoemd ? [{ vet: gewenst }, ' staat nu in ', { vet: c ? c.naam : 'Map?' }, ' als ', { vet: naam }, '.']
     : [{ vet: naam }, ' staat nu in ', { vet: c ? c.naam : 'Map?' }, '.'], () => {
     const terug = Object.assign({}, oorspronkelijk);
@@ -8524,7 +8524,7 @@ function verplaatsen(o, huidig, zets, voor, doel, naam) {
   });
 }
 /* Een naam die in deze verzameling vrij is: zo niet, dan met de herkomst erbij ("Bellen [Huis]", "Bellen [Huis 2]"). */
-function herkomstVan(b) { const c = b && model ? model.mappen.get(b) : null; return c ? c.naam : 'Map?'; }
+function herkomstVan(b) { const c = b && centraalModel ? centraalModel.mappen.get(b) : null; return c ? c.naam : 'Map?'; }
 function vrijeNaam(naam, verz, behalve, herkomst) {
   if (!zoekOpNaam(verz, naam, behalve)) return naam;
   for (let i = 1; i < 1000; i++) { const n = naam + ' [' + herkomst + (i > 1 ? ' ' + i : '') + ']'; if (!zoekOpNaam(verz, n, behalve)) return n; }
@@ -8579,7 +8579,7 @@ function kladWeg() {
 async function kladTerug() {
   const k = await kvGet('klad');
   /* Nog geen gegevens (niet aangemeld): laten staan voor een volgende start. */
-  if (k && !model) return;
+  if (k && !centraalModel) return;
   if (!k || !isTekst(k.id) || !k.velden || !k.basis) { if (k) await kvDel('klad'); return; }
   kladStaat = true;
   actieOpenen(k.id, k.b);
@@ -8635,17 +8635,17 @@ $('nieuwItem').addEventListener('click', () => keuzeLijst({ titel: 'Nieuw item',
 function openMetToepassen() {
   if (openMet === '-') { gekozen = ''; return; }
   if (!openMet) return;
-  if (model && model.mappen.has(openMet)) gekozen = openMet;
-  else if (model && kopie) { openMet = ''; keuzeBewaren('openMet'); } // de vaste map is verwijderd: weer de laatst gekozen
+  if (centraalModel && centraalModel.mappen.has(openMet)) gekozen = openMet;
+  else if (centraalModel && centraalKopie) { openMet = ''; keuzeBewaren('openMet'); } // de vaste map is verwijderd: weer de laatst gekozen
 }
 function openMetTekst() {
   if (openMet === '-') return 'Map?';
-  const c = openMet && model && model.mappen.get(openMet);
+  const c = openMet && centraalModel && centraalModel.mappen.get(openMet);
   return c ? c.naam : 'Laatste';
 }
 $('openMet').addEventListener('click', () => {
   const opt = (c) => ({ id: c.id, naam: c.naam, actief: openMet === c.id, icoon: MAP_IC(kleurVan(c)) });
-  const vast = openMet && openMet !== '-' && model && model.mappen.has(openMet);
+  const vast = openMet && openMet !== '-' && centraalModel && centraalModel.mappen.has(openMet);
   keuzeLijst({ titel: 'Openen met', kies: (id) => { openMet = id === '*' ? '' : id; keuzeBewaren('openMet'); tekenInstellingen(); },
     secties: [{ opties: [{ id: '*', naam: 'Laatste', actief: !vast && openMet !== '-' }, { id: '-', naam: 'Map?', grijs: true, actief: openMet === '-', icoon: MAP_GEEN() }] },
       { titel: 'Mappen', vast: true, opties: favorieten().concat(mapLijst().filter((c) => !favNr(c))).map(opt) }] });
@@ -8655,7 +8655,7 @@ $('volgendeWeek').addEventListener('click', () => keuzeLijst({ titel: 'Volgende 
   secties: [{ opties: VOLGENDE_WEEK.map((n, i) => ({ id: String(i), naam: n, actief: volgendeWeekVanaf === i })) }],
   kies: (id) => { zetVolgendeWeek(+id); keuzeBewaren('volgendeWeek'); tekenInstellingen(); } }));
 function tekenInstellingen() {
-  if (!model) return;
+  if (!centraalModel) return;
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
   $('openMet').querySelector('span').textContent = openMetTekst();
@@ -8708,9 +8708,9 @@ async function alleMappenVoorTelling(knop) {
   return mist();
 }
 /* De modellen van alle mappen die hier een kopie hebben, plus doen.json. */
-function alleModellen() { return [model].concat(mapDoelen().map(modelVan).filter(Boolean)); }
+function alleModellen() { return [centraalModel].concat(mapDoelen().map(modelVan).filter(Boolean)); }
 function tekenBewaarInstelling(naam, doelId, telWeg, een, meer, waaruit, vraag, naarArchief) {
-  const nu = instelling(model, naam, 'bewaren');
+  const nu = instelling(centraalModel, naam, 'bewaren');
   const knop = $(doelId);
   knop.querySelector('span').textContent = BEWAAR_LANG[nu] || nu;
   knop.disabled = !gekoppeld;
@@ -8752,9 +8752,9 @@ function tekenLogboekInstelling() {
 }
 function tekenGedaanInstelling() {
   tekenBewaarInstelling('gedaan', 'gedaanBewaren', (k) => {
-    const grens = gedaanGrens(model, new Date(), k);
+    const grens = gedaanGrens(centraalModel, new Date(), k);
     return alleModellen().reduce((n, m) => n + Array.from(m.items.values()).filter((x) => isGedaan(x) && x.klaar.slice(0, 10) < grens).length, 0);
-  }, 'gedane actie', 'gedane acties', '', 'Gedaan naar Archief na', () => archiefBewaren(model) > 0); // archiveren
+  }, 'gedane actie', 'gedane acties', '', 'Gedaan naar Archief na', () => archiefBewaren(centraalModel) > 0); // archiveren
 }
 /* ---------- lokale backup ----------
    Een JSON (het hele bestand, zoals op deze telefoon, ook wat nog niet verstuurd is) en een CSV (leesbaar in Excel)
@@ -8826,7 +8826,7 @@ async function lokaalVerzamelen() {
     await wachtOpRonde(20000);
   }
   const bestanden = {}, ontbreken = [], delen = [];
-  if (kopie) { bestanden[bestandsnaam('')] = kopie.tekst; delen.push({ naam: 'Map?', model }); }
+  if (centraalKopie) { bestanden[bestandsnaam('')] = centraalKopie.tekst; delen.push({ naam: 'Map?', model: centraalModel }); }
   for (const c of mappen) {
     const k = kopieVan(c.id), m = k && (modelVan(c.id) || bouwMapModel(c.id));
     if (k && m) { bestanden[bestandsnaam(c.id)] = k.tekst; delen.push({ naam: c.naam, model: m }); } else ontbreken.push(c.naam);
@@ -8910,7 +8910,7 @@ function lokaalTerugVragen(naam, gewijzigd, tekst) {
     if (!g.ok) { sluitMelding(M.terug, g.reden === 'nieuwer-formaat' ? 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.' : 'Dit bestand is geen leesbare backup.'); return; }
     const b = n === bestandsnaam('') ? '' : n.slice(5, -5);
     if (b ? !(g.model.map && g.model.map.id === b) : !!g.model.map) { sluitMelding(M.terug, 'Dit bestand is geen leesbare backup.'); return; }
-    const c = b && model && model.mappen.get(b);
+    const c = b && centraalModel && centraalModel.mappen.get(b);
     delen.push({ b, tekst: t, naam: b ? (c ? c.naam : g.model.map.naam || 'Map') : 'Mappenlijst en Map?', n: g.model.items.size, kleur: c ? kleurVan(c) : '' });
   }
   if (!delen.length) { sluitMelding(M.terug, 'Dit bestand is geen leesbare backup.'); return; }
@@ -8936,7 +8936,7 @@ function lokaalTerugVragen(naam, gewijzigd, tekst) {
       opJa: async () => {
         const teruggezet = [];
         for (const x of keus) {
-          const bestond = !x.b || !!(model && model.mappen.has(x.b));
+          const bestond = !x.b || !!(centraalModel && centraalModel.mappen.has(x.b));
           if (await terugzetten(x.tekst, true, x.b) && bestond) teruggezet.push(x.b);
         }
         if (teruggezet.length) teruggezetMelding(label, teruggezet);
@@ -8947,7 +8947,7 @@ function lokaalTerugVragen(naam, gewijzigd, tekst) {
   else keuzeLijst({ titel: 'Terugzetten: ' + label, secties: [{ opties }], kies });
 }
 function lokaalTerugOffline(keus, label) {
-  const hs = keus.filter((x) => !x.b || kopieVan(x.b) || (model && model.mappen.has(x.b))).map((x) => ({ actie: 'vervang', soort: 'bestand', b: x.b, tekst: x.tekst }));
+  const hs = keus.filter((x) => !x.b || kopieVan(x.b) || (centraalModel && centraalModel.mappen.has(x.b))).map((x) => ({ actie: 'vervang', soort: 'bestand', b: x.b, tekst: x.tekst }));
   if (!hs.length) return;
   handelen(hs);
   /* Vooraan voor dat bestand: wat je hier daarna nog veranderde, gaat er gewoon overheen. */
@@ -8961,7 +8961,7 @@ function lokaalTerugOffline(keus, label) {
 /* Bij het starten: tijd voor een backup? Een oranje melding, 6 s (Downloaden of het kruisje). */
 function lokaalHerinneren() {
   const dagen = LOKAAL_HERINNER[lokaal.herinner];
-  if (!dagen || !model || (!model.items.size && !model.mappen.size)) return;
+  if (!dagen || !centraalModel || (!centraalModel.items.size && !centraalModel.mappen.size)) return;
   if (lokaal.laatst && Date.now() - lokaal.laatst < dagen * 864e5) return;
   melding(M.lokaal, lokaal.laatst ? 'Lokale backup ' + lokaalGeleden(lokaal.laatst).toLowerCase() : 'Nog geen lokale backup',
     [{ tekst: 'Downloaden', aftel: ONGEDAAN, kruis: true, actie: lokaalMaken }]);
@@ -8971,7 +8971,7 @@ function lokaalHerinneren() {
 /* Archief bijhouden: één lijst, Uit (0, in het bestand) en de aantallen 50, 100, 250, 500; geen schakelaar.
    Een eerder ingestelde andere waarde (oudere versie) staat erbij zolang hij geldt. */
 const LOGBEWAAR = {
-  archief: { knop: 'archiefBewaren', titel: 'Archief bijhouden', nu: () => archiefBewaren(model), alle: () => alleModellen().map((m) => m.archief).filter(Boolean),
+  archief: { knop: 'archiefBewaren', titel: 'Archief bijhouden', nu: () => archiefBewaren(centraalModel), alle: () => alleModellen().map((m) => m.archief).filter(Boolean),
     een: 'regel', meer: 'regels', allemaal: (n) => (n === 1 ? 'De regel' : 'Alle ' + n + ' regels') + ' uit Archief', oud: (n) => n + ' oudste ' + (n === 1 ? 'regel' : 'regels') + ' uit Archief' }
 };
 function logBewarenKiezen(naam) {
@@ -9042,8 +9042,8 @@ async function backupsOpenen() {
   if (!laden.isConnected) return;
   tekenBackupBestanden();
 }
-function backupBestandNaam(b) { const c = b && model && model.mappen.get(b); return b ? (c ? c.naam : '') : ''; }
-function backupBestandIcoon(b) { const c = b && model && model.mappen.get(b); return c ? MAP_IC(kleurVan(c)) : LIJST_IC; }
+function backupBestandNaam(b) { const c = b && centraalModel && centraalModel.mappen.get(b); return b ? (c ? c.naam : '') : ''; }
+function backupBestandIcoon(b) { const c = b && centraalModel && centraalModel.mappen.get(b); return c ? MAP_IC(kleurVan(c)) : LIJST_IC; }
 function tekenBackupBestanden() {
   const doel = $('backupScherm');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar Instellingen">' + PIJL_TERUG + '</button><h2>Backups</h2></div>';
@@ -9396,7 +9396,7 @@ document.addEventListener('visibilitychange', () => {
   aanmeldingOpTijd().catch(() => {});
   standNagaan().then((opnieuw) => {
     /* Offline weer geopend: de dag (opruimen) alvast zelf uitrekenen. */
-    if (!opnieuw && !navigator.onLine && model && kopie) { bouwModel(); tekenAlles(); }
+    if (!opnieuw && !navigator.onLine && centraalModel && centraalKopie) { bouwModel(); tekenAlles(); }
     /* Online, maar een nieuwe dag: eerst zelf uitrekenen. */
     else if (!opnieuw) dagNagaan();
     /* Terug in de app: meteen, ook tijdens de wachttijd na een mislukte ronde. Was de vorige geslaagde ronde minder dan
@@ -9428,7 +9428,7 @@ window.addEventListener('unhandledrejection', (e) => foutLoggen(e.reason && e.re
 Object.defineProperty(window, '__doen', { value: Object.freeze({
   get gekozen() { return gekozen; }, get doen() { return doen; }, get bewerkStand() { return bewerkStand; },
   get mapSchermStand() { return mapSchermStand; }, get sync() { return sync; }, get wachtrij() { return wachtrij; },
-  get model() { return model; }, get acties() { return acties; }, get notities() { return notities; },
+  get model() { return centraalModel; }, get acties() { return acties; }, get notities() { return notities; },
   get kopieen() { return kopieen; }, get modellen() { return modellen; }, get lijstKeus() { return lijstKeus; },
   get platLijst() { return platLijst; }, get sorteerDatum() { return sorteerDatum; },
   get lokaal() { return lokaal; }, get KEUZES() { return KEUZES; },

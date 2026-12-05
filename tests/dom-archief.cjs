@@ -67,7 +67,7 @@ module.exports = async () => {
       && hs.querySelectorAll('.logrij').length === 2 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer open/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)));
     [...[...dH2.querySelectorAll('.melding')].find((m) => /staat weer open/.test(m.textContent)).querySelectorAll('button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await stil(30);
     controle('historie: Ongedaan maken: nieuwe actie weer weg', !bellen());
-    wH2.eval("logOpnieuw('archief', Array.from(model.archief.values()).find((x) => x.naam === 'Afval').id)"); await stil(20);
+    wH2.eval("logOpnieuw('archief', Array.from(centraalModel.archief.values()).find((x) => x.naam === 'Afval').id)"); await stil(20);
     controle('historie: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen', /Afval staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || ''));
     [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await stil(20);
     dH2.querySelector('#keuze .bewerkknoppen .prul').click(); await rust(2600);
@@ -280,7 +280,7 @@ module.exports = async () => {
     const kies = async (knop, tekst) => { d.getElementById(knop).click(); await stil(30); [...d.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim().startsWith(tekst)).click(); await rust(3000); await slaap(600); };
     await kies('gedaanBewaren', '1 week');
     let k = d.getElementById('keuze');
-    controle('online, Gedaan naar Archief na 1 week: eerst alle mappen opgehaald, dan precies "3 gedane acties naar Archief?"', !!k && /^3 gedane acties naar Archief\?/.test(k.getAttribute('aria-label') || k.textContent.trim()) && w.__doen.kopieen.has('k2222') && w.__doen.kopieen.has('k3333'), (k && (k.getAttribute('aria-label') || k.textContent)) + ' | ' + w.eval("Array.from(kopieen.keys()).join() + ' ' + instelling(model, 'gedaan', 'bewaren')"));
+    controle('online, Gedaan naar Archief na 1 week: eerst alle mappen opgehaald, dan precies "3 gedane acties naar Archief?"', !!k && /^3 gedane acties naar Archief\?/.test(k.getAttribute('aria-label') || k.textContent.trim()) && w.__doen.kopieen.has('k2222') && w.__doen.kopieen.has('k3333'), (k && (k.getAttribute('aria-label') || k.textContent)) + ' | ' + w.eval("Array.from(kopieen.keys()).join() + ' ' + instelling(centraalModel, 'gedaan', 'bewaren')"));
     [...k.querySelectorAll('.knop')][0].click(); await stil(30);
     await kies('archiefBewaren', 'Uit');
     k = d.getElementById('keuze');
@@ -294,7 +294,7 @@ module.exports = async () => {
     controle('offline, niet alle mappen hier: "Minstens 2 gedane acties naar Archief?"', !!k && /Minstens 2 gedane acties naar Archief\?/.test(k.getAttribute('aria-label') || k.textContent), k && (k.getAttribute('aria-label') || k.textContent));
     [...k.querySelectorAll('.knop')][0].click(); await stil(30);
     await kies('gedaanBewaren', '6 maanden');
-    controle('langer bewaren: geen vraag, meteen; het veld toont de nieuwe waarde (na "Bezig…")', !d.getElementById('keuze') && w.eval("instelling(model, 'gedaan', 'bewaren')") === '6m' && !!d.querySelector('#gedaanBewaren span') && d.querySelector('#archiefBewaren span') && /6 maanden/.test(d.getElementById('gedaanBewaren').textContent), w.eval("instelling(model, 'gedaan', 'bewaren')"));
+    controle('langer bewaren: geen vraag, meteen; het veld toont de nieuwe waarde (na "Bezig…")', !d.getElementById('keuze') && w.eval("instelling(centraalModel, 'gedaan', 'bewaren')") === '6m' && !!d.querySelector('#gedaanBewaren span') && d.querySelector('#archiefBewaren span') && /6 maanden/.test(d.getElementById('gedaanBewaren').textContent), w.eval("instelling(centraalModel, 'gedaan', 'bewaren')"));
     /* Hier niets te tellen, maar niet alle mappen hier: toch de vraag. */
     w.__doen.handelen([{ actie: 'weg', soort: 'item', b: 'k1111', id: 'h0001' }]); await stil(60); w.eval("kopieen.delete('k2222'); bouwModel()");
     await kies('gedaanBewaren', '1 week');
@@ -344,7 +344,7 @@ module.exports = async () => {
     const w = await start(od); await rust(800); const d = w.document;
     d.getElementById('tab-doen').click(); await stil(30);
     const rec = (n) => JSON.stringify([...w.__doen.model.items.values()].filter((r) => r.naam === n).map((r) => [r.soort || '', r.klaar ? 'af' : 'open', r.notitie || '']));
-    const id = (n, af) => w.eval("[...model.items.values()].find((r) => r.naam === '" + n + "' && !!r.klaar === " + af + ").id");
+    const id = (n, af) => w.eval("[...centraalModel.items.values()].find((r) => r.naam === '" + n + "' && !!r.klaar === " + af + ").id");
     w.__doen.actieOpenen(id('Recept', true)); await stil(40);
     const nt = d.getElementById('actieNotitie'); nt.value = 'pasta met saus'; nt.dispatchEvent(new w.Event('input')); await stil(20);
     d.getElementById('actieOpslaan').click(); await stil(60);
