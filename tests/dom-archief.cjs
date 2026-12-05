@@ -262,6 +262,46 @@ module.exports = async () => {
     controle('Verwijderen: weg (met Ongedaan maken)', gedaan() === 0 && /verwijderd/.test(d2.getElementById('meldingen').textContent), d2.getElementById('meldingen').textContent);
     w2.close();
   }
+  /* 5zBZ. Een kortere bewaartijd of Archief kleiner: de vraag telt over alle mappen (review 5 dec, punt 12). Online eerst
+     alle mappen ophalen; offline wat er is, met "Minstens". */
+  if (deel('5zBZ bewaartijd en Archief: de vraag telt alle mappen (5 dec)')) {
+    const fmt = /const FORMAAT = '([^']+)'/.exec(html)[1];
+    const oud = new Date(Date.now() - 20 * 864e5).toISOString().slice(0, 16);
+    const od = onedrive(null);
+    od.zet('doen.json', JSON.stringify({ versie: fmt, instellingen: {}, mappen: { k1111: { naam: 'Huis' }, k2222: { naam: 'Werk' }, k3333: { naam: 'Club' } }, items: {} }));
+    od.zet('doen_k1111.json', JSON.stringify({ versie: fmt, map: { id: 'k1111', naam: 'Huis' }, items: { h0001: { naam: 'Kraan', klaar: oud } }, archief: { ah001: { naam: 'Oud 1', tijd: oud }, ah002: { naam: 'Oud 2', tijd: oud } } }));
+    od.zet('doen_k2222.json', JSON.stringify({ versie: fmt, map: { id: 'k2222', naam: 'Werk' }, items: { w0001: { naam: 'Mail', klaar: oud } }, archief: { aw001: { naam: 'Oud 3', tijd: oud } } }));
+    od.zet('doen_k3333.json', JSON.stringify({ versie: fmt, map: { id: 'k3333', naam: 'Club' }, items: { c0001: { naam: 'Contributie', klaar: oud } } }));
+    /* Zonder de eenmalige ronde over alle mappen (formaatNagekeken), zodat alleen de gekozen map hier staat. */
+    const w = await start(od, { formaatNagekeken: fmt + '+notities', gekozen: 'k1111' }); await rust(1500); const d = w.document;
+    w.__doen.planSync(0, true); await rust(2000);
+    controle('voorwaarde: alleen Huis hier', w.eval("kopieen.has('k1111') && !kopieen.has('k2222') && !kopieen.has('k3333')"), w.eval("gekozen + ' ' + Array.from(kopieen.keys()).join() + ' ' + JSON.stringify(KEUZES.gekozen ? 1 : 0)"));
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    const kies = async (knop, tekst) => { d.getElementById(knop).click(); await slaap(30); [...d.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim().startsWith(tekst)).click(); await rust(3000); await slaap(600); };
+    await kies('gedaanBewaren', '1 week');
+    let k = d.getElementById('keuze');
+    controle('online, Gedaan naar Archief na 1 week: eerst alle mappen opgehaald, dan precies "3 gedane acties naar Archief?"', !!k && /^3 gedane acties naar Archief\?/.test(k.getAttribute('aria-label') || k.textContent.trim()) && w.eval("kopieen.has('k2222') && kopieen.has('k3333')"), (k && (k.getAttribute('aria-label') || k.textContent)) + ' | ' + w.eval("Array.from(kopieen.keys()).join() + ' ' + instelling(model, 'gedaan', 'bewaren')"));
+    [...k.querySelectorAll('.knop')][0].click(); await slaap(30);
+    await kies('archiefBewaren', 'Uit');
+    k = d.getElementById('keuze');
+    controle('Archief Uit: alle regels van alle mappen geteld ("Alle 3 regels uit Archief verwijderen?")', !!k && /Alle 3 regels uit Archief verwijderen\?/.test(k.textContent), k && k.textContent);
+    [...k.querySelectorAll('.knop')][0].click(); await slaap(30);
+    /* Offline met een map zonder kopie: "Minstens", ook als hier niets te tellen is. */
+    w.eval("kopieen.delete('k3333'); modellen.delete('k3333'); bouwModel()");
+    Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
+    await kies('gedaanBewaren', '1 week');
+    k = d.getElementById('keuze');
+    controle('offline, niet alle mappen hier: "Minstens 2 gedane acties naar Archief?"', !!k && /Minstens 2 gedane acties naar Archief\?/.test(k.getAttribute('aria-label') || k.textContent), k && (k.getAttribute('aria-label') || k.textContent));
+    [...k.querySelectorAll('.knop')][0].click(); await slaap(30);
+    await kies('gedaanBewaren', '6 maanden');
+    controle('langer bewaren: geen vraag, meteen; het veld toont de nieuwe waarde (na "Bezig…")', !d.getElementById('keuze') && w.eval("instelling(model, 'gedaan', 'bewaren')") === '6m' && !!d.querySelector('#gedaanBewaren span') && d.querySelector('#archiefBewaren span') && /6 maanden/.test(d.getElementById('gedaanBewaren').textContent), w.eval("instelling(model, 'gedaan', 'bewaren')"));
+    /* Hier niets te tellen, maar niet alle mappen hier: toch de vraag. */
+    w.__doen.handelen([{ actie: 'weg', soort: 'item', b: 'k1111', id: 'h0001' }]); await slaap(60); w.eval("kopieen.delete('k2222'); bouwModel()");
+    await kies('gedaanBewaren', '1 week');
+    k = d.getElementById('keuze');
+    controle('hier niets, wel mappen zonder kopie: toch de vraag ("Gedane acties in andere mappen naar Archief?")', !!k && /Gedane acties in andere mappen naar Archief\?/.test(k.getAttribute('aria-label') || k.textContent), k && (k.getAttribute('aria-label') || k.textContent));
+    w.close();
+  }
   if (deel('5zAX Archief: datumregel en notitie op één regel (2 dec)')) {
     const v0 = new Date(); const vandaagT = v0.getFullYear() + '-' + String(v0.getMonth() + 1).padStart(2, '0') + '-' + String(v0.getDate()).padStart(2, '0');
     const od = onedrive('actie;Kast;datum=' + vandaagT + ';notitie=Eerste regel #zolder https://voorbeeld.nl/x;klaar=' + new Date().toISOString().slice(0, 16) + '\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');

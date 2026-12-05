@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dliYf3sy0BbudjRCWSr4E0m47UvW/Lpt6mPpBXQjilw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zWrTtjxfUBiS/NmaqhXyXQ2rYRNoSRSL/I+9BXCwMt0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -817,7 +817,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0AC</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0AD</div>
   </section>
 </main>
 
@@ -8646,6 +8646,23 @@ function bewarenZetten(naam, oud, nieuw) {
    Een keuzeveld met de waarde; een tik opent het paneel van onderen met de vraag voluit.
    Korter dan nu: eerst vragen, met hoeveel er verdwijnen. */
 const BEWAAR_LANG = { '1w': '1 week', '1m': '1 maand', '3m': '3 maanden', '6m': '6 maanden', '1j': '1 jaar' };
+/* Voor een telling over alle mappen (een kortere bewaartijd, Archief kleiner of uit): online eerst elke map ophalen,
+   zoals de lokale backup; de knop zegt zolang "Bezig…". Geeft het aantal mappen dat daarna nog geen kopie hier heeft
+   (offline, of ophalen mislukt): dan is de telling "minstens". */
+async function alleMappenVoorTelling(knop) {
+  const mappen = mapLijst(), mist = () => mappen.filter((c) => !kopieVan(c.id)).length;
+  if (navigator.onLine && gekoppeld && mappen.length) {
+    /* Het keuzeveld houdt zijn opbouw (tekst en pijltje): alleen de tekst wordt even "Bezig…". */
+    const sp = knop && knop.querySelector('span'), oud = sp ? sp.textContent : '', uit = knop ? knop.disabled : false;
+    if (sp) { sp.textContent = 'Bezig…'; knop.disabled = true; }
+    const erbij = mappen.map((c) => c.id).filter((b) => !sync.zoek.has(b));
+    for (const b of erbij) sync.zoek.add(b);
+    try { await wachtOpRonde(20000); } finally { if (!alleZoek.aan) for (const b of erbij) sync.zoek.delete(b); if (sp) { sp.textContent = oud; knop.disabled = uit; } }
+  }
+  return mist();
+}
+/* De modellen van alle mappen die hier een kopie hebben, plus doen.json. */
+function alleModellen() { return [model].concat(mapDoelen().map(modelVan).filter(Boolean)); }
 function tekenBewaarInstelling(naam, doelId, telWeg, een, meer, waaruit, vraag, naarArchief) {
   const nu = instelling(model, naam, 'bewaren');
   const knop = $(doelId);
@@ -8654,13 +8671,19 @@ function tekenBewaarInstelling(naam, doelId, telWeg, een, meer, waaruit, vraag, 
   knop.onclick = () => keuzeLijst({
     titel: vraag,
     secties: [{ opties: Object.keys(BEWAAR_LANG).map((k) => ({ id: k, naam: BEWAAR_LANG[k], actief: nu === k })) }],
-    kies: (k) => {
+    kies: async (k) => {
       if (nu === k) return;
       const zet = () => bewarenZetten(naam, nu, k);
+      /* Alleen korter dan nu kan iets weghalen; dan eerst alle mappen voor de telling. */
+      if (!(BEWAREN[k] < BEWAREN[nu])) { zet(); return; }
+      const mist = await alleMappenVoorTelling(knop);
       const weg = telWeg(k);
-      if (!weg) { zet(); return; }
+      /* Niet alle mappen hier: "minstens", en ook bij 0 de vraag (elders kan er wel iets zijn). */
+      if (!weg && !mist) { zet(); return; }
       const archief = !!(naarArchief && naarArchief());
-      bevestigPaneel(Object.assign({ titel: telTekst(weg, een, meer) + (waaruit ? ' uit ' + waaruit : '') + (archief ? ' naar Archief?' : ' verwijderen?'), opJa: zet }, archief ? { ja: 'Naar Archief', rood: false } : {}));
+      /* Hier niets, maar niet alle mappen hier: de vraag zonder aantal. */
+      const wat = !weg ? meer.charAt(0).toUpperCase() + meer.slice(1) + ' in andere mappen' : (mist ? 'Minstens ' : '') + telTekst(weg, een, meer);
+      bevestigPaneel(Object.assign({ titel: wat + (waaruit ? ' uit ' + waaruit : '') + (archief ? ' naar Archief?' : ' verwijderen?'), opJa: zet }, archief ? { ja: 'Naar Archief', rood: false } : {}));
     }
   });
 }
@@ -8684,7 +8707,7 @@ function tekenLogboekInstelling() {
 function tekenGedaanInstelling() {
   tekenBewaarInstelling('gedaan', 'gedaanBewaren', (k) => {
     const grens = gedaanGrens(model, new Date(), k);
-    return [model].concat(mapDoelen().map(modelVan).filter(Boolean)).reduce((n, m) => n + Array.from(m.items.values()).filter((x) => isGedaan(x) && x.klaar.slice(0, 10) < grens).length, 0);
+    return alleModellen().reduce((n, m) => n + Array.from(m.items.values()).filter((x) => isGedaan(x) && x.klaar.slice(0, 10) < grens).length, 0);
   }, 'gedane actie', 'gedane acties', '', 'Gedaan naar Archief na', () => archiefBewaren(model) > 0); // archiveren
 }
 /* ---------- lokale backup ----------
@@ -8902,8 +8925,8 @@ function lokaalHerinneren() {
 /* Archief bijhouden: één lijst, Uit (0, in het bestand) en de aantallen 50, 100, 250, 500; geen schakelaar.
    Een eerder ingestelde andere waarde (oudere versie) staat erbij zolang hij geldt. */
 const LOGBEWAAR = {
-  archief: { knop: 'archiefBewaren', titel: 'Archief bijhouden', nu: () => archiefBewaren(model), verz: () => hm().archief,
-    een: 'regel', meer: 'regels', alle: (n) => (n === 1 ? 'De regel' : 'Alle ' + n + ' regels') + ' uit Archief', oud: (n) => n + ' oudste ' + (n === 1 ? 'regel' : 'regels') + ' uit Archief' }
+  archief: { knop: 'archiefBewaren', titel: 'Archief bijhouden', nu: () => archiefBewaren(model), alle: () => alleModellen().map((m) => m.archief).filter(Boolean),
+    een: 'regel', meer: 'regels', allemaal: (n) => (n === 1 ? 'De regel' : 'Alle ' + n + ' regels') + ' uit Archief', oud: (n) => n + ' oudste ' + (n === 1 ? 'regel' : 'regels') + ' uit Archief' }
 };
 function logBewarenKiezen(naam) {
   const L = LOGBEWAAR[naam], nu = L.nu();
@@ -8914,14 +8937,17 @@ function logBewarenKiezen(naam) {
     kies: (id) => logBewarenZetten(naam, id)
   });
 }
-function logBewarenZetten(naam, v) {
+async function logBewarenZetten(naam, v) {
   const L = LOGBEWAAR[naam], nu = String(L.nu());
   if (!LOG_BEWAREN.test(v) || v === nu) return;
   const zet = () => bewarenZetten(naam, nu, v);
-  /* Lager dan wat er nu is: eerst bevestigen, met hoeveel er verdwijnen. */
-  const weg = L.verz().size - +v;
-  if (weg <= 0) { zet(); return; }
-  bevestigPaneel({ titel: (+v === 0 ? L.alle(weg) : L.oud(weg)) + ' verwijderen?', opJa: zet });
+  /* Lager dan wat er nu is: eerst bevestigen, met hoeveel er verdwijnen, over alle mappen (de instelling geldt voor
+     elke map); niet alle mappen hier: "minstens". */
+  const mist = +nu > 0 && +v < +nu ? await alleMappenVoorTelling($(L.knop)) : 0;
+  const weg = L.alle().reduce((n, a) => n + Math.max(0, a.size - +v), 0);
+  if (weg <= 0 && !mist) { zet(); return; }
+  const titel = mist ? 'Minstens ' + telTekst(weg, (+v === 0 ? '' : 'oudste ') + L.een, (+v === 0 ? '' : 'oudste ') + L.meer) + ' uit Archief' : +v === 0 ? L.allemaal(weg) : L.oud(weg);
+  bevestigPaneel({ titel: titel + ' verwijderen?', opJa: zet });
 }
 $('archiefBewaren').addEventListener('click', () => logBewarenKiezen('archief'));
 
