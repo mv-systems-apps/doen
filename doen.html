@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fIud7AAvKdTb3EL4AV+PUHwFXD2h6owF7mb/ZZepMNg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dliYf3sy0BbudjRCWSr4E0m47UvW/Lpt6mPpBXQjilw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -817,7 +817,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0AB</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0AC</div>
   </section>
 </main>
 
@@ -5758,6 +5758,11 @@ function naamFout(naam, oud, bestaat, wat) {
 }
 /* De link uit een invoervak: '' (leeg), het veilige adres, of null (geweigerd). */
 const LINK_FOUT = ['Alleen links met ', { vet: 'https://' }, ' zijn toegestaan.'];
+/* De melding bij een link die linkVanInvoer weigert: te lange zoekwoorden, of een adres zonder https. */
+function linkFout(ruw) {
+  const t = String(ruw || '').replace(/\s+/g, ' ').trim();
+  return !/^[a-z][a-z0-9+.-]*:/i.test(t) && t.length > 200 ? 'Zoekwoorden hooguit 200 tekens.' : LINK_FOUT;
+}
 /* "Wijzigingen opslaan?" voor de editor (het kruisje van de vraag = verder bewerken): Weggooien sluit,
    Opslaan bewaart (bij een fout blijft de editor open); daarna eventueel verder. */
 function wijzigingenVraag(dicht, opslaan, nogOpen, daarna) {
@@ -6500,7 +6505,7 @@ function mapOpslaan(id, st) {
   if (nf) { foutMelding(nf, true); return false; }
   if (naam[0] === '/' && naam !== c.naam) { foutMelding('Een naam kan niet met / beginnen.', true); return false; }
   const link = linkVanInvoer(st.link);
-  if (link === null) { foutMelding(LINK_FOUT, true); return false; }
+  if (link === null) { foutMelding(linkFout(st.link), true); return false; }
   foutWeg();
   const nieuw = { naam, kleur: st.kleur === 'leisteen' ? '' : st.kleur, notitie: schoonNotitie(st.notitie), link: link || '' };
   const hs = [];
@@ -7126,7 +7131,7 @@ function lijstBewerken(id, b) {
     const nf = naamFout(naam, l.naam, Array.from(m.lijsten.values()).some((x) => x.id !== id && normNaam(x.naam) === nn), 'een lijst');
     if (nf) { foutMelding(nf, true); return; }
     const link = linkVanInvoer(linkEl.value);
-    if (link === null) { foutMelding(LINK_FOUT, true); return; }
+    if (link === null) { foutMelding(linkFout(linkEl.value), true); return; }
     foutWeg(); sluitKeuze();
     const nieuw = { naam, notitie: schoonNotitie(notEl.value), link: link || '' }, hs = [];
     for (const veld of ['naam', 'notitie', 'link']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst', b, id, veld, oud: l[veld] || '', nieuw: nieuw[veld] });
@@ -8393,7 +8398,7 @@ function weerTerugMelding(id, soort, record, b) {
 function actieOpslaan() {
   const o = bd.oud;
   const naam = schoonTekst(bd.naam);
-  if (!naam) { $('actieNaam').focus(); return; }
+  if (!naam) { foutMelding('Geef een naam.'); $('actieNaam').focus(); return; }
   const nn = normNaam(naam); // één keer, niet per element
   const wat = bd.soort === 'notitie' ? 'een notitie' : 'een actie';
   /* Blijft gedaan: een gedane actie of een gedane notitie die je bewerkt zonder om te zetten. */
@@ -8407,7 +8412,7 @@ function actieOpslaan() {
   const nf = naamFout(naam, o.naam, !verhuist && !blijftAf && itemsVan(o.b || '').some((x) => x.id !== o.id && x.open && normNaam(x.naam) === nn), wat);
   if (nf) { foutMelding(nf); return; }
   const link = linkVanInvoer(bd.link);
-  if (link === null) { foutMelding(LINK_FOUT); return; }
+  if (link === null) { foutMelding(linkFout(bd.link)); return; }
   foutWeg();
   /* Vergelijken met de stand bij het openen (o), niet met nu: wat de ander intussen
      veranderde en jij niet aanraakte, blijft staan; raakten jullie hetzelfde veld,

@@ -545,9 +545,12 @@ M = [
     ('5zBW ja doet niets', "      tekst: 'Archief staat uit.', ja: 'Verwijderen', opJa: () => gedaanNaarArchief(lijst, true) });", "      tekst: 'Archief staat uit.', ja: 'Verwijderen', opJa: () => {} });"),
     ('5zBX Map? alleen betekenis voor de schermlezer', "    const aria = 'Map?, zonder map, ' + (gekozen ? 'kiezen' : 'gekozen');", "    const aria = 'Zonder map ' + (gekozen ? 'kiezen' : 'gekozen');"),
     ('5zBX Map? altijd kiezen', "    const aria = 'Map?, zonder map, ' + (gekozen ? 'kiezen' : 'gekozen');", "    const aria = 'Map?, zonder map, kiezen';"),
+    ('5zBY lege naam zonder melding', "  if (!naam) { foutMelding('Geef een naam.'); $('actieNaam').focus(); return; }", "  if (!naam) { $('actieNaam').focus(); return; }"),
+    ('5zBY linkFout altijd https', "  return !/^[a-z][a-z0-9+.-]*:/i.test(t) && t.length > 200 ? 'Zoekwoorden hooguit 200 tekens.' : LINK_FOUT;", "  return LINK_FOUT;"),
+    ('5zBY bewerkscherm oude linkmelding', "  if (link === null) { foutMelding(linkFout(bd.link)); return; }", "  if (link === null) { foutMelding(LINK_FOUT); return; }"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

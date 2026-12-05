@@ -5,6 +5,22 @@ const { html, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteer
 module.exports = async () => {
 
 
+  /* 5zBY. Een eigen melding per oorzaak (review 5 dec, punt 11): lege naam, te lange zoekwoorden, adres zonder https. */
+  if (deel('5zBY bewerkscherm: melding bij lege naam en te lange zoekwoorden (5 dec)')) {
+    const od = onedrive('actie;Fiets kopen\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    w.__doen.actieOpenen(w.__doen.acties[0].id); await slaap(30);
+    const typ = (id, t) => { const el = d.getElementById(id); el.value = t; el.dispatchEvent(new w.Event('input')); };
+    const tekst = () => [...d.querySelectorAll('.melding')].map((m) => m.textContent).join(' / ');
+    typ('actieNaam', '   '); d.getElementById('actieOpslaan').click(); await slaap(30);
+    controle('lege naam: melding "Geef een naam." en de cursor in het naamveld; niet opgeslagen', /Geef een naam\./.test(tekst()) && d.activeElement === d.getElementById('actieNaam') && !d.getElementById('actieScherm').hidden);
+    typ('actieNaam', 'Fiets kopen'); typ('actieLink', 'woord '.repeat(40)); d.getElementById('actieOpslaan').click(); await slaap(30);
+    controle('zoekwoorden langer dan 200 tekens: "Zoekwoorden hooguit 200 tekens.", niet de https-melding', /Zoekwoorden hooguit 200 tekens\./.test(tekst()) && !/zijn toegestaan/.test(tekst()) && !d.getElementById('actieScherm').hidden, [...d.querySelectorAll('.melding')].map((m) => m.textContent).join(' / ') + ' | ' + d.getElementById('actieLink').value.length);
+    typ('actieLink', 'http://www.voorbeeld.nl/fiets'); d.getElementById('actieOpslaan').click(); await slaap(30);
+    controle('adres zonder https: de https-melding', /Alleen links met https:\/\/ zijn toegestaan\./.test(tekst()) && !d.getElementById('actieScherm').hidden);
+    controle('linkFout: ook voor map en lijst (zelfde regel)', w.eval("linkFout('x'.repeat(201))") === 'Zoekwoorden hooguit 200 tekens.' && Array.isArray(w.eval("linkFout('http://a.nl')")));
+    w.close();
+  }
   if (deel('5zAF linkteken opent de link (1 dec)')) {
     const od = onedrive('actie;Fiets kopen;link=https://www.voorbeeld.nl/fiets\nactie;Bank\n');
     const w = await start(od); await rust(800); const d = w.document;
