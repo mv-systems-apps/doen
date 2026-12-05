@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2uvkxbDbXmWWl9vnJrceAwWJRAiR7BCCZFQHdNBFB2Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lUja1pM/CeXp2An+73WSREt2T/DYaUI3I1CFHKj0Hfc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0BA</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0BB</div>
   </section>
 </main>
 
@@ -2741,7 +2741,7 @@ function laagDicht(l) { if (l) lagen.delete(l.nr); }
    boven het tabblad waar je bent. Dat tabblad blijft staan (alleen verborgen): bij
    sluiten is alles er nog, ook de scrollpositie. De balk onderaan wisselt mee.
    Tijdens het wisselen van tabblad (deel.wissel) tekent toonScherm zelf. */
-const deel = { el: null, balk: '', tab: '', scroll: 0, wissel: false };
+const deel = { el: null, balk: '', tab: '', scroll: 0, wissel: false, focus: null }; // focus: wat de focus had vóór openen (terug bij sluiten)
 function deelOpen(el, balk) {
   if (!deel.el) {
     deel.tab = TABS.find((n) => !$('scherm-' + n).hidden) || 'doen';
@@ -6185,7 +6185,7 @@ $('mapLijst').addEventListener('click', (e) => {
   if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else { doen.filter = 'alles'; kiesMap(r.dataset.id); } // de regel kiest, het pijltje opent
 });
 /* Het mapscherm: kop met terug, naam, ster en potlood; daaronder de lijsten van deze map. */
-const mapSchermStand = { id: '', laag: null, volgorde: false, max: perKeer, losOpen: false, losMax: perKeer, lijst: '', lijstLaag: null, lijstMeer: new Map() }; // lijstMeer: per blok van het lijstscherm hoeveel rijen (anders PER)
+const mapSchermStand = { id: '', laag: null, volgorde: false, max: perKeer, losOpen: false, losMax: perKeer, lijst: '', lijstLaag: null, lijstMeer: new Map(), kopVol: false }; // lijstMeer: per blok van het lijstscherm hoeveel rijen (anders perKeer); kopVol: de lange naam helemaal
 function mapOpenen(id) {
   if (!centraalModel || !centraalModel.mappen.get(id)) return;
   mapSchermStand.id = id; mapSchermStand.volgorde = false; mapSchermStand.kopVol = false; mapSchermStand.losOpen = false; mapSchermStand.losMax = perKeer; // Lijst? bij openen dicht
@@ -8099,7 +8099,8 @@ for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev
 
 /* ---------- bewerkscherm (actie of notitie) ---------- */
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
-const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, map: '' };
+const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, map: '',
+  laden: false, laag: null, nieuwAan: false, nieuwGetikt: false, voorNieuw: null }; // laden: plekvelden halen een map op; laag: het venster; nieuw…: de knop Nieuw
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
 function bdGewijzigd() {
   const o = bewerkStand.oud;
@@ -9119,7 +9120,7 @@ function datumLabel(datum) {
 
 /* Backups: eerst de bestanden (de mappenlijst met Map?, dan elke map) met het aantal backups; een tik toont
    de datums van dat bestand. Een map die niet (meer) in de lijst staat, telt niet: die zet je terug via de map zelf. */
-const backupStand = { lijst: [], b: null, laag: null };
+const backupStand = { lijst: [], b: null, laag: null, kopVol: false };
 async function backupsOpenen() {
   const doel = $('backupScherm');
   deelOpen(doel, '');

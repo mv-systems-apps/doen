@@ -184,6 +184,9 @@ MUTATIES = [
   ('kleur: onbekende variabele', 'background:var(--kop-grijs)', 'background:var(--kopgrijs)'),
   ('kleur: vast icoon in de HTML weer met kleurcode', '<svg class="appic kl-kop-licht" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"', '<svg class="appic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9E2EC"'),
   ('icoon: kleurnamen in de tekening niet ingevuld', ".replace(/\\{(\\w+)\\}/g, (_, n) => KLEUR[n])", ""),
+  ('velden: deel.focus niet gedeclareerd', "wissel: false, focus: null };", "wissel: false };"),
+  ('velden: bewerkStand.voorNieuw niet gedeclareerd', "nieuwGetikt: false, voorNieuw: null };", "nieuwGetikt: false };"),
+  ('velden: kopVol niet gedeclareerd (backup)', "laag: null, kopVol: false };", "laag: null };"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

@@ -92,6 +92,23 @@ controle('icoon(): zonder opties het standaardicoon; maat, kleur en dikte vervan
     && !/[{}]/.test(c.icoon('ACTIE_VOL')) && c.icoon('ACTIE_VOL').includes('#FFFFFF') && c.icoon('INBOX_KLEIN').includes('#0A6570');
   return ok || [kaal, groot, rood, dik, wit, c.icoon('ACTIE_VOL')].join('\n');
 });
+controle('toestandsobjecten (review techniek punt 8): elk veld dat ergens een waarde krijgt, staat in de declaratie', () => {
+  const fout = [];
+  for (const m of scripts.matchAll(/^const ([a-z]\w*) = \{/gm)) {
+    let i = m.index + m[0].length, diep = 1, sleutels = new Set(), woord = '';
+    for (; i < scripts.length && diep; i++) { // sleutels op het bovenste niveau van de objectliteral
+      const c = scripts[i];
+      if (c === "'" || c === '"' || c === '`') { const e = scripts.indexOf(c, i + 1); i = e; continue; }
+      if ('{[('.includes(c)) diep++; else if ('}])'.includes(c)) diep--;
+      else if (diep === 1 && c === ':' && woord) sleutels.add(woord);
+      woord = /\w/.test(c) ? (/\w/.test(scripts[i - 1]) ? woord + c : c) : (/\s/.test(c) ? woord : '');
+    }
+    const n = m[1];
+    for (const a of scripts.matchAll(new RegExp('(?<![.\\w$])' + n + '\\.(\\w+)\\s*(?:=(?!=)|\\+=|-=|\\+\\+|--)', 'g'))) if (!sleutels.has(a[1])) fout.push(n + '.' + a[1]);
+    for (const a of scripts.matchAll(new RegExp('Object\\.assign\\(' + n + ', \\{([^}]*)\\}', 'g'))) for (const k of a[1].matchAll(/(?:^|, )(\w+)(?=[:,]|$)/g)) if (!sleutels.has(k[1])) fout.push(n + '.' + k[1] + ' (assign)');
+  }
+  return !fout.length || JSON.stringify([...new Set(fout)]);
+});
 controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder); sinds 4 dec zonder grijze vulling', () => {
   /* de tekening staat in de icoontabel (ICOON) */
   const ic = (n) => (scripts.match(new RegExp('^  ' + n + ": \\{[^\\n]*? s: '([^\\n]*)' \\},?$", 'm')) || [])[1] || '';
