@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (5-12-2026): in gebruik, versie 1352952-0B6, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (5-12-2026): in gebruik, versie 1352952-0B7, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -205,6 +205,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Accent leisteen `#334E68`, op één plek: `ACCENT` in het script (iconen) en `--accent` in de CSS (plus de
   `theme-color` in de HTML); een kerntest bewaakt dat. App-icoon: wit vinkje in een rondje op leisteen. Filterkleuren: Nu oranje `#C2410C`,
   Later blauwgroen, Ooit grijs, Herhaal groen; te laat warm rood `#B42318`.
+- Iconen op één plek: de tabel `ICOON` in het script (per icoon de tekening met plaatshouders voor maat, kleur en
+  lijndikte) en `icoon(naam, { maat, kleur, dikte })` voor een variant; een kerntest weert het achteraf bewerken van de tekst.
 - Kleur per map uit acht: leisteen, kobalt, paars, framboos, steenrood, okergeel, groen, groenblauw (contrast met wit
   minstens 4,5). De kleur zit in de titelbalk en de mapregel; knoppen en filters houden hun eigen kleur.
 - Knoppen en filters zonder vlak (behalve gekozen, +, tekstknoppen, schakelaars); velden met rand; vergrootglas op

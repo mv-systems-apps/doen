@@ -72,8 +72,28 @@ controle('notitie: datum, regel bovenaan en onderaan (een lege regel wordt herge
     '05-03  "a\\n"@2input "a\\n"@2input "\\na"@0input "\\na"@0input ""@0input "05-03 \\na"@6input "05-03 \\na"@6input "05-03 "@6input "05-03 "@6input "05-03 \\na"@6input');
 });
 
+controle('iconen op één plek (review techniek punt 5): elke tekening in ICOON met zijn plaatshouders, en geen varianten door de tekst te bewerken', () => {
+  const t = (/const ICOON = \{([\s\S]*?)\n\};/.exec(scripts) || [])[1] || '';
+  const regels = t.split('\n').filter((r) => /^\s+\w+: \{/.test(r));
+  const mis = regels.filter((r) => (/ m: /.test(r) !== /§/.test(r)) || (/ w: /.test(r) !== /‡/.test(r)) || (/ k: /.test(r) && !/¤/.test(r))).map((r) => r.trim().split(':')[0]);
+  const bewerk = (scripts.match(/\.replace(All)?\((ACCENT|\/#[0-9A-Fa-f]{6}\/g|'width="\d+" height="\d+"'|\/width="\d+" height="\d+"\/|'stroke-width="[\d.]+"')/g) || []);
+  return (regels.length >= 30 && !mis.length && !bewerk.length) || JSON.stringify({ regels: regels.length, mis, bewerk });
+});
+controle('icoon(): zonder opties het standaardicoon; maat, kleur en dikte vervangen alleen hun eigen plaatshouder', () => {
+  const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], acc = (/const ACCENT = '[^']*';/.exec(scripts) || [''])[0];
+  const c = vm.createContext({}); const fn = (/function icoon\(naam, o = \{\}\) \{[\s\S]*?\n\}/.exec(scripts) || [''])[0]; /* functieBron struikelt over de standaardwaarde {} */
+  vm.runInContext(acc + '\n' + tabel + '\n' + fn + '\nthis.icoon = icoon; this.ACCENT = ACCENT;', c);
+  const kaal = c.icoon('KRUIS'), groot = c.icoon('KRUIS', { maat: 31 }), rood = c.icoon('KRUIS', { kleur: '#AA0000' }), dik = c.icoon('KRUIS', { dikte: '3.3' }), wit = c.icoon('VINK_WIT');
+  const ok = /width="24" height="24"/.test(kaal) && kaal.includes('stroke="' + c.ACCENT + '"') && !/[§¤‡]/.test(kaal)
+    && /width="31" height="31"/.test(groot) && groot.includes('viewBox="0 0 24 24"') && groot.replace(/31/g, '24') === kaal
+    && rood.includes('stroke="#AA0000"') && !rood.includes(c.ACCENT) && /width="24"/.test(rood)
+    && dik.includes('stroke-width="3.3"') && dik.replace('3.3', '2') === kaal
+    && wit.includes('stroke="#FFFFFF"') && wit.includes('stroke-width="2.6"');
+  return ok || [kaal, groot, rood, dik, wit].join('\n');
+});
 controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder); sinds 4 dec zonder grijze vulling', () => {
-  const ic = (n) => (scripts.match(new RegExp('const ' + n + " = '([^\\n]*)';")) || [])[1] || '';
+  /* de tekening staat in de icoontabel (ICOON) */
+  const ic = (n) => (scripts.match(new RegExp('^  ' + n + ": \\{[^\\n]*? s: '([^\\n]*)' \\},?$", 'm')) || [])[1] || '';
   const boven = ic('REGEL_BOVEN'), onder = ic('REGEL_ONDER');
   const blok = (t) => t.indexOf('<rect'), streep = (t) => t.indexOf('M4 ');
   return (/<rect[^>]*fill="none"/.test(boven) && /<rect[^>]*fill="none"/.test(onder) && blok(boven) < streep(boven) && streep(onder) < blok(onder) && /y="3"/.test(boven) && /y="13"/.test(onder)) || [boven, onder].join(' | ');

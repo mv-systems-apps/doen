@@ -172,6 +172,11 @@ MUTATIES = [
   ('gew: niet opgeruimd', "    if (weg) { gewSchrijf(r, m); n++; }", ""),
   ('gew: opruimen telt niet', "    if (weg) { gewSchrijf(r, m); n++; }", "    if (weg) { gewSchrijf(r, m); }"),
   ('gew: niet streng gelezen', "    gew: { type: 'tekst', streng: true, geldig:", "    gew: { type: 'tekst', geldig:"),
+  ('icoon: maat genegeerd', "replaceAll('§', String(o.maat || d.m))", "replaceAll('§', String(d.m))"),
+  ('icoon: eigen kleur genegeerd', "replaceAll('¤', o.kleur || d.k || ACCENT)", "replaceAll('¤', d.k || ACCENT)"),
+  ('icoon: standaardkleur van de tabel genegeerd', "replaceAll('¤', o.kleur || d.k || ACCENT)", "replaceAll('¤', o.kleur || ACCENT)"),
+  ('icoon: dikte genegeerd', "replaceAll('‡', String(o.dikte || d.w))", "replaceAll('‡', String(d.w))"),
+  ('icoon: alleen de eerste plaatshouder', "return d.s.replaceAll('§'", "return d.s.replace('§'"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
