@@ -739,6 +739,53 @@ module.exports = async () => {
     controle('onbekende waarde: terug naar 50', tel() === 50, String(tel()));
     w.close();
   }
+  /* 5zC6. Donkere modus (Instellingen, Weergave; per apparaat): Uit, Aan, Systeem, Op tijd, Zon. */
+  if (deel('5zC6 donkere modus: instelling en toepassen (5 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    let w = await start(od); await rust(800); let d = w.document;
+    const html = () => d.documentElement.classList.contains('donker'), veld = () => d.querySelector('#donkerStand span').textContent;
+    const kies = async (naam) => { d.getElementById('donkerStand').click(); await stil(30); [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === naam).click(); await stil(40); };
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    const opties = async () => { d.getElementById('donkerStand').click(); await stil(30); const t = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()).join(); w.__doen.sluitKeuze(); await stil(20); return t; };
+    controle('Weergave: Donker staat op Uit; licht; vijf keuzes', veld() === 'Uit' && !html() && (await opties()) === 'Uit,Aan,Systeem,Op tijd,Zon' && d.getElementById('donkerStand').closest('.kaart') === d.getElementById('swZoom').closest('.kaart'));
+    await kies('Aan');
+    controle('Aan: meteen donker, bewaard op dit apparaat, geen extra regels', html() && veld() === 'Aan' && (await w.__doen.kvGet('donker')).stand === 'aan' && !d.querySelector('.donkerrij'));
+    await kies('Op tijd');
+    const van = d.querySelector('#donkerVan input'), tot = d.querySelector('#donkerTot input');
+    controle('Op tijd: twee regels met de tijdkiezer van het apparaat, 21:00 en 07:00; donker volgens de klok', !!van && !!tot && van.type === 'time' && van.value === '21:00' && tot.value === '07:00'
+      && d.querySelector('#donkerVanLabel').textContent === 'Donker vanaf' && d.querySelector('#donkerTotLabel').textContent === 'Licht vanaf' && html() === w.__doen.donkerNu().donker);
+    const uur = new Date().getHours(), nuDonker = (h1, h2) => { const a = String(h1).padStart(2, '0') + ':00', b = String(h2).padStart(2, '0') + ':00'; van.value = a; van.dispatchEvent(new w.Event('change')); return b; };
+    /* van nu-1 tot nu+2 uur: nu donker */
+    const b = nuDonker((uur + 23) % 24, (uur + 2) % 24); await stil(30);
+    const tot2 = d.querySelector('#donkerTot input'); tot2.value = b; tot2.dispatchEvent(new w.Event('change')); await stil(40);
+    controle('tijden gewijzigd: bewaard, en donker als nu binnen van–tot valt', html() && (await w.__doen.kvGet('donker')).tot === b && d.querySelector('#donkerTot span').textContent === b);
+    const v3 = d.querySelector('#donkerVan input'); v3.value = String((uur + 1) % 24).padStart(2, '0') + ':00'; v3.dispatchEvent(new w.Event('change')); await stil(40);
+    controle('nu buiten van–tot: licht', !html());
+    /* Systeem: volgt het apparaat */
+    w.matchMedia = () => ({ matches: true, addEventListener() {} });
+    await kies('Systeem');
+    controle('Systeem: volgt het apparaat (donker); de regels van Op tijd weg', html() && !d.querySelector('.donkerrij'));
+    /* Zon: zonder bekende tijdzone kan het niet; met Amsterdam twee keuzes en de plaats */
+    const tzOud = process.env.TZ;
+    process.env.TZ = 'Nergens/Onbekend'; await kies('Zon');
+    controle('Zon met een onbekende tijdzone: melding, de keuze blijft Systeem', veld() === 'Systeem' && /tijdzone/.test(d.getElementById('meldingen').textContent));
+    process.env.TZ = 'Europe/Amsterdam'; await kies('Zon');
+    const zv = d.getElementById('donkerZonVan');
+    controle('Zon (Amsterdam): Donker vanaf, Licht vanaf (Precies) en Plaats Amsterdam', veld() === 'Zon' && !!zv && zv.querySelector('span').textContent === 'Precies' && d.querySelector('#donkerZonTot span').textContent === 'Precies'
+      && /Amsterdam/.test(d.querySelector('#donkerPlaatsLabel').parentNode.textContent));
+    zv.click(); await stil(30);
+    const zo = [...d.querySelectorAll('#keuze .optie')];
+    controle('Donker vanaf: vijf keuzes rond zonsondergang', zo.map((o) => o.textContent.trim()).join() === '1 uur voor zonsondergang,30 min voor zonsondergang,Zonsondergang,30 min na zonsondergang,1 uur na zonsondergang');
+    zo[1].click(); await stil(40);
+    controle('30 min ervoor: bewaard en in het veld', (await w.__doen.kvGet('donker')).zonVan === -30 && d.querySelector('#donkerZonVan span').textContent === '30 min ervoor' && html() === w.__doen.donkerNu().donker);
+    if (tzOud === undefined) delete process.env.TZ; else process.env.TZ = tzOud;
+    w.close(); vensters.length = 0;
+    /* Starten met Aan: meteen donker */
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    w = await start(onedrive(''), { donker: { stand: 'aan', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0 } }, idb); await stil(50); d = w.document;
+    controle('starten met Aan: donker', d.documentElement.classList.contains('donker'));
+    w.close(); vensters.length = 0;
+  }
   if (deel('5zB7 lijstscherm: dezelfde regel als op Lijsten (notitieregel, link naast de naam) (3 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;

@@ -848,7 +848,7 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const f = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('FILTER_LANG')[k] + ','));
     const rgb = (h) => 'rgb(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
-    controle('Nu niet gekozen (4 dec): geen vlak, icoon en cijfer #C2410C; Herhalend ook zonder vlak', f('nu').style.background === '' && f('nu').style.color === rgb('#C2410C') && f('herhaal').style.background === '', f('nu').style.background + ' ' + f('nu').style.color);
+    controle('Nu niet gekozen: geen vlak, icoon en cijfer in de kleur van Nu (als variabele, zodat de donkere modus hem kan zetten); Herhalend ook zonder vlak', f('nu').style.background === '' && f('nu').style.color === 'var(--filter-nu)' && f('herhaal').style.background === '', f('nu').style.background + ' ' + f('nu').style.color);
     const wann = (id) => d.querySelector('#doenLijst .actierij[data-id="' + id + '"] .wanneer');
     controle('te laat: datum en icoon warm rood; vandaag: icoon in de kleur van Nu, gewone tekst', wann('u0002').classList.contains('laat') && w.getComputedStyle(wann('u0002')).color === rgb('#B42318') && wann('u0002').querySelector('.wicoon svg').getAttribute('stroke') === '#B42318' && wann('u0001').querySelector('.wicoon svg').getAttribute('stroke') === '#C2410C' && !wann('u0001').classList.contains('laat'));
     const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok]')].map((b) => b.dataset.blok).join();

@@ -192,6 +192,52 @@ controle('regel: CSS: geen selector twee keer (zelfde @media); alleen het hoeken
   }
   return (regels.length > 300 && !fout.length) || 'dubbel: ' + fout.join(' | ');
 });
+/* ---------- donkere modus ---------- */
+function donkerContext(tz) {
+  const c = vm.createContext({ Intl, window: {}, document: {} });
+  const plaatsen = (/const ZON_PLAATSEN = '[^']*';/.exec(scripts) || [''])[0];
+  vm.runInContext(["const DONKER_STANDEN = ['uit', 'aan', 'systeem', 'tijd', 'zon'];", 'const ZON_VERSCHUIF = [-60, -30, 0, 30, 60];', 'const UUR_MIN = /^([01]\\d|2[0-3]):[0-5]\\d$/;',
+    "let donker = { stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0 };", plaatsen, 'let zonPlaatsen = null;',
+    ...['donkerLezen', 'plaatsVanTijdzone', 'zonTijden', 'donkerMomenten', 'systeemDonker', 'donkerNu'].map(functieBron),
+    'function eigenTijdzone() { return ' + JSON.stringify(tz || 'Europe/Amsterdam') + '; }',
+    'this.zet = (o) => donkerLezen(o); this.stand = () => JSON.stringify(donker); this.donkerNu = donkerNu; this.zonTijden = zonTijden; this.plaats = plaatsVanTijdzone;'].join('\n'), c);
+  return c;
+}
+controle('donker: zonsop- en ondergang binnen 3 minuten van een onafhankelijke berekening (astral), ook zuidelijk en in de poolnacht', () => {
+  const c = donkerContext(), uit = [];
+  const ref = [['Europe/Amsterdam', [2026, 5, 21], '03:18', '20:06'], ['Europe/Amsterdam', [2026, 11, 21], '07:48', '15:28'], ['Europe/Amsterdam', [2026, 2, 20], '05:43', '17:53'],
+    ['Asia/Kolkata', [2026, 11, 21], '00:42', '11:27'], ['Australia/Sydney', [2026, 11, 21], '18:41', '09:05']];
+  const min = (hm) => +hm.slice(0, 2) * 60 + +hm.slice(3), dmin = (d) => d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
+  const verschil = (a, b) => { const x = Math.abs(a - b) % 1440; return Math.min(x, 1440 - x); };
+  for (const [tz, [j, m, d], op, onder] of ref) {
+    const p = c.plaats(tz), z = c.zonTijden(new Date(j, m, d), p.lat, p.lon);
+    if (!z || verschil(dmin(z.op), min(op)) > 3 || verschil(dmin(z.onder), min(onder)) > 3) uit.push(tz + ' ' + [j, m + 1, d].join('-') + ': ' + (z ? z.op.toISOString().slice(11, 16) + '/' + z.onder.toISOString().slice(11, 16) : 'null'));
+  }
+  const pool = c.plaats('Arctic/Longyearbyen') || { lat: 78.2, lon: 15.6 };
+  if (c.zonTijden(new Date(2026, 11, 21), pool.lat, pool.lon) !== null) uit.push('poolnacht niet herkend');
+  if (!c.plaats('Asia/Calcutta') || !c.plaats('Europe/Amsterdam') || c.plaats('Europe/Amsterdam').naam !== 'Amsterdam' || c.plaats('Nergens/Bestaat')) uit.push('tijdzonetabel');
+  return !uit.length || uit.join('; ');
+});
+controle('donker: Op tijd (ook over middernacht), Zon met verschuiving, en het volgende wisselmoment', () => {
+  const c = donkerContext(), uit = [];
+  const t = (h, m, d = 5) => new Date(2026, 11, d, h, m);
+  const kijk = (naam, nu, verwacht, wisselNaar) => { const r = c.donkerNu(nu); const w = r.wissel === null ? null : new Date(nu.getTime() + r.wissel);
+    if (r.donker !== verwacht || (wisselNaar === null ? w !== null : !w || w.getTime() !== wisselNaar.getTime())) uit.push(naam + ': ' + r.donker + ' ' + (w ? w.toString().slice(4, 21) : 'null')); };
+  c.zet({ stand: 'tijd', van: '21:00', tot: '07:00' });
+  kijk('22:00', t(22, 0), true, t(7, 0, 6)); kijk('03:00', t(3, 0), true, t(7, 0)); kijk('12:00', t(12, 0), false, t(21, 0)); kijk('precies 21:00', t(21, 0), true, t(7, 0, 6));
+  c.zet({ stand: 'tijd', van: '08:00', tot: '17:30' }); kijk('overdag donker', t(12, 0), true, t(17, 30)); kijk('avond', t(20, 0), false, t(8, 0, 6));
+  c.zet({ stand: 'tijd', van: '07:00', tot: '07:00' }); kijk('gelijke tijden', t(12, 0), false, null);
+  c.zet({ stand: 'aan' }); kijk('aan', t(12, 0), true, null); c.zet({ stand: 'uit' }); kijk('uit', t(23, 0), false, null);
+  c.zet({ stand: 'onzin', van: '25:00', zonVan: 15 }); if (c.donkerNu(t(23, 0)).donker !== false || c.stand() !== JSON.stringify({ stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0 })) uit.push('onbekende waarden niet terug naar de standaard: ' + c.stand());
+  /* Zon (Amsterdam, 5 dec): ondergang rond 15:31 UTC; met 30 min ervoor donker vanaf ongeveer 15:01 UTC. */
+  const p = c.plaats('Europe/Amsterdam'), z = c.zonTijden(new Date(2026, 11, 5), p.lat, p.lon);
+  c.zet({ stand: 'zon', zonVan: -30, zonTot: 60 });
+  const voor = new Date(z.onder.getTime() - 31 * 6e4), na = new Date(z.onder.getTime() - 29 * 6e4), ochtend = new Date(z.op.getTime() + 59 * 6e4), laterOchtend = new Date(z.op.getTime() + 61 * 6e4);
+  if (c.donkerNu(voor).donker || !c.donkerNu(na).donker) uit.push('zon −30 min');
+  if (!c.donkerNu(ochtend).donker || c.donkerNu(laterOchtend).donker) uit.push('zon +60 min ochtend');
+  if (Math.abs(c.donkerNu(voor).wissel - 6e4) > 1) uit.push('wissel zon ' + c.donkerNu(voor).wissel);
+  return !uit.length || uit.join('; ');
+});
 controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder), zonder grijze vulling', () => {
   const c = iconenContext(), boven = c.icoon('REGEL_BOVEN'), onder = c.icoon('REGEL_ONDER');
   const blok = (t) => t.indexOf('<rect'), streep = (t) => t.indexOf('M4 ');
@@ -1333,14 +1379,20 @@ controle('regel: veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, i
   return !verdacht.length || verdacht.join(' | ');
 });
 controle('meldingen: systeemknoppen over de breedte en omrand (zoals Afmelden), niet gevuld', () =>
-  ((cssRegel('.melding .knoppen .knop').flex || '').startsWith('1 1 0') && cssRegel('.melding .knop').background === 'var(--wit)' && cssRegel('.melding .knop').color === 'var(--accent)' && cssRegel('.melding .knop').border === '2px solid var(--accent)') || JSON.stringify(cssRegel('.melding .knop')));
+  ((cssRegel('.melding .knoppen .knop').flex || '').startsWith('1 1 0') && cssRegel('.melding .knop').background === 'var(--oppervlak)' && cssRegel('.melding .knop').color === 'var(--accent)' && cssRegel('.melding .knop').border === '2px solid var(--accent)') || JSON.stringify(cssRegel('.melding .knop')));
 controle('regel: kleuren op één plek (review techniek punt 6): het palet in :root, het script spiegelt het in KLEUR, verder nergens een kleurcode', () => {
   const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || ['', ''])[1];
   const rootTekst = [...css.matchAll(/:root\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
   const palet = {}; for (const m of rootTekst.matchAll(/--([\w-]+):\s*([^;}]+)/g)) palet[m[1]] = m[2].trim();
   const fout = [];
   /* 1. CSS buiten :root: geen kleurcodes; doorzichtig alleen als rgba(var(--…-rgb), a) */
-  const cssRest = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/:root\{[^}]*\}/g, '');
+  /* De donkere modus: een eigen blok :root.donker (alleen namen die :root kent) en de omzetting van iconkleuren
+     ([stroke="#…"]/[fill="#…"] met een kleur uit KLEUR, naar een bestaande variabele). */
+  const donkerTekst = ((/:root\.donker\{([^}]*)\}/.exec(css) || ['', ''])[1]);
+  const donker = {}; for (const m of donkerTekst.matchAll(/--([\w-]+):\s*([^;}]+)/g)) donker[m[1]] = m[2].trim();
+  const omzet = [...css.matchAll(/:root\.donker \[(stroke|fill)="(#[0-9A-F]{6})"\]\{\1:var\(--([\w-]+)\)\}/g)];
+  let cssRest = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/:root\{[^}]*\}/g, '').replace(/:root\.donker\{[^}]*\}/g, '');
+  for (const m of omzet) cssRest = cssRest.replace(m[0], '');
   (cssRest.match(/#[0-9A-Fa-f]{3,8}\b|rgba?\((?!var\(--[\w-]+-rgb\),[\d.]+\))[^)]*\)/g) || []).forEach((k) => fout.push('css ' + k));
   /* 2. HTML buiten style en script: alleen theme-color */
   html.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, '').split('\n').filter((l) => /#[0-9A-Fa-f]{6}/.test(l) && !/name="theme-color"/.test(l)).forEach((l) => fout.push('html ' + l.trim().slice(0, 60)));
@@ -1351,6 +1403,13 @@ controle('regel: kleuren op één plek (review techniek punt 6): het palet in :r
   const kleur = {}; for (const m of kb.matchAll(/(\w+): '(#[0-9A-F]{6})'/g)) kleur[m[1]] = m[2];
   for (const [k, v] of Object.entries(kleur)) { const n = k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()); if (palet[n] !== v) fout.push('KLEUR.' + k + ' ' + v + ' ≠ --' + n + ' ' + palet[n]); }
   if ((/name="theme-color" content="([^"]+)"/.exec(html) || [])[1] !== palet.accent) fout.push('theme-color');
+  /* 4b. donker: alleen bestaande namen, iets wezenlijks (meer dan 20), kanalen kloppen; omzetting alleen van KLEUR-waarden */
+  Object.keys(donker).filter((n) => !(n in palet)).forEach((n) => fout.push('donker onbekend --' + n));
+  if (Object.keys(donker).length < 20) fout.push('donker te klein');
+  for (const [n, v] of Object.entries(donker)) if (/-rgb$/.test(n) && donker[n.slice(0, -4)]) { const h = donker[n.slice(0, -4)]; if ([1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join() !== v.replace(/\s/g, '')) fout.push('donker kanaal ' + n); }
+  /* elke kleur uit KLEUR met een donkere waarde wordt in iconen ook omgezet (anders blijft dat icoon licht-donker op donker) */
+  for (const [k, v] of Object.entries(kleur)) { const n = k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()); if (n in donker && !omzet.some((m) => m[2] === v)) fout.push('niet omgezet ' + k); }
+  for (const m of omzet) { if (!Object.values(kleur).includes(m[2])) fout.push('omzet ' + m[2] + ' niet in KLEUR'); if (!(m[3] in palet)) fout.push('omzet naar onbekend --' + m[3]); }
   /* 5. het palet heeft elke kleur één keer, en de kanalen kloppen met hun kleur */
   const hex = Object.entries(palet).filter(([, v]) => /^#/.test(v)), dubbel = hex.filter(([, v], i) => hex.findIndex(([, w]) => w === v) !== i);
   dubbel.forEach(([n]) => fout.push('dubbel --' + n));

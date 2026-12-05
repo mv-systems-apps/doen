@@ -1,5 +1,5 @@
 """Toegankelijkheid in een echte browser (axe-core, alleen testgereedschap; komt nooit in de app): de belangrijkste
-schermen op de regels van WCAG 2.1 A en AA (labels, contrast, rollen, namen van knoppen). Een overtreding = FOUT.
+schermen op de regels van WCAG 2.1 A en AA (labels, contrast, rollen, namen van knoppen), in licht én donker. Een overtreding = FOUT.
   python3 test-toegankelijk.py   (AXE=<pad naar axe.min.js>; standaard uit NODE_PATH of /tmp/testenv)
   APP=<map> python3 test-toegankelijk.py
 """
@@ -58,11 +58,15 @@ async def main():
         await pg.add_init_script(KORT); await pg.goto(BASIS + 'doen.html'); await pg.wait_for_timeout(800)
         await pg.evaluate(DATA); await pg.wait_for_timeout(300)
         await pg.add_script_tag(path=AXE)
-        for naam, js in SCHERMEN:
-            await pg.evaluate(js); await pg.wait_for_timeout(250)
-            v = await pg.evaluate(AXE_RUN)
-            print(f"  {'ok  ' if not v else 'FOUT'} {naam}" + ('' if not v else ' — ' + '; '.join(v)))
-            if v: fouten.append(naam)
+        # Licht, en dan dezelfde schermen in de donkere modus (contrast: de donkere kleuren moeten ook voldoen).
+        for modus in ('licht', 'donker'):
+            if modus == 'donker': await pg.evaluate("() => { sluitKeuze(); donkerZetten({ stand: 'aan' }); }")
+            for naam, js in SCHERMEN:
+                await pg.evaluate(js); await pg.wait_for_timeout(250)
+                v = await pg.evaluate(AXE_RUN)
+                label = naam + (' (donker)' if modus == 'donker' else '')
+                print(f"  {'ok  ' if not v else 'FOUT'} {label}" + ('' if not v else ' — ' + '; '.join(v)))
+                if v: fouten.append(label)
         if pagefout: print('  FOUT pagina: ' + '; '.join(pagefout)); fouten.append('pagina')
         await b.close()
     print('\n' + ('GEEN FOUTEN' if not fouten else f'{len(fouten)} FOUT(EN): ' + ', '.join(fouten)))

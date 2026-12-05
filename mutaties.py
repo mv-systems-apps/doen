@@ -188,11 +188,16 @@ MUTATIES = [
   ('sleutels: wegHids niet in de reset', "'klad', 'botsingen', 'wegHids'].concat(Object.keys(KEUZES));", "'klad', 'botsingen'].concat(Object.keys(KEUZES));"),
   ('css: dode regel terug', '  .actierij .notitie .ntekst,.keuzerij', '  .item .notitie .ntekst,.actierij .notitie .ntekst,.keuzerij'),
   ('css: selector weer dubbel', '  .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}', '  .kopbalk .volgorde{position:relative;left:-2px}.kopbalk .volgorde{margin-right:-8px}'),
-  ('opmaak: meldingknop gevuld', ".melding .knop{background:var(--wit);color:var(--accent);", ".melding .knop{background:var(--accent);color:var(--accent);"),
+  ('opmaak: meldingknop gevuld', ".melding .knop{background:var(--oppervlak);color:var(--accent);", ".melding .knop{background:var(--accent);color:var(--accent);"),
   ('opmaak: body niet vast', "display:flex;flex-direction:column;overflow:hidden;position:fixed;inset:0}", "display:flex;flex-direction:column;overflow:hidden;position:relative;inset:0}"),
   ('opmaak: rondje krimpt', 'd var(--lijn);background:var(--achter)}\n  .rondsvg{flex-shrink:0}', 'd var(--lijn);background:var(--achter)}\n  .rondsvg{flex-shrink:1}'),
   ('rondje: vol te klein', '<circle cx="14" cy="14" r="13.5" fill="\' + ACCENT', '<circle cx="14" cy="14" r="12.4" fill="\' + ACCENT'),
   ('notitie-icoon: blokje onderaan bij bovenaan', "  REGEL_BOVEN: { m: 22, w: '2', s:", "  REGEL_BOVEN_OUD: { m: 22, w: '2', s:"),
+  ('donker: lengte verkeerd om', 'const n = Math.round(jd - 2451545.0 + 0.0008), js = n - lon / 360;', 'const n = Math.round(jd - 2451545.0 + 0.0008), js = n + lon / 360;'),
+  ('donker: poolnacht niet herkend', '  if (cw < -1 || cw > 1) return null;\n', ''),
+  ('donker: gelijke tijden toch donker', "if (donker.stand === 'tijd' && donker.van === donker.tot) return { donker: false, wissel: null };", 'if (false) return { donker: false, wissel: null };'),
+  ('donker: verschuiving bij ondergang genegeerd', 'uit.push({ t: new Date(z.onder.getTime() + donker.zonVan * 6e4), donker: true }', 'uit.push({ t: new Date(z.onder.getTime()), donker: true }'),
+  ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

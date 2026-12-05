@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (5-12-2026): in gebruik, versie 1352952-0C2, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (5-12-2026): in gebruik, versie 1352952-0C3, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -203,7 +203,9 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 ### 5.5 Instellingen
 - Op volgorde: Synchroniseren (aangemeld als, OneDrive-map, Bijgewerkt, Nu synchroniseren, afmelden), Lijsten (per
   apparaat: Openen met, Nieuw item, Volgende week vanaf, Standaard tonen), Weergave (per apparaat: Tabbalk, Archief in
-  de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer: 25 · 50 · 100 · 150 · 250, standaard 50), Bewaren (Archief bijhouden, Gedaan
+  de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer: 25 · 50 · 100 · 150 · 250, standaard 50; Donker: Uit · Aan · Systeem · Op tijd · Zon, standaard
+  Uit; bij Op tijd Donker vanaf / Licht vanaf met de tijdkiezer van het apparaat, bij Zon Donker vanaf / Licht vanaf van
+  1 uur voor tot 1 uur na zonsondergang/-opgang en de Plaats), Bewaren (Archief bijhouden, Gedaan
   naar Archief na, Logboek), Lokale backup, Gegevens (Backups per bestand, Logboek), App (versiestempel, Opslag vastgezet).
 - Een kortere bewaartijd voor Gedaan of Archief kleiner/Uit: online eerst alle mappen ophalen (het veld zegt even
   "Bezig…") en dan precies tellen over alle mappen; offline of niet alles opgehaald: "Minstens n …", en ook zonder
@@ -217,6 +219,13 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   `rgba(var(--…-rgb), a)`); het script spiegelt wat het nodig heeft in `KLEUR` (zelfde namen), en icoontekeningen
   noemen een vaste tweede kleur bij naam (`{wit}`). Verder staat nergens een kleurcode, op de `theme-color` na; een
   kerntest bewaakt dat, ook dat `KLEUR` en `:root` gelijk zijn.
+- Donkere modus: `:root.donker` geeft dezelfde namen donkere waarden (bijna zwarte achtergrond `#11161C`, kaarten `#1B222B`,
+  lichte tekst; mapkleuren, wit en geel blijven). Vlakken hebben een eigen rol naast lijnen (`--oppervlak`, `--accent-vlak`,
+  `--herhaal-aan`), zodat gevulde knoppen donker blijven met witte tekst. Iconen uit het script houden hun kleur in de tekening;
+  in donker zet een CSS-regel per kleur (`[stroke="#…"]`, `[fill="#…"]`) ze om. Wisselen gebeurt meteen, met één timer tot
+  het volgende moment (en opnieuw bij terugkomen in de app). Zon rekent zonsop- en ondergang zelf uit (zonsvergelijking),
+  op de plaats van de tijdzone van het apparaat (tabel uit de openbare tijdzonedatabase); onbekende tijdzone: Zon kan niet.
+  Bij het starten wordt Donker als eerste gelezen, zodat het scherm niet eerst licht verschijnt.
 - Accent leisteen `#334E68` (`--accent`, `KLEUR.accent` = `ACCENT`). App-icoon: wit vinkje in een rondje op leisteen. Filterkleuren: Nu oranje `#C2410C`,
   Later blauwgroen, Ooit grijs, Herhaal groen; te laat warm rood `#B42318`.
 - Iconen op één plek: de tabel `ICOON` in het script (per icoon de tekening met plaatshouders voor maat, kleur en

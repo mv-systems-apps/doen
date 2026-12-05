@@ -577,7 +577,13 @@ M = [
     ('p10 vaste kop zonder icoon', "  if (icoon) kop.innerHTML = icoon;\n", ""),
     ('p10 vaste kop zonder eigen klasse', "kop.className = 'kopbalk' + (klasse ? ' ' + klasse : '');\n  if (icoon)", "kop.className = 'kopbalk';\n  if (icoon)"),
     ('p10 filter: icoon niet wit als gekozen', "  const kl = aan ? KLEUR.wit : kleur;", "  const kl = kleur;"),
-    ('p10 filter: geen tekstkleur', "  b.style.color = kl;\n  return svgIcoon(pad(kl), kl, maat);", "  return svgIcoon(pad(kl), kl, maat);"),
+    ('p10 filter: geen tekstkleur', "  b.style.color = aan ? kl : kleurVar(kl);\n  return svgIcoon(pad(kl), kl, maat);", "  return svgIcoon(pad(kl), kl, maat);"),
+    ('dm keuze niet bewaard', "function donkerZetten(wijzig) { Object.assign(donker, wijzig); keuzeBewaren('donker'); donkerToepassen();", 'function donkerZetten(wijzig) { Object.assign(donker, wijzig); donkerToepassen();'),
+    ('dm regels blijven staan', "  for (const r of [...rij.parentNode.querySelectorAll('.donkerrij')]) r.remove();\n", ''),
+    ('dm systeem genegeerd', "if (donker.stand === 'systeem') return { donker: systeemDonker(), wissel: null };", "if (donker.stand === 'systeem') return { donker: false, wissel: null };"),
+    ('dm zon zonder tijdzone toegestaan', "if (id === 'zon' && !plaatsVanTijdzone(eigenTijdzone())) {", 'if (false) {'),
+    ('dm tijd niet bewaard', 'if (UUR_MIN.test(inp.value) && inp.value !== donker[sleutel]) donkerZetten({ [sleutel]: inp.value });', 'if (false) donkerZetten({ [sleutel]: inp.value });'),
+    ('dm klasse niet gezet', "  document.documentElement.classList.toggle('donker', d.donker);\n", ''),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
@@ -586,7 +592,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
