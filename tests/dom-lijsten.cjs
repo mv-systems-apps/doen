@@ -483,9 +483,6 @@ module.exports = async () => {
     controle('Gedaan met de hand open: geen standaardstand meer, de knop zet terug naar standaard', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles openklappen');
     d.getElementById('allesKlappen').click(); await stil(20);
     controle('klapknop: terug naar de standaard (Gedaan weer dicht)', afDicht() && !!d.querySelector('#doenLijst .actierij'));
-    w.eval("lijstenStand.dicht.add('ster:lijst:'); keuzeBewaren('doenDicht')"); await stil(50);
-    w.__doen.KEUZES.doenDicht.lees(['ster:lijst:', 'gedaan']);
-    controle('oude ster:-sleutels worden bij het lezen weggelaten', JSON.stringify([...w.__doen.lijstenStand.dicht]) === '["gedaan"]', JSON.stringify([...w.__doen.lijstenStand.dicht]));
     w.__doen.tekenLijsten(); await stil(20);
     w.__doen.mapBewerken(w.__doen.gekozen); await stil(20);
     d.getElementById('mapNaam').value = '#Huis'; d.getElementById('mapOpslaan').click(); await stil(20);
@@ -503,8 +500,6 @@ module.exports = async () => {
     const huis = await maak('Huis');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'lijst', id: 'l3333', velden: { naam: 'Afval' } }], huis)); await stil(30);
     w.__doen.handelen([{ actie: 'zet', soort: 'map', id: huis, veld: 'kleur', oud: '', nieuw: 'kobalt' }]); await stil(30);
-    await w.eval("kvSet('actieveLijst', { '" + huis + "': 'l1111' })"); await w.eval('keuzesLaden()'); w.__doen.tekenLijsten(); await stil(20);
-    controle('een oude keuze actieveLijst wordt bij het laden weggehaald (OUDE_SLEUTELS)', (await w.__doen.kvGet('actieveLijst')) == null);
     const kop = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk');
     const vak = d.getElementById('doenTekst'), lv = () => kop('');
     const volg = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"] .lnm')].map((x) => x.textContent).join();

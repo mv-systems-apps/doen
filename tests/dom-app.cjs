@@ -300,18 +300,15 @@ module.exports = async () => {
     controle('Lijsten en Mappen: type search, zonder automatisch aanvullen', ['doenTekst', 'mapTekst'].every((id) => d.getElementById(id).type === 'search' && d.getElementById(id).getAttribute('autocomplete') === 'off'));
     w.close();
   }
-  /* 5zBI. Weergave (4 dec): de schakelaars Knoppen zonder vlak, Filters zonder vlak en Velden zonder rand zijn weg; de keuze
-     is vast (knoppen en filters zonder vlak, velden met rand). Bewaarde waarden van toen worden opgeruimd. */
+  /* 5zBI. Weergave: de schakelaars Knoppen zonder vlak, Filters zonder vlak en Velden zonder rand zijn weg; de keuze
+     is vast (knoppen en filters zonder vlak, velden met rand). */
   if (deel('5zBI weergave: geen schakelaars voor vlak en rand meer, oude keuzes opgeruimd')) {
     const od = onedrive('');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     let w = await start(od, null, idb); await rust(800); let d = w.document;
     controle('geen schakelaars meer in Instellingen', !d.getElementById('swVlak') && !d.getElementById('swFilter') && !d.getElementById('swRand') && !/zonder vlak|zonder rand/i.test(d.getElementById('scherm-instellingen').textContent));
-    await w.eval("Promise.all([bewaar('vlakloos', '1'), bewaar('filterloos', '1'), bewaar('randloos', '1'), bewaar('laptop', '1')])"); await rust(200);
+    /* Bewaarde waarden van toen werden tot 5 dec bij het starten opgeruimd; die opruiming is weg (review techniek punt 16). */
     w.close(); vensters.length = 0;
-    w = await start(od, null, idb); await rust(1000); d = w.document;
-    const over = await Promise.all(['vlakloos', 'filterloos', 'randloos', 'laptop'].map((k) => w.__doen.kvGet(k)));
-    controle('opnieuw starten: de oude keuzes zijn opgeruimd (ook Laptopmodus, 4 dec), zonder iets over te zetten', !d.body.classList.contains('geentabbalk') &&  over.every((x) => x === undefined || x === null), JSON.stringify(over));
   }
 
   /* 5zBL. Een tijdelijke melding haalt na 6 s alleen zichzelf weg, niet een nieuwere met dezelfde naam (4 dec). */

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OvTqfyaqZR5xjByq1hgF1s3KLqUKhPGf5uQFOFJ9KuE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FghFIlD9xn55qY428bXy95w+d04X8NKu8PEXldHzMMw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -810,7 +810,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0C1</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0C2</div>
   </section>
 </main>
 
@@ -1479,10 +1479,8 @@ function pasToe(model, h) {
   if (!regel || (regel.soort && regel.soort !== h.soort)) return { status: 'vervallen', reden: 'onbekend' };
   /* De regel in Archief en de gedane kopie van een herhalende (bij: de herhalende, voorKlaar: zijn afvinkmoment vóór dit
      afvinken): is hij intussen ergens anders afgevinkt (klaar veranderd), dan niet nog eens. Een met de hand
-     verschoven datum telt niet als gedaan. Een oudere handeling uit een wachtrij (voor: de datum bij het afvinken): is de datum
-     van de herhalende intussen veranderd, dan is hij al gedaan. */
+     verschoven datum telt niet als gedaan. */
   if (h.bij && typeof h.voorKlaar === 'string') { const r = model.items.get(h.bij); if (r && r.herhaal && (r.klaar || '') !== h.voorKlaar) return { status: 'al', reden: 'al-gedaan' }; }
-  else if (h.bij && typeof h.voor === 'string') { const r = model.items.get(h.bij); if (r && r.herhaal && r.datum !== h.voor) return { status: 'al', reden: 'al-gedaan' }; }
   return pasToeIn(model, h, regel, verzameling(model, h.soort));
 }
 function pasToeIn(model, h, regel, verz) {
@@ -3093,7 +3091,7 @@ const KEUZES = {
   /* Welke blokken in Lijsten dicht staan (per apparaat). Gedaan staat standaard dicht. */
   /* Volgende week vanaf (per apparaat): 0 = n.v.t., 1–7 = maandag–zondag. */
   volgendeWeek: { lees: (v) => zetVolgendeWeek(v), waarde: () => volgendeWeekVanaf, leeg: () => zetVolgendeWeek(0) },
-  doenDicht: { lees: (v) => { lijstenStand.dicht = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 40 && x.indexOf('ster:') !== 0).slice(0, 500).map((x) => (x === 'afgerond' ? 'gedaan' : x)) : ['gedaan']); }, // Afgerond heet Gedaan // ster: (sterstand) bestaat niet meer
+  doenDicht: { lees: (v) => { lijstenStand.dicht = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 40).slice(0, 500) : ['gedaan']); },
     waarde: () => Array.from(lijstenStand.dicht), leeg: () => { lijstenStand.dicht = new Set(['gedaan']); } },
   doenStandaard: { lees: (v) => { lijstenStand.standaard = FILTER_SOORTEN.indexOf(v) !== -1 ? v : 'alles'; lijstenStand.filter = lijstenStand.standaard; }, waarde: () => lijstenStand.standaard, leeg: () => { lijstenStand.standaard = 'alles'; lijstenStand.filter = 'alles'; } }
 };
@@ -3113,8 +3111,7 @@ async function apparaatLaden() {
 }
 /* Keuzes van eerdere versies die niet meer bestaan: bij het starten weg (later in één keer op te ruimen, als elk
    apparaat daarna gestart is). */
-const OUDE_SLEUTELS = ['alleenSter', 'filtersKlein', 'vlakloos', 'filterloos', 'randloos', 'laptop', 'actieveLijst'];
-async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); for (const k of OUDE_SLEUTELS) kvDel(k); }
+async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); }
 /* Keuzes wissen (op de telefoon en in het geheugen); alleenPerAppMap: alleen wat bij de map hoort. */
 async function keuzesWissen(alleenPerAppMap) {
   for (const k of Object.keys(KEUZES)) {

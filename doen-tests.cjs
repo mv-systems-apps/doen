@@ -109,9 +109,9 @@ controle('toestandsobjecten (review techniek punt 8): elk veld dat ergens een wa
   }
   return !fout.length || JSON.stringify([...new Set(fout)]);
 });
-controle('opslagsleutels (review techniek punt 13): elke vaste sleutel die het script gebruikt, staat in ALLE_SLEUTELS (of KEUZES, OUDE_SLEUTELS, kopie_…)', () => {
+controle('opslagsleutels (review techniek punt 13): elke vaste sleutel die het script gebruikt, staat in ALLE_SLEUTELS (of KEUZES, kopie_…)', () => {
   const lijst = (naam) => [...((new RegExp('const ' + naam + ' = \\[([^\\]]*)\\]').exec(scripts) || ['', ''])[1].matchAll(/'([^']+)'/g))].map((m) => m[1]);
-  const alle = new Set(lijst('ALLE_SLEUTELS').concat(lijst('OUDE_SLEUTELS')));
+  const alle = new Set(lijst('ALLE_SLEUTELS'));
   const kb = (/const KEUZES = \{([\s\S]*?)\n\};/.exec(scripts) || ['', ''])[1];
   for (const m of kb.matchAll(/^  (\w+): \{/gm)) alle.add(m[1]);
   const gebruikt = new Set();
@@ -886,12 +886,6 @@ controle('4 dec: datum met de hand verschoven terwijl elders dezelfde keer wordt
     k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a1111', veld: 'datum', oud: '2026-02-01', nieuw: '2026-02-15' }));
     for (const h of hs) k.pasToe(m, H(h));
     return gelijk([m.archief.size, m.items.has('k2222'), m.items.get('a1111').klaar].join('|'), '1|true|2026-02-01T10:05');
-  }));
-controle('4 dec: een oude handeling (voor = datum) uit de wachtrij gaat op de oude manier', () => bouwTest(
-  { items: { a1111: { naam: 'Gras', datum: '2026-02-08', herhaal: 'week', klaar: '2026-02-01T10:00' } } }, (k, m) => {
-    const oud = k.pasToe(m, H({ actie: 'archief', soort: 'archief', id: 'h3333', naam: 'Gras', tijd: '2026-02-01T10:05', bij: 'a1111', voor: '2026-02-01' })).status;
-    const goed = k.pasToe(m, H({ actie: 'archief', soort: 'archief', id: 'h4444', naam: 'Gras', tijd: '2026-02-08T10:05', bij: 'a1111', voor: '2026-02-08' })).status;
-    return gelijk(oud + '|' + goed + '|' + m.archief.size, 'al|ok|1');
   }));
 controle('4 dec: hernoemd en dan teruggetikt: precies zijn regel in Archief weg (kopie en gewone actie); een oude zonder id op naam en tijd', () => bouwTest(
   { items: { a1111: { naam: 'Gras', datum: '2026-02-01', herhaal: 'week' }, b1111: { naam: 'Bellen' }, c1111: { naam: 'Mailen', klaar: '2026-01-05T09:00' } },

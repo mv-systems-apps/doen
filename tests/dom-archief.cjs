@@ -6,9 +6,8 @@ module.exports = async () => {
 
   if (deel('5zAE Archief en Gedaan: namen in Lijsten en Instellingen (1 dec; 2 dec zonder de oude wachtrij)')) {
     const odA = onedrive('actie;Schilder bellen\n');
-    const wA = await start(odA, { doenDicht: ['afgerond', 'lijst:x'] });
+    const wA = await start(odA);
     await rust(2500);
-    controle('open/dicht van een oudere versie: afgerond heet gedaan', wA.__doen.lijstenStand.dicht.has("gedaan") && !wA.__doen.lijstenStand.dicht.has("afgerond") && wA.__doen.lijstenStand.dicht.has("lijst:x"));
     wA.document.getElementById('tab-doen').click(); await stil(30);
     controle('Archief is het derde tabblad (4 dec); de regel Archief onderaan Lijsten blijft ook', wA.document.querySelectorAll('nav button')[2].id === 'tab-archief' && wA.document.getElementById('tab-archief').getAttribute('aria-label') === 'Archief' && [...wA.document.querySelectorAll('#doenLijst .archiefregel')].some((k) => /^Archief/.test(k.textContent.trim())));
     wA.document.getElementById('tab-instellingen').click(); await stil(30);
