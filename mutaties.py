@@ -188,6 +188,8 @@ MUTATIES = [
   ('velden: bewerkStand.voorNieuw niet gedeclareerd', "nieuwGetikt: false, voorNieuw: null };", "nieuwGetikt: false };"),
   ('velden: kopVol niet gedeclareerd (backup)', "laag: null, kopVol: false };", "laag: null };"),
   ('sleutels: wegHids niet in de reset', "'klad', 'botsingen', 'wegHids'].concat(Object.keys(KEUZES));", "'klad', 'botsingen'].concat(Object.keys(KEUZES));"),
+  ('css: dode regel terug', '  .actierij .notitie .ntekst,.keuzerij', '  .item .notitie .ntekst,.actierij .notitie .ntekst,.keuzerij'),
+  ('css: selector weer dubbel', '  .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}', '  .kopbalk .volgorde{position:relative;left:-2px}.kopbalk .volgorde{margin-right:-8px}'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

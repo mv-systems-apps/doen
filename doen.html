@@ -123,14 +123,12 @@
   #midden.indeel > .scherm:not(#deel){display:none}
   .loglijst{padding-top:0} /* de kop heeft onder de knoppen al 12 px, zoals onder de filters in Lijsten */
   /* Regels buiten beeld slaat de browser over bij het opmaken, tot je ernaartoe scrolt. */
-  .item,.actierij,.logrij{content-visibility:auto;contain-intrinsic-size:auto 56px}
+  .actierij,.logrij{content-visibility:auto;contain-intrinsic-size:auto 56px;touch-action:pan-y}
   .logrij{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--rij);background:var(--wit);font:inherit;color:inherit;text-align:left;cursor:pointer}
   .logrij:first-child{border-top:0}
   .logrij .nm{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere}
   .logrij .sub{display:block;font-size:17px;color:var(--grijs)}
   .loggroep{margin-bottom:12px}
-  .soorten{display:flex;gap:6px}
-  .soorten button{flex:1;min-width:0;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:17px;font-weight:600}
   #balk-actie .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
   /* Prullenbak: de gewone achtergrond van de knoppen, alleen het icoon rood. */
   .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--tint)}
@@ -143,11 +141,11 @@
   #actieScherm #wanneerVeld{margin-top:-4px;margin-bottom:-4px}
   #actieScherm .wdkop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
   #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* zonder notitieknoppen: de rest naar rechts */
-  #actieScherm .wdkop{min-height:50px;height:50px} /* minder wit boven de naam */
+  #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
   #actieScherm .wdkop .notknop svg{width:24px;height:24px}
   /* De datum: als een invoerveld, met het kalendericoon links, de datum links en de pijlen samen rechts. */
-  #wanneerBlader.blader{height:48px;border:2px solid var(--veldrand);border-radius:var(--r);padding-left:12px;box-sizing:border-box}
+  #wanneerBlader.blader{height:48px;border:2px solid var(--veldrand);border-radius:var(--r);padding-left:0;box-sizing:border-box}
   #wanneerBlader.blader span.pas,#wanneerBlader.blader label{text-align:left;justify-content:flex-start;font-size:20px;font-weight:400;color:var(--tekst);text-decoration:none}
   #wanneerBlader.blader button{width:44px;height:44px}
   #balk-actie .knop{flex:1;min-height:48px;font-size:18px}
@@ -184,7 +182,6 @@
   #mapScherm .wdkop:has(h2.metsub) + .mapinhoud{padding-top:4px} /* een kop met twee regels (lijstscherm) oogt al ruim */
   h2.klapkop{margin:0;font:inherit}
   #actieScherm{display:flex;flex-direction:column;gap:12px}
-  #actieScherm .wdkop{padding:0 6px 0 8px}
   /* De kop krijgt de focus (schermlezer, geen toetsenbord omhoog); geen zichtbare rand daaromheen. */
   .wdkop h2[tabindex="-1"]:focus{outline:none}
   #actieScherm .veld{padding:0}
@@ -197,9 +194,8 @@
   .actierij{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 10px 4px 5px;border-top:1px solid var(--rij);background:var(--wit)}
   .actierij:first-child{border-top:0}
   .actierij .tekst{flex:1;min-width:0;min-height:44px;border:0;background:transparent;padding:4px 0;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--tekst)}
-  .actierij .nm{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+  .actierij .nm{font-size:20px;line-height:1.3;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* De naam op één regel met "…"; helemaal in het leesvenster (naar links vegen). Archief niet (.logrij). */
-  .actierij .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
   .actierij .nmrij{display:flex;align-items:center;gap:6px;min-width:0}
   .actierij .nmrij .heeftlink,.actierij .nmrij .innieuw{flex-shrink:0}
   .innieuw{display:inline-block;margin:-10px -6px -10px -7px;padding:10px;vertical-align:-1px;cursor:pointer}
@@ -223,10 +219,9 @@
   /* Ruimte: 12 px tussen de velden, 6 px binnen een groep (een textarea als blok: geen regelruimte eronder). */
   .metic > textarea{display:block}
   .blader{display:flex;align-items:center;height:52px;background:var(--wit);border:1px solid var(--lijn)}
-  .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
+  .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
   .blader span{flex:1;text-align:center;font-size:20px;font-weight:600}
   .blader .pas,.blader label{min-width:0}
-  .blader button{flex-shrink:0}
   /* Bij een dag: een tik op de datum opent de kalender van de telefoon (onzichtbaar datumvak eroverheen). */
   .blader label{flex:1;align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--accent);text-decoration:underline;text-decoration-color:var(--veldrand);text-underline-offset:4px}
   /* Met #actieScherm erbij: anders wint de algemene invoerregel van de editor (min-height 54 px). */
@@ -234,7 +229,6 @@
   /* Terug naar nu rechts in de kopregel van Wanneer. */
   /* Herhalen aan/uit: tekst met icoon op de regel van Vandaag, uit grijs, aan donker en vet; tikvlak 44 px. */
   /* Het datumveld: kalendericoon (naar nu), datum, herhaalknop (uit grijs, aan wit op blauwgrijs), pijlen 40 px. */
-  #wanneerBlader.blader{padding-left:0}
   #wanneerBlader .naarnu{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0}
   #wanneerBlader .naarnu:disabled{cursor:default}
   /* De herhaalknop: de eerste knop van de wanneer-rij als er een datum is; uit licht blauwgrijs, aan gevuld. */
@@ -296,7 +290,7 @@
   .melding .knoppen .knop.vinkknop{flex:0 0 48px;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2))}
   /* Systeemknoppen (in meldingen) omrand, zoals Afmelden, zodat ze zich onderscheiden
      van de gewone, gevulde knoppen. Sluiten en Annuleren grijs omrand. */
-  .melding .knop{background:var(--wit);color:var(--accent);border:2px solid var(--accent)}
+  .melding .knop{background:var(--wit);color:var(--accent);border:2px solid var(--accent);position:relative;overflow:hidden}
   /* Indrukken: elke knop reageert meteen zichtbaar (iets donkerder; kleine knoppen ook iets kleiner). */
   button:active:not(:disabled){filter:brightness(.9)}
   .knop:active:not(:disabled),.icoonknop:active,.plusknop:active,.filter:active,.rondje:active,.kruis:active{transform:scale(.96)}
@@ -310,28 +304,23 @@
   .melding.info .knop{border-color:var(--wit)}
   .melding.info .knoppen .knop.vinkknop{background:rgba(var(--wit-rgb),.18);border:2px solid var(--wit)}
   /* Nieuwe versie: bovenaan, in oranje, met een gevulde oranje knop (zoals events). */
-  .melding .knop{position:relative;overflow:hidden}
   .aftel{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--blauwgrijs);transform-origin:left;animation:aftellen linear forwards}
   @keyframes aftellen{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   @media (prefers-reduced-motion:reduce){.aftel{animation-timing-function:steps(6)}}
   .melding .knop.warn{background:var(--geel);color:var(--geel-tekst);border-color:var(--geel)}
   body.geenselectie,body.geenselectie *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid var(--geel)}
-  nav{flex-shrink:0;height:54px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--wit);border-top:1px solid var(--lijn);
-      padding-bottom:env(safe-area-inset-bottom);
-      /* Op een breed scherm (laptop) de knoppen even breed als de inhoud (612 px), de balk zelf over de hele breedte. */
+  nav{flex-shrink:0;height:44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--wit);border-top:1px solid var(--lijn);padding-bottom:env(safe-area-inset-bottom);/* Op een breed scherm (laptop) de knoppen even breed als de inhoud (612 px), de balk zelf over de hele breedte. */
       justify-content:center}
   @media (min-width:640px){nav{grid-template-columns:repeat(4,minmax(0,153px))}} /* 4 × 153 = 612, de breedte van de inhoud */
   /* Laptop: dezelfde ruimte voor de scrollbalk als de lijst (midden), zodat zoekbalk en tabbalk recht onder de inhoud
      staan (scheelde 7 px). Telefoon: scrollbalk over de inhoud heen, dus geen ruimte en geen verschil. */
   .onderbalk,nav{overflow-y:hidden;scrollbar-gutter:stable}
   nav button{border:0;border-top:3px solid transparent;background:var(--wit);display:flex;align-items:center;justify-content:center}
-  nav button svg{width:28px;height:28px;stroke:var(--grijs-licht);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  nav button svg{width:24px;height:24px;stroke:var(--grijs-licht);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   nav button[aria-current="page"]{border-top-color:var(--accent);background:var(--vlak)}
   nav button[aria-current="page"] svg{stroke:var(--accent)}
   /* De tabbalk 44 px, iconen 24 px. */
-  nav{height:44px}
-  nav button svg{width:24px;height:24px}
   /* ---------- invoerbalk, filters en lijsten ---------- */
   /* Kruisje om een zoekvak leeg te maken; alleen als er iets in staat. */
   .wis{width:44px;flex-shrink:0;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
@@ -339,8 +328,7 @@
      als op de telefoon (14 px van de rand, hooguit 612 px); het enige verschil is de tabbalk. */
   /* De onderbalken: geen wit vlak erachter, de achtergrond van de app loopt door (ook bij het bewerkscherm). */
   #balk-doen,#balk-mappen,#balk-log,#balk-actie{background:transparent;border-top:0;box-shadow:none}
-  body.geentabbalk .onderbalk{position:relative;z-index:0;background:transparent;border-top:0;box-shadow:none}
-  body.geentabbalk .onderbalk{padding-bottom:14px} /* geen tabbalk eronder: wat meer ruimte tot de rand van het venster */
+  body.geentabbalk .onderbalk{position:relative;z-index:0;background:transparent;border-top:0;box-shadow:none;padding-bottom:14px} /* geen tabbalk eronder: wat meer ruimte tot de rand van het venster */
   .onderbalk{flex-shrink:0;padding:8px 14px 8px;background:var(--wit);border-top:1px solid var(--lijn);box-shadow:0 -4px 12px rgba(var(--schaduw-donker-rgb),.06)}
   /* Zoekbalken 48 px, zoals alle invoervelden. */
   .onderbalk .invoerbalk{max-width:612px;margin:0 auto;height:48px;box-shadow:none}
@@ -351,7 +339,7 @@
   .invoerbalk input{flex:1;min-width:0;border:0;outline:none;padding:0 12px;font-size:20px;color:var(--tekst);background:transparent}
   .terugknop{background:var(--achter)} /* het vergrootglas links in elk zoekveld: licht grijs vlak */
   .linksknop{width:52px;flex-shrink:0;border:0;border-right:1px solid var(--lijn);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
-  .plusknop.uit{background:var(--knop-uit) !important;cursor:default}
+  .plusknop.uit{background:var(--knop-uit);cursor:default}
   .plusknop{width:56px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent2))}
   .filters{display:flex;gap:6px}
   /* Filterrijen (Lijsten): boven het icoon of de naam, eronder het aantal. */
@@ -388,35 +376,26 @@
   button.kopbalk{cursor:pointer}
   .blok{display:flex;flex-direction:column}
   .lijst{background:var(--wit);border:1px solid var(--lijn)}
-  .item{display:flex;align-items:center;gap:6px;min-height:54px;padding:4px 6px 4px 7px;border-bottom:1px solid var(--rij)}
-  .item:last-child{border-bottom:0}
-  .item .icoon{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:transparent}
-  .item .aantal{margin-left:8px;font-size:18px;color:var(--accent);font-weight:700;white-space:nowrap}
-  .item .aantal.onbekend{color:var(--waarschuw)}
   .teller{display:flex;align-items:center;gap:0;padding:6px 14px 8px 58px;background:var(--vlak);border-bottom:1px solid var(--rij)}
   .teller > span:first-child{flex:1;font-size:17px;color:var(--grijs)}
   .teller button{width:44px;height:44px;border:0;padding:0;background:var(--tint);color:var(--accent);font-size:22px;font-weight:700}
   .teller button:disabled{opacity:.4}
   .teller .n{width:40px;text-align:center;font-size:18px;font-weight:700}
-  .item .tekst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:44px;border:0;background:transparent;padding:0;color:var(--tekst);text-align:left}
-  .item .naam{display:block;font-size:20px;line-height:1.25;overflow-wrap:anywhere;padding:4px 0}
   /* Tags in een notitie: gewone tekst, niet vet. */
   .notitie .tag{font-weight:400}
   /* aan beide kanten ongeveer 3 px (erachter staat een spatie, vandaar rechts negatief). */
   .pijl{width:.7em;height:.7em;vertical-align:-.05em;margin:0 -.1em 0 .15em;flex-shrink:0}
   .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-  .notitie .tag.tik{cursor:pointer;padding:6px 0;margin:-6px 0}
   .notitie .ntekst,.notitie .ntags,.notitie .nlink{display:block}
   /* Een notitie kan meer regels hebben; in lijsten één regel per notitie (de eerste, met …), in de band
      onder de titel en in de detailschermen alles. */
   .notitie .ntekst{white-space:pre-line}
-  .item .notitie .ntekst,.actierij .notitie .ntekst,.keuzerij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .actierij .notitie .ntekst,.keuzerij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .notitie .ntags{display:flex;flex-wrap:wrap;column-gap:12px}
   .notitie .link{cursor:pointer;white-space:nowrap}
   .notitie .link .lt{text-decoration:underline;white-space:normal}
   .notitie .link svg{margin-left:4px;vertical-align:-1px}
-  .item .notitie,.actierij .notitie,.keuzerij .notitie{display:block;font-size:17px;font-weight:400;color:var(--accent);line-height:1.3;margin-top:-2px;padding-bottom:4px;overflow-wrap:anywhere}
-  .item .naam .nieuw{margin-left:6px;white-space:nowrap}
+  .actierij .notitie,.keuzerij .notitie{display:block;font-size:17px;font-weight:400;color:var(--accent);line-height:1.3;margin-top:-2px;padding-bottom:4px;overflow-wrap:anywhere}
   .pas{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pasblok{display:inline-block;max-width:100%;vertical-align:top}
   /* Klein icoon voor een datumregel (Lijsten: het filter). */
@@ -424,7 +403,6 @@
   .wicoon svg{display:block}
   .wicoon + .pasblok{max-width:calc(100% - 21px)}
   .meerb{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--rij);background:var(--wit);font:inherit;font-size:18px;color:var(--accent);font-weight:600}
-  .item .nieuw{padding:1px 7px;background:var(--nieuw-vlak);color:var(--nieuw);font-size:17px;font-weight:600}
   .rondje,.blaadje{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
   /* De regel onder de filters (2 van 10, Volgorde, alles klappen), Zonder map grijs, Gedaan. */
   /* Alles klappen op de eerste kop (9 puntjes) en een tweede knop ernaast (Gedaan: leegmaken). */
@@ -432,7 +410,7 @@
   .kopbalk .alleskl,.kopbalk .kopicoon{width:36px;height:36px;background:transparent}
   /* Precies midden tussen het aantal en het klappijltje. */
   .kopbalk .alleskl{position:relative;left:2px}
-  .kopbalk .volgorde{position:relative;left:-2px}
+  .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
   /* Mappen: het bolletje is de knop om te kiezen (44 x 44); de rest van de regel opent het mapscherm. */
   /* alleen het icoon (geen grijs vlak); bij het indrukken even lichtgrijs, zodat je ziet dat het een knop is. */
@@ -494,10 +472,9 @@
   .heeftlink{display:inline-block;margin:-10px -10px -10px -7px;padding:10px;color:var(--accent);vertical-align:-1px;cursor:pointer}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .keuzerij .sub{display:block;font-size:17px;color:var(--grijs)}
-  .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:var(--wit);border-bottom:1px solid var(--lijn)}
+  .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:auto;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:var(--achter);border-bottom:0;min-height:60px}
   #backupScherm:not([hidden]){display:flex;flex-direction:column;gap:12px}
   .wdkop h2{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;color:var(--tekst);overflow-wrap:anywhere;line-height:1.2}
-  .wdkop{min-height:60px;height:auto}
   /* Koppen: het icoon na de terugknop 10 px naar links (het tikvlak blijft); een
      lange naam hooguit twee regels met "…"; een tik op het icoon of de naam toont hem helemaal (.vol). */
   .wdkop .kopicoon{display:flex;align-items:center;flex-shrink:0;border:0;background:transparent;padding:6px 2px;margin:0;color:inherit;cursor:pointer}
@@ -511,9 +488,7 @@
   .kopnotitie{margin:0 -14px;padding:4px 16px 0 16px;background:transparent;border-bottom:0}
   /* de koppen (map, lijst, Archief, bewerken) in de kleur van de app, zonder lijn; niet doorzichtig, want ze
      blijven bij scrollen staan en de inhoud schuift eronder door. */
-  .wdkop{background:var(--achter);border-bottom:0}
   /* Bewerkscherm: onder de knoppen 12 px tot het naamveld, zoals tussen de velden. */
-  #actieScherm .wdkop{margin-bottom:-8px}
   .kopnotitie .notitie{display:block;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
   @media (min-width:656px){.wdkop,.kopnotitie{margin-left:0;margin-right:0}}
   .wdkop .terug{width:48px;height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
@@ -547,7 +522,6 @@
   .maprij.huidig{box-shadow:inset 6px 0 0 var(--streep)}
   .maprij.zonder .nm{color:var(--grijs)}
   .maprij.sleept{position:relative;z-index:2;box-shadow:0 4px 14px rgba(var(--schaduw-rgb),.25)}
-  .greep{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   /* Kleuren: alle acht op één rij, van de linker- tot de rechterrand van de velden; tikvlak 44 px, het rondje
      36 px; de gekozen met een ring binnen het tikvlak (steekt niet uit). */
   .kleuren{display:flex;justify-content:space-between;padding:4px 0}
@@ -555,7 +529,6 @@
   .kleuren button::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--k)}
   .kleuren button svg{position:relative}
   .kleuren button[aria-checked="true"]::before{inset:6px;box-shadow:0 0 0 2px var(--wit),0 0 0 4px var(--tekst)}
-  .kopbalk .volgorde{margin-right:-8px}
   .kopbalk .volgorde[aria-pressed="true"]{background:var(--accent)}
   /* Aan: witte rondjes op het accent. */
   .volgorde[aria-pressed="true"] svg{fill:var(--wit)}
@@ -573,8 +546,8 @@
   #keuze .logvelden{overflow-y:auto;min-height:0}
   .logvelden .lzrij > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
   .logvelden .lzrij > div:first-child{flex:1.4}
-  .item div.tekst,.actierij div.tekst{cursor:pointer}
-  .item .tekstknop,.actierij .tekstknop{display:flex;flex-direction:column;width:100%;min-width:0;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .actierij div.tekst{cursor:pointer}
+  .actierij .tekstknop{display:flex;flex-direction:column;width:100%;min-width:0;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
   /* Zelfde maat als de koppen erboven: 46 px hoog, pijl rechts op dezelfde plek. */
   .archiefregel .rij{background:var(--tint);min-height:40px;padding:4px 14px;gap:8px} /* zo hoog als de koppen */
   .archiefregel .rij svg{stroke:var(--accent)}
@@ -654,14 +627,13 @@
   .notitievol .hic{width:17px;flex-shrink:0;display:flex;justify-content:center;margin-top:1px}
   /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen in het accent met een vinkje, links-vegen lichtgrijsblauw met het notitie-icoon
      (zonder notitie grijs), in Archief en Aankopen rood met de prullenbak. */
-  .item,.actierij,.logrij{touch-action:pan-y}
   /* De zoekvelden onderin zijn type=search: Chrome op Android laat zoekvelden buiten automatisch invullen (de balk met
      sleutel en betaalkaart boven het toetsenbord). Er moet niets anders aan zien: geen eigen opmaak of kruisje. */
   input[type=search]{-webkit-appearance:none;appearance:none;box-sizing:border-box}
   input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
   /* Inzoomen aan: knijpen mag (touch-action blokkeerde het, los van de viewport). */
   html.zoom{touch-action:pan-x pan-y pinch-zoom}
-  html.zoom .item,html.zoom .actierij,html.zoom .logrij{touch-action:pan-y pinch-zoom}
+  html.zoom .actierij,html.zoom .logrij{touch-action:pan-y pinch-zoom}
   .vegen{position:relative;overflow:hidden}
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
   .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:var(--wit)}
@@ -672,7 +644,7 @@
   .veegterug>*{transition:transform .15s ease-out}
   /* Lang indrukken (34): geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
   /* Ook de koppen (lang indrukken klapt alles): geen tekstselectie of menu op een aanraakscherm. */
-  @media (pointer:coarse){.item,.actierij,.kopbalk,.archiefregel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+  @media (pointer:coarse){.actierij,.kopbalk,.archiefregel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   /* Knoppen (filters, tabs, kop, menu's): nooit tekst selecteren, ook niet met de muis. */
   button,[role="button"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #keuze .optie.nieuw{color:var(--accent);font-weight:700}
@@ -707,13 +679,12 @@
      knippen hun inhoud af (overflow:hidden; clip kent een oudere iPhone niet), zodat koppen, rijen en veeglagen de ronde hoek volgen; de focusrand van een
      knop daarin ligt daarom binnen de knop (anders valt hij aan de zijkant weg). */
   :root{--r:6px;--rk:10px}
-  .knop,.mveld,.dagen button,.segment button,.soorten button,.filter,.teller button,.icoonknop,#keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#actieScherm textarea,#actieScherm input,#keuze .naamveld input,#keuze .naamveld textarea,.kiesveld{border-radius:var(--r)}
+  .knop,.mveld,.dagen button,.segment button,.filter,.teller button,.icoonknop,#keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#actieScherm textarea,#actieScherm input,#keuze .naamveld input,#keuze .naamveld textarea,.kiesveld{border-radius:var(--r)}
   .invoerbalk,.blader{border-radius:var(--r);overflow:hidden}
   .kaart,.lijst,.wkaart{border-radius:var(--rk);overflow:hidden}
   #tagLijst{border-radius:var(--rk)} /* scrollt zelf (overflow-y:auto), dat knipt ook al rond af */
   .melding{border-radius:var(--rk)}
   #keuze .paneel{border-radius:14px 14px 0 0;overflow:hidden}
-  .item .nieuw{border-radius:4px}
   .schakel{border-radius:16px}.schakel::after{border-radius:50%}
   :is(.kaart,.lijst,.wkaart,#tagLijst,.invoerbalk,.blader,#keuze .paneel) :is(button,[role="button"],[role="link"],[tabindex="0"]):focus-visible{outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--wit)}
   /* Een kop met zijn kaart of lijst is één blok: de kop rond aan de bovenkant, wat eronder hangt alleen onderaan.
@@ -839,7 +810,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0C0</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0C1</div>
   </section>
 </main>
 

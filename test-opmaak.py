@@ -97,7 +97,7 @@ async def main():
 
         # 11. Notitie met meer regels: in een lijst 2 regels, in de band onder de titel alles
         nr = await pg.evaluate("""() => { window.__doen.toonScherm('doen'); const s = document.getElementById('scherm-doen'); const uit = [];
-          for (const [kl, tekst] of [['item', 'Eén'], ['item', 'Een\\nTwee\\nDrie\\nVier'], ['kopnotitie', 'Een\\nTwee\\nDrie\\nVier']]) {
+          for (const [kl, tekst] of [['actierij', 'Eén'], ['actierij', 'Een\\nTwee\\nDrie\\nVier'], ['kopnotitie', 'Een\\nTwee\\nDrie\\nVier']]) {
             const d = document.createElement('div'); d.className = kl; d.appendChild(notitieRegel({ notitie: tekst + ' #tag', link: 'https://www.voorbeeld.nl' })); s.appendChild(d);
             const n = d.querySelector('.ntekst'); uit.push([Math.round(n.getBoundingClientRect().height), n.scrollHeight > n.clientHeight + 1, !!d.querySelector('.ntags .tag'), !!d.querySelector('.link')]); d.remove(); }
           return uit; }""")

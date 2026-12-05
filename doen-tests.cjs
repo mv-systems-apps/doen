@@ -126,6 +126,44 @@ controle('ontwerp.md (review techniek punt 14): de statusregel noemt het versies
   const versie = (/id="app-version-stamp">Versie ([0-9A-F]+-[0-9A-F]+)</.exec(html) || [])[1], formaat = (/const FORMAAT = '([0-9A-F]+-[0-9A-F]+)';/.exec(scripts) || [])[1];
   return (!!st && st[1] === versie && st[2] === formaat) || JSON.stringify({ ontwerp: st && st.slice(1), versie, formaat });
 });
+/* ---------- CSS (review techniek punt 15) ---------- */
+const CSS_SCHOON = ((/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+controle('CSS: elke klasse wordt ergens gezet (geen dode regels)', () => {
+  const klassen = new Set([...CSS_SCHOON.replace(/\{[^{}]*\}/g, '{}').matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+  const woorden = new Set(), voeg = (t) => t.split(/\s+/).forEach((w) => w && woorden.add(w));
+  for (const m of html.matchAll(/class="([^"]*)"/g)) voeg(m[1]);
+  const teksten = (stuk) => [...stuk.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1]);
+  for (const m of scripts.matchAll(/className = ([^;]*);/g)) teksten(m[1]).forEach(voeg);
+  for (const m of scripts.matchAll(/classList\.(?:add|remove|toggle|contains|replace)\(([^)]*)\)/g)) teksten(m[1]).forEach(voeg);
+  for (const m of scripts.matchAll(/(?:klasse|naamKlasse|pijlKlasse|kopKlasse)\s*[:=]\s*([^,;})]*)/g)) teksten(m[1]).forEach(voeg);
+  for (const m of scripts.matchAll(/klapPijl\(([^)]*)\)/g)) teksten(m[1]).forEach(voeg);
+  for (const t of teksten(scripts)) for (const m of t.matchAll(/(?:^|[\s,(>:~+])\.([a-zA-Z][\w-]*)/g)) woorden.add(m[1]);
+  const prefixen = [...scripts.matchAll(/'([\w-]+-)' \+/g)].map((m) => m[1]);
+  /* Door het script samengesteld: 'melding ' + soort (info), en 'vonder ' + de sleutel van VEEG_ICOON. */
+  const veeg = ((/const VEEG_ICOON = \{([\s\S]*?)\};/.exec(scripts) || ['', ''])[1]).replace(/\/\/[^\n]*/g, '');
+  const samengesteld = ['info'].concat([...veeg.matchAll(/(?:^|,)\s*(?:\/\*[\s\S]*?\*\/\s*)?(?:get )?(\w+)(?:\(\))?\s*[:(]/g)].map((m) => m[1]));
+  const dood = [...klassen].filter((k) => !woorden.has(k) && !samengesteld.includes(k) && !prefixen.some((p) => k.startsWith(p)));
+  return (klassen.size > 150 && !dood.length) || 'nergens gezet: ' + dood.join(' ');
+});
+controle('CSS: geen selector twee keer (zelfde @media); alleen het hoekenblok mag hoeken (border-radius, overflow, --r, --rk) later zetten', () => {
+  const regels = []; let ctx = [], i = 0, t = CSS_SCHOON;
+  while (i < t.length) {
+    const j = t.indexOf('{', i), k = t.indexOf('}', i);
+    if (j === -1 && k === -1) break;
+    if (k !== -1 && (j === -1 || k < j)) { ctx.pop(); i = k + 1; continue; }
+    const sel = t.slice(i, j).trim();
+    if (sel.startsWith('@')) { ctx.push(sel); i = j + 1; continue; }
+    const e = t.indexOf('}', j); regels.push({ ctx: ctx.join('|'), sel, body: t.slice(j + 1, e) }); i = e + 1;
+  }
+  const gezien = new Map(), fout = [];
+  for (const r of regels) {
+    if (r.ctx.startsWith('@keyframes')) continue;
+    const sleutel = r.ctx + ' ' + r.sel;
+    if (gezien.has(sleutel)) { const props = r.body.split(';').map((d) => d.split(':')[0].trim()).filter(Boolean); if (!props.every((p) => /^(border(-\w+)*-radius|overflow|--r|--rk)$/.test(p))) fout.push(r.sel); }
+    gezien.set(sleutel, true);
+  }
+  return (regels.length > 300 && !fout.length) || 'dubbel: ' + fout.join(' | ');
+});
 controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder); sinds 4 dec zonder grijze vulling', () => {
   /* de tekening staat in de icoontabel (ICOON) */
   const ic = (n) => (scripts.match(new RegExp('^  ' + n + ": \\{[^\\n]*? s: '([^\\n]*)' \\},?$", 'm')) || [])[1] || '';
@@ -1275,7 +1313,7 @@ controle('veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen e
   return !verdacht.length || verdacht.join(' | ');
 });
 controle('meldingen: systeemknoppen over de breedte en omrand (zoals Afmelden), niet gevuld', () =>
-  (/\.melding \.knoppen \.knop\{flex:1 1 0/.test(html) && /\.melding \.knop\{background:var\(--wit\);color:var\(--accent\);border:2px solid var\(--accent\)\}/.test(html)) || 'stijl ontbreekt');
+  (/\.melding \.knoppen \.knop\{flex:1 1 0/.test(html) && /\.melding \.knop\{background:var\(--wit\);color:var\(--accent\);border:2px solid var\(--accent\)[;}]/.test(html)) || 'stijl ontbreekt');
 controle('kleuren op één plek (review techniek punt 6): het palet in :root, het script spiegelt het in KLEUR, verder nergens een kleurcode', () => {
   const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || ['', ''])[1];
   const rootTekst = [...css.matchAll(/:root\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
