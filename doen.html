@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eiz6fe2SO8aZ2k62ymmDWTwhvwBMkiZDa6t6d9YDMt4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dVl/3IiaxddxFhcZIR2TE7hauZ2cUcQ3YrDvLWK4sW0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0BE</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0BF</div>
   </section>
 </main>
 
@@ -3152,7 +3152,7 @@ async function keuzesWissen(alleenPerAppMap) {
   }
 }
 /* Elke sleutel die de app op de telefoon bewaart: de verbinding en de gegevens, plus de keuzes. */
-const ALLE_SLEUTELS = ['auth', 'apparaat', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap', 'formaatNagekeken', 'klad', 'botsingen'].concat(Object.keys(KEUZES));
+const ALLE_SLEUTELS = ['auth', 'apparaat', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap', 'formaatNagekeken', 'klad', 'botsingen', 'wegHids'].concat(Object.keys(KEUZES));
 async function afmelden() {
   /* Niet tijdens een lopende synchronisatie: die zou de lijst daarna weer opslaan. */
   if (sync.bezig) { sluitMelding(M.afmelden, 'Even geduld: de app is aan het synchroniseren. Probeer het zo opnieuw.'); return; }

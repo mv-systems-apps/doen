@@ -116,11 +116,14 @@ module.exports = async () => {
     const odU = onedrive('actie;Melk\n');
     const wU = await start(odU, { doenStandaard: 'later', logboek: ['2026-11-23 10:00 · test'] });
     await rust(800);
+    /* Eerst een wijziging versturen: dan staat er ook een lijst met verstuurde kenmerken (wegHids, review techniek punt 13). */
+    wU.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa09', velden: { naam: 'Brood' } }]); await rust(2500);
+    controle('vooraf: de wijziging is verstuurd en wegHids staat in de opslag', /Brood/.test(R(odU.bestanden['doen.json'].tekst)) && (await wU.eval("kvSleutels('')")).includes('wegHids'), (await wU.eval("kvSleutels('')")).join());
     wU.eval('sync.bezig = true; afmelden()'); await stil(50);
     controle('afmelden tijdens een sync: eerst even geduld, niets gewist (L2 ronde 4)', /Even geduld/.test((wU.document.getElementById('m-afmelden') || {}).textContent || '') && !!(await wU.__doen.kvLees('auth')));
     wU.eval('sync.bezig = false; afmelden()'); await slaap(300);
-    const over = await wU.eval("(async () => { const uit = []; for (const k of ALLE_SLEUTELS) if (await kvLees(k) !== null) uit.push(k); return uit.join(); })()");
-    controle('afmelden: alle sleutels weg, ook de keuzes en het logboek (L12)', over === '' && wU.__doen.lijstenStand.standaard === 'alles', over);
+    const over = await wU.eval("(async () => (await kvSleutels('')).join())()");
+    controle('afmelden: de opslag van deze telefoon helemaal leeg, ook de keuzes en het logboek (L12; alles wat er staat, niet alleen ALLE_SLEUTELS)', over === '' && wU.__doen.lijstenStand.standaard === 'alles', over);
     wU.close();
   }
 
@@ -210,8 +213,8 @@ module.exports = async () => {
     const mA = dT.getElementById('m-afmelden');
     controle('afmelden met een wachtende wijziging: eerst de vraag, nog aangemeld', !!mA && /1 wijziging staat nog niet in OneDrive en gaat verloren/.test(mA.textContent) && !!(await wT.__doen.kvGet('auth')), mA && mA.textContent);
     [...mA.querySelectorAll('button')].find((b) => b.textContent === 'Toch afmelden').click(); await slaap(300);
-    const over = await wT.eval("(async () => { const uit = []; for (const k of ALLE_SLEUTELS) if (await kvLees(k) !== null) uit.push(k); return uit.join(); })()");
-    controle('Toch afmelden: alles van deze telefoon weg, ook de wachtrij', over === '' && wT.__doen.wachtrij.length === 0, over);
+    const over = await wT.eval("(async () => (await kvSleutels('')).join())()");
+    controle('Toch afmelden: de opslag helemaal leeg, ook de wachtrij (alles wat er staat)', over === '' && wT.__doen.wachtrij.length === 0, over);
     wT.close();
   }
 

@@ -187,6 +187,7 @@ MUTATIES = [
   ('velden: deel.focus niet gedeclareerd', "wissel: false, focus: null };", "wissel: false };"),
   ('velden: bewerkStand.voorNieuw niet gedeclareerd', "nieuwGetikt: false, voorNieuw: null };", "nieuwGetikt: false };"),
   ('velden: kopVol niet gedeclareerd (backup)', "laag: null, kopVol: false };", "laag: null };"),
+  ('sleutels: wegHids niet in de reset', "'klad', 'botsingen', 'wegHids'].concat(Object.keys(KEUZES));", "'klad', 'botsingen'].concat(Object.keys(KEUZES));"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

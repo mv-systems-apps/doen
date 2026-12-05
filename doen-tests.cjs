@@ -109,6 +109,17 @@ controle('toestandsobjecten (review techniek punt 8): elk veld dat ergens een wa
   }
   return !fout.length || JSON.stringify([...new Set(fout)]);
 });
+controle('opslagsleutels (review techniek punt 13): elke vaste sleutel die het script gebruikt, staat in ALLE_SLEUTELS (of KEUZES, OUDE_SLEUTELS, kopie_…)', () => {
+  const lijst = (naam) => [...((new RegExp('const ' + naam + ' = \\[([^\\]]*)\\]').exec(scripts) || ['', ''])[1].matchAll(/'([^']+)'/g))].map((m) => m[1]);
+  const alle = new Set(lijst('ALLE_SLEUTELS').concat(lijst('OUDE_SLEUTELS')));
+  const kb = (/const KEUZES = \{([\s\S]*?)\n\};/.exec(scripts) || ['', ''])[1];
+  for (const m of kb.matchAll(/^  (\w+): \{/gm)) alle.add(m[1]);
+  const gebruikt = new Set();
+  for (const m of scripts.matchAll(/\b(?:kvSet|kvGet|kvDel|kvLees|bewaar)\('([^']+)'/g)) gebruikt.add(m[1]);
+  for (const m of scripts.matchAll(/\b(?:st|store)\.(?:put|get|delete)\([^;]*?'(\w+)'\)/g)) gebruikt.add(m[1]);
+  const mist = [...gebruikt].filter((k) => !alle.has(k) && k.indexOf('kopie_') !== 0);
+  return (gebruikt.size >= 15 && !mist.length) || JSON.stringify({ mist, gebruikt: [...gebruikt] });
+});
 controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder); sinds 4 dec zonder grijze vulling', () => {
   /* de tekening staat in de icoontabel (ICOON) */
   const ic = (n) => (scripts.match(new RegExp('^  ' + n + ": \\{[^\\n]*? s: '([^\\n]*)' \\},?$", 'm')) || [])[1] || '';

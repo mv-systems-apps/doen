@@ -576,6 +576,7 @@ M = [
     ('r9 veranderd nooit doorgegeven', "return { veranderd: geschreven.veranderd, zelfde };", "return { veranderd: false, zelfde };"),
     ('r9 meting zet geen kopie', "  if (pr.item) { zetKopie(b, nieuweKopie(remoteTekst, pr.item)); await bewaarKopie(b); }\n", ""),
     ('r9 teVersturen negeert de grens', "  const l = wachtrij.slice(0, tot).filter((h) => doelVan(h) === b);", "  const l = wachtrij.filter((h) => doelVan(h) === b);"),
+    ('p13 afmelden laat wegHids staan', "'klad', 'botsingen', 'wegHids'].concat(Object.keys(KEUZES));", "'klad', 'botsingen'].concat(Object.keys(KEUZES));"),
     ('p10 Archief-filter zonder leeg vlak', ".wdkop .logfilter{width:34px;height:36px;border:0;padding:0;background:transparent;", ".wdkop .logfilter{width:34px;height:36px;border:0;padding:0;"),
     ('p10 vaste kop zonder aantal', "  if (tal !== null) { const t = document.createElement('span'); t.className = 'tal';", "  if (false) { const t = document.createElement('span'); t.className = 'tal';"),
     ('p10 vaste kop zonder icoon', "  if (icoon) kop.innerHTML = icoon;\n", ""),
