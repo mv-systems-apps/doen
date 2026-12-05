@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iDYHY5a802vNAhOT+wk3l9BJE9/UCwZ9UjnjOZqXwr4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9GLDI8SuPQ3OTXuqW1UtDmbEandg3FhhPU4akj39xUA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -818,7 +818,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0B2</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0B3</div>
   </section>
 </main>
 
@@ -6224,7 +6224,12 @@ function tekenLijstScherm(c) {
     sec.appendChild(alsKop(klapKop(titel, String(rijen.length), open, () => { if (doen.dicht.has(sleutel)) doen.dicht.delete(sleutel); else doen.dicht.add(sleutel); keuzeBewaren('doenDicht'); tekenMapScherm(); })));
     if (open) {
       const lijst = document.createElement('div'); lijst.className = 'lijst';
-      for (const r of rijen.slice(0, mapSchermStand.lijstMax)) lijst.appendChild(zoekRij(r, m, b, past ? q : '', { spring: true, vandaag }));
+      for (const r of rijen.slice(0, mapSchermStand.lijstMax)) {
+        /* In het lijstscherm van die lijst zelf geen lijstnaam achter de datum (ook niet bij vastgezet). */
+        const rij = zoekRij(r, m, b, past ? q : '', { spring: true, vandaag }), ll = rij.querySelector('.lijstlabel');
+        if (ll) ll.remove();
+        lijst.appendChild(rij);
+      }
       sec.appendChild(lijst);
       if (rijen.length > mapSchermStand.lijstMax) sec.appendChild(toonMeerKnop(rijen.length - mapSchermStand.lijstMax, () => { mapSchermStand.lijstMax += PER; tekenMapScherm(); }));
       lijst.addEventListener('click', (e) => bewerkHier(e, b));

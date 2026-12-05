@@ -647,13 +647,14 @@ module.exports = async () => {
     d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Myrthe' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Auto' } },
-      { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Slipcursus Myrthe', lijst: 'l1111' } },
+      { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Slipcursus Myrthe', lijst: 'l1111', vast: '1' } },
       { actie: 'nieuw', soort: 'item', id: 'i0002', velden: { naam: 'Zorgverzekering Myrthe' } },
       { actie: 'nieuw', soort: 'item', id: 'i0003', velden: { naam: 'Banden Myrthe', lijst: 'l2222' } },
       { actie: 'nieuw', soort: 'item', id: 'i0004', velden: { naam: 'Myrthe adres', soort: 'notitie' } },
       { actie: 'nieuw', soort: 'item', id: 'i0005', velden: { naam: 'Gedaan Myrthe', klaar: w.__doen.tijdstipTekst(new Date()) } }], huis)); await stil(50);
     (w.__doen.toonScherm('mappen'), w.__doen.mapOpenen(huis), w.__doen.lijstOpenen('l1111')); await stil(50);
     controle('zonder zoeken: geen Elders', !d.getElementById('lijstElders'));
+    controle('in de eigen lijst geen lijstnaam achter de datum (ook niet vastgezet)', !!d.querySelector('#lijstItems .zoekrij[data-id="i0001"]') && !d.querySelector('#lijstItems .lijstlabel'));
     const vak = d.getElementById('mapTekst'); vak.value = 'Myr'; vak.dispatchEvent(new w.Event('input')); await stil(50);
     const el = d.getElementById('lijstElders'), ids = () => [...d.querySelectorAll('#lijstElders .zoekrij')].map((r) => r.dataset.id).join();
     controle('zoeken: in de lijst Slipcursus; Elders in Huis met de rest (acties op naam, dan notities; niet gedaan)', [...d.querySelectorAll('#lijstItems .zoekrij')].map((r) => r.dataset.id).join() === 'i0001' && !!el && /Elders in Huis/.test(el.querySelector('.kopnaam').textContent) && ids() === 'i0003,i0002,i0004', ids());
