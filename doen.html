@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vAWjC4nZCCP+ecfxVYKHzIgWPdRbEinwE+d7C/iiZSY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xphR7drZYMtKKPIcZV76QX18eQMRr+12FGtWX0daXcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -809,7 +809,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0A5</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0A6</div>
   </section>
 </main>
 
@@ -3379,7 +3379,9 @@ const sync = {
 function nieuweId() {
   for (;;) {
     const id = maakId(model, (n) => crypto.getRandomValues(new Uint8Array(n)));
-    if (!Array.from(modellen.values()).some((m) => bestaatId(m, id))) return id;
+    /* Ook in mappen die nog tekst zijn: komt de id daar voor, dan een andere. */
+    const zoek = JSON.stringify(id);
+    if (!Array.from(modellen.values()).some((m) => bestaatId(m, id)) && !Array.from(kopieen).some(([b, k]) => !modellen.has(b) && k.tekst.indexOf(zoek) !== -1)) return id;
   }
 }
 /* Kopie en model per bestand (b: '' = doen.json). */
@@ -3387,7 +3389,44 @@ function kopieVan(b) { return b ? kopieen.get(b) || null : kopie; }
 function kopieSleutel(b) { return b ? 'kopie_' + b : 'kopie'; }
 function zetKopie(b, k) { if (!b) kopie = k; else if (k) kopieen.set(b, k); else kopieen.delete(b); }
 function bewaarKopie(b) { const k = kopieVan(b); return k ? bewaar(kopieSleutel(b), k) : kvDel(kopieSleutel(b)); }
-function modelVan(b) { return b ? modellen.get(b) || null : model; }
+/* Een mapmodel pas inlezen als het nodig is (ontwerp §7, review 5 dec punt 3): de kopie blijft tekst tot iemand de map
+   vraagt; daarna bewaard (mapModelGeheugen) tot hij verandert of na zoeken met / wordt losgelaten. */
+const mapDoel = { wacht: new Set(), weg: new Set() }; // doelen in de wachtrij en mappen die hier verwijderd worden (bouwModel)
+function mapNodig(b) { return !!model && !mapDoel.weg.has(b) && (kopieen.has(b) || mapDoel.wacht.has(b)); }
+function modelVan(b) {
+  if (!b) return model;
+  let m = modellen.get(b);
+  if (m || !mapNodig(b)) return m || null;
+  m = bouwMapModel(b);
+  modellen.set(b, m);
+  dubbelNagaan();
+  return m;
+}
+/* Alle mappen die deze telefoon kent (met kopie of wachtende wijzigingen), zonder ze in te lezen. */
+function mapDoelen() {
+  const uit = new Set(kopieen.keys());
+  for (const b of mapDoel.wacht) uit.add(b);
+  for (const b of modellen.keys()) uit.add(b);
+  for (const b of mapDoel.weg) uit.delete(b);
+  return Array.from(uit);
+}
+/* De mappen waarin een item met deze id staat. Een map die nog tekst is, wordt alleen ingelezen als de id in de tekst
+   voorkomt. */
+function mappenMet(id) {
+  const zoek = JSON.stringify(String(id));
+  return mapDoelen().filter((b) => {
+    const m = modellen.get(b), k = kopieen.get(b);
+    if (!m && k && k.tekst.indexOf(zoek) === -1) return false;
+    const mm = m || modelVan(b);
+    return !!mm && mm.items.has(id);
+  });
+}
+/* Na zoeken in alle mappen: de mappen die daarvoor zijn ingelezen weer los (behalve wat in beeld of onderweg is). */
+function modellenLoslaten() {
+  const houd = new Set([gekozen, cs.id, bd.b, bd.map].filter((x) => isTekst(x) && x));
+  for (const h of wachtrij) if (doelVan(h)) houd.add(doelVan(h));
+  for (const b of Array.from(modellen.keys())) if (!houd.has(b)) { modellen.delete(b); mapModelGeheugen.delete(b); }
+}
 /* Het model van wat in beeld is: de gekozen map, of doen.json zonder gekozen map. Nog geen kopie van de
    gekozen map (laden): een leeg model. */
 const LEEG_MODEL = leegModel();
@@ -3464,19 +3503,50 @@ function bouwModel() {
   mapRegelsBij();
   /* De mapbestanden: elk met een kopie, plus elk bestand waarvoor nog iets in de wachtrij staat. */
   modellen.clear(); getekend.eTags.clear();
-  const doelen = new Set(kopieen.keys());
-  for (const h of wachtrij) if (doelVan(h)) doelen.add(doelVan(h));
+  mapDoel.wacht.clear(); mapDoel.weg.clear();
+  for (const h of wachtrij) if (doelVan(h)) mapDoel.wacht.add(doelVan(h));
   /* Een map die (hier) verwijderd wordt: niet meer in beeld. */
-  for (const h of wachtrij) if (h.actie === 'bestandWeg') doelen.delete(doelVan(h));
-  for (const b of doelen) modellen.set(b, bouwMapModel(b));
-  /* Dezelfde id in twee bestanden (verplaatsen bleef ergens steken): de oudste weg, met een regel in het logboek. */
-  /* Alleen mappen die in de lijst staan: een elders verwijderde map met wachtende wijzigingen (Terugzetten met mijn
-     wijzigingen) niet leeghalen omdat zijn items intussen in Map? staan. */
-  const dubbel = dubbeleIds([['', model]].concat(Array.from(modellen).filter(([b]) => model.mappen.has(b))));
-  if (dubbel.length) setTimeout(() => dubbelRechtzetten(dubbel), 0);
+  for (const h of wachtrij) if (h.actie === 'bestandWeg') mapDoel.weg.add(doelVan(h));
+  /* De mapmodellen zelf: pas bij gebruik (modelVan); de gekozen map meteen (afgeleid). */
   afgeleid();
+  dubbelNagaan();
   getekend.sleutel = momentSleutel(new Date());
   getekend.eTag = kopie ? kopie.eTag : null;
+}
+/* Dezelfde id in twee bestanden (verplaatsen bleef ergens steken): de oudste weg, met een regel in het logboek. Over de
+   ingelezen mappen; bij elke map die erbij komt opnieuw. Alleen mappen die in de lijst staan: een elders verwijderde map
+   met wachtende wijzigingen (Terugzetten met mijn wijzigingen) niet leeghalen omdat zijn items intussen in Map? staan. */
+function dubbelNagaan() {
+  if (!model || dubbelNagaan.bezig) return;
+  dubbelNagaan.bezig = true;
+  try {
+    /* Welke ids in meer dan één bestand staan: ingelezen mappen via hun model, de rest via de ids uit de kopie (alleen
+       JSON.parse, bewaard zolang de kopie gelijk is). Alleen de betrokken mappen worden ingelezen. */
+    const waar = new Map(), bij = (id, b) => { const l = waar.get(id); if (l) l.push(b); else waar.set(id, [b]); };
+    for (const id of model.items.keys()) bij(id, '');
+    for (const b of mapDoelen()) {
+      if (!model.mappen.has(b)) continue;
+      const m = modellen.get(b);
+      for (const id of (m ? m.items.keys() : kopieIds(b))) bij(id, b);
+    }
+    const betrokken = new Set();
+    for (const l of waar.values()) if (l.length > 1) for (const b of l) if (b) betrokken.add(b);
+    if (!betrokken.size) return;
+    const dubbel = dubbeleIds([['', model]].concat(Array.from(betrokken).map((b) => [b, modelVan(b)]).filter(([, m]) => !!m)));
+    if (dubbel.length) setTimeout(() => dubbelRechtzetten(dubbel), 0);
+  } finally { dubbelNagaan.bezig = false; }
+}
+/* De ids van de items in een kopie die (nog) niet is ingelezen. */
+const kopieIdsGeheugen = new Map();
+function kopieIds(b) {
+  const k = kopieen.get(b);
+  if (!k) return [];
+  const g = kopieIdsGeheugen.get(b);
+  if (g && (g.k === k || g.k.tekst === k.tekst)) { g.k = k; return g.ids; }
+  let ids = [];
+  try { const j = JSON.parse(k.tekst.replace(/^\uFEFF/, '')); ids = j && j.items && typeof j.items === 'object' ? Object.keys(j.items) : []; } catch (e) { ids = []; }
+  kopieIdsGeheugen.set(b, { k, ids });
+  return ids;
 }
 function dubbelRechtzetten(dubbel) {
   const nog = dubbel.filter((d) => { const m = modelVan(d.b), n = modelVan(d.naar); return m && n && m.items.has(d.id) && n.items.has(d.id); });
@@ -3494,7 +3564,9 @@ function bouwMapModel(b) {
   const hs = wachtrij.filter((h) => doelVan(h) === b);
   const sleutel = hs.map((h) => h.hid).join() + '|' + datumTekst(new Date()) + '|' + JSON.stringify(model ? model.instellingen : null);
   const g = mapModelGeheugen.get(b);
-  if (g && g.k === k && g.sleutel === sleutel) { getekend.eTags.set(b, k ? k.eTag : null); if (model) g.m.centraal = model.instellingen; return g.m; }
+  /* Dezelfde kopie: hetzelfde object, of (na een ronde of opnieuw lezen) een nieuw object met dezelfde versie en tekst. */
+  const zelfde = g && (g.k === k || (!!g.k && !!k && g.k.eTag === k.eTag && g.k.formaat === k.formaat && g.k.tekst === k.tekst));
+  if (zelfde && g.sleutel === sleutel) { g.k = k; getekend.eTags.set(b, k ? k.eTag : null); if (model) g.m.centraal = model.instellingen; return g.m; }
   const m = bouwMapModelNieuw(b, k, hs);
   mapModelGeheugen.set(b, { k: kopieen.get(b), sleutel, m });
   return m;
@@ -4086,7 +4158,7 @@ async function bestandWegDoen(appMap, b, verstuurd) {
       return { veranderd: true, zelfde: false };
     }
     const kc = kopieVan(''), c = kc && leesBestand(kc.tekst), cm = c && c.ok ? c.model : model;
-    const elders = (id) => cm.items.has(id) || Array.from(modellen.entries()).some(([x, m]) => x !== b && m.items.has(id));
+    const elders = (id) => cm.items.has(id) || mappenMet(id).some((x) => x !== b);
     const missen = Array.from(g.model.items.values()).filter((r) => !isGedaan(r) && !elders(r.id));
     if (missen.length) {
       if (h && h.hid) verstuurd.add(h.hid);
@@ -4359,7 +4431,7 @@ function zwerversAfhandelen() {
   const nog = [];
   let zoeken = false, door = false;
   for (const z of sync.zwervers) {
-    const naar = [''].concat(Array.from(modellen.keys())).find((x) => { const m = modelVan(x); return x !== z.van && !!m && m.items.has(z.h.id); });
+    const naar = [''].concat(mappenMet(z.h.id)).find((x) => { const m = modelVan(x); return x !== z.van && !!m && m.items.has(z.h.id); });
     if (naar !== undefined) {
       wachtrij.push(Object.assign({}, z.h, { b: naar, hid: willekeurig(6) })); door = true;
       const c = naar && model && model.mappen.get(naar);
@@ -7078,7 +7150,7 @@ function gedaanNaarArchief(lijst) {
    gedane; grijs eronder de lijst. Per 50 over alles samen. Een tik kiest die map en laat de regel oplichten;
    terug gaat in één keer terug naar dit zoeken. */
 const alleZoek = { aan: false, max: PER, q: '', laag: null };
-function alleZoekKlaar() { alleZoek.aan = false; alleZoek.max = PER; alleZoek.q = ''; sync.zoek.clear(); }
+function alleZoekKlaar() { const was = alleZoek.aan; alleZoek.aan = false; alleZoek.max = PER; alleZoek.q = ''; sync.zoek.clear(); if (was) modellenLoslaten(); }
 function zoekVolgorde() {
   const ids = [];
   const zet = (b) => { if (ids.indexOf(b) === -1) ids.push(b); };
@@ -8260,7 +8332,7 @@ function actieBijwerken() {
   /* Niet in beeld, maar nog gewoon in zijn eigen bestand (een ander venster koos een andere map): open laten. Sinds bd.b vindt zoekItem hem al via vreemdItem; dit blijft als vangnet. */
   if (itemVan(o)) return;
   /* Elders naar een andere map verplaatst: zeggen waar hij nu staat, niet "verwijderd". */
-  for (const [x, m] of modellen) if (x !== (o.b || '') && m.items.has(o.id)) {
+  for (const x of mappenMet(o.id)) if (x !== (o.b || '')) {
     actieDicht();
     const c = model && model.mappen.get(x);
     sluitMelding(mid(M.weg, o.id), [{ vet: o.naam }, ' staat nu in ' + (c ? c.naam : 'een andere map') + '.']);
@@ -8573,7 +8645,7 @@ function tekenLogboekInstelling() {
 function tekenGedaanInstelling() {
   tekenBewaarInstelling('gedaan', 'gedaanBewaren', (k) => {
     const grens = gedaanGrens(model, new Date(), k);
-    return [model].concat(Array.from(modellen.values())).reduce((n, m) => n + Array.from(m.items.values()).filter((x) => isGedaan(x) && x.klaar.slice(0, 10) < grens).length, 0);
+    return [model].concat(mapDoelen().map(modelVan).filter(Boolean)).reduce((n, m) => n + Array.from(m.items.values()).filter((x) => isGedaan(x) && x.klaar.slice(0, 10) < grens).length, 0);
   }, 'gedane actie', 'gedane acties', '', 'Gedaan naar Archief na', () => archiefBewaren(model) > 0); // archiveren
 }
 /* ---------- lokale backup ----------

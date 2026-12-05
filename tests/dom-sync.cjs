@@ -709,6 +709,32 @@ module.exports = async () => {
     controle('botsing: Sluiten haalt hem ook uit de opslag', !d2.getElementById(ma) && ((await w2.eval("kvGet('botsingen')")) || []).length === 0, !!d2.getElementById(ma) + ' ' + JSON.stringify(await w2.eval("kvGet('botsingen')")));
     w2.close();
   }
+  /* 5zBV. Mapmodellen pas bij gebruik (ontwerp §7, review 5 dec punt 3): bij de start alleen de gekozen map; zoeken met /
+     leest alles in en laat het daarna weer los; een opslag in een ander venster leest een ongewijzigde map niet opnieuw in. */
+  if (deel('5zBV mapmodellen pas bij gebruik; na zoeken met / weer los (5 dec)')) {
+    const od = onedrive(null);
+    const fmt = /const FORMAAT = '([^']+)'/.exec(html)[1];
+    od.zet('doen.json', JSON.stringify({ versie: fmt, instellingen: {}, mappen: { k1111: { naam: 'Huis' }, k2222: { naam: 'Werk' }, k3333: { naam: 'Club' } }, items: { a0001: { naam: 'Los' } } }));
+    for (const [b, n, it] of [['k1111', 'Huis', { h1111: { naam: 'Kraan repareren' } }], ['k2222', 'Werk', { w2222: { naam: 'Kraan bestellen' } }], ['k3333', 'Club', { c3333: { naam: 'Contributie' } }]])
+      od.zet('doen_' + b + '.json', JSON.stringify({ versie: fmt, map: { id: b, naam: n }, items: it }));
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500);
+    for (const b of ['k1111', 'k2222', 'k3333']) { w.eval("gekozen = '" + b + "'; keuzeBewaren('gekozen'); planSync(0, true)"); await rust(1500); }
+    w.close();
+    const w2 = await start(od, null, idb); await rust(1500); const d2 = w2.document;
+    const geladen = () => w2.eval('Array.from(modellen.keys()).sort().join()');
+    controle('start: drie kopieën op dit apparaat, alleen de gekozen map ingelezen', w2.eval('gekozen') === 'k3333' && w2.eval('kopieen.size') === 3 && geladen() === 'k3333', w2.eval('gekozen') + ' ' + geladen());
+    controle('een item zoeken op id leest alleen de map waarin de id staat', w2.eval("mappenMet('h1111').join()") === 'k1111' && geladen() === 'k1111,k3333', geladen());
+    controle('een nieuwe id botst ook niet met een map die nog tekst is', w2.eval("(() => { const echt = crypto.getRandomValues; let n = 0; crypto.getRandomValues = (a) => { n++; return n === 1 ? a.map((x, i) => [119, 50, 50, 50, 50][i] % 256) : echt.call(crypto, a); }; const id = nieuweId(); crypto.getRandomValues = echt; return id !== 'w2222'; })()"));
+    d2.getElementById('tab-doen').click(); await slaap(30);
+    const vak = d2.getElementById('doenTekst'); vak.value = '/kraan'; vak.dispatchEvent(new w2.Event('input')); await rust(1500);
+    controle('zoeken met /: alle mappen ingelezen, treffers uit Huis en Werk', geladen() === 'k1111,k2222,k3333' && /Kraan repareren/.test(d2.getElementById('doenLijst').textContent) && /Kraan bestellen/.test(d2.getElementById('doenLijst').textContent), geladen());
+    vak.value = ''; vak.dispatchEvent(new w2.Event('input')); await slaap(60);
+    controle('zoeken klaar: weer alleen de gekozen map', geladen() === 'k3333', geladen());
+        const zelfde = await w2.eval("(async () => { const a = modelVan('k3333'); await kvSet('stand', 'ander' + Date.now()); const r = await standNagaan(); return r && a === modelVan('k3333'); })()");
+    controle('een opslag in een ander venster: een ongewijzigde map niet opnieuw ingelezen (hetzelfde model)', zelfde === true, zelfde);
+    w2.close();
+  }
   if (deel('5zBM verloren antwoord, ander apparaat ertussen: niets terug, geen botsing')) {
     const od = onedrive('actie;Bellen\n');
     const w = await start(od); await rust(1500); const d = w.document;
