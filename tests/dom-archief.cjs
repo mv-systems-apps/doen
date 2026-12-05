@@ -10,7 +10,7 @@ module.exports = async () => {
     await rust(2500);
     controle('open/dicht van een oudere versie: afgerond heet gedaan', wA.__doen.doen.dicht.has("gedaan") && !wA.__doen.doen.dicht.has("afgerond") && wA.__doen.doen.dicht.has("lijst:x"));
     wA.document.getElementById('tab-doen').click(); await slaap(30);
-    controle('Archief is het derde tabblad (4 dec); de regel Archief onderaan Lijsten blijft ook', wA.document.querySelectorAll('nav button')[2].id === 'tab-archief' && wA.document.getElementById('tab-archief').getAttribute('aria-label') === 'Archief' && [...wA.document.querySelectorAll('#doenLijst .naaraankopen')].some((k) => /^Archief/.test(k.textContent.trim())));
+    controle('Archief is het derde tabblad (4 dec); de regel Archief onderaan Lijsten blijft ook', wA.document.querySelectorAll('nav button')[2].id === 'tab-archief' && wA.document.getElementById('tab-archief').getAttribute('aria-label') === 'Archief' && [...wA.document.querySelectorAll('#doenLijst .archiefregel')].some((k) => /^Archief/.test(k.textContent.trim())));
     wA.document.getElementById('tab-instellingen').click(); await slaap(30);
     controle('Instellingen: Archief bijhouden (1 dec) en Gedaan naar Archief na', wA.document.getElementById('archiefLabel').textContent === 'Archief bijhouden' && wA.document.getElementById('gedaanLabel').textContent === 'Gedaan naar Archief na');
   }
@@ -50,7 +50,7 @@ module.exports = async () => {
     controle('historie: archiefknop zet gedaan (ook herhalend) in Archief, met datum, herhaal en notitie; acties weg', (tH.match(/^archief;(Afval|Bellen);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/gm) || []).length === 2
       && /^archief;Afval;.*herhaal=week/m.test(tH) && /^archief;Bellen;.*notitie=Na tienen/m.test(tH) && !/^actie;Bellen/m.test(tH) && !dH2.getElementById('gedaan')
       && [...dH2.querySelectorAll('.melding')].some((m) => /2 acties naar Archief/.test(m.textContent)), tH);
-    const kop = [...dH2.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent));
+    const kop = [...dH2.querySelectorAll('#doenLijst .archiefregel')].find((k) => /Archief/.test(k.textContent));
     controle('historie: regel onderaan Lijsten met het aantal (naast het tabblad)', !!kop && /2/.test(kop.textContent));
     kop.querySelector('button').click(); await slaap(50); await archiefOpen(dH2);
     controle('de regel opent het tabblad Archief', !dH2.getElementById('scherm-archief').hidden && dH2.getElementById('tab-archief').getAttribute('aria-current') === 'page');
@@ -183,7 +183,7 @@ module.exports = async () => {
     const w = await start(od); await rust(800); const d = w.document;
     d.getElementById('tab-doen').click(); await slaap(30);
     (w.__doen.doen.filter = 'nu', w.__doen.tekenDoen()); await slaap(20);
-    const kop = [...d.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Archief/.test(k.textContent));
+    const kop = [...d.querySelectorAll('#doenLijst .archiefregel')].find((k) => /Archief/.test(k.textContent));
     controle('Archief in Lijsten (de regel) telt alles, ook bij Nu', !!kop && kop.querySelector('.waarde').textContent === '5', kop && kop.textContent);
     d.getElementById('tab-archief').click(); await slaap(50); await archiefOpen(d);
     const hs = d.getElementById('archiefScherm'), nm = () => [...hs.querySelectorAll('.logrij .nm')].map((x) => x.textContent).join(',');

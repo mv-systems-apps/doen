@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zWrTtjxfUBiS/NmaqhXyXQ2rYRNoSRSL/I+9BXCwMt0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-13HN7P+XuMR5/RVhqBhMI8CHho1FzYAGytQHGE7t9Og='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -557,11 +557,11 @@
   .item div.tekst,.actierij div.tekst{cursor:pointer}
   .item .tekstknop,.actierij .tekstknop{display:flex;flex-direction:column;width:100%;min-width:0;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
   /* Zelfde maat als de koppen erboven: 46 px hoog, pijl rechts op dezelfde plek. */
-  .naaraankopen .rij{background:#E2E8EF;min-height:40px;padding:4px 14px;gap:8px} /* zo hoog als de koppen */
-  .naaraankopen .rij svg{stroke:var(--accent)}
+  .archiefregel .rij{background:#E2E8EF;min-height:40px;padding:4px 14px;gap:8px} /* zo hoog als de koppen */
+  .archiefregel .rij svg{stroke:var(--accent)}
   .mveld>svg{color:var(--accent)} /* het pijltje in een keuzeveld (stroke=currentColor) */
-  .naaraankopen .waarde{font-size:17px;color:var(--grijs)}
-  .naaraankopen .label{color:var(--accent);font-weight:700}
+  .archiefregel .waarde{font-size:17px;color:var(--grijs)}
+  .archiefregel .label{color:var(--accent);font-weight:700}
   /* Icoonknop: vierkant van 44 px, lichte tint, geen rand. */
   .icoonknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E2E8EF}
   .wdkop .icoonknop.bewerk{background:transparent} /* het potlood in de titelregel: zonder vlak, zoals de terugpijl */
@@ -653,7 +653,7 @@
   .veegterug>*{transition:transform .15s ease-out}
   /* Lang indrukken (34): geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
   /* Ook de koppen (lang indrukken klapt alles): geen tekstselectie of menu op een aanraakscherm. */
-  @media (pointer:coarse){.item,.actierij,.kopbalk,.naaraankopen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+  @media (pointer:coarse){.item,.actierij,.kopbalk,.archiefregel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   /* Knoppen (filters, tabs, kop, menu's): nooit tekst selecteren, ook niet met de muis. */
   button,[role="button"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #keuze .optie.nieuw{color:var(--accent);font-weight:700}
@@ -817,7 +817,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0AD</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0AE</div>
   </section>
 </main>
 
@@ -922,12 +922,12 @@ const M = Object.freeze({
        lezen en schrijven · handelingen (HANDELINGEN) · gedeelde instellingen
        (INSTELLINGEN) · synchroniseren · weergave · acties (Doen)
      kleine hulpfuncties · opslag in de browser (IndexedDB) · meldingen ·
-     terugknop · tabbladen · netwerk met tijdsgrens · aanmelden (met KEUZES per telefoon) · de app-map
+     terugknop · deelschermen · tabbladen · netwerk met tijdsgrens · aanmelden (met KEUZES per apparaat) · de app-map
      · status in beeld · nieuwe versie · gegevens: kopie, wachtrij en
      synchroniseren · opslag: de app-map (OPSLAG) · synchroniseren: dagbackup,
-     aanmaken, ronde, meldingen · iconen · keuzelijst · schermhulp · vegen op een rij ·
-     gedeelde controles voor de editors · tabblad Doen ·
-     tabblad Instellingen · lokale backup · vegen tussen tabbladen · levenscyclus · start.
+     aanmaken, ronde, meldingen · iconen · schermhulp · keuzelijst · tabblad Archief · vegen op een rij ·
+     leesvenster · gedeelde controles voor de editors · tabblad Mappen · tabblad Lijsten · bewerkscherm ·
+     tabblad Instellingen · lokale backup · vegen tussen tabbladen · levenscyclus · testhaak · start.
    Veiligheid: geen code van anderen; gegevens alleen via textContent in de
    pagina, nooit als HTML; het CSP-meta bovenin bepaalt met wie de app praat. */
 
@@ -2750,7 +2750,7 @@ window.addEventListener('popstate', (e) => {
     if (uit !== true) { laagPush(l); if (typeof uit === 'function') uit(); return; }
     dicht = true;
   }
-  /* Alleen dode stappen: verder terug (op Doen zonder lagen: de app uit). */
+  /* Alleen dode stappen: verder terug (op Lijsten zonder lagen: de app uit). */
   if (!dicht) history.back();
 });
 
@@ -3015,8 +3015,7 @@ const KEUZES = {
   lokaal: { lees: (v) => { const o = v && typeof v === 'object' ? v : {};
       lokaal.herinner = 'aan' in o && o.aan !== true ? 'nooit' : LOKAAL_HERINNER[o.herinner] !== undefined ? o.herinner : 'nooit';
       lokaal.bewaar = LOKAAL_BEWAAR.indexOf(o.bewaar) !== -1 ? o.bewaar : 12; lokaal.laatst = typeof o.laatst === 'number' ? o.laatst : 0;
-      /* backupMapNaam; tot 29 nov heette het mapNaam (dat wordt nog gelezen). */
-      lokaal.backupMapNaam = typeof o.backupMapNaam === 'string' ? o.backupMapNaam : typeof o.mapNaam === 'string' ? o.mapNaam : ''; },
+      lokaal.backupMapNaam = typeof o.backupMapNaam === 'string' ? o.backupMapNaam : ''; },
     waarde: () => ({ herinner: lokaal.herinner, bewaar: lokaal.bewaar, laatst: lokaal.laatst, backupMapNaam: lokaal.backupMapNaam }),
     leeg: () => { Object.assign(lokaal, { herinner: 'nooit', bewaar: 12, laatst: 0, backupMapNaam: '' }); } },
   /* De gekozen map (per apparaat; ontwerp §4.4). */
@@ -3038,8 +3037,6 @@ const KEUZES = {
   /* Compacte filters (per apparaat): de filters in Lijsten altijd klein, zoals tijdens zoeken. */
   openMet: { lees: (v) => { openMet = v === '-' || (isTekst(v) && ID_PATROON.test(v)) ? v : ''; }, waarde: () => openMet, leeg: () => { openMet = ''; } },
   /* Welke blokken in Doen dicht staan (per apparaat; stap 8). Gedaan staat standaard dicht. */
-  /* De actieve lijst bestaat niet meer: een oude keuze wordt weggelaten. */
-  actieveLijst: { lees: () => {}, waarde: () => ({}), leeg: () => {} },
   /* Volgende week vanaf (per apparaat): 0 = n.v.t., 1–7 = maandag–zondag. */
   volgendeWeek: { lees: (v) => zetVolgendeWeek(v), waarde: () => volgendeWeekVanaf, leeg: () => zetVolgendeWeek(0) },
   doenDicht: { lees: (v) => { doen.dicht = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 40 && x.indexOf('ster:') !== 0).slice(0, 500).map((x) => (x === 'afgerond' ? 'gedaan' : x)) : ['gedaan']); }, // Afgerond heet Gedaan // ster: (sterstand) bestaat niet meer
@@ -3060,7 +3057,10 @@ async function apparaatLaden() {
   const doe = async () => { const v = await kvGet('apparaat'); if (isTekst(v) && APPARAAT.test(v)) apparaat = v; else { apparaat = willekeurig(6); await bewaar('apparaat', apparaat); } };
   return navigator.locks && navigator.locks.request ? navigator.locks.request('doen-apparaat', doe) : doe();
 }
-async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); kvDel('alleenSter'); kvDel('filtersKlein'); for (const k of ['vlakloos', 'filterloos', 'randloos', 'laptop']) kvDel(k); } // laptop: Laptopmodus, opgesplitst op 4 dec // alleenSter en filtersKlein: keuzes van vóór 2 dec
+/* Keuzes van eerdere versies die niet meer bestaan: bij het starten weg (later in één keer op te ruimen, als elk
+   apparaat daarna gestart is). */
+const OUDE_SLEUTELS = ['alleenSter', 'filtersKlein', 'vlakloos', 'filterloos', 'randloos', 'laptop', 'actieveLijst'];
+async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); for (const k of OUDE_SLEUTELS) kvDel(k); }
 /* Keuzes wissen (op de telefoon en in het geheugen); alleenPerAppMap: alleen wat bij de map hoort. */
 async function keuzesWissen(alleenPerAppMap) {
   for (const k of Object.keys(KEUZES)) {
@@ -5160,7 +5160,7 @@ function logRij(doel, soort) {
   /* Archief uit (0) en niets bewaard: geen regel. */
   if (archiefBewaren(model) === 0 && !verz.size) return;
   const k = document.createElement('div');
-  k.className = 'kaart naaraankopen';
+  k.className = 'kaart archiefregel';
   k.innerHTML = '<button class="rij knoprij" type="button"><span class="label"></span><span class="waarde"></span>' + PIJL_IN + '</button>';
   k.querySelector('.label').textContent = LOG[soort].titel;
   /* Ook bij 0: een leeg vak lijkt op "nog niet bekend". */
@@ -5445,7 +5445,7 @@ document.addEventListener('pointerdown', (e) => {
   const filter = e.target.closest('#doenFilters button');
   /* Elke kop van een lijstscherm telt, ook een die zelf niet klapt (Huidig, de regel naar Archief); niet in
      Instellingen en niet in een paneel. */
-  const kop = filter || e.target.closest(KLAPKOP + ', .kopbalk, .naaraankopen > button');
+  const kop = filter || e.target.closest(KLAPKOP + ', .kopbalk, .archiefregel > button');
   if (!kop || kop.closest('#scherm-instellingen, #keuze') || (!filter && e.target.closest('.kopknoppen, .greep, .volgorde, .heeftlink, .naararchief'))) return;
   const sc = kop.closest('#midden, #deel');
   Object.assign(kopLang, { kop, x: e.clientX, y: e.clientY, scroll: sc ? sc.scrollTop : 0 });
@@ -7328,7 +7328,7 @@ function tekenAlleZoeken(doel, q) {
     sec.appendChild(l);
     /* "In Archief: n" onderaan in het blok: een tik opent Archief van deze map, op Alles, met de zoektekst ingevuld. */
     if (arch) {
-      const wa = document.createElement('div'); wa.className = 'naaraankopen zoekarchief';
+      const wa = document.createElement('div'); wa.className = 'archiefregel zoekarchief';
       wa.innerHTML = '<button class="rij knoprij" type="button"><span class="label">In Archief</span><span class="waarde"></span>' + PIJL_IN + '</button>';
       wa.querySelector('.waarde').textContent = String(arch);
       const tekst = q;
@@ -8558,7 +8558,7 @@ $('actieOpslaan').addEventListener('click', actieOpslaan);
 $('actieWeg').addEventListener('click', actieVerwijderen);
 $('actieWeg').innerHTML = PRULLENBAK;
 
-/* ---------- tabblad Instellingen: Doen, bewaren, backups, logboek ---------- */
+/* ---------- tabblad Instellingen: Lijsten, weergave, bewaren, backups, logboek ---------- */
 /* Openen met: bij het starten van de app (niet bij terugkomen in een venster dat al open is). */
 let openMet = '';
 function weergaveToepassen() {

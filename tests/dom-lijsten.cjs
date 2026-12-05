@@ -503,7 +503,8 @@ module.exports = async () => {
     const huis = await maak('Huis');
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'lijst', id: 'l3333', velden: { naam: 'Afval' } }], '" + huis + "'))"); await slaap(30);
     w.eval("handelen([{ actie: 'zet', soort: 'map', id: '" + huis + "', veld: 'kleur', oud: '', nieuw: 'kobalt' }])"); await slaap(30);
-    w.eval("KEUZES.actieveLijst.lees({ '" + huis + "': 'l1111' }); tekenDoen()"); await slaap(20);
+    await w.eval("kvSet('actieveLijst', { '" + huis + "': 'l1111' })"); await w.eval('keuzesLaden()'); w.eval('tekenDoen()'); await slaap(20);
+    controle('een oude keuze actieveLijst wordt bij het laden weggehaald (OUDE_SLEUTELS)', (await w.eval("kvGet('actieveLijst')")) == null);
     const kop = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk');
     const vak = d.getElementById('doenTekst'), lv = () => kop('');
     const volg = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"] .lnm')].map((x) => x.textContent).join();
@@ -517,7 +518,7 @@ module.exports = async () => {
     controle('volgorde zonder favorieten: Lijst?, dan op naam', volg() === 'Lijst?,Afval,Klussen,Tuin', volg());
     controle('elke lijst: lijsticoon in de mapkleur; Lijst? gestippeld, met 1', ['l1111', 'l2222', ''].every((i) => kop(i).querySelector('.lijstkies svg.lijstic').getAttribute('stroke') === '#2D69EB')
       && lv().querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && !kop('l1111').querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && lv().querySelector('.tal').textContent === '1');
-    controle('Vastgezet, Gedaan en Archief: geen lijsticoon', !d.querySelector('#gedaan svg.lijstic, [data-blok="vast"] svg.lijstic, .naaraankopen svg.lijstic'));
+    controle('Vastgezet, Gedaan en Archief: geen lijsticoon', !d.querySelector('#gedaan svg.lijstic, [data-blok="vast"] svg.lijstic, .archiefregel svg.lijstic'));
     kop('l1111').querySelector('.lijstnaam').click(); await slaap(20);
     controle('tik op de naam: klapt in (geen actieve lijst)', w.__doen.doen.dicht.has('lijst:l1111') && !d.querySelector('.lijstkop.aan'));
     kop('l1111').querySelector('.lijstnaam').click(); await slaap(20);
@@ -1210,8 +1211,8 @@ module.exports = async () => {
     controle('Mappen: lang indrukken op Huidig klapt de koppen (dicht)', voorM.length > 0 && /true/.test(voorM) && !/true/.test(mk()), voorM + ' -> ' + mk());
     /* Lijsten: lang indrukken op de regel naar Archief klapt ook (en opent Archief niet); Instellingen: niets */
     (w.__doen.toonScherm('doen'), w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await slaap(30);
-    { const st = () => [open('lijst:l1111'), open('lijst:l2222')].join(), voorL = st(), knop = d.querySelector('#doenLijst .naaraankopen > button');
-      await druk(() => d.querySelector('#doenLijst .naaraankopen > button'), 600);
+    { const st = () => [open('lijst:l1111'), open('lijst:l2222')].join(), voorL = st(), knop = d.querySelector('#doenLijst .archiefregel > button');
+      await druk(() => d.querySelector('#doenLijst .archiefregel > button'), 600);
       controle('Lijsten: lang indrukken op de regel naar Archief klapt de koppen (als de klapknop), Archief opent niet', !!knop && st() !== voorL && (st() === 'true,true' || st() === 'false,false') && d.getElementById('scherm-archief').hidden, voorL + ' -> ' + st() + ' ' + !!knop); }
     { d.getElementById('tab-instellingen').click(); await slaap(30); const n = tril.length;
       await druk(() => d.querySelector('#scherm-instellingen .kopbalk'), 600);

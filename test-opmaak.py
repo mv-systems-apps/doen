@@ -352,7 +352,7 @@ async def main():
           const h = () => [...document.querySelectorAll('#doenLijst .kopbalk.klapbaar')].map((k) => Math.round(k.getBoundingClientRect().height)).reduce((m, x) => Math.min(m, x), 999); // de laagste: een lange naam mag twee regels
           const gewoon = h(); tekenDoen(); await w(); const klein = h(); gekozen = oud; afgeleid(); tekenDoen(); return gewoon + '|' + klein; }''')
         check('lijstkoppen altijd 41 px (2 dec: geen Compacte filters meer)', r == '41|41', r)
-        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); toonScherm('doen'); tekenDoen(); await w(); const h = () => { const e = document.querySelector('#doenLijst .naaraankopen .rij'); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); toonScherm('doen'); tekenDoen(); await w(); const h = () => { const e = document.querySelector('#doenLijst .archiefregel .rij'); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
           const a = h(); tekenDoen(); await w(); const b = h(); tekenDoen(); return a + '|' + b; }''')
         check('regel Archief in Lijsten: zo laag als de koppen (40)', r == '40|40', r)
         # Ook in Mappen (met de volgordeknop) en het mapscherm lager; Instellingen niet (1 dec, avond).
