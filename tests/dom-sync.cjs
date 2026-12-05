@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: synchroniseren met OneDrive, wachtrij, vensters, aanmelden en netwerk. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
+const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -116,7 +116,7 @@ module.exports = async () => {
     const odU = onedrive('actie;Melk\n');
     const wU = await start(odU, { doenStandaard: 'later', logboek: ['2026-11-23 10:00 · test'] });
     await rust(800);
-    wU.eval('sync.bezig = true; afmelden()'); await slaap(50);
+    wU.eval('sync.bezig = true; afmelden()'); await stil(50);
     controle('afmelden tijdens een sync: eerst even geduld, niets gewist (L2 ronde 4)', /Even geduld/.test((wU.document.getElementById('m-afmelden') || {}).textContent || '') && !!(await wU.eval("kvLees('auth')")));
     wU.eval('sync.bezig = false; afmelden()'); await slaap(300);
     const over = await wU.eval("(async () => { const uit = []; for (const k of ALLE_SLEUTELS) if (await kvLees(k) !== null) uit.push(k); return uit.join(); })()");
@@ -130,7 +130,7 @@ module.exports = async () => {
     const odP = onedrive('actie;Filter;datum=' + d(-1) + ';herhaal=week\n');
     const wP = await start(odP); await rust(800); const dP = wP.document;
     const aid = wP.__doen.acties.find((a) => a.naam === 'Filter').id;
-    dP.getElementById('tab-doen').click(); await slaap(50);
+    dP.getElementById('tab-doen').click(); await stil(50);
     wP.eval("actieOpenen('" + aid + "')");
     const nt = dP.getElementById('actieNotitie');
     { const e = new wP.KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }); nt.dispatchEvent(e);
@@ -174,8 +174,8 @@ module.exports = async () => {
     const idbL3 = new (require('fake-indexeddb').IDBFactory)();
     const voeg = (w, n) => { const i = w.document.getElementById('doenTekst'); i.value = n; i.dispatchEvent(new w.Event('input')); w.document.defaultView.__doen.actieToevoegen(); };
     const A = await start(odL3, null, idbL3); const Bw = await start(odL3, null, idbL3); await slaap(1500);
-    voeg(A, 'Appels'); await slaap(100);
-    Bw.document.dispatchEvent(new Bw.Event('visibilitychange')); await slaap(100);
+    voeg(A, 'Appels'); await stil(100);
+    Bw.document.dispatchEvent(new Bw.Event('visibilitychange')); await stil(100);
     voeg(Bw, 'Kaas'); await slaap(1450);
     Bw.close(); A.close();
     const C = await start(odL3, null, idbL3); await rust(2500);
@@ -188,9 +188,9 @@ module.exports = async () => {
   if (deel('5z20 eerste start: niet aangemeld, Aanmelden in Doen; daarna de app-map vanzelf, wachtrij gaat mee')) {
     const odK1 = onedrive('actie;Koffie\n');
     const wK1 = await start(odK1); await rust(800); const dK1 = wK1.document;
-    await wK1.eval("kvDel('auth')"); await wK1.eval("kvDel('map')"); await wK1.eval('toonStatus()'); await slaap(30);
+    await wK1.eval("kvDel('auth')"); await wK1.eval("kvDel('map')"); await wK1.eval('toonStatus()'); await stil(30);
     controle('niet aangemeld: Doen toont "Niet aangemeld" met de knop, geen filters; geen deellinkvak in Instellingen', /Niet aangemeld/.test(dK1.getElementById('doenLijst').textContent) && !!dK1.getElementById('btnAanmeldenDoen') && dK1.getElementById('doenFilters').hidden && !dK1.getElementById('deellink'));
-    wK1.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'brd01', velden: { naam: 'Brood' } }]); await slaap(100);
+    wK1.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'brd01', velden: { naam: 'Brood' } }]); await stil(100);
     await wK1.eval("kvSet('auth', { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() })");
     await wK1.eval('toonStatus()'); wK1.__doen.planSync(0); await rust(2500);
     controle('na aanmelden: de app-map vanzelf (geen koppelen), wat je al deed staat in het bestand', (await wK1.__doen.kvGet('map')).naam === 'Apps/doen' && /^actie;Brood$/m.test(R(odK1.bestanden['doen.json'].tekst)) && dK1.getElementById('appMapNaam').textContent === 'Apps/doen', R(odK1.bestanden['doen.json'].tekst));
@@ -204,9 +204,9 @@ module.exports = async () => {
     odT.fetch = async (url, init) => { if (offline) throw new TypeError('Failed to fetch'); return echtT(url, init); };
     const wT = await start(odT); await rust(800); const dT = wT.document;
     offline = true;
-    wT.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }]); await slaap(100);
+    wT.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }]); await stil(100);
     wT.__doen.sync.bezig = false;
-    await wT.eval('afmelden()'); await slaap(30);
+    await wT.eval('afmelden()'); await stil(30);
     const mA = dT.getElementById('m-afmelden');
     controle('afmelden met een wachtende wijziging: eerst de vraag, nog aangemeld', !!mA && /1 wijziging staat nog niet in OneDrive en gaat verloren/.test(mA.textContent) && !!(await wT.__doen.kvGet('auth')), mA && mA.textContent);
     [...mA.querySelectorAll('button')].find((b) => b.textContent === 'Toch afmelden').click(); await slaap(300);
@@ -285,7 +285,7 @@ module.exports = async () => {
     await rust(1500);
     controle('geen naam meer opgevraagd (geen User.Read)', !odN.meGevraagd && !odN.verzoeken.some((v) => /\/me(\?|$)/.test(v)), odN.verzoeken.join(' | '));
     const voor = odN.verzoeken.length;
-    wN2.document.getElementById('tab-instellingen').click(); await slaap(50);
+    wN2.document.getElementById('tab-instellingen').click(); await stil(50);
     controle('ronde: het bestand in de app-map, zonder $select (anders geen downloadlink)', odN.verzoeken.some((v) => /^GET https:\/\/graph\.microsoft\.com\/v1\.0\/me\/drive\/(special\/approot:\/doen\.json|items\/[^/?]+)$/.test(v)) && !odN.verzoeken.some((v) => /^GET .*(doen\.json|items\/[^/?]+)\?\$select/.test(v)), odN.verzoeken.join(' | '));
     /* Korter bewaren ruimt meteen op de telefoon op, nog vóór de sync. */
     await wN2.eval("handelen([{ actie: 'archief', soort: 'archief', id: 'houd1', naam: 'Oud', tijd: '" + datumTekstT(-60) + "T10:00' }, { actie: 'nieuw', soort: 'item', id: 'aoud1', velden: { naam: 'Oud', klaar: '" + datumTekstT(-60) + "T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'anie1', velden: { naam: 'Nieuw', klaar: '" + datumTekstT(-2) + "T10:00' } }])");
@@ -294,7 +294,7 @@ module.exports = async () => {
     controle('korter bewaren: gedane acties meteen naar Archief op de telefoon (1 dec), ook zonder sync; Archief blijft', namenN() === 'Nieuw|Oud,Oud' && wN2.__doen.model.archief.has('gaoud1') && wN2.__doen.model.archief.get('gaoud1').volledig === '1', namenN());
     /* Bezig: een knop die even duurt, laat meteen zien dat hij werkt en kan niet dubbel. */
     wN2.eval("herlaadMetWachtendeWorker = () => {}; melding('m-versie', 'Nieuwe versie beschikbaar.', [{ tekst: 'Herladen', klasse: 'warn', actie: herlaadVoorUpdate }])");
-    wN2.document.querySelector('#m-versie .knop').click(); await slaap(30);
+    wN2.document.querySelector('#m-versie .knop').click(); await stil(30);
     const hk = wN2.document.querySelector('#m-versie .knop');
     controle('herladen: knop meteen bezig (rondje, "Herladen…", uitgeschakeld)', hk.disabled && hk.classList.contains('bezig') && !!hk.querySelector('.draai') && hk.textContent === 'Herladen…');
     controle('Instellingen openen: geen netwerkvraag voor het aantal backups', odN.verzoeken.slice(voor).every((v) => !/children/.test(v)), odN.verzoeken.slice(voor).join(' | '));
@@ -322,20 +322,20 @@ module.exports = async () => {
     controle('… met de melding "1 wijziging wacht op de nieuwste versie" en Werk de app bij', !!mn && /1 wijziging wacht op de nieuwste versie/.test(mn.textContent) && /Werk de app bij/.test(mn.querySelector('.knop').textContent));
     const n1 = odV.verzoeken.length; await slaap(2500);
     controle('… en de app blijft het niet steeds opnieuw proberen', odV.verzoeken.length - n1 <= 2, odV.verzoeken.slice(n1).join(' '));
-    await wV.eval('afmelden()'); await slaap(30);
+    await wV.eval('afmelden()'); await stil(30);
     controle('afmelden met een wachtende nieuwere wijziging: eerst de app bijwerken (eigen tekst)', /wacht een wijziging op de nieuwste versie; werk eerst de app bij\. Anders gaat 1 wijziging verloren bij afmelden\./.test((dV.getElementById('m-afmelden') || {}).textContent || ''), (dV.getElementById('m-afmelden') || {}).textContent);
     wV.eval('wachtrij = []'); wV.close();
 
     const odH = onedrive('actie;Bellen\n');
     const wH = await start(odH); await rust(1500); const dH = wH.document;
     wH.eval('herlaadMetWachtendeWorker = () => { window.__herladen = (window.__herladen || 0) + 1; }');
-    wH.__doen.actieOpenen(wH.__doen.acties[0].id); await slaap(30);
-    dH.getElementById('actieNaam').value = 'Bellen!'; dH.getElementById('actieNaam').dispatchEvent(new wH.Event('input')); await slaap(10);
-    await wH.eval('herlaadVoorUpdate({ anderVenster: true })'); await slaap(30);
+    wH.__doen.actieOpenen(wH.__doen.acties[0].id); await stil(30);
+    dH.getElementById('actieNaam').value = 'Bellen!'; dH.getElementById('actieNaam').dispatchEvent(new wH.Event('input')); await stil(10);
+    await wH.eval('herlaadVoorUpdate({ anderVenster: true })'); await stil(30);
     const mh = dH.getElementById('m-herladen');
     controle('ander venster werkte bij, hier een gewijzigd bewerkscherm: niet herladen, melding met Herladen', !wH.eval('window.__herladen') && !!mh && /ander venster/.test(mh.textContent) && !!mh.querySelector('.knop'));
-    dH.getElementById('actieDicht').click(); await slaap(20);
-    const vraag = dH.getElementById('keuze'); if (vraag) [...vraag.querySelectorAll('.knop')][0].click(); await slaap(20);
+    dH.getElementById('actieDicht').click(); await stil(20);
+    const vraag = dH.getElementById('keuze'); if (vraag) [...vraag.querySelectorAll('.knop')][0].click(); await stil(20);
     await wH.eval('herlaadVoorUpdate({ anderVenster: true })'); await rust(1500);
     controle('… zonder wijzigingen: herlaadt mee', wH.eval('window.__herladen') === 1);
     wH.close();
@@ -344,7 +344,7 @@ module.exports = async () => {
     const wT = await start(odT); await rust(1500); const dT = wT.document;
     controle('lokale backup: knop Uit bestand terugzetten', !!dT.getElementById('btnLokaalTerug') && dT.getElementById('lokaalBestand').accept === '.json,application/json');
     wT.eval('window.__tekst = ' + JSON.stringify(J('actie;Thee\nactie;Koffie\n')));
-    wT.eval("lokaalTerugVragen('doen_lokaal_20261128_2010.json', 0, window.__tekst)"); await slaap(30);
+    wT.eval("lokaalTerugVragen('doen_lokaal_20261128_2010.json', 0, window.__tekst)"); await stil(30);
     const kt = dT.getElementById('keuze');
     controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov 20:10 · 2 items\. De huidige stand wordt eerst bewaard\./.test(kt.textContent), kt && kt.textContent);
     [...kt.querySelectorAll('.bewerkknoppen .knop')].pop().click(); await rust(2500);
@@ -353,10 +353,10 @@ module.exports = async () => {
       controle('… die melding zoals elke Ongedaan maken: aftelbalkje van 6 s en een vinkje', !!mt && !!mt.querySelector('.knop .aftel') && mt.querySelector('.aftel').style.animationDuration === '6000ms' && !!mt.querySelector('.vinkknop'));
       [...mt.querySelectorAll('.knop')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await rust(2500);
       controle('… Ongedaan maken: de oude lijst terug, melding "ongedaan gemaakt" (blijft staan)', wT.__doen.acties.map((a) => a.naam).join() === 'Schilder bellen' && !dT.getElementById('m-terug') && /Terugzetten ongedaan gemaakt/.test((dT.getElementById('m-terug-klaar') || {}).textContent || ''), wT.__doen.acties.map((a) => a.naam).join());
-      wT.eval("meldingWeg('m-terug-klaar'); teruggezetMelding('28 nov')"); await slaap(20);
-      dT.querySelector('#m-terug .vinkknop').click(); await slaap(20);
+      wT.eval("meldingWeg('m-terug-klaar'); teruggezetMelding('28 nov')"); await stil(20);
+      dT.querySelector('#m-terug .vinkknop').click(); await stil(20);
       controle('… vinkje: melding weg', !dT.getElementById('m-terug')); }
-    wT.eval("lokaalTerugVragen('iets.json', 0, 'geen backup')"); await slaap(20);
+    wT.eval("lokaalTerugVragen('iets.json', 0, 'geen backup')"); await stil(20);
     controle('geen leesbare backup: melding, niets gevraagd', /geen leesbare backup/.test(dT.getElementById('m-terug').textContent) && !dT.getElementById('keuze'));
     wT.close();
 
@@ -380,12 +380,12 @@ module.exports = async () => {
 
     const odN = onedrive('actie;Bellen;datum=2026-W50;herhaal=week\n');
     const wN = await start(odN); await rust(1500); const dN = wN.document;
-    wN.__doen.actieOpenen(wN.__doen.acties[0].id); await slaap(30);
+    wN.__doen.actieOpenen(wN.__doen.acties[0].id); await stil(30);
     const ha = dN.getElementById('herhaalAan');
     controle('Herhalen (1 dec): schakelaar aan bij een herhalende, geen knop Nee', ha.getAttribute('aria-checked') === 'true' && ha.getAttribute('role') === 'switch' && !dN.querySelector('#herhaalSoort [aria-label="Niet herhalen"]') && !dN.getElementById('herhaalVeld').hidden);
-    ha.click(); await slaap(10);
+    ha.click(); await stil(10);
     controle('Herhalen uit: geen herhaling, de knoppen weg', dN.getElementById('herhaalAan').getAttribute('aria-checked') === 'false' && wN.__doen.bewerkStand.herhaal === '' && dN.getElementById('herhaalVeld').hidden);
-    dN.getElementById('herhaalAan').click(); await slaap(10);
+    dN.getElementById('herhaalAan').click(); await stil(10);
     controle('weer aan: elke week (past bij een week)', wN.__doen.bewerkStand.herhaal === 'week');
     wN.close();
   }
@@ -438,9 +438,9 @@ module.exports = async () => {
     const odS = onedrive('actie;Melk\n');
     const wS = await start(odS, { auth: { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() } }); await rust(1500);
     wS.eval("window.__n = 0; const o = tekenDoen; tekenDoen = (...x) => { window.__n++; return o(...x); }");
-    await wS.eval('toonStatus()'); await slaap(20);
+    await wS.eval('toonStatus()'); await stil(20);
     controle('toonStatus zonder verandering in koppelen: Doen niet opnieuw getekend (2.6)', wS.eval('window.__n') === 0, wS.eval('window.__n'));
-    await wS.eval("kvDel('auth').then(() => toonStatus())"); await slaap(30);
+    await wS.eval("kvDel('auth').then(() => toonStatus())"); await stil(30);
     controle('aanmelding verandert: wel opnieuw getekend ("Niet aangemeld" met de knop Aanmelden)', wS.eval('window.__n') === 1 && /Niet aangemeld/.test(wS.document.getElementById('doenLijst').textContent) && !!wS.document.getElementById('btnAanmeldenDoen'), wS.eval('window.__n'));
     wS.close();
   }
@@ -516,7 +516,7 @@ module.exports = async () => {
       controle('B neemt de wijziging van A over en toont hem meteen', B.__doen.acties.some((x) => x.naam === 'Van A') && !!B.document.querySelector('#doenLijst .actierij[data-id="v2222"]'));
       A.close(); B.close(); vensters.length = 0; }
     /* 3. De aanvulling van elders bij verplaatsen gaat niet verloren als een ander venster tijdens de ronde opslaat (A3). */
-    { const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    { const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
       const bestand = (od, b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst);
       const zetServer = (od, b, f) => { const j = bestand(od, b); f(j); od.zet('doen_' + b + '.json', JSON.stringify(j)); };
       const od = onedrive('actie;Los\n');
@@ -529,7 +529,7 @@ module.exports = async () => {
       w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'f1111', velden: { naam: 'Offerte', notitie: 'versie 1' } }], '" + huis + "'))"); await rust(2500);
       const B = await start(od, null, idb); await rust(2000);
       net.uit = true; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
-      w.__doen.actieOpenen('f1111'); await slaap(50); w.eval("bewerkStand.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+      w.__doen.actieOpenen('f1111'); await stil(50); w.eval("bewerkStand.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
       zetServer(od, huis, (j) => { j.items.f1111.notitie = 'versie 1, aangevuld op de telefoon'; });
       const huisId = od.bestanden['doen_' + huis + '.json'].id;
       let gedaan = false;
@@ -544,7 +544,7 @@ module.exports = async () => {
     { const od = onedrive('actie;Los\n');
       const idb = new (require('fake-indexeddb').IDBFactory)();
       const A = await start(od, null, idb); await rust(1500); const d = A.document;
-      d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new A.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+      d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new A.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
       const huis = A.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
       const B = await start(od, null, idb); await rust(2000);
       await A.eval("mapVerwijderen('" + huis + "')"); await rust(1500); await slaap(200);
@@ -557,7 +557,7 @@ module.exports = async () => {
       A.close(); B.close(); vensters.length = 0; }
   }
   if (deel('5zA7 een map die lang niet gewijzigd is: geen klokmelding, geen extra schrijfactie (review 30 nov middag, punt 7)')) {
-    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500);
     const oud = await plus(w, 'Oud');
@@ -588,7 +588,7 @@ module.exports = async () => {
   }
   if (deel('5zAA klokverschil: een terugverplaatsing blijft staan (review 30 nov middag, punt 10)')) {
     for (const eerstAnders of [false, true]) {
-      const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+      const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
       const od = onedrive('actie;Los\n');
       const L = await start(od, null, new (require('fake-indexeddb').IDBFactory)()); await rust(2000);
       const huis = await plus(L, 'Huis'), werk = await plus(L, 'Werk');
@@ -604,11 +604,11 @@ module.exports = async () => {
         T.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'x1111', veld: 'notitie', oud: '', nieuw: 'lekt' }], '" + huis + "'))"); await rust(4000);
         controle('T heeft zijn klokverschil gemeten (ongeveer 5 minuten)', Math.abs(T.eval('scheefNu()') - 300000) < 20000, String(T.eval('scheefNu()')));
       }
-      T.__doen.actieOpenen('x1111'); await slaap(50); T.eval("bewerkStand.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
+      T.__doen.actieOpenen('x1111'); await stil(50); T.eval("bewerkStand.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
       const waar = () => [huis, werk].filter((b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst).items.x1111).map((b) => (b === huis ? 'Huis' : 'Werk')).join();
       const naHeen = waar();
       L.__doen.planSync(0, true); await rust(3000); L.eval("kiesMap('" + werk + "')"); await rust(3000);
-      L.__doen.actieOpenen('x1111'); await slaap(50); L.eval("bewerkStand.map = '" + huis + "'"); L.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
+      L.__doen.actieOpenen('x1111'); await stil(50); L.eval("bewerkStand.map = '" + huis + "'"); L.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
       T.__doen.planSync(0, true); await rust(4000); L.__doen.planSync(0, true); await rust(4000);
       controle('T (klok 5 min voor) verplaatst naar Werk' + (eerstAnders ? '' : ' (als eerste wijziging)') + ', L zet hem daarna terug: Kraan staat in Huis, één keer', naHeen === 'Werk' && waar() === 'Huis', naHeen + ' -> ' + waar());
 
@@ -641,8 +641,8 @@ module.exports = async () => {
     const od = onedrive('actie;Schilder bellen\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const A = await start(od, null, idb); const B = await start(od, null, idb); await slaap(1500);
-    const i = A.document.getElementById('doenTekst'); i.value = 'Appels'; i.dispatchEvent(new A.Event('input')); A.__doen.actieToevoegen(); await slaap(100);
-    B.eval('herlaadMetWachtendeWorker = () => {}'); await B.eval('herlaadVoorUpdate({ anderVenster: true })'); await slaap(100);
+    const i = A.document.getElementById('doenTekst'); i.value = 'Appels'; i.dispatchEvent(new A.Event('input')); A.__doen.actieToevoegen(); await stil(100);
+    B.eval('herlaadMetWachtendeWorker = () => {}'); await B.eval('herlaadVoorUpdate({ anderVenster: true })'); await stil(100);
     A.close(); B.close(); // A herlaadde ook, vóór zijn ronde: zijn geheugen is weg
     const C = await start(od, null, idb); await rust(2500);
     const namen = R(od.bestanden['doen.json'].tekst).split('\n').filter((x) => x.startsWith('actie')).map((x) => x.split(';')[1]).sort().join();
@@ -689,7 +689,7 @@ module.exports = async () => {
       { status: 'vervallen', reden: 'later-gewijzigd', vorige: 'Blauw model', h: { actie: 'zet', soort: 'item', id, veld: 'notitie', oud: '', nieuw: 'Rood\nmodel', b: '' } },
       { status: 'vervallen', reden: 'later-gewijzigd', vorige: '2026-12-10', h: { actie: 'zet', soort: 'item', id, veld: 'datum', oud: '', nieuw: '2026-12-09', b: '' } },
       { status: 'botsing', vorige: 'Fiets', h: { actie: 'zet', soort: 'item', id, veld: 'naam', oud: 'Fiets', nieuw: 'Fiets kopen', b: '' } }]);
-    w.eval('meldResultaten(' + res + ')'); await slaap(80);
+    w.eval('meldResultaten(' + res + ')'); await stil(80);
     const ids = (dd) => [...dd.querySelectorAll('#meldingen .melding')].map((m) => m.id).sort().join(' ');
     const knoppen = (dd, m) => [...dd.getElementById(m).querySelectorAll('.knop')].map((b) => b.textContent).join('|');
     const mn = 'm-botsing-' + id + '-notitie', ma = 'm-botsing-' + id + '-naam';
@@ -705,7 +705,7 @@ module.exports = async () => {
     [...d2.getElementById(mn).querySelectorAll('.knop')][0].click(); await rust(1500);
     controle('botsing: Toch mijn versie zet jouw tekst (in de juiste map) en de melding blijft weg',
       w2.__doen.acties.find((a) => a.id === id).notitie === 'Rood\nmodel' && !d2.getElementById(mn) && ((await w2.eval("kvGet('botsingen')")) || []).map((e) => e.id).join() === ma, JSON.stringify(w2.__doen.acties.find((a) => a.id === id).notitie) + ' ' + !!d2.getElementById(mn) + ' ' + JSON.stringify(await w2.eval("kvGet('botsingen')")));
-    [...d2.getElementById(ma).querySelectorAll('.knop')][1].click(); await slaap(60);
+    [...d2.getElementById(ma).querySelectorAll('.knop')][1].click(); await stil(60);
     controle('botsing: Sluiten haalt hem ook uit de opslag', !d2.getElementById(ma) && ((await w2.eval("kvGet('botsingen')")) || []).length === 0, !!d2.getElementById(ma) + ' ' + JSON.stringify(await w2.eval("kvGet('botsingen')")));
     w2.close();
   }
@@ -726,10 +726,10 @@ module.exports = async () => {
     controle('start: drie kopieën op dit apparaat, alleen de gekozen map ingelezen', w2.eval('gekozen') === 'k3333' && w2.eval('kopieen.size') === 3 && geladen() === 'k3333', w2.eval('gekozen') + ' ' + geladen());
     controle('een item zoeken op id leest alleen de map waarin de id staat', w2.eval("mappenMet('h1111').join()") === 'k1111' && geladen() === 'k1111,k3333', geladen());
     controle('een nieuwe id botst ook niet met een map die nog tekst is', w2.eval("(() => { const echt = crypto.getRandomValues; let n = 0; crypto.getRandomValues = (a) => { n++; return n === 1 ? a.map((x, i) => [119, 50, 50, 50, 50][i] % 256) : echt.call(crypto, a); }; const id = nieuweId(); crypto.getRandomValues = echt; return id !== 'w2222'; })()"));
-    d2.getElementById('tab-doen').click(); await slaap(30);
+    d2.getElementById('tab-doen').click(); await stil(30);
     const vak = d2.getElementById('doenTekst'); vak.value = '/kraan'; vak.dispatchEvent(new w2.Event('input')); await rust(1500);
     controle('zoeken met /: alle mappen ingelezen, treffers uit Huis en Werk', geladen() === 'k1111,k2222,k3333' && /Kraan repareren/.test(d2.getElementById('doenLijst').textContent) && /Kraan bestellen/.test(d2.getElementById('doenLijst').textContent), geladen());
-    vak.value = ''; vak.dispatchEvent(new w2.Event('input')); await slaap(60);
+    vak.value = ''; vak.dispatchEvent(new w2.Event('input')); await stil(60);
     controle('zoeken klaar: weer alleen de gekozen map', geladen() === 'k3333', geladen());
         const zelfde = await w2.eval("(async () => { const a = modelVan('k3333'); await kvSet('stand', 'ander' + Date.now()); const r = await standNagaan(); return r && a === modelVan('k3333'); })()");
     controle('een opslag in een ander venster: een ongewijzigde map niet opnieuw ingelezen (hetzelfde model)', zelfde === true, zelfde);

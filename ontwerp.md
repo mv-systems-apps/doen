@@ -246,7 +246,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   filters en blokindeling, klok, meldingsnamen, testhaak, sync-velden; mutatiecontrole.
 - `doen-dom.cjs` met `tests/*.cjs` (jsdom en fake-indexeddb, per onderwerp): schermen, netwerkfouten, 412, meerdere
   vensters, terugzetten, lokale backup, klad, botsingsmeldingen, mapmodellen. `DEEL=…` draait één deel. Testhaak
-  `window.__doen`.
+  `window.__doen`. Korte wachttijden via `stil(min)`: minstens zo lang, dan tot geen venster nog een korte timer
+  (≤ 60 ms) of animatieframe heeft; `slaap` alleen voor bewuste wachttijden (1,5 s afvinken, lang indrukken, aftellen).
 - `mutaties.py` (kern) en `mutaties-dom.py` (DOM): elke mutatie moet gevangen worden; een kapotte mutatie opnieuw
   verankeren of weghalen, nooit de code eraan aanpassen.
 - `test-opmaak.py`, `test-toegankelijk.py` (axe), `test-prestaties.py`, `test-sw-*.py`.

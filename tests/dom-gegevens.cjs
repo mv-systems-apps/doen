@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: bestanden, formaten, backups en terugzetten. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
+const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -11,10 +11,10 @@ module.exports = async () => {
     delete odL5.bestanden['doen.json'];
     wL5.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }]);
     await rust(2500);
-    [...dL5.getElementById('m-weg').querySelectorAll('button')].find((b) => b.textContent === 'Leeg beginnen').click(); await slaap(20);
+    [...dL5.getElementById('m-weg').querySelectorAll('button')].find((b) => b.textContent === 'Leeg beginnen').click(); await stil(20);
     const vL5 = dL5.getElementById('keuze');
     controle('leeg beginnen: de vraag noemt de wachtende wijziging (L5)', !!vL5 && /maar 1 wijziging in Map\? die nog niet is opgeslagen, verdwijnt ook/.test(vL5.textContent), vL5 && vL5.textContent);
-    [...vL5.querySelectorAll('.knop')].find((b) => b.textContent === 'Leeg beginnen').click(); await slaap(100);
+    [...vL5.querySelectorAll('.knop')].find((b) => b.textContent === 'Leeg beginnen').click(); await stil(100);
     controle('leeg beginnen: meteen een lege lijst, wachtrij leeg', wL5.__doen.acties.length === 0 && wL5.__doen.wachtrij.length === 0);
     await rust(2500);
     controle('leeg beginnen: nieuw leeg bestand, zonder Kaas', !!odL5.bestanden['doen.json'] && !/Kaas|Melk/.test(R(odL5.bestanden['doen.json'].tekst)), odL5.bestanden['doen.json'] ? R(odL5.bestanden['doen.json'].tekst) : 'geen bestand');
@@ -62,9 +62,9 @@ module.exports = async () => {
     const m = dB.getElementById('m-weg');
     const knoppen = m ? [...m.querySelectorAll('button')].map((b) => b.textContent).join() : '';
     controle('bestand weg: Terugzetten vanaf deze telefoon en Leeg beginnen (B2)', knoppen === 'Terugzetten vanaf dit apparaat,Leeg beginnen' && !odB.bestanden['doen.json'], knoppen);
-    [...m.querySelectorAll('button')].find((b) => b.textContent === 'Leeg beginnen').click(); await slaap(20);
+    [...m.querySelectorAll('button')].find((b) => b.textContent === 'Leeg beginnen').click(); await stil(20);
     controle('leeg beginnen: eerst bevestigen', /Leeg beginnen\?/.test((dB.getElementById('keuze') || {}).textContent || ''));
-    [...dB.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Annuleren').click(); await slaap(20);
+    [...dB.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Annuleren').click(); await stil(20);
     [...dB.getElementById('m-weg').querySelectorAll('button')].find((b) => /Terugzetten/.test(b.textContent)).click();
     await slaap(3000);
     const tB = odB.bestanden['doen.json'] ? R(odB.bestanden['doen.json'].tekst) : '';
@@ -78,8 +78,8 @@ module.exports = async () => {
     const wK = await start(odK); await rust(1500); const dK = wK.document;
     const m = dK.getElementById('m-kapot');
     controle('kapot record: de rest werkt (Melk), melding met uitleg', wK.__doen.acties.some((a) => a.naam === 'Melk') && !wK.__doen.acties.some((a) => a.naam === 'Raar') && !!m && /1 regel in doen\.json klopt niet en wordt overgeslagen/.test(m.textContent), m && m.textContent);
-    [...m.querySelectorAll('button')].find((b) => /Sluiten/.test(b.textContent)).click(); await slaap(20);
-    wK.eval('bouwModel(); tekenAlles()'); await slaap(20);
+    [...m.querySelectorAll('button')].find((b) => /Sluiten/.test(b.textContent)).click(); await stil(20);
+    wK.eval('bouwModel(); tekenAlles()'); await stil(20);
     controle('kapot: na Sluiten niet steeds opnieuw (review F)', !dK.getElementById('m-kapot'));
     wK.__doen.handelen([{ actie: 'zet', soort: 'item', id: 'mel01', veld: 'notitie', oud: '', nieuw: 'x' }]); await rust(2600);
     const t = JSON.parse(odK.bestanden['doen.json'].tekst);
@@ -108,38 +108,38 @@ module.exports = async () => {
     for (const x of [oud1, oud2].concat(okt)) { map.f.set('doen_lokaal_' + x + '.json', '{}'); map.f.set('doen_lokaal_' + x + '.csv', ''); }
     map.f.set('eigen.txt', 'x');
     wL.showDirectoryPicker = async () => map;
-    dL.getElementById('tab-instellingen').click(); await slaap(30);
+    dL.getElementById('tab-instellingen').click(); await stil(30);
     controle('geen schakelaar meer (1 dec, avond): de kaart staat open; Laatste "Nooit", map Downloads, Herinneren standaard Nooit (geen herinnering); Bewaren alleen bij een eigen map', !dL.getElementById('swLokaal') && !dL.getElementById('lokaalKaart').hidden && dL.getElementById('lokaalLaatst').textContent === 'Nooit'
       && dL.querySelector('#lokaalMap span').textContent === 'Downloads' && dL.querySelector('#lokaalHerinner span').textContent === 'Nooit' && dL.getElementById('lokaalBewaarRij').hidden && !dL.getElementById('lokaalMapRij').hidden && !dL.getElementById('m-lokaal'));
-    dL.getElementById('lokaalHerinner').click(); await slaap(20);
-    [...dL.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim() === 'Elke week').click(); await slaap(20);
+    dL.getElementById('lokaalHerinner').click(); await stil(20);
+    [...dL.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim() === 'Elke week').click(); await stil(20);
     controle('Herinneren op Elke week gezet', dL.querySelector('#lokaalHerinner span').textContent === 'Elke week');
-    dL.getElementById('btnLokaal').click(); await slaap(80);
+    dL.getElementById('btnLokaal').click(); await stil(80);
     const csv = dl[1] ? await dl[1].blob.text() : '';
     controle('downloaden (Downloads): .json en .csv met datum en tijd; CSV met namen; Laatste = Vandaag', dl.length === 2 && /^doen_lokaal_\d{8}_\d{4}\.json$/.test(dl[0].naam) && dl[1].naam === dl[0].naam.replace('.json', '.csv')
       && /\nMap\?;;Actie;Melk;;;;;\r/.test(csv) && dL.getElementById('lokaalLaatst').textContent === 'Vandaag' && /Downloads/.test(dL.getElementById('m-lokaal-klaar').textContent), JSON.stringify(dl.map((x) => x.naam)) + csv.slice(0, 200));
-    dL.getElementById('lokaalMap').click(); await slaap(20);
-    [...dL.querySelectorAll('#keuze .optie')].find((b) => /Andere map/.test(b.textContent)).click(); await slaap(50);
+    dL.getElementById('lokaalMap').click(); await stil(20);
+    [...dL.querySelectorAll('#keuze .optie')].find((b) => /Andere map/.test(b.textContent)).click(); await stil(50);
     controle('eigen map kiezen: naam in de regel, Bewaren zichtbaar (12 maanden)', dL.querySelector('#lokaalMap span').textContent === 'Backups' && !dL.getElementById('lokaalBewaarRij').hidden && dL.querySelector('#lokaalBewaar span').textContent === '12 maanden');
     dl.length = 0;
-    dL.getElementById('btnLokaal').click(); await slaap(100);
+    dL.getElementById('btnLokaal').click(); await stil(100);
     const namen = [...map.f.keys()].sort();
     controle('in de map: nieuw json+csv, opgeruimd (deze week 2, oktober 2), eigen bestanden blijven; niets gedownload', dl.length === 0 && namen.length === 9 && namen.includes('eigen.txt')
       && !namen.some((n) => n.includes(oud1) || n.includes(okt[0])) && /Backups/.test(dL.getElementById('m-lokaal-klaar').textContent), namen.join());
     toest.nu = 'prompt'; toest.geef = 'denied';
-    dL.getElementById('btnLokaal').click(); await slaap(100);
+    dL.getElementById('btnLokaal').click(); await stil(100);
     controle('geen toestemming voor de map: gevraagd, dan toch naar Downloads met een melding', toest.gevraagd === 1 && dl.length === 2 && /Geen toegang tot de backupmap/.test(dL.getElementById('m-lokaal-klaar').textContent));
-    wL.eval('lokaal.laatst = Date.now() - 9 * 864e5; lokaalHerinneren()'); await slaap(20);
+    wL.eval('lokaal.laatst = Date.now() - 9 * 864e5; lokaalHerinneren()'); await stil(20);
     const h = dL.getElementById('m-lokaal');
     controle('herinnering: oranje, "Lokale backup 9 dagen geleden", Downloaden met aftelbalkje en een kruisje', !!h && /^Lokale backup 9 dagen geleden/.test(h.textContent) && !h.classList.contains('info') && !!h.querySelector('.aftel') && !!h.querySelector('.kruisknop'));
-    h.querySelector('.kruisknop').click(); await slaap(20);
+    h.querySelector('.kruisknop').click(); await stil(20);
     controle('kruisje: weg', !dL.getElementById('m-lokaal'));
-    wL.eval('lokaal.laatst = Date.now() - 3 * 864e5; lokaalHerinneren()'); await slaap(20);
+    wL.eval('lokaal.laatst = Date.now() - 3 * 864e5; lokaalHerinneren()'); await stil(20);
     controle('binnen de week: geen herinnering', !dL.getElementById('m-lokaal'));
-    wL.eval('lokaal.laatst = 0; lokaalHerinneren()'); await slaap(20);
+    wL.eval('lokaal.laatst = 0; lokaalHerinneren()'); await stil(20);
     controle('nog nooit: "Nog geen lokale backup"', /Nog geen lokale backup/.test(dL.getElementById('m-lokaal').textContent));
-    dL.getElementById('lokaalHerinner').click(); await slaap(20);
-    [...dL.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim() === 'Nooit').click(); await slaap(20);
+    dL.getElementById('lokaalHerinner').click(); await stil(20);
+    [...dL.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim() === 'Nooit').click(); await stil(20);
     controle('Herinneren op Nooit: herinnering weg, ook bij het starten niet', !dL.getElementById('m-lokaal') && (wL.eval('lokaalHerinneren()'), !dL.getElementById('m-lokaal')));
     controle('oude keuze met de schakelaar uit wordt Nooit, aan blijft', (wL.eval("KEUZES.lokaal.lees({ aan: false, herinner: 'w' }), lokaal.herinner") === 'nooit') && (wL.eval("KEUZES.lokaal.lees({ aan: true, herinner: '2w' }), lokaal.herinner") === '2w') && (wL.eval("KEUZES.lokaal.lees({ herinner: 'm' }), lokaal.herinner") === 'm'));
     wL.close();
@@ -162,7 +162,7 @@ module.exports = async () => {
     od.fetch = async (u, i) => { if (offline) throw new TypeError('Failed to fetch'); return echt(u, i); };
     const w = await start(od); await rust(1500); const d = w.document;
     const onLine = (x) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => x });
-    const plus = async (n) => { d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const plus = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
     const huis = await plus('Huis'), werk = await plus('Werk');
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'h1111', velden: { naam: 'Gras', lijst: 'l1111' } }], '" + huis + "'))");
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'w1111', velden: { naam: 'Offerte' } }], '" + werk + "'))"); await rust(2500);
@@ -171,11 +171,11 @@ module.exports = async () => {
     od.zet('doen_backup_20261120.json', od.bestanden['doen.json'].tekst);
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], '" + huis + "'))"); await rust(2500);
     /* 1. Backups: eerst de bestanden, dan de datums van Huis, bekijken en terugzetten met Ongedaan maken. */
-    d.getElementById('tab-instellingen').click(); await slaap(50);
+    d.getElementById('tab-instellingen').click(); await stil(50);
     await w.eval('backupsOpenen()'); await slaap(200);
     const best = () => [...d.querySelectorAll('.backupbestand')].map((r) => r.querySelector('.nm').textContent + '=' + r.querySelector('.tal').textContent).join('|');
     controle('Backups: eerst de bestanden met het aantal (mappenlijst en Map?, dan de mappen; vandaag maakte de app er zelf ook)', /^Mappenlijst en Map\?=\d+\|Huis=\d+\|Werk=\d+$/.test(best()), best());
-    d.querySelector('.backupbestand[data-b="' + huis + '"]').click(); await slaap(50);
+    d.querySelector('.backupbestand[data-b="' + huis + '"]').click(); await stil(50);
     const rijen = [...d.querySelectorAll('.backuprij')];
     controle('Huis: de datums van dat bestand', d.querySelector('#backupScherm h2').textContent === 'Huis' && rijen.length >= 1 && rijen.some((r) => /20 nov/.test(r.textContent)));
     rijen.find((r) => /20 nov/.test(r.textContent)).click(); await slaap(300);
@@ -186,13 +186,13 @@ module.exports = async () => {
     controle('terugzetten: Huis zonder Lamp, de stand ervoor bewaard; Werk ongemoeid', items(huis) === 'Gras' && /Lamp/.test((od.bestanden['doen_' + huis + '_voor_terugzetten.json'] || {}).tekst || '') && items(werk) === 'Offerte' && /Ongedaan maken/.test(d.getElementById('m-terug').textContent), items(huis));
     [...d.querySelectorAll('#m-terug .knop')].find((b) => /Ongedaan/.test(b.textContent)).click(); await rust(2500);
     controle('Ongedaan maken: Lamp weer terug in Huis', items(huis) === 'Gras,Lamp', items(huis));
-    w.eval('backupSluiten()'); await slaap(30);
+    w.eval('backupSluiten()'); await stil(30);
     /* 2. Lokale backup: alle bestanden, ook een map die hier nog niet stond. */
     const dl = [];
     w.URL.createObjectURL = (b) => { const u = 'blob:' + dl.length; w.__blobs = Object.assign(w.__blobs || {}, { [u]: b }); return u; }; w.URL.revokeObjectURL = () => {};
     w.HTMLAnchorElement.prototype.click = function () { dl.push({ naam: this.download, blob: w.__blobs[this.href] }); };
     w.eval("kopieen.delete('" + werk + "'); modellen.delete('" + werk + "')");
-    await w.eval('lokaalMaken()'); await slaap(100);
+    await w.eval('lokaalMaken()'); await stil(100);
     const json = dl[0] ? JSON.parse(await dl[0].blob.text()) : {}, csv = dl[1] ? await dl[1].blob.text() : '';
     controle('lokale backup: één JSON met doen.json en beide mappen (Werk eerst opgehaald), niets ontbreekt', !!json.bestanden && Object.keys(json.bestanden).sort().join() === ['doen.json', 'doen_' + huis + '.json', 'doen_' + werk + '.json'].sort().join() && json.ontbreken.length === 0, JSON.stringify(Object.keys(json.bestanden || {})));
     controle('CSV: kolommen map en lijst, alle mappen', /\nMap\?;;Actie;Los;/.test(csv) && /\nHuis;Tuin;Actie;Gras;/.test(csv) && /\nHuis;Lijst\?;Actie;Lamp;/.test(csv) && /\nWerk;Lijst\?;Actie;Offerte;/.test(csv), csv.slice(0, 300));
@@ -200,17 +200,17 @@ module.exports = async () => {
     /* 3. Offline zonder kopie van Werk: wat er is, met de oranje melding; ook in het bestand. */
     dl.length = 0; onLine(false); offline = true;
     w.eval("kopieen.delete('" + werk + "'); modellen.delete('" + werk + "')");
-    await w.eval('lokaalMaken()'); await slaap(100);
+    await w.eval('lokaalMaken()'); await stil(100);
     const json2 = dl[0] ? JSON.parse(await dl[0].blob.text()) : {};
     controle('offline: Werk ontbreekt, oranje melding en vermeld in het bestand', json2.ontbreken && json2.ontbreken.join() === 'Werk' && /1 map ontbreekt/.test((d.getElementById('m-lokaal-ontbreekt') || {}).textContent || '') && !(d.getElementById('m-lokaal-ontbreekt').className.includes('info')));
     onLine(true); offline = false; w.eval("meldingWeg('m-lokaal-ontbreekt')"); await w.eval('kopieHalen(\'' + werk + '\')'); await rust(1000);
     /* 4. Uit bestand terugzetten: Alles of één bestand. */
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'w2222', velden: { naam: 'Notulen' } }], '" + werk + "'))"); await rust(2500);
     w.eval('window.__b = ' + JSON.stringify(backupTekst));
-    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await slaap(30);
+    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await stil(30);
     const opties = () => [...d.querySelectorAll('#keuze .optie .nm')].map((x) => x.firstChild.textContent).join('|');
     controle('keuze: Alles, de mappenlijst, Huis, Werk', opties() === 'Alles|Mappenlijst en Map?|Huis|Werk', opties());
-    [...d.querySelectorAll('#keuze .optie')].find((b) => /Werk/.test(b.textContent)).click(); await slaap(30);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /Werk/.test(b.textContent)).click(); await stil(30);
     controle('dan bevestigen: "Werk terugzetten?"', /Werk terugzetten\?/.test(d.getElementById('keuze').textContent));
     [...d.querySelectorAll('#keuze .bewerkknoppen .knop')].pop().click(); await rust(2500);
     controle('Werk teruggezet (zonder Notulen); Huis ongemoeid', items(werk) === 'Offerte' && items(huis) === 'Gras,Lamp', items(werk) + ' / ' + items(huis));
@@ -218,29 +218,29 @@ module.exports = async () => {
     w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'h3333', velden: { naam: 'Dakgoot' } }], '" + huis + "'))"); await rust(2500);
     onLine(false); offline = true;
     /* Offline al iets in Huis gezet (nog niet verstuurd): blijft, want de backup gaat vooraan. */
-    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'h4444', velden: { naam: 'Kraan' } }], '" + huis + "'))"); await slaap(50);
-    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await slaap(30);
-    [...d.querySelectorAll('#keuze .optie')].find((b) => /Huis/.test(b.textContent)).click(); await slaap(30);
+    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'h4444', velden: { naam: 'Kraan' } }], '" + huis + "'))"); await stil(50);
+    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await stil(30);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /Huis/.test(b.textContent)).click(); await stil(30);
     const kz = d.getElementById('keuze'), ja = [...kz.querySelectorAll('.bewerkknoppen .knop')].pop();
     controle('offline: oranje bevestiging met de gevolgen', /Je bent offline/.test(kz.textContent) && ja.classList.contains('oranje'));
-    ja.click(); await slaap(100);
+    ja.click(); await stil(100);
     controle('meteen in beeld: Huis zoals in de backup (Dakgoot weg), met Kraan die hier nog wachtte; melding blijft staan', w.eval("Array.from(modelVan('" + huis + "').items.values()).map((x) => x.naam).sort().join()") === 'Gras,Kraan,Lamp' && !!d.getElementById('m-terug-wacht'), w.eval("Array.from(modelVan('" + huis + "').items.values()).map((x) => x.naam).sort().join()"));
     onLine(true); offline = false; w.__doen.planSync(0, true); await rust(3000);
     controle('bij verbinding: in OneDrive vervangen (met Kraan), de stand ervoor bewaard, melding weg', items(huis) === 'Gras,Kraan,Lamp' && /Dakgoot/.test((od.bestanden['doen_' + huis + '_voor_terugzetten.json'] || {}).tekst || '') && !d.getElementById('m-terug-wacht'), items(huis));
     /* 6. Alles terugzetten brengt een verwijderde map terug; een nieuwere map blijft. */
     const nieuw = await plus('Club');
     controle('nieuwe map, niet gekozen: zijn bestand staat meteen in OneDrive (30 nov)', !!od.bestanden['doen_' + nieuw + '.json'] && w.__doen.gekozen !== nieuw);
-    await w.eval("mapVerwijderen('" + werk + "')"); await slaap(100);
+    await w.eval("mapVerwijderen('" + werk + "')"); await stil(100);
     [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click();
     await slaap(7600); await rust(4000); await rust(3000);
     controle('(Werk is verwijderd)', !od.bestanden['doen_' + werk + '.json'] && !w.eval("model.mappen.has('" + werk + "')"));
     /* Alleen Werk: bestand en regel terug. */
-    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await slaap(30);
-    [...d.querySelectorAll('#keuze .optie')].find((b) => /Werk/.test(b.textContent)).click(); await slaap(30);
+    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await stil(30);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /Werk/.test(b.textContent)).click(); await stil(30);
     [...d.querySelectorAll('#keuze .bewerkknoppen .knop')].pop().click(); await rust(3000); await rust(3000);
     controle('alleen Werk terugzetten: de verwijderde map is terug (bestand en in de lijst)', w.eval("model.mappen.has('" + werk + "')") && !!od.bestanden['doen_' + werk + '.json'] && JSON.parse(od.bestanden['doen.json'].tekst).mappen[werk].naam === 'Werk');
-    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await slaap(30);
-    [...d.querySelectorAll('#keuze .optie')].find((b) => /Alles/.test(b.textContent)).click(); await slaap(30);
+    w.eval("lokaalTerugVragen('doen_lokaal_20261130_0600.json', 0, window.__b)"); await stil(30);
+    [...d.querySelectorAll('#keuze .optie')].find((b) => /Alles/.test(b.textContent)).click(); await stil(30);
     [...d.querySelectorAll('#keuze .bewerkknoppen .knop')].pop().click(); await rust(3000); await rust(3000);
     const mappen = w.__doen.mapLijst().map((c) => c.naam).sort().join();
     controle('Alles: Werk terug (bestand en in de lijst), Club (nieuwer dan de backup) blijft', mappen === 'Club,Huis,Werk' && !!od.bestanden['doen_' + werk + '.json'] && !!od.bestanden['doen_' + nieuw + '.json'], mappen);
@@ -250,7 +250,7 @@ module.exports = async () => {
   /* 5z95. Review-besluiten 30 nov, punten 2–7: verplaatsen met wijziging elders, wijziging naar verplaatst item, dubbele
      mapnaam, terugzetten met mijn wijzigingen, Leeg beginnen, map verwijderen vers. */
   if (deel('5z95 review-besluiten 30 nov: gegevens')) {
-    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
     const offlineFetch = (od) => { const echt = od.fetch; const s = { uit: false }; od.fetch = async (u, i) => { if (s.uit) throw new TypeError('Failed to fetch'); return echt(u, i); }; return s; };
     const bestand = (od, b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst);
     const zetServer = (od, b, f) => { const j = bestand(od, b); f(j); od.zet('doen_' + b + '.json', JSON.stringify(j)); };
@@ -262,7 +262,7 @@ module.exports = async () => {
       const B = await start(od, null, idbB); await rust(1500);
       net.uit = true; Object.defineProperty(B.navigator, 'onLine', { configurable: true, get: () => false });
       const werkB = await plus(B, 'Werk');
-      B.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'o1111', velden: { naam: 'Offerte sturen' } }], '" + werkB + "'))"); await slaap(50);
+      B.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'o1111', velden: { naam: 'Offerte sturen' } }], '" + werkB + "'))"); await stil(50);
       net.uit = false;
       const werkA = await plus(A, 'Werk');
       Object.defineProperty(B.navigator, 'onLine', { configurable: true, get: () => true }); B.__doen.planSync(0, true); await rust(4000);
@@ -278,7 +278,7 @@ module.exports = async () => {
       w.eval("kiesMap('" + werk + "')"); await rust(2000); w.eval("kiesMap('" + huis + "')"); await rust(2000);
       w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'k1111', velden: { naam: 'Kraan' } }], '" + huis + "'))"); await rust(2500);
       net.uit = true; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
-      w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'k1111', veld: 'notitie', oud: '', nieuw: 'pakking 15 mm' }], '" + huis + "'))"); await slaap(50);
+      w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'k1111', veld: 'notitie', oud: '', nieuw: 'pakking 15 mm' }], '" + huis + "'))"); await stil(50);
       /* Elders: Kraan van Huis naar Werk. */
       const rec = bestand(od, huis).items.k1111;
       zetServer(od, huis, (j) => { delete j.items.k1111; });
@@ -296,7 +296,7 @@ module.exports = async () => {
       w.eval("kiesMap('" + werk + "')"); await rust(2000); w.eval("kiesMap('" + huis + "')"); await rust(2000);
       w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'f1111', velden: { naam: 'Offerte', notitie: 'versie 1' } }], '" + huis + "'))"); await rust(2500);
       net.uit = true; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
-      w.__doen.actieOpenen('f1111'); await slaap(50); w.eval("bewerkStand.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+      w.__doen.actieOpenen('f1111'); await stil(50); w.eval("bewerkStand.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
       zetServer(od, huis, (j) => { j.items.f1111.notitie = 'versie 1, aangevuld op de laptop'; });
       net.uit = false; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
       w.__doen.planSync(0, true); await rust(4000); await rust(4000);
@@ -311,7 +311,7 @@ module.exports = async () => {
       const werk = await plus(w, 'Werk');
       w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'q1111', velden: { naam: 'Offerte', notitie: 'oud' } }], '" + werk + "'))"); await rust(2500);
       zetServer(od, werk, (j) => { j.items.q1111.notitie = 'nieuw van elders'; });
-      await w.eval("mapVerwijderen('" + werk + "')"); await slaap(100);
+      await w.eval("mapVerwijderen('" + werk + "')"); await stil(100);
       [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click();
       await slaap(7600); await rust(4000); await rust(4000);
       const q = JSON.parse(od.bestanden['doen.json'].tekst).items.q1111;
@@ -327,7 +327,7 @@ module.exports = async () => {
       w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'g1111', velden: { naam: 'Gras' } }], '" + huis + "'))"); await rust(2500);
       w.eval("kiesMap('" + huis + "')"); await rust(2000);
       net.uit = true; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
-      w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'g1111', veld: 'notitie', oud: '', nieuw: 'kort' }], '" + huis + "'))"); await slaap(50);
+      w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'g1111', veld: 'notitie', oud: '', nieuw: 'kort' }], '" + huis + "'))"); await stil(50);
       /* Elders verwijderd: Gras naar doen.json (nieuwere ontv), regel en bestand weg. */
       const c = JSON.parse(od.bestanden['doen.json'].tekst); delete c.mappen[huis]; c.items.g1111 = { naam: 'Gras', ontv: '2026-11-30T05:00' };
       od.zet('doen.json', JSON.stringify(c)); delete od.bestanden['doen_' + huis + '.json'];
@@ -340,21 +340,21 @@ module.exports = async () => {
       /* Punt 7: offline een map verwijderen met een kopie van meer dan een dag oud: kan niet. */
       Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
       w.eval("kopieen.get('" + huis + "').tijd = Date.now() - 2 * 864e5");
-      await w.eval("mapVerwijderen('" + huis + "')"); await slaap(50);
+      await w.eval("mapVerwijderen('" + huis + "')"); await stil(50);
       controle('punt 7: offline met een oude kopie: niet verwijderen, melding', !d.getElementById('keuze') && /kan zonder verbinding niet verwijderd worden/.test(d.getElementById('meldingen').textContent) && w.eval("model.mappen.has('" + huis + "')"));
       Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
       /* Punt 6: Leeg beginnen leegt alleen Map?; Huis blijft (ook in een nieuwe doen.json). */
       delete od.bestanden['doen.json']; w.__doen.planSync(0, true); await rust(3000);
       const lb = [...d.querySelectorAll('#m-weg button')].find((b) => b.textContent === 'Leeg beginnen');
-      if (lb) lb.click(); await slaap(30);
-      [...d.querySelectorAll('#keuze .knop')].pop().click(); await slaap(100); await rust(3000);
+      if (lb) lb.click(); await stil(30);
+      [...d.querySelectorAll('#keuze .knop')].pop().click(); await stil(100); await rust(3000);
       const c3 = od.bestanden['doen.json'] ? JSON.parse(od.bestanden['doen.json'].tekst) : {};
       controle('punt 6: Leeg beginnen: nieuwe doen.json zonder Los, met Huis; Huis zelf ongemoeid', !!lb && c3.mappen && !!c3.mappen[huis] && !Object.values(c3.items || {}).some((x) => x.naam === 'Los') && !!bestand(od, huis).items.g1111, JSON.stringify(c3));
       w.close(); vensters.length = 0;
     }
   }
   if (deel('5zA4 terugzetten met mijn wijzigingen terwijl een verplaatsing wacht (review 30 nov middag, punt 4)')) {
-    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
     const od = onedrive('actie;Los\n');
     const echt = od.fetch; const P = { uit: false };
     const odP = { fetch: async (u, i) => { if (P.uit) throw new TypeError('Failed to fetch'); return echt(u, i); } };
@@ -365,7 +365,7 @@ module.exports = async () => {
     const T = await start(odP, null, new (require('fake-indexeddb').IDBFactory)()); await rust(2000);
     T.eval("kiesMap('" + werk + "')"); await rust(2000); T.eval("kiesMap('" + huis + "')"); await rust(2000);
     P.uit = true; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => false });
-    T.__doen.actieOpenen('x1111'); await slaap(50); T.eval("bewerkStand.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(300);
+    T.__doen.actieOpenen('x1111'); await stil(50); T.eval("bewerkStand.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(300);
     await slaap(61000); /* een andere minuut */
     L.eval("mapVerwijderen('" + huis + "')"); await rust(3000); await slaap(200);
     [...L.document.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(7600); await rust(4000); await rust(4000);
@@ -376,7 +376,7 @@ module.exports = async () => {
     controle('na Terugzetten met mijn wijzigingen staat Kraan nog ergens (precies één keer); Gras terug in Huis', !!knop && overal.length === 1 && Object.values(JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).items).some((x) => x.naam === 'Gras'), overal.join());
   }
   if (deel('5zA5 map terugzetten met een bezette naam: als "Huis 2" (review 30 nov middag, punt 5)')) {
-    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
     const od = onedrive('actie;Los\n');
     const echt = od.fetch; const P = { uit: false };
     const odP = { fetch: async (u, i) => { if (P.uit) throw new TypeError('Failed to fetch'); return echt(u, i); } };
@@ -401,7 +401,7 @@ module.exports = async () => {
     controle('… met de wijziging van dit apparaat erin', JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).items.x1111.notitie === 'lekt');
   }
   if (deel('5zA6 map verwijderen met een onleesbare regel: niet eindeloos (review 30 nov middag, punt 6)')) {
-    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await slaap(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500); const d = w.document;
     const huis = await plus(w, 'Huis');

@@ -12,6 +12,22 @@ const html = fs.readFileSync(APP, 'utf8');
 async function sorteerKies(w, d, wat) { d.getElementById('sorteren').click(); await new Promise((r) => setTimeout(r, 20)); d.querySelector('#sorteerMenu [data-wat="' + wat + '"]').click(); await new Promise((r) => setTimeout(r, 30)); }
 async function kiesMapNaam(w, d, naam) { const id = w.eval('mapLijst()').find((c) => c.naam === naam).id; d.querySelector('#mapLijst .maprij[data-id="' + id + '"] .mapknop').click(); await new Promise((r) => setTimeout(r, 300)); }
 const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
+/* Wachten tot het scherm klaar is, in plaats van een vaste korte tijd: minstens min ms (zoals vroeger slaap), daarna tot
+   geen venster nog een korte timer of animatieframe heeft staan (drie keer achter elkaar), hooguit max ms. Onder
+   belasting wacht het dus langer en is een test niet meer afhankelijk van het toeval. Voor bewuste wachttijden (1,5 s
+   afvinken, lang indrukken, aftellen) blijft slaap. */
+async function stil(min = 20, max = 2000) {
+  await slaap(min);
+  const eind = Date.now() + max;
+  let rustig = 0;
+  while (Date.now() < eind) {
+    const open = vensters.reduce((n, w) => { try { return n + (w.__kortOpen ? w.__kortOpen() : 0); } catch (e) { return n; } }, 0);
+    if (open === 0 && ++rustig >= 3) return;
+    if (open) rustig = 0;
+    await slaap(4);
+  }
+  if (process.env.STILLOG) console.log('stil: max', max);
+}
 /* Wachten tot elk geopend venster rustig is (geen geplande of lopende ronde), met een
    maximum: sneller dan een vaste tijd, en even betrouwbaar. */
 const vensters = [];
@@ -161,6 +177,20 @@ async function start(od, vooraf, gedeeld, adres) {
     url: adres || 'https://mv-systems-apps.github.io/doen/doen.html',
     runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w) {
+      /* Korte timers en animatieframes van de app bijhouden (voor stil()): wat de app binnen 60 ms nog wil doen
+         (tekenen, meten, een korte vertraging). Langere timers (1,5 s afvinken, 5 s aftellen) tellen niet. */
+      const kort = new Set(), st = w.setTimeout.bind(w), ct = w.clearTimeout.bind(w);
+      w.setTimeout = (f, ms, ...a) => {
+        if (!(+ms <= 60)) return st(f, ms, ...a);
+        const id = st(() => { kort.delete(id); if (typeof f === 'function') f(...a); }, ms); kort.add(id); return id;
+      };
+      w.clearTimeout = (id) => { kort.delete(id); ct(id); };
+      if (w.requestAnimationFrame) {
+        const raf = w.requestAnimationFrame.bind(w), caf = w.cancelAnimationFrame.bind(w), frames = new Set();
+        w.requestAnimationFrame = (f) => { const id = raf((t) => { frames.delete(id); f(t); }); frames.add(id); return id; };
+        w.cancelAnimationFrame = (id) => { frames.delete(id); caf(id); };
+        w.__kortOpen = () => kort.size + frames.size;
+      } else w.__kortOpen = () => kort.size;
       w.indexedDB = idb;
       /* Vensters op dezelfde opslag (gedeeld): ook een BroadcastChannel tussen die vensters, zoals in een browser
          (jsdom heeft er geen). Per opslag, zodat vensters uit andere delen elkaar niet horen. */
@@ -179,6 +209,8 @@ async function start(od, vooraf, gedeeld, adres) {
   /* __gepland: een ronde staat gepland; __loopt: synchroniseerNu loopt (van begin tot eind,
      dus ook de leesacties vóór sync.bezig). Samen dekken ze het hele traject. */
   w.eval("window.__gepland = false; window.__loopt = 0; { const plan = planSync, nu = synchroniseerNu; planSync = function () { window.__gepland = true; return plan.apply(this, arguments); }; synchroniseerNu = async function () { window.__gepland = false; window.__loopt++; try { return await nu.apply(this, arguments); } finally { window.__loopt--; } }; }");
+  /* Een gesloten venster telt niet meer mee voor stil(). */
+  { const sluit = w.close.bind(w); w.close = () => { w.__kortOpen = () => 0; sluit(); }; }
   vensters.push(w);
   await slaap(600);
   return w;
@@ -191,5 +223,5 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('../test-hulp.
 async function archiefOpen(doc) {
   for (let i = 0; i < 60; i++) { const k = doc.querySelector('#archiefScherm .loggroep .kopbalk[aria-expanded="false"]'); if (!k) return; k.click(); await slaap(5); }
 }
-module.exports = { APP, html, vensters, slaap, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen,
+module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen,
   telling: () => ({ goed, fout }) };
