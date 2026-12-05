@@ -5,7 +5,8 @@ DOM-test moet dan falen. Faalt als een mutatie niet aangrijpt of niet wordt geva
    (m[3], optioneel)                 de testonderdelen die de mutatie draaien; anders DELEN hieronder
 
 Elke regel van de uitvoer zegt door welk testonderdeel de mutatie gevangen is ("gevangen door 5zXX"); daarmee krijgt
-elke mutatie zijn eigen onderdelen (m[3]) en kan de lijst DELEN weg (review 4 dec, stap 2).
+zo zie je welk deel een mutatie vangt. DELEN bevat alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat);
+de volgorde: wat vaak vangt eerst, nieuwe delen achteraan.
 
 Afspraak (review 4 dec): grijpt een mutatie niet meer aan omdat de code is herschreven, dan wordt hij opnieuw
 verankerd of verwijderd; de code past zich nooit aan een mutatie aan."""
@@ -565,10 +566,11 @@ M = [
     ('5zC1 eigen lijstnaam blijft in het lijstscherm', "        if (ll) ll.remove();\n", ""),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY,5zBZ,5zC0,5zC1'
+TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY,5zBZ,5zC0,5zC1,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59'
 def proef(m):
     naam, a, b = m[:3]
-    delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
+    delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
     if t.count(a) != 1: return naam, None, ''  # precies één keer (3 dec): zie mutaties-controle.py
     d = tempfile.mkdtemp(); shutil.copy(os.path.join(hier, 'sw-doen.js'), d)
     open(os.path.join(d, 'doen.html'), 'w', encoding='utf-8').write(t.replace(a, b, 1))

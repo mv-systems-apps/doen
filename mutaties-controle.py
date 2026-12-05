@@ -28,5 +28,15 @@ for bestand, naam in (('mutaties.py', 'MUTATIES'), ('mutaties-dom.py', 'M')):
         keer = app.count(van)
         if keer != 1: print('%s: %s: %s' % (bestand, n, 'grijpt niet aan' if keer == 0 else '%d keer gevonden' % keer)); fout += 1
     print('%s: %d mutaties' % (bestand, len(m)))
+# Elk DOM-testdeel moet in DELEN staan (of in TRAAG), anders draait het nooit in de mutatieloop.
+import glob, re
+mdom = open(os.path.join(hier, 'mutaties-dom.py'), encoding='utf-8').read()
+delen = re.search(r"^DELEN = '([^']*)'", mdom, re.M).group(1).lower().split(',')
+traag = ast.literal_eval(re.search(r"^TRAAG = (\[[^\]]*\])", mdom, re.M).group(1))
+for f in sorted(glob.glob(os.path.join(hier, 'tests', 'dom-*.cjs'))):
+    for titel in re.findall(r"deel\('([^']+)'\)", open(f, encoding='utf-8').read()):
+        nr = titel.split(' ')[0].lower()
+        gevonden = nr in delen if re.match(r'^\d[0-9a-z]*$', nr) else any(x in titel.lower() for x in delen if not re.match(r'^\d', x))
+        if not gevonden and nr not in [x.lower() for x in traag]: print('mutaties-dom.py: deel %s staat niet in DELEN (of TRAAG)' % titel.split(' ')[0]); fout += 1
 print('OK' if not fout else '%d FOUT(EN)' % fout)
 sys.exit(1 if fout else 0)
