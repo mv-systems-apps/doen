@@ -120,6 +120,12 @@ controle('opslagsleutels (review techniek punt 13): elke vaste sleutel die het s
   const mist = [...gebruikt].filter((k) => !alle.has(k) && k.indexOf('kopie_') !== 0);
   return (gebruikt.size >= 15 && !mist.length) || JSON.stringify({ mist, gebruikt: [...gebruikt] });
 });
+controle('ontwerp.md (review techniek punt 14): de statusregel noemt het versiestempel en het formaat van doen.html', () => {
+  const ontwerp = fs.readFileSync(path.join(__dirname, 'ontwerp.md'), 'utf8');
+  const st = /^Status \(\d{1,2}-\d{1,2}-\d{4}\): in gebruik, versie ([0-9A-F]+-[0-9A-F]+), formaat ([0-9A-F]+-[0-9A-F]+)\./m.exec(ontwerp);
+  const versie = (/id="app-version-stamp">Versie ([0-9A-F]+-[0-9A-F]+)</.exec(html) || [])[1], formaat = (/const FORMAAT = '([0-9A-F]+-[0-9A-F]+)';/.exec(scripts) || [])[1];
+  return (!!st && st[1] === versie && st[2] === formaat) || JSON.stringify({ ontwerp: st && st.slice(1), versie, formaat });
+});
 controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder); sinds 4 dec zonder grijze vulling', () => {
   /* de tekening staat in de icoontabel (ICOON) */
   const ic = (n) => (scripts.match(new RegExp('^  ' + n + ": \\{[^\\n]*? s: '([^\\n]*)' \\},?$", 'm')) || [])[1] || '';

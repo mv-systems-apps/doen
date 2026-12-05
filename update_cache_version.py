@@ -15,7 +15,8 @@ doen.html is gewijzigd terwijl het stempel nog op de oude waarde staat --
 zowel vóór het committen als wanneer de laatste commit het heeft laten staan.
 Dus: dit script voor de cachenaam, check_app.py als vangnet voor het stempel.
 
-Daarnaast zet het de hash van het script in de CSP van doen.html (script-src zonder 'unsafe-inline',
+Verder zet het de versie en het formaat in de statusregel van ontwerp.md. Daarnaast zet het de hash van het
+script in de CSP van doen.html (script-src zonder 'unsafe-inline',
 conventies.md); alleen dat: python3 update_cache_version.py --alleen-hash
 
 Gebruik:
@@ -56,6 +57,31 @@ def script_hash():
         print("Script-hash in de CSP van doen.html klopt al.")
 
 
+ONTWERP_PATH = Path(__file__).parent / "ontwerp.md"
+STATUS_RE = re.compile(r"^Status \(\d{1,2}-\d{1,2}-\d{4}\): in gebruik, versie [0-9A-F]+-[0-9A-F]+, formaat [0-9A-F]+-[0-9A-F]+\.", re.M)
+
+
+def ontwerp_status():
+    """Zet in ontwerp.md de statusregel op het versiestempel en het formaat uit doen.html, met de datum van vandaag
+    (review techniek punt 14: met de hand liep hij achter). Een kerntest controleert dat ze gelijk zijn."""
+    import datetime
+    html = HTML_PATH.read_text(encoding="utf-8")
+    versie = re.search(r'id="app-version-stamp">Versie ([0-9A-F]+-[0-9A-F]+)<', html)
+    formaat = re.search(r"const FORMAAT = '([0-9A-F]+-[0-9A-F]+)';", html)
+    if not versie or not formaat or not ONTWERP_PATH.exists():
+        print("Kon versie, formaat of ontwerp.md niet vinden.", file=sys.stderr)
+        sys.exit(1)
+    d = datetime.date.today()
+    tekst = ONTWERP_PATH.read_text(encoding="utf-8")
+    nieuw, n = STATUS_RE.subn(f"Status ({d.day}-{d.month}-{d.year}): in gebruik, versie {versie.group(1)}, formaat {formaat.group(1)}.", tekst, count=1)
+    if n != 1:
+        print("Kon de statusregel in ontwerp.md niet vinden.", file=sys.stderr)
+        sys.exit(1)
+    if nieuw != tekst:
+        ONTWERP_PATH.write_text(nieuw, encoding="utf-8")
+        print(f"ontwerp.md: versie {versie.group(1)}, formaat {formaat.group(1)}.")
+
+
 def main():
     if not SW_PATH.exists():
         print(f"Kan {SW_PATH} niet vinden.", file=sys.stderr)
@@ -73,6 +99,7 @@ def main():
 
     SW_PATH.write_text(new_text, encoding="utf-8")
     script_hash()
+    ontwerp_status()
     print(f"Cache-versie bijgewerkt: doen-v{old_version} -> doen-v{new_version}")
     print("Het versiestempel in doen.html is NIET aangeraakt: dat gaat met de hand.")
     print("Vergeet niet doen.html en sw-doen.js samen opnieuw te uploaden.")
