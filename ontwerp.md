@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (5-12-2026): in gebruik, versie 1352952-0AC, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (5-12-2026): in gebruik, versie 1352952-0AD, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -194,6 +194,9 @@ Titelbalk: app-icoon, de mapnaam (een tik: Lijsten ↔ Mappen; past hij niet, da
   apparaat: Openen met, Nieuw item, Volgende week vanaf, Standaard tonen), Weergave (per apparaat: Tabbalk, Archief in
   de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen), Bewaren (Archief bijhouden, Gedaan
   naar Archief na, Logboek), Lokale backup, Gegevens (Backups per bestand, Logboek), App (versiestempel, Opslag vastgezet).
+- Een kortere bewaartijd voor Gedaan of Archief kleiner/Uit: online eerst alle mappen ophalen (het veld zegt even
+  "Bezig…") en dan precies tellen over alle mappen; offline of niet alles opgehaald: "Minstens n …", en ook zonder
+  iets hier de vraag ("… in andere mappen"). Langer bewaren: meteen, zonder vraag.
 
 ### 5.6 Uiterlijk
 - Kleuren, maten en letters als thuis (17 px minimum, namen 20 px). Hoeken `--r` 6 px, `--rk` 10 px.
