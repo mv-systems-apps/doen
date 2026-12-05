@@ -706,6 +706,39 @@ module.exports = async () => {
     controle('andere zoektekst: Elders weer 50', tel('lijstElders') === 50, String(tel('lijstElders')));
     w.close();
   }
+  /* 5zC3. Rijen per keer (Instellingen, Weergave; per apparaat): 25, 50, 100, 150, 250. */
+  if (deel('5zC3 Rijen per keer: instelling per apparaat (5 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.__doen.gekozen, h = [];
+    for (let i = 0; i < 160; i++) h.push({ actie: 'nieuw', soort: 'item', id: 'a' + (1000 + i), velden: { naam: 'Klus ' + (1000 + i) } });
+    w.__doen.handelen(w.__doen.metDoel(h, huis)); await stil(80);
+    const naarLijsten = async () => { d.getElementById('tab-doen').click(); await stil(40); };
+    const tel = () => d.querySelectorAll('[data-blok="lijst:"] .actierij').length, meer = () => (d.querySelector('[data-blok="lijst:"] .meerb') || {}).textContent || '';
+    await naarLijsten();
+    controle('standaard 50 per keer', tel() === 50 && /nog 110/.test(meer()), tel() + ' ' + meer());
+    d.querySelector('[data-blok="lijst:"] .meerb').click(); await stil(40);
+    controle('Toon meer: 100', tel() === 100, String(tel()));
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    const knop = d.getElementById('perKeer');
+    controle('Weergave: Rijen per keer met 50, als keuzeveld met label', !!knop && knop.querySelector('span').textContent === '50' && knop.closest('.kaart') === d.getElementById('swZoom').closest('.kaart')
+      && knop.getAttribute('aria-labelledby') === 'perKeerLabel perKeer' && d.getElementById('perKeerLabel').textContent === 'Rijen per keer');
+    knop.click(); await stil(40);
+    const opties = [...d.querySelectorAll('#keuze .optie')];
+    controle('keuzevenster: 25, 50, 100, 150, 250; 50 gekozen', opties.map((o) => o.textContent.trim()).join() === '25,50,100,150,250' && opties[1].classList.contains('actief'), opties.map((o) => o.textContent.trim()).join());
+    opties[0].click(); await stil(60);
+    controle('25 gekozen: het veld toont 25 en het is bewaard op dit apparaat', knop.querySelector('span').textContent === '25' && (await w.__doen.kvGet('perKeer')) === 25);
+    await naarLijsten();
+    controle('Lijsten: 25 per keer; wat al verder openstond begint opnieuw', tel() === 25 && /nog 135/.test(meer()), tel() + ' ' + meer());
+    d.querySelector('[data-blok="lijst:"] .meerb').click(); await stil(40);
+    controle('Toon meer: er komen er 25 bij', tel() === 50, String(tel()));
+    w.__doen.KEUZES.perKeer.lees(250); w.__doen.tekenDoen(); await stil(40);
+    controle('ingelezen 250: 160 (alles), geen Toon meer', tel() === 160 && !meer(), String(tel()));
+    w.__doen.KEUZES.perKeer.lees(999); w.__doen.tekenDoen(); await stil(40);
+    controle('onbekende waarde: terug naar 50', tel() === 50, String(tel()));
+    w.close();
+  }
   if (deel('5zB7 lijstscherm: dezelfde regel als op Lijsten (notitieregel, link naast de naam) (3 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
