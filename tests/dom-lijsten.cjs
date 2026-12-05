@@ -76,7 +76,8 @@ module.exports = async () => {
     const k = () => d.getElementById('sorteren');
     controle('sorteerknop rechts in de titelbalk, na de wolk, vóór de archiefknop van de laptopstand (die helemaal rechts, 4 dec), niet meer in de lijstkop; standaard A–Z, ook te laat op naam (2 dec)', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && k().previousElementSibling === d.getElementById('wolk') && k().nextElementSibling === d.getElementById('kopArchief') && !d.querySelector('#doenLijst #sorteren') && k().getAttribute('aria-label') === 'Per lijst, A–Z' && volg() === 'Appel,Bank,Kast,Mest,Zaag', volg());
     await sorteerKies(w, d, 'datum');
-    controle('Op datum (menu, 2 dec): zonder datum achteraan; het icoon wisselt (kalendertje los van de pijl); bewaard', volg() === 'Mest,Zaag,Bank,Kast,Appel' && !!k().querySelector('rect[x="1.5"][width="9"]') && k().getAttribute('aria-label') === 'Per lijst, op datum' && (await w.__doen.kvGet('sorteerDatum')) === '1', volg());
+    /* Deze week telt tot en met zondag: op zondag valt Bank samen met Zaag (vandaag) en gaat de naam voor (6 dec). */
+    controle('Op datum (menu, 2 dec): zonder datum achteraan; het icoon wisselt (kalendertje los van de pijl); bewaard', volg() === (new Date().getDay() === 0 ? 'Mest,Bank,Zaag' : 'Mest,Zaag,Bank') + ',Kast,Appel' && !!k().querySelector('rect[x="1.5"][width="9"]') && k().getAttribute('aria-label') === 'Per lijst, op datum' && (await w.__doen.kvGet('sorteerDatum')) === '1', volg());
     (w.__doen.lijstenStand.filter = 'later', w.__doen.tekenLijsten()); await stil(20);
     const later2 = volg();
     await sorteerKies(w, d, 'az');

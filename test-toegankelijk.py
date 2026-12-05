@@ -79,6 +79,14 @@ async def main():
         goed = f == st == lv == acc and lei_l == 'rgb(51, 78, 104)|rgb(51, 78, 104)|rgb(51, 78, 104)'
         print(f"  {'ok  ' if goed else 'FOUT'} Leisteen-mapje en lijsticoon: donker effen licht accent, licht ongewijzigd" + ('' if goed else ' — ' + lei_d + ' / ' + lei_l + ' / ' + acc))
         if not goed: fouten.append('Leisteen-mapje')
+        # Venster in donker: lichter dan de pagina, dun randje boven, verduistering 60%; licht ongewijzigd (6 dec).
+        VEN = """(aan) => { sluitKeuze(); donkerZetten({ stand: aan ? 'aan' : 'uit' }); mapBewerken('c0001'); const k = document.getElementById('keuze'), p = k.querySelector('.paneel');
+          const r = [getComputedStyle(p).backgroundColor, getComputedStyle(document.body).backgroundColor, getComputedStyle(p).boxShadow, getComputedStyle(k).backgroundColor].join('|'); sluitKeuze(); return r; }"""
+        vd = await pg.evaluate(VEN, True); vl = await pg.evaluate(VEN, False)
+        d = vd.split('|'); l = vl.split('|')
+        goed = d[0] == 'rgb(27, 34, 43)' and d[1] == 'rgb(17, 22, 28)' and '0.14' in d[2] and d[3] == 'rgba(0, 0, 0, 0.6)' and l[0] == l[1] and l[3].endswith('0.35)')
+        print(f"  {'ok  ' if goed else 'FOUT'} venster in donker lichter dan de pagina, randje boven, verduistering 60%; licht ongewijzigd" + ('' if goed else ' — ' + vd + ' / ' + vl))
+        if not goed: fouten.append('venster donker')
         if pagefout: print('  FOUT pagina: ' + '; '.join(pagefout)); fouten.append('pagina')
         await b.close()
     print('\n' + ('GEEN FOUTEN' if not fouten else f'{len(fouten)} FOUT(EN): ' + ', '.join(fouten)))

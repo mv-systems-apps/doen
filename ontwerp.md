@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0C6, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0C7, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -228,7 +228,9 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Donkere modus: `:root.donker` geeft dezelfde namen donkere waarden (bijna zwarte achtergrond `#11161C`, kaarten `#1B222B`,
   lichte tekst; mapkleuren, wit en geel blijven). Vlakken hebben een eigen rol naast lijnen (`--oppervlak`, `--accent-vlak`,
   `--herhaal-aan`), zodat gevulde knoppen donker blijven met witte tekst. Iconen uit het script houden hun kleur in de tekening;
-  in donker zet een CSS-regel per kleur (`[stroke="#…"]`, `[fill="#…"]`) ze om. Wisselen gebeurt meteen, met één timer tot
+  in donker zet een CSS-regel per kleur (`[stroke="#…"]`, `[fill="#…"]`) ze om. Het Leisteen-mapje en het volle lijsticoon zijn
+  in donker effen licht accent. Vensters van onderen (`--venster`): in donker `#1B222B` met een dun licht randje boven en 60%
+  verduistering eromheen (licht: pagina-achtergrond, 35%). Wisselen gebeurt meteen, met één timer tot
   het volgende moment (en opnieuw bij terugkomen in de app). Zon rekent zonsop- en ondergang zelf uit (zonsvergelijking),
   op de plaats van de tijdzone van het apparaat (tabel uit de openbare tijdzonedatabase); onbekende tijdzone: Zon kan niet.
   Bij het starten wordt Donker als eerste gelezen, zodat het scherm niet eerst licht verschijnt.

@@ -31,7 +31,7 @@
     --map-kobalt:#2D69EB; --map-paars:#8850E9; --map-framboos:#D81B79; --map-steenrood:#D92E1B; --map-oker:#AF5B07;
     --map-groen:#178344; --map-groenblauw:#0C7D8F;
     /* rollen: vlakken (kaarten, gevulde knoppen) los van de lijnen en tekst, zodat de donkere modus ze apart kan zetten */
-    --oppervlak:var(--wit); --accent-vlak:var(--accent); --accent2-vlak:var(--accent2); --herhaal-aan:var(--herhaal);
+    --venster:var(--achter); --venster-dim:.35; --venster-rand:transparent; --oppervlak:var(--wit); --accent-vlak:var(--accent); --accent2-vlak:var(--accent2); --herhaal-aan:var(--herhaal);
     /* kanalen voor doorzichtige tinten: rgba(var(--…-rgb), a) */
     --accent-rgb:51,78,104; --wit-rgb:255,255,255; --schaduw-rgb:20,30,50; --schaduw-donker-rgb:16,32,48; --schaduw-paars-rgb:30,20,80; --zwart-rgb:0,0,0;
   }
@@ -46,7 +46,7 @@
     --prio-laag-vlak:#1E2C44; --filter-nu:#F08A4B; --filter-later:#4FB3CF; --filter-herhaal:#6CC070; --rood:#F07167;
     --oranje-bg:#3A2A14; --oranje:#F3C27A;
     --accent-rgb:155,187,221; --schaduw-rgb:0,0,0; --schaduw-donker-rgb:0,0,0; --schaduw-paars-rgb:0,0,0;
-  }
+    --venster:var(--oppervlak); --venster-dim:.6; --venster-rand:rgba(var(--wit-rgb),.14);}
   /* Iconen uit het script hebben hun kleur in de tekening (stroke/fill); een CSS-regel wint daarvan. Lijnen worden licht,
      vlakken in het accent het donkere accentvlak (met een wit vinkje erin). */
   :root.donker [stroke="#334E68"]{stroke:var(--accent)} :root.donker [stroke="#5A6472"]{stroke:var(--grijs)} :root.donker [stroke="#6B7482"]{stroke:var(--grijs-licht)} :root.donker [stroke="#8D96A6"]{stroke:var(--grijs-icoon)} :root.donker [stroke="#9FB3C8"]{stroke:var(--blauwgrijs)} :root.donker [stroke="#5B6C8F"]{stroke:var(--herhaal)} :root.donker [stroke="#A84A0A"]{stroke:var(--waarschuw)} :root.donker [stroke="#0A6570"]{stroke:var(--nieuw)} :root.donker [stroke="#B42318"]{stroke:var(--rood)} :root.donker [stroke="#C62828"]{stroke:var(--prio-hoog)} :root.donker [stroke="#1F63B8"]{stroke:var(--prio-laag)} :root.donker [stroke="#C2410C"]{stroke:var(--filter-nu)} :root.donker [stroke="#0E6E8C"]{stroke:var(--filter-later)} :root.donker [stroke="#2F7D32"]{stroke:var(--filter-herhaal)}
@@ -598,14 +598,14 @@
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
   /* scrollbar-gutter: dezelfde ruimte rechts als de inhoud, zodat een paneel precies boven de inhoud staat. */
-  #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(var(--schaduw-donker-rgb),calc(.35 * var(--dim, 1)));overflow-y:hidden;scrollbar-gutter:stable}
+  #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(var(--schaduw-donker-rgb),calc(var(--venster-dim) * var(--dim, 1)));overflow-y:hidden;scrollbar-gutter:stable}
   .oplicht{animation:oplichten 1s ease-out}
   @keyframes oplichten{0%,40%{background:var(--markeer)}100%{background:var(--oppervlak)}}
   @media (prefers-reduced-motion:reduce){.oplicht{animation:none;outline:3px solid var(--markeer)}}
   #keuze .paneeltekst{margin:0;padding:4px 16px 6px;font-size:18px;color:var(--tekst)}
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
-  #keuze .paneel{background:var(--achter);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* zo breed als de inhoud (640 min 2 × 14) */
+  #keuze .paneel{background:var(--venster);box-shadow:inset 0 1px 0 var(--venster-rand);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* zo breed als de inhoud (640 min 2 × 14) */
   #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px} /* knoppen bovenaan, ook bij een titel van meer regels */
   #keuze .kop .ster + .opzij,#keuze .kop .opzij + .kruis{margin-left:-4px} /* map en lijst bewerken: 4 px tussen ster, ↓ en kruisje, zoals elders */
   #keuze .kop h3{line-height:22px;padding:11px 0} /* de eerste regel midden naast de knoppen (44 px) */
@@ -837,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0C6</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0C7</div>
   </section>
 </main>
 
