@@ -302,6 +302,28 @@ module.exports = async () => {
     controle('hier niets, wel mappen zonder kopie: toch de vraag ("Gedane acties in andere mappen naar Archief?")', !!k && /Gedane acties in andere mappen naar Archief\?/.test(k.getAttribute('aria-label') || k.textContent), k && (k.getAttribute('aria-label') || k.textContent));
     w.close();
   }
+  /* 5zC0. Archief hoort bij de gekozen map: de kop toont die map in zijn kleur, zoals op Lijsten (5 dec). */
+  if (deel('5zC0 Archief: de kop toont de gekozen map in zijn kleur (5 dec)')) {
+    const fmt = /const FORMAAT = '([^']+)'/.exec(html)[1];
+    const od = onedrive(null);
+    od.zet('doen.json', JSON.stringify({ versie: fmt, instellingen: {}, mappen: { k1111: { naam: 'Huis', kleur: 'groen' } }, items: {} }));
+    od.zet('doen_k1111.json', JSON.stringify({ versie: fmt, map: { id: 'k1111', naam: 'Huis' }, items: {} }));
+    const w = await start(od, { gekozen: 'k1111' }); await rust(1500); const d = w.document;
+    const kop = () => [d.getElementById('kopNaam').textContent, w.document.documentElement.style.getPropertyValue('--kop'), d.querySelector('meta[name="theme-color"]').getAttribute('content')].join('|');
+    const groen = w.eval('KLEUR_HEX.groen'), leisteen = w.eval('KLEUR_HEX.leisteen');
+    d.getElementById('tab-doen').click(); await slaap(30);
+    const lijsten = kop();
+    d.getElementById('tab-archief').click(); await slaap(30);
+    controle('Archief: kop "Huis" in groen, ook de statusbalk (zoals Lijsten)', kop() === 'Huis|' + groen + '|' + groen && kop() === lijsten, kop());
+    controle('Archief: de kop zegt "Huis, map kiezen"', d.getElementById('kopMap').getAttribute('aria-label') === 'Huis, map kiezen');
+    d.getElementById('kopMap').click(); await slaap(30);
+    controle('Archief: tik op de kop gaat naar Mappen', !d.getElementById('scherm-mappen').hidden && kop() === 'Doen|' + leisteen + '|' + leisteen, kop());
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    controle('Instellingen: "Doen" in leisteen', kop() === 'Doen|' + leisteen + '|' + leisteen, kop());
+    d.getElementById('kopMap').click(); await slaap(30);
+    controle('Instellingen: tik op de kop gaat naar Lijsten', !d.getElementById('scherm-doen').hidden);
+    w.close();
+  }
   if (deel('5zAX Archief: datumregel en notitie op één regel (2 dec)')) {
     const v0 = new Date(); const vandaagT = v0.getFullYear() + '-' + String(v0.getMonth() + 1).padStart(2, '0') + '-' + String(v0.getDate()).padStart(2, '0');
     const od = onedrive('actie;Kast;datum=' + vandaagT + ';notitie=Eerste regel #zolder https://voorbeeld.nl/x;klaar=' + new Date().toISOString().slice(0, 16) + '\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SccDiRWNNkvSKPgn3uyOx8Y6tdzTYJ7MLW/sA96um18='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PF2wr7AkySpkuCs2hZ38t/onEm2nRQgLL0MSlEaAjc0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -817,7 +817,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0AF</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0B0</div>
   </section>
 </main>
 
@@ -2795,7 +2795,8 @@ for (const b of document.querySelectorAll('nav button')) {
 $('wolk').addEventListener('click', () => toonScherm('instellingen'));
 /* De kop: op Lijsten naar Mappen (andere map kiezen); elders ("Doen") terug naar Lijsten, in de laatst gekozen map
    (zo werkt de kop ook als wissel zonder tabbalk). */
-$('kopMap').addEventListener('click', () => toonScherm($('scherm-doen').hidden ? 'doen' : 'mappen'));
+/* Lijsten en Archief (de gekozen map): naar Mappen; elders: naar Lijsten. */
+$('kopMap').addEventListener('click', () => toonScherm($('scherm-doen').hidden && $('scherm-archief').hidden ? 'doen' : 'mappen'));
 /* Archief in de titelbalk: het doosje naar het Archief; in het Archief terug naar Lijsten (zoals de kop heen en weer gaat). */
 $('kopArchief').addEventListener('click', () => toonScherm($('scherm-archief').hidden ? 'archief' : 'doen'));
 
@@ -5928,18 +5929,18 @@ function opzijWisselen(soort, b, id) {
 /* De ↓-knop (in de kop van een map of lijst, naast de ster). */
 function opzijKnop(k, aan) { k.innerHTML = PRIO('laag', aan); k.setAttribute('aria-pressed', String(aan)); k.setAttribute('aria-label', 'Naar Overig'); }
 /* De kop van de app: de naam en de kleur van de gekozen map (zonder: Doen in het accent). */
-/* De kop: op Lijsten de gekozen map met pijl (tik: naar Mappen); op Mappen en Instellingen gewoon "Doen"
-   (tik: naar de startmap). */
+/* De kop: op Lijsten en Archief (beide van de gekozen map) de map in zijn kleur (tik: naar Mappen); op Mappen en
+   Instellingen gewoon "Doen" (tik: naar Lijsten). */
 function kopTekenen() {
-  const opLijsten = !$('scherm-doen').hidden;
-  const c = opLijsten ? huidigeMap() : null;
+  const opMap = !$('scherm-doen').hidden || !$('scherm-archief').hidden;
+  const c = opMap ? huidigeMap() : null;
   const k = $('kopMap');
-  $('kopNaam').textContent = c ? c.naam : opLijsten && model && model.mappen.size ? 'Map?' : 'Doen';
-  $('kopNaam').classList.toggle('zonder', !c && opLijsten && !!model && model.mappen.size > 0);
+  $('kopNaam').textContent = c ? c.naam : opMap && model && model.mappen.size ? 'Map?' : 'Doen';
+  $('kopNaam').classList.toggle('zonder', !c && opMap && !!model && model.mappen.size > 0);
   kopPassen();
   /* De kop is overal een knop (Lijsten: naar Mappen; elders: naar Lijsten); zonder pijltje. */
   /* De naam die je ziet staat vooraan in wat de schermlezer zegt (WCAG 2.5.3; axe). */
-  k.setAttribute('aria-label', $('kopNaam').textContent + (opLijsten ? ', map kiezen' : ', naar Lijsten'));
+  k.setAttribute('aria-label', $('kopNaam').textContent + (opMap ? ', map kiezen' : ', naar Lijsten'));
   document.documentElement.style.setProperty('--kop', c ? kleurVan(c) : KLEUR_HEX.leisteen);
   /* De statusbalk van de telefoon in de kleur van de kop. */
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', c ? kleurVan(c) : KLEUR_HEX.leisteen);
