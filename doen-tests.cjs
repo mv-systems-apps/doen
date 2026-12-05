@@ -3,7 +3,9 @@
    laten zien dat een nieuwe controle daar faalt. Exitcode 1 bij een fout.
 
    De functies worden uit de scripts van doen.html geknipt en los uitgevoerd,
-   zodat de tests geen browser nodig hebben. */
+   zodat de tests geen browser nodig hebben. Een test waarvan de naam begint met "regel:" bewaakt een bewuste regel in
+   de brontekst (veiligheid, één plek voor kleuren en iconen, geen dode CSS); de andere controleren gedrag, of lezen de
+   CSS als eigenschappen (cssRegel), niet als letterlijke tekst. In de mutatieloop zet mutaties.py MUTATIE=1. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -55,9 +57,9 @@ controle('Samsung Internet herkend', () => gelijk(laad('browserNaam').browserNaa
 controle('Edge op Windows heet Edge', () => gelijk(laad('browserNaam').browserNaam(UA.edgeDesktop), 'Edge'));
 
 /* ---------- opslag: alleen de app-map (stap 4) ---------- */
-controle('aanmelden: eigen app-registratie, alleen de app-map en offline_access (geen User.Read, geen hele OneDrive)', () =>
+controle('regel: aanmelden: eigen app-registratie, alleen de app-map en offline_access (geen User.Read, geen hele OneDrive)', () =>
   gelijk([(scripts.match(/const CLIENT_ID = '([^']+)'/) || [])[1], (scripts.match(/const SCOPE = '([^']+)'/) || [])[1]].join('|'), '16777d58-ea38-4f39-b837-9674a49c99a4|Files.ReadWrite.AppFolder offline_access'));
-controle('opslag: adressen in de app-map; geen deellink, /shares of /drives meer', () =>
+controle('regel: opslag: adressen in de app-map; geen deellink, /shares of /drives meer', () =>
   (/\/me\/drive\/special\/approot/.test(scripts) && !/\/shares\/|\/drives\/|deellink|deelSleutel|wieBenIk/.test(scripts) && !/id="deellink"/.test(html)) || 'nog een spoor van de gedeelde map');
 
 /* ---------- notitieknoppen (29 nov) ---------- */
@@ -72,7 +74,7 @@ controle('notitie: datum, regel bovenaan en onderaan (een lege regel wordt herge
     '05-03  "a\\n"@2input "a\\n"@2input "\\na"@0input "\\na"@0input ""@0input "05-03 \\na"@6input "05-03 \\na"@6input "05-03 "@6input "05-03 "@6input "05-03 \\na"@6input');
 });
 
-controle('iconen op één plek (review techniek punt 5): elke tekening in ICOON met zijn plaatshouders, en geen varianten door de tekst te bewerken', () => {
+controle('regel: iconen op één plek (review techniek punt 5): elke tekening in ICOON met zijn plaatshouders, en geen varianten door de tekst te bewerken', () => {
   const t = (/const ICOON = \{([\s\S]*?)\n\};/.exec(scripts) || [])[1] || '';
   const regels = t.split('\n').filter((r) => /^\s+\w+: \{/.test(r));
   const mis = regels.filter((r) => (/ m: /.test(r) !== /§/.test(r)) || (/ w: /.test(r) !== /‡/.test(r)) || (/ k: /.test(r) && !/¤/.test(r))).map((r) => r.trim().split(':')[0]);
@@ -92,7 +94,7 @@ controle('icoon(): zonder opties het standaardicoon; maat, kleur en dikte vervan
     && !/[{}]/.test(c.icoon('ACTIE_VOL')) && c.icoon('ACTIE_VOL').includes('#FFFFFF') && c.icoon('INBOX_KLEIN').includes('#0A6570');
   return ok || [kaal, groot, rood, dik, wit, c.icoon('ACTIE_VOL')].join('\n');
 });
-controle('toestandsobjecten (review techniek punt 8): elk veld dat ergens een waarde krijgt, staat in de declaratie', () => {
+controle('regel: toestandsobjecten (review techniek punt 8): elk veld dat ergens een waarde krijgt, staat in de declaratie', () => {
   const fout = [];
   for (const m of scripts.matchAll(/^const ([a-z]\w*) = \{/gm)) {
     let i = m.index + m[0].length, diep = 1, sleutels = new Set(), woord = '';
@@ -109,7 +111,7 @@ controle('toestandsobjecten (review techniek punt 8): elk veld dat ergens een wa
   }
   return !fout.length || JSON.stringify([...new Set(fout)]);
 });
-controle('opslagsleutels (review techniek punt 13): elke vaste sleutel die het script gebruikt, staat in ALLE_SLEUTELS (of KEUZES, kopie_…)', () => {
+controle('regel: opslagsleutels (review techniek punt 13): elke vaste sleutel die het script gebruikt, staat in ALLE_SLEUTELS (of KEUZES, kopie_…)', () => {
   const lijst = (naam) => [...((new RegExp('const ' + naam + ' = \\[([^\\]]*)\\]').exec(scripts) || ['', ''])[1].matchAll(/'([^']+)'/g))].map((m) => m[1]);
   const alle = new Set(lijst('ALLE_SLEUTELS'));
   const kb = (/const KEUZES = \{([\s\S]*?)\n\};/.exec(scripts) || ['', ''])[1];
@@ -120,15 +122,41 @@ controle('opslagsleutels (review techniek punt 13): elke vaste sleutel die het s
   const mist = [...gebruikt].filter((k) => !alle.has(k) && k.indexOf('kopie_') !== 0);
   return (gebruikt.size >= 15 && !mist.length) || JSON.stringify({ mist, gebruikt: [...gebruikt] });
 });
-controle('ontwerp.md (review techniek punt 14): de statusregel noemt het versiestempel en het formaat van doen.html', () => {
+/* Alleen voor de eigen doen.html van de repo (ontwerp.md hoort bij die versie). */
+const EIGEN_APP = path.resolve(APP) === path.join(__dirname, 'doen.html');
+if (EIGEN_APP) controle('regel: ontwerp.md (review techniek punt 14): de statusregel noemt het versiestempel en het formaat van doen.html', () => {
   const ontwerp = fs.readFileSync(path.join(__dirname, 'ontwerp.md'), 'utf8');
   const st = /^Status \(\d{1,2}-\d{1,2}-\d{4}\): in gebruik, versie ([0-9A-F]+-[0-9A-F]+), formaat ([0-9A-F]+-[0-9A-F]+)\./m.exec(ontwerp);
   const versie = (/id="app-version-stamp">Versie ([0-9A-F]+-[0-9A-F]+)</.exec(html) || [])[1], formaat = (/const FORMAAT = '([0-9A-F]+-[0-9A-F]+)';/.exec(scripts) || [])[1];
   return (!!st && st[1] === versie && st[2] === formaat) || JSON.stringify({ ontwerp: st && st.slice(1), versie, formaat });
 });
+/* Het palet, de icoontabel en icoon() los uitgevoerd (voor tests die tekeningen controleren, niet hun schrijfwijze). */
+function iconenContext() {
+  const kleur = (/const KLEUR = Object\.freeze\(\{[\s\S]*?\n\}\);/.exec(scripts) || [''])[0], acc = (/const ACCENT = [^;]*;/.exec(scripts) || [''])[0];
+  const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], fn = (/function icoon\(naam, o = \{\}\) \{[\s\S]*?\n\}/.exec(scripts) || [''])[0];
+  const rondje = (/const RONDJE = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0];
+  const c = vm.createContext({});
+  vm.runInContext([kleur, acc, tabel, fn, rondje, 'this.icoon = icoon; this.ACCENT = ACCENT; this.KLEUR = KLEUR; this.RONDJE = typeof RONDJE === "undefined" ? null : RONDJE;'].join('\n'), c);
+  return c;
+}
 /* ---------- CSS (review techniek punt 15) ---------- */
 const CSS_SCHOON = ((/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1] || '').replace(/\/\*[\s\S]*?\*\//g, '');
-controle('CSS: elke klasse wordt ergens gezet (geen dode regels)', () => {
+/* De eigenschappen van een selector (buiten @media), in volgorde samengevoegd: losser dan de tekst vastpinnen. */
+function cssRegel(sel) {
+  const uit = {}; let diep = 0, i = 0; const t = CSS_SCHOON;
+  while (i < t.length) {
+    const j = t.indexOf('{', i), k = t.indexOf('}', i);
+    if (j === -1) break;
+    if (k !== -1 && k < j) { diep = Math.max(0, diep - 1); i = k + 1; continue; }
+    const kop = t.slice(i, j).trim();
+    if (kop.startsWith('@')) { diep++; i = j + 1; continue; }
+    const e = t.indexOf('}', j);
+    if (!diep && kop.split(',').map((x) => x.trim()).includes(sel)) for (const d of t.slice(j + 1, e).split(';')) { const c = d.indexOf(':'); if (c > 0) uit[d.slice(0, c).trim()] = d.slice(c + 1).trim(); }
+    i = e + 1;
+  }
+  return uit;
+}
+controle('regel: CSS: elke klasse wordt ergens gezet (geen dode regels)', () => {
   const klassen = new Set([...CSS_SCHOON.replace(/\{[^{}]*\}/g, '{}').matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
   const woorden = new Set(), voeg = (t) => t.split(/\s+/).forEach((w) => w && woorden.add(w));
   for (const m of html.matchAll(/class="([^"]*)"/g)) voeg(m[1]);
@@ -145,7 +173,7 @@ controle('CSS: elke klasse wordt ergens gezet (geen dode regels)', () => {
   const dood = [...klassen].filter((k) => !woorden.has(k) && !samengesteld.includes(k) && !prefixen.some((p) => k.startsWith(p)));
   return (klassen.size > 150 && !dood.length) || 'nergens gezet: ' + dood.join(' ');
 });
-controle('CSS: geen selector twee keer (zelfde @media); alleen het hoekenblok mag hoeken (border-radius, overflow, --r, --rk) later zetten', () => {
+controle('regel: CSS: geen selector twee keer (zelfde @media); alleen het hoekenblok mag hoeken (border-radius, overflow, --r, --rk) later zetten', () => {
   const regels = []; let ctx = [], i = 0, t = CSS_SCHOON;
   while (i < t.length) {
     const j = t.indexOf('{', i), k = t.indexOf('}', i);
@@ -164,10 +192,8 @@ controle('CSS: geen selector twee keer (zelfde @media); alleen het hoekenblok ma
   }
   return (regels.length > 300 && !fout.length) || 'dubbel: ' + fout.join(' | ');
 });
-controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder); sinds 4 dec zonder grijze vulling', () => {
-  /* de tekening staat in de icoontabel (ICOON) */
-  const ic = (n) => (scripts.match(new RegExp('^  ' + n + ": \\{[^\\n]*? s: '([^\\n]*)' \\},?$", 'm')) || [])[1] || '';
-  const boven = ic('REGEL_BOVEN'), onder = ic('REGEL_ONDER');
+controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder), zonder grijze vulling', () => {
+  const c = iconenContext(), boven = c.icoon('REGEL_BOVEN'), onder = c.icoon('REGEL_ONDER');
   const blok = (t) => t.indexOf('<rect'), streep = (t) => t.indexOf('M4 ');
   return (/<rect[^>]*fill="none"/.test(boven) && /<rect[^>]*fill="none"/.test(onder) && blok(boven) < streep(boven) && streep(onder) < blok(onder) && /y="3"/.test(boven) && /y="13"/.test(onder)) || [boven, onder].join(' | ');
 });
@@ -178,23 +204,23 @@ controle('duurTekst boven het uur', () => gelijk(laad('duurTekst').duurTekst(90 
 controle('duurTekst nooit negatief', () => gelijk(laad('duurTekst').duurTekst(-5 * 60000), '0 min'));
 
 /* ---------- opbouw van de pagina ---------- */
-controle('tabbalk heeft precies Mappen, Lijsten, Archief en Instellingen (Archief derde, 4 dec)', () => {
+controle('regel: tabbalk heeft precies Mappen, Lijsten, Archief en Instellingen (Archief derde, 4 dec)', () => {
   const nav = (html.match(/<nav[\s\S]*?<\/nav>/) || [''])[0];
   const labels = [...nav.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
   return gelijk(labels.join('|'), 'Mappen|Lijsten|Archief|Instellingen');
 });
-controle('nieuwe-versie-melding aanwezig, alleen op de eigen cache (doen-)', () => {
+controle('regel: nieuwe-versie-melding aanwezig, alleen op de eigen cache (doen-)', () => {
   if (!/async function checkAppUpdate\s*\(/.test(scripts)) return 'checkAppUpdate ontbreekt';
   return gelijk((scripts.match(/const CACHE_PREFIX = '([^']+)'/) || [])[1], 'doen-');
 });
-controle('geen externe scripts', () => !/<script[^>]*\bsrc=/i.test(html) || 'er staat een <script src>');
-controle('aanmelding niet in localStorage', () => !/localStorage\.setItem/.test(scripts) || 'localStorage.setItem gevonden');
-controle('versiestempel aanwezig', () => /Versie [0-9A-F]{7}-[0-9A-F]{3}/.test(html));
-controle('verborgen blijft verborgen, ook met een eigen display', () =>
+controle('regel: geen externe scripts', () => !/<script[^>]*\bsrc=/i.test(html) || 'er staat een <script src>');
+controle('regel: aanmelding niet in localStorage', () => !/localStorage\.setItem/.test(scripts) || 'localStorage.setItem gevonden');
+controle('regel: versiestempel aanwezig', () => /Versie [0-9A-F]{7}-[0-9A-F]{3}/.test(html));
+controle('regel: verborgen blijft verborgen, ook met een eigen display', () =>
   /\[hidden\]\{display:none!important\}/.test(html) || 'regel [hidden]{display:none!important} ontbreekt');
-controle('opslag wordt vastgezet (navigator.storage.persist), en getoond bij App', () =>
+controle('regel: opslag wordt vastgezet (navigator.storage.persist), en getoond bij App', () =>
   (/navigator\.storage\.persist\(\)/.test(scripts) && /id="appOpslag"/.test(html)) || 'persist of de regel bij App ontbreekt');
-controle('meldingen verdwijnen niet vanzelf, behalve via meldingTijdelijk (één timer; Ongedaan maken, ook na terugzetten, en de lokale backup)', () => {
+controle('regel: meldingen verdwijnen niet vanzelf, behalve via meldingTijdelijk (één timer; Ongedaan maken, ook na terugzetten, en de lokale backup)', () => {
   /* Elke setTimeout(…) met zijn volledige argumenten (haakjes geteld), in welke schrijfwijze ook. */
   const timers = [];
   for (let i = scripts.indexOf('setTimeout('); i !== -1; i = scripts.indexOf('setTimeout(', i + 1)) {
@@ -209,7 +235,7 @@ controle('meldingen verdwijnen niet vanzelf, behalve via meldingTijdelijk (één
   return (!!f && timers[0].i >= f.index && timers[0].i < f.index + f[0].length && wie === 4) || 'de timer staat niet in meldingTijdelijk, of die wordt niet precies 4 keer gebruikt (' + wie + ')';
 });
 
-controle('4 dec: alle meldingsnamen in één tabel M (geen dubbele waarden), nergens anders een losse \'m-…\'', () => {
+controle('regel: alle meldingsnamen in één tabel M (geen dubbele waarden), nergens anders een losse \'m-…\'', () => {
   const m = /const M = Object\.freeze\(\{\n([\s\S]*?)\n\}\);/.exec(scripts);
   if (!m) return 'geen tabel M';
   const paren = m[1].split(',\n').map((r) => /^\s*([A-Za-z]+): '(m-[a-z0-9-]*)'$/.exec(r));
@@ -219,13 +245,13 @@ controle('4 dec: alle meldingsnamen in één tabel M (geen dubbele waarden), ner
   const los = buiten.match(/['"`]m-[a-z0-9-]*['"`]/g) || [];
   return (paren.length >= 30 && !dubbel.length && !los.length) || ('dubbel: ' + dubbel.join() + '; los: ' + los.join());
 });
-controle('geen dubbele namen bovenin het script (29 nov: een tweede function met dezelfde naam vervangt stil de eerste, ook in de kern)', () => {
+controle('regel: geen dubbele namen bovenin het script (29 nov: een tweede function met dezelfde naam vervangt stil de eerste, ook in de kern)', () => {
   const namen = [...scripts.matchAll(/^(?:async )?function ([A-Za-z0-9_$]+)|^(?:const|let|var) ([A-Za-z0-9_$]+)/gm)].map((m) => m[1] || m[2]);
   const dubbel = namen.filter((n, i) => namen.indexOf(n) !== i);
   return !dubbel.length || 'dubbel: ' + Array.from(new Set(dubbel)).join(', ');
 });
 
-controle('sync: elk veld dat de code gebruikt staat in de declaratie, en elk gedeclareerd veld wordt gelezen (review 4 dec)', () => {
+controle('regel: sync: elk veld dat de code gebruikt staat in de declaratie, en elk gedeclareerd veld wordt gelezen (review 4 dec)', () => {
   const m = /^const sync = \{([\s\S]*?)\n\};/m.exec(scripts);
   if (!m) return 'declaratie van sync niet gevonden (const sync = { … }; over meerdere regels)';
   const decl = new Set([...m[1].replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([A-Za-z]+):/g)].map((x) => x[1]));
@@ -1284,31 +1310,31 @@ controle('mapbestand: de bewaartijden van doen.json gelden (centraal); geen leeg
 
 /* ---------- pagina ---------- */
 controle('tabbalk staat altijd in beeld: body vast aan de schermranden, geen 100dvh; scherm krimpt met het toetsenbord', () =>
-  (/body\{[^}]*position:fixed;inset:0\}/.test(html) && !/body\{[^}]*100dvh/.test(html) && /interactive-widget=resizes-content/.test(html)) || 'opbouw klopt niet');
+  (cssRegel('body').position === 'fixed' && cssRegel('body').inset === '0' && !/100dvh/.test(cssRegel('body').height || '') && /interactive-widget=resizes-content/.test(html)) || JSON.stringify(cssRegel('body')));
 controle('nieuwe versie: oranje melding bovenaan met gevulde knop Herladen (zoals events)', () =>
   (/melding\(M\.versie, 'Nieuwe versie beschikbaar\.', \[\{ tekst: 'Herladen', klasse: 'warn'/.test(scripts) && /\$\('meldingen'\)\.prepend\(\$\(M\.versie\)\)/.test(scripts) &&
-   /\.melding \.knop\.warn\{background:var\(--geel\)/.test(html) && !/update-bar/.test(html)) || 'niet zoals events');
-controle('veiligheid: CSP — alleen eigen bestanden en Microsoft, alleen het eigen script (hash, 6.1), geen formulieren of base', () => {
+   cssRegel('.melding .knop.warn').background === 'var(--geel)' && !/update-bar/.test(html)) || 'niet zoals events');
+controle('regel: veiligheid: CSP — alleen eigen bestanden en Microsoft, alleen het eigen script (hash, 6.1), geen formulieren of base', () => {
   const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html);
   if (!m) return 'CSP ontbreekt';
   const c = m[1];
   /* 6.1: geen 'unsafe-inline' voor scripts, maar de hash van het eigen script, en die klopt. */
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((x) => "'sha256-" + require('crypto').createHash('sha256').update(x[1], 'utf8').digest('base64') + "'");
-  /* In de mutatieloop (APP gezet) verandert het script en dus de hash: dan alleen nagaan dat er een hash staat. */
-  const scriptRegel = process.env.APP ? (/script-src 'self' 'sha256-[A-Za-z0-9+/]{43}=';/.exec(c) || ['ontbreekt'])[0] : "script-src 'self' " + scripts.join(' ') + ';';
+  /* In de mutatieloop (MUTATIE=1, gezet door mutaties.py) verandert het script en dus de hash: dan alleen nagaan dat er een hash staat. */
+  const scriptRegel = process.env.MUTATIE ? (/script-src 'self' 'sha256-[A-Za-z0-9+/]{43}=';/.exec(c) || ['ontbreekt'])[0] : "script-src 'self' " + scripts.join(' ') + ';';
   const regels = ["default-src 'none'", scriptRegel, "base-uri 'none'", "form-action 'none'", 'connect-src \'self\' https://login.microsoftonline.com https://graph.microsoft.com'];
   const mist = regels.filter((r) => c.indexOf(r) === -1);
   const vreemd = (/connect-src([^;]*)/.exec(c)[1].match(/https:\/\/[^\s;]+/g) || []).filter((h) => !/(microsoftonline\.com|graph\.microsoft\.com|1drv\.com|microsoftpersonalcontent\.com|sharepoint\.com|livefilestore\.com)$/.test(h));
   return (!mist.length && !vreemd.length) || JSON.stringify({ mist, vreemd });
 });
-controle('veiligheid: geen verwijzer meesturen', () => /<meta name="referrer" content="no-referrer">/.test(html) || 'referrer-regel ontbreekt');
-controle('veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen en getallen)', () => {
+controle('regel: veiligheid: geen verwijzer meesturen', () => /<meta name="referrer" content="no-referrer">/.test(html) || 'referrer-regel ontbreekt');
+controle('regel: veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen en getallen)', () => {
   const verdacht = (scripts.match(/innerHTML\s*[+]?=\s*[^;]+;/g) || []).filter((r) => /\.naam|\.tekst|\.notitie|\.link|titel\b|opt\.(titel|naam)|naam\s*\+|\+\s*naam/.test(r));
   return !verdacht.length || verdacht.join(' | ');
 });
 controle('meldingen: systeemknoppen over de breedte en omrand (zoals Afmelden), niet gevuld', () =>
-  (/\.melding \.knoppen \.knop\{flex:1 1 0/.test(html) && /\.melding \.knop\{background:var\(--wit\);color:var\(--accent\);border:2px solid var\(--accent\)[;}]/.test(html)) || 'stijl ontbreekt');
-controle('kleuren op één plek (review techniek punt 6): het palet in :root, het script spiegelt het in KLEUR, verder nergens een kleurcode', () => {
+  ((cssRegel('.melding .knoppen .knop').flex || '').startsWith('1 1 0') && cssRegel('.melding .knop').background === 'var(--wit)' && cssRegel('.melding .knop').color === 'var(--accent)' && cssRegel('.melding .knop').border === '2px solid var(--accent)') || JSON.stringify(cssRegel('.melding .knop')));
+controle('regel: kleuren op één plek (review techniek punt 6): het palet in :root, het script spiegelt het in KLEUR, verder nergens een kleurcode', () => {
   const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || ['', ''])[1];
   const rootTekst = [...css.matchAll(/:root\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
   const palet = {}; for (const m of rootTekst.matchAll(/--([\w-]+):\s*([^;}]+)/g)) palet[m[1]] = m[2].trim();
@@ -1336,23 +1362,21 @@ controle('kleuren op één plek (review techniek punt 6): het palet in :root, he
   [...tabel.matchAll(/\{(\w+)\}/g)].filter((m) => !(m[1] in kleur)).forEach((m) => fout.push('icoon {' + m[1] + '}'));
   return (Object.keys(kleur).length >= 20 && hex.length >= 40 && !fout.length) || JSON.stringify(fout.slice(0, 8));
 });
-controle('rondjes: één definitie (leeg en vol; 30 nov: de rest van thuis weg), gevuld even groot als de buitenkant van open (13,5 = 12,4 + 2,2/2)', () => {
-  const r = (scripts.match(/const RONDJE = \{[\s\S]*?\n\};/) || [''])[0];
-  if (!r) return 'RONDJE ontbreekt';
-  /* kleur als hex of als de accentconstante (' + ACCENT + ') */
-  const KL = "(?:#[0-9A-F]+|' \\+ ACCENT \\+ ')";
-  const gevuld = [...r.matchAll(new RegExp('r="([\\d.]+)" fill="' + KL, 'g'))].map((m) => +m[1]);
-  const open = [...r.matchAll(new RegExp('r="([\\d.]+)" fill="none" stroke="' + KL + '" stroke-width="([\\d.]+)"', 'g'))].map((m) => +m[1] + m[2] / 2);
-  return (gevuld.length >= 1 && open.length >= 1 && gevuld.concat(open).every((x) => Math.abs(x - 13.5) < 0.01)) || JSON.stringify({ gevuld, open });
+controle('rondjes: één definitie (leeg en vol), gevuld even groot als de buitenkant van open (13,5 = 12,4 + 2,2/2)', () => {
+  const c = iconenContext(), r = c.RONDJE;
+  if (!r || !r.leeg || !r.vol) return 'RONDJE ontbreekt';
+  const cirkels = (t) => [...t.matchAll(/<circle[^>]*>/g)].map((m) => ({ r: +(/ r="([\d.]+)"/.exec(m[0]) || [])[1], vol: !/fill="none"/.test(m[0]), w: +((/stroke-width="([\d.]+)"/.exec(m[0]) || [0, 0])[1]) }));
+  const buiten = [...cirkels(r.leeg), ...cirkels(r.vol)].map((x) => (x.vol ? x.r : x.r + x.w / 2));
+  return (buiten.length >= 2 && buiten.every((x) => Math.abs(x - 13.5) < 0.01) && (s => s.split('const RONDJE = {').length === 2)(scripts)) || JSON.stringify({ leeg: cirkels(r.leeg), vol: cirkels(r.vol) });
 });
-controle('rondjes: krimpen nooit (flex-shrink:0)', () => /\.rondsvg\{flex-shrink:0\}/.test(html) || 'regel ontbreekt');
-controle('tabbalk: alleen weg als het toetsenbord echt open is (niet op focus alleen)', () =>
+controle('rondjes: krimpen nooit (flex-shrink:0)', () => cssRegel('.rondsvg')['flex-shrink'] === '0' || JSON.stringify(cssRegel('.rondsvg')));
+controle('regel: tabbalk: alleen weg als het toetsenbord echt open is (niet op focus alleen)', () =>
   /visualViewport/.test(scripts) && !/addEventListener\('focus', \(\) => document\.body\.classList\.add\('typen'\)\)/.test(scripts) || 'tabbalk verdwijnt al bij focus');
 
 /* De mutaties grijpen nog aan (3 dec): de snelle controle hoort bij de gewone run, niet pas bij de lange mutatieloop.
-   Niet tijdens een mutatierun (APP gezet): daar ontbreekt de gemuteerde tekst juist, en dan zou deze controle een
-   mutatie vangen die de tests zelf missen. */
-if (!process.env.APP) controle('mutaties grijpen nog aan (elk precies één keer in doen.html)', () => {
+   Alleen voor de eigen doen.html van de repo: de ankers horen bij die versie (niet bij een oudere via APP, en niet bij een
+   gemuteerde, waar de gemuteerde tekst juist ontbreekt en deze controle een mutatie zou vangen die de tests zelf missen). */
+if (EIGEN_APP && !process.env.MUTATIE) controle('mutaties grijpen nog aan (elk precies één keer in doen.html)', () => {
   const r = require('child_process').spawnSync('python3', [path.join(__dirname, 'mutaties-controle.py')], { encoding: 'utf8' });
   return r.status === 0 || (r.stdout || r.stderr || 'python3 ontbreekt').trim().split('\n').filter((l) => !/: \d+ mutaties$/.test(l)).join('; ');
 });

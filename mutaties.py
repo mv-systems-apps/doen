@@ -188,6 +188,11 @@ MUTATIES = [
   ('sleutels: wegHids niet in de reset', "'klad', 'botsingen', 'wegHids'].concat(Object.keys(KEUZES));", "'klad', 'botsingen'].concat(Object.keys(KEUZES));"),
   ('css: dode regel terug', '  .actierij .notitie .ntekst,.keuzerij', '  .item .notitie .ntekst,.actierij .notitie .ntekst,.keuzerij'),
   ('css: selector weer dubbel', '  .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}', '  .kopbalk .volgorde{position:relative;left:-2px}.kopbalk .volgorde{margin-right:-8px}'),
+  ('opmaak: meldingknop gevuld', ".melding .knop{background:var(--wit);color:var(--accent);", ".melding .knop{background:var(--accent);color:var(--accent);"),
+  ('opmaak: body niet vast', "display:flex;flex-direction:column;overflow:hidden;position:fixed;inset:0}", "display:flex;flex-direction:column;overflow:hidden;position:relative;inset:0}"),
+  ('opmaak: rondje krimpt', 'd var(--lijn);background:var(--achter)}\n  .rondsvg{flex-shrink:0}', 'd var(--lijn);background:var(--achter)}\n  .rondsvg{flex-shrink:1}'),
+  ('rondje: vol te klein', '<circle cx="14" cy="14" r="13.5" fill="\' + ACCENT', '<circle cx="14" cy="14" r="12.4" fill="\' + ACCENT'),
+  ('notitie-icoon: blokje onderaan bij bovenaan', "  REGEL_BOVEN: { m: 22, w: '2', s:", "  REGEL_BOVEN_OUD: { m: 22, w: '2', s:"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
@@ -197,7 +202,7 @@ for naam, van, naar in MUTATIES:
     if t.count(van) != 1:  # precies één keer: anders verandert de mutatie misschien een andere plek (3 dec)
         print(f'{naam}: grijpt niet aan (tekst {t.count(van)} keer gevonden)'); slecht += 1; continue
     open(os.path.join(map_, 'doen.html'), 'w', encoding='utf-8').write(t.replace(van, naar, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-tests.cjs')], env=dict(os.environ, APP=os.path.join(map_, 'doen.html')), capture_output=True, text=True)
+    r = subprocess.run(['node', os.path.join(hier, 'doen-tests.cjs')], env=dict(os.environ, APP=os.path.join(map_, 'doen.html'), MUTATIE='1'), capture_output=True, text=True)
     rood = [l.split(' — ')[0][6:] for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     print(f"{naam}: {len(rood)} rood" + (' — ' + '; '.join(rood[:2]) if rood else ''))
     if not rood: slecht += 1
