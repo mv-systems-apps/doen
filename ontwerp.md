@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (5-12-2026): in gebruik, versie 1352952-0A9, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (5-12-2026): in gebruik, versie 1352952-0AA, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -154,7 +154,7 @@ Titelbalk: app-icoon, de mapnaam (een tik: Lijsten ↔ Mappen; past hij niet, da
   lang indrukken: Per lijst ↔ Eén lijst.
 - Blokken (`doenBlokken`), elk inklapbaar met aantal: **Vastgezet**, **Nieuw** (alleen bij Alles, nieuwste eerst),
   **Lijst?**, de lijsten (favorieten, dan op naam, Overig laatst en dicht), **Gedaan** (nieuwste eerst, archiefknop
-  "Gedaan naar Archief", volgt het filter). In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
+  "Gedaan naar Archief", volgt het filter; staat Archief op Uit, dan eerst de vraag "n acties verwijderen?"). In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
   bovenaan, onbelangrijk onderaan in een blok. Te laat: rode datum. Notities alleen bij Alles en Ooit.
 - Sorteermenu (titelbalk): Per lijst / Eén lijst, Op datum / A–Z, Acties / Notities (vinkjes; per apparaat).
 - Eén lijst en zoeken: één blok zonder koppen, vastgezet eerst, de lijst achter de datum.
@@ -204,6 +204,8 @@ Titelbalk: app-icoon, de mapnaam (een tik: Lijsten ↔ Mappen; past hij niet, da
   minstens 4,5). De kleur zit in de titelbalk en de mapregel; knoppen en filters houden hun eigen kleur.
 - Knoppen en filters zonder vlak (behalve gekozen, +, tekstknoppen, schakelaars); velden met rand; vergrootglas op
   licht grijs. Geen tekstselectie in knoppen en koppen. Focusranden alleen met het toetsenbord.
+- Knoppen in de koppen: icoon 32 px, tikvlak 44 px (steekt iets boven en onder uit); het archiefdoosje bij Gedaan op
+  afstand van het klappijltje en het aantal.
 
 ## 6. Veiligheid, backups en terugzetten
 

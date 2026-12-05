@@ -479,6 +479,17 @@ async def main():
           const a = $('allesKlappen'); const ca = a ? getComputedStyle(a).backgroundColor : c.backgroundColor;
           return Math.round(r.width) + 'x' + Math.round(r.height) + '|' + (c.backgroundColor === ca) + '|' + k.querySelector('svg').getAttribute('stroke'); }''')
         check('Gedaan naar Archief: 32x32 knop als de inklapknop (koppen altijd compact, 2 dec; zonder vlak 3 dec), archiefknop leisteen', r == '32x32|true|#334E68', r)
+        # Tikvlak 44 px (review 5 dec, punt 9): het icoon blijft 32 px, het vlak eromheen telt; archiefdoosje en klappijltje raken elkaar niet,
+        # het aantal valt buiten het doosje.
+        r = await pg.evaluate('''() => { const k = $('gedaanNaarArchief'), kop = k.closest('.kopbalk'), p = kop.querySelector('.klappijl'), tal = kop.querySelector('.tal');
+          kop.scrollIntoView({ block: 'center' });
+          const kr = k.getBoundingClientRect(), pr = p.getBoundingClientRect(), cy = kr.top + kr.height / 2;
+          const wie = (x, y) => { const e = document.elementFromPoint(x, y); return e === k || k.contains(e) ? 'a' : (e === p || p.contains(e)) ? 'p' : 'x'; };
+          const links = wie(kr.left - 5, cy), rechts = wie(kr.right + 5, cy), boven = wie(kr.left + 16, kr.top - 5), onder = wie(kr.left + 16, kr.bottom + 5);
+          const tussen = [...Array(Math.round(pr.left + 30 - kr.left))].map((_, i) => wie(kr.left + i, cy)).join('').replace(/(.)\\1+/g, '$1');
+          const tr = tal ? tal.getBoundingClientRect() : null;
+          return [links, rechts, boven, onder, tussen, tr ? wie(tr.left + tr.width / 2, cy) : '-'].join('|'); }''')
+        check('koppen: tikvlak van Gedaan naar Archief 44 px (6 px rondom), los van het klappijltje en niet over het aantal', r == 'a|a|a|a|axp|x' or r == 'a|a|a|a|ap|x', r)
         # Koppen (30 nov, zoals thuis 1352909-00C): pijl tot icoon hooguit 8 px; een lange naam houdt de kop 60 px hoog;
         # open via icoon en naam, ook na opnieuw tekenen.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));

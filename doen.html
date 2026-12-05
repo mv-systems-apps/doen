@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Eo7TwxqsXaOkmWFWDjjxyMviRJsQ/JXTffkBvgk9csA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oQrlU1nD+dhDOcsMAaNAOkJWOzZF9nRs/yKp8OjQFE0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -349,6 +349,13 @@
   :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.klappijl,.volgorde){height:32px}
   :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.volgorde){width:32px}
   :is(#midden,#deel) .kopbalk .lijstnaam{min-height:32px}
+  /* Tikvlak 44 px voor de knoppen in de koppen; icoon en kop blijven gelijk (het vlak steekt iets boven en onder uit).
+     Het archiefdoosje bij Gedaan iets verder van het pijltje en van het aantal, zodat de vlakken elkaar niet raken. */
+  :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.volgorde,.klappijl,.lijstkies){position:relative}
+  :is(#midden,#deel) .kopbalk :is(.alleskl,.kopicoon,.volgorde)::after{content:'';position:absolute;inset:-6px;z-index:1}
+  :is(#midden,#deel) .kopbalk .klappijl::after{content:'';position:absolute;inset:-6px -8px;z-index:1}
+  :is(#midden,#deel) .kopbalk .lijstkies::after{content:'';position:absolute;inset:-2px 0;z-index:1}
+  :is(#midden,#deel) .kopbalk #gedaanNaarArchief{margin-right:12px;margin-left:6px}
   /* Kopbalk boven een lijst: lichtgrijsblauw, titel in het accent, rechts het aantal (en
      eventueel een pijltje om in te klappen). Elke lijst in de app ziet er zo uit. */
   /* Per telefoon (niet in doen.json): een klein grijs telefoontje, rechts in de kop of achter het label. */
@@ -810,7 +817,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0A9</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0AA</div>
   </section>
 </main>
 
@@ -7143,8 +7150,19 @@ function lijstVerwijderen(id, b) {
 /* Gedaan leegmaken (de mand): alles wat nu in Gedaan staat weg; Archief houdt van elke afgevinkte actie een regel. */
 /* Archiveren: wat onder Gedaan staat (in het filter) naar Archief, met datum, herhaling, notitie en lijst;
    Archief uit: alleen weg. Ongedaan maken zet de acties terug en haalt hun regels uit Archief. */
-function gedaanNaarArchief(lijst) {
+/* "2 acties", "1 notitie", "3 items" (gemengd). */
+function gedaanTel(lijst) {
+  const alleenNot = lijst.every((a) => a.soort === 'notitie'), alleenAct = lijst.every((a) => a.soort !== 'notitie');
+  return telTekst(lijst.length, alleenNot ? 'notitie' : alleenAct ? 'actie' : 'item', alleenNot ? 'notities' : alleenAct ? 'acties' : 'items');
+}
+function gedaanNaarArchief(lijst, gevraagd) {
   if (!lijst.length) return;
+  /* Archief uit: dan is het verwijderen; eerst de vraag (de knop in de kop; vegen van één regel heeft Ongedaan maken). */
+  if (gevraagd === false && !(archiefBewaren(model) > 0)) {
+    bevestigPaneel({ titel: gedaanTel(lijst) + ' verwijderen?',
+      tekst: 'Archief staat uit.', ja: 'Verwijderen', opJa: () => gedaanNaarArchief(lijst, true) });
+    return;
+  }
   const hs = [], terug = [];
   for (const a of lijst) {
     const r = itemVan(a), m = modelVan(a.b || '');
@@ -7155,8 +7173,7 @@ function gedaanNaarArchief(lijst) {
     terug.push({ actie: 'terug', soort: 'item', b: a.b, id: a.id, record: recordNaarJson('item', r) });
   }
   handelen(hs);
-  const alleenNot = lijst.every((a) => a.soort === 'notitie'), alleenAct = lijst.every((a) => a.soort !== 'notitie');
-  ongedaanMelding([telTekst(lijst.length, alleenNot ? 'notitie' : alleenAct ? 'actie' : 'item', alleenNot ? 'notities' : alleenAct ? 'acties' : 'items') + (archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')], terug);
+  ongedaanMelding([gedaanTel(lijst) + (archiefBewaren(model) > 0 ? ' naar Archief.' : ' verwijderd.')], terug);
 }
 /* Zoeken in alle mappen: "/" vooraan. Bij de eerste "/" haalt de ronde ontbrekende en
    gewijzigde mapbestanden op (eTag); offline wat er is, met grijs hoeveel mappen niet doorzocht zijn. Volgorde: de
@@ -7461,7 +7478,7 @@ function tekenDoen() {
   if (gedaan.length) {
     const leeg = document.createElement('button'); leeg.type = 'button'; leeg.className = 'icoonknop klein kopicoon'; leeg.id = 'gedaanNaarArchief';
     leeg.setAttribute('aria-label', 'Gedaan naar Archief'); leeg.innerHTML = ARCHIEF_IC; // archiveren
-    leeg.addEventListener('click', () => gedaanNaarArchief(gedaan));
+    leeg.addEventListener('click', () => gedaanNaarArchief(gedaan, false));
     let knop = leeg;
     if (eerste && alles) { knop = document.createElement('span'); knop.className = 'kopknoppen'; knop.append(alles, leeg); }
     doenBlok(doel, 'gedaan', 'Gedaan', gedaan.map((a) => [a, 'af']), vandaag, { knop }).id = 'gedaan';

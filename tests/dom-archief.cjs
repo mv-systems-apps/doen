@@ -236,6 +236,32 @@ module.exports = async () => {
     controle('weer aan: 500', veld() === '500' && w.eval('archiefBewaren(model)') === 500, veld());
     w.close();
   }
+  /* 5zBW. Gedaan naar Archief met Archief op Uit (review 5 dec, punt 9): dan is het verwijderen, dus eerst de vraag. */
+  if (deel('5zBW Gedaan naar Archief bij Archief Uit: eerst de vraag (5 dec)')) {
+    const k0 = new Date().toISOString().slice(0, 16);
+    const od = onedrive('actie;Band plakken;klaar=' + k0 + '\nactie;Lamp vervangen;klaar=' + k0 + '\nactie;Open ding\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    d.getElementById('gedaanNaarArchief').click(); await slaap(40);
+    controle('Archief aan: geen vraag, meteen naar Archief', !d.getElementById('keuze') && w.__doen.hm().archief.size === 2, w.__doen.hm().archief.size);
+    const od2 = onedrive('actie;Band plakken;klaar=' + k0 + '\nactie;Lamp vervangen;klaar=' + k0 + '\nactie;Open ding\n');
+    w.close();
+    const w2 = await start(od2); await rust(800); const d2 = w2.document;
+    w2.__doen.handelen([{ actie: 'instelling', naam: 'archief', veld: 'bewaren', oud: '', nieuw: '0' }]); await rust(1500);
+    d2.getElementById('tab-doen').click(); await slaap(30);
+    const gedaan = () => w2.__doen.acties.filter((a) => !a.open).length;
+    controle('Archief uit (voorwaarde)', w2.eval('archiefBewaren(model)') === 0 && gedaan() === 2, w2.eval('archiefBewaren(model)'));
+    d2.getElementById('gedaanNaarArchief').click(); await slaap(40);
+    let k = d2.getElementById('keuze');
+    controle('Archief uit: eerst "2 acties verwijderen?" met "Archief staat uit.", Annuleren en Verwijderen; nog niets weg',
+      !!k && /2 acties verwijderen\?/.test(k.textContent) && /Archief staat uit\./.test(k.textContent) && [...k.querySelectorAll('.knop')].map((b) => b.textContent).join('|') === 'Annuleren|Verwijderen' && gedaan() === 2, k && k.textContent);
+    [...k.querySelectorAll('.knop')][0].click(); await slaap(40);
+    controle('Annuleren: niets weg', !d2.getElementById('keuze') && gedaan() === 2);
+    d2.getElementById('gedaanNaarArchief').click(); await slaap(40); k = d2.getElementById('keuze');
+    [...k.querySelectorAll('.knop')][1].click(); await slaap(60);
+    controle('Verwijderen: weg (met Ongedaan maken)', gedaan() === 0 && /verwijderd/.test(d2.getElementById('meldingen').textContent), d2.getElementById('meldingen').textContent);
+    w2.close();
+  }
   if (deel('5zAX Archief: datumregel en notitie op één regel (2 dec)')) {
     const v0 = new Date(); const vandaagT = v0.getFullYear() + '-' + String(v0.getMonth() + 1).padStart(2, '0') + '-' + String(v0.getDate()).padStart(2, '0');
     const od = onedrive('actie;Kast;datum=' + vandaagT + ';notitie=Eerste regel #zolder https://voorbeeld.nl/x;klaar=' + new Date().toISOString().slice(0, 16) + '\nactie;Los;klaar=' + new Date().toISOString().slice(0, 16) + '\n');
