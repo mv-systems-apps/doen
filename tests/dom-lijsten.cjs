@@ -315,7 +315,7 @@ module.exports = async () => {
     const wanneer = () => { const r = [...dW.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === 'Ramen lappen'); return r && r.querySelector('.wanneer') ? r.querySelector('.wanneer').textContent : ''; };
     controle('in de lijst: "nu 30 nov – 6 dec" zonder haakjes (2 dec) met het icoon van Week', /^nu \d/.test(wanneer()) && !/[()]/.test(wanneer()) && !!dW.querySelector('#doenLijst .actierij .wicoon'), wanneer());
     wW.eval("Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return this.classList.contains('pas') ? 80 : 0; } }); Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get() { return this.classList.contains('pas') ? 200 : 0; } })");
-    wW.__doen.handelen([{ actie: 'zet', soort: 'item', id: wW.__doen.acties.find((a) => a.naam === 'Ramen lappen').id, veld: 'datum', oud: nu, nieuw: wW.eval("verschuif('" + nu + "', 3, 'week')") }]); await stil(60);
+    wW.__doen.handelen([{ actie: 'zet', soort: 'item', id: wW.__doen.acties.find((a) => a.naam === 'Ramen lappen').id, veld: 'datum', oud: nu, nieuw: wW.__doen.verschuif(nu, 3, 'week') }]); await stil(60);
     controle('past niet (gemeten): "wkN" (1 dec: zonder spatie)', /^wk\d+$/.test(wanneer()), wanneer());
     controle('datumveld, weektreden (1 dec): voluit, dan w en 27, dan zonder jaar, dan (over twee maanden) alleen de dagen, dan het woord',
       wW.eval("weekTreden('2027-W35', '2026-12-04').join('|')") === "wk35 30 aug–5 sep '27|w35 30 aug–5 sep 27|w35 30 aug–5 sep|30 aug–5 sep|wk35|w35"

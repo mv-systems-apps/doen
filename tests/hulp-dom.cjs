@@ -10,7 +10,7 @@ const html = fs.readFileSync(APP, 'utf8');
 /* Een nieuwe map kiezen na + (29 nov: + blijft in Mappen): tik op het mapicoon van de regel met die naam. */
 /* De sorteerknop opent een menu (2 dec): kies daarin 'lijst', 'plat', 'datum' of 'az'. */
 async function sorteerKies(w, d, wat) { d.getElementById('sorteren').click(); await new Promise((r) => setTimeout(r, 20)); d.querySelector('#sorteerMenu [data-wat="' + wat + '"]').click(); await new Promise((r) => setTimeout(r, 30)); }
-async function kiesMapNaam(w, d, naam) { const id = w.eval('mapLijst()').find((c) => c.naam === naam).id; d.querySelector('#mapLijst .maprij[data-id="' + id + '"] .mapknop').click(); await new Promise((r) => setTimeout(r, 300)); }
+async function kiesMapNaam(w, d, naam) { const id = w.__doen.mapLijst().find((c) => c.naam === naam).id; d.querySelector('#mapLijst .maprij[data-id="' + id + '"] .mapknop').click(); await new Promise((r) => setTimeout(r, 300)); }
 const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 /* Wachten tot het scherm klaar is, in plaats van een vaste korte tijd: minstens min ms (zoals vroeger slaap), daarna tot
    geen venster nog een korte timer of animatieframe heeft staan (drie keer achter elkaar), hooguit max ms. Onder
@@ -49,10 +49,10 @@ async function rust(max) {
   const eind = Date.now() + max;
   await slaap(20);
   while (Date.now() < eind) {
-    if (vensters.every((w) => { try { return !w.__gepland && !w.__loopt && !w.eval('sync.bezig'); } catch (e) { return true; } })) return;
+    if (vensters.every((w) => { try { const h = w.__doen; return !h.rondeGepland && !h.rondeLoopt && !h.sync.bezig; } catch (e) { return true; } })) return;
     await slaap(20);
   }
-  if (process.env.RUSTLOG) console.log('rust: max', max, vensters.map((w) => { try { return (w.__gepland ? 'G' : '-') + (w.eval('sync.bezig') ? 'B' : '-'); } catch (e) { return 'x'; } }).join(' '));
+  if (process.env.RUSTLOG) console.log('rust: max', max, vensters.map((w) => { try { return (w.__doen.rondeGepland ? 'G' : '-') + (w.__doen.sync.bezig ? 'B' : '-'); } catch (e) { return 'x'; } }).join(' '));
 }
 
 let goed = 0, fout = 0;
@@ -205,10 +205,7 @@ async function start(od, vooraf, gedeeld, adres) {
     }
   });
   const w = dom.window;
-  /* Bijhouden of er een ronde gepland staat (planSync) die nog niet begon (voor rust()). */
-  /* __gepland: een ronde staat gepland; __loopt: synchroniseerNu loopt (van begin tot eind,
-     dus ook de leesacties vóór sync.bezig). Samen dekken ze het hele traject. */
-  w.eval("window.__gepland = false; window.__loopt = 0; { const plan = planSync, nu = synchroniseerNu; planSync = function () { window.__gepland = true; return plan.apply(this, arguments); }; synchroniseerNu = async function () { window.__gepland = false; window.__loopt++; try { return await nu.apply(this, arguments); } finally { window.__loopt--; } }; }");
+  /* Of er een ronde gepland staat of loopt (rust()): de app houdt dat zelf bij (testhaak rondeGepland, rondeLoopt). */
   /* Een gesloten venster telt niet meer mee voor stil(). */
   { const sluit = w.close.bind(w); w.close = () => { w.__kortOpen = () => 0; sluit(); }; }
   vensters.push(w);

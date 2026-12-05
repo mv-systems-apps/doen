@@ -29,7 +29,7 @@ module.exports = async () => {
     controle('zoeken met /: in de map Club de open treffer en onderaan "In Archief 2"', !!sec && sec.querySelectorAll('.zoekrij').length === 1 && !!za && za.querySelector('.label').textContent === 'In Archief' && za.querySelector('.waarde').textContent === '2', sec ? sec.textContent : 'geen sectie');
     za.querySelector('button').click(); await stil(60);
     controle('tik: Archief van Club open, op Alles, met de zoektekst; beide regels zichtbaar', w.__doen.gekozen === club && w.eval('logStand.open') === 'archief' && w.eval('logStand.filter') === 'alles' && d.getElementById('logZoek').value === 'kas' && d.querySelectorAll('#archiefScherm .logrij').length === 2);
-    w.eval('logSluiten()'); v.value = '/kaskraam'; v.dispatchEvent(new w.Event('input')); await rust(400);
+    w.__doen.logSluiten(); v.value = '/kaskraam'; v.dispatchEvent(new w.Event('input')); await rust(400);
     controle('alleen in Archief gevonden: de map met alleen de archiefregel, geen "Niets gevonden"', !!d.querySelector('#doenLijst [data-blok="zoek:' + club + '"] .zoekarchief') && !/Niets gevonden/.test(d.getElementById('doenLijst').textContent));
     w.close();
   }
@@ -128,7 +128,7 @@ module.exports = async () => {
     d.getElementById('logZoek').value = 'o'; d.getElementById('logZoek').dispatchEvent(new w.Event('input')); await stil(30);
     controle('tijdens zoeken alles open', !/:0/.test(dagen()), dagen());
     d.getElementById('logZoek').value = ''; d.getElementById('logZoek').dispatchEvent(new w.Event('input')); await stil(30);
-    w.eval('logSluiten()'); w.__doen.logOpenen('archief'); await stil(50);
+    w.__doen.logSluiten(); w.__doen.logOpenen('archief'); await stil(50);
     controle('opnieuw openen: weer alleen vandaag open', dagen() === voor, dagen());
     w.eval("logSluiten(); handelen(metDoel([{ actie: 'weg', soort: 'archief', id: [...huidigModel().archief.entries()].find(([, g]) => g.tijd.slice(0, 10) === datumTekst(new Date()))[0] }], gekozen))"); await rust(500);
     w.__doen.logOpenen('archief'); await stil(50);
