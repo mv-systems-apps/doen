@@ -117,7 +117,7 @@ module.exports = async () => {
     const wU = await start(odU, { doenStandaard: 'later', logboek: ['2026-11-23 10:00 · test'] });
     await rust(800);
     wU.eval('sync.bezig = true; afmelden()'); await stil(50);
-    controle('afmelden tijdens een sync: eerst even geduld, niets gewist (L2 ronde 4)', /Even geduld/.test((wU.document.getElementById('m-afmelden') || {}).textContent || '') && !!(await wU.eval("kvLees('auth')")));
+    controle('afmelden tijdens een sync: eerst even geduld, niets gewist (L2 ronde 4)', /Even geduld/.test((wU.document.getElementById('m-afmelden') || {}).textContent || '') && !!(await wU.__doen.kvLees('auth')));
     wU.eval('sync.bezig = false; afmelden()'); await slaap(300);
     const over = await wU.eval("(async () => { const uit = []; for (const k of ALLE_SLEUTELS) if (await kvLees(k) !== null) uit.push(k); return uit.join(); })()");
     controle('afmelden: alle sleutels weg, ook de keuzes en het logboek (L12)', over === '' && wU.__doen.doen.standaard === 'alles', over);
@@ -131,7 +131,7 @@ module.exports = async () => {
     const wP = await start(odP); await rust(800); const dP = wP.document;
     const aid = wP.__doen.acties.find((a) => a.naam === 'Filter').id;
     dP.getElementById('tab-doen').click(); await stil(50);
-    wP.eval("actieOpenen('" + aid + "')");
+    wP.__doen.actieOpenen(aid);
     const nt = dP.getElementById('actieNotitie');
     { const e = new wP.KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }); nt.dispatchEvent(e);
       controle('actie-editor: Enter in Notitie = nieuwe regel, scherm blijft', !e.defaultPrevented && !dP.getElementById('actieScherm').hidden && nt.getAttribute('enterkeyhint') === 'enter'); }
@@ -191,7 +191,7 @@ module.exports = async () => {
     await wK1.eval("kvDel('auth')"); await wK1.eval("kvDel('map')"); await wK1.eval('toonStatus()'); await stil(30);
     controle('niet aangemeld: Doen toont "Niet aangemeld" met de knop, geen filters; geen deellinkvak in Instellingen', /Niet aangemeld/.test(dK1.getElementById('doenLijst').textContent) && !!dK1.getElementById('btnAanmeldenDoen') && dK1.getElementById('doenFilters').hidden && !dK1.getElementById('deellink'));
     wK1.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'brd01', velden: { naam: 'Brood' } }]); await stil(100);
-    await wK1.eval("kvSet('auth', { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() })");
+    await wK1.__doen.kvSet('auth', { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() });
     await wK1.eval('toonStatus()'); wK1.__doen.planSync(0); await rust(2500);
     controle('na aanmelden: de app-map vanzelf (geen koppelen), wat je al deed staat in het bestand', (await wK1.__doen.kvGet('map')).naam === 'Apps/doen' && /^actie;Brood$/m.test(R(odK1.bestanden['doen.json'].tekst)) && dK1.getElementById('appMapNaam').textContent === 'Apps/doen', R(odK1.bestanden['doen.json'].tekst));
     controle('de naam van de map uit OneDrive', (await wK1.eval('appMapNaamLezen().then(() => kvGet("map"))')).naam === 'Apps/doen');
@@ -288,7 +288,7 @@ module.exports = async () => {
     wN2.document.getElementById('tab-instellingen').click(); await stil(50);
     controle('ronde: het bestand in de app-map, zonder $select (anders geen downloadlink)', odN.verzoeken.some((v) => /^GET https:\/\/graph\.microsoft\.com\/v1\.0\/me\/drive\/(special\/approot:\/doen\.json|items\/[^/?]+)$/.test(v)) && !odN.verzoeken.some((v) => /^GET .*(doen\.json|items\/[^/?]+)\?\$select/.test(v)), odN.verzoeken.join(' | '));
     /* Korter bewaren ruimt meteen op de telefoon op, nog vóór de sync. */
-    await wN2.eval("handelen([{ actie: 'archief', soort: 'archief', id: 'houd1', naam: 'Oud', tijd: '" + datumTekstT(-60) + "T10:00' }, { actie: 'nieuw', soort: 'item', id: 'aoud1', velden: { naam: 'Oud', klaar: '" + datumTekstT(-60) + "T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'anie1', velden: { naam: 'Nieuw', klaar: '" + datumTekstT(-2) + "T10:00' } }])");
+    await wN2.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'houd1', naam: 'Oud', tijd: datumTekstT(-60) + 'T10:00' }, { actie: 'nieuw', soort: 'item', id: 'aoud1', velden: { naam: 'Oud', klaar: datumTekstT(-60) + 'T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'anie1', velden: { naam: 'Nieuw', klaar: datumTekstT(-2) + 'T10:00' } }]);
     await wN2.eval("bewarenZetten('gedaan', '3m', '1m')");
     const namenN = () => Array.from(wN2.__doen.model.items.values()).map((x) => x.naam).join() + '|' + Array.from(wN2.__doen.model.archief.values()).map((x) => x.naam).join();
     controle('korter bewaren: gedane acties meteen naar Archief op de telefoon (1 dec), ook zonder sync; Archief blijft', namenN() === 'Nieuw|Oud,Oud' && wN2.__doen.model.archief.has('gaoud1') && wN2.__doen.model.archief.get('gaoud1').volledig === '1', namenN());
@@ -315,7 +315,7 @@ module.exports = async () => {
   if (deel('5z76 vragen 29 nov: nieuwere handelingen, herladen, terugzetten uit bestand, wachten, Nee')) {
     const odV = onedrive('actie;Schilder bellen\n');
     const wV = await start(odV); await rust(1500); const dV = wV.document;
-    wV.eval("handelen([{ actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'vol' }]); wachtrij.push({ actie: 'toekomst', soort: 'item', id: acties[0].id, t: tijdstipTekst(new Date()), hid: 'nieuwer' })");
+    (wV.__doen.handelen([{ actie: 'zet', soort: 'item', id: wV.__doen.acties[0].id, veld: 'notitie', oud: '', nieuw: 'vol' }]), wV.__doen.wachtrij.push({ actie: 'toekomst', soort: 'item', id: wV.__doen.acties[0].id, t: wV.__doen.tijdstipTekst(new Date()), hid: 'nieuwer' }));
     await rust(3000);
     controle('onbekende handeling (nieuwere versie): blijft in de wachtrij; wat ervoor stond is verstuurd', /notitie=vol/.test(R(odV.bestanden['doen.json'].tekst)) && wV.__doen.wachtrij.length === 1 && wV.__doen.wachtrij[0].actie === 'toekomst', JSON.stringify(wV.__doen.wachtrij));
     const mn = dV.getElementById('m-nieuwer');
@@ -455,8 +455,8 @@ module.exports = async () => {
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: 'k1111', id: 'h0001', velden: { naam: 'Kraan repareren' } }]); await rust(2500);
     const mapStand = od.bestanden['doen_k1111.json'] && JSON.parse(od.bestanden['doen_k1111.json'].tekst);
     controle('een handeling voor een map: doen_<id>.json aangemaakt met de map bovenaan en het item; doen.json niet geschreven', !!mapStand && mapStand.map.id === 'k1111' && mapStand.map.naam === 'Huis' && !!mapStand.items.h0001 && od.bestanden['doen.json'].tekst === centraalVoor && w.__doen.wachtrij.length === 0, JSON.stringify(mapStand));
-    controle('… met een eigen kopie op dit apparaat (kopie_k1111) en een eigen model', !!(await w.eval("kvLees('kopie_k1111')")) && w.__doen.modelVan('k1111').items.has('h0001') && !w.__doen.model.items.has('h0001'));
-    controle('… en een dagbackup per bestand (doen_k1111_backup_…), onthouden per bestand', Object.keys(od.bestanden).some((n) => /^doen_k1111_backup_\d{8}\.json$/.test(n)) && typeof (await w.eval("kvLees('backupDag')")) === 'object', Object.keys(od.bestanden).join());
+    controle('… met een eigen kopie op dit apparaat (kopie_k1111) en een eigen model', !!(await w.__doen.kvLees('kopie_k1111')) && w.__doen.modelVan('k1111').items.has('h0001') && !w.__doen.model.items.has('h0001'));
+    controle('… en een dagbackup per bestand (doen_k1111_backup_…), onthouden per bestand', Object.keys(od.bestanden).some((n) => /^doen_k1111_backup_\d{8}\.json$/.test(n)) && typeof (await w.__doen.kvLees('backupDag')) === 'object', Object.keys(od.bestanden).join());
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'h0002', velden: { naam: 'Centraal erbij' } }, { actie: 'zet', soort: 'item', b: 'k1111', id: 'h0001', veld: 'notitie', oud: '', nieuw: 'lekt' }]); await rust(2500);
     controle('handelingen voor twee bestanden in één ronde: elk in zijn eigen bestand', !!JSON.parse(od.bestanden['doen.json'].tekst).items.h0002 && JSON.parse(od.bestanden['doen_k1111.json'].tekst).items.h0001.notitie === 'lekt' && !JSON.parse(od.bestanden['doen.json'].tekst).items.h0001);
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: 'k9999', id: 'h0003', velden: { naam: 'Nergens' } }]); await rust(2500);
@@ -474,7 +474,7 @@ module.exports = async () => {
     w.__doen.planSync(0, true); await rust(1500);
     controle('een map die niet gekozen is en geen wijzigingen heeft: niet gelezen', !od.verzoeken.slice(n0).some((v) => /doen_k2222/.test(v)) && !w.__doen.modelVan('k2222'));
     w.eval("gekozen = 'k2222'; planSync(0, true)"); await rust(1500);
-    controle('de gekozen map: wel gelezen, met een eigen kopie', !!w.__doen.modelVan('k2222') && w.__doen.modelVan('k2222').items.has('w0001') && !!(await w.eval("kvLees('kopie_k2222')")));
+    controle('de gekozen map: wel gelezen, met een eigen kopie', !!w.__doen.modelVan('k2222') && w.__doen.modelVan('k2222').items.has('w0001') && !!(await w.__doen.kvLees('kopie_k2222')));
     const id2 = w.eval('nieuweId()');
     controle('een nieuwe id is uniek over alle bestanden', !['a0001', 'h0001', 'h0002', 'h0004', 'w0001'].includes(id2) && /^[a-z0-9]{5}$/.test(id2));
     w.close();
@@ -502,9 +502,9 @@ module.exports = async () => {
       await voeg(A, 'Appels'); await rust(4000);
       controle('A neemt de wijziging van B mee en verstuurt beide', namen() === 'Appels,Kaas,Schilder bellen', namen());
       const kaas = (A.__doen.acties.find((x) => x.naam === 'Kaas') || {}).id;
-      A.eval("handelen([{ actie: 'weg', soort: 'item', id: '" + kaas + "' }])"); await rust(4000);
+      A.__doen.handelen([{ actie: 'weg', soort: 'item', id: kaas }]); await rust(4000);
       { B.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id: 'v1111', velden: { naam: 'Iets in B' } }]); await slaap(300);
-        const op = await A.eval("kvLees('wachtrij')");
+        const op = await A.__doen.kvLees('wachtrij');
         controle('B slaat op met zijn oude geheugen: Kaas komt niet terug in de opgeslagen wachtrij', !op.some((h) => h.actie === 'nieuw' && h.velden && h.velden.naam === 'Kaas') && op.some((h) => h.id === 'v1111'), JSON.stringify(op.map((h) => h.actie + ':' + (h.velden ? h.velden.naam : h.id))));
       }
       B.__doen.planSync(0, true); await rust(4000);
@@ -516,7 +516,7 @@ module.exports = async () => {
       controle('B neemt de wijziging van A over en toont hem meteen', B.__doen.acties.some((x) => x.naam === 'Van A') && !!B.document.querySelector('#doenLijst .actierij[data-id="v2222"]'));
       A.close(); B.close(); vensters.length = 0; }
     /* 3. De aanvulling van elders bij verplaatsen gaat niet verloren als een ander venster tijdens de ronde opslaat (A3). */
-    { const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    { const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.__doen.mapLijst().find((c) => c.naam === n).id; };
       const bestand = (od, b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst);
       const zetServer = (od, b, f) => { const j = bestand(od, b); f(j); od.zet('doen_' + b + '.json', JSON.stringify(j)); };
       const od = onedrive('actie;Los\n');
@@ -525,11 +525,11 @@ module.exports = async () => {
       const idb = new (require('fake-indexeddb').IDBFactory)();
       const w = await start(od, null, idb); await rust(1500); const d = w.document;
       const huis = await plus(w, 'Huis'), werk = await plus(w, 'Werk');
-      w.eval("kiesMap('" + werk + "')"); await rust(2000); w.eval("kiesMap('" + huis + "')"); await rust(2000);
-      w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'f1111', velden: { naam: 'Offerte', notitie: 'versie 1' } }], '" + huis + "'))"); await rust(2500);
+      w.__doen.kiesMap(werk); await rust(2000); w.__doen.kiesMap(huis); await rust(2000);
+      w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'f1111', velden: { naam: 'Offerte', notitie: 'versie 1' } }], huis)); await rust(2500);
       const B = await start(od, null, idb); await rust(2000);
       net.uit = true; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
-      w.__doen.actieOpenen('f1111'); await stil(50); w.eval("bewerkStand.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+      w.__doen.actieOpenen('f1111'); await stil(50); w.__doen.bewerkStand.map = werk; d.getElementById('actieOpslaan').click(); await slaap(200);
       zetServer(od, huis, (j) => { j.items.f1111.notitie = 'versie 1, aangevuld op de telefoon'; });
       const huisId = od.bestanden['doen_' + huis + '.json'].id;
       let gedaan = false;
@@ -547,7 +547,7 @@ module.exports = async () => {
       d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new A.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
       const huis = A.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
       const B = await start(od, null, idb); await rust(2000);
-      await A.eval("mapVerwijderen('" + huis + "')"); await rust(1500); await slaap(200);
+      await A.__doen.mapVerwijderen(huis); await rust(1500); await slaap(200);
       const ja = [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen'); if (ja) ja.click(); await slaap(200);
       B.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id: 'y1111', velden: { naam: 'B leert de wachtrij' } }]); await slaap(300);
       const knop = [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Ongedaan maken');
@@ -557,16 +557,16 @@ module.exports = async () => {
       A.close(); B.close(); vensters.length = 0; }
   }
   if (deel('5zA7 een map die lang niet gewijzigd is: geen klokmelding, geen extra schrijfactie (review 30 nov middag, punt 7)')) {
-    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.__doen.mapLijst().find((c) => c.naam === n).id; };
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500);
     const oud = await plus(w, 'Oud');
-    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'o1111', velden: { naam: 'Oude zaak' } }], '" + oud + "'))"); await rust(2500);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'o1111', velden: { naam: 'Oude zaak' } }], oud)); await rust(2500);
     w.close(); vensters.length = 0;
     od.bestanden['doen_' + oud + '.json'].gewijzigd = new Date(Date.now() - 40 * 864e5).toISOString();
     const w2 = await start(od); await rust(2000); const d2 = w2.document;
     const puts0 = od.verzoeken.filter((x) => /^PUT/.test(x) && x.indexOf(od.bestanden['doen_' + oud + '.json'].id) !== -1).length;
-    w2.eval("kiesMap('" + oud + "')"); await rust(3000);
+    w2.__doen.kiesMap(oud); await rust(3000);
     const v = d2.getElementById('doenTekst'); v.value = '/oude'; v.dispatchEvent(new w2.Event('input')); await rust(3000);
     const puts = od.verzoeken.filter((x) => /^PUT/.test(x) && x.indexOf(od.bestanden['doen_' + oud + '.json'].id) !== -1).length - puts0;
     controle('oude map lezen (kiezen en /): geen klokmelding en geen schrijfactie in dat bestand', !d2.getElementById('m-klok') && puts === 0, (d2.getElementById('m-klok') ? 'melding ' : '') + puts);
@@ -588,27 +588,27 @@ module.exports = async () => {
   }
   if (deel('5zAA klokverschil: een terugverplaatsing blijft staan (review 30 nov middag, punt 10)')) {
     for (const eerstAnders of [false, true]) {
-      const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+      const plus = async (w, n) => { const d = w.document; d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.__doen.mapLijst().find((c) => c.naam === n).id; };
       const od = onedrive('actie;Los\n');
       const L = await start(od, null, new (require('fake-indexeddb').IDBFactory)()); await rust(2000);
       const huis = await plus(L, 'Huis'), werk = await plus(L, 'Werk');
-      L.eval("kiesMap('" + werk + "')"); await rust(2000); L.eval("kiesMap('" + huis + "')"); await rust(2000);
-      L.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'x1111', velden: { naam: 'Kraan' } }], '" + huis + "'))"); await rust(2500);
+      L.__doen.kiesMap(werk); await rust(2000); L.__doen.kiesMap(huis); await rust(2000);
+      L.__doen.handelen(L.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'x1111', velden: { naam: 'Kraan' } }], huis)); await rust(2500);
       /* T: de klok loopt 5 minuten voor. */
       const T = await start({ fetch: (...a) => od.fetch(...a), klokVoor: 5 * 60000 }, null, new (require('fake-indexeddb').IDBFactory)());
       await rust(2000);
-      T.eval("kiesMap('" + werk + "')"); await rust(2000); T.eval("kiesMap('" + huis + "')"); await rust(2500);
+      T.__doen.kiesMap(werk); await rust(2000); T.__doen.kiesMap(huis); await rust(2500);
       /* Eerst iets anders (dan meet T zijn klokverschil); de verplaatsing daarna krijgt meteen de goede tijd. Of de
          verplaatsing is het eerste: dan meet de ronde eerst en corrigeert de tijd. */
       if (eerstAnders) {
-        T.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'x1111', veld: 'notitie', oud: '', nieuw: 'lekt' }], '" + huis + "'))"); await rust(4000);
+        T.__doen.handelen(T.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'x1111', veld: 'notitie', oud: '', nieuw: 'lekt' }], huis)); await rust(4000);
         controle('T heeft zijn klokverschil gemeten (ongeveer 5 minuten)', Math.abs(T.eval('scheefNu()') - 300000) < 20000, String(T.eval('scheefNu()')));
       }
-      T.__doen.actieOpenen('x1111'); await stil(50); T.eval("bewerkStand.map = '" + werk + "'"); T.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
+      T.__doen.actieOpenen('x1111'); await stil(50); T.__doen.bewerkStand.map = werk; T.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
       const waar = () => [huis, werk].filter((b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst).items.x1111).map((b) => (b === huis ? 'Huis' : 'Werk')).join();
       const naHeen = waar();
-      L.__doen.planSync(0, true); await rust(3000); L.eval("kiesMap('" + werk + "')"); await rust(3000);
-      L.__doen.actieOpenen('x1111'); await stil(50); L.eval("bewerkStand.map = '" + huis + "'"); L.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
+      L.__doen.planSync(0, true); await rust(3000); L.__doen.kiesMap(werk); await rust(3000);
+      L.__doen.actieOpenen('x1111'); await stil(50); L.__doen.bewerkStand.map = huis; L.document.getElementById('actieOpslaan').click(); await slaap(200); await rust(4000); await rust(4000);
       T.__doen.planSync(0, true); await rust(4000); L.__doen.planSync(0, true); await rust(4000);
       controle('T (klok 5 min voor) verplaatst naar Werk' + (eerstAnders ? '' : ' (als eerste wijziging)') + ', L zet hem daarna terug: Kraan staat in Huis, één keer', naHeen === 'Werk' && waar() === 'Huis', naHeen + ' -> ' + waar());
 
@@ -624,7 +624,7 @@ module.exports = async () => {
     od.zet('doen_c1111.json', JSON.stringify({ versie: F, instellingen: {}, map: { id: 'c1111', naam: 'Huis' }, lijsten: [], items: { a1111: { naam: 'Kraan' }, n1111: { naam: 'Maten', soort: 'notitie', klaar: '2025-05-01T10:00' } }, archief: {} }));
     const eWerk = od.bestanden['doen_c2222.json'].eTag;
     const w = await start(od); await rust(3000);
-    controle('de eerste keer: ook de niet gekozen mappen opgehaald', od.verzoeken.some((x) => /doen_c1111/.test(x)) && od.verzoeken.some((x) => /doen_c2222/.test(x)) && !!w.eval("kopieVan('c2222')"));
+    controle('de eerste keer: ook de niet gekozen mappen opgehaald', od.verzoeken.some((x) => /doen_c1111/.test(x)) && od.verzoeken.some((x) => /doen_c2222/.test(x)) && !!w.__doen.kopieVan('c2222'));
     controle('een map in het huidige formaat: niet opnieuw geschreven', od.bestanden['doen_c2222.json'].eTag === eWerk);
     controle('onthouden per apparaat', (await w.__doen.kvGet('formaatNagekeken')) === w.eval('NAGEKEKEN'));
     controle('een map zonder bestand: bij het langslopen niet aangemaakt', !od.bestanden['doen_c3333.json']);
@@ -697,16 +697,16 @@ module.exports = async () => {
     controle('botsing: jouw oudere tekst verloor: "is later op een ander apparaat gewijzigd" met Toch mijn versie',
       /is later op een ander apparaat gewijzigd\. Jouw versie is niet doorgevoerd: "Rood model"\./.test(d.getElementById(mn).textContent) && knoppen(d, mn) === 'Toch mijn versie|Sluiten', d.getElementById(mn).textContent);
     controle('botsing: jouw versie won: Andere terugzetten (zoals altijd)', /Jouw versie staat erin; de andere was: "Fiets"\./.test(d.getElementById(ma).textContent) && knoppen(d, ma) === 'Andere terugzetten|Sluiten');
-    const log = ((await w.eval("kvGet('logboek')")) || []).join('\n');
+    const log = ((await w.__doen.kvGet('logboek')) || []).join('\n');
     controle('botsing: het logboek met regeleindes; de datum stil, alleen in het logboek', log.includes('"Rood\nmodel"') && /jouw datum is niet doorgevoerd/.test(log), log.slice(-400));
     w.close();
     const w2 = await start(od, undefined, idb); await rust(1500); const d2 = w2.document;
     controle('botsing: na afsluiten en opnieuw starten staan de meldingen er nog', ids(d2) === [ma, mn].sort().join(' '), ids(d2));
     [...d2.getElementById(mn).querySelectorAll('.knop')][0].click(); await rust(1500);
     controle('botsing: Toch mijn versie zet jouw tekst (in de juiste map) en de melding blijft weg',
-      w2.__doen.acties.find((a) => a.id === id).notitie === 'Rood\nmodel' && !d2.getElementById(mn) && ((await w2.eval("kvGet('botsingen')")) || []).map((e) => e.id).join() === ma, JSON.stringify(w2.__doen.acties.find((a) => a.id === id).notitie) + ' ' + !!d2.getElementById(mn) + ' ' + JSON.stringify(await w2.eval("kvGet('botsingen')")));
+      w2.__doen.acties.find((a) => a.id === id).notitie === 'Rood\nmodel' && !d2.getElementById(mn) && ((await w2.__doen.kvGet('botsingen')) || []).map((e) => e.id).join() === ma, JSON.stringify(w2.__doen.acties.find((a) => a.id === id).notitie) + ' ' + !!d2.getElementById(mn) + ' ' + JSON.stringify(await w2.__doen.kvGet('botsingen')));
     [...d2.getElementById(ma).querySelectorAll('.knop')][1].click(); await stil(60);
-    controle('botsing: Sluiten haalt hem ook uit de opslag', !d2.getElementById(ma) && ((await w2.eval("kvGet('botsingen')")) || []).length === 0, !!d2.getElementById(ma) + ' ' + JSON.stringify(await w2.eval("kvGet('botsingen')")));
+    controle('botsing: Sluiten haalt hem ook uit de opslag', !d2.getElementById(ma) && ((await w2.__doen.kvGet('botsingen')) || []).length === 0, !!d2.getElementById(ma) + ' ' + JSON.stringify(await w2.__doen.kvGet('botsingen')));
     w2.close();
   }
   /* 5zBV. Mapmodellen pas bij gebruik (ontwerp §7, review 5 dec punt 3): bij de start alleen de gekozen map; zoeken met /
@@ -722,8 +722,8 @@ module.exports = async () => {
     for (const b of ['k1111', 'k2222', 'k3333']) { w.eval("gekozen = '" + b + "'; keuzeBewaren('gekozen'); planSync(0, true)"); await rust(1500); }
     w.close();
     const w2 = await start(od, null, idb); await rust(1500); const d2 = w2.document;
-    const geladen = () => w2.eval('Array.from(modellen.keys()).sort().join()');
-    controle('start: drie kopieën op dit apparaat, alleen de gekozen map ingelezen', w2.eval('gekozen') === 'k3333' && w2.eval('kopieen.size') === 3 && geladen() === 'k3333', w2.eval('gekozen') + ' ' + geladen());
+    const geladen = () => Array.from(w2.__doen.modellen.keys()).sort().join();
+    controle('start: drie kopieën op dit apparaat, alleen de gekozen map ingelezen', w2.__doen.gekozen === 'k3333' && w2.__doen.kopieen.size === 3 && geladen() === 'k3333', w2.__doen.gekozen + ' ' + geladen());
     controle('een item zoeken op id leest alleen de map waarin de id staat', w2.eval("mappenMet('h1111').join()") === 'k1111' && geladen() === 'k1111,k3333', geladen());
     controle('een nieuwe id botst ook niet met een map die nog tekst is', w2.eval("(() => { const echt = crypto.getRandomValues; let n = 0; crypto.getRandomValues = (a) => { n++; return n === 1 ? a.map((x, i) => [119, 50, 50, 50, 50][i] % 256) : echt.call(crypto, a); }; const id = nieuweId(); crypto.getRandomValues = echt; return id !== 'w2222'; })()"));
     d2.getElementById('tab-doen').click(); await stil(30);
@@ -742,7 +742,7 @@ module.exports = async () => {
     /* Eerst één gewone ronde (de klok is dan gemeten), zodat de verloren upload de echte is. */
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }]); await rust(2600);
     od.verliesAntwoord = true;
-    w.eval("handelen([{ actie: 'zet', soort: 'item', id: '" + id + "', veld: 'notitie', oud: '', nieuw: 'om 3 uur' }])"); await rust(2600);
+    w.__doen.handelen([{ actie: 'zet', soort: 'item', id: id, veld: 'notitie', oud: '', nieuw: 'om 3 uur' }]); await rust(2600);
     controle('antwoord kwijt: fout, wachtrij blijft; het bestand heeft "verwerkt" met het kenmerk van dit apparaat', !!w.__doen.sync.fout && w.__doen.wachtrij.length === 1 && !!JSON.parse(od.bestanden['doen.json'].tekst).verwerkt && !!JSON.parse(od.bestanden['doen.json'].tekst).verwerkt[w.eval('apparaat')]);
     { const j = JSON.parse(od.bestanden['doen.json'].tekst); j.items[id].notitie = 'om 4 uur'; od.zet('doen.json', JSON.stringify(j)); }
     w.__doen.planSync(0, true); await rust(2000);

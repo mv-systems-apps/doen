@@ -149,10 +149,10 @@ controle('testhaak window.__doen: bevroren, niet te overschrijven, en elke naam 
   const m = /Object\.defineProperty\(window, '__doen', \{ value: Object\.freeze\(\{([\s\S]*?)\}\) \}\);/.exec(scripts);
   if (!m) return 'testhaak niet gevonden (Object.defineProperty(window, \'__doen\', { value: Object.freeze({ … }) }))';
   const getters = [...m[1].matchAll(/get (\w+)\(\) \{ return (\w+); \}/g)].map((x) => x[2]);
-  const functies = m[1].replace(/get \w+\(\) \{ return \w+; \}/g, '').split(/[,\s]+/).filter(Boolean);
+  const functies = m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/get \w+\(\) \{ return \w+; \}/g, '').split(/[,\s]+/).filter(Boolean);
   const bestaat = (n) => new RegExp('^(?:async )?function ' + n + '\\(|^(?:const|let) ' + n + '\\b', 'm').test(scripts);
   const mist = getters.concat(functies).filter((n) => !bestaat(n));
-  return (getters.length >= 7 && functies.length >= 20 && !mist.length) || 'ontbreekt: ' + mist.join(', ') + ' (' + getters.length + ' getters, ' + functies.length + ' functies)';
+  return (getters.length + functies.length >= 40 && !mist.length) || 'ontbreekt: ' + mist.join(', ') + ' (' + getters.length + ' getters, ' + functies.length + ' functies)';
 });
 
 /* ---------- Lijsten indelen: doenBlokken (puur; review 4 dec, punt 8) ---------- */

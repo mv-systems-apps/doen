@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PF2wr7AkySpkuCs2hZ38t/onEm2nRQgLL0MSlEaAjc0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Vsye0jGsWtvlC3hWW9DvOpYXVkCmPfLnHrJJBmCoKqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -817,7 +817,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0B0</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0B1</div>
   </section>
 </main>
 
@@ -9381,11 +9381,30 @@ window.addEventListener('unhandledrejection', (e) => foutLoggen(e.reason && e.re
    hangen (hernoemen = alleen hier aanpassen). Geeft geen nieuwe toegang: script in de pagina kan al bij alles; de CSP
    en geen code van derden blijven de bescherming. Een kerntest bewaakt dat elke naam bestaat en dat het object bevroren is. */
 Object.defineProperty(window, '__doen', { value: Object.freeze({
-  get gekozen() { return gekozen; }, get doen() { return doen; }, get bewerkStand() { return bewerkStand; }, get sync() { return sync; },
-  get wachtrij() { return wachtrij; }, get model() { return model; }, get acties() { return acties; },
-  handelen, actieOpenen, actieDicht, actieLezen, actieVoorbeeld, actieToevoegen, actieAfvinken, actieMerk, bdGewijzigd,
-  planSync, kiesMap, modelVan, mapLijst, huidigModel, zoekItem, itemVan, mapOpenen, mapSluiten, mapBewerken, mapVerwijderen,
-  lijstOpenen, lijstSluiten, sluitKeuze, toonScherm, tekenDoen, kvGet, datumTekst, verschuif
+  get gekozen() { return gekozen; }, get doen() { return doen; }, get bewerkStand() { return bewerkStand; },
+  get mapSchermStand() { return mapSchermStand; }, get sync() { return sync; }, get wachtrij() { return wachtrij; },
+  get model() { return model; }, get acties() { return acties; }, get notities() { return notities; },
+  get kopieen() { return kopieen; }, get modellen() { return modellen; }, get lijstKeus() { return lijstKeus; },
+  get platLijst() { return platLijst; }, get sorteerDatum() { return sorteerDatum; },
+  get lokaal() { return lokaal; }, get KEUZES() { return KEUZES; },
+  /* functies: ook als getter, zodat een test die een functie vervangt (planSync, tekenDoen) dezelfde ziet als de app */
+  get handelen() { return handelen; }, get metDoel() { return metDoel; }, get actieOpenen() { return actieOpenen; },
+  get actieDicht() { return actieDicht; }, get actieLezen() { return actieLezen; },
+  get actieVoorbeeld() { return actieVoorbeeld; }, get actieToevoegen() { return actieToevoegen; },
+  get actieAfvinken() { return actieAfvinken; }, get actieMerk() { return actieMerk; },
+  get bdGewijzigd() { return bdGewijzigd; }, get planSync() { return planSync; }, get kiesMap() { return kiesMap; },
+  get modelVan() { return modelVan; }, get mapLijst() { return mapLijst; },
+  get huidigModel() { return huidigModel; }, get zoekItem() { return zoekItem; }, get itemVan() { return itemVan; },
+  get kopieVan() { return kopieVan; }, get mapOpenen() { return mapOpenen; },
+  get mapSluiten() { return mapSluiten; }, get mapBewerken() { return mapBewerken; },
+  get mapVerwijderen() { return mapVerwijderen; }, get mapVeldZetten() { return mapVeldZetten; },
+  get lijstOpenen() { return lijstOpenen; }, get lijstSluiten() { return lijstSluiten; },
+  get sluitKeuze() { return sluitKeuze; }, get toonScherm() { return toonScherm; },
+  get tekenDoen() { return tekenDoen; }, get afgeleid() { return afgeleid; }, get logOpenen() { return logOpenen; },
+  get archiefBewaren() { return archiefBewaren; }, get kvGet() { return kvGet; }, get kvSet() { return kvSet; },
+  get kvLees() { return kvLees; }, get datumTekst() { return datumTekst; },
+  get tijdstipTekst() { return tijdstipTekst; }, get weekVan() { return weekVan; },
+  get verschuif() { return verschuif; }
 }) });
 
 /* ---------- start ---------- */

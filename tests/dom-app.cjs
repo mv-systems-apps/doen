@@ -59,7 +59,7 @@ module.exports = async () => {
     controle('logboek: twee aanroepen tegelijk, beide regels staan erin', /Regel een/.test(r) && /Regel twee/.test(r), r);
     /* Archief-venster: de naam is een tekstvak dat meegroeit, zonder regeleinden. */
     await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }]); afgeleid(); gedaanNaarArchief(acties.filter((a) => a.id === 'q0001'))"); await stil(50);
-    w.eval("logOpenen('archief')"); await stil(50); await archiefOpen(w.document);
+    w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(w.document);
     [...w.document.querySelectorAll('#archiefScherm .logrij')].find((x) => /Gieter/.test(x.textContent)).click(); await stil(50);
     const n = w.document.getElementById('lzNaam'); n.value = 'Gieter\nvullen'; n.dispatchEvent(new w.Event('input')); await stil(10);
     controle('Archief-venster: de naam is een tekstvak; een regeleinde wordt een spatie', n.tagName === 'TEXTAREA' && n.value === 'Gieter vullen', n.tagName + ' ' + JSON.stringify(n.value));
@@ -134,7 +134,7 @@ module.exports = async () => {
     w7b.close();
     const w6b = await start(onedrive(null)); await rust(800);
     w6b.eval('lokaalMaken()'); await stil(30);
-    controle('lokale backup van een lege lijst: niet gemaakt, met melding', /geen backup gemaakt/.test((w6b.document.getElementById('m-lokaal-klaar') || {}).textContent || '') && w6b.eval('lokaal.laatst') === 0);
+    controle('lokale backup van een lege lijst: niet gemaakt, met melding', /geen backup gemaakt/.test((w6b.document.getElementById('m-lokaal-klaar') || {}).textContent || '') && w6b.__doen.lokaal.laatst === 0);
     w6b.close();
   }
 
@@ -146,12 +146,12 @@ module.exports = async () => {
     od.fetch = async (u, i) => { if (uit) throw new TypeError('Failed to fetch'); return echt(u, i); };
     const w = await start(od); await rust(1500); const d = w.document;
     const onLine = (x) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => x });
-    const plus = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const plus = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.__doen.mapLijst().find((c) => c.naam === n).id; };
     const bestand = (b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst);
     const zetServer = (b, f) => { const j = bestand(b); f(j); od.zet('doen_' + b + '.json', JSON.stringify(j)); };
     const huis = await plus('Huis'), werk = await plus('Werk');
-    w.eval("kiesMap('" + werk + "')"); await rust(2000); w.eval("kiesMap('" + huis + "')"); await rust(2000);
-    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'k1111', velden: { naam: 'Kraan' } }], '" + huis + "'))"); await rust(2500);
+    w.__doen.kiesMap(werk); await rust(2000); w.__doen.kiesMap(huis); await rust(2000);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'k1111', velden: { naam: 'Kraan' } }], huis)); await rust(2500);
     /* Mapregel: het icoon en de naam zijn twee knoppen, de regel zelf niet. */
     d.getElementById('tab-mappen').click(); await stil(30);
     const rw = d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]');
@@ -159,20 +159,20 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(30);
     /* Punt 16: niets veranderd in Werk: zijn model wordt niet opnieuw ingelezen. */
     const voor = w.eval("(window.__m = modelVan('" + werk + "'), 1)");
-    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], '" + huis + "'))"); w.eval('bouwModel()');
-    controle('punt 16: een wijziging in Huis leest Werk niet opnieuw in (zelfde model)', voor === 1 && w.eval("window.__m === modelVan('" + werk + "')") && w.eval("modelVan('" + huis + "').items.has('h2222')"));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], huis)); w.eval('bouwModel()');
+    controle('punt 16: een wijziging in Huis leest Werk niet opnieuw in (zelfde model)', voor === 1 && w.eval("window.__m === modelVan('" + werk + "')") && w.__doen.modelVan(huis).items.has('h2222'));
     await rust(2500);
     /* Punt 13: verplaatst, maar in Werk bestond die naam intussen al: eigen melding, blijft in Huis. */
     uit = true; onLine(false);
-    w.__doen.actieOpenen('k1111'); await stil(50); w.eval("bewerkStand.map = '" + werk + "'"); d.getElementById('actieOpslaan').click(); await slaap(200);
+    w.__doen.actieOpenen('k1111'); await stil(50); w.__doen.bewerkStand.map = werk; d.getElementById('actieOpslaan').click(); await slaap(200);
     zetServer(werk, (j) => { j.items.z9999 = { naam: 'Kraan' }; });
     uit = false; onLine(true); w.__doen.planSync(0, true); await rust(4000); await rust(3000);
     controle('punt 13: "Kraan niet verplaatst: in Werk bestond die naam al. Hij staat nog in Huis."', /Kraan niet verplaatst: in Werk bestond die naam al\. Hij staat nog in Huis\./.test(d.getElementById('meldingen').textContent) && !!bestand(huis).items.k1111 && !/Niet doorgevoerd/.test(d.getElementById('meldingen').textContent), d.getElementById('meldingen').textContent);
     /* Punt 14: het mapscherm van een niet-gekozen map met een oude kopie haalt hem vers op. */
     zetServer(werk, (j) => { j.lijsten = (j.lijsten || []).concat([{ id: 'l7777', naam: 'Offertes' }]); });
-    w.eval("kopieen.get('" + werk + "').tijd = Date.now() - 5 * 60000");
+    w.__doen.kopieen.get(werk).tijd = Date.now() - 5 * 60000;
     d.getElementById('tab-mappen').click(); await stil(30);
-    w.eval("mapOpenen('" + werk + "')");
+    w.__doen.mapOpenen(werk);
     const eerst = [...d.querySelectorAll('#mapScherm .maprij .nm')].map((x) => x.textContent).join();
     await rust(3000); await slaap(300);
     const daarna = [...d.querySelectorAll('#mapScherm .maprij .nm')].map((x) => x.textContent).join();
@@ -188,9 +188,9 @@ module.exports = async () => {
     const od = onedrive('actie;Los\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     let w = await start(od, null, idb); await rust(1500); let d = w.document;
-    const plus = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.eval("mapLijst().find((c) => c.naam === '" + n + "').id"); };
+    const plus = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.__doen.mapLijst().find((c) => c.naam === n).id; };
     const huis = await plus('Huis'), werk = await plus('Werk');
-    w.eval("kiesMap('" + huis + "')"); await rust(2000);
+    w.__doen.kiesMap(huis); await rust(2000);
     d.getElementById('tab-instellingen').click(); await stil(30);
     controle('Instellingen: "Openen met" staat op Laatste', d.querySelector('#openMet span').textContent === 'Laatste');
     d.getElementById('openMet').click(); await stil(30);
@@ -201,19 +201,19 @@ module.exports = async () => {
     w.close(); vensters.length = 0;
     w = await start(od, null, idb); await rust(2000); d = w.document;
     controle('opnieuw starten: opent met Werk (de laatst gekozen was Huis)', w.__doen.gekozen === werk && d.getElementById('kopNaam').textContent === 'Werk');
-    w.eval("kiesMap('" + huis + "')"); await rust(1500);
+    w.__doen.kiesMap(huis); await rust(1500);
     w.eval("openMet = '-'; keuzeBewaren('openMet')"); await stil(50);
     w.close(); vensters.length = 0;
     w = await start(od, null, idb); await rust(2000); d = w.document;
     controle('Openen met Map?: opent zonder map', w.__doen.gekozen === '' && d.getElementById('kopNaam').textContent === 'Map?');
-    w.eval("kiesMap('" + huis + "')"); await stil(50); d.getElementById('tab-mappen').click(); await stil(30);
+    w.__doen.kiesMap(huis); await stil(50); d.getElementById('tab-mappen').click(); await stil(30);
     d.getElementById('kopMap').click(); await stil(50);
     controle('tik op "Doen" (Mappen): naar Lijsten in de laatste map (niet de startmap; 30 nov avond)', !d.getElementById('scherm-doen').hidden && w.__doen.gekozen === huis);
     w.eval("openMet = '" + werk + "'; keuzeBewaren('openMet')"); await stil(50);
-    await w.eval("mapVerwijderen('" + werk + "')"); await stil(100);
+    await w.__doen.mapVerwijderen(werk); await stil(100);
     const ja = [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen'); if (ja) ja.click();
     await slaap(7600); await rust(4000); await rust(3000);
-    w.eval("kiesMap('" + huis + "')"); await rust(1500);
+    w.__doen.kiesMap(huis); await rust(1500);
     w.close(); vensters.length = 0;
     w = await start(od, null, idb); await rust(2000); d = w.document;
     d.getElementById('tab-instellingen').click(); await stil(30);
@@ -279,10 +279,10 @@ module.exports = async () => {
     controle('sluiten zonder opslaan: de actie blijft in Nieuw', w.__doen.acties.some((a) => a.naam === 'Dakgoot' && a.nieuw) && d.getElementById('actieScherm').hidden);
     d.getElementById('kopMap').click(); await stil(30); const mv = d.getElementById('mapTekst'); mv.value = 'Huis'; mv.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
     const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
-    w.eval("handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }], '" + huis + "'))"); await rust(2500);
-    w.eval("toonScherm('mappen'); mapOpenen('" + huis + "'); lijstOpenen('l1111')"); await stil(50);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }], huis)); await rust(2500);
+    (w.__doen.toonScherm('mappen'), w.__doen.mapOpenen(huis), w.__doen.lijstOpenen('l1111')); await stil(50);
     mv.value = 'Snoeien'; mv.dispatchEvent(new w.Event('input')); w.eval("mapHier('notitie')"); await stil(80);
-    controle('lijstscherm: een nieuwe notitie met Bewerken opent het bewerkscherm, de notitie staat al in Tuin', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Snoeien' && w.eval("[...modelVan('" + huis + "').items.values()].some((r) => r.naam === 'Snoeien' && r.lijst === 'l1111' && r.soort === 'notitie')"));
+    controle('lijstscherm: een nieuwe notitie met Bewerken opent het bewerkscherm, de notitie staat al in Tuin', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Snoeien' && [...w.__doen.modelVan(huis).items.values()].some((r) => r.naam === 'Snoeien' && r.lijst === 'l1111' && r.soort === 'notitie'));
     w.close();
   }
   if (deel('5zBF onverwachte fouten in het logboek, hooguit vijf (3 dec)')) {
