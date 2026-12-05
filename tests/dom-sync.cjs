@@ -615,6 +615,22 @@ module.exports = async () => {
       L.close(); T.close(); vensters.length = 0;
     }
   }
+  /* 5zC4. Review techniek punt 9: na de klokmeting (eerste wijziging op een apparaat zonder gemeten klokverschil)
+     wordt opnieuw opgehaald: één meting en één echte schrijfactie, geen botsing, en de tijd gecorrigeerd. */
+  if (deel('5zC4 klokmeting: daarna opnieuw ophalen, geen botsing (5 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const T = await start({ fetch: (...a) => od.fetch(...a), klokVoor: 5 * 60000 }, null, new (require('fake-indexeddb').IDBFactory)());
+    await rust(2500);
+    const los = T.__doen.acties.find((a) => a.naam === 'Los');
+    controle('nieuw apparaat: nog geen klokverschil gemeten', !!los && T.eval('scheefNu()') === null, String(T.eval('scheefNu()')));
+    const puts0 = od.puts, verzoeken0 = od.verzoeken.length;
+    T.__doen.handelen([{ actie: 'zet', soort: 'item', id: los.id, veld: 'notitie', oud: '', nieuw: 'om tien uur' }]); await rust(4000);
+    const puts = od.puts - puts0, json = JSON.parse(od.bestanden['doen.json'].tekst), it = Object.values(json.items).find((x) => x.naam === 'Los');
+    const gew = it && /notitie=(\d{4}-\d\d-\d\dT\d\d:\d\d)/.exec(it.gew || ''), afwijking = gew ? Math.abs(Date.parse(gew[1] + 'Z') - Date.now()) : null;
+    controle('eerste wijziging: één meting en één echte schrijfactie (2), geen botsing', puts === 2 && it.notitie === 'om tien uur', 'puts=' + puts + ' ' + od.verzoeken.slice(verzoeken0).join(' | '));
+    controle('klokverschil gemeten (ongeveer 5 min) en de tijd van de wijziging gecorrigeerd (niet 5 min vooruit)', Math.abs(T.eval('scheefNu()') - 300000) < 20000 && afwijking !== null && afwijking < 120000, String(T.eval('scheefNu()')) + ' gew=' + (it && it.gew) + ' afwijking=' + afwijking);
+    T.close(); vensters.length = 0;
+  }
   if (deel('5zAO eens per apparaat alle mappen langs (2 dec)')) {
     const od = onedrive(null), F = /const FORMAAT = '([^']+)'/.exec(html)[1];
     od.zet('doen.json', JSON.stringify({ versie: F, instellingen: {}, mappen: { c1111: { naam: 'Huis' }, c2222: { naam: 'Werk' }, c3333: { naam: 'Weg' } }, items: {} }));

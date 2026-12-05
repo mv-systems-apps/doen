@@ -90,7 +90,7 @@ M = [
  ("omzetten telt niet als wijziging", "bewerkStand.soort !== soortVan(o) || ", ""),
  ("lijstveld ook zonder map", "  $('lijstVeld').hidden = !bewerkStand.map;", "  $('lijstVeld').hidden = false;"),
  ("bewerkscherm volgt wijzigingen van elders niet (fout van voor stap 8)", "  if (nu && bewerkStand.oud && bewerkStand.oud !== nu) {", "  if (nu && bewerkStand.oud && bewerkStand.oud.id !== nu.id) {"),
- ("vertrek wacht niet op ontvang", "    return i === -1 ? l : l.slice(0, i);", "    return l;"),
+ ("vertrek wacht niet op ontvang", "  if (j > 0 && (i === -1 || j < i)) i = j;\n  return i === -1 ? l : l.slice(0, i);", "  if (j > 0 && (i === -1 || j < i)) i = j;\n  return l;"),
  ("vertrek blijft na mislukte ontvang", "    if (h.actie !== 'ontvang' || gelukt.has(h.paar)) continue;", "    continue;"),
  ("dubbele id niet rechtgezet", "  if (dubbel.length) setTimeout(() => dubbelRechtzetten(dubbel), 0);", ""),
  ("verplaatsen: naam in doel niet aangevuld", "vrijeNaam(naam, doelM.items, o.id, herkomstVan(o.b || ''))", "naam"),
@@ -135,7 +135,7 @@ M = [
  ("stap 12: mappen uit de backup vervangen nieuwere", "      for (const [id, r] of nu) if (!terug.model.mappen.has(id)) { terug.model.mappen.set(id, r); erbij++; }", ""),
  ("stap 12: verwijderde map niet terug", "      setTimeout(() => handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record }]), 0);", ""),
  ("stap 12: offline vervang achteraan", "    if (eerste !== -1 && eerste < i) { wachtrij.splice(i, 1); wachtrij.splice(eerste, 0, h); }", ""),
- ("stap 12: vervang zonder voor-stand", "      if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))", "      if (false && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))"),
+ ("stap 12: vervang zonder voor-stand", "  if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))", "  if (false && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))"),
  ("stap 12: offline zonder oranje", "  if (o.oranje) k.querySelector('.bewerkknoppen .knop:last-child').classList.add('oranje');", ""),
  ("stap 12: melding blijft na versturen", "  if (!wachtrij.some((h) => h.actie === 'vervang')) meldingWeg(M.terugWacht);", ""),
  ("punt 2: verplaatsen zonder basis", "  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel, oorspronkelijk)));", "  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel)));"),
@@ -308,7 +308,7 @@ M = [
  ("al afgevinkt: niet in het logboek", ".concat(Array.from(new Set(ronde.resultaten.filter((r) => r.reden === 'al-gedaan')", ".concat(Array.from(new Set([].filter((r) => r.reden === 'al-gedaan')"),
  ("wachtOpRonde: een lopende ronde telt", "    if (sync.rondeKlaar > na) return true;", "    if (sync.rondeKlaar >= na && !sync.bezig) return true;"),
  ("klok: tu niet gecorrigeerd", "  const tu = new Date(nu.getTime() - (sch !== null && Math.abs(sch) > SCHEEF_GRENS ? sch : 0)).toISOString().slice(0, 16);", "  const tu = nu.toISOString().slice(0, 16);"),
- ("klok: niet eerst meten", "      if (scheefNu() === null && !sync.scheefGepeild) {", "      if (false) {"),
+ ("klok: niet eerst meten", "  if (scheefNu() === null && !sync.scheefGepeild) {", "  if (false) {"),
  ("naam: zonder aria-label", ' aria-label="Naam" rows="1"', ' rows="1"'),
  ('spring: lijstnaam in plaats van datum', 'metLijst = !(o && o.spring);', 'metLijst = true;'),
  ("lijsttal: gedane tellen mee", "if (r.lijst && !isGedaan(r) && prioPast(r.prio))", "if (r.lijst && prioPast(r.prio))"),
@@ -459,7 +459,7 @@ M = [
     ('5zBK blok niet open', "doen.filter = 'alles'; blokOpen('nieuw'); keuzeBewaren", "doen.filter = 'alles'; keuzeBewaren"),
     ('5zBL timer kijkt niet naar het volgnummer', 'if (nu && nu.dataset.keer === keer) meldingWeg(id);', 'if (nu) meldingWeg(id);'),
     ('5zBL geen nieuw volgnummer', '  el.dataset.keer = String(++meldingKeer);\n', ''),
-    ('5zBM apparaat niet meegegeven', 'b && centraalModel ? centraalModel.instellingen : undefined, apparaat);\n    if (!ronde.ok && vervangt)', 'b && centraalModel ? centraalModel.instellingen : undefined);\n    if (!ronde.ok && vervangt)'),
+    ('5zBM apparaat niet meegegeven', 'b && centraalModel ? centraalModel.instellingen : undefined, apparaat);\n  if (!ronde.ok && vervangt)', 'b && centraalModel ? centraalModel.instellingen : undefined);\n  if (!ronde.ok && vervangt)'),
     ('5zBI oude keuzes blijven staan', " for (const k of OUDE_SLEUTELS) kvDel(k); }", ' }'),
     ('5zBO voorbeeld toont de opgeslagen stand', 'naam: schoonTekst(bewerkStand.naam) || x.naam, notitie: schoonNotitie(bewerkStand.notitie),', 'naam: x.naam, notitie: x.notitie,'),
     ('5zBO Nieuw-tik telt niet bij opslaan', 'bewerkStand.nieuwGetikt ? (', 'false ? ('),
@@ -479,7 +479,7 @@ M = [
     ('5zBQ meting telt als botsing', '{ botsingen++; continue; } // intussen', '{ continue; } // intussen'),
     ('5zBQ meting kost een poging', 'for (let poging = 0; poging < 8 && botsingen < 4; poging++)', 'for (let poging = 0; poging < 4 && botsingen < 4; poging++)'),
     ('5zBQ maximum botsingen weg', 'poging < 8 && botsingen < 4;', 'poging < 8;'),
-    ('5zBQ klokverschil-vlag blijft', "      sync.scheefGepeild = false;\n    }\n", "    }\n"),
+    ('5zBQ klokverschil-vlag blijft', "  sync.scheefGepeild = false;\n  return false;\n}", "  return false;\n}"),
     ('5zBQ klokvlag blijft', '{ meldingWeg(M.klok); sync.gepeild = false; }', 'meldingWeg(M.klok);'),
     ('5zBQ aanmaken steeds opnieuw', 'if (gemaakt || !(await bestandMaken', 'if (!(await bestandMaken'),
     ('5zBR toetsenbord: weer de rekensom', 'const over = metToetsen && kopM.length ?', 'const over = false ?'),
@@ -569,6 +569,13 @@ M = [
     ('5zC3 Lijsten houdt zijn teller', "logStand.max = perKeer; alleZoek.max = perKeer; doen.max.clear();", "logStand.max = perKeer; alleZoek.max = perKeer;"),
     ('5zC3 onbekende waarde toegelaten', "perKeer = PER_KEER_KEUZES.indexOf(v) !== -1 ? v : 50;", "perKeer = +v || 50;"),
     ('5zC3 150 ontbreekt', "const PER_KEER_KEUZES = [25, 50, 100, 150, 250];", "const PER_KEER_KEUZES = [25, 50, 100, 250];"),
+    ('r9 voorcontroles genegeerd', "  if (vooraf) return vooraf;\n", ""),
+    ('r9 onleesbaar genegeerd', "    if (onleesbaar) return onleesbaar;\n", ""),
+    ('r9 na klokmeting geen nieuwe poging', "    if (await klokTijdenCorrigeren(appMap, b, opgehaald, remoteTekst, inBehandeling)) continue;", "    await klokTijdenCorrigeren(appMap, b, opgehaald, remoteTekst, inBehandeling);"),
+    ('r9 afronden overgeslagen', "    rondeAfronden(b, ronde, inBehandeling, verstuurd);\n", ""),
+    ('r9 veranderd nooit doorgegeven', "return { veranderd: geschreven.veranderd, zelfde };", "return { veranderd: false, zelfde };"),
+    ('r9 meting zet geen kopie', "  if (pr.item) { zetKopie(b, nieuweKopie(remoteTekst, pr.item)); await bewaarKopie(b); }\n", ""),
+    ('r9 teVersturen negeert de grens', "  const l = wachtrij.slice(0, tot).filter((h) => doelVan(h) === b);", "  const l = wachtrij.filter((h) => doelVan(h) === b);"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
@@ -577,7 +584,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

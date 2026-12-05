@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lUja1pM/CeXp2An+73WSREt2T/DYaUI3I1CFHKj0Hfc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZGQB9Ha/r2M/KJSyOunrQ0QzvSakxw5lQPv7NyTCbkY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0BB</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0BC</div>
   </section>
 </main>
 
@@ -2589,7 +2589,7 @@ async function kvSetWachtrij(waarde) {
   });
   if (wachtrijSamen(opgeslagen, weg)) {
     bouwModel(); tekenAlles();
-    if (navigator.onLine && verstuurbaar(wachtrij)) planSync(0);
+    if (navigator.onLine && aantalBekend(wachtrij)) planSync(0);
   }
 }
 /* Aan het begin van elke ronde (binnen de lock, dus alleen dit venster synchroniseert): het geheugen gelijk aan de
@@ -4153,7 +4153,7 @@ async function naRondeOpslaan(verstuurd, bestanden) {
    Andere mappen worden niet gelezen. */
 function rondeBestanden() {
   const uit = [];
-  for (const h of wachtrij.slice(0, nuVerstuurbaar(wachtrij))) { const b = doelVan(h); if (uit.indexOf(b) === -1) uit.push(b); }
+  for (const h of wachtrij.slice(0, aantalNuTeVersturen(wachtrij))) { const b = doelVan(h); if (uit.indexOf(b) === -1) uit.push(b); }
   for (const b of ['', gekozen]) if ((b === '' || b) && uit.indexOf(b) === -1) uit.push(b);
   /* Een map die je in het bewerkscherm kiest om naartoe te verplaatsen, zonder kopie hier: ophalen (§4.5). */
   for (const b of sync.halen) if (!kopieVan(b) && uit.indexOf(b) === -1) uit.push(b);
@@ -4231,11 +4231,11 @@ async function syncRonde() {
     sync.rondeKlaar = dezeRonde;
     tekenWolk();
     if (sync.opnieuw) { sync.opnieuw = false; planSync(SYNC_PAUZE); }
-    else if (nuVerstuurbaar(wachtrij) && !sync.offline && !sync.fout) planSync(SYNC_PAUZE);
+    else if (aantalNuTeVersturen(wachtrij) && !sync.offline && !sync.fout) planSync(SYNC_PAUZE);
     /* Iets dat nog in zijn Ongedaan-tijd zit (map verwijderen): daarna versturen. */
     else if (wachtrij.some((h) => h.wacht > Date.now()) && !sync.offline) planSync(Math.min(...wachtrij.filter((h) => h.wacht > Date.now()).map((h) => h.wacht)) - Date.now() + 200, true);
     /* Mislukt met iets dat nog weg moet: zelf opnieuw, na de wachttijd (niet bij opnieuw aanmelden: dat wacht op jou). */
-    else if (sync.mislukt && verstuurbaar(wachtrij) && !sync.offline && !sync.aanmelden) planSync(0);
+    else if (sync.mislukt && aantalBekend(wachtrij) && !sync.offline && !sync.aanmelden) planSync(0);
     nieuwereWijzigingenMelden();
     zwerversAfhandelen();
     /* De gekozen map kon niet worden opgehaald (geen verbinding): terug naar de vorige (§4.4). */
@@ -4347,22 +4347,20 @@ function onbekendeMapVervallen(b, handelingen) {
   rondeKlaar({ alias: new Map(), opgelost: [bestandsnaam(b) + ': map bestaat niet (meer); ' + telTekst(handelingen.length, 'wijziging', 'wijzigingen') + ' niet doorgevoerd'], resultaten: [] }, handelingen, null);
   meldResultaten(handelingen.map((h) => ({ status: 'vervallen', reden: 'map-weg', h })));
 }
-/* Eén bestand in een ronde: ophalen, de wachtrij voor dit bestand toepassen, terugschrijven met If-Match (bij 412
-   opnieuw). Geeft { veranderd, zelfde } of { fout } of { geenToegang }. */
-/* alleenOmzetten: alleen langs om een oud formaat om te zetten; ontbreekt het bestand, dan niets maken. */
-async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
-  const naam = bestandsnaam(b);
-  if (!GELDIG_DOEL(b)) return { fout: 'ongeldig bestand ' + b };
-  const klaarVoorVerzenden = nuVerstuurbaar(wachtrij);
-  /* Een vertrek wacht (met wat erna komt voor dit bestand) tot zijn ontvang geschreven is (§4.5): nooit nergens. */
-  const voorDit = () => {
-    const l = wachtrij.slice(0, klaarVoorVerzenden).filter((h) => doelVan(h) === b);
-    let i = l.findIndex((h) => (h.actie === 'vertrek' || h.actie === 'bestandWeg') && wachtrij.some((x) => x.actie === 'ontvang' && x.paar === h.paar));
-    /* Het bestand weghalen gaat apart: eerst wat ervoor staat gewoon schrijven, dan (een volgende ronde) weg. */
-    const j = l.findIndex((h) => h.actie === 'bestandWeg');
-    if (j > 0 && (i === -1 || j < i)) i = j;
-    return i === -1 ? l : l.slice(0, i);
-  };
+/* Welke handelingen nu voor bestand b mogen gaan: de eerste tot (aantalNuTeVersturen bij het begin van de ronde)
+   met dit doel. Een vertrek wacht (met wat erna komt voor dit bestand) tot zijn ontvang geschreven is (§4.5): nooit
+   nergens. Telkens opnieuw uitgerekend, want de wachtrij kan tussen twee pogingen veranderen. */
+function teVersturenVoor(b, tot) {
+  const l = wachtrij.slice(0, tot).filter((h) => doelVan(h) === b);
+  let i = l.findIndex((h) => (h.actie === 'vertrek' || h.actie === 'bestandWeg') && wachtrij.some((x) => x.actie === 'ontvang' && x.paar === h.paar));
+  /* Het bestand weghalen gaat apart: eerst wat ervoor staat gewoon schrijven, dan (een volgende ronde) weg. */
+  const j = l.findIndex((h) => h.actie === 'bestandWeg');
+  if (j > 0 && (i === -1 || j < i)) i = j;
+  return i === -1 ? l : l.slice(0, i);
+}
+/* Ronde, stap 1: de gevallen waarin het bestand niet wordt opgehaald. Geeft de uitkomst van de ronde (of een
+   belofte daarvan), of null als de ronde gewoon doorgaat. */
+function rondeVooraf(appMap, b, verstuurd, voorDit) {
   /* Onbekend: niet hier, niet in het model en niet in het net opgehaalde doen.json (dat telt ook bij de eerste ronde). */
   if (b && !kopieVan(b) && !(centraalModel && centraalModel.mappen.has(b)) && !(sync.centraal && sync.centraal.has(b))) {
     const weg = voorDit();
@@ -4377,6 +4375,92 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
   const kent = (sync.centraal ? sync.centraal.has(b) : !!(centraalModel && centraalModel.mappen.has(b)))
     || wachtrij.some((h) => h.soort === 'map' && h.id === b && (h.actie === 'nieuw' || h.actie === 'terug'));
   if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return mapEldersWeg(b, voorDit());
+  return null;
+}
+/* Hetzelfde bestand ongewijzigd terugschrijven (veilig: zelfde inhoud), om de servertijd te meten. */
+async function zelfdeTerugschrijven(appMap, b, opgehaald, remoteTekst) {
+  const pr = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, remoteTekst);
+  if (pr.item) { zetKopie(b, nieuweKopie(remoteTekst, pr.item)); await bewaarKopie(b); }
+}
+/* Ronde, stap 2: handelingen met een nog niet gecorrigeerde tijd (tuRuw) en nog geen gemeten klokverschil: eerst één
+   keer hetzelfde bestand terugschrijven om het te meten (geeft true: opnieuw ophalen), dan de tijden corrigeren. */
+async function klokTijdenCorrigeren(appMap, b, opgehaald, remoteTekst, inBehandeling) {
+  if (!inBehandeling.some((h) => h.tuRuw)) return false;
+  if (scheefNu() === null && !sync.scheefGepeild) {
+    sync.scheefGepeild = true;
+    await zelfdeTerugschrijven(appMap, b, opgehaald, remoteTekst);
+    return true;
+  }
+  const sch = scheefNu();
+  for (const h of inBehandeling) if (h.tuRuw) {
+    if (sch !== null && Math.abs(sch) > SCHEEF_GRENS && TIJDSTIP.test(String(h.tu || ''))) h.tu = new Date(Date.parse(h.tu + 'Z') - sch).toISOString().slice(0, 16);
+    delete h.tuRuw;
+  }
+  /* Verwerkt: komen er later weer handelingen zonder gemeten klokverschil, dan opnieuw meten. */
+  sync.scheefGepeild = false;
+  return false;
+}
+/* Ronde, stap 3: de wachtrij op het bestand toepassen. Offline teruggezet (vervang vooraan, stap 12): ook als het
+   bestand in OneDrive onleesbaar is, met de backup als basis (die vervangt toch alles). */
+function rondeUitrekenen(b, remote, inBehandeling, opgehaald) {
+  const vervangt = inBehandeling.find((h) => h.actie === 'vervang');
+  let ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && centraalModel ? centraalModel.instellingen : undefined, apparaat);
+  if (!ronde.ok && vervangt) ronde = synchroniseer(vervangt.tekst, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && centraalModel ? centraalModel.instellingen : undefined, apparaat);
+  return { ronde, vervangt };
+}
+/* Ronde, stap 4: onleesbaar? Dan { fout } (en de inhoud bewaard voor de melding); anders de lees- en klokmeldingen
+   bijwerken en null. */
+function rondeGelezen(b, naam, ronde, opgehaald, remote) {
+  const onl = onleesbaarVan(b);
+  if (!ronde.ok) { onl.eTag = opgehaald.item.eTag; onl.inhoud = remote; return { fout: onleesbaarMelden(ronde, b) }; }
+  onl.eTag = ''; onl.inhoud = null;
+  meldingWeg(mid(M.bestand, b));
+  for (const x of Array.from(sync.leesFout)) if (x.indexOf(naam + ' ') === 0) sync.leesFout.delete(x);
+  if (ronde.klokVerdacht) sluitMelding(M.klok, 'De datum van dit apparaat lijkt niet te kloppen. Opruimen wacht tot hij klopt.');
+  else { meldingWeg(M.klok); sync.gepeild = false; } // weer verdacht later: opnieuw meten
+  return null;
+}
+/* Ronde, stap 5: het resultaat vastleggen. Niets gewijzigd: alleen de kopie bijwerken. Wel gewijzigd: dagbackup,
+   bij terugzetten eerst de stand van daarvoor, dan schrijven met If-Match. Geeft { veranderd } of { botsing }
+   (intussen gewijzigd: opnieuw lezen en toepassen); andere fouten gooien. */
+async function rondeSchrijven(appMap, b, naam, opgehaald, remoteTekst, ronde, vervangt, inBehandeling) {
+  if (!ronde.gewijzigd) {
+    const oud = kopieVan(b);
+    /* Nog geen kopie hier (net opgehaald voor zoeken of verplaatsen): ook veranderd, zodat het model er komt. */
+    const veranderd = !oud || getekendeETag(b) !== opgehaald.item.eTag || inBehandeling.length > 0;
+    zetKopie(b, nieuweKopie(remoteTekst, opgehaald.item, oud && typeof oud.scheef === 'number' ? oud.scheef : null));
+    return { veranderd };
+  }
+  /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. */
+  if (!ronde.klokVerdacht) await dagbackup(appMap, remoteTekst, b);
+  /* Terugzetten (vervang): eerst de stand van daarvoor bewaren; lukt dat niet, dan nu niet schrijven. */
+  if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst))) throw new Error('de stand van vóór het terugzetten van ' + naam + ' kon niet worden bewaard');
+  const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
+  if (res.botsing) return { botsing: true };
+  if (res.fout) throw new Error('schrijven ' + naam + ': code ' + res.fout);
+  zetKopie(b, nieuweKopie(ronde.tekst, res.item));
+  return { veranderd: true };
+}
+/* Ronde, stap 6: pas nu verstuurd; resultaten melden; onthouden dat dit bestand de volgende keer overgeslagen kan
+   worden (alleen als er niets meer voor in de wachtrij staat). */
+function rondeAfronden(b, ronde, inBehandeling, verstuurd) {
+  for (const h of inBehandeling) if (h.hid) verstuurd.add(h.hid);
+  rondeKlaar(ronde, inBehandeling, verstuurd);
+  meldResultaten(ronde.resultaten);
+  const k = kopieVan(b);
+  sync.overslaan.set(b, k && !wachtrij.some((h) => doelVan(h) === b) ? rondeSleutel(k.eTag) : '');
+}
+/* Eén bestand in een ronde: ophalen, de wachtrij voor dit bestand toepassen, terugschrijven met If-Match (bij 412
+   opnieuw). Geeft { veranderd, zelfde } of { fout } of { geenToegang }. De stappen staan hierboven; hier alleen de
+   volgorde en de pogingen. */
+/* alleenOmzetten: alleen langs om een oud formaat om te zetten; ontbreekt het bestand, dan niets maken. */
+async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
+  const naam = bestandsnaam(b);
+  if (!GELDIG_DOEL(b)) return { fout: 'ongeldig bestand ' + b };
+  const klaarVoorVerzenden = aantalNuTeVersturen(wachtrij);
+  const voorDit = () => teVersturenVoor(b, klaarVoorVerzenden);
+  const vooraf = rondeVooraf(appMap, b, verstuurd, voorDit);
+  if (vooraf) return vooraf;
   /* Opnieuw proberen: alleen "intussen gewijzigd" telt voor het maximum van 4; opnieuw aanmaken en de twee
      klokmetingen gebeuren elk hooguit één keer (de meetvlaggen), en 8 rondes is de harde grens. */
   let botsingen = 0, gemaakt = false;
@@ -4399,88 +4483,42 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     if (!opgehaald.bytes && !inBehandeling.length && sync.overslaan.get(b) === rondeSleutel(opgehaald.item.eTag)) return { veranderd: false, zelfde: true };
     const remote = opgehaald.bytes || opgehaald.tekst;
     const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
-    /* Handelingen met een nog niet gecorrigeerde tijd (tuRuw) en nog geen gemeten klokverschil: eerst één keer hetzelfde
-       bestand terugschrijven (veilig: zelfde inhoud) om het te meten, dan de tijden corrigeren. */
-    if (inBehandeling.some((h) => h.tuRuw)) {
-      if (scheefNu() === null && !sync.scheefGepeild) {
-        sync.scheefGepeild = true;
-        const pr = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, remoteTekst);
-        if (pr.item) { zetKopie(b, nieuweKopie(remoteTekst, pr.item)); await bewaarKopie(b); }
-        continue;
-      }
-      const sch = scheefNu();
-      for (const h of inBehandeling) if (h.tuRuw) {
-        if (sch !== null && Math.abs(sch) > SCHEEF_GRENS && TIJDSTIP.test(String(h.tu || ''))) h.tu = new Date(Date.parse(h.tu + 'Z') - sch).toISOString().slice(0, 16);
-        delete h.tuRuw;
-      }
-      /* Verwerkt: komen er later weer handelingen zonder gemeten klokverschil, dan opnieuw meten. */
-      sync.scheefGepeild = false;
-    }
-    /* Offline teruggezet (vervang vooraan, stap 12): ook als het bestand in OneDrive onleesbaar is, met de backup
-       als basis (die vervangt toch alles). */
-    const vervangt = inBehandeling.find((h) => h.actie === 'vervang');
-    let ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && centraalModel ? centraalModel.instellingen : undefined, apparaat);
-    if (!ronde.ok && vervangt) ronde = synchroniseer(vervangt.tekst, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && centraalModel ? centraalModel.instellingen : undefined, apparaat);
+    if (await klokTijdenCorrigeren(appMap, b, opgehaald, remoteTekst, inBehandeling)) continue;
+    const { ronde, vervangt } = rondeUitrekenen(b, remote, inBehandeling, opgehaald);
     /* Het bestand was precies de eigen kopie (niet opnieuw gedownload) en er veranderde niets anders dan de eigen wachtrij. */
     const zelfde = !opgehaald.bytes && getekendeETag(b) === opgehaald.item.eTag && !!ronde.ok && !ronde.meerDanWachtrij;
-    const onl = onleesbaarVan(b);
-    if (!ronde.ok) { onl.eTag = opgehaald.item.eTag; onl.inhoud = remote; return { fout: onleesbaarMelden(ronde, b) }; }
-    onl.eTag = ''; onl.inhoud = null;
-    meldingWeg(mid(M.bestand, b));
-    for (const x of Array.from(sync.leesFout)) if (x.indexOf(naam + ' ') === 0) sync.leesFout.delete(x);
-    if (ronde.klokVerdacht) sluitMelding(M.klok, 'De datum van dit apparaat lijkt niet te kloppen. Opruimen wacht tot hij klopt.');
-    else { meldingWeg(M.klok); sync.gepeild = false; } // weer verdacht later: opnieuw meten
+    const onleesbaar = rondeGelezen(b, naam, ronde, opgehaald, remote);
+    if (onleesbaar) return onleesbaar;
     /* Verdacht (bv. na lang niet gebruiken): één keer hetzelfde bestand terugschrijven om de servertijd te
        meten, ook als er iets te schrijven is (veilig: zelfde inhoud); daarna opnieuw, dan meestal niet meer verdacht. */
     if (ronde.klokVerdacht && !sync.gepeild) {
       sync.gepeild = true;
-      const pr = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, remoteTekst);
-      if (pr.item) { zetKopie(b, nieuweKopie(remoteTekst, pr.item)); await bewaarKopie(b); }
+      await zelfdeTerugschrijven(appMap, b, opgehaald, remoteTekst);
       continue;
     }
-    let veranderd;
-    if (!ronde.gewijzigd) {
-      const oud = kopieVan(b);
-      /* Nog geen kopie hier (net opgehaald voor zoeken of verplaatsen): ook veranderd, zodat het model er komt. */
-      veranderd = !oud || getekendeETag(b) !== opgehaald.item.eTag || inBehandeling.length > 0;
-      zetKopie(b, nieuweKopie(remoteTekst, opgehaald.item, oud && typeof oud.scheef === 'number' ? oud.scheef : null));
-    } else {
-      /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. */
-      if (!ronde.klokVerdacht) await dagbackup(appMap, remoteTekst, b);
-      /* Terugzetten (vervang): eerst de stand van daarvoor bewaren; lukt dat niet, dan nu niet schrijven. */
-      if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst))) throw new Error('de stand van vóór het terugzetten van ' + naam + ' kon niet worden bewaard');
-      const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
-      if (res.botsing) { botsingen++; continue; } // intussen gewijzigd: opnieuw lezen en toepassen
-      if (res.fout) throw new Error('schrijven ' + naam + ': code ' + res.fout);
-      zetKopie(b, nieuweKopie(ronde.tekst, res.item));
-      veranderd = true;
-    }
-    /* Pas nu verstuurd. */
-    for (const h of inBehandeling) if (h.hid) verstuurd.add(h.hid);
-    rondeKlaar(ronde, inBehandeling, verstuurd);
-    meldResultaten(ronde.resultaten);
-    const k = kopieVan(b);
-    sync.overslaan.set(b, k && !wachtrij.some((h) => doelVan(h) === b) ? rondeSleutel(k.eTag) : '');
-    return { veranderd, zelfde };
+    const geschreven = await rondeSchrijven(appMap, b, naam, opgehaald, remoteTekst, ronde, vervangt, inBehandeling);
+    if (geschreven.botsing) { botsingen++; continue; } // intussen gewijzigd: opnieuw lezen en toepassen
+    rondeAfronden(b, ronde, inBehandeling, verstuurd);
+    return { veranderd: geschreven.veranderd, zelfde };
   }
   /* Vier keer "intussen gewijzigd": geen valse "Bijgewerkt". */
   throw new Error(naam + ' werd steeds tegelijk gewijzigd');
 }
 
-/* Een handeling die deze versie niet kent (gemaakt door een nieuwere versie in een ander venster): niet laten
-   vervallen maar laten wachten, met wat erna komt (volgorde), tot de app is bijgewerkt. */
-function verstuurbaar(rij) {
+/* Hoeveel handelingen vooraan in rij deze versie kent. Een handeling die hij niet kent (gemaakt door een nieuwere
+   versie in een ander venster) laat hij niet vervallen maar wachten, met wat erna komt (volgorde), tot de app is bijgewerkt. */
+function aantalBekend(rij) {
   const i = rij.findIndex((h) => !h || !eigen(HANDELINGEN, h.actie));
   return i === -1 ? rij.length : i;
 }
-/* Wat nu verstuurd mag worden: tot een handeling die op de nieuwste versie wacht, of die nog in zijn Ongedaan-tijd
+/* Hoeveel handelingen vooraan nu verstuurd mogen worden: tot een handeling die op de nieuwste versie wacht, of die nog in zijn Ongedaan-tijd
    zit (wacht: tijdstip in ms; map verwijderen, stap 10). */
-function nuVerstuurbaar(rij) {
+function aantalNuTeVersturen(rij) {
   const i = rij.findIndex((h) => h && h.wacht > Date.now());
-  return Math.min(verstuurbaar(rij), i === -1 ? rij.length : i);
+  return Math.min(aantalBekend(rij), i === -1 ? rij.length : i);
 }
 /* Staat er iets in de wachtrij dat op de nieuwste versie wacht? Dan zeggen terugzetten en afmelden dat. */
-function nieuwereWachten() { return verstuurbaar(wachtrij) < wachtrij.length; }
+function nieuwereWachten() { return aantalBekend(wachtrij) < wachtrij.length; }
 const NIEUWER_TEKST = 'Er wacht een wijziging op de nieuwste versie; werk eerst de app bij.';
 /* "… gaan verloren bij afmelden", met eerst de tekst hierboven als er iets op de nieuwste versie wacht. */
 function wachtrijVerlorenTekst(bij) {
@@ -4489,7 +4527,7 @@ function wachtrijVerlorenTekst(bij) {
     : telTekst(n, 'wijziging staat', 'wijzigingen staan') + ' nog niet in OneDrive en ' + gaat + ' verloren bij ' + bij + '.';
 }
 function nieuwereWijzigingenMelden() {
-  const n = wachtrij.length - verstuurbaar(wachtrij);
+  const n = wachtrij.length - aantalBekend(wachtrij);
   if (n === sync.nieuwer) return; // niet elke ronde opnieuw opbouwen (en voorlezen)
   sync.nieuwer = n;
   if (!n) { meldingWeg(M.nieuwer); return; }
