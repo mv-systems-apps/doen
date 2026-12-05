@@ -162,6 +162,16 @@ MUTATIES = [
   ('doenBlokken: Eén lijst zonder vastgezet eerst', "const rijen = vastRijen.concat(volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest));", "const rijen = volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest);"),
   ('doenBlokken: sortering vast op A–Z', "  const volgorde = (l) => blokVolgorde(l, vandaag, actief, sorteerDatum);", "  const volgorde = (l) => blokVolgorde(l, vandaag, actief, false);"),
   ('doenBlokken: volgVan genegeerd', "      if (gelijk.length) volg = volgVan(gelijk);", ""),
+  ('gew: oudere wint toch (vergelijking weg)', "  if (t && g && t < g) return { status: 'vervallen', reden: 'later-gewijzigd', vorige: cur };", ""),
+  ('gew: vergelijking omgedraaid', "  if (t && g && t < g) return { status: 'vervallen', reden: 'later-gewijzigd', vorige: cur };", "  if (t && g && t > g) return { status: 'vervallen', reden: 'later-gewijzigd', vorige: cur };"),
+  ('gew: naam zonder tijdregel', "if (vorige !== (h.oud || '')) { const g = gewLees(r).get('naam'); if (t && g && t < g)", "if (vorige !== (h.oud || '')) { const g = gewLees(r).get('naam'); if (false)"),
+  ('gew: tijd niet vastgelegd bij zet', "  const zet = () => { r[h.veld] = nieuw; gewZet(r, h.veld, t); };", "  const zet = () => { r[h.veld] = nieuw; };"),
+  ('gew: ook een eerdere tijd overschrijft', "if ((m.get(veld) || '') >= t) return;", ""),
+  ('gew: ook bij een map', "  const t = eigen(SCHEMA[h.soort], 'gew') && !spec.samen ? handelingTijd(h) : '';", "  const t = !spec.samen ? handelingTijd(h) : '';"),
+  ('gew: ook stille velden', "  const t = eigen(SCHEMA[h.soort], 'gew') && !spec.samen ? handelingTijd(h) : '';", "  const t = eigen(SCHEMA[h.soort], 'gew') ? handelingTijd(h) : '';"),
+  ('gew: niet opgeruimd', "    if (weg) { gewSchrijf(r, m); n++; }", ""),
+  ('gew: opruimen telt niet', "    if (weg) { gewSchrijf(r, m); n++; }", "    if (weg) { gewSchrijf(r, m); }"),
+  ('gew: niet streng gelezen', "    gew: { type: 'tekst', streng: true, geldig:", "    gew: { type: 'tekst', geldig:"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()

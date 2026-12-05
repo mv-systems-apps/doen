@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mWX44hEIBCcgjMfPF/vL4BNorcQZDD2lVcfrVfVyj4g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vAWjC4nZCCP+ecfxVYKHzIgWPdRbEinwE+d7C/iiZSY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -233,7 +233,7 @@
   .synctoestand .woord{font-size:20px;font-weight:700}
   .synctoestand .sub{font-size:17px;color:var(--grijs)}
   .synctoestand.warn .woord,.synctoestand.warn .sub{color:#A84A0A}
-  .logregel{padding:10px 14px;font-size:17px;line-height:1.35}
+  .logregel{padding:10px 14px;font-size:17px;line-height:1.35;white-space:pre-line}
   .logregel .tijd{display:block;color:var(--grijs)}
   .backuprij .nm{flex:1;line-height:1.3}
   .backuprij .sub{display:block;font-size:17px;color:var(--grijs)}
@@ -809,7 +809,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0A4</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0A5</div>
   </section>
 </main>
 
@@ -1002,7 +1002,11 @@ const SCHEMA = {
     opu: { type: 'tekst', streng: true, geldig: ALS_TIJD },
     /* ontv: wanneer het item in dit bestand kwam door verplaatsen (wereldtijd van de handeling). Staat
        dezelfde id in twee bestanden, dan wint de nieuwste ontv (§4.5). */
-    ontv: { type: 'tekst', streng: true, geldig: ALS_TIJD }
+    ontv: { type: 'tekst', streng: true, geldig: ALS_TIJD },
+    /* gew: per veld wanneer het laatst gewijzigd is (wereldtijd van de handeling), "naam=… notitie=…". Tegelijk gewijzigd:
+       de wijziging die echt het laatst is gedaan wint, niet wie het laatst synchroniseert (review 5 dec, punt 2). Ouder dan
+       GEW_DAGEN: weg bij het opruimen. Een optioneel veld, geen nieuw formaat. */
+    gew: { type: 'tekst', streng: true, geldig: OOK_LEEG((v) => GEW_PATROON.test(v)) }
   },
   /* Archief: logboek van wat gedaan is (wat, wanneer). Sinds 1 dec komt een actie hier pas bij archiveren (de knop bij
      Gedaan, of na de bewaartijd), met zijn datum, herhaling (van de herhalende), notitie en lijst; volledig: "1" bij
@@ -1050,6 +1054,12 @@ const WEG_ALS_LEEG = ['mappen', 'lijsten', 'archief'];
 /* Logboek met naam en tijd, nieuwste eerst: Archief. */
 const LOG_SOORTEN = ['archief'];
 const TIJDSTIP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const GEW_PATROON = /^[a-z]+=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}( [a-z]+=\d{4}-\d{2}-\d{2}T\d{2}:\d{2})*$/;
+const GEW_DAGEN = 30;
+/* gew lezen en bijwerken (zie SCHEMA.item.gew). Alleen later dan wat er staat. */
+function gewLees(r) { const m = new Map(); if (r && r.gew) for (const d of String(r.gew).split(' ')) { const i = d.indexOf('='); if (i > 0) m.set(d.slice(0, i), d.slice(i + 1)); } return m; }
+function gewSchrijf(r, m) { const t = Array.from(m.keys()).sort().map((k) => k + '=' + m.get(k)).join(' '); if (t) r.gew = t; else delete r.gew; }
+function gewZet(r, veld, t) { if (!t) return; const m = gewLees(r); if ((m.get(veld) || '') >= t) return; m.set(veld, t); gewSchrijf(r, m); }
 /* Archief: logboek (wat, wanneer). Hoeveel er blijven: 0 t/m 1000, standaard 500. */
 const LOG_BEWAREN = /^(0|[1-9]\d{0,2}|1000)$/;
 const LOG_STANDAARD = 500;
@@ -1527,8 +1537,10 @@ function handelZet(model, h, verz, r) {
   if (spec.geldig && !spec.geldig(h.nieuw || '')) return { status: 'vervallen', reden: 'ongeldig' };
   const cur = r[h.veld] || '';
   const oud = h.oud || '', nieuw = h.nieuw || '';
-  const zet = () => { r[h.veld] = nieuw; };
-  if (cur === nieuw) return { status: 'al' };
+  /* Alleen velden met een botsingsregel (geen stille of technische velden zoals klaar en archief). */
+  const t = eigen(SCHEMA[h.soort], 'gew') && !spec.samen ? handelingTijd(h) : '';
+  const zet = () => { r[h.veld] = nieuw; gewZet(r, h.veld, t); };
+  if (cur === nieuw) { gewZet(r, h.veld, t); return { status: 'al' }; }
   if (cur === oud) { zet(); return { status: 'ok' }; }
   /* Technische velden (gedaan, dag van de maand): geen
      botsingsmelding; bij twee datums wint stil de nieuwste. */
@@ -1537,6 +1549,9 @@ function handelZet(model, h, verz, r) {
     zet();
     return { status: 'ok' };
   }
+  /* Beide gewijzigd: de wijziging die echt het laatst is gedaan wint. Zonder tijden (oud item, oudere app): zoals vroeger. */
+  const g = gewLees(r).get(h.veld);
+  if (t && g && t < g) return { status: 'vervallen', reden: 'later-gewijzigd', vorige: cur };
   zet();
   return { status: 'botsing', vorige: cur };
 }
@@ -1545,8 +1560,10 @@ function zetNaam(verz, h, r) {
   if (!nieuw) return { status: 'vervallen', reden: 'ongeldig' };
   if (r.naam === nieuw) return { status: 'al' };
   if (!isGedaan(r) && zoekOpNaam(verz, nieuw, r.id)) return { status: 'vervallen', reden: 'naam-bezet' };
-  const vorige = r.naam;
+  const vorige = r.naam, t = eigen(SCHEMA[h.soort], 'gew') ? handelingTijd(h) : '';
+  if (vorige !== (h.oud || '')) { const g = gewLees(r).get('naam'); if (t && g && t < g) return { status: 'vervallen', reden: 'later-gewijzigd', vorige }; }
   r.naam = nieuw;
+  gewZet(r, 'naam', t);
   return vorige === (h.oud || '') ? { status: 'ok' } : { status: 'botsing', vorige };
 }
 
@@ -1720,6 +1737,14 @@ function opruimen(model, nu) {
     /* Na de bewaartijd naar Archief, zoals de archiefknop; Archief uit: weg zoals vroeger. */
     if (archief && !model.archief.has(archiefId(r.id))) { try { model.archief.set(archiefId(r.id), recordUitJson('archief', archiefId(r.id), archiefVelden(model, r))); } catch (e) { /* liever niets dan half */ } }
     model.items.delete(r.id); n++;
+  }
+  /* Tijden in gew ouder dan GEW_DAGEN: weg (alleen nodig zolang een ander apparaat nog iets kan sturen). */
+  const gg = new Date(nu.getTime() - GEW_DAGEN * 864e5).toISOString().slice(0, 16); // wereldtijd, zoals tu
+  for (const r of model.items.values()) {
+    if (!r.gew) continue;
+    const m = gewLees(r); let weg = false;
+    for (const [k, t] of Array.from(m)) if (t < gg) { m.delete(k); weg = true; }
+    if (weg) { gewSchrijf(r, m); n++; }
   }
   /* Archief niet op tijd; het aantal begrenst logBeperken (instelling archief, standaard 500). */
   return n;
@@ -3035,7 +3060,7 @@ async function keuzesWissen(alleenPerAppMap) {
   }
 }
 /* Elke sleutel die de app op de telefoon bewaart: de verbinding en de gegevens, plus de keuzes. */
-const ALLE_SLEUTELS = ['auth', 'apparaat', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap', 'formaatNagekeken', 'klad'].concat(Object.keys(KEUZES));
+const ALLE_SLEUTELS = ['auth', 'apparaat', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap', 'formaatNagekeken', 'klad', 'botsingen'].concat(Object.keys(KEUZES));
 async function afmelden() {
   /* Niet tijdens een lopende synchronisatie: die zou de lijst daarna weer opslaan. */
   if (sync.bezig) { sluitMelding(M.afmelden, 'Even geduld: de app is aan het synchroniseren. Probeer het zo opnieuw.'); return; }
@@ -4311,7 +4336,7 @@ function naamVan(h) {
 /* Een waarde uit het bestand zoals de app hem overal toont (voor de botsingsmelding): een aantal als "1×",
    een datum als "za 5 dec" of "K4" (jaartal alleen in een ander jaar), een link als "ah.nl" of de
    zoekwoorden, herhalen als "elke week", een tijdstip als de dag; leeg als "leeg". */
-function waardeTekst(veld, v) {
+function waardeTekst(veld, v, heel) {
   const vandaag = datumTekst(new Date());
   if (v === undefined || v === null || v === '') return 'leeg';
   /* Maand en kwartaal voluit ("december", "kwartaal 1"); K4 en dec staan alleen in de lijst. */
@@ -4319,7 +4344,8 @@ function waardeTekst(veld, v) {
   if (veld === 'link') { try { return linkNaam(v); } catch (e) { return v; } }
   if (veld === 'herhaal') return herhaalWoord(v);
   if (TIJDSTIP.test(v)) return dagTekst(v, periodeTekst(v.slice(0, 10), vandaag)).lang;
-  return '"' + String(v).replace(/\n+/g, ' ') + '"';
+  /* heel: met regeleindes (het logboek); in een melding op één regel. */
+  return '"' + (heel ? String(v) : String(v).replace(/\n+/g, ' ')) + '"';
 }
 /* Wijzigingen aan een item dat er niet meer was: staat het nu in een andere map (elders verplaatst),
    dan de wijziging daarheen; nog niet gevonden en online: één ronde over alle mappen en dan opnieuw kijken; nergens:
@@ -4349,25 +4375,56 @@ function zwerversAfhandelen() {
 function meldResultaten(resultaten) {
   /* Een teruggezette map waarvan de naam bij het versturen bezet bleek: met een nummer erachter. */
   for (const r of resultaten) if (r.status === 'ok' && r.hernoemd && r.h && r.h.record) mapHernoemdMelden(r.h.id, r.h.record.naam, r.hernoemd);
-  const later = resultaten.filter((r) => r.status === 'vervallen' && r.reden === 'later-gewijzigd').map((r) => naamVan(r.h));
+  /* Een wijziging aan een veld van een item die verloor van een latere (gew): apart, hieronder. */
+  const itemZet = (r) => r.h && r.h.actie === 'zet' && r.h.soort === 'item' && isTekst(r.h.veld);
+  const later = resultaten.filter((r) => r.status === 'vervallen' && r.reden === 'later-gewijzigd' && !itemZet(r)).map((r) => naamVan(r.h));
   if (later.length) sluitMelding(M.later, ['Niet doorgevoerd, want intussen later nog gewijzigd: ', { vet: Array.from(new Set(later)).join(', ') }, '.']);
   const vervallen = resultaten.filter((r) => r.status === 'vervallen' && r.reden !== 'later-gewijzigd' && !r.zwerft && !r.verplaatsGemeld && r.h.actie !== 'vertrek' && r.h.actie !== 'ontvang').map((r) => naamVan(r.h));
   if (vervallen.length) {
     sluitMelding(M.vervallen, ['Niet doorgevoerd, want intussen verwijderd of de naam bestond al: ', { vet: Array.from(new Set(vervallen)).join(', ') }, '.']);
   }
-  const botsing = resultaten.filter((r) => r.status === 'botsing');
-  if (botsing.length) {
-    /* Eén melding per botsing; ook in het logboek. */
-    botsing.forEach((r, i) => {
-      const id = M.botsing + (i ? '-' + i : '');
-      logboek([naamVan(r.h) + ' was intussen ook gewijzigd; de andere versie was: ' + waardeTekst(r.h.veld, r.vorige) + '.']);
-      melding(id, [{ vet: naamVan(r.h) }, ' was intussen ook gewijzigd. Jouw versie staat erin; de andere was: ' + waardeTekst(r.h.veld, r.vorige) + '.'], [
-        { tekst: 'Andere terugzetten', actie: () => { meldingWeg(id); handelen([{ actie: 'zet', soort: r.h.soort, id: r.h.id, veld: r.h.veld, oud: r.h.nieuw, nieuw: r.vorige }]); } },
-        { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(id) }
-      ]);
-    });
+  /* Botsingen (review 5 dec, punt 2): tekst (naam, notitie, link) krijgt een melding die bewaard blijft tot je tikt, één per
+     item en veld; de andere velden stil, met een regel in het logboek (met regeleindes). */
+  const nieuw = [];
+  for (const r of resultaten) {
+    const verloor = r.status === 'vervallen' && r.reden === 'later-gewijzigd' && itemZet(r);
+    if (r.status !== 'botsing' && !verloor) continue;
+    const h = r.h, naam = naamVan(h);
+    if (verloor) logboek([naam + ': jouw ' + h.veld + ' is niet doorgevoerd, want later op een ander apparaat gewijzigd; jouw versie was: ' + waardeTekst(h.veld, h.nieuw, true) + '.']);
+    else logboek([naam + ' was intussen ook gewijzigd; de andere versie was: ' + waardeTekst(h.veld, r.vorige, true) + '.']);
+    if (verloor && BOTSING_MELDEN.indexOf(h.veld) === -1) continue;
+    nieuw.push({ id: M.botsing + '-' + h.id + '-' + h.veld, soort: verloor ? 'later' : 'botsing', naam, h: { soort: h.soort, id: h.id, veld: h.veld, b: doelVan(h) },
+      /* terug: de handeling bij de knop (oud = wat er nu staat). */
+      terug: verloor ? { oud: r.vorige || '', nieuw: h.nieuw || '' } : { oud: h.nieuw || '', nieuw: r.vorige || '' } });
   }
+  if (nieuw.length) botsingenBij(nieuw);
 }
+const BOTSING_MELDEN = ['naam', 'notitie', 'link'];
+/* Openstaande botsingsmeldingen: bewaard (sleutel botsingen), zodat de knop het afsluiten van de app overleeft. Na elkaar
+   schrijven, zoals het logboek. */
+function botsingenRij(fn) { const na = (botsingenRij.rij || Promise.resolve()).then(fn).catch(() => {}); botsingenRij.rij = na; return na; }
+function botsingenBij(lijst) {
+  for (const e of lijst) botsingTonen(e);
+  return botsingenRij(async () => {
+    const oud = ((await kvGet('botsingen')) || []).filter((x) => !lijst.some((e) => e.id === x.id));
+    await bewaar('botsingen', oud.concat(lijst).slice(-50));
+  });
+}
+function botsingWeg(id) {
+  meldingWeg(id);
+  return botsingenRij(async () => { const oud = (await kvGet('botsingen')) || []; if (oud.some((x) => x.id === id)) await bewaar('botsingen', oud.filter((x) => x.id !== id)); });
+}
+function botsingTonen(e) {
+  if (!e || !isTekst(e.id) || !e.h || !e.terug) return;
+  const later = e.soort === 'later';
+  const tekst = later ? [{ vet: e.naam }, ' is later op een ander apparaat gewijzigd. Jouw versie is niet doorgevoerd: ' + waardeTekst(e.h.veld, e.terug.nieuw) + '.']
+    : [{ vet: e.naam }, ' was intussen ook gewijzigd. Jouw versie staat erin; de andere was: ' + waardeTekst(e.h.veld, e.terug.nieuw) + '.'];
+  melding(e.id, tekst, [
+    { tekst: later ? 'Toch mijn versie' : 'Andere terugzetten', actie: () => { botsingWeg(e.id); handelen(metDoel([{ actie: 'zet', soort: e.h.soort, id: e.h.id, veld: e.h.veld, oud: e.terug.oud, nieuw: e.terug.nieuw }], e.h.b)); } },
+    { tekst: 'Sluiten', tweede: true, actie: () => botsingWeg(e.id) }
+  ]);
+}
+async function botsingenTerug() { for (const e of (await kvGet('botsingen')) || []) botsingTonen(e); }
 
 /* De toestand bovenaan Instellingen: icoon, één woord, wat het betekent, en de knop. */
 function tekenToestand(auth, appMap) {
@@ -9207,6 +9264,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
     basisLaagOpen();
     opslagVastzetten();
     await kladTerug().catch(() => {});
+    await botsingenTerug().catch(() => {});
     await terugVanMicrosoft();
     stilMag = true; // 5.1: alleen bij het starten
     await aanmeldingOpTijd();

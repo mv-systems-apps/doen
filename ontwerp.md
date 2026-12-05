@@ -94,9 +94,12 @@ De app-map in de eigen OneDrive, `Apps/Doen` (besloten 29 nov; naam = de app-reg
 - "Nieuw" en gezien.
 - De speciale regel "de ander zette het er later weer op" (review 1.2): één persoon, de laatste tik wint.
 - Deellink koppelen (`/shares`), "Andere map koppelen", "Geen toegang meer tot de gedeelde map".
-- Botsingen tussen eigen apparaten (besloten 29 nov): de laatste wint (`tu`). Bij tekst (naam, notitie, link) een
-  melding als thuis, met "Andere terugzetten"; alle andere velden (datum, lijst, vast, ster, afvinken) stil, met een
-  regel in het logboek.
+- Botsingen tussen eigen apparaten (besloten 29 nov, uitgewerkt 5 dec): de wijziging die echt het laatst is gedaan
+  wint (`tu` van de handeling tegen de tijd per veld in `gew` van het item), niet wie het laatst synchroniseert. Zonder
+  tijd (oud item, oudere app, tijd ouder dan 30 dagen opgeruimd): de laatste die binnenkomt. Jouw versie won: een
+  melding met "Andere terugzetten". Jouw oudere tekst (naam, notitie, link) verloor: een melding met "Toch mijn versie";
+  andere velden stil. Meldingen één per item en veld, bewaard tot je tikt (ook na afsluiten); altijd een regel in het
+  logboek, met regeleindes.
 
 ### 4.3 Wat verandert: meerdere bestanden
 - Elke handeling krijgt een doel `b`: `""` = `doen.json`, anders de map-id.
@@ -857,5 +860,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 14s. **4 dec (versie 1352952-0A2):** het vergrootglas links in elk zoekveld (Lijsten, Mappen, Archief, Welke lijst? en de andere keuzevensters) weer op een licht grijs vlak (#F3F5F8), zoals in Thuis; Knoppen zonder vlak had het weggehaald.
 14t. **5 dec (versie 1352952-0A3, review punt 8):** de indeling van Lijsten (welke blokken, in welke volgorde, welke rijen) zit nu in een losse pure functie `doenBlokken`; `tekenDoen` tekent alleen nog. Zes kerntests en vijf kernmutaties dekken de regels (Vastgezet/Nieuw, lege lijsten, zoeken en Eén lijst, A–Z en op datum, Nieuw-volgorde, Gedaan). Op het scherm verandert niets: een vergelijking van alle blokken en rijen in 48 standen (map/alle, sortering, Eén lijst, vijf filters en zoeken) is gelijk aan 0A2.
 14u. **5 dec (versie 1352952-0A4, review 5 dec punt 1):** klad van het bewerkscherm. Android sluit een app op de achtergrond zonder beforeunload; wat je veranderde ging dan stil verloren. Nu gaat een niet-opgeslagen wijziging bij naar-de-achtergrond (visibilitychange, pagehide) naar de opslag (sleutel `klad`) en gaat het bewerkscherm bij de volgende start er weer mee open, als nog niet opgeslagen (keuze A: geen vraag, geen tekst). Alleen de velden die je veranderde, over de stand van het item op dat moment (zoals actieBijwerken). Opslaan, Weggooien of sluiten wist de klad. Is het item er niet meer, dan komt de tekst in het logboek. Niet aangemeld: de klad blijft staan. Twee vensters tegelijk in bewerking: de laatste die naar de achtergrond gaat, bepaalt de klad.
+14v. **5 dec (versie 1352952-0A5, review 5 dec punt 2, keuzes per veld / A / A):** botsingen. Nieuw optioneel veld `gew` bij een item: per veld de wereldtijd van de laatste wijziging ("naam=… notitie=…"), alleen voor velden met een botsingsregel (niet klaar, archief, maanddag, van); geen nieuw formaat. Beide gewijzigd: de oudere wijziging vervalt (later-gewijzigd), ook bij de naam. Opruimen haalt tijden ouder dan 30 dagen weg (netwerkverkeer: alleen recent gewijzigde items dragen tijden). Meldingen per item en veld (m-botsing-<id>-<veld>), bewaard onder sleutel `botsingen` tot je tikt; "Andere terugzetten"/"Toch mijn versie" gaan nu naar de map van het item (eerder de gekozen map). Logboek met regeleindes.
 13. **Afvinken:** icoon, prestatietest (10 mappen, 2000 items), volledige tests en mutaties; voorstellen voor
     apps-basis (conventies.md, check_app.py, maak_zips.py, nieuwe-chat.txt) alleen met akkoord.

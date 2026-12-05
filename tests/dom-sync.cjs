@@ -28,7 +28,8 @@ module.exports = async () => {
     const dag = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'][ver.getDay()] + ' ' + ver.getDate() + ' ' + ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][ver.getMonth()] + (ver.getFullYear() !== j ? " '" + String(ver.getFullYear()).slice(2) : ''); // ander jaar: "'27" (1 dec)
     controle('botsing: waarden zoals in de app (leeg, notitie op één regel, datum, kwartaal 1 met jaar, domein, zoekwoorden, elke maand)', t === 'leeg|"Halfvol bio"|' + dag + '|kwartaal 1 ' + (j + 1) + '|voorbeeld.nl|"lamp e27"|elke maand', t);
     wB.eval("meldResultaten([{ status: 'botsing', h: { actie: 'zet', soort: 'item', id: acties[0].id, veld: 'notitie', oud: '', nieuw: 'nieuw' }, vorige: 'eerst' }])");
-    controle('botsing: de melding toont "de andere was: …"', /de andere was: "eerst"\./.test(wB.document.getElementById('m-botsing').textContent), wB.document.getElementById('m-botsing').textContent);
+    const mb = wB.document.getElementById('m-botsing-' + wB.__doen.acties[0].id + '-notitie'); // per item en veld (5 dec)
+    controle('botsing: de melding toont "de andere was: …"', !!mb && /de andere was: "eerst"\./.test(mb.textContent), mb && mb.textContent);
     wB.close();
   }
 
@@ -430,7 +431,7 @@ module.exports = async () => {
     controle('antwoord kwijt: fout, wachtrij blijft (klaar, Archief, en sinds 4 dec de id van de regel)', !!wN.__doen.sync.fout && wN.__doen.wachtrij.length === 3, wN.__doen.sync.fout + ' ' + wN.__doen.wachtrij.length);
     wN.__doen.planSync(0, true); await rust(2000);
     const tk = R(odN.bestanden['doen.json'].tekst);
-    controle('volgende ronde: wachtrij leeg, één regel in Archief, gedaan, geen botsing', wN.__doen.wachtrij.length === 0 && (tk.match(/^archief;/gm) || []).length === 1 && /^actie;Schilder bellen;klaar=\d{4}-\d\d-\d\dT\d\d:\d\d;archief=h7777$/m.test(tk) && !dN.getElementById('m-botsing'), tk);
+    controle('volgende ronde: wachtrij leeg, één regel in Archief, gedaan, geen botsing', wN.__doen.wachtrij.length === 0 && (tk.match(/^archief;/gm) || []).length === 1 && /^actie;Schilder bellen;klaar=\d{4}-\d\d-\d\dT\d\d:\d\d;archief=h7777$/m.test(tk) && !dN.querySelector('#meldingen [id^="m-botsing"]'), tk);
     wN.close();
   }
   if (deel('5z59 starten en terugkomen: niet onnodig tekenen (2.6)')) {
@@ -675,6 +676,39 @@ module.exports = async () => {
     w.close();
   }
   /* 5zBM. Verloren antwoord met een wijziging van een ander apparaat ertussen (4 dec): die blijft staan, geen botsing. */
+  /* 5zBU. Botsingsmeldingen (review 5 dec, punt 2): één per item en veld, bewaard tot je tikt (ook na afsluiten); verloor
+     jouw oudere tekst van een latere wijziging, dan "Toch mijn versie"; andere velden stil; het logboek met regeleindes. */
+  if (deel('5zBU botsingsmeldingen per item en veld, bewaard na afsluiten (5 dec)')) {
+    const fakeIdb = require('fake-indexeddb'); const idb = new fakeIdb.IDBFactory();
+    const od = onedrive('actie;Fiets kopen\n');
+    const w = await start(od, undefined, idb); await rust(1500); const d = w.document;
+    const id = w.__doen.acties.find((a) => a.naam === 'Fiets kopen').id;
+    /* Zoals na een ronde: de latere versie (van het andere apparaat) staat in het bestand. */
+    w.__doen.handelen([{ actie: 'zet', soort: 'item', id, veld: 'notitie', oud: '', nieuw: 'Blauw model' }]); await rust(1500);
+    const res = JSON.stringify([
+      { status: 'vervallen', reden: 'later-gewijzigd', vorige: 'Blauw model', h: { actie: 'zet', soort: 'item', id, veld: 'notitie', oud: '', nieuw: 'Rood\nmodel', b: '' } },
+      { status: 'vervallen', reden: 'later-gewijzigd', vorige: '2026-12-10', h: { actie: 'zet', soort: 'item', id, veld: 'datum', oud: '', nieuw: '2026-12-09', b: '' } },
+      { status: 'botsing', vorige: 'Fiets', h: { actie: 'zet', soort: 'item', id, veld: 'naam', oud: 'Fiets', nieuw: 'Fiets kopen', b: '' } }]);
+    w.eval('meldResultaten(' + res + ')'); await slaap(80);
+    const ids = (dd) => [...dd.querySelectorAll('#meldingen .melding')].map((m) => m.id).sort().join(' ');
+    const knoppen = (dd, m) => [...dd.getElementById(m).querySelectorAll('.knop')].map((b) => b.textContent).join('|');
+    const mn = 'm-botsing-' + id + '-notitie', ma = 'm-botsing-' + id + '-naam';
+    controle('botsing: een melding per item en veld (tekst), geen voor de datum en geen algemene "later gewijzigd"', ids(d) === [ma, mn].sort().join(' '), ids(d));
+    controle('botsing: jouw oudere tekst verloor: "is later op een ander apparaat gewijzigd" met Toch mijn versie',
+      /is later op een ander apparaat gewijzigd\. Jouw versie is niet doorgevoerd: "Rood model"\./.test(d.getElementById(mn).textContent) && knoppen(d, mn) === 'Toch mijn versie|Sluiten', d.getElementById(mn).textContent);
+    controle('botsing: jouw versie won: Andere terugzetten (zoals altijd)', /Jouw versie staat erin; de andere was: "Fiets"\./.test(d.getElementById(ma).textContent) && knoppen(d, ma) === 'Andere terugzetten|Sluiten');
+    const log = ((await w.eval("kvGet('logboek')")) || []).join('\n');
+    controle('botsing: het logboek met regeleindes; de datum stil, alleen in het logboek', log.includes('"Rood\nmodel"') && /jouw datum is niet doorgevoerd/.test(log), log.slice(-400));
+    w.close();
+    const w2 = await start(od, undefined, idb); await rust(1500); const d2 = w2.document;
+    controle('botsing: na afsluiten en opnieuw starten staan de meldingen er nog', ids(d2) === [ma, mn].sort().join(' '), ids(d2));
+    [...d2.getElementById(mn).querySelectorAll('.knop')][0].click(); await rust(1500);
+    controle('botsing: Toch mijn versie zet jouw tekst (in de juiste map) en de melding blijft weg',
+      w2.__doen.acties.find((a) => a.id === id).notitie === 'Rood\nmodel' && !d2.getElementById(mn) && ((await w2.eval("kvGet('botsingen')")) || []).map((e) => e.id).join() === ma, JSON.stringify(w2.__doen.acties.find((a) => a.id === id).notitie) + ' ' + !!d2.getElementById(mn) + ' ' + JSON.stringify(await w2.eval("kvGet('botsingen')")));
+    [...d2.getElementById(ma).querySelectorAll('.knop')][1].click(); await slaap(60);
+    controle('botsing: Sluiten haalt hem ook uit de opslag', !d2.getElementById(ma) && ((await w2.eval("kvGet('botsingen')")) || []).length === 0, !!d2.getElementById(ma) + ' ' + JSON.stringify(await w2.eval("kvGet('botsingen')")));
+    w2.close();
+  }
   if (deel('5zBM verloren antwoord, ander apparaat ertussen: niets terug, geen botsing')) {
     const od = onedrive('actie;Bellen\n');
     const w = await start(od); await rust(1500); const d = w.document;

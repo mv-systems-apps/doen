@@ -460,6 +460,65 @@ controle('zet: echte botsing wint de laatste, met de vorige waarde', () => {
   const r = k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: '', nieuw: 'nummer in mail' }));
   return gelijk(r.status + '|' + r.vorige + '|' + uit(k, m).items.act01.notitie, 'botsing|na 17 uur|nummer in mail');
 });
+/* Review 5 dec, punt 2: per veld onthouden wanneer het laatst gewijzigd is (gew); de wijziging die echt het laatst is gedaan wint. */
+controle('gew: een wijziging met tijd legt per veld de tijd vast (wereldtijd, alleen later)', () => {
+  const k = kern(); const m = lees(VB);
+  k.pasToe(m, H({ tu: '2026-12-05T09:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: 'na 17 uur', nieuw: 'Rood model' }));
+  k.pasToe(m, H({ tu: '2026-12-05T08:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'link', oud: '', nieuw: 'https://www.voorbeeld.nl/' }));
+  k.pasToe(m, H({ tu: '2026-12-05T11:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'naam', oud: 'Schilder bellen', nieuw: 'Schilder mailen' }));
+  k.pasToe(m, H({ tu: '2026-12-05T07:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: 'na 17 uur', nieuw: 'Rood model' })); // al, maar eerder: tijd blijft
+  return gelijk(uit(k, m).items.act01.gew, 'link=2026-12-05T08:00 naam=2026-12-05T11:00 notitie=2026-12-05T09:00');
+});
+controle('gew: beide gewijzigd, de oudere wijziging komt later binnen: die vervalt (later-gewijzigd), de nieuwere blijft', () => {
+  const k = kern(); const m = lees(VB);
+  k.pasToe(m, H({ tu: '2026-12-05T12:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: 'na 17 uur', nieuw: 'Blauw model' }));
+  const r = k.pasToe(m, H({ tu: '2026-12-05T10:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: 'na 17 uur', nieuw: 'Rood model' }));
+  return gelijk(r.status + '|' + r.reden + '|' + r.vorige + '|' + uit(k, m).items.act01.notitie, 'vervallen|later-gewijzigd|Blauw model|Blauw model');
+});
+controle('gew: de nieuwere wijziging komt later binnen: die wint, met botsing en de vorige waarde', () => {
+  const k = kern(); const m = lees(VB);
+  k.pasToe(m, H({ tu: '2026-12-05T10:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: 'na 17 uur', nieuw: 'Rood model' }));
+  const r = k.pasToe(m, H({ tu: '2026-12-05T12:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: 'na 17 uur', nieuw: 'Blauw model' }));
+  return gelijk(r.status + '|' + r.vorige + '|' + uit(k, m).items.act01.notitie, 'botsing|Rood model|Blauw model');
+});
+controle('gew: alleen hetzelfde veld telt (een latere naamwijziging laat een oudere notitie niet verliezen)', () => {
+  const k = kern(); const m = lees(VB);
+  k.pasToe(m, H({ tu: '2026-12-05T09:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: 'na 17 uur', nieuw: 'Laptop' }));
+  k.pasToe(m, H({ tu: '2026-12-05T12:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'naam', oud: 'Schilder bellen', nieuw: 'Schilder mailen' }));
+  const r = k.pasToe(m, H({ tu: '2026-12-05T10:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: 'na 17 uur', nieuw: 'Telefoon' }));
+  return gelijk(r.status + '|' + uit(k, m).items.act01.notitie, 'botsing|Telefoon');
+});
+controle('gew: ook de naam; zonder tijd (oudere app) of zonder gew (oud item): zoals vroeger, de laatste die binnenkomt', () => {
+  const k = kern(); const m = lees(VB), m2 = lees(VB);
+  k.pasToe(m, H({ tu: '2026-12-05T12:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'naam', oud: 'Schilder bellen', nieuw: 'Schilder mailen' }));
+  const n = k.pasToe(m, H({ tu: '2026-12-05T10:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'naam', oud: 'Schilder bellen', nieuw: 'Schilder appen' }));
+  const z = k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'act01', veld: 'naam', oud: 'Schilder bellen', nieuw: 'Schilder appen' }));
+  const o = k.pasToe(m2, H({ tu: '2026-12-05T10:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: '', nieuw: 'x' }));
+  return gelijk(n.status + '|' + n.reden + ' ' + z.status + ' ' + o.status + '|' + uit(k, m).items.act01.naam, 'vervallen|later-gewijzigd botsing botsing|Schilder appen');
+});
+controle('gew: stille en technische velden (klaar, maanddag) krijgen geen tijd', () => {
+  const k = kern(); const m = lees(VB);
+  k.pasToe(m, H({ tu: '2026-12-05T10:00', actie: 'zet', soort: 'item', id: 'act01', veld: 'klaar', oud: '', nieuw: '2026-12-05T11:00' }));
+  k.pasToe(m, H({ tu: '2026-12-05T10:00', actie: 'zet', soort: 'item', id: 'vui01', veld: 'maanddag', oud: '', nieuw: '5' }));
+  const u = uit(k, m).items;
+  return gelijk(String(u.act01.gew) + ' ' + String(u.vui01.gew), 'undefined undefined');
+});
+controle('gew: alleen bij items (een map of lijst krijgt geen gew); een stil veld (maanddag) ook geen botsingsregel', () => {
+  const k = kern(); const m = lees({ mappen: { c0001: { naam: 'Huis' } } });
+  k.pasToe(m, H({ tu: '2026-12-05T10:00', actie: 'zet', soort: 'map', id: 'c0001', veld: 'notitie', oud: '', nieuw: 'x' }));
+  k.pasToe(m, H({ tu: '2026-12-05T10:00', actie: 'zet', soort: 'map', id: 'c0001', veld: 'naam', oud: 'Huis', nieuw: 'Thuis' }));
+  return gelijk(JSON.stringify(uit(k, m).mappen.c0001) + '|' + (m.mappen.get('c0001').gew === undefined), '{"naam":"Thuis","notitie":"x"}|true');
+});
+controle('gew: opruimen haalt tijden ouder dan 30 dagen weg en telt dat (dan schrijven)', () => {
+  const k = kern(); const m = lees({ items: { a0001: { naam: 'Oud', gew: 'naam=2026-10-01T10:00 notitie=2026-12-01T10:00' }, a0002: { naam: 'Ouder', gew: 'link=2026-09-01T10:00' }, a0003: { naam: 'Vers', gew: 'naam=2026-12-04T10:00' } } });
+  const n = k.opruimen(m, new Date('2026-12-05T12:00:00Z'));
+  const u = uit(k, m).items;
+  return gelijk(n + '|' + u.a0001.gew + '|' + (u.a0002.gew === undefined) + '|' + u.a0003.gew, '2|notitie=2026-12-01T10:00|true|naam=2026-12-04T10:00');
+});
+controle('gew: een kapotte gew bij het lezen: overgeslagen en ongewijzigd bewaard (zoals elk ongeldig strikt veld)', () => {
+  const r = kern().leesBestand(B({ items: { a0001: { naam: 'X', gew: 'naam=gisteren' } } }));
+  return gelijk(String(r.ok) + '|' + r.model.items.size, 'true|0');
+});
 controle('zet: hetzelfde al gedaan = al; de oude waarde = ok', () => {
   const k = kern(); const m = lees(VB);
   return gelijk([k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'act01', veld: 'notitie', oud: 'x', nieuw: 'na 17 uur' })).status,
