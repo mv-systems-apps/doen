@@ -150,7 +150,7 @@ M = [
  ("punt 8: / niet in de notitie", "  const past = zoekerOok(q), za = zoekVorm(q);", "  const past = zoeker(q), za = zoekVorm(q);"),
  ('punt 8: geen stukje notitie', "    if (st) { const n = document.createElement('span'); n.className = 'notitie stukje';", "    if (false) { const n = document.createElement('span'); n.className = 'notitie stukje';"),
  ("afvinken: toch een melding", "    handelen(hs);\n    /* Geen melding met Ongedaan maken", "    handelen(hs); ongedaanMelding([{ vet: a.naam }, ' gedaan.'], () => {}, 'm-af-');\n    /* Geen melding met Ongedaan maken"),
- ("punt 12: Map? niet grijs", "<span class=\"tal\"></span>';\n    r.querySelector('.mapknop').setAttribute('aria-label', 'Zonder map'", "<span class=\"tal\"></span>';\n    r.querySelector('.nm').classList.remove('grijs'); r.querySelector('.mapknop').setAttribute('aria-label', 'Zonder map'"),
+ ("punt 12: Map? niet grijs", "<span class=\"tal\"></span>';\n    /* Voor de schermlezer eerst", "<span class=\"tal\"></span>';\n    r.querySelector('.nm').classList.remove('grijs');\n    /* Voor de schermlezer eerst"),
  ("punt 13: verplaatsmelding generiek", "    if (r) r.verplaatsGemeld = true;", "    if (r) r.verplaatsGemeld = false; continue;"),
  ("punt 14: mapscherm niet vers", "  else if (navigator.onLine && gekoppeld && Date.now() - (kopieVan(id).tijd || 0) > 60000) {", "  else if (false) {"),
  ("punt 16: alles opnieuw inlezen", "  if (zelfde && g.sleutel === sleutel) {", "  if (false) {"),
@@ -543,9 +543,11 @@ M = [
     ('5zBW geen vraag bij Archief uit', "  if (gevraagd === false && !(archiefBewaren(model) > 0)) {", "  if (false) {"),
     ('5zBW knop vraagt niet', "    leeg.addEventListener('click', () => gedaanNaarArchief(gedaan, false));", "    leeg.addEventListener('click', () => gedaanNaarArchief(gedaan));"),
     ('5zBW ja doet niets', "      tekst: 'Archief staat uit.', ja: 'Verwijderen', opJa: () => gedaanNaarArchief(lijst, true) });", "      tekst: 'Archief staat uit.', ja: 'Verwijderen', opJa: () => {} });"),
+    ('5zBX Map? alleen betekenis voor de schermlezer', "    const aria = 'Map?, zonder map, ' + (gekozen ? 'kiezen' : 'gekozen');", "    const aria = 'Zonder map ' + (gekozen ? 'kiezen' : 'gekozen');"),
+    ('5zBX Map? altijd kiezen', "    const aria = 'Map?, zonder map, ' + (gekozen ? 'kiezen' : 'gekozen');", "    const aria = 'Map?, zonder map, kiezen';"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

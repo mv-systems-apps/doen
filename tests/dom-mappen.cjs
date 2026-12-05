@@ -5,6 +5,18 @@ const { html, vensters, slaap, rust, deel, controle, onedrive, start, datumTekst
 module.exports = async () => {
 
   /* 5z81. Stap 7: Mappen — aanmaken, kiezen, wisselen (met en zonder kopie, offline), kleur, favorieten. */
+  /* 5zBX. Map? voor de schermlezer: eerst wat je ziet, dan wat het betekent (review 5 dec, punt 10; WCAG 2.5.3). */
+  if (deel('5zBX Map? voor de schermlezer: "Map?, zonder map, kiezen" (5 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    w.eval("gekozen = 'x0000'"); d.getElementById('tab-mappen').click(); await slaap(40);
+    const r = d.querySelector('#mapLijst .maprij.zonder');
+    controle('Map? niet gekozen: "Map?, zonder map, kiezen" (knop en naam)', !!r && r.querySelector('.nm').getAttribute('aria-label') === 'Map?, zonder map, kiezen' && r.querySelector('.mapknop').getAttribute('aria-label') === 'Map?, zonder map, kiezen', r && r.querySelector('.nm').getAttribute('aria-label'));
+    r.querySelector('.nm').click(); await slaap(40); d.getElementById('tab-mappen').click(); await slaap(40);
+    const r2 = d.querySelector('#mapLijst .maprij.zonder');
+    controle('Map? gekozen: "Map?, zonder map, gekozen"', !!r2 && r2.querySelector('.nm').getAttribute('aria-label') === 'Map?, zonder map, gekozen', r2 && r2.querySelector('.nm').getAttribute('aria-label'));
+    w.close();
+  }
   if (deel('5z81 mappen: aanmaken, kiezen, wisselen, kleur en favorieten')) {
     const od = onedrive('actie;Los\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
@@ -237,7 +249,7 @@ module.exports = async () => {
     controle('hier: geen kopie meer, wachtrij leeg; regel in het logboek', !w.eval("kopieen.has('" + huis + "')") && !(await w.eval("kvGet('kopie_" + huis + "')")) && w.__doen.wachtrij.length === 0
       && /verwijderd \(in de prullenbak van OneDrive\)/.test(JSON.stringify(await w.__doen.kvGet('logboek')))
       /* De gewone volgorde: eerst de items in doen.json, dan het bestand weg; het vangnet (review 30 nov) is niet nodig. */
-      && !/van elders eerst naar Zonder map/.test(JSON.stringify(await w.__doen.kvGet('logboek'))));
+      && !/van elders eerst naar (Zonder map|Map\?)/.test(JSON.stringify(await w.__doen.kvGet('logboek'))));
     /* doen.json is (even) niet te lezen: de ronde gaat door met de andere bestanden, maar het mapbestand blijft staan
        tot de items in doen.json staan (nooit nergens). */
     const tuin = await maak('Tuin');
