@@ -47,7 +47,7 @@ M = [
  ("mapscherm: # geen treffers", "  const treffers = z && q[0] !== '/' ? mapTreffers(inhoud, mapSchermStand.id, q) : false;", "  const treffers = z && q[0] !== '#' && q[0] !== '/' ? mapTreffers(inhoud, mapSchermStand.id, q) : false;"),
  ("mapscherm: prioriteit niet in Lijst?", "if (!isGedaan(r) && prioPast(r.prio) && !(r.lijst", "if (!isGedaan(r) && !(r.lijst"),
  ("mapscherm: lege lijsten blijven", "const metPrio = (l) => !zoekPrio || !!tel.get(l.id);", "const metPrio = (l) => true;"),
- ("lijstscherm: prioriteit niet", "isGedaan(r) || !prioPast(r.prio) ||", "isGedaan(r) ||"),
+ ("lijstscherm: prioriteit niet", "if (r.lijst !== lid || isGedaan(r) || !prioPast(r.prio) ||", "if (r.lijst !== lid || isGedaan(r) ||"),
  ("mapknop: geen menu", "else zoekMenu($('mapLinks'), $('mapTekst'), mapSchermStand.id ? ['hoog', 'laag', '#'] : ['#']); }", "else $('mapTekst').focus(); }"),
  ("@: geen treffers", "  if (/^\\s*@/.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, atDelen(ruw)); return; }", ""),
  ("@: kortste mapnaam", ".sort((x, y) => y[1].length - x[1].length);", ".sort((x, y) => x[1].length - y[1].length);"),
@@ -556,9 +556,15 @@ M = [
     ('oude keuze actieveLijst blijft', "'randloos', 'laptop', 'actieveLijst'];", "'randloos', 'laptop'];"),
     ('5zC0 Archief kop zonder map', "  const opMap = !$('scherm-doen').hidden || !$('scherm-archief').hidden;", "  const opMap = !$('scherm-doen').hidden;"),
     ('5zC0 Archief kop tik naar Lijsten', "toonScherm($('scherm-doen').hidden && $('scherm-archief').hidden ? 'doen' : 'mappen'));", "toonScherm($('scherm-doen').hidden ? 'doen' : 'mappen'));"),
+    ('5zC1 geen Elders', "  if (elders.length) {\n    const open = !doen.dicht.has('ls:elders');", "  if (false) {\n    const open = !doen.dicht.has('ls:elders');"),
+    ('5zC1 Elders ook de lijst zelf', "      if (r.lijst === lid || isGedaan(r) || !prioPast(r.prio) || !past(r.naam, r.notitie || '')) continue;", "      if (isGedaan(r) || !prioPast(r.prio) || !past(r.naam, r.notitie || '')) continue;"),
+    ('5zC1 Elders ook gedaan', "      if (r.lijst === lid || isGedaan(r) || !prioPast(r.prio) || !past(r.naam, r.notitie || '')) continue;", "      if (r.lijst === lid || !prioPast(r.prio) || !past(r.naam, r.notitie || '')) continue;"),
+    ('5zC1 geen Lijst? in de regel', "        if (kn && !rij.querySelector('.lijstlabel')) metLijstLabel(kn, Object.assign({}, r, { b }), true);", ""),
+    ('5zC1 Elders niet in te klappen', "    const open = !doen.dicht.has('ls:elders');", "    const open = true;"),
+    ('5zC1 alleen elders: toch Niets gevonden', "  if (!acties.length && !not.length && !elders.length) {", "  if (!acties.length && !not.length) {"),
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY,5zBZ,5zC0'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY,5zBZ,5zC0,5zC1'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

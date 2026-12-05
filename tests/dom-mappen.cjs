@@ -640,6 +640,41 @@ module.exports = async () => {
     controle('Mappen + bestaande naam: blijft in Mappen, regel licht op (niet kiezen)', !d.getElementById('scherm-mappen').hidden && !!d.querySelector('#mapLijst .maprij.oplicht[data-id="' + werk + '"]'));
     w.close();
   }
+  /* 5zC1. Zoeken in een lijstscherm: daaronder ook wat elders in de map past (5 dec). */
+  if (deel('5zC1 lijstscherm: zoeken toont ook Elders in de map (5 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Myrthe' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Auto' } },
+      { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Slipcursus Myrthe', lijst: 'l1111' } },
+      { actie: 'nieuw', soort: 'item', id: 'i0002', velden: { naam: 'Zorgverzekering Myrthe' } },
+      { actie: 'nieuw', soort: 'item', id: 'i0003', velden: { naam: 'Banden Myrthe', lijst: 'l2222' } },
+      { actie: 'nieuw', soort: 'item', id: 'i0004', velden: { naam: 'Myrthe adres', soort: 'notitie' } },
+      { actie: 'nieuw', soort: 'item', id: 'i0005', velden: { naam: 'Gedaan Myrthe', klaar: w.__doen.tijdstipTekst(new Date()) } }], huis)); await stil(50);
+    (w.__doen.toonScherm('mappen'), w.__doen.mapOpenen(huis), w.__doen.lijstOpenen('l1111')); await stil(50);
+    controle('zonder zoeken: geen Elders', !d.getElementById('lijstElders'));
+    const vak = d.getElementById('mapTekst'); vak.value = 'Myr'; vak.dispatchEvent(new w.Event('input')); await stil(50);
+    const el = d.getElementById('lijstElders'), ids = () => [...d.querySelectorAll('#lijstElders .zoekrij')].map((r) => r.dataset.id).join();
+    controle('zoeken: in de lijst Slipcursus; Elders in Huis met de rest (acties op naam, dan notities; niet gedaan)', [...d.querySelectorAll('#lijstItems .zoekrij')].map((r) => r.dataset.id).join() === 'i0001' && !!el && /Elders in Huis/.test(el.querySelector('.kopnaam').textContent) && ids() === 'i0003,i0002,i0004', ids());
+    const lab = (id) => { const l = d.querySelector('#lijstElders .zoekrij[data-id="' + id + '"] .lijstlabel'); return l ? l.textContent + (l.classList.contains('zonder') ? '/zonder' : '') : '-'; };
+    controle('in de regel de lijst: Auto, en Lijst? (schuin) zonder lijst', lab('i0003') === 'Auto' && lab('i0002') === 'Lijst?/zonder' && lab('i0004') === 'Lijst?/zonder', [lab('i0003'), lab('i0002'), lab('i0004')].join());
+    d.querySelector('#lijstElders .zoekrij[data-id="i0002"] .tekstknop').click(); await stil(50);
+    controle('een tik opent het bewerkscherm; het lijstscherm blijft eronder', !d.getElementById('actieScherm').hidden && w.__doen.bewerkStand.id === 'i0002' && w.__doen.mapSchermStand.lijst === 'l1111');
+    w.__doen.actieDicht(); await stil(50);
+    d.querySelector('#lijstElders .kopbalk').click(); await stil(30);
+    controle('Elders inklappen: kop blijft, regels weg', !!d.getElementById('lijstElders') && !d.querySelector('#lijstElders .zoekrij'));
+    d.querySelector('#lijstElders .kopbalk').click(); await stil(30);
+    vak.value = 'Myrthe bellen'; vak.dispatchEvent(new w.Event('input')); await stil(20); d.getElementById('mapPlus').click(); await stil(20);
+    [...d.querySelectorAll('#tagLijst .tagoptie.nieuw')].find((x) => x.dataset.soort === 'actie').click(); await stil(60);
+    const nieuw = w.__doen.huidigModel() && [...w.__doen.modelVan(huis).items.values()].find((r) => r.naam === 'Myrthe bellen');
+    controle('+ (actie) voegt nog steeds toe in deze lijst', !!nieuw && nieuw.lijst === 'l1111', nieuw && nieuw.lijst);
+    vak.value = 'xyzzy'; vak.dispatchEvent(new w.Event('input')); await stil(50);
+    controle('niets in de lijst en niets elders: Niets gevonden', !d.getElementById('lijstElders') && /Niets gevonden/.test(d.getElementById('mapScherm').textContent));
+    vak.value = 'Zorg'; vak.dispatchEvent(new w.Event('input')); await stil(50);
+    controle('alleen elders iets: Elders, geen "Niets gevonden"', !!d.getElementById('lijstElders') && !/Niets gevonden/.test(d.getElementById('mapScherm').textContent));
+    w.close();
+  }
   if (deel('5zB7 lijstscherm: dezelfde regel als op Lijsten (notitieregel, link naast de naam) (3 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;

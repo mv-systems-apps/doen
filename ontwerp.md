@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (5-12-2026): in gebruik, versie 1352952-0B1, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (5-12-2026): in gebruik, versie 1352952-0B2, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -146,7 +146,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Geen tellers per map (die kloppen alleen voor mappen met een kopie).
 - **Mapscherm**: kop met mapicoon, naam, potlood (naam, kleur, notitie, link, ster/↓, verwijderen), de notitie
   eronder; blokken Lijst? (dicht), Favorieten, Lijsten, Overig; een lijst opent het **lijstscherm** (acties en notities
-  van die lijst, twee blokken, sorteerknop). Invoer: typen filtert lijsten en items, + en Enter maken een lijst (in een
+  van die lijst, twee blokken, sorteerknop; tijdens zoeken daaronder grijs **Elders in <map>** met wat in andere lijsten
+  en Lijst? past, met de lijst in de regel; + blijft in deze lijst). Invoer: typen filtert lijsten en items, + en Enter maken een lijst (in een
   lijst: een actie). Regels zoals op Lijsten; een tik opent het bewerkscherm eroverheen.
 
 ### 5.2 Lijsten (de gekozen map)

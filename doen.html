@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Vsye0jGsWtvlC3hWW9DvOpYXVkCmPfLnHrJJBmCoKqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iDYHY5a802vNAhOT+wk3l9BJE9/UCwZ9UjnjOZqXwr4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -461,6 +461,7 @@
   .actierij .lijstlabel{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;font-size:17px;line-height:1.3;color:var(--grijs)}
   .actierij .lijstlabel svg{flex-shrink:0}
   .actierij .lijstlabel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .actierij .lijstlabel.zonder span{font-style:italic}
   .kopbalk.grijs{background:#EDEFF2}
   .kopbalk.grijs .kopnaam{color:#5A6472}
   .lijst .leeg{padding:16px 14px;text-align:left;font-size:18px;color:var(--grijs)}
@@ -817,7 +818,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0B1</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0B2</div>
   </section>
 </main>
 
@@ -6232,7 +6233,35 @@ function tekenLijstScherm(c) {
   };
   blok('ls:acties', 'lijstItems', 'Acties', acties);
   blok('ls:notities', 'lijstNotities', 'Notities', opPrio(not.sort(naam)));
-  if (!acties.length && !not.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = past ? 'Niets gevonden' : 'Geen acties of notities'; inhoud.appendChild(p); }
+  /* Tijdens zoeken: wat elders in de map past (andere lijsten en Lijst?), grijs, met de lijst in de regel. Je blijft
+     hier; + voegt nog steeds toe in deze lijst. */
+  const elders = [];
+  if (past) {
+    const eAct = [], eLaat = [], eNot = [];
+    for (const r of m.items.values()) {
+      if (r.lijst === lid || isGedaan(r) || !prioPast(r.prio) || !past(r.naam, r.notitie || '')) continue;
+      if (r.soort === 'notitie') eNot.push(r); else if (actieGroep(r.datum, vandaag) === 'laat') eLaat.push(r); else eAct.push(r);
+    }
+    elders.push(...actiesOpVolgorde(eLaat, eAct), ...opPrio(eNot.sort(naam)));
+  }
+  if (elders.length) {
+    const open = !doen.dicht.has('ls:elders');
+    const sec = document.createElement('section'); sec.className = 'blok'; sec.id = 'lijstElders';
+    sec.appendChild(alsKop(klapKop('Elders in ' + c.naam, String(elders.length), open, () => { if (doen.dicht.has('ls:elders')) doen.dicht.delete('ls:elders'); else doen.dicht.add('ls:elders'); keuzeBewaren('doenDicht'); tekenMapScherm(); }, { klasse: 'grijs' })));
+    if (open) {
+      const lijst = document.createElement('div'); lijst.className = 'lijst';
+      for (const r of elders.slice(0, mapSchermStand.lijstMax)) {
+        const rij = zoekRij(r, m, b, q, { vandaag }), kn = rij.querySelector('.tekstknop');
+        if (kn && !rij.querySelector('.lijstlabel')) metLijstLabel(kn, Object.assign({}, r, { b }), true);
+        lijst.appendChild(rij);
+      }
+      sec.appendChild(lijst);
+      if (elders.length > mapSchermStand.lijstMax) sec.appendChild(toonMeerKnop(elders.length - mapSchermStand.lijstMax, () => { mapSchermStand.lijstMax += PER; tekenMapScherm(); }));
+      lijst.addEventListener('click', (e) => bewerkHier(e, b));
+    }
+    inhoud.appendChild(sec);
+  }
+  if (!acties.length && !not.length && !elders.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = past ? 'Niets gevonden' : 'Geen acties of notities'; inhoud.appendChild(p); }
 }
 /* Acties in het lijstscherm en in Lijst? van het mapscherm: volgens de sorteerknop (op datum: te laat eerst;
    A–Z: alles op naam, ook te laat), dan belangrijk boven en onbelangrijk onder. */
@@ -6664,15 +6693,17 @@ function actieRij(a, vandaag, groep, metLijst) {
    maar houdt die lijst; in de regel klein het lijsticoon en de naam. Geen (bestaande) lijst: niets. */
 let lijstKlein = ''; // LIJST_IC staat verderop: bij het eerste gebruik maken
 function lijstNaamVan(x) { const m = x.lijst ? modelVan(x.b || '') : null, l = m && m.lijsten.get(x.lijst); return l ? l.naam : ''; }
-function metLijstLabel(knop, x) {
+function metLijstLabel(knop, x, zonderOok) {
+  /* zonderOok: ook zonder (bestaande) lijst een label, "Lijst?" grijs en schuin (Elders in het lijstscherm). */
   const naam = lijstNaamVan(x);
-  if (!naam) return;
+  if (!naam && !zonderOok) return;
   const regel = document.createElement('span'); regel.className = 'metlijst';
   const w = knop.querySelector('.wanneer');
   if (w) w.replaceWith(regel), regel.appendChild(w);
-  const l = document.createElement('span'); l.className = 'lijstlabel'; l.innerHTML = lijstKlein || (lijstKlein = LIJST_IC.replace('width="22" height="22"', 'width="16" height="16"').replace(ACCENT, '#5A6472'));
-  const t = document.createElement('span'); t.textContent = naam; l.appendChild(t);
-  l.setAttribute('aria-label', 'lijst ' + naam);
+  const l = document.createElement('span'); l.className = 'lijstlabel' + (naam ? '' : ' zonder');
+  l.innerHTML = naam ? lijstKlein || (lijstKlein = LIJST_IC.replace('width="22" height="22"', 'width="16" height="16"').replace(ACCENT, '#5A6472')) : lijstIcoon('#5A6472', true).replace('width="22" height="22"', 'width="16" height="16"');
+  const t = document.createElement('span'); t.textContent = naam || 'Lijst?'; l.appendChild(t);
+  l.setAttribute('aria-label', naam ? 'lijst ' + naam : 'Lijst?, zonder lijst');
   regel.appendChild(l);
   knop.insertBefore(regel, knop.querySelector('.vh'));
 }
