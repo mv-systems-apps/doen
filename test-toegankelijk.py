@@ -67,6 +67,18 @@ async def main():
                 label = naam + (' (donker)' if modus == 'donker' else '')
                 print(f"  {'ok  ' if not v else 'FOUT'} {label}" + ('' if not v else ' — ' + '; '.join(v)))
                 if v: fouten.append(label)
+        # Leisteen-mapje en het volle lijsticoon in een Leisteen-map: in donker effen in het lichte accent (geen donkere
+        # vulling met lichte rand); in licht ongewijzigd (6 dec).
+        LEI = """() => { const d = document.createElement('div'); d.innerHTML = MAP_IC(KLEUR_HEX.leisteen) + LIJST_VOL(KLEUR_HEX.leisteen); document.body.appendChild(d);
+          const m = getComputedStyle(d.querySelector('.mapic')), l = getComputedStyle(d.querySelector('.lijstvol'));
+          const r = [m.fill, m.stroke, l.fill].join('|'); d.remove(); return r; }"""
+        lei_d = await pg.evaluate(LEI)
+        await pg.evaluate("() => donkerZetten({ stand: 'uit' })"); lei_l = await pg.evaluate(LEI)
+        acc = await pg.evaluate("() => { donkerZetten({ stand: 'aan' }); const d = document.createElement('i'); d.style.color = 'var(--accent)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); donkerZetten({ stand: 'uit' }); return c; }")
+        f, st, lv = lei_d.split('|')
+        goed = f == st == lv == acc and lei_l == 'rgb(51, 78, 104)|rgb(51, 78, 104)|rgb(51, 78, 104)'
+        print(f"  {'ok  ' if goed else 'FOUT'} Leisteen-mapje en lijsticoon: donker effen licht accent, licht ongewijzigd" + ('' if goed else ' — ' + lei_d + ' / ' + lei_l + ' / ' + acc))
+        if not goed: fouten.append('Leisteen-mapje')
         if pagefout: print('  FOUT pagina: ' + '; '.join(pagefout)); fouten.append('pagina')
         await b.close()
     print('\n' + ('GEEN FOUTEN' if not fouten else f'{len(fouten)} FOUT(EN): ' + ', '.join(fouten)))

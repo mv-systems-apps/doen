@@ -50,7 +50,7 @@
   /* Iconen uit het script hebben hun kleur in de tekening (stroke/fill); een CSS-regel wint daarvan. Lijnen worden licht,
      vlakken in het accent het donkere accentvlak (met een wit vinkje erin). */
   :root.donker [stroke="#334E68"]{stroke:var(--accent)} :root.donker [stroke="#5A6472"]{stroke:var(--grijs)} :root.donker [stroke="#6B7482"]{stroke:var(--grijs-licht)} :root.donker [stroke="#8D96A6"]{stroke:var(--grijs-icoon)} :root.donker [stroke="#9FB3C8"]{stroke:var(--blauwgrijs)} :root.donker [stroke="#5B6C8F"]{stroke:var(--herhaal)} :root.donker [stroke="#A84A0A"]{stroke:var(--waarschuw)} :root.donker [stroke="#0A6570"]{stroke:var(--nieuw)} :root.donker [stroke="#B42318"]{stroke:var(--rood)} :root.donker [stroke="#C62828"]{stroke:var(--prio-hoog)} :root.donker [stroke="#1F63B8"]{stroke:var(--prio-laag)} :root.donker [stroke="#C2410C"]{stroke:var(--filter-nu)} :root.donker [stroke="#0E6E8C"]{stroke:var(--filter-later)} :root.donker [stroke="#2F7D32"]{stroke:var(--filter-herhaal)}
-  :root.donker [fill="#334E68"]{fill:var(--accent-vlak)} :root.donker [fill="#DDF1F2"]{fill:var(--nieuw-vlak)}
+  :root.donker [fill="#334E68"]{fill:var(--accent-vlak)} :root.donker .mapic[fill="#334E68"]{fill:var(--accent)} :root.donker .lijstvol[fill="#334E68"]{fill:var(--accent)} :root.donker [fill="#DDF1F2"]{fill:var(--nieuw-vlak)}
   *{box-sizing:border-box}
   /* Een eigen display (flex) mag hidden niet overstemmen. */
   [hidden]{display:none!important}
@@ -837,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0C5</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0C6</div>
   </section>
 </main>
 
