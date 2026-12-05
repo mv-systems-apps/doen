@@ -42,7 +42,7 @@ M = [
  ('links weer Welke lijst', 'links: () => actieLezen(a), lezen:', 'links: lijst ? () => lijstWisselen(a) : () => actieLezen(a), lezen:'),
  ('lang weer lezen', 'lang: lijst ? () => lijstWisselen(a) : () => actieLezen(a), lijst: !!lijst };', 'lang: () => actieLezen(a), lijst: !!lijst };'),
  ("rechtermuis zonder menu", "  if (act.lezen) rijMenuOpen(r, e.clientX, e.clientY, act);", "  if (act.lezen) act.lezen();"),
- ("rijmenu zonder Welke lijst", ".concat(act.lijst ? [[lijstIcoon('#334E68', false), 'Welke lijst?', act.lang]] : []);", ";"),
+ ("rijmenu zonder Welke lijst", ".concat(act.lijst ? [[lijstIcoon(ACCENT, false), 'Welke lijst?', act.lang]] : []);", ";"),
  ("mappen: # zoekt niet op tag", "const q = $('mapTekst').value.trim(), past = q[0] === '#' ? zoeker(q) : null;", "const q = $('mapTekst').value.trim(), past = null;"),
  ("mapscherm: # geen treffers", "  const treffers = z && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;", "  const treffers = z && q[0] !== '#' && q[0] !== '/' ? mapTreffers(inhoud, cs.id, q) : false;"),
  ("mapscherm: prioriteit niet in Lijst?", "if (!isGedaan(r) && prioPast(r.prio) && !(r.lijst", "if (!isGedaan(r) && !(r.lijst"),

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TqJ9V0hOYMYPO5Tf11F9O3naEHtjs0BrJEiwUVY2oVM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Eo7TwxqsXaOkmWFWDjjxyMviRJsQ/JXTffkBvgk9csA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root{
-    --kopknop:44px; --veldrand:#C7D0DA; --accent:#334E68; --accent2:#486581; --kop:#334E68;
+    --kopknop:44px; --veldrand:#C7D0DA; --accent:#334E68; --accent2:#486581; --kop:var(--accent);
     --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472; --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF;
     --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318;
   }
@@ -551,7 +551,8 @@
   .item .tekstknop,.actierij .tekstknop{display:flex;flex-direction:column;width:100%;min-width:0;border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
   /* Zelfde maat als de koppen erboven: 46 px hoog, pijl rechts op dezelfde plek. */
   .naaraankopen .rij{background:#E2E8EF;min-height:40px;padding:4px 14px;gap:8px} /* zo hoog als de koppen */
-  .naaraankopen .rij svg{stroke:#334E68}
+  .naaraankopen .rij svg{stroke:var(--accent)}
+  .mveld>svg{color:var(--accent)} /* het pijltje in een keuzeveld (stroke=currentColor) */
   .naaraankopen .waarde{font-size:17px;color:var(--grijs)}
   .naaraankopen .label{color:var(--accent);font-weight:700}
   /* Icoonknop: vierkant van 44 px, lichte tint, geen rand. */
@@ -639,7 +640,7 @@
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
   .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:#FFFFFF}
   .vegen>.vonder{position:absolute;inset:0;z-index:0;transform:none;display:flex;align-items:center;padding:0 22px}
-  .vegen>.vonder.r,.vegen>.vonder.opn,.vegen>.vonder.arch,.vegen>.vonder.archweg{background:#334E68;justify-content:flex-start}
+  .vegen>.vonder.r,.vegen>.vonder.opn,.vegen>.vonder.arch,.vegen>.vonder.archweg{background:var(--accent);justify-content:flex-start}
   .vegen>.vonder.not,.vegen>.vonder.leeg{background:#E2E8EF;justify-content:flex-end}
   .vegen>.vonder.weg{background:#B4232A;justify-content:flex-end}
   .veegterug>*{transition:transform .15s ease-out}
@@ -667,7 +668,7 @@
   #keuze .zoek{flex-shrink:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px 14px;border-top:1px solid var(--lijn);background:var(--achter)}
   .rondsvg{flex-shrink:0}
   /* Focus: leisteen, overal gelijk; binnen een kaart of lijst met een witte rand ertussen. */
-  button:focus-visible,[role="button"]:focus-visible,[role="link"]:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #334E68;outline-offset:2px}
+  button:focus-visible,[role="button"]:focus-visible,[role="link"]:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .maprij button.nm{flex:1;min-width:0;min-height:44px;border:0;padding:0;background:transparent;font:inherit;font-size:20px;line-height:1.3;color:inherit;text-align:left;overflow-wrap:anywhere}
   .maprij button.nm.grijs{color:var(--grijs)}
   /* Een invoervak krijgt geen losse rand binnen de balk: de hele balk licht op,
@@ -758,9 +759,9 @@
       <div class="kopbalk"><h2>Lijsten</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
-        <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="nieuwItemLabel">Nieuw item</span><button class="mveld" id="nieuwItem" type="button" aria-labelledby="nieuwItemLabel nieuwItem" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="nieuwItemLabel">Nieuw item</span><button class="mveld" id="nieuwItem" type="button" aria-labelledby="nieuwItemLabel nieuwItem" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
     <div class="blok">
@@ -776,18 +777,18 @@
     <div class="blok">
       <div class="kopbalk"><h2>Bewaren</h2></div>
       <div class="kaart">
-        <div class="rij"><span class="label" id="archiefLabel">Archief bijhouden</span><button class="mveld" id="archiefBewaren" type="button" aria-labelledby="archiefLabel archiefBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="gedaanLabel">Gedaan naar Archief na</span><button class="mveld" id="gedaanBewaren" type="button" aria-labelledby="gedaanLabel gedaanBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="archiefLabel">Archief bijhouden</span><button class="mveld" id="archiefBewaren" type="button" aria-labelledby="archiefLabel archiefBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="gedaanLabel">Gedaan naar Archief na</span><button class="mveld" id="gedaanBewaren" type="button" aria-labelledby="gedaanLabel gedaanBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
     <div class="blok">
       <div class="kopbalk" id="lokaalKop"><h2 id="lokaalTitel">Lokale backup</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart" id="lokaalKaart">
         <div class="rij"><span class="label">Laatste</span><span class="waarde" id="lokaalLaatst">—</span></div>
-        <div class="rij" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Backupmap</span><button class="mveld" id="lokaalMap" type="button" aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij"><span class="label" id="lokaalHerLabel">Herinneren</span><button class="mveld" id="lokaalHerinner" type="button" aria-labelledby="lokaalHerLabel lokaalHerinner" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij" id="lokaalBewaarRij"><span class="label" id="lokaalBewLabel">Bewaren</span><button class="mveld" id="lokaalBewaar" type="button" aria-labelledby="lokaalBewLabel lokaalBewaar" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Backupmap</span><button class="mveld" id="lokaalMap" type="button" aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label" id="lokaalHerLabel">Herinneren</span><button class="mveld" id="lokaalHerinner" type="button" aria-labelledby="lokaalHerLabel lokaalHerinner" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij" id="lokaalBewaarRij"><span class="label" id="lokaalBewLabel">Bewaren</span><button class="mveld" id="lokaalBewaar" type="button" aria-labelledby="lokaalBewLabel lokaalBewaar" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="knoppen vol"><button class="knop" id="btnLokaal" type="button">Backup downloaden</button><button class="knop tweede" id="btnLokaalTerug" type="button">Uit bestand terugzetten</button></div>
         <input type="file" id="lokaalBestand" accept=".json,application/json" hidden>
       </div>
@@ -809,7 +810,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0A8</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0A9</div>
   </section>
 </main>
 
@@ -867,6 +868,8 @@
 'use strict';
 /* Alle meldingsnamen (id's van de meldingen) op één plek; in de code alleen M.naam. wegVoor: het begin van de
    id's van Ongedaan maken en Terugzetten (met een eigen stuk erachter); mid() zet er bij een map de map-id achter. */
+/* De accentkleur van Doen (ontwerp §5.6): voor de iconen; de CSS gebruikt var(--accent). Wisselen = hier en daar. */
+const ACCENT = '#334E68';
 const M = Object.freeze({
   aanmelden: 'm-aanmelden',
   afmelden: 'm-afmelden',
@@ -2640,7 +2643,7 @@ function sluitenVraag() {
   rij.style.paddingBottom = '0';
   const onder = document.createElement('div'); onder.className = 'bewerkknoppen'; onder.style.padding = '12px 16px 16px';
   const a = document.createElement('button'); a.type = 'button'; a.className = 'knop naararchiefknop'; a.id = 'sluitenArchief';
-  a.innerHTML = ARCHIEF_IC.replace(/#334E68/g, '#FFFFFF') + '<span>Archief</span>';
+  a.innerHTML = ARCHIEF_IC.replaceAll(ACCENT, '#FFFFFF') + '<span>Archief</span>';
   a.addEventListener('click', () => { sluitKeuze(); logOpenen(); });
   onder.appendChild(a); rij.after(onder);
   keuzeTonen(k);
@@ -4509,7 +4512,7 @@ function tekenToestand(auth, appMap) {
   if (!auth || !auth.refresh) { woord = 'Niet aangemeld'; ic = WOLK('#5A6472', ''); knop = ''; }
   else if (sync.aanmelden) { woord = 'Opnieuw aanmelden'; sub = wacht; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); knop = 'Opnieuw aanmelden'; }
   else if (!appMap) { woord = 'Geen OneDrive-map'; ic = WOLK('#5A6472', ''); knop = ''; }
-  else if (sync.bezig) { woord = 'Bezig…'; ic = WOLK('#334E68', ''); }
+  else if (sync.bezig) { woord = 'Bezig…'; ic = WOLK(ACCENT, ''); }
   else if (sync.offline) { woord = 'Offline'; sub = [wacht, sync.laatst ? 'laatst bijgewerkt ' + tijd(sync.laatst) : ''].filter(Boolean).join(' · '); warn = true; ic = WOLK('#A84A0A', '<path d="M4 4l16 16"></path>'); }
   else if (sync.fout) { woord = 'Niet gelukt'; sub = sync.fout; warn = true; ic = WOLK('#A84A0A', '<path d="M12 11v3M12 16.5h.01"></path>'); }
   else if (sync.laatst) { woord = 'Bijgewerkt'; sub = tijd(sync.laatst) + (wacht ? ' · ' + wacht : ''); }
@@ -4548,30 +4551,30 @@ function tekenWolk() {
    Alle iconen van de schermen bij elkaar (de soorticonen staan in PADEN). Inline
    SVG, geen bestanden; kleur en grootte waar nodig als parameter. */
 const WOLK = (kleur, extra) => '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="' + kleur + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path>' + extra + '</svg>';
-const KLAPPIJL = (open) => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' + (open ? 90 : 0) + 'deg)"><path d="M9 5l7 7-7 7"></path></svg>';
-const KRUIS = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+const KLAPPIJL = (open) => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' + (open ? 90 : 0) + 'deg)"><path d="M9 5l7 7-7 7"></path></svg>';
+const KRUIS = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
 const PIJL_RECHTS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>';
 /* Eén definitie voor alle rondjes: 28 px; het gevulde rondje is even groot als
    de buitenkant van het open rondje (lijn meegerekend). Ze krimpen nooit. */
 const RONDJE = {
-  leeg: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="#334E68" stroke-width="2.2"></circle></svg>',
-  vol: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="#334E68"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+  leeg: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.4" fill="none" stroke="' + ACCENT + '" stroke-width="2.2"></circle></svg>',
+  vol: '<svg class="rondsvg" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.5" fill="' + ACCENT + '"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
 };
 const PIJL_IN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FB3C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>';
-const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>';
+const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>';
 /* Vastzetten (punaise) en ster bij acties: de ster geel als hij aan staat (zoals in de lijst). */
-const INBOX_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
+const INBOX_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
 /* Nieuw (inbox) als knop: aan in de kleuren van het Nieuw-label. */
 const INBOX_KLEIN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#DDF1F2" stroke="#0A6570" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
-const INBOX = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#DDF1F2' : 'none') + '" stroke="' + (aan ? '#0A6570' : '#334E68') + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
-const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#334E68' : 'none') + '" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
-const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? '#E0A458' : 'none') + '" stroke="' + (aan ? '#B7791F' : '#334E68') + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
+const INBOX = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? '#DDF1F2' : 'none') + '" stroke="' + (aan ? '#0A6570' : ACCENT) + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
+const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? ACCENT : 'none') + '" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
+const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? '#E0A458' : 'none') + '" stroke="' + (aan ? '#B7791F' : ACCENT) + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
 /* Prioriteit: belangrijk een rood uitroepteken, onbelangrijk een blauwe pijl omlaag, zonder rondje; uit: leisteen. */
 const PRIO_KLEUR = { hoog: '#C62828', laag: '#1F63B8' };
 /* Het uitroepteken: een gevulde wig met een punt, zo valt hij even goed op als de pijl. */
 /* ! en ↓ ongeveer 16 px hoog, zoals punaise en oog. */
 const PRIO_IC = { hoog: (k) => '<path d="M10.2 4.6h3.6l-.65 10.4h-2.3z" fill="' + k + '" stroke-width="1"></path><circle cx="12" cy="18.4" r="2" fill="' + k + '" stroke="none"></circle>', laag: () => '<path d="M12 5v13.5M6.8 13.3l5.2 5.2 5.2-5.2" stroke-width="2.6"></path>' };
-const PRIO = (p, aan, maat) => { const k = aan ? PRIO_KLEUR[p] : '#334E68';
+const PRIO = (p, aan, maat) => { const k = aan ? PRIO_KLEUR[p] : ACCENT;
   return '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + k + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PRIO_IC[p](k) + '</svg>'; };
 const PRIO_NAAM = { hoog: 'belangrijk', laag: 'onbelangrijk' };
 const PRULLENBAK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B4232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>';
@@ -4587,7 +4590,7 @@ function svgIcoon(pad, kleur, maat) {
     '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">' + pad + '</svg>';
 }
 /* Stap 8: rondje (actie), blaadje (notitie), lijsticoon (nieuwe lijst); bij het tekenen opgezocht (BLAADJE staat verderop). */
-const PLUS_IC = { actie: () => '<svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink:0"><circle cx="14" cy="14" r="11" fill="none" stroke="#334E68" stroke-width="2"></circle></svg>',
+const PLUS_IC = { actie: () => '<svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink:0"><circle cx="14" cy="14" r="11" fill="none" stroke="' + ACCENT + '" stroke-width="2"></circle></svg>',
   notitie: () => BLAADJE.replace('width="28" height="28"', 'width="22" height="22"'), lijst: () => LIJST_IC };
 const PLUS_WAT = { actie: 'Nieuwe actie', notitie: 'Nieuwe notitie', lijst: 'Nieuwe lijst' };
 function plusNaam(el, k, naam) {
@@ -4657,7 +4660,7 @@ function klapKop(titel, tal, open, klik, o) {
   return kop;
 }
 /* Notitie: een blaadje papier met regels (in het paneel van een actie). */
-const NOTITIE_ICOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M9 10h6M9 14h6M9 18h4"></path></svg>';
+const NOTITIE_ICOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M9 10h6M9 14h6M9 18h4"></path></svg>';
 /* Eén regel in een detailscherm: icoon en inhoud (tekst of element). soort 'grijs' = grijs. */
 function nregel(doel, icoon, inhoud, soort) {
   const r = document.createElement('div'); r.className = 'nregel' + (soort === 'grijs' ? ' grijs' : ''); r.innerHTML = icoon;
@@ -5287,7 +5290,7 @@ function logRegelWeg(soort, id) {
     '<div class="veld"><label for="lzNaam" class="vh">' + (x.wat === 'notitie' ? 'Notitie' : 'Actie') + '</label><textarea id="lzNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd" class="vh">Tijd</label><input id="lzTijd" type="time"></div></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 16px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
-    '<button class="prul opnknop" type="button" aria-label="Opnieuw">' + OPNIEUW_IC('#334E68', 26) + '</button>' +
+    '<button class="prul opnknop" type="button" aria-label="Opnieuw">' + OPNIEUW_IC(ACCENT, 26) + '</button>' +
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
   const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   /* Wat er bewaard is: notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
@@ -5455,13 +5458,13 @@ document.addEventListener('contextmenu', (e) => { if (kopLang.slik || kopLang.ko
 const VEEG_VINK = '<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 /* Lezen: een oog, bij vegen, in het rechtermuismenu, in het bewerkscherm en bovenin het leesvenster; het
    blaadje betekent nu alleen nog notitie. */
-const OOG = (maat, kleur) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + (kleur || '#334E68') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+const OOG = (maat, kleur) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + (kleur || ACCENT) + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
 const VEEG_NOTITIE = OOG(28);
 /* Per kant het icoon onder de rij; zonder notitie hetzelfde icoon grijs. */
-const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC('#FFFFFF', 28), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replace(/#334E68/g, '#9FB3C8'),
+const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC('#FFFFFF', 28), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replaceAll(ACCENT, '#9FB3C8'),
   weg: PRULLENBAK.replace(/#B4232A/g, '#FFFFFF').replace('width="24" height="24"', 'width="28" height="28"'),
   /* Gedaan naar rechts: naar Archief, of (Archief uit) verwijderen. */
-  get arch() { return ARCHIEF_IC.replace(/#334E68/g, '#FFFFFF').replace('width="22" height="22"', 'width="28" height="28"'); }, // ARCHIEF_IC staat verderop
+  get arch() { return ARCHIEF_IC.replaceAll(ACCENT, '#FFFFFF').replace('width="22" height="22"', 'width="28" height="28"'); }, // ARCHIEF_IC staat verderop
   archweg: PRULLENBAK.replace(/#B4232A/g, '#FFFFFF').replace('width="24" height="24"', 'width="28" height="28"') };
 const VEEG_RIJ = '.actierij, .logrij';
 /* Wat vegen met deze rij doet: { rechts, links, weg } (functies of null). Pas bij het vegen uitgerekend. */
@@ -5610,7 +5613,7 @@ function rijMenuDicht() { if (rijMenu.el) { rijMenu.el.remove(); rijMenu.el = nu
 function rijMenuOpen(r, x, y, act) {
   rijMenuDicht();
   const m = document.createElement('div'); m.className = 'rijmenu'; m.setAttribute('role', 'menu');
-  const keuzes = [[OOG(17), 'Lezen', act.lezen]].concat(act.lijst ? [[lijstIcoon('#334E68', false), 'Welke lijst?', act.lang]] : []);
+  const keuzes = [[OOG(17), 'Lezen', act.lezen]].concat(act.lijst ? [[lijstIcoon(ACCENT, false), 'Welke lijst?', act.lang]] : []);
   for (const [ic, naam, doe] of keuzes) {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem');
     b.innerHTML = '<span class="ric">' + ic + '</span><span></span>'; b.lastChild.textContent = naam;
@@ -5776,9 +5779,9 @@ function tekenTab() {
    streepjes zijn de tekst die er al staat. Een tik zet een lege regel daar (staat er al een lege eerste of laatste regel, dan die), zet
    de cursor erin en opent zo het toetsenbord. Via het input-event groeit het veld mee en telt het als wijziging (een
    lege regel alleen niet: dezelfde notitie na opschonen). */
-const REGEL_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4M9 15.5h6"></path></svg>';
-const REGEL_BOVEN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="8" rx="1.5" fill="none"></rect><path d="M12 5v4M10 7h4"></path><path d="M4 15h16M4 19.5h11"></path></svg>';
-const REGEL_ONDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16M4 9h11"></path><rect x="3.5" y="13" width="17" height="8" rx="1.5" fill="none"></rect><path d="M12 15v4M10 17h4"></path></svg>';
+const REGEL_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4M9 15.5h6"></path></svg>';
+const REGEL_BOVEN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="8" rx="1.5" fill="none"></rect><path d="M12 5v4M10 7h4"></path><path d="M4 15h16M4 19.5h11"></path></svg>';
+const REGEL_ONDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16M4 9h11"></path><rect x="3.5" y="13" width="17" height="8" rx="1.5" fill="none"></rect><path d="M12 15v4M10 17h4"></path></svg>';
 /* De drie notitieknoppen in de kop, direct na het element na, zo groot als het kruisje (de oude plek naast het
    label is weg). */
 /* Een tekstvak dat meegroeit: eerst de hoogte op "auto" laat de pagina even korter worden; stond je onderaan
@@ -5885,8 +5888,8 @@ function MAP_IC(kleur, leeg, maat) {
 }
 const MAP_GEEN = (maat) => MAP_IC('#8D96A6', true, maat);
 const kleurVan = (c) => KLEUR_HEX[(c && c.kleur) || 'leisteen'] || KLEUR_HEX.leisteen;
-const POTLOOD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>';
-const GREEP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#334E68" aria-hidden="true"><circle cx="9" cy="6" r="1.9"></circle><circle cx="15" cy="6" r="1.9"></circle><circle cx="9" cy="12" r="1.9"></circle><circle cx="15" cy="12" r="1.9"></circle><circle cx="9" cy="18" r="1.9"></circle><circle cx="15" cy="18" r="1.9"></circle></svg>';
+const POTLOOD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>';
+const GREEP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + ACCENT + '" aria-hidden="true"><circle cx="9" cy="6" r="1.9"></circle><circle cx="15" cy="6" r="1.9"></circle><circle cx="9" cy="12" r="1.9"></circle><circle cx="15" cy="12" r="1.9"></circle><circle cx="9" cy="18" r="1.9"></circle><circle cx="15" cy="18" r="1.9"></circle></svg>';
 const mapStand = { dicht: { fav: false, rest: false, overig: true }, volgorde: false, sleept: false, vorige: '' };
 function mapLijst() { return model ? opNaam(model.mappen) : []; }
 function huidigeMap() { return gekozen && model ? model.mappen.get(gekozen) || null : null; }
@@ -6570,7 +6573,7 @@ const doen = { dicht: new Set(['gedaan']), vertrekt: new Map(), filter: 'alles',
    Nu: kalender met één rij (deze week); Later: kalender met een pijl; Ooit: kalender met een streep (geen periode);
    Herhaal: de herhaalpijlen; Alles: een lijst. */
 const DOEN_KORT = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhaal', alles: 'Alles' };
-const DOEN_KLEUR = { nu: '#C2410C', later: '#0E6E8C', ooit: '#5A6472', herhaal: '#2F7D32', alles: '#334E68' };
+const DOEN_KLEUR = { nu: '#C2410C', later: '#0E6E8C', ooit: '#5A6472', herhaal: '#2F7D32', alles: ACCENT };
 const LAAT_KLEUR = '#B42318'; // te laat: tekst en icoon in de regel
 const KWART = ['M12 12V3.5A8.5 8.5 0 0 1 20.5 12z', 'M12 12H20.5A8.5 8.5 0 0 1 12 20.5z', 'M12 12V20.5A8.5 8.5 0 0 1 3.5 12z', 'M12 12H3.5A8.5 8.5 0 0 1 12 3.5z'];
 const KAL = '<rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>';
@@ -6652,7 +6655,7 @@ function metLijstLabel(knop, x) {
   const regel = document.createElement('span'); regel.className = 'metlijst';
   const w = knop.querySelector('.wanneer');
   if (w) w.replaceWith(regel), regel.appendChild(w);
-  const l = document.createElement('span'); l.className = 'lijstlabel'; l.innerHTML = lijstKlein || (lijstKlein = LIJST_IC.replace('width="22" height="22"', 'width="16" height="16"').replace('#334E68', '#5A6472'));
+  const l = document.createElement('span'); l.className = 'lijstlabel'; l.innerHTML = lijstKlein || (lijstKlein = LIJST_IC.replace('width="22" height="22"', 'width="16" height="16"').replace(ACCENT, '#5A6472'));
   const t = document.createElement('span'); t.textContent = naam; l.appendChild(t);
   l.setAttribute('aria-label', 'lijst ' + naam);
   regel.appendChild(l);
@@ -6729,20 +6732,20 @@ const BLAADJE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="28" heig
 const BLAADJE_RIJ = BLAADJE.replace('<svg ', '<svg class="bladrij" ');
 /* De wisselknop in het bewerkscherm: gevuld, en toont wat het is (actie: rondje met vinkje, notitie: blaadje);
    een tik zet om naar het andere. */
-const ACTIE_VOL = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.9" fill="#334E68"></circle><path d="M7.6 12.4l3.2 3.2 5.6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
-const BLAADJE_VOL = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h11l5 5v15H4z" fill="#334E68" stroke="#334E68" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8 10.5h8M8 14.5h8M8 18.5h5" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="square"></path></svg>';
+const ACTIE_VOL = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.9" fill="' + ACCENT + '"></circle><path d="M7.6 12.4l3.2 3.2 5.6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+const BLAADJE_VOL = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h11l5 5v15H4z" fill="' + ACCENT + '" stroke="' + ACCENT + '" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8 10.5h8M8 14.5h8M8 18.5h5" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="square"></path></svg>';
 /* Titelicoontjes linksboven in de gevulde stijl van de wisselknop (ongeveer 22 px): het leesvenster (oog), Archief (doosje)
    en een lijst (in de mapkleur). De knoppen rechts blijven lijnen. */
-const OOG_VOL = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12s3.8-7.5 10.5-7.5S22.5 12 22.5 12s-3.8 7.5-10.5 7.5S1.5 12 1.5 12z" fill="#334E68"></path><circle cx="12" cy="12" r="3.4" fill="#FFFFFF"></circle></svg>';
-const ARCHIEF_VOL = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2.5" width="20" height="6" rx="1.3" fill="#334E68"></rect><path d="M4 10h16v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" fill="#334E68"></path><path d="M9.5 13.8h5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path></svg>';
+const OOG_VOL = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12s3.8-7.5 10.5-7.5S22.5 12 22.5 12s-3.8 7.5-10.5 7.5S1.5 12 1.5 12z" fill="' + ACCENT + '"></path><circle cx="12" cy="12" r="3.4" fill="#FFFFFF"></circle></svg>';
+const ARCHIEF_VOL = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2.5" width="20" height="6" rx="1.3" fill="' + ACCENT + '"></rect><path d="M4 10h16v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" fill="' + ACCENT + '"></path><path d="M9.5 13.8h5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path></svg>';
 const LIJST_VOL = (kleur) => '<svg class="lijstic lijstvol" width="24" height="24" viewBox="0 0 24 24" fill="' + kleur + '" aria-hidden="true"><rect x="2" y="2.5" width="20" height="8" rx="1.8"></rect><rect x="2" y="13.5" width="20" height="8" rx="1.8"></rect></svg>';
-const ARCHIEF_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>';
+const ARCHIEF_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>';
 /* Lijsticoon in een kleur (de mapkleur); gestippeld voor Lijst? (nog geen lijst). */
 function lijstIcoon(kleur, stippel) {
   return '<svg class="lijstic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + kleur + '" stroke-width="2" stroke-linecap="round"' + (stippel ? ' stroke-dasharray="2.5 2.5"' : '') +
     ' aria-hidden="true"><rect x="3.5" y="4" width="17" height="6" rx="1.5"></rect><rect x="3.5" y="14" width="17" height="6" rx="1.5"></rect></svg>';
 }
-const LIJST_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="6" rx="1.5"></rect><rect x="3.5" y="14" width="17" height="6" rx="1.5"></rect></svg>';
+const LIJST_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="6" rx="1.5"></rect><rect x="3.5" y="14" width="17" height="6" rx="1.5"></rect></svg>';
 /* Gedaan leegmaken: dezelfde prullenbak als in de editors, maar leisteen (Ongedaan maken vangt het op). */
 function notitieRij(n, metLijst) {
   const rij = document.createElement('div');
@@ -6886,13 +6889,13 @@ function doenBlok(doel, sleutel, titel, rijen, vandaag, o) {
 /* Alles in- en uitklappen (het icoon van thuis): op de eerste kop. Het icoon toont wat een tik doet: in de
    standaardstand (alles open, Gedaan dicht) alles dicht (pijlen naar elkaar toe), anders terug naar de standaard
    (pijlen uit elkaar). */
-const KLAP_IN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"></path></svg>';
-const KLAP_UIT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"></path></svg>';
+const KLAP_IN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"></path></svg>';
+const KLAP_UIT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"></path></svg>';
 /* De klapknop: in de standaardstand (alles open, Gedaan dicht) zet een tik
    alles dicht, ook Gedaan; anders terug naar de standaard. Het icoon toont wat een tik doet. */
 /* Naast de klapknop: de sortering die aan staat; een tik wisselt tussen A–Z en datum. */
-const SORT_AZ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5L6.5 3 9 9.5M4.8 7.5h3.4M4 14h5l-5 7h5"></path><path d="M17 4v16M13.5 16.5L17 20l3.5-3.5"></path></svg>';
-const SORT_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="7" width="9" height="9" stroke-width="1.8"></rect><path d="M1.5 10.5h9M4 5v3M8 5v3" stroke-width="1.8"></path><path d="M18.5 4v16M15.5 17l3 3 3-3"></path></svg>'; // het kalendertje los van de pijl
+const SORT_AZ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5L6.5 3 9 9.5M4.8 7.5h3.4M4 14h5l-5 7h5"></path><path d="M17 4v16M13.5 16.5L17 20l3.5-3.5"></path></svg>';
+const SORT_DATUM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="7" width="9" height="9" stroke-width="1.8"></rect><path d="M1.5 10.5h9M4 5v3M8 5v3" stroke-width="1.8"></path><path d="M18.5 4v16M15.5 17l3 3 3-3"></path></svg>'; // het kalendertje los van de pijl
 /* Titelbalk: alleen als de mapnaam niet past, mag de status inkorten (tot 45%); anders staan beide
    heel. Eén meting bij een andere naam, status of breedte. */
 const KOP_MIN = 64; // px: ongeveer 3 letters en "…" (22 px vet)
@@ -6916,14 +6919,14 @@ function sorteerKnop() {
   const l = (indelingKiesbaar() ? (platLijst ? 'Eén lijst, ' : 'Per lijst, ') : '') + (sorteerDatum ? 'op datum' : 'A–Z');
   if (k.getAttribute('aria-label') === l) return;
   k.setAttribute('aria-label', l);
-  k.innerHTML = (sorteerDatum ? SORT_DATUM : SORT_AZ).replace(/#334E68/g, '#FFFFFF');
+  k.innerHTML = (sorteerDatum ? SORT_DATUM : SORT_AZ).replaceAll(ACCENT, '#FFFFFF');
 }
-const VINK = '<svg class="vink" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
-const ACTIE_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle></svg>';
-const NOT_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4.5" stroke-linecap="round"></path></svg>';
-const VINKVAK = (aan) => '<svg class="vink" width="22" height="22" viewBox="0 0 24 24" fill="' + (aan ? '#334E68' : 'none') + '" stroke="#334E68" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect>' +
+const VINK = '<svg class="vink" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
+const ACTIE_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle></svg>';
+const NOT_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4.5" stroke-linecap="round"></path></svg>';
+const VINKVAK = (aan) => '<svg class="vink" width="22" height="22" viewBox="0 0 24 24" fill="' + (aan ? ACCENT : 'none') + '" stroke="' + ACCENT + '" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect>' +
   (aan ? '<path d="M7 12.5l3.5 3.5L17 9" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>' : '') + '</svg>';
-const PLAT_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334E68" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"></path></svg>';
+const PLAT_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"></path></svg>';
 function sorteerMenuDicht() {
   const m = $('sorteerMenu');
   if (m.hidden) return;
@@ -7982,11 +7985,11 @@ function tekenLijstVeld() {
   const nm = $('actieLijst').querySelector('.nm');
   nm.textContent = l ? l.naam : 'Lijst?';
   nm.classList.toggle('grijs', !l);
-  $('actieLijst').querySelector('.lijstplek').innerHTML = l ? LIJST_IC : LIJST_IC.replace('#334E68', '#5A6472');
+  $('actieLijst').querySelector('.lijstplek').innerHTML = l ? LIJST_IC : LIJST_IC.replace(ACCENT, '#5A6472');
 }
 /* Iconen in de velden notitie en link. */
 const VAK_LINK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>';
-const VAK_NOTITIE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="22" height="22"').replace('#334E68', '#5A6472').replace('stroke-width="2"', 'stroke-width="1.8"'); // zonder vouwlijn, zoals het blaadje
+const VAK_NOTITIE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="22" height="22"').replace(ACCENT, '#5A6472').replace('stroke-width="2"', 'stroke-width="1.8"'); // zonder vouwlijn, zoals het blaadje
 /* "Welke map?": Geen bovenaan, dan Favorieten (eigen volgorde) en Overige (alfabetisch). Een map zonder kopie
    op dit apparaat: eerst ophalen; zonder verbinding kan dat niet (§4.5). Een andere map: Lijst wordt Geen. */
 function mapVeldKiezen() {
@@ -8233,7 +8236,7 @@ function segment(doel, opties, nu, kies, kleur) {
   doel.innerHTML = '';
   for (const [waarde, tekst, uit] of opties) {
     /* "Geen keuze" grijs, zoals Ooit: n.v.t. (geen periode) en Nee (niet herhalen); de rest in het accent. */
-    const b = document.createElement('button'), aan = nu === waarde, kl = aan ? '#FFFFFF' : kleur || (tekst === 'n.v.t.' || tekst === 'Nee' ? '#5A6472' : '#334E68'), g = SEG[tekst];
+    const b = document.createElement('button'), aan = nu === waarde, kl = aan ? '#FFFFFF' : kleur || (tekst === 'n.v.t.' || tekst === 'Nee' ? '#5A6472' : ACCENT), g = SEG[tekst];
     b.type = 'button'; b.className = 'segic';
     b.innerHTML = svgIcoon(g.pad(kl), kl, 20) + '<span></span>';
     b.lastChild.textContent = g.kort;

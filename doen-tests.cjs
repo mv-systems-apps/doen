@@ -1221,11 +1221,18 @@ controle('veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen e
 });
 controle('meldingen: systeemknoppen over de breedte en omrand (zoals Afmelden), niet gevuld', () =>
   (/\.melding \.knoppen \.knop\{flex:1 1 0/.test(html) && /\.melding \.knop\{background:#FFFFFF;color:var\(--accent\);border:2px solid var\(--accent\)\}/.test(html)) || 'stijl ontbreekt');
+controle('accentkleur op één plek: in het script alleen ACCENT (en leisteen als mapkleur), in CSS en HTML alleen --accent (en theme-color)', () => {
+  const inScript = scripts.split('\n').filter((l) => l.includes('#334E68') && !/^const ACCENT = '#334E68';$/.test(l) && !/^const KLEUR_HEX = \{ leisteen: '#334E68'/.test(l));
+  const rest = html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, '').split('\n').filter((l) => l.includes('#334E68') && !/--accent:#334E68;/.test(l) && !/name="theme-color"/.test(l));
+  return (inScript.length === 0 && rest.length === 0) || JSON.stringify(inScript.concat(rest).map((l) => l.trim().slice(0, 80)));
+});
 controle('rondjes: één definitie (leeg en vol; 30 nov: de rest van thuis weg), gevuld even groot als de buitenkant van open (13,5 = 12,4 + 2,2/2)', () => {
   const r = (scripts.match(/const RONDJE = \{[\s\S]*?\n\};/) || [''])[0];
   if (!r) return 'RONDJE ontbreekt';
-  const gevuld = [...r.matchAll(/r="([\d.]+)" fill="#/g)].map((m) => +m[1]);
-  const open = [...r.matchAll(/r="([\d.]+)" fill="none" stroke="#[0-9A-F]+" stroke-width="([\d.]+)"/g)].map((m) => +m[1] + m[2] / 2);
+  /* kleur als hex of als de accentconstante (' + ACCENT + ') */
+  const KL = "(?:#[0-9A-F]+|' \\+ ACCENT \\+ ')";
+  const gevuld = [...r.matchAll(new RegExp('r="([\\d.]+)" fill="' + KL, 'g'))].map((m) => +m[1]);
+  const open = [...r.matchAll(new RegExp('r="([\\d.]+)" fill="none" stroke="' + KL + '" stroke-width="([\\d.]+)"', 'g'))].map((m) => +m[1] + m[2] / 2);
   return (gevuld.length >= 1 && open.length >= 1 && gevuld.concat(open).every((x) => Math.abs(x - 13.5) < 0.01)) || JSON.stringify({ gevuld, open });
 });
 controle('rondjes: krimpen nooit (flex-shrink:0)', () => /\.rondsvg\{flex-shrink:0\}/.test(html) || 'regel ontbreekt');
