@@ -786,6 +786,27 @@ module.exports = async () => {
     controle('starten met Aan: donker', d.documentElement.classList.contains('donker'));
     w.close(); vensters.length = 0;
   }
+  /* 5zC7. Het greepje bovenaan elk venster (5 dec): in elk venster; slepen omlaag sluit, een tik (zonder bewegen) niet. */
+  if (deel('5zC7 greepje in elk venster: slepen sluit (5 dec)')) {
+    const od = onedrive('actie;Melk;notitie=Twee liter\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    const ptr = (el, type, y) => { const e = new w.MouseEvent(type, { bubbles: true, clientX: 10, clientY: y, button: 0 }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); };
+    const vensters = [
+      ['leesvenster', () => w.__doen.actieLezen(w.__doen.acties.find((a) => a.naam === 'Melk'))],
+      ['keuzelijst', () => { w.__doen.toonScherm('instellingen'); d.getElementById('perKeer').click(); }],
+      ['bevestigvraag', () => w.eval("bevestigPaneel({ titel: 'Proef?', opJa: () => {} })")],
+    ];
+    for (const [naam, open] of vensters) {
+      open(); await stil(40);
+      const g = d.querySelector('#keuze .paneel > .greepje');
+      controle(naam + ': greepje bovenaan het venster (zonder knop als er niets te vergroten is)', !!g && g === d.querySelector('#keuze .paneel').firstElementChild && g.getAttribute('aria-hidden') === 'true');
+      ptr(g, 'pointerdown', 100); ptr(g, 'pointermove', 102); ptr(g, 'pointerup', 102); await slaap(250); // een tik trilt een paar px
+      controle(naam + ': tik zonder bewegen: blijft open', !!d.getElementById('keuze'));
+      ptr(g, 'pointerdown', 100); ptr(g, 'pointermove', 140); ptr(g, 'pointermove', 180); ptr(g, 'pointerup', 180); await slaap(300);
+      controle(naam + ': omlaag slepen: dicht', !d.getElementById('keuze'));
+    }
+    w.close();
+  }
   if (deel('5zB7 lijstscherm: dezelfde regel als op Lijsten (notitieregel, link naast de naam) (3 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;

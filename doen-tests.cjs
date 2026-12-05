@@ -1385,7 +1385,7 @@ controle('regel: kleuren op één plek (review techniek punt 6): het palet in :r
   const rootTekst = [...css.matchAll(/:root\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
   const palet = {}; for (const m of rootTekst.matchAll(/--([\w-]+):\s*([^;}]+)/g)) palet[m[1]] = m[2].trim();
   const fout = [];
-  /* 1. CSS buiten :root: geen kleurcodes; doorzichtig alleen als rgba(var(--…-rgb), a) */
+  /* 1. CSS buiten :root: geen kleurcodes; doorzichtig alleen als rgba(var(--…-rgb), a), a mag een calc() zijn */
   /* De donkere modus: een eigen blok :root.donker (alleen namen die :root kent) en de omzetting van iconkleuren
      ([stroke="#…"]/[fill="#…"] met een kleur uit KLEUR, naar een bestaande variabele). */
   const donkerTekst = ((/:root\.donker\{([^}]*)\}/.exec(css) || ['', ''])[1]);
@@ -1393,7 +1393,7 @@ controle('regel: kleuren op één plek (review techniek punt 6): het palet in :r
   const omzet = [...css.matchAll(/:root\.donker \[(stroke|fill)="(#[0-9A-F]{6})"\]\{\1:var\(--([\w-]+)\)\}/g)];
   let cssRest = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/:root\{[^}]*\}/g, '').replace(/:root\.donker\{[^}]*\}/g, '');
   for (const m of omzet) cssRest = cssRest.replace(m[0], '');
-  (cssRest.match(/#[0-9A-Fa-f]{3,8}\b|rgba?\((?!var\(--[\w-]+-rgb\),[\d.]+\))[^)]*\)/g) || []).forEach((k) => fout.push('css ' + k));
+  (cssRest.match(/#[0-9A-Fa-f]{3,8}\b|rgba?\((?!var\(--[\w-]+-rgb\),(?:[\d.]+\)|calc\())[^)]*\)/g) || []).forEach((k) => fout.push('css ' + k));
   /* 2. HTML buiten style en script: alleen theme-color */
   html.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, '').split('\n').filter((l) => /#[0-9A-Fa-f]{6}/.test(l) && !/name="theme-color"/.test(l)).forEach((l) => fout.push('html ' + l.trim().slice(0, 60)));
   /* 3. script: kleurcodes alleen in KLEUR */

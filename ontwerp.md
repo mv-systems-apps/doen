@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (5-12-2026): in gebruik, versie 1352952-0C3, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (5-12-2026): in gebruik, versie 1352952-0C4, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -219,6 +219,11 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   `rgba(var(--…-rgb), a)`); het script spiegelt wat het nodig heeft in `KLEUR` (zelfde namen), en icoontekeningen
   noemen een vaste tweede kleur bij naam (`{wit}`). Verder staat nergens een kleurcode, op de `theme-color` na; een
   kerntest bewaakt dat, ook dat `KLEUR` en `:root` gelijk zijn.
+- Vensters van onderen (leesvenster, keuzelijsten, Archief-venster, Lijst/Map bewerken, vragen) hebben bovenaan een
+  greepje. Naar beneden slepen: het venster volgt; los na een derde van de hoogte of na een snelle veeg sluit het, anders
+  veert het terug. Naar boven slepen of een tik: zo hoog als het scherm (tot onder de titelbalk), alleen als de inhoud
+  niet past (venster op zijn maximum van 80%; het leesvenster en het Archief-venster mogen al tot onder de titelbalk);
+  vanuit vol omlaag eerst weer gewoon. Kan het groter, dan is het greepje een knop (Groter/Kleiner).
 - Donkere modus: `:root.donker` geeft dezelfde namen donkere waarden (bijna zwarte achtergrond `#11161C`, kaarten `#1B222B`,
   lichte tekst; mapkleuren, wit en geel blijven). Vlakken hebben een eigen rol naast lijnen (`--oppervlak`, `--accent-vlak`,
   `--herhaal-aan`), zodat gevulde knoppen donker blijven met witte tekst. Iconen uit het script houden hun kleur in de tekening;

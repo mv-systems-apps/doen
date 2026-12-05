@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aZTKZbklPHt9ryWNnHJkZ3/4WOA+ihy1vXO+nZ8aio8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gJUmy/eeOWRjbKyO6dzYvfqFM7dUXaE8grpoPGoiz0k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -256,6 +256,12 @@
   .segment button:disabled{opacity:.35;cursor:default}
   #herhaalUitleg{color:var(--grijs);font-size:17px;line-height:1.3;margin-top:0}
   .mveld.tijdveld{position:relative}
+  /* Het greepje bovenaan elk venster: slepen sluit of maakt groter (greepjeAan). */
+  #keuze .greepje{display:flex;justify-content:center;align-items:center;flex-shrink:0;height:22px;margin-bottom:-6px;touch-action:none;cursor:grab}
+  #keuze .greepje::before{content:'';width:40px;height:5px;border-radius:3px;background:var(--grijs-icoon);opacity:.7}
+  #keuze .paneel.zakt{transition:transform .18s ease-in}
+  #keuze .paneel.vol .leesnaam{flex:0 0 auto}
+  #keuze .paneel.vol > :last-child{flex:1 1 auto}
   .mveld.tijdveld input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
   #actieScherm .blader label input{position:absolute;inset:0;width:100%;height:100%;min-height:0;box-sizing:border-box;opacity:0;border:0;padding:0;margin:0}
   .backupgroep{display:flex;flex-direction:column}
@@ -592,7 +598,7 @@
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
   /* scrollbar-gutter: dezelfde ruimte rechts als de inhoud, zodat een paneel precies boven de inhoud staat. */
-  #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(var(--schaduw-donker-rgb),.35);overflow-y:hidden;scrollbar-gutter:stable}
+  #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(var(--schaduw-donker-rgb),calc(.35 * var(--dim, 1)));overflow-y:hidden;scrollbar-gutter:stable}
   .oplicht{animation:oplichten 1s ease-out}
   @keyframes oplichten{0%,40%{background:var(--markeer)}100%{background:var(--oppervlak)}}
   @media (prefers-reduced-motion:reduce){.oplicht{animation:none;outline:3px solid var(--markeer)}}
@@ -831,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0C3</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0C4</div>
   </section>
 </main>
 
@@ -5316,6 +5322,60 @@ function focusTerug(k) {
   const f = k.terugFocus;
   if (f && f.isConnected && f !== document.body && typeof f.focus === 'function' && !f.matches('input,textarea,select,[contenteditable]')) f.focus({ preventScroll: true });
 }
+/* Het greepje bovenaan elk venster (zoals Thuis). Naar beneden slepen: het venster volgt de vinger; los na een derde
+   van de hoogte of na een snelle veeg sluit het (zoals een tik op de achtergrond), anders veert het terug. Naar boven
+   slepen (of een tik): zo hoog als het scherm, tot onder de titelbalk; vanuit vol omlaag eerst weer gewoon. Groter kan
+   alleen als de inhoud niet past (het venster staat op zijn maximum); dan is het greepje ook een knop (Groter/Kleiner). */
+const GREEP_SLUIT = 1 / 3, GREEP_VEEG = 0.8, GREEP_DREMPEL = 40; // deel van de hoogte; px per ms; px
+function greepjeAan(k) {
+  const p = k.querySelector('.paneel');
+  if (!p || p.querySelector(':scope > .greepje')) return;
+  const g = document.createElement('div'); g.className = 'greepje'; p.prepend(g);
+  const eigenMax = p.style.maxHeight;
+  const volHoogte = () => window.innerHeight - Math.round(document.querySelector('header').getBoundingClientRect().bottom + 8);
+  const isVol = () => p.classList.contains('vol');
+  const kanGroter = () => { if (isVol()) return true; const h = p.getBoundingClientRect().height, max = parseFloat(getComputedStyle(p).maxHeight); return h >= max - 2 && h < volHoogte() - 2; };
+  const knop = () => {
+    if (kanGroter()) { g.setAttribute('role', 'button'); g.tabIndex = 0; g.setAttribute('aria-label', isVol() ? 'Kleiner' : 'Groter'); g.removeAttribute('aria-hidden'); }
+    else { g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label'); g.setAttribute('aria-hidden', 'true'); }
+  };
+  const zetVol = (aan) => { p.classList.toggle('vol', aan); p.style.maxHeight = aan ? 'none' : eigenMax; p.style.height = aan ? volHoogte() + 'px' : ''; knop(); };
+  requestAnimationFrame(knop);
+  let start = null;
+  g.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    start = { y: e.clientY, t: performance.now(), h: p.getBoundingClientRect().height, id: e.pointerId, beweeg: false, groter: kanGroter() };
+    try { g.setPointerCapture(e.pointerId); } catch (x) { /* dan zonder */ }
+  });
+  g.addEventListener('pointermove', (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dy) > 6) start.beweeg = true;
+    if (!start.beweeg) return;
+    if (dy > 0) { p.style.transform = 'translateY(' + dy + 'px)'; k.style.setProperty('--dim', String(Math.max(0, 1 - dy / start.h))); }
+    else if (start.groter) { p.style.transform = ''; p.style.maxHeight = 'none'; p.style.height = Math.min(volHoogte(), start.h - dy) + 'px'; }
+    else p.style.transform = 'translateY(' + Math.round(dy / 4) + 'px)'; // verend: groter kan niet
+  });
+  const los = (e, afgebroken) => {
+    if (!start || e.pointerId !== start.id) return;
+    const s = start; start = null;
+    const dy = e.clientY - s.y, snel = dy / Math.max(1, performance.now() - s.t);
+    k.style.removeProperty('--dim');
+    if (!afgebroken && !s.beweeg) { if (s.groter) zetVol(!isVol()); return; }
+    if (!afgebroken && dy > 0 && (dy > s.h * GREEP_SLUIT || snel > GREEP_VEEG)) {
+      p.classList.add('zakt'); p.style.transform = 'translateY(100%)';
+      setTimeout(() => { if (k.isConnected) sluitKeuze(); }, 180);
+      return;
+    }
+    p.style.transform = '';
+    if (!afgebroken && dy < -GREEP_DREMPEL && s.groter) zetVol(true);
+    else if (!afgebroken && dy > GREEP_DREMPEL && isVol()) zetVol(false);
+    else zetVol(isVol()); // terug naar waar het was
+  };
+  g.addEventListener('pointerup', (e) => los(e, false));
+  g.addEventListener('pointercancel', (e) => los(e, true));
+  g.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && kanGroter()) { e.preventDefault(); zetVol(!isVol()); } });
+}
 /* Een paneel tonen, als laag: terug sluit het (of vraagt eerst, via k.vraag). */
 /* Bediening: toetsenbord of aanraken/muis. Een toets haalt de stille focus weg, zodat de rand dan wel komt. */
 let metToetsen = false;
@@ -5331,6 +5391,7 @@ document.addEventListener('focusin', (e) => {
 }, true);
 function keuzeTonen(k) {
   document.body.appendChild(k);
+  greepjeAan(k);
   /* Focus in het paneel en erin houden (Tab gaat rond), zodat een schermlezer of
      toetsenbord niet achter het paneel belandt. */
   /* De focusrand alleen bij toetsenbordgebruik: zie focusin hierboven. */

@@ -897,6 +897,43 @@ async def main():
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
         r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
         check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
+        # Greepje bovenaan elk venster (5 dec): tik = groter/kleiner (alleen als de inhoud niet past), naar boven slepen = vol,
+        # naar beneden: terugveren of sluiten.
+        # Leesvenster met een lange notitie: dat mag al tot onder de titelbalk, dus geen Groter (alleen dichtvegen).
+        await pg.evaluate("() => { sluitKeuze(); actieDicht(); toonScherm('doen'); const a = zoekItem('ac1'); handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'ac1', veld: 'notitie', oud: a.notitie || '', nieuw: Array.from({ length: 40 }, (_, i) => 'Regel ' + (i + 1)).join('\\n') }], a.b)); afgeleid(); actieLezen(zoekItem('ac1')); }"); await pg.wait_for_timeout(300)
+        lv = await pg.evaluate("() => { const g = document.querySelector('#keuze .greepje'), p = document.querySelector('#keuze .paneel'); return !!g && !g.getAttribute('role') && Math.round(p.getBoundingClientRect().height) === innerHeight - Math.round(document.querySelector('header').getBoundingClientRect().bottom) - 8; }")
+        check('greepje: ook in het leesvenster; met een lange notitie al tot onder de titelbalk, dus geen Groter', lv, lv)
+        # Een lange keuzelijst: afgekapt op 80%, daar kan het groter.
+        await pg.evaluate("() => { sluitKeuze(); keuzeLijst({ titel: 'Proef', secties: [{ opties: Array.from({ length: 40 }, (_, i) => ({ id: String(i), naam: 'Keuze ' + i })) }], kies: () => {} }); }"); await pg.wait_for_timeout(300)
+        async def greep():
+            return await pg.evaluate("() => { const g = document.querySelector('#keuze .greepje'), p = document.querySelector('#keuze .paneel'); if (!g) return null; const r = g.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, h: Math.round(p.getBoundingClientRect().height), vol: p.classList.contains('vol'), label: g.getAttribute('aria-label') || '', rol: g.getAttribute('role') || '', kop: Math.round(document.querySelector('header').getBoundingClientRect().bottom), scherm: innerHeight }; }")
+        async def sleep(dy, stappen=8):
+            g = await greep(); await pg.mouse.move(g['x'], g['y']); await pg.mouse.down(); await pg.mouse.move(g['x'], g['y'] + dy, steps=stappen); await pg.mouse.up(); await pg.wait_for_timeout(300)
+        g0 = await greep()
+        check('greepje: lange keuzelijst, afgekapt op 80%: een knop Groter', g0 is not None and g0['rol'] == 'button' and g0['label'] == 'Groter' and abs(g0['h'] - round(g0['scherm'] * 0.8)) <= 2, g0)
+        await pg.mouse.click(g0['x'], g0['y']); await pg.wait_for_timeout(300); g1 = await greep()
+        check('greepje: tik = zo hoog als het scherm, tot 8 px onder de titelbalk; label Kleiner', g1['vol'] and g1['h'] == g1['scherm'] - g1['kop'] - 8 and g1['label'] == 'Kleiner', g1)
+        await pg.mouse.click(g1['x'], g1['y']); await pg.wait_for_timeout(300); g2 = await greep()
+        check('greepje: nog een tik = weer gewoon', not g2['vol'] and g2['h'] == g0['h'], g2)
+        await sleep(-120); g3 = await greep()
+        check('greepje: naar boven slepen = vol', g3['vol'] and g3['h'] == g3['scherm'] - g3['kop'] - 8, g3)
+        await sleep(80, 12); g4 = await greep()
+        check('greepje: vanuit vol een stukje omlaag = weer gewoon (niet dicht)', g4 is not None and not g4['vol'] and g4['h'] == g0['h'], g4)
+        await sleep(20, 12); g5 = await greep()
+        t5 = await pg.evaluate("() => document.querySelector('#keuze .paneel').style.transform")
+        check('greepje: een klein stukje omlaag = terugveren, open', g5 is not None and not g5['vol'] and t5 == '', [g5, t5])
+        await sleep(int(g0['h'] * 0.45), 16); await pg.wait_for_timeout(200)
+        check('greepje: ver genoeg omlaag = dicht', await pg.evaluate("() => !document.getElementById('keuze')"))
+        await pg.evaluate("() => { toonScherm('instellingen'); document.getElementById('perKeer').click(); }"); await pg.wait_for_timeout(300)
+        k0 = await greep()
+        check('greepje: kort venster (Rijen per keer): geen knop, zo hoog als de inhoud', k0 is not None and k0['rol'] == '' and k0['h'] < k0['scherm'] * 0.8 - 10, k0)
+        await pg.mouse.click(k0['x'], k0['y']); await pg.wait_for_timeout(300); k1 = await greep()
+        check('greepje: tik in een kort venster doet niets', k1 is not None and not k1['vol'] and k1['h'] == k0['h'], k1)
+        await sleep(int(k0['h'] * 0.5), 10); await pg.wait_for_timeout(200)
+        check('greepje: kort venster dichtvegen', await pg.evaluate("() => !document.getElementById('keuze')"))
+        await pg.evaluate("() => document.getElementById('perKeer').click()"); await pg.wait_for_timeout(300)
+        k2 = await greep(); await pg.mouse.move(k2['x'], k2['y']); await pg.mouse.down(); await pg.mouse.move(k2['x'], k2['y'] + 60, steps=2); await pg.mouse.up(); await pg.wait_for_timeout(400)
+        check('greepje: snelle veeg omlaag = dicht', await pg.evaluate("() => !document.getElementById('keuze')"))
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
