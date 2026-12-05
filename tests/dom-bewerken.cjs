@@ -342,6 +342,45 @@ module.exports = async () => {
     (w.__doen.bd.oud = null, w.__doen.actieDicht()); await slaap(20);
     w.close();
   }
+  /* 5zBT. Klad (review 5 dec, punt 1): Android sluit een app op de achtergrond zonder beforeunload. Een niet-opgeslagen
+     wijziging gaat bij naar-de-achtergrond naar de opslag en het bewerkscherm gaat er bij de volgende start weer mee open. */
+  if (deel('5zBT klad: niet-opgeslagen wijziging overleeft het afsluiten op de achtergrond (5 dec)')) {
+    const fakeIdb = require('fake-indexeddb'); const idb = new fakeIdb.IDBFactory();
+    const od = onedrive('actie;Fiets kopen;link=https://www.voorbeeld.nl/fiets\nactie;Bank\n');
+    const naarAchter = async (w) => { Object.defineProperty(w.document, 'hidden', { configurable: true, get: () => true }); w.document.dispatchEvent(new w.Event('visibilitychange')); await slaap(80); };
+    const klad = (w) => w.eval("kvGet('klad')");
+    const id = (w, n) => w.__doen.acties.find((a) => a.naam === n).id;
+    const w = await start(od, undefined, idb); await rust(1500); const d = w.document;
+    w.__doen.actieOpenen(id(w, 'Bank')); await slaap(30);
+    await naarAchter(w);
+    controle('klad: zonder wijziging naar de achtergrond: niets bewaard', (await klad(w)) == null);
+    Object.defineProperty(w.document, 'hidden', { configurable: true, get: () => false });
+    d.getElementById('actieDicht').click(); await slaap(30);
+    w.__doen.actieOpenen(id(w, 'Fiets kopen')); await slaap(30);
+    const typ = (el, t) => { el.value = t; el.dispatchEvent(new w.Event('input')); };
+    typ(d.getElementById('actieNaam'), 'Fiets kopen bij de buurman'); typ(d.getElementById('actieNotitie'), 'Eerst bellen\ntweede regel');
+    await naarAchter(w);
+    const k = await klad(w);
+    controle('klad: met wijziging naar de achtergrond: bewaard', !!k && k.velden.naam === 'Fiets kopen bij de buurman' && k.velden.notitie === 'Eerst bellen\ntweede regel', JSON.stringify(k));
+    /* Alleen wat je veranderde gaat terug: een veld dat je niet aanraakte (hier link) volgt de stand van het item. */
+    await w.eval("(async () => { const k = await kvGet('klad'); k.basis.link = k.velden.link = 'https://www.voorbeeld.nl/oud'; await kvSet('klad', k); })()");
+    w.close();
+    const w2 = await start(od, undefined, idb); await rust(1500); const d2 = w2.document;
+    controle('klad: volgende start: het bewerkscherm staat open met de wijziging, als niet opgeslagen',
+      !d2.getElementById('actieScherm').hidden && d2.getElementById('actieNaam').value === 'Fiets kopen bij de buurman' && d2.getElementById('actieNotitie').value === 'Eerst bellen\ntweede regel' && w2.eval('bdGewijzigd()'),
+      d2.getElementById('actieNaam').value);
+    controle('klad: een veld dat je niet veranderde volgt het item', d2.getElementById('actieLink').value === 'https://www.voorbeeld.nl/fiets', d2.getElementById('actieLink').value);
+    d2.getElementById('actieOpslaan').click(); await slaap(60);
+    controle('klad: Opslaan legt het vast en wist de klad', w2.__doen.acties.some((a) => a.naam === 'Fiets kopen bij de buurman') && d2.getElementById('actieScherm').hidden && (await klad(w2)) == null);
+    /* Het item is er niet meer: niet stil kwijt, maar in het logboek. */
+    await w2.eval("kvSet('klad', { id: 'weg01', b: '', basis: { naam: 'Oud', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', map: '', nieuweLijst: null }, velden: { naam: 'Verdwenen ding', notitie: 'met tekst', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', map: '', nieuweLijst: null } })");
+    w2.close();
+    const w3 = await start(od, undefined, idb); await rust(1500);
+    const log = (await w3.eval("kvGet('logboek')")) || [];
+    controle('klad: item niet meer gevonden: bewerkscherm dicht, klad weg, tekst in het logboek',
+      w3.document.getElementById('actieScherm').hidden && (await klad(w3)) == null && log.some((r) => /vervallen.*Verdwenen ding — met tekst/.test(JSON.stringify(r))), JSON.stringify(log).slice(0, 300));
+    w3.close();
+  }
   if (deel('5zBA sluiten met een niet-opgeslagen wijziging: de browser vraagt het eerst (3 dec)')) {
     const od = onedrive('actie;Bellen\n');
     const w = await start(od); await rust(1500); const d = w.document;
