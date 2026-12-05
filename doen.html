@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZGQB9Ha/r2M/KJSyOunrQ0QzvSakxw5lQPv7NyTCbkY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fK8C62vvs5SVHqbHwOqYGTxsTIAJEolcEkkzbAzF59c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -459,7 +459,7 @@
   .wdkop .logtijd{display:flex;gap:4px} /* Herhaal op dezelfde afstand erachter; het groen onderscheidt */
   /* Archief: het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
      op één regel; past hij niet naast de filters (34 px), dan alleen het symbool (de schermlezer hoort de naam). */
-  .wdkop .logfilter{width:34px;height:36px;border:0;padding:0;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .wdkop .logfilter{width:34px;height:36px;border:0;padding:0;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
   /* Het lijstscherm (zoals een afdeling in thuis): naam en eronder de map. */
   .wdkop h2.metsub{display:flex;flex-direction:column;line-height:1.15}
   .wdkop h2.metsub .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0BC</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0BD</div>
   </section>
 </main>
 
@@ -4789,6 +4789,23 @@ function klapPijl(klasse, wat, open) {
   pijl.innerHTML = KLAPPIJL(open);
   return pijl;
 }
+/* Een vaste (niet inklapbare) kopbalk: eventueel een icoon (html), de naam (h2, of h3 met klasse kopnaam) en eventueel
+   het aantal. */
+function vasteKop({ titel, niveau = 'h3', klasse = '', naamKlasse = 'kopnaam', icoon = '', tal = null }) {
+  const kop = document.createElement('div'); kop.className = 'kopbalk' + (klasse ? ' ' + klasse : '');
+  if (icoon) kop.innerHTML = icoon;
+  const h = document.createElement(niveau); if (naamKlasse) h.className = naamKlasse; h.textContent = titel; kop.appendChild(h);
+  if (tal !== null) { const t = document.createElement('span'); t.className = 'tal'; t.textContent = String(tal); kop.appendChild(t); }
+  return kop;
+}
+/* Een filterknop kleuren (Lijsten, Standaard tonen, Archief): gekozen = een vlak in de filterkleur met een wit icoon
+   (en wit getal), anders geen vlak en het icoon (en getal) in die kleur. Geeft het icoon. */
+function filterKleuren(b, aan, kleur, pad, maat) {
+  const kl = aan ? KLEUR.wit : kleur;
+  if (aan) b.style.background = kleur;
+  b.style.color = kl;
+  return svgIcoon(pad(kl), kl, maat);
+}
 /* Een kopbalk (Doen). Dicht: een lijn eronder (lijn: false = niet). */
 function klapKop(titel, tal, open, klik, o) {
   const kop = klapbareKop({ klasse: 'kopbalk' + (o && o.klasse ? ' ' + o.klasse : ''), naamKlasse: 'kopnaam', titel, tal, open, klik });
@@ -5325,19 +5342,17 @@ function archiefTonen() {
     fw.innerHTML = '';
     const rg = document.createElement('div'); rg.className = 'logtijd'; rg.setAttribute('role', 'radiogroup'); rg.setAttribute('aria-label', 'Gearchiveerd');
     for (const t of LOG_TIJD) {
-      const aan = logStand.filter === t.f, b = document.createElement('button'), k = aan ? KLEUR.wit : DOEN_KLEUR.alles;
+      const aan = logStand.filter === t.f, b = document.createElement('button');
       b.type = 'button'; b.className = 'logfilter' + (aan ? ' aan' : ''); b.dataset.filter = t.f;
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); b.setAttribute('aria-label', t.lang);
-      b.style.background = aan ? DOEN_KLEUR.alles : 'transparent';
-      b.innerHTML = svgIcoon(t.pad(k), k, 20);
+      b.innerHTML = filterKleuren(b, aan, DOEN_KLEUR.alles, t.pad, 20);
       b.addEventListener('click', () => { if (logStand.filter === t.f) return; logStand.filter = t.f; logStand.max = perKeer; tekenFilters('.logtijd .aan'); tekenLog(); });
       rg.appendChild(b);
     }
     fw.appendChild(rg);
-    const h = logStand.herhaal, hk = h ? KLEUR.wit : DOEN_KLEUR.herhaal, hb = document.createElement('button');
+    const h = logStand.herhaal, hb = document.createElement('button');
     hb.type = 'button'; hb.className = 'logfilter logherhaal'; hb.setAttribute('aria-pressed', String(h)); hb.setAttribute('aria-label', 'Alleen herhalend');
-    hb.style.background = h ? DOEN_KLEUR.herhaal : 'transparent';
-    hb.innerHTML = svgIcoon(DOEN_PAD.herhaal(hk), hk, 20);
+    hb.innerHTML = filterKleuren(hb, h, DOEN_KLEUR.herhaal, DOEN_PAD.herhaal, 20);
     hb.addEventListener('click', () => { logStand.herhaal = !logStand.herhaal; logStand.max = perKeer; tekenFilters('.logherhaal'); tekenLog(); });
     fw.appendChild(hb);
     if (focus) fw.querySelector(focus).focus();
@@ -6155,7 +6170,7 @@ function mapBlok(doel, titel, aantal, lijst, o) {
     const knop = o.knop || null;
     kop = knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(aantal), open, knop, klik: () => { mapStand.dicht[sleutel] = !mapStand.dicht[sleutel]; tekenMappen(); } })
       : klapKop(titel, String(aantal), open, () => { mapStand.dicht[sleutel] = !mapStand.dicht[sleutel]; tekenMappen(); });
-  } else { kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.textContent = titel; kop.appendChild(h); if (o.huidig) huidigArchiefKnop(kop); }
+  } else { kop = vasteKop({ titel, niveau: 'h2', naamKlasse: '' }); if (o.huidig) huidigArchiefKnop(kop); }
   blok.appendChild(kop);
   if (open) {
     const k = document.createElement('div'); k.className = 'kaart';
@@ -6195,7 +6210,7 @@ function tekenMappen() {
   };
   const huidig = huidigeMap();
   const zk = document.createElement('section'); zk.className = 'blok';
-  if (!gekozen) { const kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h2'); h.textContent = 'Huidig'; kop.appendChild(h); huidigArchiefKnop(kop); zk.appendChild(kop); }
+  if (!gekozen) { const kop = vasteKop({ titel: 'Huidig', niveau: 'h2', naamKlasse: '' }); huidigArchiefKnop(kop); zk.appendChild(kop); }
   const zkk = document.createElement('div'); zkk.className = 'kaart'; zkk.appendChild(zonderRij()); zk.appendChild(zkk);
   doel.appendChild(zk);
   if (huidig) mapBlok(doel, 'Huidig', 1, [huidig], { huidig: true });
@@ -6443,9 +6458,8 @@ function mapTreffers(doel, b, q) {
   const af = gevonden.filter(isGedaan).sort((x, y) => SORTEER.compare(x.naam, y.naam));
   const rijen = open.concat(af);
   const sec = document.createElement('section'); sec.className = 'blok'; sec.id = 'mapTreffers';
-  sec.innerHTML = '<div class="kopbalk"><h3 class="kopnaam">Acties en notities</h3><span class="tal"></span></div><div class="lijst"></div>';
-  sec.querySelector('.tal').textContent = String(rijen.length);
-  const l = sec.querySelector('.lijst');
+  const l = document.createElement('div'); l.className = 'lijst';
+  sec.append(vasteKop({ titel: 'Acties en notities', tal: rijen.length }), l);
   const vandaag = datumTekst(new Date());
   eersteRijen(l, sec, rijen, mapSchermStand.max, (r) => zoekRij(r, m, b, q, { spring: true, vandaag }), 'map:treffers', () => { mapSchermStand.max += perKeer; tekenMapScherm(); });
   l.addEventListener('click', (e) => bewerkHier(e, b));
@@ -7207,7 +7221,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
     const open = !o.sleutel || !blokDicht(o.sleutel);
     const klik = () => { blokWissel(o.sleutel); tekenMapScherm(); };
     let kop;
-    if (!o.sleutel) { kop = document.createElement('div'); kop.className = 'kopbalk'; const h = document.createElement('h3'); h.className = 'kopnaam'; h.textContent = titel; const t = document.createElement('span'); t.className = 'tal'; t.textContent = String(lijsten.length); kop.append(h, t); }
+    if (!o.sleutel) kop = vasteKop({ titel, tal: lijsten.length });
     else kop = o.knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(lijsten.length), open, knop: o.knop, klik }) : klapKop(titel, String(lijsten.length), open, klik);
     sec.appendChild(kop);
     if (open) {
@@ -7401,11 +7415,7 @@ function tekenAtZoeken(doel, d) {
     totaal += rijen.length;
     if (getoond >= alleZoek.max) continue;
     const sec = document.createElement('section'); sec.className = 'blok'; sec.dataset.blok = 'at:' + b + ':' + id;
-    const kop = document.createElement('div'); kop.className = 'kopbalk lijstkop' + (id ? '' : ' zonderlijst');
-    kop.innerHTML = lijstIcoon(kleur, !id);
-    const h = document.createElement('h3'); h.className = 'kopnaam'; h.textContent = b ? d.mapNaam + ' · ' + naam : 'Map?';
-    const t = document.createElement('span'); t.className = 'tal'; t.textContent = String(rijen.length);
-    kop.append(h, t); sec.appendChild(kop);
+    sec.appendChild(vasteKop({ titel: b ? d.mapNaam + ' · ' + naam : 'Map?', klasse: 'lijstkop' + (id ? '' : ' zonderlijst'), icoon: lijstIcoon(kleur, !id), tal: rijen.length }));
     const l = document.createElement('div'); l.className = 'lijst';
     for (const r of rijen) { if (getoond >= alleZoek.max) break; l.appendChild(zoekRij(r, m, b, '', { spring: true })); getoond++; }
     sec.appendChild(l); doel.appendChild(sec);
@@ -7479,11 +7489,7 @@ function tekenAlleZoeken(doel, q) {
     if (getoond >= alleZoek.max) break;
     const c = b ? centraalModel.mappen.get(b) : null;
     const sec = document.createElement('section'); sec.className = 'blok'; sec.dataset.blok = 'zoek:' + b;
-    const kop = document.createElement('div'); kop.className = 'kopbalk grijs';
-    kop.innerHTML = c ? MAP_IC(kleurVan(c), false, 20) : MAP_GEEN(20);
-    const h = document.createElement('h3'); h.className = 'kopnaam' + (c ? '' : ' grijs'); h.textContent = c ? c.naam : 'Map?';
-    const t = document.createElement('span'); t.className = 'tal'; t.textContent = String(rijen.length);
-    kop.append(h, t); sec.appendChild(kop);
+    sec.appendChild(vasteKop({ titel: c ? c.naam : 'Map?', klasse: 'grijs', naamKlasse: 'kopnaam' + (c ? '' : ' grijs'), icoon: c ? MAP_IC(kleurVan(c), false, 20) : MAP_GEEN(20), tal: rijen.length }));
     const l = document.createElement('div'); l.className = 'lijst';
     for (const r of rijen) {
       if (getoond >= alleZoek.max) break;
@@ -7671,10 +7677,7 @@ function tekenDoenFilters(open, vandaag, zoekend, actief, notTal) {
     b.type = 'button'; b.className = 'filter';
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', DOEN_LANG[k] + ', ' + n);
-    const kl = aan ? KLEUR.wit : DOEN_KLEUR[k];
-    if (aan) b.style.background = DOEN_KLEUR[k]; // alleen het gekozen filter een vlak; de iconen hebben de kleur al
-    b.style.color = kl;
-    b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 20) + '<span class="n">' + n + '</span>';
+    b.innerHTML = filterKleuren(b, aan, DOEN_KLEUR[k], DOEN_PAD[k], 20) + '<span class="n">' + n + '</span>';
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('click', () => {
@@ -8788,10 +8791,8 @@ function tekenInstellingen() {
     b.setAttribute('aria-checked', String(doen.standaard === k));
     b.setAttribute('aria-label', DOEN_LANG[k]);
     /* Hetzelfde icoon en dezelfde kleur als het filter in Doen, met de kortste naam. */
-    const aan = doen.standaard === k, kl = aan ? KLEUR.wit : DOEN_KLEUR[k];
     b.className = 'doenkeuze';
-    if (aan) b.style.background = DOEN_KLEUR[k]; b.style.color = kl; // niet gekozen zonder vlak (segment-CSS)
-    b.innerHTML = svgIcoon(DOEN_PAD[k](kl), kl, 22) + '<span></span>';
+    b.innerHTML = filterKleuren(b, doen.standaard === k, DOEN_KLEUR[k], DOEN_PAD[k], 22) + '<span></span>';
     b.lastChild.textContent = DOEN_KORT[k];
     b.addEventListener('click', () => { doen.standaard = k; doen.filter = k; keuzeBewaren('doenStandaard'); tekenInstellingen(); });
     ds.appendChild(b);
@@ -9215,9 +9216,7 @@ function tekenBackupDatums() {
   for (const [titel, deel] of [['Laatste 14 dagen', lijstB.filter((x) => x.datum >= grens)], ['Eerste van de maand', lijstB.filter((x) => x.datum < grens)]]) {
     if (!deel.length) continue;
     const g = document.createElement('section'); g.className = 'backupgroep';
-    const h = document.createElement('div'); h.className = 'kopbalk'; h.appendChild(document.createElement('h3')).textContent = titel;
-    /* Aantal rechts, zoals bij elke kop. */
-    const tal = document.createElement('span'); tal.className = 'tal'; tal.textContent = String(deel.length); h.appendChild(tal); g.appendChild(h);
+    g.appendChild(vasteKop({ titel, naamKlasse: '', tal: deel.length })); // aantal rechts, zoals bij elke kop
     const kaart = document.createElement('div'); kaart.className = 'wkaart';
     for (const x of deel) {
       const r = document.createElement('button');

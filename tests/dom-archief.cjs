@@ -34,6 +34,41 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zC5. Review techniek punt 10: de vaste koppen (vasteKop) hebben icoon, naam en aantal. */
+  if (deel('5zC5 vaste koppen: icoon, naam en aantal (5 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const club = await maak('Club');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l5001', velden: { naam: 'Kas' } },
+      { actie: 'nieuw', soort: 'item', id: 'i5001', velden: { naam: 'Kas bijwerken', lijst: 'l5001' } }, { actie: 'nieuw', soort: 'item', id: 'i5002', velden: { naam: 'Kasboek printen', lijst: 'l5001' } },
+      { actie: 'nieuw', soort: 'item', id: 'i5003', velden: { naam: 'Kascommissie' } }], club)); await stil(60);
+    const kop = (sel) => { const k = d.querySelector(sel); return k ? [k.querySelector('svg') ? 'icoon' : '-', (k.querySelector('.kopnaam') || {}).textContent, (k.querySelector('.tal') || {}).textContent, k.className].join('|') : 'geen'; };
+    d.getElementById('tab-doen').click(); await stil(30);
+    const v = d.getElementById('doenTekst'); v.focus(); v.value = '/kas'; v.dispatchEvent(new w.Event('input')); await rust(800);
+    controle('zoeken met /: kop van de map met mapicoon, naam en aantal (3)', kop('#doenLijst [data-blok="zoek:' + club + '"] .kopbalk') === 'icoon|Club|3|kopbalk grijs', kop('#doenLijst [data-blok="zoek:' + club + '"] .kopbalk'));
+    v.value = '@Club'; v.dispatchEvent(new w.Event('input')); await rust(800);
+    controle('zoeken met @: kop per lijst met lijsticoon, "map · lijst" en aantal; Map? zonder lijst apart', kop('#doenLijst [data-blok="at:' + club + ':l5001"] .kopbalk') === 'icoon|Club · Kas|2|kopbalk lijstkop'
+      && kop('#doenLijst [data-blok="at:' + club + ':"] .kopbalk') === 'icoon|Club · Lijst?|1|kopbalk lijstkop zonderlijst', kop('#doenLijst [data-blok="at:' + club + ':l5001"] .kopbalk') + ' / ' + kop('#doenLijst [data-blok="at:' + club + ':"] .kopbalk'));
+    v.value = ''; v.dispatchEvent(new w.Event('input')); v.blur(); await stil(40);
+    (w.__doen.toonScherm('mappen'), w.__doen.mapOpenen(club)); await stil(60);
+    const mv = d.getElementById('mapTekst'); mv.value = 'kas'; mv.dispatchEvent(new w.Event('input')); await stil(60);
+    controle('mapscherm, typen: kop "Acties en notities" met het aantal (3)', kop('#mapTreffers .kopbalk') === '-|Acties en notities|3|kopbalk', kop('#mapTreffers .kopbalk'));
+    /* Filterknoppen (filterKleuren): gekozen een vlak met een wit icoon, de rest geen vlak en het icoon in de filterkleur. */
+    const lijn = (b) => (b.querySelector('svg [stroke]') || b.querySelector('svg') || { getAttribute: () => '' }).getAttribute('stroke');
+    const wit = (b) => /^#FFFFFF$/i.test(lijn(b));
+    w.__doen.toonScherm('doen'); w.__doen.doen.filter = 'nu'; w.__doen.tekenDoen(); await stil(40);
+    const fl = [...d.querySelectorAll('#doenFilters .filter')], gek = fl.find((b) => b.getAttribute('aria-pressed') === 'true');
+    controle('Lijsten: het gekozen filter wit op een vlak, de andere in hun kleur zonder vlak', !!gek && wit(gek) && !!gek.style.background && fl.filter((b) => b !== gek).every((b) => !wit(b) && b.style.background === ''), fl.map((b) => lijn(b) + '/' + b.style.background).join(' '));
+    d.getElementById('tab-archief').click(); await stil(60);
+    const lf = [...d.querySelectorAll('.logfilter')], lgek = lf.find((b) => b.getAttribute('aria-checked') === 'true');
+    controle('Archief: het gekozen filter wit op een vlak, de andere in hun kleur zonder vlak (ook zonder vlak vanuit de knop zelf)', !!lgek && wit(lgek) && !!lgek.style.background && lf.filter((b) => b !== lgek).every((b) => !wit(b) && w.getComputedStyle(b).backgroundColor.replace(/\s/g, '') in { 'rgba(0,0,0,0)': 1, transparent: 1 }),
+      lf.map((b) => lijn(b) + '/' + w.getComputedStyle(b).backgroundColor).join(' '));
+    d.getElementById('tab-instellingen').click(); await stil(60);
+    const sk = [...d.querySelectorAll('#doenStandaard .doenkeuze')], sgek = sk.find((b) => b.getAttribute('aria-checked') === 'true');
+    controle('Standaard tonen: het gekozen wit op een vlak, de andere in hun kleur', !!sgek && wit(sgek) && sk.filter((b) => b !== sgek).every((b) => !wit(b)), sk.map(lijn).join(' '));
+    w.close();
+  }
   /* 5z11. Archief: afvinken komt in Archief; een regel weggooien vraagt eerst. */
   if (deel('5z11 Archief: afvinken komt in Archief; een regel weggooien vraagt eerst')) {
     const odH = onedrive('actie;Afval;datum=2026-11-28;herhaal=week\nactie;Bellen;notitie=Na tienen\n');
