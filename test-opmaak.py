@@ -726,6 +726,24 @@ async def main():
         await veegT('#balk-doen', -150); z1 = await tp.evaluate(stand)
         await tp.evaluate("() => { window.__doen.lijstenStand.filter = 'alles'; window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); }"); await stil(tp, 100)
         await veegT('header', -150); z2 = await tp.evaluate(stand)
+        # 5 dec: met de tabbalk in beeld wisselt vegen over de zoekbalk alleen het filter, rondom; nooit een ander tabblad.
+        zst = []
+        for begin, dx in (('herhaal', -150), ('alles', 150)):
+            await tp.evaluate("(f) => { window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = f; window.__doen.tekenLijsten(); $('balk-doen').hidden = false; $('doenFilters').hidden = false; }", begin); await stil(tp, 100)
+            await veegT('#balk-doen', dx); zst.append(await tp.evaluate(stand))
+        await tp.evaluate("() => { logOpenen('archief'); toonScherm('archief'); $('balk-log').hidden = false; }"); await stil(tp, 150)
+        a0 = await tp.evaluate("() => [...document.querySelectorAll('.logtijd .logfilter')].findIndex((b) => b.getAttribute('aria-checked') === 'true')")
+        await veegT('#balk-log', 150)
+        a1 = await tp.evaluate("() => [TABS.find((n) => !document.getElementById('scherm-' + n).hidden), [...document.querySelectorAll('.logtijd .logfilter')].findIndex((b) => b.getAttribute('aria-checked') === 'true'), document.querySelectorAll('.logtijd .logfilter').length].join()")
+        await tp.evaluate("() => { logSluiten(); toonScherm('mappen'); $('balk-mappen').hidden = false; }"); await stil(tp, 100)
+        await veegT('#balk-mappen', -150); m1 = await tp.evaluate("() => TABS.find((n) => !document.getElementById('scherm-' + n).hidden)")
+        # Zonder tabbalk: zoals in de lijst (voorbij Herhaal naar Archief).
+        await tp.evaluate("() => { tabbalk = false; weergaveToepassen(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'herhaal'; window.__doen.tekenLijsten(); $('balk-doen').hidden = false; $('doenFilters').hidden = false; }"); await stil(tp, 100)
+        await veegT('#balk-doen', -150); zonder = await tp.evaluate(stand)
+        await tp.evaluate("() => { tabbalk = true; weergaveToepassen(); window.__doen.toonScherm('doen'); }")
+        n_log = int(a1.split(',')[2]) if a1.count(',') == 2 else 0
+        check('zoekbalk met tabbalk: alleen filters, rondom (Herhaal → Alles, Alles → Herhaal); Archief rondom langs zijn filters; Mappen niets; zonder tabbalk zoals nu (voorbij Herhaal: Archief)',
+              zst == ['doen,alles', 'doen,herhaal'] and a0 == 0 and a1 == 'archief,' + str(n_log - 1) + ',' + str(n_log) and m1 == 'mappen' and zonder.startswith('archief'), [zst, a0, a1, m1, zonder])
         await tp.close()
         check('aanraakscherm: koppen niet selecteerbaar', r == 'true,none', r)
         check('vegen op de zoekbalk: eerst het volgende filter (zoals in de lijst); op de titelbalk: meteen het volgende tabblad (Archief, 4 dec)', z1 == 'doen,nu' and z2.startswith('archief'), z1 + ' | ' + z2)

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gJUmy/eeOWRjbKyO6dzYvfqFM7dUXaE8grpoPGoiz0k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o7u1869TZODzn5m70s5kiVmEl5X3fp9iALLjwF5Kqq0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -837,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0C4</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0C5</div>
   </section>
 </main>
 
@@ -9623,11 +9623,22 @@ document.addEventListener('click', (e) => {
    horizontale beweging. */
 const TABS = ['mappen', 'doen', 'archief', 'instellingen'];
 /* Een filter verder of terug (-1); false als dat niet kan (zoeken, of al bij het eerste of laatste). */
-function filterVegen(stap) {
+/* rond: na het laatste weer het eerste (en andersom), voor vegen over de zoekbalk met de tabbalk aan. */
+function filterVegen(stap, rond) {
   if ($('doenFilters').hidden || schoonTekst($('doenTekst').value)) return false;
-  const i = FILTER_SOORTEN.indexOf(lijstenStand.filter || 'alles') + stap;
-  if (i < 0 || i >= FILTER_SOORTEN.length) return false;
+  const n = FILTER_SOORTEN.length;
+  let i = FILTER_SOORTEN.indexOf(lijstenStand.filter || 'alles') + stap;
+  if (rond) i = (i + n) % n; else if (i < 0 || i >= n) return false;
   lijstenStand.filter = FILTER_SOORTEN[i]; tekenLijsten(); naarBoven();
+  return true;
+}
+/* Archief: het volgende of vorige tijdfilter, rondom (via de knop zelf, zodat alles gaat als bij een tik). Niet tijdens zoeken. */
+function archiefFilterVegen(stap) {
+  if (schoonTekst($('logZoek').value)) return false;
+  const kn = [...document.querySelectorAll('.logtijd .logfilter')];
+  const i = kn.findIndex((b) => b.getAttribute('aria-checked') === 'true');
+  if (!kn.length || i < 0) return false;
+  kn[(i + stap + kn.length) % kn.length].click();
   return true;
 }
 const veeg = { x: 0, y: 0, actief: false };
@@ -9648,6 +9659,13 @@ function veegEind(e) {
   const dx = t.clientX - veeg.x, dy = t.clientY - veeg.y;
   if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
   const nu = TABS.findIndex((n) => !$('scherm-' + n).hidden), opBalk = !!(e.currentTarget && /^(NAV|HEADER)$/.test(e.currentTarget.tagName));
+  /* Op de zoekbalk met de tabbalk in beeld: alleen de filters, rondom (Lijsten en Archief); nooit een ander tabblad,
+     dat gaat dan via de tabbalk. Zonder tabbalk: zoals in de lijst (hieronder). */
+  if (e.currentTarget && e.currentTarget.classList && e.currentTarget.classList.contains('onderbalk') && tabbalk) {
+    if (TABS[nu] === 'doen') filterVegen(dx < 0 ? 1 : -1, true);
+    else if (TABS[nu] === 'archief') archiefFilterVegen(dx < 0 ? 1 : -1);
+    return;
+  }
   /* Een veeg op de tabbalk is geen tik op een tab. */
   if (opBalk) e.preventDefault();
   /* Op Lijsten: eerst langs de filters (naar links: het volgende), pas voorbij het eerste of laatste naar het
@@ -9657,8 +9675,8 @@ function veegEind(e) {
 }
 $('midden').addEventListener('touchend', veegEind, { passive: true });
 document.querySelector('nav').addEventListener('touchend', veegEind);
-/* Ook vegen op de titelbalk (als de tabbalk: meteen naar het andere tabblad) en op de zoekbalk onderin (als in de
-   lijst: op Lijsten eerst langs de filters); handig zonder tabbalk. Niet tijdens het typen. */
+/* Ook vegen op de titelbalk (als de tabbalk: meteen naar het andere tabblad) en op de zoekbalk onderin: met de tabbalk
+   in beeld alleen de filters (rondom), zonder tabbalk als in de lijst (op Lijsten eerst langs de filters). Niet tijdens het typen. */
 document.querySelector('header').addEventListener('touchstart', (e) => veegStart(e, true), { passive: true });
 document.querySelector('header').addEventListener('touchend', veegEind);
 for (const b of document.querySelectorAll('.onderbalk')) { b.addEventListener('touchstart', (e) => veegStart(e, true), { passive: true }); b.addEventListener('touchend', veegEind, { passive: true }); }

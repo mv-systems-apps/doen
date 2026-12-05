@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (5-12-2026): in gebruik, versie 1352952-0C4, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (5-12-2026): in gebruik, versie 1352952-0C5, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -139,7 +139,8 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 ## 5. Schermen
 
 Vaste titelbalk, scrollend midden, onderbalk met invoer, tabbalk (instelbaar), vegen tussen tabbladen (op Lijsten
-eerst langs de filters; niet op koppen). Vier tabbladen: **Mappen**, **Lijsten**, **Archief**, **Instellingen**. De
+eerst langs de filters; niet op koppen; op de zoekbalk met de tabbalk in beeld alleen de filters, rondom: Lijsten en
+Archief, Mappen niets, niet tijdens zoeken). Vier tabbladen: **Mappen**, **Lijsten**, **Archief**, **Instellingen**. De
 app opent op Lijsten. Terug op Lijsten zonder iets erboven: "**Doen** afsluiten?" met Nee | Ja en groot **Archief**.
 
 Titelbalk: app-icoon, op Lijsten en Archief de gekozen map in zijn kleur (ook de statusbalk; een tik: naar Mappen),
