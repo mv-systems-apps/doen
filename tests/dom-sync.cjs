@@ -120,7 +120,7 @@ module.exports = async () => {
     controle('afmelden tijdens een sync: eerst even geduld, niets gewist (L2 ronde 4)', /Even geduld/.test((wU.document.getElementById('m-afmelden') || {}).textContent || '') && !!(await wU.__doen.kvLees('auth')));
     wU.eval('sync.bezig = false; afmelden()'); await slaap(300);
     const over = await wU.eval("(async () => { const uit = []; for (const k of ALLE_SLEUTELS) if (await kvLees(k) !== null) uit.push(k); return uit.join(); })()");
-    controle('afmelden: alle sleutels weg, ook de keuzes en het logboek (L12)', over === '' && wU.__doen.doen.standaard === 'alles', over);
+    controle('afmelden: alle sleutels weg, ook de keuzes en het logboek (L12)', over === '' && wU.__doen.lijstenStand.standaard === 'alles', over);
     wU.close();
   }
 
@@ -437,7 +437,7 @@ module.exports = async () => {
   if (deel('5z59 starten en terugkomen: niet onnodig tekenen (2.6)')) {
     const odS = onedrive('actie;Melk\n');
     const wS = await start(odS, { auth: { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() } }); await rust(1500);
-    wS.eval("window.__n = 0; const o = tekenDoen; tekenDoen = (...x) => { window.__n++; return o(...x); }");
+    wS.eval("window.__n = 0; const o = tekenLijsten; tekenLijsten = (...x) => { window.__n++; return o(...x); }");
     await wS.eval('toonStatus()'); await stil(20);
     controle('toonStatus zonder verandering in koppelen: Doen niet opnieuw getekend (2.6)', wS.eval('window.__n') === 0, wS.eval('window.__n'));
     await wS.eval("kvDel('auth').then(() => toonStatus())"); await stil(30);

@@ -9,7 +9,7 @@ module.exports = async () => {
     const wC = await start(odC);
     await rust(800);
     const dC = wC.document;
-    wC.__doen.doen.filter = 'alles';
+    wC.__doen.lijstenStand.filter = 'alles';
     dC.getElementById('tab-doen').click(); await stil(50);
     controle('doen: invoer onderaan "Actie of notitie", leeg scherm "Geen acties of notities"', !dC.getElementById('balk-doen').hidden && dC.getElementById('doenTekst').placeholder === 'Actie of notitie' && /Geen acties of notities/.test(dC.getElementById('doenLijst').textContent));
     for (const n of ['Vuilnis buiten zetten', 'Lamp vervangen']) { dC.getElementById('doenTekst').value = n; dC.defaultView.__doen.actieToevoegen(); await stil(30); }
@@ -71,17 +71,17 @@ module.exports = async () => {
     const huis = await maak('Huis');
     const v = w.__doen.datumTekst(new Date()), wk = w.__doen.weekVan(w.__doen.datumTekst(new Date())), later = w.__doen.verschuif(w.__doen.weekVan(w.__doen.datumTekst(new Date())), 2, 'week'), gisteren = w.__doen.verschuif(w.__doen.datumTekst(new Date()), -1, 'dag');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 's0005', velden: { naam: 'Bank', datum: wk } }, { actie: 'nieuw', soort: 'item', id: 's0001', velden: { naam: 'Zaag', datum: v } }, { actie: 'nieuw', soort: 'item', id: 's0002', velden: { naam: 'Appel' } }, { actie: 'nieuw', soort: 'item', id: 's0003', velden: { naam: 'Kast', datum: later } }, { actie: 'nieuw', soort: 'item', id: 's0004', velden: { naam: 'Mest', datum: gisteren } }], huis)); await stil(20);
-    w.__doen.doen.filter = 'alles'; d.getElementById('tab-doen').click(); await stil(30);
+    w.__doen.lijstenStand.filter = 'alles'; d.getElementById('tab-doen').click(); await stil(30);
     const volg = () => [...d.querySelectorAll('#doenLijst .actierij:not(.gedaan) .nm')].map((x) => x.firstChild.textContent).join();
     const k = () => d.getElementById('sorteren');
     controle('sorteerknop rechts in de titelbalk, na de wolk, vóór de archiefknop van de laptopstand (die helemaal rechts, 4 dec), niet meer in de lijstkop; standaard A–Z, ook te laat op naam (2 dec)', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && k().previousElementSibling === d.getElementById('wolk') && k().nextElementSibling === d.getElementById('kopArchief') && !d.querySelector('#doenLijst #sorteren') && k().getAttribute('aria-label') === 'Per lijst, A–Z' && volg() === 'Appel,Bank,Kast,Mest,Zaag', volg());
     await sorteerKies(w, d, 'datum');
     controle('Op datum (menu, 2 dec): zonder datum achteraan; het icoon wisselt (kalendertje los van de pijl); bewaard', volg() === 'Mest,Zaag,Bank,Kast,Appel' && !!k().querySelector('rect[x="1.5"][width="9"]') && k().getAttribute('aria-label') === 'Per lijst, op datum' && (await w.__doen.kvGet('sorteerDatum')) === '1', volg());
-    (w.__doen.doen.filter = 'later', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'later', w.__doen.tekenLijsten()); await stil(20);
     const later2 = volg();
     await sorteerKies(w, d, 'az');
     controle('ook in een filter (Later): datum en A–Z', later2.indexOf('Kast') !== -1 && volg().indexOf('Kast') !== -1, later2 + ' | ' + volg());
-    (w.__doen.doen.filter = 'nu', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
     controle('Nu, A–Z: niet meer vast op datum', volg() === 'Bank,Mest,Zaag', volg());
     d.getElementById('tab-mappen').click(); await stil(30);
     controle('sorteerknop alleen op Lijsten', k().hidden);
@@ -224,9 +224,9 @@ module.exports = async () => {
     wF.eval("{ const a = acties.find((x) => x.naam === 'Zomaar'); handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'prio', oud: 'hoog', nieuw: '' }]); }"); await stil(30);
     wF.eval("{ const a = acties.find((x) => x.naam === 'Later maand'); handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'prio', oud: '', nieuw: 'laag' }]); }"); await stil(30);
     controle('onbelangrijk: onderaan (2 dec)', namen() === 'Te laat,Vandaag,Volgend jaar,Zomaar,Later maand', namen());
-    wF.eval('sorteerDatum = true; tekenDoen()'); await stil(20);
+    wF.eval('sorteerDatum = true; tekenLijsten()'); await stil(20);
     controle('op datum: onbelangrijk ook onderaan', namen().split(',').pop() === 'Later maand' && namen().split(',')[0] === 'Te laat', namen());
-    wF.eval('sorteerDatum = false; tekenDoen()'); await stil(20);
+    wF.eval('sorteerDatum = false; tekenLijsten()'); await stil(20);
     wF.eval("{ const a = acties.find((x) => x.naam === 'Later maand'); handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'prio', oud: 'laag', nieuw: '' }]); }"); await stil(30);
     knop('Nu').click(); await stil(20);
     controle('Nu: te laat en deze week (stap 8: geen tussenkoppen meer; te laat eerst)', koppen() === '' && /^Te laat/.test(namen()) && /Vandaag/.test(namen()) && !/Volgend jaar|Zomaar/.test(namen()), koppen() + ' ' + namen());
@@ -242,7 +242,7 @@ module.exports = async () => {
     controle('instelling: Doen standaard, Alles gekozen; icoon met de kortste naam', st.map((b) => b.textContent).join() === 'Alles,Nu,Later,Ooit,Herhaal' && st.every((b) => !!b.querySelector('svg')) && st[0].getAttribute('aria-checked') === 'true');
     st[1].click(); await stil(30);
     dF.getElementById('tab-doen').click(); await stil(30);
-    controle('instelling: Doen opent op Nu; bewaard per telefoon (niet in het bestand)', /Nu:\d\*/.test(knoppen()) && !/doenStandaard|standaard/.test(R(odF.bestanden['doen.json'].tekst)) && wF.__doen.doen.standaard === 'nu', knoppen());
+    controle('instelling: Doen opent op Nu; bewaard per telefoon (niet in het bestand)', /Nu:\d\*/.test(knoppen()) && !/doenStandaard|standaard/.test(R(odF.bestanden['doen.json'].tekst)) && wF.__doen.lijstenStand.standaard === 'nu', knoppen());
   }
 
   if (deel('5z48 gisteren, vandaag, morgen')) {
@@ -253,7 +253,7 @@ module.exports = async () => {
     controle('relDag: gisteren, vandaag, morgen, anders leeg', wD.eval("[relDag('" + g + "'), relDag('" + v + "T09:00'), relDag('" + m + "'), relDag('" + datumTekstT(-2) + "')].join()") === 'gisteren,vandaag,morgen,');
     controle('dagTekst: lang "gisteren 27 nov", kort "gisteren"; andere dag ongewijzigd', wD.eval("JSON.stringify(dagTekst('" + g + "', 'x'))") === JSON.stringify({ lang: 'gisteren ' + kort(g), kort: 'gisteren' }) && wD.eval("JSON.stringify(dagTekst('2020-01-01', 'x'))") === '{"lang":"x","kort":"x"}');
     wD.eval("Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return this.classList.contains('pas') ? 80 : 0; } }); Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get() { return this.classList.contains('pas') ? 200 : 0; } })");
-    wD.__doen.tekenDoen();
+    wD.__doen.tekenLijsten();
     dD.getElementById('tab-doen').click(); await stil(60);
     const wanneer = (n) => { const r = [...dD.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === n); return r && r.querySelector('.wanneer') ? r.querySelector('.wanneer').textContent : ''; };
     controle('Doen, past niet: "vandaag" en "morgen" zonder datum', wanneer('Fiets') === 'vandaag' && wanneer('Band') === 'morgen', wanneer('Fiets') + '|' + wanneer('Band'));
@@ -270,7 +270,7 @@ module.exports = async () => {
     const wW = await start(odW); await rust(1200); const dW = wW.document;
     const nu = wW.__doen.weekVan(wW.__doen.datumTekst(new Date())), volgende = wW.__doen.verschuif(wW.__doen.weekVan(wW.__doen.datumTekst(new Date())), 1, 'week');
     /* Week bij een actie */
-    wW.__doen.doen.filter = 'alles';
+    wW.__doen.lijstenStand.filter = 'alles';
     dW.getElementById('tab-doen').click(); await stil(30);
     [...dW.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === 'Ramen lappen').querySelector('.tekst').click(); await stil(30);
     [...dW.querySelectorAll('#wanneerSoort button')].find((b) => b.textContent === 'Wk').click(); await stil(10);
@@ -375,7 +375,7 @@ module.exports = async () => {
     controle('Later: belangrijk bovenaan', namen().split(',').slice(1).join() === 'APK', namen());
     [...dP.querySelectorAll('#doenFilters .filter')][0].click(); await stil(20);
     controle('Alles: vastgezet, dan belangrijk, dan de rest op alfabet (ook te laat, 2 dec); ! rechts', namen() === 'Kerstkaarten,APK,Belasting,Zomaar' && !!dP.querySelector('.actierij[data-id="' + id('APK') + '"] .rijmerk svg'), namen());
-    const zoek = (t, f) => { dP.getElementById('doenTekst').value = t; wP.eval("doen.zoekIn = " + JSON.stringify(f) + "; tekenDoen()"); };
+    const zoek = (t, f) => { dP.getElementById('doenTekst').value = t; wP.eval("lijstenStand.zoekIn = " + JSON.stringify(f) + "; tekenLijsten()"); };
     zoek('kaart', 'nu'); await stil(20);
     controle('zoeken binnen Nu: vastgezet Kerstkaarten (Later) niet erbij (29 nov)', !/Vastgezet/.test(koppen()) && !/Kerstkaarten/.test(namen()), koppen() + ' ' + namen());
     zoek('kaart', 'later'); await stil(20);
@@ -411,7 +411,7 @@ module.exports = async () => {
       d.getElementById('tab-doen').click(); await stil(30); };
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur();
     await nieuweLijst('Tuin');
-    (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.dataset.blok + '=' + (s.querySelector('.kopnaam, .lijstnaam') ? s.querySelector('.kopnaam, .lijstnaam').textContent : '')).join('|');
     const lijstId = Array.from(w.__doen.huidigModel().lijsten.keys())[0];
     controle('nieuwe lijst: leeg blok Tuin; Lijst? leeg niet (1 dec); Zonder map staat niet bij een gekozen map (29 nov)', blokken() === 'lijst:' + lijstId + '=Tuin' && !d.querySelector('[data-blok="zonder"]'), blokken());
@@ -465,28 +465,28 @@ module.exports = async () => {
     [...laatste().querySelectorAll('.knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await stil(30);
     controle('Ongedaan maken: lijst op zijn plek terug en het item er weer in', vrijen() === 'Klussen,Tuin en erf' && w.__doen.huidigModel().items.get(gras).lijst === lijstId, vrijen());
     w.__doen.mapSluiten(); await stil(20);
-    w.eval("const m = huidigModel(); for (let i = 0; i < 60; i++) pasToe(m, { actie: 'nieuw', soort: 'item', id: 'x' + String(1000 + i), velden: { naam: 'Ding ' + (100 + i) } }); afgeleid(); tekenDoen()"); await stil(30);
+    w.eval("const m = huidigModel(); for (let i = 0; i < 60; i++) pasToe(m, { actie: 'nieuw', soort: 'item', id: 'x' + String(1000 + i), velden: { naam: 'Ding ' + (100 + i) } }); afgeleid(); tekenLijsten()"); await stil(30);
     const zl = d.querySelector('[data-blok="lijst:"]');
     controle('per 50: Toon meer (nog n)', zl.querySelectorAll('.actierij').length === 50 && /Toon meer \(nog \d+\)/.test(zl.querySelector('.meerb').textContent), zl.querySelectorAll('.actierij').length + '');
-    w.eval("const m = huidigModel(); pasToe(m, { actie: 'zet', soort: 'item', id: 'x1003', veld: 'prio', oud: '', nieuw: 'hoog' }); afgeleid(); tekenDoen()"); await stil(30);
+    w.eval("const m = huidigModel(); pasToe(m, { actie: 'zet', soort: 'item', id: 'x1003', veld: 'prio', oud: '', nieuw: 'hoog' }); afgeleid(); tekenLijsten()"); await stil(30);
     const zicht = () => [...d.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.textContent).join();
     w.__doen.actieAfvinken(w.__doen.acties.find((a) => a.naam === 'Ding 101')); await slaap(1700);
-    const afDicht = () => w.__doen.doen.dicht.has('gedaan');
-    (w.__doen.doen.dicht = new Set(['gedaan']), w.__doen.tekenDoen()); await stil(20);
-    controle('standaard: Gedaan dicht, de rest open', afDicht() && !!d.querySelector('[data-blok="lijst:"] .actierij'), JSON.stringify([...w.__doen.doen.dicht]) + ' ' + !!d.getElementById('gedaan'));
+    const afDicht = () => w.__doen.lijstenStand.dicht.has('gedaan');
+    (w.__doen.lijstenStand.dicht = new Set(['gedaan']), w.__doen.tekenLijsten()); await stil(20);
+    controle('standaard: Gedaan dicht, de rest open', afDicht() && !!d.querySelector('[data-blok="lijst:"] .actierij'), JSON.stringify([...w.__doen.lijstenStand.dicht]) + ' ' + !!d.getElementById('gedaan'));
     d.getElementById('allesKlappen').click(); await stil(20);
-    controle('klapknop, eerste tik: alles dicht, ook Gedaan; geen halve stand (1 dec)', !d.querySelector('#doenLijst .actierij') && afDicht() && ![...w.__doen.doen.dicht].some((k) => k.startsWith('ster:'))
-      && d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles openklappen' && !!d.querySelector('#allesKlappen path[d="M7 9l5-5 5 5M7 15l5 5 5-5"]'), JSON.stringify([...w.__doen.doen.dicht]) + ' ' + d.querySelectorAll('#doenLijst .actierij').length);
+    controle('klapknop, eerste tik: alles dicht, ook Gedaan; geen halve stand (1 dec)', !d.querySelector('#doenLijst .actierij') && afDicht() && ![...w.__doen.lijstenStand.dicht].some((k) => k.startsWith('ster:'))
+      && d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles openklappen' && !!d.querySelector('#allesKlappen path[d="M7 9l5-5 5 5M7 15l5 5 5-5"]'), JSON.stringify([...w.__doen.lijstenStand.dicht]) + ' ' + d.querySelectorAll('#doenLijst .actierij').length);
     d.getElementById('allesKlappen').click(); await stil(20);
     controle('klapknop, tweede tik: alles open behalve Gedaan; icoon weer alles dicht', !!d.querySelector('[data-blok="lijst:"] .actierij') && afDicht() && !d.querySelector('#gedaan .actierij') && d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles dichtklappen');
     d.querySelector('#gedaan .kopbalk .klappijl').click(); await stil(20);
     controle('Gedaan met de hand open: geen standaardstand meer, de knop zet terug naar standaard', d.getElementById('allesKlappen').getAttribute('aria-label') === 'Alles openklappen');
     d.getElementById('allesKlappen').click(); await stil(20);
     controle('klapknop: terug naar de standaard (Gedaan weer dicht)', afDicht() && !!d.querySelector('#doenLijst .actierij'));
-    w.eval("doen.dicht.add('ster:lijst:'); keuzeBewaren('doenDicht')"); await stil(50);
+    w.eval("lijstenStand.dicht.add('ster:lijst:'); keuzeBewaren('doenDicht')"); await stil(50);
     w.__doen.KEUZES.doenDicht.lees(['ster:lijst:', 'gedaan']);
-    controle('oude ster:-sleutels worden bij het lezen weggelaten', JSON.stringify([...w.__doen.doen.dicht]) === '["gedaan"]', JSON.stringify([...w.__doen.doen.dicht]));
-    w.__doen.tekenDoen(); await stil(20);
+    controle('oude ster:-sleutels worden bij het lezen weggelaten', JSON.stringify([...w.__doen.lijstenStand.dicht]) === '["gedaan"]', JSON.stringify([...w.__doen.lijstenStand.dicht]));
+    w.__doen.tekenLijsten(); await stil(20);
     w.__doen.mapBewerken(w.__doen.gekozen); await stil(20);
     d.getElementById('mapNaam').value = '#Huis'; d.getElementById('mapOpslaan').click(); await stil(20);
     controle('map bewerken: een foute naam geeft een fout in het paneel (stap 7 liep hier vast)', !!d.querySelector('#keuze #m-paneelfout') && !!d.getElementById('keuze'));
@@ -503,16 +503,16 @@ module.exports = async () => {
     const huis = await maak('Huis');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'lijst', id: 'l3333', velden: { naam: 'Afval' } }], huis)); await stil(30);
     w.__doen.handelen([{ actie: 'zet', soort: 'map', id: huis, veld: 'kleur', oud: '', nieuw: 'kobalt' }]); await stil(30);
-    await w.eval("kvSet('actieveLijst', { '" + huis + "': 'l1111' })"); await w.eval('keuzesLaden()'); w.__doen.tekenDoen(); await stil(20);
+    await w.eval("kvSet('actieveLijst', { '" + huis + "': 'l1111' })"); await w.eval('keuzesLaden()'); w.__doen.tekenLijsten(); await stil(20);
     controle('een oude keuze actieveLijst wordt bij het laden weggehaald (OUDE_SLEUTELS)', (await w.__doen.kvGet('actieveLijst')) == null);
     const kop = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk');
     const vak = d.getElementById('doenTekst'), lv = () => kop('');
     const volg = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"] .lnm')].map((x) => x.textContent).join();
     controle('geen actieve lijst meer (ook een oude keuze niet): geen balkje, invoer "Actie of notitie" (1 dec)', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan') && !d.querySelector('.lijstkop.keus') && !d.querySelector('.lijstkop [aria-pressed="true"]'));
-    (w.__doen.doen.filter = 'nu', w.__doen.tekenDoen()); await stil(20);
-    const tint = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => b.dataset.filter === k || (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k]));
+    (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
+    const tint = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => b.dataset.filter === k || (b.getAttribute('aria-label') || '').startsWith(w.eval('FILTER_LANG')[k]));
     controle('filters (4 dec): alleen het gekozen filter (Nu) een vlak in zijn kleur; Alles en Ooit zonder vlak', !!tint('alles') && tint('nu').style.background === 'rgb(194, 65, 12)' && tint('alles').style.background === '' && tint('ooit').style.background === '', tint('alles') && tint('alles').style.background);
-    (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     controle('Lijst? leeg: niet getoond (1 dec)', !lv() && volg() === 'Afval,Klussen,Tuin', volg());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'z5555', velden: { naam: 'Losse klus' } }], huis)); await stil(30);
     controle('volgorde zonder favorieten: Lijst?, dan op naam', volg() === 'Lijst?,Afval,Klussen,Tuin', volg());
@@ -520,7 +520,7 @@ module.exports = async () => {
       && lv().querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && !kop('l1111').querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && lv().querySelector('.tal').textContent === '1');
     controle('Vastgezet, Gedaan en Archief: geen lijsticoon', !d.querySelector('#gedaan svg.lijstic, [data-blok="vast"] svg.lijstic, .archiefregel svg.lijstic'));
     kop('l1111').querySelector('.lijstnaam').click(); await stil(20);
-    controle('tik op de naam: klapt in (geen actieve lijst)', w.__doen.doen.dicht.has('lijst:l1111') && !d.querySelector('.lijstkop.aan'));
+    controle('tik op de naam: klapt in (geen actieve lijst)', w.__doen.lijstenStand.dicht.has('lijst:l1111') && !d.querySelector('.lijstkop.aan'));
     kop('l1111').querySelector('.lijstnaam').click(); await stil(20);
     vak.value = 'Gras maaien'; vak.dispatchEvent(new w.Event('input')); d.defaultView.__doen.actieToevoegen(); await stil(40);
     const gras = w.__doen.acties.find((a) => a.naam === 'Gras maaien').id;
@@ -547,7 +547,7 @@ module.exports = async () => {
     controle('favorieten verschuiven: nieuwe volgnummers', [...w.__doen.modelVan(huis).lijsten.values()].map((l) => l.naam + (l.fav || '')).join() === 'Tuin2,Klussen1,Afval', [...w.__doen.modelVan(huis).lijsten.values()].map((l) => l.naam + (l.fav || '')).join());
     d.getElementById('lijstVolgorde').click(); await stil(20);
     d.querySelector('#lijstRest .kopbalk').click(); await stil(20);
-    controle('Overige dichtklappen: onthouden per apparaat', !d.querySelector('#lijstRest .maprij') && w.__doen.doen.dicht.has('m:rest'));
+    controle('Overige dichtklappen: onthouden per apparaat', !d.querySelector('#lijstRest .maprij') && w.__doen.lijstenStand.dicht.has('m:rest'));
     d.querySelector('#lijstRest .kopbalk').click(); await stil(20);
     await bewerk('l2222'); ster().click(); await stil(30); w.__doen.sluitKeuze();
     controle('ster uit: Klussen eraf, Tuin schuift naar 1', [...w.__doen.modelVan(huis).lijsten.values()].map((l) => l.naam + (l.fav || '')).join() === 'Tuin1,Klussen,Afval');
@@ -604,7 +604,7 @@ module.exports = async () => {
     const w = await start(od); await rust(1500); const d = w.document;
     const over7 = w.__doen.verschuif(w.__doen.datumTekst(new Date()), 7, 'dag');
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'a1111', velden: { naam: 'Over een week', datum: over7 } }]); await stil(30);
-    const nu = () => w.eval("inDoenFilter('" + over7 + "', 'nu', datumTekst(new Date()), '')");
+    const nu = () => w.eval("inFilter('" + over7 + "', 'nu', datumTekst(new Date()), '')");
     d.getElementById('tab-instellingen').click(); await stil(30);
     const knop = d.getElementById('volgendeWeek');
     controle('Instellingen, blok Lijsten: "Volgende week vanaf" met n.v.t.', d.getElementById('volgendeWeekLabel').textContent === 'Volgende week vanaf' && knop.textContent.trim() === 'n.v.t.' && !nu());
@@ -719,9 +719,9 @@ module.exports = async () => {
     w.__doen.lijstSluiten(); await stil(30);
     controle('mapscherm: Lijsten en daaronder Overig, dicht', !!d.getElementById('lijstRest') && !!d.getElementById('lijstOverig') && !d.querySelector('#lijstOverig .maprij') && /Overig/.test(d.querySelector('#lijstOverig .kopbalk').textContent));
     d.querySelector('#lijstOverig .kopbalk').click(); await stil(30);
-    controle('Overig open tikken: Zolder zichtbaar, onthouden', !!d.querySelector('#lijstOverig .maprij[data-id="l2222"]') && w.__doen.doen.dicht.has('open:m:overig'));
+    controle('Overig open tikken: Zolder zichtbaar, onthouden', !!d.querySelector('#lijstOverig .maprij[data-id="l2222"]') && w.__doen.lijstenStand.dicht.has('open:m:overig'));
     w.__doen.mapSluiten(); await stil(20);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"]')].map((b) => b.dataset.blok + (b.querySelector('.actierij') ? '' : '-')).join();
     controle('Lijsten: de lijst in Overig als laatste, standaard dicht', blokken() === 'lijst:l1111,lijst:l2222-', blokken());
     d.querySelector('[data-blok="lijst:l2222"] .kopbalk').click(); await stil(20);
@@ -737,7 +737,7 @@ module.exports = async () => {
     const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
     const ander = await maak('Werk'); const huis = await maak('Huis');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Zolder' } }, { actie: 'nieuw', soort: 'item', id: 'z1111', velden: { naam: 'Los' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const vak = d.getElementById('doenTekst'), doel = d.getElementById('doenDoel');
     /* Een tik met de vinger: eerst pointerdown (zonder: toetsenbord of schermlezer, dan gaat de focus naar de balk). */
     const kies = (id) => { const k = d.querySelector('[data-blok="lijst:' + id + '"] .lijstkies'); if (!k) return k; const c = k.click.bind(k); return Object.assign(Object.create(k), { click: () => { k.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); c(); }, getAttribute: k.getAttribute.bind(k), querySelector: k.querySelector.bind(k), dispatchEvent: k.dispatchEvent.bind(k) }); };
@@ -772,7 +772,7 @@ module.exports = async () => {
     controle('Lijst? kiezen kan ook: icoon en naam grijs schuin', !doel.hidden && doel.querySelector('.lnm').textContent === 'Lijst?' && doel.classList.contains('zonder') && kop('').classList.contains('keus'));
     d.getElementById('tab-mappen').click(); await stil(30); await kiesMapNaam(w, d, 'Werk');
     controle('andere map gekozen: de keus geldt niet meer', !w.eval('lijstKeusGeldig()'));
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     await kiesMapNaam(w, d, 'Huis'); d.getElementById('tab-doen').click(); await stil(30);
     kies('l1111').click(); await stil(20); vak.focus(); await stil(20);
     vak.value = '/'; vak.dispatchEvent(new w.Event('input')); await stil(30);
@@ -781,7 +781,7 @@ module.exports = async () => {
     controle('review: "@" getypt: het label weg', doel.hidden);
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await slaap(600);
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(20);
-    (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     d.querySelector('[data-blok="lijst:l1111"] .lijstkies').click(); await stil(30);
     controle('review: kiezen met toetsenbord (geen aanraking): focus naar de invoerbalk, de keus staat vast', d.activeElement === vak && w.__doen.lijstKeus && w.__doen.lijstKeus.vast && w.__doen.lijstKeus.id === 'l1111');
     vak.blur(); await stil(30);
@@ -794,7 +794,7 @@ module.exports = async () => {
     const huis = await maak('Huis');
     const v = w.__doen.datumTekst(new Date());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Zolder' } }, { actie: 'nieuw', soort: 'item', id: 'p0001', velden: { naam: 'Zaag', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'p0002', velden: { naam: 'Bank', lijst: 'l2222', datum: v } }, { actie: 'nieuw', soort: 'item', id: 'p0003', velden: { naam: 'Mest', vast: '1', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'p0004', velden: { naam: 'Appel' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const k = d.getElementById('sorteren'), m = d.getElementById('sorteerMenu');
     const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok]')].map((b) => b.dataset.blok).join();
     const volg = () => [...d.querySelectorAll('#doenLijst .actierij:not(.gedaan) .nm')].map((x) => x.firstChild.textContent).join();
@@ -808,9 +808,9 @@ module.exports = async () => {
     await sorteerKies(w, d, 'plat');
     controle('Eén lijst: één blok zonder lijstkoppen, vastgezet bovenaan, dan A–Z; menu dicht; bewaard', blokken() === 'plat' && !d.querySelector('#doenLijst .lijstkop') && volg() === 'Mest,Appel,Bank,Zaag' && m.hidden && k.getAttribute('aria-label') === 'Eén lijst, A–Z' && (await w.__doen.kvGet('platLijst')) === '1', blokken() + ' | ' + volg());
     controle('Eén lijst: de lijst achter de datum; een gekozen lijst vervalt', /Tuin/.test(d.querySelector('#doenLijst .actierij[data-id="p0001"]').textContent) && w.__doen.lijstKeus === null);
-    (w.__doen.doen.filter = 'nu', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
     controle('de filters werken gewoon', volg() === 'Mest,Bank', volg());
-    (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     await sorteerKies(w, d, 'datum');
     controle('Eén lijst, op datum', k.getAttribute('aria-label') === 'Eén lijst, op datum' && volg() === 'Mest,Bank,Appel,Zaag', volg());
     k.click(); await stil(20);
@@ -838,7 +838,7 @@ module.exports = async () => {
     controle('mapscherm, op datum: Lijst? met datum eerst', los() === 'Zeep,Kast,Appel,Hek', los());
     await sorteerKies(w, d, 'az');
     w.__doen.mapSluiten(); await stil(30);
-    w.eval("gekozen = ''; afgeleid(); toonScherm('doen'); tekenDoen()"); await stil(30);
+    w.eval("gekozen = ''; afgeleid(); toonScherm('doen'); tekenLijsten()"); await stil(30);
     k.click(); await stil(20);
     controle('Zonder map: alleen de volgorde (en Acties/Notities); geen plat blok', rij() === 'datum,az*,acties*^,notities*' && !/plat/.test(blokken()), rij() + ' | ' + blokken());
     w.close();
@@ -850,8 +850,8 @@ module.exports = async () => {
     const huis = await maak('Huis');
     const v = w.__doen.datumTekst(new Date()), gisteren = w.__doen.verschuif(w.__doen.datumTekst(new Date()), -1, 'dag');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'u0001', velden: { naam: 'Vandaag', lijst: 'l1111', datum: v } }, { actie: 'nieuw', soort: 'item', id: 'u0002', velden: { naam: 'Gisteren', datum: gisteren } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
-    const f = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k] + ','));
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
+    const f = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('FILTER_LANG')[k] + ','));
     const rgb = (h) => 'rgb(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
     controle('Nu niet gekozen (4 dec): geen vlak, icoon en cijfer #C2410C; Herhalend ook zonder vlak', f('nu').style.background === '' && f('nu').style.color === rgb('#C2410C') && f('herhaal').style.background === '', f('nu').style.background + ' ' + f('nu').style.color);
     const wann = (id) => d.querySelector('#doenLijst .actierij[data-id="' + id + '"] .wanneer');
@@ -859,11 +859,11 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok]')].map((b) => b.dataset.blok).join();
     const sd = () => w.__doen.sorteerDatum, sd0 = sd();
     f('alles').click(); await stil(10); f('alles').click(); await stil(30);
-    controle('dubbeltik op het actieve filter (4 dec): wisselt op datum / A–Z; de indeling en het filter blijven', sd() === !sd0 && !w.__doen.platLijst && w.__doen.doen.filter === 'alles', String(sd()));
+    controle('dubbeltik op het actieve filter (4 dec): wisselt op datum / A–Z; de indeling en het filter blijven', sd() === !sd0 && !w.__doen.platLijst && w.__doen.lijstenStand.filter === 'alles', String(sd()));
     f('alles').click(); await stil(10); f('alles').click(); await stil(30);
     controle('nog een dubbeltik: terug', sd() === sd0);
     f('nu').click(); await stil(10); f('nu').click(); await stil(30);
-    controle('dubbeltik op een ander filter: alleen dat filter, de sortering blijft', w.__doen.doen.filter === 'nu' && sd() === sd0);
+    controle('dubbeltik op een ander filter: alleen dat filter, de sortering blijft', w.__doen.lijstenStand.filter === 'nu' && sd() === sd0);
     await slaap(450);
     f('nu').click(); await slaap(450); f('nu').click(); await stil(30);
     controle('twee tikken met een pauze: geen wissel', sd() === sd0);
@@ -877,12 +877,12 @@ module.exports = async () => {
     const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
     const huis = await maak('Huis');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'v0001', velden: { naam: 'Recept', soort: 'notitie', notitie: 'Pasta' } }, { actie: 'nieuw', soort: 'item', id: 'v0002', velden: { naam: 'Gras', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'v0003', velden: { naam: 'Losse actie' } }, { actie: 'nieuw', soort: 'item', id: 'v0004', velden: { naam: 'Zaadjes', soort: 'notitie', lijst: 'l1111' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const rij = (id, waar) => d.querySelector((waar || '#doenLijst') + ' .actierij[data-id="' + id + '"]');
     const rec = (id) => JSON.stringify(w.__doen.modelVan(huis).items.get(id) || null);
     const va = w.veegActies(rij('v0001'));
     controle('notitie: naar rechts kan nu (niet meer alleen links)', typeof va.rechts === 'function' && !va.archief);
-    w.eval("blokOpen('gedaan'); tekenDoen()"); await stil(20);
+    w.eval("blokOpen('gedaan'); tekenLijsten()"); await stil(20);
     va.rechts(); await stil(30);
     controle('naar rechts: de notitie vertrekt (doorgestreept)', rij('v0001').classList.contains('vertrekt') && rij('v0001').classList.contains('gedaan'));
     await slaap(1700);
@@ -971,7 +971,7 @@ module.exports = async () => {
     const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
     const huis = await maak('Huis');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Afval', prio: 'laag' } }, { actie: 'nieuw', soort: 'item', id: 'z0001', velden: { naam: 'Gras', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'z0002', velden: { naam: 'Glas', lijst: 'l2222' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"]')].map((b) => b.dataset.blok + (b.querySelector('.actierij') ? '' : '-')).join();
     const k = () => d.getElementById('allesKlappen');
     controle('beginstand: Overig dicht en onderaan; de knop klapt alles open', blokken() === 'lijst:l1111,lijst:l2222-' && k().getAttribute('aria-label') === 'Alles openklappen', blokken());
@@ -982,9 +982,9 @@ module.exports = async () => {
     k().click(); await stil(30);
     controle('weer alles open', blokken() === 'lijst:l1111,lijst:l2222', blokken());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'z0003', velden: { naam: 'Af', klaar: w.__doen.tijdstipTekst(new Date()) } }], huis)); await stil(50);
-    w.eval("platLijst = true; tekenDoen()"); await stil(30);
+    w.eval("platLijst = true; tekenLijsten()"); await stil(30);
     controle('review: Eén lijst (alleen Gedaan inklapbaar): geen knop Alles klappen', !d.getElementById('allesKlappen'));
-    w.eval("platLijst = false; tekenDoen()"); await stil(30);
+    w.eval("platLijst = false; tekenLijsten()"); await stil(30);
     controle('Per lijst: de knop weer terug', !!d.getElementById('allesKlappen'));
     w.close();
   }
@@ -998,7 +998,7 @@ module.exports = async () => {
     const mz = [...d.querySelectorAll('#mapLijst .maprij')].find((r) => /Map\?/.test(r.textContent));
     controle('Map?: de teller telt een gedane notitie niet mee', !mz || !/\b3\b/.test(mz.textContent), mz && mz.textContent);
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gras', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'q0002', velden: { naam: 'Recept', soort: 'notitie', klaar: k } }, { actie: 'nieuw', soort: 'item', id: 'q0003', velden: { naam: 'Kast', klaar: k } }, { actie: 'nieuw', soort: 'item', id: 'q0004', velden: { naam: 'Recept' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); w.eval("doen.filter = 'alles'; blokOpen('gedaan'); tekenDoen()"); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); w.eval("lijstenStand.filter = 'alles'; blokOpen('gedaan'); tekenLijsten()"); await stil(20);
     const h2 = d.querySelector('[data-blok="lijst:l1111"] h2');
     controle('de kop van een lijst heet de lijst (niet "Nieuw item in …")', !!h2 && h2.getAttribute('aria-label') === 'Tuin');
     d.querySelector('[data-blok="lijst:l1111"] .lijstkies').dispatchEvent(new w.Event('pointerdown', { bubbles: true })); d.querySelector('[data-blok="lijst:l1111"] .lijstkies').click(); await stil(20);
@@ -1032,20 +1032,20 @@ module.exports = async () => {
     const huis = await maak('Huis');
     const v = w.__doen.datumTekst(new Date());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 't0001', velden: { naam: 'Gras', lijst: 'l1111', datum: v } }, { actie: 'nieuw', soort: 'item', id: 't0002', velden: { naam: 'Ooitje' } }, { actie: 'nieuw', soort: 'item', id: 't0003', velden: { naam: 'Recept', soort: 'notitie' } }, { actie: 'nieuw', soort: 'item', id: 't0004', velden: { naam: 'Maten', soort: 'notitie', lijst: 'l1111' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const namen = () => [...d.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.firstChild.textContent).sort().join();
-    const tal = (k) => { const f = [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k] + ',')); return f && f.textContent.trim(); };
+    const tal = (k) => { const f = [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('FILTER_LANG')[k] + ',')); return f && f.textContent.trim(); };
     const k = d.getElementById('sorteren'), m = d.getElementById('sorteerMenu');
     k.click(); await stil(20);
     const r = (x) => m.querySelector('[data-wat="' + x + '"]');
     controle('sorteermenu op Lijsten: Acties en Notities als vinkjes, standaard aan', !!r('acties') && r('acties').getAttribute('role') === 'menuitemcheckbox' && r('acties').getAttribute('aria-checked') === 'true' && r('notities').getAttribute('aria-checked') === 'true');
     k.click(); await stil(20);
     controle('Alles: acties en notities; teller Alles 4, Ooit 3 (notities tellen mee)', namen() === 'Gras,Maten,Ooitje,Recept' && tal('alles') === '4' && tal('ooit') === '3', namen() + ' ' + tal('alles') + '/' + tal('ooit'));
-    (w.__doen.doen.filter = 'ooit', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'ooit', w.__doen.tekenLijsten()); await stil(20);
     controle('Ooit: ook de notities', namen() === 'Maten,Ooitje,Recept', namen());
-    (w.__doen.doen.filter = 'nu', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
     controle('Nu: geen notities', namen() === 'Gras', namen());
-    (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     await sorteerKies(w, d, 'acties');
     controle('Acties uit: alleen notities; teller Alles 2; bewaard', namen() === 'Maten,Recept' && tal('alles') === '2' && (await w.__doen.kvGet('toonActies')) === '0', namen());
     await sorteerKies(w, d, 'notities');
@@ -1063,7 +1063,7 @@ module.exports = async () => {
     const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
     const huis = await maak('Huis');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'b0001', velden: { naam: 'Bewust ooit' } }, { actie: 'nieuw', soort: 'item', id: 'b0002', velden: { naam: 'Oud nieuw', nieuw: '1', op: '2026-11-01T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'b0003', velden: { naam: 'Ander nieuw', nieuw: '1', op: '2026-11-20T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'b0004', velden: { naam: 'Appel', nieuw: '1', op: '2026-11-25T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'b0005', velden: { naam: 'Zeef', nieuw: '1', op: '2026-11-25T10:00' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const vak = d.getElementById('doenTekst');
     const voeg = async (n, soort) => { vak.value = n; vak.dispatchEvent(new w.Event('input')); w.__doen.actieToevoegen(soort || 'actie'); await stil(60); };
     await voeg('Fietsband');
@@ -1074,11 +1074,11 @@ module.exports = async () => {
     const rec = (n) => JSON.stringify([...w.__doen.modelVan(huis).items.values()].find((r) => r.naam === n) || null);
     controle('Alles: blok Nieuw bovenaan, nieuwste eerst (in dezelfde minuut: laatst toegevoegd eerst, Zeef na Appel); niet nog eens in Lijst? of Tuin; een notitie niet', d.querySelector('#doenLijst [data-blok]').dataset.blok === 'nieuw' && blok('nieuw') === 'Dakgoot,Fietsband,Zeef,Appel,Ander nieuw,Oud nieuw' && !/Fietsband/.test(blok('lijst:')) && !/Dakgoot/.test(blok('lijst:l1111')) && JSON.parse(rec('Dakgoot')).nieuw === '1' && !JSON.parse(rec('Idee')).nieuw, blok('nieuw') + ' | ' + blok('lijst:'));
     controle('Nieuw: de vooraf gekozen lijst staat in de regel; het inbox-icoon in de kop', /Tuin/.test(d.querySelector('[data-blok="nieuw"] .actierij[data-id="' + JSON.parse(rec('Dakgoot')).id + '"]').textContent) && !!d.querySelector('[data-blok="nieuw"] .pinkop path[d="M3 13l3-8h12l3 8v6H3z"]'));
-    const tal = (k) => { const f = [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('DOEN_LANG')[k] + ',')); return f && f.textContent.trim(); };
-    (w.__doen.doen.filter = 'ooit', w.__doen.tekenDoen()); await stil(20);
+    const tal = (k) => { const f = [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('FILTER_LANG')[k] + ',')); return f && f.textContent.trim(); };
+    (w.__doen.lijstenStand.filter = 'ooit', w.__doen.tekenLijsten()); await stil(20);
     const namen = () => [...d.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.firstChild.textContent).sort().join();
     controle('Ooit: alleen wat bewust geen datum heeft (geen Nieuw, geen blok Nieuw); de teller ook', namen() === 'Bewust ooit,Idee' && !d.querySelector('[data-blok="nieuw"]') && tal('ooit') === '2', namen() + ' ' + tal('ooit'));
-    (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const id = JSON.parse(rec('Fietsband')).id;
     w.__doen.actieMerk(id, 'vast', '1'); w.__doen.actieMerk(id, 'prio', 'hoog'); await stil(40);
     controle('vastzetten of belangrijk maken: blijft in Nieuw', /Fietsband/.test(blok('nieuw')) && !/Fietsband/.test(blok('vast')), blok('nieuw') + ' | ' + blok('vast'));
@@ -1092,10 +1092,10 @@ module.exports = async () => {
     w.eval("actieHeropenen(zoekItem('" + id2 + "'), true)"); await stil(60);
     controle('teruggehaald zonder bekeken: weer in Nieuw', /^Dakgoot,/.test(blok('nieuw')), blok('nieuw'));
     /* + vanuit Nu (2 dec laat): meteen een actie, geen keuze; naar Alles, Nieuw open, hij licht op. */
-    w.eval("doen.filter = 'nu'; blokZet('nieuw', true); tekenDoen()"); await stil(20);
+    w.eval("lijstenStand.filter = 'nu'; blokZet('nieuw', true); tekenLijsten()"); await stil(20);
     vak.value = 'Regenton'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await stil(80);
     const rij = () => { const r = JSON.parse(rec('Regenton') || 'null'); return r && d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + r.id + '"]'); };
-    controle('+ vanuit Nu: een actie, geen keuze; filter Alles, Nieuw open, de nieuwe licht op', d.getElementById('tagLijst').hidden && w.__doen.doen.filter === 'alles' && !!rij() && rij().classList.contains('oplicht') && /^Regenton,/.test(blok('nieuw')), w.__doen.doen.filter + ' ' + blok('nieuw') + ' ' + !!rij());
+    controle('+ vanuit Nu: een actie, geen keuze; filter Alles, Nieuw open, de nieuwe licht op', d.getElementById('tagLijst').hidden && w.__doen.lijstenStand.filter === 'alles' && !!rij() && rij().classList.contains('oplicht') && /^Regenton,/.test(blok('nieuw')), w.__doen.lijstenStand.filter + ' ' + blok('nieuw') + ' ' + !!rij());
     w.close();
   }
   if (deel('5zAD zoekmenu en prioriteitsfilter in Lijsten (1 dec, 2 dec)')) {
@@ -1174,7 +1174,7 @@ module.exports = async () => {
     /* Zoals een vinger: pointerdown, wachten, pointerup en de klik op wat er dan op die plek staat (opnieuw getekend: de nieuwe kop). */
     const druk = async (zoek, ms) => { const el = zoek(); const e = new w.Event('pointerdown', { bubbles: true }); Object.defineProperties(e, { pointerType: { value: 'touch' }, isPrimary: { value: true }, clientX: { value: 50 }, clientY: { value: 50 }, pointerId: { value: 1 } }); el.dispatchEvent(e); await slaap(ms); const u = new w.Event('pointerup', { bubbles: true }); Object.defineProperties(u, { pointerType: { value: 'touch' }, pointerId: { value: 1 } }); el.dispatchEvent(u); zoek().dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await stil(30); };
     /* Lijsten: de klapknop */
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const open = (sl) => !w.eval("blokDicht('" + sl + "')");
     await druk(() => d.querySelector('[data-blok="lijst:l1111"] .kopbalk'), 600);
     controle('Lijsten: lang indrukken op een kop = de klapknop (alles dicht), met een tril; de klik erna klapt niet nog eens', !open('lijst:l1111') && !open('lijst:l2222') && tril.length === 1 && tril[0] === 25, JSON.stringify(tril));
@@ -1183,15 +1183,15 @@ module.exports = async () => {
     await druk(() => d.querySelector('[data-blok="lijst:l2222"] .kopbalk'), 100);
     controle('kort tikken: alleen die ene kop', open('lijst:l1111') && !open('lijst:l2222'));
     /* een filterknop lang indrukken (4 dec): Per lijst <-> Eén lijst; het filter en de sortering blijven */
-    { const voor = w.__doen.platLijst, f = w.__doen.doen.filter, sd = w.__doen.sorteerDatum;
+    { const voor = w.__doen.platLijst, f = w.__doen.lijstenStand.filter, sd = w.__doen.sorteerDatum;
       await druk(() => d.querySelector('#doenFilters button[data-f="nu"]') || d.querySelectorAll('#doenFilters button')[1], 600);
-      controle('filterknop lang indrukken: wisselt tussen Per lijst en Eén lijst, het filter en de sortering blijven', w.__doen.platLijst === !voor && w.__doen.doen.filter === f && w.__doen.sorteerDatum === sd, w.__doen.platLijst + ' ' + w.__doen.doen.filter);
+      controle('filterknop lang indrukken: wisselt tussen Per lijst en Eén lijst, het filter en de sortering blijven', w.__doen.platLijst === !voor && w.__doen.lijstenStand.filter === f && w.__doen.sorteerDatum === sd, w.__doen.platLijst + ' ' + w.__doen.lijstenStand.filter);
       await druk(() => d.querySelectorAll('#doenFilters button')[0], 600);
       controle('nog eens: terug', w.__doen.platLijst === voor);
-      const g0 = w.__doen.gekozen; w.eval("gekozen = ''; afgeleid(); tekenDoen()"); await stil(30);
+      const g0 = w.__doen.gekozen; w.eval("gekozen = ''; afgeleid(); tekenLijsten()"); await stil(30);
       await druk(() => d.querySelectorAll('#doenFilters button')[0], 600);
       controle('Zonder map (geen lijsten): lang indrukken wisselt de indeling niet', w.__doen.platLijst === voor);
-      w.eval("gekozen = '" + g0 + "'; afgeleid(); tekenDoen()"); await stil(30); }
+      w.eval("gekozen = '" + g0 + "'; afgeleid(); tekenLijsten()"); await stil(30); }
     /* lijstscherm: Acties en Notities */
     (w.__doen.toonScherm('mappen'), w.__doen.mapOpenen(huis), w.__doen.lijstOpenen('l1111')); await stil(50);
     const ms = () => [...d.querySelectorAll('#mapScherm button.kopbalk[aria-expanded]')].map((k) => k.getAttribute('aria-expanded')).join();
@@ -1208,7 +1208,7 @@ module.exports = async () => {
     await druk(() => [...d.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent)), 600);
     controle('Mappen: lang indrukken op Huidig klapt de koppen (dicht)', voorM.length > 0 && /true/.test(voorM) && !/true/.test(mk()), voorM + ' -> ' + mk());
     /* Lijsten: lang indrukken op de regel naar Archief klapt ook (en opent Archief niet); Instellingen: niets */
-    (w.__doen.toonScherm('doen'), w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(30);
+    (w.__doen.toonScherm('doen'), w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(30);
     { const st = () => [open('lijst:l1111'), open('lijst:l2222')].join(), voorL = st(), knop = d.querySelector('#doenLijst .archiefregel > button');
       await druk(() => d.querySelector('#doenLijst .archiefregel > button'), 600);
       controle('Lijsten: lang indrukken op de regel naar Archief klapt de koppen (als de klapknop), Archief opent niet', !!knop && st() !== voorL && (st() === 'true,true' || st() === 'false,false') && d.getElementById('scherm-archief').hidden, voorL + ' -> ' + st() + ' ' + !!knop); }
@@ -1217,7 +1217,7 @@ module.exports = async () => {
       controle('Instellingen: lang indrukken op een kop doet niets (geen tril)', tril.length === n); d.getElementById('tab-doen').click(); await stil(30); }
     /* een regel lang indrukken: ook de tril */
     const n = tril.length;
-    (w.__doen.toonScherm('doen'), w.__doen.tekenDoen()); await stil(30);
+    (w.__doen.toonScherm('doen'), w.__doen.tekenLijsten()); await stil(30);
     const rij = d.querySelector('#doenLijst .actierij[data-id="i0001"]');
     const e = new w.Event('pointerdown', { bubbles: true }); Object.defineProperties(e, { pointerType: { value: 'touch' }, isPrimary: { value: true }, clientX: { value: 50 }, clientY: { value: 50 }, pointerId: { value: 2 } }); rij.dispatchEvent(e); await slaap(600);
     controle('een actie lang indrukken: ook een tril van 25 ms', tril.length === n + 1 && tril[n] === 25, JSON.stringify(tril));
@@ -1232,7 +1232,7 @@ module.exports = async () => {
     const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
     const vandaag = w.__doen.datumTekst(new Date());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'c0001', velden: { naam: 'Met datum', datum: vandaag } }, { actie: 'nieuw', soort: 'item', id: 'c0002', velden: { naam: 'Wekelijks', datum: vandaag, herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'c0003', velden: { naam: 'Gedachte', soort: 'notitie' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const blok = (k) => [...d.querySelectorAll('#doenLijst [data-blok="' + k + '"] .actierij .nm')].map((x) => x.firstChild.textContent).join();
     const lees = async (id) => { w.__doen.actieLezen(w.__doen.zoekItem(id)); await stil(40); return d.querySelector('#keuze .merk-nieuw'); };
     let k = await lees('c0001');
@@ -1240,9 +1240,9 @@ module.exports = async () => {
     k.click(); await stil(60);
     controle('tik: in Nieuw, de datum eraf; alleen in Nieuw, niet in een ander blok of in Zonder periode', /Met datum/.test(blok('nieuw')) && k.getAttribute('aria-pressed') === 'true' && w.__doen.zoekItem('c0001').nieuw === true && w.__doen.zoekItem('c0001').datum === ''
       && [...d.querySelectorAll('#doenLijst .actierij[data-id="c0001"]')].length === 1, blok('nieuw'));
-    (w.__doen.doen.filter = 'ooit', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'ooit', w.__doen.tekenLijsten()); await stil(20);
     controle('Zonder periode: niet daar', !d.querySelector('#doenLijst .actierij[data-id="c0001"]'));
-    (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     k.click(); await stil(60);
     controle('nog een tik: uit Nieuw (zonder datum)', !/Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === false, blok('nieuw'));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'c0001', veld: 'nieuw', oud: '', nieuw: '1' }, { actie: 'zet', soort: 'item', id: 'c0001', veld: 'datum', oud: '', nieuw: w.__doen.datumTekst(new Date()) }], w.__doen.zoekItem('c0001').b)); await stil(60);
@@ -1261,14 +1261,14 @@ module.exports = async () => {
     d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); } await rust(2500); await kiesMapNaam(w, d, 'Huis');
     const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'd0001', velden: { naam: 'Snoeien', lijst: 'l2222', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'd0002', velden: { naam: 'Harken', lijst: 'l2222' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); w.eval("doen.filter = 'alles'; blokZet('nieuw', false); tekenDoen()"); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); w.eval("lijstenStand.filter = 'alles'; blokZet('nieuw', false); tekenLijsten()"); await stil(20);
     controle('in het blok Nieuw zelf geen teken; niet in een ander blok', !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="d0001"]') && !d.querySelector('#doenLijst .innieuw') && d.querySelectorAll('#doenLijst .actierij[data-id="d0001"]').length === 1);
-    w.eval("blokZet('nieuw', true); doen.filter = 'nu'; tekenDoen()"); await stil(20);
+    w.eval("blokZet('nieuw', true); lijstenStand.filter = 'nu'; tekenLijsten()"); await stil(20);
     d.getElementById('tab-mappen').click(); await stil(30); w.__doen.mapOpenen(huis); await stil(60); w.__doen.lijstOpenen('l2222'); await stil(60);
     const r = d.querySelector('#mapScherm .actierij[data-id="d0001"]');
     controle('lijstscherm: zichtbaar met het Nieuw-teken achter de naam; een gewone actie zonder', !!r && !!r.querySelector('.nmrij .nm + .innieuw') && r.querySelector('.innieuw').getAttribute('aria-label') === 'in Nieuw' && !!d.querySelector('#mapScherm .actierij[data-id="d0002"]') && !d.querySelector('#mapScherm .actierij[data-id="d0002"] .innieuw'));
     r.querySelector('.innieuw').click(); await stil(80);
-    controle('tik op het teken: Lijsten, Alles, blok Nieuw open met de actie', !d.getElementById('scherm-doen').hidden && d.getElementById('mapScherm').hidden && w.__doen.doen.filter === 'alles' && !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="d0001"]') && d.getElementById('actieScherm').hidden);
+    controle('tik op het teken: Lijsten, Alles, blok Nieuw open met de actie', !d.getElementById('scherm-doen').hidden && d.getElementById('mapScherm').hidden && w.__doen.lijstenStand.filter === 'alles' && !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="d0001"]') && d.getElementById('actieScherm').hidden);
   }
 
   /* 5zBP. Bij Alles: Vastgezet bovenaan, Nieuw er direct onder (4 dec). */
@@ -1278,7 +1278,7 @@ module.exports = async () => {
     d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); } await rust(2500); await kiesMapNaam(w, d, 'Huis');
     const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'e0001', velden: { naam: 'Vast iets', vast: '1' } }, { actie: 'nieuw', soort: 'item', id: 'e0002', velden: { naam: 'Binnen', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'e0003', velden: { naam: 'Gewoon' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const volg = [...d.querySelectorAll('#doenLijst [data-blok]')].map((x) => x.dataset.blok).filter((x, i, a) => a.indexOf(x) === i);
     controle('volgorde: Vastgezet, dan Nieuw, dan de rest', volg[0] === 'vast' && volg[1] === 'nieuw', volg.join());
   }

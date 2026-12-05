@@ -28,9 +28,9 @@ MEET = """async () => {
   m('bestand schrijven', () => schrijfBestand(window.__doen.model)); uit['bestand KB'] = Math.round(schrijfBestand(window.__doen.model).length / 1024);
   m('lezen + model', () => { const r = leesBestand(schrijfBestand(window.__doen.model)); });
   toonScherm('doen');
-  for (const f of ['alles', 'nu', 'later', 'ooit', 'herhaal']) m('Doen filter ' + f, () => { doen.filter = f; tekenDoen(); lay(); });
-  doen.filter = 'alles';
-  m('Doen alles (2e keer)', () => { tekenDoen(); lay(); });
+  for (const f of ['alles', 'nu', 'later', 'ooit', 'herhaal']) m('Doen filter ' + f, () => { lijstenStand.filter = f; tekenLijsten(); lay(); });
+  lijstenStand.filter = 'alles';
+  m('Doen alles (2e keer)', () => { tekenLijsten(); lay(); });
   const vak = document.getElementById('doenTekst');
   const typ = (t) => { vak.value = t; vak.dispatchEvent(new Event('input')); lay(); };
   vak.focus(); m('zoeken "b"', () => typ('b')); m('zoeken "be"', () => typ('be')); m('zoeken "bel"', () => typ('bel')); m('zoeken "#tag1"', () => typ('#tag1')); typ(''); vak.blur();

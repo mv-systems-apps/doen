@@ -137,7 +137,7 @@ module.exports = async () => {
     const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Regel onderaan').dispatchEvent(pd);
     controle('de knoppen nemen de focus niet over (mousedown tegengehouden)', pd.defaultPrevented);
     knop(sch, 'Regel onderaan').click(); await stil(20);
-    controle('onderaan: lege regel erbij, cursor erop; een lege regel alleen telt niet als wijziging', va.value === 'nummer\n' && dR.activeElement === va && va.selectionStart === va.value.length && !wR.__doen.bdGewijzigd(), JSON.stringify(va.value) + ' ' + va.selectionStart + ' ' + wR.__doen.bdGewijzigd());
+    controle('onderaan: lege regel erbij, cursor erop; een lege regel alleen telt niet als wijziging', va.value === 'nummer\n' && dR.activeElement === va && va.selectionStart === va.value.length && !wR.__doen.bewerkGewijzigd(), JSON.stringify(va.value) + ' ' + va.selectionStart + ' ' + wR.__doen.bewerkGewijzigd());
     knop(sch, 'Regel onderaan').click(); await stil(20);
     controle('nog eens onderaan: geen tweede lege regel', va.value === 'nummer\n');
     knop(sch, 'Regel bovenaan').click(); await stil(20);
@@ -146,7 +146,7 @@ module.exports = async () => {
     controle('nog eens bovenaan: geen tweede lege regel', va.value === '\nnummer\n');
     const dk = wR.eval('datumKort(new Date())');
     knop(sch, 'Datum bovenaan').click(); await stil(20);
-    controle('datum: de lege eerste regel wordt "dd-mm ", cursor erachter; dat telt wel als wijziging', /^\d\d-\d\d $/.test(dk) && va.value === dk + '\nnummer\n' && va.selectionStart === dk.length && wR.__doen.bdGewijzigd(), JSON.stringify(va.value));
+    controle('datum: de lege eerste regel wordt "dd-mm ", cursor erachter; dat telt wel als wijziging', /^\d\d-\d\d $/.test(dk) && va.value === dk + '\nnummer\n' && va.selectionStart === dk.length && wR.__doen.bewerkGewijzigd(), JSON.stringify(va.value));
     knop(sch, 'Datum bovenaan').click(); await stil(20);
     controle('nog eens datum (nog niets getypt): geen tweede datumregel', va.value === dk + '\nnummer\n');
     va.setSelectionRange(va.value.length, va.value.length); va.value = dk + 'gebeld\nnummer\n'; va.dispatchEvent(new wR.Event('input'));
@@ -197,7 +197,7 @@ module.exports = async () => {
     const opts = () => [...d.querySelectorAll('#keuze .optie')].filter((o) => !o.hidden).map((o) => o.textContent).join();
     controle('paneel "Welke lijst?": Geen bovenaan, dan de lijsten; zoekvak onderaan', d.getElementById('keuze').getAttribute('aria-label') === 'Welke lijst?' && opts() === 'Lijst?,Tuin' && !!d.querySelector('#keuze .zoek input'), opts());
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'Tuin').click(); await stil(20);
-    controle('kiezen: veld toont Tuin, telt als wijziging, nog niet opgeslagen', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && w.__doen.bdGewijzigd() && !/lijst/.test(rec('i1111')));
+    controle('kiezen: veld toont Tuin, telt als wijziging, nog niet opgeslagen', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && w.__doen.bewerkGewijzigd() && !/lijst/.test(rec('i1111')));
     d.getElementById('actieOpslaan').click(); await stil(30);
     controle('Opslaan: item in Tuin, in dat blok', JSON.parse(rec('i1111')).lijst === 'l1111' && !!d.querySelector('[data-blok="lijst:l1111"] .actierij[data-id="i1111"]'));
     w.__doen.actieOpenen('i1111'); await stil(30);
@@ -232,7 +232,7 @@ module.exports = async () => {
     d.getElementById('actieLijst').click(); await stil(20);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'Tuin').click(); await stil(20);
     d.getElementById('actieOmzetten').click(); await stil(20);
-    controle('omzetten: kop Notitie, Wanneer en Herhalen weg, knop wordt Omzetten naar actie', d.getElementById('actieKop').textContent === 'Notitie' && d.getElementById('wanneerVeld').hidden && d.getElementById('herhaalVeld').hidden && d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar actie' && w.__doen.bdGewijzigd());
+    controle('omzetten: kop Notitie, Wanneer en Herhalen weg, knop wordt Omzetten naar actie', d.getElementById('actieKop').textContent === 'Notitie' && d.getElementById('wanneerVeld').hidden && d.getElementById('herhaalVeld').hidden && d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar actie' && w.__doen.bewerkGewijzigd());
     d.getElementById('actieOmzetten').click(); await stil(20);
     controle('nog een keer: weer Actie met Wanneer en Herhalen zoals ze waren', d.getElementById('actieKop').textContent === 'Actie' && !d.getElementById('wanneerVeld').hidden && !d.getElementById('herhaalVeld').hidden && d.querySelector('#wanneerSoort [role="radio"][aria-checked="true"]').textContent === 'Dag');
     d.getElementById('actieOmzetten').click(); await stil(20);
@@ -381,7 +381,7 @@ module.exports = async () => {
     w.close();
     const w2 = await start(od, undefined, idb); await rust(1500); const d2 = w2.document;
     controle('klad: volgende start: het bewerkscherm staat open met de wijziging, als niet opgeslagen',
-      !d2.getElementById('actieScherm').hidden && d2.getElementById('actieNaam').value === 'Fiets kopen bij de buurman' && d2.getElementById('actieNotitie').value === 'Eerst bellen\ntweede regel' && w2.__doen.bdGewijzigd(),
+      !d2.getElementById('actieScherm').hidden && d2.getElementById('actieNaam').value === 'Fiets kopen bij de buurman' && d2.getElementById('actieNotitie').value === 'Eerst bellen\ntweede regel' && w2.__doen.bewerkGewijzigd(),
       d2.getElementById('actieNaam').value);
     controle('klad: een veld dat je niet veranderde volgt het item', d2.getElementById('actieLink').value === 'https://www.voorbeeld.nl/fiets', d2.getElementById('actieLink').value);
     d2.getElementById('actieOpslaan').click(); await stil(60);
@@ -431,18 +431,18 @@ module.exports = async () => {
     const wk = w.__doen.bewerkStand.datum;
     d.getElementById('actieLees').click(); await stil(40);
     d.querySelector('#keuze .merk-nieuw').click(); await stil(40);
-    controle('Nieuw: leesvenster dicht, datum en herhalen weg in het bewerkscherm, item nog onveranderd, kruisje vraagt', !d.getElementById('keuze') && zie() && w.__doen.bewerkStand.datum === '' && w.__doen.bewerkStand.herhaal === '' && d.getElementById('datumVeld').hidden && rec('d0001').datum === wk && !rec('d0001').nieuw && w.__doen.bdGewijzigd());
+    controle('Nieuw: leesvenster dicht, datum en herhalen weg in het bewerkscherm, item nog onveranderd, kruisje vraagt', !d.getElementById('keuze') && zie() && w.__doen.bewerkStand.datum === '' && w.__doen.bewerkStand.herhaal === '' && d.getElementById('datumVeld').hidden && rec('d0001').datum === wk && !rec('d0001').nieuw && w.__doen.bewerkGewijzigd());
     d.getElementById('actieLees').click(); await stil(40);
     controle('opnieuw het oog: Nieuw aan, geen datum', d.querySelector('#keuze .merk-nieuw').getAttribute('aria-pressed') === 'true' && /geen datum/.test(d.querySelector('#keuze .notitievol').textContent));
     d.querySelector('#keuze .merk-nieuw').click(); await stil(40);
-    controle('nog een tik: datum en herhalen terug, geen wijziging meer', w.__doen.bewerkStand.datum === wk && w.__doen.bewerkStand.herhaal === 'week' && !w.__doen.bdGewijzigd());
+    controle('nog een tik: datum en herhalen terug, geen wijziging meer', w.__doen.bewerkStand.datum === wk && w.__doen.bewerkStand.herhaal === 'week' && !w.__doen.bewerkGewijzigd());
     d.getElementById('actieLees').click(); await stil(40); d.querySelector('#keuze .merk-nieuw').click(); await stil(40);
     d.getElementById('actieOpslaan').click(); await stil(60);
     controle('Opslaan na Nieuw: in Nieuw, zonder datum en herhalen', rec('d0001').nieuw === '1' && !rec('d0001').datum && !rec('d0001').herhaal, JSON.stringify(rec('d0001')));
     // Alleen Nieuw aangetikt (geen datum): ook dat is een wijziging, het kruisje vraagt.
     w.__doen.actieOpenen('e0001'); await stil(60);
     d.getElementById('actieLees').click(); await stil(40); d.querySelector('#keuze .merk-nieuw').click(); await stil(40);
-    controle('alleen Nieuw aangetikt: telt als wijziging', w.__doen.bdGewijzigd());
+    controle('alleen Nieuw aangetikt: telt als wijziging', w.__doen.bewerkGewijzigd());
     (w.__doen.bewerkStand.oud = null, w.__doen.actieDicht()); await stil(20);
     // Nieuw aan en daarna toch een periode gekozen: geen Nieuw (een item met datum staat nooit in Nieuw).
     w.__doen.actieOpenen('e0001'); await stil(60);

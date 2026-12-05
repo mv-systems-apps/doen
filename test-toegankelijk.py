@@ -26,17 +26,17 @@ DATA = r"""async () => { gekoppeld = true; await kvSet('auth', { refresh: 'x', a
     { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Gras maaien', lijst: 'l0001', datum: v } }, { actie: 'nieuw', soort: 'item', id: 'i0002', velden: { naam: 'Heg knippen', lijst: 'l0001', datum: wk, herhaal: 'week', notitie: 'Schaar uit de schuur', link: 'https://example.org/heg', prio: 'hoog' } },
     { actie: 'nieuw', soort: 'item', id: 'i0003', velden: { naam: 'Melk', lijst: 'l0002', vast: '1' } }, { actie: 'nieuw', soort: 'item', id: 'i0004', velden: { naam: 'Recept', soort: 'notitie', notitie: 'Pasta' } },
     { actie: 'nieuw', soort: 'item', id: 'i0005', velden: { naam: 'Lamp vervangen', klaar: v + 'T09:00' } }, { actie: 'nieuw', soort: 'item', id: 'i0006', velden: { naam: 'Band plakken', klaar: v + 'T08:00', notitie: 'Ventiel' } }], 'c0001'));
-  afgeleid(); gedaanNaarArchief(acties.filter((a) => a.id === 'i0006')); doen.filter = 'alles'; doen.dicht.delete('gedaan'); toonScherm('doen'); tekenDoen(); }"""
+  afgeleid(); gedaanNaarArchief(acties.filter((a) => a.id === 'i0006')); lijstenStand.filter = 'alles'; lijstenStand.dicht.delete('gedaan'); toonScherm('doen'); tekenLijsten(); }"""
 
 # Scherm openen, dan axe. Elk scherm: (naam, script dat het opent).
 SCHERMEN = [
-    ('Lijsten', "() => { sluitKeuze(); toonScherm('doen'); tekenDoen(); }"),
+    ('Lijsten', "() => { sluitKeuze(); toonScherm('doen'); tekenLijsten(); }"),
     ('Mappen', "() => { toonScherm('mappen'); tekenMappen(); }"),
     ('mapscherm', "() => { toonScherm('mappen'); mapOpenen('c0001'); }"),
     ('lijstscherm', "() => { lijstOpenen('l0001'); }"),
     ('lijst bewerken', "() => { lijstBewerken('l0001', 'c0001'); }"),
     ('map bewerken', "() => { sluitKeuze(); mapSluiten && mapSluiten(); mapBewerken('c0001'); }"),
-    ('leesvenster', "() => { sluitKeuze(); toonScherm('doen'); tekenDoen(); actieLezen(zoekItem('i0002')); }"),
+    ('leesvenster', "() => { sluitKeuze(); toonScherm('doen'); tekenLijsten(); actieLezen(zoekItem('i0002')); }"),
     ('bewerkscherm', "() => { sluitKeuze(); actieOpenen('i0002'); }"),
     ('Archief', "() => { actieDicht(); logOpenen('archief'); }"),
     ('Archief-venster', "() => { document.querySelector('#archiefScherm .logrij').click(); }"),

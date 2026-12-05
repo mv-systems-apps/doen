@@ -143,9 +143,9 @@ module.exports = async () => {
     controle('paneel "Welke map?": Geen bovenaan, dan de mappen', d.getElementById('keuze').getAttribute('aria-label') === 'Welke map?' && opts() === 'Map?,#Mappen,Huis,Werk', opts());
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Werk').click(); await stil(30);
     await w.__doen.mapVeldZetten(huis); await stil(20);
-    controle('terug naar de eigen map: de eigen lijst weer (Tuin), geen wijziging', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && !w.__doen.bdGewijzigd());
+    controle('terug naar de eigen map: de eigen lijst weer (Tuin), geen wijziging', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && !w.__doen.bewerkGewijzigd());
     await w.__doen.mapVeldZetten(werk); await stil(20);
-    controle('andere map: Lijst wordt Geen', d.querySelector('#actieMap .nm').textContent === 'Werk' && d.querySelector('#actieLijst .nm').textContent === 'Lijst?' && w.__doen.bdGewijzigd());
+    controle('andere map: Lijst wordt Geen', d.querySelector('#actieMap .nm').textContent === 'Werk' && d.querySelector('#actieLijst .nm').textContent === 'Lijst?' && w.__doen.bewerkGewijzigd());
     d.getElementById('actieOpslaan').click(); await stil(30);
     controle('Opslaan: weg uit Huis, in Werk (zonder lijst, met notitie en ontv); melding met Ongedaan maken', !w.__doen.modelVan(huis).items.has('i1111') && w.__doen.modelVan(werk).items.get('i1111').notitie === 'kort'
       && !w.__doen.modelVan(werk).items.get('i1111').lijst && !!w.__doen.modelVan(werk).items.get('i1111').ontv && /Gras maaien staat nu in Werk/.test(d.getElementById('meldingen').textContent) && !d.querySelector('#doenLijst .actierij[data-id="i1111"]'));
@@ -485,7 +485,7 @@ module.exports = async () => {
       await sorteerKies(w, d, 'az');
       controle('terug naar A–Z: Aanvraag voor Begroting', namen() === 'Aanvraag,Begroting,Zakelijke achterstand,Aantekening', namen());
       d.querySelector('#lijstNotities .kopbalk').click(); await stil(30);
-      controle('Notities inklappen: dicht (aantal blijft), bewaard per apparaat', !d.querySelector('#lijstNotities .lijst') && d.querySelector('#lijstNotities .tal').textContent === '1' && w.__doen.doen.dicht.has('ls:notities'));
+      controle('Notities inklappen: dicht (aantal blijft), bewaard per apparaat', !d.querySelector('#lijstNotities .lijst') && d.querySelector('#lijstNotities .tal').textContent === '1' && w.__doen.lijstenStand.dicht.has('ls:notities'));
       d.querySelector('#lijstNotities .kopbalk').click(); await stil(30);
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'weg', soort: 'item', id: 'n6666' }], b)); await stil(30);
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'n1111', veld: 'prio', oud: '', nieuw: 'hoog' }, { actie: 'zet', soort: 'item', id: 'n1111', veld: 'vast', oud: '', nieuw: '1' }, { actie: 'zet', soort: 'item', id: 'n1111', veld: 'link', oud: '', nieuw: 'https://voorbeeld.nl/' + 'x'.repeat(10) }, { actie: 'zet', soort: 'item', id: 'n1111', veld: 'naam', oud: 'Begroting', nieuw: 'Begroting met een hele lange naam die nooit op een regel past' }], b)); await stil(30);
@@ -733,9 +733,9 @@ module.exports = async () => {
     controle('Lijsten: 25 per keer; wat al verder openstond begint opnieuw', tel() === 25 && /nog 135/.test(meer()), tel() + ' ' + meer());
     d.querySelector('[data-blok="lijst:"] .meerb').click(); await stil(40);
     controle('Toon meer: er komen er 25 bij', tel() === 50, String(tel()));
-    w.__doen.KEUZES.perKeer.lees(250); w.__doen.tekenDoen(); await stil(40);
+    w.__doen.KEUZES.perKeer.lees(250); w.__doen.tekenLijsten(); await stil(40);
     controle('ingelezen 250: 160 (alles), geen Toon meer', tel() === 160 && !meer(), String(tel()));
-    w.__doen.KEUZES.perKeer.lees(999); w.__doen.tekenDoen(); await stil(40);
+    w.__doen.KEUZES.perKeer.lees(999); w.__doen.tekenLijsten(); await stil(40);
     controle('onbekende waarde: terug naar 50', tel() === 50, String(tel()));
     w.close();
   }
@@ -745,7 +745,7 @@ module.exports = async () => {
     d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Rooster maken', lijst: 'l1111', notitie: 'Uitnodiging en zaal', link: 'https://example.org' } }], huis)); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(20);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const lijstenRij = d.querySelector('#doenLijst .actierij[data-id="i0001"]');
     (w.__doen.toonScherm('mappen'), w.__doen.mapOpenen(huis), w.__doen.lijstOpenen('l1111')); await stil(50);
     const rij = d.querySelector('#mapScherm .zoekrij[data-id="i0001"]');
@@ -766,8 +766,8 @@ module.exports = async () => {
     const id = (n) => w.__doen.mapLijst().find((c) => c.naam === n).id;
     w.eval("toonScherm('mappen'); tekenMappen()"); await stil(30);
     const rij = (n) => d.querySelector('#mapLijst .maprij[data-id="' + id(n) + '"]');
-    w.__doen.doen.filter = 'nu'; rij('Werk').querySelector('.nm').click(); await stil(50);
-    controle('tik op de naam: die map gekozen, naar Lijsten op Alles (ook als Nu aan stond)', w.__doen.gekozen === id('Werk') && !d.getElementById('scherm-doen').hidden && w.__doen.doen.filter === 'alles', w.__doen.doen.filter);
+    w.__doen.lijstenStand.filter = 'nu'; rij('Werk').querySelector('.nm').click(); await stil(50);
+    controle('tik op de naam: die map gekozen, naar Lijsten op Alles (ook als Nu aan stond)', w.__doen.gekozen === id('Werk') && !d.getElementById('scherm-doen').hidden && w.__doen.lijstenStand.filter === 'alles', w.__doen.lijstenStand.filter);
     w.eval("toonScherm('mappen'); tekenMappen()"); await stil(30);
     rij('Huis').click(); await stil(50);
     controle('tik ergens op de regel (naast de naam): ook kiezen', w.__doen.gekozen === id('Huis'));
@@ -800,7 +800,7 @@ module.exports = async () => {
     const mv = d.getElementById('mapTekst'); mv.value = 'bonnetjes'; mv.dispatchEvent(new w.Event('input')); await stil(30);
     controle('zoeken in het mapscherm vindt de lijst ook op zijn notitie', !!d.querySelector('#mapScherm .maprij[data-id="l1111"]'));
     mv.value = ''; mv.dispatchEvent(new w.Event('input'));
-    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.doen.filter = 'alles', w.__doen.tekenDoen()); await stil(30);
+    d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(30);
     controle('Lijsten: linkteken in de lijstkop', !!d.querySelector('[data-blok="lijst:l1111"] .lijstnaam .heeftlink'));
     w.close();
   }

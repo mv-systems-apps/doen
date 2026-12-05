@@ -73,7 +73,7 @@ module.exports = async () => {
     const wS = await start(odS); await rust(1500); const dS = wS.document;
     const midden = dS.getElementById('midden');
     dS.getElementById('tab-doen').click(); await stil(30);
-    (wS.__doen.doen.filter = 'alles', wS.__doen.tekenDoen());
+    (wS.__doen.lijstenStand.filter = 'alles', wS.__doen.tekenLijsten());
     midden.scrollTop = 150;
     const aid = wS.__doen.acties.find((a) => a.naam === 'Afval').id;
     [...dS.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes('Afval')).querySelector('.nm').click(); await stil(30);

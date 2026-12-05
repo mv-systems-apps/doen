@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (5-12-2026): in gebruik, versie 1352952-0BD, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (5-12-2026): in gebruik, versie 1352952-0BE, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -154,7 +154,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Filters (40 px, icoon en aantal, in hun tint, alleen het gekozen met vlak): **Alles · Nu · Later · Ooit · Herhaal**.
   De aantallen tellen open acties (en notities bij Alles en Ooit). Dubbeltik op het gekozen filter: op datum ↔ A–Z;
   lang indrukken: Per lijst ↔ Eén lijst.
-- Blokken (`doenBlokken`), elk inklapbaar met aantal: **Vastgezet**, **Nieuw** (alleen bij Alles, nieuwste eerst),
+- Blokken (`lijstenBlokken`), elk inklapbaar met aantal: **Vastgezet**, **Nieuw** (alleen bij Alles, nieuwste eerst),
   **Lijst?**, de lijsten (favorieten, dan op naam, Overig laatst en dicht), **Gedaan** (nieuwste eerst, archiefknop
   "Gedaan naar Archief", volgt het filter; staat Archief op Uit, dan eerst de vraag "n acties verwijderen?"). In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
   bovenaan, onbelangrijk onderaan in een blok. Te laat: rode datum. Notities alleen bij Alles en Ooit.
@@ -202,6 +202,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 
 ### 5.6 Uiterlijk
 - Kleuren, maten en letters als thuis (17 px minimum, namen 20 px). Hoeken `--r` 6 px, `--rk` 10 px.
+- Namen in het script: "doen" is de app en `doen.json`; het scherm Lijsten heet `lijsten…` (`tekenLijsten`, `lijstenStand`,
+  `lijstenBlokken`), de filters `FILTER_…`. De schermkenmerken (`tab-doen`, `scherm-doen`, `doenLijst`) zijn gebleven.
 - Kleuren op één plek: het palet staat in `:root` (elke kleur één keer, met een naam; doorzichtige tinten via
   `rgba(var(--…-rgb), a)`); het script spiegelt wat het nodig heeft in `KLEUR` (zelfde namen), en icoontekeningen
   noemen een vaste tweede kleur bij naam (`{wit}`). Verder staat nergens een kleurcode, op de `theme-color` na; een
@@ -241,7 +243,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   Dubbele ids over bestanden: via de ids uit elke kopie (alleen JSON.parse, bewaard zolang de kopie gelijk is). Een
   kopie met dezelfde versie en tekst geeft hetzelfde model (ook na opnieuw lezen of een ronde).
 - Kopie per bestand apart opslaan.
-- De indeling van Lijsten is een pure functie (`doenBlokken`); lijstregels hergebruiken op `recordSleutel`;
+- De indeling van Lijsten is een pure functie (`lijstenBlokken`); lijstregels hergebruiken op `recordSleutel`;
   `content-visibility:auto`; per keer 50 (instelbaar) met "Toon meer (nog n)" (elk blok een eigen teller; een tik tekent opnieuw en zet de focus op de knop van
   dat blok; één hulpfunctie `eersteRijen`); een ingeklapt blok wordt niet opgebouwd.
 - Zoeken op vooraf genormaliseerde naam, één keer per toets.
