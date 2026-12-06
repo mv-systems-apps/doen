@@ -18,7 +18,7 @@
     /* basis */
     --accent:#334E68; --accent2:#486581; --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472;
     --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF; --veldrand:#C7D0DA;
-    --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318; --wit:#FFFFFF;
+    --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318; --rood-tekst:var(--rood); --wit:#FFFFFF;
     /* grijzen en vlakken */
     --grijs-licht:#6B7482; --grijs-icoon:#8D96A6; --grijs-uit:#9AA0AA; --knop-uit:#C9CDD5; --blauwgrijs:#9FB3C8;
     --kop-licht:#D9E2EC; --kop-icoon:#E6ECF2; --druk:#EEF1F5; --vlak:#EEF2F6; --kop-grijs:#EDEFF2;
@@ -45,7 +45,7 @@
     --grijs-uit:#5E6876; --knop-uit:#3A4452; --blauwgrijs:#6F8499; --druk:#2A3440; --vlak:#26303C;
     --kop-grijs:#20272F; --markeer:#34465A; --herhaal:#A5B4D3; --herhaal-vlak:#2A3142; --herhaal-aan:#4B5B80; --waarschuw:#F0A35E;
     --nieuw-vlak:#163A3E; --nieuw:#6FD0DA; --prio-hoog:#F07A7A; --prio-laag:#79A8EE;
-    --filter-nu:#F08A4B; --filter-later:#4FB3CF; --filter-herhaal:#6CC070; --rood:#F04438;
+    --filter-nu:#F08A4B; --filter-later:#4FB3CF; --filter-herhaal:#6CC070; --rood:#D92D20; --rood-tekst:#F04438; /* dieper rood voor vlakken en iconen; tekst lichter (leesbaar, 4,3:1) */
     --oranje-bg:#3A2A14; --oranje:#F3C27A;
     --accent-rgb:155,187,221; --schaduw-rgb:0,0,0; --schaduw-donker-rgb:0,0,0; --schaduw-paars-rgb:0,0,0;
     --op-accent:var(--achter); --venster:var(--oppervlak); --venster-dim:.6; --venster-rand:rgba(var(--wit-rgb),.14);}
@@ -189,7 +189,7 @@
   .rijmenu .ric{width:22px;display:flex;justify-content:center}
   .rijmenu .ric svg{width:20px;height:20px}
   .rijmenu .menulijn{height:1px;background:var(--lijn);margin:4px 0}
-  .rijmenu button.rood{color:var(--rood)}
+  .rijmenu button.rood{color:var(--rood-tekst)}
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
   #tagLijst .atoptie .nm.grijs{color:var(--grijs)}
   #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
@@ -223,7 +223,7 @@
   .innieuw{display:inline-block;margin:-10px -6px -10px -8px;padding:10px;vertical-align:-1px;cursor:pointer}
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
-  .actierij .wanneer.laat{color:var(--rood)} /* te laat warm rood, familie van Nu */
+  .actierij .wanneer.laat{color:var(--rood-tekst)} /* te laat warm rood, familie van Nu */
   .actierij.gedaan .nm{text-decoration:line-through;color:var(--grijs-licht)}
   .actierij.vertrekt{opacity:.55}
   .segment{display:flex;gap:4px}
@@ -291,7 +291,7 @@
   /* grote knoppen 48 px, zo hoog als de zoekvelden. */
   .knop{min-height:48px;border:0;padding:0 16px;font-size:18px;font-weight:600;color:var(--wit);background:linear-gradient(135deg,var(--accent-vlak),var(--accent2-vlak))}
   .knop.tweede{background:var(--oppervlak);color:var(--accent);border:2px solid var(--accent)}
-  .knop.rood{background:var(--oppervlak);color:var(--rood);border:2px solid var(--rood)}
+  .knop.rood{background:var(--oppervlak);color:var(--rood-tekst);border:2px solid var(--rood)}
   .knop:disabled{opacity:.45}
   .knoppen{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
   .knoppen.vol .knop{flex:1 1 100%}
@@ -403,7 +403,7 @@
   /* Vegen: een kopje per groep; de velden iets breder ("Naar Archief" naast het pijltje). */
   .veld.vegenkop{padding-bottom:0}
   #vegenKaart .mveld{width:166px}
-  #scherm-instellingen .blok > .kopbalk > h2.rood{color:var(--rood)}
+  #scherm-instellingen .blok > .kopbalk > h2.rood{color:var(--rood-tekst)}
   #scherm-instellingen .blok > .kopbalk > h2.oranje{color:var(--waarschuw)}
   .pertel.klein{vertical-align:-2px;margin-left:2px}
   .kopbalk{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--tint);border:1px solid var(--lijn);border-bottom:0;text-align:left;font:inherit}
@@ -862,7 +862,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0EF</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0F0</div>
   </section>
 </main>
 

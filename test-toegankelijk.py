@@ -104,13 +104,19 @@ async def main():
         goed = sd == 'rgb(155, 187, 221)|rgb(17, 22, 28)' and sl == 'rgb(51, 78, 104)|rgb(255, 255, 255)'
         print(f"  {'ok  ' if goed else 'FOUT'} kleurstaal Leisteen: donker licht met donker vinkje, licht ongewijzigd" + ('' if goed else ' — ' + sd + ' / ' + sl))
         if not goed: fouten.append('kleurstaal Leisteen')
-        # Prullenbak in donker (6 dec): duidelijk rood #F04438 (icoon en rand); licht #B42318.
+        # Prullenbak in donker (6 dec): dieper rood #D92D20 (icoon en rand), rode tekst #F04438 (leesbaar); licht #B42318.
         PRU = """async (aan) => { sluitKeuze(); donkerZetten({ stand: aan ? 'aan' : 'uit' }); mapBewerken('c0001'); await new Promise((x) => setTimeout(x, 50));
           const p = document.getElementById('mapWeg'), r = [getComputedStyle(p).borderTopColor, getComputedStyle(p.querySelector('svg')).stroke].join('|'); sluitKeuze(); donkerZetten({ stand: 'uit' }); return r; }"""
         pd = await pg.evaluate(PRU, True); pl = await pg.evaluate(PRU, False)
-        goed = pd == 'rgb(240, 68, 56)|rgb(240, 68, 56)' and pl == 'rgb(180, 35, 24)|rgb(180, 35, 24)'
-        print(f"  {'ok  ' if goed else 'FOUT'} prullenbak: donker #F04438, licht #B42318" + ('' if goed else ' — ' + pd + ' / ' + pl))
+        goed = pd == 'rgb(217, 45, 32)|rgb(217, 45, 32)' and pl == 'rgb(180, 35, 24)|rgb(180, 35, 24)'
+        print(f"  {'ok  ' if goed else 'FOUT'} prullenbak: donker #D92D20, licht #B42318" + ('' if goed else ' — ' + pd + ' / ' + pl))
         if not goed: fouten.append('prullenbak rood')
+        RT = """(aan) => { donkerZetten({ stand: aan ? 'aan' : 'uit' }); const b = document.createElement('button'); b.className = 'knop rood'; b.textContent = 'x'; document.body.appendChild(b);
+          const r = getComputedStyle(b).color + '|' + getComputedStyle(b).borderTopColor; b.remove(); donkerZetten({ stand: 'uit' }); return r; }"""
+        rd = await pg.evaluate(RT, True)
+        goed = rd == 'rgb(240, 68, 56)|rgb(217, 45, 32)'
+        print(f"  {'ok  ' if goed else 'FOUT'} rode knop in donker: tekst #F04438 (leesbaar), rand #D92D20" + ('' if goed else ' — ' + rd))
+        if not goed: fouten.append('rode tekst')
         # Linkteken (6 dec): overal even ver na de naam (10 px tot de tekening, 8 tot het svg, zoals Thuis), midden op de regel en even hoog; in Mappen stond het te dicht op de naam.
         LINK = """async () => { const w = () => new Promise((x) => setTimeout(x, 80)); sluitKeuze(); donkerZetten({ stand: 'uit' });
           const meet = (waar) => [...document.querySelectorAll(waar + ' .heeftlink')].filter((l) => l.offsetParent).map((l) => {

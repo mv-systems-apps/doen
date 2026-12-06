@@ -339,7 +339,7 @@ M = [
  ('dubbeltik: wisselt niet', "filterTik = { k: '', t: 0 }; sorteringWisselen(); return; }", "filterTik = { k: '', t: 0 }; return; }"),
  ('dubbeltik: geen tijdslimiet', 'filterTik.k === k && t - filterTik.t < DUBBELTIK_MS', 'filterTik.k === k'),
  ('lang indrukken: indeling ook als die niet te kiezen is', "function indelingWisselen() { if (indelingKiesbaar()) sorteerKiezen", "function indelingWisselen() { if (true) sorteerKiezen"),
- ('te laat: oude tekstkleur', '.actierij .wanneer.laat{color:var(--rood)}', '.actierij .wanneer.laat{color:var(--waarschuw)}'),
+ ('te laat: oude tekstkleur', '.actierij .wanneer.laat{color:var(--rood-tekst)}', '.actierij .wanneer.laat{color:var(--waarschuw)}'),
  ('te laat: icoon in de kleur van Nu', "const kl = groep === 'laat' ? LAAT_KLEUR : FILTER_KLEUR[band];", 'const kl = FILTER_KLEUR[band];'),
  ('vegen: notitie blijft altijd open', "klaar: r.klaar || '', open: !r.klaar, datum: '', herhaal: '', rec: r };", "klaar: r.klaar || '', open: true, datum: '', herhaal: '', rec: r };"),
     ('vegen: Gedaan naar rechts heropent', "gedaan: { r: 'archief', l: 'lezen', h: 'lijst' },", "gedaan: { r: 'terug', l: 'lezen', h: 'lijst' },"),
