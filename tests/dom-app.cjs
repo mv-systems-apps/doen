@@ -46,7 +46,7 @@ module.exports = async () => {
     wG.eval('logboekOpenen()'); await stil(50);
     const kop = dG.querySelector('#backupScherm .kopbalk');
     { const waar = [...dG.querySelectorAll('#scherm-instellingen .pertel')].map((x) => (x.closest('.kopbalk') ? 'kop:' + x.closest('.kopbalk').querySelector('h2').textContent : 'regel:' + x.closest('.label').textContent.trim())).join();
-      controle('per telefoon: telefoontje bij Lijsten, Weergave (3 dec), Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Lijsten,kop:Weergave,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op dit apparaat'), waar); }
+      controle('per telefoon: telefoontje bij Lijsten, Weergave (3 dec), Vegen (6 dec), Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Lijsten,kop:Weergave,kop:Vegen,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op dit apparaat'), waar); }
     controle('logboek: kop "Regels" met alleen het getal', kop.querySelector('h3').textContent === 'Regels' && kop.querySelector('.tal').textContent === '25', kop.textContent);
     wG.close();
   }

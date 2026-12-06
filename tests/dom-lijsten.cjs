@@ -952,7 +952,7 @@ module.exports = async () => {
     controle('Welke lijst?: geen icoon achter Overig', merk(uk('Overig')) === '-');
     { const o = uk('Overig'); if (o.getAttribute('aria-expanded') === 'false') { o.click(); await stil(30); } }
     const ko = (n) => [...d.querySelectorAll('#keuze .optie')].find((x) => x.textContent.indexOf(n) === 0);
-    controle('Welke lijst?: ster achter Tuin, ↓ achter Zolder; de pijl van Overig draait', merk(ko('Tuin')) === 'ster' && merk(ko('Zolder')) === 'pijl' && /, Overig/.test(ko('Zolder').textContent) && /rotate\(90deg\)/.test(uk('Overig').querySelector(':scope > svg').style.transform));
+    controle('Welke lijst?: geen ster achter Tuin onder Favorieten (6 dec), ↓ achter Zolder; de pijl van Overig draait', merk(ko('Tuin')) === '-' && merk(ko('Zolder')) === 'pijl' && /, Overig/.test(ko('Zolder').textContent) && /rotate\(90deg\)/.test(uk('Overig').querySelector(':scope > svg').style.transform));
     d.getElementById('tab-mappen').click(); await stil(30);
     const hr = d.querySelector('#mapLijst .maprij.huidig .nm');
     controle('review: Huidig (favoriet): de ster achter de naam; ook voor de schermlezer', merk(hr) === 'ster' && /, favoriet( \(gekozen\))?$/.test(hr.getAttribute('aria-label')), hr && hr.getAttribute('aria-label'));
