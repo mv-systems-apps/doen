@@ -659,7 +659,9 @@ module.exports = async () => {
     controle('Lijsten, Enter: het bovenste resultaat in het bewerkscherm, niets toegevoegd', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === boven && w.__doen.acties.length === 3 && w.__doen.wachtrij.length === 0, boven + ' ' + d.getElementById('actieNaam').value);
     w.__doen.actieDicht(); await stil(20);
     vak.value = 'xyz'; vak.dispatchEvent(new w.Event('input')); await stil(20); enter(vak); await stil(40);
-    controle('niets gevonden: Enter doet niets (geen nieuwe actie)', d.getElementById('actieScherm').hidden && w.__doen.acties.length === 3 && w.__doen.wachtrij.length === 0);
+    controle('niets gevonden: Enter voegt toe, alsof je op de plus tikt (6 dec)', d.getElementById('actieScherm').hidden && w.__doen.acties.length === 4 && w.__doen.acties.some((a) => a.naam === 'xyz'), w.__doen.acties.map((a) => a.naam).join());
+    vak.value = '#nergens'; vak.dispatchEvent(new w.Event('input')); await stil(20); enter(vak); await stil(40);
+    controle('niets gevonden met een zoekteken (#): niets toegevoegd', w.__doen.acties.length === 4, w.__doen.acties.length);
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); enter(vak); await stil(40);
     controle('leeg: Enter doet niets', d.getElementById('actieScherm').hidden);
     const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };

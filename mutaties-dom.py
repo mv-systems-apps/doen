@@ -653,6 +653,7 @@ M = [
     ('vegen: niets toch vegen', "|| (dx > 0 && !v.acties.rechts) || (dx < 0 && !v.acties.links)) { v.uit = true; return; }", "|| (dx > 0 && !v.acties.rechts)) { v.uit = true; return; }"),
     ('vegen: rechtermuis volgt de instelling', "lezen: doe.lezen, lijstKies: lijst ? doe.lijst : null };", "lezen: doe[g.l], lijstKies: lijst ? doe.lijst : null };"),
     ('vegen: terug zonder icoon', "terug: 'terug', lezen: 'not',", "terug: 'r', lezen: 'not',"),
+    ('enter: niets gevonden doet niets', "  if (!r) { if (vak === $('doenTekst')) $('doenPlus').click(); return; }", "  if (!r) return;"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
