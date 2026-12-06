@@ -260,6 +260,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 
 ### 5.6 Uiterlijk
 - Kleuren, maten en letters als thuis (17 px minimum, namen 20 px). Hoeken `--r` 6 px, `--rk` 10 px.
+- Tekens achter een naam (linkteken, Nieuw, ster of ↓) staan steeds 10 px van de naam en van elkaar, midden op de regel,
+  zoals Thuis; ook na een afgekapte naam (precies tot het beletselteken). In een regel via `--nmgap`.
 - Namen in het script: "doen" is de app en `doen.json`; het scherm Lijsten heet `lijsten…` (`tekenLijsten`, `lijstenStand`,
   `lijstenBlokken`), de filters `FILTER_…`. De schermkenmerken (`tab-doen`, `scherm-doen`, `doenLijst`) zijn gebleven.
 - Kleuren op één plek: het palet staat in `:root` (elke kleur één keer, met een naam; doorzichtige tinten via
