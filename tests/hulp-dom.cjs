@@ -139,6 +139,8 @@ function onedrive(begintekst) {
         /* In een submap die er niet is (of od.putGeenMap: zoveel keer alsof): 404. */
         if (naam.indexOf('/') !== -1 && (!od.mappen.has(naam.slice(0, naam.lastIndexOf('/'))) || od.putGeenMap > 0)) { if (od.putGeenMap > 0) od.putGeenMap--; return antwoord(404, {}); }
         if (od.bestanden[naam] && /conflictBehavior=fail/.test(g)) return antwoord(409, {});
+        /* od.weigerPut(naam): ook schrijven op naam mislukt (serverfout). */
+        if (od.weigerPut && od.weigerPut(naam)) return antwoord(500, {});
         zet(naam, String(init.body));
         const nieuw = item(naam);
         /* od.verdwijntNaMaken: zoveel keer is een net aangemaakt bestand meteen weer weg (elders verwijderd). */

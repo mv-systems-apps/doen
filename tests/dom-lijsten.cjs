@@ -118,6 +118,9 @@ module.exports = async () => {
     await typ('@s');
     controle('ook ergens in de naam: @s vindt Huis', opties() === 'Huis', opties());
     await typ('@');
+    [...tl.querySelectorAll('.atoptie')].find((b) => b.textContent === 'Map?').click(); await stil(40);
+    controle('Map? gekozen (6 dec): "@Map? ", toetsenbord blijft open om door te typen', vak.value === '@Map? ' && d.activeElement === vak, vak.value);
+    await typ('@');
     [...tl.querySelectorAll('.atoptie')].find((b) => b.textContent === 'Huis').click(); await stil(40);
     controle('map gekozen: "@Huis ", de lijsten met Lijst? bovenaan; alles van Huis per lijst, zonder gedane', vak.value === '@Huis ' && opties() === 'Lijst?,Klussen,Tuin' && blokken() === 'Huis · Lijst?:Los ding | Huis · Klussen:Kraan | Huis · Tuin:Gras maaien' && d.getElementById('doenFilters').hidden, opties() + ' / ' + blokken());
     [...tl.querySelectorAll('.atoptie')].find((b) => b.textContent === 'Tuin').click(); await stil(40);

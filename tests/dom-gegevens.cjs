@@ -549,7 +549,28 @@ module.exports = async () => {
     const voorBots = od.bestanden['doen.json'].tekst;
     od.botsBijVolgendePut = (t) => t.replace('Brood', 'Brood en kaas');
     ok = await terug(B, false); await stil(50);
-    controle('intussen gewijzigd (If-Match): niets teruggezet, melding', ok === false && /net gewijzigd/.test(melding()) && !/^actie;Kaas$/m.test(R(od.bestanden['doen.json'].tekst)) && od.bestanden['doen.json'].tekst !== voorBots, melding());
+    controle('intussen gewijzigd (If-Match): niets teruggezet, de wijziging van de ander blijft, melding', ok === false && /net gewijzigd/.test(melding()) && !/^actie;Kaas$/m.test(R(od.bestanden['doen.json'].tekst)) && /Brood en kaas/.test(R(od.bestanden['doen.json'].tekst)), melding());
+    await rust(1500);
+    /* Na de onafhankelijke review (6 dec): ook de overige weigeringen. */
+    ok = await terug('{"versie": "kapot', true);
+    controle('een backup die niet te lezen is: geweigerd', ok === false && /niet te lezen/.test(melding()), melding());
+    ok = await w.eval("(() => { sync.bezig = true; const p = terugzetten(" + JSON.stringify(B) + ", true); sync.bezig = false; return p; })()");
+    controle('tijdens een synchronisatie: even geduld, niets gedaan', ok === false && /Even geduld/.test(melding()), melding());
+    w.eval('terugzetten.vorige.clear()');
+    const rustig = async () => { for (let i = 0; i < 40 && w.eval('sync.bezig'); i++) await slaap(100); };
+    await rust(1500); await rustig();
+    let voorNu = od.bestanden['doen.json'].tekst;
+    od.weigerPut = (n) => n === 'doen_voor_terugzetten.json';
+    ok = await terug(B, true); await stil(50);
+    controle('de stand van ervoor kan niet worden bewaard: niets teruggezet (niet geschreven)', ok === false && /kon niet worden bewaard/.test(melding()) && od.bestanden['doen.json'].tekst === voorNu, [ok, melding()]);
+    od.weigerPut = (n) => n === 'doen.json';
+    await rustig(); voorNu = od.bestanden['doen.json'].tekst;
+    ok = await terug(B, false); await stil(50);
+    controle('schrijven mislukt (serverfout): niet gelukt, met de code', ok === false && /^.*Terugzetten niet gelukt \(/.test(melding()) && od.bestanden['doen.json'].tekst === voorNu, melding());
+    od.weigerPut = null;
+    await rustig(); od.netwerkFout = 1;
+    ok = await terug(B, false); await stil(50);
+    controle('een fout onderweg: niet gelukt, en de app synchroniseert daarna weer (niet bezig)', ok === false && /niet gelukt|Geen toegang|verbinding/i.test(melding()) && !w.eval('sync.bezig'), melding());
     w.close();
   }
 };
