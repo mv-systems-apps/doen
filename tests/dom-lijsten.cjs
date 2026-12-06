@@ -1421,4 +1421,19 @@ module.exports = async () => {
     controle('"@Huis Tuin" zonder zoekterm: Tuin (en niet Tuin achter, de hele naam)', blokken() === 'Huis · Tuin:Gras maaien+Hek verven', blokken());
     w.close();
   }
+  /* 5zCW. Een herhalende actie die al eens is afgevinkt (klaar staat erop) is open: punaise, ! en ↓ in de kop van het
+     bewerkscherm (6 dec; die ontbraken, de toets keek naar klaar in plaats van gedaan). */
+  if (deel('5zCW bewerkscherm van een afgevinkte herhalende actie: punaise, ! en pijl (6 dec)')) {
+    const od = onedrive('actie;Afas bijwerken;datum=2026-12-07;herhaal=week;klaar=2026-12-01T10:00\nactie;Brood;klaar=2026-12-01T10:00\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const id = (n) => w.eval('[...centraalModel.items.values()].find((r) => r.naam === ' + JSON.stringify(n) + ').id');
+    w.__doen.actieOpenen(id('Afas bijwerken')); await stil(40);
+    const n1 = d.querySelectorAll('#actieScherm .wdkop .merkknop').length;
+    d.getElementById('actieLees').click(); await stil(40); const n2 = d.querySelectorAll('#keuze .kop .merkknop').length; w.__doen.sluitKeuze(); await stil(30);
+    controle('herhalend en al eens afgevinkt: punaise, ! en ↓ in het bewerkscherm (en het leesvenster erover toont de rest)', n1 === 3 && n1 + n2 >= 3, [n1, n2]);
+    d.getElementById('actieDicht').click(); await stil(30);
+    w.__doen.actieOpenen(id('Brood')); await stil(40);
+    controle('gedaan (niet herhalend): geen punaise, ! en ↓', d.querySelectorAll('#actieScherm .wdkop .merkknop').length === 0);
+    w.close();
+  }
 };

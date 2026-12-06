@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-dOsuYx54hiIIvoOKHXnWJnoACBFsSSEFVtl2Uk/x8CU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-UB0LJqrs22vFED++nSRjVbZTdAyFmRRKcLuJsTeObm0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -625,7 +625,8 @@
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
   #keuze .paneel{background:var(--venster);box-shadow:inset 0 1px 0 var(--venster-rand);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* zo breed als de inhoud (640 min 2 × 14) */
-  #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px;touch-action:none;-webkit-user-select:none;user-select:none} /* knoppen bovenaan, ook bij een titel van meer regels */
+  #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px;touch-action:none;-webkit-user-select:none;user-select:none;position:relative;z-index:1;box-shadow:0 1px 0 var(--lijn)}
+  #keuze .kop:has(+ .leesnaam){box-shadow:none} /* leesvenster: de lijn onder de naam (kop en naam samen zijn de kop), zoals Thuis */ /* knoppen bovenaan, ook bij een titel van meer regels */
   #keuze .kop .ster + .opzij,#keuze .kop .opzij + .kruis{margin-left:-4px} /* map en lijst bewerken: 4 px tussen ster, ↓ en kruisje, zoals elders */
   #keuze .kop h3{line-height:22px;padding:11px 0} /* de eerste regel midden naast de knoppen (44 px) */
   #keuze .kop h3 .paneelic{display:flex;align-items:center;height:22px} /* een icoon als titel (map, lijst) */
@@ -634,9 +635,8 @@
   #keuze .leesplek svg{flex-shrink:0}
   #keuze .leesplek span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   /* 12 px van de knoppen tot de naam, 6 px van de naam tot de regel eronder: naam en datum één blok, zoals in de lijst. */
-  #keuze .leesnaam{margin:0;padding:5px 16px 0;font-size:20px;line-height:1.3;color:var(--tekst);overflow-wrap:anywhere}
-  #keuze .leesnaam + .notitievol{padding-top:4px}
-  #keuze .leesnaam.gescrold{box-shadow:0 1px 0 var(--lijn)}
+  #keuze .leesnaam{margin:0;padding:5px 16px 6px;position:relative;z-index:1;box-shadow:0 1px 0 var(--lijn);font-size:20px;line-height:1.3;color:var(--tekst);overflow-wrap:anywhere}
+  #keuze .leesnaam + .notitievol{padding-top:6px}
   #actieOmzetten svg{width:24px;height:24px} /* alle iconen in de kop 24 px */ /* 56 px met het kruisje, zo hoog als de rijen */
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje. */
   /* Vensters met velden: 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
@@ -865,7 +865,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0FA</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0FB</div>
   </section>
 </main>
 
@@ -6292,8 +6292,6 @@ function notitiePaneel(a, inhoud) {
      scrollen een lijn onder de naam, zodat de tekst niet ongemerkt onder de titel doorloopt. */
   const kopOnder = document.querySelector('header').getBoundingClientRect().bottom;
   k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)';
-  const naamEl = k.querySelector('.leesnaam');
-  inhoud.addEventListener('scroll', () => { const gescrold = inhoud.scrollTop > 0; if (naamEl.classList.contains('gescrold') !== gescrold) naamEl.classList.toggle('gescrold', gescrold); }, { passive: true });
   k.querySelector('.kruis').addEventListener('click', sluitKeuze);
   /* De klik die na het loslaten nog op het scherm valt, sluit het paneel niet meteen weer. */
   const geopend = Date.now();
@@ -8846,8 +8844,8 @@ function actieOpenen(id, b) {
   { const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'icoonknop'; lk.id = 'actieLees'; lk.setAttribute('aria-label', 'Lezen'); lk.innerHTML = OOG(24);
     $('actieOmzetten').after(lk);
     /* Punaise, belangrijk en onbelangrijk in de kop, op de plek van de notitieknoppen (die alleen in het notitieveld).
-       Bij een open actie of notitie; wat niet past staat in het leesvenster. */
-    const r0 = itemVan(bewerkStand.oud); if (r0 && !r0.klaar) actieMerkKnoppen(document.querySelector('#actieScherm .wdkop'), id, 'icoonknop', bewerkStand.b);
+       Bij een open actie of notitie (een herhalende die al eens gedaan is, is open); wat niet past staat in het leesvenster. */
+    const r0 = itemVan(bewerkStand.oud); if (r0 && !isGedaan(r0)) actieMerkKnoppen(document.querySelector('#actieScherm .wdkop'), id, 'icoonknop', bewerkStand.b);
     const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand();
     lk.addEventListener('click', actieVoorbeeld); }
   $('actieLijst').addEventListener('click', lijstKiezen);
@@ -8879,7 +8877,7 @@ function actieVoorbeeld() {
      die knoppen, anders stond een knop nergens. Zonder toetsenbord de rekensom (de kop wisselt met de notitie). */
   const kopM = [...document.querySelectorAll('#actieScherm .wdkop .merkknop')];
   const over = metToetsen && kopM.length ? kopM.filter((m) => m.hidden).map((m) => (/merk-(\w+)/.exec(m.className) || [])[1]) : true;
-  if (r && !r.klaar) actieMerkKnoppen(k.querySelector('.kop'), id, 'icoonknop klein', bewerkStand.b, over, notitie ? null : { aan: () => bewerkStand.nieuwAan, wissel: actieNieuwWissel });
+  if (r && !isGedaan(r)) actieMerkKnoppen(k.querySelector('.kop'), id, 'icoonknop klein', bewerkStand.b, over, notitie ? null : { aan: () => bewerkStand.nieuwAan, wissel: actieNieuwWissel });
 }
 function actieNieuwWissel() {
   if (!bewerkStand.id) return;

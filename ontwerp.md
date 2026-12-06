@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0FA, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0FB, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -257,6 +257,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   `rgba(var(--…-rgb), a)`); het script spiegelt wat het nodig heeft in `KLEUR` (zelfde namen), en icoontekeningen
   noemen een vaste tweede kleur bij naam (`{wit}`). Verder staat nergens een kleurcode, op de `theme-color` na; een
   kerntest bewaakt dat, ook dat `KLEUR` en `:root` gelijk zijn.
+- Onder de kop van elk venster van onderen staat altijd een lijn (`--lijn`), zoals Thuis; in het leesvenster onder de
+  naam (kop en naam samen zijn de kop).
 - Vegen aan een venster kan aan het greepje en aan de hele kop (niet op een knop of veld), zoals Thuis; omhoog in een
   venster dat niet groter kan, veert het een kwart mee (hooguit 16 px) en terug.
 - Vensters van onderen (leesvenster, keuzelijsten, Archief-venster, Lijst/Map bewerken, vragen) hebben bovenaan een

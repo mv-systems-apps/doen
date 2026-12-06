@@ -447,7 +447,7 @@ async def main():
           const x = document.querySelector('#keuze .kruis').getBoundingClientRect(), h = document.querySelector('#keuze .leesnaam'), g = document.createRange(); g.selectNodeContents(h); const hr = g.getBoundingClientRect();
           const e = [...h.nextElementSibling.querySelectorAll('*')].find((q) => q.children.length === 0 && q.textContent.trim()), g2 = document.createRange(); g2.selectNodeContents(e); const dr = g2.getBoundingClientRect();
           const uit = Math.round(hr.top - x.bottom) + '/' + Math.round(dr.top - hr.bottom); window.__doen.sluitKeuze(); gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return uit; }''')
-        check('leesvenster: 12 px knoppen tot naam, 6 px naam tot datum', r == '12/6', r)
+        check('leesvenster: 12 px knoppen tot naam, 14 px naam tot datum (met de lijn ertussen, 6 dec)', r == '12/14', r)
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = window.__doen.modellen.get('cv001'); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'alles'; window.__doen.tekenLijsten(); await new Promise((x) => setTimeout(x, 50));
@@ -687,7 +687,7 @@ async def main():
           const rij = [...document.querySelectorAll('#archiefScherm .logrij')].find((x) => x.querySelector('.nm').textContent === 'Archiefnotitie');
           const n = rij && rij.querySelector('.notitie'); const h = n ? Math.round(n.getBoundingClientRect().height) : -1; window.__doen.logSluiten && window.__doen.logSluiten(); window.__doen.toonScherm('doen'); return h; }''')
         check('Archief: een lange notitie op één regel (2 dec)', 18 <= r <= 28, r)
-        # Leesvenster bij een lange notitie (2 dec): tot 8 px onder de titelbalk; bij scrollen een lijn onder de naam.
+        # Leesvenster bij een lange notitie (2 dec): tot 8 px onder de titelbalk; de lijn onder de naam staat er altijd (6 dec, zoals Thuis).
         r = await pg.evaluate('''async () => { const t = Array.from({ length: 60 }, (_, i) => 'regel ' + i + ' met wat tekst erbij').join('\\n');
           window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'lv901', velden: { naam: 'Lange notitie', notitie: t } }]); window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten();
           window.__doen.actieLezen(window.__doen.zoekItem('lv901')); await new Promise((x) => setTimeout(x, 80));
@@ -695,8 +695,8 @@ async def main():
           const boven = Math.round(p.getBoundingClientRect().top - h.getBoundingClientRect().bottom), voor = getComputedStyle(n).boxShadow;
           v.scrollTop = 200; v.dispatchEvent(new Event('scroll')); await new Promise((x) => setTimeout(x, 30));
           const na = getComputedStyle(n).boxShadow; v.scrollTop = 0; v.dispatchEvent(new Event('scroll')); await new Promise((x) => setTimeout(x, 30));
-          const terug = getComputedStyle(n).boxShadow; window.__doen.sluitKeuze(); return [boven, voor === 'none', na !== 'none', terug === 'none'].join(); }''')
-        check('leesvenster, lange notitie: tot 8 px onder de titelbalk; lijn onder de naam alleen tijdens scrollen (2 dec)', r == '8,true,true,true', r)
+          const terug = getComputedStyle(n).boxShadow; window.__doen.sluitKeuze(); return [boven, voor !== 'none', na !== 'none', terug !== 'none'].join(); }''')
+        check('leesvenster, lange notitie: tot 8 px onder de titelbalk; lijn onder de naam, ook zonder scrollen (6 dec)', r == '8,true,true,true', r)
         # Review 3 dec: focus die de app zelf zet na aanraken (terug naar de mapknop na een paneel) tekent geen rand; met Tab wel.
         await pg.evaluate("() => { window.__doen.toonScherm('mappen'); tekenMappen(); }"); await stil(pg, 100)
         await pg.touchscreen.tap(200, 300); await stil(pg, 50)
@@ -976,6 +976,15 @@ async def main():
         td = await pg.evaluate("() => { const p = document.querySelector('#keuze .paneel'); return p ? p.style.transform : 'weg'; }")
         await pg.mouse.up(); await pg.wait_for_timeout(400)
         check('kop: omlaag vegen aan de kop sluit, net als aan het greepje', await pg.evaluate("() => !document.getElementById('keuze')"), td)
+        # Altijd een lijn onder de kop (6 dec, zoals Thuis): in een keuzelijst onder de kop, in het leesvenster onder de naam;
+        # ook zonder te scrollen.
+        ln = await pg.evaluate("""async () => { const w = () => new Promise((r) => setTimeout(r, 300)), lijn = getComputedStyle(document.documentElement).getPropertyValue('--lijn').trim();
+          const kleur = (c) => { const e = document.createElement('i'); e.style.color = c; document.body.appendChild(e); const x = getComputedStyle(e).color; e.remove(); return x; };
+          const heeft = (el) => { const b = getComputedStyle(el).boxShadow; return b.includes(kleur(lijn)) && /0px 1px 0px/.test(b); };
+          document.getElementById('perKeer').click(); await w(); const a = heeft(document.querySelector('#keuze .kop')); sluitKeuze(); await w();
+          actieLezen(zoekItem('ac1')); await w(); const lk = document.querySelector('#keuze .kop'), ln = document.querySelector('#keuze .leesnaam');
+          const b = !heeft(lk) && heeft(ln) && document.querySelector('#keuze .lsinhoud, #keuze .paneel > :last-child').scrollTop === 0; sluitKeuze(); await w(); return [a, b]; }""")
+        check('kop: altijd een lijn eronder (keuzelijst onder de kop, leesvenster onder de naam), ook zonder scrollen', ln == [True, True], ln)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
