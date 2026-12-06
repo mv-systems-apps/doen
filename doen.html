@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-p8Gp/iYXN7BdOouo9nBYPQd5h3cHgGA09VDHiZJzH0M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-VBCgZwoXIU3eHTiRvUL69D9DEqmjSFdI9SrQTYWSSTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -862,7 +862,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0EE</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0EF</div>
   </section>
 </main>
 
@@ -5454,11 +5454,11 @@ function keuzeOptie(o, kies) {
   return b;
 }
 /* Zonder wissel: een vaste kop (zelfde uiterlijk, geen pijl, niet in te klappen). */
-function keuzeUitklapper(titel, open, wissel, tal, knop) {
+function keuzeUitklapper(titel, open, wissel, tal, knop, merk) {
   /* Met een knop erin (alles klappen): een div met de knop en het pijltje als eigen knop (geen knop in een knop). */
   if (knop && wissel) {
     const kb = document.createElement('div'); kb.className = 'uitklapper klapbaar';
-    kb.innerHTML = '<span></span><span class="tal"></span>'; kb.firstChild.textContent = titel; kb.querySelector('.tal').textContent = tal || '';
+    kb.innerHTML = '<span></span><span class="tal"></span>'; kb.firstChild.textContent = titel; kb.querySelector('.tal').textContent = tal || ''; if (merk) blokMerk(kb.firstChild, merk);
     const p = document.createElement('button'); p.type = 'button'; p.className = 'uitklappijl'; p.setAttribute('aria-expanded', String(open));
     p.setAttribute('aria-label', titel + ' ' + (open ? 'dichtklappen' : 'openklappen')); p.innerHTML = PIJL_RECHTS; p.firstChild.style.transform = 'rotate(' + (open ? 90 : 0) + 'deg)';
     kb.append(knop, p); kb.addEventListener('click', (e) => { if (!knop.contains(e.target)) wissel(); });
@@ -5468,6 +5468,7 @@ function keuzeUitklapper(titel, open, wissel, tal, knop) {
   kb.className = 'uitklapper' + (wissel ? '' : ' vast');
   kb.innerHTML = '<span></span><span class="tal"></span>' + (wissel ? PIJL_RECHTS : '');
   kb.querySelector('span').textContent = titel;
+  if (merk) blokMerk(kb.querySelector('span'), merk); // ster of pijltje achter de kop
   kb.querySelector('.tal').textContent = tal || '';
   if (wissel) {
     kb.type = 'button';
@@ -5518,7 +5519,7 @@ function keuzeLijst(opt) {
       if (!s.opties.length && s.titel) return; // een leeg deel (geen favorieten) laat je weg
       /* opt.allesKlappen: in de bovenste inklapkop alles in- of uitklappen (zoals op Lijsten). */
       const knop = opt.allesKlappen && i === boven ? allesKnop() : null;
-      if (s.titel) opties.appendChild(keuzeUitklapper(s.titel, open[i], s.vast ? null : () => { open[i] = !open[i]; teken(); }, s.tal, knop));
+      if (s.titel) opties.appendChild(keuzeUitklapper(s.titel, open[i], s.vast ? null : () => { open[i] = !open[i]; teken(); }, s.tal, knop, s.merk));
       if (open[i]) for (const o of s.opties) opties.appendChild(keuzeOptie(o, opt.kies));
     });
     if (!opties.children.length) opties.appendChild(keuzeLeeg('Geen keuzes'));
@@ -6588,7 +6589,7 @@ function mapRij(c, o) {
   if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink()); // het linkteken achter de naam (tik: het leesvenster)
   /* De ster of ↓ achter de naam; geen ster onder de kop Favorieten (de kop zegt het al), wel bij Huidig. */
   const merk = merkVan(c);
-  if (merk && !(o.geenSter && merk === 'fav')) blokMerk(r.querySelector('.nm'), merk);
+  if (merk && merk !== o.geenMerk) blokMerk(r.querySelector('.nm'), merk); // niet het teken dat de kop al heeft
   if (!o.greep) {
     r.querySelector('.nm').setAttribute('aria-label', c.naam + (merk === 'fav' ? ', favoriet' : merk === 'laag' ? ', Overig' : '') + (o.huidig ? ' (gekozen)' : ''));
     r.querySelector('.naar').setAttribute('aria-label', c.naam + ' openen');
@@ -6612,6 +6613,8 @@ function mapBlok(doel, titel, aantal, lijst, o) {
     kop = knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(aantal), open, knop, klik: () => { mapStand.dicht[sleutel] = !mapStand.dicht[sleutel]; tekenMappen(); } })
       : klapKop(titel, String(aantal), open, () => { mapStand.dicht[sleutel] = !mapStand.dicht[sleutel]; tekenMappen(); });
   } else { kop = vasteKop({ titel, niveau: 'h2', naamKlasse: '' }); if (o.huidig) huidigArchiefKnop(kop); }
+  /* Favorieten: een ster achter de kop, Overig: het pijltje (de regels eronder dan zonder). */
+  if (o.geenMerk && kop.querySelector('.kopnaam')) blokMerk(kop.querySelector('.kopnaam'), o.geenMerk);
   blok.appendChild(kop);
   if (open) {
     const k = document.createElement('div'); k.className = 'kaart';
@@ -6663,12 +6666,12 @@ function tekenMappen() {
     knop.setAttribute('aria-label', 'Volgorde');
     knop.innerHTML = GREEP;
     knop.addEventListener('click', () => { mapStand.volgorde = !mapStand.volgorde; mapStand.dicht.fav = false; tekenMappen(); });
-    mapBlok(doel, 'Favorieten', fav.length, fav, { sleutel: 'fav', knop, greep: mapStand.volgorde, geenSter: true });
+    mapBlok(doel, 'Favorieten', fav.length, fav, { sleutel: 'fav', knop, greep: mapStand.volgorde, geenMerk: 'fav' });
   }
   /* Favorieten, Mappen, Overig (↓, standaard dicht). */
   const over = rest.filter((c) => !favNr(c) && !opzij(c)), overig = rest.filter(opzij);
   if (over.length) mapBlok(doel, 'Mappen', over.length, over, { sleutel: 'rest' });
-  if (overig.length) mapBlok(doel, 'Overig', overig.length, overig, { sleutel: 'overig' });
+  if (overig.length) mapBlok(doel, 'Overig', overig.length, overig, { sleutel: 'overig', geenMerk: 'laag' });
   if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Geen mappen'; doel.appendChild(p); }
 }
 $('mapLijst').addEventListener('click', (e) => {
@@ -7692,6 +7695,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
     let kop;
     if (!o.sleutel) kop = vasteKop({ titel, tal: lijsten.length });
     else kop = o.knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(lijsten.length), open, knop: o.knop, klik }) : klapKop(titel, String(lijsten.length), open, klik);
+    if (o.geenMerk && kop.querySelector('.kopnaam')) blokMerk(kop.querySelector('.kopnaam'), o.geenMerk); // ster of pijltje achter de kop
     sec.appendChild(kop);
     if (open) {
       const k = document.createElement('div'); k.className = 'kaart';
@@ -7704,7 +7708,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
           (grepen ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '<span class="lijsttal"></span><span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
         r.querySelector('.nm').textContent = l.naam;
         if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink()); // zoals bij een map
-        if (merkVan(l) && !(o.geenSter && merkVan(l) === 'fav')) blokMerk(r.querySelector('.nm'), merkVan(l)); // geen ster onder de kop Favorieten
+        if (merkVan(l) && merkVan(l) !== o.geenMerk) blokMerk(r.querySelector('.nm'), merkVan(l)); // niet het teken dat de kop al heeft
         if (!grepen) {
           r.type = 'button';
           r.querySelector('.lijsttal').textContent = String(n);
@@ -7736,11 +7740,11 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
       knop.setAttribute('aria-pressed', String(volgorde)); knop.setAttribute('aria-label', 'Volgorde van de favorieten'); knop.innerHTML = GREEP;
       knop.addEventListener('click', () => { lijstenStand.dicht.delete('m:fav'); wissel(); });
     }
-    blok('Favorieten', fav, { sleutel: 'm:fav', knop, greep: volgorde && fav.length > 1, id: 'lijstFav', geenSter: true });
+    blok('Favorieten', fav, { sleutel: 'm:fav', knop, greep: volgorde && fav.length > 1, id: 'lijstFav', geenMerk: 'fav' });
   }
   /* Favorieten, Lijsten, Overig (↓, standaard dicht). */
   if (over.length || (!fav.length && !overig.length)) blok('Lijsten', over, { sleutel: 'm:rest', id: 'lijstRest' });
-  if (overig.length) blok('Overig', overig, { sleutel: 'm:overig', id: 'lijstOverig' });
+  if (overig.length) blok('Overig', overig, { sleutel: 'm:overig', id: 'lijstOverig', geenMerk: 'laag' });
   return true;
 }
 function lijstBewerken(id, b) {
@@ -8660,9 +8664,9 @@ function mapVeldKiezen() {
   const optie = (c) => ({ id: c.id, naam: c.naam, actief: bewerkStand.map === c.id, icoon: MAP_IC(kleurVan(c)), merk: merkVan(c) });
   const fav = favorieten(), rest = mappenGewoon(), overig = mappenOpzij();
   const secties = [{ opties: [{ id: '', naam: 'Map?', grijs: true, actief: !bewerkStand.map, icoon: MAP_GEEN() }] }];
-  if (fav.length) secties.push({ titel: 'Favorieten', vast: true, opties: fav.map(optie) });
+  if (fav.length) secties.push({ titel: 'Favorieten', vast: true, merk: 'fav', opties: fav.map((c) => Object.assign(optie(c), { merk: '' })) });
   if (rest.length) secties.push({ titel: 'Mappen', vast: true, opties: rest.map(optie) });
-  if (overig.length) secties.push({ titel: 'Overig', opties: overig.map(optie), tal: String(overig.length), ingeklapt: !overig.some((c) => c.id === bewerkStand.map) });
+  if (overig.length) secties.push({ titel: 'Overig', merk: 'laag', opties: overig.map((c) => Object.assign(optie(c), { merk: '' })), tal: String(overig.length), ingeklapt: !overig.some((c) => c.id === bewerkStand.map) });
   keuzeLijst({ titel: 'Welke map?', secties, kies: (id) => mapVeldZetten(id) });
 }
 async function mapVeldZetten(id) {
@@ -8720,9 +8724,9 @@ function lijstPaneel(m, kleur, huidig, kies, nieuw, extra) {
   const fav = lijstFavorieten(m), over = lijstGewoon(m).concat(extra ? [extra] : []), overig = lijstOpzij(m);
   keuzeLijst({ titel: 'Welke lijst?', kies, allesKlappen: true,
     secties: [{ opties: [{ id: '', naam: 'Lijst?', grijs: true, actief: !huidig, icoon: '<span class="lijstic">' + lijstIcoon(kleur, true) + '</span>' }] },
-      { titel: 'Favorieten', opties: fav.map((l) => Object.assign(opt(l), { merk: '' })), tal: String(fav.length) }, // geen ster onder Favorieten
+      { titel: 'Favorieten', merk: 'fav', opties: fav.map((l) => Object.assign(opt(l), { merk: '' })), tal: String(fav.length) }, // de ster achter de kop, niet achter de namen
       { titel: 'Lijsten', opties: over.map(opt), tal: String(over.length), ingeklapt: !!fav.length && !over.some((l) => l.id === huidig) }]
-      .concat(overig.length ? [{ titel: 'Overig', opties: overig.map(opt), tal: String(overig.length), ingeklapt: !overig.some((l) => l.id === huidig) }] : []) });
+      .concat(overig.length ? [{ titel: 'Overig', merk: 'laag', opties: overig.map((l) => Object.assign(opt(l), { merk: '' })), tal: String(overig.length), ingeklapt: !overig.some((l) => l.id === huidig) }] : []) });
   const k = $('keuze');
   const z = document.createElement('div'); z.className = 'zoek';
   /* dezelfde zoekbalk als onderaan de tabbladen: links het vergrootglas (tijdens typen de pijl terug), 48 px. */

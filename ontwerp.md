@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0EE, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0EF, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -194,8 +194,10 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   Belangrijk/Niet belangrijk, Onbelangrijk/Niet onbelangrijk; ook in Gedaan en Archief (zonder die drie); op een map of
   lijst alleen Lezen.
 - Lijst kiezen voor een nieuw item: tik op het lijsticoon in de kop (5 s aftellen; in de invoerbalk blijft de keus).
-- Venster Welke lijst?: Lijst?, Favorieten (zonder ster achter de namen), Lijsten, Overig; in de bovenste inklapkop alles
-  in- of uitklappen (niet onthouden).
+- Venster Welke lijst?: Lijst?, Favorieten, Lijsten, Overig; in de bovenste inklapkop alles in- of uitklappen (niet
+  onthouden).
+- Overal waar de koppen Favorieten en Overig staan (Mappen, mapscherm, Welke lijst?, Welke map?): de ster achter
+  Favorieten en ↓ achter Overig; de regels eronder dan zonder dat teken (een lijst of map staat er juist omdat hij het heeft).
 - Invoer "Actie of notitie": typen zoekt in de map; + en Enter maken een actie (in Nieuw, of meteen het bewerkscherm:
   Instellingen › Nieuw item). Zoekmenu: `/` (alle mappen, per map met "In Archief n"), Belangrijk, Onbelangrijk,
   `@` (map en lijst), `#` (tag). Enter opent het bovenste resultaat; is er geen resultaat, dan voegt Enter toe zoals +.

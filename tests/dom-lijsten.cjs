@@ -931,13 +931,13 @@ module.exports = async () => {
     const kopVan = (doel, t) => [...d.querySelectorAll(doel + ' .kopbalk')].find((k) => k.textContent.indexOf(t) === 0);
     w.eval('mapStand.dicht.overig = false; tekenMappen()'); await stil(30);
     const mr = (n) => [...d.querySelectorAll('#mapLijst .maprij .nm')].find((x) => x.textContent.indexOf(n) === 0);
-    controle('Mappen: geen icoon achter de blokkoppen; geen ster onder de kop Favorieten (Werk, 4 dec), ↓ achter Oud, niets bij een gewone map', merk(kopVan('#mapLijst', 'Favorieten')) === '-' && merk(kopVan('#mapLijst', 'Overig')) === '-' && merk(mr('Werk')) === '-' && merk(mr('Oud')) === 'pijl', [merk(kopVan('#mapLijst', 'Favorieten')), merk(kopVan('#mapLijst', 'Overig')), merk(kopVan('#mapLijst', 'Mappen'))].join());
+    controle('Mappen (6 dec): de ster achter de kop Favorieten, ↓ achter de kop Overig; de regels eronder zonder (Werk, Oud)', merk(kopVan('#mapLijst', 'Favorieten')) === 'ster' && merk(kopVan('#mapLijst', 'Overig')) === 'pijl' && merk(kopVan('#mapLijst', 'Mappen')) === '-' && merk(mr('Werk')) === '-' && merk(mr('Oud')) === '-', [merk(kopVan('#mapLijst', 'Favorieten')), merk(kopVan('#mapLijst', 'Overig')), merk(kopVan('#mapLijst', 'Mappen'))].join());
     w.__doen.mapOpenen(huis); await stil(40);
     const h2 = d.querySelector('#mapScherm .wdkop h2');
     controle('geopende map (favoriet): de ster achter de naam, met "favoriet" voor de schermlezer; geen knop', merk(h2) === 'ster' && /, favoriet$/.test(h2.textContent) && !h2.querySelector('button'), h2.textContent);
     { const o = kopVan('#mapScherm', 'Overig'); if (o && !d.querySelector('#mapScherm .maprij[data-id="l2222"]')) { o.click(); await stil(30); } }
     const lr = (n) => [...d.querySelectorAll('#mapScherm .maprij')].find((x) => x.querySelector('.nm').textContent.indexOf(n) === 0);
-    controle('mapscherm: geen ster bij Tuin onder de kop Favorieten (4 dec; de schermlezer hoort nog favoriet), ↓ achter Zolder, niets bij Gewoon of de blokkoppen', merk(kopVan('#mapScherm', 'Favorieten')) === '-' && merk(kopVan('#mapScherm', 'Overig')) === '-' && merk(lr('Tuin')) === '-' && merk(lr('Zolder')) === 'pijl' && merk(lr('Gewoon')) === '-' && /, favoriet, openen$/.test(lr('Tuin').querySelector(':scope > .vh').textContent) && !lr('Tuin').hasAttribute('aria-label'));
+    controle('mapscherm (6 dec): de ster achter de kop Favorieten, ↓ achter de kop Overig; geen teken bij Tuin, Zolder (de schermlezer hoort nog favoriet) of Gewoon', merk(kopVan('#mapScherm', 'Favorieten')) === 'ster' && merk(kopVan('#mapScherm', 'Overig')) === 'pijl' && merk(lr('Tuin')) === '-' && merk(lr('Zolder')) === '-' && merk(lr('Gewoon')) === '-' && /, favoriet, openen$/.test(lr('Tuin').querySelector(':scope > .vh').textContent) && !lr('Tuin').hasAttribute('aria-label'));
     w.__doen.lijstOpenen('l1111'); await stil(40);
     controle('geopende lijst (favoriet): de ster achter de naam', merk(d.querySelector('#mapScherm .wdkop h2 .nm')) === 'ster');
     w.__doen.lijstSluiten(); await stil(30); w.__doen.lijstOpenen('l3333'); await stil(40);
@@ -949,10 +949,14 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(30);
     w.__doen.actieOpenen('y0001'); await stil(30); d.getElementById('actieLijst').click(); await stil(30);
     const uk = (t) => [...d.querySelectorAll('#keuze .uitklapper')].find((x) => x.textContent.indexOf(t) === 0);
-    controle('Welke lijst?: geen icoon achter Overig', merk(uk('Overig')) === '-');
+    controle('Welke lijst? (6 dec): ↓ achter de kop Overig, de ster achter Favorieten', merk(uk('Overig')) === 'pijl' && merk(uk('Favorieten')) === 'ster');
     { const o = uk('Overig'); if (o.getAttribute('aria-expanded') === 'false') { o.click(); await stil(30); } }
     const ko = (n) => [...d.querySelectorAll('#keuze .optie')].find((x) => x.textContent.indexOf(n) === 0);
-    controle('Welke lijst?: geen ster achter Tuin onder Favorieten (6 dec), ↓ achter Zolder; de pijl van Overig draait', merk(ko('Tuin')) === '-' && merk(ko('Zolder')) === 'pijl' && /, Overig/.test(ko('Zolder').textContent) && /rotate\(90deg\)/.test(uk('Overig').querySelector(':scope > svg').style.transform));
+    controle('Welke lijst?: geen ster achter Tuin onder Favorieten, geen ↓ achter Zolder onder Overig (6 dec); de pijl van Overig draait', merk(ko('Tuin')) === '-' && merk(ko('Zolder')) === '-' && /rotate\(90deg\)/.test(uk('Overig').querySelector(':scope > svg').style.transform));
+    w.__doen.sluitKeuze(); await stil(20); w.eval('mapVeldKiezen()'); await stil(30);
+    { const o2 = uk('Overig'); if (o2 && o2.getAttribute('aria-expanded') === 'false') { o2.click(); await stil(30); } }
+    controle('Welke map? (6 dec): ster achter Favorieten, ↓ achter Overig; Werk en Oud zonder teken', merk(uk('Favorieten')) === 'ster' && merk(uk('Overig')) === 'pijl' && merk(ko('Werk')) === '-' && merk(ko('Oud')) === '-', [merk(uk('Favorieten')), merk(uk('Overig')), merk(ko('Werk')), merk(ko('Oud'))].join());
+    w.__doen.sluitKeuze(); await stil(20);
     d.getElementById('tab-mappen').click(); await stil(30);
     const hr = d.querySelector('#mapLijst .maprij.huidig .nm');
     controle('review: Huidig (favoriet): de ster achter de naam; ook voor de schermlezer', merk(hr) === 'ster' && /, favoriet( \(gekozen\))?$/.test(hr.getAttribute('aria-label')), hr && hr.getAttribute('aria-label'));
@@ -1382,7 +1386,7 @@ module.exports = async () => {
     controle('het pijltje en een tik op de kop klappen alleen Favorieten', k3 === 'Favorieten:true,Lijsten:false,Overig:false' && koppen() === 'Favorieten:false,Lijsten:false,Overig:false', [k3, koppen()]);
     const zolder = [...d.querySelectorAll('#keuze .uitklapper')].find((k) => /Overig/.test(k.textContent)); zolder.click(); await stil(30);
     const z = [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.includes('Zolder'));
-    controle('Overig houdt zijn pijltje (↓) achter de naam', !!z && !!z.querySelector('.blokmerk'));
+    controle('Overig: het pijltje (↓) achter de kop, niet achter Zolder (6 dec)', !!z && !z.querySelector('.blokmerk') && !!zolder.querySelector('.blokmerk'));
     w.close();
   }
 };
