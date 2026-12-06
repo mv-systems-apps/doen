@@ -108,7 +108,7 @@ module.exports = async () => {
     d.getElementById('doenLinks').click(); await stil(20);
     controle('menu: / ! ↓ @ # (3 dec: alle mappen bovenaan; @ = Map en lijst)', [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join() === '/,hoog,laag,@,#' && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
     tl.querySelector('[data-menu="@"]').click(); await stil(40);
-    controle('@: de mappen en Map? boven de balk; + uit', vak.value === '@' && opties() === 'Huis,Werk,Werk BV,Map?' && d.getElementById('doenPlus').classList.contains('uit'), opties());
+    controle('@: Map? bovenaan (6 dec), dan de mappen, boven de balk; + uit', vak.value === '@' && opties() === 'Map?,Huis,Werk,Werk BV' && d.getElementById('doenPlus').classList.contains('uit'), opties());
     await typ('@we');
     controle('typen filtert de mappen', opties() === 'Werk,Werk BV', opties());
     await typ('@');

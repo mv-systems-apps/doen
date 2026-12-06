@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0FE, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0FF, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -202,6 +202,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   onthouden).
 - Overal waar de koppen Favorieten en Overig staan (Mappen, mapscherm, Welke lijst?, Welke map?): de ster achter
   Favorieten en ↓ achter Overig; de regels eronder dan zonder dat teken (een lijst of map staat er juist omdat hij het heeft).
+- Bij @ boven de balk: Map? bovenaan, dan de mappen; na een map Lijst? bovenaan, dan de lijsten.
 - Invoer "Actie of notitie": typen zoekt in de map; + en Enter maken een actie (in Nieuw, of meteen het bewerkscherm:
   Instellingen › Nieuw item). Zoekmenu: `/` (alle mappen, per map met "In Archief n"), Belangrijk, Onbelangrijk,
   `@` (map en lijst; na een complete lijstnaam of `?` een zoekterm in die lijst, en tekst waarmee geen lijst begint

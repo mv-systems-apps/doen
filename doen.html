@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-03U7JybCSAi1rsEqhr1rMCi4tRn+4qyq4iDHKRj21FQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-unTK2U0oZEMISNG4YQHtTM2tK8aaWzqjaxdjYAj2aqE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -875,7 +875,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0FE</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0FF</div>
   </section>
 </main>
 
@@ -7958,7 +7958,7 @@ function tekenAtZoeken(doel, d) {
   if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, 'allezoek', () => { alleZoek.max += perKeer; tekenLijsten(); }));
   if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
 }
-/* Boven de balk bij @: eerst de mappen (met Map?), na een map de lijsten (met Lijst?); typen filtert, een tik vult aan. */
+/* Boven de balk bij @: eerst de mappen (Map? bovenaan), na een map de lijsten (met Lijst?); typen filtert, een tik vult aan. */
 function atKeuze() {
   const vak = $('doenTekst');
   if (document.activeElement !== vak || !/^\s*@/.test(vak.value) || zoekMenuOpen) return;
@@ -7967,8 +7967,9 @@ function atKeuze() {
   /* Zolang er na de mapnaam nog geen spatie staat, kies je nog een map ("@Werk" kan ook "@Werk BV" worden). */
   if (!d.heel || (!/\s$/.test(vak.value) && !d.lijst)) {
     const w = d.heel ? zoekVorm(d.mapNaam) : d.mapDeel;
-    opties = mapLijst().filter((c) => zoekVorm(c.naam).indexOf(w) === 0).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' '])
-      .concat(zoekVorm('Map?').indexOf(w) === 0 ? [[MAP_GEEN(), 'Map?', true, '@Map? ']] : []);
+    /* Map? bovenaan, zoals Lijst? bij de lijsten (6 dec). */
+    opties = (zoekVorm('Map?').indexOf(w) === 0 ? [[MAP_GEEN(), 'Map?', true, '@Map? ']] : [])
+      .concat(mapLijst().filter((c) => zoekVorm(c.naam).indexOf(w) === 0).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' ']));
   } else if (d.b) {
     const m = modelVan(d.b), kleur = kleurVan(centraalModel.mappen.get(d.b));
     const exact = m && d.lijst && !zonderLijstTeken(d.lijst) && Array.from(m.lijsten.values()).some((l) => zoekVorm(l.naam) === d.lijst);
