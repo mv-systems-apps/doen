@@ -562,10 +562,10 @@ module.exports = async () => {
     w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).l.doe()"); await stil(30);
     controle('vegen naar links: het leesvenster (niet Welke lijst?)', !!d.getElementById('keuze') && !/Welke lijst\?/.test(d.getElementById('keuze').textContent));
     w.__doen.sluitKeuze(); await stil(20);
-    /* Rechtermuisknop (laptop): sinds 6 dec wat vegen doet (standaard Afvinken, Leesvenster), dan pin, ! en pijl. */
+    /* Rechtermuisknop (laptop): sinds 6 dec wat vegen en vasthouden doen (standaard Afvinken, Leesvenster, Welke lijst?), dan pin, ! en pijl. */
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
     const rm = () => d.querySelector('.rijmenu');
-    controle('rechtermuisknop: een menu met wat vegen doet en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Afvinken,Leesvenster,Vastzetten,Belangrijk,Onbelangrijk' && d.activeElement === rm().querySelector('button'));
+    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Afvinken,Leesvenster,Welke lijst?,Vastzetten,Belangrijk,Onbelangrijk' && d.activeElement === rm().querySelector('button'));
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('Escape: menu dicht', !rm());
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
