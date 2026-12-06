@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Q71KOMev/9Upp3ExY7fp9rs9TPyqY53lOTEYDb9InSs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-0zjZrjcBp3MxyooUJJM4FBHmACZ5ZRFhgW63mms5dtA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -837,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0DA</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0DB</div>
   </section>
 </main>
 
@@ -3035,6 +3035,11 @@ async function toegang() {
   }
 }
 
+/* Foutcodes van OneDrive in gewone woorden, met het nummer erachter (zoals Thuis); onbekend: "code 418". */
+const FOUTCODE = { 401: 'Geen toegang', 403: 'Geen toegang', 423: 'Het bestand is even in gebruik', 429: 'OneDrive vraagt om even te wachten',
+  500: 'OneDrive is even niet bereikbaar', 502: 'OneDrive is even niet bereikbaar', 503: 'OneDrive vraagt om even te wachten',
+  504: 'OneDrive is even niet bereikbaar', 507: 'OneDrive is vol' };
+function codeTekst(code) { return Object.prototype.hasOwnProperty.call(FOUTCODE, code) ? FOUTCODE[code] + ' (' + code + ')' : 'code ' + code; }
 async function graph(pad, init, tweede) {
   const opt = Object.assign({}, init || {});
   opt.headers = Object.assign({ Authorization: 'Bearer ' + await toegang() }, opt.headers || {});
@@ -3957,7 +3962,7 @@ const ONEDRIVE = {
   /* De naam van de app-map (zoals Microsoft hem maakte). */
   async appMapNaam() {
     const res = await graph(this.pad.appMap() + '?$select=name');
-    if (!res.ok) throw new Error('code ' + res.status);
+    if (!res.ok) throw new Error(codeTekst(res.status));
     return (await res.json()).name || '';
   },
   /* Het bestand: { item, tekst | bytes, opnieuw } of { weg } of { geenToegang }.
@@ -3975,7 +3980,7 @@ const ONEDRIVE = {
       if (!m.ok) return { geenToegang: true };
       if (res.status === 404) return { weg: true };
     }
-    if (!res.ok) throw new Error('lezen: code ' + res.status);
+    if (!res.ok) throw new Error('lezen: ' + codeTekst(res.status));
     const j = await res.json();
     const item = this.item(j);
     if (!item.eTag) throw new Error('lezen: geen eTag');
@@ -3983,7 +3988,7 @@ const ONEDRIVE = {
     /* Hetzelfde onleesbare (of nieuwere) bestand als de vorige ronde: niet opnieuw downloaden. "Nu synchroniseren" haalt het wel opnieuw. */
     if (onl && onl.eTag === item.eTag && onl.inhoud) return typeof onl.inhoud === 'string' ? { item, tekst: onl.inhoud, bytes: null } : { item, bytes: onl.inhoud, opnieuw };
     const inhoud = await metGrens(j['@microsoft.graph.downloadUrl'], { cache: 'no-store' }, +j.size || 0);
-    if (!inhoud.ok) throw new Error('downloaden: code ' + inhoud.status);
+    if (!inhoud.ok) throw new Error('downloaden: ' + codeTekst(inhoud.status));
     return { item, bytes: new Uint8Array(await inhoud.arrayBuffer()), opnieuw };
   },
   /* Schrijven met If-Match: { item }, { botsing } (intussen gewijzigd) of { fout: code }. */
@@ -4019,7 +4024,7 @@ const ONEDRIVE = {
     for (let pagina = 0; adres && pagina < 20; pagina++) {
       const res = await graph(adres);
       if (sub && res.status === 404 && !pagina) return [];
-      if (!res.ok) throw new Error('code ' + res.status);
+      if (!res.ok) throw new Error(codeTekst(res.status));
       const j = await res.json();
       for (const i of j.value || []) uit.push({ id: i.id, naam: i.name, grootte: i.size || 0, map: !!i.folder });
       /* Alleen een vervolg bij Microsoft (het token gaat nergens anders heen); een ander adres: de lijst is niet compleet. */
@@ -4038,14 +4043,14 @@ const ONEDRIVE = {
   },
   async inhoud(appMap, id) {
     const res = await graph(this.pad.item(appMap, id));
-    if (!res.ok) throw new Error('code ' + res.status);
+    if (!res.ok) throw new Error(codeTekst(res.status));
     const inhoud = await metGrens((await res.json())['@microsoft.graph.downloadUrl'], { cache: 'no-store' });
-    if (!inhoud.ok) throw new Error('downloaden: code ' + inhoud.status);
+    if (!inhoud.ok) throw new Error('downloaden: ' + codeTekst(inhoud.status));
     return new Uint8Array(await inhoud.arrayBuffer());
   },
   async inhoudOpNaam(appMap, naam) {
     const res = await graph(this.pad.opNaam(appMap, naam));
-    if (!res.ok) throw new Error('code ' + res.status);
+    if (!res.ok) throw new Error(codeTekst(res.status));
     return this.inhoud(appMap, (await res.json()).id);
   },
   async weg(appMap, id) { await graph(this.pad.item(appMap, id), { method: 'DELETE' }); }
@@ -4092,7 +4097,7 @@ async function dagbackup(appMap, tekst, b) {
   /* De submap is er (nog) niet: één keer maken (409 = een ander apparaat was eerder) en opnieuw. */
   if (res.fout === 404 && await OPSLAG.mapMaken(appMap, BACKUP_MAP)) res = await OPSLAG.maken(appMap, pad, inhoud);
   /* bestond: een ander apparaat maakte de backup van vandaag al. Anders mislukt: in het logboek, en een uur wachten. */
-  if (res.fout) { backupWacht.set(b, { mislukt: Date.now(), dag: vandaag, tekst: inhoud }); logboek(['Dagbackup van ' + bestandsnaam(b) + ' niet gelukt (code ' + res.fout + ').']); return; }
+  if (res.fout) { backupWacht.set(b, { mislukt: Date.now(), dag: vandaag, tekst: inhoud }); logboek(['Dagbackup van ' + bestandsnaam(b) + ' niet gelukt (' + codeTekst(res.fout) + ').']); return; }
   backupWacht.delete(b);
   await backupDagZetten(b, kort);
   try {
@@ -4154,7 +4159,7 @@ async function bestandMaken(appMap, b) {
   /* Een nieuwe doen.json (na Leeg beginnen, of hij was weg): de mappen die dit apparaat kent, blijven in de lijst; hun bestanden staan nog in OneDrive. */
   else for (const [id, r] of mappenVangnet()) start.mappen.set(id, r);
   const res = await OPSLAG.maken(appMap, bestandsnaam(b), schrijfBestand(start));
-  if (res.fout) throw new Error('aanmaken ' + bestandsnaam(b) + ': code ' + res.fout);
+  if (res.fout) throw new Error('aanmaken ' + bestandsnaam(b) + ': ' + codeTekst(res.fout));
   return true;
 }
 
@@ -4167,7 +4172,7 @@ async function bestandTerugVanTelefoon(appMap, b) {
   try {
     const res = await OPSLAG.maken(appMap, bestandsnaam(b), k.tekst);
     /* bestond: intussen staat er weer een bestand (bv. een ander apparaat); gewoon verder synchroniseren. */
-    if (res.fout) { fout('Terugzetten niet gelukt (code ' + res.fout + ').'); return; }
+    if (res.fout) { fout('Terugzetten niet gelukt (' + codeTekst(res.fout) + ').'); return; }
     zetKopie(b, res.item ? Object.assign({}, k, { eTag: res.item.eTag, fileId: res.item.id }) : Object.assign({}, k, { fileId: '' }));
     await bewaarKopie(b);
     meldingWeg(mid(M.weg, b));
@@ -4610,7 +4615,7 @@ async function rondeSchrijven(appMap, b, naam, opgehaald, remoteTekst, ronde, ve
   if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst))) throw new Error('de stand van vóór het terugzetten van ' + naam + ' kon niet worden bewaard');
   const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
   if (res.botsing) return { botsing: true };
-  if (res.fout) throw new Error('schrijven ' + naam + ': code ' + res.fout);
+  if (res.fout) throw new Error('schrijven ' + naam + ': ' + codeTekst(res.fout));
   zetKopie(b, nieuweKopie(ronde.tekst, res.item));
   /* Dagbackup ná het schrijven, met de tekst van ervoor (zoals Thuis): tussen lezen en schrijven zit dan geen upload,
      dus minder kans dat een ander apparaat ertussen komt. Bij een verdachte klok geen dagbackup (die ruimt op met de
@@ -9742,7 +9747,7 @@ async function terugzetten(tekst, voorBewaren, b) {
     }
     const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, tekst);
     if (res.botsing) return fout('Het bestand is net gewijzigd. Probeer het opnieuw.');
-    if (res.fout) return fout('Terugzetten niet gelukt (code ' + res.fout + ').');
+    if (res.fout) return fout('Terugzetten niet gelukt (' + codeTekst(res.fout) + ').');
     zetKopie(b, nieuweKopie(tekst, res.item));
     terugzetten.vorige.set(b, { tijd: Date.now(), eigen: eigenTeller });
     meldingWeg(mid(M.bestand, b));

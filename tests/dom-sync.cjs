@@ -949,7 +949,7 @@ module.exports = async () => {
       for (let i = 0; i < 25; i++) od.zet('backups/los' + i + '.txt', 'x');
       const telang = (od.pagina = 1, await fout()); od.pagina = 0;
       controle('vervolg naar een ander adres, een mislukte vervolgpagina en meer dan 20 pagina\'s: de hele lijst mislukt (geen halve lijst)',
-        /onverwacht vervolg/.test(elders) && /code 500/.test(kapot) && /te lang/.test(telang) && !od.verzoeken.some((x) => /elders\.test/.test(x)), [elders, kapot, telang]);
+        /onverwacht vervolg/.test(elders) && /niet bereikbaar \(500\)/.test(kapot) && /te lang/.test(telang) && !od.verzoeken.some((x) => /elders\.test/.test(x)), [elders, kapot, telang]);
       w.close();
     }
   }
@@ -1003,6 +1003,19 @@ module.exports = async () => {
     const b = Object.keys(od.bestanden).find((n) => /^backups\/doen_backup_\d{8}\.json$/.test(n));
     controle('na een uur opnieuw, met de tekst van de eerste poging (de stand van vóór het eerste schrijven)', !!b && od.bestanden[b].tekst === eerst, b + ' ' + (b && od.bestanden[b].tekst === eerst));
     w.close();
+  }
+  /* 5zCI. Foutcodes in gewone woorden (6 dec, zoals Thuis): "OneDrive is vol (507)" in plaats van "code 507". */
+  if (deel('5zCI foutcodes in gewone woorden (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500);
+    const echt = od.fetch; let code = 507;
+    od.fetch = async (u, i) => (i && i.method === 'PUT' && /items\/id-doen\.json/.test(u) && code ? { ok: false, status: code, json: async () => ({}), headers: { get: () => null } } : echt(u, i));
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kfc01', velden: { naam: 'Brood' } }]); await rust(2500);
+    const f1 = String(w.__doen.sync.fout);
+    code = 418; w.__doen.planSync(0, true); await rust(2500);
+    const f2 = String(w.__doen.sync.fout);
+    controle('507: "OneDrive is vol (507)"; een onbekende code blijft "code 418"', /OneDrive is vol \(507\)/.test(f1) && !/code 507/.test(f1) && /code 418/.test(f2), [f1, f2]);
+    code = 0; w.close();
   }
 
 };
