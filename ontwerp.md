@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0FC, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0FD, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -181,6 +181,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   **Lijst?**, de lijsten (favorieten, dan op naam, Overig laatst en dicht), **Gedaan** (nieuwste eerst, archiefknop
   "Gedaan naar Archief", volgt het filter; staat Archief op Uit, dan eerst de vraag "n acties verwijderen?"). In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
   bovenaan, onbelangrijk onderaan in een blok. Te laat: rode datum. Notities alleen bij Alles en Ooit.
+  Instelling Lijsten › Ster en ↓ achter de lijstnaam (per apparaat, standaard aan): in de kop van een lijstblok een ster
+  (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
   Kop van Vastgezet: alleen de punaise (het woord voor de schermlezer); in dat blok geen punaise in de regel, elders wel.
 - Sorteermenu (titelbalk): Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat).
 - Knop links in de zoekbalk: vergrootglas (menu: !, ↓, @, /, #); na ! of ↓ dat icoon, achtergrond altijd lichtgrijs.

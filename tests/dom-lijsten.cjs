@@ -503,7 +503,7 @@ module.exports = async () => {
     w.__doen.handelen([{ actie: 'zet', soort: 'map', id: huis, veld: 'kleur', oud: '', nieuw: 'kobalt' }]); await stil(30);
     const kop = (id) => d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk');
     const vak = d.getElementById('doenTekst'), lv = () => kop('');
-    const volg = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"] .lnm')].map((x) => x.textContent).join();
+    const volg = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"] .lnm')].map((x) => x.childNodes[0].textContent).join(); // zonder ster of ↓ (6 dec)
     controle('geen actieve lijst meer (ook een oude keuze niet): geen balkje, invoer "Actie of notitie" (1 dec)', vak.placeholder === 'Actie of notitie' && !d.querySelector('.lijstkop.aan') && !d.querySelector('.lijstkop.keus') && !d.querySelector('.lijstkop [aria-pressed="true"]'));
     (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
     const tint = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => b.dataset.filter === k || (b.getAttribute('aria-label') || '').startsWith(w.eval('FILTER_LANG')[k]));
@@ -1434,6 +1434,22 @@ module.exports = async () => {
     d.getElementById('actieDicht').click(); await stil(30);
     w.__doen.actieOpenen(id('Brood')); await stil(40);
     controle('gedaan (niet herhalend): geen punaise, ! en ↓', d.querySelectorAll('#actieScherm .wdkop .merkknop').length === 0);
+    w.close();
+  }
+  /* 5zCY. Lijsten (6 dec): ster of ↓ achter de lijstnaam in de blokkop (Instellingen › Lijsten, standaard aan, per apparaat);
+     uit = zoals eerder. Geen extra koppen, de volgorde blijft. */
+  if (deel('5zCY ster en pijl achter de lijstnaam in Lijsten (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin', fav: '1' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'lijst', id: 'l3333', velden: { naam: 'Afval', prio: 'laag' } }], w.__doen.gekozen)); await rust(1500);
+    d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
+    const merk = (id) => { const k = d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk .lnm .blokmerk'); return !k ? '-' : k.querySelector('.vh') ? k.querySelector('.vh').textContent : '?'; };
+    const volg = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"] .lnm')].map((x) => x.childNodes[0].textContent).join();
+    const st = [merk('l1111'), merk('l2222'), merk('l3333')].join('|'), v1 = volg();
+    controle('standaard aan: ster achter Tuin, niets achter Klussen, ↓ achter Afval; volgorde favoriet, op naam, ↓ laatst', st === ', favoriet|-|, Overig' && v1 === 'Tuin,Klussen,Afval' && d.getElementById('swLijstMerk').getAttribute('aria-checked') === 'true', [st, v1]);
+    d.getElementById('swLijstMerk').click(); await stil(30); w.__doen.tekenLijsten(); await stil(30);
+    controle('uit: geen ster en geen ↓, zelfde volgorde; per apparaat bewaard', !d.querySelector('#doenLijst [data-blok^="lijst:"] .blokmerk') && volg() === v1 && (await w.__doen.kvGet('lijstMerk')) === '0' && d.getElementById('swLijstMerk').getAttribute('aria-checked') === 'false', [volg(), await w.__doen.kvGet('lijstMerk')]);
     w.close();
   }
 };
