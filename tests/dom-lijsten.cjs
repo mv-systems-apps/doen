@@ -121,7 +121,7 @@ module.exports = async () => {
     [...tl.querySelectorAll('.atoptie')].find((b) => b.textContent === 'Huis').click(); await stil(40);
     controle('map gekozen: "@Huis ", de lijsten met Lijst? bovenaan; alles van Huis per lijst, zonder gedane', vak.value === '@Huis ' && opties() === 'Lijst?,Klussen,Tuin' && blokken() === 'Huis · Lijst?:Los ding | Huis · Klussen:Kraan | Huis · Tuin:Gras maaien' && d.getElementById('doenFilters').hidden, opties() + ' / ' + blokken());
     [...tl.querySelectorAll('.atoptie')].find((b) => b.textContent === 'Tuin').click(); await stil(40);
-    controle('lijst gekozen: "@Huis Tuin", toetsenbord dicht, alleen Tuin; de gekozen map blijft Werk', vak.value === '@Huis Tuin' && d.activeElement !== vak && tl.hidden && blokken() === 'Huis · Tuin:Gras maaien' && w.__doen.gekozen === werk, blokken());
+    controle('lijst gekozen (6 dec): "@Huis Tuin " met een spatie, toetsenbord blijft open om door te typen, alleen Tuin; de gekozen map blijft Werk', vak.value === '@Huis Tuin ' && d.activeElement === vak && tl.hidden && blokken() === 'Huis · Tuin:Gras maaien' && w.__doen.gekozen === werk, blokken());
     await typ('@Huis ?'); vak.blur(); await stil(20);
     controle('"@Huis ?": alleen Lijst?', blokken() === 'Huis · Lijst?:Los ding', blokken());
     await typ('@Huis k');
