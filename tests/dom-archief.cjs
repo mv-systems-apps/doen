@@ -9,7 +9,10 @@ module.exports = async () => {
     const wA = await start(odA);
     await rust(2500);
     wA.document.getElementById('tab-doen').click(); await stil(30);
-    controle('Archief is het derde tabblad (4 dec); de regel Archief onderaan Lijsten blijft ook', wA.document.querySelectorAll('nav button')[2].id === 'tab-archief' && wA.document.getElementById('tab-archief').getAttribute('aria-label') === 'Archief' && [...wA.document.querySelectorAll('#doenLijst .archiefregel')].some((k) => /^Archief/.test(k.textContent.trim())));
+    controle('Archief is het derde tabblad (4 dec); de regel Archief onderaan Lijsten alleen zonder andere weg (6 dec): met de tabbalk niet', wA.document.querySelectorAll('nav button')[2].id === 'tab-archief' && wA.document.getElementById('tab-archief').getAttribute('aria-label') === 'Archief' && !wA.document.querySelector('#doenLijst .archiefregel'));
+    { const regel = () => !!wA.document.querySelector('#doenLijst .archiefregel'), sw = (id) => { wA.document.getElementById('tab-instellingen').click(); wA.document.getElementById(id).click(); wA.document.getElementById('tab-doen').click(); };
+      sw('swTabbalk'); await stil(30); const zonderTab = regel(); sw('swTitelArchief'); await stil(30); const metDoosje = regel(); sw('swTitelArchief'); sw('swTabbalk'); await stil(30);
+      controle('tabbalk uit en geen doosje in de titelbalk: de regel staat er; met het doosje niet', zonderTab && !metDoosje && !regel(), [zonderTab, metDoosje]); }
     wA.document.getElementById('tab-instellingen').click(); await stil(30);
     controle('Instellingen: Archief bijhouden (1 dec) en Gedaan naar Archief na', wA.document.getElementById('archiefLabel').textContent === 'Archief bijhouden' && wA.document.getElementById('gedaanLabel').textContent === 'Gedaan naar Archief na');
   }
@@ -84,8 +87,9 @@ module.exports = async () => {
     controle('historie: archiefknop zet gedaan (ook herhalend) in Archief, met datum, herhaal en notitie; acties weg', (tH.match(/^archief;(Afval|Bellen);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/gm) || []).length === 2
       && /^archief;Afval;.*herhaal=week/m.test(tH) && /^archief;Bellen;.*notitie=Na tienen/m.test(tH) && !/^actie;Bellen/m.test(tH) && !dH2.getElementById('gedaan')
       && [...dH2.querySelectorAll('.melding')].some((m) => /2 acties naar Archief/.test(m.textContent)), tH);
+    dH2.defaultView.eval('tabbalk = false; tekenLijsten()'); await stil(30); // de regel staat er alleen zonder tabbalk (6 dec)
     const kop = [...dH2.querySelectorAll('#doenLijst .archiefregel')].find((k) => /Archief/.test(k.textContent));
-    controle('historie: regel onderaan Lijsten met het aantal (naast het tabblad)', !!kop && /2/.test(kop.textContent));
+    controle('historie: regel onderaan Lijsten met het aantal (zonder tabbalk)', !!kop && /2/.test(kop.textContent));
     kop.querySelector('button').click(); await stil(50); await archiefOpen(dH2);
     controle('de regel opent het tabblad Archief', !dH2.getElementById('scherm-archief').hidden && dH2.getElementById('tab-archief').getAttribute('aria-current') === 'page');
     const hs = dH2.getElementById('archiefScherm');
@@ -216,7 +220,7 @@ module.exports = async () => {
     const od = onedrive('archief;Vandaag;tijd=' + dg(0) + 'T09:00;volledig=1\narchief;Week;tijd=' + dg(7) + 'T09:00;volledig=1;herhaal=week\narchief;Acht;tijd=' + dg(8) + 'T09:00;volledig=1\narchief;Veertig;tijd=' + dg(40) + 'T09:00;volledig=1;herhaal=maand\narchief;Oud;tijd=' + dg(120) + 'T09:00\n');
     const w = await start(od); await rust(800); const d = w.document;
     d.getElementById('tab-doen').click(); await stil(30);
-    (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
+    w.eval('tabbalk = false'); (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
     const kop = [...d.querySelectorAll('#doenLijst .archiefregel')].find((k) => /Archief/.test(k.textContent));
     controle('Archief in Lijsten (de regel) telt alles, ook bij Nu', !!kop && kop.querySelector('.waarde').textContent === '5', kop && kop.textContent);
     d.getElementById('tab-archief').click(); await stil(50); await archiefOpen(d);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gQjj3Tbm+Nqh6itXwgTelM12uds6b5ye6bv6uk/irp4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-KD3KjMCp1qssoWIy5TB59p/MEItdknOsQwlvjtnyj6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -876,7 +876,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-106</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-107</div>
   </section>
 </main>
 
@@ -8248,7 +8248,8 @@ function tekenLijsten() {
     lijstenBlok(doel, 'gedaan', 'Gedaan', gedaan.map((a) => [a, 'af']), vandaag, { knop }).id = 'gedaan';
   }
   if (!blokken.length && !gedaan.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : zoekPrio ? 'Niets ' + PRIO_NAAM[zoekPrio] + 's' : 'Geen acties of notities'; doel.appendChild(p); }
-  if (!z) logRij(doel, 'archief');
+  /* De regel naar Archief (6 dec): alleen als er anders geen gewone weg is (tabbalk uit en geen archiefdoosje in de titelbalk). */
+  if (!z && !tabbalk && !titelArchief) logRij(doel, 'archief');
 }
 /* De filterknoppen: icoon en aantal (te laat telt mee). */
 const DUBBELTIK_MS = 350;
@@ -9341,8 +9342,8 @@ function weergaveToepassen() {
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); weergaveToepassen(); });
 $('swLinkOpent').addEventListener('click', () => { linkOpent = !linkOpent; keuzeBewaren('linkOpent'); weergaveToepassen(); });
 $('swLijstMerk').addEventListener('click', () => { lijstMerk = !lijstMerk; keuzeBewaren('lijstMerk'); weergaveToepassen(); tekenLijsten(); });
-$('swTabbalk').addEventListener('click', () => { tabbalk = !tabbalk; keuzeBewaren('tabbalk'); weergaveToepassen(); });
-$('swTitelArchief').addEventListener('click', () => { titelArchief = !titelArchief; keuzeBewaren('titelArchief'); weergaveToepassen(); });
+$('swTabbalk').addEventListener('click', () => { tabbalk = !tabbalk; keuzeBewaren('tabbalk'); weergaveToepassen(); tekenLijsten(); });
+$('swTitelArchief').addEventListener('click', () => { titelArchief = !titelArchief; keuzeBewaren('titelArchief'); weergaveToepassen(); tekenLijsten(); }); // de regel naar Archief op Lijsten
 $('swNaast').addEventListener('click', () => { naast = !naast; /* grijs (disabled) bij Knoppen zonder bijschrift: dan komt er geen klik */ keuzeBewaren('naast'); weergaveToepassen(); });
 $('swZoom').addEventListener('click', () => { inzoomen = !inzoomen; keuzeBewaren('inzoomen'); weergaveToepassen(); });
 $('nieuwItem').addEventListener('click', () => keuzeLijst({ titel: 'Nieuw item',

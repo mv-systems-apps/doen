@@ -443,9 +443,9 @@ async def main():
           const h = () => [...document.querySelectorAll('#doenLijst .kopbalk.klapbaar')].map((k) => Math.round(k.getBoundingClientRect().height)).reduce((m, x) => Math.min(m, x), 999); // de laagste: een lange naam mag twee regels
           const gewoon = h(); window.__doen.tekenLijsten(); await w(); const klein = h(); gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return gewoon + '|' + klein; }''')
         check('lijstkoppen altijd 41 px (2 dec: geen Compacte filters meer)', r == '41|41', r)
-        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w(); const h = () => { const e = document.querySelector('#doenLijst .archiefregel .rij'); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
-          const a = h(); window.__doen.tekenLijsten(); await w(); const b = h(); window.__doen.tekenLijsten(); return a + '|' + b; }''')
-        check('regel Archief in Lijsten: zo laag als de koppen (40)', r == '40|40', r)
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); tabbalk = false; window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w(); const h = () => { const e = document.querySelector('#doenLijst .archiefregel .rij'); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
+          const a = h(); window.__doen.tekenLijsten(); await w(); const b = h(); tabbalk = true; window.__doen.tekenLijsten(); return a + '|' + b; }''')
+        check('regel Archief in Lijsten (zonder tabbalk): zo laag als de koppen (40)', r == '40|40', r)
         # Ook in Mappen (met de volgordeknop) en het mapscherm lager; Instellingen niet (1 dec, avond).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const max = () => Math.max(...[...document.querySelectorAll('.kopbalk')].filter((k) => k.offsetParent).map((k) => Math.round(k.getBoundingClientRect().height)));
           window.__doen.toonScherm('mappen'); await w(); const m = max(); window.__doen.mapOpenen('cv001'); await w(); const ms = max(); window.__doen.mapSluiten(); window.__doen.toonScherm('instellingen'); await w(); const i = max();
