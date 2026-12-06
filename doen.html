@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-EAerj3hfQkaC73SXKn1edLj7fzcoLMwP0x8eTde2Z48='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-BHQRnkqPc4AbkJkorxmvO7S3XhKOeRHfKAwoWeMQ1J8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -875,7 +875,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-100</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-101</div>
   </section>
 </main>
 
@@ -7979,6 +7979,14 @@ function tekenAtZoeken(doel, d) {
   if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, 'allezoek', () => { alleZoek.max += perKeer; tekenLijsten(); }));
   if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
 }
+/* Bij @ boven de balk (6 dec): ook namen waar de tekst ergens in staat; eerst wat ermee begint, dan een woord dat ermee
+   begint, dan de rest (binnen elke groep de gewone volgorde). Het zoeken zelf blijft op het begin van de naam. */
+function atTreffers(lijst, naam, w) {
+  if (!w) return lijst;
+  const rang = (x) => { const n = zoekVorm(naam(x)); return n.indexOf(w) === 0 ? 0 : (' ' + n).indexOf(' ' + w) !== -1 ? 1 : n.indexOf(w) !== -1 ? 2 : -1; };
+  const met = lijst.map((x, i) => [rang(x), i, x]).filter((t) => t[0] !== -1);
+  return met.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((t) => t[2]);
+}
 /* Boven de balk bij @: eerst de mappen (Map? bovenaan), na een map de lijsten (met Lijst?); typen filtert, een tik vult aan. */
 function atKeuze() {
   const vak = $('doenTekst');
@@ -7986,17 +7994,21 @@ function atKeuze() {
   const d = atDelen(vak.value);
   let opties = [];
   /* Zolang er na de mapnaam nog geen spatie staat, kies je nog een map ("@Werk" kan ook "@Werk BV" worden). */
-  if (!d.heel || (!/\s$/.test(vak.value) && !d.lijst)) {
+  /* Na de mapnaam iets wat geen begin van een lijstnaam is (een zoekterm): toch de lijsten waar het in staat (6 dec),
+     behalve als een andere map zo begint ("@Werk B" kan nog "@Werk BV" worden). */
+  const getypt = zoekVorm(vak.value.replace(/^\s*@/, ''));
+  const nogMap = d.heel && mapLijst().some((c) => c.naam !== d.mapNaam && zoekVorm(c.naam).indexOf(getypt) === 0);
+  if (!d.heel || (!/\s$/.test(vak.value) && !d.lijst && (!d.zoek || nogMap))) {
     const w = d.heel ? zoekVorm(d.mapNaam) : d.mapDeel;
     /* Map? bovenaan, zoals Lijst? bij de lijsten (6 dec). */
     opties = (zoekVorm('Map?').indexOf(w) === 0 ? [[MAP_GEEN(), 'Map?', true, '@Map? ']] : [])
-      .concat(mapLijst().filter((c) => zoekVorm(c.naam).indexOf(w) === 0).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' ']));
+      .concat(atTreffers(mapLijst(), (c) => c.naam, w).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' ']));
   } else if (d.b) {
     const m = modelVan(d.b), kleur = kleurVan(centraalModel.mappen.get(d.b));
     const exact = m && d.lijst && !zonderLijstTeken(d.lijst) && Array.from(m.lijsten.values()).some((l) => zoekVorm(l.naam) === d.lijst);
     if (m && !exact && !zonderLijstTeken(d.lijst)) {
-      opties = [[lijstIcoon(kleur, true), 'Lijst?', true, '@' + d.mapNaam + ' ?']].filter(() => !d.lijst)
-        .concat(lijstVolgorde(m).filter((l) => zoekVorm(l.naam).indexOf(d.lijst) === 0).map((l) => [lijstIcoon(kleur), l.naam, false, '@' + d.mapNaam + ' ' + l.naam]));
+      opties = [[lijstIcoon(kleur, true), 'Lijst?', true, '@' + d.mapNaam + ' ?']].filter(() => !d.lijst && !d.zoek)
+        .concat(atTreffers(lijstVolgorde(m), (l) => l.naam, d.lijst || d.zoek).map((l) => [lijstIcoon(kleur), l.naam, false, '@' + d.mapNaam + ' ' + l.naam]));
     }
   }
   if (!opties.length) { if (tagLijst.getAttribute('aria-label') === 'Map en lijst') tagLijst.hidden = true; return; }

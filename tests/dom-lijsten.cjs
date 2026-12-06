@@ -111,6 +111,12 @@ module.exports = async () => {
     controle('@: Map? bovenaan (6 dec), dan de mappen, boven de balk; + uit', vak.value === '@' && opties() === 'Map?,Huis,Werk,Werk BV' && d.getElementById('doenPlus').classList.contains('uit'), opties());
     await typ('@we');
     controle('typen filtert de mappen', opties() === 'Werk,Werk BV', opties());
+    await typ('@bv');
+    controle('ook een woord in de naam (6 dec): @bv vindt Werk BV', opties() === 'Werk BV', opties());
+    await typ('@Werk B');
+    controle('"@Werk B": nog de map Werk BV (niet de lijsten van Werk)', /Werk BV/.test(opties()), opties());
+    await typ('@s');
+    controle('ook ergens in de naam: @s vindt Huis', opties() === 'Huis', opties());
     await typ('@');
     [...tl.querySelectorAll('.atoptie')].find((b) => b.textContent === 'Huis').click(); await stil(40);
     controle('map gekozen: "@Huis ", de lijsten met Lijst? bovenaan; alles van Huis per lijst, zonder gedane', vak.value === '@Huis ' && opties() === 'Lijst?,Klussen,Tuin' && blokken() === 'Huis · Lijst?:Los ding | Huis · Klussen:Kraan | Huis · Tuin:Gras maaien' && d.getElementById('doenFilters').hidden, opties() + ' / ' + blokken());
@@ -120,6 +126,8 @@ module.exports = async () => {
     controle('"@Huis ?": alleen Lijst?', blokken() === 'Huis · Lijst?:Los ding', blokken());
     await typ('@Huis k');
     controle('"@Huis k": lijsten die zo beginnen (keuze en treffers)', opties() === 'Klussen' && blokken() === 'Huis · Klussen:Kraan', opties() + ' / ' + blokken());
+    await typ('@Huis u');
+    controle('lijsten: ook ergens in de naam (6 dec): "@Huis u" toont Klussen en Tuin', opties() === 'Klussen,Tuin', opties());
     await typ('@Werk BV'); vak.blur(); await stil(20);
     controle('"@Werk BV": de langste mapnaam wint (niet Werk met lijst bv)', blokken() === 'Map?:Offerte'.replace('Map?', 'Werk BV · Lijst?'), blokken());
     await typ('@Huis Tuin'); vak.blur(); await stil(20);
