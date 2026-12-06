@@ -200,6 +200,8 @@ MUTATIES = [
   ('kopscript: alleen Aan', "const d=JSON.parse(localStorage.getItem('doen.donker')||'{}')", "const d0=JSON.parse(localStorage.getItem('doen.donker')||'{}'),d={s:d0.s==='aan'?'aan':''}"),
   ('kopscript: tijden omgedraaid', '(w[0]<w[1]?t>=w[0]&&t<w[1]:t>=w[0]||t<w[1])', '(w[0]<w[1]?t>=w[1]||t<w[0]:t>=w[1]&&t<w[0])'),
   ('kopscript: zon zonder verschuiving', '[ms(new Date(z.onder.getTime() + donker.zonVan * 6e4)), ms(new Date(z.op.getTime() + donker.zonTot * 6e4))]', '[ms(new Date(z.onder.getTime())), ms(new Date(z.op.getTime()))]'),
+  ('vegen: map en lijst zonder pan-y', "  #mapLijst .maprij[data-id],#mapScherm .maprij[data-id]{touch-action:pan-y}\n", ""),
+  ('vegen: zoom zonder map en lijst', "html.zoom .logrij,html.zoom #mapLijst .maprij[data-id],html.zoom #mapScherm .maprij[data-id]{", "html.zoom .logrij{"),
   ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

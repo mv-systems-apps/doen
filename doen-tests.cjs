@@ -455,6 +455,21 @@ controle('naam: index.html en README heten "Doen", zoals de app', () => {
   return (/<title>Doen<\/title>/.test(idx) && />Naar Doen</.test(idx) && /^# Doen\n/.test(rd) && /<title>Doen<\/title>/.test(html)) || 'index.html of README niet "Doen"';
 });
 
+/* Elke rij die je veegt (VEEG_RIJ) heeft touch-action pan-y, ook met Inzoomen aan; anders neemt de browser horizontaal
+   vegen over en komt er niets aan (6 dec: mappen en lijsten veegden niet op een echte telefoon). */
+controle('vegen: elke rij uit VEEG_RIJ heeft touch-action pan-y (ook bij Inzoomen)', () => {
+  const v = /const VEEG_RIJ = '([^']+)';/.exec(html);
+  if (!v) return 'VEEG_RIJ niet gevonden';
+  const css = ((/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1] || '').replace(/\/\*[\s\S]*?\*\//g, ''), regels = [];
+  css.replace(/([^{}]+)\{([^{}]*)\}/g, (_, sel, body) => { regels.push({ sel: sel.split(',').map((x) => x.trim()), body }); });
+  const mist = [];
+  for (const deel of v[1].split(',').map((x) => x.trim())) {
+    if (!regels.some((r) => r.sel.indexOf(deel) !== -1 && /touch-action:pan-y(?!\s*pinch)/.test(r.body))) mist.push(deel);
+    if (!regels.some((r) => r.sel.indexOf('html.zoom ' + deel) !== -1 && /touch-action:pan-y pinch-zoom/.test(r.body))) mist.push('zoom ' + deel);
+  }
+  return !mist.length || 'zonder pan-y: ' + mist.join(' | ');
+});
+
 /* ================= kern: bestand en samenvoegen ================= */
 function kern() {
   const m = /\/\* == kern == \*\/([\s\S]*?)\/\* == einde kern == \*\//.exec(scripts);

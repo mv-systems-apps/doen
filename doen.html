@@ -144,6 +144,8 @@
   .loglijst{padding-top:0} /* de kop heeft onder de knoppen al 12 px, zoals onder de filters in Lijsten */
   /* Regels buiten beeld slaat de browser over bij het opmaken, tot je ernaartoe scrolt. */
   .actierij,.logrij{content-visibility:auto;contain-intrinsic-size:auto 56px;touch-action:pan-y}
+  /* Ook een map en een lijst veeg je (naar links: het leesvenster); zonder pan-y neemt de browser het vegen over. */
+  #mapLijst .maprij[data-id],#mapScherm .maprij[data-id]{touch-action:pan-y}
   .logrij{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--rij);background:var(--oppervlak);font:inherit;color:inherit;text-align:left;cursor:pointer}
   .logrij:first-child{border-top:0}
   .logrij .nm{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere}
@@ -662,7 +664,7 @@
   input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
   /* Inzoomen aan: knijpen mag (touch-action blokkeerde het, los van de viewport). */
   html.zoom{touch-action:pan-x pan-y pinch-zoom}
-  html.zoom .actierij,html.zoom .logrij{touch-action:pan-y pinch-zoom}
+  html.zoom .actierij,html.zoom .logrij,html.zoom #mapLijst .maprij[data-id],html.zoom #mapScherm .maprij[data-id]{touch-action:pan-y pinch-zoom}
   .vegen{position:relative;overflow:hidden}
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
   .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:var(--oppervlak)}
@@ -840,7 +842,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0E1</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0E2</div>
   </section>
 </main>
 
