@@ -3,7 +3,7 @@ schermen op de regels van WCAG 2.1 A en AA (labels, contrast, rollen, namen van 
   python3 test-toegankelijk.py   (AXE=<pad naar axe.min.js>; standaard uit NODE_PATH of /tmp/testenv)
   APP=<map> python3 test-toegankelijk.py
 """
-import asyncio, http.server, threading, functools, os, sys, glob
+import asyncio, http.server, threading, functools, os, sys, glob, json
 from playwright.async_api import async_playwright
 from pw_hulp import KORT, stil  # wachten tot het scherm klaar is (zie pw_hulp.py)
 
@@ -111,6 +111,23 @@ async def main():
         goed = pd == 'rgb(240, 68, 56)|rgb(240, 68, 56)' and pl == 'rgb(180, 35, 24)|rgb(180, 35, 24)'
         print(f"  {'ok  ' if goed else 'FOUT'} prullenbak: donker #F04438, licht #B42318" + ('' if goed else ' — ' + pd + ' / ' + pl))
         if not goed: fouten.append('prullenbak rood')
+        # Linkteken (6 dec): overal even ver na de naam (11 px tot de tekening, 9 tot het svg) en even hoog; in Mappen stond het te dicht op de naam.
+        LINK = """async () => { const w = () => new Promise((x) => setTimeout(x, 80)); sluitKeuze(); donkerZetten({ stand: 'uit' });
+          const meet = (waar) => [...document.querySelectorAll(waar + ' .heeftlink')].filter((l) => l.offsetParent).map((l) => {
+            const s = l.querySelector('svg').getBoundingClientRect(); let n = l.previousSibling; while (n && !(n.textContent || '').trim()) n = n.previousSibling;
+            const r = document.createRange(); r.selectNodeContents(n); const t = [...r.getClientRects()].pop();
+            return [Math.round(s.left - t.right), Math.round((s.top + s.height / 2) - (t.top + t.height / 2))]; });
+          toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w(); const a = meet('#scherm-doen');
+          /* Een lijstnaam over meer regels: het teken na de laatste regel. */
+          const lm = huidigModel(), lj = [...lm.lijsten.values()].find((x) => x.link), oud = lj.naam;
+          lj.naam = 'Een lijst met een hele lange naam die over meer regels loopt'; tekenLijsten(); await w(); a.push(...meet('#scherm-doen .lijstkop')); lj.naam = oud; tekenLijsten(); await w();
+          toonScherm('mappen'); await w(); const m = meet('#mapLijst');
+          mapOpenen('c0001'); await w(); const s = meet('#mapScherm'); mapSluiten(); toonScherm('doen'); await w();
+          return JSON.stringify({ a, m, s }); }"""
+        lk = json.loads(await pg.evaluate(LINK)); alle = lk['a'] + lk['m'] + lk['s']
+        goed = bool(lk['a']) and bool(lk['m']) and bool(lk['s']) and all(8 <= g <= 10 for g, _ in alle) and max(v for _, v in alle) - min(v for _, v in alle) <= 1
+        print(f"  {'ok  ' if goed else 'FOUT'} linkteken: overal 11 px na de naam (tot de tekening) en even hoog (Lijsten, Mappen, mapscherm)" + ('' if goed else ' — ' + str(lk)))
+        if not goed: fouten.append('linkteken')
         if pagefout: print('  FOUT pagina: ' + '; '.join(pagefout)); fouten.append('pagina')
         await b.close()
     print('\n' + ('GEEN FOUTEN' if not fouten else f'{len(fouten)} FOUT(EN): ' + ', '.join(fouten)))

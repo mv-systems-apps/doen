@@ -423,7 +423,7 @@ M = [
     ('lijst: notitie niet bewaard', "for (const veld of ['naam', 'notitie', 'link']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'", "for (const veld of ['naam']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'"),
     ('lijstscherm: geen notitie onder de kop', "if (l.notitie || ll) { const n = document.createElement('div'); n.className = 'kopnotitie';", "if (false) { const n = document.createElement('div'); n.className = 'kopnotitie';"),
     ('mapscherm: geen linkteken bij een lijst', "        if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink());", ''),
-    ('lijsten-tab: geen linkteken in de kop', "if (lj && veiligeLink(lj.link)) nm.appendChild(heeftLink(() => mapLijstLezen('lijst', lijstId, gekozen)));", ''),
+    ('lijsten-tab: geen linkteken in de kop', "if (lj && veiligeLink(lj.link)) nt.appendChild(heeftLink(() => mapLijstLezen('lijst', lijstId, gekozen)));", ''),
     ('lijst zoeken: notitie niet', " || zoekVorm(l.notitie || '').indexOf(z) !== -1);", ');'),
     ('kop: naam niet in het label', "k.setAttribute('aria-label', $('kopNaam').textContent + (opMap ? ', map kiezen' : ', naar Lijsten'));", "k.setAttribute('aria-label', opMap ? 'Map kiezen' : 'Naar Lijsten');"),
     ('fouten: niet gelogd', "  logboek(['Onverwachte fout: ' + String(tekst || 'onbekend').slice(0, 200)]).catch(() => {});", ''),

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-I3ehMGR/Jmh8gn64zv4JaiydJxaGvUoR/Jjt6OFE67E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-HLhYry9palIImu6UxdxapVj6ym0VbX2D6fkTIYB++O4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -508,7 +508,10 @@
   .keuzerij{width:100%;min-height:60px;border:0;background:var(--oppervlak);display:flex;align-items:center;gap:19px;padding:6px 12px 6px 14px;text-align:left;color:var(--tekst)}
   /* Het tikvlak om het linkteken groter dan het teken (een tik opent de link); de regel blijft even hoog. */
   /* Tekens achter een naam (link, Nieuw, ster): de tekening overal 11 px na de naam. */
-  .heeftlink{display:inline-block;margin:-10px -10px -10px -7px;padding:10px;color:var(--accent);vertical-align:-1px;cursor:pointer}
+  /* Het linkteken: overal 11 px na de naam (tot de tekening, zoals Nieuw en de ster) en even hoog (6 dec). Losse tekst (een map of lijst in Mappen): 10 px padding;
+     in een flexrij trekt de marge de gap van die rij er weer af. */
+  .heeftlink{display:inline-block;margin:-10px -10px -10px -1px;padding:10px;color:var(--accent);vertical-align:1px;cursor:pointer}
+  .actierij .nmrij .heeftlink{margin-left:-7px}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .keuzerij .sub{display:block;font-size:17px;color:var(--grijs)}
   .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:auto;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:var(--achter);border-bottom:0;min-height:60px}
@@ -859,7 +862,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0EB</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0EC</div>
   </section>
 </main>
 
@@ -7480,7 +7483,7 @@ function lijstKop(titel, tal, open, klik, lijstId, extra) {
   if (gekozenHier) lijstKeusBalk(kop);
   const nm = document.createElement('span'); nm.className = 'lijstnaam';
   const nt = document.createElement('span'); nt.className = 'lnm'; nt.textContent = titel; nm.appendChild(nt);
-  { const lj = lijstId && huidigModel() ? huidigModel().lijsten.get(lijstId) : null; if (lj && veiligeLink(lj.link)) nm.appendChild(heeftLink(() => mapLijstLezen('lijst', lijstId, gekozen))); }
+  { const lj = lijstId && huidigModel() ? huidigModel().lijsten.get(lijstId) : null; if (lj && veiligeLink(lj.link)) nt.appendChild(heeftLink(() => mapLijstLezen('lijst', lijstId, gekozen))); } // in de naam: na de laatste regel, ook als die afbreekt
   const t = document.createElement('span'); t.className = 'tal'; t.textContent = tal;
   kop.append(kies, nm, t);
   if (extra) kop.appendChild(extra);
