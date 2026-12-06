@@ -21,23 +21,28 @@ module.exports = async () => {
     controle('linkFout: ook voor map en lijst (zelfde regel)', w.eval("linkFout('x'.repeat(201))") === 'Zoekwoorden hooguit 200 tekens.' && Array.isArray(w.eval("linkFout('http://a.nl')")));
     w.close();
   }
-  if (deel('5zAF linkteken opent de link (1 dec)')) {
+  if (deel('5zAF linkteken opent het leesvenster (6 dec; was de link)')) {
     const od = onedrive('actie;Fiets kopen;link=https://www.voorbeeld.nl/fiets\nactie;Bank\n');
     const w = await start(od); await rust(800); const d = w.document;
     const open = []; w.open = (u, doel, f) => { open.push(u + '|' + doel + '|' + f); return null; };
     d.getElementById('tab-doen').click(); await stil(30);
     const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').firstChild.textContent === n);
     rij('Fiets kopen').querySelector('.heeftlink').click(); await stil(30);
-    controle('lijst: tik op het linkteken opent de link (nieuw tabblad, noopener), niet het bewerkscherm', open.join() === 'https://www.voorbeeld.nl/fiets|_blank|noopener,noreferrer' && d.getElementById('actieScherm').hidden, open.join());
+    /* 6 dec: het linkteken opent nooit meer de link zelf (te vaak per ongeluk), maar het leesvenster; daar staat de link. */
+    const lv = d.getElementById('keuze');
+    controle('lijst: tik op het linkteken opent het leesvenster (met de link), niet de link en niet het bewerkscherm', open.length === 0 && !!lv && !!lv.querySelector('.leesnaam') && lv.querySelector('.leesnaam').textContent === 'Fiets kopen' && !!lv.querySelector('.link') && d.getElementById('actieScherm').hidden, open.join());
+    lv.querySelector('.link').click(); await stil(20);
+    controle('in het leesvenster opent de link (nieuw tabblad, noopener)', open.join() === 'https://www.voorbeeld.nl/fiets|_blank|noopener,noreferrer', open.join());
+    w.__doen.sluitKeuze(); open.length = 0; await stil(20);
     rij('Fiets kopen').querySelector('.tekstknop').click(); await stil(30);
     const knop = d.getElementById('actieLinkOpen');
     controle('tik op de naam: het bewerkscherm; het linkicoon is een knop "Link openen"', !d.getElementById('actieScherm').hidden && !!knop && knop.tagName === 'BUTTON' && knop.getAttribute('aria-label') === 'Link openen' && !knop.disabled);
     knop.click(); await stil(20);
-    controle('bewerkscherm: het linkicoon opent de link', open.length === 2 && open[1].startsWith('https://www.voorbeeld.nl/fiets|'), open.join(' '));
+    controle('bewerkscherm: het linkicoon opent de link', open.length === 1 && open[0].startsWith('https://www.voorbeeld.nl/fiets|'), open.join(' '));
     const v = d.getElementById('actieLink'); v.value = ''; v.dispatchEvent(new w.Event('input')); await stil(10);
     controle('leeg veld: het icoon doet niets (uit)', knop.disabled);
     v.value = 'lamp e27'; v.dispatchEvent(new w.Event('input')); await stil(10); knop.click(); await stil(10);
-    controle('zoekwoorden: het icoon zoekt (zoals opslaan het zou maken)', !knop.disabled && /^https:\/\/www\.google\.com\/search\?q=lamp\+e27\|/.test(open[2] || ''), open.join(' '));
+    controle('zoekwoorden: het icoon zoekt (zoals opslaan het zou maken)', !knop.disabled && /^https:\/\/www\.google\.com\/search\?q=lamp\+e27\|/.test(open[1] || ''), open.join(' '));
     v.value = 'http://voorbeeld.nl/fiets'; v.dispatchEvent(new w.Event('input')); await stil(10);
     controle('geen https: uit', knop.disabled);
     d.getElementById('actieDicht').click(); await stil(30);

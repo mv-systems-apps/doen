@@ -895,4 +895,52 @@ module.exports = async () => {
     controle('Lijsten: linkteken in de lijstkop', !!d.querySelector('[data-blok="lijst:l1111"] .lijstnaam .heeftlink'));
     w.close();
   }
+  /* 5zCF. Leesvenster van een map en een lijst (6 dec): een tik op het linkteken of naar links vegen opent het (nooit
+     meteen de link); lang indrukken niet. Ster en potloodje werken; de aantallen tellen alleen open items. */
+  if (deel('5zCF leesvenster van een map en een lijst (6 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const open = []; w.open = (u) => { open.push(u); return null; };
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen([{ actie: 'zet', soort: 'map', b: '', id: huis, veld: 'notitie', oud: '', nieuw: 'Sleutels bij de buren' }, { actie: 'zet', soort: 'map', b: '', id: huis, veld: 'link', oud: '', nieuw: 'https://example.org/huis' }]);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin', link: 'https://example.org/tuin' } },
+      { actie: 'nieuw', soort: 'item', id: 'a1111', velden: { naam: 'Gras', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'a2222', velden: { naam: 'Heg', lijst: 'l1111', klaar: '2026-12-01T10:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'n1111', velden: { naam: 'Recept', soort: 'notitie' } }], huis)); await rust(2500);
+    const lees = () => { const k = d.getElementById('keuze'); return k && k.querySelector('.leesnaam') ? [k.querySelector('.leesnaam').textContent, (k.querySelector('.notitievol') || {}).textContent || ''].join('|') : ''; };
+    const veeg = (r, dx) => { const ev = (t, x) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 7 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
+      ev('pointerdown', 300); ev('pointermove', 300 + dx / 2); ev('pointermove', 300 + dx); ev('pointerup', 300 + dx); };
+    w.__doen.toonScherm('mappen'); await stil(40);
+    const mrij = () => d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]');
+    mrij().querySelector('.heeftlink').click(); await stil(40);
+    const m1 = lees(), knoppen = d.getElementById('keuze') ? [...d.querySelectorAll('#keuze .kop button')].map((b) => b.getAttribute('aria-label')).join() : '';
+    controle('Mappen: tik op het linkteken: het leesvenster van de map (naam, notitie, link, 1 lijst · 1 actie · 1 notitie), niet de link; knoppen Favoriet, Bewerken, Sluiten',
+      /^Huis\|Sleutels bij de buren.*example\.org.*1 lijst · 1 actie · 1 notitie$/.test(m1) && open.length === 0 && knoppen === 'Favoriet,Bewerken,Sluiten' && w.__doen.gekozen === huis, m1 + ' / ' + knoppen + ' / ' + open.join());
+    d.querySelector('#keuze .lsster').click(); await stil(30);
+    const fav = w.eval("centraalModel.mappen.get(" + JSON.stringify(huis) + ").fav || ''");
+    controle('ster: favoriet aan, knop aan', !!fav && d.querySelector('#keuze .lsster').getAttribute('aria-pressed') === 'true', fav);
+    d.querySelector('#keuze .lsbewerk').click(); await stil(40);
+    controle('potloodje: het bewerkvenster van de map', !!d.getElementById('mapNaam') && d.getElementById('mapNaam').value === 'Huis');
+    w.__doen.sluitKeuze(); await stil(30);
+    veeg(mrij(), -160); await stil(250);
+    controle('Mappen: naar links vegen opent het leesvenster van de map (niet kiezen of openen)', lees().startsWith('Huis|') && d.getElementById('mapScherm').hidden, lees());
+    w.__doen.sluitKeuze(); await stil(30);
+    { const r = mrij(), ev = (t) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: 300, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 8 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
+      ev('pointerdown'); await slaap(650); ev('pointerup'); await stil(30); }
+    controle('Mappen: lang indrukken opent geen leesvenster', !d.getElementById('keuze'));
+    w.__doen.mapOpenen(huis); await stil(50);
+    const lrij = () => d.querySelector('#mapScherm .maprij[data-id="l1111"]');
+    lrij().querySelector('.heeftlink').click(); await stil(40);
+    controle('mapscherm: tik op het linkteken van een lijst: het leesvenster van de lijst (Huis · 1 actie; gedaan telt niet)', /^Tuin\|example\.org.*Huis · 1 actie$/.test(lees()) && open.length === 0 && w.__doen.mapSchermStand.lijst !== 'l1111', lees());
+    w.__doen.sluitKeuze(); await stil(30);
+    veeg(lrij(), -160); await stil(250);
+    controle('mapscherm: naar links vegen op een lijst: het leesvenster van de lijst', lees().startsWith('Tuin|'), lees());
+    w.__doen.sluitKeuze(); await stil(30);
+    w.__doen.mapSluiten(); w.__doen.toonScherm('doen'); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(40);
+    d.querySelector('[data-blok="lijst:l1111"] .lijstnaam .heeftlink').click(); await stil(40);
+    controle('Lijsten: tik op het linkteken in de lijstkop: het leesvenster van de lijst (de kop klapt niet)', lees().startsWith('Tuin|') && !!d.querySelector('[data-blok="lijst:l1111"] .lijst'), lees());
+    w.__doen.sluitKeuze(); await stil(30);
+    controle('nergens is de link zelf geopend', open.length === 0, open.join());
+    w.close();
+  }
 };

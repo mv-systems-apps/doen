@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0D3, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0D5, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -158,6 +158,11 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Huidig (de gekozen map, streep in de mapkleur, archiefdoosje rechts in de kop), Favorieten (eigen volgorde met
   grepen), Mappen, Overig (dicht); Map? als gewone keuze. Ster of ↓ achter de naam alleen bij Huidig.
 - De hele regel kiest de map (naar Lijsten, filter Alles); het pijltje rechts opent het **mapscherm**.
+- **Leesvenster van een map of lijst** (6 dec): naar links vegen (Mappen; een lijst in het mapscherm) of een tik op het
+  linkteken; niet lang indrukken. Links het icoon in de mapkleur, rechts ster, potloodje (bewerken) en kruisje; naam
+  voluit, notitie en link, aantallen (open; een map zonder kopie hier: zonder aantallen).
+- Het **linkteken** achter een naam (actie, notitie, map, lijst, lijstkop) opent nooit meer de link zelf, maar het
+  leesvenster (te vaak per ongeluk); in Archief en bij zoeken in alle mappen doet een tik wat de regel doet.
 - Invoer "Map": typen filtert, Enter opent het mapscherm van de bovenste, + maakt aan. Zoekmenu: `#` (tag in de
   notitie van een map).
 - Geen tellers per map (die kloppen alleen voor mappen met een kopie).

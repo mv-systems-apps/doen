@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Ip01Nng6LwVjNOCUQTSL4O04LQHi8Ln8abs72t6NkUs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ENVDuuvQvLK2TvtutgNujqHVgdIH277Oa4LscFYsrqE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0D4</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0D5</div>
   </section>
 </main>
 
@@ -5149,9 +5149,9 @@ function dagIn(el, voor, t, na) {
   zet(t.lang);
   if (t.kort !== t.lang) pasOf(el, () => zet(t.kort), () => zet(t.lang));
 }
-/* Een link staat nooit in een lijst; wel dit teken achter de naam. Een tik op het teken opent de link; de
-   regel zelf blijft één knop (geen knop in een knop), dus het teken is geen eigen knop: de klik wordt hieronder
-   onderschept. Met het toetsenbord open je de link in het bewerkscherm of het leesvenster. */
+/* Een link staat nooit in een lijst; wel dit teken achter de naam. Een tik op het teken opent het leesvenster (daar
+   staat de link); de regel zelf blijft één knop (geen knop in een knop), dus het teken is geen eigen knop: de klik
+   wordt hieronder onderschept. Met het toetsenbord open je het leesvenster via de regel. */
 /* In Nieuw: achter de naam in het map- en lijstscherm en bij zoeken (niet in het blok Nieuw zelf); een tik gaat
    naar het blok Nieuw op Lijsten. */
 function inNieuwTeken() {
@@ -5159,9 +5159,10 @@ function inNieuwTeken() {
   l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'in Nieuw');
   return l;
 }
-function heeftLink(url) {
+/* lezen: wat een tik op het teken doet (het leesvenster); zonder: het leesvenster van de regel (zie hieronder). */
+function heeftLink(lezen) {
   const l = document.createElement('span'); l.className = 'heeftlink'; l.innerHTML = EXTERN;
-  if (url) l.link = url;
+  if (lezen) l.lezen = lezen;
   l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'met link');
   return l;
 }
@@ -5173,15 +5174,20 @@ function linkKnop(knop, veld) {
   veld.addEventListener('input', kan);
 }
 function linkOpenen(url) { const v = veiligeLink(url); if (v) window.open(v, '_blank', 'noopener,noreferrer'); }
-/* Vóór de regel (bewerken, vegen, afvinken): een tik op het linkteken opent alleen de link. */
+/* Een tik op het linkteken opent nooit meer de link zelf (te vaak per ongeluk; 6 dec), maar het leesvenster van de
+   actie, notitie, map of lijst; daar staat de link. Waar geen leesvenster is (Archief, zoeken in alle mappen): de regel
+   doet wat hij altijd doet. */
 document.addEventListener('click', (e) => {
   const h = e.target.closest && e.target.closest('.heeftlink');
-  if (!h || !h.link) return;
+  if (!h) return;
+  const r = h.closest(VEEG_RIJ);
+  /* Net geveegd of lang ingedrukt (de klik die daarna komt): niets. */
+  if ((r && r.veegTot && Date.now() < r.veegTot) || Date.now() < rijLang.slik) { e.preventDefault(); e.stopPropagation(); return; }
+  const act = r && !r.classList.contains('logrij') ? veegActies(r) : {};
+  const lees = h.lezen || act.lezen || (r && r.classList.contains('maprij') && act.links);
+  if (!lees) return;
   e.preventDefault(); e.stopPropagation();
-  /* Net geveegd of lang ingedrukt (de klik die daarna komt): niets openen. */
-  const r = h.closest('.actierij, .logrij');
-  if ((r && r.veegTot && Date.now() < r.veegTot) || Date.now() < rijLang.slik) return;
-  linkOpenen(h.link);
+  lees();
 }, true);
 /* Het Nieuw-teken in een regel: naar het blok Nieuw op Lijsten (de map van de actie, filter Alles, blok open). */
 document.addEventListener('click', (e) => {
@@ -5830,10 +5836,15 @@ const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KLEUR.wit, 28), not: VEEG_NOT
   /* Gedaan naar rechts: naar Archief, of (Archief uit) verwijderen. */
   get arch() { return icoon('ARCHIEF_IC', { kleur: KLEUR.wit, maat: 28 }); }, // ARCHIEF_IC staat verderop
   archweg: icoon('PRULLENBAK', { kleur: KLEUR.wit, maat: 28 }) };
-const VEEG_RIJ = '.actierij, .logrij';
+const VEEG_RIJ = '.actierij, .logrij, #mapLijst .maprij[data-id], #mapScherm .maprij[data-id]';
 /* Wat vegen met deze rij doet: { rechts, links, weg } (functies of null). Pas bij het vegen uitgerekend. */
 function veegActies(r) {
   const id = r.dataset.id;
+  /* Een map (Mappen) of lijst (mapscherm): alleen naar links, het leesvenster (6 dec); niet lang indrukken. */
+  if (r.classList.contains('maprij')) {
+    if (r.closest('#mapScherm')) { const b = mapSchermStand.id, m = b && modelVan(b); return m && m.lijsten.has(id) ? { links: () => mapLijstLezen('lijst', id, b) } : {}; }
+    return centraalModel && centraalModel.mappen.has(id) ? { links: () => mapLijstLezen('map', id) } : {};
+  }
   if (r.classList.contains('logrij')) {
     const soort = logStand.open;
     return soort && id ? { rechts: () => logOpnieuw(soort, id), links: () => logRegelWegMetOngedaan(soort, id), weg: true, opnieuw: true } : {};
@@ -5864,6 +5875,45 @@ function actieLezen(a) {
     kn.addEventListener('click', () => { sluitKeuze(); gedaanNaarArchief([a]); });
     const kop = k.querySelector('.kop'); kop.insertBefore(kn, kop.querySelector('.kruis'));
   }
+}
+/* Het leesvenster van een map of lijst (6 dec): zoals bij een actie. Links het icoon in de mapkleur; rechts ster
+   (favoriet), potloodje (bewerken) en kruisje; de naam voluit, notitie en link, en de aantallen (open). */
+function mapLijstLezen(soort, id, b) {
+  const m = soort === 'map' ? centraalModel : modelVan(b), r = m && (soort === 'map' ? m.mappen : m.lijsten).get(id);
+  if (!r) return;
+  const kaart = soort === 'map' ? r : centraalModel && centraalModel.mappen.get(b), kl = kaart ? kleurVan(kaart) : ACCENT;
+  sluitKeuze();
+  const k = document.createElement('div');
+  k.id = 'keuze'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-modal', 'true'); k.setAttribute('aria-label', (soort === 'map' ? 'Map ' : 'Lijst ') + r.naam);
+  k.innerHTML = '<div class="paneel"><div class="kop"><span class="leesplek"></span><button class="icoonknop klein lsster" type="button"></button>' +
+    '<button class="icoonknop klein lsbewerk" type="button" aria-label="Bewerken">' + POTLOOD + '</button><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><h3 class="leesnaam"></h3></div>';
+  k.querySelector('.leesplek').innerHTML = soort === 'map' ? MAP_IC(kl) : LIJST_VOL(kl);
+  k.querySelector('.leesnaam').textContent = r.naam;
+  const vol = document.createElement('div'); vol.className = 'notitievol';
+  if (r.notitie || veiligeLink(r.link)) nregel(vol, NOTITIE_ICOON, notitieRegel({ notitie: r.notitie || '', link: veiligeLink(r.link) || '' }));
+  /* Aantallen (open); een map zonder kopie op dit apparaat: alleen wat bekend is. */
+  const tal = (n, een, meer) => n + ' ' + (n === 1 ? een : meer);
+  const mm = soort === 'map' ? (kopieVan(id) ? modelVan(id) : null) : m;
+  if (mm) {
+    let acties = 0, notities = 0;
+    for (const x of mm.items.values()) if (!isGedaan(x) && (soort === 'map' || x.lijst === id)) { if (x.soort === 'notitie') notities++; else acties++; }
+    const delen = soort === 'map' ? [tal(mm.lijsten.size, 'lijst', 'lijsten')] : (kaart ? [kaart.naam] : []);
+    delen.push(tal(acties, 'actie', 'acties')); if (notities) delen.push(tal(notities, 'notitie', 'notities'));
+    nregel(vol, soort === 'map' ? LIJST_IC : MAP_IC(kl), delen.join(' · '), 'grijs');
+  }
+  k.querySelector('.paneel').appendChild(vol);
+  const ster = k.querySelector('.lsster');
+  const sterZet = () => { const nu = (soort === 'map' ? centraalModel : modelVan(b)); const x = nu && (soort === 'map' ? nu.mappen : nu.lijsten).get(id), aan = !!(x && favNr(x));
+    ster.innerHTML = STER_GEEL(aan); ster.setAttribute('aria-pressed', String(aan)); ster.setAttribute('aria-label', 'Favoriet'); };
+  sterZet();
+  ster.addEventListener('click', () => { if (soort === 'map') favorietWisselen(id); else lijstFavorietWisselen(b, id); sterZet(); });
+  k.querySelector('.lsbewerk').addEventListener('click', () => { sluitKeuze(); if (soort === 'map') mapBewerken(id); else lijstBewerken(id, b); });
+  const kopOnder = document.querySelector('header').getBoundingClientRect().bottom;
+  k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)';
+  k.querySelector('.kruis').addEventListener('click', sluitKeuze);
+  const geopend = Date.now();
+  k.addEventListener('click', (e) => { if (e.target === k && Date.now() - geopend > 400) sluitKeuze(); });
+  keuzeTonen(k);
 }
 const rijVeeg = { rij: null, id: 0, x: 0, y: 0, dx: 0, bezig: false, uit: false, acties: null };
 function rijVeegKlaar(doe) {
@@ -6013,7 +6063,7 @@ $('midden').addEventListener('contextmenu', (e) => {
 });
 /* Na vegen geen klik meer (anders opent de actie of wordt hij gedaan). */
 $('midden').addEventListener('click', (e) => {
-  const r = e.target.closest && e.target.closest('.actierij, .logrij');
+  const r = e.target.closest && e.target.closest(VEEG_RIJ);
   if (!r) return;
   if (r.veegTot && Date.now() < r.veegTot) { e.stopPropagation(); e.preventDefault(); }
 }, true);
@@ -6346,7 +6396,7 @@ function mapRij(c, o) {
      schermlezer twee knoppen: de naam (kiezen) en het pijltje (openen); het icoon doet hetzelfde als de naam. */
   r.querySelector('.mapknop').setAttribute('tabindex', '-1'); r.querySelector('.mapknop').setAttribute('aria-hidden', 'true');
   r.querySelector('.nm').textContent = c.naam;
-  if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(c.link))); // het linkteken achter de naam
+  if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink()); // het linkteken achter de naam (tik: het leesvenster)
   /* De ster of ↓ achter de naam; geen ster onder de kop Favorieten (de kop zegt het al), wel bij Huidig. */
   const merk = merkVan(c);
   if (merk && !(o.geenSter && merk === 'fav')) blokMerk(r.querySelector('.nm'), merk);
@@ -7005,7 +7055,7 @@ function wanneerRegel(a, vandaag, groep) {
   return null;
 }
 /* Het linkje naast de naam, niet erin: de naam staat op één regel met "…", het linkje blijft zichtbaar. */
-function naamMetLink(rij, link) { naamMetTeken(rij, heeftLink(link)); }
+function naamMetLink(rij) { naamMetTeken(rij, heeftLink()); }
 function naamMetTeken(rij, teken) { let nr = rij.querySelector('.nmrij'); if (!nr) { nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm); } nr.append(teken); }
 /* Eén regel voor een actie of notitie, overal hetzelfde: Lijsten is de basis; het map- en lijstscherm en zoeken
    in alle mappen gebruiken dezelfde regel (zoekRij voegt alleen toe wat daar nodig is). */
@@ -7020,7 +7070,7 @@ function actieRij(a, vandaag, groep, metLijst, inVast) {
   r.setAttribute('aria-label', klaar ? a.naam + ' heropenen' : a.naam + ' gedaan');
   rij.querySelector('.nm').textContent = a.naam;
   if (a.nieuw && a.open && groep !== 'nieuw') naamMetTeken(rij, inNieuwTeken());
-  if (a.link) naamMetLink(rij, a.link);
+  if (a.link) naamMetLink(rij);
   const tekst = rij.querySelector('.tekst');
   const knop = rij.querySelector('.tekstknop');
   const wr = wanneerRegel(a, vandaag, groep);
@@ -7154,7 +7204,7 @@ function notitieRij(n, metLijst, inVast) {
   rij.querySelector('.blaadje').innerHTML = BLAADJE_RIJ;
   rij.querySelector('.blaadje').setAttribute('aria-label', n.naam + (klaar ? ' heropenen' : ' lezen'));
   rij.querySelector('.nm').textContent = n.naam;
-  if (n.link) naamMetLink(rij, n.link);
+  if (n.link) naamMetLink(rij);
   if (n.vast || n.prio) {
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (n.vast ? ', vastgezet' : '') + (n.prio ? ', ' + PRIO_NAAM[n.prio] : '');
     rij.querySelector('.tekstknop').appendChild(sr);
@@ -7244,7 +7294,7 @@ function lijstKop(titel, tal, open, klik, lijstId, extra) {
   if (gekozenHier) lijstKeusBalk(kop);
   const nm = document.createElement('span'); nm.className = 'lijstnaam';
   const nt = document.createElement('span'); nt.className = 'lnm'; nt.textContent = titel; nm.appendChild(nt);
-  { const lj = lijstId && huidigModel() ? huidigModel().lijsten.get(lijstId) : null; if (lj && veiligeLink(lj.link)) nm.appendChild(heeftLink(veiligeLink(lj.link))); }
+  { const lj = lijstId && huidigModel() ? huidigModel().lijsten.get(lijstId) : null; if (lj && veiligeLink(lj.link)) nm.appendChild(heeftLink(() => mapLijstLezen('lijst', lijstId, gekozen))); }
   const t = document.createElement('span'); t.className = 'tal'; t.textContent = tal;
   kop.append(kies, nm, t);
   if (extra) kop.appendChild(extra);
@@ -7440,7 +7490,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
         r.innerHTML = '<span class="lijstic">' + ic + '</span><span class="nm"></span>' +
           (grepen ? '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '<span class="lijsttal"></span><span class="naar" aria-hidden="true">' + PIJL_RECHTS + '</span>');
         r.querySelector('.nm').textContent = l.naam;
-        if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink(veiligeLink(l.link))); // zoals bij een map
+        if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink()); // zoals bij een map
         if (merkVan(l) && !(o.geenSter && merkVan(l) === 'fav')) blokMerk(r.querySelector('.nm'), merkVan(l)); // geen ster onder de kop Favorieten
         if (!grepen) {
           r.type = 'button';
