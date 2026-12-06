@@ -630,7 +630,9 @@ module.exports = async () => {
     T.__doen.handelen([{ actie: 'zet', soort: 'item', id: los.id, veld: 'notitie', oud: '', nieuw: 'om tien uur' }]); await rust(4000);
     const puts = od.puts - puts0, json = JSON.parse(od.bestanden['doen.json'].tekst), it = Object.values(json.items).find((x) => x.naam === 'Los');
     const gew = it && /notitie=(\d{4}-\d\d-\d\dT\d\d:\d\d)/.exec(it.gew || ''), afwijking = gew ? Math.abs(Date.parse(gew[1] + 'Z') - Date.now()) : null;
-    controle('eerste wijziging: één meting en één echte schrijfactie (2), geen botsing', puts === 2 && it.notitie === 'om tien uur', 'puts=' + puts + ' ' + od.verzoeken.slice(verzoeken0).join(' | '));
+    const klokPuts = od.verzoeken.slice(verzoeken0).filter((v) => /^PUT .*approot:\/doen-klok\.json/.test(v)).length;
+    /* Sinds 6 dec meet de app met een eigen klein bestand (doen-klok.json), niet door doen.json nog eens te schrijven. */
+    controle('eerste wijziging: één meting (doen-klok.json) en één echte schrijfactie in doen.json, geen botsing', puts === 1 && klokPuts === 1 && it.notitie === 'om tien uur', 'puts=' + puts + ' ' + od.verzoeken.slice(verzoeken0).join(' | '));
     controle('klokverschil gemeten (ongeveer 5 min) en de tijd van de wijziging gecorrigeerd (niet 5 min vooruit)', Math.abs(T.eval('scheefNu()') - 300000) < 20000 && afwijking !== null && afwijking < 120000, String(T.eval('scheefNu()')) + ' gew=' + (it && it.gew) + ' afwijking=' + afwijking);
     T.close(); vensters.length = 0;
   }
@@ -778,11 +780,12 @@ module.exports = async () => {
     od.serverNu = new Date(Date.now() - 90 * 864e5).toISOString();
     od.zet('doen.json', od.bestanden['doen.json'].tekst);
     const fouten = () => [...d.querySelectorAll('#meldingen .melding')].map((m) => m.textContent).join(' | ') + ' ' + String(w.__doen.sync.fout);
-    od.botsAantal = 4; const puts0 = od.puts; // de klokmeting en dan drie keer een echte botsing
+    od.botsAantal = 3; const puts0 = od.puts, v0 = od.verzoeken.length; // drie keer een echte botsing (de klokmeting gaat naar doen-klok.json)
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }]);
     await rust(2500);
     controle('verdachte klok + 3 botsingen: toch opgeslagen, geen "steeds tegelijk gewijzigd"', /Kaas/.test(R(od.bestanden['doen.json'].tekst)) && !/steeds tegelijk/.test(fouten()), fouten() + ' botsAantal=' + od.botsAantal);
-    controle('klok verdacht: één meting en drie botsingen, de vijfde keer geschreven', od.puts - puts0 === 5, 'puts=' + (od.puts - puts0));
+    const klokPuts = od.verzoeken.slice(v0).filter((v) => /^PUT .*approot:\/doen-klok\.json/.test(v)).length;
+    controle('klok verdacht: één meting (doen-klok.json) en drie botsingen, de vierde keer geschreven', od.puts - puts0 === 4 && klokPuts === 1, 'puts=' + (od.puts - puts0) + ' klok=' + klokPuts);
     controle('klokverschil gemeten en de handelingen verwerkt: meetvlag terug (nieuwe handelingen zonder meting worden weer gemeten)', w.__doen.sync.scheefGepeild === false, String(w.__doen.sync.scheefGepeild));
     w.close();
     // Vijf botsingen achter elkaar: wel de melding (het maximum blijft 4).
@@ -790,7 +793,7 @@ module.exports = async () => {
     const w2 = await start(od2); await rust(1500);
     od2.botsAantal = 50; const p2 = od2.puts;
     w2.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa03', velden: { naam: 'Eieren' } }]); await rust(2500);
-    controle('steeds botsingen: na vier botsingen (plus de ene klokmeting) de fout, geen valse "Bijgewerkt"', od2.puts - p2 === 5 && /steeds tegelijk/.test([...w2.document.querySelectorAll('#meldingen .melding')].map((m) => m.textContent).join(' ') + ' ' + String(w2.__doen.sync.fout)) && !/Eieren/.test(R(od2.bestanden['doen.json'].tekst)), String(w2.__doen.sync.fout) + ' puts=' + (od2.puts - p2) + ' ' + [...w2.document.querySelectorAll('#meldingen .melding')].map((m) => m.textContent).join('|'));
+    controle('steeds botsingen: na vier botsingen de fout (de klokmeting gaat apart), geen valse "Bijgewerkt"', od2.puts - p2 === 4 && /steeds tegelijk/.test([...w2.document.querySelectorAll('#meldingen .melding')].map((m) => m.textContent).join(' ') + ' ' + String(w2.__doen.sync.fout)) && !/Eieren/.test(R(od2.bestanden['doen.json'].tekst)), String(w2.__doen.sync.fout) + ' puts=' + (od2.puts - p2) + ' ' + [...w2.document.querySelectorAll('#meldingen .melding')].map((m) => m.textContent).join('|'));
     w2.close();
     // Verdachte klok bij het starten (gemeten), daarna klopt hij weer: de vlag gaat terug.
     const od3 = onedrive('actie;Kaas\n');

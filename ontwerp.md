@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0CC, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0CD, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -98,7 +98,8 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 - Meerdere vensters: `navigator.locks` (één ronde tegelijk, token één tegelijk, apparaatkenmerk), `stand`-kenmerk en
   het venster-kanaal (een opslag in het ene venster leest het andere meteen in).
 - Klokcontrole tegen de nieuwste servertijd die het apparaat kent; bij een verdachte klok niet opruimen en geen
-  dagbackup. Onleesbaar, leeg, nieuwer of verdwenen bestand: niets schrijven, melding.
+  dagbackup. Meten (klokverschil, of een verdachte klok): één keer per ronde een klein eigen bestand `doen-klok.json`
+  schrijven (met een streepje: nooit een mapbestand); de gegevensbestanden krijgen daardoor geen nieuwe versie. Onleesbaar, leeg, nieuwer of verdwenen bestand: niets schrijven, melding.
 - `navigator.storage.persist()`: de browser mag de opslag dan niet zelf opruimen (Instellingen toont ja/nee).
 
 ### 4.2 Botsingen tussen eigen apparaten

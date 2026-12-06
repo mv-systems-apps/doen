@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ue7vWiZuK0Z4vGS1Wgat7Dy8CPNkCALlhclk2wHSYzY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-QpT6WBgmw225cmwrZqBmt9ZZOqA8y5hxEAvURdnrhUg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0CC</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0CD</div>
   </section>
 </main>
 
@@ -3994,6 +3994,11 @@ const ONEDRIVE = {
     if (!res.ok) return { fout: res.status };
     return { item: this.item(await res.json()) };
   },
+  /* Een klein bestand op naam (over)schrijven voor de servertijd: het item, of null. */
+  async meten(appMap, naam, tekst) {
+    const res = await graph(this.pad.opNaam(appMap, naam) + ':/content', { method: 'PUT', headers: JSON_KOP, body: tekst });
+    return res.ok ? this.item(await res.json()) : null;
+  },
   /* Een bestand op naam (over)schrijven, zonder voorwaarde; true als het lukte. */
   async vervangen(appMap, naam, tekst) {
     const res = await graph(this.pad.opNaam(appMap, naam) + ':/content', { method: 'PUT', headers: JSON_KOP, body: tekst });
@@ -4501,17 +4506,25 @@ function rondeVooraf(appMap, b, verstuurd, voorDit) {
   return null;
 }
 /* Hetzelfde bestand ongewijzigd terugschrijven (veilig: zelfde inhoud), om de servertijd te meten. */
-async function zelfdeTerugschrijven(appMap, b, opgehaald, remoteTekst) {
-  const pr = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, remoteTekst);
-  if (pr.item) { zetKopie(b, nieuweKopie(remoteTekst, pr.item)); await bewaarKopie(b); }
+/* De klok meten zonder een gegevensbestand opnieuw te schrijven (dat gaf een nieuwe versie en liet elk ander apparaat
+   alles opnieuw ophalen): een klein eigen bestand, dat niemand ophaalt. Het antwoord geeft de servertijd: het
+   klokverschil en de nieuwste serverdag, bewaard bij de kopie van b. Met een streepje: nooit een mapnaam (doen_<id>). */
+const KLOK_BESTAND = 'doen-klok.json';
+async function klokMeten(appMap, b) {
+  sync.gepeild = true; // één meting per ronde is genoeg, ook voor een verdachte klok
+  const item = await OPSLAG.meten(appMap, KLOK_BESTAND, JSON.stringify({ apparaat, t: new Date().toISOString() }));
+  if (!item) return;
+  const dag = serverDag(item), k = kopieVan(b) || kopieVan('');
+  if (dag > sync.nieuwsteDag) sync.nieuwsteDag = dag;
+  if (k) { k.scheef = scheefVan(item); if (dag > (k.serverDag || '')) k.serverDag = dag; await bewaarKopie(b); }
 }
 /* Ronde, stap 2: handelingen met een nog niet gecorrigeerde tijd (tuRuw) en nog geen gemeten klokverschil: eerst één
-   keer hetzelfde bestand terugschrijven om het te meten (geeft true: opnieuw ophalen), dan de tijden corrigeren. */
+   keer de klok meten (klokMeten; geeft true: opnieuw ophalen), dan de tijden corrigeren. */
 async function klokTijdenCorrigeren(appMap, b, opgehaald, remoteTekst, inBehandeling) {
   if (!inBehandeling.some((h) => h.tuRuw)) return false;
   if (scheefNu() === null && !sync.scheefGepeild) {
     sync.scheefGepeild = true;
-    await zelfdeTerugschrijven(appMap, b, opgehaald, remoteTekst);
+    await klokMeten(appMap, b);
     return true;
   }
   const sch = scheefNu();
@@ -4612,11 +4625,11 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     const zelfde = !opgehaald.bytes && getekendeETag(b) === opgehaald.item.eTag && !!ronde.ok && !ronde.meerDanWachtrij;
     const onleesbaar = rondeGelezen(b, naam, ronde, opgehaald, remote);
     if (onleesbaar) return onleesbaar;
-    /* Verdacht (bv. na lang niet gebruiken): één keer hetzelfde bestand terugschrijven om de servertijd te
-       meten, ook als er iets te schrijven is (veilig: zelfde inhoud); daarna opnieuw, dan meestal niet meer verdacht. */
+    /* Verdacht (bv. na lang niet gebruiken): één keer de servertijd meten (klokMeten), ook als er iets te schrijven
+       is; daarna opnieuw, dan meestal niet meer verdacht. */
     if (ronde.klokVerdacht && !sync.gepeild) {
       sync.gepeild = true;
-      await zelfdeTerugschrijven(appMap, b, opgehaald, remoteTekst);
+      await klokMeten(appMap, b);
       continue;
     }
     const geschreven = await rondeSchrijven(appMap, b, naam, opgehaald, remoteTekst, ronde, vervangt, inBehandeling);
