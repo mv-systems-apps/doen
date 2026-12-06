@@ -96,6 +96,13 @@ async def main():
         goed = sd == 'rgb(155, 187, 221)|rgb(17, 22, 28)' and sl == 'rgb(51, 78, 104)|rgb(255, 255, 255)'
         print(f"  {'ok  ' if goed else 'FOUT'} kleurstaal Leisteen: donker licht met donker vinkje, licht ongewijzigd" + ('' if goed else ' — ' + sd + ' / ' + sl))
         if not goed: fouten.append('kleurstaal Leisteen')
+        # Prullenbak in donker (6 dec): duidelijk rood #F04438 (icoon en rand); licht #B42318.
+        PRU = """async (aan) => { sluitKeuze(); donkerZetten({ stand: aan ? 'aan' : 'uit' }); mapBewerken('c0001'); await new Promise((x) => setTimeout(x, 50));
+          const p = document.getElementById('mapWeg'), r = [getComputedStyle(p).borderTopColor, getComputedStyle(p.querySelector('svg')).stroke].join('|'); sluitKeuze(); donkerZetten({ stand: 'uit' }); return r; }"""
+        pd = await pg.evaluate(PRU, True); pl = await pg.evaluate(PRU, False)
+        goed = pd == 'rgb(240, 68, 56)|rgb(240, 68, 56)' and pl == 'rgb(180, 35, 24)|rgb(180, 35, 24)'
+        print(f"  {'ok  ' if goed else 'FOUT'} prullenbak: donker #F04438, licht #B42318" + ('' if goed else ' — ' + pd + ' / ' + pl))
+        if not goed: fouten.append('prullenbak rood')
         if pagefout: print('  FOUT pagina: ' + '; '.join(pagefout)); fouten.append('pagina')
         await b.close()
     print('\n' + ('GEEN FOUTEN' if not fouten else f'{len(fouten)} FOUT(EN): ' + ', '.join(fouten)))
