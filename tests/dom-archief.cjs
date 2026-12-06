@@ -140,15 +140,15 @@ module.exports = async () => {
     await slaap(1700); await rust(2000);
     (w.__doen.lijstenStand.dicht.delete('gedaan'), w.__doen.tekenLijsten()); await stil(20);
     const bellen = () => d.querySelector('#gedaan .actierij[data-id="' + w.__doen.acties.find((a) => a.naam === 'Bellen').id + '"]');
-    w.veegActies(bellen()).links(); await stil(30);
+    w.veegActies(bellen()).l.doe(); await stil(30);
     const kn = d.getElementById('eenNaarArchief');
     controle('leesvenster van een Gedaan-item: een archiefknop voor het kruisje, geen punaise en ster', !!kn && kn.nextElementSibling.classList.contains('kruis') && kn.getAttribute('aria-label') === 'Naar Archief' && !d.querySelector('#keuze .merk-vast'));
     kn.click(); await stil(30); await rust(2600);
     const t = R(od.bestanden['doen.json'].tekst);
     controle('alleen Bellen naar Archief, Schuur blijft gedaan; melding met Ongedaan maken', /^archief;Bellen;/m.test(t) && !/^archief;Schuur/m.test(t) && /^actie;Schuur;/m.test(t) && !d.getElementById('keuze') && /1 actie naar Archief/.test(d.getElementById('meldingen').textContent), t);
-    w.veegActies(d.querySelector('#gedaan .actierij')).links(); await stil(30);
+    w.veegActies(d.querySelector('#gedaan .actierij')).l.doe(); await stil(30);
     w.__doen.sluitKeuze(); w.eval("const a = acties.find((x) => x.naam === 'Schuur'); actieHeropenen(a, true)"); await stil(30); await rust(2000);
-    w.veegActies(d.querySelector('#doenLijst .actierij')).links(); await stil(30);
+    w.veegActies(d.querySelector('#doenLijst .actierij')).l.doe(); await stil(30);
     controle('een open item: geen archiefknop', !d.getElementById('eenNaarArchief'));
     w.__doen.sluitKeuze(); w.__doen.logOpenen('archief'); await stil(50);
     const hs = d.getElementById('archiefScherm'), dagen = () => [...hs.querySelectorAll('.loggroep')].map((g) => g.dataset.dag + ':' + g.querySelectorAll('.logrij').length).join();

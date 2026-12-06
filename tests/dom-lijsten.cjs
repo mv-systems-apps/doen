@@ -338,7 +338,7 @@ module.exports = async () => {
     /* Leesvenster: punaise en ster in de kop, meteen. Sinds 4 dec alleen wat niet in de kop van het bewerkscherm past:
        een smal scherm, dan staan ze allemaal hier. */
     Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 200 });
-    wP.veegActies(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"]')).links(); await stil(20);
+    wP.veegActies(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"]')).l.doe(); await stil(20);
     const k = dP.getElementById('keuze');
     controle('leesvenster: punaise, ! en ↓ in de kop (2 dec), uit', !!k.querySelector('.kop .merk-vast') && k.querySelector('.kop .merk-vast').getAttribute('aria-pressed') === 'false' && k.querySelector('.kop .merk-vast').nextElementSibling === k.querySelector('.kop .merk-hoog') && k.querySelector('.kop .merk-hoog').nextElementSibling === k.querySelector('.kop .merk-laag') && k.querySelector('.kop .merk-laag').nextElementSibling.classList.contains('kruis') && k.querySelector('.kop .merk-hoog').getAttribute('aria-label') === 'Belangrijk');
     k.querySelector('.merk-laag').click(); await stil(30); k.querySelector('.merk-hoog').click(); await stil(30);
@@ -551,7 +551,7 @@ module.exports = async () => {
     controle('tab Lijsten: Lijst?, favorieten, dan op naam', volg() === 'Lijst?,Tuin,Afval,Klussen', volg());
     /* Lang indrukken: Welke lijst?; naar links vegen: het leesvenster (1 dec, omgedraaid). */
     const rij = () => d.querySelector('#doenLijst .actierij[data-id="' + gras + '"]');
-    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).links()"); await stil(30);
+    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).l.doe()"); await stil(30);
     controle('vegen naar links: het leesvenster (niet Welke lijst?)', !!d.getElementById('keuze') && !/Welke lijst\?/.test(d.getElementById('keuze').textContent));
     w.__doen.sluitKeuze(); await stil(20);
     /* Rechtermuisknop (laptop): sinds 6 dec wat vegen doet (standaard Afvinken, Leesvenster), dan pin, ! en pijl. */
@@ -564,7 +564,7 @@ module.exports = async () => {
     rm().querySelectorAll('button')[1].click(); await stil(30);
     controle('menu, Leesvenster: het leesvenster', !rm() && !!d.getElementById('keuze') && !/Welke lijst\?/.test(d.getElementById('keuze').textContent));
     w.__doen.sluitKeuze(); await stil(20);
-    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).lang()"); await stil(30);
+    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).h()"); await stil(30);
     const k = d.getElementById('keuze');
     const opt = () => [...d.getElementById('keuze').querySelectorAll('.opties > *')].map((o) => o.classList.contains('optie') ? o.querySelector('.nm').textContent + (o.classList.contains('actief') ? '*' : '') : '[' + o.textContent.replace(/\s+/g, ' ').trim() + ']').join(',');
     controle('Welke lijst?: Lijst? (actief, gestippeld), Favorieten open, Lijsten dicht; lijsticoon in de mapkleur', !!k && /Welke lijst\?/.test(k.textContent) && /^Lijst\?\*,\[Favorieten ?1\],Tuin(, favoriet)?,\[Lijsten ?2\]$/.test(opt())
@@ -574,14 +574,14 @@ module.exports = async () => {
     controle('zoekveld (1 dec): zoals de andere zoekbalken, met links het vergrootglas of de pijl terug', !!k.querySelector('.zoek .invoerbalk .linksknop svg') && k.querySelector('.zoek input').placeholder === 'Lijst');
     [...k.querySelectorAll('.opties .optie')].find((o) => o.querySelector('.nm').textContent === 'Klussen').click(); await stil(30);
     controle('kiezen: meteen verplaatst, zonder melding', w.__doen.huidigModel().items.get(gras).lijst === 'l2222' && !d.getElementById('keuze') && ![...d.querySelectorAll('.melding')].some((m) => /Gras maaien/.test(m.textContent)));
-    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).lang()"); await stil(30);
+    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).h()"); await stil(30);
     controle('de huidige lijst in Lijsten: Lijsten staat open', /\[Lijsten ?2\],Afval,Klussen\*/.test(opt()), opt());
     { const z2 = d.querySelector('#keuze .zoek input'); z2.value = 'Schuur'; z2.dispatchEvent(new w.Event('input')); d.querySelector('#keuze .zoek .plusknop').click(); await stil(30); }
     controle('een nieuwe naam: lijst meteen gemaakt en de actie erin', (w.__doen.modelVan(huis).lijsten.get(w.__doen.huidigModel().items.get(gras).lijst) || {}).naam === 'Schuur');
-    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).lang()"); await stil(30);
+    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).h()"); await stil(30);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.querySelector('.nm').textContent === 'Lijst?').click(); await stil(30);
     controle('Lijst? kiezen: weer zonder lijst', (w.__doen.huidigModel().items.get(gras).lijst || '') === '');
-    w.eval("const r = document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]'); veegActies(r).lang()"); await stil(30);
+    w.eval("const r = document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]'); veegActies(r).h()"); await stil(30);
     controle('lang indrukken: Welke lijst?', !!d.getElementById('keuze') && /Welke lijst\?/.test(d.getElementById('keuze').textContent));
     w.__doen.sluitKeuze(); await stil(20);
     const werk = await maak('Werk');
@@ -589,7 +589,7 @@ module.exports = async () => {
     controle('mapscherm open en dan tabblad Lijsten: het scherm sluit, invoerbalk staat er', d.getElementById('mapScherm').hidden && !d.getElementById('balk-doen').hidden && !d.getElementById('scherm-doen').hidden && w.__doen.gekozen === werk);
     w.eval("gekozen = ''; mapGewisseld(); toonScherm('doen')"); await stil(40);
     controle('Zonder map gekozen: kop van de app "Zonder map", de items zonder blokkop; lang indrukken: het leesvenster (geen lijsten)', d.getElementById('kopNaam').textContent === 'Map?' && !d.querySelector('[data-blok="zonder"] .kopbalk')
-      && w.eval("veegActies(document.querySelector('#doenLijst .actierij')).lk") === 'not');
+      && w.eval("veegActies(document.querySelector('#doenLijst .actierij')).l.icoon") === 'not');
     w.close();
   }
 
@@ -878,23 +878,23 @@ module.exports = async () => {
     const rij = (id, waar) => d.querySelector((waar || '#doenLijst') + ' .actierij[data-id="' + id + '"]');
     const rec = (id) => JSON.stringify(w.__doen.modelVan(huis).items.get(id) || null);
     const va = w.veegActies(rij('v0001'));
-    controle('notitie: naar rechts kan nu (niet meer alleen links)', typeof va.rechts === 'function' && !va.archief);
+    controle('notitie: naar rechts kan nu (niet meer alleen links)', typeof va.r.doe === 'function' && va.r.w === 'vink');
     w.eval("blokOpen('gedaan'); tekenLijsten()"); await stil(20);
-    va.rechts(); await stil(30);
+    va.r.doe(); await stil(30);
     controle('naar rechts: de notitie vertrekt (doorgestreept)', rij('v0001').classList.contains('vertrekt') && rij('v0001').classList.contains('gedaan'));
     await slaap(1700);
     const gr = () => d.querySelector('#gedaan .actierij[data-id="v0001"]');
     controle('na 1,5 s: de notitie onder Gedaan, met een klaar-moment, "gedaan" in de regel; het blaadje heropent', !!gr() && !!JSON.parse(rec('v0001')).klaar && /gedaan/.test(gr().textContent) && /heropenen$/.test(gr().querySelector('.blaadje').getAttribute('aria-label')) && !d.querySelector('[data-blok="lijst:"] .actierij[data-id="v0001"]'), rec('v0001'));
     gr().querySelector('.blaadje').click(); await stil(50);
     controle('tik op het blaadje in Gedaan: weer open', !JSON.parse(rec('v0001')).klaar && !gr(), rec('v0001'));
-    w.veegActies(rij('v0001')).rechts(); await slaap(1700);
+    w.veegActies(rij('v0001')).r.doe(); await slaap(1700);
     const vg = w.veegActies(gr());
-    controle('in Gedaan: naar rechts = naar Archief', vg.rw === 'archief' && /^arch/.test(vg.rk), JSON.stringify([vg.rw, vg.rk]));
-    vg.rechts(); await stil(50);
+    controle('in Gedaan: naar rechts = naar Archief', vg.r.w === 'archief' && /^arch/.test(vg.r.icoon), JSON.stringify([vg.r.w, vg.r.icoon]));
+    vg.r.doe(); await stil(50);
     const arch = () => JSON.stringify([...w.__doen.modelVan(huis).archief.values()].map((r) => r.naam + ':' + (r.wat || '')));
     controle('naar Archief: weg uit Gedaan, in Archief als notitie; melding "1 notitie naar Archief."', rec('v0001') === 'null' && /Recept:notitie/.test(arch()) && /1 notitie naar Archief\./.test(d.getElementById('meldingen').textContent), arch());
-    w.veegActies(rij('v0003')).rechts(); await slaap(1700);
-    w.veegActies(d.querySelector('#gedaan .actierij[data-id="v0003"]')).rechts(); await stil(50);
+    w.veegActies(rij('v0003')).r.doe(); await slaap(1700);
+    w.veegActies(d.querySelector('#gedaan .actierij[data-id="v0003"]')).r.doe(); await stil(50);
     controle('een gedane actie naar rechts: ook naar Archief', rec('v0003') === 'null' && /Losse actie:"|Losse actie:\]|Losse actie:,|"Losse actie:"/.test(arch()), arch());
     const aid = [...w.__doen.modelVan(huis).archief.values()].find((r) => r.naam === 'Recept').id;
     w.eval("logStand.open = 'archief'"); w.eval("logOpnieuw('archief', '" + aid + "')"); await stil(50);
@@ -904,14 +904,14 @@ module.exports = async () => {
     if (!w.__doen.mapSchermStand.losOpen) { d.querySelector('#mapLos .kopbalk').click(); await stil(30); }
     const mr = (id) => rij(id, '#mapScherm');
     const vm = w.veegActies(mr('v0004') ? mr('v0004') : mr('v0002') || d.querySelector('#mapScherm .zoekrij'));
-    controle('mapscherm: regels in Lijst? kun je vegen (rechts, links, lang)', !!mr(w.__doen.notities.find((n) => n.naam === 'Recept').id) && ['rechts', 'links', 'lang'].every((k) => typeof w.veegActies(mr(w.__doen.notities.find((n) => n.naam === 'Recept').id))[k] === 'function'));
-    w.veegActies(mr(w.__doen.notities.find((n) => n.naam === 'Recept').id)).links(); await stil(40);
+    controle('mapscherm: regels in Lijst? kun je vegen (rechts, links, lang)', !!mr(w.__doen.notities.find((n) => n.naam === 'Recept').id) && (((x) => !!x.r && !!x.l && typeof x.h === 'function')(w.veegActies(mr(w.__doen.notities.find((n) => n.naam === 'Recept').id)))));
+    w.veegActies(mr(w.__doen.notities.find((n) => n.naam === 'Recept').id)).l.doe(); await stil(40);
     controle('mapscherm: naar links = het leesvenster', !!d.getElementById('keuze') && /Pasta/.test(d.getElementById('keuze').textContent));
     w.__doen.sluitKeuze(); await stil(20);
     w.__doen.lijstOpenen('l1111'); await stil(40);
-    w.veegActies(mr('v0002')).rechts(); await slaap(1700);
+    w.veegActies(mr('v0002')).r.doe(); await slaap(1700);
     controle('lijstscherm: naar rechts vinkt af', !!JSON.parse(rec('v0002')).klaar, rec('v0002'));
-    w.veegActies(mr('v0004')).rechts(); await slaap(1700);
+    w.veegActies(mr('v0004')).r.doe(); await slaap(1700);
     controle('lijstscherm: een notitie naar rechts gaat naar Gedaan', !!JSON.parse(rec('v0004')).klaar, rec('v0004'));
     (w.__doen.lijstSluiten(), w.__doen.mapSluiten()); await stil(30);
     d.getElementById('tab-doen').click(); await stil(30); d.getElementById('doenTekst').value = '/Gras'; d.getElementById('doenTekst').dispatchEvent(new w.Event('input')); await stil(60);
@@ -1311,13 +1311,13 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); await stil(30);
     const act = (n) => w.eval('veegActies(document.querySelector(' + JSON.stringify('#doenLijst .actierij[data-id="' + rij(n).dataset.id + '"]') + '))');
     const ga = act('Brood');
-    controle('Gedaan naar rechts op Terugzetten: het icoon van Opnieuw (lijst met plusje, 6 dec); vasthouden zonder map: het leesvenster', ga.rk === 'opn' && typeof ga.rechts === 'function' && typeof ga.lang === 'function' && ga.lk === 'not', [ga.rk, ga.lk]);
-    ga.rechts(); await stil(40);
+    controle('Gedaan naar rechts op Terugzetten: het icoon van Opnieuw (lijst met plusje, 6 dec); vasthouden zonder map: het leesvenster', ga.r.icoon === 'opn' && typeof ga.r.doe === 'function' && typeof ga.h === 'function' && ga.l.icoon === 'not', [ga.r.icoon, ga.l.icoon]);
+    ga.r.doe(); await stil(40);
     controle('… en zet hem terug (open)', w.__doen.zoekItem(rij('Brood').dataset.id).open);
     await kies2();
     async function kies2() { d.getElementById('tab-instellingen').click(); await stil(30); await kies('open', 'l', 'Niets'); await kies('open', 'h', 'Niets'); d.getElementById('tab-doen').click(); await stil(30); }
     const on = act('Melk');
-    controle('Niets: geen handeling (naar links, vasthouden); de rechtermuisknop houdt Lezen', !on.links && !on.lang && !on.lk && typeof on.lezen === 'function', [!!on.links, !!on.lang]);
+    controle('Niets: geen handeling (naar links, vasthouden); de rechtermuisknop houdt Lezen', !on.l && !on.h && typeof on.lezen === 'function', [!!on.l, !!on.h]);
     { const r = rij('Melk'), ev = (t, x) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 10 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
       ev('pointerdown', 300); ev('pointermove', 220); ev('pointermove', 140); const bezig = r.classList.contains('vegen'); ev('pointerup', 140); await stil(250);
       controle('naar links op Niets: de rij schuift niet en er opent niets', !bezig && !d.getElementById('keuze'), bezig); }
@@ -1325,7 +1325,7 @@ module.exports = async () => {
     w.eval("logOpenen('archief')"); await stil(40); await w.eval('window.__alleDagenOpen ? window.__alleDagenOpen() : 0');
     const lr = d.querySelector('#archiefScherm .logrij[data-id="vq001"]') || d.querySelector('#archiefScherm .logrij');
     const aa = lr ? w.eval('veegActies(document.querySelector("#archiefScherm .logrij[data-id=\'' + lr.dataset.id + '\']"))') : {};
-    controle('Archief: naar rechts Opnieuw (icoon), naar links op Niets: niet vegen; nooit vasthouden', !!lr && typeof aa.rechts === 'function' && aa.rk === 'opn' && !aa.links && !aa.lang, lr ? [aa.rk, !!aa.links] : 'geen logrij');
+    controle('Archief: naar rechts Opnieuw (icoon), naar links op Niets: niet vegen; nooit vasthouden', !!lr && !!aa.r && typeof aa.r.doe === 'function' && aa.r.icoon === 'opn' && !aa.l && !aa.h, lr ? [aa.r && aa.r.icoon, !!aa.l] : 'geen logrij');
     w.close();
   }
   /* 5zCR. Rechtermuisknop (6 dec): eerst wat naar rechts en naar links vegen doen (Instellingen › Vegen), dan bij een

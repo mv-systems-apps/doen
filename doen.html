@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Zw6R7Sn+S1jb1Pr6AWOgNh93HyjAqG1Ps5ELNUirdp0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gV7+BSMQrjHrKMEaRGtfZn5pwZeF6lor+aaU/wu3z4o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -862,7 +862,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0F4</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0F5</div>
   </section>
 </main>
 
@@ -5304,7 +5304,7 @@ document.addEventListener('click', (e) => {
   /* Net geveegd of lang ingedrukt (de klik die daarna komt): niets. */
   if ((r && r.veegTot && Date.now() < r.veegTot) || Date.now() < rijLang.slik) { e.preventDefault(); e.stopPropagation(); return; }
   const act = r && !r.classList.contains('logrij') ? veegActies(r) : {};
-  const lees = h.lezen || act.lezen || (r && r.classList.contains('maprij') && act.links);
+  const lees = h.lezen || act.lezen;
   if (!lees) return;
   e.preventDefault(); e.stopPropagation();
   lees();
@@ -5983,22 +5983,26 @@ const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KLEUR.wit, 28), not: VEEG_NOT
   /* Welke lijst? (Instellingen › Vegen). Terugzetten heeft het icoon van Opnieuw (opn): allebei weer open. */
   get lijst() { return lijstIcoon(ACCENT, false, 28); } };
 const VEEG_RIJ = '.actierij, .logrij, #mapLijst .maprij[data-id], #mapScherm .maprij[data-id]';
-/* Wat vegen met deze rij doet: { rechts, links, weg } (functies of null). Pas bij het vegen uitgerekend. */
+/* Wat vegen, vasthouden en het rechtermuismenu met deze rij doen, in één vorm:
+   { r, l: { doe, w, icoon, naam } of null (naar rechts, naar links), h: functie of null (vasthouden),
+     lezen: het leesvenster, merk: { id, b } bij een open item (vastzetten, belangrijk en onbelangrijk in het menu) }.
+   w is de handeling (Instellingen › Vegen), icoon de sleutel van VEEG_ICOON, naam de tekst in het menu.
+   Pas bij het vegen of klikken uitgerekend. */
+function veegGebaar(w, doe, ic, naam) { return w && doe[w] ? { doe: doe[w], w, icoon: ic[w], naam: naam || VEGEN_NAAM[w] } : null; }
 function veegActies(r) {
   const id = r.dataset.id;
-  /* Een map (Mappen) of lijst (mapscherm): alleen naar links, het leesvenster (6 dec); niet lang indrukken. */
+  /* Een map (Mappen) of lijst (mapscherm): alleen naar links, het leesvenster (6 dec); niet vasthouden. Het menu: Lezen. */
   if (r.classList.contains('maprij')) {
-    /* lezen: ook de rechtermuisknop (menu Lezen), zoals bij een actie. */
-    if (r.closest('#mapScherm')) { const b = mapSchermStand.id, m = b && modelVan(b), f = () => mapLijstLezen('lijst', id, b); return m && m.lijsten.has(id) ? { links: f, lezen: f } : {}; }
-    const f = () => mapLijstLezen('map', id);
-    return centraalModel && centraalModel.mappen.has(id) ? { links: f, lezen: f } : {};
+    const f = r.closest('#mapScherm') ? (() => { const b = mapSchermStand.id, m = b && modelVan(b); return m && m.lijsten.has(id) ? () => mapLijstLezen('lijst', id, b) : null; })()
+      : (centraalModel && centraalModel.mappen.has(id) ? () => mapLijstLezen('map', id) : null);
+    return f ? { r: null, l: veegGebaar('lezen', { lezen: f }, { lezen: 'not' }, 'Lezen'), h: null, lezen: f, merk: null } : {};
   }
   if (r.classList.contains('logrij')) {
     /* Archief: wat naar rechts en naar links doen staat in Instellingen › Vegen; niet vasthouden. */
     const soort = logStand.open;
     if (!soort || !id) return {};
     const doe = { opnieuw: () => logOpnieuw(soort, id), weg: () => logRegelWegMetOngedaan(soort, id) }, ic = { opnieuw: 'opn', weg: 'weg' };
-    return { rechts: doe[vegen.archief.r] || null, links: doe[vegen.archief.l] || null, rk: ic[vegen.archief.r], lk: ic[vegen.archief.l], rw: vegen.archief.r, lw: vegen.archief.l };
+    return { r: veegGebaar(vegen.archief.r, doe, ic), l: veegGebaar(vegen.archief.l, doe, ic), h: null, lezen: null, merk: null };
   }
   /* Een regel in het map- of lijstscherm: vegen zoals op Lijsten. Gevonden in alle mappen: alleen tikken. */
   const inMap = r.classList.contains('zoekrij');
@@ -6006,8 +6010,8 @@ function veegActies(r) {
   const a = inMap ? itemIn(r.dataset.b, id) : zoekItem(id);
   if (!a) return {};
   const weg = lijstenStand.vertrekt.has(a.id);
-  /* Wat naar rechts, naar links en vasthouden doen, staat in Instellingen › Vegen: voor een open item (ook net
-     afgevinkt: Afvinken zet hem dan terug) of een item in Gedaan. Welke lijst? zonder map: het leesvenster. */
+  /* Voor een open item (ook net afgevinkt: Afvinken zet hem dan terug, en heet in het menu Terugzetten) of een item in
+     Gedaan. Welke lijst? zonder map: het leesvenster. */
   const lijst = a.b && modelVan(a.b), gedaan = !a.open && !weg, g = vegen[gedaan ? 'gedaan' : 'open'];
   const doe = {
     vink: () => { if (a.open && !weg) actieAfvinken(a); else actieHeropenen(a, true); if (inMap) tekenMapScherm(); },
@@ -6017,8 +6021,9 @@ function veegActies(r) {
     lijst: lijst ? () => lijstWisselen(a) : () => actieLezen(a)
   };
   const ic = { vink: 'r', archief: archiefBewaren(centraalModel) > 0 ? 'arch' : 'archweg', terug: 'opn', lezen: 'not', lijst: lijst ? 'lijst' : 'not' };
-  return { rechts: doe[g.r] || null, links: doe[g.l] || null, lang: doe[g.h] || null, rk: ic[g.r], lk: ic[g.l], rw: g.r, lw: g.l,
-    lezen: doe.lezen, terugzetten: weg, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null };
+  const naam = (w) => (w === 'vink' && weg ? 'Terugzetten' : '');
+  return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: (g.h && doe[g.h]) || null,
+    lezen: doe.lezen, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null };
 }
 /* ---------- leesvenster ---------- */
 /* Het leesvenster (vegen naar links, lang indrukken, of een tik op het blaadje van een notitie). */
@@ -6077,7 +6082,7 @@ function rijVeegKlaar(doe) {
   v.rij = null;
   if (!r || !v.bezig) return;
   const breed = r.getBoundingClientRect().width || 1;
-  const actie = Math.abs(v.dx) >= breed / 3 ? (v.dx > 0 ? v.acties.rechts : v.acties.links) : null;
+  const ga = Math.abs(v.dx) >= breed / 3 ? (v.dx > 0 ? v.acties.r : v.acties.l) : null, actie = ga && ga.doe;
   r.classList.add('veegterug');
   r.style.setProperty('--dx', '0px');
   setTimeout(() => { r.classList.remove('vegen', 'veegterug'); for (const x of r.querySelectorAll(':scope > .vlaag, :scope > .vonder')) x.remove(); }, 160);
@@ -6116,9 +6121,9 @@ function rijLangDoe() {
   rijLangStop();
   if (!r || !ja || !r.isConnected) return;
   const act = veegActies(r);
-  if (!act.lang) return;
+  if (!act.h) return;
   r.veegTot = Date.now() + 400;
-  act.lang();
+  act.h();
 }
 $('midden').addEventListener('pointerdown', (e) => {
   /* Alleen met een vinger (of pen); met de muis klik je. */
@@ -6131,7 +6136,7 @@ $('midden').addEventListener('pointerdown', (e) => {
     rijLang.timer = setTimeout(() => {
       if (rijLang.rij !== r || rijVeeg.bezig) return;
       const act = veegActies(r);
-      if (!act.lang || act.weg || Math.abs($('midden').scrollTop - rijLang.scroll) >= 4) { rijLangStop(); return; }
+      if (!act.h || Math.abs($('midden').scrollTop - rijLang.scroll) >= 4) { rijLangStop(); return; }
       rijLang.klaar = true;
       tril();
       rijLang.slik = Infinity;
@@ -6152,7 +6157,7 @@ $('midden').addEventListener('pointermove', (e) => {
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
     /* Meer omhoog/omlaag dan opzij: de telefoon scrollt. Naar rechts zonder rondje: niets. */
     v.acties = veegActies(r);
-    if (Math.abs(dx) < 1.5 * Math.abs(dy) || (dx > 0 && !v.acties.rechts) || (dx < 0 && !v.acties.links)) { v.uit = true; return; }
+    if (Math.abs(dx) < 1.5 * Math.abs(dy) || (dx > 0 && !v.acties.r) || (dx < 0 && !v.acties.l)) { v.uit = true; return; }
     v.bezig = true;
     try { r.setPointerCapture(v.id); } catch (x) { /* al losgelaten */ }
     r.classList.add('vegen');
@@ -6161,9 +6166,9 @@ $('midden').addEventListener('pointermove', (e) => {
     r.prepend(laag); r.prepend(onder);
   }
   /* Alleen een kant met een handeling. */
-  v.dx = Math.max(v.acties.links ? -Infinity : 0, Math.min(v.acties.rechts ? Infinity : 0, dx));
+  v.dx = Math.max(v.acties.l ? -Infinity : 0, Math.min(v.acties.r ? Infinity : 0, dx));
   const onder = r.querySelector(':scope > .vonder');
-  const k = (v.dx >= 0 ? v.acties.rk : v.acties.lk) || 'leeg', kant = v.dx >= 0 ? '>' : '<';
+  const kg = v.dx >= 0 ? v.acties.r : v.acties.l, k = (kg && kg.icoon) || 'leeg', kant = v.dx >= 0 ? '>' : '<';
   if (onder.dataset.k !== k + kant) { onder.dataset.k = k + kant; onder.className = 'vonder ' + k + (v.dx >= 0 ? ' nr' : ' nl'); onder.innerHTML = VEEG_ICOON[k]; }
   r.style.setProperty('--dx', v.dx + 'px');
 }, { passive: true });
@@ -6186,11 +6191,10 @@ const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + A
   archief: () => icoon('ARCHIEF_IC', { kleur: ACCENT, maat: 20 }), terug: () => OPNIEUW_IC(ACCENT, 20), // terugzetten = weer open, zoals Opnieuw
   opnieuw: () => OPNIEUW_IC(ACCENT, 20), weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }) };
 function rijMenuKeuzes(act) {
-  if (!act.rw && !act.lw) return act.lezen ? [[OOG(17), 'Lezen', act.lezen]] : [];
   const uit = [];
-  for (const [w, doe] of [[act.rw, act.rechts], [act.lw, act.links]]) {
-    if (!doe || uit.some((k) => k[3] === w)) continue;
-    uit.push([MENU_IC[w](), w === 'vink' && act.terugzetten ? 'Terugzetten' : VEGEN_NAAM[w], doe, w]);
+  for (const g of [act.r, act.l]) {
+    if (!g || uit.some((k) => k[3] === g.w)) continue;
+    uit.push([MENU_IC[g.w](), g.naam, g.doe, g.w]);
   }
   if (act.merk) {
     const { id, b } = act.merk, it = itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
