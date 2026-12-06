@@ -137,8 +137,8 @@ module.exports = async () => {
     const id = (n) => wR.__doen.acties.find((a) => a.naam === n).id;
     wR.__doen.actieOpenen(id('Bellen')); await stil(30);
     const sch = dR.getElementById('actieScherm'), va = dR.getElementById('actieNotitie');
-    controle('actie: drie notitieknoppen in de kop, direct na de wisselknop (datum, bovenaan, onderaan), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Regel bovenaan,Regel onderaan'
-      && sch.querySelector('.wdkop .notknoppen').previousElementSibling.id === 'actieOmzetten' && !sch.querySelector('label[for="actieNotitie"]') && !sch.querySelector('.notkop'));
+    controle('actie: drie notitieknoppen in de kop, na de wisselknop en Lezen (6 dec) (datum, bovenaan, onderaan), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Regel bovenaan,Regel onderaan'
+      && sch.querySelector('.wdkop .notknoppen').previousElementSibling.id === 'actieLees' && dR.getElementById('actieLees').previousElementSibling.id === 'actieOmzetten' && !sch.querySelector('label[for="actieNotitie"]') && !sch.querySelector('.notkop'));
     const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Regel onderaan').dispatchEvent(pd);
     controle('de knoppen nemen de focus niet over (mousedown tegengehouden)', pd.defaultPrevented);
     knop(sch, 'Regel onderaan').click(); await stil(20);

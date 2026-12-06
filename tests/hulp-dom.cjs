@@ -65,9 +65,9 @@ function controle(naam, ok, extra) {
 
 /* ---------- gesimuleerde OneDrive ---------- */
 function onedrive(begintekst) {
-  const od = { bestanden: {}, puts: 0, verzoeken: [], botsBijVolgendePut: null };
+  const od = { bestanden: {}, puts: 0, verzoeken: [], botsBijVolgendePut: null, mappen: new Set() };
   let teller = 1;
-  const zet = (naam, tekst) => { const id = od.bestanden[naam] ? od.bestanden[naam].id : 'id-' + naam.replace(/\//g, '~') + (od.nieuweIds ? '-' + teller : ''); od.bestanden[naam] = { tekst, eTag: '"e' + (teller++) + '"', id, gewijzigd: od.serverNu || new Date().toISOString() }; };
+  const zet = (naam, tekst) => { if (naam.indexOf('/') !== -1) od.mappen.add(naam.slice(0, naam.lastIndexOf('/'))); const id = od.bestanden[naam] ? od.bestanden[naam].id : 'id-' + naam.replace(/\//g, '~') + (od.nieuweIds ? '-' + teller : ''); od.bestanden[naam] = { tekst, eTag: '"e' + (teller++) + '"', id, gewijzigd: od.serverNu || new Date().toISOString() }; };
   if (begintekst !== null) zet('doen.json', J(begintekst));
   od.zet = zet;
   const antwoord = (status, body, kop) => ({
@@ -100,26 +100,41 @@ function onedrive(begintekst) {
     if (od.druk && od.druk.keer > 0) { od.druk.keer--; return antwoord(429, {}, { 'Retry-After': od.druk.na }); }
     /* od.token401: zoveel keer 401 (het toegangstoken geldt niet meer). */
     if (od.token401 > 0) { od.token401--; return antwoord(401, {}); }
-    /* Mappen: een bestand met een pad (backups/doen/…) staat in die map; OneDrive maakt de mappen zelf bij het schrijven. */
+    /* Submappen (backups): od.mappen kent de submappen die er zijn (zet() met een pad maakt hem ook, voor het klaarzetten
+       in een test). POST children maakt er een (409 als hij er al is); PUT in een submap die er niet is: 404; de lijst
+       van een submap die er niet is: 404. od.pagina: zoveel per pagina, met @odata.nextLink. */
     const kinderen = (pad) => {
-      const pre = pad ? pad + '/' : '', uit = [], mappen = new Set();
+      const pre = pad ? pad + '/' : '', uit = [];
       for (const n of Object.keys(od.bestanden)) {
         if (n.indexOf(pre) !== 0) continue;
-        const rest = n.slice(pre.length), i = rest.indexOf('/');
-        if (i === -1) uit.push({ id: od.bestanden[n].id, name: rest, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd });
-        else if (!mappen.has(rest.slice(0, i))) { mappen.add(rest.slice(0, i)); uit.push({ id: 'map-' + pre + rest.slice(0, i), name: rest.slice(0, i), folder: { childCount: 1 } }); }
+        const rest = n.slice(pre.length);
+        if (rest.indexOf('/') === -1) uit.push({ id: od.bestanden[n].id, name: rest, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd });
       }
+      if (!pad) for (const mp of od.mappen) if (mp.indexOf('/') === -1) uit.push({ id: 'map-' + mp, name: mp, folder: { childCount: 1 } });
       return uit;
     };
-    if (/^\/me\/drive\/special\/approot\/children/.test(g)) return antwoord(200, { value: kinderen('') });
+    const pagina = (lijst, g) => {
+      const n = od.pagina || 999, van = +((/skip=(\d+)/.exec(g) || [])[1] || 0), deel = lijst.slice(van, van + n), uit = { value: deel };
+      if (van + n < lijst.length) uit['@odata.nextLink'] = (od.vervolgElders ? 'https://elders.test/v1.0' : 'https://graph.microsoft.com/v1.0') + g.replace(/&skip=\d+/, '') + '&skip=' + (van + n);
+      return uit;
+    };
+    if (/^\/me\/drive\/special\/approot\/children/.test(g) && methode === 'POST') {
+      const b = JSON.parse(init.body); od.mapGemaakt = (od.mapGemaakt || 0) + 1;
+      if (od.mappen.has(b.name)) return antwoord(409, {});
+      od.mappen.add(b.name); return antwoord(201, { id: 'map-' + b.name, name: b.name, folder: {} });
+    }
+    if (/^\/me\/drive\/special\/approot\/children/.test(g)) return antwoord(200, pagina(kinderen(''), g));
     const pk = /^\/me\/drive\/special\/approot:\/([^:?]+):\/children/.exec(g);
-    if (pk) { od.lijstVan = (od.lijstVan || []).concat(decodeURIComponent(pk[1])); const v = kinderen(decodeURIComponent(pk[1])); return v.length ? antwoord(200, { value: v }) : antwoord(404, {}); }
+    if (pk && od.paginaFout && /skip=/.test(g)) return antwoord(500, {});
+    if (pk) { const pad = decodeURIComponent(pk[1]); od.lijstVan = (od.lijstVan || []).concat(pad); return od.mappen.has(pad) ? antwoord(200, pagina(kinderen(pad), g)) : antwoord(404, {}); }
     let m = /^\/me\/drive\/special\/approot:\/([^:?]+)(:\/content)?/.exec(g);
     if (m) {
       const naam = decodeURIComponent(m[1]);
       if (methode === 'GET') return od.bestanden[naam] ? antwoord(200, metSelectie(item(naam), g)) : antwoord(404, {});
       if (methode === 'DELETE') { if (!od.bestanden[naam]) return antwoord(404, {}); delete od.bestanden[naam]; od.gewist = (od.gewist || []).concat(naam); return antwoord(204, {}); }
       if (methode === 'PUT') {
+        /* In een submap die er niet is (of od.putGeenMap: zoveel keer alsof): 404. */
+        if (naam.indexOf('/') !== -1 && (!od.mappen.has(naam.slice(0, naam.lastIndexOf('/'))) || od.putGeenMap > 0)) { if (od.putGeenMap > 0) od.putGeenMap--; return antwoord(404, {}); }
         if (od.bestanden[naam] && /conflictBehavior=fail/.test(g)) return antwoord(409, {});
         zet(naam, String(init.body));
         const nieuw = item(naam);

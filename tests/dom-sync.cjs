@@ -38,13 +38,13 @@ module.exports = async () => {
     const odK = onedrive('actie;Schilder bellen\n');
     odK.serverNu = new Date(Date.now() - 90 * 864e5).toISOString();
     odK.zet('doen.json', odK.bestanden['doen.json'].tekst);
-    odK.zet('backups/doen/doen_backup_20200101.json', '{}');
+    odK.zet('backups/doen_backup_20200101.json', '{}');
     const wK = await start(odK);
     await rust(800);
     wK.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kaa01', velden: { naam: 'Kaas' } }]);
     await rust(2500);
     const backups = Object.keys(odK.bestanden).filter((n) => /doen_backup_/.test(n));
-    controle('klok verdacht (servertijd): wijziging opgeslagen, geen dagbackup en niets opgeruimd (M1)', /Kaas/.test(R(odK.bestanden['doen.json'].tekst)) && backups.join() === 'backups/doen/doen_backup_20200101.json'
+    controle('klok verdacht (servertijd): wijziging opgeslagen, geen dagbackup en niets opgeruimd (M1)', /Kaas/.test(R(odK.bestanden['doen.json'].tekst)) && backups.join() === 'backups/doen_backup_20200101.json'
       && [...wK.document.querySelectorAll('#meldingen .melding')].some((m) => /datum van dit apparaat/.test(m.textContent)), backups.join());
   }
 
@@ -459,7 +459,7 @@ module.exports = async () => {
     const mapStand = od.bestanden['doen_k1111.json'] && JSON.parse(od.bestanden['doen_k1111.json'].tekst);
     controle('een handeling voor een map: doen_<id>.json aangemaakt met de map bovenaan en het item; doen.json niet geschreven', !!mapStand && mapStand.map.id === 'k1111' && mapStand.map.naam === 'Huis' && !!mapStand.items.h0001 && od.bestanden['doen.json'].tekst === centraalVoor && w.__doen.wachtrij.length === 0, JSON.stringify(mapStand));
     controle('… met een eigen kopie op dit apparaat (kopie_k1111) en een eigen model', !!(await w.__doen.kvLees('kopie_k1111')) && w.__doen.modelVan('k1111').items.has('h0001') && !w.__doen.model.items.has('h0001'));
-    controle('… en een dagbackup per bestand (backups/k1111/doen_k1111_backup_…), onthouden per bestand', Object.keys(od.bestanden).some((n) => /^backups\/k1111\/doen_k1111_backup_\d{8}\.json$/.test(n)) && typeof (await w.__doen.kvLees('backupDag')) === 'object', Object.keys(od.bestanden).join());
+    controle('… en een dagbackup per bestand (backups/doen_k1111_backup_…), onthouden per bestand', Object.keys(od.bestanden).some((n) => /^backups\/doen_k1111_backup_\d{8}\.json$/.test(n)) && typeof (await w.__doen.kvLees('backupDag')) === 'object', Object.keys(od.bestanden).join());
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'h0002', velden: { naam: 'Centraal erbij' } }, { actie: 'zet', soort: 'item', b: 'k1111', id: 'h0001', veld: 'notitie', oud: '', nieuw: 'lekt' }]); await rust(2500);
     controle('handelingen voor twee bestanden in één ronde: elk in zijn eigen bestand', !!JSON.parse(od.bestanden['doen.json'].tekst).items.h0002 && JSON.parse(od.bestanden['doen_k1111.json'].tekst).items.h0001.notitie === 'lekt' && !JSON.parse(od.bestanden['doen.json'].tekst).items.h0001);
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: 'k9999', id: 'h0003', velden: { naam: 'Nergens' } }]); await rust(2500);
@@ -879,41 +879,69 @@ module.exports = async () => {
       [opServer, kopie && kopie.eTag, od.bestanden['doen.json'].eTag, rij.map((h) => h.id).join()]);
     w.close();
   }
-  /* 5zCC. Dagbackups in backups/doen en backups/<id> (6 dec): per bestand zijn eigen map, één keer per ronde opgehaald;
-     opruimen per bestand; wat nog los in de app-map staat, blijft staan (dat verhuis je zelf). Backups openen: eerst
-     backups/, dan elke map; alleen bestanden die bij hun map horen. */
-  if (deel('5zCC dagbackups in een map per bestand (6 dec)')) {
-    const od = onedrive('actie;Los\n');
-    const w = await start(od); await rust(1500); const d = w.document;
-    let leeg; try { leeg = (await w.backupLijst()).length; } catch (e) { leeg = 'fout: ' + e.message; }
-    controle('nog geen map backups: Backups is leeg, geen fout', leeg === 0, String(leeg));
-    const plus = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.__doen.mapLijst().find((c) => c.naam === n).id; };
-    const huis = await plus('Huis'), werk = await plus('Werk');
-    const P = (b, x) => 'backups/' + (b || 'doen') + '/' + (b ? 'doen_' + b + '_backup_' : 'doen_backup_') + x + '.json';
-    /* Twee oude backups per bestand in dezelfde maand, ouder dan 14 dagen: de eerste van die maand blijft, de tweede moet weg. */
+  /* 5zCC. Dagbackups in de submap backups (6 dec, zoals Thuis): de app maakt de submap zelf (POST; 409 = bestond al);
+     opruimen en het aantal alleen in de submap en alleen het backuppatroon; Backups toont alleen de submap; wat in de
+     app-map staat (oud) blijft liggen; lange lijsten in pagina's (nextLink). */
+  if (deel('5zCC dagbackups in de submap backups (6 dec)')) {
     const kort = (x) => x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0');
+    const kv = kort(new Date());
     let dg = 17; while (new Date(Date.now() - dg * 864e5).getMonth() !== new Date(Date.now() - (dg + 1) * 864e5).getMonth()) dg++;
-    const k = kort(new Date(Date.now() - dg * 864e5)), k1 = kort(new Date(Date.now() - (dg + 1) * 864e5)), kv = kort(new Date());
-    for (const b of ['', huis, werk]) for (const x of [k, k1]) od.zet(P(b, x), '{}');
-    od.zet('doen_backup_' + k + '.json', '{}'); // nog niet verhuisd: blijft staan
-    od.zet('backups/doen/doen_' + huis + '_backup_' + k1 + '.json', '{}'); od.zet('backups/' + werk + '/doen_backup_' + k1 + '.json', '{}'); // in de verkeerde map: telt niet mee
-    await w.__doen.kvSet('backupDag', {});
-    const v0 = od.verzoeken.length, l0 = (od.lijstVan || []).length;
-    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kbl01', velden: { naam: 'Brood' } }]);
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'kbl02', velden: { naam: 'Gras' } }], huis));
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'kbl03', velden: { naam: 'Offerte' } }], werk)); await rust(3500);
-    const lijsten = (od.lijstVan || []).slice(l0).sort().join(), wortel = od.verzoeken.slice(v0).filter((x) => /^GET .*approot\/children/.test(x)).length;
-    const namen = Object.keys(od.bestanden);
-    const nieuw = ['', huis, werk].every((b) => namen.indexOf(P(b, kv)) !== -1);
-    const oudWeg = ['', huis, werk].every((b) => namen.indexOf(P(b, k)) === -1), eersteBlijft = ['', huis, werk].every((b) => namen.indexOf(P(b, k1)) !== -1);
-    controle('dagbackups: elk bestand in zijn eigen map (alleen die map opgehaald, niet de hele app-map); opruimen per bestand; los in de app-map blijft staan',
-      lijsten === ['backups/doen', 'backups/' + huis, 'backups/' + werk].sort().join() && wortel === 0 && nieuw && oudWeg && eersteBlijft && namen.indexOf('doen_backup_' + k + '.json') !== -1, [lijsten, wortel, nieuw, oudWeg, eersteBlijft]);
-    const l1 = (od.lijstVan || []).length;
-    const lijst = await w.backupLijst();
-    const per = {}; for (const x of lijst) per[x.b] = (per[x.b] || 0) + 1;
-    controle('Backups openen: backups/ en elke map daarin (4 lijsten); per bestand 2, de losse en de verkeerd geplaatste tellen niet',
-      (od.lijstVan || []).length - l1 === 4 && per[''] === 2 && per[huis] === 2 && per[werk] === 2 && lijst.length === 6, [(od.lijstVan || []).length - l1, JSON.stringify(per)]);
-    w.close();
+    const k = kort(new Date(Date.now() - dg * 864e5)), k1 = kort(new Date(Date.now() - (dg + 1) * 864e5));
+    /* 1. Nog geen submap: de eerste schrijfronde van de dag maakt hem en zet de backup erin; niets nieuws in de app-map. */
+    {
+      const od = onedrive('actie;Los\n');
+      const w = await start(od); await rust(1500);
+      let leeg; try { leeg = (await w.backupLijst()).length; } catch (e) { leeg = 'fout: ' + e.message; }
+      controle('nog geen submap: Backups is leeg, geen fout', leeg === 0, String(leeg));
+      const wortel0 = Object.keys(od.bestanden).filter((n) => n.indexOf('/') === -1).sort().join();
+      await w.__doen.kvSet('backupDag', {}); od.mappen.delete('backups'); for (const n of Object.keys(od.bestanden)) if (n.indexOf('backups/') === 0) delete od.bestanden[n];
+      w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kbs01', velden: { naam: 'Brood' } }]); await rust(3000);
+      const wortel1 = Object.keys(od.bestanden).filter((n) => n.indexOf('/') === -1 && n !== 'doen-klok.json').sort().join();
+      controle('eerste schrijfronde: submap gemaakt, backups/doen_backup_<vandaag>.json, niets nieuws in de app-map',
+        od.mappen.has('backups') && !!od.bestanden['backups/doen_backup_' + kv + '.json'] && wortel1 === wortel0.split(',').filter((n) => n !== 'doen-klok.json').join() && (od.mapGemaakt || 0) >= 1, [od.mapGemaakt, wortel0, wortel1]);
+      w.close();
+    }
+    /* 2. De submap bestond al (een ander apparaat maakte hem net: eerst 404, dan 409): de backup komt er gewoon in. */
+    {
+      const od = onedrive('actie;Los\n');
+      const w = await start(od); await rust(1500);
+      await w.__doen.kvSet('backupDag', {}); od.mappen.add('backups'); od.putGeenMap = 1; od.mapGemaakt = 0;
+      w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kbs02', velden: { naam: 'Kaas' } }]); await rust(3000);
+      controle('submap bestond al (409): de backup staat erin, geen melding', od.mapGemaakt === 1 && !!od.bestanden['backups/doen_backup_' + kv + '.json'] && !/Dagbackup/.test(String(w.__doen.sync.fout)), [od.mapGemaakt, Object.keys(od.bestanden).join()]);
+      w.close();
+    }
+    /* 3. Opruimen alleen in de submap, alleen het backuppatroon; een mapbackup gaat ook naar de submap; Backups toont alleen de submap. */
+    {
+      const od = onedrive('actie;Los\n');
+      const w = await start(od); await rust(1500); const d = w.document;
+      d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+      const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
+      for (const x of [k, k1]) { od.zet('backups/doen_backup_' + x + '.json', '{}'); od.zet('backups/doen_' + huis + '_backup_' + x + '.json', '{}'); }
+      od.zet('doen_backup_' + k + '.json', '{}'); // oud, in de app-map: blijft liggen
+      od.zet('backups/notities.txt', 'iets anders'); // geen backup: blijft staan
+      await w.__doen.kvSet('backupDag', {});
+      w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kbs03', velden: { naam: 'Brood' } }]);
+      w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'kbs04', velden: { naam: 'Gras' } }], huis)); await rust(3500);
+      const n = Object.keys(od.bestanden);
+      controle('mapbackup ook in de submap (backups/doen_<id>_backup_<vandaag>.json)', n.indexOf('backups/doen_' + huis + '_backup_' + kv + '.json') !== -1 && n.indexOf('doen_' + huis + '_backup_' + kv + '.json') === -1);
+      controle('opruimen: oude backups in de submap weg (de eerste van de maand blijft); dezelfde naam in de app-map en een ander bestand in de submap blijven',
+        n.indexOf('backups/doen_backup_' + k + '.json') === -1 && n.indexOf('backups/doen_' + huis + '_backup_' + k + '.json') === -1 && n.indexOf('backups/doen_backup_' + k1 + '.json') !== -1
+        && n.indexOf('doen_backup_' + k + '.json') !== -1 && n.indexOf('backups/notities.txt') !== -1, n.join());
+      const lijst = await w.backupLijst();
+      controle('Backups: alleen wat in de submap staat (4 backups; niet de oude in de app-map, niet notities.txt)', lijst.length === 4 && lijst.every((x) => x.naam !== 'notities.txt'), lijst.map((x) => x.naam).join());
+      /* Lange lijst: 2 per pagina, toch alles. */
+      od.pagina = 2; const lang = await w.backupLijst(); od.pagina = 0;
+      controle('lange lijst in pagina\'s (nextLink): toch alle backups', lang.length === 4, String(lang.length));
+      /* Voorwaarden (6 dec): alleen een vervolg bij Microsoft; een mislukte vervolgpagina of te veel pagina's: de hele lijst mislukt. */
+      const fout = async () => { try { await w.backupLijst(); return 'geen fout'; } catch (e) { return e.message; } };
+      const elders = (od.pagina = 2, od.vervolgElders = true, await fout()); od.vervolgElders = false;
+      const kapot = (od.paginaFout = true, await fout()); od.paginaFout = false;
+      for (let i = 0; i < 25; i++) od.zet('backups/los' + i + '.txt', 'x');
+      const telang = (od.pagina = 1, await fout()); od.pagina = 0;
+      controle('vervolg naar een ander adres, een mislukte vervolgpagina en meer dan 20 pagina\'s: de hele lijst mislukt (geen halve lijst)',
+        /onverwacht vervolg/.test(elders) && /code 500/.test(kapot) && /te lang/.test(telang) && !od.verzoeken.some((x) => /elders\.test/.test(x)), [elders, kapot, telang]);
+      w.close();
+    }
   }
   /* 5zCD. Zoeken in alle mappen (/) stopt als je Lijsten verlaat (6 dec): geen extra verzoeken per map op andere
      tabbladen; terug op Lijsten met de tekst nog in het veld: weer aan. */

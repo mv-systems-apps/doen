@@ -405,7 +405,7 @@ module.exports = async () => {
     {
       const od = onedrive('actie;Los\nactie;Melk\n');
       const w = await start(od); await rust(1500); const d = w.document;
-      od.zet('backups/doen/doen_backup_20261120.json', od.bestanden['doen.json'].tekst);
+      od.zet('backups/doen_backup_20261120.json', od.bestanden['doen.json'].tekst);
       d.getElementById('tab-instellingen').click(); await stil(50);
       await w.eval('backupsOpenen()'); await slaap(200);
       const best = d.querySelector('.backupbestand[data-b=""]'); if (best) best.click(); await stil(50);

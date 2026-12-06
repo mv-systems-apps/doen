@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-UUMlRycpxzwNMsYV2pnrSYdRCmzAZCrM9bcBpeomrFo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/CfvMxx1ixvMalvefWPMrOICfyWHgNWjQfOWs0zdjn0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -837,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0D6</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0D7</div>
   </section>
 </main>
 
@@ -1955,10 +1955,9 @@ const GELDIG_DOEL = (b) => b === '' || ID_PATROON.test(b);
 const BACKUP_NAAM = /^doen_backup_(\d{4})(\d{2})(\d{2})\.json$/;
 function backupPatroon(b) { return b ? new RegExp('^doen_' + b + '_backup_(\\d{4})(\\d{2})(\\d{2})\\.json$') : BACKUP_NAAM; }
 function backupNaam(kort, b) { return (b ? 'doen_' + b + '_backup_' : 'doen_backup_') + kort + '.json'; }
-/* Dagbackups staan per bestand in een eigen map: backups/doen (doen.json) en backups/<id> (een map; ids hebben 5 tekens,
-   dus nooit "doen"). Zo blijft elke lijst klein (geen grens van 999 in één map). */
+/* Dagbackups staan in de submap backups van de app-map (zoals Thuis), met dezelfde namen; de app maakt de submap zelf.
+   _voor_terugzetten blijft in de app-map. */
 const BACKUP_MAP = 'backups';
-function backupPad(b) { return BACKUP_MAP + '/' + (b || 'doen'); }
 /* Backups: de laatste 14 dagen, plus de eerste van elke maand van de laatste
    12 maanden. Geeft de namen die weg mogen; alleen exacte backupnamen van dat ene bestand (b). */
 function backupsWeg(namen, vandaag, b) {
@@ -4008,13 +4007,31 @@ const ONEDRIVE = {
     const res = await graph(this.pad.opNaam(appMap, naam) + ':/content', { method: 'PUT', headers: JSON_KOP, body: tekst });
     return res.ok;
   },
-  /* De bestanden in de app-map of in een map daarin (pad, bv. "backups/doen"): [{ id, naam, grootte, map }].
-     Een map die er (nog) niet is: leeg. */
-  async lijst(appMap, pad) {
-    const res = await graph((pad ? this.pad.opNaam(appMap, pad) + ':' : this.pad.appMap(appMap)) + '/children?$select=id,name,size,folder&$top=999');
-    if (pad && res.status === 404) return [];
-    if (!res.ok) throw new Error('code ' + res.status);
-    return ((await res.json()).value || []).map((i) => ({ id: i.id, naam: i.name, grootte: i.size || 0, map: !!i.folder }));
+  /* De bestanden in de app-map of in een submap (sub, bv. "backups"): [{ id, naam, grootte, map }]. Een submap die er
+     (nog) niet is: leeg. Lange lijsten komen in pagina's: het vervolg (@odata.nextLink) volgen, alleen naar Microsoft en
+     hooguit 20 pagina's; mislukt een vervolgpagina, dan mislukt de hele lijst (geen halve lijst als volledig). */
+  async lijst(appMap, sub) {
+    let adres = (sub ? this.pad.opNaam(appMap, sub) + ':' : this.pad.appMap(appMap)) + '/children?$select=id,name,size,folder&$top=999';
+    const uit = [];
+    for (let pagina = 0; adres && pagina < 20; pagina++) {
+      const res = await graph(adres);
+      if (sub && res.status === 404 && !pagina) return [];
+      if (!res.ok) throw new Error('code ' + res.status);
+      const j = await res.json();
+      for (const i of j.value || []) uit.push({ id: i.id, naam: i.name, grootte: i.size || 0, map: !!i.folder });
+      /* Alleen een vervolg bij Microsoft (het token gaat nergens anders heen); een ander adres: de lijst is niet compleet. */
+      const v = j['@odata.nextLink'];
+      if (v !== undefined && !(typeof v === 'string' && v.indexOf(GRAPH + '/') === 0)) throw new Error('lijst: onverwacht vervolg');
+      adres = v || '';
+    }
+    /* Een halve lijst geldt nooit als volledig: na 20 pagina's (20.000 bestanden) nog een vervolg = fout. */
+    if (adres) throw new Error('lijst: te lang');
+    return uit;
+  },
+  /* Een submap van de app-map maken; true als hij er nu is (409: bestond al). */
+  async mapMaken(appMap, naam) {
+    const res = await graph(this.pad.appMap(appMap) + '/children', { method: 'POST', headers: JSON_KOP, body: JSON.stringify({ name: naam, folder: {}, '@microsoft.graph.conflictBehavior': 'fail' }) });
+    return res.ok || res.status === 409;
   },
   async inhoud(appMap, id) {
     const res = await graph(this.pad.item(appMap, id));
@@ -4059,13 +4076,16 @@ async function dagbackup(appMap, tekst, b) {
   const vandaag = datumTekst(new Date());
   const kort = vandaag.replace(/-/g, '');
   if ((await backupDagVan(b)) === kort) return;
-  const res = await OPSLAG.maken(appMap, backupPad(b) + '/' + backupNaam(kort, b), tekst);
+  const pad = BACKUP_MAP + '/' + backupNaam(kort, b);
+  let res = await OPSLAG.maken(appMap, pad, tekst);
+  /* De submap is er (nog) niet: één keer maken (409 = een ander apparaat was eerder) en opnieuw. */
+  if (res.fout === 404 && await OPSLAG.mapMaken(appMap, BACKUP_MAP)) res = await OPSLAG.maken(appMap, pad, tekst);
   /* bestond: een ander apparaat maakte de backup van vandaag al. Anders mislukt: in het logboek. */
   if (res.fout) { logboek(['Dagbackup van ' + bestandsnaam(b) + ' niet gelukt (code ' + res.fout + ').']); return; }
   await backupDagZetten(b, kort);
   try {
-    /* Alleen de eigen map van dit bestand (backups/doen of backups/<id>): klein, en elk bestand één keer per dag. */
-    const items = await OPSLAG.lijst(appMap, backupPad(b));
+    /* Alleen de submap; backupsWeg geeft alleen exacte backupnamen van dit bestand. */
+    const items = await OPSLAG.lijst(appMap, BACKUP_MAP);
     const weg = new Set(backupsWeg(items.map((i) => i.naam), vandaag, b));
     for (const i of items) if (weg.has(i.naam)) await OPSLAG.weg(appMap, i.id);
     if (!b) backupTalZetten(items.filter((i) => BACKUP_NAAM.test(i.naam) && !weg.has(i.naam)).length);
@@ -9431,22 +9451,17 @@ $('archiefBewaren').addEventListener('click', () => logBewarenKiezen('archief'))
 const VOOR_TERUGZETTEN = 'doen_voor_terugzetten.json';
 /* Per bestand een eigen stand van vóór het terugzetten. */
 function voorNaam(b) { return b ? 'doen_' + b + '_voor_terugzetten.json' : VOOR_TERUGZETTEN; }
-/* Alle dagbackups, per bestand: b = '' voor doen.json, anders de id van de map. Eerst de mappen in backups/, dan
-   elke map tegelijk (alleen bij het openen van Backups). Alleen bestanden die bij hun map horen. */
+/* Alle dagbackups in de submap backups, per bestand: b = '' voor doen.json, anders de id van de map. */
 const MAPBACKUP_NAAM = /^doen_([a-z0-9]{3,12})_backup_(\d{4})(\d{2})(\d{2})\.json$/;
 async function backupLijst() {
   const appMap = await kvGet('map');
   if (!appMap) return [];
-  const mappen = (await OPSLAG.lijst(appMap, BACKUP_MAP)).filter((i) => i.map && (i.naam === 'doen' || ID_PATROON.test(i.naam)));
-  const inhoud = await Promise.all(mappen.map((m) => OPSLAG.lijst(appMap, BACKUP_MAP + '/' + m.naam)));
   const uit = [];
-  mappen.forEach((map, n) => {
-    for (const i of inhoud[n]) {
-      const c = BACKUP_NAAM.exec(i.naam), m = MAPBACKUP_NAAM.exec(i.naam);
-      if (c && map.naam === 'doen') uit.push(Object.assign({}, i, { b: '', datum: c[1] + '-' + c[2] + '-' + c[3] }));
-      else if (m && m[1] === map.naam) uit.push(Object.assign({}, i, { b: m[1], datum: m[2] + '-' + m[3] + '-' + m[4] }));
-    }
-  });
+  for (const i of await OPSLAG.lijst(appMap, BACKUP_MAP)) {
+    const c = BACKUP_NAAM.exec(i.naam), m = MAPBACKUP_NAAM.exec(i.naam);
+    if (c) uit.push(Object.assign({}, i, { b: '', datum: c[1] + '-' + c[2] + '-' + c[3] }));
+    else if (m) uit.push(Object.assign({}, i, { b: m[1], datum: m[2] + '-' + m[3] + '-' + m[4] }));
+  }
   return uit.sort((a, b) => (a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0));
 }
 /* Het aantal naast "Backups": onthouden, zonder netwerk (de lijst zelf pas bij openen). */
