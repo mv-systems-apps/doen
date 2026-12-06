@@ -258,9 +258,9 @@ module.exports = async () => {
     const g = datumTekstT(-1), v = datumTekstT(0), m = datumTekstT(1);
     const odD = onedrive('actie;Fiets;datum=' + v + '\nactie;Band;datum=' + m + '\nactie;Lamp;klaar=' + g + 'T10:00\n');
     const wD = await start(odD); await rust(1200); const dD = wD.document;
-    const kort = (d) => wD.eval("(() => { const x = dagVan('" + d + "'); return x.getDate() + ' ' + MAANDEN[x.getMonth()]; })()");
+    const kort = (d) => wD.eval("(() => { const x = dagVan('" + d + "'); return WEEKDAGEN[x.getDay()] + ' ' + x.getDate() + ' ' + MAANDEN[x.getMonth()]; })()"); // met de weekdag (6 dec)
     controle('relDag: gisteren, vandaag, morgen, anders leeg', wD.eval("[relDag('" + g + "'), relDag('" + v + "T09:00'), relDag('" + m + "'), relDag('" + datumTekstT(-2) + "')].join()") === 'gisteren,vandaag,morgen,');
-    controle('dagTekst: lang "gisteren 27 nov", kort "gisteren"; andere dag ongewijzigd', wD.eval("JSON.stringify(dagTekst('" + g + "', 'x'))") === JSON.stringify({ lang: 'gisteren ' + kort(g), kort: 'gisteren' }) && wD.eval("JSON.stringify(dagTekst('2020-01-01', 'x'))") === '{"lang":"x","kort":"x"}');
+    controle('dagTekst: lang "gisteren za 27 nov" (met de weekdag, 6 dec), kort "gisteren"; andere dag ongewijzigd', wD.eval("JSON.stringify(dagTekst('" + g + "', 'x'))") === JSON.stringify({ lang: 'gisteren ' + kort(g), kort: 'gisteren' }) && wD.eval("JSON.stringify(dagTekst('2020-01-01', 'x'))") === '{"lang":"x","kort":"x"}');
     wD.eval("Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return this.classList.contains('pas') ? 80 : 0; } }); Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get() { return this.classList.contains('pas') ? 200 : 0; } })");
     wD.__doen.tekenLijsten();
     dD.getElementById('tab-doen').click(); await stil(60);
@@ -268,7 +268,7 @@ module.exports = async () => {
     controle('Doen, past niet: "vandaag" en "morgen" zonder datum', wanneer('Fiets') === 'vandaag' && wanneer('Band') === 'morgen', wanneer('Fiets') + '|' + wanneer('Band'));
     wD.eval("delete HTMLElement.prototype.clientWidth; delete HTMLElement.prototype.scrollWidth"); wD.eval("Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return this.classList.contains('pas') ? 300 : 0; } }); Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get() { return this.classList.contains('pas') ? 200 : 0; } })");
     wD.eval('opnieuwMeten()'); await stil(60); // andere breedte: opnieuw meten zonder opnieuw te tekenen (review stap 5)
-    controle('andere breedte (opnieuwMeten), past nu wel: "vandaag 28 nov" en "morgen 29 nov"', wanneer('Fiets') === 'vandaag ' + kort(v) && wanneer('Band') === 'morgen ' + kort(m), wanneer('Fiets') + '|' + wanneer('Band'));
+    controle('andere breedte (opnieuwMeten), past nu wel: "vandaag zo 28 nov" en "morgen ma 29 nov"', wanneer('Fiets') === 'vandaag ' + kort(v) && wanneer('Band') === 'morgen ' + kort(m), wanneer('Fiets') + '|' + wanneer('Band'));
     controle('logboek: "gisteren 14:30"; kop Backups "Gisteren · …"', wD.eval("logTijd('" + g + " 14:30')") === 'gisteren 14:30' && /^Gisteren · /.test(wD.eval("datumLabel('" + g + "')")));
     wD.close();
   }
