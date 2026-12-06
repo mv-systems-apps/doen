@@ -67,7 +67,7 @@ function controle(naam, ok, extra) {
 function onedrive(begintekst) {
   const od = { bestanden: {}, puts: 0, verzoeken: [], botsBijVolgendePut: null };
   let teller = 1;
-  const zet = (naam, tekst) => { const id = od.bestanden[naam] ? od.bestanden[naam].id : 'id-' + naam + (od.nieuweIds ? '-' + teller : ''); od.bestanden[naam] = { tekst, eTag: '"e' + (teller++) + '"', id, gewijzigd: od.serverNu || new Date().toISOString() }; };
+  const zet = (naam, tekst) => { const id = od.bestanden[naam] ? od.bestanden[naam].id : 'id-' + naam.replace(/\//g, '~') + (od.nieuweIds ? '-' + teller : ''); od.bestanden[naam] = { tekst, eTag: '"e' + (teller++) + '"', id, gewijzigd: od.serverNu || new Date().toISOString() }; };
   if (begintekst !== null) zet('doen.json', J(begintekst));
   od.zet = zet;
   const antwoord = (status, body, kop) => ({
@@ -77,7 +77,7 @@ function onedrive(begintekst) {
   });
   /* Zoals de app-map: met $select geen downloadlink (gemeten in stap 1). */
   const metSelectie = (it, g) => { if (/\$select/.test(g)) delete it['@microsoft.graph.downloadUrl']; return it; };
-  const item = (naam) => ({ id: od.bestanden[naam].id, name: naam, eTag: od.bestanden[naam].eTag, lastModifiedDateTime: od.bestanden[naam].gewijzigd, '@microsoft.graph.downloadUrl': 'https://download.test/' + naam });
+  const item = (naam) => ({ id: od.bestanden[naam].id, name: naam.split('/').pop(), eTag: od.bestanden[naam].eTag, lastModifiedDateTime: od.bestanden[naam].gewijzigd, '@microsoft.graph.downloadUrl': 'https://download.test/' + naam });
   const naamVanId = (id) => Object.keys(od.bestanden).find((n) => od.bestanden[n].id === id);
   od.fetch = async (url, init) => {
     init = init || {};
@@ -100,6 +100,20 @@ function onedrive(begintekst) {
     if (od.druk && od.druk.keer > 0) { od.druk.keer--; return antwoord(429, {}, { 'Retry-After': od.druk.na }); }
     /* od.token401: zoveel keer 401 (het toegangstoken geldt niet meer). */
     if (od.token401 > 0) { od.token401--; return antwoord(401, {}); }
+    /* Mappen: een bestand met een pad (backups/doen/…) staat in die map; OneDrive maakt de mappen zelf bij het schrijven. */
+    const kinderen = (pad) => {
+      const pre = pad ? pad + '/' : '', uit = [], mappen = new Set();
+      for (const n of Object.keys(od.bestanden)) {
+        if (n.indexOf(pre) !== 0) continue;
+        const rest = n.slice(pre.length), i = rest.indexOf('/');
+        if (i === -1) uit.push({ id: od.bestanden[n].id, name: rest, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd });
+        else if (!mappen.has(rest.slice(0, i))) { mappen.add(rest.slice(0, i)); uit.push({ id: 'map-' + pre + rest.slice(0, i), name: rest.slice(0, i), folder: { childCount: 1 } }); }
+      }
+      return uit;
+    };
+    if (/^\/me\/drive\/special\/approot\/children/.test(g)) return antwoord(200, { value: kinderen('') });
+    const pk = /^\/me\/drive\/special\/approot:\/([^:?]+):\/children/.exec(g);
+    if (pk) { od.lijstVan = (od.lijstVan || []).concat(decodeURIComponent(pk[1])); const v = kinderen(decodeURIComponent(pk[1])); return v.length ? antwoord(200, { value: v }) : antwoord(404, {}); }
     let m = /^\/me\/drive\/special\/approot:\/([^:?]+)(:\/content)?/.exec(g);
     if (m) {
       const naam = decodeURIComponent(m[1]);
@@ -115,7 +129,6 @@ function onedrive(begintekst) {
       }
     }
     if (/^\/me\/drive\/special\/approot(\?|$)/.test(g)) return antwoord(200, { id: 'MAP', name: 'doen', folder: {} });
-    if (/^\/me\/drive\/special\/approot\/children/.test(g)) return antwoord(200, { value: Object.keys(od.bestanden).map((n) => ({ id: od.bestanden[n].id, name: n, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd })) });
     m = /^\/me\/drive\/items\/([^/?]+)(\/content)?/.exec(g);
     if (m) {
       const naam = naamVanId(m[1]);

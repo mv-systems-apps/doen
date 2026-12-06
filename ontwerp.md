@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0CE, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0CF, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -47,7 +47,8 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 |---|---|
 | `doen.json` | centraal: `versie`, `instellingen`, `mappen` (id → record), `items` van Map? |
 | `doen_<mapid>.json` | per map: `versie`, `map` (id en naam, als vangnet), `lijsten`, `items`, `archief` |
-| `doen_backup_JJJJMMDD.json`, `doen_<mapid>_backup_JJJJMMDD.json` | dagbackups, per bestand |
+| `backups/doen/doen_backup_JJJJMMDD.json`, `backups/<mapid>/doen_<mapid>_backup_JJJJMMDD.json` | dagbackups, per bestand een eigen map (elke lijst blijft klein) |
+| `doen-klok.json` | klokmeting (niemand haalt het op) |
 | `doen_voor_terugzetten.json`, `doen_<mapid>_voor_terugzetten.json` | stand van vóór terugzetten |
 
 - De bestandsnaam bevat de **id** van de map, niet de naam: hernoemen raakt geen bestand. Het mapbestand bevat zelf
@@ -265,7 +266,9 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Aanmelden: eigen PKCE-flow, eigen app-registratie, scope `Files.ReadWrite.AppFolder offline_access` (alleen de
   app-map). Het token staat in IndexedDB op het domein dat de apps delen; de kleine scope beperkt de schade.
 - Dagbackup per bestand dat die dag voor het eerst wordt geschreven; 14 dagen plus de eerste van elke maand
-  (12 maanden); niet bij een verdachte klok. De lijst van de app-map voor het opruimen: één keer per ronde.
+  (12 maanden); niet bij een verdachte klok. In `backups/doen` en `backups/<mapid>`; opruimen leest alleen die map.
+  Backups openen: `backups/` en dan elke map daarin tegelijk; alleen bestanden die bij hun map horen. Oudere backups
+  los in de app-map (van vóór 6 dec) ziet en ruimt de app niet meer; die verhuis je zelf.
 - Terugzetten per bestand (eerst `_voor_terugzetten`, dan Ongedaan maken); offline met een oranje bevestiging en een
   `vervang`-handeling vooraan.
 - Lokale backup per apparaat: één JSON (elk bestand zoals in OneDrive) en één CSV; eerst alles ophalen; offline wat er

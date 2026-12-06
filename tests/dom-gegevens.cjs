@@ -24,26 +24,26 @@ module.exports = async () => {
   /* 5z13. H1 ronde 4: terugzetten met een verdachte klok weigert; backups blijven. */
   if (deel('5z13 H1 ronde 4: terugzetten met een verdachte klok weigert; backups blijven.')) {
     const odZ = onedrive('actie;Schilder bellen\n');
-    odZ.zet('doen_backup_20261101.json', odZ.bestanden['doen.json'].tekst);
+    odZ.zet('backups/doen/doen_backup_20261101.json', odZ.bestanden['doen.json'].tekst);
     /* De klok van de telefoon loopt ruim een jaar voor: de server geeft steeds een tijd van 400 dagen eerder. */
     odZ.serverNu = new Date(Date.now() - 400 * 864e5).toISOString();
     odZ.zet('doen.json', odZ.bestanden['doen.json'].tekst);
     const wZ = await start(odZ); await rust(2500);
-    const ok = await wZ.eval("terugzetten(" + JSON.stringify(odZ.bestanden['doen_backup_20261101.json'].tekst) + ", true)");
+    const ok = await wZ.eval("terugzetten(" + JSON.stringify(odZ.bestanden['backups/doen/doen_backup_20261101.json'].tekst) + ", true)");
     const mZ = wZ.document.getElementById('m-terug');
-    controle('terugzetten met verdachte klok: geweigerd, backups blijven (H1 ronde 4)', ok === false && !!mZ && /datum van dit apparaat/.test(mZ.textContent) && !!odZ.bestanden['doen_backup_20261101.json'] && !odZ.bestanden['doen_voor_terugzetten.json'], mZ ? mZ.textContent : '');
+    controle('terugzetten met verdachte klok: geweigerd, backups blijven (H1 ronde 4)', ok === false && !!mZ && /datum van dit apparaat/.test(mZ.textContent) && !!odZ.bestanden['backups/doen/doen_backup_20261101.json'] && !odZ.bestanden['doen_voor_terugzetten.json'], mZ ? mZ.textContent : '');
     wZ.close();
   }
 
   if (deel('5z21 M3 data: beschadigd bestand met een wachtende wijziging → Backups-knop, terugzet')) {
     const odB3 = onedrive('actie;Koffie\n');
-    odB3.zet('doen_backup_20261122.json', J('actie;Koffie\nactie;Thee\n'));
+    odB3.zet('backups/doen/doen_backup_20261122.json', J('actie;Koffie\nactie;Thee\n'));
     const wB3 = await start(odB3); await slaap(1500);
     odB3.zet('doen.json', '{"versie": "kapot');
     wB3.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'brd01', velden: { naam: 'Brood' } }]); await rust(2500);
     const mB = wB3.document.getElementById('m-bestand');
     controle('beschadigd bestand: melding met Backups (M3 data)', !!mB && /Backups/.test(mB.textContent));
-    const ok = await wB3.eval('terugzetten(' + JSON.stringify(odB3.bestanden['doen_backup_20261122.json'].tekst) + ', true)');
+    const ok = await wB3.eval('terugzetten(' + JSON.stringify(odB3.bestanden['backups/doen/doen_backup_20261122.json'].tekst) + ', true)');
     await rust(2500);
     const tB3 = R(odB3.bestanden['doen.json'].tekst);
     controle('beschadigd bestand: terugzetten lukt ondanks wachtende wijziging, die komt erbij', ok === true && /^actie;Thee$/m.test(tB3) && /^actie;Brood$/m.test(tB3) && wB3.__doen.wachtrij.length === 0, tB3);
@@ -167,8 +167,8 @@ module.exports = async () => {
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'h1111', velden: { naam: 'Gras', lijst: 'l1111' } }], huis));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'w1111', velden: { naam: 'Offerte' } }], werk)); await rust(2500);
     const huisOud = od.bestanden['doen_' + huis + '.json'].tekst;
-    od.zet('doen_' + huis + '_backup_20261120.json', huisOud);
-    od.zet('doen_backup_20261120.json', od.bestanden['doen.json'].tekst);
+    od.zet('backups/' + huis + '/doen_' + huis + '_backup_20261120.json', huisOud);
+    od.zet('backups/doen/doen_backup_20261120.json', od.bestanden['doen.json'].tekst);
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], huis)); await rust(2500);
     /* 1. Backups: eerst de bestanden, dan de datums van Huis, bekijken en terugzetten met Ongedaan maken. */
     d.getElementById('tab-instellingen').click(); await stil(50);
