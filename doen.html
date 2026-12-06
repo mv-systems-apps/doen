@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-E9YmklyDIhprqvhSG5TFDfiJeZUkewp/2hf7XHOY30w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-o2qAC/adjA6Fu+u0ThP+iQl6/WvKZz3iTNdPvzJpIuc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -397,6 +397,8 @@
      eventueel een pijltje om in te klappen). Elke lijst in de app ziet er zo uit. */
   /* Per telefoon (niet in doen.json): een klein grijs telefoontje, rechts in de kop of achter het label. */
   .kopbalk .pertel{margin-left:auto;flex-shrink:0}
+  /* Instellingen: de naam vult de kop, rechts het telefoontje, (Synchroniseren) alles klappen en het pijltje. */
+  #scherm-instellingen .blok > .kopbalk > h2{flex:1}
   .pertel.klein{vertical-align:-2px;margin-left:2px}
   .kopbalk{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--tint);border:1px solid var(--lijn);border-bottom:0;text-align:left;font:inherit}
   .blokmerk{display:inline-block;margin-left:8px;vertical-align:-3px;line-height:0}
@@ -771,7 +773,7 @@
     <div id="archiefScherm"></div>
   </section>
   <section class="scherm" id="scherm-instellingen" aria-labelledby="tab-instellingen" hidden>
-    <div class="blok">
+    <div class="blok" data-klap="sync">
       <div class="kopbalk"><h2>Synchroniseren</h2></div>
       <div class="kaart">
         <div class="synctoestand" id="syncToestand">
@@ -785,7 +787,7 @@
         </div>
       </div>
     </div>
-    <div class="blok">
+    <div class="blok" data-klap="lijsten">
       <div class="kopbalk"><h2>Lijsten</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
@@ -794,7 +796,7 @@
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
-    <div class="blok">
+    <div class="blok" data-klap="weergave">
       <div class="kopbalk"><h2>Weergave</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="rij"><span class="label" id="tabbalkLabel">Tabbalk</span><button class="schakel" id="swTabbalk" type="button" role="switch" aria-labelledby="tabbalkLabel"></button></div>
@@ -806,7 +808,7 @@
         <div class="rij"><span class="label" id="donkerLabel">Donker</span><button class="mveld" id="donkerStand" type="button" aria-labelledby="donkerLabel donkerStand" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
-    <div class="blok">
+    <div class="blok" data-klap="bewaren">
       <div class="kopbalk"><h2>Bewaren</h2></div>
       <div class="kaart">
         <div class="rij"><span class="label" id="archiefLabel">Archief bijhouden</span><button class="mveld" id="archiefBewaren" type="button" aria-labelledby="archiefLabel archiefBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -814,7 +816,7 @@
         <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein kl-grijs" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
-    <div class="blok">
+    <div class="blok" data-klap="lokaal">
       <div class="kopbalk" id="lokaalKop"><h2 id="lokaalTitel">Lokale backup</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart" id="lokaalKaart">
         <div class="rij"><span class="label">Laatste</span><span class="waarde" id="lokaalLaatst">—</span></div>
@@ -825,7 +827,7 @@
         <input type="file" id="lokaalBestand" accept=".json,application/json" hidden>
       </div>
     </div>
-    <div class="blok">
+    <div class="blok" data-klap="gegevens">
       <div class="kopbalk"><h2>Gegevens</h2></div>
       <div class="kaart">
         <button class="rij knoprij" id="naarBackups" type="button"><span class="label">Backups</span><span class="waarde" id="backupAantal"></span>
@@ -834,7 +836,7 @@
           <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="blok">
+    <div class="blok" data-klap="app">
       <div class="kopbalk"><h2>App</h2></div>
       <div class="kaart">
         <div class="rij"><span class="label">Browser</span><span class="waarde" id="appBrowser">—</span></div>
@@ -842,7 +844,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0E3</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0E4</div>
   </section>
 </main>
 
@@ -3247,11 +3249,14 @@ const KEUZES = {
   /* Welke blokken in Lijsten dicht staan (per apparaat). Gedaan staat standaard dicht. */
   /* Volgende week vanaf (per apparaat): 0 = n.v.t., 1–7 = maandag–zondag. */
   volgendeWeek: { lees: (v) => zetVolgendeWeek(v), waarde: () => volgendeWeekVanaf, leeg: () => zetVolgendeWeek(0) },
+  /* Welke blokken in Instellingen open staan (per apparaat); standaard alles dicht (6 dec). */
+  instOpen: { lees: (v) => { instOpen = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 20).slice(0, 20) : []); }, waarde: () => Array.from(instOpen), leeg: () => { instOpen = new Set(); } },
   doenDicht: { lees: (v) => { lijstenStand.dicht = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 40).slice(0, 500) : ['gedaan']); },
     waarde: () => Array.from(lijstenStand.dicht), leeg: () => { lijstenStand.dicht = new Set(['gedaan']); } },
   doenStandaard: { lees: (v) => { lijstenStand.standaard = FILTER_SOORTEN.indexOf(v) !== -1 ? v : 'alles'; lijstenStand.filter = lijstenStand.standaard; }, waarde: () => lijstenStand.standaard, leeg: () => { lijstenStand.standaard = 'alles'; lijstenStand.filter = 'alles'; } }
 };
 const backupTal = { n: null };
+let instOpen = new Set();
 const lokaal = { herinner: 'nooit', bewaar: 12, laatst: 0, backupMapNaam: '' };
 const LOKAAL_HERINNER = { nooit: 0, w: 7, '2w': 14, m: 30 };
 const LOKAAL_HER_NAAM = { nooit: 'Nooit', w: 'Elke week', '2w': 'Elke 2 weken', m: 'Elke maand' };
@@ -4839,6 +4844,30 @@ function botsingTonen(e) {
   ]);
 }
 async function botsingenTerug() { for (const e of (await kvGet('botsingen')) || []) botsingTonen(e); }
+
+/* Instellingen: elk blok klapt in en uit (een tik op de kop of het pijltje), per apparaat onthouden (instOpen),
+   standaard dicht. In de kop van Synchroniseren alles in- of uitklappen. */
+const instBlokken = () => [...document.querySelectorAll('#scherm-instellingen .blok[data-klap]')];
+function instKlappen() {
+  const blokken = instBlokken(), alles = blokken.every((b) => instOpen.has(b.dataset.klap));
+  for (const b of blokken) {
+    const open = instOpen.has(b.dataset.klap), pijl = b.querySelector(':scope > .kopbalk > .klappijl');
+    for (const k of b.querySelectorAll(':scope > .kaart')) k.hidden = !open;
+    pijl.setAttribute('aria-expanded', String(open)); pijl.setAttribute('aria-label', b.querySelector('h2').textContent + ' ' + (open ? 'dichtklappen' : 'openklappen')); pijl.innerHTML = KLAPPIJL(open);
+  }
+  const ak = $('instAllesKlappen');
+  ak.innerHTML = alles ? KLAP_IN : KLAP_UIT; ak.setAttribute('aria-label', alles ? 'Alles dichtklappen' : 'Alles openklappen');
+}
+function instKlapKlaarzetten() {
+  for (const b of instBlokken()) {
+    const kop = b.querySelector(':scope > .kopbalk');
+    kop.classList.add('klapbaar'); kop.appendChild(klapPijl('klappijl', b.querySelector('h2').textContent, false));
+    kop.addEventListener('click', (e) => { if (e.target.closest('#instAllesKlappen')) return; const k = b.dataset.klap; if (instOpen.has(k)) instOpen.delete(k); else instOpen.add(k); keuzeBewaren('instOpen'); instKlappen(); });
+  }
+  const ak = document.createElement('button'); ak.type = 'button'; ak.className = 'icoonknop klein alleskl'; ak.id = 'instAllesKlappen';
+  ak.addEventListener('click', () => { const alles = instBlokken().every((b) => instOpen.has(b.dataset.klap)); instOpen = new Set(alles ? [] : instBlokken().map((b) => b.dataset.klap)); keuzeBewaren('instOpen'); instKlappen(); });
+  document.querySelector('#scherm-instellingen .blok[data-klap="sync"] > .kopbalk > h2').after(ak);
+}
 
 /* De toestand bovenaan Instellingen: icoon, één woord, wat het betekent, en de knop. */
 function tekenToestand(auth, appMap) {
@@ -9979,6 +10008,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
     await apparaatLaden();
     weergaveToepassen();
     openMetToepassen();
+    instKlapKlaarzetten(); instKlappen();
     mapGewisseld();
     /* Altijd op Lijsten: geen map gekozen = Zonder map. */
     toonScherm('doen');

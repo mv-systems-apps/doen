@@ -408,4 +408,29 @@ module.exports = async () => {
     w2.close();
   }
 
+  /* 5zCO. Instellingen: elk blok klapt in en uit (6 dec), per apparaat onthouden, standaard dicht; in de kop van
+     Synchroniseren alles in- of uitklappen. */
+  if (deel('5zCO instellingen inklappen (6 dec)')) {
+    const od = onedrive('actie;Los\n'), idb = new (require('fake-indexeddb').IDBFactory)();
+    let w = await start(od, true, idb); await rust(800); let d = w.document;
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    const blokken = () => [...d.querySelectorAll('#scherm-instellingen .blok[data-klap]')];
+    const open = () => blokken().filter((b) => !b.querySelector('.kaart').hidden).map((b) => b.dataset.klap).join();
+    const ak = () => d.getElementById('instAllesKlappen');
+    controle('standaard alles dicht (7 blokken, Synchroniseren ook); alles klappen in de kop van Synchroniseren', blokken().length === 7 && open() === '' && !!ak() && ak().closest('.blok').dataset.klap === 'sync' && ak().getAttribute('aria-label') === 'Alles openklappen', [blokken().length, open()]);
+    const kop = (k) => d.querySelector('#scherm-instellingen .blok[data-klap="' + k + '"] > .kopbalk');
+    kop('weergave').querySelector('h2').click(); await stil(30);
+    const pijl = kop('weergave').querySelector('.klappijl');
+    controle('tik op de kop: Weergave open, pijltje aria-expanded; bewaard', open() === 'weergave' && pijl.getAttribute('aria-expanded') === 'true' && JSON.stringify(await w.__doen.kvGet('instOpen')) === '["weergave"]', [open(), pijl.getAttribute('aria-expanded')]);
+    pijl.click(); await stil(30);
+    controle('tik op het pijltje: weer dicht', open() === '', open());
+    ak().click(); await stil(30);
+    const allesOpen = open(), lab = ak().getAttribute('aria-label');
+    ak().click(); await stil(30);
+    controle('alles klappen: alles open (dan "Alles dichtklappen"), nog eens: alles dicht', allesOpen === 'sync,lijsten,weergave,bewaren,lokaal,gegevens,app' && lab === 'Alles dichtklappen' && open() === '', [allesOpen, lab, open()]);
+    kop('bewaren').click(); await stil(30); w.close();
+    w = await start(od, true, idb); await rust(800); d = w.document;
+    controle('per apparaat onthouden: na opnieuw starten staat Bewaren open', open() === 'bewaren', open());
+    w.close();
+  }
 };

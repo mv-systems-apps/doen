@@ -74,7 +74,8 @@ async def main():
         await pg.evaluate("() => { volleHoogte.h = innerHeight; document.body.classList.remove('typen'); const v = document.getElementById('doenTekst'); v.value = ''; v.dispatchEvent(new Event('input')); v.blur(); }")
 
         # 8. Standaard tonen: altijd kort, op elke breedte
-        await pg.evaluate("() => window.__doen.toonScherm('instellingen')"); await pg.wait_for_timeout(150)
+        # Instellingen klapt sinds 6 dec in (standaard dicht): voor het meten alles open.
+        await pg.evaluate("() => { window.__doen.toonScherm('instellingen'); instOpen = new Set(instBlokken().map((b) => b.dataset.klap)); instKlappen(); }"); await pg.wait_for_timeout(150)
         smal = await pg.evaluate("() => [...document.querySelectorAll('#doenStandaard button')].map((b) => b.textContent).join(' ')")
         await pg.set_viewport_size({'width': 600, 'height': 700}); await pg.wait_for_timeout(400)
         breed = await pg.evaluate("() => [...document.querySelectorAll('#doenStandaard button')].map((b) => b.textContent).join(' ')")
