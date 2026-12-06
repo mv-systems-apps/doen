@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0FF, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-100, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -236,7 +236,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Elk blok klapt in en uit (tik op de kop of het pijltje), per apparaat onthouden, standaard alles dicht. In de kop van
   Synchroniseren het icoon alles in- of uitklappen (zoals op Lijsten).
 - Vegen (per apparaat; tussen Weergave en Bewaren), drie groepen; standaard zoals voorheen:
-  acties en notities (naar rechts, naar links, vasthouden: Afvinken · Leesvenster · Welke lijst? · Niets),
+  acties en notities (naar rechts, naar links, vasthouden, dubbelklik: Afvinken · Leesvenster · Welke lijst? · Niets),
   in Gedaan (Naar Archief · Terugzetten · Leesvenster · Welke lijst? · Niets), in Archief (naar rechts, naar links:
   Opnieuw · Verwijderen · Niets). Niets: die kant schuift niet. Afvinken zet een net afgevinkte regel terug. Welke lijst?
   zonder map: het leesvenster. Het icoon achter de regel volgt de handeling.
@@ -264,6 +264,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   kerntest bewaakt dat, ook dat `KLEUR` en `:root` gelijk zijn.
 - Onder de kop van elk venster van onderen staat altijd een lijn (`--lijn`), zoals Thuis; in het leesvenster onder de
   naam (kop en naam samen zijn de kop).
+- Dubbelklik of dubbeltik (Instellingen › Vegen, per groep, standaard Niets): alleen als hij ingesteld is, wacht een gewone
+  klik 250 ms (`DUBBEL_MS`) en gaat dan alsnog door; rondje, blaadje, linkteken en Enter blijven direct.
 - Vegen aan een venster kan aan het greepje en aan de hele kop (niet op een knop of veld), zoals Thuis; omhoog in een
   venster dat niet groter kan, veert het een kwart mee (hooguit 16 px) en terug.
 - Vensters van onderen (leesvenster, keuzelijsten, Archief-venster, Lijst/Map bewerken, vragen) hebben bovenaan een

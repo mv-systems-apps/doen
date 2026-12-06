@@ -1298,7 +1298,7 @@ module.exports = async () => {
     controle('blok Vegen (per apparaat): drie groepen, standaard zoals voorheen', !!d.querySelector('.blok[data-klap="vegen"] .pertel') && std === 'Afvinken,Leesvenster,Welke lijst?,Naar Archief,Leesvenster,Welke lijst?,Opnieuw,Verwijderen' && d.querySelectorAll('#vegenKaart .vegenkop').length === 3, std);
     const o1 = await kies('open', 'r', 'Leesvenster'), o2 = await kies('gedaan', 'r', 'Terugzetten'), o3 = await kies('archief', 'l', 'Niets');
     controle('keuzes per groep; bewaard', o1.join() === 'Afvinken,Leesvenster,Welke lijst?,Niets' && o2.join() === 'Naar Archief,Terugzetten,Leesvenster,Welke lijst?,Niets' && o3.join() === 'Opnieuw,Verwijderen,Niets'
-      && JSON.stringify(await w.__doen.kvGet('vegen')) === JSON.stringify({ open: { r: 'lezen', l: 'lezen', h: 'lijst' }, gedaan: { r: 'terug', l: 'lezen', h: 'lijst' }, archief: { r: 'opnieuw', l: 'niets' } }), [o1, o2, o3]);
+      && JSON.stringify(await w.__doen.kvGet('vegen')) === JSON.stringify({ open: { r: 'lezen', l: 'lezen', h: 'lijst', d: 'niets' }, gedaan: { r: 'terug', l: 'lezen', h: 'lijst', d: 'niets' }, archief: { r: 'opnieuw', l: 'niets', d: 'niets' } }), [o1, o2, o3]);
     w.close(); w = await start(od, true, idb); await rust(1500); d = w.document; d.getElementById('tab-instellingen').click(); await stil(40);
     controle('na opnieuw starten (per apparaat): de gekozen handelingen', tekst('open', 'r') === 'Leesvenster' && tekst('gedaan', 'r') === 'Terugzetten' && tekst('archief', 'l') === 'Niets', [tekst('open', 'r'), tekst('archief', 'l')]);
     d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.lijstenStand.dicht.delete('gedaan'); w.__doen.tekenLijsten(); await stil(30);
@@ -1450,6 +1450,36 @@ module.exports = async () => {
     controle('standaard aan: ster achter Tuin, niets achter Klussen, ↓ achter Afval; volgorde favoriet, op naam, ↓ laatst', st === ', favoriet|-|, Overig' && v1 === 'Tuin,Klussen,Afval' && d.getElementById('swLijstMerk').getAttribute('aria-checked') === 'true', [st, v1]);
     d.getElementById('swLijstMerk').click(); await stil(30); w.__doen.tekenLijsten(); await stil(30);
     controle('uit: geen ster en geen ↓, zelfde volgorde; per apparaat bewaard', !d.querySelector('#doenLijst [data-blok^="lijst:"] .blokmerk') && volg() === v1 && (await w.__doen.kvGet('lijstMerk')) === '0' && d.getElementById('swLijstMerk').getAttribute('aria-checked') === 'false', [volg(), await w.__doen.kvGet('lijstMerk')]);
+    w.close();
+  }
+  /* 5zCZ. Dubbelklik (6 dec): Instellingen › Vegen › Dubbelklik, standaard Niets (dan opent een klik meteen). Ingesteld:
+     een klik wacht even (geen tweede klik: alsnog het bewerkscherm), een dubbelklik doet de handeling; Enter blijft direct. */
+  if (deel('5zCZ dubbelklik instelbaar (6 dec)')) {
+    const od = onedrive('actie;Melk\nactie;Kaas\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    const knop = d.getElementById('vegen-open-d');
+    controle('Dubbelklik in elke groep, standaard Niets', !!knop && knop.querySelector('span').textContent === 'Niets' && !!d.getElementById('vegen-gedaan-d') && !!d.getElementById('vegen-archief-d') && /Dubbelklik/.test(d.getElementById('vegen-open-dLabel').textContent));
+    d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
+    const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes(n));
+    const klik = (n) => rij(n).querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    const bewerk = () => !d.getElementById('actieScherm').hidden;
+    klik('Melk'); await stil(20);
+    controle('Niets: een klik opent meteen het bewerkscherm', bewerk());
+    w.__doen.actieDicht(); await stil(30);
+    d.getElementById('tab-instellingen').click(); await stil(30); knop.click(); await stil(30);
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Afvinken').click(); await stil(40);
+    controle('Dubbelklik op Afvinken: bewaard', (await w.__doen.kvGet('vegen')).open.d === 'vink');
+    d.getElementById('tab-doen').click(); await stil(30);
+    klik('Melk'); await slaap(60); const meteen = bewerk(); await slaap(400);
+    controle('een klik: eerst even niets, dan alsnog het bewerkscherm', !meteen && bewerk(), meteen);
+    w.__doen.actieDicht(); await stil(30);
+    const id = rij('Kaas').dataset.id;
+    klik('Kaas'); await slaap(40); klik('Kaas'); await slaap(2000); // afvinken: 1,5 s grijs, dan Gedaan
+    controle('dubbelklik: afgevinkt, geen bewerkscherm', !bewerk() && !w.__doen.zoekItem(id).open, [bewerk(), w.__doen.zoekItem(id).open]);
+    rij('Melk').querySelector('.tekstknop').click(); await stil(20);
+    controle('Enter of toetsenbord (klik zonder telling): meteen het bewerkscherm', bewerk());
+    w.__doen.actieDicht(); await stil(30);
     w.close();
   }
 };
