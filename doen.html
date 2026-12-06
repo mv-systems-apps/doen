@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-lstmFO+f40fYFY1L1NEnsBm99gHJv3eM7uRwzN/SoZU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-lnFLbj2S5GJe4LB6lHuYqG9x0BYlwRPibDtrasrwDuY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -865,7 +865,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0F8</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0F9</div>
   </section>
 </main>
 
@@ -5458,27 +5458,17 @@ function keuzeOptie(o, kies) {
 }
 /* Zonder wissel: een vaste kop (zelfde uiterlijk, geen pijl, niet in te klappen). */
 function keuzeUitklapper(titel, open, wissel, tal, knop, merk) {
-  /* Met een knop erin (alles klappen): een div met de knop en het pijltje als eigen knop (geen knop in een knop). */
-  if (knop && wissel) {
-    const kb = document.createElement('div'); kb.className = 'uitklapper klapbaar';
-    kb.innerHTML = '<span></span><span class="tal"></span>'; kb.firstChild.textContent = titel; kb.querySelector('.tal').textContent = tal || ''; if (merk) blokMerk(kb.firstChild, merk);
-    const p = document.createElement('button'); p.type = 'button'; p.className = 'uitklappijl'; p.setAttribute('aria-expanded', String(open));
-    p.setAttribute('aria-label', titel + ' ' + (open ? 'dichtklappen' : 'openklappen')); p.innerHTML = PIJL_RECHTS; p.firstChild.style.transform = 'rotate(' + (open ? 90 : 0) + 'deg)';
-    kb.append(knop, p); kb.addEventListener('click', (e) => { if (!knop.contains(e.target)) wissel(); });
-    return kb;
-  }
-  const kb = document.createElement(wissel ? 'button' : 'div');
-  kb.className = 'uitklapper' + (wissel ? '' : ' vast');
-  kb.innerHTML = '<span></span><span class="tal"></span>' + (wissel ? PIJL_RECHTS : '');
-  kb.querySelector('span').textContent = titel;
-  if (merk) blokMerk(kb.querySelector('span'), merk); // ster of pijltje achter de kop
-  kb.querySelector('.tal').textContent = tal || '';
-  if (wissel) {
-    kb.type = 'button';
-    kb.setAttribute('aria-expanded', String(open));
-    kb.querySelector(':scope > svg').style.transform = 'rotate(' + (open ? 90 : 0) + 'deg)'; // alleen de pijl, niet de ster of ↓ achter de titel
-    kb.addEventListener('click', wissel);
-  }
+  /* Eén manier: een blok met de titel (met ster of pijltje), het aantal, eventueel een knop (alles klappen) en, als hij
+     inklapt, het pijltje als eigen knop (geen knop in een knop). Een tik op het blok klapt ook, behalve op de knop. */
+  const kb = document.createElement('div'); kb.className = 'uitklapper' + (wissel ? ' klapbaar' : ' vast');
+  kb.innerHTML = '<span></span><span class="tal"></span>'; kb.firstChild.textContent = titel; kb.querySelector('.tal').textContent = tal || '';
+  if (merk) blokMerk(kb.firstChild, merk);
+  if (!wissel) return kb;
+  const p = document.createElement('button'); p.type = 'button'; p.className = 'uitklappijl'; p.setAttribute('aria-expanded', String(open));
+  p.setAttribute('aria-label', titel + ' ' + (open ? 'dichtklappen' : 'openklappen')); p.innerHTML = PIJL_RECHTS; p.firstChild.style.transform = 'rotate(' + (open ? 90 : 0) + 'deg)';
+  if (knop) kb.appendChild(knop);
+  kb.appendChild(p);
+  kb.addEventListener('click', (e) => { if (!knop || !knop.contains(e.target)) wissel(); });
   return kb;
 }
 function keuzeLeeg(tekst) { const p = document.createElement('div'); p.className = 'leeg'; p.textContent = tekst; return p; }

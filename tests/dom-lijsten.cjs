@@ -950,11 +950,11 @@ module.exports = async () => {
     w.__doen.actieOpenen('y0001'); await stil(30); d.getElementById('actieLijst').click(); await stil(30);
     const uk = (t) => [...d.querySelectorAll('#keuze .uitklapper')].find((x) => x.textContent.indexOf(t) === 0);
     controle('Welke lijst? (6 dec): ↓ achter de kop Overig, de ster achter Favorieten', merk(uk('Overig')) === 'pijl' && merk(uk('Favorieten')) === 'ster');
-    { const o = uk('Overig'); if (o.getAttribute('aria-expanded') === 'false') { o.click(); await stil(30); } }
+    { const o = uk('Overig'); if (o.querySelector('.uitklappijl').getAttribute('aria-expanded') === 'false') { o.click(); await stil(30); } }
     const ko = (n) => [...d.querySelectorAll('#keuze .optie')].find((x) => x.textContent.indexOf(n) === 0);
-    controle('Welke lijst?: geen ster achter Tuin onder Favorieten, geen ↓ achter Zolder onder Overig (6 dec); de pijl van Overig draait', merk(ko('Tuin')) === '-' && merk(ko('Zolder')) === '-' && /rotate\(90deg\)/.test(uk('Overig').querySelector(':scope > svg').style.transform));
+    controle('Welke lijst?: geen ster achter Tuin onder Favorieten, geen ↓ achter Zolder onder Overig (6 dec); de pijl van Overig draait', merk(ko('Tuin')) === '-' && merk(ko('Zolder')) === '-' && /rotate\(90deg\)/.test(uk('Overig').querySelector('.uitklappijl > svg').style.transform));
     w.__doen.sluitKeuze(); await stil(20); w.eval('mapVeldKiezen()'); await stil(30);
-    { const o2 = uk('Overig'); if (o2 && o2.getAttribute('aria-expanded') === 'false') { o2.click(); await stil(30); } }
+    { const o2 = uk('Overig'); if (o2 && o2.querySelector('.uitklappijl').getAttribute('aria-expanded') === 'false') { o2.click(); await stil(30); } }
     controle('Welke map? (6 dec): ster achter Favorieten, ↓ achter Overig; Werk en Oud zonder teken', merk(uk('Favorieten')) === 'ster' && merk(uk('Overig')) === 'pijl' && merk(ko('Werk')) === '-' && merk(ko('Oud')) === '-', [merk(uk('Favorieten')), merk(uk('Overig')), merk(ko('Werk')), merk(ko('Oud'))].join());
     w.__doen.sluitKeuze(); await stil(20);
     d.getElementById('tab-mappen').click(); await stil(30);
