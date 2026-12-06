@@ -379,6 +379,15 @@ controle('service worker: eigen cachenaam en doen.html in de verplichte lijst', 
   return /const VERPLICHT = \['\.\/doen\.html'\];/.test(sw) || 'doen.html staat niet in VERPLICHT';
 });
 
+/* Het opstartscherm van Android (manifest background_color) heeft de kleur van de kopbalk in licht, zodat het bij
+   opstarten in donker niet licht flitst (6 dec). */
+controle('manifest: opstartkleur = kleur van de kopbalk (leisteen) = theme_color', () => {
+  const man = JSON.parse(fs.readFileSync(path.join(path.dirname(APP), 'manifest.json'), 'utf8'));
+  const lei = (/:root\s*\{[^}]*?--accent:(#[0-9A-Fa-f]{6})/.exec(html) || [])[1];
+  if (!lei) return 'leisteen niet gevonden';
+  return (man.background_color.toUpperCase() === lei.toUpperCase() && man.theme_color.toUpperCase() === lei.toUpperCase()) || `background_color ${man.background_color}, theme_color ${man.theme_color}, leisteen ${lei}`;
+});
+
 
 /* ================= kern: bestand en samenvoegen ================= */
 function kern() {
