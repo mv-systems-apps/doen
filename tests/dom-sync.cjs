@@ -1017,6 +1017,15 @@ module.exports = async () => {
     controle('507: "OneDrive is vol (507)"; een onbekende code blijft "code 418"', /OneDrive is vol \(507\)/.test(f1) && !/code 507/.test(f1) && /code 418/.test(f2), [f1, f2]);
     code = 0; w.close();
   }
+  /* 5zCK. Retry-After hooguit 10 minuten (6 dec, zoals Thuis): een overdreven wachttijd houdt de sync niet een uur stil. */
+  if (deel('5zCK Retry-After hooguit 10 minuten (6 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(1500);
+    od.druk = { keer: 1, na: '7200' }; w.__doen.planSync(0, true); await rust(600);
+    const rest = w.__doen.sync.drukTot - Date.now();
+    controle('Retry-After 2 uur: hooguit 10 minuten wachten', rest > 590000 && rest <= 600000, rest);
+    w.__doen.sync.drukTot = 0; w.close();
+  }
   /* 5zCJ. Kleinere antwoorden (6 dec, zoals Thuis): de kenmerken met $select, de downloadlink expliciet erbij; komt de
      link toch niet mee, dan één keer zonder $select en de rest van de sessie zonder. */
   if (deel('5zCJ kenmerken met $select, terugval zonder (6 dec)')) {

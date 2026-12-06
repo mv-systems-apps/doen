@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-SnIHRclcFrz3yT3xGKwaueyNwQfVH0yoJSLr7GWhD3Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-+EbL30/X9lwb7ZAB33DfnMFGnGxh2wEajgf2LMsQZl0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -837,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0DC</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0DD</div>
   </section>
 </main>
 
@@ -3054,12 +3054,13 @@ async function graph(pad, init, tweede) {
   if (res.status === 429 || res.status === 503) { const ms = wachtVanServer(res); if (ms) sync.drukTot = Math.max(sync.drukTot, Date.now() + ms); }
   return res;
 }
-/* Retry-After in ms: seconden of een datum; hooguit een uur; 0 als hij ontbreekt of niet te lezen is. */
+/* Retry-After in ms: seconden of een datum; hooguit 10 minuten (zoals Thuis); 0 als hij ontbreekt of niet te lezen is. */
+const DRUK_MAX = 600000;
 function wachtVanServer(res) {
   const v = String((res.headers && res.headers.get && res.headers.get('Retry-After')) || '').trim();
   if (!v) return 0;
   const ms = /^\d+$/.test(v) ? +v * 1000 : Date.parse(v) - Date.now();
-  return isFinite(ms) && ms > 0 ? Math.min(ms, 36e5) : 0;
+  return isFinite(ms) && ms > 0 ? Math.min(ms, DRUK_MAX) : 0;
 }
 
 /* Bij het openen: nadert de grens van 24 uur en is er netwerk, dan vraagt de app

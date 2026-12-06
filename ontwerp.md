@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0DC, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0DD, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -92,7 +92,7 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
   in de wachtrij; elke paar minuten zolang in beeld; binnen 30 s na een geslaagde ronde zonder iets klaar niet
   opnieuw. Na een mislukte ronde 10 s, 30 s, 1 min, hooguit 5 min.
   Microsoft te druk (429/503 met `Retry-After`): geen ronde voor die tijd om (ook niet direct na een eigen wijziging),
-  wolkje "even wachten", daarna vanzelf één ronde; zonder `Retry-After` zoals een gewone fout.
+  wolkje "even wachten", daarna vanzelf één ronde; hooguit 10 minuten; zonder `Retry-After` zoals een gewone fout.
   Een mapbestand dat weg is (melding): daarna niet elke ronde opnieuw zoeken, wel na "Nu synchroniseren", terugkomen in
   de app, een andere doen.json of iets te versturen voor die map; het wolkje blijft "niet gelukt".
   Geen toegang meer halverwege een ronde: wat al geschreven was, eerst op het apparaat bewaren (kopie en wachtrij).
