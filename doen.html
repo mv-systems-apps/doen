@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-7/jtjE03zIp+URMGrX8dfvdp+AYbYWDyuweDeKE05SE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-I3ehMGR/Jmh8gn64zv4JaiydJxaGvUoR/Jjt6OFE67E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -859,7 +859,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0EA</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0EB</div>
   </section>
 </main>
 
@@ -9565,15 +9565,17 @@ function lokaalTerugVragen(naam, gewijzigd, tekst) {
   const kies = (id) => {
     const keus = id === '*' ? delen : delen.filter((x) => (x.b || '-') === id);
     const wat = id === '*' ? 'Alles' : keus[0].naam;
-    if (!navigator.onLine) {
+    if (!navigator.onLine || !gekoppeld) {
       bevestigPaneel({ titel: wat + ' terugzetten?', ja: 'Terugzetten', rood: false, oranje: true,
-        tekst: 'Je bent offline. De backup komt meteen in beeld en vervangt bij de volgende verbinding wat er in OneDrive staat, ook wat je sinds ' + label + ' op een ander apparaat veranderde.',
+        tekst: (navigator.onLine ? 'Er is geen OneDrive-map gekoppeld.' : 'Je bent offline.') + ' De backup komt meteen in beeld en vervangt bij de volgende verbinding wat er in OneDrive staat, ook wat je sinds ' + label + ' op een ander apparaat veranderde.',
         opJa: () => lokaalTerugOffline(keus, label) });
       return;
     }
     bevestigPaneel({ titel: wat + ' terugzetten?', ja: 'Terugzetten', rood: false,
       tekst: label + ' · ' + items(keus.reduce((t, x) => t + x.n, 0)) + '. De huidige stand wordt eerst bewaard.',
       opJa: async () => {
+        /* OneDrive niet bereikbaar (storing, aanmelden lukt niet): op dit apparaat, zoals offline; alleen een melding. */
+        if (!(await oneDriveBereikbaar())) { lokaalTerugOffline(keus, label, true); return; }
         const teruggezet = [];
         for (const x of keus) {
           const bestond = !x.b || !!(centraalModel && centraalModel.mappen.has(x.b));
@@ -9586,8 +9588,19 @@ function lokaalTerugVragen(naam, gewijzigd, tekst) {
   if (delen.length === 1) kies(delen[0].b || '-');
   else keuzeLijst({ titel: 'Terugzetten: ' + label, secties: [{ opties }], kies });
 }
-function lokaalTerugOffline(keus, label) {
-  const hs = keus.filter((x) => !x.b || kopieVan(x.b) || (centraalModel && centraalModel.mappen.has(x.b))).map((x) => ({ actie: 'vervang', soort: 'bestand', b: x.b, tekst: x.tekst }));
+async function oneDriveBereikbaar() {
+  try {
+    const res = await graph(OPSLAG.pad.appMap() + '?$select=id');
+    /* Geen toegang (403/404) is wel bereikbaar: dan de gewone foutmelding. 401: opnieuw aanmelden lukt nu niet. */
+    return res.ok || !(res.status >= 500 || res.status === 429 || res.status === 401);
+  } catch (e) { return false; }
+}
+function lokaalTerugOffline(keus, label, onbereikbaar) {
+  /* Ook de mappen uit de backup die dit apparaat nog niet kent (een nieuw apparaat): die staan in de mappenlijst van
+     de backup. */
+  const inBackup = new Set();
+  for (const x of keus) if (!x.b) { const g = leesBestand(x.tekst); if (g.ok) for (const id of g.model.mappen.keys()) inBackup.add(id); }
+  const hs = keus.filter((x) => !x.b || kopieVan(x.b) || inBackup.has(x.b) || (centraalModel && centraalModel.mappen.has(x.b))).map((x) => ({ actie: 'vervang', soort: 'bestand', b: x.b, tekst: x.tekst }));
   if (!hs.length) return;
   handelen(hs);
   /* Vooraan voor dat bestand: wat je hier daarna nog veranderde, gaat er gewoon overheen. */
@@ -9596,7 +9609,8 @@ function lokaalTerugOffline(keus, label) {
     if (eerste !== -1 && eerste < i) { wachtrij.splice(i, 1); wachtrij.splice(eerste, 0, h); }
   }
   bewaar('wachtrij', wachtrij); bouwModel(); tekenAlles();
-  melding(M.terugWacht, ['Backup van ', { vet: label }, ' staat klaar; bij de volgende verbinding gaat hij naar OneDrive.'], []);
+  melding(M.terugWacht, onbereikbaar ? ['OneDrive is niet bereikbaar. De backup van ', { vet: label }, ' staat op dit apparaat en gaat naar OneDrive zodra dat weer werkt.']
+    : ['Backup van ', { vet: label }, ' staat klaar; bij de volgende verbinding gaat hij naar OneDrive.'], []);
 }
 /* Bij het starten: tijd voor een backup? Een oranje melding, 6 s (Downloaden of het kruisje). */
 function lokaalHerinneren() {

@@ -480,4 +480,38 @@ module.exports = async () => {
     JSON.stringify(Object.keys(od.bestanden)));
 
   }
+  /* 5zCT. Lokale backup terugzetten als OneDrive niet bereikbaar is (6 dec): op dit apparaat, met alle mappen (ook op
+     een nieuw apparaat), alleen een melding; gaat naar OneDrive zodra dat weer werkt. */
+  if (deel('5zCT lokale backup terug zonder OneDrive (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+    const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'g1111', velden: { naam: 'Gras' } }], huis)); await rust(2500);
+    const json = JSON.stringify({ soort: 'doen-lokaal', versie: 1, gemaakt: new Date().toISOString(), ontbreken: [], bestanden: { 'doen.json': od.bestanden['doen.json'].tekst, ['doen_' + huis + '.json']: od.bestanden['doen_' + huis + '.json'].tekst } });
+    const terug = async (w2) => { const d2 = w2.document; w2.eval('lokaalTerugVragen("doen_lokaal_20261206_1600.json", Date.now(), ' + JSON.stringify(json) + ')'); await stil(40);
+      [...d2.querySelectorAll('#keuze .optie')].find((o) => /Alles/.test(o.textContent)).click(); await stil(40);
+      const vraag = d2.getElementById('keuze').textContent;
+      [...d2.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Terugzetten').click(); await rust(3000); return vraag; };
+    const inHuis = (w2) => w2.eval("(modelVan('" + huis + "') || bouwMapModel('" + huis + "')).items.size");
+    /* Bestaand apparaat, OneDrive geeft 503: op dit apparaat, melding; daarna (OneDrive terug) naar OneDrive. */
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'g2222', velden: { naam: 'Heg' } }], huis)); await rust(2500);
+    const echt = od.fetch; od.fetch = async (u, i) => (/graph\.microsoft/.test(u) ? { ok: false, status: 503, json: async () => ({}), headers: { get: () => null } } : echt(u, i));
+    await terug(w);
+    const m1 = d.getElementById('meldingen').textContent;
+    controle('OneDrive 503: de backup op dit apparaat (Huis weer 1 item), alleen een melding', /OneDrive is niet bereikbaar/.test(m1) && inHuis(w) === 1 && w.__doen.wachtrij.some((h) => h.actie === 'vervang'), [m1.slice(0, 80), inHuis(w)]);
+    od.fetch = echt; w.__doen.planSync(0, true); await rust(4000);
+    controle('OneDrive weer bereikbaar: de backup gaat naar OneDrive', !/Heg/.test(R(od.bestanden['doen_' + huis + '.json'].tekst)) && /Gras/.test(R(od.bestanden['doen_' + huis + '.json'].tekst)) && !w.__doen.wachtrij.length, R(od.bestanden['doen_' + huis + '.json'].tekst).slice(0, 120));
+    w.close();
+    /* Nieuw apparaat, niet aangemeld; en nieuw apparaat offline: alle mappen terug. */
+    const w3 = await start(onedrive(null), { auth: null, map: null }); await rust(800);
+    const vr3 = await terug(w3);
+    controle('nieuw apparaat, niet aangemeld: de vraag zegt dat er geen map gekoppeld is; alle mappen terug (Huis met 1 item)', /geen OneDrive-map gekoppeld/.test(vr3) && w3.__doen.mapLijst().map((c) => c.naam).join() === 'Huis' && inHuis(w3) === 1, [vr3.slice(0, 80), w3.__doen.mapLijst().map((c) => c.naam).join(), inHuis(w3)]);
+    w3.close();
+    const w4 = await start(onedrive(null), { auth: null, map: null }); await rust(800);
+    Object.defineProperty(w4.navigator, 'onLine', { get: () => false });
+    await terug(w4);
+    controle('nieuw apparaat, offline: ook de map die het nog niet kende (Huis met 1 item)', inHuis(w4) === 1, inHuis(w4));
+    w4.close();
+  }
 };
