@@ -2,14 +2,16 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o7u1869TZODzn5m70s5kiVmEl5X3fp9iALLjwF5Kqq0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-vEGY4azbNsCNLkKyKB9OQU2o6tamKYm0nB3vpZ3ZK2U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
 <title>Doen</title>
 <link rel="manifest" href="manifest.json">
+<script>(()=>{try{const d=JSON.parse(localStorage.getItem('doen.donker')||'{}'),n=new Date(),p=(v)=>String(v).padStart(2,'0'),t=((n.getHours()*60+n.getMinutes())*60+n.getSeconds())*1e3+n.getMilliseconds(),o=(w)=>Array.isArray(w)&&w.length===2&&w.every(Number.isFinite)&&w[0]!==w[1]&&(w[0]<w[1]?t>=w[0]&&t<w[1]:t>=w[0]||t<w[1]),h=(s)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s)?(+s.slice(0,2)*60+ +s.slice(3))*6e4:NaN;if(d.s==='aan'||d.s==='systeem'&&matchMedia('(prefers-color-scheme: dark)').matches||d.s==='tijd'&&o([h(d.v),h(d.t)])||d.s==='zon'&&!!d.z&&o(d.z[n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())]))document.documentElement.classList.add('donker')}catch(e){}})()</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
+  html:not(.klaar) body{visibility:hidden} /* tot het grote script loopt; het kopscript heeft donker dan al gezet */
   :root{
     /* Het palet: elke kleur van de app staat hier één keer; het script spiegelt wat het nodig heeft in KLEUR (kerntest). */
     --kopknop:44px; --kop:var(--accent-vlak);
@@ -837,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0C8</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0C9</div>
   </section>
 </main>
 
@@ -893,6 +895,7 @@
 
 <script>
 'use strict';
+document.documentElement.classList.add('klaar');
 /* Alle meldingsnamen (id's van de meldingen) op één plek; in de code alleen M.naam. wegVoor: het begin van de
    id's van Ongedaan maken en Terugzetten (met een eigen stuk erachter); mid() zet er bij een map de map-id achter. */
 /* De accentkleur van Doen (ontwerp §5.6): voor de iconen; de CSS gebruikt var(--accent). Wisselen = hier en daar. */
@@ -3143,12 +3146,34 @@ function donkerNu(nu = new Date()) {
   const m = donkerMomenten(nu), vorige = m.filter((x) => x.t <= nu).pop(), volgende = m.find((x) => x.t > nu);
   return { donker: !!(vorige && vorige.donker), wissel: volgende ? volgende.t - nu : null };
 }
+/* Kopie voor het kopscript in <head>: dat zet donker al vóór de eerste tekening (IndexedDB is dan nog niet te lezen).
+   Alleen deze ene sleutel in localStorage; IndexedDB blijft de bron. Tijden als ms vanaf middernacht (lokale klok),
+   Zon per datum voor 31 dagen, met de verschuiving al verrekend; null als de zon die dag niet op- of ondergaat. */
+const DONKER_KOPIE = 'doen.donker';
+function donkerKopie(nu = new Date()) {
+  const ms = (x) => ((x.getHours() * 60 + x.getMinutes()) * 60 + x.getSeconds()) * 1e3 + x.getMilliseconds(), twee = (v) => String(v).padStart(2, '0');
+  const o = { s: donker.stand, v: donker.van, t: donker.tot };
+  if (donker.stand === 'zon') {
+    const p = plaatsVanTijdzone(eigenTijdzone());
+    o.z = {};
+    for (let i = 0; i < 31; i++) {
+      const dag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + i), z = p && zonTijden(dag, p.lat, p.lon);
+      o.z[dag.getFullYear() + '-' + twee(dag.getMonth() + 1) + '-' + twee(dag.getDate())] = z ? [ms(new Date(z.onder.getTime() + donker.zonVan * 6e4)), ms(new Date(z.op.getTime() + donker.zonTot * 6e4))] : null;
+    }
+  }
+  return o;
+}
+let donkerKopieTekst = '';
+function donkerOnthouden() {
+  try { const t = JSON.stringify(donkerKopie()); if (t !== donkerKopieTekst) { localStorage.setItem(DONKER_KOPIE, t); donkerKopieTekst = t; } } catch (e) { /* dan flitst alleen de volgende start */ }
+}
 /* Toepassen, en een timer tot het volgende wisselmoment (hooguit 6 uur vooruit; bij terugkomen in de app opnieuw). */
 let donkerKlok = null, donkerMedia = null;
 function donkerToepassen() {
   clearTimeout(donkerKlok);
   const d = donkerNu();
   document.documentElement.classList.toggle('donker', d.donker);
+  donkerOnthouden();
   if (d.wissel !== null) donkerKlok = setTimeout(donkerToepassen, Math.min(d.wissel + 1000, 6 * 36e5));
   if (donker.stand === 'systeem' && !donkerMedia && window.matchMedia) {
     try { donkerMedia = window.matchMedia('(prefers-color-scheme: dark)'); donkerMedia.addEventListener('change', donkerToepassen); } catch (e) { donkerMedia = null; }
@@ -9774,8 +9799,6 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
 /* ---------- start ---------- */
 (async () => {
   try {
-    /* Donker als allereerste (één waarde), zodat het scherm niet eerst licht verschijnt. */
-    try { donkerLezen(await kvGet('donker')); donkerToepassen(); } catch (e) { /* dan straks met de andere keuzes */ }
     await gegevensLaden();
     await keuzesLaden();
     await apparaatLaden();

@@ -198,9 +198,9 @@ function donkerContext(tz) {
   const plaatsen = (/const ZON_PLAATSEN = '[^']*';/.exec(scripts) || [''])[0];
   vm.runInContext(["const DONKER_STANDEN = ['uit', 'aan', 'systeem', 'tijd', 'zon'];", 'const ZON_VERSCHUIF = [-60, -30, 0, 30, 60];', 'const UUR_MIN = /^([01]\\d|2[0-3]):[0-5]\\d$/;',
     "let donker = { stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0 };", plaatsen, 'let zonPlaatsen = null;',
-    ...['donkerLezen', 'plaatsVanTijdzone', 'zonTijden', 'donkerMomenten', 'systeemDonker', 'donkerNu'].map(functieBron),
+    ...['donkerLezen', 'plaatsVanTijdzone', 'zonTijden', 'donkerMomenten', 'systeemDonker', 'donkerNu', 'donkerKopie'].map(functieBron),
     'function eigenTijdzone() { return ' + JSON.stringify(tz || 'Europe/Amsterdam') + '; }',
-    'this.zet = (o) => donkerLezen(o); this.stand = () => JSON.stringify(donker); this.donkerNu = donkerNu; this.zonTijden = zonTijden; this.plaats = plaatsVanTijdzone;'].join('\n'), c);
+    'this.zet = (o) => donkerLezen(o); this.stand = () => JSON.stringify(donker); this.donkerNu = donkerNu; this.zonTijden = zonTijden; this.plaats = plaatsVanTijdzone; this.kopie = donkerKopie;'].join('\n'), c);
   return c;
 }
 controle('donker: zonsop- en ondergang binnen 3 minuten van een onafhankelijke berekening (astral), ook zuidelijk en in de poolnacht', () => {
@@ -238,6 +238,57 @@ controle('donker: Op tijd (ook over middernacht), Zon met verschuiving, en het v
   if (Math.abs(c.donkerNu(voor).wissel - 6e4) > 1) uit.push('wissel zon ' + c.donkerNu(voor).wissel);
   return !uit.length || uit.join('; ');
 });
+/* Het kopscript in <head> (6 dec): zet donker vóór de eerste tekening, uit de kopie in localStorage. */
+const KOP = (/<link rel="manifest" href="manifest\.json">\n<script>([\s\S]*?)<\/script>/.exec(html) || [])[1] || '';
+/* Het kopscript draaien met een nagebootste opslag, systeeminstelling en klok; true als het donker zet. */
+function kopDonker(opslag, nu, systeem) {
+  const zet = new Set();
+  class D extends Date { constructor(...a) { super(...(a.length ? a : [nu.getTime()])); } static now() { return nu.getTime(); } }
+  const c = vm.createContext({ Date: D, localStorage: { getItem: (k) => (Object.prototype.hasOwnProperty.call(opslag, k) ? opslag[k] : null) },
+    matchMedia: (q) => ({ matches: q === '(prefers-color-scheme: dark)' && !!systeem }), document: { documentElement: { classList: { add: (k) => zet.add(k) } } } });
+  vm.runInContext(KOP, c);
+  return zet.has('donker');
+}
+controle('kopscript: in <head> direct na de manifest-link, klein, dezelfde sleutel; het grote script zet eerst klaar; tot dan onzichtbaar', () => {
+  if (!KOP) return 'kopscript niet gevonden (direct na de manifest-link, in <head>)';
+  if (html.indexOf('<script>' + KOP) > html.indexOf('</head>')) return 'kopscript staat niet in <head>';
+  if (KOP.length >= 1200) return 'kopscript te groot: ' + KOP.length;
+  if (KOP.indexOf("localStorage.getItem('doen.donker')") === -1) return 'kopscript leest een andere sleutel';
+  const groot = (/<\/nav>\s*<script>\n'use strict';\n([^\n]*)/.exec(html) || [])[1];
+  if (groot !== "document.documentElement.classList.add('klaar');") return 'eerste regel van het grote script: ' + groot;
+  return /html:not\(\.klaar\) body\{visibility:hidden\}/.test(html) || 'regel html:not(.klaar) body{visibility:hidden} ontbreekt';
+});
+controle('kopscript: zelfde uitkomst als donkerNu voor alle standen, elke 10 minuten op vier dagen (ook zomertijd), systeem aan en uit; kapot is licht', () => {
+  const c = donkerContext(), uit = [];
+  let donkerGezien = 0, lichtGezien = 0;
+  const standen = [{ stand: 'uit' }, { stand: 'aan' }, { stand: 'systeem' }, { stand: 'tijd', van: '21:00', tot: '07:00' }, { stand: 'tijd', van: '08:00', tot: '17:30' },
+    { stand: 'tijd', van: '12:00', tot: '12:00' }, { stand: 'zon', zonVan: 0, zonTot: 0 }, { stand: 'zon', zonVan: -30, zonTot: 60 }, { stand: 'zon', zonVan: 60, zonTot: -60 }];
+  for (const [j, m, dg] of [[2026, 11, 6], [2026, 5, 21], [2026, 2, 29], [2026, 9, 25]]) {
+    const begin = new Date(j, m, dg);
+    for (const st of standen) {
+      c.zet(st);
+      const opslag = { 'doen.donker': JSON.stringify(c.kopie(begin)) };
+      for (const systeem of st.stand === 'systeem' ? [false, true] : [false]) {
+        c.window.matchMedia = (q) => ({ matches: q === '(prefers-color-scheme: dark)' && systeem });
+        let fout = 0, eerste = '';
+        for (let min = 0; min < 24 * 60; min += 10) {
+          const nu = new Date(j, m, dg, 0, min), k = kopDonker(opslag, nu, systeem), v = c.donkerNu(nu).donker;
+          if (k) donkerGezien++; else lichtGezien++;
+          if (k !== v) { fout++; if (!eerste) eerste = nu.toString().slice(4, 21) + ' kop ' + k + ' kern ' + v; }
+        }
+        if (fout) uit.push(JSON.stringify(st) + (systeem ? ' systeem donker' : '') + ' ' + begin.toDateString() + ': ' + fout + 'x, eerst ' + eerste);
+      }
+    }
+  }
+  delete c.window.matchMedia;
+  /* De proef moet echt beide zien (anders bewijst hij niets). */
+  if (donkerGezien < 500 || lichtGezien < 500) uit.push('proef ziet te weinig: donker ' + donkerGezien + ', licht ' + lichtGezien);
+  const nacht = new Date(2026, 11, 6, 23, 0);
+  for (const kapot of [undefined, '', '{', 'null', '[]', '"aan"', '{"s":"tijd","v":"21:00"}', '{"s":"zon"}', '{"s":"zon","z":{"2026-12-06":[1,"x"]}}', '{"s":"zon","z":{"2026-12-05":[0,1]}}', '{"s":"tijd","v":"25:00","t":"07:00"}']) {
+    if (kopDonker(kapot === undefined ? {} : { 'doen.donker': kapot }, nacht, true)) uit.push('kapot gaf donker: ' + kapot);
+  }
+  return !uit.length || uit.slice(0, 4).join('; ');
+});
 controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder), zonder grijze vulling', () => {
   const c = iconenContext(), boven = c.icoon('REGEL_BOVEN'), onder = c.icoon('REGEL_ONDER');
   const blok = (t) => t.indexOf('<rect'), streep = (t) => t.indexOf('M4 ');
@@ -260,7 +311,15 @@ controle('regel: nieuwe-versie-melding aanwezig, alleen op de eigen cache (doen-
   return gelijk((scripts.match(/const CACHE_PREFIX = '([^']+)'/) || [])[1], 'doen-');
 });
 controle('regel: geen externe scripts', () => !/<script[^>]*\bsrc=/i.test(html) || 'er staat een <script src>');
-controle('regel: aanmelding niet in localStorage', () => !/localStorage\.setItem/.test(scripts) || 'localStorage.setItem gevonden');
+/* localStorage wordt gedeeld met de andere apps op dit domein: alleen de kopie van Donker voor het kopscript (6 dec);
+   de aanmelding en al het andere staan in IndexedDB. */
+controle('regel: localStorage alleen voor de kopie van Donker (doen.donker), aanmelding nooit', () => {
+  const sleutel = (/const DONKER_KOPIE = '([^']+)';/.exec(scripts) || [])[1];
+  if (sleutel !== 'doen.donker') return 'DONKER_KOPIE is ' + sleutel;
+  const gebruik = [...scripts.matchAll(/localStorage\.(\w+)\(([^,)]*)/g)].map((m) => m[1] + '(' + m[2]);
+  /* removeItem: alleen de resten van de proef (doen-proef-…) opruimen. */
+  return gelijk(gebruik.join(' '), "getItem('doen.donker' removeItem(k setItem(DONKER_KOPIE");
+});
 controle('regel: versiestempel aanwezig', () => /Versie [0-9A-F]{7}-[0-9A-F]{3}/.test(html));
 controle('regel: verborgen blijft verborgen, ook met een eigen display', () =>
   /\[hidden\]\{display:none!important\}/.test(html) || 'regel [hidden]{display:none!important} ontbreekt');

@@ -786,6 +786,29 @@ module.exports = async () => {
     controle('starten met Aan: donker', d.documentElement.classList.contains('donker'));
     w.close(); vensters.length = 0;
   }
+  /* 5zC8. Opstarten in donker (6 dec): het kopscript in <head> zet donker vóór de eerste tekening, uit de kopie in
+     localStorage. Hier: wat de volgende start zou tonen (het kopscript uit document.head opnieuw uitvoeren). */
+  if (deel('5zC8 opstarten in donker: wat de volgende start toont (6 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    let w = await start(od); await rust(800); let d = w.document;
+    const kop = d.head.querySelector('script');
+    const volgende = () => { d.documentElement.classList.remove('donker'); w.eval(kop.textContent); const r = d.documentElement.classList.contains('donker'); w.__doen.donkerNu().donker ? d.documentElement.classList.add('donker') : d.documentElement.classList.remove('donker'); return r; };
+    const tijd = (h) => String((h + 24) % 24).padStart(2, '0') + ':00', uur = new Date().getHours();
+    controle('klaar gezet; het kopscript staat in <head>; standaard Uit: licht bij de volgende start', d.documentElement.classList.contains('klaar') && !!kop && kop.parentNode === d.head && !volgende());
+    w.donkerZetten({ stand: 'aan' }); await stil(30);
+    controle('Aan: de volgende start is meteen donker; de kopie staat onder doen.donker', volgende() === true && JSON.parse(w.localStorage.getItem('doen.donker')).s === 'aan');
+    w.donkerZetten({ stand: 'tijd', van: tijd(uur - 1), tot: tijd(uur + 2) }); await stil(30); const binnen = volgende();
+    w.donkerZetten({ stand: 'tijd', van: tijd(uur + 1), tot: tijd(uur + 2) }); await stil(30); const buiten = volgende();
+    controle('Op tijd: donker binnen van–tot, licht erbuiten', binnen === true && buiten === false, [binnen, buiten]);
+    w.donkerZetten({ stand: 'zon', zonVan: -30, zonTot: 30 }); await stil(30);
+    controle('Zon: de volgende start is gelijk aan nu', volgende() === w.__doen.donkerNu().donker);
+    w.donkerZetten({ stand: 'systeem' }); await stil(30);
+    const sysD = volgende(); w.matchMedia = () => ({ matches: false, addEventListener() {} }); const sysL = volgende();
+    controle('Systeem: volgt de systeeminstelling (donker en licht)', sysD === true && sysL === false, [sysD, sysL]);
+    w.donkerZetten({ stand: 'uit' }); await stil(30);
+    controle('weer Uit: licht bij de volgende start', volgende() === false && JSON.parse(w.localStorage.getItem('doen.donker')).s === 'uit');
+    w.close();
+  }
   /* 5zC7. Het greepje bovenaan elk venster (5 dec): in elk venster; slepen omlaag sluit, een tik (zonder bewegen) niet. */
   if (deel('5zC7 greepje in elk venster: slepen sluit (5 dec)')) {
     const od = onedrive('actie;Melk;notitie=Twee liter\n');

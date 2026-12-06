@@ -197,11 +197,14 @@ MUTATIES = [
   ('donker: poolnacht niet herkend', '  if (cw < -1 || cw > 1) return null;\n', ''),
   ('donker: gelijke tijden toch donker', "if (donker.stand === 'tijd' && donker.van === donker.tot) return { donker: false, wissel: null };", 'if (false) return { donker: false, wissel: null };'),
   ('donker: verschuiving bij ondergang genegeerd', 'uit.push({ t: new Date(z.onder.getTime() + donker.zonVan * 6e4), donker: true }', 'uit.push({ t: new Date(z.onder.getTime()), donker: true }'),
+  ('kopscript: alleen Aan', "const d=JSON.parse(localStorage.getItem('doen.donker')||'{}')", "const d0=JSON.parse(localStorage.getItem('doen.donker')||'{}'),d={s:d0.s==='aan'?'aan':''}"),
+  ('kopscript: tijden omgedraaid', '(w[0]<w[1]?t>=w[0]&&t<w[1]:t>=w[0]||t<w[1])', '(w[0]<w[1]?t>=w[1]||t<w[0]:t>=w[1]&&t<w[0])'),
+  ('kopscript: zon zonder verschuiving', '[ms(new Date(z.onder.getTime() + donker.zonVan * 6e4)), ms(new Date(z.op.getTime() + donker.zonTot * 6e4))]', '[ms(new Date(z.onder.getTime())), ms(new Date(z.op.getTime()))]'),
   ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-map_ = tempfile.mkdtemp(prefix='doen-mut-'); shutil.copy(os.path.join(hier, 'sw-doen.js'), map_)
+map_ = tempfile.mkdtemp(prefix='doen-mut-'); shutil.copy(os.path.join(hier, 'sw-doen.js'), map_); shutil.copy(os.path.join(hier, 'manifest.json'), map_)
 slecht = 0
 for naam, van, naar in MUTATIES:
     if t.count(van) != 1:  # precies één keer: anders verandert de mutatie misschien een andere plek (3 dec)

@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0C8, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0C9, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -231,7 +231,13 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   in donker zet een CSS-regel per kleur (`[stroke="#…"]`, `[fill="#…"]`) ze om. Het Leisteen-mapje en het volle lijsticoon zijn
   in donker effen licht accent. Vensters van onderen (`--venster`): in donker `#1B222B` met een dun licht randje boven en 60%
   verduistering eromheen (licht: pagina-achtergrond, 35%). Opstartscherm van Android (manifest `background_color`): leisteen #334E68, de
-  kopbalk, in licht en donker gelijk (één vaste kleur). Wisselen gebeurt meteen, met één timer tot
+  kopbalk, in licht en donker gelijk (één vaste kleur).
+- Opstarten in donker: een klein kopscript in `<head>` (direct na de manifest-link) zet `html.donker` vóór de eerste
+  tekening, uit een kopie in localStorage (`doen.donker`: stand, van/tot, Zon per datum voor 31 dagen in ms vanaf
+  middernacht met de verschuiving verrekend). Kapot, leeg of onvolledig: licht. IndexedDB blijft de bron; het grote
+  script zet eerst `klaar` (tot dan `html:not(.klaar) body{visibility:hidden}`), rekent de stand opnieuw uit en schrijft de
+  kopie bij elke wijziging. Dit is de enige sleutel in localStorage (gedeeld met de andere apps); twee inline scripts,
+  beide met een hash in de CSP. Wisselen gebeurt meteen, met één timer tot
   het volgende moment (en opnieuw bij terugkomen in de app). Zon rekent zonsop- en ondergang zelf uit (zonsvergelijking),
   op de plaats van de tijdzone van het apparaat (tabel uit de openbare tijdzonedatabase); onbekende tijdzone: Zon kan niet.
   Bij het starten wordt Donker als eerste gelezen, zodat het scherm niet eerst licht verschijnt.
