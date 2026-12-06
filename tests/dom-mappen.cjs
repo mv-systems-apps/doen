@@ -943,8 +943,8 @@ module.exports = async () => {
     const mrij = () => d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]');
     mrij().querySelector('.heeftlink').click(); await stil(40);
     const m1 = lees(), knoppen = d.getElementById('keuze') ? [...d.querySelectorAll('#keuze .kop button')].map((b) => b.getAttribute('aria-label')).join() : '';
-    controle('Mappen: tik op het linkteken: het leesvenster van de map (naam, notitie, link, 1 lijst · 1 actie · 1 notitie), niet de link; knoppen Favoriet, Bewerken, Sluiten',
-      /^Huis\|Sleutels bij de buren.*example\.org.*1 lijst · 1 actie · 1 notitie$/.test(m1) && open.length === 0 && knoppen === 'Favoriet,Bewerken,Sluiten' && w.__doen.gekozen === huis, m1 + ' / ' + knoppen + ' / ' + open.join());
+    controle('Mappen: tik op het linkteken: het leesvenster van de map (naam, notitie, link, 1 lijst · 1 actie · 1 notitie, de bestandsnaam doen_<code>.json, 6 dec), niet de link; knoppen Favoriet, Bewerken, Sluiten',
+      new RegExp('^Huis\\|Sleutels bij de buren.*example\\.org.*1 lijst · 1 actie · 1 notitiedoen_' + huis + '\\.json$').test(m1) && !!d.querySelector('#keuze .nregel .kopieer') && open.length === 0 && knoppen === 'Favoriet,Bewerken,Sluiten' && w.__doen.gekozen === huis, m1 + ' / ' + knoppen + ' / ' + open.join());
     d.querySelector('#keuze .lsster').click(); await stil(30);
     const fav = w.eval("centraalModel.mappen.get(" + JSON.stringify(huis) + ").fav || ''");
     controle('ster: favoriet aan, knop aan', !!fav && d.querySelector('#keuze .lsster').getAttribute('aria-pressed') === 'true', fav);
@@ -960,7 +960,7 @@ module.exports = async () => {
     w.__doen.mapOpenen(huis); await stil(50);
     const lrij = () => d.querySelector('#mapScherm .maprij[data-id="l1111"]');
     lrij().querySelector('.heeftlink').click(); await stil(40);
-    controle('mapscherm: tik op het linkteken van een lijst: het leesvenster van de lijst (Huis · 1 actie; gedaan telt niet)', /^Tuin\|example\.org.*Huis · 1 actie$/.test(lees()) && open.length === 0 && w.__doen.mapSchermStand.lijst !== 'l1111', lees());
+    controle('mapscherm: tik op het linkteken van een lijst: het leesvenster van de lijst (Huis · 1 actie; gedaan telt niet)', /^Tuin\|example\.org.*Huis · 1 actie$/.test(lees()) && !d.querySelector('#keuze .nregel .kopieer') && open.length === 0 && w.__doen.mapSchermStand.lijst !== 'l1111', lees());
     w.__doen.sluitKeuze(); await stil(30);
     veeg(lrij(), -160); await stil(250);
     controle('mapscherm: naar links vegen op een lijst: het leesvenster van de lijst', lees().startsWith('Tuin|'), lees());

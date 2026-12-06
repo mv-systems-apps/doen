@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gV7+BSMQrjHrKMEaRGtfZn5pwZeF6lor+aaU/wu3z4o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-63EOpVn2mOULCXwDUazxFSCAHLg5iG7ohLT92DfUq8U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -188,6 +188,7 @@
   .rijmenu button:hover,.rijmenu button:focus-visible{background:var(--druk)}
   .rijmenu .ric{width:22px;display:flex;justify-content:center}
   .rijmenu .ric svg{width:20px;height:20px}
+  .nregel .kopieer{-webkit-user-select:all;user-select:all}
   .rijmenu .menulijn{height:1px;background:var(--lijn);margin:4px 0}
   .rijmenu button.rood{color:var(--rood-tekst)}
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
@@ -862,7 +863,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0F5</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0F6</div>
   </section>
 </main>
 
@@ -5081,6 +5082,8 @@ function klapKop(titel, tal, open, klik, o) {
 }
 /* Notitie: een blaadje papier met regels (in het paneel van een actie). */
 const NOTITIE_ICOON = icoon('NOTITIE_ICOON');
+/* Een bestand (de bestandsnaam van een map in het leesvenster). */
+const BESTAND_IC = svgIcoon('<path d="M14 3H6v18h12V7z"></path><path d="M14 3v4h4"></path>', KLEUR.grijsLicht, 17);
 /* Eén regel in een detailscherm: icoon en inhoud (tekst of element). soort 'grijs' = grijs. */
 function nregel(doel, icoon, inhoud, soort) {
   const r = document.createElement('div'); r.className = 'nregel' + (soort === 'grijs' ? ' grijs' : ''); r.innerHTML = icoon;
@@ -6062,6 +6065,8 @@ function mapLijstLezen(soort, id, b) {
     delen.push(tal(acties, 'actie', 'acties')); if (notities) delen.push(tal(notities, 'notitie', 'notities'));
     nregel(vol, soort === 'map' ? LIJST_IC : MAP_IC(kl), delen.join(' · '), 'grijs');
   }
+  /* Een map: de bestandsnaam in OneDrive (de interne code), handig bij backups (doen_<code>_backup_…); een tik selecteert hem. */
+  if (soort === 'map') { nregel(vol, BESTAND_IC, bestandsnaam(id), 'grijs'); vol.lastChild.lastChild.classList.add('kopieer'); }
   k.querySelector('.paneel').appendChild(vol);
   const ster = k.querySelector('.lsster');
   const sterZet = () => { const nu = (soort === 'map' ? centraalModel : modelVan(b)); const x = nu && (soort === 'map' ? nu.mappen : nu.lijsten).get(id), aan = !!(x && favNr(x));

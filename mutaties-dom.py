@@ -678,6 +678,8 @@ M = [
     ('@zoek: niet de langste lijstnaam', "map((l) => zoekVorm(l.naam)).sort((x, y) => y.length - x.length);", "map((l) => zoekVorm(l.naam)).sort((x, y) => x.length - y.length);"),
     ('@zoek: geen zoeken in de hele map', "  return { lijst: '', zoek: rest };\n}", "  return { lijst: rest, zoek: '' };\n}"),
     ('@zoek: Lijst? zonder zoekterm', "return { lijst: '?', heleLijst: true, zoek: rest.slice(t.length).trim() };", "return { lijst: '?', heleLijst: true, zoek: '' };"),
+    ('mapcode: geen bestandsnaam in het leesvenster', "  if (soort === 'map') { nregel(vol, BESTAND_IC, bestandsnaam(id), 'grijs'); vol.lastChild.lastChild.classList.add('kopieer'); }", ""),
+    ('mapcode: ook bij een lijst', "  if (soort === 'map') { nregel(vol, BESTAND_IC, bestandsnaam(id), 'grijs');", "  if (true) { nregel(vol, BESTAND_IC, bestandsnaam(id), 'grijs');"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
