@@ -51,8 +51,8 @@ M = [
  ("mapknop: geen menu", "else zoekMenu($('mapLinks'), $('mapTekst'), mapSchermStand.id ? ['hoog', 'laag', '#'] : ['#']); }", "else $('mapTekst').focus(); }"),
  ("@: geen treffers", "  if (/^\\s*@/.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, atDelen(ruw)); return; }", ""),
  ("@: kortste mapnaam", ".sort((x, y) => y[1].length - x[1].length);", ".sort((x, y) => x[1].length - y[1].length);"),
- ("@: gedane ook", "    if (isGedaan(r)) continue;\n    const k = r.lijst", "    const k = r.lijst"),
- ("@: lijst geen prefix", "zoekVorm(naam).indexOf(d.lijst) === 0));", "zoekVorm(naam) === d.lijst));"),
+ ("@: gedane ook", "    if (isGedaan(r)) continue;\n    if (past && !past(r.naam, r.notitie)) continue;", "    if (past && !past(r.naam, r.notitie)) continue;"),
+ ("@: lijst geen prefix", ": zoekVorm(naam).indexOf(d.lijst) === 0)));", ": zoekVorm(naam) === d.lijst)));"),
  ("@: keuze weg", "$('doenTekst').addEventListener('input', atKeuze);", ""),
  ("@: plus aan", "plusUit('doenPlus', $('doenTekst'), '#/@'));", "plusUit('doenPlus', $('doenTekst'), '#/'));"),
  ("@: enter voegt toe", "naam[0] === '/' || naam[0] === '@') { inp.blur(); return; }", "naam[0] === '/') { inp.blur(); return; }"),
@@ -671,6 +671,11 @@ M = [
     ('lokaal terug: 503 telt als bereikbaar', "return res.ok || !(res.status >= 500 || res.status === 429 || res.status === 401);", "return res.ok || !(res.status === 429 || res.status === 401);"),
     ('lokaal terug: onbekende mappen overgeslagen', "kopieVan(x.b) || inBackup.has(x.b) ||", "kopieVan(x.b) ||"),
     ('lokaal terug: niet gekoppeld via OneDrive', "    if (!navigator.onLine || !gekoppeld) {\n      bevestigPaneel({ titel: wat + ' terugzetten?'", "    if (!navigator.onLine) {\n      bevestigPaneel({ titel: wat + ' terugzetten?'"),
+    ('@zoek: geen zoekterm', "  const past = d.zoek ? zoekerOok(d.zoek) : null;", "  const past = null;"),
+    ('@zoek: hele lijstnaam als begin', "(d.heleLijst ? zoekVorm(naam) === d.lijst : zoekVorm(naam).indexOf(d.lijst) === 0)", "zoekVorm(naam).indexOf(d.lijst) === 0"),
+    ('@zoek: niet de langste lijstnaam', "map((l) => zoekVorm(l.naam)).sort((x, y) => y.length - x.length);", "map((l) => zoekVorm(l.naam)).sort((x, y) => x.length - y.length);"),
+    ('@zoek: geen zoeken in de hele map', "  return { lijst: '', zoek: rest };\n}", "  return { lijst: rest, zoek: '' };\n}"),
+    ('@zoek: Lijst? zonder zoekterm', "return { lijst: '?', heleLijst: true, zoek: rest.slice(t.length).trim() };", "return { lijst: '?', heleLijst: true, zoek: '' };"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
@@ -679,7 +684,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBW,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

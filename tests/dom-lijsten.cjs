@@ -1389,4 +1389,33 @@ module.exports = async () => {
     controle('Overig: het pijltje (↓) achter de kop, niet achter Zolder (6 dec)', !!z && !z.querySelector('.blokmerk') && !!zolder.querySelector('.blokmerk'));
     w.close();
   }
+  /* 5zCV. Zoeken na @map of @map lijst (6 dec): na een complete lijstnaam een zoekterm in die lijst; tekst waarmee geen
+     lijst begint: zoeken in de hele map; "?" en daarna een zoekterm: in Lijst?; naam en notitie. */
+  if (deel('5zCV zoeken na @map en @map lijst (6 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l7771', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l7772', velden: { naam: 'Tuin achter' } }, { actie: 'nieuw', soort: 'lijst', id: 'l7773', velden: { naam: 'Klussen' } },
+      { actie: 'nieuw', soort: 'item', id: 'v7771', velden: { naam: 'Hek verven', notitie: 'blauwe verf', lijst: 'l7771' } }, { actie: 'nieuw', soort: 'item', id: 'v7772', velden: { naam: 'Gras maaien', lijst: 'l7771' } },
+      { actie: 'nieuw', soort: 'item', id: 'v7773', velden: { naam: 'Hek repareren', lijst: 'l7772' } }, { actie: 'nieuw', soort: 'item', id: 'v7774', velden: { naam: 'Bel schilder', notitie: 'verf kopen', lijst: 'l7773' } },
+      { actie: 'nieuw', soort: 'item', id: 'v7775', velden: { naam: 'Hek bestellen' } }, { actie: 'nieuw', soort: 'item', id: 'v7776', velden: { naam: 'Fiets plakken' } }], huis)); await rust(2500);
+    d.getElementById('tab-doen').click(); await stil(30);
+    const vak = d.getElementById('doenTekst');
+    const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
+    const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); vak.blur(); await stil(20); };
+    await typ('@Huis Tuin hek');
+    controle('"@Huis Tuin hek": alleen in Tuin, alleen wat hek bevat', blokken() === 'Huis · Tuin:Hek verven', blokken());
+    await typ('@Huis Tuin achter hek');
+    controle('"@Huis Tuin achter hek": de langste lijstnaam (Tuin achter), dan de zoekterm', blokken() === 'Huis · Tuin achter:Hek repareren', blokken());
+    await typ('@Huis verf');
+    controle('"@Huis verf": geen lijst begint zo: zoeken in de hele map, ook in de notitie', blokken() === 'Huis · Klussen:Bel schilder | Huis · Tuin:Hek verven', blokken());
+    await typ('@Huis kl');
+    controle('"@Huis kl": een lijst begint zo: die lijst (nog aan het kiezen), geen zoekterm', blokken() === 'Huis · Klussen:Bel schilder', blokken());
+    await typ('@Huis ? hek');
+    controle('"@Huis ? hek": in Lijst?, met de zoekterm', blokken() === 'Huis · Lijst?:Hek bestellen', blokken());
+    await typ('@Huis Tuin');
+    controle('"@Huis Tuin" zonder zoekterm: Tuin (en niet Tuin achter, de hele naam)', blokken() === 'Huis · Tuin:Gras maaien+Hek verven', blokken());
+    w.close();
+  }
 };

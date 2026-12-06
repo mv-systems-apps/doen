@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-VBCgZwoXIU3eHTiRvUL69D9DEqmjSFdI9SrQTYWSSTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-zjUbA72lvo0oip2qzLKVJc65oPG7JvCLM6yssXlRW/Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -862,7 +862,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0F0</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0F1</div>
   </section>
 </main>
 
@@ -7858,9 +7858,21 @@ function atDelen(ruw) {
   const mappen = mapLijst().map((c) => [c.id, c.naam]).concat([['', 'Map?']]).sort((x, y) => y[1].length - x[1].length);
   for (const [b, naam] of mappen) {
     const n = zoekVorm(naam);
-    if (r === n || (r.indexOf(n + ' ') === 0)) return { b, mapNaam: naam, lijst: r.slice(n.length).trim(), heel: true };
+    if (r === n || (r.indexOf(n + ' ') === 0)) return Object.assign({ b, mapNaam: naam, heel: true }, atLijstZoek(b, r.slice(n.length).trim()));
   }
   return { mapDeel: r, heel: false };
+}
+/* Wat na de mapnaam komt (6 dec): een complete lijstnaam (de langste die past) of "?" (Lijst?), en daarna een zoekterm;
+   het begin van een lijstnaam (nog aan het kiezen); of anders een zoekterm in de hele map. */
+function atLijstZoek(b, rest) {
+  if (!rest) return { lijst: '', zoek: '' };
+  for (const t of ['?', ZONDER_LIJST]) if (rest === t || rest.indexOf(t + ' ') === 0) return { lijst: '?', heleLijst: true, zoek: rest.slice(t.length).trim() };
+  const m = b ? modelVan(b) : null;
+  if (!m) return { lijst: rest, zoek: '' };
+  const namen = Array.from(m.lijsten.values()).map((l) => zoekVorm(l.naam)).sort((x, y) => y.length - x.length);
+  for (const n of namen) if (rest === n || rest.indexOf(n + ' ') === 0) return { lijst: n, heleLijst: true, zoek: rest.slice(n.length).trim() };
+  if (namen.some((n) => n.indexOf(rest) === 0)) return { lijst: rest, zoek: '' };
+  return { lijst: '', zoek: rest };
 }
 const atHalen = new Set(); // mapbestanden die voor @ worden opgehaald (één keer tegelijk)
 function tekenAtZoeken(doel, d) {
@@ -7874,10 +7886,13 @@ function tekenAtZoeken(doel, d) {
   const kleur = kleurVan(b ? centraalModel.mappen.get(b) : null);
   /* Welke lijsten: alle (leeg), Lijst? ("?"), of die met deze naam beginnen. */
   const lijsten = [['', 'Lijst?']].concat((b ? lijstVolgorde(m) : []).map((l) => [l.id, l.naam]))
-    .filter(([id, naam]) => !d.lijst || (zonderLijstTeken(d.lijst) ? id === '' : id !== '' && zoekVorm(naam).indexOf(d.lijst) === 0));
+    .filter(([id, naam]) => !d.lijst || (zonderLijstTeken(d.lijst) ? id === '' : id !== '' && (d.heleLijst ? zoekVorm(naam) === d.lijst : zoekVorm(naam).indexOf(d.lijst) === 0)));
   const per = new Map(lijsten.map(([id]) => [id, []]));
+  /* Een zoekterm na de map of lijst: naam en notitie (# op tags), zoals zoeken in alle mappen. */
+  const past = d.zoek ? zoekerOok(d.zoek) : null;
   for (const r of m.items.values()) {
     if (isGedaan(r)) continue;
+    if (past && !past(r.naam, r.notitie)) continue;
     const k = r.lijst && m.lijsten.has(r.lijst) ? r.lijst : '';
     if (per.has(k)) per.get(k).push(r);
   }
