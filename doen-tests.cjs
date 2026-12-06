@@ -448,6 +448,13 @@ controle('manifest: opstartkleur = kleur van de kopbalk (leisteen) = theme_color
 });
 
 
+/* De naam van de app is overal "Doen" (6 dec, review 3.4); technische namen (repo, app-map, bestanden) blijven klein. */
+controle('naam: index.html en README heten "Doen", zoals de app', () => {
+  const map = path.dirname(APP);
+  const idx = fs.readFileSync(path.join(map, 'index.html'), 'utf8'), rd = fs.readFileSync(path.join(map, 'README.md'), 'utf8');
+  return (/<title>Doen<\/title>/.test(idx) && />Naar Doen</.test(idx) && /^# Doen\n/.test(rd) && /<title>Doen<\/title>/.test(html)) || 'index.html of README niet "Doen"';
+});
+
 /* ================= kern: bestand en samenvoegen ================= */
 function kern() {
   const m = /\/\* == kern == \*\/([\s\S]*?)\/\* == einde kern == \*\//.exec(scripts);

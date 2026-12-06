@@ -205,6 +205,7 @@ MUTATIES = [
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 map_ = tempfile.mkdtemp(prefix='doen-mut-'); shutil.copy(os.path.join(hier, 'sw-doen.js'), map_); shutil.copy(os.path.join(hier, 'manifest.json'), map_)
+for _f in ('index.html', 'README.md'): shutil.copy(os.path.join(hier, _f), map_)
 slecht = 0
 for naam, van, naar in MUTATIES:
     if t.count(van) != 1:  # precies één keer: anders verandert de mutatie misschien een andere plek (3 dec)

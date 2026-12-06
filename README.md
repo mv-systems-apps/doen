@@ -1,4 +1,4 @@
-# doen
+# Doen
 
 Acties en notities voor één persoon, per map in een eigen bestand in de eigen OneDrive (app-map `Apps/doen`).
 Vijfde app naast golf-score, trends, events en thuis; gekloond van thuis.
