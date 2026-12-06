@@ -437,4 +437,31 @@ module.exports = async () => {
     controle('Archief-venster van een notitie: het naamveld heet Notitie, geen wanneer', k.querySelector('label[for=lzNaam]').textContent === 'Notitie' && /Breedte/.test(k.querySelector('.archiefinfo').textContent) && !/geen datum|week/.test(k.querySelector('.archiefinfo').textContent), k.querySelector('label[for=lzNaam]').textContent + ' | ' + k.querySelector('.archiefinfo').textContent);
     w.close();
   }
+  /* 5zCM. Eigen tijdveld, altijd 24 uur (6 dec): het tijdveld van de browser volgt de taal van het toestel ("08:00 AM").
+     Cijfertoetsenbord, na vier cijfers de dubbele punt; een foute tijd rood en niet opgeslagen. Ook bij Donker op tijd. */
+  if (deel('5zCM eigen tijdveld, altijd 24 uur (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    const dag = datumTekstT(-1);
+    w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'ht001', naam: 'Fiets ophalen', tijd: dag + 'T08:00' }]); await stil(30);
+    w.eval("logRegelWeg('archief', 'ht001')"); await stil(30);
+    const t = d.getElementById('lzTijd'), typ = (el, v) => { el.value = v; el.dispatchEvent(new w.Event('input')); };
+    controle('Archief: een tekstveld (geen type=time) met cijfertoetsenbord, 08:00', !!t && t.type === 'text' && t.inputMode === 'numeric' && t.value === '08:00' && t.maxLength === 5, t && [t.type, t.inputMode, t.value]);
+    typ(t, '0930'); const auto = t.value;
+    typ(t, '7.3'); typ(t, '7.30'); t.dispatchEvent(new w.Event('blur')); const netjes = t.value;
+    controle('vier cijfers: de dubbele punt vanzelf (09:30); bij verlaten netjes (7.30 → 07:30)', auto === '09:30' && netjes === '07:30', [auto, netjes]);
+    typ(t, '25:70'); t.dispatchEvent(new w.Event('blur')); const rood = t.getAttribute('aria-invalid');
+    d.getElementById('lzOpslaan').click(); await stil(30);
+    controle('25:70: rood en niet opgeslagen (venster blijft open)', rood === 'true' && !!d.getElementById('lzTijd') && w.__doen.model.archief.get('ht001').tijd === dag + 'T08:00', [rood, w.__doen.model.archief.get('ht001').tijd]);
+    typ(d.getElementById('lzTijd'), '2115'); d.getElementById('lzOpslaan').click(); await stil(30);
+    controle('2115: opgeslagen als 21:15', w.__doen.model.archief.get('ht001').tijd === dag + 'T21:15' && !d.getElementById('lzTijd'), w.__doen.model.archief.get('ht001').tijd);
+    w.eval("donkerZetten({ stand: 'tijd' })"); await stil(30); d.getElementById('tab-instellingen').click(); await stil(40);
+    const van = d.getElementById('donkerVan');
+    controle('Donker op tijd: ook een eigen tijdveld (21:00)', !!van && van.type === 'text' && van.inputMode === 'numeric' && van.value === '21:00', van && [van.type, van.value]);
+    van.value = '2230'; van.dispatchEvent(new w.Event('change')); await stil(40);
+    const na1 = (await w.__doen.kvGet('donker')).van;
+    const van2 = d.getElementById('donkerVan'); van2.value = '99:99'; van2.dispatchEvent(new w.Event('change')); await stil(40);
+    controle('Donker: 2230 bewaard als 22:30; 99:99 niet, de oude tijd blijft staan', na1 === '22:30' && (await w.__doen.kvGet('donker')).van === '22:30' && d.getElementById('donkerVan').value === '22:30', [na1, d.getElementById('donkerVan').value]);
+    w.close();
+  }
 };

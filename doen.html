@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-jH1arCcbJ/q/KSNvTHAxAfuOxZSJ++0eSzvbWsD5q5c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/lVkrtQVv6jD7UyaidCVvrG4k+N2dfwsi+buBRvG7/A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -255,14 +255,13 @@
   #wanneerBlader.blader button[aria-label="Eerder"],#wanneerBlader.blader button[aria-label="Later"]{width:40px}
   .segment button:disabled{opacity:.35;cursor:default}
   #herhaalUitleg{color:var(--grijs);font-size:17px;line-height:1.3;margin-top:0}
-  .mveld.tijdveld{position:relative}
+  .tijdtekst[aria-invalid="true"]{border-color:var(--rood)}
   /* Het greepje bovenaan elk venster: slepen sluit of maakt groter (greepjeAan). */
   #keuze .greepje{display:flex;justify-content:center;align-items:center;flex-shrink:0;height:22px;margin-bottom:-6px;touch-action:none;cursor:grab}
   #keuze .greepje::before{content:'';width:40px;height:5px;border-radius:3px;background:var(--grijs-icoon);opacity:.7}
   #keuze .paneel.zakt{transition:transform .18s ease-in}
   #keuze .paneel.vol .leesnaam{flex:0 0 auto}
   #keuze .paneel.vol > :last-child{flex:1 1 auto}
-  .mveld.tijdveld input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
   #actieScherm .blader label input{position:absolute;inset:0;width:100%;height:100%;min-height:0;box-sizing:border-box;opacity:0;border:0;padding:0;margin:0}
   .backupgroep{display:flex;flex-direction:column}
   .synctoestand{padding:12px 14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--rij)}
@@ -837,7 +836,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0DF</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0E0</div>
   </section>
 </main>
 
@@ -3113,6 +3112,18 @@ const DONKER_STANDEN = ['uit', 'aan', 'systeem', 'tijd', 'zon'];
 const DONKER_NAAM = { uit: 'Uit', aan: 'Aan', systeem: 'Systeem', tijd: 'Op tijd', zon: 'Zon' };
 const ZON_VERSCHUIF = [-60, -30, 0, 30, 60];
 const UUR_MIN = /^([01]\d|2[0-3]):[0-5]\d$/;
+/* Een getypte tijd ("8:00", "800", "0800", "8.00") als "08:00"; null als het geen tijd is. Altijd 24 uur. */
+function tijdLezen(v) { const m = /^(\d{1,2})[:.]?(\d{2})$/.exec(String(v || '').trim()); if (!m) return null; const t = m[1].padStart(2, '0') + ':' + m[2]; return UUR_MIN.test(t) ? t : null; }
+/* Een eigen tijdveld, altijd 24 uur (het tijdveld van de browser volgt de taal van het toestel, bv. "08:00 AM"):
+   cijfertoetsenbord, na vier cijfers de dubbele punt; bij verlaten netjes ("08:00") of rood (aria-invalid). */
+function tijdVeld(id, waarde, klasse) {
+  const t = document.createElement('input'); t.type = 'text'; t.id = id; t.className = 'tijdtekst' + (klasse ? ' ' + klasse : '');
+  t.inputMode = 'numeric'; t.maxLength = 5; t.placeholder = 'uu:mm'; t.autocomplete = 'off'; t.spellcheck = false; t.value = waarde || '';
+  t.addEventListener('input', () => { if (/^\d{4}$/.test(t.value)) t.value = t.value.slice(0, 2) + ':' + t.value.slice(2); t.removeAttribute('aria-invalid'); });
+  t.addEventListener('blur', () => { const n = tijdLezen(t.value); if (n) t.value = n; if (n || !t.value) t.removeAttribute('aria-invalid'); else t.setAttribute('aria-invalid', 'true'); });
+  t.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); t.blur(); } });
+  return t;
+}
 let donker = { stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0 };
 function donkerLezen(v) {
   const o = v && typeof v === 'object' ? v : {};
@@ -5707,11 +5718,12 @@ function logRegelWeg(soort, id) {
   /* Zoals de andere vensters: geen zichtbare labels, 12 px tussen alles, Opnieuw grijs als de prullenbak. */
   k.querySelector('.opties').outerHTML = '<div class="logvelden bewerk">' +
     '<div class="veld"><label for="lzNaam" class="vh">' + (x.wat === 'notitie' ? 'Notitie' : 'Actie') + '</label><textarea id="lzNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
-    '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd" class="vh">Tijd</label><input id="lzTijd" type="time"></div></div>' +
+    '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd" class="vh">Tijd</label><input id="lzTijd"></div></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 16px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
     '<button class="prul opnknop" type="button" aria-label="Opnieuw">' + OPNIEUW_IC(ACCENT, 26) + '</button>' +
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
-  const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
+  const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = tijdVeld('lzTijd', st.tijd);
+  k.querySelector('#lzTijd').replaceWith(tijdEl);
   /* Wat er bewaard is: notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
   { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: x.notitie || '', link: veiligeLink(x.link) || '' });
     const c = gekozen && centraalModel ? centraalModel.mappen.get(gekozen) : null, l = x.lijst && huidigModel() ? huidigModel().lijsten.get(x.lijst) : null;
@@ -5723,7 +5735,7 @@ function logRegelWeg(soort, id) {
   { const kopOnder = document.querySelector('header').getBoundingClientRect().bottom; k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)'; }
   naamEl.value = st.naam; datumEl.value = st.datum; tijdEl.value = st.tijd;
   datumEl.max = datumTekst(new Date());
-  const lees = () => { st.naam = naamEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; };
+  const lees = () => { st.naam = naamEl.value; st.datum = datumEl.value; st.tijd = tijdLezen(tijdEl.value) || ''; if (!st.tijd) tijdEl.setAttribute('aria-invalid', 'true'); };
   k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); logRegelWegMetOngedaan(soort, id); });
   k.querySelector('.opnknop').addEventListener('click', () => { sluitKeuze(); logOpnieuw(soort, id); });
   k.querySelector('#lzOpslaan').addEventListener('click', () => { lees(); if (logOpslaan(soort, id, st)) sluitKeuze(); });
@@ -9185,12 +9197,10 @@ function tekenDonkerInstelling() {
   const extra = [];
   if (donker.stand === 'tijd') {
     for (const [id, label, sleutel] of [['donkerVan', 'Donker vanaf', 'van'], ['donkerTot', 'Licht vanaf', 'tot']]) {
-      const lab = document.createElement('label'); lab.className = 'mveld tijdveld'; lab.id = id;
-      lab.innerHTML = '<span></span>' + KEUZEPIJL; lab.firstChild.textContent = donker[sleutel];
-      const inp = document.createElement('input'); inp.type = 'time'; inp.value = donker[sleutel]; inp.setAttribute('aria-labelledby', id + 'Label');
-      inp.addEventListener('change', () => { if (UUR_MIN.test(inp.value) && inp.value !== donker[sleutel]) donkerZetten({ [sleutel]: inp.value }); });
-      inp.addEventListener('click', (e) => { if (e.pointerType === 'touch' || e.pointerType === 'pen' || typeof inp.showPicker !== 'function') return; e.preventDefault(); try { inp.showPicker(); } catch (x) { /* dan zoals de browser het doet */ } });
-      lab.appendChild(inp); extra.push(regel(id, label, lab));
+      /* Een eigen tijdveld (altijd 24 uur); een tijd die niet klopt: de oude blijft staan. */
+      const inp = tijdVeld(id, donker[sleutel], 'mveld'); inp.setAttribute('aria-labelledby', id + 'Label');
+      inp.addEventListener('change', () => { const n = tijdLezen(inp.value); inp.value = n || donker[sleutel]; inp.removeAttribute('aria-invalid'); if (n && n !== donker[sleutel]) donkerZetten({ [sleutel]: n }); });
+      extra.push(regel(id, label, inp));
     }
   } else if (donker.stand === 'zon') {
     for (const [id, label, sleutel, wat] of [['donkerZonVan', 'Donker vanaf', 'zonVan', 'zonsondergang'], ['donkerZonTot', 'Licht vanaf', 'zonTot', 'zonsopgang']]) {
