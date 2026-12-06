@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0E0, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0E1, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -354,3 +354,5 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   tekstveld `uu:mm` (`tijdVeld`), niet met het tijdveld van de browser (dat volgt de taal van het toestel, bv. "08:00 AM"):
   cijfertoetsenbord, na vier cijfers de dubbele punt, "7.30"/"730" wordt "07:30"; een foute tijd rood en niet bewaard
   (Donker: de oude tijd blijft staan).
+- Datums altijd dd-mm-jjjj: in het Archief-venster de tekst zelf, met het datumveld van de browser onzichtbaar erover (een tik
+  opent de kalender van het toestel), zoals in het bewerkscherm.

@@ -464,4 +464,18 @@ module.exports = async () => {
     controle('Donker: 2230 bewaard als 22:30; 99:99 niet, de oude tijd blijft staan', na1 === '22:30' && (await w.__doen.kvGet('donker')).van === '22:30' && d.getElementById('donkerVan').value === '22:30', [na1, d.getElementById('donkerVan').value]);
     w.close();
   }
+  /* 5zCN. Datum in het Archief-venster altijd dd-mm-jjjj (6 dec): het datumveld van de browser (taal van het toestel)
+     onzichtbaar over de eigen tekst; een tik opent nog steeds de kalender. */
+  if (deel('5zCN datum altijd dd-mm-jjjj (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'hd001', naam: 'Fiets ophalen', tijd: '2026-12-05T08:00' }]); await stil(30);
+    w.eval("logRegelWeg('archief', 'hd001')"); await stil(30);
+    const inp = d.getElementById('lzDatum'), veld = inp && inp.closest('.datumveld'), tekst = () => veld.querySelector('span').textContent;
+    controle('Archief: de datum als 05-12-2026; het datumveld van de browser onzichtbaar erover', !!veld && tekst() === '05-12-2026' && inp.type === 'date' && w.getComputedStyle(inp).opacity === '0' && !!veld.querySelector('svg'), veld && [tekst(), w.getComputedStyle(inp).opacity]);
+    inp.value = '2026-11-28'; inp.dispatchEvent(new w.Event('change')); const na = tekst();
+    d.getElementById('lzOpslaan').click(); await stil(30);
+    controle('een andere dag in de kalender: 28-11-2026 en zo opgeslagen', na === '28-11-2026' && w.__doen.model.archief.get('hd001').tijd === '2026-11-28T08:00', [na, w.__doen.model.archief.get('hd001').tijd]);
+    w.close();
+  }
 };

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/lVkrtQVv6jD7UyaidCVvrG4k+N2dfwsi+buBRvG7/A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-cCLLTWcmnaUM0QWs3mtcJImLOKHAC5tgw5hImtn7IWU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -298,6 +298,10 @@
   .veld textarea{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;width:100%;box-sizing:border-box;resize:none;background:var(--oppervlak);color:var(--tekst);border-radius:var(--r)}
   .veld textarea:focus{outline:none;border-color:var(--accent)}
   .veld input{height:48px;box-sizing:border-box;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;width:100%;background:var(--oppervlak);color:var(--tekst)}
+  /* Datum in het Archief-venster: de tekst zelf (dd-mm-jjjj), het datumveld van de browser onzichtbaar erover (de kalender). */
+  .datumveld{position:relative;display:flex;align-items:center;justify-content:space-between;height:48px;box-sizing:border-box;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;background:var(--oppervlak);color:var(--tekst)}
+  .datumveld:focus-within{border-color:var(--accent)}
+  .datumveld input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
@@ -704,7 +708,7 @@
      knippen hun inhoud af (overflow:hidden; clip kent een oudere iPhone niet), zodat koppen, rijen en veeglagen de ronde hoek volgen; de focusrand van een
      knop daarin ligt daarom binnen de knop (anders valt hij aan de zijkant weg). */
   :root{--r:6px;--rk:10px}
-  .knop,.mveld,.dagen button,.segment button,.filter,.teller button,.icoonknop,#keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#actieScherm textarea,#actieScherm input,#keuze .naamveld input,#keuze .naamveld textarea,.kiesveld{border-radius:var(--r)}
+  .knop,.mveld,.dagen button,.segment button,.filter,.teller button,.icoonknop,#keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,.datumveld,#actieScherm textarea,#actieScherm input,#keuze .naamveld input,#keuze .naamveld textarea,.kiesveld{border-radius:var(--r)}
   .invoerbalk,.blader{border-radius:var(--r);overflow:hidden}
   .kaart,.lijst,.wkaart{border-radius:var(--rk);overflow:hidden}
   #tagLijst{border-radius:var(--rk)} /* scrollt zelf (overflow-y:auto), dat knipt ook al rond af */
@@ -836,7 +840,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0E0</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0E1</div>
   </section>
 </main>
 
@@ -5718,7 +5722,7 @@ function logRegelWeg(soort, id) {
   /* Zoals de andere vensters: geen zichtbare labels, 12 px tussen alles, Opnieuw grijs als de prullenbak. */
   k.querySelector('.opties').outerHTML = '<div class="logvelden bewerk">' +
     '<div class="veld"><label for="lzNaam" class="vh">' + (x.wat === 'notitie' ? 'Notitie' : 'Actie') + '</label><textarea id="lzNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
-    '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd" class="vh">Tijd</label><input id="lzTijd"></div></div>' +
+    '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><div class="datumveld"><span></span>' + icoon('KALENDER', { kleur: KLEUR.grijs, maat: 22 }) + '<input id="lzDatum" type="date"></div></div><div><label for="lzTijd" class="vh">Tijd</label><input id="lzTijd"></div></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 16px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
     '<button class="prul opnknop" type="button" aria-label="Opnieuw">' + OPNIEUW_IC(ACCENT, 26) + '</button>' +
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
@@ -5735,6 +5739,11 @@ function logRegelWeg(soort, id) {
   { const kopOnder = document.querySelector('header').getBoundingClientRect().bottom; k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)'; }
   naamEl.value = st.naam; datumEl.value = st.datum; tijdEl.value = st.tijd;
   datumEl.max = datumTekst(new Date());
+  /* De datum zelf tonen, altijd dd-mm-jjjj (het datumveld van de browser volgt de taal van het toestel, bv. 12/05/2026);
+     een tik opent de kalender van het toestel, zoals in het bewerkscherm. */
+  const datumSp = k.querySelector('.datumveld span'), datumTonen = () => { datumSp.textContent = csvDatum(datumEl.value) || 'dd-mm-jjjj'; };
+  datumTonen(); datumEl.addEventListener('change', datumTonen); datumEl.addEventListener('input', datumTonen);
+  datumEl.addEventListener('click', (e) => { if (e.pointerType === 'touch' || e.pointerType === 'pen' || typeof datumEl.showPicker !== 'function') return; e.preventDefault(); try { datumEl.showPicker(); } catch (x) { /* dan zoals de browser het doet */ } });
   const lees = () => { st.naam = naamEl.value; st.datum = datumEl.value; st.tijd = tijdLezen(tijdEl.value) || ''; if (!st.tijd) tijdEl.setAttribute('aria-invalid', 'true'); };
   k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); logRegelWegMetOngedaan(soort, id); });
   k.querySelector('.opnknop').addEventListener('click', () => { sluitKeuze(); logOpnieuw(soort, id); });
