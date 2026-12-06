@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0E5, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0E6, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -225,7 +225,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Op volgorde: Synchroniseren (aangemeld als, OneDrive-map, Bijgewerkt, Nu synchroniseren, afmelden), Lijsten (per
   apparaat: Openen met, Nieuw item, Volgende week vanaf, Standaard tonen), Weergave (per apparaat: Tabbalk, Archief in
   de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer: 25 · 50 · 100 · 150 · 250, standaard 50; Donker: Uit · Aan · Systeem · Op tijd · Zon, standaard
-  Uit; bij Op tijd Donker vanaf / Licht vanaf als uu:mm met de klok van het toestel (zie §tijden), bij Zon Donker vanaf / Licht vanaf van
+  Uit; bij Op tijd Donker vanaf / Licht vanaf met een keuzelijst per half uur (zoals Thuis; zonder de tijd van de andere regel), bij Zon Donker vanaf / Licht vanaf van
   1 uur voor tot 1 uur na zonsondergang/-opgang en de Plaats), Bewaren (Archief bijhouden, Gedaan
   naar Archief na, Logboek), Lokale backup, Gegevens (Backups per bestand, Logboek), App (versiestempel, Opslag vastgezet).
 - Een kortere bewaartijd voor Gedaan of Archief kleiner/Uit: online eerst alle mappen ophalen (het veld zegt even
@@ -354,7 +354,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Een item in meer dan één map of lijst.
 
 ### Tijden (§tijden)
-- Altijd 24 uur. Getoonde tijden met `nl-NL`. In het Archief-venster en bij Donker op tijd staat de tijd er zelf als uu:mm,
+- Altijd 24 uur. Getoonde tijden met `nl-NL`. In het Archief-venster staat de tijd er zelf als uu:mm,
   met het tijdveld van de browser onzichtbaar erover: een tik opent de klok van het toestel (die volgt de instelling van
   het toestel; op een toestel met 12-uursklok dus met AM/PM).
 - Datums altijd dd-mm-jjjj: in het Archief-venster de tekst zelf, met het datumveld van de browser onzichtbaar erover (een tik

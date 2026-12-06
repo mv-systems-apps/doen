@@ -751,16 +751,23 @@ module.exports = async () => {
     await kies('Aan');
     controle('Aan: meteen donker, bewaard op dit apparaat, geen extra regels', html() && veld() === 'Aan' && (await w.__doen.kvGet('donker')).stand === 'aan' && !d.querySelector('.donkerrij'));
     await kies('Op tijd');
-    const van = d.querySelector('#donkerVan input'), tot = d.querySelector('#donkerTot input');
-    controle('Op tijd: twee regels met de tijdkiezer van het apparaat, 21:00 en 07:00; donker volgens de klok', !!van && !!tot && van.type === 'time' && van.value === '21:00' && tot.value === '07:00'
+    const tijd = (id) => d.querySelector('#' + id + ' span').textContent;
+    const lijst = async (id) => { d.getElementById(id).click(); await stil(30); const t = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()); return t; };
+    const kiesTijd = async (id, t) => { const ops = await lijst(id); const o = [...d.querySelectorAll('#keuze .optie')].find((x) => x.textContent.trim() === t); if (o) o.click(); else w.__doen.sluitKeuze(); await stil(40); return ops; };
+    controle('Op tijd: twee regels met een keuzelijst (6 dec, zoals Thuis), 21:00 en 07:00; donker volgens de klok', d.getElementById('donkerVan').tagName === 'BUTTON' && tijd('donkerVan') === '21:00' && tijd('donkerTot') === '07:00'
       && d.querySelector('#donkerVanLabel').textContent === 'Donker vanaf' && d.querySelector('#donkerTotLabel').textContent === 'Licht vanaf' && html() === w.__doen.donkerNu().donker);
-    const uur = new Date().getHours(), nuDonker = (h1, h2) => { const a = String(h1).padStart(2, '0') + ':00', b = String(h2).padStart(2, '0') + ':00'; van.value = a; van.dispatchEvent(new w.Event('change')); return b; };
-    /* van nu-1 tot nu+2 uur: nu donker */
-    const b = nuDonker((uur + 23) % 24, (uur + 2) % 24); await stil(30);
-    const tot2 = d.querySelector('#donkerTot input'); tot2.value = b; tot2.dispatchEvent(new w.Event('change')); await stil(40);
-    controle('tijden gewijzigd: bewaard, en donker als nu binnen van–tot valt', html() && (await w.__doen.kvGet('donker')).tot === b && d.querySelector('#donkerTot span').textContent === b);
-    const v3 = d.querySelector('#donkerVan input'); v3.value = String((uur + 1) % 24).padStart(2, '0') + ':00'; v3.dispatchEvent(new w.Event('change')); await stil(40);
+    const halfLijst = await lijst('donkerVan'); const act = d.querySelector('#keuze .optie.actief'); w.__doen.sluitKeuze(); await stil(30);
+    controle('Donker vanaf: per half uur (47: zonder 07:00, de tijd van Licht vanaf), 21:00 gekozen', halfLijst.length === 47 && halfLijst[0] === '00:00' && halfLijst.includes('21:30') && !halfLijst.includes('07:00') && !!act && act.textContent.trim() === '21:00', [halfLijst.length, halfLijst.slice(0, 3)]);
+    const uur = new Date().getHours(), uu = (h) => String(h).padStart(2, '0') + ':00';
+    /* van nu-1 tot nu+2 uur: nu donker (eerst de regel die niet botst met de andere tijd) */
+    const nv = uu((uur + 23) % 24), b = uu((uur + 2) % 24);
+    if (nv === tijd('donkerTot')) { await kiesTijd('donkerTot', b); await kiesTijd('donkerVan', nv); } else { await kiesTijd('donkerVan', nv); await kiesTijd('donkerTot', b); }
+    controle('tijden gewijzigd: bewaard, en donker als nu binnen van–tot valt', html() && (await w.__doen.kvGet('donker')).tot === b && (await w.__doen.kvGet('donker')).van === nv && tijd('donkerTot') === b);
+    await kiesTijd('donkerVan', uu((uur + 1) % 24));
     controle('nu buiten van–tot: licht', !html());
+    w.eval("donkerZetten({ van: '21:15' })"); await stil(40);
+    const o2 = await lijst('donkerVan'); w.__doen.sluitKeuze(); await stil(30);
+    controle('een eerder gekozen tijd tussen de halve uren (21:15): blijft staan en staat in de lijst', tijd('donkerVan') === '21:15' && o2.includes('21:15') && o2.indexOf('21:15') === o2.indexOf('21:00') + 1, [tijd('donkerVan'), o2.length]);
     /* Systeem: volgt het apparaat */
     w.matchMedia = () => ({ matches: true, addEventListener() {} });
     await kies('Systeem');

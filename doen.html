@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-3TLZI2YQ+LIECvLWU8yuL4+AXXGsjNVTqMQ5PNpreuY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-pYDg8KtokGq9BkeGA2IMlaN5Mdi2s648WoVpvt9+4S8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -257,7 +257,6 @@
   #wanneerBlader.blader button[aria-label="Eerder"],#wanneerBlader.blader button[aria-label="Later"]{width:40px}
   .segment button:disabled{opacity:.35;cursor:default}
   #herhaalUitleg{color:var(--grijs);font-size:17px;line-height:1.3;margin-top:0}
-  .mveld.tijdveld{position:relative}
   /* Het greepje bovenaan elk venster: slepen sluit of maakt groter (greepjeAan). */
   #keuze .greepje{display:flex;justify-content:center;align-items:center;flex-shrink:0;height:22px;margin-bottom:-6px;touch-action:none;cursor:grab}
   #keuze .greepje::before{content:'';width:40px;height:5px;border-radius:3px;background:var(--grijs-icoon);opacity:.7}
@@ -303,7 +302,7 @@
   /* Datum in het Archief-venster: de tekst zelf (dd-mm-jjjj), het datumveld van de browser onzichtbaar erover (de kalender). */
   .datumveld{position:relative;display:flex;align-items:center;justify-content:space-between;height:48px;box-sizing:border-box;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;background:var(--oppervlak);color:var(--tekst)}
   .datumveld:focus-within{border-color:var(--accent)}
-  .datumveld input,.mveld.tijdveld input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
+  .datumveld input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
@@ -846,7 +845,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0E5</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0E6</div>
   </section>
 </main>
 
@@ -3123,6 +3122,8 @@ const DONKER_STANDEN = ['uit', 'aan', 'systeem', 'tijd', 'zon'];
 const DONKER_NAAM = { uit: 'Uit', aan: 'Aan', systeem: 'Systeem', tijd: 'Op tijd', zon: 'Zon' };
 const ZON_VERSCHUIF = [-60, -30, 0, 30, 60];
 const UUR_MIN = /^([01]\d|2[0-3]):[0-5]\d$/;
+/* De tijden per half uur (Donker op tijd): 00:00, 00:30 … 23:30. */
+const HALF_UUR = Array.from({ length: 48 }, (_, i) => tweeCijfers(i >> 1) + (i % 2 ? ':30' : ':00'));
 let donker = { stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0 };
 function donkerLezen(v) {
   const o = v && typeof v === 'object' ? v : {};
@@ -9238,13 +9239,16 @@ function tekenDonkerInstelling() {
   const extra = [];
   if (donker.stand === 'tijd') {
     for (const [id, label, sleutel] of [['donkerVan', 'Donker vanaf', 'van'], ['donkerTot', 'Licht vanaf', 'tot']]) {
-      /* De tijd zelf (altijd 24 uur); een tik opent de klok van het toestel (die volgt de instelling van het toestel). */
-      const lab = document.createElement('label'); lab.className = 'mveld tijdveld'; lab.id = id;
-      lab.innerHTML = '<span></span>' + KEUZEPIJL; lab.firstChild.textContent = donker[sleutel];
-      const inp = document.createElement('input'); inp.type = 'time'; inp.value = donker[sleutel]; inp.setAttribute('aria-labelledby', id + 'Label');
-      inp.addEventListener('change', () => { if (UUR_MIN.test(inp.value) && inp.value !== donker[sleutel]) donkerZetten({ [sleutel]: inp.value }); });
-      inp.addEventListener('click', (e) => { if (e.pointerType === 'touch' || e.pointerType === 'pen' || typeof inp.showPicker !== 'function') return; e.preventDefault(); try { inp.showPicker(); } catch (x) { /* dan zoals de browser het doet */ } });
-      lab.appendChild(inp); extra.push(regel(id, label, lab));
+      /* Een keuzelijst per half uur (zoals Thuis), de gekozen tijd in beeld; zonder de tijd van de andere regel (dan
+         zou het nooit donker worden). Een eerder gekozen tijd daartussen (bv. 21:15) blijft staan tot je een andere kiest. */
+      const b = veld(id, donker[sleutel]), ander = donker[sleutel === 'van' ? 'tot' : 'van'];
+      b.addEventListener('click', () => {
+        const tijden = HALF_UUR.concat(HALF_UUR.indexOf(donker[sleutel]) === -1 ? [donker[sleutel]] : []).sort().filter((t) => t !== ander);
+        keuzeLijst({ titel: label, secties: [{ opties: tijden.map((t) => ({ id: t, naam: t, actief: t === donker[sleutel] })) }],
+          kies: (t) => { if (UUR_MIN.test(t) && t !== donker[sleutel] && t !== ander) donkerZetten({ [sleutel]: t }); } });
+        const ac = $('keuze') && $('keuze').querySelector('.optie.actief'); if (ac && ac.scrollIntoView) ac.scrollIntoView({ block: 'center' });
+      });
+      extra.push(regel(id, label, b));
     }
   } else if (donker.stand === 'zon') {
     for (const [id, label, sleutel, wat] of [['donkerZonVan', 'Donker vanaf', 'zonVan', 'zonsondergang'], ['donkerZonTot', 'Licht vanaf', 'zonTot', 'zonsopgang']]) {
