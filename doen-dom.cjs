@@ -5,17 +5,52 @@
    Microsoft. Het test de samenwerking van scherm, lokale kopie, wachtrij en de
    synchronisatie met OneDrive (lezen, If-Match, 412, dagbackup). Exitcode 1 bij een fout.
    De tests staan per onderwerp in tests/dom-*.cjs, de gedeelde hulp in tests/hulp-dom.cjs. Een deel draaien:
-   DEEL=5zB3 (nummer) of DEEL=archief (woord uit de titel); meerdere met komma's. */
+   DEEL=5zB3 (nummer) of DEEL=archief (woord uit de titel); meerdere met komma's.
+   Per onderwerp: ONDERWERP=sync (of sync,mappen) draait alleen die onderwerpen;
+   ONDERWERP=alles draait elk onderwerp in een eigen proces, na elkaar, met een overzicht. */
 'use strict';
 const path = require('path');
-const { APP, DELEN, telling } = require('./tests/hulp-dom.cjs');
 const ONDERWERPEN = ["sync", "gegevens", "archief", "mappen", "lijsten", "bewerken", "app"];
+const GEVRAAGD = (process.env.ONDERWERP || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+function overzicht(regels) {
+  console.log('\nOverzicht per onderwerp:');
+  for (const [o, g, f] of regels) console.log('  ' + (f ? 'FOUT' : 'ok  ') + '  ' + o.padEnd(9) + g + ' goed, ' + f + ' fout');
+}
+
+if (GEVRAAGD.length === 1 && GEVRAAGD[0] === 'alles') {
+  /* Elk onderwerp een eigen proces: vers geheugen, en een vastloper raakt maar één onderwerp. */
+  const { spawnSync } = require('child_process');
+  const regels = []; let fout = 0;
+  for (const o of ONDERWERPEN) {
+    const r = spawnSync(process.execPath, [__filename], { env: { ...process.env, ONDERWERP: o }, encoding: 'utf8', maxBuffer: 1 << 28 });
+    const uit = (r.stdout || '') + (r.stderr || '');
+    process.stdout.write(uit);
+    const m = uit.match(/(\d+) goed, (\d+) fout\s+\(/);
+    const g = m ? +m[1] : 0, f = m ? +m[2] : 1;
+    if (f || r.status !== 0) fout++;
+    regels.push([o, g, f || (r.status !== 0 ? 1 : 0)]);
+  }
+  overzicht(regels);
+  console.log((fout ? 'FOUT' : 'OK') + ': ' + regels.reduce((s, r) => s + r[1], 0) + ' goed, ' + regels.reduce((s, r) => s + r[2], 0) + ' fout  (alle onderwerpen)');
+  process.exit(fout ? 1 : 0);
+}
+
+const onbekend = GEVRAAGD.filter((o) => !ONDERWERPEN.includes(o));
+if (onbekend.length) { console.log('FOUT: onbekend onderwerp ' + onbekend.join(',') + ' (kies uit ' + ONDERWERPEN.join(', ') + ' of alles)'); process.exit(1); }
+const { APP, DELEN, telling } = require('./tests/hulp-dom.cjs');
 
 (async () => {
-  for (const o of ONDERWERPEN) await require('./tests/dom-' + o + '.cjs')();
+  const regels = []; let vg = 0, vf = 0;
+  for (const o of (GEVRAAGD.length ? GEVRAAGD : ONDERWERPEN)) {
+    await require('./tests/dom-' + o + '.cjs')();
+    const { goed, fout } = telling();
+    regels.push([o, goed - vg, fout - vf]); vg = goed; vf = fout;
+  }
   const { goed, fout } = telling();
   /* Met DEEL en niets gedraaid (tikfout, onbekend nummer): niet stil "OK". */
   if (DELEN.length && goed + fout === 0) { console.log('FOUT: geen enkel deel gevonden voor DEEL=' + DELEN.join(',')); process.exit(1); }
-  console.log((fout ? 'FOUT' : 'OK') + ': ' + goed + ' goed, ' + fout + ' fout  (' + path.basename(path.dirname(APP)) + '/' + path.basename(APP) + ')');
+  if (regels.length > 1 && !DELEN.length) overzicht(regels);
+  console.log((fout ? 'FOUT' : 'OK') + ': ' + goed + ' goed, ' + fout + ' fout  (' + path.basename(path.dirname(APP)) + '/' + path.basename(APP) + (GEVRAAGD.length ? ', ' + GEVRAAGD.join(',') : '') + ')');
   process.exit(fout ? 1 : 0);
 })().catch((e) => { console.log('FOUT  test kon niet draaien — ' + e.message + (process.env.STACK ? e.stack : '')); process.exit(1); });

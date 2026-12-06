@@ -767,7 +767,7 @@ module.exports = async () => {
     controle('nu buiten van–tot: licht', !html());
     w.eval("donkerZetten({ van: '21:15' })"); await stil(40);
     const o2 = await lijst('donkerVan'); w.__doen.sluitKeuze(); await stil(30);
-    controle('een eerder gekozen tijd tussen de halve uren (21:15): blijft staan en staat in de lijst', tijd('donkerVan') === '21:15' && o2.includes('21:15') && o2.indexOf('21:15') === o2.indexOf('21:00') + 1, [tijd('donkerVan'), o2.length]);
+    controle('een eerder gekozen tijd tussen de halve uren (21:15): blijft staan en staat in de lijst', tijd('donkerVan') === '21:15' && o2.includes('21:15') && o2.length === 48 && o2.join() === o2.slice().sort().join(), [tijd('donkerVan'), o2.length]);
     /* Systeem: volgt het apparaat */
     w.matchMedia = () => ({ matches: true, addEventListener() {} });
     await kies('Systeem');
