@@ -109,7 +109,8 @@ module.exports = async () => {
     map.f.set('eigen.txt', 'x');
     wL.showDirectoryPicker = async () => map;
     dL.getElementById('tab-instellingen').click(); await stil(30);
-    controle('geen schakelaar meer (1 dec, avond): de kaart staat open; Laatste "Nooit", map Downloads, Herinneren standaard Nooit (geen herinnering); Bewaren alleen bij een eigen map', !dL.getElementById('swLokaal') && !dL.getElementById('lokaalKaart').hidden && dL.getElementById('lokaalLaatst').textContent === 'Nooit'
+    dL.querySelector('.blok[data-klap="lokaal"] > .kopbalk h2').click(); await stil(20); // Instellingen klapt sinds 6 dec in
+    controle('geen schakelaar meer (1 dec, avond): de kaart staat open (na openklappen); Laatste "Nooit", map Downloads, Herinneren standaard Nooit (geen herinnering); Bewaren alleen bij een eigen map', !dL.getElementById('swLokaal') && !dL.getElementById('lokaalKaart').hidden && dL.getElementById('lokaalLaatst').textContent === 'Nooit'
       && dL.querySelector('#lokaalMap span').textContent === 'Downloads' && dL.querySelector('#lokaalHerinner span').textContent === 'Nooit' && dL.getElementById('lokaalBewaarRij').hidden && !dL.getElementById('lokaalMapRij').hidden && !dL.getElementById('m-lokaal'));
     dL.getElementById('lokaalHerinner').click(); await stil(20);
     [...dL.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim() === 'Elke week').click(); await stil(20);
@@ -421,7 +422,7 @@ module.exports = async () => {
     await slaap(7600); await rust(4000); await rust(4000);
     const n0 = od.verzoeken.length;
     w.__doen.planSync(0, true); await rust(4000); w.__doen.planSync(0, true); await rust(4000);
-    const naar = od.verzoeken.slice(n0).filter((x) => /download/.test(x)).length;
+    const naar = od.verzoeken.slice(n0).filter((x) => /download\.test\//.test(x)).length;
     controle('bij het weggooien onleesbaar: niet weggegooid, één melding, niets meer in de wachtrij, geen downloads meer elke ronde', !!od.bestanden['doen_' + huis + '.json'] && /niet kan lezen/.test(d.getElementById('meldingen').textContent)
       && w.__doen.wachtrij.length === 0 && naar === 0 && JSON.parse(od.bestanden['doen.json'].tekst).items.g1111, w.__doen.wachtrij.length + ' ' + naar);
   }

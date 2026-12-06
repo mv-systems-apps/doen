@@ -554,18 +554,17 @@ module.exports = async () => {
     w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).links()"); await stil(30);
     controle('vegen naar links: het leesvenster (niet Welke lijst?)', !!d.getElementById('keuze') && !/Welke lijst\?/.test(d.getElementById('keuze').textContent));
     w.__doen.sluitKeuze(); await stil(20);
-    /* Rechtermuisknop (laptop): een menuutje met Lezen en Welke lijst?. */
+    /* Rechtermuisknop (laptop): sinds 6 dec wat vegen doet (standaard Afvinken, Leesvenster), dan pin, ! en pijl. */
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
     const rm = () => d.querySelector('.rijmenu');
-    controle('rechtermuisknop: een menu met Lezen en Welke lijst?, de focus op Lezen', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Lezen,Welke lijst?' && d.activeElement === rm().querySelector('button'));
+    controle('rechtermuisknop: een menu met wat vegen doet en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Afvinken,Leesvenster,Vastzetten,Belangrijk,Onbelangrijk' && d.activeElement === rm().querySelector('button'));
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('Escape: menu dicht', !rm());
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
-    rm().querySelectorAll('button')[0].click(); await stil(30);
-    controle('menu, Lezen: het leesvenster', !rm() && !!d.getElementById('keuze') && !/Welke lijst\?/.test(d.getElementById('keuze').textContent));
-    w.__doen.sluitKeuze(); await stil(20);
-    rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
     rm().querySelectorAll('button')[1].click(); await stil(30);
+    controle('menu, Leesvenster: het leesvenster', !rm() && !!d.getElementById('keuze') && !/Welke lijst\?/.test(d.getElementById('keuze').textContent));
+    w.__doen.sluitKeuze(); await stil(20);
+    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).lang()"); await stil(30);
     const k = d.getElementById('keuze');
     const opt = () => [...d.getElementById('keuze').querySelectorAll('.opties > *')].map((o) => o.classList.contains('optie') ? o.querySelector('.nm').textContent + (o.classList.contains('actief') ? '*' : '') : '[' + o.textContent.replace(/\s+/g, ' ').trim() + ']').join(',');
     controle('Welke lijst?: Lijst? (actief, gestippeld), Favorieten open, Lijsten dicht; lijsticoon in de mapkleur', !!k && /Welke lijst\?/.test(k.textContent) && /^Lijst\?\*,\[Favorieten ?1\],Tuin(, favoriet)?,\[Lijsten ?2\]$/.test(opt())
@@ -590,7 +589,7 @@ module.exports = async () => {
     controle('mapscherm open en dan tabblad Lijsten: het scherm sluit, invoerbalk staat er', d.getElementById('mapScherm').hidden && !d.getElementById('balk-doen').hidden && !d.getElementById('scherm-doen').hidden && w.__doen.gekozen === werk);
     w.eval("gekozen = ''; mapGewisseld(); toonScherm('doen')"); await stil(40);
     controle('Zonder map gekozen: kop van de app "Zonder map", de items zonder blokkop; lang indrukken: het leesvenster (geen lijsten)', d.getElementById('kopNaam').textContent === 'Map?' && !d.querySelector('[data-blok="zonder"] .kopbalk')
-      && w.eval("veegActies(document.querySelector('#doenLijst .actierij')).lijst") === false);
+      && w.eval("veegActies(document.querySelector('#doenLijst .actierij')).lk") === 'not');
     w.close();
   }
 
@@ -890,7 +889,7 @@ module.exports = async () => {
     controle('tik op het blaadje in Gedaan: weer open', !JSON.parse(rec('v0001')).klaar && !gr(), rec('v0001'));
     w.veegActies(rij('v0001')).rechts(); await slaap(1700);
     const vg = w.veegActies(gr());
-    controle('in Gedaan: naar rechts = naar Archief', vg.archief === true, JSON.stringify(Object.keys(vg)));
+    controle('in Gedaan: naar rechts = naar Archief', vg.rw === 'archief' && /^arch/.test(vg.rk), JSON.stringify([vg.rw, vg.rk]));
     vg.rechts(); await stil(50);
     const arch = () => JSON.stringify([...w.__doen.modelVan(huis).archief.values()].map((r) => r.naam + ':' + (r.wat || '')));
     controle('naar Archief: weg uit Gedaan, in Archief als notitie; melding "1 notitie naar Archief."', rec('v0001') === 'null' && /Recept:notitie/.test(arch()) && /1 notitie naar Archief\./.test(d.getElementById('meldingen').textContent), arch());
