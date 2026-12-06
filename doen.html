@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-iMuAV4xERzC1srSdL9r5Rp4QcCwByWfSGFqF7Tb/Y9g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-03U7JybCSAi1rsEqhr1rMCi4tRn+4qyq4iDHKRj21FQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -20,7 +20,7 @@
     --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF; --veldrand:#C7D0DA;
     --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318; --rood-tekst:var(--rood); --wit:#FFFFFF;
     /* grijzen en vlakken */
-    --grijs-licht:#6B7482; --grijs-icoon:#8D96A6; --grijs-uit:#9AA0AA; --knop-uit:#C9CDD5; --blauwgrijs:#9FB3C8;
+    --grijs-licht:#6B7482; --grijs-icoon:#8D96A6; --grijs-uit:#9AA0AA; --merk-uit:#A3ABB6; --knop-uit:#C9CDD5; --blauwgrijs:#9FB3C8;
     --kop-licht:#D9E2EC; --kop-icoon:#E6ECF2; --druk:#EEF1F5; --vlak:#EEF2F6; --kop-grijs:#EDEFF2;
     --markeer:#D5DEE8;
     /* signalen */
@@ -41,7 +41,7 @@
   :root.donker{color-scheme:dark;
     --achter:#11161C; --oppervlak:#1B222B; --tekst:#E6EAF0; --zacht:#C3CBD5; --grijs:#98A3B0;
     --lijn:#2B3440; --rij:#222A34; --tint:#26303C; --veldrand:#3A4655; --accent:#9BBBDD;
-    --accent2:#B5CDE6; --accent-vlak:#3B6185; --accent2-vlak:#4A7198; --grijs-licht:#8C97A5; --grijs-icoon:#7D8897;
+    --merk-uit:#5B6573; --accent2:#B5CDE6; --accent-vlak:#3B6185; --accent2-vlak:#4A7198; --grijs-licht:#8C97A5; --grijs-icoon:#7D8897;
     --grijs-uit:#5E6876; --knop-uit:#3A4452; --blauwgrijs:#6F8499; --druk:#2A3440; --vlak:#26303C;
     --kop-grijs:#20272F; --markeer:#34465A; --herhaal:#A5B4D3; --herhaal-vlak:#2A3142; --herhaal-aan:#4B5B80; --waarschuw:#F0A35E;
     --nieuw-vlak:#163A3E; --nieuw:#6FD0DA; --prio-hoog:#F07A7A; --prio-laag:#79A8EE;
@@ -161,6 +161,15 @@
   /* De rij Dag/Wk/Mnd 4 px dichter op de velden: de niet-gekozen knoppen hebben geen vlak, zodat 12 px tot het vak
      zichtbaar als zo'n 20 px wit oogde. */
   #actieScherm #wanneerVeld{margin-top:-4px;margin-bottom:-4px}
+  /* Punaise, ! en ↓ (en Nieuw) als knop (6 dec): uit grijs, aan in hun eigen kleur; dezelfde simpele iconen. ! effen (ook in
+     donker) en iets groter, ↓ iets dunner: even zwaar. :root ervoor, anders wint de donkere kleurregel op het attribuut. */
+  :root .merkknop[aria-pressed="false"] svg{stroke:var(--merk-uit)}
+  :root .merk-hoog svg :is(path,circle){stroke:none}
+  :root .merk-hoog[aria-pressed="false"] svg :is(path,circle){fill:var(--merk-uit)}
+  :root.donker .merk-hoog[aria-pressed="true"] svg :is(path,circle){fill:var(--prio-hoog)}
+  :root.donker .merk-vast[aria-pressed="true"] svg{fill:var(--accent)}
+  :root .merk-hoog svg path{transform:scale(1.12);transform-origin:12px 10px}
+  :root .merk-laag svg path{stroke-width:2.2}
   #actieScherm .wdkop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
   #actieScherm .wdkop:not(.metnot) #actieLees{margin-right:auto} /* links omzetten en lezen; zonder notitieknoppen de rest naar rechts */
   #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
@@ -866,7 +875,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0FD</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0FE</div>
   </section>
 </main>
 
@@ -7410,7 +7419,7 @@ function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
   const over = Array.isArray(overloop) ? merk.filter((x) => overloop.includes(x[4])) : overloop ? merk.slice(merkInKop()) : merk;
   for (const [veld, waarde, ic, naam, kl] of [...inNieuw, ...over]) {
     const k = document.createElement('button');
-    k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop merk-' + kl;
+    k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop'; k.classList.add('merk-' + kl);
     k.setAttribute('aria-label', naam);
     const eigen = veld === 'nieuw' && nieuwEigen;
     const zet = () => { const r = vind(), aan = eigen ? nieuwEigen.aan() : !!r && r[veld] === waarde; k.setAttribute('aria-pressed', String(aan)); k.innerHTML = ic(aan); };

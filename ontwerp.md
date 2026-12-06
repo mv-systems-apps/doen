@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0FD, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0FE, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -226,6 +226,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   volgende start gaat het bewerkscherm er weer mee open, als nog niet opgeslagen. Alleen de velden die je veranderde,
   over de stand van het item op dat moment. Is het item weg: de tekst in het logboek.
 - Sluiten met een wijziging: de vraag Weggooien/Opslaan; een tabblad sluiten: de vraag van de browser.
+- Punaise, !, ↓ (en Nieuw) als knop: uit grijs (`--merk-uit`), aan in hun eigen kleur (punaise leisteen gevuld, in donker
+  licht; ! effen rood, iets groter; ↓ blauw, iets dunner). Dezelfde simpele iconen, geen vlak (6 dec).
 - **Leesvenster**: links het oog met Nieuw, rechts punaise, !, ↓, kruisje; de naam voluit, lijst · map, datum voluit, notitie,
   link. Vanuit de lijst alle knoppen; vanuit het bewerkscherm alleen wat niet in de kop past.
 

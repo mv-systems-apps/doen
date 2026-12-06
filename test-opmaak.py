@@ -985,6 +985,24 @@ async def main():
           actieLezen(zoekItem('ac1')); await w(); const lk = document.querySelector('#keuze .kop'), ln = document.querySelector('#keuze .leesnaam');
           const b = !heeft(lk) && heeft(ln) && document.querySelector('#keuze .lsinhoud, #keuze .paneel > :last-child').scrollTop === 0; sluitKeuze(); await w(); return [a, b]; }""")
         check('kop: altijd een lijn eronder (keuzelijst onder de kop, leesvenster onder de naam), ook zonder scrollen', ln == [True, True], ln)
+        # Punaise, ! en ↓ als knop (6 dec): uit grijs (--merk-uit), aan in hun eigen kleur; ! effen, ook in donker.
+        mk = await pg.evaluate("""async () => { const w = () => new Promise((r) => setTimeout(r, 250)), uit = [];
+          const kleur = (c) => { const e = document.createElement('i'); e.style.color = c; document.body.appendChild(e); const x = getComputedStyle(e).color; e.remove(); return x; };
+          const v = (n) => kleur(getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'mk901', velden: { naam: 'Merk', vast: '1', prio: 'laag' } }], gekozen)); afgeleid();
+          for (const dk of [false, true]) {
+            donkerZetten({ stand: dk ? 'aan' : 'uit' }); await w(); actieOpenen('mk901'); await w();
+            const q = (k) => document.querySelector('#actieScherm .wdkop .merk-' + k + ' svg'), cs = (el) => getComputedStyle(el);
+            uit.push(cs(q('laag')).stroke === v('--prio-laag') && cs(q('vast')).stroke !== v('--merk-uit') && cs(q('hoog').querySelector('path')).fill === v('--merk-uit') && cs(q('hoog').querySelector('path')).stroke === 'none');
+            actieDicht(); await w();
+            handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'mk901', veld: 'prio', oud: 'laag', nieuw: 'hoog' }], gekozen)); afgeleid();
+            actieOpenen('mk901'); await w();
+            uit.push(cs(q('hoog').querySelector('path')).fill === v('--prio-hoog') && cs(q('laag')).stroke === v('--merk-uit') && (!dk || cs(q('vast')).fill === v('--accent')));
+            actieDicht(); await w();
+            handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'mk901', veld: 'prio', oud: 'hoog', nieuw: 'laag' }], gekozen)); afgeleid();
+          }
+          donkerZetten({ stand: 'uit' }); await w(); return uit; }""")
+        check('merkknoppen: uit grijs, aan in eigen kleur (punaise, ! effen rood, ↓ blauw), licht en donker', mk == [True, True, True, True], mk)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
