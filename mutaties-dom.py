@@ -661,7 +661,7 @@ M = [
     ('rijmenu: tekst zegt niet wat een klik doet', "uit.push([ic(is), is ? uitTekst : aan, () => actieMerk(id, veld, waarde, b), veld + waarde]);", "uit.push([ic(is), aan, () => actieMerk(id, veld, waarde, b), veld + waarde]);"),
     ('rijmenu: merk ook in Gedaan', "terugzetten: weg, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null };", "terugzetten: weg, merk: { id: a.id, b: inMap ? r.dataset.b : undefined } };"),
     ('rijmenu: net afgevinkt heet Afvinken', "w === 'vink' && act.terugzetten ? 'Terugzetten' : VEGEN_NAAM[w]", "VEGEN_NAAM[w]"),
-    ('vegen: terug zonder icoon', "terug: 'terug', lezen: 'not',", "terug: 'r', lezen: 'not',"),
+    ('vegen: terug zonder icoon', "terug: 'opn', lezen: 'not',", "terug: 'r', lezen: 'not',"),
     ('enter: niets gevonden doet niets', "  if (!r) { if (vak === $('doenTekst')) $('doenPlus').click(); return; }", "  if (!r) return;"),
     ('welke lijst: ster onder Favorieten', "opties: fav.map((l) => Object.assign(opt(l), { merk: '' })),", "opties: fav.map(opt),"),
     ('welke lijst: geen alles klappen', "  keuzeLijst({ titel: 'Welke lijst?', kies, allesKlappen: true,", "  keuzeLijst({ titel: 'Welke lijst?', kies,"),

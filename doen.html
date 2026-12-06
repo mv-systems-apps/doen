@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Y+ejQk/p7UwOCuE86nuy6HdjL02diwCY16ivdhlTP9s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-M+nQSUA+yNEUQLgnUhRuTTHTxdkomPGj0m7x2Kqy8/8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -683,7 +683,7 @@
   /* De kant bepaalt waar het icoon staat (naar rechts: links in beeld), de handeling de kleur. */
   .vegen>.vonder.nr{justify-content:flex-start}
   .vegen>.vonder.nl{justify-content:flex-end}
-  .vegen>.vonder.r,.vegen>.vonder.opn,.vegen>.vonder.arch,.vegen>.vonder.archweg,.vegen>.vonder.terug{background:var(--accent-vlak)}
+  .vegen>.vonder.r,.vegen>.vonder.opn,.vegen>.vonder.arch,.vegen>.vonder.archweg{background:var(--accent-vlak)}
   .vegen>.vonder.not,.vegen>.vonder.leeg,.vegen>.vonder.lijst{background:var(--tint)}
   .vegen>.vonder.weg{background:var(--rood)}
   .veegterug>*{transition:transform .15s ease-out}
@@ -862,7 +862,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0F2</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0F3</div>
   </section>
 </main>
 
@@ -5980,8 +5980,7 @@ const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KLEUR.wit, 28), not: VEEG_NOT
   /* Gedaan naar rechts: naar Archief, of (Archief uit) verwijderen. */
   get arch() { return icoon('ARCHIEF_IC', { kleur: KLEUR.wit, maat: 28 }); }, // ARCHIEF_IC staat verderop
   archweg: icoon('PRULLENBAK', { kleur: KLEUR.wit, maat: 28 }),
-  /* Gedaan terugzetten (een pijl terug) en Welke lijst? (Instellingen › Vegen). */
-  terug: svgIcoon('<path d="M9 14l-4-4 4-4"></path><path d="M5 10h9a5 5 0 0 1 0 10h-2"></path>', KLEUR.wit, 28),
+  /* Welke lijst? (Instellingen › Vegen). Terugzetten heeft het icoon van Opnieuw (opn): allebei weer open. */
   get lijst() { return lijstIcoon(ACCENT, false, 28); } };
 const VEEG_RIJ = '.actierij, .logrij, #mapLijst .maprij[data-id], #mapScherm .maprij[data-id]';
 /* Wat vegen met deze rij doet: { rechts, links, weg } (functies of null). Pas bij het vegen uitgerekend. */
@@ -6017,7 +6016,7 @@ function veegActies(r) {
     lezen: () => actieLezen(a),
     lijst: lijst ? () => lijstWisselen(a) : () => actieLezen(a)
   };
-  const ic = { vink: 'r', archief: archiefBewaren(centraalModel) > 0 ? 'arch' : 'archweg', terug: 'terug', lezen: 'not', lijst: lijst ? 'lijst' : 'not' };
+  const ic = { vink: 'r', archief: archiefBewaren(centraalModel) > 0 ? 'arch' : 'archweg', terug: 'opn', lezen: 'not', lijst: lijst ? 'lijst' : 'not' };
   return { rechts: doe[g.r] || null, links: doe[g.l] || null, lang: doe[g.h] || null, rk: ic[g.r], lk: ic[g.l], rw: g.r, lw: g.l,
     lezen: doe.lezen, terugzetten: weg, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null };
 }
@@ -6184,7 +6183,7 @@ function rijMenuDicht() { if (rijMenu.el) { rijMenu.el.remove(); rijMenu.el = nu
 /* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
 const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
-  archief: () => icoon('ARCHIEF_IC', { kleur: ACCENT, maat: 20 }), terug: () => svgIcoon('<path d="M9 14l-4-4 4-4"></path><path d="M5 10h9a5 5 0 0 1 0 10h-2"></path>', ACCENT, 20),
+  archief: () => icoon('ARCHIEF_IC', { kleur: ACCENT, maat: 20 }), terug: () => OPNIEUW_IC(ACCENT, 20), // terugzetten = weer open, zoals Opnieuw
   opnieuw: () => OPNIEUW_IC(ACCENT, 20), weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }) };
 function rijMenuKeuzes(act) {
   if (!act.rw && !act.lw) return act.lezen ? [[OOG(17), 'Lezen', act.lezen]] : [];

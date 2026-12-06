@@ -1311,7 +1311,7 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); await stil(30);
     const act = (n) => w.eval('veegActies(document.querySelector(' + JSON.stringify('#doenLijst .actierij[data-id="' + rij(n).dataset.id + '"]') + '))');
     const ga = act('Brood');
-    controle('Gedaan naar rechts op Terugzetten: het terugpijltje; vasthouden zonder map: het leesvenster', ga.rk === 'terug' && typeof ga.rechts === 'function' && typeof ga.lang === 'function' && ga.lk === 'not', [ga.rk, ga.lk]);
+    controle('Gedaan naar rechts op Terugzetten: het icoon van Opnieuw (lijst met plusje, 6 dec); vasthouden zonder map: het leesvenster', ga.rk === 'opn' && typeof ga.rechts === 'function' && typeof ga.lang === 'function' && ga.lk === 'not', [ga.rk, ga.lk]);
     ga.rechts(); await stil(40);
     controle('… en zet hem terug (open)', w.__doen.zoekItem(rij('Brood').dataset.id).open);
     await kies2();
