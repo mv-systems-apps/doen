@@ -1347,6 +1347,9 @@ module.exports = async () => {
     await klik('Belangrijk'); const m3 = await menu(rij('Melk')); await klik('Leesvenster');
     controle('Belangrijk → Niet belangrijk; Leesvenster opent het leesvenster', /Niet belangrijk/.test(m3) && !!d.querySelector('#keuze .leesnaam') && d.querySelector('#keuze .leesnaam').textContent === 'Melk', m3);
     w.__doen.sluitKeuze(); await stil(30);
+    { await menu(rij('Kaas')); await klik('Onbelangrijk'); const mk = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+      controle('Onbelangrijk → Neutraal (6 dec)', /Neutraal/.test(mk) && !/Niet onbelangrijk/.test(mk), mk);
+      await menu(rij('Kaas')); await klik('Neutraal'); }
     const m4 = await menu(rij('Brood')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('in Gedaan: Naar Archief en Leesvenster, geen pin, ! of pijl', m4 === 'Naar Archief,Leesvenster', m4);
     rij('Kaas').querySelector('.rondje').click(); await stil(30);
