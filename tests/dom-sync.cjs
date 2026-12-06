@@ -1076,4 +1076,24 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zCX. Bestanden van verwijderde mappen (6 dec): bij de dagbackup van het hoofdbestand gaan hun oude backups weg (zelfde
+     regel), en _voor_terugzetten als er geen backup van die map meer over is; met een melding in het logboek. */
+  if (deel('5zCX dagbackup ruimt bestanden van verwijderde mappen op (6 dec)')) {
+    const kort = (x) => x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0');
+    const dag = (n) => kort(new Date(Date.now() - n * 864e5));
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500);
+    od.mappen.add('backups');
+    od.zet('backups/doen_backup_' + dag(1) + '.json', '{}');
+    od.zet('backups/doen_wees1_backup_' + dag(400) + '.json', '{}'); od.zet('backups/doen_wees1_backup_' + dag(2) + '.json', '{}'); od.zet('doen_wees1_voor_terugzetten.json', '{}');
+    od.zet('backups/doen_wees2_backup_' + dag(400) + '.json', '{}'); od.zet('doen_wees2_voor_terugzetten.json', '{}');
+    await w.__doen.kvSet('backupDag', {});
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kwz01', velden: { naam: 'Brood' } }]); await rust(3000);
+    const er = (n) => !!od.bestanden[n];
+    controle('oude backups van verwijderde mappen weg, recente blijven; _voor_terugzetten alleen weg als er geen backup meer is',
+      !er('backups/doen_wees1_backup_' + dag(400) + '.json') && er('backups/doen_wees1_backup_' + dag(2) + '.json') && er('doen_wees1_voor_terugzetten.json')
+      && !er('backups/doen_wees2_backup_' + dag(400) + '.json') && !er('doen_wees2_voor_terugzetten.json') && er('backups/doen_backup_' + dag(1) + '.json'), Object.keys(od.bestanden).join());
+    controle('in het logboek: opgeruimd van verwijderde mappen', /verwijderde mappen: 3 bestanden/.test(JSON.stringify(await w.__doen.kvGet('logboek'))), JSON.stringify(await w.__doen.kvGet('logboek')).slice(-200));
+    w.close();
+  }
 };

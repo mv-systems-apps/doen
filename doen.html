@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-UB0LJqrs22vFED++nSRjVbZTdAyFmRRKcLuJsTeObm0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-w5y5TVlkM91JJEWhycV5/SK2qM14lzlJfZKgssjcawE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -865,7 +865,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0FB</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0FC</div>
   </section>
 </main>
 
@@ -1989,7 +1989,7 @@ function backupNaam(kort, b) { return (b ? 'doen_' + b + '_backup_' : 'doen_back
 const BACKUP_MAP = 'backups';
 /* Backups: de laatste 14 dagen, plus de eerste van elke maand van de laatste
    12 maanden. Geeft de namen die weg mogen; alleen exacte backupnamen van dat ene bestand (b). */
-function backupsWeg(namen, vandaag, b) {
+function backupsWeg(namen, vandaag, b, zonderVangnet) {
   const lijstB = [], patroon = backupPatroon(b || '');
   for (const n of namen) {
     const m = patroon.exec(n);
@@ -2001,7 +2001,7 @@ function backupsWeg(namen, vandaag, b) {
      vakantie wordt pas bij de volgende backup opgeruimd. Dagen zonder
      wijzigingen geven geen backup, dus een gat van een paar dagen is gewoon. */
   const anderen = lijstB.filter((b) => b.d !== vandaag).map((b) => b.d).sort();
-  if (anderen.length && vandaag > datumTekst(new Date(+anderen[anderen.length - 1].slice(0, 4), +anderen[anderen.length - 1].slice(5, 7) - 1, +anderen[anderen.length - 1].slice(8, 10) + 31))) return [];
+  if (!zonderVangnet && anderen.length && vandaag > datumTekst(new Date(+anderen[anderen.length - 1].slice(0, 4), +anderen[anderen.length - 1].slice(5, 7) - 1, +anderen[anderen.length - 1].slice(8, 10) + 31))) return [];
   const grensDag = datumTekst(new Date(v.getFullYear(), v.getMonth(), v.getDate() - 13));
   const grensMaand = datumTekst(new Date(v.getFullYear(), v.getMonth() - 11, 1)).slice(0, 7);
   lijstB.sort((a, b) => (a.d < b.d ? -1 : 1));
@@ -2009,6 +2009,29 @@ function backupsWeg(namen, vandaag, b) {
   const gezien = new Set();
   for (const b of lijstB) if (!gezien.has(b.maand)) { gezien.add(b.maand); eersteVanMaand.add(b.n); }
   return lijstB.filter((b) => !(b.d >= grensDag || (b.maand >= grensMaand && eersteVanMaand.has(b.n)))).map((b) => b.n);
+}
+
+/* Bestanden van verwijderde mappen (wezen): hun dagbackups volgen dezelfde regel (14 dagen, eerste van de maand over een
+   jaar), gerekend vanaf vandaag; een jaar na het verwijderen is alles weg. _voor_terugzetten gaat mee als er van die map
+   geen backup meer over is. Alleen bij een map die niet in het hoofdbestand staat én waarvan het mapbestand er niet meer
+   is. Vangnet zoals bij backupsWeg, op de backups van het hoofdbestand: klopt de klok niet, dan niets weg.
+   namen: de submap backups; appNamen: de app-map; mappen: de map-id's uit het hoofdbestand. */
+function wezenWeg(namen, appNamen, vandaag, mappen) {
+  const uit = { backups: [], voor: [] }, PATROON = /^doen_([a-z0-9]{3,12})_backup_\d{8}\.json$/;
+  const d = namen.map((n) => BACKUP_NAAM.exec(n)).filter(Boolean).map((m) => m[1] + '-' + m[2] + '-' + m[3]).filter((x) => x !== vandaag).sort();
+  if (d.length) { const l = d[d.length - 1]; if (vandaag > datumTekst(new Date(+l.slice(0, 4), +l.slice(5, 7) - 1, +l.slice(8, 10) + 31))) return uit; }
+  const app = new Set(appNamen), wees = (id) => !mappen.has(id) && !app.has(bestandsnaam(id));
+  const ids = new Set();
+  for (const n of namen) { const m = PATROON.exec(n); if (m && wees(m[1])) ids.add(m[1]); }
+  for (const n of appNamen) { const m = /^doen_([a-z0-9]{3,12})_voor_terugzetten\.json$/.exec(n); if (m && wees(m[1])) ids.add(m[1]); }
+  for (const id of ids) {
+    const eigen = namen.filter((n) => PATROON.exec(n) && PATROON.exec(n)[1] === id);
+    const weg = backupsWeg(eigen, vandaag, id, true);
+    uit.backups.push(...weg);
+    const voor = 'doen_' + id + '_voor_terugzetten.json';
+    if (eigen.length === weg.length && app.has(voor)) uit.voor.push(voor);
+  }
+  return uit;
 }
 
 const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
@@ -4164,6 +4187,16 @@ async function dagbackup(appMap, tekst, b) {
     const weg = new Set(backupsWeg(items.map((i) => i.naam), vandaag, b));
     for (const i of items) if (weg.has(i.naam)) await OPSLAG.weg(appMap, i.id);
     if (!b) backupTalZetten(items.filter((i) => BACKUP_NAAM.test(i.naam) && !weg.has(i.naam)).length);
+    /* Bij het hoofdbestand ook de bestanden van verwijderde mappen (wezenWeg); de map-id's uit de tekst die net is bewaard. */
+    const hoofd = !b && leesBestand(inhoud);
+    if (hoofd && hoofd.ok) {
+      const rest = items.filter((i) => !weg.has(i.naam)), app = await OPSLAG.lijst(appMap);
+      const w = wezenWeg(rest.map((i) => i.naam), app.map((i) => i.naam), vandaag, new Set(hoofd.model.mappen.keys()));
+      const wb = new Set(w.backups), wv = new Set(w.voor);
+      for (const i of rest) if (wb.has(i.naam)) await OPSLAG.weg(appMap, i.id);
+      for (const i of app) if (wv.has(i.naam)) await OPSLAG.weg(appMap, i.id);
+      if (wb.size || wv.size) logboek(['Opgeruimd van verwijderde mappen: ' + telTekst(wb.size + wv.size, 'bestand', 'bestanden') + '.']);
+    }
   } catch (e) { /* volgende dag opnieuw */ }
 }
 

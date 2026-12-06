@@ -202,6 +202,11 @@ MUTATIES = [
   ('kopscript: zon zonder verschuiving', '[ms(new Date(z.onder.getTime() + donker.zonVan * 6e4)), ms(new Date(z.op.getTime() + donker.zonTot * 6e4))]', '[ms(new Date(z.onder.getTime())), ms(new Date(z.op.getTime()))]'),
   ('vegen: map en lijst zonder pan-y', "  #mapLijst .maprij[data-id],#mapScherm .maprij[data-id]{touch-action:pan-y}\n", ""),
   ('vegen: zoom zonder map en lijst', "html.zoom .logrij,html.zoom #mapLijst .maprij[data-id],html.zoom #mapScherm .maprij[data-id]{", "html.zoom .logrij{"),
+  ('wezen: bestaande map ook opgeruimd', "wees = (id) => !mappen.has(id) && !app.has(bestandsnaam(id));", "wees = (id) => !app.has(bestandsnaam(id));"),
+  ('wezen: aanwezig mapbestand telt niet', "wees = (id) => !mappen.has(id) && !app.has(bestandsnaam(id));", "wees = (id) => !mappen.has(id);"),
+  ('wezen: geen vangnet', "if (vandaag > datumTekst(new Date(+l.slice(0, 4), +l.slice(5, 7) - 1, +l.slice(8, 10) + 31))) return uit; }", "}"),
+  ('wezen: voor_terugzetten ook bij overgebleven backups', "if (eigen.length === weg.length && app.has(voor)) uit.voor.push(voor);", "if (app.has(voor)) uit.voor.push(voor);"),
+  ('wezen: met het vangnet van backupsWeg', "const weg = backupsWeg(eigen, vandaag, id, true);", "const weg = backupsWeg(eigen, vandaag, id);"),
   ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

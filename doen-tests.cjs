@@ -477,7 +477,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const mapStand = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
   return mapStand.__k;
 }
 const K = kern();
@@ -1426,6 +1426,15 @@ controle('backups: laatste 14 dagen plus de eerste van elke maand (12 maanden); 
 controle('backups: vandaag ruim na de nieuwste andere backup (klok vooruit) → niets weg (H1 ronde 4)', () => {
   const namen = ['doen_backup_20261014.json', 'doen_backup_20261101.json', 'doen_backup_20261120.json', 'doen_backup_20261123.json', 'doen_backup_20271228.json'];
   return gelijk(K.backupsWeg(namen, '2027-12-28').join(), '');
+});
+
+controle('wezen (6 dec): backups van verwijderde mappen volgen dezelfde regel; _voor_terugzetten weg als er geen backup meer is; bestaande mappen (ook zonder mapbestand) en een nog aanwezig mapbestand blijven; klok vooruit → niets', () => {
+  const namen = ['doen_backup_20261205.json', 'doen_backup_20261206.json', 'doen_wees1_backup_20251105.json', 'doen_wees1_backup_20251201.json', 'doen_wees1_backup_20261020.json', 'doen_wees1_backup_20261205.json',
+    'doen_wees2_backup_20251101.json', 'doen_k7f2q_backup_20251105.json', 'doen_z9999_backup_20251105.json', 'doen_k8888_backup_20251105.json'];
+  const app = ['doen.json', 'doen_k7f2q.json', 'doen_z9999.json', 'doen_wees1_voor_terugzetten.json', 'doen_wees2_voor_terugzetten.json', 'doen_wees3_voor_terugzetten.json', 'doen_k7f2q_voor_terugzetten.json'];
+  const w = K.wezenWeg(namen, app, '2026-12-06', new Set(['k7f2q', 'k8888'])), v = K.wezenWeg(namen, app, '2027-12-28', new Set(['k7f2q', 'k8888']));
+  return gelijk([w.backups.sort().join(), w.voor.sort().join(), v.backups.length + v.voor.length].join('|'),
+    'doen_wees1_backup_20251105.json,doen_wees1_backup_20251201.json,doen_wees2_backup_20251101.json|doen_wees2_voor_terugzetten.json,doen_wees3_voor_terugzetten.json|0');
 });
 
 /* ---------- meerdere bestanden (stap 6) ---------- */
