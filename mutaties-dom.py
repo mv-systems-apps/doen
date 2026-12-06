@@ -669,7 +669,7 @@ M = [
     ('klapknop gedeeld: altijd open', "k.addEventListener('click', () => zet(!allesOpen()));", "k.addEventListener('click', () => zet(true));"),
     ('klapknop gedeeld: label omgedraaid', "k.setAttribute('aria-label', a ? 'Alles dichtklappen' : 'Alles openklappen');", "k.setAttribute('aria-label', a ? 'Alles openklappen' : 'Alles dichtklappen');"),
     ('keuzelijst: tik op de knop klapt ook de kop', "kb.addEventListener('click', (e) => { if (!knop.contains(e.target)) wissel(); });", "kb.addEventListener('click', () => wissel());"),
-    ('lokaal terug: OneDrive plat toch online', "        if (!(await oneDriveBereikbaar())) { lokaalTerugOffline(keus, label, true); return; }\n", ""),
+    ('lokaal terug: OneDrive plat toch online', "        if (!(await oneDriveBereikbaar())) { lokaalTerugOpApparaat(keus, label, true); return; }\n", ""),
     ('lokaal terug: 503 telt als bereikbaar', "return res.ok || !(res.status >= 500 || res.status === 429 || res.status === 401);", "return res.ok || !(res.status === 429 || res.status === 401);"),
     ('lokaal terug: onbekende mappen overgeslagen', "kopieVan(x.b) || inBackup.has(x.b) ||", "kopieVan(x.b) ||"),
     ('lokaal terug: niet gekoppeld via OneDrive', "    if (!navigator.onLine || !gekoppeld) {\n      bevestigPaneel({ titel: wat + ' terugzetten?'", "    if (!navigator.onLine) {\n      bevestigPaneel({ titel: wat + ' terugzetten?'"),
