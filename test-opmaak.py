@@ -376,10 +376,11 @@ async def main():
         check('Archief (tabblad): doosje links op de rand van de inhoud, filters rechts tegen de rand, op één hoogte, geen pijl; titel voor de schermlezer; 12 px eronder', r == 'true,true,true,true,true,12', (r, r3))
         # Punaise en prioriteit (1 dec, avond; 2 dec): 20 px, onder elkaar (punaise boven), één alleen verticaal in het midden van de rij.
         r = await pg.evaluate('''async () => { const m = window.__doen.modellen.get('cv001'); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Beide', lijst: 'lv001', vast: '1', prio: 'hoog' } }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv005', velden: { naam: 'Alleen prio', lijst: 'lv001', prio: 'laag' } });
-          const oud = gekozen; gekozen = 'cv001'; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'alles'; window.__doen.tekenLijsten(); await new Promise((x) => setTimeout(x, 60));
+          /* Tijdens zoeken (geen blok Vastgezet): daar staat de punaise in de regel (in Vastgezet niet, 6 dec). */
+          const oud = gekozen; gekozen = 'cv001'; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'alles'; document.getElementById('doenTekst').value = 'e'; window.__doen.tekenLijsten(); await new Promise((x) => setTimeout(x, 60));
           const svg = (id) => [...document.querySelectorAll('#doenLijst .actierij[data-id="' + id + '"] .rijmerk svg')].map((e) => e.getBoundingClientRect());
           const b = svg('iv004'), e = svg('iv005'), rij = document.querySelector('#doenLijst .actierij[data-id="iv005"]').getBoundingClientRect();
-          const uit = [b.length, Math.round(b[0].width), Math.round(b[1].top - b[0].bottom), Math.round(b[0].left) === Math.round(b[1].left), Math.abs((e[0].top + e[0].bottom) / 2 - (rij.top + rij.bottom) / 2) <= 1].join(); gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return uit; }''')
+          const uit = [b.length, Math.round(b[0].width), Math.round(b[1].top - b[0].bottom), Math.round(b[0].left) === Math.round(b[1].left), Math.abs((e[0].top + e[0].bottom) / 2 - (rij.top + rij.bottom) / 2) <= 1].join(); document.getElementById('doenTekst').value = ''; gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return uit; }''')
         check('punaise en prioriteit: 20 px onder elkaar met 2 px ertussen; één alleen in het midden', r == '2,20,2,true,true', r)
         # Naam op één regel in de lijst, helemaal in het leesvenster (1 dec, avond).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = window.__doen.modellen.get('cv001'); const lang = 'Een hele lange naam van een actie die nooit op één regel van een telefoon past';
@@ -442,10 +443,12 @@ async def main():
         # Kop van Vastgezet (1 dec): de naam op dezelfde lijn als de lijstnamen (punaise 22 px, als het lijsticoon).
         r = await pg.evaluate('''async () => { const m = window.__doen.modellen.get('cv001'); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Schuur', lijst: 'lv001' } });
           const oud = gekozen; gekozen = 'cv001'; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'alles'; window.__doen.tekenLijsten(); await new Promise((x) => setTimeout(x, 50));
-          const links = (sel) => { const n = [...document.querySelectorAll(sel)].find((k) => /Vastgezet|Tuin/.test(k.textContent)); const t = document.createTreeWalker(n, NodeFilter.SHOW_TEXT).nextNode(); const g = document.createRange(); g.selectNodeContents(t); return g.getBoundingClientRect().left; };
-          const v = links('[data-blok="vast"] .kopbalk'), l = links('[data-blok^="lijst"] .kopbalk'); gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten();
-          return Math.round((v - l) * 10) / 10 + ''; }''')
-        check('kop Vastgezet: de naam op dezelfde lijn als de lijstnamen (1 dec)', r == '0', r)
+          /* 6 dec: in de kop van Vastgezet alleen de punaise (de naam alleen voor de schermlezer): de punaise op de plek van het lijsticoon. */
+          const ic = (sel) => { const n = [...document.querySelectorAll(sel)].find((k) => /Vastgezet|Tuin/.test(k.textContent)); return n.querySelector('svg').getBoundingClientRect().left; };
+          const v = ic('[data-blok="vast"] .kopbalk'), l = ic('[data-blok^="lijst"] .kopbalk'), vh = document.querySelector('[data-blok="vast"] .kopnaam .vh').getBoundingClientRect();
+          gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten();
+          return Math.round(v - l) + ',' + (vh.width <= 1 && vh.height <= 1); }''')
+        check('kop Vastgezet: de punaise op de plek van het lijsticoon, het woord niet in beeld (6 dec)', r in ('0,true', '1,true', '-1,true'), r)
         # Lijst kiezen (2 dec): het icoon is een knop van 44 px over de hele kophoogte; icoon en naam staan waar ze stonden (8 px ertussen, 14 px van links).
         r = await pg.evaluate('''async () => { const oud = gekozen; gekozen = 'cv001'; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'alles'; window.__doen.tekenLijsten(); await new Promise((x) => setTimeout(x, 50));
           const k = document.querySelector('[data-blok^="lijst:lv"] .kopbalk'), kr = k.getBoundingClientRect(), b = k.querySelector('.lijstkies').getBoundingClientRect(), i = k.querySelector('.lijstic').getBoundingClientRect(), n = k.querySelector('.lnm').getBoundingClientRect();

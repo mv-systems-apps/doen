@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-2i1m8c5RGH4uNDlRL9a/RAsp/r06vIGcydMGnD6bli4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Ip01Nng6LwVjNOCUQTSL4O04LQHi8Ln8abs72t6NkUs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0D2</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0D3</div>
   </section>
 </main>
 
@@ -7009,7 +7009,7 @@ function naamMetLink(rij, link) { naamMetTeken(rij, heeftLink(link)); }
 function naamMetTeken(rij, teken) { let nr = rij.querySelector('.nmrij'); if (!nr) { nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm); } nr.append(teken); }
 /* Eén regel voor een actie of notitie, overal hetzelfde: Lijsten is de basis; het map- en lijstscherm en zoeken
    in alle mappen gebruiken dezelfde regel (zoekRij voegt alleen toe wat daar nodig is). */
-function actieRij(a, vandaag, groep, metLijst) {
+function actieRij(a, vandaag, groep, metLijst, inVast) {
   const rij = document.createElement('div');
   const klaar = !a.open || lijstenStand.vertrekt.has(a.id);
   rij.className = 'actierij' + (klaar ? ' gedaan' : '') + (lijstenStand.vertrekt.has(a.id) ? ' vertrekt' : '');
@@ -7034,9 +7034,9 @@ function actieRij(a, vandaag, groep, metLijst) {
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (a.vast ? ', vastgezet' : '') + (a.prio ? ', ' + PRIO_NAAM[a.prio] : '');
     knop.appendChild(sr);
     const m = document.createElement('span'); m.className = 'rijmerk';
-    /* Vastgezet: de punaise ook in de regel (tijdens zoeken is er geen blok Vastgezet); de prioriteit eronder. */
-    m.innerHTML = (a.vast ? PIN(true) : '') + (a.prio ? PRIO(a.prio, true) : ''); // 24 px, zoals de andere iconen
-    rij.appendChild(m);
+    /* Vastgezet: de punaise ook in de regel (tijdens zoeken is er geen blok Vastgezet), niet in dat blok zelf; de prioriteit eronder. */
+    m.innerHTML = (a.vast && !inVast ? PIN(true) : '') + (a.prio ? PRIO(a.prio, true) : ''); // 24 px, zoals de andere iconen
+    if (m.innerHTML) rij.appendChild(m);
   }
   return rij;
 }
@@ -7060,12 +7060,12 @@ function metLijstLabel(knop, x, zonderOok) {
 }
 /* Actieregels hergebruiken: alleen een regel waarvan iets veranderde, wordt opnieuw gemaakt. */
 const actieGeheugen = new Map();
-function actieRijUitGeheugen(a, vandaag, groep, metLijst) {
-  /* Alle velden van de actie (uit het schema); daarnaast groep, dag en of hij net vertrekt. */
-  const sleutel = [recordSleutel('item', a.rec), groep, vandaag, lijstenStand.vertrekt.has(a.id), a.vast || metLijst ? lijstNaamVan(a) : ''].join('\u0001');
+function actieRijUitGeheugen(a, vandaag, groep, metLijst, inVast) {
+  /* Alle velden van de actie (uit het schema); daarnaast groep, dag, of hij net vertrekt en of hij in Vastgezet staat. */
+  const sleutel = [recordSleutel('item', a.rec), groep, vandaag, lijstenStand.vertrekt.has(a.id), a.vast || metLijst ? lijstNaamVan(a) : '', inVast ? 'iv' : ''].join('\u0001');
   const g = actieGeheugen.get(a.id);
   if (g && g.sleutel === sleutel) { pasWeer(g.pas); return g.rij; }
-  const rij = actieRij(a, vandaag, groep, metLijst);
+  const rij = actieRij(a, vandaag, groep, metLijst, inVast);
   actieGeheugen.set(a.id, { sleutel, rij, pas: rij.querySelector ? rij.querySelector('.pas') : null });
   return rij;
 }
@@ -7145,7 +7145,7 @@ function lijstIcoon(kleur, stippel, maat = 22) {
 }
 const LIJST_IC = icoon('LIJST_IC');
 /* Gedaan leegmaken: dezelfde prullenbak als in de editors, maar leisteen (Ongedaan maken vangt het op). */
-function notitieRij(n, metLijst) {
+function notitieRij(n, metLijst, inVast) {
   const rij = document.createElement('div');
   const klaar = !n.open || lijstenStand.vertrekt.has(n.id); // gedaan, of net naar Gedaan geveegd
   rij.className = 'actierij notitierij' + (klaar ? ' gedaan' : '') + (lijstenStand.vertrekt.has(n.id) ? ' vertrekt' : '');
@@ -7166,17 +7166,18 @@ function notitieRij(n, metLijst) {
   /* De punaise en de prioriteit, zoals bij acties; niet in Gedaan. */
   if (!klaar && (n.vast || n.prio)) {
     const m = document.createElement('span'); m.className = 'rijmerk';
-    m.innerHTML = (n.vast ? PIN(true) : '') + (n.prio ? PRIO(n.prio, true) : ''); // 24 px, zoals bij acties
-    rij.appendChild(m);
+    m.innerHTML = (n.vast && !inVast ? PIN(true) : '') + (n.prio ? PRIO(n.prio, true) : ''); // 24 px, zoals bij acties
+    if (m.innerHTML) rij.appendChild(m);
   }
   return rij;
 }
-function rijVoor(x, vandaag, groep, metLijst) {
-  if (x.soort !== 'notitie') return actieRijUitGeheugen(x, vandaag, groep, metLijst);
-  const sleutel = [recordSleutel('item', x.rec), 'n', x.vast || metLijst ? lijstNaamVan(x) : '', lijstenStand.vertrekt.has(x.id) ? 'v' : '', x.open ? '' : vandaag].join('\u0001'); // gedaan: "vandaag" verschuift
+/* inVast: in het blok Vastgezet (daar zegt de kop het al: geen punaise in de regel). */
+function rijVoor(x, vandaag, groep, metLijst, inVast) {
+  if (x.soort !== 'notitie') return actieRijUitGeheugen(x, vandaag, groep, metLijst, inVast);
+  const sleutel = [recordSleutel('item', x.rec), 'n', x.vast || metLijst ? lijstNaamVan(x) : '', lijstenStand.vertrekt.has(x.id) ? 'v' : '', x.open ? '' : vandaag, inVast ? 'iv' : ''].join('\u0001'); // gedaan: "vandaag" verschuift
   const g = actieGeheugen.get(x.id);
   if (g && g.sleutel === sleutel) return g.rij;
-  const rij = notitieRij(x, metLijst);
+  const rij = notitieRij(x, metLijst, inVast);
   actieGeheugen.set(x.id, { sleutel, rij, pas: null });
   return rij;
 }
@@ -7267,17 +7268,17 @@ function lijstenBlok(doel, sleutel, titel, rijen, vandaag, o) {
     : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.alles, klik })
     : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.knop, klik })
     : klapKop(titel, tal, pijl, klik, { klasse: o.kopKlasse || '' });
-  /* Vastgezet: de punaise voor de naam (met de naam erbij, zoals de andere blokken een icoon en een naam). */
+  /* Vastgezet: alleen de punaise (de naam voor de schermlezer); Nieuw: het bakje met de naam. */
   if (kop && (o.pin || o.inbox)) {
     const kn = kop.querySelector('.kopnaam');
     kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = o.inbox ? INBOX_IC : PIN(true);
-    const t = document.createElement('span'); t.textContent = titel; kn.appendChild(t);
+    const t = document.createElement('span'); t.textContent = titel; if (o.pin) t.className = 'vh'; kn.appendChild(t);
   }
   if (kop) { const h = alsKop(kop); if (o.lijstId !== undefined) h.setAttribute('aria-label', titel); sec.appendChild(h); } // de kop heet de lijst, niet "Nieuw item in …"
   if (open) {
     const l = document.createElement('div'); l.className = 'lijst';
     const max = lijstenStand.max.get(sleutel) || perKeer;
-    eersteRijen(l, l, rijen, max, ([x, groep]) => rijVoor(x, vandaag, groep, !!o.metLijst), 'doen:' + sleutel, () => { lijstenStand.max.set(sleutel, max + perKeer); tekenLijsten(); });
+    eersteRijen(l, l, rijen, max, ([x, groep]) => rijVoor(x, vandaag, groep, !!o.metLijst, !!o.pin), 'doen:' + sleutel, () => { lijstenStand.max.set(sleutel, max + perKeer); tekenLijsten(); });
     sec.appendChild(l);
   }
   doel.appendChild(sec);
