@@ -1325,4 +1325,38 @@ module.exports = async () => {
     controle('Archief: naar rechts Opnieuw (icoon), naar links op Niets: niet vegen; nooit vasthouden', !!lr && typeof aa.rechts === 'function' && aa.rk === 'opn' && !aa.links && !aa.lang, lr ? [aa.rk, !!aa.links] : 'geen logrij');
     w.close();
   }
+  /* 5zCR. Rechtermuisknop (6 dec): eerst wat naar rechts en naar links vegen doen (Instellingen › Vegen), dan bij een
+     open item vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet); ook in Gedaan en Archief. */
+  if (deel('5zCR rechtermuisknop volgt vegen, met pin, ! en pijl (6 dec)')) {
+    const od = onedrive('actie;Melk\nactie;Kaas\nactie;Brood;klaar=2026-12-01T10:00\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.lijstenStand.dicht.delete('gedaan'); w.__doen.tekenLijsten(); await stil(30);
+    const rij = (n) => [...d.querySelectorAll('.actierij, .logrij')].find((r) => r.textContent.includes(n));
+    const menu = async (r) => { r.querySelector('.tekstknop, .nm, span').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
+      const m = d.querySelector('.rijmenu'); return m ? [...m.children].map((x) => x.classList.contains('menulijn') ? '|' : x.textContent).join(',') : ''; };
+    const klik = async (naam) => { [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === naam).click(); await stil(40); };
+    const m1 = await menu(rij('Melk'));
+    controle('open actie: Afvinken, Leesvenster, lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'Afvinken,Leesvenster,|,Vastzetten,Belangrijk,Onbelangrijk', m1);
+    await klik('Vastzetten'); await klik2();
+    async function klik2() { await stil(30); }
+    const m2 = await menu(rij('Melk'));
+    controle('na Vastzetten: vast, en het menu zegt Losmaken', w.__doen.itemVan(w.__doen.zoekItem(rij('Melk').dataset.id)).vast === '1' && /Losmaken/.test(m2), m2);
+    await klik('Belangrijk'); const m3 = await menu(rij('Melk')); await klik('Leesvenster');
+    controle('Belangrijk → Niet belangrijk; Leesvenster opent het leesvenster', /Niet belangrijk/.test(m3) && !!d.querySelector('#keuze .leesnaam') && d.querySelector('#keuze .leesnaam').textContent === 'Melk', m3);
+    w.__doen.sluitKeuze(); await stil(30);
+    const m4 = await menu(rij('Brood')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+    controle('in Gedaan: Naar Archief en Leesvenster, geen pin, ! of pijl', m4 === 'Naar Archief,Leesvenster', m4);
+    rij('Kaas').querySelector('.rondje').click(); await stil(30);
+    const m5 = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+    controle('net afgevinkt: Terugzetten (geen pin, ! of pijl)', m5 === 'Terugzetten,Leesvenster', m5);
+    await slaap(1800); await stil(30);
+    w.eval("vegen.open.r = 'lezen'"); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+    controle('naar rechts en naar links allebei Leesvenster: één keer', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && !/Afvinken/.test(m6), m6);
+    w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: '2026-12-05T08:00' }]); await stil(30);
+    w.eval("logOpenen('archief')"); await stil(40); await w.eval('window.__alleDagenOpen ? window.__alleDagenOpen() : 0');
+    const m7 = await menu(rij('Fiets')), weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen');
+    controle('in Archief: Opnieuw en Verwijderen (rood)', m7 === 'Opnieuw,Verwijderen' && !!weg && weg.classList.contains('rood'), m7);
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+    w.close();
+  }
 };

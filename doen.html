@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/CxwDq4Ig69qMloyQ3+nbzr/SB7u3a8d8t0u0oeHdgw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-wk38YdE78wlN2ta4vgGEWe1dKiqOY8IYJnxPsQXSf48='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -188,6 +188,8 @@
   .rijmenu button:hover,.rijmenu button:focus-visible{background:var(--druk)}
   .rijmenu .ric{width:22px;display:flex;justify-content:center}
   .rijmenu .ric svg{width:20px;height:20px}
+  .rijmenu .menulijn{height:1px;background:var(--lijn);margin:4px 0}
+  .rijmenu button.rood{color:var(--rood)}
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
   #tagLijst .atoptie .nm.grijs{color:var(--grijs)}
   #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
@@ -855,7 +857,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0E8</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0E9</div>
   </section>
 </main>
 
@@ -5980,7 +5982,7 @@ function veegActies(r) {
     const soort = logStand.open;
     if (!soort || !id) return {};
     const doe = { opnieuw: () => logOpnieuw(soort, id), weg: () => logRegelWegMetOngedaan(soort, id) }, ic = { opnieuw: 'opn', weg: 'weg' };
-    return { rechts: doe[vegen.archief.r] || null, links: doe[vegen.archief.l] || null, rk: ic[vegen.archief.r], lk: ic[vegen.archief.l] };
+    return { rechts: doe[vegen.archief.r] || null, links: doe[vegen.archief.l] || null, rk: ic[vegen.archief.r], lk: ic[vegen.archief.l], rw: vegen.archief.r, lw: vegen.archief.l };
   }
   /* Een regel in het map- of lijstscherm: vegen zoals op Lijsten. Gevonden in alle mappen: alleen tikken. */
   const inMap = r.classList.contains('zoekrij');
@@ -5999,8 +6001,8 @@ function veegActies(r) {
     lijst: lijst ? () => lijstWisselen(a) : () => actieLezen(a)
   };
   const ic = { vink: 'r', archief: archiefBewaren(centraalModel) > 0 ? 'arch' : 'archweg', terug: 'terug', lezen: 'not', lijst: lijst ? 'lijst' : 'not' };
-  return { rechts: doe[g.r] || null, links: doe[g.l] || null, lang: doe[g.h] || null, rk: ic[g.r], lk: ic[g.l],
-    lezen: doe.lezen, lijstKies: lijst ? doe.lijst : null };
+  return { rechts: doe[g.r] || null, links: doe[g.l] || null, lang: doe[g.h] || null, rk: ic[g.r], lk: ic[g.l], rw: g.r, lw: g.l,
+    lezen: doe.lezen, terugzetten: weg, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null };
 }
 /* ---------- leesvenster ---------- */
 /* Het leesvenster (vegen naar links, lang indrukken, of een tik op het blaadje van een notitie). */
@@ -6162,12 +6164,39 @@ $('midden').addEventListener('pointercancel', (e) => {
    Welke lijst? van de eigen timer (rijLang), niet hiervan (anders twee keer). */
 const rijMenu = { el: null, terug: null };
 function rijMenuDicht() { if (rijMenu.el) { rijMenu.el.remove(); rijMenu.el = null; const t = rijMenu.terug; rijMenu.terug = null; if (t && t.isConnected) t.focus({ preventScroll: true }); } }
+/* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
+   item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
+const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
+  archief: () => icoon('ARCHIEF_IC', { kleur: ACCENT, maat: 20 }), terug: () => svgIcoon('<path d="M9 14l-4-4 4-4"></path><path d="M5 10h9a5 5 0 0 1 0 10h-2"></path>', ACCENT, 20),
+  opnieuw: () => OPNIEUW_IC(ACCENT, 20), weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }) };
+function rijMenuKeuzes(act) {
+  if (!act.rw && !act.lw) return act.lezen ? [[OOG(17), 'Lezen', act.lezen]] : [];
+  const uit = [];
+  for (const [w, doe] of [[act.rw, act.rechts], [act.lw, act.links]]) {
+    if (!doe || uit.some((k) => k[3] === w)) continue;
+    uit.push([MENU_IC[w](), w === 'vink' && act.terugzetten ? 'Terugzetten' : VEGEN_NAAM[w], doe, w]);
+  }
+  if (act.merk) {
+    const { id, b } = act.merk, it = itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
+    if (it) {
+      if (uit.length) uit.push('-');
+      for (const [veld, waarde, ic, aan, uitTekst] of [['vast', '1', PIN, 'Vastzetten', 'Losmaken'], ['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'Niet belangrijk'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'Niet onbelangrijk']]) {
+        const is = it[veld] === waarde;
+        uit.push([ic(is), is ? uitTekst : aan, () => actieMerk(id, veld, waarde, b), veld + waarde]);
+      }
+    }
+  }
+  return uit;
+}
 function rijMenuOpen(r, x, y, act) {
   rijMenuDicht();
+  const keuzes = rijMenuKeuzes(act);
+  if (!keuzes.length) return;
   const m = document.createElement('div'); m.className = 'rijmenu'; m.setAttribute('role', 'menu');
-  const keuzes = [[OOG(17), 'Lezen', act.lezen]].concat(act.lijstKies ? [[lijstIcoon(ACCENT, false), 'Welke lijst?', act.lijstKies]] : []);
-  for (const [ic, naam, doe] of keuzes) {
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem');
+  for (const k of keuzes) {
+    if (k === '-') { const l = document.createElement('div'); l.className = 'menulijn'; l.setAttribute('role', 'separator'); m.appendChild(l); continue; }
+    const [ic, naam, doe, w] = k;
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (w === 'weg') b.className = 'rood';
     b.innerHTML = '<span class="ric">' + ic + '</span><span></span>'; b.lastChild.textContent = naam;
     b.addEventListener('click', () => { rijMenu.terug = null; rijMenuDicht(); doe(); });
     m.appendChild(b);
@@ -6192,12 +6221,11 @@ document.addEventListener('keydown', (e) => {
 }, true);
 for (const ev of ['scroll', 'resize']) window.addEventListener(ev, () => { rijMenu.terug = null; rijMenuDicht(); }, true);
 $('midden').addEventListener('contextmenu', (e) => {
-  const r = e.target.closest && e.target.closest('.actierij, #mapLijst .maprij[data-id], #mapScherm .maprij[data-id]');
+  const r = e.target.closest && e.target.closest(VEEG_RIJ);
   if (!r) return;
   e.preventDefault();
   if (e.pointerType === 'touch' || e.pointerType === 'pen' || rijLang.rij) return;
-  const act = veegActies(r);
-  if (act.lezen) rijMenuOpen(r, e.clientX, e.clientY, act);
+  rijMenuOpen(r, e.clientX, e.clientY, veegActies(r));
 });
 /* Na vegen geen klik meer (anders opent de actie of wordt hij gedaan). */
 $('midden').addEventListener('click', (e) => {
