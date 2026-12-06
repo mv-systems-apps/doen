@@ -1085,6 +1085,19 @@ async def main():
           donkerZetten({ stand: 'uit' }); await w(); return uit; }""")
         check('merkknoppen: uit grijs, aan in eigen kleur (punaise, ! effen rood, ↓ blauw), licht en donker', mk == [True, True, True, True], mk)
         await opmaak_voorbeeld(b, pagefout)
+        # Een ander formaat (6 dec, review 10: één luisteraar): de taglijst past zich aan de nieuwe hoogte aan, en een lange
+        # mapnaam in de kop wordt bij een smaller scherm alleen het icoon (krap).
+        fctx = await b.new_context(viewport={'width': 390, 'height': 760}); fp = await fctx.new_page()
+        await fp.add_init_script(KORT); await fp.goto(BASIS + 'doen.html'); await fp.wait_for_timeout(700)
+        await fp.evaluate(VOORBEELD); await fp.wait_for_timeout(300)
+        await fp.evaluate("""() => { document.querySelectorAll('#meldingen .melding').forEach((m) => m.remove()); toonScherm('doen');
+          handelen([{ actie: 'zet', soort: 'map', id: 'c0001', veld: 'naam', oud: 'Huis', nieuw: 'Huis met een behoorlijk lange naam erbij' }]); afgeleid(); toonScherm('doen');
+          const v = document.getElementById('doenTekst'); v.focus(); v.value = '@'; v.dispatchEvent(new Event('input')); }"""); await fp.wait_for_timeout(300)
+        h0 = await fp.evaluate("() => [document.getElementById('tagLijst').hidden, parseFloat(document.getElementById('tagLijst').style.maxHeight), document.getElementById('wolk').classList.contains('krap')]")
+        await fp.set_viewport_size({'width': 250, 'height': 560}); await fp.wait_for_timeout(500)
+        h1 = await fp.evaluate("() => [document.getElementById('tagLijst').hidden, parseFloat(document.getElementById('tagLijst').style.maxHeight), document.getElementById('wolk').classList.contains('krap')]")
+        check('ander formaat: de taglijst past zich aan (lager), een lange mapnaam in de kop wordt krap', not h0[0] and not h1[0] and h1[1] < h0[1] - 100 and not h0[2] and h1[2], [h0, h1])
+        await fctx.close()
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

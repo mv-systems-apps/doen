@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-B6EHHsRYOgL5cyZFRnDlzUr+kgzW/al8WdJunTnyDcU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Tqa0kCcDQy2xhlQrWqNVmv8lcDQYsMg5P7orVXYK9Co='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -875,7 +875,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-102</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-103</div>
   </section>
 </main>
 
@@ -6375,6 +6375,18 @@ function plusUit(knopId, vak, tekens) {
   if (k.classList.contains('uit') !== uit) { k.classList.toggle('uit', uit); if (uit) k.setAttribute('aria-disabled', 'true'); else k.removeAttribute('aria-disabled'); }
 }
 $('doenTekst').addEventListener('input', () => plusUit('doenPlus', $('doenTekst'), '#/@'));
+/* Een ander formaat (draaien, toetsenbord, venster op de laptop): één luisteraar (6 dec, review 10), hooguit één keer per
+   beeldje, die de taken in vaste volgorde doet: typen (en daarmee de taglijst), de kop, het bewerkscherm, de breedte.
+   Een taak die false geeft, valt af (een scherm dat weg is). */
+const formaatTaken = [];
+function bijFormaat(f) { formaatTaken.push(f); }
+let formaatRaf = 0;
+function formaatAnders() {
+  if (formaatRaf) return;
+  formaatRaf = requestAnimationFrame(() => { formaatRaf = 0; for (const f of formaatTaken.slice()) if (f() === false) formaatTaken.splice(formaatTaken.indexOf(f), 1); });
+}
+window.addEventListener('resize', formaatAnders);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', formaatAnders);
 /* De tabbalk gaat alleen weg zolang het toetsenbord echt open is. Op Android
    sluit je het toetsenbord vaak met terug; het vak houdt dan de focus, dus
    focus alleen is geen goed teken. Het zichtbare deel van het scherm wel. */
@@ -6393,8 +6405,7 @@ for (const id of ['doenTekst', 'logZoek', 'mapTekst']) {
   $(id).addEventListener('focus', () => setTimeout(typenBijwerken, 300));
   $(id).addEventListener('blur', () => setTimeout(typenBijwerken, 150));
 }
-if (window.visualViewport) window.visualViewport.addEventListener('resize', typenBijwerken);
-window.addEventListener('resize', typenBijwerken);
+bijFormaat(typenBijwerken);
 
 /* ---------- gedeelde controles voor de editors ---------- */
 /* Een fout in een editor: altijd als melding bovenaan (in een paneel: bovenin het paneel). */
@@ -6518,7 +6529,7 @@ function notitieKnoppen(vak, na) {
   /* Wisselen tussen toetsenbord en aanraken: opnieuw kijken (metToetsen wordt eerder in die gebeurtenis gezet). */
   const wissel = (e) => { if (!rij.isConnected) { document.removeEventListener('keydown', wissel); document.removeEventListener('pointerdown', wissel, true); return; } if (e.type !== 'keydown' || e.key === 'Tab') setTimeout(stand, 0); };
   document.addEventListener('keydown', wissel); document.addEventListener('pointerdown', wissel, true);
-  const draai = () => { if (!rij.isConnected) { window.removeEventListener('resize', draai); return; } stand(); }; window.addEventListener('resize', draai); // telefoon gedraaid
+  bijFormaat(() => { if (!rij.isConnected) return false; stand(); }); // telefoon gedraaid
   stand();
 }
 /* De datum van vandaag als "dd-mm " (met een spatie erachter: daar begin je te typen). */
@@ -7634,7 +7645,7 @@ function kopPassen() {
   w.classList.remove('krap'); n.classList.remove('vh');
   if (n.scrollWidth > n.clientWidth && n.clientWidth < KOP_MIN) { n.classList.add('vh'); w.classList.add('krap'); }
 }
-window.addEventListener('resize', kopPassen);
+bijFormaat(kopPassen);
 /* De sorteerknop in de kop: op Lijsten en in een lijstscherm (de acties daar), niet met een ander
    deelscherm (editor, Archief) erover. */
 /* De sorteerknop: opent een menu. In Lijsten met een gekozen map: Per lijst / Eén lijst en Op datum / A–Z;
@@ -8619,12 +8630,11 @@ function tagLijstTonen(vak, opVak) {
   tagLijst.hidden = false;
 }
 function tagLijstHerplaatsen() { if (!tagLijst.hidden && tagLijstPlaats) tagLijstPlaats(); }
-if (window.visualViewport) window.visualViewport.addEventListener('resize', tagLijstHerplaatsen);
-window.addEventListener('resize', tagLijstHerplaatsen);
+bijFormaat(tagLijstHerplaatsen);
 /* Ander formaat (draaien, venster op de laptop): knoppenrijen opnieuw meten (lang of kort).
    Alleen bij een andere breedte: het toetsenbord verandert alleen de hoogte. */
 let formaatTimer = 0, formaatBreedte = window.innerWidth;
-window.addEventListener('resize', () => {
+bijFormaat(() => {
   if (window.innerWidth === formaatBreedte) return;
   formaatBreedte = window.innerWidth;
   clearTimeout(formaatTimer);

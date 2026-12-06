@@ -156,6 +156,8 @@ function cssRegel(sel) {
   }
   return uit;
 }
+controle('regel: één luisteraar voor een ander formaat (window en visualViewport; de rest via bijFormaat, review 10)', () =>
+  gelijk([...scripts.matchAll(/addEventListener\('resize'/g)].length + '|' + /window\.addEventListener\('resize', formaatAnders\)/.test(scripts) + '|' + /visualViewport\.addEventListener\('resize', formaatAnders\)/.test(scripts), '2|true|true'));
 controle('regel: CSS: elke klasse wordt ergens gezet (geen dode regels)', () => {
   const klassen = new Set([...CSS_SCHOON.replace(/\{[^{}]*\}/g, '{}').matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
   const woorden = new Set(), voeg = (t) => t.split(/\s+/).forEach((w) => w && woorden.add(w));
