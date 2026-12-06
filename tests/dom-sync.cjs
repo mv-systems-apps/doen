@@ -858,5 +858,23 @@ module.exports = async () => {
     controle('weer geprobeerd na een andere doen.json, na Nu synchroniseren en na terugkomen in de app', naDoen > 0 && naKnop > 0 && naTerug > 0, [naDoen, naKnop, naTerug]);
     w.close();
   }
+  /* 5zCB. Geen toegang meer halverwege een ronde (6 dec): wat al geschreven was, staat ook op het apparaat
+     (kopie en wachtrij), zodat het niet nog een keer over de lijn gaat. */
+  if (deel('5zCB geen toegang halverwege: al geschreven blijft bewaard (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+    const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
+    const echt = od.fetch;
+    od.fetch = async (u, i) => { const r = await echt(u, i); if (i && i.method === 'PUT' && /id-doen\.json/.test(u) && r.ok) od.geenToegang = true; return r; };
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kgt01', velden: { naam: 'Brood' } }]);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'kgt02', velden: { naam: 'Gras' } }], huis)); await rust(3000);
+    const kopie = await w.__doen.kvGet('kopie'), rij = await w.__doen.kvGet('wachtrij');
+    const opServer = /Brood/.test(R(od.bestanden['doen.json'].tekst));
+    controle('doen.json geschreven, daarna geen toegang: kopie op het apparaat gelijk aan OneDrive, Brood uit de wachtrij, Gras er nog in',
+      opServer && kopie && kopie.eTag === od.bestanden['doen.json'].eTag && !rij.some((h) => h.id === 'kgt01') && rij.some((h) => h.id === 'kgt02') && /Geen toegang/.test(d.getElementById('meldingen').textContent),
+      [opServer, kopie && kopie.eTag, od.bestanden['doen.json'].eTag, rij.map((h) => h.id).join()]);
+    w.close();
+  }
 
 };

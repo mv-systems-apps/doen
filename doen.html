@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-cND/wLK2wf4bHIPipTU870YvN9KPNr7VWw7KRER7CI4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ue7vWiZuK0Z4vGS1Wgat7Dy8CPNkCALlhclk2wHSYzY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0CB</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0CC</div>
   </section>
 </main>
 
@@ -4320,7 +4320,8 @@ async function syncRonde() {
       if (b === '' && !r.fout && centraalKopie) { const g = leesBestand(centraalKopie.tekst); if (g.ok) sync.centraal = new Set(g.model.mappen.keys()); }
       /* Nog om te zetten: alle mappen erachter (for...of loopt ook over wat er tijdens de lus bij komt). */
       if (b === '' && sync.omzetten && sync.centraal) for (const x of sync.centraal) if (bestanden.indexOf(x) === -1) bestanden.push(x);
-      if (r.geenToegang) return;
+      /* Geen toegang meer: wat deze ronde al schreef, wel bewaren (kopie en wachtrij), dan stoppen. */
+      if (r.geenToegang) { if (veranderd.size) { await naRondeOpslaan(verstuurd, veranderd); bouwModel(); tekenAlles(); } return; }
       if (r.fout) { fout = fout || r.fout; if (r.blijvend && b) sync.blijvend.set(b, { reden: r.fout, centraal: centraalKopie ? centraalKopie.eTag : '' }); continue; }
       sync.blijvend.delete(b);
       if (r.veranderd) veranderd.add(b);
