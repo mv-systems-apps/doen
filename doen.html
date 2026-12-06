@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-QpT6WBgmw225cmwrZqBmt9ZZOqA8y5hxEAvURdnrhUg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-KtVInjrDNCmT6GY4j+D/OUUmj1KTB84i8SRkNw8HwGw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0CD</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0CE</div>
   </section>
 </main>
 
@@ -3571,6 +3571,8 @@ const sync = {
   /* Een mapbestand dat weg is (melding staat er): niet elke ronde opnieuw proberen (3 verzoeken), maar pas na "Nu
      synchroniseren", terugkomen in de app, een andere doen.json of iets te versturen voor die map. b → { reden, centraal }. */
   blijvend: new Map(),
+  /* De lijst van de app-map voor de dagbackups: één keer per ronde (belofte; null = nog niet opgehaald). */
+  mapLijst: null,
   /* Klok: de nieuwste dag volgens de server, en of de verdachte klok en het klokverschil al gemeten zijn (rondeBestand). */
   nieuwsteDag: '', gepeild: false, scheefGepeild: false,
   /* Andere mapbestanden: op te halen (halen, zoek), zoekend naar verhuisde items (zwervers), oude formaten omzetten, de mappen volgens doen.json. */
@@ -4046,6 +4048,11 @@ async function backupDagZetten(b, kort) {
   o[b] = kort;
   await bewaar('backupDag', o);
 }
+/* De lijst van de app-map, één keer per ronde: elk bestand dat vandaag voor het eerst geschreven wordt, ruimt ermee op. */
+function appMapLijst(appMap) {
+  if (!sync.mapLijst) sync.mapLijst = OPSLAG.lijst(appMap).catch((e) => { sync.mapLijst = null; throw e; });
+  return sync.mapLijst;
+}
 async function dagbackup(appMap, tekst, b) {
   b = b || '';
   /* Nooit een lege backup: die zou de echte van vandaag blokkeren. */
@@ -4058,9 +4065,11 @@ async function dagbackup(appMap, tekst, b) {
   if (res.fout) { logboek(['Dagbackup van ' + bestandsnaam(b) + ' niet gelukt (code ' + res.fout + ').']); return; }
   await backupDagZetten(b, kort);
   try {
-    const items = await OPSLAG.lijst(appMap);
+    const items = await appMapLijst(appMap);
+    /* De backup van zojuist hoort erbij (de lijst kan eerder in deze ronde zijn opgehaald). */
+    if (res.item && !items.some((i) => i.naam === backupNaam(kort, b))) items.push({ id: res.item.id, naam: backupNaam(kort, b), grootte: tekst.length });
     const weg = new Set(backupsWeg(items.map((i) => i.naam), vandaag, b));
-    for (const i of items) if (weg.has(i.naam)) await OPSLAG.weg(appMap, i.id);
+    for (const i of items.slice()) if (weg.has(i.naam)) { await OPSLAG.weg(appMap, i.id); items.splice(items.indexOf(i), 1); }
     if (!b) backupTalZetten(items.filter((i) => BACKUP_NAAM.test(i.naam) && !weg.has(i.naam)).length);
   } catch (e) { /* volgende dag opnieuw */ }
 }
@@ -4309,7 +4318,7 @@ async function syncRonde() {
      oud is) in het huidige formaat terugschrijven. Daarna onthouden, per formaat: kost één keer één ophaalronde per map. */
   if (sync.omzetten === null) sync.omzetten = (await kvGet('formaatNagekeken')) !== NAGEKEKEN;
   const vorigeFout = sync.fout;
-  sync.bezig = true; sync.fout = ''; sync.offline = false; tekenWolk();
+  sync.bezig = true; sync.fout = ''; sync.offline = false; sync.mapLijst = null; tekenWolk();
   const dezeRonde = ++sync.gestart;
   const verstuurd = new Set(), veranderd = new Set();
   let alleZelfde = true, fout = '';

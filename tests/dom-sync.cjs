@@ -879,5 +879,30 @@ module.exports = async () => {
       [opServer, kopie && kopie.eTag, od.bestanden['doen.json'].eTag, rij.map((h) => h.id).join()]);
     w.close();
   }
+  /* 5zCC. Dagbackups van meer bestanden in één ronde (6 dec): de lijst van de app-map één keer ophalen; opruimen en
+     het aantal backups kloppen nog. */
+  if (deel('5zCC dagbackups: de lijst één keer per ronde (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const plus = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.__doen.mapLijst().find((c) => c.naam === n).id; };
+    const huis = await plus('Huis'), werk = await plus('Werk');
+    /* Twee oude backups per bestand in dezelfde maand, ouder dan 14 dagen: de eerste van die maand blijft, de tweede moet weg. */
+    const kort = (x) => x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0');
+    let dg = 17; while (new Date(Date.now() - dg * 864e5).getMonth() !== new Date(Date.now() - (dg + 1) * 864e5).getMonth()) dg++;
+    const k = kort(new Date(Date.now() - dg * 864e5)), k1 = kort(new Date(Date.now() - (dg + 1) * 864e5));
+    for (const b of ['', huis, werk]) for (const x of [k, k1]) od.zet(b ? 'doen_' + b + '_backup_' + x + '.json' : 'doen_backup_' + x + '.json', '{}');
+    await w.__doen.kvSet('backupDag', {});
+    const v0 = od.verzoeken.length;
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kbl01', velden: { naam: 'Brood' } }]);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'kbl02', velden: { naam: 'Gras' } }], huis));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'kbl03', velden: { naam: 'Offerte' } }], werk)); await rust(3500);
+    const lijsten = od.verzoeken.slice(v0).filter((x) => /^GET .*approot\/children/.test(x)).length;
+    const namen = Object.keys(od.bestanden), vandaag = new Date(), kv = vandaag.getFullYear() + String(vandaag.getMonth() + 1).padStart(2, '0') + String(vandaag.getDate()).padStart(2, '0');
+    const nieuw = ['doen_backup_' + kv + '.json', 'doen_' + huis + '_backup_' + kv + '.json', 'doen_' + werk + '_backup_' + kv + '.json'].every((n) => namen.indexOf(n) !== -1);
+    const oudWeg = !namen.some((n) => n.indexOf('_backup_' + k) !== -1);
+    const eersteBlijft = ['', huis, werk].every((b) => namen.indexOf(b ? 'doen_' + b + '_backup_' + k1 + '.json' : 'doen_backup_' + k1 + '.json') !== -1);
+    controle('drie bestanden voor het eerst vandaag: één keer de lijst, drie nieuwe backups, opruimen per bestand klopt', lijsten === 1 && nieuw && oudWeg && eersteBlijft, [lijsten, nieuw, oudWeg, eersteBlijft]);
+    w.close();
+  }
 
 };
