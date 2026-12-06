@@ -416,6 +416,16 @@ module.exports = async () => {
     const w3 = await start(odS, { auth: Object.assign({}, oud, { aangemeldOp: Date.now() - 3600e3 }) }); await slaap(400);
     controle('5.1: jonger dan 20 uur: niets', !(await w3.__doen.kvGet('pkce')));
     w3.close();
+    /* 6 dec (zoals Thuis): terugkomen na minstens een uur op de achtergrond telt als starten; korter niet. */
+    const w4 = await start(odS, { auth: Object.assign({}, oud, { aangemeldOp: Date.now() - 3600e3 }), stilGeprobeerd: 0 }); await slaap(400);
+    const d4 = w4.document, zicht = (v) => { Object.defineProperty(d4, 'visibilityState', { configurable: true, get: () => (v ? 'visible' : 'hidden') }); Object.defineProperty(d4, 'hidden', { configurable: true, get: () => !v }); d4.dispatchEvent(new w4.Event('visibilitychange')); };
+    await w4.eval("(async () => { const a = Object.assign({}, await kvGet('auth'), { aangemeldOp: Date.now() - 21 * 3600e3 }); await kvSet('auth', a); })()");
+    zicht(false); w4.eval('verborgenSinds = Date.now() - 10 * 60 * 1000'); zicht(true); await slaap(400);
+    const kort = await w4.__doen.kvGet('pkce');
+    zicht(false); w4.eval('verborgenSinds = Date.now() - 3600 * 1000 - 1000'); zicht(true); await slaap(400);
+    const lang = await w4.__doen.kvGet('pkce');
+    controle('terugkomen na 10 min: niet stil aanmelden; na meer dan een uur weg: wel (prompt=none)', !kort && !!lang && lang.stil === true, JSON.stringify([kort, lang]));
+    w4.close();
   }
   if (deel('5z67 netwerkfouten: vastgelopen download, upload gelukt maar antwoord kwijt (3.4)')) {
     const odN = onedrive('actie;Schilder bellen\n');

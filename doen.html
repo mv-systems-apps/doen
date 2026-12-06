@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-3wlVfAHAK8xAZw8jm/33SqBfqgz+gI26ufI5TXc+0Qk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Q71KOMev/9Upp3ExY7fp9rs9TPyqY53lOTEYDb9InSs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -837,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0D9</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0DA</div>
   </section>
 </main>
 
@@ -3064,7 +3064,10 @@ function wachtVanServer(res) {
    dan 20 uur en er niets openstaat: stil opnieuw (heen en weer naar Microsoft, zonder vragen; ±1 s). Lukt dat niet
    (je bent ook bij Microsoft afgemeld), dan de melding zoals altijd, en vandaag niet nog eens stil proberen. Alleen
    bij het starten (stilMag), nooit midden in het werk. Geen iframe: dat vraagt een andere CSP (conventies). */
-let stilMag = false;
+/* verborgenSinds: wanneer de app naar de achtergrond ging; terugkomen na minstens een uur telt als starten (zoals Thuis):
+   een telefoon houdt de app vaak dagen open. */
+let stilMag = false, verborgenSinds = 0;
+const STIL_NA_WEG = 3600 * 1000;
 async function microsoftBereikbaar() {
   const ac = new AbortController(), klok = setTimeout(() => ac.abort(), 3000);
   try { const res = await fetch(AUTH.replace('/oauth2/v2.0', '/v2.0/.well-known/openid-configuration'), { signal: ac.signal, cache: 'no-store' }); return res.ok; }
@@ -9864,7 +9867,10 @@ function vasteRonde() { if (!document.hidden) { dagNagaan(); if (!netGesynct()) 
 setInterval(vasteRonde, VERVERS_GEWOON);
 document.addEventListener('visibilitychange', () => {
   /* Naar de achtergrond met iets in de wachtrij: meteen versturen, niet pas bij de volgende keer openen. */
-  if (document.hidden) { if (wachtrij.length && navigator.onLine) planSync(0); return; }
+  if (document.hidden) { verborgenSinds = Date.now(); if (wachtrij.length && navigator.onLine) planSync(0); return; }
+  /* Minstens een uur weg: telt als starten (stil opnieuw aanmelden mag, als het nodig is en er niets openstaat). */
+  if (verborgenSinds && Date.now() - verborgenSinds >= STIL_NA_WEG) stilMag = true;
+  verborgenSinds = 0;
   /* Een ander venster kan aanmelding of map veranderd hebben: opnieuw lezen. Een verdwenen bestand: weer proberen. */
   KV_GEHEUGEN.clear(); sync.blijvend.clear();
   /* Ook na terugkomen: verloopt de aanmelding binnenkort, dan nu melden, niet pas onderweg. */

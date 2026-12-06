@@ -625,6 +625,8 @@ M = [
     ('dagbackup: weer vóór het schrijven', "  if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))", "  if (!ronde.klokVerdacht) await dagbackup(appMap, remoteTekst, b);\n  if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst)))"),
     ('dagbackup: na mislukken meteen opnieuw', "  if (w && Date.now() - w.mislukt < BACKUP_WACHT) return;", ""),
     ('dagbackup: na een uur de tekst van nu', "  const inhoud = w && w.dag === vandaag ? w.tekst : tekst;", "  const inhoud = tekst;"),
+    ('stil: terugkomen telt nooit als starten', "  if (verborgenSinds && Date.now() - verborgenSinds >= STIL_NA_WEG) stilMag = true;", ""),
+    ('stil: elk terugkomen telt als starten', "  if (verborgenSinds && Date.now() - verborgenSinds >= STIL_NA_WEG) stilMag = true;", "  stilMag = true;"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
