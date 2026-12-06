@@ -23,7 +23,7 @@ module.exports = async () => {
     [...dC.querySelectorAll('#wanneerSoort button')][0].click(); await stil(10);
     const vandaag = wC.__doen.datumTekst(new Date());
     controle('doen: Dag kiezen begint bij vandaag; Herhalen (uit) rechts op de regel van Vandaag (1 dec)', dC.getElementById('herhaalVeld').hidden && !dC.getElementById('herhaalAan').hidden && dC.getElementById('herhaalAan').getAttribute('aria-checked') === 'false'
-      && dC.querySelector('.blader label').textContent === wC.eval("periodeRegel(datumTekst(new Date()), datumTekst(new Date())).lang") && /^vandaag \d+ \w+$/.test(dC.querySelector('.blader label').textContent), dC.querySelector('.blader label').textContent);
+      && dC.querySelector('.blader label').textContent === wC.eval("periodeRegel(datumTekst(new Date()), datumTekst(new Date())).lang") && /^vandaag [a-z]{2} \d+ \w+$/.test(dC.querySelector('.blader label').textContent), dC.querySelector('.blader label').textContent);
     dC.querySelector('.blader [aria-label="Eerder"]').click(); await stil(10);
     dC.getElementById('herhaalAan').click(); await stil(10);
     controle('Herhalen aan: meteen elke week; de knoppen Wk, Mnd, Kw., ½ jr, Jr (geen Nee), alle vijf te kiezen bij een dag', !dC.getElementById('herhaalVeld').hidden && dC.getElementById('herhaalAan').getAttribute('aria-checked') === 'true' && wC.__doen.bewerkStand.herhaal === 'week'
@@ -46,7 +46,7 @@ module.exports = async () => {
     await slaap(1700); await rust(1800);
     controle('doen: daarna onder "Gedaan" (ingeklapt; met de kopie van de herhalende: 2)', /Gedaan2$/.test(groepen()) && !rijC('Lamp vervangen'), groepen());
     dC.querySelector('#gedaan .kopbalk').click(); await stil(20);
-    controle('doen: Gedaan uitgeklapt toont wanneer, niet wie', /^gedaan (vandaag( \d+ [a-z]+)?|gisteren( \d+ [a-z]+)?|[a-z]{2} \d+ [a-z]+)$/.test(rijC('Lamp vervangen').querySelector('.wanneer').textContent), rijC('Lamp vervangen').textContent);
+    controle('doen: Gedaan uitgeklapt toont wanneer, niet wie', /^gedaan (vandaag( [a-z]{2} \d+ [a-z]+)?|gisteren( [a-z]{2} \d+ [a-z]+)?|[a-z]{2} \d+ [a-z]+)$/.test(rijC('Lamp vervangen').querySelector('.wanneer').textContent), rijC('Lamp vervangen').textContent);
     rijC('Lamp vervangen').querySelector('.rondje').click(); await stil(30);
     controle('doen: heropenen zet hem terug in de lijst (zonder datum)', !!rijC('Lamp vervangen') && !rijC('Lamp vervangen').classList.contains('gedaan') && /Gedaan1$/.test(groepen()), groepen());
     rijC('Lamp vervangen').querySelector('.tekst').click(); await stil(20);
