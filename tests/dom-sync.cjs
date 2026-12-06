@@ -962,5 +962,18 @@ module.exports = async () => {
       aan >= 2 && uit === 0 && mapVerzoeken === 0 && w.__doen.sync.zoek.size >= 2 && veld.value === '/gras', [aan, uit, mapVerzoeken, w.__doen.sync.zoek.size, veld.value]);
     w.close();
   }
+  /* 5zCG. Dagbackup ná het schrijven (6 dec, zoals Thuis): tussen lezen en schrijven geen upload; de backup is de tekst
+     van vóór het schrijven. */
+  if (deel('5zCG dagbackup na het schrijven (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500);
+    await w.__doen.kvSet('backupDag', {});
+    const voor = od.bestanden['doen.json'].tekst, v0 = od.verzoeken.length;
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kna01', velden: { naam: 'Brood' } }]); await rust(3000);
+    const rij = od.verzoeken.slice(v0), schrijf = rij.findIndex((x) => /^PUT .*items\/id-doen\.json/.test(x)), backup = rij.findIndex((x) => /^PUT .*approot:\/backups\/doen_backup_/.test(x));
+    const b = Object.keys(od.bestanden).find((n) => /^backups\/doen_backup_\d{8}\.json$/.test(n));
+    controle('eerst doen.json geschreven, dan de dagbackup; de backup is de stand van ervoor', schrijf !== -1 && backup > schrijf && !!b && od.bestanden[b].tekst === voor && /Brood/.test(R(od.bestanden['doen.json'].tekst)), [schrijf, backup, b].join());
+    w.close();
+  }
 
 };

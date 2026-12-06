@@ -76,9 +76,17 @@ async def main():
         await pg.evaluate("() => donkerZetten({ stand: 'uit' })"); lei_l = await pg.evaluate(LEI)
         acc = await pg.evaluate("() => { donkerZetten({ stand: 'aan' }); const d = document.createElement('i'); d.style.color = 'var(--accent)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); donkerZetten({ stand: 'uit' }); return c; }")
         f, st, lv = lei_d.split('|')
-        goed = f == st == lv == acc and lei_l == 'rgb(51, 78, 104)|rgb(51, 78, 104)|rgb(51, 78, 104)'
-        print(f"  {'ok  ' if goed else 'FOUT'} Leisteen-mapje en lijsticoon: donker effen licht accent, licht ongewijzigd" + ('' if goed else ' — ' + lei_d + ' / ' + lei_l + ' / ' + acc))
+        # 6 dec: in donker elk gevuld mapicoon met een licht randje (zoals de punaise); Leisteen weer donker gevuld.
+        goed = f == 'rgb(59, 97, 133)' and st == acc and lv == acc and lei_l == 'rgb(51, 78, 104)|rgb(51, 78, 104)|rgb(51, 78, 104)'
+        print(f"  {'ok  ' if goed else 'FOUT'} Leisteen-mapje: donker gevuld met licht randje, lijsticoon licht; licht ongewijzigd" + ('' if goed else ' — ' + lei_d + ' / ' + lei_l + ' / ' + acc))
         if not goed: fouten.append('Leisteen-mapje')
+        GRO = """(aan) => { donkerZetten({ stand: aan ? 'aan' : 'uit' }); const d = document.createElement('div'); d.innerHTML = MAP_IC(KLEUR_HEX.groen) + MAP_GEEN(); document.body.appendChild(d);
+          const [g, l] = d.querySelectorAll('.mapic'), r = [getComputedStyle(g).fill, getComputedStyle(g).stroke, getComputedStyle(l).stroke].join('|'); d.remove(); donkerZetten({ stand: 'uit' }); return r; }"""
+        gd = await pg.evaluate(GRO, True); gl = await pg.evaluate(GRO, False)
+        g = gd.split('|'); h = gl.split('|')
+        goed = g[0] == h[0] and g[1] == acc and h[1] == h[0] and g[2] != acc
+        print(f"  {'ok  ' if goed else 'FOUT'} groen mapicoon: donker licht randje, licht ongewijzigd; leeg mapje (Map?) zonder randje" + ('' if goed else ' — ' + gd + ' / ' + gl + ' / ' + acc))
+        if not goed: fouten.append('randje mapicoon')
         # Venster in donker: lichter dan de pagina, dun randje boven, verduistering 60%; licht ongewijzigd (6 dec).
         VEN = """(aan) => { sluitKeuze(); donkerZetten({ stand: aan ? 'aan' : 'uit' }); mapBewerken('c0001'); const k = document.getElementById('keuze'), p = k.querySelector('.paneel');
           const r = [getComputedStyle(p).backgroundColor, getComputedStyle(document.body).backgroundColor, getComputedStyle(p).boxShadow, getComputedStyle(k).backgroundColor].join('|'); sluitKeuze(); return r; }"""

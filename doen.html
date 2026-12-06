@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/CfvMxx1ixvMalvefWPMrOICfyWHgNWjQfOWs0zdjn0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-OrsJARYFgjxYZPezZdLEiorTkZ5IDVukqVQtKC5YVdM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -52,7 +52,7 @@
   /* Iconen uit het script hebben hun kleur in de tekening (stroke/fill); een CSS-regel wint daarvan. Lijnen worden licht,
      vlakken in het accent het donkere accentvlak (met een wit vinkje erin). */
   :root.donker [stroke="#334E68"]{stroke:var(--accent)} :root.donker [stroke="#5A6472"]{stroke:var(--grijs)} :root.donker [stroke="#6B7482"]{stroke:var(--grijs-licht)} :root.donker [stroke="#8D96A6"]{stroke:var(--grijs-icoon)} :root.donker [stroke="#9FB3C8"]{stroke:var(--blauwgrijs)} :root.donker [stroke="#5B6C8F"]{stroke:var(--herhaal)} :root.donker [stroke="#A84A0A"]{stroke:var(--waarschuw)} :root.donker [stroke="#0A6570"]{stroke:var(--nieuw)} :root.donker [stroke="#B42318"]{stroke:var(--rood)} :root.donker [stroke="#C62828"]{stroke:var(--prio-hoog)} :root.donker [stroke="#1F63B8"]{stroke:var(--prio-laag)} :root.donker [stroke="#C2410C"]{stroke:var(--filter-nu)} :root.donker [stroke="#0E6E8C"]{stroke:var(--filter-later)} :root.donker [stroke="#2F7D32"]{stroke:var(--filter-herhaal)}
-  :root.donker [fill="#334E68"]{fill:var(--accent-vlak)} :root.donker .mapic[fill="#334E68"]{fill:var(--accent)} :root.donker .lijstvol[fill="#334E68"]{fill:var(--accent)} :root.donker [fill="#DDF1F2"]{fill:var(--nieuw-vlak)}
+  :root.donker [fill="#334E68"]{fill:var(--accent-vlak)} :root.donker .mapic:not([fill="none"]){stroke:var(--accent)} :root.donker .lijstvol[fill="#334E68"]{fill:var(--accent)} :root.donker [fill="#DDF1F2"]{fill:var(--nieuw-vlak)}
   *{box-sizing:border-box}
   /* Een eigen display (flex) mag hidden niet overstemmen. */
   [hidden]{display:none!important}
@@ -837,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0D7</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0D8</div>
   </section>
 </main>
 
@@ -4594,14 +4594,16 @@ async function rondeSchrijven(appMap, b, naam, opgehaald, remoteTekst, ronde, ve
     zetKopie(b, nieuweKopie(remoteTekst, opgehaald.item, oud && typeof oud.scheef === 'number' ? oud.scheef : null));
     return { veranderd };
   }
-  /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. */
-  if (!ronde.klokVerdacht) await dagbackup(appMap, remoteTekst, b);
   /* Terugzetten (vervang): eerst de stand van daarvoor bewaren; lukt dat niet, dan nu niet schrijven. */
   if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst))) throw new Error('de stand van vóór het terugzetten van ' + naam + ' kon niet worden bewaard');
   const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
   if (res.botsing) return { botsing: true };
   if (res.fout) throw new Error('schrijven ' + naam + ': code ' + res.fout);
   zetKopie(b, nieuweKopie(ronde.tekst, res.item));
+  /* Dagbackup ná het schrijven, met de tekst van ervoor (zoals Thuis): tussen lezen en schrijven zit dan geen upload,
+     dus minder kans dat een ander apparaat ertussen komt. Bij een verdachte klok geen dagbackup (die ruimt op met de
+     datum van de telefoon). */
+  if (!ronde.klokVerdacht) await dagbackup(appMap, remoteTekst, b);
   return { veranderd: true };
 }
 /* Ronde, stap 6: pas nu verstuurd; resultaten melden; onthouden dat dit bestand de volgende keer overgeslagen kan

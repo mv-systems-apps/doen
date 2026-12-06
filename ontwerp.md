@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0D7, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0D8, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -243,8 +243,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Donkere modus: `:root.donker` geeft dezelfde namen donkere waarden (bijna zwarte achtergrond `#11161C`, kaarten `#1B222B`,
   lichte tekst; mapkleuren, wit en geel blijven). Vlakken hebben een eigen rol naast lijnen (`--oppervlak`, `--accent-vlak`,
   `--herhaal-aan`), zodat gevulde knoppen donker blijven met witte tekst. Iconen uit het script houden hun kleur in de tekening;
-  in donker zet een CSS-regel per kleur (`[stroke="#…"]`, `[fill="#…"]`) ze om. Het Leisteen-mapje en het volle lijsticoon zijn
-  in donker effen licht accent. Vensters van onderen (`--venster`): in donker `#1B222B` met een dun licht randje boven en 60%
+  in donker zet een CSS-regel per kleur (`[stroke="#…"]`, `[fill="#…"]`) ze om. In donker heeft elk gevuld mapicoon een licht randje
+  (zoals de punaise; Leisteen donker gevuld); het volle lijsticoon in een Leisteen-map is effen licht accent. Vensters van onderen (`--venster`): in donker `#1B222B` met een dun licht randje boven en 60%
   verduistering eromheen (licht: pagina-achtergrond, 35%). Opstartscherm van Android (manifest `background_color`): leisteen #334E68, de
   kopbalk, in licht en donker gelijk (één vaste kleur).
 - Opstarten in donker: een klein kopscript in `<head>` (direct na de manifest-link) zet `html.donker` vóór de eerste
@@ -273,7 +273,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   script-hash (`update_cache_version.py` rekent hem uit, `check_app.py` controleert); geen `on…="…"` in de HTML.
 - Aanmelden: eigen PKCE-flow, eigen app-registratie, scope `Files.ReadWrite.AppFolder offline_access` (alleen de
   app-map). Het token staat in IndexedDB op het domein dat de apps delen; de kleine scope beperkt de schade.
-- Dagbackup per bestand dat die dag voor het eerst wordt geschreven; 14 dagen plus de eerste van elke maand
+- Dagbackup per bestand dat die dag voor het eerst wordt geschreven (ná het schrijven, met de tekst van ervoor; zoals Thuis); 14 dagen plus de eerste van elke maand
   (12 maanden); niet bij een verdachte klok. In de submap `backups` (zoals Thuis): de app maakt hem bij een 404 (POST;
   409 = bestond al). Opruimen, het aantal en Backups kijken alleen daar en alleen naar het backuppatroon; een lange
   lijst komt in pagina's (`@odata.nextLink`: alleen naar `https://graph.microsoft.com/`, hooguit 20 pagina's;
