@@ -294,7 +294,7 @@ module.exports = async () => {
     await wN2.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'houd1', naam: 'Oud', tijd: datumTekstT(-60) + 'T10:00' }, { actie: 'nieuw', soort: 'item', id: 'aoud1', velden: { naam: 'Oud', klaar: datumTekstT(-60) + 'T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'anie1', velden: { naam: 'Nieuw', klaar: datumTekstT(-2) + 'T10:00' } }]);
     await wN2.eval("bewarenZetten('gedaan', '3m', '1m')");
     const namenN = () => Array.from(wN2.__doen.model.items.values()).map((x) => x.naam).join() + '|' + Array.from(wN2.__doen.model.archief.values()).map((x) => x.naam).join();
-    controle('korter bewaren: gedane acties meteen naar Archief op de telefoon (1 dec), ook zonder sync; Archief blijft', namenN() === 'Nieuw|Oud,Oud' && wN2.__doen.model.archief.has('gaoud1') && wN2.__doen.model.archief.get('gaoud1').volledig === '1', namenN());
+    controle('korter bewaren: gedane acties meteen naar Archief op de telefoon (1 dec), ook zonder sync; Archief blijft', namenN() === 'Nieuw|Oud,Oud' && wN2.__doen.model.archief.has('gaoud1') && wN2.__doen.model.archief.get('gaoud1').tijd === datumTekstT(-60) + 'T10:00' && wN2.__doen.model.archief.get('gaoud1').volledig === undefined, namenN());
     /* Bezig: een knop die even duurt, laat meteen zien dat hij werkt en kan niet dubbel. */
     wN2.eval("herlaadMetWachtendeWorker = () => {}; melding('m-versie', 'Nieuwe versie beschikbaar.', [{ tekst: 'Herladen', klasse: 'warn', actie: herlaadVoorUpdate }])");
     wN2.document.querySelector('#m-versie .knop').click(); await stil(30);
