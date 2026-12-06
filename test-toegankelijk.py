@@ -121,12 +121,20 @@ async def main():
           /* Een lijstnaam over meer regels: het teken na de laatste regel. */
           const lm = huidigModel(), lj = [...lm.lijsten.values()].find((x) => x.link), oud = lj.naam;
           lj.naam = 'Een lijst met een hele lange naam die over meer regels loopt'; tekenLijsten(); await w(); a.push(...meet('#scherm-doen .lijstkop')); lj.naam = oud; tekenLijsten(); await w();
+          /* Een afgekapte actie met een link: de naam precies zo breed als de letters die passen plus "…" (hooguit 2 px over). */
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'lng01', velden: { naam: 'Een actie met een heel lange naam die zeker niet op een regel past', link: 'https://example.org' } }], gekozen));
+          tekenLijsten(); await w(); await w();
+          const nm = document.querySelector('.actierij[data-id="lng01"] .nm'), c = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(nm);
+          c.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+          let k = 0; while (k < nm.textContent.length && c.measureText(nm.textContent.slice(0, k + 1) + '…').width <= nm.clientWidth) k++;
+          const over = Math.round(nm.clientWidth - c.measureText(nm.textContent.slice(0, k) + '…').width);
+          handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'lng01' }], gekozen)); tekenLijsten(); await w();
           toonScherm('mappen'); await w(); const m = meet('#mapLijst');
           mapOpenen('c0001'); await w(); const s = meet('#mapScherm'); mapSluiten(); toonScherm('doen'); await w();
-          return JSON.stringify({ a, m, s }); }"""
+          return JSON.stringify({ a, m, s, over }); }"""
         lk = json.loads(await pg.evaluate(LINK)); alle = lk['a'] + lk['m'] + lk['s']
-        goed = bool(lk['a']) and bool(lk['m']) and bool(lk['s']) and all(8 <= g <= 10 for g, _ in alle) and max(v for _, v in alle) - min(v for _, v in alle) <= 1
-        print(f"  {'ok  ' if goed else 'FOUT'} linkteken: overal 11 px na de naam (tot de tekening) en even hoog (Lijsten, Mappen, mapscherm)" + ('' if goed else ' — ' + str(lk)))
+        goed = bool(lk['a']) and bool(lk['m']) and bool(lk['s']) and all(8 <= g <= 10 for g, _ in alle) and max(v for _, v in alle) - min(v for _, v in alle) <= 1 and lk['over'] <= 2
+        print(f"  {'ok  ' if goed else 'FOUT'} linkteken: overal 11 px na de naam (tot de tekening) en even hoog (Lijsten, Mappen, mapscherm), ook na een afgekapte naam" + ('' if goed else ' — ' + str(lk)))
         if not goed: fouten.append('linkteken')
         if pagefout: print('  FOUT pagina: ' + '; '.join(pagefout)); fouten.append('pagina')
         await b.close()

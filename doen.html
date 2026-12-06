@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-HLhYry9palIImu6UxdxapVj6ym0VbX2D6fkTIYB++O4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-p8Gp/iYXN7BdOouo9nBYPQd5h3cHgGA09VDHiZJzH0M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -862,7 +862,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0EC</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0ED</div>
   </section>
 </main>
 
@@ -7244,7 +7244,30 @@ function wanneerRegel(a, vandaag, groep) {
   return null;
 }
 /* Het linkje naast de naam, niet erin: de naam staat op één regel met "…", het linkje blijft zichtbaar. */
-function naamMetLink(rij) { naamMetTeken(rij, heeftLink()); }
+function naamMetLink(rij) { naamMetTeken(rij, heeftLink()); linkNaamLater(rij); }
+/* Een afgekapte naam met het linkteken erachter: de browser zet "…" na de laatste letter die past en laat de rest
+   leeg, zodat het teken verder weg staat. Daarom de naam precies zo breed maken als de letters die passen plus "…"
+   (gemeten met een canvas, één keer per getekende regel met een link en alleen als hij afkapt). */
+const linkRijen = new Set();
+let linkRaf = 0, meetCtx = null;
+function linkNaamLater(rij) {
+  linkRijen.add(rij);
+  if (!linkRaf) linkRaf = requestAnimationFrame(() => { linkRaf = 0; const rs = [...linkRijen]; linkRijen.clear(); for (const r of rs) if (r.isConnected) linkNaamPassen(r); });
+}
+function linkNaamPassen(rij) {
+  const nm = rij.querySelector('.nmrij > .nm');
+  if (!nm) return;
+  nm.style.maxWidth = '';
+  if (nm.scrollWidth <= nm.clientWidth + 1) return;
+  if (meetCtx === null) { const c = document.createElement('canvas'); meetCtx = (c.getContext && c.getContext('2d')) || false; }
+  if (!meetCtx) return;
+  const cs = getComputedStyle(nm), tekst = nm.textContent, ruimte = nm.clientWidth;
+  meetCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  const breed = (k) => meetCtx.measureText(tekst.slice(0, k) + '…').width;
+  let laag = 0, hoog = tekst.length;
+  while (laag < hoog) { const mid = (laag + hoog + 1) >> 1; if (breed(mid) <= ruimte) laag = mid; else hoog = mid - 1; }
+  nm.style.maxWidth = Math.ceil(breed(laag) + 1) + 'px';
+}
 function naamMetTeken(rij, teken) { let nr = rij.querySelector('.nmrij'); if (!nr) { nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm); } nr.append(teken); }
 /* Eén regel voor een actie of notitie, overal hetzelfde: Lijsten is de basis; het map- en lijstscherm en zoeken
    in alle mappen gebruiken dezelfde regel (zoekRij voegt alleen toe wat daar nodig is). */
@@ -8505,6 +8528,7 @@ window.addEventListener('resize', () => {
   clearTimeout(formaatTimer);
   formaatTimer = setTimeout(() => {
     opnieuwMeten();
+    for (const l of document.querySelectorAll('.nmrij > .heeftlink')) linkNaamLater(l.closest('.actierij'));
     if (!$('scherm-instellingen').hidden && !deel.el) tekenInstellingen();
     if (!$('scherm-doen').hidden) tekenLijsten();
   }, 150);
