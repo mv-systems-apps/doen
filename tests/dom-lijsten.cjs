@@ -1359,4 +1359,31 @@ module.exports = async () => {
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     w.close();
   }
+  /* 5zCS. Welke lijst? (6 dec): geen ster achter de namen onder Favorieten; in de bovenste inklapkop alles in- of
+     uitklappen (Favorieten, Lijsten, Overig). */
+  if (deel('5zCS Welke lijst: geen ster onder Favorieten, alles klappen (6 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l5551', velden: { naam: 'Tuin', fav: '1' } }, { actie: 'nieuw', soort: 'lijst', id: 'l5552', velden: { naam: 'Boodschappen' } },
+      { actie: 'nieuw', soort: 'lijst', id: 'l5553', velden: { naam: 'Zolder', prio: 'laag' } }, { actie: 'nieuw', soort: 'item', id: 'a5551', velden: { naam: 'Gras' } }], huis)); await rust(2500);
+    w.eval("lijstWisselen(zoekItem('a5551'))"); await stil(40);
+    const koppen = () => [...d.querySelectorAll('#keuze .uitklapper')].map((k) => k.querySelector('span').textContent + ':' + ((k.querySelector('[aria-expanded]') || k).getAttribute('aria-expanded'))).join();
+    const fav = [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.includes('Tuin'));
+    const ak = () => d.querySelector('#keuze .uitklapper .alleskl');
+    controle('Favorieten: Tuin zonder ster; alles klappen in de bovenste kop (Favorieten)', !!fav && !fav.querySelector('.blokmerk') && !!ak() && ak().closest('.uitklapper').querySelector('span').textContent === 'Favorieten' && ak().getAttribute('aria-label') === 'Alles openklappen', koppen());
+    ak().click(); await stil(30);
+    const k1 = koppen(), l1 = ak().getAttribute('aria-label');
+    ak().click(); await stil(30);
+    const k2 = koppen();
+    controle('alles open (dan "Alles dichtklappen"), nog eens: alles dicht', k1 === 'Favorieten:true,Lijsten:true,Overig:true' && l1 === 'Alles dichtklappen' && k2 === 'Favorieten:false,Lijsten:false,Overig:false', [k1, k2]);
+    d.querySelector('#keuze .uitklapper .uitklappijl').click(); await stil(30);
+    const k3 = koppen(); d.querySelector('#keuze .uitklapper.klapbaar > span').click(); await stil(30);
+    controle('het pijltje en een tik op de kop klappen alleen Favorieten', k3 === 'Favorieten:true,Lijsten:false,Overig:false' && koppen() === 'Favorieten:false,Lijsten:false,Overig:false', [k3, koppen()]);
+    const zolder = [...d.querySelectorAll('#keuze .uitklapper')].find((k) => /Overig/.test(k.textContent)); zolder.click(); await stil(30);
+    const z = [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.includes('Zolder'));
+    controle('Overig houdt zijn pijltje (↓) achter de naam', !!z && !!z.querySelector('.blokmerk'));
+    w.close();
+  }
 };

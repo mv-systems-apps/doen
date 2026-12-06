@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-wk38YdE78wlN2ta4vgGEWe1dKiqOY8IYJnxPsQXSf48='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-7/jtjE03zIp+URMGrX8dfvdp+AYbYWDyuweDeKE05SE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -703,6 +703,8 @@
   /* Alle koppen in een keuzelijst gelijk: accent op lichtgrijsblauw, rechts het aantal. */
   #keuze .uitklapper{width:100%;min-height:46px;border:0;border-top:1px solid var(--lijn);background:var(--tint);display:flex;align-items:center;gap:8px;padding:0 16px;font-size:18px;font-weight:700;color:var(--accent);text-align:left}
   #keuze .uitklapper span{flex:1}
+  #keuze .uitklapper.klapbaar{cursor:pointer}
+  #keuze .uitklappijl{flex:0 0 auto;border:0;background:transparent;padding:0;display:flex;align-items:center;color:inherit;cursor:pointer}
   #keuze .leeg{padding:16px;font-size:18px;color:var(--grijs)}
   #keuze .zoek .invoerbalk{height:48px;box-shadow:none}
   #keuze .zoek{flex-shrink:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px 14px;border-top:1px solid var(--lijn);background:var(--achter)}
@@ -857,7 +859,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0E9</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0EA</div>
   </section>
 </main>
 
@@ -5449,7 +5451,16 @@ function keuzeOptie(o, kies) {
   return b;
 }
 /* Zonder wissel: een vaste kop (zelfde uiterlijk, geen pijl, niet in te klappen). */
-function keuzeUitklapper(titel, open, wissel, tal) {
+function keuzeUitklapper(titel, open, wissel, tal, knop) {
+  /* Met een knop erin (alles klappen): een div met de knop en het pijltje als eigen knop (geen knop in een knop). */
+  if (knop && wissel) {
+    const kb = document.createElement('div'); kb.className = 'uitklapper klapbaar';
+    kb.innerHTML = '<span></span><span class="tal"></span>'; kb.firstChild.textContent = titel; kb.querySelector('.tal').textContent = tal || '';
+    const p = document.createElement('button'); p.type = 'button'; p.className = 'uitklappijl'; p.setAttribute('aria-expanded', String(open));
+    p.setAttribute('aria-label', titel + ' ' + (open ? 'dichtklappen' : 'openklappen')); p.innerHTML = PIJL_RECHTS; p.firstChild.style.transform = 'rotate(' + (open ? 90 : 0) + 'deg)';
+    kb.append(knop, p); kb.addEventListener('click', (e) => { if (!knop.contains(e.target)) wissel(); });
+    return kb;
+  }
   const kb = document.createElement(wissel ? 'button' : 'div');
   kb.className = 'uitklapper' + (wissel ? '' : ' vast');
   kb.innerHTML = '<span></span><span class="tal"></span>' + (wissel ? PIJL_RECHTS : '');
@@ -5491,11 +5502,20 @@ function keuzeLijst(opt) {
   const k = keuzePaneel(opt.titel);
   const opties = k.querySelector('.opties');
   const open = opt.secties.map((s) => !s.ingeklapt);
+  const klapbaar = opt.secties.map((s, i) => (s.titel && s.opties.length && !s.vast ? i : -1)).filter((i) => i >= 0), boven = klapbaar[0];
+  const allesKnop = () => {
+    const alles = klapbaar.every((i) => open[i]), b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop klein alleskl';
+    b.setAttribute('aria-label', alles ? 'Alles dichtklappen' : 'Alles openklappen'); b.innerHTML = alles ? KLAP_IN : KLAP_UIT;
+    b.addEventListener('click', () => { for (const i of klapbaar) open[i] = !alles; teken(); });
+    return b;
+  };
   const teken = () => {
     opties.innerHTML = '';
     opt.secties.forEach((s, i) => {
       if (!s.opties.length && s.titel) return; // een leeg deel (geen favorieten) laat je weg
-      if (s.titel) opties.appendChild(keuzeUitklapper(s.titel, open[i], s.vast ? null : () => { open[i] = !open[i]; teken(); }, s.tal));
+      /* opt.allesKlappen: in de bovenste inklapkop alles in- of uitklappen (zoals op Lijsten). */
+      const knop = opt.allesKlappen && i === boven ? allesKnop() : null;
+      if (s.titel) opties.appendChild(keuzeUitklapper(s.titel, open[i], s.vast ? null : () => { open[i] = !open[i]; teken(); }, s.tal, knop));
       if (open[i]) for (const o of s.opties) opties.appendChild(keuzeOptie(o, opt.kies));
     });
     if (!opties.children.length) opties.appendChild(keuzeLeeg('Geen keuzes'));
@@ -8671,9 +8691,9 @@ function lijstPaneel(m, kleur, huidig, kies, nieuw, extra) {
   const ic = lijstIcoon(kleur, false);
   const opt = (l) => ({ id: l.id, naam: l.naam, actief: huidig === l.id, icoon: '<span class="lijstic">' + ic + '</span>', merk: l.id ? merkVan(l) : '' });
   const fav = lijstFavorieten(m), over = lijstGewoon(m).concat(extra ? [extra] : []), overig = lijstOpzij(m);
-  keuzeLijst({ titel: 'Welke lijst?', kies,
+  keuzeLijst({ titel: 'Welke lijst?', kies, allesKlappen: true,
     secties: [{ opties: [{ id: '', naam: 'Lijst?', grijs: true, actief: !huidig, icoon: '<span class="lijstic">' + lijstIcoon(kleur, true) + '</span>' }] },
-      { titel: 'Favorieten', opties: fav.map(opt), tal: String(fav.length) },
+      { titel: 'Favorieten', opties: fav.map((l) => Object.assign(opt(l), { merk: '' })), tal: String(fav.length) }, // geen ster onder Favorieten
       { titel: 'Lijsten', opties: over.map(opt), tal: String(over.length), ingeklapt: !!fav.length && !over.some((l) => l.id === huidig) }]
       .concat(overig.length ? [{ titel: 'Overig', opties: overig.map(opt), tal: String(overig.length), ingeklapt: !overig.some((l) => l.id === huidig) }] : []) });
   const k = $('keuze');
