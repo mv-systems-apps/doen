@@ -751,15 +751,15 @@ module.exports = async () => {
     await kies('Aan');
     controle('Aan: meteen donker, bewaard op dit apparaat, geen extra regels', html() && veld() === 'Aan' && (await w.__doen.kvGet('donker')).stand === 'aan' && !d.querySelector('.donkerrij'));
     await kies('Op tijd');
-    const van = d.getElementById('donkerVan'), tot = d.getElementById('donkerTot');
-    controle('Op tijd: twee regels met een eigen tijdveld (24 uur, 6 dec), 21:00 en 07:00; donker volgens de klok', !!van && !!tot && van.type === 'text' && van.value === '21:00' && tot.value === '07:00'
+    const van = d.querySelector('#donkerVan input'), tot = d.querySelector('#donkerTot input');
+    controle('Op tijd: twee regels met de tijdkiezer van het apparaat, 21:00 en 07:00; donker volgens de klok', !!van && !!tot && van.type === 'time' && van.value === '21:00' && tot.value === '07:00'
       && d.querySelector('#donkerVanLabel').textContent === 'Donker vanaf' && d.querySelector('#donkerTotLabel').textContent === 'Licht vanaf' && html() === w.__doen.donkerNu().donker);
     const uur = new Date().getHours(), nuDonker = (h1, h2) => { const a = String(h1).padStart(2, '0') + ':00', b = String(h2).padStart(2, '0') + ':00'; van.value = a; van.dispatchEvent(new w.Event('change')); return b; };
     /* van nu-1 tot nu+2 uur: nu donker */
     const b = nuDonker((uur + 23) % 24, (uur + 2) % 24); await stil(30);
-    const tot2 = d.getElementById('donkerTot'); tot2.value = b; tot2.dispatchEvent(new w.Event('change')); await stil(40);
-    controle('tijden gewijzigd: bewaard, en donker als nu binnen van–tot valt', html() && (await w.__doen.kvGet('donker')).tot === b && d.getElementById('donkerTot').value === b);
-    const v3 = d.getElementById('donkerVan'); v3.value = String((uur + 1) % 24).padStart(2, '0') + ':00'; v3.dispatchEvent(new w.Event('change')); await stil(40);
+    const tot2 = d.querySelector('#donkerTot input'); tot2.value = b; tot2.dispatchEvent(new w.Event('change')); await stil(40);
+    controle('tijden gewijzigd: bewaard, en donker als nu binnen van–tot valt', html() && (await w.__doen.kvGet('donker')).tot === b && d.querySelector('#donkerTot span').textContent === b);
+    const v3 = d.querySelector('#donkerVan input'); v3.value = String((uur + 1) % 24).padStart(2, '0') + ':00'; v3.dispatchEvent(new w.Event('change')); await stil(40);
     controle('nu buiten van–tot: licht', !html());
     /* Systeem: volgt het apparaat */
     w.matchMedia = () => ({ matches: true, addEventListener() {} });
