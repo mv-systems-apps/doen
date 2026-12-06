@@ -358,7 +358,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - `mutaties.py` (kern) en `mutaties-dom.py` (DOM): elke mutatie moet gevangen worden; een kapotte mutatie opnieuw
   verankeren of weghalen, nooit de code eraan aanpassen.
 - `test-opmaak.py`, `test-toegankelijk.py` (axe), `test-prestaties.py`, `test-sw-*.py`. De drie browsertests gebruiken
-  ook de testhaak en `stil()` (pw_hulp.py, met een init-script dat de korte timers bijhoudt).
+  ook de testhaak en `stil()` (pw_hulp.py, met een init-script dat de korte timers bijhoudt). De verzonnen gegevens
+  `VOORBEELD` staan ook in pw_hulp.py; test-toegankelijk doet alleen axe, de opmaakcontroles daarop staan in test-opmaak.
 - Per wijziging de bijbehorende tests, met een test die faalt op de oude code. GitHub Actions: tests per push,
   mutaties 's nachts.
 
