@@ -574,7 +574,7 @@ M = [
     ('r9 meting zet geen kopie', "  if (k) { k.scheef = scheefVan(item); if (dag > (k.serverDag || '')) k.serverDag = dag; await bewaarKopie(b); }", "  if (false) { k.scheef = scheefVan(item); if (dag > (k.serverDag || '')) k.serverDag = dag; await bewaarKopie(b); }"),
     ('r9 teVersturen negeert de grens', "  const l = wachtrij.slice(0, tot).filter((h) => doelVan(h) === b);", "  const l = wachtrij.filter((h) => doelVan(h) === b);"),
     ('p13 afmelden laat wegHids staan', "'klad', 'botsingen', 'wegHids'].concat(Object.keys(KEUZES));", "'klad', 'botsingen'].concat(Object.keys(KEUZES));"),
-    ('p10 Archief-filter zonder leeg vlak', ".wdkop .logfilter{width:34px;height:36px;border:0;padding:0;background:transparent;", ".wdkop .logfilter{width:34px;height:36px;border:0;padding:0;"),
+    ('p10 Archief-filter zonder leeg vlak', ".wdkop .logfilter{width:34px;height:40px;border:0;padding:0;background:transparent;", ".wdkop .logfilter{width:34px;height:40px;border:0;padding:0;"),
     ('p10 vaste kop zonder aantal', "  if (tal !== null) { const t = document.createElement('span'); t.className = 'tal';", "  if (false) { const t = document.createElement('span'); t.className = 'tal';"),
     ('p10 vaste kop zonder icoon', "  if (icoon) kop.innerHTML = icoon;\n", ""),
     ('p10 vaste kop zonder eigen klasse', "kop.className = 'kopbalk' + (klasse ? ' ' + klasse : '');\n  if (icoon)", "kop.className = 'kopbalk';\n  if (icoon)"),
