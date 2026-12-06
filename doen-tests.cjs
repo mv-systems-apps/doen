@@ -156,6 +156,16 @@ function cssRegel(sel) {
   }
   return uit;
 }
+controle('update_cache_version.py: een versie met een niet-hexadecimale letter geeft een duidelijke melding en wijzigt niets (review 11)', () => {
+  const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'doen-versie-')), bron = __dirname;
+  for (const f of ['doen.html', 'sw-doen.js', 'ontwerp.md', 'update_cache_version.py']) fs.copyFileSync(path.join(bron, f), path.join(d, f));
+  fs.writeFileSync(path.join(d, 'doen.html'), fs.readFileSync(path.join(d, 'doen.html'), 'utf8').replace(/Versie (\d+)-[0-9A-F]+</, 'Versie $1-0DG<'));
+  const sw = fs.readFileSync(path.join(d, 'sw-doen.js'), 'utf8'), r = spawnSync('python3', [path.join(d, 'update_cache_version.py')], { encoding: 'utf8' });
+  const ok = r.status === 1 && /0DG: alleen 0-9 en A-F/.test(r.stderr) && fs.readFileSync(path.join(d, 'sw-doen.js'), 'utf8') === sw;
+  fs.rmSync(d, { recursive: true, force: true });
+  return ok || 'status ' + r.status + ': ' + (r.stderr || '').trim();
+});
 controle('regel: één luisteraar voor een ander formaat (window en visualViewport; de rest via bijFormaat, review 10)', () =>
   gelijk([...scripts.matchAll(/addEventListener\('resize'/g)].length + '|' + /window\.addEventListener\('resize', formaatAnders\)/.test(scripts) + '|' + /visualViewport\.addEventListener\('resize', formaatAnders\)/.test(scripts), '2|true|true'));
 controle('regel: CSS: elke klasse wordt ergens gezet (geen dode regels)', () => {

@@ -82,7 +82,33 @@ def ontwerp_status():
         print(f"ontwerp.md: versie {versie.group(1)}, formaat {formaat.group(1)}.")
 
 
+def stempel_controle():
+    """Het versiestempel in doen.html moet hexadecimaal zijn (0-9 en A-F; review technische schuld punt 11). Anders een
+    duidelijke melding, met de volgende geldige versie na de laatst gecommitte (als git die kent), en niets gewijzigd."""
+    import subprocess
+    html = HTML_PATH.read_text(encoding="utf-8")
+    m = re.search(r'id="app-version-stamp">Versie ([^<]*)<', html)
+    if not m:
+        print("Kon het versiestempel in doen.html niet vinden.", file=sys.stderr)
+        sys.exit(1)
+    versie = m.group(1)
+    if re.fullmatch(r"[0-9A-F]+-[0-9A-F]+", versie):
+        return
+    advies = ""
+    try:
+        oud = subprocess.run(["git", "show", "HEAD:doen.html"], cwd=HTML_PATH.parent, capture_output=True, text=True, check=True).stdout
+        v = re.search(r'id="app-version-stamp">Versie ([0-9A-F]+)-([0-9A-F]+)<', oud)
+        if v:
+            volgend = format(int(v.group(2), 16) + 1, "X").rjust(len(v.group(2)), "0")
+            advies = f" Na {v.group(1)}-{v.group(2)} komt {v.group(1)}-{volgend}."
+    except Exception:
+        pass
+    print(f"Versie {versie}: alleen 0-9 en A-F (hexadecimaal).{advies} Er is niets gewijzigd.", file=sys.stderr)
+    sys.exit(1)
+
+
 def main():
+    stempel_controle()
     if not SW_PATH.exists():
         print(f"Kan {SW_PATH} niet vinden.", file=sys.stderr)
         sys.exit(1)
@@ -107,6 +133,7 @@ def main():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--alleen-hash"]:
+        stempel_controle()
         script_hash()
     else:
         main()
