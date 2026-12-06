@@ -1347,7 +1347,7 @@ module.exports = async () => {
       const m = d.querySelector('.rijmenu'); return m ? [...m.children].map((x) => x.classList.contains('menulijn') ? '|' : x.textContent).join(',') : ''; };
     const klik = async (naam) => { [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === naam).click(); await stil(40); };
     const m1 = await menu(rij('Melk'));
-    controle('open actie: Afvinken, Leesvenster, lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'Afvinken,Leesvenster,|,Vastzetten,Belangrijk,Onbelangrijk', m1);
+    controle('open actie: Afvinken, Leesvenster, Welke lijst? (vasthouden, 6 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'Afvinken,Leesvenster,Welke lijst?,|,Vastzetten,Belangrijk,Onbelangrijk', m1);
     await klik('Vastzetten'); await klik2();
     async function klik2() { await stil(30); }
     const m2 = await menu(rij('Melk'));
@@ -1359,10 +1359,14 @@ module.exports = async () => {
       controle('Onbelangrijk → Neutraal (6 dec)', /Neutraal/.test(mk) && !/Niet onbelangrijk/.test(mk), mk);
       await menu(rij('Kaas')); await klik('Neutraal'); }
     const m4 = await menu(rij('Brood')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
-    controle('in Gedaan: Naar Archief en Leesvenster, geen pin, ! of pijl', m4 === 'Naar Archief,Leesvenster', m4);
+    controle('in Gedaan: Naar Archief, Leesvenster en Welke lijst? (vasthouden), geen pin, ! of pijl', m4 === 'Naar Archief,Leesvenster,Welke lijst?', m4);
     rij('Kaas').querySelector('.rondje').click(); await stil(30);
     const m5 = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
-    controle('net afgevinkt: Terugzetten (geen pin, ! of pijl)', m5 === 'Terugzetten,Leesvenster', m5);
+    controle('net afgevinkt: Terugzetten (geen pin, ! of pijl)', m5 === 'Terugzetten,Leesvenster,Welke lijst?', m5);
+    { w.eval("vegen.open.h = 'niets'; vegen.open.d = 'lijst'"); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+      w.eval("vegen.open.d = 'lezen'"); const m7 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+      w.eval("vegen.open.h = 'lijst'; vegen.open.d = 'niets'");
+      controle('vasthouden op Niets, dubbelklik op Welke lijst?: die in het menu; dubbel (al via vegen) maar één keer (6 dec)', /^Afvinken,Leesvenster,Welke lijst\?,\|/.test(m6) && /^Afvinken,Leesvenster,\|/.test(m7), [m6, m7]); }
     await slaap(1800); await stil(30);
     w.eval("vegen.open.r = 'lezen'"); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('naar rechts en naar links allebei Leesvenster: één keer', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && !/Afvinken/.test(m6), m6);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-BHQRnkqPc4AbkJkorxmvO7S3XhKOeRHfKAwoWeMQ1J8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-B6EHHsRYOgL5cyZFRnDlzUr+kgzW/al8WdJunTnyDcU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -875,7 +875,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-101</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-102</div>
   </section>
 </main>
 
@@ -6031,6 +6031,7 @@ const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KLEUR.wit, 28), not: VEEG_NOT
 const VEEG_RIJ = '.actierij, .logrij, #mapLijst .maprij[data-id], #mapScherm .maprij[data-id]';
 /* Wat vegen, vasthouden en het rechtermuismenu met deze rij doen, in één vorm:
    { r, l: { doe, w, icoon, naam } of null (naar rechts, naar links), h en d: functie of null (vasthouden, dubbelklik),
+     hG en dG: die twee in dezelfde vorm als r en l (voor het rechtermuismenu),
      lezen: het leesvenster, merk: { id, b } bij een open item (vastzetten, belangrijk en onbelangrijk in het menu) }.
    w is de handeling (Instellingen › Vegen), icoon de sleutel van VEEG_ICOON, naam de tekst in het menu.
    Pas bij het vegen of klikken uitgerekend. */
@@ -6048,7 +6049,7 @@ function veegActies(r) {
     const soort = logStand.open;
     if (!soort || !id) return {};
     const doe = { opnieuw: () => logOpnieuw(soort, id), weg: () => logRegelWegMetOngedaan(soort, id) }, ic = { opnieuw: 'opn', weg: 'weg' };
-    return { r: veegGebaar(vegen.archief.r, doe, ic), l: veegGebaar(vegen.archief.l, doe, ic), h: null, d: doe[vegen.archief.d] || null, lezen: null, merk: null };
+    return { r: veegGebaar(vegen.archief.r, doe, ic), l: veegGebaar(vegen.archief.l, doe, ic), h: null, d: doe[vegen.archief.d] || null, dG: veegGebaar(vegen.archief.d, doe, ic), lezen: null, merk: null };
   }
   /* Een regel in het map- of lijstscherm: vegen zoals op Lijsten. Gevonden in alle mappen: alleen tikken. */
   const inMap = r.classList.contains('zoekrij');
@@ -6068,7 +6069,7 @@ function veegActies(r) {
   };
   const ic = { vink: 'r', archief: archiefBewaren(centraalModel) > 0 ? 'arch' : 'archweg', terug: 'opn', lezen: 'not', lijst: lijst ? 'lijst' : 'not' };
   const naam = (w) => (w === 'vink' && weg ? 'Terugzetten' : '');
-  return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: (g.h && doe[g.h]) || null, d: (g.d && doe[g.d]) || null,
+  return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: (g.h && doe[g.h]) || null, d: (g.d && doe[g.d]) || null, hG: veegGebaar(g.h, doe, ic, naam(g.h)), dG: veegGebaar(g.d, doe, ic, naam(g.d)),
     lezen: doe.lezen, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null };
 }
 /* Dubbelklik of dubbeltik op een actie, notitie of Archief-regel (Instellingen › Vegen, standaard Niets). Alleen als er
@@ -6261,7 +6262,8 @@ const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + A
   opnieuw: () => OPNIEUW_IC(ACCENT, 20), weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }) };
 function rijMenuKeuzes(act) {
   const uit = [];
-  for (const g of [act.r, act.l]) {
+  /* Naar rechts, naar links, vasthouden, dubbelklik (6 dec): elke handeling één keer; Niets niet. */
+  for (const g of [act.r, act.l, act.hG, act.dG]) {
     if (!g || uit.some((k) => k[3] === g.w)) continue;
     uit.push([MENU_IC[g.w](), g.naam, g.doe, g.w]);
   }

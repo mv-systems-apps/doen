@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-101, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-102, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -191,8 +191,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Per regel: rondje (actie) of blaadje (notitie), naam op één regel, daaronder periode en lijst, de eerste
   notitieregel; rechts punaise en ! of ↓. Tik = bewerkscherm; rondje = afvinken (1,5 s grijs, dan Gedaan); naar rechts
   vegen = afvinken/naar Gedaan (in Gedaan: naar Archief); naar links = leesvenster; lang indrukken = Welke lijst?
-  (Map?: leesvenster). Laptop: de rechtermuisknop geeft wat naar rechts en naar links
-  vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), bij een open item daaronder Vastzetten/Losmaken,
+  (Map?: leesvenster). Laptop: de rechtermuisknop geeft wat naar rechts en naar links vegen, vasthouden en dubbelklik
+  doen (Instellingen › Vegen; Niets niet, dubbel één keer), bij een open item daaronder Vastzetten/Losmaken,
   Belangrijk/Niet belangrijk, Onbelangrijk/Neutraal; ook in Gedaan en Archief (zonder die drie); op een map of
   lijst alleen Lezen.
 - Lijst kiezen voor een nieuw item: tik op het lijsticoon in de kop (5 s aftellen; in de invoerbalk blijft de keus).
