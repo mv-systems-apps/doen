@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-5nnWCX65U7RMNmceXuoPLFa/sExUY5VHLCec9Pbemjc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-rs2qvpgz7q+OUWTdwgrqeozeGk32DPk/miUPRjCsUEE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0CF</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0D0</div>
   </section>
 </main>
 
@@ -2865,6 +2865,8 @@ function tabWisselen(vorig, naam) {
   $('balk-log').hidden = naam !== 'archief';
   $('kopArchief').setAttribute('aria-pressed', String(naam === 'archief'));
   naarBoven();
+  /* Zoeken in alle mappen (/) stopt buiten Lijsten (anders haalt elke ronde alle mappen erbij); terug: opnieuw. */
+  if (naam !== 'doen' && alleZoek.aan) alleZoekKlaar();
   if (naam === 'doen') tekenLijsten();
   if (naam === 'mappen') { mapStand.volgorde = false; tekenMappen(); }
   /* Archief (tabblad): bij elke tik op het tabblad opnieuw (Alles, Herhaal uit, zoeken leeg); weg = dicht. */

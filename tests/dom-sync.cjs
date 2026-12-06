@@ -915,5 +915,24 @@ module.exports = async () => {
       (od.lijstVan || []).length - l1 === 4 && per[''] === 2 && per[huis] === 2 && per[werk] === 2 && lijst.length === 6, [(od.lijstVan || []).length - l1, JSON.stringify(per)]);
     w.close();
   }
+  /* 5zCD. Zoeken in alle mappen (/) stopt als je Lijsten verlaat (6 dec): geen extra verzoeken per map op andere
+     tabbladen; terug op Lijsten met de tekst nog in het veld: weer aan. */
+  if (deel('5zCD zoeken met / stopt buiten Lijsten (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const plus = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.__doen.mapLijst().find((c) => c.naam === n).id; };
+    const huis = await plus('Huis'), werk = await plus('Werk');
+    w.__doen.toonScherm('doen'); await stil(30);
+    const veld = d.getElementById('doenTekst'); veld.value = '/gras'; veld.dispatchEvent(new w.Event('input')); await rust(1500);
+    const aan = w.__doen.sync.zoek.size;
+    w.__doen.toonScherm('instellingen'); await stil(30);
+    const uit = w.__doen.sync.zoek.size, v0 = od.verzoeken.length;
+    w.__doen.planSync(0, true); await rust(1500);
+    const mapVerzoeken = od.verzoeken.slice(v0).filter((x) => x.indexOf(huis) !== -1 || x.indexOf(werk) !== -1).length;
+    w.__doen.toonScherm('doen'); await stil(30);
+    controle('/ in Lijsten: alle mappen erbij; ander tabblad: uit en geen verzoeken voor de mappen; terug: weer aan, tekst staat er nog',
+      aan >= 2 && uit === 0 && mapVerzoeken === 0 && w.__doen.sync.zoek.size >= 2 && veld.value === '/gras', [aan, uit, mapVerzoeken, w.__doen.sync.zoek.size, veld.value]);
+    w.close();
+  }
 
 };
