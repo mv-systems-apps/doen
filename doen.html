@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-zjUbA72lvo0oip2qzLKVJc65oPG7JvCLM6yssXlRW/Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Y+ejQk/p7UwOCuE86nuy6HdjL02diwCY16ivdhlTP9s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -862,7 +862,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0F1</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0F2</div>
   </section>
 </main>
 
@@ -4881,14 +4881,12 @@ async function botsingenTerug() { for (const e of (await kvGet('botsingen')) || 
    standaard dicht. In de kop van Synchroniseren alles in- of uitklappen. */
 const instBlokken = () => [...document.querySelectorAll('#scherm-instellingen .blok[data-klap]')];
 function instKlappen() {
-  const blokken = instBlokken(), alles = blokken.every((b) => instOpen.has(b.dataset.klap));
-  for (const b of blokken) {
+  for (const b of instBlokken()) {
     const open = instOpen.has(b.dataset.klap), pijl = b.querySelector(':scope > .kopbalk > .klappijl');
     for (const k of b.querySelectorAll(':scope > .kaart')) k.hidden = !open;
     pijl.setAttribute('aria-expanded', String(open)); pijl.setAttribute('aria-label', b.querySelector('h2').textContent + ' ' + (open ? 'dichtklappen' : 'openklappen')); pijl.innerHTML = KLAPPIJL(open);
   }
-  const ak = $('instAllesKlappen');
-  ak.innerHTML = alles ? KLAP_IN : KLAP_UIT; ak.setAttribute('aria-label', alles ? 'Alles dichtklappen' : 'Alles openklappen');
+  $('instAllesKlappen').bijwerken();
 }
 function instKlapKlaarzetten() {
   for (const b of instBlokken()) {
@@ -4896,8 +4894,8 @@ function instKlapKlaarzetten() {
     kop.classList.add('klapbaar'); kop.appendChild(klapPijl('klappijl', b.querySelector('h2').textContent, false));
     kop.addEventListener('click', (e) => { if (e.target.closest('#instAllesKlappen')) return; const k = b.dataset.klap; if (instOpen.has(k)) instOpen.delete(k); else instOpen.add(k); keuzeBewaren('instOpen'); instKlappen(); });
   }
-  const ak = document.createElement('button'); ak.type = 'button'; ak.className = 'icoonknop klein alleskl'; ak.id = 'instAllesKlappen';
-  ak.addEventListener('click', () => { const alles = instBlokken().every((b) => instOpen.has(b.dataset.klap)); instOpen = new Set(alles ? [] : instBlokken().map((b) => b.dataset.klap)); keuzeBewaren('instOpen'); instKlappen(); });
+  const ak = allesKlapKnopMaken(() => instBlokken().every((b) => instOpen.has(b.dataset.klap)),
+    (open) => { instOpen = new Set(open ? instBlokken().map((b) => b.dataset.klap) : []); keuzeBewaren('instOpen'); instKlappen(); }, 'instAllesKlappen');
   document.querySelector('#scherm-instellingen .blok[data-klap="sync"] > .kopbalk > h2').after(ak);
 }
 
@@ -5507,12 +5505,7 @@ function keuzeLijst(opt) {
   const opties = k.querySelector('.opties');
   const open = opt.secties.map((s) => !s.ingeklapt);
   const klapbaar = opt.secties.map((s, i) => (s.titel && s.opties.length && !s.vast ? i : -1)).filter((i) => i >= 0), boven = klapbaar[0];
-  const allesKnop = () => {
-    const alles = klapbaar.every((i) => open[i]), b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop klein alleskl';
-    b.setAttribute('aria-label', alles ? 'Alles dichtklappen' : 'Alles openklappen'); b.innerHTML = alles ? KLAP_IN : KLAP_UIT;
-    b.addEventListener('click', () => { for (const i of klapbaar) open[i] = !alles; teken(); });
-    return b;
-  };
+  const allesKnop = () => allesKlapKnopMaken(() => klapbaar.every((i) => open[i]), (o) => { for (const i of klapbaar) open[i] = o; teken(); });
   const teken = () => {
     opties.innerHTML = '';
     opt.secties.forEach((s, i) => {
@@ -7653,14 +7646,17 @@ function kopKnoppen(sleutels) { const w = document.createElement('span'); w.clas
 /* Alles klappen: open is alles open behalve Gedaan, ook de lijsten in Overig (die blijven onderaan). */
 const openStand = (s) => s === 'gedaan';
 function allesKlapKnop(sleutels) {
-  const allesOpen = sleutels.every((x) => blokDicht(x) === openStand(x));
-  const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein alleskl'; k.id = 'allesKlappen';
-  k.setAttribute('aria-label', allesOpen ? 'Alles dichtklappen' : 'Alles openklappen');
-  k.innerHTML = allesOpen ? KLAP_IN : KLAP_UIT;
-  k.addEventListener('click', () => {
-    for (const x of sleutels) blokZet(x, allesOpen || openStand(x));
-    keuzeBewaren('doenDicht'); tekenLijsten();
-  });
+  return allesKlapKnopMaken(() => sleutels.every((x) => blokDicht(x) === openStand(x)),
+    (open) => { for (const x of sleutels) blokZet(x, !open || openStand(x)); keuzeBewaren('doenDicht'); tekenLijsten(); }, 'allesKlappen');
+}
+/* De knop "alles in- of uitklappen", op één plek (Lijsten, Instellingen, keuzelijsten): allesOpen() zegt of alles open
+   staat, zet(open) klapt alles open of dicht. Staat alles open, dan dicht; anders open. bijwerken(): icoon en label
+   opnieuw (als de knop blijft staan, zoals in Instellingen). */
+function allesKlapKnopMaken(allesOpen, zet, id) {
+  const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein alleskl'; if (id) k.id = id;
+  k.bijwerken = () => { const a = allesOpen(); k.setAttribute('aria-label', a ? 'Alles dichtklappen' : 'Alles openklappen'); k.innerHTML = a ? KLAP_IN : KLAP_UIT; };
+  k.addEventListener('click', () => zet(!allesOpen()));
+  k.bijwerken();
   return k;
 }
 /* Ingeklapt of open, per apparaat (lijstenStand.dicht). Overig (m:overig) en een lijst in Overig zijn standaard dicht:
