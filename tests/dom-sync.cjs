@@ -833,5 +833,30 @@ module.exports = async () => {
     controle('429 zonder Retry-After: "niet gelukt", een eigen wijziging gaat meteen', wolk2 === 'niet gelukt' && od.verzoeken.length > n1 && /Kaas/.test(R(od.bestanden['doen.json'].tekst)), [wolk2]);
     w.close();
   }
+  /* 5zCA. Een mapbestand dat weg is (6 dec): na de melding niet elke ronde opnieuw (3 verzoeken), wel na een andere
+     doen.json, "Nu synchroniseren" of terugkomen in de app; het wolkje blijft "niet gelukt". */
+  if (deel('5zCA verdwenen mapbestand: niet elke ronde opnieuw (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
+    const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id, naam = 'doen_' + huis + '.json';
+    w.__doen.kiesMap(huis); await rust(2000);
+    const id = od.bestanden[naam].id; delete od.bestanden[naam];
+    const voorHuis = () => od.verzoeken.filter((x) => x.indexOf(naam) !== -1 || x.indexOf(id) !== -1).length;
+    w.__doen.planSync(0, true); await rust(1500);
+    const eerste = voorHuis(), melding = /staat niet meer/.test(d.getElementById('meldingen').textContent);
+    w.__doen.planSync(0, true); await rust(1500); w.__doen.planSync(0, true); await rust(1500);
+    const daarna = voorHuis() - eerste, wolk = d.getElementById('wolkTekst').textContent;
+    controle('weg: eerst gezocht en gemeld; de volgende rondes niet opnieuw; wolkje "niet gelukt"', eerste >= 2 && melding && daarna === 0 && wolk === 'niet gelukt', [eerste, melding, daarna, wolk]);
+    od.zet('doen.json', od.bestanden['doen.json'].tekst); const n1 = voorHuis();
+    w.__doen.planSync(0, true); await rust(1500);
+    const naDoen = voorHuis() - n1, n2 = voorHuis();
+    d.getElementById('btnSyncNu').click(); await rust(1500);
+    const naKnop = voorHuis() - n2, n3 = voorHuis();
+    Object.defineProperty(d, 'visibilityState', { configurable: true, get: () => 'visible' }); d.dispatchEvent(new w.Event('visibilitychange')); await rust(1500);
+    const naTerug = voorHuis() - n3;
+    controle('weer geprobeerd na een andere doen.json, na Nu synchroniseren en na terugkomen in de app', naDoen > 0 && naKnop > 0 && naTerug > 0, [naDoen, naKnop, naTerug]);
+    w.close();
+  }
 
 };

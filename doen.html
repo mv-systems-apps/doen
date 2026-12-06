@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-SUKs0AhZWB6Yh/iW42YNEgiIDqq5cLDMp0QpaWAfqhw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-cND/wLK2wf4bHIPipTU870YvN9KPNr7VWw7KRER7CI4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0CA</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0CB</div>
   </section>
 </main>
 
@@ -3568,6 +3568,9 @@ const sync = {
   fout: '', offline: false, aanmelden: false, mislukt: 0, mislukOp: 0, leesFout: new Set(),
   /* Microsoft te druk (429/503 met Retry-After): tot dit moment geen nieuwe ronde, ook niet direct. */
   drukTot: 0,
+  /* Een mapbestand dat weg is (melding staat er): niet elke ronde opnieuw proberen (3 verzoeken), maar pas na "Nu
+     synchroniseren", terugkomen in de app, een andere doen.json of iets te versturen voor die map. b → { reden, centraal }. */
+  blijvend: new Map(),
   /* Klok: de nieuwste dag volgens de server, en of de verdachte klok en het klokverschil al gemeten zijn (rondeBestand). */
   nieuwsteDag: '', gepeild: false, scheefGepeild: false,
   /* Andere mapbestanden: op te halen (halen, zoek), zoekend naar verhuisde items (zwervers), oude formaten omzetten, de mappen volgens doen.json. */
@@ -4113,6 +4116,7 @@ async function bestandMaken(appMap, b) {
 
 async function bestandTerugVanTelefoon(appMap, b) {
   b = b || '';
+  sync.blijvend.delete(b);
   const k = kopieVan(b);
   const fout = (x) => melding(mid(M.weg, b), x, b ? [{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid(M.weg, b)) }] : [{ tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]);
   if (!k || !leesBestand(k.tekst).ok) { fout('De gegevens op dit apparaat zijn niet te lezen.'); return; }
@@ -4277,6 +4281,10 @@ function rondeBestanden() {
   const nieuw = (b) => (b && !(kopieVan(b) && kopieVan(b).fileId) && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b) ? 0 : b ? 2 : 1);
   return uit.map((b, i) => [b, i]).sort((x, y) => nieuw(x[0]) - nieuw(y[0]) || x[1] - y[1]).map((x) => x[0]);
 }
+function blijvendOverslaan(b) {
+  const x = b && sync.blijvend.get(b);
+  return !!x && x.centraal === (centraalKopie ? centraalKopie.eTag : '') && !wachtrij.slice(0, aantalNuTeVersturen(wachtrij)).some((h) => doelVan(h) === b);
+}
 async function syncRonde() {
   if (sync.bezig) { sync.opnieuw = true; return; }
   const auth = await kvGet('auth');
@@ -4306,13 +4314,15 @@ async function syncRonde() {
     const bestanden = rondeBestanden(), gewoon = bestanden.length;
     for (let i = 0; i < bestanden.length; i++) {
       const b = bestanden[i];
+      if (blijvendOverslaan(b)) { fout = fout || sync.blijvend.get(b).reden; continue; }
       const r = await rondeBestand(appMap, b, verstuurd, i >= gewoon);
       /* doen.json net opgehaald: welke mappen hij kent (voor de mapbestanden in dezelfde ronde). */
       if (b === '' && !r.fout && centraalKopie) { const g = leesBestand(centraalKopie.tekst); if (g.ok) sync.centraal = new Set(g.model.mappen.keys()); }
       /* Nog om te zetten: alle mappen erachter (for...of loopt ook over wat er tijdens de lus bij komt). */
       if (b === '' && sync.omzetten && sync.centraal) for (const x of sync.centraal) if (bestanden.indexOf(x) === -1) bestanden.push(x);
       if (r.geenToegang) return;
-      if (r.fout) { fout = fout || r.fout; continue; }
+      if (r.fout) { fout = fout || r.fout; if (r.blijvend && b) sync.blijvend.set(b, { reden: r.fout, centraal: centraalKopie ? centraalKopie.eTag : '' }); continue; }
+      sync.blijvend.delete(b);
       if (r.veranderd) veranderd.add(b);
       if (!r.zelfde) alleZelfde = false;
     }
@@ -4583,7 +4593,7 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     if (opgehaald.weg && alleenOmzetten) return { veranderd: false, zelfde: true };
     if (opgehaald.weg) {
       /* Verdwenen: niet blijven proberen tot er iets verandert (melding staat er). */
-      if (gemaakt || !(await bestandMaken(appMap, b))) return { fout: naam + ' staat niet meer in de OneDrive-map' };
+      if (gemaakt || !(await bestandMaken(appMap, b))) return { fout: naam + ' staat niet meer in de OneDrive-map', blijvend: !gemaakt };
       gemaakt = true;
       continue;
     }
@@ -4776,7 +4786,7 @@ function tekenToestand(auth, appMap) {
   sk.textContent = knop;
   if (sync.bezig) bezigKnop(sk, 'Bezig…');
 }
-$('btnSyncNu').addEventListener('click', (e) => { onleesbaar.clear(); if (sync.aanmelden) aanmelden(e); else planSync(0, true); });
+$('btnSyncNu').addEventListener('click', (e) => { onleesbaar.clear(); sync.blijvend.clear(); if (sync.aanmelden) aanmelden(e); else planSync(0, true); });
 
 function tekenWolk() {
   kvGet('map').then((appMap) => kvGet('auth').then((auth) => {
@@ -9747,8 +9757,8 @@ setInterval(vasteRonde, VERVERS_GEWOON);
 document.addEventListener('visibilitychange', () => {
   /* Naar de achtergrond met iets in de wachtrij: meteen versturen, niet pas bij de volgende keer openen. */
   if (document.hidden) { if (wachtrij.length && navigator.onLine) planSync(0); return; }
-  /* Een ander venster kan aanmelding of map veranderd hebben: opnieuw lezen. */
-  KV_GEHEUGEN.clear();
+  /* Een ander venster kan aanmelding of map veranderd hebben: opnieuw lezen. Een verdwenen bestand: weer proberen. */
+  KV_GEHEUGEN.clear(); sync.blijvend.clear();
   /* Ook na terugkomen: verloopt de aanmelding binnenkort, dan nu melden, niet pas onderweg. */
   aanmeldingOpTijd().catch(() => {});
   standNagaan().then((opnieuw) => {
