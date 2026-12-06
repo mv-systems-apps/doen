@@ -101,12 +101,14 @@ module.exports = async () => {
       && vH.querySelector('.bewerkknoppen').firstElementChild.classList.contains('prul') && vH.querySelector('.opnknop').getAttribute('aria-label') === 'Opnieuw' && vH.querySelector('#lzOpslaan').textContent === 'Opslaan', vH && vH.innerHTML.slice(0, 200));
     vH.querySelector('.bewerkknoppen .opnknop').click(); await stil(30);
     const bellen = () => wH2.__doen.acties.find((a) => a.naam === 'Bellen');
-    controle('historie: Opnieuw na archiveren: nieuwe actie met de notitie, zonder datum; de regel blijft; melding met Ongedaan maken', !!bellen() && bellen().open && bellen().datum === '' && wH2.__doen.huidigModel().items.get(wH2.__doen.acties.find((a) => a.naam === 'Bellen').id).notitie === 'Na tienen'
-      && hs.querySelectorAll('.logrij').length === 2 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer open/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)));
-    [...[...dH2.querySelectorAll('.melding')].find((m) => /staat weer open/.test(m.textContent)).querySelectorAll('button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await stil(30);
+    controle('historie: Opnieuw na archiveren (6 dec): nieuwe actie in Nieuw met de notitie, zonder datum; erheen gesprongen (Lijsten, blok Nieuw); de regel blijft; melding met Ongedaan maken', !!bellen() && bellen().open && bellen().datum === '' && wH2.__doen.huidigModel().items.get(bellen().id).notitie === 'Na tienen' && wH2.__doen.huidigModel().items.get(bellen().id).nieuw === '1'
+      && !dH2.getElementById('scherm-doen').hidden && !!dH2.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + bellen().id + '"]')
+      && wH2.__doen.huidigModel().archief.size === 2 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer in Nieuw/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)), [!!dH2.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + (bellen() || {}).id + '"]'), wH2.__doen.huidigModel().archief.size]);
+    [...[...dH2.querySelectorAll('.melding')].find((m) => /staat weer in Nieuw/.test(m.textContent)).querySelectorAll('button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await stil(30);
     controle('historie: Ongedaan maken: nieuwe actie weer weg', !bellen());
     wH2.eval("logOpnieuw('archief', Array.from(centraalModel.archief.values()).find((x) => x.naam === 'Afval').id)"); await stil(20);
     controle('historie: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen', /Afval staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || ''));
+    dH2.getElementById('tab-archief').click(); await stil(50); await archiefOpen(dH2); // Opnieuw sprong naar Lijsten (6 dec)
     [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await stil(20);
     dH2.querySelector('#keuze .bewerkknoppen .prul').click(); await rust(2600);
     controle('historie: prullenbak: regel weg bij allebei, met Ongedaan maken', !/^archief;Bellen/m.test(R(odH.bestanden['doen.json'].tekst)) && /^archief;Afval/m.test(R(odH.bestanden['doen.json'].tekst)) && hs.querySelectorAll('.logrij').length === 1 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen verwijderd/.test(m.textContent)));

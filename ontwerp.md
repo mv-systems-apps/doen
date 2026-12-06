@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-108, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-109, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -221,6 +221,10 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Per regel naam, periode van toen met herhaling, notitie. Een tik opent het archiefvenster (alleen lezen, met
   **Opnieuw**: een nieuwe actie of notitie met naam, notitie, lijst en link, zonder datum). Archief bijhouden: Uit,
   50, 100, 250, 500. Leeg: "Niets gearchiveerd".
+- **Opnieuw** (6 dec): een actie komt in Nieuw om opnieuw in te regelen, met de naam, notitie, link en lijst van toen
+  en zonder datum, en je springt erheen (Lijsten, blok Nieuw, de regel licht op). De Archief-regel blijft: Archief is
+  het logboek van wat je deed. Een exemplaar in Gedaan gaat terug naar Nieuw in plaats van een nieuw; een open exemplaar:
+  "staat al open". Een notitie komt open terug in zijn lijst.
 
 ### 5.4 Bewerkscherm (item) en leesvenster
 - Kop: links wisselknop (toont wat het item is, een tik zet om) en oog (leesvenster eroverheen, slaat niets op);
