@@ -1325,8 +1325,8 @@ controle('opruimen naar Archief: naam, tijd = gedaan, datum, herhaal (ook van de
       oud01: { naam: 'Schuur', klaar: '2026-07-01T10:00', notitie: 'Sleutel', lijst: 'l0001', datum: '2026-06-30' } } }, gd));
   const d = JSON.parse(K.synchroniseer(b({}), [], NU).tekst), uit = JSON.parse(K.synchroniseer(b({ instellingen: { archief: { bewaren: '0' } } }), [], NU).tekst);
   const g = d.archief || {}, s = g.goud01 || {}, k = g.gkop01 || {};
-  return gelijk([s.naam, s.tijd, s.datum, s.notitie, s.lijst, s.volledig, k.herhaal, k.datum, Object.keys(d.items).join(), Object.keys(uit.archief || {}).length, Object.keys(uit.items).join()].join('|'),
-    'Schuur|2026-07-01T10:00|2026-06-30|Sleutel|l0001|1|week|2026-07-01|her01|0|her01');
+  return gelijk([s.naam, s.tijd, s.datum, s.notitie, s.lijst, String(s.volledig), k.herhaal, k.datum, Object.keys(d.items).join(), Object.keys(uit.archief || {}).length, Object.keys(uit.items).join()].join('|'),
+    'Schuur|2026-07-01T10:00|2026-06-30|Sleutel|l0001|undefined|week|2026-07-01|her01|0|her01');
 });
 const OUD = () => B({ items: { oud01: { naam: 'Oud', klaar: '2026-07-01T10:00' }, nie01: { naam: 'Nieuw', klaar: '2026-11-20T10:00' } } });
 controle('opruimen: niet op de dag van een teruggezette backup (B5)', () => {
@@ -1447,6 +1447,12 @@ controle('wezen (6 dec): backups van verwijderde mappen volgen dezelfde regel; _
   const w = K.wezenWeg(namen, app, '2026-12-06', new Set(['k7f2q', 'k8888'])), v = K.wezenWeg(namen, app, '2027-12-28', new Set(['k7f2q', 'k8888']));
   return gelijk([w.backups.sort().join(), w.voor.sort().join(), v.backups.length + v.voor.length].join('|'),
     'doen_wees1_backup_20251105.json,doen_wees1_backup_20251201.json,doen_wees2_backup_20251101.json|doen_wees2_voor_terugzetten.json,doen_wees3_voor_terugzetten.json|0');
+});
+
+controle('archief: het oude kenmerk volledig vervalt bij het lezen en wordt niet meer geschreven (6 dec); een onbekend veld blijft wel', () => {
+  const r = K.recordUitJson('archief', 'gab01', { naam: 'Schuur', tijd: '2026-07-01T10:00', volledig: '1', nieuwveld: 'x' });
+  const o = K.recordNaarJson('archief', r);
+  return gelijk([String(o.volledig), o.nieuwveld, o.tijd].join('|'), 'undefined|x|2026-07-01T10:00');
 });
 
 /* ---------- meerdere bestanden (stap 6) ---------- */

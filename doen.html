@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Ifbz71g8RFg561yg942eJ+PfzvIjOa20JKhNnpeVxbA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-LbYCBQa6cpsuE3ZqZ2XV7KWhOYnHUB+M3dXdMbE273A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -877,7 +877,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-109</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-10A</div>
   </section>
 </main>
 
@@ -1139,8 +1139,8 @@ const SCHEMA = {
     gew: { type: 'tekst', streng: true, geldig: OOK_LEEG((v) => GEW_PATROON.test(v)) }
   },
   /* Archief: logboek van wat gedaan is (wat, wanneer). Een actie komt hier pas bij archiveren (de knop bij
-     Gedaan, of na de bewaartijd), met zijn datum, herhaling (van de herhalende), notitie en lijst; volledig: "1" bij
-     zo'n regel (tot 51C heette dat veld archief) (een oudere regel heeft die gegevens niet en telt alleen bij Alles). */
+     Gedaan, of na de bewaartijd), met zijn datum, herhaling (van de herhalende), notitie en lijst (een oudere regel heeft
+     die gegevens niet en telt alleen bij Alles). Het oude kenmerk volledig vervalt bij het lezen (VELDEN_WEG, 6 dec). */
   archief: { tijd: { type: 'tijdstip' }, gewijzigd: { type: 'tekst', geldig: ALS_TIJD },
     datum: { type: 'tekst', geldig: OOK_LEEG((v) => !!periodeSoort(v)) },
     herhaal: { type: 'tekst', geldig: OOK_LEEG((v) => HERHAAL_BIJ.dag.indexOf(v) !== -1) },
@@ -1148,7 +1148,6 @@ const SCHEMA = {
     lijst: { type: 'tekst', streng: true, geldig: ALS_ID },
     /* de link gaat mee naar Archief (en met Opnieuw terug); een optioneel veld, geen nieuw formaat. */
     link: { type: 'tekst', geldig: OOK_LEEG((v) => veiligeLink(v) === v) },
-    volledig: { type: 'tekst', geldig: OOK_LEEG((v) => v === '1') },
     /* een gearchiveerde notitie (Opnieuw maakt weer een notitie). Niet "soort": dat is in een handeling al de
        soort van het record (archief). */
     wat: { type: 'tekst', streng: true, geldig: OOK_LEEG((v) => v === 'notitie') } },
@@ -1258,6 +1257,9 @@ const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const isTekst = (v) => typeof v === 'string';
 /* Kopie van een onbekende waarde, zonder prototype-trucs. */
 function kloon(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
+/* Velden die niet meer bestaan (6 dec): bij het lezen weg, niet als onbekend veld bewaard; bij de volgende keer schrijven
+   zijn ze uit het bestand. Een regel zonder dit veld kon de app altijd al lezen: geen nieuw formaat. */
+const VELDEN_WEG = { archief: ['volledig'] };
 function extraVan(obj, bekend) {
   const e = Object.create(null);
   for (const k of Object.keys(obj)) if (bekend.indexOf(k) === -1) e[k] = kloon(obj[k]);
@@ -1291,7 +1293,7 @@ function recordUitJson(soort, id, o) {
   if (!ID_PATROON.test(id)) fout('ongeldige id');
   if (!isObject(o)) fout('geen object');
   if (!isTekst(o.naam) || !schoonTekst(o.naam)) fout('geen naam');
-  const r = { id, naam: o.naam, extra: extraVan(o, VELDEN[soort]) };
+  const r = { id, naam: o.naam, extra: extraVan(o, VELDEN[soort].concat(VELDEN_WEG[soort] || [])) };
   const schema = SCHEMA[soort];
   for (const k of Object.keys(schema)) {
     r[k] = VELDTYPEN[schema[k].type].lees(o[k], k, fout);
@@ -1711,7 +1713,7 @@ function handelVolgorde(model, h, verz) {
 function handelLog(model, h, verz) {
   if (verz.has(h.id)) return { status: 'al' };
   const v = { naam: h.naam, tijd: h.tijd };
-  for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'link', 'volledig', 'wat']) if (typeof h[k] === 'string' && h[k]) v[k] = h[k];
+  for (const k of ['datum', 'herhaal', 'notitie', 'lijst', 'link', 'wat']) if (typeof h[k] === 'string' && h[k]) v[k] = h[k];
   try { verz.set(h.id, recordUitJson(h.soort, h.id, v)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
   return { status: 'ok' };
 }
@@ -1721,7 +1723,7 @@ function handelLog(model, h, verz) {
 function archiefId(id) { return 'g' + id; }
 function archiefVelden(model, r) {
   const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');
-  const v = { naam: r.naam, tijd: r.klaar, volledig: '1' };
+  const v = { naam: r.naam, tijd: r.klaar };
   if (r.soort === 'notitie') v.wat = 'notitie';
   if (r.datum) v.datum = r.datum;
   if (her) v.herhaal = her;

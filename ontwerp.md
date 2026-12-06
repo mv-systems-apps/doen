@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-109, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-10A, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -67,11 +67,12 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 | `map` (centraal) | `naam`, `notitie`, `link`, `kleur` (sleutel uit de vaste reeks), `fav` (volgnummer), `prio` (`laag` = Overig) |
 | `lijst` (in map) | `id`, `naam`, `notitie`, `link`, `fav`, `prio` (`laag`) |
 | `item` | `naam`; `soort` (`notitie`, zonder = actie); `lijst`; `notitie`; `link` (alleen https); `datum`, `herhaal`, `maanddag`; `klaar` (gedaan, tijdstip); `vast` (`1`); `prio` (`hoog`/`laag`); `nieuw` (`1`); `van` (gedane kopie: id van de herhalende); `archief` (id van zijn regel in Archief); `op`/`opu` (aangemaakt, lokaal/wereldtijd); `ontv` (aangekomen door verplaatsen, wereldtijd); `gew` (per veld de wereldtijd van de laatste wijziging, `naam=… notitie=…`, §4.2) |
-| `archief` | `naam`, `tijd`, `gewijzigd`, `datum`, `herhaal`, `notitie`, `lijst`, `link`, `volledig` (`1`: met deze gegevens), `wat` (`notitie`) |
+| `archief` | `naam`, `tijd`, `gewijzigd`, `datum`, `herhaal`, `notitie`, `lijst`, `link`, `wat` (`notitie`) |
 | `instellingen` (centraal) | `archief.bewaren` (aantal regels, 0 = uit), `gedaan.bewaren` (bewaartijd, standaard 3 maanden), `opruimen.tot` (na terugzetten) |
 
 **Oudere gegevens** (blijft, want het kan nog in bestanden of in een ander venster staan):
-- Archief-regels zonder `volledig` (van vóór formaat 51C): zonder lijst, notitie en herhaling; tellen alleen bij Alles.
+- Archief-regels van vóór formaat 51C: zonder lijst, notitie en herhaling; tellen alleen bij Alles. Het oude veld
+  `volledig` vervalt bij het lezen (6 dec) en verdwijnt bij de volgende keer schrijven.
 - Gedane kopieën zonder `maanddag`: bij terugzetten blijft de maanddag van de herhalende ongemoeid.
 - Een eerder ingestelde waarde voor Archief bijhouden die niet meer in de keuzelijst staat: staat erbij zolang hij geldt.
 - Handelingen zonder wereldtijd (`tu`, uit een venster met een oudere versie): bij een botsing wint die wijziging, met melding.
