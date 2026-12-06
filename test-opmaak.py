@@ -382,6 +382,13 @@ async def main():
           const b = svg('iv004'), e = svg('iv005'), rij = document.querySelector('#doenLijst .actierij[data-id="iv005"]').getBoundingClientRect();
           const uit = [b.length, Math.round(b[0].width), Math.round(b[1].top - b[0].bottom), Math.round(b[0].left) === Math.round(b[1].left), Math.abs((e[0].top + e[0].bottom) / 2 - (rij.top + rij.bottom) / 2) <= 1].join(); document.getElementById('doenTekst').value = ''; gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return uit; }''')
         check('punaise en prioriteit: 20 px onder elkaar met 2 px ertussen; één alleen in het midden', r == '2,20,2,true,true', r)
+        # Knop links in de zoekbalk (6 dec): na ! of ↓ dezelfde lichtgrijze achtergrond als het vergrootglas, alleen het icoon anders.
+        r = await pg.evaluate('''async () => { const k = document.getElementById('doenLinks'), bg = () => getComputedStyle(k).backgroundColor; window.__doen.toonScherm('doen');
+          prioZetten(''); k.bijwerken(); await new Promise((x) => setTimeout(x, 30)); const rust = bg();
+          prioZetten('hoog'); k.bijwerken(); await new Promise((x) => setTimeout(x, 30)); const hoog = bg();
+          prioZetten('laag'); k.bijwerken(); await new Promise((x) => setTimeout(x, 30)); const laag = bg();
+          prioZetten(''); k.bijwerken(); return [rust === hoog, rust === laag, rust].join(); }''')
+        check('zoekbalk: na ! of ↓ dezelfde achtergrond als het vergrootglas', r.startswith('true,true,'), r)
         # Naam op één regel in de lijst, helemaal in het leesvenster (1 dec, avond).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = window.__doen.modellen.get('cv001'); const lang = 'Een hele lange naam van een actie die nooit op één regel van een telefoon past';
           window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv006', velden: { naam: lang, lijst: 'lv001' } });

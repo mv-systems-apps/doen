@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ENVDuuvQvLK2TvtutgNujqHVgdIH277Oa4LscFYsrqE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-UUMlRycpxzwNMsYV2pnrSYdRCmzAZCrM9bcBpeomrFo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -26,7 +26,7 @@
     /* signalen */
     --herhaal:#5B6C8F; --herhaal-vlak:#E6EAF2; --waarschuw:#A84A0A; --geel:#E0A458; --geel-rand:#B7791F;
     --geel-tekst:#2A1A02; --nieuw-vlak:#DDF1F2; --nieuw:#0A6570; --sync-ok:#0A7581; --prio-hoog:#C62828;
-    --prio-laag:#1F63B8; --prio-hoog-vlak:#FDE7E7; --prio-laag-vlak:#E3EDFA;
+    --prio-laag:#1F63B8;
     /* filters */
     --filter-nu:#C2410C; --filter-later:#0E6E8C; --filter-herhaal:#2F7D32;
     /* mapkleuren (leisteen = accent) */
@@ -44,8 +44,8 @@
     --accent2:#B5CDE6; --accent-vlak:#3B6185; --accent2-vlak:#4A7198; --grijs-licht:#8C97A5; --grijs-icoon:#7D8897;
     --grijs-uit:#5E6876; --knop-uit:#3A4452; --blauwgrijs:#6F8499; --druk:#2A3440; --vlak:#26303C;
     --kop-grijs:#20272F; --markeer:#34465A; --herhaal:#A5B4D3; --herhaal-vlak:#2A3142; --herhaal-aan:#4B5B80; --waarschuw:#F0A35E;
-    --nieuw-vlak:#163A3E; --nieuw:#6FD0DA; --prio-hoog:#F07A7A; --prio-laag:#79A8EE; --prio-hoog-vlak:#3A2224;
-    --prio-laag-vlak:#1E2C44; --filter-nu:#F08A4B; --filter-later:#4FB3CF; --filter-herhaal:#6CC070; --rood:#F04438;
+    --nieuw-vlak:#163A3E; --nieuw:#6FD0DA; --prio-hoog:#F07A7A; --prio-laag:#79A8EE;
+    --filter-nu:#F08A4B; --filter-later:#4FB3CF; --filter-herhaal:#6CC070; --rood:#F04438;
     --oranje-bg:#3A2A14; --oranje:#F3C27A;
     --accent-rgb:155,187,221; --schaduw-rgb:0,0,0; --schaduw-donker-rgb:0,0,0; --schaduw-paars-rgb:0,0,0;
     --op-accent:var(--achter); --venster:var(--oppervlak); --venster-dim:.6; --venster-rand:rgba(var(--wit-rgb),.14);}
@@ -190,8 +190,6 @@
   #tagLijst .atoptie .nm.grijs{color:var(--grijs)}
   #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
   /* Het prioriteitsfilter aan: ! of ↓ op de plek van het vergrootglas, op een lichte tint van zijn kleur. */
-  .linksknop.prio-hoog{background:var(--prio-hoog-vlak)}
-  .linksknop.prio-laag{background:var(--prio-laag-vlak)}
   .plusnaam{display:inline-flex;align-items:center;gap:8px}
   #tagLijst .tagoptie .sub{display:block;font-size:17px;line-height:1.3;color:var(--grijs)}
   #tagLijst .tagoptie:has(.sub){padding-top:6px;padding-bottom:6px}
@@ -839,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0D5</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0D6</div>
   </section>
 </main>
 
@@ -7400,8 +7398,9 @@ function sorteerMenu(toetsen) {
   const m = $('sorteerMenu'), k = $('sorteren');
   if (!m.hidden) { sorteerMenuDicht(); return; }
   const opLijsten = !$('scherm-doen').hidden && !deel.el;
-  const rijen = (indelingKiesbaar() ? [['lijst', LIJST_IC, 'Per lijst', !platLijst], ['plat', PLAT_IC, 'Eén lijst', platLijst]] : [])
-    .concat([['datum', SORT_DATUM, 'Op datum', sorteerDatum, '', true], ['az', SORT_AZ, 'A–Z', !sorteerDatum]])
+  /* Eerst sorteren (Op datum, A–Z), dan de indeling (Per lijst, Eén lijst), dan Acties en Notities (6 dec). */
+  const rijen = [['datum', SORT_DATUM, 'Op datum', sorteerDatum], ['az', SORT_AZ, 'A–Z', !sorteerDatum]]
+    .concat(indelingKiesbaar() ? [['lijst', LIJST_IC, 'Per lijst', !platLijst, '', true], ['plat', PLAT_IC, 'Eén lijst', platLijst]] : [])
     .concat(opLijsten ? [['acties', ACTIE_IC, 'Acties', toonActies, 'vak', true], ['notities', NOT_IC, 'Notities', toonNotities, 'vak']] : []);
   rijen.forEach(([wat, ic, naam, aan, vak, groep], i) => {
     const b = document.createElement('button');

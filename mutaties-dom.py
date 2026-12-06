@@ -615,6 +615,8 @@ M = [
     ('mapleesvenster: ster doet niets', "ster.addEventListener('click', () => { if (soort === 'map') favorietWisselen(id); else lijstFavorietWisselen(b, id); sterZet(); });", ""),
     ('mapleesvenster: potlood opent niets', "k.querySelector('.lsbewerk').addEventListener('click', () => { sluitKeuze(); if (soort === 'map') mapBewerken(id); else lijstBewerken(id, b); });", ""),
     ('mapleesvenster: gedaan telt mee', "if (!isGedaan(x) && (soort === 'map' || x.lijst === id))", "if ((soort === 'map' || x.lijst === id))"),
+    ('sorteermenu: A–Z eerst', "const rijen = [['datum', SORT_DATUM, 'Op datum', sorteerDatum], ['az', SORT_AZ, 'A–Z', !sorteerDatum]]", "const rijen = [['az', SORT_AZ, 'A–Z', !sorteerDatum], ['datum', SORT_DATUM, 'Op datum', sorteerDatum]]"),
+    ('sorteermenu: geen lijn voor de indeling', "['lijst', LIJST_IC, 'Per lijst', !platLijst, '', true]", "['lijst', LIJST_IC, 'Per lijst', !platLijst, '', false]"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
