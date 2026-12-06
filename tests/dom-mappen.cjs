@@ -895,6 +895,28 @@ module.exports = async () => {
     controle('Lijsten: linkteken in de lijstkop', !!d.querySelector('[data-blok="lijst:l1111"] .lijstnaam .heeftlink'));
     w.close();
   }
+  /* 5zCL. Rechtermuisknop op een map of lijst (6 dec): het menu met alleen Lezen, zoals naar links vegen op de telefoon;
+     ook zonder link. */
+  if (deel('5zCL rechtermuisknop op een map of lijst: Lezen (6 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Werk'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Werk');
+    const werk = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l3333', velden: { naam: 'Kantoor' } }], werk)); await rust(2500);
+    const lees = () => { const k = d.getElementById('keuze'); return k && k.querySelector('.leesnaam') ? k.querySelector('.leesnaam').textContent : ''; };
+    const rechts = (r) => r.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 }));
+    const menu = () => [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join();
+    w.__doen.toonScherm('mappen'); await stil(40);
+    rechts(d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]')); await stil(20);
+    const m1 = menu(); const b1 = d.querySelector('.rijmenu button'); if (b1) b1.click(); await stil(40);
+    controle('Mappen: rechtermuisknop op een map zonder link: menu met alleen Lezen; dat opent het leesvenster', m1 === 'Lezen' && lees() === 'Werk', [m1, lees()]);
+    w.__doen.sluitKeuze(); await stil(30);
+    w.__doen.mapOpenen(werk); await stil(50);
+    rechts(d.querySelector('#mapScherm .maprij[data-id="l3333"]')); await stil(20);
+    const m2 = menu(); const b2 = d.querySelector('.rijmenu button'); if (b2) b2.click(); await stil(40);
+    controle('mapscherm: rechtermuisknop op een lijst: Lezen opent het leesvenster van de lijst', m2 === 'Lezen' && lees() === 'Kantoor', [m2, lees()]);
+    w.close();
+  }
   /* 5zCF. Leesvenster van een map en een lijst (6 dec): een tik op het linkteken of naar links vegen opent het (nooit
      meteen de link); lang indrukken niet. Ster en potloodje werken; de aantallen tellen alleen open items. */
   if (deel('5zCF leesvenster van een map en een lijst (6 dec)')) {
