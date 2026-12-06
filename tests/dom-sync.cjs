@@ -975,5 +975,24 @@ module.exports = async () => {
     controle('eerst doen.json geschreven, dan de dagbackup; de backup is de stand van ervoor', schrijf !== -1 && backup > schrijf && !!b && od.bestanden[b].tekst === voor && /Brood/.test(R(od.bestanden['doen.json'].tekst)), [schrijf, backup, b].join());
     w.close();
   }
+  /* 5zCH. Mislukte dagbackup (6 dec, zoals Thuis): een uur niet opnieuw (geen extra upload per schrijfronde), daarna
+     met de tekst van de eerste poging van die dag. */
+  if (deel('5zCH mislukte dagbackup: een uur niet opnieuw (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500);
+    await w.__doen.kvSet('backupDag', {});
+    const eerst = od.bestanden['doen.json'].tekst;
+    od.backupFout = 1;
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kbw01', velden: { naam: 'Brood' } }]); await rust(2600);
+    const p1 = od.backupPogingen || 0, v0 = od.verzoeken.length;
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kbw02', velden: { naam: 'Kaas' } }]); await rust(2600);
+    const tweede = od.verzoeken.slice(v0).filter((x) => /^PUT .*approot:\/backups\//.test(x)).length;
+    controle('mislukt: in het logboek; de volgende schrijfronde binnen het uur probeert het niet opnieuw', p1 === 1 && tweede === 0 && /Kaas/.test(R(od.bestanden['doen.json'].tekst)), [p1, tweede]);
+    w.eval("backupWacht.get('').mislukt -= 3600 * 1000 + 1");
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kbw03', velden: { naam: 'Melk' } }]); await rust(2600);
+    const b = Object.keys(od.bestanden).find((n) => /^backups\/doen_backup_\d{8}\.json$/.test(n));
+    controle('na een uur opnieuw, met de tekst van de eerste poging (de stand van vóór het eerste schrijven)', !!b && od.bestanden[b].tekst === eerst, b + ' ' + (b && od.bestanden[b].tekst === eerst));
+    w.close();
+  }
 
 };

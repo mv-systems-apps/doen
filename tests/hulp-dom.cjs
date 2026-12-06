@@ -133,6 +133,8 @@ function onedrive(begintekst) {
       if (methode === 'GET') return od.bestanden[naam] ? antwoord(200, metSelectie(item(naam), g)) : antwoord(404, {});
       if (methode === 'DELETE') { if (!od.bestanden[naam]) return antwoord(404, {}); delete od.bestanden[naam]; od.gewist = (od.gewist || []).concat(naam); return antwoord(204, {}); }
       if (methode === 'PUT') {
+        /* od.backupFout: zoveel keer mislukt een backup (serverfout, bv. OneDrive vol). */
+        if (od.backupFout > 0 && /^backups\//.test(naam)) { od.backupFout--; od.backupPogingen = (od.backupPogingen || 0) + 1; return antwoord(507, {}); }
         /* In een submap die er niet is (of od.putGeenMap: zoveel keer alsof): 404. */
         if (naam.indexOf('/') !== -1 && (!od.mappen.has(naam.slice(0, naam.lastIndexOf('/'))) || od.putGeenMap > 0)) { if (od.putGeenMap > 0) od.putGeenMap--; return antwoord(404, {}); }
         if (od.bestanden[naam] && /conflictBehavior=fail/.test(g)) return antwoord(409, {});

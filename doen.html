@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-OrsJARYFgjxYZPezZdLEiorTkZ5IDVukqVQtKC5YVdM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-3wlVfAHAK8xAZw8jm/33SqBfqgz+gI26ufI5TXc+0Qk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -837,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0D8</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0D9</div>
   </section>
 </main>
 
@@ -4069,19 +4069,28 @@ async function backupDagZetten(b, kort) {
   o[b] = kort;
   await bewaar('backupDag', o);
 }
+/* Mislukt een dagbackup (bv. OneDrive vol), dan per bestand een uur niet opnieuw (anders kost elke schrijfronde een
+   extra upload van het hele bestand), en daarna met de tekst van de eerste poging van die dag: de echte stand van vóór
+   het eerste schrijven (zoals Thuis). Alleen in het geheugen: b → { mislukt, dag, tekst }. */
+const BACKUP_WACHT = 3600 * 1000;
+const backupWacht = new Map();
 async function dagbackup(appMap, tekst, b) {
   b = b || '';
   /* Nooit een lege backup: die zou de echte van vandaag blokkeren. */
   if (!tekst || !String(tekst).trim()) return;
+  const w = backupWacht.get(b);
+  if (w && Date.now() - w.mislukt < BACKUP_WACHT) return;
   const vandaag = datumTekst(new Date());
   const kort = vandaag.replace(/-/g, '');
   if ((await backupDagVan(b)) === kort) return;
+  const inhoud = w && w.dag === vandaag ? w.tekst : tekst;
   const pad = BACKUP_MAP + '/' + backupNaam(kort, b);
-  let res = await OPSLAG.maken(appMap, pad, tekst);
+  let res = await OPSLAG.maken(appMap, pad, inhoud);
   /* De submap is er (nog) niet: één keer maken (409 = een ander apparaat was eerder) en opnieuw. */
-  if (res.fout === 404 && await OPSLAG.mapMaken(appMap, BACKUP_MAP)) res = await OPSLAG.maken(appMap, pad, tekst);
-  /* bestond: een ander apparaat maakte de backup van vandaag al. Anders mislukt: in het logboek. */
-  if (res.fout) { logboek(['Dagbackup van ' + bestandsnaam(b) + ' niet gelukt (code ' + res.fout + ').']); return; }
+  if (res.fout === 404 && await OPSLAG.mapMaken(appMap, BACKUP_MAP)) res = await OPSLAG.maken(appMap, pad, inhoud);
+  /* bestond: een ander apparaat maakte de backup van vandaag al. Anders mislukt: in het logboek, en een uur wachten. */
+  if (res.fout) { backupWacht.set(b, { mislukt: Date.now(), dag: vandaag, tekst: inhoud }); logboek(['Dagbackup van ' + bestandsnaam(b) + ' niet gelukt (code ' + res.fout + ').']); return; }
+  backupWacht.delete(b);
   await backupDagZetten(b, kort);
   try {
     /* Alleen de submap; backupsWeg geeft alleen exacte backupnamen van dit bestand. */

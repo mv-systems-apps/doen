@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0D8, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0D9, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -274,7 +274,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Aanmelden: eigen PKCE-flow, eigen app-registratie, scope `Files.ReadWrite.AppFolder offline_access` (alleen de
   app-map). Het token staat in IndexedDB op het domein dat de apps delen; de kleine scope beperkt de schade.
 - Dagbackup per bestand dat die dag voor het eerst wordt geschreven (ná het schrijven, met de tekst van ervoor; zoals Thuis); 14 dagen plus de eerste van elke maand
-  (12 maanden); niet bij een verdachte klok. In de submap `backups` (zoals Thuis): de app maakt hem bij een 404 (POST;
+  (12 maanden); niet bij een verdachte klok. Mislukt hij, dan per bestand een uur niet opnieuw, daarna met de tekst van
+  de eerste poging van die dag. In de submap `backups` (zoals Thuis): de app maakt hem bij een 404 (POST;
   409 = bestond al). Opruimen, het aantal en Backups kijken alleen daar en alleen naar het backuppatroon; een lange
   lijst komt in pagina's (`@odata.nextLink`: alleen naar `https://graph.microsoft.com/`, hooguit 20 pagina's;
   mislukt een vervolgpagina of is hij te lang, dan mislukt de hele lijst). Oudere backups in de app-map (van vóór 6 dec) ziet en ruimt de app niet;
