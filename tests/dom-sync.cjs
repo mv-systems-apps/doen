@@ -282,14 +282,14 @@ module.exports = async () => {
     w.close();
   }
 
-  if (deel('5z31 netwerk: geen naam, zonder $select, aantal backups onthouden')) {
+  if (deel('5z31 netwerk: geen naam, $select met downloadlink, aantal backups onthouden')) {
     const odN = onedrive('');
     const wN2 = await start(odN);
     await rust(1500);
     controle('geen naam meer opgevraagd (geen User.Read)', !odN.meGevraagd && !odN.verzoeken.some((v) => /\/me(\?|$)/.test(v)), odN.verzoeken.join(' | '));
     const voor = odN.verzoeken.length;
     wN2.document.getElementById('tab-instellingen').click(); await stil(50);
-    controle('ronde: het bestand in de app-map, zonder $select (anders geen downloadlink)', odN.verzoeken.some((v) => /^GET https:\/\/graph\.microsoft\.com\/v1\.0\/me\/drive\/(special\/approot:\/doen\.json|items\/[^/?]+)$/.test(v)) && !odN.verzoeken.some((v) => /^GET .*(doen\.json|items\/[^/?]+)\?\$select/.test(v)), odN.verzoeken.join(' | '));
+    controle('ronde: het bestand in de app-map, met $select en de downloadlink expliciet erbij (6 dec)', odN.verzoeken.some((v) => /^GET https:\/\/graph\.microsoft\.com\/v1\.0\/me\/drive\/(special\/approot:\/doen\.json|items\/[^/?]+)\?\$select=id,eTag,size,lastModifiedDateTime,@microsoft\.graph\.downloadUrl$/.test(v)) && !odN.verzoeken.some((v) => /^GET .*\/me\/drive\/(special\/approot:\/doen\.json|items\/[^/?]+)$/.test(v)), odN.verzoeken.join(' | '));
     /* Korter bewaren ruimt meteen op de telefoon op, nog vóór de sync. */
     await wN2.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'houd1', naam: 'Oud', tijd: datumTekstT(-60) + 'T10:00' }, { actie: 'nieuw', soort: 'item', id: 'aoud1', velden: { naam: 'Oud', klaar: datumTekstT(-60) + 'T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'anie1', velden: { naam: 'Nieuw', klaar: datumTekstT(-2) + 'T10:00' } }]);
     await wN2.eval("bewarenZetten('gedaan', '3m', '1m')");
@@ -1016,6 +1016,27 @@ module.exports = async () => {
     const f2 = String(w.__doen.sync.fout);
     controle('507: "OneDrive is vol (507)"; een onbekende code blijft "code 418"', /OneDrive is vol \(507\)/.test(f1) && !/code 507/.test(f1) && /code 418/.test(f2), [f1, f2]);
     code = 0; w.close();
+  }
+  /* 5zCJ. Kleinere antwoorden (6 dec, zoals Thuis): de kenmerken met $select, de downloadlink expliciet erbij; komt de
+     link toch niet mee, dan één keer zonder $select en de rest van de sessie zonder. */
+  if (deel('5zCJ kenmerken met $select, terugval zonder (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500);
+    let v0 = od.verzoeken.length;
+    od.zet('doen.json', J('actie;Los\nactie;Extern\n')); w.__doen.planSync(0, true); await rust(2500);
+    let nieuw = od.verzoeken.slice(v0).filter((x) => /^GET .*doen\.json/.test(x) && !/download\.test/.test(x));
+    const namen = () => Array.from(w.__doen.model.items.values()).map((x) => x.naam).join();
+    controle('kenmerken met $select (met de downloadlink); één verzoek, daarna de inhoud', nieuw.length === 1 && /\$select=[^ ]*downloadUrl/.test(decodeURIComponent(nieuw[0])) && /Extern/.test(namen()), [nieuw, namen()]);
+    od.selectZonderLink = true;
+    v0 = od.verzoeken.length;
+    od.zet('doen.json', J('actie;Los\nactie;Extern\nactie;Tweede\n')); w.__doen.planSync(0, true); await rust(2500);
+    nieuw = od.verzoeken.slice(v0).filter((x) => /^GET .*doen\.json/.test(x) && !/download\.test/.test(x));
+    controle('geen link met $select: één keer zonder, en de inhoud komt toch binnen', nieuw.length === 2 && /\$select/.test(nieuw[0]) && !/\$select/.test(nieuw[1]) && /Tweede/.test(namen()), [nieuw, namen()]);
+    v0 = od.verzoeken.length;
+    od.zet('doen.json', J('actie;Los\nactie;Derde\n')); w.__doen.planSync(0, true); await rust(2500);
+    nieuw = od.verzoeken.slice(v0).filter((x) => /^GET .*doen\.json/.test(x) && !/download\.test/.test(x));
+    controle('daarna de rest van de sessie zonder $select: weer één verzoek', nieuw.length === 1 && !/\$select/.test(nieuw[0]) && /Derde/.test(namen()), [nieuw, namen()]);
+    w.close();
   }
 
 };

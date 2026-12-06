@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0DB, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0DC, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -119,8 +119,9 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 ### 4.3 Meerdere bestanden
 - Elke handeling heeft een doel `b`: `""` = `doen.json`, anders de map-id.
 - **Een ronde** behandelt `doen.json`, de gekozen map en elk bestand waarvoor nog handelingen wachten (die eerst);
-  tijdens zoeken met `/` (alleen zolang Lijsten in beeld is) en bij de lokale backup ook de andere. Per bestand het item opvragen zonder `$select`; de
-  inhoud alleen bij een andere eTag, via de downloadlink.
+  tijdens zoeken met `/` (alleen zolang Lijsten in beeld is) en bij de lokale backup ook de andere. Per bestand het item opvragen met `$select` (id, eTag, size,
+  lastModifiedDateTime en expliciet de downloadlink); komt de link toch niet mee, dan één keer zonder `$select` en de rest van de
+  sessie zonder. De inhoud alleen bij een andere eTag, via de downloadlink.
 - Mislukt één bestand, dan gaan de andere door.
 
 ### 4.4 Wisselen van map

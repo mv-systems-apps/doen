@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-0zjZrjcBp3MxyooUJJM4FBHmACZ5ZRFhgW63mms5dtA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-SnIHRclcFrz3yT3xGKwaueyNwQfVH0yoJSLr7GWhD3Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -837,7 +837,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0DB</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0DC</div>
   </section>
 </main>
 
@@ -3956,9 +3956,11 @@ const ONEDRIVE = {
     nieuw: (appMap, naam) => '/me/drive/special/approot:/' + naam + ':/content?@microsoft.graph.conflictBehavior=fail'
   },
   item: (j) => ({ id: j.id, eTag: j.eTag, gewijzigd: j.lastModifiedDateTime || '' }),
-  /* Bewust zonder $select (ontwerp §4.3): bij de app-map komt de downloadlink met $select niet mee. Iets meer
-     gegevens per ronde (zo'n 1 kB), maar één verzoek minder als het bestand veranderde. */
-  velden: '',
+  /* Alleen de kenmerken die nodig zijn, met de downloadlink expliciet erbij (zoals Thuis): zo'n 70% kleiner per ronde.
+     Komt de link toch niet mee, dan één keer zonder $select en de rest van de sessie zonder (selectUit). */
+  velden: '?$select=id,eTag,size,lastModifiedDateTime,@microsoft.graph.downloadUrl',
+  selectUit: false,
+  veld() { return this.selectUit ? '' : this.velden; },
   /* De naam van de app-map (zoals Microsoft hem maakte). */
   async appMapNaam() {
     const res = await graph(this.pad.appMap() + '?$select=name');
@@ -3968,11 +3970,11 @@ const ONEDRIVE = {
   /* Het bestand: { item, tekst | bytes, opnieuw } of { weg } of { geenToegang }.
      Eerst alleen de kenmerken; de inhoud pas als de eTag anders is dan die van de kopie. */
   async ophalen(appMap, kopie, naam, onl) {
-    let res = await graph((kopie && kopie.fileId ? this.pad.item(appMap, kopie.fileId) : this.pad.opNaam(appMap, naam)) + this.velden);
+    let res = await graph((kopie && kopie.fileId ? this.pad.item(appMap, kopie.fileId) : this.pad.opNaam(appMap, naam)) + this.veld());
     /* Niet gevonden op de id: misschien opnieuw aangemaakt (teruggezet vanaf de andere
        telefoon, opnieuw geüpload) en dus een nieuwe id. Eerst op naam zoeken. */
     let opnieuw = false;
-    if (res.status === 404 && kopie && kopie.fileId) { res = await graph(this.pad.opNaam(appMap, naam) + this.velden); opnieuw = res.ok; }
+    if (res.status === 404 && kopie && kopie.fileId) { res = await graph(this.pad.opNaam(appMap, naam) + this.veld()); opnieuw = res.ok; }
     if (res.status === 404 || res.status === 403) {
       /* Niet gevonden of geen toegang: is de app-map zelf nog bereikbaar? Zo niet, dan klopt de toegang niet (bv. de
          toestemming ingetrokken); dat is iets anders dan een verdwenen bestand. */
@@ -3981,12 +3983,21 @@ const ONEDRIVE = {
       if (res.status === 404) return { weg: true };
     }
     if (!res.ok) throw new Error('lezen: ' + codeTekst(res.status));
-    const j = await res.json();
-    const item = this.item(j);
+    let j = await res.json();
+    let item = this.item(j);
     if (!item.eTag) throw new Error('lezen: geen eTag');
     if (kopie && kopie.eTag === item.eTag) return { item, tekst: kopie.tekst, bytes: null };
     /* Hetzelfde onleesbare (of nieuwere) bestand als de vorige ronde: niet opnieuw downloaden. "Nu synchroniseren" haalt het wel opnieuw. */
     if (onl && onl.eTag === item.eTag && onl.inhoud) return typeof onl.inhoud === 'string' ? { item, tekst: onl.inhoud, bytes: null } : { item, bytes: onl.inhoud, opnieuw };
+    /* De inhoud is nodig maar de link kwam niet mee met $select: één keer zonder, en voortaan zonder. */
+    if (!j['@microsoft.graph.downloadUrl'] && !this.selectUit) {
+      this.selectUit = true;
+      const r2 = await graph(this.pad.item(appMap, item.id));
+      if (!r2.ok) throw new Error('lezen: ' + codeTekst(r2.status));
+      j = await r2.json(); item = this.item(j);
+      if (!item.eTag) throw new Error('lezen: geen eTag');
+    }
+    if (!j['@microsoft.graph.downloadUrl']) throw new Error('lezen: geen downloadlink');
     const inhoud = await metGrens(j['@microsoft.graph.downloadUrl'], { cache: 'no-store' }, +j.size || 0);
     if (!inhoud.ok) throw new Error('downloaden: ' + codeTekst(inhoud.status));
     return { item, bytes: new Uint8Array(await inhoud.arrayBuffer()), opnieuw };
