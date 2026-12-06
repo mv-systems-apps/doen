@@ -1506,6 +1506,8 @@ controle('regel: kleuren op één plek (review techniek punt 6): het palet in :r
   for (const [n, v] of Object.entries(palet)) if (/-rgb$/.test(n) && palet[n.slice(0, -4)]) { const h = palet[n.slice(0, -4)]; if ([1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join() !== v.replace(/\s/g, '')) fout.push('kanaal ' + n); }
   /* 6. elke var(--…) bestaat (in :root of door het script gezet), en elke kleurnaam in een icoontekening bestaat in KLEUR */
   const gezet = new Set([...scripts.matchAll(/setProperty\('--([\w-]+)'|'--([\w-]+):/g)].map((m) => m[1] || m[2]));
+  /* Een maat die alleen binnen één regel geldt (zoals --nmgap): daar gezet, geen kleur. */
+  for (const m of cssRest.matchAll(/[{;]\s*--([\w-]+):\s*([^;}]+)/g)) if (!/#|rgb/.test(m[2])) gezet.add(m[1]);
   [...new Set([...html.matchAll(/var\(--([\w-]+)/g)].map((m) => m[1]))].filter((n) => !(n in palet) && !gezet.has(n)).forEach((n) => fout.push('onbekend --' + n));
   const tabel = (/const ICOON = \{([\s\S]*?)\n\};/.exec(scripts) || ['', ''])[1];
   [...tabel.matchAll(/\{(\w+)\}/g)].filter((m) => !(m[1] in kleur)).forEach((m) => fout.push('icoon {' + m[1] + '}'));
