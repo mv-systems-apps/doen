@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-10A, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-10B, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -340,6 +340,9 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Een bestand dat er was en nu weg is, wordt nooit stil opnieuw gemaakt. Opslaan op het apparaat mislukt: melding die
   blijft staan. Onverwachte fouten: een regel in het logboek. Foutcodes van OneDrive in gewone woorden met het nummer
   erachter (507 vol, 429/503 even wachten, 423 in gebruik, 5xx niet bereikbaar, 401/403 geen toegang); onbekend: "code n".
+- Terugzetten in stappen (review 12): `terugLezen` (backup klaarmaken, geen netwerk), `terugControle` (nieuwer
+  formaat, wachtende wijzigingen, klok), `terugMappenHouden`, `terugBewaren` (dagbackup, stand van ervoor),
+  `terugSchrijven` (If-Match); een verwijderde map: `terugMapOpnieuw`. `terugzetten` houdt alleen sync.bezig en de melding.
 
 ## 7. Performance
 

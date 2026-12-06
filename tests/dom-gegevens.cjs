@@ -514,4 +514,42 @@ module.exports = async () => {
     controle('nieuw apparaat, offline: ook de map die het nog niet kende (Huis met 1 item)', inHuis(w4) === 1, inHuis(w4));
     w4.close();
   }
+  /* 5zD1. Terugzetten, elke stap (review technische schuld punt 12, 6 dec): de backup hoort bij dit bestand; geen oudere
+     backup over een nieuwer formaat; eerst wachtende wijzigingen versturen; gelukt: de backup erin, de dagbackup en de
+     stand van ervoor bewaard, vandaag niet opruimen, onthouden voor een tweede poging; zonder bewaren en met een botsing:
+     niets teruggezet. */
+  if (deel('5zD1 terugzetten stap voor stap (review 12)')) {
+    const vandaag = datumTekstT(0).replace(/-/g, '');
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(2000);
+    const B = J('actie;Melk\nactie;Kaas\n'), B2 = J('actie;Melk\nactie;Brood\n');
+    const terug = async (tekst, bewaren, b) => w.eval('terugzetten(' + JSON.stringify(tekst) + ', ' + bewaren + (b ? ', ' + JSON.stringify(b) : '') + ')');
+    const melding = () => (w.document.getElementById('m-terug') || {}).textContent || '';
+    const voor = () => (od.bestanden['doen_voor_terugzetten.json'] || {}).tekst;
+    let ok = await terug(B, true, 'zzzzz');
+    controle('een backup van doen.json op de plek van een map: geweigerd', ok === false && /hoort bij een ander bestand/.test(melding()) && !voor(), melding());
+    const echt = od.bestanden['doen.json'].tekst;
+    od.zet('doen.json', '{"versie": "FFFFFFFF-FFFF"}');
+    ok = await terug(B, true);
+    controle('het huidige bestand is van een nieuwere versie: geweigerd, niets bewaard of geschreven', ok === false && /nieuwere versie van de app/.test(melding()) && !voor() && od.bestanden['doen.json'].tekst === '{"versie": "FFFFFFFF-FFFF"}', melding());
+    od.zet('doen.json', echt); await rust(1500);
+    ok = await w.eval("(() => { wachtrij.push(metKenmerk([{ actie: 'nieuw', soort: 'item', id: 'wq001', velden: { naam: 'Ei' } }])[0]); return terugzetten(" + JSON.stringify(B) + ", true); })()");
+    controle('wachtende wijzigingen: eerst versturen, niets teruggezet', ok === false && /nog wijzigingen klaar/.test(melding()) && !voor(), melding());
+    await rust(2500);
+    const voorTekst = od.bestanden['doen.json'].tekst;
+    /* De dagbackup van vandaag is er al (de ronde van Ei): weg, zodat terugzetten hem zelf maakt. */
+    delete od.bestanden['backups/doen_backup_' + vandaag + '.json']; await w.__doen.kvSet('backupDag', {});
+    ok = await terug(B, true); await stil(50);
+    const t1 = R(od.bestanden['doen.json'].tekst), inst = JSON.parse(od.bestanden['doen.json'].tekst).instellingen || {};
+    controle('gelukt: de backup erin, de stand van ervoor bewaard, de dagbackup van vandaag, vandaag niet opruimen, onthouden',
+      ok === true && /^actie;Kaas$/m.test(t1) && voor() === voorTekst && !!od.bestanden['backups/doen_backup_' + vandaag + '.json'] && inst.opruimen && inst.opruimen.tot === datumTekstT(0)
+      && w.eval("terugzetten.vorige.has('')"), [ok, t1, !!voor(), inst.opruimen && inst.opruimen.tot]);
+    ok = await terug(B2, true); await stil(50);
+    controle('meteen nog een backup terug (niets zelf gewijzigd): de stand van vóór de eerste poging blijft bewaard', ok === true && /^actie;Brood$/m.test(R(od.bestanden['doen.json'].tekst)) && voor() === voorTekst);
+    const voorBots = od.bestanden['doen.json'].tekst;
+    od.botsBijVolgendePut = (t) => t.replace('Brood', 'Brood en kaas');
+    ok = await terug(B, false); await stil(50);
+    controle('intussen gewijzigd (If-Match): niets teruggezet, melding', ok === false && /net gewijzigd/.test(melding()) && !/^actie;Kaas$/m.test(R(od.bestanden['doen.json'].tekst)) && od.bestanden['doen.json'].tekst !== voorBots, melding());
+    w.close();
+  }
 };

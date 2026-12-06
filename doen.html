@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-LbYCBQa6cpsuE3ZqZ2XV7KWhOYnHUB+M3dXdMbE273A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-E/l9VvFvRlTPkrpsQFe8h7PYkp0YDbHiDXJ6TKzMAxs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -877,7 +877,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-10A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-10B</div>
   </section>
 </main>
 
@@ -10030,77 +10030,103 @@ function mapKopRecord(kop) {
   for (const k of ['kleur', 'notitie', 'link', 'fav']) if (kop && isTekst(kop[k]) && kop[k]) r[k] = kop[k];
   return r;
 }
+/* Terugzetten in stappen (review technische schuld punt 12), zoals de ronde: lezen (de backup klaarmaken, zonder
+   netwerk), controleren (mag het nu), bewaren (dagbackup en de stand van ervoor) en schrijven (met If-Match).
+   Elke stap geeft bij een probleem de tekst voor de melding terug; terugzetten zelf houdt sync.bezig en de melding. */
+
+/* Lezen: de backup moet leesbaar zijn en bij dit bestand horen; daarna ruimt de app vandaag niets op (anders
+   verdwijnt meteen weer wat je terugzette). Geeft { model, tekst } of { fout }. */
+function terugLezen(tekst, b) {
+  const terug = leesBestand(tekst);
+  if (!terug.ok) return { fout: 'Deze backup is niet te lezen.' };
+  /* Een mapbestand alleen op zijn eigen plek: de kop moet bij die map horen. */
+  if (b ? !(terug.model.map && terug.model.map.id === b) : !!terug.model.map) return { fout: 'Deze backup hoort bij een ander bestand.' };
+  terug.model.instellingen.opruimen = { tot: datumTekst(new Date()) };
+  return { model: terug.model, tekst: schrijfBestand(terug.model) };
+}
+/* De map bestaat niet meer (verwijderd na de backup): het bestand opnieuw maken en de map weer in de lijst.
+   Geeft '' (gelukt) of de tekst van de melding. */
+async function terugMapOpnieuw(appMap, b, terug) {
+  const res = await OPSLAG.maken(appMap, bestandsnaam(b), terug.tekst);
+  if (!res || !res.item) return 'Terugzetten van ' + ((terug.model.map && terug.model.map.naam) || 'de map') + ' niet gelukt.';
+  zetKopie(b, nieuweKopie(terug.tekst, res.item)); await bewaarKopie(b);
+  const record = mapKopRecord(terug.model.map);
+  setTimeout(() => handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record }]), 0);
+  bouwModel(); tekenAlles();
+  return '';
+}
+/* Controleren: mag het nu? Geeft '' of de tekst van de melding. Wachtende wijzigingen: eerst versturen (en daarna
+   opnieuw synchroniseren), behalve als het huidige bestand onleesbaar is: dan kunnen ze niet weg, en worden ze na
+   het terugzetten op de backup toegepast. */
+function terugControle(b, nuGelezen, opgehaald) {
+  /* Door een nieuwere app-versie geschreven: nooit een oudere backup eroverheen (dan kan de andere telefoon er niet
+     meer mee verder, en ook Ongedaan maken lukt niet). */
+  if (!nuGelezen.ok && nuGelezen.reden === 'nieuwer-formaat') return 'Het bestand is door een nieuwere versie van de app geschreven. Werk de app eerst bij.';
+  if (wachtrij.some((h) => doelVan(h) === b) && nuGelezen.ok) { sync.opnieuw = true; return nieuwereWachten() ? NIEUWER_TEKST : 'Er staan nog wijzigingen klaar. Probeer het zo opnieuw.'; }
+  /* Verdachte klok: niet terugzetten. Anders komt er een backup met een datum in de toekomst en ruimt de app de
+     echte backups op. */
+  if (klokIsVerdacht(klokInfo(opgehaald.item), nuGelezen.ok ? nuGelezen.model : leegModel(), new Date())) return 'De datum van dit apparaat lijkt niet te kloppen; er is niets teruggezet.';
+  return '';
+}
+/* doen.json: mappen die nu bestaan maar niet in de backup staan, blijven (niet uit de lijst). Werkt terug bij. */
+function terugMappenHouden(terug, nuGelezen) {
+  let erbij = 0;
+  const nu = nuGelezen.ok ? nuGelezen.model.mappen : mappenVangnet();
+  for (const [id, r] of nu) if (!terug.model.mappen.has(id)) { terug.model.mappen.set(id, r); erbij++; }
+  if (erbij) terug.tekst = schrijfBestand(terug.model);
+}
+/* Bewaren: eerst de dagbackup van vandaag (als die er nog niet is). Daarna de stand van vóór het terugzetten, maar
+   niet als die minder dan een uur oud is en er sinds het vorige terugzetten niets veranderde: zet je meteen nog een
+   backup terug, dan blijft de stand van vóór de eerste poging bewaard en gaat Ongedaan maken daarheen.
+   Geeft '' of de tekst van de melding. */
+async function terugBewaren(appMap, b, huidig, nuGelezen) {
+  if (nuGelezen.ok) await dagbackup(appMap, huidig, b);
+  /* Alleen eigen wijzigingen tellen: wat de app zelf schrijft (opruimen) of de ander deed, niet. Na een herstart is
+     er geen vorige: dan bewaren. Per bestand. */
+  const v = terugzetten.vorige.get(b);
+  if (!(v && Date.now() - v.tijd < 3600 * 1000 && v.eigen === eigenTeller)) {
+    if (!(await OPSLAG.vervangen(appMap, voorNaam(b), huidig))) return 'De huidige stand kon niet worden bewaard; er is niets teruggezet.';
+  }
+  return '';
+}
+/* Schrijven met If-Match (intussen veranderd: niets), daarna de kopie, het scherm en een eventuele volgende ronde.
+   Geeft '' of de tekst van de melding. */
+async function terugSchrijven(appMap, b, opgehaald, tekst) {
+  const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, tekst);
+  if (res.botsing) return 'Het bestand is net gewijzigd. Probeer het opnieuw.';
+  if (res.fout) return 'Terugzetten niet gelukt (' + codeTekst(res.fout) + ').';
+  zetKopie(b, nieuweKopie(tekst, res.item));
+  terugzetten.vorige.set(b, { tijd: Date.now(), eigen: eigenTeller });
+  meldingWeg(mid(M.bestand, b));
+  if (wachtrij.length) sync.opnieuw = true;
+  await bewaarKopie(b);
+  bouwModel();
+  tekenAlles();
+  tekenInstellingen();
+  return '';
+}
 async function terugzetten(tekst, voorBewaren, b) {
   b = b || '';
   const fout = (t) => { sluitMelding(M.terug, t); return false; };
-  const terug = leesBestand(tekst);
-  if (!terug.ok) return fout('Deze backup is niet te lezen.');
-  /* Een mapbestand alleen op zijn eigen plek: de kop moet bij die map horen. */
-  if (b ? !(terug.model.map && terug.model.map.id === b) : !!terug.model.map) return fout('Deze backup hoort bij een ander bestand.');
-  /* Na terugzetten ruimt de app vandaag niets op (anders verdwijnt meteen weer wat je terugzette). */
-  terug.model.instellingen.opruimen = { tot: datumTekst(new Date()) };
-  tekst = schrijfBestand(terug.model);
+  const terug = terugLezen(tekst, b);
+  if (terug.fout) return fout(terug.fout);
   if (sync.bezig) return fout('Even geduld: de app is aan het synchroniseren.');
   sync.bezig = true; tekenWolk();
   try {
     const appMap = await kvGet('map');
     const opgehaald = await bestandOphalen(appMap, b);
     if (opgehaald.geenToegang) return fout('Geen toegang tot de OneDrive-map; er is niets teruggezet.');
-    if (opgehaald.weg && b) {
-      /* De map bestaat niet meer (verwijderd na de backup): het bestand opnieuw maken en de map weer in de lijst. */
-      const res = await OPSLAG.maken(appMap, bestandsnaam(b), tekst);
-      if (!res || !res.item) return fout('Terugzetten van ' + ((terug.model.map && terug.model.map.naam) || 'de map') + ' niet gelukt.');
-      zetKopie(b, nieuweKopie(tekst, res.item)); await bewaarKopie(b);
-      const record = mapKopRecord(terug.model.map);
-      setTimeout(() => handelen([{ actie: 'terug', soort: 'map', b: '', id: b, record }]), 0);
-      bouwModel(); tekenAlles();
-      return true;
-    }
+    if (opgehaald.weg && b) { const t = await terugMapOpnieuw(appMap, b, terug); return t ? fout(t) : true; }
     if (opgehaald.weg) return fout(BESTAND + ' staat niet in de OneDrive-map.');
     const huidig = opgehaald.tekst || new TextDecoder().decode(opgehaald.bytes);
-    /* Verdachte klok: niet terugzetten. Anders komt er een backup met een datum in de
-       toekomst en ruimt de app de echte backups op. */
     const nuGelezen = leesBestand(huidig);
-    /* Door een nieuwere app-versie geschreven: nooit een oudere backup eroverheen (dan kan de andere telefoon er niet
-       meer mee verder, en ook Ongedaan maken lukt niet). */
-    if (!nuGelezen.ok && nuGelezen.reden === 'nieuwer-formaat') return fout('Het bestand is door een nieuwere versie van de app geschreven. Werk de app eerst bij.');
-    /* Wachtende wijzigingen: eerst versturen. Behalve als het huidige bestand onleesbaar is:
-       dan kunnen ze niet weg, en worden ze na het terugzetten op de backup toegepast. */
-    /* Mappen die nu bestaan maar niet in de backup staan, blijven: niet uit de lijst. */
-    if (!b) {
-      let erbij = 0;
-      const nu = nuGelezen.ok ? nuGelezen.model.mappen : mappenVangnet();
-      for (const [id, r] of nu) if (!terug.model.mappen.has(id)) { terug.model.mappen.set(id, r); erbij++; }
-      if (erbij) tekst = schrijfBestand(terug.model);
-    }
-    if (wachtrij.some((h) => doelVan(h) === b) && nuGelezen.ok) { sync.opnieuw = true; return fout(nieuwereWachten() ? NIEUWER_TEKST : 'Er staan nog wijzigingen klaar. Probeer het zo opnieuw.'); }
-    if (klokIsVerdacht(klokInfo(opgehaald.item), nuGelezen.ok ? nuGelezen.model : leegModel(), new Date())) return fout('De datum van dit apparaat lijkt niet te kloppen; er is niets teruggezet.');
-    if (voorBewaren) {
-      /* Eerst de dagbackup van vandaag (als die er nog niet is). Daarna de stand van
-         vóór het terugzetten, maar niet als die minder dan een uur oud is en er
-         sinds het vorige terugzetten niets veranderde: zet je meteen nog een backup
-         terug, dan blijft de stand van vóór de eerste poging bewaard en gaat
-         Ongedaan maken daarheen. */
-      if (nuGelezen.ok) await dagbackup(appMap, huidig, b);
-      /* Alleen eigen wijzigingen tellen: wat de app zelf schrijft (opruimen) of de
-         ander deed, niet. Na een herstart is er geen vorige: dan bewaren. Per bestand. */
-      const v = terugzetten.vorige.get(b);
-      if (!(v && Date.now() - v.tijd < 3600 * 1000 && v.eigen === eigenTeller)) {
-        if (!(await OPSLAG.vervangen(appMap, voorNaam(b), huidig))) return fout('De huidige stand kon niet worden bewaard; er is niets teruggezet.');
-      }
-    }
-    const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, tekst);
-    if (res.botsing) return fout('Het bestand is net gewijzigd. Probeer het opnieuw.');
-    if (res.fout) return fout('Terugzetten niet gelukt (' + codeTekst(res.fout) + ').');
-    zetKopie(b, nieuweKopie(tekst, res.item));
-    terugzetten.vorige.set(b, { tijd: Date.now(), eigen: eigenTeller });
-    meldingWeg(mid(M.bestand, b));
-    if (wachtrij.length) sync.opnieuw = true;
-    await bewaarKopie(b);
-    bouwModel();
-    tekenAlles();
-    tekenInstellingen();
-    return true;
+    const nee = terugControle(b, nuGelezen, opgehaald);
+    if (nee) return fout(nee);
+    /* Na de controle (die kijkt alleen naar het huidige bestand): alleen de backup verandert. */
+    if (!b) terugMappenHouden(terug, nuGelezen);
+    if (voorBewaren) { const t = await terugBewaren(appMap, b, huidig, nuGelezen); if (t) return fout(t); }
+    const t = await terugSchrijven(appMap, b, opgehaald, terug.tekst);
+    return t ? fout(t) : true;
   } catch (e) {
     return fout('Terugzetten niet gelukt (' + e.message + ').');
   } finally {
