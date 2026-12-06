@@ -115,6 +115,14 @@ async def opmaak_voorbeeld(b, pagefout):
     lk = json.loads(await pg.evaluate(LINK)); alle = lk['a'] + lk['m'] + lk['s']
     goed = bool(lk['a']) and bool(lk['m']) and bool(lk['s']) and all(7 <= g <= 9 for g, _ in alle) and all(abs(v) <= 1 for _, v in alle) and max(v for _, v in alle) - min(v for _, v in alle) <= 1 and lk['over'] <= 2
     check("linkteken: overal 10 px na de naam (tot de tekening) en midden op de regel, zoals Thuis (Lijsten, Mappen, mapscherm), ook na een afgekapte naam", goed, str(lk))
+    # Archief (6 dec): een notitie met meer regels niet zo smal als de naam (afgekapt waar nog ruimte was).
+    ar = await pg.evaluate("""async () => { const v = datumTekst(new Date()); donkerZetten({ stand: 'uit' });
+      handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ia901', velden: { naam: 'Korte naam', notitie: '06-12 mail Ilse voorkeur ontbijt\\nTweede regel', klaar: v + 'T10:00' } }], gekozen)); afgeleid();
+      gedaanNaarArchief(acties.filter((a) => a.id === 'ia901')); logOpenen('archief'); await new Promise((x) => setTimeout(x, 300));
+      const rij = [...document.querySelectorAll('#archiefScherm .logrij')].find((x) => x.textContent.includes('Korte naam'));
+      const cs = getComputedStyle(rij), binnen = rij.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), n = rij.querySelector('.notitie').getBoundingClientRect().width;
+      logSluiten(); return [Math.round(binnen), Math.round(n)]; }""")
+    check('Archief: notitie met meer regels zo breed als de regel (niet zo smal als de naam)', abs(ar[0] - ar[1]) <= 1, ar)
     await ctx.close()
 
 async def main():
