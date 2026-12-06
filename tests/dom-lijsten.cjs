@@ -1494,4 +1494,20 @@ module.exports = async () => {
     w.__doen.actieDicht(); await stil(30);
     w.close();
   }
+  /* 5zD0. Linkteken opent de link (6 dec; Instellingen › Lijsten, per apparaat, standaard uit): aan = de link zelf
+     (actie, lijstkop, map), uit = het leesvenster zoals voorheen. */
+  if (deel('5zD0 linkteken opent de link, instelling (6 dec)')) {
+    const od = onedrive('actie;Fiets;link=https://voorbeeld.nl/fiets\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const open = []; w.open = (u) => { open.push(u); return null; };
+    d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
+    const teken = () => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes('Fiets')).querySelector('.heeftlink');
+    teken().dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); await stil(40);
+    controle('standaard uit: het leesvenster, geen link geopend', !!d.querySelector('#keuze .leesnaam') && !open.length && d.getElementById('swLinkOpent').getAttribute('aria-checked') === 'false');
+    w.__doen.sluitKeuze(); await stil(30);
+    d.getElementById('swLinkOpent').click(); await stil(20);
+    teken().dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); await stil(40);
+    controle('aan: de link opent, geen leesvenster, geen bewerkscherm; per apparaat bewaard', open.join() === 'https://voorbeeld.nl/fiets' && !d.getElementById('keuze') && d.getElementById('actieScherm').hidden && (await w.__doen.kvGet('linkOpent')) === '1', [open.join(), !!d.getElementById('keuze')]);
+    w.close();
+  }
 };
