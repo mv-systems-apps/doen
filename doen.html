@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-pYDg8KtokGq9BkeGA2IMlaN5Mdi2s648WoVpvt9+4S8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-sO45e0R0yzQiOugT8ysvw7PEAQk94NfjwFNlE3RnRXA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -398,6 +398,9 @@
   .kopbalk .pertel{margin-left:auto;flex-shrink:0}
   /* Instellingen: de naam vult de kop, rechts het telefoontje, (Synchroniseren) alles klappen en het pijltje. */
   #scherm-instellingen .blok > .kopbalk > h2{flex:1}
+  /* Vegen: een kopje per groep; de velden iets breder ("Naar Archief" naast het pijltje). */
+  .veld.vegenkop{padding-bottom:0}
+  #vegenKaart .mveld{width:166px}
   #scherm-instellingen .blok > .kopbalk > h2.rood{color:var(--rood)}
   #scherm-instellingen .blok > .kopbalk > h2.oranje{color:var(--waarschuw)}
   .pertel.klein{vertical-align:-2px;margin-left:2px}
@@ -672,9 +675,12 @@
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
   .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:var(--oppervlak)}
   .vegen>.vonder{position:absolute;inset:0;z-index:0;transform:none;display:flex;align-items:center;padding:0 22px}
-  .vegen>.vonder.r,.vegen>.vonder.opn,.vegen>.vonder.arch,.vegen>.vonder.archweg{background:var(--accent-vlak);justify-content:flex-start}
-  .vegen>.vonder.not,.vegen>.vonder.leeg{background:var(--tint);justify-content:flex-end}
-  .vegen>.vonder.weg{background:var(--rood);justify-content:flex-end}
+  /* De kant bepaalt waar het icoon staat (naar rechts: links in beeld), de handeling de kleur. */
+  .vegen>.vonder.nr{justify-content:flex-start}
+  .vegen>.vonder.nl{justify-content:flex-end}
+  .vegen>.vonder.r,.vegen>.vonder.opn,.vegen>.vonder.arch,.vegen>.vonder.archweg,.vegen>.vonder.terug{background:var(--accent-vlak)}
+  .vegen>.vonder.not,.vegen>.vonder.leeg,.vegen>.vonder.lijst{background:var(--tint)}
+  .vegen>.vonder.weg{background:var(--rood)}
   .veegterug>*{transition:transform .15s ease-out}
   /* Lang indrukken (34): geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
   /* Ook de koppen (lang indrukken klapt alles): geen tekstselectie of menu op een aanraakscherm. */
@@ -809,6 +815,10 @@
         <div class="rij"><span class="label" id="donkerLabel">Donker</span><button class="mveld" id="donkerStand" type="button" aria-labelledby="donkerLabel donkerStand" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
+    <div class="blok" data-klap="vegen">
+      <div class="kopbalk"><h2>Vegen</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
+      <div class="kaart" id="vegenKaart"></div>
+    </div>
     <div class="blok" data-klap="bewaren">
       <div class="kopbalk"><h2>Bewaren</h2></div>
       <div class="kaart">
@@ -845,7 +855,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0E6</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0E7</div>
   </section>
 </main>
 
@@ -3253,6 +3263,8 @@ const KEUZES = {
   /* Volgende week vanaf (per apparaat): 0 = n.v.t., 1–7 = maandag–zondag. */
   volgendeWeek: { lees: (v) => zetVolgendeWeek(v), waarde: () => volgendeWeekVanaf, leeg: () => zetVolgendeWeek(0) },
   /* Welke blokken in Instellingen open staan (per apparaat); standaard alles dicht (6 dec). */
+  /* Vegen en vasthouden (per apparaat; 6 dec): per groep wat elk gebaar doet; standaard zoals voorheen. */
+  vegen: { lees: (v) => { vegen = vegenLezen(v); }, waarde: () => vegen, leeg: () => { vegen = vegenLezen(null); } },
   instOpen: { lees: (v) => { instOpen = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 20).slice(0, 20) : []); }, waarde: () => Array.from(instOpen), leeg: () => { instOpen = new Set(); } },
   doenDicht: { lees: (v) => { lijstenStand.dicht = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 40).slice(0, 500) : ['gedaan']); },
     waarde: () => Array.from(lijstenStand.dicht), leeg: () => { lijstenStand.dicht = new Set(['gedaan']); } },
@@ -3260,6 +3272,16 @@ const KEUZES = {
 };
 const backupTal = { n: null };
 let instOpen = new Set();
+/* Vegen: groep → gebaar (r = naar rechts, l = naar links, h = vasthouden) → handeling. */
+const VEGEN_KEUZES = { open: ['vink', 'lezen', 'lijst', 'niets'], gedaan: ['archief', 'terug', 'lezen', 'lijst', 'niets'], archief: ['opnieuw', 'weg', 'niets'] };
+const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'lijst' }, gedaan: { r: 'archief', l: 'lezen', h: 'lijst' }, archief: { r: 'opnieuw', l: 'weg' } };
+const VEGEN_NAAM = { vink: 'Afvinken', lezen: 'Leesvenster', lijst: 'Welke lijst?', niets: 'Niets', archief: 'Naar Archief', terug: 'Terugzetten', opnieuw: 'Opnieuw', weg: 'Verwijderen' };
+function vegenLezen(v) {
+  const o = v && typeof v === 'object' ? v : {}, uit = {};
+  for (const g of Object.keys(VEGEN_STD)) { uit[g] = {}; for (const k of Object.keys(VEGEN_STD[g])) { const x = o[g] && o[g][k]; uit[g][k] = VEGEN_KEUZES[g].indexOf(x) !== -1 ? x : VEGEN_STD[g][k]; } }
+  return uit;
+}
+let vegen = vegenLezen(null);
 const lokaal = { herinner: 'nooit', bewaar: 12, laatst: 0, backupMapNaam: '' };
 const LOKAAL_HERINNER = { nooit: 0, w: 7, '2w': 14, m: 30 };
 const LOKAAL_HER_NAAM = { nooit: 'Nooit', w: 'Elke week', '2w': 'Elke 2 weken', m: 'Elke maand' };
@@ -5938,7 +5960,10 @@ const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KLEUR.wit, 28), not: VEEG_NOT
   weg: icoon('PRULLENBAK', { kleur: KLEUR.wit, maat: 28 }),
   /* Gedaan naar rechts: naar Archief, of (Archief uit) verwijderen. */
   get arch() { return icoon('ARCHIEF_IC', { kleur: KLEUR.wit, maat: 28 }); }, // ARCHIEF_IC staat verderop
-  archweg: icoon('PRULLENBAK', { kleur: KLEUR.wit, maat: 28 }) };
+  archweg: icoon('PRULLENBAK', { kleur: KLEUR.wit, maat: 28 }),
+  /* Gedaan terugzetten (een pijl terug) en Welke lijst? (Instellingen › Vegen). */
+  terug: svgIcoon('<path d="M9 14l-4-4 4-4"></path><path d="M5 10h9a5 5 0 0 1 0 10h-2"></path>', KLEUR.wit, 28),
+  get lijst() { return lijstIcoon(ACCENT, false, 28); } };
 const VEEG_RIJ = '.actierij, .logrij, #mapLijst .maprij[data-id], #mapScherm .maprij[data-id]';
 /* Wat vegen met deze rij doet: { rechts, links, weg } (functies of null). Pas bij het vegen uitgerekend. */
 function veegActies(r) {
@@ -5951,8 +5976,11 @@ function veegActies(r) {
     return centraalModel && centraalModel.mappen.has(id) ? { links: f, lezen: f } : {};
   }
   if (r.classList.contains('logrij')) {
+    /* Archief: wat naar rechts en naar links doen staat in Instellingen › Vegen; niet vasthouden. */
     const soort = logStand.open;
-    return soort && id ? { rechts: () => logOpnieuw(soort, id), links: () => logRegelWegMetOngedaan(soort, id), weg: true, opnieuw: true } : {};
+    if (!soort || !id) return {};
+    const doe = { opnieuw: () => logOpnieuw(soort, id), weg: () => logRegelWegMetOngedaan(soort, id) }, ic = { opnieuw: 'opn', weg: 'weg' };
+    return { rechts: doe[vegen.archief.r] || null, links: doe[vegen.archief.l] || null, rk: ic[vegen.archief.r], lk: ic[vegen.archief.l] };
   }
   /* Een regel in het map- of lijstscherm: vegen zoals op Lijsten. Gevonden in alle mappen: alleen tikken. */
   const inMap = r.classList.contains('zoekrij');
@@ -5960,14 +5988,19 @@ function veegActies(r) {
   const a = inMap ? itemIn(r.dataset.b, id) : zoekItem(id);
   if (!a) return {};
   const weg = lijstenStand.vertrekt.has(a.id);
-  /* Naar rechts: open → afvinken (een notitie naar Gedaan); net afgevinkt → terug; in Gedaan → naar Archief. */
-  let rechts, archief = false;
-  if (!a.open && !weg) { rechts = () => gedaanNaarArchief([a]); archief = true; }
-  else rechts = () => { if (a.open && !weg) actieAfvinken(a); else actieHeropenen(a, true); if (inMap) tekenMapScherm(); };
-  /* Naar links (later die dag omgedraaid): het leesvenster. Lang indrukken: Welke lijst? (in een map); zonder map
-     het leesvenster. */
-  const lijst = a.b && modelVan(a.b);
-  return { rechts, archief, links: () => actieLezen(a), lezen: () => actieLezen(a), lang: lijst ? () => lijstWisselen(a) : () => actieLezen(a), lijst: !!lijst };
+  /* Wat naar rechts, naar links en vasthouden doen, staat in Instellingen › Vegen: voor een open item (ook net
+     afgevinkt: Afvinken zet hem dan terug) of een item in Gedaan. Welke lijst? zonder map: het leesvenster. */
+  const lijst = a.b && modelVan(a.b), gedaan = !a.open && !weg, g = vegen[gedaan ? 'gedaan' : 'open'];
+  const doe = {
+    vink: () => { if (a.open && !weg) actieAfvinken(a); else actieHeropenen(a, true); if (inMap) tekenMapScherm(); },
+    archief: () => gedaanNaarArchief([a]),
+    terug: () => { actieHeropenen(a, true); if (inMap) tekenMapScherm(); },
+    lezen: () => actieLezen(a),
+    lijst: lijst ? () => lijstWisselen(a) : () => actieLezen(a)
+  };
+  const ic = { vink: 'r', archief: archiefBewaren(centraalModel) > 0 ? 'arch' : 'archweg', terug: 'terug', lezen: 'not', lijst: lijst ? 'lijst' : 'not' };
+  return { rechts: doe[g.r] || null, links: doe[g.l] || null, lang: doe[g.h] || null, rk: ic[g.r], lk: ic[g.l],
+    lezen: doe.lezen, lijstKies: lijst ? doe.lijst : null };
 }
 /* ---------- leesvenster ---------- */
 /* Het leesvenster (vegen naar links, lang indrukken, of een tik op het blaadje van een notitie). */
@@ -6065,7 +6098,7 @@ function rijLangDoe() {
   rijLangStop();
   if (!r || !ja || !r.isConnected) return;
   const act = veegActies(r);
-  if (!act.lang || act.weg) return;
+  if (!act.lang) return;
   r.veegTot = Date.now() + 400;
   act.lang();
 }
@@ -6101,7 +6134,7 @@ $('midden').addEventListener('pointermove', (e) => {
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
     /* Meer omhoog/omlaag dan opzij: de telefoon scrollt. Naar rechts zonder rondje: niets. */
     v.acties = veegActies(r);
-    if (Math.abs(dx) < 1.5 * Math.abs(dy) || (dx > 0 && !v.acties.rechts) || (dx < 0 && !v.acties.links && !v.acties.weg && !r.querySelector('.rondje'))) { v.uit = true; return; }
+    if (Math.abs(dx) < 1.5 * Math.abs(dy) || (dx > 0 && !v.acties.rechts) || (dx < 0 && !v.acties.links)) { v.uit = true; return; }
     v.bezig = true;
     try { r.setPointerCapture(v.id); } catch (x) { /* al losgelaten */ }
     r.classList.add('vegen');
@@ -6109,11 +6142,11 @@ $('midden').addEventListener('pointermove', (e) => {
     const onder = document.createElement('div'); onder.className = 'vonder';
     r.prepend(laag); r.prepend(onder);
   }
-  /* Naar rechts alleen met een rondje. */
-  v.dx = v.acties.rechts ? dx : Math.min(0, dx);
+  /* Alleen een kant met een handeling. */
+  v.dx = Math.max(v.acties.links ? -Infinity : 0, Math.min(v.acties.rechts ? Infinity : 0, dx));
   const onder = r.querySelector(':scope > .vonder');
-  const k = v.dx >= 0 ? (v.acties.opnieuw ? 'opn' : v.acties.archief ? (archiefBewaren(centraalModel) > 0 ? 'arch' : 'archweg') : 'r') : v.acties.weg ? 'weg' : v.acties.links ? 'not' : 'leeg';
-  if (onder.dataset.k !== k) { onder.dataset.k = k; onder.className = 'vonder ' + k; onder.innerHTML = VEEG_ICOON[k]; }
+  const k = (v.dx >= 0 ? v.acties.rk : v.acties.lk) || 'leeg', kant = v.dx >= 0 ? '>' : '<';
+  if (onder.dataset.k !== k + kant) { onder.dataset.k = k + kant; onder.className = 'vonder ' + k + (v.dx >= 0 ? ' nr' : ' nl'); onder.innerHTML = VEEG_ICOON[k]; }
   r.style.setProperty('--dx', v.dx + 'px');
 }, { passive: true });
 $('midden').addEventListener('pointerup', (e) => {
@@ -6132,7 +6165,7 @@ function rijMenuDicht() { if (rijMenu.el) { rijMenu.el.remove(); rijMenu.el = nu
 function rijMenuOpen(r, x, y, act) {
   rijMenuDicht();
   const m = document.createElement('div'); m.className = 'rijmenu'; m.setAttribute('role', 'menu');
-  const keuzes = [[OOG(17), 'Lezen', act.lezen]].concat(act.lijst ? [[lijstIcoon(ACCENT, false), 'Welke lijst?', act.lang]] : []);
+  const keuzes = [[OOG(17), 'Lezen', act.lezen]].concat(act.lijstKies ? [[lijstIcoon(ACCENT, false), 'Welke lijst?', act.lijstKies]] : []);
   for (const [ic, naam, doe] of keuzes) {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem');
     b.innerHTML = '<span class="ric">' + ic + '</span><span></span>'; b.lastChild.textContent = naam;
@@ -9163,6 +9196,7 @@ function tekenInstellingen() {
   }
   tekenLogboekInstelling();
   tekenPerKeerInstelling();
+  tekenVegenInstelling();
   tekenDonkerInstelling();
   $('archiefBewaren').disabled = !gekoppeld;
   tekenGedaanInstelling();
@@ -9261,6 +9295,24 @@ function tekenDonkerInstelling() {
     extra.push(regel('donkerPlaats', 'Plaats', w));
   }
   let na = rij; for (const r of extra) { na.after(r); na = r; }
+}
+/* Vegen (per apparaat): drie groepen, per gebaar een keuzelijst. */
+function tekenVegenInstelling() {
+  const k = $('vegenKaart'); k.innerHTML = '';
+  const groepen = [['open', 'Acties en notities'], ['gedaan', 'In Gedaan'], ['archief', 'In Archief']], gebaar = { r: 'Naar rechts', l: 'Naar links', h: 'Vasthouden' };
+  for (const [g, titel] of groepen) {
+    const kop = document.createElement('div'); kop.className = 'veld vegenkop'; kop.innerHTML = '<span class="label2"></span>'; kop.firstChild.textContent = titel; k.appendChild(kop);
+    for (const x of Object.keys(VEGEN_STD[g])) {
+      const id = 'vegen-' + g + '-' + x, r = document.createElement('div'); r.className = 'rij';
+      r.innerHTML = '<span class="label"></span><button class="mveld" type="button" aria-haspopup="dialog"><span></span>' + KEUZEPIJL + '</button>';
+      const l = r.firstChild, b = r.lastChild; l.id = id + 'Label'; l.textContent = gebaar[x]; b.id = id; b.setAttribute('aria-labelledby', id + 'Label ' + id);
+      b.firstChild.textContent = VEGEN_NAAM[vegen[g][x]];
+      b.addEventListener('click', () => keuzeLijst({ titel: gebaar[x] + (g === 'open' ? '' : ' (' + titel.toLowerCase() + ')'),
+        secties: [{ opties: VEGEN_KEUZES[g].map((w) => ({ id: w, naam: VEGEN_NAAM[w], actief: vegen[g][x] === w })) }],
+        kies: (w) => { if (VEGEN_KEUZES[g].indexOf(w) === -1 || vegen[g][x] === w) return; vegen[g][x] = w; keuzeBewaren('vegen'); tekenVegenInstelling(); } }));
+      k.appendChild(r);
+    }
+  }
 }
 /* Rijen per keer (per apparaat): geldt meteen voor alle lange lijsten; wat al verder openstond, begint opnieuw. */
 function tekenPerKeerInstelling() {

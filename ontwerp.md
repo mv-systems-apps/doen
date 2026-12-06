@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0E6, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0E7, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -220,6 +220,11 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 ### 5.5 Instellingen
 - Elk blok klapt in en uit (tik op de kop of het pijltje), per apparaat onthouden, standaard alles dicht. In de kop van
   Synchroniseren het icoon alles in- of uitklappen (zoals op Lijsten).
+- Vegen (per apparaat; tussen Weergave en Bewaren), drie groepen; standaard zoals voorheen:
+  acties en notities (naar rechts, naar links, vasthouden: Afvinken · Leesvenster · Welke lijst? · Niets),
+  in Gedaan (Naar Archief · Terugzetten · Leesvenster · Welke lijst? · Niets), in Archief (naar rechts, naar links:
+  Opnieuw · Verwijderen · Niets). Niets: die kant schuift niet. Afvinken zet een net afgevinkte regel terug. Welke lijst?
+  zonder map: het leesvenster. Het icoon achter de regel volgt de handeling.
 - De titel Synchroniseren is een hint, ook als het blok dicht is: rood bij een probleem (opnieuw aanmelden, niet gelukt,
   geen toegang), oranje als je offline bent en er wijzigingen wachten; anders gewoon (ook bij "even wachten").
 - Op volgorde: Synchroniseren (aangemeld als, OneDrive-map, Bijgewerkt, Nu synchroniseren, afmelden), Lijsten (per

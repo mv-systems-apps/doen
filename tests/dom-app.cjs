@@ -417,7 +417,7 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#scherm-instellingen .blok[data-klap]')];
     const open = () => blokken().filter((b) => !b.querySelector('.kaart').hidden).map((b) => b.dataset.klap).join();
     const ak = () => d.getElementById('instAllesKlappen');
-    controle('standaard alles dicht (7 blokken, Synchroniseren ook); alles klappen in de kop van Synchroniseren', blokken().length === 7 && open() === '' && !!ak() && ak().closest('.blok').dataset.klap === 'sync' && ak().getAttribute('aria-label') === 'Alles openklappen', [blokken().length, open()]);
+    controle('standaard alles dicht (8 blokken, Synchroniseren ook); alles klappen in de kop van Synchroniseren', blokken().length === 8 && open() === '' && !!ak() && ak().closest('.blok').dataset.klap === 'sync' && ak().getAttribute('aria-label') === 'Alles openklappen', [blokken().length, open()]);
     const kop = (k) => d.querySelector('#scherm-instellingen .blok[data-klap="' + k + '"] > .kopbalk');
     kop('weergave').querySelector('h2').click(); await stil(30);
     const pijl = kop('weergave').querySelector('.klappijl');
@@ -427,7 +427,7 @@ module.exports = async () => {
     ak().click(); await stil(30);
     const allesOpen = open(), lab = ak().getAttribute('aria-label');
     ak().click(); await stil(30);
-    controle('alles klappen: alles open (dan "Alles dichtklappen"), nog eens: alles dicht', allesOpen === 'sync,lijsten,weergave,bewaren,lokaal,gegevens,app' && lab === 'Alles dichtklappen' && open() === '', [allesOpen, lab, open()]);
+    controle('alles klappen: alles open (dan "Alles dichtklappen"), nog eens: alles dicht', allesOpen === 'sync,lijsten,weergave,vegen,bewaren,lokaal,gegevens,app' && lab === 'Alles dichtklappen' && open() === '', [allesOpen, lab, open()]);
     kop('bewaren').click(); await stil(30); w.close();
     w = await start(od, true, idb); await rust(800); d = w.document;
     controle('per apparaat onthouden: na opnieuw starten staat Bewaren open', open() === 'bewaren', open());

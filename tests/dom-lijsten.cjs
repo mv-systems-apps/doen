@@ -1281,4 +1281,46 @@ module.exports = async () => {
     controle('volgorde: Vastgezet, dan Nieuw, dan de rest', volg[0] === 'vast' && volg[1] === 'nieuw', volg.join());
   }
 
+  /* 5zCQ. Vegen instelbaar (6 dec): Instellingen › Vegen, per apparaat, drie groepen (acties en notities, Gedaan,
+     Archief); standaard zoals voorheen. */
+  if (deel('5zCQ vegen instelbaar (6 dec)')) {
+    const od = onedrive('actie;Melk\nactie;Brood;klaar=2026-12-01T10:00\n'), idb = new (require('fake-indexeddb').IDBFactory)();
+    let w = await start(od, true, idb); await rust(1500); let d = w.document;
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    const knop = (g, x) => d.getElementById('vegen-' + g + '-' + x), tekst = (g, x) => knop(g, x).querySelector('span').textContent;
+    const kies = async (g, x, naam) => { knop(g, x).click(); await stil(30); const ops = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()); [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === naam).click(); await stil(40); return ops; };
+    const std = ['open-r', 'open-l', 'open-h', 'gedaan-r', 'gedaan-l', 'gedaan-h', 'archief-r', 'archief-l'].map((k) => tekst(...k.split('-'))).join();
+    controle('blok Vegen (per apparaat): drie groepen, standaard zoals voorheen', !!d.querySelector('.blok[data-klap="vegen"] .pertel') && std === 'Afvinken,Leesvenster,Welke lijst?,Naar Archief,Leesvenster,Welke lijst?,Opnieuw,Verwijderen' && d.querySelectorAll('#vegenKaart .vegenkop').length === 3, std);
+    const o1 = await kies('open', 'r', 'Leesvenster'), o2 = await kies('gedaan', 'r', 'Terugzetten'), o3 = await kies('archief', 'l', 'Niets');
+    controle('keuzes per groep; bewaard', o1.join() === 'Afvinken,Leesvenster,Welke lijst?,Niets' && o2.join() === 'Naar Archief,Terugzetten,Leesvenster,Welke lijst?,Niets' && o3.join() === 'Opnieuw,Verwijderen,Niets'
+      && JSON.stringify(await w.__doen.kvGet('vegen')) === JSON.stringify({ open: { r: 'lezen', l: 'lezen', h: 'lijst' }, gedaan: { r: 'terug', l: 'lezen', h: 'lijst' }, archief: { r: 'opnieuw', l: 'niets' } }), [o1, o2, o3]);
+    w.close(); w = await start(od, true, idb); await rust(1500); d = w.document; d.getElementById('tab-instellingen').click(); await stil(40);
+    controle('na opnieuw starten (per apparaat): de gekozen handelingen', tekst('open', 'r') === 'Leesvenster' && tekst('gedaan', 'r') === 'Terugzetten' && tekst('archief', 'l') === 'Niets', [tekst('open', 'r'), tekst('archief', 'l')]);
+    d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.lijstenStand.dicht.delete('gedaan'); w.__doen.tekenLijsten(); await stil(30);
+    const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes(n));
+    const veeg = (r, dx) => { const ev = (t, x) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 9 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
+      ev('pointerdown', 300); ev('pointermove', 300 + dx / 2); ev('pointermove', 300 + dx); ev('pointerup', 300 + dx); };
+    veeg(rij('Melk'), 160); await stil(250);
+    const lees = d.getElementById('keuze') && d.querySelector('#keuze .leesnaam') ? d.querySelector('#keuze .leesnaam').textContent : '';
+    controle('naar rechts op Leesvenster: het leesvenster, niet afgevinkt', lees === 'Melk' && w.__doen.zoekItem(rij('Melk').dataset.id).open, lees);
+    w.__doen.sluitKeuze(); await stil(30);
+    const act = (n) => w.eval('veegActies(document.querySelector(' + JSON.stringify('#doenLijst .actierij[data-id="' + rij(n).dataset.id + '"]') + '))');
+    const ga = act('Brood');
+    controle('Gedaan naar rechts op Terugzetten: het terugpijltje; vasthouden zonder map: het leesvenster', ga.rk === 'terug' && typeof ga.rechts === 'function' && typeof ga.lang === 'function' && ga.lk === 'not', [ga.rk, ga.lk]);
+    ga.rechts(); await stil(40);
+    controle('… en zet hem terug (open)', w.__doen.zoekItem(rij('Brood').dataset.id).open);
+    await kies2();
+    async function kies2() { d.getElementById('tab-instellingen').click(); await stil(30); await kies('open', 'l', 'Niets'); await kies('open', 'h', 'Niets'); d.getElementById('tab-doen').click(); await stil(30); }
+    const on = act('Melk');
+    controle('Niets: geen handeling (naar links, vasthouden); de rechtermuisknop houdt Lezen', !on.links && !on.lang && !on.lk && typeof on.lezen === 'function', [!!on.links, !!on.lang]);
+    { const r = rij('Melk'), ev = (t, x) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 10 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
+      ev('pointerdown', 300); ev('pointermove', 220); ev('pointermove', 140); const bezig = r.classList.contains('vegen'); ev('pointerup', 140); await stil(250);
+      controle('naar links op Niets: de rij schuift niet en er opent niets', !bezig && !d.getElementById('keuze'), bezig); }
+    w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'vq001', naam: 'Fiets', tijd: '2026-12-05T08:00' }]); await stil(30);
+    w.eval("logOpenen('archief')"); await stil(40); await w.eval('window.__alleDagenOpen ? window.__alleDagenOpen() : 0');
+    const lr = d.querySelector('#archiefScherm .logrij[data-id="vq001"]') || d.querySelector('#archiefScherm .logrij');
+    const aa = lr ? w.eval('veegActies(document.querySelector("#archiefScherm .logrij[data-id=\'' + lr.dataset.id + '\']"))') : {};
+    controle('Archief: naar rechts Opnieuw (icoon), naar links op Niets: niet vegen; nooit vasthouden', !!lr && typeof aa.rechts === 'function' && aa.rk === 'opn' && !aa.links && !aa.lang, lr ? [aa.rk, !!aa.links] : 'geen logrij');
+    w.close();
+  }
 };
