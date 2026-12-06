@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-lnFLbj2S5GJe4LB6lHuYqG9x0BYlwRPibDtrasrwDuY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-dOsuYx54hiIIvoOKHXnWJnoACBFsSSEFVtl2Uk/x8CU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -625,7 +625,7 @@
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
   #keuze .paneel{background:var(--venster);box-shadow:inset 0 1px 0 var(--venster-rand);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* zo breed als de inhoud (640 min 2 × 14) */
-  #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px} /* knoppen bovenaan, ook bij een titel van meer regels */
+  #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px;touch-action:none;-webkit-user-select:none;user-select:none} /* knoppen bovenaan, ook bij een titel van meer regels */
   #keuze .kop .ster + .opzij,#keuze .kop .opzij + .kruis{margin-left:-4px} /* map en lijst bewerken: 4 px tussen ster, ↓ en kruisje, zoals elders */
   #keuze .kop h3{line-height:22px;padding:11px 0} /* de eerste regel midden naast de knoppen (44 px) */
   #keuze .kop h3 .paneelic{display:flex;align-items:center;height:22px} /* een icoon als titel (map, lijst) */
@@ -865,7 +865,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0F9</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0FA</div>
   </section>
 </main>
 
@@ -5491,7 +5491,8 @@ function keuzePaneel(titel) {
     else h3.appendChild(document.createTextNode(s));
   }
   k.querySelector('.kruis').addEventListener('click', sluitKeuze);
-  k.addEventListener('click', (e) => { if (e.target === k) sluitKeuze(); });
+  /* Een tik naast het venster sluit het; niet de klik die de browser na het slepen (greepje, kop) naast het venster geeft. */
+  k.addEventListener('click', (e) => { if (e.target === k && !(Date.now() < (+k.dataset.sleepTot || 0))) sluitKeuze(); });
   return k;
 }
 function keuzeLijst(opt) {
@@ -5534,7 +5535,7 @@ function focusTerug(k) {
    van de hoogte of na een snelle veeg sluit het (zoals een tik op de achtergrond), anders veert het terug. Naar boven
    slepen (of een tik): zo hoog als het scherm, tot onder de titelbalk; vanuit vol omlaag eerst weer gewoon. Groter kan
    alleen als de inhoud niet past (het venster staat op zijn maximum); dan is het greepje ook een knop (Groter/Kleiner). */
-const GREEP_SLUIT = 1 / 3, GREEP_VEEG = 0.8, GREEP_DREMPEL = 40; // deel van de hoogte; px per ms; px
+const GREEP_SLUIT = 1 / 3, GREEP_VEEG = 0.8, GREEP_DREMPEL = 40, GREEP_VEER = 16; // deel van de hoogte; px per ms; px; px omhoog als groter niet kan (zoals Thuis)
 function greepjeAan(k) {
   const p = k.querySelector('.paneel');
   if (!p || p.querySelector(':scope > .greepje')) return;
@@ -5550,26 +5551,29 @@ function greepjeAan(k) {
   const zetVol = (aan) => { p.classList.toggle('vol', aan); p.style.maxHeight = aan ? 'none' : eigenMax; p.style.height = aan ? volHoogte() + 'px' : ''; knop(); };
   requestAnimationFrame(knop);
   let start = null;
-  g.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
-    start = { y: e.clientY, t: performance.now(), h: p.getBoundingClientRect().height, id: e.pointerId, beweeg: false, groter: kanGroter() };
-    try { g.setPointerCapture(e.pointerId); } catch (x) { /* dan zonder */ }
-  });
-  g.addEventListener('pointermove', (e) => {
+  /* Vegen kan aan het greepje en (zoals Thuis) aan de hele kop, behalve op een knop of veld. */
+  const kop = p.querySelector(':scope > .kop'), vlakken = kop ? [g, kop] : [g];
+  const begin = (el) => (e) => {
+    if (e.button > 0 || (el !== g && e.target.closest('button, input, textarea, a, .heeftlink'))) return;
+    start = { y: e.clientY, t: performance.now(), h: p.getBoundingClientRect().height, id: e.pointerId, beweeg: false, groter: kanGroter(), el };
+    try { el.setPointerCapture(e.pointerId); } catch (x) { /* dan zonder */ }
+  };
+  const beweeg = (e) => {
     if (!start || e.pointerId !== start.id) return;
     const dy = e.clientY - start.y;
     if (Math.abs(dy) > 6) start.beweeg = true;
     if (!start.beweeg) return;
     if (dy > 0) { p.style.transform = 'translateY(' + dy + 'px)'; k.style.setProperty('--dim', String(Math.max(0, 1 - dy / start.h))); }
     else if (start.groter) { p.style.transform = ''; p.style.maxHeight = 'none'; p.style.height = Math.min(volHoogte(), start.h - dy) + 'px'; }
-    else p.style.transform = 'translateY(' + Math.round(dy / 4) + 'px)'; // verend: groter kan niet
-  });
+    else p.style.transform = 'translateY(' + Math.max(-GREEP_VEER, Math.round(dy / 4)) + 'px)'; // verend (een kwart, hooguit GREEP_VEER): groter kan niet
+  };
   const los = (e, afgebroken) => {
     if (!start || e.pointerId !== start.id) return;
     const s = start; start = null;
+    if (s.beweeg) k.dataset.sleepTot = String(Date.now() + 400);
     const dy = e.clientY - s.y, snel = dy / Math.max(1, performance.now() - s.t);
     k.style.removeProperty('--dim');
-    if (!afgebroken && !s.beweeg) { if (s.groter) zetVol(!isVol()); return; }
+    if (!afgebroken && !s.beweeg) { if (s.groter && s.el === g) zetVol(!isVol()); return; }
     if (!afgebroken && dy > 0 && (dy > s.h * GREEP_SLUIT || snel > GREEP_VEEG)) {
       p.classList.add('zakt'); p.style.transform = 'translateY(100%)';
       setTimeout(() => { if (k.isConnected) sluitKeuze(); }, 180);
@@ -5580,8 +5584,10 @@ function greepjeAan(k) {
     else if (!afgebroken && dy > GREEP_DREMPEL && isVol()) zetVol(false);
     else zetVol(isVol()); // terug naar waar het was
   };
-  g.addEventListener('pointerup', (e) => los(e, false));
-  g.addEventListener('pointercancel', (e) => los(e, true));
+  for (const el of vlakken) {
+    el.addEventListener('pointerdown', begin(el)); el.addEventListener('pointermove', beweeg);
+    el.addEventListener('pointerup', (e) => los(e, false)); el.addEventListener('pointercancel', (e) => los(e, true));
+  }
   g.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && kanGroter()) { e.preventDefault(); zetVol(!isVol()); } });
 }
 /* Een paneel tonen, als laag: terug sluit het (of vraagt eerst, via k.vraag). */

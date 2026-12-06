@@ -963,6 +963,19 @@ async def main():
         await pg.evaluate("() => document.getElementById('perKeer').click()"); await pg.wait_for_timeout(300)
         k2 = await greep(); await pg.mouse.move(k2['x'], k2['y']); await pg.mouse.down(); await pg.mouse.move(k2['x'], k2['y'] + 60, steps=2); await pg.mouse.up(); await pg.wait_for_timeout(400)
         check('greepje: snelle veeg omlaag = dicht', await pg.evaluate("() => !document.getElementById('keuze')"))
+        # Zoals Thuis (6 dec): ook aan de kop vegen (niet op een knop); omhoog in een kort venster veert het een stukje mee
+        # (een kwart, hooguit 16 px) en terug.
+        await pg.evaluate("() => document.getElementById('perKeer').click()"); await pg.wait_for_timeout(300)
+        kp = await pg.evaluate("() => { const h = document.querySelector('#keuze .kop h3'), r = h.getBoundingClientRect(); return { x: r.x + 10, y: r.y + r.height / 2 }; }")
+        await pg.mouse.move(kp['x'], kp['y']); await pg.mouse.down(); await pg.mouse.move(kp['x'], kp['y'] - 200, steps=10)
+        tv = await pg.evaluate("() => document.querySelector('#keuze .paneel').style.transform")
+        await pg.mouse.up(); await pg.wait_for_timeout(300)
+        tn = await pg.evaluate("() => document.querySelector('#keuze .paneel').style.transform")
+        check('kop: omhoog in een kort venster veert hooguit 16 px mee en terug (zoals Thuis); loslaten naast het venster sluit het niet', tv == 'translateY(-16px)' and tn == '' and await pg.evaluate("() => !!document.getElementById('keuze')"), [tv, tn])
+        await pg.mouse.move(kp['x'], kp['y']); await pg.mouse.down(); await pg.mouse.move(kp['x'], kp['y'] + 200, steps=12)
+        td = await pg.evaluate("() => { const p = document.querySelector('#keuze .paneel'); return p ? p.style.transform : 'weg'; }")
+        await pg.mouse.up(); await pg.wait_for_timeout(400)
+        check('kop: omlaag vegen aan de kop sluit, net als aan het greepje', await pg.evaluate("() => !document.getElementById('keuze')"), td)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
