@@ -1026,6 +1026,34 @@ module.exports = async () => {
     controle('Retry-After 2 uur: hooguit 10 minuten wachten', rest > 590000 && rest <= 600000, rest);
     w.__doen.sync.drukTot = 0; w.close();
   }
+  /* 5zCP. De titel Synchroniseren als hint (6 dec): rood bij een probleem (niet gelukt, geen toegang, opnieuw aanmelden),
+     oranje bij offline met wachtende wijzigingen; niet bij "even wachten". */
+  if (deel('5zCP titel Synchroniseren rood of oranje (6 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const kl = () => d.querySelector('#scherm-instellingen .blok[data-klap="sync"] h2').className;
+    const k0 = kl();
+    const echt = od.fetch; let code = 507;
+    od.fetch = async (u, i) => (i && i.method === 'PUT' && /items\/id-doen\.json/.test(u) && code ? { ok: false, status: code, json: async () => ({}), headers: { get: () => null } } : echt(u, i));
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kti01', velden: { naam: 'Brood' } }]); await rust(2500);
+    const k1 = kl();
+    code = 0; w.__doen.planSync(0, true); await rust(2500);
+    const k2 = kl();
+    controle('gewoon: geen kleur; OneDrive vol (507): rood; daarna gelukt: weer gewoon', k0 === '' && k1 === 'rood' && k2 === '', [k0, k1, k2]);
+    od.druk = { keer: 1, na: '3' }; w.__doen.planSync(0, true); await rust(500);
+    const k3 = kl(), wolk = d.getElementById('wolkTekst').textContent; await rust(3500);
+    controle('even wachten (429): geen kleur', wolk === 'even wachten' && k3 === '', [wolk, k3]);
+    od.netwerkFout = 50; w.__doen.planSync(0, true); await rust(2500);
+    const k5 = kl(), off0 = w.__doen.sync.offline;
+    controle('offline zonder wachtende wijzigingen: geen kleur', off0 && k5 === '', [off0, k5]);
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kti02', velden: { naam: 'Kaas' } }]); await rust(2500);
+    const k4 = kl(), off = w.__doen.sync.offline;
+    controle('offline met een wijziging die wacht: oranje', off && k4 === 'oranje', [off, k4]);
+    od.netwerkFout = 0; w.__doen.planSync(0, true); await rust(2500);
+    w.eval("geenToegangMelden({ naam: 'doen' }); tekenWolk()"); await rust(200);
+    controle('geen toegang tot de map: rood', kl() === 'rood', kl());
+    w.close();
+  }
   /* 5zCJ. Kleinere antwoorden (6 dec, zoals Thuis): de kenmerken met $select, de downloadlink expliciet erbij; komt de
      link toch niet mee, dan één keer zonder $select en de rest van de sessie zonder. */
   if (deel('5zCJ kenmerken met $select, terugval zonder (6 dec)')) {

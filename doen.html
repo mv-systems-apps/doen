@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-o2qAC/adjA6Fu+u0ThP+iQl6/WvKZz3iTNdPvzJpIuc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-3TLZI2YQ+LIECvLWU8yuL4+AXXGsjNVTqMQ5PNpreuY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -399,6 +399,8 @@
   .kopbalk .pertel{margin-left:auto;flex-shrink:0}
   /* Instellingen: de naam vult de kop, rechts het telefoontje, (Synchroniseren) alles klappen en het pijltje. */
   #scherm-instellingen .blok > .kopbalk > h2{flex:1}
+  #scherm-instellingen .blok > .kopbalk > h2.rood{color:var(--rood)}
+  #scherm-instellingen .blok > .kopbalk > h2.oranje{color:var(--waarschuw)}
   .pertel.klein{vertical-align:-2px;margin-left:2px}
   .kopbalk{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--tint);border:1px solid var(--lijn);border-bottom:0;text-align:left;font:inherit}
   .blokmerk{display:inline-block;margin-left:8px;vertical-align:-3px;line-height:0}
@@ -844,7 +846,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0E4</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0E5</div>
   </section>
 </main>
 
@@ -4883,6 +4885,12 @@ function tekenToestand(auth, appMap) {
   else if (sync.laatst) { woord = 'Bijgewerkt'; sub = tijd(sync.laatst) + (wacht ? ' · ' + wacht : ''); }
   else { woord = 'Gekoppeld'; sub = wacht; }
   $('syncToestand').className = 'synctoestand' + (warn ? ' warn' : '');
+  /* De titel Synchroniseren als hint, ook als het blok dicht is: rood bij een probleem (opnieuw aanmelden, niet gelukt,
+     geen toegang), oranje als je offline bent en er wijzigingen wachten; niet bij "even wachten" (gaat vanzelf over).
+     Tijdens een ronde blijft de kleur staan (geen knipperen bij elke poging). */
+  const aan = !!(auth && auth.refresh), titelEl = document.querySelector('#scherm-instellingen .blok[data-klap="sync"] h2');
+  if (!sync.bezig || !aan || !appMap) titelEl.className = aan && sync.aanmelden ? 'rood' : !aan || !appMap ? ''
+    : sync.offline ? (wachtrij.length ? 'oranje' : '') : sync.fout && !drukWacht() ? 'rood' : '';
   $('syncIcoon').innerHTML = ic;
   $('syncWoord').textContent = woord;
   $('syncSub').textContent = sub;
