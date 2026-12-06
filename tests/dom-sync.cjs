@@ -809,5 +809,29 @@ module.exports = async () => {
     controle('bestand verdwijnt steeds: één keer aangemaakt in de eerste ronde', gemaakt === 1, 'aangemaakt ' + gemaakt + ' keer');
     w4.close();
   }
+  /* 5zC9. Microsoft te druk (429 met Retry-After, 6 dec): geen nieuwe ronde voor die tijd om, ook niet na een eigen
+     wijziging; het wolkje zegt "even wachten"; daarna vanzelf één ronde. */
+  if (deel('5zC9 te druk (429): Retry-After aangehouden (6 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    /* Zonder iets te versturen: na de wachttijd toch vanzelf één ronde. */
+    od.druk = { keer: 1, na: '2' }; w.__doen.planSync(0, true); await rust(400);
+    const w0 = d.getElementById('wolkTekst').textContent, m0 = od.verzoeken.length; await rust(2400);
+    controle('429 zonder wachtrij: na de wachttijd vanzelf een ronde (wolkje weer een tijd)', w0 === 'even wachten' && od.verzoeken.length > m0 && /^\d\d:\d\d$/.test(d.getElementById('wolkTekst').textContent), [w0, od.verzoeken.length - m0, d.getElementById('wolkTekst').textContent]);
+    od.druk = { keer: 1, na: '3' };
+    w.__doen.planSync(0, true); await rust(400);
+    const n0 = od.verzoeken.length, wolk1 = d.getElementById('wolkTekst').textContent;
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kdr01', velden: { naam: 'Brood' } }]); await rust(2000);
+    const tussendoor = od.verzoeken.length - n0;
+    await rust(1800);
+    controle('429 met Retry-After 3 s: "even wachten", geen verzoek ervoor (ook niet na een eigen wijziging), daarna vanzelf verstuurd',
+      wolk1 === 'even wachten' && tussendoor === 0 && /Brood/.test(R(od.bestanden['doen.json'].tekst)) && d.getElementById('wolkTekst').textContent !== 'even wachten', [wolk1, tussendoor, d.getElementById('wolkTekst').textContent]);
+    /* Zonder Retry-After: de gewone wachttijd (een eigen wijziging gaat meteen). */
+    od.druk = { keer: 1, na: '' }; w.__doen.planSync(0, true); await rust(400);
+    const wolk2 = d.getElementById('wolkTekst').textContent, n1 = od.verzoeken.length;
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kdr02', velden: { naam: 'Kaas' } }]); await rust(2500);
+    controle('429 zonder Retry-After: "niet gelukt", een eigen wijziging gaat meteen', wolk2 === 'niet gelukt' && od.verzoeken.length > n1 && /Kaas/.test(R(od.bestanden['doen.json'].tekst)), [wolk2]);
+    w.close();
+  }
 
 };

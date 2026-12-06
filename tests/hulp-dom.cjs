@@ -70,8 +70,8 @@ function onedrive(begintekst) {
   const zet = (naam, tekst) => { const id = od.bestanden[naam] ? od.bestanden[naam].id : 'id-' + naam + (od.nieuweIds ? '-' + teller : ''); od.bestanden[naam] = { tekst, eTag: '"e' + (teller++) + '"', id, gewijzigd: od.serverNu || new Date().toISOString() }; };
   if (begintekst !== null) zet('doen.json', J(begintekst));
   od.zet = zet;
-  const antwoord = (status, body) => ({
-    ok: status >= 200 && status < 300, status,
+  const antwoord = (status, body, kop) => ({
+    ok: status >= 200 && status < 300, status, headers: { get: (k) => (kop && kop[k]) || null },
     json: async () => body,
     arrayBuffer: async () => (body instanceof Uint8Array ? body : new TextEncoder().encode(String(body))).buffer
   });
@@ -96,6 +96,8 @@ function onedrive(begintekst) {
     if (od.geenToegang) return antwoord(404, {});
     /* od.netwerkFout: zoveel keer geen verbinding (zwak bereik). */
     if (od.netwerkFout > 0) { od.netwerkFout--; throw new TypeError('Failed to fetch'); }
+    /* od.druk: { keer, na }: zoveel keer 429 (Microsoft te druk), met Retry-After na (seconden). */
+    if (od.druk && od.druk.keer > 0) { od.druk.keer--; return antwoord(429, {}, { 'Retry-After': od.druk.na }); }
     /* od.token401: zoveel keer 401 (het toegangstoken geldt niet meer). */
     if (od.token401 > 0) { od.token401--; return antwoord(401, {}); }
     let m = /^\/me\/drive\/special\/approot:\/([^:?]+)(:\/content)?/.exec(g);

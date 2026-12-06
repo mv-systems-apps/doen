@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-vEGY4azbNsCNLkKyKB9OQU2o6tamKYm0nB3vpZ3ZK2U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-SUKs0AhZWB6Yh/iW42YNEgiIDqq5cLDMp0QpaWAfqhw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0C9</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0CA</div>
   </section>
 </main>
 
@@ -3042,7 +3042,16 @@ async function graph(pad, init, tweede) {
     const auth = await kvGet('auth');
     if (auth && auth.access) { await kvSet('auth', Object.assign({}, auth, { access: '', accessTot: 0 })); return graph(pad, init, true); }
   }
+  /* 429/503: Microsoft is even te druk. Met een opgegeven wachttijd (Retry-After) wacht elke volgende ronde minstens zo lang. */
+  if (res.status === 429 || res.status === 503) { const ms = wachtVanServer(res); if (ms) sync.drukTot = Math.max(sync.drukTot, Date.now() + ms); }
   return res;
+}
+/* Retry-After in ms: seconden of een datum; hooguit een uur; 0 als hij ontbreekt of niet te lezen is. */
+function wachtVanServer(res) {
+  const v = String((res.headers && res.headers.get && res.headers.get('Retry-After')) || '').trim();
+  if (!v) return 0;
+  const ms = /^\d+$/.test(v) ? +v * 1000 : Date.parse(v) - Date.now();
+  return isFinite(ms) && ms > 0 ? Math.min(ms, 36e5) : 0;
 }
 
 /* Bij het openen: nadert de grens van 24 uur en is er netwerk, dan vraagt de app
@@ -3557,6 +3566,8 @@ const sync = {
   gestart: 0, rondeKlaar: 0, rondes: 0, bezig: false, opnieuw: false, klok: null, laatst: 0, overslaan: new Map(),
   /* Mislukt: foutmelding, offline, opnieuw aanmelden nodig, aantal en tijd van de laatste mislukte ronde (wachten), onleesbare bestanden. */
   fout: '', offline: false, aanmelden: false, mislukt: 0, mislukOp: 0, leesFout: new Set(),
+  /* Microsoft te druk (429/503 met Retry-After): tot dit moment geen nieuwe ronde, ook niet direct. */
+  drukTot: 0,
   /* Klok: de nieuwste dag volgens de server, en of de verdachte klok en het klokverschil al gemeten zijn (rondeBestand). */
   nieuwsteDag: '', gepeild: false, scheefGepeild: false,
   /* Andere mapbestanden: op te halen (halen, zoek), zoekend naar verhuisde items (zwervers), oude formaten omzetten, de mappen volgens doen.json. */
@@ -3847,7 +3858,7 @@ function vervangLokaal(alias) {
 }
 
 /* Na een mislukte ronde (geen bereik, server) steeds langer wachten: 10 s, 30 s, 1 min, dan hooguit 5 min.
-   direct (een eigen wijziging, "Nu synchroniseren"): niet wachten. */
+   direct (een eigen wijziging, "Nu synchroniseren"): niet wachten. Een wachttijd van Microsoft (drukWacht) geldt altijd. */
 const SYNC_TERUG = [10e3, 30e3, 60e3, 300e3];
 function terugWacht() {
   if (!sync.mislukt) return 0;
@@ -3857,10 +3868,11 @@ function terugWacht() {
    (testhaak), zodat die kunnen wachten tot het rustig is zonder functies te vervangen. */
 let rondeGepland = false;
 let rondeLoopt = 0;
+function drukWacht() { return Math.max(0, sync.drukTot - Date.now()); }
 function planSync(ms, direct) {
   clearTimeout(sync.klok);
   rondeGepland = true;
-  sync.klok = setTimeout(synchroniseerNu, direct ? ms : Math.max(ms, terugWacht()));
+  sync.klok = setTimeout(synchroniseerNu, Math.max(direct ? ms : Math.max(ms, terugWacht()), drukWacht()));
 }
 
 async function synchroniseerNu() {
@@ -4332,6 +4344,8 @@ async function syncRonde() {
     else if (aantalNuTeVersturen(wachtrij) && !sync.offline && !sync.fout) planSync(SYNC_PAUZE);
     /* Iets dat nog in zijn Ongedaan-tijd zit (map verwijderen): daarna versturen. */
     else if (wachtrij.some((h) => h.wacht > Date.now()) && !sync.offline) planSync(Math.min(...wachtrij.filter((h) => h.wacht > Date.now()).map((h) => h.wacht)) - Date.now() + 200, true);
+    /* Microsoft vroeg om te wachten: precies die tijd, dan één ronde (ook als het om één bestand ging). */
+    else if (drukWacht() && !sync.offline && !sync.aanmelden) planSync(0, true);
     /* Mislukt met iets dat nog weg moet: zelf opnieuw, na de wachttijd (niet bij opnieuw aanmelden: dat wacht op jou). */
     else if (sync.mislukt && aantalBekend(wachtrij) && !sync.offline && !sync.aanmelden) planSync(0);
     nieuwereWijzigingenMelden();
@@ -4773,6 +4787,7 @@ function tekenWolk() {
     else if (!appMap) tekst = 'geen OneDrive-map';
     else if (sync.bezig) tekst = 'bezig…';
     else if (sync.offline) tekst = 'offline' + (wachtrij.length ? ' · ' + wachtrij.length : '');
+    else if (sync.fout && drukWacht()) tekst = 'even wachten';
     else if (sync.fout) tekst = 'niet gelukt';
     else if (sync.laatst) tekst = new Date(sync.laatst).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
     else tekst = 'gekoppeld';
