@@ -797,7 +797,7 @@ async def main():
           const p = document.querySelector('#keuze .paneel'), v = document.getElementById('mapNaam'), u = [getComputedStyle(p).backgroundColor, getComputedStyle(v).borderTopColor];
           window.__doen.sluitKeuze(); await w(); return u.join('|'); }''')
         check('pop-ups grijs, hun velden met rand', r == 'rgb(243, 245, 248)|rgb(199, 208, 218)', r)
-        # Tekens achter een naam (4 dec): link, Nieuw en ster allemaal 11 px na de naam (tot de tekening).
+        # Tekens achter een naam (4 dec; 6 dec 10 px zoals Thuis): link, Nieuw en ster allemaal 10 px na de naam (tot de tekening).
         r = await pg.evaluate('''() => { window.__doen.toonScherm('doen'); const box = document.getElementById('doenLijst'), vandaag = window.__doen.datumTekst(new Date());
           const eind = (nm) => { const g = document.createRange(); g.selectNodeContents(nm); return [...g.getClientRects()].pop().right; };
           const links = (el) => Math.min(...[...el.querySelectorAll('path, polygon')].map((x) => x.getBoundingClientRect().left));
@@ -806,7 +806,7 @@ async def main():
           const kop = document.createElement('div'); const sp = document.createElement('span'); sp.textContent = 'Proef'; kop.appendChild(sp); blokMerk(kop, 'fav'); box.prepend(a, l, kop);
           const u = [links(a.querySelector('.innieuw')) - eind(a.querySelector('.nm')), links(l.querySelector('.heeftlink')) - eind(l.querySelector('.nm')), links(kop.querySelector('.blokmerk')) - eind(sp)].map(Math.round);
           a.remove(); l.remove(); kop.remove(); return u.join('|'); }''')
-        check('Nieuw-teken, link en ster: 11 px na de naam', r == '11|11|11', r)
+        check('Nieuw-teken, link en ster: 10 px na de naam (zoals Thuis)', r == '10|10|10', r)
         # De schakelaars zijn weg (4 dec): velden in Instellingen wit met rand; het bewerkscherm licht grijs met witte velden.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), c = (e) => getComputedStyle(e); window.__doen.toonScherm('instellingen'); const v = document.getElementById('archiefBewaren');
           const u = [c(v).backgroundColor, c(v).borderTopColor, typeof randloos, typeof vlakloos, typeof filterloos]; window.__doen.toonScherm('doen'); const id = window.__doen.acties.find((a) => !a.klaar).id; window.__doen.actieOpenen(id); await w();

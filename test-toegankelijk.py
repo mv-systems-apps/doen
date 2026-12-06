@@ -111,7 +111,7 @@ async def main():
         goed = pd == 'rgb(240, 68, 56)|rgb(240, 68, 56)' and pl == 'rgb(180, 35, 24)|rgb(180, 35, 24)'
         print(f"  {'ok  ' if goed else 'FOUT'} prullenbak: donker #F04438, licht #B42318" + ('' if goed else ' — ' + pd + ' / ' + pl))
         if not goed: fouten.append('prullenbak rood')
-        # Linkteken (6 dec): overal even ver na de naam (11 px tot de tekening, 9 tot het svg) en even hoog; in Mappen stond het te dicht op de naam.
+        # Linkteken (6 dec): overal even ver na de naam (10 px tot de tekening, 8 tot het svg, zoals Thuis), midden op de regel en even hoog; in Mappen stond het te dicht op de naam.
         LINK = """async () => { const w = () => new Promise((x) => setTimeout(x, 80)); sluitKeuze(); donkerZetten({ stand: 'uit' });
           const meet = (waar) => [...document.querySelectorAll(waar + ' .heeftlink')].filter((l) => l.offsetParent).map((l) => {
             const s = l.querySelector('svg').getBoundingClientRect(); let n = l.previousSibling; while (n && !(n.textContent || '').trim()) n = n.previousSibling;
@@ -133,8 +133,8 @@ async def main():
           mapOpenen('c0001'); await w(); const s = meet('#mapScherm'); mapSluiten(); toonScherm('doen'); await w();
           return JSON.stringify({ a, m, s, over }); }"""
         lk = json.loads(await pg.evaluate(LINK)); alle = lk['a'] + lk['m'] + lk['s']
-        goed = bool(lk['a']) and bool(lk['m']) and bool(lk['s']) and all(8 <= g <= 10 for g, _ in alle) and max(v for _, v in alle) - min(v for _, v in alle) <= 1 and lk['over'] <= 2
-        print(f"  {'ok  ' if goed else 'FOUT'} linkteken: overal 11 px na de naam (tot de tekening) en even hoog (Lijsten, Mappen, mapscherm), ook na een afgekapte naam" + ('' if goed else ' — ' + str(lk)))
+        goed = bool(lk['a']) and bool(lk['m']) and bool(lk['s']) and all(7 <= g <= 9 for g, _ in alle) and all(abs(v) <= 1 for _, v in alle) and max(v for _, v in alle) - min(v for _, v in alle) <= 1 and lk['over'] <= 2
+        print(f"  {'ok  ' if goed else 'FOUT'} linkteken: overal 10 px na de naam (tot de tekening) en midden op de regel, zoals Thuis (Lijsten, Mappen, mapscherm), ook na een afgekapte naam" + ('' if goed else ' — ' + str(lk)))
         if not goed: fouten.append('linkteken')
         if pagefout: print('  FOUT pagina: ' + '; '.join(pagefout)); fouten.append('pagina')
         await b.close()
