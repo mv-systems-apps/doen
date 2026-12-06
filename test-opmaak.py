@@ -1093,6 +1093,17 @@ async def main():
           donkerZetten({ stand: 'uit' }); await w(); return uit; }""")
         check('merkknoppen: uit grijs, aan in eigen kleur (punaise, ! effen rood, ↓ blauw), licht en donker', mk == [True, True, True, True], mk)
         await opmaak_voorbeeld(b, pagefout)
+        # Lijsten en Archief (6 dec): de filterbalk en het eerste blok op dezelfde hoogte, dan springt het scherm niet bij wisselen.
+        sctx = await b.new_context(viewport={'width': 360, 'height': 760}); sp = await sctx.new_page()
+        await sp.add_init_script(KORT); await sp.goto(BASIS + 'doen.html'); await sp.wait_for_timeout(700); await sp.evaluate(VOORBEELD); await sp.wait_for_timeout(300)
+        MEET = """() => { const r = (sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.offsetParent); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; };
+          const f = r('#doenFilters, #archiefScherm .logtijd'), e = r('#doenLijst .blok, #archiefScherm .loggroep'); return JSON.stringify([f, e && e[0]]); }"""
+        await sp.evaluate("() => { document.querySelectorAll('#meldingen .melding').forEach((m) => m.remove()); toonScherm('doen'); tekenLijsten(); }"); await sp.wait_for_timeout(300)
+        ml = await sp.evaluate(MEET)
+        await sp.evaluate("() => logOpenen('archief')"); await sp.wait_for_timeout(400)
+        ma = await sp.evaluate(MEET)
+        check('Lijsten en Archief: filterbalk (40 px) en eerste blok op dezelfde hoogte (scherm springt niet)', ml == ma and '40]' in ml, [ml, ma])
+        await sctx.close()
         # Een ander formaat (6 dec, review 10: één luisteraar): de taglijst past zich aan de nieuwe hoogte aan, en een lange
         # mapnaam in de kop wordt bij een smaller scherm alleen het icoon (krap).
         fctx = await b.new_context(viewport={'width': 390, 'height': 760}); fp = await fctx.new_page()

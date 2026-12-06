@@ -483,12 +483,13 @@
   .kopbalk .naararchief{margin-left:auto} /* rechts in de kop Huidig */
   .schakel:disabled{opacity:.4;cursor:default} /* Bijschrift naast het icoon terwijl Knoppen zonder bijschrift aan staat */
   #keuze .naararchiefknop{flex:1;display:flex;align-items:center;justify-content:center;gap:8px} /* Doen sluiten?: de voorkeursknop, over de hele breedte */
+  #archiefScherm .wdkop{padding-top:8px;margin-bottom:6px} /* filters en eerste blok op dezelfde hoogte als op Lijsten: het scherm springt niet bij wisselen (6 dec) */
   #archiefScherm .wdkop .logtal{font-size:17px;color:var(--grijs);margin-left:-10px} /* het aantal direct rechts van het doosje */
   #archiefScherm .wdkop .logicoon{width:44px;height:44px;display:flex;align-items:center;justify-content:center} /* 4 px: twee gevulde knoppen raken elkaar niet */
   .wdkop .logtijd{display:flex;gap:4px} /* Herhaal op dezelfde afstand erachter; het groen onderscheidt */
   /* Archief: het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
      op één regel; past hij niet naast de filters (34 px), dan alleen het symbool (de schermlezer hoort de naam). */
-  .wdkop .logfilter{width:34px;height:36px;border:0;padding:0;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .wdkop .logfilter{width:34px;height:40px;border:0;padding:0;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
   /* Het lijstscherm: naam en eronder de map. */
   .wdkop h2.metsub{display:flex;flex-direction:column;line-height:1.15}
   .wdkop h2.metsub .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
@@ -876,7 +877,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-107</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-108</div>
   </section>
 </main>
 
