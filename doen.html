@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gx2AmhUDbPXESQKwFAqYNh6NvYpRFRJiCX4WulhA1jg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-2i1m8c5RGH4uNDlRL9a/RAsp/r06vIGcydMGnD6bli4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -33,7 +33,7 @@
     --map-kobalt:#2D69EB; --map-paars:#8850E9; --map-framboos:#D81B79; --map-steenrood:#D92E1B; --map-oker:#AF5B07;
     --map-groen:#178344; --map-groenblauw:#0C7D8F;
     /* rollen: vlakken (kaarten, gevulde knoppen) los van de lijnen en tekst, zodat de donkere modus ze apart kan zetten */
-    --venster:var(--achter); --venster-dim:.35; --venster-rand:transparent; --oppervlak:var(--wit); --accent-vlak:var(--accent); --accent2-vlak:var(--accent2); --herhaal-aan:var(--herhaal);
+    --op-accent:var(--wit); --venster:var(--achter); --venster-dim:.35; --venster-rand:transparent; --oppervlak:var(--wit); --accent-vlak:var(--accent); --accent2-vlak:var(--accent2); --herhaal-aan:var(--herhaal);
     /* kanalen voor doorzichtige tinten: rgba(var(--…-rgb), a) */
     --accent-rgb:51,78,104; --wit-rgb:255,255,255; --schaduw-rgb:20,30,50; --schaduw-donker-rgb:16,32,48; --schaduw-paars-rgb:30,20,80; --zwart-rgb:0,0,0;
   }
@@ -48,7 +48,7 @@
     --prio-laag-vlak:#1E2C44; --filter-nu:#F08A4B; --filter-later:#4FB3CF; --filter-herhaal:#6CC070; --rood:#F07167;
     --oranje-bg:#3A2A14; --oranje:#F3C27A;
     --accent-rgb:155,187,221; --schaduw-rgb:0,0,0; --schaduw-donker-rgb:0,0,0; --schaduw-paars-rgb:0,0,0;
-    --venster:var(--oppervlak); --venster-dim:.6; --venster-rand:rgba(var(--wit-rgb),.14);}
+    --op-accent:var(--achter); --venster:var(--oppervlak); --venster-dim:.6; --venster-rand:rgba(var(--wit-rgb),.14);}
   /* Iconen uit het script hebben hun kleur in de tekening (stroke/fill); een CSS-regel wint daarvan. Lijnen worden licht,
      vlakken in het accent het donkere accentvlak (met een wit vinkje erin). */
   :root.donker [stroke="#334E68"]{stroke:var(--accent)} :root.donker [stroke="#5A6472"]{stroke:var(--grijs)} :root.donker [stroke="#6B7482"]{stroke:var(--grijs-licht)} :root.donker [stroke="#8D96A6"]{stroke:var(--grijs-icoon)} :root.donker [stroke="#9FB3C8"]{stroke:var(--blauwgrijs)} :root.donker [stroke="#5B6C8F"]{stroke:var(--herhaal)} :root.donker [stroke="#A84A0A"]{stroke:var(--waarschuw)} :root.donker [stroke="#0A6570"]{stroke:var(--nieuw)} :root.donker [stroke="#B42318"]{stroke:var(--rood)} :root.donker [stroke="#C62828"]{stroke:var(--prio-hoog)} :root.donker [stroke="#1F63B8"]{stroke:var(--prio-laag)} :root.donker [stroke="#C2410C"]{stroke:var(--filter-nu)} :root.donker [stroke="#0E6E8C"]{stroke:var(--filter-later)} :root.donker [stroke="#2F7D32"]{stroke:var(--filter-herhaal)}
@@ -553,9 +553,9 @@
   /* Kleuren: alle acht op één rij, van de linker- tot de rechterrand van de velden; tikvlak 44 px, het rondje
      36 px; de gekozen met een ring binnen het tikvlak (steekt niet uit). */
   .kleuren{display:flex;justify-content:space-between;padding:4px 0}
-  .kleuren button{position:relative;width:44px;height:44px;margin:0 -4px;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  .kleuren button{position:relative;width:44px;height:44px;margin:0 -4px;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--wit)}
   .kleuren button::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--k)}
-  .kleuren button svg{position:relative}
+  .kleuren button svg{position:relative} .kleuren button.opaccent{color:var(--op-accent)}
   .kleuren button[aria-checked="true"]::before{inset:6px;box-shadow:0 0 0 2px var(--oppervlak),0 0 0 4px var(--tekst)}
   .kopbalk .volgorde[aria-pressed="true"]{background:var(--accent-vlak)}
   /* Aan: witte rondjes op het accent. */
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0D1</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0D2</div>
   </section>
 </main>
 
@@ -6792,8 +6792,10 @@ function mapBewerken(id) {
     for (const sl of KLEUREN) {
       const b = document.createElement('button');
       b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(st.kleur === sl)); b.setAttribute('aria-label', KLEUR_NAAM[sl]);
-      b.style.setProperty('--k', KLEUR_HEX[sl]);
-      if (st.kleur === sl) b.innerHTML = icoon('VINK_WIT', { maat: 22, dikte: '3' });
+      /* Als variabele (kleurVar): Leisteen is in donker licht, zoals het mapje; het vinkje dan donker (--op-accent). */
+      b.style.setProperty('--k', kleurVar(KLEUR_HEX[sl]));
+      if (sl === 'leisteen') b.classList.add('opaccent');
+      if (st.kleur === sl) b.innerHTML = icoon('VINK_WIT', { maat: 22, dikte: '3', kleur: 'currentColor' });
       b.addEventListener('click', () => { st.kleur = sl; kleuren(); titelIc(); });
       kleurDoel.appendChild(b);
     }

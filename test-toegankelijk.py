@@ -87,6 +87,15 @@ async def main():
         goed = d[0] == 'rgb(27, 34, 43)' and d[1] == 'rgb(17, 22, 28)' and '0.14' in d[2] and d[3] == 'rgba(0, 0, 0, 0.6)' and l[0] == l[1] and l[3].endswith('0.35)')
         print(f"  {'ok  ' if goed else 'FOUT'} venster in donker lichter dan de pagina, randje boven, verduistering 60%; licht ongewijzigd" + ('' if goed else ' — ' + vd + ' / ' + vl))
         if not goed: fouten.append('venster donker')
+        # Kleurstaal Leisteen (6 dec): in donker licht zoals het mapje, met een donker vinkje; in licht ongewijzigd.
+        STA = """async (aan) => { sluitKeuze(); donkerZetten({ stand: aan ? 'aan' : 'uit' }); mapBewerken('c0001'); await new Promise((x) => setTimeout(x, 50));
+          [...document.querySelectorAll('#mapKleur button')].find((b) => b.getAttribute('aria-label') === 'Leisteen').click(); await new Promise((x) => setTimeout(x, 30));
+          const b = [...document.querySelectorAll('#mapKleur button')].find((x) => x.getAttribute('aria-label') === 'Leisteen'), sv = b.querySelector('svg');
+          const r = [getComputedStyle(b, '::before').backgroundColor, sv ? getComputedStyle(sv).stroke : 'geen vinkje'].join('|'); sluitKeuze(); donkerZetten({ stand: 'uit' }); return r; }"""
+        sd = await pg.evaluate(STA, True); sl = await pg.evaluate(STA, False)
+        goed = sd == 'rgb(155, 187, 221)|rgb(17, 22, 28)' and sl == 'rgb(51, 78, 104)|rgb(255, 255, 255)'
+        print(f"  {'ok  ' if goed else 'FOUT'} kleurstaal Leisteen: donker licht met donker vinkje, licht ongewijzigd" + ('' if goed else ' — ' + sd + ' / ' + sl))
+        if not goed: fouten.append('kleurstaal Leisteen')
         if pagefout: print('  FOUT pagina: ' + '; '.join(pagefout)); fouten.append('pagina')
         await b.close()
     print('\n' + ('GEEN FOUTEN' if not fouten else f'{len(fouten)} FOUT(EN): ' + ', '.join(fouten)))
