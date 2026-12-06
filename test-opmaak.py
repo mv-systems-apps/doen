@@ -218,15 +218,15 @@ async def main():
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
           const kop = document.querySelector('#actieScherm .wdkop'), kn = [...kop.querySelectorAll('button')].filter((b) => b.offsetParent);
           const rs = kn.map((b) => b.getBoundingClientRect()), kr = document.getElementById('actieDicht').getBoundingClientRect(), kp = kop.getBoundingClientRect();
-          const groep = rs[5].right - rs[1].left, gat = rs[1].left - rs[0].right; // 4 dec: omzetten | punaise ! ↓ oog kruisje
+          const groep = rs[5].right - rs[2].left, gat = rs[2].left - rs[1].right, paar = rs[1].left - rs[0].right; // 6 dec: omzetten oog | punaise ! ↓ kruisje
           const res = [kn.length, rs.every((r) => Math.round(r.top) === Math.round(rs[0].top)), rs.every((r) => Math.round(r.width) === Math.round(kr.width) && Math.round(r.height) === Math.round(kr.height)),
-            Math.round(kr.width), rs[0].left >= kp.left && rs[rs.length - 1].right <= kp.right, groep < 5 * 44 + 4 * 6 + 1, gat > 8];
+            Math.round(kr.width), rs[0].left >= kp.left && rs[rs.length - 1].right <= kp.right, groep < 4 * 44 + 3 * 6 + 1, gat > 8 && paar <= 8];
           document.querySelector('#wanneerSoort button[aria-label="Dag"]').click(); await new Promise((x) => setTimeout(x, 50));
           const bl = document.getElementById('wanneerBlader'), cb = getComputedStyle(bl), cl = getComputedStyle(document.getElementById('actieLink')), lab = getComputedStyle(bl.querySelector('label'));
           res.push(Math.round(bl.getBoundingClientRect().height) === Math.round(document.getElementById('actieLink').getBoundingClientRect().height), cb.borderTopWidth === cl.borderTopWidth && cb.borderTopColor === cl.borderTopColor,
             cb.borderTopLeftRadius === cl.borderTopLeftRadius, lab.fontSize === cl.fontSize, lab.fontWeight, lab.textDecorationLine);
           window.__doen.actieDicht(); return res.join(); }''')
-        check('bewerkscherm: zes knoppen in de kop (4 dec: omzetten | punaise, !, ↓, lezen, kruisje; de notitieknoppen alleen in de notitie) op één regel, 44 x 44 als het kruisje, in twee groepen, binnen 360 px; datum als invoerveld (hoogte, rand, hoek, letter, niet vet, niet onderstreept)', r == '6,true,true,44,true,true,true,true,true,true,true,400,none', r)
+        check('bewerkscherm: zes knoppen in de kop (6 dec: omzetten, lezen | punaise, !, ↓, kruisje; de notitieknoppen alleen in de notitie) op één regel, 44 x 44 als het kruisje, in twee groepen, binnen 360 px; datum als invoerveld (hoogte, rand, hoek, letter, niet vet, niet onderstreept)', r == '6,true,true,44,true,true,true,true,true,true,true,400,none', r)
         # Stap 9: het Lijst-veld oogt als de andere velden (hoogte, rand, hoek, letter, afstand label-veld); de omzetknop is
         # even groot als de prullenbak.
         r = await pg.evaluate('''async () => {
@@ -317,8 +317,8 @@ async def main():
           const a = kn.slice(1).map((r, i) => Math.round(r.left - kn[i].right)).map((x) => (x > 8 ? 'gat' : x)); window.__doen.actieDicht();
           window.__doen.actieLezen(window.__doen.acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 50));
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
-          const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)); window.__doen.sluitKeuze(); return a.join() + '|' + b.join(); }''')
-        check('knoppen in de kop 4 px uit elkaar, twee groepen (bewerkscherm 4 dec: omzetten | punaise ! ↓ oog kruisje) en in het leesvenster vanuit de lijst (Nieuw, punaise, ! en ↓, kruisje)', r == 'gat,4,4,4,4|4,4,4,4', r)
+          const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)).map((x) => (x > 8 ? 'gat' : x)); window.__doen.sluitKeuze(); return a.join() + '|' + b.join(); }''')
+        check('knoppen in de kop 4 px uit elkaar, twee groepen (6 dec: bewerkscherm omzetten oog | punaise ! ↓ kruisje; leesvenster oog Nieuw | punaise ! ↓ kruisje)', r.split('|')[0].split(',')[1:] == ['gat', '4', '4', '4'] and int(r.split(',')[0]) <= 8 and r.split('|')[1] == 'gat,4,4,4', r)
         # Grote knoppen (1 dec): 48 px, zo hoog als de zoekvelden (Instellingen: Aanmelden e.d.).
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 50));
           const h = [...document.querySelectorAll('#scherm-instellingen .knop')].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)); window.__doen.toonScherm('doen');
@@ -829,7 +829,7 @@ async def main():
         kz = "() => [...document.querySelectorAll('#actieScherm .wdkop button')].filter((b) => b.offsetParent).map((b) => b.getAttribute('aria-label')).join(',')"
         k1 = await pg.evaluate(kz); await pg.click('#actieNotitie'); await stil(pg, 80); k2 = await pg.evaluate(kz)
         await pg.evaluate("() => window.__doen.actieDicht()")
-        check('bewerkscherm: buiten de notitie punaise, ! en ↓ in de kop; in de notitie de notitieknoppen; Nieuw niet in het bewerkscherm', k1.split(',')[1:4] == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'] and 'Nieuw' not in k1 and k2.split(',')[1:4] == ['Datum bovenaan', 'Regel bovenaan', 'Regel onderaan'] and 'Vastzetten' not in k2, k1 + ' / ' + k2)
+        check('bewerkscherm: buiten de notitie punaise, ! en ↓ in de kop; in de notitie de notitieknoppen; Nieuw niet in het bewerkscherm', k1.split(',')[1:5] == ['Lezen', 'Vastzetten', 'Belangrijk', 'Onbelangrijk'] and 'Nieuw' not in k1 and k2.split(',')[1:5] == ['Lezen', 'Datum bovenaan', 'Regel bovenaan', 'Regel onderaan'] and 'Vastzetten' not in k2, k1 + ' / ' + k2)
         # Overloop (4 dec): wat niet in de kop van het bewerkscherm past, staat in het leesvenster; niets dubbel, samen alle drie.
         ov = []
         for bw in (280, 296, 310, 320, 360, 1280):

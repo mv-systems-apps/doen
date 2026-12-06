@@ -332,7 +332,7 @@ module.exports = async () => {
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), lezen, kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Regel bovenaan,Regel onderaan,Vastzetten,Belangrijk,Onbelangrijk,actieLees,actieDicht'
+    controle('kop: wisselknop, lezen (6 dec: links), de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,actieLees,Datum bovenaan,Regel bovenaan,Regel onderaan,Vastzetten,Belangrijk,Onbelangrijk,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: gevuld rondje met vinkje (wat het is; 4 dec), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && !!om.querySelector('circle[fill="#334E68"]') && !!om.querySelector('path[d="M7.6 12.4l3.2 3.2 5.6-6.4"][stroke="#FFFFFF"]') && !om.querySelector('path[d="M4 2h11l5 5v15H4z"]')
@@ -477,4 +477,24 @@ module.exports = async () => {
     (w.__doen.sluitKeuze(), w.__doen.actieDicht()); await stil(20);
   }
 
+  /* 5zCE. Knoppen bovenin (6 dec): rechts in het leesvenster en het bewerkscherm dezelfde volgorde (punaise, belangrijk,
+     onbelangrijk, kruisje); links het eigen icoon met Nieuw (leesvenster) of Lezen (bewerkscherm) ernaast. */
+  if (deel('5zCE knoppen bovenin: zelfde volgorde in leesvenster en bewerkscherm (6 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const id = w.__doen.acties.find((a) => a.naam === 'Melk').id;
+    const soort = (el) => el.classList.contains('kruis') || el.id === 'actieDicht' ? 'x' : el.id === 'actieLees' ? 'oog' : el.id === 'actieOmzetten' ? 'omzet'
+      : el.classList.contains('leesplek') ? 'oogicoon' : (/merk-(\w+)/.exec(el.className) || [])[1] || (el.classList.contains('notknoppen') ? 'not' : el.tagName.toLowerCase());
+    w.eval('actieLezen(zoekItem(' + JSON.stringify(id) + '))'); await stil(60);
+    const kopL = d.querySelector('#keuze .kop');
+    const lees = [...kopL.children].filter((x) => !x.hidden).map(soort).join(), inLinks = !!kopL.querySelector('.leesplek .merk-nieuw');
+    w.__doen.sluitKeuze(); await stil(30);
+    w.eval('actieOpenen(' + JSON.stringify(id) + ')'); await stil(80);
+    /* Met de (verborgen) notitieknoppen: die horen links, ná lezen (bij het notitieveld staan ze daar). */
+    const bew = [...d.querySelectorAll('#actieScherm .wdkop > :not(h2)')].filter((x) => !x.hidden).map(soort).join();
+    const staart = (t) => t.split(',').slice(-2).join();
+    controle('leesvenster: oog met Nieuw links, rechts punaise, belangrijk, onbelangrijk, kruisje', lees === 'oogicoon,vast,hoog,laag,x' && inLinks, lees + ' nieuw links: ' + inLinks);
+    controle('bewerkscherm: omzetten en lezen links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster)', /^omzet,oog,not,vast/.test(bew) && bew.split(',').pop() === 'x' && bew.indexOf('oog') < bew.indexOf('vast'), bew);
+    w.close();
+  }
 };

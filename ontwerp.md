@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (6-12-2026): in gebruik, versie 1352952-0D0, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (6-12-2026): in gebruik, versie 1352952-0D1, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -196,8 +196,9 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   50, 100, 250, 500. Leeg: "Niets gearchiveerd".
 
 ### 5.4 Bewerkscherm (item) en leesvenster
-- Kop: wisselknop (toont wat het item is, een tik zet om), punaise, !, ↓ (in de notitie: de drie notitieknoppen),
-  oog (leesvenster eroverheen, slaat niets op), kruisje. Wat niet past valt weg en staat in het leesvenster.
+- Kop: links wisselknop (toont wat het item is, een tik zet om) en oog (leesvenster eroverheen, slaat niets op);
+  rechts punaise, !, ↓ (in de notitie: de drie notitieknoppen) en kruisje. Wat niet past valt weg en staat in het
+  leesvenster. Rechts staan in het bewerkscherm en het leesvenster dezelfde knoppen in dezelfde volgorde (6 dec).
 - Velden: Naam (zonder label), Notitie, datumveld (kalendericoon = naar nu, pijlen ‹ ›), Dag/Wk/Mnd/Kw/Jr met
   Herh. (bij een actie), Link (icoon opent hem), Lijst, Map (een andere map = verplaatsen). Onderin prullenbak en Opslaan.
 - Een item gaat pas uit Nieuw als je iets verandert en opslaat.
@@ -205,7 +206,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   volgende start gaat het bewerkscherm er weer mee open, als nog niet opgeslagen. Alleen de velden die je veranderde,
   over de stand van het item op dat moment. Is het item weg: de tekst in het logboek.
 - Sluiten met een wijziging: de vraag Weggooien/Opslaan; een tabblad sluiten: de vraag van de browser.
-- **Leesvenster**: knoppen (Nieuw, punaise, !, ↓, kruisje), de naam voluit, lijst · map, datum voluit, notitie,
+- **Leesvenster**: links het oog met Nieuw, rechts punaise, !, ↓, kruisje; de naam voluit, lijst · map, datum voluit, notitie,
   link. Vanuit de lijst alle knoppen; vanuit het bewerkscherm alleen wat niet in de kop past.
 
 ### 5.5 Instellingen

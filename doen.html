@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-rs2qvpgz7q+OUWTdwgrqeozeGk32DPk/miUPRjCsUEE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gx2AmhUDbPXESQKwFAqYNh6NvYpRFRJiCX4WulhA1jg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -160,7 +160,7 @@
      zichtbaar als zo'n 20 px wit oogde. */
   #actieScherm #wanneerVeld{margin-top:-4px;margin-bottom:-4px}
   #actieScherm .wdkop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
-  #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* zonder notitieknoppen: de rest naar rechts */
+  #actieScherm .wdkop:not(.metnot) #actieLees{margin-right:auto} /* links omzetten en lezen; zonder notitieknoppen de rest naar rechts */
   #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
   #actieScherm .wdkop .notknop svg{width:24px;height:24px}
@@ -839,7 +839,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-0D0</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-0D1</div>
   </section>
 </main>
 
@@ -7094,7 +7094,8 @@ function merkInKop() {
 function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
   const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
   if (!vind()) return;
-  const kruis = kop.querySelector('.kruis, #actieLees, #actieDicht'); // in het bewerkscherm links van het oog
+  /* Rechts, vóór het kruisje, in elk venster dezelfde volgorde (punaise, belangrijk, onbelangrijk); Nieuw in het leesvenster links naast het oog. */
+  const kruis = kop.querySelector('.kruis, #actieDicht'), links = kop.querySelector(':scope > .leesplek');
   /* Eén keer maken en daarna alleen bijwerken: de focus blijft op de knop die je aantikte. */
   const knoppen = [];
   /* Het bewerkscherm (rond): één prioriteitsknop die rondgaat (gewoon → ! → ↓), anders past de kop niet op 360 px. */
@@ -7116,7 +7117,7 @@ function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
     zet(); knoppen.push(zet);
     /* Belangrijk en onbelangrijk sluiten elkaar uit: na een tik beide bijwerken. */
     k.addEventListener('click', () => { if (eigen) { nieuwEigen.wissel(); return; } actieMerk(id, veld, waarde, b); for (const z of knoppen) z(); });
-    kop.insertBefore(k, kruis);
+    if (kl === 'nieuw' && links) links.appendChild(k); else kop.insertBefore(k, kruis);
   }
 }
 /* Blaadje (notitie): op de plek van het rondje, even groot, zodat de namen uitgelijnd blijven. */
@@ -8551,9 +8552,10 @@ function actieOpenen(id, b) {
   link.addEventListener('input', () => { bewerkStand.link = link.value; });
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
   $('actieDicht').addEventListener('click', () => { if (bewerkGewijzigd()) actieVraag(); else actieDicht(); });
-  /* Lezen: links van het kruisje. Het leesvenster komt óver het bewerkscherm, met wat er nu in staat; niets opgeslagen. */
+  /* Lezen: links, naast het omzetten (rechts staan in elk venster dezelfde knoppen). Het leesvenster komt óver het
+     bewerkscherm, met wat er nu in staat; niets opgeslagen. */
   { const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'icoonknop'; lk.id = 'actieLees'; lk.setAttribute('aria-label', 'Lezen'); lk.innerHTML = OOG(24);
-    $('actieDicht').before(lk);
+    $('actieOmzetten').after(lk);
     /* Punaise, belangrijk en onbelangrijk in de kop, op de plek van de notitieknoppen (die alleen in het notitieveld).
        Bij een open actie of notitie; wat niet past staat in het leesvenster. */
     const r0 = itemVan(bewerkStand.oud); if (r0 && !r0.klaar) actieMerkKnoppen(document.querySelector('#actieScherm .wdkop'), id, 'icoonknop', bewerkStand.b);
