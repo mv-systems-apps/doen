@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/4poixxaN3gEUPnU73UQa25fIf53Nq9exiabH7UyHQ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-LXXB7bzFcgzFMUS4w5rEfG9qeckCUeO9VfHCl9535mc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5484,25 +5484,28 @@ document.addEventListener('click', (e) => {
 /* Een item op Lijsten zichtbaar maken (na toevoegen, na Terugzetten): valt hij buiten het filter, dan naar het filter
    waar hij staat (een notitie of Nieuw: Alles); het blok gaat open; daarna licht hij op. */
 function itemTonen(a, id) {
+  const blok = a ? (a.nieuw ? 'nieuw' : a.vast ? 'vast' : !gekozen || a.b === '' ? 'zonder' : 'lijst:' + (a.lijst || '')) : '';
   if (a) {
-    const blok = a.nieuw ? 'nieuw' : a.vast ? 'vast' : !gekozen || a.b === '' ? 'zonder' : 'lijst:' + (a.lijst || '');
     if (a.soort === 'notitie' || a.nieuw) { if (lijstenStand.filter !== 'alles') lijstenStand.filter = 'alles'; }
     else if (!a.vast && !inFilter(a.datum, lijstenStand.filter, datumTekst(new Date()), a.herhaal)) lijstenStand.filter = filterBand(a.datum, datumTekst(new Date()));
     blokOpen(blok); keuzeBewaren('doenDicht'); // in het filter waar je dan staat (per filter, 7 dec)
   }
   tekenLijsten();
-  oplichten($('doenLijst').querySelector('.actierij[data-id="' + id + '"]'));
+  const doel = $('doenLijst');
+  oplichten((blok && doel.querySelector('[data-blok="' + blok + '"] .actierij[data-id="' + id + '"]')) || doel.querySelector('.actierij[data-id="' + id + '"]'));
 }
-function naarNieuw(b, id) {
+/* Naar een item springen, van waar je ook bent (review 7 dec: één plek): vensters en het mapscherm dicht, naar zijn map
+   en Lijsten, het vak leeg, het blok open en de regel licht op. false: die map is niet beschikbaar (kiesMap meldde het). */
+function naarItem(b, id) {
   if ($('keuze')) sluitKeuze();
   if (!$('mapScherm').hidden) mapSluiten();
   if (b !== gekozen) kiesMap(b); else toonScherm('doen');
-  if (b !== gekozen) return; // niet beschikbaar (zonder verbinding): kiesMap meldde het
-  lijstenStand.filter = 'alles'; blokOpen('nieuw'); keuzeBewaren('doenDicht');
-  const v = $('doenTekst'); if (v.value) { vakLeeg(v); }
-  tekenLijsten();
-  oplichten(document.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + id + '"]'));
+  if (b !== gekozen) return false;
+  const v = $('doenTekst'); if (v.value) vakLeeg(v);
+  itemTonen(acties.concat(notities).find((x) => x.id === id), id);
+  return true;
 }
+function naarNieuw(b, id) { naarItem(b, id); }
 /* Lange lijsten (16): per perKeer (Instellingen, Rijen per keer); onderaan "Toon meer (nog n)", een tik toont er perKeer bij en tekent opnieuw.
    Elk blok heeft een eigen teller en een eigen sleutel: na het opnieuw tekenen krijgt de knop van dát blok de focus
    (staat alles er nu, dan blijft de focus op de pagina). */
@@ -6107,11 +6110,7 @@ function gedaanTerug(soort, id, bron) {
   if (!x) return;
   actieHeropenen(x.a, true);
   /* Geen melding: je springt naar het item op Lijsten (7 dec); bij een gedane kopie van een herhalende naar de herhalende. */
-  const naar = x.a.van || x.a.id;
-  if ($('keuze')) sluitKeuze();
-  toonScherm('doen');
-  const v = $('doenTekst'); if (v.value) vakLeeg(v);
-  itemTonen(zoekItem(naar), naar);
+  naarItem(gekozen, x.a.van || x.a.id);
 }
 /* Verwijderen, met Ongedaan maken: een gedaan item (zoals in het bewerkscherm) of een archiefregel. */
 function gedaanWeg(soort, id, bron) {
@@ -7955,7 +7954,7 @@ function donkerKnop() {
   k.innerHTML = isDonker() ? MAAN_IC(KLEUR.wit) : ZON_IC(KLEUR.wit);
 }
 $('kopDonker').addEventListener('click', donkerWissel);
-$('kopIndeling').addEventListener('click', () => { if (indelingKiesbaar()) sorteerKiezen(platLijst ? 'lijst' : 'plat'); });
+$('kopIndeling').addEventListener('click', indelingWisselen);
 /* Sorteren kan op Lijsten en in het mapscherm (daar sorteert hij Lijst?). */
 function sorteerbaar() {
   const mapScherm = !!mapSchermStand.id && deel.el === $('mapScherm') && !$('mapScherm').hidden;
@@ -8774,12 +8773,7 @@ function atToevoegen(inp, soort) {
   const l = d.lijst && !zonderLijstTeken(d.lijst) ? Array.from(m.lijsten.values()).find((x) => zoekVorm(x.naam) === d.lijst) : null;
   const id = nieuweId();
   handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, l ? { lijst: l.id } : {}, soort === 'notitie' ? { soort: 'notitie' } : { nieuw: '1' }, aangemaakt()) }], b));
-  /* Daarna spring je naar het nieuwe item (7 dec): die map, het vak leeg, de regel licht op. */
-  vakLeeg(inp);
-  if (b !== gekozen) kiesMap(b);
-  if (b !== gekozen) return; // niet beschikbaar (zonder verbinding): kiesMap meldde het
-  toonScherm('doen');
-  itemTonen(acties.concat(notities).find((x) => x.id === id), id);
+  naarItem(b, id); // daarna naar het nieuwe item (7 dec): die map, het vak leeg, de regel licht op
 }
 function actieToevoegen(soort) {
   soort = soort || 'actie';
