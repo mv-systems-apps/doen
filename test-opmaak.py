@@ -223,6 +223,7 @@ async def main():
         schuin = await pg.evaluate("() => !window.__doen.lijstenStand.vertrekt.has('vg002') && !document.getElementById('keuze')")
         await pg.evaluate("() => document.getElementById('nveeg').scrollIntoView({ block: 'center' })"); await stil(pg, 100)
         x, y = await pg.evaluate("() => { const r = document.querySelector('#nveeg .nm').getBoundingClientRect(); return [r.x + 10, r.y + r.height / 2]; }")
+        await pg.evaluate("() => { vegen.open.h = 'lezen'; }")  # 7 dec: standaard is vasthouden Menu; hier het leesvenster (focus)
         await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]}); await pg.wait_for_timeout(650)
         al = await pg.evaluate("() => !!document.getElementById('keuze')")
         # 2 dec: na lang indrukken staat de focus op het kruisje, maar zonder focusrand (die is voor het toetsenbord).
@@ -230,6 +231,14 @@ async def main():
         check('leesvenster na lang indrukken: focus op het kruisje zonder focusrand (2 dec)', rand == 'none/none', rand)
         await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(300)
         lang = al and await pg.evaluate("() => { const k = document.getElementById('keuze'); const v = !!k && /Halfvol/.test(k.textContent) && document.getElementById('actieScherm').hidden; if (k) k.querySelector('.kruis').click(); if (!document.getElementById('actieScherm').hidden) window.__doen.actieDicht(); return v; }")
+        # 7 dec: de standaard (Menu) met een echte vinger: het menu van de regel, de vinger er nog op; geen bewerkscherm.
+        await pg.evaluate("() => { vegen.open.h = 'menu'; }"); await pg.wait_for_timeout(500)
+        await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]}); await pg.wait_for_timeout(650)
+        menu_v = await pg.evaluate("() => [...document.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join()")
+        await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(500)
+        menu_na = await pg.evaluate("() => !!document.querySelector('.rijmenu') && document.getElementById('actieScherm').hidden")
+        await pg.evaluate("() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }"); await pg.wait_for_timeout(100)
+        check('lang indrukken met een echte vinger (standaard Menu, 7 dec): het menu van de regel; na loslaten blijft het open, geen bewerkscherm', menu_v.startswith('Afvinken,Leesvenster') and menu_na, [menu_v, menu_na])
         # 2 dec: in het lijstscherm vegen de regels zoals op Lijsten (echte aanraking): links lezen, rechts afvinken.
         await pg.evaluate("async () => { const oud = gekozen; window.__doen.handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Veegmap' } }]); const m = window.__doen.leegModel(); m.map = { naam: 'Veegmap' }; window.__doen.modellen.set('cm001', m); window.__doen.kopieen.set('cm001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Veeglijst' } }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'vm001', velden: { naam: 'Mapveeg', lijst: 'lm001', notitie: 'Inmap' } }); gekozen = 'cm001'; window.__doen.afgeleid(); gekozen = oud; window.__doen.afgeleid(); window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 80)); window.__doen.lijstOpenen('lm001'); await new Promise((x) => setTimeout(x, 80)); }")
         await veeg('#mapScherm .zoekrij[data-id="vm001"]', -220)
@@ -1120,6 +1129,16 @@ async def main():
         h1 = await fp.evaluate("() => [document.getElementById('tagLijst').hidden, parseFloat(document.getElementById('tagLijst').style.maxHeight), document.getElementById('wolk').classList.contains('krap')]")
         check('ander formaat: de taglijst past zich aan (lager), een lange mapnaam in de kop wordt krap', not h0[0] and not h1[0] and h1[1] < h0[1] - 100 and not h0[2] and h1[2], [h0, h1])
         await fctx.close()
+        # Tekens achter de naam (7 dec): het inbox-icoon (in Nieuw) en het linkteken even hoog, midden op de tekst.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = window.__doen.modellen.get('cv001'); const oud = gekozen, of = lijstenStand.filter; gekozen = 'cv001';
+          window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iu001', velden: { naam: 'Inbox achter de naam', nieuw: '1', vast: '1' } }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iu002', velden: { naam: 'Link achter de naam', vast: '1', link: 'https://example.org' } });
+          window.__doen.afgeleid(); window.__doen.toonScherm('doen'); lijstenStand.filter = 'ooit'; window.__doen.tekenLijsten(); await w();
+          const mid = (b) => (b.top + b.bottom) / 2, tekst = (rij) => { const r = document.createRange(); r.selectNodeContents(rij.querySelector('.nm').firstChild); return mid(r.getBoundingClientRect()); };
+          const i = document.querySelector('.innieuw'), l = [...document.querySelectorAll('.actierij[data-id="iu002"] .heeftlink')].pop();
+          const uit = i && l ? [(mid(i.querySelector('svg').getBoundingClientRect()) - tekst(i.closest('.actierij'))).toFixed(1), (mid(l.querySelector('svg').getBoundingClientRect()) - tekst(l.closest('.actierij'))).toFixed(1)].join() : 'geen';
+          lijstenStand.filter = of; gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return uit; }''')
+        ab = [float(x) for x in r.split(',')] if r != 'geen' else [99, -99]
+        check('inbox-icoon en linkteken achter de naam even hoog (hoogstens 0,5 px verschil) en midden op de tekst (hoogstens 1,5 px; 7 dec)', abs(ab[0] - ab[1]) <= 0.5 and all(abs(x) <= 1.5 for x in ab), r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
