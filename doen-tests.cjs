@@ -402,7 +402,7 @@ function blokkenOmgeving() {
 }
 const VDG = '2026-11-21';
 const it = (id, x) => Object.assign({ id, naam: id, soort: '', open: true, vast: '', nieuw: false, b: 'm1', lijst: '', prio: '', datum: '', begin: '', eind: '', klaar: '', herhaal: '', rec: { op: '' }, notitie: '' }, x);
-const stBasis = (x) => Object.assign({ acties: [], notities: [], toonActies: true, toonNotities: true, z: '', past: () => true, prioPast: () => true, zoekPrio: '', actief: 'alles', gekozen: 'm1', platLijst: false, vertrekt: new Map(), vandaag: VDG, sorteerDatum: false, lijsten: [{ id: 'l1', naam: 'Tuin' }, { id: 'l2', naam: 'Leeg' }], volgVan: () => new Map() }, x);
+const stBasis = (x) => Object.assign({ acties: [], notities: [], toonActies: true, toonNotities: true, z: '', past: () => true, prioPast: () => true, filterAan: false, actief: 'alles', gekozen: 'm1', platLijst: false, vertrekt: new Map(), vandaag: VDG, sorteerDatum: false, lijsten: [{ id: 'l1', naam: 'Tuin' }, { id: 'l2', naam: 'Leeg' }], volgVan: () => new Map() }, x);
 const blokSleutels = (r) => r.blokken.map((b) => b[0] + '=' + b[2].map((x) => x[0].id).join('+')).join(' ');
 controle('lijstenBlokken: Vastgezet bovenaan, Nieuw eronder (niet dubbel), dan Lijst? en de lijsten; een lege lijst blijft bij Alles', () => {
   const B = blokkenOmgeving();

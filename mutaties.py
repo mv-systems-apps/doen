@@ -157,7 +157,7 @@ MUTATIES = [
   ('sync: veld niet gedeclareerd', '  nieuwer: 0, persistGevraagd: false\n};', '  nieuwer: 0\n};'),
   ('sync: veld alleen geschreven', '    meldingWeg(M.toegang);\n    if (opgehaald.weg', '    sync.geenToegang = false; meldingWeg(M.toegang);\n    if (opgehaald.weg'),
   ('lijstenBlokken: Nieuw boven Vastgezet', "  if (vast.length && !z && !plat) blokken.push(['vast', 'Vastgezet', vastRijen, { pin: true }]);\n  if (nieuwRijen.length) {", "  if (nieuwRijen.length) {"),
-  ('lijstenBlokken: lege lijst ook in een filter', "if (erin.length || (!z && !zoekPrio && (!actief || actief === 'alles')))", "if (true)"),
+  ('lijstenBlokken: lege lijst ook in een filter', "if (erin.length || (!z && !filterAan && (!actief || actief === 'alles')))", "if (true)"),
   ('lijstenBlokken: Eén lijst zonder vastgezet eerst', "const rijen = vastRijen.concat(volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest));", "const rijen = volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest);"),
   ('lijstenBlokken: sortering vast op A–Z', "  const volgorde = (l) => blokVolgorde(l, vandaag, actief, sorteerDatum);", "  const volgorde = (l) => blokVolgorde(l, vandaag, actief, false);"),
   ('lijstenBlokken: volgVan genegeerd', "      if (gelijk.length) volg = volgVan(gelijk);", ""),
