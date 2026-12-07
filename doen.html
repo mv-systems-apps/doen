@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-zNgzXcaO7o7N1rwlUkhn4UiipbHL9rLc7PVrUHtLdrQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-dosjDuKaL6puK/co9aD5mibaPEEgX/8RXraypLzEe9g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -888,7 +888,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-128</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-129</div>
   </section>
 </main>
 
@@ -3385,9 +3385,10 @@ let instOpen = new Set();
 /* Vegen: groep → gebaar (r = naar rechts, l = naar links, h = vasthouden, d = dubbelklik of dubbeltik) → handeling. */
 /* In Gedaan (7 dec: één groep voor het tabblad Gedaan en gedane items elders): Terug = Terugzetten, of Opnieuw als het
    al gearchiveerd is. */
-const VEGEN_KEUZES = { open: ['vink', 'lezen', 'lijst', 'niets'], gedaan: ['terug', 'lezen', 'weg', 'niets'] };
-const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'lijst', d: 'niets' }, gedaan: { r: 'terug', l: 'weg', h: 'niets', d: 'niets' } };
-const VEGEN_NAAM = { vink: 'Afvinken', lezen: 'Leesvenster', lijst: 'Welke lijst?', niets: 'Niets', terug: 'Terug', weg: 'Verwijderen' };
+/* Mappen en lijsten (7 dec): een map op Mappen, een lijst in het mapscherm; standaard zoals het was (links het leesvenster). */
+const VEGEN_KEUZES = { open: ['vink', 'lezen', 'lijst', 'niets'], gedaan: ['terug', 'lezen', 'weg', 'niets'], map: ['lezen', 'bewerk', 'fav', 'niets'] };
+const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'lijst', d: 'niets' }, gedaan: { r: 'terug', l: 'weg', h: 'niets', d: 'niets' }, map: { r: 'niets', l: 'lezen', h: 'niets', d: 'niets' } };
+const VEGEN_NAAM = { vink: 'Afvinken', lezen: 'Leesvenster', lijst: 'Welke lijst?', niets: 'Niets', terug: 'Terug', weg: 'Verwijderen', bewerk: 'Bewerken', fav: 'Favoriet' };
 /* Van vóór 7 dec (met een groep archief): in Gedaan wordt Naar Archief Terug, en wat nog de oude standaard was de nieuwe. */
 const VEGEN_GEDAAN_OUD = { r: 'archief', l: 'lezen', h: 'lijst', d: 'niets' };
 function vegenLezen(v) {
@@ -6198,7 +6199,8 @@ const VEEG_NOTITIE = OOG(28);
 const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KLEUR.wit, 28), not: VEEG_NOTITIE, leeg: OOG(28, KLEUR.blauwgrijs),
   weg: icoon('PRULLENBAK', { kleur: KLEUR.wit, maat: 28 }),
   /* Welke lijst? (Instellingen › Vegen). Terug (Terugzetten of Opnieuw) heeft het icoon van Opnieuw (opn): weer open. */
-  get lijst() { return lijstIcoon(ACCENT, false, 28); } };
+  get lijst() { return lijstIcoon(ACCENT, false, 28); },
+  get bewerk() { return icoon('POTLOOD', { kleur: KLEUR.wit, maat: 28 }); }, get fav() { return STER_GEEL(true, 28); } };
 const VEEG_RIJ = '.actierij, .logrij, #mapLijst .maprij[data-id], #mapScherm .maprij[data-id]';
 /* Wat vegen, vasthouden en het rechtermuismenu met deze rij doen, in één vorm:
    { r, l, h, d: { doe, w, icoon, naam } of null (naar rechts, naar links, vasthouden, dubbelklik; review 7 dec punt 4:
@@ -6209,11 +6211,15 @@ const VEEG_RIJ = '.actierij, .logrij, #mapLijst .maprij[data-id], #mapScherm .ma
 function veegGebaar(w, doe, ic, naam) { return w && doe[w] ? { doe: doe[w], w, icoon: ic[w], naam: naam || VEGEN_NAAM[w] } : null; }
 function veegActies(r) {
   const id = r.dataset.id;
-  /* Een map (Mappen) of lijst (mapscherm): alleen naar links, het leesvenster (6 dec); niet vasthouden. Het menu: Lezen. */
+  /* Een map (Mappen) of lijst (mapscherm): Instellingen › Vegen, groep Mappen en lijsten (7 dec; standaard links het
+     leesvenster, de rest niets). */
   if (r.classList.contains('maprij')) {
-    const f = r.closest('#mapScherm') ? (() => { const b = mapSchermStand.id, m = b && modelVan(b); return m && m.lijsten.has(id) ? () => mapLijstLezen('lijst', id, b) : null; })()
-      : (centraalModel && centraalModel.mappen.has(id) ? () => mapLijstLezen('map', id) : null);
-    return f ? { r: null, l: veegGebaar('lezen', { lezen: f }, { lezen: 'not' }, 'Lezen'), h: null, lezen: f, merk: null } : {};
+    const b = mapSchermStand.id, m = b && modelVan(b), lijst = !!r.closest('#mapScherm');
+    if (lijst ? !(m && m.lijsten.has(id)) : !(centraalModel && centraalModel.mappen.has(id))) return {};
+    const doe = lijst ? { lezen: () => mapLijstLezen('lijst', id, b), bewerk: () => lijstBewerken(id, b), fav: () => lijstFavorietWisselen(b, id) }
+      : { lezen: () => mapLijstLezen('map', id), bewerk: () => mapBewerken(id), fav: () => favorietWisselen(id) };
+    const g = vegen.map, ic = { lezen: 'not', bewerk: 'bewerk', fav: 'fav' }, naam = (w) => (w === 'lezen' ? 'Lezen' : ''); // in het menu "Lezen", zoals voorheen
+    return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)), lezen: doe.lezen, merk: null };
   }
   if (r.classList.contains('logrij')) {
     /* Gedaan (tabblad): Instellingen › Vegen, groep In Gedaan. Leesvenster: van een gearchiveerde regel het venster. */
@@ -6252,8 +6258,8 @@ const DUBBEL_MS = 250;
 const dubbel = { rij: null, doel: null, timer: 0, door: false };
 document.addEventListener('click', (e) => {
   if (dubbel.door || e.detail === 0 || !e.target.closest) return;
-  const r = e.target.closest('#midden .actierij, #midden .logrij');
-  if (!r || !e.target.closest('.tekstknop, .logrij') || e.target.closest('.heeftlink')) return;
+  const r = e.target.closest('#midden .actierij, #midden .logrij, #mapLijst .maprij[data-id], #mapScherm .maprij[data-id]');
+  if (!r || !e.target.closest('.tekstknop, .logrij, .maprij') || e.target.closest('.heeftlink, .naar, .greep')) return;
   const act = veegActies(r);
   if (!act.d) return;
   e.stopPropagation(); e.preventDefault();
@@ -6425,6 +6431,7 @@ function rijMenuDicht() { if (rijMenu.el) { rijMenu.el.remove(); rijMenu.el = nu
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
 const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
   terug: () => OPNIEUW_IC(ACCENT, 20), // Terugzetten of Opnieuw: weer open
+  bewerk: () => icoon('POTLOOD', { kleur: ACCENT, maat: 20 }), fav: () => STER_GEEL(true, 20),
   weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }) };
 function rijMenuKeuzes(act) {
   const uit = [];
@@ -9648,7 +9655,7 @@ function tekenDonkerInstelling() {
 /* Vegen (per apparaat): twee groepen, per gebaar een keuzelijst. */
 function tekenVegenInstelling() {
   const k = $('vegenKaart'); k.innerHTML = '';
-  const groepen = [['open', 'Acties en notities'], ['gedaan', 'In Gedaan']], gebaar = { r: 'Naar rechts', l: 'Naar links', h: 'Vasthouden', d: 'Dubbelklik' };
+  const groepen = [['open', 'Acties en notities'], ['gedaan', 'In Gedaan'], ['map', 'Mappen en lijsten']], gebaar = { r: 'Naar rechts', l: 'Naar links', h: 'Vasthouden', d: 'Dubbelklik' };
   for (const [g, titel] of groepen) {
     const kop = document.createElement('div'); kop.className = 'veld vegenkop'; kop.innerHTML = '<span class="label2"></span>'; kop.firstChild.textContent = titel; k.appendChild(kop);
     for (const x of Object.keys(VEGEN_STD[g])) {

@@ -1305,10 +1305,10 @@ module.exports = async () => {
     const knop = (g, x) => d.getElementById('vegen-' + g + '-' + x), tekst = (g, x) => knop(g, x).querySelector('span').textContent;
     const kies = async (g, x, naam) => { knop(g, x).click(); await stil(30); const ops = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()); [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === naam).click(); await stil(40); return ops; };
     const std = ['open-r', 'open-l', 'open-h', 'gedaan-r', 'gedaan-l', 'gedaan-h'].map((k) => tekst(...k.split('-'))).join();
-    controle('blok Vegen (per apparaat): twee groepen (7 dec); In Gedaan rechts Terug, links Verwijderen, vasthouden Niets', !!d.querySelector('.blok[data-klap="vegen"] .pertel') && std === 'Afvinken,Leesvenster,Welke lijst?,Terug,Verwijderen,Niets' && d.querySelectorAll('#vegenKaart .vegenkop').length === 3 && [...d.querySelectorAll('#vegenKaart .vegenkop')].pop().textContent === 'Filterknoppen' && !knop('archief', 'r'), std);
+    controle('blok Vegen (per apparaat): twee groepen (7 dec); In Gedaan rechts Terug, links Verwijderen, vasthouden Niets', !!d.querySelector('.blok[data-klap="vegen"] .pertel') && std === 'Afvinken,Leesvenster,Welke lijst?,Terug,Verwijderen,Niets' && d.querySelectorAll('#vegenKaart .vegenkop').length === 4 && [...d.querySelectorAll('#vegenKaart .vegenkop')].pop().textContent === 'Filterknoppen' && !knop('archief', 'r'), std);
     const o1 = await kies('open', 'r', 'Leesvenster'), o2 = await kies('gedaan', 'r', 'Leesvenster'), o3 = await kies('gedaan', 'l', 'Niets');
     controle('keuzes per groep; bewaard', o1.join() === 'Afvinken,Leesvenster,Welke lijst?,Niets' && o2.join() === 'Terug,Leesvenster,Verwijderen,Niets' && o3.join() === o2.join()
-      && JSON.stringify(await w.__doen.kvGet('vegen')) === JSON.stringify({ open: { r: 'lezen', l: 'lezen', h: 'lijst', d: 'niets' }, gedaan: { r: 'lezen', l: 'niets', h: 'niets', d: 'niets' } }), [o1, o2, o3]);
+      && JSON.stringify(await w.__doen.kvGet('vegen')) === JSON.stringify({ open: { r: 'lezen', l: 'lezen', h: 'lijst', d: 'niets' }, gedaan: { r: 'lezen', l: 'niets', h: 'niets', d: 'niets' }, map: { r: 'niets', l: 'lezen', h: 'niets', d: 'niets' } }), [o1, o2, o3]);
     w.close(); w = await start(od, true, idb); await rust(1500); d = w.document; d.getElementById('tab-instellingen').click(); await stil(40);
     controle('na opnieuw starten (per apparaat): de gekozen handelingen', tekst('open', 'r') === 'Leesvenster' && tekst('gedaan', 'r') === 'Leesvenster' && tekst('gedaan', 'l') === 'Niets', [tekst('open', 'r'), tekst('gedaan', 'l')]);
     d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
@@ -1612,6 +1612,32 @@ module.exports = async () => {
     await zetKeuze(w, 'filterGebaar', { d: 'niets', h: 'indeling' });
     const p2 = w.__doen.platLijst; f().click(); await slaap(40); f().click(); await stil(30);
     controle('Niets: dubbeltikken doet niets', w.__doen.platLijst === p2 && w.__doen.sorteerDatum === sd);
+    w.close();
+  }
+  /* 5zD9. Vegen bij mappen en lijsten (7 dec; Instellingen › Vegen › Mappen en lijsten): Leesvenster · Bewerken ·
+     Favoriet · Niets, standaard links het leesvenster en de rest niets. */
+  if (deel('5zD9 vegen bij mappen en lijsten instelbaar (7 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    d.getElementById('tab-instellingen').click(); await stil(30);
+    const tekst = (x) => d.querySelector('#vegen-map-' + x + ' span').textContent;
+    controle('Vegen › Mappen en lijsten: links Leesvenster, de rest Niets (zoals het was)', ['r', 'l', 'h', 'd'].map(tekst).join() === 'Niets,Leesvenster,Niets,Niets', ['r', 'l', 'h', 'd'].map(tekst));
+    d.getElementById('vegen-map-r').click(); await stil(20);
+    const ops = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim());
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Bewerken').click(); await stil(30);
+    await zetKeuze(w, 'vegen', Object.assign({}, w.__doen.KEUZES.vegen.waarde(), { map: { r: 'bewerk', l: 'lezen', h: 'fav', d: 'niets' } }));
+    controle('keuzes: Leesvenster, Bewerken, Favoriet, Niets', ops.join() === 'Leesvenster,Bewerken,Favoriet,Niets', ops);
+    d.getElementById('tab-mappen').click(); await stil(40);
+    const rij = () => d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]');
+    const act = w.veegActies(rij());
+    controle('een map: rechts Bewerken (potlood), vasthouden Favoriet; in het menu "Lezen"', act.r.w === 'bewerk' && act.r.icoon === 'bewerk' && act.h.w === 'fav' && act.l.naam === 'Lezen');
+    act.r.doe(); await stil(30);
+    controle('Bewerken: map bewerken open', !!d.querySelector('#keuze #mapNaam'));
+    w.__doen.sluitKeuze(); await stil(20);
+    w.veegActies(rij()).h.doe(); await stil(40);
+    controle('Favoriet: de map is nu favoriet', !!w.__doen.model.mappen.get(huis).fav);
     w.close();
   }
 };
