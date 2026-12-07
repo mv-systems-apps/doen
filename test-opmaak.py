@@ -463,7 +463,7 @@ async def main():
           const kaart = k.nextElementSibling.firstElementChild.getBoundingClientRect(), mid = (b) => Math.round(b.top + b.height / 2);
           const uit = [Math.abs(Math.round(ic.left) - Math.round(kaart.left)) <= 2, mid(ic) === mid(f), Math.abs(Math.round(l.right) - Math.round(kaart.right)) <= 8, !k.querySelector('.terug'), h.classList.contains('vh') && h.textContent === 'Gedaan', Math.round(kaart.top - f.bottom)]; window.__doen.toonScherm('doen'); return uit.join(); }''')
         r3 = await pg.evaluate('''async () => { window.__doen.toonScherm('mappen'); window.__doen.mapOpenen(window.__doen.mapLijst()[0].id); await new Promise((x) => setTimeout(x, 80)); const ic = [...document.querySelectorAll('.wdkop')].find((x) => x.offsetParent).querySelector('.kopicoon svg').getBoundingClientRect(); window.__doen.mapSluiten(); window.__doen.toonScherm('doen'); return Math.round(ic.left); }''')
-        check('Gedaan (tabblad): vinkje links op de rand van de inhoud, filters rechts tegen de rand, op één hoogte, geen pijl; titel voor de schermlezer; 12 px eronder', r == 'true,true,true,true,true,12', (r, r3))
+        check('Gedaan (tabblad): doosje links op de rand van de inhoud, filters rechts tegen de rand, op één hoogte, geen pijl; titel voor de schermlezer; 12 px eronder', r == 'true,true,true,true,true,12', (r, r3))
         # Punaise en prioriteit (1 dec, avond; 2 dec): 20 px, onder elkaar (punaise boven), één alleen verticaal in het midden van de rij.
         r = await pg.evaluate('''async () => { const m = window.__doen.modellen.get('cv001'); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Beide', lijst: 'lv001', vast: '1', prio: 'hoog' } }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv005', velden: { naam: 'Alleen prio', lijst: 'lv001', prio: 'laag' } });
           /* Tijdens zoeken (geen blok Vastgezet): daar staat de punaise in de regel (in Vastgezet niet, 6 dec). */
@@ -573,7 +573,7 @@ async def main():
           const f = $('doenFilters').getBoundingClientRect(), l = $('doenLijst'); const k = [...l.children].map((e) => e.getBoundingClientRect());
           return Math.round(k[0].top - f.bottom) + '|' + (k.length > 1 ? Math.round(k[1].top - k[0].bottom) : 12); }''')
         check('onder de filters 12 px, gelijk aan tussen de blokken', r == '12|12', r)
-        # Knop in een kop (het vinkje naar Gedaan in Huidig op Mappen; 7 dec, eerder de archiefknop van Gedaan): 32 px leisteen,
+        # Knop in een kop (het doosje naar Gedaan in Huidig op Mappen; 7 dec, eerder de archiefknop van Gedaan): 32 px leisteen,
         # tikvlak 44 px (review 5 dec, punt 9: 6 px rondom).
         await pg.evaluate("() => { window.__doen.toonScherm('mappen'); }"); await stil(pg, 100)
         r = await pg.evaluate('''() => { const k = document.querySelector('#mapLijst .naararchief'); if (!k) return 'geen knop'; k.scrollIntoView({ block: 'center' });
@@ -581,7 +581,7 @@ async def main():
           const wie = (x, y) => { const e = document.elementFromPoint(x, y); return e === k || k.contains(e) ? 'a' : 'x'; };
           return Math.round(kr.width) + 'x' + Math.round(kr.height) + '|' + k.querySelector('svg').getAttribute('stroke') + '|' + [wie(kr.left - 5, cy), wie(kr.right + 5, cy), wie(kr.left + 16, kr.top - 5), wie(kr.left + 16, kr.bottom + 5)].join(''); }''')
         await pg.evaluate("() => { window.__doen.toonScherm('doen'); }"); await stil(pg, 100)
-        check('knop in een kop (vinkje naar Gedaan): 32x32 leisteen, tikvlak 44 px rondom', r == '32x32|#334E68|aaaa', r)
+        check('knop in een kop (doosje naar Gedaan): 32x32 leisteen, tikvlak 44 px rondom', r == '32x32|#334E68|aaaa', r)
         # Koppen (30 nov, zoals thuis 1352909-00C): pijl tot icoon hooguit 8 px; een lange naam houdt de kop 60 px hoog;
         # open via icoon en naam, ook na opnieuw tekenen.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));

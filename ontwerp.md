@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-115, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-116, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -155,10 +155,10 @@ app opent op Lijsten. Terug op Lijsten zonder iets erboven: "**Doen** afsluiten?
 Titelbalk: app-icoon, op Lijsten en Gedaan de gekozen map in zijn kleur (ook de statusbalk; een tik: naar Mappen),
 elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen het icoon. Verder de status
 (wolkje, naar Instellingen), op Lijsten de sorteerknop, (instelling, 7 dec) Per lijst / Eén lijst: het icoon van de
-huidige stand, een tik wisselt, alleen op Lijsten met een map, en (instelling) het vinkje van Gedaan.
+huidige stand, een tik wisselt, alleen op Lijsten met een map, en (instelling) het doosje van Gedaan.
 
 ### 5.1 Mappen
-- Huidig (de gekozen map, streep in de mapkleur, vinkje naar Gedaan rechts in de kop), Favorieten (eigen volgorde met
+- Huidig (de gekozen map, streep in de mapkleur, doosje naar Gedaan rechts in de kop), Favorieten (eigen volgorde met
   grepen), Mappen, Overig (dicht); Map? als gewone keuze. Ster of ↓ achter de naam alleen bij Huidig.
 - De hele regel kiest de map (naar Lijsten, filter Alles); het pijltje rechts opent het **mapscherm**.
 - **Leesvenster van een map of lijst** (6 dec): naar links vegen (Mappen; een lijst in het mapscherm) of een tik op het
@@ -192,7 +192,7 @@ huidige stand, een tik wisselt, alleen op Lijsten met een map, en (instelling) h
 - Knop links in de zoekbalk: vergrootglas (menu: !, ↓, @, /, #); na ! of ↓ dat icoon, achtergrond altijd lichtgrijs.
 - Eén lijst en zoeken: één blok zonder koppen, vastgezet eerst, de lijst achter de datum.
 - De regel **Gedaan** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit
-  en geen vinkje in de titelbalk (6 dec).
+  en geen doosje in de titelbalk (6 dec).
 - Klapknop op de eerste kop: alles open ↔ alles dicht. Lang indrukken op een kop doet hetzelfde.
 - Per regel: rondje (actie) of blaadje (notitie), naam op één regel, daaronder periode en lijst, de eerste
   notitieregel; rechts punaise en ! of ↓. Tik = bewerkscherm; rondje = afvinken (1,5 s grijs, dan Gedaan); naar rechts
@@ -228,7 +228,7 @@ huidige stand, een tik wisselt, alleen op Lijsten met een map, en (instelling) h
 
 ### 5.3 Gedaan (7 dec; was Archief)
 - Van de gekozen map, één logboek: wat gedaan is en nog terug te zetten (de items met `klaar`) en wat al gearchiveerd
-  is (`archief`); die zien er gelijk uit. Per dag, nieuwste eerst; vandaag (de meest recente dag) open. Kop: vinkje met
+  is (`archief`); die zien er gelijk uit. Per dag, nieuwste eerst; vandaag (de meest recente dag) open. Kop: archiefdoosje met
   het totaal, rechts de filters op wanneer gedaan (Alles, week, maand, 3 maanden) en Herhaal (aan/uit). Leeg:
   "Niets gedaan". Zoeken (balk onderaan) op naam en notitie. Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief.
 - Per regel naam, periode van toen met herhaling, notitie. Een tik opent het venster (naam, datum en tijd te wijzigen;

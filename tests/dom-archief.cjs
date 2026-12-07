@@ -385,11 +385,11 @@ module.exports = async () => {
     controle('archiveren: de link gaat mee naar Archief', g.link === 'https://example.org/heg', JSON.stringify(g));
     w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(w.document);
     const h2 = d.querySelector('#archiefScherm h2.logtitel');
-    controle('Gedaan-scherm (tabblad, 4 dec): geen terug-pijl; links het vinkje, dan de filters; de titel voor de schermlezer', !!h2 && h2.classList.contains('vh') && h2.textContent === 'Gedaan' && !d.querySelector('#archiefScherm .terug') && !!d.querySelector('#archiefScherm .wdkop > .logicoon svg circle[fill="#334E68"]') && d.querySelector('#archiefScherm .wdkop').lastElementChild.classList.contains('logfilters'));
+    controle('Gedaan-scherm (tabblad, 4 dec): geen terug-pijl; links het doosje, dan de filters; de titel voor de schermlezer', !!h2 && h2.classList.contains('vh') && h2.textContent === 'Gedaan' && !d.querySelector('#archiefScherm .terug') && !!d.querySelector('#archiefScherm .wdkop > .logicoon svg rect[fill="#334E68"]') && d.querySelector('#archiefScherm .wdkop').lastElementChild.classList.contains('logfilters'));
     [...d.querySelectorAll('#archiefScherm .logrij')].find((x) => /Heg knippen/.test(x.textContent)).click(); await stil(50);
     let k = d.getElementById('keuze');
     const info = k && k.querySelector('.archiefinfo');
-    controle('Gedaan-venster: titel het vinkje; notitie, link, lijst en map, wanneer en herhaling (alleen lezen)', !!info && !!k.querySelector('.kop h3 .paneelic svg') && /Gedaan/.test(k.querySelector('.kop h3 .vh').textContent) && /Schaar uit de schuur/.test(info.textContent) && !!info.querySelector('.nlink .link') && /Tuin · Huis/.test(info.textContent) && /deze week|week/.test(info.textContent) && /Elke week/.test(info.textContent) && !info.querySelector('input, textarea'), info ? info.textContent : 'geen info');
+    controle('Gedaan-venster: titel het doosje; notitie, link, lijst en map, wanneer en herhaling (alleen lezen)', !!info && !!k.querySelector('.kop h3 .paneelic svg') && /Gedaan/.test(k.querySelector('.kop h3 .vh').textContent) && /Schaar uit de schuur/.test(info.textContent) && !!info.querySelector('.nlink .link') && /Tuin · Huis/.test(info.textContent) && /deze week|week/.test(info.textContent) && /Elke week/.test(info.textContent) && !info.querySelector('input, textarea'), info ? info.textContent : 'geen info');
     controle('Archief-venster: het naamveld heet Actie', k.querySelector('label[for=lzNaam]').textContent === 'Actie');
     k.querySelector('.opnknop').click(); await stil(80);
     const terug = JSON.parse(JSON.stringify(w.__doen.acties.filter((a) => a.naam === 'Heg knippen' && a.open).map((a) => a.link)));
@@ -473,7 +473,7 @@ module.exports = async () => {
     controle('vegen: rechts Terug (Terugzetten), links Verwijderen; vasthouden en dubbelklik niets', act('Band oppompen') === JSON.stringify({ r: 'terug', rn: 'Terugzetten', l: 'weg', h: false, d: false }), act('Band oppompen'));
     controle('vegen op een gearchiveerde regel: Terug heet Opnieuw', JSON.parse(act('Paspoort verlengen')).rn === 'Opnieuw', act('Paspoort verlengen'));
     rij('Paspoort verlengen').click(); await stil(50);
-    controle('venster van een gearchiveerde regel: Opnieuw; titel Gedaan met het gevulde vinkje', d.querySelector('#keuze .opnknop').getAttribute('aria-label') === 'Opnieuw' && d.querySelector('#keuze .kop h3 .vh').textContent === 'Gedaan' && !!d.querySelector('#keuze .kop h3 .paneelic svg circle[fill="#334E68"]'));
+    controle('venster van een gearchiveerde regel: Opnieuw; titel Gedaan met het gevulde doosje', d.querySelector('#keuze .opnknop').getAttribute('aria-label') === 'Opnieuw' && d.querySelector('#keuze .kop h3 .vh').textContent === 'Gedaan' && !!d.querySelector('#keuze .kop h3 .paneelic svg rect[fill="#334E68"]'));
     w.__doen.sluitKeuze(); await stil(20);
     rij('Tegels kopen').click(); await stil(50);
     const nv = d.getElementById('lzNaam'); nv.value = 'Tegels kopen bij de bouwmarkt'; d.getElementById('lzOpslaan').click(); await rust(300);

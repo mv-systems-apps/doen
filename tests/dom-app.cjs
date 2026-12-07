@@ -393,7 +393,7 @@ module.exports = async () => {
     controle('standaard: geen archiefknop in de titelbalk', w2.getComputedStyle(d2.getElementById('kopArchief')).display === 'none');
     w2.eval('titelArchief = true; weergaveToepassen()');
     const ka = d2.getElementById('kopArchief');
-    controle('Gedaan in de titelbalk: het vinkje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Gedaan' && ka.getAttribute('aria-pressed') === 'false');
+    controle('Gedaan in de titelbalk: het doosje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Gedaan' && ka.getAttribute('aria-pressed') === 'false');
     ka.click(); await stil(40);
     controle('tik: het Archief, de knop ingedrukt', !d2.getElementById('scherm-archief').hidden && ka.getAttribute('aria-pressed') === 'true');
     controle('leeg Gedaan: "Niets gedaan" (zonder nog, 4 dec)', (d2.querySelector('#archiefScherm .leegregel') || {}).textContent === 'Niets gedaan');
@@ -402,9 +402,9 @@ module.exports = async () => {
     /* Mappen: het archiefdoosje rechts in de kop Huidig (4 dec; ook zonder map) */
     w2.eval('titelArchief = false; weergaveToepassen()'); d2.getElementById('tab-mappen').click(); await stil(40);
     const hk = [...d2.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent));
-    controle('Mappen: in de kop Huidig rechts het vinkje naar Gedaan', !!hk && !!hk.querySelector('.naararchief') && hk.lastElementChild.classList.contains('naararchief') && hk.querySelector('.naararchief').getAttribute('aria-label') === 'Gedaan');
+    controle('Mappen: in de kop Huidig rechts het doosje naar Gedaan', !!hk && !!hk.querySelector('.naararchief') && hk.lastElementChild.classList.contains('naararchief') && hk.querySelector('.naararchief').getAttribute('aria-label') === 'Gedaan');
     hk.querySelector('.naararchief').click(); await stil(40);
-    controle('tik op het vinkje: het tabblad Gedaan', !d2.getElementById('scherm-archief').hidden && d2.getElementById('tab-archief').getAttribute('aria-current') === 'page');
+    controle('tik op het doosje: het tabblad Gedaan', !d2.getElementById('scherm-archief').hidden && d2.getElementById('tab-archief').getAttribute('aria-current') === 'page');
     w2.close();
   }
 
@@ -433,7 +433,7 @@ module.exports = async () => {
     controle('per apparaat onthouden: na opnieuw starten staat Bewaren open', open() === 'bewaren', open());
     w.close();
   }
-  /* 5zD6. Per lijst / Eén lijst in de titelbalk (7 dec; Weergave, per apparaat, standaard uit): links van het Gedaan-vinkje,
+  /* 5zD6. Per lijst / Eén lijst in de titelbalk (7 dec; Weergave, per apparaat, standaard uit): links van het Gedaan-doosje,
      het icoon toont de huidige stand, een tik wisselt; alleen op Lijsten met een map. */
   if (deel('5zD6 Per lijst / Eén lijst in de titelbalk (7 dec)')) {
     const od = onedrive('');
@@ -449,7 +449,7 @@ module.exports = async () => {
     const ic = () => k.querySelector('svg') ? k.querySelector('svg').outerHTML : '';
     const perLijst = ic();
     const ICL = w.eval("icoon('LIJST_IC', { kleur: KLEUR.wit })"), ICP = w.eval("icoon('PLAT_IC', { kleur: KLEUR.wit })");
-    controle('Lijsten: de knop staat links van het Gedaan-vinkje en toont Per lijst (het icoon van Per lijst uit het sorteermenu)', k.innerHTML === ICL && zien() && k.nextElementSibling === d.getElementById('kopArchief') && k.getAttribute('aria-label') === 'Per lijst' && !w.__doen.platLijst);
+    controle('Lijsten: de knop staat links van het Gedaan-doosje en toont Per lijst (het icoon van Per lijst uit het sorteermenu)', k.innerHTML === ICL && zien() && k.nextElementSibling === d.getElementById('kopArchief') && k.getAttribute('aria-label') === 'Per lijst' && !w.__doen.platLijst);
     k.click(); await stil(30);
     controle('een tik: Eén lijst, het icoon toont dat', k.innerHTML === ICP && w.__doen.platLijst && k.getAttribute('aria-label') === 'Eén lijst' && ic() !== perLijst && (await w.__doen.kvGet('platLijst')) === '1');
     k.click(); await stil(30);
