@@ -16,7 +16,7 @@
     /* Het palet: elke kleur van de app staat hier één keer; het script spiegelt wat het nodig heeft in KLEUR (kerntest). */
     --kopknop:44px; --kop:var(--accent-vlak);
     /* basis */
-    --accent:#334E68; --accent2:#486581; --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472;
+    --accent:#334E68; --accent2:#486581; --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472; --archief:#4A5361;
     --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF; --veldrand:#C7D0DA;
     --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318; --rood-tekst:var(--rood); --wit:#FFFFFF;
     /* grijzen en vlakken */
@@ -39,7 +39,7 @@
   }
   /* Donkere modus (Instellingen, Weergave: Donker): dezelfde namen met donkere waarden. Mapkleuren, wit en geel blijven. */
   :root.donker{color-scheme:dark;
-    --achter:#11161C; --oppervlak:#1B222B; --tekst:#E6EAF0; --zacht:#C3CBD5; --grijs:#98A3B0;
+    --achter:#11161C; --oppervlak:#1B222B; --tekst:#E6EAF0; --zacht:#C3CBD5; --grijs:#98A3B0; --archief:#AEB8C4;
     --lijn:#2B3440; --rij:#222A34; --tint:#26303C; --veldrand:#3A4655; --accent:#9BBBDD;
     --merk-uit:#5B6573; --accent2:#B5CDE6; --accent-vlak:#3B6185; --accent2-vlak:#4A7198; --grijs-licht:#8C97A5; --grijs-icoon:#7D8897;
     --grijs-uit:#5E6876; --knop-uit:#3A4452; --blauwgrijs:#6F8499; --druk:#2A3440; --vlak:#26303C;
@@ -152,7 +152,7 @@
   .logrij .sub{display:block;font-size:17px;color:var(--grijs)}
   /* Gedaan (7 dec): wat nog terug kan rechts een grijs Terugzetten-icoon (tik = terug), op de plek van punaise en ! in Lijsten. */
   .logrij.terugbaar{position:relative;padding-right:56px}
-  .logrij:not(.terugbaar) .nm{color:var(--grijs)} /* gearchiveerd: grijs; nog terug te zetten: gewone tekstkleur */
+  .logrij:not(.terugbaar) .nm{color:var(--archief)} /* gearchiveerd: een eigen grijs tussen --grijs en --zacht (7 dec); nog terug te zetten: gewone tekstkleur */
   .logrij .terugic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center}
   .loggroep{margin-bottom:12px}
   #balk-actie .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
