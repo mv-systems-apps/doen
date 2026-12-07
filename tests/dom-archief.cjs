@@ -472,7 +472,8 @@ module.exports = async () => {
     const rij = (n) => [...d.querySelectorAll('#archiefScherm .logrij')].find((r) => r.querySelector('.nm').textContent === n);
     controle('nog terug te zetten: rechts het grijze Terugzetten-icoon (voor de schermlezer verborgen); gearchiveerd niet', !!rij('Kraan maken').querySelector('.terugic[aria-hidden="true"] svg') && !rij('Paspoort verlengen').querySelector('.terugic'));
     rij('Kraan maken').querySelector('.terugic').click(); await rust(300);
-    controle('tik op het icoon: meteen terug (open), geen venster', !w.__doen.huidigModel().items.get('ig004').klaar && !d.getElementById('keuze') && !rij('Kraan maken'));
+    controle('tik op het icoon: meteen terug (open), geen venster, geen melding; je springt naar het item op Lijsten (7 dec)', !w.__doen.huidigModel().items.get('ig004').klaar && !d.getElementById('keuze') && !d.getElementById('scherm-doen').hidden && !!d.querySelector('#doenLijst .actierij[data-id="ig004"]') && !d.getElementById('m-opnieuw'));
+    w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(d);
     const act = (n) => w.eval('(() => { const a = veegActies(document.querySelector(\'#archiefScherm .logrij[data-id="' + rij(n).dataset.id + '"]\')); return JSON.stringify({ r: a.r && a.r.w, rn: a.r && a.r.naam, l: a.l && a.l.w, h: !!a.h, d: !!a.d }); })()');
     controle('vegen: rechts Terug (Terugzetten), links Verwijderen; vasthouden en dubbelklik niets', act('Band oppompen') === JSON.stringify({ r: 'terug', rn: 'Terugzetten', l: 'weg', h: false, d: false }), act('Band oppompen'));
     controle('vegen op een gearchiveerde regel: Terug heet Opnieuw', JSON.parse(act('Paspoort verlengen')).rn === 'Opnieuw', act('Paspoort verlengen'));
@@ -487,7 +488,7 @@ module.exports = async () => {
     controle('venster van een gedaan item: Terugzetten', !!opn && opn.getAttribute('aria-label') === 'Terugzetten');
     opn.click(); await rust(300);
     const b = w.__doen.huidigModel().items.get('ig001');
-    controle('Terugzetten: weer open met zijn datum (niet naar Nieuw); de regel uit Gedaan', !!b && !b.klaar && b.datum === week && b.nieuw !== '1' && !rij('Band oppompen'), b && [b.klaar, b.datum, b.nieuw]);
+    controle('Terugzetten: weer open met zijn datum (niet naar Nieuw); naar Lijsten, daar staat hij', !!b && !b.klaar && b.datum === week && b.nieuw !== '1' && !d.getElementById('scherm-doen').hidden && !!d.querySelector('#doenLijst .actierij[data-id="ig001"]'), b && [b.klaar, b.datum, b.nieuw]);
     w.eval("gedaanWeg('archief', 'ig003', 'item')"); await rust(300);
     controle('Verwijderen van een gedaan item: weg uit het bestand', !w.__doen.huidigModel().items.has('ig003'));
     const oud = w.eval("JSON.stringify(vegenLezen({ open: { r: 'vink', l: 'lezen', h: 'lijst', d: 'niets' }, gedaan: { r: 'archief', l: 'lezen', h: 'lijst', d: 'niets' }, archief: { r: 'opnieuw', l: 'weg', d: 'niets' } }).gedaan)");

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-jjE5RwKPfYnklleZsZCWbMlgwd1th56Jz7CUqdfJvTI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-AY8VDjbRehJWcVo0y+qcvXtV8Zt6Fm0CjmyOJCo8Urs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -884,7 +884,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-124</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-125</div>
   </section>
 </main>
 
@@ -5444,6 +5444,18 @@ document.addEventListener('click', (e) => {
   if (!r || (r.veegTot && Date.now() < r.veegTot) || Date.now() < rijLang.slik) return;
   naarNieuw(r.dataset.b !== undefined ? r.dataset.b : gekozen, r.dataset.id);
 }, true);
+/* Een item op Lijsten zichtbaar maken (na toevoegen, na Terugzetten): valt hij buiten het filter, dan naar het filter
+   waar hij staat (een notitie of Nieuw: Alles); het blok gaat open; daarna licht hij op. */
+function itemTonen(a, id) {
+  if (a) {
+    const blok = a.nieuw ? 'nieuw' : a.vast ? 'vast' : !gekozen || a.b === '' ? 'zonder' : 'lijst:' + (a.lijst || '');
+    blokOpen(blok);
+    if (a.soort === 'notitie' || a.nieuw) { if (lijstenStand.filter !== 'alles') lijstenStand.filter = 'alles'; }
+    else if (!a.vast && !inFilter(a.datum, lijstenStand.filter, datumTekst(new Date()), a.herhaal)) lijstenStand.filter = filterBand(a.datum, datumTekst(new Date()));
+  }
+  tekenLijsten();
+  oplichten($('doenLijst').querySelector('.actierij[data-id="' + id + '"]'));
+}
 function naarNieuw(b, id) {
   if ($('keuze')) sluitKeuze();
   if (!$('mapScherm').hidden) mapSluiten();
@@ -6012,7 +6024,12 @@ function gedaanTerug(soort, id, bron) {
   const x = gedaanRegel(id, bron);
   if (!x) return;
   actieHeropenen(x.a, true);
-  sluitMelding(M.opnieuw, [{ vet: x.naam }, ' staat weer open.']);
+  /* Geen melding: je springt naar het item op Lijsten (7 dec); bij een gedane kopie van een herhalende naar de herhalende. */
+  const naar = x.a.van || x.a.id;
+  if ($('keuze')) sluitKeuze();
+  toonScherm('doen');
+  const v = $('doenTekst'); if (v.value) vakLeeg(v);
+  itemTonen(zoekItem(naar), naar);
 }
 /* Verwijderen, met Ongedaan maken: een gedaan item (zoals in het bewerkscherm) of een archiefregel. */
 function gedaanWeg(soort, id, bron) {
@@ -8559,18 +8576,8 @@ function actieToevoegen(soort) {
     /* Nieuw komt in Lijst?, of in de lijst die je net koos. */
     handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, inLijst ? { lijst: inLijst } : {}, soort === 'notitie' ? { soort: 'notitie' } : { nieuw: '1' }, tk.vast ? { vast: '1' } : {}, tk.prio ? { prio: tk.prio } : {}, aangemaakt()) }], gekozen));
   }
-  /* Altijd zichtbaar maken: valt hij buiten het filter, dan naar het filter waar hij staat (een notitie: Alles);
-     het blok gaat open; daarna licht hij op. */
   const a = zoekItem(id);
-  if (a) {
-    /* Nieuw: naar Alles en het blok Nieuw open; daar licht hij op. */
-    const blok = a.nieuw ? 'nieuw' : a.vast ? 'vast' : !gekozen || a.b === '' ? 'zonder' : 'lijst:' + (a.lijst || '');
-    blokOpen(blok);
-    if (a.soort === 'notitie' || a.nieuw) { if (lijstenStand.filter !== 'alles') lijstenStand.filter = 'alles'; }
-    else if (!a.vast && !inFilter(a.datum, lijstenStand.filter, datumTekst(new Date()), a.herhaal)) lijstenStand.filter = filterBand(a.datum, datumTekst(new Date()));
-  }
-  tekenLijsten();
-  oplichten($('doenLijst').querySelector('.actierij[data-id="' + id + '"]'));
+  itemTonen(a, id);
   /* Nieuw item: Bewerken: een nieuwe actie meteen in het bewerkscherm (hij bestaat al; sluiten laat hem in Nieuw). */
   if (!bestaand && nieuwBewerken && a) actieOpenen(id);
 }
