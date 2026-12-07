@@ -1439,6 +1439,11 @@ controle('backups: vandaag ruim na de nieuwste andere backup (klok vooruit) → 
   const namen = ['doen_backup_20261014.json', 'doen_backup_20261101.json', 'doen_backup_20261120.json', 'doen_backup_20261123.json', 'doen_backup_20271228.json'];
   return gelijk(K.backupsWeg(namen, '2027-12-28').join(), '');
 });
+controle('klokvangnet: de grens is 31 dagen na de nieuwste andere backup (review 7 dec, punt 5: één regel voor backups, wezen en de ronde)', () => {
+  /* Nieuwste andere backup 2 nov; + 31 dagen = 3 dec: op 3 dec gaat 2 nov weg (ouder dan 14 dagen, niet de eerste van de maand), op 4 dec niets. */
+  const namen = ['doen_backup_20261101.json', 'doen_backup_20261102.json'];
+  return gelijk(K.backupsWeg(namen, '2026-12-03').join() + '|' + K.backupsWeg(namen, '2026-12-04').join(), 'doen_backup_20261102.json|');
+});
 
 controle('wezen (6 dec): backups van verwijderde mappen volgen dezelfde regel; _voor_terugzetten weg als er geen backup meer is; bestaande mappen (ook zonder mapbestand) en een nog aanwezig mapbestand blijven; klok vooruit → niets', () => {
   const namen = ['doen_backup_20261205.json', 'doen_backup_20261206.json', 'doen_wees1_backup_20251105.json', 'doen_wees1_backup_20251201.json', 'doen_wees1_backup_20261020.json', 'doen_wees1_backup_20261205.json',
