@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Instellingen, logboek, laptopmodus, openen met en app-brede zaken. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen } = require('./hulp-dom.cjs');
+const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
   if (deel('5k Toestand bovenaan Instellingen en het logboek.')) {
@@ -58,7 +58,7 @@ module.exports = async () => {
     const r = await w.__doen.kvGet('logboek').then((x) => (x || []).join('|'));
     controle('logboek: twee aanroepen tegelijk, beide regels staan erin', /Regel een/.test(r) && /Regel twee/.test(r), r);
     /* Archief-venster: de naam is een tekstvak dat meegroeit, zonder regeleinden. */
-    await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }]); afgeleid(); gedaanNaarArchief(acties.filter((a) => a.id === 'q0001'))"); await stil(50);
+    await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }])"); archiveer(w, "acties.filter((a) => a.id === 'q0001')"); await stil(50);
     w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(w.document);
     [...w.document.querySelectorAll('#archiefScherm .logrij')].find((x) => /Gieter/.test(x.textContent)).click(); await stil(50);
     const n = w.document.getElementById('lzNaam'); n.value = 'Gieter\nvullen'; n.dispatchEvent(new w.Event('input')); await stil(10);
@@ -228,7 +228,7 @@ module.exports = async () => {
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     const sw = (id) => d.getElementById(id), aan = (id) => sw(id).getAttribute('aria-checked') === 'true', kop = d.getElementById('kopMap');
     const rijen = () => [...sw('swTabbalk').closest('.kaart').querySelectorAll('.rij .label')].map((x) => x.textContent).join('|');
-    controle('volgorde: Tabbalk, Archief in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Archief in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
+    controle('volgorde: Tabbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
     controle('standaard: tabbalk aan, de rest uit', aan('swTabbalk') && !aan('swTitelArchief') && !aan('swCompact') && !aan('swNaast') && !aan('swZoom') && !d.body.classList.contains('geentabbalk') && !d.body.classList.contains('titelarchief') && !d.body.classList.contains('naast'));
     d.getElementById('tab-instellingen').click(); await stil(30);
     sw('swTabbalk').click(); await stil(30);
@@ -241,7 +241,7 @@ module.exports = async () => {
     controle('kop op Mappen: naar Lijsten', !d.getElementById('scherm-doen').hidden);
     d.getElementById('wolk').click(); await stil(30);
     sw('swTitelArchief').click(); await stil(30);
-    controle('Archief in de titelbalk aan (los van de tabbalk)', aan('swTitelArchief') && w.getComputedStyle(d.getElementById('kopArchief')).display !== 'none');
+    controle('Gedaan in de titelbalk aan (los van de tabbalk)', aan('swTitelArchief') && w.getComputedStyle(d.getElementById('kopArchief')).display !== 'none');
     sw('swNaast').click(); await stil(30);
     controle('Bijschrift naast het icoon aan', aan('swNaast') && d.body.classList.contains('naast') && !sw('swNaast').disabled);
     sw('swCompact').click(); await stil(30);
@@ -369,7 +369,7 @@ module.exports = async () => {
     w.history.back(); await slaap(150);
     const k = vraag();
     controle('terug op Lijsten: titel "Doen" vet en "afsluiten?" (4 dec)', !!vraag() && vraag().querySelector('.kop h3 strong').textContent === 'Doen' && vraag().querySelector('.kop h3').textContent === 'Doen afsluiten?');
-    controle('terug op Lijsten: Doen afsluiten? met Nee | Ja (licht) en daaronder Archief (de voorkeur, met de focus)', !!k && [...k.querySelectorAll('.bewerkknoppen .knop')].map((b) => b.textContent).join() === 'Nee,Ja,Archief' && !k.querySelector('.knop.rood')
+    controle('terug op Lijsten: Doen afsluiten? met Nee | Ja (licht) en daaronder Gedaan (de voorkeur, met de focus)', !!k && [...k.querySelectorAll('.bewerkknoppen .knop')].map((b) => b.textContent).join() === 'Nee,Ja,Gedaan' && !k.querySelector('.knop.rood')
       && [...k.querySelectorAll('.bewerkknoppen .knop')].slice(0, 2).every((b) => b.classList.contains('tweede')) && !k.querySelector('#sluitenArchief').classList.contains('tweede') && d.activeElement === k.querySelector('#sluitenArchief'));
     w.history.back(); await slaap(150);
     controle('nog eens terug terwijl de vraag openstaat: de vraag dicht, nog in de app op Lijsten', !vraag() && !d.getElementById('scherm-doen').hidden && !!w.eval('basisLaag'));
@@ -393,18 +393,18 @@ module.exports = async () => {
     controle('standaard: geen archiefknop in de titelbalk', w2.getComputedStyle(d2.getElementById('kopArchief')).display === 'none');
     w2.eval('titelArchief = true; weergaveToepassen()');
     const ka = d2.getElementById('kopArchief');
-    controle('Archief in de titelbalk: het doosje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Archief' && ka.getAttribute('aria-pressed') === 'false');
+    controle('Gedaan in de titelbalk: het vinkje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Gedaan' && ka.getAttribute('aria-pressed') === 'false');
     ka.click(); await stil(40);
     controle('tik: het Archief, de knop ingedrukt', !d2.getElementById('scherm-archief').hidden && ka.getAttribute('aria-pressed') === 'true');
-    controle('leeg Archief: "Niets gearchiveerd" (zonder nog, 4 dec)', (d2.querySelector('#archiefScherm .leegregel') || {}).textContent === 'Niets gearchiveerd');
+    controle('leeg Gedaan: "Niets gedaan" (zonder nog, 4 dec)', (d2.querySelector('#archiefScherm .leegregel') || {}).textContent === 'Niets gedaan');
     ka.click(); await stil(40);
     controle('nog een tik: terug naar Lijsten', !d2.getElementById('scherm-doen').hidden && ka.getAttribute('aria-pressed') === 'false');
     /* Mappen: het archiefdoosje rechts in de kop Huidig (4 dec; ook zonder map) */
     w2.eval('titelArchief = false; weergaveToepassen()'); d2.getElementById('tab-mappen').click(); await stil(40);
     const hk = [...d2.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent));
-    controle('Mappen: in de kop Huidig rechts het archiefdoosje', !!hk && !!hk.querySelector('.naararchief') && hk.lastElementChild.classList.contains('naararchief') && hk.querySelector('.naararchief').getAttribute('aria-label') === 'Archief');
+    controle('Mappen: in de kop Huidig rechts het vinkje naar Gedaan', !!hk && !!hk.querySelector('.naararchief') && hk.lastElementChild.classList.contains('naararchief') && hk.querySelector('.naararchief').getAttribute('aria-label') === 'Gedaan');
     hk.querySelector('.naararchief').click(); await stil(40);
-    controle('tik op het doosje: het tabblad Archief', !d2.getElementById('scherm-archief').hidden && d2.getElementById('tab-archief').getAttribute('aria-current') === 'page');
+    controle('tik op het vinkje: het tabblad Gedaan', !d2.getElementById('scherm-archief').hidden && d2.getElementById('tab-archief').getAttribute('aria-current') === 'page');
     w2.close();
   }
 

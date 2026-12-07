@@ -313,10 +313,10 @@ controle('duurTekst boven het uur', () => gelijk(laad('duurTekst').duurTekst(90 
 controle('duurTekst nooit negatief', () => gelijk(laad('duurTekst').duurTekst(-5 * 60000), '0 min'));
 
 /* ---------- opbouw van de pagina ---------- */
-controle('regel: tabbalk heeft precies Mappen, Lijsten, Archief en Instellingen (Archief derde, 4 dec)', () => {
+controle('regel: tabbalk heeft precies Mappen, Lijsten, Gedaan en Instellingen (Gedaan derde, 7 dec; was Archief)', () => {
   const nav = (html.match(/<nav[\s\S]*?<\/nav>/) || [''])[0];
   const labels = [...nav.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
-  return gelijk(labels.join('|'), 'Mappen|Lijsten|Archief|Instellingen');
+  return gelijk(labels.join('|'), 'Mappen|Lijsten|Gedaan|Instellingen');
 });
 controle('regel: nieuwe-versie-melding aanwezig, alleen op de eigen cache (doen-)', () => {
   if (!/async function checkAppUpdate\s*\(/.test(scripts)) return 'checkAppUpdate ontbreekt';
@@ -433,13 +433,13 @@ controle('lijstenBlokken: Nieuw nieuwste eerst; binnen dezelfde minuut de volgor
   const r = B(stBasis({ acties: a, volgVan: () => new Map([['n2', 0], ['n3', 1]]) }));
   return gelijk(r.blokken[0][0] + '=' + r.blokken[0][2].map((x) => x[0].id).join('+'), 'nieuw=n3+n2+n1');
 });
-controle('lijstenBlokken: Gedaan nieuwste eerst; gedane notities alleen bij Alles en Ooit; wat nog vertrekt staat nog open', () => {
+controle('lijstenBlokken: gedane staan in geen blok (het tabblad Gedaan, 7 dec); wat nog vertrekt staat nog open', () => {
   const B = blokkenOmgeving();
-  const a = [it('g1', { open: false, klaar: '2026-11-20T10:00' }), it('g2', { open: false, klaar: '2026-11-21T08:00' }), it('w', { open: false, klaar: '2026-11-21T09:00' })];
+  const a = [it('g1', { open: false, klaar: '2026-11-20T10:00' }), it('w', { open: false, klaar: '2026-11-21T09:00' })];
   const n = [it('gn', { soort: 'notitie', open: false, klaar: '2026-11-19T10:00' })];
-  const vertrekt = new Map([['w', {}]]);
-  const alles = B(stBasis({ gekozen: '', acties: a, notities: n, vertrekt })), nu = B(stBasis({ gekozen: '', actief: 'nu', acties: a, notities: n, vertrekt }));
-  return gelijk(alles.gedaan.map((x) => x.id).join('+') + ' ' + alles.open.map((x) => x.id).join('+') + ' | ' + nu.gedaan.map((x) => x.id).join('+'), 'g2+g1+gn w | ');
+  const r = B(stBasis({ gekozen: '', acties: a, notities: n, vertrekt: new Map([['w', {}]]) }));
+  const inBlok = r.blokken.flatMap((b) => b[2].map((x) => x[0].id));
+  return gelijk(inBlok.join('+') + ' ' + r.open.map((x) => x.id).join('+') + ' ' + ('gedaan' in r), 'w w false');
 });
 
 /* ---------- service worker ---------- */

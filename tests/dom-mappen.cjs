@@ -301,10 +301,11 @@ module.exports = async () => {
     const typ = async (x) => { vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); };
     await typ('/bel'); await rust(4000);
     const secties = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.querySelector('.kopnaam').textContent + ':' + [...s.querySelectorAll('.zoekrij .nm')].map((x) => x.textContent).join('+')).join(' | ');
-    controle('"/bel": per map, huidige eerst, Zonder map laatst; open voor gedaan; ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder+Bellen loodgieter | Werk:Bellen klant+Notulen | Map?:Bellen tandarts' && !!w.__doen.kopieVan(werk) && d.getElementById('doenFilters').hidden, secties());
+    const ig = d.querySelector('#doenLijst [data-blok="zoek:' + huis + '"] .zoekarchief');
+    controle('"/bel": per map, huidige eerst, Zonder map laatst; wat gedaan is als "In Gedaan n" (7 dec); ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder | Werk:Bellen klant+Notulen | Map?:Bellen tandarts' && !!ig && /In Gedaan\s*1/.test(ig.textContent) && !!w.__doen.kopieVan(werk) && d.getElementById('doenFilters').hidden, secties());
     /* 3 dec: dezelfde regel als op Lijsten: de lijst als label, gedaan in de wanneer-regel, het stukje op de plek van de notitie. */
     const regels = () => [...d.querySelectorAll('.zoekrij')].map((r) => [(r.querySelector('.lijstlabel') || {}).textContent || '', /^gedaan/.test((r.querySelector('.wanneer') || {}).textContent || '') ? 'gedaan' : '', (r.querySelector('.notitie.stukje') || {}).textContent || ''].join('/')).join('|');
-    controle('grijs eronder de lijst en "gedaan"; in de notitie gevonden: een stukje ervan (30 nov; 3 dec als op Lijsten)', regels() === 'Tuin//|/gedaan/|//|//bellen terug|//', regels());
+    controle('grijs eronder de lijst; in de notitie gevonden: een stukje ervan (30 nov; 3 dec als op Lijsten)', regels() === 'Tuin//|//|//bellen terug|//', regels());
     controle('+ is uit met "/"', d.getElementById('doenPlus').classList.contains('uit') && !d.querySelector('#tagLijst .tagoptie.nieuw:not([hidden])'));
     d.getElementById('doenPlus').click(); await stil(30);
     controle('+ doet met "/" niets', Array.from(w.__doen.modelVan(huis).items.values()).length === 2 && vak.value === '/bel');

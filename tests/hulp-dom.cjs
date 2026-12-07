@@ -255,5 +255,10 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('../test-hulp.
 async function archiefOpen(doc) {
   for (let i = 0; i < 60; i++) { const k = doc.querySelector('#archiefScherm .loggroep .kopbalk[aria-expanded="false"]'); if (!k) return; k.click(); await slaap(5); }
 }
-module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen,
+/* Archiveren zoals de app het na de bewaartijd doet (7 dec: geen archiefknop meer): de gedane items die expr geeft
+   (een uitdrukking in de app, bv. "acties.filter((a) => !a.open)") naar het archief, het item weg. */
+function archiveer(w, expr) {
+  w.eval("afgeleid(); handelen((" + expr + ").flatMap((a) => { const r = itemVan(a), m = modelVan(a.b || ''); return [Object.assign({ actie: 'archief', soort: 'archief', b: a.b, id: archiefId(r.id) }, archiefVelden(m, r)), { actie: 'weg', soort: 'item', b: a.b, id: a.id }]; }))");
+}
+module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer,
   telling: () => ({ goed, fout }) };

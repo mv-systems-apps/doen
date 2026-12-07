@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-111, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-112, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -37,7 +37,7 @@ Voorbeelden en testdata gebruiken verzonnen namen (de repo is openbaar).
 | **Vastgezet** | Een item met de punaise: in elk filter bovenaan. |
 | **Belangrijk / Onbelangrijk** | Prioriteit van een item (`prio` hoog: rood uitroepteken, bovenaan in zijn blok; laag: blauwe pijl omlaag, onderaan). |
 | **Gedaan** | Afgevinkte acties en gedane notities van een map, in het mapbestand (op alle apparaten gelijk). |
-| **Archief** | Logboek van wat uit Gedaan is gearchiveerd, per map, in het mapbestand. |
+| **Archief** | Wat na de bewaartijd uit Gedaan is gearchiveerd, per map, in het mapbestand; in beeld samen met Gedaan (tabblad Gedaan, 7 dec). |
 
 ## 3. Bestanden
 
@@ -74,7 +74,7 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 - Archief-regels van vóór formaat 51C: zonder lijst, notitie en herhaling; tellen alleen bij Alles. Het oude veld
   `volledig` vervalt bij het lezen (6 dec) en verdwijnt bij de volgende keer schrijven.
 - Gedane kopieën zonder `maanddag`: bij terugzetten blijft de maanddag van de herhalende ongemoeid.
-- Een eerder ingestelde waarde voor Archief bijhouden die niet meer in de keuzelijst staat: staat erbij zolang hij geldt.
+- Een eerder ingestelde waarde voor Gedaan bijhouden die niet meer in de keuzelijst staat: staat erbij zolang hij geldt.
 - Handelingen zonder wereldtijd (`tu`, uit een venster met een oudere versie): bij een botsing wint die wijziging, met melding.
 - Notities met een klaar-moment van vóór `NOTITIE_GEDAAN_VANAF`: worden open gezet; elk apparaat loopt daarvoor één keer
   alle mappen langs (`NAGEKEKEN`).
@@ -149,22 +149,22 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 
 Vaste titelbalk, scrollend midden, onderbalk met invoer, tabbalk (instelbaar), vegen tussen tabbladen (op Lijsten
 eerst langs de filters; niet op koppen; op de zoekbalk met de tabbalk in beeld alleen de filters, rondom: Lijsten en
-Archief, Mappen niets, niet tijdens zoeken). Vier tabbladen: **Mappen**, **Lijsten**, **Archief**, **Instellingen**. De
-app opent op Lijsten. Terug op Lijsten zonder iets erboven: "**Doen** afsluiten?" met Nee | Ja en groot **Archief**.
+Gedaan, Mappen niets, niet tijdens zoeken). Vier tabbladen: **Mappen**, **Lijsten**, **Gedaan**, **Instellingen**. De
+app opent op Lijsten. Terug op Lijsten zonder iets erboven: "**Doen** afsluiten?" met Nee | Ja en groot **Gedaan**.
 
-Titelbalk: app-icoon, op Lijsten en Archief de gekozen map in zijn kleur (ook de statusbalk; een tik: naar Mappen),
+Titelbalk: app-icoon, op Lijsten en Gedaan de gekozen map in zijn kleur (ook de statusbalk; een tik: naar Mappen),
 elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen het icoon. Verder de status
-(wolkje, naar Instellingen), op Lijsten de sorteerknop, en (instelling) het archiefdoosje.
+(wolkje, naar Instellingen), op Lijsten de sorteerknop, en (instelling) het vinkje van Gedaan.
 
 ### 5.1 Mappen
-- Huidig (de gekozen map, streep in de mapkleur, archiefdoosje rechts in de kop), Favorieten (eigen volgorde met
+- Huidig (de gekozen map, streep in de mapkleur, vinkje naar Gedaan rechts in de kop), Favorieten (eigen volgorde met
   grepen), Mappen, Overig (dicht); Map? als gewone keuze. Ster of ↓ achter de naam alleen bij Huidig.
 - De hele regel kiest de map (naar Lijsten, filter Alles); het pijltje rechts opent het **mapscherm**.
 - **Leesvenster van een map of lijst** (6 dec): naar links vegen (Mappen; een lijst in het mapscherm) of een tik op het
   linkteken; niet lang indrukken. Links het icoon in de mapkleur, rechts ster, potloodje (bewerken) en kruisje; naam
   voluit, notitie en link, aantallen (open; een map zonder kopie hier: zonder aantallen).
 - Het **linkteken** achter een naam (actie, notitie, map, lijst, lijstkop) opent standaard niet de link zelf, maar het
-  leesvenster (te vaak per ongeluk); in Archief en bij zoeken in alle mappen doet een tik wat de regel doet.
+  leesvenster (te vaak per ongeluk); in Gedaan en bij zoeken in alle mappen doet een tik wat de regel doet.
   Instelling Lijsten › Linkteken opent de link (per apparaat, standaard uit; handig op de laptop): dan opent een tik de link.
 - Invoer "Map": typen filtert, Enter opent het mapscherm van de bovenste, + maakt aan. Zoekmenu: `#` (tag in de
   notitie van een map).
@@ -180,8 +180,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   De aantallen tellen open acties (en notities bij Alles en Ooit). Dubbeltik op het gekozen filter: op datum ↔ A–Z;
   lang indrukken: Per lijst ↔ Eén lijst.
 - Blokken (`lijstenBlokken`), elk inklapbaar met aantal: **Vastgezet**, **Nieuw** (alleen bij Alles, nieuwste eerst),
-  **Lijst?**, de lijsten (favorieten, dan op naam, Overig laatst en dicht), **Gedaan** (nieuwste eerst, archiefknop
-  "Gedaan naar Archief", volgt het filter; staat Archief op Uit, dan eerst de vraag "n acties verwijderen?"). In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
+  **Lijst?**, de lijsten (favorieten, dan op naam, Overig laatst en dicht). Geen blok Gedaan meer (7 dec): wat gedaan
+  is staat in het tabblad Gedaan; tijdens zoeken onderaan **In Gedaan n** (op naam, naar het tabblad met de zoektekst). In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
   bovenaan, onbelangrijk onderaan in een blok. Te laat: rode datum. Notities alleen bij Alles en Ooit.
   Instelling Lijsten › Ster en ↓ achter de lijstnaam (per apparaat, standaard aan): in de kop van een lijstblok een ster
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
@@ -189,15 +189,15 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Sorteermenu (titelbalk): Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat).
 - Knop links in de zoekbalk: vergrootglas (menu: !, ↓, @, /, #); na ! of ↓ dat icoon, achtergrond altijd lichtgrijs.
 - Eén lijst en zoeken: één blok zonder koppen, vastgezet eerst, de lijst achter de datum.
-- De regel **Archief** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit
-  en geen archiefdoosje in de titelbalk (6 dec).
-- Klapknop op de eerste kop: alles open (Gedaan dicht) ↔ alles dicht. Lang indrukken op een kop doet hetzelfde.
+- De regel **Gedaan** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit
+  en geen vinkje in de titelbalk (6 dec).
+- Klapknop op de eerste kop: alles open ↔ alles dicht. Lang indrukken op een kop doet hetzelfde.
 - Per regel: rondje (actie) of blaadje (notitie), naam op één regel, daaronder periode en lijst, de eerste
   notitieregel; rechts punaise en ! of ↓. Tik = bewerkscherm; rondje = afvinken (1,5 s grijs, dan Gedaan); naar rechts
-  vegen = afvinken/naar Gedaan (in Gedaan: naar Archief); naar links = leesvenster; lang indrukken = Welke lijst?
+  vegen = afvinken/naar Gedaan; naar links = leesvenster; lang indrukken = Welke lijst?
   (Map?: leesvenster). Laptop: de rechtermuisknop geeft wat naar rechts en naar links vegen, vasthouden en dubbelklik
   doen (Instellingen › Vegen; Niets niet, dubbel één keer), bij een open item daaronder Vastzetten/Losmaken,
-  Belangrijk/Niet belangrijk, Onbelangrijk/Neutraal; ook in Gedaan en Archief (zonder die drie); op een map of
+  Belangrijk/Niet belangrijk, Onbelangrijk/Neutraal; ook in Gedaan (zonder die drie); op een map of
   lijst alleen Lezen.
 - Lijst kiezen voor een nieuw item: tik op het lijsticoon in de kop (5 s aftellen; in de invoerbalk blijft de keus).
 - Leesvenster van een map: onderaan grijs de bestandsnaam in OneDrive (`doen_<code>.json`, de interne code; een tik
@@ -219,21 +219,23 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   (`atTreffers`); ook na een zoekterm achter de map de lijsten waar hij in staat (behalve als een andere map zo begint).
   Het zoeken zelf blijft op het begin van de naam.
 - Invoer "Actie of notitie": typen zoekt in de map; + en Enter maken een actie (in Nieuw, of meteen het bewerkscherm:
-  Instellingen › Nieuw item). Zoekmenu: `/` (alle mappen, per map met "In Archief n"), Belangrijk, Onbelangrijk,
+  Instellingen › Nieuw item). Zoekmenu: `/` (alle mappen, open items, per map "In Gedaan n"), Belangrijk, Onbelangrijk,
   `@` (map en lijst; na een complete lijstnaam of `?` een zoekterm in die lijst, en tekst waarmee geen lijst begint
   zoekt in de hele map; naam en notitie), `#` (tag). Enter opent het bovenste resultaat; is er geen resultaat, dan voegt Enter toe zoals +.
-- Onderaan de regel "Archief n" (opent het tabblad).
+- Onderaan de regel "Gedaan n" (opent het tabblad).
 
-### 5.3 Archief
-- Van de gekozen map. Kop: doosje met het totaal, rechts de filters op wanneer gearchiveerd (Alles, week, maand,
-  3 maanden) en Herhaal (aan/uit). Opent op Alles met alleen de meest recente dag open.
-- Per regel naam, periode van toen met herhaling, notitie. Een tik opent het archiefvenster (alleen lezen, met
-  **Opnieuw**: een nieuwe actie of notitie met naam, notitie, lijst en link, zonder datum). Archief bijhouden: Uit,
-  50, 100, 250, 500. Leeg: "Niets gearchiveerd".
+### 5.3 Gedaan (7 dec; was Archief)
+- Van de gekozen map, één logboek: wat gedaan is en nog terug te zetten (de items met `klaar`) en wat al gearchiveerd
+  is (`archief`); die zien er gelijk uit. Per dag, nieuwste eerst; vandaag (de meest recente dag) open. Kop: vinkje met
+  het totaal, rechts de filters op wanneer gedaan (Alles, week, maand, 3 maanden) en Herhaal (aan/uit). Leeg:
+  "Niets gedaan". Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief.
+- Per regel naam, periode van toen met herhaling, notitie. Een tik opent het venster (naam, datum en tijd te wijzigen;
+  wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
+  met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
 - **Opnieuw** (6 dec): een actie komt in Nieuw om opnieuw in te regelen, met de naam, notitie, link en lijst van toen
-  en zonder datum, en je springt erheen (Lijsten, blok Nieuw, de regel licht op). De Archief-regel blijft: Archief is
-  het logboek van wat je deed. Een exemplaar in Gedaan gaat terug naar Nieuw in plaats van een nieuw; een open exemplaar:
-  "staat al open". Een notitie komt open terug in zijn lijst.
+  en zonder datum, en je springt erheen (Lijsten, blok Nieuw, de regel licht op). De regel blijft: Gedaan is het
+  logboek van wat je deed. Een exemplaar dat nog gedaan is gaat terug naar Nieuw in plaats van een nieuw; een open
+  exemplaar: "staat al open". Een notitie komt open terug in zijn lijst.
 
 ### 5.4 Bewerkscherm (item) en leesvenster
 - Kop: links wisselknop (toont wat het item is, een tik zet om) en oog (leesvenster eroverheen, slaat niets op);
@@ -254,22 +256,23 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 ### 5.5 Instellingen
 - Elk blok klapt in en uit (tik op de kop of het pijltje), per apparaat onthouden, standaard alles dicht. In de kop van
   Synchroniseren het icoon alles in- of uitklappen (zoals op Lijsten).
-- Vegen (per apparaat; tussen Weergave en Bewaren), drie groepen; standaard zoals voorheen:
+- Vegen (per apparaat; tussen Weergave en Bewaren), twee groepen:
   acties en notities (naar rechts, naar links, vasthouden, dubbelklik: Afvinken · Leesvenster · Welke lijst? · Niets),
-  in Gedaan (Naar Archief · Terugzetten · Leesvenster · Welke lijst? · Niets), in Archief (naar rechts, naar links:
-  Opnieuw · Verwijderen · Niets). Niets: die kant schuift niet. Afvinken zet een net afgevinkte regel terug. Welke lijst?
+  in Gedaan (het tabblad en gedane items elders; Terug · Leesvenster · Verwijderen · Niets, standaard rechts Terug,
+  links Verwijderen, vasthouden en dubbelklik Niets; Terug = Terugzetten, gearchiveerd Opnieuw). Van vóór 7 dec: Naar
+  Archief wordt Terug, wat nog de oude standaard was de nieuwe. Niets: die kant schuift niet. Afvinken zet een net afgevinkte regel terug. Welke lijst?
   zonder map: het leesvenster. Het icoon achter de regel volgt de handeling.
 - Rood in donker: vlakken, iconen en randen #D92D20 (`--rood`, minstens 3:1), rode tekst #F04438 (`--rood-tekst`, 4,3:1);
   licht één rood #B42318.
 - De titel Synchroniseren is een hint, ook als het blok dicht is: rood bij een probleem (opnieuw aanmelden, niet gelukt,
   geen toegang), oranje als je offline bent en er wijzigingen wachten; anders gewoon (ook bij "even wachten").
 - Op volgorde: Synchroniseren (aangemeld als, OneDrive-map, Bijgewerkt, Nu synchroniseren, afmelden), Lijsten (per
-  apparaat: Openen met, Nieuw item, Volgende week vanaf, Standaard tonen), Weergave (per apparaat: Tabbalk, Archief in
+  apparaat: Openen met, Nieuw item, Volgende week vanaf, Standaard tonen), Weergave (per apparaat: Tabbalk, Gedaan in
   de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer: 25 · 50 · 100 · 150 · 250, standaard 50; Donker: Uit · Aan · Systeem · Op tijd · Zon, standaard
   Uit; bij Op tijd Donker vanaf / Licht vanaf met een keuzelijst per half uur (zoals Thuis; zonder de tijd van de andere regel), bij Zon Donker vanaf / Licht vanaf van
-  1 uur voor tot 1 uur na zonsondergang/-opgang en de Plaats), Bewaren (Archief bijhouden, Gedaan
-  naar Archief na, Logboek), Lokale backup, Gegevens (Backups per bestand, Logboek), App (versiestempel, Opslag vastgezet).
-- Een kortere bewaartijd voor Gedaan of Archief kleiner/Uit: online eerst alle mappen ophalen (het veld zegt even
+  1 uur voor tot 1 uur na zonsondergang/-opgang en de Plaats), Bewaren (Gedaan bijhouden: het aantal
+  gearchiveerde regels, Terugzetten kan: de bewaartijd, Logboek), Lokale backup, Gegevens (Backups per bestand, Logboek), App (versiestempel, Opslag vastgezet).
+- Een kortere bewaartijd met Gedaan bijhouden aan: meteen (het blijft in Gedaan). Zonder archief, of Gedaan bijhouden kleiner/Uit: online eerst alle mappen ophalen (het veld zegt even
   "Bezig…") en dan precies tellen over alle mappen; offline of niet alles opgehaald: "Minstens n …", en ook zonder
   iets hier de vraag ("… in andere mappen"). Langer bewaren: meteen, zonder vraag.
 
@@ -289,10 +292,10 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   klik 250 ms (`DUBBEL_MS`) en gaat dan alsnog door; rondje, blaadje, linkteken en Enter blijven direct.
 - Vegen aan een venster kan aan het greepje en aan de hele kop (niet op een knop of veld), zoals Thuis; omhoog in een
   venster dat niet groter kan, veert het een kwart mee (hooguit 16 px) en terug.
-- Vensters van onderen (leesvenster, keuzelijsten, Archief-venster, Lijst/Map bewerken, vragen) hebben bovenaan een
+- Vensters van onderen (leesvenster, keuzelijsten, Gedaan-venster, Lijst/Map bewerken, vragen) hebben bovenaan een
   greepje. Naar beneden slepen: het venster volgt; los na een derde van de hoogte of na een snelle veeg sluit het, anders
   veert het terug. Naar boven slepen of een tik: zo hoog als het scherm (tot onder de titelbalk), alleen als de inhoud
-  niet past (venster op zijn maximum van 80%; het leesvenster en het Archief-venster mogen al tot onder de titelbalk);
+  niet past (venster op zijn maximum van 80%; het leesvenster en het Gedaan-venster mogen al tot onder de titelbalk);
   vanuit vol omlaag eerst weer gewoon. Kan het groter, dan is het greepje een knop (Groter/Kleiner).
 - Donkere modus: `:root.donker` geeft dezelfde namen donkere waarden (bijna zwarte achtergrond `#11161C`, kaarten `#1B222B`,
   lichte tekst; mapkleuren, wit en geel blijven). Vlakken hebben een eigen rol naast lijnen (`--oppervlak`, `--accent-vlak`,
@@ -318,8 +321,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   minstens 4,5). De kleur zit in de titelbalk en de mapregel; knoppen en filters houden hun eigen kleur.
 - Knoppen en filters zonder vlak (behalve gekozen, +, tekstknoppen, schakelaars); velden met rand; vergrootglas op
   licht grijs. Geen tekstselectie in knoppen en koppen. Focusranden alleen met het toetsenbord.
-- Knoppen in de koppen: icoon 32 px, tikvlak 44 px (steekt iets boven en onder uit); het archiefdoosje bij Gedaan op
-  afstand van het klappijltje en het aantal.
+- Knoppen in de koppen: icoon 32 px, tikvlak 44 px (steekt iets boven en onder uit); knoppen op afstand van het klappijltje en het aantal.
 
 ## 6. Veiligheid, backups en terugzetten
 
@@ -397,14 +399,14 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 2. Filters — alleen binnen de gekozen map, geen tellers in Mappen.
 3. Zoeken — in de map; `/` in alle mappen; `@` en `#`.
 4. Verplaatsen zonder kopie — offline niet, met melding.
-5. Gedaan — per map, platte lijst, herhalende als losse kopie; archiveren met de knop of na de bewaartijd naar Archief.
+5. Gedaan — per map, één logboek met het archief (tabblad Gedaan, 7 dec), herhalende als losse kopie; na de bewaartijd naar het archief.
 6. Map en scope — app-map, `Files.ReadWrite.AppFolder`.
 7. Botsingen — de laatste wijziging wint (tijd per veld); melding bij tekst, de rest stil met logboek (5 dec).
 8. Notitie maken — + maakt een actie; omzetten in het bewerkscherm.
 9. Gedane hoeken — waarden van thuis (6/10 px).
 10. Kleur — eigen accentkleur en een kleur per map.
 11. Lokale backup — eerst alles ophalen; één JSON + één CSV.
-12. Tabbladen — Mappen, Lijsten, Archief, Instellingen.
+12. Tabbladen — Mappen, Lijsten, Gedaan, Instellingen.
 13. Map verwijderen — mag met items; die gaan naar Map?.
 14. Tik op afgevinkte herhalende — terugdraaien (anders een gewone open actie).
 
@@ -420,9 +422,9 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   laatste dag van de periode (de zondag van een week) groen (`--vandaag`), het stukje "⟳ wk" paars zoals het filter
   Herhaal (`--filter-herhaal`, nu paars). In donker is de ! zo rood als de prullenbak.
 - Gisteren, vandaag en morgen heten zo; past het, dan met de weekdag en datum erachter ("vandaag zo 6 dec"), ook in de
-  koppen van Archief.
-- Altijd 24 uur. Getoonde tijden met `nl-NL`. In het Archief-venster staat de tijd er zelf als uu:mm,
+  koppen van Gedaan.
+- Altijd 24 uur. Getoonde tijden met `nl-NL`. In het Gedaan-venster staat de tijd er zelf als uu:mm,
   met het tijdveld van de browser onzichtbaar erover: een tik opent de klok van het toestel (die volgt de instelling van
   het toestel; op een toestel met 12-uursklok dus met AM/PM).
-- Datums altijd dd-mm-jjjj: in het Archief-venster de tekst zelf, met het datumveld van de browser onzichtbaar erover (een tik
+- Datums altijd dd-mm-jjjj: in het Gedaan-venster de tekst zelf, met het datumveld van de browser onzichtbaar erover (een tik
   opent de kalender van het toestel), zoals in het bewerkscherm.

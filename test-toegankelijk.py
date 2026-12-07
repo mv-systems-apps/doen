@@ -26,8 +26,8 @@ SCHERMEN = [
     ('map bewerken', "() => { sluitKeuze(); mapSluiten && mapSluiten(); mapBewerken('c0001'); }"),
     ('leesvenster', "() => { sluitKeuze(); toonScherm('doen'); tekenLijsten(); actieLezen(zoekItem('i0002')); }"),
     ('bewerkscherm', "() => { sluitKeuze(); actieOpenen('i0002'); }"),
-    ('Archief', "() => { actieDicht(); logOpenen('archief'); }"),
-    ('Archief-venster', "() => { document.querySelector('#archiefScherm .logrij').click(); }"),
+    ('Gedaan', "() => { actieDicht(); logOpenen('archief'); }"),
+    ('Gedaan-venster', "() => { document.querySelector('#archiefScherm .logrij').click(); }"),
     ('Instellingen', "() => { sluitKeuze(); logSluiten(); toonScherm('instellingen'); }"),
 ]
 
