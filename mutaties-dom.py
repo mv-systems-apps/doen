@@ -106,7 +106,7 @@ M = [
  ('mapscherm: de regel opent in plaats van kiezen', "if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else { lijstenStand.filter = 'alles'; kiesMap(r.dataset.id); }", 'mapOpenen(r.dataset.id);'),
  ("zoeken: ontbrekende mappen niet ophalen", '    for (const b of centraalModel.mappen.keys()) sync.zoek.add(b);', ''),
  ("zoeken: + doet ook met /", "  if (tk.alle || tk.fav) { inp.blur(); return; }", ""),
- ("kop: Mappen toont de map", "  $('kopNaam').textContent = c ? c.naam : opMap && centraalModel && centraalModel.mappen.size ? 'Map?' : 'Doen';", "  $('kopNaam').textContent = huidigeMap() ? huidigeMap().naam : 'Doen';"),
+ ("kop: Mappen toont de map", "else $('kopNaam').textContent = c ? c.naam : 'Doen';", "else $('kopNaam').textContent = huidigeMap() ? huidigeMap().naam : 'Doen';"),
  ("kop niet bijgewerkt bij tabwissel", "  $('balk-doen').hidden = naam !== 'doen';\n  kopTekenen();\n", "  $('balk-doen').hidden = naam !== 'doen';\n"),
  ("nieuwe map kiest en gaat naar Lijsten", "  handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);\n  mapAanwijzen(id);", "  handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);\n  kiesMap(id);"),
  ("mapscherm zonder balk", "  deelOpen($('mapScherm'), 'balk-mappen');", "  deelOpen($('mapScherm'), '');"),

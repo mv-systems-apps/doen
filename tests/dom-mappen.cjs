@@ -40,7 +40,7 @@ module.exports = async () => {
       controle('Lijsten toont alleen de gekozen map; Zonder map niet (29 nov)', /Kraan repareren/.test(blok('lijst:') + blok('nieuw')) && !/Los/.test(d.getElementById('doenLijst').textContent) && !d.querySelector('#doenLijst [data-blok="zonder"]'), blok('lijst:'));
       d.getElementById('tab-mappen').click(); await stil(30);
       d.querySelector('#mapLijst .maprij.zonder').click(); await stil(40);
-      controle('Zonder map kiezen (tik op de regel): kop "Zonder map", alleen Los, geen lijstblokken', w.__doen.gekozen === '' && d.getElementById('kopNaam').textContent === 'Map?' && /Los/.test(d.getElementById('doenLijst').textContent) && !/Kraan/.test(d.getElementById('doenLijst').textContent));
+      controle('Zonder map kiezen (tik op de regel): kop "Zonder map", alleen Los, geen lijstblokken', w.__doen.gekozen === '' && d.getElementById('kopNaam').textContent === 'Zonder map' && !!d.querySelector('#kopNaam svg[stroke-dasharray]') && d.querySelector('#kopNaam .vh').textContent === 'Zonder map' && /Los/.test(d.getElementById('doenLijst').textContent) && !/Kraan/.test(d.getElementById('doenLijst').textContent));
       d.getElementById('tab-mappen').click(); await stil(30);
       controle('Mappen: vergrootglas links in de invoerbalk, zoals bij Lijsten', d.getElementById('mapLinks').getAttribute('aria-label') === 'Zoeken' && !!d.querySelector('#mapLinks svg'));
       controle('Mappen: Zonder map onder Huidig met een streep', !!d.querySelector('#mapLijst .maprij.zonder.huidig') && /^Huidig/.test(d.querySelector('#mapLijst .kopbalk').textContent));
@@ -166,7 +166,7 @@ module.exports = async () => {
     /* Gedaan naar Geen (doen.json). */
     w.__doen.actieOpenen('i2222'); await stil(30);
     await w.__doen.mapVeldZetten(''); await stil(20);
-    controle('Geen: Lijst-veld weg', d.getElementById('lijstVeld').hidden && d.querySelector('#actieMap .nm').textContent === 'Map?');
+    controle('Geen: Lijst-veld weg', d.getElementById('lijstVeld').hidden && d.querySelector('#actieMap .nm').textContent === 'Zonder map' && d.querySelector('#actieMap .nm').classList.contains('vh') && !!d.querySelector('#actieMap .mapplek svg[stroke-dasharray]'));
     d.getElementById('actieOpslaan').click(); await rust(2500);
     controle('gedane actie naar Zonder map: in doen.json, nog gedaan (A); weg uit Huis', inBestand('', 'i2222') && JSON.parse(od.bestanden['doen.json'].tekst).items.i2222.klaar === '2026-11-28T10:00' && !inBestand(huis, 'i2222'));
     /* Vertrek wacht op ontvang: Huis staat eerder in de wachtrij, het schrijven naar Werk mislukt. */
@@ -302,7 +302,7 @@ module.exports = async () => {
     await typ('/bel'); await rust(4000);
     const secties = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.querySelector('.kopnaam').textContent + ':' + [...s.querySelectorAll('.zoekrij .nm')].map((x) => x.textContent).join('+')).join(' | ');
     const ig = d.querySelector('#doenLijst [data-blok="zoek:' + huis + '"] .zoekarchief');
-    controle('"/bel": per map, huidige eerst, Zonder map laatst; wat gedaan is als "In Gedaan n" (7 dec); ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder | Werk:Bellen klant+Notulen | Map?:Bellen tandarts' && !!ig && /In Gedaan\s*1/.test(ig.textContent) && !!w.__doen.kopieVan(werk) && d.getElementById('doenFilters').hidden, secties());
+    controle('"/bel": per map, huidige eerst, Zonder map laatst; wat gedaan is als "In Gedaan n" (7 dec); ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder | Werk:Bellen klant+Notulen | Zonder map:Bellen tandarts' && !!ig && /In Gedaan\s*1/.test(ig.textContent) && !!w.__doen.kopieVan(werk) && d.getElementById('doenFilters').hidden, secties());
     /* 3 dec: dezelfde regel als op Lijsten: de lijst als label, gedaan in de wanneer-regel, het stukje op de plek van de notitie. */
     const regels = () => [...d.querySelectorAll('.zoekrij')].map((r) => [(r.querySelector('.lijstlabel') || {}).textContent || '', /^gedaan/.test((r.querySelector('.wanneer') || {}).textContent || '') ? 'gedaan' : '', (r.querySelector('.notitie.stukje') || {}).textContent || ''].join('/')).join('|');
     controle('grijs eronder de lijst; in de notitie gevonden: een stukje ervan (30 nov; 3 dec als op Lijsten)', regels() === 'Tuin//|//|//bellen terug|//', regels());

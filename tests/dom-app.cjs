@@ -205,7 +205,7 @@ module.exports = async () => {
     await zetKeuze(w, 'openMet', '-'); await stil(50);
     w.close(); vensters.length = 0;
     w = await start(od, null, idb); await rust(2000); d = w.document;
-    controle('Openen met Map?: opent zonder map', w.__doen.gekozen === '' && d.getElementById('kopNaam').textContent === 'Map?');
+    controle('Openen met Map?: opent zonder map', w.__doen.gekozen === '' && d.getElementById('kopNaam').textContent === 'Zonder map');
     w.__doen.kiesMap(huis); await stil(50); d.getElementById('tab-mappen').click(); await stil(30);
     d.getElementById('kopMap').click(); await stil(50);
     controle('tik op "Doen" (Mappen): naar Lijsten in de laatste map (niet de startmap; 30 nov avond)', !d.getElementById('scherm-doen').hidden && w.__doen.gekozen === huis);

@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-117, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-123, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -193,6 +193,10 @@ huidige stand, een tik wisselt, alleen op Lijsten met een map, en (instelling) h
 - Eén lijst en zoeken: één blok zonder koppen, vastgezet eerst, de lijst achter de datum.
 - De regel **Gedaan** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit
   en geen doosje in de titelbalk (6 dec).
+- Zonder lijst en zonder map (7 dec): alleen het icoon met stippellijn, zoals de punaise bij Vastgezet (kop van het blok
+  zonder lijst, lijstkeus in de invoerbalk, titelbalk zonder map, Map-veld in het bewerkscherm, kop bij zoeken in alle
+  mappen); "Zonder lijst"/"Zonder map" voor de schermlezer. Tekst ("Map?", "Lijst?") alleen nog in keuzelijsten,
+  meldingen en de export.
 - Klapknop op de eerste kop: alles open ↔ alles dicht. Lang indrukken op een kop doet hetzelfde.
 - Per regel: rondje (actie) of blaadje (notitie), naam op één regel, daaronder periode en lijst, de eerste
   notitieregel; rechts punaise en ! of ↓. Tik = bewerkscherm; rondje = afvinken (1,5 s grijs, dan Gedaan); naar rechts

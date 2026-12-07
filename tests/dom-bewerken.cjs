@@ -192,7 +192,7 @@ module.exports = async () => {
     w.__doen.kiesMap(''); await stil(30);
     const losId = w.__doen.acties.find((a) => a.naam === 'Los').id;
     w.__doen.actieOpenen(losId); await stil(30);
-    controle('Zonder map: Map-veld "Geen", geen Lijst-veld (stap 10)', d.querySelector('#actieMap .nm').textContent === 'Map?' && d.getElementById('lijstVeld').hidden);
+    controle('Zonder map: Map-veld alleen het mapje met stippellijn, geen Lijst-veld (stap 10; 7 dec)', d.querySelector('#actieMap .nm').textContent === 'Zonder map' && d.querySelector('#actieMap .nm').classList.contains('vh') && d.getElementById('lijstVeld').hidden);
     d.getElementById('actieDicht').click(); await stil(30);
     w.__doen.kiesMap(huisId); await stil(30);
     w.__doen.actieOpenen('i1111'); await stil(30);

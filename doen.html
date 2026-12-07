@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-1VwObF6wWQrttgH2lvZrRqsyiIYeV2IKsm+knGTfjr0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-nZLh+qUllRMqBhrHOXqtUZS9F4rB3VmQtmRt4lSfAyA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -884,7 +884,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-122</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-123</div>
   </section>
 </main>
 
@@ -6700,11 +6700,14 @@ function regelErbij(vak, waar) {
 const KLEUR_HEX = { leisteen: KLEUR.accent, kobalt: KLEUR.mapKobalt, paars: KLEUR.mapPaars, framboos: KLEUR.mapFramboos, steenrood: KLEUR.mapSteenrood, oker: KLEUR.mapOker, groen: KLEUR.mapGroen, groenblauw: KLEUR.mapGroenblauw };
 const KLEUR_NAAM = { leisteen: 'Leisteen', kobalt: 'Kobalt', paars: 'Paars', framboos: 'Framboos', steenrood: 'Steenrood', oker: 'Okergeel', groen: 'Groen', groenblauw: 'Groenblauw' };
 const MAP_PAD = 'M3.5 6.5a2 2 0 0 1 2-2h4l2.2 2.5h6.8a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z';
-function MAP_IC(kleur, leeg, maat) {
+function MAP_IC(kleur, leeg, maat, stip) {
   const m = maat || 22;
-  return '<svg class="mapic" width="' + m + '" height="' + m + '" viewBox="0 0 24 24" fill="' + (leeg ? 'none' : kleur) + '" stroke="' + kleur + '" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="' + MAP_PAD + '"></path></svg>';
+  return '<svg class="mapic" width="' + m + '" height="' + m + '" viewBox="0 0 24 24" fill="' + (leeg ? 'none' : kleur) + '" stroke="' + kleur + '" stroke-width="' + (stip ? '2' : '1.8') + '"' + (stip ? ' stroke-dasharray="2.5 2.5"' : '') + ' stroke-linejoin="round" aria-hidden="true"><path d="' + MAP_PAD + '"></path></svg>';
 }
-const MAP_GEEN = (maat) => MAP_IC(KLEUR.grijsIcoon, true, maat);
+/* Zonder map (Map?): het mapje met stippellijn, zoals de lijst met stippellijn (7 dec). */
+const MAP_GEEN = (maat) => MAP_IC(KLEUR.grijsIcoon, true, maat, true);
+/* Waar alleen het icoon staat (Lijsten, 7 dec): het icoon en "Zonder map/lijst" voor de schermlezer. */
+function alleenIcoon(el, icoonHtml, vh) { el.textContent = ''; el.insertAdjacentHTML('afterbegin', icoonHtml); const t = document.createElement('span'); t.className = 'vh'; t.textContent = vh; el.appendChild(t); }
 const kleurVan = (c) => KLEUR_HEX[(c && c.kleur) || 'leisteen'] || KLEUR_HEX.leisteen;
 const POTLOOD = icoon('POTLOOD');
 const GREEP = icoon('GREEP');
@@ -6740,12 +6743,14 @@ function kopTekenen() {
   const opMap = !$('scherm-doen').hidden || !$('scherm-archief').hidden;
   const c = opMap ? huidigeMap() : null;
   const k = $('kopMap');
-  $('kopNaam').textContent = c ? c.naam : opMap && centraalModel && centraalModel.mappen.size ? 'Map?' : 'Doen';
-  $('kopNaam').classList.toggle('zonder', !c && opMap && !!centraalModel && centraalModel.mappen.size > 0);
+  const zonderMap = !c && opMap && !!centraalModel && centraalModel.mappen.size > 0;
+  /* Zonder map: alleen het mapje met stippellijn (7 dec; was "Map?"). */
+  if (zonderMap) alleenIcoon($('kopNaam'), MAP_IC(KLEUR.wit, true, 30, true), 'Zonder map'); else $('kopNaam').textContent = c ? c.naam : 'Doen';
+  $('kopNaam').classList.toggle('zonder', zonderMap);
   kopPassen();
   /* De kop is overal een knop (Lijsten: naar Mappen; elders: naar Lijsten); zonder pijltje. */
   /* De naam die je ziet staat vooraan in wat de schermlezer zegt (WCAG 2.5.3; axe). */
-  k.setAttribute('aria-label', $('kopNaam').textContent + (opMap ? ', map kiezen' : ', naar Lijsten'));
+  k.setAttribute('aria-label', $('kopNaam').textContent + (opMap ? ', map kiezen' : ', naar Lijsten')); // zonder map: "Zonder map, map kiezen"
   document.documentElement.style.setProperty('--kop', c ? kleurVan(c) : KLEUR_HEX.leisteen);
   /* De statusbalk van de telefoon in de kleur van de kop. */
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', c ? kleurVan(c) : KLEUR_HEX.leisteen);
@@ -7722,6 +7727,8 @@ function lijstKop(titel, tal, open, klik, lijstId, extra) {
   if (gekozenHier) lijstKeusBalk(kop);
   const nm = document.createElement('span'); nm.className = 'lijstnaam';
   const nt = document.createElement('span'); nt.className = 'lnm'; nt.textContent = titel; nm.appendChild(nt);
+  /* Zonder lijst: alleen het icoon met stippellijn (zoals de punaise bij Vastgezet; 7 dec), de naam voor de schermlezer. */
+  if (!lijstId) nt.className = 'lnm vh';
   { const lj = lijstId && huidigModel() ? huidigModel().lijsten.get(lijstId) : null; if (lj && veiligeLink(lj.link)) nt.appendChild(heeftLink(() => mapLijstLezen('lijst', lijstId, gekozen), lj.link));
     /* Ster (favoriet) of ↓ achter de naam, als de instelling aan staat (6 dec); de volgorde verandert niet. */
     if (lj && lijstMerk) { nt.dataset.merkVh = ''; blokMerk(nt, favNr(lj) ? 'fav' : lj.prio === 'laag' ? 'laag' : ''); } } // in de naam: na de laatste regel, ook als die afbreekt
@@ -7736,6 +7743,7 @@ function lijstKop(titel, tal, open, klik, lijstId, extra) {
 /* Eén blok (lijst, Zonder lijst, Zonder map, Gedaan): inklapbaar (per apparaat onthouden), per 50. */
 function lijstenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   o = o || {};
+  if (o.lijstId === '') titel = 'Zonder lijst'; // de kop toont alleen het icoon met stippellijn (7 dec)
   const sec = document.createElement('section'); sec.className = 'blok' + (o.klasse ? ' ' + o.klasse : ''); sec.dataset.blok = sleutel;
   const zoekend = !!zoekVorm($('doenTekst').value);
   /* Zonder titel (geen map gekozen): alleen de rijen, niet inklapbaar. */
@@ -8200,7 +8208,9 @@ function tekenAlleZoeken(doel, tk) {
     if (getoond >= alleZoek.max) break;
     const c = b ? centraalModel.mappen.get(b) : null;
     const sec = document.createElement('section'); sec.className = 'blok'; sec.dataset.blok = 'zoek:' + b;
-    sec.appendChild(vasteKop({ titel: c ? c.naam : 'Map?', klasse: 'grijs', naamKlasse: 'kopnaam' + (c ? '' : ' grijs'), icoon: c ? MAP_IC(kleurVan(c), false, 20) : MAP_GEEN(20), tal: rijen.length }));
+    { const kop = vasteKop({ titel: c ? c.naam : 'Zonder map', klasse: 'grijs', naamKlasse: 'kopnaam' + (c ? '' : ' grijs'), icoon: c ? MAP_IC(kleurVan(c), false, 20) : MAP_GEEN(20), tal: rijen.length });
+      if (!c) alleenIcoon(kop.querySelector('.kopnaam'), '', 'Zonder map'); // alleen het mapje met stippellijn (7 dec)
+      sec.appendChild(kop); }
     const l = document.createElement('div'); l.className = 'lijst';
     for (const r of rijen) {
       if (getoond >= alleZoek.max) break;
@@ -8480,7 +8490,7 @@ function lijstKeusDoel(klasse) {
   const l = lijstKeus.id ? huidigModel().lijsten.get(lijstKeus.id) : null;
   const d = document.createElement('span'); d.className = klasse + (l ? '' : ' zonder');
   d.innerHTML = lijstIcoon(kleurVan(huidigeMap()), !l);
-  const n = document.createElement('span'); n.className = 'lnm'; n.textContent = l ? l.naam : 'Lijst?'; d.appendChild(n);
+  const n = document.createElement('span'); n.className = l ? 'lnm' : 'lnm vh'; n.textContent = l ? l.naam : 'zonder lijst'; d.appendChild(n); // zonder lijst: alleen het icoon (7 dec)
   return d;
 }
 function lijstKeusInvoer() {
@@ -8844,8 +8854,9 @@ function tekenPlekVelden() {
   const c = bewerkStand.map && centraalModel ? centraalModel.mappen.get(bewerkStand.map) : null;
   const kv = $('actieMap');
   if (kv) {
-    kv.querySelector('.nm').textContent = bewerkStand.laden ? 'Laden…' : c ? c.naam : 'Map?';
+    kv.querySelector('.nm').textContent = bewerkStand.laden ? 'Laden…' : c ? c.naam : 'Zonder map';
     kv.querySelector('.nm').classList.toggle('grijs', !c);
+    kv.querySelector('.nm').classList.toggle('vh', !c && !bewerkStand.laden); // zonder map: alleen het mapje met stippellijn (7 dec)
     kv.querySelector('.mapplek').innerHTML = c ? MAP_IC(kleurVan(c)) : MAP_GEEN();
   }
   $('lijstVeld').hidden = !bewerkStand.map;

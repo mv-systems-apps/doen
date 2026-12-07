@@ -727,10 +727,10 @@ async def main():
         r = await pg.evaluate("""async () => { const m = window.__doen.modellen.get('cv001'); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iz001', velden: { naam: 'Los iets' } });
           const oud = gekozen; gekozen = 'cv001'; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'alles'; window.__doen.tekenLijsten(); await new Promise((x) => setTimeout(x, 60));
           const kop = document.querySelector('#doenLijst .kopbalk.zonderlijst .lnm'), cs = kop && getComputedStyle(kop);
-          const uit = [kop && kop.textContent.trim(), cs && cs.fontStyle];
-          gekozen = ''; window.__doen.afgeleid(); kopTekenen(); uit.push($('kopNaam').textContent, getComputedStyle($('kopNaam')).fontStyle);
+          const uit = [kop && kop.classList.contains('vh') && kop.textContent.trim(), !!document.querySelector('#doenLijst .kopbalk.zonderlijst svg[stroke-dasharray]')];
+          gekozen = ''; window.__doen.afgeleid(); kopTekenen(); uit.push(!!$('kopNaam').querySelector('svg[stroke-dasharray]'), ($('kopNaam').querySelector('.vh') || {}).textContent);
           window.__doen.pasToe(m, { actie: 'weg', soort: 'item', id: 'iz001' }); gekozen = oud; window.__doen.afgeleid(); kopTekenen(); window.__doen.tekenLijsten(); return uit.join('|'); }""")
-        check('Lijst? schuin in de blokkop; Map? schuin in de titelbalk', r == 'Lijst?|italic|Map?|italic', r)
+        check('zonder lijst en zonder map (7 dec): alleen het icoon met stippellijn in de blokkop en de titelbalk, de naam voor de schermlezer', r == 'Zonder lijst|true|true|Zonder map', r)
         # Archief (2 dec): Herhaal op dezelfde afstand als de tijdfilters.
         r = await pg.evaluate("""async () => { window.__doen.toonScherm('doen'); window.__doen.logOpenen('archief'); await new Promise((x) => setTimeout(x, 50));
           const b = [...document.querySelectorAll('#archiefScherm .wdkop .logfilter')].map((x) => x.getBoundingClientRect()); window.__doen.logSluiten();

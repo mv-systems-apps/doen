@@ -518,7 +518,7 @@ module.exports = async () => {
     (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     controle('Lijst? leeg: niet getoond (1 dec)', !lv() && volg() === 'Afval,Klussen,Tuin', volg());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'z5555', velden: { naam: 'Losse klus' } }], huis)); await stil(30);
-    controle('volgorde zonder favorieten: Lijst?, dan op naam', volg() === 'Lijst?,Afval,Klussen,Tuin', volg());
+    controle('volgorde zonder favorieten: Lijst?, dan op naam', volg() === 'Zonder lijst,Afval,Klussen,Tuin', volg());
     controle('elke lijst: lijsticoon in de mapkleur; Lijst? gestippeld, met 1', ['l1111', 'l2222', ''].every((i) => kop(i).querySelector('.lijstkies svg.lijstic').getAttribute('stroke') === '#2D69EB')
       && lv().querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && !kop('l1111').querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && lv().querySelector('.tal').textContent === '1');
     controle('Vastgezet en de regel naar Gedaan: geen lijsticoon', !d.querySelector('[data-blok="vast"] svg.lijstic, .archiefregel svg.lijstic'));
@@ -555,7 +555,7 @@ module.exports = async () => {
     await bewerk('l2222'); ster().click(); await stil(30); w.__doen.sluitKeuze();
     controle('ster uit: Klussen eraf, Tuin schuift naar 1', [...w.__doen.modelVan(huis).lijsten.values()].map((l) => l.naam + (l.fav || '')).join() === 'Tuin1,Klussen,Afval');
     w.__doen.mapSluiten(); await stil(20); d.getElementById('tab-doen').click(); await stil(20);
-    controle('tab Lijsten: Lijst?, favorieten, dan op naam', volg() === 'Lijst?,Tuin,Afval,Klussen', volg());
+    controle('tab Lijsten: Lijst?, favorieten, dan op naam', volg() === 'Zonder lijst,Tuin,Afval,Klussen', volg());
     /* Lang indrukken: Welke lijst?; naar links vegen: het leesvenster (1 dec, omgedraaid). */
     const rij = () => d.querySelector('#doenLijst .actierij[data-id="' + gras + '"]');
     w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).l.doe()"); await stil(30);
@@ -595,7 +595,7 @@ module.exports = async () => {
     w.__doen.mapOpenen(huis); await stil(20); d.getElementById('tab-doen').click(); await stil(20);
     controle('mapscherm open en dan tabblad Lijsten: het scherm sluit, invoerbalk staat er', d.getElementById('mapScherm').hidden && !d.getElementById('balk-doen').hidden && !d.getElementById('scherm-doen').hidden && w.__doen.gekozen === werk);
     w.eval("gekozen = ''; mapGewisseld(); toonScherm('doen')"); await stil(40);
-    controle('Zonder map gekozen: kop van de app "Zonder map", de items zonder blokkop; lang indrukken: het leesvenster (geen lijsten)', d.getElementById('kopNaam').textContent === 'Map?' && !d.querySelector('[data-blok="zonder"] .kopbalk')
+    controle('Zonder map gekozen: kop van de app alleen het mapje met stippellijn ("Zonder map" voor de schermlezer), de items zonder blokkop; lang indrukken: het leesvenster (geen lijsten)', d.getElementById('kopNaam').textContent === 'Zonder map' && !!d.querySelector('#kopNaam svg[stroke-dasharray]') && !d.querySelector('[data-blok="zonder"] .kopbalk')
       && w.eval("veegActies(document.querySelector('#doenLijst .actierij')).l.icoon") === 'not');
     w.close();
   }
@@ -773,7 +773,7 @@ module.exports = async () => {
     await slaap(600);
     controle('de balk verlaten zonder toevoegen: keus weg', w.__doen.lijstKeus === null && !kop('l1111').classList.contains('keus'));
     kies('').click(); await stil(30);
-    controle('Lijst? kiezen kan ook: icoon en naam grijs schuin', !doel.hidden && doel.querySelector('.lnm').textContent === 'Lijst?' && doel.classList.contains('zonder') && kop('').classList.contains('keus'));
+    controle('zonder lijst kiezen kan ook: alleen het icoon met stippellijn (de naam voor de schermlezer, 7 dec)', !doel.hidden && doel.querySelector('.lnm').textContent === 'zonder lijst' && doel.querySelector('.lnm').classList.contains('vh') && !!doel.querySelector('svg[stroke-dasharray]') && doel.classList.contains('zonder') && kop('').classList.contains('keus'));
     d.getElementById('tab-mappen').click(); await stil(30); await kiesMapNaam(w, d, 'Werk');
     controle('andere map gekozen: de keus geldt niet meer', !w.eval('lijstKeusGeldig()'));
     d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
