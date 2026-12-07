@@ -863,7 +863,7 @@ module.exports = async () => {
     const rgb = (h) => 'rgb(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
     controle('Nu niet gekozen: geen vlak, icoon en cijfer in de kleur van Nu (als variabele, zodat de donkere modus hem kan zetten); Herhalend ook zonder vlak', f('nu').style.background === '' && f('nu').style.color === 'var(--filter-nu)' && f('herhaal').style.background === '', f('nu').style.background + ' ' + f('nu').style.color);
     const wann = (id) => d.querySelector('#doenLijst .actierij[data-id="' + id + '"] .wanneer');
-    controle('te laat: datum en icoon warm rood; vandaag: icoon in de kleur van Nu, gewone tekst', wann('u0002').classList.contains('laat') && w.getComputedStyle(wann('u0002')).color === rgb('#B42318') && wann('u0002').querySelector('.wicoon svg').getAttribute('stroke') === '#B42318' && wann('u0001').querySelector('.wicoon svg').getAttribute('stroke') === '#C2410C' && !wann('u0001').classList.contains('laat'));
+    controle('te laat: tekst in de kleur van de ! (7 dec), icoon warm rood zoals voorheen; vandaag: icoon in de kleur van Nu, de tekst groen (klasse vandaag)', wann('u0002').classList.contains('laat') && w.getComputedStyle(wann('u0002')).color === rgb('#C62828') && wann('u0002').querySelector('.wicoon svg').getAttribute('stroke') === '#B42318' && wann('u0001').querySelector('.wicoon svg').getAttribute('stroke') === '#C2410C' && !wann('u0001').classList.contains('laat') && wann('u0001').classList.contains('vandaag'), w.getComputedStyle(wann('u0002')).color);
     const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok]')].map((b) => b.dataset.blok).join();
     const sd = () => w.__doen.sorteerDatum, sd0 = sd();
     f('alles').click(); await stil(10); f('alles').click(); await stil(30);
@@ -1512,6 +1512,23 @@ module.exports = async () => {
     d.getElementById('swLinkOpent').click(); await stil(20);
     teken().dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); await stil(40);
     controle('aan: de link opent, geen leesvenster, geen bewerkscherm; per apparaat bewaard', open.join() === 'https://voorbeeld.nl/fiets' && !d.getElementById('keuze') && d.getElementById('actieScherm').hidden && (await w.__doen.kvGet('linkOpent')) === '1', [open.join(), !!d.getElementById('keuze')]);
+    w.close();
+  }
+  /* 5zD2. Kleuren in de datumregel (6/7 dec): te laat de tekst rood (licht als de !, donker leesbaar rood; het icoon
+     blijft), vandaag of de laatste dag van de periode groen, het stukje "⟳ wk" paars (zoals het filter Herhaal). */
+  if (deel('5zD2 datumregel: rood, groen en paars (7 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(1500);
+    const kl = (a, v, g) => w.eval('(() => { const e = wanneerRegel(' + JSON.stringify(Object.assign({ open: true, herhaal: '' }, a)) + ', ' + JSON.stringify(v) + ', ' + JSON.stringify(g) + '); return e.className + "|" + (e.querySelector(".herhaalt") ? e.querySelector(".herhaalt").textContent : "-"); })()');
+    const r = [kl({ datum: '2026-12-07' }, '2026-12-07', ''), kl({ datum: '2026-W50' }, '2026-12-13', ''), kl({ datum: '2026-W50' }, '2026-12-09', ''), kl({ datum: '2026-12-05' }, '2026-12-07', 'laat'), kl({ datum: '2026-12-07', herhaal: 'week' }, '2026-12-07', ''), kl({ datum: '2026-12' }, '2026-12-31', '')];
+    controle('vandaag groen; een week op zijn zondag ook, midden in de week niet; te laat rood (geen groen); herhaalt paars; een maand op zijn laatste dag groen',
+      r.join(' ; ') === 'wanneer vandaag|- ; wanneer vandaag|- ; wanneer|- ; wanneer laat|- ; wanneer vandaag|wk ; wanneer vandaag|-', r.join(' ; '));
+    const css = (sel, prop) => w.eval('getComputedStyle(document.documentElement).getPropertyValue(' + JSON.stringify(sel) + ').trim()');
+    const licht = [css('--prio-hoog'), css('--laat-tekst'), css('--vandaag'), css('--filter-herhaal')];
+    w.eval("donkerZetten({ stand: 'aan' })"); await stil(30);
+    const donker = [css('--prio-hoog'), css('--rood'), css('--laat-tekst'), css('--vandaag'), css('--filter-herhaal')];
+    controle('licht: te laat als de ! (#C62828), vandaag groen, herhaal paars; donker: ! als de prullenbak, te laat leesbaar rood (#F04438)',
+      licht.join() === '#C62828,#C62828,#2F7D32,#7B3FB0' && donker[0] === donker[1] && donker.slice(2).join() === '#F04438,#6CC070,#B794F6', [licht, donker]);
     w.close();
   }
 };

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Hf5DXNuN5Ma4lB4E9HHqSbYT/TDY3mcjM7xsaFV3zbk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-wGHuxn4JjzSfm+Tm5jE8VjuZEOi4j8YrMlbxbJfPtZY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -28,7 +28,7 @@
     --geel-tekst:#2A1A02; --nieuw-vlak:#DDF1F2; --nieuw:#0A6570; --sync-ok:#0A7581; --prio-hoog:#C62828;
     --prio-laag:#1F63B8;
     /* filters */
-    --filter-nu:#C2410C; --filter-later:#0E6E8C; --filter-herhaal:#2F7D32;
+    --filter-nu:#C2410C; --filter-later:#0E6E8C; --filter-herhaal:#7B3FB0; --vandaag:#2F7D32; --laat-tekst:var(--prio-hoog);
     /* mapkleuren (leisteen = accent) */
     --map-kobalt:#2D69EB; --map-paars:#8850E9; --map-framboos:#D81B79; --map-steenrood:#D92E1B; --map-oker:#AF5B07;
     --map-groen:#178344; --map-groenblauw:#0C7D8F;
@@ -44,14 +44,14 @@
     --merk-uit:#5B6573; --accent2:#B5CDE6; --accent-vlak:#3B6185; --accent2-vlak:#4A7198; --grijs-licht:#8C97A5; --grijs-icoon:#7D8897;
     --grijs-uit:#5E6876; --knop-uit:#3A4452; --blauwgrijs:#6F8499; --druk:#2A3440; --vlak:#26303C;
     --kop-grijs:#20272F; --markeer:#34465A; --herhaal:#A5B4D3; --herhaal-vlak:#2A3142; --herhaal-aan:#4B5B80; --waarschuw:#F0A35E;
-    --nieuw-vlak:#163A3E; --nieuw:#6FD0DA; --prio-hoog:#F07A7A; --prio-laag:#79A8EE;
-    --filter-nu:#F08A4B; --filter-later:#4FB3CF; --filter-herhaal:#6CC070; --rood:#D92D20; --rood-tekst:#F04438; /* dieper rood voor vlakken en iconen; tekst lichter (leesbaar, 4,3:1) */
+    --nieuw-vlak:#163A3E; --nieuw:#6FD0DA; --prio-hoog:#D92D20; --prio-laag:#79A8EE;
+    --filter-nu:#F08A4B; --filter-later:#4FB3CF; --filter-herhaal:#B794F6; --vandaag:#6CC070; --laat-tekst:var(--rood-tekst); --rood:#D92D20; --rood-tekst:#F04438; /* dieper rood voor vlakken en iconen; tekst lichter (leesbaar, 4,3:1) */
     --oranje-bg:#3A2A14; --oranje:#F3C27A;
     --accent-rgb:155,187,221; --schaduw-rgb:0,0,0; --schaduw-donker-rgb:0,0,0; --schaduw-paars-rgb:0,0,0;
     --op-accent:var(--achter); --venster:var(--oppervlak); --venster-dim:.6; --venster-rand:rgba(var(--wit-rgb),.14);}
   /* Iconen uit het script hebben hun kleur in de tekening (stroke/fill); een CSS-regel wint daarvan. Lijnen worden licht,
      vlakken in het accent het donkere accentvlak (met een wit vinkje erin). */
-  :root.donker [stroke="#334E68"]{stroke:var(--accent)} :root.donker [stroke="#5A6472"]{stroke:var(--grijs)} :root.donker [stroke="#6B7482"]{stroke:var(--grijs-licht)} :root.donker [stroke="#8D96A6"]{stroke:var(--grijs-icoon)} :root.donker [stroke="#9FB3C8"]{stroke:var(--blauwgrijs)} :root.donker [stroke="#5B6C8F"]{stroke:var(--herhaal)} :root.donker [stroke="#A84A0A"]{stroke:var(--waarschuw)} :root.donker [stroke="#0A6570"]{stroke:var(--nieuw)} :root.donker [stroke="#B42318"]{stroke:var(--rood)} :root.donker [stroke="#C62828"]{stroke:var(--prio-hoog)} :root.donker [stroke="#1F63B8"]{stroke:var(--prio-laag)} :root.donker [stroke="#C2410C"]{stroke:var(--filter-nu)} :root.donker [stroke="#0E6E8C"]{stroke:var(--filter-later)} :root.donker [stroke="#2F7D32"]{stroke:var(--filter-herhaal)}
+  :root.donker [stroke="#334E68"]{stroke:var(--accent)} :root.donker [stroke="#5A6472"]{stroke:var(--grijs)} :root.donker [stroke="#6B7482"]{stroke:var(--grijs-licht)} :root.donker [stroke="#8D96A6"]{stroke:var(--grijs-icoon)} :root.donker [stroke="#9FB3C8"]{stroke:var(--blauwgrijs)} :root.donker [stroke="#5B6C8F"]{stroke:var(--herhaal)} :root.donker [stroke="#A84A0A"]{stroke:var(--waarschuw)} :root.donker [stroke="#0A6570"]{stroke:var(--nieuw)} :root.donker [stroke="#B42318"]{stroke:var(--rood)} :root.donker [stroke="#C62828"]{stroke:var(--prio-hoog)} :root.donker [stroke="#1F63B8"]{stroke:var(--prio-laag)} :root.donker [stroke="#C2410C"]{stroke:var(--filter-nu)} :root.donker [stroke="#0E6E8C"]{stroke:var(--filter-later)} :root.donker [stroke="#7B3FB0"]{stroke:var(--filter-herhaal)}
   :root.donker [fill="#334E68"]{fill:var(--accent-vlak)} :root.donker .mapic:not([fill="none"]){stroke:var(--accent)} :root.donker .lijstvol[fill="#334E68"]{fill:var(--accent)} :root.donker [fill="#DDF1F2"]{fill:var(--nieuw-vlak)}
   *{box-sizing:border-box}
   /* Een eigen display (flex) mag hidden niet overstemmen. */
@@ -235,7 +235,9 @@
   .innieuw{display:inline-block;margin:-10px -6px -10px -8px;padding:10px;vertical-align:-1px;cursor:pointer}
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
-  .actierij .wanneer.laat{color:var(--rood-tekst)} /* te laat warm rood, familie van Nu */
+  .actierij .wanneer.laat{color:var(--laat-tekst)} /* te laat: de tekst rood (licht als de !, donker leesbaar rood); het icoon blijft */
+  .actierij .wanneer.vandaag .pasblok{color:var(--vandaag)} /* vandaag de dag of de laatste dag van de periode: groen */
+  .actierij .wanneer .herhaalt{color:var(--filter-herhaal)} /* herhaalt: paars, zoals het filter */
   .actierij.gedaan .nm{text-decoration:line-through;color:var(--grijs-licht)}
   .actierij.vertrekt{opacity:.55}
   .segment{display:flex;gap:4px}
@@ -877,7 +879,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-10C</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-10D</div>
   </section>
 </main>
 
@@ -943,7 +945,7 @@ const KLEUR = Object.freeze({
   accent: '#334E68', grijs: '#5A6472', rood: '#B42318', wit: '#FFFFFF', grijsLicht: '#6B7482',
   grijsIcoon: '#8D96A6', blauwgrijs: '#9FB3C8', herhaal: '#5B6C8F', waarschuw: '#A84A0A', geel: '#E0A458',
   geelRand: '#B7791F', geelTekst: '#2A1A02', nieuwVlak: '#DDF1F2', nieuw: '#0A6570', syncOk: '#0A7581',
-  prioHoog: '#C62828', prioLaag: '#1F63B8', filterNu: '#C2410C', filterLater: '#0E6E8C', filterHerhaal: '#2F7D32',
+  prioHoog: '#C62828', prioLaag: '#1F63B8', filterNu: '#C2410C', filterLater: '#0E6E8C', filterHerhaal: '#7B3FB0',
   mapKobalt: '#2D69EB', mapPaars: '#8850E9', mapFramboos: '#D81B79', mapSteenrood: '#D92E1B', mapOker: '#AF5B07',
   mapGroen: '#178344', mapGroenblauw: '#0C7D8F'
 });
@@ -7323,7 +7325,9 @@ function wanneerRegel(a, vandaag, groep) {
     dagIn(w, 'gedaan ', dagTekst(a.klaar, periodeTekst(a.klaar.slice(0, 10), vandaag)));
     return w;
   } else if (a.datum) {
-    const w = document.createElement('span'); w.className = 'wanneer' + (groep === 'laat' ? ' laat' : '');
+    /* Vandaag, of vandaag de laatste dag van de periode (de zondag van een week): groen. */
+    const opVandaag = groep !== 'laat' && periodeSoort(a.datum) && periodeGrenzen(a.datum).eind === vandaag;
+    const w = document.createElement('span'); w.className = 'wanneer' + (groep === 'laat' ? ' laat' : opVandaag ? ' vandaag' : '');
     /* De periode in een eigen stukje: ingekort wordt alleen dat ("vandaag 28 nov" → "vandaag"). */
     /* Alleen de periode wordt gemeten en ingekort (eigen blokje); "· ⟳ herhaling" loopt vrij door. */
     /* Het icoon van het filter waar de actie staat, in die kleur (te laat: waar hij naartoe doorrolt). */
@@ -7331,7 +7335,7 @@ function wanneerRegel(a, vandaag, groep) {
     if (band) { const kl = groep === 'laat' ? LAAT_KLEUR : FILTER_KLEUR[band]; const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = svgIcoon(FILTER_PAD[band](kl), kl, 16); w.appendChild(ic); }
     const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
     dagIn(dt, '', periodeRegel(a.datum, vandaag));
-    if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.innerHTML = HERHAAL_IC; w.appendChild(h); w.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); }
+    if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.className = 'herhaalt'; h.innerHTML = HERHAAL_IC; h.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); w.appendChild(h); }
     return w;
   }
   return null;

@@ -176,7 +176,7 @@ MUTATIES = [
   ('icoon: standaardkleur van de tabel genegeerd', "replaceAll('¤', o.kleur || d.k || ACCENT)", "replaceAll('¤', o.kleur || ACCENT)"),
   ('icoon: dikte genegeerd', "replaceAll('‡', String(o.dikte || d.w))", "replaceAll('‡', String(d.w))"),
   ('icoon: alleen de eerste plaatshouder', "return d.s.replaceAll('§'", "return d.s.replace('§'"),
-  ('kleur: weer een kleurcode in de CSS', '.actierij .wanneer.laat{color:var(--rood-tekst)}', '.actierij .wanneer.laat{color:#B42318}'),
+  ('kleur: weer een kleurcode in de CSS', '.actierij .wanneer.laat{color:var(--laat-tekst)}', '.actierij .wanneer.laat{color:#B42318}'),
   ('kleur: KLEUR wijkt af van :root', ", grijs: '#5A6472', rood: '#B42318", ", grijs: '#5A6473', rood: '#B42318"),
   ('kleur: dubbele kleur in het palet', 'E6ECF2; --druk:#EEF1F5; --vlak:#EEF2F6; -', 'E6ECF2; --druk:#EEF2F6; --vlak:#EEF2F6; -'),
   ('kleur: kanaal klopt niet met de kleur', '-accent-rgb:51,78,104; --wit', '-accent-rgb:52,78,104; --wit'),
