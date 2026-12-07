@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-0T/ryyaZMeoFxGqDR9dzmX/8X7oVsUaF1W1hVQPrs4E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-7hWa3qr5FNqxJ1NQDtciL48QuJVg+vw9854NRdqAFLQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1041,6 +1041,7 @@ const M = Object.freeze({
   nietweg: 'm-nietweg',
   nieuwer: 'm-nieuwer',
   opnieuw: 'm-opnieuw',
+  alOpen: 'm-alopen',
   opslag: 'm-opslag',
   paneelfout: 'm-paneelfout',
   start: 'm-start',
@@ -6136,7 +6137,7 @@ function logOpnieuw(soort, id) {
   /* Een open item met dezelfde naam van de andere soort telt ook: anders voegt het stil samen. */
   const zelfde = acties.concat(notities).filter((y) => y.b === gekozen && normNaam(y.naam) === nn);
   const a = zelfde.find((y) => y.open) || zelfde[0];
-  if (a && a.open) { sluitMelding(M.opnieuw, [{ vet: a.naam }, ' staat al open.']); return; }
+  if (a && a.open) { sluitMelding(M.alOpen, [{ vet: a.naam }, ' staat al open.']); return; }
   /* Opnieuw (6 dec): het item komt in Nieuw om opnieuw in te regelen, en je springt erheen; de regel in Gedaan blijft
      (het logboek van wat je deed). Een exemplaar in Gedaan gaat terug in plaats van een nieuw. */
   if (a && itemVan(a)) {
@@ -8023,11 +8024,10 @@ function sorteerMenu(toetsen, x) {
     m.appendChild(b);
   });
   /* Net onder de titelbalk, onder je vinger of de muis (binnen het scherm); met het toetsenbord rechts. */
-  const vw = document.documentElement.clientWidth, br = m.offsetWidth || 230;
+  const vw = document.documentElement.clientWidth;
   m.style.top = Math.round(document.querySelector('header').getBoundingClientRect().bottom + 4) + 'px';
-  m.style.right = 'auto';
   m.hidden = false;
-  const b = m.offsetWidth || br;
+  const b = m.offsetWidth || 230; // pas zichtbaar te meten
   m.style.left = Math.round(Math.max(8, x == null ? vw - 8 - b : Math.min(vw - 8 - b, x - b / 2))) + 'px';
   if (toetsen) (m.querySelector('[aria-checked="true"]') || m.querySelector('button')).focus();
 }

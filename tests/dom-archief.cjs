@@ -105,7 +105,7 @@ module.exports = async () => {
     [...[...dH2.querySelectorAll('.melding')].find((m) => /staat weer in Nieuw/.test(m.textContent)).querySelectorAll('button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await stil(30);
     controle('historie: Ongedaan maken: nieuwe actie weer weg', !bellen());
     wH2.eval("logOpnieuw('archief', Array.from(centraalModel.archief.values()).find((x) => x.naam === 'Afval').id)"); await stil(20);
-    controle('historie: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen', /Afval staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || ''));
+    controle('historie: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen', /Afval staat al open/.test((dH2.getElementById('m-alopen') || {}).textContent || '') && !dH2.getElementById('m-opnieuw')); // eigen melding-id (review 7 dec)
     dH2.getElementById('tab-archief').click(); await stil(50); await archiefOpen(dH2); // Opnieuw sprong naar Lijsten (6 dec)
     [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await stil(20);
     dH2.querySelector('#keuze .bewerkknoppen .prul').click(); await rust(2600);

@@ -857,7 +857,7 @@ module.exports = async () => {
     const m = d.getElementById('sorteerMenu'), k = d.getElementById('sorteren');
     const rij = () => [...m.querySelectorAll('button')].map((b) => b.dataset.wat).join();
     const tegen = await kopMenu(w, d, 120);
-    controle('rechtsklik op de titelbalk: het menu (geen menu van de browser), onder de muis; op Lijsten alles', !m.hidden && tegen && rij() === 'datum,az,lijst,plat,acties,notities,donker' && /^\d+px$/.test(m.style.left) && m.style.right === 'auto', rij() + ' ' + m.style.left);
+    controle('rechtsklik op de titelbalk: het menu (geen menu van de browser), onder de muis; op Lijsten alles', !m.hidden && tegen && rij() === 'datum,az,lijst,plat,acties,notities,donker' && /^\d+px$/.test(m.style.left), rij() + ' ' + m.style.left);
     await kopMenu(w, d);
     const voor = k.getAttribute('aria-label'); k.click(); await stil(30);
     controle('een tik op de sorteerknop: wisselt A–Z en op datum, geen menu', m.hidden && voor === 'Per lijst, A–Z' && k.getAttribute('aria-label') === 'Per lijst, op datum' && w.eval('sorteerDatum'), k.getAttribute('aria-label'));
