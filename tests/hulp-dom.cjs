@@ -128,6 +128,13 @@ function onedrive(begintekst) {
     const pk = /^\/me\/drive\/special\/approot:\/([^:?]+):\/children/.exec(g);
     if (pk && od.paginaFout && /skip=/.test(g)) return antwoord(500, {});
     if (pk) { const pad = decodeURIComponent(pk[1]); od.lijstVan = (od.lijstVan || []).concat(pad); return od.mappen.has(pad) ? antwoord(200, pagina(kinderen(pad), g)) : antwoord(404, {}); }
+    /* od.weigerPut(naam): schrijven naar dat bestand mislukt (serverfout), op naam en op id; één controle voor beide
+       (review 7 dec, punt 8). */
+    if (methode === 'PUT' && od.weigerPut) {
+      const pn = /^\/me\/drive\/special\/approot:\/([^:?]+)/.exec(g), pi = /^\/me\/drive\/items\/([^/?]+)/.exec(g);
+      const pnaam = pn ? decodeURIComponent(pn[1]) : pi ? naamVanId(pi[1]) : '';
+      if (pnaam && od.weigerPut(pnaam)) return antwoord(500, {});
+    }
     let m = /^\/me\/drive\/special\/approot:\/([^:?]+)(:\/content)?/.exec(g);
     if (m) {
       const naam = decodeURIComponent(m[1]);
@@ -139,8 +146,6 @@ function onedrive(begintekst) {
         /* In een submap die er niet is (of od.putGeenMap: zoveel keer alsof): 404. */
         if (naam.indexOf('/') !== -1 && (!od.mappen.has(naam.slice(0, naam.lastIndexOf('/'))) || od.putGeenMap > 0)) { if (od.putGeenMap > 0) od.putGeenMap--; return antwoord(404, {}); }
         if (od.bestanden[naam] && /conflictBehavior=fail/.test(g)) return antwoord(409, {});
-        /* od.weigerPut(naam): ook schrijven op naam mislukt (serverfout). */
-        if (od.weigerPut && od.weigerPut(naam)) return antwoord(500, {});
         zet(naam, String(init.body));
         const nieuw = item(naam);
         /* od.verdwijntNaMaken: zoveel keer is een net aangemaakt bestand meteen weer weg (elders verwijderd). */
@@ -156,8 +161,6 @@ function onedrive(begintekst) {
       if (methode === 'DELETE') { delete od.bestanden[naam]; od.gewist = (od.gewist || []).concat(naam); return antwoord(204, {}); }
       if (methode === 'GET') return antwoord(200, metSelectie(item(naam), g));
       if (methode === 'PUT') {
-        /* od.weigerPut(naam): schrijven naar dat bestand mislukt (serverfout). */
-        if (od.weigerPut && od.weigerPut(naam)) return antwoord(500, {});
         od.puts++;
         /* od.botsAantal: zoveel keer achter elkaar "intussen gewijzigd" (412). */
         if (od.botsAantal > 0) { od.botsAantal--; return antwoord(412, {}); }
