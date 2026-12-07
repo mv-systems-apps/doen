@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-LXXB7bzFcgzFMUS4w5rEfG9qeckCUeO9VfHCl9535mc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-HdLuC+ZTiysXdycZ+0MRBjCTbKkftmgB/WbOeolzhkM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5812,6 +5812,14 @@ const LOG = {
 };
 /* De regels van het logboek: de gedane items van de gekozen map in de vorm van een archiefregel (archiefVelden, met
    bron 'item' en het item zelf) en de regels uit het archief; nieuwste eerst. */
+/* Alleen het aantal (de regel "Gedaan n"): zonder de regels op te bouwen en te sorteren (review 7 dec). */
+function gedaanAantal() {
+  const m = huidigModel();
+  let n = m && m.archief ? m.archief.size : 0;
+  for (const a of acties) if (!a.open && a.klaar && !lijstenStand.vertrekt.has(a.id)) n++;
+  for (const a of notities) if (!a.open && a.klaar && !lijstenStand.vertrekt.has(a.id)) n++;
+  return n;
+}
 function gedaanRegels() {
   const m = huidigModel(), uit = [];
   for (const a of acties.concat(notities)) if (!a.open && a.klaar && !lijstenStand.vertrekt.has(a.id)) uit.push(Object.assign(archiefVelden(m, a.rec), { id: a.id, bron: 'item', a }));
@@ -5844,7 +5852,7 @@ function archiefInFilter(g, grens, herhaal) {
 }
 /* De regel "Gedaan n" onderaan Lijsten: naast het tabblad een tweede ingang; opent het tabblad. */
 function logRij(doel, soort) {
-  const n = gedaanRegels().length;
+  const n = gedaanAantal();
   /* Archief uit (0) en niets gedaan: geen regel. */
   if (archiefBewaren(centraalModel) === 0 && !n) return;
   const k = document.createElement('div');
@@ -6890,8 +6898,7 @@ function kopTekenen() {
 function mapGewisseld() {
   afgeleid();
   actieGeheugen.clear();
-  kopTekenen();
-  tekenTab();
+  tekenTab(); // tekent ook de kop
 }
 /* Kiezen (ontwerp §4.4): met een kopie meteen, daarna ververst de ronde; zonder kopie eerst ophalen ("Laden…"),
    offline kan dat niet. */
