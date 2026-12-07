@@ -917,13 +917,13 @@ module.exports = async () => {
     const menu = () => [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join();
     w.__doen.toonScherm('mappen'); await stil(40);
     rechts(d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]')); await stil(20);
-    const m1 = menu(); const b1 = d.querySelector('.rijmenu button'); if (b1) b1.click(); await stil(40);
-    controle('Mappen: rechtermuisknop op een map zonder link: menu met alleen Lezen; dat opent het leesvenster', m1 === 'Lezen' && lees() === 'Werk', [m1, lees()]);
+    const m1 = menu(); const b1 = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Lezen'); if (b1) b1.click(); await stil(40);
+    controle('Mappen: rechtermuisknop op een map zonder link: Favoriet (naar rechts, 7 dec) en Lezen; Lezen opent het leesvenster', m1 === 'Favoriet,Lezen' && lees() === 'Werk', [m1, lees()]);
     w.__doen.sluitKeuze(); await stil(30);
     w.__doen.mapOpenen(werk); await stil(50);
     rechts(d.querySelector('#mapScherm .maprij[data-id="l3333"]')); await stil(20);
-    const m2 = menu(); const b2 = d.querySelector('.rijmenu button'); if (b2) b2.click(); await stil(40);
-    controle('mapscherm: rechtermuisknop op een lijst: Lezen opent het leesvenster van de lijst', m2 === 'Lezen' && lees() === 'Kantoor', [m2, lees()]);
+    const m2 = menu(); const b2 = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Lezen'); if (b2) b2.click(); await stil(40);
+    controle('mapscherm: rechtermuisknop op een lijst: Favoriet en Lezen; Lezen opent het leesvenster van de lijst', m2 === 'Favoriet,Lezen' && lees() === 'Kantoor', [m2, lees()]);
     w.close();
   }
   /* 5zCF. Leesvenster van een map en een lijst (6 dec): een tik op het linkteken of naar links vegen opent het (nooit

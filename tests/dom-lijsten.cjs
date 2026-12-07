@@ -1345,7 +1345,7 @@ module.exports = async () => {
     controle('blok Vegen (per apparaat): twee groepen (7 dec); In Gedaan rechts Terug, links Leesvenster, vasthouden Niets', !!d.querySelector('.blok[data-klap="vegen"] .pertel') && std === 'Afvinken,Leesvenster,Welke lijst?,Terug,Leesvenster,Niets' && d.querySelectorAll('#vegenKaart .vegenkop').length === 4 && [...d.querySelectorAll('#vegenKaart .vegenkop')].pop().textContent === 'Filterknoppen' && !knop('archief', 'r'), std);
     const o1 = await kies('open', 'r', 'Leesvenster'), o2 = await kies('gedaan', 'r', 'Leesvenster'), o3 = await kies('gedaan', 'l', 'Niets');
     controle('keuzes per groep; bewaard', o1.join() === 'Afvinken,Leesvenster,Welke lijst?,Niets' && o2.join() === 'Terug,Leesvenster,Verwijderen,Niets' && o3.join() === o2.join()
-      && JSON.stringify(await w.__doen.kvGet('vegen')) === JSON.stringify({ open: { r: 'lezen', l: 'lezen', h: 'lijst', d: 'niets' }, gedaan: { r: 'lezen', l: 'niets', h: 'niets', d: 'niets' }, map: { r: 'niets', l: 'lezen', h: 'niets', d: 'niets' } }), [o1, o2, o3]);
+      && JSON.stringify(await w.__doen.kvGet('vegen')) === JSON.stringify({ open: { r: 'lezen', l: 'lezen', h: 'lijst', d: 'niets' }, gedaan: { r: 'lezen', l: 'niets', h: 'niets', d: 'niets' }, map: { r: 'fav', l: 'lezen', h: 'niets', d: 'niets' } }), [o1, o2, o3]);
     w.close(); w = await start(od, true, idb); await rust(1500); d = w.document; d.getElementById('tab-instellingen').click(); await stil(40);
     controle('na opnieuw starten (per apparaat): de gekozen handelingen', tekst('open', 'r') === 'Leesvenster' && tekst('gedaan', 'r') === 'Leesvenster' && tekst('gedaan', 'l') === 'Niets', [tekst('open', 'r'), tekst('gedaan', 'l')]);
     d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
@@ -1662,7 +1662,7 @@ module.exports = async () => {
     const huis = w.__doen.gekozen;
     d.getElementById('tab-instellingen').click(); await stil(30);
     const tekst = (x) => d.querySelector('#vegen-map-' + x + ' span').textContent;
-    controle('Vegen › Mappen en lijsten: links Leesvenster, de rest Niets (zoals het was)', ['r', 'l', 'h', 'd'].map(tekst).join() === 'Niets,Leesvenster,Niets,Niets', ['r', 'l', 'h', 'd'].map(tekst));
+    controle('Vegen › Mappen en lijsten: rechts Favoriet (7 dec), links Leesvenster, de rest Niets', ['r', 'l', 'h', 'd'].map(tekst).join() === 'Favoriet,Leesvenster,Niets,Niets', ['r', 'l', 'h', 'd'].map(tekst));
     d.getElementById('vegen-map-r').click(); await stil(20);
     const ops = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim());
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Bewerken').click(); await stil(30);
