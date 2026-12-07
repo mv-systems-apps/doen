@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-TX5LEnCL7c0Y5nlYqbBvDtHS1sXtyXKpw2sOQkejUU0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-UdGSB+MbWrtnsALlah6HEEXeYCUGPUpOjemL8nZ56eU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -896,7 +896,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-140</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-141</div>
   </section>
 </main>
 
@@ -5913,8 +5913,8 @@ function tekenLog() {
   const regels = gedaanRegels();
   /* Rechts van het doosje: hoeveel regels er in Gedaan staan (alle, los van filter en zoeken). */
   { const t = $(c.doel).querySelector('.logtal'), n = String(regels.length); if (t && t.textContent !== n) { t.textContent = n; t.setAttribute('aria-label', telTekst(regels.length, 'regel', 'regels') + ' in Gedaan'); } }
-  /* Niets veranderd (zelfde regels met dezelfde naam en tijd, zelfde zoekterm, zelfde dag): niet opnieuw opbouwen. */
-  const sleutel = soort + '\u0001' + z + '\u0001' + datumTekst(new Date()) + '\u0001' + logStand.max + '\u0001' + logStand.filter + '\u0001' + logStand.herhaal + '\u0001' + Array.from(logStand.anders).join() + '\u0001' + regels.map((x) => x.id + '\u0002' + x.tijd + '\u0002' + x.naam).join('\u0003');
+  /* Niets veranderd (zelfde regels met dezelfde velden, zelfde zoekterm, zelfde dag): niet opnieuw opbouwen. */
+  const sleutel = soort + '\u0001' + z + '\u0001' + datumTekst(new Date()) + '\u0001' + logStand.max + '\u0001' + logStand.filter + '\u0001' + logStand.herhaal + '\u0001' + Array.from(logStand.anders).join() + '\u0001' + regels.map((x) => [x.id, x.tijd, x.naam, x.notitie || '', x.datum || '', x.herhaal || '', x.bron || ''].join('\u0002')).join('\u0003'); // alles wat een rij toont (review 7 dec: ook de notitie)
   if (lijstEl.dataset.sleutel === sleutel) return;
   lijstEl.dataset.sleutel = sleutel;
   const nu = new Date(), vandaag = datumTekst(nu), grens = archiefGrens(logStand.filter, nu);

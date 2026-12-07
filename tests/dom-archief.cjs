@@ -505,6 +505,8 @@ module.exports = async () => {
     d.getElementById('lzNotitie').value = 'Bij de gemeente'; d.getElementById('lzOpslaan').click(); await rust(300);
     { const ar = [...w.__doen.huidigModel().archief.values()].find((x) => x.naam === 'Paspoort verlengen');
       controle('venster van een gearchiveerde regel: de notitie is te bewerken (7 dec)', !!ar && ar.notitie === 'Bij de gemeente', ar && ar.notitie); }
+    { const nt = rij('Paspoort verlengen').querySelector('.notitie');
+      controle('Gedaan na alleen een andere notitie: de rij toont de nieuwe notitie (review 7 dec)', !!nt && /Bij de gemeente/.test(nt.textContent), nt && nt.textContent); }
     rij('Band oppompen').click(); await stil(50);
     const opn = d.querySelector('#keuze .opnknop');
     controle('venster van een gedaan item: Terugzetten', !!opn && opn.getAttribute('aria-label') === 'Terugzetten');
