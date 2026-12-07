@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-E3NWjCPb1i9kpKGl65vi/N9cSgj6kMISQEOr6+lFWEE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-wM7cQg4KaZvC4wnsXm65m8ecAZCLsbu6kmwdjoEiix4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -80,13 +80,15 @@
      (de kleur zegt welke map). Past de status dan nog niet (heel smal, grote letters), dan kapt die alsnog af. */
   #wolk.krap{flex-shrink:1}
   #wolkTekst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  #sorteren{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
+  #sorteren{position:relative;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #sorteren[hidden],#kopIndeling[hidden],#kopDonker[hidden]{display:none}
   #kopIndeling,#kopDonker{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #kopArchief{display:none;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;align-items:center;justify-content:center;border-radius:var(--r)}
   body.titelarchief #kopArchief{display:flex} /* Weergave: Gedaan in de titelbalk */
   #kopArchief[aria-pressed="true"]{background:rgba(var(--wit-rgb),.22)} /* in Gedaan: een tik gaat terug naar Lijsten */
   #sorteren[aria-expanded="true"]{background:rgba(var(--wit-rgb),.22)}
+  /* Drie puntjes onder het icoon (7 dec): de knop opent een overloopmenu. */
+  #sorteren::after{content:'';position:absolute;left:50%;bottom:4px;width:13px;height:3px;transform:translateX(-50%);background:radial-gradient(circle,var(--wit) 1.5px,transparent 1.6px) 0 0/5px 3px repeat-x}
   #sorteerMenu{position:fixed;z-index:60;width:230px;background:var(--oppervlak);border:2px solid var(--accent);border-radius:var(--r);box-shadow:0 6px 20px rgba(var(--accent-rgb),.25);overflow:hidden}
   #sorteerMenu[hidden]{display:none}
   #sorteerMenu button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;border-bottom:1px solid var(--lijn);background:var(--oppervlak);font:inherit;font-size:18px;color:var(--accent);text-align:left;cursor:pointer}
@@ -896,7 +898,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-135</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-136</div>
   </section>
 </main>
 
@@ -1956,8 +1958,14 @@ function archiefBeperken(model) {
 function gedaanBewaren(model) {
   return instelling(model, 'gedaan', 'bewaren');
 }
+/* Terugzetten kan tot het begin van de week (maandag) of de maand waarin de termijn begint (7 dec): 1 week op
+   ma 7 dec = vanaf ma 30 nov, 1 maand = vanaf 1 nov, 3 maanden = vanaf 1 sep, 1 jaar = vanaf 1 dec vorig jaar.
+   BEWAREN (dagen) blijft voor de volgorde van de keuzes. */
+const BEWAREN_MAANDEN = { '1m': 1, '3m': 3, '6m': 6, '1j': 12 };
 function gedaanGrens(model, nu, b) {
-  return datumTekst(new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - BEWAREN[b || gedaanBewaren(model)]));
+  const k = b || gedaanBewaren(model);
+  if (k === '1w') { const d = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - 7); return datumTekst(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)); }
+  return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - (BEWAREN_MAANDEN[k] || 3), 1));
 }
 
 /* ---------- kern: synchroniseren ---------- */

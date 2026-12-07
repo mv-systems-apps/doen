@@ -214,6 +214,8 @@ MUTATIES = [
   ('tekensTekst: ^ vóór / en *', "return (u.fav ? '*' : u.alle ? '/' : '') + (u.vast ? '^' : '') +", "return (u.vast ? '^' : '') + (u.fav ? '*' : u.alle ? '/' : '') +"),
   ('tekensTekst: - vergeten', "u.prio === 'hoog' ? '!' : u.prio === 'laag' ? '-' : '');\n}", "u.prio === 'hoog' ? '!' : '');\n}"),
   ('klaar: tijdstip wijzigen maakt een heropend item weer gedaan', "if (h.veld === 'klaar' && oud !== '' && nieuw !== '' && cur === '') return", "if (false) return"),
+  ('terugzetten: een week niet tot maandag', "return datumTekst(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)); }", "return datumTekst(d); }"),
+  ('terugzetten: maand niet vanaf de 1e', "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - (BEWAREN_MAANDEN[k] || 3), 1));", "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - (BEWAREN_MAANDEN[k] || 3), nu.getDate()));"),
   ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

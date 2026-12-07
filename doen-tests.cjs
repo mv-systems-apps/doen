@@ -489,7 +489,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const mapStand = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, zoekTekens, zoekTekenErbij, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, gedaanGrens, normNaam, zoekVorm, zoekTekens, zoekTekenErbij, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
   return mapStand.__k;
 }
 const K = kern();
@@ -1327,13 +1327,18 @@ controle('Archief tegelijk gewijzigd: de echt laatste wijziging (wereldtijd) win
 });
 
 /* ---------- opruimen ---------- */
+controle('Terugzetten kan (7 dec): tot het begin van de week (maandag) of de maand waarin de termijn begint', () => {
+  const k = kern(), m = k.leegModel(), g = (nu) => ['1w', '1m', '3m', '6m', '1j'].map((b) => k.gedaanGrens(m, nu, b)).join(',');
+  return gelijk([g(new Date(2026, 11, 7, 21, 0)), g(new Date(2026, 11, 13, 9, 0)), g(new Date(2026, 10, 21, 10, 0)), g(new Date(2026, 0, 3, 10, 0))].join('|'),
+    '2026-11-30,2026-11-01,2026-09-01,2026-06-01,2025-12-01|2026-11-30,2026-11-01,2026-09-01,2026-06-01,2025-12-01|2026-11-09,2026-10-01,2026-08-01,2026-05-01,2025-11-01|2025-12-22,2025-12-01,2025-10-01,2025-07-01,2025-01-01');
+});
 controle('gedane acties gaan na de ingestelde tijd (standaard 3 maanden) naar Archief (1 dec); Archief niet op tijd (wel op aantal)', () => {
   const r = K.synchroniseer(B({ archief: { h0001: { naam: 'Afval', tijd: '2026-11-20T08:00' }, h0002: { naam: 'Bellen', tijd: '2025-07-01T10:00' } },
     items: { a1111: { naam: 'Pakket', klaar: '2026-11-10T10:00' }, a2222: { naam: 'Oud', klaar: '2026-07-01T10:00' } } }), [], NU);
   const kort = K.synchroniseer(B({ instellingen: { gedaan: { bewaren: '1w' } }, archief: { h0001: { naam: 'Afval', tijd: '2026-11-20T08:00' }, h0003: { naam: 'Fiets', tijd: '2026-11-10T10:00' } },
-    items: { a1111: { naam: 'Pakket', klaar: '2026-11-10T10:00' }, a3333: { naam: 'Nieuw', klaar: '2026-11-20T10:00' }, a4444: { naam: 'Afval', herhaal: 'week', datum: '2026-11-28', klaar: '2026-01-01T10:00' } } }), [], NU);
+    items: { a1111: { naam: 'Pakket', klaar: '2026-11-08T10:00' }, a3333: { naam: 'Nieuw', klaar: '2026-11-20T10:00' }, a4444: { naam: 'Afval', herhaal: 'week', datum: '2026-11-28', klaar: '2026-01-01T10:00' } } }), [], NU);
   const d = JSON.parse(r.tekst), k = JSON.parse(kort.tekst);
-  return gelijk([Object.keys(d.archief).join(), Object.keys(d.items).join(), Object.keys(k.archief).join(), Object.keys(k.items).join()].join('|'), 'h0001,ga2222,h0002|a1111|h0001,ga1111,h0003|a4444,a3333');
+  return gelijk([Object.keys(d.archief).join(), Object.keys(d.items).join(), Object.keys(k.archief).join(), Object.keys(k.items).join()].join('|'), 'h0001,ga2222,h0002|a1111|h0001,h0003,ga1111|a4444,a3333');
 });
 controle('opruimen naar Archief: naam, tijd = gedaan, datum, herhaal (ook van de herhalende), notitie, lijst; Archief uit (0): gewoon weg', () => {
   const b = (gd) => B(Object.assign({ map: { id: 'k1111', naam: 'Huis' }, lijsten: [{ id: 'l0001', naam: 'Tuin' }],
@@ -1497,7 +1502,7 @@ controle('backups per bestand: eigen naam; opruimen alleen binnen dat bestand', 
 });
 
 controle('mapbestand: de bewaartijden van doen.json gelden (centraal); geen leeg instellingen-deel', () => {
-  const b = B({ map: { id: 'k1111', naam: 'Huis' }, items: { oud01: { naam: 'Oud', klaar: '2026-10-01T10:00' }, nie01: { naam: 'Nieuw', klaar: '2026-11-20T10:00' } } });
+  const b = B({ map: { id: 'k1111', naam: 'Huis' }, items: { oud01: { naam: 'Oud', klaar: '2026-09-30T10:00' }, nie01: { naam: 'Nieuw', klaar: '2026-11-20T10:00' } } }); // 1 maand op 21 nov: vanaf 1 okt
   const eigen = K.synchroniseer(b, [], NU), centraal = K.synchroniseer(b, [], NU, null, { gedaan: { bewaren: '1m' } });
   return gelijk([Object.keys(JSON.parse(eigen.tekst).items).join(), Object.keys(JSON.parse(centraal.tekst).items).join(), /"instellingen"/.test(centraal.tekst)].join('|'), 'nie01,oud01|nie01|false');
 });

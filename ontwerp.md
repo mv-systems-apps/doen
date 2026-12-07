@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-135, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-136, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -156,7 +156,7 @@ Titelbalk: app-icoon, op Lijsten en Gedaan de gekozen map in zijn kleur (ook de 
 elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen het icoon. Verder de status
 (wolkje, naar Instellingen), dan van links naar rechts (7 dec): (instelling) licht/donker: zon of maan, een tik
 zet Donker op Aan of Uit (ook als laatste keuze in het sorteermenu); (instelling) Per lijst / Eén lijst: het icoon van de
-huidige stand, een tik wisselt, alleen op Lijsten met een map; op Lijsten de sorteerknop; (instelling) helemaal rechts
+huidige stand, een tik wisselt, alleen op Lijsten met een map; op Lijsten de sorteerknop met drie puntjes eronder (een menu); (instelling) helemaal rechts
 het doosje van Gedaan.
 
 ### 5.1 Mappen
@@ -239,7 +239,7 @@ het doosje van Gedaan.
 - Van de gekozen map, één logboek: wat gedaan is en nog terug te zetten (de items met `klaar`) en wat al gearchiveerd
   is (`archief`); die zien er gelijk uit. Per dag, nieuwste eerst; vandaag (de meest recente dag) open. Kop: archiefdoosje met
   het totaal, rechts de filters op wanneer gedaan (Alles, week, maand, 3 maanden) en Herhaal (aan/uit). Leeg:
-  "Niets gedaan". Zoeken (balk onderaan) op naam en notitie. Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief.
+  "Niets gedaan". Zoeken (balk onderaan) op naam en notitie. Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief. De bewaartijd loopt tot het begin van de week (maandag) of de maand waarin hij begint (7 dec): 1 week op ma 7 dec = vanaf ma 30 nov, 1 maand = vanaf 1 nov, 3 maanden = vanaf 1 sep, 6 maanden = vanaf 1 jun, 1 jaar = vanaf 1 dec vorig jaar.
 - Per regel naam, periode van toen met herhaling, notitie; wat nog terug kan rechts een grijs Terugzetten-icoon (7 dec,
   keuze B; een tik zet meteen terug, voor de schermlezer het venster). Gearchiveerde regels: de naam grijs (7 dec, keuze A).
   Een tik op de rest opent het bewerkvenster (naam, notitie, datum en tijd te wijzigen;
