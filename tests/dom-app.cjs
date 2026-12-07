@@ -228,7 +228,7 @@ module.exports = async () => {
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     const sw = (id) => d.getElementById(id), aan = (id) => sw(id).getAttribute('aria-checked') === 'true', kop = d.getElementById('kopMap');
     const rijen = () => [...sw('swTabbalk').closest('.kaart').querySelectorAll('.rij .label')].map((x) => x.textContent).join('|');
-    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Per lijst / Eén lijst in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
+    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Per lijst / Eén lijst in de titelbalk|Licht / donker in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
     controle('standaard: tabbalk aan, de rest uit', aan('swTabbalk') && !aan('swTitelArchief') && !aan('swCompact') && !aan('swNaast') && !aan('swZoom') && !d.body.classList.contains('geentabbalk') && !d.body.classList.contains('titelarchief') && !d.body.classList.contains('naast'));
     d.getElementById('tab-instellingen').click(); await stil(30);
     sw('swTabbalk').click(); await stil(30);
@@ -458,6 +458,25 @@ module.exports = async () => {
     controle('in Gedaan geen knop', !zien());
     d.getElementById('tab-doen').click(); await stil(30); w.__doen.kiesMap(''); await rust(300);
     controle('zonder map (Map?) geen knop: niets te kiezen', !zien());
+    w.close();
+  }
+  /* 5zD7. Licht/donker (7 dec): instelling voor een knop in de titelbalk (huidige stand, tik wisselt) en de laatste keuze
+     in het sorteermenu. */
+  if (deel('5zD7 licht en donker wisselen (7 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await stil(30);
+    const k = d.getElementById('kopDonker'), donker = () => d.documentElement.classList.contains('donker');
+    controle('standaard geen knop in de titelbalk', k.hidden);
+    await zetKeuze(w, 'titelDonker', '1'); await stil(20);
+    controle('instelling aan: de knop toont Licht (de zon), links van het Gedaan-doosje', !k.hidden && k.getAttribute('aria-label') === 'Licht' && !!k.querySelector('circle') && k.nextElementSibling === d.getElementById('kopArchief') && !donker());
+    k.click(); await stil(30);
+    controle('tik: donker, de knop toont Donker (de maan); Donker staat op Aan', donker() && k.getAttribute('aria-label') === 'Donker' && !k.querySelector('circle') && w.eval('donker.stand') === 'aan');
+    d.getElementById('sorteren').click(); await stil(20);
+    const laatste = [...d.querySelectorAll('#sorteerMenu button')].pop();
+    controle('sorteermenu: als laatste Donker, aangevinkt', !!laatste && laatste.textContent.trim() === 'Donker' && laatste.getAttribute('aria-checked') === 'true', laatste && laatste.textContent);
+    laatste.click(); await stil(30);
+    controle('een tik in het menu: weer licht (Uit), menu dicht, de knop toont Licht', !donker() && w.eval('donker.stand') === 'uit' && d.getElementById('sorteerMenu').hidden && k.getAttribute('aria-label') === 'Licht');
     w.close();
   }
 };
