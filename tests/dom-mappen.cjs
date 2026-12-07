@@ -661,7 +661,7 @@ module.exports = async () => {
     const el = d.getElementById('lijstElders'), ids = () => [...d.querySelectorAll('#lijstElders .zoekrij')].map((r) => r.dataset.id).join();
     controle('zoeken: in de lijst Slipcursus; Elders in Huis met de rest (acties op naam, dan notities; niet gedaan)', [...d.querySelectorAll('#lijstItems .zoekrij')].map((r) => r.dataset.id).join() === 'i0001' && !!el && /Elders in Huis/.test(el.querySelector('.kopnaam').textContent) && ids() === 'i0003,i0002,i0004', ids());
     const lab = (id) => { const l = d.querySelector('#lijstElders .zoekrij[data-id="' + id + '"] .lijstlabel'); return l ? l.textContent + (l.classList.contains('zonder') ? '/zonder' : '') : '-'; };
-    controle('in de regel de lijst: Auto, en Lijst? (schuin) zonder lijst', lab('i0003') === 'Auto' && lab('i0002') === 'Lijst?/zonder' && lab('i0004') === 'Lijst?/zonder', [lab('i0003'), lab('i0002'), lab('i0004')].join());
+    controle('in de regel de lijst: Auto; zonder lijst alleen het gestippelde icoon ("zonder lijst" voor de schermlezer; review 7 dec)', lab('i0003') === 'Auto' && lab('i0002') === 'zonder lijst/zonder' && lab('i0004') === 'zonder lijst/zonder' && !!d.querySelector('#lijstElders .zoekrij[data-id="i0002"] .lijstlabel .vh') && !!d.querySelector('#lijstElders .zoekrij[data-id="i0002"] .lijstlabel svg[stroke-dasharray]'), [lab('i0003'), lab('i0002'), lab('i0004')].join());
     d.querySelector('#lijstElders .zoekrij[data-id="i0002"] .tekstknop').click(); await stil(50);
     controle('een tik opent het bewerkscherm; het lijstscherm blijft eronder', !d.getElementById('actieScherm').hidden && w.__doen.bewerkStand.id === 'i0002' && w.__doen.mapSchermStand.lijst === 'l1111');
     w.__doen.actieDicht(); await stil(50);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gvnNYDN/LEUrRKKl6VVeaKq9Oyqz0sEwLTFS1d8fkKc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-aC8axaK1/WNdLmCXfUqhYCuMoMo3LrONL9QnchUqGCg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6028,7 +6028,7 @@ function gedaanBewerken(id, bron) {
   { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: '', link: veiligeLink(x.link) || '' }); // de notitie staat in zijn eigen veld
     { const tmp = document.createElement('div'); if (gedaanPlek(tmp, x)) vol.insertBefore(tmp.firstChild, vol.querySelector('.nregel.grijs')); }
     vol.classList.add('archiefinfo'); notEl.closest('.veld').after(vol); }
-  { const kopOnder = document.querySelector('header').getBoundingClientRect().bottom; k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)'; }
+  { const kopOnder = document.querySelector('header').getBoundingClientRect().bottom; k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)'; } // het bewerkvenster sluit zelf (keuzePaneel)
   naamEl.value = st.naam; notEl.value = st.notitie; datumEl.value = st.datum; tijdEl.value = st.tijd;
   notEl.addEventListener('input', () => vakGroei(notEl));
   datumEl.max = datumTekst(new Date());
@@ -6080,14 +6080,29 @@ function logOpslaan(id, st, bron) {
 }
 /* Waar het stond: lijst · map; zonder (bekende) lijst alleen het gestippelde lijsticoon, "Zonder lijst" voor de schermlezer (7 dec). */
 function gedaanPlek(doel, x) {
-  const c = gekozen && centraalModel ? centraalModel.mappen.get(gekozen) : null, l = x.lijst && huidigModel() ? huidigModel().lijsten.get(x.lijst) : null;
+  const l = x.lijst && huidigModel() ? huidigModel().lijsten.get(x.lijst) : null;
+  return plekRegel(doel, gekozen && centraalModel ? centraalModel.mappen.get(gekozen) : null, l ? l.naam : '');
+}
+/* De regel "lijst · map" in een venster (c: de map, ln: de lijstnaam of '' zonder lijst): zonder lijst alleen het
+   gestippelde lijsticoon, "Zonder lijst" voor de schermlezer (review 7 dec: één plek voor alle vensters). */
+function plekRegel(doel, c, ln) {
   if (!c) return false;
   const tx = document.createElement('span');
-  if (l) tx.textContent = l.naam + ' · ' + c.naam;
+  if (ln) tx.textContent = ln + ' · ' + c.naam;
   else { const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = 'Zonder lijst, '; tx.append(vh, c.naam); }
-  nregel(doel, lijstIcoon(KLEUR.grijsLicht, !l, 17), tx, 'grijs');
+  nregel(doel, lijstIcoon(KLEUR.grijsLicht, !ln, 17), tx, 'grijs');
   doel.lastChild.classList.add('leesplekregel');
   return true;
+}
+/* Een leesvenster afmaken (review 7 dec: één plek): tot 8 px onder de titelbalk, het kruisje sluit, ernaast tikken ook
+   (niet de klik van het loslaten zelf), en tonen. */
+function leesPaneelAf(k) {
+  const kopOnder = document.querySelector('header').getBoundingClientRect().bottom;
+  k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)';
+  k.querySelector('.kruis').addEventListener('click', sluitKeuze);
+  const geopend = Date.now();
+  k.addEventListener('click', (e) => { if (e.target === k && Date.now() - geopend > 400) sluitKeuze(); });
+  keuzeTonen(k);
 }
 /* Het leesvenster van een regel in Gedaan (7 dec), zoals bij een map of lijst: links het doosje; rechts Terugzetten
    (lijst-plus) of Opnieuw (inbox), het potloodje (het bewerkvenster) en het kruisje; de naam voluit, notitie en link,
@@ -6113,12 +6128,7 @@ function gedaanLezen(id, bron) {
   k.querySelector('.paneel').appendChild(vol);
   k.querySelector('.lsterug').addEventListener('click', () => { sluitKeuze(); gedaanTerug(id, bron); });
   k.querySelector('.lsbewerk').addEventListener('click', () => { sluitKeuze(); gedaanBewerken(id, bron); });
-  const kopOnder = document.querySelector('header').getBoundingClientRect().bottom;
-  k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)';
-  k.querySelector('.kruis').addEventListener('click', sluitKeuze);
-  const geopend = Date.now();
-  k.addEventListener('click', (e) => { if (e.target === k && Date.now() - geopend > 400) sluitKeuze(); });
-  keuzeTonen(k);
+  leesPaneelAf(k);
 }
 /* Terug (venster, vegen, menu): nog niet gearchiveerd = Terugzetten (weer open zoals het was, met datum, herhaling en
    lijst); gearchiveerd = Opnieuw. */
@@ -6405,12 +6415,7 @@ function mapLijstLezen(soort, id, b) {
   sterZet();
   ster.addEventListener('click', () => { if (soort === 'map') favorietWisselen(id); else lijstFavorietWisselen(b, id); sterZet(); });
   k.querySelector('.lsbewerk').addEventListener('click', () => { sluitKeuze(); if (soort === 'map') mapBewerken(id); else lijstBewerken(id, b); });
-  const kopOnder = document.querySelector('header').getBoundingClientRect().bottom;
-  k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)';
-  k.querySelector('.kruis').addEventListener('click', sluitKeuze);
-  const geopend = Date.now();
-  k.addEventListener('click', (e) => { if (e.target === k && Date.now() - geopend > 400) sluitKeuze(); });
-  keuzeTonen(k);
+  leesPaneelAf(k);
 }
 const rijVeeg = { rij: null, id: 0, x: 0, y: 0, dx: 0, bezig: false, uit: false, acties: null };
 function rijVeegKlaar(doe) {
@@ -6624,23 +6629,11 @@ function notitiePaneel(a, inhoud) {
   k.innerHTML = '<div class="paneel"><div class="kop"><span class="leesplek"></span><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><h3 class="leesnaam"></h3></div>';
   k.querySelector('.leesnaam').textContent = a.naam;
   k.querySelector('.leesplek').innerHTML = OOG_VOL;
-  { const c = a.b && centraalModel ? centraalModel.mappen.get(a.b) : null, lnv = a.lijstNaam || lijstNaamVan(a), ln = c ? (lnv || 'Lijst?') : '';
-    if (c) { const tmp = document.createElement('div');
-      const tx = document.createElement('span'), l1 = document.createElement('span'); l1.textContent = ln; if (!lnv) l1.className = 'zonder';
-      tx.append(l1, ' · ' + c.naam);
-      nregel(tmp, lijstIcoon(KLEUR.grijsLicht, !lnv, 17), tx, 'grijs');
-      const pl = tmp.firstChild; pl.classList.add('leesplekregel');
-      inhoud.insertBefore(pl, inhoud.querySelector('.nregel.grijs')); } }
+  { const tmp = document.createElement('div');
+    if (plekRegel(tmp, a.b && centraalModel ? centraalModel.mappen.get(a.b) : null, a.lijstNaam || lijstNaamVan(a))) inhoud.insertBefore(tmp.firstChild, inhoud.querySelector('.nregel.grijs')); }
   k.querySelector('.paneel').appendChild(inhoud);
-  /* Een lange notitie: het venster mag groeien tot 8 px onder de titelbalk; bij
-     scrollen een lijn onder de naam, zodat de tekst niet ongemerkt onder de titel doorloopt. */
-  const kopOnder = document.querySelector('header').getBoundingClientRect().bottom;
-  k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)';
-  k.querySelector('.kruis').addEventListener('click', sluitKeuze);
-  /* De klik die na het loslaten nog op het scherm valt, sluit het paneel niet meteen weer. */
-  const geopend = Date.now();
-  k.addEventListener('click', (e) => { if (e.target === k && Date.now() - geopend > 400) sluitKeuze(); });
-  keuzeTonen(k);
+  /* Een lange notitie: het venster mag groeien tot 8 px onder de titelbalk (bij scrollen een lijn onder de naam). */
+  leesPaneelAf(k);
 }
 /* Zolang er een zoekteken vooraan staat, maakt + niets: grijs en uit. Per vak welke tekens zoeken. */
 function plusUit(knopId, vak, tekens) {
@@ -7684,8 +7677,8 @@ function metLijstLabel(knop, x, zonderOok) {
   if (w) w.replaceWith(regel), regel.appendChild(w);
   const l = document.createElement('span'); l.className = 'lijstlabel' + (naam ? '' : ' zonder');
   l.innerHTML = naam ? lijstKlein || (lijstKlein = icoon('LIJST_IC', { maat: 16, kleur: KLEUR.grijs })) : lijstIcoon(KLEUR.grijs, true, 16);
-  const t = document.createElement('span'); t.textContent = naam || 'Lijst?'; l.appendChild(t);
-  l.setAttribute('aria-label', naam ? 'lijst ' + naam : 'Lijst?, zonder lijst');
+  const t = document.createElement('span'); t.textContent = naam || 'zonder lijst'; if (!naam) t.className = 'vh'; l.appendChild(t); // zonder lijst alleen het gestippelde icoon (review 7 dec)
+  l.setAttribute('aria-label', naam ? 'lijst ' + naam : 'zonder lijst');
   regel.appendChild(l);
   knop.insertBefore(regel, knop.querySelector('.vh'));
 }
