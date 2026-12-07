@@ -45,7 +45,7 @@ module.exports = async () => {
     controle('doen: gewoon afvinken blijft eerst grijs staan', rijC('Lamp vervangen').classList.contains('vertrekt'));
     await slaap(1700); await rust(1800);
     controle('doen: daarna weg van Lijsten, in het tabblad Gedaan (met de kopie van de herhalende: 2; 7 dec)', !/Gedaan/.test(groepen()) && !rijC('Lamp vervangen') && wC.eval('gedaanRegels().length') === 2, groepen());
-    wC.eval("gedaanTerug('archief', acties.find((a) => a.naam === 'Lamp vervangen').id, 'item')"); await stil(30);
+    wC.eval("gedaanTerug(acties.find((a) => a.naam === 'Lamp vervangen').id, 'item')"); await stil(30);
     controle('doen: terugzetten zet hem terug in de lijst (zonder datum)', !!rijC('Lamp vervangen') && !rijC('Lamp vervangen').classList.contains('gedaan') && wC.eval('gedaanRegels().length') === 1, groepen());
     rijC('Lamp vervangen').querySelector('.tekst').click(); await stil(20);
     dC.getElementById('actieLink').value = 'http://ah.nl'; dC.getElementById('actieLink').dispatchEvent(new wC.Event('input'));
@@ -449,11 +449,11 @@ module.exports = async () => {
     rij('Gras maaien').querySelector('.rondje').click(); await slaap(1700);
     const kopie = w.__doen.acties.find((a) => a.naam === 'Gras maaien' && a.van) ? w.__doen.acties.find((a) => a.naam === 'Gras maaien' && a.van).id : '';
     controle('herhalend afvinken: schuift door en laat een gedane kopie achter in Gedaan (het tabblad, 7 dec)', !!kopie && !d.getElementById('gedaan') && w.eval('gedaanRegels().map((x) => x.id).join()') === kopie, blokken());
-    w.eval("gedaanTerug('archief', '" + kopie + "', 'item')"); await stil(30);
+    w.eval("gedaanTerug('" + kopie + "', 'item')"); await stil(30);
     controle('kopie terugzetten: herhalende weer op vandaag, kopie weg', !w.__doen.huidigModel().items.has(kopie) && w.__doen.huidigModel().items.get(gras).datum === w.__doen.datumTekst(new Date()));
     w.__doen.actieAfvinken(w.__doen.acties.find((a) => a.naam === 'Gras maaien')); await slaap(1700);
     const kopie2 = w.__doen.acties.find((a) => a.naam === 'Gras maaien' && a.van).id;
-    w.eval("gedaanWeg('archief', '" + kopie2 + "', 'item')"); await stil(30);
+    w.eval("gedaanWeg('" + kopie2 + "', 'item')"); await stil(30);
     const laatste = () => [...d.querySelectorAll('#meldingen .melding')].pop();
     controle('Verwijderen in Gedaan: weg, met Ongedaan maken', !w.__doen.huidigModel().items.has(kopie2) && !!laatste() && /verwijderd/.test(laatste().textContent));
     [...laatste().querySelectorAll('.knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await stil(30);
@@ -876,7 +876,7 @@ module.exports = async () => {
     m.querySelector('button').click(); await stil(30);
     controle('Donker vanuit het menu op Mappen: aan', d.documentElement.classList.contains('donker'));
     await kopMenu(w, d); m.querySelector('button').click(); await stil(30);
-    w.__doen.logOpenen('archief'); await stil(30);
+    w.__doen.logOpenen(); await stil(30);
     await kopMenu(w, d);
     controle('Gedaan: het menu met alleen Donker', !m.hidden && rij() === 'donker', rij());
     w.eval('tekenAlles()'); await stil(30);
@@ -911,7 +911,7 @@ module.exports = async () => {
     tk.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); await slaap(60); tk.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 2 })); await stil(40);
     controle('dubbeltik op een actie: Welke lijst?', !!d.getElementById('keuze') && /Welke lijst\?/.test(d.getElementById('keuze').textContent), d.getElementById('keuze') && d.getElementById('keuze').textContent.slice(0, 40));
     w.__doen.sluitKeuze(); await stil(20);
-    w.__doen.logOpenen('archief'); await stil(40); await archiefOpen(d);
+    w.__doen.logOpenen(); await stil(40); await archiefOpen(d);
     await druk(d.querySelector('#archiefScherm .logrij[data-id="im002"]'));
     controle('lang indrukken in Gedaan: het menu (Terugzetten, Leesvenster, Verwijderen); geen bewerkvenster', menu() === 'Terugzetten,Leesvenster,Verwijderen' && !d.getElementById('lzNaam'), menu());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
@@ -990,7 +990,7 @@ module.exports = async () => {
     await slaap(1700);
     const inGedaan = (id) => w.eval('gedaanRegels().some((x) => x.id === "' + id + '")');
     controle('na 1,5 s: de notitie weg van Lijsten, in Gedaan (het tabblad) als notitie, met een klaar-moment', inGedaan('v0001') && w.eval('gedaanRegels().find((x) => x.id === "v0001").wat') === 'notitie' && !!JSON.parse(rec('v0001')).klaar && !rij('v0001'), rec('v0001'));
-    w.__doen.logOpenen('archief'); await stil(50);
+    w.__doen.logOpenen(); await stil(50);
     const lr = (id) => d.querySelector('#archiefScherm .logrij[data-id="' + id + '"]');
     const vg = w.veegActies(lr('v0001'));
     controle('in Gedaan: naar rechts = Terug (Terugzetten), icoon lijst-plus; naar links = het leesvenster (7 dec)', vg.r.w === 'terug' && vg.r.icoon === 'opn' && vg.r.naam === 'Terugzetten' && vg.l.w === 'lezen' && vg.l.icoon === 'not', JSON.stringify([vg.r.w, vg.r.icoon, vg.l.w]));
@@ -998,12 +998,12 @@ module.exports = async () => {
     controle('Terug: de notitie weer open, uit Gedaan', !JSON.parse(rec('v0001')).klaar && !inGedaan('v0001') && !lr('v0001'), rec('v0001'));
     d.getElementById('tab-doen').click(); await stil(30);
     w.veegActies(rij('v0001')).r.doe(); w.veegActies(rij('v0003')).r.doe(); await slaap(1700);
-    w.__doen.logOpenen('archief'); await stil(50);
+    w.__doen.logOpenen(); await stil(50);
     w.eval("vegen.gedaan.l = 'weg'"); w.veegActies(lr('v0003')).l.doe(); await stil(50); w.eval("vegen.gedaan.l = 'lezen'");
     controle('een gedane actie naar links (ingesteld op Verwijderen): verwijderd, met Ongedaan maken', rec('v0003') === 'null' && /Losse actie verwijderd/.test(d.getElementById('meldingen').textContent), rec('v0003'));
     archiveer(w, "notities.filter((a) => a.id === 'v0001')"); await rust(300);
     const arch = () => JSON.stringify([...w.__doen.modelVan(huis).archief.values()].map((r) => r.naam + ':' + (r.wat || '')));
-    w.__doen.logOpenen('archief'); await stil(50);
+    w.__doen.logOpenen(); await stil(50);
     const aid = [...w.__doen.modelVan(huis).archief.values()].find((r) => r.naam === 'Recept').id;
     const va2 = w.veegActies(lr(aid));
     controle('gearchiveerd: in Gedaan als notitie; Terug heet Opnieuw', /Recept:notitie/.test(arch()) && va2.r.naam === 'Opnieuw', arch());
@@ -1122,7 +1122,7 @@ module.exports = async () => {
     w.eval('lijstKeusWeg()'); await stil(20);
     archiveer(w, "[zoekItem('q0002'), zoekItem('q0003')]"); await stil(40);
     const aid = [...w.__doen.modelVan(huis).archief.values()].find((r) => r.naam === 'Recept').id;
-    w.eval("logOpnieuw('archief', '" + aid + "')"); await stil(40);
+    w.eval("logOpnieuw('" + aid + "')"); await stil(40);
     controle('Opnieuw van de notitie Recept terwijl er een open actie Recept is: "staat al open", geen samenvoeging', /Recept staat al open\./.test(d.getElementById('meldingen').textContent) && w.__doen.notities.filter((n) => n.naam === 'Recept').length === 0);
     const s = d.getElementById('sorteren'), m = d.getElementById('sorteerMenu');
     await kopMenu(w, d); // met de muis: geen focus in het menu
@@ -1422,7 +1422,7 @@ module.exports = async () => {
     controle('naar rechts op Leesvenster: het leesvenster, niet afgevinkt', lees === 'Melk' && w.__doen.zoekItem(rij('Melk').dataset.id).open, lees);
     w.__doen.sluitKeuze(); await stil(30);
     const act = (n) => w.eval('veegActies(document.querySelector(' + JSON.stringify('#doenLijst .actierij[data-id="' + rij(n).dataset.id + '"]') + '))');
-    w.eval("logOpenen('archief')"); await stil(40);
+    w.eval("logOpenen()"); await stil(40);
     const ga = w.eval('veegActies(document.querySelector(\'#archiefScherm .logrij[data-bron="item"]\'))');
     controle('Gedaan naar rechts op Leesvenster: het oog; naar links op Niets: niet vegen; vasthouden het menu (7 dec)', ga.r.icoon === 'not' && typeof ga.r.doe === 'function' && !ga.l && ga.h.w === 'menu', [ga.r.icoon, !!ga.l]);
     ga.r.doe(); await stil(40);
@@ -1436,7 +1436,7 @@ module.exports = async () => {
       ev('pointerdown', 300); ev('pointermove', 220); ev('pointermove', 140); const bezig = r.classList.contains('vegen'); ev('pointerup', 140); await stil(250);
       controle('naar links op Niets: de rij schuift niet en er opent niets', !bezig && !d.getElementById('keuze'), bezig); }
     w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'vq001', naam: 'Fiets', tijd: '2026-12-05T08:00' }]); await stil(30);
-    w.eval("logOpenen('archief')"); await stil(40); await w.eval('window.__alleDagenOpen ? window.__alleDagenOpen() : 0');
+    w.eval("logOpenen()"); await stil(40); await w.eval('window.__alleDagenOpen ? window.__alleDagenOpen() : 0');
     const lr = d.querySelector('#archiefScherm .logrij[data-id="vq001"]') || d.querySelector('#archiefScherm .logrij');
     const aa = lr ? w.eval('veegActies(document.querySelector("#archiefScherm .logrij[data-id=\'' + lr.dataset.id + '\']"))') : {};
     controle('gearchiveerd: dezelfde groep (rechts Leesvenster = het venster, links Niets, vasthouden Menu)', !!lr && !!aa.r && typeof aa.r.doe === 'function' && aa.r.icoon === 'not' && !aa.l && !!aa.h && aa.h.w === 'menu', lr ? [aa.r && aa.r.icoon, !!aa.l] : 'geen logrij');
@@ -1464,7 +1464,7 @@ module.exports = async () => {
     { await menu(rij('Kaas')); await klik('Onbelangrijk'); const mk = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
       controle('Onbelangrijk → Neutraal (6 dec)', /Neutraal/.test(mk) && !/Niet onbelangrijk/.test(mk), mk);
       await menu(rij('Kaas')); await klik('Neutraal'); }
-    w.eval("logOpenen('archief')"); await stil(40);
+    w.eval("logOpenen()"); await stil(40);
     const m4 = await menu(rij('Brood')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('in Gedaan: Terugzetten en Leesvenster (de gebaren) en altijd Verwijderen (7 dec), geen pin, ! of pijl', m4 === 'Terugzetten,Leesvenster,Verwijderen', m4);
     d.getElementById('tab-doen').click(); await stil(30);
@@ -1480,7 +1480,7 @@ module.exports = async () => {
     await zetVegen({ r: 'lezen' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('naar rechts en naar links allebei Leesvenster: één keer', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && !/Afvinken/.test(m6), m6);
     w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: '2026-12-05T08:00' }]); await stil(30);
-    w.eval("logOpenen('archief')"); await stil(40); await archiefOpen(d);
+    w.eval("logOpenen()"); await stil(40); await archiefOpen(d);
     const m7 = await menu(rij('Fiets')), weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen');
     controle('gearchiveerd in Gedaan: Opnieuw, Leesvenster en altijd Verwijderen (rood, 7 dec)', m7 === 'Opnieuw,Leesvenster,Verwijderen' && !!weg && weg.classList.contains('rood'), m7);
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);

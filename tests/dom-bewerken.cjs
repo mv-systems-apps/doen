@@ -524,7 +524,7 @@ module.exports = async () => {
     const nm = d.getElementById('actieNaam'); nm.value = 'Gras maaien'; nm.dispatchEvent(new w.Event('input'));
     toets(nm, { metaKey: true }); await stil(60);
     controle('Cmd+Enter (Mac) in de naam: opgeslagen', d.getElementById('actieScherm').hidden && item().naam === 'Gras maaien', item().naam);
-    w.eval("logRegelWeg('archief', 'hc001')"); await stil(30);
+    w.eval("gedaanBewerken('hc001')"); await stil(30);
     const lz = d.getElementById('lzNaam'); lz.value = 'Fiets ophalen'; lz.dispatchEvent(new w.Event('input')); toets(lz, { ctrlKey: true }); await stil(40);
     controle('Gedaan-venster: Ctrl+Enter slaat op en sluit', !d.getElementById('keuze') && w.__doen.huidigModel().archief.get('hc001').naam === 'Fiets ophalen');
     w.eval("lijstBewerken('l5555', '" + huis + "')"); await stil(30);

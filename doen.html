@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-xp8UnPK4NQnvUF7hj/oj7u6xVJYHH4lDr1NNOmThbQw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/n1umJ026VKey4n1lry/deM8YqxMMLRv0sfQb8EXvHo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5861,7 +5861,7 @@ function logRij(doel, soort) {
   k.querySelector('.label').textContent = LOG[soort].titel;
   /* Ook bij 0: een leeg vak lijkt op "nog niet bekend". */
   k.querySelector('.waarde').textContent = String(n);
-  k.querySelector('button').addEventListener('click', () => logOpenen(soort));
+  k.querySelector('button').addEventListener('click', () => logOpenen());
   doel.appendChild(k);
 }
 /* "In Gedaan n" bij zoeken (Lijsten, of per map bij zoeken in alle mappen: b): een tik opent Gedaan van die map, op
@@ -5873,7 +5873,7 @@ function inGedaanRegel(n, tekst, b) {
   wa.querySelector('button').addEventListener('click', () => {
     if (b !== undefined && b !== gekozen) kiesMap(b);
     if (b !== undefined && b !== gekozen) return;
-    logOpenen('archief');
+    logOpenen();
     $('logZoek').value = tekst; tekenLog();
   });
   return wa;
@@ -5916,7 +5916,7 @@ function archiefTonen() {
   vakLeeg($('logZoek'));
   $('logZoek').setAttribute('aria-label', c.titel + ' zoeken');
   doel.querySelector('.loglijst').addEventListener('click', (e) => { const rij = e.target.closest('.logrij'); if (!rij) return;
-    if (e.target.closest('.terugic')) gedaanTerug(soort, rij.dataset.id, rij.dataset.bron); else logRegelWeg(soort, rij.dataset.id, rij.dataset.bron); });
+    if (e.target.closest('.terugic')) gedaanTerug(rij.dataset.id, rij.dataset.bron); else gedaanBewerken(rij.dataset.id, rij.dataset.bron); });
   tekenLog();
 }
 function tekenLog() {
@@ -5997,7 +5997,7 @@ function logZoekVorm(x) {
 }
 /* Een regel in Gedaan: de velden te wijzigen (naam, datum, tijd), met onderin de prullenbak, Terugzetten (nog niet
    gearchiveerd) of Opnieuw (icoon) en Opslaan. Annuleren gaat met het kruisje. */
-function logRegelWeg(soort, id, bron) {
+function gedaanBewerken(id, bron) {
   const x = gedaanRegel(id, bron);
   if (!x) return;
   const st = { naam: x.naam, notitie: x.notitie || '', datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16) };
@@ -6033,9 +6033,9 @@ function logRegelWeg(soort, id, bron) {
     el.addEventListener('click', (e) => { if (e.pointerType === 'touch' || e.pointerType === 'pen' || typeof el.showPicker !== 'function') return; e.preventDefault(); try { el.showPicker(); } catch (x) { /* dan zoals de browser het doet */ } });
   }
   const lees = () => { st.naam = naamEl.value; st.notitie = notEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; };
-  k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); gedaanWeg(soort, id, bron); });
-  k.querySelector('.opnknop').addEventListener('click', () => { sluitKeuze(); gedaanTerug(soort, id, bron); });
-  k.querySelector('#lzOpslaan').addEventListener('click', () => { lees(); if (logOpslaan(soort, id, st, bron)) sluitKeuze(); });
+  k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); gedaanWeg(id, bron); });
+  k.querySelector('.opnknop').addEventListener('click', () => { sluitKeuze(); gedaanTerug(id, bron); });
+  k.querySelector('#lzOpslaan').addEventListener('click', () => { lees(); if (logOpslaan(id, st, bron)) sluitKeuze(); });
   naamEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); naamEl.blur(); } });
   /* De naam groeit mee, zoals in het bewerkscherm; geen regeleinden. */
   naamEl.addEventListener('input', () => { if (/[\r\n]/.test(naamEl.value)) naamEl.value = naamEl.value.replace(/[\r\n]+/g, ' '); vakGroei(naamEl); });
@@ -6044,7 +6044,7 @@ function logRegelWeg(soort, id, bron) {
 }
 /* Opslaan: alleen wat veranderde (logZet; bij een gedaan item naam en klaar). Geeft false als er iets niet klopt (dan
    blijft het paneel open). */
-function logOpslaan(soort, id, st, bron) {
+function logOpslaan(id, st, bron) {
   const x = gedaanRegel(id, bron);
   if (!x) { sluitMelding(M.fout, 'Deze regel is intussen verwijderd.', 'fout'); return true; }
   const naam = schoonTekst(st.naam || ''), notitie = schoonNotitie(st.notitie || ''), tijd = (st.datum || '') + 'T' + (st.tijd || '');
@@ -6060,7 +6060,7 @@ function logOpslaan(soort, id, st, bron) {
     if (hs.length) handelen(metDoel(hs, x.a.b));
     return true;
   }
-  const h = { actie: 'logZet', soort, id };
+  const h = { actie: 'logZet', soort: 'archief', id };
   if (naam !== x.naam) h.naam = naam;
   if (notitie !== (x.notitie || '')) h.notitie = notitie;
   if (tijd !== x.tijd) h.tijd = tijd;
@@ -6082,7 +6082,7 @@ function gedaanPlek(doel, x) {
 /* Het leesvenster van een regel in Gedaan (7 dec), zoals bij een map of lijst: links het doosje; rechts Terugzetten
    (lijst-plus) of Opnieuw (inbox), het potloodje (het bewerkvenster) en het kruisje; de naam voluit, notitie en link,
    waar het stond, wanneer gedaan, en de datum en herhaling van toen. */
-function gedaanLezen(soort, id, bron) {
+function gedaanLezen(id, bron) {
   const x = gedaanRegel(id, bron);
   if (!x) return;
   sluitKeuze();
@@ -6101,8 +6101,8 @@ function gedaanLezen(soort, id, bron) {
   nregel(vol, KALENDER, 'gedaan ' + dagTekst(x.tijd, periodeTekst(x.tijd.slice(0, 10), vandaag, true), true).lang + ' · ' + x.tijd.slice(11, 16), 'grijs');
   if (x.herhaal) nregel(vol, '<span class="hic">' + HERHAAL_IC + '</span>', herhaalTekst(x.datum || '', x.herhaal, 0), 'grijs');
   k.querySelector('.paneel').appendChild(vol);
-  k.querySelector('.lsterug').addEventListener('click', () => { sluitKeuze(); gedaanTerug(soort, id, bron); });
-  k.querySelector('.lsbewerk').addEventListener('click', () => { sluitKeuze(); logRegelWeg(soort, id, bron); });
+  k.querySelector('.lsterug').addEventListener('click', () => { sluitKeuze(); gedaanTerug(id, bron); });
+  k.querySelector('.lsbewerk').addEventListener('click', () => { sluitKeuze(); gedaanBewerken(id, bron); });
   const kopOnder = document.querySelector('header').getBoundingClientRect().bottom;
   k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)';
   k.querySelector('.kruis').addEventListener('click', sluitKeuze);
@@ -6112,8 +6112,8 @@ function gedaanLezen(soort, id, bron) {
 }
 /* Terug (venster, vegen, menu): nog niet gearchiveerd = Terugzetten (weer open zoals het was, met datum, herhaling en
    lijst); gearchiveerd = Opnieuw. */
-function gedaanTerug(soort, id, bron) {
-  if (bron !== 'item') { logOpnieuw(soort, id); return; }
+function gedaanTerug(id, bron) {
+  if (bron !== 'item') { logOpnieuw(id); return; }
   const x = gedaanRegel(id, bron);
   if (!x) return;
   actieHeropenen(x.a, true);
@@ -6121,8 +6121,8 @@ function gedaanTerug(soort, id, bron) {
   naarItem(gekozen, x.a.van || x.a.id);
 }
 /* Verwijderen, met Ongedaan maken: een gedaan item (zoals in het bewerkscherm) of een archiefregel. */
-function gedaanWeg(soort, id, bron) {
-  if (bron !== 'item') { logRegelWegMetOngedaan(soort, id); return; }
+function gedaanWeg(id, bron) {
+  if (bron !== 'item') { logRegelWegMetOngedaan(id); return; }
   const x = gedaanRegel(id, bron);
   if (x) itemWegMetOngedaan(x.a);
 }
@@ -6135,8 +6135,8 @@ function itemWegMetOngedaan(a) {
 }
 /* "Doe dit nog een keer" (de regel blijft staan): een gedane actie gaat weer open. Bestaat hij niet meer, dan
    een nieuwe actie zonder datum. Staat hij al open: alleen zeggen. Met Ongedaan maken. */
-function logOpnieuw(soort, id) {
-  const x = verzameling(huidigModel(), soort).get(id);
+function logOpnieuw(id) {
+  const x = verzameling(huidigModel(), 'archief').get(id);
   if (!x) return;
   const nn = normNaam(x.naam);
   /* Alleen in het eigen bestand; een open exemplaar gaat voor een gedaan. */
@@ -6165,8 +6165,8 @@ function logOpnieuw(soort, id) {
 /* Velden van een nieuw item: wanneer aangemaakt, lokaal en in wereldtijd (op, opu). */
 function aangemaakt() { const nu = new Date(); return { op: tijdstipTekst(nu), opu: nu.toISOString().slice(0, 16) }; }
 /* Weg, met Ongedaan maken: zet dezelfde regel (zelfde id, naam, tijd) terug. Ook naar links vegen in Archief. */
-function logRegelWegMetOngedaan(soort, id) {
-  const x = verzameling(huidigModel(), soort).get(id);
+function logRegelWegMetOngedaan(id) {
+  const soort = 'archief', x = verzameling(huidigModel(), soort).get(id);
   if (!x) return;
   const terug = Object.assign({ actie: soort, soort, id }, recordNaarJson(soort, x));
   handelen([{ actie: 'weg', soort, id }]);
@@ -6306,9 +6306,9 @@ function veegActies(r) {
   }
   if (r.classList.contains('logrij')) {
     /* Gedaan (tabblad): Instellingen › Vegen, groep In Gedaan. Leesvenster: van een gearchiveerde regel het venster. */
-    const soort = logStand.open, bron = r.dataset.bron, g = vegen.gedaan;
-    if (!soort || !id) return {};
-    const doe = { terug: () => gedaanTerug(soort, id, bron), weg: () => gedaanWeg(soort, id, bron), lezen: () => gedaanLezen(soort, id, bron), menu: () => rijMenuBij(r) };
+    const bron = r.dataset.bron, g = vegen.gedaan;
+    if (!logStand.open || !id) return {};
+    const doe = { terug: () => gedaanTerug(id, bron), weg: () => gedaanWeg(id, bron), lezen: () => gedaanLezen(id, bron), menu: () => rijMenuBij(r) };
     const ic = { terug: bron === 'item' ? 'opn' : 'inb', weg: 'weg', lezen: 'not', menu: 'menu' }, naam = (w) => (w === 'terug' ? (bron === 'item' ? 'Terugzetten' : 'Opnieuw') : '');
     return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)), lezen: doe.lezen, merk: null,
       weg: veegGebaar('weg', doe, ic, '') }; // in het menu (rechtsklik) altijd Verwijderen (7 dec)
