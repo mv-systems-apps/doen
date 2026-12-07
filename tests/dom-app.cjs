@@ -449,7 +449,7 @@ module.exports = async () => {
     const ic = () => k.querySelector('svg') ? k.querySelector('svg').outerHTML : '';
     const perLijst = ic();
     const ICL = w.eval("icoon('LIJST_IC', { kleur: KLEUR.wit })"), ICP = w.eval("icoon('PLAT_IC', { kleur: KLEUR.wit })");
-    controle('Lijsten: de knop staat links van het Gedaan-doosje en toont Per lijst (het icoon van Per lijst uit het sorteermenu)', k.innerHTML === ICL && zien() && k.nextElementSibling === d.getElementById('kopArchief') && k.getAttribute('aria-label') === 'Per lijst' && !w.__doen.platLijst);
+    controle('Lijsten: de knop staat links van het Gedaan-doosje en toont Per lijst (het icoon van Per lijst uit het sorteermenu)', k.innerHTML === ICL && zien() && k.nextElementSibling === d.getElementById('kopDonker') && k.getAttribute('aria-label') === 'Per lijst' && !w.__doen.platLijst);
     k.click(); await stil(30);
     controle('een tik: Eén lijst, het icoon toont dat', k.innerHTML === ICP && w.__doen.platLijst && k.getAttribute('aria-label') === 'Eén lijst' && ic() !== perLijst && (await w.__doen.kvGet('platLijst')) === '1');
     k.click(); await stil(30);

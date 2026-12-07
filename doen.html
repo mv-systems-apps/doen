@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ZLsl12sfFGQu7cxmGzUIaZ6t34yvdct9mV1OtLMFsYk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-zNgzXcaO7o7N1rwlUkhn4UiipbHL9rLc7PVrUHtLdrQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -888,7 +888,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-127</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-128</div>
   </section>
 </main>
 
@@ -3372,6 +3372,8 @@ const KEUZES = {
   volgendeWeek: { lees: (v) => zetVolgendeWeek(v), waarde: () => volgendeWeekVanaf, leeg: () => zetVolgendeWeek(0) },
   /* Welke blokken in Instellingen open staan (per apparaat); standaard alles dicht (6 dec). */
   /* Vegen en vasthouden (per apparaat; 6 dec): per groep wat elk gebaar doet; standaard zoals voorheen. */
+  filterGebaar: { lees: (v) => { const o = v && typeof v === 'object' ? v : {}; filterGebaar = {}; for (const g of ['d', 'h']) filterGebaar[g] = FILTERGEBAAR_KEUZES.indexOf(o[g]) !== -1 ? o[g] : FILTERGEBAAR_STD[g]; },
+    waarde: () => filterGebaar, leeg: () => { filterGebaar = Object.assign({}, FILTERGEBAAR_STD); } },
   vegen: { lees: (v) => { vegen = vegenLezen(v); }, waarde: () => vegen, leeg: () => { vegen = vegenLezen(null); } },
   instOpen: { lees: (v) => { instOpen = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 20).slice(0, 20) : []); }, waarde: () => Array.from(instOpen), leeg: () => { instOpen = new Set(); } },
   doenDicht: { lees: (v) => { lijstenStand.dicht = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 40 && x !== 'gedaan').slice(0, 500) : []); }, // gedaan: het blok van vóór 7 dec
@@ -6157,6 +6159,13 @@ function allesKlappenVanaf(kop) {
    Eén lijst, zoals in het sorteermenu. */
 function sorteringWisselen() { sorteerKiezen(sorteerDatum ? 'az' : 'datum'); }
 function indelingWisselen() { if (indelingKiesbaar()) sorteerKiezen(platLijst ? 'lijst' : 'plat'); }
+/* Filterknoppen (Instellingen › Vegen, per apparaat; 7 dec): wat dubbeltikken op het gekozen filter (d) en vasthouden
+   op een filterknop (h) doen; standaard zoals het was. */
+const FILTERGEBAAR_KEUZES = ['sort', 'indeling', 'donker', 'niets'];
+const FILTERGEBAAR_NAAM = { sort: 'Op datum / A–Z', indeling: 'Per lijst / Eén lijst', donker: 'Licht / donker', niets: 'Niets' };
+const FILTERGEBAAR_STD = { d: 'sort', h: 'indeling' };
+let filterGebaar = Object.assign({}, FILTERGEBAAR_STD);
+function filterGebaarDoen(g) { const w = filterGebaar[g]; if (w === 'sort') sorteringWisselen(); else if (w === 'indeling') indelingWisselen(); else if (w === 'donker') donkerWissel(); }
 document.addEventListener('pointerdown', (e) => {
   clearTimeout(kopLang.timer); kopLang.kop = null;
   if (e.pointerType === 'mouse' || !e.isPrimary || !e.target.closest) return;
@@ -6169,7 +6178,7 @@ document.addEventListener('pointerdown', (e) => {
   Object.assign(kopLang, { kop, x: e.clientX, y: e.clientY, scroll: sc ? sc.scrollTop : 0 });
   kopLang.timer = setTimeout(() => {
     if (kopLang.kop !== kop || (sc && Math.abs(sc.scrollTop - kopLang.scroll) >= 4)) return;
-    kopLang.kop = null; tril(); if (filter) indelingWisselen(); else allesKlappenVanaf(kop); kopLang.slik = true; // na het klappen: die klikken zelf gaan wel door
+    kopLang.kop = null; if (filter && filterGebaar.h === 'niets') return; tril(); if (filter) filterGebaarDoen('h'); else allesKlappenVanaf(kop); kopLang.slik = true; // na het klappen: die klikken zelf gaan wel door
   }, 500);
 }, { passive: true, capture: true });
 document.addEventListener('pointermove', (e) => { if (kopLang.kop && (Math.abs(e.clientX - kopLang.x) > 10 || Math.abs(e.clientY - kopLang.y) > 10)) { clearTimeout(kopLang.timer); kopLang.kop = null; } }, { passive: true });
@@ -8427,7 +8436,7 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
          is lang indrukken). Een tik op een ander filter kiest alleen dat filter, ook bij een snelle tweede tik. */
       const t = performance.now();
       if (!aan) filterTik = { k: '', t: 0 };
-      else if (filterTik.k === k && t - filterTik.t < DUBBELTIK_MS) { filterTik = { k: '', t: 0 }; sorteringWisselen(); return; }
+      else if (filterTik.k === k && t - filterTik.t < DUBBELTIK_MS && filterGebaar.d !== 'niets') { filterTik = { k: '', t: 0 }; filterGebaarDoen('d'); return; }
       else filterTik = { k, t };
       lijstenStand.filter = k;
       tekenLijsten();
@@ -9652,6 +9661,18 @@ function tekenVegenInstelling() {
         kies: (w) => { if (VEGEN_KEUZES[g].indexOf(w) === -1 || vegen[g][x] === w) return; vegen[g][x] = w; keuzeBewaren('vegen'); tekenVegenInstelling(); } }));
       k.appendChild(r);
     }
+  }
+  /* Filterknoppen op Lijsten: dubbeltik op het gekozen filter en vasthouden. */
+  const kop = document.createElement('div'); kop.className = 'veld vegenkop'; kop.innerHTML = '<span class="label2">Filterknoppen</span>'; k.appendChild(kop);
+  for (const [x, naam] of [['d', 'Dubbeltik'], ['h', 'Vasthouden']]) {
+    const id = 'filtergebaar-' + x, r = document.createElement('div'); r.className = 'rij';
+    r.innerHTML = '<span class="label"></span><button class="mveld" type="button" aria-haspopup="dialog"><span></span>' + KEUZEPIJL + '</button>';
+    const l = r.firstChild, b = r.lastChild; l.id = id + 'Label'; l.textContent = naam; b.id = id; b.setAttribute('aria-labelledby', id + 'Label ' + id);
+    b.firstChild.textContent = FILTERGEBAAR_NAAM[filterGebaar[x]];
+    b.addEventListener('click', () => keuzeLijst({ titel: naam + ' (filterknoppen)',
+      secties: [{ opties: FILTERGEBAAR_KEUZES.map((w) => ({ id: w, naam: FILTERGEBAAR_NAAM[w], actief: filterGebaar[x] === w })) }],
+      kies: (w) => { if (FILTERGEBAAR_KEUZES.indexOf(w) === -1 || filterGebaar[x] === w) return; filterGebaar[x] = w; keuzeBewaren('filterGebaar'); tekenVegenInstelling(); } }));
+    k.appendChild(r);
   }
 }
 /* Rijen per keer (per apparaat): geldt meteen voor alle lange lijsten; wat al verder openstond, begint opnieuw. */

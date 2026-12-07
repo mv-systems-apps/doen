@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-126, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-128, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -270,7 +270,8 @@ zet Donker op Aan of Uit (ook als laatste keuze in het sorteermenu), en (instell
   acties en notities (naar rechts, naar links, vasthouden, dubbelklik: Afvinken · Leesvenster · Welke lijst? · Niets),
   in Gedaan (het tabblad en gedane items elders; Terug · Leesvenster · Verwijderen · Niets, standaard rechts Terug,
   links Verwijderen, vasthouden en dubbelklik Niets; Terug = Terugzetten, gearchiveerd Opnieuw). Van vóór 7 dec: Naar
-  Archief wordt Terug, wat nog de oude standaard was de nieuwe. Niets: die kant schuift niet. Afvinken zet een net afgevinkte regel terug. Welke lijst?
+  Archief wordt Terug, wat nog de oude standaard was de nieuwe. Filterknoppen (7 dec): Dubbeltik en Vasthouden, elk Op datum / A–Z · Per lijst / Eén lijst ·
+  Licht / donker · Niets (standaard Op datum / A–Z en Per lijst / Eén lijst). Niets: die kant schuift niet. Afvinken zet een net afgevinkte regel terug. Welke lijst?
   zonder map: het leesvenster. Het icoon achter de regel volgt de handeling.
 - Rood in donker: vlakken, iconen en randen #D92D20 (`--rood`, minstens 3:1), rode tekst #F04438 (`--rood-tekst`, 4,3:1);
   licht één rood #B42318.
