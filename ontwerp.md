@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-134, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-135, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -154,9 +154,10 @@ app opent op Lijsten. Terug op Lijsten zonder iets erboven: "**Doen** afsluiten?
 
 Titelbalk: app-icoon, op Lijsten en Gedaan de gekozen map in zijn kleur (ook de statusbalk; een tik: naar Mappen),
 elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen het icoon. Verder de status
-(wolkje, naar Instellingen), op Lijsten de sorteerknop, (instelling, 7 dec) Per lijst / Eén lijst: het icoon van de
-huidige stand, een tik wisselt, alleen op Lijsten met een map, (instelling, 7 dec) licht/donker: zon of maan, een tik
-zet Donker op Aan of Uit (ook als laatste keuze in het sorteermenu), en (instelling) het doosje van Gedaan.
+(wolkje, naar Instellingen), dan van links naar rechts (7 dec): (instelling) licht/donker: zon of maan, een tik
+zet Donker op Aan of Uit (ook als laatste keuze in het sorteermenu); (instelling) Per lijst / Eén lijst: het icoon van de
+huidige stand, een tik wisselt, alleen op Lijsten met een map; op Lijsten de sorteerknop; (instelling) helemaal rechts
+het doosje van Gedaan.
 
 ### 5.1 Mappen
 - Huidig (de gekozen map, streep in de mapkleur, doosje naar Gedaan rechts in de kop), Favorieten (eigen volgorde met
