@@ -571,7 +571,7 @@ module.exports = async () => {
     rm().querySelectorAll('button')[1].click(); await stil(30);
     controle('menu, Leesvenster: het leesvenster', !rm() && !!d.getElementById('keuze') && !/Welke lijst\?/.test(d.getElementById('keuze').textContent));
     w.__doen.sluitKeuze(); await stil(20);
-    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).h()"); await stil(30);
+    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).h.doe()"); await stil(30);
     const k = d.getElementById('keuze');
     const opt = () => [...d.getElementById('keuze').querySelectorAll('.opties > *')].map((o) => o.classList.contains('optie') ? o.querySelector('.nm').textContent + (o.classList.contains('actief') ? '*' : '') : '[' + o.textContent.replace(/\s+/g, ' ').trim() + ']').join(',');
     controle('Welke lijst?: Lijst? (actief, gestippeld), Favorieten open, Lijsten dicht; lijsticoon in de mapkleur', !!k && /Welke lijst\?/.test(k.textContent) && /^Lijst\?\*,\[Favorieten ?1\],Tuin(, favoriet)?,\[Lijsten ?2\]$/.test(opt())
@@ -581,14 +581,14 @@ module.exports = async () => {
     controle('zoekveld (1 dec): zoals de andere zoekbalken, met links het vergrootglas of de pijl terug', !!k.querySelector('.zoek .invoerbalk .linksknop svg') && k.querySelector('.zoek input').placeholder === 'Lijst');
     [...k.querySelectorAll('.opties .optie')].find((o) => o.querySelector('.nm').textContent === 'Klussen').click(); await stil(30);
     controle('kiezen: meteen verplaatst, zonder melding', w.__doen.huidigModel().items.get(gras).lijst === 'l2222' && !d.getElementById('keuze') && ![...d.querySelectorAll('.melding')].some((m) => /Gras maaien/.test(m.textContent)));
-    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).h()"); await stil(30);
+    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).h.doe()"); await stil(30);
     controle('de huidige lijst in Lijsten: Lijsten staat open', /\[Lijsten ?2\],Afval,Klussen\*/.test(opt()), opt());
     { const z2 = d.querySelector('#keuze .zoek input'); z2.value = 'Schuur'; z2.dispatchEvent(new w.Event('input')); d.querySelector('#keuze .zoek .plusknop').click(); await stil(30); }
     controle('een nieuwe naam: lijst meteen gemaakt en de actie erin', (w.__doen.modelVan(huis).lijsten.get(w.__doen.huidigModel().items.get(gras).lijst) || {}).naam === 'Schuur');
-    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).h()"); await stil(30);
+    w.eval("veegActies(document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]')).h.doe()"); await stil(30);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.querySelector('.nm').textContent === 'Lijst?').click(); await stil(30);
     controle('Lijst? kiezen: weer zonder lijst', (w.__doen.huidigModel().items.get(gras).lijst || '') === '');
-    w.eval("const r = document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]'); veegActies(r).h()"); await stil(30);
+    w.eval("const r = document.querySelector('#doenLijst .actierij[data-id=\"" + gras + "\"]'); veegActies(r).h.doe()"); await stil(30);
     controle('lang indrukken: Welke lijst?', !!d.getElementById('keuze') && /Welke lijst\?/.test(d.getElementById('keuze').textContent));
     w.__doen.sluitKeuze(); await stil(20);
     const werk = await maak('Werk');
@@ -915,7 +915,7 @@ module.exports = async () => {
     if (!w.__doen.mapSchermStand.losOpen) { d.querySelector('#mapLos .kopbalk').click(); await stil(30); }
     const mr = (id) => rij(id, '#mapScherm');
     const vm = w.veegActies(mr('v0004') ? mr('v0004') : mr('v0002') || d.querySelector('#mapScherm .zoekrij'));
-    controle('mapscherm: regels in Lijst? kun je vegen (rechts, links, lang)', !!mr(w.__doen.notities.find((n) => n.naam === 'Recept').id) && (((x) => !!x.r && !!x.l && typeof x.h === 'function')(w.veegActies(mr(w.__doen.notities.find((n) => n.naam === 'Recept').id)))));
+    controle('mapscherm: regels in Lijst? kun je vegen (rechts, links, lang)', !!mr(w.__doen.notities.find((n) => n.naam === 'Recept').id) && (((x) => !!x.r && !!x.l && !!x.h && typeof x.h.doe === 'function')(w.veegActies(mr(w.__doen.notities.find((n) => n.naam === 'Recept').id)))));
     w.veegActies(mr(w.__doen.notities.find((n) => n.naam === 'Recept').id)).l.doe(); await stil(40);
     controle('mapscherm: naar links = het leesvenster', !!d.getElementById('keuze') && /Pasta/.test(d.getElementById('keuze').textContent));
     w.__doen.sluitKeuze(); await stil(20);
