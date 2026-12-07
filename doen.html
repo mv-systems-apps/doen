@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-oGPlVXGZ65hHidvKSsEQxM2+Zfk0t6SrjSX0zamB3+o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-L8D/+MaTK6sY0xey6V2y53bX2uSCSdN33x5+KSoxL0k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -895,7 +895,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-146</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-147</div>
   </section>
 </main>
 
@@ -8269,6 +8269,8 @@ function atLijstZoek(b, rest) {
    Bij /= maakt een keuze boven de balk er "@Map Lijst " van. Geeft wat atDelen geeft, of { lijstDeel } zolang er nog geen
    hele lijstnaam staat. */
 const IS_ALLE = /^\s*\/\s*=/, IS_HIER = /^\s*=/, IS_TEKEN = /^\s*\/?\s*=/;
+/* * met hooguit een half woord erachter (7 dec): boven de balk de favoriete mappen; een keuze wordt "@Map ". */
+const IS_FAV = /^\s*\*\s*(\S*)$/;
 const isMappen = (alle) => (alle ? zoekVolgorde() : gekozen ? [gekozen] : []);
 function isDelen(ruw) {
   const alle = IS_ALLE.test(ruw), r = zoekVorm(ruw.replace(IS_TEKEN, ''));
@@ -8343,8 +8345,13 @@ function atTreffers(lijst, naam, w) {
 /* Boven de balk bij @: eerst de mappen (Map? bovenaan), na een map de lijsten (met Lijst?); typen filtert, een tik vult aan. */
 function atKeuze() {
   const vak = $('doenTekst');
-  if (document.activeElement !== vak || !(/^\s*@/.test(vak.value) || IS_TEKEN.test(vak.value)) || zoekMenuOpen) return;
+  if (document.activeElement !== vak || !(/^\s*@/.test(vak.value) || IS_TEKEN.test(vak.value) || IS_FAV.test(vak.value)) || zoekMenuOpen) return;
   let opties = [];
+  if (IS_FAV.test(vak.value)) {
+    const w = zoekVorm(IS_FAV.exec(vak.value)[1]);
+    atOpties(vak, atTreffers(favorieten(), (c) => c.naam, w).slice(0, 30).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' ']));
+    return;
+  }
   if (IS_TEKEN.test(vak.value)) {
     /* "=": de lijsten van deze map (een keuze wordt "=Tuin "); "/=": van alle mappen ("Tuin · Huis", wordt "@Huis Tuin "). */
     const d = isDelen(vak.value);
@@ -8851,7 +8858,7 @@ function linksKnop(knopId, vakId, opnieuwTekenen, menuTik) {
 /* Het zoekmenu (7 dec): / alle mappen, * favoriete mappen, ^ vastgezet, ! belangrijk, - onbelangrijk, @ map en lijst,
    # tag. * / ^ ! - zijn tekens vooraan in het vak (zoekTekens): een keuze zet het teken erbij en je typt door; @ en #
    beginnen opnieuw. */
-const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['*', 'Favoriete mappen'], ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'], ['@', 'Map en lijst'], ['=', 'Lijst in deze map'], ['#', 'Tag']];
+const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['*', 'Favoriete mappen'], ['@', 'Map en lijst'], ['=', 'Lijst in deze map'], ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'], ['#', 'Tag']];
 const ZOEKMENU_IC = { '*': () => STER_GEEL(true, 22), '^': () => PIN(true), '!': () => PRIO('hoog', true, 22), '-': () => PRIO('laag', true, 22) };
 let zoekMenuOpen = null; // de knop waarvan het menu open is
 function zoekMenuDicht() {
@@ -9067,7 +9074,7 @@ function bovensteOpenen(waar, vak, b) {
 $('doenTekst').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); return; }
   /* Tab bij @ of = (7 dec): aanvullen met de bovenste keuze boven de balk (map, dan lijst). */
-  if (e.key === 'Tab' && !e.shiftKey && (/^\s*@/.test($('doenTekst').value) || IS_TEKEN.test($('doenTekst').value)) && !tagLijst.hidden && tagLijst.getAttribute('aria-label') === 'Map en lijst') {
+  if (e.key === 'Tab' && !e.shiftKey && (/^\s*@/.test($('doenTekst').value) || IS_TEKEN.test($('doenTekst').value) || IS_FAV.test($('doenTekst').value)) && !tagLijst.hidden && tagLijst.getAttribute('aria-label') === 'Map en lijst') {
     const k = tagLijst.querySelector('.atoptie');
     if (k) { e.preventDefault(); k.click(); }
   }

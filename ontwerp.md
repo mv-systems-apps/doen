@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-146, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-147, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -191,7 +191,7 @@ het doosje van Gedaan.
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
   Kop van Vastgezet: alleen de punaise (het woord voor de schermlezer); in dat blok geen punaise in de regel, elders wel.
 - Menu van de titelbalk (7 dec): **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd Donker. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
-- Knop links in de zoekbalk: vergrootglas (menu: /, *, ^, !, -, @, =, #); na ! of ↓ dat icoon, achtergrond altijd lichtgrijs.
+- Knop links in de zoekbalk: vergrootglas (menu: /, *, @, =, ^, !, -, #; 7 dec: @ en = onder *); na ! of ↓ dat icoon, achtergrond altijd lichtgrijs.
 - Eén lijst en zoeken: één blok zonder koppen, vastgezet eerst, de lijst achter de datum.
 - De regel **Gedaan** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit
   en geen doosje in de titelbalk (6 dec).
@@ -236,6 +236,8 @@ het doosje van Gedaan.
   Bij `@` en `=` (7 dec): Tab vult aan met de bovenste keuze (map, dan lijst); Enter of + zonder treffer voegt toe in die
   map en lijst, en je springt naar het nieuwe item (die map, het vak leeg, de regel licht op). `=` zoekt lijsten in de
   huidige map ("=Tuin"); `/=` in alle mappen met een kopie hier ("Tuin · Huis"), een keuze wordt "@Huis Tuin ".
+  Bij `*` (7 dec, met hooguit een half woord erachter) boven de balk de favoriete mappen; typen filtert, Tab of een keuze
+  wordt "@Map ". Zonder keuze zoekt `*` gewoon in de favoriete mappen.
 - Onderaan de regel "Gedaan n" (opent het tabblad).
 
 ### 5.3 Gedaan (7 dec; was Archief)

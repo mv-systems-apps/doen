@@ -1223,7 +1223,7 @@ module.exports = async () => {
     controle('vergrootglas: Zoeken met een menu', knop.getAttribute('aria-label') === 'Zoeken' && knop.getAttribute('aria-haspopup') === 'menu' && namen() === 'Adres,Bank,Kast,Recept', namen());
     knop.click(); await stil(20);
     const opties = () => [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join('|');
-    controle('tik: menu met / en * (favoriete mappen) bovenaan, dan ^ (vastgezet), !, - (onbelangrijk), @ en # (7 dec)', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|*:Favoriete mappen|^:Vastgezet|!:Belangrijk|-:Onbelangrijk|@:Map en lijst|=:Lijst in deze map|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
+    controle('tik: menu met / en * (favoriete mappen) bovenaan, dan @ en = (7 dec), ^ (vastgezet), !, - (onbelangrijk) en #', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|*:Favoriete mappen|@:Map en lijst|=:Lijst in deze map|^:Vastgezet|!:Belangrijk|-:Onbelangrijk|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
     knop.click(); await stil(20);
     controle('nog een tik: menu dicht', tl.hidden && knop.getAttribute('aria-expanded') === 'false');
     knop.click(); await stil(20);
@@ -1778,6 +1778,13 @@ module.exports = async () => {
     controle('=Tu: de lijst Tuin van deze map, zonder mapnaam', opties() === 'Tuin', opties());
     await toets('Tab');
     controle('= + Tab: wordt =Tuin ', vak.value === '=Tuin ', vak.value);
+    w.eval("favorietWisselen('" + werk + "')"); await stil(40);
+    await typ('*');
+    controle('* : boven de balk de favoriete mappen (7 dec)', opties() === 'Werk', opties());
+    await typ('*Hu');
+    controle('*Hu : geen favoriete map die zo begint, niets boven de balk', opties() === '', opties());
+    await typ('*We'); await toets('Tab');
+    controle('*We + Tab: wordt @Werk ', vak.value === '@Werk ', vak.value);
     await typ('/=Ka');
     controle('/=Ka: de lijsten van alle mappen, met de map erachter', opties() === 'Kantoor · Werk', opties());
     await toets('Tab');
