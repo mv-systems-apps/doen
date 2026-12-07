@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-113, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-114, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -239,6 +239,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   exemplaar: "staat al open". Een notitie komt open terug in zijn lijst.
 
 ### 5.4 Bewerkscherm (item) en leesvenster
+- **Ctrl+Enter** (Cmd+Enter op een Mac; 7 dec) = Opslaan in het bewerkscherm (ook vanuit de notitie), het Gedaan-venster
+  en map of lijst bewerken; niet in een vraag, niet met een keuzelijst erboven. Enter zelf blijft zoals het was.
 - Kop: links wisselknop (toont wat het item is, een tik zet om) en oog (leesvenster eroverheen, slaat niets op);
   rechts punaise, !, ↓ (in de notitie: de drie notitieknoppen) en kruisje. Wat niet past valt weg en staat in het
   leesvenster. Rechts staan in het bewerkscherm en het leesvenster dezelfde knoppen in dezelfde volgorde (6 dec).

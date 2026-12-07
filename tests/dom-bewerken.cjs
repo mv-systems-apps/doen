@@ -503,4 +503,39 @@ module.exports = async () => {
     controle('bewerkscherm: omzetten en lezen links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster)', /^omzet,oog,not,vast/.test(bew) && bew.split(',').pop() === 'x' && bew.indexOf('oog') < bew.indexOf('vast'), bew);
     w.close();
   }
+  /* 5zD5. Ctrl+Enter (Cmd+Enter) = Opslaan (7 dec): in het bewerkscherm (ook vanuit de notitie), het Gedaan-venster en
+     map of lijst bewerken; niet in een vraag, niet zonder Ctrl. */
+  if (deel('5zD5 Ctrl+Enter is Opslaan (7 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l5555', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'c0001', velden: { naam: 'Gras' } },
+      { actie: 'archief', soort: 'archief', id: 'hc001', naam: 'Fiets', tijd: datumTekstT(-1) + 'T08:00' }], huis)); await rust(1500);
+    const toets = (el, o) => { const e = new w.KeyboardEvent('keydown', Object.assign({ key: 'Enter', bubbles: true, cancelable: true }, o)); el.dispatchEvent(e); return e.defaultPrevented; };
+    const item = () => w.__doen.huidigModel().items.get('c0001');
+    w.__doen.actieOpenen('c0001'); await stil(40);
+    const nt = d.getElementById('actieNotitie'); nt.value = 'Achter het huis'; nt.dispatchEvent(new w.Event('input')); nt.focus();
+    const zonder = toets(nt, {}); await stil(30);
+    controle('Enter zonder Ctrl in de notitie: niet opslaan (een nieuwe regel)', !zonder && !d.getElementById('actieScherm').hidden && (item().notitie || '') === '');
+    const met = toets(nt, { ctrlKey: true }); await stil(60);
+    controle('Ctrl+Enter in de notitie: opgeslagen, het bewerkscherm dicht', met && d.getElementById('actieScherm').hidden && item().notitie === 'Achter het huis', item().notitie);
+    w.__doen.actieOpenen('c0001'); await stil(40);
+    const nm = d.getElementById('actieNaam'); nm.value = 'Gras maaien'; nm.dispatchEvent(new w.Event('input'));
+    toets(nm, { metaKey: true }); await stil(60);
+    controle('Cmd+Enter (Mac) in de naam: opgeslagen', d.getElementById('actieScherm').hidden && item().naam === 'Gras maaien', item().naam);
+    w.eval("logRegelWeg('archief', 'hc001')"); await stil(30);
+    const lz = d.getElementById('lzNaam'); lz.value = 'Fiets ophalen'; lz.dispatchEvent(new w.Event('input')); toets(lz, { ctrlKey: true }); await stil(40);
+    controle('Gedaan-venster: Ctrl+Enter slaat op en sluit', !d.getElementById('keuze') && w.__doen.huidigModel().archief.get('hc001').naam === 'Fiets ophalen');
+    w.eval("lijstBewerken('l5555', '" + huis + "')"); await stil(30);
+    const ln = d.getElementById('lijstNaam'); ln.value = 'Tuin en erf'; ln.dispatchEvent(new w.Event('input')); toets(ln, { ctrlKey: true }); await stil(40);
+    controle('lijst bewerken: Ctrl+Enter slaat op', !d.getElementById('keuze') && w.__doen.huidigModel().lijsten.get('l5555').naam === 'Tuin en erf');
+    w.__doen.mapBewerken(huis); await stil(30);
+    const mn = d.querySelector('#keuze #mapNaam'); mn.value = 'Thuis'; mn.dispatchEvent(new w.Event('input')); toets(mn, { ctrlKey: true }); await stil(40);
+    controle('map bewerken: Ctrl+Enter slaat op', !d.getElementById('keuze') && w.__doen.model.mappen.get(huis).naam === 'Thuis');
+    w.eval("bevestigPaneel({ titel: 'Proef verwijderen?', opJa: () => { window.__ja = 1; } })"); await stil(20);
+    const vraag = toets(d.getElementById('keuze'), { ctrlKey: true }); await stil(20);
+    controle('in een vraag doet Ctrl+Enter niets', !vraag && !w.__ja && !!d.getElementById('keuze'));
+    w.close();
+  }
 };

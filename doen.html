@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Bd/q6PliIHurAdQ6hvCjtJaJXyI1gLCY4F6kw7KECuQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-jU98JdVPC7z7mLazuyTXtPuRzVNlshLBaJmkYbiS0ME='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -878,7 +878,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-113</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-114</div>
   </section>
 </main>
 
@@ -2976,6 +2976,18 @@ $('kopMap').addEventListener('click', () => toonScherm($('scherm-doen').hidden &
 /* Archief in de titelbalk: het doosje naar het Archief; in het Archief terug naar Lijsten (zoals de kop heen en weer gaat). */
 $('kopArchief').addEventListener('click', () => toonScherm($('scherm-archief').hidden ? 'archief' : 'doen'));
 
+/* Ctrl+Enter (Cmd+Enter op een Mac; 7 dec): Opslaan in het venster dat open is, als dat een Opslaan heeft (bewerkscherm,
+   Gedaan-venster, map en lijst bewerken); ook vanuit een notitieveld. Niet in een vraag (geen per-ongeluk bevestigen) en
+   niet met een keuzelijst of vraag boven het bewerkscherm. */
+const OPSLAAN_TOETS = '#lzOpslaan, #mapOpslaan, #lijstOpslaan'; // in #keuze
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.isComposing) return;
+  const k = $('keuze');
+  const knop = k ? k.querySelector(OPSLAAN_TOETS) : !$('actieScherm').hidden ? $('actieOpslaan') : null;
+  if (!knop || knop.disabled) return;
+  e.preventDefault(); e.stopPropagation();
+  knop.click();
+}, true);
 /* ---------- netwerk met tijdsgrens ---------- */
 /* De grens geldt ook voor het lezen van de inhoud, en groeit bij uploaden met de grootte: 10 s plus 1 s per 25 kB. */
 function geenVerbinding(e) {
