@@ -773,6 +773,8 @@ M = [
     ("@ toevoegen: niet springen", "  itemTonen(acties.concat(notities).find((x) => x.id === id), id);\n}", "}"),
     ("@ toevoegen: vak niet leeg", "  vakLeeg(inp);\n  if (b !== gekozen) kiesMap(b);", "  if (b !== gekozen) kiesMap(b);"),
     ("@ toevoegen: niet naar die map", "  vakLeeg(inp);\n  if (b !== gekozen) kiesMap(b);", "  vakLeeg(inp);\n  if (b !== gekozen) return;"),
+    ("titelbalkmenu: hertekenen sluit het", "  k.hidden = !sorteerbaar();\n  if (k.hidden) return;", "  k.hidden = !sorteerbaar();\n  if (k.hidden) { sorteerMenuDicht(); return; }"),
+    ("titelbalkmenu: een andere tab sluit het niet", "function tabWisselen(vorig, naam) {\n  sorteerMenuDicht();", "function tabWisselen(vorig, naam) {\n"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),

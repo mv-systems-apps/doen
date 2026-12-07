@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gmdZUrQvgBbOuOD13WZh3LApsWAzCO4ccmuJaGGnHX0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-p22rT67ej4mgB8CasCOZZdCDU1lWD9QgJdiH6EsCPPI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -896,7 +896,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-142</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-143</div>
   </section>
 </main>
 
@@ -2890,7 +2890,7 @@ function deelOpen(el, balk) {
   $('deel').hidden = false;
   el.hidden = false;
   if (deel.balk) $(deel.balk).hidden = false;
-  sorteerKnop();
+  sorteerMenuDicht(); sorteerKnop(); // een deelscherm open of dicht: het menu van de titelbalk dicht
   naarBoven();
 }
 /* Een deelscherm over een ander deelscherm (het bewerkscherm over het mapscherm): onthouden wat eronder lag,
@@ -2909,7 +2909,7 @@ function deelTerug(o, teken) {
   o.el.hidden = false;
   if (deel.balk) $(deel.balk).hidden = false;
   teken();
-  sorteerKnop();
+  sorteerMenuDicht(); sorteerKnop(); // een deelscherm open of dicht: het menu van de titelbalk dicht
   $('midden').scrollTop = o.scroll;
   metenLater();
   deelFocus(o.focus);
@@ -2928,7 +2928,7 @@ function deelDicht() {
   deel.el = null; deel.balk = '';
   $('deel').hidden = true;
   $('midden').classList.remove('indeel');
-  sorteerKnop();
+  sorteerMenuDicht(); sorteerKnop(); // een deelscherm open of dicht: het menu van de titelbalk dicht
   if (deel.wissel) return;
   const b = $('balk-' + deel.tab);
   if (b) b.hidden = $('scherm-' + deel.tab).hidden;
@@ -2973,6 +2973,7 @@ function toonScherm(naam) {
   metenLater(); // wat op dit tabblad nog niet gemeten kon worden
 }
 function tabWisselen(vorig, naam) {
+  sorteerMenuDicht(); // het menu van de titelbalk hoort bij het scherm waar je het opende
   actieDicht();
   if (mapSchermStand.id) mapSluiten();
   /* Een ander tabblad dan Lijsten: terug gaat naar Lijsten. */
@@ -7950,7 +7951,7 @@ function sorteerKnop() {
   const k = $('sorteren');
   /* Ook in het mapscherm: daar sorteert hij Lijst?. */
   k.hidden = !sorteerbaar();
-  if (k.hidden) { sorteerMenuDicht(); return; }
+  if (k.hidden) return; // het menu van de titelbalk blijft open: dat sluit bij een andere tab of een deelscherm
   const l = (indelingKiesbaar() ? (platLijst ? 'Eén lijst, ' : 'Per lijst, ') : '') + (sorteerDatum ? 'op datum' : 'A–Z');
   if (k.getAttribute('aria-label') === l) return;
   k.setAttribute('aria-label', l);

@@ -879,6 +879,10 @@ module.exports = async () => {
     w.__doen.logOpenen('archief'); await stil(30);
     await kopMenu(w, d);
     controle('Gedaan: het menu met alleen Donker', !m.hidden && rij() === 'donker', rij());
+    w.eval('tekenAlles()'); await stil(30);
+    controle('hertekenen (zoals na een synchronisatie) sluit het menu niet (review 7 dec)', !m.hidden);
+    d.getElementById('tab-mappen').click(); await stil(30);
+    controle('een andere tab: het menu dicht', m.hidden);
     w.close();
   }
   if (deel('5zAU dubbeltik op het actieve filter; Nu licht oranje, te laat rood (2 dec)')) {
