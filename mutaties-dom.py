@@ -55,7 +55,11 @@ M = [
  ("@: lijst geen prefix", ": zoekVorm(naam).indexOf(d.lijst) === 0)));", ": zoekVorm(naam) === d.lijst)));"),
  ("@: keuze weg", "$('doenTekst').addEventListener('input', atKeuze);", ""),
  ("@: plus aan", "plusUit('doenPlus', $('doenTekst'), '#/@'));", "plusUit('doenPlus', $('doenTekst'), '#/'));"),
- ("@: enter voegt toe", "  if (naam[0] === '#' || naam[0] === '@') { inp.blur(); return; }", "  if (naam[0] === '#') { inp.blur(); return; }"),
+ ("@: voegt toe in de gekozen map", "  if (naam[0] === '@' || naam[0] === '=') { atToevoegen(inp, soort); return; }\n", ""),
+    ("@: toevoegen zonder lijst", "find((x) => zoekVorm(x.naam) === d.lijst) : null;\n  const id = nieuweId();", "find(() => false) : null;\n  const id = nieuweId();"),
+    ("=: geen keuzes boven de balk", "if (!d.heel && d.lijstDeel.indexOf(' ') === -1) opties = isLijsten(", "if (false) opties = isLijsten("),
+    ("=: geen resultaten", "  if (/^\\s*=/.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, isDelen(ruw)); return; }\n", ""),
+    ("@: Tab vult niet aan", "    if (k) { e.preventDefault(); k.click(); }", "    if (k) { e.preventDefault(); }"),
  ("nieuwe handeling zonder fv", "    return Object.assign({ t, tu, hid: willekeurig(6), fv: FORMAAT }, sch === null", "    return Object.assign({ t, tu, hid: willekeurig(6) }, sch === null"),
  ("sorteren altijd A-Z", "const acties = opPrio(act.slice().sort(opDatumSort ? opDatum : opNaam));", "const acties = opPrio(act.slice().sort(opNaam));"),
  ('sorteren niet bewaard', "  } else { sorteerDatum = wat === 'datum'; keuzeBewaren('sorteerDatum'); }", "  } else { sorteerDatum = wat === 'datum'; }"),
@@ -198,8 +202,8 @@ M = [
  ("lijstscherm A–Z: te laat eerst", ": laat.concat(act).sort(naam));", ": laat.sort(naam).concat(act.sort(naam)));"),
  ("onbelangrijk niet onderaan", "l.filter((a) => a.prio !== 'hoog' && a.prio !== 'laag'), l.filter((a) => a.prio === 'laag'));", "l.filter((a) => a.prio !== 'hoog'));"),
  ("prioknoppen: ! en ↓ niet uitsluitend", "for (const z of knoppen) z(); });", "zet(); });"),
- ('menu: geen onbelangrijk', "['/', '*', '^', '!', '-', '@', '#']", "['/', '*', '^', '!', '@', '#']"),
- ("Enter: weer toevoegen", "$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); } });", "$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); } });"),
+ ('menu: geen onbelangrijk', "['/', '*', '^', '!', '-', '@', '=', '#']", "['/', '*', '^', '!', '@', '=', '#']"),
+ ("Enter: weer toevoegen", "  if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); return; }", "  if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); return; }"),
  ("Enter: ook bij een leeg vak", "  if (!schoonTekst(vak.value)) return;\n  const rijen", "  const rijen"),
  ("Enter mapscherm: toevoegen", "if (mapSchermStand.id) { bovensteOpenen($('mapScherm'), vak, mapSchermStand.id); return; }", "if (mapSchermStand.id) { mapPlusDoen(); return; }"),
  ("Enter Mappen: nieuwe map", "  if (r) { vak.blur(); (r.querySelector('.naar') || r.querySelector('.nm')).click(); }", "  mapToevoegen();"),
@@ -741,7 +745,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

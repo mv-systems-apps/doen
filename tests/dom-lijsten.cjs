@@ -104,7 +104,7 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
     const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); };
     d.getElementById('doenLinks').click(); await stil(20);
-    controle('menu: / * ^ ! - @ # (7 dec; @ = Map en lijst)', [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join() === '/,*,^,!,-,@,#' && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
+    controle('menu: / * ^ ! - @ = # (7 dec; @ = Map en lijst, = = Lijst)', [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join() === '/,*,^,!,-,@,=,#' && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
     tl.querySelector('[data-menu="@"]').click(); await stil(40);
     controle('@: Map? bovenaan (6 dec), dan de mappen, boven de balk; + uit', vak.value === '@' && opties() === 'Map?,Huis,Werk,Werk BV' && d.getElementById('doenPlus').classList.contains('uit'), opties());
     await typ('@we');
@@ -805,7 +805,7 @@ module.exports = async () => {
     controle('de knop is een menuknop; standaard Per lijst, A–Z', k.getAttribute('aria-haspopup') === 'menu' && k.getAttribute('aria-expanded') === 'false' && m.hidden && k.getAttribute('aria-label') === 'Per lijst, A–Z' && /lijst:l1111/.test(blokken()), k.getAttribute('aria-label'));
     k.click(); await stil(20);
     const rij = () => [...m.querySelectorAll('button')].map((b) => b.dataset.wat + (b.getAttribute('aria-checked') === 'true' ? '*' : '') + (b.classList.contains('groep') ? '^' : '')).join();
-    controle('tik: menu met Op datum / A–Z en (6 dec: daaronder) Per lijst / Eén lijst, de huidige aangevinkt', !m.hidden && k.getAttribute('aria-expanded') === 'true' && m.getAttribute('role') === 'menu' && [...m.querySelectorAll('button')].every((b) => /^menuitem(radio|checkbox)$/.test(b.getAttribute('role'))) && rij() === 'datum,az*,lijst*^,plat,acties*^,notities*' && !!m.querySelector('[aria-checked="true"] .vink'), rij());
+    controle('tik: menu met Op datum / A–Z en (6 dec: daaronder) Per lijst / Eén lijst, de huidige aangevinkt', !m.hidden && k.getAttribute('aria-expanded') === 'true' && m.getAttribute('role') === 'menu' && [...m.querySelectorAll('button')].every((b) => /^menuitem(radio|checkbox)$/.test(b.getAttribute('role'))) && rij() === 'datum,az*,lijst*^,plat,acties*^,notities*,donker^' && !!m.querySelector('[aria-checked="true"] .vink'), rij());
     k.click(); await stil(20);
     controle('nog een tik: dicht', m.hidden && k.getAttribute('aria-expanded') === 'false');
     { const k2 = d.querySelector('[data-blok="lijst:l2222"] .lijstkies'); k2.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); k2.click(); } await stil(20);
@@ -829,13 +829,13 @@ module.exports = async () => {
     d.getElementById('tab-mappen').click(); await stil(30);
     w.__doen.mapOpenen(huis); await stil(40); w.__doen.lijstOpenen('l1111'); await stil(40);
     k.click(); await stil(20);
-    controle('lijstscherm: alleen Op datum en A–Z', rij() === 'datum,az*' && k.getAttribute('aria-label') === 'A–Z', rij());
+    controle('lijstscherm: alleen Op datum en A–Z', rij() === 'datum,az*,donker^' && k.getAttribute('aria-label') === 'A–Z', rij());
     k.click(); await stil(20);
     w.__doen.lijstSluiten(); await stil(30);
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'p0005', velden: { naam: 'Kast', datum: v } }, { actie: 'nieuw', soort: 'item', id: 'p0006', velden: { naam: 'Hek', prio: 'laag' } }, { actie: 'nieuw', soort: 'item', id: 'p0007', velden: { naam: 'Zeep', prio: 'hoog' } }], huis)); await stil(30);
     if (!w.__doen.mapSchermStand.losOpen) { d.querySelector('#mapLos .kopbalk').click(); await stil(30); }
     const los = () => [...d.querySelectorAll('#mapLos .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
-    controle('mapscherm: de sorteerknop staat er, met alleen de volgorde (2 dec, middag)', !k.hidden && (k.click(), rij() === 'datum,az*'), rij());
+    controle('mapscherm: de sorteerknop staat er, met alleen de volgorde (2 dec, middag)', !k.hidden && (k.click(), rij() === 'datum,az*,donker^'), rij());
     k.click(); await stil(20);
     controle('mapscherm, A–Z: Lijst? op naam, belangrijk boven, onbelangrijk onder', los() === 'Zeep,Appel,Kast,Hek', los());
     await sorteerKies(w, d, 'datum');
@@ -844,7 +844,7 @@ module.exports = async () => {
     w.__doen.mapSluiten(); await stil(30);
     w.eval("gekozen = ''; afgeleid(); toonScherm('doen'); tekenLijsten()"); await stil(30);
     k.click(); await stil(20);
-    controle('Zonder map: alleen de volgorde (en Acties/Notities); geen plat blok', rij() === 'datum,az*,acties*^,notities*' && !/plat/.test(blokken()), rij() + ' | ' + blokken());
+    controle('Zonder map: alleen de volgorde (en Acties/Notities); geen plat blok', rij() === 'datum,az*,acties*^,notities*,donker^' && !/plat/.test(blokken()), rij() + ' | ' + blokken());
     w.close();
   }
   if (deel('5zAU dubbeltik op het actieve filter; Nu licht oranje, te laat rood (2 dec)')) {
@@ -1051,7 +1051,7 @@ module.exports = async () => {
     const r = (x) => m.querySelector('[data-wat="' + x + '"]');
     controle('sorteermenu op Lijsten: Acties en Notities als vinkjes, standaard aan', !!r('acties') && r('acties').getAttribute('role') === 'menuitemcheckbox' && r('acties').getAttribute('aria-checked') === 'true' && r('notities').getAttribute('aria-checked') === 'true');
     const volg = [...m.querySelectorAll('button')].map((b) => b.dataset.wat + (b.classList.contains('groep') ? '|' : '')).join();
-    controle('sorteermenu (6 dec): eerst Op datum en A–Z, dan (lijn) Per lijst en Eén lijst, dan (lijn) Acties en Notities', volg === 'datum,az,lijst|,plat,acties|,notities', volg);
+    controle('sorteermenu (6 dec): eerst Op datum en A–Z, dan (lijn) Per lijst en Eén lijst, dan (lijn) Acties en Notities', volg === 'datum,az,lijst|,plat,acties|,notities,donker|', volg);
     k.click(); await stil(20);
     controle('Alles: acties en notities; teller Alles 4, Ooit 3 (notities tellen mee)', namen() === 'Gras,Maten,Ooitje,Recept' && tal('alles') === '4' && tal('ooit') === '3', namen() + ' ' + tal('alles') + '/' + tal('ooit'));
     (w.__doen.lijstenStand.filter = 'ooit', w.__doen.tekenLijsten()); await stil(20);
@@ -1121,7 +1121,7 @@ module.exports = async () => {
     controle('vergrootglas: Zoeken met een menu', knop.getAttribute('aria-label') === 'Zoeken' && knop.getAttribute('aria-haspopup') === 'menu' && namen() === 'Adres,Bank,Kast,Recept', namen());
     knop.click(); await stil(20);
     const opties = () => [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join('|');
-    controle('tik: menu met / en * (favoriete mappen) bovenaan, dan ^ (vastgezet), !, - (onbelangrijk), @ en # (7 dec)', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|*:Favoriete mappen|^:Vastgezet|!:Belangrijk|-:Onbelangrijk|@:Map en lijst|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
+    controle('tik: menu met / en * (favoriete mappen) bovenaan, dan ^ (vastgezet), !, - (onbelangrijk), @ en # (7 dec)', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|*:Favoriete mappen|^:Vastgezet|!:Belangrijk|-:Onbelangrijk|@:Map en lijst|=:Lijst|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
     knop.click(); await stil(20);
     controle('nog een tik: menu dicht', tl.hidden && knop.getAttribute('aria-expanded') === 'false');
     knop.click(); await stil(20);
@@ -1638,6 +1638,38 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); await stil(20);
     w.veegActies(rij()).h.doe(); await stil(40);
     controle('Favoriet: de map is nu favoriet', !!w.__doen.model.mappen.get(huis).fav);
+    w.close();
+  }
+  /* 5zDA. Zoeken met @ en = (7 dec): Tab vult aan met de bovenste keuze (map, dan lijst); Enter zonder treffer voegt toe in
+     die map en lijst (je blijft waar je bent, het vak houdt "@Map Lijst "); = zoekt lijsten in alle mappen. */
+  if (deel('5zDA zoeken met @ en =: Tab, Enter en = (7 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const werk = await maak('Werk');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lk001', velden: { naam: 'Kantoor' } }], werk));
+    const huis = await maak('Huis');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'it001', velden: { naam: 'Heg knippen', lijst: 'lt001' } }], huis)); await rust(1500);
+    d.getElementById('tab-doen').click(); await stil(30);
+    const vak = d.getElementById('doenTekst'), tl = d.getElementById('tagLijst');
+    const typ = async (t) => { vak.focus(); vak.value = t; vak.dispatchEvent(new w.Event('input')); await stil(60); };
+    const toets = async (k) => { vak.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); await stil(60); };
+    await typ('@We'); await toets('Tab');
+    controle('@We + Tab: de bovenste map, met een spatie (@Werk )', vak.value === '@Werk ', vak.value);
+    await typ('@Werk Ka'); await toets('Tab');
+    controle('@Werk Ka + Tab: de bovenste lijst (@Werk Kantoor )', vak.value === '@Werk Kantoor ', vak.value);
+    await typ('@Werk Kantoor Printer bijvullen'); await toets('Enter'); await rust(300);
+    const nieuw = [...w.__doen.modelVan(werk).items.values()].find((r) => r.naam === 'Printer bijvullen');
+    controle('Enter zonder treffer: toegevoegd in Werk, lijst Kantoor; je blijft in Huis; het vak houdt "@Werk Kantoor "; een melding', !!nieuw && nieuw.lijst === 'lk001' && w.__doen.gekozen === huis && vak.value === '@Werk Kantoor ' && /Printer bijvullen staat in Werk · Kantoor/.test(d.getElementById('meldingen').textContent), [nieuw && nieuw.lijst, vak.value]);
+    await typ('=Tu');
+    const opt = tl.hidden ? '' : [...tl.querySelectorAll('.atoptie .nm')].map((x) => x.textContent).join();
+    controle('=Tu: boven de balk de lijsten van alle mappen met de map erachter', opt === 'Tuin · Huis', opt);
+    await toets('Tab');
+    controle('= + Tab: wordt @Huis Tuin ', vak.value === '@Huis Tuin ', vak.value);
+    await typ('=Tuin heg');
+    controle('=Tuin heg: zoekt in de lijst Tuin', !!d.querySelector('#doenLijst .actierij[data-id="it001"]'));
+    await toets('Enter'); await stil(60);
+    controle('Enter met een treffer: het bovenste item open (bewerkscherm)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Heg knippen');
     w.close();
   }
 };

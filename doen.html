@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-dosjDuKaL6puK/co9aD5mibaPEEgX/8RXraypLzEe9g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-haQCwFF4belcpWc5CRVavwne3ZwL6o2OKhlf8a+Brtc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -888,7 +888,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-129</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-130</div>
   </section>
 </main>
 
@@ -8142,6 +8142,34 @@ function atLijstZoek(b, rest) {
   if (namen.some((n) => n.indexOf(rest) === 0)) return { lijst: rest, zoek: '' };
   return { lijst: '', zoek: rest };
 }
+/* Zoeken op lijst (7 dec): "=Tuin heg" = de lijst Tuin, in de map waar je in zit, dan de favoriete, dan de rest
+   (zoekVolgorde; alleen mappen met een kopie hier); daarna een zoekterm. Een keuze boven de balk maakt er "@Map Lijst "
+   van. Geeft wat atDelen geeft, of { lijstDeel } zolang er nog geen hele lijstnaam staat. */
+function isDelen(ruw) {
+  const r = zoekVorm(ruw.replace(/^\s*=/, ''));
+  let best = null;
+  for (const b of zoekVolgorde()) {
+    const m = b ? modelVan(b) : null;
+    if (!m) continue;
+    for (const l of m.lijsten.values()) {
+      const n = zoekVorm(l.naam);
+      if ((r === n || r.indexOf(n + ' ') === 0) && (!best || n.length > best.n.length)) best = { b, l, n };
+    }
+  }
+  if (!best) return { lijstDeel: r, heel: false };
+  const c = centraalModel.mappen.get(best.b);
+  return { b: best.b, mapNaam: c ? c.naam : '', heel: true, lijst: best.n, heleLijst: true, zoek: r.slice(best.n.length).trim() };
+}
+/* De lijsten (met hun map) waarvan de naam past bij w, in zoekVolgorde; voor de keuze boven de balk bij "=". */
+function isLijsten(w) {
+  const uit = [];
+  for (const b of zoekVolgorde()) {
+    const m = b ? modelVan(b) : null, c = b ? centraalModel.mappen.get(b) : null;
+    if (!m || !c) continue;
+    for (const l of atTreffers(lijstVolgorde(m), (x) => x.naam, w)) uit.push({ b, c, l });
+  }
+  return uit;
+}
 const atHalen = new Set(); // mapbestanden die voor @ worden opgehaald (één keer tegelijk)
 function tekenAtZoeken(doel, d) {
   if (!d.heel) return; // nog geen map: de keuze boven de balk
@@ -8190,9 +8218,16 @@ function atTreffers(lijst, naam, w) {
 /* Boven de balk bij @: eerst de mappen (Map? bovenaan), na een map de lijsten (met Lijst?); typen filtert, een tik vult aan. */
 function atKeuze() {
   const vak = $('doenTekst');
-  if (document.activeElement !== vak || !/^\s*@/.test(vak.value) || zoekMenuOpen) return;
-  const d = atDelen(vak.value);
+  if (document.activeElement !== vak || !/^\s*[@=]/.test(vak.value) || zoekMenuOpen) return;
   let opties = [];
+  if (/^\s*=/.test(vak.value)) {
+    /* "=": de lijsten van alle mappen ("Tuin · Huis"); een keuze wordt "@Huis Tuin ". */
+    const d = isDelen(vak.value);
+    if (!d.heel && d.lijstDeel.indexOf(' ') === -1) opties = isLijsten(d.lijstDeel).slice(0, 30).map(({ c, l }) => [lijstIcoon(kleurVan(c)), l.naam + ' · ' + c.naam, false, '@' + c.naam + ' ' + l.naam]);
+    atOpties(vak, opties);
+    return;
+  }
+  const d = atDelen(vak.value);
   /* Zolang er na de mapnaam nog geen spatie staat, kies je nog een map ("@Werk" kan ook "@Werk BV" worden). */
   /* Na de mapnaam iets wat geen begin van een lijstnaam is (een zoekterm): toch de lijsten waar het in staat (6 dec),
      behalve als een andere map zo begint ("@Werk B" kan nog "@Werk BV" worden). */
@@ -8211,6 +8246,10 @@ function atKeuze() {
         .concat(atTreffers(lijstVolgorde(m), (l) => l.naam, d.lijst || d.zoek).map((l) => [lijstIcoon(kleur), l.naam, false, '@' + d.mapNaam + ' ' + l.naam]));
     }
   }
+  atOpties(vak, opties);
+}
+/* De keuzes boven de balk bij @ en =: een tik (of Tab: de bovenste) vult aan. */
+function atOpties(vak, opties) {
   if (!opties.length) { if (tagLijst.getAttribute('aria-label') === 'Map en lijst') tagLijst.hidden = true; return; }
   tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Map en lijst');
   for (const [ic, naam, grijs, tekst] of opties) {
@@ -8388,6 +8427,7 @@ function tekenLijsten() {
   const ruw = $('doenTekst').value.replace(/^\s+/, ''), tk = zoekTekens($('doenTekst').value);
   if (tk.alle || tk.fav) { $('doenFilters').hidden = true; tekenAlleZoeken(doel, tk); return; }
   if (/^\s*@/.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, atDelen(ruw)); return; }
+  if (/^\s*=/.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, isDelen(ruw)); return; }
   if (alleZoek.aan) alleZoekKlaar();
   /* Gekozen map zonder kopie op dit apparaat: eerst ophalen (ontwerp §4.4). */
   if (gekozen && !kopieVan(gekozen)) {
@@ -8581,6 +8621,24 @@ $('doenTekst').addEventListener('blur', () => {
    herhalende) met dezelfde naam daar telt als bestaand; een gedane niet (die blijft in Gedaan staan). */
 function openOpNaam(nn) { const b = gekozen; return acties.concat(notities).find((x) => x.b === b && !isGedaan(x.rec) && normNaam(x.naam) === nn) || null; }
 function lijstOpNaam(nn) { const m = huidigModel(); return !!m && Array.from(m.lijsten.values()).some((l) => normNaam(l.naam) === nn); }
+/* Toevoegen met @ of = (7 dec): de zoekterm na map en lijst wordt een nieuw item in die map en lijst (Lijst? met "?" of
+   zonder lijst). Je blijft waar je bent: een korte melding, en het vak houdt "@Map Lijst " voor het volgende item. */
+function atToevoegen(inp, soort) {
+  const ruw = inp.value, is = /^\s*=/.test(ruw), d = is ? isDelen(ruw) : atDelen(ruw);
+  /* De naam zoals getypt (zoekVorm maakt kleine letters): de woorden na de mapnaam en de lijstnaam. */
+  const woorden = (t) => String(t).trim().split(/\s+/).filter(Boolean).length;
+  const lijstWoorden = !d.lijst ? 0 : zonderLijstTeken(d.lijst) ? 1 : woorden(d.lijst);
+  const naam = d.heel && d.zoek ? schoonTekst(ruw.replace(/^\s*[@=]/, '').trim().split(/\s+/).slice((is ? 0 : woorden(d.mapNaam)) + lijstWoorden).join(' ')) : '';
+  if (!naam) { inp.focus(); return; }
+  const b = d.b, m = b ? modelVan(b) : centraalModel;
+  if (b && !m) { sluitMelding(M.map, [{ vet: d.mapNaam }, ' is nog niet geladen.']); return; }
+  const l = d.lijst && !zonderLijstTeken(d.lijst) ? Array.from(m.lijsten.values()).find((x) => zoekVorm(x.naam) === d.lijst) : null;
+  const id = nieuweId();
+  handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, l ? { lijst: l.id } : {}, soort === 'notitie' ? { soort: 'notitie' } : { nieuw: '1' }, aangemaakt()) }], b));
+  inp.value = '@' + (b ? d.mapNaam : 'Map?') + ' ' + (l ? l.naam : '?') + ' ';
+  inp.dispatchEvent(new Event('input')); inp.focus();
+  sluitMelding(M.opnieuw, [{ vet: naam }, ' staat in ' + (b ? d.mapNaam : 'Map?') + ' · ' + (l ? l.naam : 'Lijst?') + '.']);
+}
 function actieToevoegen(soort) {
   soort = soort || 'actie';
   const inp = $('doenTekst');
@@ -8589,7 +8647,8 @@ function actieToevoegen(soort) {
   const tk = zoekTekens(inp.value), naam = schoonTekst(tk.rest);
   if (tk.alle || tk.fav) { inp.blur(); return; }
   if (!naam) { inp.focus(); return; }
-  if (naam[0] === '#' || naam[0] === '@') { inp.blur(); return; }
+  if (naam[0] === '@' || naam[0] === '=') { atToevoegen(inp, soort); return; }
+  if (naam[0] === '#') { inp.blur(); return; }
   const inLijst = lijstKeusGeldig() ? lijstKeus.id : '';
   clearTimeout(lijstKeusTimer); lijstKeusTimer = 0; lijstKeus = null;
   vakLeeg(inp);
@@ -8659,7 +8718,7 @@ function linksKnop(knopId, vakId, opnieuwTekenen, menuTik) {
 /* Het zoekmenu (7 dec): / alle mappen, * favoriete mappen, ^ vastgezet, ! belangrijk, - onbelangrijk, @ map en lijst,
    # tag. * / ^ ! - zijn tekens vooraan in het vak (zoekTekens): een keuze zet het teken erbij en je typt door; @ en #
    beginnen opnieuw. */
-const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['*', 'Favoriete mappen'], ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'], ['@', 'Map en lijst'], ['#', 'Tag']];
+const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['*', 'Favoriete mappen'], ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'], ['@', 'Map en lijst'], ['=', 'Lijst'], ['#', 'Tag']];
 const ZOEKMENU_IC = { '*': () => STER_GEEL(true, 22), '^': () => PIN(true), '!': () => PRIO('hoog', true, 22), '-': () => PRIO('laag', true, 22) };
 let zoekMenuOpen = null; // de knop waarvan het menu open is
 function zoekMenuDicht() {
@@ -8692,7 +8751,7 @@ function zoekMenu(knop, vak, keuzes) {
 /* Buiten het menu tikken of Escape: dicht. */
 document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.contains(e.target) && !zoekMenuOpen.contains(e.target)) zoekMenuDicht(); }, true);
 document.addEventListener('keydown', (e) => { if (zoekMenuOpen && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const k = zoekMenuOpen; zoekMenuDicht(); k.focus(); } }, true);
-linksKnop('doenLinks', 'doenTekst', tekenLijsten, () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', '*', '^', '!', '-', '@', '#']));
+linksKnop('doenLinks', 'doenTekst', tekenLijsten, () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', '*', '^', '!', '-', '@', '=', '#']));
 linksKnop('logLinks', 'logZoek', tekenLog);
 /* Mappen: * (favoriete mappen) en # (tags in de notities van de mappen); het map- en lijstscherm: ^ ! - en #. */
 linksKnop('mapLinks', 'mapTekst', mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), mapSchermStand.id ? ['^', '!', '-', '#'] : ['*', '#']));
@@ -8872,7 +8931,14 @@ function bovensteOpenen(waar, vak, b) {
   if (r.dataset.b !== undefined) actieOpenen(r.dataset.id, r.dataset.b);
   else { const a = zoekItem(r.dataset.id); if (a) actieOpenen(a.id, b); }
 }
-$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); } });
+$('doenTekst').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); return; }
+  /* Tab bij @ of = (7 dec): aanvullen met de bovenste keuze boven de balk (map, dan lijst). */
+  if (e.key === 'Tab' && !e.shiftKey && /^\s*[@=]/.test($('doenTekst').value) && !tagLijst.hidden && tagLijst.getAttribute('aria-label') === 'Map en lijst') {
+    const k = tagLijst.querySelector('.atoptie');
+    if (k) { e.preventDefault(); k.click(); }
+  }
+});
 /* Acties achter elkaar invoeren: het toetsenbord blijft open na +. */
 for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev, (e) => { if (document.activeElement === $('doenTekst')) e.preventDefault(); });
 
