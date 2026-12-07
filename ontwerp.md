@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-130, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-131, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -240,9 +240,16 @@ zet Donker op Aan of Uit (ook als laatste keuze in het sorteermenu), en (instell
   het totaal, rechts de filters op wanneer gedaan (Alles, week, maand, 3 maanden) en Herhaal (aan/uit). Leeg:
   "Niets gedaan". Zoeken (balk onderaan) op naam en notitie. Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief.
 - Per regel naam, periode van toen met herhaling, notitie; wat nog terug kan rechts een grijs Terugzetten-icoon (7 dec,
-  keuze B; een tik zet meteen terug, voor de schermlezer het venster). Een tik op de rest opent het venster (naam, datum en tijd te wijzigen;
+  keuze B; een tik zet meteen terug, voor de schermlezer het venster). Gearchiveerde regels: de naam grijs (7 dec, keuze A).
+  Een tik op de rest opent het bewerkvenster (naam, notitie, datum en tijd te wijzigen;
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
+- Iconen (7 dec): **Terugzetten** = lijst-plus (terug op zijn lijst), **Opnieuw** = de inbox in lijnen (een nieuw item in
+  Nieuw); bij vegen, in het menu, het leesvenster en het bewerkvenster.
+- **Leesvenster** (7 dec, voor gedane items en archiefregels hetzelfde; standaard naar links vegen): links het doosje,
+  rechts Terugzetten of Opnieuw, het potloodje (het bewerkvenster) en kruisje; de naam voluit, notitie en link, lijst · map
+  (zonder lijst alleen het gestippelde lijsticoon), "gedaan za 5 september · 10:00" en de herhaling.
+- Het tijdstip van gedaan wijzigen terwijl het item elders al is teruggezet: vervalt (het blijft open).
 - **Opnieuw** (6 dec): een actie komt in Nieuw om opnieuw in te regelen, met de naam, notitie, link en lijst van toen
   en zonder datum, en je springt erheen (Lijsten, blok Nieuw, de regel licht op). De regel blijft: Gedaan is het
   logboek van wat je deed. Een exemplaar dat nog gedaan is gaat terug naar Nieuw in plaats van een nieuw; een open
@@ -272,7 +279,7 @@ zet Donker op Aan of Uit (ook als laatste keuze in het sorteermenu), en (instell
 - Vegen (per apparaat; tussen Weergave en Bewaren), twee groepen:
   acties en notities (naar rechts, naar links, vasthouden, dubbelklik: Afvinken · Leesvenster · Welke lijst? · Niets),
   in Gedaan (het tabblad en gedane items elders; Terug · Leesvenster · Verwijderen · Niets, standaard rechts Terug,
-  links Verwijderen, vasthouden en dubbelklik Niets; Terug = Terugzetten, gearchiveerd Opnieuw). Van vóór 7 dec: Naar
+  links Leesvenster (7 dec), vasthouden en dubbelklik Niets; Terug = Terugzetten, gearchiveerd Opnieuw). Van vóór 7 dec: Naar
   Archief wordt Terug, wat nog de oude standaard was de nieuwe. Mappen en lijsten (7 dec): Leesvenster · Bewerken · Favoriet · Niets
   (standaard links Leesvenster). Filterknoppen (7 dec): Dubbeltik en Vasthouden, elk Op datum / A–Z · Per lijst / Eén lijst ·
   Licht / donker · Niets (standaard Op datum / A–Z en Per lijst / Eén lijst). Niets: die kant schuift niet. Afvinken zet een net afgevinkte regel terug. Welke lijst?

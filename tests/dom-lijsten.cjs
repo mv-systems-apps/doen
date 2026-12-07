@@ -1642,7 +1642,7 @@ module.exports = async () => {
   }
   /* 5zDA. Zoeken met @ en = (7 dec): Tab vult aan met de bovenste keuze (map, dan lijst); Enter zonder treffer voegt toe in
      die map en lijst (je blijft waar je bent, het vak houdt "@Map Lijst "); = zoekt lijsten in alle mappen. */
-  if (deel('5zDA zoeken met @ en =: Tab, Enter en = (7 dec)')) {
+  if (deel('5zDA zoeken met @ en =: Tab, Enter, = in deze map en /= in alle mappen (7 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
     const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
@@ -1661,11 +1661,17 @@ module.exports = async () => {
     await typ('@Werk Kantoor Printer bijvullen'); await toets('Enter'); await rust(300);
     const nieuw = [...w.__doen.modelVan(werk).items.values()].find((r) => r.naam === 'Printer bijvullen');
     controle('Enter zonder treffer: toegevoegd in Werk, lijst Kantoor; je blijft in Huis; het vak houdt "@Werk Kantoor "; een melding', !!nieuw && nieuw.lijst === 'lk001' && w.__doen.gekozen === huis && vak.value === '@Werk Kantoor ' && /Printer bijvullen staat in Werk · Kantoor/.test(d.getElementById('meldingen').textContent), [nieuw && nieuw.lijst, vak.value]);
+    const opties = () => (tl.hidden ? '' : [...tl.querySelectorAll('.atoptie .nm')].map((x) => x.textContent).join());
+    await typ('=Ka');
+    controle('=Ka: alleen de lijsten van de map waar je in zit (Kantoor staat in Werk: niets)', opties() === '', opties());
     await typ('=Tu');
-    const opt = tl.hidden ? '' : [...tl.querySelectorAll('.atoptie .nm')].map((x) => x.textContent).join();
-    controle('=Tu: boven de balk de lijsten van alle mappen met de map erachter', opt === 'Tuin · Huis', opt);
+    controle('=Tu: de lijst Tuin van deze map, zonder mapnaam', opties() === 'Tuin', opties());
     await toets('Tab');
-    controle('= + Tab: wordt @Huis Tuin ', vak.value === '@Huis Tuin ', vak.value);
+    controle('= + Tab: wordt =Tuin ', vak.value === '=Tuin ', vak.value);
+    await typ('/=Ka');
+    controle('/=Ka: de lijsten van alle mappen, met de map erachter', opties() === 'Kantoor · Werk', opties());
+    await toets('Tab');
+    controle('/= + Tab: wordt @Werk Kantoor ', vak.value === '@Werk Kantoor ', vak.value);
     await typ('=Tuin heg');
     controle('=Tuin heg: zoekt in de lijst Tuin', !!d.querySelector('#doenLijst .actierij[data-id="it001"]'));
     await toets('Enter'); await stil(60);

@@ -389,7 +389,7 @@ module.exports = async () => {
     [...d.querySelectorAll('#archiefScherm .logrij')].find((x) => /Heg knippen/.test(x.textContent)).click(); await stil(50);
     let k = d.getElementById('keuze');
     const info = k && k.querySelector('.archiefinfo');
-    controle('Gedaan-venster: titel het doosje; notitie, link, lijst en map, wanneer en herhaling (alleen lezen)', !!info && !!k.querySelector('.kop h3 .paneelic svg') && /Gedaan/.test(k.querySelector('.kop h3 .vh').textContent) && /Schaar uit de schuur/.test(info.textContent) && !!info.querySelector('.nlink .link') && /Tuin · Huis/.test(info.textContent) && /deze week|week/.test(info.textContent) && /Elke week/.test(info.textContent) && !info.querySelector('input, textarea'), info ? info.textContent : 'geen info');
+    controle('Gedaan-venster: titel het doosje; de notitie in zijn eigen veld (7 dec); link, lijst en map, wanneer en herhaling (alleen lezen)', !!info && !!k.querySelector('.kop h3 .paneelic svg') && /Gedaan/.test(k.querySelector('.kop h3 .vh').textContent) && /Schaar uit de schuur/.test(k.querySelector('#lzNotitie').value) && !!info.querySelector('.nlink .link') && /Tuin · Huis/.test(info.textContent) && /deze week|week/.test(info.textContent) && /Elke week/.test(info.textContent) && !info.querySelector('input, textarea'), info ? info.textContent : 'geen info');
     controle('Archief-venster: het naamveld heet Actie', k.querySelector('label[for=lzNaam]').textContent === 'Actie');
     k.querySelector('.opnknop').click(); await stil(80);
     const terug = JSON.parse(JSON.stringify(w.__doen.acties.filter((a) => a.naam === 'Heg knippen' && a.open).map((a) => a.link)));
@@ -397,7 +397,7 @@ module.exports = async () => {
     w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(w.document);
     [...d.querySelectorAll('#archiefScherm .logrij')].find((x) => /Maten hek/.test(x.textContent)).click(); await stil(50);
     k = d.getElementById('keuze');
-    controle('Archief-venster van een notitie: het naamveld heet Notitie, geen wanneer', k.querySelector('label[for=lzNaam]').textContent === 'Notitie' && /Breedte/.test(k.querySelector('.archiefinfo').textContent) && !/geen datum|week/.test(k.querySelector('.archiefinfo').textContent), k.querySelector('label[for=lzNaam]').textContent + ' | ' + k.querySelector('.archiefinfo').textContent);
+    controle('Archief-venster van een notitie: het naamveld heet Notitie, geen wanneer', k.querySelector('label[for=lzNaam]').textContent === 'Notitie' && /Breedte/.test(k.querySelector('#lzNotitie').value) && !/geen datum|week/.test(k.querySelector('.archiefinfo').textContent), k.querySelector('label[for=lzNaam]').textContent + ' | ' + k.querySelector('.archiefinfo').textContent);
     w.close();
   }
   /* 5zCM. Tijd altijd 24 uur (6 dec, keuze B): de tijd zelf als uu:mm, met het tijdveld van de browser onzichtbaar erover
@@ -452,7 +452,7 @@ module.exports = async () => {
     w.__doen.toonScherm('mappen'); w.__doen.mapOpenen(huis); await stil(60);
     { const mv = d.getElementById('mapTekst'); mv.value = 'Band'; mv.dispatchEvent(new w.Event('input')); await stil(60);
       const mr = d.querySelector('#mapScherm .actierij[data-id="ig001"]'), ma = mr ? w.veegActies(mr) : {};
-      controle('mapscherm: een gedaan item veegt als In Gedaan (rechts Terugzetten met het icoon van Opnieuw, links Verwijderen)', !!ma.r && ma.r.w === 'terug' && ma.r.icoon === 'opn' && ma.r.naam === 'Terugzetten' && ma.l.w === 'weg', mr ? JSON.stringify([ma.r && ma.r.icoon, ma.l && ma.l.w]) : 'geen regel');
+      controle('mapscherm: een gedaan item veegt als In Gedaan (rechts Terugzetten met lijst-plus, links het leesvenster)', !!ma.r && ma.r.w === 'terug' && ma.r.icoon === 'opn' && ma.r.naam === 'Terugzetten' && ma.l.w === 'lezen', mr ? JSON.stringify([ma.r && ma.r.icoon, ma.l && ma.l.w]) : 'geen regel');
       mv.value = ''; mv.dispatchEvent(new w.Event('input')); w.__doen.mapSluiten(); await stil(30); }
     d.getElementById('tab-doen').click(); await stil(40);
     const vak = d.getElementById('doenTekst'); vak.value = 'gamma'; vak.dispatchEvent(new w.Event('input')); await stil(60);
@@ -471,18 +471,38 @@ module.exports = async () => {
     controle('Gedaan: gedane items en het archief samen, nieuwste eerst; totaal 4; titel Gedaan', rijen().slice(-1)[0] === 'Paspoort verlengen' && rijen().length === 4 && d.querySelector('#archiefScherm .logtal').textContent === '4' && d.querySelector('#archiefScherm h2.logtitel').textContent === 'Gedaan', rijen());
     const rij = (n) => [...d.querySelectorAll('#archiefScherm .logrij')].find((r) => r.querySelector('.nm').textContent === n);
     controle('nog terug te zetten: rechts het grijze Terugzetten-icoon (voor de schermlezer verborgen); gearchiveerd niet', !!rij('Kraan maken').querySelector('.terugic[aria-hidden="true"] svg') && !rij('Paspoort verlengen').querySelector('.terugic'));
+    { const kl = (n) => w.getComputedStyle(rij(n).querySelector('.nm')).color, gr = (() => { const t = d.createElement('span'); t.style.color = 'var(--grijs)'; d.getElementById('archiefScherm').appendChild(t); const c = w.getComputedStyle(t).color; t.remove(); return c; })();
+      controle('gearchiveerd: de naam grijs; nog terug te zetten: gewone tekstkleur (7 dec)', kl('Paspoort verlengen') === gr && kl('Kraan maken') !== gr, [kl('Paspoort verlengen'), kl('Kraan maken'), gr]); }
     rij('Kraan maken').querySelector('.terugic').click(); await rust(300);
     controle('tik op het icoon: meteen terug (open), geen venster, geen melding; je springt naar het item op Lijsten (7 dec)', !w.__doen.huidigModel().items.get('ig004').klaar && !d.getElementById('keuze') && !d.getElementById('scherm-doen').hidden && !!d.querySelector('#doenLijst .actierij[data-id="ig004"]') && !d.getElementById('m-opnieuw'));
     w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(d);
     const act = (n) => w.eval('(() => { const a = veegActies(document.querySelector(\'#archiefScherm .logrij[data-id="' + rij(n).dataset.id + '"]\')); return JSON.stringify({ r: a.r && a.r.w, rn: a.r && a.r.naam, l: a.l && a.l.w, h: !!a.h, d: !!a.d }); })()');
-    controle('vegen: rechts Terug (Terugzetten), links Verwijderen; vasthouden en dubbelklik niets', act('Band oppompen') === JSON.stringify({ r: 'terug', rn: 'Terugzetten', l: 'weg', h: false, d: false }), act('Band oppompen'));
+    controle('vegen: rechts Terug (Terugzetten), links het leesvenster (7 dec); vasthouden en dubbelklik niets', act('Band oppompen') === JSON.stringify({ r: 'terug', rn: 'Terugzetten', l: 'lezen', h: false, d: false }), act('Band oppompen'));
     controle('vegen op een gearchiveerde regel: Terug heet Opnieuw', JSON.parse(act('Paspoort verlengen')).rn === 'Opnieuw', act('Paspoort verlengen'));
+    { const ic = (n) => w.eval('veegActies(document.querySelector(\'#archiefScherm .logrij[data-id="' + rij(n).dataset.id + '"]\')).r.icoon');
+      controle('vegen: Terugzetten met lijst-plus, Opnieuw met de inbox (7 dec)', ic('Band oppompen') === 'opn' && ic('Paspoort verlengen') === 'inb' && w.eval('VEEG_ICOON.inb').includes('M3 13l3-8h12l3 8v6H3z'), [ic('Band oppompen'), ic('Paspoort verlengen')]); }
+    const INB = 'M3 13l3-8h12l3 8v6H3z', LPLUS = 'M18 14v6';
+    w.eval('veegActies(document.querySelector(\'#archiefScherm .logrij[data-id="' + rij('Paspoort verlengen').dataset.id + '"]\')).l.doe()'); await stil(50);
+    { const k = d.getElementById('keuze'), t = k && k.querySelector('.lsterug'), plek = k && k.querySelector('.leesplekregel');
+      controle('naar links vegen: het leesvenster (geen bewerkvelden), naam voluit; Opnieuw met de inbox; zonder lijst alleen het gestippelde icoon (7 dec)', !!k && !k.querySelector('#lzNaam') && k.querySelector('.leesnaam').textContent === 'Paspoort verlengen' && t.getAttribute('aria-label') === 'Opnieuw' && t.innerHTML.includes(INB) && !!plek && !plek.textContent.includes('Lijst?') && plek.querySelector('.vh').textContent === 'Zonder lijst, ' && /gedaan .* · \d\d:\d\d$/.test([...k.querySelectorAll('.nregel.grijs')].map((x) => x.textContent).join('|')), k && k.innerHTML.slice(0, 200));
+      k.querySelector('.lsbewerk').click(); await stil(50);
+      controle('leesvenster: het potloodje opent het bewerkvenster', !!d.getElementById('lzNaam') && d.getElementById('lzNaam').value === 'Paspoort verlengen');
+      w.__doen.sluitKeuze(); await stil(20); }
+    w.eval('veegActies(document.querySelector(\'#archiefScherm .logrij[data-id="' + rij('Band oppompen').dataset.id + '"]\')).l.doe()'); await stil(50);
+    { const t = d.querySelector('#keuze .lsterug');
+      controle('leesvenster van een gedaan item: hetzelfde venster, Terugzetten met lijst-plus', !!t && t.getAttribute('aria-label') === 'Terugzetten' && t.innerHTML.includes(LPLUS) && !!d.querySelector('#keuze .leesplek svg'));
+      w.__doen.sluitKeuze(); await stil(20); }
     rij('Paspoort verlengen').click(); await stil(50);
+    controle('bewerkvenster van een gearchiveerde regel: de knop Opnieuw met de inbox', d.querySelector('#keuze .opnknop').innerHTML.includes(INB));
     controle('venster van een gearchiveerde regel: Opnieuw; titel Gedaan met het gevulde doosje', d.querySelector('#keuze .opnknop').getAttribute('aria-label') === 'Opnieuw' && d.querySelector('#keuze .kop h3 .vh').textContent === 'Gedaan' && !!d.querySelector('#keuze .kop h3 .paneelic svg rect[fill="#334E68"]'));
     w.__doen.sluitKeuze(); await stil(20);
     rij('Tegels kopen').click(); await stil(50);
-    const nv = d.getElementById('lzNaam'); nv.value = 'Tegels kopen bij de bouwmarkt'; d.getElementById('lzOpslaan').click(); await rust(300);
-    controle('venster van een gedaan item: opslaan zet de naam van het item', w.__doen.huidigModel().items.get('ig003').naam === 'Tegels kopen bij de bouwmarkt');
+    const nv = d.getElementById('lzNaam'); nv.value = 'Tegels kopen bij de bouwmarkt'; d.getElementById('lzNotitie').value = 'Grijze, 30x30'; d.getElementById('lzOpslaan').click(); await rust(300);
+    controle('venster van een gedaan item: opslaan zet de naam en de notitie van het item (7 dec)', w.__doen.huidigModel().items.get('ig003').naam === 'Tegels kopen bij de bouwmarkt' && w.__doen.huidigModel().items.get('ig003').notitie === 'Grijze, 30x30' && !!w.__doen.huidigModel().items.get('ig003').klaar);
+    rij('Paspoort verlengen').click(); await stil(50);
+    d.getElementById('lzNotitie').value = 'Bij de gemeente'; d.getElementById('lzOpslaan').click(); await rust(300);
+    { const ar = [...w.__doen.huidigModel().archief.values()].find((x) => x.naam === 'Paspoort verlengen');
+      controle('venster van een gearchiveerde regel: de notitie is te bewerken (7 dec)', !!ar && ar.notitie === 'Bij de gemeente', ar && ar.notitie); }
     rij('Band oppompen').click(); await stil(50);
     const opn = d.querySelector('#keuze .opnknop');
     controle('venster van een gedaan item: Terugzetten', !!opn && opn.getAttribute('aria-label') === 'Terugzetten');
@@ -494,7 +514,7 @@ module.exports = async () => {
     const oud = w.eval("JSON.stringify(vegenLezen({ open: { r: 'vink', l: 'lezen', h: 'lijst', d: 'niets' }, gedaan: { r: 'archief', l: 'lezen', h: 'lijst', d: 'niets' }, archief: { r: 'opnieuw', l: 'weg', d: 'niets' } }).gedaan)");
     const eigen = w.eval("JSON.stringify(vegenLezen({ gedaan: { r: 'lezen', l: 'archief', h: 'terug', d: 'niets' }, archief: {} }).gedaan)");
     const nieuw = w.eval("JSON.stringify(vegenLezen({ gedaan: { r: 'weg', l: 'lezen', h: 'lijst', d: 'niets' } }).gedaan)");
-    controle('oude veeginstelling: de oude standaard wordt de nieuwe; Naar Archief wordt Terug; zonder archief-groep gewoon gelezen', oud === JSON.stringify({ r: 'terug', l: 'weg', h: 'niets', d: 'niets' }) && eigen === JSON.stringify({ r: 'lezen', l: 'terug', h: 'terug', d: 'niets' }) && nieuw === JSON.stringify({ r: 'weg', l: 'lezen', h: 'niets', d: 'niets' }), [oud, eigen, nieuw]);
+    controle('oude veeginstelling: de oude standaard wordt de nieuwe; Naar Archief wordt Terug; zonder archief-groep gewoon gelezen', oud === JSON.stringify({ r: 'terug', l: 'lezen', h: 'niets', d: 'niets' }) && eigen === JSON.stringify({ r: 'lezen', l: 'terug', h: 'terug', d: 'niets' }) && nieuw === JSON.stringify({ r: 'weg', l: 'lezen', h: 'niets', d: 'niets' }), [oud, eigen, nieuw]);
     w.close();
   }
 };

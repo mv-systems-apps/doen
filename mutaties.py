@@ -213,6 +213,7 @@ MUTATIES = [
   ("zoektekens: / en * ook verderop", "    if (c === '/' || c === '*') { if (!eerste) break;", "    if (c === '/' || c === '*') {"),
   ('tekensTekst: ^ vóór / en *', "return (u.fav ? '*' : u.alle ? '/' : '') + (u.vast ? '^' : '') +", "return (u.vast ? '^' : '') + (u.fav ? '*' : u.alle ? '/' : '') +"),
   ('tekensTekst: - vergeten', "u.prio === 'hoog' ? '!' : u.prio === 'laag' ? '-' : '');\n}", "u.prio === 'hoog' ? '!' : '');\n}"),
+  ('klaar: tijdstip wijzigen maakt een heropend item weer gedaan', "if (h.veld === 'klaar' && oud !== '' && nieuw !== '' && cur === '') return", "if (false) return"),
   ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

@@ -995,6 +995,15 @@ controle('afvinken (29 nov): eenmalig → vast en prioriteit eraf; herhalend hou
     const vel = (id) => k.bouwAfvinken(a(id), m.items.get(id), '2026-02-01T10:00', '2026-02-01', '').filter((h) => h.veld === 'vast' || h.veld === 'prio').map((h) => h.veld + '=' + h.nieuw).join();
     return gelijk([vel('a1111'), vel('a2222'), vel('a3333')].join('|'), '|vast=,prio=|prio=');
   }));
+controle('tijdstip van gedaan wijzigen (Gedaan, 7 dec) terwijl het elders al is teruggezet: vervalt, het blijft open; afvinken en twee keer afvinken werken zoals altijd', () => {
+  const k = kern(), m = lees({ items: { a1111: { naam: 'Bellen', klaar: '2026-11-20T10:00' }, a2222: { naam: 'Mail' }, a3333: { naam: 'Post', klaar: '2026-11-20T10:00' } } });
+  k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a1111', veld: 'klaar', oud: '2026-11-20T10:00', nieuw: '' }));
+  const w = k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a1111', veld: 'klaar', oud: '2026-11-20T10:00', nieuw: '2026-11-19T09:00' }));
+  const af = k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a2222', veld: 'klaar', oud: '', nieuw: '2026-11-21T10:00' })).status;
+  const twee = k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a3333', veld: 'klaar', oud: '', nieuw: '2026-11-21T10:00' })).status;
+  const ok = k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a3333', veld: 'klaar', oud: '2026-11-21T10:00', nieuw: '2026-11-19T09:00' })).status;
+  return gelijk([w.status, w.reden, m.items.get('a1111').klaar || '', af, twee, ok, m.items.get('a3333').klaar].join('|'), 'vervallen|heropend||ok|ok|ok|2026-11-19T09:00');
+});
 controle('terugdraaien: klaar leeg maakt de actie weer open', () => {
   const k = kern(), m = lees({ items: { a1111: { naam: 'Bellen', klaar: '2026-11-20T10:00' } } });
   const r = k.pasToe(m, H({ actie: 'zet', soort: 'item', id: 'a1111', veld: 'klaar', oud: '2026-11-20T10:00', nieuw: '' })).status;
@@ -1301,6 +1310,13 @@ controle('Archief wijzigen (logZet): naam en tijd; ongeldig vervalt; gelijk = al
     k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his01', tijd: '2026-11-20' }).status, k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his01', naam: 'Gazon maaien' }).status,
     k.pasToe(m, { actie: 'logZet', soort: 'item', id: 'his01', naam: 'x' }).status, k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'weg01', naam: 'x' }).status];
   return gelijk(r.join() + '|' + JSON.stringify(JSON.parse(k.schrijfBestand(m)).archief.his01), 'ok,ok,vervallen,al,vervallen,vervallen|{"naam":"Gazon maaien","tijd":"2026-11-20T16:00"}');
+});
+controle('Archief wijzigen (logZet, 7 dec): ook de notitie; leeg haalt hem weg; een lege naam vervalt', () => {
+  const k = kern(), m = k.leegModel();
+  k.pasToe(m, { actie: 'archief', soort: 'archief', id: 'his02', naam: 'Heg', tijd: '2026-11-20T15:00' });
+  const a = k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his02', notitie: 'Met de  grote schaar' }).status, na = JSON.parse(k.schrijfBestand(m)).archief.his02.notitie;
+  const b = k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his02', notitie: '' }).status, c = k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his02', naam: '  ' }).status;
+  return gelijk([a, na, b, c, JSON.stringify(JSON.parse(k.schrijfBestand(m)).archief.his02)].join('|'), 'ok|Met de grote schaar|ok|vervallen|{"naam":"Heg","tijd":"2026-11-20T15:00"}');
 });
 controle('Archief tegelijk gewijzigd: de echt laatste wijziging (wereldtijd) wint, ook als die eerder synchroniseert', () => {
   const k = kern(), m = k.leegModel();
