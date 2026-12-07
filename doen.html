@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-lSwyV8g1tMSRk/nJ8uAutVAdIOvSSF0j0aAh1+Kead4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-wUCHceZ8uXiGurosoDGBfzqzHNdTAOixOKK0u1Hiu/g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -895,7 +895,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-137</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-138</div>
   </section>
 </main>
 
@@ -6292,7 +6292,8 @@ function veegActies(r) {
     if (!soort || !id) return {};
     const doe = { terug: () => gedaanTerug(soort, id, bron), weg: () => gedaanWeg(soort, id, bron), lezen: () => gedaanLezen(soort, id, bron) };
     const ic = { terug: bron === 'item' ? 'opn' : 'inb', weg: 'weg', lezen: 'not' }, naam = (w) => (w === 'terug' ? (bron === 'item' ? 'Terugzetten' : 'Opnieuw') : '');
-    return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)), lezen: doe.lezen, merk: null };
+    return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)), lezen: doe.lezen, merk: null,
+      weg: veegGebaar('weg', doe, ic, '') }; // in het menu (rechtsklik) altijd Verwijderen (7 dec)
   }
   /* Een regel in het map- of lijstscherm: vegen zoals op Lijsten. Gevonden in alle mappen: alleen tikken. */
   const inMap = r.classList.contains('zoekrij');
@@ -6504,6 +6505,8 @@ function rijMenuKeuzes(act) {
     if (!g || uit.some((k) => k[3] === g.w)) continue;
     uit.push([MENU_IC[g.icoon === 'inb' ? 'inb' : g.w](), g.naam, g.doe, g.w]);
   }
+  /* Gedaan: Verwijderen altijd, als laatste (7 dec; links vegen is standaard het leesvenster). */
+  if (act.weg && !uit.some((k) => k[3] === 'weg')) uit.push([MENU_IC.weg(), act.weg.naam, act.weg.doe, 'weg']);
   if (act.merk) {
     const { id, b } = act.merk, it = itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
     if (it) {

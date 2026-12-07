@@ -1401,7 +1401,7 @@ module.exports = async () => {
       await menu(rij('Kaas')); await klik('Neutraal'); }
     w.eval("logOpenen('archief')"); await stil(40);
     const m4 = await menu(rij('Brood')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
-    controle('in Gedaan: Terugzetten en Leesvenster (de gebaren), geen pin, ! of pijl (7 dec)', m4 === 'Terugzetten,Leesvenster', m4);
+    controle('in Gedaan: Terugzetten en Leesvenster (de gebaren) en altijd Verwijderen (7 dec), geen pin, ! of pijl', m4 === 'Terugzetten,Leesvenster,Verwijderen', m4);
     d.getElementById('tab-doen').click(); await stil(30);
     rij('Kaas').querySelector('.rondje').click(); await stil(30);
     const m5 = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
@@ -1416,8 +1416,8 @@ module.exports = async () => {
     controle('naar rechts en naar links allebei Leesvenster: één keer', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && !/Afvinken/.test(m6), m6);
     w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: '2026-12-05T08:00' }]); await stil(30);
     w.eval("logOpenen('archief')"); await stil(40); await archiefOpen(d);
-    w.eval("vegen.gedaan.l = 'weg'"); const m7 = await menu(rij('Fiets')), weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen'); w.eval("vegen.gedaan.l = 'lezen'");
-    controle('gearchiveerd in Gedaan (links op Verwijderen gezet): Opnieuw en Verwijderen (rood)', m7 === 'Opnieuw,Verwijderen' && !!weg && weg.classList.contains('rood'), m7);
+    const m7 = await menu(rij('Fiets')), weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen');
+    controle('gearchiveerd in Gedaan: Opnieuw, Leesvenster en altijd Verwijderen (rood, 7 dec)', m7 === 'Opnieuw,Leesvenster,Verwijderen' && !!weg && weg.classList.contains('rood'), m7);
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     w.close();
   }

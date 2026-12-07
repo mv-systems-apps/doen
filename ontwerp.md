@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-137, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-138, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -245,6 +245,7 @@ het doosje van Gedaan.
   Een tik op de rest opent het bewerkvenster (naam, notitie, datum en tijd te wijzigen;
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
+- Rechtsklikmenu op een regel (7 dec): de gebaren van In Gedaan en altijd Verwijderen (rood, als laatste).
 - Iconen (7 dec): **Terugzetten** = lijst-plus (terug op zijn lijst), **Opnieuw** = de inbox in lijnen (een nieuw item in
   Nieuw); bij vegen, in het menu, het leesvenster en het bewerkvenster.
 - **Leesvenster** (7 dec, voor gedane items en archiefregels hetzelfde; standaard naar links vegen): links het doosje,

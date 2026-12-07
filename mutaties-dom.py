@@ -765,6 +765,7 @@ M = [
     ("sorteerknop opent weer het menu", "$('sorteren').addEventListener('click', () => sorteringWisselen());", "$('sorteren').addEventListener('click', () => sorteerMenu(false));"),
     ("titelbalkmenu: sorteren ook waar het niet kan", "const rijen = (sorteerbaar() ? [[", "const rijen = (true ? [["),
     ("titelbalkmenu: focus niet terug", "kopMenu.terug = toetsen ? document.activeElement : null;", "kopMenu.terug = null;"),
+    ("Gedaan-menu: Verwijderen niet altijd", "  if (act.weg && !uit.some((k) => k[3] === 'weg')) uit.push(", "  if (false) uit.push("),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
