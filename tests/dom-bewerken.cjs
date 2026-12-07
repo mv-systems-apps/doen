@@ -538,4 +538,32 @@ module.exports = async () => {
     controle('in een vraag doet Ctrl+Enter niets', !vraag && !w.__ja && !!d.getElementById('keuze'));
     w.close();
   }
+  if (deel('5zDB Naam en Link: een tekstvak op één regel, zonder balk met suggesties (7 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l5555', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'c0001', velden: { naam: 'Gras' } }], huis)); await rust(1500);
+    const invoer = (el, t) => { el.value = t; el.dispatchEvent(new w.Event('input')); };
+    const LANG = 'https://www.example.org/een/heel/lang/pad/dat/niet/op/een/regel/past/en/dus/horizontaal/scrollt?zoek=gras';
+    const link = (el) => el.tagName === 'TEXTAREA' && el.getAttribute('wrap') === 'off' && el.getAttribute('rows') === '1';
+    const eenRegel = (el) => { invoer(el, 'a\nb'); return el.value === 'a b'; };
+    w.__doen.actieOpenen('c0001'); await stil(40);
+    { const l = d.getElementById('actieLink'); l.style.height = ''; invoer(l, LANG); await stil(20); const cs = w.getComputedStyle(l);
+      controle('bewerkscherm: Link is een tekstvak op één regel; een lange link groeit niet maar scrollt opzij', link(l) && l.style.height === '' && cs.whiteSpace === 'pre' && cs.overflowX === 'auto' && cs.height === '48px', [l.tagName, l.style.height, cs.whiteSpace, cs.overflowX, cs.height]);
+      controle('bewerkscherm: een geplakte regelovergang in de link wordt een spatie', eenRegel(l)); }
+    d.getElementById('actieDicht').click(); await stil(30); if (d.getElementById('keuze')) { const wg = [...d.querySelectorAll('#keuze button')].find((b) => /Weggooien/.test(b.textContent)); if (wg) wg.click(); await stil(30); }
+    w.eval("lijstBewerken('l5555', '" + huis + "')"); await stil(30);
+    { const n = d.getElementById('lijstNaam'), l = d.getElementById('lijstLink'); n.style.height = '';
+      invoer(n, 'Een heel lange naam voor de tuin die zeker niet op één regel past'); await stil(20);
+      controle('lijst bewerken: de naam is een tekstvak dat meegroeit; de link op één regel', n.tagName === 'TEXTAREA' && n.style.height !== '' && link(l), [n.tagName, n.style.height]);
+      controle('lijst bewerken: geen regelovergangen in naam en link', eenRegel(n) && eenRegel(l)); }
+    w.__doen.sluitKeuze(); await stil(20);
+    w.__doen.mapBewerken(huis); await stil(30);
+    { const n = d.querySelector('#keuze #mapNaam'), l = d.querySelector('#keuze #mapLink'); n.style.height = '';
+      invoer(n, 'Een heel lange naam voor het huis die zeker niet op één regel past'); await stil(20);
+      controle('map bewerken: de naam is een tekstvak dat meegroeit; de link op één regel', n.tagName === 'TEXTAREA' && n.style.height !== '' && link(l), [n.tagName, n.style.height]);
+      controle('map bewerken: geen regelovergangen in naam en link', eenRegel(n) && eenRegel(l)); }
+    w.close();
+  }
 };

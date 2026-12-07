@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-131, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-132, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -195,8 +195,8 @@ zet Donker op Aan of Uit (ook als laatste keuze in het sorteermenu), en (instell
 - De regel **Gedaan** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit
   en geen doosje in de titelbalk (6 dec).
 - Zonder lijst en zonder map (7 dec): alleen het icoon met stippellijn, zoals de punaise bij Vastgezet (kop van het blok
-  zonder lijst, lijstkeus in de invoerbalk, titelbalk zonder map, Map-veld in het bewerkscherm, kop bij zoeken in alle
-  mappen); "Zonder lijst"/"Zonder map" voor de schermlezer. Tekst ("Map?", "Lijst?") alleen nog in keuzelijsten,
+  zonder lijst op Lijsten en in het mapscherm, lijstkeus in de invoerbalk, titelbalk zonder map, Map-veld in het
+  bewerkscherm, kop bij zoeken in alle mappen, de vensters van Gedaan); "Zonder lijst"/"Zonder map" voor de schermlezer. Tekst ("Map?", "Lijst?") alleen nog in keuzelijsten,
   meldingen en de export.
 - Klapknop op de eerste kop: alles open ↔ alles dicht. Lang indrukken op een kop doet hetzelfde.
 - Per regel: rondje (actie) of blaadje (notitie), naam op één regel, daaronder periode en lijst, de eerste
@@ -263,6 +263,9 @@ zet Donker op Aan of Uit (ook als laatste keuze in het sorteermenu), en (instell
   leesvenster. Rechts staan in het bewerkscherm en het leesvenster dezelfde knoppen in dezelfde volgorde (6 dec).
 - Velden: Naam (zonder label), Notitie, datumveld (kalendericoon = naar nu, pijlen ‹ ›), Dag/Wk/Mnd/Kw/Jr met
   Herh. (bij een actie), Link (icoon opent hem), Lijst, Map (een andere map = verplaatsen). Onderin prullenbak en Opslaan.
+- Naam en Link (7 dec; ook bij map en lijst bewerken) zijn tekstvakken, geen invoervelden: geen balk met suggesties
+  boven het toetsenbord. De naam groeit mee over meer regels; de link blijft één regel en scrollt opzij. Een geplakte
+  regelovergang wordt een spatie; Enter sluit het toetsenbord.
 - Een item gaat pas uit Nieuw als je iets verandert en opslaat.
 - **Klad**: gaat de app naar de achtergrond met een niet-opgeslagen wijziging, dan bewaart hij die (`klad`); bij de
   volgende start gaat het bewerkscherm er weer mee open, als nog niet opgeslagen. Alleen de velden die je veranderde,

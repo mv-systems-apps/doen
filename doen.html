@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-yBxQ6UTdDfHoSG3EHXbRwM87Fne8tE5S6AZkYHKKx0c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-nPstcowtjor2FcTfzbqkwx/s0b9ZnAiOQyAm8qI8CtY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -259,6 +259,9 @@
   #herhaalSoort button.segic[aria-checked="true"]{background:var(--herhaal-aan);color:var(--wit)}
   /* Ruimte: 12 px tussen de velden, 6 px binnen een groep (een textarea als blok: geen regelruimte eronder). */
   .metic > textarea{display:block}
+  /* Link (7 dec): een tekstvak op één regel (geen balk met suggesties zoals bij een invoerveld); een lange link scrollt opzij. */
+  #actieScherm textarea.eenregel,.veld textarea.eenregel{white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:48px}
+  textarea.eenregel::-webkit-scrollbar{display:none}
   .blader{display:flex;align-items:center;height:52px;background:var(--oppervlak);border:1px solid var(--lijn)}
   .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
   .blader span{flex:1;text-align:center;font-size:20px;font-weight:600}
@@ -889,7 +892,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-131</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-132</div>
   </section>
 </main>
 
@@ -6713,6 +6716,11 @@ function cursorOnder(v) {
   d.textContent = v.value.slice(0, v.selectionEnd) + '​';
   return v.getBoundingClientRect().top + d.offsetHeight;
 }
+/* Naam en Link als tekstvak (7 dec): één regel, een geplakte regelovergang wordt een spatie; groei: de naam loopt door over meer regels. */
+function eenRegel(v, groei) {
+  v.addEventListener('input', () => { const z = v.value.replace(/[\r\n]+/g, ' '); if (z !== v.value) v.value = z; if (groei) vakGroei(v); });
+  if (groei) setTimeout(() => vakGroei(v), 0);
+}
 function vakGroei(v) {
   const s = scrollOuder(v), top = s ? s.scrollTop : 0;
   v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px';
@@ -7180,9 +7188,9 @@ function mapLosBlok(doel, b) {
   for (const r of m.items.values()) if (!isGedaan(r) && filterPast(f, r) && !(r.lijst && m.lijsten.has(r.lijst))) los.push(r);
   if (!los.length) return;
   const sec = document.createElement('section'); sec.className = 'blok'; sec.id = 'mapLos';
-  const lk = klapKop('Lijst?', String(los.length), mapSchermStand.losOpen, () => { mapSchermStand.losOpen = !mapSchermStand.losOpen; tekenMapScherm(); }, { klasse: 'zonderlijst lijstkop' });
-  /* Het gestippelde lijsticoon in de mapkleur, zoals op Lijsten. */
-  const kn = lk.querySelector('.kopnaam'); if (kn) kn.insertAdjacentHTML('beforebegin', lijstIcoon(kleurVan(centraalModel.mappen.get(b)), true));
+  const lk = klapKop('Zonder lijst', String(los.length), mapSchermStand.losOpen, () => { mapSchermStand.losOpen = !mapSchermStand.losOpen; tekenMapScherm(); }, { klasse: 'zonderlijst lijstkop' });
+  /* Alleen het gestippelde lijsticoon in de mapkleur, zoals op Lijsten (7 dec); "Zonder lijst" voor de schermlezer. */
+  const kn = lk.querySelector('.kopnaam'); if (kn) { kn.classList.add('vh'); kn.insertAdjacentHTML('beforebegin', lijstIcoon(kleurVan(centraalModel.mappen.get(b)), true)); }
   sec.appendChild(alsKop(lk));
   if (mapSchermStand.losOpen) {
     const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
@@ -7328,11 +7336,11 @@ function mapBewerken(id) {
   k.querySelector('.opties').outerHTML = '<div class="bewerk">' +
     /* zoals het bewerkscherm van een actie: geen labels boven de velden (de schermlezer hoort ze), het notitie-icoon
        in het veld, de notitieknoppen in de kop. Kleur houdt zijn label (daar is geen veld). */
-    '<div class="veld"><label for="mapNaam" class="vh">Naam</label><input id="mapNaam" type="text" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
+    '<div class="veld"><label for="mapNaam" class="vh">Naam</label><textarea id="mapNaam" rows="1" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="mapNotitie" class="vh">Notitie</label><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="mapNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
     '<div class="veld"><span class="vh" id="mapKleurLabel">Kleur</span><div class="kleuren" id="mapKleur" role="radiogroup" aria-labelledby="mapKleurLabel"></div></div>' +
     /* Link: zoals in het bewerkscherm van een actie: geen label erboven, het linkicoon in het veld opent de link. */
-    '<div class="veld"><label for="mapLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="mapLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><input id="mapLink" type="text" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
+    '<div class="veld"><label for="mapLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="mapLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><textarea id="mapLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" id="mapWeg" type="button" aria-label="Map verwijderen">' + PRULLENBAK + '</button><button class="knop" id="mapOpslaan" type="button">Opslaan</button></div>';
   const kleurDoel = k.querySelector('#mapKleur');
   const kleuren = () => {
@@ -7352,6 +7360,7 @@ function mapBewerken(id) {
   const naamEl = k.querySelector('#mapNaam'), notEl = k.querySelector('#mapNotitie'), linkEl = k.querySelector('#mapLink');
   naamEl.value = st.naam; notEl.value = st.notitie; linkEl.value = st.link;
   linkKnop(k.querySelector('#mapLinkOpen'), linkEl);
+  eenRegel(naamEl, true); eenRegel(linkEl);
   /* Geen notitieknoppen bij een map; die blijven bij acties en notities. */
   /* Groeit mee over meerdere regels. */
   const hoog = () => vakGroei(notEl);
@@ -8109,15 +8118,16 @@ function lijstBewerken(id, b) {
     ster.addEventListener('click', () => { lijstFavorietWisselen(b, id); zet(); if (mapSchermStand.id) tekenMapScherm(); });
     onb.addEventListener('click', () => { opzijWisselen('lijst', b, id); zet(); if (mapSchermStand.id) tekenMapScherm(); });
     k.querySelector('.kop').insertBefore(ster, k.querySelector('.kruis')); k.querySelector('.kop').insertBefore(onb, k.querySelector('.kruis')); }
-  k.querySelector('.opties').outerHTML = '<div class="bewerk"><div class="veld"><label for="lijstNaam" class="vh">Naam</label><input id="lijstNaam" type="text" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
+  k.querySelector('.opties').outerHTML = '<div class="bewerk"><div class="veld"><label for="lijstNaam" class="vh">Naam</label><textarea id="lijstNaam" rows="1" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="lijstNotitie" class="vh">Notitie</label><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="lijstNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
-    '<div class="veld"><label for="lijstLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="lijstLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><input id="lijstLink" type="text" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' + '</div>' +
+    '<div class="veld"><label for="lijstLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="lijstLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><textarea id="lijstLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' + '</div>' +
     '<div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" type="button" aria-label="Lijst verwijderen">' + PRULLENBAK + '</button><button class="knop" id="lijstOpslaan" type="button">Opslaan</button></div>';
   const inp = k.querySelector('#lijstNaam'); inp.value = l.naam;
   /* Notitie en link, zoals bij een map. */
   const notEl = k.querySelector('#lijstNotitie'), linkEl = k.querySelector('#lijstLink');
   notEl.value = l.notitie || ''; linkEl.value = linkTekst(l.link || '');
   linkKnop(k.querySelector('#lijstLinkOpen'), linkEl);
+  eenRegel(inp, true); eenRegel(linkEl);
   notEl.addEventListener('input', () => vakGroei(notEl)); setTimeout(() => vakGroei(notEl), 0);
   linkEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); linkEl.blur(); } });
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
@@ -9193,7 +9203,7 @@ function actieOpenen(id, b) {
     '<div class="veld" id="wanneerVeld"><span class="vh" id="wanneerLabel">Wanneer</span><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div></div>' +
     '<div class="veld" id="herhaalVeld"><span class="vh" id="herhaalLabel">Herhalen</span><div id="herhaalUitleg" aria-live="polite"></div><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div></div>') +
     /* geen zichtbare labels bij Link, Lijst en Map (het icoon in het veld zegt het; de schermlezer hoort het). */
-    '<div class="veld"><label for="actieLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="actieLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><input id="actieLink" aria-label="Link" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span></div>' +
+    '<div class="veld"><label for="actieLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="actieLinkOpen" type="button" aria-label="Link openen">' + VAK_LINK + '</button><textarea id="actieLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
     '<div class="veld" id="lijstVeld"><span class="vh" id="lijstLabel">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
     (a.b || centraalModel.mappen.size ? '<div class="veld"><span class="vh" id="mapLabel">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '');
   tagKeuze('actieNotitie', notitieTeksten, true);
@@ -9207,7 +9217,7 @@ function actieOpenen(id, b) {
     if (veld === 'naam') v.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); v.blur(); } });
   }
   const link = $('actieLink');
-  link.value = bewerkStand.link;
+  link.value = bewerkStand.link; eenRegel(link);
   linkKnop($('actieLinkOpen'), link);
   link.addEventListener('input', () => { bewerkStand.link = link.value; });
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });

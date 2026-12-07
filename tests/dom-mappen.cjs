@@ -589,7 +589,8 @@ module.exports = async () => {
     controle('zonder actieve lijst: Lijst? gaat open, bovenaan, grijs; de nieuwe regel licht op; vak leeg', blokken() === 'mapLos,lijstRest' && !!d.querySelector('#mapLos .kopbalk.zonderlijst') && /Zolder opruimen/.test(los())
       && d.querySelector('#mapLos .zoekrij.oplicht').dataset.id === Array.from(w.__doen.modelVan(huis).items.values()).find((x) => x.naam === 'Zolder opruimen').id && v.value === '', blokken() + ' ' + los());
     controle('Lijst?: alleen open zonder (bestaande) lijst, acties eerst, dan notities, elk op naam', los() === 'Afvoer,Lamp vervangen,Weesje,Zolder opruimen,Aantekening,Maten', los());
-    controle('mapscherm, Lijst?: het gestippelde lijsticoon (1 dec)', !!d.querySelector('#mapLos .kopbalk svg.lijstic[stroke-dasharray]'));
+    { const kn = d.querySelector('#mapLos .kopnaam');
+      controle('mapscherm, zonder lijst: alleen het gestippelde lijsticoon, "Zonder lijst" voor de schermlezer (1 dec; 7 dec geen tekst)', !!d.querySelector('#mapLos .kopbalk svg.lijstic[stroke-dasharray]') && !!kn && kn.classList.contains('vh') && kn.textContent === 'Zonder lijst' && !/Lijst\?/.test(d.querySelector('#mapLos .kopbalk').textContent), kn && kn.outerHTML); }
     controle('Lijst?: de teller is het aantal regels', d.querySelector('#mapLos .tal').textContent === String(d.querySelectorAll('#mapLos .zoekrij').length));
     await typ('zold');
     controle('tijdens zoeken geen Lijst? (de treffers staan er)', !d.getElementById('mapLos') && /Zolder opruimen/.test(treffers()));

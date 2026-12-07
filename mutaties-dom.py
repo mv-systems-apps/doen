@@ -261,7 +261,7 @@ M = [
  ("Welke lijst?: Lijst? niet gestippeld", "icoon: '<span class=\"lijstic\">' + lijstIcoon(kleur, true) + '</span>' }] },", "icoon: '<span class=\"lijstic\">' + lijstIcoon(kleur, false) + '</span>' }] },"),
  ("lijst wisselen met melding", "  const zet = (lijst) => { if ((r.lijst || '') !== lijst) handelen(metDoel(", "  const zet = (lijst) => { sluitMelding('m-lw', [a.naam]); if ((r.lijst || '') !== lijst) handelen(metDoel("),
  ("lijst wisselen: nieuwe naam niet meteen een lijst", "    handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id, velden: { naam } }, { actie: 'zet', soort: 'item', id: a.id, veld: 'lijst', oud: r.lijst || '', nieuw: id }], b));", "    handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id, velden: { naam } }], b));"),
- ("mapscherm: Lijst? zonder icoon", "  const kn = lk.querySelector('.kopnaam'); if (kn) kn.insertAdjacentHTML", "  const kn = null; if (kn) kn.insertAdjacentHTML"),
+ ("mapscherm: Lijst? zonder icoon", "kn.insertAdjacentHTML('beforebegin', lijstIcoon(kleurVan(centraalModel.mappen.get(b)), true)); }", "}"),
  ("notitieknoppen niet in de kop", "  notitieKnoppen($('actieNotitie'), $('actieOmzetten'));", "  notitieKnoppen($('actieNotitie'));"),
  ("wisselknop doet niets", "  $('actieOmzetten').addEventListener('click', actieOmzetten);\n", ""),
  ("notitieknop in de kop niet even groot", "b.className = 'icoonknop notknop';", "b.className = 'notknop';"),
@@ -751,6 +751,12 @@ M = [
     ("gedaan: links vegen standaard Verwijderen", "gedaan: { r: 'terug', l: 'lezen', h: 'niets', d: 'niets' }, map:", "gedaan: { r: 'terug', l: 'weg', h: 'niets', d: 'niets' }, map:"),
     ("gedaan-venster: notitie van een item niet bewaard", "    if (notitie !== (x.notitie || '')) hs.push({ actie: 'zet', soort: 'item', id, veld: 'notitie',", "    if (false) hs.push({ actie: 'zet', soort: 'item', id, veld: 'notitie',"),
     ("gedaan-venster: notitie van een archiefregel niet bewaard", "  if (notitie !== (x.notitie || '')) h.notitie = notitie;", ""),
+    ("mapscherm: zonder lijst weer met tekst", "if (kn) { kn.classList.add('vh'); kn.insertAdjacentHTML(", "if (kn) { kn.insertAdjacentHTML("),
+    ("eenRegel: regelovergang blijft", "const z = v.value.replace(/[\\r\\n]+/g, ' '); if (z !== v.value) v.value = z;", "const z = v.value;"),
+    ("eenRegel: naam groeit niet mee", "if (z !== v.value) v.value = z; if (groei) vakGroei(v); });", "if (z !== v.value) v.value = z; });"),
+    ("link: weer een invoerveld", '<textarea id="actieLink" class="eenregel" rows="1" wrap="off"', '<textarea id="actieLink" class="eenregel" rows="1"'),
+    ("link: lange link breekt af", "#actieScherm textarea.eenregel,.veld textarea.eenregel{white-space:pre;overflow-x:auto;", "#actieScherm textarea.eenregel,.veld textarea.eenregel{"),
+    ("lijst bewerken: naam zonder eenRegel", "  eenRegel(inp, true); eenRegel(linkEl);\n", "  eenRegel(linkEl);\n"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
@@ -759,7 +765,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
