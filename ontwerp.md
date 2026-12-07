@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-147, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (8-12-2026): in gebruik, versie 1352952-148, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -190,7 +190,8 @@ het doosje van Gedaan.
   Instelling Lijsten › Ster en ↓ achter de lijstnaam (per apparaat, standaard aan): in de kop van een lijstblok een ster
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
   Kop van Vastgezet: alleen de punaise (het woord voor de schermlezer); in dat blok geen punaise in de regel, elders wel.
-- Menu van de titelbalk (7 dec): **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd Donker. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
+- Menu van de titelbalk (7 dec): met het toetsenbord of een schermlezer via de knop **Menu** (pas zichtbaar met focus,
+  links in de titelbalk). Verder **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd Donker. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
 - Knop links in de zoekbalk: vergrootglas (menu: /, *, @, =, ^, !, -, #; 7 dec: @ en = onder *); na ! of ↓ dat icoon, achtergrond altijd lichtgrijs.
 - Eén lijst en zoeken: één blok zonder koppen, vastgezet eerst, de lijst achter de datum.
 - De regel **Gedaan** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit
@@ -246,7 +247,7 @@ het doosje van Gedaan.
   het totaal, rechts de filters op wanneer gedaan (Alles, week, maand, 3 maanden) en Herhaal (aan/uit). Leeg:
   "Niets gedaan". Zoeken (balk onderaan) op naam en notitie. Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief. De bewaartijd loopt tot het begin van de week (maandag) of de maand waarin hij begint (7 dec): 1 week op ma 7 dec = vanaf ma 30 nov, 1 maand = vanaf 1 nov, 3 maanden = vanaf 1 sep, 6 maanden = vanaf 1 jun, 1 jaar = vanaf 1 dec vorig jaar.
 - Per regel naam, periode van toen met herhaling, notitie; wat nog terug kan rechts een grijs Terugzetten-icoon (7 dec,
-  keuze B; een tik zet meteen terug, voor de schermlezer het venster). Gearchiveerde regels: de naam grijs (7 dec, keuze A).
+  keuze B; een tik zet meteen terug, voor de schermlezer het venster). Gearchiveerde regels: de naam in een eigen grijs (`--archief`, contrast 7,8; 7 dec).
   Een tik op de rest opent het bewerkvenster (naam, notitie, datum en tijd te wijzigen;
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
