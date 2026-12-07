@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-nZLh+qUllRMqBhrHOXqtUZS9F4rB3VmQtmRt4lSfAyA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-jjE5RwKPfYnklleZsZCWbMlgwd1th56Jz7CUqdfJvTI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -884,7 +884,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-123</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-124</div>
   </section>
 </main>
 
@@ -967,7 +967,8 @@ const ICOON = {
   PIJL_RECHTS: { m: 20, k: KLEUR.grijs, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>' },
   PIJL_IN: { m: 20, k: KLEUR.blauwgrijs, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>' },
   PIJL_TERUG: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>' },
-  INBOX_IC: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
+  /* Nieuw (de kop, 7 dec): een gevuld bakje met een witte lijn, zoals de gevulde punaise bij Vastgezet. */
+  INBOX_VOL: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.2L5.6 4.5h12.8l3.1 8.7v6.3a1.5 1.5 0 0 1-1.5 1.5h-16a1.5 1.5 0 0 1-1.5-1.5z" fill="¤"></path><path d="M3.5 13h4.8l1.5 2.6h4.4l1.5-2.6h4.8" fill="none" stroke="{wit}" stroke-width="1.9" stroke-linejoin="round"></path></svg>' },
   INBOX_KLEIN: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="{nieuwVlak}" stroke="{nieuw}" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
   PRULLENBAK: { m: 24, k: KLEUR.rood, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>' },
   HERHAAL_IC: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>' },
@@ -5084,7 +5085,7 @@ const RONDJE = {
 const PIJL_IN = icoon('PIJL_IN');
 const PIJL_TERUG = icoon('PIJL_TERUG');
 /* Vastzetten (punaise) en ster bij acties: de ster geel als hij aan staat (zoals in de lijst). */
-const INBOX_IC = icoon('INBOX_IC');
+const INBOX_VOL = icoon('INBOX_VOL');
 /* Nieuw (inbox) als knop: aan in de kleuren van het Nieuw-label. */
 const INBOX_KLEIN = icoon('INBOX_KLEIN');
 const INBOX = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? KLEUR.nieuwVlak : 'none') + '" stroke="' + (aan ? KLEUR.nieuw : ACCENT) + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
@@ -7756,11 +7757,11 @@ function lijstenBlok(doel, sleutel, titel, rijen, vandaag, o) {
     : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.alles, klik })
     : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.knop, klik })
     : klapKop(titel, tal, pijl, klik, { klasse: o.kopKlasse || '' });
-  /* Vastgezet: alleen de punaise (de naam voor de schermlezer); Nieuw: het bakje met de naam. */
+  /* Vastgezet: alleen de punaise, Nieuw: alleen het gevulde bakje (7 dec); de naam voor de schermlezer. */
   if (kop && (o.pin || o.inbox)) {
     const kn = kop.querySelector('.kopnaam');
-    kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = o.inbox ? INBOX_IC : PIN(true);
-    const t = document.createElement('span'); t.textContent = titel; if (o.pin) t.className = 'vh'; kn.appendChild(t);
+    kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = o.inbox ? INBOX_VOL : PIN(true);
+    const t = document.createElement('span'); t.textContent = titel; t.className = 'vh'; kn.appendChild(t);
   }
   if (kop) { const h = alsKop(kop); if (o.lijstId !== undefined) h.setAttribute('aria-label', titel); sec.appendChild(h); } // de kop heet de lijst, niet "Nieuw item in …"
   if (open) {
