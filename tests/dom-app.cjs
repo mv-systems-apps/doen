@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Instellingen, logboek, laptopmodus, openen met en app-brede zaken. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer } = require('./hulp-dom.cjs');
+const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
   if (deel('5k Toestand bovenaan Instellingen en het logboek.')) {
@@ -202,14 +202,14 @@ module.exports = async () => {
     w = await start(od, null, idb); await rust(2000); d = w.document;
     controle('opnieuw starten: opent met Werk (de laatst gekozen was Huis)', w.__doen.gekozen === werk && d.getElementById('kopNaam').textContent === 'Werk');
     w.__doen.kiesMap(huis); await rust(1500);
-    w.eval("openMet = '-'; keuzeBewaren('openMet')"); await stil(50);
+    await zetKeuze(w, 'openMet', '-'); await stil(50);
     w.close(); vensters.length = 0;
     w = await start(od, null, idb); await rust(2000); d = w.document;
     controle('Openen met Map?: opent zonder map', w.__doen.gekozen === '' && d.getElementById('kopNaam').textContent === 'Map?');
     w.__doen.kiesMap(huis); await stil(50); d.getElementById('tab-mappen').click(); await stil(30);
     d.getElementById('kopMap').click(); await stil(50);
     controle('tik op "Doen" (Mappen): naar Lijsten in de laatste map (niet de startmap; 30 nov avond)', !d.getElementById('scherm-doen').hidden && w.__doen.gekozen === huis);
-    w.eval("openMet = '" + werk + "'; keuzeBewaren('openMet')"); await stil(50);
+    await zetKeuze(w, 'openMet', werk); await stil(50);
     await w.__doen.mapVerwijderen(werk); await stil(100);
     const ja = [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen'); if (ja) ja.click();
     await slaap(7600); await rust(4000); await rust(3000);
@@ -391,7 +391,7 @@ module.exports = async () => {
     w.close();
     const w2 = await start(onedrive('actie;Bellen\n')); await rust(800); const d2 = w2.document;
     controle('standaard: geen archiefknop in de titelbalk', w2.getComputedStyle(d2.getElementById('kopArchief')).display === 'none');
-    w2.eval('titelArchief = true; weergaveToepassen()');
+    await zetKeuze(w2, 'titelArchief', '1');
     const ka = d2.getElementById('kopArchief');
     controle('Gedaan in de titelbalk: het doosje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Gedaan' && ka.getAttribute('aria-pressed') === 'false');
     ka.click(); await stil(40);
@@ -400,7 +400,7 @@ module.exports = async () => {
     ka.click(); await stil(40);
     controle('nog een tik: terug naar Lijsten', !d2.getElementById('scherm-doen').hidden && ka.getAttribute('aria-pressed') === 'false');
     /* Mappen: het archiefdoosje rechts in de kop Huidig (4 dec; ook zonder map) */
-    w2.eval('titelArchief = false; weergaveToepassen()'); d2.getElementById('tab-mappen').click(); await stil(40);
+    await zetKeuze(w2, 'titelArchief', ''); d2.getElementById('tab-mappen').click(); await stil(40);
     const hk = [...d2.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent));
     controle('Mappen: in de kop Huidig rechts het doosje naar Gedaan', !!hk && !!hk.querySelector('.naararchief') && hk.lastElementChild.classList.contains('naararchief') && hk.querySelector('.naararchief').getAttribute('aria-label') === 'Gedaan');
     hk.querySelector('.naararchief').click(); await stil(40);

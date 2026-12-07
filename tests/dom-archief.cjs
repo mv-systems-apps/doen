@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Gedaan en Archief. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer } = require('./hulp-dom.cjs');
+const { html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -85,7 +85,7 @@ module.exports = async () => {
     const tH = R(odH.bestanden['doen.json'].tekst);
     controle('historie: archiefknop zet gedaan (ook herhalend) in Archief, met datum, herhaal en notitie; acties weg', (tH.match(/^archief;(Afval|Bellen);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/gm) || []).length === 2
       && /^archief;Afval;.*herhaal=week/m.test(tH) && /^archief;Bellen;.*notitie=Na tienen/m.test(tH) && !/^actie;Bellen/m.test(tH), tH);
-    dH2.defaultView.eval('tabbalk = false; tekenLijsten()'); await stil(30); // de regel staat er alleen zonder tabbalk (6 dec)
+    await zetKeuze(wH2, 'tabbalk', '0'); await stil(30); // de regel staat er alleen zonder tabbalk (6 dec)
     const kop = [...dH2.querySelectorAll('#doenLijst .archiefregel')].find((k) => /Gedaan/.test(k.textContent));
     controle('historie: regel onderaan Lijsten met het aantal (zonder tabbalk)', !!kop && /2/.test(kop.textContent));
     kop.querySelector('button').click(); await stil(50); await archiefOpen(dH2);
@@ -200,7 +200,7 @@ module.exports = async () => {
     const od = onedrive('archief;Vandaag;tijd=' + dg(0) + 'T09:00;volledig=1\narchief;Week;tijd=' + dg(7) + 'T09:00;volledig=1;herhaal=week\narchief;Acht;tijd=' + dg(8) + 'T09:00;volledig=1\narchief;Veertig;tijd=' + dg(40) + 'T09:00;volledig=1;herhaal=maand\narchief;Oud;tijd=' + dg(120) + 'T09:00\n');
     const w = await start(od); await rust(800); const d = w.document;
     d.getElementById('tab-doen').click(); await stil(30);
-    w.eval('tabbalk = false'); (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
+    await zetKeuze(w, 'tabbalk', '0'); (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
     const kop = [...d.querySelectorAll('#doenLijst .archiefregel')].find((k) => /Gedaan/.test(k.textContent));
     controle('Gedaan in Lijsten (de regel) telt alles, ook bij Nu', !!kop && kop.querySelector('.waarde').textContent === '5', kop && kop.textContent);
     d.getElementById('tab-archief').click(); await stil(50); await archiefOpen(d);
@@ -445,10 +445,10 @@ module.exports = async () => {
       { actie: 'archief', soort: 'archief', id: 'hg001', naam: 'Paspoort verlengen', tijd: datumTekstT(-3) + 'T11:20' }], huis)); await rust(1500);
     d.getElementById('tab-doen').click(); await stil(40);
     controle('tabblad heet Gedaan; Lijsten heeft geen blok Gedaan en toont geen gedane', d.getElementById('tab-archief').getAttribute('aria-label') === 'Gedaan' && !d.getElementById('gedaan') && ![...d.querySelectorAll('#doenLijst .actierij')].some((r) => /Band oppompen/.test(r.textContent)));
-    w.eval('tabbalk = false; tekenLijsten()'); await stil(30);
+    await zetKeuze(w, 'tabbalk', '0'); await stil(30);
     const gr = d.querySelector('#doenLijst .archiefregel');
     controle('zonder tabbalk: de regel Gedaan telt gedane items en het archief (4)', !!gr && gr.querySelector('.label').textContent === 'Gedaan' && gr.querySelector('.waarde').textContent === '4', gr && gr.textContent);
-    w.eval('tabbalk = true; tekenLijsten()'); await stil(30);
+    await zetKeuze(w, 'tabbalk', ''); await stil(30);
     w.__doen.toonScherm('mappen'); w.__doen.mapOpenen(huis); await stil(60);
     { const mv = d.getElementById('mapTekst'); mv.value = 'Band'; mv.dispatchEvent(new w.Event('input')); await stil(60);
       const mr = d.querySelector('#mapScherm .actierij[data-id="ig001"]'), ma = mr ? w.veegActies(mr) : {};

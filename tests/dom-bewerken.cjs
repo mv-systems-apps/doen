@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: bewerkscherm en leesvenster. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
+const { html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -27,7 +27,7 @@ module.exports = async () => {
     const open = []; w.open = (u, doel, f) => { open.push(u + '|' + doel + '|' + f); return null; };
     d.getElementById('tab-doen').click(); await stil(30);
     const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').firstChild.textContent === n);
-    w.eval("linkTeken = 'lezen'"); // Instellingen › Lijsten › Linkteken: Leesvenster (sinds 7 dec standaard Uit)
+    await zetKeuze(w, 'linkOpent', 'lezen'); // Instellingen › Lijsten › Linkteken: Leesvenster (sinds 7 dec standaard Uit)
     rij('Fiets kopen').querySelector('.heeftlink').click(); await stil(30);
     /* 6 dec: het linkteken opent nooit meer de link zelf (te vaak per ongeluk), maar het leesvenster; daar staat de link. */
     const lv = d.getElementById('keuze');

@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: de Lijsten-tab: toevoegen, blokken, filters, sorteren, zoeken, vegen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen } = require('./hulp-dom.cjs');
+const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -237,9 +237,9 @@ module.exports = async () => {
     wF.eval("{ const a = acties.find((x) => x.naam === 'Zomaar'); handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'prio', oud: 'hoog', nieuw: '' }]); }"); await stil(30);
     wF.eval("{ const a = acties.find((x) => x.naam === 'Later maand'); handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'prio', oud: '', nieuw: 'laag' }]); }"); await stil(30);
     controle('onbelangrijk: onderaan (2 dec)', namen() === 'Te laat,Vandaag,Volgend jaar,Zomaar,Later maand', namen());
-    wF.eval('sorteerDatum = true; tekenLijsten()'); await stil(20);
+    await zetKeuze(wF, 'sorteerDatum', '1'); await stil(20);
     controle('op datum: onbelangrijk ook onderaan', namen().split(',').pop() === 'Later maand' && namen().split(',')[0] === 'Te laat', namen());
-    wF.eval('sorteerDatum = false; tekenLijsten()'); await stil(20);
+    await zetKeuze(wF, 'sorteerDatum', ''); await stil(20);
     wF.eval("{ const a = acties.find((x) => x.naam === 'Later maand'); handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'prio', oud: 'laag', nieuw: '' }]); }"); await stil(30);
     knop('Nu').click(); await stil(20);
     controle('Nu: te laat en deze week (stap 8: geen tussenkoppen meer; te laat eerst)', koppen() === '' && /^Te laat/.test(namen()) && /Vandaag/.test(namen()) && !/Volgend jaar|Zomaar/.test(namen()), koppen() + ' ' + namen());
@@ -994,9 +994,9 @@ module.exports = async () => {
     k().click(); await stil(30);
     controle('weer alles open', blokken() === 'lijst:l1111,lijst:l2222', blokken());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'z0003', velden: { naam: 'Af', klaar: w.__doen.tijdstipTekst(new Date()) } }], huis)); await stil(50);
-    w.eval("platLijst = true; tekenLijsten()"); await stil(30);
+    await zetKeuze(w, 'platLijst', '1'); await stil(30);
     controle('review: Eén lijst (alleen Gedaan inklapbaar): geen knop Alles klappen', !d.getElementById('allesKlappen'));
-    w.eval("platLijst = false; tekenLijsten()"); await stil(30);
+    await zetKeuze(w, 'platLijst', ''); await stil(30);
     controle('Per lijst: de knop weer terug', !!d.getElementById('allesKlappen'));
     w.close();
   }
@@ -1219,7 +1219,7 @@ module.exports = async () => {
     await druk(() => [...d.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent)), 600);
     controle('Mappen: lang indrukken op Huidig klapt de koppen (dicht)', voorM.length > 0 && /true/.test(voorM) && !/true/.test(mk()), voorM + ' -> ' + mk());
     /* Lijsten: lang indrukken op de regel naar Archief klapt ook (en opent Archief niet); Instellingen: niets */
-    w.eval('tabbalk = false'); // de regel naar Archief staat er alleen zonder tabbalk (6 dec)
+    await zetKeuze(w, 'tabbalk', '0'); // de regel naar Gedaan staat er alleen zonder tabbalk (6 dec)
     (w.__doen.toonScherm('doen'), w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(30);
     { const st = () => [open('lijst:l1111'), open('lijst:l2222')].join(), voorL = st(), knop = d.querySelector('#doenLijst .archiefregel > button');
       await druk(() => d.querySelector('#doenLijst .archiefregel > button'), 600);
@@ -1368,12 +1368,13 @@ module.exports = async () => {
     rij('Kaas').querySelector('.rondje').click(); await stil(30);
     const m5 = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('net afgevinkt: Terugzetten (geen pin, ! of pijl)', m5 === 'Terugzetten,Leesvenster,Welke lijst?', m5);
-    { w.eval("vegen.open.h = 'niets'; vegen.open.d = 'lijst'"); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
-      w.eval("vegen.open.d = 'lezen'"); const m7 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
-      w.eval("vegen.open.h = 'lijst'; vegen.open.d = 'niets'");
+    const zetVegen = (o) => zetKeuze(w, 'vegen', Object.assign({}, w.__doen.KEUZES.vegen.waarde(), { open: Object.assign({}, w.__doen.KEUZES.vegen.waarde().open, o) }));
+    { await zetVegen({ h: 'niets', d: 'lijst' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+      await zetVegen({ d: 'lezen' }); const m7 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+      await zetVegen({ h: 'lijst', d: 'niets' });
       controle('vasthouden op Niets, dubbelklik op Welke lijst?: die in het menu; dubbel (al via vegen) maar één keer (6 dec)', /^Afvinken,Leesvenster,Welke lijst\?,\|/.test(m6) && /^Afvinken,Leesvenster,\|/.test(m7), [m6, m7]); }
     await slaap(1800); await stil(30);
-    w.eval("vegen.open.r = 'lezen'"); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+    await zetVegen({ r: 'lezen' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('naar rechts en naar links allebei Leesvenster: één keer', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && !/Afvinken/.test(m6), m6);
     w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: '2026-12-05T08:00' }]); await stil(30);
     w.eval("logOpenen('archief')"); await stil(40); await archiefOpen(d);

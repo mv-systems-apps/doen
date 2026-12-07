@@ -260,5 +260,15 @@ async function archiefOpen(doc) {
 function archiveer(w, expr) {
   w.eval("afgeleid(); handelen((" + expr + ").flatMap((a) => { const r = itemVan(a), m = modelVan(a.b || ''); return [Object.assign({ actie: 'archief', soort: 'archief', b: a.b, id: archiefId(r.id) }, archiefVelden(m, r)), { actie: 'weg', soort: 'item', b: a.b, id: a.id }]; }))");
 }
-module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer,
+/* Een instelling zetten zoals de app hem bij het starten leest (KEUZES: de bewaarde vorm, bv. tabbalk '0', linkOpent
+   'lezen'), bewaren en het scherm bijwerken; zo breekt een test niet stil als een variabele een andere naam krijgt
+   (review 7 dec, punt 7). */
+async function zetKeuze(w, naam, waarde) {
+  const K = w.__doen.KEUZES;
+  if (!K[naam]) throw new Error('onbekende instelling: ' + naam);
+  K[naam].lees(waarde);
+  await w.eval('keuzeBewaren(' + JSON.stringify(naam) + ')');
+  w.eval('weergaveToepassen(); tekenAlles()');
+}
+module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };
