@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-L8D/+MaTK6sY0xey6V2y53bX2uSCSdN33x5+KSoxL0k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-0T/ryyaZMeoFxGqDR9dzmX/8X7oVsUaF1W1hVQPrs4E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -952,9 +952,6 @@
 <script>
 'use strict';
 document.documentElement.classList.add('klaar');
-/* Alle meldingsnamen (id's van de meldingen) op één plek; in de code alleen M.naam. wegVoor: het begin van de
-   id's van Ongedaan maken en Terugzetten (met een eigen stuk erachter); mid() zet er bij een map de map-id achter. */
-/* De accentkleur van Doen (ontwerp §5.6): voor de iconen; de CSS gebruikt var(--accent). Wisselen = hier en daar. */
 /* Kleuren in het script: een spiegel van het palet in :root (zelfde namen, zonder streepjes; een kerntest vergelijkt de waarden).
    Alleen hier staan kleurcodes in het script. */
 const KLEUR = Object.freeze({
@@ -965,6 +962,7 @@ const KLEUR = Object.freeze({
   mapKobalt: '#2D69EB', mapPaars: '#8850E9', mapFramboos: '#D81B79', mapSteenrood: '#D92E1B', mapOker: '#AF5B07',
   mapGroen: '#178344', mapGroenblauw: '#0C7D8F'
 });
+/* De accentkleur van Doen (ontwerp §5.6): voor de iconen; de CSS gebruikt var(--accent). Wisselen = hier en daar. */
 const ACCENT = KLEUR.accent;
 /* Een kleur uit KLEUR als verwijzing naar zijn CSS-variabele, voor een kleur in style: die volgt dan de donkere modus. */
 function kleurVar(hex) { const k = Object.keys(KLEUR).find((n) => KLEUR[n] === hex); return k ? 'var(--' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + ')' : hex; }
@@ -1016,6 +1014,8 @@ function icoon(naam, o = {}) {
   const d = ICOON[naam];
   return d.s.replaceAll('§', String(o.maat || d.m)).replaceAll('¤', o.kleur || d.k || ACCENT).replaceAll('‡', String(o.dikte || d.w)).replace(/\{(\w+)\}/g, (_, n) => KLEUR[n]);
 }
+/* Alle meldingsnamen (id's van de meldingen) op één plek; in de code alleen M.naam. wegVoor: het begin van de
+   id's van Ongedaan maken en Terugzetten (met een eigen stuk erachter); mid() zet er bij een map de map-id achter. */
 const M = Object.freeze({
   aanmelden: 'm-aanmelden',
   afmelden: 'm-afmelden',
@@ -3365,7 +3365,7 @@ const KEUZES = {
     leeg: () => { Object.assign(lokaal, { herinner: 'nooit', bewaar: 12, laatst: 0, backupMapNaam: '' }); } },
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
-  /* Openen met (per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
+  /* Sorteermenu (per apparaat): op datum of A–Z, Per lijst of Eén lijst, Acties en Notities tonen. */
   sorteerDatum: { lees: (v) => { sorteerDatum = v === '1'; }, waarde: () => (sorteerDatum ? '1' : ''), leeg: () => { sorteerDatum = false; } },
   platLijst: { lees: (v) => { platLijst = v === '1'; }, waarde: () => (platLijst ? '1' : ''), leeg: () => { platLijst = false; } },
   toonActies: { lees: (v) => { toonActies = v !== '0'; }, waarde: () => (toonActies ? '' : '0'), leeg: () => { toonActies = true; } },
@@ -3378,22 +3378,23 @@ const KEUZES = {
   naast: { lees: (v) => { naast = v === '1'; }, waarde: () => (naast ? '1' : ''), leeg: () => { naast = false; } },
   inzoomen: { lees: (v) => { inzoomen = v === '1'; }, waarde: () => (inzoomen ? '1' : ''), leeg: () => { inzoomen = false; } },
   nieuwItem: { lees: (v) => { nieuwBewerken = v === 'bewerken'; }, waarde: () => (nieuwBewerken ? 'bewerken' : ''), leeg: () => { nieuwBewerken = false; } },
-  /* Compacte modus (opnieuw; per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
   /* Linkteken (7 dec): volgen, lezen of uit (standaard); '1' is volgen van vóór 7 dec (de schakelaar). */
   linkOpent: { lees: (v) => { linkTeken = v === '1' || v === 'volgen' ? 'volgen' : v === 'lezen' ? 'lezen' : 'uit'; }, waarde: () => (linkTeken === 'uit' ? '' : linkTeken), leeg: () => { linkTeken = 'uit'; } },
   lijstMerk: { lees: (v) => { lijstMerk = v !== '0'; }, waarde: () => (lijstMerk ? '' : '0'), leeg: () => { lijstMerk = true; } },
+  /* Compacte modus (per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
   compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
-  /* Compacte filters (per apparaat): de filters in Lijsten altijd klein, zoals tijdens zoeken. */
+  /* Openen met (per apparaat): '' = de laatst gekozen map, '-' = Map?, anders de id van een vaste map. */
   openMet: { lees: (v) => { openMet = v === '-' || (isTekst(v) && ID_PATROON.test(v)) ? v : ''; }, waarde: () => openMet, leeg: () => { openMet = ''; } },
-  /* Welke blokken in Lijsten dicht staan (per apparaat). Gedaan staat standaard dicht. */
   /* Volgende week vanaf (per apparaat): 0 = n.v.t., 1–7 = maandag–zondag. */
   volgendeWeek: { lees: (v) => zetVolgendeWeek(v), waarde: () => volgendeWeekVanaf, leeg: () => zetVolgendeWeek(0) },
-  /* Welke blokken in Instellingen open staan (per apparaat); standaard alles dicht (6 dec). */
-  /* Vegen en vasthouden (per apparaat; 6 dec): per groep wat elk gebaar doet; standaard zoals voorheen. */
+  /* Filterknoppen (per apparaat; 7 dec): wat dubbeltikken en vasthouden op een filter doen. */
   filterGebaar: { lees: (v) => { const o = v && typeof v === 'object' ? v : {}; filterGebaar = {}; for (const g of ['d', 'h']) filterGebaar[g] = FILTERGEBAAR_KEUZES.indexOf(o[g]) !== -1 ? o[g] : FILTERGEBAAR_STD[g]; },
     waarde: () => filterGebaar, leeg: () => { filterGebaar = Object.assign({}, FILTERGEBAAR_STD); } },
+  /* Vegen en vasthouden (per apparaat; 6 dec): per groep wat elk gebaar doet (zie VEGEN_STD). */
   vegen: { lees: (v) => { vegen = vegenLezen(v); }, waarde: () => Object.assign({ v: 2 }, vegen), leeg: () => { vegen = vegenLezen(null); } },
+  /* Welke blokken in Instellingen open staan (per apparaat); standaard alles dicht (6 dec). */
   instOpen: { lees: (v) => { instOpen = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 20).slice(0, 20) : []); }, waarde: () => Array.from(instOpen), leeg: () => { instOpen = new Set(); } },
+  /* Welke blokken op Lijsten dicht staan, per filter (per apparaat; 7 dec). */
   doenDicht: { lees: (v) => { lijstenStand.dicht = dichtPerFilter(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 60 && x !== 'gedaan').slice(0, 1000) : []); }, // gedaan: het blok van vóór 7 dec
     waarde: () => Array.from(lijstenStand.dicht), leeg: () => { lijstenStand.dicht = new Set(); } },
   doenStandaard: { lees: (v) => { lijstenStand.standaard = FILTER_SOORTEN.indexOf(v) !== -1 ? v : 'alles'; lijstenStand.filter = lijstenStand.standaard; }, waarde: () => lijstenStand.standaard, leeg: () => { lijstenStand.standaard = 'alles'; lijstenStand.filter = 'alles'; } }
@@ -5116,11 +5117,11 @@ const RONDJE = {
 };
 const PIJL_IN = icoon('PIJL_IN');
 const PIJL_TERUG = icoon('PIJL_TERUG');
-/* Vastzetten (punaise) en ster bij acties: de ster geel als hij aan staat (zoals in de lijst). */
+/* Nieuw: het gevulde bakje (kop van het blok), klein achter een naam, en als knop (aan in de kleuren van het Nieuw-label). */
 const INBOX_VOL = icoon('INBOX_VOL');
-/* Nieuw (inbox) als knop: aan in de kleuren van het Nieuw-label. */
 const INBOX_KLEIN = icoon('INBOX_KLEIN');
 const INBOX = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? KLEUR.nieuwVlak : 'none') + '" stroke="' + (aan ? KLEUR.nieuw : ACCENT) + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
+/* Vastzetten (punaise) en ster bij acties: de ster geel als hij aan staat (zoals in de lijst). */
 const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? ACCENT : 'none') + '" stroke="' + ACCENT + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
 const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? KLEUR.geel : 'none') + '" stroke="' + (aan ? KLEUR.geelRand : ACCENT) + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
 /* Prioriteit: belangrijk een rood uitroepteken, onbelangrijk een blauwe pijl omlaag, zonder rondje; uit: leisteen. */
@@ -6227,8 +6228,7 @@ function allesKlappenVanaf(kop) {
   const sluiten = koppen().some(kopOpen);
   for (let i = 0; i < 60; i++) { const k = koppen().find((x) => kopOpen(x) === sluiten); if (!k) break; k.click(); }
 }
-/* Dubbeltik op het gekozen filter: wisselen tussen op datum en A–Z; lang indrukken op een filterknop: tussen Per lijst en
-   Eén lijst, zoals in het sorteermenu. */
+/* Wisselen tussen op datum en A–Z, en tussen Per lijst en Eén lijst (sorteerknop, filtergebaren, titelbalk). */
 function sorteringWisselen() { sorteerKiezen(sorteerDatum ? 'az' : 'datum'); }
 function indelingWisselen() { if (indelingKiesbaar()) sorteerKiezen(platLijst ? 'lijst' : 'plat'); }
 /* Filterknoppen (Instellingen › Vegen, per apparaat; 7 dec): wat dubbeltikken op het gekozen filter (d) en vasthouden
