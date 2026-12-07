@@ -1699,7 +1699,12 @@ module.exports = async () => {
     controle('@Werk Ka + Tab: de bovenste lijst (@Werk Kantoor )', vak.value === '@Werk Kantoor ', vak.value);
     await typ('@Werk Kantoor Printer bijvullen'); await toets('Enter'); await rust(300);
     const nieuw = [...w.__doen.modelVan(werk).items.values()].find((r) => r.naam === 'Printer bijvullen');
-    controle('Enter zonder treffer: toegevoegd in Werk, lijst Kantoor; je blijft in Huis; het vak houdt "@Werk Kantoor "; een melding', !!nieuw && nieuw.lijst === 'lk001' && w.__doen.gekozen === huis && vak.value === '@Werk Kantoor ' && /Printer bijvullen staat in Werk · Kantoor/.test(d.getElementById('meldingen').textContent), [nieuw && nieuw.lijst, vak.value]);
+    { const rij = d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + (nieuw && nieuw.id) + '"]');
+      controle('Enter zonder treffer: toegevoegd in Werk, lijst Kantoor; je springt ernaartoe (Werk, blok Nieuw, de regel licht op; 7 dec); het vak leeg; geen melding', !!nieuw && nieuw.lijst === 'lk001' && w.__doen.gekozen === werk && !!rij && rij.classList.contains('oplicht') && vak.value === '' && tl.hidden && !/staat in Werk/.test(d.getElementById('meldingen').textContent), [nieuw && nieuw.lijst, w.__doen.gekozen === werk, !!rij, vak.value]); }
+    w.eval("kiesMap('" + huis + "')"); await stil(60);
+    await typ('=Tuin Snoeien'); await toets('Enter'); await rust(300);
+    { const sn = [...w.__doen.modelVan(huis).items.values()].find((r) => r.naam === 'Snoeien'), rij = sn && d.querySelector('#doenLijst .actierij[data-id="' + sn.id + '"]');
+      controle('=Tuin Snoeien + Enter: in deze map in Tuin, en je springt ernaartoe', !!sn && sn.lijst === 'lt001' && w.__doen.gekozen === huis && !!rij && rij.classList.contains('oplicht') && vak.value === '', [!!sn, !!rij, vak.value]); }
     const opties = () => (tl.hidden ? '' : [...tl.querySelectorAll('.atoptie .nm')].map((x) => x.textContent).join());
     await typ('=Ka');
     controle('=Ka: alleen de lijsten van de map waar je in zit (Kantoor staat in Werk: niets)', opties() === '', opties());

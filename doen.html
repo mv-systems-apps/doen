@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-UdGSB+MbWrtnsALlah6HEEXeYCUGPUpOjemL8nZ56eU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gmdZUrQvgBbOuOD13WZh3LApsWAzCO4ccmuJaGGnHX0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -896,7 +896,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-141</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-142</div>
   </section>
 </main>
 
@@ -8739,9 +8739,12 @@ function atToevoegen(inp, soort) {
   const l = d.lijst && !zonderLijstTeken(d.lijst) ? Array.from(m.lijsten.values()).find((x) => zoekVorm(x.naam) === d.lijst) : null;
   const id = nieuweId();
   handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, l ? { lijst: l.id } : {}, soort === 'notitie' ? { soort: 'notitie' } : { nieuw: '1' }, aangemaakt()) }], b));
-  inp.value = is && !d.alle && l ? '=' + l.naam + ' ' : '@' + (b ? d.mapNaam : 'Map?') + ' ' + (l ? l.naam : '?') + ' ';
-  inp.dispatchEvent(new Event('input')); inp.focus();
-  sluitMelding(M.opnieuw, [{ vet: naam }, ' staat in ' + (b ? d.mapNaam : 'Map?') + ' · ' + (l ? l.naam : 'Lijst?') + '.']);
+  /* Daarna spring je naar het nieuwe item (7 dec): die map, het vak leeg, de regel licht op. */
+  vakLeeg(inp);
+  if (b !== gekozen) kiesMap(b);
+  if (b !== gekozen) return; // niet beschikbaar (zonder verbinding): kiesMap meldde het
+  toonScherm('doen');
+  itemTonen(acties.concat(notities).find((x) => x.id === id), id);
 }
 function actieToevoegen(soort) {
   soort = soort || 'actie';

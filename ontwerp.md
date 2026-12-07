@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-140, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-142, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -231,8 +231,8 @@ het doosje van Gedaan.
   `@` (map en lijst; na een complete lijstnaam of `?` een zoekterm in die lijst, en tekst waarmee geen lijst begint
   zoekt in de hele map; naam en notitie), `#` (tag). Enter opent het bovenste resultaat; is er geen resultaat, dan voegt Enter toe zoals +.
   Bij `@` en `=` (7 dec): Tab vult aan met de bovenste keuze (map, dan lijst); Enter of + zonder treffer voegt toe in die
-  map en lijst (je blijft waar je bent, melding, het vak houdt "@Map Lijst "). `=` zoekt lijsten in alle mappen met een
-  kopie hier ("Tuin · Huis"); een keuze wordt "@Huis Tuin ".
+  map en lijst, en je springt naar het nieuwe item (die map, het vak leeg, de regel licht op). `=` zoekt lijsten in de
+  huidige map ("=Tuin"); `/=` in alle mappen met een kopie hier ("Tuin · Huis"), een keuze wordt "@Huis Tuin ".
 - Onderaan de regel "Gedaan n" (opent het tabblad).
 
 ### 5.3 Gedaan (7 dec; was Archief)
