@@ -1499,20 +1499,28 @@ module.exports = async () => {
     w.__doen.actieDicht(); await stil(30);
     w.close();
   }
-  /* 5zD0. Linkteken opent de link (6 dec; Instellingen › Lijsten, per apparaat, standaard uit): aan = de link zelf
-     (actie, lijstkop, map), uit = het leesvenster zoals voorheen. */
-  if (deel('5zD0 linkteken opent de link, instelling (6 dec)')) {
+  /* 5zD0. Linkteken (6 dec; 7 dec een keuze: Volgen · Leesvenster · Uit, standaard Uit; Instellingen › Lijsten, per
+     apparaat): Volgen = de link zelf, Leesvenster = het leesvenster, Uit = wat een tik op de regel doet (het teken blijft). */
+  if (deel('5zD0 linkteken: volgen, leesvenster of uit (6 en 7 dec)')) {
     const od = onedrive('actie;Fiets;link=https://voorbeeld.nl/fiets\n');
     const w = await start(od); await rust(1500); const d = w.document;
     const open = []; w.open = (u) => { open.push(u); return null; };
     d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
     const teken = () => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes('Fiets')).querySelector('.heeftlink');
-    teken().dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); await stil(40);
-    controle('standaard uit: het leesvenster, geen link geopend', !!d.querySelector('#keuze .leesnaam') && !open.length && d.getElementById('swLinkOpent').getAttribute('aria-checked') === 'false');
+    const tik = async () => { teken().dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); await stil(40); };
+    const kies = async (naam) => { d.getElementById('tab-instellingen').click(); await stil(30); d.getElementById('linkTeken').click(); await stil(20);
+      const ops = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()); [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === naam).click(); await stil(30);
+      const veld = d.querySelector('#linkTeken span').textContent; d.getElementById('tab-doen').click(); await stil(30); return ops.join() + '|' + veld; };
+    await tik();
+    controle('standaard Uit: het teken staat er, een tik doet wat de regel doet (het bewerkscherm); geen link, geen leesvenster', !!teken() && !d.getElementById('actieScherm').hidden && !d.querySelector('#keuze .leesnaam') && !open.length);
+    w.__doen.actieDicht(); await stil(30);
+    const k1 = await kies('Leesvenster'); await tik();
+    controle('Leesvenster: het leesvenster; de keuzes Volgen, Leesvenster, Uit', k1 === 'Volgen,Leesvenster,Uit|Leesvenster' && !!d.querySelector('#keuze .leesnaam') && !open.length, k1);
     w.__doen.sluitKeuze(); await stil(30);
-    d.getElementById('swLinkOpent').click(); await stil(20);
-    teken().dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); await stil(40);
-    controle('aan: de link opent, geen leesvenster, geen bewerkscherm; per apparaat bewaard', open.join() === 'https://voorbeeld.nl/fiets' && !d.getElementById('keuze') && d.getElementById('actieScherm').hidden && (await w.__doen.kvGet('linkOpent')) === '1', [open.join(), !!d.getElementById('keuze')]);
+    const k2 = await kies('Volgen'); await tik();
+    controle('Volgen: de link opent, geen leesvenster, geen bewerkscherm; per apparaat bewaard', k2.endsWith('|Volgen') && open.join() === 'https://voorbeeld.nl/fiets' && !d.getElementById('keuze') && d.getElementById('actieScherm').hidden && (await w.__doen.kvGet('linkOpent')) === 'volgen', [open.join(), !!d.getElementById('keuze')]);
+    const oud = w.eval("[KEUZES.linkOpent.lees('1'), linkTeken][1] + ',' + [KEUZES.linkOpent.lees(''), linkTeken][1] + ',' + [KEUZES.linkOpent.lees('lezen'), linkTeken][1]");
+    controle('van vóór 7 dec: de schakelaar aan (1) wordt Volgen; niets is Uit', oud === 'volgen,uit,lezen', oud);
     w.close();
   }
   /* 5zD2. Kleuren in de datumregel (6/7 dec): te laat de tekst rood (licht als de !, donker leesbaar rood; het icoon

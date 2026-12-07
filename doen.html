@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-naX4WirCEgKUnwoHE/c6jHJoAEQ+8uuWorC9xJTe1N0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Bd/q6PliIHurAdQ6hvCjtJaJXyI1gLCY4F6kw7KECuQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -822,7 +822,7 @@
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="nieuwItemLabel">Nieuw item</span><button class="mveld" id="nieuwItem" type="button" aria-labelledby="nieuwItemLabel nieuwItem" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="lijstMerkLabel">Ster en ↓ achter de lijstnaam</span><button class="schakel" id="swLijstMerk" type="button" role="switch" aria-labelledby="lijstMerkLabel"></button></div>
-        <div class="rij"><span class="label" id="linkOpentLabel">Linkteken opent de link</span><button class="schakel" id="swLinkOpent" type="button" role="switch" aria-labelledby="linkOpentLabel"></button></div>
+        <div class="rij"><span class="label" id="linkTekenLabel">Linkteken</span><button class="mveld" id="linkTeken" type="button" aria-labelledby="linkTekenLabel linkTeken" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
@@ -878,7 +878,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-112</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-113</div>
   </section>
 </main>
 
@@ -3329,7 +3329,8 @@ const KEUZES = {
   inzoomen: { lees: (v) => { inzoomen = v === '1'; }, waarde: () => (inzoomen ? '1' : ''), leeg: () => { inzoomen = false; } },
   nieuwItem: { lees: (v) => { nieuwBewerken = v === 'bewerken'; }, waarde: () => (nieuwBewerken ? 'bewerken' : ''), leeg: () => { nieuwBewerken = false; } },
   /* Compacte modus (opnieuw; per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
-  linkOpent: { lees: (v) => { linkOpent = v === '1'; }, waarde: () => (linkOpent ? '1' : ''), leeg: () => { linkOpent = false; } },
+  /* Linkteken (7 dec): volgen, lezen of uit (standaard); '1' is volgen van vóór 7 dec (de schakelaar). */
+  linkOpent: { lees: (v) => { linkTeken = v === '1' || v === 'volgen' ? 'volgen' : v === 'lezen' ? 'lezen' : 'uit'; }, waarde: () => (linkTeken === 'uit' ? '' : linkTeken), leeg: () => { linkTeken = 'uit'; } },
   lijstMerk: { lees: (v) => { lijstMerk = v !== '0'; }, waarde: () => (lijstMerk ? '' : '0'), leeg: () => { lijstMerk = true; } },
   compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
   /* Compacte filters (per apparaat): de filters in Lijsten altijd klein, zoals tijdens zoeken. */
@@ -3682,7 +3683,7 @@ const modellen = new Map(); // b → model van een mapbestand
 let gekozen = '';          // de gekozen map; een ronde behandelt die altijd
 let acties = [];           // actieLijst van de gekozen map (en Zonder map), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
-let linkOpent = false;        // Lijsten (per apparaat): een tik op het linkteken opent de link (standaard uit: het leesvenster)
+let linkTeken = 'uit';        // Lijsten (per apparaat): een tik op het linkteken volgt de link, opent het leesvenster, of (uit) doet wat de regel doet
 let lijstMerk = true;         // Lijsten (per apparaat): ster of ↓ achter de naam van een lijst in zijn blokkop (standaard aan)
 let compact = false;         // compacte modus (per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (per apparaat): op datum in plaats van A–Z
@@ -5377,7 +5378,7 @@ function inNieuwTeken() {
 function heeftLink(lezen, url) {
   const l = document.createElement('span'); l.className = 'heeftlink'; l.innerHTML = EXTERN;
   if (lezen) l.lezen = lezen;
-  if (url) l.url = url; // Instellingen › Lijsten › Linkteken opent de link
+  if (url) l.url = url; // Instellingen › Lijsten › Linkteken: Volgen
   l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'met link');
   return l;
 }
@@ -5389,17 +5390,18 @@ function linkKnop(knop, veld) {
   veld.addEventListener('input', kan);
 }
 function linkOpenen(url) { const v = veiligeLink(url); if (v) window.open(v, '_blank', 'noopener,noreferrer'); }
-/* Een tik op het linkteken opent nooit meer de link zelf (te vaak per ongeluk; 6 dec), maar het leesvenster van de
-   actie, notitie, map of lijst; daar staat de link. Waar geen leesvenster is (Archief, zoeken in alle mappen): de regel
-   doet wat hij altijd doet. */
+/* Een tik op het linkteken (Instellingen › Lijsten › Linkteken, per apparaat; 7 dec): Volgen opent de link (handig op de
+   laptop), Leesvenster het leesvenster van de actie, notitie, map of lijst (daar staat de link), Uit (standaard): de regel
+   doet wat hij altijd doet, het teken blijft zichtbaar. Waar geen leesvenster is (Gedaan, zoeken in alle mappen) bij
+   Leesvenster ook de regel. */
 document.addEventListener('click', (e) => {
   const h = e.target.closest && e.target.closest('.heeftlink');
   if (!h) return;
   const r = h.closest(VEEG_RIJ);
   /* Net geveegd of lang ingedrukt (de klik die daarna komt): niets. */
   if ((r && r.veegTot && Date.now() < r.veegTot) || Date.now() < rijLang.slik) { e.preventDefault(); e.stopPropagation(); return; }
-  /* Instelling (per apparaat, standaard uit; handig op de laptop): het linkteken opent de link zelf. */
-  if (linkOpent && h.url && veiligeLink(h.url)) { e.preventDefault(); e.stopPropagation(); linkOpenen(h.url); return; }
+  if (linkTeken === 'uit') return;
+  if (linkTeken === 'volgen' && h.url && veiligeLink(h.url)) { e.preventDefault(); e.stopPropagation(); linkOpenen(h.url); return; }
   const act = r && !r.classList.contains('logrij') ? veegActies(r) : {};
   const lees = h.lezen || act.lezen;
   if (!lees) return;
@@ -5892,11 +5894,13 @@ function archiefDatumRegel(x, vandaag) {
   if (x.herhaal && HERHAAL_KORT[x.herhaal]) w.appendChild(document.createTextNode(' · ' + HERHAAL_KORT[x.herhaal]));
   return w;
 }
-/* Zoekvorm per logboekregel één keer uitrekenen (opnieuw als de naam veranderde). */
+/* Zoekvorm per logboekregel één keer uitrekenen (opnieuw als naam of notitie veranderde): naam en notitie (7 dec; eerder
+   alleen de naam), gescheiden zodat een treffer niet over de grens loopt. */
 const logZoekGeheugen = new Map();
 function logZoekVorm(x) {
+  const t = x.naam + '\u0001' + (x.notitie || '');
   let v = logZoekGeheugen.get(x.id);
-  if (v === undefined || v[0] !== x.naam) { if (logZoekGeheugen.size > 3000) logZoekGeheugen.clear(); v = [x.naam, zoekVorm(x.naam)]; logZoekGeheugen.set(x.id, v); }
+  if (v === undefined || v[0] !== t) { if (logZoekGeheugen.size > 3000) logZoekGeheugen.clear(); v = [t, zoekVorm(x.naam) + '\u0001' + zoekVorm(x.notitie || '')]; logZoekGeheugen.set(x.id, v); }
   return v[1];
 }
 /* Een regel in Gedaan: de velden te wijzigen (naam, datum, tijd), met onderin de prullenbak, Terugzetten (nog niet
@@ -8139,11 +8143,11 @@ function tekenAlleZoeken(doel, tk) {
     if (b && !m) { niet++; continue; }
     /* Zonder zoektekst alleen wat open is (gedaan zoek je op naam). */
     const gevonden = Array.from(m.items.values()).filter((r) => filterPast(tk, r) && past(r.naam, r.notitie || '') && (tekst || !isGedaan(r)));
-    /* Gedaan (7 dec): alleen het aantal, zoals Gedaan zelf zoekt (op naam): de gedane items en het archief. */
+    /* Gedaan (7 dec): alleen het aantal, zoals Gedaan zelf zoekt (naam en notitie): de gedane items en het archief. */
     let arch = 0;
     if (za && !tk.vast && !tk.prio) {
-      for (const r of m.items.values()) if (isGedaan(r) && zoekVorm(r.naam).indexOf(za) !== -1) arch++;
-      if (m.archief) for (const x of m.archief.values()) if (zoekVorm(x.naam).indexOf(za) !== -1) arch++;
+      for (const r of m.items.values()) if (isGedaan(r) && logZoekVorm(r).indexOf(za) !== -1) arch++;
+      if (m.archief) for (const x of m.archief.values()) if (logZoekVorm(x).indexOf(za) !== -1) arch++;
     }
     const open = gevonden.filter((r) => !isGedaan(r)).sort((x, y) => SORTEER.compare(x.naam, y.naam));
     if (!open.length && !arch) continue;
@@ -8299,7 +8303,7 @@ function tekenLijsten() {
   const alles = !z && sleutels.length ? kopKnoppen(sleutels) : null;
   let eerste = true;
   for (const [sleutel, titel, rijen, o] of blokken) { lijstenBlok(doel, sleutel, titel, rijen, vandaag, Object.assign({}, o, eerste && titel && alles ? { alles } : {})); if (titel) eerste = false; }
-  /* Zoeken: wat gedaan is staat in het tabblad Gedaan; onderaan "In Gedaan n" (zoals Gedaan zelf zoekt, op naam). */
+  /* Zoeken: wat gedaan is staat in het tabblad Gedaan; onderaan "In Gedaan n" (zoals Gedaan zelf zoekt, op naam en notitie). */
   const inGedaan = z ? gedaanRegels().filter((x) => logZoekVorm(x).indexOf(z) !== -1).length : 0;
   if (!blokken.length && !inGedaan) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z || tk.vast ? 'Niets gevonden' : tk.prio ? 'Niets ' + PRIO_NAAM[tk.prio] + 's' : 'Geen acties of notities'; doel.appendChild(p); }
   if (inGedaan) doel.appendChild(inGedaanRegel(inGedaan, tk.rest));
@@ -9383,7 +9387,6 @@ function weergaveToepassen() {
   document.body.classList.toggle('compact', compact);
   $('swCompact').setAttribute('aria-checked', String(compact));
   $('swLijstMerk').setAttribute('aria-checked', String(lijstMerk));
-  $('swLinkOpent').setAttribute('aria-checked', String(linkOpent));
   /* Inzoomen: met twee vingers, als je dat wilt; standaard uit (iOS laat het altijd toe). */
   $('swZoom').setAttribute('aria-checked', String(inzoomen));
   document.documentElement.classList.toggle('zoom', inzoomen);
@@ -9391,12 +9394,15 @@ function weergaveToepassen() {
   if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);
 }
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); weergaveToepassen(); });
-$('swLinkOpent').addEventListener('click', () => { linkOpent = !linkOpent; keuzeBewaren('linkOpent'); weergaveToepassen(); });
 $('swLijstMerk').addEventListener('click', () => { lijstMerk = !lijstMerk; keuzeBewaren('lijstMerk'); weergaveToepassen(); tekenLijsten(); });
 $('swTabbalk').addEventListener('click', () => { tabbalk = !tabbalk; keuzeBewaren('tabbalk'); weergaveToepassen(); tekenLijsten(); });
 $('swTitelArchief').addEventListener('click', () => { titelArchief = !titelArchief; keuzeBewaren('titelArchief'); weergaveToepassen(); tekenLijsten(); }); // de regel naar Archief op Lijsten
 $('swNaast').addEventListener('click', () => { naast = !naast; /* grijs (disabled) bij Knoppen zonder bijschrift: dan komt er geen klik */ keuzeBewaren('naast'); weergaveToepassen(); });
 $('swZoom').addEventListener('click', () => { inzoomen = !inzoomen; keuzeBewaren('inzoomen'); weergaveToepassen(); });
+const LINKTEKEN = [['volgen', 'Volgen'], ['lezen', 'Leesvenster'], ['uit', 'Uit']];
+$('linkTeken').addEventListener('click', () => keuzeLijst({ titel: 'Linkteken',
+  secties: [{ opties: LINKTEKEN.map(([id, naam]) => ({ id, naam, actief: linkTeken === id })) }],
+  kies: (id) => { if (!LINKTEKEN.some((x) => x[0] === id) || id === linkTeken) return; linkTeken = id; keuzeBewaren('linkOpent'); tekenInstellingen(); } }));
 $('nieuwItem').addEventListener('click', () => keuzeLijst({ titel: 'Nieuw item',
   secties: [{ opties: [{ id: '', naam: 'Direct', actief: !nieuwBewerken }, { id: 'bewerken', naam: 'Bewerken', actief: nieuwBewerken }] }],
   kies: (id) => { nieuwBewerken = id === 'bewerken'; keuzeBewaren('nieuwItem'); tekenInstellingen(); } }));
@@ -9428,6 +9434,7 @@ function tekenInstellingen() {
   $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
   $('openMet').querySelector('span').textContent = openMetTekst();
   $('nieuwItem').querySelector('span').textContent = nieuwBewerken ? 'Bewerken' : 'Direct';
+  $('linkTeken').querySelector('span').textContent = LINKTEKEN.find((x) => x[0] === linkTeken)[1];
   /* Lijsten: standaard filter, per telefoon; Alles vooraan, zoals in de filterbalk. */
   const ds = $('doenStandaard');
   ds.innerHTML = '';

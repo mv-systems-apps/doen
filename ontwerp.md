@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-112, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-113, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -165,7 +165,8 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   voluit, notitie en link, aantallen (open; een map zonder kopie hier: zonder aantallen).
 - Het **linkteken** achter een naam (actie, notitie, map, lijst, lijstkop) opent standaard niet de link zelf, maar het
   leesvenster (te vaak per ongeluk); in Gedaan en bij zoeken in alle mappen doet een tik wat de regel doet.
-  Instelling Lijsten › Linkteken opent de link (per apparaat, standaard uit; handig op de laptop): dan opent een tik de link.
+  Instelling Lijsten › **Linkteken** (per apparaat, 7 dec): Volgen (de link zelf; handig op de laptop), Leesvenster, of
+  Uit (standaard): het teken blijft zichtbaar en een tik doet wat een tik op de regel doet.
 - Invoer "Map": typen filtert, Enter opent het mapscherm van de bovenste, + maakt aan. Zoekmenu: `#` (tag in de
   notitie van een map).
 - Geen tellers per map (die kloppen alleen voor mappen met een kopie).
@@ -181,7 +182,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
   lang indrukken: Per lijst ↔ Eén lijst.
 - Blokken (`lijstenBlokken`), elk inklapbaar met aantal: **Vastgezet**, **Nieuw** (alleen bij Alles, nieuwste eerst),
   **Lijst?**, de lijsten (favorieten, dan op naam, Overig laatst en dicht). Geen blok Gedaan meer (7 dec): wat gedaan
-  is staat in het tabblad Gedaan; tijdens zoeken onderaan **In Gedaan n** (op naam, naar het tabblad met de zoektekst). In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
+  is staat in het tabblad Gedaan; tijdens zoeken onderaan **In Gedaan n** (op naam en notitie, naar het tabblad met de zoektekst). In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
   bovenaan, onbelangrijk onderaan in een blok. Te laat: rode datum. Notities alleen bij Alles en Ooit.
   Instelling Lijsten › Ster en ↓ achter de lijstnaam (per apparaat, standaard aan): in de kop van een lijstblok een ster
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
@@ -228,7 +229,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - Van de gekozen map, één logboek: wat gedaan is en nog terug te zetten (de items met `klaar`) en wat al gearchiveerd
   is (`archief`); die zien er gelijk uit. Per dag, nieuwste eerst; vandaag (de meest recente dag) open. Kop: vinkje met
   het totaal, rechts de filters op wanneer gedaan (Alles, week, maand, 3 maanden) en Herhaal (aan/uit). Leeg:
-  "Niets gedaan". Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief.
+  "Niets gedaan". Zoeken (balk onderaan) op naam en notitie. Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief.
 - Per regel naam, periode van toen met herhaling, notitie. Een tik opent het venster (naam, datum en tijd te wijzigen;
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).

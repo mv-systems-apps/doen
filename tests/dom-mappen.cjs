@@ -940,6 +940,7 @@ module.exports = async () => {
     const lees = () => { const k = d.getElementById('keuze'); return k && k.querySelector('.leesnaam') ? [k.querySelector('.leesnaam').textContent, (k.querySelector('.notitievol') || {}).textContent || ''].join('|') : ''; };
     const veeg = (r, dx) => { const ev = (t, x) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 7 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
       ev('pointerdown', 300); ev('pointermove', 300 + dx / 2); ev('pointermove', 300 + dx); ev('pointerup', 300 + dx); };
+    w.eval("linkTeken = 'lezen'"); // Instellingen › Lijsten › Linkteken: Leesvenster (sinds 7 dec standaard Uit)
     w.__doen.toonScherm('mappen'); await stil(40);
     const mrij = () => d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]');
     mrij().querySelector('.heeftlink').click(); await stil(40);

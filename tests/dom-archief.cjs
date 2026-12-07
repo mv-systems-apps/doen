@@ -440,7 +440,7 @@ module.exports = async () => {
     const huis = w.__doen.gekozen, nu = w.__doen.tijdstipTekst(new Date()), week = w.__doen.weekVan(w.__doen.datumTekst(new Date()));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ig001', velden: { naam: 'Band oppompen', datum: week, klaar: nu } },
       { actie: 'nieuw', soort: 'item', id: 'ig002', velden: { naam: 'Lamp vervangen' } },
-      { actie: 'nieuw', soort: 'item', id: 'ig003', velden: { naam: 'Tegels kopen', klaar: nu } },
+      { actie: 'nieuw', soort: 'item', id: 'ig003', velden: { naam: 'Tegels kopen', notitie: 'Bij de Gamma', klaar: nu } },
       { actie: 'archief', soort: 'archief', id: 'hg001', naam: 'Paspoort verlengen', tijd: datumTekstT(-3) + 'T11:20' }], huis)); await rust(1500);
     d.getElementById('tab-doen').click(); await stil(40);
     controle('tabblad heet Gedaan; Lijsten heeft geen blok Gedaan en toont geen gedane', d.getElementById('tab-archief').getAttribute('aria-label') === 'Gedaan' && !d.getElementById('gedaan') && ![...d.querySelectorAll('#doenLijst .actierij')].some((r) => /Band oppompen/.test(r.textContent)));
@@ -454,13 +454,18 @@ module.exports = async () => {
       controle('mapscherm: een gedaan item veegt als In Gedaan (rechts Terugzetten met het icoon van Opnieuw, links Verwijderen)', !!ma.r && ma.r.w === 'terug' && ma.r.icoon === 'opn' && ma.r.naam === 'Terugzetten' && ma.l.w === 'weg', mr ? JSON.stringify([ma.r && ma.r.icoon, ma.l && ma.l.w]) : 'geen regel');
       mv.value = ''; mv.dispatchEvent(new w.Event('input')); w.__doen.mapSluiten(); await stil(30); }
     d.getElementById('tab-doen').click(); await stil(40);
-    const vak = d.getElementById('doenTekst'); vak.value = 'pas'; vak.dispatchEvent(new w.Event('input')); await stil(60);
+    const vak = d.getElementById('doenTekst'); vak.value = 'gamma'; vak.dispatchEvent(new w.Event('input')); await stil(60);
+    { const zn = d.querySelector('#doenLijst .zoekgedaan');
+      controle('zoeken op Lijsten vindt ook in de notitie van wat gedaan is: In Gedaan 1 (7 dec)', !!zn && zn.querySelector('.waarde').textContent === '1', zn && zn.textContent); }
+    vak.value = 'pas'; vak.dispatchEvent(new w.Event('input')); await stil(60);
     const zg = d.querySelector('#doenLijst .zoekgedaan');
     controle('zoeken op Lijsten: onderaan In Gedaan 1', !!zg && zg.querySelector('.label').textContent === 'In Gedaan' && zg.querySelector('.waarde').textContent === '1', zg && zg.textContent);
     zg.querySelector('button').click(); await stil(60);
     const rijen = () => [...d.querySelectorAll('#archiefScherm .logrij')].map((r) => r.querySelector('.nm').textContent);
     await archiefOpen(d);
     controle('een tik: het tabblad Gedaan met de zoektekst ingevuld', !d.getElementById('scherm-archief').hidden && d.getElementById('logZoek').value === 'pas' && rijen().join() === 'Paspoort verlengen', rijen());
+    d.getElementById('logZoek').value = 'gamma'; w.eval('tekenLog()'); await stil(30);
+    controle('zoeken in Gedaan: ook in de notitie', rijen().join() === 'Tegels kopen', rijen());
     d.getElementById('logZoek').value = ''; w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(d);
     controle('Gedaan: gedane items en het archief samen, nieuwste eerst; totaal 3; titel Gedaan', rijen().slice(-1)[0] === 'Paspoort verlengen' && rijen().length === 3 && d.querySelector('#archiefScherm .logtal').textContent === '3' && d.querySelector('#archiefScherm h2.logtitel').textContent === 'Gedaan', rijen());
     const rij = (n) => [...d.querySelectorAll('#archiefScherm .logrij')].find((r) => r.querySelector('.nm').textContent === n);
