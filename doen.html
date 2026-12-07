@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/n1umJ026VKey4n1lry/deM8YqxMMLRv0sfQb8EXvHo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ILSYmXnkqx2A/nuSmi2hh1aEw87Na+oWqbafA2qAYQE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -794,7 +794,7 @@
   </button>
 </header>
 
-<!-- Het menu van de sorteerknop: per lijst of één lijst, op datum of A–Z. -->
+<!-- Het menu van de titelbalk (7 dec: lang indrukken of rechtsklikken): sorteren, indeling, Acties/Notities, Donker. -->
 <div id="sorteerMenu" role="menu" aria-label="Weergave" hidden></div>
 <main id="midden">
   <div id="meldingen" aria-live="polite"></div>
@@ -1065,7 +1065,7 @@ const M = Object.freeze({
      terugknop · deelschermen · tabbladen · netwerk met tijdsgrens · aanmelden (met KEUZES per apparaat) · de app-map
      · status in beeld · nieuwe versie · gegevens: kopie, wachtrij en
      synchroniseren · opslag: de app-map (OPSLAG) · synchroniseren: dagbackup,
-     aanmaken, ronde, meldingen · iconen · schermhulp · keuzelijst · tabblad Archief · vegen op een rij ·
+     aanmaken, ronde, meldingen · iconen · schermhulp · keuzelijst · tabblad Gedaan (in de code nog archief) · vegen op een rij ·
      leesvenster · gedeelde controles voor de editors · tabblad Mappen · tabblad Lijsten · bewerkscherm ·
      tabblad Instellingen · lokale backup · vegen tussen tabbladen · levenscyclus · testhaak · start.
    Veiligheid: geen code van anderen; gegevens alleen via textContent in de
@@ -2890,7 +2890,7 @@ function deelOpen(el, balk) {
   $('deel').hidden = false;
   el.hidden = false;
   if (deel.balk) $(deel.balk).hidden = false;
-  sorteerMenuDicht(); sorteerKnop(); // een deelscherm open of dicht: het menu van de titelbalk dicht
+  titelMenuDicht(); sorteerKnop(); // een deelscherm open of dicht: het menu van de titelbalk dicht
   naarBoven();
 }
 /* Een deelscherm over een ander deelscherm (het bewerkscherm over het mapscherm): onthouden wat eronder lag,
@@ -2909,7 +2909,7 @@ function deelTerug(o, teken) {
   o.el.hidden = false;
   if (deel.balk) $(deel.balk).hidden = false;
   teken();
-  sorteerMenuDicht(); sorteerKnop(); // een deelscherm open of dicht: het menu van de titelbalk dicht
+  titelMenuDicht(); sorteerKnop(); // een deelscherm open of dicht: het menu van de titelbalk dicht
   $('midden').scrollTop = o.scroll;
   metenLater();
   deelFocus(o.focus);
@@ -2928,7 +2928,7 @@ function deelDicht() {
   deel.el = null; deel.balk = '';
   $('deel').hidden = true;
   $('midden').classList.remove('indeel');
-  sorteerMenuDicht(); sorteerKnop(); // een deelscherm open of dicht: het menu van de titelbalk dicht
+  titelMenuDicht(); sorteerKnop(); // een deelscherm open of dicht: het menu van de titelbalk dicht
   if (deel.wissel) return;
   const b = $('balk-' + deel.tab);
   if (b) b.hidden = $('scherm-' + deel.tab).hidden;
@@ -2973,7 +2973,7 @@ function toonScherm(naam) {
   metenLater(); // wat op dit tabblad nog niet gemeten kon worden
 }
 function tabWisselen(vorig, naam) {
-  sorteerMenuDicht(); // het menu van de titelbalk hoort bij het scherm waar je het opende
+  titelMenuDicht(); // het menu van de titelbalk hoort bij het scherm waar je het opende
   actieDicht();
   if (mapSchermStand.id) mapSluiten();
   /* Een ander tabblad dan Lijsten: terug gaat naar Lijsten. */
@@ -5135,11 +5135,11 @@ const PRIO = (p, aan, maat) => { const k = aan ? PRIO_KLEUR[p] : ACCENT;
 const PRIO_NAAM = { hoog: 'belangrijk', laag: 'onbelangrijk' };
 const PRULLENBAK = icoon('PRULLENBAK');
 /* Opnieuw (uit Archief terug op de lijst): een lijst met een plus, niet het ronde icoon van Herhalen (dat leek op synchroniseren). */
-const OPNIEUW_IC = (kleur, maat) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + kleur + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h6"></path><path d="M18 14v6M15 17h6"></path></svg>';
-const TERUG_IC = OPNIEUW_IC(KLEUR.grijs, 22); // Gedaan: nog terug te zetten
+const LIJSTPLUS_IC = (kleur, maat) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + kleur + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h6"></path><path d="M18 14v6M15 17h6"></path></svg>';
+const TERUG_IC = LIJSTPLUS_IC(KLEUR.grijs, 22); // Gedaan: nog terug te zetten
 /* Opnieuw (een gearchiveerde regel): een nieuw item, dat in Nieuw komt; de inbox in lijnen (7 dec). Terugzetten: lijst-plus. */
 const OPNIEUW_INBOX = (kleur, maat) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + kleur + '" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>';
-const TERUG_KNOP_IC = (bron, kleur, maat) => (bron ? OPNIEUW_IC : OPNIEUW_INBOX)(kleur, maat);
+const TERUG_KNOP_IC = (bron, kleur, maat) => (bron ? LIJSTPLUS_IC : OPNIEUW_INBOX)(kleur, maat);
 const HERHAAL_IC = icoon('HERHAAL_IC');
 const LOEP = icoon('LOEP');
 const TERUG_PIJL = icoon('TERUG_PIJL');
@@ -5830,7 +5830,7 @@ function gedaanRegel(id, bron) {
   if (bron === 'item') { const a = acties.concat(notities).find((y) => y.id === id); return a && !a.open && a.klaar ? Object.assign(archiefVelden(huidigModel(), a.rec), { id, bron, a }) : null; }
   const v = verzameling(huidigModel(), 'archief'); return (v && v.get(id)) || null;
 }
-const logStand = { open: '', max: perKeer, z: '', filter: 'alles', herhaal: false, anders: new Set() }; // anders: dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Archief open is
+const logStand = { open: '', max: perKeer, z: '', filter: 'alles', herhaal: false, anders: new Set() }; // anders: dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Gedaan open is
 /* De filters van Gedaan: wanneer gedaan (alles, afgelopen week, maand, 3 maanden), los van Lijsten;
    Herhaal apart aan/uit. */
 const LOG_TIJD = [
@@ -6250,7 +6250,7 @@ document.addEventListener('pointerdown', (e) => {
   clearTimeout(kopLang.timer); kopLang.kop = null;
   if (e.pointerType === 'mouse' || !e.isPrimary || !e.target.closest) return;
   const filter = e.target.closest('#doenFilters button');
-  /* Elke kop van een lijstscherm telt, ook een die zelf niet klapt (Huidig, de regel naar Archief); niet in
+  /* Elke kop van een lijstscherm telt, ook een die zelf niet klapt (Huidig, de regel naar Gedaan); niet in
      Instellingen en niet in een paneel. */
   const kop = filter || e.target.closest('body > header') || e.target.closest(KLAPKOP + ', .kopbalk, .archiefregel > button');
   if (!kop || kop.closest('#scherm-instellingen, #keuze') || (!filter && e.target.closest('.kopknoppen, .greep, .volgorde, .heeftlink, .naararchief'))) return;
@@ -6259,7 +6259,7 @@ document.addEventListener('pointerdown', (e) => {
   kopLang.timer = setTimeout(() => {
     if (kopLang.kop !== kop || (sc && Math.abs(sc.scrollTop - kopLang.scroll) >= 4)) return;
     kopLang.kop = null;
-    if (kop.tagName === 'HEADER') { tril(); kopLang.slik = true; if ($('sorteerMenu').hidden) sorteerMenu(false, kopLang.x); return; } // de titelbalk: het menu (7 dec)
+    if (kop.tagName === 'HEADER') { tril(); kopLang.slik = true; if ($('sorteerMenu').hidden) titelMenu(false, kopLang.x); return; } // de titelbalk: het menu (7 dec)
     if (filter && filterGebaar.h === 'niets') return; tril(); if (filter) filterGebaarDoen('h'); else allesKlappenVanaf(kop); kopLang.slik = true; // na het klappen: die klikken zelf gaan wel door
   }, 500);
 }, { passive: true, capture: true });
@@ -6277,9 +6277,9 @@ const VEEG_VINK = icoon('VEEG_VINK');
 const OOG = (maat, kleur) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + (kleur || ACCENT) + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
 const VEEG_NOTITIE = OOG(28);
 /* Per kant het icoon onder de rij; zonder notitie hetzelfde icoon grijs. */
-const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KLEUR.wit, 28), inb: OPNIEUW_INBOX(KLEUR.wit, 28), not: VEEG_NOTITIE, leeg: OOG(28, KLEUR.blauwgrijs),
+const VEEG_ICOON = { r: VEEG_VINK, opn: LIJSTPLUS_IC(KLEUR.wit, 28), inb: OPNIEUW_INBOX(KLEUR.wit, 28), not: VEEG_NOTITIE, leeg: OOG(28, KLEUR.blauwgrijs),
   weg: icoon('PRULLENBAK', { kleur: KLEUR.wit, maat: 28 }),
-  /* Welke lijst? (Instellingen › Vegen). Terug (Terugzetten of Opnieuw) heeft het icoon van Opnieuw (opn): weer open. */
+  /* Welke lijst? (Instellingen › Vegen). Terugzetten heeft lijst-plus (opn), Opnieuw de inbox (inb): weer open. */
   get lijst() { return lijstIcoon(ACCENT, false, 28); },
   get bewerk() { return icoon('POTLOOD', { kleur: KLEUR.wit, maat: 28 }); }, get fav() { return STER_GEEL(true, 28); },
   /* Menu: drie puntjes. */
@@ -6514,7 +6514,7 @@ function rijMenuDicht() { if (rijMenu.el) { rijMenu.el.remove(); rijMenu.el = nu
 /* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
 const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
-  terug: () => OPNIEUW_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), // Terugzetten (lijst-plus) of Opnieuw (inbox)
+  terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), // Terugzetten (lijst-plus) of Opnieuw (inbox)
   bewerk: () => icoon('POTLOOD', { kleur: ACCENT, maat: 20 }), fav: () => STER_GEEL(true, 20),
   weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }) };
 function rijMenuKeuzes(act) {
@@ -7984,7 +7984,7 @@ const NOT_IC = icoon('NOT_IC');
 const VINKVAK = (aan) => '<svg class="vink" width="22" height="22" viewBox="0 0 24 24" fill="' + (aan ? ACCENT : 'none') + '" stroke="' + ACCENT + '" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect>' +
   (aan ? '<path d="M7 12.5l3.5 3.5L17 9" stroke="' + KLEUR.wit + '" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>' : '') + '</svg>';
 const PLAT_IC = icoon('PLAT_IC');
-function sorteerMenuDicht() {
+function titelMenuDicht() {
   const m = $('sorteerMenu');
   if (m.hidden) return;
   m.hidden = true; m.textContent = '';
@@ -7994,7 +7994,7 @@ const kopMenu = { terug: null };
 function kopMenuTerug() { const t = kopMenu.terug; kopMenu.terug = null; if (t && t.isConnected && typeof t.focus === 'function') t.focus({ preventScroll: true }); }
 function sorteerKiezen(wat) {
   const metFocus = $('sorteerMenu').contains(document.activeElement); // gekozen met het toetsenbord: daarna terug op de knop
-  sorteerMenuDicht();
+  titelMenuDicht();
   if (wat === 'donker') { donkerWissel(); if (metFocus) kopMenuTerug(); return; }
   /* Acties / Notities tonen: aan/uit; de laatste uit zet de andere aan, zodat er altijd iets te zien is. */
   if (wat === 'acties' || wat === 'notities') {
@@ -8010,9 +8010,9 @@ function sorteerKiezen(wat) {
 }
 /* Het menu van de titelbalk (7 dec): lang indrukken (telefoon) of rechtsklikken (laptop) op de titelbalk, op elk
    scherm; wat daar kan (sorteren, indeling, Acties en Notities), en altijd Donker. x: waar je drukte. */
-function sorteerMenu(toetsen, x) {
+function titelMenu(toetsen, x) {
   const m = $('sorteerMenu');
-  if (!m.hidden) { sorteerMenuDicht(); return; }
+  if (!m.hidden) { titelMenuDicht(); return; }
   kopMenu.terug = toetsen ? document.activeElement : null;
   const opLijsten = !$('scherm-doen').hidden && !deel.el;
   /* Eerst sorteren (Op datum, A–Z), dan de indeling (Per lijst, Eén lijst), dan Acties en Notities (6 dec). */
@@ -8044,15 +8044,15 @@ document.querySelector('header').addEventListener('contextmenu', (e) => {
   e.preventDefault();
   if (kopLang.slik || kopLang.kop) return;
   const toets = !e.clientX && !e.clientY;
-  sorteerMenu(toets, toets ? null : e.clientX);
+  titelMenu(toets, toets ? null : e.clientX);
 });
 /* Buiten het menu tikken of Escape: dicht. Pijltjes: naar de vorige of volgende keuze. */
-document.addEventListener('pointerdown', (e) => { const m = $('sorteerMenu'); if (!m.hidden && !m.contains(e.target)) sorteerMenuDicht(); }, true);
+document.addEventListener('pointerdown', (e) => { const m = $('sorteerMenu'); if (!m.hidden && !m.contains(e.target)) titelMenuDicht(); }, true);
 document.addEventListener('keydown', (e) => {
   const m = $('sorteerMenu');
   if (m.hidden) return;
-  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sorteerMenuDicht(); kopMenuTerug(); return; }
-  if (e.key === 'Tab') { sorteerMenuDicht(); return; } // de focus gaat gewoon verder
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); titelMenuDicht(); kopMenuTerug(); return; }
+  if (e.key === 'Tab') { titelMenuDicht(); return; } // de focus gaat gewoon verder
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
     e.preventDefault();
@@ -9706,7 +9706,7 @@ $('swLijstMerk').addEventListener('click', () => { lijstMerk = !lijstMerk; keuze
 $('swTabbalk').addEventListener('click', () => { tabbalk = !tabbalk; keuzeBewaren('tabbalk'); weergaveToepassen(); tekenLijsten(); });
 $('swTitelDonker').addEventListener('click', () => { titelDonker = !titelDonker; keuzeBewaren('titelDonker'); weergaveToepassen(); });
 $('swTitelIndeling').addEventListener('click', () => { titelIndeling = !titelIndeling; keuzeBewaren('titelIndeling'); weergaveToepassen(); });
-$('swTitelArchief').addEventListener('click', () => { titelArchief = !titelArchief; keuzeBewaren('titelArchief'); weergaveToepassen(); tekenLijsten(); }); // de regel naar Archief op Lijsten
+$('swTitelArchief').addEventListener('click', () => { titelArchief = !titelArchief; keuzeBewaren('titelArchief'); weergaveToepassen(); tekenLijsten(); }); // de regel naar Gedaan op Lijsten
 $('swNaast').addEventListener('click', () => { naast = !naast; /* grijs (disabled) bij Knoppen zonder bijschrift: dan komt er geen klik */ keuzeBewaren('naast'); weergaveToepassen(); });
 $('swZoom').addEventListener('click', () => { inzoomen = !inzoomen; keuzeBewaren('inzoomen'); weergaveToepassen(); });
 const LINKTEKEN = [['volgen', 'Volgen'], ['lezen', 'Leesvenster'], ['uit', 'Uit']];

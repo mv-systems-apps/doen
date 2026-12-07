@@ -921,7 +921,7 @@ async def main():
         check('knoppen naast Opslaan: lijn, even hoog; prullenbak rood (ook map bewerken), Opnieuw blauwgrijs', r == 'rgb(255, 255, 255) 2px rgb(180, 35, 24)|48/48|rgb(180, 35, 24)|rgb(51, 78, 104)', r)
         # Opnieuw: een lijst met een plus in Archief bewerken en bij het vegen, niet het ronde icoon van Herhalen of een terug-pijl.
         r = await pg.evaluate('''() => { const terug = (x) => /M4 6h10M4 12h10M4 18h6/.test(x) && /M18 14v6M15 17h6/.test(x) && !/M9 14 4 9l5-5/.test(x) && !/M4 12a8 8 0 0 1 14-5\.3/.test(x);
-          return [terug(VEEG_ICOON.opn), typeof OPNIEUW_IC === 'function' && terug(OPNIEUW_IC('#334E68', 26)), /M4 12a8 8 0 0 1 14-5\.3/.test(HERHAAL_IC)].join(); }''')
+          return [terug(VEEG_ICOON.opn), typeof LIJSTPLUS_IC === 'function' && terug(LIJSTPLUS_IC('#334E68', 26)), /M4 12a8 8 0 0 1 14-5\.3/.test(HERHAAL_IC)].join(); }''')
         check('Opnieuw: lijst met plus (Archief en vegen); Herhalen houdt het ronde icoon', r == 'true,true,true', r)
         # Notitieknoppen alleen zichtbaar in het notitieveld (4 dec); een tik op een knop houdt de focus in het veld.
         await pg.evaluate("async () => { const id = window.__doen.acties.find((a) => !a.klaar && a.soort !== 'notitie').id; window.__doen.actieOpenen(id); await new Promise((x) => setTimeout(x, 150)); }")
