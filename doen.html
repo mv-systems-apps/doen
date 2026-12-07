@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-jG883c1aOJAIlSfkUZAuXrzuOBCj2wxT1KE+CPV+x4c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gvnNYDN/LEUrRKKl6VVeaKq9Oyqz0sEwLTFS1d8fkKc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -69,7 +69,7 @@
      scherm mee met het toetsenbord, zodat het invoervak erboven blijft. */
   button,input{font:inherit}
   /* Vaste kop, scrollend midden, vaste tabbalk: de navigatie scrollt niet weg. */
-  header{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex-shrink:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:var(--wit);
+  header{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex-shrink:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:var(--wit);
          background:var(--kop)}
   .merk{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:0;border:0;background:transparent;color:var(--wit);font-size:22px;font-weight:700;text-align:left}
   .merk span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -80,6 +80,9 @@
      (de kleur zegt welke map). Past de status dan nog niet (heel smal, grote letters), dan kapt die alsnog af. */
   #wolk.krap{flex-shrink:1}
   #wolkTekst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  /* Knop Menu (toetsenbord, schermlezer): onzichtbaar tot hij focus krijgt; dan als een knop links in de titelbalk. */
+  #kopMenuKnop{position:absolute;left:8px;top:8px;height:44px;padding:0 14px;border:0;border-radius:var(--r);background:var(--wit);color:var(--accent);font:inherit;font-size:17px;z-index:5}
+  #kopMenuKnop:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
   #sorteren{position:relative;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #sorteren[hidden],#kopIndeling[hidden],#kopDonker[hidden]{display:none}
   #kopIndeling,#kopDonker{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
@@ -771,6 +774,8 @@
 </head>
 <body>
 <header>
+  <!-- Het menu van de titelbalk met het toetsenbord of een schermlezer (review 7 dec): pas zichtbaar met focus. -->
+  <button id="kopMenuKnop" class="opfocus" type="button" aria-haspopup="menu" aria-controls="sorteerMenu">Menu</button>
   <button class="merk" id="kopMap" type="button" aria-label="Map kiezen">
     <!-- Het app-icoon (cirkel met vinkje) in de kop. -->
     <svg class="appic kl-kop-licht" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.6 12.3l2.4 2.4 4.4-4.8"></path></svg>
@@ -7945,9 +7950,9 @@ function indelingKnop() {
   const k = $('kopIndeling'), zien = titelIndeling && gekoppeld && indelingKiesbaar();
   k.hidden = !zien;
   if (!zien) return;
-  const l = platLijst ? 'Eén lijst' : 'Per lijst';
-  if (k.getAttribute('aria-label') === l) return;
-  k.setAttribute('aria-label', l);
+  const aan = String(platLijst); // wisselknop: "Eén lijst", ingedrukt of niet (review 7 dec)
+  if (k.getAttribute('aria-pressed') === aan) return;
+  k.setAttribute('aria-label', 'Eén lijst'); k.setAttribute('aria-pressed', aan);
   k.innerHTML = icoon(platLijst ? 'PLAT_IC' : 'LIJST_IC', { kleur: KLEUR.wit });
 }
 /* Licht/donker (7 dec): in de titelbalk (instelling) en onderaan het sorteermenu. Het icoon toont de huidige stand (zon of
@@ -7960,9 +7965,10 @@ function donkerKnop() {
   const k = $('kopDonker');
   k.hidden = !titelDonker;
   if (k.hidden) return;
-  const l = isDonker() ? 'Donker' : 'Licht';
-  if (k.getAttribute('aria-label') === l) return;
-  k.setAttribute('aria-label', l);
+  /* Een wisselknop: de naam zegt wat hij doet, aria-pressed de stand (review 7 dec); het icoon toont de stand. */
+  const aan = String(isDonker());
+  if (k.getAttribute('aria-pressed') === aan) return;
+  k.setAttribute('aria-label', 'Donker'); k.setAttribute('aria-pressed', aan);
   k.innerHTML = isDonker() ? MAAN_IC(KLEUR.wit) : ZON_IC(KLEUR.wit);
 }
 $('kopDonker').addEventListener('click', donkerWissel);
@@ -7978,7 +7984,7 @@ function sorteerKnop() {
   /* Ook in het mapscherm: daar sorteert hij Lijst?. */
   k.hidden = !sorteerbaar();
   if (k.hidden) return; // het menu van de titelbalk blijft open: dat sluit bij een andere tab of een deelscherm
-  const l = (indelingKiesbaar() ? (platLijst ? 'Eén lijst, ' : 'Per lijst, ') : '') + (sorteerDatum ? 'op datum' : 'A–Z');
+  const l = 'Sorteren: ' + (sorteerDatum ? 'op datum' : 'A–Z'); // de naam zegt wat een tik doet en de stand (review 7 dec)
   if (k.getAttribute('aria-label') === l) return;
   k.setAttribute('aria-label', l);
   k.innerHTML = icoon(sorteerDatum ? 'SORT_DATUM' : 'SORT_AZ', { kleur: KLEUR.wit });
@@ -8044,6 +8050,7 @@ function titelMenu(toetsen, x) {
 }
 /* De sorteerknop: een tik wisselt A–Z en op datum. */
 $('sorteren').addEventListener('click', () => sorteringWisselen());
+$('kopMenuKnop').addEventListener('click', (e) => titelMenu(true, e.detail === 0 ? null : e.clientX));
 /* Rechtsklikken op de titelbalk (of de menutoets): het menu. Lang indrukken met de vinger loopt via kopLang. */
 document.querySelector('header').addEventListener('contextmenu', (e) => {
   e.preventDefault();

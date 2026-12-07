@@ -449,11 +449,11 @@ module.exports = async () => {
     const ic = () => k.querySelector('svg') ? k.querySelector('svg').outerHTML : '';
     const perLijst = ic();
     const ICL = w.eval("icoon('LIJST_IC', { kleur: KLEUR.wit })"), ICP = w.eval("icoon('PLAT_IC', { kleur: KLEUR.wit })");
-    controle('Lijsten: de knop staat links van de sorteerknop (7 dec) en toont Per lijst (het icoon van Per lijst uit het sorteermenu)', k.innerHTML === ICL && zien() && k.nextElementSibling === d.getElementById('sorteren') && k.getAttribute('aria-label') === 'Per lijst' && !w.__doen.platLijst);
+    controle('Lijsten: de knop staat links van de sorteerknop (7 dec) en toont Per lijst (het icoon van Per lijst uit het sorteermenu)', k.innerHTML === ICL && zien() && k.nextElementSibling === d.getElementById('sorteren') && k.getAttribute('aria-pressed') === 'false' && !w.__doen.platLijst);
     k.click(); await stil(30);
-    controle('een tik: Eén lijst, het icoon toont dat', k.innerHTML === ICP && w.__doen.platLijst && k.getAttribute('aria-label') === 'Eén lijst' && ic() !== perLijst && (await w.__doen.kvGet('platLijst')) === '1');
+    controle('een tik: Eén lijst, het icoon toont dat', k.innerHTML === ICP && w.__doen.platLijst && k.getAttribute('aria-pressed') === 'true' && ic() !== perLijst && (await w.__doen.kvGet('platLijst')) === '1');
     k.click(); await stil(30);
-    controle('nog een tik: weer Per lijst', !w.__doen.platLijst && k.getAttribute('aria-label') === 'Per lijst' && ic() === perLijst);
+    controle('nog een tik: weer Per lijst', !w.__doen.platLijst && k.getAttribute('aria-pressed') === 'false' && ic() === perLijst);
     d.getElementById('tab-archief').click(); await stil(30);
     controle('in Gedaan geen knop', !zien());
     d.getElementById('tab-doen').click(); await stil(30); w.__doen.kiesMap(''); await rust(300);
@@ -469,14 +469,14 @@ module.exports = async () => {
     const k = d.getElementById('kopDonker'), donker = () => d.documentElement.classList.contains('donker');
     controle('standaard geen knop in de titelbalk', k.hidden);
     await zetKeuze(w, 'titelDonker', '1'); await stil(20);
-    controle('instelling aan: de knop toont Licht (de zon), links van Per lijst / Eén lijst (7 dec)', !k.hidden && k.getAttribute('aria-label') === 'Licht' && !!k.querySelector('circle') && k.nextElementSibling === d.getElementById('kopIndeling') && !donker());
+    controle('instelling aan: de knop toont Licht (de zon), links van Per lijst / Eén lijst (7 dec)', !k.hidden && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Donker' && !!k.querySelector('circle') && k.nextElementSibling === d.getElementById('kopIndeling') && !donker());
     k.click(); await stil(30);
-    controle('tik: donker, de knop toont Donker (de maan); Donker staat op Aan', donker() && k.getAttribute('aria-label') === 'Donker' && !k.querySelector('circle') && w.eval('donker.stand') === 'aan');
+    controle('tik: donker, de knop toont Donker (de maan); Donker staat op Aan', donker() && k.getAttribute('aria-pressed') === 'true' && !k.querySelector('circle') && w.eval('donker.stand') === 'aan');
     await kopMenu(w, d);
     const laatste = [...d.querySelectorAll('#sorteerMenu button')].pop();
     controle('sorteermenu: als laatste Donker, aangevinkt', !!laatste && laatste.textContent.trim() === 'Donker' && laatste.getAttribute('aria-checked') === 'true', laatste && laatste.textContent);
     laatste.click(); await stil(30);
-    controle('een tik in het menu: weer licht (Uit), menu dicht, de knop toont Licht', !donker() && w.eval('donker.stand') === 'uit' && d.getElementById('sorteerMenu').hidden && k.getAttribute('aria-label') === 'Licht');
+    controle('een tik in het menu: weer licht (Uit), menu dicht, de knop toont Licht', !donker() && w.eval('donker.stand') === 'uit' && d.getElementById('sorteerMenu').hidden && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Donker');
     w.close();
   }
 };
