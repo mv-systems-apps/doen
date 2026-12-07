@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-114, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-115, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -154,7 +154,8 @@ app opent op Lijsten. Terug op Lijsten zonder iets erboven: "**Doen** afsluiten?
 
 Titelbalk: app-icoon, op Lijsten en Gedaan de gekozen map in zijn kleur (ook de statusbalk; een tik: naar Mappen),
 elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen het icoon. Verder de status
-(wolkje, naar Instellingen), op Lijsten de sorteerknop, en (instelling) het vinkje van Gedaan.
+(wolkje, naar Instellingen), op Lijsten de sorteerknop, (instelling, 7 dec) Per lijst / Eén lijst: het icoon van de
+huidige stand, een tik wisselt, alleen op Lijsten met een map, en (instelling) het vinkje van Gedaan.
 
 ### 5.1 Mappen
 - Huidig (de gekozen map, streep in de mapkleur, vinkje naar Gedaan rechts in de kop), Favorieten (eigen volgorde met
@@ -270,7 +271,7 @@ elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen
 - De titel Synchroniseren is een hint, ook als het blok dicht is: rood bij een probleem (opnieuw aanmelden, niet gelukt,
   geen toegang), oranje als je offline bent en er wijzigingen wachten; anders gewoon (ook bij "even wachten").
 - Op volgorde: Synchroniseren (aangemeld als, OneDrive-map, Bijgewerkt, Nu synchroniseren, afmelden), Lijsten (per
-  apparaat: Openen met, Nieuw item, Volgende week vanaf, Standaard tonen), Weergave (per apparaat: Tabbalk, Gedaan in
+  apparaat: Openen met, Nieuw item, Volgende week vanaf, Standaard tonen), Weergave (per apparaat: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in
   de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer: 25 · 50 · 100 · 150 · 250, standaard 50; Donker: Uit · Aan · Systeem · Op tijd · Zon, standaard
   Uit; bij Op tijd Donker vanaf / Licht vanaf met een keuzelijst per half uur (zoals Thuis; zonder de tijd van de andere regel), bij Zon Donker vanaf / Licht vanaf van
   1 uur voor tot 1 uur na zonsondergang/-opgang en de Plaats), Bewaren (Gedaan bijhouden: het aantal

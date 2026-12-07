@@ -228,7 +228,7 @@ module.exports = async () => {
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     const sw = (id) => d.getElementById(id), aan = (id) => sw(id).getAttribute('aria-checked') === 'true', kop = d.getElementById('kopMap');
     const rijen = () => [...sw('swTabbalk').closest('.kaart').querySelectorAll('.rij .label')].map((x) => x.textContent).join('|');
-    controle('volgorde: Tabbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
+    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Per lijst / Eén lijst in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
     controle('standaard: tabbalk aan, de rest uit', aan('swTabbalk') && !aan('swTitelArchief') && !aan('swCompact') && !aan('swNaast') && !aan('swZoom') && !d.body.classList.contains('geentabbalk') && !d.body.classList.contains('titelarchief') && !d.body.classList.contains('naast'));
     d.getElementById('tab-instellingen').click(); await stil(30);
     sw('swTabbalk').click(); await stil(30);
@@ -431,6 +431,33 @@ module.exports = async () => {
     kop('bewaren').click(); await stil(30); w.close();
     w = await start(od, true, idb); await rust(800); d = w.document;
     controle('per apparaat onthouden: na opnieuw starten staat Bewaren open', open() === 'bewaren', open());
+    w.close();
+  }
+  /* 5zD6. Per lijst / Eén lijst in de titelbalk (7 dec; Weergave, per apparaat, standaard uit): links van het Gedaan-vinkje,
+     het icoon toont de huidige stand, een tik wisselt; alleen op Lijsten met een map. */
+  if (deel('5zD6 Per lijst / Eén lijst in de titelbalk (7 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    d.getElementById('tab-doen').click(); await stil(30);
+    const k = d.getElementById('kopIndeling'), zien = () => !k.hidden && w.getComputedStyle(k).display !== 'none';
+    controle('standaard uit: geen knop', !zien());
+    d.getElementById('tab-instellingen').click(); await stil(30);
+    d.getElementById('swTitelIndeling').click(); await stil(30);
+    controle('instelling aan (per apparaat bewaard); op Instellingen geen knop', d.getElementById('swTitelIndeling').getAttribute('aria-checked') === 'true' && (await w.__doen.kvGet('titelIndeling')) === '1' && !zien());
+    d.getElementById('tab-doen').click(); await stil(30);
+    const ic = () => k.querySelector('svg') ? k.querySelector('svg').outerHTML : '';
+    const perLijst = ic();
+    const ICL = w.eval("icoon('LIJST_IC', { kleur: KLEUR.wit })"), ICP = w.eval("icoon('PLAT_IC', { kleur: KLEUR.wit })");
+    controle('Lijsten: de knop staat links van het Gedaan-vinkje en toont Per lijst (het icoon van Per lijst uit het sorteermenu)', k.innerHTML === ICL && zien() && k.nextElementSibling === d.getElementById('kopArchief') && k.getAttribute('aria-label') === 'Per lijst' && !w.__doen.platLijst);
+    k.click(); await stil(30);
+    controle('een tik: Eén lijst, het icoon toont dat', k.innerHTML === ICP && w.__doen.platLijst && k.getAttribute('aria-label') === 'Eén lijst' && ic() !== perLijst && (await w.__doen.kvGet('platLijst')) === '1');
+    k.click(); await stil(30);
+    controle('nog een tik: weer Per lijst', !w.__doen.platLijst && k.getAttribute('aria-label') === 'Per lijst' && ic() === perLijst);
+    d.getElementById('tab-archief').click(); await stil(30);
+    controle('in Gedaan geen knop', !zien());
+    d.getElementById('tab-doen').click(); await stil(30); w.__doen.kiesMap(''); await rust(300);
+    controle('zonder map (Map?) geen knop: niets te kiezen', !zien());
     w.close();
   }
 };

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-jU98JdVPC7z7mLazuyTXtPuRzVNlshLBaJmkYbiS0ME='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-l6G7eSHvz4e90hH+sJ5IkksUsHRvppNUvtTu4Gj/Cbw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -81,7 +81,8 @@
   #wolk.krap{flex-shrink:1}
   #wolkTekst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #sorteren{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
-  #sorteren[hidden]{display:none}
+  #sorteren[hidden],#kopIndeling[hidden]{display:none}
+  #kopIndeling{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #kopArchief{display:none;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;align-items:center;justify-content:center;border-radius:var(--r)}
   body.titelarchief #kopArchief{display:flex} /* Weergave: Gedaan in de titelbalk */
   #kopArchief[aria-pressed="true"]{background:rgba(var(--wit-rgb),.22)} /* in Gedaan: een tik gaat terug naar Lijsten */
@@ -773,6 +774,8 @@
   </button>
   <!-- De sorteerknop van Lijsten: rechts in de kop, altijd te bereiken, ook tijdens zoeken. -->
   <button id="sorteren" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="sorteerMenu" hidden></button>
+  <!-- Weergave Per lijst / Eén lijst in de titelbalk (7 dec): het icoon toont de huidige stand, een tik wisselt; op Lijsten met een map. -->
+  <button id="kopIndeling" type="button" hidden></button>
   <!-- Weergave Gedaan in de titelbalk: naar Gedaan en terug naar Lijsten; helemaal rechts, zodat hij niet verspringt als de sorteerknop wegvalt. -->
   <button id="kopArchief" type="button" aria-label="Gedaan" aria-pressed="false">
     <svg class="kl-kop-icoon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.3l2.8 2.8 5.2-5.6"></path></svg>
@@ -830,6 +833,7 @@
       <div class="kopbalk"><h2>Weergave</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="rij"><span class="label" id="tabbalkLabel">Tabbalk</span><button class="schakel" id="swTabbalk" type="button" role="switch" aria-labelledby="tabbalkLabel"></button></div>
+        <div class="rij"><span class="label" id="titelIndelingLabel">Per lijst / Eén lijst in de titelbalk</span><button class="schakel" id="swTitelIndeling" type="button" role="switch" aria-labelledby="titelIndelingLabel"></button></div>
         <div class="rij"><span class="label" id="titelArchiefLabel">Gedaan in de titelbalk</span><button class="schakel" id="swTitelArchief" type="button" role="switch" aria-labelledby="titelArchiefLabel"></button></div>
         <div class="rij"><span class="label" id="compactLabel">Knoppen zonder bijschrift</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
         <div class="rij"><span class="label" id="naastLabel">Bijschrift naast het icoon</span><button class="schakel" id="swNaast" type="button" role="switch" aria-labelledby="naastLabel"></button></div>
@@ -878,7 +882,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-114</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-115</div>
   </section>
 </main>
 
@@ -3336,6 +3340,7 @@ const KEUZES = {
   toonNotities: { lees: (v) => { toonNotities = v !== '0'; }, waarde: () => (toonNotities ? '' : '0'), leeg: () => { toonNotities = true; } },
   /* Weergave (per apparaat): tabbalk standaard aan, de rest standaard uit. */
   tabbalk: { lees: (v) => { tabbalk = v !== '0'; }, waarde: () => (tabbalk ? '' : '0'), leeg: () => { tabbalk = true; } },
+  titelIndeling: { lees: (v) => { titelIndeling = v === '1'; }, waarde: () => (titelIndeling ? '1' : ''), leeg: () => { titelIndeling = false; } },
   titelArchief: { lees: (v) => { titelArchief = v === '1'; }, waarde: () => (titelArchief ? '1' : ''), leeg: () => { titelArchief = false; } },
   naast: { lees: (v) => { naast = v === '1'; }, waarde: () => (naast ? '1' : ''), leeg: () => { naast = false; } },
   inzoomen: { lees: (v) => { inzoomen = v === '1'; }, waarde: () => (inzoomen ? '1' : ''), leeg: () => { inzoomen = false; } },
@@ -3706,7 +3711,7 @@ let toonActies = true, toonNotities = true; // Lijsten (per apparaat): nooit all
 const filterPast = (u, x) => (!u.prio || (x.prio || '') === u.prio) && (!u.vast || x.vast === true || x.vast === '1');
 const filterAan = (u) => !!(u.prio || u.vast);
 const mapFilter = () => zoekTekens($('mapTekst').value); // het map- en lijstscherm
-let tabbalk = true, titelArchief = false, naast = false; // Weergave (per apparaat): zie weergaveToepassen
+let tabbalk = true, titelArchief = false, titelIndeling = false, naast = false; // Weergave (per apparaat): zie weergaveToepassen
 let inzoomen = false;        // inzoomen toestaan (per apparaat); standaard uit
 let nieuwBewerken = false;   // Nieuw item (per apparaat): na toevoegen meteen het bewerkscherm
 let gekoppeld = false;
@@ -7771,7 +7776,20 @@ bijFormaat(kopPassen);
 /* De sorteerknop: opent een menu. In Lijsten met een gekozen map: Per lijst / Eén lijst en Op datum / A–Z;
    in het lijstscherm en bij Zonder map alleen de volgorde (daar zijn geen lijstkoppen). Het icoon toont de volgorde. */
 function indelingKiesbaar() { return !!gekozen && !$('scherm-doen').hidden && !deel.el; }
+/* Per lijst / Eén lijst in de titelbalk (Weergave, per apparaat; 7 dec, handig op de laptop): het icoon van de huidige
+   stand (zoals in het sorteermenu), een tik wisselt; alleen waar je kunt kiezen (Lijsten met een map). */
+function indelingKnop() {
+  const k = $('kopIndeling'), zien = titelIndeling && gekoppeld && indelingKiesbaar();
+  k.hidden = !zien;
+  if (!zien) return;
+  const l = platLijst ? 'Eén lijst' : 'Per lijst';
+  if (k.getAttribute('aria-label') === l) return;
+  k.setAttribute('aria-label', l);
+  k.innerHTML = icoon(platLijst ? 'PLAT_IC' : 'LIJST_IC', { kleur: KLEUR.wit });
+}
+$('kopIndeling').addEventListener('click', () => { if (indelingKiesbaar()) sorteerKiezen(platLijst ? 'lijst' : 'plat'); });
 function sorteerKnop() {
+  indelingKnop();
   const k = $('sorteren');
   /* Ook in het mapscherm: daar sorteert hij Lijst?. */
   const mapScherm = !!mapSchermStand.id && deel.el === $('mapScherm') && !$('mapScherm').hidden;
@@ -9392,6 +9410,8 @@ function weergaveToepassen() {
   $('swTabbalk').setAttribute('aria-checked', String(tabbalk));
   document.body.classList.toggle('titelarchief', titelArchief);
   $('swTitelArchief').setAttribute('aria-checked', String(titelArchief));
+  $('swTitelIndeling').setAttribute('aria-checked', String(titelIndeling));
+  sorteerKnop();
   document.body.classList.toggle('naast', naast);
   $('swNaast').setAttribute('aria-checked', String(naast));
   /* Knoppen zonder bijschrift aan: Bijschrift naast het icoon kan dan niet (grijs); de stand blijft bewaard. */
@@ -9408,6 +9428,7 @@ function weergaveToepassen() {
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); weergaveToepassen(); });
 $('swLijstMerk').addEventListener('click', () => { lijstMerk = !lijstMerk; keuzeBewaren('lijstMerk'); weergaveToepassen(); tekenLijsten(); });
 $('swTabbalk').addEventListener('click', () => { tabbalk = !tabbalk; keuzeBewaren('tabbalk'); weergaveToepassen(); tekenLijsten(); });
+$('swTitelIndeling').addEventListener('click', () => { titelIndeling = !titelIndeling; keuzeBewaren('titelIndeling'); weergaveToepassen(); });
 $('swTitelArchief').addEventListener('click', () => { titelArchief = !titelArchief; keuzeBewaren('titelArchief'); weergaveToepassen(); tekenLijsten(); }); // de regel naar Archief op Lijsten
 $('swNaast').addEventListener('click', () => { naast = !naast; /* grijs (disabled) bij Knoppen zonder bijschrift: dan komt er geen klik */ keuzeBewaren('naast'); weergaveToepassen(); });
 $('swZoom').addEventListener('click', () => { inzoomen = !inzoomen; keuzeBewaren('inzoomen'); weergaveToepassen(); });
