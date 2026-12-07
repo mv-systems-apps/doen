@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-7hWa3qr5FNqxJ1NQDtciL48QuJVg+vw9854NRdqAFLQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/4poixxaN3gEUPnU73UQa25fIf53Nq9exiabH7UyHQ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -8243,7 +8243,7 @@ function zoekVolgorde() {
    zo beginnen, "@Huis ?" = Lijst?. Een mapnaam mag spaties hebben: de langste naam die past, wint. Map? heet "Map?". */
 const ZONDER_LIJST = zoekVorm('Lijst?'), zonderLijstTeken = (x) => x === '?' || x === ZONDER_LIJST; // "@Huis ?" en "@Huis Lijst?" 
 function atDelen(ruw) {
-  const rest = ruw.replace(/^\s*@/, '');
+  const rest = ruw.replace(IS_AT, '');
   const r = zoekVorm(rest);
   const mappen = mapLijst().map((c) => [c.id, c.naam]).concat([['', 'Map?']]).sort((x, y) => y[1].length - x[1].length);
   for (const [b, naam] of mappen) {
@@ -8271,6 +8271,9 @@ function atLijstZoek(b, rest) {
 const IS_ALLE = /^\s*\/\s*=/, IS_HIER = /^\s*=/, IS_TEKEN = /^\s*\/?\s*=/;
 /* * met hooguit een half woord erachter (7 dec): boven de balk de favoriete mappen; een keuze wordt "@Map ". */
 const IS_FAV = /^\s*\*\s*(\S*)$/;
+/* @ vooraan (map en lijst); één regel voor overal (review 7 dec). Boven de balk keuzes bij @, = of * (atOpties). */
+const IS_AT = /^\s*@/;
+const metAtKeuzes = (v) => IS_AT.test(v) || IS_TEKEN.test(v) || IS_FAV.test(v);
 const isMappen = (alle) => (alle ? zoekVolgorde() : gekozen ? [gekozen] : []);
 function isDelen(ruw) {
   const alle = IS_ALLE.test(ruw), r = zoekVorm(ruw.replace(IS_TEKEN, ''));
@@ -8303,7 +8306,7 @@ function tekenAtZoeken(doel, d) {
   const b = d.b, m = b ? modelVan(b) : centraalModel;
   if (b && !m) {
     /* Nog niet op dit apparaat: ophalen, dan opnieuw tekenen (zoals het mapscherm). */
-    if (navigator.onLine && !atHalen.has(b)) { atHalen.add(b); kopieHalen(b).then(() => { atHalen.delete(b); if (/^\s*@/.test($('doenTekst').value)) tekenLijsten(); }); }
+    if (navigator.onLine && !atHalen.has(b)) { atHalen.add(b); kopieHalen(b).then(() => { atHalen.delete(b); if (IS_AT.test($('doenTekst').value)) tekenLijsten(); }); }
     const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = navigator.onLine ? 'Laden…' : 'Niet doorzocht (offline)'; doel.appendChild(p); return;
   }
   const kleur = kleurVan(b ? centraalModel.mappen.get(b) : null);
@@ -8345,7 +8348,7 @@ function atTreffers(lijst, naam, w) {
 /* Boven de balk bij @: eerst de mappen (Map? bovenaan), na een map de lijsten (met Lijst?); typen filtert, een tik vult aan. */
 function atKeuze() {
   const vak = $('doenTekst');
-  if (document.activeElement !== vak || !(/^\s*@/.test(vak.value) || IS_TEKEN.test(vak.value) || IS_FAV.test(vak.value)) || zoekMenuOpen) return;
+  if (document.activeElement !== vak || !metAtKeuzes(vak.value) || zoekMenuOpen) return;
   let opties = [];
   if (IS_FAV.test(vak.value)) {
     const w = zoekVorm(IS_FAV.exec(vak.value)[1]);
@@ -8363,7 +8366,7 @@ function atKeuze() {
   /* Zolang er na de mapnaam nog geen spatie staat, kies je nog een map ("@Werk" kan ook "@Werk BV" worden). */
   /* Na de mapnaam iets wat geen begin van een lijstnaam is (een zoekterm): toch de lijsten waar het in staat (6 dec),
      behalve als een andere map zo begint ("@Werk B" kan nog "@Werk BV" worden). */
-  const getypt = zoekVorm(vak.value.replace(/^\s*@/, ''));
+  const getypt = zoekVorm(vak.value.replace(IS_AT, ''));
   const nogMap = d.heel && mapLijst().some((c) => c.naam !== d.mapNaam && zoekVorm(c.naam).indexOf(getypt) === 0);
   if (!d.heel || (!/\s$/.test(vak.value) && !d.lijst && (!d.zoek || nogMap))) {
     const w = d.heel ? zoekVorm(d.mapNaam) : d.mapDeel;
@@ -8382,8 +8385,8 @@ function atKeuze() {
 }
 /* De keuzes boven de balk bij @ en =: een tik (of Tab: de bovenste) vult aan. */
 function atOpties(vak, opties) {
-  if (!opties.length) { if (tagLijst.getAttribute('aria-label') === 'Map en lijst') tagLijst.hidden = true; return; }
-  tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Map en lijst');
+  if (!opties.length) { if (tagLijst.dataset.soort === 'at') tagLijst.hidden = true; return; }
+  tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Map en lijst'); tagLijst.dataset.soort = 'at'; // een eigen vlag, niet het label
   for (const [ic, naam, grijs, tekst] of opties) {
     const k = document.createElement('button');
     k.type = 'button'; k.className = 'tagoptie atoptie'; k.setAttribute('role', 'option');
@@ -8562,7 +8565,7 @@ function tekenLijsten() {
   /* /= : lijsten in alle mappen; de ontbrekende mappen ophalen zoals bij / (alleZoek). */
   if (IS_ALLE.test(ruw)) { $('doenFilters').hidden = true; alleZoekStart(); tekenAtZoeken(doel, isDelen(ruw)); return; }
   if (tk.alle || tk.fav) { $('doenFilters').hidden = true; tekenAlleZoeken(doel, tk); return; }
-  if (/^\s*@/.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, atDelen(ruw)); return; }
+  if (IS_AT.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, atDelen(ruw)); return; }
   if (IS_HIER.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, isDelen(ruw)); return; }
   if (alleZoek.aan) alleZoekKlaar();
   /* Gekozen map zonder kopie op dit apparaat: eerst ophalen (ontwerp §4.4). */
@@ -8764,7 +8767,7 @@ function atToevoegen(inp, soort) {
   /* De naam zoals getypt (zoekVorm maakt kleine letters): de woorden na de mapnaam en de lijstnaam. */
   const woorden = (t) => String(t).trim().split(/\s+/).filter(Boolean).length;
   const lijstWoorden = !d.lijst ? 0 : zonderLijstTeken(d.lijst) ? 1 : woorden(d.lijst);
-  const naam = d.heel && d.zoek ? schoonTekst(ruw.replace(is ? IS_TEKEN : /^\s*@/, '').trim().split(/\s+/).slice((is ? 0 : woorden(d.mapNaam)) + lijstWoorden).join(' ')) : '';
+  const naam = d.heel && d.zoek ? schoonTekst(ruw.replace(is ? IS_TEKEN : IS_AT, '').trim().split(/\s+/).slice((is ? 0 : woorden(d.mapNaam)) + lijstWoorden).join(' ')) : '';
   if (!naam) { inp.focus(); return; }
   const b = d.b, m = b ? modelVan(b) : centraalModel;
   if (b && !m) { sluitMelding(M.map, [{ vet: d.mapNaam }, ' is nog niet geladen.']); return; }
@@ -8864,12 +8867,12 @@ let zoekMenuOpen = null; // de knop waarvan het menu open is
 function zoekMenuDicht() {
   if (!zoekMenuOpen) return;
   zoekMenuOpen.setAttribute('aria-expanded', 'false');
-  zoekMenuOpen = null; tagLijst.hidden = true; tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Tags');
+  zoekMenuOpen = null; tagLijst.hidden = true; tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Tags'); tagLijst.dataset.soort = 'tags';
 }
 /* Het zoekmenu van een balk: knop, vak en welke keuzes. */
 function zoekMenu(knop, vak, keuzes) {
   if (zoekMenuOpen) { const was = zoekMenuOpen; zoekMenuDicht(); if (was === knop) return; }
-  tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'menu'); tagLijst.setAttribute('aria-label', 'Zoeken');
+  tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'menu'); tagLijst.setAttribute('aria-label', 'Zoeken'); tagLijst.dataset.soort = 'zoek';
   for (const [k, naam] of ZOEKMENU.filter(([k]) => keuzes.indexOf(k) !== -1)) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tagoptie menuoptie'; b.setAttribute('role', 'menuitem'); b.dataset.menu = k;
@@ -8904,7 +8907,7 @@ $('logZoek').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.pre
 const tagLijst = document.createElement('div');
 tagLijst.id = 'tagLijst';
 tagLijst.setAttribute('role', 'listbox');
-tagLijst.setAttribute('aria-label', 'Tags');
+tagLijst.setAttribute('aria-label', 'Tags'); tagLijst.dataset.soort = 'tags';
 tagLijst.hidden = true;
 document.body.appendChild(tagLijst);
 /* Tagkeuze. Zoekvak: het hele vak is "#…", kiezen zet de tag en sluit het toetsenbord; lijst boven de balk.
@@ -8932,7 +8935,7 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
     const tags = tagTelling(bron()).filter((t) => t.sleutel.indexOf(k) === 0 && !(inTekst && t.tekst === d.w));
     if (!tags.length) { tagLijst.hidden = true; return; }
     tagLijst.innerHTML = '';
-    tagLijst.setAttribute('aria-label', 'Tags');
+    tagLijst.setAttribute('aria-label', 'Tags'); tagLijst.dataset.soort = 'tags';
     for (const t of tags) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'tagoptie'; b.setAttribute('role', 'option');
@@ -9029,7 +9032,7 @@ function plusKeuze(vakId, knopId, wat, bestaat, voegToe, zoekteken, standaard) {
     if (!nieuw.length) { standaard(); return; }
     tagLijst.innerHTML = '';
     tagLijst.setAttribute('role', 'listbox');
-    tagLijst.setAttribute('aria-label', 'Toevoegen');
+    tagLijst.setAttribute('aria-label', 'Toevoegen'); tagLijst.dataset.soort = 'toevoegen';
     for (const k of nieuw) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'tagoptie nieuw'; b.setAttribute('role', 'option'); b.dataset.soort = k;
@@ -9074,7 +9077,7 @@ function bovensteOpenen(waar, vak, b) {
 $('doenTekst').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); return; }
   /* Tab bij @ of = (7 dec): aanvullen met de bovenste keuze boven de balk (map, dan lijst). */
-  if (e.key === 'Tab' && !e.shiftKey && (/^\s*@/.test($('doenTekst').value) || IS_TEKEN.test($('doenTekst').value) || IS_FAV.test($('doenTekst').value)) && !tagLijst.hidden && tagLijst.getAttribute('aria-label') === 'Map en lijst') {
+  if (e.key === 'Tab' && !e.shiftKey && metAtKeuzes($('doenTekst').value) && !tagLijst.hidden && tagLijst.dataset.soort === 'at') {
     const k = tagLijst.querySelector('.atoptie');
     if (k) { e.preventDefault(); k.click(); }
   }
