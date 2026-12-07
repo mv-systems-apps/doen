@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: de Lijsten-tab: toevoegen, blokken, filters, sorteren, zoeken, vegen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze } = require('./hulp-dom.cjs');
+const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -908,7 +908,7 @@ module.exports = async () => {
     for (const g of ['open', 'gedaan', 'map']) { d.getElementById('vegen-' + g + '-h').click(); await stil(20); const ops = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()); w.__doen.sluitKeuze(); await stil(10);
       controle('Vegen › ' + g + ': Menu is een keuze (vóór Niets)', ops.slice(-2).join() === 'Menu,Niets', ops); }
     d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
-    const druk = async (el) => { const e = new w.Event('pointerdown', { bubbles: true }); Object.defineProperties(e, { pointerType: { value: 'touch' }, isPrimary: { value: true }, clientX: { value: 80 }, clientY: { value: 200 }, pointerId: { value: 7 } }); el.dispatchEvent(e); await slaap(600); const u = new w.Event('pointerup', { bubbles: true }); Object.defineProperties(u, { pointerType: { value: 'touch' }, pointerId: { value: 7 } }); el.dispatchEvent(u); el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, detail: 1 })); await stil(30); };
+    const druk = (el) => vinger(w, el);
     const menu = () => [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join();
     await druk(d.querySelector('#doenLijst .actierij[data-id="im001"] .tekstknop'));
     controle('lang indrukken op een actie: het menu van de regel (zonder Menu zelf), met vastzetten en prioriteit; geen bewerkscherm', /^Afvinken,Leesvenster,Welke lijst\?,Vastzetten/.test(menu()) && !/Menu/.test(menu()) && d.getElementById('actieScherm').hidden, menu());

@@ -12,6 +12,14 @@ const html = fs.readFileSync(APP, 'utf8');
 async function kopMenu(w, d, x, toets) { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: toets ? 0 : x == null ? 300 : x, clientY: toets ? 0 : 30 }); (toets ? d.activeElement : d.querySelector('body > header')).dispatchEvent(e); await new Promise((r) => setTimeout(r, 20)); return e.defaultPrevented; }
 /* Kies in dat menu 'lijst', 'plat', 'datum', 'az', 'acties', 'notities' of 'donker'. */
 async function sorteerKies(w, d, wat) { await kopMenu(w, d); d.querySelector('#sorteerMenu [data-wat="' + wat + '"]').click(); await new Promise((r) => setTimeout(r, 30)); }
+/* Zoals een vinger (review 7 dec: één plek): lang indrukken (pointerdown, ms wachten, pointerup en de klik erna), en vegen
+   (pointerdown, twee keer bewegen, pointerup). */
+async function druk(w, el, ms = 600, x = 80, y = 200) {
+  const e = new w.Event('pointerdown', { bubbles: true }); Object.defineProperties(e, { pointerType: { value: 'touch' }, isPrimary: { value: true }, clientX: { value: x }, clientY: { value: y }, pointerId: { value: 7 } }); el.dispatchEvent(e);
+  await new Promise((r) => setTimeout(r, ms));
+  const u = new w.Event('pointerup', { bubbles: true }); Object.defineProperties(u, { pointerType: { value: 'touch' }, pointerId: { value: 7 } }); el.dispatchEvent(u);
+  el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, detail: 1 })); await new Promise((r) => setTimeout(r, 30));
+}
 async function kiesMapNaam(w, d, naam) { const id = w.__doen.mapLijst().find((c) => c.naam === naam).id; d.querySelector('#mapLijst .maprij[data-id="' + id + '"] .mapknop').click(); await new Promise((r) => setTimeout(r, 300)); }
 const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 /* Wachten tot het scherm klaar is, in plaats van een vaste korte tijd: minstens min ms (zoals vroeger slaap), daarna tot
@@ -275,5 +283,5 @@ async function zetKeuze(w, naam, waarde) {
   await w.eval('keuzeBewaren(' + JSON.stringify(naam) + ')');
   w.eval('weergaveToepassen(); tekenAlles()');
 }
-module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };
