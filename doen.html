@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-wUCHceZ8uXiGurosoDGBfzqzHNdTAOixOKK0u1Hiu/g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-wfp94E+cj/BkwZA1TCAi0FppznXXbbjxUmhTERJuBnQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -306,6 +306,7 @@
      de kop van de app, zodat je ziet dat het geen echte map of lijst is. */
   .maprij .nm.grijs,.optie .nm.grijs,.tagoptie .nm.grijs,.kopbalk .kopnaam.grijs,.kopbalk.zonderlijst h3,.kopbalk.zonderlijst .kopnaam{color:var(--grijs);font-style:italic}
   .veld .nm.grijs,#kopNaam.zonder,.leesplekregel .zonder{font-style:italic}
+  .nm.grijs.recht{font-style:normal}
   .backupbestand .tal{color:var(--grijs);font-size:17px}
   .bic{display:flex;align-items:center;flex-shrink:0}
   .leeg{padding:28px 18px;text-align:center;color:var(--zacht);font-size:17px;line-height:1.45}
@@ -895,7 +896,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-138</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-139</div>
   </section>
 </main>
 
@@ -5603,6 +5604,8 @@ function keuzeOptie(o, kies) {
   b.querySelector('.nm').textContent = o.naam;
   if (o.merk) { b.querySelector('.nm').dataset.merkVh = ''; blokMerk(b.querySelector('.nm'), o.merk); }
   if (o.grijs) b.querySelector('.nm').classList.add('grijs');
+  if (o.recht) b.querySelector('.nm').classList.add('recht'); // grijs maar niet schuin (het vraagteken van Zonder lijst, 7 dec)
+  if (o.label) b.setAttribute('aria-label', o.label);
   /* sub: tekst, of stukken waarvan { grijs: '…' } grijs wordt. */
   if (o.sub) {
     const s = document.createElement('span'); s.className = 'sub';
@@ -9082,8 +9085,9 @@ function tekenLijstVeld() {
   const m = modelVan(bewerkStand.map), n = bewerkStand.nieuweLijst;
   const l = n && n.id === bewerkStand.lijst ? n : bewerkStand.lijst && m ? m.lijsten.get(bewerkStand.lijst) : null;
   const nm = $('actieLijst').querySelector('.nm');
-  nm.textContent = l ? l.naam : 'Lijst?';
-  nm.classList.toggle('grijs', !l);
+  /* Zonder lijst (7 dec): alleen een grijs vraagteken, rechtop; "Zonder lijst" voor de schermlezer. */
+  if (l) nm.textContent = l.naam; else { nm.textContent = ''; const q = document.createElement('span'); q.setAttribute('aria-hidden', 'true'); q.textContent = '?'; const v = document.createElement('span'); v.className = 'vh'; v.textContent = 'Zonder lijst'; nm.append(q, v); }
+  nm.classList.toggle('grijs', !l); nm.classList.toggle('recht', !l);
   $('actieLijst').querySelector('.lijstplek').innerHTML = l ? LIJST_IC : icoon('LIJST_IC', { kleur: KLEUR.grijs });
 }
 /* Iconen in de velden notitie en link. */
@@ -9155,7 +9159,7 @@ function lijstPaneel(m, kleur, huidig, kies, nieuw, extra) {
   const opt = (l) => ({ id: l.id, naam: l.naam, actief: huidig === l.id, icoon: '<span class="lijstic">' + ic + '</span>', merk: l.id ? merkVan(l) : '' });
   const fav = lijstFavorieten(m), over = lijstGewoon(m).concat(extra ? [extra] : []), overig = lijstOpzij(m);
   keuzeLijst({ titel: 'Welke lijst?', kies, allesKlappen: true,
-    secties: [{ opties: [{ id: '', naam: 'Lijst?', grijs: true, actief: !huidig, icoon: '<span class="lijstic">' + lijstIcoon(kleur, true) + '</span>' }] },
+    secties: [{ opties: [{ id: '', naam: '?', label: 'Zonder lijst', grijs: true, recht: true, actief: !huidig, icoon: '<span class="lijstic">' + lijstIcoon(kleur, true) + '</span>' }] },
       { titel: 'Favorieten', merk: 'fav', opties: fav.map((l) => Object.assign(opt(l), { merk: '' })), tal: String(fav.length) }, // de ster achter de kop, niet achter de namen
       { titel: 'Lijsten', opties: over.map(opt), tal: String(over.length), ingeklapt: !!fav.length && !over.some((l) => l.id === huidig) }]
       .concat(overig.length ? [{ titel: 'Overig', merk: 'laag', opties: overig.map((l) => Object.assign(opt(l), { merk: '' })), tal: String(overig.length), ingeklapt: !overig.some((l) => l.id === huidig) }] : []) });

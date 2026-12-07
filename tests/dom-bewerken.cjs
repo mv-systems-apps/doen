@@ -197,11 +197,11 @@ module.exports = async () => {
     w.__doen.kiesMap(huisId); await stil(30);
     w.__doen.actieOpenen('i1111'); await stil(30);
     const velden = [...d.querySelectorAll('#actieScherm .veld')].map((x) => { const l = x.querySelector(':scope > label, :scope > .label2, :scope > .vh'); return l ? l.textContent + (l.classList.contains('vh') ? '' : '!') : ''; }).join();
-    controle('velden: geen zichtbare labels meer (1 dec); Wanneer, Herhalen, Link, Lijst en Map alleen voor de schermlezer; Lijst toont Geen (grijs)', velden === ',,,Wanneer,Herhalen,Link,Lijst,Map' && d.getElementById('actieNaam').getAttribute('aria-label') === 'Naam' && d.querySelector('#actieLijst .nm').textContent === 'Lijst?' && d.querySelector('#actieLijst .nm').classList.contains('grijs'), velden);
+    controle('velden: geen zichtbare labels meer (1 dec); Wanneer, Herhalen, Link, Lijst en Map alleen voor de schermlezer; Lijst toont zonder lijst een grijs, rechtop vraagteken (7 dec), "Zonder lijst" voor de schermlezer', velden === ',,,Wanneer,Herhalen,Link,Lijst,Map' && d.getElementById('actieNaam').getAttribute('aria-label') === 'Naam' && d.querySelector('#actieLijst .nm [aria-hidden]').textContent === '?' && d.querySelector('#actieLijst .nm .vh').textContent === 'Zonder lijst' && d.querySelector('#actieLijst .nm').classList.contains('grijs') && w.getComputedStyle(d.querySelector('#actieLijst .nm')).fontStyle !== 'italic', velden);
     controle('omzetknop naast de prullenbak: Omzetten naar notitie', d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar notitie' && !d.getElementById('actieOmzetten').closest('[hidden]'));
     d.getElementById('actieLijst').click(); await stil(20);
     const opts = () => [...d.querySelectorAll('#keuze .optie')].filter((o) => !o.hidden).map((o) => o.textContent).join();
-    controle('paneel "Welke lijst?": Geen bovenaan, dan de lijsten; zoekvak onderaan', d.getElementById('keuze').getAttribute('aria-label') === 'Welke lijst?' && opts() === 'Lijst?,Tuin' && !!d.querySelector('#keuze .zoek input'), opts());
+    controle('paneel "Welke lijst?": Geen bovenaan, dan de lijsten; zoekvak onderaan', d.getElementById('keuze').getAttribute('aria-label') === 'Welke lijst?' && opts() === '?,Tuin' && d.querySelector('#keuze .optie').getAttribute('aria-label') === 'Zonder lijst' && w.getComputedStyle(d.querySelector('#keuze .optie .nm')).fontStyle !== 'italic' && !!d.querySelector('#keuze .zoek input'), opts());
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'Tuin').click(); await stil(20);
     controle('kiezen: veld toont Tuin, telt als wijziging, nog niet opgeslagen', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && w.__doen.bewerkGewijzigd() && !/lijst/.test(rec('i1111')));
     d.getElementById('actieOpslaan').click(); await stil(30);
@@ -214,7 +214,7 @@ module.exports = async () => {
     const lijstNaam = (n) => w.eval("!!Array.from(huidigModel().lijsten.values()).find((l) => l.naam === " + JSON.stringify(n) + ")");
     controle('nieuwe naam: gekozen in het veld, maar nog geen lijst (pas bij Opslaan)', d.querySelector('#actieLijst .nm').textContent === 'Schuur' && !d.getElementById('keuze') && !lijstNaam('Schuur'));
     d.getElementById('actieLijst').click(); await stil(20);
-    controle('paneel opnieuw: de nieuwe staat erbij en is gekozen', opts() === 'Lijst?,Tuin,Schuur' && /Schuur/.test(d.querySelector('#keuze .optie.actief').textContent), opts());
+    controle('paneel opnieuw: de nieuwe staat erbij en is gekozen', opts() === '?,Tuin,Schuur' && /Schuur/.test(d.querySelector('#keuze .optie.actief').textContent), opts());
     const zi2 = d.querySelector('#keuze .zoek input'); zi2.value = 'tuin'; zi2.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await stil(20);
     controle('bestaande naam intypen kiest die (geen dubbele lijst)', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && w.__doen.huidigModel().lijsten.size === 1);
     d.getElementById('actieLijst').click(); await stil(20);
@@ -271,7 +271,7 @@ module.exports = async () => {
     w.__doen.actieOpenen('i1111'); await stil(30);
     const nv = d.getElementById('actieNotitie'); nv.value = 'mijn notitie'; nv.dispatchEvent(new w.Event('input'));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'i1111', veld: 'naam', oud: 'Gras maaien', nieuw: 'Gazon maaien' }, { actie: 'zet', soort: 'item', id: 'i1111', veld: 'notitie', oud: '', nieuw: 'van elders' },{ actie: 'zet', soort: 'item', id: 'i1111', veld: 'lijst', oud: 'l1111', nieuw: '' }], w.__doen.gekozen)); await stil(30);
-    controle('intussen gewijzigd: naam en lijst volgen, je eigen notitie blijft', d.getElementById('actieNaam').value === 'Gazon maaien' && nv.value === 'mijn notitie' && d.querySelector('#actieLijst .nm').textContent === 'Lijst?',
+    controle('intussen gewijzigd: naam en lijst volgen, je eigen notitie blijft', d.getElementById('actieNaam').value === 'Gazon maaien' && nv.value === 'mijn notitie' && d.querySelector('#actieLijst .nm').textContent === '?Zonder lijst',
       [d.getElementById('actieNaam').value, nv.value, d.querySelector('#actieLijst .nm').textContent].join('|'));
     d.getElementById('actieOpslaan').click(); await stil(30);
     const r6 = JSON.parse(rec('i1111'));

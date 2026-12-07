@@ -145,7 +145,7 @@ module.exports = async () => {
     await w.__doen.mapVeldZetten(huis); await stil(20);
     controle('terug naar de eigen map: de eigen lijst weer (Tuin), geen wijziging', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && !w.__doen.bewerkGewijzigd());
     await w.__doen.mapVeldZetten(werk); await stil(20);
-    controle('andere map: Lijst wordt Geen', d.querySelector('#actieMap .nm').textContent === 'Werk' && d.querySelector('#actieLijst .nm').textContent === 'Lijst?' && w.__doen.bewerkGewijzigd());
+    controle('andere map: Lijst wordt Geen', d.querySelector('#actieMap .nm').textContent === 'Werk' && d.querySelector('#actieLijst .nm').textContent === '?Zonder lijst' && w.__doen.bewerkGewijzigd());
     d.getElementById('actieOpslaan').click(); await stil(30);
     controle('Opslaan: weg uit Huis, in Werk (zonder lijst, met notitie en ontv); melding met Ongedaan maken', !w.__doen.modelVan(huis).items.has('i1111') && w.__doen.modelVan(werk).items.get('i1111').notitie === 'kort'
       && !w.__doen.modelVan(werk).items.get('i1111').lijst && !!w.__doen.modelVan(werk).items.get('i1111').ontv && /Gras maaien staat nu in Werk/.test(d.getElementById('meldingen').textContent) && !d.querySelector('#doenLijst .actierij[data-id="i1111"]'));
