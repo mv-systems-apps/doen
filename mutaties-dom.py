@@ -553,7 +553,7 @@ M = [
     ('5zBZ geen minstens', ": (mist ? 'Minstens ' : '') + telTekst(weg, een, meer);", ": telTekst(weg, een, meer);"),
     ('5zBZ archief alleen de gekozen map', "alle: () => alleModellen().map((m) => m.archief).filter(Boolean),", "alle: () => [huidigModel().archief],"),
     ('5zBZ 0 hier: geen vraag', "      if (!weg && !mist) { zet(); return; }", "      if (!weg) { zet(); return; }"),
-    ('5zBZ ook langer vraagt', "      if (!(BEWAREN[k] < BEWAREN[nu])) { zet(); return; }\n", ""),
+    ('5zBZ ook langer vraagt', "      if (!(bewaarPlek(k) < bewaarPlek(nu))) { zet(); return; }\n", ""),
     ('5zC0 Archief kop zonder map', "  const opMap = !$('scherm-doen').hidden || !$('scherm-archief').hidden;", "  const opMap = !$('scherm-doen').hidden;"),
     ('5zC0 Archief kop tik naar Lijsten', "toonScherm($('scherm-doen').hidden && $('scherm-archief').hidden ? 'doen' : 'mappen'));", "toonScherm($('scherm-doen').hidden ? 'doen' : 'mappen'));"),
     ('5zC1 geen Elders', "  if (elders.length) {\n    const open = !lijstenStand.dicht.has('ls:elders');", "  if (false) {\n    const open = !lijstenStand.dicht.has('ls:elders');"),

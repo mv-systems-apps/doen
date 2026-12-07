@@ -66,7 +66,7 @@ MUTATIES = [
   ("gewijzigd: alleen tekstvergelijking (opruimen vergeten in meerDanWachtrij)", "const meerDanWachtrij = opgeruimd > 0 || !!gelezen.omgezet", "const meerDanWachtrij = !!gelezen.omgezet"),
   ("heen-en-weer: schrijven zonder wachtrij bij andere opmaak", "gewijzigd: opgeruimd > 0 || !!gelezen.omgezet || (wachtrij.length > 0 && tekst !== voor) };", "gewijzigd: opgeruimd > 0 || !!gelezen.omgezet || tekst !== voor };"),
   ("herhaaltekst: onthouden dag genegeerd", "const x = dagVan(d), dag = maanddag || x.getDate();", "const x = dagVan(d), dag = x.getDate();"),
-  ("bewaren 6 maanden telt als een jaar", ": 92, '6m': 183, '1j': 365 ", ": 92, '6m': 365, '1j': 365 "),
+  ("bewaren 6 maanden telt als een jaar", "'6m': { m: 6 }, '1j': { m: 12 }", "'6m': { m: 12 }, '1j': { m: 12 }"),
   ("Archief niet begrensd", "logBeperken(model.archief, archiefBewaren(model))", "0"),
   ("kapot record niet teruggeschreven", "    for (const x of kapot) regels.push(' ' + JSON.stringify(x.id) + ': '", "    for (const x of []) regels.push(' ' + JSON.stringify(x.id) + ': '"),
   ("kapot element van een reeks niet teruggeschreven", "      for (const x of kapot) regels.push(' ' + JSON.stringify(x.raw));", "      for (const x of []) regels.push(' ' + JSON.stringify(x.raw));"),
@@ -215,7 +215,8 @@ MUTATIES = [
   ('tekensTekst: - vergeten', "u.prio === 'hoog' ? '!' : u.prio === 'laag' ? '-' : '');\n}", "u.prio === 'hoog' ? '!' : '');\n}"),
   ('klaar: tijdstip wijzigen maakt een heropend item weer gedaan', "if (h.veld === 'klaar' && oud !== '' && nieuw !== '' && cur === '') return", "if (false) return"),
   ('terugzetten: een week niet tot maandag', "return datumTekst(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)); }", "return datumTekst(d); }"),
-  ('terugzetten: maand niet vanaf de 1e', "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - (BEWAREN_MAANDEN[k] || 3), 1));", "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - (BEWAREN_MAANDEN[k] || 3), nu.getDate()));"),
+  ('terugzetten: maand niet vanaf de 1e', "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - t.m, 1));", "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - t.m, nu.getDate()));"),
+  ('terugzetten: een week telt als twee', "nu.getMonth(), nu.getDate() - 7 * t.w);", "nu.getMonth(), nu.getDate() - 14 * t.w);"),
   ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

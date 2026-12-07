@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-HdLuC+ZTiysXdycZ+0MRBjCTbKkftmgB/WbOeolzhkM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-xp8UnPK4NQnvUF7hj/oj7u6xVJYHH4lDr1NNOmThbQw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1814,7 +1814,9 @@ function handelLogZet(model, h, verz, r) {
 
 /* ---------- kern: gedeelde instellingen (INSTELLINGEN) ---------- */
 /* Bewaartijden (gedane acties), in dagen. */
-const BEWAREN = { '1w': 7, '1m': 31, '3m': 92, '6m': 183, '1j': 365 };
+/* Terugzetten kan (Gedaan bewaren): weken (w) of maanden (m), van kort naar lang (die volgorde telt bij korter of langer). */
+const BEWAREN = { '1w': { w: 1 }, '1m': { m: 1 }, '3m': { m: 3 }, '6m': { m: 6 }, '1j': { m: 12 } };
+const bewaarPlek = (k) => Object.keys(BEWAREN).indexOf(k);
 const IN_BEWAREN = (v) => Object.prototype.hasOwnProperty.call(BEWAREN, v);
 /* De gedeelde instellingen (in het bestand, op alle apparaten gelijk): per instelling de velden
    met hun controle, of ze met een handeling mogen veranderen (zet) en de standaard.
@@ -1957,13 +1959,11 @@ function gedaanBewaren(model) {
   return instelling(model, 'gedaan', 'bewaren');
 }
 /* Terugzetten kan tot het begin van de week (maandag) of de maand waarin de termijn begint (7 dec): 1 week op
-   ma 7 dec = vanaf ma 30 nov, 1 maand = vanaf 1 nov, 3 maanden = vanaf 1 sep, 1 jaar = vanaf 1 dec vorig jaar.
-   BEWAREN (dagen) blijft voor de volgorde van de keuzes. */
-const BEWAREN_MAANDEN = { '1m': 1, '3m': 3, '6m': 6, '1j': 12 };
+   ma 7 dec = vanaf ma 30 nov, 1 maand = vanaf 1 nov, 3 maanden = vanaf 1 sep, 1 jaar = vanaf 1 dec vorig jaar. */
 function gedaanGrens(model, nu, b) {
-  const k = b || gedaanBewaren(model);
-  if (k === '1w') { const d = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - 7); return datumTekst(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)); }
-  return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - (BEWAREN_MAANDEN[k] || 3), 1));
+  const t = BEWAREN[b || gedaanBewaren(model)] || BEWAREN[INSTELLINGEN.gedaan.velden.bewaren.standaard];
+  if (t.w) { const d = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - 7 * t.w); return datumTekst(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)); }
+  return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - t.m, 1));
 }
 
 /* ---------- kern: synchroniseren ---------- */
@@ -9809,7 +9809,7 @@ function tekenBewaarInstelling(naam, doelId, telWeg, een, meer, waaruit, vraag, 
       /* Blijft wat weggaat in Gedaan (gearchiveerd, 7 dec), dan geen vraag: je ziet niets verdwijnen. */
       if (naarArchief && naarArchief()) { zet(); return; }
       /* Alleen korter dan nu kan iets weghalen; dan eerst alle mappen voor de telling. */
-      if (!(BEWAREN[k] < BEWAREN[nu])) { zet(); return; }
+      if (!(bewaarPlek(k) < bewaarPlek(nu))) { zet(); return; }
       const mist = await alleMappenVoorTelling(knop);
       const weg = telWeg(k);
       /* Niet alle mappen hier: "minstens", en ook bij 0 de vraag (elders kan er wel iets zijn). */
