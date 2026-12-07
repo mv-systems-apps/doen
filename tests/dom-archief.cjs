@@ -473,6 +473,8 @@ module.exports = async () => {
     controle('nog terug te zetten: rechts het grijze Terugzetten-icoon (voor de schermlezer verborgen); gearchiveerd niet', !!rij('Kraan maken').querySelector('.terugic[aria-hidden="true"] svg') && !rij('Paspoort verlengen').querySelector('.terugic'));
     { const kl = (n) => w.getComputedStyle(rij(n).querySelector('.nm')).color, gr = (() => { const t = d.createElement('span'); t.style.color = 'var(--grijs)'; d.getElementById('archiefScherm').appendChild(t); const c = w.getComputedStyle(t).color; t.remove(); return c; })();
       controle('gearchiveerd: de naam grijs; nog terug te zetten: gewone tekstkleur (7 dec)', kl('Paspoort verlengen') === gr && kl('Kraan maken') !== gr, [kl('Paspoort verlengen'), kl('Kraan maken'), gr]); }
+    { const r = rij('Kraan maken'); r.classList.add('vegen'); r.style.setProperty('--dx', '-90px'); const tf = w.getComputedStyle(r.querySelector('.terugic')).transform; r.classList.remove('vegen'); r.style.removeProperty('--dx');
+      controle('vegen: het grijze Terugzetten-icoon schuift mee met de rij (anders staat het over het veegicoon; 7 dec)', /-90px|--dx/.test(tf) && /-50%/.test(tf), tf); }
     rij('Kraan maken').querySelector('.terugic').click(); await rust(300);
     controle('tik op het icoon: meteen terug (open), geen venster, geen melding; je springt naar het item op Lijsten (7 dec)', !w.__doen.huidigModel().items.get('ig004').klaar && !d.getElementById('keuze') && !d.getElementById('scherm-doen').hidden && !!d.querySelector('#doenLijst .actierij[data-id="ig004"]') && !d.getElementById('m-opnieuw'));
     w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(d);
