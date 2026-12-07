@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-A1WjLec/glJD8ocwJVCYOshTD5Ba0kRAEbTsEpWjeis='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-oGPlVXGZ65hHidvKSsEQxM2+Zfk0t6SrjSX0zamB3+o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -895,7 +895,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-145</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-146</div>
   </section>
 </main>
 
@@ -3394,7 +3394,7 @@ const KEUZES = {
     waarde: () => filterGebaar, leeg: () => { filterGebaar = Object.assign({}, FILTERGEBAAR_STD); } },
   vegen: { lees: (v) => { vegen = vegenLezen(v); }, waarde: () => Object.assign({ v: 2 }, vegen), leeg: () => { vegen = vegenLezen(null); } },
   instOpen: { lees: (v) => { instOpen = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 20).slice(0, 20) : []); }, waarde: () => Array.from(instOpen), leeg: () => { instOpen = new Set(); } },
-  doenDicht: { lees: (v) => { lijstenStand.dicht = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 40 && x !== 'gedaan').slice(0, 500) : []); }, // gedaan: het blok van vóór 7 dec
+  doenDicht: { lees: (v) => { lijstenStand.dicht = dichtPerFilter(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 60 && x !== 'gedaan').slice(0, 1000) : []); }, // gedaan: het blok van vóór 7 dec
     waarde: () => Array.from(lijstenStand.dicht), leeg: () => { lijstenStand.dicht = new Set(); } },
   doenStandaard: { lees: (v) => { lijstenStand.standaard = FILTER_SOORTEN.indexOf(v) !== -1 ? v : 'alles'; lijstenStand.filter = lijstenStand.standaard; }, waarde: () => lijstenStand.standaard, leeg: () => { lijstenStand.standaard = 'alles'; lijstenStand.filter = 'alles'; } }
 };
@@ -5484,9 +5484,9 @@ document.addEventListener('click', (e) => {
 function itemTonen(a, id) {
   if (a) {
     const blok = a.nieuw ? 'nieuw' : a.vast ? 'vast' : !gekozen || a.b === '' ? 'zonder' : 'lijst:' + (a.lijst || '');
-    blokOpen(blok);
     if (a.soort === 'notitie' || a.nieuw) { if (lijstenStand.filter !== 'alles') lijstenStand.filter = 'alles'; }
     else if (!a.vast && !inFilter(a.datum, lijstenStand.filter, datumTekst(new Date()), a.herhaal)) lijstenStand.filter = filterBand(a.datum, datumTekst(new Date()));
+    blokOpen(blok); keuzeBewaren('doenDicht'); // in het filter waar je dan staat (per filter, 7 dec)
   }
   tekenLijsten();
   oplichten($('doenLijst').querySelector('.actierij[data-id="' + id + '"]'));
@@ -7552,7 +7552,7 @@ function slepenAan(lijstEl, klaar) {
 /* Groepen: te laat, deze week, later, zonder periode; vroegste eerst. Afvinken:
    het rondje vult zich en de actie blijft 1,5 s grijs staan (terugtikken = niets gebeurd); daarna schuift een
    herhalende actie door naar de volgende keer en gaat een gewone naar "Gedaan". */
-const lijstenStand = { dicht: new Set(['gedaan']), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', max: new Map() };
+const lijstenStand = { dicht: new Set(), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', max: new Map() };
 /* Filters in Lijsten: icoon en aantal, een eigen kleur per filter, van warm (nu) naar koel (later).
    Nu: kalender met één rij (deze week); Later: kalender met een pijl; Ooit: kalender met een streep (geen periode);
    Herhaal: de herhaalpijlen; Alles: een lijst. */
@@ -8079,8 +8079,18 @@ function omgekeerd(s) {
   const m = modelVan(gekozen), l = m && m.lijsten.get(s.slice(6));
   return !!l && opzij(l);
 }
-function blokDicht(s) { return omgekeerd(s) ? !lijstenStand.dicht.has('open:' + s) : lijstenStand.dicht.has(s); }
-function blokZet(s, dicht) { if (omgekeerd(s)) { if (dicht) lijstenStand.dicht.delete('open:' + s); else lijstenStand.dicht.add('open:' + s); } else if (dicht) lijstenStand.dicht.add(s); else lijstenStand.dicht.delete(s); }
+/* Per filter (7 dec): elk filter op Lijsten onthoudt zijn eigen open en dichte blokken ("f:<filter>:<sleutel>"); de
+   blokken van het mapscherm (m:…) niet. */
+const blokPlek = (s) => (s.indexOf('m:') === 0 ? '' : 'f:' + lijstenStand.filter + ':');
+function blokDicht(s) { const p = blokPlek(s); return omgekeerd(s) ? !lijstenStand.dicht.has(p + 'open:' + s) : lijstenStand.dicht.has(p + s); }
+function blokZet(s, dicht) { const p = blokPlek(s), d = lijstenStand.dicht; if (omgekeerd(s)) { if (dicht) d.delete(p + 'open:' + s); else d.add(p + 'open:' + s); } else if (dicht) d.add(p + s); else d.delete(p + s); }
+/* Van vóór 7 dec (één stand voor alle filters): elk filter begint met die stand. */
+function dichtPerFilter(lijst) {
+  if (lijst.some((x) => x.indexOf('f:') === 0)) return new Set(lijst);
+  const uit = new Set();
+  for (const x of lijst) { if (x.indexOf('m:') === 0 || x.indexOf('ls:') === 0 || x.indexOf('open:m:') === 0) uit.add(x); else for (const f of Object.keys(FILTER_LANG)) uit.add('f:' + f + ':' + x); }
+  return uit;
+}
 function blokWissel(s) { blokZet(s, !blokDicht(s)); keuzeBewaren('doenDicht'); }
 /* Een blok open (iets nieuws of gevonden moet zichtbaar zijn). */
 function blokOpen(sleutel) { blokZet(sleutel, false); }
@@ -8781,8 +8791,8 @@ function actieToevoegen(soort) {
     if (!gekozen || lijstOpNaam(nn)) return;
     const id = nieuweId();
     handelen([{ actie: 'nieuw', soort: 'lijst', b: gekozen, id, velden: { naam } }]);
-    blokOpen('lijst:' + id);
     if (lijstenStand.filter !== 'alles') lijstenStand.filter = 'alles';
+    blokOpen('lijst:' + id); // na het filter: open in Alles (per filter, 7 dec)
     tekenLijsten();
     oplichten($('doenLijst').querySelector('[data-blok="lijst:' + id + '"] .kopbalk'));
     return;

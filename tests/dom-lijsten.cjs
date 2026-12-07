@@ -523,7 +523,7 @@ module.exports = async () => {
       && lv().querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && !kop('l1111').querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && lv().querySelector('.tal').textContent === '1');
     controle('Vastgezet en de regel naar Gedaan: geen lijsticoon', !d.querySelector('[data-blok="vast"] svg.lijstic, .archiefregel svg.lijstic'));
     kop('l1111').querySelector('.lijstnaam').click(); await stil(20);
-    controle('tik op de naam: klapt in (geen actieve lijst)', w.__doen.lijstenStand.dicht.has('lijst:l1111') && !d.querySelector('.lijstkop.aan'));
+    controle('tik op de naam: klapt in (geen actieve lijst)', w.__doen.lijstenStand.dicht.has('f:' + w.__doen.lijstenStand.filter + ':lijst:l1111') && !d.querySelector('.lijstkop.aan'));
     kop('l1111').querySelector('.lijstnaam').click(); await stil(20);
     vak.value = 'Gras maaien'; vak.dispatchEvent(new w.Event('input')); d.defaultView.__doen.actieToevoegen(); await stil(40);
     const gras = w.__doen.acties.find((a) => a.naam === 'Gras maaien').id;
@@ -918,6 +918,32 @@ module.exports = async () => {
     d.getElementById('tab-mappen').click(); await stil(40);
     await druk(d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]'));
     controle('lang indrukken op een map: het menu (Favoriet, Lezen)', menu() === 'Favoriet,Lezen', menu());
+    w.close();
+  }
+  if (deel('5zDE in- en uitklappen per filter (7 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lp001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'lp002', velden: { naam: 'Werk' } },
+      { actie: 'nieuw', soort: 'item', id: 'ip001', velden: { naam: 'Gras', lijst: 'lp001', datum: vandaag } }, { actie: 'nieuw', soort: 'item', id: 'ip002', velden: { naam: 'Mail', lijst: 'lp002', datum: vandaag } }], huis)); await rust(1500);
+    d.getElementById('tab-doen').click(); await stil(30);
+    const filter = async (f) => { w.__doen.lijstenStand.filter = f; w.__doen.tekenLijsten(); await stil(20); };
+    const open = (l) => !!d.querySelector('#doenLijst [data-blok="lijst:' + l + '"] .actierij');
+    await filter('nu'); d.getElementById('allesKlappen').click(); await stil(30);
+    controle('Nu: alles dichtklappen', !open('lp001') && !open('lp002'));
+    await filter('alles');
+    controle('Alles: daar staat nog alles open (per filter)', open('lp001') && open('lp002'));
+    d.querySelector('#doenLijst [data-blok="lijst:lp002"] .lijstnaam').click(); await stil(30);
+    controle('Alles: één blok dichtklappen raakt alleen Alles', !open('lp002') && open('lp001'));
+    await filter('nu');
+    controle('Nu: nog steeds alles dicht', !open('lp001') && !open('lp002'));
+    const opgeslagen = await w.__doen.kvGet('doenDicht');
+    controle('per apparaat bewaard, met het filter erbij', opgeslagen.includes('f:nu:lijst:lp001') && opgeslagen.includes('f:alles:lijst:lp002') && !opgeslagen.includes('f:alles:lijst:lp001'), opgeslagen);
+    const oud = w.eval("[...dichtPerFilter(['lijst:lp001', 'm:rest', 'open:m:overig', 'ls:elders'])].sort().join()");
+    controle('een stand van vóór 7 dec: elk filter begint ermee; het mapscherm blijft één stand', oud === 'f:alles:lijst:lp001,f:herhaal:lijst:lp001,f:later:lijst:lp001,f:nu:lijst:lp001,f:ooit:lijst:lp001,ls:elders,m:rest,open:m:overig', oud);
+    w.eval("itemTonen(zoekItem('ip001'), 'ip001')"); await stil(30);
+    controle('naar een item springen (Nu): het blok gaat open in het filter waar je dan staat', w.__doen.lijstenStand.filter === 'nu' && open('lp001') && !open('lp002'));
     w.close();
   }
   if (deel('5zAU dubbeltik op het actieve filter; Nu licht oranje, te laat rood (2 dec)')) {

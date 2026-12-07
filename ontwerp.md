@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-144, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-146, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -200,7 +200,9 @@ het doosje van Gedaan.
   bewerkscherm, kop bij zoeken in alle mappen, de vensters van Gedaan); "Zonder lijst"/"Zonder map" voor de schermlezer.
   Het Lijst-veld en Welke lijst? tonen een grijs "?". Tekst ("Map?", "Lijst?") verder in keuzelijsten, meldingen en de
   export, en nog in het leesvenster van een actie en het lijstlabel in een regel (Elders, Vastgezet: review punt 6).
-- Klapknop op de eerste kop: alles open ↔ alles dicht. Lang indrukken op een kop doet hetzelfde.
+- Klapknop op de eerste kop: alles open ↔ alles dicht. Lang indrukken op een kop doet hetzelfde. Open en dicht per
+  filter (7 dec): elk filter onthoudt zijn eigen blokken (per apparaat); naar een item springen opent het blok in het filter
+  waar je dan staat.
 - Per regel: rondje (actie) of blaadje (notitie), naam op één regel, daaronder periode en lijst, de eerste
   notitieregel; rechts punaise en ! of ↓. Tik = bewerkscherm; rondje = afvinken (1,5 s grijs, dan Gedaan); naar rechts
   vegen, naar links, lang indrukken en dubbeltik volgens Instellingen › Vegen (standaard afvinken/naar Gedaan,
