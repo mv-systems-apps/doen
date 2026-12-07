@@ -554,14 +554,17 @@ async def main():
           const k = document.querySelector('[data-blok^="lijst:lv"] .kopbalk'), kr = k.getBoundingClientRect(), b = k.querySelector('.lijstkies').getBoundingClientRect(), i = k.querySelector('.lijstic').getBoundingClientRect(), n = k.querySelector('.lnm').getBoundingClientRect();
           const uit = [Math.round(b.width), Math.round(b.height) === Math.round(kr.height - 1), Math.round(i.left - kr.left - 1), Math.round(n.left - i.right)].join(); gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return uit; }''')
         check('lijstkop: het icoon is een knop van 44 px over de kophoogte; icoon 14 px van links, 8 px tot de naam (2 dec)', r == '44,true,14,8', r)
-        # Sorteermenu (2 dec): net onder de titelbalk, rechts op één lijn met de knop, binnen het scherm; regels 48 px.
+        # Menu van de titelbalk (7 dec; was het sorteermenu van 2 dec): net onder de titelbalk, onder de muis, binnen het scherm; regels 48 px.
         r = await pg.evaluate('''async () => { const oud = gekozen, wasG = gekoppeld; gekozen = 'cv001'; gekoppeld = true; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); sorteerKnop(); await new Promise((x) => setTimeout(x, 50));
-          const k = document.getElementById('sorteren'); k.click(); await new Promise((x) => setTimeout(x, 30));
-          const m = document.getElementById('sorteerMenu'), mr = m.getBoundingClientRect(), kr = k.getBoundingClientRect(), h = document.querySelector('header').getBoundingClientRect();
-          const pt = getComputedStyle(k, '::after'), puntjes = pt.content !== 'none' && pt.position === 'absolute' && Math.round(parseFloat(pt.width)) === 13 && Math.round(k.getBoundingClientRect().width) === 44;
-          const uit = [puntjes, m.querySelectorAll('button').length, Math.round(mr.top - h.bottom) === 4, Math.abs(Math.round(mr.right - kr.right)) <= 1, mr.left >= 0 && mr.right <= innerWidth, [...m.querySelectorAll('button')].every((b) => Math.round(b.getBoundingClientRect().height) >= 48)].join();
-          k.click(); gekozen = oud; gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); sorteerKnop(); return uit; }''')
-        check('sorteermenu: de knop met drie puntjes eronder (overloopmenu, binnen 44 px; 7 dec); zeven keuzes (ook Acties en Notities, en Donker, 7 dec), 4 px onder de titelbalk, rechts gelijk met de knop, binnen het scherm, regels 48 px (2 dec)', r == 'true,7,true,true,true,true', r)
+          const k = document.getElementById('sorteren'), hd = document.querySelector('header'), op = (x) => hd.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: x, clientY: 30 }));
+          op(innerWidth / 2); await new Promise((x) => setTimeout(x, 30));
+          const m = document.getElementById('sorteerMenu'), mr = m.getBoundingClientRect(), h = hd.getBoundingClientRect();
+          const midden = Math.abs(Math.round((mr.left + mr.right) / 2 - innerWidth / 2)) <= 1;
+          const uit = [getComputedStyle(k, '::after').content === 'none' && Math.round(k.getBoundingClientRect().width) === 44, m.querySelectorAll('button').length, Math.round(mr.top - h.bottom) === 4, midden, mr.left >= 0 && mr.right <= innerWidth, [...m.querySelectorAll('button')].every((b) => Math.round(b.getBoundingClientRect().height) >= 48)];
+          op(innerWidth / 2); op(innerWidth - 2); await new Promise((x) => setTimeout(x, 30)); const r2 = m.getBoundingClientRect(); uit.push(Math.round(innerWidth - r2.right) === 8);
+          op(2); gekozen = oud; gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); sorteerKnop(); return uit; }''')
+        r = ','.join(str(x).lower() for x in r) if isinstance(r, list) else r
+        check('menu van de titelbalk (7 dec, rechtsklik of lang indrukken): de sorteerknop 44 px zonder puntjes; zeven keuzes (ook Acties en Notities, en Donker), 4 px onder de titelbalk, onder de muis, binnen het scherm (aan de rand 8 px ervan), regels 48 px', r == 'true,7,true,true,true,true,true', r)
         # De pijl van volgende week (1 dec): aan beide kanten ongeveer even veel ruimte (2–4 px).
         r = await pg.evaluate('''async () => { const el = document.createElement('span'); el.style.fontSize = '17px'; document.body.appendChild(el); metPijl(el, 'wk→ 7–13 dec');
           const p = el.querySelector('svg.pijl').getBoundingClientRect(), r1 = document.createRange(); r1.selectNodeContents(el.firstChild); const a = r1.getBoundingClientRect();
@@ -877,10 +880,10 @@ async def main():
           const n = window.__doen.acties.find((a) => !a.klaar && a.soort !== 'notitie'); window.__doen.actieOpenen(n.id); await w(); const m = document.querySelector('#actieScherm .wdkop .merk-vast'); // 4 dec: in de kop van het bewerkscherm
           m.setAttribute('aria-pressed', 'true'); u.push(bg(m) === T); window.__doen.actieDicht(); await w();
           const v = document.createElement('button'); v.className = 'icoonknop volgorde'; v.setAttribute('aria-pressed', 'true'); const kb = document.querySelector('.kopbalk'); kb.appendChild(v); u.push(bg(v) !== T); v.remove();
-          window.__doen.toonScherm('doen'); await w(); sorteerMenu(); await w(); u.push(bg(document.getElementById('sorteren')) !== T); sorteerMenuDicht(); await w();
+          window.__doen.toonScherm('doen'); await w(); sorteerKnop(); await w(); u.push(bg(document.getElementById('sorteren')) === T); // 7 dec: een wisselknop, geen open stand
           window.__doen.toonScherm('instellingen'); await w(); const dk = [...document.querySelectorAll('.doenkeuze')]; u.push(dk.filter((x) => x.getAttribute('aria-checked') === 'false').every((x) => bg(x) === T) && dk.some((x) => x.getAttribute('aria-checked') === 'true' && bg(x) !== T));
           window.__doen.toonScherm('doen'); return u.join(); }''')
-        check('ingedrukte merkknop zonder vlak, volgordeknop en open sorteerknop met vlak, standaardfilter in Instellingen als de filters', r == 'true,true,true,true', r)
+        check('ingedrukte merkknop zonder vlak, volgordeknop met vlak, sorteerknop (wisselknop, 7 dec) zonder vlak, standaardfilter in Instellingen als de filters', r == 'true,true,true,true', r)
         # Pop-ups licht grijs, zoals het bewerkscherm (4 dec); hun velden met rand.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)); const m = window.__doen.mapLijst()[0]; if (!m) return 'geen map'; window.__doen.mapBewerken(m.id); await w();
           const p = document.querySelector('#keuze .paneel'), v = document.getElementById('mapNaam'), u = [getComputedStyle(p).backgroundColor, getComputedStyle(v).borderTopColor];

@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-136, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-137, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -155,8 +155,8 @@ app opent op Lijsten. Terug op Lijsten zonder iets erboven: "**Doen** afsluiten?
 Titelbalk: app-icoon, op Lijsten en Gedaan de gekozen map in zijn kleur (ook de statusbalk; een tik: naar Mappen),
 elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen het icoon. Verder de status
 (wolkje, naar Instellingen), dan van links naar rechts (7 dec): (instelling) licht/donker: zon of maan, een tik
-zet Donker op Aan of Uit (ook als laatste keuze in het sorteermenu); (instelling) Per lijst / Eén lijst: het icoon van de
-huidige stand, een tik wisselt, alleen op Lijsten met een map; op Lijsten de sorteerknop met drie puntjes eronder (een menu); (instelling) helemaal rechts
+zet Donker op Aan of Uit (ook als laatste keuze in het menu); (instelling) Per lijst / Eén lijst: het icoon van de
+huidige stand, een tik wisselt, alleen op Lijsten met een map; op Lijsten de sorteerknop (een wisselknop: A–Z of op datum, het icoon toont de stand); (instelling) helemaal rechts
 het doosje van Gedaan.
 
 ### 5.1 Mappen
@@ -190,7 +190,7 @@ het doosje van Gedaan.
   Instelling Lijsten › Ster en ↓ achter de lijstnaam (per apparaat, standaard aan): in de kop van een lijstblok een ster
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
   Kop van Vastgezet: alleen de punaise (het woord voor de schermlezer); in dat blok geen punaise in de regel, elders wel.
-- Sorteermenu (titelbalk): Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat).
+- Menu van de titelbalk (7 dec): **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd Donker. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
 - Knop links in de zoekbalk: vergrootglas (menu: !, ↓, @, /, #); na ! of ↓ dat icoon, achtergrond altijd lichtgrijs.
 - Eén lijst en zoeken: één blok zonder koppen, vastgezet eerst, de lijst achter de datum.
 - De regel **Gedaan** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit

@@ -8,8 +8,10 @@ const { JSDOM } = require('jsdom');
 const APP = process.env.APP || path.join(__dirname, '..', 'doen.html');
 const html = fs.readFileSync(APP, 'utf8');
 /* Een nieuwe map kiezen na + (29 nov: + blijft in Mappen): tik op het mapicoon van de regel met die naam. */
-/* De sorteerknop opent een menu (2 dec): kies daarin 'lijst', 'plat', 'datum' of 'az'. */
-async function sorteerKies(w, d, wat) { d.getElementById('sorteren').click(); await new Promise((r) => setTimeout(r, 20)); d.querySelector('#sorteerMenu [data-wat="' + wat + '"]').click(); await new Promise((r) => setTimeout(r, 30)); }
+/* Het menu van de titelbalk (7 dec: rechtsklikken of lang indrukken; was de sorteerknop): x = waar de muis is; toets: met het toetsenbord (0, 0). */
+async function kopMenu(w, d, x, toets) { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: toets ? 0 : x == null ? 300 : x, clientY: toets ? 0 : 30 }); (toets ? d.activeElement : d.querySelector('body > header')).dispatchEvent(e); await new Promise((r) => setTimeout(r, 20)); return e.defaultPrevented; }
+/* Kies in dat menu 'lijst', 'plat', 'datum', 'az', 'acties', 'notities' of 'donker'. */
+async function sorteerKies(w, d, wat) { await kopMenu(w, d); d.querySelector('#sorteerMenu [data-wat="' + wat + '"]').click(); await new Promise((r) => setTimeout(r, 30)); }
 async function kiesMapNaam(w, d, naam) { const id = w.__doen.mapLijst().find((c) => c.naam === naam).id; d.querySelector('#mapLijst .maprij[data-id="' + id + '"] .mapknop').click(); await new Promise((r) => setTimeout(r, 300)); }
 const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 /* Wachten tot het scherm klaar is, in plaats van een vaste korte tijd: minstens min ms (zoals vroeger slaap), daarna tot
@@ -273,5 +275,5 @@ async function zetKeuze(w, naam, waarde) {
   await w.eval('keuzeBewaren(' + JSON.stringify(naam) + ')');
   w.eval('weergaveToepassen(); tekenAlles()');
 }
-module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

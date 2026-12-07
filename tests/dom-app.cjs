@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Instellingen, logboek, laptopmodus, openen met en app-brede zaken. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze } = require('./hulp-dom.cjs');
+const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
   if (deel('5k Toestand bovenaan Instellingen en het logboek.')) {
@@ -469,10 +469,10 @@ module.exports = async () => {
     const k = d.getElementById('kopDonker'), donker = () => d.documentElement.classList.contains('donker');
     controle('standaard geen knop in de titelbalk', k.hidden);
     await zetKeuze(w, 'titelDonker', '1'); await stil(20);
-    controle('instelling aan: de knop toont Licht (de zon), links van het Gedaan-doosje', !k.hidden && k.getAttribute('aria-label') === 'Licht' && !!k.querySelector('circle') && k.nextElementSibling === d.getElementById('kopArchief') && !donker());
+    controle('instelling aan: de knop toont Licht (de zon), links van Per lijst / Eén lijst (7 dec)', !k.hidden && k.getAttribute('aria-label') === 'Licht' && !!k.querySelector('circle') && k.nextElementSibling === d.getElementById('kopIndeling') && !donker());
     k.click(); await stil(30);
     controle('tik: donker, de knop toont Donker (de maan); Donker staat op Aan', donker() && k.getAttribute('aria-label') === 'Donker' && !k.querySelector('circle') && w.eval('donker.stand') === 'aan');
-    d.getElementById('sorteren').click(); await stil(20);
+    await kopMenu(w, d);
     const laatste = [...d.querySelectorAll('#sorteerMenu button')].pop();
     controle('sorteermenu: als laatste Donker, aangevinkt', !!laatste && laatste.textContent.trim() === 'Donker' && laatste.getAttribute('aria-checked') === 'true', laatste && laatste.textContent);
     laatste.click(); await stil(30);
