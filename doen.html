@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Up/SIbA1BdwdWkFlDEJ8ZCf1Wxl2IWFNoqUYSzYmJvw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ph/6Az4Jg9Ldi3ZFRd1kYGn97g2t3akbM+f6smzQrWs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -207,7 +207,6 @@
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
   #tagLijst .atoptie .nm.grijs{color:var(--grijs)}
   #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
-  /* Het prioriteitsfilter aan: ! of ↓ op de plek van het vergrootglas, op een lichte tint van zijn kleur. */
   .plusnaam{display:inline-flex;align-items:center;gap:8px}
   #tagLijst .tagoptie .sub{display:block;font-size:17px;line-height:1.3;color:var(--grijs)}
   #tagLijst .tagoptie:has(.sub){padding-top:6px;padding-bottom:6px}
@@ -885,7 +884,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-117</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-118</div>
   </section>
 </main>
 
@@ -8563,19 +8562,17 @@ $('doenTekst').addEventListener('input', tekenLijsten);
 /* Links in de invoerbalk van Lijsten: een vergrootglas in rust (tik = gaan
    typen), tijdens het typen de pijl terug (vak leeg, toetsenbord dicht, lijst weer
    compleet). Zelfde breedte, dus niets verspringt. */
-function linksKnop(knopId, vakId, opnieuwTekenen, rust) {
+/* menuTik (het zoekmenu, als het vak er een heeft): wat een tik op het vergrootglas doet. */
+function linksKnop(knopId, vakId, opnieuwTekenen, menuTik) {
   const knop = $(knopId), vak = $(vakId);
   const bij = () => {
     /* Staan er alleen zoektekens in het vak (^, ^!, *…), dan blijft het het menu: zo kies je er nog een bij (7 dec);
        leegmaken doet het kruisje in het vak. */
-    const alleenTekens = !!rust && vak.value.trim() !== '' && zoekTekens(vak.value).rest.trim() === '' && zoekTekens(vak.value).teken !== '';
+    const alleenTekens = !!menuTik && vak.value.trim() !== '' && zoekTekens(vak.value).rest.trim() === '' && zoekTekens(vak.value).teken !== '';
     const typen = !alleenTekens && (document.activeElement === vak || vak.value !== '');
-    /* rust (het zoekmenu): in rust een eigen icoon en tik (vergrootglas = menu, of ! / ↓ = filter uit). */
-    const r = !typen && rust ? rust.stand() : null;
-    knop.innerHTML = typen ? TERUG_PIJL : r ? r.icoon : LOEP;
-    knop.setAttribute('aria-label', typen ? 'Annuleren' : r ? r.label : 'Zoeken');
-    knop.classList.toggle('prio-hoog', !!(r && r.prio === 'hoog')); knop.classList.toggle('prio-laag', !!(r && r.prio === 'laag'));
-    if (r && r.menu) knop.setAttribute('aria-haspopup', 'menu'); else knop.removeAttribute('aria-haspopup');
+    knop.innerHTML = typen ? TERUG_PIJL : LOEP;
+    knop.setAttribute('aria-label', typen ? 'Annuleren' : 'Zoeken');
+    if (!typen && menuTik) knop.setAttribute('aria-haspopup', 'menu'); else knop.removeAttribute('aria-haspopup');
     knop.dataset.typen = String(typen);
   };
   /* Leeggemaakt door de app (vakLeeg): ook dan het juiste icoon (na + in Mappen bleef de pijl staan). */
@@ -8583,7 +8580,7 @@ function linksKnop(knopId, vakId, opnieuwTekenen, rust) {
   knop.addEventListener('mousedown', (e) => e.preventDefault());
   knop.addEventListener('pointerdown', (e) => e.preventDefault());
   knop.addEventListener('click', () => {
-    if (knop.dataset.typen !== 'true' && rust) { rust.tik(); bij(); return; }
+    if (knop.dataset.typen !== 'true' && menuTik) { menuTik(); bij(); return; }
     if (knop.dataset.typen !== 'true') { vak.focus(); bij(); return; }
     vakLeeg(vak);
     vak.blur();
@@ -8631,17 +8628,10 @@ function zoekMenu(knop, vak, keuzes) {
 /* Buiten het menu tikken of Escape: dicht. */
 document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.contains(e.target) && !zoekMenuOpen.contains(e.target)) zoekMenuDicht(); }, true);
 document.addEventListener('keydown', (e) => { if (zoekMenuOpen && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const k = zoekMenuOpen; zoekMenuDicht(); k.focus(); } }, true);
-const MENU_RUST = { icoon: LOEP, label: 'Zoeken', menu: true };
-linksKnop('doenLinks', 'doenTekst', tekenLijsten, {
-  stand: () => MENU_RUST,
-  tik: () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', '*', '^', '!', '-', '@', '#'])
-});
+linksKnop('doenLinks', 'doenTekst', tekenLijsten, () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', '*', '^', '!', '-', '@', '#']));
 linksKnop('logLinks', 'logZoek', tekenLog);
 /* Mappen: * (favoriete mappen) en # (tags in de notities van de mappen); het map- en lijstscherm: ^ ! - en #. */
-linksKnop('mapLinks', 'mapTekst', mapVakTekenen, {
-  stand: () => MENU_RUST,
-  tik: () => zoekMenu($('mapLinks'), $('mapTekst'), mapSchermStand.id ? ['^', '!', '-', '#'] : ['*', '#'])
-});
+linksKnop('mapLinks', 'mapTekst', mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), mapSchermStand.id ? ['^', '!', '-', '#'] : ['*', '#']));
 $('logZoek').addEventListener('input', tekenLog);
 $('logZoek').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('logZoek').blur(); } });
 
