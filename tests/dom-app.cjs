@@ -297,7 +297,7 @@ module.exports = async () => {
   if (deel('5zBH zoekvelden onderin zijn zoekvelden (buiten automatisch invullen van Chrome) (3 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
-    controle('Lijsten en Mappen: type search, zonder automatisch aanvullen', ['doenTekst', 'mapTekst'].every((id) => d.getElementById(id).type === 'search' && d.getElementById(id).getAttribute('autocomplete') === 'off'));
+    controle('alle zoekvelden (Lijsten, Mappen, Archief, Welke lijst?; 7 dec): type search, zonder automatisch aanvullen', ['doenTekst', 'mapTekst', 'logZoek'].every((id) => d.getElementById(id).type === 'search' && d.getElementById(id).getAttribute('autocomplete') === 'off') && /<input id="lzZoek" type="search"/.test(html));
     w.close();
   }
   /* 5zBI. Weergave: de schakelaars Knoppen zonder vlak, Filters zonder vlak en Velden zonder rand zijn weg; de keuze

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-wGHuxn4JjzSfm+Tm5jE8VjuZEOi4j8YrMlbxbJfPtZY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-FgThxflnkVXF58HHAffmIL8MO/l6RVcaRD9g20Afhrk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -684,8 +684,8 @@
   .notitievol .hic{width:17px;flex-shrink:0;display:flex;justify-content:center;margin-top:1px}
   /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen in het accent met een vinkje, links-vegen lichtgrijsblauw met het notitie-icoon
      (zonder notitie grijs), in Archief en Aankopen rood met de prullenbak. */
-  /* De zoekvelden onderin zijn type=search: Chrome op Android laat zoekvelden buiten automatisch invullen (de balk met
-     sleutel en betaalkaart boven het toetsenbord). Er moet niets anders aan zien: geen eigen opmaak of kruisje. */
+  /* Alle zoekvelden (Lijsten, Mappen, Archief, Welke lijst?) zijn type=search: Chrome op Android laat zoekvelden buiten
+     automatisch invullen (de balk met sleutel en betaalkaart boven het toetsenbord). Er moet niets anders aan zien: geen eigen opmaak of kruisje. */
   input[type=search]{-webkit-appearance:none;appearance:none;box-sizing:border-box}
   input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
   /* Inzoomen aan: knijpen mag (touch-action blokkeerde het, los van de viewport). */
@@ -879,14 +879,14 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-10D</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-10E</div>
   </section>
 </main>
 
 <div class="onderbalk" id="balk-log" hidden>
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="logLinks" type="button" aria-label="Zoeken"></button>
-    <input id="logZoek" type="text" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" autocapitalize="sentences" enterkeyhint="search">
+    <input id="logZoek" type="search" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" autocapitalize="sentences" enterkeyhint="search">
     <button class="wis" type="button" aria-label="Leegmaken" hidden><svg class="kl-grijs-icoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
   </div>
 </div>
@@ -8855,7 +8855,7 @@ function lijstPaneel(m, kleur, huidig, kies, nieuw, extra) {
   const k = $('keuze');
   const z = document.createElement('div'); z.className = 'zoek';
   /* dezelfde zoekbalk als onderaan de tabbladen: links het vergrootglas (tijdens typen de pijl terug), 48 px. */
-  z.innerHTML = '<div class="invoerbalk"><button class="linksknop terugknop links" id="lzLinks" type="button" aria-label="Zoeken"></button><input id="lzZoek" type="text" placeholder="Lijst" aria-label="Lijst zoeken of toevoegen" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">' +
+  z.innerHTML = '<div class="invoerbalk"><button class="linksknop terugknop links" id="lzLinks" type="button" aria-label="Zoeken"></button><input id="lzZoek" type="search" placeholder="Lijst" aria-label="Lijst zoeken of toevoegen" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">' +
     '<button class="plusknop" type="button" aria-label="Lijst toevoegen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + KLEUR.wit + '" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>';
   k.querySelector('.paneel').appendChild(z);
   const inp = z.querySelector('input');
