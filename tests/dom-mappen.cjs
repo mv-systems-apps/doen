@@ -959,7 +959,8 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); await stil(30);
     { const r = mrij(), ev = (t) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: 300, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 8 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
       ev('pointerdown'); await slaap(650); ev('pointerup'); await stil(30); }
-    controle('Mappen: lang indrukken opent geen leesvenster', !d.getElementById('keuze'));
+    controle('Mappen: lang indrukken opent geen leesvenster maar het menu van de map (7 dec: Menu bij vasthouden)', !d.getElementById('keuze') && [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join() === 'Favoriet,Lezen');
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await slaap(450);
     w.__doen.mapOpenen(huis); await stil(50);
     const lrij = () => d.querySelector('#mapScherm .maprij[data-id="l1111"]');
     lrij().querySelector('.heeftlink').click(); await stil(40);

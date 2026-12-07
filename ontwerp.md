@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-143, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-144, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -204,7 +204,8 @@ het doosje van Gedaan.
 - Per regel: rondje (actie) of blaadje (notitie), naam op één regel, daaronder periode en lijst, de eerste
   notitieregel; rechts punaise en ! of ↓. Tik = bewerkscherm; rondje = afvinken (1,5 s grijs, dan Gedaan); naar rechts
   vegen, naar links, lang indrukken en dubbeltik volgens Instellingen › Vegen (standaard afvinken/naar Gedaan,
-  leesvenster, Welke lijst?, niets; Map?: leesvenster). Laptop: de rechtermuisknop geeft wat de vier gebaren doen
+  leesvenster, het menu van de regel, Welke lijst?; Map?: leesvenster). Menu (7 dec) is in elke groep een keuze en opent
+  hetzelfde menu als de rechtermuisknop, bij de vinger; standaard bij vasthouden (ook in Gedaan en op een map of lijst). Laptop: de rechtermuisknop geeft wat de vier gebaren doen
   (Niets niet, dubbel één keer), bij een open item daaronder Vastzetten/Losmaken, Belangrijk/Niet belangrijk,
   Onbelangrijk/Neutraal; in Gedaan de gebaren en altijd Verwijderen; op een map of lijst de gebaren van Mappen en lijsten.
 - Lijst kiezen voor een nieuw item: tik op het lijsticoon in de kop (5 s aftellen; in de invoerbalk blijft de keus).
@@ -283,11 +284,13 @@ het doosje van Gedaan.
 - Elk blok klapt in en uit (tik op de kop of het pijltje), per apparaat onthouden, standaard alles dicht. In de kop van
   Synchroniseren het icoon alles in- of uitklappen (zoals op Lijsten).
 - Vegen (per apparaat; tussen Weergave en Bewaren), vier groepen:
-  acties en notities (naar rechts, naar links, vasthouden, dubbelklik: Afvinken · Leesvenster · Welke lijst? · Niets),
-  in Gedaan (het tabblad en gedane items elders; Terug · Leesvenster · Verwijderen · Niets, standaard rechts Terug,
-  links Leesvenster (7 dec), vasthouden en dubbelklik Niets; Terug = Terugzetten, gearchiveerd Opnieuw). Van vóór 7 dec: Naar
-  Archief wordt Terug, wat nog de oude standaard was de nieuwe. Mappen en lijsten (7 dec): Leesvenster · Bewerken · Favoriet · Niets
-  (standaard rechts Favoriet, links Leesvenster). Filterknoppen (7 dec): Dubbeltik en Vasthouden, elk Op datum / A–Z · Per lijst / Eén lijst ·
+  acties en notities (naar rechts, naar links, vasthouden, dubbelklik: Afvinken · Leesvenster · Welke lijst? · Menu · Niets;
+  standaard Afvinken, Leesvenster, Menu, Welke lijst?),
+  in Gedaan (het tabblad en gedane items elders; Terug · Leesvenster · Verwijderen · Menu · Niets, standaard rechts Terug,
+  links Leesvenster, vasthouden Menu, dubbelklik Niets; Terug = Terugzetten, gearchiveerd Opnieuw). Van vóór 7 dec: Naar
+  Archief wordt Terug, wat nog de oude standaard was de nieuwe. Mappen en lijsten (7 dec): Leesvenster · Bewerken · Favoriet · Menu · Niets
+  (standaard rechts Favoriet, links Leesvenster, vasthouden Menu). Een bewaarde instelling van vóór Menu: wat nog op de oude
+  standaard stond schuift mee, een eigen keuze blijft. Filterknoppen (7 dec): Dubbeltik en Vasthouden, elk Op datum / A–Z · Per lijst / Eén lijst ·
   Licht / donker · Niets (standaard Op datum / A–Z en Per lijst / Eén lijst). Niets: die kant schuift niet. Afvinken zet een net afgevinkte regel terug. Welke lijst?
   zonder map: het leesvenster. Het icoon achter de regel volgt de handeling.
 - Rood in donker: vlakken, iconen en randen #D92D20 (`--rood`, minstens 3:1), rode tekst #F04438 (`--rood-tekst`, 4,3:1);

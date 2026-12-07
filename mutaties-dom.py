@@ -38,8 +38,14 @@ M = [
  ("archief: filter blijft van vorige keer", "logStand.z = ''; logStand.filter = 'alles';", "logStand.z = '';"),
  ("archief: filter niet in de sleutel", "logStand.max + '\\u0001' + logStand.filter + '\\u0001'", "logStand.max + '\\u0001'"),
  ("archief: filter verandert Lijsten", "if (logStand.filter === t.f) return; logStand.filter = t.f;", "if (logStand.filter === t.f) return; logStand.filter = t.f; lijstenStand.filter = t.f;"),
-    ('links weer Welke lijst', "const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'lijst', d: 'niets' },", "const VEGEN_STD = { open: { r: 'vink', l: 'lijst', h: 'lijst', d: 'niets' },"),
-    ('lang weer lezen', "const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'lijst', d: 'niets' },", "const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'lezen', d: 'niets' },"),
+    ('links weer Welke lijst', "const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'menu', d: 'lijst' },", "const VEGEN_STD = { open: { r: 'vink', l: 'lijst', h: 'menu', d: 'lijst' },"),
+    ('lang weer lezen', "const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'menu', d: 'lijst' },", "const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'lezen', d: 'lijst' },"),
+    ('vegen: vasthouden standaard Welke lijst', "const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'menu', d: 'lijst' },", "const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'lijst', d: 'lijst' },"),
+    ('vegen: dubbeltik standaard niets', "const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'menu', d: 'lijst' },", "const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'menu', d: 'niets' },"),
+    ('vegen: oude standaard schuift niet mee', "    else if (v1 && VEGEN_STD_V1[g] && x === VEGEN_STD_V1[g][k]) x = VEGEN_STD[g][k];\n", ""),
+    ('vegen: Menu geen keuze', "open: ['vink', 'lezen', 'lijst', 'menu', 'niets']", "open: ['vink', 'lezen', 'lijst', 'niets']"),
+    ('Menu: opent niets', "    menu: () => rijMenuBij(r)\n  };", "    menu: () => {}\n  };"),
+    ('Menu: in Gedaan geen lang indrukken', "  rijLangStop();\n  if (rijVeeg.rij) {", "  rijLangStop();\n  if (rijVeeg.rij && !r.classList.contains('logrij')) {"),
     ("rechtermuis zonder menu", "  rijMenuOpen(r, e.clientX, e.clientY, veegActies(r));", "  const a0 = veegActies(r); if (a0.lezen) a0.lezen();"),
  ("mappen: # zoekt niet op tag", "const q = tk.rest.trim(), past = q[0] === '#' ? zoeker(q) : null;", "const q = tk.rest.trim(), past = null;"),
  ("mapscherm: # geen treffers", "  const treffers = z && q[0] !== '/' ? mapTreffers(inhoud, mapSchermStand.id, q) : false;", "  const treffers = z && q[0] !== '#' && q[0] !== '/' ? mapTreffers(inhoud, mapSchermStand.id, q) : false;"),
@@ -339,7 +345,7 @@ M = [
  ('te laat: oude tekstkleur', '.actierij .wanneer.laat{color:var(--laat-tekst)}', '.actierij .wanneer.laat{color:var(--waarschuw)}'),
  ('te laat: icoon in de kleur van Nu', "const kl = groep === 'laat' ? LAAT_KLEUR : FILTER_KLEUR[band];", 'const kl = FILTER_KLEUR[band];'),
  ('vegen: notitie blijft altijd open', "klaar: r.klaar || '', open: !r.klaar, datum: '', herhaal: '', rec: r };", "klaar: r.klaar || '', open: true, datum: '', herhaal: '', rec: r };"),
-    ('vegen: Gedaan naar rechts leesvenster', "gedaan: { r: 'terug', l: 'lezen', h: 'niets', d: 'niets' }, map:", "gedaan: { r: 'lezen', l: 'weg', h: 'niets', d: 'niets' }, map:"),
+    ('vegen: Gedaan naar rechts leesvenster', "gedaan: { r: 'terug', l: 'lezen', h: 'menu', d: 'niets' }, map:", "gedaan: { r: 'lezen', l: 'weg', h: 'menu', d: 'niets' }, map:"),
  ('vegen: niet in het mapscherm', "  if (inMap && !r.closest('#mapScherm')) return {};", '  if (inMap) return {};'),
  ('vegen: ook in zoeken alle mappen', "  if (inMap && !r.closest('#mapScherm')) return {};", '  if (false) return {};'),
  ('archief: notitie wordt actie', "  if (r.soort === 'notitie') v.wat = 'notitie';\n", ''),
@@ -613,7 +619,7 @@ M = [
     ('nieuw: woord toch zichtbaar', "t.textContent = titel; t.className = 'vh'; kn.appendChild(t);", "t.textContent = titel; if (!o.inbox) t.className = 'vh'; kn.appendChild(t);"),
     ('vastgezet: geheugen kent het blok niet', ", a.vast || metLijst ? lijstNaamVan(a) : '', inVast ? 'iv' : ''].join", ", a.vast || metLijst ? lijstNaamVan(a) : ''].join"),
     ('mapleesvenster: linkteken opent de link', "  const lees = h.lezen || act.lezen;", "  const lees = h.lezen;"),
-    ('mapleesvenster: vegen op een map doet niets', "map: { r: 'fav', l: 'lezen', h: 'niets', d: 'niets' } };", "map: { r: 'fav', l: 'niets', h: 'niets', d: 'niets' } };"),
+    ('mapleesvenster: vegen op een map doet niets', "map: { r: 'fav', l: 'lezen', h: 'menu', d: 'niets' } };", "map: { r: 'fav', l: 'niets', h: 'menu', d: 'niets' } };"),
     ('mappen: rechts vegen standaard niets', "map: { r: 'fav', l: 'lezen',", "map: { r: 'niets', l: 'lezen',"),
     ('mapleesvenster: lijst in het mapscherm zonder vegen', "if (lijst ? !(m && m.lijsten.has(id)) :", "if (lijst ? true :"),
     ('mapleesvenster: ster doet niets', "ster.addEventListener('click', () => { if (soort === 'map') favorietWisselen(id); else lijstFavorietWisselen(b, id); sterZet(); });", ""),
@@ -652,7 +658,8 @@ M = [
     ('vegen: niets toch vegen', "|| (dx > 0 && !v.acties.r) || (dx < 0 && !v.acties.l)) { v.uit = true; return; }", "|| (dx > 0 && !v.acties.r)) { v.uit = true; return; }"),
     ('vegen: rechtermuis volgt de instelling', "  for (const g of [act.r, act.l, act.h, act.d]) {", "  for (const g of [act.l, act.r, act.h, act.d]) {"),
     ('rechtermuis: zonder vasthouden en dubbelklik', "  for (const g of [act.r, act.l, act.h, act.d]) {", "  for (const g of [act.r, act.l]) {"),
-    ('rijmenu: dubbel twee keer', "if (!g || uit.some((k) => k[3] === g.w)) continue;", "if (!g) continue;"),
+    ('rijmenu: dubbel twee keer', "if (!g || g.w === 'menu' || uit.some((k) => k[3] === g.w)) continue;", "if (!g || g.w === 'menu') continue;"),
+    ('rijmenu: Menu staat in het menu', "if (!g || g.w === 'menu' || uit.some((k) => k[3] === g.w)) continue;", "if (!g || uit.some((k) => k[3] === g.w)) continue;"),
     ('rijmenu: geen vastzetten', "      for (const [veld, waarde, ic, aan, uitTekst] of [['vast', '1', PIN, 'Vastzetten', 'Losmaken'], ", "      for (const [veld, waarde, ic, aan, uitTekst] of ["),
     ('rijmenu: tekst zegt niet wat een klik doet', "uit.push([ic(is), is ? uitTekst : aan, () => actieMerk(id, veld, waarde, b), veld + waarde]);", "uit.push([ic(is), aan, () => actieMerk(id, veld, waarde, b), veld + waarde]);"),
     ('rijmenu: merk ook in Gedaan', "lezen: doe.lezen, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null };", "lezen: doe.lezen, merk: { id: a.id, b: inMap ? r.dataset.b : undefined } };"),
@@ -741,14 +748,14 @@ M = [
     ("5zD4 terugicoon opent het venster", "    if (e.target.closest('.terugic')) gedaanTerug(soort, rij.dataset.id, rij.dataset.bron); else", "    if (false) gedaanTerug(soort, rij.dataset.id, rij.dataset.bron); else"),
     ("veegActies: vasthouden in het open-item doet niets", "h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)),\n    lezen: doe.lezen, merk:", "h: null, d: veegGebaar(g.d, doe, ic, naam(g.d)),\n    lezen: doe.lezen, merk:"),
     ("gedaan: Opnieuw met lijst-plus bij vegen", "const ic = { terug: bron === 'item' ? 'opn' : 'inb',", "const ic = { terug: 'opn',"),
-    ("gedaan: links vegen opent het bewerkvenster", "lezen: () => gedaanLezen(soort, id, bron) };", "lezen: () => logRegelWeg(soort, id, bron) };"),
+    ("gedaan: links vegen opent het bewerkvenster", "lezen: () => gedaanLezen(soort, id, bron), menu:", "lezen: () => logRegelWeg(soort, id, bron), menu:"),
     ("bewerkvenster: Opnieuw met lijst-plus", "TERUG_KNOP_IC(x.bron, ACCENT, 26)", "OPNIEUW_IC(ACCENT, 26)"),
     ("gedaan-leesvenster: Opnieuw met lijst-plus", "TERUG_KNOP_IC(bron, ACCENT, 24)", "OPNIEUW_IC(ACCENT, 24)"),
     ("gedaan: zonder lijst weer Lijst?", "else { const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = 'Zonder lijst, '; tx.append(vh, c.naam); }", "else tx.textContent = 'Lijst? · ' + c.naam;"),
     ("gedaan-leesvenster: potlood doet niets", "k.querySelector('.lsbewerk').addEventListener('click', () => { sluitKeuze(); logRegelWeg(soort, id, bron); });", ""),
     ("gedaan-leesvenster: geen tijd", "' · ' + x.tijd.slice(11, 16), 'grijs');", "'', 'grijs');"),
     ("gedaan: alle namen grijs", ".logrij:not(.terugbaar) .nm{color:var(--grijs)}", ".logrij .nm{color:var(--grijs)}"),
-    ("gedaan: links vegen standaard Verwijderen", "gedaan: { r: 'terug', l: 'lezen', h: 'niets', d: 'niets' }, map:", "gedaan: { r: 'terug', l: 'weg', h: 'niets', d: 'niets' }, map:"),
+    ("gedaan: links vegen standaard Verwijderen", "gedaan: { r: 'terug', l: 'lezen', h: 'menu', d: 'niets' }, map:", "gedaan: { r: 'terug', l: 'weg', h: 'menu', d: 'niets' }, map:"),
     ("gedaan-venster: notitie van een item niet bewaard", "    if (notitie !== (x.notitie || '')) hs.push({ actie: 'zet', soort: 'item', id, veld: 'notitie',", "    if (false) hs.push({ actie: 'zet', soort: 'item', id, veld: 'notitie',"),
     ("gedaan-venster: notitie van een archiefregel niet bewaard", "  if (notitie !== (x.notitie || '')) h.notitie = notitie;", ""),
     ("mapscherm: zonder lijst weer met tekst", "if (kn) { kn.classList.add('vh'); kn.insertAdjacentHTML(", "if (kn) { kn.insertAdjacentHTML("),
@@ -783,7 +790,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBO,5zBP,5zBQ,5zBR,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

@@ -479,7 +479,7 @@ module.exports = async () => {
     controle('tik op het icoon: meteen terug (open), geen venster, geen melding; je springt naar het item op Lijsten (7 dec)', !w.__doen.huidigModel().items.get('ig004').klaar && !d.getElementById('keuze') && !d.getElementById('scherm-doen').hidden && !!d.querySelector('#doenLijst .actierij[data-id="ig004"]') && !d.getElementById('m-opnieuw'));
     w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(d);
     const act = (n) => w.eval('(() => { const a = veegActies(document.querySelector(\'#archiefScherm .logrij[data-id="' + rij(n).dataset.id + '"]\')); return JSON.stringify({ r: a.r && a.r.w, rn: a.r && a.r.naam, l: a.l && a.l.w, h: !!a.h, d: !!a.d }); })()');
-    controle('vegen: rechts Terug (Terugzetten), links het leesvenster (7 dec); vasthouden en dubbelklik niets', act('Band oppompen') === JSON.stringify({ r: 'terug', rn: 'Terugzetten', l: 'lezen', h: false, d: false }), act('Band oppompen'));
+    controle('vegen: rechts Terug (Terugzetten), links het leesvenster, vasthouden het menu (7 dec); dubbelklik niets', act('Band oppompen') === JSON.stringify({ r: 'terug', rn: 'Terugzetten', l: 'lezen', h: true, d: false }), act('Band oppompen'));
     controle('vegen op een gearchiveerde regel: Terug heet Opnieuw', JSON.parse(act('Paspoort verlengen')).rn === 'Opnieuw', act('Paspoort verlengen'));
     { const ic = (n) => w.eval('veegActies(document.querySelector(\'#archiefScherm .logrij[data-id="' + rij(n).dataset.id + '"]\')).r.icoon');
       controle('vegen: Terugzetten met lijst-plus, Opnieuw met de inbox (7 dec)', ic('Band oppompen') === 'opn' && ic('Paspoort verlengen') === 'inb' && w.eval('VEEG_ICOON.inb').includes('M3 13l3-8h12l3 8v6H3z'), [ic('Band oppompen'), ic('Paspoort verlengen')]); }
@@ -518,7 +518,7 @@ module.exports = async () => {
     const oud = w.eval("JSON.stringify(vegenLezen({ open: { r: 'vink', l: 'lezen', h: 'lijst', d: 'niets' }, gedaan: { r: 'archief', l: 'lezen', h: 'lijst', d: 'niets' }, archief: { r: 'opnieuw', l: 'weg', d: 'niets' } }).gedaan)");
     const eigen = w.eval("JSON.stringify(vegenLezen({ gedaan: { r: 'lezen', l: 'archief', h: 'terug', d: 'niets' }, archief: {} }).gedaan)");
     const nieuw = w.eval("JSON.stringify(vegenLezen({ gedaan: { r: 'weg', l: 'lezen', h: 'lijst', d: 'niets' } }).gedaan)");
-    controle('oude veeginstelling: de oude standaard wordt de nieuwe; Naar Archief wordt Terug; zonder archief-groep gewoon gelezen', oud === JSON.stringify({ r: 'terug', l: 'lezen', h: 'niets', d: 'niets' }) && eigen === JSON.stringify({ r: 'lezen', l: 'terug', h: 'terug', d: 'niets' }) && nieuw === JSON.stringify({ r: 'weg', l: 'lezen', h: 'niets', d: 'niets' }), [oud, eigen, nieuw]);
+    controle('oude veeginstelling: de oude standaard wordt de nieuwe; Naar Archief wordt Terug; zonder archief-groep gewoon gelezen', oud === JSON.stringify({ r: 'terug', l: 'lezen', h: 'menu', d: 'niets' }) && eigen === JSON.stringify({ r: 'lezen', l: 'terug', h: 'terug', d: 'niets' }) && nieuw === JSON.stringify({ r: 'weg', l: 'lezen', h: 'menu', d: 'niets' }), [oud, eigen, nieuw]);
     w.close();
   }
 };
