@@ -1599,7 +1599,9 @@ module.exports = async () => {
     d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
     d.getElementById('tab-instellingen').click(); await stil(30);
     const tekst = (x) => d.querySelector('#filtergebaar-' + x + ' span').textContent;
-    controle('Vegen › Filterknoppen: Dubbeltik Op datum / A–Z, Vasthouden Per lijst / Eén lijst (zoals het was)', tekst('d') === 'Op datum / A–Z' && tekst('h') === 'Per lijst / Eén lijst', [tekst('d'), tekst('h')]);
+    const regels = (x) => [...d.querySelectorAll('#filtergebaar-' + x + ' > span > span')].map((s) => s.textContent).join('|');
+    controle('Vegen › Filterknoppen: Dubbeltik Op datum / A–Z, Vasthouden Per lijst / Eén lijst (zoals het was)', tekst('d') === 'Op datum /A–Z' && tekst('h') === 'Per lijst /Eén lijst', [tekst('d'), tekst('h')]);
+    controle('in het keuzeveld het deel na / op een eigen regel (7 dec)', regels('d') === 'Op datum /|A–Z' && regels('h') === 'Per lijst /|Eén lijst' && d.getElementById('filtergebaar-d').classList.contains('twee'), [regels('d'), regels('h')]);
     d.getElementById('filtergebaar-d').click(); await stil(20);
     const ops = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim());
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Per lijst / Eén lijst').click(); await stil(30);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-nPstcowtjor2FcTfzbqkwx/s0b9ZnAiOQyAm8qI8CtY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-E3NWjCPb1i9kpKGl65vi/N9cSgj6kMISQEOr6+lFWEE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -424,6 +424,8 @@
   /* Vegen: een kopje per groep; de velden iets breder ("Naar Archief" naast het pijltje). */
   .veld.vegenkop{padding-bottom:0}
   #vegenKaart .mveld{width:166px}
+  .mveld.twee{height:auto;min-height:44px;padding:4px 10px;line-height:1.2;text-align:left}
+  .mveld.twee>span>span{display:block}
   #scherm-instellingen .blok > .kopbalk > h2.rood{color:var(--rood-tekst)}
   #scherm-instellingen .blok > .kopbalk > h2.oranje{color:var(--waarschuw)}
   .pertel.klein{vertical-align:-2px;margin-left:2px}
@@ -893,7 +895,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-133</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-134</div>
   </section>
 </main>
 
@@ -9810,7 +9812,10 @@ function tekenVegenInstelling() {
     const id = 'filtergebaar-' + x, r = document.createElement('div'); r.className = 'rij';
     r.innerHTML = '<span class="label"></span><button class="mveld" type="button" aria-haspopup="dialog"><span></span>' + KEUZEPIJL + '</button>';
     const l = r.firstChild, b = r.lastChild; l.id = id + 'Label'; l.textContent = naam; b.id = id; b.setAttribute('aria-labelledby', id + 'Label ' + id);
-    b.firstChild.textContent = FILTERGEBAAR_NAAM[filterGebaar[x]];
+    /* Twee standen ("Op datum / A–Z"): het deel na / op een eigen regel (7 dec). */
+    { const delen = FILTERGEBAAR_NAAM[filterGebaar[x]].split(' / ');
+      if (delen.length === 2) { b.classList.add('twee'); for (const [i, t] of delen.entries()) { const sp = document.createElement('span'); sp.textContent = i ? t : t + ' /'; b.firstChild.appendChild(sp); } }
+      else b.firstChild.textContent = delen[0]; }
     b.addEventListener('click', () => keuzeLijst({ titel: naam + ' (filterknoppen)',
       secties: [{ opties: FILTERGEBAAR_KEUZES.map((w) => ({ id: w, naam: FILTERGEBAAR_NAAM[w], actief: filterGebaar[x] === w })) }],
       kies: (w) => { if (FILTERGEBAAR_KEUZES.indexOf(w) === -1 || filterGebaar[x] === w) return; filterGebaar[x] = w; keuzeBewaren('filterGebaar'); tekenVegenInstelling(); } }));

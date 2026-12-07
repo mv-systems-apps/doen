@@ -758,6 +758,7 @@ M = [
     ("link: lange link breekt af", "#actieScherm textarea.eenregel,.veld textarea.eenregel{white-space:pre;overflow-x:auto;", "#actieScherm textarea.eenregel,.veld textarea.eenregel{"),
     ("lijst bewerken: naam zonder eenRegel", "  eenRegel(inp, true); eenRegel(linkEl);\n", "  eenRegel(linkEl);\n"),
     ("vegen: terugicoon schuift niet mee", "  .logrij.vegen>.terugic{transform:translate(var(--dx,0),-50%)}", "  .logrij.vegen>.terugic{}"),
+    ("filterknoppen: alles op één regel", "if (delen.length === 2) { b.classList.add('twee');", "if (false) { b.classList.add('twee');"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
