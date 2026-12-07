@@ -106,7 +106,7 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
     const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); };
     d.getElementById('doenLinks').click(); await stil(20);
-    controle('menu: * / ^ ! - @ # (7 dec; @ = Map en lijst)', [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join() === '*,/,^,!,-,@,#' && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
+    controle('menu: / * ^ ! - @ # (7 dec; @ = Map en lijst)', [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join() === '/,*,^,!,-,@,#' && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
     tl.querySelector('[data-menu="@"]').click(); await stil(40);
     controle('@: Map? bovenaan (6 dec), dan de mappen, boven de balk; + uit', vak.value === '@' && opties() === 'Map?,Huis,Werk,Werk BV' && d.getElementById('doenPlus').classList.contains('uit'), opties());
     await typ('@we');
@@ -1125,7 +1125,7 @@ module.exports = async () => {
     controle('vergrootglas: Zoeken met een menu', knop.getAttribute('aria-label') === 'Zoeken' && knop.getAttribute('aria-haspopup') === 'menu' && namen() === 'Adres,Bank,Kast,Recept', namen());
     knop.click(); await stil(20);
     const opties = () => [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join('|');
-    controle('tik: menu met * (favoriete mappen) en / bovenaan, dan ^ (vastgezet), !, - (onbelangrijk), @ en # (7 dec)', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '*:Favoriete mappen|/:Zoeken in alle mappen|^:Vastgezet|!:Belangrijk|-:Onbelangrijk|@:Map en lijst|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
+    controle('tik: menu met / en * (favoriete mappen) bovenaan, dan ^ (vastgezet), !, - (onbelangrijk), @ en # (7 dec)', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|*:Favoriete mappen|^:Vastgezet|!:Belangrijk|-:Onbelangrijk|@:Map en lijst|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
     knop.click(); await stil(20);
     controle('nog een tik: menu dicht', tl.hidden && knop.getAttribute('aria-expanded') === 'false');
     knop.click(); await stil(20);

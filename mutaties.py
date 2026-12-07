@@ -208,6 +208,7 @@ MUTATIES = [
   ('wezen: geen vangnet', "if (vandaag > datumTekst(new Date(+l.slice(0, 4), +l.slice(5, 7) - 1, +l.slice(8, 10) + 31))) return uit; }", "}"),
   ('wezen: voor_terugzetten ook bij overgebleven backups', "if (eigen.length === weg.length && app.has(voor)) uit.voor.push(voor);", "if (app.has(voor)) uit.voor.push(voor);"),
   ('wezen: met het vangnet van backupsWeg', "const weg = backupsWeg(eigen, vandaag, id, true);", "const weg = backupsWeg(eigen, vandaag, id);"),
+  ("zoektekens: / en * ook verderop", "    if (c === '/' || c === '*') { if (!eerste) break;", "    if (c === '/' || c === '*') {"),
   ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

@@ -1455,10 +1455,11 @@ controle('archief: het oude kenmerk volledig vervalt bij het lezen en wordt niet
   return gelijk([String(o.volledig), o.nieuwveld, o.tijd].join('|'), 'undefined|x|2026-07-01T10:00');
 });
 
-controle('zoektekens (7 dec): / * ^ ! - vooraan, in elke volgorde en te combineren; daarna de zoektekst', () => {
+controle('zoektekens (7 dec): / of * alleen als eerste, ^ ! - daarna in elke volgorde en te combineren; daarna de zoektekst', () => {
   const v = (t) => { const u = K.zoekTekens(t); return [u.alle ? '/' : '', u.fav ? '*' : '', u.vast ? '^' : '', u.prio, '[' + u.rest + ']'].join(''); };
   return gelijk([v('melk'), v('^melk'), v('!^ melk'), v('*^!kaas'), v('/^'), v('-'), v('/*x'), v('!-x'), v(' ^ #werk'), v('melk!'), v('')].join(' '),
-    '[melk] ^[melk] ^hoog[melk] *^hoog[kaas] /^[] laag[] *[x] laag[x] ^[#werk] [melk!] []');
+    '[melk] ^[melk] ^hoog[melk] *^hoog[kaas] /^[] laag[] /[*x] laag[x] ^[#werk] [melk!] []')
+    && gelijk([v('^/melk'), v('!*'), v(' / ^x')].join(' '), '^[/melk] hoog[*] /^[x]');
 });
 controle('zoektekens: een teken uit het menu komt vooraan, in vaste volgorde; / en *, ! en - wisselen', () => gelijk(
   [K.zoekTekenErbij('', '*'), K.zoekTekenErbij('melk', '^'), K.zoekTekenErbij('^melk', '!'), K.zoekTekenErbij('!^melk', '-'), K.zoekTekenErbij('*^x', '/'), K.zoekTekenErbij('/x', '*'), K.zoekTekenErbij('^', '^')].join(' '),

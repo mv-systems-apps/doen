@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-MSbeSSDZQqEip0OdriV3mvtt4Q3sTRt2kFUjYPLJvF4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-M/Ds82det5MOTzJvVB81M4Ji8Mt+ZycxNJ6j3QeYe38='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -879,7 +879,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-10F</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-110</div>
   </section>
 </main>
 
@@ -1204,19 +1204,21 @@ function normNaam(s) {
 }
 /* Voor zoeken: ook zonder accenten (creme vindt Crème), zoals in events. */
 function zoekVorm(s) { return normNaam(s).normalize('NFD').replace(/[̀-ͯ]/g, ''); }
-/* Zoektekens vooraan in een zoekvak (7 dec): / alle mappen, * favoriete mappen, ^ vastgezet, ! belangrijk,
-   - onbelangrijk; in elke volgorde en te combineren, spaties ertussen mogen; daarna de zoektekst (rest). / en *
-   sluiten elkaar uit (* wint), ! en - ook (de laatste wint). */
+/* Zoektekens vooraan in een zoekvak (7 dec): / alle mappen of * favoriete mappen, alleen als eerste teken; daarna
+   ^ vastgezet, ! belangrijk, - onbelangrijk, in elke volgorde en te combineren (van ! en - telt de laatste), spaties
+   ertussen mogen; daarna de zoektekst (rest). */
 const ZOEKTEKENS = '/*^!-';
 function zoekTekens(tekst) {
   const t = String(tekst || ''), u = { alle: false, fav: false, vast: false, prio: '', rest: '' };
   let i = 0;
+  let eerste = true;
   for (; i < t.length && (t[i] === ' ' || ZOEKTEKENS.indexOf(t[i]) !== -1); i++) {
     const c = t[i];
-    if (c === '/') u.alle = true; else if (c === '*') u.fav = true; else if (c === '^') u.vast = true;
-    else if (c === '!') u.prio = 'hoog'; else if (c === '-') u.prio = 'laag';
+    if (c === ' ') continue;
+    if (c === '/' || c === '*') { if (!eerste) break; if (c === '/') u.alle = true; else u.fav = true; }
+    else if (c === '^') u.vast = true; else if (c === '!') u.prio = 'hoog'; else u.prio = 'laag';
+    eerste = false;
   }
-  if (u.fav) u.alle = false;
   u.rest = t.slice(i);
   u.teken = (u.fav ? '*' : u.alle ? '/' : '') + (u.vast ? '^' : '') + (u.prio === 'hoog' ? '!' : u.prio === 'laag' ? '-' : '');
   return u;
@@ -8543,10 +8545,10 @@ function linksKnop(knopId, vakId, opnieuwTekenen, rust) {
   vak.addEventListener('input', bij);
   bij();
 }
-/* Het zoekmenu (7 dec): * favoriete mappen, / alle mappen, ^ vastgezet, ! belangrijk, - onbelangrijk, @ map en lijst,
+/* Het zoekmenu (7 dec): / alle mappen, * favoriete mappen, ^ vastgezet, ! belangrijk, - onbelangrijk, @ map en lijst,
    # tag. * / ^ ! - zijn tekens vooraan in het vak (zoekTekens): een keuze zet het teken erbij en je typt door; @ en #
    beginnen opnieuw. */
-const ZOEKMENU = [['*', 'Favoriete mappen'], ['/', 'Zoeken in alle mappen'], ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'], ['@', 'Map en lijst'], ['#', 'Tag']];
+const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['*', 'Favoriete mappen'], ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'], ['@', 'Map en lijst'], ['#', 'Tag']];
 const ZOEKMENU_IC = { '*': () => STER_GEEL(true, 22), '^': () => PIN(true), '!': () => PRIO('hoog', true, 22), '-': () => PRIO('laag', true, 22) };
 let zoekMenuOpen = null; // de knop waarvan het menu open is
 function zoekMenuDicht() {
@@ -8582,7 +8584,7 @@ document.addEventListener('keydown', (e) => { if (zoekMenuOpen && e.key === 'Esc
 const MENU_RUST = { icoon: LOEP, label: 'Zoeken', menu: true };
 linksKnop('doenLinks', 'doenTekst', tekenLijsten, {
   stand: () => MENU_RUST,
-  tik: () => zoekMenu($('doenLinks'), $('doenTekst'), ['*', '/', '^', '!', '-', '@', '#'])
+  tik: () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', '*', '^', '!', '-', '@', '#'])
 });
 linksKnop('logLinks', 'logZoek', tekenLog);
 /* Mappen: * (favoriete mappen) en # (tags in de notities van de mappen); het map- en lijstscherm: ^ ! - en #. */
