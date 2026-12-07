@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-142, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-143, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -163,8 +163,8 @@ het doosje van Gedaan.
 - Huidig (de gekozen map, streep in de mapkleur, doosje naar Gedaan rechts in de kop), Favorieten (eigen volgorde met
   grepen), Mappen, Overig (dicht); Map? als gewone keuze. Ster of ↓ achter de naam alleen bij Huidig.
 - De hele regel kiest de map (naar Lijsten, filter Alles); het pijltje rechts opent het **mapscherm**.
-- **Leesvenster van een map of lijst** (6 dec): naar links vegen (Mappen; een lijst in het mapscherm) of een tik op het
-  linkteken; niet lang indrukken. Links het icoon in de mapkleur, rechts ster, potloodje (bewerken) en kruisje; naam
+- **Leesvenster van een map of lijst** (6 dec): volgens Instellingen › Vegen › Mappen en lijsten (standaard naar links
+  vegen; Mappen en een lijst in het mapscherm) of een tik op het linkteken. Links het icoon in de mapkleur, rechts ster, potloodje (bewerken) en kruisje; naam
   voluit, notitie en link, aantallen (open; een map zonder kopie hier: zonder aantallen).
 - Het **linkteken** achter een naam (actie, notitie, map, lijst, lijstkop) opent standaard niet de link zelf, maar het
   leesvenster (te vaak per ongeluk); in Gedaan en bij zoeken in alle mappen doet een tik wat de regel doet.
@@ -181,8 +181,8 @@ het doosje van Gedaan.
 
 ### 5.2 Lijsten (de gekozen map)
 - Filters (40 px, icoon en aantal, in hun tint, alleen het gekozen met vlak): **Alles · Nu · Later · Ooit · Herhaal**.
-  De aantallen tellen open acties (en notities bij Alles en Ooit). Dubbeltik op het gekozen filter: op datum ↔ A–Z;
-  lang indrukken: Per lijst ↔ Eén lijst.
+  De aantallen tellen open acties (en notities bij Alles en Ooit). Dubbeltik op het gekozen filter en lang indrukken
+  op een filter: instelbaar (Instellingen › Vegen › Filterknoppen; standaard op datum ↔ A–Z en Per lijst ↔ Eén lijst).
 - Blokken (`lijstenBlokken`), elk inklapbaar met aantal: **Vastgezet**, **Nieuw** (alleen bij Alles, nieuwste eerst),
   **Lijst?**, de lijsten (favorieten, dan op naam, Overig laatst en dicht). Geen blok Gedaan meer (7 dec): wat gedaan
   is staat in het tabblad Gedaan; tijdens zoeken onderaan **In Gedaan n** (op naam en notitie, naar het tabblad met de zoektekst). In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
@@ -191,26 +191,26 @@ het doosje van Gedaan.
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
   Kop van Vastgezet: alleen de punaise (het woord voor de schermlezer); in dat blok geen punaise in de regel, elders wel.
 - Menu van de titelbalk (7 dec): **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd Donker. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
-- Knop links in de zoekbalk: vergrootglas (menu: !, ↓, @, /, #); na ! of ↓ dat icoon, achtergrond altijd lichtgrijs.
+- Knop links in de zoekbalk: vergrootglas (menu: /, *, ^, !, -, @, =, #); na ! of ↓ dat icoon, achtergrond altijd lichtgrijs.
 - Eén lijst en zoeken: één blok zonder koppen, vastgezet eerst, de lijst achter de datum.
 - De regel **Gedaan** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit
   en geen doosje in de titelbalk (6 dec).
 - Zonder lijst en zonder map (7 dec): alleen het icoon met stippellijn, zoals de punaise bij Vastgezet (kop van het blok
   zonder lijst op Lijsten en in het mapscherm, lijstkeus in de invoerbalk, titelbalk zonder map, Map-veld in het
-  bewerkscherm, kop bij zoeken in alle mappen, de vensters van Gedaan); "Zonder lijst"/"Zonder map" voor de schermlezer. Tekst ("Map?", "Lijst?") alleen nog in keuzelijsten,
-  meldingen en de export.
+  bewerkscherm, kop bij zoeken in alle mappen, de vensters van Gedaan); "Zonder lijst"/"Zonder map" voor de schermlezer.
+  Het Lijst-veld en Welke lijst? tonen een grijs "?". Tekst ("Map?", "Lijst?") verder in keuzelijsten, meldingen en de
+  export, en nog in het leesvenster van een actie en het lijstlabel in een regel (Elders, Vastgezet: review punt 6).
 - Klapknop op de eerste kop: alles open ↔ alles dicht. Lang indrukken op een kop doet hetzelfde.
 - Per regel: rondje (actie) of blaadje (notitie), naam op één regel, daaronder periode en lijst, de eerste
   notitieregel; rechts punaise en ! of ↓. Tik = bewerkscherm; rondje = afvinken (1,5 s grijs, dan Gedaan); naar rechts
-  vegen = afvinken/naar Gedaan; naar links = leesvenster; lang indrukken = Welke lijst?
-  (Map?: leesvenster). Laptop: de rechtermuisknop geeft wat naar rechts en naar links vegen, vasthouden en dubbelklik
-  doen (Instellingen › Vegen; Niets niet, dubbel één keer), bij een open item daaronder Vastzetten/Losmaken,
-  Belangrijk/Niet belangrijk, Onbelangrijk/Neutraal; ook in Gedaan (zonder die drie); op een map of
-  lijst alleen Lezen.
+  vegen, naar links, lang indrukken en dubbeltik volgens Instellingen › Vegen (standaard afvinken/naar Gedaan,
+  leesvenster, Welke lijst?, niets; Map?: leesvenster). Laptop: de rechtermuisknop geeft wat de vier gebaren doen
+  (Niets niet, dubbel één keer), bij een open item daaronder Vastzetten/Losmaken, Belangrijk/Niet belangrijk,
+  Onbelangrijk/Neutraal; in Gedaan de gebaren en altijd Verwijderen; op een map of lijst de gebaren van Mappen en lijsten.
 - Lijst kiezen voor een nieuw item: tik op het lijsticoon in de kop (5 s aftellen; in de invoerbalk blijft de keus).
 - Leesvenster van een map: onderaan grijs de bestandsnaam in OneDrive (`doen_<code>.json`, de interne code; een tik
   selecteert hem), handig bij backups (`backups/doen_<code>_backup_JJJJMMDD.json`).
-- Venster Welke lijst?: Lijst?, Favorieten, Lijsten, Overig; in de bovenste inklapkop alles in- of uitklappen (niet
+- Venster Welke lijst?: ? (zonder lijst), Favorieten, Lijsten, Overig; in de bovenste inklapkop alles in- of uitklappen (niet
   onthouden).
 - Overal waar de koppen Favorieten en Overig staan (Mappen, mapscherm, Welke lijst?, Welke map?): de ster achter
   Favorieten en ↓ achter Overig; de regels eronder dan zonder dat teken (een lijst of map staat er juist omdat hij het heeft).
@@ -282,7 +282,7 @@ het doosje van Gedaan.
 ### 5.5 Instellingen
 - Elk blok klapt in en uit (tik op de kop of het pijltje), per apparaat onthouden, standaard alles dicht. In de kop van
   Synchroniseren het icoon alles in- of uitklappen (zoals op Lijsten).
-- Vegen (per apparaat; tussen Weergave en Bewaren), twee groepen:
+- Vegen (per apparaat; tussen Weergave en Bewaren), vier groepen:
   acties en notities (naar rechts, naar links, vasthouden, dubbelklik: Afvinken · Leesvenster · Welke lijst? · Niets),
   in Gedaan (het tabblad en gedane items elders; Terug · Leesvenster · Verwijderen · Niets, standaard rechts Terug,
   links Leesvenster (7 dec), vasthouden en dubbelklik Niets; Terug = Terugzetten, gearchiveerd Opnieuw). Van vóór 7 dec: Naar
@@ -295,7 +295,7 @@ het doosje van Gedaan.
 - De titel Synchroniseren is een hint, ook als het blok dicht is: rood bij een probleem (opnieuw aanmelden, niet gelukt,
   geen toegang), oranje als je offline bent en er wijzigingen wachten; anders gewoon (ook bij "even wachten").
 - Op volgorde: Synchroniseren (aangemeld als, OneDrive-map, Bijgewerkt, Nu synchroniseren, afmelden), Lijsten (per
-  apparaat: Openen met, Nieuw item, Volgende week vanaf, Standaard tonen), Weergave (per apparaat: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in
+  apparaat: Openen met, Nieuw item, Volgende week vanaf, Standaard tonen), Weergave (per apparaat: Tabbalk, Per lijst / Eén lijst in de titelbalk, Licht / donker in de titelbalk, Gedaan in
   de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer: 25 · 50 · 100 · 150 · 250, standaard 50; Donker: Uit · Aan · Systeem · Op tijd · Zon, standaard
   Uit; bij Op tijd Donker vanaf / Licht vanaf met een keuzelijst per half uur (zoals Thuis; zonder de tijd van de andere regel), bij Zon Donker vanaf / Licht vanaf van
   1 uur voor tot 1 uur na zonsondergang/-opgang en de Plaats), Bewaren (Gedaan bijhouden: het aantal
