@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (7-12-2026): in gebruik, versie 1352952-116, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (7-12-2026): in gebruik, versie 1352952-117, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -231,7 +231,8 @@ huidige stand, een tik wisselt, alleen op Lijsten met een map, en (instelling) h
   is (`archief`); die zien er gelijk uit. Per dag, nieuwste eerst; vandaag (de meest recente dag) open. Kop: archiefdoosje met
   het totaal, rechts de filters op wanneer gedaan (Alles, week, maand, 3 maanden) en Herhaal (aan/uit). Leeg:
   "Niets gedaan". Zoeken (balk onderaan) op naam en notitie. Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief.
-- Per regel naam, periode van toen met herhaling, notitie. Een tik opent het venster (naam, datum en tijd te wijzigen;
+- Per regel naam, periode van toen met herhaling, notitie; wat nog terug kan rechts een grijs Terugzetten-icoon (7 dec,
+  keuze B; een tik zet meteen terug, voor de schermlezer het venster). Een tik op de rest opent het venster (naam, datum en tijd te wijzigen;
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
 - **Opnieuw** (6 dec): een actie komt in Nieuw om opnieuw in te regelen, met de naam, notitie, link en lijst van toen

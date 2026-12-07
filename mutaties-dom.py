@@ -726,6 +726,8 @@ M = [
     ("5zD6 icoon toont waarheen", "k.innerHTML = icoon(platLijst ? 'PLAT_IC' : 'LIJST_IC', { kleur: KLEUR.wit });", "k.innerHTML = icoon(platLijst ? 'LIJST_IC' : 'PLAT_IC', { kleur: KLEUR.wit });"),
     ("5zD6 tik wisselt niet", "sorteerKiezen(platLijst ? 'lijst' : 'plat'); });", "sorteerKiezen(platLijst ? 'plat' : 'lijst'); });"),
     ("5zD6 instelling niet bewaard", "titelIndeling = !titelIndeling; keuzeBewaren('titelIndeling');", "titelIndeling = !titelIndeling;"),
+    ("5zD4 terugicoon ook bij archief", "    if (x.bron) { r.classList.add('terugbaar');", "    if (true) { r.classList.add('terugbaar');"),
+    ("5zD4 terugicoon opent het venster", "    if (e.target.closest('.terugic')) gedaanTerug(soort, rij.dataset.id, rij.dataset.bron); else", "    if (false) gedaanTerug(soort, rij.dataset.id, rij.dataset.bron); else"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),

@@ -441,12 +441,13 @@ module.exports = async () => {
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ig001', velden: { naam: 'Band oppompen', datum: week, klaar: nu } },
       { actie: 'nieuw', soort: 'item', id: 'ig002', velden: { naam: 'Lamp vervangen' } },
       { actie: 'nieuw', soort: 'item', id: 'ig003', velden: { naam: 'Tegels kopen', notitie: 'Bij de Gamma', klaar: nu } },
+      { actie: 'nieuw', soort: 'item', id: 'ig004', velden: { naam: 'Kraan maken', klaar: nu } },
       { actie: 'archief', soort: 'archief', id: 'hg001', naam: 'Paspoort verlengen', tijd: datumTekstT(-3) + 'T11:20' }], huis)); await rust(1500);
     d.getElementById('tab-doen').click(); await stil(40);
     controle('tabblad heet Gedaan; Lijsten heeft geen blok Gedaan en toont geen gedane', d.getElementById('tab-archief').getAttribute('aria-label') === 'Gedaan' && !d.getElementById('gedaan') && ![...d.querySelectorAll('#doenLijst .actierij')].some((r) => /Band oppompen/.test(r.textContent)));
     w.eval('tabbalk = false; tekenLijsten()'); await stil(30);
     const gr = d.querySelector('#doenLijst .archiefregel');
-    controle('zonder tabbalk: de regel Gedaan telt gedane items en het archief (3)', !!gr && gr.querySelector('.label').textContent === 'Gedaan' && gr.querySelector('.waarde').textContent === '3', gr && gr.textContent);
+    controle('zonder tabbalk: de regel Gedaan telt gedane items en het archief (4)', !!gr && gr.querySelector('.label').textContent === 'Gedaan' && gr.querySelector('.waarde').textContent === '4', gr && gr.textContent);
     w.eval('tabbalk = true; tekenLijsten()'); await stil(30);
     w.__doen.toonScherm('mappen'); w.__doen.mapOpenen(huis); await stil(60);
     { const mv = d.getElementById('mapTekst'); mv.value = 'Band'; mv.dispatchEvent(new w.Event('input')); await stil(60);
@@ -467,8 +468,11 @@ module.exports = async () => {
     d.getElementById('logZoek').value = 'gamma'; w.eval('tekenLog()'); await stil(30);
     controle('zoeken in Gedaan: ook in de notitie', rijen().join() === 'Tegels kopen', rijen());
     d.getElementById('logZoek').value = ''; w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(d);
-    controle('Gedaan: gedane items en het archief samen, nieuwste eerst; totaal 3; titel Gedaan', rijen().slice(-1)[0] === 'Paspoort verlengen' && rijen().length === 3 && d.querySelector('#archiefScherm .logtal').textContent === '3' && d.querySelector('#archiefScherm h2.logtitel').textContent === 'Gedaan', rijen());
+    controle('Gedaan: gedane items en het archief samen, nieuwste eerst; totaal 4; titel Gedaan', rijen().slice(-1)[0] === 'Paspoort verlengen' && rijen().length === 4 && d.querySelector('#archiefScherm .logtal').textContent === '4' && d.querySelector('#archiefScherm h2.logtitel').textContent === 'Gedaan', rijen());
     const rij = (n) => [...d.querySelectorAll('#archiefScherm .logrij')].find((r) => r.querySelector('.nm').textContent === n);
+    controle('nog terug te zetten: rechts het grijze Terugzetten-icoon (voor de schermlezer verborgen); gearchiveerd niet', !!rij('Kraan maken').querySelector('.terugic[aria-hidden="true"] svg') && !rij('Paspoort verlengen').querySelector('.terugic'));
+    rij('Kraan maken').querySelector('.terugic').click(); await rust(300);
+    controle('tik op het icoon: meteen terug (open), geen venster', !w.__doen.huidigModel().items.get('ig004').klaar && !d.getElementById('keuze') && !rij('Kraan maken'));
     const act = (n) => w.eval('(() => { const a = veegActies(document.querySelector(\'#archiefScherm .logrij[data-id="' + rij(n).dataset.id + '"]\')); return JSON.stringify({ r: a.r && a.r.w, rn: a.r && a.r.naam, l: a.l && a.l.w, h: !!a.h, d: !!a.d }); })()');
     controle('vegen: rechts Terug (Terugzetten), links Verwijderen; vasthouden en dubbelklik niets', act('Band oppompen') === JSON.stringify({ r: 'terug', rn: 'Terugzetten', l: 'weg', h: false, d: false }), act('Band oppompen'));
     controle('vegen op een gearchiveerde regel: Terug heet Opnieuw', JSON.parse(act('Paspoort verlengen')).rn === 'Opnieuw', act('Paspoort verlengen'));

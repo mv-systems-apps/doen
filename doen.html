@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-3mZAi0bS4ILcS2HpZ6uX0/imT6LNI+TEEnklOTaCyEs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Up/SIbA1BdwdWkFlDEJ8ZCf1Wxl2IWFNoqUYSzYmJvw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -151,6 +151,9 @@
   .logrij:first-child{border-top:0}
   .logrij .nm{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere}
   .logrij .sub{display:block;font-size:17px;color:var(--grijs)}
+  /* Gedaan (7 dec): wat nog terug kan rechts een grijs Terugzetten-icoon (tik = terug), op de plek van punaise en ! in Lijsten. */
+  .logrij.terugbaar{position:relative;padding-right:56px}
+  .logrij .terugic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center}
   .loggroep{margin-bottom:12px}
   #balk-actie .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
   /* Prullenbak: de gewone achtergrond van de knoppen, alleen het icoon rood. */
@@ -882,7 +885,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-116</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-117</div>
   </section>
 </main>
 
@@ -5093,6 +5096,7 @@ const PRIO_NAAM = { hoog: 'belangrijk', laag: 'onbelangrijk' };
 const PRULLENBAK = icoon('PRULLENBAK');
 /* Opnieuw (uit Archief terug op de lijst): een lijst met een plus, niet het ronde icoon van Herhalen (dat leek op synchroniseren). */
 const OPNIEUW_IC = (kleur, maat) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + kleur + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h6"></path><path d="M18 14v6M15 17h6"></path></svg>';
+const TERUG_IC = OPNIEUW_IC(KLEUR.grijs, 22); // Gedaan: nog terug te zetten
 const HERHAAL_IC = icoon('HERHAAL_IC');
 const LOEP = icoon('LOEP');
 const TERUG_PIJL = icoon('TERUG_PIJL');
@@ -5843,7 +5847,8 @@ function archiefTonen() {
   /* Zoeken onderaan in een vaste balk, net als op de tabbladen. */
   vakLeeg($('logZoek'));
   $('logZoek').setAttribute('aria-label', c.titel + ' zoeken');
-  doel.querySelector('.loglijst').addEventListener('click', (e) => { const rij = e.target.closest('.logrij'); if (rij) logRegelWeg(soort, rij.dataset.id, rij.dataset.bron); });
+  doel.querySelector('.loglijst').addEventListener('click', (e) => { const rij = e.target.closest('.logrij'); if (!rij) return;
+    if (e.target.closest('.terugic')) gedaanTerug(soort, rij.dataset.id, rij.dataset.bron); else logRegelWeg(soort, rij.dataset.id, rij.dataset.bron); });
   tekenLog();
 }
 function tekenLog() {
@@ -5896,6 +5901,8 @@ function tekenLog() {
     if (x.datum) { r.classList.add('metnotitie'); r.appendChild(archiefDatumRegel(x, vandaag)); }
     if (x.notitie && notitieZonderTags(x.notitie)) { r.classList.add('metnotitie'); r.appendChild(notitieRegel({ notitie: x.notitie })); }
     { const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = x.bron ? ', terugzetten of verwijderen' : ', opnieuw of verwijderen'; r.appendChild(vh); } // naam = wat je ziet + dit (axe)
+    /* Nog terug te zetten: het grijze icoon rechts; geen eigen knop in de knop (met het toetsenbord: het venster). */
+    if (x.bron) { r.classList.add('terugbaar'); const t = document.createElement('span'); t.className = 'terugic'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = TERUG_IC; r.appendChild(t); }
     lijst.appendChild(r);
   }
   if (alle.length > logStand.max) frag.appendChild(toonMeerKnop(alle.length - logStand.max, 'log', () => { logStand.max += perKeer; tekenLog(); }));
