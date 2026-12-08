@@ -499,7 +499,7 @@ module.exports = async () => {
     /* Met de (verborgen) notitieknoppen: die horen links, ná lezen (bij het notitieveld staan ze daar). */
     const bew = [...d.querySelectorAll('#actieScherm .wdkop > :not(h2)')].filter((x) => !x.hidden).map(soort).join();
     const staart = (t) => t.split(',').slice(-2).join();
-    controle('leesvenster: oog met Nieuw links, rechts punaise, belangrijk, onbelangrijk, kruisje', lees === 'oogicoon,vast,hoog,laag,x' && inLinks, lees + ' nieuw links: ' + inLinks);
+    controle('leesvenster: links alleen het oog; rechts Nieuw (8 dec), punaise, belangrijk, onbelangrijk, kruisje', lees === 'oogicoon,nieuw,vast,hoog,laag,x' && !inLinks, lees + ' nieuw links: ' + inLinks);
     controle('bewerkscherm: omzetten en lezen links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster)', /^omzet,oog,not,vast/.test(bew) && bew.split(',').pop() === 'x' && bew.indexOf('oog') < bew.indexOf('vast'), bew);
     w.close();
   }

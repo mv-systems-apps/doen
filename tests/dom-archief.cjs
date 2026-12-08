@@ -501,6 +501,23 @@ module.exports = async () => {
     { const t = d.querySelector('#keuze .lsterug');
       controle('leesvenster van een gedaan item: hetzelfde venster, Terugzetten met lijst-plus', !!t && t.getAttribute('aria-label') === 'Terugzetten' && t.innerHTML.includes(LPLUS) && !!d.querySelector('#keuze .leesplek svg'));
       w.__doen.sluitKeuze(); await stil(20); }
+    /* Opnieuw in het leesvenster van een gearchiveerde regel (8 dec): aan/uit, het venster blijft, geen sprong. */
+    { rij('Paspoort verlengen').click(); await stil(50);
+      const kn = d.querySelector('#keuze .lsterug'), open = () => w.__doen.acties.filter((a) => a.naam === 'Paspoort verlengen' && a.open);
+      const voor = open().length, uit0 = kn.getAttribute('aria-pressed');
+      kn.click(); await stil(40);
+      controle('Opnieuw aan: nieuwe actie in Nieuw; het leesvenster blijft open, Gedaan blijft voor, geen melding; de knop staat aan', uit0 === 'false' && open().length === voor + 1 && !!w.__doen.itemVan(open()[0]).nieuw && !!d.querySelector('#keuze .leesnaam') && !d.getElementById('scherm-gedaan').hidden && ![...d.querySelectorAll('.melding')].some((m) => /staat weer in Nieuw/.test(m.textContent)) && kn.getAttribute('aria-pressed') === 'true', [uit0, open().length, kn.getAttribute('aria-pressed')]);
+      kn.click(); await stil(40);
+      controle('Opnieuw uit: de nieuwe actie weer weg; de knop staat uit', open().length === voor && kn.getAttribute('aria-pressed') === 'false' && !!d.querySelector('#keuze .leesnaam'));
+      w.__doen.sluitKeuze(); await stil(20); }
+    /* Terugzetten in het leesvenster van een gedaan item (8 dec): ook aan/uit, het venster blijft, geen sprong. */
+    { w.eval('veegActies(document.querySelector(\'#gedaanScherm .logrij[data-id="' + rij('Band oppompen').dataset.id + '"]\')).l.doe()'); await stil(50);
+      const kn = d.querySelector('#keuze .lsterug'), it = () => w.__doen.acties.find((a) => a.naam === 'Band oppompen'), klaar0 = w.__doen.itemVan(it()).klaar;
+      kn.click(); await stil(40);
+      controle('Terugzetten aan: weer open; het leesvenster blijft, Gedaan blijft voor; de knop staat aan', it().open && !!d.querySelector('#keuze .leesnaam') && !d.getElementById('scherm-gedaan').hidden && kn.getAttribute('aria-pressed') === 'true', [it().open, kn.getAttribute('aria-pressed')]);
+      kn.click(); await stil(40);
+      controle('Terugzetten uit: weer gedaan op hetzelfde tijdstip; de regel staat weer in Gedaan', !it().open && w.__doen.itemVan(it()).klaar === klaar0 && !!rij('Band oppompen') && kn.getAttribute('aria-pressed') === 'false');
+      w.__doen.sluitKeuze(); await stil(20); }
     rij('Paspoort verlengen').click(); await stil(50); d.querySelector('#keuze .lsbewerk').click(); await stil(30); // gearchiveerd: eerst het leesvenster (8 dec)
     controle('bewerkvenster van een gearchiveerde regel: de knop Opnieuw met de inbox', d.querySelector('#keuze .opnknop').innerHTML.includes(INB));
     controle('venster van een gearchiveerde regel: Opnieuw; titel Gedaan met het gevulde doosje', d.querySelector('#keuze .opnknop').getAttribute('aria-label') === 'Opnieuw' && d.querySelector('#keuze .kop h3 .vh').textContent === 'Gedaan' && !!d.querySelector('#keuze .kop h3 .paneelic svg rect[fill="#334E68"]'));

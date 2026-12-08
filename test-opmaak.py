@@ -421,7 +421,7 @@ async def main():
           window.__doen.actieLezen(window.__doen.acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 50));
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
           const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)).map((x) => (x > 8 ? 'gat' : x)); window.__doen.sluitKeuze(); return a.join() + '|' + b.join(); }''')
-        check('knoppen in de kop 4 px uit elkaar, twee groepen (6 dec: bewerkscherm omzetten oog | punaise ! ↓ kruisje; leesvenster oog Nieuw | punaise ! ↓ kruisje)', r.split('|')[0].split(',')[1:] == ['gat', '4', '4', '4'] and int(r.split(',')[0]) <= 8 and r.split('|')[1] == 'gat,4,4,4', r)
+        check('knoppen in de kop 4 px uit elkaar, twee groepen (6 dec: bewerkscherm omzetten oog | punaise ! ↓ kruisje; leesvenster sinds 8 dec: oog | Nieuw punaise ! ↓ kruisje)', r.split('|')[0].split(',')[1:] == ['gat', '4', '4', '4'] and int(r.split(',')[0]) <= 8 and r.split('|')[1] == '4,4,4,4', r)
         # Grote knoppen (1 dec): 48 px, zo hoog als de zoekvelden (Instellingen: Aanmelden e.d.).
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 50));
           const h = [...document.querySelectorAll('#scherm-instellingen .knop')].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)); window.__doen.toonScherm('doen');

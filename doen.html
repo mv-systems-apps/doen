@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-diruF/bLRTg0oZH4AiTVhHIBH97hk0FRhju1vvnsveg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-TAh1Q6fB4t9F+inbtnDbC+3e/Aif9RsV0y3j8AgdFcc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -900,7 +900,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-151</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-152</div>
   </section>
 </main>
 
@@ -6146,7 +6146,13 @@ function gedaanLezen(id, bron) {
   nregel(vol, KALENDER, 'gedaan ' + dagTekst(x.tijd, periodeTekst(x.tijd.slice(0, 10), vandaag, true), true).lang + ' · ' + x.tijd.slice(11, 16), 'grijs');
   if (x.herhaal) nregel(vol, '<span class="hic">' + HERHAAL_IC + '</span>', herhaalTekst(x.datum || '', x.herhaal, 0), 'grijs');
   k.querySelector('.paneel').appendChild(vol);
-  k.querySelector('.lsterug').addEventListener('click', () => { sluitKeuze(); gedaanTerug(id, bron); });
+  /* Gearchiveerd (8 dec, Mark): Opnieuw is hier een aan/uit-knop zoals Nieuw bij een actie; het venster blijft open
+     en je springt niet naar Nieuw (dat doen het bewerkvenster, vegen en het menu wel). Uit haalt weg wat aan maakte. */
+  /* Terugzetten (nog niet gearchiveerd) net zo: aan = weer open, uit = weer gedaan zoals het was. */
+  { const kn = k.querySelector('.lsterug'); let terug = null;
+    const zet = () => { kn.setAttribute('aria-pressed', String(!!terug)); kn.innerHTML = bron ? LIJSTPLUS_IC(terug ? KLEUR.nieuw : ACCENT, 24) : INBOX(!!terug); };
+    zet();
+    kn.addEventListener('click', () => { if (terug) { handelen(terug); terug = null; } else terug = bron ? gedaanTerugStil(x.a) : logOpnieuw(id, true); zet(); }); }
   k.querySelector('.lsbewerk').addEventListener('click', () => { sluitKeuze(); gedaanBewerken(id, bron); });
   leesPaneelAf(k);
 }
@@ -6159,6 +6165,18 @@ function gedaanTerug(id, bron) {
   actieHeropenen(x.a, true);
   /* Geen melding: je springt naar het item op Lijsten (7 dec); bij een gedane kopie van een herhalende naar de herhalende. */
   naarItem(gekozen, x.a.van || x.a.id);
+}
+/* Terugzetten zonder sprong (het leesvenster, 8 dec): geeft de handelingen die het ongedaan maken (null: niets gedaan).
+   Elke handeling omgekeerd, in omgekeerde volgorde; wat wegging komt terug zoals het was. */
+function gedaanTerugStil(a) {
+  const rec = itemVan(a), m = modelVan(a.b || '');
+  if (!rec || !m || !rec.klaar) return null;
+  const hs = bouwTerugGedaan(a, rec, a.van ? m.items.get(a.van) || null : null, m.archief);
+  const terug = hs.map((h) => (h.actie === 'zet' ? Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud })
+    : h.soort === 'archief' ? Object.assign({ actie: 'archief', soort: 'archief', id: h.id }, recordNaarJson('archief', m.archief.get(h.id)))
+    : { actie: 'terug', soort: 'item', id: h.id, record: recordNaarJson('item', m.items.get(h.id)) })).reverse();
+  handelen(metDoel(hs, a.b));
+  return metDoel(terug, a.b);
 }
 /* Verwijderen, met Ongedaan maken: een gedaan item (zoals in het bewerkscherm) of een archiefregel. */
 function gedaanWeg(id, bron) {
@@ -6174,33 +6192,39 @@ function itemWegMetOngedaan(a) {
   ongedaanMelding([{ vet: a.naam }, ' verwijderd.'], metDoel([{ actie: 'terug', soort: 'item', id: a.id, record }], a.b));
 }
 /* "Doe dit nog een keer" (de regel blijft staan): een gedane actie gaat weer open. Bestaat hij niet meer, dan
-   een nieuwe actie zonder datum. Staat hij al open: alleen zeggen. Met Ongedaan maken. */
-function logOpnieuw(id) {
+   een nieuwe actie zonder datum. Staat hij al open: alleen zeggen. Met Ongedaan maken. stil (het leesvenster, 8 dec):
+   zonder melding en zonder sprong; geeft de handelingen terug die het ongedaan maken (null: niets gedaan). */
+function logOpnieuw(id, stil) {
   const x = verzameling(huidigModel(), 'archief').get(id);
-  if (!x) return;
+  if (!x) return null;
   const nn = normNaam(x.naam);
   /* Alleen in het eigen bestand; een open exemplaar gaat voor een gedaan. */
   const isNot = x.wat === 'notitie';
   /* Een open item met dezelfde naam van de andere soort telt ook: anders voegt het stil samen. */
   const zelfde = acties.concat(notities).filter((y) => y.b === gekozen && normNaam(y.naam) === nn);
   const a = zelfde.find((y) => y.open) || zelfde[0];
-  if (a && a.open) { sluitMelding(M.alOpen, [{ vet: a.naam }, ' staat al open.']); return; }
+  if (a && a.open) { sluitMelding(M.alOpen, [{ vet: a.naam }, ' staat al open.']); return null; }
   /* Opnieuw (6 dec): het item komt in Nieuw om opnieuw in te regelen, en je springt erheen; de regel in Gedaan blijft
      (het logboek van wat je deed). Een exemplaar in Gedaan gaat terug in plaats van een nieuw. */
   if (a && itemVan(a)) {
     const r = itemVan(a), hs = [{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: r.klaar || '', nieuw: '' }];
     if (!isNot) { hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'nieuw', oud: r.nieuw || '', nieuw: '1' }); if (r.datum) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: r.datum, nieuw: '' }); }
     handelen(metDoel(hs, a.b));
-    ongedaanMelding([{ vet: a.naam }, isNot ? ' staat weer open.' : ' staat weer in Nieuw.'], metDoel(hs.map((h) => Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud })).reverse(), a.b));
+    const terug = metDoel(hs.map((h) => Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud })).reverse(), a.b);
+    if (stil) return terug;
+    ongedaanMelding([{ vet: a.naam }, isNot ? ' staat weer open.' : ' staat weer in Nieuw.'], terug);
     if (!isNot) naarNieuw(a.b, a.id);
-    return;
+    return terug;
   }
   const nid = nieuweId();
   /* Nieuw (gearchiveerd): met de notitie, link en lijst van toen (als die lijst er nog is), zonder datum; een actie in Nieuw. */
   const v = Object.assign({ naam: x.naam }, isNot ? { soort: 'notitie' } : { nieuw: '1' }, x.notitie ? { notitie: x.notitie } : {}, veiligeLink(x.link) ? { link: x.link } : {}, x.lijst && huidigModel().lijsten.has(x.lijst) ? { lijst: x.lijst } : {}, aangemaakt());
   handelen([{ actie: 'nieuw', soort: 'item', id: nid, velden: v }]);
-  ongedaanMelding([{ vet: x.naam }, isNot ? ' staat weer open.' : ' staat weer in Nieuw.'], [{ actie: 'weg', soort: 'item', id: nid }]);
+  const terug = [{ actie: 'weg', soort: 'item', id: nid }];
+  if (stil) return terug;
+  ongedaanMelding([{ vet: x.naam }, isNot ? ' staat weer open.' : ' staat weer in Nieuw.'], terug);
   if (!isNot) naarNieuw(gekozen, nid);
+  return terug;
 }
 /* Velden van een nieuw item: wanneer aangemaakt, lokaal en in wereldtijd (op, opu). */
 function aangemaakt() { const nu = new Date(); return { op: tijdstipTekst(nu), opu: nu.toISOString().slice(0, 16) }; }
@@ -7745,8 +7769,8 @@ function merkInKop() {
 function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
   const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
   if (!vind()) return;
-  /* Rechts, vóór het kruisje, in elk venster dezelfde volgorde (punaise, belangrijk, onbelangrijk); Nieuw in het leesvenster links naast het oog. */
-  const kruis = kop.querySelector('.kruis, #actieDicht'), links = kop.querySelector(':scope > .leesplek');
+  /* Rechts, vóór het kruisje, in elk venster dezelfde volgorde (Nieuw, punaise, belangrijk, onbelangrijk); Nieuw staat sinds 8 dec ook rechts, bij de andere knoppen. */
+  const kruis = kop.querySelector('.kruis, #actieDicht');
   /* Eén keer maken en daarna alleen bijwerken: de focus blijft op de knop die je aantikte. */
   const knoppen = [];
   /* Het bewerkscherm (rond): één prioriteitsknop die rondgaat (gewoon → ! → ↓), anders past de kop niet op 360 px. */
@@ -7768,7 +7792,7 @@ function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
     zet(); knoppen.push(zet);
     /* Belangrijk en onbelangrijk sluiten elkaar uit: na een tik beide bijwerken. */
     k.addEventListener('click', () => { if (eigen) { nieuwEigen.wissel(); return; } actieMerk(id, veld, waarde, b); for (const z of knoppen) z(); });
-    if (kl === 'nieuw' && links) links.appendChild(k); else kop.insertBefore(k, kruis);
+    kop.insertBefore(k, kruis);
   }
 }
 /* Blaadje (notitie): op de plek van het rondje, even groot, zodat de namen uitgelijnd blijven. */
