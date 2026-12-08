@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-TpyBCCuh4YDJs2mEzjkqV24GBDQZJALNz5FQb2bEqSo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-lAfxwqLzX3V/lHKYvqCaUXPZDyrxbrOOUKNQY/qFywk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -900,7 +900,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-154</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-155</div>
   </section>
 </main>
 
@@ -5860,7 +5860,7 @@ function gedaanRegel(id, bron) {
   if (bron === 'item') { const a = acties.concat(notities).find((y) => y.id === id); return a && !a.open && a.klaar ? Object.assign(archiefVelden(huidigModel(), a.rec), { id, bron, a }) : null; }
   const v = verzameling(huidigModel(), 'archief'); return (v && v.get(id)) || null;
 }
-const logStand = { open: false, max: perKeer, z: '', filter: 'alles', herhaal: false, anders: new Set() }; // anders: dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Gedaan open is
+const logStand = { open: false, max: perKeer, z: '', filter: 'alles', herhaal: false, anders: new Map() }; // anders: per filter (met Herhaal aan of uit; 8 dec) de dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Gedaan open is
 /* De filters van Gedaan: wanneer gedaan (alles, afgelopen week, maand, 3 maanden), los van Lijsten;
    Herhaal apart aan/uit. */
 const LOG_TIJD = [
@@ -5913,7 +5913,7 @@ function logOpenen() { toonScherm('gedaan'); }
 /* Het tabblad Gedaan tekenen: op Alles, Herhaal uit, zoeken leeg. */
 function gedaanTonen() {
   const c = GEDAAN;
-  logStand.open = true; logStand.max = perKeer; logStand.z = ''; logStand.filter = 'alles'; logStand.herhaal = false; logStand.anders = new Set();
+  logStand.open = true; logStand.max = perKeer; logStand.z = ''; logStand.filter = 'alles'; logStand.herhaal = false; logStand.anders = new Map();
   const doel = $(c.doel);
   /* Geen terug-pijl (een tabblad); links het doosje, rechts de filters; de titel voor de schermlezer. */
   doel.innerHTML = '<div class="wdkop"><h2></h2></div><div class="loglijst"></div>';
@@ -5950,6 +5950,8 @@ function gedaanTonen() {
     if (e.target.closest('.terugic')) gedaanTerug(rij.dataset.id, rij.dataset.bron); else if (rij.dataset.bron !== 'item') gedaanLezen(rij.dataset.id, rij.dataset.bron); else gedaanBewerken(rij.dataset.id, rij.dataset.bron); });
   tekenLog();
 }
+/* Elk filter zijn eigen open en dichte dagen (8 dec, Mark): een ander filter begint weer met alleen de meest recente open. */
+function logAnders() { const k = logStand.filter + (logStand.herhaal ? '+h' : ''); if (!logStand.anders.has(k)) logStand.anders.set(k, new Set()); return logStand.anders.get(k); }
 function tekenLog() {
   if (!logStand.open) return;
   const c = GEDAAN;
@@ -5962,7 +5964,7 @@ function tekenLog() {
   /* Rechts van het doosje: hoeveel regels er in Gedaan staan (alle, los van filter en zoeken). */
   { const t = $(c.doel).querySelector('.logtal'), n = String(regels.length); if (t && t.textContent !== n) { t.textContent = n; t.setAttribute('aria-label', telTekst(regels.length, 'regel', 'regels') + ' in Gedaan'); } }
   /* Niets veranderd (zelfde regels met dezelfde velden, zelfde zoekterm, zelfde dag): niet opnieuw opbouwen. */
-  const sleutel = z + '\u0001' + datumTekst(new Date()) + '\u0001' + logStand.max + '\u0001' + logStand.filter + '\u0001' + logStand.herhaal + '\u0001' + Array.from(logStand.anders).join() + '\u0001' + regels.map((x) => [x.id, x.tijd, x.naam, x.notitie || '', x.datum || '', x.herhaal || '', x.bron || ''].join('\u0002')).join('\u0003'); // alles wat een rij toont (review 7 dec: ook de notitie)
+  const sleutel = z + '\u0001' + datumTekst(new Date()) + '\u0001' + logStand.max + '\u0001' + logStand.filter + '\u0001' + logStand.herhaal + '\u0001' + Array.from(logAnders()).join() + '\u0001' + regels.map((x) => [x.id, x.tijd, x.naam, x.notitie || '', x.datum || '', x.herhaal || '', x.bron || ''].join('\u0002')).join('\u0003'); // alles wat een rij toont (review 7 dec: ook de notitie)
   if (lijstEl.dataset.sleutel === sleutel) return;
   lijstEl.dataset.sleutel = sleutel;
   const nu = new Date(), vandaag = datumTekst(nu), grens = gedaanFilterGrens(logStand.filter, nu);
@@ -5984,8 +5986,8 @@ function tekenLog() {
       const g = document.createElement('section'); g.className = 'blok loggroep'; g.dataset.dag = d;
       /* zoals in Lijsten ("gisteren 30 nov", "za 28 nov", "do 20 nov '25"), met een hoofdletter (een kop).
          Inklapbaar, zoals de blokken in Lijsten; bij openen alleen de meest recente dag open; tijdens zoeken alles open. */
-      const kt = dagTekst(d, periodeTekst(d, vandaag)).lang, open = !!z || (d === recent) !== logStand.anders.has(d), dd = d;
-      g.appendChild(alsKop(klapKop(kt[0].toUpperCase() + kt.slice(1), String(perDag.get(d)), open, () => { if (logStand.anders.has(dd)) logStand.anders.delete(dd); else logStand.anders.add(dd); tekenLog(); })));
+      const kt = dagTekst(d, periodeTekst(d, vandaag)).lang, open = !!z || (d === recent) !== logAnders().has(d), dd = d;
+      g.appendChild(alsKop(klapKop(kt[0].toUpperCase() + kt.slice(1), String(perDag.get(d)), open, () => { const an = logAnders(); if (an.has(dd)) an.delete(dd); else an.add(dd); tekenLog(); })));
       lijst = null;
       if (open) { lijst = document.createElement('div'); lijst.className = 'lijst'; g.appendChild(lijst); }
       frag.appendChild(g);

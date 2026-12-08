@@ -676,3 +676,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 18ce. **8 dec (versie 1352952-153, Mark):** Verwijderen staat onderaan het menu van een open actie of notitie (rood, na een lijn, met Ongedaan maken), zoals in Gedaan; niet bij een net afgevinkt item. Test (faalt op de oude code) en mutaties, gevangen.
 
 18cf. **8 dec (versie 1352952-154, Mark: A):** in de zoekbalk vult een spatie bij `@`, `=` en `*` aan als er precies één keuze boven de balk staat (de telefoon heeft geen Tab); bij meer keuzes een gewone spatie, zodat een naam met een spatie uit te typen blijft. Tab blijft (altijd de bovenste). Via `beforeinput`, alleen aan het eind van de tekst. Test (faalt op de oude code) en mutaties, gevangen.
+
+18cg. **8 dec (versie 1352952-155, Mark):** in Gedaan heeft elk filter (met Herhaal aan of uit) zijn eigen open en dichte dagen: standaard alleen de meest recente dag open, wat je daarna open- of dichtklapt blijft zolang je op het tabblad staat; opnieuw op het tabblad begint alles weer met de meest recente open. Test (faalt op de oude code) en mutatie.

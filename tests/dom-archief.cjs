@@ -159,6 +159,10 @@ module.exports = async () => {
     controle('tik op een dichte dag: open; vandaag blijft open, de andere dicht', dagen() === vd + ':1,2026-11-01:1,2026-10-01:0', dagen());
     hs.querySelectorAll('.loggroep .kopbalk')[0].click(); await stil(30);
     controle('tik op vandaag: dicht (aantal blijft)', dagen() === vd + ':0,2026-11-01:1,2026-10-01:0' && hs.querySelectorAll('.loggroep')[0].querySelector('.tal').textContent === '1', dagen());
+    /* Elk filter zijn eigen stand (8 dec): Afgelopen week begint met de meest recente dag open; terug op Alles staat vandaag nog dicht. */
+    { d.querySelector('#gedaanScherm .logfilter[data-filter="w"]').click(); await stil(30); const week = dagen();
+      d.querySelector('#gedaanScherm .logfilter[data-filter="alles"]').click(); await stil(30);
+      controle('ander filter: weer alleen de meest recente dag open; terug: de eigen stand onthouden', week === vd + ':1' && dagen() === vd + ':0,2026-11-01:1,2026-10-01:0', week + ' | ' + dagen()); }
     d.getElementById('logZoek').value = 'o'; d.getElementById('logZoek').dispatchEvent(new w.Event('input')); await stil(30);
     controle('tijdens zoeken alles open', !/:0/.test(dagen()), dagen());
     d.getElementById('logZoek').value = ''; d.getElementById('logZoek').dispatchEvent(new w.Event('input')); await stil(30);
@@ -209,7 +213,7 @@ module.exports = async () => {
     controle('Gedaan in Lijsten (de regel) telt alles, ook bij Nu', !!kop && kop.querySelector('.waarde').textContent === '5', kop && kop.textContent);
     d.getElementById('tab-gedaan').click(); await stil(50); await archiefOpen(d);
     const hs = d.getElementById('gedaanScherm'), nm = () => [...hs.querySelectorAll('.logrij .nm')].map((x) => x.textContent).join(',');
-    const kies = async (f) => { hs.querySelector('.logtijd .logfilter[data-filter="' + f + '"]').click(); await stil(30); };
+    const kies = async (f) => { hs.querySelector('.logtijd .logfilter[data-filter="' + f + '"]').click(); await stil(30); await archiefOpen(d); }; // elk filter zijn eigen open dagen (8 dec)
     controle('Alles: vijf regels', nm() === 'Vandaag,Week,Acht,Veertig,Oud', nm());
     await kies('w');
     controle('Afgelopen week: t/m dezelfde dag vorige week', nm() === 'Vandaag,Week' && d.activeElement === hs.querySelector('.logtijd .aan'), nm());
@@ -218,7 +222,7 @@ module.exports = async () => {
     controle('Afgelopen maand: zonder 40 dagen terug', nm() === 'Vandaag,Week,Acht', nm());
     await kies('k');
     controle('Afgelopen 3 maanden: zonder 120 dagen terug', nm() === 'Vandaag,Week,Acht,Veertig', nm());
-    hs.querySelector('.logherhaal').click(); await stil(30);
+    hs.querySelector('.logherhaal').click(); await stil(30); await archiefOpen(d);
     controle('3 maanden + Herhaal: alleen de herhalende', nm() === 'Week,Veertig', nm());
     await kies('w');
     controle('week + Herhaal', nm() === 'Week' && hs.querySelector('.logherhaal').getAttribute('aria-pressed') === 'true', nm());
