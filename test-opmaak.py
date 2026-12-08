@@ -574,6 +574,14 @@ async def main():
           op(2); gekozen = oud; gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); sorteerKnop(); return uit; }''')
         r = ','.join(str(x).lower() for x in r) if isinstance(r, list) else r
         check('menu van de titelbalk (7 dec, rechtsklik of lang indrukken): de sorteerknop 44 px zonder puntjes; zeven keuzes (ook Acties en Notities, en Donker), 4 px onder de titelbalk, onder de muis, binnen het scherm (aan de rand 8 px ervan), regels 48 px', r == 'true,7,true,true,true,true,true', r)
+        # Nieuw-teken en linkteken achter de naam (8 dec): de onderkant van de tekeningen gelijk.
+        r = await pg.evaluate("""async () => { const wasG = gekoppeld; gekoppeld = true;
+          window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'nw001', velden: { naam: 'Zzonderkant', nieuw: '1', link: 'https://example.org/' } }]);
+          window.__doen.afgeleid(); window.__doen.toonScherm('doen'); const v = document.getElementById('doenTekst'); v.value = 'Zzonderkant'; window.__doen.tekenLijsten(); await new Promise((x) => setTimeout(x, 150));
+          const rij = document.querySelector('#doenLijst [data-id="nw001"]'), rand = (kl) => { const rs = [...rij.querySelectorAll('.' + kl + ' svg path')].map((q) => q.getBoundingClientRect()); return Math.max(...rs.map((r) => r.bottom)); };
+          const uit = rij && rij.querySelector('.innieuw') && rij.querySelector('.heeftlink') ? Math.round(Math.abs(rand('innieuw') - rand('heeftlink')) * 10) / 10 : 'geen tekens';
+          v.value = ''; window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'nw001' }]); gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return String(uit); }""")
+        check('Nieuw-teken en linkteken achter de naam: de onderkanten gelijk (hooguit 0,3 px; 8 dec)', r not in ('geen tekens',) and float(r) <= 0.3, r)
         # Gedaan (8 dec): een lange naam op één regel met "…", bij een gedaan item en een gearchiveerde regel, met en zonder notitie.
         r = await pg.evaluate("""async () => { const lang = 'Een heel lange naam die echt niet op een regel van een telefoon past en dus afgekapt moet worden met puntjes';
           window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'ln001', velden: { naam: lang + ' een', klaar: window.__doen.datumTekst(new Date()) + 'T08:00' } }, { actie: 'nieuw', soort: 'item', id: 'ln002', velden: { naam: lang + ' twee', notitie: 'met notitie', klaar: window.__doen.datumTekst(new Date()) + 'T08:01' } }]);

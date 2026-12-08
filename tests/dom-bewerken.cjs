@@ -510,24 +510,23 @@ module.exports = async () => {
     w.__doen.actieOpenen('bn002'); await stil(60);
     controle('notitie: geen inbox-knop', kn().hidden); w.__doen.actieDicht(); await stil(30);
     w.__doen.actieOpenen('bn001'); await stil(60);
-    controle('open actie: inbox-knop direct rechts van de prullenbak, niet ingedrukt', !kn().hidden && d.getElementById('actieWeg').nextElementSibling === kn() && !kn().disabled && kn().getAttribute('aria-label') === 'Nieuw');
+    controle('open actie: inbox-knop direct rechts van de prullenbak, niet ingedrukt', !kn().hidden && d.getElementById('actieWeg').nextElementSibling === kn() && kn().getAttribute('aria-pressed') === 'false' && kn().getAttribute('aria-label') === 'Nieuw');
     let gekopieerd = null; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { gekopieerd = t; return Promise.resolve(); } } });
     d.querySelector('#notitieVeld button.notkopie').click(); await stil(40);
     controle('notitie-icoon: de notitie op het klembord, melding "Notitie gekopieerd." in de blauwe tint (info)', gekopieerd === 'nummer 123' && d.getElementById('m-klembord').classList.contains('info') && /Notitie gekopieerd\./.test((d.getElementById('m-klembord') || {}).textContent || '') && !d.querySelector('#m-klembord button'));
     kn().click(); await stil(80);
     controle('inbox-knop: in Nieuw, datum eraf, het scherm dicht, je springt naar de regel in het blok Nieuw (licht op)', rec('bn001').nieuw === '1' && !rec('bn001').datum && d.getElementById('actieScherm').hidden !== false && !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="bn001"]') && d.querySelector('#doenLijst .actierij[data-id="bn001"]').classList.contains('oplicht'), JSON.stringify(rec('bn001')));
     w.__doen.actieOpenen('bn001'); await stil(60);
-    controle('opnieuw geopend, staat al in Nieuw: de knop uit (niet te tikken), gevuld icoon, label "Staat in Nieuw" (8 dec)', kn().disabled && kn().getAttribute('aria-label') === 'Staat in Nieuw' && !kn().hidden);
+    controle('opnieuw geopend, staat in Nieuw: de knop ingedrukt (aan/uit; de stijl hangt aan aria-pressed), niet uitgeschakeld (8 dec)', kn().getAttribute('aria-pressed') === 'true' && !kn().disabled && /#actieNieuw\[aria-pressed="true"\]\{border-color:var\(--nieuw\);background:var\(--nieuw-vlak\)\}/.test(d.querySelector('style').textContent));
+    kn().click(); await stil(80);
+    controle('een tik haalt hem uit Nieuw; het scherm dicht', !rec('bn001').nieuw && !w.__doen.bewerkStand.id, JSON.stringify(rec('bn001')));
+    w.__doen.handelen([{ actie: 'zet', soort: 'item', id: 'bn001', veld: 'nieuw', oud: '', nieuw: '1' }]); await stil(40);
+    w.__doen.actieOpenen('bn001'); await stil(60);
+    d.getElementById('actieNaam').value = 'Bellen met Jan'; d.getElementById('actieNaam').dispatchEvent(new w.Event('input')); await stil(20);
     kn().click(); await stil(40);
-    controle('een tik doet dan niets: blijft in Nieuw, het scherm blijft open', rec('bn001').nieuw === '1' && !!w.__doen.bewerkStand.id);
-    w.__doen.actieDicht(); await stil(30);
-    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'bn003', velden: { naam: 'Mailen' } }]); await stil(60);
-    w.__doen.actieOpenen('bn003'); await stil(60);
-    d.getElementById('actieNaam').value = 'Mailen met Jan'; d.getElementById('actieNaam').dispatchEvent(new w.Event('input')); await stil(20);
-    kn().click(); await stil(40);
-    controle('met wijzigingen: eerst de vraag Wijzigingen opslaan?', !!d.getElementById('keuze') && /Wijzigingen opslaan/.test(d.getElementById('keuze').textContent) && !rec('bn003').nieuw);
+    controle('met wijzigingen: eerst de vraag Wijzigingen opslaan?', !!d.getElementById('keuze') && /Wijzigingen opslaan/.test(d.getElementById('keuze').textContent) && rec('bn001').nieuw === '1');
     [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Opslaan').click(); await stil(80);
-    controle('Opslaan: de naam bewaard en daarna in Nieuw', rec('bn003').naam === 'Mailen met Jan' && rec('bn003').nieuw === '1', JSON.stringify(rec('bn003')));
+    controle('Opslaan: de naam bewaard en uit Nieuw', rec('bn001').naam === 'Bellen met Jan' && !rec('bn001').nieuw, JSON.stringify(rec('bn001')));
     /* Uit Nieuw door een bewuste keuze van de lijst (8 dec): Welke lijst? in het menu (ook Zonder lijst, ook dezelfde), en in
        het bewerkscherm een lijst kiezen en Opslaan, ook zonder dat er iets verandert. Het kruisje vraagt dan eerst. */
     { const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };

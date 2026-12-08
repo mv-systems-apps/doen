@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-czNXG9EI1TBh4zgIP1z4DBespwh6gWBtneHeuMaIzic='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-2IDZZCqg7z9n9CpmZRekwbCJ8YzujvyLN4iNnNmZSIw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -639,7 +639,7 @@
   #balk-actie .bewerkknoppen .prul,#keuze .bewerkknoppen .prul{background:var(--oppervlak);border:2px solid var(--rood);border-radius:var(--r);box-sizing:border-box}
   #keuze .bewerkknoppen .prul.opnknop,#balk-actie .bewerkknoppen .prul.opnknop{border-color:var(--accent)}
   #actieNieuw[hidden]{display:none}
-  #actieNieuw:disabled{opacity:.45;cursor:default}
+  #balk-actie .bewerkknoppen #actieNieuw[aria-pressed="true"]{border-color:var(--nieuw);background:var(--nieuw-vlak)} /* staat in Nieuw: de kleuren van het bakje bij Alles (8 dec) */
   :is(.segment,.dagen) button:not([aria-checked="true"]),:is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
@@ -912,7 +912,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-166</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-167</div>
   </section>
 </main>
 
@@ -1013,7 +1013,8 @@ const ICOON = {
   PIJL_TERUG: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>' },
   /* Nieuw (de kop, 7 dec): een gevuld bakje met een witte lijn, zoals de gevulde punaise bij Vastgezet. */
   INBOX_VOL: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.2L5.6 4.5h12.8l3.1 8.7v6.3a1.5 1.5 0 0 1-1.5 1.5h-16a1.5 1.5 0 0 1-1.5-1.5z" fill="¤"></path><path d="M3.5 13h4.8l1.5 2.6h4.4l1.5-2.6h4.8" fill="none" stroke="{wit}" stroke-width="1.9" stroke-linejoin="round"></path></svg>' },
-  INBOX_KLEIN: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="{nieuwVlak}" stroke="{nieuw}" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
+  /* viewBox 2 lager: de onderkant van het bakje gelijk met die van het linkteken ernaast (8 dec). */
+  INBOX_KLEIN: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 -2 24 24" fill="{nieuwVlak}" stroke="{nieuw}" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
   /* Inbox in lijnen (review 7 dec: één tekening voor Opnieuw en de knop Nieuw; vul = de vulkleur). */
   INBOX_LIJN: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
   /* Licht en donker in de titelbalk (7 dec). */
@@ -9328,11 +9329,11 @@ function tekenSoort() {
   k.innerHTML = notitie ? BLAADJE_VOL : ACTIE_VOL;
   k.setAttribute('aria-label', notitie ? 'Omzetten naar actie' : 'Omzetten naar notitie');
   $('actieWeg').setAttribute('aria-label', notitie ? 'Notitie verwijderen' : 'Actie verwijderen');
-  /* Nieuw (8 dec, Mark: B): rechts van de prullenbak, alleen bij een open actie. Staat hij al in Nieuw, dan is de knop uit
-     (gevuld icoon, niet te tikken): eruit gaat hij door een lijst of datum te kiezen, niet met deze knop. */
+  /* Nieuw (8 dec, Mark: B): rechts van de prullenbak, alleen bij een open actie; een aan/uit-knop. Staat hij in Nieuw,
+     dan heeft de knop de kleuren van het bakje (rand en vlak), en haalt een tik hem eruit. */
   { const kn = $('actieNieuw'), r = bewerkStand.oud ? itemVan(bewerkStand.oud) : null, zien = !notitie && !!r && !r.klaar && soortVan(r) === 'actie';
     kn.hidden = !zien;
-    if (zien) { kn.disabled = !!r.nieuw; kn.setAttribute('aria-label', r.nieuw ? 'Staat in Nieuw' : 'Nieuw'); kn.innerHTML = INBOX(!!r.nieuw); } }
+    if (zien) { kn.setAttribute('aria-pressed', String(!!r.nieuw)); kn.innerHTML = INBOX(!!r.nieuw); } }
 }
 /* Map en Lijst: de map met zijn kleur, of Geen; Lijst alleen bij een map. */
 /* De naam in een Lijst- of Map-veld; zonder keuze een "?" (8 dec: ook bij Map, zoals bij Lijst), voor de schermlezer de tekst. */
@@ -9903,12 +9904,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) kladB
 window.addEventListener('pagehide', () => { kladBewaren(); });
 $('actieOpslaan').addEventListener('click', actieOpslaan);
 $('actieWeg').addEventListener('click', actieVerwijderen);
-/* Nieuw in het bewerkscherm: meteen, het scherm sluit (de datum gaat eraf) en je springt naar het item in Nieuw. Staat
-   hij al in Nieuw, dan is de knop uit. Met wijzigingen in het scherm eerst de vraag. */
+/* Nieuw in het bewerkscherm: meteen, het scherm sluit (de datum gaat eraf) en je springt naar het item in Nieuw; staat
+   hij al in Nieuw, dan gaat hij eruit. Met wijzigingen in het scherm eerst de vraag. */
 $('actieNieuw').addEventListener('click', () => {
   const o = bewerkStand.oud;
   if (!o) return;
-  const doe = () => { const r = itemVan(o); if (!r || r.klaar) return; if (!r.nieuw) actieMerk(o.id, 'nieuw', '1', o.b); naarNieuw(o.b || '', o.id); };
+  /* Wat je wilde toen je tikte (Opslaan met een wijziging haalt een item zelf al uit Nieuw). */
+  const r0 = itemVan(o), wil = !(r0 && r0.nieuw);
+  const doe = () => { const r = itemVan(o); if (!r || r.klaar) return; if (!!r.nieuw !== wil) actieMerk(o.id, 'nieuw', '1', o.b); if (wil) naarNieuw(o.b || '', o.id); };
   if (bewerkGewijzigd()) actieVraag(doe); else { actieDicht(); doe(); }
 });
 $('actieWeg').innerHTML = PRULLENBAK;
