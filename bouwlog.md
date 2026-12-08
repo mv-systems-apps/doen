@@ -678,3 +678,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 18cf. **8 dec (versie 1352952-154, Mark: A):** in de zoekbalk vult een spatie bij `@`, `=` en `*` aan als er precies één keuze boven de balk staat (de telefoon heeft geen Tab); bij meer keuzes een gewone spatie, zodat een naam met een spatie uit te typen blijft. Tab blijft (altijd de bovenste). Via `beforeinput`, alleen aan het eind van de tekst. Test (faalt op de oude code) en mutaties, gevangen.
 
 18cg. **8 dec (versie 1352952-155, Mark):** in Gedaan heeft elk filter (met Herhaal aan of uit) zijn eigen open en dichte dagen: standaard alleen de meest recente dag open, wat je daarna open- of dichtklapt blijft zolang je op het tabblad staat; opnieuw op het tabblad begint alles weer met de meest recente open. Test (faalt op de oude code) en mutatie.
+
+18ch. **8 dec (versie 1352952-156, Mark):** de rechtermuisknop geeft geen browsermenu meer waar de app geen eigen menu heeft; in een invoerveld (plakken, spelling) en op een link blijft het. Thuis: later, door Mark. Test (faalt op de oude code) en mutaties.

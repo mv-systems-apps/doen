@@ -480,4 +480,16 @@ module.exports = async () => {
     controle('een tik in het menu: weer licht (Uit), menu dicht, de knop toont Licht', !donker() && w.eval('donker.stand') === 'uit' && d.getElementById('sorteerMenu').hidden && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Donker');
     w.close();
   }
+  /* 5zDF. Geen browsermenu bij de rechtermuisknop (8 dec): overal tegengehouden, behalve in een invoerveld en op een link. */
+  if (deel('5zDF geen browsermenu bij de rechtermuisknop (8 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(1200); const d = w.document;
+    const rk = (el) => { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }); el.dispatchEvent(e); return e.defaultPrevented; };
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    const a = d.createElement('a'); a.href = 'https://example.org/'; a.textContent = 'x'; d.getElementById('midden').appendChild(a);
+    controle('rechtermuisknop: tegengehouden op de pagina, een kaart in Instellingen en de tabbalk; niet in het invoerveld en op een link',
+      rk(d.body) && rk(d.querySelector('#scherm-instellingen .rij')) && rk(d.getElementById('tab-doen')) && !rk(d.getElementById('doenTekst')) && !rk(a),
+      [rk(d.body), rk(d.querySelector('#scherm-instellingen .rij')), rk(d.getElementById('tab-doen')), rk(d.getElementById('doenTekst')), rk(a)].join());
+    w.close();
+  }
 };

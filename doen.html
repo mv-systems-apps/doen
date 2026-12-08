@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-lAfxwqLzX3V/lHKYvqCaUXPZDyrxbrOOUKNQY/qFywk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-YbOjbVHn/wIvPy/WoQDWEbsDdEG4+J+icpUoWaTSrfs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -900,7 +900,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-155</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-156</div>
   </section>
 </main>
 
@@ -6333,6 +6333,9 @@ for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, (
 /* De klik die na lang indrukken komt: niet ook nog die ene kop klappen; geen contextmenu. */
 document.addEventListener('click', (e) => { if (kopLang.slik) { kopLang.slik = false; e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('contextmenu', (e) => { if (kopLang.slik || kopLang.kop) e.preventDefault(); }, true);
+/* Geen browsermenu bij de rechtermuisknop waar de app geen eigen menu heeft (8 dec, Mark; de app is een app, geen
+   pagina). Wel in een invoerveld (plakken, spelling) en op een link (openen in een nieuw tabblad). */
+document.addEventListener('contextmenu', (e) => { if (!(e.target.closest && e.target.closest('input, textarea, a[href]'))) e.preventDefault(); });
 /* Een rij vegen (aanraken), in Lijsten en Archief. Naar rechts = het rondje (afvinken), naar links = Welke lijst? (zonder map het leesvenster); lang indrukken = het leesvenster; in Archief naar links = verwijderen, met Ongedaan maken. Een rij heeft touch-action: pan-y: verticaal scrollt de telefoon zelf (dan komt
    pointercancel), opzij komt bij de app. Zo hoeft scrollen nooit op de app te wachten (alles passief).
    Loslaten na een derde van de breedte voert het uit, anders schuift de rij terug. */
