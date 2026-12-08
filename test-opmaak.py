@@ -574,6 +574,15 @@ async def main():
           op(2); gekozen = oud; gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); sorteerKnop(); return uit; }''')
         r = ','.join(str(x).lower() for x in r) if isinstance(r, list) else r
         check('menu van de titelbalk (7 dec, rechtsklik of lang indrukken): de sorteerknop 44 px zonder puntjes; zeven keuzes (ook Acties en Notities, en Donker), 4 px onder de titelbalk, onder de muis, binnen het scherm (aan de rand 8 px ervan), regels 48 px', r == 'true,7,true,true,true,true,true', r)
+        # Met de sneltoetsen achter de namen (laptop, 8 dec): het menu breder, elke keuze op één regel, binnen het scherm.
+        r = await pg.evaluate("""async () => { const oud = gekozen, wasG = gekoppeld, mm = window.matchMedia; gekozen = 'cv001'; gekoppeld = true; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); sorteerKnop();
+          window.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(window, q)); await new Promise((x) => setTimeout(x, 50));
+          const hd = document.querySelector('header'), op = (x) => hd.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: x, clientY: 30 }));
+          op(innerWidth / 2); await new Promise((x) => setTimeout(x, 30));
+          const m = document.getElementById('sorteerMenu'), mr = m.getBoundingClientRect(), nm = [...m.querySelectorAll('.nm')];
+          const uit = [nm.some((n) => /\\(Alt\\+/.test(n.textContent)), nm.every((n) => n.getBoundingClientRect().height < 30 && n.scrollWidth <= n.clientWidth + 1), [...m.querySelectorAll('button')].every((b) => b.scrollWidth <= b.clientWidth + 1 && Math.round(b.getBoundingClientRect().height) === 48), Math.round(mr.width) > 230, mr.left >= 0 && mr.right <= innerWidth];
+          op(2); window.matchMedia = mm; gekozen = oud; gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); sorteerKnop(); return uit.join(); }""")
+        check('menu van de titelbalk met sneltoetsen (8 dec): breder dan 230 px, elke keuze op één regel van 48 px, niets afgekapt, binnen het scherm', r == 'true,true,true,true,true', r)
         # De pijl van volgende week (1 dec): aan beide kanten ongeveer even veel ruimte (2–4 px).
         r = await pg.evaluate('''async () => { const el = document.createElement('span'); el.style.fontSize = '17px'; document.body.appendChild(el); metPijl(el, 'wk→ 7–13 dec');
           const p = el.querySelector('svg.pijl').getBoundingClientRect(), r1 = document.createRange(); r1.selectNodeContents(el.firstChild); const a = r1.getBoundingClientRect();

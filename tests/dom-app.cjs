@@ -541,11 +541,11 @@ module.exports = async () => {
     const n1 = await menuNamen();
     controle('als app: in het menu "Smal venster (Alt+S)"; de knop in de titelbalk (ingesteld), niet ingedrukt', /Smal venster \(Alt\+S\)$/.test(n1) && !d.getElementById('kopSmal').hidden && !d.getElementById('swTitelSmal').closest('.rij').hidden && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false' && d.getElementById('kopSmal').getAttribute('aria-label') === 'Smal venster', n1);
     [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'smal').click(); await stil(30);
-    controle('menukeuze: 360 px breed (plus de rand) en 80% van de schermhoogte; de knop ingedrukt', maten.join() === '376x800' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'true', maten.join());
+    controle('menukeuze: 360 px breed (plus de rand) en 90% van de schermhoogte (8 dec: 80% was te klein); de knop ingedrukt', maten.join() === '376x900' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'true', maten.join());
     d.getElementById('kopSmal').click(); await stil(30);
-    controle('nog een keer (de knop): de vorige grootte terug', maten.join() === '376x800,1016x700' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false', maten.join());
+    controle('nog een keer (de knop): de vorige grootte terug', maten.join() === '376x900,1016x700' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false', maten.join());
     const a1 = await alt('s', 'KeyS');
-    controle('Alt+S: weer smal', a1 && maten.length === 3 && maten[2] === '376x800', maten.join());
+    controle('Alt+S: weer smal', a1 && maten.length === 3 && maten[2] === '376x900', maten.join());
     await zetKeuze(w, 'titelSmal', ''); await stil(30);
     controle('Weergave uit: geen knop in de titelbalk (menu en sneltoets blijven)', d.getElementById('kopSmal').hidden && /Smal venster/.test(await menuNamen()));
     w.eval('titelMenuDicht()');
@@ -574,7 +574,7 @@ module.exports = async () => {
     const mm = w.matchMedia; w.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(w, q));
     const n1 = await menuNamen();
     const zk = [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'zoek');
-    controle('laptop: de sneltoets achter wat hij zou kiezen, en onderaan Zoeken (Alt+/) als gewone menukeuze', n1 === 'Op datum (Alt+O),A–Z,Per lijst,Eén lijst (Alt+L),Acties,Notities,Donker (Alt+D),Zoeken (Alt+/)' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
+    controle('laptop: de sneltoets achter wat hij zou kiezen, en onderaan Zoeken (Alt+/) als gewone menukeuze', n1 === 'Op datum (Alt+O),A–Z,Per lijst,Eén lijst (Alt+L),Acties (Alt+A),Notities (Alt+N),Donker (Alt+D),Zoeken (Alt+/)' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
     zk.click(); await stil(30);
     controle('Zoeken in het menu: de focus in het zoekveld, menu dicht', d.activeElement === d.getElementById('doenTekst') && d.getElementById('sorteerMenu').hidden);
     d.getElementById('doenTekst').blur();
@@ -584,7 +584,12 @@ module.exports = async () => {
     controle('Alt+D: licht/donker gewisseld', ad && donker() !== d0); await alt('d', 'KeyD');
     const p0 = w.eval('platLijst'), s0 = w.eval('sorteerDatum'); await alt('l', 'KeyL'); await alt('o', 'KeyO');
     controle('Alt+L en Alt+O: indeling en sortering gewisseld', w.eval('platLijst') !== p0 && w.eval('sorteerDatum') !== s0, [w.eval('platLijst'), w.eval('sorteerDatum')].join());
-    await alt('4', 'Digit4'); const al = await alt('l', 'KeyL');
+    await alt('n', 'KeyN'); const tn = [w.eval('toonActies'), w.eval('toonNotities')].join(); await alt('a', 'KeyA'); const ta = [w.eval('toonActies'), w.eval('toonNotities')].join(); await alt('n', 'KeyN');
+    controle('Alt+N: notities uit; Alt+A daarna: acties uit en dus notities weer aan (altijd iets te zien); bewaard', tn === 'true,false' && ta === 'false,true' && (await w.__doen.kvGet('toonActies')) !== undefined, tn + ' | ' + ta);
+    await alt('a', 'KeyA');
+    await alt('4', 'Digit4'); const voorA = w.eval('toonActies'); const aa = await alt('a', 'KeyA');
+    controle('Alt+A op Instellingen: doet niets', !aa && w.eval('toonActies') === voorA);
+    const al = await alt('l', 'KeyL');
     controle('Alt+L op Instellingen (geen indeling te kiezen): doet niets', !al && w.eval('platLijst') !== p0);
     w.close();
   }

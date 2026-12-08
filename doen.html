@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-VU4An9RJNKFs3wiVrqarauWmCSoujjaJq9JGqqSNXGI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-xYcETFd6VtMGHV/uyGL6vQHDBFSLdCgJ7hFfPS6+ygs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -89,12 +89,13 @@
   #kopGedaan{display:none;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;align-items:center;justify-content:center;border-radius:var(--r)}
   body.titelgedaan #kopGedaan{display:flex} /* Weergave: Gedaan in de titelbalk */
   #kopGedaan[aria-pressed="true"]{background:rgba(var(--wit-rgb),.22)} /* in Gedaan: een tik gaat terug naar Lijsten */
-  #sorteerMenu{position:fixed;z-index:60;width:230px;background:var(--oppervlak);border:2px solid var(--accent);border-radius:var(--r);box-shadow:0 6px 20px rgba(var(--accent-rgb),.25);overflow:hidden}
+  #sorteerMenu{position:fixed;z-index:60;width:max-content;min-width:230px;max-width:calc(100vw - 16px);background:var(--oppervlak);border:2px solid var(--accent);border-radius:var(--r);box-shadow:0 6px 20px rgba(var(--accent-rgb),.25);overflow:hidden}
   #sorteerMenu[hidden]{display:none}
   #sorteerMenu button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;border-bottom:1px solid var(--lijn);background:var(--oppervlak);font:inherit;font-size:18px;color:var(--accent);text-align:left;cursor:pointer}
   #sorteerMenu button:last-child{border-bottom:0}
   #sorteerMenu button.groep{border-top:2px solid var(--tint)}
   #sorteerMenu button svg{flex:none}
+  #sorteerMenu .nm{white-space:nowrap} /* elke keuze op één regel, ook met de sneltoets erachter (8 dec) */
   #sorteerMenu button[role="menuitemradio"][aria-checked="true"]{font-weight:700}
   #sorteerMenu .vink{margin-left:auto}
   #wolk svg{flex-shrink:0}
@@ -904,7 +905,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-161</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-162</div>
   </section>
 </main>
 
@@ -8094,7 +8095,7 @@ function donkerKnop() {
   k.innerHTML = isDonker() ? MAAN_IC(KLEUR.wit) : ZON_IC(KLEUR.wit);
 }
 $('kopDonker').addEventListener('click', donkerWissel);
-/* Smal venster (8 dec, Mark; voor de laptop): het venster 80% van de schermhoogte en zo smal als de app kan (SMAL_B);
+/* Smal venster (8 dec, Mark; voor de laptop): het venster 90% van de schermhoogte (80% was te klein) en zo smal als de app kan (SMAL_B);
    nog een keer zet de vorige grootte terug. Een website mag alleen het venster van een geïnstalleerde app verkleinen:
    in de browser en op een telefoon (geen muis) is er geen knop, menukeuze, instelling of sneltoets. In het menu van de titelbalk, als knop (Weergave) en Alt+S. */
 const SMAL_B = 360, SMAL_TOETS = 'Alt+S';
@@ -8111,7 +8112,7 @@ function smalWissel() {
   if (smalVorig) { const v = smalVorig; smalVorig = null; window.resizeTo(v.b, v.h); }
   else {
     smalVorig = { b: window.outerWidth, h: window.outerHeight };
-    window.resizeTo(SMAL_B + Math.max(0, window.outerWidth - window.innerWidth), Math.round((screen.availHeight || window.outerHeight) * 0.8));
+    window.resizeTo(SMAL_B + Math.max(0, window.outerWidth - window.innerWidth), Math.round((screen.availHeight || window.outerHeight) * 0.9));
   }
   smalKnop();
 }
@@ -8124,9 +8125,16 @@ function smalKnop() {
 }
 $('kopSmal').addEventListener('click', smalWissel);
 /* Sneltoetsen (8 dec): Alt+S smal venster; Alt+/ naar het zoekveld van dit tabblad, de tekst geselecteerd; Alt+1 t/m 4
-   de tabbladen (Mappen, Lijsten, Gedaan, Instellingen); Alt+D donker, Alt+L Per lijst / Eén lijst, Alt+O sorteren. */
+   de tabbladen (Mappen, Lijsten, Gedaan, Instellingen); Alt+D donker, Alt+L Per lijst / Eén lijst, Alt+O sorteren, Alt+A en Alt+N Acties en Notities tonen. */
 const SNELTOETS = { KeyS: () => smalKan() && (smalWissel(), true), Slash: zoekVakFocus, KeyD: () => (donkerWissel(), true),
-  KeyL: () => indelingKiesbaar() && (indelingWisselen(), true), KeyO: () => sorteerbaar() && (sorteringWisselen(), true) };
+  KeyL: () => indelingKiesbaar() && (indelingWisselen(), true), KeyO: () => sorteerbaar() && (sorteringWisselen(), true),
+  KeyA: () => toonToets('acties'), KeyN: () => toonToets('notities') };
+/* Alt+A en Alt+N: Acties of Notities tonen aan/uit, op Lijsten (zoals het menu van de titelbalk). */
+function toonToets(wat) {
+  if ($('scherm-doen').hidden || deel.el) return false;
+  toonWissel(wat); sorteerKnop(); tekenLijsten();
+  return true;
+}
 document.addEventListener('keydown', (e) => {
   if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
   const tab = /^Digit[1-4]$/.test(e.code || '') ? ['mappen', 'doen', 'gedaan', 'instellingen'][+e.code.slice(5) - 1] : '';
@@ -8171,11 +8179,8 @@ function sorteerKiezen(wat) {
   if (wat === 'smal') { smalWissel(); if (metFocus) kopMenuTerug(); return; }
   if (wat === 'zoek') { zoekVakFocus(); return; }
   /* Acties / Notities tonen: aan/uit; de laatste uit zet de andere aan, zodat er altijd iets te zien is. */
-  if (wat === 'acties' || wat === 'notities') {
-    if (wat === 'acties') toonActies = !toonActies; else toonNotities = !toonNotities;
-    if (!toonActies && !toonNotities) { if (wat === 'acties') toonNotities = true; else toonActies = true; }
-    keuzeBewaren('toonActies'); keuzeBewaren('toonNotities');
-  } else if (wat === 'lijst' || wat === 'plat') {
+  if (wat === 'acties' || wat === 'notities') toonWissel(wat);
+  else if (wat === 'lijst' || wat === 'plat') {
     platLijst = wat === 'plat'; keuzeBewaren('platLijst');
     if (platLijst) lijstKeusWeg(); // zonder lijstkoppen valt er niets te kiezen
   } else { sorteerDatum = wat === 'datum'; keuzeBewaren('sorteerDatum'); }
@@ -8184,6 +8189,11 @@ function sorteerKiezen(wat) {
 }
 /* Het menu van de titelbalk (7 dec): lang indrukken (telefoon) of rechtsklikken (laptop) op de titelbalk, op elk
    scherm; wat daar kan (sorteren, indeling, Acties en Notities), en altijd Donker. x: waar je drukte. */
+function toonWissel(wat) {
+  if (wat === 'acties') toonActies = !toonActies; else toonNotities = !toonNotities;
+  if (!toonActies && !toonNotities) { if (wat === 'acties') toonNotities = true; else toonActies = true; }
+  keuzeBewaren('toonActies'); keuzeBewaren('toonNotities');
+}
 function titelMenu(toetsen, x) {
   const m = $('sorteerMenu');
   if (!m.hidden) { titelMenuDicht(); return; }
@@ -8192,7 +8202,7 @@ function titelMenu(toetsen, x) {
   /* Eerst sorteren (Op datum, A–Z), dan de indeling (Per lijst, Eén lijst), dan Acties en Notities (6 dec). */
   const rijen = (sorteerbaar() ? [['datum', SORT_DATUM, sorteerDatum ? 'Op datum' : metToets('Op datum', 'Alt+O'), sorteerDatum], ['az', SORT_AZ, sorteerDatum ? metToets('A–Z', 'Alt+O') : 'A–Z', !sorteerDatum]] : [])
     .concat(indelingKiesbaar() ? [['lijst', LIJST_IC, platLijst ? metToets('Per lijst', 'Alt+L') : 'Per lijst', !platLijst, '', true], ['plat', PLAT_IC, platLijst ? 'Eén lijst' : metToets('Eén lijst', 'Alt+L'), platLijst]] : [])
-    .concat(opLijsten ? [['acties', ACTIE_IC, 'Acties', toonActies, 'vak', true], ['notities', NOT_IC, 'Notities', toonNotities, 'vak']] : [])
+    .concat(opLijsten ? [['acties', ACTIE_IC, metToets('Acties', 'Alt+A'), toonActies, 'vak', true], ['notities', NOT_IC, metToets('Notities', 'Alt+N'), toonNotities, 'vak']] : [])
     .concat([['donker', MAAN_IC(ACCENT), metToets('Donker', 'Alt+D'), isDonker(), 'vak', true]]) // licht/donker wisselen (7 dec)
     .concat(metMuis() && zoekVak() ? [['zoek', icoon('LOEP', { kleur: ACCENT }), 'Zoeken (Alt+/)', false, 'doe', true]] : []) // de sneltoets terug te vinden (8 dec)
     .concat(smalKan() ? [['smal', icoon('SMAL'), 'Smal venster (' + SMAL_TOETS + ')', !!smalVorig, 'vak']] : []); // de sneltoets achter de naam (8 dec)
@@ -9275,11 +9285,11 @@ for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev
 /* ---------- bewerkscherm (actie of notitie) ---------- */
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
 const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, map: '',
-  laden: false, laag: null }; // laden: plekvelden halen een map op; laag: het venster
+  laden: false, laag: null, lijstGekozen: false }; // laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
 function bewerkGewijzigd() {
   const o = bewerkStand.oud;
-  return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || bewerkStand.map !== (o.b || '') ||
+  return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || (bewerkStand.lijstGekozen && !!o.nieuw) || bewerkStand.map !== (o.b || '') ||
     (bewerkStand.soort === 'actie' && (bewerkStand.datum !== o.datum || bewerkStand.herhaal !== o.herhaal)));
 }
 /* Kop, Wanneer/Herhalen en de omzetknop volgens bewerkStand.soort. */
@@ -9407,7 +9417,7 @@ async function kopieHalen(b) {
 function lijstKiezen() {
   const m = modelVan(bewerkStand.map);
   if (!m) return;
-  const kies = (id) => { bewerkStand.lijst = id; if ($('actieLijst')) tekenLijstVeld(); };
+  const kies = (id) => { bewerkStand.lijst = id; bewerkStand.lijstGekozen = true; if ($('actieLijst')) tekenLijstVeld(); }; // gekozen, ook dezelfde of Zonder lijst: bij Opslaan uit Nieuw (8 dec)
   /* Toevoegen: bestaat de naam al (ook de nog niet opgeslagen nieuwe), dan die kiezen; anders een nieuwe, die pas
      met Opslaan echt wordt gemaakt. */
   lijstPaneel(m, kleurVan(centraalModel.mappen.get(bewerkStand.map)), bewerkStand.lijst, kies, (naam) => { bewerkStand.nieuweLijst = { id: nieuweId(), naam }; kies(bewerkStand.nieuweLijst.id); },
@@ -9455,10 +9465,12 @@ function lijstPaneel(m, kleur, huidig, kies, nieuw, extra) {
 function lijstWisselen(a) {
   const b = a.b || '', m = modelVan(b), r = itemVan(a);
   if (!b || !m || !r) return;
-  const zet = (lijst) => { if ((r.lijst || '') !== lijst) handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'lijst', oud: r.lijst || '', nieuw: lijst }], b)); };
+  /* Een lijst kiezen is een bewuste handeling: het item gaat uit Nieuw (8 dec, Mark), ook bij Zonder lijst of dezelfde lijst. */
+  const uitNieuw = () => (r.nieuw ? [{ actie: 'zet', soort: 'item', id: a.id, veld: 'nieuw', oud: r.nieuw, nieuw: '' }] : []);
+  const zet = (lijst) => { const hs = ((r.lijst || '') !== lijst ? [{ actie: 'zet', soort: 'item', id: a.id, veld: 'lijst', oud: r.lijst || '', nieuw: lijst }] : []).concat(uitNieuw()); if (hs.length) handelen(metDoel(hs, b)); };
   lijstPaneel(m, kleurVan(centraalModel.mappen.get(b)), r.lijst && m.lijsten.has(r.lijst) ? r.lijst : '', zet, (naam) => {
     const id = nieuweId();
-    handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id, velden: { naam } }, { actie: 'zet', soort: 'item', id: a.id, veld: 'lijst', oud: r.lijst || '', nieuw: id }], b));
+    handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id, velden: { naam } }, { actie: 'zet', soort: 'item', id: a.id, veld: 'lijst', oud: r.lijst || '', nieuw: id }].concat(uitNieuw()), b));
   });
 }
 function actieOmzetten() {
@@ -9481,7 +9493,7 @@ function actieOpenen(id, b) {
   if (!a) { bewerkStand.b = vorige; return; }
   /* Een notitie: zonder Wanneer en Herhalen; de kop zegt welke soort het is. Omzetten wisselt
      meteen kop en velden; Opslaan legt het vast. */
-  Object.assign(bewerkStand, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, map: a.b || '' });
+  Object.assign(bewerkStand, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, map: a.b || '', lijstGekozen: false });
   bewerkStand.laag = laagOpen(() => {
     if (!bewerkStand.id) return true;
     if (bewerkGewijzigd()) return () => { if (!$('keuze')) actieVraag(); };
@@ -9748,7 +9760,7 @@ function actieOpslaan() {
   const wasAf = !!(huidig && huidig.klaar); // vóór handelen: het record verandert ter plekke
   if (omgezet) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'soort', oud: huidig && huidig.soort || '', nieuw: notitie ? 'notitie' : '' });
   /* Opgeslagen mét een wijziging (ook verplaatsen): niet meer Nieuw. Sluiten of Opslaan zonder wijziging laat hem in Nieuw. */
-  const nieuwWil = huidig && huidig.nieuw && !(h.length || verhuist) ? huidig.nieuw : '';
+  const nieuwWil = huidig && huidig.nieuw && !(h.length || verhuist || bewerkStand.lijstGekozen) ? huidig.nieuw : '';
   if (huidig && (huidig.nieuw || '') !== nieuwWil) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw || '', nieuw: nieuwWil });
   if (omgezet && notitie && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   if (notitie && huidig && huidig.van) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'van', oud: huidig.van, nieuw: '' });

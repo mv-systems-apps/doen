@@ -523,6 +523,26 @@ module.exports = async () => {
     controle('met wijzigingen: eerst de vraag Wijzigingen opslaan?', !!d.getElementById('keuze') && /Wijzigingen opslaan/.test(d.getElementById('keuze').textContent) && rec('bn001').nieuw === '1');
     [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Opslaan').click(); await stil(80);
     controle('Opslaan: de naam bewaard en uit Nieuw', rec('bn001').naam === 'Bellen met Jan' && !rec('bn001').nieuw, JSON.stringify(rec('bn001')));
+    /* Uit Nieuw door een bewuste keuze van de lijst (8 dec): Welke lijst? in het menu (ook Zonder lijst, ook dezelfde), en in
+       het bewerkscherm een lijst kiezen en Opslaan, ook zonder dat er iets verandert. Het kruisje vraagt dan eerst. */
+    { const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+      const huis = await maak('Huis'); d.getElementById('tab-doen').click(); await stil(40);
+      w.__doen.handelen([{ actie: 'nieuw', soort: 'lijst', id: 'ln001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'un001', velden: { naam: 'Een', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'un002', velden: { naam: 'Twee', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'un003', velden: { naam: 'Drie', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'un004', velden: { naam: 'Vier', nieuw: '1' } }]); await stil(60);
+      const r = (id) => w.__doen.modelVan(huis).items.get(id), kiesIn = async (naam) => { [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim().startsWith(naam)).click(); await stil(60); };
+      const zonder = () => d.querySelector('#keuze .optie').textContent.trim();
+      w.eval("lijstWisselen(acties.find((a) => a.id === 'un001'))"); await stil(40); await kiesIn('Tuin');
+      controle('Welke lijst? (menu, vegen, dubbeltik) een lijst gekozen: lijst gezet en uit Nieuw', r('un001').lijst === 'ln001' && !r('un001').nieuw, JSON.stringify(r('un001')));
+      w.eval("lijstWisselen(acties.find((a) => a.id === 'un002'))"); await stil(40); d.querySelector('#keuze .optie').click(); await stil(60);
+      controle('Welke lijst?: bewust Zonder lijst gekozen (was al zonder lijst): ook uit Nieuw', !r('un002').lijst && !r('un002').nieuw, JSON.stringify(r('un002')));
+      w.eval("lijstWisselen(acties.find((a) => a.id === 'un003'))"); await stil(40); w.__doen.sluitKeuze(); await stil(40);
+      controle('Welke lijst? gesloten zonder keuze: blijft in Nieuw', r('un003').nieuw === '1');
+      w.__doen.actieOpenen('un003'); await stil(60); d.getElementById('actieLijst').click(); await stil(40); d.querySelector('#keuze .optie').click(); await stil(60);
+      d.getElementById('actieDicht').click(); await stil(40);
+      const vraag = !!d.getElementById('keuze') && /Wijzigingen opslaan/.test(d.getElementById('keuze').textContent);
+      [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Opslaan').click(); await stil(80);
+      controle('bewerkscherm: Zonder lijst gekozen (niets veranderd): het kruisje vraagt eerst; Opslaan haalt hem uit Nieuw', vraag && !r('un003').nieuw && !r('un003').lijst, vraag + JSON.stringify(r('un003')));
+      w.__doen.actieOpenen('un004'); await stil(60); d.getElementById('actieOpslaan').click(); await stil(80);
+      controle('bewerkscherm: Opslaan zonder iets te kiezen: blijft in Nieuw', r('un004').nieuw === '1'); }
     w.close();
   }
 };
