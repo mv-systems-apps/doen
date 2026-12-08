@@ -61,6 +61,7 @@ module.exports = async () => {
     await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }])"); archiveer(w, "acties.filter((a) => a.id === 'q0001')"); await stil(50);
     w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(w.document);
     [...w.document.querySelectorAll('#gedaanScherm .logrij')].find((x) => /Gieter/.test(x.textContent)).click(); await stil(50);
+    w.document.querySelector('#keuze .lsbewerk').click(); await stil(30); // gearchiveerd: eerst het leesvenster (8 dec)
     const n = w.document.getElementById('lzNaam'); n.value = 'Gieter\nvullen'; n.dispatchEvent(new w.Event('input')); await stil(10);
     controle('Archief-venster: de naam is een tekstvak; een regeleinde wordt een spatie', n.tagName === 'TEXTAREA' && n.value === 'Gieter vullen', n.tagName + ' ' + JSON.stringify(n.value));
     w.close();

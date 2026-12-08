@@ -804,6 +804,7 @@ M = [
     ('Welke map?: laden zonder rondje', "    $(M.map).firstChild.prepend(d);", ""),
     ('Welke map?: laadmelding blijft staan', "    meldingWeg(M.map);\n  }\n  const huidig = itemVan(a)", "  }\n  const huidig = itemVan(a)"),
     ('Welke map?: offline toch verplaatst', "    if (!navigator.onLine) { sluitMelding(M.map, [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }\n    melding(M.map, [{ vet: c.naam }, ' laden…']);", "    melding(M.map, [{ vet: c.naam }, ' laden…']);"),
+    ('Gedaan: gearchiveerd meteen bewerken', "else if (rij.dataset.bron !== 'item') gedaanLezen(rij.dataset.id, rij.dataset.bron); else", "else"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),

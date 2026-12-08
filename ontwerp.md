@@ -250,7 +250,8 @@ het doosje van Gedaan.
   "Niets gedaan". Zoeken (balk onderaan) op naam en notitie. Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief. De bewaartijd loopt tot het begin van de week (maandag) of de maand waarin hij begint (7 dec): 1 week op ma 7 dec = vanaf ma 30 nov, 1 maand = vanaf 1 nov, 3 maanden = vanaf 1 sep, 6 maanden = vanaf 1 jun, 1 jaar = vanaf 1 dec vorig jaar.
 - Per regel naam, periode van toen met herhaling, notitie; wat nog terug kan rechts een grijs Terugzetten-icoon (7 dec,
   keuze B; een tik zet meteen terug, voor de schermlezer het venster). Gearchiveerde regels: de naam in een eigen grijs (`--archief`, contrast 7,8; 7 dec).
-  Een tik op de rest opent het bewerkvenster (naam, notitie, datum en tijd te wijzigen;
+  Een tik op de rest opent het bewerkvenster; bij een gearchiveerde regel eerst het leesvenster, met Opnieuw en het potlood
+  (8 dec, Mark: een extra stap past bij gearchiveerd). Het bewerkvenster: (naam, notitie, datum en tijd te wijzigen;
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
 - Rechtsklikmenu op een regel (7 dec): de gebaren van In Gedaan en altijd Verwijderen (rood, als laatste).

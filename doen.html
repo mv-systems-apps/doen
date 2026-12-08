@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-YC4iVYhdbU5fpI1o88Ti52PY8w5DMgMg2MoEkNPxHOw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/DA6tUD6HoLYIxT1VQzKQlCQ46NWZkEdscSbmNAE6io='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5945,7 +5945,8 @@ function gedaanTonen() {
   vakLeeg($('logZoek'));
   $('logZoek').setAttribute('aria-label', c.titel + ' zoeken');
   doel.querySelector('.loglijst').addEventListener('click', (e) => { const rij = e.target.closest('.logrij'); if (!rij) return;
-    if (e.target.closest('.terugic')) gedaanTerug(rij.dataset.id, rij.dataset.bron); else gedaanBewerken(rij.dataset.id, rij.dataset.bron); });
+    /* Een gearchiveerde regel: eerst het leesvenster (8 dec, Mark), daar het potlood; een gedaan item meteen bewerken. */
+    if (e.target.closest('.terugic')) gedaanTerug(rij.dataset.id, rij.dataset.bron); else if (rij.dataset.bron !== 'item') gedaanLezen(rij.dataset.id, rij.dataset.bron); else gedaanBewerken(rij.dataset.id, rij.dataset.bron); });
   tekenLog();
 }
 function tekenLog() {

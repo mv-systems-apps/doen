@@ -94,6 +94,9 @@ module.exports = async () => {
     controle('historie: zonder tijdstip', !dH2.querySelector('#gedaanScherm .logrij .tijd'));
     controle('historie: scherm met de regels, zoekbalk onderaan, Doen-balk weg', !hs.hidden && hs.querySelectorAll('.logrij').length === 2 && !dH2.getElementById('balk-log').hidden && dH2.getElementById('balk-doen').hidden);
     [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await stil(20);
+    { const k = dH2.getElementById('keuze');
+      controle('tik op een gearchiveerde regel: eerst het leesvenster (8 dec), met Opnieuw en het potlood', !!k && !!k.querySelector('.leesnaam') && k.querySelector('.leesnaam').textContent === 'Bellen' && !k.querySelector('#lzNaam') && !!k.querySelector('.lsbewerk') && k.querySelector('.lsterug').getAttribute('aria-label') === 'Opnieuw');
+      k.querySelector('.lsbewerk').click(); await stil(20); }
     const vH = dH2.getElementById('keuze');
     controle('historie: tik op een regel: velden Actie, Datum, Tijd (geen winkel); onderin prullenbak, Opnieuw (icoon), Opslaan (28 nov)', !!vH && vH.querySelector('#lzNaam').value === 'Bellen' && vH.querySelector('#lzDatum').value === wH2.__doen.datumTekst(new Date()) && /^\d\d:\d\d$/.test(vH.querySelector('#lzTijd').value) && !vH.querySelector('#lzWinkel')
       && vH.querySelector('.bewerkknoppen').firstElementChild.classList.contains('prul') && vH.querySelector('.opnknop').getAttribute('aria-label') === 'Opnieuw' && vH.querySelector('#lzOpslaan').textContent === 'Opslaan', vH && vH.innerHTML.slice(0, 200));
@@ -108,6 +111,7 @@ module.exports = async () => {
     controle('historie: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen', /Afval staat al open/.test((dH2.getElementById('m-alopen') || {}).textContent || '') && !dH2.getElementById('m-opnieuw')); // eigen melding-id (review 7 dec)
     dH2.getElementById('tab-gedaan').click(); await stil(50); await archiefOpen(dH2); // Opnieuw sprong naar Lijsten (6 dec)
     [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await stil(20);
+    dH2.querySelector('#keuze .lsbewerk').click(); await stil(20);
     dH2.querySelector('#keuze .bewerkknoppen .prul').click(); await rust(2600);
     controle('historie: prullenbak: regel weg bij allebei, met Ongedaan maken', !/^archief;Bellen/m.test(R(odH.bestanden['doen.json'].tekst)) && /^archief;Afval/m.test(R(odH.bestanden['doen.json'].tekst)) && hs.querySelectorAll('.logrij').length === 1 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen verwijderd/.test(m.textContent)));
     dH2.getElementById('tab-doen').click(); await stil(30);
@@ -387,6 +391,7 @@ module.exports = async () => {
     const h2 = d.querySelector('#gedaanScherm h2.logtitel');
     controle('Gedaan-scherm (tabblad, 4 dec): geen terug-pijl; links het doosje, dan de filters; de titel voor de schermlezer', !!h2 && h2.classList.contains('vh') && h2.textContent === 'Gedaan' && !d.querySelector('#gedaanScherm .terug') && !!d.querySelector('#gedaanScherm .wdkop > .logicoon svg rect[fill="#334E68"]') && d.querySelector('#gedaanScherm .wdkop').lastElementChild.classList.contains('logfilters'));
     [...d.querySelectorAll('#gedaanScherm .logrij')].find((x) => /Heg knippen/.test(x.textContent)).click(); await stil(50);
+    if (d.querySelector('#keuze .lsbewerk')) { d.querySelector('#keuze .lsbewerk').click(); await stil(30); } // gearchiveerd: eerst het leesvenster (8 dec)
     let k = d.getElementById('keuze');
     const info = k && k.querySelector('.archiefinfo');
     controle('Gedaan-venster: titel het doosje; de notitie in zijn eigen veld (7 dec); link, lijst en map, wanneer en herhaling (alleen lezen)', !!info && !!k.querySelector('.kop h3 .paneelic svg') && /Gedaan/.test(k.querySelector('.kop h3 .vh').textContent) && /Schaar uit de schuur/.test(k.querySelector('#lzNotitie').value) && !!info.querySelector('.nlink .link') && /Tuin · Huis/.test(info.textContent) && /deze week|week/.test(info.textContent) && /Elke week/.test(info.textContent) && !info.querySelector('input, textarea'), info ? info.textContent : 'geen info');
@@ -396,6 +401,7 @@ module.exports = async () => {
     controle('Opnieuw: de link komt terug', terug.join() === 'https://example.org/heg', JSON.stringify(terug));
     w.__doen.logOpenen(); await stil(50); await archiefOpen(w.document);
     [...d.querySelectorAll('#gedaanScherm .logrij')].find((x) => /Maten hek/.test(x.textContent)).click(); await stil(50);
+    if (d.querySelector('#keuze .lsbewerk')) { d.querySelector('#keuze .lsbewerk').click(); await stil(30); } // gearchiveerd: eerst het leesvenster (8 dec)
     k = d.getElementById('keuze');
     controle('Archief-venster van een notitie: het naamveld heet Notitie, geen wanneer', k.querySelector('label[for=lzNaam]').textContent === 'Notitie' && /Breedte/.test(k.querySelector('#lzNotitie').value) && !/geen datum|week/.test(k.querySelector('.archiefinfo').textContent), k.querySelector('label[for=lzNaam]').textContent + ' | ' + k.querySelector('.archiefinfo').textContent);
     w.close();
@@ -495,20 +501,20 @@ module.exports = async () => {
     { const t = d.querySelector('#keuze .lsterug');
       controle('leesvenster van een gedaan item: hetzelfde venster, Terugzetten met lijst-plus', !!t && t.getAttribute('aria-label') === 'Terugzetten' && t.innerHTML.includes(LPLUS) && !!d.querySelector('#keuze .leesplek svg'));
       w.__doen.sluitKeuze(); await stil(20); }
-    rij('Paspoort verlengen').click(); await stil(50);
+    rij('Paspoort verlengen').click(); await stil(50); d.querySelector('#keuze .lsbewerk').click(); await stil(30); // gearchiveerd: eerst het leesvenster (8 dec)
     controle('bewerkvenster van een gearchiveerde regel: de knop Opnieuw met de inbox', d.querySelector('#keuze .opnknop').innerHTML.includes(INB));
     controle('venster van een gearchiveerde regel: Opnieuw; titel Gedaan met het gevulde doosje', d.querySelector('#keuze .opnknop').getAttribute('aria-label') === 'Opnieuw' && d.querySelector('#keuze .kop h3 .vh').textContent === 'Gedaan' && !!d.querySelector('#keuze .kop h3 .paneelic svg rect[fill="#334E68"]'));
     w.__doen.sluitKeuze(); await stil(20);
-    rij('Tegels kopen').click(); await stil(50);
+    rij('Tegels kopen').click(); await stil(50); if (d.querySelector('#keuze .lsbewerk')) { d.querySelector('#keuze .lsbewerk').click(); await stil(30); }
     const nv = d.getElementById('lzNaam'); nv.value = 'Tegels kopen bij de bouwmarkt'; d.getElementById('lzNotitie').value = 'Grijze, 30x30'; d.getElementById('lzOpslaan').click(); await rust(300);
     controle('venster van een gedaan item: opslaan zet de naam en de notitie van het item (7 dec)', w.__doen.huidigModel().items.get('ig003').naam === 'Tegels kopen bij de bouwmarkt' && w.__doen.huidigModel().items.get('ig003').notitie === 'Grijze, 30x30' && !!w.__doen.huidigModel().items.get('ig003').klaar);
-    rij('Paspoort verlengen').click(); await stil(50);
+    rij('Paspoort verlengen').click(); await stil(50); if (d.querySelector('#keuze .lsbewerk')) { d.querySelector('#keuze .lsbewerk').click(); await stil(30); }
     d.getElementById('lzNotitie').value = 'Bij de gemeente'; d.getElementById('lzOpslaan').click(); await rust(300);
     { const ar = [...w.__doen.huidigModel().archief.values()].find((x) => x.naam === 'Paspoort verlengen');
       controle('venster van een gearchiveerde regel: de notitie is te bewerken (7 dec)', !!ar && ar.notitie === 'Bij de gemeente', ar && ar.notitie); }
     { const nt = rij('Paspoort verlengen').querySelector('.notitie');
       controle('Gedaan na alleen een andere notitie: de rij toont de nieuwe notitie (review 7 dec)', !!nt && /Bij de gemeente/.test(nt.textContent), nt && nt.textContent); }
-    rij('Band oppompen').click(); await stil(50);
+    rij('Band oppompen').click(); await stil(50); if (d.querySelector('#keuze .lsbewerk')) { d.querySelector('#keuze .lsbewerk').click(); await stil(30); }
     const opn = d.querySelector('#keuze .opnknop');
     controle('venster van een gedaan item: Terugzetten', !!opn && opn.getAttribute('aria-label') === 'Terugzetten');
     opn.click(); await rust(300);
