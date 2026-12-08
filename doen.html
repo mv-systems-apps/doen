@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-db27/JfdkDSz+YORbVGcchzGKv8P4wyoYFPdkiiIHWo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-j6l/JgdnRxdBvotTOuMcOaDxHp/fK90GQSeSeq3SsBs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -635,7 +635,8 @@
   /* De knoppen naast Opslaan: een lijn zoals in Instellingen (.knop.rood, .knop.tweede), even hoog als Opslaan.
      De prullenbak rood; Opnieuw (Archief bewerken) blauwgrijs. Ook in map en lijst bewerken. */
   #balk-actie .bewerkknoppen .prul,#keuze .bewerkknoppen .prul{background:var(--oppervlak);border:2px solid var(--rood);border-radius:var(--r);box-sizing:border-box}
-  #keuze .bewerkknoppen .prul.opnknop{border-color:var(--accent)}
+  #keuze .bewerkknoppen .prul.opnknop,#balk-actie .bewerkknoppen .prul.opnknop{border-color:var(--accent)}
+  #actieNieuw[hidden]{display:none}
   :is(.segment,.dagen) button:not([aria-checked="true"]),:is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
@@ -903,7 +904,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-159</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-160</div>
   </section>
 </main>
 
@@ -938,6 +939,7 @@
 <div class="onderbalk" id="balk-actie" hidden>
   <div class="bewerkknoppen">
     <button class="prul" id="actieWeg" type="button" aria-label="Actie verwijderen"></button>
+    <button class="prul opnknop" id="actieNieuw" type="button" aria-label="Nieuw" hidden></button>
     <button class="knop" id="actieOpslaan" type="button">Opslaan</button>
   </div>
 </div>
@@ -1055,6 +1057,7 @@ const M = Object.freeze({
   db: 'm-db',
   door: 'm-door',
   fout: 'm-fout',
+  klembord: 'm-klembord',
   herladen: 'm-herladen',
   kapot: 'm-kapot',
   klok: 'm-klok',
@@ -6046,7 +6049,7 @@ function gedaanBewerken(id, bron, verder) {
   k.querySelector('.opties').outerHTML = '<div class="logvelden bewerk">' +
     '<div class="veld"><label for="lzNaam" class="vh">' + (x.wat === 'notitie' ? 'Notitie' : 'Actie') + '</label><textarea id="lzNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     /* De notitie is te bewerken (7 dec): achteraf aanvullen; datum en tijd blijven bij opslaan zoals ze zijn. */
-    '<div class="veld"><label for="lzNotitie" class="vh">Notitie</label><span class="metic"><span class="vakic" aria-hidden="true">' + VAK_NOTITIE + '</span><textarea id="lzNotitie" rows="1" placeholder="Notitie" autocomplete="off" autocapitalize="sentences"></textarea></span></div>' +
+    '<div class="veld"><label for="lzNotitie" class="vh">Notitie</label><span class="metic"><button class="vakic notkopie" type="button" aria-label="Notitie kopiëren">' + VAK_NOTITIE + '</button><textarea id="lzNotitie" rows="1" placeholder="Notitie" autocomplete="off" autocapitalize="sentences"></textarea></span></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><div class="datumveld"><span></span>' + icoon('KALENDER', { kleur: KLEUR.grijs, maat: 22 }) + '<input id="lzDatum" type="date"></div></div><div><label for="lzTijd" class="vh">Tijd</label><div class="datumveld"><span></span>' + icoon('KLOK', { kleur: KLEUR.grijs, maat: 22 }) + '<input id="lzTijd" type="time"></div></div></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 16px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
     '<button class="prul opnknop" type="button" aria-label="' + (x.bron ? 'Terugzetten' : 'Opnieuw') + '">' + TERUG_KNOP_IC(x.bron, ACCENT, 26) + '</button>' +
@@ -6319,6 +6322,15 @@ function ongedaanMelding(tekst, terug, voorvoegsel) {
 }
 /* De enige meldingen die vanzelf weggaan (6 s, met een aftelbalkje): Ongedaan maken (ook na terugzetten), en bij de lokale backup de
    herinnering en "opgeslagen" (bewust). Alle andere blijven tot je ze wegtikt. */
+/* Het notitie-icoon in een notitieveld (8 dec): kopieert de notitie naar het klembord, met een korte melding. */
+document.addEventListener('click', (e) => {
+  const kn = e.target.closest && e.target.closest('button.notkopie');
+  if (!kn) return;
+  const vak = kn.parentNode.querySelector('textarea'), tekst = vak ? vak.value : '';
+  if (!tekst.trim()) return;
+  const klaar = (ok) => { melding(M.klembord, ok ? 'Notitie gekopieerd.' : 'Kopiëren lukt hier niet.', null, ok ? '' : 'fout'); meldingTijdelijk(M.klembord); };
+  try { navigator.clipboard.writeText(tekst).then(() => klaar(true), () => klaar(false)); } catch (x) { klaar(false); }
+});
 function meldingTijdelijk(id) { const el = $(id), keer = el && el.dataset.keer; setTimeout(() => { const nu = $(id); if (nu && nu.dataset.keer === keer) meldingWeg(id); }, ONGEDAAN); }
 /* Focus bij het openen van een bewerkscherm: met muis/toetsenbord in het naamveld; op touch de kop, zodat er geen
    toetsenbord opspringt maar een schermlezer wel het bewerkscherm meldt. */
@@ -8092,7 +8104,13 @@ $('kopDonker').addEventListener('click', donkerWissel);
    in de browser en op een telefoon (geen muis) is er geen knop, menukeuze, instelling of sneltoets. In het menu van de titelbalk, als knop (Weergave) en Alt+S. */
 const SMAL_B = 360, SMAL_TOETS = 'Alt+S';
 let smalVorig = null; // de grootte van vóór smal (zolang dit venster open is)
-function smalKan() { return typeof window.resizeTo === 'function' && !!window.matchMedia && ['standalone', 'window-controls-overlay', 'minimal-ui'].some((m) => matchMedia('(display-mode: ' + m + ')').matches) && matchMedia('(pointer: fine)').matches; } // met een muis: op een telefoon kan een venster niet smaller
+/* Een laptop (muis): daar staan de sneltoetsen achter de namen in het menu; de toetsen zelf werken overal waar een toetsenbord is. */
+function metMuis() { return !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches; }
+const metToets = (naam, toets) => (metMuis() ? naam + ' (' + toets + ')' : naam);
+function smalKan() { return typeof window.resizeTo === 'function' && !!window.matchMedia && ['standalone', 'window-controls-overlay', 'minimal-ui'].some((m) => matchMedia('(display-mode: ' + m + ')').matches) && metMuis(); } // met een muis: op een telefoon kan een venster niet smaller
+/* Het zoekveld van dit tabblad (Lijsten, Gedaan, Mappen), als het in beeld is. */
+function zoekVak() { return $('keuze') ? null : ['doenTekst', 'logZoek', 'mapTekst'].map((id) => $(id)).find((v) => v && v.offsetParent !== null && !v.closest('[hidden]')) || null; }
+function zoekVakFocus() { const v = zoekVak(); if (v) { v.focus(); v.select(); } return !!v; }
 function smalWissel() {
   if (!smalKan()) return;
   if (smalVorig) { const v = smalVorig; smalVorig = null; window.resizeTo(v.b, v.h); }
@@ -8110,14 +8128,16 @@ function smalKnop() {
   if (!k.firstChild) k.innerHTML = icoon('SMAL', { kleur: KLEUR.wit });
 }
 $('kopSmal').addEventListener('click', smalWissel);
-/* Sneltoetsen (8 dec): Alt+S smal venster; Alt+/ naar het zoekveld van dit tabblad, de tekst geselecteerd. */
+/* Sneltoetsen (8 dec): Alt+S smal venster; Alt+/ naar het zoekveld van dit tabblad, de tekst geselecteerd; Alt+1 t/m 4
+   de tabbladen (Mappen, Lijsten, Gedaan, Instellingen); Alt+D donker, Alt+L Per lijst / Eén lijst, Alt+O sorteren. */
+const SNELTOETS = { KeyS: () => smalKan() && (smalWissel(), true), Slash: zoekVakFocus, KeyD: () => (donkerWissel(), true),
+  KeyL: () => indelingKiesbaar() && (indelingWisselen(), true), KeyO: () => sorteerbaar() && (sorteringWisselen(), true) };
 document.addEventListener('keydown', (e) => {
-  if (!e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
-  if ((e.key === 's' || e.key === 'S' || e.code === 'KeyS') && smalKan()) { e.preventDefault(); smalWissel(); return; }
-  if (e.key === '/' || e.code === 'Slash') {
-    const vak = ['doenTekst', 'logZoek', 'mapTekst'].map((id) => $(id)).find((v) => v && v.offsetParent !== null && !v.closest('[hidden]'));
-    if (vak && !$('keuze')) { e.preventDefault(); vak.focus(); vak.select(); }
-  }
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+  const tab = /^Digit[1-4]$/.test(e.code || '') ? ['mappen', 'doen', 'gedaan', 'instellingen'][+e.code.slice(5) - 1] : '';
+  if (tab) { if (!$('keuze') && !deel.el && gekoppeld) { e.preventDefault(); toonScherm(tab); } return; }
+  const doe = SNELTOETS[e.code] || (e.key === '/' ? SNELTOETS.Slash : null);
+  if (doe && !$('keuze') && doe()) e.preventDefault();
 });
 $('kopIndeling').addEventListener('click', indelingWisselen);
 /* Sorteren kan op Lijsten en in het mapscherm (daar sorteert hij Lijst?). */
@@ -8154,6 +8174,7 @@ function sorteerKiezen(wat) {
   titelMenuDicht();
   if (wat === 'donker') { donkerWissel(); if (metFocus) kopMenuTerug(); return; }
   if (wat === 'smal') { smalWissel(); if (metFocus) kopMenuTerug(); return; }
+  if (wat === 'zoek') { zoekVakFocus(); return; }
   /* Acties / Notities tonen: aan/uit; de laatste uit zet de andere aan, zodat er altijd iets te zien is. */
   if (wat === 'acties' || wat === 'notities') {
     if (wat === 'acties') toonActies = !toonActies; else toonNotities = !toonNotities;
@@ -8174,16 +8195,17 @@ function titelMenu(toetsen, x) {
   kopMenu.terug = toetsen ? document.activeElement : null;
   const opLijsten = !$('scherm-doen').hidden && !deel.el;
   /* Eerst sorteren (Op datum, A–Z), dan de indeling (Per lijst, Eén lijst), dan Acties en Notities (6 dec). */
-  const rijen = (sorteerbaar() ? [['datum', SORT_DATUM, 'Op datum', sorteerDatum], ['az', SORT_AZ, 'A–Z', !sorteerDatum]] : [])
-    .concat(indelingKiesbaar() ? [['lijst', LIJST_IC, 'Per lijst', !platLijst, '', true], ['plat', PLAT_IC, 'Eén lijst', platLijst]] : [])
+  const rijen = (sorteerbaar() ? [['datum', SORT_DATUM, sorteerDatum ? 'Op datum' : metToets('Op datum', 'Alt+O'), sorteerDatum], ['az', SORT_AZ, sorteerDatum ? metToets('A–Z', 'Alt+O') : 'A–Z', !sorteerDatum]] : [])
+    .concat(indelingKiesbaar() ? [['lijst', LIJST_IC, platLijst ? metToets('Per lijst', 'Alt+L') : 'Per lijst', !platLijst, '', true], ['plat', PLAT_IC, platLijst ? 'Eén lijst' : metToets('Eén lijst', 'Alt+L'), platLijst]] : [])
     .concat(opLijsten ? [['acties', ACTIE_IC, 'Acties', toonActies, 'vak', true], ['notities', NOT_IC, 'Notities', toonNotities, 'vak']] : [])
-    .concat([['donker', MAAN_IC(ACCENT), 'Donker', isDonker(), 'vak', true]]) // licht/donker wisselen (7 dec)
+    .concat([['donker', MAAN_IC(ACCENT), metToets('Donker', 'Alt+D'), isDonker(), 'vak', true]]) // licht/donker wisselen (7 dec)
+    .concat(metMuis() && zoekVak() ? [['zoek', icoon('LOEP', { kleur: ACCENT }), 'Zoeken (Alt+/)', false, 'doe', true]] : []) // de sneltoets terug te vinden (8 dec)
     .concat(smalKan() ? [['smal', icoon('SMAL'), 'Smal venster (' + SMAL_TOETS + ')', !!smalVorig, 'vak']] : []); // de sneltoets achter de naam (8 dec)
   rijen.forEach(([wat, ic, naam, aan, vak, groep], i) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('role', vak ? 'menuitemcheckbox' : 'menuitemradio'); b.setAttribute('aria-checked', String(aan)); b.dataset.wat = wat;
+    b.type = 'button'; if (vak === 'doe') b.setAttribute('role', 'menuitem'); else { b.setAttribute('role', vak ? 'menuitemcheckbox' : 'menuitemradio'); b.setAttribute('aria-checked', String(aan)); } b.dataset.wat = wat;
     if (groep && i > 0) b.className = 'groep';
-    b.innerHTML = ic + '<span class="nm"></span>' + (vak ? VINKVAK(aan) : aan ? VINK : '');
+    b.innerHTML = ic + '<span class="nm"></span>' + (vak === 'doe' ? '' : vak ? VINKVAK(aan) : aan ? VINK : '');
     b.querySelector('.nm').textContent = naam;
     b.addEventListener('click', () => sorteerKiezen(wat));
     m.appendChild(b);
@@ -9275,6 +9297,10 @@ function tekenSoort() {
   k.innerHTML = notitie ? BLAADJE_VOL : ACTIE_VOL;
   k.setAttribute('aria-label', notitie ? 'Omzetten naar actie' : 'Omzetten naar notitie');
   $('actieWeg').setAttribute('aria-label', notitie ? 'Notitie verwijderen' : 'Actie verwijderen');
+  /* Nieuw (8 dec, Mark: B): rechts van de prullenbak, alleen bij een open actie; het icoon toont of hij in Nieuw staat. */
+  { const kn = $('actieNieuw'), r = bewerkStand.oud ? itemVan(bewerkStand.oud) : null, zien = !notitie && !!r && !r.klaar && soortVan(r) === 'actie';
+    kn.hidden = !zien;
+    if (zien) { kn.setAttribute('aria-pressed', String(!!r.nieuw)); kn.innerHTML = INBOX(!!r.nieuw); } }
 }
 /* Map en Lijst: de map met zijn kleur, of Geen; Lijst alleen bij een map. */
 function tekenPlekVelden() {
@@ -9475,7 +9501,7 @@ function actieOpenen(id, b) {
   doel.innerHTML = '<div class="wdkop"><h2 id="actieKop" class="vh"></h2><button class="icoonknop" id="actieOmzetten" type="button"></button><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     /* Geen label "Naam" boven de naam (scheelt ruimte); de schermlezer hoort het via aria-label. */
     '<div class="veld"><textarea id="actieNaam" aria-label="Naam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
-    '<div class="veld" id="notitieVeld"><span class="metic"><span class="vakic">' + VAK_NOTITIE + '</span><textarea id="actieNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
+    '<div class="veld" id="notitieVeld"><span class="metic"><button class="vakic notkopie" type="button" aria-label="Notitie kopiëren">' + VAK_NOTITIE + '</button><textarea id="actieNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
     /* het datumveld direct onder de notitie (kalendericoon = naar nu, herhaalknop, pijlen); daaronder de
        wanneer-knoppen (Wanneer alleen voor de schermlezer). */
     ('<div class="veld" id="datumVeld"><div id="wanneerBlader"></div></div>' +
@@ -9874,6 +9900,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) kladB
 window.addEventListener('pagehide', () => { kladBewaren(); });
 $('actieOpslaan').addEventListener('click', actieOpslaan);
 $('actieWeg').addEventListener('click', actieVerwijderen);
+/* Nieuw in het bewerkscherm: meteen, het scherm sluit (zoals in het leesvenster; de datum gaat eraf) en je springt naar
+   het item in Nieuw; staat hij al in Nieuw, dan gaat hij eruit. Met wijzigingen in het scherm eerst de vraag. */
+$('actieNieuw').addEventListener('click', () => {
+  const o = bewerkStand.oud;
+  if (!o) return;
+  /* Wat je wilde toen je tikte (Opslaan met een wijziging haalt een item zelf al uit Nieuw). */
+  const r0 = itemVan(o), wil = !(r0 && r0.nieuw);
+  const doe = () => { const r = itemVan(o); if (!r || r.klaar) return; if (!!r.nieuw !== wil) actieMerk(o.id, 'nieuw', '1', o.b); if (wil) naarNieuw(o.b || '', o.id); };
+  if (bewerkGewijzigd()) actieVraag(doe); else { actieDicht(); doe(); }
+});
 $('actieWeg').innerHTML = PRULLENBAK;
 
 /* ---------- tabblad Instellingen: Lijsten, weergave, bewaren, backups, logboek ---------- */

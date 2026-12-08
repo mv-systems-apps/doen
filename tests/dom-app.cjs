@@ -558,4 +558,34 @@ module.exports = async () => {
     controle('Alt+/ op Gedaan: het zoekveld van Gedaan', d.activeElement === d.getElementById('logZoek'));
     w.close();
   }
+  /* 5zDK. Sneltoetsen en het menu (8 dec): Alt+1 t/m 4 de tabbladen, Alt+D donker, Alt+L Per lijst / Eén lijst, Alt+O
+     sorteren; op een laptop (muis) staan ze achter de namen in het menu, met Zoeken (Alt+/); op een telefoon niet. */
+  if (deel('5zDK sneltoetsen Alt+1–4, D, L, O en in het menu (8 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    await maak('Huis'); d.getElementById('tab-doen').click(); await stil(40);
+    Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { configurable: true, get() { return this.closest('[hidden]') ? null : this.parentNode; } });
+    const alt = async (key, code) => { const e = new w.KeyboardEvent('keydown', { key, code, altKey: true, bubbles: true, cancelable: true }); d.dispatchEvent(e); await stil(40); return e.defaultPrevented; };
+    const scherm = () => ['mappen', 'doen', 'gedaan', 'instellingen'].find((n) => !d.getElementById('scherm-' + n).hidden);
+    const menuNamen = async () => { d.querySelector('header').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 20 })); await stil(30); const n = [...d.querySelectorAll('#sorteerMenu .nm')].map((x) => x.textContent).join(); return n; };
+    const n0 = await menuNamen(); w.eval('titelMenuDicht()');
+    controle('telefoon (geen muis): het menu zonder sneltoetsen en zonder Zoeken', n0 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Donker', n0);
+    const mm = w.matchMedia; w.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(w, q));
+    const n1 = await menuNamen();
+    const zk = [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'zoek');
+    controle('laptop: de sneltoets achter wat hij zou kiezen, en onderaan Zoeken (Alt+/) als gewone menukeuze', n1 === 'Op datum (Alt+O),A–Z,Per lijst,Eén lijst (Alt+L),Acties,Notities,Donker (Alt+D),Zoeken (Alt+/)' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
+    zk.click(); await stil(30);
+    controle('Zoeken in het menu: de focus in het zoekveld, menu dicht', d.activeElement === d.getElementById('doenTekst') && d.getElementById('sorteerMenu').hidden);
+    d.getElementById('doenTekst').blur();
+    const t = []; for (const [k, c] of [['1', 'Digit1'], ['3', 'Digit3'], ['4', 'Digit4'], ['2', 'Digit2']]) { await alt(k, c); t.push(scherm()); }
+    controle('Alt+1, 3, 4, 2: Mappen, Gedaan, Instellingen, Lijsten', t.join() === 'mappen,gedaan,instellingen,doen', t.join());
+    const donker = () => d.documentElement.classList.contains('donker'), d0 = donker(); const ad = await alt('d', 'KeyD');
+    controle('Alt+D: licht/donker gewisseld', ad && donker() !== d0); await alt('d', 'KeyD');
+    const p0 = w.eval('platLijst'), s0 = w.eval('sorteerDatum'); await alt('l', 'KeyL'); await alt('o', 'KeyO');
+    controle('Alt+L en Alt+O: indeling en sortering gewisseld', w.eval('platLijst') !== p0 && w.eval('sorteerDatum') !== s0, [w.eval('platLijst'), w.eval('sorteerDatum')].join());
+    await alt('4', 'Digit4'); const al = await alt('l', 'KeyL');
+    controle('Alt+L op Instellingen (geen indeling te kiezen): doet niets', !al && w.eval('platLijst') !== p0);
+    w.close();
+  }
 };
