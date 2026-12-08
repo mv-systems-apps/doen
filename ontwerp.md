@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (8-12-2026): in gebruik, versie 1352952-168, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (8-12-2026): in gebruik, versie 1352952-169, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -207,7 +207,7 @@ het doosje van Gedaan.
 - Per regel: rondje (actie) of blaadje (notitie), naam op één regel, daaronder periode en lijst, de eerste
   notitieregel; rechts punaise en ! of ↓. Tik = bewerkscherm; rondje = afvinken (1,5 s grijs, dan Gedaan); naar rechts
   vegen, naar links, lang indrukken en dubbeltik volgens Instellingen › Vegen (standaard afvinken/naar Gedaan,
-  leesvenster, het menu van de regel, Niets; Map?: leesvenster). Onderaan het menu van een open item staat Verwijderen (rood, met Ongedaan maken; 8 dec). De handeling afvinken heet in het menu en in Instellingen › Vegen **Afronden** (8 dec). In het menu van een open item in een map staat
+  leesvenster, het menu van de regel, Niets; Map?: leesvenster). Heeft een open item een link, dan staat onder Welke lijst? **Volg link** (8 dec). Onderaan het menu van een open item staat Verwijderen (rood, met Ongedaan maken; 8 dec). De handeling afvinken heet in het menu en in Instellingen › Vegen **Afronden** (8 dec). In het menu van een open item in een map staat
   altijd Welke lijst? (8 dec); zonder map op die plek Welke map? (als er mappen zijn): kiezen verplaatst meteen, zonder
   bewerkscherm, zoals Opslaan daar (geen lijst, niet meer Nieuw, Ongedaan maken; een map zonder kopie eerst ophalen, zolang "Huis laden…" met draaiend rondje). Menu (7 dec) is in elke groep een keuze en opent
   hetzelfde menu als de rechtermuisknop, bij de vinger; standaard bij vasthouden (ook in Gedaan en op een map of lijst). Laptop: de rechtermuisknop geeft wat de vier gebaren doen
@@ -258,6 +258,7 @@ het doosje van Gedaan.
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
 - Smal venster (8 dec; laptop, alleen als geïnstalleerde app met een muis): 360 px breed en 90% van de schermhoogte, nog een keer zet de vorige grootte terug. In het menu van de titelbalk ("Smal venster (Alt+S)"), als knop in de titelbalk (Weergave › Smal venster in de titelbalk) en met Alt+S. Elders is er niets van te zien.
+- Venster op de laptop (geïnstalleerd, 8 dec): niet kleiner dan 300 x 340 (naam en Opslaan blijven te zien); kleiner gesleept zet de app het terug. In de titelbalk staat licht/donker links van Smal venster.
 - Sneltoetsen (8 dec): Alt+S smal venster; Alt+/ naar het zoekveld van het tabblad, de tekst geselecteerd; Alt+1 t/m 4 Mappen, Lijsten, Gedaan, Instellingen; Alt+D licht/donker; Alt+L Per lijst / Eén lijst; Alt+O sorteren; Alt+A en Alt+N Acties en Notities tonen (op Lijsten). Het menu is zo breed als de langste keuze (elke keuze op één regel). Op een laptop (muis) staat de sneltoets tussen haakjes achter de naam in het menu van de titelbalk (bij een paar achter wat de toets zou kiezen), met onderaan Zoeken (Alt+/).
 - Meldingen (8 dec): boven het schuivende deel van het scherm, niet erin: een melding duwt de lijst altijd omlaag, ook als die verschoven is (eerst lag hij er dan overheen).
 - Nieuw-teken achter een naam (8 dec): even hoog getekend als het linkteken ernaast (12 px), boven- en onderkant gelijk.

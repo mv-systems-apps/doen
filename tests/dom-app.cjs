@@ -470,7 +470,7 @@ module.exports = async () => {
     const k = d.getElementById('kopDonker'), donker = () => d.documentElement.classList.contains('donker');
     controle('standaard geen knop in de titelbalk', k.hidden);
     await zetKeuze(w, 'titelDonker', '1'); await stil(20);
-    controle('instelling aan: de knop toont Licht (de zon), links van Per lijst / Eén lijst (7 dec)', !k.hidden && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Donker' && !!k.querySelector('circle') && k.nextElementSibling === d.getElementById('kopIndeling') && !donker());
+    controle('instelling aan: de knop toont Licht (de zon), links van Smal venster en Per lijst / Eén lijst (8 dec)', !k.hidden && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Donker' && !!k.querySelector('circle') && k.nextElementSibling === d.getElementById('kopSmal') && d.getElementById('kopSmal').nextElementSibling === d.getElementById('kopIndeling') && !donker());
     k.click(); await stil(30);
     controle('tik: donker, de knop toont Donker (de maan); Donker staat op Aan', donker() && k.getAttribute('aria-pressed') === 'true' && !k.querySelector('circle') && w.eval('donker.stand') === 'aan');
     await kopMenu(w, d);
@@ -565,6 +565,15 @@ module.exports = async () => {
     controle('nog een keer (de knop): de vorige grootte terug', maten.join() === '376x900,1016x700' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false', maten.join());
     const a1 = await alt('s', 'KeyS');
     controle('Alt+S: weer smal', a1 && maten.length === 3 && maten[2] === '376x900', maten.join());
+    /* Niet kleiner dan 300 x 340 (8 dec): kleiner gesleept, dan terug naar de grens (met de rand van het venster erbij). */
+    { maten.length = 0; const zet = (k, v) => Object.defineProperty(w, k, { configurable: true, value: v });
+      zet('innerWidth', 250); zet('outerWidth', 266); zet('innerHeight', 200); zet('outerHeight', 240); w.dispatchEvent(new w.Event('resize')); await slaap(300);
+      const klein = maten.join();
+      maten.length = 0; zet('innerWidth', 500); zet('outerWidth', 516); zet('innerHeight', 600); zet('outerHeight', 640); w.dispatchEvent(new w.Event('resize')); await slaap(300);
+      controle('venster kleiner dan de grens: terug naar 300 x 340 binnenmaat; groot genoeg: niets', klein === '316x380' && maten.length === 0, klein + ' / ' + maten.join());
+      app = false; zet('innerWidth', 250); zet('outerWidth', 266); zet('innerHeight', 200); zet('outerHeight', 240); w.dispatchEvent(new w.Event('resize')); await slaap(300); app = true;
+      controle('in de browser (niet geïnstalleerd): een klein venster blijft zoals het is', maten.length === 0, maten.join());
+      zet('innerWidth', 1000); zet('outerWidth', 1016); zet('outerHeight', 700); maten.length = 0; }
     await zetKeuze(w, 'titelSmal', ''); await stil(30);
     controle('Weergave uit: geen knop in de titelbalk (menu en sneltoets blijven)', d.getElementById('kopSmal').hidden && /Smal venster/.test(await menuNamen()));
     w.eval('titelMenuDicht()');

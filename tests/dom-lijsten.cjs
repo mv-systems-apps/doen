@@ -72,7 +72,7 @@ module.exports = async () => {
     w.__doen.lijstenStand.filter = 'alles'; d.getElementById('tab-doen').click(); await stil(30);
     const volg = () => [...d.querySelectorAll('#doenLijst .actierij:not(.gedaan) .nm')].map((x) => x.firstChild.textContent).join();
     const k = () => d.getElementById('sorteren');
-    controle('titelbalk van rechts naar links: Gedaan-doosje, sorteerknop, Per lijst / Eén lijst, licht/donker, wolk (7 dec); het Gedaan-doosje van de laptopstand (die helemaal rechts, 4 dec), niet meer in de lijstkop; standaard A–Z, ook te laat op naam (2 dec)', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && d.getElementById('wolk').nextElementSibling === d.getElementById('kopSmal') && d.getElementById('kopSmal').nextElementSibling === d.getElementById('kopDonker') && d.getElementById('kopDonker').nextElementSibling === d.getElementById('kopIndeling') && d.getElementById('kopIndeling').nextElementSibling === k() && k().nextElementSibling === d.getElementById('kopGedaan') && !d.querySelector('#doenLijst #sorteren') && k().getAttribute('aria-label') === 'Sorteren: A–Z' && volg() === 'Appel,Bank,Kast,Mest,Zaag', volg());
+    controle('titelbalk van rechts naar links: Gedaan-doosje, sorteerknop, Per lijst / Eén lijst, Smal venster, licht/donker (8 dec: links van Smal venster), wolk; het Gedaan-doosje van de laptopstand (die helemaal rechts, 4 dec), niet meer in de lijstkop; standaard A–Z, ook te laat op naam (2 dec)', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && d.getElementById('wolk').nextElementSibling === d.getElementById('kopDonker') && d.getElementById('kopDonker').nextElementSibling === d.getElementById('kopSmal') && d.getElementById('kopSmal').nextElementSibling === d.getElementById('kopIndeling') && d.getElementById('kopIndeling').nextElementSibling === k() && k().nextElementSibling === d.getElementById('kopGedaan') && !d.querySelector('#doenLijst #sorteren') && k().getAttribute('aria-label') === 'Sorteren: A–Z' && volg() === 'Appel,Bank,Kast,Mest,Zaag', volg());
     await sorteerKies(w, d, 'datum');
     /* Deze week telt tot en met zondag: op zondag valt Bank samen met Zaag (vandaag) en gaat de naam voor (6 dec). */
     controle('Op datum (menu, 2 dec): zonder datum achteraan; het icoon wisselt (kalendertje los van de pijl); bewaard', volg() === (new Date().getDay() === 0 ? 'Mest,Bank,Zaag' : 'Mest,Zaag,Bank') + ',Kast,Appel' && !!k().querySelector('rect[x="1.5"][width="9"]') && k().getAttribute('aria-label') === 'Sorteren: op datum' && (await w.__doen.kvGet('sorteerDatum')) === '1', volg());
@@ -1466,6 +1466,13 @@ module.exports = async () => {
     { await menu(rij('Kaas')); await klik('Onbelangrijk'); const mk = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
       controle('Onbelangrijk → Neutraal (6 dec)', /Neutraal/.test(mk) && !/Niet onbelangrijk/.test(mk), mk);
       await menu(rij('Kaas')); await klik('Neutraal'); }
+    /* Volg link (8 dec): in het menu van een open item met een link, direct onder Welke lijst?; opent de link; zonder link niet. */
+    { w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vl111', velden: { naam: 'Metlink', link: 'https://www.voorbeeld.nl/x' } }]); await stil(40);
+      const geopend = []; w.open = (u, t, f) => { geopend.push([u, t, f].join('|')); return null; };
+      const mm = await menu(rij('Metlink')), zonder = /Volg link/.test(m1);
+      const kn = [...d.querySelectorAll('.rijmenu > *')].find((x) => x.textContent === 'Volg link'); if (kn) kn.click(); await stil(40);
+      controle('Volg link: na Welke lijst?/Welke map? en voor de lijn; opent de link in een nieuw tabblad; niet bij een item zonder link', /(Welke lijst\?|Welke map\?|Leesvenster),Volg link,\|/.test(mm) && geopend.join() === 'https://www.voorbeeld.nl/x|_blank|noopener,noreferrer' && !zonder && !d.querySelector('.rijmenu'), mm + ' ' + geopend.join());
+      w.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'vl111' }]); await stil(30); }
     /* Verwijderen onderaan het menu van een open item (8 dec): rood, met Ongedaan maken; niet bij een net afgevinkt item. */
     { w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vw111', velden: { naam: 'Wegdoen' } }, { actie: 'nieuw', soort: 'item', id: 'vw222', velden: { naam: 'Krabbel', soort: 'notitie' } }]); await stil(40);
       const mn = await menu(rij('Krabbel')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-k3OwghNPZ+CAEvEprUwEoOrWPjinz94Z20vmaFKCX3Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-MTaK2qdvKzAdIvoMtXLX17Mmmkz4JngaA/x0U8oHw4c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -796,9 +796,9 @@
   </button>
   <!-- Van rechts naar links (7 dec): Gedaan, sorteren, Per lijst / Eén lijst, licht/donker. -->
   <!-- Weergave Licht/donker in de titelbalk (7 dec): het icoon toont de huidige stand, een tik wisselt. -->
-  <!-- Smal venster (8 dec): alleen als geïnstalleerde app; een tik wisselt smal en de vorige grootte. -->
-  <button id="kopSmal" type="button" aria-keyshortcuts="Alt+S" hidden></button>
   <button id="kopDonker" type="button" hidden></button>
+  <!-- Smal venster (8 dec): alleen als geïnstalleerde app; een tik wisselt smal en de vorige grootte. Rechts van licht/donker. -->
+  <button id="kopSmal" type="button" aria-keyshortcuts="Alt+S" hidden></button>
   <!-- Weergave Per lijst / Eén lijst in de titelbalk (7 dec): het icoon toont de huidige stand, een tik wisselt; op Lijsten met een map. -->
   <button id="kopIndeling" type="button" hidden></button>
   <!-- De sorteerknop van Lijsten (7 dec: een wisselknop, A–Z of op datum; het menu: lang indrukken of rechtsklikken op de titelbalk). -->
@@ -914,7 +914,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-168</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-169</div>
   </section>
 </main>
 
@@ -6498,6 +6498,8 @@ function veegActies(r) {
     lezen: doe.lezen, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null,
     lijst: a.open && !weg && lijst ? veegGebaar('lijst', doe, ic, '') : null, // in het menu altijd Welke lijst? (8 dec)
     /* Zonder map (en er zijn mappen): Welke map? kiest en verplaatst meteen (8 dec). */
+    /* Een open item met een link: Volg link in het menu, onder Welke lijst? (8 dec). */
+    link: a.open && !weg && veiligeLink(a.link) ? { naam: 'Volg link', doe: () => linkOpenen(a.link) } : null,
     /* Een open item: Verwijderen onderaan het menu, zoals in Gedaan (8 dec); met Ongedaan maken. */
     wegOnder: a.open && !weg ? veegGebaar('weg', doe, ic, '') : null,
     map: a.open && !weg && !a.b && centraalModel && centraalModel.mappen.size ? { naam: 'Welke map?', doe: () => mapWisselen(a) } : null };
@@ -6678,7 +6680,7 @@ function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.rem
 const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
   terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), // Terugzetten (lijst-plus) of Opnieuw (inbox)
   bewerk: () => icoon('POTLOOD', { kleur: ACCENT, maat: 20 }), fav: () => STER_GEEL(true, 20),
-  weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }), map: () => MAP_IC(ACCENT, true, 20) };
+  weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }), map: () => MAP_IC(ACCENT, true, 20), link: () => EXTERN };
 function rijMenuKeuzes(act) {
   const uit = [];
   /* Naar rechts, naar links, vasthouden, dubbelklik (6 dec): elke handeling één keer; Niets niet. */
@@ -6691,6 +6693,7 @@ function rijMenuKeuzes(act) {
   /* Een open item: Welke lijst? altijd (8 dec; dubbeltik staat standaard op Niets). */
   if (act.lijst && !uit.some((k) => k[3] === 'lijst')) uit.push([MENU_IC.lijst(), act.lijst.naam, act.lijst.doe, 'lijst']);
   else if (act.map) uit.push([MENU_IC.map(), act.map.naam, act.map.doe, 'map']); // zonder map: Welke map? op die plek
+  if (act.link) uit.push([MENU_IC.link(), act.link.naam, act.link.doe, 'link']);
   if (act.merk) {
     const { id, b } = act.merk, it = itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
     if (it) {
@@ -8155,6 +8158,21 @@ function smalKnop() {
   if (!k.firstChild) k.innerHTML = icoon('SMAL', { kleur: KLEUR.wit });
 }
 $('kopSmal').addEventListener('click', smalWissel);
+/* Het venster van de geïnstalleerde app op de laptop niet kleiner dan dat de naam en Opslaan nog te zien zijn (8 dec,
+   Mark). Een app kan geen ondergrens instellen; sleep je hem kleiner, dan zet de app hem terug op de grens. */
+const VENSTER_MIN = { b: 300, h: 340 };
+let vensterMinBezig = 0;
+function vensterMin() {
+  if (!smalKan() || vensterMinBezig) return;
+  const b = window.innerWidth, h = window.innerHeight;
+  if (b >= VENSTER_MIN.b && h >= VENSTER_MIN.h) return;
+  /* Even wachten: tijdens het slepen komen er veel meldingen; één keer terugzetten is genoeg. */
+  vensterMinBezig = setTimeout(() => { vensterMinBezig = 0;
+    const nb = window.innerWidth, nh = window.innerHeight;
+    if (nb < VENSTER_MIN.b || nh < VENSTER_MIN.h) window.resizeTo(Math.max(nb, VENSTER_MIN.b) + Math.max(0, window.outerWidth - nb), Math.max(nh, VENSTER_MIN.h) + Math.max(0, window.outerHeight - nh));
+  }, 150);
+}
+bijFormaat(vensterMin);
 /* Sneltoetsen (8 dec): Alt+S smal venster; Alt+/ naar het zoekveld van dit tabblad, de tekst geselecteerd; Alt+1 t/m 4
    de tabbladen (Mappen, Lijsten, Gedaan, Instellingen); Alt+D donker, Alt+L Per lijst / Eén lijst, Alt+O sorteren, Alt+A en Alt+N Acties en Notities tonen. */
 const SNELTOETS = { KeyS: () => smalKan() && (smalWissel(), true), Slash: zoekVakFocus, KeyD: () => (donkerWissel(), true),
