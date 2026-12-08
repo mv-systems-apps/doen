@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Ie8m/bkEMo/q9VYSDC5Cntrwjo2m/IWy+rQ5vX/uym0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-TpyBCCuh4YDJs2mEzjkqV24GBDQZJALNz5FQb2bEqSo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -900,7 +900,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-153</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-154</div>
   </section>
 </main>
 
@@ -9138,6 +9138,15 @@ $('doenTekst').addEventListener('keydown', (e) => {
     const k = tagLijst.querySelector('.atoptie');
     if (k) { e.preventDefault(); k.click(); }
   }
+});
+/* Spatie bij @, = of * (8 dec, Mark: A): vult aan als er precies één keuze boven de balk staat (de telefoon heeft geen
+   Tab); bij meer keuzes is het een gewone spatie, zodat je een naam met een spatie kunt uittypen. Alleen aan het eind. */
+$('doenTekst').addEventListener('beforeinput', (e) => {
+  const vak = $('doenTekst');
+  if (e.data !== ' ' || e.isComposing || vak.selectionStart !== vak.value.length || vak.selectionEnd !== vak.value.length) return;
+  if (!metAtKeuzes(vak.value) || tagLijst.hidden || tagLijst.dataset.soort !== 'at') return;
+  const ks = tagLijst.querySelectorAll('.atoptie');
+  if (ks.length === 1) { e.preventDefault(); ks[0].click(); }
 });
 /* Acties achter elkaar invoeren: het toetsenbord blijft open na +. */
 for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev, (e) => { if (document.activeElement === $('doenTekst')) e.preventDefault(); });

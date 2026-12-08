@@ -1779,6 +1779,16 @@ module.exports = async () => {
     controle('@We + Tab: de bovenste map, met een spatie (@Werk )', vak.value === '@Werk ', vak.value);
     await typ('@Werk Ka'); await toets('Tab');
     controle('@Werk Ka + Tab: de bovenste lijst (@Werk Kantoor )', vak.value === '@Werk Kantoor ', vak.value);
+    /* Spatie (8 dec): vult alleen aan bij precies één keuze; anders een gewone spatie. */
+    { const spatie = async () => { const e = new w.InputEvent('beforeinput', { data: ' ', inputType: 'insertText', bubbles: true, cancelable: true }); vak.setSelectionRange(vak.value.length, vak.value.length); vak.dispatchEvent(e); if (!e.defaultPrevented) { vak.value += ' '; vak.dispatchEvent(new w.Event('input')); } await stil(60); return e.defaultPrevented; };
+      await typ('@We'); const a1 = await spatie();
+      controle('@We + spatie (één keuze): aangevuld tot @Werk ', a1 && vak.value === '@Werk ', vak.value);
+      await typ('@Werk Ka'); const a2 = await spatie();
+      controle('@Werk Ka + spatie (één lijst): @Werk Kantoor ', a2 && vak.value === '@Werk Kantoor ', vak.value);
+      await typ('@'); const n = tl.querySelectorAll('.atoptie').length; const a3 = await spatie();
+      controle('@ + spatie met meer keuzes: een gewone spatie', n > 1 && !a3 && vak.value === '@ ', [n, vak.value]);
+      await typ('Melk'); const a4 = await spatie();
+      controle('gewone tekst + spatie: niets bijzonders', !a4 && vak.value === 'Melk ', vak.value); }
     await typ('@Werk Kantoor Printer bijvullen'); await toets('Enter'); await rust(300);
     const nieuw = [...w.__doen.modelVan(werk).items.values()].find((r) => r.naam === 'Printer bijvullen');
     { const rij = d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + (nieuw && nieuw.id) + '"]');
