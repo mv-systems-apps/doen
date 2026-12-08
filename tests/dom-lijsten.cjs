@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: de Lijsten-tab: toevoegen, blokken, filters, sorteren, zoeken, vegen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze } = require('./hulp-dom.cjs');
+const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -72,7 +72,7 @@ module.exports = async () => {
     w.__doen.lijstenStand.filter = 'alles'; d.getElementById('tab-doen').click(); await stil(30);
     const volg = () => [...d.querySelectorAll('#doenLijst .actierij:not(.gedaan) .nm')].map((x) => x.firstChild.textContent).join();
     const k = () => d.getElementById('sorteren');
-    controle('titelbalk van rechts naar links: Gedaan-doosje, sorteerknop, Per lijst / Eén lijst, licht/donker, wolk (7 dec); het Gedaan-doosje van de laptopstand (die helemaal rechts, 4 dec), niet meer in de lijstkop; standaard A–Z, ook te laat op naam (2 dec)', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && d.getElementById('wolk').nextElementSibling === d.getElementById('kopDonker') && d.getElementById('kopDonker').nextElementSibling === d.getElementById('kopIndeling') && d.getElementById('kopIndeling').nextElementSibling === k() && k().nextElementSibling === d.getElementById('kopArchief') && !d.querySelector('#doenLijst #sorteren') && k().getAttribute('aria-label') === 'Sorteren: A–Z' && volg() === 'Appel,Bank,Kast,Mest,Zaag', volg());
+    controle('titelbalk van rechts naar links: Gedaan-doosje, sorteerknop, Per lijst / Eén lijst, licht/donker, wolk (7 dec); het Gedaan-doosje van de laptopstand (die helemaal rechts, 4 dec), niet meer in de lijstkop; standaard A–Z, ook te laat op naam (2 dec)', !!k() && !k().hidden && k().parentNode === d.querySelector('header') && d.getElementById('wolk').nextElementSibling === d.getElementById('kopDonker') && d.getElementById('kopDonker').nextElementSibling === d.getElementById('kopIndeling') && d.getElementById('kopIndeling').nextElementSibling === k() && k().nextElementSibling === d.getElementById('kopGedaan') && !d.querySelector('#doenLijst #sorteren') && k().getAttribute('aria-label') === 'Sorteren: A–Z' && volg() === 'Appel,Bank,Kast,Mest,Zaag', volg());
     await sorteerKies(w, d, 'datum');
     /* Deze week telt tot en met zondag: op zondag valt Bank samen met Zaag (vandaag) en gaat de naam voor (6 dec). */
     controle('Op datum (menu, 2 dec): zonder datum achteraan; het icoon wisselt (kalendertje los van de pijl); bewaard', volg() === (new Date().getDay() === 0 ? 'Mest,Bank,Zaag' : 'Mest,Zaag,Bank') + ',Kast,Appel' && !!k().querySelector('rect[x="1.5"][width="9"]') && k().getAttribute('aria-label') === 'Sorteren: op datum' && (await w.__doen.kvGet('sorteerDatum')) === '1', volg());
@@ -521,7 +521,7 @@ module.exports = async () => {
     controle('volgorde zonder favorieten: Lijst?, dan op naam', volg() === 'Zonder lijst,Afval,Klussen,Tuin', volg());
     controle('elke lijst: lijsticoon in de mapkleur; Lijst? gestippeld, met 1', ['l1111', 'l2222', ''].every((i) => kop(i).querySelector('.lijstkies svg.lijstic').getAttribute('stroke') === '#2D69EB')
       && lv().querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && !kop('l1111').querySelector('svg.lijstic').hasAttribute('stroke-dasharray') && lv().querySelector('.tal').textContent === '1');
-    controle('Vastgezet en de regel naar Gedaan: geen lijsticoon', !d.querySelector('[data-blok="vast"] svg.lijstic, .archiefregel svg.lijstic'));
+    controle('Vastgezet en de regel naar Gedaan: geen lijsticoon', !d.querySelector('[data-blok="vast"] svg.lijstic, .gedaanregel svg.lijstic'));
     kop('l1111').querySelector('.lijstnaam').click(); await stil(20);
     controle('tik op de naam: klapt in (geen actieve lijst)', w.__doen.lijstenStand.dicht.has('f:' + w.__doen.lijstenStand.filter + ':lijst:l1111') && !d.querySelector('.lijstkop.aan'));
     kop('l1111').querySelector('.lijstnaam').click(); await stil(20);
@@ -921,7 +921,7 @@ module.exports = async () => {
     controle('dubbeltik op een actie (ingesteld op Welke lijst?): Welke lijst?', !!d.getElementById('keuze') && /Welke lijst\?/.test(d.getElementById('keuze').textContent), d.getElementById('keuze') && d.getElementById('keuze').textContent.slice(0, 40));
     w.__doen.sluitKeuze(); await stil(20);
     w.__doen.logOpenen(); await stil(40); await archiefOpen(d);
-    await druk(d.querySelector('#archiefScherm .logrij[data-id="im002"]'));
+    await druk(d.querySelector('#gedaanScherm .logrij[data-id="im002"]'));
     controle('lang indrukken in Gedaan: het menu (Terugzetten, Leesvenster, Verwijderen); geen bewerkvenster', menu() === 'Terugzetten,Leesvenster,Verwijderen' && !d.getElementById('lzNaam'), menu());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     d.getElementById('tab-mappen').click(); await stil(40);
@@ -1000,7 +1000,7 @@ module.exports = async () => {
     const inGedaan = (id) => w.eval('gedaanRegels().some((x) => x.id === "' + id + '")');
     controle('na 1,5 s: de notitie weg van Lijsten, in Gedaan (het tabblad) als notitie, met een klaar-moment', inGedaan('v0001') && w.eval('gedaanRegels().find((x) => x.id === "v0001").wat') === 'notitie' && !!JSON.parse(rec('v0001')).klaar && !rij('v0001'), rec('v0001'));
     w.__doen.logOpenen(); await stil(50);
-    const lr = (id) => d.querySelector('#archiefScherm .logrij[data-id="' + id + '"]');
+    const lr = (id) => d.querySelector('#gedaanScherm .logrij[data-id="' + id + '"]');
     const vg = w.veegActies(lr('v0001'));
     controle('in Gedaan: naar rechts = Terug (Terugzetten), icoon lijst-plus; naar links = het leesvenster (7 dec)', vg.r.w === 'terug' && vg.r.icoon === 'opn' && vg.r.naam === 'Terugzetten' && vg.l.w === 'lezen' && vg.l.icoon === 'not', JSON.stringify([vg.r.w, vg.r.icoon, vg.l.w]));
     vg.r.doe(); await stil(50);
@@ -1332,9 +1332,9 @@ module.exports = async () => {
     /* Lijsten: lang indrukken op de regel naar Archief klapt ook (en opent Archief niet); Instellingen: niets */
     await zetKeuze(w, 'tabbalk', '0'); // de regel naar Gedaan staat er alleen zonder tabbalk (6 dec)
     (w.__doen.toonScherm('doen'), w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(30);
-    { const st = () => [open('lijst:l1111'), open('lijst:l2222')].join(), voorL = st(), knop = d.querySelector('#doenLijst .archiefregel > button');
-      await druk(() => d.querySelector('#doenLijst .archiefregel > button'), 600);
-      controle('Lijsten: lang indrukken op de regel naar Archief klapt de koppen (als de klapknop), Archief opent niet', !!knop && st() !== voorL && (st() === 'true,true' || st() === 'false,false') && d.getElementById('scherm-archief').hidden, voorL + ' -> ' + st() + ' ' + !!knop); }
+    { const st = () => [open('lijst:l1111'), open('lijst:l2222')].join(), voorL = st(), knop = d.querySelector('#doenLijst .gedaanregel > button');
+      await druk(() => d.querySelector('#doenLijst .gedaanregel > button'), 600);
+      controle('Lijsten: lang indrukken op de regel naar Archief klapt de koppen (als de klapknop), Archief opent niet', !!knop && st() !== voorL && (st() === 'true,true' || st() === 'false,false') && d.getElementById('scherm-gedaan').hidden, voorL + ' -> ' + st() + ' ' + !!knop); }
     { d.getElementById('tab-instellingen').click(); await stil(30); const n = tril.length;
       await druk(() => d.querySelector('#scherm-instellingen .kopbalk'), 600);
       controle('Instellingen: lang indrukken op een kop doet niets (geen tril)', tril.length === n); d.getElementById('tab-doen').click(); await stil(30); }
@@ -1424,15 +1424,14 @@ module.exports = async () => {
     controle('na opnieuw starten (per apparaat): de gekozen handelingen', tekst('open', 'r') === 'Leesvenster' && tekst('gedaan', 'r') === 'Leesvenster' && tekst('gedaan', 'l') === 'Niets', [tekst('open', 'r'), tekst('gedaan', 'l')]);
     d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
     const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes(n));
-    const veeg = (r, dx) => { const ev = (t, x) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 9 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
-      ev('pointerdown', 300); ev('pointermove', 300 + dx / 2); ev('pointermove', 300 + dx); ev('pointerup', 300 + dx); };
+    const veeg = (r, dx) => veegRij(w, r, dx, 9);
     veeg(rij('Melk'), 160); await stil(250);
     const lees = d.getElementById('keuze') && d.querySelector('#keuze .leesnaam') ? d.querySelector('#keuze .leesnaam').textContent : '';
     controle('naar rechts op Leesvenster: het leesvenster, niet afgevinkt', lees === 'Melk' && w.__doen.zoekItem(rij('Melk').dataset.id).open, lees);
     w.__doen.sluitKeuze(); await stil(30);
     const act = (n) => w.eval('veegActies(document.querySelector(' + JSON.stringify('#doenLijst .actierij[data-id="' + rij(n).dataset.id + '"]') + '))');
     w.eval("logOpenen()"); await stil(40);
-    const ga = w.eval('veegActies(document.querySelector(\'#archiefScherm .logrij[data-bron="item"]\'))');
+    const ga = w.eval('veegActies(document.querySelector(\'#gedaanScherm .logrij[data-bron="item"]\'))');
     controle('Gedaan naar rechts op Leesvenster: het oog; naar links op Niets: niet vegen; vasthouden het menu (7 dec)', ga.r.icoon === 'not' && typeof ga.r.doe === 'function' && !ga.l && ga.h.w === 'menu', [ga.r.icoon, !!ga.l]);
     ga.r.doe(); await stil(40);
     controle('… en opent het leesvenster', !!d.querySelector('#keuze .leesnaam') && d.querySelector('#keuze .leesnaam').textContent === 'Brood');
@@ -1446,8 +1445,8 @@ module.exports = async () => {
       controle('naar links op Niets: de rij schuift niet en er opent niets', !bezig && !d.getElementById('keuze'), bezig); }
     w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'vq001', naam: 'Fiets', tijd: '2026-12-05T08:00' }]); await stil(30);
     w.eval("logOpenen()"); await stil(40); await w.eval('window.__alleDagenOpen ? window.__alleDagenOpen() : 0');
-    const lr = d.querySelector('#archiefScherm .logrij[data-id="vq001"]') || d.querySelector('#archiefScherm .logrij');
-    const aa = lr ? w.eval('veegActies(document.querySelector("#archiefScherm .logrij[data-id=\'' + lr.dataset.id + '\']"))') : {};
+    const lr = d.querySelector('#gedaanScherm .logrij[data-id="vq001"]') || d.querySelector('#gedaanScherm .logrij');
+    const aa = lr ? w.eval('veegActies(document.querySelector("#gedaanScherm .logrij[data-id=\'' + lr.dataset.id + '\']"))') : {};
     controle('gearchiveerd: dezelfde groep (rechts Leesvenster = het venster, links Niets, vasthouden Menu)', !!lr && !!aa.r && typeof aa.r.doe === 'function' && aa.r.icoon === 'not' && !aa.l && !!aa.h && aa.h.w === 'menu', lr ? [aa.r && aa.r.icoon, !!aa.l] : 'geen logrij');
     w.close();
   }

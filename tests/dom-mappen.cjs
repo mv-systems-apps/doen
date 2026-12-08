@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Mappen, het map- en lijstscherm, verplaatsen en verwijderen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, zetKeuze } = require('./hulp-dom.cjs');
+const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -301,7 +301,7 @@ module.exports = async () => {
     const typ = async (x) => { vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); };
     await typ('/bel'); await rust(4000);
     const secties = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.querySelector('.kopnaam').textContent + ':' + [...s.querySelectorAll('.zoekrij .nm')].map((x) => x.textContent).join('+')).join(' | ');
-    const ig = d.querySelector('#doenLijst [data-blok="zoek:' + huis + '"] .zoekarchief');
+    const ig = d.querySelector('#doenLijst [data-blok="zoek:' + huis + '"] .zoekgedaanmap');
     controle('"/bel": per map, huidige eerst, Zonder map laatst; wat gedaan is als "In Gedaan n" (7 dec); ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder | Werk:Bellen klant+Notulen | Zonder map:Bellen tandarts' && !!ig && /In Gedaan\s*1/.test(ig.textContent) && !!w.__doen.kopieVan(werk) && d.getElementById('doenFilters').hidden, secties());
     /* 3 dec: dezelfde regel als op Lijsten: de lijst als label, gedaan in de wanneer-regel, het stukje op de plek van de notitie. */
     const regels = () => [...d.querySelectorAll('.zoekrij')].map((r) => [(r.querySelector('.lijstlabel') || {}).textContent || '', /^gedaan/.test((r.querySelector('.wanneer') || {}).textContent || '') ? 'gedaan' : '', (r.querySelector('.notitie.stukje') || {}).textContent || ''].join('/')).join('|');
@@ -939,8 +939,7 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'a1111', velden: { naam: 'Gras', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'a2222', velden: { naam: 'Heg', lijst: 'l1111', klaar: '2026-12-01T10:00' } },
       { actie: 'nieuw', soort: 'item', id: 'n1111', velden: { naam: 'Recept', soort: 'notitie' } }], huis)); await rust(2500);
     const lees = () => { const k = d.getElementById('keuze'); return k && k.querySelector('.leesnaam') ? [k.querySelector('.leesnaam').textContent, (k.querySelector('.notitievol') || {}).textContent || ''].join('|') : ''; };
-    const veeg = (r, dx) => { const ev = (t, x) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 7 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
-      ev('pointerdown', 300); ev('pointermove', 300 + dx / 2); ev('pointermove', 300 + dx); ev('pointerup', 300 + dx); };
+    const veeg = (r, dx) => veegRij(w, r, dx, 7);
     await zetKeuze(w, 'linkOpent', 'lezen'); // Instellingen › Lijsten › Linkteken: Leesvenster (sinds 7 dec standaard Uit)
     w.__doen.toonScherm('mappen'); await stil(40);
     const mrij = () => d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]');

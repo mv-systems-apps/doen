@@ -20,6 +20,11 @@ async function druk(w, el, ms = 600, x = 80, y = 200) {
   const u = new w.Event('pointerup', { bubbles: true }); Object.defineProperties(u, { pointerType: { value: 'touch' }, pointerId: { value: 7 } }); el.dispatchEvent(u);
   el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, detail: 1 })); await new Promise((r) => setTimeout(r, 30));
 }
+/* Een rij vegen met de vinger (pointer, touch): dx > 0 naar rechts, < 0 naar links (review 8 dec: één plek). */
+function veeg(w, r, dx, id = 7) {
+  const ev = (t, x) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: 200 }); Object.defineProperties(e, { pointerId: { value: id }, pointerType: { value: 'touch' }, isPrimary: { value: true } }); r.dispatchEvent(e); };
+  ev('pointerdown', 300); ev('pointermove', 300 + dx / 2); ev('pointermove', 300 + dx); ev('pointerup', 300 + dx);
+}
 async function kiesMapNaam(w, d, naam) { const id = w.__doen.mapLijst().find((c) => c.naam === naam).id; d.querySelector('#mapLijst .maprij[data-id="' + id + '"] .mapknop').click(); await new Promise((r) => setTimeout(r, 300)); }
 const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 /* Wachten tot het scherm klaar is, in plaats van een vaste korte tijd: minstens min ms (zoals vroeger slaap), daarna tot
@@ -266,7 +271,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('../test-hulp.
 
 /* Archief klapt bij openen alles behalve vandaag in (4 dec); tests die regels tellen klappen eerst alle dagen open. */
 async function archiefOpen(doc) {
-  for (let i = 0; i < 60; i++) { const k = doc.querySelector('#archiefScherm .loggroep .kopbalk[aria-expanded="false"]'); if (!k) return; k.click(); await slaap(5); }
+  for (let i = 0; i < 60; i++) { const k = doc.querySelector('#gedaanScherm .loggroep .kopbalk[aria-expanded="false"]'); if (!k) return; k.click(); await slaap(5); }
 }
 /* Archiveren zoals de app het na de bewaartijd doet (7 dec: geen archiefknop meer): de gedane items die expr geeft
    (een uitdrukking in de app, bv. "acties.filter((a) => !a.open)") naar het archief, het item weg. */
@@ -283,5 +288,5 @@ async function zetKeuze(w, naam, waarde) {
   await w.eval('keuzeBewaren(' + JSON.stringify(naam) + ')');
   w.eval('weergaveToepassen(); tekenAlles()');
 }
-module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

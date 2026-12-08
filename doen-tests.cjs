@@ -81,6 +81,13 @@ controle('regel: iconen op één plek (review techniek punt 5): elke tekening in
   const bewerk = (scripts.match(/\.replace(All)?\((ACCENT|\/#[0-9A-Fa-f]{6}\/g|'width="\d+" height="\d+"'|\/width="\d+" height="\d+"\/|'stroke-width="[\d.]+"')/g) || []);
   return (regels.length >= 30 && !mis.length && !bewerk.length) || JSON.stringify({ regels: regels.length, mis, bewerk });
 });
+controle('regel: ook de laatste losse tekeningen in ICOON (8 dec, review punt 5): buiten ICOON alleen de families met eigen rekenwerk (ster, prio, svgIcoon, map, lijst, blaadje)', () => {
+  const buiten = scripts.replace(/const ICOON = \{[\s\S]*?\n\};/, '');
+  const los = buiten.split('\n').filter((r) => r.includes("'<svg"));
+  const nieuw = ['WOLK', 'KLAPPIJL', 'KLAPPIJL_OPEN', 'RONDJE_LEEG', 'RONDJE_VOL', 'PIN', 'LIJSTPLUS', 'PLUS_RONDJE', 'OOG', 'PUNTJES', 'PLUS', 'VINKVAK', 'VINKVAK_AAN', 'PIJL_VOLGENDE', 'LIJST_VOL'];
+  const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], mist = nieuw.filter((n) => !new RegExp('\\n  ' + n + ': \\{').test(tabel));
+  return (los.length === 7 && !mist.length) || JSON.stringify({ los: los.map((r) => r.trim().slice(0, 40)), mist });
+});
 controle('icoon(): zonder opties het standaardicoon; maat, kleur en dikte vervangen alleen hun eigen plaatshouder', () => {
   const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], acc = ((/const KLEUR = Object\.freeze\(\{[\s\S]*?\n\}\);/.exec(scripts) || [''])[0]) + '\n' + ((/const ACCENT = [^;]*;/.exec(scripts) || [''])[0]);
   const c = vm.createContext({}); const fn = (/function icoon\(naam, o = \{\}\) \{[\s\S]*?\n\}/.exec(scripts) || [''])[0]; /* functieBron struikelt over de standaardwaarde {} */

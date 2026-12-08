@@ -27,7 +27,7 @@ SCHERMEN = [
     ('leesvenster', "() => { sluitKeuze(); toonScherm('doen'); tekenLijsten(); actieLezen(zoekItem('i0002')); }"),
     ('bewerkscherm', "() => { sluitKeuze(); actieOpenen('i0002'); }"),
     ('Gedaan', "() => { actieDicht(); logOpenen('archief'); }"),
-    ('Gedaan-venster', "() => { document.querySelector('#archiefScherm .logrij').click(); }"),
+    ('Gedaan-venster', "() => { document.querySelector('#gedaanScherm .logrij').click(); }"),
     ('Instellingen', "() => { sluitKeuze(); logSluiten(); toonScherm('instellingen'); }"),
 ]
 
