@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-aC8axaK1/WNdLmCXfUqhYCuMoMo3LrONL9QnchUqGCg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-HGxEOh13mD1iMqZpNkh2zSV3g0SlLjTMMqaOpVeQjkA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -900,7 +900,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-148</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-149</div>
   </section>
 </main>
 
@@ -3402,7 +3402,7 @@ const KEUZES = {
   filterGebaar: { lees: (v) => { const o = v && typeof v === 'object' ? v : {}; filterGebaar = {}; for (const g of ['d', 'h']) filterGebaar[g] = FILTERGEBAAR_KEUZES.indexOf(o[g]) !== -1 ? o[g] : FILTERGEBAAR_STD[g]; },
     waarde: () => filterGebaar, leeg: () => { filterGebaar = Object.assign({}, FILTERGEBAAR_STD); } },
   /* Vegen en vasthouden (per apparaat; 6 dec): per groep wat elk gebaar doet (zie VEGEN_STD). */
-  vegen: { lees: (v) => { vegen = vegenLezen(v); }, waarde: () => Object.assign({ v: 2 }, vegen), leeg: () => { vegen = vegenLezen(null); } },
+  vegen: { lees: (v) => { vegen = vegenLezen(v); }, waarde: () => Object.assign({ v: 3 }, vegen), leeg: () => { vegen = vegenLezen(null); } },
   /* Welke blokken in Instellingen open staan (per apparaat); standaard alles dicht (6 dec). */
   instOpen: { lees: (v) => { instOpen = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 20).slice(0, 20) : []); }, waarde: () => Array.from(instOpen), leeg: () => { instOpen = new Set(); } },
   /* Welke blokken op Lijsten dicht staan, per filter (per apparaat; 7 dec). */
@@ -3418,20 +3418,24 @@ let instOpen = new Set();
 /* Mappen en lijsten (7 dec): een map op Mappen, een lijst in het mapscherm; standaard zoals het was (links het leesvenster). */
 /* Menu (7 dec): in elke groep een keuze; opent het menu van die regel (zoals rechtsklikken), standaard bij vasthouden. */
 const VEGEN_KEUZES = { open: ['vink', 'lezen', 'lijst', 'menu', 'niets'], gedaan: ['terug', 'lezen', 'weg', 'menu', 'niets'], map: ['lezen', 'bewerk', 'fav', 'menu', 'niets'] };
-const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'menu', d: 'lijst' }, gedaan: { r: 'terug', l: 'lezen', h: 'menu', d: 'niets' }, map: { r: 'fav', l: 'lezen', h: 'menu', d: 'niets' } };
+/* Dubbeltik standaard Niets (8 dec): een tik op een actie opent meteen. */
+const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'menu', d: 'niets' }, gedaan: { r: 'terug', l: 'lezen', h: 'menu', d: 'niets' }, map: { r: 'fav', l: 'lezen', h: 'menu', d: 'niets' } };
 /* De standaard van vóór Menu (versie 2 van de instelling): wat daar nog op stond, schuift mee naar de nieuwe standaard;
    een eigen keuze blijft. */
 const VEGEN_STD_V1 = { open: { h: 'lijst', d: 'niets' }, gedaan: { l: 'weg', h: 'niets' }, map: { r: 'niets', h: 'niets' } };
+/* Versie 2 (7 dec, avond): dubbeltik op een actie stond standaard op Welke lijst?. */
+const VEGEN_STD_V2 = { open: { d: 'lijst' } };
 const VEGEN_NAAM = { vink: 'Afvinken', lezen: 'Leesvenster', lijst: 'Welke lijst?', niets: 'Niets', terug: 'Terug', weg: 'Verwijderen', bewerk: 'Bewerken', fav: 'Favoriet', menu: 'Menu' };
 /* Van vóór 7 dec (met een groep archief): in Gedaan wordt Naar Archief Terug, en wat nog de oude standaard was de nieuwe. */
 const VEGEN_GEDAAN_OUD = { r: 'archief', l: 'lezen', h: 'lijst', d: 'niets' };
 function vegenLezen(v) {
   const o = v && typeof v === 'object' ? v : {}, uit = {};
-  const oud = !!o.archief && o.gedaan && typeof o.gedaan === 'object', v1 = o.v !== 2;
+  const oud = !!o.archief && o.gedaan && typeof o.gedaan === 'object', v1 = o.v !== 2 && o.v !== 3, v2 = o.v === 2;
   for (const g of Object.keys(VEGEN_STD)) { uit[g] = {}; for (const k of Object.keys(VEGEN_STD[g])) {
     let x = o[g] && o[g][k];
     if (g === 'gedaan' && oud) x = x === VEGEN_GEDAAN_OUD[k] ? VEGEN_STD.gedaan[k] : x === 'archief' ? 'terug' : x;
     else if (v1 && VEGEN_STD_V1[g] && x === VEGEN_STD_V1[g][k]) x = VEGEN_STD[g][k];
+    else if (v2 && VEGEN_STD_V2[g] && x === VEGEN_STD_V2[g][k]) x = VEGEN_STD[g][k];
     uit[g][k] = VEGEN_KEUZES[g].indexOf(x) !== -1 ? x : VEGEN_STD[g][k];
   } }
   return uit;
@@ -6353,7 +6357,8 @@ function veegActies(r) {
   const ic = { vink: 'r', terug: 'opn', weg: 'weg', lezen: 'not', lijst: lijst ? 'lijst' : 'not', menu: 'menu' };
   const naam = (w) => (w === 'vink' && weg ? 'Terugzetten' : w === 'terug' ? 'Terugzetten' : '');
   return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)),
-    lezen: doe.lezen, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null };
+    lezen: doe.lezen, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null,
+    lijst: a.open && !weg && lijst ? veegGebaar('lijst', doe, ic, '') : null }; // in het menu altijd Welke lijst? (8 dec)
 }
 /* Dubbelklik of dubbeltik op een actie, notitie of Archief-regel (Instellingen › Vegen, standaard Niets). Alleen als er
    iets ingesteld is, wacht een gewone klik DUBBEL_MS: komt er geen tweede, dan gaat de klik alsnog door (bewerkscherm,
@@ -6541,6 +6546,8 @@ function rijMenuKeuzes(act) {
   }
   /* Gedaan: Verwijderen altijd, als laatste (7 dec; links vegen is standaard het leesvenster). */
   if (act.weg && !uit.some((k) => k[3] === 'weg')) uit.push([MENU_IC.weg(), act.weg.naam, act.weg.doe, 'weg']);
+  /* Een open item: Welke lijst? altijd (8 dec; dubbeltik staat standaard op Niets). */
+  if (act.lijst && !uit.some((k) => k[3] === 'lijst')) uit.push([MENU_IC.lijst(), act.lijst.naam, act.lijst.doe, 'lijst']);
   if (act.merk) {
     const { id, b } = act.merk, it = itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
     if (it) {
