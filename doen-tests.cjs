@@ -63,15 +63,15 @@ controle('regel: opslag: adressen in de app-map; geen deellink, /shares of /driv
   (/\/me\/drive\/special\/approot/.test(scripts) && !/\/shares\/|\/drives\/|deellink|deelSleutel|wieBenIk/.test(scripts) && !/id="deellink"/.test(html)) || 'nog een spoor van de gedeelde map');
 
 /* ---------- notitieknoppen (29 nov) ---------- */
-controle('notitie: datum, regel bovenaan en onderaan (een lege regel wordt hergebruikt; cursor op de nieuwe regel)', () => {
+controle('notitie: datum, regel bovenaan en onderaan (een lege regel wordt hergebruikt; cursor op de nieuwe regel), tag (8 dec: # op een nieuwe laatste regel, één keer)', () => {
   const c = laad('tweeCijfers', 'datumKort', 'regelErbij');
-  c.Event = function Event(t) { this.type = t; };
+  c.Event = function Event(t) { this.type = t; }; c.cursorInBeeld = () => {}; c.setTimeout = () => 0; // het schuiven zelf: opmaaktest
   const vak = (v) => ({ value: v, sel: -1, focus() {}, setSelectionRange(a) { this.sel = a; }, dispatchEvent(e) { this.ev = e.type; }, scrollHeight: 0 });
   const dk = c.datumKort(new Date(2026, 2, 5));
   c.Date = class extends Date { constructor() { super(2026, 2, 5); } };
   const r = (start, waar) => { const v = vak(start); c.regelErbij(v, waar); return JSON.stringify(v.value) + '@' + v.sel + v.ev; };
-  return gelijk([dk, r('a', 'onder'), r('a\n', 'onder'), r('a', 'boven'), r('\na', 'boven'), r('', 'boven'), r('a', 'datum'), r('\na', 'datum'), r('', 'datum'), r('05-03 ', 'datum'), r('05-03\na', 'datum')].join(' '),
-    '05-03  "a\\n"@2input "a\\n"@2input "\\na"@0input "\\na"@0input ""@0input "05-03 \\na"@6input "05-03 \\na"@6input "05-03 "@6input "05-03 "@6input "05-03 \\na"@6input');
+  return gelijk([dk, r('a', 'onder'), r('a\n', 'onder'), r('a', 'boven'), r('\na', 'boven'), r('', 'boven'), r('a', 'datum'), r('\na', 'datum'), r('', 'datum'), r('05-03 ', 'datum'), r('05-03\na', 'datum'), r('a', 'tag'), r('a\n', 'tag'), r('', 'tag'), r('a\n#', 'tag')].join(' '),
+    '05-03  "a\\n"@2input "a\\n"@2input "\\na"@0input "\\na"@0input ""@0input "05-03 \\na"@6input "05-03 \\na"@6input "05-03 "@6input "05-03 "@6input "05-03 \\na"@6input "a\\n#"@3input "a\\n#"@3input "#"@1input "a\\n#"@3input');
 });
 
 controle('regel: iconen op één plek (review techniek punt 5): elke tekening in ICOON met zijn plaatshouders, en geen varianten door de tekst te bewerken', () => {

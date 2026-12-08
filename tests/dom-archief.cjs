@@ -504,7 +504,7 @@ module.exports = async () => {
         const rij = d.querySelector('#keuze .kop .notknoppen'), dicht = rij.classList.contains('verstopt');
         nv.focus(); await stil(20); const open = !rij.classList.contains('verstopt') && rij.previousElementSibling.tagName === 'H3';
         d.querySelector('#keuze .kop .notknop[aria-label="Datum bovenaan"]').click(); await stil(20);
-        controle('bewerkvenster van Gedaan: de drie notitieknoppen links in de kop, alleen met de focus in de notitie (8 dec); Datum bovenaan zet de datum erin', nk === 'Datum bovenaan,Regel bovenaan,Regel onderaan' && dicht && open && /^\d\d-\d\d /.test(nv.value), [nk, dicht, open, JSON.stringify(nv.value)].join(' | '));
+        controle('bewerkvenster van Gedaan: de drie notitieknoppen links in de kop, alleen met de focus in de notitie (8 dec); Datum bovenaan zet de datum erin', nk === 'Regel bovenaan,Regel onderaan,Datum bovenaan,Tag' && dicht && open && /^\d\d-\d\d /.test(nv.value), [nk, dicht, open, JSON.stringify(nv.value)].join(' | '));
         nv.value = was; }
       w.__doen.sluitKeuze(); await stil(20); }
     w.eval('veegActies(document.querySelector(\'#gedaanScherm .logrij[data-id="' + rij('Band oppompen').dataset.id + '"]\')).l.doe()'); await stil(50);

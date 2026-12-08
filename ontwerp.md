@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (8-12-2026): in gebruik, versie 1352952-169, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (8-12-2026): in gebruik, versie 1352952-170, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -269,7 +269,8 @@ het doosje van Gedaan.
 - Klembord (8 dec): het notitie-icoon in elk notitieveld en het linkicoon in elk linkveld kopiëren de inhoud; korte mededeling "Notitie gekopieerd." / "Link gekopieerd.". Het linkicoon opende eerst de link; openen kan vanuit de lijst en het leesvenster.
 - Mededelingen (8 dec): wat geen waarschuwing of fout is, heeft de blauwe tint (`info`): gekopieerd, Ongedaan maken, staat nu in …, laden…, staat al open, backup opgeslagen. Oranje blijft voor waarschuwingen en fouten.
 - Map-veld zonder map (8 dec): het gestippelde mapje met een ?, zoals het Lijst-veld (`plekNaam`).
-- Notitieknoppen (datum, regel boven, regel onder): in het bewerkscherm en in het bewerkvenster van Gedaan, links in de kop en alleen met de focus in de notitie; niet bij een map of lijst.
+- Notitieknoppen, volgorde (8 dec): regel boven, regel onder, logregel (datum), tag. Na een knop schuift de regel met de cursor in beeld, ook in een notitie die hoger is dan het scherm. Tag zet voor nu een nieuwe regel aan het eind met een # (de tagkeuze komt dan op); later: kiezen uit de standaardtags van de map.
+- Notitieknoppen: in het bewerkscherm en in het bewerkvenster van Gedaan, links in de kop en alleen met de focus in de notitie; niet bij een map of lijst.
 - Uit Nieuw (8 dec): een bewuste handeling met lijst of datum haalt een item uit Nieuw. Welke lijst? (menu, vegen, dubbeltik): elke keuze, ook Zonder lijst of dezelfde lijst; sluiten zonder keuze niet. Bewerkscherm: Opslaan met een wijziging, of nadat in Welke lijst? iets gekozen is (ook zonder verandering; het kruisje vraagt dan eerst). Een datum zetten is altijd een wijziging.
 - Bewerkscherm (8 dec): geen oog (leesvenster) meer in de kop: links alleen de wisselknop actie/notitie, rechts punaise, ! en ↓ (passen alle drie vanaf 267 px) en het kruisje.
 - Bewerkscherm (8 dec): rechts van de prullenbak de inbox-knop (alleen een open actie): zet meteen in Nieuw (datum eraf), sluit het scherm en springt naar het item; een aan/uit-knop: staat hij in Nieuw, dan heeft de knop de kleuren van het bakje (rand en vlak) en haalt een tik hem eruit. Met wijzigingen eerst Wijzigingen opslaan?. Het notitie-icoon in een notitieveld (bewerkscherm en Gedaan) kopieert de notitie; korte melding "Notitie gekopieerd."

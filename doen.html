@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-MTaK2qdvKzAdIvoMtXLX17Mmmkz4JngaA/x0U8oHw4c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gNJf/SYjbkp8/Pkc1BDXa+BReWR67utT2djayERIff8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -914,7 +914,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-169</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-170</div>
   </section>
 </main>
 
@@ -1030,6 +1030,7 @@ const ICOON = {
   NOTITIE_ICOON: { m: 17, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M9 10h6M9 14h6M9 18h4"></path></svg>' },
   EXTERN: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9"></path><path d="M19 13v8H3V5h8"></path></svg>' },
   VEEG_VINK: { m: 30, k: KLEUR.wit, s: '<svg width="§" height="§" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="¤" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>' },
+  REGEL_TAG: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16"></path></svg>' },
   REGEL_DATUM: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4M9 15.5h6"></path></svg>' },
   REGEL_BOVEN: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="8" rx="1.5" fill="none"></rect><path d="M12 5v4M10 7h4"></path><path d="M4 15h16M4 19.5h11"></path></svg>' },
   REGEL_ONDER: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16M4 9h11"></path><rect x="3.5" y="13" width="17" height="8" rx="1.5" fill="none"></rect><path d="M12 15v4M10 17h4"></path></svg>' },
@@ -6899,6 +6900,7 @@ function tekenTab() {
 const REGEL_DATUM = icoon('REGEL_DATUM');
 const REGEL_BOVEN = icoon('REGEL_BOVEN');
 const REGEL_ONDER = icoon('REGEL_ONDER');
+const REGEL_TAG = icoon('REGEL_TAG');
 /* De drie notitieknoppen in de kop, direct na het element na, zo groot als het kruisje (de oude plek naast het
    label is weg). */
 /* Een tekstvak dat meegroeit: eerst de hoogte op "auto" laat de pagina even korter worden; stond je onderaan
@@ -6940,7 +6942,8 @@ function vakGroei(v) {
 function notitieKnoppen(vak, na) {
   const rij = document.createElement('span'); rij.className = 'notknoppen';
   na.after(rij);
-  for (const [waar, naam, ic] of [['datum', 'Datum bovenaan', REGEL_DATUM], ['boven', 'Regel bovenaan', REGEL_BOVEN], ['onder', 'Regel onderaan', REGEL_ONDER]]) {
+  /* Volgorde (8 dec, Mark): regel boven, regel onder, logregel (datum), tag. */
+  for (const [waar, naam, ic] of [['boven', 'Regel bovenaan', REGEL_BOVEN], ['onder', 'Regel onderaan', REGEL_ONDER], ['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG]]) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop notknop'; b.setAttribute('aria-label', naam); b.innerHTML = ic;
     /* Het toetsenbord blijft open: de knop neemt de focus niet over (zoals de tagkeuze). */
     b.addEventListener('pointerdown', (e) => e.preventDefault());
@@ -6985,14 +6988,29 @@ function regelErbij(vak, waar) {
     }
     pos = dk.length;
   } else if (waar === 'boven') { if (t && !t.startsWith('\n')) vak.value = '\n' + t; pos = 0; }
+  /* Tag (8 dec): voor nu een nieuwe regel aan het eind met een # (staat er al een losse # op de laatste regel, dan
+     alleen de cursor daarheen); de tagkeuze komt dan vanzelf op. Later: kiezen uit de tags van de map. */
+  else if (waar === 'tag') { if (!/(^|\n)#$/.test(t)) vak.value = t ? t.replace(/\n+$/, '') + '\n#' : '#'; pos = vak.value.length; }
   else { if (t && !t.endsWith('\n')) vak.value = t + '\n'; pos = vak.value.length; }
   vak.focus();
   try { vak.setSelectionRange(pos, pos); } catch (e) { /* niet erg */ }
   /* Altijd, en pas na de cursor: de tagkeuze kijkt dan naar de nieuwe regel en sluit een "#…"-lijstje dat bij het
      focussen opkwam; meegroeien en de wijziging volgen ook dit event (zelfde tekst = geen wijziging). */
   vak.dispatchEvent(new Event('input', { bubbles: true }));
-  vak.scrollTop = waar === 'onder' ? vak.scrollHeight : 0;
+  vak.scrollTop = waar === 'onder' || waar === 'tag' ? vak.scrollHeight : 0;
   if (vak.scrollIntoView) vak.scrollIntoView({ block: 'nearest' });
+  /* De regel met de cursor in beeld (8 dec): een lange notitie is hoger dan het scherm, dan zegt "het veld is in beeld"
+     niets. Nu en nog eens na het meegroeien van het veld. */
+  cursorInBeeld(vak); setTimeout(() => cursorInBeeld(vak), 0);
+}
+function cursorInBeeld(v) {
+  const s = scrollOuder(v);
+  if (!s || document.activeElement !== v) return;
+  const vv = window.visualViewport, sr = s.getBoundingClientRect();
+  const boven = sr.top + 8, onder = Math.min(sr.bottom, vv ? vv.offsetTop + vv.height : innerHeight) - 16;
+  const y = cursorOnder(v), regel = parseFloat(getComputedStyle(v).lineHeight) || 24;
+  if (y > onder) s.scrollTop += Math.ceil(y - onder);
+  else if (y - regel < boven) s.scrollTop -= Math.ceil(boven - (y - regel));
 }
 
 /* ---------- tabblad Mappen ---------- */

@@ -585,6 +585,20 @@ async def main():
           const uit = [verschoven, ml.bottom <= top1 + 1, top1 > top0 + 20, m.scrollTop > 100, !m.contains(document.getElementById('meldingen'))];
           meldingWeg('m-proef'); window.__doen.handelen(hs.map((h) => ({ actie: 'weg', soort: 'item', id: h.id }))); gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return uit.join(); }""")
         check('melding met de lijst verschoven: boven de lijst (niet eroverheen), de lijst schuift omlaag en blijft op zijn plek (8 dec)', r == 'true,true,true,true,true', r)
+        # Notitieknop in een lange notitie (8 dec): de regel met de cursor schuift in beeld, ook naar boven.
+        r = await pg.evaluate("""async () => { const wasG = gekoppeld; gekoppeld = true; const w = (n) => new Promise((x) => setTimeout(x, n));
+          window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'ci001', velden: { naam: 'Cursorproef', notitie: Array.from({ length: 60 }, (_, i) => 'regel ' + i).join('\\n') } }]);
+          window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ci001'); await w(200);
+          const v = document.getElementById('actieNotitie'), s = scrollOuder(v) || document.getElementById('midden');
+          v.focus(); v.setSelectionRange(v.value.length, v.value.length); s.scrollTop = s.scrollHeight; await w(80);
+          const diep = s.scrollTop > 200;
+          document.querySelector('#actieScherm .wdkop .notknop[aria-label="Datum bovenaan"]').click(); await w(120);
+          const sr = s.getBoundingClientRect(), y = cursorOnder(v), boven = y - 30 >= sr.top && y <= sr.bottom;
+          document.querySelector('#actieScherm .wdkop .notknop[aria-label="Regel onderaan"]').click(); await w(120);
+          const y2 = cursorOnder(v), onder = y2 <= Math.min(s.getBoundingClientRect().bottom, innerHeight) + 1 && y2 - 30 >= sr.top;
+          window.__doen.actieDicht(); const kz = document.getElementById('keuze'); if (kz) [...kz.querySelectorAll('.knop')].find((b) => /Weggooien|Niet/.test(b.textContent)).click(); await w(60);
+          window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'ci001' }]); gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return [diep, boven, onder].join(); }""")
+        check('notitieknop in een lange notitie: de regel met de cursor komt in beeld, boven (datum) en onder (8 dec)', r == 'true,true,true', r)
         # Nieuw-teken en linkteken achter de naam (8 dec): de onderkant van de tekeningen gelijk.
         r = await pg.evaluate("""async () => { const wasG = gekoppeld; gekoppeld = true;
           window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'nw001', velden: { naam: 'Zzonderkant', nieuw: '1', link: 'https://example.org/' } }]);
@@ -906,7 +920,7 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen', rand = (e) => e ? getComputedStyle(e).borderTopColor : 'geen';
           const meet = async () => { const id = 'vw001'; if (!window.__doen.acties.some((a) => a.id === id)) { window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Vlakproef', datum: window.__doen.datumTekst(new Date()) } }]); await w(); } window.__doen.actieOpenen(id); await w();
             const k = document.getElementById('actieDicht'), nk = document.querySelectorAll('#actieScherm .notknop'), s = [...document.querySelectorAll('#wanneerSoort button')], g = s.find((x) => x.getAttribute('aria-checked') === 'true') || s[0], n = s.filter((x) => x !== g).map(bg).find((x) => x !== 'rgba(0, 0, 0, 0)') || 'rgba(0, 0, 0, 0)';
-            const u = [bg(k), nk.length === 3 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
+            const u = [bg(k), nk.length === 4 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
             u.push(rand(document.getElementById('archiefBewaren'))); return u.join('|'); };
           return await meet(); }''')
         check('knoppen zonder vlak (ook de notitieknoppen), alleen de gekozen keuze met vlak; velden met rand', r == 'rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgb(199, 208, 218)|rgb(199, 208, 218)', r)
@@ -977,7 +991,7 @@ async def main():
         kz = "() => [...document.querySelectorAll('#actieScherm .wdkop button')].filter((b) => b.offsetParent).map((b) => b.getAttribute('aria-label')).join(',')"
         k1 = await pg.evaluate(kz); await pg.click('#actieNotitie'); await stil(pg, 80); k2 = await pg.evaluate(kz)
         await pg.evaluate("() => window.__doen.actieDicht()")
-        check('bewerkscherm: buiten de notitie punaise, ! en ↓ in de kop; in de notitie de notitieknoppen; Nieuw niet in het bewerkscherm', k1.split(',')[1:4] == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'] and 'Nieuw' not in k1 and 'Lezen' not in k1 and k2.split(',')[1:4] == ['Datum bovenaan', 'Regel bovenaan', 'Regel onderaan'] and 'Vastzetten' not in k2, k1 + ' / ' + k2)
+        check('bewerkscherm: buiten de notitie punaise, ! en ↓ in de kop; in de notitie de notitieknoppen; Nieuw niet in het bewerkscherm', k1.split(',')[1:4] == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'] and 'Nieuw' not in k1 and 'Lezen' not in k1 and k2.split(',')[1:5] == ['Regel bovenaan', 'Regel onderaan', 'Datum bovenaan', 'Tag'] and 'Vastzetten' not in k2, k1 + ' / ' + k2)
         # Overloop (4 dec): wat niet in de kop van het bewerkscherm past, staat in het leesvenster; niets dubbel, samen alle drie.
         ov = []
         for bw in (280, 296, 310, 320, 360, 1280):
@@ -1006,7 +1020,7 @@ async def main():
             lees = []
             tm = await op.evaluate('metToetsen')
             tb.append((bw, kop, lees, tm)); await octx.close()
-        check('toetsenbord: notitie- en merkknoppen samen in de kop; wat niet past verbergt de kop van rechts af (zonder oog past er een meer, 8 dec); 280–420 px', all(t and k == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'][:len(k)] for (_, k, l, t) in tb) and len(tb[3][1]) == 3, str([(w, k, t) for (w, k, l, t) in tb]))
+        check('toetsenbord: notitie- en merkknoppen samen in de kop; wat niet past verbergt de kop van rechts af (8 dec: zonder oog een meer, met de vierde notitieknop Tag weer een minder); 280–420 px', all(t and k == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'][:len(k)] for (_, k, l, t) in tb) and len(tb[3][1]) == 2, str([(w, k, t) for (w, k, l, t) in tb]))
         # Iconen in de kop van het bewerkscherm en in het leesvenster allemaal 24 px (4 dec).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const maat = (sel) => [...document.querySelectorAll(sel)].filter((s) => s.closest('button').offsetParent).map((s) => Math.round(s.getBoundingClientRect().width) + 'x' + Math.round(s.getBoundingClientRect().height));
           window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await w(); const kop = maat('#actieScherm .wdkop button svg'); document.getElementById('actieNotitie').focus(); await w(); const not = maat('#actieScherm .wdkop .notknop svg'); window.__doen.actieDicht();
