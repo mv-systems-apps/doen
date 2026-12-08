@@ -1351,23 +1351,23 @@ module.exports = async () => {
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'c0001', velden: { naam: 'Met datum', datum: vandaag } }, { actie: 'nieuw', soort: 'item', id: 'c0002', velden: { naam: 'Wekelijks', datum: vandaag, herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'c0003', velden: { naam: 'Gedachte', soort: 'notitie' } }], huis)); await rust(2500);
     d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const blok = (k) => [...d.querySelectorAll('#doenLijst [data-blok="' + k + '"] .actierij .nm')].map((x) => x.firstChild.textContent).join();
+    /* Nieuw staat niet meer in de kop van het leesvenster (8 dec); de handeling zelf (actieMerk) blijft: menu, vegen en het bewerkscherm. */
     const lees = async (id) => { w.__doen.actieLezen(w.__doen.zoekItem(id)); await stil(40); return d.querySelector('#keuze .merk-nieuw'); };
+    const nieuw = async (id) => { w.eval("actieMerk(" + JSON.stringify(id) + ", 'nieuw', '1')"); await stil(60); };
     let k = await lees('c0001');
-    controle('leesvenster vanuit de lijst: Nieuw-knop, uit; daarna punaise, ! en ↓, ook op een breed scherm (4 dec)', !!k && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Nieuw' && [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join() === 'Nieuw,Vastzetten,Belangrijk,Onbelangrijk');
-    k.click(); await stil(60);
-    controle('tik: in Nieuw, de datum eraf; alleen in Nieuw, niet in een ander blok of in Zonder periode', /Met datum/.test(blok('nieuw')) && k.getAttribute('aria-pressed') === 'true' && w.__doen.zoekItem('c0001').nieuw === true && w.__doen.zoekItem('c0001').datum === ''
+    controle('leesvenster vanuit de lijst: geen Nieuw-knop meer (8 dec); punaise, ! en ↓, ook op een breed scherm', !k && [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join() === 'Vastzetten,Belangrijk,Onbelangrijk', [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join());
+    w.__doen.sluitKeuze(); await stil(20);
+    await nieuw('c0001');
+    controle('in Nieuw gezet: de datum eraf; alleen in Nieuw, niet in een ander blok of in Zonder periode', /Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === true && w.__doen.zoekItem('c0001').datum === ''
       && [...d.querySelectorAll('#doenLijst .actierij[data-id="c0001"]')].length === 1, blok('nieuw'));
     (w.__doen.lijstenStand.filter = 'ooit', w.__doen.tekenLijsten()); await stil(20);
     controle('Zonder periode: niet daar', !d.querySelector('#doenLijst .actierij[data-id="c0001"]'));
     (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
-    k.click(); await stil(60);
-    controle('nog een tik: uit Nieuw (zonder datum)', !/Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === false, blok('nieuw'));
+    await nieuw('c0001');
+    controle('nog een keer: uit Nieuw (zonder datum)', !/Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === false, blok('nieuw'));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'c0001', veld: 'nieuw', oud: '', nieuw: '1' }, { actie: 'zet', soort: 'item', id: 'c0001', veld: 'datum', oud: '', nieuw: w.__doen.datumTekst(new Date()) }], w.__doen.zoekItem('c0001').b)); await stil(60);
     controle('nieuw=1 mét een datum (van elders): niet in Nieuw', !/Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === false, blok('nieuw'));
-    w.__doen.sluitKeuze(); await stil(20);
-    controle('notitie: geen Nieuw-knop', !(await lees('c0003')) && !!d.querySelector('#keuze .kruis'));
-    w.__doen.sluitKeuze(); await stil(20);
-    k = await lees('c0002'); k.click(); await stil(60); w.__doen.sluitKeuze(); await stil(20);
+    await nieuw('c0002');
     controle('herhalend in Nieuw: datum en herhalen eraf', /Wekelijks/.test(blok('nieuw')) && w.__doen.zoekItem('c0002').datum === '' && w.__doen.zoekItem('c0002').herhaal === '', blok('nieuw'));
   }
 

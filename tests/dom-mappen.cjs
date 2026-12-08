@@ -166,7 +166,7 @@ module.exports = async () => {
     /* Gedaan naar Geen (doen.json). */
     w.__doen.actieOpenen('i2222'); await stil(30);
     await w.__doen.mapVeldZetten(''); await stil(20);
-    controle('Geen: Lijst-veld weg', d.getElementById('lijstVeld').hidden && d.querySelector('#actieMap .nm').textContent === 'Zonder map' && d.querySelector('#actieMap .nm').classList.contains('vh') && !!d.querySelector('#actieMap .mapplek svg[stroke-dasharray]'));
+    controle('Geen: Lijst-veld weg; in het Map-veld een ? (8 dec, zoals bij Lijst)', d.getElementById('lijstVeld').hidden && d.querySelector('#actieMap .nm').textContent === '?Zonder map' && !d.querySelector('#actieMap .nm').classList.contains('vh') && d.querySelector('#actieMap .nm .vh').textContent === 'Zonder map' && !!d.querySelector('#actieMap .mapplek svg[stroke-dasharray]'));
     d.getElementById('actieOpslaan').click(); await rust(2500);
     controle('gedane actie naar Zonder map: in doen.json, nog gedaan (A); weg uit Huis', inBestand('', 'i2222') && JSON.parse(od.bestanden['doen.json'].tekst).items.i2222.klaar === '2026-11-28T10:00' && !inBestand(huis, 'i2222'));
     /* Vertrek wacht op ontvang: Huis staat eerder in de wachtrij, het schrijven naar Werk mislukt. */

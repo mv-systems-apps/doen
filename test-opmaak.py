@@ -257,7 +257,7 @@ async def main():
         await pg.evaluate("() => { ((l) => handelen(l.flatMap((a) => { const r = itemVan(a), m = modelVan(a.b || ''); return [Object.assign({ actie: 'archief', soort: 'archief', b: a.b, id: archiefId(r.id) }, archiefVelden(m, r)), { actie: 'weg', soort: 'item', b: a.b, id: a.id }]; })))(window.__doen.acties.filter((a) => a.id === 'vg001' && !a.open)); window.__doen.logOpenen(); }"); await pg.wait_for_timeout(300); await pg.evaluate("() => window.__alleDagenOpen()")  # Archief pas na archiveren (1 dec)
         await pg.evaluate("() => { const r = [...document.querySelectorAll('#gedaanScherm .logrij')].find((x) => /Veegactie/.test(x.textContent)); r.id = 'hveeg'; window.__hid = r.dataset.id; }")
         await veeg('#hveeg', -200)
-        lees_g = await pg.evaluate("() => !!document.querySelector('#keuze .lsterug') && window.__doen.model.archief.has(window.__hid)")
+        lees_g = await pg.evaluate("() => !!document.querySelector('#keuze .lsbewerk') && !!document.querySelector('#keuze .leesnaam') && window.__doen.model.archief.has(window.__hid)")
         await pg.evaluate("() => { window.__doen.sluitKeuze(); vegen.gedaan.l = 'weg'; }"); await stil(pg, 100)
         await veeg('#hveeg', -200)
         weg = await pg.evaluate("() => !window.__doen.model.archief.has(window.__hid) && [...document.querySelectorAll('.melding')].some((m) => /Veegactie/.test(m.textContent) && /Ongedaan maken/.test(m.textContent))")
@@ -421,7 +421,7 @@ async def main():
           window.__doen.actieLezen(window.__doen.acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 50));
           const kk = [...document.querySelectorAll('#keuze .kop .icoonknop, #keuze .kop .kruis')].map((b) => b.getBoundingClientRect());
           const b = kk.slice(1).map((r, i) => Math.round(r.left - kk[i].right)).map((x) => (x > 8 ? 'gat' : x)); window.__doen.sluitKeuze(); return a.join() + '|' + b.join(); }''')
-        check('knoppen in de kop 4 px uit elkaar, twee groepen (6 dec: bewerkscherm omzetten oog | punaise ! ↓ kruisje; leesvenster sinds 8 dec: oog | Nieuw punaise ! ↓ kruisje)', r.split('|')[0] == 'gat,4,4,4' and r.split('|')[1] == '4,4,4,4', r)
+        check('knoppen in de kop 4 px uit elkaar, twee groepen (6 dec: bewerkscherm omzetten oog | punaise ! ↓ kruisje; leesvenster sinds 8 dec: oog | punaise ! ↓ kruisje, zonder Nieuw)', r.split('|')[0] == 'gat,4,4,4' and r.split('|')[1] == '4,4,4', r)
         # Grote knoppen (1 dec): 48 px, zo hoog als de zoekvelden (Instellingen: Aanmelden e.d.).
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 50));
           const h = [...document.querySelectorAll('#scherm-instellingen .knop')].filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().height)); window.__doen.toonScherm('doen');
@@ -967,7 +967,7 @@ async def main():
             ov.append((bw, kop, lees, nw, lijst)); await octx.close()
         goed = all(sorted(k + l) == ['Belangrijk', 'Onbelangrijk', 'Vastzetten'] and not set(k) & set(l) and n for (_, k, l, n, _l) in ov)
         check('kop van het bewerkscherm: punaise, ! en ↓ passen alle drie, zonder oog (8 dec); 280–1280 px', all(sorted(k) == ['Belangrijk', 'Onbelangrijk', 'Vastzetten'] for (_, k, l, n, _l) in ov), str([(x[0], x[1]) for x in ov]))
-        check('leesvenster vanuit de lijst: Nieuw, punaise, ! en ↓, alles in beeld; 280–1280 px', all(x[4] == 'Nieuw,Vastzetten,Belangrijk,Onbelangrijk' for x in ov), str([(x[0], x[4]) for x in ov]))
+        check('leesvenster vanuit de lijst: punaise, ! en ↓ (geen Nieuw, 8 dec), alles in beeld; 280–1280 px', all(x[4] == 'Vastzetten,Belangrijk,Onbelangrijk' for x in ov), str([(x[0], x[4]) for x in ov]))
         # Met het toetsenbord (review 4 dec): notitie- en merkknoppen samen in de kop; wat daar niet past staat in het leesvenster.
         tb = []
         for bw in (280, 320, 360, 420):

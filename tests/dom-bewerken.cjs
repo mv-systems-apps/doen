@@ -37,22 +37,22 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); open.length = 0; await stil(20);
     rij('Fiets kopen').querySelector('.tekstknop').click(); await stil(30);
     const knop = d.getElementById('actieLinkOpen');
-    controle('tik op de naam: het bewerkscherm; het linkicoon is een knop "Link openen"', !d.getElementById('actieScherm').hidden && !!knop && knop.tagName === 'BUTTON' && knop.getAttribute('aria-label') === 'Link openen' && !knop.disabled);
-    knop.click(); await stil(20);
-    controle('bewerkscherm: het linkicoon opent de link', open.length === 1 && open[0].startsWith('https://www.voorbeeld.nl/fiets|'), open.join(' '));
+    controle('tik op de naam: het bewerkscherm; het linkicoon is een knop "Link kopiëren" (8 dec; was openen)', !d.getElementById('actieScherm').hidden && !!knop && knop.tagName === 'BUTTON' && knop.getAttribute('aria-label') === 'Link kopiëren' && !knop.disabled);
+    const klem = []; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { klem.push(t); return Promise.resolve(); } } });
+    knop.click(); await stil(30);
+    controle('bewerkscherm: het linkicoon kopieert de link (opent niets); melding "Link gekopieerd." in de blauwe tint', open.length === 0 && klem.join() === 'https://www.voorbeeld.nl/fiets' && d.getElementById('m-klembord').textContent.includes('Link gekopieerd.') && d.getElementById('m-klembord').classList.contains('info'), klem.join() + open.join(' '));
     const v = d.getElementById('actieLink'); v.value = ''; v.dispatchEvent(new w.Event('input')); await stil(10);
     controle('leeg veld: het icoon doet niets (uit)', knop.disabled);
     v.value = 'lamp e27'; v.dispatchEvent(new w.Event('input')); await stil(10); knop.click(); await stil(10);
-    controle('zoekwoorden: het icoon zoekt (zoals opslaan het zou maken)', !knop.disabled && /^https:\/\/www\.google\.com\/search\?q=lamp\+e27\|/.test(open[1] || ''), open.join(' '));
-    v.value = 'http://voorbeeld.nl/fiets'; v.dispatchEvent(new w.Event('input')); await stil(10);
-    controle('geen https: uit', knop.disabled);
+    controle('zoekwoorden: het icoon kopieert wat er staat', !knop.disabled && klem[klem.length - 1] === 'lamp e27' && open.length === 0, klem.join('|'));
     d.getElementById('actieDicht').click(); await stil(30);
     if (d.getElementById('keuze')) { [...d.querySelectorAll('#keuze .knop')][0].click(); await stil(30); }
     /* Het bewerkscherm van een map (1 dec): het linkveld zoals bij een actie. */
     const mid = (() => { w.__doen.handelen([{ actie: 'nieuw', soort: 'map', b: '', id: 'cl001', velden: { naam: 'Club', link: 'https://www.voorbeeld.nl/club' } }]); return 'cl001'; })(); await stil(30);
     w.__doen.mapBewerken(mid); await stil(30);
     const mk = d.getElementById('mapLinkOpen');
-    controle('map bewerken: geen label Link erboven; het linkicoon is een knop die de link opent', !!mk && mk.tagName === 'BUTTON' && !mk.disabled && d.querySelector('label[for="mapLink"]').classList.contains('vh') && (mk.click(), open[open.length - 1].startsWith('https://www.voorbeeld.nl/club|')), open.join(' '));
+    mk.click(); await stil(20);
+    controle('map bewerken: geen label Link erboven; het linkicoon is een knop die de link kopieert', !!mk && mk.tagName === 'BUTTON' && !mk.disabled && d.querySelector('label[for="mapLink"]').classList.contains('vh') && klem[klem.length - 1] === 'https://www.voorbeeld.nl/club', klem.join('|'));
     const ml = d.getElementById('mapLink'); ml.value = ''; ml.dispatchEvent(new w.Event('input')); await stil(10);
     controle('map bewerken, leeg linkveld: het icoon uit', mk.disabled);
     w.close();
@@ -192,7 +192,7 @@ module.exports = async () => {
     w.__doen.kiesMap(''); await stil(30);
     const losId = w.__doen.acties.find((a) => a.naam === 'Los').id;
     w.__doen.actieOpenen(losId); await stil(30);
-    controle('Zonder map: Map-veld alleen het mapje met stippellijn, geen Lijst-veld (stap 10; 7 dec)', d.querySelector('#actieMap .nm').textContent === 'Zonder map' && d.querySelector('#actieMap .nm').classList.contains('vh') && d.getElementById('lijstVeld').hidden);
+    controle('Zonder map: Map-veld het mapje met stippellijn en een ? (8 dec, zoals bij Lijst; "Zonder map" voor de schermlezer), geen Lijst-veld', d.querySelector('#actieMap .nm > span[aria-hidden]').textContent === '?' && d.querySelector('#actieMap .nm .vh').textContent === 'Zonder map' && !d.querySelector('#actieMap .nm').classList.contains('vh') && d.getElementById('lijstVeld').hidden);
     d.getElementById('actieDicht').click(); await stil(30);
     w.__doen.kiesMap(huisId); await stil(30);
     w.__doen.actieOpenen('i1111'); await stil(30);
@@ -430,7 +430,7 @@ module.exports = async () => {
     /* Met de (verborgen) notitieknoppen: die horen links, ná lezen (bij het notitieveld staan ze daar). */
     const bew = [...d.querySelectorAll('#actieScherm .wdkop > :not(h2)')].filter((x) => !x.hidden).map(soort).join();
     const staart = (t) => t.split(',').slice(-2).join();
-    controle('leesvenster: links alleen het oog; rechts Nieuw (8 dec), punaise, belangrijk, onbelangrijk, kruisje', lees === 'oogicoon,nieuw,vast,hoog,laag,x' && !inLinks, lees + ' nieuw links: ' + inLinks);
+    controle('leesvenster: links alleen het oog; rechts punaise, belangrijk, onbelangrijk, kruisje; geen Nieuw meer (8 dec)', lees === 'oogicoon,vast,hoog,laag,x' && !inLinks, lees + ' nieuw links: ' + inLinks);
     controle('bewerkscherm: omzetten links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster); geen oog meer (8 dec)', /^omzet,not,vast/.test(bew) && bew.split(',').pop() === 'x' && !/(^|,)oog/.test(bew), bew);
     w.close();
   }
@@ -513,7 +513,7 @@ module.exports = async () => {
     controle('open actie: inbox-knop direct rechts van de prullenbak, niet ingedrukt', !kn().hidden && d.getElementById('actieWeg').nextElementSibling === kn() && kn().getAttribute('aria-pressed') === 'false' && kn().getAttribute('aria-label') === 'Nieuw');
     let gekopieerd = null; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { gekopieerd = t; return Promise.resolve(); } } });
     d.querySelector('#notitieVeld button.notkopie').click(); await stil(40);
-    controle('notitie-icoon: de notitie op het klembord, melding "Notitie gekopieerd."', gekopieerd === 'nummer 123' && /Notitie gekopieerd\./.test((d.getElementById('m-klembord') || {}).textContent || '') && !d.querySelector('#m-klembord button'));
+    controle('notitie-icoon: de notitie op het klembord, melding "Notitie gekopieerd." in de blauwe tint (info)', gekopieerd === 'nummer 123' && d.getElementById('m-klembord').classList.contains('info') && /Notitie gekopieerd\./.test((d.getElementById('m-klembord') || {}).textContent || '') && !d.querySelector('#m-klembord button'));
     kn().click(); await stil(80);
     controle('inbox-knop: in Nieuw, datum eraf, het scherm dicht, je springt naar de regel in het blok Nieuw (licht op)', rec('bn001').nieuw === '1' && !rec('bn001').datum && d.getElementById('actieScherm').hidden !== false && !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="bn001"]') && d.querySelector('#doenLijst .actierij[data-id="bn001"]').classList.contains('oplicht'), JSON.stringify(rec('bn001')));
     w.__doen.actieOpenen('bn001'); await stil(60);

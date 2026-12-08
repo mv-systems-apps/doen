@@ -95,7 +95,7 @@ module.exports = async () => {
     controle('historie: scherm met de regels, zoekbalk onderaan, Doen-balk weg', !hs.hidden && hs.querySelectorAll('.logrij').length === 2 && !dH2.getElementById('balk-log').hidden && dH2.getElementById('balk-doen').hidden);
     [...hs.querySelectorAll('.logrij')].find((r) => /Bellen/.test(r.textContent)).click(); await stil(20);
     { const k = dH2.getElementById('keuze');
-      controle('tik op een gearchiveerde regel: eerst het leesvenster (8 dec), met Opnieuw en het potlood', !!k && !!k.querySelector('.leesnaam') && k.querySelector('.leesnaam').textContent === 'Bellen' && !k.querySelector('#lzNaam') && !!k.querySelector('.lsbewerk') && k.querySelector('.lsterug').getAttribute('aria-label') === 'Opnieuw');
+      controle('tik op een gearchiveerde regel: eerst het leesvenster (8 dec), met het potlood; geen inbox-knop (Opnieuw staat in het bewerkvenster)', !!k && !!k.querySelector('.leesnaam') && k.querySelector('.leesnaam').textContent === 'Bellen' && !k.querySelector('#lzNaam') && !!k.querySelector('.lsbewerk') && !k.querySelector('.lsterug'));
       k.querySelector('.lsbewerk').click(); await stil(20); }
     const vH = dH2.getElementById('keuze');
     controle('historie: tik op een regel: velden Actie, Datum, Tijd (geen winkel); onderin prullenbak, Opnieuw (icoon), Opslaan (28 nov)', !!vH && vH.querySelector('#lzNaam').value === 'Bellen' && vH.querySelector('#lzDatum').value === wH2.__doen.datumTekst(new Date()) && /^\d\d:\d\d$/.test(vH.querySelector('#lzTijd').value) && !vH.querySelector('#lzWinkel')
@@ -497,22 +497,19 @@ module.exports = async () => {
     const INB = 'M3 13l3-8h12l3 8v6H3z', LPLUS = 'M18 14v6';
     w.eval('veegActies(document.querySelector(\'#gedaanScherm .logrij[data-id="' + rij('Paspoort verlengen').dataset.id + '"]\')).l.doe()'); await stil(50);
     { const k = d.getElementById('keuze'), t = k && k.querySelector('.lsterug'), plek = k && k.querySelector('.leesplekregel');
-      controle('naar links vegen: het leesvenster (geen bewerkvelden), naam voluit; Opnieuw met de inbox; zonder lijst alleen het gestippelde icoon (7 dec)', !!k && !k.querySelector('#lzNaam') && k.querySelector('.leesnaam').textContent === 'Paspoort verlengen' && t.getAttribute('aria-label') === 'Opnieuw' && t.innerHTML.includes(INB) && !!plek && !plek.textContent.includes('Lijst?') && plek.querySelector('.vh').textContent === 'Zonder lijst, ' && /gedaan .* · \d\d:\d\d$/.test([...k.querySelectorAll('.nregel.grijs')].map((x) => x.textContent).join('|')), k && k.innerHTML.slice(0, 200));
+      controle('naar links vegen: het leesvenster (geen bewerkvelden), naam voluit; geen inbox-knop (8 dec); zonder lijst alleen het gestippelde icoon (7 dec)', !!k && !k.querySelector('#lzNaam') && k.querySelector('.leesnaam').textContent === 'Paspoort verlengen' && !t && !!plek && !plek.textContent.includes('Lijst?') && plek.querySelector('.vh').textContent === 'Zonder lijst, ' && /gedaan .* · \d\d:\d\d$/.test([...k.querySelectorAll('.nregel.grijs')].map((x) => x.textContent).join('|')), k && k.innerHTML.slice(0, 200));
       k.querySelector('.lsbewerk').click(); await stil(50);
       controle('leesvenster: het potloodje opent het bewerkvenster', !!d.getElementById('lzNaam') && d.getElementById('lzNaam').value === 'Paspoort verlengen');
+      { const nk = [...d.querySelectorAll('#keuze .kop .notknop')].map((b) => b.getAttribute('aria-label')).join(), nv = d.getElementById('lzNotitie'), was = nv.value;
+        const rij = d.querySelector('#keuze .kop .notknoppen'), dicht = rij.classList.contains('verstopt');
+        nv.focus(); await stil(20); const open = !rij.classList.contains('verstopt') && rij.previousElementSibling.tagName === 'H3';
+        d.querySelector('#keuze .kop .notknop[aria-label="Datum bovenaan"]').click(); await stil(20);
+        controle('bewerkvenster van Gedaan: de drie notitieknoppen links in de kop, alleen met de focus in de notitie (8 dec); Datum bovenaan zet de datum erin', nk === 'Datum bovenaan,Regel bovenaan,Regel onderaan' && dicht && open && /^\d\d-\d\d /.test(nv.value), [nk, dicht, open, JSON.stringify(nv.value)].join(' | '));
+        nv.value = was; }
       w.__doen.sluitKeuze(); await stil(20); }
     w.eval('veegActies(document.querySelector(\'#gedaanScherm .logrij[data-id="' + rij('Band oppompen').dataset.id + '"]\')).l.doe()'); await stil(50);
     { const t = d.querySelector('#keuze .lsterug');
       controle('leesvenster van een gedaan item: hetzelfde venster, Terugzetten met lijst-plus', !!t && t.getAttribute('aria-label') === 'Terugzetten' && t.innerHTML.includes(LPLUS) && !!d.querySelector('#keuze .leesplek svg'));
-      w.__doen.sluitKeuze(); await stil(20); }
-    /* Opnieuw in het leesvenster van een gearchiveerde regel (8 dec): aan/uit, het venster blijft, geen sprong. */
-    { rij('Paspoort verlengen').click(); await stil(50);
-      const kn = d.querySelector('#keuze .lsterug'), open = () => w.__doen.acties.filter((a) => a.naam === 'Paspoort verlengen' && a.open);
-      const voor = open().length, uit0 = kn.getAttribute('aria-pressed');
-      kn.click(); await stil(40);
-      controle('Opnieuw aan: nieuwe actie in Nieuw; het leesvenster blijft open, Gedaan blijft voor, geen melding; de knop staat aan', uit0 === 'false' && open().length === voor + 1 && !!w.__doen.itemVan(open()[0]).nieuw && !!d.querySelector('#keuze .leesnaam') && !d.getElementById('scherm-gedaan').hidden && ![...d.querySelectorAll('.melding')].some((m) => /staat weer in Nieuw/.test(m.textContent)) && kn.getAttribute('aria-pressed') === 'true', [uit0, open().length, kn.getAttribute('aria-pressed')]);
-      kn.click(); await stil(40);
-      controle('Opnieuw uit: de nieuwe actie weer weg; de knop staat uit', open().length === voor && kn.getAttribute('aria-pressed') === 'false' && !!d.querySelector('#keuze .leesnaam'));
       w.__doen.sluitKeuze(); await stil(20); }
     /* Terugzetten in het leesvenster van een gedaan item (8 dec): ook aan/uit, het venster blijft, geen sprong. */
     { w.eval('veegActies(document.querySelector(\'#gedaanScherm .logrij[data-id="' + rij('Band oppompen').dataset.id + '"]\')).l.doe()'); await stil(50);
