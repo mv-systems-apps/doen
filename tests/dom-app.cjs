@@ -196,7 +196,7 @@ module.exports = async () => {
     controle('Instellingen: "Openen met" staat op Laatste', d.querySelector('#openMet span').textContent === 'Laatste');
     d.getElementById('openMet').click(); await stil(30);
     const opties = [...d.querySelectorAll('#keuze .optie .nm')].map((x) => x.textContent).join();
-    controle('keuzes: Laatst gekozen, Map? (grijs), dan de mappen', opties === 'Laatste,Map?,Huis,Werk' && d.querySelectorAll('#keuze .optie .nm')[1].classList.contains('grijs'), opties);
+    controle('keuzes: Laatste, dan de mappen; Map? alleen zolang er geen mappen zijn (8 dec)', opties === 'Laatste,Huis,Werk', opties);
     [...d.querySelectorAll('#keuze .optie')].find((b) => /Werk/.test(b.textContent)).click(); await stil(50);
     controle('gekozen: Werk in de regel', d.querySelector('#openMet span').textContent === 'Werk');
     w.close(); vensters.length = 0;
@@ -206,7 +206,7 @@ module.exports = async () => {
     await zetKeuze(w, 'openMet', '-'); await stil(50);
     w.close(); vensters.length = 0;
     w = await start(od, null, idb); await rust(2000); d = w.document;
-    controle('Openen met Map?: opent zonder map', w.__doen.gekozen === '' && d.getElementById('kopNaam').textContent === 'Zonder map');
+    controle('Openen met Map? terwijl er mappen zijn (8 dec): vervalt, weer de laatst gekozen (Huis) en de instelling op Laatste', w.__doen.gekozen === huis && (await w.__doen.kvGet('openMet')) === '', [w.__doen.gekozen, await w.__doen.kvGet('openMet')]);
     w.__doen.kiesMap(huis); await stil(50); d.getElementById('tab-mappen').click(); await stil(30);
     d.getElementById('kopMap').click(); await stil(50);
     controle('tik op "Doen" (Mappen): naar Lijsten in de laatste map (niet de startmap; 30 nov avond)', !d.getElementById('scherm-doen').hidden && w.__doen.gekozen === huis);
@@ -490,6 +490,32 @@ module.exports = async () => {
     controle('rechtermuisknop: tegengehouden op de pagina, een kaart in Instellingen en de tabbalk; niet in het invoerveld en op een link',
       rk(d.body) && rk(d.querySelector('#scherm-instellingen .rij')) && rk(d.getElementById('tab-doen')) && !rk(d.getElementById('doenTekst')) && !rk(a),
       [rk(d.body), rk(d.querySelector('#scherm-instellingen .rij')), rk(d.getElementById('tab-doen')), rk(d.getElementById('doenTekst')), rk(a)].join());
+    w.close();
+  }
+  /* 5zDG. Zonder map (8 dec): Map? staat in Mappen onderaan onder de kop "Zonder map", en alleen als er iets zonder map is
+     (open, gedaan of gearchiveerd), er nog geen mappen zijn, of hij gekozen is (dan bovenaan onder Huidig). */
+  if (deel('5zDG Zonder map: kop onderaan, alleen als er iets in staat (8 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    const blokken = () => [...d.querySelectorAll('#mapLijst .blok')].map((b) => (b.querySelector('h2') || b.querySelector('.kopnaam') || {}).textContent + (b.querySelector('.maprij.zonder') ? ':Map?' : '')).join();
+    d.getElementById('tab-mappen').click(); await stil(40);
+    const optiesMet = async () => { d.getElementById('tab-instellingen').click(); await stil(40); d.getElementById('openMet').click(); await stil(30); const o = [...d.querySelectorAll('#keuze .optie .nm')].map((x) => x.textContent).join(); w.__doen.sluitKeuze(); await stil(20); d.getElementById('tab-mappen').click(); await stil(40); return o; };
+    controle('nog geen mappen: Map? is er (gekozen, onder Huidig) en Openen met biedt Map?', /Huidig:Map\?/.test(blokken()) && (await optiesMet()) === 'Laatste,Map?', blokken());
+    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    d.getElementById('tab-doen').click(); await stil(40);
+    const huis = await maak('Huis'); d.getElementById('tab-mappen').click(); await stil(40);
+    controle('een map gekozen en niets zonder map: geen Map? en geen kop', !d.querySelector('#mapLijst .maprij.zonder') && !/Zonder map/.test(blokken()) && w.__doen.zonderMapZichtbaar() === false, blokken());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'zm111', velden: { naam: 'Los ding' } }], '')); w.__doen.tekenMappen(); await stil(60);
+    const b1 = blokken();
+    controle('een open item zonder map: onderaan de kop Zonder map met Map?', b1.split(',').pop() === 'Zonder map:Map?' && !/Huidig:Map/.test(b1), b1);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'zm111', veld: 'klaar', oud: '', nieuw: '2026-12-01T10:00' }], '')); w.__doen.tekenMappen(); await stil(60);
+    controle('alleen nog iets in Gedaan: Map? blijft (anders is het archief onbereikbaar)', blokken().split(',').pop() === 'Zonder map:Map?', blokken());
+    d.querySelector('#mapLijst .maprij.zonder .nm').click(); await stil(60); d.getElementById('tab-mappen').click(); await stil(40);
+    controle('Map? gekozen: bovenaan onder Huidig, geen kop Zonder map', /^Huidig:Map\?/.test(blokken()) && !/Zonder map/.test(blokken()), blokken());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'weg', soort: 'item', id: 'zm111' }], '')); w.__doen.tekenMappen(); await stil(60); w.__doen.tekenMappen(); await stil(20);
+    controle('gekozen en leeg: blijft staan zolang je erin staat', /^Huidig:Map\?/.test(blokken()), blokken());
+    w.__doen.kiesMap(huis); await stil(60); d.getElementById('tab-mappen').click(); await stil(40);
+    controle('een andere map gekozen en niets meer zonder map: Map? weg', !d.querySelector('#mapLijst .maprij.zonder'), blokken());
     w.close();
   }
 };

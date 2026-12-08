@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (8-12-2026): in gebruik, versie 1352952-156, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (8-12-2026): in gebruik, versie 1352952-157, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -32,7 +32,7 @@ Voorbeelden en testdata gebruiken verzonnen namen (de repo is openbaar).
 | **Map** | Een werkgebied ("Huis", "Werk"). Eigen bestand, eigen kleur. Favoriet (ster, eigen volgorde) of Overig (↓). |
 | **Lijst** | Een blok binnen één map. Favoriet (ster, volgnummer) of Overig (↓); de andere op naam. |
 | **Lijst?** | Items in een map zonder (bestaande) lijst. Grijs en schuin. |
-| **Map?** | Items zonder map, in `doen.json`. Een gewone keuze in Mappen (zonder lijsten). Grijs en schuin. |
+| **Map?** | Items zonder map, in `doen.json`. In Mappen onderaan onder de kop "Zonder map", alleen als er iets in staat (8 dec); zonder lijsten. Grijs en schuin. |
 | **Nieuw** | Een actie die via de invoerbalk is toegevoegd en nog niet bekeken (`nieuw=1`, nooit een datum). |
 | **Vastgezet** | Een item met de punaise: in elk filter bovenaan. |
 | **Belangrijk / Onbelangrijk** | Prioriteit van een item (`prio` hoog: rood uitroepteken, bovenaan in zijn blok; laag: blauwe pijl omlaag, onderaan). |
@@ -126,7 +126,7 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 - Mislukt één bestand, dan gaan de andere door.
 
 ### 4.4 Wisselen van map
-- Kiezen in Mappen; de gekozen map geldt per apparaat (Instellingen › Openen met: Laatste, Map? of een vaste map).
+- Kiezen in Mappen; de gekozen map geldt per apparaat (Instellingen › Openen met: Laatste of een vaste map; Map? alleen zolang er nog geen mappen zijn, daarna vervalt die keuze naar Laatste; 8 dec).
 - Met een kopie meteen tonen, daarna de eTag controleren. Zonder kopie: ophalen; offline niet, met melding.
 - Kopieën van eerder geopende mappen blijven op het apparaat, zodat offline wisselen meestal werkt.
 
@@ -161,7 +161,7 @@ het doosje van Gedaan.
 
 ### 5.1 Mappen
 - Huidig (de gekozen map, streep in de mapkleur, doosje naar Gedaan rechts in de kop), Favorieten (eigen volgorde met
-  grepen), Mappen, Overig (dicht); Map? als gewone keuze. Ster of ↓ achter de naam alleen bij Huidig.
+  grepen), Mappen, Overig (dicht); Map? onderaan onder de vaste kop "Zonder map" (8 dec): alleen als er een open of gedaan item of een archiefregel zonder map is, of er nog geen mappen zijn; gekozen staat hij bovenaan onder Huidig, ook leeg. Ster of ↓ achter de naam alleen bij Huidig.
 - De hele regel kiest de map (naar Lijsten, filter Alles); het pijltje rechts opent het **mapscherm**.
 - **Leesvenster van een map of lijst** (6 dec): volgens Instellingen › Vegen › Mappen en lijsten (standaard naar links
   vegen; Mappen en een lijst in het mapscherm) of een tik op het linkteken. Links het icoon in de mapkleur, rechts ster, potloodje (bewerken) en kruisje; naam
@@ -437,7 +437,7 @@ het doosje van Gedaan.
 
 ## 10. Ontwerpvragen (29 nov) en hoe ze nu staan
 
-1. Items zonder map — Map? is een gewone keuze in Mappen (sinds 017, niet meer bovenaan elke map).
+1. Items zonder map — Map? staat in Mappen onder "Zonder map", alleen als er iets in staat (8 dec; eerder een gewone keuze).
 2. Filters — alleen binnen de gekozen map, geen tellers in Mappen.
 3. Zoeken — in de map; `/` in alle mappen; `@` en `#`.
 4. Verplaatsen zonder kopie — offline niet, met melding.

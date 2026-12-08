@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-YbOjbVHn/wIvPy/WoQDWEbsDdEG4+J+icpUoWaTSrfs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-z8zmaRNpR11sPxvWGVqIFZuzElq0hDdG4Z742bHGnpY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -900,7 +900,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-156</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-157</div>
   </section>
 </main>
 
@@ -7065,10 +7065,13 @@ function tekenMappen() {
     return r;
   };
   const huidig = huidigeMap();
-  const zk = document.createElement('section'); zk.className = 'blok';
-  if (!gekozen) { const kop = vasteKop({ titel: 'Huidig', niveau: 'h2', naamKlasse: '' }); huidigArchiefKnop(kop); zk.appendChild(kop); }
-  const zkk = document.createElement('div'); zkk.className = 'kaart'; zkk.appendChild(zonderRij()); zk.appendChild(zkk);
-  doel.appendChild(zk);
+  /* Map? (8 dec, Mark): gekozen bovenaan onder Huidig, zoals elke map; anders onderaan onder de kop "Zonder map", en
+     alleen als er iets zonder map is (zonderMapZichtbaar). */
+  const zonderBlok = (titel) => { const zk = document.createElement('section'); zk.className = 'blok';
+    const kop = vasteKop({ titel, niveau: 'h2', naamKlasse: '' }); if (!gekozen) huidigArchiefKnop(kop); zk.appendChild(kop);
+    const zkk = document.createElement('div'); zkk.className = 'kaart'; zkk.appendChild(zonderRij()); zk.appendChild(zkk);
+    doel.appendChild(zk); };
+  if (!gekozen) zonderBlok('Huidig');
   if (huidig) mapBlok(doel, 'Huidig', 1, [huidig], { huidig: true });
   const rest = alle.filter((c) => !huidig || c.id !== huidig.id);
   const fav = mapStand.volgorde ? favorieten() : favorieten().filter((c) => !huidig || c.id !== huidig.id);
@@ -7085,6 +7088,12 @@ function tekenMappen() {
   if (over.length) mapBlok(doel, 'Mappen', over.length, over, { sleutel: 'rest' });
   if (overig.length) mapBlok(doel, 'Overig', overig.length, overig, { sleutel: 'overig', geenMerk: 'laag' });
   if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Geen mappen'; doel.appendChild(p); }
+  if (gekozen && zonderMapZichtbaar()) zonderBlok('Zonder map');
+}
+/* Map? is er alleen als er iets zonder map is: een open of gedaan item of een archiefregel in doen.json; ook zolang er
+   nog geen enkele map is (anders kun je nergens iets kwijt). Gekozen staat hij er altijd (onder Huidig). */
+function zonderMapZichtbaar() {
+  return !!centraalModel && (!centraalModel.mappen.size || centraalModel.items.size > 0 || (!!centraalModel.archief && centraalModel.archief.size > 0));
 }
 $('mapLijst').addEventListener('click', (e) => {
   const r = e.target.closest('.maprij');
@@ -9817,7 +9826,8 @@ $('nieuwItem').addEventListener('click', () => keuzeLijst({ titel: 'Nieuw item',
   secties: [{ opties: [{ id: '', naam: 'Direct', actief: !nieuwBewerken }, { id: 'bewerken', naam: 'Bewerken', actief: nieuwBewerken }] }],
   kies: (id) => { nieuwBewerken = id === 'bewerken'; keuzeBewaren('nieuwItem'); tekenInstellingen(); } }));
 function openMetToepassen() {
-  if (openMet === '-') { gekozen = ''; return; }
+  /* Map? als vaste start alleen zolang er nog geen mappen zijn (8 dec); daarna weer de laatst gekozen. */
+  if (openMet === '-') { if (centraalModel && centraalModel.mappen.size && centraalKopie) { openMet = ''; keuzeBewaren('openMet'); return; } gekozen = ''; return; }
   if (!openMet) return;
   if (centraalModel && centraalModel.mappen.has(openMet)) gekozen = openMet;
   else if (centraalModel && centraalKopie) { openMet = ''; keuzeBewaren('openMet'); } // de vaste map is verwijderd: weer de laatst gekozen
@@ -9831,7 +9841,7 @@ $('openMet').addEventListener('click', () => {
   const opt = (c) => ({ id: c.id, naam: c.naam, actief: openMet === c.id, icoon: MAP_IC(kleurVan(c)) });
   const vast = openMet && openMet !== '-' && centraalModel && centraalModel.mappen.has(openMet);
   keuzeLijst({ titel: 'Openen met', kies: (id) => { openMet = id === '*' ? '' : id; keuzeBewaren('openMet'); tekenInstellingen(); },
-    secties: [{ opties: [{ id: '*', naam: 'Laatste', actief: !vast && openMet !== '-' }, { id: '-', naam: 'Map?', grijs: true, actief: openMet === '-', icoon: MAP_GEEN() }] },
+    secties: [{ opties: [{ id: '*', naam: 'Laatste', actief: !vast && openMet !== '-' }].concat(centraalModel && centraalModel.mappen.size ? [] : [{ id: '-', naam: 'Map?', grijs: true, actief: openMet === '-', icoon: MAP_GEEN() }]) },
       { titel: 'Mappen', vast: true, opties: favorieten().concat(mapLijst().filter((c) => !favNr(c))).map(opt) }] });
 });
 const VOLGENDE_WEEK = ['n.v.t.', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
@@ -10774,7 +10784,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
   get huidigModel() { return huidigModel; }, get zoekItem() { return zoekItem; }, get itemVan() { return itemVan; },
   get kopieVan() { return kopieVan; }, get mapOpenen() { return mapOpenen; },
   get mapSluiten() { return mapSluiten; }, get mapBewerken() { return mapBewerken; },
-  get mapVerwijderen() { return mapVerwijderen; }, get mapVeldZetten() { return mapVeldZetten; }, get mapVerhuizen() { return mapVerhuizen; },
+  get mapVerwijderen() { return mapVerwijderen; }, get mapVeldZetten() { return mapVeldZetten; }, get mapVerhuizen() { return mapVerhuizen; }, get zonderMapZichtbaar() { return zonderMapZichtbaar; }, get tekenMappen() { return tekenMappen; },
   get lijstOpenen() { return lijstOpenen; }, get lijstSluiten() { return lijstSluiten; },
   get sluitKeuze() { return sluitKeuze; }, get toonScherm() { return toonScherm; },
   get tekenLijsten() { return tekenLijsten; }, get afgeleid() { return afgeleid; }, get logOpenen() { return logOpenen; },
