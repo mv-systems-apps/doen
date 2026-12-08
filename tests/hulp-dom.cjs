@@ -250,7 +250,7 @@ async function start(od, vooraf, gedeeld, adres) {
       if (gedeeld) w.BroadcastChannel = kanaalVoor(gedeeld);
       w.fetch = (...a) => od.fetch(...a);
       w.TextDecoder = TextDecoder; w.TextEncoder = TextEncoder;
-      w.matchMedia = () => ({ matches: true, addEventListener() {} });
+      w.matchMedia = (q) => ({ matches: !/display-mode/.test(q || ''), addEventListener() {} }); // niet als geïnstalleerde app (smal venster, 8 dec)
       w.scrollTo = () => {};
       w.console.error = () => {};
       /* od.klokVoor (ms): de klok van dit apparaat loopt zoveel voor (review punt 10). */

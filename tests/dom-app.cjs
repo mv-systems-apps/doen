@@ -229,7 +229,7 @@ module.exports = async () => {
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     const sw = (id) => d.getElementById(id), aan = (id) => sw(id).getAttribute('aria-checked') === 'true', kop = d.getElementById('kopMap');
     const rijen = () => [...sw('swTabbalk').closest('.kaart').querySelectorAll('.rij .label')].map((x) => x.textContent).join('|');
-    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Per lijst / Eén lijst in de titelbalk|Licht / donker in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
+    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Per lijst / Eén lijst in de titelbalk|Licht / donker in de titelbalk|Smal venster in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
     controle('standaard: tabbalk aan, de rest uit', aan('swTabbalk') && !aan('swTitelGedaan') && !aan('swCompact') && !aan('swNaast') && !aan('swZoom') && !d.body.classList.contains('geentabbalk') && !d.body.classList.contains('titelgedaan') && !d.body.classList.contains('naast'));
     d.getElementById('tab-instellingen').click(); await stil(30);
     sw('swTabbalk').click(); await stil(30);
@@ -516,6 +516,46 @@ module.exports = async () => {
     controle('gekozen en leeg: blijft staan zolang je erin staat', /^Huidig:Map\?/.test(blokken()), blokken());
     w.__doen.kiesMap(huis); await stil(60); d.getElementById('tab-mappen').click(); await stil(40);
     controle('een andere map gekozen en niets meer zonder map: Map? weg', !d.querySelector('#mapLijst .maprij.zonder'), blokken());
+    w.close();
+  }
+  /* 5zDJ. Smal venster (8 dec): alleen als geïnstalleerde app; menu van de titelbalk (met de sneltoets achter de naam), knop
+     in de titelbalk (Weergave) en Alt+S; 80% van de schermhoogte en 360 px breed, nog een keer zet de vorige grootte terug.
+     Alt+/ zet de focus in het zoekveld van het tabblad, de tekst geselecteerd. */
+  if (deel('5zDJ smal venster en sneltoetsen Alt+S en Alt+/ (8 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(1200); const d = w.document;
+    const maten = []; w.resizeTo = (b, h) => { maten.push(b + 'x' + h); };
+    Object.defineProperty(w, 'outerWidth', { configurable: true, value: 1016 }); Object.defineProperty(w, 'innerWidth', { configurable: true, value: 1000 }); Object.defineProperty(w, 'outerHeight', { configurable: true, value: 700 });
+    Object.defineProperty(w.screen, 'availHeight', { configurable: true, value: 1000 });
+    const menuNamen = async () => { d.querySelector('header').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 20 })); await stil(30); const n = [...d.querySelectorAll('#sorteerMenu .nm')].map((x) => x.textContent).join(); return n; };
+    const alt = async (key, code) => { const e = new w.KeyboardEvent('keydown', { key, code, altKey: true, bubbles: true, cancelable: true }); d.dispatchEvent(e); await stil(30); return e.defaultPrevented; };
+    const mm = w.matchMedia; let app = false, muis = true; w.matchMedia = (q) => (/display-mode|pointer: fine/.test(q) ? { matches: /pointer/.test(q) ? muis : app && /standalone/.test(q), addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm.call(w, q));
+    const n0 = await menuNamen(); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); w.eval('titelMenuDicht()');
+    await zetKeuze(w, 'titelSmal', '1'); await stil(30);
+    const a0 = await alt('s', 'KeyS');
+    controle('in de browser: geen menukeuze, geen knop, geen instelling, Alt+S doet niets', !/Smal venster/.test(n0) && d.getElementById('kopSmal').hidden && d.getElementById('swTitelSmal').closest('.rij').hidden && !a0 && maten.length === 0, n0);
+    { app = true; muis = false; w.eval('weergaveToepassen()'); await stil(30); const nt = await menuNamen(); w.eval('titelMenuDicht()'); const at = await alt('s', 'KeyS');
+      controle('als app op een telefoon (geen muis): ook niets', !/Smal venster/.test(nt) && d.getElementById('kopSmal').hidden && d.getElementById('swTitelSmal').closest('.rij').hidden && !at && maten.length === 0, nt); muis = true; }
+    app = true;
+    w.eval('weergaveToepassen()'); await stil(30);
+    const n1 = await menuNamen();
+    controle('als app: in het menu "Smal venster (Alt+S)"; de knop in de titelbalk (ingesteld), niet ingedrukt', /Smal venster \(Alt\+S\)$/.test(n1) && !d.getElementById('kopSmal').hidden && !d.getElementById('swTitelSmal').closest('.rij').hidden && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false' && d.getElementById('kopSmal').getAttribute('aria-label') === 'Smal venster', n1);
+    [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'smal').click(); await stil(30);
+    controle('menukeuze: 360 px breed (plus de rand) en 80% van de schermhoogte; de knop ingedrukt', maten.join() === '376x800' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'true', maten.join());
+    d.getElementById('kopSmal').click(); await stil(30);
+    controle('nog een keer (de knop): de vorige grootte terug', maten.join() === '376x800,1016x700' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false', maten.join());
+    const a1 = await alt('s', 'KeyS');
+    controle('Alt+S: weer smal', a1 && maten.length === 3 && maten[2] === '376x800', maten.join());
+    await zetKeuze(w, 'titelSmal', ''); await stil(30);
+    controle('Weergave uit: geen knop in de titelbalk (menu en sneltoets blijven)', d.getElementById('kopSmal').hidden && /Smal venster/.test(await menuNamen()));
+    w.eval('titelMenuDicht()');
+    d.getElementById('tab-doen').click(); await stil(40);
+    const vak = d.getElementById('doenTekst'); vak.value = 'zoek'; vak.blur();
+    Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { configurable: true, get() { return this.closest('[hidden]') ? null : this.parentNode; } });
+    const a2 = await alt('/', 'Slash');
+    controle('Alt+/ op Lijsten: de focus in het zoekveld, de tekst geselecteerd', a2 && d.activeElement === vak && vak.selectionStart === 0 && vak.selectionEnd === 4);
+    d.getElementById('tab-gedaan').click(); await stil(50); await alt('/', 'Slash');
+    controle('Alt+/ op Gedaan: het zoekveld van Gedaan', d.activeElement === d.getElementById('logZoek'));
     w.close();
   }
 };
