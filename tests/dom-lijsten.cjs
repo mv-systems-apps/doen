@@ -564,7 +564,7 @@ module.exports = async () => {
     /* Rechtermuisknop (laptop): sinds 6 dec wat vegen en vasthouden doen (standaard Afvinken, Leesvenster, Welke lijst?), dan pin, ! en pijl. */
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
     const rm = () => d.querySelector('.rijmenu');
-    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Afvinken,Leesvenster,Welke lijst?,Vastzetten,Belangrijk,Onbelangrijk' && d.activeElement === rm().querySelector('button'));
+    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Afronden,Leesvenster,Welke lijst?,Vastzetten,Belangrijk,Onbelangrijk' && d.activeElement === rm().querySelector('button'));
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('Escape: menu dicht', !rm());
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
@@ -913,7 +913,7 @@ module.exports = async () => {
     const druk = (el) => vinger(w, el);
     const menu = () => [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join();
     await druk(d.querySelector('#doenLijst .actierij[data-id="im001"] .tekstknop'));
-    controle('lang indrukken op een actie: het menu van de regel (zonder Menu zelf), met vastzetten en prioriteit; geen bewerkscherm', /^Afvinken,Leesvenster,Welke lijst\?,Vastzetten/.test(menu()) && !/Menu/.test(menu()) && d.getElementById('actieScherm').hidden, menu());
+    controle('lang indrukken op een actie: het menu van de regel (zonder Menu zelf), met vastzetten en prioriteit; geen bewerkscherm', /^Afronden,Leesvenster,Welke lijst\?,Vastzetten/.test(menu()) && !/Menu/.test(menu()) && d.getElementById('actieScherm').hidden, menu());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     w.eval("vegen.open.d = 'lijst'"); // dubbeltik ingesteld op Welke lijst? (standaard Niets sinds 8 dec)
     const tk = d.querySelector('#doenLijst .actierij[data-id="im001"] .tekstknop');
@@ -1416,9 +1416,9 @@ module.exports = async () => {
     const knop = (g, x) => d.getElementById('vegen-' + g + '-' + x), tekst = (g, x) => knop(g, x).querySelector('span').textContent;
     const kies = async (g, x, naam) => { knop(g, x).click(); await stil(30); const ops = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()); [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === naam).click(); await stil(40); return ops; };
     const std = ['open-r', 'open-l', 'open-h', 'gedaan-r', 'gedaan-l', 'gedaan-h'].map((k) => tekst(...k.split('-'))).join();
-    controle('blok Vegen (per apparaat): twee groepen (7 dec); In Gedaan rechts Terug, links Leesvenster, vasthouden Menu (7 dec)', !!d.querySelector('.blok[data-klap="vegen"] .pertel') && std === 'Afvinken,Leesvenster,Menu,Terug,Leesvenster,Menu' && d.querySelectorAll('#vegenKaart .vegenkop').length === 4 && [...d.querySelectorAll('#vegenKaart .vegenkop')].pop().textContent === 'Filterknoppen' && !knop('archief', 'r'), std);
+    controle('blok Vegen (per apparaat): twee groepen (7 dec); In Gedaan rechts Terug, links Leesvenster, vasthouden Menu (7 dec)', !!d.querySelector('.blok[data-klap="vegen"] .pertel') && std === 'Afronden,Leesvenster,Menu,Terug,Leesvenster,Menu' && d.querySelectorAll('#vegenKaart .vegenkop').length === 4 && [...d.querySelectorAll('#vegenKaart .vegenkop')].pop().textContent === 'Filterknoppen' && !knop('archief', 'r'), std);
     const o1 = await kies('open', 'r', 'Leesvenster'), o2 = await kies('gedaan', 'r', 'Leesvenster'), o3 = await kies('gedaan', 'l', 'Niets');
-    controle('keuzes per groep; bewaard', o1.join() === 'Afvinken,Leesvenster,Welke lijst?,Menu,Niets' && o2.join() === 'Terug,Leesvenster,Verwijderen,Menu,Niets' && o3.join() === o2.join()
+    controle('keuzes per groep; bewaard', o1.join() === 'Afronden,Leesvenster,Welke lijst?,Menu,Niets' && o2.join() === 'Terug,Leesvenster,Verwijderen,Menu,Niets' && o3.join() === o2.join()
       && JSON.stringify(await w.__doen.kvGet('vegen')) === JSON.stringify({ v: 3, open: { r: 'lezen', l: 'lezen', h: 'menu', d: 'niets' }, gedaan: { r: 'lezen', l: 'niets', h: 'menu', d: 'niets' }, map: { r: 'fav', l: 'lezen', h: 'menu', d: 'niets' } }), [o1, o2, o3]);
     w.close(); w = await start(od, true, idb); await rust(1500); d = w.document; d.getElementById('tab-instellingen').click(); await stil(40);
     controle('na opnieuw starten (per apparaat): de gekozen handelingen', tekst('open', 'r') === 'Leesvenster' && tekst('gedaan', 'r') === 'Leesvenster' && tekst('gedaan', 'l') === 'Niets', [tekst('open', 'r'), tekst('gedaan', 'l')]);
@@ -1461,7 +1461,7 @@ module.exports = async () => {
       const m = d.querySelector('.rijmenu'); return m ? [...m.children].map((x) => x.classList.contains('menulijn') ? '|' : x.textContent).join(',') : ''; };
     const klik = async (naam) => { [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === naam).click(); await stil(40); };
     const m1 = await menu(rij('Melk'));
-    controle('open actie zonder map: Afvinken, Leesvenster (geen Welke lijst?: zonder map niets te kiezen; 8 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'Afvinken,Leesvenster,|,Vastzetten,Belangrijk,Onbelangrijk', m1);
+    controle('open actie zonder map: Afronden (8 dec; was Afvinken), Leesvenster (geen Welke lijst?: zonder map niets te kiezen; 8 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'Afronden,Leesvenster,|,Vastzetten,Belangrijk,Onbelangrijk', m1);
     await klik('Vastzetten'); await klik2();
     async function klik2() { await stil(30); }
     const m2 = await menu(rij('Melk'));
@@ -1483,10 +1483,10 @@ module.exports = async () => {
     { await zetVegen({ h: 'niets', d: 'lijst' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
       await zetVegen({ d: 'lezen' }); const m7 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
       await zetVegen({ h: 'lijst', d: 'niets' });
-      controle('vasthouden op Niets, dubbelklik op Welke lijst?: die in het menu; dubbel (al via vegen) maar één keer (6 dec)', /^Afvinken,Leesvenster,Welke lijst\?,\|/.test(m6) && /^Afvinken,Leesvenster,\|/.test(m7), [m6, m7]); }
+      controle('vasthouden op Niets, dubbelklik op Welke lijst?: die in het menu; dubbel (al via vegen) maar één keer (6 dec)', /^Afronden,Leesvenster,Welke lijst\?,\|/.test(m6) && /^Afronden,Leesvenster,\|/.test(m7), [m6, m7]); }
     await slaap(1800); await stil(30);
     await zetVegen({ r: 'lezen' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
-    controle('naar rechts en naar links allebei Leesvenster: één keer', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && !/Afvinken/.test(m6), m6);
+    controle('naar rechts en naar links allebei Leesvenster: één keer', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && !/Afronden/.test(m6), m6);
     w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: '2026-12-05T08:00' }]); await stil(30);
     w.eval("logOpenen()"); await stil(40); await archiefOpen(d);
     const m7 = await menu(rij('Fiets')), weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen');
@@ -1597,8 +1597,8 @@ module.exports = async () => {
     controle('Dubbelklik op Niets: een klik opent meteen het bewerkscherm', bewerk());
     w.__doen.actieDicht(); await stil(30);
     d.getElementById('tab-instellingen').click(); await stil(30); knop.click(); await stil(30);
-    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Afvinken').click(); await stil(40);
-    controle('Dubbelklik op Afvinken: bewaard', (await w.__doen.kvGet('vegen')).open.d === 'vink');
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Afronden').click(); await stil(40);
+    controle('Dubbelklik op Afronden: bewaard', (await w.__doen.kvGet('vegen')).open.d === 'vink');
     d.getElementById('tab-doen').click(); await stil(30);
     klik('Melk'); await slaap(60); const meteen = bewerk(); await slaap(400);
     controle('een klik: eerst even niets, dan alsnog het bewerkscherm', !meteen && bewerk(), meteen);

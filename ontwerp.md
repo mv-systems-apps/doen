@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (8-12-2026): in gebruik, versie 1352952-150, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (8-12-2026): in gebruik, versie 1352952-151, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -207,7 +207,7 @@ het doosje van Gedaan.
 - Per regel: rondje (actie) of blaadje (notitie), naam op één regel, daaronder periode en lijst, de eerste
   notitieregel; rechts punaise en ! of ↓. Tik = bewerkscherm; rondje = afvinken (1,5 s grijs, dan Gedaan); naar rechts
   vegen, naar links, lang indrukken en dubbeltik volgens Instellingen › Vegen (standaard afvinken/naar Gedaan,
-  leesvenster, het menu van de regel, Niets; Map?: leesvenster). In het menu van een open item in een map staat
+  leesvenster, het menu van de regel, Niets; Map?: leesvenster). De handeling afvinken heet in het menu en in Instellingen › Vegen **Afronden** (8 dec). In het menu van een open item in een map staat
   altijd Welke lijst? (8 dec); zonder map op die plek Welke map? (als er mappen zijn): kiezen verplaatst meteen, zonder
   bewerkscherm, zoals Opslaan daar (geen lijst, niet meer Nieuw, Ongedaan maken; een map zonder kopie eerst ophalen, zolang "Huis laden…" met draaiend rondje). Menu (7 dec) is in elke groep een keuze en opent
   hetzelfde menu als de rechtermuisknop, bij de vinger; standaard bij vasthouden (ook in Gedaan en op een map of lijst). Laptop: de rechtermuisknop geeft wat de vier gebaren doen
