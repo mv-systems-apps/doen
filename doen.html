@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-VpemvHPnQTKK9/1XOtY1AHgdbcZWZ2ilV/9VytDxkj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-72IBaaYNkP+tbhtxj4jtK6koks5Pak/gCK21m1vvBek='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -9172,9 +9172,15 @@ function mapWisselen(a) {
 async function mapVerhuizen(a, doel) {
   const van = a.b || '', c = doel ? centraalModel.mappen.get(doel) : null;
   if (doel === van || (doel && !c)) return;
+  /* Ophalen kan tot 15 s duren: zolang een melding met een draaiend rondje (8 dec). */
   if (doel && !(kopieVan(doel) && modelVan(doel))) {
     if (!navigator.onLine) { sluitMelding(M.map, [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
-    if (!(await kopieHalen(doel))) { sluitMelding(M.map, [{ vet: c.naam }, ' is nu niet beschikbaar.']); return; }
+    melding(M.map, [{ vet: c.naam }, ' laden…']);
+    const d = document.createElement('span'); d.className = 'draai'; d.setAttribute('aria-hidden', 'true');
+    $(M.map).firstChild.prepend(d);
+    const ok = await kopieHalen(doel);
+    if (!ok) { sluitMelding(M.map, [{ vet: c.naam }, ' is nu niet beschikbaar.']); return; }
+    meldingWeg(M.map);
   }
   const huidig = itemVan(a), m = modelVan(doel);
   if (!huidig || !m) return; // intussen weg

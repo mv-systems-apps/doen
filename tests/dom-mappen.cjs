@@ -1006,6 +1006,18 @@ module.exports = async () => {
     controle('melding met Ongedaan maken', !!knop && /staat nu in Werk/.test(d.querySelector('.melding').textContent));
     if (knop) { knop.click(); await rust(2500); }
     controle('Ongedaan maken: weer in Map?', inBestand('', 'Los') && !inBestand(werk, 'Los'));
+    /* Doel zonder kopie hier: offline een melding; online een melding met draaiend rondje zolang hij ophaalt (8 dec). */
+    (w.__doen.kopieen.delete(huis), w.__doen.modellen.delete(huis));
+    const los = () => Array.from(w.__doen.modelVan('').items.values()).find((x) => x.naam === 'Los');
+    const mm = () => (d.getElementById('m-map') || {}).textContent || '';
+    Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
+    await w.__doen.mapVerhuizen(w.__doen.zoekItem(los().id), huis); await stil(20);
+    controle('zonder kopie en offline: melding, blijft in Map?', /Huis is niet beschikbaar zonder verbinding/.test(mm()) && inBestand('', 'Los'), mm());
+    Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
+    const bezig = w.__doen.mapVerhuizen(w.__doen.zoekItem(los().id), huis); await stil(10);
+    controle('zonder kopie, online: "Huis laden…" met draaiend rondje', /Huis laden…/.test(mm()) && !!d.querySelector('#m-map .draai'), mm());
+    await bezig; await stil(20);
+    controle('… daarna verplaatst naar Huis, de laadmelding weg', inBestand(huis, 'Los') && !inBestand('', 'Los') && !/laden…/.test(mm()), mm());
     w.close();
   }
 };
