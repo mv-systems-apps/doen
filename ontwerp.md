@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (8-12-2026): in gebruik, versie 1352952-157, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (8-12-2026): in gebruik, versie 1352952-158, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -253,7 +253,8 @@ het doosje van Gedaan.
   Een tik op de rest opent het bewerkvenster; bij een gearchiveerde regel eerst het leesvenster, met Opnieuw en het potlood
   (8 dec, Mark: een extra stap past bij gearchiveerd). In het leesvenster zijn Opnieuw en Terugzetten een aan/uit-knop (8 dec): het venster blijft open
   en je springt niet; uit maakt ongedaan wat aan deed. Het bewerkvenster, vegen en het menu springen wel. In het leesvenster
-  van een actie staat Nieuw rechts bij de andere knoppen (links alleen het oog). Het bewerkvenster: (naam, notitie, datum en tijd te wijzigen;
+  van een actie staat Nieuw rechts bij de andere knoppen (links alleen het oog). Bij een gedaan item dat nog terug kan ook Lijst en Map (8 dec): een andere map verplaatst het item bij Opslaan (het blijft gedaan);
+  Welke lijst? en Welke map? komen in de plaats van het venster, dat daarna terugkomt met wat je al invulde. Het bewerkvenster: (naam, notitie, datum en tijd te wijzigen;
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
 - Rechtermuisknop zonder eigen menu (8 dec): niets, geen browsermenu; wel in een invoerveld en op een link.

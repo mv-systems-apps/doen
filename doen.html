@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-z8zmaRNpR11sPxvWGVqIFZuzElq0hDdG4Z742bHGnpY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-vbTlpmCW6t2UeyoqcB7piu1Jhlkv8Qh6k/x6G51BqxA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -900,7 +900,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-157</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-158</div>
   </section>
 </main>
 
@@ -6029,10 +6029,11 @@ function logZoekVorm(x) {
 }
 /* Een regel in Gedaan: de velden te wijzigen (naam, datum, tijd), met onderin de prullenbak, Terugzetten (nog niet
    gearchiveerd) of Opnieuw (icoon) en Opslaan. Annuleren gaat met het kruisje. */
-function gedaanBewerken(id, bron) {
+function gedaanBewerken(id, bron, verder) {
   const x = gedaanRegel(id, bron);
   if (!x) return;
-  const st = { naam: x.naam, notitie: x.notitie || '', datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16) };
+  /* verder: de stand van dit venster, na een keuze in Welke lijst? of Welke map? (die vensters komen ervoor in de plaats). */
+  const st = verder || { naam: x.naam, notitie: x.notitie || '', datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), lijst: x.lijst || '', map: bron ? x.a.b || '' : gekozen, nieuweLijst: null };
   const k = keuzePaneel('Gedaan');
   /* Titel: het doosje, "Gedaan" voor de schermlezer. */
   k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + GEDAAN_VOL + '</span><span class="vh">Gedaan</span>';
@@ -6048,8 +6049,43 @@ function gedaanBewerken(id, bron) {
   const naamEl = k.querySelector('#lzNaam'), notEl = k.querySelector('#lzNotitie'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   /* Wat er bewaard is: notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
   { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: '', link: veiligeLink(x.link) || '' }); // de notitie staat in zijn eigen veld
-    { const tmp = document.createElement('div'); if (gedaanPlek(tmp, x)) vol.insertBefore(tmp.firstChild, vol.querySelector('.nregel.grijs')); }
+    /* Een gedaan item (8 dec): lijst en map te kiezen, hieronder; een gearchiveerde regel: alleen lezen. */
+    if (!bron) { const tmp = document.createElement('div'); if (gedaanPlek(tmp, x)) vol.insertBefore(tmp.firstChild, vol.querySelector('.nregel.grijs')); }
     vol.classList.add('archiefinfo'); notEl.closest('.veld').after(vol); }
+  if (bron) {
+    const v = k.querySelector('.logvelden');
+    v.insertAdjacentHTML('beforeend', '<div class="veld" id="lzLijstVeld"><span class="vh" id="lzLijstLabel">Lijst</span><button class="kiesveld" id="lzLijst" type="button" aria-labelledby="lzLijstLabel lzLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
+      '<div class="veld"><span class="vh" id="lzMapLabel">Map</span><button class="kiesveld" id="lzMap" type="button" aria-labelledby="lzMapLabel lzMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>');
+    const c = st.map && centraalModel ? centraalModel.mappen.get(st.map) : null, m = st.map ? modelVan(st.map) : null;
+    const mk = v.querySelector('#lzMap');
+    mk.querySelector('.nm').textContent = c ? c.naam : 'Zonder map'; mk.querySelector('.nm').classList.toggle('grijs', !c); mk.querySelector('.nm').classList.toggle('vh', !c);
+    mk.querySelector('.mapplek').innerHTML = c ? MAP_IC(kleurVan(c)) : MAP_GEEN();
+    v.querySelector('#lzLijstVeld').hidden = !st.map;
+    mk.closest('.veld').hidden = !st.map && !centraalModel.mappen.size; // nog geen mappen: niets te kiezen (zoals het bewerkscherm)
+    const n = st.nieuweLijst, l = n && n.id === st.lijst ? n : st.lijst && m ? m.lijsten.get(st.lijst) : null, nm = v.querySelector('#lzLijst .nm');
+    if (l) nm.textContent = l.naam; else { const q = document.createElement('span'); q.setAttribute('aria-hidden', 'true'); q.textContent = '?'; const z = document.createElement('span'); z.className = 'vh'; z.textContent = 'Zonder lijst'; nm.append(q, z); }
+    nm.classList.toggle('grijs', !l); nm.classList.toggle('recht', !l);
+    v.querySelector('#lzLijst .lijstplek').innerHTML = l ? LIJST_IC : icoon('LIJST_IC', { kleur: KLEUR.grijs });
+    /* Kiezen: het keuzevenster komt in de plaats van dit venster; hoe het ook sluit, dit venster komt terug met wat je al invulde. */
+    const kiezen = (open) => { lees(); sluitKeuze(); open(); const kz = $('keuze'); if (kz) kz.naSluiten = () => { if (!st.wacht) gedaanBewerken(id, bron, st); }; };
+    v.querySelector('#lzLijst').addEventListener('click', () => { if (m) kiezen(() => lijstPaneel(m, kleurVan(c), l ? l.id : '', (lid) => { st.lijst = lid; }, (naam) => { st.nieuweLijst = { id: nieuweId(), naam }; st.lijst = st.nieuweLijst.id; }, n && !m.lijsten.has(n.id) ? n : null)); });
+    mk.addEventListener('click', () => kiezen(() => keuzeLijst({ titel: 'Welke map?', secties: mapSecties(st.map), kies: async (mid) => {
+      if (mid === st.map) return;
+      const mc = mid ? centraalModel.mappen.get(mid) : null;
+      let gehaald = false;
+      if (mid && !mc) return;
+      if (mid && !(kopieVan(mid) && modelVan(mid))) {
+        if (!navigator.onLine) { sluitMelding(M.map, [{ vet: mc.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
+        st.wacht = true; gehaald = true; mapLaadMelding(mc.naam);
+        const ok = await kopieHalen(mid);
+        st.wacht = false;
+        if (!ok) { sluitMelding(M.map, [{ vet: mc.naam }, ' is nu niet beschikbaar.']); gedaanBewerken(id, bron, st); return; }
+        meldingWeg(M.map);
+      }
+      st.map = mid; st.nieuweLijst = null; st.lijst = mid === (x.a.b || '') ? x.lijst || '' : '';
+      if (gehaald) gedaanBewerken(id, bron, st);
+    } })));
+  }
   { const kopOnder = document.querySelector('header').getBoundingClientRect().bottom; k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)'; } // het bewerkvenster sluit zelf (keuzePaneel)
   naamEl.value = st.naam; notEl.value = st.notitie; datumEl.value = st.datum; tijdEl.value = st.tijd;
   notEl.addEventListener('input', () => vakGroei(notEl));
@@ -6089,7 +6125,22 @@ function logOpslaan(id, st, bron) {
     if (naam !== x.naam) hs.push({ actie: 'zet', soort: 'item', id, veld: 'naam', oud: x.naam, nieuw: naam });
     if (notitie !== (x.notitie || '')) hs.push({ actie: 'zet', soort: 'item', id, veld: 'notitie', oud: x.notitie || '', nieuw: notitie });
     if (tijd !== x.tijd) hs.push({ actie: 'zet', soort: 'item', id, veld: 'klaar', oud: x.tijd, nieuw: tijd });
-    if (hs.length) handelen(metDoel(hs, x.a.b));
+    /* Lijst en map (8 dec): een nieuwe lijst ontstaat nu pas; een andere map = verplaatsen (§4.5), het item blijft gedaan. */
+    const doel = st.map === undefined ? x.a.b || '' : st.map, dm = modelVan(doel), voor = [];
+    let lijst = st.lijst === undefined ? x.lijst || '' : st.lijst;
+    const nl = st.nieuweLijst;
+    if (nl && nl.id === lijst && dm && !dm.lijsten.has(lijst)) {
+      const al = Array.from(dm.lijsten.values()).find((y) => normNaam(y.naam) === normNaam(nl.naam));
+      if (al) lijst = al.id; else voor.push({ actie: 'nieuw', soort: 'lijst', id: nl.id, velden: { naam: nl.naam } });
+    }
+    if (lijst !== (x.lijst || '')) hs.push({ actie: 'zet', soort: 'item', id, veld: 'lijst', oud: x.lijst || '', nieuw: lijst });
+    if (doel !== (x.a.b || '')) {
+      const huidig = itemVan(x.a);
+      if (!dm || !huidig) { sluitMelding(M.fout, 'Deze map is nu niet beschikbaar.', 'fout'); return false; }
+      verplaatsen(x.a, huidig, hs, voor, doel, naam);
+      return true;
+    }
+    if (hs.length || voor.length) handelen(metDoel(voor.concat(hs), x.a.b));
     return true;
   }
   const h = { actie: 'logZet', soort: 'archief', id };
@@ -9233,15 +9284,18 @@ function mapWisselen(a) {
   if (!centraalModel) return;
   keuzeLijst({ titel: 'Welke map?', secties: mapSecties(a.b || ''), kies: (id) => mapVerhuizen(a, id) });
 }
+function mapLaadMelding(naam) {
+  melding(M.map, [{ vet: naam }, ' laden…']);
+  const d = document.createElement('span'); d.className = 'draai'; d.setAttribute('aria-hidden', 'true');
+  $(M.map).firstChild.prepend(d);
+}
 async function mapVerhuizen(a, doel) {
   const van = a.b || '', c = doel ? centraalModel.mappen.get(doel) : null;
   if (doel === van || (doel && !c)) return;
   /* Ophalen kan tot 15 s duren: zolang een melding met een draaiend rondje (8 dec). */
   if (doel && !(kopieVan(doel) && modelVan(doel))) {
     if (!navigator.onLine) { sluitMelding(M.map, [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
-    melding(M.map, [{ vet: c.naam }, ' laden…']);
-    const d = document.createElement('span'); d.className = 'draai'; d.setAttribute('aria-hidden', 'true');
-    $(M.map).firstChild.prepend(d);
+    mapLaadMelding(c.naam);
     const ok = await kopieHalen(doel);
     if (!ok) { sluitMelding(M.map, [{ vet: c.naam }, ' is nu niet beschikbaar.']); return; }
     meldingWeg(M.map);

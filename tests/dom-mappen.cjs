@@ -1019,4 +1019,35 @@ module.exports = async () => {
     controle('… daarna verplaatst naar Huis, de laadmelding weg', inBestand(huis, 'Los') && !inBestand('', 'Los') && !/laden…/.test(mm()), mm());
     w.close();
   }
+  /* 5zDH. Lijst en Map in het bewerkvenster van een gedaan item (8 dec, stap 2): een andere lijst zet de lijst; een andere
+     map verplaatst het item, dat gedaan blijft (zelfde tijdstip) en daar terug te zetten is; wat je al invulde blijft. */
+  if (deel('5zDH Gedaan bewerken: lijst en map van een gedaan item (8 dec)')) {
+    const od = onedrive('');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const werk = await maak('Werk'), huis = await maak('Huis');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'gd001', velden: { naam: 'Heg', klaar: '2026-12-07T09:00' } }], huis)); await rust(1200);
+    w.eval("gedaanBewerken('gd001', 'item')"); await stil(40);
+    const kz = () => d.getElementById('keuze'), kiesOptie = async (naam) => { [...kz().querySelectorAll('.optie')].find((o) => o.textContent.trim() === naam).click(); await stil(60); };
+    controle('gedaan item: velden Lijst (zonder lijst: ?) en Map (Huis)', !!d.getElementById('lzLijst') && d.querySelector('#lzMap .nm').textContent === 'Huis' && /\?/.test(d.querySelector('#lzLijst .nm').textContent));
+    d.getElementById('lzNaam').value = 'Heg knippen'; d.getElementById('lzLijst').click(); await stil(40);
+    controle('tik op Lijst: Welke lijst?', kz().getAttribute('aria-label') === 'Welke lijst?');
+    await kiesOptie('Tuin');
+    controle('na kiezen: het bewerkvenster terug met de lijst en wat je al typte', d.querySelector('#lzLijst .nm').textContent === 'Tuin' && d.getElementById('lzNaam').value === 'Heg knippen' && d.querySelectorAll('#keuze').length === 1);
+    d.getElementById('lzLijst').click(); await stil(40); kz().querySelector('.kruis').click(); await stil(60);
+    controle('keuzevenster gesloten zonder keuze: het bewerkvenster komt terug, ongewijzigd', d.querySelector('#lzLijst .nm').textContent === 'Tuin' && d.getElementById('lzNaam').value === 'Heg knippen');
+    d.getElementById('lzOpslaan').click(); await stil(60);
+    { const r = w.__doen.modelVan(huis).items.get('gd001');
+      controle('Opslaan: naam en lijst gezet, nog gedaan', r.naam === 'Heg knippen' && r.lijst === 'lt001' && r.klaar === '2026-12-07T09:00', JSON.stringify(r)); }
+    w.eval("gedaanBewerken('gd001', 'item')"); await stil(40);
+    d.getElementById('lzMap').click(); await stil(40);
+    controle('tik op Map: Welke map?', kz().getAttribute('aria-label') === 'Welke map?');
+    await kiesOptie('Werk');
+    controle('andere map gekozen: Map toont Werk, Lijst wordt zonder lijst', d.querySelector('#lzMap .nm').textContent === 'Werk' && /\?/.test(d.querySelector('#lzLijst .nm').textContent) && d.querySelectorAll('#keuze').length === 1);
+    d.getElementById('lzOpslaan').click(); await stil(80);
+    { const r = w.__doen.modelVan(werk).items.get('gd001');
+      controle('Opslaan: verplaatst naar Werk, zonder lijst, nog gedaan op hetzelfde tijdstip; weg uit Huis; melding met Ongedaan maken', !!r && !r.lijst && r.klaar === '2026-12-07T09:00' && !w.__doen.modelVan(huis).items.has('gd001') && /Heg knippen staat nu in Werk/.test(d.getElementById('meldingen').textContent) && !d.getElementById('keuze'), JSON.stringify(r)); }
+    w.close();
+  }
 };
