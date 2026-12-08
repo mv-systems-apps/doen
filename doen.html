@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-2IDZZCqg7z9n9CpmZRekwbCJ8YzujvyLN4iNnNmZSIw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-k3OwghNPZ+CAEvEprUwEoOrWPjinz94Z20vmaFKCX3Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -336,7 +336,7 @@
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
   /* Meldingen blijven bovenaan in beeld, ook als je naar beneden gescrold bent (sticky in het midden). */
-  #meldingen{position:sticky;top:0;z-index:4;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 0;max-width:640px;margin:0 auto}
+  #meldingen{flex-shrink:0;width:100%;box-sizing:border-box;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 0;max-width:640px;margin:0 auto}
   #meldingen:empty{display:none}
   .melding{background:var(--oranje-bg);color:var(--oranje);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
   /* Ongedaan maken en andere info: leisteen verloop met witte tekst en een witte knop, zodat de melding
@@ -811,8 +811,9 @@
 
 <!-- Het menu van de titelbalk (7 dec: lang indrukken of rechtsklikken): sorteren, indeling, Acties/Notities, Donker. -->
 <div id="sorteerMenu" role="menu" aria-label="Weergave" hidden></div>
+<!-- Meldingen boven het schuivende deel (8 dec): een melding duwt de lijst altijd omlaag, ook als die verschoven is. -->
+<div id="meldingen" aria-live="polite"></div>
 <main id="midden">
-  <div id="meldingen" aria-live="polite"></div>
   <section class="scherm" id="deel" hidden>
     <div id="actieScherm" hidden></div>
     <div id="mapScherm" hidden></div>
@@ -860,6 +861,7 @@
       <div class="kopbalk"><h2>Weergave</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="rij"><span class="label" id="tabbalkLabel">Tabbalk</span><button class="schakel" id="swTabbalk" type="button" role="switch" aria-labelledby="tabbalkLabel"></button></div>
+        <div class="rij"><span class="label" id="titelSorterenLabel">Sorteren in de titelbalk</span><button class="schakel" id="swTitelSorteren" type="button" role="switch" aria-labelledby="titelSorterenLabel"></button></div>
         <div class="rij"><span class="label" id="titelIndelingLabel">Per lijst / Eén lijst in de titelbalk</span><button class="schakel" id="swTitelIndeling" type="button" role="switch" aria-labelledby="titelIndelingLabel"></button></div>
         <div class="rij"><span class="label" id="titelDonkerLabel">Licht / donker in de titelbalk</span><button class="schakel" id="swTitelDonker" type="button" role="switch" aria-labelledby="titelDonkerLabel"></button></div>
         <div class="rij"><span class="label" id="titelSmalLabel">Smal venster in de titelbalk</span><button class="schakel" id="swTitelSmal" type="button" role="switch" aria-labelledby="titelSmalLabel"></button></div>
@@ -912,7 +914,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-167</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-168</div>
   </section>
 </main>
 
@@ -1013,8 +1015,9 @@ const ICOON = {
   PIJL_TERUG: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>' },
   /* Nieuw (de kop, 7 dec): een gevuld bakje met een witte lijn, zoals de gevulde punaise bij Vastgezet. */
   INBOX_VOL: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.2L5.6 4.5h12.8l3.1 8.7v6.3a1.5 1.5 0 0 1-1.5 1.5h-16a1.5 1.5 0 0 1-1.5-1.5z" fill="¤"></path><path d="M3.5 13h4.8l1.5 2.6h4.4l1.5-2.6h4.8" fill="none" stroke="{wit}" stroke-width="1.9" stroke-linejoin="round"></path></svg>' },
-  /* viewBox 2 lager: de onderkant van het bakje gelijk met die van het linkteken ernaast (8 dec). */
-  INBOX_KLEIN: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 -2 24 24" fill="{nieuwVlak}" stroke="{nieuw}" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
+  /* Achter een naam, naast het linkteken (8 dec): even hoog getekend als dat teken (12 px, boven en onder gelijk) en dus
+     breder (19 x 16); de lijn even dik als die van het linkteken. */
+  INBOX_KLEIN: { m: 16, w: '1.7', s: '<svg width="19" height="§" viewBox="0.9 2.67 22.2 18.67" fill="{nieuwVlak}" stroke="{nieuw}" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
   /* Inbox in lijnen (review 7 dec: één tekening voor Opnieuw en de knop Nieuw; vul = de vulkleur). */
   INBOX_LIJN: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
   /* Licht en donker in de titelbalk (7 dec). */
@@ -3419,6 +3422,7 @@ const KEUZES = {
   toonActies: { lees: (v) => { toonActies = v !== '0'; }, waarde: () => (toonActies ? '' : '0'), leeg: () => { toonActies = true; } },
   toonNotities: { lees: (v) => { toonNotities = v !== '0'; }, waarde: () => (toonNotities ? '' : '0'), leeg: () => { toonNotities = true; } },
   /* Weergave (per apparaat): tabbalk standaard aan, de rest standaard uit. */
+  titelSorteren: { lees: (v) => { titelSorteren = v !== '0'; }, waarde: () => (titelSorteren ? '' : '0'), leeg: () => { titelSorteren = true; } }, // standaard aan (zoals het was)
   tabbalk: { lees: (v) => { tabbalk = v !== '0'; }, waarde: () => (tabbalk ? '' : '0'), leeg: () => { tabbalk = true; } },
   titelDonker: { lees: (v) => { titelDonker = v === '1'; }, waarde: () => (titelDonker ? '1' : ''), leeg: () => { titelDonker = false; } },
   titelSmal: { lees: (v) => { titelSmal = v === '1'; }, waarde: () => (titelSmal ? '1' : ''), leeg: () => { titelSmal = false; } },
@@ -3809,7 +3813,7 @@ let toonActies = true, toonNotities = true; // Lijsten (per apparaat): nooit all
 const filterPast = (u, x) => (!u.prio || (x.prio || '') === u.prio) && (!u.vast || x.vast === true || x.vast === '1');
 const filterAan = (u) => !!(u.prio || u.vast);
 const mapFilter = () => zoekTekens($('mapTekst').value); // het map- en lijstscherm
-let tabbalk = true, titelGedaan = false, titelIndeling = false, titelDonker = false, titelSmal = false, naast = false, proefTb = false; // Weergave (per apparaat): zie weergaveToepassen
+let tabbalk = true, titelGedaan = false, titelIndeling = false, titelDonker = false, titelSmal = false, titelSorteren = true, naast = false, proefTb = false; // Weergave (per apparaat): zie weergaveToepassen
 let inzoomen = false;        // inzoomen toestaan (per apparaat); standaard uit
 let nieuwBewerken = false;   // Nieuw item (per apparaat): na toevoegen meteen het bewerkscherm
 let gekoppeld = false;
@@ -8178,8 +8182,8 @@ function sorteerbaar() {
 function sorteerKnop() {
   indelingKnop();
   const k = $('sorteren');
-  /* Ook in het mapscherm: daar sorteert hij Lijst?. */
-  k.hidden = !sorteerbaar();
+  /* Ook in het mapscherm: daar sorteert hij Lijst?. Uit te zetten bij Weergave (8 dec): dan via het menu van de titelbalk of Alt+O. */
+  k.hidden = !sorteerbaar() || !titelSorteren;
   if (k.hidden) return; // het menu van de titelbalk blijft open: dat sluit bij een andere tab of een deelscherm
   const l = 'Sorteren: ' + (sorteerDatum ? 'op datum' : 'A–Z'); // de naam zegt wat een tik doet en de stand (review 7 dec)
   if (k.getAttribute('aria-label') === l) return;
@@ -9927,6 +9931,7 @@ function weergaveToepassen() {
   $('swTitelGedaan').setAttribute('aria-checked', String(titelGedaan));
   $('swTitelIndeling').setAttribute('aria-checked', String(titelIndeling));
   $('swTitelDonker').setAttribute('aria-checked', String(titelDonker));
+  $('swTitelSorteren').setAttribute('aria-checked', String(titelSorteren));
   $('swTitelSmal').setAttribute('aria-checked', String(titelSmal));
   $('swTitelSmal').closest('.rij').hidden = !smalKan(); // alleen waar het kan (laptop, geïnstalleerd)
   smalKnop();
@@ -9954,6 +9959,7 @@ $('swLijstMerk').addEventListener('click', () => { lijstMerk = !lijstMerk; keuze
 $('swTabbalk').addEventListener('click', () => { tabbalk = !tabbalk; keuzeBewaren('tabbalk'); weergaveToepassen(); tekenLijsten(); });
 $('swTitelDonker').addEventListener('click', () => { titelDonker = !titelDonker; keuzeBewaren('titelDonker'); weergaveToepassen(); });
 $('swTitelSmal').addEventListener('click', () => { titelSmal = !titelSmal; keuzeBewaren('titelSmal'); weergaveToepassen(); });
+$('swTitelSorteren').addEventListener('click', () => { titelSorteren = !titelSorteren; keuzeBewaren('titelSorteren'); weergaveToepassen(); sorteerKnop(); });
 $('swTitelIndeling').addEventListener('click', () => { titelIndeling = !titelIndeling; keuzeBewaren('titelIndeling'); weergaveToepassen(); });
 $('swTitelGedaan').addEventListener('click', () => { titelGedaan = !titelGedaan; keuzeBewaren('titelArchief'); weergaveToepassen(); tekenLijsten(); }); // de regel naar Gedaan op Lijsten
 $('swNaast').addEventListener('click', () => { naast = !naast; /* grijs (disabled) bij Knoppen zonder bijschrift: dan komt er geen klik */ keuzeBewaren('naast'); weergaveToepassen(); });

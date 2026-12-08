@@ -229,7 +229,7 @@ module.exports = async () => {
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     const sw = (id) => d.getElementById(id), aan = (id) => sw(id).getAttribute('aria-checked') === 'true', kop = d.getElementById('kopMap');
     const rijen = () => [...sw('swTabbalk').closest('.kaart').querySelectorAll('.rij .label')].map((x) => x.textContent).join('|');
-    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Per lijst / Eén lijst in de titelbalk|Licht / donker in de titelbalk|Smal venster in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Proef toetsenbord|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
+    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Sorteren in de titelbalk|Per lijst / Eén lijst in de titelbalk|Licht / donker in de titelbalk|Smal venster in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Proef toetsenbord|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
     controle('standaard: tabbalk aan, de rest uit', aan('swTabbalk') && !aan('swTitelGedaan') && !aan('swCompact') && !aan('swNaast') && !aan('swZoom') && !d.body.classList.contains('geentabbalk') && !d.body.classList.contains('titelgedaan') && !d.body.classList.contains('naast'));
     d.getElementById('tab-instellingen').click(); await stil(30);
     sw('swTabbalk').click(); await stil(30);
@@ -633,6 +633,24 @@ module.exports = async () => {
     controle('toetsenbord weg: weer de volle hoogte', !st.getPropertyValue('--vvb') && !st.getPropertyValue('--vvt'));
     toets(480, 0); d.getElementById('swProefTb').click(); await stil(60);
     controle('uit: terug naar resizes-content, niets meer gezet', /interactive-widget=resizes-content/.test(vp()) && !d.documentElement.classList.contains('proeftb') && !st.getPropertyValue('--vvb'), vp());
+    w.close();
+  }
+  /* 5zDN. Sorteren in de titelbalk (8 dec): een schakelaar bij Weergave, standaard aan; uit: geen sorteerknop, wel nog in het
+     menu van de titelbalk en met Alt+O. */
+  if (deel('5zDN schakelaar Sorteren in de titelbalk (8 dec)')) {
+    const od = onedrive('actie;Melk\nactie;Brood\n');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('tab-doen').click(); await stil(40);
+    const knop = d.getElementById('sorteren');
+    controle('standaard aan: de sorteerknop staat in de titelbalk; de schakelaar aan', !knop.hidden && d.getElementById('swTitelSorteren').getAttribute('aria-checked') === 'true');
+    d.getElementById('tab-instellingen').click(); await stil(40); d.getElementById('swTitelSorteren').click(); await stil(60); d.getElementById('tab-doen').click(); await stil(40);
+    controle('uit: geen sorteerknop; bewaard op dit apparaat', knop.hidden && d.getElementById('swTitelSorteren').getAttribute('aria-checked') === 'false' && (await w.__doen.kvGet('titelSorteren')) === '0');
+    d.querySelector('header').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 20 })); await stil(30);
+    const namen = [...d.querySelectorAll('#sorteerMenu .nm')].map((x) => x.textContent).join(); w.eval('titelMenuDicht()');
+    const s0 = w.eval('sorteerDatum'); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'o', code: 'KeyO', altKey: true, bubbles: true, cancelable: true })); await stil(40);
+    controle('sorteren kan nog via het menu van de titelbalk en met Alt+O', /^Op datum,A–Z/.test(namen) && w.eval('sorteerDatum') !== s0 && knop.hidden, namen);
+    d.getElementById('tab-instellingen').click(); await stil(40); d.getElementById('swTitelSorteren').click(); await stil(60); d.getElementById('tab-doen').click(); await stil(40);
+    controle('weer aan: de knop terug', !knop.hidden);
     w.close();
   }
 };
