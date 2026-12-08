@@ -371,15 +371,9 @@ module.exports = async () => {
     wP.__doen.actieOpenen(id('APK')); await stil(30);
     const kop = dP.querySelector('#actieScherm .wdkop');
         const prio = () => wP.eval("centraalModel.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
-    controle('bewerkscherm (4 dec): punaise, ! en ↓ in de kop (geen Nieuw); de leesknop (oog) links naast het omzetten (6 dec)', kop.querySelectorAll('.merkknop').length === 3 && !kop.querySelector('.merk-nieuw') && dP.getElementById('actieLees').previousElementSibling.id === 'actieOmzetten' && dP.getElementById('actieLees').getAttribute('aria-label') === 'Lezen');
-    const an = dP.getElementById('actieNaam'); an.value = 'APK keuring'; an.dispatchEvent(new wP.Event('input'));
-    Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 200 }); // smal: punaise en prioriteit in het leesvenster
-    dP.getElementById('actieLees').click(); await stil(40);
-    controle('leesknop met een wijziging (4 dec): geen vraag, niets opgeslagen, het leesvenster over het bewerkscherm', !dP.getElementById('actieScherm').hidden && !!dP.getElementById('keuze') && dP.querySelector('#keuze .leesnaam').textContent === 'APK keuring' && wP.eval("centraalModel.items.get(" + JSON.stringify(id('APK')) + ").naam") === 'APK');
-    dP.querySelector('#keuze .merk-hoog').click(); await stil(30);
-    controle('belangrijk via het leesvenster: meteen', prio() === 'hoog' && dP.querySelector('#keuze .merk-hoog svg path').getAttribute('fill') === '#C62828');
-    dP.querySelector('#keuze .kruis').click(); await stil(30);
-    controle('kruisje van het leesvenster: terug in het bewerkscherm', !dP.getElementById('actieScherm').hidden && dP.getElementById('actieNaam').value === 'APK keuring');
+    controle('bewerkscherm: punaise, ! en ↓ in de kop (geen Nieuw); geen oog meer (8 dec), links alleen het omzetten', kop.querySelectorAll('.merkknop').length === 3 && !kop.querySelector('.merk-nieuw') && !dP.getElementById('actieLees') && kop.querySelector('.merkknop').previousElementSibling !== null);
+    kop.querySelector('.merk-hoog').click(); await stil(30);
+    controle('belangrijk via de kop van het bewerkscherm: meteen', prio() === 'hoog' && kop.querySelector('.merk-hoog svg path').getAttribute('fill') === '#C62828');
     wP.__doen.actieDicht(); await stil(30);
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'prio', 'hoog')"); await stil(30);
     controle('Vastgezet: belangrijk eerst; schermlezer hoort "vastgezet, belangrijk"', namen().split(',').slice(0, 2).join() === 'Zomaar,Kerstkaarten' && /, vastgezet, belangrijk/.test(dP.querySelector('.actierij[data-id="' + id('Zomaar') + '"] .tekstknop').textContent), namen());
@@ -1567,8 +1561,7 @@ module.exports = async () => {
     const id = (n) => w.eval('[...centraalModel.items.values()].find((r) => r.naam === ' + JSON.stringify(n) + ').id');
     w.__doen.actieOpenen(id('Afas bijwerken')); await stil(40);
     const n1 = d.querySelectorAll('#actieScherm .wdkop .merkknop').length;
-    d.getElementById('actieLees').click(); await stil(40); const n2 = d.querySelectorAll('#keuze .kop .merkknop').length; w.__doen.sluitKeuze(); await stil(30);
-    controle('herhalend en al eens afgevinkt: punaise, ! en ↓ in het bewerkscherm (en het leesvenster erover toont de rest)', n1 === 3 && n1 + n2 >= 3, [n1, n2]);
+    controle('herhalend en al eens afgevinkt: punaise, ! en ↓ in het bewerkscherm', n1 === 3, n1);
     d.getElementById('actieDicht').click(); await stil(30);
     w.__doen.actieOpenen(id('Brood')); await stil(40);
     controle('gedaan (niet herhalend): geen punaise, ! en ↓', d.querySelectorAll('#actieScherm .wdkop .merkknop').length === 0);

@@ -138,8 +138,8 @@ module.exports = async () => {
     const id = (n) => wR.__doen.acties.find((a) => a.naam === n).id;
     wR.__doen.actieOpenen(id('Bellen')); await stil(30);
     const sch = dR.getElementById('actieScherm'), va = dR.getElementById('actieNotitie');
-    controle('actie: drie notitieknoppen in de kop, na de wisselknop en Lezen (6 dec) (datum, bovenaan, onderaan), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Regel bovenaan,Regel onderaan'
-      && sch.querySelector('.wdkop .notknoppen').previousElementSibling.id === 'actieLees' && dR.getElementById('actieLees').previousElementSibling.id === 'actieOmzetten' && !sch.querySelector('label[for="actieNotitie"]') && !sch.querySelector('.notkop'));
+    controle('actie: drie notitieknoppen in de kop, na de wisselknop (het oog is weg, 8 dec) (datum, bovenaan, onderaan), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Regel bovenaan,Regel onderaan'
+      && sch.querySelector('.wdkop .notknoppen').previousElementSibling.id === 'actieOmzetten' && !dR.getElementById('actieLees') && !sch.querySelector('label[for="actieNotitie"]') && !sch.querySelector('.notkop'));
     const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Regel onderaan').dispatchEvent(pd);
     controle('de knoppen nemen de focus niet over (mousedown tegengehouden)', pd.defaultPrevented);
     knop(sch, 'Regel onderaan').click(); await stil(20);
@@ -338,7 +338,7 @@ module.exports = async () => {
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, lezen (6 dec: links), de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,actieLees,Datum bovenaan,Regel bovenaan,Regel onderaan,Vastzetten,Belangrijk,Onbelangrijk,actieDicht'
+    controle('kop: wisselknop, lezen (6 dec: links), de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Regel bovenaan,Regel onderaan,Vastzetten,Belangrijk,Onbelangrijk,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: gevuld rondje met vinkje (wat het is; 4 dec), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && !!om.querySelector('circle[fill="#334E68"]') && !!om.querySelector('path[d="M7.6 12.4l3.2 3.2 5.6-6.4"][stroke="#FFFFFF"]') && !om.querySelector('path[d="M4 2h11l5 5v15H4z"]')
@@ -412,76 +412,7 @@ module.exports = async () => {
     controle('bewerkscherm met een wijziging: de browser vraagt het', vraag());
     w.close();
   }
-  /* 5zBO. Het oog in het bewerkscherm (4 dec): het leesvenster komt óver het bewerkscherm met wat daar nu staat, niets
-     opgeslagen; sluiten brengt je terug. Nieuw is daar een wijziging in het bewerkscherm (datum eraf, terug), vastgelegd bij Opslaan. */
-  if (deel('5zBO oog: leesvenster over het bewerkscherm, niets opgeslagen')) {
-    const w = await start(onedrive('')); await rust(800); const d = w.document;
-    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'n0001', velden: { naam: 'Plantjes', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'd0001', velden: { naam: 'Snoeien', datum: w.__doen.weekVan(w.__doen.datumTekst(new Date())), herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'e0001', velden: { naam: 'Lamp' } }, { actie: 'nieuw', soort: 'item', id: 't0001', velden: { naam: 'Idee', soort: 'notitie' } }, { actie: 'nieuw', soort: 'item', id: 'k0001', velden: { naam: 'Band plakken', klaar: w.__doen.datumTekst(new Date()) + 'T09:00' } }]); await rust(300);
-    const rec = (id) => JSON.parse(JSON.stringify(w.__doen.itemVan(w.__doen.zoekItem(id))));
-    const zie = () => !d.getElementById('actieScherm').hidden;
-    w.__doen.actieOpenen('n0001'); await stil(60);
-    const n = d.getElementById('actieNaam'); n.value = 'Plantjes water'; n.dispatchEvent(new w.Event('input'));
-    (w.__doen.handelen([{ actie: 'nieuw', soort: 'map', b: '', id: 'cm001', velden: { naam: 'Huis' } }]), w.__doen.bewerkStand.map = 'cm001', w.__doen.bewerkStand.nieuweLijst = { id: 'lnw00001', naam: 'Kamerplanten' }, w.__doen.bewerkStand.lijst = 'lnw00001'); await stil(20);
-    d.getElementById('actieLees').click(); await stil(60);
-    const k = d.getElementById('keuze');
-    controle('oog: leesvenster met de wijziging (ook een nieuwe lijst), bewerkscherm eronder, niets opgeslagen', !!k && k.querySelector('.leesnaam').textContent === 'Plantjes water' && zie() && rec('n0001').naam === 'Plantjes' && rec('n0001').nieuw === '1' && !!k.querySelector('.leesplekregel') && /Kamerplanten/.test(k.querySelector('.leesplekregel').textContent), String(w.__doen.bewerkStand.map) + '|' + String(k && k.querySelector('.leesplekregel') && k.querySelector('.leesplekregel').textContent));
-    controle('leesvenster: geen Naar Archief; Nieuw staat aan', !k.querySelector('#eenNaarArchief') && k.querySelector('.merk-nieuw').getAttribute('aria-pressed') === 'true');
-    k.querySelector('.kruis').click(); await stil(40);
-    controle('kruisje: terug in het bewerkscherm, de wijziging staat er nog, focus op het oog', !d.getElementById('keuze') && zie() && d.getElementById('actieNaam').value === 'Plantjes water' && d.activeElement === d.getElementById('actieLees') && rec('n0001').naam === 'Plantjes');
-    (w.__doen.bewerkStand.map = '', w.__doen.bewerkStand.nieuweLijst = null, w.__doen.bewerkStand.lijst = '');
-    d.getElementById('actieOpslaan').click(); await stil(60);
-    controle('Opslaan met een wijziging (Nieuw niet aangetikt): opgeslagen en uit Nieuw', rec('n0001').naam === 'Plantjes water' && !rec('n0001').nieuw);
-    w.__doen.actieOpenen('n0001'); await stil(60); w.__doen.actieDicht(); await stil(20);
-    // Nieuw in het leesvenster: datum en herhalen eraf in het bewerkscherm, nog een tik zet ze terug.
-    w.__doen.actieOpenen('d0001'); await stil(60);
-    const wk = w.__doen.bewerkStand.datum;
-    d.getElementById('actieLees').click(); await stil(40);
-    d.querySelector('#keuze .merk-nieuw').click(); await stil(40);
-    controle('Nieuw: leesvenster dicht, datum en herhalen weg in het bewerkscherm, item nog onveranderd, kruisje vraagt', !d.getElementById('keuze') && zie() && w.__doen.bewerkStand.datum === '' && w.__doen.bewerkStand.herhaal === '' && d.getElementById('datumVeld').hidden && rec('d0001').datum === wk && !rec('d0001').nieuw && w.__doen.bewerkGewijzigd());
-    d.getElementById('actieLees').click(); await stil(40);
-    controle('opnieuw het oog: Nieuw aan, geen datum', d.querySelector('#keuze .merk-nieuw').getAttribute('aria-pressed') === 'true' && /geen datum/.test(d.querySelector('#keuze .notitievol').textContent));
-    d.querySelector('#keuze .merk-nieuw').click(); await stil(40);
-    controle('nog een tik: datum en herhalen terug, geen wijziging meer', w.__doen.bewerkStand.datum === wk && w.__doen.bewerkStand.herhaal === 'week' && !w.__doen.bewerkGewijzigd());
-    d.getElementById('actieLees').click(); await stil(40); d.querySelector('#keuze .merk-nieuw').click(); await stil(40);
-    d.getElementById('actieOpslaan').click(); await stil(60);
-    controle('Opslaan na Nieuw: in Nieuw, zonder datum en herhalen', rec('d0001').nieuw === '1' && !rec('d0001').datum && !rec('d0001').herhaal, JSON.stringify(rec('d0001')));
-    // Alleen Nieuw aangetikt (geen datum): ook dat is een wijziging, het kruisje vraagt.
-    w.__doen.actieOpenen('e0001'); await stil(60);
-    d.getElementById('actieLees').click(); await stil(40); d.querySelector('#keuze .merk-nieuw').click(); await stil(40);
-    controle('alleen Nieuw aangetikt: telt als wijziging', w.__doen.bewerkGewijzigd());
-    (w.__doen.bewerkStand.oud = null, w.__doen.actieDicht()); await stil(20);
-    // Nieuw aan en daarna toch een periode gekozen: geen Nieuw (een item met datum staat nooit in Nieuw).
-    w.__doen.actieOpenen('e0001'); await stil(60);
-    d.getElementById('actieLees').click(); await stil(40); d.querySelector('#keuze .merk-nieuw').click(); await stil(40);
-    [...d.querySelectorAll('#wanneerSoort button')].find((x) => x.getAttribute('aria-label') === 'Week').click(); await stil(10);
-    d.getElementById('actieOpslaan').click(); await stil(60);
-    controle('Nieuw en dan een periode: opgeslagen met datum, niet in Nieuw', !!rec('e0001').datum && !rec('e0001').nieuw, JSON.stringify(rec('e0001')));
-    // Een notitie: geen Nieuw.
-    w.__doen.actieOpenen('t0001'); await stil(60); d.getElementById('actieLees').click(); await stil(40);
-    controle('notitie: geen Nieuw in het leesvenster', !!d.getElementById('keuze') && !d.querySelector('#keuze .merk-nieuw'));
-    (w.__doen.sluitKeuze(), w.__doen.actieDicht()); await stil(20);
-    // Een gedaan item: geen knoppen (geen Naar Archief, geen Nieuw), zoals in de kop.
-    w.__doen.actieOpenen('k0001'); await stil(60); d.getElementById('actieLees').click(); await stil(40);
-    controle('gedaan item: leesvenster zonder knoppen', !!d.getElementById('keuze') && !d.querySelector('#keuze .merkknop, #keuze #eenNaarArchief'));
-    (w.__doen.sluitKeuze(), w.__doen.actieDicht()); await stil(20);
-  }
 
-  /* 5zBR. Met het toetsenbord (review 4 dec): het leesvenster vanuit het bewerkscherm toont precies de merkknoppen die de kop
-     verbergt (gemeten), niet de rekensom; zonder toetsenbord de rekensom. */
-  if (deel('5zBR overloop met het toetsenbord: wat de kop verbergt')) {
-    const w = await start(onedrive('')); await rust(800); const d = w.document;
-    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'o0001', velden: { naam: 'Ramen lappen' } }]); await rust(300);
-    w.__doen.actieOpenen('o0001'); await stil(60);
-    w.eval('metToetsen = true');
-    d.querySelector('#actieScherm .wdkop .merk-laag').hidden = true; // zo verbergt de kop hem als hij niet past
-    w.__doen.actieVoorbeeld(); await stil(40);
-    const lees = () => [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join();
-    controle('toetsenbord: in het leesvenster Nieuw en precies de verborgen ↓', lees() === 'Nieuw,Onbelangrijk', lees());
-    w.eval('sluitKeuze(); metToetsen = false'); await stil(20);
-    w.__doen.actieVoorbeeld(); await stil(40);
-    controle('zonder toetsenbord (breed scherm): alleen Nieuw', lees() === 'Nieuw', lees());
-    (w.__doen.sluitKeuze(), w.__doen.actieDicht()); await stil(20);
-  }
 
   /* 5zCE. Knoppen bovenin (6 dec): rechts in het leesvenster en het bewerkscherm dezelfde volgorde (punaise, belangrijk,
      onbelangrijk, kruisje); links het eigen icoon met Nieuw (leesvenster) of Lezen (bewerkscherm) ernaast. */
@@ -500,7 +431,7 @@ module.exports = async () => {
     const bew = [...d.querySelectorAll('#actieScherm .wdkop > :not(h2)')].filter((x) => !x.hidden).map(soort).join();
     const staart = (t) => t.split(',').slice(-2).join();
     controle('leesvenster: links alleen het oog; rechts Nieuw (8 dec), punaise, belangrijk, onbelangrijk, kruisje', lees === 'oogicoon,nieuw,vast,hoog,laag,x' && !inLinks, lees + ' nieuw links: ' + inLinks);
-    controle('bewerkscherm: omzetten en lezen links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster)', /^omzet,oog,not,vast/.test(bew) && bew.split(',').pop() === 'x' && bew.indexOf('oog') < bew.indexOf('vast'), bew);
+    controle('bewerkscherm: omzetten links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster); geen oog meer (8 dec)', /^omzet,not,vast/.test(bew) && bew.split(',').pop() === 'x' && !/(^|,)oog/.test(bew), bew);
     w.close();
   }
   /* 5zD5. Ctrl+Enter (Cmd+Enter) = Opslaan (7 dec): in het bewerkscherm (ook vanuit de notitie), het Gedaan-venster en

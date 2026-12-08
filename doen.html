@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-j6l/JgdnRxdBvotTOuMcOaDxHp/fK90GQSeSeq3SsBs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-VU4An9RJNKFs3wiVrqarauWmCSoujjaJq9JGqqSNXGI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -178,7 +178,7 @@
   :root .merk-hoog svg path{transform:scale(1.12);transform-origin:12px 10px}
   :root .merk-laag svg path{stroke-width:2.2}
   #actieScherm .wdkop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
-  #actieScherm .wdkop:not(.metnot) #actieLees{margin-right:auto} /* links omzetten en lezen; zonder notitieknoppen de rest naar rechts */
+  #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* links omzetten (8 dec: het oog weg); zonder notitieknoppen de rest naar rechts */
   #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
   #actieScherm .wdkop .notknop svg{width:24px;height:24px}
@@ -904,7 +904,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-160</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-161</div>
   </section>
 </main>
 
@@ -7845,13 +7845,13 @@ function actieMerk(id, veld, waarde, b) {
    meer in het bewerkscherm, daar staat de leesknop). */
 /* b: de map van het item als dat niet de gekozen is (ook dan de knoppen, vanuit het mapscherm). */
 /* Hoeveel van punaise, ! en ↓ er in de kop van het bewerkscherm passen bij deze schermbreedte: het leesvenster
-   toont alleen de rest (geen dubbele knoppen). Uit de opmaak van die kop: links het wisselicoon, rechts oog en kruisje,
-   elke merkknop 44 + 4 px; een test houdt dit gelijk aan wat het bewerkscherm echt laat zien. */
+   toonde vroeger de rest; sinds 8 dec is het oog weg en passen ze alle drie vanaf 267 px. Uit de opmaak van die kop: links
+   het wisselicoon, rechts het kruisje, elke merkknop 44 + 4 px; een test houdt dit gelijk aan wat het bewerkscherm echt laat zien. */
 function merkInKop() {
-  const kop = Math.min(window.innerWidth - 15, 612), vast = 8 + 44 + 6 + 44 + 4 + 44 + 6;
+  const kop = Math.min(window.innerWidth - 15, 612), vast = 8 + 44 + 6 + 44 + 6;
   return Math.max(0, Math.min(3, Math.floor((kop - vast) / 48)));
 }
-function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
+function actieMerkKnoppen(kop, id, klasse, b) {
   const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
   if (!vind()) return;
   /* Rechts, vóór het kruisje, in elk venster dezelfde volgorde (Nieuw, punaise, belangrijk, onbelangrijk); Nieuw staat sinds 8 dec ook rechts, bij de andere knoppen. */
@@ -7860,23 +7860,18 @@ function actieMerkKnoppen(kop, id, klasse, b, overloop, nieuwEigen) {
   const knoppen = [];
   /* Het bewerkscherm (rond): één prioriteitsknop die rondgaat (gewoon → ! → ↓), anders past de kop niet op 360 px. */
   /* Nieuw: een bestaande actie zelf weer in Nieuw zetten, of eruit halen; niet bij een notitie (die komt nooit in Nieuw). */
-  /* Niet in het bewerkscherm: Nieuw haalt de datum weg terwijl het scherm die nog toont. */
-  /* nieuwEigen (het leesvenster vanuit het bewerkscherm): { aan, wissel } in plaats van meteen zetten; null = geen Nieuw. */
-  const geenNieuw = nieuwEigen !== undefined ? !nieuwEigen : vind().soort === 'notitie' || kop.closest('#actieScherm');
+  /* Niet in de kop van het bewerkscherm: daar staat de inbox-knop onderin, die het scherm sluit (8 dec). */
+  const geenNieuw = vind().soort === 'notitie' || kop.closest('#actieScherm');
   const inNieuw = geenNieuw ? [] : [['nieuw', '1', INBOX, 'Nieuw', 'nieuw']];
   const merk = [['vast', '1', PIN, 'Vastzetten', 'vast'], ['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'hoog'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'laag']];
-  /* overloop (het leesvenster vanuit het bewerkscherm): alleen wat niet in de kop past, en Nieuw. Vanuit de lijst alles. */
-  /* overloop: true = wat volgens merkInKop niet in de kop past; een lijst = precies die knoppen (zoals de kop ze nu verbergt). */
-  const over = Array.isArray(overloop) ? merk.filter((x) => overloop.includes(x[4])) : overloop ? merk.slice(merkInKop()) : merk;
-  for (const [veld, waarde, ic, naam, kl] of [...inNieuw, ...over]) {
+  for (const [veld, waarde, ic, naam, kl] of [...inNieuw, ...merk]) {
     const k = document.createElement('button');
     k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop'; k.classList.add('merk-' + kl);
     k.setAttribute('aria-label', naam);
-    const eigen = veld === 'nieuw' && nieuwEigen;
-    const zet = () => { const r = vind(), aan = eigen ? nieuwEigen.aan() : !!r && r[veld] === waarde; k.setAttribute('aria-pressed', String(aan)); k.innerHTML = ic(aan); };
+    const zet = () => { const r = vind(), aan = !!r && r[veld] === waarde; k.setAttribute('aria-pressed', String(aan)); k.innerHTML = ic(aan); };
     zet(); knoppen.push(zet);
     /* Belangrijk en onbelangrijk sluiten elkaar uit: na een tik beide bijwerken. */
-    k.addEventListener('click', () => { if (eigen) { nieuwEigen.wissel(); return; } actieMerk(id, veld, waarde, b); for (const z of knoppen) z(); });
+    k.addEventListener('click', () => { actieMerk(id, veld, waarde, b); for (const z of knoppen) z(); });
     kop.insertBefore(k, kruis);
   }
 }
@@ -9280,11 +9275,11 @@ for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev
 /* ---------- bewerkscherm (actie of notitie) ---------- */
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
 const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, map: '',
-  laden: false, laag: null, nieuwAan: false, nieuwGetikt: false, voorNieuw: null }; // laden: plekvelden halen een map op; laag: het venster; nieuw…: de knop Nieuw
+  laden: false, laag: null }; // laden: plekvelden halen een map op; laag: het venster
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
 function bewerkGewijzigd() {
   const o = bewerkStand.oud;
-  return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || bewerkStand.map !== (o.b || '') || bewerkStand.nieuwAan !== !!o.nieuw ||
+  return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || bewerkStand.map !== (o.b || '') ||
     (bewerkStand.soort === 'actie' && (bewerkStand.datum !== o.datum || bewerkStand.herhaal !== o.herhaal)));
 }
 /* Kop, Wanneer/Herhalen en de omzetknop volgens bewerkStand.soort. */
@@ -9486,7 +9481,7 @@ function actieOpenen(id, b) {
   if (!a) { bewerkStand.b = vorige; return; }
   /* Een notitie: zonder Wanneer en Herhalen; de kop zegt welke soort het is. Omzetten wisselt
      meteen kop en velden; Opslaan legt het vast. */
-  Object.assign(bewerkStand, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, map: a.b || '', nieuwAan: !!a.nieuw, nieuwGetikt: false, voorNieuw: null });
+  Object.assign(bewerkStand, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, map: a.b || '' });
   bewerkStand.laag = laagOpen(() => {
     if (!bewerkStand.id) return true;
     if (bewerkGewijzigd()) return () => { if (!$('keuze')) actieVraag(); };
@@ -9527,15 +9522,10 @@ function actieOpenen(id, b) {
   link.addEventListener('input', () => { bewerkStand.link = link.value; });
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
   $('actieDicht').addEventListener('click', () => { if (bewerkGewijzigd()) actieVraag(); else actieDicht(); });
-  /* Lezen: links, naast het omzetten (rechts staan in elk venster dezelfde knoppen). Het leesvenster komt óver het
-     bewerkscherm, met wat er nu in staat; niets opgeslagen. */
-  { const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'icoonknop'; lk.id = 'actieLees'; lk.setAttribute('aria-label', 'Lezen'); lk.innerHTML = OOG(24);
-    $('actieOmzetten').after(lk);
-    /* Punaise, belangrijk en onbelangrijk in de kop, op de plek van de notitieknoppen (die alleen in het notitieveld).
-       Bij een open actie of notitie (een herhalende die al eens gedaan is, is open); wat niet past staat in het leesvenster. */
-    const r0 = itemVan(bewerkStand.oud); if (r0 && !isGedaan(r0)) actieMerkKnoppen(document.querySelector('#actieScherm .wdkop'), id, 'icoonknop', bewerkStand.b);
-    const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand();
-    lk.addEventListener('click', actieVoorbeeld); }
+  /* Punaise, belangrijk en onbelangrijk in de kop, op de plek van de notitieknoppen (die alleen in het notitieveld).
+     Bij een open actie of notitie (een herhalende die al eens gedaan is, is open). Het oog (leesvenster) is hier weg (8 dec). */
+  { const r0 = itemVan(bewerkStand.oud); if (r0 && !isGedaan(r0)) actieMerkKnoppen(document.querySelector('#actieScherm .wdkop'), id, 'icoonknop', bewerkStand.b);
+    const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand(); }
   $('actieLijst').addEventListener('click', lijstKiezen);
   if ($('actieMap')) $('actieMap').addEventListener('click', mapVeldKiezen);
   tekenPlekVelden();
@@ -9547,35 +9537,6 @@ function actieOpenen(id, b) {
 /* Het paneel van een actie (naar links vegen): de notitie (met link en tags), dan grijs wanneer (of "gedaan …",
    of "geen datum") en, als hij herhaalt, hoe ("Elke zondag"). Er staat dus altijd iets (31). */
 const KALENDER = icoon('KALENDER');
-/* Het leesvenster vanuit het bewerkscherm: het item zoals het bewerkscherm het nu toont, over dat scherm heen;
-   sluiten brengt je terug in het bewerkscherm. Punaise, ! en ↓ (wat niet in de kop past) werken meteen, zoals in de kop;
-   Nieuw is hier een wijziging in het bewerkscherm (datum en herhalen eraf, nog een tik zet ze terug), vastgelegd bij
-   Opslaan. Geen Naar Archief: het item zou verdwijnen terwijl je het bewerkt. */
-function actieVoorbeeld() {
-  const id = bewerkStand.id, x = (bewerkStand.b !== undefined && itemIn(bewerkStand.b, id)) || zoekItem(id), r = itemVan(x);
-  if (!x) return;
-  const notitie = bewerkStand.soort === 'notitie', datum = notitie ? '' : bewerkStand.datum, link = linkVanInvoer(bewerkStand.link);
-  const n = bewerkStand.nieuweLijst, nl = n && n.id === bewerkStand.lijst ? n.naam : '';
-  const a = Object.assign({}, x, { naam: schoonTekst(bewerkStand.naam) || x.naam, notitie: schoonNotitie(bewerkStand.notitie), link: link === null ? '' : link, soort: notitie ? 'notitie' : '',
-    datum, herhaal: datum ? bewerkStand.herhaal : '', maanddag: datum === (x.datum || '') ? x.maanddag : '', lijst: bewerkStand.lijst, b: bewerkStand.map, lijstNaam: nl });
-  notitiePaneel(a, actieVol(a));
-  const k = $('keuze');
-  k.terugFocus = $('actieLees');
-  /* Met het toetsenbord staan notitie- en merkknoppen samen in de kop en verbergt de kop wat niet past (gemeten): hier precies
-     die knoppen, anders stond een knop nergens. Zonder toetsenbord de rekensom (de kop wisselt met de notitie). */
-  const kopM = [...document.querySelectorAll('#actieScherm .wdkop .merkknop')];
-  const over = metToetsen && kopM.length ? kopM.filter((m) => m.hidden).map((m) => (/merk-(\w+)/.exec(m.className) || [])[1]) : true;
-  if (r && !isGedaan(r)) actieMerkKnoppen(k.querySelector('.kop'), id, 'icoonknop klein', bewerkStand.b, over, notitie ? null : { aan: () => bewerkStand.nieuwAan, wissel: actieNieuwWissel });
-}
-function actieNieuwWissel() {
-  if (!bewerkStand.id) return;
-  if (!bewerkStand.nieuwAan) { bewerkStand.voorNieuw = { datum: bewerkStand.datum, herhaal: bewerkStand.herhaal }; bewerkStand.datum = ''; bewerkStand.herhaal = ''; bewerkStand.nieuwAan = true; }
-  else { const v = bewerkStand.voorNieuw; bewerkStand.nieuwAan = false; bewerkStand.voorNieuw = null; if (v) { bewerkStand.datum = v.datum; bewerkStand.herhaal = v.herhaal; } }
-  bewerkStand.nieuwGetikt = true;
-  /* Meteen terug: je ziet dat de datum eraf is (of terug). */
-  sluitKeuze();
-  tekenSoort();
-}
 function actieVol(a) {
   const vol = document.createElement('div');
   vol.className = 'notitievol';
@@ -9786,9 +9747,8 @@ function actieOpslaan() {
   const omgezet = bewerkStand.soort !== soortVan(o);
   const wasAf = !!(huidig && huidig.klaar); // vóór handelen: het record verandert ter plekke
   if (omgezet) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'soort', oud: huidig && huidig.soort || '', nieuw: notitie ? 'notitie' : '' });
-  /* Opgeslagen mét een wijziging (ook verplaatsen): niet meer Nieuw. Sluiten of Opslaan zonder wijziging laat hem in Nieuw.
-     Nieuw zelf aan- of uitgetikt (leesvenster): dat geldt; alleen een actie zonder datum kan in Nieuw. */
-  const nieuwWil = bewerkStand.nieuwGetikt ? (bewerkStand.nieuwAan && !notitie && !velden.datum ? '1' : '') : huidig && huidig.nieuw && !(h.length || verhuist) ? huidig.nieuw : '';
+  /* Opgeslagen mét een wijziging (ook verplaatsen): niet meer Nieuw. Sluiten of Opslaan zonder wijziging laat hem in Nieuw. */
+  const nieuwWil = huidig && huidig.nieuw && !(h.length || verhuist) ? huidig.nieuw : '';
   if (huidig && (huidig.nieuw || '') !== nieuwWil) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw || '', nieuw: nieuwWil });
   if (omgezet && notitie && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   if (notitie && huidig && huidig.van) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'van', oud: huidig.van, nieuw: '' });
@@ -10910,7 +10870,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
   /* functies: ook als getter, zodat een test die een functie vervangt (planSync, tekenLijsten) dezelfde ziet als de app */
   get handelen() { return handelen; }, get metDoel() { return metDoel; }, get actieOpenen() { return actieOpenen; },
   get actieDicht() { return actieDicht; }, get actieLezen() { return actieLezen; },
-  get actieVoorbeeld() { return actieVoorbeeld; }, get actieToevoegen() { return actieToevoegen; },
+  get actieToevoegen() { return actieToevoegen; },
   get actieAfvinken() { return actieAfvinken; }, get actieMerk() { return actieMerk; },
   get bewerkGewijzigd() { return bewerkGewijzigd; }, get planSync() { return planSync; }, get kiesMap() { return kiesMap; },
   get modelVan() { return modelVan; }, get mapLijst() { return mapLijst; },

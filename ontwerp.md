@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (8-12-2026): in gebruik, versie 1352952-160, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (8-12-2026): in gebruik, versie 1352952-161, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -259,6 +259,7 @@ het doosje van Gedaan.
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
 - Smal venster (8 dec; laptop, alleen als geïnstalleerde app met een muis): 360 px breed en 80% van de schermhoogte, nog een keer zet de vorige grootte terug. In het menu van de titelbalk ("Smal venster (Alt+S)"), als knop in de titelbalk (Weergave › Smal venster in de titelbalk) en met Alt+S. Elders is er niets van te zien.
 - Sneltoetsen (8 dec): Alt+S smal venster; Alt+/ naar het zoekveld van het tabblad, de tekst geselecteerd; Alt+1 t/m 4 Mappen, Lijsten, Gedaan, Instellingen; Alt+D licht/donker; Alt+L Per lijst / Eén lijst; Alt+O sorteren. Op een laptop (muis) staat de sneltoets tussen haakjes achter de naam in het menu van de titelbalk (bij een paar achter wat de toets zou kiezen), met onderaan Zoeken (Alt+/).
+- Bewerkscherm (8 dec): geen oog (leesvenster) meer in de kop: links alleen de wisselknop actie/notitie, rechts punaise, ! en ↓ (passen alle drie vanaf 267 px) en het kruisje.
 - Bewerkscherm (8 dec): rechts van de prullenbak de inbox-knop (alleen een open actie): zet meteen in Nieuw (datum eraf), sluit het scherm en springt naar het item; ingedrukt = staat in Nieuw, dan haalt hij hem eruit. Met wijzigingen eerst Wijzigingen opslaan?. Het notitie-icoon in een notitieveld (bewerkscherm en Gedaan) kopieert de notitie; korte melding "Notitie gekopieerd."
 - Rechtermuisknop zonder eigen menu (8 dec): niets, geen browsermenu; wel in een invoerveld en op een link.
 - Rechtsklikmenu op een regel (7 dec): de gebaren van In Gedaan en altijd Verwijderen (rood, als laatste).
