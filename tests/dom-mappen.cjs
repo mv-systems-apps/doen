@@ -976,4 +976,36 @@ module.exports = async () => {
     controle('nergens is de link zelf geopend', open.length === 0, open.join());
     w.close();
   }
+  /* 5zDE. Welke map? in het menu van een item zonder map (8 dec, Mark: B): kiezen verplaatst meteen, zonder
+     bewerkscherm; niet meer Nieuw; Ongedaan maken zet hem terug. Een item in een map: Welke lijst?, geen Welke map?. */
+  if (deel('5zDE Welke map? in het menu van een item zonder map (8 dec)')) {
+    const od = onedrive('actie;Los;nieuw=1\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const w = await start(od, null, idb); await rust(1500); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const huis = await maak('Huis'), werk = await maak('Werk');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'h1111', velden: { naam: 'Gras' } }], huis));
+    await rust(1500);
+    const menu = async (n) => { const r = [...d.querySelectorAll('.actierij')].find((x) => x.textContent.includes(n));
+      r.querySelector('.tekstknop, .nm, span').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
+      const m = d.querySelector('.rijmenu'); return m ? [...m.children].map((x) => x.classList.contains('menulijn') ? '|' : x.textContent).join(',') : ''; };
+    const esc = async () => { d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20); };
+    const inBestand = (b, naam) => { const m = w.__doen.modelVan(b); return !!m && Array.from(m.items.values()).some((x) => x.naam === naam); };
+    w.__doen.kiesMap(huis); await stil(40); d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
+    const mh = await menu('Gras'); await esc();
+    controle('item in een map: Welke lijst?, geen Welke map?', /Welke lijst\?/.test(mh) && !/Welke map\?/.test(mh), mh);
+    w.__doen.kiesMap(''); await stil(40); w.__doen.tekenLijsten(); await stil(30);
+    const ml = await menu('Los');
+    controle('item zonder map: Welke map? (op de plek van Welke lijst?)', ml === 'Afvinken,Leesvenster,Welke map?,|,Vastzetten,Belangrijk,Onbelangrijk', ml);
+    [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Welke map?').click(); await stil(30);
+    controle('Welke map? opent de keuzelijst, geen bewerkscherm', d.getElementById('keuze') && d.getElementById('keuze').getAttribute('aria-label') === 'Welke map?' && !d.querySelector('#actieScherm #actieNaam'));
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Werk').click(); await rust(2500);
+    controle('meteen verplaatst naar Werk, weg uit Map?', inBestand(werk, 'Los') && !inBestand('', 'Los'));
+    controle('in Werk niet meer Nieuw', w.eval("Array.from(modelVan(" + JSON.stringify(werk) + ").items.values()).some((x) => x.naam === 'Los' && !x.nieuw)"));
+    const knop = [...d.querySelectorAll('.melding button')].find((b) => /Ongedaan/.test(b.textContent));
+    controle('melding met Ongedaan maken', !!knop && /staat nu in Werk/.test(d.querySelector('.melding').textContent));
+    if (knop) { knop.click(); await rust(2500); }
+    controle('Ongedaan maken: weer in Map?', inBestand('', 'Los') && !inBestand(werk, 'Los'));
+    w.close();
+  }
 };

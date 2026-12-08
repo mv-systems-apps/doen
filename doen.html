@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-HGxEOh13mD1iMqZpNkh2zSV3g0SlLjTMMqaOpVeQjkA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-VpemvHPnQTKK9/1XOtY1AHgdbcZWZ2ilV/9VytDxkj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -4540,7 +4540,7 @@ function rondeBestanden() {
   const uit = [];
   for (const h of wachtrij.slice(0, aantalNuTeVersturen(wachtrij))) { const b = doelVan(h); if (uit.indexOf(b) === -1) uit.push(b); }
   for (const b of ['', gekozen]) if ((b === '' || b) && uit.indexOf(b) === -1) uit.push(b);
-  /* Een map die je in het bewerkscherm kiest om naartoe te verplaatsen, zonder kopie hier: ophalen (§4.5). */
+  /* Een map die je kiest om naartoe te verplaatsen (bewerkscherm of Welke map? in het menu), zonder kopie hier: ophalen (§4.5). */
   for (const b of sync.halen) if (!kopieVan(b) && uit.indexOf(b) === -1) uit.push(b);
   /* Zoeken in alle mappen: elke map één keer bijwerken (eTag; alleen ophalen wat ontbreekt of veranderde). */
   for (const b of sync.zoek) if (uit.indexOf(b) === -1) uit.push(b);
@@ -6358,7 +6358,9 @@ function veegActies(r) {
   const naam = (w) => (w === 'vink' && weg ? 'Terugzetten' : w === 'terug' ? 'Terugzetten' : '');
   return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)),
     lezen: doe.lezen, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null,
-    lijst: a.open && !weg && lijst ? veegGebaar('lijst', doe, ic, '') : null }; // in het menu altijd Welke lijst? (8 dec)
+    lijst: a.open && !weg && lijst ? veegGebaar('lijst', doe, ic, '') : null, // in het menu altijd Welke lijst? (8 dec)
+    /* Zonder map (en er zijn mappen): Welke map? kiest en verplaatst meteen (8 dec). */
+    map: a.open && !weg && !a.b && centraalModel && centraalModel.mappen.size ? { naam: 'Welke map?', doe: () => mapWisselen(a) } : null };
 }
 /* Dubbelklik of dubbeltik op een actie, notitie of Archief-regel (Instellingen › Vegen, standaard Niets). Alleen als er
    iets ingesteld is, wacht een gewone klik DUBBEL_MS: komt er geen tweede, dan gaat de klik alsnog door (bewerkscherm,
@@ -6536,7 +6538,7 @@ function rijMenuDicht() { if (rijMenu.el) { rijMenu.el.remove(); rijMenu.el = nu
 const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
   terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), // Terugzetten (lijst-plus) of Opnieuw (inbox)
   bewerk: () => icoon('POTLOOD', { kleur: ACCENT, maat: 20 }), fav: () => STER_GEEL(true, 20),
-  weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }) };
+  weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }), map: () => MAP_IC(ACCENT, true, 20) };
 function rijMenuKeuzes(act) {
   const uit = [];
   /* Naar rechts, naar links, vasthouden, dubbelklik (6 dec): elke handeling één keer; Niets niet. */
@@ -6548,6 +6550,7 @@ function rijMenuKeuzes(act) {
   if (act.weg && !uit.some((k) => k[3] === 'weg')) uit.push([MENU_IC.weg(), act.weg.naam, act.weg.doe, 'weg']);
   /* Een open item: Welke lijst? altijd (8 dec; dubbeltik staat standaard op Niets). */
   if (act.lijst && !uit.some((k) => k[3] === 'lijst')) uit.push([MENU_IC.lijst(), act.lijst.naam, act.lijst.doe, 'lijst']);
+  else if (act.map) uit.push([MENU_IC.map(), act.map.naam, act.map.doe, 'map']); // zonder map: Welke map? op die plek
   if (act.merk) {
     const { id, b } = act.merk, it = itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
     if (it) {
@@ -9148,13 +9151,37 @@ const VAK_NOTITIE = icoon('NOTITIE_ICOON', { maat: 22, kleur: KLEUR.grijs, dikte
    op dit apparaat: eerst ophalen; zonder verbinding kan dat niet (§4.5). Een andere map: Lijst wordt Geen. */
 function mapVeldKiezen() {
   if (!centraalModel || bewerkStand.laden) return;
-  const optie = (c) => ({ id: c.id, naam: c.naam, actief: bewerkStand.map === c.id, icoon: MAP_IC(kleurVan(c)), merk: merkVan(c) });
+  keuzeLijst({ titel: 'Welke map?', secties: mapSecties(bewerkStand.map), kies: (id) => mapVeldZetten(id) });
+}
+function mapSecties(actief) {
+  const optie = (c) => ({ id: c.id, naam: c.naam, actief: actief === c.id, icoon: MAP_IC(kleurVan(c)), merk: merkVan(c) });
   const fav = favorieten(), rest = mappenGewoon(), overig = mappenOpzij();
-  const secties = [{ opties: [{ id: '', naam: 'Map?', grijs: true, actief: !bewerkStand.map, icoon: MAP_GEEN() }] }];
+  const secties = [{ opties: [{ id: '', naam: 'Map?', grijs: true, actief: !actief, icoon: MAP_GEEN() }] }];
   if (fav.length) secties.push({ titel: 'Favorieten', vast: true, merk: 'fav', opties: fav.map((c) => Object.assign(optie(c), { merk: '' })) });
   if (rest.length) secties.push({ titel: 'Mappen', vast: true, opties: rest.map(optie) });
-  if (overig.length) secties.push({ titel: 'Overig', merk: 'laag', opties: overig.map((c) => Object.assign(optie(c), { merk: '' })), tal: String(overig.length), ingeklapt: !overig.some((c) => c.id === bewerkStand.map) });
-  keuzeLijst({ titel: 'Welke map?', secties, kies: (id) => mapVeldZetten(id) });
+  if (overig.length) secties.push({ titel: 'Overig', merk: 'laag', opties: overig.map((c) => Object.assign(optie(c), { merk: '' })), tal: String(overig.length), ingeklapt: !overig.some((c) => c.id === actief) });
+  return secties;
+}
+/* "Welke map?" uit het menu van een item zonder map (8 dec, Mark: B): kiezen en meteen verplaatsen zoals Opslaan in
+   het bewerkscherm (§4.5), met Ongedaan maken. Een map zonder kopie hier eerst ophalen; zonder verbinding kan dat
+   niet. In de nieuwe map: geen lijst, niet meer Nieuw, een bezette naam met de herkomst erbij. */
+function mapWisselen(a) {
+  if (!centraalModel) return;
+  keuzeLijst({ titel: 'Welke map?', secties: mapSecties(a.b || ''), kies: (id) => mapVerhuizen(a, id) });
+}
+async function mapVerhuizen(a, doel) {
+  const van = a.b || '', c = doel ? centraalModel.mappen.get(doel) : null;
+  if (doel === van || (doel && !c)) return;
+  if (doel && !(kopieVan(doel) && modelVan(doel))) {
+    if (!navigator.onLine) { sluitMelding(M.map, [{ vet: c.naam }, ' is niet beschikbaar zonder verbinding.']); return; }
+    if (!(await kopieHalen(doel))) { sluitMelding(M.map, [{ vet: c.naam }, ' is nu niet beschikbaar.']); return; }
+  }
+  const huidig = itemVan(a), m = modelVan(doel);
+  if (!huidig || !m) return; // intussen weg
+  const zets = [];
+  if (huidig.lijst) zets.push({ veld: 'lijst', nieuw: '' });
+  if (huidig.nieuw) zets.push({ veld: 'nieuw', nieuw: '' });
+  verplaatsen(a, huidig, zets, [], doel, vrijeNaam(huidig.naam, m.items, a.id, herkomstVan(van)));
 }
 async function mapVeldZetten(id) {
   if (id === bewerkStand.map) return;
@@ -10686,7 +10713,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
   get huidigModel() { return huidigModel; }, get zoekItem() { return zoekItem; }, get itemVan() { return itemVan; },
   get kopieVan() { return kopieVan; }, get mapOpenen() { return mapOpenen; },
   get mapSluiten() { return mapSluiten; }, get mapBewerken() { return mapBewerken; },
-  get mapVerwijderen() { return mapVerwijderen; }, get mapVeldZetten() { return mapVeldZetten; },
+  get mapVerwijderen() { return mapVerwijderen; }, get mapVeldZetten() { return mapVeldZetten; }, get mapVerhuizen() { return mapVerhuizen; },
   get lijstOpenen() { return lijstOpenen; }, get lijstSluiten() { return lijstSluiten; },
   get sluitKeuze() { return sluitKeuze; }, get toonScherm() { return toonScherm; },
   get tekenLijsten() { return tekenLijsten; }, get afgeleid() { return afgeleid; }, get logOpenen() { return logOpenen; },

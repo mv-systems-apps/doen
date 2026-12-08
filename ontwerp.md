@@ -208,7 +208,8 @@ het doosje van Gedaan.
   notitieregel; rechts punaise en ! of ↓. Tik = bewerkscherm; rondje = afvinken (1,5 s grijs, dan Gedaan); naar rechts
   vegen, naar links, lang indrukken en dubbeltik volgens Instellingen › Vegen (standaard afvinken/naar Gedaan,
   leesvenster, het menu van de regel, Niets; Map?: leesvenster). In het menu van een open item in een map staat
-  altijd Welke lijst? (8 dec). Menu (7 dec) is in elke groep een keuze en opent
+  altijd Welke lijst? (8 dec); zonder map op die plek Welke map? (als er mappen zijn): kiezen verplaatst meteen, zonder
+  bewerkscherm, zoals Opslaan daar (geen lijst, niet meer Nieuw, Ongedaan maken; een map zonder kopie eerst ophalen). Menu (7 dec) is in elke groep een keuze en opent
   hetzelfde menu als de rechtermuisknop, bij de vinger; standaard bij vasthouden (ook in Gedaan en op een map of lijst). Laptop: de rechtermuisknop geeft wat de vier gebaren doen
   (Niets niet, dubbel één keer), bij een open item daaronder Vastzetten/Losmaken, Belangrijk/Niet belangrijk,
   Onbelangrijk/Neutraal; in Gedaan de gebaren en altijd Verwijderen; op een map of lijst de gebaren van Mappen en lijsten.
