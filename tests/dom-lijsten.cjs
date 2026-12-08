@@ -564,7 +564,7 @@ module.exports = async () => {
     /* Rechtermuisknop (laptop): sinds 6 dec wat vegen en vasthouden doen (standaard Afvinken, Leesvenster, Welke lijst?), dan pin, ! en pijl. */
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
     const rm = () => d.querySelector('.rijmenu');
-    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Afronden,Leesvenster,Welke lijst?,Vastzetten,Belangrijk,Onbelangrijk' && d.activeElement === rm().querySelector('button'));
+    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Afronden,Leesvenster,Welke lijst?,Vastzetten,Belangrijk,Onbelangrijk,Verwijderen' && d.activeElement === rm().querySelector('button'));
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('Escape: menu dicht', !rm());
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
@@ -1461,7 +1461,7 @@ module.exports = async () => {
       const m = d.querySelector('.rijmenu'); return m ? [...m.children].map((x) => x.classList.contains('menulijn') ? '|' : x.textContent).join(',') : ''; };
     const klik = async (naam) => { [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === naam).click(); await stil(40); };
     const m1 = await menu(rij('Melk'));
-    controle('open actie zonder map: Afronden (8 dec; was Afvinken), Leesvenster (geen Welke lijst?: zonder map niets te kiezen; 8 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'Afronden,Leesvenster,|,Vastzetten,Belangrijk,Onbelangrijk', m1);
+    controle('open actie zonder map: Afronden (8 dec; was Afvinken), Leesvenster (geen Welke lijst?: zonder map niets te kiezen; 8 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'Afronden,Leesvenster,|,Vastzetten,Belangrijk,Onbelangrijk,|,Verwijderen', m1);
     await klik('Vastzetten'); await klik2();
     async function klik2() { await stil(30); }
     const m2 = await menu(rij('Melk'));
@@ -1472,6 +1472,15 @@ module.exports = async () => {
     { await menu(rij('Kaas')); await klik('Onbelangrijk'); const mk = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
       controle('Onbelangrijk → Neutraal (6 dec)', /Neutraal/.test(mk) && !/Niet onbelangrijk/.test(mk), mk);
       await menu(rij('Kaas')); await klik('Neutraal'); }
+    /* Verwijderen onderaan het menu van een open item (8 dec): rood, met Ongedaan maken; niet bij een net afgevinkt item. */
+    { w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vw111', velden: { naam: 'Wegdoen' } }, { actie: 'nieuw', soort: 'item', id: 'vw222', velden: { naam: 'Krabbel', soort: 'notitie' } }]); await stil(40);
+      const mn = await menu(rij('Krabbel')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+      await menu(rij('Wegdoen')); const kn = [...d.querySelectorAll('.rijmenu > *')].pop(), rood = kn.classList.contains('rood');
+      kn.click(); await stil(40);
+      const og = [...d.querySelectorAll('.melding')].find((x) => /Wegdoen verwijderd/.test(x.textContent));
+      controle('Verwijderen: als laatste, rood, ook bij een notitie; het item is weg, melding met Ongedaan maken', rood && kn.textContent === 'Verwijderen' && /\|,Verwijderen$/.test(mn) && !rij('Wegdoen') && !!og, mn);
+      [...og.querySelectorAll('button')].find((b) => /Ongedaan/.test(b.textContent)).click(); await stil(40);
+      controle('Ongedaan maken: het item staat er weer', !!rij('Wegdoen')); }
     w.eval("logOpenen()"); await stil(40);
     const m4 = await menu(rij('Brood')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('in Gedaan: Terugzetten en Leesvenster (de gebaren) en altijd Verwijderen (7 dec), geen pin, ! of pijl', m4 === 'Terugzetten,Leesvenster,Verwijderen', m4);

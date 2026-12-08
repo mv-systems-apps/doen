@@ -809,6 +809,8 @@ M = [
     ('Gedaan lezen: uit doet niets', "if (terug) { handelen(terug); terug = null; }", "if (terug) { terug = null; }"),
     ('Opnieuw stil: toch melding', "  const terug = [{ actie: 'weg', soort: 'item', id: nid }];\n  if (stil) return terug;", "  const terug = [{ actie: 'weg', soort: 'item', id: nid }];"),
     ('Terugzetten stil: tijdstip niet terug', "(h.actie === 'zet' ? Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud })", "(h.actie === 'zet' ? Object.assign({}, h, { oud: h.nieuw, nieuw: '' })"),
+    ('rijmenu: geen Verwijderen bij een open item', "    wegOnder: a.open && !weg ? veegGebaar('weg', doe, ic, '') : null,", "    wegOnder: null,"),
+    ('rijmenu: Verwijderen ook net afgevinkt', "    wegOnder: a.open && !weg ? veegGebaar(", "    wegOnder: a.open ? veegGebaar("),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
