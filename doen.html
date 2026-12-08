@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-1AI6abwB3yFpRkW8+vLjcr5VHSlyHQJnm4am5SIqX+0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-AWXdcHF+2NVM662b1Pl3TOYvvtIRrTNeQN8VZc6FU5I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -60,7 +60,7 @@
   /* Geen knijpzoom (telefoon, touchpad), tenzij Inzoomen aan staat (html.zoom, verderop): dat vergroot alleen het zichtbare deel, waardoor rand en tabbalk
      buiten beeld vallen. Ctrl+ / Ctrl− (de hele pagina) blijft werken; Ctrl+muiswiel niet (de browser
      geeft dat hetzelfde door als knijpen op het touchpad). */
-  html{touch-action:pan-x pan-y}
+  html{touch-action:pan-x pan-y;background:var(--achter)} /* de achtergrond ook op html: de rand om de pagina (even te zien als het toetsenbord opkomt) in de kleur van de app, ook donker (8 dec) */
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;color:var(--tekst);background:var(--achter);
        display:flex;flex-direction:column;overflow:hidden;position:fixed;inset:0}
   /* Vast aan de randen van het scherm (zoals trends) in plaats van 100dvh: die
@@ -639,6 +639,7 @@
   #balk-actie .bewerkknoppen .prul,#keuze .bewerkknoppen .prul{background:var(--oppervlak);border:2px solid var(--rood);border-radius:var(--r);box-sizing:border-box}
   #keuze .bewerkknoppen .prul.opnknop,#balk-actie .bewerkknoppen .prul.opnknop{border-color:var(--accent)}
   #actieNieuw[hidden]{display:none}
+  #actieNieuw:disabled{opacity:.45;cursor:default}
   :is(.segment,.dagen) button:not([aria-checked="true"]),:is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
@@ -906,7 +907,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-164</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-165</div>
   </section>
 </main>
 
@@ -9312,10 +9313,11 @@ function tekenSoort() {
   k.innerHTML = notitie ? BLAADJE_VOL : ACTIE_VOL;
   k.setAttribute('aria-label', notitie ? 'Omzetten naar actie' : 'Omzetten naar notitie');
   $('actieWeg').setAttribute('aria-label', notitie ? 'Notitie verwijderen' : 'Actie verwijderen');
-  /* Nieuw (8 dec, Mark: B): rechts van de prullenbak, alleen bij een open actie; het icoon toont of hij in Nieuw staat. */
+  /* Nieuw (8 dec, Mark: B): rechts van de prullenbak, alleen bij een open actie. Staat hij al in Nieuw, dan is de knop uit
+     (gevuld icoon, niet te tikken): eruit gaat hij door een lijst of datum te kiezen, niet met deze knop. */
   { const kn = $('actieNieuw'), r = bewerkStand.oud ? itemVan(bewerkStand.oud) : null, zien = !notitie && !!r && !r.klaar && soortVan(r) === 'actie';
     kn.hidden = !zien;
-    if (zien) { kn.setAttribute('aria-pressed', String(!!r.nieuw)); kn.innerHTML = INBOX(!!r.nieuw); } }
+    if (zien) { kn.disabled = !!r.nieuw; kn.setAttribute('aria-label', r.nieuw ? 'Staat in Nieuw' : 'Nieuw'); kn.innerHTML = INBOX(!!r.nieuw); } }
 }
 /* Map en Lijst: de map met zijn kleur, of Geen; Lijst alleen bij een map. */
 /* De naam in een Lijst- of Map-veld; zonder keuze een "?" (8 dec: ook bij Map, zoals bij Lijst), voor de schermlezer de tekst. */
@@ -9886,14 +9888,12 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) kladB
 window.addEventListener('pagehide', () => { kladBewaren(); });
 $('actieOpslaan').addEventListener('click', actieOpslaan);
 $('actieWeg').addEventListener('click', actieVerwijderen);
-/* Nieuw in het bewerkscherm: meteen, het scherm sluit (zoals in het leesvenster; de datum gaat eraf) en je springt naar
-   het item in Nieuw; staat hij al in Nieuw, dan gaat hij eruit. Met wijzigingen in het scherm eerst de vraag. */
+/* Nieuw in het bewerkscherm: meteen, het scherm sluit (de datum gaat eraf) en je springt naar het item in Nieuw. Staat
+   hij al in Nieuw, dan is de knop uit. Met wijzigingen in het scherm eerst de vraag. */
 $('actieNieuw').addEventListener('click', () => {
   const o = bewerkStand.oud;
   if (!o) return;
-  /* Wat je wilde toen je tikte (Opslaan met een wijziging haalt een item zelf al uit Nieuw). */
-  const r0 = itemVan(o), wil = !(r0 && r0.nieuw);
-  const doe = () => { const r = itemVan(o); if (!r || r.klaar) return; if (!!r.nieuw !== wil) actieMerk(o.id, 'nieuw', '1', o.b); if (wil) naarNieuw(o.b || '', o.id); };
+  const doe = () => { const r = itemVan(o); if (!r || r.klaar) return; if (!r.nieuw) actieMerk(o.id, 'nieuw', '1', o.b); naarNieuw(o.b || '', o.id); };
   if (bewerkGewijzigd()) actieVraag(doe); else { actieDicht(); doe(); }
 });
 $('actieWeg').innerHTML = PRULLENBAK;

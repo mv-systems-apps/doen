@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (8-12-2026): in gebruik, versie 1352952-164, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (8-12-2026): in gebruik, versie 1352952-165, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -267,7 +267,7 @@ het doosje van Gedaan.
 - Notitieknoppen (datum, regel boven, regel onder): in het bewerkscherm en in het bewerkvenster van Gedaan, links in de kop en alleen met de focus in de notitie; niet bij een map of lijst.
 - Uit Nieuw (8 dec): een bewuste handeling met lijst of datum haalt een item uit Nieuw. Welke lijst? (menu, vegen, dubbeltik): elke keuze, ook Zonder lijst of dezelfde lijst; sluiten zonder keuze niet. Bewerkscherm: Opslaan met een wijziging, of nadat in Welke lijst? iets gekozen is (ook zonder verandering; het kruisje vraagt dan eerst). Een datum zetten is altijd een wijziging.
 - Bewerkscherm (8 dec): geen oog (leesvenster) meer in de kop: links alleen de wisselknop actie/notitie, rechts punaise, ! en ↓ (passen alle drie vanaf 267 px) en het kruisje.
-- Bewerkscherm (8 dec): rechts van de prullenbak de inbox-knop (alleen een open actie): zet meteen in Nieuw (datum eraf), sluit het scherm en springt naar het item; ingedrukt = staat in Nieuw, dan haalt hij hem eruit. Met wijzigingen eerst Wijzigingen opslaan?. Het notitie-icoon in een notitieveld (bewerkscherm en Gedaan) kopieert de notitie; korte melding "Notitie gekopieerd."
+- Bewerkscherm (8 dec): rechts van de prullenbak de inbox-knop (alleen een open actie): zet meteen in Nieuw (datum eraf), sluit het scherm en springt naar het item; staat hij al in Nieuw, dan is de knop uit (gevuld icoon, niet te tikken). Met wijzigingen eerst Wijzigingen opslaan?. Het notitie-icoon in een notitieveld (bewerkscherm en Gedaan) kopieert de notitie; korte melding "Notitie gekopieerd."
 - Rechtermuisknop (8 dec): alleen de menu's van de app, nergens het browsermenu, ook niet op een link of (met een muis) in een invoerveld; op een telefoon blijft lang indrukken in een invoerveld van het toestel (plakken, selecteren).
 - Terugknop (8 dec): sluit eerst een open menu (vergrootglas, titelbalk, regel), daarna pas wat eronder staat.
 - Rechtsklikmenu op een regel (7 dec): de gebaren van In Gedaan en altijd Verwijderen (rood, als laatste).
