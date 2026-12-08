@@ -574,6 +574,14 @@ async def main():
           op(2); gekozen = oud; gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); sorteerKnop(); return uit; }''')
         r = ','.join(str(x).lower() for x in r) if isinstance(r, list) else r
         check('menu van de titelbalk (7 dec, rechtsklik of lang indrukken): de sorteerknop 44 px zonder puntjes; zeven keuzes (ook Acties en Notities, en Donker), 4 px onder de titelbalk, onder de muis, binnen het scherm (aan de rand 8 px ervan), regels 48 px', r == 'true,7,true,true,true,true,true', r)
+        # Gedaan (8 dec): een lange naam op één regel met "…", bij een gedaan item en een gearchiveerde regel, met en zonder notitie.
+        r = await pg.evaluate("""async () => { const lang = 'Een heel lange naam die echt niet op een regel van een telefoon past en dus afgekapt moet worden met puntjes';
+          window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'ln001', velden: { naam: lang + ' een', klaar: window.__doen.datumTekst(new Date()) + 'T08:00' } }, { actie: 'nieuw', soort: 'item', id: 'ln002', velden: { naam: lang + ' twee', notitie: 'met notitie', klaar: window.__doen.datumTekst(new Date()) + 'T08:01' } }]);
+          window.__doen.afgeleid(); window.__doen.toonScherm('gedaan'); await new Promise((x) => setTimeout(x, 120));
+          const nms = [...document.querySelectorAll('#gedaanScherm .logrij .nm')].filter((n) => /heel lange naam/.test(n.textContent));
+          const uit = [nms.length, nms.every((n) => n.getBoundingClientRect().height < 32), nms.every((n) => n.scrollWidth > n.clientWidth && getComputedStyle(n).textOverflow === 'ellipsis'), nms.every((n) => n.getBoundingClientRect().right <= n.closest('.logrij').getBoundingClientRect().right)];
+          window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'ln001' }, { actie: 'weg', soort: 'item', id: 'ln002' }]); window.__doen.afgeleid(); window.__doen.toonScherm('doen'); return uit.join(); }""")
+        check('Gedaan: een lange naam op één regel, afgekapt met "…", binnen de regel (8 dec)', r == '2,true,true,true', r)
         # Met de sneltoetsen achter de namen (laptop, 8 dec): het menu breder, elke keuze op één regel, binnen het scherm.
         r = await pg.evaluate("""async () => { const oud = gekozen, wasG = gekoppeld, mm = window.matchMedia; gekozen = 'cv001'; gekoppeld = true; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); sorteerKnop();
           window.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(window, q)); await new Promise((x) => setTimeout(x, 50));

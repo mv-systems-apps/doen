@@ -487,9 +487,28 @@ module.exports = async () => {
     const rk = (el) => { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }); el.dispatchEvent(e); return e.defaultPrevented; };
     d.getElementById('tab-instellingen').click(); await stil(40);
     const a = d.createElement('a'); a.href = 'https://example.org/'; a.textContent = 'x'; d.getElementById('midden').appendChild(a);
-    controle('rechtermuisknop: tegengehouden op de pagina, een kaart in Instellingen en de tabbalk; niet in het invoerveld en op een link',
-      rk(d.body) && rk(d.querySelector('#scherm-instellingen .rij')) && rk(d.getElementById('tab-doen')) && !rk(d.getElementById('doenTekst')) && !rk(a),
-      [rk(d.body), rk(d.querySelector('#scherm-instellingen .rij')), rk(d.getElementById('tab-doen')), rk(d.getElementById('doenTekst')), rk(a)].join());
+    const veld = d.getElementById('doenTekst');
+    controle('rechtermuisknop op een telefoon (geen muis): tegengehouden op de pagina, een kaart in Instellingen, de tabbalk en een link; niet in het invoerveld (plakken, selecteren)',
+      rk(d.body) && rk(d.querySelector('#scherm-instellingen .rij')) && rk(d.getElementById('tab-doen')) && rk(a) && !rk(veld), [rk(d.body), rk(a), rk(veld)].join());
+    const mm = w.matchMedia; w.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(w, q));
+    controle('met een muis (laptop): overal tegengehouden, ook in het invoerveld (8 dec: alleen de menu\'s van de app)', rk(d.body) && rk(a) && rk(veld), [rk(d.body), rk(a), rk(veld)].join());
+    w.matchMedia = mm;
+    /* De terugknop sluit eerst een open menu (8 dec): vergrootglas, titelbalk, regel; daarna pas het scherm eronder. */
+    d.getElementById('tab-doen').click(); await stil(40);
+    const terug = async () => { w.history.back(); await slaap(150); };
+    d.getElementById('doenLinks').click(); await stil(40);
+    const z1 = w.eval('!!zoekMenuOpen'); await terug();
+    controle('terugknop met het vergrootglasmenu open: het menu dicht, Lijsten blijft voor, geen vraag', z1 && !w.eval('!!zoekMenuOpen') && !d.getElementById('scherm-doen').hidden && !d.getElementById('keuze'));
+    d.querySelector('header').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 20 })); await stil(30);
+    const t1 = !d.getElementById('sorteerMenu').hidden; await terug();
+    controle('terugknop met het menu van de titelbalk open: het menu dicht', t1 && d.getElementById('sorteerMenu').hidden && !d.getElementById('keuze'));
+    d.querySelector('.actierij .tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(30);
+    const r1 = !!d.querySelector('.rijmenu'); await terug();
+    controle('terugknop met het menu van een regel open: het menu dicht', r1 && !d.querySelector('.rijmenu') && !d.getElementById('keuze'));
+    d.getElementById('doenLinks').click(); await stil(40); d.getElementById('doenLinks').click(); await stil(40); d.getElementById('tab-mappen').click(); await stil(40); await terug();
+    controle('menu met een tik gesloten, daarna terug: meteen het tabblad terug (geen dode stap die iets sluit)', !d.getElementById('scherm-doen').hidden, [...d.querySelectorAll('main > section')].filter((x) => !x.hidden).map((x) => x.id).join());
+    await terug();
+    controle('nog een keer terug: meteen de vraag Doen sluiten? (de stap van het gesloten menu wordt overgeslagen)', !!d.getElementById('keuze') && /sluiten/i.test(d.getElementById('keuze').textContent), (d.getElementById('keuze') || {}).textContent || 'geen venster');
     w.close();
   }
   /* 5zDG. Zonder map (8 dec): Map? staat in Mappen onderaan onder de kop "Zonder map", en alleen als er iets zonder map is

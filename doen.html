@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-GklZy1gMMZWFUg3r8N1ErJMR2tggyJ9kvATXPdEPeTg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-1AI6abwB3yFpRkW8+vLjcr5VHSlyHQJnm4am5SIqX+0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -153,7 +153,7 @@
   #mapLijst .maprij[data-id],#mapScherm .maprij[data-id]{touch-action:pan-y}
   .logrij{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--rij);background:var(--oppervlak);font:inherit;color:inherit;text-align:left;cursor:pointer}
   .logrij:first-child{border-top:0}
-  .logrij .nm{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere}
+  .logrij .nm{flex:1;min-width:0;max-width:100%;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* op één regel met "…" (8 dec, Mark), zoals in de lijsten; helemaal in het leesvenster */
   .logrij .sub{display:block;font-size:17px;color:var(--grijs)}
   /* Gedaan (7 dec): wat nog terug kan rechts een grijs Terugzetten-icoon (tik = terug), op de plek van punaise en ! in Lijsten. */
   .logrij.terugbaar{position:relative;padding-right:56px}
@@ -236,7 +236,7 @@
   .actierij:first-child{border-top:0}
   .actierij .tekst{flex:1;min-width:0;min-height:44px;border:0;background:transparent;padding:4px 0;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--tekst)}
   .actierij .nm{font-size:20px;line-height:1.3;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* De naam op één regel met "…"; helemaal in het leesvenster (naar links vegen). Archief niet (.logrij). */
+  /* De naam op één regel met "…"; helemaal in het leesvenster (naar links vegen). Sinds 8 dec ook in Gedaan (.logrij). */
   /* De ruimte tussen naam en teken in een regel (--nmgap); het linkteken en Nieuw trekken die er met hun marge weer af
      (10 px tot de tekening, zoals Thuis). */
   .actierij .nmrij{--nmgap:6px;display:flex;align-items:center;gap:var(--nmgap);min-width:0}
@@ -906,7 +906,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-163</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-164</div>
   </section>
 </main>
 
@@ -2902,6 +2902,11 @@ function sluitenVraag() {
 }
 function basisLaagOpen() { basisLaag = laagOpen(() => () => sluitenVraag()); }
 function laagDicht(l) { if (l) lagen.delete(l.nr); }
+/* Een menu (vergrootglas, titelbalk, regel) als laag (8 dec): de terugknop sluit eerst het menu. open bij het openen,
+   dicht in de sluitfunctie van het menu zelf (die roept de terugknop ook aan). */
+const menuLaag = { zoek: null, titel: null, rij: null };
+function menuLaagOpen(wat, sluit) { laagDicht(menuLaag[wat]); menuLaag[wat] = laagOpen(() => { menuLaag[wat] = null; sluit(); return true; }); }
+function menuLaagDicht(wat) { laagDicht(menuLaag[wat]); menuLaag[wat] = null; }
 
 /* ---------- deelschermen ---------- */
 /* De editor, Archief, Backups en Logboek openen in één laag
@@ -6409,9 +6414,10 @@ for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, (
 /* De klik die na lang indrukken komt: niet ook nog die ene kop klappen; geen contextmenu. */
 document.addEventListener('click', (e) => { if (kopLang.slik) { kopLang.slik = false; e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('contextmenu', (e) => { if (kopLang.slik || kopLang.kop) e.preventDefault(); }, true);
-/* Geen browsermenu bij de rechtermuisknop waar de app geen eigen menu heeft (8 dec, Mark; de app is een app, geen
-   pagina). Wel in een invoerveld (plakken, spelling) en op een link (openen in een nieuw tabblad). */
-document.addEventListener('contextmenu', (e) => { if (!(e.target.closest && e.target.closest('input, textarea, a[href]'))) e.preventDefault(); });
+/* Geen browsermenu bij de rechtermuisknop (8 dec, Mark; de app is een app, geen pagina): alleen de menu's van de app.
+   Sinds 164 overal, ook op een link en, met een muis, in een invoerveld (plakken: Ctrl+V). Op een telefoon blijft lang
+   indrukken in een invoerveld van het toestel: daar zit plakken en selecteren. */
+document.addEventListener('contextmenu', (e) => { if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });
 /* Een rij vegen (aanraken), in Lijsten en Archief. Naar rechts = het rondje (afvinken), naar links = Welke lijst? (zonder map het leesvenster); lang indrukken = het leesvenster; in Archief naar links = verwijderen, met Ongedaan maken. Een rij heeft touch-action: pan-y: verticaal scrollt de telefoon zelf (dan komt
    pointercancel), opzij komt bij de app. Zo hoeft scrollen nooit op de app te wachten (alles passief).
    Loslaten na een derde van de breedte voert het uit, anders schuift de rij terug. */
@@ -6654,7 +6660,7 @@ $('midden').addEventListener('pointercancel', (e) => {
    (in een map) Welke lijst?; op een map of lijst alleen Lezen. Op een telefoon meldt Android lang indrukken ook als contextmenu: geen menu; daar komt
    Welke lijst? van de eigen timer (rijLang), niet hiervan (anders twee keer). */
 const rijMenu = { el: null, terug: null };
-function rijMenuDicht() { if (rijMenu.el) { rijMenu.el.remove(); rijMenu.el = null; const t = rijMenu.terug; rijMenu.terug = null; if (t && t.isConnected) t.focus({ preventScroll: true }); } }
+function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.remove(); rijMenu.el = null; const t = rijMenu.terug; rijMenu.terug = null; if (t && t.isConnected) t.focus({ preventScroll: true }); } }
 /* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
 const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
@@ -6705,7 +6711,7 @@ function rijMenuOpen(r, x, y, act) {
   const px = x || y ? x : rr.left + 52, py = x || y ? y : rr.bottom;
   m.style.left = Math.max(8, Math.min(px, window.innerWidth - mr.width - 8)) + 'px';
   m.style.top = Math.max(8, Math.min(py, window.innerHeight - mr.height - 8)) + 'px';
-  rijMenu.el = m; rijMenu.terug = r.querySelector('.tekstknop') || null;
+  rijMenu.el = m; rijMenu.terug = r.querySelector('.tekstknop') || null; menuLaagOpen('rij', rijMenuDicht);
   m.querySelector('button').focus({ preventScroll: true });
 }
 document.addEventListener('pointerdown', (e) => { if (rijMenu.el && !rijMenu.el.contains(e.target)) { rijMenu.terug = null; rijMenuDicht(); } }, true);
@@ -8171,7 +8177,7 @@ const PLAT_IC = icoon('PLAT_IC');
 function titelMenuDicht() {
   const m = $('sorteerMenu');
   if (m.hidden) return;
-  m.hidden = true; m.textContent = '';
+  m.hidden = true; m.textContent = ''; menuLaagDicht('titel');
 }
 /* Na het menu de focus terug waar hij was (met het toetsenbord geopend). */
 const kopMenu = { terug: null };
@@ -8222,7 +8228,7 @@ function titelMenu(toetsen, x) {
   /* Net onder de titelbalk, onder je vinger of de muis (binnen het scherm); met het toetsenbord rechts. */
   const vw = document.documentElement.clientWidth;
   m.style.top = Math.round(document.querySelector('header').getBoundingClientRect().bottom + 4) + 'px';
-  m.hidden = false;
+  m.hidden = false; menuLaagOpen('titel', titelMenuDicht);
   const b = m.offsetWidth || 230; // pas zichtbaar te meten
   m.style.left = Math.round(Math.max(8, x == null ? vw - 8 - b : Math.min(vw - 8 - b, x - b / 2))) + 'px';
   if (toetsen) (m.querySelector('[aria-checked="true"]') || m.querySelector('button')).focus();
@@ -9058,7 +9064,7 @@ const ZOEKMENU_IC = { '*': () => STER_GEEL(true, 22), '^': () => PIN(true), '!':
 let zoekMenuOpen = null; // de knop waarvan het menu open is
 function zoekMenuDicht() {
   if (!zoekMenuOpen) return;
-  zoekMenuOpen.setAttribute('aria-expanded', 'false');
+  zoekMenuOpen.setAttribute('aria-expanded', 'false'); menuLaagDicht('zoek');
   zoekMenuOpen = null; tagLijst.hidden = true; tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Tags'); tagLijst.dataset.soort = 'tags';
 }
 /* Het zoekmenu van een balk: knop, vak en welke keuzes. */
@@ -9081,7 +9087,7 @@ function zoekMenu(knop, vak, keuzes) {
     tagLijst.appendChild(b);
   }
   tagLijstTonen(vak);
-  zoekMenuOpen = knop; knop.setAttribute('aria-expanded', 'true');
+  zoekMenuOpen = knop; knop.setAttribute('aria-expanded', 'true'); menuLaagOpen('zoek', zoekMenuDicht);
 }
 /* Buiten het menu tikken of Escape: dicht. */
 document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.contains(e.target) && !zoekMenuOpen.contains(e.target)) zoekMenuDicht(); }, true);
