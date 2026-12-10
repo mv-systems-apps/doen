@@ -993,7 +993,7 @@ async def main():
         zicht = "() => getComputedStyle(document.querySelector('#actieScherm .notknoppen')).display === 'none' ? 'hidden' : 'visible'"
         z0 = await pg.evaluate(zicht)
         await pg.click('#actieNotitie'); await stil(pg, 80); z1 = await pg.evaluate(zicht)
-        await pg.click('#actieScherm .notknop[aria-label="Tag"]'); await stil(pg, 80)
+        await pg.click('#actieScherm .notknop[aria-label="Datum bovenaan"]'); await stil(pg, 80)
         z2 = await pg.evaluate("() => [getComputedStyle(document.querySelector('#actieScherm .notknoppen')).display === 'none' ? 'hidden' : 'visible', document.activeElement.id].join('/')")
         await pg.click('#actieNaam'); await stil(pg, 80); z3 = await pg.evaluate(zicht)
         await pg.keyboard.press('Tab'); await stil(pg, 80); z4 = await pg.evaluate(zicht)
@@ -1034,7 +1034,7 @@ async def main():
             lees = []
             tm = await op.evaluate('metToetsen')
             tb.append((bw, kop, lees, tm)); await octx.close()
-        check('toetsenbord: notitie- en merkknoppen samen in de kop; wat niet past verbergt de kop van rechts af (8 dec: zonder oog een meer, met de vierde notitieknop Tag weer een minder); 280–420 px', all(t and k == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'][:len(k)] for (_, k, l, t) in tb) and len(tb[3][1]) == 2, str([(w, k, t) for (w, k, l, t) in tb]))
+        check('toetsenbord: notitie- en merkknoppen samen in de kop; wat niet past verbergt de kop van rechts af (8 dec: zonder oog een meer, 10 dec: met twee notitieknoppen passen ze bij 420 px alle drie); 280–420 px', all(t and k == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'][:len(k)] for (_, k, l, t) in tb) and len(tb[3][1]) == 3 and len(tb[0][1]) == 1, str([(w, k, t) for (w, k, l, t) in tb]))
         # Iconen in de kop van het bewerkscherm en in het leesvenster allemaal 24 px (4 dec).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const maat = (sel) => [...document.querySelectorAll(sel)].filter((s) => s.closest('button').offsetParent).map((s) => Math.round(s.getBoundingClientRect().width) + 'x' + Math.round(s.getBoundingClientRect().height));
           window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await w(); const kop = maat('#actieScherm .wdkop button svg'); document.getElementById('actieNotitie').focus(); await w(); const not = maat('#actieScherm .wdkop .notknop svg'); window.__doen.actieDicht();
@@ -1086,8 +1086,8 @@ async def main():
           return uit.join('|'); }''')
         check('zoekvelden: vergrootglas op een licht grijs vlak (Lijsten, Mappen, Archief, Welke lijst?)', r.count('rgb(243, 245, 248)') == 4, r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
-        r = await pg.evaluate("() => [typeof REGEL_BOVEN, typeof REGEL_ONDER, document.querySelectorAll('#actieScherm .wdkop .notknop').length].join()")
-        check('regel boven en regel onder zijn weg (10 dec): alleen log en tag', r == 'undefined,undefined,2', r)
+        r = await pg.evaluate("() => [typeof REGEL_BOVEN, typeof REGEL_ONDER].join()")
+        check('regel boven en regel onder zijn weg (10 dec): geen iconen meer', r == 'undefined,undefined', r)
         # Greepje bovenaan elk venster (5 dec): tik = groter/kleiner (alleen als de inhoud niet past), naar boven slepen = vol,
         # naar beneden: terugveren of sluiten.
         # Leesvenster met een lange notitie: dat mag al tot onder de titelbalk, dus geen Groter (alleen dichtvegen).
