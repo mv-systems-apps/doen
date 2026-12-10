@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-PGKu2ecO2bmv8045oIoz288U3GV4j/AjCC6y696XHy4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Xbnj9eR2jVr6brkJFAtTbHjbQoKnxbLhziYRVOeNLrU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -914,7 +914,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-176</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-177</div>
   </section>
 </main>
 
@@ -2472,7 +2472,7 @@ function notitieLijst(model) {
 }
 function notitieVan(r, model) {
   return { id: r.id, naam: r.naam, soort: 'notitie', notitie: r.notitie || '', link: veiligeLink(r.link) || '',
-    lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', prio: r.prio || '', klaar: r.klaar || '', open: !r.klaar, datum: '', herhaal: '', rec: r };
+    lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', prio: r.prio || '', klaar: r.klaar || '', open: !r.klaar, datum: '', herhaal: '', nieuw: r.nieuw === '1', rec: r }; // nieuw: ook een notitie kan in Nieuw staan (10 dec)
 }
 
 /* Een actie afvinken (a: uit actieLijst; record: het record in het model). archiefRegelId: id voor Archief, of '' (uit). */
@@ -6529,6 +6529,8 @@ function veegActies(r) {
     link: a.open && !weg && veiligeLink(a.link) ? { naam: 'Volg link', doe: () => linkOpenen(a.link) } : null,
     /* Een open item: Verwijderen onderaan het menu, zoals in Gedaan (8 dec); met Ongedaan maken. */
     wegOnder: a.open && !weg ? veegGebaar('weg', doe, ic, '') : null,
+    /* Naar inbox of Uit inbox, onder Welke lijst? (10 dec); daarna spring je naar het item. */
+    inbox: a.open && !weg ? { naam: a.nieuw ? 'Uit inbox' : 'Naar inbox', doe: () => { actieMerk(a.id, 'nieuw', '1', inMap ? r.dataset.b : undefined); naarNieuw(a.b || '', a.id); } } : null,
     map: a.open && !weg && !a.b && centraalModel && centraalModel.mappen.size ? { naam: 'Welke map?', doe: () => mapWisselen(a) } : null };
 }
 /* Dubbelklik of dubbeltik op een actie, notitie of Archief-regel (Instellingen › Vegen, standaard Niets). Alleen als er
@@ -6720,6 +6722,7 @@ function rijMenuKeuzes(act) {
   /* Een open item: Welke lijst? altijd (8 dec; dubbeltik staat standaard op Niets). */
   if (act.lijst && !uit.some((k) => k[3] === 'lijst')) uit.push([MENU_IC.lijst(), act.lijst.naam, act.lijst.doe, 'lijst']);
   else if (act.map) uit.push([MENU_IC.map(), act.map.naam, act.map.doe, 'map']); // zonder map: Welke map? op die plek
+  if (act.inbox) uit.push([MENU_IC.inb(), act.inbox.naam, act.inbox.doe, 'inbox']);
   if (act.link) uit.push([MENU_IC.link(), act.link.naam, act.link.doe, 'link']);
   if (act.merk) {
     const { id, b } = act.merk, it = itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
@@ -6734,9 +6737,10 @@ function rijMenuKeuzes(act) {
   if (act.wegOnder && !uit.some((k) => k[3] === 'weg')) { if (uit.length) uit.push('-'); uit.push([MENU_IC.weg(), act.wegOnder.naam, act.wegOnder.doe, 'weg']); }
   return uit;
 }
-function rijMenuOpen(r, x, y, act) {
+/* klaar: de keuzes zelf (het menu van een filterknop), in plaats van die van een regel. */
+function rijMenuOpen(r, x, y, act, klaar) {
   rijMenuDicht();
-  const keuzes = rijMenuKeuzes(act);
+  const keuzes = klaar || rijMenuKeuzes(act);
   if (!keuzes.length) return;
   const m = document.createElement('div'); m.className = 'rijmenu'; m.setAttribute('role', 'menu');
   for (const k of keuzes) {
@@ -6757,6 +6761,17 @@ function rijMenuOpen(r, x, y, act) {
   m.querySelector('button').focus({ preventScroll: true });
 }
 document.addEventListener('pointerdown', (e) => { if (rijMenu.el && !rijMenu.el.contains(e.target)) { rijMenu.terug = null; rijMenuDicht(); } }, true);
+/* Rechtermuisknop op een filterknop (10 dec): een menu met wat vasthouden en dubbeltik daar doen (Instellingen › Vegen ›
+   Filterknoppen), in die volgorde; Niets staat er niet in, en twee keer hetzelfde één keer. Alleen met een muis: op een
+   telefoon is lang indrukken het vasthouden zelf. */
+document.addEventListener('contextmenu', (e) => {
+  const f = metMuis() && e.target.closest ? e.target.closest('#doenFilters button') : null;
+  if (!f) return;
+  e.preventDefault();
+  const ic = { sort: SORT_DATUM, indeling: LIJST_IC, donker: MAAN_IC(ACCENT) }, keuzes = [];
+  for (const g of ['h', 'd']) { const w = filterGebaar[g]; if (w !== 'niets' && !keuzes.some((k) => k[3] === w)) keuzes.push([ic[w], FILTERGEBAAR_NAAM[w], () => filterGebaarDoen(g), w]); }
+  if (keuzes.length) rijMenuOpen(f, e.clientX, e.clientY, null, keuzes);
+});
 /* Het menu van een regel via een gebaar (Menu, 7 dec): bij de vinger (laatste aanraking op die regel), anders links op de regel. */
 const rijPunt = { rij: null, x: 0, y: 0 };
 $('midden').addEventListener('pointerdown', (e) => { const r = e.target.closest && e.target.closest(VEEG_RIJ); Object.assign(rijPunt, { rij: r || null, x: e.clientX, y: e.clientY }); }, { passive: true, capture: true });
@@ -8762,16 +8777,16 @@ function lijstenBlokken(st) {
   /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
   /* Nieuw: alleen bij Alles, in een eigen blok; niet bij Ooit (daar staat alleen wat bewust geen datum heeft). */
   const inF = (a) => !actief || (actief === 'ooit' && a.nieuw ? false : inFilter(a.datum, actief, vandaag, a.herhaal));
-  const nieuwRijen = !z && (!actief || actief === 'alles') ? open.filter((a) => a.nieuw && (!gekozen || a.b === gekozen)) : [];
+  const nieuwRijen = !z && (!actief || actief === 'alles') ? open.filter((a) => a.nieuw && (!gekozen || a.b === gekozen)).concat(zichtN.filter((n) => n.nieuw && (!gekozen || n.b === gekozen))) : [];
   const inNieuw = new Set(nieuwRijen.map((a) => a.id));
   const openF = open.filter(inF);
   /* Notities (geen datum) bij Alles en bij Ooit (eerder alleen Alles). */
   const notInF = !actief || actief === 'alles' || actief === 'ooit';
-  const notF = notInF ? zichtN : [];
+  const notF = notInF ? zichtN.filter((n) => !(actief === 'ooit' && n.nieuw)) : []; // een notitie in Nieuw staat niet bij Ooit (zoals een actie)
   const blokken = [];
   /* Vastgezet: in elk filter bovenaan (ook wat buiten het filter valt), en dan niet nog eens eronder. Zoeken binnen
      een filter: ook hiervan alleen wat in dat filter hoort. Notities: alleen bij Alles. */
-  const vast = (z && actief ? openF : open).filter((a) => a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => n.vast));
+  const vast = (z && actief ? openF : open).filter((a) => a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => n.vast && !inNieuw.has(n.id)));
   const vastRijen = volgorde(vast).map(([x, g]) => [x, g === 'laat' ? 'laat' : 'vast']);
   /* Eén lijst: zoals tijdens zoeken één blok zonder koppen, vastgezet eerst, de lijst achter de datum. */
   const plat = !z && !!gekozen && platLijst;
@@ -8790,7 +8805,7 @@ function lijstenBlokken(st) {
     const vgl = (x, y) => ((y.rec.op || '') < (x.rec.op || '') ? -1 : (y.rec.op || '') > (x.rec.op || '') ? 1 : (volg.get(y.id) || 0) - (volg.get(x.id) || 0));
     blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort(vgl).map((x) => [x, 'nieuw']), { inbox: true, metLijst: true }]);
   }
-  const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => !n.vast));
+  const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => !n.vast && !inNieuw.has(n.id)));
   /* Zoeken: geen lijstkoppen; alles in één blok, vastgezet eerst, dan volgens de sorteerknop; in elke
      regel de lijst achter de datum. Gedaan blijft eronder. */
   if (z || plat) { const rijen = vastRijen.concat(volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest)); if (rijen.length) blokken.push([z ? 'zoek' : 'plat', '', rijen, { metLijst: true }]); }
@@ -9087,8 +9102,9 @@ function actieToevoegen(soort) {
     if (bestaand.datum && periodeGrenzen(bestaand.datum).eind < datumTekst(new Date())) handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld: 'datum', oud: bestaand.datum, nieuw: '' }], bestaand.b));
   }
   else if (!bestaand) {
-    /* Nieuw komt in Lijst?, of in de lijst die je net koos. */
-    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, inLijst ? { lijst: inLijst } : {}, soort === 'notitie' ? { soort: 'notitie' } : { nieuw: '1' }, tk.vast ? { vast: '1' } : {}, tk.prio ? { prio: tk.prio } : {}, aangemaakt()) }], gekozen));
+    /* Nieuw komt in Nieuw; koos je net een lijst (het icoon in de titel van die lijst), dan meteen in die lijst en
+       niet eerst in Nieuw (10 dec): de lijst kiezen was al de bewuste handeling. */
+    handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, inLijst ? { lijst: inLijst } : {}, soort === 'notitie' ? { soort: 'notitie' } : inLijst ? {} : { nieuw: '1' }, tk.vast ? { vast: '1' } : {}, tk.prio ? { prio: tk.prio } : {}, aangemaakt()) }], gekozen));
   }
   const a = zoekItem(id);
   itemTonen(a, id);
@@ -9407,7 +9423,7 @@ function tekenSoort() {
   $('actieWeg').setAttribute('aria-label', notitie ? 'Notitie verwijderen' : 'Actie verwijderen');
   /* Nieuw (8 dec, Mark: B): rechts van de prullenbak, alleen bij een open actie; een aan/uit-knop. Staat hij in Nieuw,
      dan heeft de knop de kleuren van het bakje (rand en vlak), en haalt een tik hem eruit. */
-  { const kn = $('actieNieuw'), r = bewerkStand.oud ? itemVan(bewerkStand.oud) : null, zien = !notitie && !!r && !r.klaar && soortVan(r) === 'actie';
+  { const kn = $('actieNieuw'), r = bewerkStand.oud ? itemVan(bewerkStand.oud) : null, zien = !!r && !r.klaar;
     kn.hidden = !zien;
     if (zien) { kn.setAttribute('aria-pressed', String(!!r.nieuw)); kn.innerHTML = INBOX(!!r.nieuw); } }
 }
@@ -9987,7 +10003,7 @@ $('actieNieuw').addEventListener('click', () => {
   if (!o) return;
   /* Wat je wilde toen je tikte (Opslaan met een wijziging haalt een item zelf al uit Nieuw). */
   const r0 = itemVan(o), wil = !(r0 && r0.nieuw);
-  const doe = () => { const r = itemVan(o); if (!r || r.klaar) return; if (!!r.nieuw !== wil) actieMerk(o.id, 'nieuw', '1', o.b); if (wil) naarNieuw(o.b || '', o.id); };
+  const doe = () => { const r = itemVan(o); if (!r || r.klaar) return; if (!!r.nieuw !== wil) actieMerk(o.id, 'nieuw', '1', o.b); naarNieuw(o.b || '', o.id); }; // ook eruit: naar zijn plek in de lijst (10 dec)
   if (bewerkGewijzigd()) actieVraag(doe); else { actieDicht(); doe(); }
 });
 $('actieWeg').innerHTML = PRULLENBAK;

@@ -764,7 +764,10 @@ module.exports = async () => {
     d.getElementById('doenPlus').click(); await stil(50); // + voegt meteen een actie toe (2 dec laat)
     const item = (n) => JSON.parse(JSON.stringify(w.__doen.acties.concat(w.__doen.notities).filter((x) => x.naam === n).map((x) => x.lijst || '')));
     controle('toegevoegd in Tuin; daarna niets meer gekozen', item('Snoeien').join() === 'l1111' && w.__doen.lijstKeus === null && !d.querySelector('#doenLijst .kopbalk.keus') && vak.placeholder === 'Actie of notitie', item('Snoeien').join());
+    { const sn = w.__doen.acties.find((x) => x.naam === 'Snoeien'), rij = d.querySelector('#doenLijst .actierij[data-id="' + sn.id + '"]');
+      controle('in een gekozen lijst toegevoegd: meteen in die lijst, niet eerst in Nieuw (10 dec)', !sn.nieuw && !sn.rec.nieuw && !!rij && rij.closest('[data-blok]').dataset.blok === 'lijst:l1111', String(sn.rec.nieuw) + ' ' + (rij ? rij.closest('[data-blok]').dataset.blok : '-')); }
     vak.value = 'Maaien'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await stil(50);
+    { const ma = w.__doen.acties.find((x) => x.naam === 'Maaien'); controle('zonder gekozen lijst toegevoegd: gewoon in Nieuw', !!ma && ma.rec.nieuw === '1'); }
     controle('het volgende item weer in Lijst?', item('Maaien').join() === '', item('Maaien').join());
     kies('l1111').click(); await stil(30); vak.focus(); await stil(20); vak.blur(); await stil(30);
     controle('review: net na het verlaten nog even niet opnieuw getekend (de tik gaat niet verloren)', !!w.__doen.lijstKeus);

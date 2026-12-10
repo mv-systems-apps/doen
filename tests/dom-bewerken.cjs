@@ -485,6 +485,70 @@ module.exports = async () => {
       controle('map bewerken: geen regelovergangen in naam en link', eenRegel(n) && eenRegel(l)); }
     w.close();
   }
+  /* 5zDQ. Rechtermuisknop op een filterknop (10 dec): een menu met de acties van vasthouden en dubbeltik (Instellingen ›
+     Vegen › Filterknoppen), vasthouden eerst; alleen met een muis. */
+  if (deel('5zDQ rechtermuisknop op een filter: menu met vasthouden en dubbeltik (10 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iq001', velden: { naam: 'Bellen', datum: w.__doen.datumTekst(new Date()) } }], w.__doen.gekozen)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const rechts = async () => { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 60 }); d.querySelector('#doenFilters button').dispatchEvent(e); await stil(60); return [...d.querySelectorAll('.rijmenu [role="menuitem"]')].map((b) => b.textContent.trim()); };
+    controle('zonder muis (telefoon): geen menu op een filterknop', (await rechts()).length === 0);
+    w.eval('metMuis = () => true');
+    const m1 = await rechts();
+    controle('met een muis: het menu met eerst vasthouden (Per lijst / Eén lijst), dan dubbeltik (Op datum / A–Z)', m1.join('|') === 'Per lijst / Eén lijst|Op datum / A–Z', m1.join('|'));
+    const plat0 = w.eval('platLijst');
+    d.querySelector('.rijmenu [role="menuitem"]').click(); await stil(60);
+    controle('een keuze doet wat vasthouden doet (de indeling wisselt) en het menu is weg', w.eval('platLijst') !== plat0 && !d.querySelector('.rijmenu'));
+    w.eval("filterGebaar = { h: 'sort', d: 'sort' }"); const m2 = await rechts(); w.eval('rijMenuDicht()');
+    w.eval("filterGebaar = { h: 'niets', d: 'donker' }"); const m3 = await rechts(); w.eval('rijMenuDicht()');
+    w.eval("filterGebaar = { h: 'niets', d: 'niets' }"); const m4 = await rechts();
+    controle('twee keer hetzelfde staat er één keer; Niets staat er niet in; alles Niets: geen menu', m2.join('|') === 'Op datum / A–Z' && m3.join('|') === 'Licht / donker' && m4.length === 0, [m2.join('|'), m3.join('|'), m4.length].join(' ; '));
+    w.close();
+  }
+
+  /* 5zDP. De inbox (10 dec): ook een notitie kan in Nieuw (knop in het bewerkscherm); in het menu van een regel staat
+     Naar inbox of Uit inbox, onder Welke lijst?; erin én eruit spring je naar het item. */
+  if (deel('5zDP inbox: notitie in Nieuw, Naar/Uit inbox in het menu, springen (10 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lp001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'ip001', velden: { naam: 'Idee', soort: 'notitie', lijst: 'lp001' } }, { actie: 'nieuw', soort: 'item', id: 'ip002', velden: { naam: 'Snoeien', lijst: 'lp001', datum: vandaag } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(40);
+    const blokVan = (id) => { const r = d.querySelector('#doenLijst .actierij[data-id="' + id + '"]'); return r ? r.closest('[data-blok]').dataset.blok : ''; };
+    const rec = (id) => w.__doen.modelVan(huis).items.get(id);
+    controle('begin: de notitie in zijn lijst', blokVan('ip001') === 'lijst:lp001' && !rec('ip001').nieuw);
+    w.__doen.actieOpenen('ip001'); await stil(60);
+    const kn = d.getElementById('actieNieuw');
+    controle('bewerkscherm van een notitie: de inbox-knop staat er', !kn.hidden && kn.getAttribute('aria-pressed') === 'false');
+    kn.click(); await stil(120);
+    const r1 = d.querySelector('#doenLijst .actierij[data-id="ip001"]');
+    controle('notitie naar de inbox: in het blok Nieuw en niet meer in zijn lijst; het scherm dicht en de regel licht op', rec('ip001').nieuw === '1' && blokVan('ip001') === 'nieuw' && d.querySelectorAll('#doenLijst .actierij[data-id="ip001"]').length === 1 && d.getElementById('actieScherm').hidden && !!r1 && r1.classList.contains('oplicht'), blokVan('ip001'));
+    w.eval("lijstenStand.filter = 'ooit'; tekenLijsten()"); await stil(40);
+    controle('een notitie in Nieuw staat niet bij Ooit (zoals een actie)', !d.querySelector('#doenLijst .actierij[data-id="ip001"]'));
+    w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(40);
+    const menu = async (id) => { const r = d.querySelector('#doenLijst .actierij[data-id="' + id + '"]'); r.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 })); await stil(60); return [...d.querySelectorAll('.rijmenu button, #rijMenu button, [role="menu"] [role="menuitem"]')]; };
+    let ks = await menu('ip001');
+    const namen = () => ks.map((b) => b.textContent.trim());
+    controle('menu van een notitie in Nieuw: Uit inbox, direct onder Welke lijst?', namen().indexOf('Uit inbox') === namen().indexOf('Welke lijst?') + 1 && namen().indexOf('Welke lijst?') !== -1, namen().join('|'));
+    ks.find((b) => b.textContent.trim() === 'Uit inbox').click(); await stil(120);
+    const r2 = d.querySelector('#doenLijst .actierij[data-id="ip001"]');
+    controle('Uit inbox: terug in zijn lijst, en je springt erheen (de regel licht op)', !rec('ip001').nieuw && blokVan('ip001') === 'lijst:lp001' && !!r2 && r2.classList.contains('oplicht'), blokVan('ip001'));
+    ks = await menu('ip002');
+    controle('menu van een actie buiten Nieuw: Naar inbox', namen().indexOf('Naar inbox') === namen().indexOf('Welke lijst?') + 1, namen().join('|'));
+    ks.find((b) => b.textContent.trim() === 'Naar inbox').click(); await stil(120);
+    const r3 = d.querySelector('#doenLijst .actierij[data-id="ip002"]');
+    controle('Naar inbox (actie met een datum): in Nieuw, de datum eraf, de regel licht op', rec('ip002').nieuw === '1' && !rec('ip002').datum && blokVan('ip002') === 'nieuw' && !!r3 && r3.classList.contains('oplicht'));
+    w.__doen.actieOpenen('ip002'); await stil(60);
+    controle('bewerkscherm: de knop ingedrukt (staat in Nieuw)', d.getElementById('actieNieuw').getAttribute('aria-pressed') === 'true');
+    d.getElementById('actieNieuw').click(); await stil(120);
+    const r4 = d.querySelector('#doenLijst .actierij[data-id="ip002"]');
+    controle('bewerkscherm, uit de inbox: terug in zijn lijst en je springt erheen (10 dec; sprong eerst alleen bij erin)', !rec('ip002').nieuw && blokVan('ip002') === 'lijst:lp001' && !!r4 && r4.classList.contains('oplicht'), blokVan('ip002'));
+    w.close();
+  }
+
   /* 5zDO. 10 dec: het notitie-icoon in het leesvenster kopieert de notitie (zonder notitie de link); na een
      notitieknop volgt de cursor het toetsenbord (het scherm wordt daarna pas kleiner); de notitieknoppen in een venster
      zijn zonder focus echt weg; het icoon Smal venster is gevuld als het aan staat. */
@@ -527,7 +591,7 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(40);
     const rec = (id) => w.__doen.huidigModel().items.get(id), kn = () => d.getElementById('actieNieuw');
     w.__doen.actieOpenen('bn002'); await stil(60);
-    controle('notitie: geen inbox-knop', kn().hidden); w.__doen.actieDicht(); await stil(30);
+    controle('notitie: ook een inbox-knop (10 dec), niet ingedrukt', !kn().hidden && kn().getAttribute('aria-pressed') === 'false'); w.__doen.actieDicht(); await stil(30);
     w.__doen.actieOpenen('bn001'); await stil(60);
     controle('open actie: inbox-knop direct rechts van de prullenbak, niet ingedrukt', !kn().hidden && d.getElementById('actieWeg').nextElementSibling === kn() && kn().getAttribute('aria-pressed') === 'false' && kn().getAttribute('aria-label') === 'Nieuw');
     let gekopieerd = null; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { gekopieerd = t; return Promise.resolve(); } } });
