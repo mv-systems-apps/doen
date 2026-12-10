@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-jO2KN+FSiqLSWYMZwh9iID3QqN3Lco4e9QRjZuLXw8A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-lQOlL1JgIl/kYxWvD5Luy2kGfYwVK5eZFt634sLoF6E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -912,7 +912,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-172</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-173</div>
   </section>
 </main>
 
@@ -8651,6 +8651,7 @@ function atOpties(vak, opties) {
   for (const [ic, naam, grijs, tekst] of opties) {
     const k = document.createElement('button');
     k.type = 'button'; k.className = 'tagoptie atoptie'; k.setAttribute('role', 'option');
+    k.dataset.tekst = tekst;
     k.innerHTML = '<span class="h">' + ic + '</span><span class="nm' + (grijs ? ' grijs' : '') + '"></span>';
     k.querySelector('.nm').textContent = naam;
     k.addEventListener('pointerdown', (e) => e.preventDefault());
@@ -9344,8 +9345,27 @@ $('doenTekst').addEventListener('beforeinput', (e) => {
   const vak = $('doenTekst');
   if (e.data !== ' ' || e.isComposing || vak.selectionStart !== vak.value.length || vak.selectionEnd !== vak.value.length) return;
   if (!metAtKeuzes(vak.value) || tagLijst.hidden || tagLijst.dataset.soort !== 'at') return;
-  const ks = tagLijst.querySelectorAll('.atoptie');
-  if (ks.length === 1) { e.preventDefault(); ks[0].click(); }
+  const ks = [...tagLijst.querySelectorAll('.atoptie')];
+  if (ks.length === 1) { e.preventDefault(); ks[0].click(); return; }
+  /* Meer keuzes (10 dec): de spatie vult aan tot waar de keuzes die zo beginnen nog gelijk zijn ("@w" met Werk en
+     Werk Thuis wordt "@Werk "; daarna "t" + spatie "@Werk Thuis "). Is dat een hele naam, dan is die gekozen (zoals een
+     tik); anders blijft de cursor erachter staan om verder te typen. Niets te winnen: een gewone spatie. */
+  const ster = IS_FAV.test(vak.value), getypt = zoekVorm(ster ? '@' + IS_FAV.exec(vak.value)[1] : vak.value);
+  const kand = ks.filter((k) => zoekVorm(k.dataset.tekst).indexOf(getypt) === 0);
+  if (!kand.length) return;
+  if (kand.length === 1) { e.preventDefault(); kand[0].click(); return; }
+  const vormen = kand.map((k) => zoekVorm(k.dataset.tekst));
+  let n = vormen[0].length;
+  for (const v of vormen) { let i = 0; while (i < n && i < v.length && v[i] === vormen[0][i]) i++; n = i; }
+  while (n > 0 && vormen[0][n - 1] === ' ') n--;
+  const stuk = kand[0].dataset.tekst.trim().slice(0, n);
+  if (n <= getypt.length || zoekVorm(stuk) !== vormen[0].slice(0, n)) return;
+  e.preventDefault();
+  const heel = kand.find((k) => zoekVorm(k.dataset.tekst).length === n);
+  if (heel) { heel.click(); return; }
+  vak.value = ster ? '*' + stuk.slice(1) : stuk;
+  vak.dispatchEvent(new Event('input'));
+  atKeuze();
 });
 /* Acties achter elkaar invoeren: het toetsenbord blijft open na +. */
 for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev, (e) => { if (document.activeElement === $('doenTekst')) e.preventDefault(); });

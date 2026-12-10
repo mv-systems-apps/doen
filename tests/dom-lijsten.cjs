@@ -1826,6 +1826,26 @@ module.exports = async () => {
     controle('=Tuin heg: zoekt in de lijst Tuin', !!d.querySelector('#doenLijst .actierij[data-id="it001"]'));
     await toets('Enter'); await stil(60);
     controle('Enter met een treffer: het bovenste item open (bewerkscherm)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Heg knippen');
+    /* Spatie als aanvuller (10 dec): bij meer keuzes tot waar ze nog gelijk zijn; een hele naam is gekozen. Enter blijft. */
+    { const spatie = async () => { const e = new w.InputEvent('beforeinput', { data: ' ', inputType: 'insertText', bubbles: true, cancelable: true }); vak.setSelectionRange(vak.value.length, vak.value.length); vak.dispatchEvent(e); if (!e.defaultPrevented) { vak.value += ' '; vak.dispatchEvent(new w.Event('input')); } await stil(60); return e.defaultPrevented; };
+      await maak('Werk Thuis');
+      w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lk101', velden: { naam: 'Kelderkast' } }, { actie: 'nieuw', soort: 'lijst', id: 'lk102', velden: { naam: 'Keldertrap' } }], huis)); await rust(800);
+      await kiesMapNaam(w, d, 'Huis'); d.getElementById('tab-doen').click(); await stil(30);
+      await typ('@w'); const b1 = await spatie();
+      controle('@w + spatie met Werk en Werk Thuis: tot @Werk (een hele naam, dus met de spatie)', b1 && vak.value === '@Werk ', vak.value);
+      await typ('@Werk t'); const b2 = await spatie();
+      controle('@Werk t + spatie: alleen Werk Thuis past nog: @Werk Thuis ', b2 && vak.value === '@Werk Thuis ', vak.value);
+      await typ('@Huis ke'); const b3 = await spatie();
+      controle('@Huis ke + spatie met Kelderkast en Keldertrap: tot @Huis Kelder, zonder spatie (verder typen)', b3 && vak.value === '@Huis Kelder', vak.value);
+      const b4 = await spatie();
+      controle('nog een spatie, niets meer te winnen: een gewone spatie', !b4 && vak.value === '@Huis Kelder ', vak.value);
+      await typ('@Huis Kelderk'); const b5 = await spatie();
+      controle('@Huis Kelderk + spatie: één lijst past: @Huis Kelderkast ', b5 && vak.value === '@Huis Kelderkast ', vak.value);
+      await typ('=ke'); const b6 = await spatie();
+      controle('=ke + spatie (lijsten van deze map): tot =Kelder', b6 && vak.value === '=Kelder', vak.value);
+      await typ('@Werk Thuis Bellen'); await toets('Enter'); await rust(300);
+      controle('Enter blijft: voegt toe (geen keuze bevestigen)', [...w.__doen.modellen.values()].some((m) => m.map && m.map.naam === 'Werk Thuis' && [...m.items.values()].some((r) => r.naam === 'Bellen')));
+      await typ(''); }
     w.close();
   }
 };
