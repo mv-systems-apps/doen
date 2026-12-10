@@ -474,6 +474,12 @@ controle('naam: index.html en README heten "Doen", zoals de app', () => {
   return (/<title>Doen<\/title>/.test(idx) && />Naar Doen</.test(idx) && /^# Doen\n/.test(rd) && /<title>Doen<\/title>/.test(html)) || 'index.html of README niet "Doen"';
 });
 
+/* index.html is alleen een doorverwijzing, zonder script: daar draait niets (script-src 'none'; 10 dec, review punt 18). */
+controle("index.html: script-src 'none' en geen script in de pagina", () => {
+  const idx = fs.readFileSync(path.join(path.dirname(APP), 'index.html'), 'utf8');
+  return (/default-src 'none'; script-src 'none'; /.test(idx) && !/unsafe-inline'; style/.test(idx.replace("style-src 'self' 'unsafe-inline'", '')) && !/<script\b/i.test(idx) && !/\son[a-z]+\s*=/i.test(idx)) || 'index.html staat nog scripts toe';
+});
+
 /* Elke rij die je veegt (VEEG_RIJ) heeft touch-action pan-y, ook met Inzoomen aan; anders neemt de browser horizontaal
    vegen over en komt er niets aan (6 dec: mappen en lijsten veegden niet op een echte telefoon). */
 controle('vegen: elke rij uit VEEG_RIJ heeft touch-action pan-y (ook bij Inzoomen)', () => {
