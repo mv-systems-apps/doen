@@ -1005,7 +1005,7 @@ async def main():
         kz = "() => [...document.querySelectorAll('#actieScherm .wdkop button')].filter((b) => b.offsetParent).map((b) => b.getAttribute('aria-label')).join(',')"
         k1 = await pg.evaluate(kz); await pg.click('#actieNotitie'); await stil(pg, 80); k2 = await pg.evaluate(kz)
         await pg.evaluate("() => window.__doen.actieDicht()")
-        check('bewerkscherm: buiten de notitie punaise, ! en ↓ in de kop; in de notitie de notitieknoppen; Nieuw niet in het bewerkscherm', k1.split(',')[1:4] == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'] and 'Nieuw' not in k1 and 'Lezen' not in k1 and k2.split(',')[1:5] == ['Regel bovenaan', 'Regel onderaan', 'Datum bovenaan', 'Tag'] and 'Vastzetten' not in k2, k1 + ' / ' + k2)
+        check('bewerkscherm: buiten de notitie punaise, ! en ↓ in de kop; in de notitie de notitieknoppen; Nieuw niet in het bewerkscherm', k1.split(',')[1:4] == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'] and 'Nieuw' not in k1 and 'Lezen' not in k1 and k2.split(',')[1:5] == ['Datum bovenaan', 'Tag', 'Regel bovenaan', 'Regel onderaan'] and 'Vastzetten' not in k2, k1 + ' / ' + k2)
         # Overloop (4 dec): wat niet in de kop van het bewerkscherm past, staat in het leesvenster; niets dubbel, samen alle drie.
         ov = []
         for bw in (280, 296, 310, 320, 360, 1280):
