@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Xbnj9eR2jVr6brkJFAtTbHjbQoKnxbLhziYRVOeNLrU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-CVyOD9sTI6ljrbziTRvnUhDqdnDmRYLyAGeq8WaTXBU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -338,7 +338,7 @@
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
   /* Meldingen blijven bovenaan in beeld, ook als je naar beneden gescrold bent (sticky in het midden). */
-  #meldingen{flex-shrink:0;width:100%;box-sizing:border-box;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 0;max-width:640px;margin:0 auto}
+  #meldingen{flex-shrink:0;width:100%;box-sizing:border-box;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 8px;max-width:640px;margin:0 auto} /* 8 px eronder (10 dec): een gescrolde lijst schoof anders strak onder de melding en zijn schaduw, alsof hij erover lag */
   #meldingen:empty{display:none}
   .melding{background:var(--oranje-bg);color:var(--oranje);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
   /* Ongedaan maken en andere info: leisteen verloop met witte tekst en een witte knop, zodat de melding
@@ -914,7 +914,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-177</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-178</div>
   </section>
 </main>
 
@@ -5577,7 +5577,16 @@ function itemTonen(a, id) {
   }
   tekenLijsten();
   const doel = $('doenLijst');
-  oplichten((blok && doel.querySelector('[data-blok="' + blok + '"] .actierij[data-id="' + id + '"]')) || doel.querySelector('.actierij[data-id="' + id + '"]'));
+  const zoek = () => (blok && doel.querySelector('[data-blok="' + blok + '"] .actierij[data-id="' + id + '"]')) || doel.querySelector('.actierij[data-id="' + id + '"]');
+  let rij = zoek();
+  /* Staat hij verder dan "Toon meer" (10 dec): dat blok uitbreiden tot hij erin staat; anders sprong je nergens heen. */
+  for (let i = 0; a && !rij && i < 40 && doel.querySelector('.meerb'); i++) {
+    /* Zijn eigen blok als dat nog meer heeft; anders (Eén lijst, waar het blok anders heet) elk blok met Toon meer. */
+    const eigen = doel.querySelector('[data-blok="' + blok + '"] .meerb'), welke = eigen ? [blok] : [...doel.querySelectorAll('[data-blok]')].filter((x) => x.querySelector('.meerb')).map((x) => x.dataset.blok);
+    for (const k of welke) lijstenStand.max.set(k, (lijstenStand.max.get(k) || perKeer) + perKeer);
+    tekenLijsten(); rij = zoek();
+  }
+  oplichten(rij);
 }
 /* Naar een item springen, van waar je ook bent (review 7 dec: één plek): vensters en het mapscherm dicht, naar zijn map
    en Lijsten, het vak leeg, het blok open en de regel licht op. false: die map is niet beschikbaar (kiesMap meldde het). */
@@ -6445,7 +6454,8 @@ document.addEventListener('pointerdown', (e) => {
     if (kopLang.kop !== kop || (sc && Math.abs(sc.scrollTop - kopLang.scroll) >= 4)) return;
     kopLang.kop = null;
     if (kop.tagName === 'HEADER') { tril(); kopLang.slik = true; if ($('sorteerMenu').hidden) titelMenu(false, kopLang.x); return; } // de titelbalk: het menu (7 dec)
-    if (filter && filterGebaar.h === 'niets') return; tril(); if (filter) filterGebaarDoen('h'); else allesKlappenVanaf(kop); kopLang.slik = true; // na het klappen: die klikken zelf gaan wel door
+    /* Een filterknop: alleen het gekozen filter (10 dec), zoals dubbeltik. */
+    if (filter && (filterGebaar.h === 'niets' || filter.getAttribute('aria-pressed') !== 'true')) return; tril(); if (filter) filterGebaarDoen('h'); else allesKlappenVanaf(kop); kopLang.slik = true; // na het klappen: die klikken zelf gaan wel door
   }, 500);
 }, { passive: true, capture: true });
 document.addEventListener('pointermove', (e) => { if (kopLang.kop && (Math.abs(e.clientX - kopLang.x) > 10 || Math.abs(e.clientY - kopLang.y) > 10)) { clearTimeout(kopLang.timer); kopLang.kop = null; } }, { passive: true });
@@ -6768,6 +6778,7 @@ document.addEventListener('contextmenu', (e) => {
   const f = metMuis() && e.target.closest ? e.target.closest('#doenFilters button') : null;
   if (!f) return;
   e.preventDefault();
+  if (f.getAttribute('aria-pressed') !== 'true') return; // alleen op het gekozen filter
   const ic = { sort: SORT_DATUM, indeling: LIJST_IC, donker: MAAN_IC(ACCENT) }, keuzes = [];
   for (const g of ['h', 'd']) { const w = filterGebaar[g]; if (w !== 'niets' && !keuzes.some((k) => k[3] === w)) keuzes.push([ic[w], FILTERGEBAAR_NAAM[w], () => filterGebaarDoen(g), w]); }
   if (keuzes.length) rijMenuOpen(f, e.clientX, e.clientY, null, keuzes);
@@ -7982,7 +7993,7 @@ function lijstIcoon(kleur, stippel, maat = 22) {
 }
 const LIJST_IC = icoon('LIJST_IC');
 /* Gedaan leegmaken: dezelfde prullenbak als in de editors, maar leisteen (Ongedaan maken vangt het op). */
-function notitieRij(n, metLijst, inVast) {
+function notitieRij(n, metLijst, inVast, groep) {
   const rij = document.createElement('div');
   const klaar = !n.open || lijstenStand.vertrekt.has(n.id); // gedaan, of net naar Gedaan geveegd
   rij.className = 'actierij notitierij' + (klaar ? ' gedaan' : '') + (lijstenStand.vertrekt.has(n.id) ? ' vertrekt' : '');
@@ -7991,6 +8002,8 @@ function notitieRij(n, metLijst, inVast) {
   rij.querySelector('.blaadje').innerHTML = BLAADJE_RIJ;
   rij.querySelector('.blaadje').setAttribute('aria-label', n.naam + (klaar ? ' heropenen' : ' lezen'));
   rij.querySelector('.nm').textContent = n.naam;
+  /* In Nieuw: het teken achter de naam, behalve in het blok Nieuw zelf (zoals bij een actie; 10 dec). */
+  if (n.nieuw && !klaar && groep !== 'nieuw') naamMetTeken(rij, inNieuwTeken());
   if (n.link) naamMetLink(rij, n.link);
   if (n.vast || n.prio) {
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (n.vast ? ', vastgezet' : '') + (n.prio ? ', ' + PRIO_NAAM[n.prio] : '');
@@ -8011,10 +8024,10 @@ function notitieRij(n, metLijst, inVast) {
 /* inVast: in het blok Vastgezet (daar zegt de kop het al: geen punaise in de regel). */
 function rijVoor(x, vandaag, groep, metLijst, inVast) {
   if (x.soort !== 'notitie') return actieRijUitGeheugen(x, vandaag, groep, metLijst, inVast);
-  const sleutel = [recordSleutel('item', x.rec), 'n', x.vast || metLijst ? lijstNaamVan(x) : '', lijstenStand.vertrekt.has(x.id) ? 'v' : '', x.open ? '' : vandaag, inVast ? 'iv' : ''].join('\u0001'); // gedaan: "vandaag" verschuift
+  const sleutel = [recordSleutel('item', x.rec), 'n', x.vast || metLijst ? lijstNaamVan(x) : '', lijstenStand.vertrekt.has(x.id) ? 'v' : '', x.open ? '' : vandaag, inVast ? 'iv' : '', groep === 'nieuw' ? 'nw' : ''].join('\u0001'); // gedaan: "vandaag" verschuift
   const g = actieGeheugen.get(x.id);
   if (g && g.sleutel === sleutel) return g.rij;
-  const rij = notitieRij(x, metLijst, inVast);
+  const rij = notitieRij(x, metLijst, inVast, groep);
   actieGeheugen.set(x.id, { sleutel, rij, pas: null });
   return rij;
 }

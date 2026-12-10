@@ -1748,6 +1748,13 @@ module.exports = async () => {
     await zetKeuze(w, 'filterGebaar', { d: 'niets', h: 'indeling' });
     const p2 = w.__doen.platLijst; f().click(); await slaap(40); f().click(); await stil(30);
     controle('Niets: dubbeltikken doet niets', w.__doen.platLijst === p2 && w.__doen.sorteerDatum === sd);
+    /* Vasthouden alleen op het gekozen filter (10 dec), zoals dubbeltik; op een ander filter gebeurt er niets. */
+    { const ander = () => d.querySelector('#doenFilters .filter[aria-pressed="false"]'), p3 = w.__doen.platLijst, gekozenFilter = w.__doen.lijstenStand.filter;
+      await vinger(w, ander()); await stil(30);
+      const naAnder = w.__doen.platLijst;
+      w.__doen.lijstenStand.filter = gekozenFilter; w.__doen.tekenLijsten(); await stil(20);
+      await vinger(w, f()); await stil(30);
+      controle('vasthouden op een ander filter doet niets; op het gekozen filter wisselt de indeling (10 dec)', naAnder === p3 && w.__doen.platLijst !== p3, [p3, naAnder, w.__doen.platLijst].join()); }
     w.close();
   }
   /* 5zD9. Vegen bij mappen en lijsten (7 dec; Instellingen › Vegen › Mappen en lijsten): Leesvenster · Bewerken ·

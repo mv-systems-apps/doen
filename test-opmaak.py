@@ -741,6 +741,13 @@ async def main():
           bevestigPaneel({ titel: 'Test?', opJa: () => {} }); await wacht(); const pk = [...document.querySelectorAll('#keuze .bewerkknoppen button')].map(h); window.__doen.sluitKeuze();
           return [zb, ob.paddingTop, ob.paddingBottom, mk.every((x) => x <= zb) && mk.length > 0, bk.every((x) => x <= zb), pk.every((x) => x <= zb) && pk.length > 0].join(); }''')
         check('knoppen onderin, in de melding en in panelen hooguit 48 px (de zoekbalk); onderbalk 8 px boven en onder', r == '48,8px,8px,true,true,true', r)
+        # Melding boven een gescrolde lijst (10 dec): de lijst begint 8 px onder de melding, niet strak eronder (het leek alsof hij erover lag).
+        r = await pg.evaluate('''async () => { const w = (ms) => new Promise((x) => setTimeout(x, ms || 80)); const D = window.__doen; const hs = [];
+          for (let i = 0; i < 40; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'mo' + String(100 + i), velden: { naam: 'Meldruimte ' + i } }); D.handelen(hs); D.toonScherm('doen'); D.lijstenStand.filter = 'alles'; D.tekenLijsten(); await w();
+          const m = document.getElementById('midden'); m.scrollTop = 300; await w(); const id = ongedaanMelding([{ vet: 'Proef' }, ' verwijderd.'], []); await w(150);
+          const r = document.getElementById(id).getBoundingClientRect(), mr = m.getBoundingClientRect(), uit = Math.round(mr.top - r.bottom) + '|' + (m.scrollTop >= 300);
+          meldingWeg(id); D.handelen(hs.map((h) => ({ actie: 'weg', soort: 'item', id: h.id }))); await w(); m.scrollTop = 0; return uit; }''')
+        check('ongedaan-melding boven een gescrolde lijst: 8 px ruimte eronder, de lijst blijft waar hij was (10 dec)', r == '8|true', r)
         # Zoom (10 dec): bij een gebroken zoomstand breekt de datum achter het icoon niet af ("za 12" / "dec").
         zr = []
         for z in [0.3333334, 0.9, 0.8]:

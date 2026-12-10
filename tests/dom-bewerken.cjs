@@ -493,9 +493,10 @@ module.exports = async () => {
     d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iq001', velden: { naam: 'Bellen', datum: w.__doen.datumTekst(new Date()) } }], w.__doen.gekozen)); await stil(60);
     d.getElementById('tab-doen').click(); await stil(40);
-    const rechts = async () => { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 60 }); d.querySelector('#doenFilters button').dispatchEvent(e); await stil(60); return [...d.querySelectorAll('.rijmenu [role="menuitem"]')].map((b) => b.textContent.trim()); };
+    const rechts = async (welk) => { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 60 }); d.querySelector('#doenFilters button[aria-pressed="' + (welk || 'true') + '"]').dispatchEvent(e); await stil(60); return [...d.querySelectorAll('.rijmenu [role="menuitem"]')].map((b) => b.textContent.trim()); };
     controle('zonder muis (telefoon): geen menu op een filterknop', (await rechts()).length === 0);
     w.eval('metMuis = () => true');
+    controle('met een muis op een ander filter dan het gekozen: geen menu (10 dec)', (await rechts('false')).length === 0);
     const m1 = await rechts();
     controle('met een muis: het menu met eerst vasthouden (Per lijst / Eén lijst), dan dubbeltik (Op datum / A–Z)', m1.join('|') === 'Per lijst / Eén lijst|Op datum / A–Z', m1.join('|'));
     const plat0 = w.eval('platLijst');
@@ -526,6 +527,12 @@ module.exports = async () => {
     kn.click(); await stil(120);
     const r1 = d.querySelector('#doenLijst .actierij[data-id="ip001"]');
     controle('notitie naar de inbox: in het blok Nieuw en niet meer in zijn lijst; het scherm dicht en de regel licht op', rec('ip001').nieuw === '1' && blokVan('ip001') === 'nieuw' && d.querySelectorAll('#doenLijst .actierij[data-id="ip001"]').length === 1 && d.getElementById('actieScherm').hidden && !!r1 && r1.classList.contains('oplicht'), blokVan('ip001'));
+    { const teken = (sel) => !!d.querySelector(sel + ' .actierij[data-id="ip001"] .innieuw');
+      const inBlok = teken('#doenLijst [data-blok="nieuw"]');
+      const vak = d.getElementById('doenTekst'); vak.value = 'Idee'; vak.dispatchEvent(new w.Event('input')); await stil(80);
+      const bijZoeken = teken('#doenLijst');
+      vak.value = ''; vak.dispatchEvent(new w.Event('input')); await stil(60);
+      controle('notitie in Nieuw: het inbox-teken achter de naam bij zoeken, niet in het blok Nieuw zelf (10 dec)', !inBlok && bijZoeken, [inBlok, bijZoeken].join()); }
     w.eval("lijstenStand.filter = 'ooit'; tekenLijsten()"); await stil(40);
     controle('een notitie in Nieuw staat niet bij Ooit (zoals een actie)', !d.querySelector('#doenLijst .actierij[data-id="ip001"]'));
     w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(40);
@@ -546,6 +553,18 @@ module.exports = async () => {
     d.getElementById('actieNieuw').click(); await stil(120);
     const r4 = d.querySelector('#doenLijst .actierij[data-id="ip002"]');
     controle('bewerkscherm, uit de inbox: terug in zijn lijst en je springt erheen (10 dec; sprong eerst alleen bij erin)', !rec('ip002').nieuw && blokVan('ip002') === 'lijst:lp001' && !!r4 && r4.classList.contains('oplicht'), blokVan('ip002'));
+    /* Springen naar een item voorbij "Toon meer" (10 dec): het blok breidt uit tot het item erin staat. */
+    { const hs = []; for (let i = 0; i < 70; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'ix' + String(100 + i), velden: { naam: 'Aaa ' + String(100 + i), lijst: 'lp001' } });
+      w.__doen.handelen(w.__doen.metDoel(hs, huis)); await stil(80); w.eval('tekenLijsten()'); await stil(40);
+      const voor = !!d.querySelector('#doenLijst .actierij[data-id="ip002"]'), meer = !!d.querySelector('#doenLijst [data-blok="lijst:lp001"] .meerb');
+      w.eval("naarItem(gekozen, 'ip002')"); await stil(80);
+      const rr = d.querySelector('#doenLijst [data-blok="lijst:lp001"] .actierij[data-id="ip002"]');
+      controle('item voorbij Toon meer: eerst niet getekend; na het springen wel, en het licht op', !voor && meer && !!rr && rr.classList.contains('oplicht'), [voor, meer, !!rr].join()); }
+    { w.eval('meerTerug(); platLijst = true; tekenLijsten()'); await stil(60);
+      const voor = !!d.querySelector('#doenLijst .actierij[data-id="ip002"]');
+      w.eval("naarItem(gekozen, 'ip002')"); await stil(80);
+      const rr = d.querySelector('#doenLijst .actierij[data-id="ip002"]');
+      controle('ook in Eén lijst (het blok heet daar anders): voorbij Toon meer toch gevonden', !voor && !!rr && rr.classList.contains('oplicht'), [voor, !!rr].join()); w.eval('platLijst = false'); }
     w.close();
   }
 
