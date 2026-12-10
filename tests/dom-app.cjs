@@ -370,16 +370,27 @@ module.exports = async () => {
     w.history.back(); await slaap(150);
     const k = vraag();
     controle('terug op Lijsten: titel "Doen" vet en "afsluiten?" (4 dec)', !!vraag() && vraag().querySelector('.kop h3 strong').textContent === 'Doen' && vraag().querySelector('.kop h3').textContent === 'Doen afsluiten?');
-    controle('terug op Lijsten: Doen afsluiten? met Nee | Ja (licht) en daaronder Gedaan (de voorkeur, met de focus)', !!k && [...k.querySelectorAll('.bewerkknoppen .knop')].map((b) => b.textContent).join() === 'Nee,Ja,Gedaan' && !k.querySelector('.knop.rood')
-      && [...k.querySelectorAll('.bewerkknoppen .knop')].slice(0, 2).every((b) => b.classList.contains('tweede')) && !k.querySelector('#sluitenArchief').classList.contains('tweede') && d.activeElement === k.querySelector('#sluitenArchief'));
+    /* 10 dec: de vraag staat op de eerste stap (geen onderste laag, geen eigen stap), zodat nog eens terug de app echt
+       sluit (Android sluit alleen op de echte terugknop). Op de telefoon geen Ja; met een muis wel. */
+    controle('terug op Lijsten: Doen afsluiten? met Nee en daaronder Gedaan (de voorkeur, met de focus); geen Ja op de telefoon (10 dec)', !!k && [...k.querySelectorAll('.bewerkknoppen .knop')].map((b) => b.textContent).join() === 'Nee,Gedaan' && !k.querySelector('.knop.rood')
+      && k.querySelector('.bewerkknoppen .knop').classList.contains('tweede') && !k.querySelector('#sluitenArchief').classList.contains('tweede') && d.activeElement === k.querySelector('#sluitenArchief'));
+    controle('de vraag staat op de eerste stap: geen onderste laag, het venster zonder eigen stap, geen lagen (10 dec)', w.eval('basisLaag') === null && !k.laag && w.eval('lagen.size') === 0 && !(w.history.state && w.history.state.doenLaag));
+    const lengte = w.history.length;
     w.history.back(); await slaap(150);
-    controle('nog eens terug terwijl de vraag openstaat: de vraag dicht, nog in de app op Lijsten', !vraag() && !d.getElementById('scherm-doen').hidden && !!w.eval('basisLaag'));
-    w.history.back(); await slaap(150);
+    controle('nog eens terug: de app doet zelf niets meer (de terugknop sluit hem); geen nieuwe stap (10 dec)', !!vraag() && w.eval('lagen.size') === 0 && w.history.length === lengte);
     vraag().querySelector('.knop.tweede').click(); await stil(50);
-    controle('Nee: blijven, de vraag komt de volgende keer weer', !vraag() && !d.getElementById('scherm-doen').hidden);
+    controle('Nee: blijven, de onderste laag terug; de vraag komt de volgende keer weer', !vraag() && !d.getElementById('scherm-doen').hidden && !!w.eval('basisLaag') && w.eval('lagen.size') === 1);
+    w.history.back(); await slaap(150);
+    vraag().querySelector('.kruis').click(); await stil(50);
+    controle('het kruisje: blijven, de onderste laag terug', !vraag() && !!w.eval('basisLaag'));
+    w.history.back(); await slaap(150);
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await stil(50);
+    controle('Escape: de vraag dicht zonder stap terug (de app niet uit), de onderste laag terug', !vraag() && !!w.eval('basisLaag') && !d.getElementById('scherm-doen').hidden);
     w.history.back(); await slaap(150);
     vraag().querySelector('#sluitenArchief').click(); await stil(50);
-    controle('Archief: het tabblad Archief, de vraag dicht', !vraag() && !d.getElementById('scherm-gedaan').hidden);
+    controle('Gedaan: het tabblad Gedaan, de vraag dicht; de onderste laag ligt eronder', !vraag() && !d.getElementById('scherm-gedaan').hidden && !!w.eval('basisLaag') && w.eval('Math.min(...lagen.keys())') === w.eval('basisLaag.nr'));
+    w.history.back(); await slaap(150);
+    controle('terug in Gedaan (na de vraag): naar Lijsten, zonder vraag', !d.getElementById('scherm-doen').hidden && !vraag());
     d.getElementById('tab-mappen').click(); await stil(30);
     w.history.back(); await slaap(150);
     controle('op Mappen: terug gaat naar Lijsten, zonder vraag', !d.getElementById('scherm-doen').hidden && !vraag());
@@ -387,8 +398,13 @@ module.exports = async () => {
     w.history.back(); await slaap(150);
     controle('in Archief: terug gaat naar Lijsten, zonder vraag', !d.getElementById('scherm-doen').hidden && !vraag());
     w.history.back(); await slaap(150);
-    const kj = vraag(); kj.querySelector('.bewerkknoppen .knop:last-child').click(); await stil(50);
-    controle('Ja: de onderste laag weg (de app gaat verder terug, dus uit)', !vraag() && w.eval('basisLaag') === null);
+    vraag().querySelector('.knop.tweede').click(); await stil(50);
+    w.eval('metMuis = () => true');
+    w.history.back(); await slaap(150);
+    const kj = vraag(), kn = [...kj.querySelectorAll('.bewerkknoppen .knop')];
+    controle('met een muis (laptop): Nee | Ja (beide licht) en Gedaan', kn.map((b) => b.textContent).join() === 'Nee,Ja,Gedaan' && kn.slice(0, 2).every((b) => b.classList.contains('tweede')));
+    kn[1].click(); await stil(50);
+    controle('Ja: de vraag dicht en de onderste laag blijft weg (de app stapt verder terug, dus uit)', !vraag() && w.eval('basisLaag') === null && w.eval('lagen.size') === 0);
     w.close();
     const w2 = await start(onedrive('actie;Bellen\n')); await rust(800); const d2 = w2.document;
     controle('standaard: geen archiefknop in de titelbalk', w2.getComputedStyle(d2.getElementById('kopGedaan')).display === 'none');

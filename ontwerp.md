@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (10-12-2026): in gebruik, versie 1352952-171, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (10-12-2026): in gebruik, versie 1352952-172, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -150,7 +150,11 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 Vaste titelbalk, scrollend midden, onderbalk met invoer, tabbalk (instelbaar), vegen tussen tabbladen (op Lijsten
 eerst langs de filters; niet op koppen; op de zoekbalk met de tabbalk in beeld alleen de filters, rondom: Lijsten en
 Gedaan, Mappen niets, niet tijdens zoeken). Vier tabbladen: **Mappen**, **Lijsten**, **Gedaan**, **Instellingen**. De
-app opent op Lijsten. Terug op Lijsten zonder iets erboven: "**Doen** afsluiten?" met Nee | Ja en groot **Gedaan**.
+app opent op Lijsten. Terug op Lijsten zonder iets erboven: "**Doen** afsluiten?" met Nee en groot **Gedaan**;
+nog eens terug sluit de app. De vraag staat op de eerste stap van de geschiedenis (de onderste laag is dan weg, het
+venster heeft geen eigen stap): een geïnstalleerde app op Android sluit alleen op de echte terugknop, niet op een stap
+terug vanuit de code (10 dec; daarvoor bleef de app na Ja staan tot de volgende terug). Nee, het kruisje, Escape of
+Gedaan: de vraag dicht en de onderste laag terug. **Ja** staat er alleen met een muis (laptop) en stapt zelf terug.
 
 Titelbalk: app-icoon, op Lijsten en Gedaan de gekozen map in zijn kleur (ook de statusbalk; een tik: naar Mappen),
 elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen het icoon. Verder de status

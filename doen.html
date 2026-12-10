@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-PVw5SgPwn0MWAmmzMQ2GU5rmkrKu8/e1xMpLvPOvY6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-jO2KN+FSiqLSWYMZwh9iID3QqN3Lco4e9QRjZuLXw8A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -912,7 +912,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-171</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-172</div>
   </section>
 </main>
 
@@ -2889,27 +2889,36 @@ function laagPush(l) {
 let scrollDoorApp = 0;
 function naarBoven() { const m = $('midden'); if (m.scrollTop !== 0) { scrollDoorApp = Date.now(); m.scrollTop = 0; } }
 function laagOpen(sluit) { const l = { nr: 0, sluit }; laagPush(l); return l; }
-/* De onderste laag: terug op Lijsten, met niets erboven, vraagt eerst "Doen sluiten?". Nee | Ja, daaronder groot
-   Gedaan (de voorkeur: gevuld, met de focus). Ja: deze laag weg en verder terug (de app uit; in een browsertabblad de
-   vorige pagina). Nee, het kruisje of nog eens terug: blijven. */
+/* De onderste laag: terug op Lijsten, met niets erboven, vraagt eerst "Doen afsluiten?". Nee (met de muis ook Ja),
+   daaronder groot Gedaan (de voorkeur: gevuld, met de focus).
+   Afsluiten (10 dec): een geïnstalleerde app op Android sluit alleen als de echte terugknop op de eerste stap van de
+   geschiedenis komt; een stap terug vanuit de code doet daar niets (na Ja bleef de app staan tot de volgende terug).
+   Daarom staat de vraag zelf op die eerste stap: de onderste laag is dan weg en het venster krijgt geen eigen stap.
+   Nog eens terug sluit de app (in een browsertabblad: de vorige pagina). Nee, het kruisje, Escape of Gedaan: de vraag
+   dicht en de onderste laag terug. Ja is er alleen met een muis (laptop): die stapt zelf terug. */
 let basisLaag = null;
 function sluitenVraag() {
+  let weg = false;
+  const blijven = () => { if (!weg && !basisLaag) basisLaagOpen(); };
   const k = bevestigPaneel({ titel: 'Doen afsluiten?', ja: 'Ja', nee: 'Nee', rood: false, toon: false,
-    opJa: () => { laagDicht(basisLaag); basisLaag = null; history.back(); } });
+    opJa: () => { weg = true; history.back(); } });
+  k.naSluiten = blijven;
   /* Titel: "Doen" vet, "afsluiten?" gewoon. */
   { const h = k.querySelector('.kop h3'); h.textContent = ''; const b = document.createElement('strong'); b.textContent = 'Doen'; h.append(b, ' afsluiten?'); h.style.fontWeight = '400'; }
   const rij = k.querySelector('.bewerkknoppen');
   rij.querySelector('.knop:last-child').className = 'knop tweede grijs';
+  if (!metMuis()) rij.querySelector('.knop:last-child').remove(); // telefoon: afsluiten is nog eens terug
   rij.style.paddingBottom = '0';
   const onder = document.createElement('div'); onder.className = 'bewerkknoppen'; onder.style.padding = '12px 16px 16px';
   const a = document.createElement('button'); a.type = 'button'; a.className = 'knop naararchiefknop'; a.id = 'sluitenArchief';
   a.innerHTML = icoon('GEDAAN_IC', { kleur: KLEUR.wit }) + '<span>Gedaan</span>';
-  a.addEventListener('click', () => { sluitKeuze(); logOpenen(); });
+  /* De onderste laag eerst terug: Gedaan komt erboven. */
+  a.addEventListener('click', () => { sluitKeuze(); blijven(); logOpenen(); });
   onder.appendChild(a); rij.after(onder);
-  keuzeTonen(k);
+  keuzeTonen(k, true);
   a.focus({ preventScroll: true });
 }
-function basisLaagOpen() { basisLaag = laagOpen(() => () => sluitenVraag()); }
+function basisLaagOpen() { basisLaag = laagOpen(() => { basisLaag = null; sluitenVraag(); return true; }); }
 function laagDicht(l) { if (l) lagen.delete(l.nr); }
 /* Een menu (vergrootglas, titelbalk, regel) als laag (8 dec): de terugknop sluit eerst het menu. open bij het openen,
    dicht in de sluitfunctie van het menu zelf (die roept de terugknop ook aan). */
@@ -2995,6 +3004,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.defaultPrevented) return;
   if (!$('keuze') && !deel.el) return;
   e.preventDefault();
+  if ($('keuze') && !$('keuze').laag) { sluitKeuze(); return; } // de vraag Doen afsluiten? heeft geen eigen stap
   history.back();
 });
 window.addEventListener('popstate', (e) => {
@@ -5836,7 +5846,8 @@ document.addEventListener('focusin', (e) => {
   el.classList.add('stilfocus');
   el.addEventListener('blur', () => el.classList.remove('stilfocus'), { once: true });
 }, true);
-function keuzeTonen(k) {
+/* zonderLaag: geen eigen stap in de geschiedenis (alleen de vraag Doen afsluiten?). */
+function keuzeTonen(k, zonderLaag) {
   document.body.appendChild(k);
   greepjeAan(k);
   /* Focus in het paneel en erin houden (Tab gaat rond), zodat een schermlezer of
@@ -5851,6 +5862,7 @@ function keuzeTonen(k) {
     if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
   });
+  if (zonderLaag) return;
   k.laag = laagOpen(() => {
     if (k.vraag) { const v = k.vraag(); if (v) return v; }
     k.remove();
