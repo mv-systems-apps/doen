@@ -307,7 +307,7 @@ module.exports = async () => {
       wW.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'ls001', velden: { naam: 'Lezen week', datum: vw } }, { actie: 'nieuw', soort: 'item', id: 'ls002', velden: { naam: 'Lezen maand', datum: j + 1 + '-01' } }]); await stil(20);
       const lees = (id) => { (wW.__doen.sluitKeuze(), wW.__doen.actieLezen(wW.__doen.acties.find((a) => a.id === id))); const t = [...dW.querySelectorAll('#keuze .nregel.grijs')].map((x) => x.textContent).join('|'); wW.__doen.sluitKeuze(); return t; };
       const lw = lees('ls001'), lm = lees('ls002');
-      controle('leesvenster: de datum voluit; een reeks met korte maanden (2 dec), een maand alleen voluit', /^volgende week \(\d+–\d+ [a-z]{3}\)$|^volgende week \(\d+ [a-z]{3} – \d+ [a-z]{3}\)$/.test(lw) && lm === 'januari ' + (j + 1), lw + ' / ' + lm);
+      controle('leesvenster: de datum voluit; een week met het weeknummer (10 dec), een maand alleen voluit', /^week \d+( \d{4})? \(\d+–\d+ [a-z]{3}\)$|^week \d+( \d{4})? \(\d+ [a-z]{3} – \d+ [a-z]{3}\)$/.test(lw) && lm === 'januari ' + (j + 1), lw + ' / ' + lm);
     }
     {
       /* Kwartaal (1 dec): het kalendericoon in het datumveld toont het kwadrant van het gekozen kwartaal. */
@@ -326,10 +326,13 @@ module.exports = async () => {
     dW.getElementById('actieOpslaan') ? dW.getElementById('actieOpslaan').click() : dW.querySelector('#actieScherm .opslaan').click(); await stil(40);
     controle('opgeslagen als ISO-week', wW.__doen.acties.find((a) => a.naam === 'Ramen lappen').datum === nu, wW.__doen.acties.find((a) => a.naam === 'Ramen lappen').datum);
     const wanneer = () => { const r = [...dW.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === 'Ramen lappen'); return r && r.querySelector('.wanneer') ? r.querySelector('.wanneer').textContent : ''; };
-    controle('in de lijst: "nu 30 nov – 6 dec" zonder haakjes (2 dec) met het icoon van Week', /^nu \d/.test(wanneer()) && !/[()]/.test(wanneer()) && !!dW.querySelector('#doenLijst .actierij .wicoon'), wanneer());
+    controle('in de lijst: deze week alleen de dagen ("30 nov – 6 dec"; 10 dec: geen "nu", geen weeknummer) met het icoon van Week', /^\d+(–| [a-z]{3} – )\d+ [a-z]{3}$/.test(wanneer()) && !/[()]|nu|wk/.test(wanneer()) && !!dW.querySelector('#doenLijst .actierij .wicoon'), wanneer());
     wW.eval("Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return this.classList.contains('pas') ? 80 : 0; } }); Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get() { return this.classList.contains('pas') ? 200 : 0; } })");
     wW.__doen.handelen([{ actie: 'zet', soort: 'item', id: wW.__doen.acties.find((a) => a.naam === 'Ramen lappen').id, veld: 'datum', oud: nu, nieuw: wW.__doen.verschuif(nu, 3, 'week') }]); await stil(60);
-    controle('past niet (gemeten): "wkN" (1 dec: zonder spatie)', /^wk\d+$/.test(wanneer()), wanneer());
+    controle('past niet (gemeten): "+3 wk" (10 dec; was "wkN")', wanneer() === '+3 wk', wanneer());
+    { const R = (d, v) => { const r = wW.eval('weekRegel(' + JSON.stringify(d) + ', ' + JSON.stringify(v) + ')'); return r.lang + '|' + r.kort; };
+      const r = [R('2026-W50', '2026-12-09'), R('2026-W51', '2026-12-09'), R('2026-W52', '2026-12-13'), R('2026-W48', '2026-12-09'), R('2027-W02', '2026-12-09'), R('2026-W49', '2026-12-09')];
+      controle('week in de regel (10 dec): deze week de dagen; +1, +2; te laat −2; een ander jaar met \'27; een week over twee maanden', r.join(' ; ') === "7–13 dec|deze wk ; +1 · 14–20 dec|+1 wk ; +2 · 21–27 dec|+2 wk ; −2 · 23–29 nov|−2 wk ; +5 · 11–17 jan '27|+5 wk ; −1 · 30 nov – 6 dec|−1 wk", r.join(' ; ')); }
     controle('datumveld, weektreden (1 dec): voluit, dan w en 27, dan zonder jaar, dan (over twee maanden) alleen de dagen, dan het woord',
       wW.eval("weekTreden('2027-W35', '2026-12-04').join('|')") === "wk35 30 aug–5 sep '27|w35 30 aug–5 sep 27|w35 30 aug–5 sep|30 aug–5 sep|wk35|w35"
       && wW.eval("weekTreden('2026-W51', '2026-12-04').join('|')") === 'wk51 14–20 dec|w51 14–20 dec|wk51|w51' && wW.eval("weekTreden('2026-W50', '2026-12-04').join('|')") === 'wk\u2192 7–13 dec|w\u2192 7–13 dec|wk\u2192|w\u2192',

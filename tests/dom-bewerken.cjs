@@ -138,7 +138,7 @@ module.exports = async () => {
     const id = (n) => wR.__doen.acties.find((a) => a.naam === n).id;
     wR.__doen.actieOpenen(id('Bellen')); await stil(30);
     const sch = dR.getElementById('actieScherm'), va = dR.getElementById('actieNotitie');
-    controle('actie: drie notitieknoppen in de kop, na de wisselknop (het oog is weg, 8 dec) (datum, bovenaan, onderaan), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Regel bovenaan,Regel onderaan,Datum bovenaan,Tag'
+    controle('actie: drie notitieknoppen in de kop, na de wisselknop (het oog is weg, 8 dec) (datum, bovenaan, onderaan), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Tag,Regel bovenaan,Regel onderaan'
       && sch.querySelector('.wdkop .notknoppen').previousElementSibling.id === 'actieOmzetten' && !dR.getElementById('actieLees') && !sch.querySelector('label[for="actieNotitie"]') && !sch.querySelector('.notkop'));
     const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Regel onderaan').dispatchEvent(pd);
     controle('de knoppen nemen de focus niet over (mousedown tegengehouden)', pd.defaultPrevented);
@@ -338,7 +338,7 @@ module.exports = async () => {
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, lezen (6 dec: links), de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Regel bovenaan,Regel onderaan,Datum bovenaan,Tag,Vastzetten,Belangrijk,Onbelangrijk,actieDicht'
+    controle('kop: wisselknop, lezen (6 dec: links), de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,Regel bovenaan,Regel onderaan,Vastzetten,Belangrijk,Onbelangrijk,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: gevuld rondje met vinkje (wat het is; 4 dec), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && !!om.querySelector('circle[fill="#334E68"]') && !!om.querySelector('path[d="M7.6 12.4l3.2 3.2 5.6-6.4"][stroke="#FFFFFF"]') && !om.querySelector('path[d="M4 2h11l5 5v15H4z"]')
@@ -497,6 +497,37 @@ module.exports = async () => {
       controle('map bewerken: geen regelovergangen in naam en link', eenRegel(n) && eenRegel(l)); }
     w.close();
   }
+  /* 5zDO. 10 dec: het notitie-icoon in het leesvenster kopieert de notitie (zonder notitie de link); na een
+     notitieknop volgt de cursor het toetsenbord (het scherm wordt daarna pas kleiner); de notitieknoppen in een venster
+     zijn zonder focus echt weg; het icoon Smal venster is gevuld als het aan staat. */
+  if (deel('5zDO leesvenster kopieert; cursor volgt het toetsenbord; knoppen weg zonder focus (10 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'bo001', velden: { naam: 'Bellen', notitie: 'nummer 123 #werk', link: 'https://voorbeeld.nl/a' } }, { actie: 'nieuw', soort: 'item', id: 'bo002', velden: { naam: 'Site', link: 'https://voorbeeld.nl/b' } }]); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40);
+    let gekopieerd = null; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: (x) => { gekopieerd = x; return Promise.resolve(); } } });
+    const lees = async (id) => { w.__doen.sluitKeuze(); w.__doen.actieLezen(w.__doen.acties.find((a) => a.id === id)); await stil(40); return d.querySelector('#keuze .nregel > button.leeskopie'); };
+    const l1 = await lees('bo001'); if (l1) l1.click(); await stil(40);
+    controle('leesvenster: het notitie-icoon is een knop en kopieert de hele notitie, met de tags', !!l1 && l1.getAttribute('aria-label') === 'Notitie kopiëren' && !!l1.querySelector('svg') && gekopieerd === 'nummer 123 #werk' && [...d.querySelectorAll('.melding')].some((m) => /Notitie gekopieerd/.test(m.textContent)), String(gekopieerd));
+    const l2 = await lees('bo002'); if (l2) l2.click(); await stil(40);
+    controle('leesvenster zonder notitie: het icoon kopieert de link', !!l2 && l2.getAttribute('aria-label') === 'Link kopiëren' && gekopieerd === 'https://voorbeeld.nl/b', String(gekopieerd));
+    w.__doen.sluitKeuze();
+    w.__doen.actieOpenen('bo001'); await stil(60);
+    w.eval('window.__cur = 0; cursorInBeeld = () => { window.__cur++; }');
+    const knop = [...d.querySelectorAll('#actieScherm .wdkop .notknop')].find((b) => b.getAttribute('aria-label') === 'Datum bovenaan');
+    knop.click(); await stil(30);
+    const n0 = w.__cur; w.dispatchEvent(new w.Event('resize')); await stil(80);
+    const n1 = w.__cur; d.getElementById('actieNotitie').blur(); w.dispatchEvent(new w.Event('resize')); await stil(80); w.dispatchEvent(new w.Event('resize')); await stil(80);
+    controle('na een notitieknop: komt het toetsenbord (ander formaat), dan de cursor opnieuw in beeld; niet meer als de notitie de focus kwijt is', n0 >= 1 && n1 > n0 && w.__cur === n1, [n0, n1, w.__cur].join());
+    const css = [...d.querySelectorAll('style')].map((x) => x.textContent).join('');
+    controle('opmaak: de notitieknoppen in een venster zijn zonder focus weg; Smal venster gevuld als het aan staat', /#keuze \.kop \.notknoppen\.verstopt[^{]*\{display:none\}/.test(css) && /#kopSmal\[aria-pressed="true"\] rect\{fill:var\(--wit\)\}/.test(css));
+    w.__doen.actieDicht && w.eval('bewerkStand.oud = null');
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    const fg = [...d.querySelectorAll('[id^="filtergebaar-"]')].map((x) => x.id.slice(13));
+    controle('Instellingen, filterknoppen: eerst Vasthouden, dan Dubbeltik', fg.join() === 'hLabel,h,dLabel,d', fg.join());
+    w.close();
+  }
+
   /* 5zDL. Bewerkscherm (8 dec): de inbox-knop rechts van de prullenbak zet een open actie meteen in Nieuw (de datum eraf), sluit
      het scherm en springt naar Nieuw; staat hij er al, dan gaat hij eruit. Het notitie-icoon kopieert de notitie, met een
      korte melding. */
@@ -517,7 +548,7 @@ module.exports = async () => {
     { const nv = d.getElementById('actieNotitie'), tagKnop = d.querySelector('#actieScherm .wdkop .notknop[aria-label="Tag"]'), was = nv.value;
       nv.focus(); tagKnop.click(); await stil(30);
       const een = nv.value, c1 = nv.selectionStart; tagKnop.click(); await stil(30);
-      controle('notitieknop Tag (8 dec; de vierde, na Regel onderaan): een nieuwe regel aan het eind met een #, de cursor erachter; nog een keer voegt niets toe', een === was + '\n#' && c1 === een.length && nv.value === een && [...d.querySelectorAll('#actieScherm .wdkop .notknop')].pop() === tagKnop, JSON.stringify([een, nv.value]));
+      controle('notitieknop Tag (8 dec; 10 dec: de tweede, na de logregel): een nieuwe regel aan het eind met een #, de cursor erachter; nog een keer voegt niets toe', een === was + '\n#' && c1 === een.length && nv.value === een && [...d.querySelectorAll('#actieScherm .wdkop .notknop')][1] === tagKnop, JSON.stringify([een, nv.value]));
       nv.value = ''; nv.dispatchEvent(new w.Event('input')); tagKnop.click(); await stil(30);
       controle('Tag in een lege notitie: alleen de #', nv.value === '#', JSON.stringify(nv.value));
       nv.value = was; nv.dispatchEvent(new w.Event('input')); nv.blur(); await stil(30); }

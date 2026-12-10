@@ -302,7 +302,7 @@ module.exports = async () => {
     await typ('/bel'); await rust(4000);
     const secties = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.querySelector('.kopnaam').textContent + ':' + [...s.querySelectorAll('.zoekrij .nm')].map((x) => x.textContent).join('+')).join(' | ');
     const ig = d.querySelector('#doenLijst [data-blok="zoek:' + huis + '"] .zoekgedaanmap');
-    controle('"/bel": per map, huidige eerst, Zonder map laatst; wat gedaan is als "In Gedaan n" (7 dec); ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder | Werk:Bellen klant+Notulen | Zonder map:Bellen tandarts' && !!ig && /In Gedaan\s*1/.test(ig.textContent) && !!w.__doen.kopieVan(werk) && d.getElementById('doenFilters').hidden, secties());
+    controle('"/bel": per map, huidige eerst, Zonder map laatst; wat gedaan is als "In Gedaan n" (7 dec); ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder | Werk:Bellen klant+Notulen | Zonder map:Bellen tandarts' && !!ig && /In Gedaan \/ Archief\s*1/.test(ig.textContent) && !!w.__doen.kopieVan(werk) && d.getElementById('doenFilters').hidden, secties());
     /* 3 dec: dezelfde regel als op Lijsten: de lijst als label, gedaan in de wanneer-regel, het stukje op de plek van de notitie. */
     const regels = () => [...d.querySelectorAll('.zoekrij')].map((r) => [(r.querySelector('.lijstlabel') || {}).textContent || '', /^gedaan/.test((r.querySelector('.wanneer') || {}).textContent || '') ? 'gedaan' : '', (r.querySelector('.notitie.stukje') || {}).textContent || ''].join('/')).join('|');
     controle('grijs eronder de lijst; in de notitie gevonden: een stukje ervan (30 nov; 3 dec als op Lijsten)', regels() === 'Tuin//|//|//bellen terug|//', regels());

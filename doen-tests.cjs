@@ -65,7 +65,7 @@ controle('regel: opslag: adressen in de app-map; geen deellink, /shares of /driv
 /* ---------- notitieknoppen (29 nov) ---------- */
 controle('notitie: datum, regel bovenaan en onderaan (een lege regel wordt hergebruikt; cursor op de nieuwe regel), tag (8 dec: # op een nieuwe laatste regel, één keer)', () => {
   const c = laad('tweeCijfers', 'datumKort', 'regelErbij');
-  c.Event = function Event(t) { this.type = t; }; c.cursorInBeeld = () => {}; c.setTimeout = () => 0; // het schuiven zelf: opmaaktest
+  c.Event = function Event(t) { this.type = t; }; c.cursorInBeeld = () => {}; c.setTimeout = () => 0; c.bijFormaat = () => {}; // het schuiven zelf: opmaaktest
   const vak = (v) => ({ value: v, sel: -1, focus() {}, setSelectionRange(a) { this.sel = a; }, dispatchEvent(e) { this.ev = e.type; }, scrollHeight: 0 });
   const dk = c.datumKort(new Date(2026, 2, 5));
   c.Date = class extends Date { constructor() { super(2026, 2, 5); } };

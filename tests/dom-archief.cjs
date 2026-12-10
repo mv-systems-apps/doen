@@ -28,7 +28,7 @@ module.exports = async () => {
     const v = d.getElementById('doenTekst'); v.focus(); v.value = '/kas'; v.dispatchEvent(new w.Event('input')); await rust(800);
     const sec = d.querySelector('#doenLijst [data-blok="zoek:' + club + '"]');
     const za = sec && sec.querySelector('.zoekgedaanmap');
-    controle('zoeken met /: in de map Club de open treffer en onderaan "In Gedaan 2"', !!sec && sec.querySelectorAll('.zoekrij').length === 1 && !!za && za.querySelector('.label').textContent === 'In Gedaan' && za.querySelector('.waarde').textContent === '2', sec ? sec.textContent : 'geen sectie');
+    controle('zoeken met /: in de map Club de open treffer en onderaan "In Gedaan 2"', !!sec && sec.querySelectorAll('.zoekrij').length === 1 && !!za && za.querySelector('.label').textContent === 'In Gedaan / Archief' && za.querySelector('.waarde').textContent === '2', sec ? sec.textContent : 'geen sectie');
     za.querySelector('button').click(); await stil(60);
     controle('tik: Gedaan van Club open, op Alles, met de zoektekst; beide regels zichtbaar', w.__doen.gekozen === club && w.eval('logStand.open') === true && w.eval('logStand.filter') === 'alles' && d.getElementById('logZoek').value === 'kas' && d.querySelectorAll('#gedaanScherm .logrij').length === 2);
     w.__doen.logSluiten(); v.value = '/kaskraam'; v.dispatchEvent(new w.Event('input')); await rust(400);
@@ -470,7 +470,7 @@ module.exports = async () => {
       controle('zoeken op Lijsten vindt ook in de notitie van wat gedaan is: In Gedaan 1 (7 dec)', !!zn && zn.querySelector('.waarde').textContent === '1', zn && zn.textContent); }
     vak.value = 'pas'; vak.dispatchEvent(new w.Event('input')); await stil(60);
     const zg = d.querySelector('#doenLijst .zoekgedaan');
-    controle('zoeken op Lijsten: onderaan In Gedaan 1', !!zg && zg.querySelector('.label').textContent === 'In Gedaan' && zg.querySelector('.waarde').textContent === '1', zg && zg.textContent);
+    controle('zoeken op Lijsten: onderaan In Gedaan 1', !!zg && zg.querySelector('.label').textContent === 'In Gedaan / Archief' && zg.querySelector('.waarde').textContent === '1', zg && zg.textContent);
     zg.querySelector('button').click(); await stil(60);
     const rijen = () => [...d.querySelectorAll('#gedaanScherm .logrij')].map((r) => r.querySelector('.nm').textContent);
     await archiefOpen(d);
@@ -504,7 +504,7 @@ module.exports = async () => {
         const rij = d.querySelector('#keuze .kop .notknoppen'), dicht = rij.classList.contains('verstopt');
         nv.focus(); await stil(20); const open = !rij.classList.contains('verstopt') && rij.previousElementSibling.tagName === 'H3';
         d.querySelector('#keuze .kop .notknop[aria-label="Datum bovenaan"]').click(); await stil(20);
-        controle('bewerkvenster van Gedaan: de drie notitieknoppen links in de kop, alleen met de focus in de notitie (8 dec); Datum bovenaan zet de datum erin', nk === 'Regel bovenaan,Regel onderaan,Datum bovenaan,Tag' && dicht && open && /^\d\d-\d\d /.test(nv.value), [nk, dicht, open, JSON.stringify(nv.value)].join(' | '));
+        controle('bewerkvenster van Gedaan: de drie notitieknoppen links in de kop, alleen met de focus in de notitie (8 dec); Datum bovenaan zet de datum erin', nk === 'Datum bovenaan,Tag,Regel bovenaan,Regel onderaan' && dicht && open && /^\d\d-\d\d /.test(nv.value), [nk, dicht, open, JSON.stringify(nv.value)].join(' | '));
         nv.value = was; }
       w.__doen.sluitKeuze(); await stil(20); }
     w.eval('veegActies(document.querySelector(\'#gedaanScherm .logrij[data-id="' + rij('Band oppompen').dataset.id + '"]\')).l.doe()'); await stil(50);

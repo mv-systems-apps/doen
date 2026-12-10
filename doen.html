@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-lQOlL1JgIl/kYxWvD5Luy2kGfYwVK5eZFt634sLoF6E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-0kFxIEzYFkd0C91U0zP0Je0k6jH+3fVsdeRwx5FEk4Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -85,6 +85,7 @@
   #kopMenuKnop:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
   #sorteren{position:relative;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #sorteren[hidden],#kopIndeling[hidden],#kopDonker[hidden],#kopSmal[hidden]{display:none}
+  #kopSmal[aria-pressed="true"] rect{fill:var(--wit)} /* smal staat aan: het rechthoekje gevuld (10 dec) */
   #kopIndeling,#kopDonker,#kopSmal{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #kopGedaan{display:none;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;align-items:center;justify-content:center;border-radius:var(--r)}
   body.titelgedaan #kopGedaan{display:flex} /* Weergave: Gedaan in de titelbalk */
@@ -179,7 +180,7 @@
   :root.donker .merk-vast[aria-pressed="true"] svg{fill:var(--accent)}
   :root .merk-hoog svg path{transform:scale(1.12);transform-origin:12px 10px}
   :root .merk-laag svg path{stroke-width:2.2}
-  #actieScherm .wdkop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
+  #actieScherm .wdkop .notknoppen.verstopt,#keuze .kop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
   #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* links omzetten (8 dec: het oog weg); zonder notitieknoppen de rest naar rechts */
   #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
@@ -689,6 +690,7 @@
   .notitievol{overflow-y:auto;padding:8px 16px 16px;display:flex;flex-direction:column}
   .notitievol .nregel{display:flex;gap:6px;align-items:flex-start;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
   .notitievol .nregel>svg{flex-shrink:0;margin-top:2px}
+  .notitievol .nregel>.leeskopie{flex-shrink:0;margin:2px 0 0;padding:0;border:0;background:transparent;display:flex;cursor:pointer;border-radius:var(--r)}
   .notitievol .notitie{display:block;color:var(--accent);font-size:17px;line-height:1.3}
   .notitievol .grijs{color:var(--grijs)}
   /* Punaise, ster en kruisje dicht bij elkaar (14 px was te ruim): 4 px tussen de knoppen. */
@@ -912,7 +914,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-174</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-175</div>
   </section>
 </main>
 
@@ -5308,6 +5310,15 @@ const NOTITIE_ICOON = icoon('NOTITIE_ICOON');
 /* Een bestand (de bestandsnaam van een map in het leesvenster). */
 const BESTAND_IC = svgIcoon('<path d="M14 3H6v18h12V7z"></path><path d="M14 3v4h4"></path>', KLEUR.grijsLicht, 17);
 /* Eén regel in een detailscherm: icoon en inhoud (tekst of element). soort 'grijs' = grijs. */
+/* De notitieregel in een leesvenster (10 dec): het notitie-icoon is een knop die de notitie kopieert (zonder notitie:
+   de link), zoals het icoon in een notitieveld. */
+function nregelNotitie(doel, a) {
+  nregel(doel, NOTITIE_ICOON, notitieRegel(a));
+  const r = doel.lastChild, ic = r.firstChild, kn = document.createElement('button');
+  kn.type = 'button'; kn.className = 'leeskopie'; kn.setAttribute('aria-label', a.notitie ? 'Notitie kopiëren' : 'Link kopiëren');
+  r.insertBefore(kn, ic); kn.appendChild(ic);
+  kn.addEventListener('click', () => naarKlembord(a.notitie || a.link, a.notitie ? 'Notitie' : 'Link'));
+}
 function nregel(doel, icoon, inhoud, soort) {
   const r = document.createElement('div'); r.className = 'nregel' + (soort === 'grijs' ? ' grijs' : ''); r.innerHTML = icoon;
   if (typeof inhoud === 'string') {
@@ -5399,6 +5410,14 @@ function periodeRegel(d, vandaag, lang, o) {
   const nu = weekVan(vandaag), w = d === nu ? (lang ? 'deze week' : 'nu') : d === verschuif(nu, 1, 'week') ? (lang ? 'volgende week' : (o.weekWoord || 'wk') + '→') : '';
   const bereik = weekBereik(d), staart = lang ? ' (' + bereik + ')' : ' ' + bereik; // zonder haakjes in de lijst
   return w ? { lang: w + staart, kort: w } : { lang: gewoon, kort: periodeTekst(d, vandaag, lang, Object.assign({}, o, { bereik: false })) };
+}
+/* Een week in de regel van een actie (10 dec): deze week alleen de dagen ("7–13 dec"); een andere week het aantal weken
+   ervoor ("+1 · 14–20 dec", te laat "−2 · 23–29 nov"); geen weeknummer en geen "nu" (het nummer staat in het
+   leesvenster). Past het niet: "deze wk", "+1 wk". Een ander jaar: "'27" erachter. */
+function weekRegel(d, vandaag) {
+  const n = Math.round((dagVan(periodeGrenzen(d).begin) - dagVan(periodeGrenzen(weekVan(vandaag)).begin)) / (7 * 864e5));
+  const jr = d.slice(0, 4) !== vandaag.slice(0, 4) ? " '" + d.slice(2, 4) : '', hoe = n ? (n > 0 ? '+' : '−') + Math.abs(n) : '';
+  return { lang: (hoe ? hoe + ' · ' : '') + weekBereik(d) + jr, kort: hoe ? hoe + ' wk' : 'deze wk' };
 }
 /* De pijl van volgende week: een eigen, korte en dikke pijl in plaats van het teken →, overal even
    groot (0,7 keer de letter) en in de kleur van de tekst. De tekst zelf gaat als textContent. */
@@ -5936,7 +5955,7 @@ function logRij(doel) {
    Alles, met de zoektekst ingevuld. */
 function inGedaanRegel(n, tekst, b) {
   const wa = document.createElement('div'); wa.className = b === undefined ? 'kaart gedaanregel zoekgedaan' : 'gedaanregel zoekgedaanmap';
-  wa.innerHTML = '<button class="rij knoprij" type="button"><span class="label">In Gedaan</span><span class="waarde"></span>' + PIJL_IN + '</button>';
+  wa.innerHTML = '<button class="rij knoprij" type="button"><span class="label">In Gedaan / Archief</span><span class="waarde"></span>' + PIJL_IN + '</button>';
   wa.querySelector('.waarde').textContent = String(n);
   wa.querySelector('button').addEventListener('click', () => {
     if (b !== undefined && b !== gekozen) kiesMap(b);
@@ -6231,7 +6250,7 @@ function gedaanLezen(id, bron) {
   k.querySelector('.leesnaam').textContent = x.naam;
   const vol = document.createElement('div'); vol.className = 'notitievol';
   const link = veiligeLink(x.link) || '';
-  if (x.notitie || link) nregel(vol, NOTITIE_ICOON, notitieRegel({ notitie: x.notitie || '', link }));
+  if (x.notitie || link) nregelNotitie(vol, { notitie: x.notitie || '', link });
   gedaanPlek(vol, x);
   const vandaag = datumTekst(new Date());
   nregel(vol, KALENDER, 'gedaan ' + dagTekst(x.tijd, periodeTekst(x.tijd.slice(0, 10), vandaag, true), true).lang + ' · ' + x.tijd.slice(11, 16), 'grijs');
@@ -6554,7 +6573,7 @@ function mapLijstLezen(soort, id, b) {
   k.querySelector('.leesplek').innerHTML = soort === 'map' ? MAP_IC(kl) : LIJST_VOL(kl);
   k.querySelector('.leesnaam').textContent = r.naam;
   const vol = document.createElement('div'); vol.className = 'notitievol';
-  if (r.notitie || veiligeLink(r.link)) nregel(vol, NOTITIE_ICOON, notitieRegel({ notitie: r.notitie || '', link: veiligeLink(r.link) || '' }));
+  if (r.notitie || veiligeLink(r.link)) nregelNotitie(vol, { notitie: r.notitie || '', link: veiligeLink(r.link) || '' });
   /* Aantallen (open); een map zonder kopie op dit apparaat: alleen wat bekend is. */
   const tal = (n, een, meer) => n + ' ' + (n === 1 ? een : meer);
   const mm = soort === 'map' ? (kopieVan(id) ? modelVan(id) : null) : m;
@@ -6942,8 +6961,8 @@ function vakGroei(v) {
 function notitieKnoppen(vak, na) {
   const rij = document.createElement('span'); rij.className = 'notknoppen';
   na.after(rij);
-  /* Volgorde (8 dec, Mark): regel boven, regel onder, logregel (datum), tag. */
-  for (const [waar, naam, ic] of [['boven', 'Regel bovenaan', REGEL_BOVEN], ['onder', 'Regel onderaan', REGEL_ONDER], ['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG]]) {
+  /* Volgorde (10 dec, Mark): logregel (datum), tag, regel boven, regel onder. */
+  for (const [waar, naam, ic] of [['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG], ['boven', 'Regel bovenaan', REGEL_BOVEN], ['onder', 'Regel onderaan', REGEL_ONDER]]) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop notknop'; b.setAttribute('aria-label', naam); b.innerHTML = ic;
     /* Het toetsenbord blijft open: de knop neemt de focus niet over (zoals de tagkeuze). */
     b.addEventListener('pointerdown', (e) => e.preventDefault());
@@ -7002,6 +7021,10 @@ function regelErbij(vak, waar) {
   /* De regel met de cursor in beeld (8 dec): een lange notitie is hoger dan het scherm, dan zegt "het veld is in beeld"
      niets. Nu en nog eens na het meegroeien van het veld. */
   cursorInBeeld(vak); setTimeout(() => cursorInBeeld(vak), 0);
+  /* Komt het toetsenbord nu pas op (het veld had de focus nog niet), dan wordt het scherm daarna kleiner en stond de
+     cursor er weer onder (10 dec): bij elke verandering van het formaat in de eerste anderhalve seconde opnieuw. */
+  const tot = Date.now() + 1500;
+  bijFormaat(() => { if (Date.now() > tot || document.activeElement !== vak) return false; cursorInBeeld(vak); });
 }
 function cursorInBeeld(v) {
   const s = scrollOuder(v);
@@ -7790,7 +7813,7 @@ function wanneerRegel(a, vandaag, groep) {
     const band = filterBand(a.datum, vandaag);
     if (band) { const kl = groep === 'laat' ? LAAT_KLEUR : FILTER_KLEUR[band]; const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = svgIcoon(FILTER_PAD[band](kl), kl, 16); w.appendChild(ic); }
     const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
-    dagIn(dt, '', periodeRegel(a.datum, vandaag));
+    dagIn(dt, '', periodeSoort(a.datum) === 'week' ? weekRegel(a.datum, vandaag) : periodeRegel(a.datum, vandaag));
     if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.className = 'herhaalt'; h.innerHTML = HERHAAL_IC; h.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); w.appendChild(h); }
     return w;
   }
@@ -9645,12 +9668,12 @@ const KALENDER = icoon('KALENDER');
 function actieVol(a) {
   const vol = document.createElement('div');
   vol.className = 'notitievol';
-  if (a.notitie || a.link) nregel(vol, NOTITIE_ICOON, notitieRegel(a));
+  if (a.notitie || a.link) nregelNotitie(vol, a);
   const vandaag = datumTekst(new Date());
   if (a.soort === 'notitie') { /* geen datum */ }
   else if (!a.open) nregel(vol, KALENDER, 'gedaan ' + dagTekst(a.klaar, periodeTekst(a.klaar.slice(0, 10), vandaag, true), true).lang, 'grijs');
   /* Voluit: het leesvenster heeft de ruimte ("volgende week (7–13 december)", "vr 18 december", "januari 2027"). */
-  else if (a.datum) nregel(vol, KALENDER, periodeRegel(a.datum, vandaag, true).lang, 'grijs');
+  else if (a.datum) nregel(vol, KALENDER, periodeSoort(a.datum) === 'week' ? periodeTekst(a.datum, vandaag, true) : periodeRegel(a.datum, vandaag, true).lang, 'grijs'); // een week voluit met het nummer (10 dec)
   else nregel(vol, KALENDER, 'geen datum', 'grijs');
   if (a.herhaal) nregel(vol, '<span class="hic">' + HERHAAL_IC + '</span>', herhaalTekst(a.datum, a.herhaal, a.maanddag), 'grijs');
   return vol;
@@ -10192,7 +10215,7 @@ function tekenVegenInstelling() {
   }
   /* Filterknoppen op Lijsten: dubbeltik op het gekozen filter en vasthouden. */
   const kop = document.createElement('div'); kop.className = 'veld vegenkop'; kop.innerHTML = '<span class="label2">Filterknoppen</span>'; k.appendChild(kop);
-  for (const [x, naam] of [['d', 'Dubbeltik'], ['h', 'Vasthouden']]) {
+  for (const [x, naam] of [['h', 'Vasthouden'], ['d', 'Dubbeltik']]) {
     const id = 'filtergebaar-' + x, r = document.createElement('div'); r.className = 'rij';
     r.innerHTML = '<span class="label"></span><button class="mveld" type="button" aria-haspopup="dialog"><span></span>' + KEUZEPIJL + '</button>';
     const l = r.firstChild, b = r.lastChild; l.id = id + 'Label'; l.textContent = naam; b.id = id; b.setAttribute('aria-labelledby', id + 'Label ' + id);
