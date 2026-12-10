@@ -1308,9 +1308,9 @@ module.exports = async () => {
     controle('kort tikken: alleen die ene kop', open('lijst:l1111') && !open('lijst:l2222'));
     /* een filterknop lang indrukken (4 dec): Per lijst <-> Eén lijst; het filter en de sortering blijven */
     { const voor = w.__doen.platLijst, f = w.__doen.lijstenStand.filter, sd = w.__doen.sorteerDatum;
-      await druk(() => d.querySelector('#doenFilters button[data-f="nu"]') || d.querySelectorAll('#doenFilters button')[1], 600);
+      await druk(() => d.querySelector('#doenFilters button[aria-pressed="true"]'), 600); // 10 dec: alleen het gekozen filter
       controle('filterknop lang indrukken: wisselt tussen Per lijst en Eén lijst, het filter en de sortering blijven', w.__doen.platLijst === !voor && w.__doen.lijstenStand.filter === f && w.__doen.sorteerDatum === sd, w.__doen.platLijst + ' ' + w.__doen.lijstenStand.filter);
-      await druk(() => d.querySelectorAll('#doenFilters button')[0], 600);
+      await druk(() => d.querySelector('#doenFilters button[aria-pressed="true"]'), 600);
       controle('nog eens: terug', w.__doen.platLijst === voor);
       const g0 = w.__doen.gekozen; w.eval("gekozen = ''; afgeleid(); tekenLijsten()"); await stil(30);
       await druk(() => d.querySelectorAll('#doenFilters button')[0], 600);
