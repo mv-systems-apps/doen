@@ -561,7 +561,7 @@ module.exports = async () => {
     /* Rechtermuisknop (laptop): sinds 6 dec wat vegen en vasthouden doen (standaard Afvinken, Leesvenster, Welke lijst?), dan pin, ! en pijl. */
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
     const rm = () => d.querySelector('.rijmenu');
-    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Afronden,Leesvenster,Welke lijst?,Vastzetten,Belangrijk,Onbelangrijk,Verwijderen' && d.activeElement === rm().querySelector('button'));
+    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Afronden,Leesvenster,Welke lijst?,Uit inbox,Vastzetten,Belangrijk,Onbelangrijk,Verwijderen' && d.activeElement === rm().querySelector('button'), [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('Escape: menu dicht', !rm());
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
@@ -913,7 +913,7 @@ module.exports = async () => {
     const druk = (el) => vinger(w, el);
     const menu = () => [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join();
     await druk(d.querySelector('#doenLijst .actierij[data-id="im001"] .tekstknop'));
-    controle('lang indrukken op een actie: het menu van de regel (zonder Menu zelf), met vastzetten en prioriteit; geen bewerkscherm', /^Afronden,Leesvenster,Welke lijst\?,Vastzetten/.test(menu()) && !/Menu/.test(menu()) && d.getElementById('actieScherm').hidden, menu());
+    controle('lang indrukken op een actie: het menu van de regel (zonder Menu zelf), met vastzetten en prioriteit; geen bewerkscherm', /^Afronden,Leesvenster,Welke lijst\?,Naar inbox,Vastzetten/.test(menu()) && !/Menu/.test(menu()) && d.getElementById('actieScherm').hidden, menu());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     w.eval("vegen.open.d = 'lijst'"); // dubbeltik ingesteld op Welke lijst? (standaard Niets sinds 8 dec)
     const tk = d.querySelector('#doenLijst .actierij[data-id="im001"] .tekstknop');
@@ -1196,7 +1196,9 @@ module.exports = async () => {
     await voeg('Idee', 'notitie');
     const blok = (k) => [...d.querySelectorAll('#doenLijst [data-blok="' + k + '"] .actierij .nm')].map((x) => x.firstChild.textContent).join();
     const rec = (n) => JSON.stringify([...w.__doen.modelVan(huis).items.values()].find((r) => r.naam === n) || null);
-    controle('Alles: blok Nieuw bovenaan, nieuwste eerst (in dezelfde minuut: laatst toegevoegd eerst, Zeef na Appel); niet nog eens in Lijst? of Tuin; een notitie niet', d.querySelector('#doenLijst [data-blok]').dataset.blok === 'nieuw' && blok('nieuw') === 'Dakgoot,Fietsband,Zeef,Appel,Ander nieuw,Oud nieuw' && !/Fietsband/.test(blok('lijst:')) && !/Dakgoot/.test(blok('lijst:l1111')) && JSON.parse(rec('Dakgoot')).nieuw === '1' && !JSON.parse(rec('Idee')).nieuw, blok('nieuw') + ' | ' + blok('lijst:'));
+    controle('Alles: blok Nieuw bovenaan, nieuwste eerst (in dezelfde minuut: laatst toegevoegd eerst, Zeef na Appel); een actie in een gekozen lijst (Dakgoot) meteen in die lijst (10 dec); een notitie niet', d.querySelector('#doenLijst [data-blok]').dataset.blok === 'nieuw' && blok('nieuw') === 'Fietsband,Zeef,Appel,Ander nieuw,Oud nieuw' && !/Fietsband/.test(blok('lijst:')) && /Dakgoot/.test(blok('lijst:l1111')) && !JSON.parse(rec('Dakgoot')).nieuw && !JSON.parse(rec('Idee')).nieuw, blok('nieuw') + ' | ' + blok('lijst:'));
+    /* 10 dec: met een gekozen lijst komt een nieuwe actie niet meer eerst in Nieuw (Dakgoot staat in Tuin); voor het vervolg alsnog in Nieuw gezet. */
+    w.eval('actieMerk(' + JSON.stringify(JSON.parse(rec('Dakgoot')).id) + ', "nieuw", "1")'); await stil(40);
     controle('Nieuw: de vooraf gekozen lijst staat in de regel; het gevulde bakje in de kop, zonder het woord (7 dec)', /Tuin/.test(d.querySelector('[data-blok="nieuw"] .actierij[data-id="' + JSON.parse(rec('Dakgoot')).id + '"]').textContent) && !!d.querySelector('[data-blok="nieuw"] .pinkop path[fill="#334E68"]') && d.querySelector('[data-blok="nieuw"] .pinkop .vh').textContent === 'Nieuw' && !d.querySelector('[data-blok="nieuw"] .pinkop > span:not(.vh)'));
     const tal = (k) => { const f = [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('FILTER_LANG')[k] + ',')); return f && f.textContent.trim(); };
     (w.__doen.lijstenStand.filter = 'ooit', w.__doen.tekenLijsten()); await stil(20);
@@ -1477,7 +1479,7 @@ module.exports = async () => {
       const geopend = []; w.open = (u, t, f) => { geopend.push([u, t, f].join('|')); return null; };
       const mm = await menu(rij('Metlink')), zonder = /Volg link/.test(m1);
       const kn = [...d.querySelectorAll('.rijmenu > *')].find((x) => x.textContent === 'Volg link'); if (kn) kn.click(); await stil(40);
-      controle('Volg link: na Welke lijst?/Welke map? en voor de lijn; opent de link in een nieuw tabblad; niet bij een item zonder link', /(Welke lijst\?|Welke map\?|Leesvenster),Volg link,\|/.test(mm) && geopend.join() === 'https://www.voorbeeld.nl/x|_blank|noopener,noreferrer' && !zonder && !d.querySelector('.rijmenu'), mm + ' ' + geopend.join());
+      controle('Volg link: na Welke lijst?/Welke map? en Naar/Uit inbox (10 dec), voor de lijn; opent de link in een nieuw tabblad; niet bij een item zonder link', /(Welke lijst\?|Welke map\?|Leesvenster),(Naar inbox|Uit inbox),Volg link,\|/.test(mm) && geopend.join() === 'https://www.voorbeeld.nl/x|_blank|noopener,noreferrer' && !zonder && !d.querySelector('.rijmenu'), mm + ' ' + geopend.join());
       w.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'vl111' }]); await stil(30); }
     /* Verwijderen onderaan het menu van een open item (8 dec): rood, met Ongedaan maken; niet bij een net afgevinkt item. */
     { w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vw111', velden: { naam: 'Wegdoen' } }, { actie: 'nieuw', soort: 'item', id: 'vw222', velden: { naam: 'Krabbel', soort: 'notitie' } }]); await stil(40);
