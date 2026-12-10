@@ -70,8 +70,8 @@ controle('notitie: datum, regel bovenaan en onderaan (een lege regel wordt herge
   const dk = c.datumKort(new Date(2026, 2, 5));
   c.Date = class extends Date { constructor() { super(2026, 2, 5); } };
   const r = (start, waar) => { const v = vak(start); c.regelErbij(v, waar); return JSON.stringify(v.value) + '@' + v.sel + v.ev; };
-  return gelijk([dk, r('a', 'onder'), r('a\n', 'onder'), r('a', 'boven'), r('\na', 'boven'), r('', 'boven'), r('a', 'datum'), r('\na', 'datum'), r('', 'datum'), r('05-03 ', 'datum'), r('05-03\na', 'datum'), r('a', 'tag'), r('a\n', 'tag'), r('', 'tag'), r('a\n#', 'tag')].join(' '),
-    '05-03  "a\\n"@2input "a\\n"@2input "\\na"@0input "\\na"@0input ""@0input "05-03 \\na"@6input "05-03 \\na"@6input "05-03 "@6input "05-03 "@6input "05-03 \\na"@6input "a\\n#"@3input "a\\n#"@3input "#"@1input "a\\n#"@3input');
+  return gelijk([dk, r('a', 'datum'), r('\na', 'datum'), r('', 'datum'), r('05-03 ', 'datum'), r('05-03\na', 'datum'), r('a', 'tag'), r('a\n', 'tag'), r('', 'tag'), r('a\n#', 'tag')].join(' '),
+    '05-03  "05-03 \\na"@6input "05-03 \\na"@6input "05-03 "@6input "05-03 "@6input "05-03 \\na"@6input "a\\n#"@3input "a\\n#"@3input "#"@1input "a\\n#"@3input');
 });
 
 controle('regel: iconen op één plek (review techniek punt 5): elke tekening in ICOON met zijn plaatshouders, en geen varianten door de tekst te bewerken', () => {
@@ -308,10 +308,8 @@ controle('kopscript: zelfde uitkomst als donkerNu voor alle standen, elke 10 min
   }
   return !uit.length || uit.slice(0, 4).join('; ');
 });
-controle('notitie-iconen: het blokje met een plus is de nieuwe regel (bovenaan: blokje boven de streepjes; onderaan: eronder), zonder grijze vulling', () => {
-  const c = iconenContext(), boven = c.icoon('REGEL_BOVEN'), onder = c.icoon('REGEL_ONDER');
-  const blok = (t) => t.indexOf('<rect'), streep = (t) => t.indexOf('M4 ');
-  return (/<rect[^>]*fill="none"/.test(boven) && /<rect[^>]*fill="none"/.test(onder) && blok(boven) < streep(boven) && streep(onder) < blok(onder) && /y="3"/.test(boven) && /y="13"/.test(onder)) || [boven, onder].join(' | ');
+controle('notitieknoppen: regel boven en regel onder zijn weg (10 dec): geen iconen, geen code', () => {
+  return (!/REGEL_BOVEN|REGEL_ONDER|Regel bovenaan|Regel onderaan/.test(html) && /\[\['datum', 'Datum bovenaan', REGEL_DATUM\], \['tag', 'Tag', REGEL_TAG\]\]\) \{/.test(html)) || 'de knoppen of hun iconen staan er nog';
 });
 
 /* ---------- duur ---------- */

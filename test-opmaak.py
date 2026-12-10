@@ -594,7 +594,7 @@ async def main():
           const diep = s.scrollTop > 200;
           document.querySelector('#actieScherm .wdkop .notknop[aria-label="Datum bovenaan"]').click(); await w(120);
           const sr = s.getBoundingClientRect(), y = cursorOnder(v), boven = y - 30 >= sr.top && y <= sr.bottom;
-          document.querySelector('#actieScherm .wdkop .notknop[aria-label="Regel onderaan"]').click(); await w(120);
+          document.querySelector('#actieScherm .wdkop .notknop[aria-label="Tag"]').click(); await w(120);
           const y2 = cursorOnder(v), onder = y2 <= Math.min(s.getBoundingClientRect().bottom, innerHeight) + 1 && y2 - 30 >= sr.top;
           window.__doen.actieDicht(); const kz = document.getElementById('keuze'); if (kz) [...kz.querySelectorAll('.knop')].find((b) => /Weggooien|Niet/.test(b.textContent)).click(); await w(60);
           window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'ci001' }]); gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return [diep, boven, onder].join(); }""")
@@ -934,7 +934,7 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen', rand = (e) => e ? getComputedStyle(e).borderTopColor : 'geen';
           const meet = async () => { const id = 'vw001'; if (!window.__doen.acties.some((a) => a.id === id)) { window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Vlakproef', datum: window.__doen.datumTekst(new Date()) } }]); await w(); } window.__doen.actieOpenen(id); await w();
             const k = document.getElementById('actieDicht'), nk = document.querySelectorAll('#actieScherm .notknop'), s = [...document.querySelectorAll('#wanneerSoort button')], g = s.find((x) => x.getAttribute('aria-checked') === 'true') || s[0], n = s.filter((x) => x !== g).map(bg).find((x) => x !== 'rgba(0, 0, 0, 0)') || 'rgba(0, 0, 0, 0)';
-            const u = [bg(k), nk.length === 4 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
+            const u = [bg(k), nk.length === 2 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
             u.push(rand(document.getElementById('archiefBewaren'))); return u.join('|'); };
           return await meet(); }''')
         check('knoppen zonder vlak (ook de notitieknoppen), alleen de gekozen keuze met vlak; velden met rand', r == 'rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgb(199, 208, 218)|rgb(199, 208, 218)', r)
@@ -993,7 +993,7 @@ async def main():
         zicht = "() => getComputedStyle(document.querySelector('#actieScherm .notknoppen')).display === 'none' ? 'hidden' : 'visible'"
         z0 = await pg.evaluate(zicht)
         await pg.click('#actieNotitie'); await stil(pg, 80); z1 = await pg.evaluate(zicht)
-        await pg.click('#actieScherm .notknop[aria-label="Regel onderaan"]'); await stil(pg, 80)
+        await pg.click('#actieScherm .notknop[aria-label="Tag"]'); await stil(pg, 80)
         z2 = await pg.evaluate("() => [getComputedStyle(document.querySelector('#actieScherm .notknoppen')).display === 'none' ? 'hidden' : 'visible', document.activeElement.id].join('/')")
         await pg.click('#actieNaam'); await stil(pg, 80); z3 = await pg.evaluate(zicht)
         await pg.keyboard.press('Tab'); await stil(pg, 80); z4 = await pg.evaluate(zicht)
@@ -1005,7 +1005,7 @@ async def main():
         kz = "() => [...document.querySelectorAll('#actieScherm .wdkop button')].filter((b) => b.offsetParent).map((b) => b.getAttribute('aria-label')).join(',')"
         k1 = await pg.evaluate(kz); await pg.click('#actieNotitie'); await stil(pg, 80); k2 = await pg.evaluate(kz)
         await pg.evaluate("() => window.__doen.actieDicht()")
-        check('bewerkscherm: buiten de notitie punaise, ! en ↓ in de kop; in de notitie de notitieknoppen; Nieuw niet in het bewerkscherm', k1.split(',')[1:4] == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'] and 'Nieuw' not in k1 and 'Lezen' not in k1 and k2.split(',')[1:5] == ['Datum bovenaan', 'Tag', 'Regel bovenaan', 'Regel onderaan'] and 'Vastzetten' not in k2, k1 + ' / ' + k2)
+        check('bewerkscherm: buiten de notitie punaise, ! en ↓ in de kop; in de notitie de notitieknoppen; Nieuw niet in het bewerkscherm', k1.split(',')[1:4] == ['Vastzetten', 'Belangrijk', 'Onbelangrijk'] and 'Nieuw' not in k1 and 'Lezen' not in k1 and k2.split(',')[1:3] == ['Datum bovenaan', 'Tag'] and 'Regel' not in k2 and 'Vastzetten' not in k2, k1 + ' / ' + k2)
         # Overloop (4 dec): wat niet in de kop van het bewerkscherm past, staat in het leesvenster; niets dubbel, samen alle drie.
         ov = []
         for bw in (280, 296, 310, 320, 360, 1280):
@@ -1086,8 +1086,8 @@ async def main():
           return uit.join('|'); }''')
         check('zoekvelden: vergrootglas op een licht grijs vlak (Lijsten, Mappen, Archief, Welke lijst?)', r.count('rgb(243, 245, 248)') == 4, r)
         # Regel boven/onder toevoegen: de nieuwe regel in het icoon zonder grijze vulling (4 dec).
-        r = await pg.evaluate("() => [REGEL_BOVEN, REGEL_ONDER].map((x) => /<rect[^>]*fill=\"none\"/.test(x) && !/C3CFDC/.test(x)).join()")
-        check('regel-iconen: nieuwe regel zonder grijze vulling', r == 'true,true', r)
+        r = await pg.evaluate("() => [typeof REGEL_BOVEN, typeof REGEL_ONDER, document.querySelectorAll('#actieScherm .wdkop .notknop').length].join()")
+        check('regel boven en regel onder zijn weg (10 dec): alleen log en tag', r == 'undefined,undefined,2', r)
         # Greepje bovenaan elk venster (5 dec): tik = groter/kleiner (alleen als de inhoud niet past), naar boven slepen = vol,
         # naar beneden: terugveren of sluiten.
         # Leesvenster met een lange notitie: dat mag al tot onder de titelbalk, dus geen Groter (alleen dichtvegen).

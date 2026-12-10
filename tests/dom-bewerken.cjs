@@ -138,35 +138,23 @@ module.exports = async () => {
     const id = (n) => wR.__doen.acties.find((a) => a.naam === n).id;
     wR.__doen.actieOpenen(id('Bellen')); await stil(30);
     const sch = dR.getElementById('actieScherm'), va = dR.getElementById('actieNotitie');
-    controle('actie: drie notitieknoppen in de kop, na de wisselknop (het oog is weg, 8 dec) (datum, bovenaan, onderaan), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Tag,Regel bovenaan,Regel onderaan'
+    controle('actie: twee notitieknoppen in de kop, na de wisselknop (10 dec: log en tag; regel boven en onder zijn weg), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Tag'
       && sch.querySelector('.wdkop .notknoppen').previousElementSibling.id === 'actieOmzetten' && !dR.getElementById('actieLees') && !sch.querySelector('label[for="actieNotitie"]') && !sch.querySelector('.notkop'));
-    const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Regel onderaan').dispatchEvent(pd);
+    const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Datum bovenaan').dispatchEvent(pd);
     controle('de knoppen nemen de focus niet over (mousedown tegengehouden)', pd.defaultPrevented);
-    knop(sch, 'Regel onderaan').click(); await stil(20);
-    controle('onderaan: lege regel erbij, cursor erop; een lege regel alleen telt niet als wijziging', va.value === 'nummer\n' && dR.activeElement === va && va.selectionStart === va.value.length && !wR.__doen.bewerkGewijzigd(), JSON.stringify(va.value) + ' ' + va.selectionStart + ' ' + wR.__doen.bewerkGewijzigd());
-    knop(sch, 'Regel onderaan').click(); await stil(20);
-    controle('nog eens onderaan: geen tweede lege regel', va.value === 'nummer\n');
-    knop(sch, 'Regel bovenaan').click(); await stil(20);
-    controle('bovenaan: nieuwe eerste regel, cursor op plek 0', va.value === '\nnummer\n' && va.selectionStart === 0 && dR.activeElement === va);
-    knop(sch, 'Regel bovenaan').click(); await stil(20);
-    controle('nog eens bovenaan: geen tweede lege regel', va.value === '\nnummer\n');
     const dk = wR.eval('datumKort(new Date())');
     knop(sch, 'Datum bovenaan').click(); await stil(20);
-    controle('datum: de lege eerste regel wordt "dd-mm ", cursor erachter; dat telt wel als wijziging', /^\d\d-\d\d $/.test(dk) && va.value === dk + '\nnummer\n' && va.selectionStart === dk.length && wR.__doen.bewerkGewijzigd(), JSON.stringify(va.value));
+    controle('datum: een nieuwe eerste regel "dd-mm ", cursor erachter, de focus in de notitie; dat telt als wijziging', /^\d\d-\d\d $/.test(dk) && va.value === dk + '\nnummer' && va.selectionStart === dk.length && dR.activeElement === va && wR.__doen.bewerkGewijzigd(), JSON.stringify(va.value));
     knop(sch, 'Datum bovenaan').click(); await stil(20);
-    controle('nog eens datum (nog niets getypt): geen tweede datumregel', va.value === dk + '\nnummer\n');
-    va.setSelectionRange(va.value.length, va.value.length); va.value = dk + 'gebeld\nnummer\n'; va.dispatchEvent(new wR.Event('input'));
+    controle('nog eens datum (nog niets getypt): geen tweede datumregel', va.value === dk + '\nnummer');
+    va.setSelectionRange(va.value.length, va.value.length); va.value = dk + 'gebeld\nnummer'; va.dispatchEvent(new wR.Event('input'));
     knop(sch, 'Datum bovenaan').click(); await stil(20);
-    controle('datum na een regel met tekst: een nieuwe datumregel erboven (logboek, nieuwste bovenaan)', va.value === dk + '\n' + dk + 'gebeld\nnummer\n' && va.selectionStart === dk.length);
+    controle('datum na een regel met tekst: een nieuwe datumregel erboven (logboek, nieuwste bovenaan)', va.value === dk + '\n' + dk + 'gebeld\nnummer' && va.selectionStart === dk.length);
     dR.getElementById('actieDicht').click(); await stil(20); { const k = dR.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); } await stil(20);
-    wR.__doen.actieOpenen(id('Bellen')); await stil(30);
-    knop(dR.getElementById('actieScherm'), 'Regel onderaan').click(); knop(dR.getElementById('actieScherm'), 'Regel bovenaan').click(); await stil(20);
-    dR.getElementById('actieDicht').click(); await stil(20);
-    controle('alleen lege regels toegevoegd: sluiten zonder vraag', dR.getElementById('actieScherm').hidden && !dR.getElementById('keuze'));
     wR.__doen.actieOpenen(id('Kasten')); await stil(30);
     const vk = dR.getElementById('actieNotitie');
-    knop(dR.getElementById('actieScherm'), 'Regel bovenaan').click(); await stil(30);
-    controle('bovenaan bij een notitie met een tag: geen "#…"-lijstje open', vk.value === '\n#zolder' && vk.selectionStart === 0 && dR.getElementById('tagLijst').hidden);
+    knop(dR.getElementById('actieScherm'), 'Datum bovenaan').click(); await stil(30);
+    controle('datum bij een notitie met een tag: geen "#…"-lijstje open', vk.value === dk + '\n#zolder' && vk.selectionStart === dk.length && dR.getElementById('tagLijst').hidden, JSON.stringify(vk.value));
     dR.getElementById('actieDicht').click(); await stil(20);
     const mapId = wR.eval("(() => { const id = nieuweId(); handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Huis' } }]); return id; })()"); await stil(20);
     wR.__doen.mapBewerken(mapId); await stil(30);
@@ -338,7 +326,7 @@ module.exports = async () => {
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, lezen (6 dec: links), de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,Regel bovenaan,Regel onderaan,Vastzetten,Belangrijk,Onbelangrijk,actieDicht'
+    controle('kop: wisselknop, lezen (6 dec: links), de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,Vastzetten,Belangrijk,Onbelangrijk,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: gevuld rondje met vinkje (wat het is; 4 dec), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && !!om.querySelector('circle[fill="#334E68"]') && !!om.querySelector('path[d="M7.6 12.4l3.2 3.2 5.6-6.4"][stroke="#FFFFFF"]') && !om.querySelector('path[d="M4 2h11l5 5v15H4z"]')
@@ -357,8 +345,8 @@ module.exports = async () => {
     controle('omgezet naar notitie: wisselknop toont het gevulde blaadje (4 dec), Omzetten naar actie; kop Notitie voor de schermlezer', d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar actie' && !!d.querySelector('#actieOmzetten path[d="M4 2h11l5 5v15H4z"][fill="#334E68"]') && !d.querySelector('#actieOmzetten circle')
       && d.getElementById('actieKop').textContent === 'Notitie' && d.getElementById('datumVeld').hidden);
     { const nv = d.getElementById('actieNotitie'); nv.value = 'Punten'; nv.dispatchEvent(new w.Event('input')); }
-    d.querySelector('#actieScherm .wdkop .notknop[aria-label="Regel onderaan"]').click(); await stil(20);
-    controle('notitieknop in de kop werkt nog (een regel onderaan, de cursor erin)', /^Punten\n$/.test(d.getElementById('actieNotitie').value) && d.activeElement === d.getElementById('actieNotitie'), JSON.stringify(d.getElementById('actieNotitie').value));
+    d.querySelector('#actieScherm .wdkop .notknop[aria-label="Tag"]').click(); await stil(20);
+    controle('notitieknop in de kop werkt nog (Tag: een # op een nieuwe regel, de cursor erin)', /^Punten\n#$/.test(d.getElementById('actieNotitie').value) && d.activeElement === d.getElementById('actieNotitie'), JSON.stringify(d.getElementById('actieNotitie').value));
     (w.__doen.bewerkStand.oud = null, w.__doen.actieDicht()); await stil(20);
     w.close();
   }
