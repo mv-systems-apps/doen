@@ -1649,10 +1649,17 @@ module.exports = async () => {
   if (deel('5zD2 datumregel: rood, groen en paars (7 dec)')) {
     const od = onedrive('actie;Los\n');
     const w = await start(od); await rust(1500);
+    const d0 = () => [...w.document.querySelectorAll('style')].map((x) => x.textContent).join('');
     const kl = (a, v, g) => w.eval('(() => { const e = wanneerRegel(' + JSON.stringify(Object.assign({ open: true, herhaal: '' }, a)) + ', ' + JSON.stringify(v) + ', ' + JSON.stringify(g) + '); return e.className + "|" + (e.querySelector(".herhaalt") ? e.querySelector(".herhaalt").textContent : "-"); })()');
     const r = [kl({ datum: '2026-12-07' }, '2026-12-07', ''), kl({ datum: '2026-W50' }, '2026-12-13', ''), kl({ datum: '2026-W50' }, '2026-12-09', ''), kl({ datum: '2026-12-05' }, '2026-12-07', 'laat'), kl({ datum: '2026-12-07', herhaal: 'week' }, '2026-12-07', ''), kl({ datum: '2026-12' }, '2026-12-31', '')];
     controle('vandaag groen; een week op zijn zondag ook, midden in de week niet; te laat rood (geen groen); herhaalt paars; een maand op zijn laatste dag groen',
       r.join(' ; ') === 'wanneer vandaag|- ; wanneer vandaag|- ; wanneer|- ; wanneer laat|- ; wanneer vandaag|wk ; wanneer vandaag|-', r.join(' ; '));
+    /* Een _ in een tag blijft een _ (10 dec; was een spatie), en de labels staan één spatie uit elkaar (5 px, was 12). */
+    const lab = w.eval('[...notitieRegel({ notitie: "tekst #werk_thuis #bellen", link: "" }).querySelectorAll(".ntags .tag")].map((x) => x.textContent).join("|")');
+    controle('tag met _: het label toont #werk_thuis; de tagkeuze ook; 5 px tussen de labels (10 dec)', lab === '#werk_thuis|#bellen' && w.eval('tagsVan("#werk_thuis")[0].naam') === 'werk_thuis' && /\.notitie \.ntags\{display:flex;flex-wrap:wrap;column-gap:5px\}/.test(d0()), lab);
+    /* Morgen (10 dec): de gewone tekstkleur in plaats van grijs; alleen een dag, niet een week die morgen begint, en niet als hij te laat heet. */
+    const rm = [kl({ datum: '2026-12-08' }, '2026-12-07', ''), kl({ datum: '2026-12-09' }, '2026-12-07', ''), kl({ datum: '2026-W51' }, '2026-12-13', ''), kl({ datum: '2026-12-08' }, '2026-12-07', 'laat')];
+    controle('morgen: klasse morgen (donkere tekst), overmorgen niet, een week die morgen begint niet, te laat niet (10 dec)', rm.join(' ; ') === 'wanneer morgen|- ; wanneer|- ; wanneer|- ; wanneer laat|-' && /\.actierij \.wanneer\.morgen \.pasblok\{color:var\(--tekst\)\}/.test(w.__doen ? d0() : ''), rm.join(' ; '));
     const css = (sel, prop) => w.eval('getComputedStyle(document.documentElement).getPropertyValue(' + JSON.stringify(sel) + ').trim()');
     const licht = [css('--prio-hoog'), css('--laat-tekst'), css('--vandaag'), css('--filter-herhaal')];
     w.eval("donkerZetten({ stand: 'aan' })"); await stil(30);

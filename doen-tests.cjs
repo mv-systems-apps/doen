@@ -868,10 +868,10 @@ controle('link: een onveilige link in een handeling of het bestand wordt niet aa
 
 /* ---------- tags ---------- */
 controle('tags: # met een letter, aan het begin of na spatie/haakje; _ is spatie; geen subtags; dubbel telt één keer', () => gelijk(
-  K.tagsVan('voor #kerst en (#Groot_Feest) #kerst a#nee #1nee #ok-2').map((g) => g.naam + '/' + g.sleutel).join(), 'kerst/kerst,Groot Feest/groot feest,ok-2/ok-2'));
+  K.tagsVan('voor #kerst en (#Groot_Feest) #kerst a#nee #1nee #ok-2').map((g) => g.naam + '/' + g.sleutel).join(), 'kerst/kerst,Groot_Feest/groot_feest,ok-2/ok-2'));
 controle('tags: hoofdletters en accenten tellen niet; zoeken met of zonder accent', () => gelijk(
-  JSON.stringify([K.tagTelling(['#café', '#Cafe', '#crème_brûlée']).map((g) => g.naam + '/' + g.aantal), K.zoeker('#CAFE')('x', '#café'), K.zoeker('#café')('x', '#Cafe'), K.zoeker('#creme b')('x', '#crème_brûlée')]),
-  JSON.stringify([['café/2', 'crème brûlée/1'], true, true, true])));
+  JSON.stringify([K.tagTelling(['#café', '#Cafe', '#crème_brûlée']).map((g) => g.naam + '/' + g.aantal), K.zoeker('#CAFE')('x', '#café'), K.zoeker('#café')('x', '#Cafe'), K.zoeker('#creme_b')('x', '#crème_brûlée'), K.zoeker('#creme b')('x', '#crème_brûlée')]),
+  JSON.stringify([['café/2', 'crème_brûlée/1'], true, true, true, false])));
 controle('zoeken: met # alleen op tags in de notitie (begint met), zonder # op de naam; # in een naam telt niet als tag', () => gelijk([
   K.zoeker('#ker')('Kaarsen', 'voor #kerst'), K.zoeker('#erst')('Kaarsen', 'voor #kerst'), K.zoeker('#kerst')('Lampjes #kerst', ''), K.zoeker('kaars')('Kaarsen', '#kerst'),
   K.zoeker('creme')('Crème', ''), K.zoeker('#groot_f')('X', '#Groot_Feest')].join(), 'true,false,false,true,true,true'));

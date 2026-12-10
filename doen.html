@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gNJf/SYjbkp8/Pkc1BDXa+BReWR67utT2djayERIff8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-PVw5SgPwn0MWAmmzMQ2GU5rmkrKu8/e1xMpLvPOvY6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -245,6 +245,7 @@
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
   .actierij .wanneer.laat{color:var(--laat-tekst)} /* te laat: de tekst rood (licht als de !, donker leesbaar rood); het icoon blijft */
+  .actierij .wanneer.morgen .pasblok{color:var(--tekst)} /* morgen: de gewone tekstkleur, valt op naast het grijs (10 dec) */
   .actierij .wanneer.vandaag .pasblok{color:var(--vandaag)} /* vandaag de dag of de laatste dag van de periode: groen */
   .actierij .wanneer .herhaalt{color:var(--filter-herhaal)} /* herhaalt: paars, zoals het filter */
   .actierij.gedaan .nm{text-decoration:line-through;color:var(--grijs-licht)}
@@ -458,7 +459,7 @@
      onder de titel en in de detailschermen alles. */
   .notitie .ntekst{white-space:pre-line}
   .actierij .notitie .ntekst,.keuzerij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-  .notitie .ntags{display:flex;flex-wrap:wrap;column-gap:12px}
+  .notitie .ntags{display:flex;flex-wrap:wrap;column-gap:5px} /* één spatie: een _ blijft een _, dus de labels lopen niet in elkaar over (10 dec) */
   .notitie .link{cursor:pointer;white-space:nowrap}
   .notitie .link .lt{text-decoration:underline;white-space:normal}
   .notitie .link svg{margin-left:4px;vertical-align:-1px}
@@ -468,7 +469,9 @@
   /* Klein icoon voor een datumregel (Lijsten: het filter). */
   .wicoon{display:inline-block;vertical-align:-2px;margin-right:5px}
   .wicoon svg{display:block}
-  .wicoon + .pasblok{max-width:calc(100% - 21px)}
+  /* 20 en niet 21 px (icoon 16 + 5): bij een gebroken zoomstand rondt de browser de delen los af en kwam het blokje een
+     fractie tekort, zodat "za 12 dec" afbrak (10 dec). */
+  .wicoon + .pasblok{max-width:calc(100% - 20px)}
   .meerb{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--rij);background:var(--oppervlak);font:inherit;font-size:18px;color:var(--accent);font-weight:600}
   .rondje,.blaadje{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
   /* De regel onder de filters (2 van 10, Volgorde, alles klappen), Zonder map grijs, Gedaan. */
@@ -644,10 +647,6 @@
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
   /* scrollbar-gutter: dezelfde ruimte rechts als de inhoud, zodat een paneel precies boven de inhoud staat. */
-  /* Proef toetsenbord (8 dec; Instellingen › Weergave, per apparaat, standaard uit): de pagina blijft op volle hoogte en het
-     toetsenbord schuift eroverheen (geen wit vlak van Android); de app zet zichzelf en de vensters boven het toetsenbord. */
-  html.proeftb body{height:auto;top:var(--vvt,0px);bottom:var(--vvb,0px)}
-  html.proeftb #keuze{top:var(--vvt,0px);bottom:var(--vvb,0px)}
   #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(var(--schaduw-donker-rgb),calc(var(--venster-dim) * var(--dim, 1)));overflow-y:hidden;scrollbar-gutter:stable}
   .oplicht{animation:oplichten 1s ease-out}
   @keyframes oplichten{0%,40%{background:var(--markeer)}100%{background:var(--oppervlak)}}
@@ -868,7 +867,6 @@
         <div class="rij"><span class="label" id="titelGedaanLabel">Gedaan in de titelbalk</span><button class="schakel" id="swTitelGedaan" type="button" role="switch" aria-labelledby="titelGedaanLabel"></button></div>
         <div class="rij"><span class="label" id="compactLabel">Knoppen zonder bijschrift</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
         <div class="rij"><span class="label" id="naastLabel">Bijschrift naast het icoon</span><button class="schakel" id="swNaast" type="button" role="switch" aria-labelledby="naastLabel"></button></div>
-        <div class="rij"><span class="label" id="proefTbLabel">Proef toetsenbord</span><button class="schakel" id="swProefTb" type="button" role="switch" aria-labelledby="proefTbLabel"></button></div>
         <div class="rij"><span class="label" id="zoomLabel">Inzoomen</span><button class="schakel" id="swZoom" type="button" role="switch" aria-labelledby="zoomLabel"></button></div>
         <div class="rij"><span class="label" id="perKeerLabel">Rijen per keer</span><button class="mveld" id="perKeer" type="button" aria-labelledby="perKeerLabel perKeer" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="donkerLabel">Donker</span><button class="mveld" id="donkerStand" type="button" aria-labelledby="donkerLabel donkerStand" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -914,7 +912,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-170</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-171</div>
   </section>
 </main>
 
@@ -2212,15 +2210,15 @@ function linkNaam(href) { const w = zoekWoorden(href); return w ? '"' + w + '"' 
 
 /* Tags in een notitie, zoals in events maar zonder subtags: een # met direct een
    letter erachter, aan het begin of na een spatie of haakje, tot een spatie of
-   leesteken. Een _ is een spatie. Alleen notities tellen, nooit namen. */
+   leesteken. Een _ blijft een _ (10 dec; was een spatie). Alleen notities tellen, nooit namen. */
 const TAG = /(^|[\s(\[{"'])#([\p{L}][\p{L}\p{N}_-]*)/gu;
 function tagsVan(notitie) {
   const uit = [], gezien = new Set();
   TAG.lastIndex = 0;
   let m;
   while ((m = TAG.exec(notitie || ''))) {
-    const sleutel = zoekVorm(m[2].replace(/_/g, ' '));
-    if (!gezien.has(sleutel)) { gezien.add(sleutel); uit.push({ tekst: m[2], naam: m[2].replace(/_/g, ' '), sleutel }); }
+    const sleutel = zoekVorm(m[2]);
+    if (!gezien.has(sleutel)) { gezien.add(sleutel); uit.push({ tekst: m[2], naam: m[2], sleutel }); }
   }
   return uit;
 }
@@ -2247,7 +2245,7 @@ function notitieStukje(notitie, q) {
 function zoeker(term) {
   const t = String(term || '').trim();
   if (t[0] === '#') {
-    const k = zoekVorm(t.slice(1).replace(/_/g, ' '));
+    const k = zoekVorm(t.slice(1));
     return (naam, notitie) => tagsVan(notitie).some((g) => g.sleutel.indexOf(k) === 0);
   }
   const z = zoekVorm(t);
@@ -3431,7 +3429,6 @@ const KEUZES = {
   /* Gedaan in de titelbalk; de bewaarde naam blijft titelArchief. */
   titelArchief: { lees: (v) => { titelGedaan = v === '1'; }, waarde: () => (titelGedaan ? '1' : ''), leeg: () => { titelGedaan = false; } },
   naast: { lees: (v) => { naast = v === '1'; }, waarde: () => (naast ? '1' : ''), leeg: () => { naast = false; } },
-  proefTb: { lees: (v) => { proefTb = v === '1'; }, waarde: () => (proefTb ? '1' : ''), leeg: () => { proefTb = false; } },
   inzoomen: { lees: (v) => { inzoomen = v === '1'; }, waarde: () => (inzoomen ? '1' : ''), leeg: () => { inzoomen = false; } },
   nieuwItem: { lees: (v) => { nieuwBewerken = v === 'bewerken'; }, waarde: () => (nieuwBewerken ? 'bewerken' : ''), leeg: () => { nieuwBewerken = false; } },
   /* Linkteken (7 dec): volgen, lezen of uit (standaard); '1' is volgen van vóór 7 dec (de schakelaar). */
@@ -3814,7 +3811,7 @@ let toonActies = true, toonNotities = true; // Lijsten (per apparaat): nooit all
 const filterPast = (u, x) => (!u.prio || (x.prio || '') === u.prio) && (!u.vast || x.vast === true || x.vast === '1');
 const filterAan = (u) => !!(u.prio || u.vast);
 const mapFilter = () => zoekTekens($('mapTekst').value); // het map- en lijstscherm
-let tabbalk = true, titelGedaan = false, titelIndeling = false, titelDonker = false, titelSmal = false, titelSorteren = true, naast = false, proefTb = false; // Weergave (per apparaat): zie weergaveToepassen
+let tabbalk = true, titelGedaan = false, titelIndeling = false, titelDonker = false, titelSmal = false, titelSorteren = true, naast = false; // Weergave (per apparaat): zie weergaveToepassen
 let inzoomen = false;        // inzoomen toestaan (per apparaat); standaard uit
 let nieuwBewerken = false;   // Nieuw item (per apparaat): na toevoegen meteen het bewerkscherm
 let gekoppeld = false;
@@ -5360,7 +5357,7 @@ function notitieRegel(a) {
   for (const t of tags) {
     const b = document.createElement('span');
     b.className = 'tag';
-    b.textContent = '#' + t.replace(/_/g, ' ');
+    b.textContent = '#' + t;
     r2.appendChild(b);
   }
   s.appendChild(r2);
@@ -6811,15 +6808,6 @@ function formaatAnders() {
 }
 window.addEventListener('resize', formaatAnders);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', formaatAnders);
-/* Proef toetsenbord: waar het zichtbare deel van het scherm zit (boven het toetsenbord); de app en de vensters volgen dat
-   (--vvt: van boven, --vvb: van onder). Uit, of zonder toetsenbord: beide weg. Meteen, niet pas bij het volgende beeld. */
-function toetsenbordPlek() {
-  const vv = window.visualViewport, st = document.documentElement.style;
-  const onder = proefTb && vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0, boven = proefTb && vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
-  if (onder > 60) { st.setProperty('--vvb', onder + 'px'); st.setProperty('--vvt', boven + 'px'); }
-  else { st.removeProperty('--vvb'); st.removeProperty('--vvt'); }
-}
-if (window.visualViewport) for (const ev of ['resize', 'scroll']) window.visualViewport.addEventListener(ev, toetsenbordPlek);
 /* De tabbalk gaat alleen weg zolang het toetsenbord echt open is. Op Android
    sluit je het toetsenbord vaak met terug; het vak houdt dan de focus, dus
    focus alleen is geen goed teken. Het zichtbare deel van het scherm wel. */
@@ -7782,7 +7770,8 @@ function wanneerRegel(a, vandaag, groep) {
   } else if (a.datum) {
     /* Vandaag, of vandaag de laatste dag van de periode (de zondag van een week): groen. */
     const opVandaag = groep !== 'laat' && periodeSoort(a.datum) && periodeGrenzen(a.datum).eind === vandaag;
-    const w = document.createElement('span'); w.className = 'wanneer' + (groep === 'laat' ? ' laat' : opVandaag ? ' vandaag' : '');
+    const opMorgen = !opVandaag && groep !== 'laat' && periodeSoort(a.datum) === 'dag' && a.datum === verschuif(vandaag, 1, 'dag');
+    const w = document.createElement('span'); w.className = 'wanneer' + (groep === 'laat' ? ' laat' : opVandaag ? ' vandaag' : opMorgen ? ' morgen' : '');
     /* De periode in een eigen stukje: ingekort wordt alleen dat ("vandaag 28 nov" → "vandaag"). */
     /* Alleen de periode wordt gemeten en ingekort (eigen blokje); "· ⟳ herhaling" loopt vrij door. */
     /* Het icoon van het filter waar de actie staat, in die kleur (te laat: waar hij naartoe doorrolt). */
@@ -9186,7 +9175,7 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
     if (eigen && eigen()) return;
     const d = document.activeElement === vak ? deel() : null;
     if (!d) { tagLijst.hidden = true; return; }
-    const k = zoekVorm(d.w.replace(/_/g, ' '));
+    const k = zoekVorm(d.w);
     const tags = tagTelling(bron()).filter((t) => t.sleutel.indexOf(k) === 0 && !(inTekst && t.tekst === d.w));
     if (!tags.length) { tagLijst.hidden = true; return; }
     tagLijst.innerHTML = '';
@@ -9982,11 +9971,8 @@ function weergaveToepassen() {
   /* Inzoomen: met twee vingers, als je dat wilt; standaard uit (iOS laat het altijd toe). */
   $('swZoom').setAttribute('aria-checked', String(inzoomen));
   document.documentElement.classList.toggle('zoom', inzoomen);
-  $('swProefTb').setAttribute('aria-checked', String(proefTb));
-  document.documentElement.classList.toggle('proeftb', proefTb);
-  const vp = document.querySelector('meta[name="viewport"]'), inhoud = 'width=device-width, initial-scale=1' + (inzoomen ? '' : ', maximum-scale=1') + ', viewport-fit=cover, interactive-widget=' + (proefTb ? 'resizes-visual' : 'resizes-content');
+  const vp = document.querySelector('meta[name="viewport"]'), inhoud = 'width=device-width, initial-scale=1' + (inzoomen ? '' : ', maximum-scale=1') + ', viewport-fit=cover, interactive-widget=resizes-content';
   if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);
-  toetsenbordPlek();
 }
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); weergaveToepassen(); });
 /* Het label met de ster en ↓ als icoon, zoals ze achter de lijstnaam staan (7 dec); de tekst voor de schermlezer. */
@@ -10000,7 +9986,6 @@ $('swTitelIndeling').addEventListener('click', () => { titelIndeling = !titelInd
 $('swTitelGedaan').addEventListener('click', () => { titelGedaan = !titelGedaan; keuzeBewaren('titelArchief'); weergaveToepassen(); tekenLijsten(); }); // de regel naar Gedaan op Lijsten
 $('swNaast').addEventListener('click', () => { naast = !naast; /* grijs (disabled) bij Knoppen zonder bijschrift: dan komt er geen klik */ keuzeBewaren('naast'); weergaveToepassen(); });
 $('swZoom').addEventListener('click', () => { inzoomen = !inzoomen; keuzeBewaren('inzoomen'); weergaveToepassen(); });
-$('swProefTb').addEventListener('click', () => { proefTb = !proefTb; keuzeBewaren('proefTb'); weergaveToepassen(); });
 const LINKTEKEN = [['volgen', 'Volgen'], ['lezen', 'Leesvenster'], ['uit', 'Uit']];
 $('linkTeken').addEventListener('click', () => keuzeLijst({ titel: 'Linkteken',
   secties: [{ opties: LINKTEKEN.map(([id, naam]) => ({ id, naam, actief: linkTeken === id })) }],

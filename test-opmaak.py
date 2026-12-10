@@ -741,6 +741,20 @@ async def main():
           bevestigPaneel({ titel: 'Test?', opJa: () => {} }); await wacht(); const pk = [...document.querySelectorAll('#keuze .bewerkknoppen button')].map(h); window.__doen.sluitKeuze();
           return [zb, ob.paddingTop, ob.paddingBottom, mk.every((x) => x <= zb) && mk.length > 0, bk.every((x) => x <= zb), pk.every((x) => x <= zb) && pk.length > 0].join(); }''')
         check('knoppen onderin, in de melding en in panelen hooguit 48 px (de zoekbalk); onderbalk 8 px boven en onder', r == '48,8px,8px,true,true,true', r)
+        # Zoom (10 dec): bij een gebroken zoomstand breekt de datum achter het icoon niet af ("za 12" / "dec").
+        zr = []
+        for z in [0.3333334, 0.9, 0.8]:
+            zctx = await b.new_context(viewport={'width': 1280, 'height': 800}); zp = await zctx.new_page()
+            await zp.add_init_script(KORT); await zp.goto(BASIS + 'doen.html'); await zp.wait_for_timeout(500); await zp.evaluate(DATA); await stil(zp, 100)
+            zr.append(await zp.evaluate('''async (z) => { document.documentElement.style.zoom = z; const w = () => new Promise((x) => setTimeout(x, 80)); const D = window.__doen; D.handelen([{ actie: 'nieuw', soort: 'map', id: 'cz001', velden: { naam: 'Zoom' } }]); const m = D.leegModel(); m.map = { naam: 'Zoom' }; D.modellen.set('cz001', m); D.kopieen.set('cz001', { formaat: FORMAAT, tekst: '{}', eTag: '', fileId: '', tijd: Date.now(), serverDag: '', scheef: null });
+              D.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lz001', velden: { naam: 'Tuin' } }); const v = D.datumTekst(new Date());
+              for (let i = 2; i < 40; i++) D.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iz' + String(i).padStart(3, '0'), velden: { naam: 'Dag ' + i, lijst: 'lz001', vast: '1', datum: D.verschuif(v, i, 'dag') } });
+              gekozen = 'cz001'; D.afgeleid(); D.toonScherm('doen'); D.lijstenStand.filter = 'alles'; D.tekenLijsten(); await w(); for (const b of document.querySelectorAll('.meerb')) b.click(); await w();
+              let n = 0, fout = 0;
+              for (const p of document.querySelectorAll('#doenLijst .metlijst .wanneer .pasblok')) { n++; const h = p.getBoundingClientRect().height, lh = (parseFloat(getComputedStyle(p).lineHeight) || 20) * z; if (h > lh * 1.5) fout++; }
+              return n + '|' + fout; }''', z))
+            await zctx.close()
+        check('Zoom: de datum achter het icoon breekt niet af bij een gebroken zoomstand (33%, 90%, 80%; 10 dec)', all(x.endswith('|0') and not x.startswith('0|') for x in zr), str(zr))
         lctx3 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp3 = await lctx3.new_page()
         await lp3.add_init_script(KORT); await lp3.goto(BASIS + 'doen.html'); await lp3.wait_for_timeout(600); await lp3.evaluate(DATA); await stil(lp3, 100)
         r = await lp3.evaluate('''async () => { tabbalk = false; window.__doen.weergaveToepassen(); window.__doen.toonScherm('doen'); const i = document.querySelector('#balk-doen .invoerbalk').getBoundingClientRect(), m = $('doenLijst').getBoundingClientRect();

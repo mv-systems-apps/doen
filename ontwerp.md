@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (8-12-2026): in gebruik, versie 1352952-170, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (10-12-2026): in gebruik, versie 1352952-171, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -263,7 +263,9 @@ het doosje van Gedaan.
 - Meldingen (8 dec): boven het schuivende deel van het scherm, niet erin: een melding duwt de lijst altijd omlaag, ook als die verschoven is (eerst lag hij er dan overheen).
 - Nieuw-teken achter een naam (8 dec): even hoog getekend als het linkteken ernaast (12 px), boven- en onderkant gelijk.
 - Sorteren in de titelbalk (8 dec): een schakelaar bij Weergave (per apparaat, standaard aan), zoals de andere knoppen van de titelbalk; uit: sorteren via het menu van de titelbalk of Alt+O.
-- Proef toetsenbord (8 dec; tijdelijk, Instellingen › Weergave, per apparaat, standaard uit): tegen het witte vlak dat Android even toont als het toetsenbord opkomt. Aan: `interactive-widget=resizes-visual` (de pagina blijft op volle hoogte, het toetsenbord schuift eroverheen) en de app en de vensters (`#keuze`) staan met `--vvt` / `--vvb` in het zichtbare deel. Bevalt het, dan wordt het de standaard en gaat de schakelaar weg.
+- Proef toetsenbord (8 dec) is op 10 dec weer verwijderd: het hielp niet tegen het witte vlak dat Android toont als het toetsenbord opkomt. De pagina krimpt weer gewoon mee (`interactive-widget=resizes-content`).
+- Datumregel (10 dec): **morgen** staat in de gewone tekstkleur in plaats van grijs (klasse `morgen`; alleen een dag, geen week die morgen begint). Het datumblokje achter het icoon mag 1 px ruimer zijn dan de regel (`calc(100% - 20px)`): bij een gebroken zoomstand rondt de browser icoon, marge en tekst los af en brak "za 12 dec" af.
+- Tags (10 dec): een `_` in een tag blijft een `_` (was een spatie), in het label, de tagkeuze en bij zoeken met `#`; de labels onder een notitie staan één spatie (5 px) uit elkaar.
 - Gedaan (8 dec): de naam van een regel op één regel, afgekapt met "…" (zoals in de lijsten); helemaal in het leesvenster.
 - Leesvensters (8 dec): geen inbox-knop meer in de kop (Nieuw bij een actie, Opnieuw bij een gearchiveerde regel); dat doe je in het bewerkscherm (inbox-knop onderin), het menu of met vegen. Terugzetten in het leesvenster van een gedaan item blijft.
 - Klembord (8 dec): het notitie-icoon in elk notitieveld en het linkicoon in elk linkveld kopiëren de inhoud; korte mededeling "Notitie gekopieerd." / "Link gekopieerd.". Het linkicoon opende eerst de link; openen kan vanuit de lijst en het leesvenster.

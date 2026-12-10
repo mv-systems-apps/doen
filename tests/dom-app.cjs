@@ -229,7 +229,7 @@ module.exports = async () => {
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     const sw = (id) => d.getElementById(id), aan = (id) => sw(id).getAttribute('aria-checked') === 'true', kop = d.getElementById('kopMap');
     const rijen = () => [...sw('swTabbalk').closest('.kaart').querySelectorAll('.rij .label')].map((x) => x.textContent).join('|');
-    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Sorteren in de titelbalk|Per lijst / Eén lijst in de titelbalk|Licht / donker in de titelbalk|Smal venster in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Proef toetsenbord|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
+    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Sorteren in de titelbalk|Per lijst / Eén lijst in de titelbalk|Licht / donker in de titelbalk|Smal venster in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
     controle('standaard: tabbalk aan, de rest uit', aan('swTabbalk') && !aan('swTitelGedaan') && !aan('swCompact') && !aan('swNaast') && !aan('swZoom') && !d.body.classList.contains('geentabbalk') && !d.body.classList.contains('titelgedaan') && !d.body.classList.contains('naast'));
     d.getElementById('tab-instellingen').click(); await stil(30);
     sw('swTabbalk').click(); await stil(30);
@@ -621,27 +621,13 @@ module.exports = async () => {
     controle('Alt+L op Instellingen (geen indeling te kiezen): doet niets', !al && w.eval('platLijst') !== p0);
     w.close();
   }
-  /* 5zDM. Proef toetsenbord (8 dec): een schakelaar bij Weergave, standaard uit. Aan: de pagina blijft op volle hoogte
-     (interactive-widget=resizes-visual) en de app en de vensters volgen het zichtbare deel boven het toetsenbord. */
-  if (deel('5zDM proef toetsenbord: schakelaar, volle hoogte, boven het toetsenbord (8 dec)')) {
+  /* 5zDM. Proef toetsenbord (8 dec) is weer weg (10 dec: het hielp niet tegen het witte vlak): geen schakelaar, de
+     pagina krimpt weer gewoon mee met het toetsenbord. */
+  if (deel('5zDM proef toetsenbord is weg: geen schakelaar, resizes-content (10 dec)')) {
     const od = onedrive('actie;Melk\n');
     const w = await start(od); await rust(1200); const d = w.document;
-    const vp = () => d.querySelector('meta[name="viewport"]').getAttribute('content'), st = d.documentElement.style;
-    const luisteraars = {}; const vv = { height: 800, offsetTop: 0, addEventListener(ev, f) { (luisteraars[ev] = luisteraars[ev] || []).push(f); } };
-    Object.defineProperty(w, 'visualViewport', { configurable: true, value: vv }); Object.defineProperty(w, 'innerHeight', { configurable: true, value: 800 });
-    const toets = (h, top) => { vv.height = h; vv.offsetTop = top; w.eval('toetsenbordPlek()'); };
-    toets(480, 0);
-    controle('standaard uit: de oude stand (resizes-content), geen klasse, niets gezet als het toetsenbord komt', /interactive-widget=resizes-content/.test(vp()) && !d.documentElement.classList.contains('proeftb') && d.getElementById('swProefTb').getAttribute('aria-checked') === 'false' && !st.getPropertyValue('--vvb'), vp());
-    d.getElementById('tab-instellingen').click(); await stil(40); d.getElementById('swProefTb').click(); await stil(60);
-    controle('aan: resizes-visual, de klasse op html, bewaard op dit apparaat', /interactive-widget=resizes-visual/.test(vp()) && d.documentElement.classList.contains('proeftb') && d.getElementById('swProefTb').getAttribute('aria-checked') === 'true' && (await w.__doen.kvGet('proefTb')) === '1', vp());
-    toets(480, 0);
-    controle('toetsenbord open (320 px): de app en de vensters 320 px van onder', st.getPropertyValue('--vvb') === '320px' && st.getPropertyValue('--vvt') === '0px', st.getPropertyValue('--vvb'));
-    toets(480, 40);
-    controle('het zichtbare deel 40 px verschoven: 40 van boven, 280 van onder', st.getPropertyValue('--vvt') === '40px' && st.getPropertyValue('--vvb') === '280px', st.getPropertyValue('--vvt') + ' ' + st.getPropertyValue('--vvb'));
-    toets(800, 0);
-    controle('toetsenbord weg: weer de volle hoogte', !st.getPropertyValue('--vvb') && !st.getPropertyValue('--vvt'));
-    toets(480, 0); d.getElementById('swProefTb').click(); await stil(60);
-    controle('uit: terug naar resizes-content, niets meer gezet', /interactive-widget=resizes-content/.test(vp()) && !d.documentElement.classList.contains('proeftb') && !st.getPropertyValue('--vvb'), vp());
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    controle('geen schakelaar Proef toetsenbord, geen klasse; de pagina krimpt mee (resizes-content)', !d.getElementById('swProefTb') && !/Proef toetsenbord/.test(d.getElementById('scherm-instellingen').textContent) && !d.documentElement.classList.contains('proeftb') && /interactive-widget=resizes-content/.test(d.querySelector('meta[name="viewport"]').getAttribute('content')));
     w.close();
   }
   /* 5zDN. Sorteren in de titelbalk (8 dec): een schakelaar bij Weergave, standaard aan; uit: geen sorteerknop, wel nog in het
