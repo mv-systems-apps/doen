@@ -655,6 +655,34 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zDV. Een kop die openklapt schuift zijn blok in beeld (11 dec), overal: Lijsten (lijst, Wacht), Gedaan en Mappen.
+     Dichtklappen schuift niet. */
+  if (deel('5zDV openklappen schuift het blok in beeld (11 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, nu = w.__doen.tijdstipTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Klussen' } },
+      { actie: 'nieuw', soort: 'item', id: 'iv001', velden: { naam: 'Verven', lijst: 'lv001' } }, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Wachten', wacht: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'iv003', velden: { naam: 'Af', klaar: nu } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const gezien = []; w.Element.prototype.scrollIntoView = function (o) { gezien.push([this, o]); };
+    const kop = (blok) => d.querySelector('#doenLijst [data-blok="' + blok + '"] [data-klapkop]');
+    kop('wacht').click(); await stil(40);
+    controle('Wacht openklappen: het blok Wacht schuift in beeld (één keer), de regel staat erin', gezien.length === 1 && gezien[0][0] === d.querySelector('#doenLijst [data-blok="wacht"]') && !!gezien[0][0].querySelector('.actierij[data-id="iv002"]'), String(gezien.length));
+    kop('wacht').click(); await stil(40);
+    controle('dichtklappen schuift niet', gezien.length === 1 && !d.querySelector('#doenLijst .actierij[data-id="iv002"]'));
+    kop('lijst:lv001').click(); await stil(40); const naDicht = gezien.length;
+    kop('lijst:lv001').click(); await stil(40);
+    controle('een lijst (de kop met het lijsticoon): dicht niet, open wel, en dan dat blok', naDicht === 1 && gezien.length === 2 && gezien[1][0] === d.querySelector('#doenLijst [data-blok="lijst:lv001"]'));
+    d.getElementById('tab-gedaan').click(); await stil(80);
+    { const kg = () => [...d.querySelectorAll('[data-klapkop]')].filter((k) => k.offsetParent !== undefined && k.closest('#scherm-gedaan')); const voor = gezien.length;
+      const aantal = kg().length;
+      if (aantal) { kg()[0].click(); await stil(60); kg()[0].click(); await stil(60); }
+      controle('Gedaan: een dagkop dicht en weer open schuift één keer (dezelfde kop als op Lijsten)', aantal > 0 && gezien.length === voor + 1, aantal + ' ' + (gezien.length - voor)); }
+    w.close();
+  }
+
   /* 5zDQ. Rechtermuisknop op een filterknop (10 dec): een menu met de acties van vasthouden en dubbeltik (Instellingen ›
      Vegen › Filterknoppen), vasthouden eerst; alleen met een muis. */
   if (deel('5zDQ rechtermuisknop op een filter: menu met vasthouden en dubbeltik (10 dec)')) {
