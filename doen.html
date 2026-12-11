@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ZZVA8NYWB88KY7gaesV75VW6zYiwoFHsbtPxEoa6YG8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-kwIwU7jygCwTUBmf+DgTzHy4mSDTfmLzBnXVxiPTb7w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -915,7 +915,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-179</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-180</div>
   </section>
 </main>
 
@@ -5501,7 +5501,7 @@ function pasTreden(el, zet, treden) {
 }
 /* Het bewerkscherm en het paneel van een actie: "gisteren, vr 7 november" → "gisteren, vr 7 nov" →
    "gisteren"; het jaar alleen als het niet dit jaar is. Andere dagen en periodes zoals periodeRegel. */
-/* Het datumveld: dezelfde tekst als in de lijsten ("vandaag 30 nov", "wk → (7–13 dec)", "K4"); past
+/* Het datumveld: dezelfde tekst als in de lijsten ("vandaag 30 nov", "+1 · 14–20 dec · wk51", "K4"); past
    het niet, dan de korte vorm. */
 function wanneerTreden(d, vandaag) {
   if (periodeSoort(d) === 'week') return weekTreden(d, vandaag);
@@ -5511,15 +5511,11 @@ function wanneerTreden(d, vandaag) {
   const r = periodeSoort(d) === 'maand' ? [t.lang, t.kort, c.kort, g.kort] : [t.lang, c.lang, g.lang].concat(t.kort !== t.lang ? [t.kort, c.kort, g.kort] : []);
   return r.filter((x, i) => r.indexOf(x) === i);
 }
-/* Een week in het datumveld: zonder haakjes, de dagen direct achter het weekwoord ("wk51 14–20 dec",
-   "wk1 4–10 jan '27"). Te smal: eerst "w" en "27" in plaats van "wk" en "'27", dan het jaar weg, dan (een week over
-   twee maanden) alleen de dagen, dan alleen het weekwoord. */
+/* Een week in het datumveld (11 dec): zoals in de regel van een actie (weekRegel: "7–13 dec", "+1 · 14–20 dec"), met het
+   weeknummer erachter ("+1 · 14–20 dec · wk51"). Te smal: eerst zonder het weeknummer, dan de korte vorm ("+1 wk",
+   "deze wk"). */
 function weekTreden(d, vandaag) {
-  const g = periodeGrenzen(d), twee = g.begin.slice(5, 7) !== g.eind.slice(5, 7), dagen = weekBereik(d, true);
-  /* Het weekwoord met en zonder jaar, en met "w": direct opgevraagd. */
-  const woord = periodeRegel(d, vandaag, false, { jaar: 'geen' }).kort, w = periodeRegel(d, vandaag, false, { jaar: 'geen', weekWoord: 'w' }).kort;
-  const jr = periodeRegel(d, vandaag).kort !== woord ? d.slice(2, 4) : '';
-  const t = [woord + ' ' + dagen + (jr ? " '" + jr : ''), w + ' ' + dagen + (jr ? ' ' + jr : ''), w + ' ' + dagen].concat(twee ? [dagen] : [], [woord, w]);
+  const r = weekRegel(d, vandaag), t = [r.lang + ' · wk' + parseInt(d.slice(6), 10), r.lang, r.kort];
   return t.filter((x, i) => t.indexOf(x) === i);
 }
 function dagIn(el, voor, t, na) {

@@ -288,13 +288,13 @@ module.exports = async () => {
     [...dW.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === 'Ramen lappen').querySelector('.tekst').click(); await stil(30);
     [...dW.querySelectorAll('#wanneerSoort button')].find((b) => b.textContent === 'Wk').click(); await stil(10);
     const label = () => dW.querySelector('#wanneerBlader label') ? dW.querySelector('#wanneerBlader label').firstChild.textContent : '';
-    controle('Week kiezen: deze week ("nu 30 nov–6 dec": zonder haakjes, 1 dec), met kalender (dag in die week); het kalendericoon "Deze week" staat uit', /^nu \d+ \w+–\d+ \w+$|^nu \d+–\d+ \w+$/.test(label()) && !!dW.querySelector('#wanneerBlader input[type="date"]') && dW.getElementById('wanneerNu').getAttribute('aria-label') === 'Deze week' && dW.getElementById('wanneerNu').disabled, label());
+    controle('Week kiezen: deze week ("7–13 dec · wk50": de dagen en het weeknummer, 11 dec), met kalender (dag in die week); het kalendericoon "Deze week" staat uit', /^\d+( \w+ – |–)\d+ \w+ · wk\d+$/.test(label()) && !!dW.querySelector('#wanneerBlader input[type="date"]') && dW.getElementById('wanneerNu').getAttribute('aria-label') === 'Deze week' && dW.getElementById('wanneerNu').disabled, label());
     dW.getElementById('herhaalAan').click(); await stil(10);
     controle('Week: herhalen alleen Wk; de rest grijs (1 dec)', [...dW.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd-,Kw.-,½ jr-,Jr-');
     dW.getElementById('herhaalAan').click(); await stil(10);
     dW.querySelector('#wanneerBlader [aria-label="Later"]').click(); await stil(10);
     const pijlIn = (el) => !!el && el.querySelectorAll('svg.pijl').length === 1 && el.textContent.indexOf('\u2192') === -1;
-    controle('Later: volgende week ("wk 7–13 dec" met een eigen pijl als icoon, 1 dec); het kalendericoon springt terug', /^wk \d/.test(label()) && pijlIn(dW.querySelector('#wanneerBlader label .pas')) && !dW.getElementById('wanneerNu').disabled, label());
+    controle('Later: volgende week ("+1 · 14–20 dec · wk51", 11 dec: zoals de regel, zonder pijl); het kalendericoon springt terug', /^\+1 · \d.* · wk\d+$/.test(label()) && !pijlIn(dW.querySelector('#wanneerBlader label .pas')) && !dW.getElementById('wanneerNu').disabled, label());
     {
       const j = new Date().getFullYear(), jj = String(j + 1).slice(2);
       const pr = (x) => wW.eval("JSON.stringify(periodeRegel('" + x + "', datumTekst(new Date())))");
@@ -320,7 +320,7 @@ module.exports = async () => {
     const inp = dW.querySelector('#wanneerBlader input[type="date"]');
     const verder = wW.__doen.verschuif(wW.__doen.datumTekst(new Date()), 21, 'dag');
     inp.value = verder; inp.dispatchEvent(new wW.Event('change')); await stil(10);
-    controle('kalender: een dag kiezen zet de week van die dag', wW.__doen.bewerkStand.datum === wW.__doen.weekVan(verder) && /^wk\d+ \d/.test(label()), wW.__doen.bewerkStand.datum + ' ' + label());
+    controle('kalender: een dag kiezen zet de week van die dag', wW.__doen.bewerkStand.datum === wW.__doen.weekVan(verder) && /^\+3 · \d.* · wk\d+$/.test(label()), wW.__doen.bewerkStand.datum + ' ' + label());
     dW.getElementById('wanneerNu').click(); await stil(10);
     controle('tik op het kalendericoon: terug naar deze week', wW.__doen.bewerkStand.datum === nu);
     dW.getElementById('actieOpslaan') ? dW.getElementById('actieOpslaan').click() : dW.querySelector('#actieScherm .opslaan').click(); await stil(40);
@@ -333,10 +333,9 @@ module.exports = async () => {
     { const R = (d, v) => { const r = wW.eval('weekRegel(' + JSON.stringify(d) + ', ' + JSON.stringify(v) + ')'); return r.lang + '|' + r.kort; };
       const r = [R('2026-W50', '2026-12-09'), R('2026-W51', '2026-12-09'), R('2026-W52', '2026-12-13'), R('2026-W48', '2026-12-09'), R('2027-W02', '2026-12-09'), R('2026-W49', '2026-12-09')];
       controle('week in de regel (10 dec): deze week de dagen; +1, +2; te laat −2; een ander jaar met \'27; een week over twee maanden', r.join(' ; ') === "7–13 dec|deze wk ; +1 · 14–20 dec|+1 wk ; +2 · 21–27 dec|+2 wk ; −2 · 23–29 nov|−2 wk ; +5 · 11–17 jan '27|+5 wk ; −1 · 30 nov – 6 dec|−1 wk", r.join(' ; ')); }
-    controle('datumveld, weektreden (1 dec): voluit, dan w en 27, dan zonder jaar, dan (over twee maanden) alleen de dagen, dan het woord',
-      wW.eval("weekTreden('2027-W35', '2026-12-04').join('|')") === "wk35 30 aug–5 sep '27|w35 30 aug–5 sep 27|w35 30 aug–5 sep|30 aug–5 sep|wk35|w35"
-      && wW.eval("weekTreden('2026-W51', '2026-12-04').join('|')") === 'wk51 14–20 dec|w51 14–20 dec|wk51|w51' && wW.eval("weekTreden('2026-W50', '2026-12-04').join('|')") === 'wk\u2192 7–13 dec|w\u2192 7–13 dec|wk\u2192|w\u2192',
-      wW.eval("weekTreden('2027-W35', '2026-12-04').join('|')") + ' / ' + wW.eval("weekTreden('2026-W51', '2026-12-04').join('|')"));
+    { const T = (d) => wW.eval("weekTreden('" + d + "', '2026-12-04').join('|')"), r = [T('2026-W49'), T('2026-W50'), T('2026-W51'), T('2026-W47'), T('2027-W35'), T('2027-W02')];
+      controle('datumveld, weektreden (11 dec): zoals de regel met het weeknummer erachter; te smal zonder het nummer, dan de korte vorm',
+        r.join(' / ') === "30 nov – 6 dec · wk49|30 nov – 6 dec|deze wk / +1 · 7–13 dec · wk50|+1 · 7–13 dec|+1 wk / +2 · 14–20 dec · wk51|+2 · 14–20 dec|+2 wk / −2 · 16–22 nov · wk47|−2 · 16–22 nov|−2 wk / +39 · 30 aug – 5 sep '27 · wk35|+39 · 30 aug – 5 sep '27|+39 wk / +6 · 11–17 jan '27 · wk2|+6 · 11–17 jan '27|+6 wk", r.join(' / ')); }
     controle('datumveld, dag in een ander jaar: \'27, dan 27, dan zonder jaar', wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')") === "ma 30 sep '30|ma 30 sep 30|ma 30 sep", wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')"));
     void volgende;
     wW.close();
