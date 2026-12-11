@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-fU348AhTDclPDGDq9Ca6ZDM0PRR1ZveDMWVItlUge/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Y+rXqtFGdobVm1lLniaCm9AKdeuOXIHRYZnzWF2ri4A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -335,6 +335,12 @@
   .datumveld{position:relative;display:flex;align-items:center;justify-content:space-between;height:48px;box-sizing:border-box;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;background:var(--oppervlak);color:var(--tekst)}
   .datumveld:focus-within{border-color:var(--accent)}
   .datumveld input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
+  .wachtdatum{padding-left:44px;justify-content:flex-start}
+  .wachtdatum input{left:44px;width:calc(100% - 44px)}
+  .wachtdatum .grijs{color:var(--grijs)}
+  #wachtKnop{z-index:1} /* boven het datumvak, anders vangt dat de tik */
+  #wachtKnop[aria-pressed="false"] svg{stroke:var(--grijs)}
+  .actierij .nmrij .wachtteken{position:relative;top:2px;flex-shrink:0;display:inline-flex}
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
@@ -915,7 +921,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-182</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-183</div>
   </section>
 </main>
 
@@ -1052,6 +1058,8 @@ const ICOON = {
   VAK_LINK: { m: 22, k: KLEUR.grijs, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>' },
   KALENDER: { m: 17, k: KLEUR.grijsLicht, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" aria-hidden="true"><rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>' },
   KLOK: { m: 22, k: KLEUR.grijs, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>' },
+  /* Wacht (11 dec): een zandloper, eigen tekening. */
+  ZANDLOPER: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3v3.2c0 2.3 4.5 3.8 4.5 5.8s-4.5 3.5-4.5 5.8V21M16.5 3v3.2c0 2.3-4.5 3.8-4.5 5.8s4.5 3.5 4.5 5.8V21"></path></svg>' },
   HERHAAL_AAN_IC: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>' }
 };
 function icoon(naam, o = {}) {
@@ -1190,6 +1198,8 @@ const SCHEMA = {
     prio: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === 'hoog' || v === 'laag') },
     /* nieuw "1": snel toegevoegd, nog niet bekeken; tot je het één keer opslaat in het bewerkscherm. */
     nieuw: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
+    /* wacht (11 dec): "1" (wacht tot je het uitzet) of een dag (wacht tot die dag); het item staat dan in het blok Wacht. */
+    wacht: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1' || periodeSoort(v) === 'dag') },
     van: { type: 'tekst', streng: true, zet: true, geldig: ALS_ID, samen: 'stil' },
     /* archief: de id van de regel in Archief bij dit afvinken (gewone actie, of de gedane kopie); terugtikken haalt die weg. */
     archief: { type: 'tekst', streng: true, zet: true, geldig: ALS_ID, samen: 'stil' },
@@ -2468,6 +2478,13 @@ function periodeTekst(d, vandaag, lang, o) {
   if (s === 'kwartaal') return (lang ? 'kwartaal ' : 'K') + d.slice(6) + jr;
   return s === 'jaar' ? j : '';
 }
+/* Wacht (11 dec). wachtStand: 'wacht' = staat in het blok Wacht; 'terug' = de dag is er (of de eigen datum is vandaag
+   of te laat): weer op zijn plek, met de zandloper tot je hem opent of afvinkt; '' = wacht niet. */
+function wachtWaarde(v) { return v === '1' || periodeSoort(v) === 'dag' ? v : ''; }
+function wachtStand(x, vandaag) {
+  if (!x.wacht || !x.open) return '';
+  return (x.wacht === '1' || x.wacht > vandaag) && !(x.begin && x.begin <= vandaag) ? 'wacht' : 'terug';
+}
 /* Open: nooit gedaan, of herhalend (klaar is dan de laatste keer). */
 function actieLijst(model) {
   return opNaam(model.items).filter((r) => r.soort !== 'notitie').map((r) => actieVan(r, model));
@@ -2477,7 +2494,7 @@ function actieVan(r, model) {
     const datum = periodeSoort(r.datum) ? r.datum : '';
     const herhaal = datum && HERHAAL_BIJ[periodeSoort(datum)].indexOf(r.herhaal) !== -1 ? r.herhaal : '';
     return { id: r.id, naam: r.naam, datum, herhaal, maanddag: /^([1-9]|[12]\d|3[01])$/.test(r.maanddag || '') ? +r.maanddag : 0, notitie: r.notitie || '', link: veiligeLink(r.link) || '', klaar: r.klaar || '',
-      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: r.prio || '', nieuw: r.nieuw === '1', // in de inbox is een eigen status (11 dec): ook met een datum
+      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: r.prio || '', nieuw: r.nieuw === '1', wacht: wachtWaarde(r.wacht), // in de inbox is een eigen status (11 dec): ook met een datum
       lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', van: r.van || '', rec: r };
   }
 }
@@ -2487,7 +2504,7 @@ function notitieLijst(model) {
 }
 function notitieVan(r, model) {
   return { id: r.id, naam: r.naam, soort: 'notitie', notitie: r.notitie || '', link: veiligeLink(r.link) || '',
-    lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', prio: r.prio || '', klaar: r.klaar || '', open: !r.klaar, datum: '', herhaal: '', nieuw: r.nieuw === '1', rec: r }; // nieuw: ook een notitie kan in Nieuw staan (10 dec)
+    lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', prio: r.prio || '', klaar: r.klaar || '', open: !r.klaar, datum: '', herhaal: '', nieuw: r.nieuw === '1', wacht: wachtWaarde(r.wacht), rec: r }; // nieuw: ook een notitie kan in Nieuw staan (10 dec)
 }
 
 /* Een actie afvinken (a: uit actieLijst; record: het record in het model). archiefRegelId: id voor Archief, of '' (uit). */
@@ -2529,6 +2546,8 @@ function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId) {
     /* Klaar (niet herhalend): niet meer vastgezet en geen prioriteit; heropenen zet ze niet terug. */
     for (const veld of ['vast', 'prio']) if (record[veld]) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld, oud: record[veld], nieuw: '' });
   }
+  /* Afgevinkt: wacht niet meer (een herhalende is de volgende keer weer gewoon zichtbaar). */
+  if (record.wacht) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'wacht', oud: record.wacht, nieuw: '' });
   return hs;
 }
 /* Een gedane actie terugzetten (tik in Gedaan). Een kopie van een herhalende: is de herhalende sindsdien
@@ -5580,9 +5599,11 @@ document.addEventListener('click', (e) => {
 /* Een item op Lijsten zichtbaar maken (na toevoegen, na Terugzetten): valt hij buiten het filter, dan naar het filter
    waar hij staat (een notitie of Nieuw: Alles); het blok gaat open; daarna licht hij op. */
 function itemTonen(a, id) {
-  const blok = a ? (a.nieuw ? 'nieuw' : a.vast ? 'vast' : !gekozen || a.b === '' ? 'zonder' : 'lijst:' + (a.lijst || '')) : '';
+  const wacht = !!a && wachtStand(a, datumTekst(new Date())) === 'wacht';
+  const blok = a ? (wacht ? 'wacht' : a.nieuw ? 'nieuw' : a.vast ? 'vast' : !gekozen || a.b === '' ? 'zonder' : 'lijst:' + (a.lijst || '')) : '';
   if (a) {
-    if (a.soort === 'notitie' || a.nieuw) { if (lijstenStand.filter !== 'alles') lijstenStand.filter = 'alles'; }
+    if (wacht) { if (lijstenStand.filter !== 'alles' && lijstenStand.filter !== 'later') lijstenStand.filter = 'alles'; }
+    else if (a.soort === 'notitie' || a.nieuw) { if (lijstenStand.filter !== 'alles') lijstenStand.filter = 'alles'; }
     else if (!a.vast && !inFilter(a.datum, lijstenStand.filter, datumTekst(new Date()), a.herhaal)) lijstenStand.filter = filterBand(a.datum, datumTekst(new Date()));
     blokOpen(blok); keuzeBewaren('doenDicht'); // in het filter waar je dan staat (per filter, 7 dec)
   }
@@ -6555,6 +6576,8 @@ function veegActies(r) {
     wegOnder: a.open && !weg ? veegGebaar('weg', doe, ic, '') : null,
     /* Naar inbox of Uit inbox, onder Welke lijst? (10 dec); daarna spring je naar het item. */
     inbox: a.open && !weg ? { naam: a.nieuw ? 'Uit inbox' : 'Naar inbox', doe: () => { actieMerk(a.id, 'nieuw', '1', inMap ? r.dataset.b : undefined); naarNieuw(a.b || '', a.id); } } : null,
+    /* Wacht aan of uit (zonder dag), onder de inbox (11 dec); daarna spring je naar het item. */
+    wacht: a.open && !weg ? { naam: a.wacht ? 'Niet meer wachten' : 'Wacht', doe: () => { wachtWissel(a); naarNieuw(a.b || '', a.id); } } : null,
     map: a.open && !weg && !a.b && centraalModel && centraalModel.mappen.size ? { naam: 'Welke map?', doe: () => mapWisselen(a) } : null };
 }
 /* Dubbelklik of dubbeltik op een actie, notitie of Archief-regel (Instellingen › Vegen, standaard Niets). Alleen als er
@@ -6581,6 +6604,7 @@ document.addEventListener('click', (e) => {
 /* ---------- leesvenster ---------- */
 /* Het leesvenster (vegen naar links, lang indrukken, of een tik op het blaadje van een notitie). */
 function actieLezen(a) {
+  wachtTerugWeg(a);
   notitiePaneel(a, actieVol(a)); const k = $('keuze'); if (k && a.open) actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b);
 }
 /* Het leesvenster van een map of lijst (6 dec): zoals bij een actie. Links het icoon in de mapkleur; rechts ster
@@ -6731,7 +6755,7 @@ function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.rem
 /* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
 const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
-  terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), // Terugzetten (lijst-plus) of Opnieuw (inbox)
+  terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), wacht: () => icoon('ZANDLOPER', { kleur: ACCENT, maat: 20 }), // Terugzetten (lijst-plus) of Opnieuw (inbox)
   bewerk: () => icoon('POTLOOD', { kleur: ACCENT, maat: 20 }), fav: () => STER_GEEL(true, 20),
   weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }), map: () => MAP_IC(ACCENT, true, 20), link: () => EXTERN };
 function rijMenuKeuzes(act) {
@@ -6747,6 +6771,7 @@ function rijMenuKeuzes(act) {
   if (act.lijst && !uit.some((k) => k[3] === 'lijst')) uit.push([MENU_IC.lijst(), act.lijst.naam, act.lijst.doe, 'lijst']);
   else if (act.map) uit.push([MENU_IC.map(), act.map.naam, act.map.doe, 'map']); // zonder map: Welke map? op die plek
   if (act.inbox) uit.push([MENU_IC.inb(), act.inbox.naam, act.inbox.doe, 'inbox']);
+  if (act.wacht) uit.push([MENU_IC.wacht(), act.wacht.naam, act.wacht.doe, 'wacht']);
   if (act.link) uit.push([MENU_IC.link(), act.link.naam, act.link.doe, 'link']);
   if (act.merk) {
     const { id, b } = act.merk, it = itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
@@ -7878,6 +7903,19 @@ function linkNaamPassen(rij) {
   while (laag < hoog) { const mid = (laag + hoog + 1) >> 1; if (breed(mid) <= ruimte) laag = mid; else hoog = mid - 1; }
   nm.style.maxWidth = Math.ceil(breed(laag) + 1) + 'px';
 }
+function wachtTeken() {
+  const l = document.createElement('span'); l.className = 'wachtteken'; l.innerHTML = icoon('ZANDLOPER', { kleur: KLEUR.filterLater, maat: 15 });
+  l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'wacht');
+  return l;
+}
+/* In het blok Wacht: "tot vr 18 dec" op de plek van de datum; zonder dag niets. */
+function wachtRegel(x, vandaag) {
+  if (x.wacht === '1') return null;
+  const w = document.createElement('span'); w.className = 'wanneer';
+  const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
+  dagIn(dt, 'tot ', periodeRegel(x.wacht, vandaag));
+  return w;
+}
 function naamMetTeken(rij, teken) { let nr = rij.querySelector('.nmrij'); if (!nr) { nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm); } nr.append(teken); }
 /* Eén regel voor een actie of notitie, overal hetzelfde: Lijsten is de basis; het map- en lijstscherm en zoeken
    in alle mappen gebruiken dezelfde regel (zoekRij voegt alleen toe wat daar nodig is). */
@@ -7892,10 +7930,11 @@ function actieRij(a, vandaag, groep, metLijst, inVast) {
   r.setAttribute('aria-label', klaar ? a.naam + ' heropenen' : a.naam + ' gedaan');
   rij.querySelector('.nm').textContent = a.naam;
   if (a.nieuw && a.open && groep !== 'nieuw') naamMetTeken(rij, inNieuwTeken());
+  if (a.wacht && a.open && groep !== 'wacht') naamMetTeken(rij, wachtTeken());
   if (a.link) naamMetLink(rij, a.link);
   const tekst = rij.querySelector('.tekst');
   const knop = rij.querySelector('.tekstknop');
-  const wr = wanneerRegel(a, vandaag, groep);
+  const wr = groep === 'wacht' ? wachtRegel(a, vandaag) : wanneerRegel(a, vandaag, groep);
   if (wr) knop.appendChild(wr);
   if (a.open && (a.vast || metLijst)) metLijstLabel(knop, a);
   /* Geen link in de lijst (wel in de actie zelf). */
@@ -7964,6 +8003,18 @@ function merkInKop() {
   const kop = Math.min(window.innerWidth - 15, 612), vast = 8 + 44 + 6 + 44 + 6;
   return Math.max(0, Math.min(4, Math.floor((kop - vast) / 48))); // vier sinds 11 dec: het rondje (afronden) staat ervoor
 }
+/* Wacht aan of uit vanuit het menu; uit haalt ook een dag weg. */
+function wachtWissel(a) {
+  const r = itemVan(a);
+  if (r) handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'wacht', oud: r.wacht || '', nieuw: r.wacht ? '' : '1' }], a.b));
+}
+/* Terug uit Wacht en nu geopend (bewerkscherm of leesvenster): de zandloper gaat eraf. */
+function wachtTerugWeg(a) {
+  if (!a || wachtStand(a, datumTekst(new Date())) !== 'terug') return false;
+  const r = itemVan(a);
+  if (r && r.wacht) handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'wacht', oud: r.wacht, nieuw: '' }], a.b));
+  return true;
+}
 function actieMerkKnoppen(kop, id, klasse, b) {
   const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
   if (!vind()) return;
@@ -8021,6 +8072,8 @@ function notitieRij(n, metLijst, inVast, groep) {
   rij.querySelector('.nm').textContent = n.naam;
   /* In Nieuw: het teken achter de naam, behalve in het blok Nieuw zelf (zoals bij een actie; 10 dec). */
   if (n.nieuw && !klaar && groep !== 'nieuw') naamMetTeken(rij, inNieuwTeken());
+  if (n.wacht && !klaar && groep !== 'wacht') naamMetTeken(rij, wachtTeken());
+  if (groep === 'wacht') { const wr = wachtRegel(n, datumTekst(new Date())); if (wr) rij.querySelector('.tekstknop').appendChild(wr); }
   if (n.link) naamMetLink(rij, n.link);
   if (n.vast || n.prio) {
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (n.vast ? ', vastgezet' : '') + (n.prio ? ', ' + PRIO_NAAM[n.prio] : '');
@@ -8396,6 +8449,7 @@ function allesKlapKnopMaken(allesOpen, zet, id) {
    in lijstenStand.dicht. */
 function omgekeerd(s) {
   if (s === 'm:overig') return true;
+  if (s === 'wacht') return true; // Wacht staat dicht tot je hem opent
   if (s.indexOf('lijst:') !== 0 || s.length === 6) return false;
   const m = modelVan(gekozen), l = m && m.lijsten.get(s.slice(6));
   return !!l && opzij(l);
@@ -8804,8 +8858,11 @@ function lijstenBlokken(st) {
   const volgorde = (l) => blokVolgorde(l, vandaag, actief, sorteerDatum);
   const zichtA = !toonActies ? [] : acties.filter((a) => prioPast(a) && (!z || past(a.naam, a.notitie)));
   const alleN = !toonNotities ? [] : notities.filter((n) => prioPast(n) && (!z || past(n.naam, n.notitie)));
-  const zichtN = alleN.filter((n) => n.open || vertrekt.has(n.id)); // gedane staan in het tabblad Gedaan (7 dec)
-  const open = zichtA.filter((a) => a.open || vertrekt.has(a.id));
+  /* Wacht (11 dec): wat wacht staat niet in zijn lijst, niet in Vastgezet of Nieuw en telt niet mee in de filters; het
+     staat onderaan in het blok Wacht (bij Alles en Later). Zoeken vindt het gewoon. */
+  const wachtRijen = [], wachtNu = (x) => !z && !vertrekt.has(x.id) && wachtStand(x, vandaag) === 'wacht' && (wachtRijen.push(x), true);
+  const zichtN = alleN.filter((n) => (n.open || vertrekt.has(n.id)) && !wachtNu(n)); // gedane staan in het tabblad Gedaan (7 dec)
+  const open = zichtA.filter((a) => (a.open || vertrekt.has(a.id)) && !wachtNu(a));
   /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
   /* Nieuw: alleen bij Alles, in een eigen blok; niet bij Ooit (daar staat alleen wat bewust geen datum heeft). */
   const inF = (a) => !actief || (actief === 'ooit' && a.nieuw ? false : inFilter(a.datum, actief, vandaag, a.herhaal));
@@ -8855,6 +8912,12 @@ function lijstenBlokken(st) {
     }
   /* Zonder map gekozen: de items van doen.json, zonder kop (de kop van de app zegt het al). */
   } else if (rest.length) blokken.push(['zonder', '', volgorde(rest)]);
+  /* Wacht: eerst wat een dag heeft (de eerste bovenaan), dan de rest op naam. */
+  if (!actief || actief === 'alles' || actief === 'later') {
+    const ws = wachtRijen.filter((x) => !gekozen || x.b === gekozen);
+    const dag = (x) => (x.wacht === '1' ? '9' : x.wacht);
+    if (ws.length) blokken.push(['wacht', 'Wacht', ws.sort((x, y) => (dag(x) < dag(y) ? -1 : dag(x) > dag(y) ? 1 : x.naam.localeCompare(y.naam, 'nl'))).map((x) => [x, 'wacht']), { metLijst: true }]);
+  }
   return { open, zichtN, blokken };
 }
 /* De volgorde van toevoegen bij Nieuw binnen dezelfde minuut: de plek in het bestand van de map. */
@@ -9449,12 +9512,23 @@ for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev
 /* ---------- bewerkscherm (actie of notitie) ---------- */
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
 const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, map: '',
-  laden: false, laag: null, lijstGekozen: false, afronden: false, inboxWil: null }; // laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
+  laden: false, laag: null, lijstGekozen: false, afronden: false, inboxWil: null, wacht: '' }; // laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
 function bewerkGewijzigd() {
   const o = bewerkStand.oud;
-  return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || (bewerkStand.lijstGekozen && !!o.nieuw) || bewerkStand.afronden || bewerkStand.map !== (o.b || '') ||
+  return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || (bewerkStand.lijstGekozen && !!o.nieuw) || bewerkStand.afronden || bewerkStand.map !== (o.b || '') || (!!o.open && bewerkStand.wacht !== (o.wacht || '')) ||
     (bewerkStand.soort === 'actie' && (bewerkStand.datum !== o.datum || bewerkStand.herhaal !== o.herhaal)));
+}
+/* Het veld Wacht: de zandloper aan of uit, en "tot …" als er een dag is. */
+function tekenWacht() {
+  const kn = $('wachtKnop');
+  if (!kn) return;
+  const w = bewerkStand.wacht, vandaag = datumTekst(new Date()), t = $('wachtTekst'), wd = $('wachtDatum');
+  kn.setAttribute('aria-pressed', String(!!w));
+  t.textContent = '';
+  if (w && w !== '1') dagIn(t, 'tot ', periodeRegel(w, vandaag)); else t.textContent = 'Wacht';
+  t.classList.toggle('grijs', !w);
+  wd.min = verschuif(vandaag, 1, 'dag'); wd.value = w && w !== '1' ? w : '';
 }
 /* Kop, Wanneer/Herhalen en de omzetknop volgens bewerkStand.soort. */
 function tekenSoort() {
@@ -9658,11 +9732,12 @@ function actieOpenen(id, b) {
   /* b: de map van het item als dat niet de gekozen is (vanuit het mapscherm). */
   const vorige = bewerkStand.b;
   bewerkStand.b = b === undefined ? gekozen : b;
-  const a = zoekItem(id);
+  let a = zoekItem(id);
   if (!a) { bewerkStand.b = vorige; return; }
+  if (wachtTerugWeg(a)) a = zoekItem(id) || a;
   /* Een notitie: zonder Wanneer en Herhalen; de kop zegt welke soort het is. Omzetten wisselt
      meteen kop en velden; Opslaan legt het vast. */
-  Object.assign(bewerkStand, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, map: a.b || '', lijstGekozen: false });
+  Object.assign(bewerkStand, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, map: a.b || '', lijstGekozen: false, wacht: a.open ? a.wacht || '' : '' });
   bewerkStand.laag = laagOpen(() => {
     if (!bewerkStand.id) return true;
     if (bewerkGewijzigd()) return () => { if (!$('keuze')) actieVraag(); };
@@ -9686,7 +9761,17 @@ function actieOpenen(id, b) {
     /* geen zichtbare labels bij Link, Lijst en Map (het icoon in het veld zegt het; de schermlezer hoort het). */
     '<div class="veld"><label for="actieLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="actieLinkOpen" type="button" aria-label="Link kopiëren">' + VAK_LINK + '</button><textarea id="actieLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
     '<div class="veld" id="lijstVeld"><span class="vh" id="lijstLabel">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
-    (a.b || centraalModel.mappen.size ? '<div class="veld"><span class="vh" id="mapLabel">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '');
+    (a.b || centraalModel.mappen.size ? '<div class="veld"><span class="vh" id="mapLabel">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '') +
+    /* Wacht (11 dec): de zandloper zet het aan of uit; de dag ernaast is niet verplicht. Alleen bij een open item. */
+    (a.open ? '<div class="veld" id="wachtVeld"><span class="metic"><button class="vakic" id="wachtKnop" type="button" aria-label="Wacht"></button><span class="datumveld wachtdatum"><span id="wachtTekst"></span><input id="wachtDatum" type="date" aria-label="Wacht tot"></span></span></div>' : '');
+  if (a.open) {
+    $('wachtKnop').innerHTML = icoon('ZANDLOPER');
+    $('wachtKnop').addEventListener('click', () => { bewerkStand.wacht = bewerkStand.wacht ? '' : '1'; tekenWacht(); });
+    const wd = $('wachtDatum');
+    wd.addEventListener('change', () => { bewerkStand.wacht = periodeSoort(wd.value) === 'dag' ? wd.value : bewerkStand.wacht ? '1' : ''; tekenWacht(); });
+    wd.addEventListener('click', (e) => { if (e.pointerType === 'touch' || e.pointerType === 'pen' || typeof wd.showPicker !== 'function') return; e.preventDefault(); try { wd.showPicker(); } catch (x) { /* niet toegestaan: dan zoals de browser het doet */ } });
+    tekenWacht();
+  }
   tagKeuze('actieNotitie', notitieTeksten, true);
   notitieKnoppen($('actieNotitie'), $('actieOmzetten'));
   $('actieOmzetten').addEventListener('click', actieOmzetten);
@@ -9859,7 +9944,7 @@ function actieBijwerken() {
      Wat je zelf niet aanraakte volgt de nieuwe stand; wat je wel veranderde blijft staan (de vergelijking
      stond op de id en liep dus nooit). */
   if (nu && bewerkStand.oud && bewerkStand.oud !== nu) {
-    herbasis(bewerkStand, bewerkStand.oud, nu, [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['datum', 'datum'], ['herhaal', 'herhaal'],
+    herbasis(bewerkStand, bewerkStand.oud, nu, [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['datum', 'datum'], ['herhaal', 'herhaal'], ['wacht', 'wacht'],
       ['soort', 'soort', (x) => (x === 'notitie' ? 'notitie' : 'actie')]].concat(bewerkStand.map === (nu.b || '') ? [['lijst', 'lijst', (x) => x || '']] : []));
     for (const [id, veld] of [['actieNaam', 'naam'], ['actieNotitie', 'notitie'], ['actieLink', 'link']]) {
       const el = $(id);
@@ -9919,7 +10004,7 @@ function actieOpslaan() {
   /* Vergelijken met de stand bij het openen (o), niet met nu: wat de ander intussen
      veranderde en jij niet aanraakte, blijft staan; raakten jullie hetzelfde veld,
      dan een botsingsmelding. */
-  const v = { notitie: o.notitie, link: o.link, datum: o.datum, herhaal: o.herhaal, maanddag: o.maanddag ? String(o.maanddag) : '', lijst: o.lijst || '' };
+  const v = { notitie: o.notitie, link: o.link, datum: o.datum, herhaal: o.herhaal, maanddag: o.maanddag ? String(o.maanddag) : '', lijst: o.lijst || '', wacht: o.wacht || '' };
   const h = [];
   if (naam !== o.naam) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'naam', oud: o.naam, nieuw: naam });
   const notitie = bewerkStand.soort === 'notitie';
@@ -9931,7 +10016,7 @@ function actieOpslaan() {
     const al = Array.from(ml.lijsten.values()).find((x) => normNaam(x.naam) === normNaam(nl.naam));
     if (al) lijst = al.id; else voor.push({ actie: 'nieuw', soort: 'lijst', id: nl.id, velden: { naam: nl.naam } });
   }
-  const velden = { notitie: schoonNotitie(bewerkStand.notitie), link, lijst, datum: notitie ? '' : bewerkStand.datum, herhaal: !notitie && bewerkStand.datum ? bewerkStand.herhaal : '' };
+  const velden = { notitie: schoonNotitie(bewerkStand.notitie), link, lijst, datum: notitie ? '' : bewerkStand.datum, herhaal: !notitie && bewerkStand.datum ? bewerkStand.herhaal : '', wacht: o.open ? bewerkStand.wacht : o.wacht || '' };
   /* Zelf een andere datum gekozen (of een notitie geworden): de onthouden dag van de maand vervalt. */
   if (velden.datum !== (v.datum || '')) velden.maanddag = '';
   for (const k of Object.keys(velden)) if (velden[k] !== (v[k] || '')) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: k, oud: v[k] || '', nieuw: velden[k] });
@@ -10020,7 +10105,7 @@ function actieDicht() {
 /* Klad: Android sluit een app op de achtergrond zonder beforeunload. Wat je in het bewerkscherm
    veranderde gaat bij naar-de-achtergrond naar de opslag; bij de volgende start gaat het bewerkscherm er weer mee open,
    als nog niet opgeslagen. Alleen de velden die je veranderde, over de stand van dat moment (zoals actieBijwerken). */
-const KLAD_VELDEN = ['naam', 'notitie', 'link', 'datum', 'herhaal', 'soort', 'lijst', 'map', 'nieuweLijst'];
+const KLAD_VELDEN = ['naam', 'notitie', 'link', 'datum', 'herhaal', 'soort', 'lijst', 'map', 'nieuweLijst', 'wacht'];
 const kladBasis = (o) => ({ naam: o.naam, notitie: o.notitie, link: linkTekst(o.link), datum: o.datum, herhaal: o.herhaal, soort: soortVan(o), lijst: o.lijst || '', map: o.b || '', nieuweLijst: null });
 let kladStaat = false;
 function kladBewaren() {

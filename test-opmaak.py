@@ -316,6 +316,16 @@ async def main():
             cs(kaart.querySelector('.kopbalk')).borderBottomLeftRadius, cs(kaart.querySelector('.kaart:not([hidden])')).borderTopLeftRadius,
             cs(kaart.querySelector('.kaart:not([hidden])')).borderBottomLeftRadius, sel('#scherm-instellingen .kaart').overflow, sel('#tagLijst').overflowY, sel('#tagLijst').borderTopLeftRadius].join(); }''')
         check('ronde hoeken: knop 6, keuzeveld 6, kop boven 10 en onder 0, kaart boven 0 en onder 10, kaart knipt af; de taglijst blijft scrollen', r == '6px,6px,10px,0px,0px,10px,hidden,auto,10px', r)
+        # Wacht (11 dec): de regel is zo hoog en breed als het linkveld, en de zandloper ligt boven het datumvak (een tik
+        # op de zandloper mag niet in het datumvak belanden).
+        r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
+          const kn = document.getElementById('wachtKnop'), vak = document.querySelector('#wachtVeld .wachtdatum'), link = document.getElementById('actieLink');
+          kn.scrollIntoView({ block: 'center' }); await new Promise((x) => setTimeout(x, 30));
+          const a = kn.getBoundingClientRect(), v = vak.getBoundingClientRect(), l = link.getBoundingClientRect();
+          const boven = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2), inp = document.elementFromPoint(v.right - 30, v.top + v.height / 2);
+          const res = [kn.contains(boven), inp && inp.id, Math.round(v.height) === Math.round(l.height), Math.round(v.width) === Math.round(l.width), Math.round(a.width), getComputedStyle(vak).borderTopWidth === getComputedStyle(link).borderTopWidth];
+          window.__doen.actieDicht(); return res.join(); }''')
+        check('wacht: de regel als het linkveld (hoogte, breedte, rand); de zandloper (44 px) ligt boven het datumvak, rechts ervan het datumvak', r == 'true,wachtDatum,true,true,44,true', r)
         # Kop van het bewerkscherm (1 dec; 2 dec): wisselknop en drie notitieknoppen links, lezen en kruisje rechts; alle
         # zeven op één regel, 44 x 44 zoals het kruisje, binnen de breedte van de telefoon (360 px). De datum als invoerveld.
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));

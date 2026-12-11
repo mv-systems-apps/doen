@@ -185,7 +185,7 @@ module.exports = async () => {
     w.__doen.kiesMap(huisId); await stil(30);
     w.__doen.actieOpenen('i1111'); await stil(30);
     const velden = [...d.querySelectorAll('#actieScherm .veld')].map((x) => { const l = x.querySelector(':scope > label, :scope > .label2, :scope > .vh'); return l ? l.textContent + (l.classList.contains('vh') ? '' : '!') : ''; }).join();
-    controle('velden: geen zichtbare labels meer (1 dec); Wanneer, Herhalen, Link, Lijst en Map alleen voor de schermlezer; Lijst toont zonder lijst een grijs, rechtop vraagteken (7 dec), "Zonder lijst" voor de schermlezer', velden === ',,,Wanneer,Herhalen,Link,Lijst,Map' && d.getElementById('actieNaam').getAttribute('aria-label') === 'Naam' && d.querySelector('#actieLijst .nm [aria-hidden]').textContent === '?' && d.querySelector('#actieLijst .nm .vh').textContent === 'Zonder lijst' && d.querySelector('#actieLijst .nm').classList.contains('grijs') && w.getComputedStyle(d.querySelector('#actieLijst .nm')).fontStyle !== 'italic', velden);
+    controle('velden: geen zichtbare labels meer (1 dec); Wanneer, Herhalen, Link, Lijst en Map alleen voor de schermlezer; Lijst toont zonder lijst een grijs, rechtop vraagteken (7 dec), "Zonder lijst" voor de schermlezer', velden === ',,,Wanneer,Herhalen,Link,Lijst,Map,' && d.getElementById('actieNaam').getAttribute('aria-label') === 'Naam' && d.querySelector('#actieLijst .nm [aria-hidden]').textContent === '?' && d.querySelector('#actieLijst .nm .vh').textContent === 'Zonder lijst' && d.querySelector('#actieLijst .nm').classList.contains('grijs') && w.getComputedStyle(d.querySelector('#actieLijst .nm')).fontStyle !== 'italic', velden);
     controle('omzetknop naast de prullenbak: Omzetten naar notitie', d.getElementById('actieOmzetten').getAttribute('aria-label') === 'Omzetten naar notitie' && !d.getElementById('actieOmzetten').closest('[hidden]'));
     d.getElementById('actieLijst').click(); await stil(20);
     const opts = () => [...d.querySelectorAll('#keuze .optie')].filter((o) => !o.hidden).map((o) => o.textContent).join();
@@ -572,6 +572,80 @@ module.exports = async () => {
     controle('een fout in het scherm (lege naam): de knop doet niets en het scherm blijft open', !d.getElementById('actieScherm').hidden && !rec('it004').nieuw && rec('it004').naam === 'Dakgoot');
     naam('Dakgoot'); d.getElementById('actieOpslaan').click(); await stil(120);
     controle('daarna gewoon Opslaan: niet alsnog in de inbox', !rec('it004').nieuw, JSON.stringify(rec('it004')));
+    w.close();
+  }
+
+  /* 5zDU. Wacht (11 dec): een eigen regel in het bewerkscherm (zandloper aan/uit, dag niet verplicht). Wat wacht staat in
+     het blok Wacht onderaan bij Alles en Later (dicht tot je het opent); op de dag weer op zijn plek met de zandloper,
+     tot je het opent of afvinkt. */
+  if (deel('5zDU wacht: zandloper en dag in het bewerkscherm, blok Wacht, terug op de dag (11 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), over = (n) => w.__doen.verschuif(vandaag, n, 'dag'), nu = w.__doen.tijdstipTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lw001', velden: { naam: 'Klussen' } },
+      { actie: 'nieuw', soort: 'item', id: 'iw001', velden: { naam: 'Contract', lijst: 'lw001', vast: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'iw002', velden: { naam: 'Reactie', lijst: 'lw001' } },
+      { actie: 'nieuw', soort: 'item', id: 'iw003', velden: { naam: 'Terug vandaag', lijst: 'lw001', wacht: vandaag } },
+      { actie: 'nieuw', soort: 'item', id: 'iw004', velden: { naam: 'Deadline er', lijst: 'lw001', wacht: '1', datum: vandaag } },
+      { actie: 'nieuw', soort: 'item', id: 'iw005', velden: { naam: 'Vuilnis', lijst: 'lw001', wacht: over(3), datum: over(20), herhaal: 'week' } },
+      { actie: 'nieuw', soort: 'item', id: 'iw006', velden: { naam: 'Idee', soort: 'notitie', lijst: 'lw001' } },
+      { actie: 'nieuw', soort: 'item', id: 'iw007', velden: { naam: 'Al klaar', klaar: nu } },
+      { actie: 'nieuw', soort: 'item', id: 'iw008', velden: { naam: 'Lezen', lijst: 'lw001', wacht: vandaag } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const rec = (id) => w.__doen.modelVan(huis).items.get(id), rij = (id) => d.querySelector('#doenLijst .actierij[data-id="' + id + '"]');
+    const blokVan = (id) => { const r = rij(id); const b = r && r.closest('[data-blok]'); return b ? b.dataset.blok : ''; };
+    const wachtBlok = () => d.querySelector('#doenLijst [data-blok="wacht"]');
+    const filter = async (f) => { w.eval("lijstenStand.filter = '" + f + "'; tekenLijsten()"); await stil(30); };
+    controle('blok Wacht: onderaan (het laatste blok), dicht, met het aantal in de kop', !!wachtBlok() && [...d.querySelectorAll('#doenLijst [data-blok]')].pop() === wachtBlok() && !wachtBlok().querySelector('.actierij') && /1/.test(wachtBlok().textContent), wachtBlok() && wachtBlok().textContent);
+    controle('de dag is er (wacht = vandaag): op zijn plek in de lijst, met de zandloper', blokVan('iw003') === 'lijst:lw001' && !!rij('iw003').querySelector('.wachtteken'), blokVan('iw003'));
+    controle('de eigen datum is er (vandaag): ook terug, met de zandloper', blokVan('iw004') === 'lijst:lw001' && !!rij('iw004').querySelector('.wachtteken'), blokVan('iw004'));
+    w.__doen.actieOpenen('iw002'); await stil(60);
+    const kn = () => d.getElementById('wachtKnop'), wd = () => d.getElementById('wachtDatum');
+    controle('bewerkscherm: de regel Wacht met de zandloper uit, geen dag, niets gewijzigd', !!kn() && kn().getAttribute('aria-pressed') === 'false' && wd().value === '' && d.getElementById('wachtTekst').textContent === 'Wacht' && !w.__doen.bewerkGewijzigd());
+    kn().click(); await stil(20);
+    const aan = kn().getAttribute('aria-pressed') === 'true' && w.__doen.bewerkGewijzigd() && !rec('iw002').wacht;
+    kn().click(); await stil(20);
+    controle('de zandloper zet het aan (een wijziging, nog niets bewaard) en weer uit', aan && kn().getAttribute('aria-pressed') === 'false' && !w.__doen.bewerkGewijzigd());
+    kn().click(); d.getElementById('actieOpslaan').click(); await stil(120);
+    controle('aan zonder dag en Opslaan: wacht = 1; niet meer in zijn lijst', rec('iw002').wacht === '1' && !rij('iw002'), JSON.stringify(rec('iw002')));
+    w.eval("blokZet('wacht', false); tekenLijsten()"); await stil(30);
+    controle('blok Wacht open: daar staat hij, zonder zandloper en zonder "tot"', blokVan('iw002') === 'wacht' && !rij('iw002').querySelector('.wachtteken') && !rij('iw002').querySelector('.wanneer'));
+    controle('met een dag: "tot …" op de plek van de datum (niet de eigen datum); eerst wat een dag heeft', blokVan('iw005') === 'wacht' && /^tot /.test(rij('iw005').querySelector('.wanneer').textContent) && [...wachtBlok().querySelectorAll('.actierij')].map((r) => r.dataset.id).join() === 'iw005,iw002', [...wachtBlok().querySelectorAll('.actierij')].map((r) => r.dataset.id).join());
+    w.__doen.actieOpenen('iw001'); await stil(60);
+    wd().value = over(5); wd().dispatchEvent(new w.Event('change')); await stil(20);
+    controle('een dag kiezen zet Wacht aan: "tot …" in het veld', kn().getAttribute('aria-pressed') === 'true' && /^tot /.test(d.getElementById('wachtTekst').textContent), d.getElementById('wachtTekst').textContent);
+    d.getElementById('actieOpslaan').click(); await stil(120);
+    controle('Opslaan: de dag bewaard; een vastgezet item staat in Wacht en niet meer in Vastgezet', rec('iw001').wacht === over(5) && blokVan('iw001') === 'wacht' && d.querySelectorAll('#doenLijst .actierij[data-id="iw001"]').length === 1, blokVan('iw001'));
+    w.__doen.actieOpenen('iw001'); await stil(60);
+    wd().value = ''; wd().dispatchEvent(new w.Event('change')); await stil(20);
+    const zonderDag = kn().getAttribute('aria-pressed') === 'true' && w.eval('bewerkStand.wacht') === '1';
+    kn().click(); d.getElementById('actieOpslaan').click(); await stil(120);
+    controle('de dag wissen laat Wacht aan (zonder dag); de zandloper uit en Opslaan: terug in Vastgezet', zonderDag && !rec('iw001').wacht && blokVan('iw001') === 'vast', blokVan('iw001'));
+    await filter('nu');
+    controle('filter Nu: geen blok Wacht; wat wacht staat er niet en telt niet mee, wat terug is wel', !wachtBlok() && !rij('iw002') && !!rij('iw004') && /, 1$/.test(d.querySelector('#doenFilters button[aria-pressed="true"]').getAttribute('aria-label')), d.querySelector('#doenFilters button[aria-pressed="true"]').getAttribute('aria-label'));
+    await filter('later');
+    controle('filter Later: het blok Wacht staat er', !!wachtBlok());
+    await filter('alles');
+    w.__doen.actieOpenen('iw003'); await stil(60);
+    controle('terug en geopend: wacht is weg, de zandloper in het veld uit en niets gewijzigd', !rec('iw003').wacht && kn().getAttribute('aria-pressed') === 'false' && !w.__doen.bewerkGewijzigd(), JSON.stringify(rec('iw003')));
+    w.__doen.actieDicht(); await stil(40);
+    controle('en in de lijst geen zandloper meer', !rij('iw003').querySelector('.wachtteken'));
+    w.eval("actieLezen(zoekItem('iw008'))"); await stil(60);
+    controle('terug en gelezen (leesvenster): wacht ook weg', !rec('iw008').wacht, JSON.stringify(rec('iw008')));
+    w.eval('sluitKeuze()'); await stil(30);
+    w.eval("actieAfvinken(zoekItem('iw005'))"); await slaap(1700);
+    controle('afgevinkt (herhalend, wachtte): wacht weg, de volgende keer staat gewoon in zijn lijst', !rec('iw005').wacht && blokVan('iw005') === 'lijst:lw001', JSON.stringify(rec('iw005')));
+    w.eval("blokZet('wacht', true); tekenLijsten()"); await stil(20);
+    w.eval("wachtWissel(zoekItem('iw006')); naarNieuw(gekozen, 'iw006')"); await stil(120);
+    controle('menu Wacht bij een notitie: wacht = 1, het blok Wacht open en de regel licht op', rec('iw006').wacht === '1' && blokVan('iw006') === 'wacht' && rij('iw006').classList.contains('oplicht'), blokVan('iw006'));
+    w.eval("wachtWissel(zoekItem('iw006'))"); await stil(80);
+    controle('nog een keer: niet meer wachten, terug in zijn lijst', !rec('iw006').wacht && blokVan('iw006') === 'lijst:lw001');
+    const zoek = d.getElementById('doenTekst'); zoek.value = 'Reactie'; zoek.dispatchEvent(new w.Event('input')); await stil(60);
+    controle('zoeken vindt wat wacht, met de zandloper', !!rij('iw002') && !!rij('iw002').querySelector('.wachtteken'));
+    zoek.value = ''; zoek.dispatchEvent(new w.Event('input')); await stil(40);
+    w.__doen.actieOpenen('iw007'); await stil(60);
+    controle('een item dat gedaan is: geen regel Wacht', !d.getElementById('wachtVeld'));
     w.close();
   }
 
