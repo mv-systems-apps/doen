@@ -604,11 +604,17 @@ module.exports = async () => {
     const wachtBlok = () => d.querySelector('#doenLijst [data-blok="wacht"]');
     const filter = async (f) => { w.eval("lijstenStand.filter = '" + f + "'; tekenLijsten()"); await stil(30); };
     controle('blok Wacht: onderaan (het laatste blok), dicht, met het aantal in de kop', !!wachtBlok() && [...d.querySelectorAll('#doenLijst [data-blok]')].pop() === wachtBlok() && !wachtBlok().querySelector('.actierij') && /1/.test(wachtBlok().textContent), wachtBlok() && wachtBlok().textContent);
+    controle('het blok heet Uitgesteld (11 dec; heette eerst Wacht)', /Uitgesteld/.test(wachtBlok().textContent) && !/Wacht/.test(wachtBlok().textContent), wachtBlok().textContent);
+    { w.eval('metMuis = () => true');
+      const menu = async (id) => { rij(id).dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 })); await stil(60); const n = [...d.querySelectorAll('.rijmenu [role="menuitem"]')].map((b) => b.textContent.trim()); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(30); return n; };
+      const m1 = await menu('iw002'), m2 = await menu('iw003');
+      controle('menu: Uitstellen bij een gewoon item, Hervatten bij een item dat uitgesteld is (één woord, 11 dec)', m1.indexOf('Uitstellen') !== -1 && m1.indexOf('Hervatten') === -1 && m2.indexOf('Hervatten') !== -1 && m2.indexOf('Uitstellen') === -1, m1.join() + ' | ' + m2.join()); }
+    controle('het teken heet uitgesteld voor de schermlezer', rij('iw003').querySelector('.wachtteken').getAttribute('aria-label') === 'uitgesteld');
     controle('de dag is er (wacht = vandaag): op zijn plek in de lijst, met de zandloper', blokVan('iw003') === 'lijst:lw001' && !!rij('iw003').querySelector('.wachtteken'), blokVan('iw003'));
     controle('de eigen datum is er (vandaag): ook terug, met de zandloper', blokVan('iw004') === 'lijst:lw001' && !!rij('iw004').querySelector('.wachtteken'), blokVan('iw004'));
     w.__doen.actieOpenen('iw002'); await stil(60);
     const kn = () => d.getElementById('wachtKnop'), wd = () => d.getElementById('wachtDatum');
-    controle('bewerkscherm: de regel Wacht met de zandloper uit, geen dag, niets gewijzigd', !!kn() && kn().getAttribute('aria-pressed') === 'false' && wd().value === '' && d.getElementById('wachtTekst').textContent === 'Wacht' && !w.__doen.bewerkGewijzigd());
+    controle('bewerkscherm: de regel Wacht met de zandloper uit, geen dag, niets gewijzigd', !!kn() && kn().getAttribute('aria-pressed') === 'false' && wd().value === '' && d.getElementById('wachtTekst').textContent === 'Uitstellen' && !w.__doen.bewerkGewijzigd());
     kn().click(); await stil(20);
     const aan = kn().getAttribute('aria-pressed') === 'true' && w.__doen.bewerkGewijzigd() && !rec('iw002').wacht;
     kn().click(); await stil(20);

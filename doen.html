@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-861kW96/4lFydFHB/JXKyVUXTDzgFQ+I2C4+orWsg+I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-vCluXaTQ2JFV1fcWjpmCUbdQd5Napev9Kmw1zR6Vusc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -930,7 +930,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-188</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-189</div>
   </section>
 </main>
 
@@ -1069,8 +1069,8 @@ const ICOON = {
   KLOK: { m: 22, k: KLEUR.grijs, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>' },
   /* Volgen (11 dec): een vlag, eigen tekening; ¶ = de vulkleur. */
   VLAG: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"></path><path d="M6 4.5h11.5l-2.6 3.8 2.6 3.8H6z" fill="¶"></path></svg>' },
-  /* Wacht (11 dec): een zandloper, eigen tekening. */
-  ZANDLOPER: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3v3.2c0 2.3 4.5 3.8 4.5 5.8s-4.5 3.5-4.5 5.8V21M16.5 3v3.2c0 2.3-4.5 3.8-4.5 5.8s4.5 3.5 4.5 5.8V21"></path></svg>' },
+  /* Uitgesteld (11 dec; heette eerst Wacht, met een zandloper): een klok met een pauzeteken, eigen tekening. */
+  UITSTEL: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.86 10.44A9 9 0 1 0 12.47 20.99"></path><path d="M12 7v5l3 2"></path><path d="M17 16.5v5M21 16.5v5"></path></svg>' },
   HERHAAL_AAN_IC: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>' }
 };
 function icoon(naam, o = {}) {
@@ -6671,7 +6671,7 @@ function veegActies(r) {
     /* Naar inbox of Uit inbox, onder Welke lijst? (10 dec); daarna spring je naar het item. */
     inbox: a.open && !weg ? { naam: a.nieuw ? 'Uit inbox' : 'Naar inbox', doe: () => { actieMerk(a.id, 'nieuw', '1', inMap ? r.dataset.b : undefined); naarNieuw(a.b || '', a.id); } } : null,
     /* Wacht aan of uit (zonder dag), onder de inbox (11 dec); daarna spring je naar het item. */
-    wacht: a.open && !weg ? { naam: a.wacht ? 'Niet meer wachten' : 'Wacht', doe: () => { wachtWissel(a); naarNieuw(a.b || '', a.id); } } : null,
+    wacht: a.open && !weg ? { naam: a.wacht ? 'Hervatten' : 'Uitstellen', doe: () => { wachtWissel(a); naarNieuw(a.b || '', a.id); } } : null,
     /* Afronden en volgen (11 dec): afronden zoals het rondje, en het gedane item wordt gevolgd. */
     vinkVolg: a.open && !weg ? { naam: 'Afronden en volgen', doe: () => { actieAfvinken(a, true); if (inMap) tekenMapScherm(); } } : null,
     map: a.open && !weg && !a.b && centraalModel && centraalModel.mappen.size ? { naam: 'Welke map?', doe: () => mapWisselen(a) } : null };
@@ -6851,7 +6851,7 @@ function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.rem
 /* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
 const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
-  terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), wacht: () => icoon('ZANDLOPER', { kleur: ACCENT, maat: 20 }), volg: () => icoon('VLAG', { kleur: ACCENT, maat: 20 }), // Terugzetten (lijst-plus) of Opnieuw (inbox)
+  terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), wacht: () => icoon('UITSTEL', { kleur: ACCENT, maat: 20 }), volg: () => icoon('VLAG', { kleur: ACCENT, maat: 20 }), // Terugzetten (lijst-plus) of Opnieuw (inbox)
   bewerk: () => icoon('POTLOOD', { kleur: ACCENT, maat: 20 }), fav: () => STER_GEEL(true, 20),
   weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }), map: () => MAP_IC(ACCENT, true, 20), link: () => EXTERN };
 function rijMenuKeuzes(act) {
@@ -8026,8 +8026,8 @@ function volgWissel(a) {
   if (logStand.open && logStand.filters) logStand.filters();
 }
 function wachtTeken() {
-  const l = document.createElement('span'); l.className = 'wachtteken'; l.innerHTML = icoon('ZANDLOPER', { kleur: KLEUR.filterLater, maat: 15 });
-  l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'wacht');
+  const l = document.createElement('span'); l.className = 'wachtteken'; l.innerHTML = icoon('UITSTEL', { kleur: KLEUR.filterLater, maat: 15 });
+  l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'uitgesteld');
   return l;
 }
 /* In het blok Wacht: "tot vr 18 dec" op de plek van de datum; zonder dag niets. */
@@ -9063,7 +9063,7 @@ function lijstenBlokken(st) {
   if (!actief || actief === 'alles' || actief === 'later') {
     const ws = wachtRijen.filter((x) => !gekozen || x.b === gekozen);
     const dag = (x) => (x.wacht === '1' ? '9' : x.wacht);
-    if (ws.length) blokken.push(['wacht', 'Wacht', ws.sort((x, y) => (dag(x) < dag(y) ? -1 : dag(x) > dag(y) ? 1 : x.naam.localeCompare(y.naam, 'nl'))).map((x) => [x, 'wacht']), { metLijst: true }]);
+    if (ws.length) blokken.push(['wacht', 'Uitgesteld', ws.sort((x, y) => (dag(x) < dag(y) ? -1 : dag(x) > dag(y) ? 1 : x.naam.localeCompare(y.naam, 'nl'))).map((x) => [x, 'wacht']), { metLijst: true }]);
   }
   return { open, zichtN, blokken };
 }
@@ -9673,7 +9673,7 @@ function tekenWacht() {
   const w = bewerkStand.wacht, vandaag = datumTekst(new Date()), t = $('wachtTekst'), wd = $('wachtDatum');
   kn.setAttribute('aria-pressed', String(!!w));
   t.textContent = '';
-  if (w && w !== '1') dagIn(t, 'tot ', periodeRegel(w, vandaag)); else t.textContent = 'Wacht';
+  if (w && w !== '1') dagIn(t, 'tot ', periodeRegel(w, vandaag)); else t.textContent = 'Uitstellen';
   t.classList.toggle('grijs', !w);
   wd.min = verschuif(vandaag, 1, 'dag'); wd.value = w && w !== '1' ? w : '';
 }
@@ -9910,9 +9910,9 @@ function actieOpenen(id, b) {
     '<div class="veld" id="lijstVeld"><span class="vh" id="lijstLabel">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
     (a.b || centraalModel.mappen.size ? '<div class="veld"><span class="vh" id="mapLabel">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '') +
     /* Wacht (11 dec): de zandloper zet het aan of uit; de dag ernaast is niet verplicht. Alleen bij een open item. */
-    (a.open ? '<div class="veld" id="wachtVeld"><span class="metic"><button class="vakic" id="wachtKnop" type="button" aria-label="Wacht"></button><span class="datumveld wachtdatum"><span id="wachtTekst"></span><input id="wachtDatum" type="date" aria-label="Wacht tot"></span></span></div>' : '');
+    (a.open ? '<div class="veld" id="wachtVeld"><span class="metic"><button class="vakic" id="wachtKnop" type="button" aria-label="Uitstellen"></button><span class="datumveld wachtdatum"><span id="wachtTekst"></span><input id="wachtDatum" type="date" aria-label="Uitstellen tot"></span></span></div>' : '');
   if (a.open) {
-    $('wachtKnop').innerHTML = icoon('ZANDLOPER');
+    $('wachtKnop').innerHTML = icoon('UITSTEL');
     $('wachtKnop').addEventListener('click', () => { bewerkStand.wacht = bewerkStand.wacht ? '' : '1'; tekenWacht(); });
     const wd = $('wachtDatum');
     wd.addEventListener('change', () => { bewerkStand.wacht = periodeSoort(wd.value) === 'dag' ? wd.value : bewerkStand.wacht ? '1' : ''; tekenWacht(); });
