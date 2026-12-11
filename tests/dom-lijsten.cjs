@@ -560,7 +560,7 @@ module.exports = async () => {
     /* Rechtermuisknop (laptop): sinds 6 dec wat vegen en vasthouden doen (standaard Afvinken, Leesvenster, Welke lijst?), dan pin, ! en pijl. */
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
     const rm = () => d.querySelector('.rijmenu');
-    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join() === 'Afronden,Afronden en volgen,Leesvenster,Welke lijst?,Uit inbox,Uitstellen,Vastzetten,Belangrijk,Onbelangrijk,Verwijderen' && d.activeElement === rm().querySelector('button'), [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join());
+    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) en pin, ! en pijl, de focus op de eerste', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('button')].map((b) => b.textContent).join() === 'Afronden,Afronden en volgen,Leesvenster,Welke lijst?,Uit inbox,Uitstellen,Vastzetten,Belangrijk,Neutraal,Onbelangrijk,Verwijderen' && d.activeElement === rm().querySelector('button'), [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('Escape: menu dicht', !rm());
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
@@ -1468,17 +1468,23 @@ module.exports = async () => {
       const m = d.querySelector('.rijmenu'); return m ? [...m.children].map((x) => x.classList.contains('menulijn') ? '|' : x.textContent).join(',') : ''; };
     const klik = async (naam) => { [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === naam).click(); await stil(40); };
     const m1 = await menu(rij('Melk'));
-    controle('open actie zonder map: Afronden (8 dec; was Afvinken), Leesvenster (geen Welke lijst?: zonder map niets te kiezen; 8 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'Afronden,Afronden en volgen,Leesvenster,Naar inbox,Uitstellen,|,Vastzetten,Belangrijk,Onbelangrijk,|,Verwijderen', m1);
+    controle('open actie zonder map: Afronden (8 dec; was Afvinken), Leesvenster (geen Welke lijst?: zonder map niets te kiezen; 8 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'Afronden,Afronden en volgen,Leesvenster,Naar inbox,Uitstellen,|,Vastzetten,Belangrijk,Neutraal,Onbelangrijk,|,Verwijderen', m1);
     await klik('Vastzetten'); await klik2();
     async function klik2() { await stil(30); }
     const m2 = await menu(rij('Melk'));
     controle('na Vastzetten: vast, en het menu zegt Losmaken', w.__doen.itemVan(w.__doen.zoekItem(rij('Melk').dataset.id)).vast === '1' && /Losmaken/.test(m2), m2);
-    await klik('Belangrijk'); const m3 = await menu(rij('Melk')); await klik('Leesvenster');
-    controle('Belangrijk → Niet belangrijk; Leesvenster opent het leesvenster', /Niet belangrijk/.test(m3) && !!d.querySelector('#keuze .leesnaam') && d.querySelector('#keuze .leesnaam').textContent === 'Melk', m3);
+    await klik('Belangrijk'); const m3 = await menu(rij('Melk'));
+    { const vink = [...d.querySelectorAll('.rijmenu [role="menuitemradio"]')].map((b) => b.textContent + ':' + b.getAttribute('aria-checked') + ':' + !!b.querySelector('.menuvink')).join();
+      controle('prioriteit in het rijmenu (11 dec): drie vaste regels, het vinkje bij Belangrijk', vink === 'Belangrijk:true:true,Neutraal:false:false,Onbelangrijk:false:false' && w.__doen.itemVan(w.__doen.zoekItem(rij('Melk').dataset.id)).prio === 'hoog', vink); }
+    await klik('Leesvenster');
+    controle('Belangrijk blijft Belangrijk heten (geen Niet belangrijk meer); Leesvenster opent het leesvenster', !/Niet belangrijk/.test(m3) && !!d.querySelector('#keuze .leesnaam') && d.querySelector('#keuze .leesnaam').textContent === 'Melk', m3);
     w.__doen.sluitKeuze(); await stil(30);
     { await menu(rij('Kaas')); await klik('Onbelangrijk'); const mk = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
-      controle('Onbelangrijk → Neutraal (6 dec)', /Neutraal/.test(mk) && !/Niet onbelangrijk/.test(mk), mk);
-      await menu(rij('Kaas')); await klik('Neutraal'); }
+      controle('Onbelangrijk gekozen: de drie regels staan er nog (6 dec; 11 dec vast)', /Belangrijk,Neutraal,Onbelangrijk/.test(mk) && w.__doen.itemVan(w.__doen.zoekItem(rij('Kaas').dataset.id)).prio === 'laag', mk);
+      await menu(rij('Kaas')); await klik('Neutraal');
+      controle('Neutraal haalt de prioriteit weg; nog eens Neutraal doet niets', !w.__doen.itemVan(w.__doen.zoekItem(rij('Kaas').dataset.id)).prio);
+      await menu(rij('Kaas')); await klik('Neutraal');
+      controle('nog steeds neutraal', !w.__doen.itemVan(w.__doen.zoekItem(rij('Kaas').dataset.id)).prio); }
     /* Volg link (8 dec): in het menu van een open item met een link, direct onder Welke lijst?; opent de link; zonder link niet. */
     { w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vl111', velden: { naam: 'Metlink', link: 'https://www.voorbeeld.nl/x' } }]); await stil(40);
       const geopend = []; w.open = (u, t, f) => { geopend.push([u, t, f].join('|')); return null; };

@@ -719,7 +719,8 @@ module.exports = async () => {
     const res = JSON.stringify([
       { status: 'vervallen', reden: 'later-gewijzigd', vorige: 'Blauw model', h: { actie: 'zet', soort: 'item', id, veld: 'notitie', oud: '', nieuw: 'Rood\nmodel', b: '' } },
       { status: 'vervallen', reden: 'later-gewijzigd', vorige: '2026-12-10', h: { actie: 'zet', soort: 'item', id, veld: 'datum', oud: '', nieuw: '2026-12-09', b: '' } },
-      { status: 'botsing', vorige: 'Fiets', h: { actie: 'zet', soort: 'item', id, veld: 'naam', oud: 'Fiets', nieuw: 'Fiets kopen', b: '' } }]);
+      { status: 'botsing', vorige: 'Fiets', h: { actie: 'zet', soort: 'item', id, veld: 'naam', oud: 'Fiets', nieuw: 'Fiets kopen', b: '' } },
+      { status: 'botsing', vorige: '1', h: { actie: 'zet', soort: 'item', id, veld: 'wacht', oud: '', nieuw: '2026-12-20', b: '' } }]);
     w.eval('meldResultaten(' + res + ')'); await stil(80);
     const ids = (dd) => [...dd.querySelectorAll('#meldingen .melding')].map((m) => m.id).sort().join(' ');
     const knoppen = (dd, m) => [...dd.getElementById(m).querySelectorAll('.knop')].map((b) => b.textContent).join('|');
@@ -729,6 +730,7 @@ module.exports = async () => {
       /is later op een ander apparaat gewijzigd\. Jouw versie is niet doorgevoerd: "Rood model"\./.test(d.getElementById(mn).textContent) && knoppen(d, mn) === 'Toch mijn versie|Sluiten', d.getElementById(mn).textContent);
     controle('botsing: jouw versie won: Andere terugzetten (zoals altijd)', /Jouw versie staat erin; de andere was: "Fiets"\./.test(d.getElementById(ma).textContent) && knoppen(d, ma) === 'Andere terugzetten|Sluiten');
     const log = ((await w.__doen.kvGet('logboek')) || []).join('\n');
+    controle('botsing (11 dec): jouw markering won (uitstellen): geen melding, wel een regel in het logboek', !d.getElementById('m-botsing-' + id + '-wacht') && /was intussen ook gewijzigd; de andere versie was: /.test(log), log.slice(-300));
     controle('botsing: het logboek met regeleindes; de datum stil, alleen in het logboek', log.includes('"Rood\nmodel"') && /jouw datum is niet doorgevoerd/.test(log), log.slice(-400));
     w.close();
     const w2 = await start(od, undefined, idb); await rust(1500); const d2 = w2.document;

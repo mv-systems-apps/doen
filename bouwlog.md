@@ -766,3 +766,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   via vastBij() voor de ingelezen modellen; vastIn(b) leest alleen de index (5zBV bleef zo groen).
 - Donker: `:root .volgorde.volgorde[aria-pressed="true"] svg`; Gedaan: .nm.metvlag met .nmt (vlag buiten het afkappen);
   `.blok.loggroep{scroll-margin-top:68px}`. Opmaakcontrole erbij.
+
+## 18dt — 194: ronde na review data en sync (11 dec) — tests geschreven, NIET gedraaid (op verzoek)
+
+- inBeeld: inBeeldStap (zelf rekenen, direct zetten) + nameten per beeld (max 8, twee keer stil); scroll-margin 68 weg.
+- rijMenuKeuzes: vast + drie vaste prioriteitsregels (5e element aan → menuitemradio met .menuvink in rijMenuOpen).
+- meldResultaten: BOTSING_MELDEN geldt ook voor de winnaar. bouwTerugGedaan: wist wacht.
+- vastIndex: perAppMap, vastIndexNieuw (lees null), pinIndexVullen() na keuzesLaden, mapHierWeg ruimt op.
+- puntjesBij/metPuntjes (.puntjes, clip-path), in bezigKnop, syncWoord, wolkTekst en de Bezig…-keuzeknop.
+- tagKeuze: filter op elk deel, begin eerst.
+- Tests: deel 5zE3, uitbreiding 5zBU, 5zCR en menutests aangepast, 5zDV via inBeeld, opmaakcontrole Gedaan-schuiven.
+  Alleen nagegaan dat de code inleesbaar is; kern, DOM, opmaak en mutaties nog draaien.

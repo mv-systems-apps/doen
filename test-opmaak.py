@@ -370,9 +370,28 @@ async def main():
           const k = document.querySelector('.volgorde'), uit = getComputedStyle(k.querySelector('svg')).fill + '|' + (getComputedStyle(k).backgroundColor !== getComputedStyle(k.querySelector('svg')).fill);
           k.click(); for (const id of ['mproef01', 'mproef02']) if (!al.has(id)) centraalModel.mappen.delete(id);
           donkerZetten({ stand: 'uit' }); tekenMappen(); window.__doen.toonScherm('doen'); await w();
-          const e = document.createElement('section'); e.className = 'blok loggroep'; document.body.appendChild(e); const sm = getComputedStyle(e).scrollMarginTop; e.remove();
-          return uit + '|' + sm; }''')
-        check('volgordeknop ingedrukt, donker: witte puntjes op het vlak; dag in Gedaan schuift onder de vaste kop', r == 'rgb(255, 255, 255)|true|68px', r)
+          return uit; }''')
+        check('volgordeknop ingedrukt, donker: witte puntjes op het vlak', r == 'rgb(255, 255, 255)|true', r)
+        # Openklappen in Gedaan (11 dec, gemeten): rijen buiten beeld hebben een geschatte hoogte, waardoor de dagkop na het
+        # schuiven achter de vaste kop of uit beeld kwam (oude code: 14 px erachter of 37 px boven de rand). Nu: de dagkop
+        # staat direct onder de vaste kop, ook als de dag vanaf de onderrand wordt opengeklapt.
+        r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250)), ids = [], hs = [];
+          const dag = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return datumTekst(d); };
+          for (let n = 1; n <= 8; n++) for (let i = 0; i < 7; i++) { const id = 'sg' + n + i + '0'; ids.push(id); hs.push({ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Schuifproef ' + n + i, notitie: i % 2 ? 'Notitie erbij' : '', klaar: dag(n) + 'T10:0' + i } }); }
+          handelen(metDoel(hs, gekozen)); afgeleid();
+          const oud = gedaanStandaard; gedaanStandaard = 'alles'; window.__doen.toonScherm('gedaan'); await w(400);
+          const m = document.getElementById('midden'), ks = () => [...document.querySelectorAll('.loggroep [data-klapkop]')], uit = [];
+          for (const i of [3, 6]) {
+            if (!ks()[i]) { uit.push('geen kop ' + i); continue; }
+            if (ks()[i].closest('.loggroep').offsetHeight > 80) { ks()[i].click(); await w(500); }
+            const mr = m.getBoundingClientRect(), kr = ks()[i].getBoundingClientRect(); m.scrollTop += kr.top - (mr.bottom - kr.height / 2); await w(150);
+            ks()[i].click(); await w(700);
+            const vast = [...m.querySelectorAll('.wdkop')].find((k) => k.offsetHeight > 0).getBoundingClientRect().bottom, top = ks()[i].getBoundingClientRect().top;
+            uit.push(Math.round(top - vast));
+          }
+          gedaanStandaard = oud; handelen(metDoel(ids.map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); window.__doen.toonScherm('doen'); await w();
+          return uit.join(); }''')
+        check('Gedaan: een dag openklappen vanaf de onderrand zet de dagkop direct onder de vaste kop (0–12 px), niet erachter of uit beeld', all(x.lstrip('-').isdigit() and 0 <= int(x) <= 12 for x in r.split(',')) and len(r.split(',')) == 2, r)
         # Het teken Uitgesteld achter de naam (11 dec: leek kleiner dan het inbox-teken en stond lager): ongeveer even groot
         # en op dezelfde hoogte als het inbox-teken ernaast.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.toonScherm('doen');

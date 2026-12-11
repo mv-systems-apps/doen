@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (11-12-2026): in gebruik, versie 1352952-193, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (11-12-2026): in gebruik, versie 1352952-194, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -534,3 +534,20 @@ het doosje van Gedaan.
 - **Kleine verbeteringen (11 dec, avond).** Volgordeknop bij Favorieten in donker: witte puntjes op het vlak. In Gedaan
   staat de vlag van Volgen buiten het afgekapte deel van de naam. Een opengeklapte dag in Gedaan schuift tot onder de
   vaste kop (de dagkop blijft zichtbaar).
+
+## Aanvulling 11 dec (194): ronde na review data en sync
+
+- **Schuiven bij openklappen (gemeten).** Rijen buiten beeld hebben een geschatte hoogte; het schuifdoel klopte daardoor
+  niet (Gedaan: dagkop achter de vaste kop of uit beeld). De app rekent de plek nu zelf uit, zet hem direct en meet de
+  volgende beelden na tot het stil staat. Geen vloeiende beweging meer. Boven: 8 px onder de vaste kop; onder: 14 px.
+- **Rijmenu.** Prioriteit als drie vaste regels (Belangrijk, Neutraal, Onbelangrijk) met een vinkje bij de huidige, zoals
+  in het bewerkscherm.
+- **Botsing tussen eigen apparaten.** Alleen bij naam, notitie en link een melding, ook als jouw versie wint; de andere
+  velden stil, met een regel in het logboek.
+- **Heropenen** wist ook het uitstellen (naast volgen).
+- **Pin-index.** Eén keer per apparaat gevuld uit de kopieën (zonder verkeer); regels van een map die hier weggaat
+  verdwijnen; bij een andere OneDrive-map wordt hij gewist. Het signaal toont voor een andere map de stand van de laatste
+  keer dat die hier open was (keuze: geen extra verkeer).
+- **Bezig…** De drie puntjes vloeien in beeld (statusregel, synchronisatieblok, bezige knoppen); stil bij "minder
+  beweging".
+- **Tags kiezen.** Typen na # filtert op elk deel van de tag; wat ermee begint staat bovenaan.

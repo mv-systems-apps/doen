@@ -688,7 +688,7 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'iv001', velden: { naam: 'Verven', lijst: 'lv001' } }, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Wachten', wacht: '1' } },
       { actie: 'nieuw', soort: 'item', id: 'iv003', velden: { naam: 'Af', klaar: nu } }], huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(40);
-    const gezien = []; w.Element.prototype.scrollIntoView = function (o) { gezien.push([this, o]); };
+    const gezien = []; w.__gezien = gezien; w.eval('inBeeld = (el) => { window.__gezien.push([el]); }'); // 11 dec: de app schuift zelf (geen scrollIntoView meer)
     const kop = (blok) => d.querySelector('#doenLijst [data-blok="' + blok + '"] [data-klapkop]');
     kop('wacht').click(); await stil(40);
     controle('Wacht openklappen: het blok Wacht schuift in beeld (één keer), de regel staat erin', gezien.length === 1 && gezien[0][0] === d.querySelector('#doenLijst [data-blok="wacht"]') && !!gezien[0][0].querySelector('.actierij[data-id="iv002"]'), String(gezien.length));
@@ -971,6 +971,40 @@ module.exports = async () => {
       const s2 = d2.getElementById('pinElders');
       controle('na opnieuw starten: het signaal staat er (2, Werk) zonder dat een andere map ingelezen is', w2.__doen.gekozen === huis && !!s2 && s2.textContent === '2' && Array.from(w2.__doen.modellen.keys()).join() === huis, Array.from(w2.__doen.modellen.keys()).join());
       w2.close(); }
+  }
+
+  /* 5zE3. Ronde van 11 dec (194): heropenen wist het uitstellen; tags filteren op elk deel (begin eerst); de puntjes bij
+     "Bezig…"; de pin-index eenmalig vullen en opruimen als een map hier weggaat. */
+  if (deel('5zE3 heropenen wist uitstellen, tags op elk deel, puntjes bij bezig, pin-index vullen en opruimen (11 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const werk = await maak('Werk'), huis = await maak('Huis'), nu = w.__doen.tijdstipTekst(new Date());
+    const rec = (id) => w.__doen.itemVan(w.__doen.zoekItem(id));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iw001', velden: { naam: 'Elders uitgesteld', klaar: nu, wacht: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'it001', velden: { naam: 'Een', notitie: '#budget' } }, { actie: 'nieuw', soort: 'item', id: 'it002', velden: { naam: 'Twee', notitie: '#jaarbudget #werk' } },
+      { actie: 'nieuw', soort: 'item', id: 'it003', velden: { naam: 'Drie', notitie: '#budget2027' } }], huis));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'pw001', velden: { naam: 'Begroting', vast: '1' } }], werk)); await rust(2500);
+    d.getElementById('tab-doen').click(); await stil(60);
+    w.eval("actieHeropenen(zoekItem('iw001'), true)"); await stil(120);
+    controle('heropenen van iets dat elders is uitgesteld: weer open en niet meer uitgesteld', !rec('iw001').klaar && !rec('iw001').wacht, JSON.stringify(rec('iw001')));
+    { const vak = d.getElementById('doenTekst'); vak.focus(); vak.value = '#bud'; vak.dispatchEvent(new w.Event('input')); await stil(40);
+      const namen = () => [...d.querySelectorAll('#tagLijst .tagoptie .nm')].map((x) => x.textContent).join();
+      controle('tags: "#bud" vindt ook jaarbudget (midden in de tag); wat ermee begint staat bovenaan', !d.getElementById('tagLijst').hidden && namen() === 'budget,budget2027,jaarbudget', namen());
+      vak.value = '#'; vak.dispatchEvent(new w.Event('input')); await stil(40);
+      controle('tags: alleen "#" geeft alle tags in de gewone volgorde', namen() === 'budget,budget2027,jaarbudget,werk', namen());
+      vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(40); }
+    { const r = w.eval("(() => { const e = document.createElement('span'); metPuntjes(e, 'Bezig…'); const a = e.textContent + '|' + e.children.length + '|' + e.lastChild.className + '|' + e.lastChild.textContent; metPuntjes(e, 'Klaar'); const k = document.createElement('button'); k.textContent = 'Nu'; const terug = bezigKnop(k, 'Bezig…'); const b = k.textContent + '|' + !!k.querySelector('.draai') + '|' + !!k.querySelector('.puntjes'); terug(); return a + ' ' + e.textContent + '|' + e.children.length + ' ' + b + ' ' + k.textContent + '|' + k.children.length; })()");
+      controle('puntjes: "Bezig…" houdt zijn tekst, de … staat in een eigen deel (.puntjes); zonder … niets extra; ook op een bezige knop, en na herstel weer weg', r === 'Bezig…|1|puntjes|… Klaar|0 Bezig…|true|true Nu|0', r); }
+    { const r = w.eval("(() => { KEUZES.vastIndex.lees(null); const a = vastIndexNieuw + ':' + Object.keys(vastIndex).length; pinIndexVullen(); const b = JSON.stringify(vastIndex['" + werk + "'] || null) + ':' + vastIndexNieuw + ':' + Array.from(modellen.keys()).join(); const voor = JSON.stringify(vastIndex); vastIndex = {}; pinIndexVullen(); const c = JSON.stringify(vastIndex); KEUZES.vastIndex.lees(JSON.parse(voor)); return a + ' ' + b + ' ' + c + ' ' + vastIndexNieuw; })()");
+      controle('pin-index: nooit bewaard = één keer vullen uit de kopieën (Werk erbij, alleen de gekozen map blijft ingelezen); daarna niet nog eens', r === 'true:0 [["pw001","Begroting",""]]:false:' + huis + ' {} false', r); }
+    await stil(200);
+    { const kv = await w.__doen.kvGet('vastIndex');
+      controle('pin-index: bewaard op het apparaat', !!kv && JSON.stringify(kv[werk]) === '[["pw001","Begroting",""]]', JSON.stringify(kv)); }
+    { const r = w.eval("(() => { mapHierWeg('" + werk + "'); return JSON.stringify(vastIndex['" + werk + "'] || null); })()"); await stil(200);
+      const kv = await w.__doen.kvGet('vastIndex');
+      controle('pin-index: gaat een map hier weg, dan ook zijn regels (in het geheugen en bewaard)', r === 'null' && !(kv && kv[werk]), r + ' ' + JSON.stringify(kv)); }
+    w.close();
   }
 
   /* 5zDQ. Rechtermuisknop op een filterknop (10 dec): een menu met de acties van vasthouden en dubbeltik (Instellingen ›

@@ -992,7 +992,7 @@ module.exports = async () => {
     controle('item in een map: Welke lijst?, geen Welke map?', /Welke lijst\?/.test(mh) && !/Welke map\?/.test(mh), mh);
     w.__doen.kiesMap(''); await stil(40); w.__doen.tekenLijsten(); await stil(30);
     const ml = await menu('Los');
-    controle('item zonder map: Welke map? (op de plek van Welke lijst?)', ml === 'Afronden,Afronden en volgen,Leesvenster,Welke map?,Uit inbox,Uitstellen,|,Vastzetten,Belangrijk,Onbelangrijk,|,Verwijderen', ml);
+    controle('item zonder map: Welke map? (op de plek van Welke lijst?)', ml === 'Afronden,Afronden en volgen,Leesvenster,Welke map?,Uit inbox,Uitstellen,|,Vastzetten,Belangrijk,Neutraal,Onbelangrijk,|,Verwijderen', ml);
     [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Welke map?').click(); await stil(30);
     controle('Welke map? opent de keuzelijst, geen bewerkscherm', d.getElementById('keuze') && d.getElementById('keuze').getAttribute('aria-label') === 'Welke map?' && !d.querySelector('#actieScherm #actieNaam'));
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Werk').click(); await rust(2500);
