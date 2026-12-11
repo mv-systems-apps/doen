@@ -103,6 +103,7 @@ MUTATIES = [
   ("stap 8: notitieLijst geeft ook acties", "opNaam(model.items).filter((r) => r.soort === 'notitie')", "opNaam(model.items).filter(() => true)"),
   ("stap 8: notitie met verdwenen lijst houdt die", "lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', prio: r.prio || '', klaar:", "lijst: r.lijst || '', vast: r.vast === '1', prio: r.prio || '', klaar:"),
   ("stap 10: ontvang overschrijft een bestaande", "  if (verz.has(h.id)) return { status: 'al' };\n  const rec = Object.assign({}, h.record);", "  const rec = Object.assign({}, h.record);"),
+  ("volgen: opruimen ruimt ook wat je volgt", "r.klaar.slice(0, 10) < ag) || r.volg === '1') continue;", "r.klaar.slice(0, 10) < ag)) continue;"),
   ("stap 10: ontvang negeert naam bezet", "  if (h.soort === 'item' && !isGedaan(rec) && zoekOpNaam(verz, rec.naam)) return { status: 'vervallen', reden: 'naam-bezet' };\n  if (rec.lijst", "  if (rec.lijst"),
   ("stap 10: ontvang houdt onbekende lijst", "  if (rec.lijst && !model.lijsten.has(rec.lijst)) delete rec.lijst;", ""),
   ("stap 10: ontvang zonder ontv", "  if (t) rec.ontv = t; else delete rec.ontv;", "  delete rec.ontv;"),

@@ -191,8 +191,8 @@ module.exports = async () => {
     const fl = () => [...hs.querySelectorAll('.wdkop .logtijd .logfilter')], hk = () => hs.querySelector('.wdkop .logherhaal');
     { const h = hs.querySelector('.loggroep .kopnaam').textContent, v = w.eval("(() => { const t = dagTekst(datumTekst(new Date()), periodeTekst(datumTekst(new Date()), datumTekst(new Date()))).lang; return t[0].toUpperCase() + t.slice(1); })()");
       controle('groepkop in Gedaan zoals in Lijsten ("Vandaag zo 6 dec"), zonder ·', !/·/.test(h) && (h === v || /^(Gisteren|Morgen) \d+ [a-z]+$|^[A-Z][a-z] \d+ [a-z]+( '\d\d)?$/.test(h)), h); }
-    controle('vier tijdfilters en de Herhaal-knop rechts in de kop (2 dec), Alles gekozen, Herhaal uit', fl().map((b) => b.dataset.filter + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'alles*,w,m,k'
-      && hs.querySelector('.logtijd').getAttribute('role') === 'radiogroup' && !!hk() && hk().getAttribute('aria-pressed') === 'false' && hs.querySelectorAll('.wdkop .logfilter').length === 5);
+    controle('vier tijdfilters, de Herhaal-knop en (11 dec) de knop Volgen rechts in de kop (2 dec), Alles gekozen, Herhaal uit', fl().map((b) => b.dataset.filter + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'alles*,w,m,k'
+      && hs.querySelector('.logtijd').getAttribute('role') === 'radiogroup' && !!hk() && hk().getAttribute('aria-pressed') === 'false' && hs.querySelectorAll('.wdkop .logfilter').length === 6 && !!hs.querySelector('.wdkop .logvolg'));
     hk().click(); await stil(30);
     controle('Herhaal aan: alleen de gedane kopie van Afval (nog niet gearchiveerd); Lijsten houdt zijn filter', hs.querySelectorAll('.logrij').length === 1 && /Afval/.test(hs.querySelector('.logrij').textContent) && hk().getAttribute('aria-pressed') === 'true' && w.__doen.lijstenStand.filter === 'herhaal' && d.activeElement === hk());
     archiveer(w, "acties.filter((a) => !a.open && a.van)"); await rust(2600);

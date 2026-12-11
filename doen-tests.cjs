@@ -666,6 +666,15 @@ controle('2 dec: een gedane notitie gaat na de bewaartijd naar Archief, als noti
   const arch = Array.from(m.archief.values()).map((r) => r.naam + ':' + (r.wat || '')).sort().join();
   return gelijk(n + '|' + Array.from(m.items.keys()).join() + '|' + arch, '2|n2222|Maten:notitie,Oud af:');
 });
+controle('volgen (11 dec): een gedaan item dat je volgt, blijft na de bewaartijd in Gedaan; zonder volgen gaat het naar Archief; afvinken met volgen zet het veld (herhalend: op de gedane kopie)', () => {
+  const m = lees({ items: { a1111: { naam: 'Gevolgd', klaar: '2026-12-02T10:00', volg: '1' }, a2222: { naam: 'Gewoon', klaar: '2026-12-02T10:00' }, a3333: { naam: 'Open' }, h1111: { naam: 'Elke week', datum: '2026-12-07', herhaal: 'week' } } });
+  const n = K.opruimen(m, new Date(2028, 0, 10, 10, 0));
+  const act = (id) => K.actieLijst(m).find((a) => a.id === id);
+  const een = K.bouwAfvinken(act('a3333'), m.items.get('a3333'), '2028-01-10T10:00', '2028-01-10', '', '', true), zonder = K.bouwAfvinken(act('a3333'), m.items.get('a3333'), '2028-01-10T10:00', '2028-01-10', '', '');
+  const her = K.bouwAfvinken(act('h1111'), m.items.get('h1111'), '2028-01-10T10:00', '2028-01-10', '', 'k1111', true);
+  const kopie = her.find((h) => h.actie === 'nieuw');
+  return gelijk([n, Array.from(m.items.keys()).sort().join(), een.some((h) => h.veld === 'volg' && h.nieuw === '1'), zonder.some((h) => h.veld === 'volg'), kopie.velden.volg, her.some((h) => h.veld === 'volg')].join('|'), '1|a1111,a3333,h1111|true|false|1|false');
+});
 controle('review 2 dec: een notitie met een klaar-moment van vóór 2 dec (samenloop) is open; het bestand telt als omgezet', () => {
   const r = kern().leesBestand(B({ items: { n1111: { naam: 'Oud', soort: 'notitie', klaar: '2025-06-01T10:00' }, n2222: { naam: 'Nieuw', soort: 'notitie', klaar: '2026-12-02T09:00' }, a1111: { naam: 'Actie', klaar: '2025-06-01T10:00' } } }));
   const r2 = kern().leesBestand(B({ items: { n2222: { naam: 'Nieuw', soort: 'notitie', klaar: '2026-12-02T09:00' } } }));

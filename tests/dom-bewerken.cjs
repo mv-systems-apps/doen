@@ -733,6 +733,54 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zDX. Volgen (11 dec): een gedaan item dat je nog in de gaten houdt. "Afronden en volgen" in het menu van een open
+     regel; in Gedaan een vlag achter de naam, een filter met het aantal, aan/uit in het leesvenster en in het menu; weer
+     open = niet meer volgen. */
+  if (deel('5zDX volgen: afronden en volgen, vlag en filter in Gedaan (11 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, nu = w.__doen.tijdstipTekst(new Date()), vandaag = w.__doen.datumTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ix001', velden: { naam: 'Offerte' } }, { actie: 'nieuw', soort: 'item', id: 'ix002', velden: { naam: 'Al af', klaar: nu } },
+      { actie: 'nieuw', soort: 'item', id: 'ix003', velden: { naam: 'Vuilnis', datum: vandaag, herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'ix004', velden: { naam: 'Ook af', klaar: nu } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const rec = (id) => w.__doen.modelVan(huis).items.get(id);
+    const menu = async (sel) => { const r = d.querySelector(sel); r.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 })); await stil(60); return [...d.querySelectorAll('.rijmenu button, #rijMenu button, [role="menu"] [role="menuitem"]')]; };
+    w.eval('metMuis = () => true');
+    let ks = await menu('#doenLijst .actierij[data-id="ix001"]'); const nm = ks.map((b) => b.textContent.trim());
+    controle('menu van een open regel: Afronden en volgen direct onder Afronden', nm.indexOf('Afronden en volgen') === nm.indexOf('Afronden') + 1 && nm.indexOf('Afronden') !== -1, nm.join('|'));
+    ks.find((b) => b.textContent.trim() === 'Afronden en volgen').click(); await slaap(1700);
+    controle('Afronden en volgen: gedaan en gevolgd', !!rec('ix001').klaar && rec('ix001').volg === '1', JSON.stringify(rec('ix001')));
+    w.eval("actieAfvinken(zoekItem('ix003'), true)"); await slaap(1700);
+    const kopie = [...w.__doen.modelVan(huis).items.values()].find((r) => r.van === 'ix003');
+    controle('herhalend: de gedane keer wordt gevolgd, de actie zelf loopt door zonder volgen', !!kopie && kopie.volg === '1' && !rec('ix003').volg && rec('ix003').datum > vandaag, JSON.stringify(kopie || null));
+    d.getElementById('tab-gedaan').click(); await stil(120);
+    const rij = (id) => d.querySelector('#scherm-gedaan .logrij[data-id="' + id + '"]'), vb = () => d.querySelector('#scherm-gedaan .logvolg');
+    controle('Gedaan: een vlag achter de naam van wat je volgt, niet bij de rest', !!rij('ix001') && !!rij('ix001').querySelector('.volgteken') && !!rij('ix002') && !rij('ix002').querySelector('.volgteken'));
+    controle('filterknop Volgen: uit, met het aantal (2)', !!vb() && vb().getAttribute('aria-pressed') === 'false' && /, 2$/.test(vb().getAttribute('aria-label')) && vb().querySelector('.n').textContent === '2', vb() && vb().getAttribute('aria-label'));
+    vb().click(); await stil(80);
+    controle('filter aan: alleen wat je volgt', vb().getAttribute('aria-pressed') === 'true' && !!rij('ix001') && !rij('ix002') && !rij('ix004'));
+    vb().click(); await stil(80);
+    ks = await menu('#scherm-gedaan .logrij[data-id="ix002"]');
+    controle('menu van een gedaan item: Volgen', ks.some((b) => b.textContent.trim() === 'Volgen'), ks.map((b) => b.textContent.trim()).join('|'));
+    ks.find((b) => b.textContent.trim() === 'Volgen').click(); await stil(100);
+    controle('Volgen in het menu: aan, de vlag erbij en de teller 3', rec('ix002').volg === '1' && !!rij('ix002').querySelector('.volgteken') && vb().querySelector('.n').textContent === '3', vb().querySelector('.n').textContent);
+    ks = await menu('#scherm-gedaan .logrij[data-id="ix002"]');
+    ks.find((b) => b.textContent.trim() === 'Niet meer volgen').click(); await stil(100);
+    controle('Niet meer volgen: uit, teller 2', !rec('ix002').volg && vb().querySelector('.n').textContent === '2');
+    w.eval("gedaanLezen('ix004', 'item')"); await stil(60);
+    const lk = () => d.querySelector('#keuze .lsvolg');
+    const was = !!lk() && lk().getAttribute('aria-pressed') === 'false';
+    lk().click(); await stil(80);
+    controle('leesvenster van een gedaan item: de vlagknop zet Volgen aan (het venster blijft open)', was && rec('ix004').volg === '1' && !!d.getElementById('keuze') && lk().getAttribute('aria-pressed') === 'true');
+    lk().click(); await stil(80);
+    controle('en weer uit', !rec('ix004').volg && lk().getAttribute('aria-pressed') === 'false');
+    w.eval('sluitKeuze()'); await stil(30);
+    w.eval("actieHeropenen(zoekItem('ix001'), true)"); await stil(120);
+    controle('een gevolgd item terugzetten: weer open en niet meer gevolgd', !rec('ix001').klaar && !rec('ix001').volg, JSON.stringify(rec('ix001')));
+    w.close();
+  }
+
   /* 5zDQ. Rechtermuisknop op een filterknop (10 dec): een menu met de acties van vasthouden en dubbeltik (Instellingen ›
      Vegen › Filterknoppen), vasthouden eerst; alleen met een muis. */
   if (deel('5zDQ rechtermuisknop op een filter: menu met vasthouden en dubbeltik (10 dec)')) {

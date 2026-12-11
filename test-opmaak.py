@@ -238,7 +238,7 @@ async def main():
         await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(500)
         menu_na = await pg.evaluate("() => !!document.querySelector('.rijmenu') && document.getElementById('actieScherm').hidden")
         await pg.evaluate("() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }"); await pg.wait_for_timeout(100)
-        check('lang indrukken met een echte vinger (standaard Menu, 7 dec): het menu van de regel; na loslaten blijft het open, geen bewerkscherm', menu_v.startswith('Afronden,Leesvenster') and menu_na, [menu_v, menu_na])
+        check('lang indrukken met een echte vinger (standaard Menu, 7 dec): het menu van de regel; na loslaten blijft het open, geen bewerkscherm', menu_v.startswith('Afronden,Afronden en volgen,Leesvenster') and menu_na, [menu_v, menu_na])
         # 2 dec: in het lijstscherm vegen de regels zoals op Lijsten (echte aanraking): links lezen, rechts afvinken.
         await pg.evaluate("async () => { const oud = gekozen; window.__doen.handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Veegmap' } }]); const m = window.__doen.leegModel(); m.map = { naam: 'Veegmap' }; window.__doen.modellen.set('cm001', m); window.__doen.kopieen.set('cm001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Veeglijst' } }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'vm001', velden: { naam: 'Mapveeg', lijst: 'lm001', notitie: 'Inmap' } }); gekozen = 'cm001'; window.__doen.afgeleid(); gekozen = oud; window.__doen.afgeleid(); window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 80)); window.__doen.lijstOpenen('lm001'); await new Promise((x) => setTimeout(x, 80)); }")
         await veeg('#mapScherm .zoekrij[data-id="vm001"]', -220)
@@ -834,7 +834,7 @@ async def main():
         r = await pg.evaluate("""async () => { window.__doen.toonScherm('doen'); window.__doen.logOpenen(); await new Promise((x) => setTimeout(x, 50));
           const b = [...document.querySelectorAll('#gedaanScherm .wdkop .logfilter')].map((x) => x.getBoundingClientRect()); window.__doen.logSluiten();
           return b.slice(1).map((x, i) => Math.round(x.left - b[i].left)).join(); }""")
-        check('Archief: vier tijdfilters en Herhaal op gelijke afstand, 4 px tussen de knoppen (34 breed)', r == '38,38,38,38', r)
+        check('Archief: vier tijdfilters, Herhaal en (11 dec) Volgen op gelijke afstand, 4 px tussen de knoppen (34 breed)', r == '38,38,38,38,38', r)
         # Typen in een lange notitie (2 dec): het vak groeit mee en de regel waar je typt blijft boven het toetsenbord
         # (lage viewport = toetsenbord open), ook onderaan gescrold en midden in de tekst. Een notitie: weinig onder het vak.
         await pg.set_viewport_size({'width': 360, 'height': 420}); await pg.wait_for_timeout(300)
