@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-hiAXp49fpXM8SKoqcAXHg3s5uMGtvPDv6r7KVJuAAnI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-861kW96/4lFydFHB/JXKyVUXTDzgFQ+I2C4+orWsg+I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -341,6 +341,12 @@
   #wachtKnop{z-index:1} /* boven het datumvak, anders vangt dat de tik */
   #wachtKnop[aria-pressed="false"] svg{stroke:var(--grijs)}
   .actierij .nmrij .wachtteken{position:relative;top:2px;flex-shrink:0;display:inline-flex}
+  #actiePrio{gap:0}
+  #actiePrio svg{flex-shrink:0}
+  #actiePrio > svg:last-child{width:12px;height:12px;margin-left:-2px}
+  .rijmenu .menuvink{margin-left:auto;padding-left:12px;display:inline-flex}
+  .merkuit{display:inline-flex}
+  .merkuit svg :is(path,circle){fill:var(--merk-uit);stroke:none}
   .logrij .volgteken{display:inline-flex;vertical-align:-2px;margin-left:6px}
   .wdkop .logvolg{width:auto;min-width:34px;padding:0 5px}
   .logvolg .n{font-size:13px;font-weight:700;margin-left:2px}
@@ -924,7 +930,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-187</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-188</div>
   </section>
 </main>
 
@@ -6185,6 +6191,7 @@ function gedaanBewerken(id, bron, verder) {
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
   const naamEl = k.querySelector('#lzNaam'), notEl = k.querySelector('#lzNotitie'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   notitieKnoppen(notEl, k.querySelector('.kop h3')); // de notitieknoppen, zoals in het bewerkscherm (8 dec)
+  if (bron) volgKnop(k.querySelector('.kop'), x); // Volgen aan/uit, zoals in het leesvenster (11 dec)
   tagKeuze(notEl, () => tagBron(st.map || '', st.lijst || ''), true); // het lijstje bij #, ook bij een gedaan of gearchiveerd item (10 dec)
   /* Wat er bewaard is: notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
   { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: '', link: veiligeLink(x.link) || '' }); // de notitie staat in zijn eigen veld
@@ -8002,6 +8009,15 @@ function volgTeken() {
   l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'volgen');
   return l;
 }
+/* De vlagknop in de kop van het bewerkvenster van een gedaan item: werkt direct, het venster blijft open. */
+function volgKnop(kop, x) {
+  const vk = document.createElement('button'); let aan = !!x.volg;
+  vk.type = 'button'; vk.className = 'icoonknop klein lsvolg'; vk.setAttribute('aria-label', 'Volgen');
+  const zet = () => { vk.setAttribute('aria-pressed', String(aan)); vk.innerHTML = icoon('VLAG', { kleur: aan ? KLEUR.filterNu : ACCENT, vul: aan ? KLEUR.filterNu : 'none', maat: 24 }); };
+  zet();
+  vk.addEventListener('click', () => { volgWissel(x.a); aan = !aan; zet(); });
+  kop.insertBefore(vk, kop.querySelector('.kruis'));
+}
 /* Volgen aan of uit op een gedaan item (venster en menu in Gedaan). */
 function volgWissel(a) {
   const r = itemVan(a);
@@ -8105,6 +8121,30 @@ function actieMerk(id, veld, waarde, b) {
 /* Hoeveel van punaise, ! en ↓ er in de kop van het bewerkscherm passen bij deze schermbreedte: het leesvenster
    toonde vroeger de rest; sinds 8 dec is het oog weg en passen ze alle drie vanaf 267 px. Uit de opmaak van die kop: links
    het wisselicoon, rechts het kruisje, elke merkknop 44 + 4 px; een test houdt dit gelijk aan wat het bewerkscherm echt laat zien. */
+/* Prioriteit in het bewerkscherm (11 dec): één knop met een menuutje van drie vaste regels (Belangrijk, Neutraal,
+   Onbelangrijk; wat aan staat heeft een vinkje), in plaats van twee losse knoppen. De knop toont de stand (!, ↓ of een
+   grijs uitroepteken) met een pijltje, zodat je ziet dat er een keuze achter zit. Een keuze werkt direct en sluit. */
+function prioMenuKnop(kop, id, b) {
+  const vind = () => itemVan(b === undefined || b === gekozen ? zoekItem(id) : itemIn(b, id));
+  if (!vind()) return;
+  const k = document.createElement('button');
+  k.type = 'button'; k.id = 'actiePrio'; k.className = 'icoonknop merkknop merkmenu'; k.setAttribute('aria-label', 'Prioriteit'); k.setAttribute('aria-haspopup', 'menu');
+  const grijs = () => '<span class="merkuit">' + PRIO('hoog', false) + '</span>';
+  const zet = () => { const p = (vind() || {}).prio || ''; k.innerHTML = (p === 'hoog' ? PRIO('hoog', true) : p === 'laag' ? PRIO('laag', true) : grijs()) + KLAPPIJL(true); k.dataset.aan = p; };
+  k.addEventListener('click', () => {
+    const r = vind(); if (!r) return;
+    const nu = r.prio || '', kies = (p) => () => { const oud = (vind() || {}).prio || ''; if (p !== oud) actieMerk(id, 'prio', p || oud, b); zet(); };
+    const kr = k.getBoundingClientRect(), keuzes = [[PRIO('hoog', true), 'Belangrijk', kies('hoog'), 'hoog'], [grijs(), 'Neutraal', kies(''), ''], [PRIO('laag', true), 'Onbelangrijk', kies('laag'), 'laag']];
+    rijMenuOpen(k, kr.left, kr.bottom + 2, null, keuzes); rijMenu.terug = k;
+    [...rijMenu.el.querySelectorAll('button')].forEach((kn, i) => {
+      const aan = keuzes[i][3] === nu;
+      kn.setAttribute('role', 'menuitemradio'); kn.setAttribute('aria-checked', String(aan));
+      if (aan) { const v = document.createElement('span'); v.className = 'menuvink'; v.innerHTML = icoon('VINK_WIT', { kleur: ACCENT, maat: 18 }); kn.appendChild(v); }
+    });
+  });
+  zet();
+  kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));
+}
 function merkInKop() {
   const kop = Math.min(window.innerWidth - 15, 612), vast = 8 + 44 + 6 + 44 + 6;
   return Math.max(0, Math.min(4, Math.floor((kop - vast) / 48))); // vier sinds 11 dec: het rondje (afronden) staat ervoor
@@ -8121,7 +8161,7 @@ function wachtTerugWeg(a) {
   if (r && r.wacht) handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'wacht', oud: r.wacht, nieuw: '' }], a.b));
   return true;
 }
-function actieMerkKnoppen(kop, id, klasse, b) {
+function actieMerkKnoppen(kop, id, klasse, b, alleen) {
   const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
   if (!vind()) return;
   /* Rechts, vóór het kruisje, in elk venster dezelfde volgorde (Nieuw, punaise, belangrijk, onbelangrijk); Nieuw staat sinds 8 dec ook rechts, bij de andere knoppen. */
@@ -8132,6 +8172,7 @@ function actieMerkKnoppen(kop, id, klasse, b) {
   /* Nieuw staat niet meer in een kop (8 dec, Mark): daarvoor is de inbox-knop onderin het bewerkscherm. */
   const merk = [['vast', '1', PIN, 'Vastzetten', 'vast'], ['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'hoog'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'laag']];
   for (const [veld, waarde, ic, naam, kl] of merk) {
+    if (alleen && alleen.indexOf(kl) === -1) continue; // het bewerkscherm: alleen de punaise (prioriteit heeft daar een menu)
     const k = document.createElement('button');
     k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop'; k.classList.add('merk-' + kl);
     k.setAttribute('aria-label', naam);
@@ -9618,7 +9659,7 @@ for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev
 /* ---------- bewerkscherm (actie of notitie) ---------- */
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
 const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, map: '',
-  laden: false, laag: null, lijstGekozen: false, afronden: false, inboxWil: null, wacht: '' }; // laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
+  laden: false, laag: null, lijstGekozen: false, afronden: false, volg: false, inboxWil: null, wacht: '' }; // laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
 function bewerkGewijzigd() {
   const o = bewerkStand.oud;
@@ -9896,7 +9937,7 @@ function actieOpenen(id, b) {
   $('actieDicht').addEventListener('click', () => { if (bewerkGewijzigd()) actieVraag(); else actieDicht(); });
   /* Punaise, belangrijk en onbelangrijk in de kop, op de plek van de notitieknoppen (die alleen in het notitieveld).
      Bij een open actie of notitie (een herhalende die al eens gedaan is, is open). Het oog (leesvenster) is hier weg (8 dec). */
-  bewerkStand.afronden = false;
+  bewerkStand.afronden = false; bewerkStand.volg = false;
   { const r0 = itemVan(bewerkStand.oud);
     /* Afronden in het bewerkscherm (11 dec): het rondje van de lijst, links van de punaise. Aan of uit; pas bij Opslaan
        gaat het item naar Gedaan (een herhalende schuift door), dus een verkeerde tik zet je met nog een tik terug. Niet
@@ -9904,11 +9945,21 @@ function actieOpenen(id, b) {
     if (r0 && !isGedaan(r0)) {
       const kop = document.querySelector('#actieScherm .wdkop'), k = document.createElement('button');
       k.type = 'button'; k.id = 'actieAfronden'; k.className = 'icoonknop merkknop merk-klaar'; k.setAttribute('aria-label', 'Afronden');
-      const zet = () => { k.setAttribute('aria-pressed', String(bewerkStand.afronden)); k.innerHTML = bewerkStand.afronden ? RONDJE_AAN : RONDJE_UIT; };
+      /* Afronden en volgen (11 dec): de vlag rechts van het rondje. De vlag zet het rondje mee aan; het rondje uit zet
+         de vlag uit. Ook pas bij Opslaan. */
+      const vk = document.createElement('button');
+      vk.type = 'button'; vk.id = 'actieVolg'; vk.className = 'icoonknop merkknop merk-volg'; vk.setAttribute('aria-label', 'Afronden en volgen');
+      const zet = () => {
+        k.setAttribute('aria-pressed', String(bewerkStand.afronden)); k.innerHTML = bewerkStand.afronden ? RONDJE_AAN : RONDJE_UIT;
+        vk.setAttribute('aria-pressed', String(bewerkStand.volg)); vk.innerHTML = icoon('VLAG', { kleur: bewerkStand.volg ? KLEUR.filterNu : ACCENT, vul: bewerkStand.volg ? KLEUR.filterNu : 'none', maat: 24 });
+      };
       zet();
-      k.addEventListener('click', () => { bewerkStand.afronden = !bewerkStand.afronden; zet(); });
+      k.addEventListener('click', () => { bewerkStand.afronden = !bewerkStand.afronden; if (!bewerkStand.afronden) bewerkStand.volg = false; zet(); });
+      vk.addEventListener('click', () => { bewerkStand.volg = !bewerkStand.volg; if (bewerkStand.volg) bewerkStand.afronden = true; zet(); });
       kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));
-      actieMerkKnoppen(kop, id, 'icoonknop', bewerkStand.b);
+      kop.insertBefore(vk, kop.querySelector('.kruis, #actieDicht'));
+      actieMerkKnoppen(kop, id, 'icoonknop', bewerkStand.b, ['vast']); // de punaise: een eigen knop, één tik
+      prioMenuKnop(kop, id, bewerkStand.b);
     }
     const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand(); }
   $('actieLijst').addEventListener('click', lijstKiezen);
@@ -10146,8 +10197,8 @@ function actieOpslaan() {
   if (!notitie && o.herhaal && !velden.herhaal && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   /* Het rondje stond aan: na het opslaan afronden, precies zoals een tik op het rondje in de lijst (de regel staat
      nog 1,5 s aangevinkt en is dan terug te tikken; daarna staat hij in Gedaan). */
-  const wilAf = bewerkStand.afronden && !blijftAf;
-  const rondAf = (b) => { if (!wilAf) return; const a = acties.find((x) => x.id === o.id) || notities.find((x) => x.id === o.id) || vreemdItem(b, o.id); if (a && a.open) actieAfvinken(a); };
+  const wilAf = bewerkStand.afronden && !blijftAf, wilVolg = bewerkStand.volg;
+  const rondAf = (b) => { if (!wilAf) return; const a = acties.find((x) => x.id === o.id) || notities.find((x) => x.id === o.id) || vreemdItem(b, o.id); if (a && a.open) actieAfvinken(a, wilVolg); };
   actieDicht();
   if (verhuist && huidig) { verplaatsen(o, huidig, h, voor, doel, doelNaam); rondAf(doel); spring(doel); return; }
   if (!h.length) { rondAf(o.b); spring(o.b); return; }

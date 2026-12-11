@@ -326,7 +326,7 @@ module.exports = async () => {
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, lezen (6 dec: links), de notitieknoppen, het rondje (11 dec), punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,actieAfronden,Vastzetten,Belangrijk,Onbelangrijk,actieDicht'
+    controle('kop: wisselknop, lezen (6 dec: links), de notitieknoppen, het rondje (11 dec), punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,actieAfronden,actieVolg,Vastzetten,actiePrio,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: gevuld rondje met vinkje (wat het is; 4 dec), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && !!om.querySelector('circle[fill="#334E68"]') && !!om.querySelector('path[d="M7.6 12.4l3.2 3.2 5.6-6.4"][stroke="#FFFFFF"]') && !om.querySelector('path[d="M4 2h11l5 5v15H4z"]')
@@ -419,7 +419,7 @@ module.exports = async () => {
     const bew = [...d.querySelectorAll('#actieScherm .wdkop > :not(h2)')].filter((x) => !x.hidden).map(soort).join();
     const staart = (t) => t.split(',').slice(-2).join();
     controle('leesvenster: links alleen het oog; rechts punaise, belangrijk, onbelangrijk, kruisje; geen Nieuw meer (8 dec)', lees === 'oogicoon,vast,hoog,laag,x' && !inLinks, lees + ' nieuw links: ' + inLinks);
-    controle('bewerkscherm: omzetten links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster); geen oog meer (8 dec); het rondje voor de punaise (11 dec)', /^omzet,not,klaar,vast/.test(bew) && bew.split(',').pop() === 'x' && !/(^|,)oog/.test(bew), bew);
+    controle('bewerkscherm: omzetten links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster); geen oog meer (8 dec); het rondje voor de punaise (11 dec)', /^omzet,not,klaar,volg,vast/.test(bew) && bew.split(',').pop() === 'x' && !/(^|,)oog/.test(bew), bew);
     w.close();
   }
   /* 5zD5. Ctrl+Enter (Cmd+Enter) = Opslaan (7 dec): in het bewerkscherm (ook vanuit de notitie), het Gedaan-venster en
@@ -498,7 +498,7 @@ module.exports = async () => {
     const rec = (id) => w.__doen.modelVan(huis).items.get(id), kn = () => d.getElementById('actieAfronden');
     w.__doen.actieOpenen('is001'); await stil(60);
     const merk = [...d.querySelectorAll('#actieScherm .wdkop .merkknop')].map((b) => b.getAttribute('aria-label')).join();
-    controle('open actie: het rondje Afronden links van de punaise, uit', merk === 'Afronden,Vastzetten,Belangrijk,Onbelangrijk' && kn().getAttribute('aria-pressed') === 'false' && !!kn().querySelector('svg') && !w.__doen.bewerkGewijzigd(), merk);
+    controle('open actie: het rondje Afronden links van de punaise, uit', merk === 'Afronden,Afronden en volgen,Vastzetten,Prioriteit' && kn().getAttribute('aria-pressed') === 'false' && !!kn().querySelector('svg') && !w.__doen.bewerkGewijzigd(), merk);
     kn().click(); await stil(20);
     const aan = kn().getAttribute('aria-pressed') === 'true' && w.__doen.bewerkGewijzigd() && !rec('is001').klaar;
     kn().click(); await stil(20);
@@ -778,6 +778,61 @@ module.exports = async () => {
     w.eval('sluitKeuze()'); await stil(30);
     w.eval("actieHeropenen(zoekItem('ix001'), true)"); await stil(120);
     controle('een gevolgd item terugzetten: weer open en niet meer gevolgd', !rec('ix001').klaar && !rec('ix001').volg, JSON.stringify(rec('ix001')));
+    w.close();
+  }
+
+  /* 5zDY. De kop van het bewerkscherm (11 dec): rondje, vlag (afronden en volgen), de punaise en één knop met een menu
+     voor de prioriteit (Belangrijk, Neutraal, Onbelangrijk), in plaats van ! en ↓ los. De vlag zet het rondje mee aan.
+     In het bewerkvenster van een gedaan item: de vlagknop Volgen. */
+  if (deel('5zDY kop bewerkscherm: vlag naast het rondje, punaise los, prioriteit met een menu (11 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, nu = w.__doen.tijdstipTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iy001', velden: { naam: 'Offerte' } }, { actie: 'nieuw', soort: 'item', id: 'iy002', velden: { naam: 'Bellen' } },
+      { actie: 'nieuw', soort: 'item', id: 'iy003', velden: { naam: 'Af', klaar: nu } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const rec = (id) => w.__doen.modelVan(huis).items.get(id), g = (id) => d.getElementById(id), aan = (id) => g(id).getAttribute('aria-pressed');
+    w.__doen.actieOpenen('iy001'); await stil(60);
+    const kop = [...d.querySelectorAll('#actieScherm .wdkop .merkknop')].map((k) => k.id || k.getAttribute('aria-label')).join();
+    controle('kop: rondje, vlag, punaise en de prioriteitsknop (in die volgorde); geen losse ! en ↓ meer', kop === 'actieAfronden,actieVolg,Vastzetten,actiePrio' && !d.querySelector('#actieScherm .wdkop .merk-hoog, #actieScherm .wdkop .merk-laag'), kop);
+    controle('de vlag heet Afronden en volgen en staat uit; de prioriteitsknop heeft een menu en toont neutraal (grijs)', g('actieVolg').getAttribute('aria-label') === 'Afronden en volgen' && aan('actieVolg') === 'false' && g('actiePrio').getAttribute('aria-haspopup') === 'menu' && g('actiePrio').dataset.aan === '' && !!g('actiePrio').querySelector('.merkuit'));
+    g('actieVolg').click(); await stil(20);
+    controle('de vlag aan zet het rondje mee aan (een wijziging, nog niets bewaard)', aan('actieVolg') === 'true' && aan('actieAfronden') === 'true' && w.__doen.bewerkGewijzigd() && !rec('iy001').klaar);
+    g('actieAfronden').click(); await stil(20);
+    controle('het rondje uit zet de vlag ook uit', aan('actieVolg') === 'false' && aan('actieAfronden') === 'false' && !w.__doen.bewerkGewijzigd());
+    g('actieAfronden').click(); await stil(20);
+    controle('alleen het rondje aan: de vlag blijft uit', aan('actieAfronden') === 'true' && aan('actieVolg') === 'false');
+    g('actieVolg').click(); await stil(20); g('actieVolg').click(); await stil(20);
+    controle('de vlag weer uit laat het rondje aan', aan('actieAfronden') === 'true' && aan('actieVolg') === 'false');
+    g('actieVolg').click(); d.getElementById('actieOpslaan').click(); await slaap(1700);
+    controle('Opslaan met de vlag aan: afgerond en gevolgd', !!rec('iy001').klaar && rec('iy001').volg === '1', JSON.stringify(rec('iy001')));
+    w.__doen.actieOpenen('iy002'); await stil(60);
+    controle('een volgend item: rondje en vlag staan weer uit', aan('actieAfronden') === 'false' && aan('actieVolg') === 'false');
+    const menu = () => d.querySelector('.rijmenu'), items = () => [...menu().querySelectorAll('button')].map((b) => b.textContent.trim() + (b.getAttribute('aria-checked') === 'true' ? '*' : '') + (b.querySelector('.menuvink') ? 'v' : '')).join();
+    d.querySelector('#actieScherm .wdkop .merk-vast').click(); await stil(40);
+    controle('de punaise: één tik, direct bewaard, geen menu', rec('iy002').vast === '1' && !menu() && d.querySelector('#actieScherm .wdkop .merk-vast').getAttribute('aria-pressed') === 'true');
+    g('actiePrio').click(); await stil(40);
+    controle('de prioriteitsknop opent een menu met drie vaste regels; Neutraal staat aan (vinkje)', !!menu() && items() === 'Belangrijk,Neutraal*v,Onbelangrijk' && menu().querySelector('button').getAttribute('role') === 'menuitemradio', menu() && items());
+    menu().querySelector('button').click(); await stil(60);
+    controle('Belangrijk: direct bewaard, het menu sluit, de knop toont het', rec('iy002').prio === 'hoog' && !menu() && g('actiePrio').dataset.aan === 'hoog' && !g('actiePrio').querySelector('.merkuit') && !d.getElementById('actieScherm').hidden, g('actiePrio').dataset.aan);
+    g('actiePrio').click(); await stil(40);
+    const na1 = items();
+    menu().querySelectorAll('button')[2].click(); await stil(60);
+    controle('opnieuw open: het vinkje bij Belangrijk; Onbelangrijk vervangt het', na1 === 'Belangrijk*v,Neutraal,Onbelangrijk' && rec('iy002').prio === 'laag' && g('actiePrio').dataset.aan === 'laag', na1);
+    g('actiePrio').click(); await stil(40); menu().querySelectorAll('button')[2].click(); await stil(60);
+    controle('de regel die al aan staat: er verandert niets', rec('iy002').prio === 'laag' && g('actiePrio').dataset.aan === 'laag');
+    g('actiePrio').click(); await stil(40); menu().querySelectorAll('button')[1].click(); await stil(60);
+    controle('Neutraal: de prioriteit weg, de knop weer grijs; de punaise staat er nog', !rec('iy002').prio && g('actiePrio').dataset.aan === '' && !!g('actiePrio').querySelector('.merkuit') && rec('iy002').vast === '1');
+    g('actiePrio').click(); await stil(40);
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(40);
+    controle('Escape sluit het menu; het bewerkscherm blijft open en er is niets te bewaren', !menu() && !d.getElementById('actieScherm').hidden && !w.__doen.bewerkGewijzigd());
+    w.__doen.actieDicht(); await stil(40);
+    w.eval("gedaanBewerken('iy003', 'item')"); await stil(60);
+    const vk = d.querySelector('#keuze .kop .lsvolg');
+    controle('bewerkvenster van een gedaan item: de vlagknop Volgen in de kop, uit', !!vk && vk.getAttribute('aria-pressed') === 'false' && vk.getAttribute('aria-label') === 'Volgen');
+    vk.click(); await stil(60);
+    controle('een tik: gevolgd, het venster blijft open', rec('iy003').volg === '1' && vk.getAttribute('aria-pressed') === 'true' && !!d.querySelector('#keuze #lzNaam'));
     w.close();
   }
 

@@ -373,9 +373,9 @@ module.exports = async () => {
     wP.__doen.actieOpenen(id('APK')); await stil(30);
     const kop = dP.querySelector('#actieScherm .wdkop');
         const prio = () => wP.eval("centraalModel.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
-    controle('bewerkscherm: rondje (11 dec), punaise, ! en ↓ in de kop (geen Nieuw); geen oog meer (8 dec), links alleen het omzetten', kop.querySelectorAll('.merkknop').length === 4 && !kop.querySelector('.merk-nieuw') && !dP.getElementById('actieLees') && kop.querySelector('.merkknop').previousElementSibling !== null);
-    kop.querySelector('.merk-hoog').click(); await stil(30);
-    controle('belangrijk via de kop van het bewerkscherm: meteen', prio() === 'hoog' && kop.querySelector('.merk-hoog svg path').getAttribute('fill') === '#C62828');
+    controle('bewerkscherm: rondje, vlag, punaise en prioriteit in de kop (11 dec; geen Nieuw); geen oog meer (8 dec), links alleen het omzetten', kop.querySelectorAll('.merkknop').length === 4 && !kop.querySelector('.merk-nieuw') && !dP.getElementById('actieLees') && kop.querySelector('.merkknop').previousElementSibling !== null);
+    dP.getElementById('actiePrio').click(); await stil(30); dP.querySelector('.rijmenu button').click(); await stil(30);
+    controle('belangrijk via de kop van het bewerkscherm (het prioriteitsmenu, 11 dec): meteen, de knop toont het rode uitroepteken', prio() === 'hoog' && dP.getElementById('actiePrio').querySelector('svg path').getAttribute('fill') === '#C62828');
     wP.__doen.actieDicht(); await stil(30);
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'prio', 'hoog')"); await stil(30);
     controle('Vastgezet: belangrijk eerst; schermlezer hoort "vastgezet, belangrijk"', namen().split(',').slice(0, 2).join() === 'Zomaar,Kerstkaarten' && /, vastgezet, belangrijk/.test(dP.querySelector('.actierij[data-id="' + id('Zomaar') + '"] .tekstknop').textContent), namen());
