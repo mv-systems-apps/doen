@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-+sUxVp++cg+ELbsD1aZyHyWpjxFSrk6hzSgknPe8GMM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ohdAxQq43mC2pOtCd6Iyvamyu18W4gWFg9RH417mafo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -932,7 +932,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-190</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-191</div>
   </section>
 </main>
 
@@ -8346,10 +8346,11 @@ function lijstenBlok(doel, sleutel, titel, rijen, vandaag, o) {
     : o.alles ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.alles, klik })
     : o.knop ? klapbareKop({ klasse: 'kopbalk' + (o.kopKlasse ? ' ' + o.kopKlasse : ''), naamKlasse: 'kopnaam', titel, tal, open: pijl, knop: o.knop, klik })
     : klapKop(titel, tal, pijl, klik, { klasse: o.kopKlasse || '' });
-  /* Vastgezet: alleen de punaise, Nieuw: alleen het gevulde bakje (7 dec); de naam voor de schermlezer. */
-  if (kop && (o.pin || o.inbox)) {
+  /* Vastgezet: alleen de punaise, Nieuw: alleen het gevulde bakje (7 dec), Uitgesteld: alleen de klok (11 dec); de
+     naam voor de schermlezer. */
+  if (kop && (o.pin || o.inbox || o.uitstel)) {
     const kn = kop.querySelector('.kopnaam');
-    kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = o.inbox ? INBOX_VOL : PIN(true);
+    kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = o.uitstel ? icoon('UITSTEL', { kleur: ACCENT }) : o.inbox ? INBOX_VOL : PIN(true);
     const t = document.createElement('span'); t.textContent = titel; t.className = 'vh'; kn.appendChild(t);
   }
   if (kop) { const h = alsKop(kop); if (o.lijstId !== undefined) h.setAttribute('aria-label', titel); sec.appendChild(h); } // de kop heet de lijst, niet "Nieuw item in …"
@@ -9070,7 +9071,7 @@ function lijstenBlokken(st) {
   if (!actief || actief === 'alles' || actief === 'later') {
     const ws = wachtRijen.filter((x) => !gekozen || x.b === gekozen);
     const dag = (x) => (x.wacht === '1' ? '9' : x.wacht);
-    if (ws.length) blokken.push(['wacht', 'Uitgesteld', ws.sort((x, y) => (dag(x) < dag(y) ? -1 : dag(x) > dag(y) ? 1 : x.naam.localeCompare(y.naam, 'nl'))).map((x) => [x, 'wacht']), { metLijst: true }]);
+    if (ws.length) blokken.push(['wacht', 'Uitgesteld', ws.sort((x, y) => (dag(x) < dag(y) ? -1 : dag(x) > dag(y) ? 1 : x.naam.localeCompare(y.naam, 'nl'))).map((x) => [x, 'wacht']), { uitstel: true, metLijst: true }]);
   }
   return { open, zichtN, blokken };
 }

@@ -604,6 +604,8 @@ module.exports = async () => {
     const wachtBlok = () => d.querySelector('#doenLijst [data-blok="wacht"]');
     const filter = async (f) => { w.eval("lijstenStand.filter = '" + f + "'; tekenLijsten()"); await stil(30); };
     controle('blok Wacht: onderaan (het laatste blok), dicht, met het aantal in de kop', !!wachtBlok() && [...d.querySelectorAll('#doenLijst [data-blok]')].pop() === wachtBlok() && !wachtBlok().querySelector('.actierij') && /1/.test(wachtBlok().textContent), wachtBlok() && wachtBlok().textContent);
+    { const kn = wachtBlok().querySelector('.kopnaam');
+      controle('de kop van het blok toont het icoon (de klok) in plaats van het woord; Uitgesteld alleen voor de schermlezer (11 dec)', !!kn && kn.classList.contains('pinkop') && !!kn.querySelector('svg') && !!kn.querySelector('.vh') && kn.querySelector('.vh').textContent === 'Uitgesteld' && [...kn.childNodes].every((n) => n.nodeType !== 3 || !n.textContent.trim())); }
     controle('het blok heet Uitgesteld (11 dec; heette eerst Wacht)', /Uitgesteld/.test(wachtBlok().textContent) && !/Wacht/.test(wachtBlok().textContent), wachtBlok().textContent);
     { w.eval('metMuis = () => true');
       const menu = async (id) => { rij(id).dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 })); await stil(60); const n = [...d.querySelectorAll('.rijmenu [role="menuitem"]')].map((b) => b.textContent.trim()); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(30); return n; };
