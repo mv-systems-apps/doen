@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-kwIwU7jygCwTUBmf+DgTzHy4mSDTfmLzBnXVxiPTb7w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Soh6qZ5GWglqO1BrsnGXRJedrgmxDLcgEn695G6bskw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -915,7 +915,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-180</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-181</div>
   </section>
 </main>
 
@@ -7963,7 +7963,7 @@ function actieMerk(id, veld, waarde, b) {
    het wisselicoon, rechts het kruisje, elke merkknop 44 + 4 px; een test houdt dit gelijk aan wat het bewerkscherm echt laat zien. */
 function merkInKop() {
   const kop = Math.min(window.innerWidth - 15, 612), vast = 8 + 44 + 6 + 44 + 6;
-  return Math.max(0, Math.min(3, Math.floor((kop - vast) / 48)));
+  return Math.max(0, Math.min(4, Math.floor((kop - vast) / 48))); // vier sinds 11 dec: het rondje (afronden) staat ervoor
 }
 function actieMerkKnoppen(kop, id, klasse, b) {
   const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
@@ -7995,6 +7995,8 @@ const BLAADJE_RIJ = BLAADJE.replace('<svg ', '<svg class="bladrij" ');
 /* De wisselknop in het bewerkscherm: gevuld, en toont wat het is (actie: rondje met vinkje, notitie: blaadje);
    een tik zet om naar het andere. */
 const ACTIE_VOL = icoon('ACTIE_VOL');
+/* Het rondje in de kop van het bewerkscherm: afronden, uit en aan (zoals het rondje in een regel). */
+const RONDJE_UIT = icoon('RONDJE_LEEG', { maat: 24 }), RONDJE_AAN = icoon('RONDJE_VOL', { maat: 24, kleur: 'var(--vandaag)' }); // aan: groen, zodat hij niet op de wisselknop links lijkt (ook een gevuld rondje met een vinkje)
 const BLAADJE_VOL = icoon('BLAADJE_VOL');
 /* Titelicoontjes linksboven in de gevulde stijl van de wisselknop (ongeveer 22 px): het leesvenster (oog), Archief (doosje)
    en een lijst (in de mapkleur). De knoppen rechts blijven lijnen. */
@@ -9448,11 +9450,11 @@ for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev
 /* ---------- bewerkscherm (actie of notitie) ---------- */
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
 const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, map: '',
-  laden: false, laag: null, lijstGekozen: false }; // laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen
+  laden: false, laag: null, lijstGekozen: false, afronden: false }; // laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
 function bewerkGewijzigd() {
   const o = bewerkStand.oud;
-  return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || (bewerkStand.lijstGekozen && !!o.nieuw) || bewerkStand.map !== (o.b || '') ||
+  return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || (bewerkStand.lijstGekozen && !!o.nieuw) || bewerkStand.afronden || bewerkStand.map !== (o.b || '') ||
     (bewerkStand.soort === 'actie' && (bewerkStand.datum !== o.datum || bewerkStand.herhaal !== o.herhaal)));
 }
 /* Kop, Wanneer/Herhalen en de omzetknop volgens bewerkStand.soort. */
@@ -9704,7 +9706,20 @@ function actieOpenen(id, b) {
   $('actieDicht').addEventListener('click', () => { if (bewerkGewijzigd()) actieVraag(); else actieDicht(); });
   /* Punaise, belangrijk en onbelangrijk in de kop, op de plek van de notitieknoppen (die alleen in het notitieveld).
      Bij een open actie of notitie (een herhalende die al eens gedaan is, is open). Het oog (leesvenster) is hier weg (8 dec). */
-  { const r0 = itemVan(bewerkStand.oud); if (r0 && !isGedaan(r0)) actieMerkKnoppen(document.querySelector('#actieScherm .wdkop'), id, 'icoonknop', bewerkStand.b);
+  bewerkStand.afronden = false;
+  { const r0 = itemVan(bewerkStand.oud);
+    /* Afronden in het bewerkscherm (11 dec): het rondje van de lijst, links van de punaise. Aan of uit; pas bij Opslaan
+       gaat het item naar Gedaan (een herhalende schuift door), dus een verkeerde tik zet je met nog een tik terug. Niet
+       bij een item dat al gedaan is: Gedaan en Archief hebben hun eigen venster. */
+    if (r0 && !isGedaan(r0)) {
+      const kop = document.querySelector('#actieScherm .wdkop'), k = document.createElement('button');
+      k.type = 'button'; k.id = 'actieAfronden'; k.className = 'icoonknop merkknop merk-klaar'; k.setAttribute('aria-label', 'Afronden');
+      const zet = () => { k.setAttribute('aria-pressed', String(bewerkStand.afronden)); k.innerHTML = bewerkStand.afronden ? RONDJE_AAN : RONDJE_UIT; };
+      zet();
+      k.addEventListener('click', () => { bewerkStand.afronden = !bewerkStand.afronden; zet(); });
+      kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));
+      actieMerkKnoppen(kop, id, 'icoonknop', bewerkStand.b);
+    }
     const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand(); }
   $('actieLijst').addEventListener('click', lijstKiezen);
   if ($('actieMap')) $('actieMap').addEventListener('click', mapVeldKiezen);
@@ -9935,10 +9950,15 @@ function actieOpslaan() {
   /* Herhalen uitgezet bij een actie die al eens is gedaan: weer gewoon open, anders
      staat hij meteen bij Gedaan (de vorige keer staat in Archief). */
   if (!notitie && o.herhaal && !velden.herhaal && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
+  /* Het rondje stond aan: na het opslaan afronden, precies zoals een tik op het rondje in de lijst (de regel staat
+     nog 1,5 s aangevinkt en is dan terug te tikken; daarna staat hij in Gedaan). */
+  const wilAf = bewerkStand.afronden && !blijftAf;
+  const rondAf = (b) => { if (!wilAf) return; const a = acties.find((x) => x.id === o.id) || notities.find((x) => x.id === o.id) || vreemdItem(b, o.id); if (a && a.open) actieAfvinken(a); };
   actieDicht();
-  if (verhuist && huidig) { verplaatsen(o, huidig, h, voor, doel, doelNaam); return; }
-  if (!h.length) return;
+  if (verhuist && huidig) { verplaatsen(o, huidig, h, voor, doel, doelNaam); rondAf(doel); return; }
+  if (!h.length) { rondAf(o.b); return; }
   handelen(metDoel(voor.concat(h), o.b));
+  rondAf(o.b);
   /* Naar notitie met een datum of gedaan: wat wegviel kan terug. */
   if (omgezet && notitie && (o.datum || wasAf))
     ongedaanMelding([{ vet: naam }, ' is nu een notitie.'], metDoel(h.slice().reverse().map((x) => Object.assign({}, x, { oud: x.nieuw, nieuw: x.oud })), o.b));

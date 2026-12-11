@@ -485,6 +485,47 @@ module.exports = async () => {
       controle('map bewerken: geen regelovergangen in naam en link', eenRegel(n) && eenRegel(l)); }
     w.close();
   }
+  /* 5zDS. Afronden in het bewerkscherm (11 dec): het rondje van de lijst links van de punaise, aan of uit; bij Opslaan gaat
+     het item naar Gedaan (een herhalende schuift door). Niet bij een item dat al gedaan is. */
+  if (deel('5zDS bewerkscherm: afronden met het rondje in de kop (11 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), nu = w.__doen.tijdstipTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'is001', velden: { naam: 'Bellen' } }, { actie: 'nieuw', soort: 'item', id: 'is002', velden: { naam: 'Vuilnis', datum: vandaag, herhaal: 'week' } },
+      { actie: 'nieuw', soort: 'item', id: 'is003', velden: { naam: 'Idee', soort: 'notitie' } }, { actie: 'nieuw', soort: 'item', id: 'is004', velden: { naam: 'Al klaar', klaar: nu } }, { actie: 'nieuw', soort: 'item', id: 'is005', velden: { naam: 'Mailen' } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const rec = (id) => w.__doen.modelVan(huis).items.get(id), kn = () => d.getElementById('actieAfronden');
+    w.__doen.actieOpenen('is001'); await stil(60);
+    const merk = [...d.querySelectorAll('#actieScherm .wdkop .merkknop')].map((b) => b.getAttribute('aria-label')).join();
+    controle('open actie: het rondje Afronden links van de punaise, uit', merk === 'Afronden,Vastzetten,Belangrijk,Onbelangrijk' && kn().getAttribute('aria-pressed') === 'false' && !!kn().querySelector('svg') && !w.__doen.bewerkGewijzigd(), merk);
+    kn().click(); await stil(20);
+    const aan = kn().getAttribute('aria-pressed') === 'true' && w.__doen.bewerkGewijzigd() && !rec('is001').klaar;
+    kn().click(); await stil(20);
+    controle('een tik zet het aan (telt als wijziging, nog niets bewaard); nog een tik zet het uit', aan && kn().getAttribute('aria-pressed') === 'false' && !w.__doen.bewerkGewijzigd());
+    kn().click(); d.getElementById('actieOpslaan').click(); await stil(120);
+    const direct = d.getElementById('actieScherm').hidden && w.eval("lijstenStand.vertrekt.has('is001')") && !rec('is001').klaar;
+    await slaap(1700);
+    controle('aan en Opslaan: het scherm dicht en de regel aangevinkt zoals na een tik in de lijst (1,5 s terug te tikken); daarna gedaan en uit de lijst', direct && !!rec('is001').klaar && !d.querySelector('#doenLijst .actierij[data-id="is001"]'), String(direct));
+    w.__doen.actieOpenen('is005'); await stil(60);
+    controle('een volgend item: het rondje staat weer uit', kn().getAttribute('aria-pressed') === 'false');
+    { const nv = d.getElementById('actieNaam'); nv.value = 'Mailen en bellen'; nv.dispatchEvent(new w.Event('input')); }
+    kn().click(); d.getElementById('actieOpslaan').click(); await slaap(1700);
+    controle('met een andere wijziging erbij: beide bewaard (naam en gedaan)', rec('is005').naam === 'Mailen en bellen' && !!rec('is005').klaar, JSON.stringify([rec('is005').naam, rec('is005').klaar]));
+    w.__doen.actieOpenen('is002'); await stil(60);
+    kn().click(); d.getElementById('actieOpslaan').click(); await slaap(1700);
+    controle('herhalende actie: schuift door naar de volgende week en blijft open (zoals het rondje in de lijst)', rec('is002').datum === w.__doen.verschuif(vandaag, 1, 'week') && w.__doen.acties.find((a) => a.id === 'is002').open, rec('is002').datum);
+    w.__doen.actieOpenen('is003'); await stil(60);
+    controle('notitie: ook een rondje', !!kn());
+    kn().click(); d.getElementById('actieOpslaan').click(); await slaap(1700);
+    controle('notitie afronden: gedaan', !!rec('is003').klaar);
+    w.eval("gedaanBewerken('is004', 'item')"); await stil(60);
+    const inGedaan = !d.querySelector('#keuze #actieAfronden') && !d.getElementById('actieAfronden');
+    w.eval('sluitKeuze()'); w.__doen.actieOpenen('is004'); await stil(60);
+    controle('een item dat al gedaan is: geen rondje, niet in het bewerkvenster van Gedaan en niet in het bewerkscherm', inGedaan && !kn());
+    w.close();
+  }
+
   /* 5zDQ. Rechtermuisknop op een filterknop (10 dec): een menu met de acties van vasthouden en dubbeltik (Instellingen ›
      Vegen › Filterknoppen), vasthouden eerst; alleen met een muis. */
   if (deel('5zDQ rechtermuisknop op een filter: menu met vasthouden en dubbeltik (10 dec)')) {

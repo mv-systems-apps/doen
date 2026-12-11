@@ -1575,7 +1575,7 @@ module.exports = async () => {
     const id = (n) => w.eval('[...centraalModel.items.values()].find((r) => r.naam === ' + JSON.stringify(n) + ').id');
     w.__doen.actieOpenen(id('Afas bijwerken')); await stil(40);
     const n1 = d.querySelectorAll('#actieScherm .wdkop .merkknop').length;
-    controle('herhalend en al eens afgevinkt: punaise, ! en ↓ in het bewerkscherm', n1 === 3, n1);
+    controle('herhalend en al eens afgevinkt: het rondje (11 dec), punaise, ! en ↓ in het bewerkscherm', n1 === 4, n1);
     d.getElementById('actieDicht').click(); await stil(30);
     w.__doen.actieOpenen(id('Brood')); await stil(40);
     controle('gedaan (niet herhalend): geen punaise, ! en ↓', d.querySelectorAll('#actieScherm .wdkop .merkknop').length === 0);
