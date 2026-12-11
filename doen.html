@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Y+rXqtFGdobVm1lLniaCm9AKdeuOXIHRYZnzWF2ri4A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-0Bl0yBPJD1tT1wruw/hEdDrkWWH53LJvbRV29Mup3Ts='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -921,7 +921,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-183</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-184</div>
   </section>
 </main>
 
@@ -10148,15 +10148,19 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) kladB
 window.addEventListener('pagehide', () => { kladBewaren(); });
 $('actieOpslaan').addEventListener('click', actieOpslaan);
 $('actieWeg').addEventListener('click', actieVerwijderen);
-/* De inbox-knop in het bewerkscherm (11 dec): één tik slaat op wat je wijzigde (zonder vraag), zet het item in de
-   inbox of haalt het eruit, sluit het scherm en springt naar het item. Het item zelf blijft zoals het is. */
+/* De inbox-knop in het bewerkscherm (11 dec): één tik zet het item in de inbox of haalt het eruit, sluit het scherm en
+   springt naar het item; het item zelf blijft zoals het is. Is er iets gewijzigd, dan eerst de vraag Wijzigingen
+   opslaan? (Opslaan of Weggooien; daarna gaat het door). */
 $('actieNieuw').addEventListener('click', () => {
   const o = bewerkStand.oud, r0 = o ? itemVan(o) : null;
   if (!r0 || r0.klaar) return;
-  bewerkStand.inboxWil = !r0.nieuw;
+  const wil = !r0.nieuw;
   /* Een fout in het scherm (naam, link): niets gedaan, het scherm blijft open en de wens vervalt. */
-  actieOpslaan();
-  bewerkStand.inboxWil = null;
+  const opslaan = () => { bewerkStand.inboxWil = wil; actieOpslaan(); bewerkStand.inboxWil = null; };
+  if (!bewerkGewijzigd()) { opslaan(); return; }
+  /* Weggooien: alleen de inbox omzetten. Na Opslaan staat hij al goed (ook na verplaatsen): dan doet dit niets meer. */
+  const zonder = () => { const r = itemVan(o); if (!r || r.klaar || !!r.nieuw === wil) return; actieMerk(o.id, 'nieuw', '1', o.b); naarNieuw(o.b || '', o.id); };
+  wijzigingenVraag(() => actieDicht(), opslaan, () => !!bewerkStand.id, zonder);
 });
 $('actieWeg').innerHTML = PRULLENBAK;
 
