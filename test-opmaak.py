@@ -326,6 +326,16 @@ async def main():
           const res = [kn.contains(boven), inp && inp.id, Math.round(v.height) === Math.round(l.height), Math.round(v.width) === Math.round(l.width), Math.round(a.width), getComputedStyle(vak).borderTopWidth === getComputedStyle(link).borderTopWidth];
           window.__doen.actieDicht(); return res.join(); }''')
         check('wacht: de regel als het linkveld (hoogte, breedte, rand); de zandloper (44 px) ligt boven het datumvak, rechts ervan het datumvak', r == 'true,wachtDatum,true,true,44,true', r)
+        # De wisselknop links (actie of notitie) is even groot als het rondje Afronden rechts (11 dec: hij leek te klein).
+        r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
+          document.getElementById('actieAfronden').click(); await new Promise((x) => setTimeout(x, 30));
+          const b = (sel) => document.querySelector(sel).getBoundingClientRect();
+          const om = b('#actieOmzetten svg circle').width, af = b('#actieAfronden svg circle').width;
+          document.getElementById('actieOmzetten').click(); await new Promise((x) => setTimeout(x, 30));
+          const bl = b('#actieOmzetten svg path').height + 1.8;
+          window.__doen.actieDicht(); const k = document.querySelector('#keuze .knop'); if (k) [...document.querySelectorAll('#keuze .knop')].pop().click();
+          return [Math.abs(om - af) < 0.4, Math.abs(bl - af) < 0.6, Math.round(om * 10) / 10, Math.round(af * 10) / 10, Math.round(bl * 10) / 10].join(); }''')
+        check('kop bewerkscherm: de wisselknop links (rondje, en als notitie het blaadje) even groot als het rondje Afronden (ongeveer 23 px)', r.startswith('true,true,'), r)
         # Kop van het bewerkscherm (1 dec; 2 dec): wisselknop en drie notitieknoppen links, lezen en kruisje rechts; alle
         # zeven op één regel, 44 x 44 zoals het kruisje, binnen de breedte van de telefoon (360 px). De datum als invoerveld.
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));

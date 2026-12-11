@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-vCluXaTQ2JFV1fcWjpmCUbdQd5Napev9Kmw1zR6Vusc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-+sUxVp++cg+ELbsD1aZyHyWpjxFSrk6hzSgknPe8GMM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -867,6 +867,8 @@
       <div class="kopbalk"><h2>Lijsten</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
+        <div class="veld"><span class="label2">Weergave</span><div class="dagen" id="platStandaard" role="radiogroup" aria-label="Weergave"></div></div>
+        <div class="veld"><span class="label2">Sorteren</span><div class="dagen" id="sorteerStandaard" role="radiogroup" aria-label="Sorteren"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="nieuwItemLabel">Nieuw item</span><button class="mveld" id="nieuwItem" type="button" aria-labelledby="nieuwItemLabel nieuwItem" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="lijstMerkLabel">Ster en ↓ achter de lijstnaam</span><button class="schakel" id="swLijstMerk" type="button" role="switch" aria-labelledby="lijstMerkLabel"></button></div>
@@ -930,7 +932,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-189</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-190</div>
   </section>
 </main>
 
@@ -1050,8 +1052,9 @@ const ICOON = {
   REGEL_DATUM: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4M9 15.5h6"></path></svg>' },
   POTLOOD: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>' },
   GREEP: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="¤" aria-hidden="true"><circle cx="9" cy="6" r="1.9"></circle><circle cx="15" cy="6" r="1.9"></circle><circle cx="9" cy="12" r="1.9"></circle><circle cx="15" cy="12" r="1.9"></circle><circle cx="9" cy="18" r="1.9"></circle><circle cx="15" cy="18" r="1.9"></circle></svg>' },
-  ACTIE_VOL: { m: 28, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.9" fill="¤"></circle><path d="M7.6 12.4l3.2 3.2 5.6-6.4" fill="none" stroke="{wit}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg>' },
-  BLAADJE_VOL: { m: 28, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h11l5 5v15H4z" fill="¤" stroke="¤" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8 10.5h8M8 14.5h8M8 18.5h5" stroke="{wit}" stroke-width="1.9" stroke-linecap="square"></path></svg>' },
+  /* Even groot als het rondje Afronden ernaast in de kop van het bewerkscherm (11 dec; was r 10.9, en het blaadje 20 hoog). */
+  ACTIE_VOL: { m: 28, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.55" fill="¤"></circle><path d="M7.6 12.4l3.2 3.2 5.6-6.4" fill="none" stroke="{wit}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg>' },
+  BLAADJE_VOL: { m: 28, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 1.4h11.4l5.4 5.4v15.8H3.6z" fill="¤" stroke="¤" stroke-width="1.8" stroke-linejoin="round"></path><path d="M7.8 10.6h8.4M7.8 14.8h8.4M7.8 19h5.2" stroke="{wit}" stroke-width="1.9" stroke-linecap="square"></path></svg>' },
   OOG_VOL: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12s3.8-7.5 10.5-7.5S22.5 12 22.5 12s-3.8 7.5-10.5 7.5S1.5 12 1.5 12z" fill="¤"></path><circle cx="12" cy="12" r="3.4" fill="{wit}"></circle></svg>' },
   GEDAAN_VOL: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2.5" width="20" height="6" rx="1.3" fill="¤"></rect><path d="M4 10h16v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" fill="¤"></path><path d="M9.5 13.8h5" stroke="{wit}" stroke-width="2" stroke-linecap="round"></path></svg>' },
   GEDAAN_IC: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>' },
@@ -3481,8 +3484,10 @@ const KEUZES = {
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Sorteermenu (per apparaat): op datum of A–Z, Per lijst of Eén lijst, Acties en Notities tonen. */
-  sorteerDatum: { lees: (v) => { sorteerDatum = v === '1'; }, waarde: () => (sorteerDatum ? '1' : ''), leeg: () => { sorteerDatum = false; } },
-  platLijst: { lees: (v) => { platLijst = v === '1'; }, waarde: () => (platLijst ? '1' : ''), leeg: () => { platLijst = false; } },
+  /* Bewaard wordt de standaard uit Instellingen (11 dec): daarmee opent de app. Wisselen in het menu geldt tot je
+     de app opnieuw opent (zoals het filter en Standaard tonen). */
+  sorteerDatum: { lees: (v) => { sorteerStandaard = sorteerDatum = v === '1'; }, waarde: () => (sorteerStandaard ? '1' : ''), leeg: () => { sorteerStandaard = sorteerDatum = false; } },
+  platLijst: { lees: (v) => { platStandaard = platLijst = v === '1'; }, waarde: () => (platStandaard ? '1' : ''), leeg: () => { platStandaard = platLijst = false; } },
   toonActies: { lees: (v) => { toonActies = v !== '0'; }, waarde: () => (toonActies ? '' : '0'), leeg: () => { toonActies = true; } },
   toonNotities: { lees: (v) => { toonNotities = v !== '0'; }, waarde: () => (toonNotities ? '' : '0'), leeg: () => { toonNotities = true; } },
   /* Weergave (per apparaat): tabbalk standaard aan, de rest standaard uit. */
@@ -3870,6 +3875,7 @@ let lijstMerk = true;         // Lijsten (per apparaat): ster of ↓ achter de n
 let compact = false;         // compacte modus (per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (per apparaat): op datum in plaats van A–Z
 let platLijst = false;       // Lijsten (per apparaat, alle mappen): één lijst zonder lijstkoppen
+let sorteerStandaard = false, platStandaard = false; // waarmee de app opent (Instellingen, 11 dec); de twee hierboven zijn de stand van nu
 let toonActies = true, toonNotities = true; // Lijsten (per apparaat): nooit allebei uit
 /* Het filter uit de tekens vooraan in een zoekvak (zoekTekens, 7 dec): ! of - (prio) en ^ (vast). Geen gedeelde
    toestand (review 7 dec, punt 1): elk scherm leest zijn eigen vak en geeft het filter door. */
@@ -8509,9 +8515,10 @@ function sorteerKiezen(wat) {
   /* Acties / Notities tonen: aan/uit; de laatste uit zet de andere aan, zodat er altijd iets te zien is. */
   if (wat === 'acties' || wat === 'notities') toonWissel(wat);
   else if (wat === 'lijst' || wat === 'plat') {
-    platLijst = wat === 'plat'; keuzeBewaren('platLijst');
+    /* Tot je de app opnieuw opent; de standaard staat in Instellingen (11 dec). */
+    platLijst = wat === 'plat';
     if (platLijst) lijstKeusWeg(); // zonder lijstkoppen valt er niets te kiezen
-  } else { sorteerDatum = wat === 'datum'; keuzeBewaren('sorteerDatum'); }
+  } else { sorteerDatum = wat === 'datum'; }
   sorteerKnop(); tekenLijsten(); if (mapSchermStand.id) tekenMapScherm();
   if (metFocus) kopMenuTerug();
 }
@@ -10417,6 +10424,18 @@ function tekenInstellingen() {
     b.lastChild.textContent = FILTER_KORT[k];
     b.addEventListener('click', () => { lijstenStand.standaard = k; lijstenStand.filter = k; keuzeBewaren('doenStandaard'); tekenInstellingen(); });
     ds.appendChild(b);
+  }
+  /* Weergave en Sorteren (11 dec): de standaard waarmee de app opent; kiezen zet ook de stand van nu. */
+  for (const [id, keuzes, nu, zet] of [
+    ['platStandaard', [[false, 'Per lijst'], [true, 'Eén lijst']], platStandaard, (x) => { platStandaard = platLijst = x; keuzeBewaren('platLijst'); if (x) lijstKeusWeg(); }],
+    ['sorteerStandaard', [[true, 'Op datum'], [false, 'A–Z']], sorteerStandaard, (x) => { sorteerStandaard = sorteerDatum = x; keuzeBewaren('sorteerDatum'); }]]) {
+    const el = $(id); el.innerHTML = '';
+    for (const [waarde, naam] of keuzes) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(nu === waarde)); b.textContent = naam;
+      b.addEventListener('click', () => { zet(waarde); sorteerKnop(); tekenInstellingen(); });
+      el.appendChild(b);
+    }
   }
   tekenLogboekInstelling();
   tekenPerKeerInstelling();

@@ -842,6 +842,26 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zDZ. Weergave en Sorteren als standaard in Instellingen (11 dec), zoals Standaard tonen: daarmee opent de app; wisselen
+     in het menu van de titelbalk geldt tot je de app opnieuw opent. */
+  if (deel('5zDZ instellingen: Weergave en Sorteren als standaard; het menu wisselt tijdelijk (11 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('tab-instellingen').click(); await stil(80);
+    const groep = (id) => [...d.querySelectorAll('#' + id + ' [role="radio"]')].map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
+    const kies = async (id, naam) => { [...d.querySelectorAll('#' + id + ' [role="radio"]')].find((b) => b.textContent === naam).click(); await stil(60); };
+    controle('Instellingen, Lijsten: Weergave (Per lijst, Eén lijst) en Sorteren (Op datum, A–Z), onder Standaard tonen; Per lijst en A–Z gekozen', groep('platStandaard') === 'Per lijst*,Eén lijst' && groep('sorteerStandaard') === 'Op datum,A–Z*' && d.getElementById('doenStandaard').closest('.veld').nextElementSibling.contains(d.getElementById('platStandaard')), groep('platStandaard') + ' | ' + groep('sorteerStandaard'));
+    await kies('platStandaard', 'Eén lijst'); await kies('sorteerStandaard', 'Op datum');
+    controle('kiezen: gekozen, meteen de stand van nu, en bewaard', groep('platStandaard') === 'Per lijst,Eén lijst*' && groep('sorteerStandaard') === 'Op datum*,A–Z' && w.eval('platLijst') === true && w.eval('sorteerDatum') === true && (await w.__doen.kvGet('platLijst')) === '1' && (await w.__doen.kvGet('sorteerDatum')) === '1');
+    w.eval("sorteerKiezen('lijst'); sorteerKiezen('az')"); await stil(60);
+    controle('wisselen in het menu: de stand van nu wisselt, de standaard niet (niet bewaard, Instellingen toont nog de standaard)', w.eval('platLijst') === false && w.eval('sorteerDatum') === false && (await w.__doen.kvGet('platLijst')) === '1' && (await w.__doen.kvGet('sorteerDatum')) === '1' && w.eval('platStandaard') === true && w.eval('sorteerStandaard') === true);
+    w.eval("KEUZES.platLijst.lees('1'); KEUZES.sorteerDatum.lees('1')");
+    controle('de app opnieuw openen (de bewaarde keuze lezen): weer de standaard', w.eval('platLijst') === true && w.eval('sorteerDatum') === true);
+    await kies('platStandaard', 'Per lijst'); await kies('sorteerStandaard', 'A–Z');
+    controle('terug naar Per lijst en A–Z: bewaard als leeg', w.eval('platLijst') === false && w.eval('sorteerDatum') === false && !(await w.__doen.kvGet('platLijst')) && !(await w.__doen.kvGet('sorteerDatum')));
+    w.close();
+  }
+
   /* 5zDQ. Rechtermuisknop op een filterknop (10 dec): een menu met de acties van vasthouden en dubbeltik (Instellingen ›
      Vegen › Filterknoppen), vasthouden eerst; alleen met een muis. */
   if (deel('5zDQ rechtermuisknop op een filter: menu met vasthouden en dubbeltik (10 dec)')) {

@@ -468,7 +468,7 @@ module.exports = async () => {
     const ICL = w.eval("icoon('LIJST_IC', { kleur: KLEUR.wit })"), ICP = w.eval("icoon('PLAT_IC', { kleur: KLEUR.wit })");
     controle('Lijsten: de knop staat links van de sorteerknop (7 dec) en toont Per lijst (het icoon van Per lijst uit het sorteermenu)', k.innerHTML === ICL && zien() && k.nextElementSibling === d.getElementById('sorteren') && k.getAttribute('aria-pressed') === 'false' && !w.__doen.platLijst);
     k.click(); await stil(30);
-    controle('een tik: Eén lijst, het icoon toont dat', k.innerHTML === ICP && w.__doen.platLijst && k.getAttribute('aria-pressed') === 'true' && ic() !== perLijst && (await w.__doen.kvGet('platLijst')) === '1');
+    controle('een tik: Eén lijst, het icoon toont dat; niet bewaard (11 dec: de standaard staat in Instellingen)', k.innerHTML === ICP && w.__doen.platLijst && k.getAttribute('aria-pressed') === 'true' && ic() !== perLijst && (await w.__doen.kvGet('platLijst')) !== '1');
     k.click(); await stil(30);
     controle('nog een tik: weer Per lijst', !w.__doen.platLijst && k.getAttribute('aria-pressed') === 'false' && ic() === perLijst);
     d.getElementById('tab-gedaan').click(); await stil(30);
