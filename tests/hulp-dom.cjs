@@ -271,7 +271,7 @@ const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('../test-hulp.
 
 /* Archief klapt bij openen alles behalve vandaag in (4 dec); tests die regels tellen klappen eerst alle dagen open. */
 async function archiefOpen(doc) {
-  for (let i = 0; i < 60; i++) { const k = doc.querySelector('#gedaanScherm .loggroep .kopbalk[aria-expanded="false"]'); if (!k) return; k.click(); await slaap(5); }
+  for (let i = 0; i < 60; i++) { const k = doc.querySelector('#gedaanScherm .loggroep .kopbalk[aria-expanded="false"], #gedaanScherm .loggroep .kopbalk [aria-expanded="false"]'); if (!k) return; k.click(); await slaap(5); } // de bovenste kop heeft sinds 11 dec de knop alles klappen: daar zit aria-expanded op de klapknop erin
 }
 /* Archiveren zoals de app het na de bewaartijd doet (7 dec: geen archiefknop meer): de gedane items die expr geeft
    (een uitdrukking in de app, bv. "acties.filter((a) => !a.open)") naar het archief, het item weg. */

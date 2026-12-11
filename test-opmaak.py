@@ -326,6 +326,35 @@ async def main():
           const res = [kn.contains(boven), inp && inp.id, Math.round(v.height) === Math.round(l.height), Math.round(v.width) === Math.round(l.width), Math.round(a.width), getComputedStyle(vak).borderTopWidth === getComputedStyle(link).borderTopWidth];
           window.__doen.actieDicht(); return res.join(); }''')
         check('wacht: de regel als het linkveld (hoogte, breedte, rand); de zandloper (44 px) ligt boven het datumvak, rechts ervan het datumvak', r == 'true,wachtDatum,true,true,44,true', r)
+        # Gedaan, de knop Volgen (11 dec): het aantal vóór de vlag, zo groot als het aantal bij het doosje; de knop staat links
+        # van de tijdfilters, zodat een langer getal de filters niet verschuift.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.toonScherm('doen'); window.__doen.logOpenen(); await w();
+          const vb = document.querySelector('#gedaanScherm .logvolg'), n = vb.querySelector('.n'), alles = document.querySelector('#gedaanScherm .logtijd .logfilter');
+          const voor = alles.getBoundingClientRect().left; n.textContent = '1234'; const na = alles.getBoundingClientRect().left;
+          const uit = [vb.firstElementChild === n, getComputedStyle(n).fontSize === getComputedStyle(document.querySelector('#gedaanScherm .logtal')).fontSize, vb.getBoundingClientRect().right <= alles.getBoundingClientRect().left, Math.round(voor) === Math.round(na)];
+          window.__doen.logSluiten(); return uit.join(); }''')
+        check('Gedaan: het aantal vóór de vlag, zo groot als het aantal bij het doosje; Volgen links van de filters; een langer getal verschuift de filters niet', r == 'true,true,true,true', r)
+        # Datum bovenaan in een lange notitie (11 dec, schermafdruk van Mark): de nieuwe eerste regel staat onder de vaste kop
+        # van het bewerkscherm, niet erachter.
+        r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 80)); window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await w();
+          const vak = document.getElementById('actieNotitie'); vak.value = Array.from({ length: 60 }, (_, i) => 'regel ' + i).join('\\n'); vak.dispatchEvent(new Event('input', { bubbles: true })); vak.focus(); await w();
+          const s = scrollOuder(vak); s.scrollTop = s.scrollHeight; await w();
+          const kn = [...document.querySelectorAll('#actieScherm .wdkop .notknop')].find((b) => b.getAttribute('aria-label') === 'Datum bovenaan'); kn.click(); await w(200);
+          const kop = document.querySelector('#actieScherm .wdkop').getBoundingClientRect(), v = vak.getBoundingClientRect(), regel = parseFloat(getComputedStyle(vak).lineHeight);
+          const pt = parseFloat(getComputedStyle(vak).paddingTop) + parseFloat(getComputedStyle(vak).borderTopWidth); const uit = [Math.round(v.top + pt) >= Math.round(kop.bottom), v.top < kop.bottom + 2 * regel, s.scrollHeight > s.clientHeight + 200, Math.round(v.top + pt - kop.bottom)];
+          vak.value = ''; vak.dispatchEvent(new Event('input', { bubbles: true })); window.__doen.actieDicht(); const k = [...document.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Weggooien'); if (k) k.click(); await w();
+          return uit.join(); }''')
+        check('Datum bovenaan in een lange notitie: de eerste regel staat onder de vaste kop (niet erachter) en dicht eronder', r.startswith('true,true,true,'), r)
+        # Het teken Uitgesteld achter de naam (11 dec: leek kleiner dan het inbox-teken en stond lager): ongeveer even groot
+        # en op dezelfde hoogte als het inbox-teken ernaast.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.toonScherm('doen');
+          const v = window.__doen.datumTekst(new Date());
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ut901', velden: { naam: 'Uitsteltekenproef', wacht: v, nieuw: '1' } }], gekozen)); afgeleid();
+          const z = document.getElementById('doenTekst'); z.value = 'Uitsteltekenproef'; z.dispatchEvent(new Event('input')); await w();
+          const rij = document.querySelector('.actierij[data-id="ut901"]'), a = rij.querySelector('.innieuw svg').getBoundingClientRect(), b = rij.querySelector('.wachtteken svg').getBoundingClientRect();
+          const uit = [Math.round(b.height), Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) <= 1, Math.abs(b.width - a.width) <= 2];
+          z.value = ''; z.dispatchEvent(new Event('input')); handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'ut901' }], gekozen)); afgeleid(); await w(); return uit.join(); }''')
+        check('teken Uitgesteld in een regel: 20 px, op dezelfde hoogte en ongeveer zo breed als het inbox-teken', r == '20,true,true', r)
         # De wisselknop links (actie of notitie) is even groot als het rondje Afronden rechts (11 dec: hij leek te klein).
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
           document.getElementById('actieAfronden').click(); await new Promise((x) => setTimeout(x, 30));
@@ -844,7 +873,7 @@ async def main():
         r = await pg.evaluate("""async () => { window.__doen.toonScherm('doen'); window.__doen.logOpenen(); await new Promise((x) => setTimeout(x, 50));
           const b = [...document.querySelectorAll('#gedaanScherm .wdkop .logfilter')].map((x) => x.getBoundingClientRect()); window.__doen.logSluiten();
           return b.slice(1).map((x, i) => Math.round(x.left - b[i].left)).join(); }""")
-        check('Archief: vier tijdfilters, Herhaal en (11 dec) Volgen op gelijke afstand, 4 px tussen de knoppen (34 breed)', r == '38,38,38,38,38', r)
+        check('Archief: Volgen links (zo breed als zijn getal), dan vier tijdfilters en Herhaal op gelijke afstand, 4 px tussen de knoppen (34 breed)', r.split(',')[1:] == ['38', '38', '38', '38'] and int(r.split(',')[0]) >= 38, r)
         # Typen in een lange notitie (2 dec): het vak groeit mee en de regel waar je typt blijft boven het toetsenbord
         # (lage viewport = toetsenbord open), ook onderaan gescrold en midden in de tekst. Een notitie: weinig onder het vak.
         await pg.set_viewport_size({'width': 360, 'height': 420}); await pg.wait_for_timeout(300)

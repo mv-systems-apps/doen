@@ -660,6 +660,18 @@ module.exports = async () => {
     zoek.value = ''; zoek.dispatchEvent(new w.Event('input')); await stil(40);
     w.__doen.actieOpenen('iw007'); await stil(60);
     controle('een item dat gedaan is: geen regel Wacht', !d.getElementById('wachtVeld'));
+    w.__doen.actieDicht(); await stil(40);
+    /* Uitgesteld staat altijd dicht (11 dec): open alleen zolang je op Lijsten in hetzelfde filter blijft. */
+    w.eval("blokZet('wacht', false); tekenLijsten()"); await stil(30);
+    const isOpen = () => !!wachtBlok() && !!wachtBlok().querySelector('.actierij');
+    const open1 = isOpen();
+    await filter('later'); const inLater = isOpen(); await filter('alles');
+    controle('open gezet: open; in een ander filter (Later) staat hij dicht', open1 && !inLater && !!wachtBlok(), open1 + ' ' + inLater);
+    w.eval("blokZet('wacht', false); tekenLijsten()"); await stil(30);
+    d.getElementById('tab-mappen').click(); await stil(60); d.getElementById('tab-doen').click(); await stil(80);
+    controle('na een ander tabblad en terug: weer dicht', !!wachtBlok() && !isOpen());
+    { const ak = d.getElementById('allesKlappen'); if (ak) { if (ak.getAttribute('aria-label') === 'Alles dichtklappen') { ak.click(); await stil(60); } d.getElementById('allesKlappen').click(); await stil(60); }
+      controle('alles openklappen slaat Uitgesteld over: hij blijft dicht en heeft zelf geen knop alles klappen', !!ak && !!wachtBlok() && !isOpen() && !wachtBlok().querySelector('.alleskl') && !!d.querySelector('#doenLijst [data-blok="lijst:lw001"] .actierij')); }
     w.close();
   }
 
@@ -861,6 +873,32 @@ module.exports = async () => {
     controle('de app opnieuw openen (de bewaarde keuze lezen): weer de standaard', w.eval('platLijst') === true && w.eval('sorteerDatum') === true);
     await kies('platStandaard', 'Per lijst'); await kies('sorteerStandaard', 'A–Z');
     controle('terug naar Per lijst en A–Z: bewaard als leeg', w.eval('platLijst') === false && w.eval('sorteerDatum') === false && !(await w.__doen.kvGet('platLijst')) && !(await w.__doen.kvGet('sorteerDatum')));
+    w.close();
+  }
+
+  /* 5zE0. Gedaan (11 dec): de knop "alles in- of uitklappen" op de bovenste dagkop, zoals in Lijsten; niet tijdens zoeken.
+     En de knop Volgen staat links van de tijdfilters, met het aantal vóór de vlag. */
+  if (deel('5zE0 Gedaan: alles in- of uitklappen op de bovenste kop; Volgen links van de filters (11 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ie001', velden: { naam: 'Vandaag af', klaar: dagTerug(0) } }, { actie: 'nieuw', soort: 'item', id: 'ie002', velden: { naam: 'Gisteren af', klaar: dagTerug(1) } },
+      { actie: 'nieuw', soort: 'item', id: 'ie003', velden: { naam: 'Eerder af', klaar: dagTerug(3), volg: '1' } }], huis)); await stil(80);
+    d.getElementById('tab-gedaan').click(); await stil(120);
+    const groepen = () => [...d.querySelectorAll('#scherm-gedaan .loggroep')], open = () => groepen().map((g) => (g.querySelector('.lijst') ? '1' : '0')).join(''), ak = () => d.querySelectorAll('#scherm-gedaan .alleskl');
+    controle('drie dagen, alleen de meest recente open; één knop alles klappen, op de bovenste kop: Alles openklappen', open() === '100' && ak().length === 1 && groepen()[0].contains(ak()[0]) && ak()[0].getAttribute('aria-label') === 'Alles openklappen', open() + ' ' + ak().length);
+    ak()[0].click(); await stil(80);
+    controle('een tik: alle dagen open, de knop zegt nu Alles dichtklappen', open() === '111' && ak()[0].getAttribute('aria-label') === 'Alles dichtklappen', open());
+    ak()[0].click(); await stil(80);
+    controle('nog een tik: alles dicht (ook de meest recente dag); de dichte bovenste kop heeft zijn lijn', open() === '000' && ak()[0].getAttribute('aria-label') === 'Alles openklappen' && /solid/.test(groepen()[0].querySelector('.kopbalk').style.borderBottom), open());
+    groepen()[1].querySelector('.kopbalk').click(); await stil(80);
+    controle('één dag los open: de knop blijft Alles openklappen', open() === '010' && ak()[0].getAttribute('aria-label') === 'Alles openklappen', open());
+    const zoek = d.querySelector('#scherm-gedaan input[type="search"], #logZoek'); zoek.value = 'af'; zoek.dispatchEvent(new w.Event('input')); await stil(120);
+    controle('tijdens zoeken: alles open en geen knop', open() === '111' && ak().length === 0, open() + ' ' + ak().length);
+    zoek.value = ''; zoek.dispatchEvent(new w.Event('input')); await stil(120);
+    const fl = [...d.querySelectorAll('#scherm-gedaan .wdkop .logfilter')], vb = d.querySelector('#scherm-gedaan .logvolg');
+    controle('de knop Volgen: de eerste (links van de tijdfilters), het aantal vóór de vlag', fl[0] === vb && vb.firstElementChild.className === 'n' && vb.firstElementChild.textContent === '1' && !!vb.querySelector('.n + svg'), fl.map((b) => b.className).join('|'));
     w.close();
   }
 

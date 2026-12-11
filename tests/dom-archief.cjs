@@ -459,16 +459,16 @@ module.exports = async () => {
     w.eval('mapBewerken(' + JSON.stringify(huis) + ')'); await stil(60);
     const mt = d.getElementById('mapTags');
     controle('bewerkscherm van een map: een veld Tags (één regel), leeg', !!mt && mt.value === '' && mt.getAttribute('aria-label') === 'Tags' && mt.classList.contains('eenregel'));
-    mt.value = '#werk prive  #bellen #werk'; d.getElementById('mapOpslaan').click(); await stil(80);
-    controle('opslaan: alleen wat met # begint telt, elk één keer: "#werk #bellen"', w.eval('centraalModel.mappen.get(' + JSON.stringify(huis) + ').tags') === '#werk #bellen', JSON.stringify(w.eval('centraalModel.mappen.get(' + JSON.stringify(huis) + ').tags')));
+    mt.value = 'werk  bellen, #werk'; d.getElementById('mapOpslaan').click(); await stil(80);
+    controle('opslaan: zonder # ingevoerd (11 dec; spatie of komma ertussen, met # mag ook), elk één keer, bewaard als "#werk #bellen"', w.eval('centraalModel.mappen.get(' + JSON.stringify(huis) + ').tags') === '#werk #bellen', JSON.stringify(w.eval('centraalModel.mappen.get(' + JSON.stringify(huis) + ').tags')));
     w.eval('mapBewerken(' + JSON.stringify(huis) + ')'); await stil(60);
-    controle('opnieuw openen: het veld toont de bewaarde tags', d.getElementById('mapTags').value === '#werk #bellen'); w.eval('sluitKeuze()');
+    controle('opnieuw openen: het veld toont de bewaarde tags zonder #', d.getElementById('mapTags').value === 'werk bellen' && d.getElementById('mapTags').getAttribute('placeholder') === 'Tags'); w.eval('sluitKeuze()');
     /* het veld Tags van de lijst */
     w.eval('lijstBewerken("lt001", ' + JSON.stringify(huis) + ')'); await stil(60);
     const lt = d.getElementById('lijstTags');
     controle('bewerkscherm van een lijst: ook een veld Tags', !!lt && lt.value === '');
-    lt.value = '#tuin'; d.getElementById('lijstOpslaan').click(); await stil(80);
-    controle('lijst: de tags bewaard', w.eval('modelVan(' + JSON.stringify(huis) + ').lijsten.get("lt001").tags') === '#tuin');
+    lt.value = 'tuin'; d.getElementById('lijstOpslaan').click(); await stil(80);
+    controle('lijst: de tags bewaard (zonder # ingevoerd)', w.eval('modelVan(' + JSON.stringify(huis) + ').lijsten.get("lt001").tags') === '#tuin');
     /* het lijstje in het bewerkscherm */
     const lijstje = () => (d.getElementById('tagLijst').hidden ? '' : [...d.querySelectorAll('#tagLijst .tagoptie')].map((b) => b.querySelector('.nm').textContent + ':' + b.querySelector('.n').textContent).join(' '));
     const typ = async (vak, tekst) => { vak.focus(); vak.value = tekst; vak.setSelectionRange(tekst.length, tekst.length); vak.dispatchEvent(new w.Event('input')); await stil(60); };
