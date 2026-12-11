@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-bYm0YOOZ0cSDMN1FENxAxHVbqI9ygTD3mrWc+aCsrIA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-BUf/SxApc9iUGfMSEIKHYDqAdatUte5WMX5oWscZ/zs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -921,7 +921,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-185</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-186</div>
   </section>
 </main>
 
@@ -1217,6 +1217,8 @@ const SCHEMA = {
      Gedaan, of na de bewaartijd), met zijn datum, herhaling (van de herhalende), notitie en lijst (een oudere regel heeft
      die gegevens niet en telt alleen bij Alles). Het oude kenmerk volledig vervalt bij het lezen (VELDEN_WEG, 6 dec). */
   archief: { tijd: { type: 'tijdstip' }, gewijzigd: { type: 'tekst', geldig: ALS_TIJD },
+    /* ontv (11 dec): wanneer de regel door verplaatsen in dit archief kwam, zoals bij een item. */
+    ontv: { type: 'tekst', streng: true, geldig: ALS_TIJD },
     datum: { type: 'tekst', geldig: OOK_LEEG((v) => !!periodeSoort(v)) },
     herhaal: { type: 'tekst', geldig: OOK_LEEG((v) => HERHAAL_BIJ.dag.indexOf(v) !== -1) },
     notitie: { type: 'tekst' },
@@ -1639,8 +1641,9 @@ const HANDELINGEN = {
   logZet: { soort: null, bestaand: true, doe: handelLogZet, ids: ['id'] },
   /* Verplaatsen naar een ander bestand: een paar met hetzelfde kenmerk (paar). ontvang zet het hele
      item in het doel; vertrek haalt het pas weg als ontvang geschreven is (de ronde houdt vertrek tot dan vast). */
-  ontvang: { soort: 'item', bestaand: false, doe: handelOntvang, ids: ['id'] },
-  vertrek: { soort: 'item', bestaand: false, doe: handelVertrek, ids: ['id'] },
+  /* Ook voor een regel in Archief (soort archief; 11 dec): naar het archief van een andere map. */
+  ontvang: { soort: null, bestaand: false, doe: handelOntvang, ids: ['id'] },
+  vertrek: { soort: null, bestaand: false, doe: handelVertrek, ids: ['id'] },
   /* Een map verwijderen: het mapbestand gaat naar de prullenbak van OneDrive. Doet niets in een
      model; de ronde haalt het bestand weg zodra de items (ontvang, zelfde paar) in doen.json staan. */
   bestandWeg: { soort: 'bestand', bestaand: false, doe: () => ({ status: 'ok' }), ids: [] },
@@ -1715,19 +1718,19 @@ function vrijNummer(verz, naam) {
 /* Ontvangen: het item met dezelfde id. Staat hij er al (een eerdere poging), dan niets. Een open item met dezelfde
    naam: vervalt (dan blijft hij in de bron; de ronde schrapt het vertrek). Een lijst die hier niet bestaat: geen lijst. */
 function handelOntvang(model, h, verz) {
-  if (!verz || !h.record || typeof h.record !== 'object' || Array.isArray(h.record)) return { status: 'vervallen', reden: 'onbekend' };
+  if ((h.soort !== 'item' && h.soort !== 'archief') || !verz || !h.record || typeof h.record !== 'object' || Array.isArray(h.record)) return { status: 'vervallen', reden: 'onbekend' };
   if (verz.has(h.id)) return { status: 'al' };
   const rec = Object.assign({}, h.record);
-  if (!isGedaan(rec) && zoekOpNaam(verz, rec.naam)) return { status: 'vervallen', reden: 'naam-bezet' };
+  if (h.soort === 'item' && !isGedaan(rec) && zoekOpNaam(verz, rec.naam)) return { status: 'vervallen', reden: 'naam-bezet' };
   if (rec.lijst && !model.lijsten.has(rec.lijst)) delete rec.lijst;
   const t = handelingTijd(h);
   if (t) rec.ontv = t; else delete rec.ontv;
-  try { verz.set(h.id, recordUitJson('item', h.id, rec)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
+  try { verz.set(h.id, recordUitJson(h.soort, h.id, rec)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
   return { status: 'ok' };
 }
 /* Vertrekken: weg, tenzij hij hier intussen later opnieuw is ontvangen (een ander apparaat zette hem terug). */
 function handelVertrek(model, h, verz) {
-  if (!verz) return { status: 'vervallen', reden: 'onbekend' };
+  if ((h.soort !== 'item' && h.soort !== 'archief') || !verz) return { status: 'vervallen', reden: 'onbekend' };
   const r = verz.get(h.id);
   if (!r) return { status: 'al' };
   const t = handelingTijd(h);
@@ -1735,7 +1738,7 @@ function handelVertrek(model, h, verz) {
   /* Intussen elders gewijzigd: wat anders is dan de stand waarmee dit apparaat verplaatste, gaat als
      zet mee naar het doel (oud = die stand), zodat het daar gewoon wordt doorgevoerd, of als botsing gemeld. */
   const na = [];
-  if (h.basis && typeof h.basis === 'object' && typeof h.naar === 'string') {
+  if (h.soort === 'item' && h.basis && typeof h.basis === 'object' && typeof h.naar === 'string') {
     const nu = recordNaarJson('item', r);
     for (const veld of VELDEN.item) {
       if (veld === 'ontv' || veld === 'op' || veld === 'opu' || veld === 'lijst') continue;
@@ -1853,13 +1856,15 @@ function handelLogZet(model, h, verz, r) {
   if (t && r.gewijzigd && t < r.gewijzigd) return { status: 'vervallen', reden: 'later-gewijzigd' };
   const o = recordNaarJson(h.soort, r);
   let anders = false;
-  /* Naam, tijd en (7 dec) de notitie; een lege notitie haalt hem weg, een lege naam of tijd mag niet. */
-  for (const k of ['naam', 'tijd', 'notitie']) {
+  /* Naam, tijd, (7 dec) de notitie en (11 dec) de lijst; een lege notitie of lijst haalt hem weg, een lege naam of
+     tijd mag niet. */
+  for (const k of ['naam', 'tijd', 'notitie', 'lijst']) {
     if (h[k] === undefined) continue;
     if (!isTekst(h[k])) return { status: 'vervallen', reden: 'ongeldig' };
     if (k === 'tijd' && !TIJDSTIP.test(h[k])) return { status: 'vervallen', reden: 'ongeldig' };
+    if (k === 'lijst' && !ALS_ID(h[k])) return { status: 'vervallen', reden: 'ongeldig' };
     const v = k === 'naam' ? schoonTekst(h[k]) : k === 'notitie' ? schoonNotitie(h[k]) : h[k];
-    if (v === '' && k !== 'notitie') return { status: 'vervallen', reden: 'ongeldig' };
+    if (v === '' && k !== 'notitie' && k !== 'lijst') return { status: 'vervallen', reden: 'ongeldig' };
     if ((o[k] || '') === v) continue;
     anders = true;
     if (v === '') delete o[k]; else o[k] = v;
@@ -6145,6 +6150,9 @@ function gedaanBewerken(id, bron, verder) {
   if (!x) return;
   /* verder: de stand van dit venster, na een keuze in Welke lijst? of Welke map? (die vensters komen ervoor in de plaats). */
   const st = verder || { naam: x.naam, notitie: x.notitie || '', datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), lijst: x.lijst || '', map: bron ? x.a.b || '' : gekozen, nieuweLijst: null };
+  /* Lijst en Map te kiezen: bij een gedaan item, en (11 dec) bij een gearchiveerde regel waarvan het item niet meer in
+     Gedaan staat (anders verplaats je het item; zijn regel gaat mee). thuis: de map waar het nu staat. */
+  const metPlek = !!bron || !regelMetItem(id), thuis = bron ? x.a.b || '' : gekozen;
   const k = keuzePaneel('Gedaan');
   /* Titel: het doosje, "Gedaan" voor de schermlezer. */
   k.querySelector('.kop h3').innerHTML = '<span class="paneelic" aria-hidden="true">' + GEDAAN_VOL + '</span><span class="vh">Gedaan</span>';
@@ -6163,9 +6171,9 @@ function gedaanBewerken(id, bron, verder) {
   /* Wat er bewaard is: notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
   { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: '', link: veiligeLink(x.link) || '' }); // de notitie staat in zijn eigen veld
     /* Een gedaan item (8 dec): lijst en map te kiezen, hieronder; een gearchiveerde regel: alleen lezen. */
-    if (!bron) { const tmp = document.createElement('div'); if (gedaanPlek(tmp, x)) vol.insertBefore(tmp.firstChild, vol.querySelector('.nregel.grijs')); }
+    if (!metPlek) { const tmp = document.createElement('div'); if (gedaanPlek(tmp, x)) vol.insertBefore(tmp.firstChild, vol.querySelector('.nregel.grijs')); }
     vol.classList.add('archiefinfo'); notEl.closest('.veld').after(vol); }
-  if (bron) {
+  if (metPlek) {
     const v = k.querySelector('.logvelden');
     v.insertAdjacentHTML('beforeend', '<div class="veld" id="lzLijstVeld"><span class="vh" id="lzLijstLabel">Lijst</span><button class="kiesveld" id="lzLijst" type="button" aria-labelledby="lzLijstLabel lzLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
       '<div class="veld"><span class="vh" id="lzMapLabel">Map</span><button class="kiesveld" id="lzMap" type="button" aria-labelledby="lzMapLabel lzMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>');
@@ -6194,7 +6202,7 @@ function gedaanBewerken(id, bron, verder) {
         if (!ok) { sluitMelding(M.map, [{ vet: mc.naam }, ' is nu niet beschikbaar.']); gedaanBewerken(id, bron, st); return; }
         meldingWeg(M.map);
       }
-      st.map = mid; st.nieuweLijst = null; st.lijst = mid === (x.a.b || '') ? x.lijst || '' : '';
+      st.map = mid; st.nieuweLijst = null; st.lijst = mid === thuis ? x.lijst || '' : '';
       if (gehaald) gedaanBewerken(id, bron, st);
     } })));
   }
@@ -6255,13 +6263,54 @@ function logOpslaan(id, st, bron) {
     if (hs.length || voor.length) handelen(metDoel(voor.concat(hs), x.a.b));
     return true;
   }
-  const h = { actie: 'logZet', soort: 'archief', id };
+  const h = { actie: 'logZet', soort: 'archief', id }, voor = [];
   if (naam !== x.naam) h.naam = naam;
   if (notitie !== (x.notitie || '')) h.notitie = notitie;
   if (tijd !== x.tijd) h.tijd = tijd;
+  /* Lijst en map van een gearchiveerde regel (11 dec): een andere map = de regel naar het archief van die map. */
+  if (!regelMetItem(id)) {
+    const doel = st.map === undefined ? gekozen : st.map, dm = modelVan(doel);
+    let lijst = st.lijst === undefined ? x.lijst || '' : st.lijst;
+    const nl = st.nieuweLijst;
+    if (nl && nl.id === lijst && dm && !dm.lijsten.has(lijst)) {
+      const al = Array.from(dm.lijsten.values()).find((y) => normNaam(y.naam) === normNaam(nl.naam));
+      if (al) lijst = al.id; else voor.push({ actie: 'nieuw', soort: 'lijst', id: nl.id, velden: { naam: nl.naam } });
+    }
+    if (doel !== gekozen) return regelVerplaatsen(id, gekozen, doel, { naam, notitie, tijd, lijst }, voor);
+    if (lijst !== (x.lijst || '')) h.lijst = lijst;
+  }
   if (Object.keys(h).length === 3) return true;
-  handelen([h]);
+  handelen(voor.concat([h]));
   return true;
+}
+/* Hoort deze regel in Archief bij een item dat nog in Gedaan staat (in dezelfde map)? */
+function regelMetItem(id) {
+  const m = huidigModel();
+  if (m) for (const r of m.items.values()) if (r.archief === id && r.klaar) return true;
+  return false;
+}
+/* Een regel in Archief naar het archief van een andere map (11 dec): het paar ontvang/vertrek, zoals bij een item.
+   wijzig: wat in het venster veranderde. Het archief van het doel bewaart alleen de nieuwste regels: zou deze er meteen
+   buiten vallen, dan niet verplaatsen. Geeft false als het niet kan (het venster blijft open). */
+function regelVerplaatsen(id, van, doel, wijzig, voor) {
+  const bm = modelVan(van), dm = modelVan(doel), r = bm && bm.archief ? bm.archief.get(id) : null;
+  if (!r || !dm) { sluitMelding(M.fout, 'Deze map is nu niet beschikbaar.', 'fout'); return false; }
+  const oorspronkelijk = recordNaarJson('archief', r), record = Object.assign({}, oorspronkelijk, wijzig);
+  for (const k of ['notitie', 'lijst']) if (!record[k]) delete record[k];
+  delete record.ontv; delete oorspronkelijk.ontv;
+  const max = archiefBewaren(dm), c = doel ? centraalModel.mappen.get(doel) : null, mapNaam = c ? c.naam : 'Map?';
+  if (dm.archief.size >= max) { const oudste = opTijd(dm.archief)[max - 1]; if (oudste && record.tijd < oudste.tijd) { sluitMelding(M.fout, ['Het archief van ', { vet: mapNaam }, ' is vol; deze regel is ouder dan wat daar bewaard blijft.'], 'fout'); return false; } }
+  handelen(metDoel(voor, doel).concat(regelPaar(id, record, van, doel)));
+  ongedaanMelding([{ vet: record.naam }, ' staat nu in ', { vet: mapNaam }, '.'], () => {
+    const terug = Object.assign({}, oorspronkelijk), bron = modelVan(van);
+    if (terug.lijst && !(bron && bron.lijsten.has(terug.lijst))) delete terug.lijst;
+    handelen(regelPaar(id, terug, doel, van));
+  });
+  return true;
+}
+function regelPaar(id, record, van, naar) {
+  const paar = willekeurig(8);
+  return [{ actie: 'ontvang', soort: 'archief', b: naar, id, record, paar }, { actie: 'vertrek', soort: 'archief', b: van, id, paar, wat: record.naam }];
 }
 /* Waar het stond: lijst · map; zonder (bekende) lijst alleen het gestippelde lijsticoon, "Zonder lijst" voor de schermlezer (7 dec). */
 function gedaanPlek(doel, x) {
@@ -10074,7 +10123,11 @@ function verplaatsen(o, huidig, zets, voor, doel, naam) {
   delete record.ontv;
   const gewenst = record.naam, hernoemd = gewenst !== naam;
   record.naam = naam;
-  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel, oorspronkelijk)));
+  /* Een gedaan item neemt zijn regel in Archief mee (11 dec), met de lijst van het item in de nieuwe map. */
+  const bm = modelVan(o.b || ''), regel = huidig.archief && bm && bm.archief ? bm.archief.get(huidig.archief) : null;
+  const regelOud = regel ? recordNaarJson('archief', regel) : null, regelNieuw = regelOud ? Object.assign({}, regelOud) : null;
+  if (regelNieuw) { delete regelNieuw.ontv; delete regelOud.ontv; if (record.lijst) regelNieuw.lijst = record.lijst; else delete regelNieuw.lijst; }
+  handelen(metDoel(voor, doel).concat(verplaatsPaar(o.id, record, o.b || '', doel, oorspronkelijk), regelNieuw ? regelPaar(huidig.archief, regelNieuw, o.b || '', doel) : []));
   const c = doel ? centraalModel.mappen.get(doel) : null;
   ongedaanMelding(hernoemd ? [{ vet: gewenst }, ' staat nu in ', { vet: c ? c.naam : 'Map?' }, ' als ', { vet: naam }, '.']
     : [{ vet: naam }, ' staat nu in ', { vet: c ? c.naam : 'Map?' }, '.'], () => {
@@ -10082,7 +10135,7 @@ function verplaatsen(o, huidig, zets, voor, doel, naam) {
     const bron = modelVan(o.b || '');
     if (terug.lijst && !(bron && bron.lijsten.has(terug.lijst))) delete terug.lijst;
     delete terug.ontv;
-    handelen(verplaatsPaar(o.id, terug, doel, o.b || ''));
+    handelen(verplaatsPaar(o.id, terug, doel, o.b || '').concat(regelOud ? regelPaar(huidig.archief, regelOud, doel, o.b || '') : []));
   });
 }
 /* Een naam die in deze verzameling vrij is: zo niet, dan met de herkomst erbij ("Bellen [Huis]", "Bellen [Huis 2]"). */
