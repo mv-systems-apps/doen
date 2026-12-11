@@ -346,7 +346,7 @@
   #actiePrio > svg:last-child{width:12px;height:12px;margin-left:-2px}
   .rijmenu .menuvink{margin-left:auto;padding-left:12px;display:inline-flex}
   .merkuit{display:inline-flex}
-  .merkuit svg :is(path,circle){fill:var(--merk-uit);stroke:none}
+  :root .merkuit.merkuit svg :is(path,circle){fill:var(--merk-uit);stroke:none} /* zwaarder dan de regel voor de donkere stand ([fill="#334E68"]), anders is het uitroepteken daar blauw (11 dec) */
   .logrij .volgteken{display:inline-flex;vertical-align:-2px;margin-left:6px}
   .wdkop .logvolg{width:auto;min-width:34px;padding:0 5px}
   .logvolg .n{font-size:17px;color:var(--grijs);margin-right:3px} /* zoals het aantal bij het doosje */

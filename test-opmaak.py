@@ -345,6 +345,21 @@ async def main():
           vak.value = ''; vak.dispatchEvent(new Event('input', { bubbles: true })); window.__doen.actieDicht(); const k = [...document.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Weggooien'); if (k) k.click(); await w();
           return uit.join(); }''')
         check('Datum bovenaan in een lange notitie: de eerste regel staat onder de vaste kop (niet erachter) en dicht eronder', r.startswith('true,true,true,'), r)
+        # De prioriteitsknop op neutraal (11 dec, Mark: leek niet grijs): het uitroepteken in de knop en in het menu is grijs
+        # (--merk-uit), ook in de donkere stand.
+        r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250)), uit = [];
+          const kleur = (c) => { const e = document.createElement('i'); e.style.color = c; document.body.appendChild(e); const x = getComputedStyle(e).color; e.remove(); return x; };
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'pn901', velden: { naam: 'Neutraalproef' } }], gekozen)); afgeleid();
+          for (const dk of [false, true]) {
+            donkerZetten({ stand: dk ? 'aan' : 'uit' }); await w(); window.__doen.toonScherm('doen'); actieOpenen('pn901'); await w();
+            const grijs = kleur(getComputedStyle(document.documentElement).getPropertyValue('--merk-uit').trim());
+            document.getElementById('actiePrio').click(); await w(100);
+            const f = (el) => [...el.querySelectorAll('path,circle')].every((p) => getComputedStyle(p).fill === grijs);
+            uit.push(f(document.querySelector('#actiePrio .merkuit')) && f(document.querySelectorAll('.rijmenu button')[1].querySelector('.merkuit')));
+            rijMenuDicht(); actieDicht(); await w(100);
+          }
+          donkerZetten({ stand: 'uit' }); handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'pn901' }], gekozen)); afgeleid(); await w(); return uit.join(); }''')
+        check('prioriteitsknop op neutraal: het uitroepteken grijs in de knop en in het menu, licht en donker', r == 'true,true', r)
         # Het teken Uitgesteld achter de naam (11 dec: leek kleiner dan het inbox-teken en stond lager): ongeveer even groot
         # en op dezelfde hoogte als het inbox-teken ernaast.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.toonScherm('doen');
