@@ -440,6 +440,74 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zDR. Tags overal (10 dec): een veld Tags bij map en lijst (standaardtags, alleen met #); het lijstje bij # in elk
+     notitieveld van een item, ook gedaan en gearchiveerd: eerst de standaardtags van map en lijst, dan wat in de map
+     gebruikt is (open, Gedaan, archief), alleen van de eigen map; # in het zoekveld van Gedaan en van Mappen. */
+  if (deel('5zDR tags overal: standaardtags bij map en lijst, lijstje in elk notitieveld, # in Gedaan en Mappen (10 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const maak = async (naam) => { d.getElementById('tab-mappen').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = naam; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, naam); return w.__doen.gekozen; };
+    const werk = await maak('Werk');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iw001', velden: { naam: 'Overleg', notitie: '#kantoor #zolder' } }], werk)); await stil(60);
+    const huis = await maak('Huis'), nu = w.__doen.tijdstipTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Tuin' } },
+      { actie: 'nieuw', soort: 'item', id: 'it001', velden: { naam: 'Snoeien', lijst: 'lt001', notitie: 'heg #buiten' } },
+      { actie: 'nieuw', soort: 'item', id: 'it002', velden: { naam: 'Zolder opruimen', notitie: '#zolder #buiten', klaar: nu } },
+      { actie: 'nieuw', soort: 'item', id: 'it003', velden: { naam: 'Los', notitie: 'nog #bellen' } },
+      { actie: 'archief', soort: 'archief', id: 'ht001', naam: 'Dakgoot', notitie: 'klaar #ladder', tijd: datumTekstT(-3) + 'T11:20' }], huis)); await rust(1200);
+    /* het veld Tags van de map */
+    w.eval('mapBewerken(' + JSON.stringify(huis) + ')'); await stil(60);
+    const mt = d.getElementById('mapTags');
+    controle('bewerkscherm van een map: een veld Tags (één regel), leeg', !!mt && mt.value === '' && mt.getAttribute('aria-label') === 'Tags' && mt.classList.contains('eenregel'));
+    mt.value = '#werk prive  #bellen #werk'; d.getElementById('mapOpslaan').click(); await stil(80);
+    controle('opslaan: alleen wat met # begint telt, elk één keer: "#werk #bellen"', w.eval('centraalModel.mappen.get(' + JSON.stringify(huis) + ').tags') === '#werk #bellen', JSON.stringify(w.eval('centraalModel.mappen.get(' + JSON.stringify(huis) + ').tags')));
+    w.eval('mapBewerken(' + JSON.stringify(huis) + ')'); await stil(60);
+    controle('opnieuw openen: het veld toont de bewaarde tags', d.getElementById('mapTags').value === '#werk #bellen'); w.eval('sluitKeuze()');
+    /* het veld Tags van de lijst */
+    w.eval('lijstBewerken("lt001", ' + JSON.stringify(huis) + ')'); await stil(60);
+    const lt = d.getElementById('lijstTags');
+    controle('bewerkscherm van een lijst: ook een veld Tags', !!lt && lt.value === '');
+    lt.value = '#tuin'; d.getElementById('lijstOpslaan').click(); await stil(80);
+    controle('lijst: de tags bewaard', w.eval('modelVan(' + JSON.stringify(huis) + ').lijsten.get("lt001").tags') === '#tuin');
+    /* het lijstje in het bewerkscherm */
+    const lijstje = () => (d.getElementById('tagLijst').hidden ? '' : [...d.querySelectorAll('#tagLijst .tagoptie')].map((b) => b.querySelector('.nm').textContent + ':' + b.querySelector('.n').textContent).join(' '));
+    const typ = async (vak, tekst) => { vak.focus(); vak.value = tekst; vak.setSelectionRange(tekst.length, tekst.length); vak.dispatchEvent(new w.Event('input')); await stil(60); };
+    d.getElementById('tab-doen').click(); await stil(30);
+    w.eval('actieOpenen')('it001'); await stil(60);
+    await typ(d.getElementById('actieNotitie'), 'heg #');
+    controle('item in lijst Tuin: eerst de standaardtags van de map, dan van de lijst (zonder getal als ze nergens staan), dan de gebruikte op naam met hun aantal: open, Gedaan én archief; niets uit een andere map', lijstje() === 'werk: bellen:1 tuin: buiten:2 ladder:1 zolder:1', lijstje());
+    await typ(d.getElementById('actieNotitie'), 'heg #b');
+    controle('verder typen filtert: "#b" geeft bellen (standaard én gebruikt: één keer, met zijn aantal) en buiten', lijstje() === 'bellen:1 buiten:2', lijstje());
+    d.querySelector('#tagLijst .tagoptie').click(); await stil(40);
+    controle('een standaardtag kiezen: afgemaakt met een spatie', d.getElementById('actieNotitie').value === 'heg #bellen ');
+    w.eval('bewerkStand.oud = null; actieDicht()'); await stil(40); w.eval('sluitKeuze()');
+    w.eval('actieOpenen')('it003'); await stil(60);
+    await typ(d.getElementById('actieNotitie'), 'nog #bellen #');
+    controle('item zonder lijst: de standaardtags van de map, niet die van de lijst', lijstje() === 'werk: bellen:1 buiten:2 ladder:1 zolder:1', lijstje());
+    w.eval('bewerkStand.oud = null; actieDicht()'); await stil(40); w.eval('sluitKeuze()');
+    /* het bewerkvenster in Gedaan: een gedaan item en een archiefregel */
+    w.eval('gedaanBewerken("it002", "item")'); await stil(60);
+    await typ(d.getElementById('lzNotitie'), '#zolder #');
+    controle('bewerkvenster van een gedaan item: het lijstje bij #', /^werk: bellen:1 buiten:2 ladder:1/.test(lijstje()), lijstje());
+    w.eval('sluitKeuze()'); await stil(30);
+    w.eval('gedaanBewerken("ht001", "")'); await stil(60);
+    await typ(d.getElementById('lzNotitie'), 'klaar #l');
+    controle('bewerkvenster van een archiefregel: ook', lijstje() === 'ladder:1', lijstje());
+    w.eval('sluitKeuze()'); await stil(30);
+    /* zoeken in Gedaan */
+    d.getElementById('tab-gedaan').click(); await stil(60);
+    const zoek = async (t) => { const v = d.getElementById('logZoek'); v.focus(); v.value = t; v.dispatchEvent(new w.Event('input')); await stil(80); return [...d.querySelectorAll('#gedaanScherm .logrij .nm, #gedaanScherm .gedaanrij .nm, #gedaanScherm .loglijst .nm')].map((x) => x.textContent).join('|'); };
+    const z1 = await zoek('#zol'), l1 = lijstje(), z2 = await zoek('zol'), z3 = await zoek('#lad'), z4 = await zoek('#opruimen'), z5 = await zoek('# lad');
+    controle('Gedaan zoeken met #: op tag (begint met), met het lijstje; zonder # op tekst; een woord uit de naam is geen tag', z1 === 'Zolder opruimen' && /zolder/.test(l1) && z2 === 'Zolder opruimen' && z3 === 'Dakgoot' && z4 === '' && z5 === 'Dakgoot', [z1, l1, z2, z3, z4, z5].join(' ; '));
+    await zoek('');
+    /* zoeken in Mappen */
+    d.getElementById('tab-mappen').click(); await stil(60);
+    const mz = async (t) => { const v = d.getElementById('mapTekst'); v.focus(); v.value = t; v.dispatchEvent(new w.Event('input')); await stil(80); return [...d.querySelectorAll('#scherm-mappen .maprij .nm, #mappenLijst .nm')].map((x) => x.textContent).join('|'); };
+    const m1 = await mz('#bel'), ml = lijstje(), m2 = await mz('#kantoor');
+    controle('Mappen zoeken met #: vindt de map op zijn standaardtags; het lijstje toont ze; een tag in een item telt hier niet', /Huis/.test(m1) && !/Werk/.test(m1) && /bellen/.test(ml) && !/Werk|Huis/.test(m2), [m1, ml, m2].join(' ; '));
+    w.close();
+  }
+
   /* 5zD4. Gedaan als één logboek (7 dec): het tabblad Gedaan (was Archief) toont gedane items en gearchiveerde regels
      samen; Lijsten zonder blok Gedaan, met "In Gedaan n" bij zoeken; het venster Terugzetten of Opnieuw; vegen één groep
      In Gedaan (rechts Terug, links Verwijderen); oude veeginstellingen omgezet. */

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-CVyOD9sTI6ljrbziTRvnUhDqdnDmRYLyAGeq8WaTXBU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ZZVA8NYWB88KY7gaesV75VW6zYiwoFHsbtPxEoa6YG8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -106,6 +106,7 @@
   /* Iconen in de velden: notitie en link links in het vak, lijst in het kiesveld (zoals de map). */
   .metic{position:relative;display:block}
   .metic > .vakic{position:absolute;left:12px;top:13px;display:flex;pointer-events:none}
+  .metic > .tagic{color:var(--grijs)}
   /* Het linkicoon is een knop: 44 px tikvlak, het icoon op dezelfde plek; in het accent als hij iets opent. */
   .metic > button.vakic{pointer-events:auto;left:1px;top:2px;width:44px;height:44px;border:0;padding:0;background:transparent;align-items:center;justify-content:center;cursor:pointer}
   .metic > button.vakic:disabled{cursor:default}
@@ -914,7 +915,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-178</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-179</div>
   </section>
 </main>
 
@@ -1222,7 +1223,9 @@ const SCHEMA = {
     kleur: { type: 'tekst', streng: true, zet: true, geldig: OOK_LEEG((v) => KLEUREN.indexOf(v) !== -1) },
     fav: { type: 'tekst', streng: true, zet: true, geldig: OOK_LEEG((v) => /^[1-9]\d{0,2}$/.test(v)), samen: 'stil' },
     /* prio: "laag" = naar Overig, onderaan en standaard ingeklapt; een optioneel veld (geen nieuw formaat). */
-    prio: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === 'laag') }
+    prio: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === 'laag') },
+    /* tags: de standaardtags van de map, "#werk #prive" (10 dec); een optioneel veld, geen nieuw formaat. */
+    tags: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => schoonTags(v) === v) }
   },
   /* Een lijst in een map (in het mapbestand). fav: favoriet met volgnummer, zoals een map; de andere lijsten
      staan op naam (de volgorde in het bestand telt niet meer). */
@@ -1231,7 +1234,9 @@ const SCHEMA = {
     notitie: { type: 'tekst', zet: true },
     link: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => veiligeLink(v) === v) },
     fav: { type: 'tekst', streng: true, zet: true, geldig: OOK_LEEG((v) => /^[1-9]\d{0,2}$/.test(v)), samen: 'stil' },
-    prio: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === 'laag') }
+    prio: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === 'laag') },
+    /* tags: de standaardtags van de lijst, zoals bij een map (10 dec). */
+    tags: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => schoonTags(v) === v) }
   }
 };
 const VELDEN = {};
@@ -2260,6 +2265,16 @@ function tagTelling(notities) {
     per.set(g.sleutel, x);
   }
   return Array.from(per.values()).sort((a, b) => (a.sleutel < b.sleutel ? -1 : a.sleutel > b.sleutel ? 1 : 0));
+}
+/* Het veld Tags van een map of lijst (10 dec): alleen wat als tag telt (met #), één keer elk, met één spatie ertussen. */
+function schoonTags(tekst) { return tagsVan(String(tekst || '')).map((t) => '#' + t.tekst).join(' '); }
+/* De tags voor het lijstje bij "#" (10 dec): eerst de standaardtags (van de map, dan van de lijst), in de volgorde
+   waarin ze zijn ingevuld, ook als ze nog nergens gebruikt zijn; daarna de gebruikte tags op naam. Elke tag één keer. */
+function tagsSamen(eerst, notities) {
+  const tel = tagTelling(notities), per = new Map(tel.map((t) => [t.sleutel, t])), gezien = new Set(), uit = [];
+  for (const t of eerst) if (!gezien.has(t.sleutel)) { gezien.add(t.sleutel); uit.push({ naam: t.naam, tekst: t.tekst, sleutel: t.sleutel, aantal: per.has(t.sleutel) ? per.get(t.sleutel).aantal : 0, vast: true }); }
+  for (const t of tel) if (!gezien.has(t.sleutel)) uit.push(t);
+  return uit;
 }
 
 
@@ -6021,7 +6036,9 @@ function tekenLog() {
   const c = GEDAAN;
   const lijstEl = $(c.doel).querySelector('.loglijst');
   if (!lijstEl) return;
-  const z = zoekVorm($('logZoek').value);
+  const ruw = $('logZoek').value, z = zoekVorm(ruw);
+  /* "#…": op tag zoeken zoals in Lijsten (begint met; 10 dec), anders op tekst in naam en notitie. */
+  const opTag = /^\s*#/.test(ruw) ? zoeker(ruw) : null;
   /* Per 50 (16); een andere zoekterm begint weer bij 50. */
   if (z !== logStand.z) { logStand.z = z; logStand.max = perKeer; }
   const regels = gedaanRegels();
@@ -6032,7 +6049,7 @@ function tekenLog() {
   if (lijstEl.dataset.sleutel === sleutel) return;
   lijstEl.dataset.sleutel = sleutel;
   const nu = new Date(), vandaag = datumTekst(nu), grens = gedaanFilterGrens(logStand.filter, nu);
-  const alle = regels.filter((x) => gedaanInFilter(x, grens, logStand.herhaal) && (!z || logZoekVorm(x).indexOf(z) !== -1));
+  const alle = regels.filter((x) => gedaanInFilter(x, grens, logStand.herhaal) && (!z || (opTag ? opTag(x.naam, x.notitie || '') : logZoekVorm(x).indexOf(z) !== -1)));
   lijstEl.innerHTML = '';
   if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : c.leeg; lijstEl.appendChild(p); return; }
   const frag = document.createDocumentFragment();
@@ -6112,6 +6129,7 @@ function gedaanBewerken(id, bron, verder) {
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
   const naamEl = k.querySelector('#lzNaam'), notEl = k.querySelector('#lzNotitie'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   notitieKnoppen(notEl, k.querySelector('.kop h3')); // de notitieknoppen, zoals in het bewerkscherm (8 dec)
+  tagKeuze(notEl, () => tagBron(st.map || '', st.lijst || ''), true); // het lijstje bij #, ook bij een gedaan of gearchiveerd item (10 dec)
   /* Wat er bewaard is: notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
   { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: '', link: veiligeLink(x.link) || '' }); // de notitie staat in zijn eigen veld
     /* Een gedaan item (8 dec): lijst en map te kiezen, hieronder; een gearchiveerde regel: alleen lezen. */
@@ -6939,6 +6957,7 @@ function tekenTab() {
    die regel en het veld krijgt de focus. */
 const REGEL_DATUM = icoon('REGEL_DATUM');
 const REGEL_TAG = icoon('REGEL_TAG');
+const VAK_TAG = icoon('REGEL_TAG', { maat: 20, kleur: 'currentColor' }); // het #-teken in het veld Tags van een map of lijst
 /* De notitieknoppen in de kop, direct na het element na, zo groot als het kruisje (de oude plek naast het
    label is weg). */
 /* Een tekstvak dat meegroeit: eerst de hoogte op "auto" laat de pagina even korter worden; stond je onderaan
@@ -7211,7 +7230,7 @@ function tekenMappen() {
   if (z || tk.fav) {
     /* #: mappen met die tag in hun notitie. */
     const q = tk.rest.trim(), past = q[0] === '#' ? zoeker(q) : null;
-    const gevonden = !z ? alle : alle.filter((c) => (past ? past(c.naam, c.notitie || '') : zoekVorm(c.naam).indexOf(z) !== -1));
+    const gevonden = !z ? alle : alle.filter((c) => (past ? past(c.naam, (c.notitie || '') + ' ' + (c.tags || '')) : zoekVorm(c.naam).indexOf(z) !== -1)); // #: ook de standaardtags van de map (10 dec)
     if (gevonden.length) mapBlok(doel, tk.fav && !z ? 'Favorieten' : 'Gevonden', gevonden.length, gevonden, tk.fav ? { geenMerk: 'fav' } : {});
     return;
   }
@@ -7589,7 +7608,7 @@ function favVolgordeZetten(volgorde) {
 function mapBewerken(id) {
   const c = centraalModel.mappen.get(id);
   if (!c) return;
-  const st = { naam: c.naam, kleur: c.kleur || 'leisteen', notitie: c.notitie || '', link: linkTekst(c.link || '') };
+  const st = { naam: c.naam, kleur: c.kleur || 'leisteen', notitie: c.notitie || '', link: linkTekst(c.link || ''), tags: c.tags || '' };
   sluitKeuze();
   const k = keuzePaneel('Map');
   /* De titel is het mapicoon (geen knop), in de gekozen kleur; "Map" voor de schermlezer. */
@@ -7614,6 +7633,7 @@ function mapBewerken(id) {
     '<div class="veld"><span class="vh" id="mapKleurLabel">Kleur</span><div class="kleuren" id="mapKleur" role="radiogroup" aria-labelledby="mapKleurLabel"></div></div>' +
     /* Link: zoals in het bewerkscherm van een actie: geen label erboven, het linkicoon in het veld opent de link. */
     '<div class="veld"><label for="mapLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="mapLinkOpen" type="button" aria-label="Link kopiëren">' + VAK_LINK + '</button><textarea id="mapLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
+    '<div class="veld"><label for="mapTags" class="vh">Tags</label><span class="metic"><span class="vakic tagic" aria-hidden="true">' + VAK_TAG + '</span><textarea id="mapTags" class="eenregel" rows="1" wrap="off" aria-label="Tags" placeholder="#tag #tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" id="mapWeg" type="button" aria-label="Map verwijderen">' + PRULLENBAK + '</button><button class="knop" id="mapOpslaan" type="button">Opslaan</button></div>';
   const kleurDoel = k.querySelector('#mapKleur');
   const kleuren = () => {
@@ -7630,18 +7650,18 @@ function mapBewerken(id) {
     }
   };
   kleuren();
-  const naamEl = k.querySelector('#mapNaam'), notEl = k.querySelector('#mapNotitie'), linkEl = k.querySelector('#mapLink');
-  naamEl.value = st.naam; notEl.value = st.notitie; linkEl.value = st.link;
+  const naamEl = k.querySelector('#mapNaam'), notEl = k.querySelector('#mapNotitie'), linkEl = k.querySelector('#mapLink'), tagsEl = k.querySelector('#mapTags');
+  naamEl.value = st.naam; notEl.value = st.notitie; linkEl.value = st.link; tagsEl.value = st.tags;
   linkKnop(k.querySelector('#mapLinkOpen'), linkEl);
-  eenRegel(naamEl, true); eenRegel(linkEl);
+  eenRegel(naamEl, true); eenRegel(linkEl); eenRegel(tagsEl);
   /* Geen notitieknoppen bij een map; die blijven bij acties en notities. */
   /* Groeit mee over meerdere regels. */
   const hoog = () => vakGroei(notEl);
   notEl.addEventListener('input', hoog);
   setTimeout(hoog, 0);
-  for (const el of [naamEl, linkEl]) el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+  for (const el of [naamEl, linkEl, tagsEl]) el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
   k.querySelector('#mapOpslaan').addEventListener('click', () => {
-    st.naam = naamEl.value; st.notitie = notEl.value; st.link = linkEl.value;
+    st.naam = naamEl.value; st.notitie = notEl.value; st.link = linkEl.value; st.tags = tagsEl.value;
     if (mapOpslaan(id, st)) { sluitKeuze(); if (mapSchermStand.id) tekenMapScherm(); }
   });
   k.querySelector('#mapWeg').addEventListener('click', () => { sluitKeuze(); mapVerwijderen(id); });
@@ -7718,9 +7738,9 @@ function mapOpslaan(id, st) {
   const link = linkVanInvoer(st.link);
   if (link === null) { foutMelding(linkFout(st.link), true); return false; }
   foutWeg();
-  const nieuw = { naam, kleur: st.kleur === 'leisteen' ? '' : st.kleur, notitie: schoonNotitie(st.notitie), link: link || '' };
+  const nieuw = { naam, kleur: st.kleur === 'leisteen' ? '' : st.kleur, notitie: schoonNotitie(st.notitie), link: link || '', tags: schoonTags(st.tags) };
   const hs = [];
-  for (const veld of ['naam', 'kleur', 'notitie', 'link']) if ((c[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'map', b: '', id, veld, oud: c[veld] || '', nieuw: nieuw[veld] });
+  for (const veld of ['naam', 'kleur', 'notitie', 'link', 'tags']) if ((c[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'map', b: '', id, veld, oud: c[veld] || '', nieuw: nieuw[veld] });
   if (hs.length) handelen(hs);
   return true;
 }
@@ -8486,14 +8506,16 @@ function lijstBewerken(id, b) {
     k.querySelector('.kop').insertBefore(ster, k.querySelector('.kruis')); k.querySelector('.kop').insertBefore(onb, k.querySelector('.kruis')); }
   k.querySelector('.opties').outerHTML = '<div class="bewerk"><div class="veld"><label for="lijstNaam" class="vh">Naam</label><textarea id="lijstNaam" rows="1" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="lijstNotitie" class="vh">Notitie</label><span class="metic"><button class="vakic notkopie" type="button" aria-label="Notitie kopiëren">' + VAK_NOTITIE + '</button><textarea id="lijstNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
-    '<div class="veld"><label for="lijstLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="lijstLinkOpen" type="button" aria-label="Link kopiëren">' + VAK_LINK + '</button><textarea id="lijstLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' + '</div>' +
+    '<div class="veld"><label for="lijstLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="lijstLinkOpen" type="button" aria-label="Link kopiëren">' + VAK_LINK + '</button><textarea id="lijstLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
+    '<div class="veld"><label for="lijstTags" class="vh">Tags</label><span class="metic"><span class="vakic tagic" aria-hidden="true">' + VAK_TAG + '</span><textarea id="lijstTags" class="eenregel" rows="1" wrap="off" aria-label="Tags" placeholder="#tag #tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' + '</div>' +
     '<div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" type="button" aria-label="Lijst verwijderen">' + PRULLENBAK + '</button><button class="knop" id="lijstOpslaan" type="button">Opslaan</button></div>';
   const inp = k.querySelector('#lijstNaam'); inp.value = l.naam;
   /* Notitie en link, zoals bij een map. */
-  const notEl = k.querySelector('#lijstNotitie'), linkEl = k.querySelector('#lijstLink');
-  notEl.value = l.notitie || ''; linkEl.value = linkTekst(l.link || '');
+  const notEl = k.querySelector('#lijstNotitie'), linkEl = k.querySelector('#lijstLink'), tagsEl = k.querySelector('#lijstTags');
+  notEl.value = l.notitie || ''; linkEl.value = linkTekst(l.link || ''); tagsEl.value = l.tags || '';
   linkKnop(k.querySelector('#lijstLinkOpen'), linkEl);
-  eenRegel(inp, true); eenRegel(linkEl);
+  eenRegel(inp, true); eenRegel(linkEl); eenRegel(tagsEl);
+  tagsEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tagsEl.blur(); } });
   notEl.addEventListener('input', () => vakGroei(notEl)); setTimeout(() => vakGroei(notEl), 0);
   linkEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); linkEl.blur(); } });
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
@@ -8506,8 +8528,8 @@ function lijstBewerken(id, b) {
     const link = linkVanInvoer(linkEl.value);
     if (link === null) { foutMelding(linkFout(linkEl.value), true); return; }
     foutWeg(); sluitKeuze();
-    const nieuw = { naam, notitie: schoonNotitie(notEl.value), link: link || '' }, hs = [];
-    for (const veld of ['naam', 'notitie', 'link']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst', b, id, veld, oud: l[veld] || '', nieuw: nieuw[veld] });
+    const nieuw = { naam, notitie: schoonNotitie(notEl.value), link: link || '', tags: schoonTags(tagsEl.value) }, hs = [];
+    for (const veld of ['naam', 'notitie', 'link', 'tags']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst', b, id, veld, oud: l[veld] || '', nieuw: nieuw[veld] });
     if (hs.length) handelen(hs);
   });
   k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); lijstVerwijderen(id, b); });
@@ -9233,7 +9255,8 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
     const d = document.activeElement === vak ? deel() : null;
     if (!d) { tagLijst.hidden = true; return; }
     const k = zoekVorm(d.w);
-    const tags = tagTelling(bron()).filter((t) => t.sleutel.indexOf(k) === 0 && !(inTekst && t.tekst === d.w));
+    const br = bron(), alle = Array.isArray(br) ? tagTelling(br) : tagsSamen(br.eerst, br.notities);
+    const tags = alle.filter((t) => t.sleutel.indexOf(k) === 0 && !(inTekst && t.tekst === d.w));
     if (!tags.length) { tagLijst.hidden = true; return; }
     tagLijst.innerHTML = '';
     tagLijst.setAttribute('aria-label', 'Tags'); tagLijst.dataset.soort = 'tags';
@@ -9242,7 +9265,7 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
       b.type = 'button'; b.className = 'tagoptie'; b.setAttribute('role', 'option');
       b.innerHTML = '<span class="h">#</span><span class="nm"></span><span class="n"></span>';
       b.querySelector('.nm').textContent = t.naam;
-      b.querySelector('.n').textContent = t.aantal;
+      b.querySelector('.n').textContent = t.aantal || ''; // een standaardtag die nog nergens staat: geen getal
       b.addEventListener('pointerdown', (e) => e.preventDefault());
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', () => {
@@ -9310,9 +9333,20 @@ document.addEventListener('scroll', (e) => {
   if (e.target === $('midden') && Date.now() - scrollDoorApp < 300) return;
   tagLijst.hidden = true;
 }, true);
-/* Alle notities samen, zodat dezelfde tag overal gelijk gespeld wordt. */
+/* De tags van één map (10 dec; b '' = zonder map): de standaardtags van de map en van de lijst, en wat er in de notities
+   van die map gebruikt is: open, Gedaan en archief. Een tag blijft dus kiesbaar zolang hij ergens in de map staat; er
+   wordt niets apart bewaard. */
+function tagBron(b, lijst) {
+  const m = b ? modelVan(b) : centraalModel, c = b && centraalModel ? centraalModel.mappen.get(b) : null, l = lijst && m && m.lijsten ? m.lijsten.get(lijst) : null;
+  const eerst = tagsVan(((c && c.tags) || '') + ' ' + ((l && l.tags) || ''));
+  const notities = [];
+  if (m && m.items) for (const r of m.items.values()) if (r.notitie) notities.push(r.notitie);
+  if (m && m.archief) for (const x of m.archief.values()) if (x.notitie) notities.push(x.notitie);
+  return { eerst, notities };
+}
+/* Het bewerkscherm: de map en de lijst die daar nu gekozen zijn. */
 function notitieTeksten() {
-  return acties.map((a) => a.notitie);
+  return tagBron(bewerkStand.map || '', bewerkStand.lijst || '');
 }
 /* De +: typen is alleen zoeken; pas de + toont "+ [icoon] naam" boven de balk, één regel per soort die
    nog niet bestaat (wat geeft de soorten). Leeg veld: de cursor erin. Eén soort mogelijk: meteen toevoegen. Bestaat
@@ -9351,10 +9385,11 @@ function plusKeuze(vakId, knopId, wat, bestaat, voegToe, zoekteken, standaard) {
   document.addEventListener('pointerdown', (e) => { if (open() && !tagLijst.contains(e.target) && !knop.contains(e.target)) dicht(); }, true);
 }
 
-tagKeuze('doenTekst', () => acties.map((a) => a.notitie));
+tagKeuze('doenTekst', () => ({ eerst: tagBron(gekozen || '', '').eerst, notities: acties.map((a) => a.notitie) })); // zoeken in Lijsten: de open items, met de standaardtags van de map erbij
 /* Tags in Mappen (de notities van de mappen) en in het map- en lijstscherm (de items daar). */
+tagKeuze('logZoek', () => ({ eerst: tagBron(gekozen || '', '').eerst, notities: gedaanRegels().map((x) => x.notitie || '') })); // Gedaan: het lijstje bij # (10 dec)
 tagKeuze('mapTekst', () => {
-  if (!mapSchermStand.id) return mapLijst().map((c) => c.notitie || '');
+  if (!mapSchermStand.id) return mapLijst().map((c) => (c.notitie || '') + ' ' + (c.tags || '')); // Mappen: de notitie en de standaardtags van elke map (10 dec)
   const m = modelVan(mapSchermStand.id);
   return m ? Array.from(m.items.values()).filter((r) => !isGedaan(r) && (!mapSchermStand.lijst || r.lijst === mapSchermStand.lijst)).map((r) => r.notitie || '') : [];
 }, false, () => !/^\s*#/.test($('mapTekst').value) && tagLijst.getAttribute('aria-label') === 'Toevoegen'); // zonder #: het lijstje van + (plusKeuze) niet aanraken

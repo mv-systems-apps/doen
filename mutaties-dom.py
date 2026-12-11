@@ -422,7 +422,7 @@ M = [
     ('inzoomen: viewport niet aangepast', "  if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);", ''),
     ('mapregel: pijltje kiest ook', "if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else { lijstenStand.filter = 'alles'; kiesMap(r.dataset.id); }", "{ lijstenStand.filter = 'alles'; kiesMap(r.dataset.id); }"),
     ('mapregel: pijltje geen knop', '\'<button class="nm" type="button"></button><button class="naar" type="button">\' + PIJL_RECHTS + \'</button>\'', '\'<button class="nm" type="button"></button><span class="naar" aria-hidden="true">\' + PIJL_RECHTS + \'</span>\''),
-    ('lijst: notitie niet bewaard', "for (const veld of ['naam', 'notitie', 'link']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'", "for (const veld of ['naam']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'"),
+    ('lijst: notitie niet bewaard', "for (const veld of ['naam', 'notitie', 'link', 'tags']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'", "for (const veld of ['naam']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'"),
     ('lijstscherm: geen notitie onder de kop', "if (l.notitie || ll) { const n = document.createElement('div'); n.className = 'kopnotitie';", "if (false) { const n = document.createElement('div'); n.className = 'kopnotitie';"),
     ('mapscherm: geen linkteken bij een lijst', "        if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink(null, l.link));", ''),
     ('lijsten-tab: geen linkteken in de kop', "if (lj && veiligeLink(lj.link)) nt.appendChild(heeftLink(() => mapLijstLezen('lijst', lijstId, gekozen), lj.link));", ''),
@@ -764,7 +764,7 @@ M = [
     ("eenRegel: naam groeit niet mee", "if (z !== v.value) v.value = z; if (groei) vakGroei(v); });", "if (z !== v.value) v.value = z; });"),
     ("link: weer een invoerveld", '<textarea id="actieLink" class="eenregel" rows="1" wrap="off"', '<textarea id="actieLink" class="eenregel" rows="1"'),
     ("link: lange link breekt af", "#actieScherm textarea.eenregel,.veld textarea.eenregel{white-space:pre;overflow-x:auto;", "#actieScherm textarea.eenregel,.veld textarea.eenregel{"),
-    ("lijst bewerken: naam zonder eenRegel", "  eenRegel(inp, true); eenRegel(linkEl);\n", "  eenRegel(linkEl);\n"),
+    ("lijst bewerken: naam zonder eenRegel", "  eenRegel(inp, true); eenRegel(linkEl); eenRegel(tagsEl);\n", "  eenRegel(linkEl); eenRegel(tagsEl);\n"),
     ("vegen: terugicoon schuift niet mee", "  .logrij.vegen>.terugic{transform:translate(var(--dx,0),-50%)}", "  .logrij.vegen>.terugic{}"),
     ("filterknoppen: alles op één regel", "if (delen.length === 2) { b.classList.add('twee');", "if (false) { b.classList.add('twee');"),
     ("titelbalk: rechtsklik geeft geen menu", "  const toets = !e.clientX && !e.clientY;\n  titelMenu(toets, toets ? null : e.clientX);", "  const toets = !e.clientX && !e.clientY;"),
@@ -901,6 +901,17 @@ M = [
     ('notitie in Nieuw: teken ook in het blok Nieuw', "  if (n.nieuw && !klaar && groep !== 'nieuw') naamMetTeken(rij, inNieuwTeken());", "  if (n.nieuw && !klaar) naamMetTeken(rij, inNieuwTeken());"),
     ('springen: niet voorbij Toon meer', "  for (let i = 0; a && !rij && i < 40 && doel.querySelector('.meerb'); i++) {", "  for (let i = 0; a && !rij && i < 0; i++) {"),
     ('springen: in Eén lijst niet voorbij Toon meer', "welke = eigen ? [blok] : [...doel.querySelectorAll('[data-blok]')].filter((x) => x.querySelector('.meerb')).map((x) => x.dataset.blok);", "welke = [blok];"),
+    ('tags: veld van de map niet bewaard', "for (const veld of ['naam', 'kleur', 'notitie', 'link', 'tags']) if ((c[veld] || '') !== nieuw[veld])", "for (const veld of ['naam', 'kleur', 'notitie', 'link']) if ((c[veld] || '') !== nieuw[veld])"),
+    ('tags: veld van de lijst niet bewaard', "for (const veld of ['naam', 'notitie', 'link', 'tags']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'", "for (const veld of ['naam', 'notitie', 'link']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'"),
+    ('tags: woorden zonder # blijven in het veld', "function schoonTags(tekst) { return tagsVan(String(tekst || '')).map((t) => '#' + t.tekst).join(' '); }", "function schoonTags(tekst) { return String(tekst || '').trim(); }"),
+    ('tags: standaardtags niet vooraan', "  for (const t of eerst) if (!gezien.has(t.sleutel)) { gezien.add(t.sleutel);", "  for (const t of []) if (!gezien.has(t.sleutel)) { gezien.add(t.sleutel);"),
+    ('tags: standaardtag van de lijst telt niet', "const eerst = tagsVan(((c && c.tags) || '') + ' ' + ((l && l.tags) || ''));", "const eerst = tagsVan(((c && c.tags) || ''));"),
+    ('tags: archief telt niet mee', "  if (m && m.archief) for (const x of m.archief.values()) if (x.notitie) notities.push(x.notitie);", ""),
+    ('tags: een dubbele tag twee keer in het lijstje', "  for (const t of tel) if (!gezien.has(t.sleutel)) uit.push(t);", "  for (const t of tel) uit.push(t);"),
+    ('tags: geen lijstje in het bewerkvenster van Gedaan', "  tagKeuze(notEl, () => tagBron(st.map || '', st.lijst || ''), true);", ""),
+    ('tags: # in Gedaan zoekt als gewone tekst', "  const opTag = /^\\s*#/.test(ruw) ? zoeker(ruw) : null;", "  const opTag = null;"),
+    ('tags: # in Mappen zonder de standaardtags', "past(c.naam, (c.notitie || '') + ' ' + (c.tags || '')) : zoekVorm(c.naam).indexOf(z) !== -1));", "past(c.naam, (c.notitie || '')) : zoekVorm(c.naam).indexOf(z) !== -1));"),
+    ('tags: bewerkscherm toont tags van een andere map', "  return tagBron(bewerkStand.map || '', bewerkStand.lijst || '');", "  return { eerst: [], notities: acties.map((a) => a.notitie) };"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
@@ -909,7 +920,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
