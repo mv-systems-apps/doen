@@ -603,7 +603,7 @@ module.exports = async () => {
     d.querySelector('#mapLos .zoekrij[data-id="' + zid + '"] .tekstknop').click(); await stil(40);
     controle('tik in Lijst? (Huis is niet de gekozen map): het bewerkscherm met Afvoer, map Huis; de gekozen map blijft (1 dec)', kozen !== huis && !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Afvoer'
       && w.__doen.bewerkStand.map === huis && w.__doen.gekozen === kozen && d.getElementById('scherm-doen').hidden, kozen + ' ' + w.__doen.bewerkStand.map);
-    controle('bewerkscherm van een andere map: punaise, ! en ↓ in de kop (4 dec); geen oog (8 dec)', !d.getElementById('actieLees') && d.querySelectorAll('#actieScherm .wdkop .merkknop').length === 3);
+    controle('bewerkscherm van een andere map: rondje (11 dec), punaise, ! en ↓ in de kop (4 dec); geen oog (8 dec)', !d.getElementById('actieLees') && d.querySelectorAll('#actieScherm .wdkop .merkknop').length === 4);
     d.querySelector('#actieScherm .wdkop .merk-hoog').click(); await stil(30);
     controle('belangrijk in een andere map (kop van het bewerkscherm): meteen in het bestand van Huis', w.__doen.modelVan(huis).items.get(zid).prio === 'hoog');
     d.getElementById('actieDicht').click(); await stil(30);

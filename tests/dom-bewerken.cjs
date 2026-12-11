@@ -326,7 +326,7 @@ module.exports = async () => {
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, lezen (6 dec: links), de drie notitieknoppen, punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,Vastzetten,Belangrijk,Onbelangrijk,actieDicht'
+    controle('kop: wisselknop, lezen (6 dec: links), de notitieknoppen, het rondje (11 dec), punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,actieAfronden,Vastzetten,Belangrijk,Onbelangrijk,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: gevuld rondje met vinkje (wat het is; 4 dec), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && !!om.querySelector('circle[fill="#334E68"]') && !!om.querySelector('path[d="M7.6 12.4l3.2 3.2 5.6-6.4"][stroke="#FFFFFF"]') && !om.querySelector('path[d="M4 2h11l5 5v15H4z"]')
@@ -419,7 +419,7 @@ module.exports = async () => {
     const bew = [...d.querySelectorAll('#actieScherm .wdkop > :not(h2)')].filter((x) => !x.hidden).map(soort).join();
     const staart = (t) => t.split(',').slice(-2).join();
     controle('leesvenster: links alleen het oog; rechts punaise, belangrijk, onbelangrijk, kruisje; geen Nieuw meer (8 dec)', lees === 'oogicoon,vast,hoog,laag,x' && !inLinks, lees + ' nieuw links: ' + inLinks);
-    controle('bewerkscherm: omzetten links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster); geen oog meer (8 dec)', /^omzet,not,vast/.test(bew) && bew.split(',').pop() === 'x' && !/(^|,)oog/.test(bew), bew);
+    controle('bewerkscherm: omzetten links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster); geen oog meer (8 dec); het rondje voor de punaise (11 dec)', /^omzet,not,klaar,vast/.test(bew) && bew.split(',').pop() === 'x' && !/(^|,)oog/.test(bew), bew);
     w.close();
   }
   /* 5zD5. Ctrl+Enter (Cmd+Enter) = Opslaan (7 dec): in het bewerkscherm (ook vanuit de notitie), het Gedaan-venster en

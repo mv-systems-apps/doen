@@ -373,7 +373,7 @@ module.exports = async () => {
     wP.__doen.actieOpenen(id('APK')); await stil(30);
     const kop = dP.querySelector('#actieScherm .wdkop');
         const prio = () => wP.eval("centraalModel.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
-    controle('bewerkscherm: punaise, ! en ↓ in de kop (geen Nieuw); geen oog meer (8 dec), links alleen het omzetten', kop.querySelectorAll('.merkknop').length === 3 && !kop.querySelector('.merk-nieuw') && !dP.getElementById('actieLees') && kop.querySelector('.merkknop').previousElementSibling !== null);
+    controle('bewerkscherm: rondje (11 dec), punaise, ! en ↓ in de kop (geen Nieuw); geen oog meer (8 dec), links alleen het omzetten', kop.querySelectorAll('.merkknop').length === 4 && !kop.querySelector('.merk-nieuw') && !dP.getElementById('actieLees') && kop.querySelector('.merkknop').previousElementSibling !== null);
     kop.querySelector('.merk-hoog').click(); await stil(30);
     controle('belangrijk via de kop van het bewerkscherm: meteen', prio() === 'hoog' && kop.querySelector('.merk-hoog svg path').getAttribute('fill') === '#C62828');
     wP.__doen.actieDicht(); await stil(30);
