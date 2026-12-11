@@ -383,8 +383,7 @@ M = [
  ('merk: niet in Welke map?/lijst?', "  if (o.merk) { b.querySelector('.nm').dataset.merkVh = ''; blokMerk(b.querySelector('.nm'), o.merk); }\n", ''),
  ('merk: ster en pijl verwisseld', "const merkVan = (c) => (!c ? '' : favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : '');", "const merkVan = (c) => (!c ? '' : favNr(c) ? 'laag' : c.prio === 'laag' ? 'fav' : '');"),
  ('nieuw: niet gezet bij toevoegen', "soort === 'notitie' ? { soort: 'notitie' } : inLijst ? {} : { nieuw: '1' }, tk.vast", "soort === 'notitie' ? { soort: 'notitie' } : {}, tk.vast"),
- ('nieuw: opslaan haalt niet weg', "!(h.length || verhuist || bewerkStand.lijstGekozen) ? huidig.nieuw : ''", "huidig.nieuw ? huidig.nieuw : ''"),
-    ('nieuw: opslaan zonder wijziging haalt weg', "huidig && huidig.nieuw && !(h.length || verhuist || bewerkStand.lijstGekozen) ? huidig.nieuw : ''", "''"),
+ ('nieuw: opslaan haalt niet weg', "huidig && huidig.nieuw && !verwerkt ? huidig.nieuw : '';", "huidig && huidig.nieuw ? huidig.nieuw : '';"),
  ('nieuw: ook bij Ooit', "(actief === 'ooit' && a.nieuw ? false : inFilter(a.datum, actief, vandaag, a.herhaal))", '(inFilter(a.datum, actief, vandaag, a.herhaal))'),
  ('nieuw: teller Ooit telt Nieuw', "inFilter(a.datum, k, vandaag, a.herhaal) && !(k === 'ooit' && a.nieuw)).length", 'inFilter(a.datum, k, vandaag, a.herhaal)).length'),
  ('nieuw: ook nog in zijn lijst', '  const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id))', '  const rest = openF.filter((a) => !a.vast)'),
@@ -448,8 +447,6 @@ M = [
     ('online: nooit na offline', ' && !sync.fout && !sync.offline); }', ' && !sync.fout); }'),
     ('vaste ronde: altijd', 'function vasteRonde() { if (!document.hidden) { dagNagaan(); if (!netGesynct()) planSync(0); } }', 'function vasteRonde() { if (!document.hidden) { dagNagaan(); planSync(0); } }'),
     ('zoekveld: weer tekstveld', '<input id="doenTekst" type="search"', '<input id="doenTekst" type="text"'),
-    ('5zBJ nieuw ook met datum', "nieuw === '1' && !datum, /", "nieuw === '1', /"),
-    ('5zBJ datum blijft bij in Nieuw zetten', "if (veld === 'nieuw' && oud !== aan) for", 'if (false) for'),
     ('5zBK geen Nieuw-teken', "  if (a.nieuw && a.open && groep !== 'nieuw') naamMetTeken(rij, inNieuwTeken());\n", ''),
     ('5zBK teken ook in blok Nieuw', "a.open && groep !== 'nieuw') naamMetTeken", 'a.open) naamMetTeken'),
     ('5zBK tik doet niets', '  naarNieuw(r.dataset.b !== undefined ? r.dataset.b : gekozen, r.dataset.id);\n', ''),
@@ -684,7 +681,7 @@ M = [
     ('afronden: het rondje blijft aan bij een volgend item', "  bewerkStand.afronden = false;\n  { const r0 = itemVan(bewerkStand.oud);", "  { const r0 = itemVan(bewerkStand.oud);"),
     ('afronden: tik wisselt niet terug', "k.addEventListener('click', () => { bewerkStand.afronden = !bewerkStand.afronden; zet(); });", "k.addEventListener('click', () => { bewerkStand.afronden = true; zet(); });"),
     ('afronden: telt niet als wijziging', "(bewerkStand.lijstGekozen && !!o.nieuw) || bewerkStand.afronden || bewerkStand.map !== (o.b || '') ||", "(bewerkStand.lijstGekozen && !!o.nieuw) || bewerkStand.map !== (o.b || '') ||"),
-    ('afronden: Opslaan rondt niet af zonder andere wijziging', "  if (!h.length) { rondAf(o.b); return; }", "  if (!h.length) return;"),
+    ('afronden: Opslaan rondt niet af zonder andere wijziging', "  if (!h.length) { rondAf(o.b); spring(o.b); return; }", "  if (!h.length) { spring(o.b); return; }"),
     ('afronden: Opslaan rondt niet af met een andere wijziging', "  handelen(metDoel(voor.concat(h), o.b));\n  rondAf(o.b);", "  handelen(metDoel(voor.concat(h), o.b));"),
     ('afronden: rechts van de punaise', "      kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));\n      actieMerkKnoppen(kop, id, 'icoonknop', bewerkStand.b);", "      actieMerkKnoppen(kop, id, 'icoonknop', bewerkStand.b);\n      kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));"),
     ('wezen: niet opgeruimd bij de dagbackup', "    const hoofd = !b && leesBestand(inhoud);", "    const hoofd = false;"),
@@ -846,9 +843,6 @@ M = [
     ('menu: geen Naar inbox', "  if (act.inbox) uit.push([MENU_IC.inb(), act.inbox.naam, act.inbox.doe, 'inbox']);\n", ""),
     ('menu: Naar inbox heet altijd zo', "naam: a.nieuw ? 'Uit inbox' : 'Naar inbox', doe:", "naam: 'Naar inbox', doe:"),
     ('menu: Naar inbox springt niet', "actieMerk(a.id, 'nieuw', '1', inMap ? r.dataset.b : undefined); naarNieuw(a.b || '', a.id); } } : null,", "actieMerk(a.id, 'nieuw', '1', inMap ? r.dataset.b : undefined); } } : null,"),
-    ('bewerkscherm: inbox-knop springt niet', "actieMerk(o.id, 'nieuw', '1', o.b); naarNieuw(o.b || '', o.id); };", "actieMerk(o.id, 'nieuw', '1', o.b); };"),
-    ('bewerkscherm: uit de inbox springt niet', "actieMerk(o.id, 'nieuw', '1', o.b); naarNieuw(o.b || '', o.id); };", "actieMerk(o.id, 'nieuw', '1', o.b); if (wil) naarNieuw(o.b || '', o.id); };"),
-    ('bewerkscherm: inbox-knop zonder vraag', "  if (bewerkGewijzigd()) actieVraag(doe); else { actieDicht(); doe(); }\n});", "  actieDicht(); doe();\n});"),
     ('notitie kopiëren: niets op het klembord', "navigator.clipboard.writeText(tekst).then(", "Promise.resolve().then("),
     ('notitie kopiëren: geen melding', "melding(M.klembord, ok ? wat + ' gekopieerd.' : 'Kopiëren lukt hier niet.', null, ok ? 'info' : 'fout'); meldingTijdelijk(M.klembord); };", "};"),
     ('Welke lijst?: blijft in Nieuw', "const uitNieuw = () => (r.nieuw ? [{ actie: 'zet', soort: 'item', id: a.id, veld: 'nieuw', oud: r.nieuw, nieuw: '' }] : []);", "const uitNieuw = () => [];"),
@@ -870,7 +864,6 @@ M = [
     ('terugknop: menu van de regel blijft', " menuLaagOpen('rij', rijMenuDicht);", ""),
     ('menu dicht met een tik: dode stap sluit nog iets', "function menuLaagDicht(wat) { laagDicht(menuLaag[wat]); menuLaag[wat] = null; }", "function menuLaagDicht(wat) { menuLaag[wat] = null; }"),
     ('bewerkscherm: inbox-knop toont niet dat hij in Nieuw staat', "if (zien) { kn.setAttribute('aria-pressed', String(!!r.nieuw));", "if (zien) { kn.setAttribute('aria-pressed', 'false');"),
-    ('bewerkscherm: inbox-knop haalt niet uit Nieuw', "if (!!r.nieuw !== wil) actieMerk(o.id, 'nieuw', '1', o.b);", "if (!r.nieuw) actieMerk(o.id, 'nieuw', '1', o.b);"),
     ('sorteerknop: schakelaar doet niets', "  k.hidden = !sorteerbaar() || !titelSorteren;", "  k.hidden = !sorteerbaar();"),
     ('sorteerknop: standaard uit', "titelSorteren = v !== '0'; }, waarde: () => (titelSorteren ? '' : '0')", "titelSorteren = v === '1'; }, waarde: () => (titelSorteren ? '1' : '')"),
     ('sorteerknop: niet bewaard', "titelSorteren = !titelSorteren; keuzeBewaren('titelSorteren');", "titelSorteren = !titelSorteren;"),
@@ -920,6 +913,15 @@ M = [
     ('weektreden: geen weeknummer in het datumveld', "t = [r.lang + ' · wk' + parseInt(d.slice(6), 10), r.lang, r.kort];", "t = [r.lang, r.kort];"),
     ('weektreden: geen korte vorm', "t = [r.lang + ' · wk' + parseInt(d.slice(6), 10), r.lang, r.kort];", "t = [r.lang + ' · wk' + parseInt(d.slice(6), 10), r.lang];"),
     ('weektreden: weeknummer met voorloopnul', "r.lang + ' · wk' + parseInt(d.slice(6), 10), r.lang,", "r.lang + ' · wk' + d.slice(6), r.lang,"),
+    ('inbox: met een datum niet in Nieuw', "vast: r.vast === '1', prio: r.prio || '', nieuw: r.nieuw === '1',", "vast: r.vast === '1', prio: r.prio || '', nieuw: r.nieuw === '1' && !datum,"),
+    ('inbox: de knop springt niet', "const spring = (b) => { if (inboxWil !== null) naarNieuw(b || '', o.id); };", "const spring = (b) => {};"),
+    ('inbox: de knop zet niet om', "const nieuwWil = inboxWil !== null ? (inboxWil ? '1' : '') : huidig", "const nieuwWil = false ? '' : huidig"),
+    ('inbox: de knop zet altijd erin', "bewerkStand.inboxWil = !r0.nieuw;", "bewerkStand.inboxWil = true;"),
+    ('inbox: na een fout blijft de wens staan', "  actieOpslaan();\n  bewerkStand.inboxWil = null;", "  actieOpslaan();"),
+    ('inbox: een andere naam haalt hem eruit', "const verwerkt = verhuist || bewerkStand.lijstGekozen || velden.lijst", "const verwerkt = h.length > 0 || verhuist || bewerkStand.lijstGekozen || velden.lijst"),
+    ('inbox: een andere datum laat hem erin', " || velden.datum !== (v.datum || '');\n  const nieuwWil", ";\n  const nieuwWil"),
+    ('inbox: een andere lijst laat hem erin', "bewerkStand.lijstGekozen || velden.lijst !== (v.lijst || '') || velden.datum", "bewerkStand.lijstGekozen || velden.datum"),
+    ('inbox: de knop heet altijd Nieuw', "kn.setAttribute('aria-label', r.nieuw ? 'Uit inbox' : 'Naar inbox');", ""),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),
@@ -928,7 +930,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

@@ -1210,7 +1210,9 @@ module.exports = async () => {
     w.__doen.actieOpenen(id); await stil(40); d.getElementById('actieOpslaan').click(); await stil(60);
     controle('Opslaan zonder wijziging: blijft in Nieuw (3 dec)', /Fietsband/.test(blok('nieuw')) && JSON.parse(rec('Fietsband')).nieuw === '1', rec('Fietsband'));
     w.__doen.actieOpenen(id); await stil(40); { const n = d.getElementById('actieNotitie'); n.value = 'Ventiel'; n.dispatchEvent(new w.Event('input')); } d.getElementById('actieOpslaan').click(); await stil(60);
-    controle('opgeslagen mét een wijziging: uit Nieuw, het veld weg', !/Fietsband/.test(blok('nieuw')) && !JSON.parse(rec('Fietsband')).nieuw, rec('Fietsband'));
+    controle('opgeslagen met alleen een andere notitie: blijft in Nieuw (11 dec: eruit alleen bij een andere lijst, datum of map)', /Fietsband/.test(blok('nieuw')) && JSON.parse(rec('Fietsband')).nieuw === '1' && JSON.parse(rec('Fietsband')).notitie === 'Ventiel', rec('Fietsband'));
+    w.__doen.actieOpenen(id); await stil(40); w.eval("bewerkStand.datum = datumTekst(new Date())"); d.getElementById('actieOpslaan').click(); await stil(60);
+    controle('opgeslagen met een andere datum: uit Nieuw, het veld weg', !/Fietsband/.test(blok('nieuw')) && !JSON.parse(rec('Fietsband')).nieuw, rec('Fietsband'));
     const id2 = JSON.parse(rec('Dakgoot')).id;
     w.__doen.actieAfvinken(w.__doen.zoekItem(id2)); await slaap(1700);
     controle('afgevinkt: onder Gedaan, niet in Nieuw', !/Dakgoot/.test(blok('nieuw')) && !w.__doen.zoekItem(id2).open);
@@ -1365,17 +1367,21 @@ module.exports = async () => {
     controle('leesvenster vanuit de lijst: geen Nieuw-knop meer (8 dec); punaise, ! en ↓, ook op een breed scherm', !k && [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join() === 'Vastzetten,Belangrijk,Onbelangrijk', [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join());
     w.__doen.sluitKeuze(); await stil(20);
     await nieuw('c0001');
-    controle('in Nieuw gezet: de datum eraf; alleen in Nieuw, niet in een ander blok of in Zonder periode', /Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === true && w.__doen.zoekItem('c0001').datum === ''
+    controle('in Nieuw gezet: de datum blijft (11 dec); alleen in Nieuw, niet in een ander blok of in Zonder periode', /Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === true && w.__doen.zoekItem('c0001').datum !== ''
       && [...d.querySelectorAll('#doenLijst .actierij[data-id="c0001"]')].length === 1, blok('nieuw'));
     (w.__doen.lijstenStand.filter = 'ooit', w.__doen.tekenLijsten()); await stil(20);
     controle('Zonder periode: niet daar', !d.querySelector('#doenLijst .actierij[data-id="c0001"]'));
     (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     await nieuw('c0001');
-    controle('nog een keer: uit Nieuw (zonder datum)', !/Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === false, blok('nieuw'));
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'c0001', veld: 'nieuw', oud: '', nieuw: '1' }, { actie: 'zet', soort: 'item', id: 'c0001', veld: 'datum', oud: '', nieuw: w.__doen.datumTekst(new Date()) }], w.__doen.zoekItem('c0001').b)); await stil(60);
-    controle('nieuw=1 mét een datum (van elders): niet in Nieuw', !/Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === false, blok('nieuw'));
+    controle('nog een keer: uit Nieuw, met zijn datum', !/Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === false && w.__doen.zoekItem('c0001').datum !== '', blok('nieuw'));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'c0001', veld: 'nieuw', oud: '', nieuw: '1' }, { actie: 'zet', soort: 'item', id: 'c0001', veld: 'datum', oud: w.__doen.zoekItem('c0001').datum, nieuw: w.__doen.datumTekst(new Date()) }], w.__doen.zoekItem('c0001').b)); await stil(60);
+    controle('nieuw=1 mét een datum: in Nieuw (11 dec: een eigen status)', /Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').nieuw === true, blok('nieuw'));
+    (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
+    { const rij = d.querySelector('#doenLijst .actierij[data-id="c0001"]');
+      controle('in het filter Nu: op zijn datum, één keer, met het inbox-teken; geen blok Nieuw', !!rij && !!rij.querySelector('.innieuw') && !d.querySelector('#doenLijst [data-blok="nieuw"]') && d.querySelectorAll('#doenLijst .actierij[data-id="c0001"]').length === 1, JSON.stringify([!!rij, rij && rij.innerHTML.slice(0, 300), !!d.querySelector('#doenLijst [data-blok="nieuw"]')])); }
+    (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     await nieuw('c0002');
-    controle('herhalend in Nieuw: datum en herhalen eraf', /Wekelijks/.test(blok('nieuw')) && w.__doen.zoekItem('c0002').datum === '' && w.__doen.zoekItem('c0002').herhaal === '', blok('nieuw'));
+    controle('herhalend in Nieuw: datum en herhalen blijven (11 dec)', /Wekelijks/.test(blok('nieuw')) && w.__doen.zoekItem('c0002').datum !== '' && w.__doen.zoekItem('c0002').herhaal !== '', blok('nieuw'));
   }
 
   /* 5zBK. Nieuw met een lijst (4 dec): in het lijstscherm zichtbaar met het Nieuw-teken achter de naam; een tik gaat naar het blok Nieuw. */

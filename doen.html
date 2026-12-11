@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Soh6qZ5GWglqO1BrsnGXRJedrgmxDLcgEn695G6bskw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-fU348AhTDclPDGDq9Ca6ZDM0PRR1ZveDMWVItlUge/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -915,7 +915,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-181</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-182</div>
   </section>
 </main>
 
@@ -2477,7 +2477,7 @@ function actieVan(r, model) {
     const datum = periodeSoort(r.datum) ? r.datum : '';
     const herhaal = datum && HERHAAL_BIJ[periodeSoort(datum)].indexOf(r.herhaal) !== -1 ? r.herhaal : '';
     return { id: r.id, naam: r.naam, datum, herhaal, maanddag: /^([1-9]|[12]\d|3[01])$/.test(r.maanddag || '') ? +r.maanddag : 0, notitie: r.notitie || '', link: veiligeLink(r.link) || '', klaar: r.klaar || '',
-      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: r.prio || '', nieuw: r.nieuw === '1' && !datum, // met een datum nooit in Nieuw
+      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: r.prio || '', nieuw: r.nieuw === '1', // in de inbox is een eigen status (11 dec): ook met een datum
       lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', van: r.van || '', rec: r };
   }
 }
@@ -7951,8 +7951,7 @@ function actieMerk(id, veld, waarde, b) {
   if (!r) return;
   const oud = r[veld] || '', aan = waarde || '1';
   const hs = [{ actie: 'zet', soort: 'item', id, veld, oud, nieuw: oud === aan ? '' : aan }];
-  /* In Nieuw zetten: de datum (en herhalen) gaat eraf; een actie in Nieuw heeft nooit een datum. */
-  if (veld === 'nieuw' && oud !== aan) for (const v of ['datum', 'herhaal', 'maanddag']) if (r[v]) hs.push({ actie: 'zet', soort: 'item', id, veld: v, oud: r[v], nieuw: '' });
+  /* In de inbox zetten laat het item zoals het is (11 dec): datum en herhalen blijven. */
   handelen(metDoel(hs, a.b));
 }
 /* De drie knoppen (punaise, belangrijk, onbelangrijk) in de kop van het leesvenster, vóór het kruisje (niet
@@ -9450,7 +9449,7 @@ for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev
 /* ---------- bewerkscherm (actie of notitie) ---------- */
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
 const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, map: '',
-  laden: false, laag: null, lijstGekozen: false, afronden: false }; // laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
+  laden: false, laag: null, lijstGekozen: false, afronden: false, inboxWil: null }; // laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
 function bewerkGewijzigd() {
   const o = bewerkStand.oud;
@@ -9471,7 +9470,7 @@ function tekenSoort() {
      dan heeft de knop de kleuren van het bakje (rand en vlak), en haalt een tik hem eruit. */
   { const kn = $('actieNieuw'), r = bewerkStand.oud ? itemVan(bewerkStand.oud) : null, zien = !!r && !r.klaar;
     kn.hidden = !zien;
-    if (zien) { kn.setAttribute('aria-pressed', String(!!r.nieuw)); kn.innerHTML = INBOX(!!r.nieuw); } }
+    if (zien) { kn.setAttribute('aria-pressed', String(!!r.nieuw)); kn.setAttribute('aria-label', r.nieuw ? 'Uit inbox' : 'Naar inbox'); kn.innerHTML = INBOX(!!r.nieuw); } }
 }
 /* Map en Lijst: de map met zijn kleur, of Geen; Lijst alleen bij een map. */
 /* De naam in een Lijst- of Map-veld; zonder keuze een "?" (8 dec: ook bij Map, zoals bij Lijst), voor de schermlezer de tekst. */
@@ -9942,8 +9941,12 @@ function actieOpslaan() {
   const omgezet = bewerkStand.soort !== soortVan(o);
   const wasAf = !!(huidig && huidig.klaar); // vóór handelen: het record verandert ter plekke
   if (omgezet) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'soort', oud: huidig && huidig.soort || '', nieuw: notitie ? 'notitie' : '' });
-  /* Opgeslagen mét een wijziging (ook verplaatsen): niet meer Nieuw. Sluiten of Opslaan zonder wijziging laat hem in Nieuw. */
-  const nieuwWil = huidig && huidig.nieuw && !(h.length || verhuist || bewerkStand.lijstGekozen) ? huidig.nieuw : '';
+  /* Uit de inbox bij Opslaan alleen als je hem verwerkt hebt (11 dec): een andere lijst (ook gekozen in Welke lijst?),
+     datum of map. Naam, notitie of link wijzigen laat hem erin. De inbox-knop (inboxWil) beslist zelf. */
+  const inboxWil = bewerkStand.inboxWil; bewerkStand.inboxWil = null;
+  const verwerkt = verhuist || bewerkStand.lijstGekozen || velden.lijst !== (v.lijst || '') || velden.datum !== (v.datum || '');
+  const nieuwWil = inboxWil !== null ? (inboxWil ? '1' : '') : huidig && huidig.nieuw && !verwerkt ? huidig.nieuw : '';
+  const spring = (b) => { if (inboxWil !== null) naarNieuw(b || '', o.id); };
   if (huidig && (huidig.nieuw || '') !== nieuwWil) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'nieuw', oud: huidig.nieuw || '', nieuw: nieuwWil });
   if (omgezet && notitie && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   if (notitie && huidig && huidig.van) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'van', oud: huidig.van, nieuw: '' });
@@ -9955,10 +9958,10 @@ function actieOpslaan() {
   const wilAf = bewerkStand.afronden && !blijftAf;
   const rondAf = (b) => { if (!wilAf) return; const a = acties.find((x) => x.id === o.id) || notities.find((x) => x.id === o.id) || vreemdItem(b, o.id); if (a && a.open) actieAfvinken(a); };
   actieDicht();
-  if (verhuist && huidig) { verplaatsen(o, huidig, h, voor, doel, doelNaam); rondAf(doel); return; }
-  if (!h.length) { rondAf(o.b); return; }
+  if (verhuist && huidig) { verplaatsen(o, huidig, h, voor, doel, doelNaam); rondAf(doel); spring(doel); return; }
+  if (!h.length) { rondAf(o.b); spring(o.b); return; }
   handelen(metDoel(voor.concat(h), o.b));
-  rondAf(o.b);
+  rondAf(o.b); spring(o.b);
   /* Naar notitie met een datum of gedaan: wat wegviel kan terug. */
   if (omgezet && notitie && (o.datum || wasAf))
     ongedaanMelding([{ vet: naam }, ' is nu een notitie.'], metDoel(h.slice().reverse().map((x) => Object.assign({}, x, { oud: x.nieuw, nieuw: x.oud })), o.b));
@@ -10060,15 +10063,15 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) kladB
 window.addEventListener('pagehide', () => { kladBewaren(); });
 $('actieOpslaan').addEventListener('click', actieOpslaan);
 $('actieWeg').addEventListener('click', actieVerwijderen);
-/* Nieuw in het bewerkscherm: meteen, het scherm sluit (de datum gaat eraf) en je springt naar het item in Nieuw; staat
-   hij al in Nieuw, dan gaat hij eruit. Met wijzigingen in het scherm eerst de vraag. */
+/* De inbox-knop in het bewerkscherm (11 dec): één tik slaat op wat je wijzigde (zonder vraag), zet het item in de
+   inbox of haalt het eruit, sluit het scherm en springt naar het item. Het item zelf blijft zoals het is. */
 $('actieNieuw').addEventListener('click', () => {
-  const o = bewerkStand.oud;
-  if (!o) return;
-  /* Wat je wilde toen je tikte (Opslaan met een wijziging haalt een item zelf al uit Nieuw). */
-  const r0 = itemVan(o), wil = !(r0 && r0.nieuw);
-  const doe = () => { const r = itemVan(o); if (!r || r.klaar) return; if (!!r.nieuw !== wil) actieMerk(o.id, 'nieuw', '1', o.b); naarNieuw(o.b || '', o.id); }; // ook eruit: naar zijn plek in de lijst (10 dec)
-  if (bewerkGewijzigd()) actieVraag(doe); else { actieDicht(); doe(); }
+  const o = bewerkStand.oud, r0 = o ? itemVan(o) : null;
+  if (!r0 || r0.klaar) return;
+  bewerkStand.inboxWil = !r0.nieuw;
+  /* Een fout in het scherm (naam, link): niets gedaan, het scherm blijft open en de wens vervalt. */
+  actieOpslaan();
+  bewerkStand.inboxWil = null;
 });
 $('actieWeg').innerHTML = PRULLENBAK;
 
