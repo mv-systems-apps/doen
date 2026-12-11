@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-dIrWGB5VgobVQiZtBxAPffglTwLrzSD2nxnMG4dPSDY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-5019YT9qjFw1fIgLvW4iPVQGQzz83sda8roik/0+avU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -347,7 +347,13 @@
   .rijmenu .menuvink{margin-left:auto;padding-left:12px;display:inline-flex}
   .merkuit{display:inline-flex}
   :root .merkuit.merkuit svg :is(path,circle){fill:var(--merk-uit);stroke:none} /* zwaarder dan de regel voor de donkere stand ([fill="#334E68"]), anders is het uitroepteken daar blauw (11 dec) */
-  .logrij .volgteken{display:inline-flex;vertical-align:-2px;margin-left:6px}
+  .pinelders{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 8px;border:1px solid var(--lijn);border-radius:var(--r);background:var(--oppervlak);color:var(--accent);font-size:15px;font-weight:600;cursor:pointer}
+  .mappin{display:inline-flex;align-items:center;gap:2px;color:var(--grijs);font-size:15px;margin-right:4px;flex-shrink:0}
+  .pinmap{display:flex;align-items:center;gap:8px;padding:10px 16px 2px;color:var(--grijs);font-size:15px}
+  .pinmap svg{width:20px;height:20px}
+  .logrij .nm.metvlag{display:flex;align-items:center}
+  .logrij .nmt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .logrij .volgteken{flex-shrink:0;display:inline-flex;vertical-align:-2px;margin-left:6px}
   .wdkop .logvolg{width:auto;min-width:34px;padding:0 5px}
   .logvolg .n{font-size:17px;color:var(--grijs);margin-right:3px} /* zoals het aantal bij het doosje */
   .logvolg[aria-pressed="true"] .n{color:var(--wit)}
@@ -563,7 +569,7 @@
   .heeftlink{display:inline-block;margin:-10px -10px -10px -2px;padding:10px;color:var(--accent);vertical-align:-1px;cursor:pointer}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .keuzerij .sub{display:block;font-size:17px;color:var(--grijs)}
-  section.blok,.loggroep,[data-blok]{scroll-margin:8px 0 14px} /* in beeld geschoven (openklappen): niet strak tegen de rand of de zoekbalk */
+  section.blok,.loggroep,[data-blok]{scroll-margin:8px 0 14px} .blok.loggroep{scroll-margin-top:68px} /* Gedaan: onder de vaste kop (60) */ /* in beeld geschoven (openklappen): niet strak tegen de rand of de zoekbalk */
   .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:auto;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:var(--achter);border-bottom:0;min-height:60px}
   #backupScherm:not([hidden]){display:flex;flex-direction:column;gap:12px}
   .wdkop h2{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;color:var(--tekst);overflow-wrap:anywhere;line-height:1.2}
@@ -623,7 +629,7 @@
   .kleuren button[aria-checked="true"]::before{inset:6px;box-shadow:0 0 0 2px var(--oppervlak),0 0 0 4px var(--tekst)}
   .kopbalk .volgorde[aria-pressed="true"]{background:var(--accent-vlak)}
   /* Aan: witte rondjes op het accent. */
-  .volgorde[aria-pressed="true"] svg{fill:var(--wit)}
+  :root .volgorde.volgorde[aria-pressed="true"] svg{fill:var(--wit)} /* ook donker: wint van de regel die #334E68 omkleurt (11 dec) */
   #keuze .naamveld{display:flex;flex-direction:column;gap:6px;padding:8px 16px 14px}
   #keuze .naamveld label{font-size:17px;font-weight:600;color:var(--accent)}
   #keuze .naamveld input{height:48px;box-sizing:border-box;border:2px solid var(--accent);padding:0 12px;font-size:20px;outline:none}
@@ -871,6 +877,8 @@
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
         <div class="veld"><span class="label2">Weergave</span><div class="dagen" id="platStandaard" role="radiogroup" aria-label="Weergave"></div></div>
         <div class="veld"><span class="label2">Sorteren</span><div class="dagen" id="sorteerStandaard" role="radiogroup" aria-label="Sorteren"></div></div>
+        <div class="veld"><span class="label2">Gedaan openen met</span><div class="dagen" id="gedaanStandaard" role="radiogroup" aria-label="Gedaan openen met"></div></div>
+        <div class="veld"><span class="label2">Gedaan: open</span><div class="dagen" id="gedaanOpen" role="radiogroup" aria-label="Gedaan: open"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="nieuwItemLabel">Nieuw item</span><button class="mveld" id="nieuwItem" type="button" aria-labelledby="nieuwItemLabel nieuwItem" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="lijstMerkLabel">Ster en ↓ achter de lijstnaam</span><button class="schakel" id="swLijstMerk" type="button" role="switch" aria-labelledby="lijstMerkLabel"></button></div>
@@ -934,7 +942,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-192</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-193</div>
   </section>
 </main>
 
@@ -2504,12 +2512,13 @@ function periodeTekst(d, vandaag, lang, o) {
   if (s === 'kwartaal') return (lang ? 'kwartaal ' : 'K') + d.slice(6) + jr;
   return s === 'jaar' ? j : '';
 }
-/* Wacht (11 dec). wachtStand: 'wacht' = staat in het blok Wacht; 'terug' = de dag is er (of de eigen datum is vandaag
-   of te laat): weer op zijn plek, met de zandloper tot je hem opent of afvinkt; '' = wacht niet. */
+/* Uitgesteld (11 dec; in de code "wacht"). wachtStand: 'wacht' = staat in het blok Uitgesteld; 'terug' = de dag is er:
+   weer op zijn plek, met het teken tot je hem opent of afvinkt; '' = niet uitgesteld. Uitstellen wint altijd (Mark,
+   11 dec): de eigen datum van de actie haalt hem niet terug, ook niet als die verloopt. */
 function wachtWaarde(v) { return v === '1' || periodeSoort(v) === 'dag' ? v : ''; }
 function wachtStand(x, vandaag) {
   if (!x.wacht || !x.open) return '';
-  return (x.wacht === '1' || x.wacht > vandaag) && !(x.begin && x.begin <= vandaag) ? 'wacht' : 'terug';
+  return x.wacht === '1' || x.wacht > vandaag ? 'wacht' : 'terug';
 }
 /* Open: nooit gedaan, of herhalend (klaar is dan de laatste keer). */
 function actieLijst(model) {
@@ -3490,6 +3499,12 @@ const KEUZES = {
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   /* Sorteermenu (per apparaat): op datum of A–Z, Per lijst of Eén lijst, Acties en Notities tonen. */
+  /* Universal pin (per apparaat): per map wat er vastgezet is ([id, naam, wacht]), bijgehouden zodra een map ingelezen
+     is; zo hoeft voor het signaal geen andere map ingelezen te worden. */
+  vastIndex: { lees: (v) => { vastIndex = {}; if (v && typeof v === 'object') for (const b of Object.keys(v)) if (ID_PATROON.test(b) && Array.isArray(v[b])) vastIndex[b] = v[b].filter((x) => Array.isArray(x) && ID_PATROON.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string').map((x) => [x[0], x[1], x[2]]); },
+    waarde: () => vastIndex, leeg: () => { vastIndex = {}; } },
+  gedaanStandaard: { lees: (v) => { gedaanStandaard = ['alles', 'w', 'm', 'k'].indexOf(v) !== -1 ? v : 'w'; }, waarde: () => gedaanStandaard, leeg: () => { gedaanStandaard = 'w'; } },
+  gedaanOpen: { lees: (v) => { gedaanOpen = v === 'recent' ? 'recent' : 'alles'; }, waarde: () => gedaanOpen, leeg: () => { gedaanOpen = 'alles'; } },
   /* Bewaard wordt de standaard uit Instellingen (11 dec): daarmee opent de app. Wisselen in het menu geldt tot je
      de app opnieuw opent (zoals het filter en Standaard tonen). */
   sorteerDatum: { lees: (v) => { sorteerStandaard = sorteerDatum = v === '1'; }, waarde: () => (sorteerStandaard ? '1' : ''), leeg: () => { sorteerStandaard = sorteerDatum = false; } },
@@ -3881,6 +3896,8 @@ let lijstMerk = true;         // Lijsten (per apparaat): ster of ↓ achter de n
 let compact = false;         // compacte modus (per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (per apparaat): op datum in plaats van A–Z
 let platLijst = false;       // Lijsten (per apparaat, alle mappen): één lijst zonder lijstkoppen
+let vastIndex = Object.create(null);
+let gedaanStandaard = 'w', gedaanOpen = 'alles'; // Gedaan (per apparaat, 11 dec): met welk filter het opent, en of alle dagen open staan of alleen de meest recente
 let sorteerStandaard = false, platStandaard = false; // waarmee de app opent (Instellingen, 11 dec); de twee hierboven zijn de stand van nu
 let toonActies = true, toonNotities = true; // Lijsten (per apparaat): nooit allebei uit
 /* Het filter uit de tekens vooraan in een zoekvak (zoekTekens, 7 dec): ! of - (prio) en ^ (vast). Geen gedeelde
@@ -3999,6 +4016,7 @@ function afgeleid() {
   const hier = huidigModel();
   acties = metB(actieLijst(hier), gekozen);
   notities = metB(notitieLijst(hier), gekozen);
+  vastBij();
 }
 
 /* Dag waarvoor het model het laatst is uitgerekend. Verandert
@@ -6055,7 +6073,10 @@ function logOpenen() { toonScherm('gedaan'); }
 /* Het tabblad Gedaan tekenen: op Alles, Herhaal uit, zoeken leeg. */
 function gedaanTonen() {
   const c = GEDAAN;
-  logStand.open = true; logStand.max = perKeer; logStand.z = ''; logStand.filter = 'alles'; logStand.herhaal = false; logStand.volg = false; logStand.anders = new Map();
+  logStand.open = true; logStand.max = perKeer; logStand.z = ''; logStand.herhaal = false; logStand.volg = false; logStand.anders = new Map();
+  /* Openen op het filter uit Instellingen (11 dec, Mark; standaard de afgelopen week); is er in die periode niets
+     gedaan, dan op Alles (anders opent Gedaan leeg). */
+  { const g = gedaanStandaard === 'alles' ? '' : gedaanFilterGrens(gedaanStandaard, new Date()); logStand.filter = !g || gedaanRegels().some((x) => x.tijd.slice(0, 10) >= g) ? gedaanStandaard : 'alles'; }
   const doel = $(c.doel);
   /* Geen terug-pijl (een tabblad); links het doosje, rechts de filters; de titel voor de schermlezer. */
   doel.innerHTML = '<div class="wdkop"><h2></h2></div><div class="loglijst"></div>';
@@ -6135,8 +6156,10 @@ function tekenLog() {
   /* Alles in- of uitklappen (11 dec), zoals in Lijsten: op de bovenste kop, over de dagen die er nu staan (het aantal
      regels is begrensd door "per keer", dus ook alles open blijft licht). Niet tijdens zoeken (dan staat alles open). */
   const dagen = z ? [] : [...new Set(alle.slice(0, logStand.max).map((x) => x.tijd.slice(0, 10)))];
-  const dagOpen = (d) => !!z || (d === recent) !== logAnders().has(d);
-  const allesKnop = dagen.length > 1 ? allesKlapKnopMaken(() => dagen.every(dagOpen), (o) => { const an = logAnders(); for (const d of dagen) { if ((d === recent) !== o) an.add(d); else an.delete(d); } tekenLog(); }) : null;
+  /* Wat vanzelf open staat (Instellingen, 11 dec): alle dagen van het filter, of alleen de meest recente dag. */
+  const vanzelf = (d) => gedaanOpen === 'alles' || d === recent;
+  const dagOpen = (d) => !!z || vanzelf(d) !== logAnders().has(d);
+  const allesKnop = dagen.length > 1 ? allesKlapKnopMaken(() => dagen.every(dagOpen), (o) => { const an = logAnders(); for (const d of dagen) { if (vanzelf(d) !== o) an.add(d); else an.delete(d); } tekenLog(); }) : null;
   for (const x of alle.slice(0, logStand.max)) {
     const d = x.tijd.slice(0, 10);
     if (d !== dag) {
@@ -6159,7 +6182,8 @@ function tekenLog() {
     /* Geen tijdstip (de dag zegt genoeg). */
     r.innerHTML = '<span class="nm"></span>';
     r.querySelector('.nm').textContent = x.naam;
-    if (x.volg) r.querySelector('.nm').appendChild(volgTeken());
+    /* De vlag ná de naam, buiten het afkappen (11 dec): bij een lange naam blijft hij staan. */
+    if (x.volg) { const nm = r.querySelector('.nm'), t = document.createElement('span'); t.className = 'nmt'; t.textContent = x.naam; nm.textContent = ''; nm.classList.add('metvlag'); nm.append(t, volgTeken()); }
     /* De periode van toen (zonder "nu" of "vandaag") en de notitie op één regel. */
     if (x.datum) { r.classList.add('metnotitie'); r.appendChild(archiefDatumRegel(x, vandaag)); }
     if (x.notitie && notitieZonderTags(x.notitie)) { r.classList.add('metnotitie'); r.appendChild(notitieRegel({ notitie: x.notitie })); }
@@ -7327,6 +7351,8 @@ function mapRij(c, o) {
   r.querySelector('.mapknop').setAttribute('tabindex', '-1'); r.querySelector('.mapknop').setAttribute('aria-hidden', 'true');
   r.querySelector('.nm').textContent = c.naam;
   if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink(null, c.link)); // het linkteken achter de naam (tik: het leesvenster)
+  /* Universal pin (11 dec): een punaise met het aantal vastgezette items van deze map, vóór het pijltje. */
+  if (!o.greep) { const n = vastIn(c.id).length; if (n) { const p = document.createElement('span'); p.className = 'mappin'; p.setAttribute('role', 'img'); p.setAttribute('aria-label', n + ' vastgezet'); p.innerHTML = icoon('PIN', { vul: ACCENT, maat: 16 }) + '<span></span>'; p.lastChild.textContent = String(n); r.querySelector('.naar').before(p); } }
   /* De ster of ↓ achter de naam; geen ster onder de kop Favorieten (de kop zegt het al), wel bij Huidig. */
   const merk = merkVan(c);
   if (merk && merk !== o.geenMerk) blokMerk(r.querySelector('.nm'), merk); // niet het teken dat de kop al heeft
@@ -8027,6 +8053,62 @@ function linkNaamPassen(rij) {
   while (laag < hoog) { const mid = (laag + hoog + 1) >> 1; if (breed(mid) <= ruimte) laag = mid; else hoog = mid - 1; }
   nm.style.maxWidth = Math.ceil(breed(laag) + 1) + 'px';
 }
+/* Universal pin (11 dec): wat in een andere map vastgezet is. Alleen uit de kopieën die op dit apparaat staan (geen
+   verkeer); wat uitgesteld is of gedaan telt niet. vastIn(b): de vastgezette open items van één map; vastElders(): per
+   andere map (dan de gekozen) die er heeft. */
+function vastBij() {
+  let anders = false;
+  for (const [b, m] of modellen) {
+    const uit = [];
+    for (const r of m.items.values()) {
+      if (r.vast !== '1') continue;
+      const x = r.soort === 'notitie' ? notitieVan(r, m) : actieVan(r, m);
+      if (x.open) uit.push([r.id, x.naam, r.wacht || '']);
+    }
+    uit.sort((x, y) => x[1].localeCompare(y[1], 'nl') || (x[0] < y[0] ? -1 : 1));
+    const oud = vastIndex[b] || [];
+    if (oud.length === uit.length && oud.every((x, i) => x[0] === uit[i][0] && x[1] === uit[i][1] && x[2] === uit[i][2])) continue;
+    if (uit.length) vastIndex[b] = uit; else delete vastIndex[b];
+    anders = true;
+  }
+  if (anders) keuzeBewaren('vastIndex');
+}
+function vastIn(b) {
+  const vandaag = datumTekst(new Date());
+  return (vastIndex[b] || []).filter((x) => wachtStand({ wacht: x[2], open: true }, vandaag) !== 'wacht').map((x) => ({ id: x[0], naam: x[1], b }));
+}
+function vastElders() {
+  const uit = [];
+  for (const c of Array.from(centraalModel.mappen.values()).sort((x, y) => x.naam.localeCompare(y.naam, 'nl'))) {
+    if (c.id === gekozen) continue;
+    const items = vastIn(c.id);
+    if (items.length) uit.push({ c, items });
+  }
+  return uit;
+}
+/* Het signaal rechts in de kop Vastgezet: een punaise met het aantal; een tik opent het venster met die items per map. */
+function vastEldersKnop(n) {
+  const k = document.createElement('button');
+  k.type = 'button'; k.className = 'pinelders'; k.id = 'pinElders'; k.setAttribute('aria-label', 'Vastgezet in andere mappen, ' + n); k.setAttribute('aria-haspopup', 'dialog');
+  k.innerHTML = icoon('PIN', { vul: ACCENT, maat: 16 }) + '<span></span>'; k.lastChild.textContent = String(n);
+  k.addEventListener('click', vastEldersVenster);
+  return k;
+}
+/* Het venster: per map (mapicoon en naam) de vastgezette items; een tik brengt je naar die map en dat item. */
+function vastEldersVenster() {
+  const groepen = vastElders(), k = keuzePaneel('Vastgezet in andere mappen');
+  const o = k.querySelector('.opties'); o.textContent = '';
+  for (const g of groepen) {
+    const kop = document.createElement('div'); kop.className = 'pinmap'; kop.innerHTML = MAP_IC(kleurVan(g.c)) + '<span></span>'; kop.lastChild.textContent = g.c.naam; o.appendChild(kop);
+    for (const x of g.items) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'optie pinitem'; b.dataset.id = x.id; b.dataset.b = g.c.id;
+      b.innerHTML = '<span class="nm"></span>'; b.firstChild.textContent = x.naam;
+      b.addEventListener('click', () => { sluitKeuze(); naarItem(g.c.id, x.id); });
+      o.appendChild(b);
+    }
+  }
+  keuzeTonen(k);
+}
 /* Volgen: de vlag (als pad voor een filterknop, en als teken achter de naam in Gedaan). */
 const VLAG_PAD = (k) => '<path d="M6 21V4"></path><path d="M6 4.5h11.5l-2.6 3.8 2.6 3.8H6z" fill="' + k + '"></path>';
 function volgTeken() {
@@ -8057,10 +8139,13 @@ function wachtTeken() {
 }
 /* In het blok Wacht: "tot vr 18 dec" op de plek van de datum; zonder dag niets. */
 function wachtRegel(x, vandaag) {
-  if (x.wacht === '1') return null;
-  const w = document.createElement('span'); w.className = 'wanneer';
-  const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
-  dagIn(dt, 'tot ', periodeRegel(x.wacht, vandaag));
+  /* Is de eigen datum van de actie te laat, dan staat die er ook (rood, zoals in de lijst), vóór "tot …": zo verloopt
+     er niets ongezien in Uitgesteld. */
+  const laat = !!x.eind && x.eind < vandaag ? wanneerRegel(x, vandaag, 'wacht') : null;
+  if (x.wacht === '1') return laat;
+  const w = laat || document.createElement('span'); w.className = laat ? w.className : 'wanneer';
+  const dt = document.createElement('span'); dt.className = 'pasblok wachttot'; w.appendChild(dt);
+  dagIn(dt, laat ? ' · tot ' : 'tot ', periodeRegel(x.wacht, vandaag));
   return w;
 }
 function naamMetTeken(rij, teken) { let nr = rij.querySelector('.nmrij'); if (!nr) { nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm); } nr.append(teken); }
@@ -8358,7 +8443,7 @@ function lijstenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   /* Zonder titel (geen map gekozen): alleen de rijen, niet inklapbaar. */
   const open = !titel || zoekend || !blokDicht(sleutel);
   const klik = () => { blokWissel(sleutel); tekenLijsten(); };
-  const tal = String(o.tal !== undefined ? o.tal : rijen.length);
+  const tal = o.leeg ? '' : String(o.tal !== undefined ? o.tal : rijen.length);
   const pijl = open;
   const kop = !titel ? null : o.lijstId !== undefined
     ? lijstKop(titel, tal, pijl, klik, o.lijstId, o.alles)
@@ -9149,12 +9234,21 @@ function tekenLijsten() {
     actief: z ? lijstenStand.zoekIn : lijstenStand.filter, gekozen, platLijst, vertrekt: lijstenStand.vertrekt, vandaag, sorteerDatum,
     lijsten: gekozen ? lijstVolgorde(huidigModel()) : [], volgVan: nieuwVolgorde });
   tekenLijstenFilters(open, vandaag, !!z, z ? lijstenStand.zoekIn : lijstenStand.filter, zichtN.length);
+  /* Universal pin: staat er in een andere map iets vast, dan krijgt de kop Vastgezet het signaal; heeft de eigen map
+     niets vastgezet, dan komt die kop er alleen voor het signaal (bovenaan, zonder regels). Niet tijdens zoeken. */
+  const elders = z ? 0 : vastElders().reduce((n, g) => n + g.items.length, 0);
+  if (elders && !blokken.some((b) => b[0] === 'vast')) blokken.unshift(['vast', 'Vastgezet', [], { pin: true, leeg: true }]);
   const sleutels = [];
-  for (const b of blokken) if (b[1] && b[0] !== 'wacht') sleutels.push(b[0]); // Uitgesteld doet niet mee met alles klappen
+  for (const b of blokken) if (b[1] && b[0] !== 'wacht' && !(b[3] && b[3].leeg)) sleutels.push(b[0]); // Uitgesteld doet niet mee met alles klappen
   /* Alles klappen op de eerste kop (niet tijdens zoeken: dan staat alles open; niet met alleen Eén lijst of zonder map). */
   const alles = !z && sleutels.length ? kopKnoppen(sleutels) : null;
   let eerste = true;
-  for (const [sleutel, titel, rijen, o] of blokken) { lijstenBlok(doel, sleutel, titel, rijen, vandaag, Object.assign({}, o, eerste && titel && alles ? { alles } : {})); if (titel) eerste = false; }
+  for (const [sleutel, titel, rijen, o] of blokken) {
+    const extra = eerste && titel && alles && !(o && o.leeg) ? { alles } : {};
+    if (sleutel === 'vast' && elders) { const kn = vastEldersKnop(elders); if (extra.alles) extra.alles.prepend(kn); else { const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(kn); extra.knop = w; } }
+    lijstenBlok(doel, sleutel, titel, rijen, vandaag, Object.assign({}, o, extra));
+    if (titel && !(o && o.leeg)) eerste = false;
+  }
   /* Zoeken: wat gedaan is staat in het tabblad Gedaan; onderaan "In Gedaan n" (zoals Gedaan zelf zoekt, op naam en notitie). */
   const inGedaan = z ? gedaanRegels().filter((x) => logZoekVorm(x).indexOf(z) !== -1).length : 0;
   if (!blokken.length && !inGedaan) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z || tk.vast ? 'Niets gevonden' : tk.prio ? 'Niets ' + PRIO_NAAM[tk.prio] + 's' : 'Geen acties of notities'; doel.appendChild(p); }
@@ -10450,7 +10544,10 @@ function tekenInstellingen() {
   /* Weergave en Sorteren (11 dec): de standaard waarmee de app opent; kiezen zet ook de stand van nu. */
   for (const [id, keuzes, nu, zet] of [
     ['platStandaard', [[false, 'Per lijst'], [true, 'Eén lijst']], platStandaard, (x) => { platStandaard = platLijst = x; keuzeBewaren('platLijst'); if (x) lijstKeusWeg(); }],
-    ['sorteerStandaard', [[true, 'Op datum'], [false, 'A–Z']], sorteerStandaard, (x) => { sorteerStandaard = sorteerDatum = x; keuzeBewaren('sorteerDatum'); }]]) {
+    ['sorteerStandaard', [[true, 'Op datum'], [false, 'A–Z']], sorteerStandaard, (x) => { sorteerStandaard = sorteerDatum = x; keuzeBewaren('sorteerDatum'); }],
+    /* Gedaan (11 dec): met welk filter het tabblad opent, en wat dan open staat. */
+    ['gedaanStandaard', [['alles', 'Alles'], ['w', 'Week'], ['m', 'Maand'], ['k', '3 mnd']], gedaanStandaard, (x) => { gedaanStandaard = x; keuzeBewaren('gedaanStandaard'); }],
+    ['gedaanOpen', [['alles', 'Alle dagen'], ['recent', 'Laatste dag']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {
     const el = $(id); el.innerHTML = '';
     for (const [waarde, naam] of keuzes) {
       const b = document.createElement('button');

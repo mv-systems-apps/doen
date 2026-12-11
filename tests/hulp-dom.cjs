@@ -219,7 +219,9 @@ async function start(od, vooraf, gedeeld, adres) {
       const t = req.result.transaction('kv', 'readwrite');
       t.objectStore('kv').put({ access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() }, 'auth');
       t.objectStore('kv').put({ naam: 'Apps/doen' }, 'map');
-      const kv = Object.assign({}, vooraf || {});
+      /* Gedaan opent in de tests op Alles met alleen de meest recente dag open (zoals vóór 11 dec; de tests van toen gaan
+         daarvan uit). De standaard van de app (Week, alle dagen open) test deel 5zE1, dat deze twee leeg laat. */
+      const kv = Object.assign({ gedaanStandaard: 'alles', gedaanOpen: 'recent' }, vooraf || {});
       for (const [k, v] of Object.entries(kv)) if (v !== undefined) t.objectStore('kv').put(v, k);
       t.oncomplete = () => { req.result.close(); resolve(); };
       t.onerror = () => reject(t.error);

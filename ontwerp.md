@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (11-12-2026): in gebruik, versie 1352952-192, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (11-12-2026): in gebruik, versie 1352952-193, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -517,3 +517,20 @@ het doosje van Gedaan.
   het toestel; op een toestel met 12-uursklok dus met AM/PM).
 - Datums altijd dd-mm-jjjj: in het Gedaan-venster de tekst zelf, met het datumveld van de browser onzichtbaar erover (een tik
   opent de kalender van het toestel), zoals in het bewerkscherm.
+
+## Aanvulling 11 dec (193): uitstellen wint, Gedaan openen, universal pin
+
+- **Uitstellen wint altijd.** Een uitgesteld item staat in Uitgesteld, ook als zijn eigen datum verstreken is; pas na
+  de tot-datum (of Hervatten) komt het terug. De regel toont de eigen (verlopen) datum en daarachter "· tot …".
+- **Gedaan openen.** Twee instellingen (Instellingen, blok Lijsten): "Gedaan openen met" (Alles, Week, Maand, 3 mnd;
+  standaard Week) en "Gedaan: open" (Alle dagen, Laatste dag; standaard Alle dagen). Is de gekozen periode leeg, dan
+  opent Gedaan op Alles. De knop alles klappen werkt op de dagen van het gekozen filter.
+- **Universal pin.** Staat er in een andere map iets vastgezet (open, niet uitgesteld), dan toont de kop Vastgezet op
+  Lijsten rechts een punaise met het aantal; heeft de eigen map niets vastgezet, dan staat die kop er alleen voor het
+  signaal. Een tik opent een venster met die items per map; een tik op een item gaat naar die map en dat item. In het
+  tabblad Mappen staat per map een punaise met het aantal. De app houdt per map een kleine index bij (vastIndex, op het
+  apparaat) zodra een map ingelezen is; voor het signaal wordt dus geen andere map ingelezen en er is geen verkeer.
+  Niet tijdens zoeken.
+- **Kleine verbeteringen (11 dec, avond).** Volgordeknop bij Favorieten in donker: witte puntjes op het vlak. In Gedaan
+  staat de vlag van Volgen buiten het afgekapte deel van de naam. Een opengeklapte dag in Gedaan schuift tot onder de
+  vaste kop (de dagkop blijft zichtbaar).

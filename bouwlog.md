@@ -752,3 +752,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 18dq. **11 dec (versie 1352952-191, Mark):** de kop van het blok Uitgesteld toont het icoon in plaats van het woord (`o.uitstel`, dezelfde weg als `o.pin` en `o.inbox`). Een controle in deel 5zDU en een mutatie.
 
 18dr. **11 dec (versie 1352952-192, Mark):** het veld Tags van map en lijst zonder #: `schoonTags` zet voor elk woord zonder # een #, `tagsToon` haalt ze weg voor het veld. Het bewaarde formaat en het schema zijn niet gewijzigd. Deel 5zDR aangepast, drie mutaties. Ook in 192 (Mark, na gebruik): het teken Uitgesteld in een regel 20 px en gecentreerd (gemeten naast het inbox-teken: 19 bij 16 px tegen 15 bij 15 px en 2 px lager); de knop Volgen in Gedaan links van de filters met het aantal ervoor (17 px, zoals het aantal bij het doosje); de knop alles in- of uitklappen op de bovenste dagkop van Gedaan (`allesKlapKnopMaken`, over de dagen die er staan). Deel 5zE0 (zes controles), twee opmaakcontroles, vier mutaties. Verder in 192: Uitgesteld altijd dicht (`lijstenStand.wachtOpen` = filter en map waarin hij open staat; `toonScherm` wist het); `cursorInBeeld` rekent met de onderkant van de vaste kop (in de browser gemeten: de cursorregel stond 42 px achter de kop, nu 8 px eronder); `scroll-margin` op de blokken. De melding dat het scherm na openklappen "net niet genoeg" schuift is niet nagebootst: de marge is de waarschijnlijke oorzaak, niet gemeten op zijn telefoon. Nog in 192 (Mark: het neutrale uitroepteken lijkt niet grijs): in de donkere stand won de regel `:root.donker [fill="#334E68"]` van `.merkuit`, waardoor het uitroepteken blauw was (gemeten: rgb 59,97,133 tegen 91,101,115 voor --merk-uit); de regel is zwaarder gemaakt; opmaakcontrole in licht en donker. Bij 188 stond al dat de donkere stand niet getest was.
+
+## 18ds — 193: uitstellen wint, Gedaan openen (instellingen), universal pin (11 dec)
+
+- wachtStand: uitgesteld wint van de eigen datum; wachtRegel toont eigen datum + "· tot …".
+- KEUZES gedaanStandaard (alles|w|m|k, standaard w) en gedaanOpen (alles|recent, standaard alles); gedaanTonen kiest het
+  filter (lege periode → Alles); Instellingen: #gedaanStandaard, #gedaanOpen. tests/hulp-dom.cjs start() zet voor de
+  bestaande delen het oude gedrag (alles/recent).
+- Universal pin: vastIn(b), vastElders(), vastEldersKnop (#pinElders), vastEldersVenster; lege kop Vastgezet
+  ({leeg:true}) telt niet mee voor alles klappen; .mappin in mapRij.
+- Tests: deel 5zE1 (Gedaan openen), 5zE2 (universal pin), kern Uitgesteld aangepast; mutaties erbij.
+- Universal pin leest geen andere mappen in: KEUZE vastIndex ([id, naam, wacht] per map), bijgewerkt in afgeleid()
+  via vastBij() voor de ingelezen modellen; vastIn(b) leest alleen de index (5zBV bleef zo groen).
+- Donker: `:root .volgorde.volgorde[aria-pressed="true"] svg`; Gedaan: .nm.metvlag met .nmt (vlag buiten het afkappen);
+  `.blok.loggroep{scroll-margin-top:68px}`. Opmaakcontrole erbij.

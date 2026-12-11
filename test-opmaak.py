@@ -360,6 +360,19 @@ async def main():
           }
           donkerZetten({ stand: 'uit' }); handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'pn901' }], gekozen)); afgeleid(); await w(); return uit.join(); }''')
         check('prioriteitsknop op neutraal: het uitroepteken grijs in de knop en in het menu, licht en donker', r == 'true,true', r)
+        # De volgordeknop bij Favorieten, ingedrukt in de donkere stand (11 dec, schermafdruk van Mark: een egaal vlak): de
+        # puntjes zijn wit, niet de kleur van het vlak. En in Gedaan schuift een opengeklapte dag onder de vaste kop (68).
+        r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250));
+          const soort = Object.keys(VELDEN).find((k) => /map/.test(k)), al = new Set(centraalModel.mappen.keys());
+          for (const [id, naam] of [['mproef01', 'Proef een'], ['mproef02', 'Proef twee']]) centraalModel.mappen.set(id, recordUitJson(soort, id, { naam, fav: '1' }));
+          donkerZetten({ stand: 'aan' }); await w(); window.__doen.toonScherm('mappen'); tekenMappen(); await w(100);
+          document.querySelector('.volgorde').click(); await w(100);
+          const k = document.querySelector('.volgorde'), uit = getComputedStyle(k.querySelector('svg')).fill + '|' + (getComputedStyle(k).backgroundColor !== getComputedStyle(k.querySelector('svg')).fill);
+          k.click(); for (const id of ['mproef01', 'mproef02']) if (!al.has(id)) centraalModel.mappen.delete(id);
+          donkerZetten({ stand: 'uit' }); tekenMappen(); window.__doen.toonScherm('doen'); await w();
+          const e = document.createElement('section'); e.className = 'blok loggroep'; document.body.appendChild(e); const sm = getComputedStyle(e).scrollMarginTop; e.remove();
+          return uit + '|' + sm; }''')
+        check('volgordeknop ingedrukt, donker: witte puntjes op het vlak; dag in Gedaan schuift onder de vaste kop', r == 'rgb(255, 255, 255)|true|68px', r)
         # Het teken Uitgesteld achter de naam (11 dec: leek kleiner dan het inbox-teken en stond lager): ongeveer even groot
         # en op dezelfde hoogte als het inbox-teken ernaast.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.toonScherm('doen');

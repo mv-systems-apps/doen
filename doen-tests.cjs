@@ -414,14 +414,14 @@ controle('lijstenBlokken: Vastgezet bovenaan, Nieuw eronder (niet dubbel), dan L
   const r = B(stBasis({ acties: [it('a', { vast: '1', lijst: 'l1' }), it('n', { nieuw: true, vast: '1' }), it('b', { lijst: 'l1' }), it('c')] }));
   return gelijk(blokSleutels(r), 'vast=a nieuw=n lijst:=c lijst:l1=b lijst:l2=');
 });
-controle('lijstenBlokken: Wacht (11 dec) onderaan bij Alles en Later, niet in zijn lijst, Vastgezet of Nieuw; terug op de dag of bij een eigen datum die er is; zoeken vindt het gewoon', () => {
+controle('lijstenBlokken: Uitgesteld (11 dec) onderaan bij Alles en Later, niet in zijn lijst, Vastgezet of Nieuw; terug op de dag; de eigen datum haalt niet terug (uitstellen wint); zoeken vindt het gewoon', () => {
   const B = blokkenOmgeving();
   const ac = [it('a', { lijst: 'l1' }), it('w1', { lijst: 'l1', wacht: '1' }), it('w2', { lijst: 'l1', wacht: '2026-11-25', vast: '1' }), it('w3', { wacht: '2026-11-23', nieuw: true }),
     it('t1', { lijst: 'l1', wacht: '2026-11-21' }), it('t2', { lijst: 'l1', wacht: '1', datum: '2026-11-20', begin: '2026-11-20', eind: '2026-11-20' }), it('g', { lijst: 'l1', wacht: '1', open: false })];
   const alles = B(stBasis({ acties: ac, notities: [it('nw', { soort: 'notitie', wacht: '1' })] }));
   const later = B(stBasis({ acties: ac, actief: 'later' })), nu = B(stBasis({ acties: ac, actief: 'nu' })), zoek = B(stBasis({ acties: ac, z: 'x', actief: '' }));
   return gelijk([blokSleutels(alles), alles.open.map((x) => x.id).join(), blokSleutels(later), blokSleutels(nu), blokSleutels(zoek)].join(' | '),
-    'lijst:l1=a+t1+t2 lijst:l2= wacht=w3+w2+nw+w1 | a,t1,t2 | wacht=w3+w2+w1 | lijst:l1=t2 | zoek=w2+a+t1+t2+w1+w3');
+    'lijst:l1=a+t1 lijst:l2= wacht=w3+w2+nw+t2+w1 | a,t1 | wacht=w3+w2+t2+w1 |  | zoek=w2+a+t1+t2+w1+w3');
 });
 controle('lijstenBlokken: in een filter verdwijnen lege lijsten en Nieuw; Vastgezet blijft (ook buiten het filter)', () => {
   const B = blokkenOmgeving();
