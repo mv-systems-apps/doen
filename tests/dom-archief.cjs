@@ -492,7 +492,7 @@ module.exports = async () => {
     w.eval('sluitKeuze()'); await stil(30);
     w.eval('gedaanBewerken("ht001", "")'); await stil(60);
     await typ(d.getElementById('lzNotitie'), 'klaar #l');
-    controle('bewerkvenster van een archiefregel: ook', lijstje() === 'ladder:1', lijstje());
+    controle('bewerkvenster van een archiefregel: ook (11 dec: "#l" vindt ook bellen en zolder; wat met l begint staat bovenaan)', lijstje() === 'ladder:1 bellen:1 zolder:1', lijstje());
     w.eval('sluitKeuze()'); await stil(30);
     /* zoeken in Gedaan */
     d.getElementById('tab-gedaan').click(); await stil(60);
