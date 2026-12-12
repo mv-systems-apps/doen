@@ -882,3 +882,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   vorm ("+1w · 14–20 dec"); de korte vorm blijft "+1 wk". Geldt ook in het datumveld. tests/datumvormen.json opnieuw
   vastgelegd. Twee mutaties erbij. Op verzoek alleen de geraakte delen en de mutaties gedraaid, niet de volledige reeks.
 
+## 18ee — 201: alles klappen in Mappen en het mapscherm; kop Zonder lijst (Mark, 12 dec)
+
+- allesKlapStand(isOpen, zetOpen, teken): blokken melden zich met neem(sleutel), het eerste krijgt de knop; klaar() haalt
+  hem weg bij minder dan twee blokken. kopKnopSamen: volgorde en alles klappen samen in één kop.
+- tekenMappen (fav, rest, overig) en tekenMapScherm (los, m:fav, m:rest, m:overig); mapLosBlok en tekenLijstBeheer krijgen
+  de stand mee. Fout hersteld: in de kop Zonder lijst stonden aantal en pijltje links (de naam is daar verborgen).
+- Deel 5zE7 in dom-mappen, drie mutaties. Alleen de geraakte delen en de mutaties gedraaid.
+

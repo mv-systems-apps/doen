@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (12-12-2026): in gebruik, versie 1352952-200, formaat 135295C-276. Dit document beschrijft de app **zoals hij
+Status (12-12-2026): in gebruik, versie 1352952-201, formaat 135295C-276. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -238,6 +238,7 @@ het doosje van Gedaan.
   Kop van Vastgezet: alleen de punaise (het woord voor de schermlezer); in dat blok geen punaise in de regel, elders wel.
 - Menu van de titelbalk (7 dec): met het toetsenbord of een schermlezer via de knop **Menu** (pas zichtbaar met focus,
   links in de titelbalk). Verder **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd Donker. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
+- **Alles in- of uitklappen in Mappen en het mapscherm** (12 dec, versie 201, Mark): de knop van Lijsten staat ook op de bovenste inklapkop van Mappen (Favorieten, Mappen, Overig) en van het mapscherm (Zonder lijst, Favorieten, Lijsten, Overig), direct links van het klappijltje (rechts van de volgordeknop). Staat alles open, dan klapt hij alles dicht; anders alles open. Niet tijdens zoeken en niet met maar één inklapbaar blok. In de kop Zonder lijst staan het aantal en het pijltje rechts, zoals bij de andere koppen.
 - Knop links in de zoekbalk: vergrootglas (menu: /, *, @, =, ^, !, -, #; 7 dec: @ en = onder *); na ! of ↓ dat icoon, achtergrond altijd lichtgrijs.
 - Eén lijst en zoeken: één blok zonder koppen, vastgezet eerst, de lijst achter de datum.
 - De regel **Gedaan** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit

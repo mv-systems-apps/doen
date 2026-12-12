@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-pdNLx9TS111IEjvY6SaZ3VnVljNq5IiRPUAPgJbU7H0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-BJtiYQjeb+Uv2gyt7q+aeUOFVNNPWPpMB6DNFlKOt4s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -621,6 +621,7 @@
   .doeldoel .lnm{overflow:hidden;text-overflow:ellipsis}
   .doeldoel.zonder .lnm{font-style:italic}
   .lijstkop.zonderlijst .lnm{color:var(--grijs);font-style:italic}
+  .kopbalk.zonderlijst .tal{margin-left:auto} /* de naam is hier alleen voor de schermlezer: het aantal en het pijltje toch rechts (12 dec) */
   .maprij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .maprij .tal{flex-shrink:0;font-size:17px;color:var(--grijs);padding-right:8px}
   .maprij.huidig{box-shadow:inset 6px 0 0 var(--streep)}
@@ -948,7 +949,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-200</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-201</div>
   </section>
 </main>
 
@@ -7424,7 +7425,7 @@ function mapBlok(doel, titel, aantal, lijst, o) {
   const open = !sleutel || !mapStand.dicht[sleutel];
   let kop;
   if (sleutel) {
-    const knop = o.knop || null;
+    const knop = kopKnopSamen(o.knop, o.alles ? o.alles.neem(sleutel) : null);
     kop = knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(aantal), open, knop, klik: () => { mapStand.dicht[sleutel] = !mapStand.dicht[sleutel]; tekenMappen(); } })
       : klapKop(titel, String(aantal), open, () => { mapStand.dicht[sleutel] = !mapStand.dicht[sleutel]; tekenMappen(); });
   } else { kop = vasteKop({ titel, niveau: 'h2', naamKlasse: '' }); if (o.huidig) huidigArchiefKnop(kop); }
@@ -7482,18 +7483,20 @@ function tekenMappen() {
   if (huidig) mapBlok(doel, 'Huidig', 1, [huidig], { huidig: true });
   const rest = alle.filter((c) => !huidig || c.id !== huidig.id);
   const fav = mapStand.volgorde ? favorieten() : favorieten().filter((c) => !huidig || c.id !== huidig.id);
+  const alles = allesKlapStand((k) => !mapStand.dicht[k], (k, o) => { mapStand.dicht[k] = !o; }, tekenMappen);
   if (fav.length) {
     const knop = document.createElement('button');
     knop.type = 'button'; knop.className = 'icoonknop volgorde'; knop.setAttribute('aria-pressed', String(mapStand.volgorde));
     knop.setAttribute('aria-label', 'Volgorde');
     knop.innerHTML = GREEP;
     knop.addEventListener('click', () => { mapStand.volgorde = !mapStand.volgorde; mapStand.dicht.fav = false; tekenMappen(); });
-    mapBlok(doel, 'Favorieten', fav.length, fav, { sleutel: 'fav', knop, greep: mapStand.volgorde, geenMerk: 'fav' });
+    mapBlok(doel, 'Favorieten', fav.length, fav, { sleutel: 'fav', knop, alles, greep: mapStand.volgorde, geenMerk: 'fav' });
   }
   /* Favorieten, Mappen, Overig (↓, standaard dicht). */
   const over = rest.filter((c) => !favNr(c) && !opzij(c)), overig = rest.filter(opzij);
-  if (over.length) mapBlok(doel, 'Mappen', over.length, over, { sleutel: 'rest' });
-  if (overig.length) mapBlok(doel, 'Overig', overig.length, overig, { sleutel: 'overig', geenMerk: 'laag' });
+  if (over.length) mapBlok(doel, 'Mappen', over.length, over, { sleutel: 'rest', alles });
+  if (overig.length) mapBlok(doel, 'Overig', overig.length, overig, { sleutel: 'overig', alles, geenMerk: 'laag' });
+  alles.klaar();
   if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Geen mappen'; doel.appendChild(p); }
   if (gekozen && zonderMapZichtbaar()) zonderBlok('Zonder map');
 }
@@ -7564,8 +7567,10 @@ function tekenMapScherm() {
   const inhoud = doel.querySelector('.mapinhoud');
   if (!(kopieVan(mapSchermStand.id) && modelVan(mapSchermStand.id))) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = navigator.onLine ? 'Laden…' : 'Niet beschikbaar zonder verbinding'; inhoud.appendChild(p); return; }
   const q = mapFilter().rest, z = zoekVorm(q); // ^ ! - vooraan filteren de onderdelen zelf (mapFilter)
-  if (!z) mapLosBlok(inhoud, mapSchermStand.id);
-  const lijsten = tekenLijstBeheer(inhoud, mapSchermStand.id, mapSchermStand.volgorde && !z, () => { mapSchermStand.volgorde = !mapSchermStand.volgorde; tekenMapScherm(); }, z) !== false;
+  const alles = z ? null : allesKlapStand((k) => (k === 'los' ? mapSchermStand.losOpen : !blokDicht(k)), (k, o) => { if (k === 'los') mapSchermStand.losOpen = o; else blokZet(k, !o); }, () => { keuzeBewaren('doenDicht'); tekenMapScherm(); });
+  if (!z) mapLosBlok(inhoud, mapSchermStand.id, alles);
+  const lijsten = tekenLijstBeheer(inhoud, mapSchermStand.id, mapSchermStand.volgorde && !z, () => { mapSchermStand.volgorde = !mapSchermStand.volgorde; tekenMapScherm(); }, z, alles) !== false;
+  if (alles) alles.klaar();
   const treffers = z && q[0] !== '/' ? mapTreffers(inhoud, mapSchermStand.id, q) : false; // # zoekt op tag
   if (!lijsten && !treffers) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; inhoud.appendChild(p); }
 }
@@ -7696,17 +7701,20 @@ function actiesOpVolgorde(laat, act) {
 /* Lijst? in het mapscherm: bovenaan, grijs en inklapbaar (bij openen dicht), de open acties en notities
    zonder lijst; een tik opent het bewerkscherm. Niet tijdens zoeken (dan staan ze bij de treffers).
    Alleen tellen zolang het blok dicht is; sorteren pas als het open is. */
-function mapLosBlok(doel, b) {
+function mapLosBlok(doel, b, alles) {
   const m = modelVan(b);
   const los = [];
   const f = mapFilter();
   for (const r of m.items.values()) if (!isGedaan(r) && filterPast(f, r) && !(r.lijst && m.lijsten.has(r.lijst))) los.push(r);
   if (!los.length) return;
   const sec = document.createElement('section'); sec.className = 'blok'; sec.id = 'mapLos';
-  const lk = klapKop('Zonder lijst', String(los.length), mapSchermStand.losOpen, () => { mapSchermStand.losOpen = !mapSchermStand.losOpen; tekenMapScherm(); }, { klasse: 'zonderlijst lijstkop' });
+  const losKlik = () => { mapSchermStand.losOpen = !mapSchermStand.losOpen; tekenMapScherm(); }, losKnop = alles ? alles.neem('los') : null;
+  const lk = losKnop ? klapbareKop({ klasse: 'kopbalk zonderlijst lijstkop', naamKlasse: 'kopnaam', titel: 'Zonder lijst', tal: String(los.length), open: mapSchermStand.losOpen, knop: losKnop, klik: losKlik })
+    : klapKop('Zonder lijst', String(los.length), mapSchermStand.losOpen, losKlik, { klasse: 'zonderlijst lijstkop' });
+  if (losKnop && !mapSchermStand.losOpen) lk.style.borderBottom = '1px solid var(--lijn)';
   /* Alleen het gestippelde lijsticoon in de mapkleur, zoals op Lijsten (7 dec); "Zonder lijst" voor de schermlezer. */
   const kn = lk.querySelector('.kopnaam'); if (kn) { kn.classList.add('vh'); kn.insertAdjacentHTML('beforebegin', lijstIcoon(kleurVan(centraalModel.mappen.get(b)), true)); }
-  sec.appendChild(alsKop(lk));
+  sec.appendChild(losKnop ? lk : alsKop(lk));
   if (mapSchermStand.losOpen) {
     const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
     const vandaag = datumTekst(new Date());
@@ -8777,6 +8785,18 @@ function allesKlapKnop(sleutels) {
 /* De knop "alles in- of uitklappen", op één plek (Lijsten, Instellingen, keuzelijsten): allesOpen() zegt of alles open
    staat, zet(open) klapt alles open of dicht. Staat alles open, dan dicht; anders open. bijwerken(): icoon en label
    opnieuw (als de knop blijft staan, zoals in Instellingen). */
+/* Alles in- of uitklappen op de bovenste inklapkop van Mappen en het mapscherm (12 dec, Mark), zoals op Lijsten. Elk
+   inklapbaar blok meldt zich met neem(sleutel); het eerste krijgt de knop. Na het tekenen klaar(): met minder dan twee
+   blokken is er geen knop (het pijltje doet dan hetzelfde). */
+function allesKlapStand(isOpen, zetOpen, teken) {
+  const st = { sl: [], vrij: true };
+  st.knop = allesKlapKnopMaken(() => st.sl.every(isOpen), (o) => { for (const k of st.sl) zetOpen(k, o); teken(); });
+  st.neem = (k) => { st.sl.push(k); if (!st.vrij) return null; st.vrij = false; return st.knop; };
+  st.klaar = () => { if (st.sl.length < 2) st.knop.remove(); else st.knop.bijwerken(); };
+  return st;
+}
+/* Twee knoppen in één kop (volgorde en alles klappen): samen in een rijtje, alles klappen direct links van het pijltje. */
+function kopKnopSamen(a, b) { if (!a || !b) return a || b || null; const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(a, b); return w; }
 function allesKlapKnopMaken(allesOpen, zet, id) {
   const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein alleskl'; if (id) k.id = id;
   k.bijwerken = () => { const a = allesOpen(); k.setAttribute('aria-label', a ? 'Alles dichtklappen' : 'Alles openklappen'); k.innerHTML = a ? KLAP_IN : KLAP_UIT; };
@@ -8816,7 +8836,7 @@ function blokOpen(sleutel) { blokZet(sleutel, false); }
 /* De lijsten in het mapscherm: Favorieten (eigen volgorde, Volgorde met grepen) en Overige (op naam), elk
    inklapbaar en per apparaat onthouden (lijstenStand.dicht: m:fav, m:rest), zoals Favorieten en Overige bij Mappen. Zonder
    favorieten heet het tweede blok Lijsten. Tijdens zoeken één blok Lijsten met wat past. */
-function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
+function tekenLijstBeheer(doel, b, volgorde, wissel, z, alles) {
   const m = modelVan(b), kleur = kleurVan(centraalModel.mappen.get(b));
   /* Per lijst het aantal open acties en notities: één keer door de items. */
   const tel = new Map();
@@ -8828,8 +8848,9 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z) {
     const open = !o.sleutel || !blokDicht(o.sleutel);
     const klik = () => { blokWissel(o.sleutel); tekenMapScherm(); };
     let kop;
+    const knop = o.sleutel ? kopKnopSamen(o.knop, alles ? alles.neem(o.sleutel) : null) : null;
     if (!o.sleutel) kop = vasteKop({ titel, tal: lijsten.length });
-    else kop = o.knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(lijsten.length), open, knop: o.knop, klik }) : klapKop(titel, String(lijsten.length), open, klik);
+    else kop = knop ? klapbareKop({ klasse: 'kopbalk', naamKlasse: 'kopnaam', titel, tal: String(lijsten.length), open, knop, klik }) : klapKop(titel, String(lijsten.length), open, klik);
     if (o.geenMerk && kop.querySelector('.kopnaam')) blokMerk(kop.querySelector('.kopnaam'), o.geenMerk); // ster of pijltje achter de kop
     sec.appendChild(kop);
     if (open) {

@@ -1048,6 +1048,43 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zE7. Alles in- of uitklappen op de bovenste inklapkop van Mappen en van het mapscherm (12 dec, Mark). */
+  if (deel('5zE7 alles klappen in Mappen en het mapscherm (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    const fa = await maakMap(w, d, 'Favo'), ov = await maakMap(w, d, 'Opzij'); await maakMap(w, d, 'Gewoon'); await maakMap(w, d, 'Nu');
+    w.eval("opzijWisselen('map', '', '" + ov + "')");
+    w.__doen.handelen([{ actie: 'zet', soort: 'map', b: '', id: fa, veld: 'fav', oud: '', nieuw: '1' }]); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-mappen').click(); await stil(100);
+    const sm = d.getElementById('scherm-mappen'), ak = (el) => [...el.querySelectorAll('.alleskl')];
+    const koppen = (el) => [...el.querySelectorAll('.kopbalk')].filter((k) => k.querySelector('[aria-expanded]') || k.hasAttribute('aria-expanded'));
+    const open = (el) => koppen(el).map((k) => ((k.querySelector('[aria-expanded]') || k).getAttribute('aria-expanded') === 'true' ? '1' : '0')).join('');
+    controle('Mappen: één knop alles klappen, op de bovenste inklapkop, direct vóór het pijltje (na de volgordeknop); Overig is dicht, dus "Alles openklappen"', ak(sm).length === 1 && koppen(sm)[0].contains(ak(sm)[0]) && koppen(sm).length >= 2 && open(sm).slice(-1) === '0' && ak(sm)[0].getAttribute('aria-label') === 'Alles openklappen' && (!koppen(sm)[0].querySelector('.volgorde') || koppen(sm)[0].querySelector('.volgorde').nextElementSibling === ak(sm)[0]), ak(sm).length + ' ' + open(sm));
+    ak(sm)[0].click(); await stil(80);
+    controle('een tik: alle blokken open, de knop wordt "Alles dichtklappen"', open(sm).indexOf('0') === -1 && ak(sm)[0].getAttribute('aria-label') === 'Alles dichtklappen', open(sm));
+    ak(sm)[0].click(); await stil(80);
+    controle('nog een tik: alle blokken dicht', open(sm).indexOf('1') === -1 && ak(sm).length === 1, open(sm));
+    ak(sm)[0].click(); await stil(80);
+    { const v = d.getElementById('mapTekst'); v.value = 'o'; v.dispatchEvent(new w.Event('input')); await stil(80);
+      controle('tijdens zoeken: geen knop', ak(sm).length === 0); v.value = ''; v.dispatchEvent(new w.Event('input')); await stil(80); }
+    const nu = w.__doen.gekozen;
+    w.eval("mapOpenen('" + nu + "')"); await stil(120);
+    controle('mapscherm met maar één inklapbaar blok: geen knop (het pijltje doet hetzelfde)', d.querySelectorAll('#mapScherm .kopbalk').length === 1 && d.querySelectorAll('#mapScherm .alleskl').length === 0, d.querySelectorAll('#mapScherm .kopbalk').length + ' ' + d.querySelectorAll('#mapScherm .alleskl').length);
+    w.eval("mapSluiten()"); await stil(60);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lk001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'lk002', velden: { naam: 'Zolder' } }, { actie: 'nieuw', soort: 'item', id: 'ik001', velden: { naam: 'Los ding' } }], nu)); await stil(80);
+    w.eval("opzijWisselen('lijst', '" + nu + "', 'lk002')"); await stil(60);
+    w.eval("mapOpenen('" + nu + "')"); await stil(120);
+    const ms = d.getElementById('mapScherm'), los = () => d.getElementById('mapLos');
+    controle('mapscherm: de knop op de bovenste kop (Zonder lijst), één keer; Zonder lijst en Overig dicht', ak(ms).length === 1 && !!los() && los().contains(ak(ms)[0]) && !los().querySelector('.actierij, .maprij') && ak(ms)[0].getAttribute('aria-label') === 'Alles openklappen' && los().querySelector('.tal').textContent === '1', ak(ms).length + ' ' + open(ms));
+    ak(ms)[0].click(); await stil(100);
+    controle('een tik: alles open, ook Zonder lijst (het losse item staat er) en Overig', w.eval('mapSchermStand.losOpen') === true && /Los ding/.test(los().textContent) && open(ms).indexOf('0') === -1 && /Zolder/.test(ms.textContent), open(ms));
+    ak(ms)[0].click(); await stil(100);
+    controle('nog een tik: alles dicht', w.eval('mapSchermStand.losOpen') === false && open(ms).indexOf('1') === -1 && !/Los ding/.test(los().textContent), open(ms));
+    los().querySelector('.klappijl, [aria-expanded]').click(); await stil(80);
+    controle('het pijltje van Zonder lijst klapt alleen dat blok', w.eval('mapSchermStand.losOpen') === true && open(ms).slice(1).indexOf('1') === -1, open(ms));
+    w.close();
+  }
+
   /* 5zE2. Universal pin (12 dec): het hoofdbestand houdt per map één veld bij (vast): leeg, "1" (nu iets vastgezet in
      beeld) of de eerste dag waarop een uitgesteld vastgezet item terugkomt. Alleen gezet na een goede ronde voor die map,
      zonder iets in de wachtrij. Het signaal in de kop Vastgezet telt de andere mappen; een tik opent Mappen, waar de
