@@ -258,7 +258,7 @@ module.exports = async () => {
     wF.__doen.handelen([{ actie: 'zet', soort: 'item', id: wF.__doen.acties.find((a) => a.naam === 'Volgend jaar').id, veld: 'herhaal', oud: '', nieuw: 'jaar' }]); await stil(20);
     /* Herhaal is een schakelaar (12 dec, Mark): binnen de gekozen periode; de periode blijft gekozen. */
     knop('Herhalend').click(); await stil(20);
-    controle('Herhaal aan binnen Ooit: niets (wat herhaalt heeft een datum); Ooit blijft gekozen, Herhaal aan met een kader (geen vol vlak)', namen() === '' && /Ooit:0\*,Herhalend:0\*$/.test(knoppen()) && knop('Herhalend').classList.contains('schakel') && !knop('Herhalend').style.background, knoppen() + ' ' + namen());
+    controle('Herhaal aan binnen Ooit: niets (wat herhaalt heeft een datum); Ooit blijft gekozen, Herhaal aan met een kader (geen vol vlak)', namen() === '' && /Ooit:0\*,Herhalend:0\*$/.test(knoppen()) && knop('Herhalend').classList.contains('aanuit') && !knop('Herhalend').style.background, knoppen() + ' ' + namen());
     knop('Alles').click(); await stil(20);
     controle('Alles met Herhaal aan: alle herhalende acties; de periodes tellen alleen wat herhaalt', namen() === 'Volgend jaar' && koppen() === '' && knoppen() === 'Alles:1*,Nu:0,Later:1,Ooit:0,Herhalend:1*', knoppen() + ' ' + namen());
     knop('Nu').click(); await stil(20);

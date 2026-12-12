@@ -944,8 +944,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - FILTER_SOORTEN zonder herhaal; lijstenStand.herhaal; lijstenBlokken krijgt herhaal (acties gefilterd, notities weg,
   volgorde als het vroegere filter bij Alles); inFilter zonder herhaaltak.
-- tekenLijstenFilters: de knop Herhaal als .filter.schakel met het aantal in de gekozen periode; herhaalAlles() voor
-  vasthouden en het rechtsklikmenu. CSS .schakel[aria-pressed=true]: kader in --schakel met color-mix.
+- tekenLijstenFilters: de knop Herhaal als .filter.aanuit met het aantal in de gekozen periode; herhaalAlles() voor
+  vasthouden en het rechtsklikmenu. CSS .aanuit[aria-pressed=true] (niet .schakel: die klasse is de schuifschakelaar van Instellingen en legde een rondje over het icoon; gezien op de schermafdruk, niet door de tests): kader in --schakel met color-mix.
 - Gedaan: vlag en Herhaal met dezelfde klasse (geen vol vlak meer).
 - Tests in dom-lijsten aangepast en uitgebreid, kerntest van inFilter, drie opmaakcontroles aangepast en één erbij,
   zeven mutaties verplaatst (één vervallen), acht erbij.

@@ -488,13 +488,15 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = [];
           const lum = (c) => { const [r, g, b] = c.match(/[0-9.]+/g).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
           for (const stand of ['uit', 'aan']) { donkerZetten({ stand }); window.__doen.toonScherm('doen'); lijstenStand.filter = 'nu'; lijstenStand.herhaal = true; tekenLijsten(); await w();
-            const h = document.querySelector('#doenFilters .schakel'), p = document.querySelector('#doenFilters .filter[aria-pressed="true"]:not(.schakel)'), sh = getComputedStyle(h), sp = getComputedStyle(p);
+            const h = document.querySelector('#doenFilters .aanuit'), p = document.querySelector('#doenFilters .filter[aria-pressed="true"]:not(.aanuit)'), sh = getComputedStyle(h), sp = getComputedStyle(p);
             const vol = (s) => { const m = s.backgroundColor.match(/[0-9.]+/g) || []; return m.length < 4 || +m[3] > 0.9; };
             const ic = h.querySelector('svg'), kleurIc = getComputedStyle(ic).color, achter = getComputedStyle(document.getElementById('midden')).backgroundColor, a = lum(kleurIc), o = lum(achter), c = (Math.max(a, o) + 0.05) / (Math.min(a, o) + 0.05);
-            uit.push([sh.boxShadow !== 'none', !vol(sh), vol(sp) && sp.boxShadow === 'none', c >= 3].join('/')); lijstenStand.herhaal = false; lijstenStand.filter = 'alles'; tekenLijsten(); }
+            const na = getComputedStyle(h, '::after').content, vrij = (na === 'none' || na === 'normal') && Math.abs(h.getBoundingClientRect().width - p.getBoundingClientRect().width) <= 2 && ic.getBoundingClientRect().width >= 18;
+            uit.push([sh.boxShadow !== 'none', !vol(sh), vol(sp) && sp.boxShadow === 'none', c >= 3, vrij].join('/')); lijstenStand.herhaal = false; lijstenStand.filter = 'alles'; tekenLijsten(); }
           donkerZetten({ stand: 'uit' }); gedaanOpenen(); await w(); const vb = document.querySelector('.gedaanvolg'); vb.click(); await w(); const v2 = document.querySelector('.gedaanvolg'), s2 = getComputedStyle(v2);
-          uit.push([v2.getAttribute('aria-pressed') === 'true', s2.boxShadow !== 'none', !/rgb\\(\\d+, \\d+, \\d+\\)$/.test(s2.backgroundColor)].join('/')); v2.click(); await w(); window.__doen.toonScherm('doen'); return uit.join(); }''')
-        check('schakelaars: Herhaal aan heeft een kader en geen vol vlak, de gekozen periode een vol vlak zonder kader (licht en donker); de vlag in Gedaan ook een kader', r == 'true/true/true/true,true/true/true/true,true/true/true', r)
+          const na2 = getComputedStyle(v2, '::after').content, hb2 = document.querySelector('.gedaanherhaal'), na3 = getComputedStyle(hb2, '::after').content, ok = (x) => x === 'none' || x === 'normal';
+          uit.push([v2.getAttribute('aria-pressed') === 'true', s2.boxShadow !== 'none', !/rgb\\(\\d+, \\d+, \\d+\\)$/.test(s2.backgroundColor), ok(na2) && ok(na3) && Math.round(hb2.getBoundingClientRect().width) === 34].join('/')); v2.click(); await w(); window.__doen.toonScherm('doen'); return uit.join(); }''')
+        check('schakelaars: Herhaal aan heeft een kader en geen vol vlak, de gekozen periode een vol vlak zonder kader (licht en donker); de vlag in Gedaan ook een kader; niets over het icoon heen, de knop zo breed als de andere', r == 'true/true/true/true/true,true/true/true/true/true,true/true/true/true', r)
         # Compact zoekmenu (12 dec, Mark): op Lijsten vier regels en daaronder één rij iconen (elk 44 px, binnen het menu, onder
         # de regels); in Mappen alleen de rij; het menu staat boven de zoekbalk en binnen beeld.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = []; const tl = document.getElementById('tagLijst');
