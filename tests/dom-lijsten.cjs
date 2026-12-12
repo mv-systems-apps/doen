@@ -164,7 +164,15 @@ module.exports = async () => {
     const knop = d.getElementById('mapLinks'), vak = d.getElementById('mapTekst'), tl = d.getElementById('tagLijst');
     const menu = () => [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join();
     knop.click(); await stil(20);
-    controle('Mappen: het vergrootglas geeft een menu met * (favoriete mappen, 7 dec) en #', !tl.hidden && menu() === '*,#' && knop.getAttribute('aria-expanded') === 'true', menu());
+    controle('Mappen: het vergrootglas geeft een menu met * (favoriete mappen, 7 dec), direct daaronder ^ (12 dec: Mappen met een pin) en #', !tl.hidden && menu() === '*,^,#' && tl.querySelector('[data-menu="^"] .nm').textContent === 'Mappen met een pin' && knop.getAttribute('aria-expanded') === 'true', menu());
+    { /* ^ in Mappen: alleen de mappen waar iets vastgezet in beeld staat (universal pin). */
+      w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ip111', velden: { naam: 'Vastgezet in Werk', vast: '1' } }], werk)); await rust(2500);
+      tl.querySelector('[data-menu="^"]').click(); await stil(40);
+      const rijen = () => [...d.querySelectorAll('#mapLijst .maprij .nm')].map((x) => x.textContent.trim()).join(), kop = () => (d.querySelector('#mapLijst .kopnaam, #mapLijst h3, #mapLijst .koptitel') || { textContent: '' }).textContent;
+      controle('Mappen, ^: het teken in het vak, alleen de map met een pin (Werk), onder de kop Vastgezet', vak.value === '^' && rijen() === 'Werk' && /Vastgezet/.test(d.getElementById('mapLijst').textContent), vak.value + ' | ' + rijen());
+      vak.value = '^hui'; vak.dispatchEvent(new w.Event('input')); await stil(30);
+      controle('Mappen, ^ met zoektekst: binnen de mappen met een pin', rijen() === '', rijen());
+      vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(30); knop.click(); await stil(20); if (!tl.querySelector('[data-menu="#"]')) { knop.click(); await stil(20); } }
     tl.querySelector('[data-menu="#"]').click(); await stil(30);
     controle('Mappen, #: de tags uit de notities van de mappen', vak.value === '#' && [...tl.querySelectorAll('.tagoptie .nm')].map((x) => x.textContent).join() === 'thuis');
     vak.value = '#thu'; vak.dispatchEvent(new w.Event('input')); await stil(30);
@@ -336,7 +344,18 @@ module.exports = async () => {
     { const T = (d) => wW.eval("weekTreden('" + d + "', '2026-12-04').join('|')"), r = [T('2026-W49'), T('2026-W50'), T('2026-W51'), T('2026-W47'), T('2027-W35'), T('2027-W02')];
       controle('datumveld, weektreden (11 dec): zoals de regel met het weeknummer erachter; te smal zonder het nummer, dan de korte vorm',
         r.join(' / ') === "30 nov – 6 dec · wk49|30 nov – 6 dec|deze wk / +1 · 7–13 dec · wk50|+1 · 7–13 dec|+1 wk / +2 · 14–20 dec · wk51|+2 · 14–20 dec|+2 wk / −2 · 16–22 nov · wk47|−2 · 16–22 nov|−2 wk / +39 · 30 aug – 5 sep '27 · wk35|+39 · 30 aug – 5 sep '27|+39 wk / +6 · 11–17 jan '27 · wk2|+6 · 11–17 jan '27|+6 wk", r.join(' / ')); }
-    controle('datumveld, dag in een ander jaar: \'27, dan 27, dan zonder jaar', wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')") === "ma 30 sep '30|ma 30 sep 30|ma 30 sep", wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')"));
+    controle('datumveld, dag in een ander jaar: \'27, dan 27, dan zonder jaar; (12 dec) eerst met het aantal dagen ervoor, te smal zonder', wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')") === "+1399 · ma 30 sep '30|+1399 · ma 30 sep 30|+1399 · ma 30 sep|ma 30 sep '30|ma 30 sep 30|ma 30 sep" && /^morgen /.test(wW.eval("wanneerTreden(verschuif(datumTekst(new Date()), 1, 'dag'), datumTekst(new Date()))[0]")) && wW.eval("wanneerTreden(verschuif(datumTekst(new Date()), 1, 'dag'), datumTekst(new Date())).join('|')").indexOf('·') === -1, wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')") + ' / ' + wW.eval("wanneerTreden(verschuif(datumTekst(new Date()), 1, 'dag'), datumTekst(new Date())).join('|')"));
+    { const D = (d, v) => { const r = wW.eval('dagRegel(' + JSON.stringify(d) + ', ' + JSON.stringify(v) + ')'); return r.lang + '|' + r.kort; };
+      const nu = wW.__doen.datumTekst(new Date()), over = (n) => wW.__doen.verschuif(nu, n, 'dag'), r = [D(over(3), nu), D(over(2), nu), D(over(-2), nu), D(over(-9), nu)].map((x) => x.split(' · ')[0]).join();
+      const rel = [D(over(0), nu), D(over(1), nu), D(over(-1), nu)].map((x) => x.split(' ')[0] + '|' + x.split('|')[1]).join();
+      controle('dag in de regel (12 dec): vanaf twee dagen het aantal dagen ervoor (+3, +2; te laat −2, −9); vandaag, morgen en gisteren blijven het woord; te smal alleen de dag', r === '+3,+2,−2,−9' && rel === 'vandaag|vandaag,morgen|morgen,gisteren|gisteren' && D(over(3), nu).split('|')[1].indexOf('·') === -1 && D(over(3), nu).split(' · ')[1].split('|')[0] === D(over(3), nu).split('|')[1], r + ' / ' + rel + ' / ' + D(over(3), nu)); }
+    { const nu = wW.__doen.datumTekst(new Date());
+      wW.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'dg0001', velden: { naam: 'Over drie dagen', datum: wW.__doen.verschuif(nu, 3, 'dag') } }]); await stil(80);
+      wW.eval("lijstenStand.filter = 'alles'; toonScherm('doen'); tekenLijsten()"); await stil(60);
+      const pb = wW.document.querySelector('.actierij[data-id="dg0001"] .wanneer .pasblok');
+      /* In deze testomgeving past niets (geen echte breedtes), dus staat de korte vorm er; de lange vorm van de regel zelf opvragen. */
+      const kort = pb && pb.textContent; if (pb && pb.langMaken) pb.langMaken();
+      controle('en zo staat het in de lijst: de datumregel van de actie heeft "+3 · …" als lange vorm en alleen de dag als korte', !!pb && /^\+3 · /.test(pb.textContent) && pb.textContent.split(' · ')[1] === kort, pb && pb.textContent + ' | ' + kort); }
     void volgende;
     wW.close();
   }

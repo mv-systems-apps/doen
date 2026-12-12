@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-tfge+G5yfzscBwHBxeCiZJNAiXzYcVgnAS4xdw8BW4s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-7j0Qi3T0AYFS5u7YbSejWPK+W00tt8nO/RPco1dyj5g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5537,6 +5537,17 @@ function weekRegel(d, vandaag) {
   const jr = d.slice(0, 4) !== vandaag.slice(0, 4) ? " '" + d.slice(2, 4) : '', hoe = n ? (n > 0 ? '+' : '−') + Math.abs(n) : '';
   return { lang: (hoe ? hoe + ' · ' : '') + weekBereik(d) + jr, kort: hoe ? hoe + ' wk' : 'deze wk' };
 }
+/* Een dag in de regel van een actie (12 dec, Mark; zoals een week): vanaf twee dagen het aantal dagen ervoor
+   ("+3 · di 15 dec", te laat "−2 · do 10 dec"); gisteren, vandaag en morgen blijven het woord. Past het niet: alleen de
+   dag. dagHoe: "+3", "−2" of leeg. */
+function dagHoe(d, vandaag) {
+  const n = Math.round((dagVan(d) - dagVan(vandaag)) / 864e5);
+  return Math.abs(n) >= 2 ? (n > 0 ? '+' : '−') + Math.abs(n) : '';
+}
+function dagRegel(d, vandaag) {
+  const t = periodeRegel(d, vandaag), hoe = dagHoe(d, vandaag);
+  return hoe ? { lang: hoe + ' · ' + t.lang, kort: t.lang } : t;
+}
 /* De pijl van volgende week: een eigen, korte en dikke pijl in plaats van het teken →, overal even
    groot (0,7 keer de letter) en in de kleur van de tekst. De tekst zelf gaat als textContent. */
 let pijlVoorbeeld = null;
@@ -5613,7 +5624,9 @@ function wanneerTreden(d, vandaag) {
   /* Een ander jaar: "'27", te smal "27", dan zonder jaar (elke vorm direct opgevraagd). */
   const t = periodeRegel(d, vandaag), c = periodeRegel(d, vandaag, false, { jaar: 'cijfers' }), g = periodeRegel(d, vandaag, false, { jaar: 'geen' });
   /* Een maand: eerst "januari '27", dan "jan '27", "jan 27", "jan" (het jaar blijft zo lang mogelijk). */
-  const r = periodeSoort(d) === 'maand' ? [t.lang, t.kort, c.kort, g.kort] : [t.lang, c.lang, g.lang].concat(t.kort !== t.lang ? [t.kort, c.kort, g.kort] : []);
+  const r0 = periodeSoort(d) === 'maand' ? [t.lang, t.kort, c.kort, g.kort] : [t.lang, c.lang, g.lang].concat(t.kort !== t.lang ? [t.kort, c.kort, g.kort] : []);
+  /* Een dag (12 dec): met het aantal dagen ervoor, zoals in de regel ("+3 · di 15 dec"); te smal: zonder. */
+  const hoe = periodeSoort(d) === 'dag' ? dagHoe(d, vandaag) : '', r = hoe ? r0.map((x) => hoe + ' · ' + x).concat(r0) : r0;
   return r.filter((x, i) => r.indexOf(x) === i);
 }
 /* Een week in het datumveld (11 dec): zoals in de regel van een actie (weekRegel: "7–13 dec", "+1 · 14–20 dec"), met het
@@ -7424,12 +7437,15 @@ function tekenMappen() {
   if (!gekoppeld) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niet aangemeld'; doel.appendChild(p); return; }
   /* * vooraan (7 dec): alleen de favoriete mappen, met de zoektekst erachter als filter. */
   const tk = zoekTekens($('mapTekst').value), z = zoekVorm(tk.rest);
-  const alle = tk.fav ? favorieten() : mapLijst();
-  if (z || tk.fav) {
+  /* ^ vooraan (12 dec): alleen de mappen waar iets vastgezet in beeld staat (zoals de punaise in de lijst); te
+     combineren met * en met zoektekst. */
+  const alle0 = tk.fav ? favorieten() : mapLijst(), vandaag = datumTekst(new Date());
+  const alle = tk.vast ? alle0.filter((c) => pinActief(c.id, vandaag)) : alle0;
+  if (z || tk.fav || tk.vast) {
     /* #: mappen met die tag in hun notitie. */
     const q = tk.rest.trim(), past = q[0] === '#' ? zoeker(q) : null;
     const gevonden = !z ? alle : alle.filter((c) => (past ? past(c.naam, (c.notitie || '') + ' ' + (c.tags || '')) : zoekVorm(c.naam).indexOf(z) !== -1)); // #: ook de standaardtags van de map (10 dec)
-    if (gevonden.length) mapBlok(doel, tk.fav && !z ? 'Favorieten' : 'Gevonden', gevonden.length, gevonden, tk.fav ? { geenMerk: 'fav' } : {});
+    if (gevonden.length) mapBlok(doel, z ? 'Gevonden' : tk.vast ? 'Vastgezet' : 'Favorieten', gevonden.length, gevonden, tk.fav ? { geenMerk: 'fav' } : {});
     return;
   }
   /* Zonder map: een gewone keuze, zonder lijsten (dus geen mapscherm); een tik op de regel kiest hem. Gekozen:
@@ -8049,7 +8065,7 @@ function wanneerRegel(a, vandaag, groep) {
     const band = filterBand(a.datum, vandaag);
     if (band) { const kl = groep === 'laat' ? LAAT_KLEUR : FILTER_KLEUR[band]; const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = svgIcoon(FILTER_PAD[band](kl), kl, 16); w.appendChild(ic); }
     const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
-    dagIn(dt, '', periodeSoort(a.datum) === 'week' ? weekRegel(a.datum, vandaag) : periodeRegel(a.datum, vandaag));
+    { const ps = periodeSoort(a.datum); dagIn(dt, '', ps === 'week' ? weekRegel(a.datum, vandaag) : ps === 'dag' ? dagRegel(a.datum, vandaag) : periodeRegel(a.datum, vandaag)); }
     if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.className = 'herhaalt'; h.innerHTML = HERHAAL_IC; h.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); w.appendChild(h); }
     return w;
   }
@@ -9579,7 +9595,10 @@ function zoekMenuDicht() {
 function zoekMenu(knop, vak, keuzes) {
   if (zoekMenuOpen) { const was = zoekMenuOpen; zoekMenuDicht(); if (was === knop) return; }
   tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'menu'); tagLijst.setAttribute('aria-label', 'Zoeken'); tagLijst.dataset.soort = 'zoek';
-  for (const [k, naam] of ZOEKMENU.filter(([k]) => keuzes.indexOf(k) !== -1)) {
+  /* Een keuze is een teken, of [teken, eigen naam] als het teken op dit scherm iets anders zoekt (^ in Mappen). */
+  const eigen = new Map(keuzes.filter(Array.isArray)), tekens = keuzes.map((x) => (Array.isArray(x) ? x[0] : x));
+  for (const [k, naam0] of ZOEKMENU.filter(([k]) => tekens.indexOf(k) !== -1)) {
+    const naam = eigen.get(k) || naam0;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tagoptie menuoptie'; b.setAttribute('role', 'menuitem'); b.dataset.menu = k;
     b.innerHTML = '<span class="h">' + (ZOEKMENU_IC[k] ? ZOEKMENU_IC[k]() : '') + '</span><span class="nm"></span>';
@@ -9602,8 +9621,9 @@ document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.
 document.addEventListener('keydown', (e) => { if (zoekMenuOpen && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const k = zoekMenuOpen; zoekMenuDicht(); k.focus(); } }, true);
 linksKnop('doenLinks', 'doenTekst', tekenLijsten, () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', '*', '^', '!', '-', '@', '=', '#']));
 linksKnop('gedaanLinks', 'gedaanZoek', tekenLog);
-/* Mappen: * (favoriete mappen) en # (tags in de notities van de mappen); het map- en lijstscherm: ^ ! - en #. */
-linksKnop('mapLinks', 'mapTekst', mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), mapSchermStand.id ? ['^', '!', '-', '#'] : ['*', '#']));
+/* Mappen: * (favoriete mappen), ^ (12 dec: mappen waar iets vastgezet in beeld staat, de universal pin) en # (tags in de
+   notities van de mappen); het map- en lijstscherm: ^ ! - en #. */
+linksKnop('mapLinks', 'mapTekst', mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), mapSchermStand.id ? ['^', '!', '-', '#'] : ['*', ['^', 'Mappen met een pin'], '#']));
 $('gedaanZoek').addEventListener('input', tekenLog);
 $('gedaanZoek').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('gedaanZoek').blur(); } });
 

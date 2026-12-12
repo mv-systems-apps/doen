@@ -827,3 +827,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   stond er al zo in het commentaar maar was grijs), daaronder op een eigen regel "tot …" (.uitgesteldtot); zonder dag
   geen tot-regel. Bij een notitie alleen de tot-regel.
 - Tests in 5zDU aangepast en uitgebreid, 6 mutaties, opmaakcontrole (tot onder de datum, even groot, accentkleur).
+
+## 18dx — 196 (vervolg): het aantal dagen bij een dag; Mappen met een pin in het zoekmenu (Mark, 12 dec)
+
+- dagHoe(d, vandaag) en dagRegel(d, vandaag): een dag in de regel van een actie krijgt vanaf twee dagen het aantal dagen
+  ervoor ("+3 · di 15 dec", te laat "−2 · do 10 dec"); gisteren, vandaag en morgen blijven het woord; te smal alleen de
+  dag. Ook in het datumveld van het bewerkscherm (wanneerTreden: eerst met, dan zonder). tests/datumvormen.json opnieuw
+  vastgelegd (alleen wt van dagen veranderd, dr erbij; nagegaan).
+- Zoekmenu van Mappen: * , ^ ("Mappen met een pin", direct onder de favorieten) en #. zoekMenu neemt [teken, eigen naam].
+  tekenMappen: ^ filtert op pinActief (de universal pin), te combineren met * en zoektekst; kop Vastgezet.

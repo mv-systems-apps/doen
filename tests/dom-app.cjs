@@ -327,7 +327,9 @@ module.exports = async () => {
   }
 
   /* 5zBN. Alle korte en lange datumvormen (4 dec): exact gelijk aan wat de app vóór het opruimen van het knippen en de regex
-     achteraf liet zien (tests/datumvormen.json, vastgelegd met de code van 071). SCHRIJF_DATUMVORMEN=1 legt opnieuw vast. */
+     achteraf liet zien (tests/datumvormen.json, vastgelegd met de code van 071). SCHRIJF_DATUMVORMEN=1 legt opnieuw vast.
+     12 dec (196) opnieuw vastgelegd: een dag heeft in het datumveld (wt) en in de regel (dr, nieuw) het aantal dagen ervoor;
+     nagegaan dat verder niets veranderde. */
   if (deel('5zBN datumvormen: alle vormen ongewijzigd')) {
     const w = await start(onedrive('')); await rust(800);
     const uit = w.eval(`(() => {
@@ -346,7 +348,7 @@ module.exports = async () => {
           if (!periodeSoort(d)) continue;
           const x = { pk: periodeTekst(d, v), pl: periodeTekst(d, v, true), rk: periodeRegel(d, v), rl: periodeRegel(d, v, true), wt: wanneerTreden(d, v) };
           if (periodeSoort(d) === 'week') x.wb = weekBereik(d);
-          if (periodeSoort(d) === 'dag') { x.dt = dagTekst(d + 'T10:00', periodeTekst(d, v)); x.dtl = dagTekst(d + 'T10:00', periodeTekst(d, v, true), true); }
+          if (periodeSoort(d) === 'dag') { x.dt = dagTekst(d + 'T10:00', periodeTekst(d, v)); x.dtl = dagTekst(d + 'T10:00', periodeTekst(d, v, true), true); x.dr = dagRegel(d, v); }
           r[v + ' ' + d] = x;
         }
       }

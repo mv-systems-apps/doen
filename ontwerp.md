@@ -199,8 +199,9 @@ het doosje van Gedaan.
   leesvenster (te vaak per ongeluk); in Gedaan en bij zoeken in alle mappen doet een tik wat de regel doet.
   Instelling Lijsten › **Linkteken** (per apparaat, 7 dec): Volgen (de link zelf; handig op de laptop), Leesvenster, of
   Uit (standaard): het teken blijft zichtbaar en een tik doet wat een tik op de regel doet.
-- Invoer "Map": typen filtert, Enter opent het mapscherm van de bovenste, + maakt aan. Zoekmenu: `#` (tag in de
-  notitie van een map).
+- Invoer "Map": typen filtert, Enter opent het mapscherm van de bovenste, + maakt aan. Zoekmenu: `*` (favoriete
+  mappen), `^` (12 dec: Mappen met een pin, de mappen waar iets vastgezet in beeld staat) en `#` (tag in de notitie van
+  een map).
 - Geen tellers per map (die kloppen alleen voor mappen met een kopie).
 - **Universal pin** (12 dec; vervangt de index en het venster van 11 dec). Het hoofdbestand houdt per map één veld bij,
   `vast`: vanaf wanneer er in die map iets vastgezet in beeld staat. Leeg (niets), `1` (nu), of de eerste dag waarop
@@ -315,6 +316,7 @@ het doosje van Gedaan.
 - **Weergave en Sorteren als standaard** (11 dec, versie 190, Mark): in Instellingen, blok Lijsten, staan onder Standaard tonen twee keuzes: Weergave (Per lijst / Eén lijst) en Sorteren (Op datum / A–Z). Dat is de stand waarmee de app opent, per apparaat bewaard; kiezen zet ook meteen de stand van nu. Wisselen in het menu van de titelbalk (of Alt+L en Alt+O) geldt tot je de app opnieuw opent en wordt niet meer bewaard, zoals een tik op een filter naast Standaard tonen. Wat er op een apparaat al bewaard was, is daar de standaard geworden.
 - **Uitgesteld staat altijd dicht** (11 dec, versie 192, Mark; vervangt "dicht tot je het opent, per filter onthouden"): het blok is open alleen zolang je op Lijsten in hetzelfde filter en dezelfde map blijft; een ander filter, een ander tabblad of de app opnieuw openen en het staat weer dicht. Niet bewaard. "Alles openklappen" slaat het over. Springen naar een uitgesteld item opent het wel.
 - **In beeld schuiven** (11 dec, versie 192, Mark): na Datum bovenaan (of Tag) in een lange notitie staat de regel met de cursor onder de vaste kop van het bewerkscherm (was: erachter); een blok dat na openklappen in beeld schuift, houdt 14 px tot de onderrand (was: er strak tegenaan).
+- **Een dag in de regel** (12 dec, Mark; zoals een week): vanaf twee dagen het aantal dagen ervoor, "+3 · di 15 dec", te laat "−2 · do 10 dec"; gisteren, vandaag en morgen blijven het woord; past het niet, dan alleen de dag. Ook in het datumveld van het bewerkscherm.
 - **Bezig…** (11 dec, versie 194, Mark): waar "bezig…" staat (statusregel, synchronisatieblok, bezige knoppen) vloeien de drie puntjes van links naar rechts in beeld; de tekst en de breedte blijven gelijk; stil bij "minder beweging".
 - **Tags kiezen** (11 dec, versie 194, Mark): typen na # filtert op elk deel van de tag; wat ermee begint staat bovenaan.
 - **Iconen in de donkere stand** (12 dec): de regels die een icoon omkleuren staan in `:where()` en wegen dus niet mee; de eigen stijl van een knop wint altijd, in donker net als in licht. Een browsertest meet in licht en donker of elk icoon op een knop afsteekt tegen zijn achtergrond.
