@@ -948,7 +948,7 @@ module.exports = async () => {
     mrij().querySelector('.heeftlink').click(); await stil(40);
     const m1 = lees(), knoppen = d.getElementById('keuze') ? [...d.querySelectorAll('#keuze .kop button')].map((b) => b.getAttribute('aria-label')).join() : '';
     controle('Mappen: tik op het linkteken: het leesvenster van de map (naam, notitie, link, 1 lijst · 1 actie · 1 notitie, de bestandsnaam doen_<code>.json, 6 dec), niet de link; knoppen Favoriet, Bewerken, Sluiten',
-      new RegExp('^Huis\\|Sleutels bij de buren.*example\\.org.*1 lijst · 1 actie · 1 notitiedoen_' + huis + '\\.json$').test(m1) && !!d.querySelector('#keuze .nregel .kopieer') && open.length === 0 && knoppen === 'Favoriet,Bewerken,Sluiten' && w.__doen.gekozen === huis, m1 + ' / ' + knoppen + ' / ' + open.join());
+      new RegExp('^Huis\\|Sleutels bij de buren.*example\\.org.*1 lijst · 1 actie · 1 notitiedoen_' + huis + '\\.json · \\d+ k?B$').test(m1) && !!d.querySelector('#keuze .nregel .kopieer') && open.length === 0 && knoppen === 'Favoriet,Bewerken,Sluiten' && w.__doen.gekozen === huis, m1 + ' / ' + knoppen + ' / ' + open.join());
     d.querySelector('#keuze .lsster').click(); await stil(30);
     const fav = w.eval("centraalModel.mappen.get(" + JSON.stringify(huis) + ").fav || ''");
     controle('ster: favoriet aan, knop aan', !!fav && d.querySelector('#keuze .lsster').getAttribute('aria-pressed') === 'true', fav);

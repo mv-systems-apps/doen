@@ -957,4 +957,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Hints: één mouseover-luisteraar zet title uit aria-label of de verborgen naam plus data-toets of HINT_TOETS; niets bij
   het tekenen. Instelling hints (KEUZES), veld alleen zichtbaar met een muis.
 - Deel 5zEC in dom-app, opmaakcontrole voor het overzicht, dertien mutaties.
+- 210 (vervolg): de hint van een filter zegt wat hij toont (FILTER_UITLEG, data-uitleg); grootte van het mapbestand in
+  het leesvenster (grootteTekst); LOG_KEUZES met 1000 (meer vraagt een nieuw formaat: regel 1605 keurt een hogere
+  waarde af in een oudere versie).
+
+## 18eo — 211: stap 3, het toetsenbord in de lijst (Mark, 12 dec)
+
+- Eén keydown-luisteraar: lijstStops() (regels en klapbare koppen, niet verborgen), naarStop, eersteRegel (Alt+J en pijl
+  omlaag in het zoekvak), pijltjes, Home en End, Escape; op een kop pijl links en rechts; op een regel spatie (het
+  rondje), Shift+spatie (vinkvolg) en REGEL_TOETS via regelKeuze (de keuzes van rijMenuKeuzes, dezelfde bron als het
+  menu); typen buiten lijst en tekstvak zet de focus in het zoekvak.
+- In de browser met een echt toetsenbord nagelopen (Alt+/, pijl omlaag, Escape, Alt+J, typen komt in het vak).
+- Deel 5zED in dom-app (jsdom kent geen opmaak: offsetParent nagebootst), dertien mutaties.
 

@@ -667,6 +667,53 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zED. Stap 3 (12 dec, Mark): het toetsenbord in de lijst: pijltjes, Home en End, Alt+J, pijl omlaag vanuit het zoekvak,
+     spatie en Shift+spatie, pijl links en rechts op een kop, de toetsen op een regel, en typen dat naar het zoekvak gaat. */
+  if (deel('5zED toetsenbord in de lijst (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen;
+    Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { configurable: true, get() { return this.closest('[hidden]') ? null : this.parentNode; } }); // jsdom kent geen opmaak: zichtbaar = niet verborgen
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Tuin' } }].concat(['Aap', 'Beer', 'Cavia', 'Das', 'Egel'].map((naam, i) => ({ actie: 'nieuw', soort: 'item', id: 'it10' + i, velden: { naam, lijst: 'lt001' } }))), huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(60);
+    const vak = d.getElementById('doenTekst'), rec = (id) => w.__doen.modelVan(huis).items.get(id) || {};
+    const toets = async (key, o) => { (d.activeElement || d.body).dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true }, o || {}))); await stil(40); };
+    const waar = () => { const a = d.activeElement; if (!a) return ''; if (a === vak) return 'zoekvak'; const r = a.closest('.actierij'); return r ? r.querySelector('.nm').textContent : a.closest('.kopbalk') ? 'kop' : a.tagName; };
+    vak.focus(); await toets('ArrowDown'); const s1 = waar(); await toets('ArrowDown'); const s2 = waar(); await toets('ArrowUp'); const s3 = waar(); await toets('End'); const s4 = waar(); await toets('Home'); const s5 = waar();
+    controle('pijl omlaag in het zoekvak: de eerste regel; pijl omlaag en omhoog lopen door de regels; End de laatste, Home de eerste stop (de kop)', s1 === 'Aap' && s2 === 'Beer' && s3 === 'Aap' && s4 === 'Egel' && s5 === 'kop', [s1, s2, s3, s4, s5].join());
+    await toets('ArrowLeft'); const dicht = d.querySelectorAll('#scherm-doen .actierij').length; const k1 = waar(); await toets('ArrowRight'); const open = d.querySelectorAll('#scherm-doen .actierij').length;
+    controle('op een kop: pijl links klapt het blok dicht, pijl rechts weer open; de focus blijft op de kop', dicht === 0 && open === 5 && k1 === 'kop' && waar() === 'kop', [dicht, open, k1, waar()].join());
+    await toets('ArrowLeft'); await toets('ArrowLeft'); const nogDicht = d.querySelectorAll('#scherm-doen .actierij').length; await toets('ArrowRight');
+    controle('pijl links op een dicht blok doet niets (klapt niet weer open)', nogDicht === 0, String(nogDicht));
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'KeyJ', key: 'j', altKey: true, bubbles: true, cancelable: true })); await stil(40);
+    controle('Alt+J: naar de eerste regel', waar() === 'Aap', waar());
+    await toets('^'); const vast1 = rec('it100').vast; d.querySelector('.actierij[data-id="it100"] .tekstknop').focus(); await toets('^');
+    controle('^ op een regel: vastzetten, nog een keer: losmaken', vast1 === '1' && !rec('it100').vast, vast1 + '/' + rec('it100').vast);
+    const op = (id) => d.querySelector('.actierij[data-id="' + id + '"] .tekstknop').focus();
+    op('it101'); await toets('!'); const p1 = rec('it101').prio; op('it101'); await toets('!'); const p2 = rec('it101').prio || ''; op('it101'); await toets('-'); const p3 = rec('it101').prio;
+    controle('! belangrijk, nog een keer ! terug naar neutraal, - onbelangrijk', p1 === 'hoog' && p2 === '' && p3 === 'laag', [p1, p2, p3].join());
+    op('it102'); await toets('r'); const lees = !!d.getElementById('keuze'); w.eval('sluitKeuze()'); await stil(30);
+    controle('R: het leesvenster van de regel', lees);
+    op('it102'); await toets('i');
+    controle('I: naar de inbox', rec('it102').inbox === '1', String(rec('it102').inbox));
+    op('it103'); await toets('m'); const blijft = waar();
+    controle('een andere letter op een regel doet niets: de focus blijft op de regel, niet naar het zoekvak', blijft === 'Das', blijft);
+    op('it103'); await toets(' ');
+    controle('spatie: afronden (het rondje), geen bewerkscherm; de focus naar de volgende regel', w.eval("lijstenStand.vertrekt.has('it103')") && d.getElementById('actieScherm').hidden && waar() === 'Egel', w.eval("lijstenStand.vertrekt.has('it103')") + ' ' + waar());
+    op('it104'); await toets(' ', { shiftKey: true }); const vt = w.eval("lijstenStand.vertrekt.has('it104')"); await slaap(1900);
+    controle('Shift+spatie: afronden en volgen (de vlag staat erop)', !!rec('it104').klaar && rec('it104').volg === '1', vt + ' ' + JSON.stringify(rec('it104')) + ' ' + JSON.stringify(rec('it103')));
+    op('it100'); await toets('Delete'); await slaap(300);
+    controle('Delete: de regel is weg (met Ongedaan maken)', !d.querySelector('.actierij[data-id="it100"]') || w.eval("lijstenStand.vertrekt.has('it100')"), String(!!rec('it100').naam));
+    op('it101'); await toets('Escape');
+    controle('Escape op een regel: terug naar het zoekvak', waar() === 'zoekvak', waar());
+    vak.blur(); d.getElementById('tab-doen').focus(); await toets('k');
+    controle('nergens in de lijst en niet in een tekstvak: typen zet de focus in het zoekvak', waar() === 'zoekvak', waar());
+    await toets('Alt', {}); d.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'Slash', key: '?', altKey: true, shiftKey: true, bubbles: true, cancelable: true })); await stil(40);
+    controle('het overzicht noemt de toetsen van de lijst', !!d.getElementById('keuze') && /In de lijst/.test(d.getElementById('keuze').textContent) && /Shift\+Spatie/.test(d.getElementById('keuze').textContent));
+    w.close();
+  }
+
   /* 5zEC. Stap 2 (12 dec, Mark): sneltoetsen voor periodes en schakelaars, het overzicht (Alt+? en het menu), hints bij
      knoppen (alleen met een muis, uit te zetten). */
   if (deel('5zEC sneltoetsen voor filters, overzicht en hints (12 dec)')) {
@@ -694,7 +741,7 @@ module.exports = async () => {
     controle('Gedaan: Alt+V zet de vlag aan en uit, Alt+H Herhaal', v1 === true && vlag() === false && gh1 === true && gh() === false);
     await alt('Slash', '?', true);
     const k = d.getElementById('keuze');
-    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken,Periodes en schakelaars,Weergave,Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
+    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken,Periodes en schakelaars,In de lijst,Weergave,Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
     w.eval('sluitKeuze()'); await stil(30);
     /* Hints: met een muis krijgt een knop zonder zichtbare tekst zijn naam en de toets; zonder muis of met de instelling uit niet. */
     d.getElementById('tab-doen').click(); await stil(80);

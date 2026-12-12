@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-2p8ylTX5x5N2ScvGSRaIjCgW1D3vGPh2FRwiv9A9GUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-DNm3hwPL0RUWrNHYQciR14aCXSPbBaS+CM8qdgiCYWE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -972,7 +972,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-210</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-211</div>
   </section>
 </main>
 
@@ -8734,7 +8734,7 @@ bijFormaat(vensterMin);
    de tabbladen (Mappen, Lijsten, Gedaan, Instellingen); Alt+D donker, Alt+L Per lijst / Eén lijst, Alt+O sorteren, Alt+A en Alt+N Acties en Notities tonen. */
 const SNELTOETS = { KeyS: () => smalKan() && (smalWissel(), true), Slash: zoekVakFocus, KeyD: () => (donkerWissel(), true),
   KeyL: () => indelingKiesbaar() && (indelingWisselen(), true), KeyO: () => sorteerbaar() && (sorteringWisselen(), true),
-  KeyA: () => toonToets('acties'), KeyN: () => toonToets('notities'),
+  KeyA: () => toonToets('acties'), KeyN: () => toonToets('notities'), KeyJ: () => eersteRegel(),
   Digit5: () => filterToets({ n: 0 }), Digit6: () => filterToets({ n: 1 }), Digit7: () => filterToets({ n: 2 }), Digit8: () => filterToets({ n: 3 }),
   Comma: () => filterToets({ stap: -1 }), Period: () => filterToets({ stap: 1 }), KeyH: () => filterToets({ schakel: 'herhaal' }), KeyV: () => filterToets({ schakel: 'vlag' }) };
 /* Alt+A en Alt+N: Acties of Notities tonen aan/uit, op Lijsten (zoals het menu van de titelbalk). */
@@ -8749,6 +8749,62 @@ document.addEventListener('keydown', (e) => {
   if (tab) { if (!$('keuze') && !deel.el && gekoppeld) { e.preventDefault(); toonScherm(tab); } return; }
   const doe = SNELTOETS[e.code] || (e.key === '/' ? SNELTOETS.Slash : null);
   if (doe && !$('keuze') && doe()) e.preventDefault();
+});
+/* Het toetsenbord in de lijst (stap 3, 12 dec, Mark). Een "stop" is een regel of een klapbare kop van het scherm dat in
+   beeld is; pijl omlaag en omhoog lopen erlangs, Home en End gaan naar de eerste en laatste. */
+const LIJST_STOP = '.actierij .tekstknop, button.gedaanrij, .maprij[data-id] button.nm, button.kopbalk[aria-expanded], .kopbalk .klappijl';
+function lijstStops() { return [...document.querySelectorAll(LIJST_STOP)].filter((el) => !el.closest('[hidden], #keuze')); }
+function naarStop(el) { if (!el) return false; el.focus({ preventScroll: true }); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); return true; }
+/* De eerste regel (geen kop), anders de eerste stop: Alt+J en pijl omlaag vanuit het zoekvak. */
+function eersteRegel() { const s = lijstStops(); return naarStop(s.find((el) => !el.closest('.kopbalk')) || s[0]); }
+/* Een toets op een regel doet wat de keuze met die code in het menu van de regel doet (dezelfde bron als het menu). */
+const REGEL_TOETS = { '^': 'vast1', '!': 'priohoog', '-': 'priolaag', u: 'uitgesteld', i: 'inbox', l: 'lijst', r: 'lezen', Delete: 'weg' };
+function regelKeuze(rij, code) {
+  const alle = []; for (const k of rijMenuKeuzes(veegActies(rij))) { if (k === '-') continue; if (k[0] === 'iconen') alle.push(...k[1]); else alle.push(k); }
+  let k = alle.find((x) => x[3] === code);
+  if (k && (code === 'priohoog' || code === 'priolaag') && k[4]) k = alle.find((x) => x[3] === 'prio'); // nog een keer hetzelfde teken: terug naar neutraal
+  if (!k && code === 'lijst') k = alle.find((x) => x[3] === 'map'); // zonder map: Welke map?
+  return k ? k[2] : null;
+}
+document.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing || $('keuze') || rijMenu.el || zoekMenuOpen || !$('sorteerMenu').hidden) return;
+  const el = document.activeElement, inVak = !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName), vak = zoekVak();
+  if (inVak) {
+    /* Vanuit het zoekvak: pijl omlaag naar de eerste regel (niet als er een keuzelijst onder het vak open staat). */
+    if (el === vak && e.key === 'ArrowDown' && $('tagLijst').hidden && eersteRegel()) e.preventDefault();
+    return;
+  }
+  const stops = lijstStops(), i = stops.indexOf(el);
+  if (i === -1) {
+    /* Nergens in de lijst en niet in een tekstvak: wat je typt gaat naar het zoekvak (de toets komt daar vanzelf in). */
+    if (vak && e.key.length === 1 && e.key !== ' ' && !(el && el.closest && el.closest('#scherm-instellingen'))) vak.focus();
+    return;
+  }
+  const kop = !!el.closest('.kopbalk'), rij = kop ? null : el.closest(VEEG_RIJ);
+  const ga = (n) => { e.preventDefault(); naarStop(stops[Math.max(0, Math.min(stops.length - 1, n))]); };
+  if (e.key === 'ArrowDown') return ga(i + 1);
+  if (e.key === 'ArrowUp') return ga(i - 1);
+  if (e.key === 'Home') return ga(0);
+  if (e.key === 'End') return ga(stops.length - 1);
+  if (e.key === 'Escape') { if (vak) { e.preventDefault(); vak.focus(); } return; }
+  if (kop) {
+    /* Op een kop: pijl links klapt dicht, pijl rechts open; de focus blijft op die kop. */
+    const open = (el.getAttribute('aria-expanded') || '') === 'true';
+    if ((e.key === 'ArrowLeft' && open) || (e.key === 'ArrowRight' && !open)) { e.preventDefault(); el.click(); setTimeout(() => naarStop(lijstStops()[i]), 0); }
+    return;
+  }
+  if (!rij) return;
+  /* Na een handeling: de focus op de regel die nu op die plek staat (bij afronden de volgende, zodat je door kunt). */
+  const daarna = (stap) => setTimeout(() => { if (!$('keuze') && !rijMenu.el) { const s = lijstStops(); naarStop(s[Math.min(s.length - 1, i + stap)]); } }, 0);
+  if (e.key === ' ') {
+    e.preventDefault();
+    if (!rij.classList.contains('actierij')) return;
+    if (e.shiftKey) { const doe = regelKeuze(rij, 'vinkvolg'); if (doe) { doe(); daarna(1); } }
+    else { const rondje = rij.querySelector('.rondje'); if (rondje) { rondje.click(); daarna(1); } }
+    return;
+  }
+  const code = REGEL_TOETS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (code) { e.preventDefault(); const doe = regelKeuze(rij, code); if (doe) { doe(); daarna(0); } }
 });
 /* Alt+? (met Shift): het overzicht van de sneltoetsen. */
 document.addEventListener('keydown', (e) => {
@@ -8775,6 +8831,8 @@ const TOETSEN = [
   ['Tabbladen', [['Alt+1 … Alt+4', 'Mappen, Lijsten, Gedaan, Instellingen']]],
   ['Zoeken', [['Alt+/', 'Naar het zoekvak'], ['/  *', 'In alle mappen, in favoriete mappen (vooraan)'], ['^  !  -', 'Vastgezet, belangrijk, onbelangrijk'], ['&  >', 'Herhaal, volgen'], ['#', 'Tag'], ['@  =', 'Map en lijst, lijst in deze map']]],
   ['Periodes en schakelaars', [['Alt+5 … Alt+8', 'De vier periodes, van links naar rechts'], ['Alt+,  Alt+.', 'Vorige en volgende periode'], ['Alt+H', 'Herhaal aan of uit'], ['Alt+V', 'Vlag aan of uit (Gedaan)']]],
+  ['In de lijst', [['Alt+J', 'Naar de eerste regel (ook: pijl omlaag in het zoekvak)'], ['↓  ↑  Home  End', 'Door de regels en koppen'], ['Enter', 'Openen'], ['Spatie', 'Afronden'], ['Shift+Spatie', 'Afronden en volgen'],
+    ['^  !  -', 'Vastzetten, belangrijk, onbelangrijk (nog een keer: terug)'], ['U  I  L  R', 'Uitstellen, inbox, welke lijst, leesvenster'], ['Delete', 'Verwijderen'], ['←  →', 'Op een kop: blok dicht of open'], ['Escape', 'Terug naar het zoekvak'], ['Typen', 'Gaat naar het zoekvak']]],
   ['Weergave', [['Alt+O', 'Sorteren: op datum of A–Z'], ['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht of donker'], ['Alt+S', 'Smal venster']]],
   ['Vensters', [['Ctrl+Enter', 'Opslaan'], ['Escape', 'Sluiten'], ['Alt+?', 'Dit overzicht']]]
 ];
