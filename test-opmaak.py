@@ -483,6 +483,13 @@ async def main():
           const res = [n.top - kr.bottom, t.top - n.bottom, kk.top - t.bottom, l.top - kk.bottom, tg.top - l.bottom, p.top - tg.bottom].map(Math.round).join('/') + (kl.width <= 1 ? '' : ' label zichtbaar') + '|' + (new Set(bs.map((b) => Math.round(b.top))).size === 1) + '|' + (Math.round(bs[0].left + 4) === Math.round(n.left) && Math.round(bs[7].right - 4) === Math.round(n.right));
           window.__doen.sluitKeuze(); return res; }''')
         check('venster Map: overal 12 px tussen kop, velden, kleuren (zonder label, 1 dec avond) en knoppen, ook rond het veld Tags (11 dec); de acht kleuren op één rij, gelijk met de velden (1 dec)', r == '12/12/12/12/12/12|true|true', r)
+        # Tags van een map (12 dec, Mark): het veld groeit mee met veel tags (niets schuift opzij) en is leeg zo hoog als het linkveld.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const id = nieuweId(); window.__doen.handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Tagruimte' } }]); window.__doen.mapBewerken(id); await w();
+          const t = document.getElementById('mapTags'), l = document.getElementById('mapLink'), h = () => Math.round(t.getBoundingClientRect().height), leeg = h();
+          t.value = Array.from({ length: 14 }, (_, i) => 'langetag' + i).join(' '); t.dispatchEvent(new Event('input', { bubbles: true })); await w();
+          const uit = [leeg === Math.round(l.getBoundingClientRect().height), h() >= leeg + 40, t.scrollWidth <= t.clientWidth, t.scrollHeight <= t.clientHeight + 4];
+          window.__doen.sluitKeuze(); return uit.join(); }''')
+        check('veld Tags: leeg zo hoog als het linkveld; met veel tags groeit het mee, niets schuift opzij of valt weg', r == 'true,true,true,true', r)
         # Notitieknoppen op de laptop (muis, geen aanraakscherm; 29 nov, als thuis 1352909-004): 24 px hoog, 8 px ruimte
         # tot het veld erboven, 6 px tot het notitieveld, de labelregel niet hoger.
         lctx2 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp2 = await lctx2.new_page()

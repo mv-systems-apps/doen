@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-yE2Vjyln6HvQ2RRMSp+Nf+TzVazisOlCofT5xykMrrU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-F9eoYvWxuDhMEiuG3vLnjlvaSrlmPrT1MqZp69mTiVM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -274,6 +274,8 @@
   /* Link (7 dec): een tekstvak op één regel (geen balk met suggesties zoals bij een invoerveld); een lange link scrollt opzij. */
   #actieScherm textarea.eenregel,.veld textarea.eenregel{white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:48px}
   textarea.eenregel::-webkit-scrollbar{display:none}
+  /* Tags van een map of lijst (12 dec, Mark): het veld groeit mee in plaats van opzij te schuiven, zodat alle tags in beeld staan. */
+  .veld textarea.eenregel.groeit{white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;height:auto;min-height:48px;resize:none}
   .blader{display:flex;align-items:center;height:52px;background:var(--oppervlak);border:1px solid var(--lijn)}
   .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
   .blader span{flex:1;text-align:center;font-size:20px;font-weight:600}
@@ -951,7 +953,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-201</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-202</div>
   </section>
 </main>
 
@@ -7866,7 +7868,7 @@ function mapBewerken(id) {
     '<div class="veld"><span class="vh" id="mapKleurLabel">Kleur</span><div class="kleuren" id="mapKleur" role="radiogroup" aria-labelledby="mapKleurLabel"></div></div>' +
     /* Link: zoals in het bewerkscherm van een actie: geen label erboven, het linkicoon in het veld opent de link. */
     '<div class="veld"><label for="mapLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="mapLinkOpen" type="button" aria-label="Link kopiëren">' + VAK_LINK + '</button><textarea id="mapLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
-    '<div class="veld"><label for="mapTags" class="vh">Tags</label><span class="metic"><span class="vakic tagic" aria-hidden="true">' + VAK_TAG + '</span><textarea id="mapTags" class="eenregel" rows="1" wrap="off" aria-label="Tags" placeholder="Tags" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
+    '<div class="veld"><label for="mapTags" class="vh">Tags</label><span class="metic"><span class="vakic tagic" aria-hidden="true">' + VAK_TAG + '</span><textarea id="mapTags" class="eenregel groeit" rows="1" aria-label="Tags" placeholder="Tags" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" id="mapWeg" type="button" aria-label="Map verwijderen">' + PRULLENBAK + '</button><button class="knop" id="mapOpslaan" type="button">Opslaan</button></div>';
   const kleurDoel = k.querySelector('#mapKleur');
   const kleuren = () => {
@@ -7886,7 +7888,7 @@ function mapBewerken(id) {
   const naamEl = k.querySelector('#mapNaam'), notEl = k.querySelector('#mapNotitie'), linkEl = k.querySelector('#mapLink'), tagsEl = k.querySelector('#mapTags');
   naamEl.value = st.naam; notEl.value = st.notitie; linkEl.value = st.link; tagsEl.value = st.tags;
   linkKnop(k.querySelector('#mapLinkOpen'), linkEl);
-  eenRegel(naamEl, true); eenRegel(linkEl); eenRegel(tagsEl);
+  eenRegel(naamEl, true); eenRegel(linkEl); eenRegel(tagsEl, true); // Tags groeit mee, zoals de naam (12 dec)
   /* Geen notitieknoppen bij een map; die blijven bij acties en notities. */
   /* Groeit mee over meerdere regels. */
   const hoog = () => vakGroei(notEl);
@@ -8923,14 +8925,14 @@ function lijstBewerken(id, b) {
   k.querySelector('.opties').outerHTML = '<div class="bewerk"><div class="veld"><label for="lijstNaam" class="vh">Naam</label><textarea id="lijstNaam" rows="1" aria-label="Naam" placeholder="Naam" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="lijstNotitie" class="vh">Notitie</label><span class="metic"><button class="vakic notkopie" type="button" aria-label="Notitie kopiëren">' + VAK_NOTITIE + '</button><textarea id="lijstNotitie" aria-label="Notitie" placeholder="Notitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></span></div>' +
     '<div class="veld"><label for="lijstLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="lijstLinkOpen" type="button" aria-label="Link kopiëren">' + VAK_LINK + '</button><textarea id="lijstLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
-    '<div class="veld"><label for="lijstTags" class="vh">Tags</label><span class="metic"><span class="vakic tagic" aria-hidden="true">' + VAK_TAG + '</span><textarea id="lijstTags" class="eenregel" rows="1" wrap="off" aria-label="Tags" placeholder="Tags" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' + '</div>' +
+    '<div class="veld"><label for="lijstTags" class="vh">Tags</label><span class="metic"><span class="vakic tagic" aria-hidden="true">' + VAK_TAG + '</span><textarea id="lijstTags" class="eenregel groeit" rows="1" aria-label="Tags" placeholder="Tags" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' + '</div>' +
     '<div class="bewerkknoppen" style="padding:10px 16px 14px"><button class="prul" type="button" aria-label="Lijst verwijderen">' + PRULLENBAK + '</button><button class="knop" id="lijstOpslaan" type="button">Opslaan</button></div>';
   const inp = k.querySelector('#lijstNaam'); inp.value = l.naam;
   /* Notitie en link, zoals bij een map. */
   const notEl = k.querySelector('#lijstNotitie'), linkEl = k.querySelector('#lijstLink'), tagsEl = k.querySelector('#lijstTags');
   notEl.value = l.notitie || ''; linkEl.value = linkTekst(l.link || ''); tagsEl.value = tagsToon(l.tags);
   linkKnop(k.querySelector('#lijstLinkOpen'), linkEl);
-  eenRegel(inp, true); eenRegel(linkEl); eenRegel(tagsEl);
+  eenRegel(inp, true); eenRegel(linkEl); eenRegel(tagsEl, true);
   tagsEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tagsEl.blur(); } });
   notEl.addEventListener('input', () => vakGroei(notEl)); setTimeout(() => vakGroei(notEl), 0);
   linkEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); linkEl.blur(); } });

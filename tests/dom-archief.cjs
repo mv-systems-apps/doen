@@ -461,6 +461,8 @@ module.exports = async () => {
     w.eval('mapBewerken(' + JSON.stringify(huis) + ')'); await stil(60);
     const mt = d.getElementById('mapTags');
     controle('bewerkscherm van een map: een veld Tags (één regel), leeg', !!mt && mt.value === '' && mt.getAttribute('aria-label') === 'Tags' && mt.classList.contains('eenregel'));
+    { mt.style.height = ''; mt.value = 'werk bellen'; mt.dispatchEvent(new w.Event('input')); const h1 = mt.style.height; mt.value = '';
+      controle('het veld Tags groeit mee (12 dec): geen wrap="off" meer, en bij invoer wordt de hoogte gezet, zoals bij de naam', !mt.hasAttribute('wrap') && mt.classList.contains('groeit') && /px$/.test(h1), h1); }
     mt.value = 'werk  bellen, #werk'; d.getElementById('mapOpslaan').click(); await stil(80);
     controle('opslaan: zonder # ingevoerd (11 dec; spatie of komma ertussen, met # mag ook), elk één keer, bewaard als "#werk #bellen"', w.eval('centraalModel.mappen.get(' + JSON.stringify(huis) + ').tags') === '#werk #bellen', JSON.stringify(w.eval('centraalModel.mappen.get(' + JSON.stringify(huis) + ').tags')));
     w.eval('mapBewerken(' + JSON.stringify(huis) + ')'); await stil(60);
@@ -468,6 +470,8 @@ module.exports = async () => {
     /* het veld Tags van de lijst */
     w.eval('lijstBewerken("lt001", ' + JSON.stringify(huis) + ')'); await stil(60);
     const lt = d.getElementById('lijstTags');
+    { const v0 = lt.value; lt.style.height = ''; lt.value = v0 + ' x'; lt.dispatchEvent(new w.Event('input')); const h1 = lt.style.height; lt.value = v0;
+      controle('ook het veld Tags van een lijst groeit mee', !lt.hasAttribute('wrap') && lt.classList.contains('groeit') && /px$/.test(h1), h1); }
     controle('bewerkscherm van een lijst: ook een veld Tags', !!lt && lt.value === '');
     lt.value = 'tuin'; d.getElementById('lijstOpslaan').click(); await stil(80);
     controle('lijst: de tags bewaard (zonder # ingevoerd)', w.eval('modelVan(' + JSON.stringify(huis) + ').lijsten.get("lt001").tags') === '#tuin');

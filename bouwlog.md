@@ -893,3 +893,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   met de knop erin was 42 px (nu 41, padding-bottom 3 px), en volgorde en alles klappen samen in één kop stonden op
   ongelijke afstanden (nu 10/10/10). De twee opmaakcontroles daarop aangepast.
 
+## 18ef — 202: het veld Tags groeit mee (Mark, 12 dec)
+
+- #mapTags en #lijstTags: geen wrap="off" meer, klasse groeit (pre-wrap, geen scroll), eenRegel(tagsEl, true) zodat
+  vakGroei de hoogte zet, zoals bij de naam. Tests in dom-archief, opmaakcontrole, twee mutaties.
+
