@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gU88z//S5oKwY/BZP221BSbeMQriPoJLQObzkDTwqlk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-dufnZhD9R1HF2NwDLk02GyHEmZ7siCi/TgpJjyj3XwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -356,9 +356,10 @@
   .mappin{display:inline-flex;align-items:center;gap:2px;color:var(--grijs);font-size:15px;margin-right:4px;flex-shrink:0}
   .gedaanrij .nm.metvlag{display:flex;align-items:center}
   .gedaanrij .nmt{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .gedaanrij .volgteken{flex-shrink:0;display:inline-flex;vertical-align:-2px;margin-left:6px}
-  .wdkop .gedaanvolg{width:auto;min-width:34px;padding:0 5px}
-  .gedaanvolg .n{font-size:17px;color:var(--grijs);margin-right:3px} /* zoals het aantal bij het doosje */
+  .gedaanrij .volgteken{flex-shrink:0;display:inline-flex;vertical-align:-2px;margin-right:6px} /* vooraan de naam (12 dec) */
+  .gedaanvolgplek{display:flex;margin-left:10px}
+  .wdkop .gedaanfilter.gedaanvolg{width:auto;min-width:34px;padding:0 7px} /* zo breed als vlag en aantal samen */
+  .gedaanvolg .n{font-size:17px;color:var(--grijs);margin-left:4px} /* zoals het aantal bij het doosje */
   .gedaanvolg[aria-pressed="true"] .n{color:var(--wit)}
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
@@ -947,7 +948,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-197</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-198</div>
   </section>
 </main>
 
@@ -6120,6 +6121,8 @@ function gedaanTonen() {
   h2.insertAdjacentHTML('beforebegin', '<span class="kopicoon gedaanicoon">' + GEDAAN_VOL + '</span><span class="tal gedaantal"></span>');
   /* De filters: klein rechts in de kop; openen op Alles, Herhaal uit. */
   const fw = document.createElement('div'); fw.className = 'gedaanfilters';
+  const kop = doel.querySelector('.wdkop'), volgPlek = document.createElement('span'); volgPlek.className = 'gedaanvolgplek';
+  h2.before(volgPlek);
   const tekenFilters = (focus) => {
     fw.innerHTML = '';
     const rg = document.createElement('div'); rg.className = 'gedaantijd'; rg.setAttribute('role', 'radiogroup'); rg.setAttribute('aria-label', 'Gedaan');
@@ -6137,19 +6140,19 @@ function gedaanTonen() {
     hb.innerHTML = filterKleuren(hb, h, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20);
     hb.addEventListener('click', () => { gedaanStand.herhaal = !gedaanStand.herhaal; gedaanStand.max = perKeer; tekenFilters('.gedaanherhaal'); tekenLog(); });
     fw.appendChild(hb);
-    /* Volgen (11 dec): alleen wat je volgt, met het aantal; aan/uit zoals Herhaal. Links van de tijdfilters, het aantal
-       vóór de vlag en zo groot als het aantal bij het doosje: een langer getal groeit naar links en de filters blijven
-       op hun plek. */
+    /* Volgen (11 dec): alleen wat je volgt, met het aantal; aan/uit zoals Herhaal. Direct rechts van het doosje met zijn
+       aantal (12 dec, Mark), eerst de vlag en dan het aantal, zo groot als het aantal bij het doosje; de knop is zo breed
+       als zijn inhoud, en de filters rechts blijven op hun plek. */
     { const aan = gedaanStand.volg, n = gedaanRegels().filter((x) => x.volg).length, vb = document.createElement('button');
       vb.type = 'button'; vb.className = 'gedaanfilter gedaanvolg'; vb.setAttribute('aria-pressed', String(aan)); vb.setAttribute('aria-label', 'Alleen wat je volgt, ' + n);
-      vb.innerHTML = '<span class="n">' + n + '</span>' + filterKleuren(vb, aan, KLEUR.filterNu, (k) => VLAG_PAD(k), 20);
+      vb.innerHTML = filterKleuren(vb, aan, KLEUR.filterNu, (k) => VLAG_PAD(k), 20) + '<span class="n">' + n + '</span>';
       vb.addEventListener('click', () => { gedaanStand.volg = !gedaanStand.volg; gedaanStand.max = perKeer; tekenFilters('.gedaanvolg'); tekenLog(); });
-      fw.insertBefore(vb, fw.firstChild); }
+      volgPlek.replaceChildren(vb); }
     gedaanStand.filters = tekenFilters;
-    if (focus) fw.querySelector(focus).focus();
+    if (focus) kop.querySelector(focus).focus();
   };
   tekenFilters();
-  doel.querySelector('.wdkop').appendChild(fw);
+  kop.appendChild(fw);
   /* Zoeken onderaan in een vaste balk, net als op de tabbladen. */
   vakLeeg($('gedaanZoek'));
   $('gedaanZoek').setAttribute('aria-label', c.titel + ' zoeken');
@@ -6219,7 +6222,7 @@ function tekenLog() {
     r.innerHTML = '<span class="nm"></span>';
     r.querySelector('.nm').textContent = x.naam;
     /* De vlag ná de naam, buiten het afkappen (11 dec): bij een lange naam blijft hij staan. */
-    if (x.volg) { const nm = r.querySelector('.nm'), t = document.createElement('span'); t.className = 'nmt'; t.textContent = x.naam; nm.textContent = ''; nm.classList.add('metvlag'); nm.append(t, volgTeken()); }
+    if (x.volg) { const nm = r.querySelector('.nm'), t = document.createElement('span'); t.className = 'nmt'; t.textContent = x.naam; nm.textContent = ''; nm.classList.add('metvlag'); nm.append(volgTeken(), t); }
     /* De periode van toen (zonder "nu" of "vandaag") en de notitie op één regel. */
     if (x.datum) { r.classList.add('metnotitie'); r.appendChild(archiefDatumRegel(x, vandaag)); }
     if (x.notitie && notitieZonderTags(x.notitie)) { r.classList.add('metnotitie'); r.appendChild(notitieRegel({ notitie: x.notitie })); }
@@ -8143,7 +8146,9 @@ function pinEldersKnop(n) {
   const k = document.createElement('button');
   k.type = 'button'; k.className = 'pinelders'; k.id = 'pinElders'; k.setAttribute('aria-label', 'Vastgezet in ' + telTekst(n, 'andere map', 'andere mappen'));
   k.textContent = '+' + n; // direct rechts van de punaise van de kop: er zijn er nog meer (12 dec, Mark)
-  k.addEventListener('click', (e) => { e.stopPropagation(); $('tab-mappen').click(); });
+  /* Naar Mappen met ^ in het zoekvak (12 dec, Mark): alleen de mappen met een pin, zonder toetsenbord. Het vak eerst,
+     dan het tabblad: zo tekent Mappen één keer. */
+  k.addEventListener('click', (e) => { e.stopPropagation(); vakZet($('mapTekst'), '^'); $('tab-mappen').click(); });
   return k;
 }
 /* Volgen: de vlag (als pad voor een filterknop, en als teken achter de naam in Gedaan). */
@@ -11385,6 +11390,8 @@ async function terugzetten(tekst, voorBewaren, b) {
 }
 terugzetten.vorige = new Map();
 
+/* Een zoekvak vullen vanuit de app, zonder focus en zonder zelf te tekenen: de knop links en het kruisje volgen. */
+function vakZet(inp, tekst) { inp.value = tekst; const lk = inp.parentNode.querySelector('.linksknop'); if (lk && lk.bijwerken) lk.bijwerken(); const w = inp.parentNode.querySelector('.wis'); if (w) w.hidden = tekst === ''; }
 function vakLeeg(inp) { inp.value = ''; const lk = inp.parentNode.querySelector('.linksknop'); if (lk && lk.bijwerken) setTimeout(lk.bijwerken, 0); const w = inp.parentNode.querySelector('.wis'); if (w) w.hidden = true; const p = inp.parentNode.querySelector('.plusknop'); if (p) { p.classList.remove('uit'); p.removeAttribute('aria-disabled'); } }
 /* Het kruisje in elk zoekvak: zichtbaar zolang er tekst staat; een tik maakt het
    vak leeg (met een input-event, zodat de lijst meteen bijwerkt) en houdt de focus. */

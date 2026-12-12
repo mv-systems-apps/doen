@@ -850,3 +850,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - pinEldersKnop: tekst "+n", geen eigen punaise, in de kop direct rechts van de punaise (lijstenBlok, o.pinBij); een tik
   gaat naar Mappen en klapt het blok niet in of uit (stopPropagation). Tests in dom-mappen (5zE2) en dom-lijsten,
   vier mutaties, opmaakcontrole (plaats, hoogte, contrast in licht en donker).
+
+## 18ea — 198: het seintje "+n" zoekt in Mappen op ^ (Mark, 12 dec)
+
+- pinEldersKnop: vakZet($('mapTekst'), '^') en dan het tabblad; tabWisselen tekent Mappen één keer, met het filter.
+  vakZet(inp, tekst): vak vullen zonder focus en zonder zelf te tekenen; knop links en kruisje volgen.
+  Test in dom-mappen (5zE2), twee mutaties erbij.
+
+## 18eb — 198: Volgen naast het doosje, vlag vooraan de regel (Mark, 12 dec)
+
+- gedaanOpenen: de knop Volgen in een eigen plek (.gedaanvolgplek) direct na het aantal bij het doosje; vlag, dan het
+  aantal. Fout hersteld: de breedte van de knop stond vast op 34 px (de regel .wdkop .gedaanfilter stond later en won),
+  waardoor het aantal ingedrukt buiten het vlak viel; nu .wdkop .gedaanfilter.gedaanvolg met width:auto.
+- Rij in Gedaan: de vlag vóór de naam (nog steeds buiten het afgekapte deel).
+- Tests in dom-archief (5zDW, 5zDX), opmaakcontrole (plaats, volgorde, knop groeit mee, filters blijven staan), drie
+  mutaties erbij, één vervallen.
+

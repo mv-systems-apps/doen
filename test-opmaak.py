@@ -326,14 +326,17 @@ async def main():
           const res = [kn.contains(boven), inp && inp.id, Math.round(v.height) === Math.round(l.height), Math.round(v.width) === Math.round(l.width), Math.round(a.width), getComputedStyle(vak).borderTopWidth === getComputedStyle(link).borderTopWidth];
           window.__doen.actieDicht(); return res.join(); }''')
         check('wacht: de regel als het linkveld (hoogte, breedte, rand); de zandloper (44 px) ligt boven het datumvak, rechts ervan het datumvak', r == 'true,uitgesteldDatum,true,true,44,true', r)
-        # Gedaan, de knop Volgen (11 dec): het aantal vóór de vlag, zo groot als het aantal bij het doosje; de knop staat links
-        # van de tijdfilters, zodat een langer getal de filters niet verschuift.
+        # Gedaan, de knop Volgen (12 dec, Mark): direct rechts van het doosje met zijn aantal, eerst de vlag en dan het aantal
+        # (zo groot als het aantal bij het doosje); de knop groeit mee met het getal (ook ingedrukt valt het getal binnen
+        # het vlak) en de filters rechts verschuiven niet.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await w();
-          const vb = document.querySelector('#gedaanScherm .gedaanvolg'), n = vb.querySelector('.n'), alles = document.querySelector('#gedaanScherm .gedaantijd .gedaanfilter');
-          const voor = alles.getBoundingClientRect().left; n.textContent = '1234'; const na = alles.getBoundingClientRect().left;
-          const uit = [vb.firstElementChild === n, getComputedStyle(n).fontSize === getComputedStyle(document.querySelector('#gedaanScherm .gedaantal')).fontSize, vb.getBoundingClientRect().right <= alles.getBoundingClientRect().left, Math.round(voor) === Math.round(na)];
+          const vb = document.querySelector('#gedaanScherm .gedaanvolg'), n = vb.querySelector('.n'), alles = document.querySelector('#gedaanScherm .gedaantijd .gedaanfilter'), tal = document.querySelector('#gedaanScherm .gedaantal');
+          const binnen = () => { const k = vb.getBoundingClientRect(), g = n.getBoundingClientRect(), s = vb.querySelector('svg').getBoundingClientRect(); return s.left - k.left >= 5 && k.right - g.right >= 5 && g.left >= s.right; };
+          const voor = alles.getBoundingClientRect().left, b0 = vb.getBoundingClientRect().width, kort = binnen(); n.textContent = '1234'; const na = alles.getBoundingClientRect().left, lang = binnen();
+          const gat = vb.getBoundingClientRect().left - tal.getBoundingClientRect().right;
+          const uit = [vb.lastElementChild === n, getComputedStyle(n).fontSize === getComputedStyle(tal).fontSize, gat >= 4 && gat <= 16, vb.getBoundingClientRect().right <= alles.getBoundingClientRect().left, Math.round(voor) === Math.round(na), kort && lang && vb.getBoundingClientRect().width > b0 + 20];
           window.__doen.gedaanSluiten(); return uit.join(); }''')
-        check('Gedaan: het aantal vóór de vlag, zo groot als het aantal bij het doosje; Volgen links van de filters; een langer getal verschuift de filters niet', r == 'true,true,true,true', r)
+        check('Gedaan: Volgen direct rechts van het doosje, de vlag en dan het aantal (zo groot als bij het doosje); de knop groeit mee met het getal; de filters verschuiven niet', r == 'true,true,true,true,true,true', r)
         # Datum bovenaan in een lange notitie (11 dec, schermafdruk van Mark): de nieuwe eerste regel staat onder de vaste kop
         # van het bewerkscherm, niet erachter.
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 80)); window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await w();

@@ -672,7 +672,7 @@ module.exports = async () => {
     controle('tijdens zoeken: alles open en geen knop', open() === '111' && ak().length === 0, open() + ' ' + ak().length);
     zoek.value = ''; zoek.dispatchEvent(new w.Event('input')); await stil(120);
     const fl = [...d.querySelectorAll('#scherm-gedaan .wdkop .gedaanfilter')], vb = d.querySelector('#scherm-gedaan .gedaanvolg');
-    controle('de knop Volgen: de eerste (links van de tijdfilters), het aantal vóór de vlag', fl[0] === vb && vb.firstElementChild.className === 'n' && vb.firstElementChild.textContent === '1' && !!vb.querySelector('.n + svg'), fl.map((b) => b.className).join('|'));
+    controle('de knop Volgen (12 dec): direct rechts van het doosje met zijn aantal, niet bij de filters rechts; eerst de vlag, dan het aantal', fl[0] === vb && !vb.closest('.gedaanfilters') && vb.parentElement.previousElementSibling.classList.contains('gedaantal') && vb.lastElementChild.className === 'n' && vb.lastElementChild.textContent === '1' && !!vb.querySelector('svg + .n'), fl.map((b) => b.className).join('|'));
     w.close();
   }
 
@@ -699,8 +699,8 @@ module.exports = async () => {
     controle('herhalend: de gedane keer wordt gevolgd, de actie zelf loopt door zonder volgen', !!kopie && kopie.volg === '1' && !rec('ix003').volg && rec('ix003').datum > vandaag, JSON.stringify(kopie || null));
     d.getElementById('tab-gedaan').click(); await stil(120);
     const rij = (id) => d.querySelector('#scherm-gedaan .gedaanrij[data-id="' + id + '"]'), vb = () => d.querySelector('#scherm-gedaan .gedaanvolg');
-    controle('de vlag staat buiten het afgekapte deel van de naam (11 dec): ook bij een lange naam zichtbaar', (() => { const nm = rij('ix001').querySelector('.nm'); return nm.classList.contains('metvlag') && nm.children.length === 2 && nm.firstChild.className === 'nmt' && nm.lastChild.className === 'volgteken' && nm.textContent === rec('ix001').naam; })());
-    controle('Gedaan: een vlag achter de naam van wat je volgt, niet bij de rest', !!rij('ix001') && !!rij('ix001').querySelector('.volgteken') && !!rij('ix002') && !rij('ix002').querySelector('.volgteken'));
+    controle('de vlag staat vooraan de naam (12 dec), buiten het afgekapte deel: ook bij een lange naam zichtbaar', (() => { const nm = rij('ix001').querySelector('.nm'); return nm.classList.contains('metvlag') && nm.children.length === 2 && nm.firstChild.className === 'volgteken' && nm.lastChild.className === 'nmt' && nm.textContent === rec('ix001').naam; })());
+    controle('Gedaan: een vlag bij de naam van wat je volgt, niet bij de rest', !!rij('ix001') && !!rij('ix001').querySelector('.volgteken') && !!rij('ix002') && !rij('ix002').querySelector('.volgteken'));
     controle('filterknop Volgen: uit, met het aantal (2)', !!vb() && vb().getAttribute('aria-pressed') === 'false' && /, 2$/.test(vb().getAttribute('aria-label')) && vb().querySelector('.n').textContent === '2', vb() && vb().getAttribute('aria-label'));
     vb().click(); await stil(80);
     controle('filter aan: alleen wat je volgt', vb().getAttribute('aria-pressed') === 'true' && !!rij('ix001') && !rij('ix002') && !rij('ix004'));

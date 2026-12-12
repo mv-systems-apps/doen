@@ -1086,7 +1086,11 @@ module.exports = async () => {
     { const open0 = !!vast().querySelector('.lijst') || vast().querySelector('[aria-expanded]') && vast().querySelector('[aria-expanded]').getAttribute('aria-expanded'); sig().click(); await stil(80);
       controle('een tik op het seintje klapt het blok Vastgezet niet in of uit', w.eval("blokDicht('vast')") === false, String(open0)); }
     const pin = (id) => { const r = d.querySelector('#scherm-mappen .maprij[data-id="' + id + '"]'); const p = r && r.querySelector('.mappin'); return p ? (p.textContent === '' ? 'pin' : 'pin+' + p.textContent) : ''; };
-    controle('een tik op het signaal: geen venster, het tabblad Mappen; daar een punaise (zonder getal) bij Werk, niet bij Golf en Huis', !d.getElementById('keuze') && !d.getElementById('scherm-mappen').hidden && pin(werk) === 'pin' && pin(golf) === '' && pin(huis) === '', [pin(werk), pin(golf), pin(huis)].join(' ; '));
+    { const mv = d.getElementById('mapTekst'), ml = d.getElementById('mapLinks'), rijen = () => [...d.querySelectorAll('#scherm-mappen .maprij')].map((r) => r.dataset.id);
+      controle('een tik op het seintje (12 dec): geen venster, het tabblad Mappen met ^ in het zoekvak: alleen Werk (met punaise), niet Golf en Huis', !d.getElementById('keuze') && !d.getElementById('scherm-mappen').hidden && mv.value === '^' && rijen().join() === werk && pin(werk) === 'pin', [mv.value, rijen().join(), pin(werk)].join(' ; '));
+      controle('het zoekvak zonder focus (geen toetsenbord), links de terugpijl, het kruisje zichtbaar', d.activeElement !== mv && ml.getAttribute('aria-label') === 'Annuleren' && !d.querySelector('#balk-mappen .wis').hidden, ml.getAttribute('aria-label'));
+      ml.click(); await stil(60);
+      controle('de terugpijl: vak leeg, alle mappen terug; een punaise bij Werk, niet bij Golf en Huis', mv.value === '' && rijen().length >= 3 && pin(werk) === 'pin' && pin(golf) === '' && pin(huis) === '', [mv.value, rijen().length, pin(werk), pin(golf), pin(huis)].join(' ; ')); }
     await kiesMapNaam(w, d, 'Werk'); await rust(1500); d.getElementById('tab-doen').click(); await stil(60);
     controle('in Werk: het blok Vastgezet met zijn eigen regel; de eigen map telt niet mee, dus geen signaal', vast().querySelectorAll('.actierij').length === 1 && !sig(), sig() && sig().textContent);
     /* Losmaken in Werk: hier meteen weg (zelf geteld), en na de rondes ook in het hoofdbestand. */
