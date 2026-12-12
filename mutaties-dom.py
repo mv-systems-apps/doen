@@ -1030,6 +1030,7 @@ M = [
     ('Mappen ^: het teken alleen doet niets', "  if (z || tk.fav || tk.vast) {", "  if (z || tk.fav) {"),
     ('Mappen: ^ staat niet in het zoekmenu', "['*', ['^', 'Mappen met een pin'], '#']));", "['*', '#']));"),
     ('zoekmenu: de eigen naam van een keuze telt niet', "const naam = eigen.get(k) || naam0;", "const naam = naam0;"),
+    ('wolkje: offline niet doorgestreept', "setAttribute('d', offline ? WOLK_STREEP : WOLK_VINK);", "setAttribute('d', WOLK_VINK);"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
     ('5zC2 Acties en Notities één teller', "() => { mapSchermStand.lijstMeer.set(id, (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);", "() => { mapSchermStand.lijstMeer.set('lijstItems', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer).set('lijstNotities', (mapSchermStand.lijstMeer.get(id) || perKeer) + perKeer);"),
     ('5zC2 Elders volgt de lijst', "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstElders') || perKeer,", "eersteRijen(lijst, sec, elders, mapSchermStand.lijstMeer.get('lijstItems') || perKeer,"),

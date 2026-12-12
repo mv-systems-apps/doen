@@ -836,3 +836,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   vastgelegd (alleen wt van dagen veranderd, dr erbij; nagegaan).
 - Zoekmenu van Mappen: * , ^ ("Mappen met een pin", direct onder de favorieten) en #. zoekMenu neemt [teken, eigen naam].
   tekenMappen: ^ filtert op pinActief (de universal pin), te combineren met * en zoektekst; kop Vastgezet.
+
+## 18dy — 197: offline in de titelbalk (Mark, 12 dec)
+
+- tekenWolk zet het teken in het wolkje (#wolkTeken): offline de streep (WOLK_STREEP), anders het vinkje (WOLK_VINK);
+  klasse offline op #wolk. Test in dom-sync (bij de bestaande offline-controle), mutatie, opmaakcontrole.

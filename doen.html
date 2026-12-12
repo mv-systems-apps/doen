@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-7j0Qi3T0AYFS5u7YbSejWPK+W00tt8nO/RPco1dyj5g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-yzCT0rrWlE7VUJ2ZpABlVGYDUT+xPTglB3aujRGzyxo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -947,7 +947,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-196</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-197</div>
   </section>
 </main>
 
@@ -5258,6 +5258,7 @@ function tekenToestand(auth, appMap) {
 }
 $('btnSyncNu').addEventListener('click', (e) => { onleesbaar.clear(); sync.blijvend.clear(); if (sync.aanmelden) aanmelden(e); else planSync(0, true); });
 
+const WOLK_VINK = 'M9.5 13.5l2 2 3.5-3.5', WOLK_STREEP = 'M4 4l16 16';
 function tekenWolk() {
   kvGet('map').then((appMap) => kvGet('auth').then((auth) => {
     tekenToestand(auth, appMap);
@@ -5272,6 +5273,10 @@ function tekenWolk() {
     else if (sync.laatst) tekst = new Date(sync.laatst).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
     else tekst = 'gekoppeld';
     metPuntjes($('wolkTekst'), tekst); kopPassen();
+    /* Offline (12 dec, Mark): het vinkje in het wolkje maakt plaats voor een streep erdoor; wit, dus op elke mapkleur te
+       zien (het teken dat Instellingen ook toont). */
+    const offline = tekst.indexOf('offline') === 0;
+    $('wolkTeken').setAttribute('d', offline ? WOLK_STREEP : WOLK_VINK); $('wolk').classList.toggle('offline', offline);
     $('wolk').setAttribute('aria-label', 'Synchroniseren: ' + tekst + (sync.fout ? ' (' + sync.fout + ')' : ''));
   }));
 }

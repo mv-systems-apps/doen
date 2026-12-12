@@ -1048,10 +1048,13 @@ module.exports = async () => {
     od.netwerkFout = 50; w.__doen.planSync(0, true); await rust(2500);
     const k5 = kl(), off0 = w.__doen.sync.offline;
     controle('offline zonder wachtende wijzigingen: geen kleur', off0 && k5 === '', [off0, k5]);
+    { const tk = d.getElementById('wolkTeken').getAttribute('d');
+      controle('offline (12 dec): het wolkje in de titelbalk is doorgestreept (de streep in plaats van het vinkje)', /^offline/.test(d.getElementById('wolkTekst').textContent) && tk === 'M4 4l16 16' && d.getElementById('wolk').classList.contains('offline'), tk); }
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kti02', velden: { naam: 'Kaas' } }]); await rust(2500);
     const k4 = kl(), off = w.__doen.sync.offline;
     controle('offline met een wijziging die wacht: oranje', off && k4 === 'oranje', [off, k4]);
     od.netwerkFout = 0; w.__doen.planSync(0, true); await rust(2500);
+    controle('weer verbonden: het vinkje terug, de streep weg', d.getElementById('wolkTeken').getAttribute('d') === 'M9.5 13.5l2 2 3.5-3.5' && !d.getElementById('wolk').classList.contains('offline'), d.getElementById('wolkTeken').getAttribute('d') + ' ' + d.getElementById('wolkTekst').textContent);
     w.eval("geenToegangMelden({ naam: 'doen' }); tekenWolk()"); await rust(200);
     controle('geen toegang tot de map: rood', kl() === 'rood', kl());
     w.close();

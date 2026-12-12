@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (12-12-2026): in gebruik, versie 1352952-196, formaat 135295C-276. Dit document beschrijft de app **zoals hij
+Status (12-12-2026): in gebruik, versie 1352952-197, formaat 135295C-276. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -317,6 +317,7 @@ het doosje van Gedaan.
 - **Uitgesteld staat altijd dicht** (11 dec, versie 192, Mark; vervangt "dicht tot je het opent, per filter onthouden"): het blok is open alleen zolang je op Lijsten in hetzelfde filter en dezelfde map blijft; een ander filter, een ander tabblad of de app opnieuw openen en het staat weer dicht. Niet bewaard. "Alles openklappen" slaat het over. Springen naar een uitgesteld item opent het wel.
 - **In beeld schuiven** (11 dec, versie 192, Mark): na Datum bovenaan (of Tag) in een lange notitie staat de regel met de cursor onder de vaste kop van het bewerkscherm (was: erachter); een blok dat na openklappen in beeld schuift, houdt 14 px tot de onderrand (was: er strak tegenaan).
 - **Een dag in de regel** (12 dec, Mark; zoals een week): vanaf twee dagen het aantal dagen ervoor, "+3 · di 15 dec", te laat "−2 · do 10 dec"; gisteren, vandaag en morgen blijven het woord; past het niet, dan alleen de dag. Ook in het datumveld van het bewerkscherm.
+- **Offline in de titelbalk** (12 dec, versie 197, Mark): naast de tekst "offline" is het wolkje doorgestreept (het vinkje maakt plaats voor de streep); wit, dus op elke mapkleur te zien. Geen kleur: rood valt weg op een rode map en leest als een fout, terwijl offline gewoon werkt.
 - **Bezig…** (11 dec, versie 194, Mark): waar "bezig…" staat (statusregel, synchronisatieblok, bezige knoppen) vloeien de drie puntjes van links naar rechts in beeld; de tekst en de breedte blijven gelijk; stil bij "minder beweging".
 - **Tags kiezen** (11 dec, versie 194, Mark): typen na # filtert op elk deel van de tag; wat ermee begint staat bovenaan.
 - **Iconen in de donkere stand** (12 dec): de regels die een icoon omkleuren staan in `:where()` en wegen dus niet mee; de eigen stijl van een knop wint altijd, in donker net als in licht. Een browsertest meet in licht en donker of elk icoon op een knop afsteekt tegen zijn achtergrond.
