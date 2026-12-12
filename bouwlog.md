@@ -927,3 +927,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Instelling gedaanVlag (KEUZES, per apparaat); gedaanTonen zet volg aan met voorVolg = het standaardfilter, als er iets
   gevolgd wordt en niet vanuit zoeken. Deel 5zE9 in dom-archief, drie mutaties.
 
+## 18ek — 207: zoekmenu compact en overal gelijk; zoektekens & en > (Mark, 12 dec)
+
+- zoekTekens (kern): & herhaal, > volg; tekensTekst, filterPast en filterAan mee. Met & of > geen nieuw item.
+- zoekMenu(knop, vak, regels, iconen): regels met tekst en één rij .menuiconen; Gedaan krijgt een menu.
+- tekenMappen: - = Overig; tekenLijstBeheer: * = favoriete lijsten, - = ook de lijsten onder Overig (blok open);
+  tekenLog: herhaalNu, volgNu en filterNu uit knop of teken.
+- Delen 5zEA (dom-archief) en 5zEB (dom-mappen), kerntest, opmaakcontrole; achttien mutaties verplaatst, dertien erbij.
+

@@ -104,7 +104,7 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
     const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); };
     d.getElementById('doenLinks').click(); await stil(20);
-    controle('menu: / * @ = ^ ! - # (7 dec: @ en = onder *; @ = Map en lijst)', [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join() === '/,*,@,=,^,!,-,#' && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
+    controle('menu (12 dec, compact): regels / * @ = (waar), dan één rij iconen ^ ! - & # (wat en tag); @ = Map en lijst', [...tl.querySelectorAll('.menuoptie')].map((b) => b.dataset.menu).join() === '/,*,@,=' && [...tl.querySelectorAll('.menuiconen .menuicoon')].map((b) => b.dataset.menu).join() === '^,!,-,&,#' && tl.lastElementChild.classList.contains('menuiconen') && [...tl.querySelectorAll('.menuicoon')].every((b) => b.querySelector('.nm.vh').textContent.length > 2) && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
     tl.querySelector('[data-menu="@"]').click(); await stil(40);
     controle('@: Map? bovenaan (6 dec), dan de mappen, boven de balk; + uit', vak.value === '@' && opties() === 'Map?,Huis,Werk,Werk BV' && d.getElementById('doenPlus').classList.contains('uit'), opties());
     await typ('@we');
@@ -164,7 +164,7 @@ module.exports = async () => {
     const knop = d.getElementById('mapLinks'), vak = d.getElementById('mapTekst'), tl = d.getElementById('tagLijst');
     const menu = () => [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu).join();
     knop.click(); await stil(20);
-    controle('Mappen: het vergrootglas geeft een menu met * (favoriete mappen, 7 dec), direct daaronder ^ (12 dec: Mappen met een pin) en #', !tl.hidden && menu() === '*,^,#' && tl.querySelector('[data-menu="^"] .nm').textContent === 'Mappen met een pin' && knop.getAttribute('aria-expanded') === 'true', menu());
+    controle('Mappen: het vergrootglas geeft een menu met * (favoriete mappen, 7 dec), dan ^ (12 dec: Mappen met een pin), - (Overige mappen) en #, als één rij iconen', !tl.hidden && menu() === '*,^,-,#' && tl.querySelectorAll('.menuoptie').length === 0 && tl.querySelector('[data-menu="-"] .nm').textContent === 'Overige mappen' && tl.querySelector('[data-menu="^"] .nm').textContent === 'Mappen met een pin' && knop.getAttribute('aria-expanded') === 'true', menu());
     { /* ^ in Mappen: alleen de mappen waar iets vastgezet in beeld staat (universal pin). */
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ip111', velden: { naam: 'Vastgezet in Werk', vast: '1' } }], werk)); await rust(2500);
       tl.querySelector('[data-menu="^"]').click(); await stil(40);
@@ -183,7 +183,7 @@ module.exports = async () => {
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(30);
     d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .naar').click(); await stil(40);
     knop.click(); await stil(20);
-    controle('mapscherm: menu met ^, !, - en # (7 dec)', menu() === '^,!,-,#', menu());
+    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, & (herhaal) en #', menu() === '*,^,!,-,&,#' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
     tl.querySelector('[data-menu="#"]').click(); await stil(20);
     vak.value = '#buiten'; vak.dispatchEvent(new w.Event('input')); await stil(30);
     const treffers = () => [...d.querySelectorAll('#mapTreffers .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
@@ -1257,7 +1257,7 @@ module.exports = async () => {
     controle('vergrootglas: Zoeken met een menu', knop.getAttribute('aria-label') === 'Zoeken' && knop.getAttribute('aria-haspopup') === 'menu' && namen() === 'Adres,Bank,Kast,Recept', namen());
     knop.click(); await stil(20);
     const opties = () => [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join('|');
-    controle('tik: menu met / en * (favoriete mappen) bovenaan, dan @ en = (7 dec), ^ (vastgezet), !, - (onbelangrijk) en #', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|*:Favoriete mappen|@:Map en lijst|=:Lijst in deze map|^:Vastgezet|!:Belangrijk|-:Onbelangrijk|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
+    controle('tik: menu met / en * (favoriete mappen) bovenaan, dan @ en = (7 dec), ^ (vastgezet), !, - (onbelangrijk) en #', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|*:In favoriete mappen|@:Map en lijst|=:Lijst in deze map|^:Vastgezet|!:Belangrijk|-:Onbelangrijk|&:Herhaal|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
     knop.click(); await stil(20);
     controle('nog een tik: menu dicht', tl.hidden && knop.getAttribute('aria-expanded') === 'false');
     knop.click(); await stil(20);

@@ -483,6 +483,14 @@ async def main():
           const res = [n.top - kr.bottom, t.top - n.bottom, kk.top - t.bottom, l.top - kk.bottom, tg.top - l.bottom, p.top - tg.bottom].map(Math.round).join('/') + (kl.width <= 1 ? '' : ' label zichtbaar') + '|' + (new Set(bs.map((b) => Math.round(b.top))).size === 1) + '|' + (Math.round(bs[0].left + 4) === Math.round(n.left) && Math.round(bs[7].right - 4) === Math.round(n.right));
           window.__doen.sluitKeuze(); return res; }''')
         check('venster Map: overal 12 px tussen kop, velden, kleuren (zonder label, 1 dec avond) en knoppen, ook rond het veld Tags (11 dec); de acht kleuren op één rij, gelijk met de velden (1 dec)', r == '12/12/12/12/12/12|true|true', r)
+        # Compact zoekmenu (12 dec, Mark): op Lijsten vier regels en daaronder één rij iconen (elk 44 px, binnen het menu, onder
+        # de regels); in Mappen alleen de rij; het menu staat boven de zoekbalk en binnen beeld.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = []; const tl = document.getElementById('tagLijst');
+          const meet = () => { const mr = tl.getBoundingClientRect(), ic = [...tl.querySelectorAll('.menuicoon')].map((x) => x.getBoundingClientRect()), rg = [...tl.querySelectorAll('.menuoptie')].map((x) => x.getBoundingClientRect());
+            return [rg.length, ic.length, new Set(ic.map((x) => Math.round(x.top))).size === 1, ic.every((x) => x.width >= 44 && x.height >= 44 && x.left >= mr.left && x.right <= mr.right), !rg.length || ic[0].top >= rg[rg.length - 1].bottom, mr.top >= 0 && mr.bottom <= innerHeight].join('/'); };
+          window.__doen.toonScherm('doen'); await w(); document.getElementById('doenLinks').click(); await w(); uit.push(meet()); zoekMenuDicht();
+          window.__doen.toonScherm('mappen'); await w(); document.getElementById('mapLinks').click(); await w(); uit.push(meet()); zoekMenuDicht(); window.__doen.toonScherm('doen'); await w(); return uit.join(); }''')
+        check('compact zoekmenu: Lijsten vier regels en een rij van vijf iconen, Mappen alleen een rij van vier; iconen 44 px, op één rij, binnen het menu en in beeld', r == '4/5/true/true/true/true,0/4/true/true/true/true', r)
         # Compact menu (12 dec, Mark): bovenaan vier iconen op één rij (elk minstens 44 px), de huidige stand met een kader;
         # daaronder de regels; het menu past in beeld, in licht en donker.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)), uit = []; window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w();

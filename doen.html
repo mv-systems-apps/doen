@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-y6GZaaikifjxusTvNYnjZ8taM1z++9c0z4/9iQBSyAc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-p3/4Ut1CWcFs/oL+2qDuuxFRU3NJsna4nkiXpOHe9GY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -220,6 +220,12 @@
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
   #tagLijst .atoptie .nm.grijs{color:var(--grijs)}
   #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
+  /* Compact zoekmenu (12 dec): de kenmerken als één rij iconen. */
+  #tagLijst .menuiconen{display:flex;gap:4px;padding:4px 10px;background:var(--oppervlak)}
+  #tagLijst .menuiconen.naregels{border-top:3px solid var(--lijn)}
+  #tagLijst .menuicoon{width:44px;height:44px;border:0;border-radius:var(--r);background:transparent;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;cursor:pointer}
+  #tagLijst .menuicoon:hover,#tagLijst .menuicoon:focus-visible{background:var(--druk)}
+  #tagLijst .menuicoon .h{display:flex}
   .plusnaam{display:inline-flex;align-items:center;gap:8px}
   .merklabel{display:inline-flex;align-items:center;gap:4px} .merklabel svg{flex:none}
   #tagLijst .tagoptie .sub{display:block;font-size:17px;line-height:1.3;color:var(--grijs)}
@@ -956,7 +962,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-206</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-207</div>
   </section>
 </main>
 
@@ -1331,16 +1337,16 @@ function zoekVorm(s) { return normNaam(s).normalize('NFD').replace(/[̀-ͯ]/g, '
 /* Zoektekens vooraan in een zoekvak (7 dec): / alle mappen of * favoriete mappen, alleen als eerste teken; daarna
    ^ vastgezet, ! belangrijk, - onbelangrijk, in elke volgorde en te combineren (van ! en - telt de laatste), spaties
    ertussen mogen; daarna de zoektekst (rest). */
-const ZOEKTEKENS = '/*^!-';
+const ZOEKTEKENS = '/*^!-&>'; // & herhaal en > volgen (12 dec)
 function zoekTekens(tekst) {
-  const t = String(tekst || ''), u = { alle: false, fav: false, vast: false, prio: '', rest: '' };
+  const t = String(tekst || ''), u = { alle: false, fav: false, vast: false, prio: '', herhaal: false, volg: false, rest: '' };
   let i = 0;
   let eerste = true;
   for (; i < t.length && (t[i] === ' ' || ZOEKTEKENS.indexOf(t[i]) !== -1); i++) {
     const c = t[i];
     if (c === ' ') continue;
     if (c === '/' || c === '*') { if (!eerste) break; if (c === '/') u.alle = true; else u.fav = true; }
-    else if (c === '^') u.vast = true; else if (c === '!') u.prio = 'hoog'; else u.prio = 'laag';
+    else if (c === '^') u.vast = true; else if (c === '!') u.prio = 'hoog'; else if (c === '-') u.prio = 'laag'; else if (c === '&') u.herhaal = true; else u.volg = true;
     eerste = false;
   }
   u.rest = t.slice(i);
@@ -1349,7 +1355,7 @@ function zoekTekens(tekst) {
 }
 /* De tekens van u als tekst, in vaste volgorde: / of *, dan ^, dan ! of -. */
 function tekensTekst(u) {
-  return (u.fav ? '*' : u.alle ? '/' : '') + (u.vast ? '^' : '') + (u.prio === 'hoog' ? '!' : u.prio === 'laag' ? '-' : '');
+  return (u.fav ? '*' : u.alle ? '/' : '') + (u.vast ? '^' : '') + (u.prio === 'hoog' ? '!' : u.prio === 'laag' ? '-' : '') + (u.herhaal ? '&' : '') + (u.volg ? '>' : '');
 }
 
 /* Invoer van de gebruiker: één regel, platte tekst: geen stuurtekens, geen onzichtbare of richting-tekens, geen
@@ -3928,8 +3934,8 @@ let sorteerStandaard = false, platStandaard = false; // waarmee de app opent (In
 let toonActies = true, toonNotities = true; // Lijsten (per apparaat): nooit allebei uit
 /* Het filter uit de tekens vooraan in een zoekvak (zoekTekens, 7 dec): ! of - (prio) en ^ (vast). Geen gedeelde
    toestand (review 7 dec, punt 1): elk scherm leest zijn eigen vak en geeft het filter door. */
-const filterPast = (u, x) => (!u.prio || (x.prio || '') === u.prio) && (!u.vast || x.vast === true || x.vast === '1');
-const filterAan = (u) => !!(u.prio || u.vast);
+const filterPast = (u, x) => (!u.prio || (x.prio || '') === u.prio) && (!u.vast || x.vast === true || x.vast === '1') && (!u.herhaal || !!x.herhaal) && (!u.volg || x.volg === true || x.volg === '1');
+const filterAan = (u) => !!(u.prio || u.vast || u.herhaal || u.volg);
 const mapFilter = () => zoekTekens($('mapTekst').value); // het map- en lijstscherm
 let tabbalk = true, titelGedaan = false, titelIndeling = false, titelDonker = false, titelSmal = false, titelSorteren = true, naast = false; // Weergave (per apparaat): zie weergaveToepassen
 let inzoomen = false;        // inzoomen toestaan (per apparaat); standaard uit
@@ -6191,7 +6197,10 @@ function tekenLog() {
   const c = GEDAAN;
   const lijstEl = $(c.doel).querySelector('.gedaanlijst');
   if (!lijstEl) return;
-  const ruw = $('gedaanZoek').value, z = zoekVorm(ruw);
+  /* Zoektekens (12 dec): & herhaal en > volgen doen hetzelfde als de knoppen, zolang ze in het vak staan; > kijkt net als
+     de vlagknop in Alles met alles open. */
+  const tk = zoekTekens($('gedaanZoek').value), ruw = tk.rest, z = zoekVorm(ruw);
+  const herhaalNu = gedaanStand.herhaal || tk.herhaal, volgNu = gedaanStand.volg || tk.volg, filterNu = tk.volg && !gedaanStand.volg ? 'alles' : gedaanStand.filter;
   /* "#…": op tag zoeken zoals in Lijsten (begint met; 10 dec), anders op tekst in naam en notitie. */
   const opTag = /^\s*#/.test(ruw) ? zoeker(ruw) : null;
   /* Per 50 (16); een andere zoekterm begint weer bij 50. */
@@ -6200,11 +6209,11 @@ function tekenLog() {
   /* Rechts van het doosje: hoeveel regels er in Gedaan staan (alle, los van filter en zoeken). */
   { const t = $(c.doel).querySelector('.gedaantal'), n = String(regels.length); if (t && t.textContent !== n) { t.textContent = n; t.setAttribute('aria-label', telTekst(regels.length, 'regel', 'regels') + ' in Gedaan'); } }
   /* Niets veranderd (zelfde regels met dezelfde velden, zelfde zoekterm, zelfde dag): niet opnieuw opbouwen. */
-  const sleutel = z + '\u0001' + datumTekst(new Date()) + '\u0001' + gedaanStand.max + '\u0001' + gedaanStand.filter + '\u0001' + gedaanStand.herhaal + '\u0001' + gedaanStand.volg + '\u0001' + Array.from(gedaanAnders()).join() + '\u0001' + regels.map((x) => [x.id, x.tijd, x.naam, x.notitie || '', x.datum || '', x.herhaal || '', x.bron || '', x.volg ? 'v' : ''].join('\u0002')).join('\u0003'); // alles wat een rij toont (review 7 dec: ook de notitie)
+  const sleutel = z + '\u0001' + tk.teken + '\u0001' + datumTekst(new Date()) + '\u0001' + gedaanStand.max + '\u0001' + gedaanStand.filter + '\u0001' + gedaanStand.herhaal + '\u0001' + gedaanStand.volg + '\u0001' + Array.from(gedaanAnders()).join() + '\u0001' + regels.map((x) => [x.id, x.tijd, x.naam, x.notitie || '', x.datum || '', x.herhaal || '', x.bron || '', x.volg ? 'v' : ''].join('\u0002')).join('\u0003'); // alles wat een rij toont (review 7 dec: ook de notitie)
   if (lijstEl.dataset.sleutel === sleutel) return;
   lijstEl.dataset.sleutel = sleutel;
-  const nu = new Date(), vandaag = datumTekst(nu), grens = gedaanFilterGrens(gedaanStand.filter, nu);
-  const alle = regels.filter((x) => gedaanInFilter(x, grens, gedaanStand.herhaal, gedaanStand.volg) && (!z || (opTag ? opTag(x.naam, x.notitie || '') : gedaanZoekVorm(x).indexOf(z) !== -1)));
+  const nu = new Date(), vandaag = datumTekst(nu), grens = gedaanFilterGrens(filterNu, nu);
+  const alle = regels.filter((x) => gedaanInFilter(x, grens, herhaalNu, volgNu) && (!z || (opTag ? opTag(x.naam, x.notitie || '') : gedaanZoekVorm(x).indexOf(z) !== -1)));
   lijstEl.innerHTML = '';
   if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : c.leeg; lijstEl.appendChild(p); return; }
   const frag = document.createDocumentFragment();
@@ -6221,7 +6230,7 @@ function tekenLog() {
   const dagen = z ? [] : [...new Set(alle.slice(0, gedaanStand.max).map((x) => x.tijd.slice(0, 10)))];
   /* Wat vanzelf open staat (Instellingen, 11 dec): alle dagen van het filter, de laatste twee (12 dec) of alleen de
      meest recente dag. Met de vlag aan altijd alles. */
-  const vanzelf = (d) => gedaanOpen === 'alles' || gedaanStand.volg || d === recent || (!!tweede && d === tweede);
+  const vanzelf = (d) => gedaanOpen === 'alles' || volgNu || d === recent || (!!tweede && d === tweede);
   const dagOpen = (d) => !!z || vanzelf(d) !== gedaanAnders().has(d);
   const allesKnop = dagen.length > 1 ? allesKlapKnopMaken(() => dagen.every(dagOpen), (o) => { const an = gedaanAnders(); for (const d of dagen) { if (vanzelf(d) !== o) an.add(d); else an.delete(d); } tekenLog(); }) : null;
   for (const x of alle.slice(0, gedaanStand.max)) {
@@ -7491,12 +7500,14 @@ function tekenMappen() {
   /* ^ vooraan (12 dec): alleen de mappen waar iets vastgezet in beeld staat (zoals de punaise in de lijst); te
      combineren met * en met zoektekst. */
   const alle0 = tk.fav ? favorieten() : mapLijst(), vandaag = datumTekst(new Date());
-  const alle = tk.vast ? alle0.filter((c) => pinActief(c.id, vandaag)) : alle0;
-  if (z || tk.fav || tk.vast) {
+  /* - vooraan (12 dec): alleen de mappen onder Overig. */
+  const overigAlleen = tk.prio === 'laag';
+  const alle = (tk.vast ? alle0.filter((c) => pinActief(c.id, vandaag)) : alle0).filter((c) => !overigAlleen || merkVan(c) === 'laag');
+  if (z || tk.fav || tk.vast || overigAlleen) {
     /* #: mappen met die tag in hun notitie. */
     const q = tk.rest.trim(), past = q[0] === '#' ? zoeker(q) : null;
     const gevonden = !z ? alle : alle.filter((c) => (past ? past(c.naam, (c.notitie || '') + ' ' + (c.tags || '')) : zoekVorm(c.naam).indexOf(z) !== -1)); // #: ook de standaardtags van de map (10 dec)
-    if (gevonden.length) mapBlok(doel, z ? 'Gevonden' : tk.vast ? 'Vastgezet' : 'Favorieten', gevonden.length, gevonden, tk.fav ? { geenMerk: 'fav' } : {});
+    if (gevonden.length) mapBlok(doel, z ? 'Gevonden' : tk.vast ? 'Vastgezet' : overigAlleen && !tk.fav ? 'Overig' : 'Favorieten', gevonden.length, gevonden, tk.fav ? { geenMerk: 'fav' } : overigAlleen ? { geenMerk: 'laag' } : {});
     return;
   }
   /* Zonder map: een gewone keuze, zonder lijsten (dus geen mapscherm); een tik op de regel kiest hem. Gekozen:
@@ -7607,7 +7618,7 @@ function tekenMapScherm() {
   if (!(kopieVan(mapSchermStand.id) && modelVan(mapSchermStand.id))) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = navigator.onLine ? 'Laden…' : 'Niet beschikbaar zonder verbinding'; inhoud.appendChild(p); return; }
   const q = mapFilter().rest, z = zoekVorm(q); // ^ ! - vooraan filteren de onderdelen zelf (mapFilter)
   const alles = z ? null : allesKlapStand((k) => (k === 'los' ? mapSchermStand.losOpen : !blokDicht(k)), (k, o) => { if (k === 'los') mapSchermStand.losOpen = o; else blokZet(k, !o); }, () => { keuzeBewaren('doenDicht'); tekenMapScherm(); });
-  if (!z) mapLosBlok(inhoud, mapSchermStand.id, alles);
+  if (!z && !mapFilter().fav) mapLosBlok(inhoud, mapSchermStand.id, alles);
   const lijsten = tekenLijstBeheer(inhoud, mapSchermStand.id, mapSchermStand.volgorde && !z, () => { mapSchermStand.volgorde = !mapSchermStand.volgorde; tekenMapScherm(); }, z, alles) !== false;
   if (alles) alles.klaar();
   const treffers = z && q[0] !== '/' ? mapTreffers(inhoud, mapSchermStand.id, q) : false; // # zoekt op tag
@@ -8884,7 +8895,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z, alles) {
   const ic = lijstIcoon(kleur, false);
   const blok = (titel, lijsten, o) => {
     const sec = document.createElement('section'); sec.className = 'blok'; if (o.id) sec.id = o.id;
-    const open = !o.sleutel || !blokDicht(o.sleutel);
+    const open = !o.sleutel || !!o.open || !blokDicht(o.sleutel);
     const klik = () => { blokWissel(o.sleutel); tekenMapScherm(); };
     let kop;
     const knop = o.sleutel ? kopKnopSamen(o.knop, alles ? alles.neem(o.sleutel) : null) : null;
@@ -8918,7 +8929,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z, alles) {
     doel.appendChild(sec);
   };
   if (z) {
-    const zicht = lijstVolgorde(m).filter((l) => zoekVorm(l.naam).indexOf(z) !== -1 || zoekVorm(l.notitie || '').indexOf(z) !== -1); // ook de notitie
+    const zicht = lijstVolgorde(m).filter((l) => (!f.fav || !!favNr(l)) && (zoekVorm(l.naam).indexOf(z) !== -1 || zoekVorm(l.notitie || '').indexOf(z) !== -1)); // ook de notitie; * alleen favoriete lijsten
     /* Zoeken zonder passende lijst: het blok verdwijnt. */
     if (!zicht.length) return false;
     blok('Lijsten', zicht, {});
@@ -8926,7 +8937,8 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z, alles) {
   }
   /* Met een prioriteit in het zoekmenu: alleen lijsten met iets met die prioriteit, zoals op Lijsten. */
   const metPrio = (l) => !filterAan(f) || !!tel.get(l.id);
-  const fav = lijstFavorieten(m).filter(metPrio), over = lijstGewoon(m).filter(metPrio), overig = lijstOpzij(m).filter(metPrio);
+  /* * (12 dec): alleen de favoriete lijsten; -: ook de lijsten onder Overig zelf. */
+  const fav = lijstFavorieten(m).filter(metPrio), over = f.fav ? [] : lijstGewoon(m).filter(metPrio), overig = f.fav ? [] : lijstOpzij(m).filter((l) => f.prio === 'laag' || metPrio(l));
   if (fav.length) {
     let knop = null;
     if (fav.length > 1) {
@@ -8938,7 +8950,7 @@ function tekenLijstBeheer(doel, b, volgorde, wissel, z, alles) {
   }
   /* Favorieten, Lijsten, Overig (↓, standaard dicht). */
   if (over.length || (!fav.length && !overig.length)) blok('Lijsten', over, { sleutel: 'm:rest', id: 'lijstRest' });
-  if (overig.length) blok('Overig', overig, { sleutel: 'm:overig', id: 'lijstOverig', geenMerk: 'laag' });
+  if (overig.length) blok('Overig', overig, { sleutel: 'm:overig', id: 'lijstOverig', geenMerk: 'laag', open: f.prio === 'laag' }); // met - open: daar zoek je dan naar
   return true;
 }
 function lijstBewerken(id, b) {
@@ -9197,7 +9209,7 @@ function tekenAlleZoeken(doel, tk) {
   alleZoekStart();
   if (tk.teken + q !== alleZoek.q) { alleZoek.q = tk.teken + q; alleZoek.max = perKeer; }
   const tekst = !!schoonTekst(q);
-  if (!tekst && !tk.fav && !tk.vast && !tk.prio) return;
+  if (!tekst && !tk.fav && !filterAan(tk)) return;
   const past = tekst ? zoekerOok(q) : () => true, za = zoekVorm(q);
   let getoond = 0, niet = 0, totaal = 0;
   const secties = [];
@@ -9209,7 +9221,7 @@ function tekenAlleZoeken(doel, tk) {
     const gevonden = Array.from(m.items.values()).filter((r) => filterPast(tk, r) && past(r.naam, r.notitie || '') && (tekst || !isGedaan(r)));
     /* Gedaan (7 dec): alleen het aantal, zoals Gedaan zelf zoekt (naam en notitie): de gedane items en het archief. */
     let arch = 0;
-    if (za && !tk.vast && !tk.prio) {
+    if (za && !filterAan(tk)) {
       for (const r of m.items.values()) if (isGedaan(r) && gedaanZoekVorm(r).indexOf(za) !== -1) arch++;
       if (m.archief) for (const x of m.archief.values()) if (gedaanZoekVorm(x).indexOf(za) !== -1) arch++;
     }
@@ -9393,7 +9405,7 @@ function tekenLijsten() {
   }
   /* Zoeken: wat gedaan is staat in het tabblad Gedaan; onderaan "In Gedaan n" (zoals Gedaan zelf zoekt, op naam en notitie). */
   const inGedaan = z ? gedaanRegels().filter((x) => gedaanZoekVorm(x).indexOf(z) !== -1).length : 0;
-  if (!blokken.length && !inGedaan) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z || tk.vast ? 'Niets gevonden' : tk.prio ? 'Niets ' + PRIO_NAAM[tk.prio] + 's' : 'Geen acties of notities'; doel.appendChild(p); }
+  if (!blokken.length && !inGedaan) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z || tk.vast || tk.herhaal || tk.volg ? 'Niets gevonden' : tk.prio ? 'Niets ' + PRIO_NAAM[tk.prio] + 's' : 'Geen acties of notities'; doel.appendChild(p); }
   if (inGedaan) doel.appendChild(inGedaanRegel(inGedaan, tk.rest));
   /* De regel naar Gedaan (6 dec): alleen als er anders geen gewone weg is (tabbalk uit en geen doosje in de titelbalk). */
   if (!z && !tabbalk && !titelGedaan) gedaanRij(doel);
@@ -9582,7 +9594,7 @@ function actieToevoegen(soort) {
      met / of * (zoeken in andere mappen) voeg je niets toe. */
   const tk = zoekTekens(inp.value), naam = schoonTekst(tk.rest);
   if (IS_ALLE.test(inp.value)) { atToevoegen(inp, soort); return; } // /= : toevoegen in die map en lijst
-  if (tk.alle || tk.fav) { inp.blur(); return; }
+  if (tk.alle || tk.fav || tk.herhaal || tk.volg) { inp.blur(); return; } // met & of > zoek je alleen
   if (!naam) { inp.focus(); return; }
   if (naam[0] === '@' || naam[0] === '=') { atToevoegen(inp, soort); return; }
   if (naam[0] === '#') { inp.blur(); return; }
@@ -9655,48 +9667,51 @@ function linksKnop(knopId, vakId, opnieuwTekenen, menuTik) {
 /* Het zoekmenu (7 dec): / alle mappen, * favoriete mappen, ^ vastgezet, ! belangrijk, - onbelangrijk, @ map en lijst,
    # tag. * / ^ ! - zijn tekens vooraan in het vak (zoekTekens): een keuze zet het teken erbij en je typt door; @ en #
    beginnen opnieuw. */
-const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['*', 'Favoriete mappen'], ['@', 'Map en lijst'], ['=', 'Lijst in deze map'], ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'], ['#', 'Tag']];
-const ZOEKMENU_IC = { '*': () => STER_GEEL(true, 22), '^': () => PIN(true), '!': () => PRIO('hoog', true, 22), '-': () => PRIO('laag', true, 22) };
+const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['*', 'Favoriete mappen'], ['@', 'Map en lijst'], ['=', 'Lijst in deze map'], ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'], ['>', 'Volgen'], ['&', 'Herhaal'], ['#', 'Tag']];
+const ZOEKMENU_IC = { '*': () => STER_GEEL(true, 22), '^': () => PIN(true), '!': () => PRIO('hoog', true, 22), '-': () => PRIO('laag', true, 22), '>': () => MENU_IC.volg(), '&': () => icoon('HERHAAL_IC', { kleur: FILTER_KLEUR.herhaal, maat: 22 }) };
 let zoekMenuOpen = null; // de knop waarvan het menu open is
 function zoekMenuDicht() {
   if (!zoekMenuOpen) return;
   zoekMenuOpen.setAttribute('aria-expanded', 'false'); menuLaagDicht('zoek');
   zoekMenuOpen = null; tagLijst.hidden = true; tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Tags'); tagLijst.dataset.soort = 'tags';
 }
-/* Het zoekmenu van een balk: knop, vak en welke keuzes. */
-function zoekMenu(knop, vak, keuzes) {
+/* Het zoekmenu van een balk (compact, 12 dec, Mark): regels met tekst voor waar je zoekt, daaronder één rij iconen voor de
+   kenmerken (wat je zoekt) en de tag. Een keuze is een teken, of [teken, eigen naam] als het teken op dit scherm iets
+   anders zoekt (^ in Mappen). Een keuze zet het teken in het (lege) vak; nog een teken erbij typ je. */
+function zoekMenu(knop, vak, regels, iconen) {
   if (zoekMenuOpen) { const was = zoekMenuOpen; zoekMenuDicht(); if (was === knop) return; }
   tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'menu'); tagLijst.setAttribute('aria-label', 'Zoeken'); tagLijst.dataset.soort = 'zoek';
-  /* Een keuze is een teken, of [teken, eigen naam] als het teken op dit scherm iets anders zoekt (^ in Mappen). */
-  const eigen = new Map(keuzes.filter(Array.isArray)), tekens = keuzes.map((x) => (Array.isArray(x) ? x[0] : x));
-  for (const [k, naam0] of ZOEKMENU.filter(([k]) => tekens.indexOf(k) !== -1)) {
-    const naam = eigen.get(k) || naam0;
+  const naamVan = (x) => (Array.isArray(x) ? x : [x, (ZOEKMENU.find(([k]) => k === x) || [x, x])[1]]);
+  const knopVoor = (x, alsIcoon) => {
+    const [k, naam] = naamVan(x);
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tagoptie menuoptie'; b.setAttribute('role', 'menuitem'); b.dataset.menu = k;
-    b.innerHTML = '<span class="h">' + (ZOEKMENU_IC[k] ? ZOEKMENU_IC[k]() : '') + '</span><span class="nm"></span>';
+    b.type = 'button'; b.className = alsIcoon ? 'menuicoon' : 'tagoptie menuoptie'; b.setAttribute('role', 'menuitem'); b.dataset.menu = k;
+    b.innerHTML = '<span class="h">' + (ZOEKMENU_IC[k] ? ZOEKMENU_IC[k]() : '') + '</span><span class="nm' + (alsIcoon ? ' vh' : '') + '"></span>';
     if (!ZOEKMENU_IC[k]) b.querySelector('.h').textContent = k;
     b.querySelector('.nm').textContent = naam;
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('mousedown', (e) => e.preventDefault());
     b.addEventListener('click', () => {
       zoekMenuDicht();
-      /* Het menu is er alleen bij een leeg vak (12 dec): het teken komt erin; nog een teken erbij typ je. */
       vak.value = k;
       vak.focus(); vak.setSelectionRange(vak.value.length, vak.value.length); vak.dispatchEvent(new Event('input'));
     });
-    tagLijst.appendChild(b);
-  }
+    return b;
+  };
+  for (const x of regels) tagLijst.appendChild(knopVoor(x, false));
+  if (iconen.length) { const rij = document.createElement('div'); rij.className = 'menuiconen' + (regels.length ? ' naregels' : ''); rij.setAttribute('role', 'group'); for (const x of iconen) rij.appendChild(knopVoor(x, true)); tagLijst.appendChild(rij); }
   tagLijstTonen(vak);
   zoekMenuOpen = knop; knop.setAttribute('aria-expanded', 'true'); menuLaagOpen('zoek', zoekMenuDicht);
 }
 /* Buiten het menu tikken of Escape: dicht. */
 document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.contains(e.target) && !zoekMenuOpen.contains(e.target)) zoekMenuDicht(); }, true);
 document.addEventListener('keydown', (e) => { if (zoekMenuOpen && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const k = zoekMenuOpen; zoekMenuDicht(); k.focus(); } }, true);
-linksKnop('doenLinks', 'doenTekst', tekenLijsten, () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', '*', '^', '!', '-', '@', '=', '#']));
-linksKnop('gedaanLinks', 'gedaanZoek', tekenLog);
+linksKnop('doenLinks', 'doenTekst', tekenLijsten, () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', ['*', 'In favoriete mappen'], '@', '='], ['^', '!', '-', '&', '#']));
+/* Gedaan (12 dec): volgen, herhaal en tag. Een regel in het archief bewaart geen prioriteit, dus ! en - zijn er niet. */
+linksKnop('gedaanLinks', 'gedaanZoek', tekenLog, () => zoekMenu($('gedaanLinks'), $('gedaanZoek'), [], ['>', '&', '#']));
 /* Mappen: * (favoriete mappen), ^ (12 dec: mappen waar iets vastgezet in beeld staat, de universal pin) en # (tags in de
    notities van de mappen); het map- en lijstscherm: ^ ! - en #. */
-linksKnop('mapLinks', 'mapTekst', mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), mapSchermStand.id ? ['^', '!', '-', '#'] : ['*', ['^', 'Mappen met een pin'], '#']));
+linksKnop('mapLinks', 'mapTekst', mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), [], mapSchermStand.id ? [['*', 'Favoriete lijsten'], '^', '!', '-', '&', '#'] : ['*', ['^', 'Mappen met een pin'], ['-', 'Overige mappen'], '#']));
 $('gedaanZoek').addEventListener('input', tekenLog);
 $('gedaanZoek').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('gedaanZoek').blur(); } });
 

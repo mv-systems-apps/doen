@@ -690,6 +690,39 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zEA. Zoektekens in Gedaan (12 dec, Mark): & herhaal en > volgen doen hetzelfde als de knoppen; het vergrootglas geeft
+     een menu met volgen, herhaal en tag als één rij iconen. */
+  if (deel('5zEA zoektekens en zoekmenu in Gedaan (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od, { gedaanStandaard: 'w', gedaanOpen: 'alles' }); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iy001', velden: { naam: 'Gewoon af', klaar: dagTerug(0) } }, 
+      { actie: 'nieuw', soort: 'item', id: 'iy003', velden: { naam: 'Gevolgd lang geleden', klaar: dagTerug(30), volg: '1' } }], huis));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'archief', soort: 'archief', id: 'hy002', naam: 'Herhaalt af', tijd: dagTerug(1), herhaal: 'week' }, { actie: 'archief', soort: 'archief', id: 'hy004', naam: 'Herhaalt lang geleden', tijd: dagTerug(31), herhaal: 'maand' }], huis)); await stil(80);
+    d.getElementById('tab-gedaan').click(); await stil(120);
+    const z = d.getElementById('gedaanZoek'), typ = async (x) => { z.value = x; z.dispatchEvent(new w.Event('input')); await stil(80); };
+    const namen = () => [...d.querySelectorAll('#scherm-gedaan .gedaanrij .nmt, #scherm-gedaan .gedaanrij .nm:not(.metvlag)')].map((n) => n.textContent).join();
+    const dicht = () => d.querySelectorAll('#scherm-gedaan .gedaangroep').length - d.querySelectorAll('#scherm-gedaan .gedaangroep .lijst').length;
+    const filter = () => d.querySelector('#scherm-gedaan .gedaantijd .gedaanfilter[aria-checked="true"]').dataset.filter;
+    await typ('&');
+    controle('& in Gedaan: alleen wat herhaalt, binnen het tijdfilter (Week), zoals de knop Herhaal', filter() === 'w' && /Herhaalt af/.test(namen() + d.getElementById('scherm-gedaan').textContent) && !/Gewoon af|Herhaalt lang geleden/.test(d.getElementById('scherm-gedaan').textContent), filter() + ' | ' + namen() + ' | ' + JSON.stringify(w.eval('gedaanRegels().map((x) => [x.naam, x.herhaal || "", x.tijd.slice(0, 10)])')));
+    await typ('>');
+    controle('> in Gedaan: wat je volgt, uit alle periodes en met alles open, zoals de vlagknop; het tijdfilter zelf blijft staan', filter() === 'w' && namen() === 'Gevolgd lang geleden' && dicht() === 0, namen() + ' dicht ' + dicht());
+    await typ('>gevolgd');
+    controle('> met tekst erachter: zoeken binnen wat je volgt', namen() === 'Gevolgd lang geleden', namen());
+    await typ('>gewoon');
+    controle('> met tekst die niet gevolgd wordt: niets gevonden', namen() === '' && /Niets gevonden/.test(d.getElementById('scherm-gedaan').textContent));
+    await typ('');
+    controle('vak leeg: terug naar Week, zonder het gevolgde van lang geleden', filter() === 'w' && /Gewoon af/.test(d.getElementById('scherm-gedaan').textContent) && !/Gevolgd lang geleden/.test(d.getElementById('scherm-gedaan').textContent));
+    const knop = d.getElementById('gedaanLinks'), tl = d.getElementById('tagLijst');
+    z.blur(); await stil(20); knop.click(); await stil(30);
+    controle('het vergrootglas in Gedaan: een menu met één rij iconen: volgen (>), herhaal (&) en tag (#)', !tl.hidden && [...tl.querySelectorAll('.menuiconen .menuicoon')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join() === '>:Volgen,&:Herhaal,#:Tag' && tl.querySelectorAll('.menuoptie').length === 0, tl.textContent);
+    tl.querySelector('[data-menu=">"]').click(); await stil(80);
+    controle('een tik op de vlag in het menu: > in het vak, de gevolgde regel in beeld', z.value === '>' && namen() === 'Gevolgd lang geleden', z.value + ' ' + namen());
+    w.close();
+  }
+
   /* 5zE9. Gedaan met vlagfilter (12 dec, Mark): een instelling; aan = openen met de vlag aan (Alles, alles open), vlag uit =
      naar de standaard; niet als je niets volgt en niet vanuit zoeken. */
   if (deel('5zE9 Gedaan met vlagfilter: instelling (12 dec)')) {

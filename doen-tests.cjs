@@ -1533,7 +1533,10 @@ controle('zoektekens (7 dec): / of * alleen als eerste, ^ ! - daarna in elke vol
   const v = (t) => { const u = K.zoekTekens(t); return [u.alle ? '/' : '', u.fav ? '*' : '', u.vast ? '^' : '', u.prio, '[' + u.rest + ']'].join(''); };
   return gelijk([v('melk'), v('^melk'), v('!^ melk'), v('*^!kaas'), v('/^'), v('-'), v('/*x'), v('!-x'), v(' ^ #werk'), v('melk!'), v('')].join(' '),
     '[melk] ^[melk] ^hoog[melk] *^hoog[kaas] /^[] laag[] /[*x] laag[x] ^[#werk] [melk!] []')
-    && gelijk([v('^/melk'), v('!*'), v(' / ^x')].join(' '), '^[/melk] hoog[*] /^[x]');
+    && gelijk([v('^/melk'), v('!*'), v(' / ^x')].join(' '), '^[/melk] hoog[*] /^[x]')
+    /* & herhaal en > volgen (12 dec): vrij te combineren met ^ ! -, in elke volgorde; / en * alleen vooraan. */
+    && (() => { const w = (t) => { const u = K.zoekTekens(t); return u.teken + '[' + u.rest + ']'; };
+      return gelijk([w('&melk'), w('>'), w('&!^x'), w('^>& x'), w('/&x'), w('&/x'), w('melk&')].join(' '), '&[melk] >[] ^!&[x] ^&>[x] /&[x] &[/x] [melk&]'); })();
 });
 
 /* ---------- meerdere bestanden (stap 6) ---------- */

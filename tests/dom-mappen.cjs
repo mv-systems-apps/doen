@@ -1053,6 +1053,42 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zEB. Zoektekens in Mappen, het mapscherm en op Lijsten (12 dec, Mark): - in Mappen = de mappen onder Overig; in het
+     mapscherm * = favoriete lijsten, - = ook de lijsten onder Overig, & = wat herhaalt; op Lijsten & = wat herhaalt. */
+  if (deel('5zEB zoektekens -, * en & in Mappen, mapscherm en Lijsten (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    const opzij = await maakMap(w, d, 'Opzij'); await maakMap(w, d, 'Gewoon'); const nu = await maakMap(w, d, 'Nu');
+    w.eval("opzijWisselen('map', '', '" + opzij + "')"); await stil(60);
+    const vandaag = w.__doen.datumTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lz001', velden: { naam: 'Favlijst', fav: '1' } }, { actie: 'nieuw', soort: 'lijst', id: 'lz002', velden: { naam: 'Gewone lijst' } }, { actie: 'nieuw', soort: 'lijst', id: 'lz003', velden: { naam: 'Opzijlijst' } },
+      { actie: 'nieuw', soort: 'item', id: 'iz001', velden: { naam: 'Herhaalt', lijst: 'lz002', datum: vandaag, herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'iz002', velden: { naam: 'Eenmalig', lijst: 'lz002' } }, { actie: 'nieuw', soort: 'item', id: 'iz003', velden: { naam: 'Los ding' } }], nu)); await stil(80);
+    w.eval("opzijWisselen('lijst', '" + nu + "', 'lz003')"); await stil(60);
+    d.getElementById('tab-mappen').click(); await stil(80);
+    const mv = d.getElementById('mapTekst'), typ = async (x) => { mv.value = x; mv.dispatchEvent(new w.Event('input')); await stil(80); };
+    const mappen = () => [...d.querySelectorAll('#mapLijst .maprij[data-id] .nm')].map((n) => n.textContent.trim()).join();
+    await typ('-');
+    controle('Mappen, -: alleen de mappen onder Overig, onder de kop Overig', mappen() === 'Opzij' && /Overig/.test(d.querySelector('#mapLijst .kopnaam, #mapLijst .kopbalk').textContent), mappen());
+    await typ('');
+    w.eval("mapOpenen('" + nu + "')"); await stil(100);
+    const lijsten = () => [...d.querySelectorAll('#mapScherm .maprij[data-id] .nm')].map((n) => n.textContent.trim()).join();
+    await typ('*');
+    controle('mapscherm, *: alleen de favoriete lijsten; geen Zonder lijst en geen gewone lijsten', lijsten() === 'Favlijst' && !d.getElementById('mapLos'), lijsten());
+    await typ('-');
+    controle('mapscherm, -: ook de lijsten onder Overig', /Opzijlijst/.test(lijsten()) && !/Favlijst|Gewone lijst/.test(lijsten()), lijsten());
+    await typ('&');
+    controle('mapscherm, &: alleen lijsten met iets dat herhaalt', lijsten() === 'Gewone lijst', lijsten());
+    await typ(''); w.eval('mapSluiten()'); d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(60);
+    const dv = d.getElementById('doenTekst'), rijen = () => [...d.querySelectorAll('#scherm-doen .actierij .nm')].map((n) => n.textContent.trim()).join();
+    dv.value = '&'; dv.dispatchEvent(new w.Event('input')); await stil(100);
+    controle('Lijsten, &: alleen wat herhaalt', rijen() === 'Herhaalt', rijen());
+    dv.value = '>'; dv.dispatchEvent(new w.Event('input')); await stil(100);
+    controle('Lijsten, >: een open item heeft geen vlag, dus niets gevonden', rijen() === '' && /Niets gevonden/.test(d.getElementById('scherm-doen').textContent), rijen());
+    dv.value = '&nieuw ding'; dv.dispatchEvent(new w.Event('input')); await stil(60); const voor = w.__doen.modelVan(nu).items.size; d.getElementById('doenPlus').click(); await stil(80);
+    controle('met & voeg je niets toe (het is een zoekteken)', w.__doen.modelVan(nu).items.size === voor);
+    w.close();
+  }
+
   /* 5zE8. Vegen en menu bij mappen en lijsten (12 dec, Mark): het leesvenster zonder dat het tabblad wisselt; het menu
      met Favoriet, Lezen, Bewerken en (als er een link is) Volg link; de kop van een lijst op Lijsten doet mee. */
   if (deel('5zE8 lezen en menu bij mappen en lijsten (12 dec)')) {

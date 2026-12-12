@@ -218,7 +218,7 @@ MUTATIES = [
   ('wezen: met het vangnet van backupsWeg', "const weg = backupsWeg(eigen, vandaag, id, true);", "const weg = backupsWeg(eigen, vandaag, id);"),
   ("zoektekens: / en * ook verderop", "    if (c === '/' || c === '*') { if (!eerste) break;", "    if (c === '/' || c === '*') {"),
   ('tekensTekst: ^ vóór / en *', "return (u.fav ? '*' : u.alle ? '/' : '') + (u.vast ? '^' : '') +", "return (u.vast ? '^' : '') + (u.fav ? '*' : u.alle ? '/' : '') +"),
-  ('tekensTekst: - vergeten', "u.prio === 'hoog' ? '!' : u.prio === 'laag' ? '-' : '');\n}", "u.prio === 'hoog' ? '!' : '');\n}"),
+  ('tekensTekst: - vergeten', "(u.prio === 'hoog' ? '!' : u.prio === 'laag' ? '-' : '') + (u.herhaal ? '&' : '')", "(u.prio === 'hoog' ? '!' : '') + (u.herhaal ? '&' : '')"),
   ('klaar: tijdstip wijzigen maakt een heropend item weer gedaan', "if (h.veld === 'klaar' && oud !== '' && nieuw !== '' && cur === '') return", "if (false) return"),
   ('terugzetten: een week niet tot maandag', "return datumTekst(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)); }", "return datumTekst(d); }"),
   ('terugzetten: maand niet vanaf de 1e', "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - t.m, 1));", "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - t.m, nu.getDate()));"),
