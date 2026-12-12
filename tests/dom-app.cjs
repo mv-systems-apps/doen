@@ -667,6 +667,49 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zEF. Stap 5 (12 dec, Mark): slepen met de muis. Op Lijsten een regel naar de kop van een lijst (ook Zonder lijst)
+     slepen zet het item in die lijst, met Ongedaan maken; alleen met de muis; de eigen lijst is geen doel; Escape breekt af. */
+  if (deel('5zEF slepen met de muis naar een lijst (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'lv002', velden: { naam: 'Schuur' } },
+      { actie: 'nieuw', soort: 'item', id: 'iv100', velden: { naam: 'Aap', lijst: 'lv001' } }, { actie: 'nieuw', soort: 'item', id: 'iv101', velden: { naam: 'Beer', lijst: 'lv001' } }, { actie: 'nieuw', soort: 'item', id: 'iv102', velden: { naam: 'Cavia', lijst: 'lv002', inbox: '1' } }, { actie: 'nieuw', soort: 'item', id: 'iv103', velden: { naam: 'Das' } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(60);
+    const rij = (id) => d.querySelector('#scherm-doen .actierij[data-id="' + id + '"]'), rec = (id) => w.__doen.modelVan(huis).items.get(id) || {};
+    const kop = (id) => [...d.querySelectorAll('#scherm-doen .lijstkop')].find((k) => k.dataset.klap === 'lijst:' + id);
+    const punt = (soort, el, x, y, type) => { el.dispatchEvent(Object.assign(new w.MouseEvent(soort, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }), { pointerType: type || 'mouse', pointerId: 7, isPrimary: true })); };
+    const sleep = async (van, naar, type) => { punt('pointerdown', van, 100, 100, type); punt('pointermove', van, 103, 102, type); punt('pointermove', van, 120, 130, type); punt('pointermove', naar, 140, 300, type); await stil(20); };
+    const los = async (el) => { punt('pointerup', el, 140, 300); await stil(80); };
+    await sleep(rij('iv100').querySelector('.tekstknop'), kop('lv002').querySelector('.kopnaam') || kop('lv002'));
+    controle('tijdens het slepen: de regel is licht, een kaartje met de naam volgt de muis, de kop onder de muis is het doel (en alleen die)', rij('iv100').classList.contains('gesleept') && !!d.querySelector('.sleepgeest') && d.querySelector('.sleepgeest').textContent === 'Aap' && d.querySelectorAll('.dropdoel').length === 1 && kop('lv002').classList.contains('dropdoel') && d.body.classList.contains('sleept'));
+    await los(kop('lv002'));
+    const meld = [...d.querySelectorAll('.melding')].map((x) => x.textContent).join(' ');
+    controle('loslaten op de kop: het item staat in die lijst, met Ongedaan maken; kaartje en kader zijn weg', rec('iv100').lijst === 'lv002' && /Aap naar Schuur\./.test(meld) && /Ongedaan maken/.test(meld) && !d.querySelector('.sleepgeest') && !d.querySelector('.dropdoel') && !d.querySelector('.gesleept') && !d.body.classList.contains('sleept'), rec('iv100').lijst + ' ' + meld);
+    { const k = [...d.querySelectorAll('.melding .knop')].find((x) => /Ongedaan/.test(x.textContent)); if (k) k.click(); await stil(80); }
+    controle('Ongedaan maken: terug in de oude lijst', rec('iv100').lijst === 'lv001', rec('iv100').lijst);
+    await sleep(rij('iv100').querySelector('.tekstknop'), kop('lv001')); const eigen = d.querySelectorAll('.dropdoel').length; await los(kop('lv001'));
+    controle('de eigen lijst is geen doel: geen kader, er verandert niets en er komt geen melding bij', eigen === 0 && rec('iv100').lijst === 'lv001' && ![...d.querySelectorAll('.melding')].some((x) => /Aap naar Tuin/.test(x.textContent)));
+    await sleep(rij('iv101').querySelector('.tekstknop'), kop('')); await los(kop(''));
+    controle('naar Zonder lijst: de lijst is leeg', (rec('iv101').lijst || '') === '' && [...d.querySelectorAll('.melding')].some((x) => /Beer naar Zonder lijst\./.test(x.textContent)), JSON.stringify(rec('iv101')));
+    await sleep(rij('iv102').querySelector('.tekstknop'), kop('lv001')); await los(kop('lv001'));
+    controle('een item uit Nieuw (inbox) gaat daarbij uit de inbox, zoals bij Welke lijst?', rec('iv102').lijst === 'lv001' && !rec('iv102').inbox, JSON.stringify(rec('iv102')));
+    { const k = [...d.querySelectorAll('.melding .knop')].filter((x) => /Ongedaan/.test(x.textContent)).pop(); if (k) k.click(); await stil(80); }
+    controle('Ongedaan maken zet ook de inbox terug', rec('iv102').lijst === 'lv002' && rec('iv102').inbox === '1', JSON.stringify(rec('iv102')));
+    await sleep(rij('iv100').querySelector('.tekstknop'), kop('lv002')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await stil(20); const naEsc = !d.querySelector('.sleepgeest') && !d.querySelector('.dropdoel'); await los(kop('lv002'));
+    controle('Escape tijdens het slepen breekt af: loslaten doet niets meer', naEsc && rec('iv100').lijst === 'lv001', String(naEsc) + ' ' + rec('iv100').lijst);
+    await sleep(rij('iv100').querySelector('.tekstknop'), rij('iv101').querySelector('.tekstknop')); punt('pointerup', rij('iv101'), 140, 300); rij('iv101').querySelector('.tekstknop').click(); await stil(80);
+    controle('loslaten naast een kop: niets verandert, en de klik die erop volgt opent het bewerkscherm niet', rec('iv100').lijst === 'lv001' && d.getElementById('actieScherm').hidden);
+    rij('iv101').querySelector('.tekstknop').click(); await stil(80); const laterKlik = !d.getElementById('actieScherm').hidden; w.__doen.actieDicht(); await stil(40);
+    controle('een klik even later telt weer gewoon', laterKlik);
+    await sleep(rij('iv100').querySelector('.tekstknop'), kop('lv002'), 'touch'); const metVinger = !!d.querySelector('.sleepgeest'); punt('pointerup', kop('lv002'), 140, 300, 'touch'); await stil(60);
+    controle('met een vinger wordt er niet gesleept', !metVinger && rec('iv100').lijst === 'lv001');
+    punt('pointerdown', rij('iv100').querySelector('.tekstknop'), 100, 100); punt('pointermove', rij('iv100').querySelector('.tekstknop'), 102, 103); const klein = !!d.querySelector('.sleepgeest'); await los(rij('iv100'));
+    controle('een paar pixels bewegen is nog geen slepen (een gewone klik blijft een klik)', !klein);
+    w.close();
+  }
+
   /* 5zEE. Stap 4 (12 dec, Mark): knoppen bij de muis. Op de regel onder de muis (of met de focus) een rijtje: afronden en
      volgen, punaise, uitstellen, leesvenster; in Gedaan terugzetten, volgen, leesvenster. Alleen met een muis, en uit te
      zetten in Instellingen. */

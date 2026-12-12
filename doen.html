@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-6tmdX5RtBWc57eg6xhWhGGA8lNcOriQqf29HhD4MNqs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-KYE27afIFb7atR2CYUuIum7851ZsFb3L7n1PWCGnh9A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -757,6 +757,11 @@
   .gedaanrij.terugbaar .muisbalk{right:56px}
   .muisknop{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:var(--r);cursor:pointer}
   .muisknop:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+  /* Slepen met de muis (12 dec): de regel licht, het kaartje bij de muis, de kop onder de muis met een kader. */
+  body.sleept,body.sleept *{cursor:grabbing !important}
+  .actierij.gesleept{opacity:.45}
+  .lijstkop.dropdoel{box-shadow:inset 0 0 0 2px var(--accent)}
+  .sleepgeest{position:fixed;left:0;top:0;z-index:60;pointer-events:none;max-width:260px;padding:6px 12px;border:1px solid var(--accent);border-radius:var(--r);background:var(--oppervlak);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(var(--schaduw-rgb),.22)}
   .actierij .rijmerk{display:flex;flex-direction:column;gap:2px;align-items:center;flex-shrink:0;align-self:center}
   .actierij .rijmerk svg{display:block;width:20px;height:20px}
   .bladrij{transform:translate(1px,1.5px)} /* het blaadje in een regel, optisch midden */
@@ -982,7 +987,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-215</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-216</div>
   </section>
 </main>
 
@@ -8840,6 +8845,77 @@ document.addEventListener('click', (e) => {
   const doe = balk.doen[Number(k.dataset.i)]; balk.muis = null; balkWeg();
   if (doe) doe();
 }, true);
+/* Slepen met de muis (12 dec, Mark; stap 5): op Lijsten een regel naar de kop van een lijst (ook Zonder lijst, ook een
+   dichtgeklapt blok) slepen zet het item in die lijst, met Ongedaan maken. Alleen met de muis, alleen tussen lijsten
+   (geen volgorde). De regel wordt licht, een kaartje met de naam volgt de muis, de kop onder de muis krijgt een kader;
+   bij de boven- en onderrand schuift het scherm mee. Escape of loslaten naast een kop: er gebeurt niets. */
+const SLEEP_DOEL = '#scherm-doen .lijstkop[data-klap^="lijst:"]';
+const sleep = { rij: null, a: null, pid: 0, x: 0, y: 0, bezig: false, kop: null, geest: null, klok: 0, slik: 0 };
+function sleepKop(el) {
+  const k = el && el.closest ? el.closest(SLEEP_DOEL) : null;
+  return k && k.dataset.klap.slice(6) !== (sleep.a.lijst || '') ? k : null; // de eigen lijst is geen doel
+}
+function sleepDoel(k) {
+  if (k === sleep.kop) return;
+  if (sleep.kop) sleep.kop.classList.remove('dropdoel');
+  sleep.kop = k; if (k) k.classList.add('dropdoel');
+}
+function sleepStop() {
+  if (sleep.bezig) { sleep.slik = Date.now() + 60; /* de klik komt direct na het loslaten; een klik daarna (Ongedaan maken) telt gewoon */ document.body.classList.remove('sleept', 'geenselectie'); }
+  if (sleep.rij) sleep.rij.classList.remove('gesleept');
+  if (sleep.geest) sleep.geest.remove();
+  sleepDoel(null); cancelAnimationFrame(sleep.klok);
+  Object.assign(sleep, { rij: null, a: null, bezig: false, geest: null, klok: 0 });
+}
+/* Bij de rand: het scherm schuift mee (sneller naarmate de muis dichter bij de rand is), en het doel wordt opnieuw bepaald. */
+function sleepSchuif() {
+  if (!sleep.bezig) return;
+  const m = $('midden'), r = m.getBoundingClientRect(), rand = 56;
+  const d = sleep.y < r.top + rand ? sleep.y - (r.top + rand) : sleep.y > r.bottom - rand ? sleep.y - (r.bottom - rand) : 0;
+  if (d) { m.scrollTop += Math.max(-18, Math.min(18, d / 3)); if (document.elementFromPoint) sleepDoel(sleepKop(document.elementFromPoint(sleep.x, sleep.y))); }
+  sleep.klok = requestAnimationFrame(sleepSchuif);
+}
+$('midden').addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || sleep.rij) return;
+  const r = e.target.closest ? e.target.closest('#scherm-doen .actierij') : null;
+  if (!r || e.target.closest('.rondje, .muisknop, .heeftlink, .naar') || !document.querySelector(SLEEP_DOEL)) return;
+  const a = zoekItem(r.dataset.id);
+  if (!a || !a.open || lijstenStand.vertrekt.has(a.id) || !a.b || a.b !== gekozen) return;
+  Object.assign(sleep, { rij: r, a, pid: e.pointerId, x: e.clientX, y: e.clientY, bezig: false });
+}, { passive: true });
+document.addEventListener('pointermove', (e) => {
+  if (!sleep.rij || e.pointerId !== sleep.pid) return;
+  if (!sleep.bezig) {
+    if (Math.abs(e.clientX - sleep.x) < 6 && Math.abs(e.clientY - sleep.y) < 6) return;
+    if (!sleep.rij.isConnected) { sleepStop(); return; }
+    sleep.bezig = true; balk.muis = null; balkWeg();
+    document.body.classList.add('sleept', 'geenselectie'); try { getSelection().removeAllRanges(); } catch (x) { /* niet nodig */ }
+    sleep.rij.classList.add('gesleept');
+    sleep.geest = document.createElement('div'); sleep.geest.className = 'sleepgeest'; sleep.geest.setAttribute('aria-hidden', 'true'); sleep.geest.textContent = sleep.a.naam;
+    document.body.appendChild(sleep.geest);
+    sleep.klok = requestAnimationFrame(sleepSchuif);
+  }
+  sleep.x = e.clientX; sleep.y = e.clientY;
+  sleep.geest.style.transform = 'translate(' + (e.clientX + 12) + 'px,' + (e.clientY + 10) + 'px)';
+  sleepDoel(sleepKop(e.target));
+}, { passive: true });
+document.addEventListener('pointerup', (e) => {
+  if (!sleep.rij || e.pointerId !== sleep.pid) return;
+  const a = sleep.a, k = sleep.bezig ? sleep.kop : null, r = k && itemVan(a);
+  sleepStop();
+  if (!r) return;
+  const lijst = k.dataset.klap.slice(6), m = modelVan(a.b), oud = r.lijst || '';
+  if (lijst && !(m && m.lijsten.has(lijst))) return;
+  /* Zoals Welke lijst?: het item gaat uit Nieuw. */
+  const heen = [{ actie: 'zet', soort: 'item', id: a.id, veld: 'lijst', oud, nieuw: lijst }], terug = [{ actie: 'zet', soort: 'item', id: a.id, veld: 'lijst', oud: lijst, nieuw: oud }];
+  if (r.inbox) { heen.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'inbox', oud: r.inbox, nieuw: '' }); terug.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'inbox', oud: '', nieuw: r.inbox }); }
+  handelen(metDoel(heen, a.b));
+  ongedaanMelding([{ vet: a.naam }, ' naar ', { vet: lijst ? m.lijsten.get(lijst).naam : 'Zonder lijst' }, '.'], metDoel(terug, a.b));
+});
+document.addEventListener('pointercancel', (e) => { if (sleep.rij && e.pointerId === sleep.pid) sleepStop(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sleep.bezig) { e.preventDefault(); e.stopPropagation(); sleepStop(); } }, true);
+/* De klik die op het loslaten volgt (losgelaten op dezelfde regel of op een kop) telt niet. */
+document.addEventListener('click', (e) => { if (sleep.slik && Date.now() < sleep.slik) { sleep.slik = 0; e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing || $('keuze') || rijMenu.el || zoekMenuOpen || !$('sorteerMenu').hidden) return;
   const el = document.activeElement, inVak = !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName), vak = zoekVak();

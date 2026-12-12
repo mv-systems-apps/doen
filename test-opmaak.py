@@ -490,6 +490,17 @@ async def main():
           const uit = [pn.top >= 0 && pn.bottom <= innerHeight + 1 && pn.left >= 0 && pn.right <= innerWidth + 1, dts.length >= 15 && dts.every((x, i) => x.getBoundingClientRect().height < 30 && dds[i].getBoundingClientRect().left > x.getBoundingClientRect().right), document.querySelector('#keuze .toetsen').scrollWidth <= document.querySelector('#keuze .toetsen').clientWidth].join('/');
           sluitKeuze(); return uit; }''')
         check('overzicht sneltoetsen: binnen het scherm, toets (één regel) en uitleg naast elkaar, niets breder dan het venster', r == 'true/true/true', r)
+        # Knoppen bij de muis en slepen (12 dec, Mark; stap 4 en 5): het rijtje staat in de regel, links van de punaise en
+        # de prioriteit, 36 px per knop, en de regel wordt er niet hoger van; het doel van slepen krijgt een kader.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), oud = metMuis; metMuis = () => true;
+          window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; lijstenStand.herhaal = false; tekenLijsten(); await w();
+          const rij = [...document.querySelectorAll('#scherm-doen .actierij')].find((x) => x.querySelector('.rijmerk')), h0 = rij.getBoundingClientRect().height;
+          balkBij(rij); await w();
+          const b = document.querySelector('.muisbalk'), rr = rij.getBoundingClientRect(), br = b ? b.getBoundingClientRect() : null, mk = rij.querySelector('.rijmerk').getBoundingClientRect();
+          const uit = [!!b && b.parentNode === rij && b.children.length === 4, !!br && br.top >= rr.top && br.bottom <= rr.bottom && br.right <= mk.left && br.left > rr.left + 100, !!b && [...b.children].every((k) => { const x = k.getBoundingClientRect(); return Math.round(x.width) === 36 && Math.round(x.height) === 36; }), Math.abs(rij.getBoundingClientRect().height - h0) < 0.5];
+          balkWeg(); const kop = document.querySelector('#scherm-doen .lijstkop'); kop.classList.add('dropdoel'); uit.push(getComputedStyle(kop).boxShadow !== 'none'); kop.classList.remove('dropdoel');
+          metMuis = oud; return uit.join('/'); }''')
+        check('knoppen bij de muis: vier in de regel, links van de prioriteit, 36 px, de regel even hoog; het doel van slepen heeft een kader', r == 'true/true/true/true/true', r)
         # Schakelaars (12 dec, Mark): Herhaal op Lijsten en vlag en Herhaal in Gedaan krijgen aan een kader in hun eigen kleur
         # met een licht vlak (geen vol vlak); de gekozen periode houdt zijn volle vlak; in licht en donker leesbaar.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = [];

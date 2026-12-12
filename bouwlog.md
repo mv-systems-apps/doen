@@ -982,3 +982,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   36 px hoog, hints).
 - Deel 5zEE (13 controles), tien mutaties.
 - 215: de vlag in het rijtje van Gedaan gevuld bij een gevolgde regel (act.volg.aan); controle en mutatie erbij.
+
+## 18eq — 216: stap 5, slepen met de muis (Mark, 13 dec)
+
+- Eigen aanwijzer-afhandeling (pointerdown op #midden, pointermove/up op het document; geen HTML-slepen): sleep-stand,
+  sleepKop (het doel onder de muis; de eigen lijst niet), sleepSchuif (meeschuiven per beeld bij de rand), sleepStop.
+  Het doel komt uit het doel van pointermove (de muis heeft geen vaste greep), bij meeschuiven uit elementFromPoint.
+- De klik direct na het loslaten telt niet (60 ms); eerst 400 ms, maar dan slikte hij ook een snelle klik op Ongedaan
+  maken (gevonden met de test).
+- In de browser met de muis nagekeken (kaartje, kader, lichte regel, melding). Deel 5zEF (12 controles), elf mutaties;
+  opmaakcontrole voor stap 4 en 5.
