@@ -969,4 +969,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   menu); typen buiten lijst en tekstvak zet de focus in het zoekvak.
 - In de browser met een echt toetsenbord nagelopen (Alt+/, pijl omlaag, Escape, Alt+J, typen komt in het vak).
 - Deel 5zED in dom-app (jsdom kent geen opmaak: offsetParent nagebootst), dertien mutaties.
-
+- 212: pijl omhoog op de bovenste stop gaat naar het zoekvak (spiegelbeeld van pijl omlaag in het vak); test en mutatie erbij.

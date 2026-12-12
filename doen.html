@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-DNm3hwPL0RUWrNHYQciR14aCXSPbBaS+CM8qdgiCYWE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-v+FTsTKbdNmMQL6I25RL98BgpxqIiScY8epXW75theg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -972,7 +972,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-211</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-212</div>
   </section>
 </main>
 
@@ -8783,7 +8783,7 @@ document.addEventListener('keydown', (e) => {
   const kop = !!el.closest('.kopbalk'), rij = kop ? null : el.closest(VEEG_RIJ);
   const ga = (n) => { e.preventDefault(); naarStop(stops[Math.max(0, Math.min(stops.length - 1, n))]); };
   if (e.key === 'ArrowDown') return ga(i + 1);
-  if (e.key === 'ArrowUp') return ga(i - 1);
+  if (e.key === 'ArrowUp') { if (i === 0 && vak) { e.preventDefault(); vak.focus(); return; } return ga(i - 1); }
   if (e.key === 'Home') return ga(0);
   if (e.key === 'End') return ga(stops.length - 1);
   if (e.key === 'Escape') { if (vak) { e.preventDefault(); vak.focus(); } return; }

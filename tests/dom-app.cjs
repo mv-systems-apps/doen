@@ -707,6 +707,8 @@ module.exports = async () => {
     controle('Delete: de regel is weg (met Ongedaan maken)', !d.querySelector('.actierij[data-id="it100"]') || w.eval("lijstenStand.vertrekt.has('it100')"), String(!!rec('it100').naam));
     op('it101'); await toets('Escape');
     controle('Escape op een regel: terug naar het zoekvak', waar() === 'zoekvak', waar());
+    await toets('ArrowDown'); await toets('Home'); const bov = waar(); await toets('ArrowUp');
+    controle('Pijl omhoog op de bovenste stop: naar het zoekvak', bov !== 'zoekvak' && waar() === 'zoekvak', bov + ' > ' + waar());
     vak.blur(); d.getElementById('tab-doen').focus(); await toets('k');
     controle('nergens in de lijst en niet in een tekstvak: typen zet de focus in het zoekvak', waar() === 'zoekvak', waar());
     await toets('Alt', {}); d.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'Slash', key: '?', altKey: true, shiftKey: true, bubbles: true, cancelable: true })); await stil(40);
