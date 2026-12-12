@@ -916,3 +916,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Menu van map en lijst: altijd Bewerken; Volg link als er een veilige link is.
 - Deel 5zE8 in dom-mappen; tests in dom-mappen en dom-lijsten aangepast; tien mutaties erbij, vier vervallen.
 
+## 18ei — 205: compact menu van een regel (Mark, 12 dec)
+
+- rijMenuKeuzes: punaise en de drie prioriteiten als ['iconen', [...]] vooraan; rijMenuOpen tekent ze als .menuiconen
+  (knoppen .mic met de naam voor de schermlezer, aria-checked voor de stand). Focus bij openen op de eerste regel.
+- aantalHoe(n): verder dan 99 dagen of weken ">99" en te laat "<99" (regel en datumveld); test in 5z49, twee mutaties.
+

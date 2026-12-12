@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-iH90iQVzX05FFClBJnZR3o+g6rZ+3eeYdjA49IpDxqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-icQx/IUoUL0I1g2KK05abHWP3gAWTG/KED3CNgKXR1c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -214,6 +214,9 @@
   .nregel .kopieer{-webkit-user-select:all;user-select:all}
   .rijmenu .menulijn{height:1px;background:var(--lijn);margin:4px 0}
   .rijmenu button.rood{color:var(--rood-tekst)}
+  .rijmenu .menuiconen{display:flex;gap:4px;padding:2px 10px}
+  .rijmenu .menuiconen button{width:44px;padding:0;justify-content:center;border-radius:var(--r);position:relative}
+  .rijmenu .menuiconen button[aria-checked="true"]{background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--accent)}
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
   #tagLijst .atoptie .nm.grijs{color:var(--grijs)}
   #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
@@ -952,7 +955,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-204</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-205</div>
   </section>
 </main>
 
@@ -5535,9 +5538,12 @@ function periodeRegel(d, vandaag, lang, o) {
 /* Een week in de regel van een actie (10 dec): deze week alleen de dagen ("7–13 dec"); een andere week het aantal weken
    ervoor ("+1 · 14–20 dec", te laat "−2 · 23–29 nov"); geen weeknummer en geen "nu" (het nummer staat in het
    leesvenster). Past het niet: "deze wk", "+1 wk". Een ander jaar: "'27" erachter. */
+/* Het aantal dagen of weken met teken; verder dan 99 weg: ">99", te laat "<99" (12 dec, Mark: zonder min, de < zegt
+   genoeg), zodat het stukje kort blijft. */
+function aantalHoe(n) { const a = Math.abs(n); return a > 99 ? (n > 0 ? '>99' : '<99') : (n > 0 ? '+' : '−') + a; }
 function weekRegel(d, vandaag) {
   const n = Math.round((dagVan(periodeGrenzen(d).begin) - dagVan(periodeGrenzen(weekVan(vandaag)).begin)) / (7 * 864e5));
-  const jr = d.slice(0, 4) !== vandaag.slice(0, 4) ? " '" + d.slice(2, 4) : '', hoe = n ? (n > 0 ? '+' : '−') + Math.abs(n) : '';
+  const jr = d.slice(0, 4) !== vandaag.slice(0, 4) ? " '" + d.slice(2, 4) : '', hoe = n ? aantalHoe(n) : '';
   return { lang: (hoe ? hoe + 'w · ' : '') + weekBereik(d) + jr, kort: hoe ? hoe + ' wk' : 'deze wk' }; // "+2w · …" (12 dec)
 }
 /* Een dag in de regel van een actie (12 dec, Mark; zoals een week): vanaf twee dagen het aantal dagen ervoor
@@ -5545,7 +5551,7 @@ function weekRegel(d, vandaag) {
    dag. dagHoe: "+3", "−2" of leeg. */
 function dagHoe(d, vandaag) {
   const n = Math.round((dagVan(d) - dagVan(vandaag)) / 864e5);
-  return Math.abs(n) >= 2 ? (n > 0 ? '+' : '−') + Math.abs(n) + 'd' : ''; // "+2d" (12 dec, Mark: duidelijker dan "+2")
+  return Math.abs(n) >= 2 ? aantalHoe(n) + 'd' : ''; // "+2d" (12 dec, Mark: duidelijker dan "+2")
 }
 function dagRegel(d, vandaag) {
   const t = periodeRegel(d, vandaag), hoe = dagHoe(d, vandaag);
@@ -6979,11 +6985,11 @@ function rijMenuKeuzes(act) {
   if (act.merk) {
     const { id, b } = act.merk, it = itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
     if (it) {
-      if (uit.length) uit.push('-');
-      uit.push([PIN(it.vast === '1'), it.vast === '1' ? 'Losmaken' : 'Vastzetten', () => actieMerk(id, 'vast', '1', b), 'vast1']);
-      /* Prioriteit (11 dec): dezelfde drie vaste regels als in het bewerkscherm, met een vinkje bij de huidige. */
+      /* Compact (12 dec, Mark): de standen (punaise en de drie prioriteiten) als een rij iconen bovenaan, de huidige met
+         een kader; de handelingen blijven regels met tekst. */
       const nu = it.prio || '', kies = (p) => () => { if (p !== nu) actieMerk(id, 'prio', p || nu, b); };
-      uit.push(...prioKeuzes(nu, kies));
+      const rij = [[PIN(it.vast === '1'), it.vast === '1' ? 'Losmaken' : 'Vastzetten', () => actieMerk(id, 'vast', '1', b), 'vast1', it.vast === '1']].concat(prioKeuzes(nu, kies));
+      uit.unshift(['iconen', rij], '-');
     }
   }
   if (act.wegOnder && !uit.some((k) => k[3] === 'weg')) { if (uit.length) uit.push('-'); uit.push([MENU_IC.weg(), act.wegOnder.naam, act.wegOnder.doe, 'weg']); }
@@ -6997,6 +7003,18 @@ function rijMenuOpen(r, x, y, act, klaar) {
   const m = document.createElement('div'); m.className = 'rijmenu'; m.setAttribute('role', 'menu');
   for (const k of keuzes) {
     if (k === '-') { const l = document.createElement('div'); l.className = 'menulijn'; l.setAttribute('role', 'separator'); m.appendChild(l); continue; }
+    if (k[0] === 'iconen') {
+      /* Een rij iconen: elk een knop met zijn naam voor de schermlezer; de eerste (punaise) aan of uit, de rest één keuze. */
+      const rij = document.createElement('div'); rij.className = 'menuiconen'; rij.setAttribute('role', 'group');
+      k[1].forEach(([ic, naam, doe, w, aan], i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'mic'; b.dataset.w = w;
+        b.setAttribute('role', i ? 'menuitemradio' : 'menuitemcheckbox'); b.setAttribute('aria-checked', String(!!aan));
+        b.innerHTML = ic + '<span class="vh"></span>'; b.lastChild.textContent = naam;
+        b.addEventListener('click', () => { rijMenu.terug = null; rijMenuDicht(); doe(); });
+        rij.appendChild(b);
+      });
+      m.appendChild(rij); continue;
+    }
     const [ic, naam, doe, w, aan] = k;
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (w === 'weg') b.className = 'rood';
     b.innerHTML = '<span class="ric">' + ic + '</span><span></span>'; b.lastChild.textContent = naam;
@@ -7012,7 +7030,7 @@ function rijMenuOpen(r, x, y, act, klaar) {
   m.style.left = Math.max(8, Math.min(px, window.innerWidth - mr.width - 8)) + 'px';
   m.style.top = Math.max(8, Math.min(py, window.innerHeight - mr.height - 8)) + 'px';
   rijMenu.el = m; rijMenu.terug = r.querySelector('.tekstknop') || null; menuLaagOpen('rij', rijMenuDicht);
-  m.querySelector('button').focus({ preventScroll: true });
+  (m.querySelector('button:not(.mic)') || m.querySelector('button')).focus({ preventScroll: true }); // de eerste regel, niet de iconen erboven
 }
 document.addEventListener('pointerdown', (e) => { if (rijMenu.el && !rijMenu.el.contains(e.target)) { rijMenu.terug = null; rijMenuDicht(); } }, true);
 /* Rechtermuisknop op een filterknop (10 dec): een menu met wat vasthouden en dubbeltik daar doen (Instellingen › Vegen ›
