@@ -586,7 +586,7 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const max = () => Math.max(...[...document.querySelectorAll('.kopbalk')].filter((k) => k.offsetParent).map((k) => Math.round(k.getBoundingClientRect().height)));
           window.__doen.toonScherm('mappen'); await w(); const m = max(); window.__doen.mapOpenen('cv001'); await w(); const ms = max(); window.__doen.mapSluiten(); window.__doen.toonScherm('instellingen'); await w(); const i = max();
           window.__doen.toonScherm('doen'); return [m, ms, i].join(); }''')
-        check('ook de koppen in Mappen, het mapscherm en (1 dec, avond) Instellingen hooguit 41 px', r in ('41,40,40', '40,40,40', '41,40,41', '40,40,41'), r)
+        check('ook de koppen in Mappen, het mapscherm (12 dec: met de knop alles klappen op de bovenste kop) en (1 dec, avond) Instellingen hooguit 41 px', all(x in ('40', '41') for x in r.split(',')), r)
         # Mappen (1 dec, avond): het mapicoon op de plek van het lijsticoon in het mapscherm, 12 px tot de naam.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const meet = (sel) => { const r = [...document.querySelectorAll(sel)].find((x) => x.offsetParent && x.querySelector('svg') && x.querySelector('.nm')); const ic = r.querySelector('svg').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(r.querySelector('.nm')); return [Math.round(ic.left), Math.round(g.getBoundingClientRect().left - ic.right)]; };
           window.__doen.toonScherm('mappen'); await w(); const m = meet('#mapLijst .maprij'); const kn = document.querySelector('#mapLijst .mapknop').getBoundingClientRect();
@@ -1203,13 +1203,14 @@ async def main():
         check('map bewerken: 4 px tussen ster, ↓ en kruisje', r == '4,4', r)
         # Kopknoppen (4 dec): de knop tussen het aantal en het klappijltje (alles in- of uitklappen, volgorde) precies in het midden.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const r = (e) => e.getBoundingClientRect();
-          const mid = (kop, sel) => { const t = r(kop.querySelector('.tal')), a = r(kop.querySelector(sel + ' svg')), p = r(kop.querySelector('.klappijl svg')); return Math.abs(Math.round(a.left - t.right) - Math.round(p.left - a.right)); };
+          /* Eén knop: midden tussen aantal en pijltje. Twee knoppen (volgorde en alles klappen, 12 dec): drie gelijke afstanden. */
+          const mid = (kop) => { const els = [kop.querySelector('.tal'), ...kop.querySelectorAll('.volgorde svg, .alleskl svg'), kop.querySelector('.klappijl svg')].map(r), g = els.slice(1).map((e, i) => Math.round(e.left - els[i].right)); return Math.max(...g) - Math.min(...g); };
           const m = window.__doen.modellen.get('cv001'), oud = gekozen, pl = platLijst; window.__doen.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lkk02', velden: { naam: 'Tweede lijst' } }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'ikk01', velden: { naam: 'Kopding', lijst: 'lkk02' } });
           { const ander = window.__doen.mapLijst().find((c) => c.id !== 'cv001'); if (ander && !ander.fav) window.__doen.pasToe(window.__doen.model, { actie: 'zet', soort: 'map', id: ander.id, veld: 'fav', oud: '', nieuw: '1' }); }
           gekozen = 'cv001'; platLijst = false; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w(); const k1 = [...document.querySelectorAll('#doenLijst .kopbalk')].find((k) => k.querySelector('#allesKlappen'));
           window.__doen.toonScherm('mappen'); await w(); const k2 = [...document.querySelectorAll('#mapLijst .kopbalk')].find((k) => k.querySelector('.volgorde'));
-          const uit = [k1 ? mid(k1, '#allesKlappen') <= 1 : 'geen', k2 ? mid(k2, '.volgorde') <= 1 : 'geen'].join(); gekozen = oud; platLijst = pl; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); return uit; }''')
-        check('kopknoppen: alles klappen en volgorde precies midden tussen aantal en klappijltje', r == 'true,true', r)
+          const uit = [k1 ? mid(k1) <= 1 : 'geen', k2 ? mid(k2) <= 1 && !!k2.querySelector('.volgorde + .alleskl') : 'geen'].join(); gekozen = oud; platLijst = pl; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); return uit; }''')
+        check('kopknoppen: alles klappen midden tussen aantal en klappijltje; in Mappen volgorde en alles klappen op gelijke afstanden', r == 'true,true', r)
         # Zoekvelden (4 dec): het vergrootglas links op een licht grijs vlak (#F3F5F8), in elk zoekveld van de app.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const bg = (e) => getComputedStyle(e).backgroundColor, uit = [];
           for (const id of ['doenLinks', 'mapLinks', 'gedaanLinks']) uit.push(id + ':' + bg(document.getElementById(id)));

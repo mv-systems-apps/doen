@@ -889,4 +889,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - tekenMappen (fav, rest, overig) en tekenMapScherm (los, m:fav, m:rest, m:overig); mapLosBlok en tekenLijstBeheer krijgen
   de stand mee. Fout hersteld: in de kop Zonder lijst stonden aantal en pijltje links (de naam is daar verborgen).
 - Deel 5zE7 in dom-mappen, drie mutaties. Alleen de geraakte delen en de mutaties gedraaid.
+- Na de push: de opmaaktest op GitHub was rood (lokaal overgeslagen). Twee dingen hersteld: de dichte kop Zonder lijst
+  met de knop erin was 42 px (nu 41, padding-bottom 3 px), en volgorde en alles klappen samen in één kop stonden op
+  ongelijke afstanden (nu 10/10/10). De twee opmaakcontroles daarop aangepast.
 

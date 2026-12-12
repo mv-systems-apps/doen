@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-BJtiYQjeb+Uv2gyt7q+aeUOFVNNPWPpMB6DNFlKOt4s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-yE2Vjyln6HvQ2RRMSp+Nf+TzVazisOlCofT5xykMrrU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -513,6 +513,8 @@
   .kopbalk .alleskl{position:relative;left:2px}
   .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
+  /* Volgorde en alles klappen samen in één kop (12 dec): gelijke afstanden tussen aantal, de twee knoppen en het pijltje. */
+  .kopbalk .kopknoppen .volgorde + .alleskl{left:1px;margin-right:-6px}
   /* Mappen: het bolletje is de knop om te kiezen (44 x 44); de rest van de regel opent het mapscherm. */
   /* alleen het icoon (geen grijs vlak); bij het indrukken even lichtgrijs, zodat je ziet dat het een knop is. */
   /* het icoon op de plek van het lijsticoon in het mapscherm, 12 px tot de naam; het tikvlak blijft 44 px. */
@@ -7711,7 +7713,7 @@ function mapLosBlok(doel, b, alles) {
   const losKlik = () => { mapSchermStand.losOpen = !mapSchermStand.losOpen; tekenMapScherm(); }, losKnop = alles ? alles.neem('los') : null;
   const lk = losKnop ? klapbareKop({ klasse: 'kopbalk zonderlijst lijstkop', naamKlasse: 'kopnaam', titel: 'Zonder lijst', tal: String(los.length), open: mapSchermStand.losOpen, knop: losKnop, klik: losKlik })
     : klapKop('Zonder lijst', String(los.length), mapSchermStand.losOpen, losKlik, { klasse: 'zonderlijst lijstkop' });
-  if (losKnop && !mapSchermStand.losOpen) lk.style.borderBottom = '1px solid var(--lijn)';
+  if (losKnop && !mapSchermStand.losOpen) { lk.style.borderBottom = '1px solid var(--lijn)'; lk.style.paddingBottom = '3px'; } // dicht met een knop erin: de onderrand telt mee, de kop blijft 41 px
   /* Alleen het gestippelde lijsticoon in de mapkleur, zoals op Lijsten (7 dec); "Zonder lijst" voor de schermlezer. */
   const kn = lk.querySelector('.kopnaam'); if (kn) { kn.classList.add('vh'); kn.insertAdjacentHTML('beforebegin', lijstIcoon(kleurVan(centraalModel.mappen.get(b)), true)); }
   sec.appendChild(losKnop ? lk : alsKop(lk));
