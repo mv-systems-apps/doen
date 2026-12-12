@@ -1218,6 +1218,16 @@ async def main():
           window.__doen.toonScherm('mappen'); await w(); const k2 = [...document.querySelectorAll('#mapLijst .kopbalk')].find((k) => k.querySelector('.volgorde'));
           const uit = [k1 ? mid(k1) <= 1 : 'geen', k2 ? mid(k2) <= 1 && !!k2.querySelector('.volgorde + .alleskl') : 'geen'].join(); gekozen = oud; platLijst = pl; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); return uit; }''')
         check('kopknoppen: alles klappen midden tussen aantal en klappijltje; in Mappen volgorde en alles klappen op gelijke afstanden', r == 'true,true', r)
+        # Mapscherm (12 dec, schermafdruk van Mark): alles klappen in de kop Zonder lijst staat recht boven de volgordeknop van
+        # Favorieten, en de aantallen van die twee koppen staan recht onder elkaar.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)); const r = (e) => e.getBoundingClientRect(), mid = (e) => (r(e).left + r(e).right) / 2;
+          const m = window.__doen.modellen.get('cv001'), nw = [['lijst', 'lrk01', { naam: 'Recht een', fav: '1' }], ['lijst', 'lrk02', { naam: 'Recht twee', fav: '2' }], ['item', 'irk01', { naam: 'Los recht' }]];
+          for (const [soort, id, velden] of nw) window.__doen.pasToe(m, { actie: 'nieuw', soort, id, velden });
+          window.__doen.afgeleid(); window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('cv001'); await w();
+          const los = document.querySelector('#mapLos .kopbalk'), fav = document.querySelector('#lijstFav .kopbalk'), a = los && los.querySelector('.alleskl svg'), v = fav && fav.querySelector('.volgorde svg');
+          const uit = a && v ? [Math.abs(mid(a) - mid(v)) <= 1, Math.abs(r(los.querySelector('.tal')).right - r(fav.querySelector('.tal')).right) <= 1, Math.abs(r([...los.querySelectorAll('svg')].pop()).right - r([...fav.querySelectorAll('svg')].pop()).right) <= 1].join() : 'geen ' + !!a + !!v;
+          window.__doen.mapSluiten(); for (const [soort, id] of nw.reverse()) window.__doen.pasToe(m, { actie: 'weg', soort, id }); window.__doen.afgeleid(); window.__doen.toonScherm('doen'); await w(); return uit; }''')
+        check('mapscherm: alles klappen recht boven de volgordeknop; aantallen en pijltjes recht onder elkaar', r == 'true,true,true', r)
         # Zoekvelden (4 dec): het vergrootglas links op een licht grijs vlak (#F3F5F8), in elk zoekveld van de app.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const bg = (e) => getComputedStyle(e).backgroundColor, uit = [];
           for (const id of ['doenLinks', 'mapLinks', 'gedaanLinks']) uit.push(id + ':' + bg(document.getElementById(id)));

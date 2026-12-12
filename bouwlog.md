@@ -898,3 +898,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - #mapTags en #lijstTags: geen wrap="off" meer, klasse groeit (pre-wrap, geen scroll), eenRegel(tagsEl, true) zodat
   vakGroei de hoogte zet, zoals bij de naam. Tests in dom-archief, opmaakcontrole, twee mutaties.
 
+## 18eg — 203: mapscherm, knoppen recht onder elkaar (Mark, 12 dec)
+
+- Alles klappen alleen in de kop Zonder lijst stond 4 px links van de volgordeknop van Favorieten eronder, het aantal
+  8 px. CSS #mapScherm .kopbalk > .alleskl (left 6 px, margin-left -8 px); opmaakcontrole erbij (gemeten: midden van de
+  iconen, rechterrand van de aantallen en pijltjes).
+
