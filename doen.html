@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-IzJhUyHjrezQNWt2zvrr3TiXokzBqnQEb0wyUVztj4I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-2p8ylTX5x5N2ScvGSRaIjCgW1D3vGPh2FRwiv9A9GUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1336,7 +1336,7 @@ function gewZet(r, veld, t) { if (!t) return; const m = gewLees(r); if ((m.get(v
 /* Archief: logboek (wat, wanneer). Hoeveel er blijven: 0 t/m 1000, standaard 500. */
 const LOG_BEWAREN = /^(0|[1-9]\d{0,2}|1000)$/;
 const LOG_STANDAARD = 500;
-const LOG_KEUZES = [50, 100, 250, 500];
+const LOG_KEUZES = [50, 100, 250, 500, 1000]; // 1000 erbij (12 dec); meer kan pas met een nieuw formaat (een oudere versie keurt het bestand anders af)
 /* Het mapbestand zegt zelf bij welke map het hoort (vangnet als doen.json weg is). */
 const MAP_KOP = (v) => isObject(v) && isTekst(v.id) && ID_PATROON.test(v.id) && isTekst(v.naam) && !!schoonTekst(v.naam);
 
@@ -2195,6 +2195,8 @@ function synchroniseer(remote, wachtrij0, nu, klok, centraal, apparaat) {
    zegt in b voor welk bestand hij is (zonder b: doen.json). */
 const BESTAND = 'doen.json';
 function bestandsnaam(b) { return b ? 'doen_' + b + '.json' : BESTAND; }
+/* Een grootte in kB, vanaf 1 MB in MB met één cijfer achter de komma. */
+function grootteTekst(bytes) { const kb = bytes / 1024; return kb < 1024 ? Math.max(1, Math.round(kb)) + ' kB' : (Math.round(kb / 102.4) / 10).toLocaleString('nl-NL') + ' MB'; }
 function doelVan(h) { return h && isTekst(h.b) && h.b ? h.b : ''; }
 const GELDIG_DOEL = (b) => b === '' || ID_PATROON.test(b);
 /* Dagbackups: doen_backup_JJJJMMDD.json en doen_<id>_backup_JJJJMMDD.json, per bestand. */
@@ -6872,7 +6874,9 @@ function mapLijstLezen(soort, id, b) {
     nregel(vol, soort === 'map' ? LIJST_IC : MAP_IC(kl), delen.join(' · '), 'grijs');
   }
   /* Een map: de bestandsnaam in OneDrive (de interne code), handig bij backups (doen_<code>_backup_…); een tik selecteert hem. */
-  if (soort === 'map') { nregel(vol, BESTAND_IC, bestandsnaam(id), 'grijs'); vol.lastChild.lastChild.classList.add('kopieer'); }
+  if (soort === 'map') { nregel(vol, BESTAND_IC, bestandsnaam(id), 'grijs'); vol.lastChild.lastChild.classList.add('kopieer');
+    /* De grootte van het bestand (12 dec, Mark): wat er bij elke wijziging naar OneDrive gaat; uit de kopie op dit apparaat. */
+    const kp = kopieVan(id); if (kp && kp.tekst) { const g = document.createElement('span'); g.className = 'grijs bestandgrootte'; g.textContent = ' · ' + grootteTekst(new Blob([kp.tekst]).size); vol.lastChild.appendChild(g); } }
   k.querySelector('.paneel').appendChild(vol);
   const ster = k.querySelector('.lsster');
   const sterZet = () => { const nu = (soort === 'map' ? centraalModel : modelVan(b)); const x = nu && (soort === 'map' ? nu.mappen : nu.lijsten).get(id), aan = !!(x && favNr(x));

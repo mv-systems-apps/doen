@@ -250,7 +250,7 @@ module.exports = async () => {
     const open = async () => { d.getElementById('archiefBewaren').click(); await stil(20); return [...d.querySelectorAll('#keuze .optie')]; };
     const lijst = (o) => o.map((b) => b.textContent + (b.getAttribute('aria-current') === 'true' ? '*' : '') + (b.disabled ? '-' : '')).join();
     let o = await open();
-    controle('venster: Uit en de aantallen in één lijst, geen schakelaar', lijst(o) === 'Uit,50 regels,100 regels,250 regels,500 regels*' && !d.querySelector('#keuze .schakel') && veld() === '500', lijst(o) + ' ' + veld());
+    controle('venster: Uit en de aantallen in één lijst, geen schakelaar', lijst(o) === 'Uit,50 regels,100 regels,250 regels,500 regels*,1000 regels' && !d.querySelector('#keuze .schakel') && veld() === '500', lijst(o) + ' ' + veld());
     o[1].click(); await stil(50);
     controle('50 kiezen (meer dan er zijn): meteen, zonder vraag', !d.getElementById('keuze') && veld() === '50' && w.__doen.archiefBewaren(w.__doen.model) === 50, veld());
     o = await open(); o[0].click(); await stil(30);
@@ -259,7 +259,7 @@ module.exports = async () => {
     [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Verwijderen').click(); await stil(50); await rust(2600);
     controle('Uit: veld "Uit", Archief leeg', veld() === 'Uit' && w.__doen.archiefBewaren(w.__doen.model) === 0 && w.__doen.huidigModel().archief.size === 0, veld());
     o = await open();
-    controle('bij Uit: Uit gekozen, de aantallen gewoon te kiezen', lijst(o) === 'Uit*,50 regels,100 regels,250 regels,500 regels', lijst(o));
+    controle('bij Uit: Uit gekozen, de aantallen gewoon te kiezen', lijst(o) === 'Uit*,50 regels,100 regels,250 regels,500 regels,1000 regels', lijst(o));
     o[4].click(); await stil(50);
     controle('weer aan: 500', veld() === '500' && w.__doen.archiefBewaren(w.__doen.model) === 500, veld());
     w.close();

@@ -1114,6 +1114,8 @@ module.exports = async () => {
     tik(d.getElementById('mapLijst'), 'touchstart', 400); tik(d.getElementById('mapLijst'), 'touchend', 150); await stil(40);
     controle('naast de regels vegen wisselt nog wel van tabblad', tab() === 'doen', tab());
     d.getElementById('tab-mappen').click(); await stil(80);
+    { w.__veegRij = rijHuis(); w.eval('veegActies(window.__veegRij).lezen()'); await stil(40); const kz = d.getElementById('keuze'), gr = kz && kz.querySelector('.bestandgrootte');
+      controle('leesvenster van een map (12 dec): achter de bestandsnaam de grootte van het bestand ("· n kB")', !!gr && /^ · \d+ kB$/.test(gr.textContent) && !gr.classList.contains('kopieer') && w.eval('[grootteTekst(300), grootteTekst(51200), grootteTekst(1363149)].join()') === '1 kB,50 kB,1,3 MB', gr ? gr.textContent : 'geen'); w.eval('sluitKeuze()'); await stil(20); }
     controle('menu van een map met link: Favoriet, Lezen, Bewerken, Volg link', menu(rijHuis()) === 'Favoriet/Lezen/Bewerken/Volg link', menu(rijHuis()));
     controle('menu van een map zonder link: zonder Volg link', menu(d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]')) === 'Favoriet/Lezen/Bewerken', menu(d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]')));
     { const open = []; w.open = (u) => { open.push(u); return null; }; menu(rijHuis()); [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Volg link').click(); await stil(30);
