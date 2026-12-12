@@ -964,7 +964,7 @@ module.exports = async () => {
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     d.getElementById('tab-mappen').click(); await stil(40);
     await druk(d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]'));
-    controle('lang indrukken op een map: het menu (Favoriet, Lezen, Bewerken)', menu() === 'Favoriet,Lezen,Bewerken', menu());
+    controle('lang indrukken op een map: het menu (Favoriet, Leesvenster, Bewerken)', menu() === 'Favoriet,Leesvenster,Bewerken', menu());
     w.close();
   }
   if (deel('5zDE in- en uitklappen per filter (7 dec)')) {
@@ -1555,7 +1555,7 @@ module.exports = async () => {
     await slaap(1800); await stil(30);
     await zetVegen({ r: 'lezen' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('naar rechts en naar links allebei Leesvenster: één keer', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && m6.split(',').indexOf('Afronden') === -1, m6);
-    w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: '2026-12-05T08:00' }]); await stil(30);
+    w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: new Date(Date.now() - 864e5).toISOString().slice(0, 16) }]); await stil(30);
     w.eval("gedaanOpenen()"); await stil(40); await archiefOpen(d);
     const m7 = await menu(rij('Fiets')), weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen');
     controle('gearchiveerd in Gedaan: Opnieuw, Leesvenster en altijd Verwijderen (rood, 7 dec)', m7 === 'Opnieuw,Leesvenster,Verwijderen' && !!weg && weg.classList.contains('rood'), m7);
@@ -1818,7 +1818,7 @@ module.exports = async () => {
     d.getElementById('tab-mappen').click(); await stil(40);
     const rij = () => d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]');
     const act = w.veegActies(rij());
-    controle('een map: rechts Bewerken (potlood), vasthouden Favoriet; in het menu "Lezen"', act.r.w === 'bewerk' && act.r.icoon === 'bewerk' && act.h.w === 'fav' && act.l.naam === 'Lezen');
+    controle('een map: rechts Bewerken (potlood), vasthouden Favoriet; in het menu "Leesvenster"', act.r.w === 'bewerk' && act.r.icoon === 'bewerk' && act.h.w === 'fav' && act.l.naam === 'Leesvenster');
     act.r.doe(); await stil(30);
     controle('Bewerken: map bewerken open', !!d.querySelector('#keuze #mapNaam'));
     w.__doen.sluitKeuze(); await stil(20);

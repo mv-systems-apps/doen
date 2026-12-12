@@ -992,3 +992,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   maken (gevonden met de test).
 - In de browser met de muis nagekeken (kaartje, kader, lichte regel, melding). Deel 5zEF (12 controles), elf mutaties;
   opmaakcontrole voor stap 4 en 5.
+- Volledige reeks na stap 5 (13 dec): kern 246, schermreeks 1638, opmaak en toegankelijk zonder fouten. Een test in dom-lijsten (5zCR) had een vaste datum (5 dec) en viel na middernacht buiten de afgelopen week: nu gisteren.
