@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Instellingen, logboek, laptopmodus, openen met en app-brede zaken. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze } = require('./hulp-dom.cjs');
+const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
   if (deel('5k Toestand bovenaan Instellingen en het logboek.')) {
@@ -536,7 +536,7 @@ module.exports = async () => {
     d.getElementById('tab-mappen').click(); await stil(40);
     const optiesMet = async () => { d.getElementById('tab-instellingen').click(); await stil(40); d.getElementById('openMet').click(); await stil(30); const o = [...d.querySelectorAll('#keuze .optie .nm')].map((x) => x.textContent).join(); w.__doen.sluitKeuze(); await stil(20); d.getElementById('tab-mappen').click(); await stil(40); return o; };
     controle('nog geen mappen: Map? is er (gekozen, onder Huidig) en Openen met biedt Map?', /Huidig:Map\?/.test(blokken()) && (await optiesMet()) === 'Laatste,Map?', blokken());
-    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const maak = (n) => maakMap(w, d, n);
     d.getElementById('tab-doen').click(); await stil(40);
     const huis = await maak('Huis'); d.getElementById('tab-mappen').click(); await stil(40);
     controle('een map gekozen en niets zonder map: geen Map? en geen kop', !d.querySelector('#mapLijst .maprij.zonder') && !/Zonder map/.test(blokken()) && w.__doen.zonderMapZichtbaar() === false, blokken());
@@ -607,7 +607,7 @@ module.exports = async () => {
   if (deel('5zDK sneltoetsen Alt+1–4, D, L, O en in het menu (8 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const maak = (n) => maakMap(w, d, n);
     await maak('Huis'); d.getElementById('tab-doen').click(); await stil(40);
     Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { configurable: true, get() { return this.closest('[hidden]') ? null : this.parentNode; } });
     const alt = async (key, code) => { const e = new w.KeyboardEvent('keydown', { key, code, altKey: true, bubbles: true, cancelable: true }); d.dispatchEvent(e); await stil(40); return e.defaultPrevented; };
@@ -664,4 +664,25 @@ module.exports = async () => {
     controle('weer aan: de knop terug', !knop.hidden);
     w.close();
   }
+
+  /* 5zDZ. Weergave en Sorteren als standaard in Instellingen (11 dec), zoals Standaard tonen: daarmee opent de app; wisselen
+     in het menu van de titelbalk geldt tot je de app opnieuw opent. */
+  if (deel('5zDZ instellingen: Weergave en Sorteren als standaard; het menu wisselt tijdelijk (11 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('tab-instellingen').click(); await stil(80);
+    const groep = (id) => [...d.querySelectorAll('#' + id + ' [role="radio"]')].map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
+    const kies = async (id, naam) => { [...d.querySelectorAll('#' + id + ' [role="radio"]')].find((b) => b.textContent === naam).click(); await stil(60); };
+    controle('Instellingen, Lijsten: Weergave (Per lijst, Eén lijst) en Sorteren (Op datum, A–Z), onder Standaard tonen; Per lijst en A–Z gekozen', groep('platStandaard') === 'Per lijst*,Eén lijst' && groep('sorteerStandaard') === 'Op datum,A–Z*' && d.getElementById('doenStandaard').closest('.veld').nextElementSibling.contains(d.getElementById('platStandaard')), groep('platStandaard') + ' | ' + groep('sorteerStandaard'));
+    await kies('platStandaard', 'Eén lijst'); await kies('sorteerStandaard', 'Op datum');
+    controle('kiezen: gekozen, meteen de stand van nu, en bewaard', groep('platStandaard') === 'Per lijst,Eén lijst*' && groep('sorteerStandaard') === 'Op datum*,A–Z' && w.eval('platLijst') === true && w.eval('sorteerDatum') === true && (await w.__doen.kvGet('platLijst')) === '1' && (await w.__doen.kvGet('sorteerDatum')) === '1');
+    w.eval("sorteerKiezen('lijst'); sorteerKiezen('az')"); await stil(60);
+    controle('wisselen in het menu: de stand van nu wisselt, de standaard niet (niet bewaard, Instellingen toont nog de standaard)', w.eval('platLijst') === false && w.eval('sorteerDatum') === false && (await w.__doen.kvGet('platLijst')) === '1' && (await w.__doen.kvGet('sorteerDatum')) === '1' && w.eval('platStandaard') === true && w.eval('sorteerStandaard') === true);
+    w.eval("KEUZES.platLijst.lees('1'); KEUZES.sorteerDatum.lees('1')");
+    controle('de app opnieuw openen (de bewaarde keuze lezen): weer de standaard', w.eval('platLijst') === true && w.eval('sorteerDatum') === true);
+    await kies('platStandaard', 'Per lijst'); await kies('sorteerStandaard', 'A–Z');
+    controle('terug naar Per lijst en A–Z: bewaard als leeg', w.eval('platLijst') === false && w.eval('sorteerDatum') === false && !(await w.__doen.kvGet('platLijst')) && !(await w.__doen.kvGet('sorteerDatum')));
+    w.close();
+  }
+
 };

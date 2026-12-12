@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: bestanden, formaten, backups en terugzetten. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
+const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -142,7 +142,7 @@ module.exports = async () => {
     dL.getElementById('lokaalHerinner').click(); await stil(20);
     [...dL.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim() === 'Nooit').click(); await stil(20);
     controle('Herinneren op Nooit: herinnering weg, ook bij het starten niet', !dL.getElementById('m-lokaal') && (wL.eval('lokaalHerinneren()'), !dL.getElementById('m-lokaal')));
-    controle('oude keuze met de schakelaar uit wordt Nooit, aan blijft', (wL.__doen.KEUZES.lokaal.lees({ aan: false, herinner: 'w' }), wL.__doen.lokaal.herinner === 'nooit') && (wL.__doen.KEUZES.lokaal.lees({ aan: true, herinner: '2w' }), wL.__doen.lokaal.herinner === '2w') && (wL.__doen.KEUZES.lokaal.lees({ herinner: 'm' }), wL.__doen.lokaal.herinner === 'm'));
+    controle('de keuze wordt gewoon gelezen; de schakelaar van vroeger (aan) telt niet meer (12 dec)', (wL.__doen.KEUZES.lokaal.lees({ aan: false, herinner: 'w' }), wL.__doen.lokaal.herinner === 'w') && (wL.__doen.KEUZES.lokaal.lees({ herinner: 'm' }), wL.__doen.lokaal.herinner === 'm') && (wL.__doen.KEUZES.lokaal.lees({ herinner: 'x' }), wL.__doen.lokaal.herinner === 'nooit'));
     wL.close();
   }
 

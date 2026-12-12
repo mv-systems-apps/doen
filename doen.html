@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-8PF21TSUaFwT+oIzBiQujP5iXh/cq7NbMsqc7f8Yens='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-dfI3cHfNwVXlMg+djGi6TEehvYT0fN2T9IXF2dDk8EM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -45,14 +45,17 @@
     --grijs-uit:#5E6876; --knop-uit:#3A4452; --blauwgrijs:#6F8499; --druk:#2A3440; --vlak:#26303C;
     --kop-grijs:#20272F; --markeer:#34465A; --herhaal:#A5B4D3; --herhaal-vlak:#2A3142; --herhaal-aan:#4B5B80; --waarschuw:#F0A35E;
     --nieuw-vlak:#163A3E; --nieuw:#6FD0DA; --prio-hoog:#D92D20; --prio-laag:#79A8EE;
-    --filter-nu:#F08A4B; --filter-later:#4FB3CF; --filter-herhaal:#B794F6; --vandaag:#6CC070; --laat-tekst:var(--rood-tekst); --rood:#D92D20; --rood-tekst:#F04438; /* dieper rood voor vlakken en iconen; tekst lichter (leesbaar, 4,3:1) */
+    --filter-nu:#F08A4B; --filter-later:#4FB3CF; --filter-herhaal:#B794F6; --vandaag:#6CC070; --laat-tekst:#F97066; --rood:#D92D20; --rood-tekst:#F04438; /* dieper rood voor vlakken en iconen; tekst lichter (leesbaar, 4,3:1) */
     --oranje-bg:#3A2A14; --oranje:#F3C27A;
     --accent-rgb:155,187,221; --schaduw-rgb:0,0,0; --schaduw-donker-rgb:0,0,0; --schaduw-paars-rgb:0,0,0;
     --op-accent:var(--achter); --venster:var(--oppervlak); --venster-dim:.6; --venster-rand:rgba(var(--wit-rgb),.14);}
-  /* Iconen uit het script hebben hun kleur in de tekening (stroke/fill); een CSS-regel wint daarvan. Lijnen worden licht,
-     vlakken in het accent het donkere accentvlak (met een wit vinkje erin). */
-  :root.donker [stroke="#334E68"]{stroke:var(--accent)} :root.donker [stroke="#5A6472"]{stroke:var(--grijs)} :root.donker [stroke="#6B7482"]{stroke:var(--grijs-licht)} :root.donker [stroke="#8D96A6"]{stroke:var(--grijs-icoon)} :root.donker [stroke="#9FB3C8"]{stroke:var(--blauwgrijs)} :root.donker [stroke="#5B6C8F"]{stroke:var(--herhaal)} :root.donker [stroke="#A84A0A"]{stroke:var(--waarschuw)} :root.donker [stroke="#0A6570"]{stroke:var(--nieuw)} :root.donker [stroke="#B42318"]{stroke:var(--rood)} :root.donker [stroke="#C62828"]{stroke:var(--prio-hoog)} :root.donker [stroke="#1F63B8"]{stroke:var(--prio-laag)} :root.donker [stroke="#C2410C"]{stroke:var(--filter-nu)} :root.donker [stroke="#0E6E8C"]{stroke:var(--filter-later)} :root.donker [stroke="#7B3FB0"]{stroke:var(--filter-herhaal)}
-  :root.donker [fill="#334E68"]{fill:var(--accent-vlak)} :root.donker .mapic:not([fill="none"]){stroke:var(--accent)} :root.donker .lijstvol[fill="#334E68"]{fill:var(--accent)} :root.donker [fill="#DDF1F2"]{fill:var(--nieuw-vlak)}
+  /* Iconen uit het script hebben hun kleur in de tekening (stroke/fill); in de donkere stand kleuren deze regels ze om:
+     lijnen worden licht, vlakken in het accent het donkere accentvlak (met een wit vinkje erin). In :where(), dus zonder
+     gewicht (12 dec): de eigen stijl van een knop wint altijd, in donker net als in licht. Daarvoor moesten knoppen op
+     een gekleurd vlak een zwaardere regel hebben, en waar die ontbrak viel het icoon weg (volgordeknop, neutraal
+     uitroepteken). */
+  :where(:root.donker [stroke="#334E68"]){stroke:var(--accent)} :where(:root.donker [stroke="#5A6472"]){stroke:var(--grijs)} :where(:root.donker [stroke="#6B7482"]){stroke:var(--grijs-licht)} :where(:root.donker [stroke="#8D96A6"]){stroke:var(--grijs-icoon)} :where(:root.donker [stroke="#9FB3C8"]){stroke:var(--blauwgrijs)} :where(:root.donker [stroke="#5B6C8F"]){stroke:var(--herhaal)} :where(:root.donker [stroke="#A84A0A"]){stroke:var(--waarschuw)} :where(:root.donker [stroke="#0A6570"]){stroke:var(--nieuw)} :where(:root.donker [stroke="#B42318"]){stroke:var(--rood)} :where(:root.donker [stroke="#C62828"]){stroke:var(--prio-hoog)} :where(:root.donker [stroke="#1F63B8"]){stroke:var(--prio-laag)} :where(:root.donker [stroke="#C2410C"]){stroke:var(--filter-nu)} :where(:root.donker [stroke="#0E6E8C"]){stroke:var(--filter-later)} :where(:root.donker [stroke="#7B3FB0"]){stroke:var(--filter-herhaal)}
+  :where(:root.donker [fill="#334E68"]){fill:var(--accent-vlak)} :where(:root.donker .mapic:not([fill="none"])){stroke:var(--accent)} :where(:root.donker .lijstvol[fill="#334E68"]){fill:var(--accent)} :where(:root.donker [fill="#DDF1F2"]){fill:var(--nieuw-vlak)}
   *{box-sizing:border-box}
   /* Een eigen display (flex) mag hidden niet overstemmen. */
   [hidden]{display:none!important}
@@ -246,7 +249,7 @@
   .innieuw{display:inline-block;margin:-10px -6px -10px -8px;padding:10px;vertical-align:-1px;cursor:pointer}
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
-  .actierij .wanneer.laat{color:var(--laat-tekst)} /* te laat: de tekst rood (licht als de !, donker leesbaar rood); het icoon blijft */
+  .actierij .wanneer.laat{color:var(--laat-tekst)} /* te laat: de tekst rood (licht als de !, donker een lichter rood: contrast 5,7 op het oppervlak, was 4,3; 12 dec); het icoon blijft */
   .actierij .wanneer.morgen .pasblok{color:var(--tekst)} /* morgen: de gewone tekstkleur, valt op naast het grijs (10 dec) */
   .actierij .wanneer.vandaag .pasblok{color:var(--vandaag)} /* vandaag de dag of de laatste dag van de periode: groen */
   .actierij .wanneer .herhaalt{color:var(--filter-herhaal)} /* herhaalt: paars, zoals het filter */
@@ -346,11 +349,9 @@
   #actiePrio > svg:last-child{width:12px;height:12px;margin-left:-2px}
   .rijmenu .menuvink{margin-left:auto;padding-left:12px;display:inline-flex}
   .merkuit{display:inline-flex}
-  :root .merkuit.merkuit svg :is(path,circle){fill:var(--merk-uit);stroke:none} /* zwaarder dan de regel voor de donkere stand ([fill="#334E68"]), anders is het uitroepteken daar blauw (11 dec) */
+  .merkuit svg :is(path,circle){fill:var(--merk-uit);stroke:none}
   .pinelders{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 8px;border:1px solid var(--lijn);border-radius:var(--r);background:var(--oppervlak);color:var(--accent);font-size:15px;font-weight:600;cursor:pointer}
   .mappin{display:inline-flex;align-items:center;gap:2px;color:var(--grijs);font-size:15px;margin-right:4px;flex-shrink:0}
-  .pinmap{display:flex;align-items:center;gap:8px;padding:10px 16px 2px;color:var(--grijs);font-size:15px}
-  .pinmap svg{width:20px;height:20px}
   .logrij .nm.metvlag{display:flex;align-items:center}
   .logrij .nmt{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .logrij .volgteken{flex-shrink:0;display:inline-flex;vertical-align:-2px;margin-left:6px}
@@ -572,7 +573,6 @@
   .heeftlink{display:inline-block;margin:-10px -10px -10px -2px;padding:10px;color:var(--accent);vertical-align:-1px;cursor:pointer}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .keuzerij .sub{display:block;font-size:17px;color:var(--grijs)}
-  section.blok,.loggroep,[data-blok]{scroll-margin:8px 0 14px} /* in beeld geschoven (openklappen): niet strak tegen de rand of de zoekbalk */
   .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:auto;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:var(--achter);border-bottom:0;min-height:60px}
   #backupScherm:not([hidden]){display:flex;flex-direction:column;gap:12px}
   .wdkop h2{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;color:var(--tekst);overflow-wrap:anywhere;line-height:1.2}
@@ -632,7 +632,7 @@
   .kleuren button[aria-checked="true"]::before{inset:6px;box-shadow:0 0 0 2px var(--oppervlak),0 0 0 4px var(--tekst)}
   .kopbalk .volgorde[aria-pressed="true"]{background:var(--accent-vlak)}
   /* Aan: witte rondjes op het accent. */
-  :root .volgorde.volgorde[aria-pressed="true"] svg{fill:var(--wit)} /* ook donker: wint van de regel die #334E68 omkleurt (11 dec) */
+  .volgorde[aria-pressed="true"] svg{fill:var(--wit)}
   #keuze .naamveld{display:flex;flex-direction:column;gap:6px;padding:8px 16px 14px}
   #keuze .naamveld label{font-size:17px;font-weight:600;color:var(--accent)}
   #keuze .naamveld input{height:48px;box-sizing:border-box;border:2px solid var(--accent);padding:0 12px;font-size:20px;outline:none}
@@ -945,7 +945,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-194</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-195</div>
   </section>
 </main>
 
@@ -1266,7 +1266,11 @@ const SCHEMA = {
     /* prio: "laag" = naar Overig, onderaan en standaard ingeklapt; een optioneel veld (geen nieuw formaat). */
     prio: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === 'laag') },
     /* tags: de standaardtags van de map, "#werk #prive" (10 dec); een optioneel veld, geen nieuw formaat. */
-    tags: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => schoonTags(v) === v) }
+    tags: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => schoonTags(v) === v) },
+    /* vast (12 dec, universal pin): vanaf wanneer er in de map iets vastgezet in beeld staat: leeg (niets), "1" (nu) of
+       de eerste dag waarop een uitgesteld vastgezet item terugkomt. Afgeleid van het mapbestand; alleen gezet door een
+       apparaat dat die map net heeft gesynchroniseerd (pinVeldBij). Een optioneel veld, geen nieuw formaat. */
+    vast: { type: 'tekst', streng: true, zet: true, geldig: OOK_LEEG((v) => v === '1' || periodeSoort(v) === 'dag') }
   },
   /* Een lijst in een map (in het mapbestand). fav: favoriet met volgnummer, zoals een map; de andere lijsten
      staan op naam (de volgorde in het bestand telt niet meer). */
@@ -3500,24 +3504,19 @@ const KEUZES = {
   /* Rijen per keer (per apparaat): 25, 50 (standaard), 100, 150 of 250. */
   perKeer: { lees: (v) => { perKeer = PER_KEER_KEUZES.indexOf(v) !== -1 ? v : 50; meerTerug(); }, waarde: () => perKeer, leeg: () => { perKeer = 50; meerTerug(); } },
   /* Lokale backup (per telefoon): herinneren, bewaren (maanden), de laatste keer en de naam van de gekozen map
-     (de map zelf: kv 'lokaalMap'). Geen aan/uit meer: Herinneren staat standaard op Nooit (wie het niet
-     gebruikt, merkt er niets van); wie de oude schakelaar uit had, krijgt Nooit. */
+     (de map zelf: kv 'lokaalMap'). Herinneren staat standaard op Nooit. */
   lokaal: { lees: (v) => { const o = v && typeof v === 'object' ? v : {};
-      lokaal.herinner = 'aan' in o && o.aan !== true ? 'nooit' : LOKAAL_HERINNER[o.herinner] !== undefined ? o.herinner : 'nooit';
+      lokaal.herinner = LOKAAL_HERINNER[o.herinner] !== undefined ? o.herinner : 'nooit';
       lokaal.bewaar = LOKAAL_BEWAAR.indexOf(o.bewaar) !== -1 ? o.bewaar : 12; lokaal.laatst = typeof o.laatst === 'number' ? o.laatst : 0;
       lokaal.backupMapNaam = typeof o.backupMapNaam === 'string' ? o.backupMapNaam : ''; },
     waarde: () => ({ herinner: lokaal.herinner, bewaar: lokaal.bewaar, laatst: lokaal.laatst, backupMapNaam: lokaal.backupMapNaam }),
     leeg: () => { Object.assign(lokaal, { herinner: 'nooit', bewaar: 12, laatst: 0, backupMapNaam: '' }); } },
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
-  /* Sorteermenu (per apparaat): op datum of A–Z, Per lijst of Eén lijst, Acties en Notities tonen. */
-  /* Universal pin (per apparaat): per map wat er vastgezet is ([id, naam, wacht]), bijgehouden zodra een map ingelezen
-     is; zo hoeft voor het signaal geen andere map ingelezen te worden. */
-  vastIndex: { perAppMap: true, lees: (v) => { vastIndexNieuw = v === undefined || v === null; vastIndex = {}; if (v && typeof v === 'object') for (const b of Object.keys(v)) if (ID_PATROON.test(b) && Array.isArray(v[b])) vastIndex[b] = v[b].filter((x) => Array.isArray(x) && ID_PATROON.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string').map((x) => [x[0], x[1], x[2]]); },
-    waarde: () => vastIndex, leeg: () => { vastIndex = {}; vastIndexNieuw = false; } },
   gedaanStandaard: { lees: (v) => { gedaanStandaard = ['alles', 'w', 'm', 'k'].indexOf(v) !== -1 ? v : 'w'; }, waarde: () => gedaanStandaard, leeg: () => { gedaanStandaard = 'w'; } },
   gedaanOpen: { lees: (v) => { gedaanOpen = v === 'recent' ? 'recent' : 'alles'; }, waarde: () => gedaanOpen, leeg: () => { gedaanOpen = 'alles'; } },
-  /* Bewaard wordt de standaard uit Instellingen (11 dec): daarmee opent de app. Wisselen in het menu geldt tot je
+  /* Sorteermenu (per apparaat): op datum of A–Z, Per lijst of Eén lijst, Acties en Notities tonen.
+     Bewaard wordt de standaard uit Instellingen (11 dec): daarmee opent de app. Wisselen in het menu geldt tot je
      de app opnieuw opent (zoals het filter en Standaard tonen). */
   sorteerDatum: { lees: (v) => { sorteerStandaard = sorteerDatum = v === '1'; }, waarde: () => (sorteerStandaard ? '1' : ''), leeg: () => { sorteerStandaard = sorteerDatum = false; } },
   platLijst: { lees: (v) => { platStandaard = platLijst = v === '1'; }, waarde: () => (platStandaard ? '1' : ''), leeg: () => { platStandaard = platLijst = false; } },
@@ -3534,8 +3533,8 @@ const KEUZES = {
   naast: { lees: (v) => { naast = v === '1'; }, waarde: () => (naast ? '1' : ''), leeg: () => { naast = false; } },
   inzoomen: { lees: (v) => { inzoomen = v === '1'; }, waarde: () => (inzoomen ? '1' : ''), leeg: () => { inzoomen = false; } },
   nieuwItem: { lees: (v) => { nieuwBewerken = v === 'bewerken'; }, waarde: () => (nieuwBewerken ? 'bewerken' : ''), leeg: () => { nieuwBewerken = false; } },
-  /* Linkteken (7 dec): volgen, lezen of uit (standaard); '1' is volgen van vóór 7 dec (de schakelaar). */
-  linkOpent: { lees: (v) => { linkTeken = v === '1' || v === 'volgen' ? 'volgen' : v === 'lezen' ? 'lezen' : 'uit'; }, waarde: () => (linkTeken === 'uit' ? '' : linkTeken), leeg: () => { linkTeken = 'uit'; } },
+  /* Linkteken (7 dec): volgen, lezen of uit (standaard). */
+  linkOpent: { lees: (v) => { linkTeken = v === 'volgen' ? 'volgen' : v === 'lezen' ? 'lezen' : 'uit'; }, waarde: () => (linkTeken === 'uit' ? '' : linkTeken), leeg: () => { linkTeken = 'uit'; } },
   lijstMerk: { lees: (v) => { lijstMerk = v !== '0'; }, waarde: () => (lijstMerk ? '' : '0'), leeg: () => { lijstMerk = true; } },
   /* Compacte modus (per apparaat): alleen de iconen bij Wanneer en Herhalen, zonder onderschrift. */
   compact: { lees: (v) => { compact = v === '1'; }, waarde: () => (compact ? '1' : ''), leeg: () => { compact = false; } },
@@ -3551,7 +3550,7 @@ const KEUZES = {
   /* Welke blokken in Instellingen open staan (per apparaat); standaard alles dicht (6 dec). */
   instOpen: { lees: (v) => { instOpen = new Set(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 20).slice(0, 20) : []); }, waarde: () => Array.from(instOpen), leeg: () => { instOpen = new Set(); } },
   /* Welke blokken op Lijsten dicht staan, per filter (per apparaat; 7 dec). */
-  doenDicht: { lees: (v) => { lijstenStand.dicht = dichtPerFilter(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 60 && x !== 'gedaan').slice(0, 1000) : []); }, // gedaan: het blok van vóór 7 dec
+  doenDicht: { lees: (v) => { lijstenStand.dicht = dichtPerFilter(Array.isArray(v) ? v.filter((x) => isTekst(x) && x.length <= 60).slice(0, 1000) : []); },
     waarde: () => Array.from(lijstenStand.dicht), leeg: () => { lijstenStand.dicht = new Set(); } },
   doenStandaard: { lees: (v) => { lijstenStand.standaard = FILTER_SOORTEN.indexOf(v) !== -1 ? v : 'alles'; lijstenStand.filter = lijstenStand.standaard; }, waarde: () => lijstenStand.standaard, leeg: () => { lijstenStand.standaard = 'alles'; lijstenStand.filter = 'alles'; } }
 };
@@ -3565,23 +3564,13 @@ let instOpen = new Set();
 const VEGEN_KEUZES = { open: ['vink', 'lezen', 'lijst', 'menu', 'niets'], gedaan: ['terug', 'lezen', 'weg', 'menu', 'niets'], map: ['lezen', 'bewerk', 'fav', 'menu', 'niets'] };
 /* Dubbeltik standaard Niets (8 dec): een tik op een actie opent meteen. */
 const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'menu', d: 'niets' }, gedaan: { r: 'terug', l: 'lezen', h: 'menu', d: 'niets' }, map: { r: 'fav', l: 'lezen', h: 'menu', d: 'niets' } };
-/* De standaard van vóór Menu (versie 2 van de instelling): wat daar nog op stond, schuift mee naar de nieuwe standaard;
-   een eigen keuze blijft. */
-const VEGEN_STD_V1 = { open: { h: 'lijst', d: 'niets' }, gedaan: { l: 'weg', h: 'niets' }, map: { r: 'niets', h: 'niets' } };
-/* Versie 2 (7 dec, avond): dubbeltik op een actie stond standaard op Welke lijst?. */
-const VEGEN_STD_V2 = { open: { d: 'lijst' } };
 /* Afronden (8 dec, Mark; was Afvinken). */
 const VEGEN_NAAM = { vink: 'Afronden', lezen: 'Leesvenster', lijst: 'Welke lijst?', niets: 'Niets', terug: 'Terug', weg: 'Verwijderen', bewerk: 'Bewerken', fav: 'Favoriet', menu: 'Menu' };
-/* Van vóór 7 dec (met een groep archief): in Gedaan wordt Naar Archief Terug, en wat nog de oude standaard was de nieuwe. */
-const VEGEN_GEDAAN_OUD = { r: 'archief', l: 'lezen', h: 'lijst', d: 'niets' };
+/* De keuzes van dit apparaat (v: 3); iets anders (ouder of onleesbaar) wordt de standaard. */
 function vegenLezen(v) {
-  const o = v && typeof v === 'object' ? v : {}, uit = {};
-  const oud = !!o.archief && o.gedaan && typeof o.gedaan === 'object', v1 = o.v !== 2 && o.v !== 3, v2 = o.v === 2;
+  const o = v && typeof v === 'object' && v.v === 3 ? v : {}, uit = {};
   for (const g of Object.keys(VEGEN_STD)) { uit[g] = {}; for (const k of Object.keys(VEGEN_STD[g])) {
-    let x = o[g] && o[g][k];
-    if (g === 'gedaan' && oud) x = x === VEGEN_GEDAAN_OUD[k] ? VEGEN_STD.gedaan[k] : x === 'archief' ? 'terug' : x;
-    else if (v1 && VEGEN_STD_V1[g] && x === VEGEN_STD_V1[g][k]) x = VEGEN_STD[g][k];
-    else if (v2 && VEGEN_STD_V2[g] && x === VEGEN_STD_V2[g][k]) x = VEGEN_STD[g][k];
+    const x = o[g] && o[g][k];
     uit[g][k] = VEGEN_KEUZES[g].indexOf(x) !== -1 ? x : VEGEN_STD[g][k];
   } }
   return uit;
@@ -3908,7 +3897,6 @@ let lijstMerk = true;         // Lijsten (per apparaat): ster of ↓ achter de n
 let compact = false;         // compacte modus (per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (per apparaat): op datum in plaats van A–Z
 let platLijst = false;       // Lijsten (per apparaat, alle mappen): één lijst zonder lijstkoppen
-let vastIndex = Object.create(null), vastIndexNieuw = false; // Nieuw: nog nooit bewaard op dit apparaat (één keer vullen uit de kopieën)
 let gedaanStandaard = 'w', gedaanOpen = 'alles'; // Gedaan (per apparaat, 11 dec): met welk filter het opent, en of alle dagen open staan of alleen de meest recente
 let sorteerStandaard = false, platStandaard = false; // waarmee de app opent (Instellingen, 11 dec); de twee hierboven zijn de stand van nu
 let toonActies = true, toonNotities = true; // Lijsten (per apparaat): nooit allebei uit
@@ -4028,7 +4016,6 @@ function afgeleid() {
   const hier = huidigModel();
   acties = metB(actieLijst(hier), gekozen);
   notities = metB(notitieLijst(hier), gekozen);
-  vastBij();
 }
 
 /* Dag waarvoor het model het laatst is uitgerekend. Verandert
@@ -4727,7 +4714,7 @@ async function syncRonde() {
   const vorigeFout = sync.fout;
   sync.bezig = true; sync.fout = ''; sync.offline = false; tekenWolk();
   const dezeRonde = ++sync.gestart;
-  const verstuurd = new Set(), veranderd = new Set();
+  const verstuurd = new Set(), veranderd = new Set(), goed = [];
   let alleZelfde = true, fout = '';
   try {
     /* Elk bestand apart: mislukt er één (onleesbaar, verdwenen), dan gaan de andere door. */
@@ -4744,7 +4731,7 @@ async function syncRonde() {
       /* Geen toegang meer: wat deze ronde al schreef, wel bewaren (kopie en wachtrij), dan stoppen. */
       if (r.geenToegang) { if (veranderd.size) { await naRondeOpslaan(verstuurd, veranderd); bouwModel(); tekenAlles(); } return; }
       if (r.fout) { fout = fout || r.fout; if (r.blijvend && b) sync.blijvend.set(b, { reden: r.fout, centraal: centraalKopie ? centraalKopie.eTag : '' }); continue; }
-      sync.blijvend.delete(b);
+      sync.blijvend.delete(b); goed.push(b);
       if (r.veranderd) veranderd.add(b);
       if (!r.zelfde) alleZelfde = false;
     }
@@ -4760,6 +4747,7 @@ async function syncRonde() {
        dan klopt wat dit scherm toont al: niet opnieuw inlezen en tekenen. */
     if (veranderd.size && !(centraalModel && !wachtrij.length && alleZelfde)) { bouwModel(); tekenAlles(); }
     else for (const b of veranderd) { if (b) getekend.eTags.set(b, kopieVan(b) && kopieVan(b).eTag); else if (centraalKopie) getekend.eTag = centraalKopie.eTag; }
+    pinVeldBij(goed); // universal pin: het veld per map, alleen voor wat deze ronde goed ging
   } catch (e) {
     sync.fout = e.message;
     sync.mislukt++; sync.mislukOp = Date.now();
@@ -4843,7 +4831,6 @@ function mapHierWeg(b, verstuurd) {
   for (const h of wachtrij) if (weg(h) && h.hid && verstuurd) verstuurd.add(h.hid);
   uitWachtrij(weg);
   zetKopie(b, null); modellen.delete(b); sync.overslaan.delete(b);
-  if (vastIndex[b]) { delete vastIndex[b]; keuzeBewaren('vastIndex'); } // de map is hier weg: ook zijn regels in de pin-index
   if (gekozen === b) { gekozen = ''; keuzeBewaren('gekozen'); }
 }
 /* Op een ander apparaat verwijderd. Niets te versturen: stil weg (met een melding als hij gekozen was). Wel iets: niets
@@ -6033,7 +6020,7 @@ function gedaanRegel(id, bron) {
   if (bron === 'item') { const a = acties.concat(notities).find((y) => y.id === id); return a && !a.open && a.klaar ? Object.assign(archiefVelden(huidigModel(), a.rec), { id, bron, a, volg: a.rec.volg === '1' }) : null; }
   const v = verzameling(huidigModel(), 'archief'); return (v && v.get(id)) || null;
 }
-const logStand = { open: false, max: perKeer, z: '', filter: 'alles', herhaal: false, volg: false, filters: null, anders: new Map() }; // anders: per filter (met Herhaal aan of uit; 8 dec) de dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Gedaan open is
+const logStand = { open: false, max: perKeer, z: '', filter: 'alles', alles: false, herhaal: false, volg: false, filters: null, anders: new Map() }; // anders: per filter (met Herhaal aan of uit; 8 dec) de dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Gedaan open is
 /* De filters van Gedaan: wanneer gedaan (alles, afgelopen week, maand, 3 maanden), los van Lijsten;
    Herhaal apart aan/uit. */
 const LOG_TIJD = [
@@ -6076,7 +6063,7 @@ function inGedaanRegel(n, tekst, b) {
   wa.querySelector('button').addEventListener('click', () => {
     if (b !== undefined && b !== gekozen) kiesMap(b);
     if (b !== undefined && b !== gekozen) return;
-    logOpenen();
+    logStand.alles = true; logOpenen(); // vanuit zoeken: op Alles, anders valt een treffer buiten het filter weg (12 dec)
     $('logZoek').value = tekst; tekenLog();
   });
   return wa;
@@ -6089,7 +6076,10 @@ function gedaanTonen() {
   logStand.open = true; logStand.max = perKeer; logStand.z = ''; logStand.herhaal = false; logStand.volg = false; logStand.anders = new Map();
   /* Openen op het filter uit Instellingen (11 dec, Mark; standaard de afgelopen week); is er in die periode niets
      gedaan, dan op Alles (anders opent Gedaan leeg). */
-  { const g = gedaanStandaard === 'alles' ? '' : gedaanFilterGrens(gedaanStandaard, new Date()); logStand.filter = !g || gedaanRegels().some((x) => x.tijd.slice(0, 10) >= g) ? gedaanStandaard : 'alles'; }
+  /* Het filter uit Instellingen; is die periode leeg, dan de eerstvolgende ruimere (week, maand, 3 mnd) en pas daarna
+     Alles (12 dec). */
+  { const nu = new Date(), rs = gedaanRegels(), trap = ['w', 'm', 'k'], i = trap.indexOf(gedaanStandaard);
+    logStand.filter = i < 0 || logStand.alles ? 'alles' : trap.slice(i).find((f) => { const g = gedaanFilterGrens(f, nu); return rs.some((x) => x.tijd.slice(0, 10) >= g); }) || 'alles'; logStand.alles = false; }
   const doel = $(c.doel);
   /* Geen terug-pijl (een tabblad); links het doosje, rechts de filters; de titel voor de schermlezer. */
   doel.innerHTML = '<div class="wdkop"><h2></h2></div><div class="loglijst"></div>';
@@ -6450,7 +6440,7 @@ function gedaanLezen(id, bron) {
      Opnieuw staat in het bewerkvenster, het menu en bij vegen. */
   /* Volgen (11 dec): een aan/uit-knop met de vlag, alleen bij een gedaan item. */
   if (bron) { const vk = k.querySelector('.lsvolg'); let aan = !!x.volg;
-    const zet = () => { vk.setAttribute('aria-pressed', String(aan)); vk.innerHTML = icoon('VLAG', { kleur: aan ? KLEUR.filterNu : ACCENT, vul: aan ? KLEUR.filterNu : 'none', maat: 24 }); };
+    const zet = () => { vk.setAttribute('aria-pressed', String(aan)); vk.innerHTML = VLAG_KNOP(aan); };
     zet();
     vk.addEventListener('click', () => { volgWissel(x.a); aan = !aan; zet(); }); }
   if (bron) { const kn = k.querySelector('.lsterug'); let terug = null;
@@ -6939,7 +6929,7 @@ function rijMenuKeuzes(act) {
       uit.push([PIN(it.vast === '1'), it.vast === '1' ? 'Losmaken' : 'Vastzetten', () => actieMerk(id, 'vast', '1', b), 'vast1']);
       /* Prioriteit (11 dec): dezelfde drie vaste regels als in het bewerkscherm, met een vinkje bij de huidige. */
       const nu = it.prio || '', kies = (p) => () => { if (p !== nu) actieMerk(id, 'prio', p || nu, b); };
-      uit.push([PRIO('hoog', true), 'Belangrijk', kies('hoog'), 'priohoog', nu === 'hoog'], ['<span class="merkuit">' + PRIO('hoog', false) + '</span>', 'Neutraal', kies(''), 'prio', nu === ''], [PRIO('laag', true), 'Onbelangrijk', kies('laag'), 'priolaag', nu === 'laag']);
+      uit.push(...prioKeuzes(nu, kies));
     }
   }
   if (act.wegOnder && !uit.some((k) => k[3] === 'weg')) { if (uit.length) uit.push('-'); uit.push([MENU_IC.weg(), act.wegOnder.naam, act.wegOnder.doe, 'weg']); }
@@ -6955,7 +6945,7 @@ function rijMenuOpen(r, x, y, act, klaar) {
     if (k === '-') { const l = document.createElement('div'); l.className = 'menulijn'; l.setAttribute('role', 'separator'); m.appendChild(l); continue; }
     const [ic, naam, doe, w, aan] = k;
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (w === 'weg') b.className = 'rood';
-    b.innerHTML = '<span class="ric">' + ic + '</span><span class="rnm"></span>'; b.lastChild.textContent = naam;
+    b.innerHTML = '<span class="ric">' + ic + '</span><span></span>'; b.lastChild.textContent = naam;
     /* Een keuze uit een rijtje (aan: true of false): met een vinkje bij de huidige. */
     if (aan !== undefined) { b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(aan)); if (aan) { const vk = document.createElement('span'); vk.className = 'menuvink'; vk.innerHTML = icoon('VINK_WIT', { kleur: ACCENT, maat: 18 }); b.appendChild(vk); } }
     b.addEventListener('click', () => { rijMenu.terug = null; rijMenuDicht(); doe(); });
@@ -7366,8 +7356,8 @@ function mapRij(c, o) {
   r.querySelector('.mapknop').setAttribute('tabindex', '-1'); r.querySelector('.mapknop').setAttribute('aria-hidden', 'true');
   r.querySelector('.nm').textContent = c.naam;
   if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink(null, c.link)); // het linkteken achter de naam (tik: het leesvenster)
-  /* Universal pin (11 dec): een punaise met het aantal vastgezette items van deze map, vóór het pijltje. */
-  if (!o.greep) { const n = vastIn(c.id).length; if (n) { const p = document.createElement('span'); p.className = 'mappin'; p.setAttribute('role', 'img'); p.setAttribute('aria-label', n + ' vastgezet'); p.innerHTML = icoon('PIN', { vul: ACCENT, maat: 16 }) + '<span></span>'; p.lastChild.textContent = String(n); r.querySelector('.naar').before(p); } }
+  /* Universal pin (12 dec): een punaise bij een map waar iets vastgezet in beeld staat, vóór het pijltje. */
+  if (!o.greep && pinActief(c.id, datumTekst(new Date()))) { const p = document.createElement('span'); p.className = 'mappin'; p.setAttribute('role', 'img'); p.setAttribute('aria-label', 'iets vastgezet'); p.innerHTML = icoon('PIN', { vul: ACCENT, maat: 16 }); r.querySelector('.naar').before(p); }
   /* De ster of ↓ achter de naam; geen ster onder de kop Favorieten (de kop zegt het al), wel bij Huidig. */
   const merk = merkVan(c);
   if (merk && merk !== o.geenMerk) blokMerk(r.querySelector('.nm'), merk); // niet het teken dat de kop al heeft
@@ -8068,69 +8058,57 @@ function linkNaamPassen(rij) {
   while (laag < hoog) { const mid = (laag + hoog + 1) >> 1; if (breed(mid) <= ruimte) laag = mid; else hoog = mid - 1; }
   nm.style.maxWidth = Math.ceil(breed(laag) + 1) + 'px';
 }
-/* Universal pin (11 dec): wat in een andere map vastgezet is. Alleen uit de kopieën die op dit apparaat staan (geen
-   verkeer); wat uitgesteld is of gedaan telt niet. vastIn(b): de vastgezette open items van één map; vastElders(): per
-   andere map (dan de gekozen) die er heeft. */
-function vastBij(altijd) {
-  let anders = !!altijd;
-  for (const [b, m] of modellen) {
-    const uit = [];
-    for (const r of m.items.values()) {
-      if (r.vast !== '1') continue;
-      const x = r.soort === 'notitie' ? notitieVan(r, m) : actieVan(r, m);
-      if (x.open) uit.push([r.id, x.naam, r.wacht || '']);
-    }
-    uit.sort((x, y) => x[1].localeCompare(y[1], 'nl') || (x[0] < y[0] ? -1 : 1));
-    const oud = vastIndex[b] || [];
-    if (oud.length === uit.length && oud.every((x, i) => x[0] === uit[i][0] && x[1] === uit[i][1] && x[2] === uit[i][2])) continue;
-    if (uit.length) vastIndex[b] = uit; else delete vastIndex[b];
-    anders = true;
+/* Universal pin (12 dec): per map houdt het hoofdbestand één veld bij (vast): vanaf wanneer er iets vastgezet in beeld
+   staat. Zo weet elk apparaat het na een gewone ronde, zonder een andere map op te halen of in te lezen.
+   pinWaarde(m): de waarde uit een mapmodel: "1" als er nu iets vastgezet open staat (niet uitgesteld), anders de eerste
+   dag waarop een uitgesteld vastgezet item terugkomt, anders leeg. Zonder "vandaag": elk apparaat rekent hetzelfde uit. */
+function pinWaarde(m) {
+  let dag = '';
+  for (const r of m.items.values()) {
+    if (r.vast !== '1') continue;
+    if (!(r.soort === 'notitie' ? notitieVan(r, m) : actieVan(r, m)).open) continue;
+    if (!r.wacht) return '1';
+    if (r.wacht !== '1' && (!dag || r.wacht < dag)) dag = r.wacht;
   }
-  if (anders) keuzeBewaren('vastIndex');
+  return dag;
 }
-function vastIn(b) {
+/* Staat er in map b nu iets vastgezet in beeld? Een map die hier in het geheugen staat (de gekozen map, of met eigen
+   wijzigingen die nog weg moeten): zelf tellen, zodat je eigen wijziging meteen klopt; anders het veld. */
+function pinActief(b, vandaag) {
+  const c = centraalModel && centraalModel.mappen.get(b);
+  if (!c) return false;
+  const w = modellen.has(b) ? pinWaarde(modellen.get(b)) : c.vast || '';
+  return w === '1' || (!!w && w <= vandaag);
+}
+/* Het veld bijwerken: alleen voor een map die in deze ronde goed is gesynchroniseerd, waarvoor niets meer in de wachtrij
+   staat en die hier is ingelezen. Dan komt de kopie overeen met OneDrive en is wat hier uitgerekend wordt de waarheid; een
+   verouderde kopie zet het veld dus nooit. De wijziging gaat met de volgende ronde mee. */
+function pinVeldBij(goed) {
+  if (!centraalModel) return;
+  const hs = [];
+  for (const b of goed) {
+    const c = b && centraalModel.mappen.get(b);
+    if (!c || !modellen.has(b) || wachtrij.some((h) => doelVan(h) === b)) continue;
+    const w = pinWaarde(modellen.get(b));
+    if ((c.vast || '') !== w) hs.push({ actie: 'zet', soort: 'map', id: b, veld: 'vast', oud: c.vast || '', nieuw: w });
+  }
+  if (hs.length) handelen(hs);
+}
+/* Het signaal rechts in de kop Vastgezet: een punaise met het aantal andere mappen waar iets vastgezet staat; een tik
+   opent het tabblad Mappen (daar staat de punaise bij die mappen). */
+function pinElders() {
+  if (!centraalModel) return 0;
   const vandaag = datumTekst(new Date());
-  return (vastIndex[b] || []).filter((x) => wachtStand({ wacht: x[2], open: true }, vandaag) !== 'wacht').map((x) => ({ id: x[0], naam: x[1], b }));
+  let n = 0;
+  for (const b of centraalModel.mappen.keys()) if (b !== gekozen && pinActief(b, vandaag)) n++;
+  return n;
 }
-/* De eerste keer op dit apparaat (11 dec): één keer alle kopieën inlezen, de index vullen en bewaren, en de modellen
-   weer loslaten; daarna houdt afgeleid() hem bij. Na het laden van de keuzes (dan is bekend of de index er al was). */
-function pinIndexVullen() {
-  if (!vastIndexNieuw) return;
-  vastIndexNieuw = false;
-  for (const b of Array.from(kopieen.keys())) modelVan(b);
-  vastBij(true); modellenLoslaten();
-}
-function vastElders() {
-  const uit = [];
-  for (const c of Array.from(centraalModel.mappen.values()).sort((x, y) => x.naam.localeCompare(y.naam, 'nl'))) {
-    if (c.id === gekozen) continue;
-    const items = vastIn(c.id);
-    if (items.length) uit.push({ c, items });
-  }
-  return uit;
-}
-/* Het signaal rechts in de kop Vastgezet: een punaise met het aantal; een tik opent het venster met die items per map. */
-function vastEldersKnop(n) {
+function pinEldersKnop(n) {
   const k = document.createElement('button');
-  k.type = 'button'; k.className = 'pinelders'; k.id = 'pinElders'; k.setAttribute('aria-label', 'Vastgezet in andere mappen, ' + n); k.setAttribute('aria-haspopup', 'dialog');
+  k.type = 'button'; k.className = 'pinelders'; k.id = 'pinElders'; k.setAttribute('aria-label', 'Vastgezet in ' + telTekst(n, 'andere map', 'andere mappen'));
   k.innerHTML = icoon('PIN', { vul: ACCENT, maat: 16 }) + '<span></span>'; k.lastChild.textContent = String(n);
-  k.addEventListener('click', vastEldersVenster);
+  k.addEventListener('click', () => $('tab-mappen').click());
   return k;
-}
-/* Het venster: per map (mapicoon en naam) de vastgezette items; een tik brengt je naar die map en dat item. */
-function vastEldersVenster() {
-  const groepen = vastElders(), k = keuzePaneel('Vastgezet in andere mappen');
-  const o = k.querySelector('.opties'); o.textContent = '';
-  for (const g of groepen) {
-    const kop = document.createElement('div'); kop.className = 'pinmap'; kop.innerHTML = MAP_IC(kleurVan(g.c)) + '<span></span>'; kop.lastChild.textContent = g.c.naam; o.appendChild(kop);
-    for (const x of g.items) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'optie pinitem'; b.dataset.id = x.id; b.dataset.b = g.c.id;
-      b.innerHTML = '<span class="nm"></span>'; b.firstChild.textContent = x.naam;
-      b.addEventListener('click', () => { sluitKeuze(); naarItem(g.c.id, x.id); });
-      o.appendChild(b);
-    }
-  }
-  keuzeTonen(k);
 }
 /* Volgen: de vlag (als pad voor een filterknop, en als teken achter de naam in Gedaan). */
 const VLAG_PAD = (k) => '<path d="M6 21V4"></path><path d="M6 4.5h11.5l-2.6 3.8 2.6 3.8H6z" fill="' + k + '"></path>';
@@ -8140,10 +8118,12 @@ function volgTeken() {
   return l;
 }
 /* De vlagknop in de kop van het bewerkvenster van een gedaan item: werkt direct, het venster blijft open. */
+/* De vlag van Volgen op een knop: oranje en gevuld als hij aan staat. */
+const VLAG_KNOP = (aan) => icoon('VLAG', { kleur: aan ? KLEUR.filterNu : ACCENT, vul: aan ? KLEUR.filterNu : 'none', maat: 24 });
 function volgKnop(kop, x) {
   const vk = document.createElement('button'); let aan = !!x.volg;
   vk.type = 'button'; vk.className = 'icoonknop klein lsvolg'; vk.setAttribute('aria-label', 'Volgen');
-  const zet = () => { vk.setAttribute('aria-pressed', String(aan)); vk.innerHTML = icoon('VLAG', { kleur: aan ? KLEUR.filterNu : ACCENT, vul: aan ? KLEUR.filterNu : 'none', maat: 24 }); };
+  const zet = () => { vk.setAttribute('aria-pressed', String(aan)); vk.innerHTML = VLAG_KNOP(aan); };
   zet();
   vk.addEventListener('click', () => { volgWissel(x.a); aan = !aan; zet(); });
   kop.insertBefore(vk, kop.querySelector('.kruis'));
@@ -8257,23 +8237,44 @@ function actieMerk(id, veld, waarde, b) {
 /* Prioriteit in het bewerkscherm (11 dec): één knop met een menuutje van drie vaste regels (Belangrijk, Neutraal,
    Onbelangrijk; wat aan staat heeft een vinkje), in plaats van twee losse knoppen. De knop toont de stand (!, ↓ of een
    grijs uitroepteken) met een pijltje, zodat je ziet dat er een keuze achter zit. Een keuze werkt direct en sluit. */
+/* De knoppen in de kop van het bewerkscherm (12 dec, uit actieOpenen gehaald): afronden, afronden en volgen, de punaise
+   en de prioriteit. */
+function bewerkKopKnoppen(id) {
+  const kop = document.querySelector('#actieScherm .wdkop'), k = document.createElement('button');
+  k.type = 'button'; k.id = 'actieAfronden'; k.className = 'icoonknop merkknop merk-klaar'; k.setAttribute('aria-label', 'Afronden');
+  /* Afronden en volgen (11 dec): de vlag rechts van het rondje. De vlag zet het rondje mee aan; het rondje uit zet
+     de vlag uit. Ook pas bij Opslaan. */
+  const vk = document.createElement('button');
+  vk.type = 'button'; vk.id = 'actieVolg'; vk.className = 'icoonknop merkknop merk-volg'; vk.setAttribute('aria-label', 'Afronden en volgen');
+  const zet = () => {
+    k.setAttribute('aria-pressed', String(bewerkStand.afronden)); k.innerHTML = bewerkStand.afronden ? RONDJE_AAN : RONDJE_UIT;
+    vk.setAttribute('aria-pressed', String(bewerkStand.volg)); vk.innerHTML = VLAG_KNOP(bewerkStand.volg);
+  };
+  zet();
+  k.addEventListener('click', () => { bewerkStand.afronden = !bewerkStand.afronden; if (!bewerkStand.afronden) bewerkStand.volg = false; zet(); });
+  vk.addEventListener('click', () => { bewerkStand.volg = !bewerkStand.volg; if (bewerkStand.volg) bewerkStand.afronden = true; zet(); });
+  kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));
+  kop.insertBefore(vk, kop.querySelector('.kruis, #actieDicht'));
+  actieMerkKnoppen(kop, id, 'icoonknop', bewerkStand.b, ['vast']); // de punaise: een eigen knop, één tik
+  prioMenuKnop(kop, id, bewerkStand.b);
+}
+/* Prioriteit kiezen (12 dec, één plek voor het bewerkscherm en het rijmenu): drie vaste regels met een vinkje bij de
+   huidige; kies(p) geeft wat een regel doet. */
+const PRIO_GRIJS = () => '<span class="merkuit">' + PRIO('hoog', false) + '</span>';
+function prioKeuzes(nu, kies) {
+  return [[PRIO('hoog', true), 'Belangrijk', kies('hoog'), 'priohoog', nu === 'hoog'], [PRIO_GRIJS(), 'Neutraal', kies(''), 'prio', nu === ''], [PRIO('laag', true), 'Onbelangrijk', kies('laag'), 'priolaag', nu === 'laag']];
+}
 function prioMenuKnop(kop, id, b) {
   const vind = () => itemVan(b === undefined || b === gekozen ? zoekItem(id) : itemIn(b, id));
   if (!vind()) return;
   const k = document.createElement('button');
   k.type = 'button'; k.id = 'actiePrio'; k.className = 'icoonknop merkknop merkmenu'; k.setAttribute('aria-label', 'Prioriteit'); k.setAttribute('aria-haspopup', 'menu');
-  const grijs = () => '<span class="merkuit">' + PRIO('hoog', false) + '</span>';
-  const zet = () => { const p = (vind() || {}).prio || ''; k.innerHTML = (p === 'hoog' ? PRIO('hoog', true) : p === 'laag' ? PRIO('laag', true) : grijs()) + KLAPPIJL(true); k.dataset.aan = p; };
+  const zet = () => { const p = (vind() || {}).prio || ''; k.innerHTML = (p === 'hoog' ? PRIO('hoog', true) : p === 'laag' ? PRIO('laag', true) : PRIO_GRIJS()) + KLAPPIJL(true); k.dataset.aan = p; };
   k.addEventListener('click', () => {
     const r = vind(); if (!r) return;
     const nu = r.prio || '', kies = (p) => () => { const oud = (vind() || {}).prio || ''; if (p !== oud) actieMerk(id, 'prio', p || oud, b); zet(); };
-    const kr = k.getBoundingClientRect(), keuzes = [[PRIO('hoog', true), 'Belangrijk', kies('hoog'), 'hoog'], [grijs(), 'Neutraal', kies(''), ''], [PRIO('laag', true), 'Onbelangrijk', kies('laag'), 'laag']];
-    rijMenuOpen(k, kr.left, kr.bottom + 2, null, keuzes); rijMenu.terug = k;
-    [...rijMenu.el.querySelectorAll('button')].forEach((kn, i) => {
-      const aan = keuzes[i][3] === nu;
-      kn.setAttribute('role', 'menuitemradio'); kn.setAttribute('aria-checked', String(aan));
-      if (aan) { const v = document.createElement('span'); v.className = 'menuvink'; v.innerHTML = icoon('VINK_WIT', { kleur: ACCENT, maat: 18 }); kn.appendChild(v); }
-    });
+    const kr = k.getBoundingClientRect();
+    rijMenuOpen(k, kr.left, kr.bottom + 2, null, prioKeuzes(nu, kies)); rijMenu.terug = k;
   });
   zet();
   kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));
@@ -9257,9 +9258,9 @@ function tekenLijsten() {
     actief: z ? lijstenStand.zoekIn : lijstenStand.filter, gekozen, platLijst, vertrekt: lijstenStand.vertrekt, vandaag, sorteerDatum,
     lijsten: gekozen ? lijstVolgorde(huidigModel()) : [], volgVan: nieuwVolgorde });
   tekenLijstenFilters(open, vandaag, !!z, z ? lijstenStand.zoekIn : lijstenStand.filter, zichtN.length);
-  /* Universal pin: staat er in een andere map iets vast, dan krijgt de kop Vastgezet het signaal; heeft de eigen map
+  /* Universal pin: staat er in andere mappen iets vast, dan krijgt de kop Vastgezet het signaal; heeft de eigen map
      niets vastgezet, dan komt die kop er alleen voor het signaal (bovenaan, zonder regels). Niet tijdens zoeken. */
-  const elders = z ? 0 : vastElders().reduce((n, g) => n + g.items.length, 0);
+  const elders = z ? 0 : pinElders();
   if (elders && !blokken.some((b) => b[0] === 'vast')) blokken.unshift(['vast', 'Vastgezet', [], { pin: true, leeg: true }]);
   const sleutels = [];
   for (const b of blokken) if (b[1] && b[0] !== 'wacht' && !(b[3] && b[3].leeg)) sleutels.push(b[0]); // Uitgesteld doet niet mee met alles klappen
@@ -9268,7 +9269,7 @@ function tekenLijsten() {
   let eerste = true;
   for (const [sleutel, titel, rijen, o] of blokken) {
     const extra = eerste && titel && alles && !(o && o.leeg) ? { alles } : {};
-    if (sleutel === 'vast' && elders) { const kn = vastEldersKnop(elders); if (extra.alles) extra.alles.prepend(kn); else { const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(kn); extra.knop = w; } }
+    if (sleutel === 'vast' && elders) { const kn = pinEldersKnop(elders); if (extra.alles) extra.alles.prepend(kn); else { const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(kn); extra.knop = w; } }
     lijstenBlok(doel, sleutel, titel, rijen, vandaag, Object.assign({}, o, extra));
     if (titel && !(o && o.leeg)) eerste = false;
   }
@@ -10109,25 +10110,7 @@ function actieOpenen(id, b) {
     /* Afronden in het bewerkscherm (11 dec): het rondje van de lijst, links van de punaise. Aan of uit; pas bij Opslaan
        gaat het item naar Gedaan (een herhalende schuift door), dus een verkeerde tik zet je met nog een tik terug. Niet
        bij een item dat al gedaan is: Gedaan en Archief hebben hun eigen venster. */
-    if (r0 && !isGedaan(r0)) {
-      const kop = document.querySelector('#actieScherm .wdkop'), k = document.createElement('button');
-      k.type = 'button'; k.id = 'actieAfronden'; k.className = 'icoonknop merkknop merk-klaar'; k.setAttribute('aria-label', 'Afronden');
-      /* Afronden en volgen (11 dec): de vlag rechts van het rondje. De vlag zet het rondje mee aan; het rondje uit zet
-         de vlag uit. Ook pas bij Opslaan. */
-      const vk = document.createElement('button');
-      vk.type = 'button'; vk.id = 'actieVolg'; vk.className = 'icoonknop merkknop merk-volg'; vk.setAttribute('aria-label', 'Afronden en volgen');
-      const zet = () => {
-        k.setAttribute('aria-pressed', String(bewerkStand.afronden)); k.innerHTML = bewerkStand.afronden ? RONDJE_AAN : RONDJE_UIT;
-        vk.setAttribute('aria-pressed', String(bewerkStand.volg)); vk.innerHTML = icoon('VLAG', { kleur: bewerkStand.volg ? KLEUR.filterNu : ACCENT, vul: bewerkStand.volg ? KLEUR.filterNu : 'none', maat: 24 });
-      };
-      zet();
-      k.addEventListener('click', () => { bewerkStand.afronden = !bewerkStand.afronden; if (!bewerkStand.afronden) bewerkStand.volg = false; zet(); });
-      vk.addEventListener('click', () => { bewerkStand.volg = !bewerkStand.volg; if (bewerkStand.volg) bewerkStand.afronden = true; zet(); });
-      kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));
-      kop.insertBefore(vk, kop.querySelector('.kruis, #actieDicht'));
-      actieMerkKnoppen(kop, id, 'icoonknop', bewerkStand.b, ['vast']); // de punaise: een eigen knop, één tik
-      prioMenuKnop(kop, id, bewerkStand.b);
-    }
+    if (r0 && !isGedaan(r0)) bewerkKopKnoppen(id);
     const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand(); }
   $('actieLijst').addEventListener('click', lijstKiezen);
   if ($('actieMap')) $('actieMap').addEventListener('click', mapVeldKiezen);
@@ -11531,7 +11514,6 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
   try {
     await gegevensLaden();
     await keuzesLaden();
-    pinIndexVullen();
     await apparaatLaden();
     weergaveToepassen();
     openMetToepassen();

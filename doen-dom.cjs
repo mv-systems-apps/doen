@@ -7,7 +7,7 @@
    De tests staan per onderwerp in tests/dom-*.cjs, de gedeelde hulp in tests/hulp-dom.cjs. Een deel draaien:
    DEEL=5zB3 (nummer) of DEEL=archief (woord uit de titel); meerdere met komma's.
    Per onderwerp: ONDERWERP=sync (of sync,mappen) draait alleen die onderwerpen;
-   ONDERWERP=alles draait elk onderwerp in een eigen proces, na elkaar, met een overzicht. */
+   ONDERWERP=alles draait elk onderwerp in een eigen proces, twee tegelijk (TEGELIJK=1: na elkaar), met een overzicht. */
 'use strict';
 const path = require('path');
 const ONDERWERPEN = ["sync", "gegevens", "archief", "mappen", "lijsten", "bewerken", "app"];
@@ -19,23 +19,31 @@ function overzicht(regels) {
 }
 
 if (GEVRAAGD.length === 1 && GEVRAAGD[0] === 'alles') {
-  /* Elk onderwerp een eigen proces: vers geheugen, en een vastloper raakt maar één onderwerp. */
-  const { spawnSync } = require('child_process');
-  const regels = []; let fout = 0;
-  for (const o of ONDERWERPEN) {
-    const r = spawnSync(process.execPath, [__filename], { env: { ...process.env, ONDERWERP: o }, encoding: 'utf8', maxBuffer: 1 << 28 });
-    const uit = (r.stdout || '') + (r.stderr || '');
-    process.stdout.write(uit);
-    const m = uit.match(/(\d+) goed, (\d+) fout\s+\(/);
-    const g = m ? +m[1] : 0, f = m ? +m[2] : 1;
-    if (f || r.status !== 0) fout++;
-    regels.push([o, g, f || (r.status !== 0 ? 1 : 0)]);
-  }
-  overzicht(regels);
-  console.log((fout ? 'FOUT' : 'OK') + ': ' + regels.reduce((s, r) => s + r[1], 0) + ' goed, ' + regels.reduce((s, r) => s + r[2], 0) + ' fout  (alle onderwerpen)');
-  process.exit(fout ? 1 : 0);
-}
-
+  /* Elk onderwerp een eigen proces: vers geheugen, en een vastloper raakt maar één onderwerp. Twee tegelijk (12 dec; de
+     testomgeving heeft twee kernen), TEGELIJK=1 voor na elkaar. De langste eerst, zodat de twee banen ongeveer even lang
+     zijn; de uitvoer komt per onderwerp in één stuk, het overzicht in de vaste volgorde. */
+  const { spawn } = require('child_process');
+  const tegelijk = Math.max(1, parseInt(process.env.TEGELIJK || '2', 10) || 2);
+  const rij = ['lijsten', 'bewerken', 'mappen', 'sync', 'archief', 'app', 'gegevens'].filter((o) => ONDERWERPEN.includes(o)).concat(ONDERWERPEN.filter((o) => !['lijsten', 'bewerken', 'mappen', 'sync', 'archief', 'app', 'gegevens'].includes(o)));
+  const uitkomst = new Map();
+  const een = (o) => new Promise((klaar) => {
+    const k = spawn(process.execPath, [__filename], { env: { ...process.env, ONDERWERP: o } }); let uit = '';
+    k.stdout.on('data', (d) => { uit += d; }); k.stderr.on('data', (d) => { uit += d; });
+    k.on('close', (code) => {
+      process.stdout.write('== ' + o + '\n' + uit.split('\n').map((r) => r.split('\r').pop()).filter((r) => r.trim()).join('\n') + '\n');
+      const m = uit.match(/(\d+) goed, (\d+) fout\s+\(/);
+      const g = m ? +m[1] : 0, f = m ? +m[2] : 1;
+      uitkomst.set(o, [o, g, f || (code !== 0 ? 1 : 0)]); klaar();
+    });
+  });
+  const baan = async () => { while (rij.length) await een(rij.shift()); };
+  Promise.all(Array.from({ length: tegelijk }, baan)).then(() => {
+    const regels = ONDERWERPEN.map((o) => uitkomst.get(o)), fout = regels.filter((r) => r[2]).length;
+    overzicht(regels);
+    console.log((fout ? 'FOUT' : 'OK') + ': ' + regels.reduce((s, r) => s + r[1], 0) + ' goed, ' + regels.reduce((s, r) => s + r[2], 0) + ' fout  (alle onderwerpen)');
+    process.exit(fout ? 1 : 0);
+  });
+} else {
 const onbekend = GEVRAAGD.filter((o) => !ONDERWERPEN.includes(o));
 if (onbekend.length) { console.log('FOUT: onbekend onderwerp ' + onbekend.join(',') + ' (kies uit ' + ONDERWERPEN.join(', ') + ' of alles)'); process.exit(1); }
 const { APP, DELEN, telling } = require('./tests/hulp-dom.cjs');
@@ -54,3 +62,4 @@ const { APP, DELEN, telling } = require('./tests/hulp-dom.cjs');
   console.log((fout ? 'FOUT' : 'OK') + ': ' + goed + ' goed, ' + fout + ' fout  (' + path.basename(path.dirname(APP)) + '/' + path.basename(APP) + (GEVRAAGD.length ? ', ' + GEVRAAGD.join(',') : '') + ')');
   process.exit(fout ? 1 : 0);
 })().catch((e) => { console.log('FOUT  test kon niet draaien — ' + e.message + (process.env.STACK ? e.stack : '')); process.exit(1); });
+}

@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (11-12-2026): in gebruik, versie 1352952-194, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (12-12-2026): in gebruik, versie 1352952-195, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -38,6 +38,15 @@ Voorbeelden en testdata gebruiken verzonnen namen (de repo is openbaar).
 | **Belangrijk / Onbelangrijk** | Prioriteit van een item (`prio` hoog: rood uitroepteken, bovenaan in zijn blok; laag: blauwe pijl omlaag, onderaan). |
 | **Gedaan** | Afgevinkte acties en gedane notities van een map, in het mapbestand (op alle apparaten gelijk). |
 | **Archief** | Wat na de bewaartijd uit Gedaan is gearchiveerd, per map, in het mapbestand; in beeld samen met Gedaan (tabblad Gedaan, 7 dec). |
+
+### Woordenlijst: scherm, code, bestand
+| Op het scherm | In de code | In het bestand |
+|---|---|---|
+| Uitgesteld, Uitstellen, Hervatten | `wacht…` (wachtStand, wachtWissel) | veld `wacht` van een item |
+| Inbox, Nieuw (het blok) | `nieuw` | veld `nieuw` van een item |
+| Gedaan | `log…`, `gedaan…` | `klaar` op een item; deel `archief` |
+| Vastgezet, punaise | `vast`, `pin…` | veld `vast` van een item; veld `vast` van een map (universal pin) |
+| Volgen | `volg…` | veld `volg` van een item |
 
 ## 3. Bestanden
 
@@ -109,10 +118,11 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
   tijd van dat veld in `gew` van het item. Alleen velden met een botsingsregel krijgen een tijd (niet `klaar`,
   `archief`, `maanddag`, `van`). Tijden ouder dan 30 dagen ruimt de app op. Zonder tijd (oud item, tijd opgeruimd):
   de laatste die binnenkomt.
-- Jouw versie won: melding "… was intussen ook gewijzigd" met **Andere terugzetten**. Jouw oudere tekst (naam,
-  notitie, link) verloor: melding "… is later op een ander apparaat gewijzigd" met **Toch mijn versie**; bij andere
-  velden stil. Eén melding per item en veld, bewaard (`botsingen`) tot je tikt, ook na afsluiten. Altijd een regel in
-  het logboek, met regeleindes.
+- Alleen bij tekst (naam, notitie, link) een melding (12 dec: ook als jouw versie wint). Jouw versie won: "… was
+  intussen ook gewijzigd" met **Andere terugzetten**. Jouw oudere tekst verloor: "… is later op een ander apparaat
+  gewijzigd" met **Toch mijn versie**. Bij alle andere velden (datum, lijst, herhalen, punaise, prioriteit, inbox,
+  uitstellen, volgen, het veld `vast` van een map) stil. Eén melding per item en veld, bewaard (`botsingen`) tot je
+  tikt, ook na afsluiten. Altijd een regel in het logboek, met regeleindes.
 - Technische velden: `klaar` de nieuwste wint stil; `maanddag`, `van`, `archief`, `fav` de laatste stil.
 - Afvinken van een herhalende draagt `voorKlaar`: is hij intussen elders verder afgevinkt, dan vervalt het hele
   afvinken stil (geen dubbele regel, geen terugschuivende datum).
@@ -177,6 +187,21 @@ het doosje van Gedaan.
 - Invoer "Map": typen filtert, Enter opent het mapscherm van de bovenste, + maakt aan. Zoekmenu: `#` (tag in de
   notitie van een map).
 - Geen tellers per map (die kloppen alleen voor mappen met een kopie).
+- **Universal pin** (12 dec; vervangt de index en het venster van 11 dec). Het hoofdbestand houdt per map één veld bij,
+  `vast`: vanaf wanneer er in die map iets vastgezet in beeld staat. Leeg (niets), `1` (nu), of de eerste dag waarop
+  een uitgesteld vastgezet item terugkomt; elk apparaat vergelijkt die dag zelf met vandaag. Wat gedaan is of voor
+  onbepaalde tijd uitgesteld telt niet. Het veld is afgeleid van het mapbestand en wordt alleen gezet door een apparaat
+  dat die map in de ronde ervoor goed heeft gesynchroniseerd, zonder iets voor die map in de wachtrij (`pinVeldBij`);
+  een verouderde kopie zet het dus nooit, en de laatst gedane wijziging wint. De wijziging gaat één ronde later mee;
+  het hoofdbestand wordt alleen geschreven als de waarde verandert. Geen extra ophalen: het hoofdbestand gaat elke
+  ronde al mee, en het werkt ook voor mappen zonder kopie op dit apparaat. Een map die hier in het geheugen staat (de
+  gekozen map, of met eigen wijzigingen onderweg) telt de app zelf, zodat je eigen wijziging meteen klopt.
+  **Scherm:** in Mappen een punaise bij elke map waar iets vastgezet in beeld staat; op Lijsten in de kop Vastgezet
+  rechts een punaise met het aantal ándere mappen (de kop staat er dan ook als de eigen map niets vast heeft; niet
+  tijdens zoeken); een tik opent het tabblad Mappen. Zonder map telt niet mee. Na de update vult het veld zich per map
+  zodra een apparaat die map synchroniseert; één keer zoeken in alle mappen (/) zet alles in één keer goed.
+  Wat kan afwijken: valt een apparaat uit tussen het schrijven van de map en van het hoofdbestand, of lopen de klokken
+  uiteen, dan staat het veld even fout tot een apparaat die map weer synchroniseert.
 - **Mapscherm**: kop met mapicoon, naam, potlood (naam, kleur, notitie, link, ster/↓, verwijderen), de notitie
   eronder; blokken Lijst? (dicht), Favorieten, Lijsten, Overig; een lijst opent het **lijstscherm** (acties en notities
   van die lijst, twee blokken, sorteerknop; tijdens zoeken daaronder grijs **Elders in <map>** met wat in andere lijsten
@@ -215,8 +240,8 @@ het doosje van Gedaan.
   altijd Welke lijst? (8 dec); zonder map op die plek Welke map? (als er mappen zijn): kiezen verplaatst meteen, zonder
   bewerkscherm, zoals Opslaan daar (geen lijst, niet meer Nieuw, Ongedaan maken; een map zonder kopie eerst ophalen, zolang "Huis laden…" met draaiend rondje). Menu (7 dec) is in elke groep een keuze en opent
   hetzelfde menu als de rechtermuisknop, bij de vinger; standaard bij vasthouden (ook in Gedaan en op een map of lijst). Laptop: de rechtermuisknop geeft wat de vier gebaren doen
-  (Niets niet, dubbel één keer), bij een open item daaronder Vastzetten/Losmaken, Belangrijk/Niet belangrijk,
-  Onbelangrijk/Neutraal; in Gedaan de gebaren en altijd Verwijderen; op een map of lijst de gebaren van Mappen en lijsten.
+  (Niets niet, dubbel één keer), bij een open item daaronder Vastzetten/Losmaken en de prioriteit als drie vaste
+  regels (Belangrijk, Neutraal, Onbelangrijk; een vinkje bij de huidige, zoals in het bewerkscherm; 12 dec: één functie voor beide); in Gedaan de gebaren en altijd Verwijderen; op een map of lijst de gebaren van Mappen en lijsten.
 - Lijst kiezen voor een nieuw item: tik op het lijsticoon in de kop (5 s aftellen; in de invoerbalk blijft de keus).
 - Leesvenster van een map: onderaan grijs de bestandsnaam in OneDrive (`doen_<code>.json`, de interne code; een tik
   selecteert hem), handig bij backups (`backups/doen_<code>_backup_JJJJMMDD.json`).
@@ -249,7 +274,7 @@ het doosje van Gedaan.
 
 ### 5.3 Gedaan (7 dec; was Archief)
 - Van de gekozen map, één logboek: wat gedaan is en nog terug te zetten (de items met `klaar`) en wat al gearchiveerd
-  is (`archief`); die zien er gelijk uit. Per dag, nieuwste eerst; vandaag (de meest recente dag) open. Kop: archiefdoosje met
+  is (`archief`); die zien er gelijk uit. Per dag, nieuwste eerst. Gedaan opent op het filter uit Instellingen ("Gedaan openen met": Alles, Week, Maand, 3 mnd; standaard Week); is die periode leeg, dan de eerstvolgende ruimere en pas daarna Alles (12 dec). Welke dagen open staan volgt "Gedaan: open" (Alle dagen, standaard; of Laatste dag). Een dag openklappen zet de dagkop direct onder de vaste kop: de app rekent de plek zelf uit, zet hem direct en meet de volgende beelden na, omdat rijen buiten beeld een geschatte hoogte hebben (11 dec, gemeten). Kop: archiefdoosje met
   het totaal, rechts de filters op wanneer gedaan (Alles, week, maand, 3 maanden) en Herhaal (aan/uit). Leeg:
   "Niets gedaan". Zoeken (balk onderaan) op naam en notitie. Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief. De bewaartijd loopt tot het begin van de week (maandag) of de maand waarin hij begint (7 dec): 1 week op ma 7 dec = vanaf ma 30 nov, 1 maand = vanaf 1 nov, 3 maanden = vanaf 1 sep, 6 maanden = vanaf 1 jun, 1 jaar = vanaf 1 dec vorig jaar.
 - Per regel naam, periode van toen met herhaling, notitie; wat nog terug kan rechts een grijs Terugzetten-icoon (7 dec,
@@ -275,12 +300,14 @@ het doosje van Gedaan.
 - **Weergave en Sorteren als standaard** (11 dec, versie 190, Mark): in Instellingen, blok Lijsten, staan onder Standaard tonen twee keuzes: Weergave (Per lijst / Eén lijst) en Sorteren (Op datum / A–Z). Dat is de stand waarmee de app opent, per apparaat bewaard; kiezen zet ook meteen de stand van nu. Wisselen in het menu van de titelbalk (of Alt+L en Alt+O) geldt tot je de app opnieuw opent en wordt niet meer bewaard, zoals een tik op een filter naast Standaard tonen. Wat er op een apparaat al bewaard was, is daar de standaard geworden.
 - **Uitgesteld staat altijd dicht** (11 dec, versie 192, Mark; vervangt "dicht tot je het opent, per filter onthouden"): het blok is open alleen zolang je op Lijsten in hetzelfde filter en dezelfde map blijft; een ander filter, een ander tabblad of de app opnieuw openen en het staat weer dicht. Niet bewaard. "Alles openklappen" slaat het over. Springen naar een uitgesteld item opent het wel.
 - **In beeld schuiven** (11 dec, versie 192, Mark): na Datum bovenaan (of Tag) in een lange notitie staat de regel met de cursor onder de vaste kop van het bewerkscherm (was: erachter); een blok dat na openklappen in beeld schuift, houdt 14 px tot de onderrand (was: er strak tegenaan).
+- **Bezig…** (11 dec, versie 194, Mark): waar "bezig…" staat (statusregel, synchronisatieblok, bezige knoppen) vloeien de drie puntjes van links naar rechts in beeld; de tekst en de breedte blijven gelijk; stil bij "minder beweging".
+- **Tags kiezen** (11 dec, versie 194, Mark): typen na # filtert op elk deel van de tag; wat ermee begint staat bovenaan.
+- **Iconen in de donkere stand** (12 dec): de regels die een icoon omkleuren staan in `:where()` en wegen dus niet mee; de eigen stijl van een knop wint altijd, in donker net als in licht. Een browsertest meet in licht en donker of elk icoon op een knop afsteekt tegen zijn achtergrond.
 - **Gedaan, kop en filters** (11 dec, versie 192, Mark): de knop **alles in- of uitklappen** staat ook in Gedaan, op de bovenste dagkop, zoals in Lijsten (niet tijdens zoeken; het aantal regels is begrensd door "per keer"). De knop **Volgen** staat links van de tijdfilters, met het aantal vóór de vlag en zo groot als het aantal bij het doosje, zodat een langer getal de filters niet verschuift.
 - **Teken Uitgesteld in een regel** (11 dec, versie 192, Mark): 20 px en op dezelfde hoogte als het inbox-teken ernaast (was 15 px en lager).
 - **Veld Tags van een map of lijst zonder #** (11 dec, versie 192, Mark; vervangt "invullen alleen met #" van 9 dec): je typt de tags als losse woorden met een spatie of komma ertussen (met # mag ook); het veld toont ze zonder #, met "Tags" als het leeg is. Bewaard blijft "#werk #prive", elk één keer. In een notitie blijft een tag een woord met # ervoor.
 - **Kop van het blok Uitgesteld** (11 dec, versie 191, Mark): de kop toont alleen het icoon (de klok met het pauzeteken), zoals Vastgezet de punaise en Nieuw het bakje; het woord Uitgesteld is er alleen voor de schermlezer.
-- **Uitgesteld** (11 dec, versie 189, Mark): wat eerst Wacht heette, heet nu overal Uitgesteld: het blok heet Uitgesteld, het menu zegt Uitstellen / Hervatten, het lege veld in het bewerkscherm zegt Uitstellen, en het icoon is een klok met een pauzeteken (herkenbaar van het uitstellen van mail) in plaats van de zandloper. In de gegevens en de code heet het veld nog `wacht`. Waar hieronder Wacht en zandloper staat, lees Uitgesteld en de klok.
-- **Wacht** (11 dec, versie 183, Mark; uitstellen en wachten op in één): het veld `wacht` van een item is leeg, `1` (wacht tot je het uitzet) of een dag (wacht tot die dag). **Bewerkscherm:** een eigen regel onderaan met de zandloper (aan/uit) en een datumvak; de dag is niet verplicht, een dag kiezen zet Wacht aan, de dag wissen laat Wacht aan, de zandloper uit haalt ook de dag weg. Alleen bij een open item, actie of notitie. **Lijsten:** wat wacht staat niet in zijn lijst, niet in Vastgezet of Nieuw en telt niet mee in de filtertellers; het staat in het blok **Wacht**, het laatste blok bij Alles en Later, dicht tot je het opent, met het aantal in de kop; eerst wat een dag heeft (de eerste bovenaan, "tot vr 18 dec" op de plek van de datum), dan de rest op naam. **Terug:** op de dag zelf, of zodra de eigen datum van de actie begint (vandaag of te laat), staat het item weer op zijn plek met de zandloper achter de naam; openen (bewerkscherm of leesvenster) of afvinken haalt `wacht` weg. Zoeken vindt wat wacht gewoon, met de zandloper. **Menu:** Wacht / Niet meer wachten onder Naar inbox (zonder dag); daarna spring je naar het item (het blok Wacht gaat open). In het mapscherm en bij zoeken in alle mappen staat wat wacht gewoon in de lijst, met de zandloper.
+- **Uitgesteld** (11 dec, versies 183–193, Mark; uitstellen en wachten op in één; heette eerst Wacht, met een zandloper). Het veld `wacht` van een item is leeg, `1` (uitgesteld tot je het hervat) of een dag (uitgesteld tot die dag; op die dag zelf komt het terug). **Uitstellen wint altijd:** een uitgesteld item staat in het blok Uitgesteld, ook als zijn eigen datum verstreken is; de regel toont dan de eigen datum en daarachter "· tot …". **Bewerkscherm:** een eigen regel onderaan met het icoon (een klok met een pauzeteken, aan/uit) en een datumvak ("Uitstellen" / "tot …"); de dag is niet verplicht. Alleen bij een open item. **Lijsten:** het blok Uitgesteld staat onderaan bij Alles en Later, altijd dicht bij het openen van het scherm, en doet niet mee met alles in- of uitklappen; de kop toont alleen het icoon. Op de dag zelf staat het item weer op zijn plek, met het teken achter de naam tot je het opent of afrondt. Menu: Uitstellen / Hervatten. Afronden wist het uitstellen; heropenen ook (12 dec: elders uitgesteld terwijl het hier is afgerond).
 - **In de inbox is een eigen status** (11 dec, versie 182, Mark): het veld `nieuw` staat los van datum, herhalen en lijst. Erin zetten (knop in het bewerkscherm, of Naar inbox in het menu) laat het item zoals het is; een item met een datum kan dus in de inbox staan. Bij Alles staat het dan in het blok Nieuw, met zijn datum in de regel; in de datumfilters (Vandaag, Te laat, week …) staat het op zijn datum, met het inbox-teken. De **knop in het bewerkscherm** heet Naar inbox / Uit inbox: één tik zet de status om, sluit het scherm en springt naar het item. Is er iets gewijzigd, dan eerst de vraag Wijzigingen opslaan? (versie 184, Mark: toch weer de vraag): Opslaan bewaart en zet om, Weggooien zet alleen om; geen melding Ongedaan maken. Een fout in het scherm (naam, link) houdt het scherm open en doet niets. Uit inbox zonder lijst: direct, het item komt in Lijst?. **Opslaan** haalt een item alleen uit de inbox als je het verwerkt hebt: een andere lijst (ook gekozen in Welke lijst?), datum of map; een andere naam, notitie of link laat het erin. Opnieuw vanuit Gedaan zet nog wel de datum eraf (die hoorde bij de vorige keer).
 - **Afronden in het bewerkscherm** (11 dec, versie 181): in de kop, links van de punaise, staat het rondje van de lijst (`#actieAfronden`). Een tik zet het aan (groen, met een vinkje), nog een tik weer uit; het telt als wijziging. Pas bij **Opslaan** wordt het item afgerond, precies zoals een tik op het rondje in de lijst: de regel staat nog 1,5 s aangevinkt (terugtikken kan) en staat daarna in Gedaan; een herhalende actie schuift door. Ook bij een notitie. Niet bij een item dat al gedaan is: Gedaan en Archief hebben hun eigen venster (terugkijken en volgen). In de kop passen nu vier merkknoppen (`merkInKop`).
 - Het **datumveld** in het bewerkscherm (11 dec, versie 180) toont een week zoals de regel van een actie, met het weeknummer erachter: "7–13 dec · wk50" (deze week), "+1 · 14–20 dec · wk51", "−2 · 16–22 nov · wk47"; te smal: eerst zonder het weeknummer, dan "+1 wk" of "deze wk". Geen "nu" en geen pijl meer.
@@ -466,7 +493,7 @@ het doosje van Gedaan.
   filters en blokindeling, klok, meldingsnamen, testhaak, sync-velden; mutatiecontrole.
 - `doen-dom.cjs` met `tests/*.cjs` (jsdom en fake-indexeddb, per onderwerp): schermen, netwerkfouten, 412, meerdere
   vensters, terugzetten, lokale backup, klad, botsingsmeldingen, mapmodellen. `DEEL=…` draait één deel; `ONDERWERP=…` een of meer onderwerpen, `ONDERWERP=alles` elk
-  onderwerp in een eigen proces met een overzicht. Testhaak
+  onderwerp in een eigen proces, twee tegelijk (`TEGELIJK=1`: na elkaar), met een overzicht. De tests starten zoals de app start (geen eigen standaard voor Gedaan). Testhaak
   `window.__doen`. Korte wachttijden via `stil(min)`: minstens zo lang, dan tot geen venster nog een korte timer
   (≤ 60 ms) of animatieframe heeft; `slaap` alleen voor bewuste wachttijden (1,5 s afvinken, lang indrukken, aftellen).
 - `mutaties.py` (kern) en `mutaties-dom.py` (DOM): elke mutatie moet gevangen worden; een kapotte mutatie opnieuw
@@ -517,37 +544,3 @@ het doosje van Gedaan.
   het toestel; op een toestel met 12-uursklok dus met AM/PM).
 - Datums altijd dd-mm-jjjj: in het Gedaan-venster de tekst zelf, met het datumveld van de browser onzichtbaar erover (een tik
   opent de kalender van het toestel), zoals in het bewerkscherm.
-
-## Aanvulling 11 dec (193): uitstellen wint, Gedaan openen, universal pin
-
-- **Uitstellen wint altijd.** Een uitgesteld item staat in Uitgesteld, ook als zijn eigen datum verstreken is; pas na
-  de tot-datum (of Hervatten) komt het terug. De regel toont de eigen (verlopen) datum en daarachter "· tot …".
-- **Gedaan openen.** Twee instellingen (Instellingen, blok Lijsten): "Gedaan openen met" (Alles, Week, Maand, 3 mnd;
-  standaard Week) en "Gedaan: open" (Alle dagen, Laatste dag; standaard Alle dagen). Is de gekozen periode leeg, dan
-  opent Gedaan op Alles. De knop alles klappen werkt op de dagen van het gekozen filter.
-- **Universal pin.** Staat er in een andere map iets vastgezet (open, niet uitgesteld), dan toont de kop Vastgezet op
-  Lijsten rechts een punaise met het aantal; heeft de eigen map niets vastgezet, dan staat die kop er alleen voor het
-  signaal. Een tik opent een venster met die items per map; een tik op een item gaat naar die map en dat item. In het
-  tabblad Mappen staat per map een punaise met het aantal. De app houdt per map een kleine index bij (vastIndex, op het
-  apparaat) zodra een map ingelezen is; voor het signaal wordt dus geen andere map ingelezen en er is geen verkeer.
-  Niet tijdens zoeken.
-- **Kleine verbeteringen (11 dec, avond).** Volgordeknop bij Favorieten in donker: witte puntjes op het vlak. In Gedaan
-  staat de vlag van Volgen buiten het afgekapte deel van de naam. Een opengeklapte dag in Gedaan schuift tot onder de
-  vaste kop (de dagkop blijft zichtbaar).
-
-## Aanvulling 11 dec (194): ronde na review data en sync
-
-- **Schuiven bij openklappen (gemeten).** Rijen buiten beeld hebben een geschatte hoogte; het schuifdoel klopte daardoor
-  niet (Gedaan: dagkop achter de vaste kop of uit beeld). De app rekent de plek nu zelf uit, zet hem direct en meet de
-  volgende beelden na tot het stil staat. Geen vloeiende beweging meer. Boven: 8 px onder de vaste kop; onder: 14 px.
-- **Rijmenu.** Prioriteit als drie vaste regels (Belangrijk, Neutraal, Onbelangrijk) met een vinkje bij de huidige, zoals
-  in het bewerkscherm.
-- **Botsing tussen eigen apparaten.** Alleen bij naam, notitie en link een melding, ook als jouw versie wint; de andere
-  velden stil, met een regel in het logboek.
-- **Heropenen** wist ook het uitstellen (naast volgen).
-- **Pin-index.** Eén keer per apparaat gevuld uit de kopieën (zonder verkeer); regels van een map die hier weggaat
-  verdwijnen; bij een andere OneDrive-map wordt hij gewist. Het signaal toont voor een andere map de stand van de laatste
-  keer dat die hier open was (keuze: geen extra verkeer).
-- **Bezig…** De drie puntjes vloeien in beeld (statusregel, synchronisatieblok, bezige knoppen); stil bij "minder
-  beweging".
-- **Tags kiezen.** Typen na # filtert op elk deel van de tag; wat ermee begint staat bovenaan.

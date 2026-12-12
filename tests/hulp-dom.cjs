@@ -219,9 +219,7 @@ async function start(od, vooraf, gedeeld, adres) {
       const t = req.result.transaction('kv', 'readwrite');
       t.objectStore('kv').put({ access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() }, 'auth');
       t.objectStore('kv').put({ naam: 'Apps/doen' }, 'map');
-      /* Gedaan opent in de tests op Alles met alleen de meest recente dag open (zoals vóór 11 dec; de tests van toen gaan
-         daarvan uit). De standaard van de app (Week, alle dagen open) test deel 5zE1, dat deze twee leeg laat. */
-      const kv = Object.assign({ gedaanStandaard: 'alles', gedaanOpen: 'recent' }, vooraf || {});
+      const kv = vooraf || {};
       for (const [k, v] of Object.entries(kv)) if (v !== undefined) t.objectStore('kv').put(v, k);
       t.oncomplete = () => { req.result.close(); resolve(); };
       t.onerror = () => reject(t.error);
@@ -290,5 +288,10 @@ async function zetKeuze(w, naam, waarde) {
   await w.eval('keuzeBewaren(' + JSON.stringify(naam) + ')');
   w.eval('weergaveToepassen(); tekenAlles()');
 }
-module.exports = { APP, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+/* Een map maken via de kop (naam typen, +), wachten tot hij er is, hem kiezen; geeft zijn id. Stond 32 keer in de
+   testdelen (12 dec). */
+async function maakMap(w, d, n) {
+  d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen;
+}
+module.exports = { APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

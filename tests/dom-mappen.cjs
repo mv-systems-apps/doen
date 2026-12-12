@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Mappen, het map- en lijstscherm, verplaatsen en verwijderen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, zetKeuze } = require('./hulp-dom.cjs');
+const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -129,7 +129,7 @@ module.exports = async () => {
     const od = onedrive('actie;Los\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
-    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const maak = (n) => maakMap(w, d, n);
     const huis = await maak('Huis'), werk = await maak('Werk');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'w1111', velden: { naam: 'Bellen' } }], werk));
     w.__doen.kiesMap(huis); await stil(30);
@@ -212,7 +212,7 @@ module.exports = async () => {
     const od = onedrive('actie;Los\nactie;Bellen\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
-    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const maak = (n) => maakMap(w, d, n);
     const huis = await maak('Huis');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'i1111', velden: { naam: 'Bellen' } },{ actie: 'nieuw', soort: 'item', id: 'i2222', velden: { naam: 'Gras', lijst: 'l1111', notitie: 'kort' } }, { actie: 'nieuw', soort: 'item', id: 'i3333', velden: { naam: 'Lamp', klaar: '2026-11-28T10:00' } },{ actie: 'archief', soort: 'archief', id: 'h1111', naam: 'Lamp', tijd: '2026-11-28T10:00' }], huis));
     await rust(2500);
@@ -289,7 +289,7 @@ module.exports = async () => {
     const od = onedrive('actie;Bellen tandarts\nactie;Post\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
-    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const maak = (n) => maakMap(w, d, n);
     const huis = await maak('Huis');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'h1111', velden: { naam: 'Bellen schilder', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Bellen loodgieter', klaar: '2026-11-28T10:00' } }], huis)); await rust(2500);
     const werk = await maak('Werk');
@@ -526,7 +526,7 @@ module.exports = async () => {
     const od = onedrive('actie;Los\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
-    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const maak = (n) => maakMap(w, d, n);
     const huis = await maak('Huis');
     const werk = await maak('Werk');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l2222', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'item', id: 'h1111', velden: { naam: 'Kraan', lijst: 'l2222', link: 'https://example.org' } }, { actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Kruiden', soort: 'notitie', lijst: 'l1111' } }], huis));
@@ -978,7 +978,7 @@ module.exports = async () => {
     const od = onedrive('actie;Los;nieuw=1\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
-    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const maak = (n) => maakMap(w, d, n);
     const huis = await maak('Huis'), werk = await maak('Werk');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'h1111', velden: { naam: 'Gras' } }], huis));
     await rust(1500);
@@ -1022,7 +1022,7 @@ module.exports = async () => {
     const od = onedrive('');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
-    const maak = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen; };
+    const maak = (n) => maakMap(w, d, n);
     const werk = await maak('Werk'), huis = await maak('Huis');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'gd001', velden: { naam: 'Heg', klaar: '2026-12-07T09:00' } }], huis)); await rust(1200);
     w.eval("gedaanBewerken('gd001', 'item')"); await stil(40);
@@ -1047,4 +1047,58 @@ module.exports = async () => {
       controle('Opslaan: verplaatst naar Werk, zonder lijst, nog gedaan op hetzelfde tijdstip; weg uit Huis; melding met Ongedaan maken', !!r && !r.lijst && r.klaar === '2026-12-07T09:00' && !w.__doen.modelVan(huis).items.has('gd001') && /Heg knippen staat nu in Werk/.test(d.getElementById('meldingen').textContent) && !d.getElementById('keuze'), JSON.stringify(r)); }
     w.close();
   }
+
+  /* 5zE2. Universal pin (12 dec): het hoofdbestand houdt per map één veld bij (vast): leeg, "1" (nu iets vastgezet in
+     beeld) of de eerste dag waarop een uitgesteld vastgezet item terugkomt. Alleen gezet na een goede ronde voor die map,
+     zonder iets in de wachtrij. Het signaal in de kop Vastgezet telt de andere mappen; een tik opent Mappen, waar de
+     punaise bij die mappen staat. Geen venster, geen index per apparaat. */
+  if (deel('5zE2 universal pin: veld per map in het hoofdbestand, signaal in Vastgezet, punaise in Mappen (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    const maak = (n) => maakMap(w, d, n);
+    const werk = await maak('Werk'), golf = await maak('Golf'), huis = await maak('Huis'), nu = w.__doen.tijdstipTekst(new Date());
+    const dag = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return w.__doen.datumTekst(x); };
+    const veld = (b) => w.eval("(centraalModel.mappen.get('" + b + "') || {}).vast || ''");
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'pw001', velden: { naam: 'Begroting', vast: '1' } }, { actie: 'nieuw', soort: 'item', id: 'pw004', velden: { naam: 'Uitgesteld', vast: '1', wacht: '1' } }], werk));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'pg005', velden: { naam: 'Later terug', vast: '1', wacht: dag(5) } }, { actie: 'nieuw', soort: 'item', id: 'pg001', velden: { naam: 'Morgen terug', vast: '1', wacht: dag(1) } },
+      { actie: 'nieuw', soort: 'item', id: 'pg003', velden: { naam: 'Al af', vast: '1', klaar: nu } }], golf));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ph001', velden: { naam: 'Gewoon' } }, { actie: 'nieuw', soort: 'item', id: 'ph002', velden: { naam: 'Voor onbepaalde tijd', vast: '1', wacht: '1' } }], huis)); await rust(4000);
+    controle('na de rondes staat het veld in het hoofdbestand: Werk "1" (nu), Golf de eerste terugkomdag (morgen; gedaan telt niet), Huis leeg (voor onbepaalde tijd uitgesteld telt niet)', veld(werk) === '1' && veld(golf) === dag(1) && veld(huis) === '', [veld(werk), veld(golf), veld(huis)].join(' | '));
+    controle('en het staat zo in OneDrive (doen.json)', (() => { const j = JSON.parse(od.bestanden['doen.json'].tekst); return j.mappen[werk].vast === '1' && j.mappen[golf].vast === dag(1) && j.mappen[huis].vast === undefined; })());
+    d.getElementById('tab-doen').click(); await stil(60);
+    const sig = () => d.getElementById('pinElders'), vast = () => d.querySelector('#doenLijst [data-blok="vast"]');
+    controle('in Huis (zelf niets vast): toch de kop Vastgezet, bovenaan, zonder regels; het signaal telt de andere mappen waar nu iets vast staat (1: Werk; Golf pas morgen)', !!vast() && d.querySelector('#doenLijst [data-blok]') === vast() && !vast().querySelector('.actierij') && !!sig() && sig().textContent === '1' && sig().getAttribute('aria-label') === 'Vastgezet in 1 andere map' && !sig().hasAttribute('aria-haspopup'), sig() && sig().getAttribute('aria-label'));
+    controle('de dag: Golf telt vanaf zijn terugkomdag (morgen wel, vandaag niet)', w.eval("pinActief('" + golf + "', '" + dag(1) + "')") === true && w.eval("pinActief('" + golf + "', '" + dag(0) + "')") === false);
+    { const zoek = d.getElementById('doenTekst'); zoek.value = 'Gewoon'; zoek.dispatchEvent(new w.Event('input')); await stil(60);
+      controle('tijdens zoeken: geen signaal', !sig());
+      zoek.value = ''; zoek.dispatchEvent(new w.Event('input')); await stil(60); }
+    /* Een map die hier in het geheugen staat: zelf tellen (je eigen wijziging klopt meteen); anders het veld. */
+    { const r = w.eval("(() => { const c = centraalModel.mappen.get('" + werk + "'), was = c.vast; c.vast = ''; const live = pinActief('" + werk + "', '" + dag(0) + "'); c.vast = was; const m = modellen.get('" + werk + "'); modellen.delete('" + werk + "'); const uitVeld = pinActief('" + werk + "', '" + dag(0) + "'); c.vast = ''; const leeg = pinActief('" + werk + "', '" + dag(0) + "'); c.vast = was; modellen.set('" + werk + "', m); return [!!m, live, uitVeld, leeg].join(); })()");
+      controle('een ingelezen map telt zelf (ook als het veld nog anders zegt); een niet ingelezen map volgt het veld', r === 'true,true,true,false', r); }
+    /* Een kopie waarvoor nog iets in de wachtrij staat, zet het veld niet; daarna wel. */
+    { const tel = () => w.eval("wachtrij.filter((h) => h.soort === 'map' && h.veld === 'vast').length");
+      w.eval("centraalModel.mappen.get('" + werk + "').vast = ''; wachtrij.push({ hid: 'proef1', fv: FORMAAT, actie: 'zet', soort: 'item', id: 'pw001', veld: 'notitie', oud: '', nieuw: 'x', b: '" + werk + "' }); pinVeldBij(['" + werk + "'])");
+      const metWacht = tel();
+      w.eval("wachtrij.splice(wachtrij.findIndex((h) => h.hid === 'proef1'), 1); pinVeldBij([])"); const nietInRonde = tel();
+      w.eval("pinVeldBij(['" + werk + "'])"); await stil(80);
+      controle('het veld zetten: niet zolang er voor die map iets in de wachtrij staat, niet voor een map buiten de ronde, wel direct na een goede ronde', metWacht === 0 && nietInRonde === 0 && (tel() === 1 || veld(werk) === '1'), [metWacht, nietInRonde, tel(), veld(werk)].join());
+      await rust(3000); }
+    sig().click(); await stil(80);
+    const pin = (id) => { const r = d.querySelector('#scherm-mappen .maprij[data-id="' + id + '"]'); const p = r && r.querySelector('.mappin'); return p ? (p.textContent === '' ? 'pin' : 'pin+' + p.textContent) : ''; };
+    controle('een tik op het signaal: geen venster, het tabblad Mappen; daar een punaise (zonder getal) bij Werk, niet bij Golf en Huis', !d.getElementById('keuze') && !d.getElementById('scherm-mappen').hidden && pin(werk) === 'pin' && pin(golf) === '' && pin(huis) === '', [pin(werk), pin(golf), pin(huis)].join(' ; '));
+    await kiesMapNaam(w, d, 'Werk'); await rust(1500); d.getElementById('tab-doen').click(); await stil(60);
+    controle('in Werk: het blok Vastgezet met zijn eigen regel; de eigen map telt niet mee, dus geen signaal', vast().querySelectorAll('.actierij').length === 1 && !sig(), sig() && sig().textContent);
+    /* Losmaken in Werk: hier meteen weg (zelf geteld), en na de rondes ook in het hoofdbestand. */
+    w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'pw001', veld: 'vast', oud: '1', nieuw: '' }], '" + werk + "'))"); await rust(4000);
+    controle('de laatste pin in Werk los: na de rondes is het veld leeg, ook in OneDrive', veld(werk) === '' && JSON.parse(od.bestanden['doen.json'].tekst).mappen[werk].vast === undefined, veld(werk));
+    w.eval("handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'pw001', veld: 'vast', oud: '', nieuw: '1' }], '" + werk + "'))"); await rust(4000);
+    w.close();
+    /* Een ander apparaat (lege opslag, alleen het hoofdbestand en Zonder map opgehaald): het signaal staat er, zonder dat
+       Werk is opgehaald of ingelezen. */
+    { const w2 = await start(od); await rust(2000); const d2 = w2.document; d2.getElementById('tab-doen').click(); await stil(60);
+      const s2 = d2.getElementById('pinElders');
+      controle('een ander apparaat: het signaal uit het hoofdbestand (1), zonder de map op te halen of in te lezen', !!s2 && s2.textContent === '1' && !w2.__doen.modellen.has(werk), s2 && s2.textContent);
+      w2.close(); }
+  }
+
 };

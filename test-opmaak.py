@@ -1306,6 +1306,60 @@ async def main():
           lijstenStand.filter = of; gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return uit; }''')
         ab = [float(x) for x in r.split(',')] if r != 'geen' else [99, -99]
         check('inbox-icoon en linkteken achter de naam even hoog (hoogstens 0,5 px verschil) en midden op de tekst (hoogstens 1,5 px; 7 dec)', abs(ab[0] - ab[1]) <= 0.5 and all(abs(x) <= 1.5 for x in ab), r)
+        # Iconen op knoppen (12 dec): in licht en donker, op de hoofdschermen en in de standen die daar voorkomen (gekozen
+        # filter, volgordeknop ingedrukt, vlag aan, menu's), moet elk icoon afsteken tegen zijn eigen achtergrond: ten minste
+        # één lijn of vlak met contrast 2 of meer. Vangt het icoon dat op een gekleurd vlak dezelfde kleur krijgt.
+        ICOON_JS = '''() => { const rgb = (t) => { const m = /rgba?\\(([^)]+)\\)/.exec(t || ''); if (!m) return null; const p = m[1].split(',').map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+          const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+          const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+          const achter = (el) => { let c = [0, 0, 0, 0]; for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const gs = getComputedStyle(e), k = gs.backgroundImage.indexOf('gradient') !== -1 ? rgb(gs.backgroundImage) : rgb(gs.backgroundColor); if (!k || !k[3]) continue;
+              c = [k[0] * k[3] * (1 - c[3]) + c[0], k[1] * k[3] * (1 - c[3]) + c[1], k[2] * k[3] * (1 - c[3]) + c[2], c[3] + k[3] * (1 - c[3])]; if (c[3] > 0.99) break; }
+            const rest = 1 - c[3], d = document.documentElement.classList.contains('donker') ? 0 : 255; return [c[0] + d * rest, c[1] + d * rest, c[2] + d * rest]; };
+          const fout = [];
+          for (const svg of document.querySelectorAll('button svg, [role="button"] svg, [role="radio"] svg, [role="menuitem"] svg, [role="menuitemradio"] svg')) {
+            const q = svg.getBoundingClientRect(); if (!q.width || !q.height || q.bottom < 0 || q.top > innerHeight) continue;
+            const knop = svg.closest('button, [role]'); if (knop.disabled || getComputedStyle(knop).visibility === 'hidden' || parseFloat(getComputedStyle(knop).opacity) < 0.5) continue;
+            const bg = achter(svg); let best = 0;
+            for (const el of [svg, ...svg.querySelectorAll('path, circle, rect, line, polyline, polygon, ellipse')]) { const st = getComputedStyle(el);
+              for (const k of [st.stroke !== 'none' && parseFloat(st.strokeWidth) > 0 && el !== svg ? rgb(st.stroke) : null, st.fill !== 'none' && el !== svg ? rgb(st.fill) : null]) if (k && k[3] > 0.3) best = Math.max(best, contrast(k, bg)); }
+            if (best < 2) fout.push((knop.id || knop.className || knop.getAttribute('aria-label') || '?').toString().slice(0, 40) + (knop.getAttribute('aria-pressed') === 'true' || knop.getAttribute('aria-checked') === 'true' ? ' (aan)' : '') + ' ' + best.toFixed(2));
+          }
+          return Array.from(new Set(fout)); }'''
+        ICOON_STAPPEN = [
+          ('Lijsten', "lijstenStand.filter = 'alles'; window.__doen.toonScherm('doen'); window.__doen.tekenLijsten()"),
+          ('rijmenu', "metMuis = () => true; (() => { const r = document.querySelector('#doenLijst .actierij'); if (!r) return; const q = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: q.left + 40, clientY: q.top + 10 })); })()"),
+          ('bewerkscherm', "rijMenuDicht(); (() => { const r = document.querySelector('#doenLijst .actierij'); if (r) actieOpenen(r.dataset.id); })()"),
+          ('prioriteitsmenu', "document.getElementById('actiePrio') && document.getElementById('actiePrio').click()"),
+          ('Mappen, volgorde aan', "rijMenuDicht(); bewerkStand.oud = null; actieDicht(); document.getElementById('tab-mappen').click(); document.querySelector('.volgorde') && document.querySelector('.volgorde').click()"),
+          ('Gedaan, Volgen aan', "document.querySelector('.volgorde') && document.querySelector('.volgorde').click(); document.getElementById('tab-gedaan').click(); document.querySelector('.logvolg') && document.querySelector('.logvolg').click()"),
+          ('Instellingen', "document.querySelector('.logvolg') && document.querySelector('.logvolg').click(); document.getElementById('tab-instellingen').click(); document.querySelectorAll('#scherm-instellingen [aria-expanded=\"false\"]').forEach((k) => k.click())"),
+        ]
+        await pg.evaluate('''() => { const soort = Object.keys(VELDEN).find((k) => /map/.test(k));
+          for (const [id, naam] of [['mproef01', 'Proef een'], ['mproef02', 'Proef twee']]) centraalModel.mappen.set(id, recordUitJson(soort, id, { naam, fav: '1' }));
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ic0001', velden: { naam: 'Vast en belangrijk', vast: '1', prio: 'hoog' } }, { actie: 'nieuw', soort: 'item', id: 'ic0002', velden: { naam: 'Onbelangrijk in inbox', prio: 'laag', nieuw: '1' } },
+            { actie: 'nieuw', soort: 'item', id: 'ic0003', velden: { naam: 'Uitgesteld', wacht: '1' } }, { actie: 'nieuw', soort: 'item', id: 'ic0004', velden: { naam: 'Gedaan en gevolgd', klaar: tijdstipTekst(new Date()), volg: '1' } }], gekozen)); afgeleid(); }''')
+        icoonfout = []
+        for stand in ('uit', 'aan'):
+            await pg.evaluate("() => donkerZetten({ stand: '%s' })" % stand); await pg.wait_for_timeout(300)
+            for naam, js in ICOON_STAPPEN:
+                await pg.evaluate('() => { ' + js + ' }'); await pg.wait_for_timeout(350)
+                for f in await pg.evaluate(ICOON_JS): icoonfout.append(('donker' if stand == 'aan' else 'licht') + ' · ' + naam + ' · ' + f)
+            await pg.evaluate("() => { document.getElementById('tab-doen').click(); }")
+        await pg.evaluate("() => { donkerZetten({ stand: 'uit' }); for (const id of ['mproef01', 'mproef02']) centraalModel.mappen.delete(id); handelen(metDoel(['ic0001', 'ic0002', 'ic0003', 'ic0004'].map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); }")
+        check('elk icoon op een knop steekt af tegen zijn achtergrond, in licht en donker', not icoonfout, icoonfout[:12])
+        # Te laat in de donkere stand (12 dec, Mark): de rode tekst van de datumregel mocht meer contrast hebben (was 4,3 op het
+        # oppervlak); nu ten minste 5,5. Het icoon blijft zoals het was.
+        r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250));
+          const gisteren = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return datumTekst(d); })();
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'tl0001', velden: { naam: 'Te laat proef', datum: gisteren } }], gekozen)); afgeleid();
+          donkerZetten({ stand: 'aan' }); lijstenStand.filter = 'alles'; window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w(350);
+          const el = document.querySelector('.actierij[data-id="tl0001"] .wanneer.laat'); let uit = 'geen regel';
+          if (el) { const rgb = (t) => /rgba?\\(([^)]+)\\)/.exec(t)[1].split(',').map(parseFloat), lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+            let e = el, bg = null; while (e && !bg) { const k = rgb(getComputedStyle(e).backgroundColor); if (k.length < 4 || k[3] > 0.99) bg = k; e = e.parentElement; }
+            const a = lum(rgb(getComputedStyle(el).color)), b = lum(bg || [17, 22, 28]); uit = ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2); }
+          donkerZetten({ stand: 'uit' }); handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'tl0001' }], gekozen)); afgeleid(); window.__doen.tekenLijsten(); await w();
+          return uit; }''')
+        check('te laat, donker: de rode tekst van de datumregel heeft contrast 5,5 of meer', r.replace('.', '').isdigit() and float(r) >= 5.5, r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

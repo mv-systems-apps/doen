@@ -777,3 +777,29 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - tagKeuze: filter op elk deel, begin eerst.
 - Tests: deel 5zE3, uitbreiding 5zBU, 5zCR en menutests aangepast, 5zDV via inBeeld, opmaakcontrole Gedaan-schuiven.
   Alleen nagegaan dat de code inleesbaar is; kern, DOM, opmaak en mutaties nog draaien.
+
+## 18du — 195: ronde na de review werking / technische schuld / onderhoudbaarheid (12 dec)
+
+- **Universal pin opnieuw** (Mark, na doordenken): veld `vast` op de map in doen.json (leeg / "1" / eerste terugkomdag);
+  pinWaarde(m), pinActief(b, vandaag), pinVeldBij(goed) na een ronde (alleen bestanden die goed gingen, ingelezen, niets
+  in de wachtrij), pinElders(), pinEldersKnop (tik: tabblad Mappen). Weg: vastIndex (keuze), vastBij, vastIn,
+  vastElders, het venster, pinIndexVullen, het opruimen in mapHierWeg. Geen nieuw formaat (optioneel veld).
+- **Gedaan**: trapsgewijs terugvallen (week → maand → 3 mnd → Alles). Vanuit "In Gedaan / Archief" bij zoeken opent
+  Gedaan op Alles (logStand.alles): bleek stuk sinds 193 (treffers buiten het filter vielen weg); kwam boven water toen
+  de tests met de echte standaard gingen starten.
+- **Iconen donker**: de omkleurregels in :where() (gewicht nul); de twee noodregels (merkuit, volgorde) weer gewoon.
+  Schermbeelden voor/na (24, licht en donker) pixelgelijk. Nieuwe opmaakcontrole: elk icoon op een knop steekt af
+  (contrast ≥ 2) in licht en donker; vangt de volgordeknop-fout (geprobeerd door de reparatie tijdelijk weg te halen).
+  Afwijking van keuze B (iconen ombouwen naar de kleur van de knop): zelfde oorzaak weg zonder elk icoon te raken;
+  aan Mark voorgelegd.
+- **Eén prioriteitsmenu**: prioKeuzes(nu, kies) voor bewerkscherm en rijmenu; PRIO_GRIJS; VLAG_KNOP(aan);
+  bewerkKopKnoppen(id) uit actieOpenen gehaald.
+- **Overgangscode weg**: schakelaar lokale backup (aan), linkteken '1', doenDicht 'gedaan', vegen v1/v2/oud (alles
+  zonder v: 3 wordt de standaard).
+- **Resten**: scroll-margin-regel, klasse rnm, commentaar Sorteermenu op zijn plek.
+- **Tests**: starten zoals de app (geen eigen Gedaan-stand in hulp-dom); delen die een andere stand willen kiezen die
+  zelf (5zAB, 5zAC, 5zAJ, 5zAM, 5zE0). maakMap in hulp-dom (31 kopieën weg). Delen 5zDU–5zE3 naar hun onderwerp
+  (lijsten, archief, app, mappen). ONDERWERP=alles draait twee onderwerpen tegelijk (TEGELIJK=1: na elkaar).
+- ontwerp.md: aanvullingen verwerkt, botsing/rijmenu/Gedaan/Uitgesteld bijgewerkt, woordenlijst erbij.
+- **Te laat, donker** (Mark, 12 dec): de rode tekst van de datumregel lichter (--laat-tekst #F97066 in donker; contrast
+  5,7 op het oppervlak, was 4,3). Het icoon ongewijzigd. Opmaakcontrole erbij.
