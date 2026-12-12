@@ -674,7 +674,7 @@ module.exports = async () => {
     const namen = () => [...d.querySelectorAll('#scherm-gedaan .gedaanrij .nmt, #scherm-gedaan .gedaanrij .nm:not(.metvlag)')].map((n) => n.textContent).join();
     controle('vooraf: Week, alleen de laatste dag open (twee dagen)', filter() === 'w' && open() === '10', filter() + ' ' + open());
     vb().click(); await stil(100);
-    controle('vlag aan: het tijdfilter op Alles, alle dagen open: alles wat je volgt in beeld, ook van weken geleden', vb().getAttribute('aria-pressed') === 'true' && filter() === 'alles' && open() === '111' && namen() === 'Vandaag af,Lang geleden af,Nog langer geleden af', filter() + ' ' + open() + ' ' + namen());
+    controle('vlag aan: het tijdfilter op Alles, alle dagen open: alles wat je volgt in beeld, ook van weken geleden', vb().getAttribute('aria-pressed') === 'true' && vb().classList.contains('schakel') && !vb().style.background && filter() === 'alles' && open() === '111' && namen() === 'Vandaag af,Lang geleden af,Nog langer geleden af', filter() + ' ' + open() + ' ' + namen());
     vb().click(); await stil(100);
     controle('vlag uit: terug naar Week met alleen de laatste dag open', vb().getAttribute('aria-pressed') === 'false' && filter() === 'w' && open() === '10', filter() + ' ' + open());
     d.querySelector('#scherm-gedaan .gedaangroep [aria-expanded]').click(); await stil(80);

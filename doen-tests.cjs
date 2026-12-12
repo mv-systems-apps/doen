@@ -983,12 +983,11 @@ controle('periode: verschuiven, ook over het jaar en de 31e naar een kortere maa
 controle('herhalen: de volgende keer slaat voorbije over', () => gelijk([K.volgendeKeer('2026-11-20', 'week', '2026-11-21'), K.volgendeKeer('2026-08-10', 'week', '2026-11-21'),
   K.volgendeKeer('2026-10', 'maand', '2026-11-21'), K.volgendeKeer('2026-K3', 'kwartaal', '2026-11-21'), K.volgendeKeer('2026-11-21', 'jaar', '2026-11-21')].join(),
   '2026-11-27,2026-11-23,2026-11,2026-K4,2027-11-21'));
-controle('doen-filters: Nu (te laat + deze week), Later (daarna), Ooit (zonder periode), elk precies één; Herhaal = herhalend; Alles = alles (28 nov)', () => gelijk([
+controle('doen-filters: Nu (te laat + deze week), Later (daarna), Ooit (zonder periode), elk precies één; Alles = alles (28 nov; Herhaal is sinds 12 dec een schakelaar, geen periode)', () => gelijk([
   ['nu', 'later', 'ooit', 'alles'].map((f) => ['2026-10', '2026-11-22', '2026-11-30', '2026-12', '2026-K4', '2027', '-'].filter((d) => K.inFilter(d === '-' ? '' : d, f, '2026-11-21')).join('+')).join(' / '),
-  ['nu', 'later', 'ooit'].map((f) => ['2026-08-09', '2026-08', '2026-K2', '2025', '2026-W31'].filter((d) => K.inFilter(d, f, '2026-08-05')).join('+')).join(' / '),
-  [K.inFilter('2026-12', 'herhaal', '2026-11-21', 'maand'), K.inFilter('2026-12', 'herhaal', '2026-11-21', ''), K.inFilter('', 'herhaal', '2026-11-21')].join()].join(' | '),
+  ['nu', 'later', 'ooit'].map((f) => ['2026-08-09', '2026-08', '2026-K2', '2025', '2026-W31'].filter((d) => K.inFilter(d, f, '2026-08-05')).join('+')).join(' / ')].join(' | '),
   '2026-10+2026-11-22 / 2026-11-30+2026-12+2026-K4+2027 / - / 2026-10+2026-11-22+2026-11-30+2026-12+2026-K4+2027+- | ' +
-  '2026-08-09+2026-K2+2025+2026-W31 / 2026-08 /  | true,false,false'));
+  '2026-08-09+2026-K2+2025+2026-W31 / 2026-08 / '));
 controle('periode: andere soort kiezen houdt de plek; teksten kort en lang', () => gelijk([K.naarSoort('2026-11-27', 'kwartaal', '2026-11-21'), K.naarSoort('', 'maand', '2026-11-21'), K.naarSoort('2026-K2', 'dag', '2026-11-21'),
   K.periodeTekst('2026-11-27', '2026-11-21'), K.periodeTekst('2027-01-05', '2026-11-21'), K.periodeTekst('2026-12', '2026-11-21'), K.periodeTekst('2026-K4', '2026-11-21'), K.periodeTekst('2026-11-27', '2026-11-21', true),
   K.periodeTekst('2026-12', '2026-11-21', true), K.periodeTekst('2026-K4', '2026-11-21', true), K.periodeTekst('2027-K1', '2026-11-21')].join('|'),

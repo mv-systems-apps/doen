@@ -170,7 +170,7 @@ async def main():
         breed = await pg.evaluate("() => [...document.querySelectorAll('#doenStandaard button')].map((b) => b.textContent).join(' ')")
         lucht = await pg.evaluate("() => [...document.querySelectorAll('#doenStandaard button')].every((b) => { const r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().width <= b.clientWidth - 12; })")
         await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(400)
-        check('Standaard tonen: altijd de kortste naam (Alles Nu Later Ooit Herhaal) onder het icoon, overal lucht (28 nov)', smal == breed == 'Alles Nu Later Ooit Herhaal' and lucht, [smal, breed, lucht])
+        check('Standaard tonen: altijd de kortste naam (Alles Nu Later Ooit; Herhaal is sinds 12 dec een schakelaar) onder het icoon, overal lucht (28 nov)', smal == breed == 'Alles Nu Later Ooit' and lucht, [smal, breed, lucht])
 
         # 9. Geen knijpzoom: touchpad (wiel + Ctrl) tegengehouden, viewport met maximum-scale=1, touch-action op html
         kz = await pg.evaluate("""() => { const e = new WheelEvent('wheel', { ctrlKey: true, deltaY: -10, cancelable: true, bubbles: true }); document.getElementById('midden').dispatchEvent(e);
@@ -278,7 +278,7 @@ async def main():
         await veeg('#veegvlak', 200)
         stappen.append(await pg.evaluate("() => document.getElementById('scherm-doen').hidden ? 'tab:' + TABS.find((n) => !$('scherm-' + n).hidden) : window.__doen.lijstenStand.filter"))
         await pg.evaluate("() => { window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'alles'; window.__doen.tekenLijsten(); }")
-        check('vegen op Lijsten: eerst de filters (Nu, Later, Ooit, Herhaal), dan Archief (4 dec); terug vanaf Alles: Mappen', stappen == ['nu', 'later', 'ooit', 'herhaal', 'tab:gedaan', 'tab:mappen'], stappen)
+        check('vegen op Lijsten: eerst de periodes (Nu, Later, Ooit; 12 dec: Herhaal is een schakelaar en doet niet mee), dan Archief (4 dec); terug vanaf Alles: Mappen', stappen[:4] == ['nu', 'later', 'ooit', 'tab:gedaan'] and stappen[-1] == 'tab:mappen', stappen)
         # Vegen op een (inklap)kop doet niets (4 dec): geen ander filter of tabblad.
         await pg.evaluate("() => { window.__doen.toonScherm('mappen'); const k = document.querySelector('#mapLijst .kopbalk'); k.id = 'veegkop'; k.scrollIntoView({ block: 'center' }); }"); await pg.wait_for_timeout(150)
         await veeg('#veegkop', -200)
@@ -483,6 +483,18 @@ async def main():
           const res = [n.top - kr.bottom, t.top - n.bottom, kk.top - t.bottom, l.top - kk.bottom, tg.top - l.bottom, p.top - tg.bottom].map(Math.round).join('/') + (kl.width <= 1 ? '' : ' label zichtbaar') + '|' + (new Set(bs.map((b) => Math.round(b.top))).size === 1) + '|' + (Math.round(bs[0].left + 4) === Math.round(n.left) && Math.round(bs[7].right - 4) === Math.round(n.right));
           window.__doen.sluitKeuze(); return res; }''')
         check('venster Map: overal 12 px tussen kop, velden, kleuren (zonder label, 1 dec avond) en knoppen, ook rond het veld Tags (11 dec); de acht kleuren op één rij, gelijk met de velden (1 dec)', r == '12/12/12/12/12/12|true|true', r)
+        # Schakelaars (12 dec, Mark): Herhaal op Lijsten en vlag en Herhaal in Gedaan krijgen aan een kader in hun eigen kleur
+        # met een licht vlak (geen vol vlak); de gekozen periode houdt zijn volle vlak; in licht en donker leesbaar.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = [];
+          const lum = (c) => { const [r, g, b] = c.match(/[0-9.]+/g).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          for (const stand of ['uit', 'aan']) { donkerZetten({ stand }); window.__doen.toonScherm('doen'); lijstenStand.filter = 'nu'; lijstenStand.herhaal = true; tekenLijsten(); await w();
+            const h = document.querySelector('#doenFilters .schakel'), p = document.querySelector('#doenFilters .filter[aria-pressed="true"]:not(.schakel)'), sh = getComputedStyle(h), sp = getComputedStyle(p);
+            const vol = (s) => { const m = s.backgroundColor.match(/[0-9.]+/g) || []; return m.length < 4 || +m[3] > 0.9; };
+            const ic = h.querySelector('svg'), kleurIc = getComputedStyle(ic).color, achter = getComputedStyle(document.getElementById('midden')).backgroundColor, a = lum(kleurIc), o = lum(achter), c = (Math.max(a, o) + 0.05) / (Math.min(a, o) + 0.05);
+            uit.push([sh.boxShadow !== 'none', !vol(sh), vol(sp) && sp.boxShadow === 'none', c >= 3].join('/')); lijstenStand.herhaal = false; lijstenStand.filter = 'alles'; tekenLijsten(); }
+          donkerZetten({ stand: 'uit' }); gedaanOpenen(); await w(); const vb = document.querySelector('.gedaanvolg'); vb.click(); await w(); const v2 = document.querySelector('.gedaanvolg'), s2 = getComputedStyle(v2);
+          uit.push([v2.getAttribute('aria-pressed') === 'true', s2.boxShadow !== 'none', !/rgb\\(\\d+, \\d+, \\d+\\)$/.test(s2.backgroundColor)].join('/')); v2.click(); await w(); window.__doen.toonScherm('doen'); return uit.join(); }''')
+        check('schakelaars: Herhaal aan heeft een kader en geen vol vlak, de gekozen periode een vol vlak zonder kader (licht en donker); de vlag in Gedaan ook een kader', r == 'true/true/true/true,true/true/true/true,true/true/true', r)
         # Compact zoekmenu (12 dec, Mark): op Lijsten vier regels en daaronder één rij iconen (elk 44 px, binnen het menu, onder
         # de regels); in Mappen alleen de rij; het menu staat boven de zoekbalk en binnen beeld.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = []; const tl = document.getElementById('tagLijst');
@@ -1072,12 +1084,12 @@ async def main():
         await tp.evaluate("() => { gedaanSluiten(); toonScherm('mappen'); $('balk-mappen').hidden = false; }"); await stil(tp, 100)
         await veegT('#balk-mappen', -150); m1 = await tp.evaluate("() => TABS.find((n) => !document.getElementById('scherm-' + n).hidden)")
         # Zonder tabbalk: zoals in de lijst (voorbij Herhaal naar Archief).
-        await tp.evaluate("() => { tabbalk = false; weergaveToepassen(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'herhaal'; window.__doen.tekenLijsten(); $('balk-doen').hidden = false; $('doenFilters').hidden = false; }"); await stil(tp, 100)
+        await tp.evaluate("() => { tabbalk = false; weergaveToepassen(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'ooit'; window.__doen.tekenLijsten(); $('balk-doen').hidden = false; $('doenFilters').hidden = false; }"); await stil(tp, 100)
         await veegT('#balk-doen', -150); zonder = await tp.evaluate(stand)
         await tp.evaluate("() => { tabbalk = true; weergaveToepassen(); window.__doen.toonScherm('doen'); }")
         n_log = int(a1.split(',')[2]) if a1.count(',') == 2 else 0
-        check('zoekbalk met tabbalk: alleen filters, rondom (Herhaal → Alles, Alles → Herhaal); Archief rondom langs zijn filters; Mappen niets; zonder tabbalk zoals nu (voorbij Herhaal: Archief)',
-              zst == ['doen,alles', 'doen,herhaal'] and a0 == 0 and a1 == 'gedaan,' + str(n_log - 1) + ',' + str(n_log) and m1 == 'mappen' and zonder.startswith('gedaan'), [zst, a0, a1, m1, zonder])
+        check('zoekbalk met tabbalk: alleen de periodes, rondom (Ooit → Alles, Alles → Ooit); Archief rondom langs zijn filters; Mappen niets; zonder tabbalk zoals nu (voorbij Ooit: Archief)',
+              zst == ['doen,alles', 'doen,ooit'] and a0 == 0 and a1 == 'gedaan,' + str(n_log - 1) + ',' + str(n_log) and m1 == 'mappen' and zonder.startswith('gedaan'), [zst, a0, a1, m1, zonder])
         await tp.close()
         check('aanraakscherm: koppen niet selecteerbaar', r == 'true,none', r)
         check('vegen op de zoekbalk: eerst het volgende filter (zoals in de lijst); op de titelbalk: meteen het volgende tabblad (Archief, 4 dec)', z1 == 'doen,nu' and z2.startswith('gedaan'), z1 + ' | ' + z2)

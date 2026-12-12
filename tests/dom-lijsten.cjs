@@ -256,11 +256,24 @@ module.exports = async () => {
     knop('Ooit').click(); await stil(20);
     controle('Ooit: alleen zonder periode', koppen() === '' && namen() === 'Zomaar', koppen() + ' ' + namen());
     wF.__doen.handelen([{ actie: 'zet', soort: 'item', id: wF.__doen.acties.find((a) => a.naam === 'Volgend jaar').id, veld: 'herhaal', oud: '', nieuw: 'jaar' }]); await stil(20);
+    /* Herhaal is een schakelaar (12 dec, Mark): binnen de gekozen periode; de periode blijft gekozen. */
     knop('Herhalend').click(); await stil(20);
-    controle('Herhalend: alle herhalende acties (helemaal rechts)', namen() === 'Volgend jaar' && koppen() === '' && /Herhalend:1\*$/.test(knoppen()), knoppen() + ' ' + namen());
+    controle('Herhaal aan binnen Ooit: niets (wat herhaalt heeft een datum); Ooit blijft gekozen, Herhaal aan met een kader (geen vol vlak)', namen() === '' && /Ooit:0\*,Herhalend:0\*$/.test(knoppen()) && knop('Herhalend').classList.contains('schakel') && !knop('Herhalend').style.background, knoppen() + ' ' + namen());
+    knop('Alles').click(); await stil(20);
+    controle('Alles met Herhaal aan: alle herhalende acties; de periodes tellen alleen wat herhaalt', namen() === 'Volgend jaar' && koppen() === '' && knoppen() === 'Alles:1*,Nu:0,Later:1,Ooit:0,Herhalend:1*', knoppen() + ' ' + namen());
+    knop('Nu').click(); await stil(20);
+    controle('Nu met Herhaal aan: niets van wat nu speelt herhaalt', namen() === '' && /Nu:0\*/.test(knoppen()) && /Herhalend:0\*$/.test(knoppen()), knoppen() + ' ' + namen());
+    knop('Herhalend').click(); await stil(20);
+    controle('Herhaal uit: weer alles van Nu; het aantal bij Herhaal is wat er in Nu herhaalt', /Herhalend:0$/.test(knoppen()) && /Nu:2\*/.test(knoppen()) && namen().split(',').length === 2, knoppen() + ' ' + namen());
+    wF.eval('herhaalAlles()'); await stil(20);
+    controle('vasthouden of rechtsklik op Herhaal (herhaalAlles): Alles gekozen en Herhaal aan, zoals de knop eerst deed', namen() === 'Volgend jaar' && /^Alles:1\*/.test(knoppen()) && /Herhalend:1\*$/.test(knoppen()), knoppen() + ' ' + namen());
+    wF.eval('metMuis = () => true'); knop('Herhalend').dispatchEvent(new wF.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 100, clientY: 100 })); await stil(20);
+    controle('rechtsklik op Herhaal: een eigen menu (Herhaal uit, Alles wat herhaalt)', [...dF.querySelectorAll('.rijmenu button')].map((b) => b.textContent.trim()).join() === 'Herhaal uit,Alles wat herhaalt', [...dF.querySelectorAll('.rijmenu button')].map((b) => b.textContent.trim()).join());
+    [...dF.querySelectorAll('.rijmenu button')][0].click(); await stil(20);
+    controle('Herhaal uit via het menu: Alles zonder schakelaar', /^Alles:5\*/.test(knoppen()) && /Herhalend:1$/.test(knoppen()), knoppen());
     dF.getElementById('tab-instellingen').click(); await stil(30);
     const st = [...dF.querySelectorAll('#doenStandaard button')];
-    controle('instelling: Doen standaard, Alles gekozen; icoon met de kortste naam', st.map((b) => b.textContent).join() === 'Alles,Nu,Later,Ooit,Herhaal' && st.every((b) => !!b.querySelector('svg')) && st[0].getAttribute('aria-checked') === 'true');
+    controle('instelling: Doen standaard, Alles gekozen; icoon met de kortste naam', st.map((b) => b.textContent).join() === 'Alles,Nu,Later,Ooit' && st.every((b) => !!b.querySelector('svg')) && st[0].getAttribute('aria-checked') === 'true');
     st[1].click(); await stil(30);
     dF.getElementById('tab-doen').click(); await stil(30);
     controle('instelling: Doen opent op Nu; bewaard per telefoon (niet in het bestand)', /Nu:\d\*/.test(knoppen()) && !/doenStandaard|standaard/.test(R(odF.bestanden['doen.json'].tekst)) && wF.__doen.lijstenStand.standaard === 'nu', knoppen());
@@ -387,10 +400,14 @@ module.exports = async () => {
     k.querySelector('.kruis').click(); await stil(20);
     controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder; de punaise in de kop, niet in de regel (6 dec); de schermlezer hoort "vastgezet"', koppen() === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1
       && !!dP.querySelector('[data-blok="vast"] .kopnaam.pinkop svg') && !dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk') && /vastgezet/.test(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .vh').textContent), koppen() + ' ' + namen());
-    for (const f of ['Nu', 'Ooit', 'Herhalend']) {
+    for (const f of ['Nu', 'Ooit']) {
       [...dP.querySelectorAll('#doenFilters .filter')].find((b) => b.getAttribute('aria-label').startsWith(f + ',')).click(); await stil(20);
       controle('vastgezet ook in ' + f, koppen().split(',')[0] === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten', koppen() + ' ' + namen());
     }
+    { const hk = () => [...dP.querySelectorAll('#doenFilters .filter')].find((b) => b.getAttribute('aria-label').startsWith('Herhalend,'));
+      hk().click(); await stil(20);
+      controle('Herhaal aan (12 dec): alleen wat herhaalt, dus een vastgezet item dat niet herhaalt staat er niet', namen().indexOf('Kerstkaarten') === -1, koppen() + ' ' + namen());
+      hk().click(); await stil(20); }
     [...dP.querySelectorAll('#doenFilters .filter')][0].click(); await stil(20);
     Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 1024 });
     wP.__doen.actieOpenen(id('APK')); await stil(30);

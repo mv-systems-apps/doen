@@ -940,3 +940,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - schoonNotitie (kern): onderaan ook regels met alleen "#" weg. Kerntest, schermtest (knop Tag, Escape: geen vraag),
   kernmutatie.
 
+## 18em — 209: stap 1, periodes en schakelaars (Mark, 12 dec)
+
+- FILTER_SOORTEN zonder herhaal; lijstenStand.herhaal; lijstenBlokken krijgt herhaal (acties gefilterd, notities weg,
+  volgorde als het vroegere filter bij Alles); inFilter zonder herhaaltak.
+- tekenLijstenFilters: de knop Herhaal als .filter.schakel met het aantal in de gekozen periode; herhaalAlles() voor
+  vasthouden en het rechtsklikmenu. CSS .schakel[aria-pressed=true]: kader in --schakel met color-mix.
+- Gedaan: vlag en Herhaal met dezelfde klasse (geen vol vlak meer).
+- Tests in dom-lijsten aangepast en uitgebreid, kerntest van inFilter, drie opmaakcontroles aangepast en één erbij,
+  zeven mutaties verplaatst (één vervallen), acht erbij.
+

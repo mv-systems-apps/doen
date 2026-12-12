@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ko5csg1+KDJt1QVCIvQw0IjyL/nb+SmkRpdn3tBDQdI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-u3j2Op+HCo6GlfgimPY/TSyTt67xoMiXuZ5pWKT5gH0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -449,6 +449,9 @@
   .doenfilters{margin-bottom:-4px}
   /* Eén versie van de filterknoppen: vijf gelijke vakken van 40 px, zo hoog als
      de koppen; icoon (20 px) en aantal (17 px) samen in het midden, 8 px ertussen; ook tijdens zoeken. */
+  /* Een schakelaar die aan staat (Herhaal, de vlag): een kader in zijn eigen kleur met een licht vlak, zoals de stand in het
+     menu van een regel; een vol vlak is altijd de gekozen periode (12 dec, Mark). */
+  .schakel[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--schakel);background:color-mix(in srgb,var(--schakel) 12%,transparent) !important;border-radius:var(--r)}
   .filter{flex:1 1 0;min-width:0;height:40px;border:0;font-size:17px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:0 4px}
   .filter svg{flex-shrink:0}
   .filter .n{font-weight:400}
@@ -962,7 +965,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-208</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-209</div>
   </section>
 </main>
 
@@ -2486,7 +2489,7 @@ function herhaalTekst(d, herhaal, maanddag) {
   return 'Elk jaar in K' + d.slice(6);
 }
 /* Filters op Lijsten (volgorde van de knoppen); zie filterBand. */
-const FILTER_SOORTEN = ['alles', 'nu', 'later', 'ooit', 'herhaal'];
+const FILTER_SOORTEN = ['alles', 'nu', 'later', 'ooit']; // de periodes: een keuze uit één. Herhaal is een schakelaar ernaast (12 dec).
 /* De zondag waar Nu tot en met loopt (JJJJ-MM-DD): deze zondag, of vanaf de ingestelde dag (Volgende week vanaf,
    per apparaat: 1 = maandag … 7 = zondag, 0 = n.v.t.) de zondag van volgende week. */
 let volgendeWeekVanaf = 0;
@@ -2508,7 +2511,7 @@ function filterBand(d, vandaag) {
   if (!periodeSoort(d)) return 'ooit';
   return periodeGrenzen(d).eind <= zondagVan(vandaag) ? 'nu' : 'later'; // te laat valt vanzelf onder Nu
 }
-function inFilter(d, filter, vandaag, herhaal) { return filter === 'alles' || (filter === 'herhaal' ? !!herhaal : filterBand(d, vandaag) === filter); }
+function inFilter(d, filter, vandaag) { return filter === 'alles' || filterBand(d, vandaag) === filter; }
 /* Een andere soort periode kiezen: rond de huidige (of vandaag). */
 function naarSoort(d, soort, vandaag) {
   const s = periodeSoort(d);
@@ -6162,7 +6165,8 @@ function gedaanTonen() {
     fw.appendChild(rg);
     const h = gedaanStand.herhaal, hb = document.createElement('button');
     hb.type = 'button'; hb.className = 'gedaanfilter gedaanherhaal'; hb.setAttribute('aria-pressed', String(h)); hb.setAttribute('aria-label', 'Alleen herhalend');
-    hb.innerHTML = filterKleuren(hb, h, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20);
+    hb.classList.add('schakel'); hb.style.setProperty('--schakel', kleurVar(FILTER_KLEUR.herhaal)); // aan: een kader, geen vol vlak (12 dec)
+    hb.innerHTML = filterKleuren(hb, false, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20);
     hb.addEventListener('click', () => { gedaanStand.herhaal = !gedaanStand.herhaal; gedaanStand.max = perKeer; tekenFilters('.gedaanherhaal'); tekenLog(); });
     fw.appendChild(hb);
     /* Volgen (11 dec): alleen wat je volgt, met het aantal; aan/uit zoals Herhaal. Direct rechts van het doosje met zijn
@@ -6170,7 +6174,8 @@ function gedaanTonen() {
        als zijn inhoud, en de filters rechts blijven op hun plek. */
     { const aan = gedaanStand.volg, n = gedaanRegels().filter((x) => x.volg).length, vb = document.createElement('button');
       vb.type = 'button'; vb.className = 'gedaanfilter gedaanvolg'; vb.setAttribute('aria-pressed', String(aan)); vb.setAttribute('aria-label', 'Alleen wat je volgt, ' + n);
-      vb.innerHTML = filterKleuren(vb, aan, KLEUR.filterNu, (k) => VLAG_PAD(k), 20) + '<span class="n">' + n + '</span>';
+      vb.classList.add('schakel'); vb.style.setProperty('--schakel', kleurVar(KLEUR.filterNu));
+      vb.innerHTML = filterKleuren(vb, false, KLEUR.filterNu, (k) => VLAG_PAD(k), 20) + '<span class="n">' + n + '</span>';
       /* Aan (12 dec, Mark): het tijdfilter naar Alles en alle dagen open, zodat alles wat je volgt in beeld staat; het
          filter van daarvoor wordt onthouden. Uit: terug naar dat filter, tenzij je intussen zelf een filter koos. Wat
          open en dicht stond komt vanzelf terug: dat wordt per filter bewaard (gedaanAnders). */
@@ -6704,6 +6709,7 @@ document.addEventListener('pointerdown', (e) => {
     kopLang.kop = null;
     if (kop.tagName === 'HEADER') { tril(); kopLang.slik = true; if ($('sorteerMenu').hidden) titelMenu(false, kopLang.x); return; } // de titelbalk: het menu (7 dec)
     /* Een filterknop: alleen het gekozen filter (10 dec), zoals dubbeltik. */
+    if (filter && filter.dataset.schakel) { tril(); herhaalAlles(); kopLang.slik = true; return; } // Herhaal: Alles plus Herhaal
     if (filter && (filterGebaar.h === 'niets' || filter.getAttribute('aria-pressed') !== 'true')) return; tril(); if (filter) filterGebaarDoen('h'); else allesKlappenVanaf(kop); kopLang.slik = true; // na het klappen: die klikken zelf gaan wel door
   }, 500);
 }, { passive: true, capture: true });
@@ -6980,7 +6986,8 @@ function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.rem
 const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
   terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), uitgesteld: () => icoon('UITSTEL', { kleur: ACCENT, maat: 20 }), volg: () => icoon('VLAG', { kleur: ACCENT, maat: 20 }), // Terugzetten (lijst-plus) of Opnieuw (inbox)
   bewerk: () => icoon('POTLOOD', { kleur: ACCENT, maat: 20 }), fav: () => STER_GEEL(true, 20),
-  weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }), map: () => MAP_IC(ACCENT, true, 20), link: () => EXTERN };
+  weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }), map: () => MAP_IC(ACCENT, true, 20), link: () => EXTERN,
+  herhaal: () => icoon('HERHAAL_IC', { kleur: FILTER_KLEUR.herhaal, maat: 20 }) };
 function rijMenuKeuzes(act) {
   const uit = [];
   /* Naar rechts, naar links, vasthouden, dubbelklik (6 dec): elke handeling één keer; Niets niet. */
@@ -7058,6 +7065,8 @@ document.addEventListener('contextmenu', (e) => {
   const f = metMuis() && e.target.closest ? e.target.closest('#doenFilters button') : null;
   if (!f) return;
   e.preventDefault();
+  /* Herhaal heeft een eigen menu (12 dec): de schakelaar zelf en Alles wat herhaalt. */
+  if (f.dataset.schakel) { rijMenuOpen(f, e.clientX, e.clientY, null, [[MENU_IC.herhaal(), lijstenStand.herhaal ? 'Herhaal uit' : 'Herhaal aan', () => f.click(), 'schakel'], [MENU_IC.herhaal(), 'Alles wat herhaalt', herhaalAlles, 'herhaalalles']]); return; }
   if (f.getAttribute('aria-pressed') !== 'true') return; // alleen op het gekozen filter
   const ic = { sort: SORT_DATUM, indeling: LIJST_IC, donker: MAAN_IC(ACCENT) }, keuzes = [];
   for (const g of ['h', 'd']) { const w = filterGebaar[g]; if (w !== 'niets' && !keuzes.some((k) => k[3] === w)) keuzes.push([ic[w], FILTERGEBAAR_NAAM[w], () => filterGebaarDoen(g), w]); }
@@ -8095,7 +8104,7 @@ function slepenAan(lijstEl, klaar) {
 /* Groepen: te laat, deze week, later, zonder periode; vroegste eerst. Afvinken:
    het rondje vult zich en de actie blijft 1,5 s grijs staan (terugtikken = niets gebeurd); daarna schuift een
    herhalende actie door naar de volgende keer en gaat een gewone naar "Gedaan". */
-const lijstenStand = { dicht: new Set(), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', max: new Map(), uitgesteldOpen: '' };
+const lijstenStand = { dicht: new Set(), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', herhaal: false, max: new Map(), uitgesteldOpen: '' }; // herhaal: de schakelaar naast de periodes
 /* Filters in Lijsten: icoon en aantal, een eigen kleur per filter, van warm (nu) naar koel (later).
    Nu: kalender met één rij (deze week); Later: kalender met een pijl; Ooit: kalender met een streep (geen periode);
    Herhaal: de herhaalpijlen; Alles: een lijst. */
@@ -9270,10 +9279,12 @@ function zoekRij(r, m, b, q, o) {
    globale toestand te lezen; alles komt binnen in st. Geeft de open items (voor de filtertellers), de zichtbare
    notities, Gedaan en de blokken [sleutel, titel, rijen, opties]. tekenLijsten tekent ze; de kerntests testen dit los. */
 function lijstenBlokken(st) {
-  const { acties, notities, toonActies, toonNotities, z, past, prioPast, filterAan, actief, gekozen, platLijst, vertrekt, vandaag, sorteerDatum, lijsten, volgVan } = st;
-  const volgorde = (l) => blokVolgorde(l, vandaag, actief, sorteerDatum);
-  const zichtA = !toonActies ? [] : acties.filter((a) => prioPast(a) && (!z || past(a.naam, a.notitie)));
-  const alleN = !toonNotities ? [] : notities.filter((n) => prioPast(n) && (!z || past(n.naam, n.notitie)));
+  const { acties, notities, toonActies, toonNotities, z, past, prioPast, filterAan, actief, gekozen, platLijst, vertrekt, vandaag, sorteerDatum, lijsten, volgVan, herhaal } = st;
+  /* Herhaal (12 dec): een schakelaar binnen de gekozen periode; aan = alleen wat herhaalt (een notitie herhaalt nooit).
+     Met Alles erbij de volgorde van voorheen (het vroegere filter Herhaal). */
+  const volgorde = (l) => blokVolgorde(l, vandaag, herhaal && (!actief || actief === 'alles') ? 'herhaal' : actief, sorteerDatum);
+  const zichtA = !toonActies ? [] : acties.filter((a) => (!herhaal || !!a.herhaal) && prioPast(a) && (!z || past(a.naam, a.notitie)));
+  const alleN = !toonNotities || herhaal ? [] : notities.filter((n) => prioPast(n) && (!z || past(n.naam, n.notitie)));
   /* Wacht (11 dec): wat wacht staat niet in zijn lijst, niet in Vastgezet of Nieuw en telt niet mee in de filters; het
      staat onderaan in het blok Wacht (bij Alles en Later). Zoeken vindt het gewoon. */
   const uitgesteldRijen = [], uitgesteldNu = (x) => !z && !vertrekt.has(x.id) && uitgesteldStand(x, vandaag) === 'uitgesteld' && (uitgesteldRijen.push(x), true);
@@ -9281,7 +9292,7 @@ function lijstenBlokken(st) {
   const open = zichtA.filter((a) => (a.open || vertrekt.has(a.id)) && !uitgesteldNu(a));
   /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
   /* Nieuw: alleen bij Alles, in een eigen blok; niet bij Ooit (daar staat alleen wat bewust geen datum heeft). */
-  const inF = (a) => !actief || (actief === 'ooit' && a.inbox ? false : inFilter(a.datum, actief, vandaag, a.herhaal));
+  const inF = (a) => !actief || (actief === 'ooit' && a.inbox ? false : inFilter(a.datum, actief, vandaag));
   const nieuwRijen = !z && (!actief || actief === 'alles') ? open.filter((a) => a.inbox && (!gekozen || a.b === gekozen)).concat(zichtN.filter((n) => n.inbox && (!gekozen || n.b === gekozen))) : [];
   const inNieuw = new Set(nieuwRijen.map((a) => a.id));
   const openF = open.filter(inF);
@@ -9386,7 +9397,7 @@ function tekenLijsten() {
   /* Acties / Notities tonen (sorteermenu). */
   /* Wat in welk blok staat: lijstenBlokken (puur, in de kerntests getest); hier alleen tekenen. */
   const { open, zichtN, blokken } = lijstenBlokken({ acties, notities, toonActies, toonNotities, z, past, prioPast: (x) => filterPast(tk, x), filterAan: filterAan(tk),
-    actief: z ? lijstenStand.zoekIn : lijstenStand.filter, gekozen, platLijst, vertrekt: lijstenStand.vertrekt, vandaag, sorteerDatum,
+    actief: z ? lijstenStand.zoekIn : lijstenStand.filter, herhaal: lijstenStand.herhaal, gekozen, platLijst, vertrekt: lijstenStand.vertrekt, vandaag, sorteerDatum,
     lijsten: gekozen ? lijstVolgorde(huidigModel()) : [], volgVan: nieuwVolgorde });
   tekenLijstenFilters(open, vandaag, !!z, z ? lijstenStand.zoekIn : lijstenStand.filter, zichtN.length);
   /* Universal pin: staat er in andere mappen iets vast, dan krijgt de kop Vastgezet het signaal; heeft de eigen map
@@ -9420,7 +9431,7 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
   f.innerHTML = '';
   for (const k of FILTER_SOORTEN) {
     /* Notities tellen mee bij Alles en Ooit. */
-    const n = open.filter((a) => inFilter(a.datum, k, vandaag, a.herhaal) && !(k === 'ooit' && a.inbox)).length + (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);
+    const n = open.filter((a) => inFilter(a.datum, k, vandaag) && !(k === 'ooit' && a.inbox)).length + (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);
     const aan = actief === k;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'filter';
@@ -9442,7 +9453,21 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
     });
     f.appendChild(b);
   }
+  /* Herhaal: een schakelaar (12 dec, Mark), aan met een kader in zijn eigen kleur (een vol vlak is de gekozen periode). Het
+     aantal: wat er in de gekozen periode herhaalt. Staat hij aan, dan tellen de periodes hierboven alleen wat herhaalt
+     (open is dan al gefilterd). Vasthouden of rechtsklik: Alles plus Herhaal (het vroegere filter). */
+  { const aan = lijstenStand.herhaal, per = actief || 'alles', n = open.filter((a) => !!a.herhaal && inFilter(a.datum, per, vandaag) && !(per === 'ooit' && a.inbox)).length;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'filter schakel'; b.dataset.schakel = 'herhaal'; b.style.setProperty('--schakel', kleurVar(FILTER_KLEUR.herhaal));
+    b.setAttribute('aria-pressed', String(aan)); b.setAttribute('aria-label', FILTER_LANG.herhaal + ', ' + n);
+    b.innerHTML = filterKleuren(b, false, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20) + '<span class="n">' + n + '</span>';
+    b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
+    b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
+    b.addEventListener('click', () => { lijstenStand.herhaal = !lijstenStand.herhaal; tekenLijsten(); });
+    f.appendChild(b); }
 }
+/* Alles wat herhaalt: de periode op Alles en Herhaal aan (vasthouden of rechtsklik op Herhaal; wat de knop eerst deed). */
+function herhaalAlles() { lijstenStand.filter = 'alles'; lijstenStand.herhaal = true; tekenLijsten(); naarBoven(); }
 
 /* Afvinken: het rondje vult zich meteen, de handelingen gaan pas na 1,5 s weg (VERTRAGING). Binnen die tijd
    terugtikken = niets gebeurd, ook bij een herhalende actie (die schuift pas daarna door). Geen melding met

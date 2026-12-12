@@ -1082,6 +1082,12 @@ module.exports = async () => {
     const dv = d.getElementById('doenTekst'), rijen = () => [...d.querySelectorAll('#scherm-doen .actierij .nm')].map((n) => n.textContent.trim()).join();
     dv.value = '&'; dv.dispatchEvent(new w.Event('input')); await stil(100);
     controle('Lijsten, &: alleen wat herhaalt', rijen() === 'Herhaalt', rijen());
+    { dv.value = ''; dv.dispatchEvent(new w.Event('input')); await stil(60);
+      w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iz009', velden: { naam: 'Een notitie', soort: 'notitie' } }], nu)); await stil(60);
+      const alles = () => [...d.querySelectorAll('#scherm-doen .actierij')].map((r) => r.textContent).join('|');
+      const voor = /Een notitie/.test(alles()); w.eval('lijstenStand.herhaal = true; tekenLijsten()'); await stil(80);
+      controle('de schakelaar Herhaal aan: notities staan er niet (een notitie herhaalt niet), alleen wat herhaalt', voor && !/Een notitie/.test(alles()) && /Herhaalt/.test(alles()) && !/Eenmalig/.test(alles()), alles());
+      w.eval('lijstenStand.herhaal = false; tekenLijsten()'); await stil(60); }
     dv.value = '>'; dv.dispatchEvent(new w.Event('input')); await stil(100);
     controle('Lijsten, >: een open item heeft geen vlag, dus niets gevonden', rijen() === '' && /Niets gevonden/.test(d.getElementById('scherm-doen').textContent), rijen());
     dv.value = '&nieuw ding'; dv.dispatchEvent(new w.Event('input')); await stil(60); const voor = w.__doen.modelVan(nu).items.size; d.getElementById('doenPlus').click(); await stil(80);
