@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-F9eoYvWxuDhMEiuG3vLnjlvaSrlmPrT1MqZp69mTiVM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-iH90iQVzX05FFClBJnZR3o+g6rZ+3eeYdjA49IpDxqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -155,7 +155,7 @@
   /* Regels buiten beeld slaat de browser over bij het opmaken, tot je ernaartoe scrolt. */
   .actierij,.gedaanrij{content-visibility:auto;contain-intrinsic-size:auto 56px;touch-action:pan-y}
   /* Ook een map en een lijst veeg je (naar links: het leesvenster); zonder pan-y neemt de browser het vegen over. */
-  #mapLijst .maprij[data-id],#mapScherm .maprij[data-id]{touch-action:pan-y}
+  #mapLijst .maprij[data-id],#mapScherm .maprij[data-id],.lijstkop[data-lijst]{touch-action:pan-y}
   .gedaanrij{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--rij);background:var(--oppervlak);font:inherit;color:inherit;text-align:left;cursor:pointer}
   .gedaanrij:first-child{border-top:0}
   .gedaanrij .nm{flex:1;min-width:0;max-width:100%;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* op één regel met "…" (8 dec, Mark), zoals in de lijsten; helemaal in het leesvenster */
@@ -593,14 +593,10 @@
   .wdkop.vol h2.kort,#keuze .kop.vol h3.kort{display:block;-webkit-line-clamp:unset;line-clamp:none;overflow:visible}
   .wdkop .kopicoon + h2,#keuze .kop h3.kort{cursor:pointer}
   /* Breed scherm: de witte kop en de notitieband even breed als de blokken eronder (zodra er ruimte naast de inhoud is); op de telefoon van rand tot rand. */
-  /* Notitie en link van de map onder de kop van het mapscherm. */
-  /* 12 px tot de knoppen erboven (de kop heeft er al 8 onder) en 12 px tot het eerste blok (dat van de inhoud). */
-  .kopnotitie{margin:0 -14px;padding:4px 16px 0 16px;background:transparent;border-bottom:0}
   /* de koppen (map, lijst, Archief, bewerken) in de kleur van de app, zonder lijn; niet doorzichtig, want ze
      blijven bij scrollen staan en de inhoud schuift eronder door. */
   /* Bewerkscherm: onder de knoppen 12 px tot het naamveld, zoals tussen de velden. */
-  .kopnotitie .notitie{display:block;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
-  @media (min-width:656px){.wdkop,.kopnotitie{margin-left:0;margin-right:0}}
+  @media (min-width:656px){.wdkop{margin-left:0;margin-right:0}}
   .wdkop .terug{width:48px;height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
   .kopbalk.klapbaar{cursor:pointer}
   .greep{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -747,10 +743,11 @@
   input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
   /* Inzoomen aan: knijpen mag (touch-action blokkeerde het, los van de viewport). */
   html.zoom{touch-action:pan-x pan-y pinch-zoom}
-  html.zoom .actierij,html.zoom .gedaanrij,html.zoom #mapLijst .maprij[data-id],html.zoom #mapScherm .maprij[data-id]{touch-action:pan-y pinch-zoom}
+  html.zoom .actierij,html.zoom .gedaanrij,html.zoom #mapLijst .maprij[data-id],html.zoom #mapScherm .maprij[data-id],html.zoom .lijstkop[data-lijst]{touch-action:pan-y pinch-zoom}
   .vegen{position:relative;overflow:hidden}
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
   .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:var(--oppervlak)}
+  .kopbalk.vegen>.vlaag{background:var(--tint)} /* de kop van een lijst houdt zijn eigen vlak */
   .vegen>.vonder{position:absolute;inset:0;z-index:0;transform:none;display:flex;align-items:center;padding:0 22px}
   /* De kant bepaalt waar het icoon staat (naar rechts: links in beeld), de handeling de kleur. */
   .vegen>.vonder.nr{justify-content:flex-start}
@@ -955,7 +952,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-203</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-204</div>
   </section>
 </main>
 
@@ -6711,7 +6708,7 @@ const VEEG_ICOON = { r: VEEG_VINK, opn: LIJSTPLUS_IC(KLEUR.wit, 28), inb: OPNIEU
   get bewerk() { return icoon('POTLOOD', { kleur: KLEUR.wit, maat: 28 }); }, get fav() { return STER_GEEL(true, 28); },
   /* Menu: drie puntjes. */
   menu: icoon('PUNTJES') };
-const VEEG_RIJ = '.actierij, .gedaanrij, #mapLijst .maprij[data-id], #mapScherm .maprij[data-id]';
+const VEEG_RIJ = '.actierij, .gedaanrij, #mapLijst .maprij[data-id], #mapScherm .maprij[data-id], .lijstkop[data-lijst]'; // ook de kop van een lijst op Lijsten (12 dec)
 /* Wat vegen, vasthouden en het rechtermuismenu met deze rij doen, in één vorm:
    { r, l, h, d: { doe, w, icoon, naam } of null (naar rechts, naar links, vasthouden, dubbelklik; review 7 dec punt 4:
      één vorm, ook voor het rechtermuismenu),
@@ -6723,13 +6720,17 @@ function veegActies(r) {
   const id = r.dataset.id;
   /* Een map (Mappen) of lijst (mapscherm): Instellingen › Vegen, groep Mappen en lijsten (7 dec; standaard links het
      leesvenster, de rest niets). */
-  if (r.classList.contains('maprij')) {
-    const b = mapSchermStand.id, m = b && modelVan(b), lijst = !!r.closest('#mapScherm');
+  const lijstKopHier = r.classList.contains('lijstkop');
+  if (lijstKopHier || r.classList.contains('maprij')) {
+    const lijst = lijstKopHier || !!r.closest('#mapScherm'), b = lijstKopHier ? gekozen : mapSchermStand.id, m = b && modelVan(b), id = lijstKopHier ? r.dataset.lijst : r.dataset.id;
     if (lijst ? !(m && m.lijsten.has(id)) : !(centraalModel && centraalModel.mappen.has(id))) return {};
+    const rec = lijst ? m.lijsten.get(id) : centraalModel.mappen.get(id);
     const doe = lijst ? { lezen: () => mapLijstLezen('lijst', id, b), bewerk: () => lijstBewerken(id, b), fav: () => lijstFavorietWisselen(b, id), menu: () => rijMenuBij(r) }
       : { lezen: () => mapLijstLezen('map', id), bewerk: () => mapBewerken(id), fav: () => favorietWisselen(id), menu: () => rijMenuBij(r) };
     const g = vegen.map, ic = { lezen: 'not', bewerk: 'bewerk', fav: 'fav', menu: 'menu' }, naam = (w) => (w === 'lezen' ? 'Lezen' : ''); // in het menu "Lezen", zoals voorheen
-    return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)), lezen: doe.lezen, merk: null };
+    return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)), lezen: doe.lezen, merk: null,
+      bewerk: veegGebaar('bewerk', doe, ic, ''), // in het menu altijd Bewerken (12 dec)
+      link: veiligeLink(rec.link) ? { naam: 'Volg link', doe: () => linkOpenen(rec.link) } : null }; // en Volg link als er een link is
   }
   if (r.classList.contains('gedaanrij')) {
     /* Gedaan (tabblad): Instellingen › Vegen, groep In Gedaan. Leesvenster: van een gearchiveerde regel het venster. */
@@ -6900,7 +6901,8 @@ $('midden').addEventListener('pointerdown', (e) => {
     rijLang.timer = setTimeout(() => {
       if (rijLang.rij !== r || rijVeeg.bezig) return;
       const act = veegActies(r);
-      if (!act.h || Math.abs($('midden').scrollTop - rijLang.scroll) >= 4) { rijLangStop(); return; }
+      /* De kop van een lijst op Lijsten: vasthouden blijft daar alles in- of uitklappen, zoals op elke kop (het menu: rechtsklik). */
+      if (!act.h || r.classList.contains('lijstkop') || Math.abs($('midden').scrollTop - rijLang.scroll) >= 4) { rijLangStop(); return; }
       rijLang.klaar = true;
       tril();
       rijLang.slik = Infinity;
@@ -6965,6 +6967,7 @@ function rijMenuKeuzes(act) {
   /* Afronden en volgen: direct onder Afronden (staat dat niet in het menu, dan bovenaan). In Gedaan: Volgen aan/uit. */
   if (act.vinkVolg) { const i = uit.findIndex((k) => k[3] === 'vink'); uit.splice(i + 1, 0, [MENU_IC.volg(), act.vinkVolg.naam, act.vinkVolg.doe, 'vinkvolg']); }
   if (act.volg) uit.push([MENU_IC.volg(), act.volg.naam, act.volg.doe, 'volg']);
+  if (act.bewerk && !uit.some((k) => k[3] === 'bewerk')) uit.push([MENU_IC.bewerk(), act.bewerk.naam, act.bewerk.doe, 'bewerk']);
   /* Gedaan: Verwijderen altijd, als laatste (7 dec; links vegen is standaard het leesvenster). */
   if (act.weg && !uit.some((k) => k[3] === 'weg')) uit.push([MENU_IC.weg(), act.weg.naam, act.weg.doe, 'weg']);
   /* Een open item: Welke lijst? altijd (8 dec; dubbeltik staat standaard op Niets). */
@@ -7064,6 +7067,13 @@ function kopKlapbaar(kop, stand) {
   ic.addEventListener('click', wissel);
   h.addEventListener('click', wissel);
   zet();
+}
+/* De kop van het map- of lijstscherm (12 dec, Mark): een tik op het icoon of de naam opent het leesvenster (de hele
+   naam, notitie, link, aantallen); de naam in de kop zelf blijft ingekort. */
+function kopLeest(kop, lees) {
+  const ic = kop.querySelector('.kopicoon'), h = kop.querySelector('h2');
+  h.classList.add('kort'); ic.setAttribute('aria-label', 'Leesvenster'); ic.setAttribute('aria-haspopup', 'dialog');
+  ic.addEventListener('click', lees); h.addEventListener('click', lees);
 }
 function notitiePaneel(a, inhoud) {
   sluitKeuze();
@@ -7519,10 +7529,10 @@ $('mapLijst').addEventListener('click', (e) => {
   if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else { lijstenStand.filter = 'alles'; kiesMap(r.dataset.id); } // de regel kiest, het pijltje opent
 });
 /* Het mapscherm: kop met terug, naam, ster en potlood; daaronder de lijsten van deze map. */
-const mapSchermStand = { id: '', laag: null, volgorde: false, max: perKeer, losOpen: false, losMax: perKeer, lijst: '', lijstLaag: null, lijstMeer: new Map(), kopVol: false }; // lijstMeer: per blok van het lijstscherm hoeveel rijen (anders perKeer); kopVol: de lange naam helemaal
+const mapSchermStand = { id: '', laag: null, volgorde: false, max: perKeer, losOpen: false, losMax: perKeer, lijst: '', lijstLaag: null, lijstMeer: new Map() }; // lijstMeer: per blok van het lijstscherm hoeveel rijen (anders perKeer); kopVol: de lange naam helemaal
 function mapOpenen(id) {
   if (!centraalModel || !centraalModel.mappen.get(id)) return;
-  mapSchermStand.id = id; mapSchermStand.volgorde = false; mapSchermStand.kopVol = false; mapSchermStand.losOpen = false; mapSchermStand.losMax = perKeer; // Lijst? bij openen dicht
+  mapSchermStand.id = id; mapSchermStand.volgorde = false; mapSchermStand.losOpen = false; mapSchermStand.losMax = perKeer; // Lijst? bij openen dicht
   laagDicht(mapSchermStand.lijstLaag); mapSchermStand.lijstLaag = null; mapSchermStand.lijst = '';
   /* De invoerbalk blijft: zoeken en toevoegen van lijst, actie of notitie. */
   const v = $('mapTekst'); vakLeeg(v); v.blur(); mapBalk('Lijst, actie of notitie');
@@ -7563,13 +7573,11 @@ function tekenMapScherm() {
   doel.querySelector('h2').textContent = c.naam;
   { const h = doel.querySelector('h2'); h.dataset.merkVh = ''; blokMerk(h, favNr(c) ? 'fav' : c.prio === 'laag' ? 'laag' : ''); } // achter de naam
   doel.querySelector('h2').insertAdjacentHTML('beforebegin', '<button class="kopicoon" type="button">' + MAP_IC(kleurVan(c)) + '</button>');
-  kopKlapbaar(doel.querySelector('.wdkop'), mapSchermStand);
+  kopLeest(doel.querySelector('.wdkop'), () => mapLijstLezen('map', c.id));
   /* Ster en ↓ niet meer in de kop: in het bewerkvenster naast het kruisje, zoals bij acties. */
   doel.querySelector('.terug').addEventListener('click', mapSluiten);
   doel.querySelector('.bewerk').addEventListener('click', () => mapBewerken(mapSchermStand.id));
-  /* De link alleen als hij veilig is (https), net als bij items. */
-  const ml = veiligeLink(c.link) || '';
-  if (c.notitie || ml) { const n = document.createElement('div'); n.className = 'kopnotitie'; n.appendChild(notitieRegel({ notitie: c.notitie, link: ml })); doel.querySelector('.wdkop').after(n); }
+  /* Notitie en link staan niet meer onder de kop (12 dec, Mark): ze staan in het leesvenster (tik op het icoon of de naam). */
   const inhoud = doel.querySelector('.mapinhoud');
   if (!(kopieVan(mapSchermStand.id) && modelVan(mapSchermStand.id))) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = navigator.onLine ? 'Laden…' : 'Niet beschikbaar zonder verbinding'; inhoud.appendChild(p); return; }
   const q = mapFilter().rest, z = zoekVorm(q); // ^ ! - vooraan filteren de onderdelen zelf (mapFilter)
@@ -7628,7 +7636,7 @@ function tekenLijstScherm(c) {
   if (!l) { lijstSluiten(); return; }
   const lid = l.id;
   const doel = $('mapScherm');
-  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><span class="kopicoon" aria-hidden="true">' + LIJST_VOL(kleurVan(c)) + '</span>' +
+  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><button class="kopicoon" type="button">' + LIJST_VOL(kleurVan(c)) + '</button>' +
     '<h2 class="metsub"><span class="nm"></span><span class="sub"></span></h2><button class="icoonknop bewerk" type="button" aria-label="Lijst bewerken">' + POTLOOD + '</button></div>' +
     '<div class="mapinhoud"></div>';
   doel.querySelector('h2 .nm').textContent = l.naam;
@@ -7637,8 +7645,7 @@ function tekenLijstScherm(c) {
   doel.querySelector('.terug').setAttribute('aria-label', 'Terug naar ' + c.naam);
   doel.querySelector('.terug').addEventListener('click', lijstSluiten);
   doel.querySelector('.bewerk').addEventListener('click', () => lijstBewerken(lid, b));
-  /* Notitie en link van de lijst onder de kop, zoals in het mapscherm bij een map. */
-  { const ll = veiligeLink(l.link) || ''; if (l.notitie || ll) { const n = document.createElement('div'); n.className = 'kopnotitie'; n.appendChild(notitieRegel({ notitie: l.notitie, link: ll })); doel.querySelector('.wdkop').after(n); } }
+  kopLeest(doel.querySelector('.wdkop'), () => mapLijstLezen('lijst', lid, b)); // notitie en link staan in het leesvenster (12 dec)
   /* Ster en ↓: in het bewerkvenster (potlood), naast het kruisje. */
   const f = mapFilter(), q = f.rest, past = schoonTekst(q) && q[0] !== '/' ? zoekerOok(q) : null; // # zoekt op tag; ^ ! - filteren (7 dec)
   const vandaag = datumTekst(new Date());
@@ -8498,6 +8505,7 @@ function lijstKop(titel, tal, open, klik, lijstId, extra) {
   const kop = document.createElement('div');
   kop.className = 'kopbalk klapbaar lijstkop' + (lijstId ? '' : ' zonderlijst');
   kop.dataset.klap = 'lijst:' + lijstId;
+  if (lijstId) kop.dataset.lijst = lijstId; // vegen en menu zoals de regel van een lijst in het mapscherm (12 dec)
   /* Het icoon kiest de lijst voor het volgende nieuwe item; de rest van de kop klapt in en uit. */
   const kies = document.createElement('button'); kies.type = 'button'; kies.className = 'lijstkies';
   kies.innerHTML = lijstIcoon(kleur, !lijstId);
@@ -11476,7 +11484,7 @@ const veeg = { x: 0, y: 0, actief: false };
 function veegStart(e, opBalk) {
   const t = e.touches[0];
   veeg.actief = e.touches.length === 1 && !(e.target.closest && e.target.closest('.greep')) && t.clientX > 24 && t.clientX < window.innerWidth - 24 &&
-    !$('keuze') && !document.body.classList.contains('typen') && (opBalk || !(e.target.closest && e.target.closest('.actierij, .gedaanrij, .kopbalk')));
+    !$('keuze') && !document.body.classList.contains('typen') && (opBalk || !(e.target.closest && e.target.closest(VEEG_RIJ + ', .kopbalk'))); // ook niet op een map of lijst (12 dec: het leesvenster ging open en het tabblad wisselde mee)
   veeg.x = t.clientX; veeg.y = t.clientY;
 }
 $('midden').addEventListener('touchstart', (e) => veegStart(e, false), { passive: true });

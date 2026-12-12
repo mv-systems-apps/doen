@@ -904,3 +904,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   8 px. CSS #mapScherm .kopbalk > .alleskl (left 6 px, margin-left -8 px); opmaakcontrole erbij (gemeten: midden van de
   iconen, rechterrand van de aantallen en pijltjes).
 
+## 18eh — 204: lezen en menu bij mappen en lijsten (Mark, 12 dec)
+
+- Fout: veegStart sloot alleen .actierij, .gedaanrij en .kopbalk uit; een veeg op een .maprij was dus ook een tabveeg
+  (leesvenster open en naar Lijsten). Nu VEEG_RIJ + .kopbalk. Met echte aanraking nagelopen (CDP).
+- Notitie en link onder de kop van map- en lijstscherm weg (.kopnotitie en CSS weg; de inspringing van eerder vandaag
+  vervalt). kopLeest: icoon en naam in de kop openen mapLijstLezen. mapSchermStand.kopVol weg; kopKlapbaar blijft voor
+  het backupscherm (het uitklappen daar heeft nu geen eigen schermtest meer).
+- Lijsten: .lijstkop[data-lijst] in VEEG_RIJ (touch-action, vlak tijdens vegen); veegActies behandelt hem als lijst in
+  de gekozen map.
+- Menu van map en lijst: altijd Bewerken; Volg link als er een veilige link is.
+- Deel 5zE8 in dom-mappen; tests in dom-mappen en dom-lijsten aangepast; tien mutaties erbij, vier vervallen.
+

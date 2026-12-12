@@ -535,8 +535,11 @@ module.exports = async () => {
     d.getElementById('tab-mappen').click(); await stil(30);
     controle('Mappen: placeholder Map; linkteken achter de naam van Huis', v.placeholder === 'Map' && !!d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .nm .heeftlink') && !d.querySelector('#mapLijst .maprij[data-id="' + werk + '"] .heeftlink'));
     d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .naar').click(); await stil(30);
-    controle('mapscherm (Huis, niet gekozen): balk blijft, placeholder "Lijst, actie of notitie"; notitie en link onder de kop', !d.getElementById('balk-mappen').hidden && v.placeholder === 'Lijst, actie of notitie' && w.__doen.gekozen === werk
-      && /Sleutel bij buren/.test(d.querySelector('#mapScherm .kopnotitie').textContent) && !!d.querySelector('#mapScherm .kopnotitie .link'));
+    controle('mapscherm (Huis, niet gekozen): balk blijft, placeholder "Lijst, actie of notitie"; geen notitie of link meer onder de kop (12 dec)', !d.getElementById('balk-mappen').hidden && v.placeholder === 'Lijst, actie of notitie' && w.__doen.gekozen === werk
+      && !d.querySelector('#mapScherm .kopnotitie') && !/Sleutel bij buren/.test(d.getElementById('mapScherm').textContent));
+    d.querySelector('#mapScherm .wdkop h2').click(); await stil(40);
+    controle('een tik op de naam in de kop: het leesvenster van de map, met notitie en link', !!d.getElementById('keuze') && d.querySelector('#keuze .leesnaam').textContent === 'Huis' && /Sleutel bij buren/.test(d.getElementById('keuze').textContent) && !!d.querySelector('#keuze .link'), d.getElementById('keuze') ? d.getElementById('keuze').textContent.slice(0, 80) : 'geen venster');
+    w.eval('sluitKeuze()'); await stil(20);
     const typ = async (x) => { v.focus(); v.value = x; v.dispatchEvent(new w.Event('input')); await stil(20); };
     const lijsten = () => [...d.querySelectorAll('#mapScherm .maprij .nm')].map((x) => x.textContent).join();
     const treffers = () => [...d.querySelectorAll('#mapTreffers .zoekrij .nm')].map((x) => x.textContent).join();
@@ -890,8 +893,10 @@ module.exports = async () => {
     const l = JSON.parse(w.eval("JSON.stringify(recordNaarJson('lijst', modelVan('" + huis + "').lijsten.get('l1111')))"));
     controle('opgeslagen in de lijst (link met https://)', l.notitie === 'Bonnetjes in de la' && l.link === 'https://example.org/tuin', JSON.stringify(l));
     w.eval('tekenMapScherm()'); await stil(30);
-    const kn = d.querySelector('#mapScherm .kopnotitie');
-    controle('lijstscherm: notitie en link onder de kop', !!kn && /Bonnetjes in de la/.test(kn.textContent) && !!kn.querySelector('.nlink .link'));
+    controle('lijstscherm (12 dec): geen notitie of link onder de kop; het icoon is een knop "Leesvenster"', !d.querySelector('#mapScherm .kopnotitie') && !/Bonnetjes in de la/.test(d.getElementById('mapScherm').textContent) && !!d.querySelector('#mapScherm .wdkop button.kopicoon[aria-label="Leesvenster"]'));
+    d.querySelector('#mapScherm .wdkop button.kopicoon').click(); await stil(40);
+    controle('een tik op het icoon: het leesvenster van de lijst, met notitie en link', !!d.getElementById('keuze') && /Bonnetjes in de la/.test(d.getElementById('keuze').textContent) && !!d.querySelector('#keuze .link'), d.getElementById('keuze') ? d.getElementById('keuze').textContent.slice(0, 80) : 'geen venster');
+    w.eval('sluitKeuze()'); await stil(20);
     w.__doen.lijstSluiten(); await stil(30);
     controle('mapscherm: linkteken achter de lijstnaam', !!d.querySelector('#mapScherm .maprij[data-id="l1111"] .nm .heeftlink'));
     const mv = d.getElementById('mapTekst'); mv.value = 'bonnetjes'; mv.dispatchEvent(new w.Event('input')); await stil(30);
@@ -915,12 +920,12 @@ module.exports = async () => {
     w.__doen.toonScherm('mappen'); await stil(40);
     rechts(d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]')); await stil(20);
     const m1 = menu(); const b1 = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Lezen'); if (b1) b1.click(); await stil(40);
-    controle('Mappen: rechtermuisknop op een map zonder link: Favoriet (naar rechts, 7 dec) en Lezen; Lezen opent het leesvenster', m1 === 'Favoriet,Lezen' && lees() === 'Werk', [m1, lees()]);
+    controle('Mappen: rechtermuisknop op een map zonder link: Favoriet (naar rechts, 7 dec), Lezen en Bewerken (12 dec); Lezen opent het leesvenster', m1 === 'Favoriet,Lezen,Bewerken' && lees() === 'Werk', [m1, lees()]);
     w.__doen.sluitKeuze(); await stil(30);
     w.__doen.mapOpenen(werk); await stil(50);
     rechts(d.querySelector('#mapScherm .maprij[data-id="l3333"]')); await stil(20);
     const m2 = menu(); const b2 = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Lezen'); if (b2) b2.click(); await stil(40);
-    controle('mapscherm: rechtermuisknop op een lijst: Favoriet en Lezen; Lezen opent het leesvenster van de lijst', m2 === 'Favoriet,Lezen' && lees() === 'Kantoor', [m2, lees()]);
+    controle('mapscherm: rechtermuisknop op een lijst: Favoriet, Lezen en Bewerken; Lezen opent het leesvenster van de lijst', m2 === 'Favoriet,Lezen,Bewerken' && lees() === 'Kantoor', [m2, lees()]);
     w.close();
   }
   /* 5zCF. Leesvenster van een map en een lijst (6 dec): een tik op het linkteken of naar links vegen opent het (nooit
@@ -955,7 +960,7 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); await stil(30);
     { const r = mrij(), ev = (t) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: 300, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 8 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
       ev('pointerdown'); await slaap(650); ev('pointerup'); await stil(30); }
-    controle('Mappen: lang indrukken opent geen leesvenster maar het menu van de map (7 dec: Menu bij vasthouden)', !d.getElementById('keuze') && [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join() === 'Favoriet,Lezen');
+    controle('Mappen: lang indrukken opent geen leesvenster maar het menu van de map (7 dec: Menu bij vasthouden)', !d.getElementById('keuze') && /^Favoriet,Lezen,Bewerken(,Volg link)?$/.test([...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join()), [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await slaap(450);
     w.__doen.mapOpenen(huis); await stil(50);
     const lrij = () => d.querySelector('#mapScherm .maprij[data-id="l1111"]');
@@ -1046,6 +1051,43 @@ module.exports = async () => {
     { const r = w.__doen.modelVan(werk).items.get('gd001');
       controle('Opslaan: verplaatst naar Werk, zonder lijst, nog gedaan op hetzelfde tijdstip; weg uit Huis; melding met Ongedaan maken', !!r && !r.lijst && r.klaar === '2026-12-07T09:00' && !w.__doen.modelVan(huis).items.has('gd001') && /Heg knippen staat nu in Werk/.test(d.getElementById('meldingen').textContent) && !d.getElementById('keuze'), JSON.stringify(r)); }
     w.close();
+  }
+
+  /* 5zE8. Vegen en menu bij mappen en lijsten (12 dec, Mark): het leesvenster zonder dat het tabblad wisselt; het menu
+     met Favoriet, Lezen, Bewerken en (als er een link is) Volg link; de kop van een lijst op Lijsten doet mee. */
+  if (deel('5zE8 lezen en menu bij mappen en lijsten (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    const huis = await maakMap(w, d, 'Huis'), werk = await maakMap(w, d, 'Werk');
+    w.__doen.handelen([{ actie: 'zet', soort: 'map', b: '', id: huis, veld: 'link', oud: '', nieuw: 'https://example.org/huis' }]);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lq001', velden: { naam: 'Tuin', link: 'https://example.org/tuin', notitie: 'Schuurtje' } }, { actie: 'nieuw', soort: 'lijst', id: 'lq002', velden: { naam: 'Zolder' } },
+      { actie: 'nieuw', soort: 'item', id: 'iq001', velden: { naam: 'Snoeien', lijst: 'lq001' } }, { actie: 'nieuw', soort: 'item', id: 'iq002', velden: { naam: 'Opruimen', lijst: 'lq002' } }], werk)); await stil(80);
+    const tik = (el, soort, x) => { const e = new w.Event(soort, { bubbles: true }); const p = [{ clientX: x, clientY: 300 }]; e.touches = soort === 'touchend' ? [] : p; e.changedTouches = p; el.dispatchEvent(e); };
+    const tab = () => ['mappen', 'doen', 'gedaan', 'instellingen'].find((n) => !d.getElementById('scherm-' + n).hidden);
+    const menu = (r) => { w.eval('rijMenuDicht()'); w.__veegRij = r; w.eval('rijMenuBij(window.__veegRij)'); const m = d.querySelector('.rijmenu'); return m ? [...m.querySelectorAll('button')].map((b) => b.textContent.trim()).join('/') : 'geen'; };
+    d.getElementById('tab-mappen').click(); await stil(80);
+    const rijHuis = () => d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]');
+    tik(rijHuis(), 'touchstart', 400); tik(rijHuis(), 'touchend', 150); await stil(40);
+    controle('naar links vegen op een map: het tabblad wisselt niet mee (was: naar Lijsten)', tab() === 'mappen', tab());
+    tik(d.getElementById('mapLijst'), 'touchstart', 400); tik(d.getElementById('mapLijst'), 'touchend', 150); await stil(40);
+    controle('naast de regels vegen wisselt nog wel van tabblad', tab() === 'doen', tab());
+    d.getElementById('tab-mappen').click(); await stil(80);
+    controle('menu van een map met link: Favoriet, Lezen, Bewerken, Volg link', menu(rijHuis()) === 'Favoriet/Lezen/Bewerken/Volg link', menu(rijHuis()));
+    controle('menu van een map zonder link: zonder Volg link', menu(d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]')) === 'Favoriet/Lezen/Bewerken', menu(d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]')));
+    { const open = []; w.open = (u) => { open.push(u); return null; }; menu(rijHuis()); [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Volg link').click(); await stil(30);
+      controle('Volg link opent de link van de map', open.join() === 'https://example.org/huis', open.join()); }
+    w.eval('rijMenuDicht()'); w.__doen.mapOpenen(werk); await stil(80);
+    const rijTuin = () => d.querySelector('#mapScherm .maprij[data-id="lq001"]');
+    tik(rijTuin(), 'touchstart', 400); tik(rijTuin(), 'touchend', 150); await stil(40);
+    controle('naar links vegen op een lijst in het mapscherm: het tabblad wisselt niet', tab() === 'mappen' && !!rijTuin(), tab());
+    controle('menu van een lijst: met en zonder Volg link', menu(rijTuin()) === 'Favoriet/Lezen/Bewerken/Volg link' && menu(d.querySelector('#mapScherm .maprij[data-id="lq002"]')) === 'Favoriet/Lezen/Bewerken', menu(rijTuin()));
+    w.eval('rijMenuDicht()'); w.__doen.mapSluiten(); d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(60);
+    const kopTuin = () => d.querySelector('#scherm-doen .lijstkop[data-lijst="lq001"]');
+    controle('Lijsten: de kop van een lijst is veegbaar (de kop Zonder lijst niet)', !!kopTuin() && kopTuin().matches(w.eval('VEEG_RIJ')) && !d.querySelector('#scherm-doen .lijstkop.zonderlijst[data-lijst]'));
+    controle('menu op de kop van een lijst: hetzelfde als bij de regel in het mapscherm', menu(kopTuin()) === 'Favoriet/Lezen/Bewerken/Volg link', menu(kopTuin()));
+    w.eval('rijMenuDicht()'); w.__veegRij = kopTuin(); w.eval('veegActies(window.__veegRij).l.doe()'); await stil(40);
+    controle('naar links vegen op de kop van een lijst: het leesvenster van die lijst (in de gekozen map)', !!d.getElementById('keuze') && d.querySelector('#keuze .leesnaam').textContent === 'Tuin' && /Schuurtje/.test(d.getElementById('keuze').textContent), d.getElementById('keuze') ? d.getElementById('keuze').textContent.slice(0, 60) : 'geen venster');
+    w.eval('sluitKeuze()'); w.close();
   }
 
   /* 5zE7. Alles in- of uitklappen op de bovenste inklapkop van Mappen en van het mapscherm (12 dec, Mark). */

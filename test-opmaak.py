@@ -185,14 +185,14 @@ async def main():
         tm = await pg.evaluate("() => { const b = [...document.querySelectorAll('nav button')]; return [Math.round(b[0].getBoundingClientRect().left), Math.round(b[b.length - 1].getBoundingClientRect().right)]; }")
         check('tabknoppen: op 1280 px binnen 612 px in het midden, op 360 px de hele breedte', tb[0] == (1280 - 612) // 2 and tb[1] == (1280 + 612) // 2 and tm == [0, 360], [tb, tm])
 
-        # 11. Notitie met meer regels: in een lijst 2 regels, in de band onder de titel alles
+        # 11. Notitie met meer regels: in een lijst één regel (de band onder de kop van een map bestaat niet meer, 12 dec)
         nr = await pg.evaluate("""() => { window.__doen.toonScherm('doen'); const s = document.getElementById('scherm-doen'); const uit = [];
-          for (const [kl, tekst] of [['actierij', 'Eén'], ['actierij', 'Een\\nTwee\\nDrie\\nVier'], ['kopnotitie', 'Een\\nTwee\\nDrie\\nVier']]) {
+          for (const [kl, tekst] of [['actierij', 'Eén'], ['actierij', 'Een\\nTwee\\nDrie\\nVier']]) {
             const d = document.createElement('div'); d.className = kl; d.appendChild(notitieRegel({ notitie: tekst + ' #tag', link: 'https://www.voorbeeld.nl' })); s.appendChild(d);
             const n = d.querySelector('.ntekst'); uit.push([Math.round(n.getBoundingClientRect().height), n.scrollHeight > n.clientHeight + 1, !!d.querySelector('.ntags .tag'), !!d.querySelector('.link')]); d.remove(); }
           return uit; }""")
         een = nr[0][0]
-        check('notitie met meer regels: lijst 1 regel (rest afgekapt), band alles; tags en link eronder', een > 10 and abs(nr[1][0] - een) <= 2 and nr[1][1] and abs(nr[2][0] - 4 * een) <= 4 and not nr[2][1] and all(x[2] and x[3] for x in nr), nr)
+        check('notitie met meer regels: lijst 1 regel (rest afgekapt); tags en link eronder', een > 10 and abs(nr[1][0] - een) <= 2 and nr[1][1] and all(x[2] and x[3] for x in nr), nr)
 
         # 12. Scrollbalk verspringt niet; knop terug naar nu onder de datum
         sg = await pg.evaluate("() => getComputedStyle(document.querySelector('main')).scrollbarGutter")
@@ -788,12 +788,12 @@ async def main():
           window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('kop01'); await wacht();
           const k = document.querySelector('#mapScherm .wdkop'), p = k.querySelector('.terug svg').getBoundingClientRect(), ic = k.querySelector('.kopicoon svg').getBoundingClientRect();
           const afstand = Math.round(ic.left - p.right), dicht = Math.round(k.getBoundingClientRect().height);
-          k.querySelector('.kopicoon').click(); await wacht(); const open1 = Math.round(document.querySelector('#mapScherm .wdkop').getBoundingClientRect().height);
-          tekenMapScherm(); await wacht(); const open2 = Math.round(document.querySelector('#mapScherm .wdkop').getBoundingClientRect().height);
-          document.querySelector('#mapScherm .wdkop h2').click(); await wacht(); const weer = Math.round(document.querySelector('#mapScherm .wdkop').getBoundingClientRect().height);
+          /* 12 dec: het icoon en de naam openen het leesvenster (met de hele naam); de kop zelf blijft 60 px. */
+          k.querySelector('.kopicoon').click(); await wacht(); const v1 = document.getElementById('keuze'), hele = !!v1 && v1.querySelector('.leesnaam').textContent === lang, open1 = Math.round(document.querySelector('#mapScherm .wdkop').getBoundingClientRect().height);
+          sluitKeuze(); document.querySelector('#mapScherm .wdkop h2').click(); await wacht(); const viaNaam = !!document.getElementById('keuze'); sluitKeuze();
           window.__doen.mapSluiten(); window.__doen.toonScherm('doen');
-          return [afstand <= 8 && afstand >= 0, dicht, open1 > 60, open2 === open1, weer].join('|'); }''')
-        check('koppen: pijl tot icoon hooguit 8 px; lange naam 60 px; open via icoon (ook na opnieuw tekenen), dicht via naam', r == 'true|60|true|true|60', r)
+          return [afstand <= 8 && afstand >= 0, dicht, hele, viaNaam, open1].join('|'); }''')
+        check('koppen: pijl tot icoon hooguit 8 px; lange naam 60 px; icoon en naam openen het leesvenster met de hele naam, de kop blijft 60 px', r == 'true|60|true|true|60', r)
         # Vensters onderin (30 nov): titel, labels, velden, knoppen en kruisje op 16 px van de rand (map en lijst);
         # in de tabel Lijsten een lijsticoon voor de naam.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), W = innerWidth, uit = [];
@@ -913,11 +913,15 @@ async def main():
           const k = document.querySelector('#mapScherm .wdkop').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect(); const g = Math.round(e.top - k.bottom);
           window.__doen.lijstSluiten(); window.__doen.mapSluiten(); await w(); const knop = document.querySelector('#mapLijst .maprij .mapknop'); const bg = knop ? getComputedStyle(knop).backgroundColor : 'geen'; window.__doen.toonScherm('doen'); return g + '|' + bg; }''')
         check('lijstscherm: 4 px onder de kop met twee regels; Mappen: het mapicoon zonder grijs vlak (1 dec)', r == '4|rgba(0, 0, 0, 0)', r)
-        # Notitie onder de kop van een map (1 dec): 12 px tot de knoppen erboven en 12 px tot het eerste blok.
-        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); window.__doen.handelen([{ actie: 'zet', soort: 'map', id: 'cm001', veld: 'notitie', oud: '', nieuw: 'Een notitie' }]); window.__doen.afgeleid();
-          window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('cm001'); await w(); const kn = [...document.querySelectorAll('#mapScherm .wdkop button')].pop().getBoundingClientRect(), t = document.querySelector('#mapScherm .kopnotitie .notitie').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect();
-          const g = Math.round(t.top - kn.bottom) + '|' + Math.round(e.top - t.bottom); window.__doen.mapSluiten(); window.__doen.toonScherm('doen'); return g; }''')
-        check('mapscherm: notitie 12 px onder de knoppen en 12 px boven het eerste blok (1 dec)', r == '12|12', r)
+        # Mapscherm (12 dec, Mark): geen notitie meer onder de kop; het eerste blok 20 px onder de knoppen van de kop (8 van de
+        # kop en 12 van de inhoud, zoals een map zonder notitie altijd al had); een tik
+        # op de naam opent het leesvenster met de notitie.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.handelen([{ actie: 'zet', soort: 'map', id: 'cm001', veld: 'notitie', oud: '', nieuw: 'Een notitie' }]); window.__doen.afgeleid();
+          window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('cm001'); await w(); const kn = [...document.querySelectorAll('#mapScherm .wdkop button')].pop().getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect();
+          const zonder = !document.querySelector('#mapScherm .kopnotitie') && !/Een notitie/.test(document.getElementById('mapScherm').textContent);
+          document.querySelector('#mapScherm .wdkop h2').click(); await w(); const k = document.getElementById('keuze'), lees = !!k && /Een notitie/.test(k.textContent);
+          sluitKeuze(); const g = zonder + '|' + Math.round(e.top - kn.bottom) + '|' + lees; window.__doen.mapSluiten(); window.__doen.toonScherm('doen'); return g; }''')
+        check('mapscherm: geen notitie onder de kop, het eerste blok 20 px onder de knoppen; de naam opent het leesvenster met de notitie', r == 'true|20|true', r)
         # Zonder lijst in het mapscherm (7 dec): alleen het icoon, zoals op Lijsten.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); const m = window.__doen.modelVan('cm001'); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'im001', velden: { naam: 'Los ding' } }); window.__doen.afgeleid();
           window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('cm001'); await w(); const k = document.querySelector('#mapLos .kopbalk'); const g = k ? (k.querySelector('svg.lijstic') && k.querySelector('.kopnaam').classList.contains('vh') ? 'icoon' : 'tekst') : 'geen';
@@ -927,9 +931,9 @@ async def main():
           const kop = (s) => { const k = getComputedStyle(document.querySelector(s + ' .wdkop')); return (k.backgroundColor === achter) + '/' + k.borderBottomWidth; };
           window.__doen.handelen([{ actie: 'nieuw', soort: 'map', id: 'ck001', velden: { naam: 'Kop', notitie: 'Een notitie' } }]); const m = window.__doen.leegModel(); m.map = { naam: 'Kop' }; window.__doen.modellen.set('ck001', m); window.__doen.kopieen.set('ck001', { formaat: FORMAAT, tekst: '{}', eTag: '' });
           window.__doen.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lk001', velden: { naam: 'Tuin' } }); window.__doen.afgeleid(); window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('ck001'); await w();
-          uit.push(kop('#mapScherm'), getComputedStyle(document.querySelector('#mapScherm .kopnotitie')).backgroundColor); window.__doen.lijstOpenen('lk001'); await w(); uit.push(kop('#mapScherm')); window.__doen.lijstSluiten(); window.__doen.mapSluiten();
+          uit.push(kop('#mapScherm')); window.__doen.lijstOpenen('lk001'); await w(); uit.push(kop('#mapScherm')); window.__doen.lijstSluiten(); window.__doen.mapSluiten();
           window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await w(); await window.__alleDagenOpen(); uit.push(kop('#gedaanScherm')); window.__doen.gedaanSluiten(); return uit.join(); }''')
-        check('koppen van map, lijst en Archief in de kleur van de app, zonder lijn; de notitie van de map zonder wit vlak (1 dec)', r == 'true/0px,rgba(0, 0, 0, 0),true/0px,true/0px', r)
+        check('koppen van map, lijst en Archief in de kleur van de app, zonder lijn (1 dec)', r == 'true/0px,true/0px,true/0px', r)
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const p = $('actieWeg'), k = $('actieDicht');
           const res = [getComputedStyle(p).backgroundColor !== getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; window.__doen.actieDicht(); return res.join(); }''')
         check('prullenbak: het icoon rood (1 dec); sinds 4 dec een eigen licht rood vlak (niet als de andere knoppen)', r == 'true,#B42318', r)

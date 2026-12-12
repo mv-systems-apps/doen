@@ -943,7 +943,7 @@ module.exports = async () => {
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     d.getElementById('tab-mappen').click(); await stil(40);
     await druk(d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]'));
-    controle('lang indrukken op een map: het menu (Favoriet, Lezen)', menu() === 'Favoriet,Lezen', menu());
+    controle('lang indrukken op een map: het menu (Favoriet, Lezen, Bewerken)', menu() === 'Favoriet,Lezen,Bewerken', menu());
     w.close();
   }
   if (deel('5zDE in- en uitklappen per filter (7 dec)')) {
@@ -1291,18 +1291,13 @@ module.exports = async () => {
     const v = d.getElementById('mapTekst'); v.value = lang; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
     const id = w.__doen.mapLijst()[0].id;
     w.__doen.mapOpenen(id); await stil(30);
-    const kop = () => d.querySelector('#mapScherm .wdkop'), ic = () => kop().querySelector('button.kopicoon');
-    const stand = () => [kop().classList.contains('vol'), ic().getAttribute('aria-expanded'), ic().getAttribute('aria-label'), kop().querySelector('h2').classList.contains('kort')].join('|');
-    controle('mapscherm: icoon is een knop, naam ingekort', stand() === 'false|false|Hele naam tonen|true', stand());
-    ic().click(); await stil(20);
-    controle('tik op het icoon: hele naam', stand() === 'true|true|Naam inkorten|true', stand());
-    w.eval('tekenMapScherm()'); await stil(20);
-    controle('opnieuw getekend: blijft open', stand() === 'true|true|Naam inkorten|true', stand());
-    kop().querySelector('h2').click(); await stil(20);
-    controle('tik op de naam: weer ingekort', stand() === 'false|false|Hele naam tonen|true', stand());
-    kop().querySelector('h2').click(); await stil(20);
-    w.__doen.mapSluiten(); w.__doen.mapOpenen(id); await stil(30);
-    controle('terug en opnieuw open: weer ingekort', stand() === 'false|false|Hele naam tonen|true', stand());
+    const kop = () => d.querySelector('#mapScherm .wdkop'), ic = () => kop().querySelector('button.kopicoon'), venster = () => (d.getElementById('keuze') ? d.querySelector('#keuze .leesnaam').textContent : '');
+    controle('mapscherm (12 dec): icoon is een knop "Leesvenster", de naam in de kop ingekort', ic().getAttribute('aria-label') === 'Leesvenster' && ic().getAttribute('aria-haspopup') === 'dialog' && !ic().hasAttribute('aria-expanded') && kop().querySelector('h2').classList.contains('kort'));
+    ic().click(); await stil(30);
+    controle('tik op het icoon: het leesvenster met de hele naam', venster() === lang, venster());
+    w.eval('sluitKeuze()'); await stil(20); kop().querySelector('h2').click(); await stil(30);
+    controle('tik op de naam: hetzelfde leesvenster; de kop zelf klapt niet meer uit', venster() === lang && !kop().classList.contains('vol'), venster());
+    w.eval('sluitKeuze()'); await stil(20);
     w.__doen.mapSluiten();
     /* Leesvenster: de naam zelf. */
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'n1111', velden: { naam: lang, notitie: 'x' } }]); await stil(50);

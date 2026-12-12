@@ -126,7 +126,6 @@ M = [
  ("mapscherm: placeholder blijft Map", "  const v = $('mapTekst'); vakLeeg(v); v.blur(); mapBalk('Lijst, actie of notitie');", "  const v = $('mapTekst'); vakLeeg(v); v.blur();"),
  ("Lijsten biedt weer Lijst aan", "plusKeuze('doenTekst', 'doenPlus', () => ['actie'],", "plusKeuze('doenTekst', 'doenPlus', () => ['actie', 'lijst'],"),
  ("geen linkteken bij een map", "  if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink(null, c.link));", "  if (false) r.querySelector('.nm').appendChild(heeftLink(null, c.link));"),
- ("geen notitie onder de mapkop", "  if (c.notitie || ml) { const n = document.createElement('div');", "  if (false) { const n = document.createElement('div');"),
  ("A1: verwijderen zonder verse controle", "    if (missen.length) {\n      if (h && h.hid) verstuurd.add(h.hid);", "    if (false) {\n      if (h && h.hid) verstuurd.add(h.hid);"),
  ("A3: eigen nieuwe map telt als elders verwijderd", "    || wachtrij.some((h) => h.soort === 'map' && h.id === b && (h.actie === 'nieuw' || h.actie === 'terug'));", "    || false;"),
  ("A6: vertrek blijft na weggooien doelmap", "  const weg = (h) => doelVan(h) === b || (!!h.paar && paren.has(h.paar) && (h.actie === 'vertrek' || h.actie === 'bestandWeg'));", "  const weg = (h) => doelVan(h) === b;"),
@@ -166,9 +165,7 @@ M = [
  ("openen met: niet toegepast", ';\n    openMetToepassen();\n  ', ';\n  '),
  ("openen met: verwijderde map blijft staan", "  else if (centraalModel && centraalKopie) { openMet = ''; keuzeBewaren('openMet'); }", ''),
  ("koppen: naam niet ingekort", "  h.classList.add('kort');\n  const zet = () =>", "  const zet = () =>"),
- ("koppen: open vergeten bij opnieuw tekenen", "  zet();\n}\nfunction notitiePaneel", "  stand.kopVol = false; zet();\n}\nfunction notitiePaneel"),
  ("koppen: naam klapt niet", "  h.addEventListener('click', wissel);\n  zet();", "  zet();"),
- ("koppen: open blijft na ander scherm", "  mapSchermStand.id = id; mapSchermStand.volgorde = false; mapSchermStand.kopVol = false;", "  mapSchermStand.id = id; mapSchermStand.volgorde = false;"),
  ("lezen: de naam niet onder de knoppen", "  k.querySelector('.leesnaam').textContent = a.naam;", "  k.querySelector('.leesnaam').textContent = a.naam.slice(0, 20);"),
  ("kort: deze week voluit", "w = d === nu ? (lang ? 'deze week' : 'nu')", "w = d === nu ? 'deze week'"),
  ("kort: week voluit", ": (o.weekWoord || 'wk') + +d.slice(6) + jr + (o.bereik === false", ": (o.weekWoord || 'week ') + +d.slice(6) + jr + (o.bereik === false"),
@@ -417,7 +414,6 @@ M = [
     ('mapregel: pijltje kiest ook', "if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else { lijstenStand.filter = 'alles'; kiesMap(r.dataset.id); }", "{ lijstenStand.filter = 'alles'; kiesMap(r.dataset.id); }"),
     ('mapregel: pijltje geen knop', '\'<button class="nm" type="button"></button><button class="naar" type="button">\' + PIJL_RECHTS + \'</button>\'', '\'<button class="nm" type="button"></button><span class="naar" aria-hidden="true">\' + PIJL_RECHTS + \'</span>\''),
     ('lijst: notitie niet bewaard', "for (const veld of ['naam', 'notitie', 'link', 'tags']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'", "for (const veld of ['naam']) if ((l[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'lijst'"),
-    ('lijstscherm: geen notitie onder de kop', "if (l.notitie || ll) { const n = document.createElement('div'); n.className = 'kopnotitie';", "if (false) { const n = document.createElement('div'); n.className = 'kopnotitie';"),
     ('mapscherm: geen linkteken bij een lijst', "        if (veiligeLink(l.link)) r.querySelector('.nm').appendChild(heeftLink(null, l.link));", ''),
     ('lijsten-tab: geen linkteken in de kop', "if (lj && veiligeLink(lj.link)) nt.appendChild(heeftLink(() => mapLijstLezen('lijst', lijstId, gekozen), lj.link));", ''),
     ('lijst zoeken: notitie niet', " || zoekVorm(l.notitie || '').indexOf(z) !== -1);", ');'),
@@ -498,7 +494,7 @@ M = [
     ('titelicoon: leesvenster weer lijn', "  k.querySelector('.leesplek').innerHTML = OOG_VOL;", "  k.querySelector('.leesplek').innerHTML = OOG(24);"),
     ('titelicoon: Gedaan weer lijn', "'<span class=\"kopicoon gedaanicoon\">' + GEDAAN_VOL", "'<span class=\"kopicoon gedaanicoon\">' + GEDAAN_IC"),
     ('titelicoon: Gedaan-venster weer lijn', "aria-hidden=\"true\">' + GEDAAN_VOL + '</span><span class=\"vh\">Gedaan</span>'", "aria-hidden=\"true\">' + GEDAAN_IC + '</span><span class=\"vh\">Gedaan</span>'"),
-    ('titelicoon: lijstscherm weer lijn', "<span class=\"kopicoon\" aria-hidden=\"true\">' + LIJST_VOL(kleurVan(c)) + '</span>", "<span class=\"kopicoon\" aria-hidden=\"true\">' + lijstIcoon(kleurVan(c), false) + '</span>"),
+    ('titelicoon: lijstscherm weer lijn', "<button class=\"kopicoon\" type=\"button\">' + LIJST_VOL(kleurVan(c)) + '</button>' +", "<button class=\"kopicoon\" type=\"button\">' + lijstIcoon(kleurVan(c), false) + '</button>' +"),
     ('titelicoon: lijstpaneel weer lijn', 'aria-hidden="true">\' + LIJST_VOL(kleurVan(centraalModel && centraalModel.mappen.get(b))) + \'</span>', 'aria-hidden="true">\' + lijstIcoon(kleurVan(centraalModel && centraalModel.mappen.get(b)), false) + \'</span>'),
     ('Instellingen: weer om voor de tijd', "woord = 'Bijgewerkt'; sub = tijd(sync.laatst)", "woord = 'Bijgewerkt'; sub = 'om ' + tijd(sync.laatst)"),
     ('5zAY ster weer onder Favorieten (Mappen)', "if (merk && merk !== o.geenMerk) blokMerk(", "if (merk) blokMerk("),
@@ -1040,6 +1036,17 @@ M = [
     ('alles klappen: ook met maar een blok', "  st.klaar = () => { if (st.sl.length < 2) st.knop.remove(); else st.knop.bijwerken(); };", "  st.klaar = () => { st.knop.bijwerken(); };"),
     ('tags: het veld van een map groeit niet mee', "  eenRegel(naamEl, true); eenRegel(linkEl); eenRegel(tagsEl, true);", "  eenRegel(naamEl, true); eenRegel(linkEl); eenRegel(tagsEl);"),
     ('tags: het veld van een lijst groeit niet mee', "  eenRegel(inp, true); eenRegel(linkEl); eenRegel(tagsEl, true);\n", "  eenRegel(inp, true); eenRegel(linkEl); eenRegel(tagsEl);\n"),
+    ('lezen: vegen op een map wisselt ook van tabblad', "(opBalk || !(e.target.closest && e.target.closest(VEEG_RIJ + ', .kopbalk')));", "(opBalk || !(e.target.closest && e.target.closest('.actierij, .gedaanrij, .kopbalk')));"),
+    ('lezen: weer een notitie onder de mapkop', "  kopLeest(doel.querySelector('.wdkop'), () => mapLijstLezen('map', c.id));", "  kopLeest(doel.querySelector('.wdkop'), () => mapLijstLezen('map', c.id)); if (c.notitie) { const n = document.createElement('div'); n.className = 'kopnotitie'; n.textContent = c.notitie; doel.querySelector('.wdkop').after(n); }"),
+    ('lezen: de mapkop opent geen leesvenster', "  kopLeest(doel.querySelector('.wdkop'), () => mapLijstLezen('map', c.id));", "  kopLeest(doel.querySelector('.wdkop'), () => {});"),
+    ('lezen: de lijstkop in het lijstscherm opent geen leesvenster', "  kopLeest(doel.querySelector('.wdkop'), () => mapLijstLezen('lijst', lid, b));", "  kopLeest(doel.querySelector('.wdkop'), () => {});"),
+    ('lezen: de naam in de kop doet niets', "  ic.addEventListener('click', lees); h.addEventListener('click', lees);", "  ic.addEventListener('click', lees);"),
+    ('lezen: de kop van een lijst op Lijsten is niet veegbaar', "  if (lijstId) kop.dataset.lijst = lijstId;", "  if (false) kop.dataset.lijst = lijstId;"),
+    ('lezen: de lijstkop op Lijsten leest de verkeerde map', "b = lijstKopHier ? gekozen : mapSchermStand.id,", "b = mapSchermStand.id,"),
+    ('lezen: vasthouden op een lijstkop opent ook het menu', "if (!act.h || r.classList.contains('lijstkop') || Math.abs(", "if (!act.h || Math.abs("),
+    ('menu: geen Bewerken bij map en lijst', "      bewerk: veegGebaar('bewerk', doe, ic, ''),", "      bewerk: null,"),
+    ('menu: geen Volg link bij map en lijst', "link: veiligeLink(rec.link) ? { naam: 'Volg link', doe: () => linkOpenen(rec.link) } : null };", "link: null };"),
+    ('menu: Volg link ook zonder link', "link: veiligeLink(rec.link) ? { naam: 'Volg link', doe: () => linkOpenen(rec.link) } : null };", "link: { naam: 'Volg link', doe: () => linkOpenen(rec.link) } };"),
     ('pin: het seintje zoekt niet op ^ in Mappen', "k.addEventListener('click', (e) => { e.stopPropagation(); vakZet($('mapTekst'), '^'); $('tab-mappen').click(); });", "k.addEventListener('click', (e) => { e.stopPropagation(); $('tab-mappen').click(); });"),
     ('pin: na het seintje blijft links het vergrootglas', "if (lk && lk.bijwerken) lk.bijwerken(); const w = inp.parentNode.querySelector('.wis'); if (w) w.hidden = tekst === '';", "const w = inp.parentNode.querySelector('.wis'); if (w) w.hidden = tekst === '';"),
     ('pin: het seintje staat niet naast de punaise', "    if (o.pinBij) kn.appendChild(pinEldersKnop(o.pinBij));", "    if (o.pinBij) kop.appendChild(pinEldersKnop(o.pinBij));"),
@@ -1061,7 +1068,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
