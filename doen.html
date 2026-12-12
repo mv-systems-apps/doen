@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-v+FTsTKbdNmMQL6I25RL98BgpxqIiScY8epXW75theg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-WJMB1VKtSSN13wYuL7ded4tcOXnFP/wg5N73aBfmEtU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -972,7 +972,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-212</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-213</div>
   </section>
 </main>
 
@@ -6770,8 +6770,8 @@ function veegActies(r) {
     const rec = lijst ? m.lijsten.get(id) : centraalModel.mappen.get(id);
     const doe = lijst ? { lezen: () => mapLijstLezen('lijst', id, b), bewerk: () => lijstBewerken(id, b), fav: () => lijstFavorietWisselen(b, id), menu: () => rijMenuBij(r) }
       : { lezen: () => mapLijstLezen('map', id), bewerk: () => mapBewerken(id), fav: () => favorietWisselen(id), menu: () => rijMenuBij(r) };
-    const g = vegen.map, ic = { lezen: 'not', bewerk: 'bewerk', fav: 'fav', menu: 'menu' }, naam = (w) => (w === 'lezen' ? 'Lezen' : ''); // in het menu "Lezen", zoals voorheen
-    return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)), lezen: doe.lezen, merk: null,
+    const g = vegen.map, ic = { lezen: 'not', bewerk: 'bewerk', fav: 'fav', menu: 'menu' }; // in het menu "Leesvenster", zoals bij een actie (12 dec)
+    return { r: veegGebaar(g.r, doe, ic, ''), l: veegGebaar(g.l, doe, ic, ''), h: veegGebaar(g.h, doe, ic, ''), d: veegGebaar(g.d, doe, ic, ''), lezen: doe.lezen, merk: null,
       bewerk: veegGebaar('bewerk', doe, ic, ''), // in het menu altijd Bewerken (12 dec)
       link: veiligeLink(rec.link) ? { naam: 'Volg link', doe: () => linkOpenen(rec.link) } : null }; // en Volg link als er een link is
   }

@@ -970,3 +970,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - In de browser met een echt toetsenbord nagelopen (Alt+/, pijl omlaag, Escape, Alt+J, typen komt in het vak).
 - Deel 5zED in dom-app (jsdom kent geen opmaak: offsetParent nagebootst), dertien mutaties.
 - 212: pijl omhoog op de bovenste stop gaat naar het zoekvak (spiegelbeeld van pijl omlaag in het vak); test en mutatie erbij.
+- 213: het menu van map en lijst zegt "Leesvenster" (de eigen naam "Lezen" weg, VEGEN_NAAM geldt).

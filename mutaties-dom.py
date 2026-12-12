@@ -624,7 +624,7 @@ M = [
     ('druk: weer hooguit een uur', "const DRUK_MAX = 600000;\nfunction wachtVanServer(res) {", "const DRUK_MAX = 36e5;\nfunction wachtVanServer(res) {"),
     ('rechtermuis: alleen op acties', "  const r = e.target.closest && e.target.closest(VEEG_RIJ);\n  if (!r) return;\n  e.preventDefault();", "  const r = e.target.closest && e.target.closest('.actierij');\n  if (!r) return;\n  e.preventDefault();"),
     ('rechtermuis: map zonder Lezen', ": !(centraalModel && centraalModel.mappen.has(id))) return {};", ": true) return {};"),
-    ('rechtermuis: menu met Leesvenster in plaats van Lezen', "naam = (w) => (w === 'lezen' ? 'Lezen' : '');", "naam = () => '';"),
+    ('rechtermuis: menu van een map zegt Lezen', "const VEGEN_NAAM = { vink: 'Afronden', lezen: 'Leesvenster',", "const VEGEN_NAAM = { vink: 'Afronden', lezen: 'Lezen',"),
     ('vegen mappen: instelling genegeerd', "    const g = vegen.map, ic =", "    const g = VEGEN_STD.map, ic ="),
     ('vegen mappen: bewerken doet niets', "bewerk: () => mapBewerken(id),", "bewerk: () => {},"),
     ('datum: niet bijgewerkt na kiezen', "    el.addEventListener('change', toon); el.addEventListener('input', toon);", ""),
