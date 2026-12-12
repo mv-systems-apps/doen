@@ -981,3 +981,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Instelling muisknoppen (KEUZES, per apparaat). In de browser met de muis nagekeken (plaats links van het uitroepteken,
   36 px hoog, hints).
 - Deel 5zEE (13 controles), tien mutaties.
+- 215: de vlag in het rijtje van Gedaan gevuld bij een gevolgde regel (act.volg.aan); controle en mutatie erbij.

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-Fev83faACvOd0y0W2fa5GgK7pDso/zIGZyBOcQbQaqY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-6tmdX5RtBWc57eg6xhWhGGA8lNcOriQqf29HhD4MNqs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -982,7 +982,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-214</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-215</div>
   </section>
 </main>
 
@@ -6795,7 +6795,7 @@ function veegActies(r) {
     const ic = { terug: bron === 'item' ? 'opn' : 'inb', weg: 'weg', lezen: 'not', menu: 'menu' }, naam = (w) => (w === 'terug' ? (bron === 'item' ? 'Terugzetten' : 'Opnieuw') : '');
     const gx = bron === 'item' ? gedaanRegel(id, bron) : null;
     return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)), lezen: doe.lezen, merk: null,
-      volg: gx ? { naam: gx.volg ? 'Niet meer volgen' : 'Volgen', doe: () => volgWissel(gx.a) } : null,
+      volg: gx ? { naam: gx.volg ? 'Niet meer volgen' : 'Volgen', doe: () => volgWissel(gx.a), aan: !!gx.volg } : null,
       terug: veegGebaar('terug', doe, ic, naam('terug')), // voor de knoppen bij de muis (12 dec)
       weg: veegGebaar('weg', doe, ic, '') }; // in het menu (rechtsklik) altijd Verwijderen (7 dec)
   }
@@ -8794,7 +8794,7 @@ function balkKeuzes(rij) {
   const act = veegActies(rij), uit = [];
   if (rij.classList.contains('gedaanrij')) {
     if (act.terug && !rij.querySelector('.terugic')) uit.push([MENU_IC[act.terug.icoon === 'inb' ? 'inb' : 'terug'](), act.terug.naam, act.terug.doe, '']);
-    if (act.volg) uit.push([MENU_IC.volg(), act.volg.naam, act.volg.doe, '']);
+    if (act.volg) uit.push([act.volg.aan ? icoon('VLAG', { kleur: KLEUR.filterNu, vul: KLEUR.filterNu, maat: 20 }) : MENU_IC.volg(), act.volg.naam, act.volg.doe, '']); // gevolgd: de gevulde vlag, zoals de punaise
   } else {
     if (act.vinkVolg) uit.push([MENU_IC.volg(), act.vinkVolg.naam, act.vinkVolg.doe, 'Shift+spatie']);
     const pin = act.merk ? regelRegel(rij, 'vast1', act) : null;

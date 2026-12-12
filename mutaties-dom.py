@@ -1104,6 +1104,7 @@ M = [
     ('muisknoppen: de instelling telt niet', "  if (!rij || !muisknoppen || !metMuis()) return;", "  if (!rij || !metMuis()) return;"),
     ('muisknoppen: de balk blijft staan', "function balkWeg() { if (balk.el) balk.el.remove(); if (balk.rij) balk.rij.classList.remove('metbalk');", "function balkWeg() {"),
     ('muisknoppen: geen toets in de hint', "if (hints) k.title = naam + (toets ? ' (' + toets + ')' : '');", "if (hints) k.title = naam;"),
+    ('muisknoppen: de vlag in Gedaan altijd open', "doe: () => volgWissel(gx.a), aan: !!gx.volg }", "doe: () => volgWissel(gx.a), aan: false }"),
     ('muisknoppen: terugzetten dubbel in Gedaan', "if (act.terug && !rij.querySelector('.terugic')) uit.push(", "if (act.terug) uit.push("),
     ('muisknoppen: geen punaise', "    if (pin) uit.push([pin[0], pin[1], pin[2], '^']);", "    if (false) uit.push([pin[0], pin[1], pin[2], '^']);"),
     ('muisknoppen: geen afronden en volgen', "    if (act.vinkVolg) uit.push([MENU_IC.volg(), act.vinkVolg.naam, act.vinkVolg.doe, 'Shift+spatie']);", "    if (false) uit.push([MENU_IC.volg(), act.vinkVolg.naam, act.vinkVolg.doe, 'Shift+spatie']);"),
