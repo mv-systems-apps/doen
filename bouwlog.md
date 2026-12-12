@@ -872,7 +872,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   (gedaanAnders().clear()); vanzelf(d) is met de vlag aan altijd waar. Uit: terug naar voorVolg. Een eigen keuze van een
   tijdfilter wist voorVolg (keuze A van Mark: die blijft staan). Open en dicht van daarvoor komt vanzelf terug, want
   dat staat per filter in gedaanStand.anders. Deel 5zE5.
-- gedaanOpen: derde waarde 'twee' (de laatste twee dagen waarop iets gedaan is); label "Gedaan open".
+- gedaanOpen: derde waarde 'twee' (de laatste twee dagen waarop iets gedaan is); label "Gedaan open"; de keuzes heten Alles, Laatste 2, Laatste 1 (langere namen braken af op een smal scherm).
 - "Gedaan openen met": knoppen als doenkeuze met het icoon uit GEDAAN_TIJD.
 - De vlagknop in de kop dichter bij het aantal van het doosje (marge 1 px in plaats van 10).
 

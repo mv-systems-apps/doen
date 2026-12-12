@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-LBdTutk+KQlCm8EpsBb7B2LQ6YjyFH3WG6HHxLTxiUU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-joDD0RHa0cCOGsB43IsKocDmApM+wBPxE5aWNEbc+ok='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -10636,7 +10636,7 @@ function tekenInstellingen() {
     ['sorteerStandaard', [[true, 'Op datum'], [false, 'A–Z']], sorteerStandaard, (x) => { sorteerStandaard = sorteerDatum = x; keuzeBewaren('sorteerDatum'); }],
     /* Gedaan (11 dec): met welk filter het tabblad opent, en wat dan open staat. */
     ['gedaanStandaard', [['alles', 'Alles'], ['w', 'Week'], ['m', 'Maand'], ['k', '3 mnd']], gedaanStandaard, (x) => { gedaanStandaard = x; keuzeBewaren('gedaanStandaard'); }, (x) => GEDAAN_TIJD.find((t) => t.f === x).pad],
-    ['gedaanOpen', [['alles', 'Alle dagen'], ['twee', 'Laatste twee'], ['recent', 'Laatste dag']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {
+    ['gedaanOpen', [['alles', 'Alles'], ['twee', 'Laatste 2'], ['recent', 'Laatste 1']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {
     const el = $(id); el.innerHTML = '';
     for (const [waarde, naam] of keuzes) {
       const b = document.createElement('button');
