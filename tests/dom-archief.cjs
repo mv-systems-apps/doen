@@ -633,7 +633,12 @@ module.exports = async () => {
     await gedaan();
     controle('zonder instelling: Gedaan opent op Week, met alle dagen van die week open (twee dagen)', filter() === 'w' && open() === '11', filter() + ' ' + open());
     d.getElementById('tab-instellingen').click(); await stil(80);
-    controle('Instellingen: Gedaan openen met (Week gekozen) en Gedaan: open (Alle dagen gekozen)', groep('gedaanStandaard') === 'Alles,Week*,Maand,3 mnd' && groep('gedaanOpen') === 'Alle dagen*,Laatste dag', groep('gedaanStandaard') + ' | ' + groep('gedaanOpen'));
+    controle('Gedaan openen met (12 dec): elke keuze met het icoon van het filter en de naam eronder, zoals Standaard tonen', [...d.querySelectorAll('#gedaanStandaard [role="radio"]')].every((b) => b.classList.contains('doenkeuze') && !!b.querySelector('svg') && b.lastElementChild.tagName === 'SPAN') && !d.querySelector('#gedaanOpen svg'));
+    controle('het label zonder dubbele punt (12 dec): Gedaan open', d.getElementById('gedaanOpen').getAttribute('aria-label') === 'Gedaan open' && d.getElementById('gedaanOpen').previousElementSibling.textContent === 'Gedaan open');
+    await kies('gedaanStandaard', 'Alles'); await kies('gedaanOpen', 'Laatste twee'); await gedaan();
+    controle('Laatste twee (12 dec): bewaard; de twee laatste dagen waarop iets gedaan is open (vandaag en eergisteren), de derde dicht', (await w.__doen.kvGet('gedaanOpen')) === 'twee' && filter() === 'alles' && open() === '110', filter() + ' ' + open());
+    await kies('gedaanStandaard', 'Week'); await kies('gedaanOpen', 'Alle dagen'); d.getElementById('tab-instellingen').click(); await stil(80);
+    controle('Instellingen: Gedaan openen met (Week gekozen) en Gedaan open (Alle dagen gekozen)', groep('gedaanStandaard') === 'Alles,Week*,Maand,3 mnd' && groep('gedaanOpen') === 'Alle dagen*,Laatste twee,Laatste dag', groep('gedaanStandaard') + ' | ' + groep('gedaanOpen'));
     await kies('gedaanOpen', 'Laatste dag'); await gedaan();
     controle('Laatste dag: bewaard; Gedaan opent op Week met alleen de laatste dag open', (await w.__doen.kvGet('gedaanOpen')) === 'recent' && filter() === 'w' && open() === '10', filter() + ' ' + open());
     await kies('gedaanStandaard', 'Alles'); await gedaan();
@@ -646,6 +651,51 @@ module.exports = async () => {
       controle('Week gekozen maar deze week niets gedaan (12 dec): de eerstvolgende ruimere periode met iets erin, niet meteen Alles en niet leeg', !!ruimer && filter() === ruimer && open() === '1', filter() + ' ' + open() + ' ' + ruimer); }
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'weg', soort: 'item', id: 'if003' }, { actie: 'nieuw', soort: 'item', id: 'if004', velden: { naam: 'Ruim een jaar geleden af', klaar: dagTerug(400) } }], huis)); await stil(80); await gedaan();
     controle('ook de maand en de drie maanden leeg: dan pas Alles', filter() === 'alles' && open() === '1', filter() + ' ' + open());
+    w.close();
+  }
+
+  /* 5zE5. Het vlagfilter (12 dec, Mark): aan = tijdfilter op Alles en alle dagen open; uit = terug naar het filter en de
+     open dagen van daarvoor, tenzij je intussen zelf een tijdfilter koos. */
+  if (deel('5zE5 vlagfilter: Alles en alles open, uit terug naar de vorige stand (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od, { gedaanStandaard: 'w', gedaanOpen: 'recent' }); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iv001', velden: { naam: 'Vandaag af', klaar: dagTerug(0), volg: '1' } }, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Eergisteren af', klaar: dagTerug(2) } },
+      { actie: 'nieuw', soort: 'item', id: 'iv003', velden: { naam: 'Lang geleden af', klaar: dagTerug(20), volg: '1' } }, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Nog langer geleden af', klaar: dagTerug(21), volg: '1' } }], huis)); await stil(80);
+    d.getElementById('tab-gedaan').click(); await stil(120);
+    const filter = () => { const b = d.querySelector('#scherm-gedaan .gedaantijd .gedaanfilter[aria-checked="true"]'); return b ? b.dataset.filter : ''; };
+    const open = () => [...d.querySelectorAll('#scherm-gedaan .gedaangroep')].map((g) => (g.querySelector('.lijst') ? '1' : '0')).join('');
+    const vb = () => d.querySelector('#scherm-gedaan .gedaanvolg'), tijd = (f) => d.querySelector('#scherm-gedaan .gedaantijd .gedaanfilter[data-filter="' + f + '"]');
+    const namen = () => [...d.querySelectorAll('#scherm-gedaan .gedaanrij .nmt, #scherm-gedaan .gedaanrij .nm:not(.metvlag)')].map((n) => n.textContent).join();
+    controle('vooraf: Week, alleen de laatste dag open (twee dagen)', filter() === 'w' && open() === '10', filter() + ' ' + open());
+    vb().click(); await stil(100);
+    controle('vlag aan: het tijdfilter op Alles, alle dagen open: alles wat je volgt in beeld, ook van weken geleden', vb().getAttribute('aria-pressed') === 'true' && filter() === 'alles' && open() === '111' && namen() === 'Vandaag af,Lang geleden af,Nog langer geleden af', filter() + ' ' + open() + ' ' + namen());
+    vb().click(); await stil(100);
+    controle('vlag uit: terug naar Week met alleen de laatste dag open', vb().getAttribute('aria-pressed') === 'false' && filter() === 'w' && open() === '10', filter() + ' ' + open());
+    d.querySelector('#scherm-gedaan .gedaangroep [aria-expanded]').click(); await stil(80);
+    const dicht = open();
+    vb().click(); await stil(100); d.querySelectorAll('#scherm-gedaan .gedaangroep [aria-expanded]')[1].click(); await stil(80); vb().click(); await stil(100);
+    controle('zelf een dag dichtgeklapt vóór de vlag: na aan en uit staat het weer zo', dicht === '00' && filter() === 'w' && open() === '00', dicht + ' ' + open());
+    vb().click(); await stil(100);
+    controle('weer aan: opnieuw alles open (wat je met de vlag aan dichtklapte is niet onthouden)', filter() === 'alles' && open() === '111', filter() + ' ' + open());
+    tijd('m').click(); await stil(100);
+    controle('met de vlag aan zelf Maand kiezen mag: wat je volgt binnen de maand, alles open', vb().getAttribute('aria-pressed') === 'true' && filter() === 'm' && open() === '111'.slice(0, open().length) && open().length >= 1 && namen().indexOf('Eergisteren af') === -1, filter() + ' ' + open() + ' ' + namen());
+    vb().click(); await stil(100);
+    controle('vlag uit na een eigen keuze: Maand blijft staan (niet terug naar Week)', vb().getAttribute('aria-pressed') === 'false' && filter() === 'm', filter());
+    w.close();
+  }
+
+  /* 5zE6. "Laatste twee" is een bewaarde instelling: na opnieuw starten staat hij er nog. */
+  if (deel('5zE6 Gedaan open: Laatste twee blijft na opnieuw starten (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od, { gedaanStandaard: 'alles', gedaanOpen: 'twee' }); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
+    w.__doen.handelen(w.__doen.metDoel([0, 3, 9].map((n, i) => ({ actie: 'nieuw', soort: 'item', id: 'iw00' + i, velden: { naam: 'Af ' + n, klaar: dagTerug(n) } })), huis)); await stil(80);
+    d.getElementById('tab-gedaan').click(); await stil(120);
+    const open = [...d.querySelectorAll('#scherm-gedaan .gedaangroep')].map((g) => (g.querySelector('.lijst') ? '1' : '0')).join('');
+    controle('bewaard als Laatste twee: bij het starten gelezen; de twee laatste dagen open, de derde dicht', w.eval('gedaanOpen') === 'twee' && open === '110', w.eval('gedaanOpen') + ' ' + open);
     w.close();
   }
 

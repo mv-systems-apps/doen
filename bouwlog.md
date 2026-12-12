@@ -866,3 +866,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests in dom-archief (5zDW, 5zDX), opmaakcontrole (plaats, volgorde, knop groeit mee, filters blijven staan), drie
   mutaties erbij, één vervallen.
 
+## 18ec — 199: vlagfilter zet alles open; Instellingen Gedaan (Mark, 12 dec)
+
+- Vlagfilter: aan onthoudt het tijdfilter (gedaanStand.voorVolg), zet Alles en wist de afwijkingen van die stand
+  (gedaanAnders().clear()); vanzelf(d) is met de vlag aan altijd waar. Uit: terug naar voorVolg. Een eigen keuze van een
+  tijdfilter wist voorVolg (keuze A van Mark: die blijft staan). Open en dicht van daarvoor komt vanzelf terug, want
+  dat staat per filter in gedaanStand.anders. Deel 5zE5.
+- gedaanOpen: derde waarde 'twee' (de laatste twee dagen waarop iets gedaan is); label "Gedaan open".
+- "Gedaan openen met": knoppen als doenkeuze met het icoon uit GEDAAN_TIJD.
+- De vlagknop in de kop dichter bij het aantal van het doosje (marge 1 px in plaats van 10).
+

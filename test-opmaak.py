@@ -337,6 +337,15 @@ async def main():
           const uit = [vb.lastElementChild === n, getComputedStyle(n).fontSize === getComputedStyle(tal).fontSize, gat >= 4 && gat <= 16, vb.getBoundingClientRect().right <= alles.getBoundingClientRect().left, Math.round(voor) === Math.round(na), kort && lang && vb.getBoundingClientRect().width > b0 + 20];
           window.__doen.gedaanSluiten(); return uit.join(); }''')
         check('Gedaan: Volgen direct rechts van het doosje, de vlag en dan het aantal (zo groot als bij het doosje); de knop groeit mee met het getal; de filters verschuiven niet', r == 'true,true,true,true,true,true', r)
+        # Instellingen, Gedaan (12 dec): drie keuzes bij "Gedaan open" passen naast elkaar op een smal scherm (geen afgekapte
+        # tekst), en "Gedaan openen met" heeft de vorm van "Standaard tonen" (icoon met de naam eronder, even hoog).
+        r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 150)); window.__doen.toonScherm('instellingen'); await w();
+          const blok = document.querySelector('[data-klap="lijsten"]'); if (!blok.querySelector('.kaart').offsetHeight) { blok.querySelector('.kopbalk').click(); await w(); }
+          const past = [...document.querySelectorAll('#gedaanOpen button')].every((b) => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().height <= 46);
+          const a = document.querySelector('#gedaanStandaard button'), s = document.querySelector('#doenStandaard button');
+          const uit = [document.querySelectorAll('#gedaanOpen button').length, past, Math.round(a.getBoundingClientRect().height) === Math.round(s.getBoundingClientRect().height), a.querySelector('svg').getBoundingClientRect().bottom <= a.querySelector('span').getBoundingClientRect().top + 1];
+          window.__doen.toonScherm('doen'); await w(); return uit.join(); }''')
+        check('Instellingen: drie keuzes bij Gedaan open passen; Gedaan openen met als Standaard tonen (icoon boven de naam, even hoog)', r == '3,true,true,true', r)
         # Datum bovenaan in een lange notitie (11 dec, schermafdruk van Mark): de nieuwe eerste regel staat onder de vaste kop
         # van het bewerkscherm, niet erachter.
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 80)); window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await w();

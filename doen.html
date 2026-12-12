@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-dufnZhD9R1HF2NwDLk02GyHEmZ7siCi/TgpJjyj3XwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-LBdTutk+KQlCm8EpsBb7B2LQ6YjyFH3WG6HHxLTxiUU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -357,7 +357,7 @@
   .gedaanrij .nm.metvlag{display:flex;align-items:center}
   .gedaanrij .nmt{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .gedaanrij .volgteken{flex-shrink:0;display:inline-flex;vertical-align:-2px;margin-right:6px} /* vooraan de naam (12 dec) */
-  .gedaanvolgplek{display:flex;margin-left:10px}
+  .gedaanvolgplek{display:flex;margin-left:1px} /* dicht bij het aantal van het doosje (12 dec) */
   .wdkop .gedaanfilter.gedaanvolg{width:auto;min-width:34px;padding:0 7px} /* zo breed als vlag en aantal samen */
   .gedaanvolg .n{font-size:17px;color:var(--grijs);margin-left:4px} /* zoals het aantal bij het doosje */
   .gedaanvolg[aria-pressed="true"] .n{color:var(--wit)}
@@ -884,7 +884,7 @@
         <div class="veld"><span class="label2">Weergave</span><div class="dagen" id="platStandaard" role="radiogroup" aria-label="Weergave"></div></div>
         <div class="veld"><span class="label2">Sorteren</span><div class="dagen" id="sorteerStandaard" role="radiogroup" aria-label="Sorteren"></div></div>
         <div class="veld"><span class="label2">Gedaan openen met</span><div class="dagen" id="gedaanStandaard" role="radiogroup" aria-label="Gedaan openen met"></div></div>
-        <div class="veld"><span class="label2">Gedaan: open</span><div class="dagen" id="gedaanOpen" role="radiogroup" aria-label="Gedaan: open"></div></div>
+        <div class="veld"><span class="label2">Gedaan open</span><div class="dagen" id="gedaanOpen" role="radiogroup" aria-label="Gedaan open"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="nieuwItemLabel">Nieuw item</span><button class="mveld" id="nieuwItem" type="button" aria-labelledby="nieuwItemLabel nieuwItem" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="lijstMerkLabel">Ster en ↓ achter de lijstnaam</span><button class="schakel" id="swLijstMerk" type="button" role="switch" aria-labelledby="lijstMerkLabel"></button></div>
@@ -948,7 +948,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-198</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-199</div>
   </section>
 </main>
 
@@ -3530,7 +3530,7 @@ const KEUZES = {
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   gedaanStandaard: { lees: (v) => { gedaanStandaard = ['alles', 'w', 'm', 'k'].indexOf(v) !== -1 ? v : 'w'; }, waarde: () => gedaanStandaard, leeg: () => { gedaanStandaard = 'w'; } },
-  gedaanOpen: { lees: (v) => { gedaanOpen = v === 'recent' ? 'recent' : 'alles'; }, waarde: () => gedaanOpen, leeg: () => { gedaanOpen = 'alles'; } },
+  gedaanOpen: { lees: (v) => { gedaanOpen = v === 'recent' || v === 'twee' ? v : 'alles'; }, waarde: () => gedaanOpen, leeg: () => { gedaanOpen = 'alles'; } },
   /* Sorteermenu (per apparaat): op datum of A–Z, Per lijst of Eén lijst, Acties en Notities tonen.
      Bewaard wordt de standaard uit Instellingen (11 dec): daarmee opent de app. Wisselen in het menu geldt tot je
      de app opnieuw opent (zoals het filter en Standaard tonen). */
@@ -3913,7 +3913,7 @@ let lijstMerk = true;         // Lijsten (per apparaat): ster of ↓ achter de n
 let compact = false;         // compacte modus (per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (per apparaat): op datum in plaats van A–Z
 let platLijst = false;       // Lijsten (per apparaat, alle mappen): één lijst zonder lijstkoppen
-let gedaanStandaard = 'w', gedaanOpen = 'alles'; // Gedaan (per apparaat, 11 dec): met welk filter het opent, en of alle dagen open staan of alleen de meest recente
+let gedaanStandaard = 'w', gedaanOpen = 'alles'; // Gedaan (per apparaat, 11 dec): met welk filter het opent, en of alle dagen open staan, de laatste twee of alleen de meest recente
 let sorteerStandaard = false, platStandaard = false; // waarmee de app opent (Instellingen, 11 dec); de twee hierboven zijn de stand van nu
 let toonActies = true, toonNotities = true; // Lijsten (per apparaat): nooit allebei uit
 /* Het filter uit de tekens vooraan in een zoekvak (zoekTekens, 7 dec): ! of - (prio) en ^ (vast). Geen gedeelde
@@ -6054,7 +6054,7 @@ function gedaanRegel(id, bron) {
   if (bron === 'item') { const a = acties.concat(notities).find((y) => y.id === id); return a && !a.open && a.klaar ? Object.assign(archiefVelden(huidigModel(), a.rec), { id, bron, a, volg: a.rec.volg === '1' }) : null; }
   const v = verzameling(huidigModel(), 'archief'); return (v && v.get(id)) || null;
 }
-const gedaanStand = { open: false, max: perKeer, z: '', filter: 'alles', alles: false, herhaal: false, volg: false, filters: null, anders: new Map() }; // anders: per filter (met Herhaal aan of uit; 8 dec) de dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Gedaan open is
+const gedaanStand = { open: false, max: perKeer, z: '', filter: 'alles', alles: false, herhaal: false, volg: false, voorVolg: '', filters: null, anders: new Map() }; // anders: per filter (met Herhaal aan of uit; 8 dec) de dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Gedaan open is
 /* De filters van Gedaan: wanneer gedaan (alles, afgelopen week, maand, 3 maanden), los van Lijsten;
    Herhaal apart aan/uit. */
 const GEDAAN_TIJD = [
@@ -6107,7 +6107,7 @@ function gedaanOpenen() { toonScherm('gedaan'); }
 /* Het tabblad Gedaan tekenen: op Alles, Herhaal uit, zoeken leeg. */
 function gedaanTonen() {
   const c = GEDAAN;
-  gedaanStand.open = true; gedaanStand.max = perKeer; gedaanStand.z = ''; gedaanStand.herhaal = false; gedaanStand.volg = false; gedaanStand.anders = new Map();
+  gedaanStand.open = true; gedaanStand.max = perKeer; gedaanStand.z = ''; gedaanStand.herhaal = false; gedaanStand.volg = false; gedaanStand.voorVolg = ''; gedaanStand.anders = new Map();
   /* Openen op het filter uit Instellingen (11 dec, Mark; standaard de afgelopen week); is er in die periode niets
      gedaan, dan op Alles (anders opent Gedaan leeg). */
   /* Het filter uit Instellingen; is die periode leeg, dan de eerstvolgende ruimere (week, maand, 3 mnd) en pas daarna
@@ -6131,7 +6131,7 @@ function gedaanTonen() {
       b.type = 'button'; b.className = 'gedaanfilter' + (aan ? ' aan' : ''); b.dataset.filter = t.f;
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); b.setAttribute('aria-label', t.lang);
       b.innerHTML = filterKleuren(b, aan, FILTER_KLEUR.alles, t.pad, 20);
-      b.addEventListener('click', () => { if (gedaanStand.filter === t.f) return; gedaanStand.filter = t.f; gedaanStand.max = perKeer; tekenFilters('.gedaantijd .aan'); tekenLog(); });
+      b.addEventListener('click', () => { if (gedaanStand.filter === t.f) return; gedaanStand.filter = t.f; gedaanStand.voorVolg = ''; /* zelf gekozen: dat blijft, ook na de vlag */ gedaanStand.max = perKeer; tekenFilters('.gedaantijd .aan'); tekenLog(); });
       rg.appendChild(b);
     }
     fw.appendChild(rg);
@@ -6146,7 +6146,13 @@ function gedaanTonen() {
     { const aan = gedaanStand.volg, n = gedaanRegels().filter((x) => x.volg).length, vb = document.createElement('button');
       vb.type = 'button'; vb.className = 'gedaanfilter gedaanvolg'; vb.setAttribute('aria-pressed', String(aan)); vb.setAttribute('aria-label', 'Alleen wat je volgt, ' + n);
       vb.innerHTML = filterKleuren(vb, aan, KLEUR.filterNu, (k) => VLAG_PAD(k), 20) + '<span class="n">' + n + '</span>';
-      vb.addEventListener('click', () => { gedaanStand.volg = !gedaanStand.volg; gedaanStand.max = perKeer; tekenFilters('.gedaanvolg'); tekenLog(); });
+      /* Aan (12 dec, Mark): het tijdfilter naar Alles en alle dagen open, zodat alles wat je volgt in beeld staat; het
+         filter van daarvoor wordt onthouden. Uit: terug naar dat filter, tenzij je intussen zelf een filter koos. Wat
+         open en dicht stond komt vanzelf terug: dat wordt per filter bewaard (gedaanAnders). */
+      vb.addEventListener('click', () => {
+        if (!gedaanStand.volg) { gedaanStand.voorVolg = gedaanStand.filter; gedaanStand.filter = 'alles'; gedaanStand.volg = true; gedaanAnders().clear(); }
+        else { gedaanStand.volg = false; if (gedaanStand.voorVolg) gedaanStand.filter = gedaanStand.voorVolg; gedaanStand.voorVolg = ''; }
+        gedaanStand.max = perKeer; tekenFilters('.gedaanvolg'); tekenLog(); });
       volgPlek.replaceChildren(vb); }
     gedaanStand.filters = tekenFilters;
     if (focus) kop.querySelector(focus).focus();
@@ -6191,12 +6197,14 @@ function tekenLog() {
   /* Standaard open: de meest recente dag in Gedaan.
      Uit alle regels, niet uit wat het filter toont: anders verspringt wat open staat bij een ander filter. */
   const recent = regels.length ? regels[0].tijd.slice(0, 10) : '';
+  const tweede = gedaanOpen === 'twee' ? ((regels.find((x) => x.tijd.slice(0, 10) !== recent) || { tijd: '' }).tijd.slice(0, 10)) : ''; // de dag ervoor waarop iets gedaan is
   let dag = '', lijst = null;
   /* Alles in- of uitklappen (11 dec), zoals in Lijsten: op de bovenste kop, over de dagen die er nu staan (het aantal
      regels is begrensd door "per keer", dus ook alles open blijft licht). Niet tijdens zoeken (dan staat alles open). */
   const dagen = z ? [] : [...new Set(alle.slice(0, gedaanStand.max).map((x) => x.tijd.slice(0, 10)))];
-  /* Wat vanzelf open staat (Instellingen, 11 dec): alle dagen van het filter, of alleen de meest recente dag. */
-  const vanzelf = (d) => gedaanOpen === 'alles' || d === recent;
+  /* Wat vanzelf open staat (Instellingen, 11 dec): alle dagen van het filter, de laatste twee (12 dec) of alleen de
+     meest recente dag. Met de vlag aan altijd alles. */
+  const vanzelf = (d) => gedaanOpen === 'alles' || gedaanStand.volg || d === recent || (!!tweede && d === tweede);
   const dagOpen = (d) => !!z || vanzelf(d) !== gedaanAnders().has(d);
   const allesKnop = dagen.length > 1 ? allesKlapKnopMaken(() => dagen.every(dagOpen), (o) => { const an = gedaanAnders(); for (const d of dagen) { if (vanzelf(d) !== o) an.add(d); else an.delete(d); } tekenLog(); }) : null;
   for (const x of alle.slice(0, gedaanStand.max)) {
@@ -10623,16 +10631,19 @@ function tekenInstellingen() {
     ds.appendChild(b);
   }
   /* Weergave en Sorteren (11 dec): de standaard waarmee de app opent; kiezen zet ook de stand van nu. */
-  for (const [id, keuzes, nu, zet] of [
+  for (const [id, keuzes, nu, zet, pad] of [
     ['platStandaard', [[false, 'Per lijst'], [true, 'Eén lijst']], platStandaard, (x) => { platStandaard = platLijst = x; keuzeBewaren('platLijst'); if (x) lijstKeusWeg(); }],
     ['sorteerStandaard', [[true, 'Op datum'], [false, 'A–Z']], sorteerStandaard, (x) => { sorteerStandaard = sorteerDatum = x; keuzeBewaren('sorteerDatum'); }],
     /* Gedaan (11 dec): met welk filter het tabblad opent, en wat dan open staat. */
-    ['gedaanStandaard', [['alles', 'Alles'], ['w', 'Week'], ['m', 'Maand'], ['k', '3 mnd']], gedaanStandaard, (x) => { gedaanStandaard = x; keuzeBewaren('gedaanStandaard'); }],
-    ['gedaanOpen', [['alles', 'Alle dagen'], ['recent', 'Laatste dag']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {
+    ['gedaanStandaard', [['alles', 'Alles'], ['w', 'Week'], ['m', 'Maand'], ['k', '3 mnd']], gedaanStandaard, (x) => { gedaanStandaard = x; keuzeBewaren('gedaanStandaard'); }, (x) => GEDAAN_TIJD.find((t) => t.f === x).pad],
+    ['gedaanOpen', [['alles', 'Alle dagen'], ['twee', 'Laatste twee'], ['recent', 'Laatste dag']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {
     const el = $(id); el.innerHTML = '';
     for (const [waarde, naam] of keuzes) {
       const b = document.createElement('button');
-      b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(nu === waarde)); b.textContent = naam;
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(nu === waarde));
+      /* Met een icoon (12 dec): hetzelfde icoon als het filter in Gedaan, met de naam eronder, zoals bij Standaard tonen. */
+      if (pad) { b.className = 'doenkeuze'; b.innerHTML = filterKleuren(b, nu === waarde, FILTER_KLEUR.alles, pad(waarde), 22) + '<span></span>'; b.lastChild.textContent = naam; }
+      else b.textContent = naam;
       b.addEventListener('click', () => { zet(waarde); sorteerKnop(); tekenInstellingen(); });
       el.appendChild(b);
     }
