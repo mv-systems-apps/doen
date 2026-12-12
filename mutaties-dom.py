@@ -840,7 +840,7 @@ M = [
     ('notitie kopiëren: geen melding', "melding(M.klembord, ok ? wat + ' gekopieerd.' : 'Kopiëren lukt hier niet.', null, ok ? 'info' : 'fout'); meldingTijdelijk(M.klembord); };", "};"),
     ('Welke lijst?: blijft in Nieuw', "const uitNieuw = () => (r.inbox ? [{ actie: 'zet', soort: 'item', id: a.id, veld: 'inbox', oud: r.inbox, nieuw: '' }] : []);", "const uitNieuw = () => [];"),
     ('bewerkscherm: lijst gekozen telt niet', "bewerkStand.lijst = id; bewerkStand.lijstGekozen = true;", "bewerkStand.lijst = id;"),
-    ('sneltoets: Alt+A en Alt+N niet', "  KeyA: () => toonToets('acties'), KeyN: () => toonToets('notities') };", "};"),
+    ('sneltoets: Alt+A en Alt+N niet', "  KeyA: () => toonToets('acties'), KeyN: () => toonToets('notities'),\n", "\n"),
     ('sneltoets: Alt+A ook buiten Lijsten', "  if ($('scherm-doen').hidden || deel.el) return false;\n  toonWissel(wat);", "  toonWissel(wat);"),
     ('menu: keuzes breken af', "  #sorteerMenu .nm{white-space:nowrap}", "  #sorteerMenu .nm{white-space:normal}"),
     ('leesvenster: Nieuw weer in de kop', "  for (const [veld, waarde, ic, naam, kl] of merk) {", "  for (const [veld, waarde, ic, naam, kl] of [['nieuw', '1', INBOX, 'Nieuw', 'nieuw'], ...merk]) {"),
@@ -1079,6 +1079,19 @@ M = [
     ('Herhaal: geen eigen rechtsklikmenu', "  if (f.dataset.schakel) { rijMenuOpen(", "  if (false) { rijMenuOpen("),
     ('schakelaar: Herhaal aan weer een vol vlak', "    b.innerHTML = filterKleuren(b, false, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20) + '<span class=\"n\">' + n + '</span>';", "    b.innerHTML = filterKleuren(b, aan, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20) + '<span class=\"n\">' + n + '</span>';"),
     ('schakelaar: de vlag in Gedaan weer een vol vlak', "      vb.innerHTML = filterKleuren(vb, false, KLEUR.filterNu,", "      vb.innerHTML = filterKleuren(vb, aan, KLEUR.filterNu,"),
+    ('toetsen: Alt+5 tot 8 doen niets', "  Digit5: () => filterToets({ n: 0 }), Digit6: () => filterToets({ n: 1 }), Digit7: () => filterToets({ n: 2 }), Digit8: () => filterToets({ n: 3 }),\n", "\n"),
+    ('toetsen: Alt+komma en Alt+punt lopen dezelfde kant op', "Comma: () => filterToets({ stap: -1 }),", "Comma: () => filterToets({ stap: 1 }),"),
+    ('toetsen: bladeren stopt bij de laatste periode', "k = per[((i < 0 ? 0 : i) + o.stap + per.length) % per.length]; }", "k = per[(i < 0 ? 0 : i) + o.stap]; }"),
+    ('toetsen: Alt+H doet niets', "KeyH: () => filterToets({ schakel: 'herhaal' }),", "KeyH: () => false,"),
+    ('toetsen: Alt+V doet niets', "KeyV: () => filterToets({ schakel: 'vlag' }) };", "KeyV: () => false };"),
+    ('toetsen: Alt+? opent het overzicht niet', "  e.preventDefault(); if (!$('keuze')) sneltoetsenTonen();", "  e.preventDefault();"),
+    ('toetsen: het overzicht staat niet in het menu', "  if (wat === 'toetsen') { sneltoetsenTonen(); return; }", "  if (wat === 'toetsen') { return; }"),
+    ('hints: geen hint bij een knop', "  if (t) { if (el.getAttribute('title') !== t) { el.setAttribute('title', t); el.dataset.hint = '1'; } }", "  if (false) { }"),
+    ('hints: ook met de instelling uit', "  if (!hints || !metMuis()) { if (el.dataset.hint)", "  if (!metMuis()) { if (el.dataset.hint)"),
+    ('hints: ook zonder muis', "  if (!hints || !metMuis()) { if (el.dataset.hint)", "  if (!hints) { if (el.dataset.hint)"),
+    ('hints: zonder de sneltoets', "  return naam ? naam + (toets ? ' (' + toets + ')' : '') : '';", "  return naam || '';"),
+    ('hints: ook bij een knop met zichtbare tekst', "  if (zicht) return '';\n  const vh = el.querySelector('.vh'),", "  const vh = el.querySelector('.vh'),"),
+    ('hints: de instelling wordt niet onthouden', "hints: { lees: (v) => { hints = v !== '0'; },", "hints: { lees: (v) => { hints = true; },"),
     ('pin: het seintje zoekt niet op ^ in Mappen', "k.addEventListener('click', (e) => { e.stopPropagation(); vakZet($('mapTekst'), '^'); $('tab-mappen').click(); });", "k.addEventListener('click', (e) => { e.stopPropagation(); $('tab-mappen').click(); });"),
     ('pin: na het seintje blijft links het vergrootglas', "if (lk && lk.bijwerken) lk.bijwerken(); const w = inp.parentNode.querySelector('.wis'); if (w) w.hidden = tekst === '';", "const w = inp.parentNode.querySelector('.wis'); if (w) w.hidden = tekst === '';"),
     ('pin: het seintje staat niet naast de punaise', "    if (o.pinBij) kn.appendChild(pinEldersKnop(o.pinBij));", "    if (o.pinBij) kop.appendChild(pinEldersKnop(o.pinBij));"),
@@ -1100,7 +1113,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4']  # wacht een minuut; alleen voor zijn eigen mutatie (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie

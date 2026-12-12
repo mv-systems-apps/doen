@@ -950,3 +950,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests in dom-lijsten aangepast en uitgebreid, kerntest van inFilter, drie opmaakcontroles aangepast en één erbij,
   zeven mutaties verplaatst (één vervallen), acht erbij.
 
+## 18en — 210: stap 2, sneltoetsen, overzicht en hints (Mark, 12 dec)
+
+- SNELTOETS: Digit5..8, Comma, Period, KeyH, KeyV via filterToets (tikt de knop aan); Alt+Shift+/ opent
+  sneltoetsenTonen() (tabel TOETSEN); regel in het titelmenu met een eigen icoon TOETSEN_IC.
+- Hints: één mouseover-luisteraar zet title uit aria-label of de verborgen naam plus data-toets of HINT_TOETS; niets bij
+  het tekenen. Instelling hints (KEUZES), veld alleen zichtbaar met een muis.
+- Deel 5zEC in dom-app, opmaakcontrole voor het overzicht, dertien mutaties.
+

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-oymKNAJzmzSNh2oUroOZKrvfjWVMqUPL+5rHxDl4RUw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-6H++8BLl0XcaJq6LFqppB1RlntZUDHdRs/g3cxq6ikg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -451,6 +451,12 @@
      de koppen; icoon (20 px) en aantal (17 px) samen in het midden, 8 px ertussen; ook tijdens zoeken. */
   /* Een schakelaar die aan staat (Herhaal, de vlag): een kader in zijn eigen kleur met een licht vlak, zoals de stand in het
      menu van een regel; een vol vlak is altijd de gekozen periode (12 dec, Mark). */
+  /* Het overzicht van de sneltoetsen. */
+  #keuze .toetsen{padding:0 16px 16px;overflow-y:auto}
+  #keuze .toetsen h4{margin:14px 0 4px;font-size:17px;color:var(--accent)}
+  #keuze .toetsen dl{margin:0;display:grid;grid-template-columns:max-content 1fr;align-items:start;gap:4px 16px;font-size:17px}
+  #keuze .toetsen dt{font-weight:600;white-space:nowrap}
+  #keuze .toetsen dd{margin:0;color:var(--tekst)}
   .aanuit[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--schakel);background:color-mix(in srgb,var(--schakel) 12%,transparent) !important;border-radius:var(--r)}
   .filter{flex:1 1 0;min-width:0;height:40px;border:0;font-size:17px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:0 4px}
   .filter svg{flex-shrink:0}
@@ -902,6 +908,7 @@
         <div class="veld"><span class="label2">Gedaan openen met</span><div class="dagen" id="gedaanStandaard" role="radiogroup" aria-label="Gedaan openen met"></div></div>
         <div class="veld"><span class="label2">Gedaan open</span><div class="dagen" id="gedaanOpen" role="radiogroup" aria-label="Gedaan open"></div></div>
         <div class="veld"><span class="label2">Gedaan met vlagfilter</span><div class="dagen" id="gedaanVlag" role="radiogroup" aria-label="Gedaan met vlagfilter"></div></div>
+        <div class="veld" id="hintsVeld" hidden><span class="label2">Hints bij knoppen</span><div class="dagen" id="hintsKeuze" role="radiogroup" aria-label="Hints bij knoppen"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="nieuwItemLabel">Nieuw item</span><button class="mveld" id="nieuwItem" type="button" aria-labelledby="nieuwItemLabel nieuwItem" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="lijstMerkLabel">Ster en ↓ achter de lijstnaam</span><button class="schakel" id="swLijstMerk" type="button" role="switch" aria-labelledby="lijstMerkLabel"></button></div>
@@ -965,7 +972,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-209</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-210</div>
   </section>
 </main>
 
@@ -1042,6 +1049,8 @@ function kleurVar(hex) { const k = Object.keys(KLEUR).find((n) => KLEUR[n] === h
    inhoud (standaard niets). icoon(naam, { maat, kleur, dikte, vul, erin }) vult ze in;
    zonder opties precies het oude icoon. Een variant vraag je hier op, niet door de tekst achteraf te bewerken. */
 const ICOON = {
+  /* Een toetsenbord (eigen tekening, 12 dec): het overzicht van de sneltoetsen. */
+  TOETSEN_IC: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14h8"></path></svg>' },
   SMAL: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="3" width="7" height="18" rx="1.5"></rect><path d="M2 9.5l2.5 2.5L2 14.5M22 9.5L19.5 12l2.5 2.5"></path></svg>' },
   PIJL_VOLGENDE: { w: '3.2', s: '<svg class="pijl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="volgende"><path d="M5 12h12M12 6l6 6-6 6"></path></svg>' },
   LIJST_VOL: { m: 24, s: '<svg class="lijstic lijstvol" width="§" height="§" viewBox="0 0 24 24" fill="¤" aria-hidden="true"><rect x="2" y="2.5" width="20" height="8" rx="1.8"></rect><rect x="2" y="13.5" width="20" height="8" rx="1.8"></rect></svg>' },
@@ -3548,6 +3557,7 @@ const KEUZES = {
     leeg: () => { Object.assign(lokaal, { herinner: 'nooit', bewaar: 12, laatst: 0, backupMapNaam: '' }); } },
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
+  hints: { lees: (v) => { hints = v !== '0'; }, waarde: () => (hints ? '' : '0'), leeg: () => { hints = true; } },
   gedaanVlag: { lees: (v) => { gedaanVlag = v === '1'; }, waarde: () => (gedaanVlag ? '1' : ''), leeg: () => { gedaanVlag = false; } },
   gedaanStandaard: { lees: (v) => { gedaanStandaard = ['alles', 'w', 'm', 'k'].indexOf(v) !== -1 ? v : 'w'; }, waarde: () => gedaanStandaard, leeg: () => { gedaanStandaard = 'w'; } },
   gedaanOpen: { lees: (v) => { gedaanOpen = v === 'recent' || v === 'twee' ? v : 'alles'; }, waarde: () => gedaanOpen, leeg: () => { gedaanOpen = 'alles'; } },
@@ -3933,6 +3943,7 @@ let lijstMerk = true;         // Lijsten (per apparaat): ster of ↓ achter de n
 let compact = false;         // compacte modus (per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (per apparaat): op datum in plaats van A–Z
 let platLijst = false;       // Lijsten (per apparaat, alle mappen): één lijst zonder lijstkoppen
+let hints = true;            // Hints bij knoppen (per apparaat, 12 dec): de naam en sneltoets als je er met de muis op staat; alleen met een muis
 let gedaanVlag = false;      // Gedaan (per apparaat, 12 dec): openen met het vlagfilter aan (alleen als je iets volgt)
 let gedaanStandaard = 'w', gedaanOpen = 'alles'; // Gedaan (per apparaat, 11 dec): met welk filter het opent, en of alle dagen open staan, de laatste twee of alleen de meest recente
 let sorteerStandaard = false, platStandaard = false; // waarmee de app opent (Instellingen, 11 dec); de twee hierboven zijn de stand van nu
@@ -6156,7 +6167,7 @@ function gedaanTonen() {
     const rg = document.createElement('div'); rg.className = 'gedaantijd'; rg.setAttribute('role', 'radiogroup'); rg.setAttribute('aria-label', 'Gedaan');
     for (const t of GEDAAN_TIJD) {
       const aan = gedaanStand.filter === t.f, b = document.createElement('button');
-      b.type = 'button'; b.className = 'gedaanfilter' + (aan ? ' aan' : ''); b.dataset.filter = t.f;
+      b.type = 'button'; b.className = 'gedaanfilter' + (aan ? ' aan' : ''); b.dataset.filter = t.f; b.dataset.toets = 'Alt+' + (5 + GEDAAN_TIJD.indexOf(t));
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); b.setAttribute('aria-label', t.lang);
       b.innerHTML = filterKleuren(b, aan, FILTER_KLEUR.alles, t.pad, 20);
       b.addEventListener('click', () => { if (gedaanStand.filter === t.f) return; gedaanStand.filter = t.f; gedaanStand.voorVolg = ''; /* zelf gekozen: dat blijft, ook na de vlag */ gedaanStand.max = perKeer; tekenFilters('.gedaantijd .aan'); tekenLog(); });
@@ -6165,7 +6176,7 @@ function gedaanTonen() {
     fw.appendChild(rg);
     const h = gedaanStand.herhaal, hb = document.createElement('button');
     hb.type = 'button'; hb.className = 'gedaanfilter gedaanherhaal'; hb.setAttribute('aria-pressed', String(h)); hb.setAttribute('aria-label', 'Alleen herhalend');
-    hb.classList.add('aanuit'); hb.style.setProperty('--schakel', kleurVar(FILTER_KLEUR.herhaal)); // aan: een kader, geen vol vlak (12 dec)
+    hb.classList.add('aanuit'); hb.dataset.toets = 'Alt+H'; hb.style.setProperty('--schakel', kleurVar(FILTER_KLEUR.herhaal)); // aan: een kader, geen vol vlak (12 dec)
     hb.innerHTML = filterKleuren(hb, false, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20);
     hb.addEventListener('click', () => { gedaanStand.herhaal = !gedaanStand.herhaal; gedaanStand.max = perKeer; tekenFilters('.gedaanherhaal'); tekenLog(); });
     fw.appendChild(hb);
@@ -6174,7 +6185,7 @@ function gedaanTonen() {
        als zijn inhoud, en de filters rechts blijven op hun plek. */
     { const aan = gedaanStand.volg, n = gedaanRegels().filter((x) => x.volg).length, vb = document.createElement('button');
       vb.type = 'button'; vb.className = 'gedaanfilter gedaanvolg'; vb.setAttribute('aria-pressed', String(aan)); vb.setAttribute('aria-label', 'Alleen wat je volgt, ' + n);
-      vb.classList.add('aanuit'); vb.style.setProperty('--schakel', kleurVar(KLEUR.filterNu));
+      vb.classList.add('aanuit'); vb.dataset.toets = 'Alt+V'; vb.style.setProperty('--schakel', kleurVar(KLEUR.filterNu));
       vb.innerHTML = filterKleuren(vb, false, KLEUR.filterNu, (k) => VLAG_PAD(k), 20) + '<span class="n">' + n + '</span>';
       /* Aan (12 dec, Mark): het tijdfilter naar Alles en alle dagen open, zodat alles wat je volgt in beeld staat; het
          filter van daarvoor wordt onthouden. Uit: terug naar dat filter, tenzij je intussen zelf een filter koos. Wat
@@ -8717,7 +8728,9 @@ bijFormaat(vensterMin);
    de tabbladen (Mappen, Lijsten, Gedaan, Instellingen); Alt+D donker, Alt+L Per lijst / Eén lijst, Alt+O sorteren, Alt+A en Alt+N Acties en Notities tonen. */
 const SNELTOETS = { KeyS: () => smalKan() && (smalWissel(), true), Slash: zoekVakFocus, KeyD: () => (donkerWissel(), true),
   KeyL: () => indelingKiesbaar() && (indelingWisselen(), true), KeyO: () => sorteerbaar() && (sorteringWisselen(), true),
-  KeyA: () => toonToets('acties'), KeyN: () => toonToets('notities') };
+  KeyA: () => toonToets('acties'), KeyN: () => toonToets('notities'),
+  Digit5: () => filterToets({ n: 0 }), Digit6: () => filterToets({ n: 1 }), Digit7: () => filterToets({ n: 2 }), Digit8: () => filterToets({ n: 3 }),
+  Comma: () => filterToets({ stap: -1 }), Period: () => filterToets({ stap: 1 }), KeyH: () => filterToets({ schakel: 'herhaal' }), KeyV: () => filterToets({ schakel: 'vlag' }) };
 /* Alt+A en Alt+N: Acties of Notities tonen aan/uit, op Lijsten (zoals het menu van de titelbalk). */
 function toonToets(wat) {
   if ($('scherm-doen').hidden || deel.el) return false;
@@ -8731,6 +8744,68 @@ document.addEventListener('keydown', (e) => {
   const doe = SNELTOETS[e.code] || (e.key === '/' ? SNELTOETS.Slash : null);
   if (doe && !$('keuze') && doe()) e.preventDefault();
 });
+/* Alt+? (met Shift): het overzicht van de sneltoetsen. */
+document.addEventListener('keydown', (e) => {
+  if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey || e.isComposing || !(e.key === '?' || e.code === 'Slash')) return;
+  e.preventDefault(); if (!$('keuze')) sneltoetsenTonen();
+});
+/* Periodes en schakelaars met het toetsenbord (12 dec, Mark), op Lijsten en in Gedaan: de knop zelf wordt aangetikt, zodat
+   alles gaat als bij een tik. n: de zoveelste periode; stap: vorige of volgende, rondom. */
+function filterToets(o) {
+  const lijsten = !$('scherm-doen').hidden && !deel.el && !$('doenFilters').hidden, gedaan = !$('scherm-gedaan').hidden && gedaanStand.open;
+  if (!lijsten && !gedaan) return false;
+  const per = lijsten ? [...document.querySelectorAll('#doenFilters .filter:not(.aanuit)')] : [...document.querySelectorAll('.gedaantijd .gedaanfilter')];
+  let k = null;
+  if (o.n !== undefined) k = per[o.n];
+  else if (o.stap) { const i = per.findIndex((b) => b.getAttribute(lijsten ? 'aria-pressed' : 'aria-checked') === 'true'); k = per[((i < 0 ? 0 : i) + o.stap + per.length) % per.length]; }
+  else if (o.schakel === 'herhaal') k = document.querySelector(lijsten ? '#doenFilters .filter.aanuit' : '.gedaanherhaal');
+  else if (o.schakel === 'vlag') k = gedaan ? document.querySelector('.gedaanvolg') : null;
+  if (!k) return false;
+  if (lijsten && o.schakel === undefined && k.getAttribute('aria-pressed') === 'true') return true; // al gekozen: geen dubbeltik
+  k.click(); return true;
+}
+/* Het overzicht (Alt+? of het menu van de titelbalk): dezelfde tabel als de hints bij de knoppen. */
+const TOETSEN = [
+  ['Tabbladen', [['Alt+1 … Alt+4', 'Mappen, Lijsten, Gedaan, Instellingen']]],
+  ['Zoeken', [['Alt+/', 'Naar het zoekvak'], ['/  *', 'In alle mappen, in favoriete mappen (vooraan)'], ['^  !  -', 'Vastgezet, belangrijk, onbelangrijk'], ['&  >', 'Herhaal, volgen'], ['#', 'Tag'], ['@  =', 'Map en lijst, lijst in deze map']]],
+  ['Periodes en schakelaars', [['Alt+5 … Alt+8', 'De vier periodes, van links naar rechts'], ['Alt+,  Alt+.', 'Vorige en volgende periode'], ['Alt+H', 'Herhaal aan of uit'], ['Alt+V', 'Vlag aan of uit (Gedaan)']]],
+  ['Weergave', [['Alt+O', 'Sorteren: op datum of A–Z'], ['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht of donker'], ['Alt+S', 'Smal venster']]],
+  ['Vensters', [['Ctrl+Enter', 'Opslaan'], ['Escape', 'Sluiten'], ['Alt+?', 'Dit overzicht']]]
+];
+function sneltoetsenTonen() {
+  sluitKeuze();
+  const k = document.createElement('div');
+  k.id = 'keuze'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-modal', 'true'); k.setAttribute('aria-label', 'Sneltoetsen');
+  k.innerHTML = '<div class="paneel"><div class="kop"><h3>Sneltoetsen</h3><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><div class="toetsen"></div></div>';
+  const doel = k.querySelector('.toetsen');
+  for (const [groep, regels] of TOETSEN) {
+    const g = document.createElement('h4'); g.textContent = groep; doel.appendChild(g);
+    const dl = document.createElement('dl');
+    for (const [toets, naam] of regels) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = toets; dd.textContent = naam; dl.append(dt, dd); }
+    doel.appendChild(dl);
+  }
+  leesPaneelAf(k);
+}
+/* Hints (12 dec, Mark): op een apparaat met een muis krijgt een knop zonder zichtbare tekst de hint van de browser: zijn
+   naam, met de sneltoets erachter (data-toets). Pas gezet als de muis erop komt (niets extra bij het tekenen); staan de
+   hints uit, dan gaat hij er weer af. */
+const HINT_TOETS = { 'tab-mappen': 'Alt+1', 'tab-doen': 'Alt+2', 'tab-gedaan': 'Alt+3', 'tab-instellingen': 'Alt+4', sorteren: 'Alt+O', kopIndeling: 'Alt+L', doenLinks: 'Alt+/', mapLinks: 'Alt+/', gedaanLinks: 'Alt+/' };
+function hintVan(el) {
+  let zicht = false;
+  for (const n of el.childNodes) if ((n.nodeType === 3 && /[A-Za-zÀ-ÿ]{2}/.test(n.textContent)) || (n.nodeType === 1 && !n.classList.contains('vh') && n.tagName !== 'svg' && /[A-Za-zÀ-ÿ]{2}/.test(n.textContent))) { zicht = true; break; }
+  if (zicht) return '';
+  const vh = el.querySelector('.vh'), naam = el.getAttribute('aria-label') || (vh ? vh.textContent.trim() : '');
+  const toets = el.dataset.toets || HINT_TOETS[el.id] || '';
+  return naam ? naam + (toets ? ' (' + toets + ')' : '') : '';
+}
+document.addEventListener('mouseover', (e) => {
+  const el = e.target.closest ? e.target.closest('button, [role="button"]') : null;
+  if (!el) return;
+  if (!hints || !metMuis()) { if (el.dataset.hint) { el.removeAttribute('title'); delete el.dataset.hint; } return; }
+  const t = hintVan(el);
+  if (t) { if (el.getAttribute('title') !== t) { el.setAttribute('title', t); el.dataset.hint = '1'; } }
+  else if (el.dataset.hint) { el.removeAttribute('title'); delete el.dataset.hint; }
+}, { passive: true });
 $('kopIndeling').addEventListener('click', indelingWisselen);
 /* Sorteren kan op Lijsten en in het mapscherm (daar sorteert hij Lijst?). */
 function sorteerbaar() {
@@ -8767,6 +8842,7 @@ function sorteerKiezen(wat) {
   if (wat === 'donker') { donkerWissel(); if (metFocus) kopMenuTerug(); return; }
   if (wat === 'smal') { smalWissel(); if (metFocus) kopMenuTerug(); return; }
   if (wat === 'zoek') { zoekVakFocus(); return; }
+  if (wat === 'toetsen') { sneltoetsenTonen(); return; }
   /* Acties / Notities tonen: aan/uit; de laatste uit zet de andere aan, zodat er altijd iets te zien is. */
   if (wat === 'acties' || wat === 'notities') toonWissel(wat);
   else if (wat === 'lijst' || wat === 'plat') {
@@ -8795,6 +8871,7 @@ function titelMenu(toetsen, x) {
     .concat(opLijsten ? [['acties', ACTIE_IC, metToets('Acties', 'Alt+A'), toonActies, 'vak', true], ['notities', NOT_IC, metToets('Notities', 'Alt+N'), toonNotities, 'vak']] : [])
     .concat([['donker', MAAN_IC(ACCENT), metToets('Donker', 'Alt+D'), isDonker(), 'vak', true]]) // licht/donker wisselen (7 dec)
     .concat(metMuis() && zoekVak() ? [['zoek', icoon('LOEP', { kleur: ACCENT }), 'Zoeken (Alt+/)', false, 'doe', true]] : []) // de sneltoets terug te vinden (8 dec)
+    .concat(metMuis() ? [['toetsen', icoon('TOETSEN_IC', { kleur: ACCENT }), 'Sneltoetsen (Alt+?)', false, 'doe']] : []) // het overzicht (12 dec)
     .concat(smalKan() ? [['smal', icoon('SMAL'), 'Smal venster (' + SMAL_TOETS + ')', !!smalVorig, 'vak']] : []); // de sneltoets achter de naam (8 dec)
   rijen.forEach(([wat, ic, naam, aan, vak, groep], i) => {
     const b = document.createElement('button');
@@ -9434,7 +9511,7 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
     const n = open.filter((a) => inFilter(a.datum, k, vandaag) && !(k === 'ooit' && a.inbox)).length + (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);
     const aan = actief === k;
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'filter';
+    b.type = 'button'; b.className = 'filter'; b.dataset.toets = 'Alt+' + (5 + FILTER_SOORTEN.indexOf(k));
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', FILTER_LANG[k] + ', ' + n);
     b.innerHTML = filterKleuren(b, aan, FILTER_KLEUR[k], FILTER_PAD[k], 20) + '<span class="n">' + n + '</span>';
@@ -9458,7 +9535,7 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
      (open is dan al gefilterd). Vasthouden of rechtsklik: Alles plus Herhaal (het vroegere filter). */
   { const aan = lijstenStand.herhaal, per = actief || 'alles', n = open.filter((a) => !!a.herhaal && inFilter(a.datum, per, vandaag) && !(per === 'ooit' && a.inbox)).length;
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'filter aanuit'; b.dataset.schakel = 'herhaal'; b.style.setProperty('--schakel', kleurVar(FILTER_KLEUR.herhaal));
+    b.type = 'button'; b.className = 'filter aanuit'; b.dataset.schakel = 'herhaal'; b.dataset.toets = 'Alt+H'; b.style.setProperty('--schakel', kleurVar(FILTER_KLEUR.herhaal));
     b.setAttribute('aria-pressed', String(aan)); b.setAttribute('aria-label', FILTER_LANG.herhaal + ', ' + n);
     b.innerHTML = filterKleuren(b, false, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20) + '<span class="n">' + n + '</span>';
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
@@ -10712,6 +10789,7 @@ $('volgendeWeek').addEventListener('click', () => keuzeLijst({ titel: 'Volgende 
   kies: (id) => { zetVolgendeWeek(+id); keuzeBewaren('volgendeWeek'); tekenInstellingen(); } }));
 function tekenInstellingen() {
   if (!centraalModel) return;
+  $('hintsVeld').hidden = !metMuis(); // alleen op een apparaat met een muis
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
   $('openMet').querySelector('span').textContent = openMetTekst();
@@ -10739,6 +10817,8 @@ function tekenInstellingen() {
     /* Gedaan (11 dec): met welk filter het tabblad opent, en wat dan open staat. */
     ['gedaanStandaard', [['alles', 'Alles'], ['w', 'Week'], ['m', 'Maand'], ['k', '3 mnd']], gedaanStandaard, (x) => { gedaanStandaard = x; keuzeBewaren('gedaanStandaard'); }, (x) => GEDAAN_TIJD.find((t) => t.f === x).pad],
     ['gedaanVlag', [['', 'Uit'], ['1', 'Aan']], gedaanVlag ? '1' : '', (x) => { gedaanVlag = x === '1'; keuzeBewaren('gedaanVlag'); }],
+    /* Hints (12 dec): alleen te zien op een apparaat met een muis. */
+    ['hintsKeuze', [['0', 'Uit'], ['', 'Aan']], hints ? '' : '0', (x) => { hints = x !== '0'; keuzeBewaren('hints'); }],
     ['gedaanOpen', [['alles', 'Alles'], ['twee', 'Laatste 2'], ['recent', 'Laatste 1']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {
     const el = $(id); el.innerHTML = '';
     for (const [waarde, naam] of keuzes) {

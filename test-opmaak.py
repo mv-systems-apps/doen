@@ -483,6 +483,13 @@ async def main():
           const res = [n.top - kr.bottom, t.top - n.bottom, kk.top - t.bottom, l.top - kk.bottom, tg.top - l.bottom, p.top - tg.bottom].map(Math.round).join('/') + (kl.width <= 1 ? '' : ' label zichtbaar') + '|' + (new Set(bs.map((b) => Math.round(b.top))).size === 1) + '|' + (Math.round(bs[0].left + 4) === Math.round(n.left) && Math.round(bs[7].right - 4) === Math.round(n.right));
           window.__doen.sluitKeuze(); return res; }''')
         check('venster Map: overal 12 px tussen kop, velden, kleuren (zonder label, 1 dec avond) en knoppen, ook rond het veld Tags (11 dec); de acht kleuren op één rij, gelijk met de velden (1 dec)', r == '12/12/12/12/12/12|true|true', r)
+        # Het overzicht van de sneltoetsen (12 dec): past binnen het scherm (smal: schuifbaar), toets en uitleg naast elkaar, de
+        # toets op één regel.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); sneltoetsenTonen(); await w();
+          const pn = document.querySelector('#keuze .paneel').getBoundingClientRect(), dts = [...document.querySelectorAll('#keuze .toetsen dt')], dds = [...document.querySelectorAll('#keuze .toetsen dd')];
+          const uit = [pn.top >= 0 && pn.bottom <= innerHeight + 1 && pn.left >= 0 && pn.right <= innerWidth + 1, dts.length >= 15 && dts.every((x, i) => x.getBoundingClientRect().height < 30 && dds[i].getBoundingClientRect().left > x.getBoundingClientRect().right), document.querySelector('#keuze .toetsen').scrollWidth <= document.querySelector('#keuze .toetsen').clientWidth].join('/');
+          sluitKeuze(); return uit; }''')
+        check('overzicht sneltoetsen: binnen het scherm, toets (één regel) en uitleg naast elkaar, niets breder dan het venster', r == 'true/true/true', r)
         # Schakelaars (12 dec, Mark): Herhaal op Lijsten en vlag en Herhaal in Gedaan krijgen aan een kader in hun eigen kleur
         # met een licht vlak (geen vol vlak); de gekozen periode houdt zijn volle vlak; in licht en donker leesbaar.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = [];

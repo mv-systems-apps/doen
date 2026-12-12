@@ -620,7 +620,7 @@ module.exports = async () => {
     const mm = w.matchMedia; w.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(w, q));
     const n1 = await menuNamen();
     const zk = [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'zoek');
-    controle('laptop: de sneltoets achter wat hij zou kiezen, en onderaan Zoeken (Alt+/) als gewone menukeuze', n1 === 'Op datum (Alt+O),A–Z,Per lijst,Eén lijst (Alt+L),Acties (Alt+A),Notities (Alt+N),Donker (Alt+D),Zoeken (Alt+/)' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
+    controle('laptop: de sneltoets achter wat hij zou kiezen, en onderaan Zoeken (Alt+/) en Sneltoetsen (Alt+?, 12 dec) als gewone menukeuzes', n1 === 'Op datum (Alt+O),A–Z,Per lijst,Eén lijst (Alt+L),Acties (Alt+A),Notities (Alt+N),Donker (Alt+D),Zoeken (Alt+/),Sneltoetsen (Alt+?)' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
     zk.click(); await stil(30);
     controle('Zoeken in het menu: de focus in het zoekveld, menu dicht', d.activeElement === d.getElementById('doenTekst') && d.getElementById('sorteerMenu').hidden);
     d.getElementById('doenTekst').blur();
@@ -665,6 +665,66 @@ module.exports = async () => {
     d.getElementById('tab-instellingen').click(); await stil(40); d.getElementById('swTitelSorteren').click(); await stil(60); d.getElementById('tab-doen').click(); await stil(40);
     controle('weer aan: de knop terug', !knop.hidden);
     w.close();
+  }
+
+  /* 5zEC. Stap 2 (12 dec, Mark): sneltoetsen voor periodes en schakelaars, het overzicht (Alt+? en het menu), hints bij
+     knoppen (alleen met een muis, uit te zetten). */
+  if (deel('5zEC sneltoetsen voor filters, overzicht en hints (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od, { gedaanStandaard: 'w' }); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ik101', velden: { naam: 'Vandaag', datum: vandaag } }, { actie: 'nieuw', soort: 'item', id: 'ik102', velden: { naam: 'Af', klaar: vandaag + 'T10:00', volg: '1' } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(80);
+    const alt = async (code, key, shift) => { d.dispatchEvent(new w.KeyboardEvent('keydown', { code, key: key || '', altKey: true, shiftKey: !!shift, bubbles: true, cancelable: true })); await stil(80); };
+    const per = () => w.eval('lijstenStand.filter'), her = () => w.eval('lijstenStand.herhaal');
+    await alt('Digit6'); const a6 = per(); await alt('Digit8'); const a8 = per(); await alt('Digit5'); const a5 = per();
+    controle('Lijsten: Alt+5 t/m 8 kiezen de vier periodes (Alles, Nu, Later, Ooit)', a6 === 'nu' && a8 === 'ooit' && a5 === 'alles', [a6, a8, a5].join());
+    await alt('Comma'); const p0 = per(); await alt('Period'); const p3 = per(); await alt('Period'); const p1 = per(); await alt('Comma'); const p4 = per();
+    controle('Alt+komma vorige (vanaf Alles rondom naar Ooit), Alt+punt volgende (terug naar Alles, dan Nu), Alt+komma weer terug', p0 === 'ooit' && p3 === 'alles' && p1 === 'nu' && p4 === 'alles', [p0, p3, p1, p4].join());
+    await alt('KeyH'); const h1 = her(); await alt('KeyH');
+    controle('Alt+H zet Herhaal aan en weer uit', h1 === true && her() === false);
+    await alt('KeyV');
+    controle('Alt+V doet op Lijsten niets', per() === 'alles' && her() === false);
+    d.getElementById('tab-gedaan').click(); await stil(120);
+    const gf = () => d.querySelector('#scherm-gedaan .gedaantijd .gedaanfilter[aria-checked="true"]').dataset.filter, vlag = () => d.querySelector('.gedaanvolg').getAttribute('aria-pressed') === 'true', gh = () => d.querySelector('.gedaanherhaal').getAttribute('aria-pressed') === 'true';
+    await alt('Digit7'); const g7 = gf(); await alt('Period'); const g8 = gf(); await alt('Period'); const g5 = gf();
+    controle('Gedaan: Alt+7 kiest Maand; Alt+punt loopt door naar 3 mnd en rondom naar Alles', g7 === 'm' && g8 === 'k' && g5 === 'alles', [g7, g8, g5].join());
+    await alt('KeyV'); const v1 = vlag(); await alt('KeyV'); await alt('KeyH'); const gh1 = gh(); await alt('KeyH');
+    controle('Gedaan: Alt+V zet de vlag aan en uit, Alt+H Herhaal', v1 === true && vlag() === false && gh1 === true && gh() === false);
+    await alt('Slash', '?', true);
+    const k = d.getElementById('keuze');
+    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken,Periodes en schakelaars,Weergave,Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
+    w.eval('sluitKeuze()'); await stil(30);
+    /* Hints: met een muis krijgt een knop zonder zichtbare tekst zijn naam en de toets; zonder muis of met de instelling uit niet. */
+    d.getElementById('tab-doen').click(); await stil(80);
+    const over = async (el) => { el.dispatchEvent(new w.MouseEvent('mouseover', { bubbles: true })); await stil(10); return el.getAttribute('title') || ''; };
+    const nu = () => [...d.querySelectorAll('#doenFilters .filter')][1], hk = () => d.querySelector('#doenFilters .filter.aanuit');
+    const zonderMuis = await over(nu());
+    w.eval('metMuis = () => true');
+    const t1 = await over(nu()), t2 = await over(hk()), t3 = await over(d.getElementById('tab-gedaan')), t4 = await over(d.getElementById('doenPlus'));
+    controle('hints: zonder muis geen; met een muis de naam en de toets ("Nu, 1 (Alt+6)", "… (Alt+H)", "Gedaan (Alt+3)")', zonderMuis === '' && /^Nu, \d+ \(Alt\+6\)$/.test(t1) && /\(Alt\+H\)$/.test(t2) && t3 === 'Gedaan (Alt+3)' && t4.length > 2, [zonderMuis, t1, t2, t3, t4].join(' | '));
+    { const naam = d.querySelector('#scherm-doen .actierij .tekstknop'); const tn = await over(naam);
+      controle('een knop met zichtbare tekst (de naam van een regel) krijgt geen hint', tn === '', tn); }
+    { d.getElementById('tab-mappen').click(); await stil(80); const mn = d.querySelector('#mapLijst .maprij[data-id] button.nm'); const tm = await over(mn);
+      controle('ook niet als die knop een eigen naam voor de schermlezer heeft (de naam van een map)', !!mn.getAttribute('aria-label') && tm === '', tm); d.getElementById('tab-doen').click(); await stil(80); }
+    d.getElementById('kopMenuKnop').click(); await stil(40);
+    const mi = [...d.querySelectorAll('#sorteerMenu button')].find((b) => /Sneltoetsen \(Alt\+\?\)/.test(b.textContent));
+    controle('het menu van de titelbalk (met een muis): Sneltoetsen (Alt+?)', !!mi); if (mi) { mi.click(); await stil(40); }
+    controle('een tik daarop opent het overzicht', !!d.getElementById('keuze') && d.getElementById('keuze').getAttribute('aria-label') === 'Sneltoetsen'); w.eval('sluitKeuze()'); await stil(30);
+    d.getElementById('tab-instellingen').click(); await stil(80);
+    { const blok = d.querySelector('[data-klap="lijsten"]'); if (!blok.querySelector('.kaart') || blok.querySelector('.kaart').hidden) { const kb = blok.querySelector('.kopbalk'); (kb.querySelector('[aria-expanded]') || kb).click(); await stil(60); } }
+    const hkn = () => [...d.querySelectorAll('#hintsKeuze [role="radio"]')];
+    controle('Instellingen (met een muis): Hints bij knoppen, Uit en Aan, Aan gekozen', !d.getElementById('hintsVeld').hidden && hkn().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit,Aan*', hkn().map((b) => b.textContent).join());
+    hkn()[0].click(); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(80);
+    const uit = await over(nu());
+    controle('hints uit: bewaard, en de hint gaat van de knop af', w.eval('hints') === false && (await w.__doen.kvGet('hints')) === '0' && uit === '', uit);
+    w.eval('metMuis = () => false'); d.getElementById('tab-instellingen').click(); await stil(80);
+    controle('zonder muis staat de instelling er niet', d.getElementById('hintsVeld').hidden);
+    w.close();
+    { const w2 = await start(od, { hints: '0' }); await rust(800);
+      controle('de instelling is bij het starten gelezen', w2.eval('hints') === false); w2.close(); }
   }
 
   /* 5zDZ. Weergave en Sorteren als standaard in Instellingen (11 dec), zoals Standaard tonen: daarmee opent de app; wisselen
