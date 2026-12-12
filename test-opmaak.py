@@ -372,6 +372,20 @@ async def main():
           donkerZetten({ stand: 'uit' }); tekenMappen(); window.__doen.toonScherm('doen'); await w();
           return uit; }''')
         check('volgordeknop ingedrukt, donker: witte puntjes op het vlak', r == 'rgb(255, 255, 255)|true', r)
+        # Universal pin (12 dec, Mark): het seintje "+n" staat direct rechts van de punaise in de kop Vastgezet, op dezelfde
+        # hoogte, en is in beide standen leesbaar.
+        r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250)), uit = [];
+          const soort = Object.keys(VELDEN).find((k) => /map/.test(k));
+          for (const id of ['mproef01', 'mproef02']) centraalModel.mappen.set(id, recordUitJson(soort, id, { naam: 'Proef ' + id, vast: '1' }));
+          const lum = (c) => { const [r, g, b] = c.match(/[0-9.]+/g).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          for (const stand of ['uit', 'aan']) { donkerZetten({ stand }); afgeleid(); toonScherm('doen'); tekenLijsten(); await w();
+            const k = document.querySelector('.pinelders'); if (!k) { uit.push('geen seintje'); continue; }
+            const pin = k.parentElement.querySelector('svg').getBoundingClientRect(), b = k.getBoundingClientRect(), st = getComputedStyle(k);
+            const a = lum(st.color), o = lum(st.backgroundColor), c = (Math.max(a, o) + 0.05) / (Math.min(a, o) + 0.05);
+            const gat = b.left - pin.right, mid = Math.abs((b.top + b.bottom) / 2 - (pin.top + pin.bottom) / 2);
+            uit.push([k.textContent, gat >= 4 && gat <= 16, mid <= 1.5, c >= 4.5, b.height >= 24].join('/')); }
+          donkerZetten({ stand: 'uit' }); for (const id of ['mproef01', 'mproef02']) centraalModel.mappen.delete(id); afgeleid(); tekenLijsten(); await w(); return uit.join(); }''')
+        check('universal pin: "+2" direct rechts van de punaise, op dezelfde hoogte, leesbaar in licht en donker', r == '+2/true/true/true/true,+2/true/true/true/true', r)
         # Openklappen in Gedaan (11 dec, gemeten): rijen buiten beeld hebben een geschatte hoogte, waardoor de dagkop na het
         # schuiven achter de vaste kop of uit beeld kwam (oude code: 14 px erachter of 37 px boven de rand). Nu: de dagkop
         # staat direct onder de vaste kop, ook als de dag vanaf de onderrand wordt opengeklapt.

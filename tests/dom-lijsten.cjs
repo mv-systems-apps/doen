@@ -1262,7 +1262,12 @@ module.exports = async () => {
     knop.click(); await stil(20);
     tl.querySelector('[data-menu="/"]').click(); await stil(30);
     controle('/: het vak begint met / (zoeken in alle mappen), menu dicht', vak.value === '/' && tl.getAttribute('role') !== 'menu' && d.activeElement === vak, vak.value);
-    controle('alleen een zoekteken in het vak (7 dec): links blijft het menu (om er een bij te kiezen)', knop.getAttribute('aria-label') === 'Zoeken' && knop.getAttribute('aria-haspopup') === 'menu');
+    controle('alleen een zoekteken in het vak (12 dec): het vak heeft de focus, dus links de terugpijl, geen menu', knop.getAttribute('aria-label') === 'Annuleren' && !knop.hasAttribute('aria-haspopup'));
+    vak.blur(); await stil(20);
+    controle('ook zonder focus: met alleen een zoekteken blijft het de terugpijl', knop.getAttribute('aria-label') === 'Annuleren');
+    knop.click(); await stil(30);
+    controle('de terugpijl: vak leeg, weer het vergrootglas met het menu', vak.value === '' && knop.getAttribute('aria-label') === 'Zoeken' && knop.getAttribute('aria-haspopup') === 'menu', vak.value);
+    knop.click(); await stil(20); tl.querySelector('[data-menu="/"]').click(); await stil(30);
     d.querySelector('#balk-doen .wis').click(); await stil(30); vak.blur(); await stil(20);
     controle('het kruisje: vak weer leeg, het vergrootglas', vak.value === '' && knop.getAttribute('aria-label') === 'Zoeken');
     knop.click(); await stil(20);
@@ -1733,13 +1738,6 @@ module.exports = async () => {
     controle('* alleen: alles open in de favoriete mappen (Huis), niet Werk', namen() === 'Brood,Kaas,Melk', namen());
     await typ('*mel');
     controle('*mel: zoeken in de favoriete mappen', namen() === 'Melk', namen());
-    await typ('^'); vak.blur(); await stil(20);
-    const menuKies = async (k) => { knop.click(); await stil(20); const b = tl.querySelector('[data-menu="' + k + '"]'); if (!b) return false; b.click(); await stil(30); return true; };
-    const knopLabel = knop.getAttribute('aria-label');
-    await menuKies('!');
-    controle('menu: ! komt bij het teken dat er al staat (^ wordt ^!), toetsenbord blijft open', vak.value === '^!' && d.activeElement === vak, vak.value);
-    vak.blur(); await stil(20); await menuKies('-');
-    controle('menu: - vervangt ! (^-)', vak.value === '^-', [vak.value, knopLabel]);
     await typ('^!Bellen'); vak.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await rust(400);
     const nieuw = [...w.__doen.huidigModel().items.values()].find((r) => r.naam === 'Bellen');
     controle('toevoegen met ^!: het nieuwe item heet Bellen, vastgezet en belangrijk', !!nieuw && nieuw.vast === '1' && nieuw.prio === 'hoog', nieuw);

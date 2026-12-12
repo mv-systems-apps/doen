@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-yzCT0rrWlE7VUJ2ZpABlVGYDUT+xPTglB3aujRGzyxo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-gU88z//S5oKwY/BZP221BSbeMQriPoJLQObzkDTwqlk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -352,7 +352,7 @@
   .rijmenu .menuvink{margin-left:auto;padding-left:12px;display:inline-flex}
   .merkuit{display:inline-flex}
   .merkuit svg :is(path,circle){fill:var(--merk-uit);stroke:none}
-  .pinelders{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 8px;border:1px solid var(--lijn);border-radius:var(--r);background:var(--oppervlak);color:var(--accent);font-size:15px;font-weight:600;cursor:pointer}
+  .pinelders{display:inline-flex;align-items:center;height:28px;padding:0 8px;border:1px solid var(--lijn);border-radius:var(--r);background:var(--oppervlak);color:var(--accent);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .mappin{display:inline-flex;align-items:center;gap:2px;color:var(--grijs);font-size:15px;margin-right:4px;flex-shrink:0}
   .gedaanrij .nm.metvlag{display:flex;align-items:center}
   .gedaanrij .nmt{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -1341,13 +1341,6 @@ function zoekTekens(tekst) {
 /* De tekens van u als tekst, in vaste volgorde: / of *, dan ^, dan ! of -. */
 function tekensTekst(u) {
   return (u.fav ? '*' : u.alle ? '/' : '') + (u.vast ? '^' : '') + (u.prio === 'hoog' ? '!' : u.prio === 'laag' ? '-' : '');
-}
-/* Een teken uit het zoekmenu erbij: vooraan bij de andere tekens, in vaste volgorde; / en * en ! en - wisselen. */
-function zoekTekenErbij(tekst, c) {
-  const u = zoekTekens(tekst);
-  if (c === '/') { u.alle = true; u.fav = false; } else if (c === '*') { u.fav = true; u.alle = false; } else if (c === '^') u.vast = true;
-  else if (c === '!') u.prio = 'hoog'; else if (c === '-') u.prio = 'laag';
-  return tekensTekst(u) + u.rest;
 }
 
 /* Invoer van de gebruiker: één regel, platte tekst: geen stuurtekens, geen onzichtbare of richting-tekens, geen
@@ -8137,8 +8130,8 @@ function pinVeldBij(goed) {
   }
   if (hs.length) handelen(hs);
 }
-/* Het signaal rechts in de kop Vastgezet: een punaise met het aantal andere mappen waar iets vastgezet staat; een tik
-   opent het tabblad Mappen (daar staat de punaise bij die mappen). */
+/* Het signaal in de kop Vastgezet: direct rechts van de punaise "+n", het aantal andere mappen waar iets vastgezet
+   staat; een tik opent het tabblad Mappen (daar staat de punaise bij die mappen). */
 function pinElders() {
   if (!centraalModel) return 0;
   const vandaag = datumTekst(new Date());
@@ -8149,8 +8142,8 @@ function pinElders() {
 function pinEldersKnop(n) {
   const k = document.createElement('button');
   k.type = 'button'; k.className = 'pinelders'; k.id = 'pinElders'; k.setAttribute('aria-label', 'Vastgezet in ' + telTekst(n, 'andere map', 'andere mappen'));
-  k.innerHTML = icoon('PIN', { vul: ACCENT, maat: 16 }) + '<span></span>'; k.lastChild.textContent = String(n);
-  k.addEventListener('click', () => $('tab-mappen').click());
+  k.textContent = '+' + n; // direct rechts van de punaise van de kop: er zijn er nog meer (12 dec, Mark)
+  k.addEventListener('click', (e) => { e.stopPropagation(); $('tab-mappen').click(); });
   return k;
 }
 /* Volgen: de vlag (als pad voor een filterknop, en als teken achter de naam in Gedaan). */
@@ -8530,6 +8523,7 @@ function lijstenBlok(doel, sleutel, titel, rijen, vandaag, o) {
     const kn = kop.querySelector('.kopnaam');
     kn.textContent = ''; kn.classList.add('pinkop'); kn.innerHTML = o.uitstel ? icoon('UITSTEL', { kleur: ACCENT }) : o.inbox ? INBOX_VOL : PIN(true);
     const t = document.createElement('span'); t.textContent = titel; t.className = 'vh'; kn.appendChild(t);
+    if (o.pinBij) kn.appendChild(pinEldersKnop(o.pinBij));
   }
   if (kop) { const h = alsKop(kop); if (o.lijstId !== undefined) h.setAttribute('aria-label', titel); sec.appendChild(h); } // de kop heet de lijst, niet "Nieuw item in …"
   if (open) {
@@ -9319,7 +9313,8 @@ function tekenLijsten() {
   let eerste = true;
   for (const [sleutel, titel, rijen, o] of blokken) {
     const extra = eerste && titel && alles && !(o && o.leeg) ? { alles } : {};
-    if (sleutel === 'vast' && elders) { const kn = pinEldersKnop(elders); if (extra.alles) extra.alles.prepend(kn); else { const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(kn); extra.knop = w; } }
+    /* Het seintje staat in de kop zelf (naast de punaise); de kop is dan geen knop maar een rij (een lege knoppenplek als er geen alles klappen is). */
+    if (sleutel === 'vast' && elders) { extra.pinBij = elders; if (!extra.alles) { const w = document.createElement('span'); w.className = 'kopknoppen'; extra.knop = w; } }
     lijstenBlok(doel, sleutel, titel, rijen, vandaag, Object.assign({}, o, extra));
     if (titel && !(o && o.leeg)) eerste = false;
   }
@@ -9559,10 +9554,9 @@ $('doenTekst').addEventListener('input', tekenLijsten);
 function linksKnop(knopId, vakId, opnieuwTekenen, menuTik) {
   const knop = $(knopId), vak = $(vakId);
   const bij = () => {
-    /* Staan er alleen zoektekens in het vak (^, ^!, *…), dan blijft het het menu: zo kies je er nog een bij (7 dec);
-       leegmaken doet het kruisje in het vak. */
-    const alleenTekens = !!menuTik && vak.value.trim() !== '' && zoekTekens(vak.value).rest.trim() === '' && zoekTekens(vak.value).teken !== '';
-    const typen = !alleenTekens && (document.activeElement === vak || vak.value !== '');
+    /* Staat er iets in het vak of heeft het de focus, dan de terugpijl; ook als er alleen zoektekens staan (12 dec, Mark:
+       een keuze uit het menu geeft het vak de focus, dus hoort de pijl erbij). Nog een teken erbij: typen. */
+    const typen = document.activeElement === vak || vak.value !== '';
     knop.innerHTML = typen ? TERUG_PIJL : LOEP;
     knop.setAttribute('aria-label', typen ? 'Annuleren' : 'Zoeken');
     if (!typen && menuTik) knop.setAttribute('aria-haspopup', 'menu'); else knop.removeAttribute('aria-haspopup');
@@ -9613,7 +9607,8 @@ function zoekMenu(knop, vak, keuzes) {
     b.addEventListener('mousedown', (e) => e.preventDefault());
     b.addEventListener('click', () => {
       zoekMenuDicht();
-      vak.value = ZOEKTEKENS.indexOf(k) !== -1 ? zoekTekenErbij(vak.value, k) : k;
+      /* Het menu is er alleen bij een leeg vak (12 dec): het teken komt erin; nog een teken erbij typ je. */
+      vak.value = k;
       vak.focus(); vak.setSelectionRange(vak.value.length, vak.value.length); vak.dispatchEvent(new Event('input'));
     });
     tagLijst.appendChild(b);

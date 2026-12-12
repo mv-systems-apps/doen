@@ -509,7 +509,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const mapStand = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, zoekTekenErbij, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
   return mapStand.__k;
 }
 const K = kern();
@@ -1535,9 +1535,6 @@ controle('zoektekens (7 dec): / of * alleen als eerste, ^ ! - daarna in elke vol
     '[melk] ^[melk] ^hoog[melk] *^hoog[kaas] /^[] laag[] /[*x] laag[x] ^[#werk] [melk!] []')
     && gelijk([v('^/melk'), v('!*'), v(' / ^x')].join(' '), '^[/melk] hoog[*] /^[x]');
 });
-controle('zoektekens: een teken uit het menu komt vooraan, in vaste volgorde; / en *, ! en - wisselen', () => gelijk(
-  [K.zoekTekenErbij('', '*'), K.zoekTekenErbij('melk', '^'), K.zoekTekenErbij('^melk', '!'), K.zoekTekenErbij('!^melk', '-'), K.zoekTekenErbij('*^x', '/'), K.zoekTekenErbij('/x', '*'), K.zoekTekenErbij('^', '^')].join(' '),
-  '* ^melk ^!melk ^-melk /^x *x ^'));
 
 /* ---------- meerdere bestanden (stap 6) ---------- */
 controle('bestanden: doen.json en doen_<id>.json; het doel van een handeling (zonder b: doen.json); alleen geldige doelen', () => gelijk(

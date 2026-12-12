@@ -841,3 +841,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - tekenWolk zet het teken in het wolkje (#wolkTeken): offline de streep (WOLK_STREEP), anders het vinkje (WOLK_VINK);
   klasse offline op #wolk. Test in dom-sync (bij de bestaande offline-controle), mutatie, opmaakcontrole.
+
+## 18dz — 197: terugpijl na een menukeuze, seintje "+n" naast de punaise (Mark, 12 dec)
+
+- linksKnop: de terugpijl zodra het vak de focus heeft of iets bevat, ook met alleen zoektekens (de uitzondering van
+  7 dec is weg). Gevolg: het menu is er alleen bij een leeg vak; zoekTekenErbij (teken erbij via het menu) is daarmee
+  dode code en verwijderd, met zijn kerntest en mutatie. Tekens combineren blijft kunnen door te typen.
+- pinEldersKnop: tekst "+n", geen eigen punaise, in de kop direct rechts van de punaise (lijstenBlok, o.pinBij); een tik
+  gaat naar Mappen en klapt het blok niet in of uit (stopPropagation). Tests in dom-mappen (5zE2) en dom-lijsten,
+  vier mutaties, opmaakcontrole (plaats, hoogte, contrast in licht en donker).

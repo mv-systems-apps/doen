@@ -1067,7 +1067,7 @@ module.exports = async () => {
     controle('en het staat zo in OneDrive (doen.json)', (() => { const j = JSON.parse(od.bestanden['doen.json'].tekst); return j.mappen[werk].vast === '1' && j.mappen[golf].vast === dag(1) && j.mappen[huis].vast === undefined; })());
     d.getElementById('tab-doen').click(); await stil(60);
     const sig = () => d.getElementById('pinElders'), vast = () => d.querySelector('#doenLijst [data-blok="vast"]');
-    controle('in Huis (zelf niets vast): toch de kop Vastgezet, bovenaan, zonder regels; het signaal telt de andere mappen waar nu iets vast staat (1: Werk; Golf pas morgen)', !!vast() && d.querySelector('#doenLijst [data-blok]') === vast() && !vast().querySelector('.actierij') && !!sig() && sig().textContent === '1' && sig().getAttribute('aria-label') === 'Vastgezet in 1 andere map' && !sig().hasAttribute('aria-haspopup'), sig() && sig().getAttribute('aria-label'));
+    controle('in Huis (zelf niets vast): toch de kop Vastgezet, bovenaan, zonder regels; het seintje "+1" direct rechts van de punaise in de kop (12 dec), zonder eigen punaise: de andere mappen waar nu iets vast staat (Werk; Golf pas morgen)', !!vast() && d.querySelector('#doenLijst [data-blok]') === vast() && !vast().querySelector('.actierij') && !!sig() && sig().textContent === '+1' && !sig().querySelector('svg') && sig().parentElement.classList.contains('kopnaam') && sig().previousElementSibling && sig().getAttribute('aria-label') === 'Vastgezet in 1 andere map' && !sig().hasAttribute('aria-haspopup'), sig() && sig().getAttribute('aria-label'));
     controle('de dag: Golf telt vanaf zijn terugkomdag (morgen wel, vandaag niet)', w.eval("pinActief('" + golf + "', '" + dag(1) + "')") === true && w.eval("pinActief('" + golf + "', '" + dag(0) + "')") === false);
     { const zoek = d.getElementById('doenTekst'); zoek.value = 'Gewoon'; zoek.dispatchEvent(new w.Event('input')); await stil(60);
       controle('tijdens zoeken: geen signaal', !sig());
@@ -1083,7 +1083,8 @@ module.exports = async () => {
       w.eval("pinVeldBij(['" + werk + "'])"); await stil(80);
       controle('het veld zetten: niet zolang er voor die map iets in de wachtrij staat, niet voor een map buiten de ronde, wel direct na een goede ronde', metWacht === 0 && nietInRonde === 0 && (tel() === 1 || veld(werk) === '1'), [metWacht, nietInRonde, tel(), veld(werk)].join());
       await rust(3000); }
-    sig().click(); await stil(80);
+    { const open0 = !!vast().querySelector('.lijst') || vast().querySelector('[aria-expanded]') && vast().querySelector('[aria-expanded]').getAttribute('aria-expanded'); sig().click(); await stil(80);
+      controle('een tik op het seintje klapt het blok Vastgezet niet in of uit', w.eval("blokDicht('vast')") === false, String(open0)); }
     const pin = (id) => { const r = d.querySelector('#scherm-mappen .maprij[data-id="' + id + '"]'); const p = r && r.querySelector('.mappin'); return p ? (p.textContent === '' ? 'pin' : 'pin+' + p.textContent) : ''; };
     controle('een tik op het signaal: geen venster, het tabblad Mappen; daar een punaise (zonder getal) bij Werk, niet bij Golf en Huis', !d.getElementById('keuze') && !d.getElementById('scherm-mappen').hidden && pin(werk) === 'pin' && pin(golf) === '' && pin(huis) === '', [pin(werk), pin(golf), pin(huis)].join(' ; '));
     await kiesMapNaam(w, d, 'Werk'); await rust(1500); d.getElementById('tab-doen').click(); await stil(60);
@@ -1097,7 +1098,7 @@ module.exports = async () => {
        Werk is opgehaald of ingelezen. */
     { const w2 = await start(od); await rust(2000); const d2 = w2.document; d2.getElementById('tab-doen').click(); await stil(60);
       const s2 = d2.getElementById('pinElders');
-      controle('een ander apparaat: het signaal uit het hoofdbestand (1), zonder de map op te halen of in te lezen', !!s2 && s2.textContent === '1' && !w2.__doen.modellen.has(werk), s2 && s2.textContent);
+      controle('een ander apparaat: het signaal uit het hoofdbestand (1), zonder de map op te halen of in te lezen', !!s2 && s2.textContent === '+1' && !w2.__doen.modellen.has(werk), s2 && s2.textContent);
       w2.close(); }
   }
 

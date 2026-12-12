@@ -213,7 +213,7 @@ het doosje van Gedaan.
   ronde al mee, en het werkt ook voor mappen zonder kopie op dit apparaat. Een map die hier in het geheugen staat (de
   gekozen map, of met eigen wijzigingen onderweg) telt de app zelf, zodat je eigen wijziging meteen klopt.
   **Scherm:** in Mappen een punaise bij elke map waar iets vastgezet in beeld staat; op Lijsten in de kop Vastgezet
-  rechts een punaise met het aantal ándere mappen (de kop staat er dan ook als de eigen map niets vast heeft; niet
+  direct rechts van de punaise een seintje "+n" (12 dec, zonder eigen punaise: het plusje zegt dat er nog meer is) met het aantal ándere mappen (de kop staat er dan ook als de eigen map niets vast heeft; niet
   tijdens zoeken); een tik opent het tabblad Mappen. Zonder map telt niet mee. Na de update vult het veld zich per map
   zodra een apparaat die map synchroniseert; één keer zoeken in alle mappen (/) zet alles in één keer goed.
   Wat kan afwijken: valt een apparaat uit tussen het schrijven van de map en van het hoofdbestand, of lopen de klokken
@@ -269,9 +269,10 @@ het doosje van Gedaan.
   zoektekst: `/` alle mappen of `*` favoriete mappen (alleen als eerste teken), dan `^` vastgezet, `!` belangrijk,
   `-` onbelangrijk (de laatste van ! en - wint). Lijsten: alle vijf (`*` of een filter zonder tekst toont alles open wat past; `/` zonder
   tekst niets); toevoegen met `^ ! -` geeft het nieuwe item die eigenschap, met `/ *` voeg je niets toe. Mappen: `*`
-  (alleen de favoriete mappen) en `#`. Map- en lijstscherm: `^ ! -` en `#`. Menu: / bovenaan, dan *. Het menu zet het
-  teken erbij (vaste volgorde); staan er alleen tekens in het vak, dan blijft links het menu (leegmaken: het
-  kruisje). ! en ↓ zijn geen aan-uitknop meer en worden niet meer per apparaat bewaard.
+  (alleen de favoriete mappen) en `#`. Map- en lijstscherm: `^ ! -` en `#`. Menu: / bovenaan, dan *. Het menu is er
+  alleen bij een leeg vak en zet het teken erin; het vak krijgt de focus en links staat dan de terugpijl, ook als er
+  alleen tekens staan (12 dec, versie 197; daarvoor bleef het menu staan om een teken erbij te kiezen). Nog een teken
+  erbij typ je. ! en ↓ zijn geen aan-uitknop meer en worden niet meer per apparaat bewaard.
 - Bij @ boven de balk: Map? bovenaan, dan de mappen; na een map Lijst? bovenaan, dan de lijsten. Na het kiezen van een
   lijst een spatie erachter en het toetsenbord blijft open (door met de zoekterm).
   Ook namen waar de getypte tekst ergens in staat: eerst wat ermee begint, dan een woord dat ermee begint, dan de rest
