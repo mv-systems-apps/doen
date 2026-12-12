@@ -922,3 +922,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   (knoppen .mic met de naam voor de schermlezer, aria-checked voor de stand). Focus bij openen op de eerste regel.
 - aantalHoe(n): verder dan 99 dagen of weken ">99" en te laat "<99" (regel en datumveld); test in 5z49, twee mutaties.
 
+## 18ej — 206: Gedaan met vlagfilter (Mark, 12 dec)
+
+- Instelling gedaanVlag (KEUZES, per apparaat); gedaanTonen zet volg aan met voorVolg = het standaardfilter, als er iets
+  gevolgd wordt en niet vanuit zoeken. Deel 5zE9 in dom-archief, drie mutaties.
+

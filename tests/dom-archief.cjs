@@ -690,6 +690,40 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zE9. Gedaan met vlagfilter (12 dec, Mark): een instelling; aan = openen met de vlag aan (Alles, alles open), vlag uit =
+     naar de standaard; niet als je niets volgt en niet vanuit zoeken. */
+  if (deel('5zE9 Gedaan met vlagfilter: instelling (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od, { gedaanStandaard: 'w', gedaanOpen: 'recent', gedaanVlag: '1' }); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ix001', velden: { naam: 'Vandaag af', klaar: dagTerug(0) } }, { actie: 'nieuw', soort: 'item', id: 'ix002', velden: { naam: 'Eergisteren af', klaar: dagTerug(2) } },
+      { actie: 'nieuw', soort: 'item', id: 'ix003', velden: { naam: 'Lang geleden af', klaar: dagTerug(20) } }], huis)); await stil(80);
+    const filter = () => { const b = d.querySelector('#scherm-gedaan .gedaantijd .gedaanfilter[aria-checked="true"]'); return b ? b.dataset.filter : ''; };
+    const open = () => [...d.querySelectorAll('#scherm-gedaan .gedaangroep')].map((g) => (g.querySelector('.lijst') ? '1' : '0')).join('');
+    const vb = () => d.querySelector('#scherm-gedaan .gedaanvolg'), aan = () => vb().getAttribute('aria-pressed') === 'true';
+    const gedaan = async () => { d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-gedaan').click(); await stil(120); };
+    controle('de instelling is bij het starten gelezen', w.eval('gedaanVlag') === true);
+    await gedaan();
+    controle('je volgt niets: Gedaan opent met de vlag uit, op de standaard (Week, laatste dag open)', !aan() && filter() === 'w' && open() === '10', aan() + ' ' + filter() + ' ' + open());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'ix003', veld: 'volg', oud: '', nieuw: '1' }], huis)); await stil(60);
+    await gedaan();
+    controle('je volgt iets: Gedaan opent met de vlag aan, op Alles met alles open', aan() && filter() === 'alles' && open() === '1' && /Lang geleden af/.test(d.getElementById('scherm-gedaan').textContent), aan() + ' ' + filter() + ' ' + open());
+    vb().click(); await stil(100);
+    controle('vlag uit: naar de standaard uit Instellingen (Week, alleen de laatste dag open)', !aan() && filter() === 'w' && open() === '10', aan() + ' ' + filter() + ' ' + open());
+    w.eval("gedaanStand.alles = true; gedaanOpenen()"); await stil(120);
+    controle('vanuit zoeken (In Gedaan): op Alles, zonder vlag', !aan() && filter() === 'alles', aan() + ' ' + filter());
+    d.getElementById('tab-instellingen').click(); await stil(80);
+    { const blok = d.querySelector('[data-klap="lijsten"]'); if (!blok.querySelector('.kaart') || blok.querySelector('.kaart').hidden) { const kb = blok.querySelector('.kopbalk'); (kb.querySelector('[aria-expanded]') || kb).click(); await stil(60); } }
+    const kn = () => [...d.querySelectorAll('#gedaanVlag [role="radio"]')];
+    controle('Instellingen: Gedaan met vlagfilter, Uit en Aan, Aan gekozen', kn().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit,Aan*', kn().map((b) => b.textContent).join());
+    kn()[0].click(); await stil(80);
+    controle('Uit gekozen en bewaard; Gedaan opent weer met de vlag uit', w.eval('gedaanVlag') === false && !(await w.__doen.kvGet('gedaanVlag')), String(await w.__doen.kvGet('gedaanVlag')));
+    await gedaan();
+    controle('met de instelling uit: de vlag uit, ook al volg je iets', !aan() && filter() === 'w', aan() + ' ' + filter());
+    w.close();
+  }
+
   /* 5zE6. "Laatste twee" is een bewaarde instelling: na opnieuw starten staat hij er nog. */
   if (deel('5zE6 Gedaan open: Laatste twee blijft na opnieuw starten (12 dec)')) {
     const od = onedrive('');

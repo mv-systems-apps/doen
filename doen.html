@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-icQx/IUoUL0I1g2KK05abHWP3gAWTG/KED3CNgKXR1c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-y6GZaaikifjxusTvNYnjZ8taM1z++9c0z4/9iQBSyAc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -892,6 +892,7 @@
         <div class="veld"><span class="label2">Sorteren</span><div class="dagen" id="sorteerStandaard" role="radiogroup" aria-label="Sorteren"></div></div>
         <div class="veld"><span class="label2">Gedaan openen met</span><div class="dagen" id="gedaanStandaard" role="radiogroup" aria-label="Gedaan openen met"></div></div>
         <div class="veld"><span class="label2">Gedaan open</span><div class="dagen" id="gedaanOpen" role="radiogroup" aria-label="Gedaan open"></div></div>
+        <div class="veld"><span class="label2">Gedaan met vlagfilter</span><div class="dagen" id="gedaanVlag" role="radiogroup" aria-label="Gedaan met vlagfilter"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="nieuwItemLabel">Nieuw item</span><button class="mveld" id="nieuwItem" type="button" aria-labelledby="nieuwItemLabel nieuwItem" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="lijstMerkLabel">Ster en ↓ achter de lijstnaam</span><button class="schakel" id="swLijstMerk" type="button" role="switch" aria-labelledby="lijstMerkLabel"></button></div>
@@ -955,7 +956,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-205</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-206</div>
   </section>
 </main>
 
@@ -3536,6 +3537,7 @@ const KEUZES = {
     leeg: () => { Object.assign(lokaal, { herinner: 'nooit', bewaar: 12, laatst: 0, backupMapNaam: '' }); } },
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
+  gedaanVlag: { lees: (v) => { gedaanVlag = v === '1'; }, waarde: () => (gedaanVlag ? '1' : ''), leeg: () => { gedaanVlag = false; } },
   gedaanStandaard: { lees: (v) => { gedaanStandaard = ['alles', 'w', 'm', 'k'].indexOf(v) !== -1 ? v : 'w'; }, waarde: () => gedaanStandaard, leeg: () => { gedaanStandaard = 'w'; } },
   gedaanOpen: { lees: (v) => { gedaanOpen = v === 'recent' || v === 'twee' ? v : 'alles'; }, waarde: () => gedaanOpen, leeg: () => { gedaanOpen = 'alles'; } },
   /* Sorteermenu (per apparaat): op datum of A–Z, Per lijst of Eén lijst, Acties en Notities tonen.
@@ -3920,6 +3922,7 @@ let lijstMerk = true;         // Lijsten (per apparaat): ster of ↓ achter de n
 let compact = false;         // compacte modus (per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (per apparaat): op datum in plaats van A–Z
 let platLijst = false;       // Lijsten (per apparaat, alle mappen): één lijst zonder lijstkoppen
+let gedaanVlag = false;      // Gedaan (per apparaat, 12 dec): openen met het vlagfilter aan (alleen als je iets volgt)
 let gedaanStandaard = 'w', gedaanOpen = 'alles'; // Gedaan (per apparaat, 11 dec): met welk filter het opent, en of alle dagen open staan, de laatste twee of alleen de meest recente
 let sorteerStandaard = false, platStandaard = false; // waarmee de app opent (Instellingen, 11 dec); de twee hierboven zijn de stand van nu
 let toonActies = true, toonNotities = true; // Lijsten (per apparaat): nooit allebei uit
@@ -6123,7 +6126,11 @@ function gedaanTonen() {
   /* Het filter uit Instellingen; is die periode leeg, dan de eerstvolgende ruimere (week, maand, 3 mnd) en pas daarna
      Alles (12 dec). */
   { const nu = new Date(), rs = gedaanRegels(), trap = ['w', 'm', 'k'], i = trap.indexOf(gedaanStandaard);
-    gedaanStand.filter = i < 0 || gedaanStand.alles ? 'alles' : trap.slice(i).find((f) => { const g = gedaanFilterGrens(f, nu); return rs.some((x) => x.tijd.slice(0, 10) >= g); }) || 'alles'; gedaanStand.alles = false; }
+    const vanZoeken = gedaanStand.alles;
+    gedaanStand.filter = i < 0 || vanZoeken ? 'alles' : trap.slice(i).find((f) => { const g = gedaanFilterGrens(f, nu); return rs.some((x) => x.tijd.slice(0, 10) >= g); }) || 'alles'; gedaanStand.alles = false;
+    /* Met het vlagfilter aan openen (Instellingen, 12 dec, Mark): alsof je de vlag zelf aanzet, dus Alles en alles open;
+       vlag uit gaat dan naar het filter hierboven. Niet als je niets volgt (anders een leeg scherm) en niet vanuit zoeken. */
+    if (gedaanVlag && !vanZoeken && rs.some((x) => x.volg)) { gedaanStand.voorVolg = gedaanStand.filter; gedaanStand.filter = 'alles'; gedaanStand.volg = true; } }
   const doel = $(c.doel);
   /* Geen terug-pijl (een tabblad); links het doosje, rechts de filters; de titel voor de schermlezer. */
   doel.innerHTML = '<div class="wdkop"><h2></h2></div><div class="gedaanlijst"></div>';
@@ -10689,6 +10696,7 @@ function tekenInstellingen() {
     ['sorteerStandaard', [[true, 'Op datum'], [false, 'A–Z']], sorteerStandaard, (x) => { sorteerStandaard = sorteerDatum = x; keuzeBewaren('sorteerDatum'); }],
     /* Gedaan (11 dec): met welk filter het tabblad opent, en wat dan open staat. */
     ['gedaanStandaard', [['alles', 'Alles'], ['w', 'Week'], ['m', 'Maand'], ['k', '3 mnd']], gedaanStandaard, (x) => { gedaanStandaard = x; keuzeBewaren('gedaanStandaard'); }, (x) => GEDAAN_TIJD.find((t) => t.f === x).pad],
+    ['gedaanVlag', [['', 'Uit'], ['1', 'Aan']], gedaanVlag ? '1' : '', (x) => { gedaanVlag = x === '1'; keuzeBewaren('gedaanVlag'); }],
     ['gedaanOpen', [['alles', 'Alles'], ['twee', 'Laatste 2'], ['recent', 'Laatste 1']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {
     const el = $(id); el.innerHTML = '';
     for (const [waarde, naam] of keuzes) {
