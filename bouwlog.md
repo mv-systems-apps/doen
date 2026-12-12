@@ -819,3 +819,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   nieuws in 49 uur); tests.yml draait de DOM-tests met ONDERWERP=alles (twee tegelijk).
 - De rode datumtekst donker (#F97066) stond ook in een jsdom-test (lijsten); die verwachting is bijgewerkt (in 195 stond
   die test dus één commit lang rood).
+
+## 18dw — 196 (vervolg): de tot-regel van Uitgesteld (Mark, 12 dec)
+
+- totIn(el, t): het woord tot in een eigen stukje (.totwoord, accentkleur), in de lijst en in het bewerkscherm.
+- uitgesteldRegel geeft { eigen, tot }: in het blok Uitgesteld eerst de eigen datum zoals in de lijst (te laat: rood;
+  stond er al zo in het commentaar maar was grijs), daaronder op een eigen regel "tot …" (.uitgesteldtot); zonder dag
+  geen tot-regel. Bij een notitie alleen de tot-regel.
+- Tests in 5zDU aangepast en uitgebreid, 6 mutaties, opmaakcontrole (tot onder de datum, even groot, accentkleur).

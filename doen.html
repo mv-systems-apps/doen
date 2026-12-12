@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-wG/PiLBN2RCzTyrRavvugGNFM6ZL3jPmUmTr0sylhaY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-tfge+G5yfzscBwHBxeCiZJNAiXzYcVgnAS4xdw8BW4s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -249,6 +249,8 @@
   .innieuw{display:inline-block;margin:-10px -6px -10px -8px;padding:10px;vertical-align:-1px;cursor:pointer}
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
+  .actierij .uitgesteldtot{font-size:17px;color:var(--grijs);line-height:1.3;max-width:100%}
+  .totwoord{color:var(--accent)} /* het woord tot bij Uitgesteld, in de lijst en in het bewerkscherm (12 dec) */
   .actierij .wanneer.laat{color:var(--laat-tekst)} /* te laat: de tekst rood (licht als de !, donker een lichter rood: contrast 5,7 op het oppervlak, was 4,3; 12 dec); het icoon blijft */
   .actierij .wanneer.morgen .pasblok{color:var(--tekst)} /* morgen: de gewone tekstkleur, valt op naast het grijs (10 dec) */
   .actierij .wanneer.vandaag .pasblok{color:var(--vandaag)} /* vandaag de dag of de laatste dag van de periode: groen */
@@ -8161,15 +8163,21 @@ function uitgesteldTeken() {
   return l;
 }
 /* In het blok Wacht: "tot vr 18 dec" op de plek van de datum; zonder dag niets. */
+/* "tot 18 dec": het woord tot in de accentkleur (12 dec, Mark), de dag in een eigen stukje dat inkort als het niet past. */
+function totIn(el, t) {
+  el.textContent = '';
+  const w = document.createElement('span'); w.className = 'totwoord'; w.textContent = 'tot ';
+  const d = document.createElement('span'); d.className = 'pasblok';
+  el.append(w, d); dagIn(d, '', t);
+}
+/* De regels van een item in het blok Uitgesteld (12 dec, Mark): eerst de eigen datum zoals in de lijst (ook te laat:
+   zo verloopt er niets ongezien), daaronder op een eigen regel "tot …"; zonder dag (uitgesteld tot je hervat) geen
+   tot-regel. Geeft { eigen, tot } (elk een element of null). */
 function uitgesteldRegel(x, vandaag) {
-  /* Is de eigen datum van de actie te laat, dan staat die er ook (rood, zoals in de lijst), vóór "tot …": zo verloopt
-     er niets ongezien in Uitgesteld. */
-  const laat = !!x.eind && x.eind < vandaag ? wanneerRegel(x, vandaag, 'uitgesteld') : null;
-  if (x.uitgesteld === '1') return laat;
-  const w = laat || document.createElement('span'); w.className = laat ? w.className : 'wanneer';
-  const dt = document.createElement('span'); dt.className = 'pasblok uitgesteldtot'; w.appendChild(dt);
-  dagIn(dt, laat ? ' · tot ' : 'tot ', periodeRegel(x.uitgesteld, vandaag));
-  return w;
+  const eigen = x.datum ? wanneerRegel(x, vandaag, x.eind && x.eind < vandaag ? 'laat' : 'uitgesteld') : null; // te laat: rood, zoals in de lijst
+  let tot = null;
+  if (x.uitgesteld !== '1') { tot = document.createElement('span'); tot.className = 'uitgesteldtot'; totIn(tot, periodeRegel(x.uitgesteld, vandaag)); }
+  return { eigen, tot };
 }
 function naamMetTeken(rij, teken) { let nr = rij.querySelector('.nmrij'); if (!nr) { nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm); } nr.append(teken); }
 /* Eén regel voor een actie of notitie, overal hetzelfde: Lijsten is de basis; het map- en lijstscherm en zoeken
@@ -8189,9 +8197,10 @@ function actieRij(a, vandaag, groep, metLijst, inVast) {
   if (a.link) naamMetLink(rij, a.link);
   const tekst = rij.querySelector('.tekst');
   const knop = rij.querySelector('.tekstknop');
-  const wr = groep === 'uitgesteld' ? uitgesteldRegel(a, vandaag) : wanneerRegel(a, vandaag, groep);
+  const ur = groep === 'uitgesteld' ? uitgesteldRegel(a, vandaag) : null, wr = ur ? ur.eigen : wanneerRegel(a, vandaag, groep);
   if (wr) knop.appendChild(wr);
   if (a.open && (a.vast || metLijst)) metLijstLabel(knop, a);
+  if (ur && ur.tot) knop.insertBefore(ur.tot, knop.querySelector('.vh')); // onder de datumregel (en de lijst), een eigen regel
   /* Geen link in de lijst (wel in de actie zelf). */
   if (a.notitie) tekst.appendChild(notitieRegel({ notitie: a.notitie }));
   /* Rechts in de regel: de punaise (vastgezet) en de prioriteit (! of ↓). */
@@ -8374,7 +8383,7 @@ function notitieRij(n, metLijst, inVast, groep) {
   /* In Nieuw: het teken achter de naam, behalve in het blok Nieuw zelf (zoals bij een actie; 10 dec). */
   if (n.inbox && !klaar && groep !== 'nieuw') naamMetTeken(rij, inNieuwTeken());
   if (n.uitgesteld && !klaar && groep !== 'uitgesteld') naamMetTeken(rij, uitgesteldTeken());
-  if (groep === 'uitgesteld') { const wr = uitgesteldRegel(n, datumTekst(new Date())); if (wr) rij.querySelector('.tekstknop').appendChild(wr); }
+  if (groep === 'uitgesteld') { const ur = uitgesteldRegel(n, datumTekst(new Date())); if (ur.tot) rij.querySelector('.tekstknop').appendChild(ur.tot); }
   if (n.link) naamMetLink(rij, n.link);
   if (n.vast || n.prio) {
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (n.vast ? ', vastgezet' : '') + (n.prio ? ', ' + PRIO_NAAM[n.prio] : '');
@@ -9842,7 +9851,7 @@ function tekenUitgesteld() {
   const w = bewerkStand.uitgesteld, vandaag = datumTekst(new Date()), t = $('uitgesteldTekst'), wd = $('uitgesteldDatum');
   kn.setAttribute('aria-pressed', String(!!w));
   t.textContent = '';
-  if (w && w !== '1') dagIn(t, 'tot ', periodeRegel(w, vandaag)); else t.textContent = 'Uitstellen';
+  if (w && w !== '1') totIn(t, periodeRegel(w, vandaag)); else t.textContent = 'Uitstellen';
   t.classList.toggle('grijs', !w);
   wd.min = verschuif(vandaag, 1, 'dag'); wd.value = w && w !== '1' ? w : '';
 }

@@ -1360,6 +1360,22 @@ async def main():
           donkerZetten({ stand: 'uit' }); handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'tl0001' }], gekozen)); afgeleid(); window.__doen.tekenLijsten(); await w();
           return uit; }''')
         check('te laat, donker: de rode tekst van de datumregel heeft contrast 5,5 of meer', r.replace('.', '').isdigit() and float(r) >= 5.5, r)
+        # Uitgesteld (12 dec, Mark): het woord tot in de accentkleur (lijst en bewerkscherm); in het blok Uitgesteld staat de
+        # tot-regel op een eigen regel onder de datumregel.
+        r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250));
+          const dag = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return datumTekst(d); };
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ut0001', velden: { naam: 'Uitgesteld proef', datum: dag(2), uitgesteld: dag(9) } }], gekozen)); afgeleid();
+          lijstenStand.filter = 'alles'; window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w(200);
+          const kop = document.querySelector('#doenLijst [data-blok="uitgesteld"] [data-klapkop]'); if (kop && !document.querySelector('.actierij[data-id="ut0001"]')) { kop.click(); await w(300); }
+          const rij = document.querySelector('.actierij[data-id="ut0001"]'); let uit = 'geen regel';
+          if (rij) { const wa = rij.querySelector('.wanneer'), tot = rij.querySelector('.uitgesteldtot'), tw = tot && tot.querySelector('.totwoord');
+            const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); const proef = document.createElement('span'); proef.style.color = acc; document.body.appendChild(proef); const accRgb = getComputedStyle(proef).color; proef.remove();
+            actieOpenen('ut0001'); await w(300); const bw = document.querySelector('#uitgesteldTekst .totwoord');
+            uit = [!!wa && !!tot && tot.getBoundingClientRect().top >= wa.getBoundingClientRect().bottom - 1, !!tw && getComputedStyle(tw).color === accRgb, !!bw && getComputedStyle(bw).color === accRgb, !!tot && getComputedStyle(tot).fontSize === getComputedStyle(wa).fontSize].join();
+            bewerkStand.oud = null; actieDicht(); }
+          handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'ut0001' }], gekozen)); afgeleid(); window.__doen.tekenLijsten(); await w();
+          return uit; }''')
+        check('Uitgesteld: de tot-regel onder de datumregel, even groot; het woord tot in de accentkleur, in de lijst en in het bewerkscherm', r == 'true,true,true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 
