@@ -1086,6 +1086,7 @@ M = [
     ('toetsen: Alt+V doet niets', "KeyV: () => filterToets({ schakel: 'vlag' }) };", "KeyV: () => false };"),
     ('toetsen: Alt+? opent het overzicht niet', "  e.preventDefault(); if (!$('keuze')) sneltoetsenTonen();", "  e.preventDefault();"),
     ('toetsen: het overzicht staat niet in het menu', "  if (wat === 'toetsen') { sneltoetsenTonen(); return; }", "  if (wat === 'toetsen') { return; }"),
+    ('hints: een filter zonder uitleg', "naam = el.dataset.uitleg || el.getAttribute('aria-label') ||", "naam = el.getAttribute('aria-label') ||"),
     ('hints: geen hint bij een knop', "  if (t) { if (el.getAttribute('title') !== t) { el.setAttribute('title', t); el.dataset.hint = '1'; } }", "  if (false) { }"),
     ('hints: ook met de instelling uit', "  if (!hints || !metMuis()) { if (el.dataset.hint)", "  if (!metMuis()) { if (el.dataset.hint)"),
     ('hints: ook zonder muis', "  if (!hints || !metMuis()) { if (el.dataset.hint)", "  if (!hints) { if (el.dataset.hint)"),

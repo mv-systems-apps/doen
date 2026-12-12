@@ -703,7 +703,7 @@ module.exports = async () => {
     const zonderMuis = await over(nu());
     w.eval('metMuis = () => true');
     const t1 = await over(nu()), t2 = await over(hk()), t3 = await over(d.getElementById('tab-gedaan')), t4 = await over(d.getElementById('doenPlus'));
-    controle('hints: zonder muis geen; met een muis de naam en de toets ("Nu, 1 (Alt+6)", "… (Alt+H)", "Gedaan (Alt+3)")', zonderMuis === '' && /^Nu, \d+ \(Alt\+6\)$/.test(t1) && /\(Alt\+H\)$/.test(t2) && t3 === 'Gedaan (Alt+3)' && t4.length > 2, [zonderMuis, t1, t2, t3, t4].join(' | '));
+    controle('hints: zonder muis geen; met een muis wat de knop toont en de toets ("Nu: te laat en deze week (Alt+6)", "Herhaal: alleen wat herhaalt (Alt+H)", "Gedaan (Alt+3)")', zonderMuis === '' && t1 === 'Nu: te laat en deze week (Alt+6)' && t2 === 'Herhaal: alleen wat herhaalt (Alt+H)' && t3 === 'Gedaan (Alt+3)' && t4.length > 2, [zonderMuis, t1, t2, t3, t4].join(' | '));
     { const naam = d.querySelector('#scherm-doen .actierij .tekstknop'); const tn = await over(naam);
       controle('een knop met zichtbare tekst (de naam van een regel) krijgt geen hint', tn === '', tn); }
     { d.getElementById('tab-mappen').click(); await stil(80); const mn = d.querySelector('#mapLijst .maprij[data-id] button.nm'); const tm = await over(mn);

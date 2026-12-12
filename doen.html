@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-6H++8BLl0XcaJq6LFqppB1RlntZUDHdRs/g3cxq6ikg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-IzJhUyHjrezQNWt2zvrr3TiXokzBqnQEb0wyUVztj4I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -8136,6 +8136,8 @@ const FILTER_PAD = {
   kwartaal: (k, q) => '<circle cx="12" cy="12" r="8.5"></circle><path d="' + KWART[q ? q - 1 : Math.floor(new Date().getMonth() / 3)] + '" fill="' + k + '"></path>'
 };
 const FILTER_LANG = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhalend', alles: 'Alles' };
+/* Wat een filter toont, voor de hint bij de muis (12 dec, Mark). */
+const FILTER_UITLEG = { alles: 'Alles', nu: 'Nu: te laat en deze week', later: 'Later: na deze week', ooit: 'Ooit: zonder datum', herhaal: 'Herhaal: alleen wat herhaalt' };
 /* De tweede regel van een actie (gedaan, of datum en herhaling); ook in het mapscherm en het lijstscherm. */
 function wanneerRegel(a, vandaag, groep) {
   if (!a.open) {
@@ -8794,7 +8796,7 @@ function hintVan(el) {
   let zicht = false;
   for (const n of el.childNodes) if ((n.nodeType === 3 && /[A-Za-zÀ-ÿ]{2}/.test(n.textContent)) || (n.nodeType === 1 && !n.classList.contains('vh') && n.tagName !== 'svg' && /[A-Za-zÀ-ÿ]{2}/.test(n.textContent))) { zicht = true; break; }
   if (zicht) return '';
-  const vh = el.querySelector('.vh'), naam = el.getAttribute('aria-label') || (vh ? vh.textContent.trim() : '');
+  const vh = el.querySelector('.vh'), naam = el.dataset.uitleg || el.getAttribute('aria-label') || (vh ? vh.textContent.trim() : ''); // uitleg: wat de knop toont, in plaats van alleen zijn naam
   const toets = el.dataset.toets || HINT_TOETS[el.id] || '';
   return naam ? naam + (toets ? ' (' + toets + ')' : '') : '';
 }
@@ -9511,7 +9513,7 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
     const n = open.filter((a) => inFilter(a.datum, k, vandaag) && !(k === 'ooit' && a.inbox)).length + (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);
     const aan = actief === k;
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'filter'; b.dataset.toets = 'Alt+' + (5 + FILTER_SOORTEN.indexOf(k));
+    b.type = 'button'; b.className = 'filter'; b.dataset.toets = 'Alt+' + (5 + FILTER_SOORTEN.indexOf(k)); b.dataset.uitleg = FILTER_UITLEG[k];
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', FILTER_LANG[k] + ', ' + n);
     b.innerHTML = filterKleuren(b, aan, FILTER_KLEUR[k], FILTER_PAD[k], 20) + '<span class="n">' + n + '</span>';
@@ -9535,7 +9537,7 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
      (open is dan al gefilterd). Vasthouden of rechtsklik: Alles plus Herhaal (het vroegere filter). */
   { const aan = lijstenStand.herhaal, per = actief || 'alles', n = open.filter((a) => !!a.herhaal && inFilter(a.datum, per, vandaag) && !(per === 'ooit' && a.inbox)).length;
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'filter aanuit'; b.dataset.schakel = 'herhaal'; b.dataset.toets = 'Alt+H'; b.style.setProperty('--schakel', kleurVar(FILTER_KLEUR.herhaal));
+    b.type = 'button'; b.className = 'filter aanuit'; b.dataset.schakel = 'herhaal'; b.dataset.toets = 'Alt+H'; b.dataset.uitleg = FILTER_UITLEG.herhaal; b.style.setProperty('--schakel', kleurVar(FILTER_KLEUR.herhaal));
     b.setAttribute('aria-pressed', String(aan)); b.setAttribute('aria-label', FILTER_LANG.herhaal + ', ' + n);
     b.innerHTML = filterKleuren(b, false, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20) + '<span class="n">' + n + '</span>';
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
