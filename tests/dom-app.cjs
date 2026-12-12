@@ -667,6 +667,52 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zEE. Stap 4 (12 dec, Mark): knoppen bij de muis. Op de regel onder de muis (of met de focus) een rijtje: afronden en
+     volgen, punaise, uitstellen, leesvenster; in Gedaan terugzetten, volgen, leesvenster. Alleen met een muis, en uit te
+     zetten in Instellingen. */
+  if (deel('5zEE knoppen bij de muis (12 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lu001', velden: { naam: 'Tuin' } }].concat(['Aap', 'Beer', 'Cavia'].map((naam, i) => ({ actie: 'nieuw', soort: 'item', id: 'iu10' + i, velden: i === 1 ? { naam, lijst: 'lu001', prio: 'hoog' } : { naam, lijst: 'lu001' } }))), huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(60);
+    const rij = (id) => d.querySelector('.actierij[data-id="' + id + '"]'), rec = (id) => w.__doen.modelVan(huis).items.get(id) || {};
+    const over = async (el) => { el.dispatchEvent(new w.MouseEvent('mouseover', { bubbles: true })); await stil(20); };
+    const balk = () => d.querySelector('.muisbalk'), namen = () => [...d.querySelectorAll('.muisbalk .muisknop')].map((k) => k.title).join('|');
+    await over(rij('iu100').querySelector('.tekstknop'));
+    controle('zonder muis: geen knoppen op de regel', !balk());
+    w.eval('metMuis = () => true');
+    await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
+    controle('met een muis op een regel: afronden en volgen, punaise, uitstellen, leesvenster, met de toets in de hint', !!balk() && balk().parentNode === rij('iu100') && namen() === 'Afronden en volgen (Shift+spatie)|Vastzetten (^)|Uitstellen (U)|Leesvenster (R)' && balk().getAttribute('aria-hidden') === 'true', namen());
+    await over(rij('iu101').querySelector('.tekstknop'));
+    controle('naar een andere regel: de balk verhuist (er is er maar een), en staat na de prioriteit in de regel', d.querySelectorAll('.muisbalk').length === 1 && balk().parentNode === rij('iu101') && !!balk().previousElementSibling && balk().previousElementSibling.classList.contains('rijmerk') && !rij('iu100').classList.contains('metbalk'));
+    await over(d.getElementById('tab-doen'));
+    controle('de muis van de regel af: de balk is weg', !balk() && !d.querySelector('.metbalk'));
+    await over(rij('iu100').querySelector('.tekstknop')); d.querySelectorAll('.muisbalk .muisknop')[1].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
+    controle('klik op de punaise: vastgezet, en het bewerkscherm opent niet', rec('iu100').vast === '1' && d.getElementById('actieScherm').hidden, JSON.stringify(rec('iu100')));
+    await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
+    controle('op een vastgezette regel heet de punaise Losmaken', /\|Losmaken \(\^\)\|/.test(namen()), namen());
+    d.querySelectorAll('.muisbalk .muisknop')[3].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
+    const lees = d.getElementById('keuze');
+    controle('klik op het oog: het leesvenster van die regel', !!lees && /Aap/.test(lees.textContent), lees ? lees.textContent.slice(0, 40) : 'geen venster'); w.__doen.sluitKeuze(); await stil(30);
+    await over(d.getElementById('tab-doen')); await over(rij('iu102').querySelector('.tekstknop')); d.querySelectorAll('.muisbalk .muisknop')[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await slaap(1900);
+    controle('klik op de vlag: afgerond en gevolgd', !!rec('iu102').klaar && rec('iu102').volg === '1', JSON.stringify(rec('iu102')));
+    d.getElementById('tab-gedaan').click(); await stil(120);
+    const gr = d.querySelector('.gedaanrij[data-id="iu102"]'); if (gr) await over(gr);
+    controle('Gedaan: volgen (hier: niet meer volgen) en leesvenster; terugzetten staat al op de regel en niet nog eens in de balk', !!gr && !!balk() && balk().parentNode === gr && !!gr.querySelector('.terugic') && namen() === 'Niet meer volgen|Leesvenster (R)', namen());
+    if (balk()) d.querySelectorAll('.muisbalk .muisknop')[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
+    controle('Gedaan: klik op de vlag zet volgen uit, het venster van de regel opent niet', !rec('iu102').volg && !d.getElementById('keuze') && !!rec('iu102').klaar, JSON.stringify(rec('iu102')));
+    d.getElementById('tab-instellingen').click(); await stil(80);
+    const mk = () => [...d.querySelectorAll('#muisknoppenKeuze [role="radio"]')];
+    controle('Instellingen (met een muis): Knoppen bij de muis, Uit en Aan, Aan gekozen', !d.getElementById('muisknoppenVeld').hidden && mk().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit,Aan*', mk().map((b) => b.textContent).join());
+    mk()[0].click(); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(60); await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
+    controle('uit: bewaard, en geen knoppen meer op de regel', w.eval('muisknoppen') === false && (await w.__doen.kvGet('muisknoppen')) === '0' && !balk());
+    w.close();
+    { const w2 = await start(od, { muisknoppen: '0' }); await rust(800); controle('de instelling is bij het starten gelezen', w2.eval('muisknoppen') === false); w2.close(); }
+  }
+
   /* 5zED. Stap 3 (12 dec, Mark): het toetsenbord in de lijst: pijltjes, Home en End, Alt+J, pijl omlaag vanuit het zoekvak,
      spatie en Shift+spatie, pijl links en rechts op een kop, de toetsen op een regel, en typen dat naar het zoekvak gaat. */
   if (deel('5zED toetsenbord in de lijst (12 dec)')) {
