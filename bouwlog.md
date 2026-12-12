@@ -876,3 +876,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - "Gedaan openen met": knoppen als doenkeuze met het icoon uit GEDAAN_TIJD.
 - De vlagknop in de kop dichter bij het aantal van het doosje (marge 1 px in plaats van 10).
 
+## 18ed — 200: "+2d" en "+2w" in de datumregel (Mark, 12 dec)
+
+- dagHoe: het aantal dagen met een d ("+3d · di 15 dec", "−2d · …"); weekRegel: het aantal weken met een w in de lange
+  vorm ("+1w · 14–20 dec"); de korte vorm blijft "+1 wk". Geldt ook in het datumveld. tests/datumvormen.json opnieuw
+  vastgelegd. Twee mutaties erbij. Op verzoek alleen de geraakte delen en de mutaties gedraaid, niet de volledige reeks.
+

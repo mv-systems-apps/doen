@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-joDD0RHa0cCOGsB43IsKocDmApM+wBPxE5aWNEbc+ok='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-pdNLx9TS111IEjvY6SaZ3VnVljNq5IiRPUAPgJbU7H0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -948,7 +948,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-199</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-200</div>
   </section>
 </main>
 
@@ -5534,14 +5534,14 @@ function periodeRegel(d, vandaag, lang, o) {
 function weekRegel(d, vandaag) {
   const n = Math.round((dagVan(periodeGrenzen(d).begin) - dagVan(periodeGrenzen(weekVan(vandaag)).begin)) / (7 * 864e5));
   const jr = d.slice(0, 4) !== vandaag.slice(0, 4) ? " '" + d.slice(2, 4) : '', hoe = n ? (n > 0 ? '+' : '−') + Math.abs(n) : '';
-  return { lang: (hoe ? hoe + ' · ' : '') + weekBereik(d) + jr, kort: hoe ? hoe + ' wk' : 'deze wk' };
+  return { lang: (hoe ? hoe + 'w · ' : '') + weekBereik(d) + jr, kort: hoe ? hoe + ' wk' : 'deze wk' }; // "+2w · …" (12 dec)
 }
 /* Een dag in de regel van een actie (12 dec, Mark; zoals een week): vanaf twee dagen het aantal dagen ervoor
    ("+3 · di 15 dec", te laat "−2 · do 10 dec"); gisteren, vandaag en morgen blijven het woord. Past het niet: alleen de
    dag. dagHoe: "+3", "−2" of leeg. */
 function dagHoe(d, vandaag) {
   const n = Math.round((dagVan(d) - dagVan(vandaag)) / 864e5);
-  return Math.abs(n) >= 2 ? (n > 0 ? '+' : '−') + Math.abs(n) : '';
+  return Math.abs(n) >= 2 ? (n > 0 ? '+' : '−') + Math.abs(n) + 'd' : ''; // "+2d" (12 dec, Mark: duidelijker dan "+2")
 }
 function dagRegel(d, vandaag) {
   const t = periodeRegel(d, vandaag), hoe = dagHoe(d, vandaag);

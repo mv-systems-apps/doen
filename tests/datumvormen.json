@@ -11,7 +11,7 @@
    "kort": "wo 25 november"
   },
   "wt": [
-   "−9 · wo 25 nov",
+   "−9d · wo 25 nov",
    "wo 25 nov"
   ],
   "dt": {
@@ -23,7 +23,7 @@
    "kort": "wo 25 november"
   },
   "dr": {
-   "lang": "−9 · wo 25 nov",
+   "lang": "−9d · wo 25 nov",
    "kort": "wo 25 nov"
   }
  },
@@ -39,7 +39,7 @@
    "kort": "do 26 november"
   },
   "wt": [
-   "−8 · do 26 nov",
+   "−8d · do 26 nov",
    "do 26 nov"
   ],
   "dt": {
@@ -51,7 +51,7 @@
    "kort": "do 26 november"
   },
   "dr": {
-   "lang": "−8 · do 26 nov",
+   "lang": "−8d · do 26 nov",
    "kort": "do 26 nov"
   }
  },
@@ -67,7 +67,7 @@
    "kort": "vr 27 november"
   },
   "wt": [
-   "−7 · vr 27 nov",
+   "−7d · vr 27 nov",
    "vr 27 nov"
   ],
   "dt": {
@@ -79,7 +79,7 @@
    "kort": "vr 27 november"
   },
   "dr": {
-   "lang": "−7 · vr 27 nov",
+   "lang": "−7d · vr 27 nov",
    "kort": "vr 27 nov"
   }
  },
@@ -95,7 +95,7 @@
    "kort": "za 28 november"
   },
   "wt": [
-   "−6 · za 28 nov",
+   "−6d · za 28 nov",
    "za 28 nov"
   ],
   "dt": {
@@ -107,7 +107,7 @@
    "kort": "za 28 november"
   },
   "dr": {
-   "lang": "−6 · za 28 nov",
+   "lang": "−6d · za 28 nov",
    "kort": "za 28 nov"
   }
  },
@@ -123,7 +123,7 @@
    "kort": "zo 29 november"
   },
   "wt": [
-   "−5 · zo 29 nov",
+   "−5d · zo 29 nov",
    "zo 29 nov"
   ],
   "dt": {
@@ -135,7 +135,7 @@
    "kort": "zo 29 november"
   },
   "dr": {
-   "lang": "−5 · zo 29 nov",
+   "lang": "−5d · zo 29 nov",
    "kort": "zo 29 nov"
   }
  },
@@ -151,7 +151,7 @@
    "kort": "ma 30 november"
   },
   "wt": [
-   "−4 · ma 30 nov",
+   "−4d · ma 30 nov",
    "ma 30 nov"
   ],
   "dt": {
@@ -163,7 +163,7 @@
    "kort": "ma 30 november"
   },
   "dr": {
-   "lang": "−4 · ma 30 nov",
+   "lang": "−4d · ma 30 nov",
    "kort": "ma 30 nov"
   }
  },
@@ -179,7 +179,7 @@
    "kort": "di 1 december"
   },
   "wt": [
-   "−3 · di 1 dec",
+   "−3d · di 1 dec",
    "di 1 dec"
   ],
   "dt": {
@@ -191,7 +191,7 @@
    "kort": "di 1 december"
   },
   "dr": {
-   "lang": "−3 · di 1 dec",
+   "lang": "−3d · di 1 dec",
    "kort": "di 1 dec"
   }
  },
@@ -207,7 +207,7 @@
    "kort": "wo 2 december"
   },
   "wt": [
-   "−2 · wo 2 dec",
+   "−2d · wo 2 dec",
    "wo 2 dec"
   ],
   "dt": {
@@ -219,7 +219,7 @@
    "kort": "wo 2 december"
   },
   "dr": {
-   "lang": "−2 · wo 2 dec",
+   "lang": "−2d · wo 2 dec",
    "kort": "wo 2 dec"
   }
  },
@@ -319,7 +319,7 @@
    "kort": "zo 6 december"
   },
   "wt": [
-   "+2 · zo 6 dec",
+   "+2d · zo 6 dec",
    "zo 6 dec"
   ],
   "dt": {
@@ -331,7 +331,7 @@
    "kort": "zo 6 december"
   },
   "dr": {
-   "lang": "+2 · zo 6 dec",
+   "lang": "+2d · zo 6 dec",
    "kort": "zo 6 dec"
   }
  },
@@ -347,7 +347,7 @@
    "kort": "ma 7 december"
   },
   "wt": [
-   "+3 · ma 7 dec",
+   "+3d · ma 7 dec",
    "ma 7 dec"
   ],
   "dt": {
@@ -359,7 +359,7 @@
    "kort": "ma 7 december"
   },
   "dr": {
-   "lang": "+3 · ma 7 dec",
+   "lang": "+3d · ma 7 dec",
    "kort": "ma 7 dec"
   }
  },
@@ -375,7 +375,7 @@
    "kort": "di 8 december"
   },
   "wt": [
-   "+4 · di 8 dec",
+   "+4d · di 8 dec",
    "di 8 dec"
   ],
   "dt": {
@@ -387,7 +387,7 @@
    "kort": "di 8 december"
   },
   "dr": {
-   "lang": "+4 · di 8 dec",
+   "lang": "+4d · di 8 dec",
    "kort": "di 8 dec"
   }
  },
@@ -403,7 +403,7 @@
    "kort": "wo 9 december"
   },
   "wt": [
-   "+5 · wo 9 dec",
+   "+5d · wo 9 dec",
    "wo 9 dec"
   ],
   "dt": {
@@ -415,7 +415,7 @@
    "kort": "wo 9 december"
   },
   "dr": {
-   "lang": "+5 · wo 9 dec",
+   "lang": "+5d · wo 9 dec",
    "kort": "wo 9 dec"
   }
  },
@@ -431,7 +431,7 @@
    "kort": "do 10 december"
   },
   "wt": [
-   "+6 · do 10 dec",
+   "+6d · do 10 dec",
    "do 10 dec"
   ],
   "dt": {
@@ -443,7 +443,7 @@
    "kort": "do 10 december"
   },
   "dr": {
-   "lang": "+6 · do 10 dec",
+   "lang": "+6d · do 10 dec",
    "kort": "do 10 dec"
   }
  },
@@ -459,7 +459,7 @@
    "kort": "vr 11 december"
   },
   "wt": [
-   "+7 · vr 11 dec",
+   "+7d · vr 11 dec",
    "vr 11 dec"
   ],
   "dt": {
@@ -471,7 +471,7 @@
    "kort": "vr 11 december"
   },
   "dr": {
-   "lang": "+7 · vr 11 dec",
+   "lang": "+7d · vr 11 dec",
    "kort": "vr 11 dec"
   }
  },
@@ -487,7 +487,7 @@
    "kort": "za 12 december"
   },
   "wt": [
-   "+8 · za 12 dec",
+   "+8d · za 12 dec",
    "za 12 dec"
   ],
   "dt": {
@@ -499,7 +499,7 @@
    "kort": "za 12 december"
   },
   "dr": {
-   "lang": "+8 · za 12 dec",
+   "lang": "+8d · za 12 dec",
    "kort": "za 12 dec"
   }
  },
@@ -515,7 +515,7 @@
    "kort": "zo 13 december"
   },
   "wt": [
-   "+9 · zo 13 dec",
+   "+9d · zo 13 dec",
    "zo 13 dec"
   ],
   "dt": {
@@ -527,7 +527,7 @@
    "kort": "zo 13 december"
   },
   "dr": {
-   "lang": "+9 · zo 13 dec",
+   "lang": "+9d · zo 13 dec",
    "kort": "zo 13 dec"
   }
  },
@@ -543,9 +543,9 @@
    "kort": "wo 13 januari 2027"
   },
   "wt": [
-   "+40 · wo 13 jan '27",
-   "+40 · wo 13 jan 27",
-   "+40 · wo 13 jan",
+   "+40d · wo 13 jan '27",
+   "+40d · wo 13 jan 27",
+   "+40d · wo 13 jan",
    "wo 13 jan '27",
    "wo 13 jan 27",
    "wo 13 jan"
@@ -559,7 +559,7 @@
    "kort": "wo 13 januari 2027"
   },
   "dr": {
-   "lang": "+40 · wo 13 jan '27",
+   "lang": "+40d · wo 13 jan '27",
    "kort": "wo 13 jan '27"
   }
  },
@@ -575,7 +575,7 @@
    "kort": "zo 25 oktober"
   },
   "wt": [
-   "−40 · zo 25 okt",
+   "−40d · zo 25 okt",
    "zo 25 okt"
   ],
   "dt": {
@@ -587,7 +587,7 @@
    "kort": "zo 25 oktober"
   },
   "dr": {
-   "lang": "−40 · zo 25 okt",
+   "lang": "−40d · zo 25 okt",
    "kort": "zo 25 okt"
   }
  },
@@ -603,9 +603,9 @@
    "kort": "vr 15 januari 2027"
   },
   "wt": [
-   "+42 · vr 15 jan '27",
-   "+42 · vr 15 jan 27",
-   "+42 · vr 15 jan",
+   "+42d · vr 15 jan '27",
+   "+42d · vr 15 jan 27",
+   "+42d · vr 15 jan",
    "vr 15 jan '27",
    "vr 15 jan 27",
    "vr 15 jan"
@@ -619,7 +619,7 @@
    "kort": "vr 15 januari 2027"
   },
   "dr": {
-   "lang": "+42 · vr 15 jan '27",
+   "lang": "+42d · vr 15 jan '27",
    "kort": "vr 15 jan '27"
   }
  },
@@ -635,9 +635,9 @@
    "kort": "ma 30 juni 2025"
   },
   "wt": [
-   "−522 · ma 30 jun '25",
-   "−522 · ma 30 jun 25",
-   "−522 · ma 30 jun",
+   "−522d · ma 30 jun '25",
+   "−522d · ma 30 jun 25",
+   "−522d · ma 30 jun",
    "ma 30 jun '25",
    "ma 30 jun 25",
    "ma 30 jun"
@@ -651,7 +651,7 @@
    "kort": "ma 30 juni 2025"
   },
   "dr": {
-   "lang": "−522 · ma 30 jun '25",
+   "lang": "−522d · ma 30 jun '25",
    "kort": "ma 30 jun '25"
   }
  },
@@ -667,9 +667,9 @@
    "kort": "zo 28 februari 2027"
   },
   "wt": [
-   "+86 · zo 28 feb '27",
-   "+86 · zo 28 feb 27",
-   "+86 · zo 28 feb",
+   "+86d · zo 28 feb '27",
+   "+86d · zo 28 feb 27",
+   "+86d · zo 28 feb",
    "zo 28 feb '27",
    "zo 28 feb 27",
    "zo 28 feb"
@@ -683,7 +683,7 @@
    "kort": "zo 28 februari 2027"
   },
   "dr": {
-   "lang": "+86 · zo 28 feb '27",
+   "lang": "+86d · zo 28 feb '27",
    "kort": "zo 28 feb '27"
   }
  },
@@ -699,8 +699,8 @@
    "kort": "week 47"
   },
   "wt": [
-   "−2 · 16–22 nov · wk47",
-   "−2 · 16–22 nov",
+   "−2w · 16–22 nov · wk47",
+   "−2w · 16–22 nov",
    "−2 wk"
   ],
   "wb": "16–22 nov"
@@ -717,8 +717,8 @@
    "kort": "week 48"
   },
   "wt": [
-   "−1 · 23–29 nov · wk48",
-   "−1 · 23–29 nov",
+   "−1w · 23–29 nov · wk48",
+   "−1w · 23–29 nov",
    "−1 wk"
   ],
   "wb": "23–29 nov"
@@ -753,8 +753,8 @@
    "kort": "volgende week"
   },
   "wt": [
-   "+1 · 7–13 dec · wk50",
-   "+1 · 7–13 dec",
+   "+1w · 7–13 dec · wk50",
+   "+1w · 7–13 dec",
    "+1 wk"
   ],
   "wb": "7–13 dec"
@@ -771,8 +771,8 @@
    "kort": "week 51"
   },
   "wt": [
-   "+2 · 14–20 dec · wk51",
-   "+2 · 14–20 dec",
+   "+2w · 14–20 dec · wk51",
+   "+2w · 14–20 dec",
    "+2 wk"
   ],
   "wb": "14–20 dec"
@@ -789,8 +789,8 @@
    "kort": "week 52"
   },
   "wt": [
-   "+3 · 21–27 dec · wk52",
-   "+3 · 21–27 dec",
+   "+3w · 21–27 dec · wk52",
+   "+3w · 21–27 dec",
    "+3 wk"
   ],
   "wb": "21–27 dec"
@@ -807,8 +807,8 @@
    "kort": "week 53"
   },
   "wt": [
-   "+4 · 28 dec – 3 jan · wk53",
-   "+4 · 28 dec – 3 jan",
+   "+4w · 28 dec – 3 jan · wk53",
+   "+4w · 28 dec – 3 jan",
    "+4 wk"
   ],
   "wb": "28 dec – 3 jan"
@@ -825,8 +825,8 @@
    "kort": "week 1 2027"
   },
   "wt": [
-   "+5 · 4–10 jan '27 · wk1",
-   "+5 · 4–10 jan '27",
+   "+5w · 4–10 jan '27 · wk1",
+   "+5w · 4–10 jan '27",
    "+5 wk"
   ],
   "wb": "4–10 jan"
@@ -843,8 +843,8 @@
    "kort": "week 2 2027"
   },
   "wt": [
-   "+6 · 11–17 jan '27 · wk2",
-   "+6 · 11–17 jan '27",
+   "+6w · 11–17 jan '27 · wk2",
+   "+6w · 11–17 jan '27",
    "+6 wk"
   ],
   "wb": "11–17 jan"
@@ -861,8 +861,8 @@
    "kort": "week 20 2027"
   },
   "wt": [
-   "+24 · 17–23 mei '27 · wk20",
-   "+24 · 17–23 mei '27",
+   "+24w · 17–23 mei '27 · wk20",
+   "+24w · 17–23 mei '27",
    "+24 wk"
   ],
   "wb": "17–23 mei"
@@ -879,8 +879,8 @@
    "kort": "week 52 2025"
   },
   "wt": [
-   "−49 · 22–28 dec '25 · wk52",
-   "−49 · 22–28 dec '25",
+   "−49w · 22–28 dec '25 · wk52",
+   "−49w · 22–28 dec '25",
    "−49 wk"
   ],
   "wb": "22–28 dec"
@@ -897,8 +897,8 @@
    "kort": "week 5 2027"
   },
   "wt": [
-   "+9 · 1–7 feb '27 · wk5",
-   "+9 · 1–7 feb '27",
+   "+9w · 1–7 feb '27 · wk5",
+   "+9w · 1–7 feb '27",
    "+9 wk"
   ],
   "wb": "1–7 feb"
@@ -1374,7 +1374,7 @@
    "kort": "za 19 december"
   },
   "wt": [
-   "−9 · za 19 dec",
+   "−9d · za 19 dec",
    "za 19 dec"
   ],
   "dt": {
@@ -1386,7 +1386,7 @@
    "kort": "za 19 december"
   },
   "dr": {
-   "lang": "−9 · za 19 dec",
+   "lang": "−9d · za 19 dec",
    "kort": "za 19 dec"
   }
  },
@@ -1402,7 +1402,7 @@
    "kort": "zo 20 december"
   },
   "wt": [
-   "−8 · zo 20 dec",
+   "−8d · zo 20 dec",
    "zo 20 dec"
   ],
   "dt": {
@@ -1414,7 +1414,7 @@
    "kort": "zo 20 december"
   },
   "dr": {
-   "lang": "−8 · zo 20 dec",
+   "lang": "−8d · zo 20 dec",
    "kort": "zo 20 dec"
   }
  },
@@ -1430,7 +1430,7 @@
    "kort": "ma 21 december"
   },
   "wt": [
-   "−7 · ma 21 dec",
+   "−7d · ma 21 dec",
    "ma 21 dec"
   ],
   "dt": {
@@ -1442,7 +1442,7 @@
    "kort": "ma 21 december"
   },
   "dr": {
-   "lang": "−7 · ma 21 dec",
+   "lang": "−7d · ma 21 dec",
    "kort": "ma 21 dec"
   }
  },
@@ -1458,7 +1458,7 @@
    "kort": "di 22 december"
   },
   "wt": [
-   "−6 · di 22 dec",
+   "−6d · di 22 dec",
    "di 22 dec"
   ],
   "dt": {
@@ -1470,7 +1470,7 @@
    "kort": "di 22 december"
   },
   "dr": {
-   "lang": "−6 · di 22 dec",
+   "lang": "−6d · di 22 dec",
    "kort": "di 22 dec"
   }
  },
@@ -1486,7 +1486,7 @@
    "kort": "wo 23 december"
   },
   "wt": [
-   "−5 · wo 23 dec",
+   "−5d · wo 23 dec",
    "wo 23 dec"
   ],
   "dt": {
@@ -1498,7 +1498,7 @@
    "kort": "wo 23 december"
   },
   "dr": {
-   "lang": "−5 · wo 23 dec",
+   "lang": "−5d · wo 23 dec",
    "kort": "wo 23 dec"
   }
  },
@@ -1514,7 +1514,7 @@
    "kort": "do 24 december"
   },
   "wt": [
-   "−4 · do 24 dec",
+   "−4d · do 24 dec",
    "do 24 dec"
   ],
   "dt": {
@@ -1526,7 +1526,7 @@
    "kort": "do 24 december"
   },
   "dr": {
-   "lang": "−4 · do 24 dec",
+   "lang": "−4d · do 24 dec",
    "kort": "do 24 dec"
   }
  },
@@ -1542,7 +1542,7 @@
    "kort": "vr 25 december"
   },
   "wt": [
-   "−3 · vr 25 dec",
+   "−3d · vr 25 dec",
    "vr 25 dec"
   ],
   "dt": {
@@ -1554,7 +1554,7 @@
    "kort": "vr 25 december"
   },
   "dr": {
-   "lang": "−3 · vr 25 dec",
+   "lang": "−3d · vr 25 dec",
    "kort": "vr 25 dec"
   }
  },
@@ -1570,7 +1570,7 @@
    "kort": "za 26 december"
   },
   "wt": [
-   "−2 · za 26 dec",
+   "−2d · za 26 dec",
    "za 26 dec"
   ],
   "dt": {
@@ -1582,7 +1582,7 @@
    "kort": "za 26 december"
   },
   "dr": {
-   "lang": "−2 · za 26 dec",
+   "lang": "−2d · za 26 dec",
    "kort": "za 26 dec"
   }
  },
@@ -1682,7 +1682,7 @@
    "kort": "wo 30 december"
   },
   "wt": [
-   "+2 · wo 30 dec",
+   "+2d · wo 30 dec",
    "wo 30 dec"
   ],
   "dt": {
@@ -1694,7 +1694,7 @@
    "kort": "wo 30 december"
   },
   "dr": {
-   "lang": "+2 · wo 30 dec",
+   "lang": "+2d · wo 30 dec",
    "kort": "wo 30 dec"
   }
  },
@@ -1710,7 +1710,7 @@
    "kort": "do 31 december"
   },
   "wt": [
-   "+3 · do 31 dec",
+   "+3d · do 31 dec",
    "do 31 dec"
   ],
   "dt": {
@@ -1722,7 +1722,7 @@
    "kort": "do 31 december"
   },
   "dr": {
-   "lang": "+3 · do 31 dec",
+   "lang": "+3d · do 31 dec",
    "kort": "do 31 dec"
   }
  },
@@ -1738,9 +1738,9 @@
    "kort": "vr 1 januari 2027"
   },
   "wt": [
-   "+4 · vr 1 jan '27",
-   "+4 · vr 1 jan 27",
-   "+4 · vr 1 jan",
+   "+4d · vr 1 jan '27",
+   "+4d · vr 1 jan 27",
+   "+4d · vr 1 jan",
    "vr 1 jan '27",
    "vr 1 jan 27",
    "vr 1 jan"
@@ -1754,7 +1754,7 @@
    "kort": "vr 1 januari 2027"
   },
   "dr": {
-   "lang": "+4 · vr 1 jan '27",
+   "lang": "+4d · vr 1 jan '27",
    "kort": "vr 1 jan '27"
   }
  },
@@ -1770,9 +1770,9 @@
    "kort": "za 2 januari 2027"
   },
   "wt": [
-   "+5 · za 2 jan '27",
-   "+5 · za 2 jan 27",
-   "+5 · za 2 jan",
+   "+5d · za 2 jan '27",
+   "+5d · za 2 jan 27",
+   "+5d · za 2 jan",
    "za 2 jan '27",
    "za 2 jan 27",
    "za 2 jan"
@@ -1786,7 +1786,7 @@
    "kort": "za 2 januari 2027"
   },
   "dr": {
-   "lang": "+5 · za 2 jan '27",
+   "lang": "+5d · za 2 jan '27",
    "kort": "za 2 jan '27"
   }
  },
@@ -1802,9 +1802,9 @@
    "kort": "zo 3 januari 2027"
   },
   "wt": [
-   "+6 · zo 3 jan '27",
-   "+6 · zo 3 jan 27",
-   "+6 · zo 3 jan",
+   "+6d · zo 3 jan '27",
+   "+6d · zo 3 jan 27",
+   "+6d · zo 3 jan",
    "zo 3 jan '27",
    "zo 3 jan 27",
    "zo 3 jan"
@@ -1818,7 +1818,7 @@
    "kort": "zo 3 januari 2027"
   },
   "dr": {
-   "lang": "+6 · zo 3 jan '27",
+   "lang": "+6d · zo 3 jan '27",
    "kort": "zo 3 jan '27"
   }
  },
@@ -1834,9 +1834,9 @@
    "kort": "ma 4 januari 2027"
   },
   "wt": [
-   "+7 · ma 4 jan '27",
-   "+7 · ma 4 jan 27",
-   "+7 · ma 4 jan",
+   "+7d · ma 4 jan '27",
+   "+7d · ma 4 jan 27",
+   "+7d · ma 4 jan",
    "ma 4 jan '27",
    "ma 4 jan 27",
    "ma 4 jan"
@@ -1850,7 +1850,7 @@
    "kort": "ma 4 januari 2027"
   },
   "dr": {
-   "lang": "+7 · ma 4 jan '27",
+   "lang": "+7d · ma 4 jan '27",
    "kort": "ma 4 jan '27"
   }
  },
@@ -1866,9 +1866,9 @@
    "kort": "di 5 januari 2027"
   },
   "wt": [
-   "+8 · di 5 jan '27",
-   "+8 · di 5 jan 27",
-   "+8 · di 5 jan",
+   "+8d · di 5 jan '27",
+   "+8d · di 5 jan 27",
+   "+8d · di 5 jan",
    "di 5 jan '27",
    "di 5 jan 27",
    "di 5 jan"
@@ -1882,7 +1882,7 @@
    "kort": "di 5 januari 2027"
   },
   "dr": {
-   "lang": "+8 · di 5 jan '27",
+   "lang": "+8d · di 5 jan '27",
    "kort": "di 5 jan '27"
   }
  },
@@ -1898,9 +1898,9 @@
    "kort": "wo 6 januari 2027"
   },
   "wt": [
-   "+9 · wo 6 jan '27",
-   "+9 · wo 6 jan 27",
-   "+9 · wo 6 jan",
+   "+9d · wo 6 jan '27",
+   "+9d · wo 6 jan 27",
+   "+9d · wo 6 jan",
    "wo 6 jan '27",
    "wo 6 jan 27",
    "wo 6 jan"
@@ -1914,7 +1914,7 @@
    "kort": "wo 6 januari 2027"
   },
   "dr": {
-   "lang": "+9 · wo 6 jan '27",
+   "lang": "+9d · wo 6 jan '27",
    "kort": "wo 6 jan '27"
   }
  },
@@ -1930,9 +1930,9 @@
    "kort": "za 6 februari 2027"
   },
   "wt": [
-   "+40 · za 6 feb '27",
-   "+40 · za 6 feb 27",
-   "+40 · za 6 feb",
+   "+40d · za 6 feb '27",
+   "+40d · za 6 feb 27",
+   "+40d · za 6 feb",
    "za 6 feb '27",
    "za 6 feb 27",
    "za 6 feb"
@@ -1946,7 +1946,7 @@
    "kort": "za 6 februari 2027"
   },
   "dr": {
-   "lang": "+40 · za 6 feb '27",
+   "lang": "+40d · za 6 feb '27",
    "kort": "za 6 feb '27"
   }
  },
@@ -1962,7 +1962,7 @@
    "kort": "wo 18 november"
   },
   "wt": [
-   "−40 · wo 18 nov",
+   "−40d · wo 18 nov",
    "wo 18 nov"
   ],
   "dt": {
@@ -1974,7 +1974,7 @@
    "kort": "wo 18 november"
   },
   "dr": {
-   "lang": "−40 · wo 18 nov",
+   "lang": "−40d · wo 18 nov",
    "kort": "wo 18 nov"
   }
  },
@@ -1990,9 +1990,9 @@
    "kort": "vr 15 januari 2027"
   },
   "wt": [
-   "+18 · vr 15 jan '27",
-   "+18 · vr 15 jan 27",
-   "+18 · vr 15 jan",
+   "+18d · vr 15 jan '27",
+   "+18d · vr 15 jan 27",
+   "+18d · vr 15 jan",
    "vr 15 jan '27",
    "vr 15 jan 27",
    "vr 15 jan"
@@ -2006,7 +2006,7 @@
    "kort": "vr 15 januari 2027"
   },
   "dr": {
-   "lang": "+18 · vr 15 jan '27",
+   "lang": "+18d · vr 15 jan '27",
    "kort": "vr 15 jan '27"
   }
  },
@@ -2022,9 +2022,9 @@
    "kort": "ma 30 juni 2025"
   },
   "wt": [
-   "−546 · ma 30 jun '25",
-   "−546 · ma 30 jun 25",
-   "−546 · ma 30 jun",
+   "−546d · ma 30 jun '25",
+   "−546d · ma 30 jun 25",
+   "−546d · ma 30 jun",
    "ma 30 jun '25",
    "ma 30 jun 25",
    "ma 30 jun"
@@ -2038,7 +2038,7 @@
    "kort": "ma 30 juni 2025"
   },
   "dr": {
-   "lang": "−546 · ma 30 jun '25",
+   "lang": "−546d · ma 30 jun '25",
    "kort": "ma 30 jun '25"
   }
  },
@@ -2054,9 +2054,9 @@
    "kort": "zo 28 februari 2027"
   },
   "wt": [
-   "+62 · zo 28 feb '27",
-   "+62 · zo 28 feb 27",
-   "+62 · zo 28 feb",
+   "+62d · zo 28 feb '27",
+   "+62d · zo 28 feb 27",
+   "+62d · zo 28 feb",
    "zo 28 feb '27",
    "zo 28 feb 27",
    "zo 28 feb"
@@ -2070,7 +2070,7 @@
    "kort": "zo 28 februari 2027"
   },
   "dr": {
-   "lang": "+62 · zo 28 feb '27",
+   "lang": "+62d · zo 28 feb '27",
    "kort": "zo 28 feb '27"
   }
  },
@@ -2086,8 +2086,8 @@
    "kort": "week 51"
   },
   "wt": [
-   "−2 · 14–20 dec · wk51",
-   "−2 · 14–20 dec",
+   "−2w · 14–20 dec · wk51",
+   "−2w · 14–20 dec",
    "−2 wk"
   ],
   "wb": "14–20 dec"
@@ -2104,8 +2104,8 @@
    "kort": "week 52"
   },
   "wt": [
-   "−1 · 21–27 dec · wk52",
-   "−1 · 21–27 dec",
+   "−1w · 21–27 dec · wk52",
+   "−1w · 21–27 dec",
    "−1 wk"
   ],
   "wb": "21–27 dec"
@@ -2140,8 +2140,8 @@
    "kort": "volgende week"
   },
   "wt": [
-   "+1 · 4–10 jan '27 · wk1",
-   "+1 · 4–10 jan '27",
+   "+1w · 4–10 jan '27 · wk1",
+   "+1w · 4–10 jan '27",
    "+1 wk"
   ],
   "wb": "4–10 jan"
@@ -2158,8 +2158,8 @@
    "kort": "week 2 2027"
   },
   "wt": [
-   "+2 · 11–17 jan '27 · wk2",
-   "+2 · 11–17 jan '27",
+   "+2w · 11–17 jan '27 · wk2",
+   "+2w · 11–17 jan '27",
    "+2 wk"
   ],
   "wb": "11–17 jan"
@@ -2176,8 +2176,8 @@
    "kort": "week 3 2027"
   },
   "wt": [
-   "+3 · 18–24 jan '27 · wk3",
-   "+3 · 18–24 jan '27",
+   "+3w · 18–24 jan '27 · wk3",
+   "+3w · 18–24 jan '27",
    "+3 wk"
   ],
   "wb": "18–24 jan"
@@ -2194,8 +2194,8 @@
    "kort": "week 4 2027"
   },
   "wt": [
-   "+4 · 25–31 jan '27 · wk4",
-   "+4 · 25–31 jan '27",
+   "+4w · 25–31 jan '27 · wk4",
+   "+4w · 25–31 jan '27",
    "+4 wk"
   ],
   "wb": "25–31 jan"
@@ -2212,8 +2212,8 @@
    "kort": "week 5 2027"
   },
   "wt": [
-   "+5 · 1–7 feb '27 · wk5",
-   "+5 · 1–7 feb '27",
+   "+5w · 1–7 feb '27 · wk5",
+   "+5w · 1–7 feb '27",
    "+5 wk"
   ],
   "wb": "1–7 feb"
@@ -2230,8 +2230,8 @@
    "kort": "week 6 2027"
   },
   "wt": [
-   "+6 · 8–14 feb '27 · wk6",
-   "+6 · 8–14 feb '27",
+   "+6w · 8–14 feb '27 · wk6",
+   "+6w · 8–14 feb '27",
    "+6 wk"
   ],
   "wb": "8–14 feb"
@@ -2248,8 +2248,8 @@
    "kort": "week 20 2027"
   },
   "wt": [
-   "+20 · 17–23 mei '27 · wk20",
-   "+20 · 17–23 mei '27",
+   "+20w · 17–23 mei '27 · wk20",
+   "+20w · 17–23 mei '27",
    "+20 wk"
   ],
   "wb": "17–23 mei"
@@ -2266,8 +2266,8 @@
    "kort": "week 52 2025"
   },
   "wt": [
-   "−53 · 22–28 dec '25 · wk52",
-   "−53 · 22–28 dec '25",
+   "−53w · 22–28 dec '25 · wk52",
+   "−53w · 22–28 dec '25",
    "−53 wk"
   ],
   "wb": "22–28 dec"
@@ -2284,8 +2284,8 @@
    "kort": "week 49"
   },
   "wt": [
-   "−4 · 30 nov – 6 dec · wk49",
-   "−4 · 30 nov – 6 dec",
+   "−4w · 30 nov – 6 dec · wk49",
+   "−4w · 30 nov – 6 dec",
    "−4 wk"
   ],
   "wb": "30 nov – 6 dec"
@@ -2761,9 +2761,9 @@
    "kort": "do 24 december 2026"
   },
   "wt": [
-   "−9 · do 24 dec '26",
-   "−9 · do 24 dec 26",
-   "−9 · do 24 dec",
+   "−9d · do 24 dec '26",
+   "−9d · do 24 dec 26",
+   "−9d · do 24 dec",
    "do 24 dec '26",
    "do 24 dec 26",
    "do 24 dec"
@@ -2777,7 +2777,7 @@
    "kort": "do 24 december 2026"
   },
   "dr": {
-   "lang": "−9 · do 24 dec '26",
+   "lang": "−9d · do 24 dec '26",
    "kort": "do 24 dec '26"
   }
  },
@@ -2793,9 +2793,9 @@
    "kort": "vr 25 december 2026"
   },
   "wt": [
-   "−8 · vr 25 dec '26",
-   "−8 · vr 25 dec 26",
-   "−8 · vr 25 dec",
+   "−8d · vr 25 dec '26",
+   "−8d · vr 25 dec 26",
+   "−8d · vr 25 dec",
    "vr 25 dec '26",
    "vr 25 dec 26",
    "vr 25 dec"
@@ -2809,7 +2809,7 @@
    "kort": "vr 25 december 2026"
   },
   "dr": {
-   "lang": "−8 · vr 25 dec '26",
+   "lang": "−8d · vr 25 dec '26",
    "kort": "vr 25 dec '26"
   }
  },
@@ -2825,9 +2825,9 @@
    "kort": "za 26 december 2026"
   },
   "wt": [
-   "−7 · za 26 dec '26",
-   "−7 · za 26 dec 26",
-   "−7 · za 26 dec",
+   "−7d · za 26 dec '26",
+   "−7d · za 26 dec 26",
+   "−7d · za 26 dec",
    "za 26 dec '26",
    "za 26 dec 26",
    "za 26 dec"
@@ -2841,7 +2841,7 @@
    "kort": "za 26 december 2026"
   },
   "dr": {
-   "lang": "−7 · za 26 dec '26",
+   "lang": "−7d · za 26 dec '26",
    "kort": "za 26 dec '26"
   }
  },
@@ -2857,9 +2857,9 @@
    "kort": "zo 27 december 2026"
   },
   "wt": [
-   "−6 · zo 27 dec '26",
-   "−6 · zo 27 dec 26",
-   "−6 · zo 27 dec",
+   "−6d · zo 27 dec '26",
+   "−6d · zo 27 dec 26",
+   "−6d · zo 27 dec",
    "zo 27 dec '26",
    "zo 27 dec 26",
    "zo 27 dec"
@@ -2873,7 +2873,7 @@
    "kort": "zo 27 december 2026"
   },
   "dr": {
-   "lang": "−6 · zo 27 dec '26",
+   "lang": "−6d · zo 27 dec '26",
    "kort": "zo 27 dec '26"
   }
  },
@@ -2889,9 +2889,9 @@
    "kort": "ma 28 december 2026"
   },
   "wt": [
-   "−5 · ma 28 dec '26",
-   "−5 · ma 28 dec 26",
-   "−5 · ma 28 dec",
+   "−5d · ma 28 dec '26",
+   "−5d · ma 28 dec 26",
+   "−5d · ma 28 dec",
    "ma 28 dec '26",
    "ma 28 dec 26",
    "ma 28 dec"
@@ -2905,7 +2905,7 @@
    "kort": "ma 28 december 2026"
   },
   "dr": {
-   "lang": "−5 · ma 28 dec '26",
+   "lang": "−5d · ma 28 dec '26",
    "kort": "ma 28 dec '26"
   }
  },
@@ -2921,9 +2921,9 @@
    "kort": "di 29 december 2026"
   },
   "wt": [
-   "−4 · di 29 dec '26",
-   "−4 · di 29 dec 26",
-   "−4 · di 29 dec",
+   "−4d · di 29 dec '26",
+   "−4d · di 29 dec 26",
+   "−4d · di 29 dec",
    "di 29 dec '26",
    "di 29 dec 26",
    "di 29 dec"
@@ -2937,7 +2937,7 @@
    "kort": "di 29 december 2026"
   },
   "dr": {
-   "lang": "−4 · di 29 dec '26",
+   "lang": "−4d · di 29 dec '26",
    "kort": "di 29 dec '26"
   }
  },
@@ -2953,9 +2953,9 @@
    "kort": "wo 30 december 2026"
   },
   "wt": [
-   "−3 · wo 30 dec '26",
-   "−3 · wo 30 dec 26",
-   "−3 · wo 30 dec",
+   "−3d · wo 30 dec '26",
+   "−3d · wo 30 dec 26",
+   "−3d · wo 30 dec",
    "wo 30 dec '26",
    "wo 30 dec 26",
    "wo 30 dec"
@@ -2969,7 +2969,7 @@
    "kort": "wo 30 december 2026"
   },
   "dr": {
-   "lang": "−3 · wo 30 dec '26",
+   "lang": "−3d · wo 30 dec '26",
    "kort": "wo 30 dec '26"
   }
  },
@@ -2985,9 +2985,9 @@
    "kort": "do 31 december 2026"
   },
   "wt": [
-   "−2 · do 31 dec '26",
-   "−2 · do 31 dec 26",
-   "−2 · do 31 dec",
+   "−2d · do 31 dec '26",
+   "−2d · do 31 dec 26",
+   "−2d · do 31 dec",
    "do 31 dec '26",
    "do 31 dec 26",
    "do 31 dec"
@@ -3001,7 +3001,7 @@
    "kort": "do 31 december 2026"
   },
   "dr": {
-   "lang": "−2 · do 31 dec '26",
+   "lang": "−2d · do 31 dec '26",
    "kort": "do 31 dec '26"
   }
  },
@@ -3101,7 +3101,7 @@
    "kort": "ma 4 januari"
   },
   "wt": [
-   "+2 · ma 4 jan",
+   "+2d · ma 4 jan",
    "ma 4 jan"
   ],
   "dt": {
@@ -3113,7 +3113,7 @@
    "kort": "ma 4 januari"
   },
   "dr": {
-   "lang": "+2 · ma 4 jan",
+   "lang": "+2d · ma 4 jan",
    "kort": "ma 4 jan"
   }
  },
@@ -3129,7 +3129,7 @@
    "kort": "di 5 januari"
   },
   "wt": [
-   "+3 · di 5 jan",
+   "+3d · di 5 jan",
    "di 5 jan"
   ],
   "dt": {
@@ -3141,7 +3141,7 @@
    "kort": "di 5 januari"
   },
   "dr": {
-   "lang": "+3 · di 5 jan",
+   "lang": "+3d · di 5 jan",
    "kort": "di 5 jan"
   }
  },
@@ -3157,7 +3157,7 @@
    "kort": "wo 6 januari"
   },
   "wt": [
-   "+4 · wo 6 jan",
+   "+4d · wo 6 jan",
    "wo 6 jan"
   ],
   "dt": {
@@ -3169,7 +3169,7 @@
    "kort": "wo 6 januari"
   },
   "dr": {
-   "lang": "+4 · wo 6 jan",
+   "lang": "+4d · wo 6 jan",
    "kort": "wo 6 jan"
   }
  },
@@ -3185,7 +3185,7 @@
    "kort": "do 7 januari"
   },
   "wt": [
-   "+5 · do 7 jan",
+   "+5d · do 7 jan",
    "do 7 jan"
   ],
   "dt": {
@@ -3197,7 +3197,7 @@
    "kort": "do 7 januari"
   },
   "dr": {
-   "lang": "+5 · do 7 jan",
+   "lang": "+5d · do 7 jan",
    "kort": "do 7 jan"
   }
  },
@@ -3213,7 +3213,7 @@
    "kort": "vr 8 januari"
   },
   "wt": [
-   "+6 · vr 8 jan",
+   "+6d · vr 8 jan",
    "vr 8 jan"
   ],
   "dt": {
@@ -3225,7 +3225,7 @@
    "kort": "vr 8 januari"
   },
   "dr": {
-   "lang": "+6 · vr 8 jan",
+   "lang": "+6d · vr 8 jan",
    "kort": "vr 8 jan"
   }
  },
@@ -3241,7 +3241,7 @@
    "kort": "za 9 januari"
   },
   "wt": [
-   "+7 · za 9 jan",
+   "+7d · za 9 jan",
    "za 9 jan"
   ],
   "dt": {
@@ -3253,7 +3253,7 @@
    "kort": "za 9 januari"
   },
   "dr": {
-   "lang": "+7 · za 9 jan",
+   "lang": "+7d · za 9 jan",
    "kort": "za 9 jan"
   }
  },
@@ -3269,7 +3269,7 @@
    "kort": "zo 10 januari"
   },
   "wt": [
-   "+8 · zo 10 jan",
+   "+8d · zo 10 jan",
    "zo 10 jan"
   ],
   "dt": {
@@ -3281,7 +3281,7 @@
    "kort": "zo 10 januari"
   },
   "dr": {
-   "lang": "+8 · zo 10 jan",
+   "lang": "+8d · zo 10 jan",
    "kort": "zo 10 jan"
   }
  },
@@ -3297,7 +3297,7 @@
    "kort": "ma 11 januari"
   },
   "wt": [
-   "+9 · ma 11 jan",
+   "+9d · ma 11 jan",
    "ma 11 jan"
   ],
   "dt": {
@@ -3309,7 +3309,7 @@
    "kort": "ma 11 januari"
   },
   "dr": {
-   "lang": "+9 · ma 11 jan",
+   "lang": "+9d · ma 11 jan",
    "kort": "ma 11 jan"
   }
  },
@@ -3325,7 +3325,7 @@
    "kort": "do 11 februari"
   },
   "wt": [
-   "+40 · do 11 feb",
+   "+40d · do 11 feb",
    "do 11 feb"
   ],
   "dt": {
@@ -3337,7 +3337,7 @@
    "kort": "do 11 februari"
   },
   "dr": {
-   "lang": "+40 · do 11 feb",
+   "lang": "+40d · do 11 feb",
    "kort": "do 11 feb"
   }
  },
@@ -3353,9 +3353,9 @@
    "kort": "ma 23 november 2026"
   },
   "wt": [
-   "−40 · ma 23 nov '26",
-   "−40 · ma 23 nov 26",
-   "−40 · ma 23 nov",
+   "−40d · ma 23 nov '26",
+   "−40d · ma 23 nov 26",
+   "−40d · ma 23 nov",
    "ma 23 nov '26",
    "ma 23 nov 26",
    "ma 23 nov"
@@ -3369,7 +3369,7 @@
    "kort": "ma 23 november 2026"
   },
   "dr": {
-   "lang": "−40 · ma 23 nov '26",
+   "lang": "−40d · ma 23 nov '26",
    "kort": "ma 23 nov '26"
   }
  },
@@ -3385,9 +3385,9 @@
    "kort": "za 15 januari 2028"
   },
   "wt": [
-   "+378 · za 15 jan '28",
-   "+378 · za 15 jan 28",
-   "+378 · za 15 jan",
+   "+378d · za 15 jan '28",
+   "+378d · za 15 jan 28",
+   "+378d · za 15 jan",
    "za 15 jan '28",
    "za 15 jan 28",
    "za 15 jan"
@@ -3401,7 +3401,7 @@
    "kort": "za 15 januari 2028"
   },
   "dr": {
-   "lang": "+378 · za 15 jan '28",
+   "lang": "+378d · za 15 jan '28",
    "kort": "za 15 jan '28"
   }
  },
@@ -3417,9 +3417,9 @@
    "kort": "di 30 juni 2026"
   },
   "wt": [
-   "−186 · di 30 jun '26",
-   "−186 · di 30 jun 26",
-   "−186 · di 30 jun",
+   "−186d · di 30 jun '26",
+   "−186d · di 30 jun 26",
+   "−186d · di 30 jun",
    "di 30 jun '26",
    "di 30 jun 26",
    "di 30 jun"
@@ -3433,7 +3433,7 @@
    "kort": "di 30 juni 2026"
   },
   "dr": {
-   "lang": "−186 · di 30 jun '26",
+   "lang": "−186d · di 30 jun '26",
    "kort": "di 30 jun '26"
   }
  },
@@ -3449,9 +3449,9 @@
    "kort": "ma 28 februari 2028"
   },
   "wt": [
-   "+422 · ma 28 feb '28",
-   "+422 · ma 28 feb 28",
-   "+422 · ma 28 feb",
+   "+422d · ma 28 feb '28",
+   "+422d · ma 28 feb 28",
+   "+422d · ma 28 feb",
    "ma 28 feb '28",
    "ma 28 feb 28",
    "ma 28 feb"
@@ -3465,7 +3465,7 @@
    "kort": "ma 28 februari 2028"
   },
   "dr": {
-   "lang": "+422 · ma 28 feb '28",
+   "lang": "+422d · ma 28 feb '28",
    "kort": "ma 28 feb '28"
   }
  },
@@ -3481,8 +3481,8 @@
    "kort": "week 51 2026"
   },
   "wt": [
-   "−2 · 14–20 dec '26 · wk51",
-   "−2 · 14–20 dec '26",
+   "−2w · 14–20 dec '26 · wk51",
+   "−2w · 14–20 dec '26",
    "−2 wk"
   ],
   "wb": "14–20 dec"
@@ -3499,8 +3499,8 @@
    "kort": "week 52 2026"
   },
   "wt": [
-   "−1 · 21–27 dec '26 · wk52",
-   "−1 · 21–27 dec '26",
+   "−1w · 21–27 dec '26 · wk52",
+   "−1w · 21–27 dec '26",
    "−1 wk"
   ],
   "wb": "21–27 dec"
@@ -3535,8 +3535,8 @@
    "kort": "volgende week"
   },
   "wt": [
-   "+1 · 4–10 jan · wk1",
-   "+1 · 4–10 jan",
+   "+1w · 4–10 jan · wk1",
+   "+1w · 4–10 jan",
    "+1 wk"
   ],
   "wb": "4–10 jan"
@@ -3553,8 +3553,8 @@
    "kort": "week 2"
   },
   "wt": [
-   "+2 · 11–17 jan · wk2",
-   "+2 · 11–17 jan",
+   "+2w · 11–17 jan · wk2",
+   "+2w · 11–17 jan",
    "+2 wk"
   ],
   "wb": "11–17 jan"
@@ -3571,8 +3571,8 @@
    "kort": "week 3"
   },
   "wt": [
-   "+3 · 18–24 jan · wk3",
-   "+3 · 18–24 jan",
+   "+3w · 18–24 jan · wk3",
+   "+3w · 18–24 jan",
    "+3 wk"
   ],
   "wb": "18–24 jan"
@@ -3589,8 +3589,8 @@
    "kort": "week 4"
   },
   "wt": [
-   "+4 · 25–31 jan · wk4",
-   "+4 · 25–31 jan",
+   "+4w · 25–31 jan · wk4",
+   "+4w · 25–31 jan",
    "+4 wk"
   ],
   "wb": "25–31 jan"
@@ -3607,8 +3607,8 @@
    "kort": "week 5"
   },
   "wt": [
-   "+5 · 1–7 feb · wk5",
-   "+5 · 1–7 feb",
+   "+5w · 1–7 feb · wk5",
+   "+5w · 1–7 feb",
    "+5 wk"
   ],
   "wb": "1–7 feb"
@@ -3625,8 +3625,8 @@
    "kort": "week 6"
   },
   "wt": [
-   "+6 · 8–14 feb · wk6",
-   "+6 · 8–14 feb",
+   "+6w · 8–14 feb · wk6",
+   "+6w · 8–14 feb",
    "+6 wk"
   ],
   "wb": "8–14 feb"
@@ -3643,8 +3643,8 @@
    "kort": "week 1 2028"
   },
   "wt": [
-   "+53 · 3–9 jan '28 · wk1",
-   "+53 · 3–9 jan '28",
+   "+53w · 3–9 jan '28 · wk1",
+   "+53w · 3–9 jan '28",
    "+53 wk"
   ],
   "wb": "3–9 jan"
@@ -3661,8 +3661,8 @@
    "kort": "week 20 2028"
   },
   "wt": [
-   "+72 · 15–21 mei '28 · wk20",
-   "+72 · 15–21 mei '28",
+   "+72w · 15–21 mei '28 · wk20",
+   "+72w · 15–21 mei '28",
    "+72 wk"
   ],
   "wb": "15–21 mei"
@@ -3679,8 +3679,8 @@
    "kort": "week 49 2026"
   },
   "wt": [
-   "−4 · 30 nov – 6 dec '26 · wk49",
-   "−4 · 30 nov – 6 dec '26",
+   "−4w · 30 nov – 6 dec '26 · wk49",
+   "−4w · 30 nov – 6 dec '26",
    "−4 wk"
   ],
   "wb": "30 nov – 6 dec"
@@ -4134,7 +4134,7 @@
    "kort": "za 21 maart"
   },
   "wt": [
-   "−9 · za 21 mrt",
+   "−9d · za 21 mrt",
    "za 21 mrt"
   ],
   "dt": {
@@ -4146,7 +4146,7 @@
    "kort": "za 21 maart"
   },
   "dr": {
-   "lang": "−9 · za 21 mrt",
+   "lang": "−9d · za 21 mrt",
    "kort": "za 21 mrt"
   }
  },
@@ -4162,7 +4162,7 @@
    "kort": "zo 22 maart"
   },
   "wt": [
-   "−8 · zo 22 mrt",
+   "−8d · zo 22 mrt",
    "zo 22 mrt"
   ],
   "dt": {
@@ -4174,7 +4174,7 @@
    "kort": "zo 22 maart"
   },
   "dr": {
-   "lang": "−8 · zo 22 mrt",
+   "lang": "−8d · zo 22 mrt",
    "kort": "zo 22 mrt"
   }
  },
@@ -4190,7 +4190,7 @@
    "kort": "ma 23 maart"
   },
   "wt": [
-   "−7 · ma 23 mrt",
+   "−7d · ma 23 mrt",
    "ma 23 mrt"
   ],
   "dt": {
@@ -4202,7 +4202,7 @@
    "kort": "ma 23 maart"
   },
   "dr": {
-   "lang": "−7 · ma 23 mrt",
+   "lang": "−7d · ma 23 mrt",
    "kort": "ma 23 mrt"
   }
  },
@@ -4218,7 +4218,7 @@
    "kort": "di 24 maart"
   },
   "wt": [
-   "−6 · di 24 mrt",
+   "−6d · di 24 mrt",
    "di 24 mrt"
   ],
   "dt": {
@@ -4230,7 +4230,7 @@
    "kort": "di 24 maart"
   },
   "dr": {
-   "lang": "−6 · di 24 mrt",
+   "lang": "−6d · di 24 mrt",
    "kort": "di 24 mrt"
   }
  },
@@ -4246,7 +4246,7 @@
    "kort": "wo 25 maart"
   },
   "wt": [
-   "−5 · wo 25 mrt",
+   "−5d · wo 25 mrt",
    "wo 25 mrt"
   ],
   "dt": {
@@ -4258,7 +4258,7 @@
    "kort": "wo 25 maart"
   },
   "dr": {
-   "lang": "−5 · wo 25 mrt",
+   "lang": "−5d · wo 25 mrt",
    "kort": "wo 25 mrt"
   }
  },
@@ -4274,7 +4274,7 @@
    "kort": "do 26 maart"
   },
   "wt": [
-   "−4 · do 26 mrt",
+   "−4d · do 26 mrt",
    "do 26 mrt"
   ],
   "dt": {
@@ -4286,7 +4286,7 @@
    "kort": "do 26 maart"
   },
   "dr": {
-   "lang": "−4 · do 26 mrt",
+   "lang": "−4d · do 26 mrt",
    "kort": "do 26 mrt"
   }
  },
@@ -4302,7 +4302,7 @@
    "kort": "vr 27 maart"
   },
   "wt": [
-   "−3 · vr 27 mrt",
+   "−3d · vr 27 mrt",
    "vr 27 mrt"
   ],
   "dt": {
@@ -4314,7 +4314,7 @@
    "kort": "vr 27 maart"
   },
   "dr": {
-   "lang": "−3 · vr 27 mrt",
+   "lang": "−3d · vr 27 mrt",
    "kort": "vr 27 mrt"
   }
  },
@@ -4330,7 +4330,7 @@
    "kort": "za 28 maart"
   },
   "wt": [
-   "−2 · za 28 mrt",
+   "−2d · za 28 mrt",
    "za 28 mrt"
   ],
   "dt": {
@@ -4342,7 +4342,7 @@
    "kort": "za 28 maart"
   },
   "dr": {
-   "lang": "−2 · za 28 mrt",
+   "lang": "−2d · za 28 mrt",
    "kort": "za 28 mrt"
   }
  },
@@ -4442,7 +4442,7 @@
    "kort": "wo 1 april"
   },
   "wt": [
-   "+2 · wo 1 apr",
+   "+2d · wo 1 apr",
    "wo 1 apr"
   ],
   "dt": {
@@ -4454,7 +4454,7 @@
    "kort": "wo 1 april"
   },
   "dr": {
-   "lang": "+2 · wo 1 apr",
+   "lang": "+2d · wo 1 apr",
    "kort": "wo 1 apr"
   }
  },
@@ -4470,7 +4470,7 @@
    "kort": "do 2 april"
   },
   "wt": [
-   "+3 · do 2 apr",
+   "+3d · do 2 apr",
    "do 2 apr"
   ],
   "dt": {
@@ -4482,7 +4482,7 @@
    "kort": "do 2 april"
   },
   "dr": {
-   "lang": "+3 · do 2 apr",
+   "lang": "+3d · do 2 apr",
    "kort": "do 2 apr"
   }
  },
@@ -4498,7 +4498,7 @@
    "kort": "vr 3 april"
   },
   "wt": [
-   "+4 · vr 3 apr",
+   "+4d · vr 3 apr",
    "vr 3 apr"
   ],
   "dt": {
@@ -4510,7 +4510,7 @@
    "kort": "vr 3 april"
   },
   "dr": {
-   "lang": "+4 · vr 3 apr",
+   "lang": "+4d · vr 3 apr",
    "kort": "vr 3 apr"
   }
  },
@@ -4526,7 +4526,7 @@
    "kort": "za 4 april"
   },
   "wt": [
-   "+5 · za 4 apr",
+   "+5d · za 4 apr",
    "za 4 apr"
   ],
   "dt": {
@@ -4538,7 +4538,7 @@
    "kort": "za 4 april"
   },
   "dr": {
-   "lang": "+5 · za 4 apr",
+   "lang": "+5d · za 4 apr",
    "kort": "za 4 apr"
   }
  },
@@ -4554,7 +4554,7 @@
    "kort": "zo 5 april"
   },
   "wt": [
-   "+6 · zo 5 apr",
+   "+6d · zo 5 apr",
    "zo 5 apr"
   ],
   "dt": {
@@ -4566,7 +4566,7 @@
    "kort": "zo 5 april"
   },
   "dr": {
-   "lang": "+6 · zo 5 apr",
+   "lang": "+6d · zo 5 apr",
    "kort": "zo 5 apr"
   }
  },
@@ -4582,7 +4582,7 @@
    "kort": "ma 6 april"
   },
   "wt": [
-   "+7 · ma 6 apr",
+   "+7d · ma 6 apr",
    "ma 6 apr"
   ],
   "dt": {
@@ -4594,7 +4594,7 @@
    "kort": "ma 6 april"
   },
   "dr": {
-   "lang": "+7 · ma 6 apr",
+   "lang": "+7d · ma 6 apr",
    "kort": "ma 6 apr"
   }
  },
@@ -4610,7 +4610,7 @@
    "kort": "di 7 april"
   },
   "wt": [
-   "+8 · di 7 apr",
+   "+8d · di 7 apr",
    "di 7 apr"
   ],
   "dt": {
@@ -4622,7 +4622,7 @@
    "kort": "di 7 april"
   },
   "dr": {
-   "lang": "+8 · di 7 apr",
+   "lang": "+8d · di 7 apr",
    "kort": "di 7 apr"
   }
  },
@@ -4638,7 +4638,7 @@
    "kort": "wo 8 april"
   },
   "wt": [
-   "+9 · wo 8 apr",
+   "+9d · wo 8 apr",
    "wo 8 apr"
   ],
   "dt": {
@@ -4650,7 +4650,7 @@
    "kort": "wo 8 april"
   },
   "dr": {
-   "lang": "+9 · wo 8 apr",
+   "lang": "+9d · wo 8 apr",
    "kort": "wo 8 apr"
   }
  },
@@ -4666,7 +4666,7 @@
    "kort": "za 9 mei"
   },
   "wt": [
-   "+40 · za 9 mei",
+   "+40d · za 9 mei",
    "za 9 mei"
   ],
   "dt": {
@@ -4678,7 +4678,7 @@
    "kort": "za 9 mei"
   },
   "dr": {
-   "lang": "+40 · za 9 mei",
+   "lang": "+40d · za 9 mei",
    "kort": "za 9 mei"
   }
  },
@@ -4694,7 +4694,7 @@
    "kort": "wo 18 februari"
   },
   "wt": [
-   "−40 · wo 18 feb",
+   "−40d · wo 18 feb",
    "wo 18 feb"
   ],
   "dt": {
@@ -4706,7 +4706,7 @@
    "kort": "wo 18 februari"
   },
   "dr": {
-   "lang": "−40 · wo 18 feb",
+   "lang": "−40d · wo 18 feb",
    "kort": "wo 18 feb"
   }
  },
@@ -4722,9 +4722,9 @@
    "kort": "vr 15 januari 2027"
   },
   "wt": [
-   "+291 · vr 15 jan '27",
-   "+291 · vr 15 jan 27",
-   "+291 · vr 15 jan",
+   "+291d · vr 15 jan '27",
+   "+291d · vr 15 jan 27",
+   "+291d · vr 15 jan",
    "vr 15 jan '27",
    "vr 15 jan 27",
    "vr 15 jan"
@@ -4738,7 +4738,7 @@
    "kort": "vr 15 januari 2027"
   },
   "dr": {
-   "lang": "+291 · vr 15 jan '27",
+   "lang": "+291d · vr 15 jan '27",
    "kort": "vr 15 jan '27"
   }
  },
@@ -4754,9 +4754,9 @@
    "kort": "ma 30 juni 2025"
   },
   "wt": [
-   "−273 · ma 30 jun '25",
-   "−273 · ma 30 jun 25",
-   "−273 · ma 30 jun",
+   "−273d · ma 30 jun '25",
+   "−273d · ma 30 jun 25",
+   "−273d · ma 30 jun",
    "ma 30 jun '25",
    "ma 30 jun 25",
    "ma 30 jun"
@@ -4770,7 +4770,7 @@
    "kort": "ma 30 juni 2025"
   },
   "dr": {
-   "lang": "−273 · ma 30 jun '25",
+   "lang": "−273d · ma 30 jun '25",
    "kort": "ma 30 jun '25"
   }
  },
@@ -4786,9 +4786,9 @@
    "kort": "zo 28 februari 2027"
   },
   "wt": [
-   "+335 · zo 28 feb '27",
-   "+335 · zo 28 feb 27",
-   "+335 · zo 28 feb",
+   "+335d · zo 28 feb '27",
+   "+335d · zo 28 feb 27",
+   "+335d · zo 28 feb",
    "zo 28 feb '27",
    "zo 28 feb 27",
    "zo 28 feb"
@@ -4802,7 +4802,7 @@
    "kort": "zo 28 februari 2027"
   },
   "dr": {
-   "lang": "+335 · zo 28 feb '27",
+   "lang": "+335d · zo 28 feb '27",
    "kort": "zo 28 feb '27"
   }
  },
@@ -4818,8 +4818,8 @@
    "kort": "week 12"
   },
   "wt": [
-   "−2 · 16–22 mrt · wk12",
-   "−2 · 16–22 mrt",
+   "−2w · 16–22 mrt · wk12",
+   "−2w · 16–22 mrt",
    "−2 wk"
   ],
   "wb": "16–22 mrt"
@@ -4836,8 +4836,8 @@
    "kort": "week 13"
   },
   "wt": [
-   "−1 · 23–29 mrt · wk13",
-   "−1 · 23–29 mrt",
+   "−1w · 23–29 mrt · wk13",
+   "−1w · 23–29 mrt",
    "−1 wk"
   ],
   "wb": "23–29 mrt"
@@ -4872,8 +4872,8 @@
    "kort": "volgende week"
   },
   "wt": [
-   "+1 · 6–12 apr · wk15",
-   "+1 · 6–12 apr",
+   "+1w · 6–12 apr · wk15",
+   "+1w · 6–12 apr",
    "+1 wk"
   ],
   "wb": "6–12 apr"
@@ -4890,8 +4890,8 @@
    "kort": "week 16"
   },
   "wt": [
-   "+2 · 13–19 apr · wk16",
-   "+2 · 13–19 apr",
+   "+2w · 13–19 apr · wk16",
+   "+2w · 13–19 apr",
    "+2 wk"
   ],
   "wb": "13–19 apr"
@@ -4908,8 +4908,8 @@
    "kort": "week 17"
   },
   "wt": [
-   "+3 · 20–26 apr · wk17",
-   "+3 · 20–26 apr",
+   "+3w · 20–26 apr · wk17",
+   "+3w · 20–26 apr",
    "+3 wk"
   ],
   "wb": "20–26 apr"
@@ -4926,8 +4926,8 @@
    "kort": "week 18"
   },
   "wt": [
-   "+4 · 27 apr – 3 mei · wk18",
-   "+4 · 27 apr – 3 mei",
+   "+4w · 27 apr – 3 mei · wk18",
+   "+4w · 27 apr – 3 mei",
    "+4 wk"
   ],
   "wb": "27 apr – 3 mei"
@@ -4944,8 +4944,8 @@
    "kort": "week 19"
   },
   "wt": [
-   "+5 · 4–10 mei · wk19",
-   "+5 · 4–10 mei",
+   "+5w · 4–10 mei · wk19",
+   "+5w · 4–10 mei",
    "+5 wk"
   ],
   "wb": "4–10 mei"
@@ -4962,8 +4962,8 @@
    "kort": "week 20"
   },
   "wt": [
-   "+6 · 11–17 mei · wk20",
-   "+6 · 11–17 mei",
+   "+6w · 11–17 mei · wk20",
+   "+6w · 11–17 mei",
    "+6 wk"
   ],
   "wb": "11–17 mei"
@@ -4980,8 +4980,8 @@
    "kort": "week 1 2027"
   },
   "wt": [
-   "+40 · 4–10 jan '27 · wk1",
-   "+40 · 4–10 jan '27",
+   "+40w · 4–10 jan '27 · wk1",
+   "+40w · 4–10 jan '27",
    "+40 wk"
   ],
   "wb": "4–10 jan"
@@ -4998,8 +4998,8 @@
    "kort": "week 20 2027"
   },
   "wt": [
-   "+59 · 17–23 mei '27 · wk20",
-   "+59 · 17–23 mei '27",
+   "+59w · 17–23 mei '27 · wk20",
+   "+59w · 17–23 mei '27",
    "+59 wk"
   ],
   "wb": "17–23 mei"
@@ -5016,8 +5016,8 @@
    "kort": "week 52 2025"
   },
   "wt": [
-   "−14 · 22–28 dec '25 · wk52",
-   "−14 · 22–28 dec '25",
+   "−14w · 22–28 dec '25 · wk52",
+   "−14w · 22–28 dec '25",
    "−14 wk"
   ],
   "wb": "22–28 dec"
@@ -5034,8 +5034,8 @@
    "kort": "week 53"
   },
   "wt": [
-   "+39 · 28 dec – 3 jan · wk53",
-   "+39 · 28 dec – 3 jan",
+   "+39w · 28 dec – 3 jan · wk53",
+   "+39w · 28 dec – 3 jan",
    "+39 wk"
   ],
   "wb": "28 dec – 3 jan"
@@ -5052,8 +5052,8 @@
    "kort": "week 49"
   },
   "wt": [
-   "+35 · 30 nov – 6 dec · wk49",
-   "+35 · 30 nov – 6 dec",
+   "+35w · 30 nov – 6 dec · wk49",
+   "+35w · 30 nov – 6 dec",
    "+35 wk"
   ],
   "wb": "30 nov – 6 dec"
@@ -5070,8 +5070,8 @@
    "kort": "week 5 2027"
   },
   "wt": [
-   "+44 · 1–7 feb '27 · wk5",
-   "+44 · 1–7 feb '27",
+   "+44w · 1–7 feb '27 · wk5",
+   "+44w · 1–7 feb '27",
    "+44 wk"
   ],
   "wb": "1–7 feb"

@@ -302,7 +302,7 @@ module.exports = async () => {
     dW.getElementById('herhaalAan').click(); await stil(10);
     dW.querySelector('#wanneerBlader [aria-label="Later"]').click(); await stil(10);
     const pijlIn = (el) => !!el && el.querySelectorAll('svg.pijl').length === 1 && el.textContent.indexOf('\u2192') === -1;
-    controle('Later: volgende week ("+1 · 14–20 dec · wk51", 11 dec: zoals de regel, zonder pijl); het kalendericoon springt terug', /^\+1 · \d.* · wk\d+$/.test(label()) && !pijlIn(dW.querySelector('#wanneerBlader label .pas')) && !dW.getElementById('wanneerNu').disabled, label());
+    controle('Later: volgende week ("+1w · 14–20 dec · wk51", 11 dec: zoals de regel, zonder pijl); het kalendericoon springt terug', /^\+1w · \d.* · wk\d+$/.test(label()) && !pijlIn(dW.querySelector('#wanneerBlader label .pas')) && !dW.getElementById('wanneerNu').disabled, label());
     {
       const j = new Date().getFullYear(), jj = String(j + 1).slice(2);
       const pr = (x) => wW.eval("JSON.stringify(periodeRegel('" + x + "', datumTekst(new Date())))");
@@ -328,7 +328,7 @@ module.exports = async () => {
     const inp = dW.querySelector('#wanneerBlader input[type="date"]');
     const verder = wW.__doen.verschuif(wW.__doen.datumTekst(new Date()), 21, 'dag');
     inp.value = verder; inp.dispatchEvent(new wW.Event('change')); await stil(10);
-    controle('kalender: een dag kiezen zet de week van die dag', wW.__doen.bewerkStand.datum === wW.__doen.weekVan(verder) && /^\+3 · \d.* · wk\d+$/.test(label()), wW.__doen.bewerkStand.datum + ' ' + label());
+    controle('kalender: een dag kiezen zet de week van die dag', wW.__doen.bewerkStand.datum === wW.__doen.weekVan(verder) && /^\+3w · \d.* · wk\d+$/.test(label()), wW.__doen.bewerkStand.datum + ' ' + label());
     dW.getElementById('wanneerNu').click(); await stil(10);
     controle('tik op het kalendericoon: terug naar deze week', wW.__doen.bewerkStand.datum === nu);
     dW.getElementById('actieOpslaan') ? dW.getElementById('actieOpslaan').click() : dW.querySelector('#actieScherm .opslaan').click(); await stil(40);
@@ -340,22 +340,22 @@ module.exports = async () => {
     controle('past niet (gemeten): "+3 wk" (10 dec; was "wkN")', wanneer() === '+3 wk', wanneer());
     { const R = (d, v) => { const r = wW.eval('weekRegel(' + JSON.stringify(d) + ', ' + JSON.stringify(v) + ')'); return r.lang + '|' + r.kort; };
       const r = [R('2026-W50', '2026-12-09'), R('2026-W51', '2026-12-09'), R('2026-W52', '2026-12-13'), R('2026-W48', '2026-12-09'), R('2027-W02', '2026-12-09'), R('2026-W49', '2026-12-09')];
-      controle('week in de regel (10 dec): deze week de dagen; +1, +2; te laat −2; een ander jaar met \'27; een week over twee maanden', r.join(' ; ') === "7–13 dec|deze wk ; +1 · 14–20 dec|+1 wk ; +2 · 21–27 dec|+2 wk ; −2 · 23–29 nov|−2 wk ; +5 · 11–17 jan '27|+5 wk ; −1 · 30 nov – 6 dec|−1 wk", r.join(' ; ')); }
+      controle('week in de regel (10 dec): deze week de dagen; +1, +2; te laat −2; een ander jaar met \'27; een week over twee maanden', r.join(' ; ') === "7–13 dec|deze wk ; +1w · 14–20 dec|+1 wk ; +2w · 21–27 dec|+2 wk ; −2w · 23–29 nov|−2 wk ; +5w · 11–17 jan '27|+5 wk ; −1w · 30 nov – 6 dec|−1 wk", r.join(' ; ')); }
     { const T = (d) => wW.eval("weekTreden('" + d + "', '2026-12-04').join('|')"), r = [T('2026-W49'), T('2026-W50'), T('2026-W51'), T('2026-W47'), T('2027-W35'), T('2027-W02')];
       controle('datumveld, weektreden (11 dec): zoals de regel met het weeknummer erachter; te smal zonder het nummer, dan de korte vorm',
-        r.join(' / ') === "30 nov – 6 dec · wk49|30 nov – 6 dec|deze wk / +1 · 7–13 dec · wk50|+1 · 7–13 dec|+1 wk / +2 · 14–20 dec · wk51|+2 · 14–20 dec|+2 wk / −2 · 16–22 nov · wk47|−2 · 16–22 nov|−2 wk / +39 · 30 aug – 5 sep '27 · wk35|+39 · 30 aug – 5 sep '27|+39 wk / +6 · 11–17 jan '27 · wk2|+6 · 11–17 jan '27|+6 wk", r.join(' / ')); }
-    controle('datumveld, dag in een ander jaar: \'27, dan 27, dan zonder jaar; (12 dec) eerst met het aantal dagen ervoor, te smal zonder', wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')") === "+1399 · ma 30 sep '30|+1399 · ma 30 sep 30|+1399 · ma 30 sep|ma 30 sep '30|ma 30 sep 30|ma 30 sep" && /^morgen /.test(wW.eval("wanneerTreden(verschuif(datumTekst(new Date()), 1, 'dag'), datumTekst(new Date()))[0]")) && wW.eval("wanneerTreden(verschuif(datumTekst(new Date()), 1, 'dag'), datumTekst(new Date())).join('|')").indexOf('·') === -1, wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')") + ' / ' + wW.eval("wanneerTreden(verschuif(datumTekst(new Date()), 1, 'dag'), datumTekst(new Date())).join('|')"));
+        r.join(' / ') === "30 nov – 6 dec · wk49|30 nov – 6 dec|deze wk / +1w · 7–13 dec · wk50|+1w · 7–13 dec|+1 wk / +2w · 14–20 dec · wk51|+2w · 14–20 dec|+2 wk / −2w · 16–22 nov · wk47|−2w · 16–22 nov|−2 wk / +39w · 30 aug – 5 sep '27 · wk35|+39w · 30 aug – 5 sep '27|+39 wk / +6w · 11–17 jan '27 · wk2|+6w · 11–17 jan '27|+6 wk", r.join(' / ')); }
+    controle('datumveld, dag in een ander jaar: \'27, dan 27, dan zonder jaar; (12 dec) eerst met het aantal dagen ervoor, te smal zonder', wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')") === "+1399d · ma 30 sep '30|+1399d · ma 30 sep 30|+1399d · ma 30 sep|ma 30 sep '30|ma 30 sep 30|ma 30 sep" && /^morgen /.test(wW.eval("wanneerTreden(verschuif(datumTekst(new Date()), 1, 'dag'), datumTekst(new Date()))[0]")) && wW.eval("wanneerTreden(verschuif(datumTekst(new Date()), 1, 'dag'), datumTekst(new Date())).join('|')").indexOf('·') === -1, wW.eval("wanneerTreden('2030-09-30', '2026-12-01').join('|')") + ' / ' + wW.eval("wanneerTreden(verschuif(datumTekst(new Date()), 1, 'dag'), datumTekst(new Date())).join('|')"));
     { const D = (d, v) => { const r = wW.eval('dagRegel(' + JSON.stringify(d) + ', ' + JSON.stringify(v) + ')'); return r.lang + '|' + r.kort; };
       const nu = wW.__doen.datumTekst(new Date()), over = (n) => wW.__doen.verschuif(nu, n, 'dag'), r = [D(over(3), nu), D(over(2), nu), D(over(-2), nu), D(over(-9), nu)].map((x) => x.split(' · ')[0]).join();
       const rel = [D(over(0), nu), D(over(1), nu), D(over(-1), nu)].map((x) => x.split(' ')[0] + '|' + x.split('|')[1]).join();
-      controle('dag in de regel (12 dec): vanaf twee dagen het aantal dagen ervoor (+3, +2; te laat −2, −9); vandaag, morgen en gisteren blijven het woord; te smal alleen de dag', r === '+3,+2,−2,−9' && rel === 'vandaag|vandaag,morgen|morgen,gisteren|gisteren' && D(over(3), nu).split('|')[1].indexOf('·') === -1 && D(over(3), nu).split(' · ')[1].split('|')[0] === D(over(3), nu).split('|')[1], r + ' / ' + rel + ' / ' + D(over(3), nu)); }
+      controle('dag in de regel (12 dec): vanaf twee dagen het aantal dagen ervoor (+3d, +2d; te laat −2d, −9d); vandaag, morgen en gisteren blijven het woord; te smal alleen de dag', r === '+3d,+2d,−2d,−9d' && rel === 'vandaag|vandaag,morgen|morgen,gisteren|gisteren' && D(over(3), nu).split('|')[1].indexOf('·') === -1 && D(over(3), nu).split(' · ')[1].split('|')[0] === D(over(3), nu).split('|')[1], r + ' / ' + rel + ' / ' + D(over(3), nu)); }
     { const nu = wW.__doen.datumTekst(new Date());
       wW.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'dg0001', velden: { naam: 'Over drie dagen', datum: wW.__doen.verschuif(nu, 3, 'dag') } }]); await stil(80);
       wW.eval("lijstenStand.filter = 'alles'; toonScherm('doen'); tekenLijsten()"); await stil(60);
       const pb = wW.document.querySelector('.actierij[data-id="dg0001"] .wanneer .pasblok');
       /* In deze testomgeving past niets (geen echte breedtes), dus staat de korte vorm er; de lange vorm van de regel zelf opvragen. */
       const kort = pb && pb.textContent; if (pb && pb.langMaken) pb.langMaken();
-      controle('en zo staat het in de lijst: de datumregel van de actie heeft "+3 · …" als lange vorm en alleen de dag als korte', !!pb && /^\+3 · /.test(pb.textContent) && pb.textContent.split(' · ')[1] === kort, pb && pb.textContent + ' | ' + kort); }
+      controle('en zo staat het in de lijst: de datumregel van de actie heeft "+3d · …" als lange vorm en alleen de dag als korte', !!pb && /^\+3d · /.test(pb.textContent) && pb.textContent.split(' · ')[1] === kort, pb && pb.textContent + ' | ' + kort); }
     void volgende;
     wW.close();
   }
