@@ -720,7 +720,7 @@ module.exports = async () => {
       { status: 'vervallen', reden: 'later-gewijzigd', vorige: 'Blauw model', h: { actie: 'zet', soort: 'item', id, veld: 'notitie', oud: '', nieuw: 'Rood\nmodel', b: '' } },
       { status: 'vervallen', reden: 'later-gewijzigd', vorige: '2026-12-10', h: { actie: 'zet', soort: 'item', id, veld: 'datum', oud: '', nieuw: '2026-12-09', b: '' } },
       { status: 'botsing', vorige: 'Fiets', h: { actie: 'zet', soort: 'item', id, veld: 'naam', oud: 'Fiets', nieuw: 'Fiets kopen', b: '' } },
-      { status: 'botsing', vorige: '1', h: { actie: 'zet', soort: 'item', id, veld: 'wacht', oud: '', nieuw: '2026-12-20', b: '' } }]);
+      { status: 'botsing', vorige: '1', h: { actie: 'zet', soort: 'item', id, veld: 'uitgesteld', oud: '', nieuw: '2026-12-20', b: '' } }]);
     w.eval('meldResultaten(' + res + ')'); await stil(80);
     const ids = (dd) => [...dd.querySelectorAll('#meldingen .melding')].map((m) => m.id).sort().join(' ');
     const knoppen = (dd, m) => [...dd.getElementById(m).querySelectorAll('.knop')].map((b) => b.textContent).join('|');
@@ -1098,4 +1098,23 @@ module.exports = async () => {
     controle('in het logboek: opgeruimd van verwijderde mappen', /verwijderde mappen: 3 bestanden/.test(JSON.stringify(await w.__doen.kvGet('logboek'))), JSON.stringify(await w.__doen.kvGet('logboek')).slice(-200));
     w.close();
   }
+
+  /* 5zE4. Formaat 135295C-276 (12 dec): de velden wacht en nieuw van een item heten uitgesteld en inbox. Een bestand in
+     het oude formaat wordt bij het lezen omgezet en in het nieuwe formaat teruggeschreven; een wijziging die nog van vóór
+     de update in de wachtrij stond, gaat met de nieuwe veldnaam mee. */
+  if (deel('5zE4 formaat 135295C-276: oud bestand en oude wachtrij worden omgezet (12 dec)')) {
+    const od = onedrive('');
+    const straks = datumTekstT(20);
+    od.bestanden['doen.json'].tekst = JSON.stringify({ versie: '1352909-51E', items: { ab0001: { naam: 'Oud in inbox', nieuw: '1' }, ab0002: { naam: 'Oud uitgesteld', wacht: straks, gew: 'wacht=2026-12-11T10:00' }, ab0003: { naam: 'Wordt uitgesteld' } } });
+    const w = await start(od, { wachtrij: [{ actie: 'zet', soort: 'item', id: 'ab0003', veld: 'wacht', oud: '', nieuw: '1', t: '2026-12-12T05:00', fv: '1352909-51E' }] }); await rust(3000); const d = w.document;
+    const veld = (id, v) => w.eval("(centraalModel.items.get('" + id + "') || {})['" + v + "'] || ''");
+    controle('het oude bestand is gelezen: inbox en uitgesteld onder de nieuwe naam, de oude namen weg', veld('ab0001', 'inbox') === '1' && veld('ab0001', 'nieuw') === '' && veld('ab0002', 'uitgesteld') === straks && veld('ab0002', 'wacht') === '', [veld('ab0001', 'inbox'), veld('ab0002', 'uitgesteld')].join());
+    controle('de wijziging van vóór de update (veld wacht) is toegepast als uitgesteld', veld('ab0003', 'uitgesteld') === '1' && w.eval('wachtrij.length') === 0, veld('ab0003', 'uitgesteld') + ' ' + w.eval('wachtrij.length'));
+    const j = JSON.parse(od.bestanden['doen.json'].tekst);
+    controle('OneDrive: het bestand staat nu in het nieuwe formaat, met de nieuwe veldnamen (ook in gew) en zonder de oude', j.versie === FORMAAT && j.items.ab0001.inbox === '1' && !('nieuw' in j.items.ab0001) && j.items.ab0002.uitgesteld === straks && !('wacht' in j.items.ab0002) && /(^| )uitgesteld=2026-12-11T10:00/.test(j.items.ab0002.gew) && !/wacht=/.test(j.items.ab0002.gew) && j.items.ab0003.uitgesteld === '1', JSON.stringify(j).slice(0, 400));
+    d.getElementById('tab-doen').click(); await stil(80);
+    controle('op het scherm: het ene item in het blok Nieuw, de andere twee in Uitgesteld', !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="ab0001"]') && !!d.querySelector('#doenLijst [data-blok="uitgesteld"]') && w.eval("lijstenBlokken ? true : false") === true && w.eval("acties.filter((a) => uitgesteldStand(a, datumTekst(new Date())) === 'uitgesteld').map((a) => a.id).sort().join()") === 'ab0002,ab0003', d.getElementById('doenLijst').textContent.slice(0, 200));
+    w.close();
+  }
+
 };

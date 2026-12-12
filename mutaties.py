@@ -3,6 +3,15 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
+  ('omzetting: wacht wordt niet hernoemd', "const VELD_NIEUWE_NAAM = { wacht: 'uitgesteld', nieuw: 'inbox' };", "const VELD_NIEUWE_NAAM = { nieuw: 'inbox' };"),
+  ('omzetting: nieuw wordt niet hernoemd', "const VELD_NIEUWE_NAAM = { wacht: 'uitgesteld', nieuw: 'inbox' };", "const VELD_NIEUWE_NAAM = { wacht: 'uitgesteld' };"),
+  ('omzetting: de oude naam blijft staan', "if (!Object.prototype.hasOwnProperty.call(r, nw)) r[nw] = r[oud]; delete r[oud]; }", "if (!Object.prototype.hasOwnProperty.call(r, nw)) r[nw] = r[oud]; }"),
+  ('omzetting: gew houdt de oude veldnaam', "? VELD_NIEUWE_NAAM[k] + d.slice(i) : d; }).sort().join(' ');", "? d : d; }).sort().join(' ');"),
+  ('omzetting: gew niet opnieuw op volgorde', "? VELD_NIEUWE_NAAM[k] + d.slice(i) : d; }).sort().join(' ');", "? VELD_NIEUWE_NAAM[k] + d.slice(i) : d; }).join(' ');"),
+  ('omzetting: de items worden niet omgezet', "for (const r of Object.values(data.items)) veldenHernoemen(r); } }", "for (const r of []) veldenHernoemen(r); } }"),
+  ('oude handeling: het veld van een zet blijft', "u.veld = VELD_NIEUWE_NAAM[u.veld];", "u.veld = u.veld;"),
+  ('oude handeling: velden en record blijven', "for (const k of ['velden', 'record']) if (u[k] && typeof u[k] === 'object') {", "for (const k of []) if (u[k] && typeof u[k] === 'object') {"),
+  ('oude handeling: ook een handeling van nu wordt aangepakt', "h.soort !== 'item' || h.fv === FORMAAT) return h;", "h.soort !== 'item') return h;"),
   ("jaar voluit in de korte tekst", "lang ? ' ' + j : o.jaar === 'cijfers' ? ' ' + j.slice(2) : \" '\" + j.slice(2);", "lang ? ' ' + j : o.jaar === 'cijfers' ? ' ' + j.slice(2) : ' ' + j;"),
   ("kwartaal kort als Q", "return (lang ? 'kwartaal ' : 'K') + d.slice(6)", "return (lang ? 'kwartaal ' : 'Q') + d.slice(6)"),
   ("herhaaltekst: maanden voluit", "if (s === 'maand') return 'Elk jaar in ' + MAANDEN[+d.slice(5, 7) - 1];", "if (s === 'maand') return 'Elk jaar in ' + MAANDEN_LANG[+d.slice(5, 7) - 1];"),
@@ -199,7 +208,7 @@ MUTATIES = [
   ('kopscript: tijden omgedraaid', '(w[0]<w[1]?t>=w[0]&&t<w[1]:t>=w[0]||t<w[1])', '(w[0]<w[1]?t>=w[1]||t<w[0]:t>=w[1]&&t<w[0])'),
   ('kopscript: zon zonder verschuiving', '[ms(new Date(z.onder.getTime() + donker.zonVan * 6e4)), ms(new Date(z.op.getTime() + donker.zonTot * 6e4))]', '[ms(new Date(z.onder.getTime())), ms(new Date(z.op.getTime()))]'),
   ('vegen: map en lijst zonder pan-y', "  #mapLijst .maprij[data-id],#mapScherm .maprij[data-id]{touch-action:pan-y}\n", ""),
-  ('vegen: zoom zonder map en lijst', "html.zoom .logrij,html.zoom #mapLijst .maprij[data-id],html.zoom #mapScherm .maprij[data-id]{", "html.zoom .logrij{"),
+  ('vegen: zoom zonder map en lijst', "html.zoom .gedaanrij,html.zoom #mapLijst .maprij[data-id],html.zoom #mapScherm .maprij[data-id]{", "html.zoom .gedaanrij{"),
   ('wezen: bestaande map ook opgeruimd', "wees = (id) => !mappen.has(id) && !app.has(bestandsnaam(id));", "wees = (id) => !app.has(bestandsnaam(id));"),
   ('wezen: aanwezig mapbestand telt niet', "wees = (id) => !mappen.has(id) && !app.has(bestandsnaam(id));", "wees = (id) => !mappen.has(id);"),
   ('wezen: geen vangnet', "  if (klokVerdacht(d[d.length - 1], new Date(", "  if (false && klokVerdacht(d[d.length - 1], new Date("),

@@ -535,9 +535,9 @@ module.exports = async () => {
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), later = w.__doen.verschuif(vandaag, 9, 'dag');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Klussen' } },
       { actie: 'nieuw', soort: 'item', id: 'it001', velden: { naam: 'Vuilnis', datum: vandaag, herhaal: 'week', lijst: 'lt001' } },
-      { actie: 'nieuw', soort: 'item', id: 'it002', velden: { naam: 'Bellen', nieuw: '1' } },
-      { actie: 'nieuw', soort: 'item', id: 'it003', velden: { naam: 'Schilderen', nieuw: '1' } },
-      { actie: 'nieuw', soort: 'item', id: 'it004', velden: { naam: 'Dakgoot', nieuw: '1', datum: later } }], huis)); await stil(80);
+      { actie: 'nieuw', soort: 'item', id: 'it002', velden: { naam: 'Bellen', inbox: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'it003', velden: { naam: 'Schilderen', inbox: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'it004', velden: { naam: 'Dakgoot', inbox: '1', datum: later } }], huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(40);
     const rec = (id) => w.__doen.modelVan(huis).items.get(id), kn = () => d.getElementById('actieNieuw');
     const blokVan = (id) => { const r = d.querySelector('#doenLijst .actierij[data-id="' + id + '"]'); const b = r && r.closest('[data-blok]'); return b ? b.dataset.blok : ''; };
@@ -547,37 +547,37 @@ module.exports = async () => {
     controle('knop bij een item buiten de inbox: Naar inbox, uit', kn().getAttribute('aria-label') === 'Naar inbox' && kn().getAttribute('aria-pressed') === 'false', kn().getAttribute('aria-label'));
     naam('Vuilnis buiten'); w.eval("lijstenStand.filter = 'nu'");
     kn().click(); await stil(60);
-    const vraag1 = !!d.getElementById('keuze') && /Wijzigingen opslaan/.test(d.getElementById('keuze').textContent) && !rec('it001').nieuw && rec('it001').naam === 'Vuilnis';
+    const vraag1 = !!d.getElementById('keuze') && /Wijzigingen opslaan/.test(d.getElementById('keuze').textContent) && !rec('it001').inbox && rec('it001').naam === 'Vuilnis';
     [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Opslaan').click(); await stil(120);
     const r1 = rec('it001');
     controle('en je springt naar het item: vanuit het filter Nu naar Alles, waar Nieuw staat', w.eval('lijstenStand.filter') === 'alles', w.eval('lijstenStand.filter'));
-    controle('Naar inbox met een wijziging in het scherm: eerst de vraag; Opslaan: opgeslagen, scherm dicht, in de inbox, geen melding Ongedaan maken; datum, herhalen en lijst blijven', vraag1 && d.getElementById('actieScherm').hidden && !d.getElementById('keuze') && !d.querySelector('#meldingen button') && r1.naam === 'Vuilnis buiten' && r1.nieuw === '1' && r1.datum === vandaag && r1.herhaal === 'week' && r1.lijst === 'lt001', JSON.stringify(r1));
+    controle('Naar inbox met een wijziging in het scherm: eerst de vraag; Opslaan: opgeslagen, scherm dicht, in de inbox, geen melding Ongedaan maken; datum, herhalen en lijst blijven', vraag1 && d.getElementById('actieScherm').hidden && !d.getElementById('keuze') && !d.querySelector('#meldingen button') && r1.naam === 'Vuilnis buiten' && r1.inbox === '1' && r1.datum === vandaag && r1.herhaal === 'week' && r1.lijst === 'lt001', JSON.stringify(r1));
     controle('en hij staat in het blok Nieuw', blokVan('it001') === 'nieuw', blokVan('it001'));
     w.__doen.actieOpenen('it001'); await stil(60);
     controle('knop bij een item in de inbox: Uit inbox, aan', kn().getAttribute('aria-label') === 'Uit inbox' && kn().getAttribute('aria-pressed') === 'true');
     kn().click(); await stil(120);
-    controle('Uit inbox: één tik, terug in zijn lijst met alles zoals het was', !rec('it001').nieuw && rec('it001').datum === vandaag && rec('it001').herhaal === 'week' && blokVan('it001') === 'lijst:lt001', blokVan('it001'));
+    controle('Uit inbox: één tik, terug in zijn lijst met alles zoals het was', !rec('it001').inbox && rec('it001').datum === vandaag && rec('it001').herhaal === 'week' && blokVan('it001') === 'lijst:lt001', blokVan('it001'));
     w.__doen.actieOpenen('it002'); await stil(60);
     kn().click(); await stil(120);
-    controle('Uit inbox zonder lijst: direct, zonder tussenvraag, in Lijst?', !rec('it002').nieuw && d.getElementById('actieScherm').hidden && blokVan('it002') === 'lijst:', blokVan('it002'));
+    controle('Uit inbox zonder lijst: direct, zonder tussenvraag, in Lijst?', !rec('it002').inbox && d.getElementById('actieScherm').hidden && blokVan('it002') === 'lijst:', blokVan('it002'));
     w.__doen.actieOpenen('it003'); await stil(60);
     naam('Schilderen kozijn'); d.getElementById('actieOpslaan').click(); await stil(120);
-    controle('Opslaan met alleen een andere naam: blijft in de inbox', rec('it003').naam === 'Schilderen kozijn' && rec('it003').nieuw === '1', JSON.stringify(rec('it003')));
+    controle('Opslaan met alleen een andere naam: blijft in de inbox', rec('it003').naam === 'Schilderen kozijn' && rec('it003').inbox === '1', JSON.stringify(rec('it003')));
     w.__doen.actieOpenen('it003'); await stil(60);
     w.eval("bewerkStand.datum = '" + later + "'"); d.getElementById('actieOpslaan').click(); await stil(120);
-    controle('Opslaan met een andere datum: uit de inbox', rec('it003').datum === later && !rec('it003').nieuw, JSON.stringify(rec('it003')));
+    controle('Opslaan met een andere datum: uit de inbox', rec('it003').datum === later && !rec('it003').inbox, JSON.stringify(rec('it003')));
     w.__doen.actieOpenen('it004'); await stil(60);
     w.eval("bewerkStand.lijst = 'lt001'"); d.getElementById('actieOpslaan').click(); await stil(120);
-    controle('Opslaan met een andere lijst: uit de inbox, de datum blijft', rec('it004').lijst === 'lt001' && !rec('it004').nieuw && rec('it004').datum === later, JSON.stringify(rec('it004')));
+    controle('Opslaan met een andere lijst: uit de inbox, de datum blijft', rec('it004').lijst === 'lt001' && !rec('it004').inbox && rec('it004').datum === later, JSON.stringify(rec('it004')));
     w.__doen.actieOpenen('it004'); await stil(60);
     naam(''); kn().click(); await stil(60); [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Opslaan').click(); await stil(120);
-    controle('een fout in het scherm (lege naam), na Opslaan in de vraag: niets gedaan en het scherm blijft open', !d.getElementById('actieScherm').hidden && !rec('it004').nieuw && rec('it004').naam === 'Dakgoot');
+    controle('een fout in het scherm (lege naam), na Opslaan in de vraag: niets gedaan en het scherm blijft open', !d.getElementById('actieScherm').hidden && !rec('it004').inbox && rec('it004').naam === 'Dakgoot');
     naam('Dakgoot'); d.getElementById('actieOpslaan').click(); await stil(120);
-    controle('daarna gewoon Opslaan: niet alsnog in de inbox', !rec('it004').nieuw, JSON.stringify(rec('it004')));
+    controle('daarna gewoon Opslaan: niet alsnog in de inbox', !rec('it004').inbox, JSON.stringify(rec('it004')));
     w.__doen.actieOpenen('it004'); await stil(60);
     naam('Dakgoot schoon'); kn().click(); await stil(60);
     [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Weggooien').click(); await stil(120);
-    controle('met een wijziging en Weggooien: de naam niet bewaard, wel in de inbox, het scherm dicht en de regel in Nieuw', rec('it004').naam === 'Dakgoot' && rec('it004').nieuw === '1' && d.getElementById('actieScherm').hidden && blokVan('it004') === 'nieuw', JSON.stringify(rec('it004')));
+    controle('met een wijziging en Weggooien: de naam niet bewaard, wel in de inbox, het scherm dicht en de regel in Nieuw', rec('it004').naam === 'Dakgoot' && rec('it004').inbox === '1' && d.getElementById('actieScherm').hidden && blokVan('it004') === 'nieuw', JSON.stringify(rec('it004')));
     w.close();
   }
 
@@ -671,13 +671,13 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(40);
     const blokVan = (id) => { const r = d.querySelector('#doenLijst .actierij[data-id="' + id + '"]'); return r ? r.closest('[data-blok]').dataset.blok : ''; };
     const rec = (id) => w.__doen.modelVan(huis).items.get(id);
-    controle('begin: de notitie in zijn lijst', blokVan('ip001') === 'lijst:lp001' && !rec('ip001').nieuw);
+    controle('begin: de notitie in zijn lijst', blokVan('ip001') === 'lijst:lp001' && !rec('ip001').inbox);
     w.__doen.actieOpenen('ip001'); await stil(60);
     const kn = d.getElementById('actieNieuw');
     controle('bewerkscherm van een notitie: de inbox-knop staat er', !kn.hidden && kn.getAttribute('aria-pressed') === 'false');
     kn.click(); await stil(120);
     const r1 = d.querySelector('#doenLijst .actierij[data-id="ip001"]');
-    controle('notitie naar de inbox: in het blok Nieuw en niet meer in zijn lijst; het scherm dicht en de regel licht op', rec('ip001').nieuw === '1' && blokVan('ip001') === 'nieuw' && d.querySelectorAll('#doenLijst .actierij[data-id="ip001"]').length === 1 && d.getElementById('actieScherm').hidden && !!r1 && r1.classList.contains('oplicht'), blokVan('ip001'));
+    controle('notitie naar de inbox: in het blok Nieuw en niet meer in zijn lijst; het scherm dicht en de regel licht op', rec('ip001').inbox === '1' && blokVan('ip001') === 'nieuw' && d.querySelectorAll('#doenLijst .actierij[data-id="ip001"]').length === 1 && d.getElementById('actieScherm').hidden && !!r1 && r1.classList.contains('oplicht'), blokVan('ip001'));
     { const teken = (sel) => !!d.querySelector(sel + ' .actierij[data-id="ip001"] .innieuw');
       const inBlok = teken('#doenLijst [data-blok="nieuw"]');
       const vak = d.getElementById('doenTekst'); vak.value = 'Idee'; vak.dispatchEvent(new w.Event('input')); await stil(80);
@@ -693,17 +693,17 @@ module.exports = async () => {
     controle('menu van een notitie in Nieuw: Uit inbox, direct onder Welke lijst?', namen().indexOf('Uit inbox') === namen().indexOf('Welke lijst?') + 1 && namen().indexOf('Welke lijst?') !== -1, namen().join('|'));
     ks.find((b) => b.textContent.trim() === 'Uit inbox').click(); await stil(120);
     const r2 = d.querySelector('#doenLijst .actierij[data-id="ip001"]');
-    controle('Uit inbox: terug in zijn lijst, en je springt erheen (de regel licht op)', !rec('ip001').nieuw && blokVan('ip001') === 'lijst:lp001' && !!r2 && r2.classList.contains('oplicht'), blokVan('ip001'));
+    controle('Uit inbox: terug in zijn lijst, en je springt erheen (de regel licht op)', !rec('ip001').inbox && blokVan('ip001') === 'lijst:lp001' && !!r2 && r2.classList.contains('oplicht'), blokVan('ip001'));
     ks = await menu('ip002');
     controle('menu van een actie buiten Nieuw: Naar inbox', namen().indexOf('Naar inbox') === namen().indexOf('Welke lijst?') + 1, namen().join('|'));
     ks.find((b) => b.textContent.trim() === 'Naar inbox').click(); await stil(120);
     const r3 = d.querySelector('#doenLijst .actierij[data-id="ip002"]');
-    controle('Naar inbox (actie met een datum): in Nieuw, de datum blijft (11 dec), de regel licht op', rec('ip002').nieuw === '1' && !!rec('ip002').datum && blokVan('ip002') === 'nieuw' && !!r3 && r3.classList.contains('oplicht'));
+    controle('Naar inbox (actie met een datum): in Nieuw, de datum blijft (11 dec), de regel licht op', rec('ip002').inbox === '1' && !!rec('ip002').datum && blokVan('ip002') === 'nieuw' && !!r3 && r3.classList.contains('oplicht'));
     w.__doen.actieOpenen('ip002'); await stil(60);
     controle('bewerkscherm: de knop ingedrukt (staat in Nieuw)', d.getElementById('actieNieuw').getAttribute('aria-pressed') === 'true');
     d.getElementById('actieNieuw').click(); await stil(120);
     const r4 = d.querySelector('#doenLijst .actierij[data-id="ip002"]');
-    controle('bewerkscherm, uit de inbox: terug in zijn lijst en je springt erheen (10 dec; sprong eerst alleen bij erin)', !rec('ip002').nieuw && blokVan('ip002') === 'lijst:lp001' && !!r4 && r4.classList.contains('oplicht'), blokVan('ip002'));
+    controle('bewerkscherm, uit de inbox: terug in zijn lijst en je springt erheen (10 dec; sprong eerst alleen bij erin)', !rec('ip002').inbox && blokVan('ip002') === 'lijst:lp001' && !!r4 && r4.classList.contains('oplicht'), blokVan('ip002'));
     /* Springen naar een item voorbij "Toon meer" (10 dec): het blok breidt uit tot het item erin staat. */
     { const hs = []; for (let i = 0; i < 70; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'ix' + String(100 + i), velden: { naam: 'Aaa ' + String(100 + i), lijst: 'lp001' } });
       w.__doen.handelen(w.__doen.metDoel(hs, huis)); await stil(80); w.eval('tekenLijsten()'); await stil(40);
@@ -775,38 +775,38 @@ module.exports = async () => {
       controle('Tag in een lege notitie: alleen de #', nv.value === '#', JSON.stringify(nv.value));
       nv.value = was; nv.dispatchEvent(new w.Event('input')); nv.blur(); await stil(30); }
     kn().click(); await stil(80);
-    controle('inbox-knop: in Nieuw, de datum blijft (11 dec), het scherm dicht, je springt naar de regel in het blok Nieuw (licht op)', rec('bn001').nieuw === '1' && !!rec('bn001').datum && d.getElementById('actieScherm').hidden !== false && !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="bn001"]') && d.querySelector('#doenLijst .actierij[data-id="bn001"]').classList.contains('oplicht'), JSON.stringify(rec('bn001')));
+    controle('inbox-knop: in Nieuw, de datum blijft (11 dec), het scherm dicht, je springt naar de regel in het blok Nieuw (licht op)', rec('bn001').inbox === '1' && !!rec('bn001').datum && d.getElementById('actieScherm').hidden !== false && !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="bn001"]') && d.querySelector('#doenLijst .actierij[data-id="bn001"]').classList.contains('oplicht'), JSON.stringify(rec('bn001')));
     w.__doen.actieOpenen('bn001'); await stil(60);
     controle('opnieuw geopend, staat in Nieuw: de knop ingedrukt (aan/uit; de stijl hangt aan aria-pressed), niet uitgeschakeld (8 dec)', kn().getAttribute('aria-pressed') === 'true' && !kn().disabled && /#actieNieuw\[aria-pressed="true"\]\{border-color:var\(--nieuw\);background:var\(--nieuw-vlak\)\}/.test(d.querySelector('style').textContent));
     kn().click(); await stil(80);
-    controle('een tik haalt hem uit Nieuw; het scherm dicht', !rec('bn001').nieuw && !w.__doen.bewerkStand.id, JSON.stringify(rec('bn001')));
-    w.__doen.handelen([{ actie: 'zet', soort: 'item', id: 'bn001', veld: 'nieuw', oud: '', nieuw: '1' }]); await stil(40);
+    controle('een tik haalt hem uit Nieuw; het scherm dicht', !rec('bn001').inbox && !w.__doen.bewerkStand.id, JSON.stringify(rec('bn001')));
+    w.__doen.handelen([{ actie: 'zet', soort: 'item', id: 'bn001', veld: 'inbox', oud: '', nieuw: '1' }]); await stil(40);
     w.__doen.actieOpenen('bn001'); await stil(60);
     d.getElementById('actieNaam').value = 'Bellen met Jan'; d.getElementById('actieNaam').dispatchEvent(new w.Event('input')); await stil(20);
     kn().click(); await stil(80);
-    controle('met wijzigingen: eerst de vraag Wijzigingen opslaan? (11 dec: weer terug)', !!d.getElementById('keuze') && /Wijzigingen opslaan/.test(d.getElementById('keuze').textContent) && rec('bn001').nieuw === '1');
+    controle('met wijzigingen: eerst de vraag Wijzigingen opslaan? (11 dec: weer terug)', !!d.getElementById('keuze') && /Wijzigingen opslaan/.test(d.getElementById('keuze').textContent) && rec('bn001').inbox === '1');
     [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Opslaan').click(); await stil(80);
-    controle('Opslaan: de naam bewaard en uit Nieuw', rec('bn001').naam === 'Bellen met Jan' && !rec('bn001').nieuw, JSON.stringify(rec('bn001')));
+    controle('Opslaan: de naam bewaard en uit Nieuw', rec('bn001').naam === 'Bellen met Jan' && !rec('bn001').inbox, JSON.stringify(rec('bn001')));
     /* Uit Nieuw door een bewuste keuze van de lijst (8 dec): Welke lijst? in het menu (ook Zonder lijst, ook dezelfde), en in
        het bewerkscherm een lijst kiezen en Opslaan, ook zonder dat er iets verandert. Het kruisje vraagt dan eerst. */
     { const maak = (n) => maakMap(w, d, n);
       const huis = await maak('Huis'); d.getElementById('tab-doen').click(); await stil(40);
-      w.__doen.handelen([{ actie: 'nieuw', soort: 'lijst', id: 'ln001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'un001', velden: { naam: 'Een', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'un002', velden: { naam: 'Twee', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'un003', velden: { naam: 'Drie', nieuw: '1' } }, { actie: 'nieuw', soort: 'item', id: 'un004', velden: { naam: 'Vier', nieuw: '1' } }]); await stil(60);
+      w.__doen.handelen([{ actie: 'nieuw', soort: 'lijst', id: 'ln001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'un001', velden: { naam: 'Een', inbox: '1' } }, { actie: 'nieuw', soort: 'item', id: 'un002', velden: { naam: 'Twee', inbox: '1' } }, { actie: 'nieuw', soort: 'item', id: 'un003', velden: { naam: 'Drie', inbox: '1' } }, { actie: 'nieuw', soort: 'item', id: 'un004', velden: { naam: 'Vier', inbox: '1' } }]); await stil(60);
       const r = (id) => w.__doen.modelVan(huis).items.get(id), kiesIn = async (naam) => { [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim().startsWith(naam)).click(); await stil(60); };
       const zonder = () => d.querySelector('#keuze .optie').textContent.trim();
       w.eval("lijstWisselen(acties.find((a) => a.id === 'un001'))"); await stil(40); await kiesIn('Tuin');
-      controle('Welke lijst? (menu, vegen, dubbeltik) een lijst gekozen: lijst gezet en uit Nieuw', r('un001').lijst === 'ln001' && !r('un001').nieuw, JSON.stringify(r('un001')));
+      controle('Welke lijst? (menu, vegen, dubbeltik) een lijst gekozen: lijst gezet en uit Nieuw', r('un001').lijst === 'ln001' && !r('un001').inbox, JSON.stringify(r('un001')));
       w.eval("lijstWisselen(acties.find((a) => a.id === 'un002'))"); await stil(40); d.querySelector('#keuze .optie').click(); await stil(60);
-      controle('Welke lijst?: bewust Zonder lijst gekozen (was al zonder lijst): ook uit Nieuw', !r('un002').lijst && !r('un002').nieuw, JSON.stringify(r('un002')));
+      controle('Welke lijst?: bewust Zonder lijst gekozen (was al zonder lijst): ook uit Nieuw', !r('un002').lijst && !r('un002').inbox, JSON.stringify(r('un002')));
       w.eval("lijstWisselen(acties.find((a) => a.id === 'un003'))"); await stil(40); w.__doen.sluitKeuze(); await stil(40);
-      controle('Welke lijst? gesloten zonder keuze: blijft in Nieuw', r('un003').nieuw === '1');
+      controle('Welke lijst? gesloten zonder keuze: blijft in Nieuw', r('un003').inbox === '1');
       w.__doen.actieOpenen('un003'); await stil(60); d.getElementById('actieLijst').click(); await stil(40); d.querySelector('#keuze .optie').click(); await stil(60);
       d.getElementById('actieDicht').click(); await stil(40);
       const vraag = !!d.getElementById('keuze') && /Wijzigingen opslaan/.test(d.getElementById('keuze').textContent);
       [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Opslaan').click(); await stil(80);
-      controle('bewerkscherm: Zonder lijst gekozen (niets veranderd): het kruisje vraagt eerst; Opslaan haalt hem uit Nieuw', vraag && !r('un003').nieuw && !r('un003').lijst, vraag + JSON.stringify(r('un003')));
+      controle('bewerkscherm: Zonder lijst gekozen (niets veranderd): het kruisje vraagt eerst; Opslaan haalt hem uit Nieuw', vraag && !r('un003').inbox && !r('un003').lijst, vraag + JSON.stringify(r('un003')));
       w.__doen.actieOpenen('un004'); await stil(60); d.getElementById('actieOpslaan').click(); await stil(80);
-      controle('bewerkscherm: Opslaan zonder iets te kiezen: blijft in Nieuw', r('un004').nieuw === '1'); }
+      controle('bewerkscherm: Opslaan zonder iets te kiezen: blijft in Nieuw', r('un004').inbox === '1'); }
     w.close();
   }
 };

@@ -26,9 +26,9 @@ SCHERMEN = [
     ('map bewerken', "() => { sluitKeuze(); mapSluiten && mapSluiten(); mapBewerken('c0001'); }"),
     ('leesvenster', "() => { sluitKeuze(); toonScherm('doen'); tekenLijsten(); actieLezen(zoekItem('i0002')); }"),
     ('bewerkscherm', "() => { sluitKeuze(); actieOpenen('i0002'); }"),
-    ('Gedaan', "() => { actieDicht(); logOpenen('archief'); }"),
-    ('Gedaan-venster', "() => { document.querySelector('#gedaanScherm .logrij').click(); }"),
-    ('Instellingen', "() => { sluitKeuze(); logSluiten(); toonScherm('instellingen'); }"),
+    ('Gedaan', "() => { actieDicht(); gedaanOpenen('archief'); }"),
+    ('Gedaan-venster', "() => { document.querySelector('#gedaanScherm .gedaanrij').click(); }"),
+    ('Instellingen', "() => { sluitKeuze(); gedaanSluiten(); toonScherm('instellingen'); }"),
 ]
 
 AXE_RUN = """async () => { const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'],

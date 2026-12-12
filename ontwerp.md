@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (12-12-2026): in gebruik, versie 1352952-195, formaat 1352909-51E. Dit document beschrijft de app **zoals hij
+Status (12-12-2026): in gebruik, versie 1352952-196, formaat 135295C-276. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -40,13 +40,18 @@ Voorbeelden en testdata gebruiken verzonnen namen (de repo is openbaar).
 | **Archief** | Wat na de bewaartijd uit Gedaan is gearchiveerd, per map, in het mapbestand; in beeld samen met Gedaan (tabblad Gedaan, 7 dec). |
 
 ### Woordenlijst: scherm, code, bestand
-| Op het scherm | In de code | In het bestand |
-|---|---|---|
-| Uitgesteld, Uitstellen, Hervatten | `wacht…` (wachtStand, wachtWissel) | veld `wacht` van een item |
-| Inbox, Nieuw (het blok) | `nieuw` | veld `nieuw` van een item |
-| Gedaan | `log…`, `gedaan…` | `klaar` op een item; deel `archief` |
-| Vastgezet, punaise | `vast`, `pin…` | veld `vast` van een item; veld `vast` van een map (universal pin) |
-| Volgen | `volg…` | veld `volg` van een item |
+Sinds 12 dec (versie 196, formaat 135295C-276) heten de velden en de code zoals het scherm.
+
+| Op het scherm | In de code | In het bestand | Heette eerst |
+|---|---|---|---|
+| Uitgesteld, Uitstellen, Hervatten | `uitgesteld…` (uitgesteldStand, uitgesteldWissel) | veld `uitgesteld` van een item | `wacht` |
+| Inbox (het blok heet Nieuw) | `inbox`; het blok heeft de sleutel `nieuw` | veld `inbox` van een item | `nieuw` |
+| Gedaan | `gedaan…` (gedaanStand, .gedaanrij) | `klaar` op een item; deel `archief` | `log…` (alleen in de code) |
+| Vastgezet, punaise | `vast`, `pin…` | veld `vast` van een item; veld `vast` van een map (universal pin) | |
+| Volgen | `volg…` | veld `volg` van een item | |
+
+Bewust niet hernoemd: de handeling `logZet` (staat in wachtrijen), `LOG_SOORTEN` (het archief als logboek in de kern),
+alles van het logboek zelf, en `wacht` waar het de Ongedaan-tijd van een handeling of `mapDoel.wacht` is.
 
 ## 3. Bestanden
 
@@ -88,6 +93,16 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 - Notities met een klaar-moment van vóór `NOTITIE_GEDAAN_VANAF`: worden open gezet; elk apparaat loopt daarvoor één keer
   alle mappen langs (`NAGEKEKEN`).
 - Bestanden in een formaat ouder dan `OUDSTE_FORMAAT`: worden niet gelezen (melding).
+
+### Formaat 135295C-276 (12 dec): omzetting
+- De velden `wacht` en `nieuw` van een item heten `uitgesteld` en `inbox` (ook in `gew`). De app leest het vorige
+  formaat (1352909-51E) nog en zet het bij het lezen om (`MIGRATIES`, `veldenHernoemen`); dat geldt ook voor backups.
+- Eén keer per apparaat gaat de app alle mappen langs en schrijft ze in het nieuwe formaat terug (`formaatNagekeken`):
+  eenmalig één ophaalronde per map. De dagbackup van vóór het schrijven blijft zoals altijd staan.
+- Een wijziging die nog van vóór de update in de wachtrij staat, krijgt bij het laden de nieuwe veldnaam
+  (`handelingNaarNu`).
+- Een apparaat dat nog niet is bijgewerkt, leest een omgezet bestand niet ("gemaakt door een nieuwere versie van de app.
+  Werk de app bij."). Telefoon en laptop dus kort na elkaar bijwerken.
 
 ## 4. Synchroniseren
 
@@ -307,7 +322,7 @@ het doosje van Gedaan.
 - **Teken Uitgesteld in een regel** (11 dec, versie 192, Mark): 20 px en op dezelfde hoogte als het inbox-teken ernaast (was 15 px en lager).
 - **Veld Tags van een map of lijst zonder #** (11 dec, versie 192, Mark; vervangt "invullen alleen met #" van 9 dec): je typt de tags als losse woorden met een spatie of komma ertussen (met # mag ook); het veld toont ze zonder #, met "Tags" als het leeg is. Bewaard blijft "#werk #prive", elk één keer. In een notitie blijft een tag een woord met # ervoor.
 - **Kop van het blok Uitgesteld** (11 dec, versie 191, Mark): de kop toont alleen het icoon (de klok met het pauzeteken), zoals Vastgezet de punaise en Nieuw het bakje; het woord Uitgesteld is er alleen voor de schermlezer.
-- **Uitgesteld** (11 dec, versies 183–193, Mark; uitstellen en wachten op in één; heette eerst Wacht, met een zandloper). Het veld `wacht` van een item is leeg, `1` (uitgesteld tot je het hervat) of een dag (uitgesteld tot die dag; op die dag zelf komt het terug). **Uitstellen wint altijd:** een uitgesteld item staat in het blok Uitgesteld, ook als zijn eigen datum verstreken is; de regel toont dan de eigen datum en daarachter "· tot …". **Bewerkscherm:** een eigen regel onderaan met het icoon (een klok met een pauzeteken, aan/uit) en een datumvak ("Uitstellen" / "tot …"); de dag is niet verplicht. Alleen bij een open item. **Lijsten:** het blok Uitgesteld staat onderaan bij Alles en Later, altijd dicht bij het openen van het scherm, en doet niet mee met alles in- of uitklappen; de kop toont alleen het icoon. Op de dag zelf staat het item weer op zijn plek, met het teken achter de naam tot je het opent of afrondt. Menu: Uitstellen / Hervatten. Afronden wist het uitstellen; heropenen ook (12 dec: elders uitgesteld terwijl het hier is afgerond).
+- **Uitgesteld** (11 dec, versies 183–193, Mark; uitstellen en wachten op in één; heette eerst Wacht, met een zandloper). Het veld `uitgesteld` van een item (tot 12 dec `wacht`) is leeg, `1` (uitgesteld tot je het hervat) of een dag (uitgesteld tot die dag; op die dag zelf komt het terug). **Uitstellen wint altijd:** een uitgesteld item staat in het blok Uitgesteld, ook als zijn eigen datum verstreken is; de regel toont dan de eigen datum en daarachter "· tot …". **Bewerkscherm:** een eigen regel onderaan met het icoon (een klok met een pauzeteken, aan/uit) en een datumvak ("Uitstellen" / "tot …"); de dag is niet verplicht. Alleen bij een open item. **Lijsten:** het blok Uitgesteld staat onderaan bij Alles en Later, altijd dicht bij het openen van het scherm, en doet niet mee met alles in- of uitklappen; de kop toont alleen het icoon. Op de dag zelf staat het item weer op zijn plek, met het teken achter de naam tot je het opent of afrondt. Menu: Uitstellen / Hervatten. Afronden wist het uitstellen; heropenen ook (12 dec: elders uitgesteld terwijl het hier is afgerond).
 - **In de inbox is een eigen status** (11 dec, versie 182, Mark): het veld `nieuw` staat los van datum, herhalen en lijst. Erin zetten (knop in het bewerkscherm, of Naar inbox in het menu) laat het item zoals het is; een item met een datum kan dus in de inbox staan. Bij Alles staat het dan in het blok Nieuw, met zijn datum in de regel; in de datumfilters (Vandaag, Te laat, week …) staat het op zijn datum, met het inbox-teken. De **knop in het bewerkscherm** heet Naar inbox / Uit inbox: één tik zet de status om, sluit het scherm en springt naar het item. Is er iets gewijzigd, dan eerst de vraag Wijzigingen opslaan? (versie 184, Mark: toch weer de vraag): Opslaan bewaart en zet om, Weggooien zet alleen om; geen melding Ongedaan maken. Een fout in het scherm (naam, link) houdt het scherm open en doet niets. Uit inbox zonder lijst: direct, het item komt in Lijst?. **Opslaan** haalt een item alleen uit de inbox als je het verwerkt hebt: een andere lijst (ook gekozen in Welke lijst?), datum of map; een andere naam, notitie of link laat het erin. Opnieuw vanuit Gedaan zet nog wel de datum eraf (die hoorde bij de vorige keer).
 - **Afronden in het bewerkscherm** (11 dec, versie 181): in de kop, links van de punaise, staat het rondje van de lijst (`#actieAfronden`). Een tik zet het aan (groen, met een vinkje), nog een tik weer uit; het telt als wijziging. Pas bij **Opslaan** wordt het item afgerond, precies zoals een tik op het rondje in de lijst: de regel staat nog 1,5 s aangevinkt (terugtikken kan) en staat daarna in Gedaan; een herhalende actie schuift door. Ook bij een notitie. Niet bij een item dat al gedaan is: Gedaan en Archief hebben hun eigen venster (terugkijken en volgen). In de kop passen nu vier merkknoppen (`merkInKop`).
 - Het **datumveld** in het bewerkscherm (11 dec, versie 180) toont een week zoals de regel van een actie, met het weeknummer erachter: "7–13 dec · wk50" (deze week), "+1 · 14–20 dec · wk51", "−2 · 16–22 nov · wk47"; te smal: eerst zonder het weeknummer, dan "+1 wk" of "deze wk". Geen "nu" en geen pijl meer.

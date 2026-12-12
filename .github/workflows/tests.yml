@@ -44,7 +44,7 @@ jobs:
       - name: testgereedschap
         run: npm install --no-save --prefix ../testenv jsdom@31 fake-indexeddb@6
       - name: DOM-tests
-        run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node doen-dom.cjs
+        run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" ONDERWERP=alles node doen-dom.cjs
 
   browser:
     name: opmaak, service worker, prestaties en toegankelijkheid (Chromium)

@@ -975,7 +975,7 @@ module.exports = async () => {
   /* 5zDE. Welke map? in het menu van een item zonder map (8 dec, Mark: B): kiezen verplaatst meteen, zonder
      bewerkscherm; niet meer Nieuw; Ongedaan maken zet hem terug. Een item in een map: Welke lijst?, geen Welke map?. */
   if (deel('5zDE Welke map? in het menu van een item zonder map (8 dec)')) {
-    const od = onedrive('actie;Los;nieuw=1\n');
+    const od = onedrive('actie;Los;inbox=1\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     const maak = (n) => maakMap(w, d, n);
@@ -1059,10 +1059,10 @@ module.exports = async () => {
     const werk = await maak('Werk'), golf = await maak('Golf'), huis = await maak('Huis'), nu = w.__doen.tijdstipTekst(new Date());
     const dag = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return w.__doen.datumTekst(x); };
     const veld = (b) => w.eval("(centraalModel.mappen.get('" + b + "') || {}).vast || ''");
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'pw001', velden: { naam: 'Begroting', vast: '1' } }, { actie: 'nieuw', soort: 'item', id: 'pw004', velden: { naam: 'Uitgesteld', vast: '1', wacht: '1' } }], werk));
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'pg005', velden: { naam: 'Later terug', vast: '1', wacht: dag(5) } }, { actie: 'nieuw', soort: 'item', id: 'pg001', velden: { naam: 'Morgen terug', vast: '1', wacht: dag(1) } },
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'pw001', velden: { naam: 'Begroting', vast: '1' } }, { actie: 'nieuw', soort: 'item', id: 'pw004', velden: { naam: 'Uitgesteld', vast: '1', uitgesteld: '1' } }], werk));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'pg005', velden: { naam: 'Later terug', vast: '1', uitgesteld: dag(5) } }, { actie: 'nieuw', soort: 'item', id: 'pg001', velden: { naam: 'Morgen terug', vast: '1', uitgesteld: dag(1) } },
       { actie: 'nieuw', soort: 'item', id: 'pg003', velden: { naam: 'Al af', vast: '1', klaar: nu } }], golf));
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ph001', velden: { naam: 'Gewoon' } }, { actie: 'nieuw', soort: 'item', id: 'ph002', velden: { naam: 'Voor onbepaalde tijd', vast: '1', wacht: '1' } }], huis)); await rust(4000);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ph001', velden: { naam: 'Gewoon' } }, { actie: 'nieuw', soort: 'item', id: 'ph002', velden: { naam: 'Voor onbepaalde tijd', vast: '1', uitgesteld: '1' } }], huis)); await rust(4000);
     controle('na de rondes staat het veld in het hoofdbestand: Werk "1" (nu), Golf de eerste terugkomdag (morgen; gedaan telt niet), Huis leeg (voor onbepaalde tijd uitgesteld telt niet)', veld(werk) === '1' && veld(golf) === dag(1) && veld(huis) === '', [veld(werk), veld(golf), veld(huis)].join(' | '));
     controle('en het staat zo in OneDrive (doen.json)', (() => { const j = JSON.parse(od.bestanden['doen.json'].tekst); return j.mappen[werk].vast === '1' && j.mappen[golf].vast === dag(1) && j.mappen[huis].vast === undefined; })());
     d.getElementById('tab-doen').click(); await stil(60);

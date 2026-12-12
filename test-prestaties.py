@@ -42,8 +42,8 @@ MEET = """async () => {
   m('  bewaar-voorbereiding: JSON wachtrij', () => JSON.stringify(wachtrij));
   m('tab Instellingen', () => { toonScherm('instellingen'); lay(); });
   m('tab Doen', () => { toonScherm('doen'); lay(); });
-  m('Archief openen', () => { logOpenen('archief'); lay(); });
-  logSluiten();
+  m('Archief openen', () => { gedaanOpenen('archief'); lay(); });
+  gedaanSluiten();
   return uit; }"""
 async def main():
     async with async_playwright() as p:

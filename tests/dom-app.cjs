@@ -59,8 +59,8 @@ module.exports = async () => {
     controle('logboek: twee aanroepen tegelijk, beide regels staan erin', /Regel een/.test(r) && /Regel twee/.test(r), r);
     /* Archief-venster: de naam is een tekstvak dat meegroeit, zonder regeleinden. */
     await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }])"); archiveer(w, "acties.filter((a) => a.id === 'q0001')"); await stil(50);
-    w.__doen.logOpenen('archief'); await stil(50); await archiefOpen(w.document);
-    [...w.document.querySelectorAll('#gedaanScherm .logrij')].find((x) => /Gieter/.test(x.textContent)).click(); await stil(50);
+    w.__doen.gedaanOpenen('archief'); await stil(50); await archiefOpen(w.document);
+    [...w.document.querySelectorAll('#gedaanScherm .gedaanrij')].find((x) => /Gieter/.test(x.textContent)).click(); await stil(50);
     w.document.querySelector('#keuze .lsbewerk').click(); await stil(30); // gearchiveerd: eerst het leesvenster (8 dec)
     const n = w.document.getElementById('lzNaam'); n.value = 'Gieter\nvullen'; n.dispatchEvent(new w.Event('input')); await stil(10);
     controle('Archief-venster: de naam is een tekstvak; een regeleinde wordt een spatie', n.tagName === 'TEXTAREA' && n.value === 'Gieter vullen', n.tagName + ' ' + JSON.stringify(n.value));
@@ -89,20 +89,20 @@ module.exports = async () => {
     /* Historie */
     midden.scrollTop = 120;
     dS.getElementById('tab-gedaan').click(); await stil(30); await archiefOpen(dS);
-    controle('Archief (tabblad, 4 dec) open: balk zoeken, Doen-balk weg, bovenaan', !dS.getElementById('scherm-gedaan').hidden && !dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
+    controle('Archief (tabblad, 4 dec) open: balk zoeken, Doen-balk weg, bovenaan', !dS.getElementById('scherm-gedaan').hidden && !dS.getElementById('balk-gedaan').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
     const doenVoor = dS.getElementById('doenLijst').innerHTML;
     const j2 = JSON.parse(odS.bestanden['doen.json'].tekst); j2.items.nwx02 = { naam: 'Gras maaien' }; odS.zet('doen.json', JSON.stringify(j2));
     wS.__doen.planSync(0); await rust(2500);
     controle('sync met het Archief open: Lijsten (verborgen) niet hertekend', wS.__doen.acties.some((a) => a.naam === 'Gras maaien') && dS.getElementById('doenLijst').innerHTML === doenVoor);
     dS.getElementById('tab-doen').click(); await stil(30);
     controle('naar Lijsten: bijgewerkt', /Gras maaien/.test(dS.getElementById('doenLijst').textContent));
-    controle('naar Lijsten: balk Doen terug, zoekbalk weg, Archief leeg (zoals een ander tabblad: bovenaan)', !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-log').hidden && dS.getElementById('gedaanScherm').innerHTML === '');
+    controle('naar Lijsten: balk Doen terug, zoekbalk weg, Archief leeg (zoals een ander tabblad: bovenaan)', !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-gedaan').hidden && dS.getElementById('gedaanScherm').innerHTML === '');
     /* Historie open en dan een ander tabblad: alles dicht, nieuw tabblad bovenaan */
     dS.getElementById('tab-doen').click(); await stil(30);
     dS.getElementById('tab-gedaan').click(); await stil(30); await archiefOpen(dS);
     dS.getElementById('tab-instellingen').click(); await stil(30);
     controle('Historie open, ander tabblad: laag dicht, geen balk', dS.getElementById('deel').hidden && !midden.classList.contains('indeel') && !dS.getElementById('scherm-instellingen').hidden &&
-      dS.getElementById('balk-log').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
+      dS.getElementById('balk-gedaan').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
     wS.close();
   }
   if (deel('5z75 app-brede review: focus terug, herladen, lege backup (review)')) {
@@ -275,9 +275,9 @@ module.exports = async () => {
     controle('Nieuw item op Bewerken', d.getElementById('nieuwItem').textContent.trim() === 'Bewerken');
     d.getElementById('tab-doen').click(); await stil(30);
     const vak = d.getElementById('doenTekst'); vak.value = 'Dakgoot'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await stil(80);
-    controle('Lijsten: + met Bewerken opent het bewerkscherm van de nieuwe actie (die al in Nieuw staat)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Dakgoot' && w.__doen.acties.some((a) => a.naam === 'Dakgoot' && a.nieuw));
+    controle('Lijsten: + met Bewerken opent het bewerkscherm van de nieuwe actie (die al in Nieuw staat)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Dakgoot' && w.__doen.acties.some((a) => a.naam === 'Dakgoot' && a.inbox));
     d.getElementById('actieDicht').click(); await stil(30);
-    controle('sluiten zonder opslaan: de actie blijft in Nieuw', w.__doen.acties.some((a) => a.naam === 'Dakgoot' && a.nieuw) && d.getElementById('actieScherm').hidden);
+    controle('sluiten zonder opslaan: de actie blijft in Nieuw', w.__doen.acties.some((a) => a.naam === 'Dakgoot' && a.inbox) && d.getElementById('actieScherm').hidden);
     d.getElementById('kopMap').click(); await stil(30); const mv = d.getElementById('mapTekst'); mv.value = 'Huis'; mv.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
     const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }], huis)); await rust(2500);
@@ -298,7 +298,7 @@ module.exports = async () => {
   if (deel('5zBH zoekvelden onderin zijn zoekvelden (buiten automatisch invullen van Chrome) (3 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
-    controle('alle zoekvelden (Lijsten, Mappen, Archief, Welke lijst?; 7 dec): type search, zonder automatisch aanvullen', ['doenTekst', 'mapTekst', 'logZoek'].every((id) => d.getElementById(id).type === 'search' && d.getElementById(id).getAttribute('autocomplete') === 'off') && /<input id="lzZoek" type="search"/.test(html));
+    controle('alle zoekvelden (Lijsten, Mappen, Archief, Welke lijst?; 7 dec): type search, zonder automatisch aanvullen', ['doenTekst', 'mapTekst', 'gedaanZoek'].every((id) => d.getElementById(id).type === 'search' && d.getElementById(id).getAttribute('autocomplete') === 'off') && /<input id="lzZoek" type="search"/.test(html));
     w.close();
   }
   /* 5zBI. Weergave: de schakelaars Knoppen zonder vlak, Filters zonder vlak en Velden zonder rand zijn weg; de keuze
@@ -599,7 +599,7 @@ module.exports = async () => {
     const a2 = await alt('/', 'Slash');
     controle('Alt+/ op Lijsten: de focus in het zoekveld, de tekst geselecteerd', a2 && d.activeElement === vak && vak.selectionStart === 0 && vak.selectionEnd === 4);
     d.getElementById('tab-gedaan').click(); await stil(50); await alt('/', 'Slash');
-    controle('Alt+/ op Gedaan: het zoekveld van Gedaan', d.activeElement === d.getElementById('logZoek'));
+    controle('Alt+/ op Gedaan: het zoekveld van Gedaan', d.activeElement === d.getElementById('gedaanZoek'));
     w.close();
   }
   /* 5zDK. Sneltoetsen en het menu (8 dec): Alt+1 t/m 4 de tabbladen, Alt+D donker, Alt+L Per lijst / Eén lijst, Alt+O

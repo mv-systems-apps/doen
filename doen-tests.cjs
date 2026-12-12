@@ -402,7 +402,7 @@ function blokkenOmgeving() {
   const opPrio = (/^const opPrio = [^\n]*$/m.exec(scripts) || [''])[0];
   if (!opPrio) throw new Error('opPrio niet gevonden');
   const ctx = vm.createContext({ actieGroep: Kk.actieGroep, inFilter: Kk.inFilter, SORTEER: new Intl.Collator('nl', { sensitivity: 'base', numeric: true }), sorteerDatum: false, Map, Set });
-  vm.runInContext(opPrio + '\n' + functieBron('blokVolgorde') + '\n' + functieBron('wachtStand') + '\n' + functieBron('lijstenBlokken') + '\n;this.__b = lijstenBlokken;', ctx);
+  vm.runInContext(opPrio + '\n' + functieBron('blokVolgorde') + '\n' + functieBron('uitgesteldStand') + '\n' + functieBron('lijstenBlokken') + '\n;this.__b = lijstenBlokken;', ctx);
   return ctx.__b;
 }
 const VDG = '2026-11-21';
@@ -411,21 +411,21 @@ const stBasis = (x) => Object.assign({ acties: [], notities: [], toonActies: tru
 const blokSleutels = (r) => r.blokken.map((b) => b[0] + '=' + b[2].map((x) => x[0].id).join('+')).join(' ');
 controle('lijstenBlokken: Vastgezet bovenaan, Nieuw eronder (niet dubbel), dan Lijst? en de lijsten; een lege lijst blijft bij Alles', () => {
   const B = blokkenOmgeving();
-  const r = B(stBasis({ acties: [it('a', { vast: '1', lijst: 'l1' }), it('n', { nieuw: true, vast: '1' }), it('b', { lijst: 'l1' }), it('c')] }));
+  const r = B(stBasis({ acties: [it('a', { vast: '1', lijst: 'l1' }), it('n', { inbox: true, vast: '1' }), it('b', { lijst: 'l1' }), it('c')] }));
   return gelijk(blokSleutels(r), 'vast=a nieuw=n lijst:=c lijst:l1=b lijst:l2=');
 });
 controle('lijstenBlokken: Uitgesteld (11 dec) onderaan bij Alles en Later, niet in zijn lijst, Vastgezet of Nieuw; terug op de dag; de eigen datum haalt niet terug (uitstellen wint); zoeken vindt het gewoon', () => {
   const B = blokkenOmgeving();
-  const ac = [it('a', { lijst: 'l1' }), it('w1', { lijst: 'l1', wacht: '1' }), it('w2', { lijst: 'l1', wacht: '2026-11-25', vast: '1' }), it('w3', { wacht: '2026-11-23', nieuw: true }),
-    it('t1', { lijst: 'l1', wacht: '2026-11-21' }), it('t2', { lijst: 'l1', wacht: '1', datum: '2026-11-20', begin: '2026-11-20', eind: '2026-11-20' }), it('g', { lijst: 'l1', wacht: '1', open: false })];
-  const alles = B(stBasis({ acties: ac, notities: [it('nw', { soort: 'notitie', wacht: '1' })] }));
+  const ac = [it('a', { lijst: 'l1' }), it('w1', { lijst: 'l1', uitgesteld: '1' }), it('w2', { lijst: 'l1', uitgesteld: '2026-11-25', vast: '1' }), it('w3', { uitgesteld: '2026-11-23', inbox: true }),
+    it('t1', { lijst: 'l1', uitgesteld: '2026-11-21' }), it('t2', { lijst: 'l1', uitgesteld: '1', datum: '2026-11-20', begin: '2026-11-20', eind: '2026-11-20' }), it('g', { lijst: 'l1', uitgesteld: '1', open: false })];
+  const alles = B(stBasis({ acties: ac, notities: [it('nw', { soort: 'notitie', uitgesteld: '1' })] }));
   const later = B(stBasis({ acties: ac, actief: 'later' })), nu = B(stBasis({ acties: ac, actief: 'nu' })), zoek = B(stBasis({ acties: ac, z: 'x', actief: '' }));
   return gelijk([blokSleutels(alles), alles.open.map((x) => x.id).join(), blokSleutels(later), blokSleutels(nu), blokSleutels(zoek)].join(' | '),
-    'lijst:l1=a+t1 lijst:l2= wacht=w3+w2+nw+t2+w1 | a,t1 | wacht=w3+w2+t2+w1 |  | zoek=w2+a+t1+t2+w1+w3');
+    'lijst:l1=a+t1 lijst:l2= uitgesteld=w3+w2+nw+t2+w1 | a,t1 | uitgesteld=w3+w2+t2+w1 |  | zoek=w2+a+t1+t2+w1+w3');
 });
 controle('lijstenBlokken: in een filter verdwijnen lege lijsten en Nieuw; Vastgezet blijft (ook buiten het filter)', () => {
   const B = blokkenOmgeving();
-  const r = B(stBasis({ actief: 'nu', acties: [it('a', { vast: '1' }), it('n', { nieuw: true }), it('b', { lijst: 'l1', datum: VDG, eind: VDG })] }));
+  const r = B(stBasis({ actief: 'nu', acties: [it('a', { vast: '1' }), it('n', { inbox: true }), it('b', { lijst: 'l1', datum: VDG, eind: VDG })] }));
   return gelijk(blokSleutels(r), 'vast=a lijst:l1=b');
 });
 controle('lijstenBlokken: zoeken en Eén lijst: één blok zonder kop, vastgezet eerst, geen apart Vastgezet', () => {
@@ -443,7 +443,7 @@ controle('lijstenBlokken: A–Z of op datum; belangrijk boven, onbelangrijk onde
 });
 controle('lijstenBlokken: Nieuw nieuwste eerst; binnen dezelfde minuut de volgorde van toevoegen (volgVan)', () => {
   const B = blokkenOmgeving();
-  const a = [it('n1', { nieuw: true, rec: { op: '2026-11-21T09:00' } }), it('n2', { nieuw: true, rec: { op: '2026-11-21T10:00' } }), it('n3', { nieuw: true, rec: { op: '2026-11-21T10:00' } })];
+  const a = [it('n1', { inbox: true, rec: { op: '2026-11-21T09:00' } }), it('n2', { inbox: true, rec: { op: '2026-11-21T10:00' } }), it('n3', { inbox: true, rec: { op: '2026-11-21T10:00' } })];
   const r = B(stBasis({ acties: a, volgVan: () => new Map([['n2', 0], ['n3', 1]]) }));
   return gelijk(r.blokken[0][0] + '=' + r.blokken[0][2].map((x) => x[0].id).join('+'), 'nieuw=n3+n2+n1');
 });
@@ -509,7 +509,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const mapStand = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, gedaanGrens, normNaam, zoekVorm, zoekTekens, zoekTekenErbij, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, zoekTekenErbij, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
   return mapStand.__k;
 }
 const K = kern();
@@ -1238,7 +1238,26 @@ controle('stap 8: volgorde blijft na schrijven en lezen', () => bouwTest(
 controle('oude formaten 51A–51D: niet gelezen, reden te-oud-formaat (2 dec, stap 2); 51E wel', () => gelijk(
   ['51A', '51B', '51C', '51D', '51E'].map((v) => { const r = K.leesBestand(JSON.stringify({ versie: '1352909-' + v, instellingen: {}, items: {} })); return r.ok ? 'ok' : r.reden; }).join(),
   'te-oud-formaat,te-oud-formaat,te-oud-formaat,te-oud-formaat,ok'));
-controle('een bestand van een nieuwere versie wordt niet gelezen (zo leest een oud apparaat 51E niet)', () => gelijk(K.leesBestand(JSON.stringify({ versie: '1352909-51F', items: {} })).reden, 'nieuwer-formaat'));
+controle('een bestand van een nieuwere versie wordt niet gelezen (zo leest een apparaat dat nog niet is bijgewerkt het nieuwe formaat niet)', () => gelijk(K.leesBestand(JSON.stringify({ versie: '135295C-277', items: {} })).reden, 'nieuwer-formaat'));
+/* ---------- formaat 135295C-276 (12 dec): wacht → uitgesteld, nieuw → inbox ---------- */
+controle('omzetting 51E → 135295C-276: de velden wacht en nieuw van een item heten uitgesteld en inbox, ook in gew; de rest blijft; het bestand telt als omgezet', () => {
+  const oud = JSON.stringify({ versie: '1352909-51E', items: { ab0001: { naam: 'Uitgesteld item', wacht: '2026-12-20', nieuw: '1', vast: '1', gew: 'nieuw=2026-12-10T09:00 vast=2026-12-09T08:00 wacht=2026-12-11T10:00' }, ab0002: { naam: 'Gewoon', datum: '2026-12-13' } } });
+  const g = K.leesBestand(oud), r = g.ok && g.model.items.get('ab0001'), s = g.ok && g.model.items.get('ab0002');
+  return gelijk([g.ok, g.omgezet, r && r.uitgesteld, r && r.inbox, r && r.vast, r && r.wacht, r && r.nieuw, r && r.gew, s && s.datum, JSON.parse(K.schrijfBestand(g.model)).versie].join('|'),
+    'true|true|2026-12-20|1|1|||inbox=2026-12-10T09:00 uitgesteld=2026-12-11T10:00 vast=2026-12-09T08:00|2026-12-13|' + K.FORMAAT);
+});
+controle('omzetting: een bestand dat al in het nieuwe formaat staat blijft zoals het is (niet omgezet)', () => {
+  const g = K.leesBestand(JSON.stringify({ versie: K.FORMAAT, items: { ab0001: { naam: 'Al nieuw', uitgesteld: '1', inbox: '1' } } })), r = g.ok && g.model.items.get('ab0001');
+  return gelijk([g.ok, !!g.omgezet, r && r.uitgesteld, r && r.inbox].join('|'), 'true|false|1|1');
+});
+controle('een handeling van vóór de omzetting in de wachtrij: het veld in een zet, de velden van een nieuw item en het record van een verplaatsing krijgen de nieuwe naam; een handeling van nu en een andere soort blijven zoals ze zijn', () => {
+  const zet = K.handelingNaarNu({ fv: '1352909-51E', actie: 'zet', soort: 'item', id: 'ab0001', veld: 'wacht', oud: '', nieuw: '1' });
+  const nw = K.handelingNaarNu({ fv: '1352909-51E', actie: 'nieuw', soort: 'item', id: 'ab0002', velden: { naam: 'X', nieuw: '1' } });
+  const ont = K.handelingNaarNu({ fv: '1352909-51E', actie: 'ontvang', soort: 'item', id: 'ab0003', record: { naam: 'Y', wacht: '1', gew: 'wacht=2026-12-11T10:00' } });
+  const nu = { fv: K.FORMAAT, actie: 'zet', soort: 'item', id: 'ab0001', veld: 'naam', oud: 'a', nieuw: 'b' }, map = { fv: '1352909-51E', actie: 'zet', soort: 'map', id: 'cd0001', veld: 'kleur', oud: '', nieuw: 'groen' };
+  return gelijk([zet.veld, zet.nieuw, zet.fv === K.FORMAAT, JSON.stringify(nw.velden), JSON.stringify(ont.record), K.handelingNaarNu(nu) === nu, K.handelingNaarNu(map) === map].join('|'),
+    'uitgesteld|1|true|{"naam":"X","inbox":"1"}|{"naam":"Y","gew":"uitgesteld=2026-12-11T10:00","uitgesteld":"1"}|true|true');
+});
 /* ---------- herhalen elk half jaar (29 nov, als thuis 1352909-005) ---------- */
 controle('half jaar: verschuiven bij dag (zelfde dag-regel als maand: 31 aug → 28 feb), maand en kwartaal', () => gelijk([
   K.volgendeKeer('2026-03-05', 'halfjaar', '2026-03-06'), K.volgendeKeer('2026-08-31', 'halfjaar', '2026-09-01', 31), K.volgendeKeer('2027-02-28', 'halfjaar', '2027-03-01', 31),

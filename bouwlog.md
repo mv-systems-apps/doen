@@ -803,3 +803,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - ontwerp.md: aanvullingen verwerkt, botsing/rijmenu/Gedaan/Uitgesteld bijgewerkt, woordenlijst erbij.
 - **Te laat, donker** (Mark, 12 dec): de rode tekst van de datumregel lichter (--laat-tekst #F97066 in donker; contrast
   5,7 op het oppervlak, was 4,3). Het icoon ongewijzigd. Opmaakcontrole erbij.
+
+## 18dv — 196: hernoeming en nieuw formaat 135295C-276 (12 dec; reviewpunt 8, keuze C)
+
+- Formaat: FORMAAT 135295C-276, OUDSTE_FORMAAT 1352909-51E, MIGRATIES met één stap (veldenHernoemen: wacht → uitgesteld,
+  nieuw → inbox, ook in gew, opnieuw op volgorde). handelingNaarNu in metKenmerk (laden van de wachtrij).
+- Code: uitgesteld… (was wacht…: Stand, Waarde, TerugWeg, Teken, Sleutel, Rijen, Regel, Datum, Wissel, Tekst, Veld, Knop,
+  Open, Nu, de klassen en de id's), blok- en standsleutel 'uitgesteld'; het veld inbox (r.inbox, a.inbox, veld: 'inbox');
+  gedaan… (was log…: Stand, rij, Zoek, Openen, Sluiten, filter(s), groep, lijst, tal, tijd, titel, velden, volg, …),
+  GEDAAN_TIJD, balk-gedaan. Niet: logZet, LOG_SOORTEN, logboek, h.wacht, mapDoel.wacht, het blok 'nieuw'.
+- Gemist bij de eerste ronde en door de tests gevonden: r0.nieuw in de inbox-knop van het bewerkscherm.
+- Tests: kern 3 nieuw (omzetting, al nieuw formaat, oude handeling), DOM-deel 5zE4 (oud bestand + oude wachtrij →
+  OneDrive in het nieuwe formaat), 9 kernmutaties en 1 DOM-mutatie; alle tests en mutatie-ankers mee hernoemd.
+- Workflows: mutaties.yml verdeelt de DOM-mutaties over twee nachten (SCHIJF x/12, even/oneven dag van het jaar; iets
+  nieuws in 49 uur); tests.yml draait de DOM-tests met ONDERWERP=alles (twee tegelijk).
+- De rode datumtekst donker (#F97066) stond ook in een jsdom-test (lijsten); die verwachting is bijgewerkt (in 195 stond
+  die test dus één commit lang rood).
