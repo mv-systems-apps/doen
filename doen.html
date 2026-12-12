@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-p3/4Ut1CWcFs/oL+2qDuuxFRU3NJsna4nkiXpOHe9GY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-ko5csg1+KDJt1QVCIvQw0IjyL/nb+SmkRpdn3tBDQdI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -962,7 +962,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-207</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-208</div>
   </section>
 </main>
 
@@ -1375,7 +1375,9 @@ function schoonNotitie(s) {
   const regels = String(s).replace(/\r\n?/g, '\n').split('\n').map(schoonTekst);
   const uit = [];
   for (const r of regels) if (r || (uit.length && uit[uit.length - 1])) uit.push(r);
-  while (uit.length && !uit[uit.length - 1]) uit.pop();
+  /* Onderaan vallen lege regels weg, en ook regels met alleen een # (12 dec, Mark, zoals in Thuis): de knop Tag zet zo'n
+     regel neer; typ je er niets achter, dan is er niets veranderd en wordt hij niet bewaard. Een # midden in de tekst blijft. */
+  while (uit.length && (!uit[uit.length - 1] || uit[uit.length - 1] === '#')) uit.pop();
   return uit.join('\n');
 }
 

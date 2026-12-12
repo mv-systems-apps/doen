@@ -1070,6 +1070,7 @@ M = [
     ('Gedaan >: blijft binnen het tijdfilter', "filterNu = tk.volg && !gedaanStand.volg ? 'alles' : gedaanStand.filter;", "filterNu = gedaanStand.filter;"),
     ('Gedaan: het zoekvak heeft geen menu', "linksKnop('gedaanLinks', 'gedaanZoek', tekenLog, () => zoekMenu($('gedaanLinks'), $('gedaanZoek'), [], ['>', '&', '#']));", "linksKnop('gedaanLinks', 'gedaanZoek', tekenLog);"),
     ('zoekmenu: de kenmerken weer als regels', "for (const x of iconen) rij.appendChild(knopVoor(x, true));", "for (const x of iconen) tagLijst.appendChild(knopVoor(x, false));"),
+    ('notitie: een losse # na de knop Tag telt als wijziging', "(!uit[uit.length - 1] || uit[uit.length - 1] === '#')) uit.pop();", "(!uit[uit.length - 1])) uit.pop();"),
     ('pin: het seintje zoekt niet op ^ in Mappen', "k.addEventListener('click', (e) => { e.stopPropagation(); vakZet($('mapTekst'), '^'); $('tab-mappen').click(); });", "k.addEventListener('click', (e) => { e.stopPropagation(); $('tab-mappen').click(); });"),
     ('pin: na het seintje blijft links het vergrootglas', "if (lk && lk.bijwerken) lk.bijwerken(); const w = inp.parentNode.querySelector('.wis'); if (w) w.hidden = tekst === '';", "const w = inp.parentNode.querySelector('.wis'); if (w) w.hidden = tekst === '';"),
     ('pin: het seintje staat niet naast de punaise', "    if (o.pinBij) kn.appendChild(pinEldersKnop(o.pinBij));", "    if (o.pinBij) kop.appendChild(pinEldersKnop(o.pinBij));"),

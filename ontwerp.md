@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (12-12-2026): in gebruik, versie 1352952-207, formaat 135295C-276. Dit document beschrijft de app **zoals hij
+Status (12-12-2026): in gebruik, versie 1352952-208, formaat 135295C-276. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -238,6 +238,7 @@ het doosje van Gedaan.
   Kop van Vastgezet: alleen de punaise (het woord voor de schermlezer); in dat blok geen punaise in de regel, elders wel.
 - Menu van de titelbalk (7 dec): met het toetsenbord of een schermlezer via de knop **Menu** (pas zichtbaar met focus,
   links in de titelbalk). Verder **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd Donker. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
+- **Losse # onderaan een notitie** (12 dec, versie 208, Mark, zoals in Thuis): bij het opschonen (schoonNotitie) vallen onderaan niet alleen lege regels weg, maar ook regels met alleen een `#`. Alleen een tik op de knop Tag telt dus niet als wijziging (geen vraag bij wegtikken) en een losse `#` wordt nergens bewaard (item, map, lijst, Gedaan bewerken, sync). Een `#` midden in de tekst en `#tag` blijven.
 - **Zoekmenu en zoektekens, één regel voor alle schermen** (12 dec, versie 207, Mark). Knoppen zijn er voor de periode en de meest gebruikte kenmerken; het vergrootglas biedt alle kenmerken, overal in dezelfde volgorde: eerst waar je zoekt (regels met tekst), dan wat je zoekt en de tag (één rij iconen, compact). Een keuze zet het teken in het lege vak. Nieuwe tekens: `&` herhaal en `>` volgen; vrij te combineren met `^ ! -` in elke volgorde (`/` en `*` alleen vooraan; `@` en `=` zijn een eigen manier van zoeken; `#` na de tekens). Met `&` of `>` in het vak voeg je niets toe.
   - Lijsten: regels `/` alle mappen, `*` in favoriete mappen, `@` map en lijst, `=` lijst in deze map; iconen `^ ! - & #`. `&` toont alles wat herhaalt, los van de periode (zoals de knop Herhaal).
   - Mappen: iconen `*` favoriete mappen, `^` mappen met een pin, `-` overige mappen, `#`.

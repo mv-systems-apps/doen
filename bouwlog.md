@@ -935,3 +935,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   tekenLog: herhaalNu, volgNu en filterNu uit knop of teken.
 - Delen 5zEA (dom-archief) en 5zEB (dom-mappen), kerntest, opmaakcontrole; achttien mutaties verplaatst, dertien erbij.
 
+## 18el — 208: een losse # onderaan een notitie telt niet (Mark, 12 dec)
+
+- schoonNotitie (kern): onderaan ook regels met alleen "#" weg. Kerntest, schermtest (knop Tag, Escape: geen vraag),
+  kernmutatie.
+

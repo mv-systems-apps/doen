@@ -634,6 +634,8 @@ controle('id: vijf tekens zonder 0 o 1 l i, uniek binnen het model (ook tegenove
 });
 controle('notitie: meer regels blijven; per regel opgeschoond, geen lege regels aan begin/eind, hooguit één lege regel', () =>
   gelijk(JSON.stringify(K.schoonNotitie('\n\n  Halfvol  \r\nNiet  de grote\n\n\n\nVraag <b>Sanne</b>\n\n')), JSON.stringify('Halfvol\nNiet de grote\n\nVraag Sanne')));
+controle('schoonNotitie: een losse # onderaan valt weg (12 dec), ook meerdere en met lege regels ertussen; een # midden in de tekst en #tag blijven', () =>
+  gelijk([K.schoonNotitie('nummer\n#'), K.schoonNotitie('nummer\n#\n\n # \n'), K.schoonNotitie('#'), K.schoonNotitie('a\n#\nb'), K.schoonNotitie('a\n#werk'), K.schoonNotitie('a #'), K.schoonNotitie('a\n#werk\n#')].join('|'), 'nummer|nummer||a\n#\nb|a\n#werk|a #|a\n#werk'));
 controle('invoer: stuurtekens en spaties opgeschoond', () => gelijk(K.schoonTekst('  Melk;\nhalfvol | 1 L  '), 'Melk; halfvol | 1 L'));
 controle('naam vergelijken: hoofdletters, spaties en NFC', () => gelijk(K.normNaam('  Crème   Fraîche ') === K.normNaam('crème fraîche'), true));
 

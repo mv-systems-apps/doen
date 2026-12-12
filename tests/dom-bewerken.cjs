@@ -87,6 +87,12 @@ module.exports = async () => {
     wE.__doen.actieOpenen(id); await stil(30);
     await esc();
     controle('Escape sluit de editor zonder wijzigingen', dE.getElementById('actieScherm').hidden);
+    /* Alleen een tik op de knop Tag (12 dec, Mark): er staat een losse # onderaan, maar dat is geen wijziging. */
+    wE.__doen.actieOpenen(id); await stil(30);
+    { const nt = dE.getElementById('actieNotitie'), voor = nt.value; nt.focus(); [...dE.querySelectorAll('#actieScherm .notknop')].find((b) => b.getAttribute('aria-label') === 'Tag').click(); await stil(30);
+      const metHek = /(^|\n)#$/.test(nt.value) && nt.value !== voor;
+      await esc();
+      controle('alleen de knop Tag getikt: een # op de laatste regel, maar wegtikken vraagt niets en bewaart niets', metHek && dE.getElementById('actieScherm').hidden && !dE.getElementById('keuze') && (wE.__doen.acties.find((a) => a.id === id).notitie || '') === wE.eval('schoonNotitie(' + JSON.stringify(voor) + ')'), JSON.stringify(nt.value)); }
     wE.__doen.actieOpenen(id); await stil(30);
     const nm = dE.getElementById('actieNaam'); nm.value = 'Schilder mailen'; nm.dispatchEvent(new wE.Event('input'));
     await esc();
