@@ -1075,4 +1075,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   al zo is (dan doet hij niets), grijs anders; niet bij een notitie.
 - Tests: 5zEK, 5zEA, 5zEB, 5zEE en twee controles in 5zAx (rijmenu) bijgewerkt; opmaak: vaste balk, vijf muisknoppen, vier
   iconen in het menu. Mutaties: twaalf nieuw, alle rood.
+- Daarna (zelfde versie): > in Gedaan bedient de vlagknop zoals & de knop Herhaal (gedaanVolgWissel, gedeeld met de knop);
+  het teken gaat uit het vak. 5zEA bijgewerkt, drie mutaties.
+- Gemeld door Mark: een notitie met opmaak is in het bewerkscherm niet te bewerken. Niet na te bootsen (tik en klik, telefoon-
+  en laptopformaat, op vet, opsomming, nummer, lange notitie; ook gemeten dat het tekstvak tijdens de overstap niet verborgen
+  is). Niets gewijzigd; wacht op wat hij precies ziet.
 

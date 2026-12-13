@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-XOpywqI42yR8lbVBxmE5GkwQQyYgeeG1Ytqwr+c8yrQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-GSkus0zkdCMuhjmQNTxeitoH3P2USaw+KwGOgt8hkh0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6294,6 +6294,11 @@ function gedaanRegel(id, bron) {
   if (bron === 'item') { const a = acties.concat(notities).find((y) => y.id === id); return a && !a.open && a.klaar ? Object.assign(archiefVelden(huidigModel(), a.rec), { id, bron, a, volg: a.rec.volg === '1' }) : null; }
   const v = verzameling(huidigModel(), 'archief'); return (v && v.get(id)) || null;
 }
+/* De vlag in Gedaan aan of uit (de knop, en sinds 13 dec ook het teken > in het zoekvak). */
+function gedaanVolgWissel() {
+  if (!gedaanStand.volg) { gedaanStand.voorVolg = gedaanStand.filter; gedaanStand.filter = 'alles'; gedaanStand.volg = true; gedaanAnders().clear(); }
+  else { gedaanStand.volg = false; if (gedaanStand.voorVolg) gedaanStand.filter = gedaanStand.voorVolg; gedaanStand.voorVolg = ''; }
+}
 const gedaanStand = { open: false, max: perKeer, z: '', filter: 'alles', alles: false, herhaal: false, volg: false, voorVolg: '', filters: null, anders: new Map() }; // anders: per filter (met Herhaal aan of uit; 8 dec) de dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Gedaan open is
 /* De filters van Gedaan: wanneer gedaan (alles, afgelopen week, maand, 3 maanden), los van Lijsten;
    Herhaal apart aan/uit. */
@@ -6395,10 +6400,7 @@ function gedaanTonen() {
       /* Aan (12 dec, Mark): het tijdfilter naar Alles en alle dagen open, zodat alles wat je volgt in beeld staat; het
          filter van daarvoor wordt onthouden. Uit: terug naar dat filter, tenzij je intussen zelf een filter koos. Wat
          open en dicht stond komt vanzelf terug: dat wordt per filter bewaard (gedaanAnders). */
-      vb.addEventListener('click', () => {
-        if (!gedaanStand.volg) { gedaanStand.voorVolg = gedaanStand.filter; gedaanStand.filter = 'alles'; gedaanStand.volg = true; gedaanAnders().clear(); }
-        else { gedaanStand.volg = false; if (gedaanStand.voorVolg) gedaanStand.filter = gedaanStand.voorVolg; gedaanStand.voorVolg = ''; }
-        gedaanStand.max = perKeer; tekenFilters('.gedaanvolg'); tekenLog(); });
+      vb.addEventListener('click', () => { gedaanVolgWissel(); gedaanStand.max = perKeer; tekenFilters('.gedaanvolg'); tekenLog(); });
       volgPlek.replaceChildren(vb); }
     gedaanStand.filters = tekenFilters;
     if (focus) kop.querySelector(focus).focus();
@@ -6420,12 +6422,15 @@ function tekenLog() {
   const c = GEDAAN;
   const lijstEl = $(c.doel).querySelector('.gedaanlijst');
   if (!lijstEl) return;
-  /* Zoektekens (12 dec): > volgen doet hetzelfde als de knop, zolang het in het vak staat; > kijkt net als
+  /* Zoektekens (12 dec; 13 dec: ze bedienen de knoppen, hierboven); > kijkt net als
      de vlagknop in Alles met alles open. */
-  { const v = $('gedaanZoek'), t0 = zoekTekens(v.value); // & bedient de knop Herhaal en gaat uit het vak (13 dec, Mark)
-    if (t0.herhaal) { gedaanStand.herhaal = !gedaanStand.herhaal; v.value = tekensTekst(Object.assign({}, t0, { herhaal: false })) + t0.rest; if (gedaanStand.filters) gedaanStand.filters(); } }
+  { const v = $('gedaanZoek'), t0 = zoekTekens(v.value); // & en > bedienen de knoppen Herhaal en de vlag en gaan uit het vak (13 dec, Mark)
+    if (t0.herhaal || t0.volg) {
+      if (t0.herhaal) gedaanStand.herhaal = !gedaanStand.herhaal;
+      if (t0.volg) gedaanVolgWissel();
+      v.value = tekensTekst(Object.assign({}, t0, { herhaal: false, volg: false })) + t0.rest; gedaanStand.max = perKeer; if (gedaanStand.filters) gedaanStand.filters(); } }
   const tk = zoekTekens($('gedaanZoek').value), ruw = tk.rest, z = zoekVorm(ruw);
-  const herhaalNu = gedaanStand.herhaal, volgNu = gedaanStand.volg || tk.volg, filterNu = tk.volg && !gedaanStand.volg ? 'alles' : gedaanStand.filter;
+  const herhaalNu = gedaanStand.herhaal, volgNu = gedaanStand.volg, filterNu = gedaanStand.filter;
   /* "#…": op tag zoeken zoals in Lijsten (begint met; 10 dec), anders op tekst in naam en notitie. */
   const opTag = /^\s*#/.test(ruw) ? zoeker(ruw) : null;
   /* Per 50 (16); een andere zoekterm begint weer bij 50. */

@@ -719,18 +719,21 @@ module.exports = async () => {
     await typ('&');
     controle('nog een & zet Herhaal weer uit', z.value === '' && hk() === 'false' && /Gewoon af/.test(d.getElementById('scherm-gedaan').textContent), z.value + ' ' + hk());
     await typ('>');
-    controle('> in Gedaan: wat je volgt, uit alle periodes en met alles open, zoals de vlagknop; het tijdfilter zelf blijft staan', filter() === 'w' && namen() === 'Gevolgd lang geleden' && dicht() === 0, namen() + ' dicht ' + dicht());
-    await typ('>gevolgd');
-    controle('> met tekst erachter: zoeken binnen wat je volgt', namen() === 'Gevolgd lang geleden', namen());
-    await typ('>gewoon');
-    controle('> met tekst die niet gevolgd wordt: niets gevonden', namen() === '' && /Niets gevonden/.test(d.getElementById('scherm-gedaan').textContent));
+    const vk = () => d.querySelector('#scherm-gedaan .gedaanvolg').getAttribute('aria-pressed');
+    controle('> in Gedaan zet de vlagknop aan en gaat uit het vak (13 dec): wat je volgt, uit alle periodes (Alles) en met alles open', z.value === '' && vk() === 'true' && filter() === 'alles' && namen() === 'Gevolgd lang geleden' && dicht() === 0, z.value + ' ' + vk() + ' ' + filter() + ' ' + namen() + ' dicht ' + dicht());
+    await typ('gevolgd');
+    controle('met de vlag aan zoeken: binnen wat je volgt', namen() === 'Gevolgd lang geleden', namen());
+    await typ('gewoon');
+    controle('tekst die niet gevolgd wordt: niets gevonden', namen() === '' && /Niets gevonden/.test(d.getElementById('scherm-gedaan').textContent));
+    await typ('>');
+    controle('nog een >: de vlag uit, terug naar het filter van daarvoor (Week)', z.value === '' && vk() === 'false' && filter() === 'w', z.value + ' ' + vk() + ' ' + filter());
     await typ('');
     controle('vak leeg: terug naar Week, zonder het gevolgde van lang geleden', filter() === 'w' && /Gewoon af/.test(d.getElementById('scherm-gedaan').textContent) && !/Gevolgd lang geleden/.test(d.getElementById('scherm-gedaan').textContent));
     const knop = d.getElementById('gedaanLinks'), tl = d.getElementById('tagLijst');
     z.blur(); await stil(20); knop.click(); await stil(30);
     controle('het vergrootglas in Gedaan: een menu met één rij iconen: volgen (>), herhaal (&) en tag (#)', !tl.hidden && [...tl.querySelectorAll('.menuiconen .menuicoon')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join() === '>:Volgen,&:Herhaal,#:Tag' && tl.querySelectorAll('.menuoptie').length === 0, tl.textContent);
     tl.querySelector('[data-menu=">"]').click(); await stil(80);
-    controle('een tik op de vlag in het menu: > in het vak, de gevolgde regel in beeld', z.value === '>' && namen() === 'Gevolgd lang geleden', z.value + ' ' + namen());
+    controle('een tik op de vlag in het menu: de vlagknop aan, het vak leeg, de gevolgde regel in beeld', z.value === '' && vk() === 'true' && namen() === 'Gevolgd lang geleden', z.value + ' ' + namen());
     w.close();
   }
 
