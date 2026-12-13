@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-XA9Xdhx99YoGtuXnhpzqpf9hZjrCdJvz4ARFmkjJ0DQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-r/Lz+TU03qiVOMtQluHdwCE/K+OeDvlxL79SzLtraAA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -165,6 +165,10 @@
   .gedaanrij:not(.terugbaar) .nm{color:var(--archief)} /* gearchiveerd: een eigen grijs tussen --grijs en --zacht (7 dec); nog terug te zetten: gewone tekstkleur */
   .gedaanrij .terugic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center}
   .gedaangroep{margin-bottom:12px}
+  /* Maandkop in Gedaan (13 dec): een eigen blok boven de dagen van die maand; de naam in de accentkleur. */
+  .gedaanmaand{margin-bottom:12px}
+  .gedaanmaand .maandkop{border-bottom:0;border-radius:var(--r)}
+  .gedaanmaand .maandkop .kopnaam{color:var(--accent);font-weight:700}
   #balk-actie .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
   /* Prullenbak: de gewone achtergrond van de knoppen, alleen het icoon rood. */
   .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--tint)}
@@ -922,6 +926,7 @@
           <div class="regel"><span class="ic" id="syncIcoon"></span><div><div class="woord" id="syncWoord">—</div><div class="sub" id="syncSub"></div></div></div>
           <button class="knop tweede" id="btnSyncNu" type="button">Nu synchroniseren</button>
         </div>
+        <div class="veld" id="alleenWifiVeld" hidden><span class="label2">Alleen op wifi</span><div class="dagen" id="alleenWifiKeuze" role="radiogroup" aria-label="Alleen op wifi"></div></div>
         <div class="rij" id="rijAppMap"><span class="label">OneDrive-map</span><span class="waarde" id="appMapNaam">—</span></div>
         <div class="knoppen vol">
           <button class="knop" id="btnAanmelden" type="button">Aanmelden bij Microsoft</button>
@@ -980,6 +985,8 @@
       <div class="kaart">
         <div class="rij"><span class="label" id="archiefLabel">Gedaan bijhouden</span><button class="mveld" id="archiefBewaren" type="button" aria-labelledby="archiefLabel archiefBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="gedaanLabel">Terugzetten kan</span><button class="mveld" id="gedaanBewaren" type="button" aria-labelledby="gedaanLabel gedaanBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <button class="rij knoprij" id="archiefOpruimen" type="button"><span class="label">Archief opruimen</span><span class="waarde" id="archiefOpruimAantal"></span>
+          <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
         <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein kl-grijs" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
@@ -1011,7 +1018,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-223</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-225</div>
   </section>
 </main>
 
@@ -1253,7 +1260,7 @@ const kernKlok = { nu: () => new Date() };
 /* Formaat: datum en tijd van de laatste formaatwijziging in hex, zoals het
    versiestempel van de app (1352909-4C3 = 29-11-2026, eerste formaat van doen; 135295C-276 = 12-12-2026: de velden
    wacht en nieuw van een item heten uitgesteld en inbox, zoals op het scherm). */
-const FORMAAT = '135295C-276';
+const FORMAAT = '135295D-225';
 const SORTEER = new Intl.Collator('nl', { sensitivity: 'base', numeric: true });
 /* Tekens voor een id: kleine letters en cijfers, zonder 0 o 1 l i. */
 const ID_TEKENS = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -1375,9 +1382,9 @@ function gewLees(r) { const m = new Map(); if (r && r.gew) for (const d of Strin
 function gewSchrijf(r, m) { const t = Array.from(m.keys()).sort().map((k) => k + '=' + m.get(k)).join(' '); if (t) r.gew = t; else delete r.gew; }
 function gewZet(r, veld, t) { if (!t) return; const m = gewLees(r); if ((m.get(veld) || '') >= t) return; m.set(veld, t); gewSchrijf(r, m); }
 /* Archief: logboek (wat, wanneer). Hoeveel er blijven: 0 t/m 1000, standaard 500. */
-const LOG_BEWAREN = /^(0|[1-9]\d{0,2}|1000)$/;
+const LOG_BEWAREN = /^(0|[1-9]\d{0,2}|[1-4]\d{3}|5000)$/;
 const LOG_STANDAARD = 500;
-const LOG_KEUZES = [50, 100, 250, 500, 1000]; // 1000 erbij (12 dec); meer kan pas met een nieuw formaat (een oudere versie keurt het bestand anders af)
+const LOG_KEUZES = [50, 100, 250, 500, 1000, 2500, 5000]; // 1000 erbij (12 dec); 2500 en 5000 (13 dec) met een nieuw formaat: een oudere versie keurt zo'n waarde af
 /* Het mapbestand zegt zelf bij welke map het hoort (vangnet als doen.json weg is). */
 const MAP_KOP = (v) => isObject(v) && isTekst(v.id) && ID_PATROON.test(v.id) && isTekst(v.naam) && !!schoonTekst(v.naam);
 
@@ -1613,7 +1620,10 @@ function veldenHernoemen(r) {
   if (typeof r.gew === 'string' && r.gew) r.gew = r.gew.split(' ').map((d) => { const i = d.indexOf('='), k = d.slice(0, i); return i > 0 && Object.prototype.hasOwnProperty.call(VELD_NIEUWE_NAAM, k) ? VELD_NIEUWE_NAAM[k] + d.slice(i) : d; }).sort().join(' ');
 }
 const MIGRATIES = [
-  { van: '1352909-51E', naar: '135295C-276', doe: (data) => { if (data.items && typeof data.items === 'object') for (const r of Object.values(data.items)) veldenHernoemen(r); } }
+  { van: '1352909-51E', naar: '135295C-276', doe: (data) => { if (data.items && typeof data.items === 'object') for (const r of Object.values(data.items)) veldenHernoemen(r); } },
+  /* 13 dec: Gedaan bijhouden mag tot 5000 regels (was 1000). Er valt niets om te zetten; het nummer gaat omhoog zodat
+     een oudere versie het bestand niet afkeurt op die waarde maar meldt dat de app bijgewerkt moet worden. */
+  { van: '135295C-276', naar: '135295D-225', doe: () => {} }
 ];
 /* Een handeling uit de wachtrij van vóór de omzetting: de oude veldnamen worden de nieuwe (in zet, in de velden van een
    nieuw item en in het record van een verplaatsing). Een handeling van nu blijft zoals hij is. */
@@ -2628,6 +2638,12 @@ function filterBand(d, vandaag) {
   return periodeGrenzen(d).eind <= zondagVan(vandaag) ? 'nu' : 'later'; // te laat valt vanzelf onder Nu
 }
 /* Vandaag (13 dec, Mark): te laat en vandaag, dus alles waarvan de periode vandaag of eerder afloopt. */
+/* Archief opruimen (13 dec, Mark): de dag zoveel maanden voor een datum (de 31e wordt de laatste dag van een kortere maand). */
+function maandenTerug(datum, n) {
+  const j = +datum.slice(0, 4), m = +datum.slice(5, 7) - 1 - n, d = +datum.slice(8, 10);
+  const laatste = new Date(j, m + 1, 0).getDate();
+  return datumTekst(new Date(j, m, Math.min(d, laatste)));
+}
 function totVandaag(d, vandaag) { return !!periodeSoort(d) && periodeGrenzen(d).eind <= vandaag; }
 function inFilter(d, filter, vandaag) { return filter === 'alles' || filterBand(d, vandaag) === filter; }
 /* Een andere soort periode kiezen: rond de huidige (of vandaag). */
@@ -3670,6 +3686,7 @@ const KEUZES = {
   vet: { lees: (v) => { vetAan = v !== '0'; }, waarde: () => (vetAan ? '' : '0'), leeg: () => { vetAan = true; } },
   notitieLezen: { lees: (v) => { notitieLezen = v !== '0'; }, waarde: () => (notitieLezen ? '' : '0'), leeg: () => { notitieLezen = true; } },
   lijstjes: { lees: (v) => { lijstjes = v !== '0'; }, waarde: () => (lijstjes ? '' : '0'), leeg: () => { lijstjes = true; } },
+  alleenWifi: { lees: (v) => { alleenWifi = v === '1'; }, waarde: () => (alleenWifi ? '1' : ''), leeg: () => { alleenWifi = false; } },
   muisknoppen: { lees: (v) => { muisknoppen = v !== '0'; }, waarde: () => (muisknoppen ? '' : '0'), leeg: () => { muisknoppen = true; } },
   gedaanVlag: { lees: (v) => { gedaanVlag = v === '1'; }, waarde: () => (gedaanVlag ? '1' : ''), leeg: () => { gedaanVlag = false; } },
   gedaanStandaard: { lees: (v) => { gedaanStandaard = ['alles', 'w', 'm', 'k'].indexOf(v) !== -1 ? v : 'w'; }, waarde: () => gedaanStandaard, leeg: () => { gedaanStandaard = 'w'; } },
@@ -4059,6 +4076,7 @@ let platLijst = false;       // Lijsten (per apparaat, alle mappen): één lijst
 let vetAan = true;           // Instellingen › Notities › Vet (per apparaat, 13 dec): *tekst* is vet
 let notitieLezen = true;     // Instellingen › Notities › Notitie in bewerkscherm (per apparaat, 13 dec): eerst lezen, een tik om te bewerken
 let lijstjes = true;         // Instellingen › Notities › Lijstjes (per apparaat, 13 dec): bolletjes, nummers en wat Enter doet
+let alleenWifi = false;       // Instellingen › Synchroniseren › Alleen op wifi (per apparaat, 13 dec): op mobiel netwerk wacht de vaste ronde
 let muisknoppen = true;      // Knoppen bij de muis (per apparaat, 12 dec): op de regel onder de muis of met de focus; alleen met een muis
 let hints = true;            // Hints bij knoppen (per apparaat, 12 dec): de naam en sneltoets als je er met de muis op staat; alleen met een muis
 let gedaanVlag = false;      // Gedaan (per apparaat, 12 dec): openen met het vlagfilter aan (alleen als je iets volgt)
@@ -4080,7 +4098,7 @@ const sync = {
   /* De ronde: teller (gestart/klaar), aantal rondes, bezig, nog een ronde nodig, de timer, laatst gelukt, en per bestand de sleutel om over te slaan. */
   gestart: 0, rondeKlaar: 0, rondes: 0, bezig: false, opnieuw: false, klok: null, laatst: 0, overslaan: new Map(),
   /* Mislukt: foutmelding, offline, opnieuw aanmelden nodig, aantal en tijd van de laatste mislukte ronde (wachten), onleesbare bestanden. */
-  fout: '', offline: false, aanmelden: false, mislukt: 0, mislukOp: 0, leesFout: new Set(),
+  fout: '', offline: false, wifi: false, eenmaal: false, aanmelden: false, mislukt: 0, mislukOp: 0, leesFout: new Set(),
   /* Microsoft te druk (429/503 met Retry-After): tot dit moment geen nieuwe ronde, ook niet direct. */
   drukTot: 0,
   /* Een mapbestand dat weg is (melding staat er): niet elke ronde opnieuw proberen (3 verzoeken), maar pas na "Nu
@@ -4859,6 +4877,14 @@ function blijvendOverslaan(b) {
   const x = b && sync.blijvend.get(b);
   return !!x && x.centraal === (centraalKopie ? centraalKopie.eTag : '') && !wachtrij.slice(0, aantalNuTeVersturen(wachtrij)).some((h) => doelVan(h) === b);
 }
+/* Alleen op wifi (13 dec, Mark): meldt de browser een mobiel netwerk en staat de instelling aan, dan wacht de vaste ronde;
+   je wijzigingen blijven op het apparaat. "Nu synchroniseren" gaat één keer toch. Een map die nog niet op het apparaat
+   staat wordt bij openen wel opgehaald (anders kun je er niet in). De browser op de laptop meldt het soort verbinding
+   niet: daar is de instelling niet te zien en wacht er niets. */
+function verbindingSoort() { const c = navigator.connection; return c && typeof c.type === 'string' ? c.type : ''; }
+function wifiWacht() { return alleenWifi && verbindingSoort() === 'cellular'; }
+function verbindingGewijzigd() { if (sync.wifi && !wifiWacht()) planSync(0); else if (wifiWacht()) tekenWolk(); }
+if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', verbindingGewijzigd);
 async function syncRonde() {
   if (sync.bezig) { sync.opnieuw = true; return; }
   const auth = await kvGet('auth');
@@ -4871,6 +4897,12 @@ async function syncRonde() {
     if (wachtrij.length && !sync.persistGevraagd) { sync.persistGevraagd = true; opslagVastzetten(); }
     return;
   }
+  if (wifiWacht() && !sync.eenmaal) {
+    sync.wifi = true; tekenWolk();
+    if (wachtrij.length && !sync.persistGevraagd) { sync.persistGevraagd = true; opslagVastzetten(); }
+    return;
+  }
+  sync.wifi = false; sync.eenmaal = false;
   /* De opgeslagen wachtrij is de waarheid: eerst bijwerken (een ander venster kan intussen verstuurd, ingetrokken of
      toegevoegd hebben). */
   try { if (await wachtrijVerversen()) { bouwModel(); tekenAlles(); } } catch (e) { /* dan de eigen wachtrij */ }
@@ -5400,7 +5432,7 @@ function tekenToestand(auth, appMap) {
   sk.textContent = knop;
   if (sync.bezig) bezigKnop(sk, 'Bezig…');
 }
-$('btnSyncNu').addEventListener('click', (e) => { onleesbaar.clear(); sync.blijvend.clear(); if (sync.aanmelden) aanmelden(e); else planSync(0, true); });
+$('btnSyncNu').addEventListener('click', (e) => { onleesbaar.clear(); sync.blijvend.clear(); sync.eenmaal = true; if (sync.aanmelden) aanmelden(e); else planSync(0, true); }); // eenmaal: ook op mobiel netwerk met Alleen op wifi aan
 
 const WOLK_VINK = 'M9.5 13.5l2 2 3.5-3.5', WOLK_STREEP = 'M4 4l16 16';
 function tekenWolk() {
@@ -5412,6 +5444,7 @@ function tekenWolk() {
     else if (!appMap) tekst = 'geen OneDrive-map';
     else if (sync.bezig) tekst = 'bezig…';
     else if (sync.offline) tekst = 'offline' + (wachtrij.length ? ' · ' + wachtrij.length : '');
+    else if (sync.wifi) tekst = 'wacht op wifi' + (wachtrij.length ? ' · ' + wachtrij.length : '');
     else if (sync.fout && drukWacht()) tekst = 'even wachten';
     else if (sync.fout) tekst = 'niet gelukt';
     else if (sync.laatst) tekst = new Date(sync.laatst).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
@@ -6413,16 +6446,43 @@ function tekenLog() {
   let dag = '', lijst = null;
   /* Alles in- of uitklappen (11 dec), zoals in Lijsten: op de bovenste kop, over de dagen die er nu staan (het aantal
      regels is begrensd door "per keer", dus ook alles open blijft licht). Niet tijdens zoeken (dan staat alles open). */
-  const dagen = z ? [] : [...new Set(alle.slice(0, gedaanStand.max).map((x) => x.tijd.slice(0, 10)))];
+  /* Maandkoppen (13 dec, Mark): bij Alles en 3 mnd, als er meer dan één maand staat, een kop per maand boven de dagen.
+     De meest recente maand staat open, oudere dicht (met de vlag aan en bij zoeken alles open). Een dichte maand kost
+     geen regels van "per keer": alleen wat open staat wordt getekend. */
+  const maanden = [], perMaand = new Map();
+  for (const x of alle) { const m = x.tijd.slice(0, 7); if (!perMaand.has(m)) maanden.push(m); perMaand.set(m, (perMaand.get(m) || 0) + 1); }
+  const metMaand = maanden.length > 1 && (filterNu === 'alles' || filterNu === 'k');
+  const maandVanzelf = (m) => volgNu || m === maanden[0];
+  const maandOpen = (m) => !metMaand || !!z || maandVanzelf(m) !== gedaanAnders().has('m:' + m);
+  const zicht = metMaand ? alle.filter((x) => maandOpen(x.tijd.slice(0, 7))) : alle, getoond = zicht.slice(0, gedaanStand.max);
+  const dagen = z ? [] : [...new Set(getoond.map((x) => x.tijd.slice(0, 10)))];
   /* Wat vanzelf open staat (Instellingen, 11 dec): alle dagen van het filter, de laatste twee (12 dec) of alleen de
      meest recente dag. Met de vlag aan altijd alles. */
   const vanzelf = (d) => gedaanOpen === 'alles' || volgNu || d === recent || (!!tweede && d === tweede);
   const dagOpen = (d) => !!z || vanzelf(d) !== gedaanAnders().has(d);
-  const allesKnop = dagen.length > 1 ? allesKlapKnopMaken(() => dagen.every(dagOpen), (o) => { const an = gedaanAnders(); for (const d of dagen) { if (vanzelf(d) !== o) an.add(d); else an.delete(d); } tekenLog(); }) : null;
-  for (const x of alle.slice(0, gedaanStand.max)) {
+  /* Alles klappen gaat ook over de maanden: open = alle maanden en alle dagen (ook die in een dichte maand). */
+  const klapMaanden = metMaand && !z ? maanden : [], klapDagen = klapMaanden.length ? [...perDag.keys()] : dagen;
+  const allesKnop = dagen.length > 1 || klapMaanden.length ? allesKlapKnopMaken(() => klapMaanden.every(maandOpen) && dagen.every(dagOpen), (o) => { const an = gedaanAnders();
+    for (const m of klapMaanden) { if (maandVanzelf(m) !== o) an.add('m:' + m); else an.delete('m:' + m); }
+    for (const d of klapDagen) { if (vanzelf(d) !== o) an.add(d); else an.delete(d); } tekenLog(); }) : null;
+  let eersteKop = true;
+  /* De kop van een maand: voluit, met het jaar als het niet dit jaar is ("November", "December '25"), en het aantal regels. */
+  const maandKop = (m) => {
+    const g = document.createElement('section'); g.className = 'blok gedaanmaand'; g.dataset.maand = m;
+    const t = periodeTekst(m, vandaag, false, { maand: 'lang' }), open = maandOpen(m), titel = t[0].toUpperCase() + t.slice(1);
+    const klik = () => { const an = gedaanAnders(); if (an.has('m:' + m)) an.delete('m:' + m); else an.add('m:' + m); tekenLog(); };
+    const kop = klapbareKop({ klasse: 'kopbalk maandkop', naamKlasse: 'kopnaam', titel, tal: String(perMaand.get(m)), open, knop: eersteKop && allesKnop ? allesKnop : undefined, klik });
+    eersteKop = false;
+    g.appendChild(alsKop(kop)); frag.appendChild(g);
+  };
+  let maand = '', mi = 0;
+  const maandenTot = (m) => { while (metMaand && mi < maanden.length && (m === null || maanden[mi] >= m)) maandKop(maanden[mi++]); }; // ook de dichte maanden ertussen
+  for (const x of getoond) {
     const d = x.tijd.slice(0, 10);
+    if (metMaand && d.slice(0, 7) !== maand) { maand = d.slice(0, 7); maandenTot(maand); }
     if (d !== dag) {
-      const eerste = dag === '';
+      const eerste = eersteKop;
+      eersteKop = false;
       dag = d;
       const g = document.createElement('section'); g.className = 'blok gedaangroep'; g.dataset.dag = d;
       /* zoals in Lijsten ("gisteren 30 nov", "za 28 nov", "do 20 nov '25"), met een hoofdletter (een kop).
@@ -6451,7 +6511,9 @@ function tekenLog() {
     if (x.bron) { r.classList.add('terugbaar'); const t = document.createElement('span'); t.className = 'terugic'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = TERUG_IC; r.appendChild(t); }
     lijst.appendChild(r);
   }
-  if (alle.length > gedaanStand.max) frag.appendChild(toonMeerKnop(alle.length - gedaanStand.max, 'log', () => { gedaanStand.max += perKeer; tekenLog(); }));
+  if (zicht.length > gedaanStand.max) frag.appendChild(toonMeerKnop(zicht.length - gedaanStand.max, 'log', () => { gedaanStand.max += perKeer; tekenLog(); }));
+  /* De (dichte) maanden die nog volgen. */
+  maandenTot(null);
   lijstEl.appendChild(frag);
 }
 /* De datumregel in Gedaan: de periode zonder verwijzing naar vandaag, grijs kalendericoon; herhaling erachter. */
@@ -11239,6 +11301,8 @@ function tekenInstellingen() {
   if (!centraalModel) return;
   $('hintsVeld').hidden = !metMuis(); // alleen op een apparaat met een muis
   $('muisknoppenVeld').hidden = !metMuis();
+  $('alleenWifiVeld').hidden = !verbindingSoort(); // alleen als de browser het soort verbinding meldt (Android)
+  archiefOpruimTal();
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
   $('openMet').querySelector('span').textContent = openMetTekst();
@@ -11272,6 +11336,7 @@ function tekenInstellingen() {
     ['notitieLezenKeuze', [['0', 'Bewerken'], ['', 'Eerst lezen']], notitieLezen ? '' : '0', (x) => { notitieLezen = x !== '0'; keuzeBewaren('notitieLezen'); }],
     ['vetKeuze', [['0', 'Uit'], ['', 'Aan']], vetAan ? '' : '0', (x) => { vetAan = x !== '0'; keuzeBewaren('vet'); actieGeheugen.clear(); }],
     ['lijstjesKeuze', [['0', 'Uit'], ['', 'Aan']], lijstjes ? '' : '0', (x) => { lijstjes = x !== '0'; keuzeBewaren('lijstjes'); actieGeheugen.clear(); }],
+    ['alleenWifiKeuze', [['', 'Uit'], ['1', 'Aan']], alleenWifi ? '1' : '', (x) => { alleenWifi = x === '1'; keuzeBewaren('alleenWifi'); if (!wifiWacht() && sync.wifi) planSync(0, true); else tekenWolk(); }],
     ['muisknoppenKeuze', [['0', 'Uit'], ['', 'Aan']], muisknoppen ? '' : '0', (x) => { muisknoppen = x !== '0'; keuzeBewaren('muisknoppen'); if (!muisknoppen) balkWeg(); }],
     ['gedaanOpen', [['alles', 'Alles'], ['twee', 'Laatste 2'], ['recent', 'Laatste 1']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {
     const el = $(id); el.innerHTML = '';
@@ -11708,6 +11773,35 @@ async function logBewarenZetten(naam, v) {
   bevestigPaneel({ titel: titel + ' verwijderen?', opJa: zet });
 }
 $('archiefBewaren').addEventListener('click', () => logBewarenKiezen('archief'));
+/* Archief opruimen (13 dec, Mark): een eenmalige actie voor de gekozen map. Je kiest hoe oud (alleen wat er echt is), ziet
+   hoeveel regels er weggaan en bevestigt. Alleen gearchiveerde regels: wat nog terug te zetten is (een gedaan item) en
+   alles met een vlag staat niet in het archief en blijft dus. Niet ongedaan te maken. */
+const OPRUIM_KEUZES = [[1, 'Ouder dan 1 maand'], [3, 'Ouder dan 3 maanden'], [6, 'Ouder dan 6 maanden'], [12, 'Ouder dan 1 jaar'], [0, 'Alles']];
+function archiefOpruimLijst() {
+  const m = huidigModel(), regels = m && m.archief ? Array.from(m.archief.values()) : [], vandaag = datumTekst(new Date());
+  const naam = gekozen && centraalModel && centraalModel.mappen.get(gekozen) ? centraalModel.mappen.get(gekozen).naam : 'Zonder map';
+  return { naam, regels, keuzes: OPRUIM_KEUZES.map(([n, tekst]) => { const grens = n ? maandenTerug(vandaag, n) : ''; return { n, tekst, ids: regels.filter((x) => !grens || x.tijd.slice(0, 10) < grens).map((x) => x.id) }; }) };
+}
+function archiefOpruimTal() { const m = huidigModel(), n = m && m.archief ? m.archief.size : 0; $('archiefOpruimAantal').textContent = n ? String(n) : ''; $('archiefOpruimen').disabled = !n; }
+$('archiefOpruimen').addEventListener('click', () => {
+  const o = archiefOpruimLijst(), b = gekozen;
+  if (!o.regels.length) return;
+  /* Een grens die evenveel wegneemt als de vorige zegt niets nieuws: alleen de keuzes die verschil maken (en iets wegnemen). */
+  const zin = o.keuzes.filter((k, i) => k.ids.length && (i === o.keuzes.length - 1 ? k.ids.length > Math.max(0, ...o.keuzes.slice(0, i).map((x) => x.ids.length)) : true));
+  keuzeLijst({
+    titel: 'Archief opruimen: ' + o.naam,
+    secties: [{ opties: zin.map((k) => ({ id: String(k.n), naam: k.tekst + ' (' + k.ids.length + ')' })) }],
+    kies: (id) => {
+      const k = zin.find((x) => String(x.n) === id);
+      if (!k) return;
+      bevestigPaneel({ titel: 'Archief van ' + o.naam + ': ' + telTekst(k.ids.length, 'regel', 'regels') + (k.n ? ' ' + k.tekst.toLowerCase() : '') + ' verwijderen?', opJa: () => {
+        if (gekozen !== b) return; // intussen een andere map gekozen: niets doen
+        /* Geen melding achteraf: het getal achter Archief opruimen is de terugmelding (Instellingen tekent opnieuw na de handeling). */
+        handelen(metDoel(k.ids.map((x) => ({ actie: 'weg', soort: 'archief', id: x })), b));
+      } });
+    }
+  });
+});
 
 
 /* Backups in de app-map: alleen de naam en grootte; de inhoud pas als je

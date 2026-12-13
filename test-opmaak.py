@@ -529,6 +529,14 @@ async def main():
             ['dr1', 'dr2', 'dr3'].every((id) => cs(rij(id).querySelector('.pasblok')).color === grijs), /inset/.test(cs(rij('dr2')).boxShadow) && /2px 0px 0px/.test(cs(rij('dr2')).boxShadow), ['dr1', 'dr3', 'dr4'].every((id) => cs(rij(id)).boxShadow === 'none')];
           handelen(metDoel(['dr1', 'dr2', 'dr3', 'dr4'].map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); tekenLijsten(); await w(); return uit.join('/'); }''')
         check('datumregel: het eerste woord vet (later niet); te laat rood, vandaag groen met groen icoon, morgen in de kleur van de regel; de datum overal grijs; lijntje van 2 px alleen bij vandaag', r == 'true/true/true/true/true/true/true', r)
+        # Archief opruimen (13 dec, Mark): een eigen regel in Instellingen › Bewaren, tussen Terugzetten kan en Logboek; de regel
+        # bevat alleen zijn label, het aantal en de pijl (de volgende regel staat eronder, niet erin), minstens 44 px hoog.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); window.__doen.toonScherm('instellingen'); await w();
+          const k = document.getElementById('archiefOpruimen'), blok = k.closest('.blok'), kaart = blok.querySelector('.kaart'); if (!kaart || kaart.hidden || !k.offsetParent) { const kb = blok.querySelector('.kopbalk'); (kb.querySelector('button') || kb).click(); await w(); }
+          const r = k.getBoundingClientRect(), rijen = [...k.parentNode.children], i = rijen.indexOf(k), voor = rijen[i - 1].getBoundingClientRect(), na = rijen[i + 1].getBoundingClientRect();
+          const uit = [!k.querySelector('button, .mveld') && k.children.length === 3, r.height >= 44, Math.abs(r.top - voor.bottom) < 2 && Math.abs(na.top - r.bottom) < 2, /Terugzetten/.test(rijen[i - 1].textContent) && /Logboek/.test(rijen[i + 1].textContent), Math.abs(r.left - voor.left) < 1 && Math.abs(r.width - voor.width) < 1];
+          window.__doen.toonScherm('doen'); await w(); return uit.join('/'); }''')
+        check('Instellingen: Archief opruimen is een eigen regel (label, aantal, pijl), 44 px of hoger, tussen Terugzetten kan en Logboek, even breed', r == 'true/true/true/true/true', r)
         # Schakelaars (12 dec, Mark): Herhaal op Lijsten en vlag en Herhaal in Gedaan krijgen aan een kader in hun eigen kleur
         # met een licht vlak (geen vol vlak); de gekozen periode houdt zijn volle vlak; in licht en donker leesbaar.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = [];

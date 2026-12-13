@@ -509,7 +509,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const mapStand = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, bolRegel, numRegel, vetDelen, notitieHtml, bolTekst, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, bolRegel, numRegel, vetDelen, notitieHtml, bolTekst, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
   return mapStand.__k;
 }
 const K = kern();
@@ -662,6 +662,8 @@ controle('totVandaag: vandaag en te laat, ook een week of maand die vandaag of e
   const tv = K.totVandaag;
   return gelijk(JSON.stringify([tv('2026-12-13', '2026-12-13'), tv('2026-12-11', '2026-12-13'), tv('2026-12-14', '2026-12-13'), tv('2026-W50', '2026-12-13'), tv('2026-W50', '2026-12-10'), tv('2026-W49', '2026-12-10'), tv('2026-11', '2026-12-10'), tv('2026-12', '2026-12-31'), tv('', '2026-12-13')]), JSON.stringify([true, true, false, true, false, true, true, true, false]));
 });
+controle('maandenTerug: de dag zoveel maanden eerder; de 31e wordt de laatste dag van een kortere maand; over de jaargrens (13 dec)', () =>
+  gelijk(JSON.stringify([K.maandenTerug('2026-12-13', 1), K.maandenTerug('2026-12-13', 6), K.maandenTerug('2026-12-13', 12), K.maandenTerug('2026-03-31', 1), K.maandenTerug('2026-01-15', 3), K.maandenTerug('2024-03-31', 1)]), JSON.stringify(['2026-11-13', '2026-06-13', '2025-12-13', '2026-02-28', '2025-10-15', '2024-02-29'])));
 controle('nadrukLengte: te laat het aantal of gisteren, vandaag het woord of de hele periode, morgen het woord, later niets (13 dec)', () => {
   const n = laad('nadrukLengte').nadrukLengte, deel = (s, soort) => s.slice(0, n(s, soort));
   return gelijk(JSON.stringify([deel('−2d · vr 11 dec', 'laat'), deel('gisteren za 12 dec', 'laat'), deel('gisteren', 'laat'), deel('−1w · 30 nov–6 dec', 'laat'), deel('vr 11 dec', 'laat'), deel('november', 'laat'), deel('vandaag zo 13 dec', 'vandaag'), deel('vandaag', 'vandaag'), deel('7–13 dec', 'vandaag'), deel('december', 'vandaag'), deel('morgen ma 14 dec', 'morgen'), deel('morgen', 'morgen'), deel('ma 14 dec', 'morgen'), deel('+3d · wo 16 dec', ''), deel('vandaagse', 'vandaag')]),
@@ -1272,7 +1274,12 @@ controle('stap 8: volgorde blijft na schrijven en lezen', () => bouwTest(
 controle('oude formaten 51A–51D: niet gelezen, reden te-oud-formaat (2 dec, stap 2); 51E wel', () => gelijk(
   ['51A', '51B', '51C', '51D', '51E'].map((v) => { const r = K.leesBestand(JSON.stringify({ versie: '1352909-' + v, instellingen: {}, items: {} })); return r.ok ? 'ok' : r.reden; }).join(),
   'te-oud-formaat,te-oud-formaat,te-oud-formaat,te-oud-formaat,ok'));
-controle('een bestand van een nieuwere versie wordt niet gelezen (zo leest een apparaat dat nog niet is bijgewerkt het nieuwe formaat niet)', () => gelijk(K.leesBestand(JSON.stringify({ versie: '135295C-277', items: {} })).reden, 'nieuwer-formaat'));
+controle('een bestand van een nieuwere versie wordt niet gelezen (zo leest een apparaat dat nog niet is bijgewerkt het nieuwe formaat niet)', () => gelijk(K.leesBestand(JSON.stringify({ versie: K.FORMAAT.replace(/-.*/, '-FFFF'), items: {} })).reden, 'nieuwer-formaat'));
+controle('formaat 135295D-225 (13 dec): een bestand in het vorige formaat (135295C-276) wordt gelezen en telt als omgezet; Gedaan bijhouden mag nu tot 5000; het geschreven bestand draagt het nieuwe nummer', () => {
+  const g = K.leesBestand(JSON.stringify({ versie: '135295C-276', items: { ab0001: { naam: 'Blijft' } }, instellingen: { archief: { bewaren: '1000' } } }));
+  const h = K.leesBestand(JSON.stringify({ versie: K.FORMAAT, items: {}, instellingen: { archief: { bewaren: '5000' } } })), te = K.leesBestand(JSON.stringify({ versie: K.FORMAAT, items: {}, instellingen: { archief: { bewaren: '5001' } } }));
+  return gelijk([g.ok, g.omgezet, g.ok && g.model.items.get('ab0001').naam, g.ok && JSON.parse(K.schrijfBestand(g.model)).versie === K.FORMAAT, K.FORMAAT, h.ok, te.ok].join('|'), 'true|true|Blijft|true|135295D-225|true|false');
+});
 /* ---------- formaat 135295C-276 (12 dec): wacht → uitgesteld, nieuw → inbox ---------- */
 controle('omzetting 51E → 135295C-276: de velden wacht en nieuw van een item heten uitgesteld en inbox, ook in gew; de rest blijft; het bestand telt als omgezet', () => {
   const oud = JSON.stringify({ versie: '1352909-51E', items: { ab0001: { naam: 'Uitgesteld item', wacht: '2026-12-20', nieuw: '1', vast: '1', gew: 'nieuw=2026-12-10T09:00 vast=2026-12-09T08:00 wacht=2026-12-11T10:00' }, ab0002: { naam: 'Gewoon', datum: '2026-12-13' } } });
@@ -1366,7 +1373,7 @@ controle('stap 10: dubbele id: de oudste ontv weg; gelijk of zonder ontv niets',
 });
 
 /* ---------- Archief ---------- */
-controle('Archief bijhouden (instelling archief, zoals Aankopen): standaard 500, 2 = de nieuwste 2, 0 = leeg; ongeldig vervalt', () => {
+controle('Archief bijhouden (instelling archief, zoals Aankopen): standaard 500, 2 = de nieuwste 2, 0 = leeg; ongeldig vervalt (13 dec: tot 5000 geldig)', () => {
   const k = kern();
   const regel = (id, tijd) => H({ actie: 'archief', soort: 'archief', id, naam: 'Gras maaien', tijd });
   const veel = [];
@@ -1374,7 +1381,7 @@ controle('Archief bijhouden (instelling archief, zoals Aankopen): standaard 500,
   const r500 = K.synchroniseer(B({}), veel, NU);
   const twee = K.synchroniseer(B({ instellingen: { archief: { bewaren: '2' } } }), [regel('h0001', '2026-11-18T10:00'), regel('h0002', '2026-11-20T10:00'), regel('h0003', '2026-11-19T10:00')], NU);
   const nul = K.synchroniseer(B({ instellingen: { archief: { bewaren: '0' } } }), [regel('h0001', '2026-11-18T10:00')], NU);
-  const st = ['0', '1000', '1001', 'x'].map((v) => k.pasToe(lees({}), H({ actie: 'instelling', naam: 'archief', veld: 'bewaren', nieuw: v })).status).join();
+  const st = ['0', '5000', '5001', 'x'].map((v) => k.pasToe(lees({}), H({ actie: 'instelling', naam: 'archief', veld: 'bewaren', nieuw: v })).status).join();
   return gelijk(Object.keys(JSON.parse(r500.tekst).archief).length + '|' + Object.keys(JSON.parse(twee.tekst).archief).sort().join() + '|' + (JSON.parse(nul.tekst).archief === undefined) + '|' + st,
     '500|h0002,h0003|true|ok,ok,vervallen,vervallen');
 });

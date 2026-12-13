@@ -1120,4 +1120,36 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zEN. Alleen op wifi (13 dec, Mark; Instellingen › Synchroniseren, per apparaat, standaard uit): meldt de browser een
+     mobiel netwerk, dan wacht de vaste ronde (niets ophalen, niets versturen); "Nu synchroniseren" gaat één keer toch;
+     terug op wifi vanzelf verder. Meldt de browser het soort verbinding niet, dan is de instelling niet te zien. */
+  if (deel('5zEN alleen synchroniseren op wifi (13 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    d.getElementById('tab-instellingen').click(); await stil(80);
+    controle('de browser meldt het soort verbinding niet: de instelling is niet te zien, en er wacht niets', d.getElementById('alleenWifiVeld').hidden === true && w.eval('wifiWacht()') === false);
+    const verbinding = { type: 'cellular' };
+    Object.defineProperty(w.navigator, 'connection', { configurable: true, value: verbinding });
+    d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-instellingen').click(); await stil(80);
+    const keuzes = () => [...d.querySelectorAll('#alleenWifiKeuze [role="radio"]')], stand = () => keuzes().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
+    controle('de browser meldt een mobiel netwerk: Alleen op wifi staat in Synchroniseren, standaard uit', d.getElementById('alleenWifiVeld').hidden === false && !!d.getElementById('alleenWifiVeld').closest('[data-klap="sync"]') && stand() === 'Uit*,Aan' && w.eval('alleenWifi') === false, stand());
+    const wolk = () => d.getElementById('wolkTekst').textContent, nieuw = (id, naam) => w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam } }]);
+    { const p0 = od.puts; nieuw('iw001', 'Een'); await rust(2500);
+      controle('uit: op mobiel netwerk gaat een wijziging gewoon naar OneDrive', od.puts > p0 && w.__doen.wachtrij.length === 0, od.puts - p0 + ' ' + w.__doen.wachtrij.length); }
+    keuzes()[1].click(); await stil(80);
+    controle('aan gezet: bewaard op dit apparaat', w.eval('alleenWifi') === true && (await w.__doen.kvGet('alleenWifi')) === '1');
+    const p1 = od.puts, v1 = od.verzoeken.length; nieuw('iw002', 'Twee'); await rust(2500);
+    controle('aan, op mobiel netwerk: niets verstuurd en niets opgehaald; de wijziging wacht op het apparaat; het wolkje zegt "wacht op wifi · 1"', od.puts === p1 && od.verzoeken.length === v1 && w.__doen.wachtrij.length === 1 && wolk() === 'wacht op wifi · 1' && w.__doen.acties.some((a) => a.naam === 'Twee'), [od.puts - p1, od.verzoeken.length - v1, w.__doen.wachtrij.length, wolk()].join(' '));
+    d.getElementById('btnSyncNu').click(); await rust(2500);
+    controle('Nu synchroniseren: één keer toch (de wijziging staat in OneDrive, het wolkje toont weer een tijd)', od.puts > p1 && w.__doen.wachtrij.length === 0 && /Twee/.test(od.bestanden['doen.json'].tekst) && /^\d\d:\d\d$/.test(wolk()), [od.puts - p1, w.__doen.wachtrij.length, wolk()].join(' '));
+    const p2 = od.puts; nieuw('iw003', 'Drie'); await rust(2500);
+    controle('daarna wacht de volgende wijziging weer', od.puts === p2 && w.__doen.wachtrij.length === 1 && /^wacht op wifi/.test(wolk()), [od.puts - p2, w.__doen.wachtrij.length, wolk()].join(' '));
+    verbinding.type = 'wifi'; w.eval('verbindingGewijzigd()'); await rust(2500);
+    controle('terug op wifi: vanzelf verder', od.puts > p2 && w.__doen.wachtrij.length === 0 && /Drie/.test(od.bestanden['doen.json'].tekst) && !/wifi/.test(wolk()), [od.puts - p2, w.__doen.wachtrij.length, wolk()].join(' '));
+    verbinding.type = 'cellular'; const p3 = od.puts; nieuw('iw004', 'Vier'); await rust(2500);
+    d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-instellingen').click(); await stil(80); keuzes()[0].click(); await rust(2500);
+    controle('weer mobiel en dan de instelling uit: wat wachtte gaat meteen weg', od.puts > p3 && w.__doen.wachtrij.length === 0 && /Vier/.test(od.bestanden['doen.json'].tekst), [od.puts - p3, w.__doen.wachtrij.length].join(' '));
+    w.close();
+    { const w2 = await start(od, { alleenWifi: '1' }); await rust(800); controle('de instelling is bij het starten gelezen', w2.eval('alleenWifi') === true); w2.close(); }
+  }
 };

@@ -1046,3 +1046,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   Rechtermuisknop op Nu: "Alleen vandaag" / "Hele week".
 - Volledig: kern 258; reeksen lijsten 536 (voor de laatste aanvulling van 5zEK), mappen 283, app 204, bewerken 226,
   archief 205; opmaak en toegankelijk zonder fouten; de mutaties van deze drie stappen rood.
+
+## 18ev — 224–225: maandkoppen, Archief opruimen, tot 5000 regels, Alleen op wifi (Mark, 13 dec)
+
+- 224: tekenLog: maanden en perMaand over alle regels van het filter; zicht (zonder de dichte maanden) en dan pas
+  "per keer"; maandKop en maandenTot (ook de dichte maanden tussen en na de getoonde regels); de klapstand in
+  gedaanAnders ("m:jjjj-mm").
+- 225: maandenTerug (kern); archiefOpruimLijst en de knop (handelen met weg per regel, voor de gekozen map);
+  LOG_KEUZES en LOG_BEWAREN tot 5000, FORMAAT 135295D-225 met een lege omzetting; verbindingSoort, wifiWacht,
+  sync.wifi en sync.eenmaal in syncRonde.
+- Op de schermafbeelding gezien (tests en check_app waren groen): de nieuwe regel in Instellingen was niet afgesloten en
+  slokte de regel Logboek op. Hersteld, met een opmaakcontrole erbij.
+- Tests: kern 260; delen 5zEL (11), 5zEM (8), 5zEN (10). Dat een apparaat een nieuwer bestand niet overschrijft stond al
+  in dom-gegevens ("nieuwer formaat: melding, niets geschreven").
+- Volledig na 225: kern 260; schermreeks bewerken 226, lijsten 539, mappen 283, archief 224, app 204, sync 182,
+  gegevens 78; opmaak en toegankelijk zonder fouten; de mutaties van deze stappen rood. De archiefproeven van vóór de
+  maandkoppen draaien met alle maanden open (startOud in dom-archief).
