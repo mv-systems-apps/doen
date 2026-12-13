@@ -12,7 +12,6 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 const { execFileSync } = require('child_process');
 
 const HIER = __dirname;
@@ -20,15 +19,7 @@ const APP = process.env.APP || path.join(HIER, 'doen.html');
 const git = (...a) => execFileSync('git', a, { cwd: HIER, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
 const probeer = (...a) => { try { return git(...a).trim(); } catch (e) { return ''; } };
 
-function kern(html) {
-  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
-  const m = /\/\* == kern == \*\/([\s\S]*?)\/\* == einde kern == \*\//.exec(scripts);
-  if (!m) throw new Error('kernblok ontbreekt');
-  class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
-  const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { leesBestand, schrijfBestand, synchroniseer, FORMAAT };', ctx);
-  return ctx.__k;
-}
+const kern = (html) => require('./test-hulp.cjs').kernLaden(html, 'leesBestand, schrijfBestand, synchroniseer, FORMAAT');
 
 let fouten = 0;
 function controle(naam, ok, detail) {

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-U+UMkfX8kpjpkbCzz5+2bfPVJvS0wPrL8jaOMedsGtU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-VrL+TlnC+C41kpzG+Pd+khmSnBPPDWpz1a9+p2zaMIE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1249,7 +1249,7 @@ const SCOPE = 'Files.ReadWrite.AppFolder offline_access';
 const REDIRECT = new URL(APP_FILE, location.href).href.split('?')[0].split('#')[0];
 const GRENS = 10000;
 /* Het grootste bestand dat de app downloadt (13 dec; een map met 5000 archiefregels is 1 à 2 MB). Groter: niet binnenhalen,
-   melden als niet te lezen (TE_GROOT is wat leesBestand dan krijgt in plaats van de inhoud). */
+   melden als niet te lezen (ophalen geeft dan { item, teGroot }; wie de inhoud leest, handelt dat zelf af). */
 const MAX_BESTAND = 20e6;
 /* Microsoft laat een webapp een aanmelding hooguit 24 uur vernieuwen. */
 const AANMELD_GRENS = 24 * 3600 * 1000;
@@ -1662,9 +1662,7 @@ function migreren(data, tabel) {
 }
 
 /* bytes (Uint8Array) of tekst → { ok, reden?, detail?, model } */
-const TE_GROOT = '\u0000te-groot'; // in plaats van de inhoud van een bestand dat te groot is om op te halen (MAX_BESTAND)
 function leesBestand(invoer) {
-  if (invoer === TE_GROOT) return { ok: false, reden: 'te-groot' };
   let tekst = invoer;
   if (typeof invoer !== 'string') {
     try { tekst = new TextDecoder('utf-8', { fatal: true }).decode(invoer); }
@@ -3363,9 +3361,10 @@ document.addEventListener('keydown', (e) => {
    lang het geheel ook duurt; pas GRENS zonder nieuwe bytes breekt af. Afgebroken door de grens = wel verbinding, maar te
    traag (traag); geen verbinding is iets anders (de app wacht dan op weer online). */
 function geenVerbinding(e) {
-  /* Een eigen kenmerk: de app kijkt naar geenVerbinding, niet naar de tekst. */
-  const traag = !!e && e.name === 'AbortError';
-  return Object.assign(new Error(traag ? 'trage verbinding: geen antwoord binnen de tijd' : 'geen verbinding'), { geenVerbinding: true, traag });
+  /* Een eigen kenmerk, de app kijkt niet naar de tekst: traag (afgebroken door de tijdsgrens: wel verbinding, maar te
+     langzaam) of geenVerbinding (het verzoek kwam niet aan). Nooit allebei. */
+  return e && e.name === 'AbortError' ? Object.assign(new Error('trage verbinding: geen antwoord binnen de tijd'), { traag: true })
+    : Object.assign(new Error('geen verbinding'), { geenVerbinding: true });
 }
 async function metGrens(url, init, grootte) {
   const ac = new AbortController();
@@ -3848,7 +3847,10 @@ async function afgemeldHier() {
    venster afmeldde. Elke ronde en vóór het opslaan na een ronde; is de aanmelding weg, dan dit venster ook leeg. */
 async function aanmeldingVers() {
   const had = KV_GEHEUGEN.get('auth'), auth = await kvLees('auth'), appMap = await kvLees('map');
-  KV_GEHEUGEN.set('auth', auth); KV_GEHEUGEN.set('map', appMap);
+  /* Niet zelf onthouden wat hier gelezen is: viel het lezen samen met het wegschrijven van een nieuwe aanmelding (net
+     aangemeld, of een ander venster ververste hem), dan bleef de oude stand in het geheugen staan. Wie hem daarna nodig
+     heeft, leest opnieuw. */
+  KV_GEHEUGEN.delete('auth'); KV_GEHEUGEN.delete('map');
   if (had && had.refresh && !(auth && auth.refresh)) await afgemeldHier();
   return { auth, appMap };
 }
@@ -4575,7 +4577,7 @@ const ONEDRIVE = {
       j = await r2.json(); item = this.item(j);
       if (!item.eTag) throw new Error('lezen: geen eTag');
     }
-    if (+j.size > MAX_BESTAND) return { item, tekst: TE_GROOT, opnieuw };
+    if (+j.size > MAX_BESTAND) return { item, teGroot: true, opnieuw };
     if (!j['@microsoft.graph.downloadUrl']) throw new Error('lezen: geen downloadlink');
     const inhoud = await metGrens(j['@microsoft.graph.downloadUrl'], { cache: 'no-store' }, +j.size || 0);
     if (!inhoud.ok) throw new Error('downloaden: ' + codeTekst(inhoud.status));
@@ -5018,7 +5020,7 @@ async function syncRonde() {
     sync.mislukt++; sync.mislukOp = Date.now();
     if (e.opnieuwAanmelden) sync.aanmelden = true;
     /* Te traag (afgebroken door de tijdsgrens) is niet offline: de app wacht dan niet op weer online, maar probeert het na de wachttijd opnieuw. */
-    if (e.traag && navigator.onLine) sync.traag = true; else if (!navigator.onLine || e.geenVerbinding) sync.offline = true;
+    if (!navigator.onLine || e.geenVerbinding) sync.offline = true; else if (e.traag) sync.traag = true;
     /* In het logboek: alleen als de fout nieuw is, niet bij elke poging. */
     if (e.message !== vorigeFout) logboek(['Synchroniseren niet gelukt: ' + e.message + '.']);
   } finally {
@@ -5048,7 +5050,7 @@ async function bestandWegDoen(appMap, b, verstuurd) {
     /* Vlak voor het weggooien het bestand zoals het nú is bekijken: staat er een open item in dat
        niet in doen.json (of een andere map) is aangekomen, bijvoorbeeld net op een ander apparaat toegevoegd of een
        ontvang die vervallen is, dan eerst dat item ook naar Zonder map en pas daarna weg. Niet te lezen: niet weg. */
-    const g = leesBestand(opgehaald.tekst !== undefined ? opgehaald.tekst : opgehaald.bytes);
+    const g = opgehaald.teGroot ? { ok: false, reden: 'te-groot' } : leesBestand(opgehaald.tekst !== undefined ? opgehaald.tekst : opgehaald.bytes);
     const h = wachtrij.find((x) => x.actie === 'bestandWeg' && doelVan(x) === b);
     /* Niet te lezen (of een regel die niet mee kan naar Map?): niet weggooien, één keer melden en de verwijdering laten
        vervallen, in plaats van elke ronde opnieuw te downloaden. Wat te lezen was, staat
@@ -5289,6 +5291,8 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     const inBehandeling = voorDit();
     /* Niets veranderd sinds de vorige ronde (zelfde bestand, niets in de wachtrij, zelfde dag): niets uit te rekenen. */
     if (!opgehaald.bytes && !inBehandeling.length && sync.overslaan.get(b) === rondeSleutel(opgehaald.item.eTag)) return { veranderd: false, zelfde: true };
+    /* Te groot om op te halen: melden als niet te lezen, niets schrijven. */
+    if (opgehaald.teGroot) return rondeGelezen(b, naam, { ok: false, reden: 'te-groot' }, opgehaald, null);
     const remote = opgehaald.bytes || opgehaald.tekst;
     const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
     if (await klokTijdenCorrigeren(appMap, b, opgehaald, remoteTekst, inBehandeling)) continue;
@@ -12222,6 +12226,7 @@ async function terugzetten(tekst, voorBewaren, b) {
     if (opgehaald.geenToegang) return fout('Geen toegang tot de OneDrive-map; er is niets teruggezet.');
     if (opgehaald.weg && b) { const t = await terugMapOpnieuw(appMap, b, terug); return t ? fout(t) : true; }
     if (opgehaald.weg) return fout(BESTAND + ' staat niet in de OneDrive-map.');
+    if (opgehaald.teGroot) return fout(bestandsnaam(b) + ' is te groot (meer dan 20 MB); er is niets teruggezet.');
     const huidig = opgehaald.tekst || new TextDecoder().decode(opgehaald.bytes);
     const nuGelezen = leesBestand(huidig);
     const nee = terugControle(b, nuGelezen, opgehaald);

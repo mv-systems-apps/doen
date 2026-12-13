@@ -1125,4 +1125,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   push, niet verwijderen; staat aan sinds 13 dec), e-mailadres privé houden.
 - Gemeten bij de review: bestand met 5000 archiefregels 0,4 tot 1,5 MB; kern lezen 35 ms, ronde 31 ms (node); in de
   browser vier keer vertraagd Gedaan openen 58 ms. Kopiëren met opmaak ontsnapt HTML; de mapkleur komt uit een vaste lijst.
+- Volledig vóór de push van 227 en 228: kern 263; schermreeks 1771 (bewerken 227, lijsten 543, mappen 290, archief 227,
+  sync 190, app 213, gegevens 81); opmaak, toegankelijk, prestaties en kruistest zonder fouten. Gepusht.
 

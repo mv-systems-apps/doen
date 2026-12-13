@@ -437,20 +437,6 @@ module.exports = async () => {
     controle('vastgelopen download: na de tijdsgrens een fout (geen eeuwig "Bezig…"), lijst blijft staan', !wN.__doen.sync.bezig && !!wN.__doen.sync.fout && wN.__doen.acties.some((a) => a.naam === 'Schilder bellen'), wN.__doen.sync.fout);
     wN.__doen.planSync(0, true); await rust(1500);
     controle('volgende ronde (direct; anders na de wachttijd): wel binnen (Kaas van de ander)', wN.__doen.acties.some((a) => a.naam === 'Kaas') && !wN.__doen.sync.fout, wN.__doen.sync.fout);
-    /* 1b. Zwak bereik (13 dec): de grens geldt per stuk. Een trage maar levende download (vier stukken met elk 4 s
-       ertussen, samen langer dan de oude grens over het geheel) komt binnen; een download die na één stuk stilvalt,
-       wordt afgebroken en heet "trage verbinding", niet offline, en de app probeert het vanzelf opnieuw. */
-    { const j = JSON.parse(odN.bestanden['doen.json'].tekst); j.items.bro01 = { naam: 'Brood' }; odN.zet('doen.json', JSON.stringify(j)); }
-    odN.traagDownload = { stukken: 4, pauze: 4000 };
-    wN.__doen.planSync(0, true); await rust(18500);
-    controle('trage maar levende download (16 s in vier stukken): komt binnen, geen fout', wN.__doen.acties.some((a) => a.naam === 'Brood') && !wN.__doen.sync.fout && !wN.__doen.sync.traag, wN.__doen.sync.fout);
-    { const j = JSON.parse(odN.bestanden['doen.json'].tekst); j.items.ei001 = { naam: 'Eieren' }; odN.zet('doen.json', JSON.stringify(j)); }
-    odN.traagDownload = { stukken: 4, pauze: 300, hangNa: 1 };
-    wN.__doen.planSync(0, true); await rust(11800);
-    const wolk = dN.getElementById('wolkTekst').textContent, woord = dN.getElementById('syncWoord').textContent;
-    controle('download valt stil na een stuk: afgebroken na de grens; "trage verbinding" (niet offline), in het wolkje en in Instellingen', !wN.__doen.sync.bezig && wN.__doen.sync.traag === true && wN.__doen.sync.offline === false && wolk === 'trage verbinding' && /Trage verbinding/.test(woord) && !wN.__doen.acties.some((a) => a.naam === 'Eieren'), [wN.__doen.sync.traag, wN.__doen.sync.offline, woord].join(' '));
-    await rust(12500);
-    controle('daarna vanzelf opnieuw (zonder iets in de wachtrij): binnen, en de toestand traag is weg', wN.__doen.acties.some((a) => a.naam === 'Eieren') && wN.__doen.sync.traag === false && !wN.__doen.sync.fout, [wN.__doen.sync.traag, wN.__doen.sync.fout].join(' '));
     /* 2. Afvinken; de upload lukt, het antwoord gaat verloren: de volgende ronde past de wachtrij nog eens toe, zonder dubbel. */
     odN.verliesAntwoord = true;
     wN.eval("(() => { const a = acties.find((x) => x.naam === 'Schilder bellen'); handelen(bouwAfvinken(a, centraalModel.items.get(a.id), tijdstipTekst(new Date()), datumTekst(new Date()), 'h7777')); })()");
@@ -1208,6 +1194,12 @@ module.exports = async () => {
       D.__doen.planSync(0); await rust(1500);
       controle('de aanmelding is van het apparaat verdwenen (geen bericht): de volgende ronde van het andere venster leest dat vers, vraagt niets meer op en is afgemeld', D.eval('gekoppeld') === false && rijen(D) === 0 && od2.verzoeken.length === n0, [D.eval('gekoppeld'), rijen(D), od2.verzoeken.length - n0].join(' '));
       C.close(); D.close(); }
+    /* 3. Het verse lezen valt samen met het wegschrijven van een nieuwe aanmelding (het leest nog niets): daarna geldt
+          toch wat op het apparaat staat, niet het gemiste moment. */
+    { const od3 = onedrive('actie;Schilder bellen\n'); const E = await start(od3); await rust(1200);
+      const uit = await E.eval("(async () => { KV_GEHEUGEN.delete('auth'); const echt = kvLees; kvLees = async (s) => (s === 'auth' ? null : echt(s)); await aanmeldingVers(); kvLees = echt; const a = await kvGet('auth'); return !!(a && a.refresh); })()");
+      controle('vers lezen dat de nieuwe aanmelding net mist: het venster onthoudt dat niet en is daarna gewoon aangemeld', uit === true && E.eval('gekoppeld') === true, String(uit));
+      E.close(); }
   }
 
   /* 5zEQ. Archief opruimen met meer regels dan het geheugen van verstuurde wijzigingen (WEG_MAX 2000) terwijl een tweede
@@ -1231,5 +1223,26 @@ module.exports = async () => {
       begin === 3000 && kendeB === 3000 && inBestand() === 0 && od.puts - p0 === 1 && A.__doen.wachtrij.length === 0 && B.__doen.wachtrij.length === 0 && opgeslagen === 0 && !/niet|fout|bestond/i.test(meld(B)),
       JSON.stringify({ begin, kendeB, over: inBestand(), puts: od.puts - p0, A: A.__doen.wachtrij.length, B: B.__doen.wachtrij.length, opgeslagen, meldB: meld(B).slice(0, 120), meldA: meld(A).slice(0, 120) }));
     A.close(); B.close();
+  }
+
+  /* 5zER. Zwak bereik (13 dec): eigen, traag deel (wacht echt 40 s); in de nachtreeks alleen voor zijn eigen mutaties. */
+  if (deel('5zER trage download: de tijdsgrens per stuk en de toestand traag (13 dec)')) {
+    const odN = onedrive('actie;Schilder bellen\n');
+    const wN = await start(odN); await rust(1500); const dN = wN.document;
+    /* De grens geldt per stuk. Een trage maar levende download (vier stukken met elk 4 s
+       ertussen, samen langer dan de oude grens over het geheel) komt binnen; een download die na één stuk stilvalt,
+       wordt afgebroken en heet "trage verbinding", niet offline, en de app probeert het vanzelf opnieuw. */
+    { const j = JSON.parse(odN.bestanden['doen.json'].tekst); j.items.bro01 = { naam: 'Brood' }; odN.zet('doen.json', JSON.stringify(j)); }
+    odN.traagDownload = { stukken: 4, pauze: 4000 };
+    wN.__doen.planSync(0, true); await rust(18500);
+    controle('trage maar levende download (16 s in vier stukken): komt binnen, geen fout', wN.__doen.acties.some((a) => a.naam === 'Brood') && !wN.__doen.sync.fout && !wN.__doen.sync.traag, wN.__doen.sync.fout);
+    { const j = JSON.parse(odN.bestanden['doen.json'].tekst); j.items.ei001 = { naam: 'Eieren' }; odN.zet('doen.json', JSON.stringify(j)); }
+    odN.traagDownload = { stukken: 4, pauze: 300, hangNa: 1 };
+    wN.__doen.planSync(0, true); await rust(11800);
+    const wolk = dN.getElementById('wolkTekst').textContent, woord = dN.getElementById('syncWoord').textContent;
+    controle('download valt stil na een stuk: afgebroken na de grens; "trage verbinding" (niet offline), in het wolkje en in Instellingen', !wN.__doen.sync.bezig && wN.__doen.sync.traag === true && wN.__doen.sync.offline === false && wolk === 'trage verbinding' && /Trage verbinding/.test(woord) && !wN.__doen.acties.some((a) => a.naam === 'Eieren'), [wN.__doen.sync.traag, wN.__doen.sync.offline, woord].join(' '));
+    await rust(12500);
+    controle('daarna vanzelf opnieuw (zonder iets in de wachtrij): binnen, en de toestand traag is weg', wN.__doen.acties.some((a) => a.naam === 'Eieren') && wN.__doen.sync.traag === false && !wN.__doen.sync.fout, [wN.__doen.sync.traag, wN.__doen.sync.fout].join(' '));
+    wN.close();
   }
 };

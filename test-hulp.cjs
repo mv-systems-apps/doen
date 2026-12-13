@@ -43,4 +43,15 @@ function jsonNaarRegels(tekst) {
   return uit.join('\n') + (uit.length ? '\n' : '');
 }
 
-module.exports = { regelsNaarJson, jsonNaarRegels, FORMAAT };
+/* De kern van een doen.html los uitvoeren (kerntests en kruistest, één plek): de klok staat vast op 26 nov 2026 (jaartal
+   alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. uitvoer: de namen die de test nodig heeft. */
+function kernLaden(html, uitvoer) {
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
+  const m = /\/\* == kern == \*\/([\s\S]*?)\/\* == einde kern == \*\//.exec(scripts);
+  if (!m) throw new Error('kernblok ontbreekt');
+  class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
+  const ctx = require('vm').createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
+  require('vm').runInContext(m[1] + '\n;this.__k = { ' + uitvoer + ' };', ctx);
+  return ctx.__k;
+}
+module.exports = { regelsNaarJson, jsonNaarRegels, FORMAAT, kernLaden };
