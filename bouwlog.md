@@ -1166,3 +1166,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Sneltoetsen: het overzicht ook via Instellingen › App.
 - ontwerp.md: de alinea's van 13 dec staan op hun plek in het hoofdstuk, zonder datum en voorgeschiedenis.
 - De opmaakcontrole van Archief opruimen ging nog uit van het getal achter de regel (weg sinds 18fa); bijgewerkt.
+- Gevonden door de volledige reeks: na een 401 werd geen nieuw token gehaald (5z74 rood sinds 18fa). Oorzaak: sinds het
+  vers lezen van de aanmelding zijn geheugen wist, kon een lezing die al onderweg was zijn oude uitkomst terugzetten
+  nadat het token ongeldig was gemaakt. Vergeten telt nu mee (kvVergeet): een lezing van vóór het schrijven zet niets
+  meer in het geheugen. Les: 18fa was niet met de sync-reeks gedraaid.
+- De lege kop Vastgezet (er staat alleen in een andere map iets vast) toont zijn aantal: 0.

@@ -1200,6 +1200,7 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(60);
     const sig = () => d.getElementById('pinElders'), vast = () => d.querySelector('#doenLijst [data-blok="vast"]');
     controle('in Huis (zelf niets vast): toch de kop Vastgezet, bovenaan, zonder regels; het seintje "+1" direct rechts van de punaise in de kop (12 dec), zonder eigen punaise: de andere mappen waar nu iets vast staat (Werk; Golf pas morgen)', !!vast() && d.querySelector('#doenLijst [data-blok]') === vast() && !vast().querySelector('.actierij') && !!sig() && sig().textContent === '+1' && !sig().querySelector('svg') && sig().parentElement.classList.contains('kopnaam') && sig().previousElementSibling && sig().getAttribute('aria-label') === 'Vastgezet in 1 andere map' && !sig().hasAttribute('aria-haspopup'), sig() && sig().getAttribute('aria-label'));
+    controle('de lege kop Vastgezet toont zijn aantal: 0 (13 dec)', [...vast().querySelectorAll('.kopbalk *')].some((e) => !e.children.length && e.textContent.trim() === '0'), vast().querySelector('.kopbalk').textContent);
     controle('de dag: Golf telt vanaf zijn terugkomdag (morgen wel, vandaag niet)', w.eval("pinActief('" + golf + "', '" + dag(1) + "')") === true && w.eval("pinActief('" + golf + "', '" + dag(0) + "')") === false);
     { const zoek = d.getElementById('doenTekst'); zoek.value = 'Gewoon'; zoek.dispatchEvent(new w.Event('input')); await stil(60);
       controle('tijdens zoeken: geen signaal', !sig());

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-FT18Nm/WzSLp456mfAMQYE7jJ7KQc7h3Nqo+94eiiMw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-ktrnzhe5p/fMs6vT+QZg9VUitU5fdC8SkB8w0h32hyg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -2940,10 +2940,15 @@ function db() {
    vaak; schrijven gaat altijd door deze functies. */
 const KV_GEHEUGEN = new Map();
 const KV_IN_GEHEUGEN = ['auth', 'map'];
+/* Vergeten telt mee (13 dec): een lezing die al onderweg was toen de waarde werd geschreven of vergeten, mag zijn (oude)
+   uitkomst niet meer in het geheugen zetten. Anders bleef bijvoorbeeld een net ongeldig gemaakt toegangstoken staan en
+   werd er na een 401 geen nieuw gehaald. */
+const KV_GOLF = new Map();
+function kvVergeet(sleutel) { KV_GEHEUGEN.delete(sleutel); KV_GOLF.set(sleutel, (KV_GOLF.get(sleutel) || 0) + 1); }
 async function kvGet(sleutel) {
   if (KV_GEHEUGEN.has(sleutel)) return KV_GEHEUGEN.get(sleutel);
-  const waarde = await kvLees(sleutel);
-  if (KV_IN_GEHEUGEN.indexOf(sleutel) !== -1) KV_GEHEUGEN.set(sleutel, waarde);
+  const golf = KV_GOLF.get(sleutel) || 0, waarde = await kvLees(sleutel);
+  if (KV_IN_GEHEUGEN.indexOf(sleutel) !== -1 && golf === (KV_GOLF.get(sleutel) || 0)) KV_GEHEUGEN.set(sleutel, waarde);
   return waarde;
 }
 async function kvLees(sleutel) {
@@ -2974,7 +2979,7 @@ function standGemeld() {
   standKlok = setTimeout(() => { if (vensterKanaal) try { vensterKanaal.postMessage({ type: 'stand' }); } catch (x) { /* dan bij terugkomen */ } }, 100);
 }
 async function kvSet(sleutel, waarde) {
-  KV_GEHEUGEN.delete(sleutel);
+  kvVergeet(sleutel);
   const d = await db();
   return new Promise((resolve, reject) => {
     const t = d.transaction('kv', 'readwrite');
@@ -3056,7 +3061,7 @@ async function wachtrijVerversen() {
   return wachtrijSamen(opgeslagen, weg);
 }
 async function kvDel(sleutel) {
-  KV_GEHEUGEN.delete(sleutel);
+  kvVergeet(sleutel);
   const d = await db();
   return new Promise((resolve, reject) => {
     const t = d.transaction('kv', 'readwrite');
@@ -3525,7 +3530,7 @@ async function terugVanMicrosoft() {
    tegelijk (Web Locks), binnen een venster via toegang.bezig. */
 function tokenVernieuwen() {
   const ronde = async () => {
-    KV_GEHEUGEN.delete('auth');
+    kvVergeet('auth');
     const a = await kvGet('auth');
     if (!a || !a.refresh) throw new Error('niet aangemeld');
     if (a.access && a.accessTot - Date.now() > 60000) return a;
@@ -3855,7 +3860,7 @@ async function afmelden() {
 }
 /* Dit venster is afgemeld (hier, of in een ander venster): niets meer in het geheugen, de aanmelding niet meer onthouden. */
 async function afgemeldHier() {
-  KV_GEHEUGEN.delete('auth'); KV_GEHEUGEN.delete('map');
+  kvVergeet('auth'); kvVergeet('map');
   centraalKopie = null; kopieen.clear(); wachtrij = []; sync.omzetten = null;
   bouwModel(); tekenAlles();
   meldingWeg(M.aanmelden);
@@ -3868,7 +3873,7 @@ async function aanmeldingVers() {
   /* Niet zelf onthouden wat hier gelezen is: viel het lezen samen met het wegschrijven van een nieuwe aanmelding (net
      aangemeld, of een ander venster ververste hem), dan bleef de oude stand in het geheugen staan. Wie hem daarna nodig
      heeft, leest opnieuw. */
-  KV_GEHEUGEN.delete('auth'); KV_GEHEUGEN.delete('map');
+  kvVergeet('auth'); kvVergeet('map');
   if (had && had.refresh && !(auth && auth.refresh)) await afgemeldHier();
   return { auth, appMap };
 }
@@ -9091,7 +9096,7 @@ function lijstenBlok(doel, sleutel, titel, rijen, vandaag, o) {
   /* Zonder titel (geen map gekozen): alleen de rijen, niet inklapbaar. */
   const open = !titel || zoekend || !blokDicht(sleutel);
   const klik = () => { blokWissel(sleutel); tekenLijsten(); };
-  const tal = o.leeg ? '' : String(o.tal !== undefined ? o.tal : rijen.length);
+  const tal = String(o.tal !== undefined ? o.tal : rijen.length); // ook 0: de lege kop Vastgezet (er staat alleen elders iets vast) toont zijn 0 (13 dec)
   const pijl = open;
   const kop = !titel ? null : o.lijstId !== undefined
     ? lijstKop(titel, tal, pijl, klik, o.lijstId, o.alles)
