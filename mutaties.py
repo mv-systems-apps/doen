@@ -3,7 +3,13 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
-  ('schoonNotitie: een losse # onderaan blijft staan', "(!uit[uit.length - 1] || uit[uit.length - 1] === '#')) uit.pop();", "(!uit[uit.length - 1])) uit.pop();"),
+  ('schoonNotitie: een losse # onderaan blijft staan', "(!uit[uit.length - 1] || uit[uit.length - 1] === '#' || uit[uit.length - 1] === '-')) uit.pop();", "(!uit[uit.length - 1] || uit[uit.length - 1] === '-')) uit.pop();"),
+  ('schoonNotitie: een los streepje onderaan blijft staan', "uit[uit.length - 1] === '#' || uit[uit.length - 1] === '-')) uit.pop();", "uit[uit.length - 1] === '#')) uit.pop();"),
+  ('bolRegel: ook zonder spatie na het streepje', "const m = /^- +(\\S.*)$/.exec(r); return m ? m[1] : null;", "const m = /^- *(\\S.*)$/.exec(r); return m ? m[1] : null;"),
+  ('bolTekst: geen bolletje', "return b === null ? r : BOL + b; }).join(", "return r; }).join("),
+  ('bolEnter: nooit door met een streepje', "  return /^- /.test(kop) ? [pos, pos, '\\n- '] : null;", "  return null;"),
+  ('bolEnter: een lege opsommingsregel stopt niet', "return rest.trim() ? null : [van, pos + rest.length, '']; }", "return null; }"),
+  ('bolEnter: stoppen ook als er nog tekst achter de cursor staat', "return rest.trim() ? null : [van, pos + rest.length, '']; }", "return [van, pos + rest.length, '']; }"),
   ('omzetting: wacht wordt niet hernoemd', "const VELD_NIEUWE_NAAM = { wacht: 'uitgesteld', nieuw: 'inbox' };", "const VELD_NIEUWE_NAAM = { nieuw: 'inbox' };"),
   ('omzetting: nieuw wordt niet hernoemd', "const VELD_NIEUWE_NAAM = { wacht: 'uitgesteld', nieuw: 'inbox' };", "const VELD_NIEUWE_NAAM = { wacht: 'uitgesteld' };"),
   ('omzetting: de oude naam blijft staan', "if (!Object.prototype.hasOwnProperty.call(r, nw)) r[nw] = r[oud]; delete r[oud]; }", "if (!Object.prototype.hasOwnProperty.call(r, nw)) r[nw] = r[oud]; }"),
@@ -56,7 +62,7 @@ MUTATIES = [
   ("link: schema wordt zoekopdracht", "  if (/^[a-z][a-z0-9+.-]*:\\/\\//i.test(t)) return veiligeLink(t);", ""),
   ("link: elke punt is een adres", "ADRES_EXTENSIE.test(host)", "/\\./.test(host)"),
   ("notitie: meer lege regels achter elkaar", "if (r || (uit.length && uit[uit.length - 1])) uit.push(r);", "if (r || uit.length) uit.push(r);"),
-  ("notitie: lege regels aan het eind blijven", "  while (uit.length && (!uit[uit.length - 1] || uit[uit.length - 1] === '#')) uit.pop();\n", "  while (uit.length && uit[uit.length - 1] === '#') uit.pop();\n"),
+  ("notitie: lege regels aan het eind blijven", "  while (uit.length && (!uit[uit.length - 1] || uit[uit.length - 1] === '#' || uit[uit.length - 1] === '-')) uit.pop();\n", "  while (uit.length && (uit[uit.length - 1] === '#' || uit[uit.length - 1] === '-')) uit.pop();\n"),
   ("notitie: regels samengevoegd", "split('\\n').map(schoonTekst);", "split('\\u0000').map(schoonTekst);"),
   ("herhaaltekst: korte-maand-zin ook bij de 28e", "(dag > 28 ? ' of de laatste dag'", "(dag > 27 ? ' of de laatste dag'"),
   ("week 53 altijd geldig", "if (k === 'week' && !(+d.slice(6) >= 1 && weekVan(datumTekst(weekMaandag(d))) === d)) return '';", "if (k === 'week' && !(+d.slice(6) >= 1 && +d.slice(6) <= 53)) return '';"),

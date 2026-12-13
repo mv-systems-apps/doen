@@ -309,7 +309,7 @@ controle('kopscript: zelfde uitkomst als donkerNu voor alle standen, elke 10 min
   return !uit.length || uit.slice(0, 4).join('; ');
 });
 controle('notitieknoppen: regel boven en regel onder zijn weg (10 dec): geen iconen, geen code', () => {
-  return (!/REGEL_BOVEN|REGEL_ONDER|Regel bovenaan|Regel onderaan/.test(html) && /\[\['datum', 'Datum bovenaan', REGEL_DATUM\], \['tag', 'Tag', REGEL_TAG\]\]\) \{/.test(html)) || 'de knoppen of hun iconen staan er nog';
+  return (!/REGEL_BOVEN|REGEL_ONDER|Regel bovenaan|Regel onderaan/.test(html) && /\[\['datum', 'Datum bovenaan', REGEL_DATUM\], \['tag', 'Tag', REGEL_TAG\], \['bol', 'Opsomming', REGEL_BOL\]\]\) \{/.test(html)) || 'de knoppen of hun iconen staan er nog';
 });
 
 /* ---------- duur ---------- */
@@ -509,7 +509,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const mapStand = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, bolRegel, bolTekst, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
   return mapStand.__k;
 }
 const K = kern();
@@ -634,6 +634,15 @@ controle('id: vijf tekens zonder 0 o 1 l i, uniek binnen het model (ook tegenove
 });
 controle('notitie: meer regels blijven; per regel opgeschoond, geen lege regels aan begin/eind, hooguit één lege regel', () =>
   gelijk(JSON.stringify(K.schoonNotitie('\n\n  Halfvol  \r\nNiet  de grote\n\n\n\nVraag <b>Sanne</b>\n\n')), JSON.stringify('Halfvol\nNiet de grote\n\nVraag Sanne')));
+controle('schoonNotitie: een los streepje onderaan valt weg (13 dec), ook na een losse #; een streepje midden in de tekst en een opsommingsregel blijven', () =>
+  gelijk(JSON.stringify([K.schoonNotitie('Melk\n- '), K.schoonNotitie('Melk\n#\n-\n\n'), K.schoonNotitie('- a\n-\nb'), K.schoonNotitie('- a\n- b')]), JSON.stringify(['Melk', 'Melk', '- a\n-\nb', '- a\n- b'])));
+controle('bolRegel: streepje en spatie maakt een opsommingsregel; zonder spatie, zonder tekst, midden in de regel of met een sterretje niet (13 dec)', () =>
+  gelijk(JSON.stringify(['- melk', '-  twee spaties', '-melk', '- ', '-', 'a - b', '* melk', '-- x'].map(K.bolRegel)), JSON.stringify(['melk', 'twee spaties', null, null, null, null, null, null])));
+controle('bolTekst: een bolletje voor elke opsommingsregel, de rest blijft', () =>
+  gelijk(K.bolTekst('Kop\n- a\n- b\nslot - niet'), 'Kop\n\u2022\u2002a\n\u2022\u2002b\nslot - niet'));
+controle('bolEnter: door met een streepje op een opsommingsregel (ook midden in de regel), stoppen op een lege, anders gewoon Enter (13 dec)', () =>
+  gelijk(JSON.stringify([K.bolEnter('- melk', 6), K.bolEnter('a\n- melk\nb', 5), K.bolEnter('a\n- ', 4), K.bolEnter('a\n-', 3), K.bolEnter('gewoon', 6), K.bolEnter('-streep', 7), K.bolEnter('- \nb', 2), K.bolEnter('- tekst', 2), K.bolEnter('- a\nb', 5)]),
+    JSON.stringify([[6, 6, '\n- '], [5, 5, '\n- '], [2, 4, ''], [2, 3, ''], null, null, [0, 2, ''], null, null])));
 controle('schoonNotitie: een losse # onderaan valt weg (12 dec), ook meerdere en met lege regels ertussen; een # midden in de tekst en #tag blijven', () =>
   gelijk([K.schoonNotitie('nummer\n#'), K.schoonNotitie('nummer\n#\n\n # \n'), K.schoonNotitie('#'), K.schoonNotitie('a\n#\nb'), K.schoonNotitie('a\n#werk'), K.schoonNotitie('a #'), K.schoonNotitie('a\n#werk\n#')].join('|'), 'nummer|nummer||a\n#\nb|a\n#werk|a #|a\n#werk'));
 controle('invoer: stuurtekens en spaties opgeschoond', () => gelijk(K.schoonTekst('  Melk;\nhalfvol | 1 L  '), 'Melk; halfvol | 1 L'));

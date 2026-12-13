@@ -994,3 +994,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   opmaakcontrole voor stap 4 en 5.
 - Volledige reeks na stap 5 (13 dec): kern 246, schermreeks 1638, opmaak en toegankelijk zonder fouten. Een test in dom-lijsten (5zCR) had een vaste datum (5 dec) en viel na middernacht buiten de afgelopen week: nu gisteren.
 - 217: de aanwijs-markering van de knoppen bij de muis weg (Mark); kerntest erbij.
+
+## 18er — 218: opsommingen in een notitie, stap 1 (Mark, 13 dec)
+
+- Kern: bolRegel, bolTekst, bolEnter; schoonNotitie laat ook een los streepje onderaan vallen. Tonen: notitieTekstIn
+  (voluit met blokken nrun/nbol, in de lijst alleen tekst). Bewerken: knop Opsomming (regelErbij 'bol'), Enter via
+  beforeinput (ook het schermtoetsenbord), vakVervang via execCommand (Ctrl+Z blijft werken), anders setRangeText.
+- In de browser getypt en nagekeken (Enter, dubbele Enter, Ctrl+Z, leesvenster).
+- Kerntests (251), deel 5zEG (12 controles), 7 kern- en 8 schermmutaties rood. Reeksen bewerken, archief en lijsten.
+  De opmaaktest gaf twee verwachtingen die bij de derde knop horen (aantal notitieknoppen; een merkknop minder in de
+  kop met het toetsenbord); bijgewerkt, opnieuw draaien na stap 2.
