@@ -1252,7 +1252,8 @@ module.exports = async () => {
     await typ('#zzz');
     controle('niets dat past: het lijstje is weg', tl.hidden);
     await typ('#kl'); tl.querySelectorAll('.taggroep')[1].querySelector('.tagoptie').click(); await stil(100);
-    controle('een tag kiezen: de tag in het vak, de mappen met die tag gevonden; er is niets opgehaald', v.value === '#klussen' && tl.hidden && [...d.querySelectorAll('#mapLijst .maprij[data-id] .nm')].map((n) => n.textContent.trim()).join() === 'Huis,Werk' && od.verzoeken.length === voor, v.value + ' ' + [...d.querySelectorAll('#mapLijst .maprij[data-id] .nm')].map((n) => n.textContent.trim()).join() + ' ' + (od.verzoeken.length - voor));
+    const mn = d.getElementById('mapNaam'), werkId = w.__doen.mapLijst().find((c) => c.naam === 'Werk').id;
+    controle('een tik op een tag onder Werk: het bewerkscherm van die map (naam en tags ingevuld), het lijstje weg; de map zelf is niet geladen en er is niets opgehaald', !!mn && mn.value === 'Werk' && /overleg/.test(d.getElementById('mapTags').value) && tl.hidden && !w.__doen.modellen.has(werkId) && od.verzoeken.length === voor, (mn ? mn.value : 'geen bewerkscherm') + ' ' + w.__doen.modellen.has(werkId) + ' ' + (od.verzoeken.length - voor));
     w.close();
   }
 

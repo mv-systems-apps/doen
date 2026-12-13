@@ -1086,6 +1086,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   De proeven misten het omdat een nagebootste klik geen tijd laat tussen indrukken en loslaten.
 - Tags in het tabblad Mappen per map (Mark, keuze A): de bron van het zoekvak geeft groepen (naam, icoon, notities); tagKeuze
   tekent per groep een kopje (role group, de kop zelf aria-hidden) met de tags eronder, zonder aantal; een groep zonder
-  passende tag valt weg, ook bij doortypen. Uit het overzicht, niets opgehaald. Een keuze doet wat hij deed (de tag in het
-  vak, de mappen met die tag). Deel 5zEO (5), drie mutaties rood.
-
+  passende tag valt weg, ook bij doortypen. Uit het overzicht, niets opgehaald. Een tik op een tag opent het bewerkscherm van die map
+  (mapBewerken; de map zelf wordt niet geladen). Deel 5zEO (5), vier mutaties rood.

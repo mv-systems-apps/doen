@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-/aPueKeVqqRAP664TqYotHdCxS1CvP3XucZnZq2b6sY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-hEKh9uQDj73dEoDJ2+/F72WMET/tchCQizodT1g3UWo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -10413,6 +10413,7 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
       b.addEventListener('pointerdown', (e) => e.preventDefault());
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', () => {
+        if (g.kop && g.kop.kies) { tagLijst.hidden = true; vak.blur(); g.kop.kies(); return; } // Mappen (13 dec, Mark): het bewerkscherm van die map
         const nu = deel() || d;
         if (inTekst) {
           const na = vak.value.slice(nu.eind).replace(/^ /, '');
@@ -10533,7 +10534,7 @@ tagKeuze('doenTekst', () => ({ eerst: tagBron(gekozen || '', '').eerst, notities
 /* Tags in Mappen (de notities van de mappen) en in het map- en lijstscherm (de items daar). */
 tagKeuze('gedaanZoek', () => ({ eerst: tagBron(gekozen || '', '').eerst, notities: gedaanRegels().map((x) => x.notitie || '') })); // Gedaan: het lijstje bij # (10 dec)
 tagKeuze('mapTekst', () => {
-  if (!mapSchermStand.id) return { groepen: mapLijst().map((c) => ({ naam: c.naam, icoon: MAP_IC(kleurVan(c), false, 20), notities: [(c.notitie || '') + ' ' + (c.tags || '')] })) }; // Mappen: de notitie en de standaardtags van elke map (10 dec), per map (13 dec); uit het overzicht, er wordt niets opgehaald
+  if (!mapSchermStand.id) return { groepen: mapLijst().map((c) => ({ naam: c.naam, icoon: MAP_IC(kleurVan(c), false, 20), notities: [(c.notitie || '') + ' ' + (c.tags || '')], kies: () => mapBewerken(c.id) })) }; // Mappen: de notitie en de standaardtags van elke map (10 dec), per map (13 dec); uit het overzicht, er wordt niets opgehaald; een tik opent het bewerkscherm van die map (de map zelf wordt niet geladen)
   const m = modelVan(mapSchermStand.id);
   return m ? Array.from(m.items.values()).filter((r) => !isGedaan(r) && (!mapSchermStand.lijst || r.lijst === mapSchermStand.lijst)).map((r) => r.notitie || '') : [];
 }, false, () => !/^\s*#/.test($('mapTekst').value) && tagLijst.getAttribute('aria-label') === 'Toevoegen'); // zonder #: het lijstje van + (plusKeuze) niet aanraken
