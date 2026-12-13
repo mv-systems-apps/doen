@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-Zyh3bENC0sZtNjWBPjNgc/yFTvmVRQzDlL0QgmI8S7Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-49QJ1X9LXCycy7jWop3btJzGEOoWEty3TeGtBDbcAG0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -213,6 +213,8 @@
   #tagLijst .h svg{display:block}
   #tagLijst .nm{flex:1;min-width:0;overflow-wrap:anywhere}
   #tagLijst .n{font-size:17px;color:var(--grijs)}
+  #tagLijst .n.bron{display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+  #tagLijst .n.bron svg{width:18px;height:18px;flex-shrink:0}
   #tagLijst .tagoptie.nieuw .nm{color:var(--accent);font-weight:700}
   #tagLijst .tagoptie svg{flex-shrink:0}
   /* Rechtermuisknop op een regel: een klein menu bij de muis. */
@@ -10624,7 +10626,11 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
     const orden = (alle) => { const past = alle.filter((t) => t.sleutel.indexOf(k) !== -1 && !(inTekst && t.tekst === d.w)); return k ? past.filter((t) => t.sleutel.indexOf(k) === 0).concat(past.filter((t) => t.sleutel.indexOf(k) > 0)) : past; };
     /* Groepen (13 dec; het tabblad Mappen): een kopje per map met daaronder de tags van die map; een map zonder
        passende tag valt weg. Anders één rij tags. */
-    const groepen = (br.groepen ? br.groepen.map((g) => ({ kop: g, tags: orden(g.tags || tagTelling(g.notities)) })) : [{ kop: null, tags: orden(Array.isArray(br) ? tagTelling(br) : tagsSamen(br.eerst, br.notities)) }]).filter((g) => g.tags.length);
+    /* Doortypen bij groepjes (13 dec): één rij zonder kopjes; links de tag, rechts grijs waar hij vandaan komt (icoon
+       en naam van de lijst of map; bij Overig het aantal). Wat met de letters begint staat bovenaan, over de groepjes
+       heen; daarbinnen blijft de volgorde van de groepjes. */
+    const plat = !!(br.groepen && k), metBron = plat ? orden([].concat(...br.groepen.map((g) => (g.tags || tagTelling(g.notities)).map((t) => Object.assign({}, t, { bron: g }))))) : null;
+    const groepen = (plat ? [{ kop: null, tags: metBron }] : br.groepen ? br.groepen.map((g) => ({ kop: g, tags: orden(g.tags || tagTelling(g.notities)) })) : [{ kop: null, tags: orden(Array.isArray(br) ? tagTelling(br) : tagsSamen(br.eerst, br.notities)) }]).filter((g) => g.tags.length);
     if (!groepen.length) { tagLijst.hidden = true; return; }
     tagLijst.innerHTML = '';
     tagLijst.setAttribute('aria-label', 'Tags'); tagLijst.dataset.soort = 'tags';
@@ -10636,11 +10642,14 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
       b.type = 'button'; b.className = 'tagoptie'; b.setAttribute('role', 'option');
       b.innerHTML = '<span class="h">#</span><span class="nm"></span><span class="n"></span>';
       b.querySelector('.nm').textContent = t.naam;
-      b.querySelector('.n').textContent = g.kop ? '' : t.aantal || ''; // een standaardtag die nog nergens staat: geen getal; onder een mapkopje ook niet
+      const n = b.querySelector('.n');
+      if (t.bron && !t.bron.telt) { n.classList.add('bron'); n.innerHTML = t.bron.icoon; n.appendChild(document.createTextNode(t.bron.naam)); }
+      else n.textContent = g.kop ? '' : t.aantal || ''; // een standaardtag die nog nergens staat: geen getal; onder een mapkopje ook niet
       b.addEventListener('pointerdown', (e) => e.preventDefault());
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', () => {
-        if (g.kop && g.kop.kies) { tagLijst.hidden = true; vak.blur(); g.kop.kies(); return; } // Mappen (13 dec): het bewerkscherm van die map
+        const bron = t.bron || g.kop;
+        if (bron && bron.kies) { tagLijst.hidden = true; vak.blur(); bron.kies(); return; } // Mappen (13 dec): het bewerkscherm van die map
         const nu = deel() || d;
         if (inTekst) {
           const na = vak.value.slice(nu.eind).replace(/^ /, '');
@@ -10753,7 +10762,7 @@ function tagGroepen(b, lijst) {
   const m = b ? modelVan(b) : centraalModel, c = b && centraalModel ? centraalModel.mappen.get(b) : null, l = lijst && m && m.lijsten ? m.lijsten.get(lijst) : null;
   const gezien = new Set(), nieuw = (tags) => tags.filter((t) => !gezien.has(t.sleutel) && gezien.add(t.sleutel));
   const vanLijst = nieuw(tagsVan((l && l.tags) || '')), vanMap = nieuw(tagsVan((c && c.tags) || '')), rest = nieuw(tagTelling(br.notities));
-  return { groepen: [{ naam: l ? l.naam : '', icoon: MENU_IC.lijst(), tags: vanLijst }, { naam: c ? c.naam : '', icoon: c ? MAP_IC(kleurVan(c), false, 20) : '', tags: vanMap }, { naam: 'Overig', icoon: '', tags: rest }] };
+  return { groepen: [{ naam: l ? l.naam : '', icoon: MENU_IC.lijst(), tags: vanLijst }, { naam: c ? c.naam : '', icoon: c ? MAP_IC(kleurVan(c), false, 20) : '', tags: vanMap }, { naam: 'Overig', icoon: '', tags: rest, telt: true }] };
 }
 /* Het bewerkscherm: de map en de lijst die daar nu gekozen zijn. */
 function notitieTeksten() {

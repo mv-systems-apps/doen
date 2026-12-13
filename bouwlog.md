@@ -1199,3 +1199,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   bekeken: de vorm heeft bijna geen binnenkant, het verschil is niet te zien.
 - De 0 in de lege kop Vastgezet stond 8 px links van de andere aantallen: een lege knoppengroep in de kop nam nog een
   tussenruimte in. Een lege groep neemt nu geen ruimte; de opmaaktest meet de afstand tot de pijl.
+- Taglijstje bij doortypen: één rij, de tag links en de herkomst (lijst of map) rechts; bij alleen # blijven de groepjes.
+  Mockup van vijf situaties voorgelegd en zo gebouwd, ook voor het tabblad Mappen.

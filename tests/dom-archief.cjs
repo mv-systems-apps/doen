@@ -491,7 +491,7 @@ module.exports = async () => {
     await typ(d.getElementById('actieNotitie'), 'heg #');
     controle('item in lijst Tuin: drie groepjes met een kopje (13 dec): de standaardtags van de lijst, die van de map, en Overig (gebruikt in de map: open, Gedaan én archief); elke tag één keer, niets uit een andere map', lijstje() === 'Tuin> tuin | Huis> werk bellen | Overig> buiten ladder zolder', lijstje());
     await typ(d.getElementById('actieNotitie'), 'heg #b');
-    controle('verder typen filtert: "#b" geeft bellen (standaard én gebruikt: één keer) en buiten; een leeg groepje valt weg', lijstje() === 'Huis> bellen | Overig> buiten', lijstje());
+    controle('verder typen (13 dec): één rij zonder kopjes; "#b" geeft bellen met rechts de map (icoon en naam) en buiten met zijn aantal', lijstje() === 'bellen:Huis | buiten:2' && !!d.querySelector('#tagLijst .tagoptie .n.bron svg') && !d.querySelector('#tagLijst .tagkop'), lijstje());
     d.querySelector('#tagLijst .tagoptie').click(); await stil(40);
     controle('een standaardtag kiezen: afgemaakt met een spatie', d.getElementById('actieNotitie').value === 'heg #bellen ');
     /* Toetsen bij het lijstje (13 dec): Tab de bovenste, pijltjes met Enter; de spatie en een Enter zonder keuze niet. */
@@ -524,7 +524,7 @@ module.exports = async () => {
     w.eval('sluitKeuze()'); await stil(30);
     w.eval('gedaanBewerken("ht001", "")'); await stil(60);
     await typ(d.getElementById('lzNotitie'), 'klaar #l');
-    controle('bewerkvenster van een archiefregel: ook (11 dec: "#l" vindt ook bellen en zolder; wat met l begint staat bovenaan)', lijstje() === 'Huis> bellen | Overig> ladder zolder', lijstje());
+    controle('bewerkvenster van een archiefregel: ook; "#l" vindt ook bellen en zolder, en wat met l begint staat bovenaan, over de groepjes heen', lijstje() === 'ladder:1 | bellen:Huis | zolder:1', lijstje());
     w.eval('sluitKeuze()'); await stil(30);
     /* zoeken in Gedaan */
     d.getElementById('tab-gedaan').click(); await stil(60);

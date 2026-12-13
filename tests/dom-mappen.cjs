@@ -1250,13 +1250,18 @@ module.exports = async () => {
     const groepen = () => [...tl.querySelectorAll('.taggroep')].map((g) => g.getAttribute('aria-label') + ':' + [...g.querySelectorAll('.tagoptie .nm')].map((n) => n.textContent).join()).join('|');
     const voor = od.verzoeken.length; await typ('#');
     controle('# in Mappen: een kopje per map (icoon en naam) met daaronder zijn tags, uit notitie en standaardtags; een map zonder tags staat er niet; geen aantallen', !tl.hidden && groepen() === 'Huis:klussen,tuin|Werk:klussen,overleg' && [...tl.querySelectorAll('.tagkop')].map((k) => k.textContent + (k.querySelector('svg') ? '' : '?')).join() === 'Huis,Werk' && [...tl.querySelectorAll('.tagoptie .n')].every((n) => n.textContent === '') && tl.querySelectorAll('.taggroep[role="group"] > .tagoptie[role="option"]').length === 4, groepen());
+    /* Doortypen (13 dec): één rij zonder kopjes, links de tag, rechts de map (met zijn icoon). */
+    const rij = () => [...tl.children].map((b) => (b.classList.contains('tagoptie') ? b.querySelector('.nm').textContent + '>' + b.querySelector('.n').textContent + (b.querySelector('.n.bron svg') ? '' : '?') : 'groep')).join('|');
     await typ('#tu');
-    controle('doortypen (#tu): alleen Huis met tuin; Werk valt weg', groepen() === 'Huis:tuin', groepen());
+    controle('doortypen (#tu): geen kopjes meer; tuin met rechts de map Huis; Werk valt weg', rij() === 'tuin>Huis', rij());
     await typ('#kl');
-    controle('#kl: beide mappen, elk met klussen', groepen() === 'Huis:klussen|Werk:klussen', groepen());
+    controle('#kl: dezelfde tag in twee mappen is twee regels, elk met zijn map', rij() === 'klussen>Huis|klussen>Werk', rij());
     await typ('#zzz');
     controle('niets dat past: het lijstje is weg', tl.hidden);
-    await typ('#kl'); tl.querySelectorAll('.taggroep')[1].querySelector('.tagoptie').click(); await stil(100);
+    await typ('#kl'); tl.querySelectorAll('.tagoptie')[1].click(); await stil(100);
+    const platGoed = !!d.getElementById('mapNaam') && d.getElementById('mapNaam').value === 'Werk'; w.eval('sluitKeuze()'); await stil(60);
+    controle('een tik op de regel van Werk in de platte rij: het bewerkscherm van Werk', platGoed);
+    await typ('#'); tl.querySelectorAll('.taggroep')[1].querySelector('.tagoptie').click(); await stil(100);
     const mn = d.getElementById('mapNaam'), werkId = w.__doen.mapLijst().find((c) => c.naam === 'Werk').id;
     controle('een tik op een tag onder Werk: het bewerkscherm van die map (naam en tags ingevuld), het lijstje weg; de map zelf is niet geladen en er is niets opgehaald', !!mn && mn.value === 'Werk' && /overleg/.test(d.getElementById('mapTags').value) && tl.hidden && !w.__doen.modellen.has(werkId) && od.verzoeken.length === voor, (mn ? mn.value : 'geen bewerkscherm') + ' ' + w.__doen.modellen.has(werkId) + ' ' + (od.verzoeken.length - voor));
     w.close();
