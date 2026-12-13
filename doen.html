@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-byrszZ4+iUCUtxQKPZx7EeXewKx8rlG7qKO+oQ0JEgQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-9WQdXzm9lgUPhVUyFOMpkXCkhIwMDzbP9YK3P1qz5nY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5895,9 +5895,12 @@ function dagHoe(d, vandaag) {
   const n = Math.round((dagVan(d) - dagVan(vandaag)) / 864e5);
   return Math.abs(n) >= 2 ? aantalHoe(n) + 'd' : ''; // "+2d" (12 dec: duidelijker dan "+2")
 }
+/* Overal een punt (13 dec): ook na gisteren, vandaag en morgen ("morgen · ma 14 dec"), zoals na het aantal ("+3d · wo 16
+   dec"). Elke regel heeft zo dezelfde vorm: hoe ver, punt, wanneer. */
+function woordPunt(d, tekst) { const w = relDag(d); return w && tekst.indexOf(w + ' ') === 0 ? w + ' · ' + tekst.slice(w.length + 1) : tekst; }
 function dagRegel(d, vandaag) {
   const t = periodeRegel(d, vandaag), hoe = dagHoe(d, vandaag);
-  return hoe ? { lang: hoe + ' · ' + t.lang, kort: t.lang } : t;
+  return hoe ? { lang: hoe + ' · ' + t.lang, kort: t.lang } : { lang: woordPunt(d, t.lang), kort: t.kort };
 }
 /* De pijl van volgende week: een eigen, korte en dikke pijl in plaats van het teken →, overal even
    groot (0,7 keer de letter) en in de kleur van de tekst. De tekst zelf gaat als textContent. */
@@ -5977,7 +5980,7 @@ function wanneerTreden(d, vandaag) {
   /* Een maand: eerst "januari '27", dan "jan '27", "jan 27", "jan" (het jaar blijft zo lang mogelijk). */
   const r0 = periodeSoort(d) === 'maand' ? [t.lang, t.kort, c.kort, g.kort] : [t.lang, c.lang, g.lang].concat(t.kort !== t.lang ? [t.kort, c.kort, g.kort] : []);
   /* Een dag (12 dec): met het aantal dagen ervoor, zoals in de regel ("+3 · di 15 dec"); te smal: zonder. */
-  const hoe = periodeSoort(d) === 'dag' ? dagHoe(d, vandaag) : '', r = hoe ? r0.map((x) => hoe + ' · ' + x).concat(r0) : r0;
+  const hoe = periodeSoort(d) === 'dag' ? dagHoe(d, vandaag) : '', r = hoe ? r0.map((x) => hoe + ' · ' + x).concat(r0) : periodeSoort(d) === 'dag' ? r0.map((x) => woordPunt(d, x)) : r0;
   return r.filter((x, i) => r.indexOf(x) === i);
 }
 /* Een week in het datumveld (11 dec): zoals in de regel van een actie (weekRegel: "7–13 dec", "+1 · 14–20 dec"), met het

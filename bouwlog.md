@@ -1222,3 +1222,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   filters blijft 12 px: dat is bewust gelijk aan de ruimte tussen de blokken en aan het tabblad Gedaan (drie bestaande
   opmaakcontroles). Op twee schermafbeeldingen oogde het 10 px, op een latere 12; vermoedelijk stond de lijst daar een
   paar px geschoven onder de vaste filterbalk. Niet na te bootsen.
+- Datumregel: overal een punt tussen hoe ver en wanneer (keuze D). Er stond wel een punt na het aantal (+3d, −2d) en geen
+  na gisteren, vandaag en morgen. Overwogen: nergens een punt (korter, maar bij later twee getallen tegen elkaar).
