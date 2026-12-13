@@ -1099,3 +1099,18 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   in Gedaan onthoudt gedaanStand.licht welke tekens er staan en tekent de knoppen opnieuw als dat wisselt.
 - Tests: 5zEA, 5zEB en 5zEK terug naar de zoektekens, met controles voor het oplichten; tien mutaties rood.
 
+## 18ey — 228: robuustheid uit de vergelijking met Thuis (Mark, 13 dec)
+- Zestien punten uit Thuis naast Doen gelegd; per punt besloten. Gebouwd: 1+2, 4, 5, 11, 12, 13, 16. Niet: 9 (blijft
+  fataal), 7, 10; 3, 6, 8, 14 en 15 had Doen al of zijn niet van toepassing.
+- Bij het bouwen gevonden: het overzicht zei dat Doen aanmelding en map elke ronde vers leest; dat klopte niet, kvGet
+  onthoudt auth en map per venster (KV_GEHEUGEN). Een tweede venster bleef dus synchroniseren na afmelden. aanmeldingVers
+  leest ze nu vers (elke ronde en vóór naRondeOpslaan) en maakt het venster leeg als de aanmelding weg is.
+- metGrens: bij een download met een leesbare stroom per stuk een nieuwe klok; AbortError geeft traag (blijft ook
+  geenVerbinding voor de bestaande plekken); sync.traag, wolkje, Instellingen, vanzelf opnieuw (ook zonder wachtrij).
+- MAX_BESTAND 20 MB: ophalen geeft TE_GROOT in plaats van de inhoud, leesBestand maakt er reden te-groot van; OPSLAG.inhoud
+  (Backups) gooit een fout. OPSLAG.bestaat vóór de dagbackup. recordUitJson: schoonTekst op de naam.
+- test-kruis.cjs, in tests.yml bij de kernstap (fetch-depth 0, VORIGE_REF = de vorige push). Nagegaan met een formaat
+  zonder omzetting: faalt. De wissel van vanochtend (276 naar 225) is er nu ook echt mee nagespeeld: goed.
+- Tests: kern 263; delen 5zEP (3), 5z67 (+3), 5zCC (+1), "bestand: geen UTF-8…" (+3); hulp-dom: size bij een bestand en
+  een trage download in stukken. Mutaties: achttien nieuw, alle rood.
+
