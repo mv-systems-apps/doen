@@ -1212,3 +1212,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   het aantal 4 px verder naar rechts dan bij een lijst, omdat de losse pijl 20 px breed is en de pijlknop 28. De losse
   pijl staat nu in een vak van dezelfde maat. Cijfers in een kop zijn even breed (tabular-nums): een 0 stond met zijn
   midden links van een 1. De opmaaktest meet nu alle koppen zonder knop tegelijk, en de breedte van de cijfers.
+
+## 18fe — 135295D-004: Versturen na en de ruimte onder een melding (13 dec)
+- Versturen na: instelbaar per apparaat. Gevraagd waren twaalf keuzes tot 10 minuten; gebouwd zijn er vijf tot 2 minuten,
+  omdat de vaste ronde (elke 3 minuten) toch verstuurt wat wacht: een langere keuze zou niets doen. Bij het verlaten
+  van de app en bij Nu synchroniseren gaat het altijd meteen.
+- Tags blijven zoals ze zijn (overal in de notitie); alleen op de laatste regel is afgewezen.
+- Ruimtes: onder een melding stond 22 px tot de filters (8 van de melding plus 14 van het scherm); nu 14. Onder de
+  filters blijft 12 px: dat is bewust gelijk aan de ruimte tussen de blokken en aan het tabblad Gedaan (drie bestaande
+  opmaakcontroles). Op twee schermafbeeldingen oogde het 10 px, op een latere 12; vermoedelijk stond de lijst daar een
+  paar px geschoven onder de vaste filterbalk. Niet na te bootsen.

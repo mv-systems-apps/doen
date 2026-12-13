@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (13-12-2026): in gebruik, versie 135295D-003, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (13-12-2026): in gebruik, versie 135295D-004, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -133,6 +133,8 @@ Formaat **135295D-225** (Gedaan bijhouden tot 5000; alleen het nummer, niets om 
 - **Trage verbinding:** bij downloaden geldt de tijdsgrens per stuk (10 s zonder nieuwe bytes = afbreken); een trage maar levende download komt binnen. Een verzoek dat door de grens is afgebroken heet "trage verbinding" (wolkje en Instellingen), niet offline (het is het een of het ander, nooit allebei), en de app probeert het na de wachttijd vanzelf opnieuw.
 - **Maximale bestandsgrootte:** een bestand groter dan 20 MB wordt niet opgehaald; ophalen meldt dat zelf (te groot) en elke plek die de inhoud leest toont het als bij een onleesbaar bestand ("is te groot"), ook bij Backups.
 - **Afmelden met meer vensters:** afmelden stuurt een bericht naar de andere vensters; die maken hun geheugen leeg en tonen het aanmeldscherm. Elke ronde leest aanmelding en map vers van het apparaat, en een ronde die onderweg was zet na het afmelden niets terug.
+
+- **Versturen na** (Instellingen › Synchroniseren; per apparaat; 1,5 s, 10 s, 30 s, 1 min, 2 min; standaard 1,5 s): hoe lang na de laatste wijziging de app wacht met versturen. Langer is minder vaak het hele mapbestand uploaden. De vaste ronde (elke 3 minuten), het verlaten van de app en Nu synchroniseren versturen altijd meteen wat er wacht; daarom gaat de keuze niet verder dan 2 minuten. Ophalen verandert niet. Per apparaat omdat de afweging per apparaat verschilt (telefoon op mobiel netwerk, laptop op wifi), zoals Alleen op wifi; een keuze voor alle apparaten zou in het bestand moeten staan en dat is een formaatwissel.
 
 ### 4.2 Botsingen tussen eigen apparaten
 - De wijziging die echt het laatst is gedaan wint, niet wie het laatst synchroniseert: `tu` van de handeling tegen de

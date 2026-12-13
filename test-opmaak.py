@@ -553,6 +553,13 @@ async def main():
           if (uitst) handelen(metDoel([{ actie: 'zet', soort: 'item', id: uitst.id, veld: 'uitgesteld', oud: '1', nieuw: '' }], gekozen));
           pinElders = oudPin; lijstenStand.filter = oudF; tekenLijsten(); await w(); return uit; }''')
         check('het aantal staat in elke soort kop zonder knop even ver van de rand en elk cijfer is even breed (lege Vastgezet toont 0, ook Uitgesteld)', r.startswith('0/true/true/true'), r)
+        # Ruimtes rond de filterbalk (13 dec, gemeld): boven de filters 14 px, ook als er een melding boven staat (was 22);
+        # onder de filters 12 px, gelijk aan tussen de blokken.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 250)); window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); document.getElementById('midden').scrollTop = 0; await w();
+          const rr = (e) => e.getBoundingClientRect(), meet = () => { const f = rr(document.querySelector('.doenfilters')), b = rr(document.querySelector('#doenLijst > *')), md = rr(document.getElementById('midden')), ml = [...document.getElementById('meldingen').children].filter((x) => x.offsetParent).map(rr).pop(); return [Math.round(f.top - (ml ? ml.bottom : md.top)), Math.round(b.top - f.bottom)]; };
+          const zonder = meet(); melding('m_proef', 'Proef.', []); await w(); const met = meet(); meldingWeg('m_proef'); await w(); const na = meet();
+          return [zonder, met, na].map((x) => x.join()).join('/'); }''')
+        check('ruimtes rond de filterbalk: boven 14 px, ook onder een melding (was 22); onder de filters 12 px zoals tussen de blokken', r == '14,12/14,12/14,12', r)
         # Schakelaars aan (13 dec): alleen een rand, geen vulling (Herhaal op Lijsten, vlag en Herhaal in Gedaan), ook als
         # de knop na een tik de focus houdt; het aantal naast de vlag heeft aan én uit de kleur van de vlag.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), uit = [];

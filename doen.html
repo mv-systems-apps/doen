@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-jTLYOAAyu9nqG3dDYiRgqQj/GS578HYm/c7ihYf9fLQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-byrszZ4+iUCUtxQKPZx7EeXewKx8rlG7qKO+oQ0JEgQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -473,7 +473,12 @@
   /* Filterrijen (Lijsten): boven het icoon of de naam, eronder het aantal. */
   /* Onder de filters dezelfde 12px als tussen de blokken (het scherm zelf heeft 16px). */
   /* 13 dec: de balk blijft staan bij schuiven; het vlak loopt door tot de randen van het scherm. */
+  /* Ruimtes (13 dec): onder een melding 14 px tot de filters, zoals zonder melding onder de titelbalk (was 22). De melding
+     houdt zijn 8 px eigen ruimte (een geschoven lijst loopt er niet strak onder); het scherm eronder begint dan 6 px
+     lager. Onder de filters blijft 12 px, gelijk aan de ruimte tussen de blokken en aan het tabblad Gedaan. */
   .doenfilters{position:sticky;top:14px;z-index:2;margin-bottom:-4px}
+  #meldingen:not(:empty) + #midden .scherm{padding-top:6px}
+  #meldingen:not(:empty) + #midden .doenfilters{top:6px}
   .doenfilters::before{content:"";position:absolute;inset:-14px -14px -8px;z-index:-1;background:var(--achter)}
   #doenLijst :is(button,[tabindex]){scroll-margin-top:70px}
   /* Eén versie van de filterknoppen: vijf gelijke vakken van 40 px, zo hoog als
@@ -949,6 +954,7 @@
           <div class="regel"><span class="ic" id="syncIcoon"></span><div><div class="woord" id="syncWoord">—</div><div class="sub" id="syncSub"></div></div></div>
           <button class="knop tweede" id="btnSyncNu" type="button">Nu synchroniseren</button>
         </div>
+        <div class="veld" id="syncPauzeVeld"><span class="label2">Versturen na</span><div class="dagen" id="syncPauzeKeuze" role="radiogroup" aria-label="Versturen na"></div></div>
         <div class="veld" id="alleenWifiVeld" hidden><span class="label2">Alleen op wifi</span><div class="dagen" id="alleenWifiKeuze" role="radiogroup" aria-label="Alleen op wifi"></div></div>
         <div class="rij" id="rijAppMap"><span class="label">OneDrive-map</span><span class="waarde" id="appMapNaam">—</span></div>
         <div class="knoppen vol">
@@ -1043,7 +1049,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-004</div>
   </section>
 </main>
 
@@ -3755,6 +3761,7 @@ const KEUZES = {
   notitieLezen: { lees: (v) => { notitieLezen = v !== '0'; }, waarde: () => (notitieLezen ? '' : '0'), leeg: () => { notitieLezen = true; } },
   lijstjes: { lees: (v) => { lijstjes = v !== '0'; }, waarde: () => (lijstjes ? '' : '0'), leeg: () => { lijstjes = true; } },
   alleenWifi: { lees: (v) => { alleenWifi = v === '1'; }, waarde: () => (alleenWifi ? '1' : ''), leeg: () => { alleenWifi = false; } },
+  syncPauze: { lees: (v) => { syncPauze = SYNC_PAUZES.indexOf(+v) !== -1 ? +v : SYNC_PAUZE; }, waarde: () => (syncPauze === SYNC_PAUZE ? '' : String(syncPauze)), leeg: () => { syncPauze = SYNC_PAUZE; } },
   muisknoppen: { lees: (v) => { muisknoppen = v !== '0'; }, waarde: () => (muisknoppen ? '' : '0'), leeg: () => { muisknoppen = true; } },
   muisbalk: { lees: (v) => { muisbalk = muisbalkLees(v); }, waarde: () => { const t = muisbalkTekst(muisbalk); return t === muisbalkTekst(muisbalkLees('')) ? '' : t; }, leeg: () => { muisbalk = muisbalkLees(''); } },
   gedaanVlag: { lees: (v) => { gedaanVlag = v === '1'; }, waarde: () => (gedaanVlag ? '1' : ''), leeg: () => { gedaanVlag = false; } },
@@ -4145,6 +4152,11 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
    handelingen die nog niet in OneDrive staan. Een handeling wordt meteen lokaal
    toegepast en na een korte pauze gebundeld verstuurd. */
 const SYNC_PAUZE = 1500;
+/* Versturen na (13 dec; Instellingen › Synchroniseren, per apparaat): hoe lang na de laatste wijziging de app wacht met
+   versturen. Langer is minder vaak het hele mapbestand uploaden. De vaste ronde (elke 3 minuten), het verlaten van de app
+   en Nu synchroniseren versturen altijd meteen wat er wacht; daarom gaat de keuze niet verder dan 2 minuten. */
+const SYNC_PAUZES = [1500, 10000, 30000, 60000, 120000];
+let syncPauze = SYNC_PAUZE;
 const VERVERS_GEWOON = 3 * 60 * 1000;
 const TERUG_RUST = 30 * 1000; // terug in de app binnen deze tijd na een geslaagde ronde: geen nieuwe
 
@@ -4481,7 +4493,7 @@ async function handelen(lijstVanHandelingen) {
   afgeleid();
   /* Eerst tekenen, dan opslaan: de tik is meteen zichtbaar. */
   tekenAlles();
-  planSync(SYNC_PAUZE, true);
+  planSync(syncPauze, true);
   await bewaar('wachtrij', wachtrij);
 }
 
@@ -5072,7 +5084,7 @@ async function syncRonde() {
     sync.rondeKlaar = dezeRonde;
     tekenWolk();
     if (sync.opnieuw) { sync.opnieuw = false; planSync(SYNC_PAUZE); }
-    else if (aantalNuTeVersturen(wachtrij) && !sync.offline && !sync.fout) planSync(SYNC_PAUZE);
+    else if (aantalNuTeVersturen(wachtrij) && !sync.offline && !sync.fout) planSync(syncPauze);
     /* Iets dat nog in zijn Ongedaan-tijd zit (map verwijderen): daarna versturen. */
     else if (wachtrij.some((h) => h.wacht > Date.now()) && !sync.offline) planSync(Math.min(...wachtrij.filter((h) => h.wacht > Date.now()).map((h) => h.wacht)) - Date.now() + 200, true);
     /* Microsoft vroeg om te wachten: precies die tijd, dan één ronde (ook als het om één bestand ging). */
@@ -11662,6 +11674,7 @@ function tekenInstellingen() {
     ['notitieLezenKeuze', [['0', 'Bewerken'], ['', 'Eerst lezen']], notitieLezen ? '' : '0', (x) => { notitieLezen = x !== '0'; keuzeBewaren('notitieLezen'); }],
     ['vetKeuze', [['0', 'Uit'], ['', 'Aan']], vetAan ? '' : '0', (x) => { vetAan = x !== '0'; keuzeBewaren('vet'); actieGeheugen.clear(); }],
     ['lijstjesKeuze', [['0', 'Uit'], ['', 'Aan']], lijstjes ? '' : '0', (x) => { lijstjes = x !== '0'; keuzeBewaren('lijstjes'); actieGeheugen.clear(); }],
+    ['syncPauzeKeuze', [['', '1,5 s'], ['10000', '10 s'], ['30000', '30 s'], ['60000', '1 min'], ['120000', '2 min']], syncPauze === SYNC_PAUZE ? '' : String(syncPauze), (x) => { syncPauze = x ? +x : SYNC_PAUZE; keuzeBewaren('syncPauze'); if (aantalNuTeVersturen(wachtrij)) planSync(syncPauze, true); }],
     ['alleenWifiKeuze', [['', 'Uit'], ['1', 'Aan']], alleenWifi ? '1' : '', (x) => { alleenWifi = x === '1'; keuzeBewaren('alleenWifi'); if (!wifiWacht() && sync.wifi) planSync(0, true); else tekenWolk(); }],
     ['muisknoppenKeuze', [['0', 'Uit'], ['', 'Aan']], muisknoppen ? '' : '0', (x) => { muisknoppen = x !== '0'; keuzeBewaren('muisknoppen'); if (!muisknoppen) balkWeg(); tekenMuisbalk(); }],
     ['gedaanOpen', [['alles', 'Alles'], ['twee', 'Laatste 2'], ['recent', 'Laatste 1']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {

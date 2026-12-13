@@ -1245,4 +1245,31 @@ module.exports = async () => {
     controle('daarna vanzelf opnieuw (zonder iets in de wachtrij): binnen, en de toestand traag is weg', wN.__doen.acties.some((a) => a.naam === 'Eieren') && wN.__doen.sync.traag === false && !wN.__doen.sync.fout, [wN.__doen.sync.traag, wN.__doen.sync.fout].join(' '));
     wN.close();
   }
+  /* 5zEV. Versturen na (13 dec): hoe lang na de laatste wijziging de app wacht met versturen; per apparaat. */
+  if (deel('5zEV versturen na: instelbare wachttijd, per apparaat (13 dec)')) {
+    const od = onedrive('actie;Schilder\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    d.getElementById('tab-instellingen').click(); await stil(100);
+    const keuzes = () => [...d.querySelectorAll('#syncPauzeKeuze [role="radio"]')], stand = () => keuzes().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
+    controle('Instellingen › Synchroniseren: Versturen na met vijf keuzes, standaard 1,5 s', stand() === '1,5 s*,10 s,30 s,1 min,2 min' && d.getElementById('syncPauzeVeld').hidden === false && w.eval('syncPauze') === 1500, stand());
+    const puts = () => od.verzoeken.filter((v) => /^PUT .*doen\.json/.test(v)).length;
+    let p0 = puts();
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vn001', velden: { naam: 'Kaas' } }]); await rust(2600);
+    controle('standaard: een wijziging is na ruim 1,5 s verstuurd', puts() === p0 + 1, String(puts() - p0));
+    keuzes()[1].click(); await stil(60);
+    controle('10 s gekozen: bewaard op het apparaat', stand() === '1,5 s,10 s*,30 s,1 min,2 min' && w.eval('syncPauze') === 10000 && (await w.__doen.kvGet('syncPauze')) === '10000', stand());
+    p0 = puts();
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vn002', velden: { naam: 'Brood' } }]); await rust(3200);
+    controle('met 10 s: na 3 s is er nog niets verstuurd; de wijziging wacht op het apparaat', puts() === p0 && w.__doen.wachtrij.length === 1, puts() - p0 + ' ' + w.__doen.wachtrij.length);
+    w.eval('planSync(0, true)'); await rust(1500);
+    controle('Nu synchroniseren (of de vaste ronde, of de app verlaten) verstuurt meteen', puts() === p0 + 1 && w.__doen.wachtrij.length === 0, puts() - p0 + ' ' + w.__doen.wachtrij.length);
+    p0 = puts();
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vn003', velden: { naam: 'Melk' } }]); await rust(1200);
+    keuzes()[0].click(); await rust(2600);
+    controle('terug naar 1,5 s terwijl er iets wacht: het wordt met de nieuwe wachttijd verstuurd; de standaard wordt als leeg bewaard', puts() === p0 + 1 && !(await w.__doen.kvGet('syncPauze')), puts() - p0 + ' ' + (await w.__doen.kvGet('syncPauze')));
+    w.close();
+    { const w2 = await start(od, { syncPauze: '30000' }); await rust(800); controle('de keuze is bij het starten gelezen', w2.eval('syncPauze') === 30000); w2.close(); }
+    { const w3 = await start(od, { syncPauze: '999' }); await rust(800); controle('een onbekende waarde: de standaard', w3.eval('syncPauze') === 1500); w3.close(); }
+  }
+
 };
