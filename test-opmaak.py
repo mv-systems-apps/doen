@@ -518,6 +518,12 @@ async def main():
           const uit = [leest, Math.abs(lr.left - vr.left) < 0.5 && Math.abs(lr.top - vr.top) < 0.5 && Math.abs(lr.width - vr.width) < 0.5, Math.abs(t1.left - (vr.left + 46)) < 1.5 && Math.abs(t1.top - (vr.top + 11)) < 3, rand, getComputedStyle(v).borderTopWidth, Number(vet) >= 600, bolOk, numOk, open];
           v.blur(); await w(); document.getElementById('actieDicht').click(); await w(); return uit.join('/'); }''')
         check('leesstand van de notitie: zelfde vak en plek als het tekstvak, kader 1 px (tekstvak 2 px), vet is vet, lange lijstregels springen in, een tik opent het tekstvak', r == 'true/true/true/1px/2px/true/true/true/true', r)
+        # Met de muis (13 dec, gemeld door Mark): tijd tussen indrukken en loslaten; de klik moet aankomen, ook op een vet woord.
+        await pg.evaluate("() => { window.__doen.actieOpenen('ls001'); }"); await stil(pg, 250)
+        bx = await pg.evaluate("() => { const r = document.querySelector('#actieScherm .notlees b').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+        await pg.mouse.move(bx[0], bx[1]); await pg.mouse.down(); await stil(pg, 120); await pg.mouse.up(); await stil(pg, 150)
+        r = await pg.evaluate("() => { const v = document.getElementById('actieNotitie'), uit = !v.parentNode.classList.contains('leest') && document.activeElement === v; v.blur(); document.getElementById('actieDicht').click(); return uit; }"); await stil(pg, 150)
+        check('leesstand met de muis: indrukken, even wachten, loslaten op een vet woord opent het tekstvak', r is True, r)
         # De datumregel (13 dec, Mark): de datum grijs, het eerste woord vet; vandaag groen (woord en icoon) met een lijntje van
         # 2 px links van de regel; te laat het woord rood; morgen alleen vet, in de kleur van de regel.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)), v = datumTekst(new Date()), dag = (n) => verschuif(v, n, 'dag');

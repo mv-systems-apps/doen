@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-GSkus0zkdCMuhjmQNTxeitoH3P2USaw+KwGOgt8hkh0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-wmbm4qyo+bcA68nJQxTJO+wOK4okzJjGq6Cr20ZmeK4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -7582,9 +7582,13 @@ function notitieKnoppen(vak, na) {
      tik; het veld verlaten zet de leesstand terug (stand, hieronder, loopt bij focus en bij verlaten). */
   const lees = document.createElement('div'); lees.className = 'notlees'; lees.tabIndex = 0; lees.setAttribute('role', 'textbox'); lees.setAttribute('aria-readonly', 'true'); lees.setAttribute('aria-multiline', 'true'); lees.setAttribute('aria-label', 'Notitie, Enter om te bewerken');
   vak.after(lees);
+  /* Alleen opnieuw opbouwen als de tekst anders is (13 dec, gemeld door Mark): stand loopt ook na elke pointerdown, en
+     opnieuw opbouwen tussen indrukken en loslaten van de muis haalde het aangeklikte stukje weg, zodat de klik niet
+     aankwam (alleen met opmaak: dan bestaat de tekst uit losse stukjes; met een vinger komt alles tegelijk). */
+  let getoond = null;
   const leesBij = () => {
-    const aan = notitieLezen && document.activeElement !== vak && vak.value.trim() !== '';
-    if (aan) notitieTekstIn(lees, vak.value, true);
+    const aan = notitieLezen && document.activeElement !== vak && vak.value.trim() !== '', sleutel = [vetAan, lijstjes, vak.value].join('\n');
+    if (aan && getoond !== sleutel) { notitieTekstIn(lees, vak.value, true); getoond = sleutel; }
     vak.parentNode.classList.toggle('leest', aan);
   };
   const leesUit = (pos) => {

@@ -927,6 +927,10 @@ module.exports = async () => {
     controle('bewerkscherm: de notitie staat in leesstand (opgemaakt, het tekstvak verborgen), als alleen-lezen tekstvak "Notitie, Enter om te bewerken"', leest() && vorm(lees()) === '{nrun:<Let op:> na vijf uur}{nbol:' + BOL + 'verf <wit>}{nrun:5 * 3}' && lees().getAttribute('role') === 'textbox' && lees().getAttribute('aria-readonly') === 'true' && lees().getAttribute('aria-label') === 'Notitie, Enter om te bewerken' && lees().tabIndex === 0, leest() + ' ' + (lees() ? vorm(lees()) : 'geen'));
     /* De tik: het stukje tekst onder de tik kent zijn plek ("wit" begint op plek 29 van de getypte tekst). */
     { const b = [...lees().querySelectorAll('b')].find((x) => x.textContent === 'wit'), knoop = b.firstChild;
+      /* Met de muis zit er tijd tussen indrukken en loslaten; in die tijd mag de tekst niet opnieuw opgebouwd worden, anders
+         is het aangeklikte stukje weg en komt de klik niet aan (13 dec, gemeld door Mark). */
+      b.dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true })); await stil(40);
+      controle('na het indrukken van de muis op de opgemaakte notitie staat hetzelfde stukje tekst er nog (de klik komt aan)', lees().contains(knoop) && b.isConnected);
       d.caretPositionFromPoint = () => ({ offsetNode: knoop, offset: 2 });
       lees().dispatchEvent(new w.MouseEvent('click', { bubbles: true, clientX: 10, clientY: 10 })); await stil(30);
       controle('een tik op de notitie: het tekstvak met de focus, de cursor op de plek van de tik (in "wit", na de i)', !leest() && d.activeElement === nt && nt.selectionStart === NOOT.indexOf('wit') + 2 && nt.value === NOOT, [leest(), d.activeElement && d.activeElement.id, nt.selectionStart].join(' '));

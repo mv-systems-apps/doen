@@ -1080,4 +1080,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeld door Mark: een notitie met opmaak is in het bewerkscherm niet te bewerken. Niet na te bootsen (tik en klik, telefoon-
   en laptopformaat, op vet, opsomming, nummer, lange notitie; ook gemeten dat het tekstvak tijdens de overstap niet verborgen
   is). Niets gewijzigd; wacht op wat hij precies ziet.
+- Gevonden (Mark: alleen op de laptop): stand loopt na elke pointerdown en bouwde de leestekst opnieuw op; met de muis zit
+  er tijd tussen indrukken en loslaten, het aangeklikte stukje was dan weg en de klik kwam niet aan. Alleen met opmaak (de
+  tekst bestaat dan uit losse stukjes). Nu alleen opnieuw opbouwen als de tekst anders is. Test in 5zEI, één mutatie.
+  De proeven misten het omdat een nagebootste klik geen tijd laat tussen indrukken en loslaten.
 
