@@ -1180,3 +1180,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   volgende week vallen. Vastgezet blijft erboven staan, zoals bij elk filter.
 - Toetsen bij het taglijstje (keuze A): Tab, pijltjes en Enter; de spatie bewust niet. Eén luisteraar in de vangfase, zodat
   de eigen toetsen van het vak (Enter in een opsomming, Enter in het zoekvak) er niet tussen komen.
+
+## 18fc — 135295D-002: slimmer schuiven in vensters met velden (13 dec)
+- Gemeld met een schermafbeelding (naam afgekapt in het bewerkvenster van een map). Gevonden: het venster was hooguit 80%
+  van de zichtbare hoogte, ook met het toetsenbord open; het middendeel kon niet schuiven, dus Opslaan viel weg; de browser
+  verschoof het hele venster om het veld te tonen en liet dat staan. Gekozen: A (vaste kop en knoppenrij, volle hoogte bij
+  typen, veld met ruimte in beeld, terug naar boven); B was alleen het herstel.
+- Het toetsenbord is nagebootst met een lager scherm (jsdom en Chromium); op een echte telefoon niet geprobeerd.
+- De proefinstelling voor het toetsenbord uit 18cr bestaat niet meer; er is één stand (resizes-content).

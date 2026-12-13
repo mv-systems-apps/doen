@@ -537,6 +537,25 @@ async def main():
           uit.push(zicht(p2) && zicht(i2) && p2.getBoundingClientRect().top >= i2.getBoundingClientRect().bottom - 6 && v.parentNode.querySelector('.notlees').getBoundingClientRect().height >= 72);
           window.__doen.actieDicht(); await w(); return uit.join('/'); }''')
         check('notitie van één regel: één icoon (in rust het notitie-icoon, bij bewerken het potlood op dezelfde plek), even hoog en niets schuift; een afgebroken regel krijgt beide', r == 'true/true/true/true', r)
+        # Vensters met velden (13 dec): met een laag zichtbaar deel (toetsenbord open) staat de kop bovenaan en de
+        # knoppenrij met Opslaan onderaan in beeld, alleen de velden schuiven, het veld met de cursor staat er helemaal
+        # in met ruimte eronder; daarna (toetsenbord dicht) staat alles weer bovenaan en is de naam niet afgekapt.
+        vp = pg.viewport_size
+        await pg.evaluate("() => { window.__doen.toonScherm('doen'); mapBewerken(gekozen || [...centraalModel.mappen.keys()][0]); }"); await pg.wait_for_timeout(400)
+        await pg.evaluate("() => document.getElementById('mapTags').focus()"); await pg.wait_for_timeout(150)
+        await pg.set_viewport_size({'width': vp['width'], 'height': 340}); await pg.wait_for_timeout(500)
+        METING = """() => { const p = document.querySelector('#keuze .paneel'), s = p.querySelector('.bewerk'), k = p.querySelector('.kop').getBoundingClientRect(), o = p.querySelector('.bewerkknoppen .knop').getBoundingClientRect(), sr = s.getBoundingClientRect(), v = document.activeElement.getBoundingClientRect(), nm = document.getElementById('mapNaam').getBoundingClientRect();
+          return { kop: k.top >= 0 && k.bottom <= sr.top + 1, knop: o.bottom <= innerHeight && o.top >= sr.bottom - 1, veld: v.top >= sr.top && v.bottom <= sr.bottom, schuift: s.scrollHeight > s.clientHeight + 1, top: s.scrollTop, paneel: p.scrollTop, max: p.style.maxHeight, naam: nm.top >= sr.top && nm.bottom <= sr.bottom }; }"""
+        r = await pg.evaluate(METING)
+        check('venster met velden, toetsenbord open: kop en Opslaan in beeld, alleen de velden schuiven, het veld met de cursor staat er helemaal in', r['kop'] and r['knop'] and r['veld'] and r['schuift'] and r['top'] > 0 and r['paneel'] == 0 and r['max'] == '332px', r)
+        await pg.evaluate("() => document.getElementById('mapNaam').focus()"); await pg.wait_for_timeout(200)
+        r = await pg.evaluate(METING)
+        check('venster met velden: naar het bovenste veld schuift de inhoud terug', r['veld'] and r['top'] == 0 and r['kop'] and r['knop'], r)
+        await pg.evaluate("() => document.getElementById('mapTags').focus()"); await pg.wait_for_timeout(200)
+        await pg.set_viewport_size(vp); await pg.wait_for_timeout(500)
+        r = await pg.evaluate(METING)
+        check('venster met velden, toetsenbord dicht: gewone hoogte, alles bovenaan, de naam niet afgekapt', r['max'] == '' and r['top'] == 0 and r['paneel'] == 0 and r['naam'] and r['knop'], r)
+        await pg.evaluate("() => { document.activeElement.blur(); sluitKeuze(); }"); await pg.wait_for_timeout(300)
         # Welke knoppen bij de muis (13 dec): twaalf regels in Instellingen, elk met icoon, naam, schakelaar en greep op
         # één lijn en binnen de kaart; verslepen met een echte muis zet de vijfde bovenaan.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); window.__mm = metMuis; metMuis = () => true;

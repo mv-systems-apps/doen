@@ -948,4 +948,43 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zEU. Slimmer schuiven in vensters met velden (13 dec): met het toetsenbord open de volle zichtbare hoogte, het veld
+     met de cursor met ruimte in beeld, en het venster zelf blijft bovenaan staan. De maten zijn hier nagebootst (jsdom
+     kent geen opmaak); de opmaaktest meet het in de browser. */
+  if (deel('5zEU vensters met velden: volle hoogte bij typen, veld met ruimte in beeld (13 dec)')) {
+    const od = onedrive('actie;Schilder\n');
+    const w = await start(od); await rust(1000); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    w.eval('mapBewerken(gekozen)'); await stil(120);
+    const p = d.querySelector('#keuze .paneel'), tags = d.getElementById('mapTags');
+    const hoogte = (h) => { Object.defineProperty(w, 'innerHeight', { value: h, configurable: true, writable: true }); if (w.visualViewport) Object.defineProperty(w.visualViewport, 'height', { value: h, configurable: true }); w.eval('vensterHoogte()'); };
+    const vol = w.innerHeight;
+    hoogte(Math.round(vol * 0.5));
+    controle('kleiner scherm zonder cursor in een veld: het venster blijft zoals het is', !!p && !!tags && !p.classList.contains('typt') && p.style.maxHeight === '');
+    hoogte(vol); tags.focus(); await stil(40); hoogte(Math.round(vol * 0.5));
+    controle('cursor in een veld en het zichtbare deel veel kleiner (toetsenbord open): het venster mag de volle zichtbare hoogte gebruiken', p.classList.contains('typt') && p.style.maxHeight === (Math.round(vol * 0.5) - 8) + 'px', p.style.maxHeight);
+    hoogte(Math.round(vol * 0.4));
+    controle('het toetsenbord wordt hoger: de hoogte volgt', p.style.maxHeight === (Math.round(vol * 0.4) - 8) + 'px', p.style.maxHeight);
+    hoogte(Math.round(vol * 0.9));
+    controle('een beetje kleiner (geen toetsenbord): terug naar de gewone hoogte', !p.classList.contains('typt') && p.style.maxHeight === '');
+    hoogte(Math.round(vol * 0.5)); tags.blur(); await stil(60);
+    controle('de cursor uit het veld: terug naar de gewone hoogte', !p.classList.contains('typt') && p.style.maxHeight === '');
+    /* Het venster zelf (overflow: hidden) verschuift niet: de browser deed dat om een veld te laten zien. */
+    { let st = 40; Object.defineProperty(p, 'scrollTop', { get: () => st, set: (v) => { st = v; }, configurable: true }); p.dispatchEvent(new w.Event('scroll')); 
+      controle('het venster zelf blijft bovenaan staan (een verschuiving door de browser wordt teruggezet)', st === 0, String(st)); }
+    /* Het veld met de cursor in beeld, met ruimte voor het volgende veld. */
+    hoogte(vol); tags.focus(); await stil(40);
+    const s = d.querySelector('#keuze .bewerk'); let top = 100; Object.defineProperty(s, 'scrollTop', { get: () => top, set: (v) => { top = v; }, configurable: true });
+    s.getBoundingClientRect = () => ({ top: 100, bottom: 300, left: 0, right: 360, width: 360, height: 200 });
+    w.eval('scrollOuder = (el) => document.querySelector("#keuze .bewerk")');
+    const veld = tags.closest('.veld') || tags, op = (a, b) => { veld.getBoundingClientRect = () => ({ top: a, bottom: b, left: 0, right: 360, width: 360, height: b - a }); top = 100; w.eval('veldInBeeld(document.getElementById("mapTags"))'); return top; };
+    controle('het veld staat goed in beeld (ook met ruimte eronder): er schuift niets', op(120, 168) === 100, String(top));
+    controle('het veld staat tegen de onderrand: omhoog tot er 60 px ruimte onder is', op(250, 298) === 166, String(top));
+    controle('het veld staat (deels) boven de rand: omlaag tot het er net onder staat', op(60, 108) === 52, String(top));
+    controle('ruimte maken schuift het veld zelf nooit boven de rand uit', op(110, 290) === 102, String(top));
+    d.getElementById('mapNaam').focus(); await stil(20);
+    controle('alleen het veld met de cursor telt', op(250, 298) === 100, String(top));
+    w.close();
+  }
+
 };

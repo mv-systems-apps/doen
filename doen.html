@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-Un0o7mOCpjSqfHH9DpVI9kSLGUrnRST8IDAWCMHbCEs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-zMWWDWpfRnz1N6FIdLxE1LpgWnxRsTG1exEunjqoyzI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -763,7 +763,9 @@
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje. */
   /* Vensters met velden: 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
      bewerkscherm (de kop heeft er 6 onder, de knoppenrij 10 boven). */
-  #keuze .bewerk{padding-top:0}
+  #keuze .bewerk{padding-top:0;overflow-y:auto;min-height:0;flex:0 1 auto;overscroll-behavior:contain} /* 13 dec: alleen de velden schuiven; kop en knoppenrij staan vast */
+  #keuze .paneel > .kop,#keuze .paneel > .greepje,#keuze .paneel > .bewerkknoppen{flex:none}
+  #keuze .paneel > .bewerkknoppen{padding-top:8px}
   #keuze .bewerk .veld{padding-top:6px;padding-bottom:6px}
   #keuze .bewerk .veld:first-child{padding-top:6px} /* de kop heeft er 6 onder */
   #keuze .bewerk .veld:last-child{padding-bottom:2px}
@@ -1039,7 +1041,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-002</div>
   </section>
 </main>
 
@@ -7834,6 +7836,46 @@ function regelErbij(vak, waar) {
   const tot = Date.now() + 1500;
   bijFormaat(() => { if (Date.now() > tot || document.activeElement !== vak) return false; cursorInBeeld(vak); });
 }
+/* Vensters met velden (13 dec): slimmer schuiven.
+   - Met het toetsenbord open gebruikt het venster de volle zichtbare hoogte (anders 80%): er passen meer velden in.
+   - Het veld met de cursor komt in beeld met ruimte voor het volgende veld; staat het al goed, dan schuift er niets.
+   - De browser verschoof het hele venster (overflow: hidden) om een veld te laten zien, en liet dat zo staan als het
+     toetsenbord dicht ging (de naam bleef afgekapt): het venster zelf blijft nu altijd bovenaan staan. */
+const VELD_RUIMTE = 60, vensterStand = { vol: window.innerHeight };
+function zichtHoogte() { const vv = window.visualViewport; return vv ? vv.height : window.innerHeight; }
+function veldMetCursor() { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.closest && a.closest('#keuze .paneel, #actieScherm') ? a : null; }
+function vensterHoogte() {
+  const h = zichtHoogte(), a = veldMetCursor();
+  if (!a) vensterStand.vol = Math.max(vensterStand.vol, h);
+  const p = document.querySelector('#keuze .paneel'), typt = !!(p && a && p.contains(a) && h < vensterStand.vol * 0.8);
+  if (!p) return;
+  if (typt !== p.classList.contains('typt')) { p.classList.toggle('typt', typt); p.style.maxHeight = typt ? Math.round(h - 8) + 'px' : ''; }
+  else if (typt) p.style.maxHeight = Math.round(h - 8) + 'px';
+  if (p.scrollTop) p.scrollTop = 0;
+}
+function veldInBeeld(el) {
+  if (!el || document.activeElement !== el) return;
+  const s = scrollOuder(el);
+  if (!s) return;
+  const vv = window.visualViewport, sr = s.getBoundingClientRect(), r = (el.closest('.veld') || el).getBoundingClientRect();
+  const kop = s.querySelector('.wdkop'), kopOnder = kop && getComputedStyle(kop).position === 'sticky' ? kop.getBoundingClientRect().bottom : sr.top;
+  const balk = $('balk-actie'), balkBoven = balk && balk.offsetParent && s.contains($('actieScherm')) ? balk.getBoundingClientRect().top : Infinity;
+  const boven = Math.max(sr.top, kopOnder) + 8, onder = Math.min(sr.bottom, balkBoven, vv ? vv.offsetTop + vv.height : window.innerHeight) - 8;
+  if (r.bottom - r.top > onder - boven) { if (el.tagName === 'TEXTAREA') cursorInBeeld(el); return; } // hoger dan het zicht: de regel met de cursor
+  if (r.top < boven) s.scrollTop -= Math.ceil(boven - r.top);
+  else if (r.bottom + VELD_RUIMTE > onder) s.scrollTop += Math.ceil(Math.min(r.bottom + VELD_RUIMTE - onder, r.top - boven));
+}
+document.addEventListener('focusin', (e) => {
+  const el = veldMetCursor();
+  if (!el || el !== e.target) return;
+  vensterHoogte(); veldInBeeld(el);
+  /* Het toetsenbord komt daarna pas op: bij elke verandering van het formaat in de eerste anderhalve seconde opnieuw. */
+  const tot = Date.now() + 1500;
+  bijFormaat(() => { if (Date.now() > tot || document.activeElement !== el) return false; veldInBeeld(el); });
+});
+document.addEventListener('focusout', () => setTimeout(vensterHoogte, 0));
+bijFormaat(() => { vensterHoogte(); });
+document.addEventListener('scroll', (e) => { const p = e.target; if (p && p.classList && p.classList.contains('paneel') && p.scrollTop) p.scrollTop = 0; }, true);
 function cursorInBeeld(v) {
   const s = scrollOuder(v);
   if (!s || document.activeElement !== v) return;
