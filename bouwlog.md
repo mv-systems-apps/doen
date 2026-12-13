@@ -1189,8 +1189,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Het toetsenbord is nagebootst met een lager scherm (jsdom en Chromium); op een echte telefoon niet geprobeerd.
 - De proefinstelling voor het toetsenbord uit 18cr bestaat niet meer; er is één stand (resizes-content).
 
-## 18fd — 135295D-003: het potlood past in het veld (13 dec)
-- Gemeld vanaf de telefoon: bij een notitie van twee regels stak het potlood tijdens het bewerken onder het veld uit.
-  Oorzaak: de minimale hoogte voor het veld met potlood verloor het in het bewerkscherm van de 48 px van
-  `#actieScherm textarea` (een id weegt zwaarder); in de leesstand klopte het wel. De opmaaktest mat alleen de
-  leesstand; nu ook twee regels tijdens het bewerken.
+## 18fd — 135295D-003: altijd één icoon in het notitieveld (13 dec)
+- Gemeld vanaf de telefoon: bij een notitie van twee regels stak het potlood tijdens het bewerken onder het veld uit
+  (de minimale hoogte verloor het in het bewerkscherm van de 48 px van `#actieScherm textarea`).
+- Daarop gekozen (A): altijd één icoon. In rust het notitie-icoon, tijdens het bewerken het potlood op dezelfde plek,
+  zonder vlak. Het potlood staat er alleen als er bewerkt wordt; een tik stopt het. Vervalt: twee iconen onder elkaar,
+  het meten of een regel afbreekt, het ophogen van het veld (en daarmee de fout hierboven), en het potlood als
+  aan-knop in rust (aanzetten blijft met een tik in de tekst of het rechtermuismenu). Opvullen als teken voor aan is
+  bekeken: de vorm heeft bijna geen binnenkant, het verschil is niet te zien.

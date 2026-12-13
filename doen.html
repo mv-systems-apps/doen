@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-zMWWDWpfRnz1N6FIdLxE1LpgWnxRsTG1exEunjqoyzI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-Zyh3bENC0sZtNjWBPjNgc/yFTvmVRQzDlL0QgmI8S7Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -294,13 +294,9 @@
   #herhaalSoort button.segic[aria-checked="true"]{background:var(--herhaal-aan);color:var(--wit)}
   /* Ruimte: 12 px tussen de velden, 6 px binnen een groep (een textarea als blok: geen regelruimte eronder). */
   .metic > textarea{display:block}
-  /* Het potlood onder het notitie-icoon (bewerken aan of uit); het veld is dan hoog genoeg voor beide iconen. */
-  .metic > button.notbewerk{top:42px;height:34px}
+  /* Het potlood staat tijdens het bewerken op de plek van het notitie-icoon (13 dec): één icoon, zonder vlak. */
   .metic > button.notbewerk[hidden]{display:none}
-  .metic > button.notbewerk[aria-pressed="true"]{left:6px;width:34px;border-radius:var(--r);background:color-mix(in srgb,var(--accent) 14%,transparent)}
-  #actieScherm .metic.metpot > textarea,.metic.metpot > textarea,.metic.metpot > .notlees{min-height:80px} /* met #actieScherm: anders wint de 48 px van het bewerkscherm en steekt het potlood bij twee regels onder het veld uit (13 dec) */
-  .metic.eenic > button.notbewerk{top:7px}
-  .metic.eenic.bewerkt > .notkopie{display:none}
+  .metic.bewerkt > .notkopie{display:none}
   /* Leesstand van de notitie (13 dec): hetzelfde vak, 1 px dunner en lichter kader (de tekst staat op dezelfde plek). */
   .notlees{display:none;min-height:48px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--veldrand) 70%,transparent);border-radius:var(--r);padding:10px 13px 10px 45px;font-size:20px;line-height:1.3;background:var(--oppervlak);color:var(--tekst);white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
   .notlees:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -7734,29 +7730,16 @@ function notitieKnoppen(vak, na) {
   const bewerkt = () => document.activeElement === vak;
   const bewerkAan = () => { if (vak.parentNode.classList.contains('leest')) leesUit(); else vak.focus(); };
   const bewerkUit = () => { vak.blur(); setTimeout(() => { if (vak.parentNode.classList.contains('leest')) lees.focus({ preventScroll: true }); }, 0); };
-  const pot = document.createElement('button'); pot.type = 'button'; pot.className = 'vakic notbewerk'; pot.setAttribute('aria-label', 'Bewerken'); pot.hidden = true;
+  const pot = document.createElement('button'); pot.type = 'button'; pot.className = 'vakic notbewerk'; pot.setAttribute('aria-label', 'Bewerken stoppen'); pot.hidden = true; pot.innerHTML = icoon('POTLOOD', { maat: 20, kleur: ACCENT });
   lees.after(pot);
   pot.addEventListener('pointerdown', (e) => e.preventDefault()); pot.addEventListener('mousedown', (e) => e.preventDefault()); // de focus blijft waar hij is, zodat de klik weet of er bewerkt wordt
-  pot.addEventListener('click', () => { if (bewerkt()) bewerkUit(); else bewerkAan(); });
-  /* Een notitie van één regel houdt één icoon (13 dec): in rust het notitie-icoon, tijdens het bewerken op dezelfde plek
-     het potlood; het veld blijft één regel hoog, er schuift niets. Vanaf twee regels staan beide onder elkaar. Of de
-     tekst twee regels vult, wordt gemeten (een lange regel breekt af), en alleen opnieuw als tekst, stand of breedte
-     verandert. */
-  let gemeten = null, hoog = false;
+  pot.addEventListener('click', () => bewerkUit());
+  /* Altijd één icoon (13 dec): in rust het notitie-icoon (kopiëren), tijdens het bewerken op dezelfde plek het potlood,
+     zonder vlak; een tik erop stopt het bewerken. Het potlood staat er alleen als er bewerkt wordt, dus aan en uit
+     hoeven niet te verschillen, en het veld hoeft er niet hoger voor te zijn. Een lege notitie houdt het notitie-icoon. */
   const potBij = () => {
-    const aan = bewerkt(), tekst = vak.value.trim() !== '', veld = vak.parentNode, leest = veld.classList.contains('leest'), had = veld.classList.contains('metpot');
-    const sleutel = [leest, innerWidth, vak.value].join('\n');
-    if (gemeten !== sleutel) {
-      gemeten = sleutel; hoog = tekst && vak.value.trim().indexOf('\n') !== -1;
-      if (tekst && !hoog) {
-        veld.classList.remove('metpot');
-        if (leest) hoog = lees.offsetHeight > 60; else { const oud = vak.style.height; vak.style.height = 'auto'; hoog = vak.scrollHeight > 60; vak.style.height = oud; }
-      }
-    }
-    const twee = tekst && hoog;
-    veld.classList.toggle('metpot', twee); veld.classList.toggle('eenic', tekst && !twee); veld.classList.toggle('bewerkt', aan); pot.hidden = !tekst || (!twee && !aan);
-    if (twee !== had && !leest && vak.offsetParent) vakGroei(vak);
-    if (pot.getAttribute('aria-pressed') !== String(aan)) { pot.setAttribute('aria-pressed', String(aan)); pot.innerHTML = icoon('POTLOOD', { maat: 20, kleur: aan ? ACCENT : KLEUR.grijs }); }
+    const aan = bewerkt() && vak.value.trim() !== '';
+    vak.parentNode.classList.toggle('bewerkt', aan); pot.hidden = !aan;
   };
   vak.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); bewerkUit(); } });
   const notMenu = (e) => {

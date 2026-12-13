@@ -992,35 +992,25 @@ module.exports = async () => {
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'sch01', velden: { naam: 'Schilder', notitie: '*Let op:* bellen\n- verf' } }], w.__doen.gekozen)); await stil(80);
     w.__doen.actieOpenen(act('Leeg').id); await stil(80);
     let nt = d.getElementById('actieNotitie'); const pot = () => nt.parentNode.querySelector('.notbewerk'), leest = () => nt.parentNode.classList.contains('leest');
-    controle('een lege notitie: geen potlood', !!pot() && pot().hidden === true && !nt.parentNode.classList.contains('metpot'));
+    const kl = (k) => nt.parentNode.classList.contains(k), ic = () => nt.parentNode.querySelector('.notkopie');
+    controle('een lege notitie: geen potlood, het notitie-icoon blijft', !!pot() && pot().hidden === true && !kl('bewerkt'));
     nt.focus(); await stil(60);
-    controle('ook niet als de cursor in de lege notitie staat', d.activeElement === nt && pot().hidden === true); nt.blur(); await stil(40);
+    controle('ook niet als de cursor in de lege notitie staat', d.activeElement === nt && pot().hidden === true && !kl('bewerkt')); nt.blur(); await stil(40);
     w.__doen.actieDicht(); await stil(60);
-    w.__doen.actieOpenen(act('Schilder').id); await stil(80); nt = d.getElementById('actieNotitie'); nt.blur(); await stil(40);
-    controle('een notitie met tekst in de leesstand: het potlood staat er, uit (niet ingedrukt), onder het notitie-icoon', leest() && !pot().hidden && pot().getAttribute('aria-pressed') === 'false' && pot().getAttribute('aria-label') === 'Bewerken' && !!pot().querySelector('svg') && nt.parentNode.classList.contains('metpot') && nt.parentNode.querySelector('.notkopie').compareDocumentPosition(pot()) === 4);
-    pot().click(); await stil(60);
-    controle('een tik op het potlood: bewerken aan (het tekstvak met de focus), het potlood ingedrukt', !leest() && d.activeElement === nt && pot().getAttribute('aria-pressed') === 'true');
-    pot().click(); await stil(60);
-    controle('nog een tik: bewerken uit, terug in de leesstand', leest() && d.activeElement !== nt && pot().getAttribute('aria-pressed') === 'false');
-    /* Eén regel, één icoon (13 dec). */
-    w.__doen.actieDicht(); await stil(60);
-    w.__doen.actieOpenen(act('Kort').id); await stil(80); nt = d.getElementById('actieNotitie'); nt.blur(); await stil(40);
-    { const veld = nt.parentNode, kl = (k) => veld.classList.contains(k);
-      controle('een notitie van één regel in rust: alleen het notitie-icoon (geen potlood), het veld niet opgehoogd', leest() && pot().hidden === true && kl('eenic') && !kl('metpot') && !kl('bewerkt'));
-      veld.querySelector('.notlees').click(); await stil(60);
-      controle('bewerken aan (tik in de tekst): op dezelfde plek het potlood, ingedrukt; het notitie-icoon maakt plaats', d.activeElement === nt && pot().hidden === false && pot().getAttribute('aria-pressed') === 'true' && kl('eenic') && kl('bewerkt') && !kl('metpot'));
+    /* Altijd één icoon (13 dec): in rust het notitie-icoon, tijdens het bewerken het potlood op dezelfde plek. */
+    for (const naam of ['Kort', 'Schilder']) {
+      w.__doen.actieOpenen(act(naam).id); await stil(80); nt = d.getElementById('actieNotitie'); nt.blur(); await stil(40);
+      controle(naam + ' in rust (leesstand): alleen het notitie-icoon, geen potlood', leest() && pot().hidden === true && !kl('bewerkt') && !!ic() && pot().getAttribute('aria-label') === 'Bewerken stoppen' && !!pot().querySelector('svg') && !pot().hasAttribute('aria-pressed'));
+      nt.parentNode.querySelector('.notlees').click(); await stil(60);
+      controle(naam + ' bewerken aan (tik in de tekst): het potlood staat er, het notitie-icoon maakt plaats', d.activeElement === nt && pot().hidden === false && kl('bewerkt') && ic().compareDocumentPosition(pot()) === 4);
       pot().click(); await stil(60);
-      controle('een tik op het potlood: bewerken uit, het notitie-icoon is terug', leest() && pot().hidden === true && !kl('bewerkt') && kl('eenic'));
-      veld.querySelector('.notlees').click(); await stil(60); nt.value = 'een regel\nen nog een'; nt.dispatchEvent(new w.Event('input', { bubbles: true })); await stil(60);
-      controle('een tweede regel erbij: beide iconen onder elkaar', pot().hidden === false && kl('metpot') && !kl('eenic'));
-      nt.blur(); await stil(60);
-      controle('en in rust blijft het potlood er dan staan', leest() && pot().hidden === false && pot().getAttribute('aria-pressed') === 'false' && kl('metpot'));
-      w.__doen.actieDicht(); await stil(60);
-      w.__doen.actieOpenen(act('Schilder').id); await stil(80); nt = d.getElementById('actieNotitie'); nt.blur(); await stil(40); }
+      controle(naam + ': een tik op het potlood stopt het bewerken, het notitie-icoon is terug', leest() && d.activeElement !== nt && pot().hidden === true && !kl('bewerkt'));
+      if (naam === 'Kort') { w.__doen.actieDicht(); await stil(60); }
+    }
     /* Escape in twee stappen. */
-    pot().click(); await stil(60);
+    nt.parentNode.querySelector('.notlees').click(); await stil(60);
     nt.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await stil(80);
-    controle('Escape tijdens het bewerken: het bewerken stopt (leesstand), het scherm blijft open', leest() && d.activeElement !== nt && !d.getElementById('actieScherm').hidden && pot().getAttribute('aria-pressed') === 'false');
+    controle('Escape tijdens het bewerken: het bewerken stopt (leesstand), het scherm blijft open', leest() && d.activeElement !== nt && !d.getElementById('actieScherm').hidden && pot().hidden === true);
     d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await stil(120);
     controle('de volgende Escape sluit het scherm', d.getElementById('actieScherm').hidden || !d.getElementById('actieNotitie'), String(d.getElementById('actieScherm').hidden));
     /* Het rechtermuismenu. */

@@ -518,29 +518,25 @@ async def main():
           balkWeg(); const kop = document.createElement('div'); kop.className = 'kopbalk lijstkop dropdoel'; document.getElementById('scherm-doen').appendChild(kop); uit.push(getComputedStyle(kop).boxShadow !== 'none'); kop.remove();
           metMuis = oud; return uit.join('/'); }''')
         check('knoppen bij de muis: vijf in de regel (13 dec: Vandaag erbij), links van de prioriteit, 36 px, de regel even hoog; het doel van slepen heeft een kader', r == 'true/true/true/true/true', r)
-        # Notitie van één regel (13 dec): één icoon. In rust het notitie-icoon en 48 px hoog; bij bewerken op dezelfde
-        # plek het potlood en het veld even hoog (er schuift niets). Een lange regel die afbreekt telt als twee regels:
-        # beide iconen onder elkaar.
+        # Notitie: altijd één icoon (13 dec). In rust het notitie-icoon; bij bewerken op dezelfde plek het potlood, zonder
+        # vlak, en het veld even hoog (er schuift niets). Ook bij een notitie van meer regels: geen tweede icoon, het
+        # veld niet opgehoogd.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), uit = [];
-          for (const [id, n] of [['kn001', 'een regel'], ['kn002', 'een lange regel die zeker over de rand van het scherm heen loopt en dus afbreekt naar een volgende regel']]) if (!window.__doen.acties.some((a) => a.id === id)) window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Proef ' + id, notitie: n } }]);
-          await w(); window.__doen.actieOpenen('kn001'); await w();
-          let v = document.getElementById('actieNotitie'); v.blur(); await w();
-          const veld = v.parentNode, l = veld.querySelector('.notlees'), pot = veld.querySelector('.notbewerk'), ic = veld.querySelector('.notkopie'), zicht = (e) => !!e.offsetParent && getComputedStyle(e).display !== 'none';
-          const h0 = l.getBoundingClientRect().height, y0 = veld.nextElementSibling ? veld.nextElementSibling.getBoundingClientRect().top : veld.getBoundingClientRect().bottom, icr = ic.getBoundingClientRect();
-          uit.push(h0 >= 46 && h0 <= 52 && zicht(ic) && !zicht(pot));
-          l.click(); await w();
-          const h1 = v.getBoundingClientRect().height, y1 = veld.nextElementSibling ? veld.nextElementSibling.getBoundingClientRect().top : veld.getBoundingClientRect().bottom, pr = pot.getBoundingClientRect();
-          uit.push(document.activeElement === v && zicht(pot) && !zicht(ic) && Math.abs(h1 - h0) < 1.5 && Math.abs(y1 - y0) < 1.5 && Math.abs((pr.left + pr.right) / 2 - (icr.left + icr.right) / 2) < 2 && Math.abs((pr.top + pr.bottom) / 2 - (icr.top + icr.bottom) / 2) < 2);
-          v.blur(); await w(); uit.push(zicht(ic) && !zicht(pot));
-          window.__doen.actieDicht(); await w(); window.__doen.actieOpenen('kn002'); await w(); v = document.getElementById('actieNotitie'); v.blur(); await w();
-          const p2 = v.parentNode.querySelector('.notbewerk'), i2 = v.parentNode.querySelector('.notkopie');
-          uit.push(zicht(p2) && zicht(i2) && p2.getBoundingClientRect().top >= i2.getBoundingClientRect().bottom - 6 && v.parentNode.querySelector('.notlees').getBoundingClientRect().height >= 72);
-          /* Twee regels tijdens het bewerken (13 dec, gemeld): het veld is hoog genoeg voor het potlood, dat er niet onder uitsteekt. */
-          v.value = '- een\\n- '; v.dispatchEvent(new Event('input', { bubbles: true })); v.focus(); await w(); vakGroei(v); await w();
-          { const vr = v.getBoundingClientRect(), pr = p2.getBoundingClientRect(); uit.push(document.activeElement === v && zicht(p2) && vr.height >= 80 && pr.bottom <= vr.bottom - 2 && pr.top >= vr.top); }
-          bewerkStand.oud = null;
-          window.__doen.actieDicht(); await w(); return uit.join('/'); }''')
-        check('notitie van één regel: één icoon (in rust het notitie-icoon, bij bewerken het potlood op dezelfde plek), even hoog en niets schuift; een afgebroken regel krijgt beide; bij twee regels tijdens het bewerken past het potlood in het veld', r == 'true/true/true/true/true', r)
+          for (const [id, n] of [['kn001', 'een regel'], ['kn002', '- een\\n- twee']]) if (!window.__doen.acties.some((a) => a.id === id)) window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Proef ' + id, notitie: n } }]);
+          await w();
+          for (const id of ['kn001', 'kn002']) {
+            window.__doen.actieOpenen(id); await w();
+            const v = document.getElementById('actieNotitie'); v.blur(); await w();
+            const veld = v.parentNode, l = veld.querySelector('.notlees'), pot = veld.querySelector('.notbewerk'), ic = veld.querySelector('.notkopie'), zicht = (e) => !!e.offsetParent && getComputedStyle(e).display !== 'none';
+            const h0 = l.getBoundingClientRect().height, y0 = veld.nextElementSibling ? veld.nextElementSibling.getBoundingClientRect().top : veld.getBoundingClientRect().bottom, icr = ic.getBoundingClientRect();
+            uit.push(zicht(ic) && !zicht(pot) && h0 <= (id === 'kn001' ? 52 : 78));
+            l.click(); await w();
+            const vr = v.getBoundingClientRect(), y1 = veld.nextElementSibling ? veld.nextElementSibling.getBoundingClientRect().top : veld.getBoundingClientRect().bottom, pr = pot.getBoundingClientRect();
+            uit.push(document.activeElement === v && zicht(pot) && !zicht(ic) && Math.abs(vr.height - h0) < 1.5 && Math.abs(y1 - y0) < 1.5 && Math.abs((pr.left + pr.right) / 2 - (icr.left + icr.right) / 2) < 2 && Math.abs((pr.top + pr.bottom) / 2 - (icr.top + icr.bottom) / 2) < 2 && pr.bottom <= vr.bottom && getComputedStyle(pot).backgroundColor === 'rgba(0, 0, 0, 0)');
+            v.blur(); await w(); uit.push(zicht(ic) && !zicht(pot));
+            window.__doen.actieDicht(); await w(); }
+          return uit.join('/'); }''')
+        check('notitie: altijd één icoon (in rust het notitie-icoon, bij bewerken het potlood op dezelfde plek, zonder vlak, binnen het veld), even hoog en niets schuift; ook bij twee regels', r == 'true/true/true/true/true/true', r)
         # Vensters met velden (13 dec): met een laag zichtbaar deel (toetsenbord open) staat de kop bovenaan en de
         # knoppenrij met Opslaan onderaan in beeld, alleen de velden schuiven, het veld met de cursor staat er helemaal
         # in met ruimte eronder; daarna (toetsenbord dicht) staat alles weer bovenaan en is de naam niet afgekapt.
