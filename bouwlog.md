@@ -1197,3 +1197,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   het meten of een regel afbreekt, het ophogen van het veld (en daarmee de fout hierboven), en het potlood als
   aan-knop in rust (aanzetten blijft met een tik in de tekst of het rechtermuismenu). Opvullen als teken voor aan is
   bekeken: de vorm heeft bijna geen binnenkant, het verschil is niet te zien.
+- De 0 in de lege kop Vastgezet stond 8 px links van de andere aantallen: een lege knoppengroep in de kop nam nog een
+  tussenruimte in. Een lege groep neemt nu geen ruimte; de opmaaktest meet de afstand tot de pijl.

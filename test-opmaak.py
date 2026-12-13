@@ -537,6 +537,18 @@ async def main():
             window.__doen.actieDicht(); await w(); }
           return uit.join('/'); }''')
         check('notitie: altijd één icoon (in rust het notitie-icoon, bij bewerken het potlood op dezelfde plek, zonder vlak, binnen het veld), even hoog en niets schuift; ook bij twee regels', r == 'true/true/true/true/true/true', r)
+        # De lege kop Vastgezet (alleen elders staat iets vast; 13 dec): het aantal 0 staat recht onder de aantallen van
+        # de lijstkoppen zonder knop: precies één tussenruimte tot de pijl (een lege knoppengroep nam er nog een in).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)); window.__doen.toonScherm('doen');
+          const vast = acties.filter((x) => x.vast).map((x) => [x.id, x.vast]), oudPin = pinElders, oudF = lijstenStand.filter;
+          for (const [id, v] of vast) handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld: 'vast', oud: v, nieuw: '' }], gekozen));
+          pinElders = () => 1; lijstenStand.filter = 'alles'; tekenLijsten(); await w();
+          const kop = document.querySelector('#doenLijst [data-blok="vast"] .kopbalk'), nul = kop ? kop.querySelector('.tal') : null;
+          const pijl = kop ? kop.querySelector('.klappijl') : null, gat = kop ? parseFloat(getComputedStyle(kop).columnGap) || 0 : 0;
+          const uit = !nul || !pijl ? 'geen kop' : [nul.textContent, Math.abs(pijl.getBoundingClientRect().left - nul.getBoundingClientRect().right - gat) < 0.6].join('/'); // precies één tussenruimte tussen het aantal en de pijl, zoals in een lijstkop
+          for (const [id, v] of vast) handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld: 'vast', oud: '', nieuw: v }], gekozen));
+          pinElders = oudPin; lijstenStand.filter = oudF; tekenLijsten(); await w(); return uit; }''')
+        check('lege kop Vastgezet: het aantal 0 staat recht onder de aantallen van de lijstkoppen', r == '0/true', r)
         # Vensters met velden (13 dec): met een laag zichtbaar deel (toetsenbord open) staat de kop bovenaan en de
         # knoppenrij met Opslaan onderaan in beeld, alleen de velden schuiven, het veld met de cursor staat er helemaal
         # in met ruimte eronder; daarna (toetsenbord dicht) staat alles weer bovenaan en is de naam niet afgekapt.
