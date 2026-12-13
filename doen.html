@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-zjrGb59l2GlVYYB6tqPd5UFL+IgdzJFLdyBVG0EN9AU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-XEmj0dlvYvJc0hZxcpxHqpUvnT0PzghEolDYHgG4H8E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1027,6 +1027,7 @@
         <div class="rij"><span class="label">Browser</span><span class="waarde" id="appBrowser">—</span></div>
         <div class="rij"><span class="label">Aanmelding geldig</span><span class="waarde" id="appToken">—</span></div>
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
+        <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
     <div class="stempel" id="app-version-stamp">Versie 135295D-001</div>
@@ -9384,6 +9385,7 @@ const TOETSEN = [
   ['Weergave', [['Alt+O', 'Sorteren: op datum of A–Z'], ['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht of donker'], ['Alt+S', 'Smal venster']]],
   ['Vensters', [['Ctrl+Enter', 'Opslaan'], ['Escape', 'Sluiten'], ['Alt+?', 'Dit overzicht']]]
 ];
+$('btnSneltoetsen').addEventListener('click', () => sneltoetsenTonen()); // ook op de telefoon te openen (13 dec): daar staan de zoektekens en de spatie
 function sneltoetsenTonen() {
   sluitKeuze();
   const k = document.createElement('div');

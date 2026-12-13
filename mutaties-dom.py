@@ -1143,6 +1143,7 @@ M = [
     ('lokale backup: bij een half gelukte backup alles naar Downloads', "const elders = bestanden.filter(([naam]) => !inMap.has(naam));", "const elders = inMap.size === bestanden.length ? [] : bestanden;"),
     ('lokale backup: half gelukt heet geen toegang', "if (backupMap && !inMap.size) sluitMelding(id, ['Geen toegang", "if (backupMap && elders.length) sluitMelding(id, ['Geen toegang"),
     ('letterlijk: @ na een spatie zoekt toch een map', "if (!tk.letterlijk && (naam[0] === '@' || naam[0] === '=')) { atToevoegen(inp, soort); return; }", "if (naam[0] === '@' || naam[0] === '=') { atToevoegen(inp, soort); return; }"),
+    ('sneltoetsen: de regel in Instellingen doet niets', "$('btnSneltoetsen').addEventListener('click', () => sneltoetsenTonen());", ""),
     ('filters: Nu op vandaag niet groen', "filterKleuren(b, aan, dag || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag", "filterKleuren(b, aan, FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag"),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lichtDag) b.classList.add('licht');", ""),

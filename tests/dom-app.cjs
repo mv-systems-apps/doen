@@ -859,7 +859,7 @@ module.exports = async () => {
     controle('Gedaan: Alt+V zet de vlag aan en uit, Alt+H Herhaal', v1 === true && vlag() === false && gh1 === true && gh() === false);
     await alt('Slash', '?', true);
     const k = d.getElementById('keuze');
-    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken,Periodes en schakelaars,In de lijst,Weergave,Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
+    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken,Zoekvak (tekens vooraan),Periodes en schakelaars,In de lijst,Weergave,Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
     w.eval('sluitKeuze()'); await stil(30);
     /* Hints: met een muis krijgt een knop zonder zichtbare tekst zijn naam en de toets; zonder muis of met de instelling uit niet. */
     d.getElementById('tab-doen').click(); await stil(80);
@@ -874,6 +874,9 @@ module.exports = async () => {
     { d.getElementById('tab-mappen').click(); await stil(80); const mn = d.querySelector('#mapLijst .maprij[data-id] button.nm'); const tm = await over(mn);
       controle('ook niet als die knop een eigen naam voor de schermlezer heeft (de naam van een map)', !!mn.getAttribute('aria-label') && tm === '', tm); d.getElementById('tab-doen').click(); await stil(80); }
     d.getElementById('kopMenuKnop').click(); await stil(40);
+    { w.__doen.sluitKeuze(); await stil(30); d.getElementById('btnSneltoetsen').click(); await stil(60); const k2 = d.getElementById('keuze');
+      controle('Instellingen › App: Sneltoetsen en zoektekens opent hetzelfde overzicht (ook op de telefoon), met de groep Zoekvak en de spatie (13 dec)', !!k2 && k2.getAttribute('aria-label') === 'Sneltoetsen' && [...k2.querySelectorAll('h4')].some((x) => /^Zoekvak/.test(x.textContent)) && /Spatie\s*Letterlijk: de tekens tellen niet/.test(k2.textContent.replace(/\s+/g, ' ')), k2 ? [...k2.querySelectorAll('h4')].map((x) => x.textContent).join() : 'geen venster');
+      w.__doen.sluitKeuze(); await stil(30); }
     const mi = [...d.querySelectorAll('#sorteerMenu button')].find((b) => /Sneltoetsen \(Alt\+\?\)/.test(b.textContent));
     controle('het menu van de titelbalk (met een muis): Sneltoetsen (Alt+?)', !!mi); if (mi) { mi.click(); await stil(40); }
     controle('een tik daarop opent het overzicht', !!d.getElementById('keuze') && d.getElementById('keuze').getAttribute('aria-label') === 'Sneltoetsen'); w.eval('sluitKeuze()'); await stil(30);
