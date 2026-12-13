@@ -1176,3 +1176,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   map en overig. Tab, spatie en pijltjes vullen bij # nog niet aan (alleen bij @ en =); voorstel ligt voor.
 - Gemeld: met Herhaal aan toonde Alles ook de lijsten zonder herhalende items. Bij Alles blijft een lege lijst bewust
   staan, maar de Herhaal-knop telde daar niet als filter (het teken & wel). Nu wel; kerntest erbij.
+- Alleen morgen in het rechtermuismenu van Nu (alleen laptop, zo gevraagd): los van de week, want morgen kan in de
+  volgende week vallen. Vastgezet blijft erboven staan, zoals bij elk filter.

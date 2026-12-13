@@ -2129,6 +2129,17 @@ module.exports = async () => {
     const r1 = await rechts(); [...d.querySelectorAll('.rijmenu button')][0].click(); await stil(80);
     const r2 = await rechts(); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(40);
     controle('het menu van de knop Nu: bovenaan "Alleen vandaag"; gekozen: het filter staat op vandaag en het menu zegt "Hele week"', r1[0] === 'Alleen vandaag' && namen() === alleenDag && w.__doen.lijstenStand.vandaag === true && r2[0] === 'Hele week', r1.join() + ' / ' + r2.join());
+    /* Alleen morgen (13 dec): alleen in dit menu. Los van de week: ook als morgen in de volgende week valt. */
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iv6', velden: { naam: 'Morgen', datum: dag(1) } }], huis)); await stil(80);
+    const kies = async (naam) => { await rechts(); [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === naam).click(); await stil(80); };
+    controle('het menu op vandaag: Hele week en Alleen morgen (niet Alleen vandaag); het menu op de week: Alleen vandaag en Alleen morgen', r2.slice(0, 2).join() === 'Hele week,Alleen morgen' && r1.slice(0, 2).join() === 'Alleen vandaag,Alleen morgen', r1.join() + ' / ' + r2.join());
+    await kies('Alleen morgen');
+    controle('Alleen morgen: alleen wat morgen speelt; de knop heet Morgen en telt 1', namen() === 'Morgen' && w.__doen.lijstenStand.vandaag === 'morgen' && knop(1).dataset.dag === 'morgen' && knop(1).getAttribute('aria-label') === 'Morgen, 1' && knop(1).getAttribute('aria-pressed') === 'true', namen() + ' ' + knop(1).getAttribute('aria-label'));
+    const r3 = await rechts(); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(40);
+    controle('het menu op morgen: Hele week en Alleen vandaag', r3.slice(0, 2).join() === 'Hele week,Alleen vandaag', r3.join());
+    knop(1).click(); await stil(80);
+    controle('nog een tik op de knop: weer de hele week', w.__doen.lijstenStand.vandaag === false && !knop(1).dataset.dag, String(w.__doen.lijstenStand.vandaag));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'weg', soort: 'item', id: 'iv6' }], huis)); await stil(80);
     w.eval('metMuis = () => false');
     /* De dubbeltik (het gebaar, hier sorteren) op Nu: de wissel van de eerste tik wordt teruggezet. */
     w.eval('filterGebaar.d = "sort"'); await slaap(450); knop(1).click(); await stil(60); if (w.__doen.lijstenStand.vandaag) { await slaap(450); knop(1).click(); await stil(60); }

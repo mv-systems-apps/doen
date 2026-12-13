@@ -417,7 +417,7 @@ function blokkenOmgeving() {
   const Kk = kern();
   const opPrio = (/^const opPrio = [^\n]*$/m.exec(scripts) || [''])[0];
   if (!opPrio) throw new Error('opPrio niet gevonden');
-  const ctx = vm.createContext({ actieGroep: Kk.actieGroep, inFilter: Kk.inFilter, SORTEER: new Intl.Collator('nl', { sensitivity: 'base', numeric: true }), sorteerDatum: false, Map, Set });
+  const ctx = vm.createContext({ actieGroep: Kk.actieGroep, inFilter: Kk.inFilter, totVandaag: Kk.totVandaag, opMorgen: Kk.opMorgen, SORTEER: new Intl.Collator('nl', { sensitivity: 'base', numeric: true }), sorteerDatum: false, Map, Set });
   vm.runInContext(opPrio + '\n' + functieBron('blokVolgorde') + '\n' + functieBron('uitgesteldStand') + '\n' + functieBron('lijstenBlokken') + '\n;this.__b = lijstenBlokken;', ctx);
   return ctx.__b;
 }
@@ -447,6 +447,12 @@ controle('lijstenBlokken: in een filter verdwijnen lege lijsten en Nieuw; Vastge
 controle('lijstenBlokken: Alles met Herhaal aan is ook een filter: geen lege lijsten (13 dec); zonder Herhaal wel', () => {
   const B = blokkenOmgeving(), ac = [it('h', { lijst: 'l1', herhaal: 'week', datum: VDG, eind: VDG }), it('g', { lijst: 'l1' })];
   return gelijk(blokSleutels(B(stBasis({ acties: ac, herhaal: true }))) + ' | ' + blokSleutels(B(stBasis({ acties: ac }))), 'lijst:l1=h | lijst:l1=g+h lijst:l2=');
+});
+controle('lijstenBlokken: Alleen morgen (13 dec) toont wat morgen afloopt, ook als morgen in de volgende week valt (dan zit het niet in Nu)', () => {
+  const B = blokkenOmgeving(), zo = '2026-11-22', ma = '2026-11-23'; // VDG is een zaterdag; zondag is morgen, maandag niet
+  const ac = [it('v', { lijst: 'l1', datum: VDG, eind: VDG }), it('m', { lijst: 'l1', datum: zo, eind: zo }), it('o', { lijst: 'l1', datum: ma, eind: ma }), it('z', { lijst: 'l1' })];
+  const zondagVandaag = B(Object.assign(stBasis({ acties: [it('m2', { lijst: 'l1', datum: ma, eind: ma }), it('v2', { lijst: 'l1', datum: zo, eind: zo })], actief: 'nu', alleenVandaag: 'morgen' }), { vandaag: zo }));
+  return gelijk(blokSleutels(B(stBasis({ acties: ac, actief: 'nu', alleenVandaag: 'morgen' }))) + ' | ' + blokSleutels(zondagVandaag), 'lijst:l1=m | lijst:l1=m2');
 });
 controle('lijstenBlokken: zoeken en Eén lijst: één blok zonder kop, vastgezet eerst, geen apart Vastgezet', () => {
   const B = blokkenOmgeving();
@@ -523,7 +529,7 @@ controle('vegen: elke rij uit VEEG_RIJ heeft touch-action pan-y (ook bij Inzoome
 });
 
 /* ================= kern: bestand en samenvoegen ================= */
-function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, bolRegel, numRegel, vetDelen, notitieHtml, bolTekst, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
+function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, bolRegel, numRegel, vetDelen, notitieHtml, bolTekst, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
 const K = kern();
 const NU = new Date(2026, 10, 21, 10, 0); // za 21-11-2026 10:00 lokale tijd
 /* Een bestand opbouwen: B({ items, archief, ... }) → JSON-tekst met versie. */

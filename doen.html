@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-nF81Vr3mDljcz9XX8KnGDNf3PcGtD/H3IwospcsIcY8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-6/47jvOodWHanzyN7Ar6mNMBTC3XwTq0MrQXqO62JuQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -2676,6 +2676,8 @@ function maandenTerug(datum, n) {
   return datumTekst(new Date(j, m, Math.min(d, laatste)));
 }
 function totVandaag(d, vandaag) { return !!periodeSoort(d) && periodeGrenzen(d).eind <= vandaag; }
+/* Morgen (13 dec): wat morgen afloopt (een dag morgen, of een periode met morgen als laatste dag). */
+function opMorgen(d, vandaag) { return !!periodeSoort(d) && periodeGrenzen(d).eind === verschuif(vandaag, 1, 'dag'); }
 function inFilter(d, filter, vandaag) { return filter === 'alles' || filterBand(d, vandaag) === filter; }
 /* Een andere soort periode kiezen: rond de huidige (of vandaag). */
 function naarSoort(d, soort, vandaag) {
@@ -7442,7 +7444,12 @@ document.addEventListener('contextmenu', (e) => {
   if (f.getAttribute('aria-pressed') !== 'true') return; // alleen op het gekozen filter
   const ic = { sort: SORT_DATUM, indeling: LIJST_IC, donker: MAAN_IC(ACCENT) }, keuzes = [];
   /* Nu (13 dec): bovenaan de wissel tussen de hele week en alleen vandaag (wat nog een tik op de knop ook doet). */
-  if (f.dataset.filter === 'nu') keuzes.push(['<span class="vandaagic">' + svgIcoon(VANDAAG_PAD, 'currentColor', 20) + '</span>', f.dataset.dag ? 'Hele week' : 'Alleen vandaag', () => f.click(), 'vandaag']);
+  if (f.dataset.filter === 'nu') {
+    const zet = (w) => () => { lijstenStand.vandaag = w; tekenLijsten(); }, ring = (kl) => '<span' + (kl ? ' class="vandaagic"' : '') + '>' + svgIcoon(VANDAAG_PAD, kl ? 'currentColor' : FILTER_KLEUR.nu, 20) + '</span>';
+    if (f.dataset.dag) keuzes.push([svgIcoon(FILTER_PAD.nu(FILTER_KLEUR.nu), FILTER_KLEUR.nu, 20), 'Hele week', zet(false), 'week']);
+    if (f.dataset.dag !== '1') keuzes.push([ring(true), 'Alleen vandaag', zet(true), 'vandaag']);
+    if (f.dataset.dag !== 'morgen') keuzes.push([ring(false), 'Alleen morgen', zet('morgen'), 'morgen']); // 13 dec: alleen hier (laptop)
+  }
   for (const g of ['h', 'd']) { const w = filterGebaar[g]; if (w !== 'niets' && !keuzes.some((k) => k[3] === w)) keuzes.push([ic[w], FILTERGEBAAR_NAAM[w], () => filterGebaarDoen(g), w]); }
   if (keuzes.length) rijMenuOpen(f, e.clientX, e.clientY, null, keuzes);
 });
@@ -10092,7 +10099,8 @@ function lijstenBlokken(st) {
   /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
   /* Nieuw: alleen bij Alles, in een eigen blok; niet bij Ooit (daar staat alleen wat bewust geen datum heeft). */
   /* Nu met nog een tik (13 dec): alleen te laat en vandaag. */
-  const inF = (a) => !actief || (actief === 'ooit' && a.inbox ? false : inFilter(a.datum, actief, vandaag) && !(alleenVandaag && actief === 'nu' && !totVandaag(a.datum, vandaag)));
+  /* Alleen morgen (13 dec; rechtermuismenu van Nu): los van de week, want morgen kan in de volgende week vallen. */
+  const inF = (a) => !actief || (actief === 'nu' && alleenVandaag === 'morgen' ? opMorgen(a.datum, vandaag) : actief === 'ooit' && a.inbox ? false : inFilter(a.datum, actief, vandaag) && !(alleenVandaag && actief === 'nu' && !totVandaag(a.datum, vandaag)));
   const nieuwRijen = !z && (!actief || actief === 'alles') ? open.filter((a) => a.inbox && (!gekozen || a.b === gekozen)).concat(zichtN.filter((n) => n.inbox && (!gekozen || n.b === gekozen))) : [];
   const inNieuw = new Set(nieuwRijen.map((a) => a.id));
   const openF = open.filter(inF);
@@ -10239,14 +10247,14 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
     const aan = actief === k;
     /* Nu met nog een tik (13 dec): alleen vandaag (te laat en vandaag); de knop toont dan de stip in de ring en telt
        alleen dat. Nog een tik: weer de hele week. */
-    const dag = k === 'nu' && aan && !zoekend && lijstenStand.vandaag, tal = dag ? open.filter((a) => totVandaag(a.datum, vandaag)).length : n;
+    const dag = k === 'nu' && aan && !zoekend && lijstenStand.vandaag, morgen = dag === 'morgen', tal = morgen ? open.filter((a) => opMorgen(a.datum, vandaag)).length : dag ? open.filter((a) => totVandaag(a.datum, vandaag)).length : n;
     const lichtDag = k === 'nu' && !dag && licht.vandaag; // . in het vak: de stip in de ring, groen (gekozen: gevuld; anders een kader)
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'filter'; b.dataset.toets = 'Alt+' + (5 + FILTER_SOORTEN.indexOf(k)); b.dataset.uitleg = dag ? FILTER_UITLEG.vandaag : FILTER_UITLEG[k];
-    b.dataset.filter = k; if (dag) b.dataset.dag = '1';
+    b.type = 'button'; b.className = 'filter'; b.dataset.toets = 'Alt+' + (5 + FILTER_SOORTEN.indexOf(k)); b.dataset.uitleg = morgen ? 'Morgen' : dag ? FILTER_UITLEG.vandaag : FILTER_UITLEG[k];
+    b.dataset.filter = k; if (dag) b.dataset.dag = morgen ? 'morgen' : '1';
     b.setAttribute('aria-pressed', String(aan));
-    b.setAttribute('aria-label', (dag ? 'Vandaag' : FILTER_LANG[k]) + ', ' + tal);
-    b.innerHTML = filterKleuren(b, aan, dag || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag : FILTER_PAD[k], 20) + '<span class="n">' + tal + '</span>';
+    b.setAttribute('aria-label', (morgen ? 'Morgen' : dag ? 'Vandaag' : FILTER_LANG[k]) + ', ' + tal);
+    b.innerHTML = filterKleuren(b, aan, (dag && !morgen) || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag : FILTER_PAD[k], 20) + '<span class="n">' + tal + '</span>';
     if (lichtDag) b.classList.add('licht');
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
