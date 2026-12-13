@@ -1204,3 +1204,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeld: het taglijstje kwam in een notitie niet altijd op. Oorzaak: het sloot bij elke verschuiving van het scherm,
   ook als de app zelf schoof (veld groeit, cursor in beeld, toetsenbord op); sinds 18fc schuift de app vaker. In een
   notitie schuift het lijstje nu mee met de typregel en sluit het pas als die uit beeld is.
+- Schakelaars aan (keuze A): alleen een rand, de lichte vulling is weg (rustiger, en duidelijker naast het volle vlak
+  van de periode). Gevonden bij het vergelijken: het aantal naast de vlag was uit grijs en aan gekleurd, terwijl de
+  aantallen op Lijsten altijd de kleur van hun icoon hebben; en de rand viel weg zolang de knop na een tik de focus
+  hield (stilfocus haalde elke schaduw weg). Beide rechtgezet.

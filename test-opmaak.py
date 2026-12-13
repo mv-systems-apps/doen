@@ -549,6 +549,21 @@ async def main():
           for (const [id, v] of vast) handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld: 'vast', oud: '', nieuw: v }], gekozen));
           pinElders = oudPin; lijstenStand.filter = oudF; tekenLijsten(); await w(); return uit; }''')
         check('lege kop Vastgezet: het aantal 0 staat recht onder de aantallen van de lijstkoppen', r == '0/true', r)
+        # Schakelaars aan (13 dec): alleen een rand, geen vulling (Herhaal op Lijsten, vlag en Herhaal in Gedaan), ook als
+        # de knop na een tik de focus houdt; het aantal naast de vlag heeft aan én uit de kleur van de vlag.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), uit = [];
+          const leeg = (e) => { const m = getComputedStyle(e).backgroundColor.match(/[0-9.]+/g) || []; return m.length === 4 && +m[3] === 0; }, rand = (e) => getComputedStyle(e).boxShadow !== 'none';
+          window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; lijstenStand.herhaal = true; tekenLijsten(); await w();
+          const h = document.querySelector('#doenFilters .aanuit'); uit.push(h.getAttribute('aria-pressed') === 'true' && rand(h) && leeg(h));
+          lijstenStand.herhaal = false; tekenLijsten(); await w();
+          window.__doen.gedaanOpenen(); await w();
+          const vlag = () => document.querySelector('#gedaanScherm .gedaanvolg'), kleur = () => [getComputedStyle(vlag().querySelector('.n')).color, getComputedStyle(vlag()).getPropertyValue('--schakel').trim()];
+          const uitKleur = getComputedStyle(vlag().querySelector('.n')).color, grijs = getComputedStyle(document.querySelector('#gedaanScherm .gedaanfilter:not(.aanuit) ~ * .n, #gedaanScherm .n') || vlag()).color;
+          vlag().click(); await w(); vlag().classList.add('stilfocus'); vlag().focus(); await w();
+          uit.push(vlag().getAttribute('aria-pressed') === 'true' && rand(vlag()) && leeg(vlag()) && getComputedStyle(vlag().querySelector('.n')).color === uitKleur);
+          const d = document.createElement('span'); d.style.color = 'var(--grijs)'; document.body.appendChild(d); uit.push(uitKleur !== getComputedStyle(d).color); d.remove();
+          vlag().click(); await w(); window.__doen.gedaanSluiten(); await w(); return uit.join('/'); }''')
+        check('schakelaars aan: alleen een rand, geen vulling, ook met de focus; het aantal naast de vlag altijd in de kleur van de vlag (niet grijs)', r == 'true/true/true', r)
         # Vensters met velden (13 dec): met een laag zichtbaar deel (toetsenbord open) staat de kop bovenaan en de
         # knoppenrij met Opslaan onderaan in beeld, alleen de velden schuiven, het veld met de cursor staat er helemaal
         # in met ruimte eronder; daarna (toetsenbord dicht) staat alles weer bovenaan en is de naam niet afgekapt.
@@ -629,7 +644,7 @@ async def main():
           window.__doen.toonScherm('doen'); await w(); return uit.join('/'); }''')
         check('Instellingen: Archief opruimen is een eigen regel (label en pijl; 13 dec: het aantal staat onder Gedaan bijhouden), 44 px of hoger, tussen Terugzetten kan en Logboek, even breed', r == 'true/true/true/true/true', r)
         # Schakelaars (12 dec): Herhaal op Lijsten en vlag en Herhaal in Gedaan krijgen aan een kader in hun eigen kleur
-        # met een licht vlak (geen vol vlak); de gekozen periode houdt zijn volle vlak; in licht en donker leesbaar.
+        # zonder vulling (13 dec; geen vol vlak); de gekozen periode houdt zijn volle vlak; in licht en donker leesbaar.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = [];
           const lum = (c) => { const [r, g, b] = c.match(/[0-9.]+/g).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
           for (const stand of ['uit', 'aan']) { donkerZetten({ stand }); window.__doen.toonScherm('doen'); lijstenStand.filter = 'nu'; lijstenStand.herhaal = true; tekenLijsten(); await w();

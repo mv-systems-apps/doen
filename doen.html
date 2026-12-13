@@ -397,8 +397,7 @@
   .gedaanrij .volgteken{flex-shrink:0;display:inline-flex;vertical-align:-2px;margin-right:6px} /* vooraan de naam (12 dec) */
   .gedaanvolgplek{display:flex;margin-left:1px} /* dicht bij het aantal van het doosje (12 dec) */
   .wdkop .gedaanfilter.gedaanvolg{width:auto;min-width:34px;padding:0 7px} /* zo breed als vlag en aantal samen */
-  .gedaanvolg .n{font-size:17px;color:var(--grijs);margin-left:4px} /* zoals het aantal bij het doosje */
-  .gedaanvolg[aria-pressed="true"] .n{color:var(--schakel)} /* aan is een kader met een lichte tint (geen vol vlak meer): wit was in de lichte stand niet te lezen (13 dec) */
+  .gedaanvolg .n{font-size:17px;color:var(--schakel);margin-left:4px} /* altijd in de kleur van de vlag, zoals de aantallen bij de filters van Lijsten (13 dec) */
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
@@ -487,8 +486,10 @@
   #keuze .toetsen dl{margin:0;display:grid;grid-template-columns:max-content 1fr;align-items:start;gap:4px 16px;font-size:17px}
   #keuze .toetsen dt{font-weight:600;white-space:nowrap}
   #keuze .toetsen dd{margin:0;color:var(--tekst)}
-  .filter.licht[aria-pressed="false"]{box-shadow:inset 0 0 0 1.5px var(--vandaag);background:color-mix(in srgb,var(--vandaag) 12%,transparent) !important;border-radius:var(--r)}
-  .aanuit[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--schakel);background:color-mix(in srgb,var(--schakel) 12%,transparent) !important;border-radius:var(--r)}
+  /* Een schakelaar die aan staat heeft alleen een rand in zijn eigen kleur (13 dec: de lichte vulling is weg); een vol
+     vlak is de gekozen periode. */
+  .filter.licht[aria-pressed="false"]{box-shadow:inset 0 0 0 1.5px var(--vandaag);background:transparent !important;border-radius:var(--r)}
+  .aanuit[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--schakel);background:transparent !important;border-radius:var(--r)}
   .filter{flex:1 1 0;min-width:0;height:40px;border:0;font-size:17px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:0 4px}
   .filter svg{flex-shrink:0}
   .filter .n{font-weight:400}
@@ -862,6 +863,7 @@
      en een los vak krijgt een rand in het accent. */
   input:focus,input:focus-visible{outline:none}
   .stilfocus:focus-visible{outline:none !important;box-shadow:none !important}
+  .aanuit.stilfocus[aria-pressed="true"]:focus-visible{box-shadow:inset 0 0 0 1.5px var(--schakel) !important} /* de rand van aan blijft, ook met de focus na een tik (13 dec) */
   .invoerbalk:focus-within{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.35)}
   .veld input:focus{border-color:var(--accent)}
   /* Gedane hoeken, op één plek: knoppen en velden --r (6px), kaarten en lijsten --rk (10px). Containers
