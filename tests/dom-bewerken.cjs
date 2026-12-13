@@ -87,7 +87,7 @@ module.exports = async () => {
     wE.__doen.actieOpenen(id); await stil(30);
     await esc();
     controle('Escape sluit de editor zonder wijzigingen', dE.getElementById('actieScherm').hidden);
-    /* Alleen een tik op de knop Tag (12 dec, Mark): er staat een losse # onderaan, maar dat is geen wijziging. */
+    /* Alleen een tik op de knop Tag (12 dec): er staat een losse # onderaan, maar dat is geen wijziging. */
     wE.__doen.actieOpenen(id); await stil(30);
     { const nt = dE.getElementById('actieNotitie'), voor = nt.value; nt.focus(); [...dE.querySelectorAll('#actieScherm .notknop')].find((b) => b.getAttribute('aria-label') === 'Tag').click(); await stil(30);
       const metHek = /(^|\n)#$/.test(nt.value) && nt.value !== voor;
@@ -815,7 +815,7 @@ module.exports = async () => {
       controle('bewerkscherm: Opslaan zonder iets te kiezen: blijft in Nieuw', r('un004').inbox === '1'); }
     w.close();
   }
-  /* 5zEG. Opsommingen in een notitie (13 dec, Mark): een regel met streepje en spatie krijgt in beeld een bolletje (het
+  /* 5zEG. Opsommingen in een notitie (13 dec): een regel met streepje en spatie krijgt in beeld een bolletje (het
      bestand blijft gewone tekst); een derde notitieknop Opsomming; Enter gaat door met een streepje. */
   if (deel('5zEG opsommingen in een notitie (13 dec)')) {
     const od = onedrive('actie;Boodschappen;notitie=x\nactie;Gewoon;notitie=y\n');
@@ -860,7 +860,7 @@ module.exports = async () => {
     /* Het venster van een Gedaan-regel heeft dezelfde knoppen. */
     w.close();
   }
-  /* 5zEH. Genummerde lijstjes en de schakelaar Lijstjes (13 dec, Mark): "1. tekst" is een genummerde regel; Enter telt
+  /* 5zEH. Genummerde lijstjes en de schakelaar Lijstjes (13 dec): "1. tekst" is een genummerde regel; Enter telt
      door en schuift de regels eronder op; een vierde notitieknop Nummer; Instellingen › Notities › Lijstjes. */
   if (deel('5zEH genummerde lijstjes en de schakelaar Lijstjes (13 dec)')) {
     const od = onedrive('actie;Stappen;notitie=x\nactie;Leeg\n');
@@ -906,7 +906,7 @@ module.exports = async () => {
     w.close();
     { const w2 = await start(od, { lijstjes: '0' }); await rust(800); controle('de instelling is bij het starten gelezen', w2.eval('lijstjes') === false); w2.close(); }
   }
-  /* 5zEI. Vet, de leesstand in het bewerkscherm en kopiëren met opmaak (13 dec, Mark). */
+  /* 5zEI. Vet, de leesstand in het bewerkscherm en kopiëren met opmaak (13 dec). */
   if (deel('5zEI vet, leesstand in het bewerkscherm, kopiëren met opmaak (13 dec)')) {
     const od = onedrive('actie;Schilder;notitie=x\nactie;Kaal;notitie=gewoon\nactie;Leeg\n');
     const w = await start(od); await rust(800); const d = w.document;
@@ -928,7 +928,7 @@ module.exports = async () => {
     /* De tik: het stukje tekst onder de tik kent zijn plek ("wit" begint op plek 29 van de getypte tekst). */
     { const b = [...lees().querySelectorAll('b')].find((x) => x.textContent === 'wit'), knoop = b.firstChild;
       /* Met de muis zit er tijd tussen indrukken en loslaten; in die tijd mag de tekst niet opnieuw opgebouwd worden, anders
-         is het aangeklikte stukje weg en komt de klik niet aan (13 dec, gemeld door Mark). */
+         is het aangeklikte stukje weg en komt de klik niet aan (13 dec, gemeld door de gebruiker). */
       b.dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true })); await stil(40);
       controle('na het indrukken van de muis op de opgemaakte notitie staat hetzelfde stukje tekst er nog (de klik komt aan)', lees().contains(knoop) && b.isConnected);
       d.caretPositionFromPoint = () => ({ offsetNode: knoop, offset: 2 });

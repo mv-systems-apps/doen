@@ -667,7 +667,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zEF. Stap 5 (12 dec, Mark): slepen met de muis. Op Lijsten een regel naar de kop van een lijst (ook Zonder lijst)
+  /* 5zEF. Stap 5 (12 dec): slepen met de muis. Op Lijsten een regel naar de kop van een lijst (ook Zonder lijst)
      slepen zet het item in die lijst, met Ongedaan maken; alleen met de muis; de eigen lijst is geen doel; Escape breekt af. */
   if (deel('5zEF slepen met de muis naar een lijst (12 dec)')) {
     const od = onedrive('');
@@ -710,7 +710,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zEE. Stap 4 (12 dec, Mark): knoppen bij de muis. Op de regel onder de muis (of met de focus) een rijtje: afronden en
+  /* 5zEE. Stap 4 (12 dec): knoppen bij de muis. Op de regel onder de muis (of met de focus) een rijtje: afronden en
      volgen, punaise, uitstellen, leesvenster; in Gedaan terugzetten, volgen, leesvenster. Alleen met een muis, en uit te
      zetten in Instellingen. */
   if (deel('5zEE knoppen bij de muis (12 dec)')) {
@@ -739,13 +739,27 @@ module.exports = async () => {
     d.querySelectorAll('.muisbalk .muisknop')[4].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
     const lees = d.getElementById('keuze');
     controle('klik op het oog: het leesvenster van die regel', !!lees && /Aap/.test(lees.textContent), lees ? lees.textContent.slice(0, 40) : 'geen venster'); w.__doen.sluitKeuze(); await stil(30);
-    /* Vandaag (13 dec, Mark): links van de punaise; zet de datum op vandaag, groen als dat al zo is. */
+    /* Vandaag (13 dec): links van de punaise; zet de datum op vandaag, groen als dat al zo is. */
     { const dag = w.eval('datumTekst(new Date())'), vk = () => d.querySelectorAll('.muisbalk .muisknop')[1], klikVk = async () => { vk().dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80); await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop')); };
       await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
       const grijs = !!vk().querySelector('.vandaagic.uit') && vk().querySelectorAll('circle').length === 2; await klikVk();
       controle('klik op Vandaag: de datum staat op vandaag, de knop is dan groen (eerst grijs); het bewerkscherm opent niet', grijs && rec('iu100').datum === dag && !!vk().querySelector('.vandaagic') && !vk().querySelector('.vandaagic.uit') && d.getElementById('actieScherm').hidden, grijs + ' ' + rec('iu100').datum);
-      await klikVk();
+      const md = () => d.getElementById('meldingen'), ongedaan = () => [...md().querySelectorAll('button')].filter((k) => /Ongedaan/.test(k.textContent)).pop();
+      controle('na Vandaag: een melding met Ongedaan maken', /Aap staat op vandaag\./.test(md().textContent) && !!ongedaan(), md().textContent);
+      ongedaan().click(); await stil(80);
+      controle('Ongedaan maken: de datum is weer wat hij was (leeg)', !rec('iu100').datum, rec('iu100').datum);
+      await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop')); await klikVk(); await klikVk();
       controle('nog een klik op Vandaag: de datum blijft vandaag', rec('iu100').datum === dag, rec('iu100').datum);
+      /* Uitgesteld: Vandaag haalt ook het uitstel weg; Ongedaan maken zet beide terug. Herhalend met een periode: geen knop. */
+      w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iu110', velden: { naam: 'Dassen', lijst: 'lu001', datum: dag, uitgesteld: '1' } }, { actie: 'nieuw', soort: 'item', id: 'iu111', velden: { naam: 'Egel', lijst: 'lu001', datum: w.eval("weekVan(datumTekst(new Date()))"), herhaal: 'week' } }], huis)); await stil(80);
+      const vdg = (id) => w.eval("(rijMenuKeuzes({ merk: { id: '" + id + "' } }).find((k) => k[0] === 'iconen') || [0, []])[1].find((k) => k[3] === 'vandaag')");
+      const wasAan = vdg('iu110')[4]; w.eval("(rijMenuKeuzes({ merk: { id: 'iu110' } }).find((k) => k[0] === 'iconen'))[1].find((k) => k[3] === 'vandaag')[2]()"); await stil(80);
+      controle('een uitgesteld item met de datum van vandaag: Vandaag staat nog niet aan (grijs)', wasAan === false, String(wasAan));
+      controle('Vandaag op een uitgesteld item (de datum was al vandaag): het uitstel is weg', !rec('iu110').uitgesteld && rec('iu110').datum === dag, JSON.stringify(rec('iu110')));
+      ongedaan().click(); await stil(80);
+      controle('Ongedaan maken zet het uitstel terug', rec('iu110').uitgesteld === '1', JSON.stringify(rec('iu110')));
+      { const m = w.eval("rijMenuKeuzes(veegActies(document.querySelector('.actierij[data-id=\"iu111\"]')))"), ic = (m.find((k) => k[0] === 'iconen') || [0, []])[1].map((k) => k[1]).join();
+        controle('een herhalende actie met een periode (een week) heeft geen Vandaag; de punaise wel', !/Vandaag/.test(ic) && /Vastzetten/.test(ic), ic + ' ' + JSON.stringify(rec('iu111'))); }
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iu109', velden: { naam: 'Zomaar een notitie', soort: 'notitie', lijst: 'lu001' } }], huis)); await stil(80);
       await over(d.getElementById('tab-doen')); await over(rij('iu109').querySelector('.tekstknop'));
       controle('een notitie heeft geen Vandaag (geen datum)', !!balk() && !/Vandaag/.test(namen()) && /Vastzetten/.test(namen()), namen()); }
@@ -769,7 +783,7 @@ module.exports = async () => {
     { const w2 = await start(od, { muisknoppen: '0' }); await rust(800); controle('de instelling is bij het starten gelezen', w2.eval('muisknoppen') === false); w2.close(); }
   }
 
-  /* 5zED. Stap 3 (12 dec, Mark): het toetsenbord in de lijst: pijltjes, Home en End, Alt+J, pijl omlaag vanuit het zoekvak,
+  /* 5zED. Stap 3 (12 dec): het toetsenbord in de lijst: pijltjes, Home en End, Alt+J, pijl omlaag vanuit het zoekvak,
      spatie en Shift+spatie, pijl links en rechts op een kop, de toetsen op een regel, en typen dat naar het zoekvak gaat. */
   if (deel('5zED toetsenbord in de lijst (12 dec)')) {
     const od = onedrive('');
@@ -818,7 +832,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zEC. Stap 2 (12 dec, Mark): sneltoetsen voor periodes en schakelaars, het overzicht (Alt+? en het menu), hints bij
+  /* 5zEC. Stap 2 (12 dec): sneltoetsen voor periodes en schakelaars, het overzicht (Alt+? en het menu), hints bij
      knoppen (alleen met een muis, uit te zetten). */
   if (deel('5zEC sneltoetsen voor filters, overzicht en hints (12 dec)')) {
     const od = onedrive('');

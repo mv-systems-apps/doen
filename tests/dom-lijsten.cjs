@@ -256,7 +256,7 @@ module.exports = async () => {
     knop('Ooit').click(); await stil(20);
     controle('Ooit: alleen zonder periode', koppen() === '' && namen() === 'Zomaar', koppen() + ' ' + namen());
     wF.__doen.handelen([{ actie: 'zet', soort: 'item', id: wF.__doen.acties.find((a) => a.naam === 'Volgend jaar').id, veld: 'herhaal', oud: '', nieuw: 'jaar' }]); await stil(20);
-    /* Herhaal is een schakelaar (12 dec, Mark): binnen de gekozen periode; de periode blijft gekozen. */
+    /* Herhaal is een schakelaar (12 dec): binnen de gekozen periode; de periode blijft gekozen. */
     knop('Herhalend').click(); await stil(20);
     controle('Herhaal aan binnen Ooit: niets (wat herhaalt heeft een datum); Ooit blijft gekozen, Herhaal aan met een kader (geen vol vlak)', namen() === '' && /Ooit:0\*,Herhalend:0\*$/.test(knoppen()) && knop('Herhalend').classList.contains('aanuit') && !knop('Herhalend').style.background, knoppen() + ' ' + namen());
     knop('Alles').click(); await stil(20);
@@ -2062,7 +2062,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zEJ. De datumregel (13 dec, Mark): de datum is grijs, het eerste woord draagt de nadruk (vet): te laat rood (het
+  /* 5zEJ. De datumregel (13 dec): de datum is grijs, het eerste woord draagt de nadruk (vet): te laat rood (het
      aantal of gisteren), vandaag groen (het woord, of de hele periode die vandaag afloopt) met het icoon van Events en een
      dun groen lijntje links van de regel, morgen alleen vet, later niets. */
   if (deel('5zEJ datumregel: nadruk op het eerste woord, icoon en lijntje bij vandaag (13 dec)')) {
@@ -2087,7 +2087,7 @@ module.exports = async () => {
     controle('opmaak: de nadruk is vet; te laat rood en vandaag groen alleen op het woord (en het icoon); de regel zelf heeft geen eigen kleur meer; het lijntje is 2 px groen', /\.wanneer \.dw\{font-weight:700\}/.test(css) && /\.actierij \.wanneer\.laat \.dw\{color:var\(--laat-tekst\)\}/.test(css) && /\.actierij \.wanneer\.vandaag \.dw,\.actierij \.wanneer\.vandaag \.wicoon\{color:var\(--vandaag\)\}/.test(css) && !/\.wanneer\.laat\{color/.test(css) && !/\.wanneer\.vandaag \.pasblok\{color/.test(css) && /\.actierij\.opvandaag\{box-shadow:inset 2px 0 0 var\(--vandaag\)\}/.test(css));
     w.close();
   }
-  /* 5zEK. Filter op vandaag (13 dec, Mark): nog een tik op Nu toont alleen te laat en vandaag (de knop wordt de stip in de
+  /* 5zEK. Filter op vandaag (13 dec): nog een tik op Nu toont alleen te laat en vandaag (de knop wordt de stip in de
      ring en telt alleen dat), nog een tik de hele week; het teken . in het zoekvak doet hetzelfde, met de regel Vandaag in
      het menu van het vergrootglas; met . voeg je niets toe. */
   if (deel('5zEK filter op vandaag: nog een tik op Nu en het teken punt (13 dec)')) {

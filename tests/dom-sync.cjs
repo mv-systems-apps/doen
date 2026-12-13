@@ -1146,7 +1146,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zEN. Alleen op wifi (13 dec, Mark; Instellingen › Synchroniseren, per apparaat, standaard uit): meldt de browser een
+  /* 5zEN. Alleen op wifi (13 dec; Instellingen › Synchroniseren, per apparaat, standaard uit): meldt de browser een
      mobiel netwerk, dan wacht de vaste ronde (niets ophalen, niets versturen); "Nu synchroniseren" gaat één keer toch;
      terug op wifi vanzelf verder. Meldt de browser het soort verbinding niet, dan is de instelling niet te zien. */
   if (deel('5zEN alleen synchroniseren op wifi (13 dec)')) {

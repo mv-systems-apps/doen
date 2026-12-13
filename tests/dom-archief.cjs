@@ -665,7 +665,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zE5. Het vlagfilter (12 dec, Mark): aan = tijdfilter op Alles en alle dagen open; uit = terug naar het filter en de
+  /* 5zE5. Het vlagfilter (12 dec): aan = tijdfilter op Alles en alle dagen open; uit = terug naar het filter en de
      open dagen van daarvoor, tenzij je intussen zelf een tijdfilter koos. */
   if (deel('5zE5 vlagfilter: Alles en alles open, uit terug naar de vorige stand (12 dec)')) {
     const od = onedrive('');
@@ -697,7 +697,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zEA. Zoektekens in Gedaan (12 dec, Mark): & herhaal en > volgen doen hetzelfde als de knoppen; het vergrootglas geeft
+  /* 5zEA. Zoektekens in Gedaan (12 dec): & herhaal en > volgen doen hetzelfde als de knoppen; het vergrootglas geeft
      een menu met volgen, herhaal en tag als één rij iconen. */
   if (deel('5zEA zoektekens en zoekmenu in Gedaan (12 dec)')) {
     const od = onedrive('');
@@ -734,7 +734,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zE9. Gedaan met vlagfilter (12 dec, Mark): een instelling; aan = openen met de vlag aan (Alles, alles open), vlag uit =
+  /* 5zE9. Gedaan met vlagfilter (12 dec): een instelling; aan = openen met de vlag aan (Alles, alles open), vlag uit =
      naar de standaard; niet als je niets volgt en niet vanuit zoeken. */
   if (deel('5zE9 Gedaan met vlagfilter: instelling (12 dec)')) {
     const od = onedrive('');
@@ -907,7 +907,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zEL. Maandkoppen in Gedaan (13 dec, Mark): bij Alles en 3 mnd, als er meer dan één maand staat, een kop per maand boven
+  /* 5zEL. Maandkoppen in Gedaan (13 dec): bij Alles en 3 mnd, als er meer dan één maand staat, een kop per maand boven
      de dagen; de meest recente open, oudere dicht; met de vlag aan en bij zoeken alles open; het jaar erbij als het niet dit
      jaar is; alles klappen gaat ook over de maanden. */
   if (deel('5zEL maandkoppen in Gedaan (13 dec)')) {
@@ -957,7 +957,7 @@ module.exports = async () => {
       controle('alles in één maand: geen maandkop', !d1.querySelector('#scherm-gedaan .gedaanmaand') && d1.querySelectorAll('#scherm-gedaan .gedaanrij').length === 2);
       w1.close(); }
   }
-  /* 5zEM. Archief opruimen (13 dec, Mark): een eenmalige actie in Instellingen voor de gekozen map: kiezen hoe oud, het
+  /* 5zEM. Archief opruimen (13 dec): een eenmalige actie in Instellingen voor de gekozen map: kiezen hoe oud, het
      aantal zien, bevestigen. Alleen gearchiveerde regels; een gedaan item (nog terug te zetten, of gevolgd) blijft. */
   if (deel('5zEM archief opruimen (13 dec)')) {
     const od = onedrive('');

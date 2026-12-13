@@ -977,7 +977,7 @@ module.exports = async () => {
     controle('nergens is de link zelf geopend', open.length === 0, open.join());
     w.close();
   }
-  /* 5zDE. Welke map? in het menu van een item zonder map (8 dec, Mark: B): kiezen verplaatst meteen, zonder
+  /* 5zDE. Welke map? in het menu van een item zonder map (8 dec: B): kiezen verplaatst meteen, zonder
      bewerkscherm; niet meer Nieuw; Ongedaan maken zet hem terug. Een item in een map: Welke lijst?, geen Welke map?. */
   if (deel('5zDE Welke map? in het menu van een item zonder map (8 dec)')) {
     const od = onedrive('actie;Los;inbox=1\n');
@@ -1053,7 +1053,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zEB. Zoektekens in Mappen, het mapscherm en op Lijsten (12 dec, Mark): - in Mappen = de mappen onder Overig; in het
+  /* 5zEB. Zoektekens in Mappen, het mapscherm en op Lijsten (12 dec): - in Mappen = de mappen onder Overig; in het
      mapscherm * = favoriete lijsten, - = ook de lijsten onder Overig, & = wat herhaalt; op Lijsten & = wat herhaalt. */
   if (deel('5zEB zoektekens -, * en & in Mappen, mapscherm en Lijsten (12 dec)')) {
     const od = onedrive('');
@@ -1099,7 +1099,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zE8. Vegen en menu bij mappen en lijsten (12 dec, Mark): het leesvenster zonder dat het tabblad wisselt; het menu
+  /* 5zE8. Vegen en menu bij mappen en lijsten (12 dec): het leesvenster zonder dat het tabblad wisselt; het menu
      met Favoriet, Lezen, Bewerken en (als er een link is) Volg link; de kop van een lijst op Lijsten doet mee. */
   if (deel('5zE8 lezen en menu bij mappen en lijsten (12 dec)')) {
     const od = onedrive('');
@@ -1138,7 +1138,7 @@ module.exports = async () => {
     w.eval('sluitKeuze()'); w.close();
   }
 
-  /* 5zE7. Alles in- of uitklappen op de bovenste inklapkop van Mappen en van het mapscherm (12 dec, Mark). */
+  /* 5zE7. Alles in- of uitklappen op de bovenste inklapkop van Mappen en van het mapscherm (12 dec). */
   if (deel('5zE7 alles klappen in Mappen en het mapscherm (12 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
@@ -1233,7 +1233,7 @@ module.exports = async () => {
       w2.close(); }
   }
 
-  /* 5zEO. Tags in het tabblad Mappen per map (13 dec, Mark): bij # een kopje per map met daaronder de tags van die map
+  /* 5zEO. Tags in het tabblad Mappen per map (13 dec): bij # een kopje per map met daaronder de tags van die map
      (notitie en standaardtags), uit het al geladen overzicht; bij doortypen vallen mappen zonder passende tag weg. */
   if (deel('5zEO tags in Mappen per map (13 dec)')) {
     const od = onedrive('');
