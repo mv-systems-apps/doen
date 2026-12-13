@@ -1124,7 +1124,7 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen', rand = (e) => e ? getComputedStyle(e).borderTopColor : 'geen';
           const meet = async () => { const id = 'vw001'; if (!window.__doen.acties.some((a) => a.id === id)) { window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Vlakproef', datum: window.__doen.datumTekst(new Date()) } }]); await w(); } window.__doen.actieOpenen(id); await w();
             const k = document.getElementById('actieDicht'), nk = document.querySelectorAll('#actieScherm .notknop'), s = [...document.querySelectorAll('#wanneerSoort button')], g = s.find((x) => x.getAttribute('aria-checked') === 'true') || s[0], n = s.filter((x) => x !== g).map(bg).find((x) => x !== 'rgba(0, 0, 0, 0)') || 'rgba(0, 0, 0, 0)';
-            const u = [bg(k), nk.length === 3 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
+            const u = [bg(k), nk.length === 4 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
             u.push(rand(document.getElementById('archiefBewaren'))); return u.join('|'); };
           return await meet(); }''')
         check('knoppen zonder vlak (ook de notitieknoppen), alleen de gekozen keuze met vlak; velden met rand', r == 'rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgb(199, 208, 218)|rgb(199, 208, 218)', r)

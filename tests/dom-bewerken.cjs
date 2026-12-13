@@ -144,7 +144,7 @@ module.exports = async () => {
     const id = (n) => wR.__doen.acties.find((a) => a.naam === n).id;
     wR.__doen.actieOpenen(id('Bellen')); await stil(30);
     const sch = dR.getElementById('actieScherm'), va = dR.getElementById('actieNotitie');
-    controle('actie: drie notitieknoppen in de kop, na de wisselknop (10 dec: log en tag; 13 dec: opsomming; regel boven en onder zijn weg), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Tag,Opsomming'
+    controle('actie: drie notitieknoppen in de kop, na de wisselknop (10 dec: log en tag; 13 dec: opsomming; regel boven en onder zijn weg), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Tag,Opsomming,Nummer'
       && sch.querySelector('.wdkop .notknoppen').previousElementSibling.id === 'actieOmzetten' && !dR.getElementById('actieLees') && !sch.querySelector('label[for="actieNotitie"]') && !sch.querySelector('.notkop'));
     const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Datum bovenaan').dispatchEvent(pd);
     controle('de knoppen nemen de focus niet over (mousedown tegengehouden)', pd.defaultPrevented);
@@ -332,7 +332,7 @@ module.exports = async () => {
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, lezen (6 dec: links), de notitieknoppen, het rondje (11 dec), punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,Opsomming,actieAfronden,actieVolg,Vastzetten,actiePrio,actieDicht'
+    controle('kop: wisselknop, lezen (6 dec: links), de notitieknoppen, het rondje (11 dec), punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,Opsomming,Nummer,actieAfronden,actieVolg,Vastzetten,actiePrio,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: gevuld rondje met vinkje (wat het is; 4 dec), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && !!om.querySelector('circle[fill="#334E68"]') && !!om.querySelector('path[d="M7.6 12.4l3.2 3.2 5.6-6.4"][stroke="#FFFFFF"]') && !om.querySelector('path[d="M4 2h11l5 5v15H4z"]')
@@ -837,7 +837,7 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); await stil(20);
     w.__doen.actieOpenen(act('Gewoon').id); await stil(40);
     const nt = d.getElementById('actieNotitie'), knop = (naam) => [...d.querySelectorAll('#actieScherm .notknop')].find((b) => b.getAttribute('aria-label') === naam);
-    controle('bewerkscherm: drie notitieknoppen, de derde Opsomming (icoon met label); het tekstvak toont het streepje', [...d.querySelectorAll('#actieScherm .notknop')].map((b) => b.getAttribute('aria-label')).join() === 'Datum bovenaan,Tag,Opsomming' && !!knop('Opsomming').querySelector('svg') && knop('Opsomming').textContent === '');
+    controle('bewerkscherm: drie notitieknoppen, de derde Opsomming (icoon met label); het tekstvak toont het streepje', [...d.querySelectorAll('#actieScherm .notknop')].map((b) => b.getAttribute('aria-label')).join() === 'Datum bovenaan,Tag,Opsomming,Nummer' && !!knop('Opsomming').querySelector('svg') && knop('Opsomming').textContent === '');
     nt.focus(); nt.setSelectionRange(14, 14); knop('Opsomming').click(); await stil(30);
     controle('Opsomming: een streepje voor de regel met de cursor, de cursor schuift mee', nt.value === 'Een regel\n- twee - geen opsomming' && nt.selectionStart === 16 && d.activeElement === nt, JSON.stringify(nt.value) + ' ' + nt.selectionStart);
     knop('Opsomming').click(); await stil(30);
@@ -859,5 +859,51 @@ module.exports = async () => {
       controle('een los streepje onderaan is geen wijziging: wegtikken vraagt niets', metStreep && d.getElementById('actieScherm').hidden && !d.getElementById('keuze'), JSON.stringify(n2.value)); }
     /* Het venster van een Gedaan-regel heeft dezelfde knoppen. */
     w.close();
+  }
+  /* 5zEH. Genummerde lijstjes en de schakelaar Lijstjes (13 dec, Mark): "1. tekst" is een genummerde regel; Enter telt
+     door en schuift de regels eronder op; een vierde notitieknop Nummer; Instellingen › Notities › Lijstjes. */
+  if (deel('5zEH genummerde lijstjes en de schakelaar Lijstjes (13 dec)')) {
+    const od = onedrive('actie;Stappen;notitie=x\nactie;Leeg\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    const act = (naam) => w.__doen.acties.find((a) => a.naam === naam), BOL = '• ';
+    w.__doen.handelen([{ actie: 'zet', soort: 'item', id: act('Stappen').id, veld: 'notitie', oud: 'x', nieuw: 'Zo:\n1. open de kraan\n2. wacht\n- los' }]); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(60);
+    const rijTekst = () => d.querySelector('#scherm-doen .actierij[data-id="' + act('Stappen').id + '"] .ntekst').textContent;
+    controle('in de lijst: het nummer zoals getypt, het streepje als bolletje', rijTekst() === 'Zo:\n1. open de kraan\n2. wacht\n' + BOL + 'los', JSON.stringify(rijTekst()));
+    const lees = async () => { w.eval("actieLezen(acties.find((x) => x.naam === 'Stappen'))"); await stil(40); const lt = d.querySelector('#keuze .ntekst'), uit = lt ? [...lt.children].map((c) => c.className + ':' + [...c.children].map((k) => k.className + '=' + k.textContent).join('+') + ':' + c.textContent).join('|') : 'geen:' + (d.querySelector('#keuze .ntekst') || {}).textContent; const plat = lt ? lt.children.length === 0 && lt.textContent : ''; w.__doen.sluitKeuze(); await stil(20); return [uit, plat]; };
+    const l1 = await lees();
+    controle('leesvenster: een genummerde regel is een eigen blok, het nummer in een eigen vak (de tekst springt eronder in)', l1[0] === 'nrun::Zo:|nnum:nr=1. +=open de kraan:1. open de kraan|nnum:nr=2. +=wacht:2. wacht|nbol::' + BOL + 'los', l1[0]);
+    w.__doen.actieOpenen(act('Leeg').id); await stil(40);
+    let nt = d.getElementById('actieNotitie'); const knop = (naam) => [...d.querySelectorAll('#actieScherm .notknop')].find((b) => b.getAttribute('aria-label') === naam);
+    const enter = () => { const e = new w.InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }); nt.dispatchEvent(e); return e.defaultPrevented; };
+    const zet = (tekst, pos) => { nt.value = tekst; nt.dispatchEvent(new w.Event('input', { bubbles: true })); nt.focus(); nt.setSelectionRange(pos, pos); };
+    controle('vierde notitieknop Nummer (icoon met label)', !!knop('Nummer') && !!knop('Nummer').querySelector('svg') && knop('Nummer').textContent === '');
+    zet('kraan', 3); knop('Nummer').click(); await stil(30);
+    controle('Nummer op een gewone regel: "1. " ervoor, de cursor schuift mee', nt.value === '1. kraan' && nt.selectionStart === 6, JSON.stringify(nt.value) + ' ' + nt.selectionStart);
+    knop('Nummer').click(); await stil(30);
+    controle('nog een keer: het nummer is weg', nt.value === 'kraan' && nt.selectionStart === 3, JSON.stringify(nt.value) + ' ' + nt.selectionStart);
+    zet('4. a\nb', 6); knop('Nummer').click(); await stil(30);
+    controle('Nummer onder een genummerde regel: telt door (5)', nt.value === '4. a\n5. b', JSON.stringify(nt.value));
+    zet('- melk', 6); knop('Nummer').click(); await stil(30); const naNum = nt.value; knop('Opsomming').click(); await stil(30);
+    controle('Nummer op een opsommingsregel vervangt het streepje, en Opsomming op een genummerde regel het nummer', naNum === '1. melk' && nt.value === '- melk', naNum + ' / ' + nt.value);
+    zet('1. a\n2. b\n3. c\nslot', 4); const e1 = enter(); await stil(20);
+    controle('Enter in een genummerd lijstje: de nieuwe regel krijgt 2, de regels eronder schuiven op, de cursor staat achter het nieuwe nummer', e1 === true && nt.value === '1. a\n2. \n3. b\n4. c\nslot' && nt.selectionStart === 8, JSON.stringify(nt.value) + ' ' + nt.selectionStart);
+    const e2 = enter(); await stil(20);
+    controle('Enter op die lege genummerde regel: het nummer gaat weg, de rest blijft staan (geen hernummeren)', e2 === true && nt.value === '1. a\n\n3. b\n4. c\nslot' && nt.selectionStart === 5, JSON.stringify(nt.value) + ' ' + nt.selectionStart);
+    d.getElementById('actieDicht').click(); await stil(60); { const nee = [...d.querySelectorAll('#keuze button')].find((b) => /Niet opslaan|Weggooien|Nee/.test(b.textContent)); if (nee) nee.click(); await stil(60); }
+    /* Instellingen › Notities › Lijstjes. */
+    d.getElementById('tab-instellingen').click(); await stil(80);
+    const blok = d.querySelector('#scherm-instellingen [data-klap="notities"]'), lk = () => [...d.querySelectorAll('#lijstjesKeuze [role="radio"]')];
+    controle('Instellingen: categorie Notities met Lijstjes (Uit, Aan; Aan gekozen)', !!blok && blok.querySelector('h2').textContent === 'Notities' && lk().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit,Aan*', blok ? lk().map((b) => b.textContent).join() : 'geen blok');
+    lk()[0].click(); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(80);
+    const l2 = await lees();
+    controle('Lijstjes uit: bewaard; in de lijst en in het leesvenster de tekst zoals getypt (geen bolletje, geen blokken)', w.eval('lijstjes') === false && (await w.__doen.kvGet('lijstjes')) === '0' && rijTekst() === 'Zo:\n1. open de kraan\n2. wacht\n- los' && l2[1] === 'Zo:\n1. open de kraan\n2. wacht\n- los', JSON.stringify(rijTekst()) + ' ' + JSON.stringify(l2));
+    w.__doen.actieOpenen(act('Leeg').id); await stil(40); nt = d.getElementById('actieNotitie'); // het scherm is opnieuw opgebouwd
+    zet('- melk', 6); const e3 = enter(); zet('1. a', 4); const e4 = enter();
+    knop('Opsomming').click(); await stil(30); const naKnop = nt.value;
+    controle('Lijstjes uit: Enter is gewoon Enter; de knoppen zetten nog wel het teken', e3 === false && e4 === false && naKnop === '- a', [e3, e4, JSON.stringify(naKnop)].join(' '));
+    w.close();
+    { const w2 = await start(od, { lijstjes: '0' }); await rust(800); controle('de instelling is bij het starten gelezen', w2.eval('lijstjes') === false); w2.close(); }
   }
 };

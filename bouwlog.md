@@ -1004,3 +1004,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Kerntests (251), deel 5zEG (12 controles), 7 kern- en 8 schermmutaties rood. Reeksen bewerken, archief en lijsten.
   De opmaaktest gaf twee verwachtingen die bij de derde knop horen (aantal notitieknoppen; een merkknop minder in de
   kop met het toetsenbord); bijgewerkt, opnieuw draaien na stap 2.
+
+## 18es — 219: genummerde lijstjes, knop Nummer, schakelaar Lijstjes (Mark, 13 dec)
+
+- Kern: numRegel; bolEnter geeft bij een nummer [van, tot, nieuw, cursor] en neemt de doortellende regels eronder mee
+  (hernummeren bij Enter). Tonen: nnum met het nummer in een eigen vak (flex). regelErbij 'bol' en 'num' in één tak.
+- Instelling lijstjes (KEUZES); categorie Notities in Instellingen; na wisselen actieGeheugen.clear().
+- In de browser getypt (telefoon 320 en 390 px): vier knoppen passen, tussenvoegen hernummert.
+- Kerntests (253), deel 5zEH (13 controles); 9 kern- en 18 schermmutaties rood.
