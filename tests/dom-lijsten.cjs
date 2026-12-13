@@ -104,7 +104,7 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
     const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); };
     d.getElementById('doenLinks').click(); await stil(20);
-    controle('menu (12 dec, compact): regels / * @ = (waar), dan één rij iconen ^ ! - & # (wat en tag); @ = Map en lijst', [...tl.querySelectorAll('.menuoptie')].map((b) => b.dataset.menu).join() === '/,*,@,=' && [...tl.querySelectorAll('.menuiconen .menuicoon')].map((b) => b.dataset.menu).join() === '^,!,-,&,#' && tl.lastElementChild.classList.contains('menuiconen') && [...tl.querySelectorAll('.menuicoon')].every((b) => b.querySelector('.nm.vh').textContent.length > 2) && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
+    controle('menu (12 dec, compact): regels / * @ = (waar), dan één rij iconen ^ ! - & . # (wat en tag; 13 dec: . vandaag); @ = Map en lijst', [...tl.querySelectorAll('.menuoptie')].map((b) => b.dataset.menu).join() === '/,*,@,=' && [...tl.querySelectorAll('.menuiconen .menuicoon')].map((b) => b.dataset.menu).join() === '^,!,-,&,.,#' && tl.lastElementChild.classList.contains('menuiconen') && [...tl.querySelectorAll('.menuicoon')].every((b) => b.querySelector('.nm.vh').textContent.length > 2) && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
     tl.querySelector('[data-menu="@"]').click(); await stil(40);
     controle('@: Map? bovenaan (6 dec), dan de mappen, boven de balk; + uit', vak.value === '@' && opties() === 'Map?,Huis,Werk,Werk BV' && d.getElementById('doenPlus').classList.contains('uit'), opties());
     await typ('@we');
@@ -183,7 +183,7 @@ module.exports = async () => {
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(30);
     d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .naar').click(); await stil(40);
     knop.click(); await stil(20);
-    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, & (herhaal) en #', menu() === '*,^,!,-,&,#' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
+    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, & (herhaal), . (vandaag, 13 dec) en #', menu() === '*,^,!,-,&,.,#' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
     tl.querySelector('[data-menu="#"]').click(); await stil(20);
     vak.value = '#buiten'; vak.dispatchEvent(new w.Event('input')); await stil(30);
     const treffers = () => [...d.querySelectorAll('#mapTreffers .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
@@ -600,7 +600,7 @@ module.exports = async () => {
     /* Rechtermuisknop (laptop): sinds 6 dec wat vegen en vasthouden doen (standaard Afvinken, Leesvenster, Welke lijst?), dan pin, ! en pijl. */
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
     const rm = () => d.querySelector('.rijmenu');
-    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) ; bovenaan (12 dec) een rij iconen voor punaise en de drie prioriteiten; de focus op de eerste regel', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('button')].map((b) => b.textContent).join() === 'Vastzetten,Belangrijk,Neutraal,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster,Welke lijst?,Uit inbox,Uitstellen,Verwijderen' && rm().firstElementChild.className === 'menuiconen' && [...rm().querySelectorAll('.menuiconen .mic')].map((b) => b.getAttribute('role') + (b.querySelector('svg') ? '' : '?')).join() === 'menuitemcheckbox,menuitemradio,menuitemradio,menuitemradio' && d.activeElement === rm().querySelector('button:not(.mic)') && d.activeElement.textContent === 'Afronden', [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join());
+    controle('rechtermuisknop: een menu met wat vegen en vasthouden doen (6 dec) ; bovenaan (12 dec) een rij iconen voor punaise en de prioriteit (13 dec: twee schakelaars); de focus op de eerste regel', !!rm() && rm().getAttribute('role') === 'menu' && [...rm().querySelectorAll('button')].map((b) => b.textContent).join() === 'Vastzetten,Belangrijk,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster,Welke lijst?,Uit inbox,Uitstellen,Verwijderen' && rm().firstElementChild.className === 'menuiconen' && [...rm().querySelectorAll('.menuiconen .mic')].map((b) => b.getAttribute('role') + (b.querySelector('svg') ? '' : '?')).join() === 'menuitemcheckbox,menuitemcheckbox,menuitemcheckbox' && d.activeElement === rm().querySelector('button:not(.mic)') && d.activeElement.textContent === 'Afronden', [...rm().querySelectorAll('[role="menuitem"]')].map((b) => b.textContent).join());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('Escape: menu dicht', !rm());
     rij().querySelector('.tekstknop').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(20);
@@ -951,7 +951,7 @@ module.exports = async () => {
     const druk = (el) => vinger(w, el);
     const menu = () => [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent).join();
     await druk(d.querySelector('#doenLijst .actierij[data-id="im001"] .tekstknop'));
-    controle('lang indrukken op een actie: het menu van de regel (zonder Menu zelf), met vastzetten en prioriteit; geen bewerkscherm', /^Vastzetten,Belangrijk,Neutraal,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster,Welke lijst\?,Naar inbox,Uitstellen/.test(menu()) && !/Menu/.test(menu()) && d.getElementById('actieScherm').hidden, menu());
+    controle('lang indrukken op een actie: het menu van de regel (zonder Menu zelf), met vastzetten en prioriteit; geen bewerkscherm', /^Vastzetten,Belangrijk,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster,Welke lijst\?,Naar inbox,Uitstellen/.test(menu()) && !/Menu/.test(menu()) && d.getElementById('actieScherm').hidden, menu());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     w.eval("vegen.open.d = 'lijst'"); // dubbeltik ingesteld op Welke lijst? (standaard Niets sinds 8 dec)
     const tk = d.querySelector('#doenLijst .actierij[data-id="im001"] .tekstknop');
@@ -1001,11 +1001,11 @@ module.exports = async () => {
     const v = w.__doen.datumTekst(new Date()), gisteren = w.__doen.verschuif(w.__doen.datumTekst(new Date()), -1, 'dag');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'u0001', velden: { naam: 'Vandaag', lijst: 'l1111', datum: v } }, { actie: 'nieuw', soort: 'item', id: 'u0002', velden: { naam: 'Gisteren', datum: gisteren } }], huis)); await rust(2500);
     d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
-    const f = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => (b.getAttribute('aria-label') || '').startsWith(w.eval('FILTER_LANG')[k] + ','));
+    const f = (k) => [...d.querySelectorAll('#doenFilters button')].find((b) => b.dataset.filter === k || b.dataset.schakel === k); // op het filter zelf: Nu heet Vandaag na nog een tik (13 dec)
     const rgb = (h) => 'rgb(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
     controle('Nu niet gekozen: geen vlak, icoon en cijfer in de kleur van Nu (als variabele, zodat de donkere modus hem kan zetten); Herhalend ook zonder vlak', f('nu').style.background === '' && f('nu').style.color === 'var(--filter-nu)' && f('herhaal').style.background === '', f('nu').style.background + ' ' + f('nu').style.color);
     const wann = (id) => d.querySelector('#doenLijst .actierij[data-id="' + id + '"] .wanneer');
-    controle('te laat: tekst in de kleur van de ! (7 dec), icoon warm rood zoals voorheen; vandaag: icoon in de kleur van Nu, de tekst groen (klasse vandaag)', wann('u0002').classList.contains('laat') && w.getComputedStyle(wann('u0002')).color === rgb('#C62828') && wann('u0002').querySelector('.wicoon svg').getAttribute('stroke') === '#B42318' && wann('u0001').querySelector('.wicoon svg').getAttribute('stroke') === '#C2410C' && !wann('u0001').classList.contains('laat') && wann('u0001').classList.contains('vandaag'), w.getComputedStyle(wann('u0002')).color);
+    controle('te laat: het eerste woord in de kleur van de ! (7 dec; 13 dec: alleen het woord, vet), icoon warm rood zoals voorheen; vandaag: het icoon van vandaag in de kleur van de regel, het woord groen (klasse vandaag)', wann('u0002').classList.contains('laat') && w.getComputedStyle(wann('u0002').querySelector('.dw')).color === rgb('#C62828') && w.getComputedStyle(wann('u0002')).color !== rgb('#C62828') && wann('u0002').querySelector('.wicoon svg').getAttribute('stroke') === '#B42318' && wann('u0001').querySelector('.wicoon svg').getAttribute('stroke') === 'currentColor' && !wann('u0001').classList.contains('laat') && wann('u0001').classList.contains('vandaag') && !!wann('u0001').querySelector('.dw'), w.getComputedStyle(wann('u0002').querySelector('.dw')).color);
     const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok]')].map((b) => b.dataset.blok).join();
     const sd = () => w.__doen.sorteerDatum, sd0 = sd();
     f('alles').click(); await stil(10); f('alles').click(); await stil(30);
@@ -1274,7 +1274,7 @@ module.exports = async () => {
     controle('vergrootglas: Zoeken met een menu', knop.getAttribute('aria-label') === 'Zoeken' && knop.getAttribute('aria-haspopup') === 'menu' && namen() === 'Adres,Bank,Kast,Recept', namen());
     knop.click(); await stil(20);
     const opties = () => [...tl.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join('|');
-    controle('tik: menu met / en * (favoriete mappen) bovenaan, dan @ en = (7 dec), ^ (vastgezet), !, - (onbelangrijk) en #', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|*:In favoriete mappen|@:Map en lijst|=:Lijst in deze map|^:Vastgezet|!:Belangrijk|-:Onbelangrijk|&:Herhaal|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
+    controle('tik: menu met / en * (favoriete mappen) bovenaan, dan @ en = (7 dec), ^ (vastgezet), !, - (onbelangrijk) en #', !tl.hidden && tl.getAttribute('role') === 'menu' && opties() === '/:Zoeken in alle mappen|*:In favoriete mappen|@:Map en lijst|=:Lijst in deze map|^:Vastgezet|!:Belangrijk|-:Onbelangrijk|&:Herhaal|.:Vandaag|#:Tag' && knop.getAttribute('aria-expanded') === 'true', opties());
     knop.click(); await stil(20);
     controle('nog een tik: menu dicht', tl.hidden && knop.getAttribute('aria-expanded') === 'false');
     knop.click(); await stil(20);
@@ -1507,23 +1507,25 @@ module.exports = async () => {
       const m = d.querySelector('.rijmenu'); return m ? [...m.children].map((x) => x.classList.contains('menulijn') ? '|' : x.textContent).join(',') : ''; };
     const klik = async (naam) => { [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === naam).click(); await stil(40); };
     const m1 = await menu(rij('Melk'));
-    controle('open actie zonder map: Afronden (8 dec; was Afvinken), Leesvenster (geen Welke lijst?: zonder map niets te kiezen; 8 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'VastzettenBelangrijkNeutraalOnbelangrijk,|,Afronden,Afronden en volgen,Leesvenster,Naar inbox,Uitstellen,|,Verwijderen', m1);
+    controle('open actie zonder map: Afronden (8 dec; was Afvinken), Leesvenster (geen Welke lijst?: zonder map niets te kiezen; 8 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'VastzettenBelangrijkOnbelangrijk,|,Afronden,Afronden en volgen,Leesvenster,Naar inbox,Uitstellen,|,Verwijderen', m1);
     await klik('Vastzetten'); await klik2();
     async function klik2() { await stil(30); }
     const m2 = await menu(rij('Melk'));
     controle('na Vastzetten: vast, en het menu zegt Losmaken', w.__doen.itemVan(w.__doen.zoekItem(rij('Melk').dataset.id)).vast === '1' && /Losmaken/.test(m2), m2);
     await klik('Belangrijk'); const m3 = await menu(rij('Melk'));
-    { const vink = [...d.querySelectorAll('.rijmenu [role="menuitemradio"]')].map((b) => b.textContent + ':' + b.getAttribute('aria-checked') + ':' + !!b.querySelector('.menuvink')).join();
-      controle('prioriteit in het rijmenu (12 dec): drie iconen in de rij bovenaan, Belangrijk is de huidige (aria-checked; een kader, geen vinkje)', vink === 'Belangrijk:true:false,Neutraal:false:false,Onbelangrijk:false:false' && d.querySelectorAll('.rijmenu .menuiconen [role="menuitemradio"]').length === 3 && w.__doen.itemVan(w.__doen.zoekItem(rij('Melk').dataset.id)).prio === 'hoog', vink); }
+    { const mic = [...d.querySelectorAll('.rijmenu .menuiconen .mic')], vink = mic.map((b) => b.textContent + ':' + b.getAttribute('role') + ':' + b.getAttribute('aria-checked') + ':' + !!b.querySelector('.menuvink')).join();
+      const kleur = (b) => b.querySelector('svg').getAttribute('stroke'), css = [...d.querySelectorAll('style')].map((x) => x.textContent).join('');
+      controle('prioriteit in het rijmenu (13 dec): twee schakelaars naast de punaise, geen Neutraal; Belangrijk staat aan (aangevinkt, in zijn kleur), Onbelangrijk uit (grijs); geen kader en geen vinkje', vink === 'Losmaken:menuitemcheckbox:true:false,Belangrijk:menuitemcheckbox:true:false,Onbelangrijk:menuitemcheckbox:false:false' && kleur(mic[1]) === w.eval('PRIO_KLEUR.hoog') && kleur(mic[2]) === w.eval('KLEUR.grijs') && !/\.menuiconen button\[aria-checked/.test(css) && w.__doen.itemVan(w.__doen.zoekItem(rij('Melk').dataset.id)).prio === 'hoog', vink + ' ' + kleur(mic[1]) + ' ' + kleur(mic[2])); }
     await klik('Leesvenster');
     controle('Belangrijk blijft Belangrijk heten (geen Niet belangrijk meer); Leesvenster opent het leesvenster', !/Niet belangrijk/.test(m3) && !!d.querySelector('#keuze .leesnaam') && d.querySelector('#keuze .leesnaam').textContent === 'Melk', m3);
     w.__doen.sluitKeuze(); await stil(30);
     { await menu(rij('Kaas')); await klik('Onbelangrijk'); const mk = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
-      controle('Onbelangrijk gekozen: de drie iconen staan er nog (6 dec; 11 dec vast)', /BelangrijkNeutraalOnbelangrijk/.test(mk) && w.__doen.itemVan(w.__doen.zoekItem(rij('Kaas').dataset.id)).prio === 'laag', mk);
-      await menu(rij('Kaas')); await klik('Neutraal');
-      controle('Neutraal haalt de prioriteit weg; nog eens Neutraal doet niets', !w.__doen.itemVan(w.__doen.zoekItem(rij('Kaas').dataset.id)).prio);
-      await menu(rij('Kaas')); await klik('Neutraal');
-      controle('nog steeds neutraal', !w.__doen.itemVan(w.__doen.zoekItem(rij('Kaas').dataset.id)).prio); }
+      controle('Onbelangrijk gekozen: de iconen staan er nog (6 dec; 11 dec vast; 13 dec zonder Neutraal)', /VastzettenBelangrijkOnbelangrijk/.test(mk) && !/Neutraal/.test(mk) && w.__doen.itemVan(w.__doen.zoekItem(rij('Kaas').dataset.id)).prio === 'laag', mk);
+      await menu(rij('Kaas')); await klik('Onbelangrijk');
+      controle('nog een tik op de stand die aan staat zet hem uit: neutraal (13 dec)', !w.__doen.itemVan(w.__doen.zoekItem(rij('Kaas').dataset.id)).prio);
+      await menu(rij('Kaas')); await klik('Belangrijk'); await menu(rij('Kaas')); await klik('Onbelangrijk');
+      controle('Belangrijk en dan Onbelangrijk: de een vervangt de ander', w.__doen.itemVan(w.__doen.zoekItem(rij('Kaas').dataset.id)).prio === 'laag');
+      await menu(rij('Kaas')); await klik('Onbelangrijk'); }
     /* Volg link (8 dec): in het menu van een open item met een link, direct onder Welke lijst?; opent de link; zonder link niet. */
     { w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vl111', velden: { naam: 'Metlink', link: 'https://www.voorbeeld.nl/x' } }]); await stil(40);
       const geopend = []; w.open = (u, t, f) => { geopend.push([u, t, f].join('|')); return null; };
@@ -1551,7 +1553,7 @@ module.exports = async () => {
     { await zetVegen({ h: 'niets', d: 'lijst' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
       await zetVegen({ d: 'lezen' }); const m7 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
       await zetVegen({ h: 'lijst', d: 'niets' });
-      controle('vasthouden op Niets, dubbelklik op Welke lijst?: die in het menu; dubbel (al via vegen) maar één keer (6 dec)', /^\w+BelangrijkNeutraalOnbelangrijk,\|,Afronden,Afronden en volgen,Leesvenster,Welke lijst\?,Naar inbox,Uitstellen,\|/.test(m6) && /^\w+BelangrijkNeutraalOnbelangrijk,\|,Afronden,Afronden en volgen,Leesvenster,Naar inbox,Uitstellen,\|/.test(m7), [m6, m7]); }
+      controle('vasthouden op Niets, dubbelklik op Welke lijst?: die in het menu; dubbel (al via vegen) maar één keer (6 dec)', /^\w+BelangrijkOnbelangrijk,\|,Afronden,Afronden en volgen,Leesvenster,Welke lijst\?,Naar inbox,Uitstellen,\|/.test(m6) && /^\w+BelangrijkOnbelangrijk,\|,Afronden,Afronden en volgen,Leesvenster,Naar inbox,Uitstellen,\|/.test(m7), [m6, m7]); }
     await slaap(1800); await stil(30);
     await zetVegen({ r: 'lezen' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('naar rechts en naar links allebei Leesvenster: één keer', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && m6.split(',').indexOf('Afronden') === -1, m6);
@@ -1717,7 +1719,7 @@ module.exports = async () => {
     controle('tag met _: het label toont #werk_thuis; de tagkeuze ook; 5 px tussen de labels (10 dec)', lab === '#werk_thuis|#bellen' && w.eval('tagsVan("#werk_thuis")[0].naam') === 'werk_thuis' && /\.notitie \.ntags\{display:flex;flex-wrap:wrap;column-gap:5px\}/.test(d0()), lab);
     /* Morgen (10 dec): de gewone tekstkleur in plaats van grijs; alleen een dag, niet een week die morgen begint, en niet als hij te laat heet. */
     const rm = [kl({ datum: '2026-12-08' }, '2026-12-07', ''), kl({ datum: '2026-12-09' }, '2026-12-07', ''), kl({ datum: '2026-W51' }, '2026-12-13', ''), kl({ datum: '2026-12-08' }, '2026-12-07', 'laat')];
-    controle('morgen: klasse morgen (donkere tekst), overmorgen niet, een week die morgen begint niet, te laat niet (10 dec)', rm.join(' ; ') === 'wanneer morgen|- ; wanneer|- ; wanneer|- ; wanneer laat|-' && /\.actierij \.wanneer\.morgen \.pasblok\{color:var\(--tekst\)\}/.test(w.__doen ? d0() : ''), rm.join(' ; '));
+    controle('morgen: klasse morgen (13 dec: het woord vet, de regel grijs), overmorgen niet, een week die morgen begint niet, te laat niet (10 dec)', rm.join(' ; ') === 'wanneer morgen|- ; wanneer|- ; wanneer|- ; wanneer laat|-' && /\.wanneer \.dw\{font-weight:700\}/.test(w.__doen ? d0() : '') && !/\.wanneer\.morgen \.pasblok/.test(d0()), rm.join(' ; '));
     const css = (sel, prop) => w.eval('getComputedStyle(document.documentElement).getPropertyValue(' + JSON.stringify(sel) + ').trim()');
     const licht = [css('--prio-hoog'), css('--laat-tekst'), css('--vandaag'), css('--filter-herhaal')];
     w.eval("donkerZetten({ stand: 'aan' })"); await stil(30);
@@ -2060,4 +2062,101 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zEJ. De datumregel (13 dec, Mark): de datum is grijs, het eerste woord draagt de nadruk (vet): te laat rood (het
+     aantal of gisteren), vandaag groen (het woord, of de hele periode die vandaag afloopt) met het icoon van Events en een
+     dun groen lijntje links van de regel, morgen alleen vet, later niets. */
+  if (deel('5zEJ datumregel: nadruk op het eerste woord, icoon en lijntje bij vandaag (13 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dag = (n) => w.eval('verschuif(' + JSON.stringify(vandaag) + ', ' + n + ', "dag")'), week = w.eval('weekVan(' + JSON.stringify(vandaag) + ')');
+    const zondag = w.eval('periodeGrenzen(' + JSON.stringify(week) + ').eind') === vandaag;
+    w.__doen.handelen(w.__doen.metDoel([['id1', 'Eergisteren', dag(-2)], ['id2', 'Gisteren', dag(-1)], ['id3', 'Vandaag', vandaag], ['id4', 'Morgen', dag(1)], ['id5', 'Overdrie', dag(3)], ['id6', 'Dezeweek', week], ['id7', 'Zonder', '']].map(([id, naam, datum]) => ({ actie: 'nieuw', soort: 'item', id, velden: datum ? { naam, datum } : { naam } })), huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(80);
+    const rij = (id) => d.querySelector('#scherm-doen .actierij[data-id="' + id + '"]'), wn = (id) => rij(id).querySelector('.wanneer');
+    const vorm = (id) => { const p = wn(id).querySelector('.pasblok'); return [...p.childNodes].map((n) => (n.nodeType === 3 ? n.textContent : '<' + n.className + ':' + n.textContent + '>')).join(''); };
+    controle('te laat: het aantal dagen vet (het eerste woord), de datum erachter gewone tekst', /^<dw:−2d> · \S+ \d+ \S+$/.test(vorm('id1')) && wn('id1').classList.contains('laat'), vorm('id1'));
+    controle('gisteren: het woord vet', /^<dw:gisteren> \S+ \d+ \S+$/.test(vorm('id2')) && wn('id2').classList.contains('laat'), vorm('id2'));
+    controle('vandaag: het woord vet, met het icoon van Events (stip in een ring, in de kleur van de regel) en de regel met een lijntje', /^<dw:vandaag> \S+ \d+ \S+$/.test(vorm('id3')) && wn('id3').classList.contains('vandaag') && rij('id3').classList.contains('opvandaag') && wn('id3').querySelectorAll('.wicoon circle').length === 2 && wn('id3').querySelector('.wicoon svg').getAttribute('stroke') === 'currentColor', vorm('id3') + ' ' + rij('id3').className);
+    controle('morgen: het woord vet; geen lijntje, het gewone kalendericoon', /^<dw:morgen> \S+ \d+ \S+$/.test(vorm('id4')) && !rij('id4').classList.contains('opvandaag') && wn('id4').querySelectorAll('.wicoon circle').length === 0, vorm('id4'));
+    controle('later: geen nadruk', /^\+3d · \S+ \d+ \S+$/.test(vorm('id5')) && !wn('id5').querySelector('.dw') && !rij('id5').classList.contains('opvandaag'), vorm('id5'));
+    controle('deze week: alleen op zijn laatste dag (zondag) de hele periode vet met icoon en lijntje, anders gewoon', zondag ? /^<dw:[^>]+>$/.test(vorm('id6')) && rij('id6').classList.contains('opvandaag') : !wn('id6').querySelector('.dw') && !rij('id6').classList.contains('opvandaag'), vorm('id6') + ' zondag=' + zondag);
+    { const e = w.eval('(() => { const e = wanneerRegel({ open: true, herhaal: "", datum: "2026-W50" }, "2026-12-13", ""); const p = e.querySelector(".pasblok"); return e.className + "|" + [...p.childNodes].map((n) => (n.nodeType === 3 ? n.textContent : "<" + n.textContent + ">")).join("") + "|" + e.querySelectorAll(".wicoon circle").length; })()');
+      controle('een week op zijn zondag: de periode zelf vet (er staat geen woord vandaag), met het icoon van vandaag', e === 'wanneer vandaag|<7–13 dec>|2', e); }
+    const css = [...d.querySelectorAll('style')].map((x) => x.textContent).join('');
+    controle('opmaak: de nadruk is vet; te laat rood en vandaag groen alleen op het woord (en het icoon); de regel zelf heeft geen eigen kleur meer; het lijntje is 2 px groen', /\.wanneer \.dw\{font-weight:700\}/.test(css) && /\.actierij \.wanneer\.laat \.dw\{color:var\(--laat-tekst\)\}/.test(css) && /\.actierij \.wanneer\.vandaag \.dw,\.actierij \.wanneer\.vandaag \.wicoon\{color:var\(--vandaag\)\}/.test(css) && !/\.wanneer\.laat\{color/.test(css) && !/\.wanneer\.vandaag \.pasblok\{color/.test(css) && /\.actierij\.opvandaag\{box-shadow:inset 2px 0 0 var\(--vandaag\)\}/.test(css));
+    w.close();
+  }
+  /* 5zEK. Filter op vandaag (13 dec, Mark): nog een tik op Nu toont alleen te laat en vandaag (de knop wordt de stip in de
+     ring en telt alleen dat), nog een tik de hele week; het teken . in het zoekvak doet hetzelfde, met de regel Vandaag in
+     het menu van het vergrootglas; met . voeg je niets toe. */
+  if (deel('5zEK filter op vandaag: nog een tik op Nu en het teken punt (13 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    /* Op zondag is "deze week" hetzelfde als "vandaag": de klok van het venster gaat daarom (na het aanmaken van de map)
+       naar de eerstvolgende woensdag. */
+    { const E = w.Date, voor = ((3 - new Date().getDay() + 7) % 7) * 864e5; if (voor) { class D extends E { constructor(...a) { if (a.length) super(...a); else super(E.now() + voor); } static now() { return E.now() + voor; } } w.Date = D; } }
+    const huis = w.__doen.gekozen, vandaag = w.eval('datumTekst(new Date())'), dag = (n) => w.eval('verschuif(' + JSON.stringify(vandaag) + ', ' + n + ', "dag")');
+    const zondag = w.eval('zondagVan(' + JSON.stringify(vandaag) + ')'), inWeek = zondag !== vandaag;
+    controle('de proef draait op een woensdag (zondag is niet vandaag)', inWeek && w.eval('new Date().getDay()') === 3, vandaag); // morgen valt alleen nog in deze week als het vandaag geen zondag is
+    w.__doen.handelen(w.__doen.metDoel([['iv1', 'Telaat', dag(-3)], ['iv2', 'Vandaag', vandaag], ['iv3', 'Zondag', zondag], ['iv4', 'Volgendeweek', dag(8)], ['iv5', 'Zonder', '']].map(([id, naam, datum]) => ({ actie: 'nieuw', soort: 'item', id, velden: datum ? { naam, datum } : { naam } })), huis)); await stil(80);
+    w.eval('filterGebaar.d = "niets"'); // de dubbeltik (sorteren) staat hier uit: het gaat om de enkele tik
+    d.getElementById('tab-doen').click(); await stil(60);
+    const knop = (i) => [...d.querySelectorAll('#doenFilters .filter:not(.aanuit)')][i], namen = () => [...d.querySelectorAll('#scherm-doen .actierij .nm')].map((x) => x.textContent).sort().join();
+    const week = inWeek ? 'Telaat,Vandaag,Zondag' : 'Telaat,Vandaag,Zondag'; // op zondag is Zondag ook vandaag
+    knop(1).click(); await stil(80);
+    controle('een tik op Nu: te laat en deze week, het kalendericoon, "Nu, 3"', namen() === week && knop(1).getAttribute('aria-label') === 'Nu, 3' && !knop(1).dataset.dag && knop(1).querySelectorAll('circle').length === 0 && !w.__doen.lijstenStand.vandaag, namen() + ' ' + knop(1).getAttribute('aria-label'));
+    knop(1).click(); await stil(80);
+    const alleenDag = inWeek ? 'Telaat,Vandaag' : 'Telaat,Vandaag,Zondag', tal = inWeek ? 2 : 3;
+    controle('nog een tik op Nu: alleen te laat en vandaag; de knop is de stip in de ring, heet Vandaag en telt alleen dat; de hint zegt wat hij toont', namen() === alleenDag && knop(1).getAttribute('aria-label') === 'Vandaag, ' + tal && knop(1).dataset.dag === '1' && knop(1).querySelectorAll('circle').length === 2 && knop(1).getAttribute('aria-pressed') === 'true' && knop(1).dataset.uitleg === 'Vandaag: te laat en vandaag' && knop(1).querySelector('.n').textContent === String(tal), namen() + ' ' + knop(1).getAttribute('aria-label'));
+    knop(1).click(); await stil(80);
+    controle('nog een tik: weer de hele week', namen() === week && knop(1).getAttribute('aria-label') === 'Nu, 3' && !knop(1).dataset.dag, namen());
+    knop(1).click(); await stil(60); knop(0).click(); await stil(60);
+    controle('een ander filter kiezen zet vandaag uit: Alles toont alles', namen() === 'Telaat,Vandaag,Volgendeweek,Zondag,Zonder' && !w.__doen.lijstenStand.vandaag, namen());
+    knop(1).click(); await stil(60);
+    controle('en terug op Nu staat de hele week er weer (vandaag blijft niet hangen)', namen() === week && !knop(1).dataset.dag, namen());
+    knop(2).click(); await stil(60); knop(2).click(); await stil(60);
+    controle('een tweede tik op een ander filter (Later) wisselt niets', namen() === 'Volgendeweek' && !w.__doen.lijstenStand.vandaag, namen());
+    /* Alt+6 is de knop Nu: nog een keer is dus ook vandaag. */
+    knop(0).click(); await stil(60);
+    const alt6 = async () => { d.dispatchEvent(new w.KeyboardEvent('keydown', { key: '6', code: 'Digit6', altKey: true, bubbles: true, cancelable: true })); await stil(80); };
+    await alt6(); const eenKeer = namen(), nogWeek = !w.__doen.lijstenStand.vandaag; await alt6();
+    controle('Alt+6 kiest Nu, nog een keer Alt+6 is vandaag', eenKeer === week && nogWeek && namen() === alleenDag && w.__doen.lijstenStand.vandaag === true && knop(1).dataset.dag === '1', eenKeer + ' / ' + namen() + ' ' + w.__doen.lijstenStand.vandaag);
+    /* Rechtermuisknop op de knop Nu (met een muis): bovenaan de wissel naar alleen vandaag. */
+    w.eval('metMuis = () => true'); knop(1).click(); await stil(60);
+    const rechts = async () => { knop(1).dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 100, clientY: 60 })); await stil(40); return [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent); };
+    const r1 = await rechts(); [...d.querySelectorAll('.rijmenu button')][0].click(); await stil(80);
+    const r2 = await rechts(); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(40);
+    controle('het menu van de knop Nu: bovenaan "Alleen vandaag"; gekozen: het filter staat op vandaag en het menu zegt "Hele week"', r1[0] === 'Alleen vandaag' && namen() === alleenDag && w.__doen.lijstenStand.vandaag === true && r2[0] === 'Hele week', r1.join() + ' / ' + r2.join());
+    w.eval('metMuis = () => false');
+    /* De dubbeltik (het gebaar, hier sorteren) op Nu: de wissel van de eerste tik wordt teruggezet. */
+    w.eval('filterGebaar.d = "sort"'); await slaap(450); knop(1).click(); await stil(60); if (w.__doen.lijstenStand.vandaag) { await slaap(450); knop(1).click(); await stil(60); }
+    await slaap(450); { const s0 = w.eval('sorteerDatum'); knop(1).click(); await stil(10); knop(1).click(); await stil(80);
+      controle('dubbeltik op Nu: het gebaar (sorteren wisselt), en het filter blijft de hele week', w.eval('sorteerDatum') === !s0 && !w.__doen.lijstenStand.vandaag && namen() === week, [w.eval('sorteerDatum'), w.__doen.lijstenStand.vandaag, namen()].join(' ')); }
+    w.eval('filterGebaar.d = "niets"'); await slaap(450);
+    /* Tijdens zoeken geldt de wissel niet: een tik op Nu zoekt dan in de hele week. */
+    knop(1).click(); await stil(60); { const vak0 = d.getElementById('doenTekst'); vak0.focus(); vak0.value = 'zon'; vak0.dispatchEvent(new w.Event('input')); await stil(120);
+      const overal = namen(); knop(1).dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true, cancelable: true })); knop(1).click(); await stil(100);
+      controle('zoeken met vandaag aan: "zon" vindt Zondag en Zonder; een tik op Nu zoekt in de hele week (Zondag), niet alleen in vandaag', w.__doen.lijstenStand.vandaag === true && overal === 'Zonder,Zondag'.split(',').sort().join() && namen() === 'Zondag', overal + ' / ' + namen());
+      vak0.value = ''; vak0.dispatchEvent(new w.Event('input')); vak0.blur(); await stil(120); }
+    /* Het teken . in het zoekvak. */
+    knop(0).click(); await stil(60);
+    const vak = d.getElementById('doenTekst'), typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(120); };
+    await typ('.');
+    controle('het teken . in het zoekvak: alleen te laat en vandaag (in Alles)', namen() === alleenDag, namen());
+    await typ('. tel');
+    controle('. met tekst: binnen vandaag gezocht', namen() === 'Telaat', namen());
+    await typ('.!');
+    controle('. met !: te combineren (hier niets belangrijks: Niets gevonden)', namen() === '' && /Niets gevonden/.test(d.getElementById('doenLijst').textContent), namen());
+    await typ('. erbij'); const voor = w.__doen.acties.length; d.getElementById('doenPlus').click(); await stil(80);
+    controle('met . voeg je niets toe (zoals & en >)', w.__doen.acties.length === voor);
+    await typ(''); vak.blur(); await stil(60);
+    d.getElementById('doenLinks').click(); await stil(60);
+    const mi = [...d.querySelectorAll('#tagLijst .menuiconen .menuicoon')];
+    controle('het menu van het vergrootglas: Vandaag in de rij iconen (na Herhaal, voor de tag), met de stip in de ring', mi.map((b) => b.dataset.menu).join('') === '^!-&.#' && mi[4].querySelector('.nm').textContent === 'Vandaag' && mi[4].querySelectorAll('circle').length === 2, mi.map((b) => b.dataset.menu).join(''));
+    mi[4].click(); await stil(120);
+    controle('de keuze zet de punt in het vak en filtert', vak.value === '.' && namen() === alleenDag, vak.value + ' ' + namen());
+    w.close();
+  }
 };

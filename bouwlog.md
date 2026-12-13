@@ -1030,3 +1030,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   notitieknoppen en het toetsenbord 0, 0, 1 en 2 merkknoppen in de kop (280–420 px).
 - Volledige reeks: kern 255, schermreeks alle onderwerpen groen (bewerken 226, archief 205, lijsten 514, mappen 283,
   sync 172, app 204, gegevens 78), opmaak en toegankelijk zonder fouten.
+
+## 18eu — 221–223: datumregel, filter op vandaag, menu van een regel (Mark, 13 dec)
+
+- 221: nadrukLengte en dagIn met een soort; het woord in <b class="dw">; VANDAAG_PAD (de tekening van Events, uit die
+  repo gelezen); klasse opvandaag op de regel (geen :has: goedkoper bij lange lijsten).
+- 222: totVandaag (kern); lijstenStand.vandaag en alleenVandaag in lijstenBlokken; de knop Nu wisselt; zoekteken punt
+  (zoekTekens, filterPast met de dag één keer per gelezen vak); Alt+6 wisselt rechtstreeks (geen klik: twee keer snel is
+  geen dubbeltik); rechtermuisknop op Nu.
+- 223: rijmenu met twee schakelaars; de kaderregel en de uitzondering in regelRegel (tweede ! naar neutraal) weg: de
+  schakelaar doet dat zelf.
+- Tests: kern 258; delen 5zEJ (8) en 5zEK (14); bestaande menutests bijgewerkt; opmaakcontrole voor de datumregel.
+- Gevonden met de mutaties: op zondag is "deze week" gelijk aan "vandaag", dus de proef zet de klok van het venster op
+  woensdag; Alt+6 op het gekozen Nu deed niets (filterToets sloeg een gekozen filter over): wisselt nu rechtstreeks.
+  Rechtermuisknop op Nu: "Alleen vandaag" / "Hele week".
+- Volledig: kern 258; reeksen lijsten 536 (voor de laatste aanvulling van 5zEK), mappen 283, app 204, bewerken 226,
+  archief 205; opmaak en toegankelijk zonder fouten; de mutaties van deze drie stappen rood.

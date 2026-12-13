@@ -238,7 +238,7 @@ async def main():
         await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(500)
         menu_na = await pg.evaluate("() => !!document.querySelector('.rijmenu') && document.getElementById('actieScherm').hidden")
         await pg.evaluate("() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }"); await pg.wait_for_timeout(100)
-        check('lang indrukken met een echte vinger (standaard Menu, 7 dec): het menu van de regel; na loslaten blijft het open, geen bewerkscherm', menu_v.startswith('Vastzetten,Belangrijk,Neutraal,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster') and menu_na, [menu_v, menu_na])
+        check('lang indrukken met een echte vinger (standaard Menu, 7 dec): het menu van de regel; na loslaten blijft het open, geen bewerkscherm', menu_v.startswith('Vastzetten,Belangrijk,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster') and menu_na, [menu_v, menu_na])
         # 2 dec: in het lijstscherm vegen de regels zoals op Lijsten (echte aanraking): links lezen, rechts afvinken.
         await pg.evaluate("async () => { const oud = gekozen; window.__doen.handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Veegmap' } }]); const m = window.__doen.leegModel(); m.map = { naam: 'Veegmap' }; window.__doen.modellen.set('cm001', m); window.__doen.kopieen.set('cm001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Veeglijst' } }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'vm001', velden: { naam: 'Mapveeg', lijst: 'lm001', notitie: 'Inmap' } }); gekozen = 'cm001'; window.__doen.afgeleid(); gekozen = oud; window.__doen.afgeleid(); window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 80)); window.__doen.lijstOpenen('lm001'); await new Promise((x) => setTimeout(x, 80)); }")
         await veeg('#mapScherm .zoekrij[data-id="vm001"]', -220)
@@ -518,6 +518,17 @@ async def main():
           const uit = [leest, Math.abs(lr.left - vr.left) < 0.5 && Math.abs(lr.top - vr.top) < 0.5 && Math.abs(lr.width - vr.width) < 0.5, Math.abs(t1.left - (vr.left + 46)) < 1.5 && Math.abs(t1.top - (vr.top + 11)) < 3, rand, getComputedStyle(v).borderTopWidth, Number(vet) >= 600, bolOk, numOk, open];
           v.blur(); await w(); document.getElementById('actieDicht').click(); await w(); return uit.join('/'); }''')
         check('leesstand van de notitie: zelfde vak en plek als het tekstvak, kader 1 px (tekstvak 2 px), vet is vet, lange lijstregels springen in, een tik opent het tekstvak', r == 'true/true/true/1px/2px/true/true/true/true', r)
+        # De datumregel (13 dec, Mark): de datum grijs, het eerste woord vet; vandaag groen (woord en icoon) met een lijntje van
+        # 2 px links van de regel; te laat het woord rood; morgen alleen vet, in de kleur van de regel.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)), v = datumTekst(new Date()), dag = (n) => verschuif(v, n, 'dag');
+          handelen(metDoel([['dr1', 'Datumproef laat', dag(-2)], ['dr2', 'Datumproef vandaag', v], ['dr3', 'Datumproef morgen', dag(1)], ['dr4', 'Datumproef later', dag(4)]].map(([id, naam, datum]) => ({ actie: 'nieuw', soort: 'item', id, velden: { naam, datum } })), gekozen)); afgeleid();
+          window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; lijstenStand.vandaag = false; tekenLijsten(); await w();
+          const rij = (id) => document.querySelector('.actierij[data-id="' + id + '"]'), cs = (el) => getComputedStyle(el), grijs = cs(rij('dr4').querySelector('.pasblok')).color;
+          const dw = (id) => rij(id).querySelector('.wanneer .dw'), groen = cs(dw('dr2')).color;
+          const uit = [['dr1', 'dr2', 'dr3'].every((id) => Number(cs(dw(id)).fontWeight) >= 700) && !dw('dr4'), cs(dw('dr1')).color !== grijs && cs(dw('dr1')).color !== groen, groen !== grijs && cs(rij('dr2').querySelector('.wicoon')).color === groen, cs(dw('dr3')).color === grijs,
+            ['dr1', 'dr2', 'dr3'].every((id) => cs(rij(id).querySelector('.pasblok')).color === grijs), /inset/.test(cs(rij('dr2')).boxShadow) && /2px 0px 0px/.test(cs(rij('dr2')).boxShadow), ['dr1', 'dr3', 'dr4'].every((id) => cs(rij(id)).boxShadow === 'none')];
+          handelen(metDoel(['dr1', 'dr2', 'dr3', 'dr4'].map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); tekenLijsten(); await w(); return uit.join('/'); }''')
+        check('datumregel: het eerste woord vet (later niet); te laat rood, vandaag groen met groen icoon, morgen in de kleur van de regel; de datum overal grijs; lijntje van 2 px alleen bij vandaag', r == 'true/true/true/true/true/true/true', r)
         # Schakelaars (12 dec, Mark): Herhaal op Lijsten en vlag en Herhaal in Gedaan krijgen aan een kader in hun eigen kleur
         # met een licht vlak (geen vol vlak); de gekozen periode houdt zijn volle vlak; in licht en donker leesbaar.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = [];
@@ -539,16 +550,16 @@ async def main():
             return [rg.length, ic.length, new Set(ic.map((x) => Math.round(x.top))).size === 1, ic.every((x) => x.width >= 44 && x.height >= 44 && x.left >= mr.left && x.right <= mr.right), !rg.length || ic[0].top >= rg[rg.length - 1].bottom, mr.top >= 0 && mr.bottom <= innerHeight].join('/'); };
           window.__doen.toonScherm('doen'); await w(); document.getElementById('doenLinks').click(); await w(); uit.push(meet()); zoekMenuDicht();
           window.__doen.toonScherm('mappen'); await w(); document.getElementById('mapLinks').click(); await w(); uit.push(meet()); zoekMenuDicht(); window.__doen.toonScherm('doen'); await w(); return uit.join(); }''')
-        check('compact zoekmenu: Lijsten vier regels en een rij van vijf iconen, Mappen alleen een rij van vier; iconen 44 px, op één rij, binnen het menu en in beeld', r == '4/5/true/true/true/true,0/4/true/true/true/true', r)
+        check('compact zoekmenu: Lijsten vier regels en een rij van zes iconen (13 dec: vandaag erbij), Mappen alleen een rij van vier; iconen 44 px, op één rij, binnen het menu en in beeld', r == '4/6/true/true/true/true,0/4/true/true/true/true', r)
         # Compact menu (12 dec, Mark): bovenaan vier iconen op één rij (elk minstens 44 px), de huidige stand met een kader;
         # daaronder de regels; het menu past in beeld, in licht en donker.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)), uit = []; window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w();
           const rij = [...document.querySelectorAll('.actierij')].find((x) => { const a = zoekItem(x.dataset.id); return a && a.open; });
           for (const stand of ['uit', 'aan']) { donkerZetten({ stand }); rijMenuOpen(rij, 40, 80, veegActies(rij)); await w();
-            const m = rijMenu.el, mr = m.getBoundingClientRect(), ic = [...m.querySelectorAll('.menuiconen .mic')], b = ic.map((x) => x.getBoundingClientRect()), nu = ic.find((x) => x.getAttribute('aria-checked') === 'true');
-            uit.push([ic.length, new Set(b.map((x) => Math.round(x.top))).size === 1, b.every((x) => x.width >= 44 && x.height >= 44 && x.left >= mr.left && x.right <= mr.right), !!nu && getComputedStyle(nu).boxShadow !== 'none', mr.bottom <= innerHeight && mr.top >= 0, b[0].bottom <= m.querySelector('button:not(.mic)').getBoundingClientRect().top].join('/')); rijMenuDicht(); }
+            const m = rijMenu.el, mr = m.getBoundingClientRect(), ic = [...m.querySelectorAll('.menuiconen .mic')], b = ic.map((x) => x.getBoundingClientRect()), nu = ic.filter((x) => getComputedStyle(x).boxShadow !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(x).backgroundColor));
+            uit.push([ic.length, new Set(b.map((x) => Math.round(x.top))).size === 1, b.every((x) => x.width >= 44 && x.height >= 44 && x.left >= mr.left && x.right <= mr.right), nu.length === 0, mr.bottom <= innerHeight && mr.top >= 0, b[0].bottom <= m.querySelector('button:not(.mic)').getBoundingClientRect().top].join('/')); rijMenuDicht(); }
           donkerZetten({ stand: 'uit' }); return uit.join(); }''')
-        check('compact menu: vier iconen op één rij, elk 44 px, binnen het menu, de huidige met een kader, boven de regels; in licht en donker', r == '4/true/true/true/true/true,4/true/true/true/true/true', r)
+        check('compact menu: drie iconen op één rij (13 dec: punaise, belangrijk, onbelangrijk), elk 44 px, binnen het menu, geen kader of vlak, boven de regels; in licht en donker', r == '3/true/true/true/true/true,3/true/true/true/true/true', r)
         # Tags van een map (12 dec, Mark): het veld groeit mee met veel tags (niets schuift opzij) en is leeg zo hoog als het linkveld.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const id = nieuweId(); window.__doen.handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Tagruimte' } }]); window.__doen.mapBewerken(id); await w();
           const t = document.getElementById('mapTags'), l = document.getElementById('mapLink'), h = () => Math.round(t.getBoundingClientRect().height), leeg = h();
@@ -1467,7 +1478,7 @@ async def main():
           const gisteren = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return datumTekst(d); })();
           handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'tl0001', velden: { naam: 'Te laat proef', datum: gisteren } }], gekozen)); afgeleid();
           donkerZetten({ stand: 'aan' }); lijstenStand.filter = 'alles'; window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w(350);
-          const el = document.querySelector('.actierij[data-id="tl0001"] .wanneer.laat'); let uit = 'geen regel';
+          const el = document.querySelector('.actierij[data-id="tl0001"] .wanneer.laat .dw'); let uit = 'geen regel';
           if (el) { const rgb = (t) => /rgba?\\(([^)]+)\\)/.exec(t)[1].split(',').map(parseFloat), lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
             let e = el, bg = null; while (e && !bg) { const k = rgb(getComputedStyle(e).backgroundColor); if (k.length < 4 || k[3] > 0.99) bg = k; e = e.parentElement; }
             const a = lum(rgb(getComputedStyle(el).color)), b = lum(bg || [17, 22, 28]); uit = ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2); }

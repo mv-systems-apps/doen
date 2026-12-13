@@ -509,7 +509,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const mapStand = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, bolRegel, numRegel, vetDelen, notitieHtml, bolTekst, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, bolRegel, numRegel, vetDelen, notitieHtml, bolTekst, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand };', mapStand);
   return mapStand.__k;
 }
 const K = kern();
@@ -654,6 +654,19 @@ controle('vetDelen: *tekst* is vet (direct om de tekst, op een regel); rekensomm
 controle('notitieHtml: bolletjes als ul, nummers als ol (met het beginnummer), vet als b, de rest per regel; tekens ontsnapt; schakelaars uit: kale regels (13 dec)', () =>
   gelijk(JSON.stringify([K.notitieHtml('Kop <b>\n- a & *b*\n- c\n\n3. d\n4. e\nslot', true, true), K.notitieHtml('- a *b*\n1. c', false, false), K.notitieHtml('- a *b*', true, false)]),
     JSON.stringify(['<div>Kop &lt;b&gt;</div><ul><li>a &amp; <b>b</b></li><li>c</li></ul><div><br></div><ol start="3"><li>d</li><li>e</li></ol><div>slot</div>', '<div>- a *b*</div><div>1. c</div>', '<ul><li>a *b*</li></ul>'])));
+controle('zoekTekens: de punt is vandaag, vrij te combineren; een punt verderop in de tekst is tekst (13 dec)', () => {
+  const w = (x) => { const u = K.zoekTekens(x); return u.teken + '[' + u.rest + ']' + (u.vandaag ? 'v' : ''); };
+  return gelijk(JSON.stringify(['.', '. melk', '!.', '.^ heg', 'melk.', 'a . b', '/.', '&.>']).length > 0 && JSON.stringify(['.', '. melk', '!.', '.^ heg', 'melk.', 'a . b', '&.>'].map(w)), JSON.stringify(['.[]v', '.[melk]v', '!.[]v', '^.[heg]v', '[melk.]', '[a . b]', '&>.[]v']));
+});
+controle('totVandaag: vandaag en te laat, ook een week of maand die vandaag of eerder afloopt; morgen, deze week (nog niet om) en zonder datum niet (13 dec)', () => {
+  const tv = K.totVandaag;
+  return gelijk(JSON.stringify([tv('2026-12-13', '2026-12-13'), tv('2026-12-11', '2026-12-13'), tv('2026-12-14', '2026-12-13'), tv('2026-W50', '2026-12-13'), tv('2026-W50', '2026-12-10'), tv('2026-W49', '2026-12-10'), tv('2026-11', '2026-12-10'), tv('2026-12', '2026-12-31'), tv('', '2026-12-13')]), JSON.stringify([true, true, false, true, false, true, true, true, false]));
+});
+controle('nadrukLengte: te laat het aantal of gisteren, vandaag het woord of de hele periode, morgen het woord, later niets (13 dec)', () => {
+  const n = laad('nadrukLengte').nadrukLengte, deel = (s, soort) => s.slice(0, n(s, soort));
+  return gelijk(JSON.stringify([deel('−2d · vr 11 dec', 'laat'), deel('gisteren za 12 dec', 'laat'), deel('gisteren', 'laat'), deel('−1w · 30 nov–6 dec', 'laat'), deel('vr 11 dec', 'laat'), deel('november', 'laat'), deel('vandaag zo 13 dec', 'vandaag'), deel('vandaag', 'vandaag'), deel('7–13 dec', 'vandaag'), deel('december', 'vandaag'), deel('morgen ma 14 dec', 'morgen'), deel('morgen', 'morgen'), deel('ma 14 dec', 'morgen'), deel('+3d · wo 16 dec', ''), deel('vandaagse', 'vandaag')]),
+    JSON.stringify(['−2d', 'gisteren', 'gisteren', '−1w', 'vr 11 dec', 'november', 'vandaag', 'vandaag', '7–13 dec', 'december', 'morgen', 'morgen', '', '', 'vandaagse']));
+});
 controle('schoonNotitie: een losse # onderaan valt weg (12 dec), ook meerdere en met lege regels ertussen; een # midden in de tekst en #tag blijven', () =>
   gelijk([K.schoonNotitie('nummer\n#'), K.schoonNotitie('nummer\n#\n\n # \n'), K.schoonNotitie('#'), K.schoonNotitie('a\n#\nb'), K.schoonNotitie('a\n#werk'), K.schoonNotitie('a #'), K.schoonNotitie('a\n#werk\n#')].join('|'), 'nummer|nummer||a\n#\nb|a\n#werk|a #|a\n#werk'));
 controle('invoer: stuurtekens en spaties opgeschoond', () => gelijk(K.schoonTekst('  Melk;\nhalfvol | 1 L  '), 'Melk; halfvol | 1 L'));
