@@ -45,6 +45,24 @@ MEET = """async () => {
   m('Archief openen', () => { gedaanOpenen('archief'); lay(); });
   gedaanSluiten();
   return uit; }"""
+# Een groot archief (13 dec, review): Gedaan bijhouden mag tot 5000 regels; meten met 5000, verdeeld over ruim een jaar.
+GROOT = """async () => {
+  const uit = {}; const m = (naam, f) => { const t0 = performance.now(); f(); uit[naam] = Math.round(performance.now() - t0); };
+  const lay = () => document.body.offsetHeight, v = datumTekst(new Date()), hs = [];
+  await handelen([{ actie: 'instelling', naam: 'archief', veld: 'bewaren', oud: instelling(window.__doen.model, 'archief', 'bewaren'), nieuw: '5000' }]);
+  for (let k = 0; k < 4500; k++) hs.push({ actie: 'archief', soort: 'archief', id: 'hg' + String(k).padStart(4, '0'), naam: 'Gedaan ding ' + k, tijd: verschuif(v, -50 - Math.floor(k / 12), 'dag') + 'T11:' + String(k % 60).padStart(2, '0'), notitie: k % 3 ? '' : 'een notitie van gewone lengte #tag' + (k % 20) });
+  await handelen(hs);
+  uit['regels'] = window.__doen.model.archief.size;
+  m('groot archief: Gedaan openen', () => { gedaanOpenen('archief'); lay(); });
+  m('groot archief: filter Alles', () => { document.querySelector('.gedaantijd .gedaanfilter[data-filter="alles"]').click(); lay(); });
+  uit['maandkoppen'] = document.querySelectorAll('#scherm-gedaan .maandkop').length;
+  const z = document.getElementById('gedaanZoek'), typ = (t) => { z.value = t; z.dispatchEvent(new Event('input')); lay(); };
+  m('groot archief: zoeken "d"', () => typ('d')); m('groot archief: zoeken "ding 49"', () => typ('ding 49')); m('groot archief: zoeken "#tag1"', () => typ('#tag1')); typ('');
+  gedaanSluiten();
+  m('groot archief: lezen + model', () => { leesBestand(schrijfBestand(window.__doen.model)); });
+  m('groot archief: synchroniseer zonder wachtrij', () => synchroniseer(schrijfBestand(window.__doen.model), [], new Date(), null));
+  uit['bestand KB'] = Math.round(schrijfBestand(window.__doen.model).length / 1024);
+  return uit; }"""
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
@@ -54,6 +72,7 @@ async def main():
         t = await pg.evaluate(DATA, N)
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
         r = await pg.evaluate(MEET)
+        groot = await pg.evaluate(GROOT)
         await b.close()
     # Stap 8: per 50 per blok; grenzen zo'n 2,5x de stand daarna.
     GRENS = {'synchroniseer zonder wachtrij': 120, 'lezen + model': 100, 'Doen filter alles': 100, 'Doen filter nu': 100,
@@ -65,6 +84,16 @@ async def main():
     for k, g in GRENS.items():
         ok = r.get(k, 1e9) <= g
         print(f"  {'ok  ' if ok else 'FOUT'} {k.strip()}: {r.get(k)} ms (grens {g})")
+        fout += 0 if ok else 1
+    # Grenzen ongeveer 2,5x de meting van 13 dec (openen 61-75, Alles 73-95, zoeken 41-77, lezen 103-128, ronde 128-157 ms).
+    GRENS_GROOT = {'groot archief: Gedaan openen': 190, 'groot archief: filter Alles': 240, 'groot archief: zoeken "d"': 190,
+                   'groot archief: zoeken "ding 49"': 135, 'groot archief: zoeken "#tag1"': 125, 'groot archief: lezen + model': 320,
+                   'groot archief: synchroniseer zonder wachtrij': 400}
+    print(f"  groot archief: {groot.get('regels')} regels, {groot.get('maandkoppen')} maandkoppen, bestand {groot.get('bestand KB')} kB")
+    if groot.get('regels', 0) < 5000 or groot.get('maandkoppen', 0) < 2: print('  FOUT het grote archief is niet opgebouwd (minder dan 5000 regels of geen maandkoppen)'); fout += 1
+    for k, gr in GRENS_GROOT.items():
+        ok = groot.get(k, 1e9) <= gr
+        print(f"  {'ok  ' if ok else 'FOUT'} {k}: {groot.get(k)} ms (grens {gr})")
         fout += 0 if ok else 1
     print('\n' + ('GEEN FOUTEN' if not fout else f'{fout} FOUT(EN)'))
     sys.exit(1 if fout else 0)

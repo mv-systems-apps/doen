@@ -1114,3 +1114,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests: kern 263; delen 5zEP (3), 5z67 (+3), 5zCC (+1), "bestand: geen UTF-8…" (+3); hulp-dom: size bij een bestand en
   een trage download in stukken. Mutaties: achttien nieuw, alle rood.
 
+## 18ez — 228 vervolg: review op werking, gegevens, veiligheid en snelheid (13 dec)
+- Acht bevindingen, per punt besloten. Gebouwd: Vandaag (Ongedaan maken, een uitstel eraf, niet bij een herhalende actie
+  met een periode: daar staat de knop er niet, in plaats van grijs, want grijs is al "nog niet vandaag"); de prestatietest
+  met een archief van 5000 regels (openen, Alles, zoeken, lezen, ronde; grenzen 2,5x de meting); WEG_MAX van 2000 naar
+  10000 (nagespeeld in 5zEQ: bij 3000 opgeruimde regels verstuurde een tweede venster de rest nog eens, één schrijfronde
+  te veel, verder zonder gevolgen); de voornaam uit alle huidige bestanden (voortaan alleen de datum).
+- Niet gebouwd: dataverbruik per wijziging (staat bij Bewust niet in ontwerp.md, met twee opties voor later); de
+  werkstroomstappen blijven op een versielabel. Op GitHub door de eigenaar zelf: de hoofdtak beschermd (geen geforceerde
+  push, niet verwijderen; staat aan sinds 13 dec), e-mailadres privé houden.
+- Gemeten bij de review: bestand met 5000 archiefregels 0,4 tot 1,5 MB; kern lezen 35 ms, ronde 31 ms (node); in de
+  browser vier keer vertraagd Gedaan openen 58 ms. Kopiëren met opmaak ontsnapt HTML; de mapkleur komt uit een vaste lijst.
+

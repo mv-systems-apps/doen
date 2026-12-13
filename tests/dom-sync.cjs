@@ -1209,4 +1209,27 @@ module.exports = async () => {
       controle('de aanmelding is van het apparaat verdwenen (geen bericht): de volgende ronde van het andere venster leest dat vers, vraagt niets meer op en is afgemeld', D.eval('gekoppeld') === false && rijen(D) === 0 && od2.verzoeken.length === n0, [D.eval('gekoppeld'), rijen(D), od2.verzoeken.length - n0].join(' '));
       C.close(); D.close(); }
   }
+
+  /* 5zEQ. Archief opruimen met meer regels dan het geheugen van verstuurde wijzigingen (WEG_MAX 2000) terwijl een tweede
+     venster open staat (review 13 dec): het tweede venster verstuurt niets opnieuw en meldt niets. */
+  if (deel('5zEQ archief opruimen met 3000 regels en een tweede venster (13 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const A = await start(od, null, idb); await rust(1200);
+    await A.__doen.handelen([{ actie: 'instelling', naam: 'archief', veld: 'bewaren', oud: A.eval("instelling(centraalModel, 'archief', 'bewaren')"), nieuw: '5000' }]);
+    const regels = []; for (let k = 0; k < 3000; k++) regels.push({ actie: 'archief', soort: 'archief', id: 'hq' + String(k).padStart(4, '0'), naam: 'Oud ' + k, tijd: '2026-0' + (1 + k % 9) + '-1' + (k % 9) + 'T10:' + String(k % 60).padStart(2, '0') });
+    await A.__doen.handelen(regels); await rust(5000);
+    const inBestand = () => Object.keys(JSON.parse(od.bestanden['doen.json'].tekst).archief || {}).length;
+    const begin = inBestand();
+    const B = await start(od, null, idb); await rust(1500);
+    const p0 = od.puts;
+    await A.__doen.handelen(regels.map((r) => ({ actie: 'weg', soort: 'archief', id: r.id }))); await slaap(300);
+    const kendeB = B.__doen.wachtrij.length;
+    await rust(6000); B.__doen.planSync(0, true); await rust(4000); A.__doen.planSync(0, true); await rust(3000);
+    const opgeslagen = ((await A.__doen.kvGet('wachtrij')) || []).length, meld = (w) => w.document.getElementById('meldingen').textContent;
+    controle('3000 regels opgeruimd met een tweede venster open: alles weg in OneDrive, één schrijfronde, beide wachtrijen leeg, geen melding in het tweede venster',
+      begin === 3000 && kendeB === 3000 && inBestand() === 0 && od.puts - p0 === 1 && A.__doen.wachtrij.length === 0 && B.__doen.wachtrij.length === 0 && opgeslagen === 0 && !/niet|fout|bestond/i.test(meld(B)),
+      JSON.stringify({ begin, kendeB, over: inBestand(), puts: od.puts - p0, A: A.__doen.wachtrij.length, B: B.__doen.wachtrij.length, opgeslagen, meldB: meld(B).slice(0, 120), meldA: meld(A).slice(0, 120) }));
+    A.close(); B.close();
+  }
 };

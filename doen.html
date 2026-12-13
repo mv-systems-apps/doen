@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-8J/VoZPhtgYVEi9EBmNPHLugpkdgcuxpJHYfHPUcWrk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-U+UMkfX8kpjpkbCzz5+2bfPVJvS0wPrL8jaOMedsGtU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -2985,7 +2985,7 @@ async function kvSleutels(voor) {
    - wat in wegHids staat, gaat er altijd uit.
    Veranderde de wachtrij daardoor (iets erbij of iets weg), dan opnieuw rekenen en tekenen. */
 const bekendeHids = new Set();
-const WEG_MAX = 2000; // genoeg voor een venster dat lang niet bijkwam; een hid is 6 tekens
+const WEG_MAX = 10000; // genoeg voor een venster dat lang niet bijkwam, en voor het opruimen van een vol archief (5000 regels) in één keer: met 2000 verstuurde een tweede venster de rest nog eens (13 dec); een hid is 6 tekens
 function hidsKennen(rij) { for (const h of rij || []) if (h && h.hid) bekendeHids.add(h.hid); }
 /* Wat dit venster zelf uit de wachtrij haalde (verstuurd, ingetrokken, vervallen): komt in dit venster nooit terug,
    ook niet als een opslag die al liep het nog meenam. */
