@@ -444,6 +444,10 @@ controle('lijstenBlokken: in een filter verdwijnen lege lijsten en Nieuw; Vastge
   const r = B(stBasis({ actief: 'nu', acties: [it('a', { vast: '1' }), it('n', { inbox: true }), it('b', { lijst: 'l1', datum: VDG, eind: VDG })] }));
   return gelijk(blokSleutels(r), 'vast=a lijst:l1=b');
 });
+controle('lijstenBlokken: Alles met Herhaal aan is ook een filter: geen lege lijsten (13 dec); zonder Herhaal wel', () => {
+  const B = blokkenOmgeving(), ac = [it('h', { lijst: 'l1', herhaal: 'week', datum: VDG, eind: VDG }), it('g', { lijst: 'l1' })];
+  return gelijk(blokSleutels(B(stBasis({ acties: ac, herhaal: true }))) + ' | ' + blokSleutels(B(stBasis({ acties: ac }))), 'lijst:l1=h | lijst:l1=g+h lijst:l2=');
+});
 controle('lijstenBlokken: zoeken en Eén lijst: één blok zonder kop, vastgezet eerst, geen apart Vastgezet', () => {
   const B = blokkenOmgeving();
   const a = [it('z1', { naam: 'Zaag', lijst: 'l1' }), it('v', { naam: 'Vast', vast: '1' }), it('a1', { naam: 'Appel' })];

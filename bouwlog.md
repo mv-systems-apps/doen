@@ -1174,3 +1174,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Taglijstje bij # in een notitie: stond boven het veld en had daar in het bewerkscherm ruimte voor twee regels. Nu bij de
   cursor (keuze A; afgewezen: een vaste strook boven het toetsenbord, en boven of onder het veld), met groepjes lijst,
   map en overig. Tab, spatie en pijltjes vullen bij # nog niet aan (alleen bij @ en =); voorstel ligt voor.
+- Gemeld: met Herhaal aan toonde Alles ook de lijsten zonder herhalende items. Bij Alles blijft een lege lijst bewust
+  staan, maar de Herhaal-knop telde daar niet als filter (het teken & wel). Nu wel; kerntest erbij.

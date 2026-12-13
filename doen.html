@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-ZaeWQfahJT9TIGA6jh9bu4yaSck6WMyUQPGt3uQZFdk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-nF81Vr3mDljcz9XX8KnGDNf3PcGtD/H3IwospcsIcY8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -10134,8 +10134,9 @@ function lijstenBlokken(st) {
     if (zonderLijst.length) blokken.push(['lijst:', 'Lijst?', volgorde(zonderLijst), { lijstId: '' }]);
     for (const l of lijsten) {
       const erin = perLijst.get(l.id) || [];
+      /* Met Herhaal aan is ook Alles een filter: geen lege lijsten (13 dec). */
       /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */
-      if (erin.length || (!z && !filterAan && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, volgorde(erin), { lijstId: l.id }]);
+      if (erin.length || (!z && !filterAan && !herhaal && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, volgorde(erin), { lijstId: l.id }]);
     }
   /* Zonder map gekozen: de items van doen.json, zonder kop (de kop van de app zegt het al). */
   } else if (rest.length) blokken.push(['zonder', '', volgorde(rest)]);
