@@ -1128,3 +1128,22 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Volledig vóór de push van 227 en 228: kern 263; schermreeks 1771 (bewerken 227, lijsten 543, mappen 290, archief 227,
   sync 190, app 213, gegevens 81); opmaak, toegankelijk, prestaties en kruistest zonder fouten. Gepusht.
 
+## 18fa — 135295D-001: tweede review en eigen punten, eerste ronde (13 dec)
+- Versiestempel: het datumdeel loopt weer mee (hex van de datum, volgnummer per dag vanaf 001), met de hand gezet zoals de
+  gedeelde afspraak zegt; update_cache_version.py blijft van het stempel af. 135295D-001 volgt op 1352952-228 (groter als
+  getal, dus de melding Nieuwe versie werkt).
+- Nachtreeks: 5zEP (twee vensters), 5zEQ (3000 regels) en het nieuwe 5zER (trage download, uit 5z67 gehaald) staan in
+  TRAAG en draaien alleen voor hun eigen mutaties.
+- aanmeldingVers onthoudt zijn uitkomst niet meer (viel het lezen samen met het wegschrijven van een nieuwe aanmelding,
+  dan bleef de oude stand staan). De kern laden staat één keer in test-hulp.cjs (kernLaden), voor kerntests en kruistest.
+- Te groot: ophalen geeft { item, teGroot }; de drie plekken die de inhoud lezen handelen het zelf af (geen afgesproken
+  tekst meer door leesBestand). Een afgebroken verzoek is traag of geenVerbinding, nooit allebei.
+- Gedaan bijhouden: grijs regeltje "Huis: 312 van 5000" (gekozen map); het getal achter Archief opruimen is weg.
+- Lokale backup: toestemming voor de eigen map direct na de tik (vóór het ophalen van de mappen); per bestand bijgehouden
+  of het in de map staat, de rest naar Downloads; de melding zegt in de map, deels of Downloads; de reden in het logboek.
+  Aanleiding: op de laptop "geen toegang, staat in Downloads" terwijl de backup in de map stond; de oorzaak is niet
+  vastgesteld, het logboek moet het bij een volgende keer laten zien.
+- Een spatie vooraan in het zoekvak schakelt de tekens uit (ook @ en =); het overzicht Sneltoetsen heeft een groep Zoekvak.
+- Gemeld: het aantal naast de vlag in Gedaan was met de vlag aan niet te lezen in de lichte stand (wit op een lichte tint,
+  nog van toen aan een vol vlak was); nu in de kleur van de vlag, met een opmaakcontrole op contrast in licht en donker.
+

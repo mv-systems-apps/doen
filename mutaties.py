@@ -262,6 +262,7 @@ MUTATIES = [
   ('terugzetten: een week telt als twee', "nu.getMonth(), nu.getDate() - 7 * t.w);", "nu.getMonth(), nu.getDate() - 14 * t.w);"),
   ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
     ('lezen: de naam niet opgeschoond', "const r = { id, naam: schoonTekst(o.naam), extra:", "const r = { id, naam: o.naam, extra:"),
+    ('zoekTekens: een spatie vooraan schakelt de tekens niet uit', "if (t[0] === ' ' && t.trim()) { u.letterlijk = true;", "if (false) { u.letterlijk = true;"),
     ('frame: ook in een frame van een andere site te zien', "try{if(window.top!==window.self)document.documentElement.hidden=true}", "try{if(false)document.documentElement.hidden=true}"),
     ('frame: geen toegang tot het venster erboven laat de app zien', "catch(e){document.documentElement.hidden=true}\n(()=>{", "catch(e){}\n(()=>{"),
 ]

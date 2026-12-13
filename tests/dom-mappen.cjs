@@ -1092,6 +1092,11 @@ module.exports = async () => {
       const voor = /Een notitie/.test(alles()); w.eval('lijstenStand.herhaal = true; tekenLijsten()'); await stil(80);
       controle('de schakelaar Herhaal aan: notities staan er niet (een notitie herhaalt niet), alleen wat herhaalt', voor && !/Een notitie/.test(alles()) && /Herhaalt/.test(alles()) && !/Eenmalig/.test(alles()), alles());
       w.eval('lijstenStand.herhaal = false; tekenLijsten()'); await stil(60); }
+    /* Een spatie vooraan (13 dec): de tekens tellen niet; zo maak je een naam die met een teken begint. */
+    { const voeg = async (tekst) => { dv.value = tekst; dv.dispatchEvent(new w.Event('input')); await stil(60); d.getElementById('doenPlus').click(); await stil(100); }, laatste = () => { const a = w.__doen.acties[w.__doen.acties.length - 1]; return a.naam + '|' + (a.prio || '') + '|' + (a.vast || ''); };
+      const namen = []; for (const t of [' - melk halen', ' .NET cursus', ' & anderen bellen', ' @thuis bellen']) { await voeg(t); namen.push([...w.__doen.acties].map((a) => a.naam + '|' + (a.prio || '')).filter((x) => x.indexOf(t.trim()) === 0).join()); }
+      controle('spatie vooraan: "- melk halen", ".NET cursus", "& anderen bellen" en "@thuis bellen" worden letterlijk de naam, zonder prioriteit', namen.join('~') === '- melk halen|~.NET cursus|~& anderen bellen|~@thuis bellen|', namen.join('~'));
+      dv.value = ''; dv.dispatchEvent(new w.Event('input')); await stil(60); }
     dv.value = '>'; dv.dispatchEvent(new w.Event('input')); await stil(100);
     controle('Lijsten, >: een open item heeft geen vlag, dus niets gevonden', rijen() === '' && /Niets gevonden/.test(d.getElementById('scherm-doen').textContent), rijen());
     dv.value = '&nieuw ding'; dv.dispatchEvent(new w.Event('input')); await stil(60); const voor = w.__doen.modelVan(nu).items.size; d.getElementById('doenPlus').click(); await stil(80);

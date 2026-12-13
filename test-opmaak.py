@@ -329,6 +329,17 @@ async def main():
         # Gedaan, de knop Volgen (12 dec): direct rechts van het doosje met zijn aantal, eerst de vlag en dan het aantal
         # (zo groot als het aantal bij het doosje); de knop groeit mee met het getal (ook ingedrukt valt het getal binnen
         # het vlak) en de filters rechts verschuiven niet.
+        # Het aantal naast de vlag als de vlag aan staat (13 dec, gemeld): leesbaar in licht en donker (contrast met de
+        # achtergrond van de kop minstens 4,5), in de kleur van de vlag en niet wit op een lichte tint.
+        r = await pg.evaluate("""async () => { const w = () => new Promise((x) => setTimeout(x, 100)), uit = [];
+          const lum = (c) => { const m = c.match(/[\\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+          for (const stand of ['uit', 'aan']) { donkerZetten({ stand }); window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await w();
+            const vb = document.querySelector('#gedaanScherm .gedaanvolg'); if (!vb) { uit.push('geen vlagknop'); continue; }
+            if (vb.getAttribute('aria-pressed') !== 'true') { vb.click(); await w(); }
+            const k = document.querySelector('#gedaanScherm .gedaanvolg'), a = lum(getComputedStyle(k.querySelector('.n')).color), b = lum(getComputedStyle(document.querySelector('#gedaanScherm .wdkop')).backgroundColor);
+            uit.push(k.getAttribute('aria-pressed') + '/' + ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5)); k.click(); await w(); window.__doen.gedaanSluiten(); }
+          donkerZetten({ stand: 'uit' }); return uit.join(); }""")
+        check('Gedaan: het aantal naast de vlag is ook met de vlag aan te lezen, in licht en donker', r == 'true/true,true/true', r)
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await w();
           const vb = document.querySelector('#gedaanScherm .gedaanvolg'), n = vb.querySelector('.n'), alles = document.querySelector('#gedaanScherm .gedaantijd .gedaanfilter'), tal = document.querySelector('#gedaanScherm .gedaantal');
           const binnen = () => { const k = vb.getBoundingClientRect(), g = n.getBoundingClientRect(), s = vb.querySelector('svg').getBoundingClientRect(); return s.left - k.left >= 5 && k.right - g.right >= 5 && g.left >= s.right; };

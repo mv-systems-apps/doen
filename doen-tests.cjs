@@ -183,7 +183,7 @@ controle('update_cache_version.py: een versie met een niet-hexadecimale letter g
   const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'doen-versie-')), bron = __dirname;
   for (const f of ['doen.html', 'sw-doen.js', 'ontwerp.md', 'update_cache_version.py']) fs.copyFileSync(path.join(bron, f), path.join(d, f));
-  fs.writeFileSync(path.join(d, 'doen.html'), fs.readFileSync(path.join(d, 'doen.html'), 'utf8').replace(/Versie (\d+)-[0-9A-F]+</, 'Versie $1-0DG<'));
+  fs.writeFileSync(path.join(d, 'doen.html'), fs.readFileSync(path.join(d, 'doen.html'), 'utf8').replace(/Versie ([0-9A-F]+)-[0-9A-F]+</, 'Versie $1-0DG<'));
   const sw = fs.readFileSync(path.join(d, 'sw-doen.js'), 'utf8'), r = spawnSync('python3', [path.join(d, 'update_cache_version.py')], { encoding: 'utf8' });
   const ok = r.status === 1 && /0DG: alleen 0-9 en A-F/.test(r.stderr) && fs.readFileSync(path.join(d, 'sw-doen.js'), 'utf8') === sw;
   fs.rmSync(d, { recursive: true, force: true });
@@ -591,6 +591,10 @@ controle('bestand: een naam met onzichtbare tekens of richtingstekens wordt bij 
   if (!g.ok) return g.reden;
   const uit = JSON.parse(K.schrijfBestand(g.model));
   return gelijk([g.model.items.get('ab0001').naam, g.model.items.get('ab0002').naam, uit.items.ab0001.naam].join('|'), 'Melk|Brood en kaas|Melk');
+});
+controle('zoekTekens: een spatie vooraan schakelt de tekens uit (letterlijk); zonder spatie werken ze zoals altijd (13 dec)', () => {
+  const a = K.zoekTekens(' - melk halen'), b = K.zoekTekens('- melk halen'), c = K.zoekTekens('  .NET cursus'), d = K.zoekTekens(' '), e = K.zoekTekens(' /overal');
+  return gelijk([a.letterlijk, a.prio, a.rest, b.letterlijk, b.prio, b.rest, c.letterlijk, c.vandaag, c.rest, d.letterlijk, e.alle, e.rest].join('|'), 'true||- melk halen|false|laag|melk halen|true|false|.NET cursus|false|false|/overal');
 });
 controle('bestand: kapotte JSON wordt niet gelezen', () => gelijk([K.leesBestand('{"versie": "' + K.FORMAAT + '", "items": {').reden, K.leesBestand('[1]').reden].join(), 'geen-json,geen-json'));
 controle('bestand: versie — nieuwer weigert (melding bijwerken), ouder of ontbrekend ook; leeg is niet geldig (B1)', () => gelijk(

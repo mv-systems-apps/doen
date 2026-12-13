@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-TE/xYDchoQpKajLDqkicMPY7k1gdP/vb7Y7B2VPZhIs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-zjrGb59l2GlVYYB6tqPd5UFL+IgdzJFLdyBVG0EN9AU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -394,7 +394,7 @@
   .gedaanvolgplek{display:flex;margin-left:1px} /* dicht bij het aantal van het doosje (12 dec) */
   .wdkop .gedaanfilter.gedaanvolg{width:auto;min-width:34px;padding:0 7px} /* zo breed als vlag en aantal samen */
   .gedaanvolg .n{font-size:17px;color:var(--grijs);margin-left:4px} /* zoals het aantal bij het doosje */
-  .gedaanvolg[aria-pressed="true"] .n{color:var(--wit)}
+  .gedaanvolg[aria-pressed="true"] .n{color:var(--schakel)} /* aan is een kader met een lichte tint (geen vol vlak meer): wit was in de lichte stand niet te lezen (13 dec) */
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
@@ -1029,7 +1029,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-228</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-001</div>
   </section>
 </main>
 
@@ -1413,7 +1413,10 @@ function zoekVorm(s) { return normNaam(s).normalize('NFD').replace(/[̀-ͯ]/g, '
    ertussen mogen; daarna de zoektekst (rest). */
 const ZOEKTEKENS = '/*^!-&>.'; // & herhaal en > volgen (12 dec); . vandaag (13 dec)
 function zoekTekens(tekst) {
-  const t = String(tekst || ''), u = { alle: false, fav: false, vast: false, prio: '', herhaal: false, volg: false, vandaag: false, rest: '' };
+  const t = String(tekst || ''), u = { alle: false, fav: false, vast: false, prio: '', herhaal: false, volg: false, vandaag: false, letterlijk: false, rest: '' };
+  /* Een spatie vooraan (13 dec): de tekens tellen niet, de tekst is letterlijk wat erachter staat (" - melk" wordt de
+     naam "- melk"). Zo kun je een naam maken die met een teken begint. */
+  if (t[0] === ' ' && t.trim()) { u.letterlijk = true; u.rest = t.replace(/^\s+/, ''); u.teken = ''; return u; }
   let i = 0;
   let eerste = true;
   for (; i < t.length && (t[i] === ' ' || ZOEKTEKENS.indexOf(t[i]) !== -1); i++) {
@@ -9373,7 +9376,8 @@ function filterToets(o) {
 /* Het overzicht (Alt+? of het menu van de titelbalk): dezelfde tabel als de hints bij de knoppen. */
 const TOETSEN = [
   ['Tabbladen', [['Alt+1 … Alt+4', 'Mappen, Lijsten, Gedaan, Instellingen']]],
-  ['Zoeken', [['Alt+/', 'Naar het zoekvak'], ['/  *', 'In alle mappen, in favoriete mappen (vooraan)'], ['^  !  -', 'Vastgezet, belangrijk, onbelangrijk'], ['&  >', 'Herhaal, volgen'], ['#', 'Tag'], ['@  =', 'Map en lijst, lijst in deze map']]],
+  ['Zoeken', [['Alt+/', 'Naar het zoekvak']]],
+  ['Zoekvak (tekens vooraan)', [['/  *', 'In alle mappen, in favoriete mappen'], ['^  !  -', 'Vastgezet, belangrijk, onbelangrijk'], ['&  .  >', 'Herhaal, vandaag, volgen'], ['#', 'Tag'], ['@  =', 'Map en lijst, lijst in deze map'], ['Spatie', 'Letterlijk: de tekens tellen niet']]],
   ['Periodes en schakelaars', [['Alt+5 … Alt+8', 'De vier periodes, van links naar rechts'], ['Alt+,  Alt+.', 'Vorige en volgende periode'], ['Alt+H', 'Herhaal aan of uit'], ['Alt+V', 'Vlag aan of uit (Gedaan)']]],
   ['In de lijst', [['Alt+J', 'Naar de eerste regel (ook: pijl omlaag in het zoekvak)'], ['↓  ↑  Home  End', 'Door de regels en koppen'], ['Enter', 'Openen'], ['Spatie', 'Afronden'], ['Shift+Spatie', 'Afronden en volgen'],
     ['^  !  -', 'Vastzetten, belangrijk, onbelangrijk (nog een keer: terug)'], ['U  I  L  R', 'Uitstellen, inbox, welke lijst, leesvenster'], ['Delete', 'Verwijderen'], ['←  →', 'Op een kop: blok dicht of open'], ['Escape', 'Terug naar het zoekvak'], ['Typen', 'Gaat naar het zoekvak']]],
@@ -10063,10 +10067,10 @@ function tekenLijsten() {
   /* Tekens vooraan (zoekTekens): / alle mappen of * de favoriete; ^ ! - filteren. */
   const ruw = $('doenTekst').value.replace(/^\s+/, ''), tk = zoekTekens($('doenTekst').value);
   /* /= : lijsten in alle mappen; de ontbrekende mappen ophalen zoals bij / (alleZoek). */
-  if (IS_ALLE.test(ruw)) { $('doenFilters').hidden = true; alleZoekStart(); tekenAtZoeken(doel, isDelen(ruw)); return; }
+  if (!tk.letterlijk && IS_ALLE.test(ruw)) { $('doenFilters').hidden = true; alleZoekStart(); tekenAtZoeken(doel, isDelen(ruw)); return; }
   if (tk.alle || tk.fav) { $('doenFilters').hidden = true; tekenAlleZoeken(doel, tk); return; }
-  if (IS_AT.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, atDelen(ruw)); return; }
-  if (IS_HIER.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, isDelen(ruw)); return; }
+  if (!tk.letterlijk && IS_AT.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, atDelen(ruw)); return; }
+  if (!tk.letterlijk && IS_HIER.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, isDelen(ruw)); return; }
   if (alleZoek.aan) alleZoekKlaar();
   /* Gekozen map zonder kopie op dit apparaat: eerst ophalen (ontwerp §4.4). */
   if (gekozen && !kopieVan(gekozen)) {
@@ -10316,10 +10320,10 @@ function actieToevoegen(soort) {
   /* Tekens vooraan (7 dec): ^ ! - geven het nieuwe item die eigenschap (vastgezet, belangrijk, onbelangrijk);
      met / of * (zoeken in andere mappen) voeg je niets toe. */
   const tk = zoekTekens(inp.value), naam = schoonTekst(tk.rest);
-  if (IS_ALLE.test(inp.value)) { atToevoegen(inp, soort); return; } // /= : toevoegen in die map en lijst
+  if (!tk.letterlijk && IS_ALLE.test(inp.value)) { atToevoegen(inp, soort); return; } // /= : toevoegen in die map en lijst
   if (tk.alle || tk.fav || tk.herhaal || tk.volg || tk.vandaag) { inp.blur(); return; } // met &, > of . zoek je alleen
   if (!naam) { inp.focus(); return; }
-  if (naam[0] === '@' || naam[0] === '=') { atToevoegen(inp, soort); return; }
+  if (!tk.letterlijk && (naam[0] === '@' || naam[0] === '=')) { atToevoegen(inp, soort); return; } // met een spatie vooraan is het gewoon de naam (13 dec)
   if (naam[0] === '#') { inp.blur(); return; }
   const inLijst = lijstKeusGeldig() ? lijstKeus.id : '';
   clearTimeout(lijstKeusTimer); lijstKeusTimer = 0; lijstKeus = null;
