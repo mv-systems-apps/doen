@@ -537,18 +537,22 @@ async def main():
             window.__doen.actieDicht(); await w(); }
           return uit.join('/'); }''')
         check('notitie: altijd één icoon (in rust het notitie-icoon, bij bewerken het potlood op dezelfde plek, zonder vlak, binnen het veld), even hoog en niets schuift; ook bij twee regels', r == 'true/true/true/true/true/true', r)
-        # De lege kop Vastgezet (alleen elders staat iets vast; 13 dec): het aantal 0 staat recht onder de aantallen van
-        # de lijstkoppen zonder knop: precies één tussenruimte tot de pijl (een lege knoppengroep nam er nog een in).
+        # Het aantal in een kop (13 dec, twee keer gemeld): in elke soort kop zonder knop ervoor staat het aantal even ver
+        # van de rechterrand (de lege kop Vastgezet, een lijst, Zonder lijst, Uitgesteld), open en dicht. Een lege
+        # knoppengroep nam nog een tussenruimte in, en de losse pijl was smaller dan de pijlknop.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)); window.__doen.toonScherm('doen');
-          const vast = acties.filter((x) => x.vast).map((x) => [x.id, x.vast]), oudPin = pinElders, oudF = lijstenStand.filter;
+          const vast = acties.filter((x) => x.vast).map((x) => [x.id, x.vast]), oudPin = pinElders, oudF = lijstenStand.filter, uitst = acties.filter((x) => x.open && !x.vast && !x.uitgesteld)[0];
           for (const [id, v] of vast) handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld: 'vast', oud: v, nieuw: '' }], gekozen));
+          if (uitst) handelen(metDoel([{ actie: 'zet', soort: 'item', id: uitst.id, veld: 'uitgesteld', oud: '', nieuw: '1' }], gekozen));
           pinElders = () => 1; lijstenStand.filter = 'alles'; tekenLijsten(); await w();
-          const kop = document.querySelector('#doenLijst [data-blok="vast"] .kopbalk'), nul = kop ? kop.querySelector('.tal') : null;
-          const pijl = kop ? kop.querySelector('.klappijl') : null, gat = kop ? parseFloat(getComputedStyle(kop).columnGap) || 0 : 0;
-          const uit = !nul || !pijl ? 'geen kop' : [nul.textContent, Math.abs(pijl.getBoundingClientRect().left - nul.getBoundingClientRect().right - gat) < 0.6].join('/'); // precies één tussenruimte tussen het aantal en de pijl, zoals in een lijstkop
+          const meet = () => [...document.querySelectorAll('#doenLijst [data-blok] > * .kopbalk, #doenLijst [data-blok] > .kopbalk')].filter((k) => k.querySelector('.tal') && !k.querySelector('.kopknoppen button')).map((k) => [k.closest('[data-blok]').dataset.blok.split(':')[0], Math.round((k.getBoundingClientRect().right - k.querySelector('.tal').getBoundingClientRect().right) * 10) / 10]);
+          const m = meet(), soorten = [...new Set(m.map((x) => x[0]))], maten = [...new Set(m.map((x) => x[1]))];
+          const breed = [...new Set([...document.querySelectorAll('#doenLijst .kopbalk .tal')].filter((t) => t.textContent.length === 1).map((t) => Math.round(t.getBoundingClientRect().width * 10) / 10))]; // cijfers even breed: de 0 recht onder de 1
+          const uit = [document.querySelector('#doenLijst [data-blok="vast"] .tal').textContent, soorten.includes('vast') && soorten.includes('uitgesteld') && soorten.length >= 2, maten.length === 1, breed.length === 1].join('/') + ' ' + JSON.stringify(m);
           for (const [id, v] of vast) handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld: 'vast', oud: '', nieuw: v }], gekozen));
+          if (uitst) handelen(metDoel([{ actie: 'zet', soort: 'item', id: uitst.id, veld: 'uitgesteld', oud: '1', nieuw: '' }], gekozen));
           pinElders = oudPin; lijstenStand.filter = oudF; tekenLijsten(); await w(); return uit; }''')
-        check('lege kop Vastgezet: het aantal 0 staat recht onder de aantallen van de lijstkoppen', r == '0/true', r)
+        check('het aantal staat in elke soort kop zonder knop even ver van de rand en elk cijfer is even breed (lege Vastgezet toont 0, ook Uitgesteld)', r.startswith('0/true/true/true'), r)
         # Schakelaars aan (13 dec): alleen een rand, geen vulling (Herhaal op Lijsten, vlag en Herhaal in Gedaan), ook als
         # de knop na een tik de focus houdt; het aantal naast de vlag heeft aan én uit de kleur van de vlag.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), uit = [];

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-5xkhnMhP+5SI11oDO08hhOILt2LTXJeVPtt135vwt1I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-jTLYOAAyu9nqG3dDYiRgqQj/GS578HYm/c7ihYf9fLQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -522,7 +522,7 @@
   .blokmerk{display:inline-block;margin-left:7px;vertical-align:-3px;line-height:0}
   .blokmerk svg{display:inline-block}
   .kopbalk h2,.kopbalk h3,.kopbalk .kopnaam{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700;color:var(--accent)}
-  .kopbalk .tal{flex-shrink:0;font-size:17px;font-weight:400;color:var(--grijs)}
+  .kopbalk .tal{flex-shrink:0;font-size:17px;font-weight:400;color:var(--grijs);font-variant-numeric:tabular-nums} /* cijfers even breed: een 0 staat dan recht onder een 1 (13 dec) */
   .kopbalk svg{flex-shrink:0}
   button.kopbalk{cursor:pointer}
   .blok{display:flex;flex-direction:column}
@@ -736,6 +736,7 @@
   #actieNieuw[hidden]{display:none}
   #balk-actie .bewerkknoppen #actieNieuw[aria-pressed="true"]{border-color:var(--nieuw);background:var(--nieuw-vlak)} /* staat in Nieuw: de kleuren van het bakje bij Alles (8 dec) */
   :is(.segment,.dagen) button:not([aria-checked="true"]),:is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
+  .kopbalk .pijlplek{width:28px;flex-shrink:0;margin-right:-4px;display:flex;align-items:center;justify-content:center}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
   /* ---------- keuzelijst van onderen ---------- */
   /* scrollbar-gutter: dezelfde ruimte rechts als de inhoud, zodat een paneel precies boven de inhoud staat. */
@@ -5684,7 +5685,9 @@ function klapbareKop(o) {
   } else {
     kop.type = 'button';
     kop.setAttribute('aria-expanded', String(o.open));
-    kop.insertAdjacentHTML('beforeend', KLAPPIJL(o.open));
+    /* De pijl in hetzelfde vak als de pijlknop van een kop met knoppen (28 px breed): het aantal ervoor staat dan in
+       elke soort kop op dezelfde plek (13 dec: bij Uitgesteld stond het 4 px verder naar rechts). */
+    kop.insertAdjacentHTML('beforeend', '<span class="pijlplek">' + KLAPPIJL(o.open) + '</span>');
     kop.addEventListener('click', klik);
   }
   return kop;

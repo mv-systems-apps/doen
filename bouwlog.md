@@ -1208,3 +1208,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   van de periode). Gevonden bij het vergelijken: het aantal naast de vlag was uit grijs en aan gekleurd, terwijl de
   aantallen op Lijsten altijd de kleur van hun icoon hebben; en de rand viel weg zolang de knop na een tik de focus
   hield (stilfocus haalde elke schaduw weg). Beide rechtgezet.
+- Opnieuw gemeld (de 0 bij Vastgezet) en nu in elke soort kop gemeten: bij Uitgesteld (en elke kop zonder knoppen) stond
+  het aantal 4 px verder naar rechts dan bij een lijst, omdat de losse pijl 20 px breed is en de pijlknop 28. De losse
+  pijl staat nu in een vak van dezelfde maat. Cijfers in een kop zijn even breed (tabular-nums): een 0 stond met zijn
+  midden links van een 1. De opmaaktest meet nu alle koppen zonder knop tegelijk, en de breedte van de cijfers.
