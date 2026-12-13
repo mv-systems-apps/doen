@@ -1134,7 +1134,7 @@ M = [
     ('traag: Instellingen zegt het niet', "else if (sync.traag) { woord = 'Trage verbinding';", "else if (false) { woord = 'Trage verbinding';"),
     ('traag: niet vanzelf opnieuw', "(aantalBekend(wachtrij) || sync.traag) && !sync.offline", "aantalBekend(wachtrij) && !sync.offline"),
     ('traag: blijft staan na een goede ronde', "sync.offline = false; sync.traag = false; tekenWolk();", "sync.offline = false; tekenWolk();"),
-    ('wachtrij: het geheugen van verstuurde wijzigingen is te klein voor een vol archief', "const WEG_MAX = 10000;", "const WEG_MAX = 2000;"),
+    ('wachtrij: het geheugen van verstuurde wijzigingen is te klein voor een vol archief', "const WEG_MAX = 10000; // genoeg voor een venster", "const WEG_MAX = 2000; // genoeg voor een venster"),
     ('filters: Nu op vandaag niet groen', "filterKleuren(b, aan, dag || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag", "filterKleuren(b, aan, FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag"),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lichtDag) b.classList.add('licht');", ""),
