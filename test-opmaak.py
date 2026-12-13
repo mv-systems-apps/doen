@@ -512,6 +512,25 @@ async def main():
           balkWeg(); const kop = document.createElement('div'); kop.className = 'kopbalk lijstkop dropdoel'; document.getElementById('scherm-doen').appendChild(kop); uit.push(getComputedStyle(kop).boxShadow !== 'none'); kop.remove();
           metMuis = oud; return uit.join('/'); }''')
         check('knoppen bij de muis: vijf in de regel (13 dec: Vandaag erbij), links van de prioriteit, 36 px, de regel even hoog; het doel van slepen heeft een kader', r == 'true/true/true/true/true', r)
+        # Notitie van één regel (13 dec): één icoon. In rust het notitie-icoon en 48 px hoog; bij bewerken op dezelfde
+        # plek het potlood en het veld even hoog (er schuift niets). Een lange regel die afbreekt telt als twee regels:
+        # beide iconen onder elkaar.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), uit = [];
+          for (const [id, n] of [['kn001', 'een regel'], ['kn002', 'een lange regel die zeker over de rand van het scherm heen loopt en dus afbreekt naar een volgende regel']]) if (!window.__doen.acties.some((a) => a.id === id)) window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Proef ' + id, notitie: n } }]);
+          await w(); window.__doen.actieOpenen('kn001'); await w();
+          let v = document.getElementById('actieNotitie'); v.blur(); await w();
+          const veld = v.parentNode, l = veld.querySelector('.notlees'), pot = veld.querySelector('.notbewerk'), ic = veld.querySelector('.notkopie'), zicht = (e) => !!e.offsetParent && getComputedStyle(e).display !== 'none';
+          const h0 = l.getBoundingClientRect().height, y0 = veld.nextElementSibling ? veld.nextElementSibling.getBoundingClientRect().top : veld.getBoundingClientRect().bottom, icr = ic.getBoundingClientRect();
+          uit.push(h0 >= 46 && h0 <= 52 && zicht(ic) && !zicht(pot));
+          l.click(); await w();
+          const h1 = v.getBoundingClientRect().height, y1 = veld.nextElementSibling ? veld.nextElementSibling.getBoundingClientRect().top : veld.getBoundingClientRect().bottom, pr = pot.getBoundingClientRect();
+          uit.push(document.activeElement === v && zicht(pot) && !zicht(ic) && Math.abs(h1 - h0) < 1.5 && Math.abs(y1 - y0) < 1.5 && Math.abs((pr.left + pr.right) / 2 - (icr.left + icr.right) / 2) < 2 && Math.abs((pr.top + pr.bottom) / 2 - (icr.top + icr.bottom) / 2) < 2);
+          v.blur(); await w(); uit.push(zicht(ic) && !zicht(pot));
+          window.__doen.actieDicht(); await w(); window.__doen.actieOpenen('kn002'); await w(); v = document.getElementById('actieNotitie'); v.blur(); await w();
+          const p2 = v.parentNode.querySelector('.notbewerk'), i2 = v.parentNode.querySelector('.notkopie');
+          uit.push(zicht(p2) && zicht(i2) && p2.getBoundingClientRect().top >= i2.getBoundingClientRect().bottom - 6 && v.parentNode.querySelector('.notlees').getBoundingClientRect().height >= 72);
+          window.__doen.actieDicht(); await w(); return uit.join('/'); }''')
+        check('notitie van één regel: één icoon (in rust het notitie-icoon, bij bewerken het potlood op dezelfde plek), even hoog en niets schuift; een afgebroken regel krijgt beide', r == 'true/true/true/true', r)
         # Welke knoppen bij de muis (13 dec): twaalf regels in Instellingen, elk met icoon, naam, schakelaar en greep op
         # één lijn en binnen de kaart; verslepen met een echte muis zet de vijfde bovenaan.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); window.__mm = metMuis; metMuis = () => true;
@@ -540,7 +559,8 @@ async def main():
           const lr = l.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(l.querySelector('.nrun')); const t1 = rg.getClientRects()[0];
           const rand = getComputedStyle(l).borderTopWidth, vet = getComputedStyle(l.querySelector('b')).fontWeight;
           const inspring = (el, kop) => { const g = document.createRange(); g.selectNodeContents(el); const rs = [...g.getClientRects()].filter((x) => x.width > 1), eerste = rs[0], onder = rs.filter((x) => x.top > eerste.top + 5); return onder.length > 0 && onder.every((x) => x.left > kop + 6); };
-          const bolOk = inspring(l.querySelector('.nbol'), lr.left + 45), numOk = inspring(l.querySelector('.nnum > span:last-child'), l.querySelector('.nnum .nr').getBoundingClientRect().left);
+          const recht = (el) => { const g = document.createRange(); g.selectNodeContents(el.lastChild); const rs = [...g.getClientRects()].filter((x) => x.width > 1); const per = {}; for (const x of rs) { const k = Math.round(x.top); per[k] = Math.min(per[k] === undefined ? 1e9 : per[k], x.left); } const li = Object.values(per); return li.length > 1 && li.every((x) => Math.abs(x - li[0]) < 0.6); }; // de vervolgregel precies onder de tekst van de eerste
+          const bolOk = inspring(l.querySelector('.nbol'), lr.left + 45) && recht(l.querySelector('.nbol')) && recht(l.querySelector('.nnum')), numOk = inspring(l.querySelector('.nnum > span:last-child'), l.querySelector('.nnum .nr').getBoundingClientRect().left);
           l.click(); await w();
           const vr = v.getBoundingClientRect(), open = !v.parentNode.classList.contains('leest') && document.activeElement === v;
           const uit = [leest, Math.abs(lr.left - vr.left) < 0.5 && Math.abs(lr.top - vr.top) < 0.5 && Math.abs(lr.width - vr.width) < 0.5, Math.abs(t1.left - (vr.left + 46)) < 1.5 && Math.abs(t1.top - (vr.top + 11)) < 3, rand, getComputedStyle(v).borderTopWidth, Number(vet) >= 600, bolOk, numOk, open];

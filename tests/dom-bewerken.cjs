@@ -872,7 +872,7 @@ module.exports = async () => {
     controle('in de lijst: het nummer zoals getypt, het streepje als bolletje', rijTekst() === 'Zo:\n1. open de kraan\n2. wacht\n' + BOL + 'los', JSON.stringify(rijTekst()));
     const lees = async () => { w.eval("actieLezen(acties.find((x) => x.naam === 'Stappen'))"); await stil(40); const lt = d.querySelector('#keuze .ntekst'), uit = lt ? [...lt.children].map((c) => c.className + ':' + [...c.children].map((k) => k.className + '=' + k.textContent).join('+') + ':' + c.textContent).join('|') : 'geen:' + (d.querySelector('#keuze .ntekst') || {}).textContent; const plat = lt ? lt.children.length === 0 && lt.textContent : ''; w.__doen.sluitKeuze(); await stil(20); return [uit, plat]; };
     const l1 = await lees();
-    controle('leesvenster: een genummerde regel is een eigen blok, het nummer in een eigen vak (de tekst springt eronder in)', l1[0] === 'nrun::Zo:|nnum:nr=1. +=open de kraan:1. open de kraan|nnum:nr=2. +=wacht:2. wacht|nbol::' + BOL + 'los', l1[0]);
+    controle('leesvenster: een genummerde regel is een eigen blok, het nummer in een eigen vak (de tekst springt eronder in)', l1[0] === 'nrun::Zo:|nnum:nr=1. +=open de kraan:1. open de kraan|nnum:nr=2. +=wacht:2. wacht|nbol:nr=' + BOL + '+=los:' + BOL + 'los', l1[0]);
     w.__doen.actieOpenen(act('Leeg').id); await stil(40);
     let nt = d.getElementById('actieNotitie'); const knop = (naam) => [...d.querySelectorAll('#actieScherm .notknop')].find((b) => b.getAttribute('aria-label') === naam);
     const enter = () => { const e = new w.InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }); nt.dispatchEvent(e); return e.defaultPrevented; };
@@ -915,16 +915,16 @@ module.exports = async () => {
     w.__doen.handelen([{ actie: 'zet', soort: 'item', id: act('Schilder').id, veld: 'notitie', oud: 'x', nieuw: NOOT }]); await stil(60);
     d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(60);
     const rijN = () => d.querySelector('#scherm-doen .actierij[data-id="' + act('Schilder').id + '"] .ntekst');
-    const vorm = (el) => [...el.childNodes].map((n) => (n.nodeType === 3 ? n.textContent : n.tagName === 'B' ? '<' + n.textContent + '>' : '{' + n.className + ':' + [...n.childNodes].map((k) => (k.nodeType === 3 ? k.textContent : k.tagName === 'B' ? '<' + k.textContent + '>' : '(' + k.textContent + ')')).join('') + '}')).join('');
+    const vorm = (el) => [...el.childNodes].map((n) => (n.nodeType === 3 ? n.textContent : n.tagName === 'B' ? '<' + n.textContent + '>' : '{' + n.className + ':' + [...n.childNodes].map((k) => (k.nodeType === 3 ? k.textContent : k.tagName === 'B' ? '<' + k.textContent + '>' : '(' + [...k.childNodes].map((q) => (q.tagName === 'B' ? '<' + q.textContent + '>' : q.textContent)).join('') + ')')).join('') + '}')).join('');
     controle('in de lijst: vet is vet (b), de sterretjes zijn weg; een rekensom blijft staan; het bolletje staat ervoor', vorm(rijN()) === '<Let op:> na vijf uur\n' + BOL + 'verf <wit>\n5 * 3', vorm(rijN()));
     w.eval("actieLezen(acties.find((x) => x.naam === 'Schilder'))"); await stil(40);
-    controle('leesvenster: vet in een gewone regel en in een opsommingsregel', vorm(d.querySelector('#keuze .ntekst')) === '{nrun:<Let op:> na vijf uur}{nbol:' + BOL + 'verf <wit>}{nrun:5 * 3}', vorm(d.querySelector('#keuze .ntekst')));
+    controle('leesvenster: vet in een gewone regel en in een opsommingsregel', vorm(d.querySelector('#keuze .ntekst')) === '{nrun:<Let op:> na vijf uur}{nbol:(' + BOL + ')(verf <wit>)}{nrun:5 * 3}', vorm(d.querySelector('#keuze .ntekst')));
     w.__doen.sluitKeuze(); await stil(20);
     controle('het bestand blijft gewone tekst (sterretjes en streepje)', act('Schilder').notitie === NOOT);
     /* Leesstand in het bewerkscherm. */
     w.__doen.actieOpenen(act('Schilder').id); await stil(60);
     let nt = d.getElementById('actieNotitie'); const lees = () => nt.parentNode.querySelector('.notlees'), leest = () => nt.parentNode.classList.contains('leest');
-    controle('bewerkscherm: de notitie staat in leesstand (opgemaakt, het tekstvak verborgen), als alleen-lezen tekstvak "Notitie, Enter om te bewerken"', leest() && vorm(lees()) === '{nrun:<Let op:> na vijf uur}{nbol:' + BOL + 'verf <wit>}{nrun:5 * 3}' && lees().getAttribute('role') === 'textbox' && lees().getAttribute('aria-readonly') === 'true' && lees().getAttribute('aria-label') === 'Notitie, Enter om te bewerken' && lees().tabIndex === 0, leest() + ' ' + (lees() ? vorm(lees()) : 'geen'));
+    controle('bewerkscherm: de notitie staat in leesstand (opgemaakt, het tekstvak verborgen), als alleen-lezen tekstvak "Notitie, Enter om te bewerken"', leest() && vorm(lees()) === '{nrun:<Let op:> na vijf uur}{nbol:(' + BOL + ')(verf <wit>)}{nrun:5 * 3}' && lees().getAttribute('role') === 'textbox' && lees().getAttribute('aria-readonly') === 'true' && lees().getAttribute('aria-label') === 'Notitie, Enter om te bewerken' && lees().tabIndex === 0, leest() + ' ' + (lees() ? vorm(lees()) : 'geen'));
     /* De tik: het stukje tekst onder de tik kent zijn plek ("wit" begint op plek 29 van de getypte tekst). */
     { const b = [...lees().querySelectorAll('b')].find((x) => x.textContent === 'wit'), knoop = b.firstChild;
       /* Met de muis zit er tijd tussen indrukken en loslaten; in die tijd mag de tekst niet opnieuw opgebouwd worden, anders
@@ -986,12 +986,15 @@ module.exports = async () => {
   /* 5zES. Bewerken van een notitie aan en uit (13 dec): het potlood onder het notitie-icoon, het rechtermuismenu in de
      notitie en Escape in twee stappen; het automatisch aangaan bij een tik blijft (5zEI). */
   if (deel('5zES notitie: potlood, rechtermuismenu en Escape in twee stappen (13 dec)')) {
-    const od = onedrive('actie;Schilder;notitie=*Let op:* bellen\\n- verf\nactie;Leeg\n');
+    const od = onedrive('actie;Leeg\nactie;Kort;notitie=een regel\n');
     const w = await start(od); await rust(800); const d = w.document;
     const act = (naam) => w.__doen.acties.find((a) => a.naam === naam);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'sch01', velden: { naam: 'Schilder', notitie: '*Let op:* bellen\n- verf' } }], w.__doen.gekozen)); await stil(80);
     w.__doen.actieOpenen(act('Leeg').id); await stil(80);
     let nt = d.getElementById('actieNotitie'); const pot = () => nt.parentNode.querySelector('.notbewerk'), leest = () => nt.parentNode.classList.contains('leest');
     controle('een lege notitie: geen potlood', !!pot() && pot().hidden === true && !nt.parentNode.classList.contains('metpot'));
+    nt.focus(); await stil(60);
+    controle('ook niet als de cursor in de lege notitie staat', d.activeElement === nt && pot().hidden === true); nt.blur(); await stil(40);
     w.__doen.actieDicht(); await stil(60);
     w.__doen.actieOpenen(act('Schilder').id); await stil(80); nt = d.getElementById('actieNotitie'); nt.blur(); await stil(40);
     controle('een notitie met tekst in de leesstand: het potlood staat er, uit (niet ingedrukt), onder het notitie-icoon', leest() && !pot().hidden && pot().getAttribute('aria-pressed') === 'false' && pot().getAttribute('aria-label') === 'Bewerken' && !!pot().querySelector('svg') && nt.parentNode.classList.contains('metpot') && nt.parentNode.querySelector('.notkopie').compareDocumentPosition(pot()) === 4);
@@ -999,6 +1002,21 @@ module.exports = async () => {
     controle('een tik op het potlood: bewerken aan (het tekstvak met de focus), het potlood ingedrukt', !leest() && d.activeElement === nt && pot().getAttribute('aria-pressed') === 'true');
     pot().click(); await stil(60);
     controle('nog een tik: bewerken uit, terug in de leesstand', leest() && d.activeElement !== nt && pot().getAttribute('aria-pressed') === 'false');
+    /* Eén regel, één icoon (13 dec). */
+    w.__doen.actieDicht(); await stil(60);
+    w.__doen.actieOpenen(act('Kort').id); await stil(80); nt = d.getElementById('actieNotitie'); nt.blur(); await stil(40);
+    { const veld = nt.parentNode, kl = (k) => veld.classList.contains(k);
+      controle('een notitie van één regel in rust: alleen het notitie-icoon (geen potlood), het veld niet opgehoogd', leest() && pot().hidden === true && kl('eenic') && !kl('metpot') && !kl('bewerkt'));
+      veld.querySelector('.notlees').click(); await stil(60);
+      controle('bewerken aan (tik in de tekst): op dezelfde plek het potlood, ingedrukt; het notitie-icoon maakt plaats', d.activeElement === nt && pot().hidden === false && pot().getAttribute('aria-pressed') === 'true' && kl('eenic') && kl('bewerkt') && !kl('metpot'));
+      pot().click(); await stil(60);
+      controle('een tik op het potlood: bewerken uit, het notitie-icoon is terug', leest() && pot().hidden === true && !kl('bewerkt') && kl('eenic'));
+      veld.querySelector('.notlees').click(); await stil(60); nt.value = 'een regel\nen nog een'; nt.dispatchEvent(new w.Event('input', { bubbles: true })); await stil(60);
+      controle('een tweede regel erbij: beide iconen onder elkaar', pot().hidden === false && kl('metpot') && !kl('eenic'));
+      nt.blur(); await stil(60);
+      controle('en in rust blijft het potlood er dan staan', leest() && pot().hidden === false && pot().getAttribute('aria-pressed') === 'false' && kl('metpot'));
+      w.__doen.actieDicht(); await stil(60);
+      w.__doen.actieOpenen(act('Schilder').id); await stil(80); nt = d.getElementById('actieNotitie'); nt.blur(); await stil(40); }
     /* Escape in twee stappen. */
     pot().click(); await stil(60);
     nt.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await stil(80);
@@ -1017,7 +1035,7 @@ module.exports = async () => {
     rechts(lees()); await stil(40);
     controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje) en daaronder de vier knoppen', !!menu() && items() === 'Bewerken,Datum bovenaan,Tag,Opsomming,Nummer' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
     [...menu().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Opsomming').click(); await stil(80);
-    controle('Opsomming uit het menu vanuit de leesstand: bewerken gaat aan en de regel krijgt zijn streepje', !leest() && d.activeElement === nt && /(^|\n)- /.test(nt.value) && nt.value !== '*Let op:* bellen\n- verf', JSON.stringify(nt.value));
+    controle('Opsomming uit het menu vanuit de leesstand: bewerken gaat aan en de regel met de cursor (de laatste, al een opsomming) wisselt zijn streepje', !leest() && d.activeElement === nt && nt.value === '*Let op:* bellen\nverf', JSON.stringify(nt.value));
     rechts(nt); await stil(40);
     controle('rechtermuisknop tijdens het bewerken: Bewerken met een vinkje', !!menu() && /^Bewerken\*,/.test(items()), menu() ? items() : 'geen menu');
     menu().querySelector('button').click(); await stil(80);

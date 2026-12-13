@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-U4m3uSYdN6leoZqdWx7CIho83z4vLckwxe77I1nEiiM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-FT18Nm/WzSLp456mfAMQYE7jJ7KQc7h3Nqo+94eiiMw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -298,15 +298,16 @@
   .metic > button.notbewerk[hidden]{display:none}
   .metic > button.notbewerk[aria-pressed="true"]{left:6px;width:34px;border-radius:var(--r);background:color-mix(in srgb,var(--accent) 14%,transparent)}
   .metic.metpot > textarea,.metic.metpot > .notlees{min-height:80px}
+  .metic.eenic > button.notbewerk{top:7px}
+  .metic.eenic.bewerkt > .notkopie{display:none}
   /* Leesstand van de notitie (13 dec): hetzelfde vak, 1 px dunner en lichter kader (de tekst staat op dezelfde plek). */
   .notlees{display:none;min-height:48px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--veldrand) 70%,transparent);border-radius:var(--r);padding:10px 13px 10px 45px;font-size:20px;line-height:1.3;background:var(--oppervlak);color:var(--tekst);white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
   .notlees:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .metic.leest > textarea{display:none}
   .metic.leest > .notlees{display:block}
   .notlees .nrun,.notlees .nbol{display:block}
-  .notlees .nbol{padding-left:1.15em;text-indent:-1.15em}
-  .notlees .nnum{display:flex}
-  .notlees .nnum .nr{flex:none;white-space:pre}
+  .notlees .nnum,.notlees .nbol{display:flex}
+  .notlees .nr{flex:none;white-space:pre}
   /* Link (7 dec): een tekstvak op één regel (geen balk met suggesties zoals bij een invoerveld); een lange link scrollt opzij. */
   #actieScherm textarea.eenregel,.veld textarea.eenregel{white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:48px}
   textarea.eenregel::-webkit-scrollbar{display:none}
@@ -541,10 +542,9 @@
      onder de titel en in de detailschermen alles. */
   .notitie .ntekst{white-space:pre-line}
   .ntekst .nrun,.ntekst .nbol{display:block}
-  .ntekst .nnum{display:flex}
-  .ntekst .nnum .nr{flex:none;white-space:pre}
+  .ntekst .nnum,.ntekst .nbol{display:flex}
+  .ntekst .nr{flex:none;white-space:pre}
   .ntekst b,.notlees b{font-weight:700}
-  .ntekst .nbol{padding-left:1.15em;text-indent:-1.15em} /* opsomming (13 dec): een lange regel springt in onder zijn eigen tekst */
   .actierij .notitie .ntekst,.keuzerij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .notitie .ntags{display:flex;flex-wrap:wrap;column-gap:5px} /* één spatie: een _ blijft een _, dus de labels lopen niet in elkaar over (10 dec) */
   .notitie .link{cursor:pointer;white-space:nowrap}
@@ -5772,7 +5772,8 @@ function notitieTekstIn(el, tekst, vol) {
       run = null; const k = document.createElement('span');
       if (nr) { /* het nummer zoals getypt, de tekst in een eigen vak ernaast: een lange regel springt in onder zijn tekst */
         k.className = 'nnum'; const a = document.createElement('span'); a.className = 'nr'; stuk(a, nr[0] + '.\u2002', van); const t = document.createElement('span'); metTekst(t, nr[1], van + r.length - nr[1].length); k.append(a, t);
-      } else { k.className = 'nbol'; stuk(k, BOL, van); metTekst(k, b, van + r.length - b.length); }
+      } else { /* het bolletje in een eigen vak, net als het nummer: de vervolgregel staat precies onder de tekst, in elk lettertype (13 dec: een vaste maat klopte op de telefoon net niet) */
+        k.className = 'nbol'; const a = document.createElement('span'); a.className = 'nr'; stuk(a, BOL, van); const t = document.createElement('span'); metTekst(t, b, van + r.length - b.length); k.append(a, t); }
       el.appendChild(k);
     } else {
       let doel = el;
@@ -7722,9 +7723,24 @@ function notitieKnoppen(vak, na) {
   lees.after(pot);
   pot.addEventListener('pointerdown', (e) => e.preventDefault()); pot.addEventListener('mousedown', (e) => e.preventDefault()); // de focus blijft waar hij is, zodat de klik weet of er bewerkt wordt
   pot.addEventListener('click', () => { if (bewerkt()) bewerkUit(); else bewerkAan(); });
+  /* Een notitie van één regel houdt één icoon (13 dec): in rust het notitie-icoon, tijdens het bewerken op dezelfde plek
+     het potlood; het veld blijft één regel hoog, er schuift niets. Vanaf twee regels staan beide onder elkaar. Of de
+     tekst twee regels vult, wordt gemeten (een lange regel breekt af), en alleen opnieuw als tekst, stand of breedte
+     verandert. */
+  let gemeten = null, hoog = false;
   const potBij = () => {
-    const aan = bewerkt(), tekst = vak.value.trim() !== '';
-    vak.parentNode.classList.toggle('metpot', tekst); pot.hidden = !tekst;
+    const aan = bewerkt(), tekst = vak.value.trim() !== '', veld = vak.parentNode, leest = veld.classList.contains('leest'), had = veld.classList.contains('metpot');
+    const sleutel = [leest, innerWidth, vak.value].join('\n');
+    if (gemeten !== sleutel) {
+      gemeten = sleutel; hoog = tekst && vak.value.trim().indexOf('\n') !== -1;
+      if (tekst && !hoog) {
+        veld.classList.remove('metpot');
+        if (leest) hoog = lees.offsetHeight > 60; else { const oud = vak.style.height; vak.style.height = 'auto'; hoog = vak.scrollHeight > 60; vak.style.height = oud; }
+      }
+    }
+    const twee = tekst && hoog;
+    veld.classList.toggle('metpot', twee); veld.classList.toggle('eenic', tekst && !twee); veld.classList.toggle('bewerkt', aan); pot.hidden = !tekst || (!twee && !aan);
+    if (twee !== had && !leest && vak.offsetParent) vakGroei(vak);
     if (pot.getAttribute('aria-pressed') !== String(aan)) { pot.setAttribute('aria-pressed', String(aan)); pot.innerHTML = icoon('POTLOOD', { maat: 20, kleur: aan ? ACCENT : KLEUR.grijs }); }
   };
   vak.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); bewerkUit(); } });
