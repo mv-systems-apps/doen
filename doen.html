@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-r/Lz+TU03qiVOMtQluHdwCE/K+OeDvlxL79SzLtraAA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-XOpywqI42yR8lbVBxmE5GkwQQyYgeeG1Ytqwr+c8yrQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -54,7 +54,7 @@
      gewicht (12 dec): de eigen stijl van een knop wint altijd, in donker net als in licht. Daarvoor moesten knoppen op
      een gekleurd vlak een zwaardere regel hebben, en waar die ontbrak viel het icoon weg (volgordeknop, neutraal
      uitroepteken). */
-  :where(:root.donker [stroke="#334E68"]){stroke:var(--accent)} :where(:root.donker [stroke="#5A6472"]){stroke:var(--grijs)} :where(:root.donker [stroke="#6B7482"]){stroke:var(--grijs-licht)} :where(:root.donker [stroke="#8D96A6"]){stroke:var(--grijs-icoon)} :where(:root.donker [stroke="#9FB3C8"]){stroke:var(--blauwgrijs)} :where(:root.donker [stroke="#5B6C8F"]){stroke:var(--herhaal)} :where(:root.donker [stroke="#A84A0A"]){stroke:var(--waarschuw)} :where(:root.donker [stroke="#0A6570"]){stroke:var(--nieuw)} :where(:root.donker [stroke="#B42318"]){stroke:var(--rood)} :where(:root.donker [stroke="#C62828"]){stroke:var(--prio-hoog)} :where(:root.donker [stroke="#1F63B8"]){stroke:var(--prio-laag)} :where(:root.donker [stroke="#C2410C"]){stroke:var(--filter-nu)} :where(:root.donker [stroke="#0E6E8C"]){stroke:var(--filter-later)} :where(:root.donker [stroke="#7B3FB0"]){stroke:var(--filter-herhaal)}
+  :where(:root.donker [stroke="#334E68"]){stroke:var(--accent)} :where(:root.donker [stroke="#5A6472"]){stroke:var(--grijs)} :where(:root.donker [stroke="#6B7482"]){stroke:var(--grijs-licht)} :where(:root.donker [stroke="#8D96A6"]){stroke:var(--grijs-icoon)} :where(:root.donker [stroke="#9FB3C8"]){stroke:var(--blauwgrijs)} :where(:root.donker [stroke="#5B6C8F"]){stroke:var(--herhaal)} :where(:root.donker [stroke="#A84A0A"]){stroke:var(--waarschuw)} :where(:root.donker [stroke="#0A6570"]){stroke:var(--nieuw)} :where(:root.donker [stroke="#B42318"]){stroke:var(--rood)} :where(:root.donker [stroke="#C62828"]){stroke:var(--prio-hoog)} :where(:root.donker [stroke="#1F63B8"]){stroke:var(--prio-laag)} :where(:root.donker [stroke="#C2410C"]){stroke:var(--filter-nu)} :where(:root.donker [stroke="#0E6E8C"]){stroke:var(--filter-later)} :where(:root.donker [stroke="#7B3FB0"]){stroke:var(--filter-herhaal)} :where(:root.donker [stroke="#2F7D32"]){stroke:var(--vandaag)}
   :where(:root.donker [fill="#334E68"]){fill:var(--accent-vlak)} :where(:root.donker .mapic:not([fill="none"])){stroke:var(--accent)} :where(:root.donker .lijstvol[fill="#334E68"]){fill:var(--accent)} :where(:root.donker [fill="#DDF1F2"]){fill:var(--nieuw-vlak)}
   *{box-sizing:border-box}
   /* Een eigen display (flex) mag hidden niet overstemmen. */
@@ -267,6 +267,7 @@
      als de !, donker een lichter rood: contrast 5,7 op het oppervlak), vandaag groen (ook het icoon), morgen alleen vet. */
   .wanneer .dw{font-weight:700}
   .vandaagic{display:flex;color:var(--vandaag)}
+  .vandaagic.uit{color:var(--grijs)}
   .actierij .wanneer.laat .dw{color:var(--laat-tekst)}
   .actierij .wanneer.vandaag .dw,.actierij .wanneer.vandaag .wicoon{color:var(--vandaag)}
   .actierij.opvandaag{box-shadow:inset 2px 0 0 var(--vandaag)}
@@ -462,7 +463,10 @@
   .filters{display:flex;gap:6px}
   /* Filterrijen (Lijsten): boven het icoon of de naam, eronder het aantal. */
   /* Onder de filters dezelfde 12px als tussen de blokken (het scherm zelf heeft 16px). */
-  .doenfilters{margin-bottom:-4px}
+  /* 13 dec (Mark): de balk blijft staan bij schuiven; het vlak loopt door tot de randen van het scherm. */
+  .doenfilters{position:sticky;top:14px;z-index:2;margin-bottom:-4px}
+  .doenfilters::before{content:"";position:absolute;inset:-14px -14px -8px;z-index:-1;background:var(--achter)}
+  #doenLijst :is(button,[tabindex]){scroll-margin-top:70px}
   /* Eén versie van de filterknoppen: vijf gelijke vakken van 40 px, zo hoog als
      de koppen; icoon (20 px) en aantal (17 px) samen in het midden, 8 px ertussen; ook tijdens zoeken. */
   /* Een schakelaar die aan staat (Herhaal, de vlag): een kader in zijn eigen kleur met een licht vlak, zoals de stand in het
@@ -1018,7 +1022,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-225</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-226</div>
   </section>
 </main>
 
@@ -1082,7 +1086,7 @@ const KLEUR = Object.freeze({
   accent: '#334E68', grijs: '#5A6472', rood: '#B42318', wit: '#FFFFFF', grijsLicht: '#6B7482',
   grijsIcoon: '#8D96A6', blauwgrijs: '#9FB3C8', herhaal: '#5B6C8F', waarschuw: '#A84A0A', geel: '#E0A458',
   geelRand: '#B7791F', geelTekst: '#2A1A02', nieuwVlak: '#DDF1F2', nieuw: '#0A6570', syncOk: '#0A7581',
-  prioHoog: '#C62828', prioLaag: '#1F63B8', filterNu: '#C2410C', filterLater: '#0E6E8C', filterHerhaal: '#7B3FB0',
+  prioHoog: '#C62828', prioLaag: '#1F63B8', filterNu: '#C2410C', filterLater: '#0E6E8C', filterHerhaal: '#7B3FB0', vandaag: '#2F7D32',
   mapKobalt: '#2D69EB', mapPaars: '#8850E9', mapFramboos: '#D81B79', mapSteenrood: '#D92E1B', mapOker: '#AF5B07',
   mapGroen: '#178344', mapGroenblauw: '#0C7D8F'
 });
@@ -1130,7 +1134,7 @@ const ICOON = {
   ZON: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg>' },
   MAAN: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"></path></svg>' },
   PRULLENBAK: { m: 24, k: KLEUR.rood, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>' },
-  HERHAAL_IC: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>' },
+  HERHAAL_IC: { m: 16, w: '2.2', k: 'currentColor', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>' },
   LOEP: { m: 22, k: KLEUR.grijsIcoon, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20"></path></svg>' },
   TERUG_PIJL: { m: 22, k: KLEUR.grijs, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>' },
   NOTITIE_ICOON: { m: 17, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M9 10h6M9 14h6M9 18h4"></path></svg>' },
@@ -6416,10 +6420,12 @@ function tekenLog() {
   const c = GEDAAN;
   const lijstEl = $(c.doel).querySelector('.gedaanlijst');
   if (!lijstEl) return;
-  /* Zoektekens (12 dec): & herhaal en > volgen doen hetzelfde als de knoppen, zolang ze in het vak staan; > kijkt net als
+  /* Zoektekens (12 dec): > volgen doet hetzelfde als de knop, zolang het in het vak staat; > kijkt net als
      de vlagknop in Alles met alles open. */
+  { const v = $('gedaanZoek'), t0 = zoekTekens(v.value); // & bedient de knop Herhaal en gaat uit het vak (13 dec, Mark)
+    if (t0.herhaal) { gedaanStand.herhaal = !gedaanStand.herhaal; v.value = tekensTekst(Object.assign({}, t0, { herhaal: false })) + t0.rest; if (gedaanStand.filters) gedaanStand.filters(); } }
   const tk = zoekTekens($('gedaanZoek').value), ruw = tk.rest, z = zoekVorm(ruw);
-  const herhaalNu = gedaanStand.herhaal || tk.herhaal, volgNu = gedaanStand.volg || tk.volg, filterNu = tk.volg && !gedaanStand.volg ? 'alles' : gedaanStand.filter;
+  const herhaalNu = gedaanStand.herhaal, volgNu = gedaanStand.volg || tk.volg, filterNu = tk.volg && !gedaanStand.volg ? 'alles' : gedaanStand.filter;
   /* "#…": op tag zoeken zoals in Lijsten (begint met; 10 dec), anders op tekst in naam en notitie. */
   const opTag = /^\s*#/.test(ruw) ? zoeker(ruw) : null;
   /* Per 50 (16); een andere zoekterm begint weer bij 50. */
@@ -7264,6 +7270,10 @@ function rijMenuKeuzes(act) {
          is geen eigen icoon meer, dat volgt uit het uit staan van de andere twee (zoals in het leesvenster). */
       const nu = it.prio || '', prio = (p, naam, w) => [nu === p ? PRIO(p, true) : PRIO(p, false).split(ACCENT).join(KLEUR.grijs), naam, () => actieMerk(id, 'prio', p, b), w, nu === p];
       const rij = [[PIN(it.vast === '1'), it.vast === '1' ? 'Losmaken' : 'Vastzetten', () => actieMerk(id, 'vast', '1', b), 'vast1', it.vast === '1'], prio('hoog', 'Belangrijk', 'priohoog'), prio('laag', 'Onbelangrijk', 'priolaag')];
+      /* Vandaag (13 dec, Mark): links van de punaise; zet de datum op vandaag. Groen als dat al zo is (dan doet hij niets),
+         anders grijs. Een notitie heeft geen datum. */
+      if (it.soort !== 'notitie') { const dag = datumTekst(new Date()), op = it.datum === dag;
+        rij.unshift(['<span class="vandaagic' + (op ? '' : ' uit') + '">' + svgIcoon(VANDAAG_PAD, 'currentColor', 22) + '</span>', 'Vandaag', () => { if (!op) actieMerk(id, 'datum', dag, b); }, 'vandaag', op]); }
       uit.unshift(['iconen', rij], '-');
     }
   }
@@ -9090,6 +9100,8 @@ function balkKeuzes(rij) {
     if (act.volg) uit.push([act.volg.aan ? icoon('VLAG', { kleur: KLEUR.filterNu, vul: KLEUR.filterNu, maat: 20 }) : MENU_IC.volg(), act.volg.naam, act.volg.doe, '']); // gevolgd: de gevulde vlag, zoals de punaise
   } else {
     if (act.vinkVolg) uit.push([MENU_IC.volg(), act.vinkVolg.naam, act.vinkVolg.doe, 'Shift+spatie']);
+    const dag = act.merk ? regelRegel(rij, 'vandaag', act) : null;
+    if (dag) uit.push([dag[0], dag[1], dag[2], '']);
     const pin = act.merk ? regelRegel(rij, 'vast1', act) : null;
     if (pin) uit.push([pin[0], pin[1], pin[2], '^']);
     if (act.uitgesteld) uit.push([MENU_IC.uitgesteld(), act.uitgesteld.naam, act.uitgesteld.doe, 'U']);
@@ -9957,6 +9969,14 @@ function tekenLijsten() {
   /* Het label van de gekozen lijst vóór de vroege uitgangen hieronder (/, @, Laden…): anders blijft het staan. */
   lijstKeusInvoer();
   /* Tekens vooraan (zoekTekens): / alle mappen of * de favoriete; ^ ! - filteren. */
+  /* & en . bedienen de knoppen (13 dec, Mark): Herhaal aan of uit, Nu op vandaag of terug naar de week; het teken gaat
+     uit het vak, zodat er één toestand is. Met / of * (zoeken in andere mappen) blijven het zoektekens. */
+  { const v = $('doenTekst'), t0 = zoekTekens(v.value);
+    if (!t0.alle && !t0.fav && (t0.herhaal || t0.vandaag)) {
+      if (t0.herhaal) lijstenStand.herhaal = !lijstenStand.herhaal;
+      if (t0.vandaag) { lijstenStand.vandaag = !(lijstenStand.filter === 'nu' && lijstenStand.vandaag); lijstenStand.filter = 'nu'; }
+      v.value = tekensTekst(Object.assign({}, t0, { herhaal: false, vandaag: false })) + t0.rest;
+    } }
   const ruw = $('doenTekst').value.replace(/^\s+/, ''), tk = zoekTekens($('doenTekst').value);
   /* /= : lijsten in alle mappen; de ontbrekende mappen ophalen zoals bij / (alleZoek). */
   if (IS_ALLE.test(ruw)) { $('doenFilters').hidden = true; alleZoekStart(); tekenAtZoeken(doel, isDelen(ruw)); return; }
@@ -10023,7 +10043,7 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
     b.dataset.filter = k; if (dag) b.dataset.dag = '1';
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', (dag ? 'Vandaag' : FILTER_LANG[k]) + ', ' + tal);
-    b.innerHTML = filterKleuren(b, aan, FILTER_KLEUR[k], dag ? FILTER_PAD.vandaag : FILTER_PAD[k], 20) + '<span class="n">' + tal + '</span>';
+    b.innerHTML = filterKleuren(b, aan, dag ? KLEUR.vandaag : FILTER_KLEUR[k], dag ? FILTER_PAD.vandaag : FILTER_PAD[k], 20) + '<span class="n">' + tal + '</span>';
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('click', () => {
@@ -10777,7 +10797,7 @@ function actieOmzetten() {
    onder: 14 px vrij. */
 function inBeeldStap(el) {
   const m = $('midden'), mr = m.getBoundingClientRect(), r = el.getBoundingClientRect();
-  const kop = Array.from(m.querySelectorAll('.wdkop')).find((k) => k.offsetHeight > 0 && !k.contains(el));
+  const kop = Array.from(m.querySelectorAll('.wdkop, .doenfilters')).find((k) => k.offsetHeight > 0 && !k.contains(el));
   const boven = (kop ? Math.max(mr.top, kop.getBoundingClientRect().bottom) : mr.top) + 8, onder = mr.bottom - 14;
   const d = r.height > onder - boven || r.top < boven ? r.top - boven : r.bottom > onder ? r.bottom - onder : 0;
   const voor = m.scrollTop;

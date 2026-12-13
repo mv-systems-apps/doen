@@ -997,7 +997,7 @@ module.exports = async () => {
     controle('item in een map: Welke lijst?, geen Welke map?', /Welke lijst\?/.test(mh) && !/Welke map\?/.test(mh), mh);
     w.__doen.kiesMap(''); await stil(40); w.__doen.tekenLijsten(); await stil(30);
     const ml = await menu('Los');
-    controle('item zonder map: Welke map? (op de plek van Welke lijst?)', ml === 'VastzettenBelangrijkOnbelangrijk,|,Afronden,Afronden en volgen,Leesvenster,Welke map?,Uit inbox,Uitstellen,|,Verwijderen', ml);
+    controle('item zonder map: Welke map? (op de plek van Welke lijst?)', ml === 'VandaagVastzettenBelangrijkOnbelangrijk,|,Afronden,Afronden en volgen,Leesvenster,Welke map?,Uit inbox,Uitstellen,|,Verwijderen', ml);
     [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Welke map?').click(); await stil(30);
     controle('Welke map? opent de keuzelijst, geen bewerkscherm', d.getElementById('keuze') && d.getElementById('keuze').getAttribute('aria-label') === 'Welke map?' && !d.querySelector('#actieScherm #actieNaam'));
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Werk').click(); await rust(2500);
@@ -1082,6 +1082,9 @@ module.exports = async () => {
     const dv = d.getElementById('doenTekst'), rijen = () => [...d.querySelectorAll('#scherm-doen .actierij .nm')].map((n) => n.textContent.trim()).join();
     dv.value = '&'; dv.dispatchEvent(new w.Event('input')); await stil(100);
     controle('Lijsten, &: alleen wat herhaalt', rijen() === 'Herhaalt', rijen());
+    controle('Lijsten, &: de knop Herhaal staat aan en het teken is uit het vak (13 dec)', dv.value === '' && w.__doen.lijstenStand.herhaal === true && d.querySelector('#doenFilters .filter.aanuit').getAttribute('aria-pressed') === 'true', dv.value);
+    dv.value = '&'; dv.dispatchEvent(new w.Event('input')); await stil(100);
+    controle('Lijsten, nog een &: Herhaal weer uit', dv.value === '' && w.__doen.lijstenStand.herhaal === false && /Eenmalig/.test(rijen()), rijen());
     { dv.value = ''; dv.dispatchEvent(new w.Event('input')); await stil(60);
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iz009', velden: { naam: 'Een notitie', soort: 'notitie' } }], nu)); await stil(60);
       const alles = () => [...d.querySelectorAll('#scherm-doen .actierij')].map((r) => r.textContent).join('|');
@@ -1090,8 +1093,10 @@ module.exports = async () => {
       w.eval('lijstenStand.herhaal = false; tekenLijsten()'); await stil(60); }
     dv.value = '>'; dv.dispatchEvent(new w.Event('input')); await stil(100);
     controle('Lijsten, >: een open item heeft geen vlag, dus niets gevonden', rijen() === '' && /Niets gevonden/.test(d.getElementById('scherm-doen').textContent), rijen());
-    dv.value = '&nieuw ding'; dv.dispatchEvent(new w.Event('input')); await stil(60); const voor = w.__doen.modelVan(nu).items.size; d.getElementById('doenPlus').click(); await stil(80);
-    controle('met & voeg je niets toe (het is een zoekteken)', w.__doen.modelVan(nu).items.size === voor);
+    dv.value = '&nieuw ding'; dv.dispatchEvent(new w.Event('input')); await stil(60);
+    controle('& met tekst erachter: Herhaal aan, de tekst blijft in het vak', dv.value === 'nieuw ding' && w.__doen.lijstenStand.herhaal === true, dv.value);
+    dv.value = '/&'; dv.dispatchEvent(new w.Event('input')); await stil(80);
+    controle('/&: bij zoeken in alle mappen blijft & een zoekteken', dv.value === '/&' && w.__doen.lijstenStand.herhaal === true, dv.value);
     w.close();
   }
 

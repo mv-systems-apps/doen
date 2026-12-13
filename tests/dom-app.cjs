@@ -727,18 +727,28 @@ module.exports = async () => {
     controle('zonder muis: geen knoppen op de regel', !balk());
     w.eval('metMuis = () => true');
     await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
-    controle('met een muis op een regel: afronden en volgen, punaise, uitstellen, leesvenster, met de toets in de hint', !!balk() && balk().parentNode === rij('iu100') && namen() === 'Afronden en volgen (Shift+spatie)|Vastzetten (^)|Uitstellen (U)|Leesvenster (R)' && balk().getAttribute('aria-hidden') === 'true', namen());
+    controle('met een muis op een regel: afronden en volgen, punaise, uitstellen, leesvenster, met de toets in de hint', !!balk() && balk().parentNode === rij('iu100') && namen() === 'Afronden en volgen (Shift+spatie)|Vandaag|Vastzetten (^)|Uitstellen (U)|Leesvenster (R)' && balk().getAttribute('aria-hidden') === 'true', namen());
     await over(rij('iu101').querySelector('.tekstknop'));
     controle('naar een andere regel: de balk verhuist (er is er maar een), en staat na de prioriteit in de regel', d.querySelectorAll('.muisbalk').length === 1 && balk().parentNode === rij('iu101') && !!balk().previousElementSibling && balk().previousElementSibling.classList.contains('rijmerk') && !rij('iu100').classList.contains('metbalk'));
     await over(d.getElementById('tab-doen'));
     controle('de muis van de regel af: de balk is weg', !balk() && !d.querySelector('.metbalk'));
-    await over(rij('iu100').querySelector('.tekstknop')); d.querySelectorAll('.muisbalk .muisknop')[1].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
+    await over(rij('iu100').querySelector('.tekstknop')); d.querySelectorAll('.muisbalk .muisknop')[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
     controle('klik op de punaise: vastgezet, en het bewerkscherm opent niet', rec('iu100').vast === '1' && d.getElementById('actieScherm').hidden, JSON.stringify(rec('iu100')));
     await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
     controle('op een vastgezette regel heet de punaise Losmaken', /\|Losmaken \(\^\)\|/.test(namen()), namen());
-    d.querySelectorAll('.muisbalk .muisknop')[3].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
+    d.querySelectorAll('.muisbalk .muisknop')[4].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
     const lees = d.getElementById('keuze');
     controle('klik op het oog: het leesvenster van die regel', !!lees && /Aap/.test(lees.textContent), lees ? lees.textContent.slice(0, 40) : 'geen venster'); w.__doen.sluitKeuze(); await stil(30);
+    /* Vandaag (13 dec, Mark): links van de punaise; zet de datum op vandaag, groen als dat al zo is. */
+    { const dag = w.eval('datumTekst(new Date())'), vk = () => d.querySelectorAll('.muisbalk .muisknop')[1], klikVk = async () => { vk().dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80); await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop')); };
+      await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
+      const grijs = !!vk().querySelector('.vandaagic.uit') && vk().querySelectorAll('circle').length === 2; await klikVk();
+      controle('klik op Vandaag: de datum staat op vandaag, de knop is dan groen (eerst grijs); het bewerkscherm opent niet', grijs && rec('iu100').datum === dag && !!vk().querySelector('.vandaagic') && !vk().querySelector('.vandaagic.uit') && d.getElementById('actieScherm').hidden, grijs + ' ' + rec('iu100').datum);
+      await klikVk();
+      controle('nog een klik op Vandaag: de datum blijft vandaag', rec('iu100').datum === dag, rec('iu100').datum);
+      w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iu109', velden: { naam: 'Zomaar een notitie', soort: 'notitie', lijst: 'lu001' } }], huis)); await stil(80);
+      await over(d.getElementById('tab-doen')); await over(rij('iu109').querySelector('.tekstknop'));
+      controle('een notitie heeft geen Vandaag (geen datum)', !!balk() && !/Vandaag/.test(namen()) && /Vastzetten/.test(namen()), namen()); }
     await over(d.getElementById('tab-doen')); await over(rij('iu102').querySelector('.tekstknop')); d.querySelectorAll('.muisbalk .muisknop')[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await slaap(1900);
     controle('klik op de vlag: afgerond en gevolgd', !!rec('iu102').klaar && rec('iu102').volg === '1', JSON.stringify(rec('iu102')));
     d.getElementById('tab-gedaan').click(); await stil(120);

@@ -1062,3 +1062,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Volledig na 225: kern 260; schermreeks bewerken 226, lijsten 539, mappen 283, archief 224, app 204, sync 182,
   gegevens 78; opmaak en toegankelijk zonder fouten; de mutaties van deze stappen rood. De archiefproeven van vóór de
   maandkoppen draaien met alle maanden open (startOud in dom-archief).
+
+## 18ew — 226: & en . bedienen de knoppen, Nu groen op vandaag, filterbalk blijft staan, Vandaag in menu en muisknoppen (Mark, 13 dec)
+- Herhaalicoon in de menu's: de tekening nam de gevraagde kleur niet over (stroke stond vast op currentColor); nu een
+  plaatshouder met currentColor als standaard. Kerntest erbij.
+- & (Lijsten en Gedaan) zet de knop Herhaal aan of uit en gaat uit het vak; . (Lijsten) zet Nu op vandaag of terug naar de
+  week. Met / of * ervoor blijven het zoektekens; in een geopende map (geen knoppen) ook. > in Gedaan is niet gewijzigd.
+- Nu op vandaag: de knop is groen (KLEUR.vandaag, met donkere omzetting).
+- De filterbalk van Lijsten is sticky (top 14 px, een vlak erachter via ::before zodat de maat van de balk gelijk blijft);
+  inBeeldStap rekent de balk mee als vaste kop; scroll-margin-top op de knoppen in de lijst voor het lopen met de pijlen.
+- Vandaag: in het rijmenu links van de punaise en bij de muisknoppen; zet de datum op vandaag (actieMerk), groen als dat
+  al zo is (dan doet hij niets), grijs anders; niet bij een notitie.
+- Tests: 5zEK, 5zEA, 5zEB, 5zEE en twee controles in 5zAx (rijmenu) bijgewerkt; opmaak: vaste balk, vijf muisknoppen, vier
+  iconen in het menu. Mutaties: twaalf nieuw, alle rood.
+

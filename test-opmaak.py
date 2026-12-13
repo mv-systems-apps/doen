@@ -238,7 +238,7 @@ async def main():
         await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(500)
         menu_na = await pg.evaluate("() => !!document.querySelector('.rijmenu') && document.getElementById('actieScherm').hidden")
         await pg.evaluate("() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }"); await pg.wait_for_timeout(100)
-        check('lang indrukken met een echte vinger (standaard Menu, 7 dec): het menu van de regel; na loslaten blijft het open, geen bewerkscherm', menu_v.startswith('Vastzetten,Belangrijk,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster') and menu_na, [menu_v, menu_na])
+        check('lang indrukken met een echte vinger (standaard Menu, 7 dec): het menu van de regel; na loslaten blijft het open, geen bewerkscherm', menu_v.startswith('Vandaag,Vastzetten,Belangrijk,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster') and menu_na, [menu_v, menu_na])
         # 2 dec: in het lijstscherm vegen de regels zoals op Lijsten (echte aanraking): links lezen, rechts afvinken.
         await pg.evaluate("async () => { const oud = gekozen; window.__doen.handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Veegmap' } }]); const m = window.__doen.leegModel(); m.map = { naam: 'Veegmap' }; window.__doen.modellen.set('cm001', m); window.__doen.kopieen.set('cm001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Veeglijst' } }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'vm001', velden: { naam: 'Mapveeg', lijst: 'lm001', notitie: 'Inmap' } }); gekozen = 'cm001'; window.__doen.afgeleid(); gekozen = oud; window.__doen.afgeleid(); window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 80)); window.__doen.lijstOpenen('lm001'); await new Promise((x) => setTimeout(x, 80)); }")
         await veeg('#mapScherm .zoekrij[data-id="vm001"]', -220)
@@ -497,10 +497,10 @@ async def main():
           const rijen = [...document.querySelectorAll('#scherm-doen .actierij')], rij = rijen.find((x) => x.querySelector('.rijmerk')) || rijen[0]; if (!rij) return 'geen regel'; const h0 = rij.getBoundingClientRect().height;
           balkBij(rij); await w();
           const b = document.querySelector('.muisbalk'), rr = rij.getBoundingClientRect(), br = b ? b.getBoundingClientRect() : null, mk = rij.querySelector('.rijmerk') ? rij.querySelector('.rijmerk').getBoundingClientRect() : { left: rr.right - 9 };
-          const uit = [!!b && b.parentNode === rij && b.children.length === 4, !!br && br.top >= rr.top && br.bottom <= rr.bottom && br.right <= mk.left && br.left > rr.left + 100, !!b && [...b.children].every((k) => { const x = k.getBoundingClientRect(); return Math.round(x.width) === 36 && Math.round(x.height) === 36; }), Math.abs(rij.getBoundingClientRect().height - h0) < 0.5];
+          const uit = [!!b && b.parentNode === rij && b.children.length === 5, !!br && br.top >= rr.top && br.bottom <= rr.bottom && br.right <= mk.left && br.left > rr.left + 100, !!b && [...b.children].every((k) => { const x = k.getBoundingClientRect(); return Math.round(x.width) === 36 && Math.round(x.height) === 36; }), Math.abs(rij.getBoundingClientRect().height - h0) < 0.5];
           balkWeg(); const kop = document.createElement('div'); kop.className = 'kopbalk lijstkop dropdoel'; document.getElementById('scherm-doen').appendChild(kop); uit.push(getComputedStyle(kop).boxShadow !== 'none'); kop.remove();
           metMuis = oud; return uit.join('/'); }''')
-        check('knoppen bij de muis: vier in de regel, links van de prioriteit, 36 px, de regel even hoog; het doel van slepen heeft een kader', r == 'true/true/true/true/true', r)
+        check('knoppen bij de muis: vijf in de regel (13 dec: Vandaag erbij), links van de prioriteit, 36 px, de regel even hoog; het doel van slepen heeft een kader', r == 'true/true/true/true/true', r)
         # Leesstand van de notitie (13 dec, Mark): hetzelfde vak als het tekstvak (plaats en breedte gelijk), de eerste regel
         # tekst op dezelfde plek, het kader 1 px in plaats van 2 px, vet is vet; in het leesvenster springt een lange
         # opsommingsregel en een lange genummerde regel in onder zijn eigen tekst.
@@ -567,7 +567,7 @@ async def main():
             const m = rijMenu.el, mr = m.getBoundingClientRect(), ic = [...m.querySelectorAll('.menuiconen .mic')], b = ic.map((x) => x.getBoundingClientRect()), nu = ic.filter((x) => getComputedStyle(x).boxShadow !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(x).backgroundColor));
             uit.push([ic.length, new Set(b.map((x) => Math.round(x.top))).size === 1, b.every((x) => x.width >= 44 && x.height >= 44 && x.left >= mr.left && x.right <= mr.right), nu.length === 0, mr.bottom <= innerHeight && mr.top >= 0, b[0].bottom <= m.querySelector('button:not(.mic)').getBoundingClientRect().top].join('/')); rijMenuDicht(); }
           donkerZetten({ stand: 'uit' }); return uit.join(); }''')
-        check('compact menu: drie iconen op één rij (13 dec: punaise, belangrijk, onbelangrijk), elk 44 px, binnen het menu, geen kader of vlak, boven de regels; in licht en donker', r == '3/true/true/true/true/true,3/true/true/true/true/true', r)
+        check('compact menu: vier iconen op één rij (13 dec: vandaag, punaise, belangrijk, onbelangrijk), elk 44 px, binnen het menu, geen kader of vlak, boven de regels; in licht en donker', r == '4/true/true/true/true/true,4/true/true/true/true/true', r)
         # Tags van een map (12 dec, Mark): het veld groeit mee met veel tags (niets schuift opzij) en is leeg zo hoog als het linkveld.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const id = nieuweId(); window.__doen.handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Tagruimte' } }]); window.__doen.mapBewerken(id); await w();
           const t = document.getElementById('mapTags'), l = document.getElementById('mapLink'), h = () => Math.round(t.getBoundingClientRect().height), leeg = h();
@@ -855,6 +855,12 @@ async def main():
           const f = $('doenFilters').getBoundingClientRect(), l = $('doenLijst'); const k = [...l.children].map((e) => e.getBoundingClientRect());
           return Math.round(k[0].top - f.bottom) + '|' + (k.length > 1 ? Math.round(k[1].top - k[0].bottom) : 12); }''')
         check('onder de filters 12 px, gelijk aan tussen de blokken', r == '12|12', r)
+        # De filterbalk blijft staan bij schuiven (13 dec, Mark): 14 px onder de bovenrand, met een dicht vlak erachter tot de randen.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), m = $('midden'), l = $('doenLijst'), vul = document.createElement('div'); vul.style.height = '1500px'; l.appendChild(vul); await w();
+          m.scrollTop = 300; await w(); const f = $('doenFilters').getBoundingClientRect(), mr = m.getBoundingClientRect(), v = getComputedStyle($('doenFilters'), '::before');
+          const boven = document.elementFromPoint(mr.left + mr.width / 2, f.top + 20), uit = [Math.round(f.top - mr.top), !!boven && !!boven.closest('#doenFilters'), v.backgroundColor !== 'rgba(0, 0, 0, 0)', parseFloat(v.width) >= mr.width - 1];
+          vul.remove(); m.scrollTop = 0; await w(); return uit.join('/'); }''')
+        check('de filterbalk blijft staan bij schuiven: 14 px onder de rand, boven de lijst, met een dicht vlak over de hele breedte', r == '14/true/true/true', r)
         # Knop in een kop (het doosje naar Gedaan in Huidig op Mappen; 7 dec, eerder de archiefknop van Gedaan): 32 px leisteen,
         # tikvlak 44 px (review 5 dec, punt 9: 6 px rondom).
         await pg.evaluate("() => { window.__doen.toonScherm('mappen'); }"); await stil(pg, 100)

@@ -713,7 +713,11 @@ module.exports = async () => {
     const dicht = () => d.querySelectorAll('#scherm-gedaan .gedaangroep').length - d.querySelectorAll('#scherm-gedaan .gedaangroep .lijst').length;
     const filter = () => d.querySelector('#scherm-gedaan .gedaantijd .gedaanfilter[aria-checked="true"]').dataset.filter;
     await typ('&');
+    const hk = () => d.querySelector('#scherm-gedaan .gedaanherhaal').getAttribute('aria-pressed');
+    controle('& in Gedaan zet de knop Herhaal aan en gaat uit het vak (13 dec)', z.value === '' && hk() === 'true' && w.eval('gedaanStand.herhaal') === true, z.value + ' ' + hk());
     controle('& in Gedaan: alleen wat herhaalt, binnen het tijdfilter (Week), zoals de knop Herhaal', filter() === 'w' && /Herhaalt af/.test(namen() + d.getElementById('scherm-gedaan').textContent) && !/Gewoon af|Herhaalt lang geleden/.test(d.getElementById('scherm-gedaan').textContent), filter() + ' | ' + namen() + ' | ' + JSON.stringify(w.eval('gedaanRegels().map((x) => [x.naam, x.herhaal || "", x.tijd.slice(0, 10)])')));
+    await typ('&');
+    controle('nog een & zet Herhaal weer uit', z.value === '' && hk() === 'false' && /Gewoon af/.test(d.getElementById('scherm-gedaan').textContent), z.value + ' ' + hk());
     await typ('>');
     controle('> in Gedaan: wat je volgt, uit alle periodes en met alles open, zoals de vlagknop; het tijdfilter zelf blijft staan', filter() === 'w' && namen() === 'Gevolgd lang geleden' && dicht() === 0, namen() + ' dicht ' + dicht());
     await typ('>gevolgd');

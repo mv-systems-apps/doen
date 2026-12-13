@@ -88,6 +88,13 @@ controle('regel: ook de laatste losse tekeningen in ICOON (8 dec, review punt 5)
   const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], mist = nieuw.filter((n) => !new RegExp('\\n  ' + n + ': \\{').test(tabel));
   return (los.length === 7 && !mist.length) || JSON.stringify({ los: los.map((r) => r.trim().slice(0, 40)), mist });
 });
+controle('icoon(): het herhaalicoon neemt de gevraagde kleur over, zonder kleur de tekstkleur (13 dec)', () => {
+  const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], acc = ((/const KLEUR = Object\.freeze\(\{[\s\S]*?\n\}\);/.exec(scripts) || [''])[0]) + '\n' + ((/const ACCENT = [^;]*;/.exec(scripts) || [''])[0]);
+  const c = vm.createContext({}); const fn = (/function icoon\(naam, o = \{\}\) \{[\s\S]*?\n\}/.exec(scripts) || [''])[0];
+  vm.runInContext(acc + '\n' + tabel + '\n' + fn + '\nthis.icoon = icoon;', c);
+  const paars = c.icoon('HERHAAL_IC', { kleur: '#7B3FB0' });
+  return (paars.includes('stroke="#7B3FB0"') && c.icoon('HERHAAL_IC').includes('stroke="currentColor"')) || paars;
+});
 controle('icoon(): zonder opties het standaardicoon; maat, kleur en dikte vervangen alleen hun eigen plaatshouder', () => {
   const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], acc = ((/const KLEUR = Object\.freeze\(\{[\s\S]*?\n\}\);/.exec(scripts) || [''])[0]) + '\n' + ((/const ACCENT = [^;]*;/.exec(scripts) || [''])[0]);
   const c = vm.createContext({}); const fn = (/function icoon\(naam, o = \{\}\) \{[\s\S]*?\n\}/.exec(scripts) || [''])[0]; /* functieBron struikelt over de standaardwaarde {} */
