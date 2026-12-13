@@ -969,8 +969,8 @@ module.exports = async () => {
       .concat([{ actie: 'nieuw', soort: 'item', id: 'ig001', velden: { naam: 'Gevolgd item', klaar: terug(250), volg: '1' } }]), huis)); await stil(80);
     const arch = () => Array.from(w.__doen.modelVan(huis).archief.values()).map((x) => x.naam).sort().join();
     d.getElementById('tab-instellingen').click(); await stil(100);
-    const knop = d.getElementById('archiefOpruimen'), tal = () => d.getElementById('archiefOpruimAantal').textContent;
-    controle('Instellingen: de regel Archief opruimen met het aantal gearchiveerde regels van de gekozen map (het gedane item telt niet mee)', !!knop && knop.querySelector('.label').textContent === 'Archief opruimen' && tal() === '4' && !knop.disabled, tal());
+    const knop = d.getElementById('archiefOpruimen'), tal = () => d.getElementById('archiefStatus').textContent;
+    controle('Instellingen: onder Gedaan bijhouden het aantal bijgehouden regels van de gekozen map met het maximum (het gedane item telt niet mee); Archief opruimen zonder getal', !!knop && knop.textContent.trim() === 'Archief opruimen' && tal() === 'Huis: 4 van ' + w.eval('archiefBewaren(centraalModel)') && d.getElementById('archiefStatus').closest('.rij').contains(d.getElementById('archiefBewaren')) && !knop.disabled, tal() + ' | ' + knop.textContent.trim());
     knop.click(); await stil(60);
     const opties = () => [...d.querySelectorAll('#keuze .opties button')].map((b) => b.textContent.trim());
     controle('het venster noemt de map en biedt de grenzen met het aantal dat weggaat', /Archief opruimen: Huis/.test(d.getElementById('keuze').getAttribute('aria-label') || d.getElementById('keuze').textContent) && opties().join('|') === 'Ouder dan 1 maand (3)|Ouder dan 3 maanden (2)|Ouder dan 6 maanden (2)|Ouder dan 1 jaar (1)|Alles (4)', opties().join('|'));
@@ -978,14 +978,17 @@ module.exports = async () => {
     const vraag = (d.getElementById('keuze') || { getAttribute: () => '' }).getAttribute('aria-label') || '';
     controle('de bevestiging noemt de map, het aantal en de grens; er is nog niets weg', vraag === 'Archief van Huis: 2 regels ouder dan 6 maanden verwijderen?' && arch() === 'Tien dagen,Twee maanden,Veertien maanden,Zeven maanden', vraag);
     d.querySelector('#keuze .bewerkknoppen .knop:last-child').click(); await stil(100);
-    controle('bevestigd: de twee oudste regels zijn weg, de rest staat er nog; het gedane, gevolgde item blijft; het getal is bijgewerkt en er blijft geen melding staan', arch() === 'Tien dagen,Twee maanden' && !!w.__doen.modelVan(huis).items.get('ig001') && tal() === '2' && !d.getElementById('keuze') && !d.getElementById('m-klembord'), arch() + ' ' + tal());
+    controle('bevestigd: de twee oudste regels zijn weg, de rest staat er nog; het gedane, gevolgde item blijft; het getal is bijgewerkt en er blijft geen melding staan', arch() === 'Tien dagen,Twee maanden' && !!w.__doen.modelVan(huis).items.get('ig001') && /^Huis: 2 van /.test(tal()) && !d.getElementById('keuze') && !d.getElementById('m-klembord'), arch() + ' ' + tal());
     knop.click(); await stil(60);
     controle('opnieuw: alleen de grenzen die nog iets wegnemen', opties().join('|') === 'Ouder dan 1 maand (1)|Alles (2)', opties().join('|'));
     [...d.querySelectorAll('#keuze .opties button')].find((b) => /^Alles/.test(b.textContent.trim())).click(); await stil(60);
     { const v2 = d.getElementById('keuze').getAttribute('aria-label') || ''; [...d.querySelectorAll('#keuze .bewerkknoppen .knop')][0].click(); await stil(80);
       controle('Alles: "2 regels verwijderen?"; Nee laat alles staan', v2 === 'Archief van Huis: 2 regels verwijderen?' && arch() === 'Tien dagen,Twee maanden', v2); }
     knop.click(); await stil(60); [...d.querySelectorAll('#keuze .opties button')].find((b) => /^Alles/.test(b.textContent.trim())).click(); await stil(60); d.querySelector('#keuze .bewerkknoppen .knop:last-child').click(); await stil(100);
-    controle('Alles bevestigd: het archief is leeg, de knop is uit', arch() === '' && tal() === '' && knop.disabled === true, arch() + '|' + tal());
+    controle('Alles bevestigd: het archief is leeg ("Huis: 0 van …"), de knop is uit', arch() === '' && /^Huis: 0 van /.test(tal()) && knop.disabled === true, arch() + '|' + tal());
+    { const oud = w.eval("instelling(centraalModel, 'archief', 'bewaren')"); await w.__doen.handelen([{ actie: 'instelling', naam: 'archief', veld: 'bewaren', oud, nieuw: '0' }]); w.eval('tekenInstellingen()'); await stil(80);
+      controle('Gedaan bijhouden op Uit: geen statusregel', tal() === '', tal());
+      await w.__doen.handelen([{ actie: 'instelling', naam: 'archief', veld: 'bewaren', oud: '0', nieuw: oud }]); await stil(40); }
     await rust(2500);
     { const bestand = JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst);
       controle('na synchroniseren staat het archief ook in OneDrive leeg, het item staat er nog', Object.keys(bestand.archief || {}).length === 0 && !!bestand.items.ig001, Object.keys(bestand.archief || {}).join()); }

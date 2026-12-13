@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-VrL+TlnC+C41kpzG+Pd+khmSnBPPDWpz1a9+p2zaMIE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-TE/xYDchoQpKajLDqkicMPY7k1gdP/vb7Y7B2VPZhIs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -130,6 +130,8 @@
   .scherm{padding:14px;display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
   h2{margin:0 0 6px 2px;font-size:17px;font-weight:700;color:var(--accent)}
   .kaart{background:var(--oppervlak);border:1px solid var(--lijn)}
+  .rijstatus{display:block;font-size:17px;line-height:1.25;color:var(--grijs)}
+  .rijstatus:empty{display:none}
   .rij{display:flex;align-items:center;gap:10px;min-height:56px;padding:5px 14px;border-bottom:1px solid var(--rij)} /* alle rijen 56 px, ook met een keuzeveld */
   .rij:last-child{border-bottom:0}
   .rij .label{flex:1}
@@ -992,9 +994,9 @@
     <div class="blok" data-klap="bewaren">
       <div class="kopbalk"><h2>Bewaren</h2></div>
       <div class="kaart">
-        <div class="rij"><span class="label" id="archiefLabel">Gedaan bijhouden</span><button class="mveld" id="archiefBewaren" type="button" aria-labelledby="archiefLabel archiefBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij"><span class="label"><span id="archiefLabel">Gedaan bijhouden</span><span class="rijstatus" id="archiefStatus"></span></span><button class="mveld" id="archiefBewaren" type="button" aria-labelledby="archiefLabel archiefBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="gedaanLabel">Terugzetten kan</span><button class="mveld" id="gedaanBewaren" type="button" aria-labelledby="gedaanLabel gedaanBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <button class="rij knoprij" id="archiefOpruimen" type="button"><span class="label">Archief opruimen</span><span class="waarde" id="archiefOpruimAantal"></span>
+        <button class="rij knoprij" id="archiefOpruimen" type="button"><span class="label">Archief opruimen</span>
           <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
         <div class="rij"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein kl-grijs" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
@@ -11727,40 +11729,48 @@ function lokaalLezen(tekst) {
 }
 async function lokaalMaken() {
   meldingWeg(M.lokaal);
+  /* Eerst de toestemming voor de eigen map (13 dec): de browser staat die vraag alleen toe vlak na de tik; het ophalen van
+     de mappen hieronder kan te lang duren. waarom: de reden als het niet lukt, voor het logboek. */
+  const backupMap = lokaal.backupMapNaam ? lokaalMapH || (lokaalMapH = await kvGet('lokaalMap')) : null;
+  let mag = '', waarom = '';
+  if (backupMap) {
+    try {
+      mag = await backupMap.queryPermission({ mode: 'readwrite' });
+      if (mag !== 'granted') mag = await backupMap.requestPermission({ mode: 'readwrite' });
+      if (mag !== 'granted') waarom = 'geen toestemming (' + mag + ')';
+    } catch (e) { mag = ''; waarom = 'toestemming vragen: ' + (e && (e.name + ': ' + e.message)); }
+  }
   const v = await lokaalVerzamelen();
   /* Niets (bv. een onleesbare kopie): geen lege backup, die zou in een eigen map goede backups wegduwen. */
   const n = v.delen.reduce((t, d) => t + d.model.items.size, 0);
   if (!n && !v.delen.some((d) => d.model.map)) { sluitMelding(M.lokaalKlaar, 'Er staat nog niets in: geen backup gemaakt.'); return; }
-  const nu = new Date(), stam = lokaalStam(nu), json = lokaalJson(v, nu), csv = backupCsv(v.delen);
-  let waar = '';
-  const backupMap = lokaal.backupMapNaam ? lokaalMapH || (lokaalMapH = await kvGet('lokaalMap')) : null;
-  if (backupMap) {
-    try {
-      let mag = await backupMap.queryPermission({ mode: 'readwrite' });
-      if (mag !== 'granted') mag = await backupMap.requestPermission({ mode: 'readwrite' });
-      if (mag === 'granted') {
-        await lokaalSchrijf(backupMap, stam + '.json', json);
-        await lokaalSchrijf(backupMap, stam + '.csv', csv);
-        waar = backupMap.name;
-        /* Opruimen (alleen doen_lokaal_…); lukt dat niet, dan is de backup er toch. */
-        try {
-          const namen = [];
-          for await (const [n, h] of backupMap.entries()) if (h.kind === 'file') namen.push(n);
-          for (const n of lokaalOpruimen(namen, nu, lokaal.herinner === 'nooit' ? 'w' : lokaal.herinner, lokaal.bewaar)) await backupMap.removeEntry(n).catch(() => {});
-        } catch (e) { /* niet erg */ }
-      }
-    } catch (e) { waar = ''; }
+  const nu = new Date(), stam = lokaalStam(nu);
+  const bestanden = [[stam + '.json', lokaalJson(v, nu), 'application/json'], [stam + '.csv', backupCsv(v.delen), 'text/csv']];
+  /* Per bestand bijhouden of het in de map staat: wat daar niet lukt, gaat naar Downloads, en de melding zegt wat er
+     werkelijk gebeurd is (was: bij elke fout "staat in Downloads", ook als een bestand al in de map stond). */
+  const inMap = new Set();
+  if (backupMap && mag === 'granted') {
+    for (const [naam, tekst] of bestanden) {
+      try { await lokaalSchrijf(backupMap, naam, tekst); inMap.add(naam); }
+      catch (e) { waarom = waarom || 'schrijven van ' + naam + ': ' + (e && (e.name + ': ' + e.message)); }
+    }
+    /* Opruimen (alleen doen_lokaal_…); lukt dat niet, dan is de backup er toch. */
+    if (inMap.size === bestanden.length) try {
+      const namen = [];
+      for await (const [x, h] of backupMap.entries()) if (h.kind === 'file') namen.push(x);
+      for (const x of lokaalOpruimen(namen, nu, lokaal.herinner === 'nooit' ? 'w' : lokaal.herinner, lokaal.bewaar)) await backupMap.removeEntry(x).catch(() => {});
+    } catch (e) { /* niet erg */ }
   }
-  if (!waar) {
-    lokaalDownload(stam + '.json', json, 'application/json');
-    lokaalDownload(stam + '.csv', csv, 'text/csv');
-  }
+  const elders = bestanden.filter(([naam]) => !inMap.has(naam));
+  for (const [naam, tekst, soort] of elders) lokaalDownload(naam, tekst, soort);
+  if (waarom) logboek(['Lokale backup niet (helemaal) in de map ' + lokaal.backupMapNaam + ': ' + waarom + '.']);
   lokaal.laatst = Date.now(); keuzeBewaren('lokaal'); tekenLokaal();
   const id = M.lokaalKlaar;
   /* Offline en niet alles hier: oranje, en blijft staan (ook in het bestand vermeld). */
   if (v.ontbreken.length) sluitMelding(M.lokaalOntbreekt, [telTekst(v.ontbreken.length, 'map ontbreekt', 'mappen ontbreken') + ' in de backup (offline): ', { vet: v.ontbreken.join(', ') }]);
-  if (backupMap && !waar) sluitMelding(id, ['Geen toegang tot de backupmap ', { vet: lokaal.backupMapNaam }, ': de backup staat in Downloads.']);
-  else { melding(id, waar ? ['Backup opgeslagen in ', { vet: waar }] : 'Backup opgeslagen in Downloads', [], 'info'); meldingTijdelijk(id); }
+  if (backupMap && !inMap.size) sluitMelding(id, ['Geen toegang tot de backupmap ', { vet: lokaal.backupMapNaam }, ': de backup staat in Downloads.']);
+  else if (backupMap && elders.length) sluitMelding(id, ['Backup deels in ', { vet: backupMap.name }, ': ', { vet: elders.map((x) => x[0]).join(', ') }, ' staat in Downloads.']);
+  else { melding(id, backupMap ? ['Backup opgeslagen in ', { vet: backupMap.name }] : 'Backup opgeslagen in Downloads', [], 'info'); meldingTijdelijk(id); }
 }
 $('btnLokaal').addEventListener('click', lokaalMaken);
 /* Uit bestand terugzetten: een doen_lokaal_….json kiezen, eerst zien van wanneer en hoeveel erin staat,
@@ -11895,7 +11905,13 @@ function archiefOpruimLijst() {
   const naam = gekozen && centraalModel && centraalModel.mappen.get(gekozen) ? centraalModel.mappen.get(gekozen).naam : 'Zonder map';
   return { naam, regels, keuzes: OPRUIM_KEUZES.map(([n, tekst]) => { const grens = n ? maandenTerug(vandaag, n) : ''; return { n, tekst, ids: regels.filter((x) => !grens || x.tijd.slice(0, 10) < grens).map((x) => x.id) }; }) };
 }
-function archiefOpruimTal() { const m = huidigModel(), n = m && m.archief ? m.archief.size : 0; $('archiefOpruimAantal').textContent = n ? String(n) : ''; $('archiefOpruimen').disabled = !n; }
+/* Onder Gedaan bijhouden (13 dec): hoeveel regels er nu voor de gekozen map worden bijgehouden ("Huis: 312 van 5000");
+   het maximum telt per map en Archief opruimen ruimt ook alleen die map op. Geen map gekozen of bijhouden uit: niets. */
+function archiefOpruimTal() {
+  const m = huidigModel(), n = m && m.archief ? m.archief.size : 0, c = gekozen ? mapLijst().find((x) => x.id === gekozen) : null, max = centraalModel ? archiefBewaren(centraalModel) : 0;
+  $('archiefStatus').textContent = c && max ? c.naam + ': ' + n + ' van ' + max : '';
+  $('archiefOpruimen').disabled = !n;
+}
 $('archiefOpruimen').addEventListener('click', () => {
   const o = archiefOpruimLijst(), b = gekozen;
   if (!o.regels.length) return;

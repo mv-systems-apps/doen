@@ -130,6 +130,21 @@ module.exports = async () => {
     toest.nu = 'prompt'; toest.geef = 'denied';
     dL.getElementById('btnLokaal').click(); await stil(100);
     controle('geen toestemming voor de map: gevraagd, dan toch naar Downloads met een melding', toest.gevraagd === 1 && dl.length === 2 && /Geen toegang tot de backupmap/.test(dL.getElementById('m-lokaal-klaar').textContent));
+    { const log = ((await wL.__doen.kvGet('logboek')) || []).join('|');
+      controle('de reden staat in het logboek (13 dec)', /Lokale backup niet \(helemaal\) in de map Backups: geen toestemming \(denied\)/.test(log), log.slice(-200)); }
+    /* De toestemming wordt gevraagd vóór het ophalen van de mappen (vlak na de tik), niet erna. */
+    { toest.nu = 'prompt'; toest.geef = 'granted'; toest.gevraagd = 0; dl.length = 0; let bijVragen = null;
+      const echtVraag = map.requestPermission; map.requestPermission = async () => { bijVragen = wL.eval('typeof __verzameld !== "undefined" && __verzameld'); return echtVraag(); };
+      wL.eval('{ const echt = lokaalVerzamelen; window.__verzameld = false; lokaalVerzamelen = async () => { window.__verzameld = true; return echt(); }; }');
+      dL.getElementById('btnLokaal').click(); await stil(150);
+      controle('toestemming vragen gebeurt vóór het verzamelen van de mappen; daarna staat de backup in de map', bijVragen === false && toest.gevraagd === 1 && dl.length === 0 && /Backup opgeslagen in Backups/.test(dL.getElementById('m-lokaal-klaar').textContent), String(bijVragen) + ' ' + dL.getElementById('m-lokaal-klaar').textContent);
+      map.requestPermission = echtVraag; }
+    /* Het tweede bestand mislukt: het eerste staat in de map, alleen het tweede gaat naar Downloads, en de melding zegt dat. */
+    { dl.length = 0; const echtHandle = map.getFileHandle; map.getFileHandle = async (n) => { if (/\.csv$/.test(n)) throw Object.assign(new Error('schijf vol'), { name: 'QuotaExceededError' }); return echtHandle(n); };
+      const voorMap = [...map.f.keys()].length; dL.getElementById('btnLokaal').click(); await stil(150); map.getFileHandle = echtHandle;
+      const tekst = dL.getElementById('m-lokaal-klaar').textContent, log = ((await wL.__doen.kvGet('logboek')) || []).join('|');
+      controle('het csv-bestand mislukt: json in de map, alleen het csv naar Downloads, de melding zegt "deels" met de naam, de reden in het logboek', dl.length === 1 && /\.csv$/.test(dl[0].naam) && /Backup deels in Backups: doen_lokaal_\d{8}_\d{4}\.csv staat in Downloads\./.test(tekst) && !/Geen toegang/.test(tekst) && /schrijven van doen_lokaal_\d{8}_\d{4}\.csv: QuotaExceededError: schijf vol/.test(log), tekst + ' | ' + dl.map((x) => x.naam).join()); }
+    toest.nu = 'prompt'; toest.geef = 'denied';
     wL.eval('lokaal.laatst = Date.now() - 9 * 864e5; lokaalHerinneren()'); await stil(20);
     const h = dL.getElementById('m-lokaal');
     controle('herinnering: oranje, "Lokale backup 9 dagen geleden", Downloaden met aftelbalkje en een kruisje', !!h && /^Lokale backup 9 dagen geleden/.test(h.textContent) && !h.classList.contains('info') && !!h.querySelector('.aftel') && !!h.querySelector('.kruisknop'));
