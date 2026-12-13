@@ -494,6 +494,24 @@ module.exports = async () => {
     controle('verder typen filtert: "#b" geeft bellen (standaard én gebruikt: één keer) en buiten; een leeg groepje valt weg', lijstje() === 'Huis> bellen | Overig> buiten', lijstje());
     d.querySelector('#tagLijst .tagoptie').click(); await stil(40);
     controle('een standaardtag kiezen: afgemaakt met een spatie', d.getElementById('actieNotitie').value === 'heg #bellen ');
+    /* Toetsen bij het lijstje (13 dec): Tab de bovenste, pijltjes met Enter; de spatie en een Enter zonder keuze niet. */
+    { const nt = d.getElementById('actieNotitie'), toets = (key, o) => { const e = new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true }, o || {})); nt.dispatchEvent(e); return e.defaultPrevented; }, gekozen = () => [...d.querySelectorAll('#tagLijst .tagoptie')].filter((b) => b.classList.contains('kies')).map((b) => b.querySelector('.nm').textContent).join();
+      await typ(nt, 'heg #');
+      const tab = toets('Tab'); await stil(40);
+      controle('Tab: vult de bovenste tag aan (de standaardtag van de lijst), de focus blijft in de notitie, het lijstje is dicht', tab === true && nt.value === 'heg #tuin ' && d.activeElement === nt && d.getElementById('tagLijst').hidden, nt.value);
+      await typ(nt, 'heg #');
+      const geenEnter = toets('Enter'), geenSpatie = toets(' ');
+      controle('Enter zonder aangewezen tag en de spatie: het lijstje neemt ze niet', geenEnter === false && geenSpatie === false && nt.value === 'heg #');
+      toets('ArrowDown'); const een = gekozen(); toets('ArrowDown'); const twee = gekozen(); toets('ArrowDown'); toets('ArrowUp'); const terug = gekozen(); toets('ArrowUp'); toets('ArrowUp'); const rond = gekozen();
+      controle('pijl omlaag en omhoog lopen door het lijstje, over de groepjes heen en rond', een === 'tuin' && twee === 'werk' && terug === 'werk' && rond === 'zolder', [een, twee, terug, rond].join(' '));
+      toets('ArrowDown'); toets('ArrowDown');
+      const ent = toets('Enter'); await stil(40);
+      controle('Enter op de aangewezen tag: gekozen, zonder nieuwe regel', ent === true && nt.value === 'heg #werk ' && d.getElementById('tagLijst').hidden, nt.value);
+      await typ(nt, 'heg #'); toets('ArrowDown'); toets('ArrowDown'); toets('Tab'); await stil(40);
+      controle('Tab met een aangewezen tag: die, niet de bovenste', nt.value === 'heg #werk ', nt.value);
+      await typ(nt, 'heg #'); toets('ArrowDown'); const st = toets('Tab', { shiftKey: true });
+      controle('Shift+Tab blijft van de browser', st === false && nt.value === 'heg #');
+      await typ(nt, 'heg #bellen '); }
     w.eval('bewerkStand.oud = null; actieDicht()'); await stil(40); w.eval('sluitKeuze()');
     w.eval('actieOpenen')('it003'); await stil(60);
     await typ(d.getElementById('actieNotitie'), 'nog #bellen #');

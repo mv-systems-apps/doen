@@ -1844,6 +1844,8 @@ module.exports = async () => {
     const toets = async (k) => { vak.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); await stil(60); };
     await typ('@We'); await toets('Tab');
     controle('@We + Tab: de bovenste map, met een spatie (@Werk )', vak.value === '@Werk ', vak.value);
+    await typ('@We'); await toets('ArrowDown');
+    controle('bij @ wijst een pijltje geen keuze aan (de toetsen van het taglijstje gelden alleen bij #)', !d.querySelector('#tagLijst .kies') && !d.getElementById('tagLijst').hidden);
     await typ('@Werk Ka'); await toets('Tab');
     controle('@Werk Ka + Tab: de bovenste lijst (@Werk Kantoor )', vak.value === '@Werk Kantoor ', vak.value);
     /* Spatie (8 dec): vult alleen aan bij precies één keuze; anders een gewone spatie. */

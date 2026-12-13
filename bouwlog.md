@@ -1178,3 +1178,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   staan, maar de Herhaal-knop telde daar niet als filter (het teken & wel). Nu wel; kerntest erbij.
 - Alleen morgen in het rechtermuismenu van Nu (alleen laptop, zo gevraagd): los van de week, want morgen kan in de
   volgende week vallen. Vastgezet blijft erboven staan, zoals bij elk filter.
+- Toetsen bij het taglijstje (keuze A): Tab, pijltjes en Enter; de spatie bewust niet. Eén luisteraar in de vangfase, zodat
+  de eigen toetsen van het vak (Enter in een opsomming, Enter in het zoekvak) er niet tussen komen.
