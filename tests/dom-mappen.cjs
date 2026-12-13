@@ -1234,4 +1234,26 @@ module.exports = async () => {
       w2.close(); }
   }
 
+  /* 5zEO. Tags in het tabblad Mappen per map (13 dec, Mark): bij # een kopje per map met daaronder de tags van die map
+     (notitie en standaardtags), uit het al geladen overzicht; bij doortypen vallen mappen zonder passende tag weg. */
+  if (deel('5zEO tags in Mappen per map (13 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    w.__doen.handelen([['Huis', '#tuin #klussen', ''], ['Werk', '#overleg', 'Zie ook #klussen'], ['Leeg', '', '']].map(([naam, tags, notitie]) => ({ actie: 'nieuw', soort: 'map', b: '', id: w.eval('nieuweId()'), velden: { naam, tags, notitie } }))); await rust(1500);
+    d.getElementById('tab-mappen').click(); await stil(80);
+    const v = d.getElementById('mapTekst'), tl = d.getElementById('tagLijst'), typ = async (x) => { v.focus(); v.value = x; v.dispatchEvent(new w.Event('input')); await stil(100); };
+    const groepen = () => [...tl.querySelectorAll('.taggroep')].map((g) => g.getAttribute('aria-label') + ':' + [...g.querySelectorAll('.tagoptie .nm')].map((n) => n.textContent).join()).join('|');
+    const voor = od.verzoeken.length; await typ('#');
+    controle('# in Mappen: een kopje per map (icoon en naam) met daaronder zijn tags, uit notitie en standaardtags; een map zonder tags staat er niet; geen aantallen', !tl.hidden && groepen() === 'Huis:klussen,tuin|Werk:klussen,overleg' && [...tl.querySelectorAll('.tagkop')].map((k) => k.textContent + (k.querySelector('svg') ? '' : '?')).join() === 'Huis,Werk' && [...tl.querySelectorAll('.tagoptie .n')].every((n) => n.textContent === '') && tl.querySelectorAll('.taggroep[role="group"] > .tagoptie[role="option"]').length === 4, groepen());
+    await typ('#tu');
+    controle('doortypen (#tu): alleen Huis met tuin; Werk valt weg', groepen() === 'Huis:tuin', groepen());
+    await typ('#kl');
+    controle('#kl: beide mappen, elk met klussen', groepen() === 'Huis:klussen|Werk:klussen', groepen());
+    await typ('#zzz');
+    controle('niets dat past: het lijstje is weg', tl.hidden);
+    await typ('#kl'); tl.querySelectorAll('.taggroep')[1].querySelector('.tagoptie').click(); await stil(100);
+    controle('een tag kiezen: de tag in het vak, de mappen met die tag gevonden; er is niets opgehaald', v.value === '#klussen' && tl.hidden && [...d.querySelectorAll('#mapLijst .maprij[data-id] .nm')].map((n) => n.textContent.trim()).join() === 'Huis,Werk' && od.verzoeken.length === voor, v.value + ' ' + [...d.querySelectorAll('#mapLijst .maprij[data-id] .nm')].map((n) => n.textContent.trim()).join() + ' ' + (od.verzoeken.length - voor));
+    w.close();
+  }
+
 };

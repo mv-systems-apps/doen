@@ -1084,4 +1084,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   er tijd tussen indrukken en loslaten, het aangeklikte stukje was dan weg en de klik kwam niet aan. Alleen met opmaak (de
   tekst bestaat dan uit losse stukjes). Nu alleen opnieuw opbouwen als de tekst anders is. Test in 5zEI, één mutatie.
   De proeven misten het omdat een nagebootste klik geen tijd laat tussen indrukken en loslaten.
+- Tags in het tabblad Mappen per map (Mark, keuze A): de bron van het zoekvak geeft groepen (naam, icoon, notities); tagKeuze
+  tekent per groep een kopje (role group, de kop zelf aria-hidden) met de tags eronder, zonder aantal; een groep zonder
+  passende tag valt weg, ook bij doortypen. Uit het overzicht, niets opgehaald. Een keuze doet wat hij deed (de tag in het
+  vak, de mappen met die tag). Deel 5zEO (5), drie mutaties rood.
 
