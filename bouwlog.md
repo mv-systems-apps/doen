@@ -1147,3 +1147,22 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeld: het aantal naast de vlag in Gedaan was met de vlag aan niet te lezen in de lichte stand (wit op een lichte tint,
   nog van toen aan een vol vlak was); nu in de kleur van de vlag, met een opmaakcontrole op contrast in licht en donker.
 
+## 18fb — 135295D-001: tweede ronde (13 dec)
+- Notitie: potlood in het notitieveld (bewerken aan en uit), rechtermuismenu in de notitie (Bewerken met een vinkje en de
+  vier notitieknoppen, die het bewerken aanzetten), Escape in twee stappen. Het vanzelf aangaan bij een tik blijft.
+- Een notitie van één regel houdt één icoon (keuze A): het notitie-icoon wisselt tijdens het bewerken met het potlood,
+  het veld blijft één regel hoog. Afgewezen: bij bewerken naar twee regels groeien (alles eronder schuift 32 px) en het
+  potlood rechts in het veld (de tekst wordt smaller). Of een regel afbreekt wordt gemeten, alleen als tekst, stand of
+  breedte verandert.
+- Gemeld vanaf de telefoon: de vervolgregel van een opsomming stond een paar px te ver naar rechts. Oorzaak: een vaste
+  inspringmaat (1,15 em) die alleen bij het lettertype van de laptop ongeveer klopte. Het bolletje staat nu in een eigen
+  vak, zoals het nummer; de opmaaktest meet dat elke vervolgregel precies onder de eerste begint.
+- Smal venster is een rondgang: rechts, links, normaal, met een icoon per stand (moveTo; niet op een echt scherm of met
+  twee beeldschermen geprobeerd).
+- Knoppen bij de muis: zelf kiezen welke en in welke volgorde (alle handelingen uit het rechtermuismenu; schakelaar en
+  greep per knop; per apparaat). Overwogen: alleen de vijf bestaande aan of uit; gekozen is alles, omdat de voorkeur per
+  handeling pas in gebruik blijkt. De bewaarde keuze is "code+" of "code-" per knop; een onbekende code vervalt, een
+  nieuwe knop komt er uit achteraan bij.
+- Sneltoetsen: het overzicht ook via Instellingen › App.
+- ontwerp.md: de alinea's van 13 dec staan op hun plek in het hoofdstuk, zonder datum en voorgeschiedenis.
+- De opmaakcontrole van Archief opruimen ging nog uit van het getal achter de regel (weg sinds 18fa); bijgewerkt.
