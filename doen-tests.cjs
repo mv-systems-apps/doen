@@ -1633,6 +1633,7 @@ controle('rondjes: één definitie (leeg en vol), gevuld even groot als de buite
   const buiten = [...cirkels(r.leeg), ...cirkels(r.vol)].map((x) => (x.vol ? x.r : x.r + x.w / 2));
   return (buiten.length >= 2 && buiten.every((x) => Math.abs(x - 13.5) < 0.01) && (s => s.split('const RONDJE = {').length === 2)(scripts)) || JSON.stringify({ leeg: cirkels(r.leeg), vol: cirkels(r.vol) });
 });
+controle('knoppen bij de muis: geen eigen achtergrond bij aanwijzen (13 dec, Mark)', () => !/\.muisknop:hover/.test(html));
 controle('rondjes: krimpen nooit (flex-shrink:0)', () => cssRegel('.rondsvg')['flex-shrink'] === '0' || JSON.stringify(cssRegel('.rondsvg')));
 controle('regel: tabbalk: alleen weg als het toetsenbord echt open is (niet op focus alleen)', () =>
   /visualViewport/.test(scripts) && !/addEventListener\('focus', \(\) => document\.body\.classList\.add\('typen'\)\)/.test(scripts) || 'tabbalk verdwijnt al bij focus');
