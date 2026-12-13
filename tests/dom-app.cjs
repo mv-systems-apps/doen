@@ -789,6 +789,31 @@ module.exports = async () => {
     controle('uit: bewaard, en geen knoppen meer op de regel', w.eval('muisknoppen') === false && (await w.__doen.kvGet('muisknoppen')) === '0' && !balk());
     w.close();
     { const w2 = await start(od, { muisknoppen: '0' }); await rust(800); controle('de instelling is bij het starten gelezen', w2.eval('muisknoppen') === false); w2.close(); }
+    /* Welke knoppen en in welke volgorde (13 dec): alle handelingen uit het rechtermuismenu, elk aan of uit, te verslepen. */
+    { const w3 = await start(od); await rust(1000); const d3 = w3.document; w3.eval('metMuis = () => true');
+      d3.getElementById('tab-instellingen').click(); await stil(100);
+      const lijst = d3.getElementById('muisbalkLijst'), rijen = () => [...lijst.querySelectorAll('.sleeprij')], vorm = () => rijen().map((r) => r.querySelector('.label').textContent + (r.querySelector('.schakel').getAttribute('aria-checked') === 'true' ? '+' : '-')).join();
+      controle('Instellingen: twaalf knoppen met elk een icoon, een schakelaar en een greep; standaard de vijf van eerst aan, in die volgorde', !lijst.hidden && vorm() === 'Afronden en volgen+,Vandaag+,Vastzetten+,Uitstellen+,Leesvenster+,Afronden-,Welke lijst?-,Naar of uit inbox-,Volg link-,Belangrijk-,Onbelangrijk-,Verwijderen-' && rijen().every((r) => !!r.querySelector('.mbic svg') && !!r.querySelector('.greep')), vorm());
+      const sw = (naam) => rijen().find((r) => r.querySelector('.label').textContent === naam).querySelector('.schakel');
+      sw('Vandaag').click(); await stil(40); sw('Verwijderen').click(); await stil(40); sw('Volg link').click(); await stil(40);
+      controle('schakelaars: Vandaag uit, Verwijderen en Volg link aan; bewaard op het apparaat', /Vandaag-/.test(vorm()) && /Verwijderen\+/.test(vorm()) && /^vinkvolg\+,vandaag-,vast1\+,uitgesteld\+,lezen\+,vink-,lijst-,inbox-,link\+,priohoog-,priolaag-,weg\+$/.test((await w3.__doen.kvGet('muisbalk')) || ''), String(await w3.__doen.kvGet('muisbalk')));
+      /* Verslepen: Leesvenster (de vijfde) naar boven. */
+      { const g = rijen()[4].querySelector('.greep'); g.dispatchEvent(new w3.MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientY: 300 })); w3.dispatchEvent(new w3.MouseEvent('pointermove', { bubbles: true, cancelable: true, clientY: 300 - 4 * 56 })); w3.dispatchEvent(new w3.MouseEvent('pointerup', { bubbles: true, clientY: 300 - 4 * 56 })); await stil(60); }
+      controle('verslepen aan de greep: Leesvenster staat bovenaan, de rest schuift op; bewaard', /^Leesvenster\+,Afronden en volgen\+,Vandaag-,Vastzetten\+/.test(vorm()) && /^lezen\+,vinkvolg\+/.test((await w3.__doen.kvGet('muisbalk')) || ''), vorm());
+      w3.__doen.handelen(w3.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iu120', velden: { naam: 'Fazant' } }], w3.__doen.gekozen)); await stil(80);
+      d3.getElementById('tab-doen').click(); await stil(80); (w3.__doen.lijstenStand.filter = 'alles', w3.__doen.tekenLijsten()); await stil(60);
+      const r3 = d3.querySelector('.actierij[data-id="iu120"]');
+      r3.querySelector('.tekstknop').dispatchEvent(new w3.MouseEvent('mouseover', { bubbles: true })); await stil(30);
+      const n3 = [...d3.querySelectorAll('.muisbalk .muisknop')].map((k) => k.title).join('|');
+      controle('de balk op een regel volgt de instelling: Leesvenster eerst, geen Vandaag, Verwijderen erbij; Volg link niet (deze regel heeft geen link)', n3 === 'Leesvenster (R)|Afronden en volgen (Shift+spatie)|Vastzetten (^)|Uitstellen (U)|Verwijderen (Delete)', n3);
+      controle('lezen van een bewaarde keuze: onbekende code vervalt, dubbele telt één keer, ontbrekende komen er uit achteraan bij; leeg is de standaard', w3.eval("muisbalkTekst(muisbalkLees('weg+,onzin+,vandaag-,weg-'))") === 'weg+,vandaag-,vinkvolg-,vast1-,uitgesteld-,lezen-,vink-,lijst-,inbox-,link-,priohoog-,priolaag-' && w3.eval("muisbalkTekst(muisbalkLees(''))") === 'vinkvolg+,vandaag+,vast1+,uitgesteld+,lezen+,vink-,lijst-,inbox-,link-,priohoog-,priolaag-,weg-', w3.eval("muisbalkTekst(muisbalkLees('weg+,onzin+,vandaag-,weg-'))"));
+      d3.getElementById('tab-instellingen').click(); await stil(80);
+      [...d3.querySelectorAll('#muisknoppenKeuze [role="radio"]')].find((b) => b.textContent === 'Uit').click(); await stil(60);
+      controle('Knoppen bij de muis op Uit: de lijst is weg', lijst.hidden === true);
+      w3.eval('metMuis = () => false; muisknoppen = true; tekenInstellingen()'); await stil(60);
+      controle('zonder muis (telefoon): geen lijst', lijst.hidden === true);
+      w3.close();
+      const w4 = await start(od, { muisbalk: 'lezen+,weg+' }); await rust(800); controle('de keuze is bij het starten gelezen', w4.eval('muisbalkTekst(muisbalk)').indexOf('lezen+,weg+,vinkvolg-') === 0, w4.eval('muisbalkTekst(muisbalk)')); w4.close(); }
   }
 
   /* 5zED. Stap 3 (12 dec): het toetsenbord in de lijst: pijltjes, Home en End, Alt+J, pijl omlaag vanuit het zoekvak,

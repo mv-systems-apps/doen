@@ -512,6 +512,23 @@ async def main():
           balkWeg(); const kop = document.createElement('div'); kop.className = 'kopbalk lijstkop dropdoel'; document.getElementById('scherm-doen').appendChild(kop); uit.push(getComputedStyle(kop).boxShadow !== 'none'); kop.remove();
           metMuis = oud; return uit.join('/'); }''')
         check('knoppen bij de muis: vijf in de regel (13 dec: Vandaag erbij), links van de prioriteit, 36 px, de regel even hoog; het doel van slepen heeft een kader', r == 'true/true/true/true/true', r)
+        # Welke knoppen bij de muis (13 dec): twaalf regels in Instellingen, elk met icoon, naam, schakelaar en greep op
+        # één lijn en binnen de kaart; verslepen met een echte muis zet de vijfde bovenaan.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); window.__mm = metMuis; metMuis = () => true;
+          window.__doen.toonScherm('instellingen'); window.__io = instOpen.has('lijsten'); instOpen.add('lijsten'); instKlappen(); tekenInstellingen(); await w();
+          document.getElementById('muisknoppenVeld').scrollIntoView({ block: 'start' }); scrollBy(0, -80); await w();
+          const l = document.getElementById('muisbalkLijst'), lr = l.getBoundingClientRect(), rijen = [...l.querySelectorAll('.sleeprij')];
+          const goed = rijen.every((x) => { const rr = x.getBoundingClientRect(), d = ['.mbic', '.label', '.schakel', '.greep'].map((k) => x.querySelector(k).getBoundingClientRect()); return rr.height >= 48 && rr.height < 60 && d.every((q, i) => q.width > 0 && q.right <= lr.right + 1 && q.left >= lr.left - 1 && Math.abs((q.top + q.bottom) / 2 - (rr.top + rr.bottom) / 2) < 3 && (!i || q.left >= d[i - 1].right - 1)); });
+          const g = (i) => { const q = rijen[i].querySelector('.greep').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; };
+          return { vorm: [rijen.length === 12, goed, document.documentElement.scrollWidth <= innerWidth].join('/'), van: g(4), naar: g(0) }; }''')
+        check('welke knoppen bij de muis: twaalf regels, icoon, naam, schakelaar en greep op één lijn binnen de kaart', r['vorm'] == 'true/true/true', r['vorm'])
+        await pg.mouse.move(*r['van']); await pg.mouse.down(); await pg.wait_for_timeout(80)
+        for y in range(int(r['van'][1]), int(r['naar'][1]) - 12, -12):
+            await pg.mouse.move(r['van'][0], y); await pg.wait_for_timeout(15)
+        await pg.wait_for_timeout(80); await pg.mouse.up(); await pg.wait_for_timeout(200)
+        r = await pg.evaluate('''async () => { const uit = muisbalkTekst(muisbalk).indexOf('lezen+,vinkvolg+,vandaag+') === 0 && document.querySelector('#muisbalkLijst .label').textContent === 'Leesvenster';
+          muisbalk = muisbalkLees(''); keuzeBewaren('muisbalk'); if (!window.__io) instOpen.delete('lijsten'); instKlappen(); metMuis = window.__mm; tekenInstellingen(); window.__doen.toonScherm('doen'); await new Promise((x) => setTimeout(x, 150)); return String(uit); }''')
+        check('welke knoppen bij de muis: verslepen met de muis zet de vijfde (Leesvenster) bovenaan', r == 'true', r)
         # Leesstand van de notitie (13 dec): hetzelfde vak als het tekstvak (plaats en breedte gelijk), de eerste regel
         # tekst op dezelfde plek, het kader 1 px in plaats van 2 px, vet is vet; in het leesvenster springt een lange
         # opsommingsregel en een lange genummerde regel in onder zijn eigen tekst.
@@ -547,13 +564,13 @@ async def main():
           handelen(metDoel(['dr1', 'dr2', 'dr3', 'dr4'].map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); tekenLijsten(); await w(); return uit.join('/'); }''')
         check('datumregel: het eerste woord vet (later niet); te laat rood, vandaag groen met groen icoon, morgen in de kleur van de regel; de datum overal grijs; lijntje van 2 px alleen bij vandaag', r == 'true/true/true/true/true/true/true', r)
         # Archief opruimen (13 dec): een eigen regel in Instellingen › Bewaren, tussen Terugzetten kan en Logboek; de regel
-        # bevat alleen zijn label, het aantal en de pijl (de volgende regel staat eronder, niet erin), minstens 44 px hoog.
+        # bevat alleen zijn label en de pijl (de volgende regel staat eronder, niet erin), minstens 44 px hoog.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); window.__doen.toonScherm('instellingen'); await w();
           const k = document.getElementById('archiefOpruimen'), blok = k.closest('.blok'), kaart = blok.querySelector('.kaart'); if (!kaart || kaart.hidden || !k.offsetParent) { const kb = blok.querySelector('.kopbalk'); (kb.querySelector('button') || kb).click(); await w(); }
           const r = k.getBoundingClientRect(), rijen = [...k.parentNode.children], i = rijen.indexOf(k), voor = rijen[i - 1].getBoundingClientRect(), na = rijen[i + 1].getBoundingClientRect();
-          const uit = [!k.querySelector('button, .mveld') && k.children.length === 3, r.height >= 44, Math.abs(r.top - voor.bottom) < 2 && Math.abs(na.top - r.bottom) < 2, /Terugzetten/.test(rijen[i - 1].textContent) && /Logboek/.test(rijen[i + 1].textContent), Math.abs(r.left - voor.left) < 1 && Math.abs(r.width - voor.width) < 1];
+          const uit = [!k.querySelector('button, .mveld') && k.children.length === 2, r.height >= 44, Math.abs(r.top - voor.bottom) < 2 && Math.abs(na.top - r.bottom) < 2, /Terugzetten/.test(rijen[i - 1].textContent) && /Logboek/.test(rijen[i + 1].textContent), Math.abs(r.left - voor.left) < 1 && Math.abs(r.width - voor.width) < 1];
           window.__doen.toonScherm('doen'); await w(); return uit.join('/'); }''')
-        check('Instellingen: Archief opruimen is een eigen regel (label, aantal, pijl), 44 px of hoger, tussen Terugzetten kan en Logboek, even breed', r == 'true/true/true/true/true', r)
+        check('Instellingen: Archief opruimen is een eigen regel (label en pijl; 13 dec: het aantal staat onder Gedaan bijhouden), 44 px of hoger, tussen Terugzetten kan en Logboek, even breed', r == 'true/true/true/true/true', r)
         # Schakelaars (12 dec): Herhaal op Lijsten en vlag en Herhaal in Gedaan krijgen aan een kader in hun eigen kleur
         # met een licht vlak (geen vol vlak); de gekozen periode houdt zijn volle vlak; in licht en donker leesbaar.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = [];
