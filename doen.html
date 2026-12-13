@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-QPq1Fq4FFQY76CUCH0wkFq3G0QWW0IVG9wMGqVpDC/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-0cAHJ5La3X8IC8CUPoWs+r9LeS3iZ9Cy28RYSATNcQo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1586,7 +1586,9 @@ function recordUitJson(soort, id, o) {
   if (!ID_PATROON.test(id)) fout('ongeldige id');
   if (!isObject(o)) fout('geen object');
   if (!isTekst(o.naam) || !schoonTekst(o.naam)) fout('geen naam');
-  const r = { id, naam: o.naam, extra: extraVan(o, VELDEN[soort].concat(VELDEN_WEG[soort] || [])) };
+  /* De naam opgeschoond zoals bij typen (13 dec): onzichtbare tekens en richtingstekens eruit, ook als het bestand buiten
+     de app is bewerkt. Een schone naam blijft wat hij was (geen extra schrijfronde). */
+  const r = { id, naam: schoonTekst(o.naam), extra: extraVan(o, VELDEN[soort].concat(VELDEN_WEG[soort] || [])) };
   const schema = SCHEMA[soort];
   for (const k of Object.keys(schema)) {
     r[k] = VELDTYPEN[schema[k].type].lees(o[k], k, fout);
@@ -3806,10 +3808,25 @@ async function afmelden() {
   for (const k of ALLE_SLEUTELS) if (!eigen(KEUZES, k)) await kvDel(k);
   for (const k of await kvSleutels('kopie_')) await kvDel(k);
   await keuzesWissen(false);
+  await afgemeldHier();
+  /* De andere vensters (13 dec): ook daar alles uit het geheugen en het aanmeldscherm. */
+  if (vensterKanaal) try { vensterKanaal.postMessage({ type: 'afgemeld' }); } catch (x) { /* dan merkt dat venster het bij zijn volgende ronde */ }
+}
+/* Dit venster is afgemeld (hier, of in een ander venster): niets meer in het geheugen, de aanmelding niet meer onthouden. */
+async function afgemeldHier() {
+  KV_GEHEUGEN.delete('auth'); KV_GEHEUGEN.delete('map');
   centraalKopie = null; kopieen.clear(); wachtrij = []; sync.omzetten = null;
   bouwModel(); tekenAlles();
   meldingWeg(M.aanmelden);
   await toonStatus();
+}
+/* Aanmelding en map vers van het apparaat (13 dec): kvGet onthoudt ze per venster, dus een venster zag niet dat een ander
+   venster afmeldde. Elke ronde en vóór het opslaan na een ronde; is de aanmelding weg, dan dit venster ook leeg. */
+async function aanmeldingVers() {
+  const had = KV_GEHEUGEN.get('auth'), auth = await kvLees('auth'), appMap = await kvLees('map');
+  KV_GEHEUGEN.set('auth', auth); KV_GEHEUGEN.set('map', appMap);
+  if (had && had.refresh && !(auth && auth.refresh)) await afgemeldHier();
+  return { auth, appMap };
 }
 
 /* ---------- de app-map ----------
@@ -4024,6 +4041,7 @@ const vensterKanaal = typeof BroadcastChannel === 'function' ? new BroadcastChan
 let standLeesKlok = 0;
 if (vensterKanaal) vensterKanaal.addEventListener('message', (e) => {
   if (e.data && e.data.type === 'herladen') herlaadVoorUpdate({ anderVenster: true });
+  if (e.data && e.data.type === 'afgemeld') afgemeldHier();
   /* Een ander venster koos een andere map: meegaan (de keuze geldt per apparaat). */
   if (e.data && e.data.type === 'gekozen' && isTekst(e.data.id) && e.data.id !== gekozen) { gekozen = e.data.id; mapGewisseld(); }
   /* Een ander venster sloeg iets op: meteen opnieuw lezen. Een open bewerkscherm blijft staan (tekenLijsten wacht
@@ -4869,6 +4887,8 @@ function onleesbaarMelden(ronde, b) {
 /* Na een geslaagde ronde opslaan. Sloeg een ander venster intussen de wachtrij op, dan die nemen zonder wat hier
    verstuurd is, in plaats van hem te overschrijven. */
 async function naRondeOpslaan(verstuurd, bestanden) {
+  /* Intussen afgemeld in een ander venster (13 dec): niets terugzetten op het apparaat. */
+  if (!(await aanmeldingVers()).auth) return;
   /* Verstuurd: uit het geheugen; bij het opslaan komen ze in wegHids (dit venster kende ze), en wat een ander venster
      intussen opsloeg komt erbij (kvSetWachtrij). Wat deze ronde zelf toevoegde (de aanvulling na verplaatsen) blijft. */
   uitWachtrij((h) => !!(h.hid && verstuurd.has(h.hid)));
@@ -4911,8 +4931,7 @@ function verbindingGewijzigd() { if (sync.wifi && !wifiWacht()) planSync(0); els
 if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', verbindingGewijzigd);
 async function syncRonde() {
   if (sync.bezig) { sync.opnieuw = true; return; }
-  const auth = await kvGet('auth');
-  const appMap = await kvGet('map');
+  const { auth, appMap } = await aanmeldingVers();
   if (!auth || !auth.refresh || !appMap) { tekenWolk(); return; }
   if (!navigator.onLine) {
     sync.offline = true; tekenWolk();

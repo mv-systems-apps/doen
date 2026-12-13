@@ -1164,4 +1164,35 @@ module.exports = async () => {
     w.close();
     { const w2 = await start(od, { alleenWifi: '1' }); await rust(800); controle('de instelling is bij het starten gelezen', w2.eval('alleenWifi') === true); w2.close(); }
   }
+
+  /* 5zEP. Afmelden met twee vensters (13 dec, uit de vergelijking met Thuis): het andere venster wordt ook leeg, een
+     lopende ronde zet niets terug op het apparaat, en elke ronde leest de aanmelding vers. */
+  if (deel('5zEP afmelden met twee vensters (13 dec)')) {
+    const od = onedrive('actie;Schilder bellen\n');
+    const idb = new (require('fake-indexeddb').IDBFactory)();
+    const A = await start(od, null, idb); await rust(1200);
+    const B = await start(od, null, idb); await rust(1200);
+    const rijen = (w) => w.document.querySelectorAll('#scherm-doen .actierij').length, sleutels = async (w) => (await w.eval("kvSleutels('')")).join();
+    const voor = rijen(B) > 0 && B.eval('gekoppeld') === true;
+    /* 1. Een ronde in B onderweg (een ander apparaat schreef iets; het downloaden wacht), dan afmelden in A. */
+    const echt = od.fetch; let los; const wacht = new Promise((r) => { los = r; });
+    od.zet('doen.json', od.bestanden['doen.json'].tekst.replace('Schilder bellen', 'Schilder gebeld'));
+    od.fetch = async (u, i) => { if (/download\.test/.test(String(u))) await wacht; return echt(u, i); };
+    B.__doen.planSync(0); await slaap(400);
+    const bezig = B.__doen.sync.bezig === true;
+    await A.eval('afmelden()'); await slaap(300);
+    controle('afmelden in venster A: venster B is ook afgemeld en leeg (bericht tussen de vensters)', voor && B.eval('gekoppeld') === false && rijen(B) === 0 && !B.document.getElementById('btnAanmelden').hidden && B.__doen.wachtrij.length === 0, [voor, B.eval('gekoppeld'), rijen(B)].join(' '));
+    los(); await rust(2500); od.fetch = echt;
+    const na = await sleutels(A);
+    controle('de ronde die in B onderweg was, zet na het afmelden geen kopie of wachtrij terug op het apparaat', bezig && !/kopie|wachtrij|auth/.test(na), bezig + ' ' + na);
+    A.close(); B.close();
+    /* 2. Zonder bericht (de aanmelding verdwijnt van het apparaat): de volgende ronde leest vers en stopt. */
+    { const idb2 = new (require('fake-indexeddb').IDBFactory)(), od2 = onedrive('actie;Schilder bellen\n');
+      const C = await start(od2, null, idb2); await rust(1200);
+      const D = await start(od2, null, idb2); await rust(1200);
+      await C.eval("kvDel('auth')"); const n0 = od2.verzoeken.length;
+      D.__doen.planSync(0); await rust(1500);
+      controle('de aanmelding is van het apparaat verdwenen (geen bericht): de volgende ronde van het andere venster leest dat vers, vraagt niets meer op en is afgemeld', D.eval('gekoppeld') === false && rijen(D) === 0 && od2.verzoeken.length === n0, [D.eval('gekoppeld'), rijen(D), od2.verzoeken.length - n0].join(' '));
+      C.close(); D.close(); }
+  }
 };

@@ -42,7 +42,7 @@ MUTATIES = [
   ("herhaaltekst: Elk kwartaal voluit bij een dag", "return (herhaal === 'kwartaal' ? 'Elk kw.' : elk) + ': '", "return elk + ': '"),
   ("opruimen: niet naar Archief", "    if (archief && !model.archief.has(archiefId(r.id))) {", "    if (false) {"),
   ("archief: tijd is nu in plaats van gedaan", "const v = { naam: r.naam, tijd: r.klaar };", "const v = { naam: r.naam, tijd: r.klaar.slice(0, 11) + '00:00' };"),
-  ("archief: volledig weer bewaard", "  const r = { id, naam: o.naam, extra: extraVan(o, VELDEN[soort].concat(VELDEN_WEG[soort] || [])) };", "  const r = { id, naam: o.naam, extra: extraVan(o, VELDEN[soort]) };"),
+  ("archief: volledig weer bewaard", "  const r = { id, naam: schoonTekst(o.naam), extra: extraVan(o, VELDEN[soort].concat(VELDEN_WEG[soort] || [])) };", "  const r = { id, naam: schoonTekst(o.naam), extra: extraVan(o, VELDEN[soort]) };"),
   ('archief: lijst niet mee', '  if (r.lijst) v.lijst = r.lijst;\n  if (r.link && veiligeLink(r.link) === r.link) v.link = r.link;\n  return v;', '  if (r.link && veiligeLink(r.link) === r.link) v.link = r.link;\n  return v;'),
   ("archief: datum niet mee", "  if (r.datum) v.datum = r.datum;\n  if (her)", "  if (her)"),
   ("al afgevinkt: kopie na het doorschuiven (eigen kopie valt weg)", "  if (a.herhaal && kopieId) {\n", "  if (false) {\n"),
@@ -261,6 +261,7 @@ MUTATIES = [
   ('terugzetten: maand niet vanaf de 1e', "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - t.m, 1));", "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - t.m, nu.getDate()));"),
   ('terugzetten: een week telt als twee', "nu.getMonth(), nu.getDate() - 7 * t.w);", "nu.getMonth(), nu.getDate() - 14 * t.w);"),
   ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
+    ('lezen: de naam niet opgeschoond', "const r = { id, naam: schoonTekst(o.naam), extra:", "const r = { id, naam: o.naam, extra:"),
     ('frame: ook in een frame van een andere site te zien', "try{if(window.top!==window.self)document.documentElement.hidden=true}", "try{if(false)document.documentElement.hidden=true}"),
     ('frame: geen toegang tot het venster erboven laat de app zien', "catch(e){document.documentElement.hidden=true}\n(()=>{", "catch(e){}\n(()=>{"),
 ]

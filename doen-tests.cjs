@@ -594,6 +594,12 @@ controle('bestand: precies deze opmaak (versie, één record per regel op naam, 
 controle('bestand: schrijven is stabiel', () => { const een = K.schrijfBestand(lees(VB)); return gelijk(K.schrijfBestand(K.leesBestand(een).model), een); });
 controle('bestand: BOM genegeerd bij lezen, nooit geschreven (L7)', () => { const r = K.leesBestand('﻿' + B({})); return gelijk(r.ok + '|' + (K.schrijfBestand(r.model).charCodeAt(0) === 0xFEFF), 'true|false'); });
 controle('bestand: geen geldige UTF-8 wordt niet gelezen', () => gelijk(K.leesBestand(new Uint8Array([0x7B, 0x7D, 0xFF])).reden, 'geen-utf8'));
+controle('bestand: een naam met onzichtbare tekens of richtingstekens wordt bij het lezen opgeschoond; een schone naam blijft gelijk (13 dec)', () => {
+  const g = K.leesBestand(JSON.stringify({ versie: K.FORMAAT, items: { ab0001: { naam: 'Me\u200Blk\u202E' }, ab0002: { naam: 'Brood en kaas' } } }));
+  if (!g.ok) return g.reden;
+  const uit = JSON.parse(K.schrijfBestand(g.model));
+  return gelijk([g.model.items.get('ab0001').naam, g.model.items.get('ab0002').naam, uit.items.ab0001.naam].join('|'), 'Melk|Brood en kaas|Melk');
+});
 controle('bestand: kapotte JSON wordt niet gelezen', () => gelijk([K.leesBestand('{"versie": "' + K.FORMAAT + '", "items": {').reden, K.leesBestand('[1]').reden].join(), 'geen-json,geen-json'));
 controle('bestand: versie — nieuwer weigert (melding bijwerken), ouder of ontbrekend ook; leeg is niet geldig (B1)', () => gelijk(
   [K.leesBestand('{"versie": "FFFFFFFF-FFFF"}').reden, K.leesBestand('{"versie": "1352902-3FF"}').reden, K.leesBestand('{}').reden, K.leesBestand('').reden, K.leesBestand(' \n').reden].join(),
