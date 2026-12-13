@@ -535,8 +535,12 @@ async def main():
           window.__doen.actieDicht(); await w(); window.__doen.actieOpenen('kn002'); await w(); v = document.getElementById('actieNotitie'); v.blur(); await w();
           const p2 = v.parentNode.querySelector('.notbewerk'), i2 = v.parentNode.querySelector('.notkopie');
           uit.push(zicht(p2) && zicht(i2) && p2.getBoundingClientRect().top >= i2.getBoundingClientRect().bottom - 6 && v.parentNode.querySelector('.notlees').getBoundingClientRect().height >= 72);
+          /* Twee regels tijdens het bewerken (13 dec, gemeld): het veld is hoog genoeg voor het potlood, dat er niet onder uitsteekt. */
+          v.value = '- een\\n- '; v.dispatchEvent(new Event('input', { bubbles: true })); v.focus(); await w(); vakGroei(v); await w();
+          { const vr = v.getBoundingClientRect(), pr = p2.getBoundingClientRect(); uit.push(document.activeElement === v && zicht(p2) && vr.height >= 80 && pr.bottom <= vr.bottom - 2 && pr.top >= vr.top); }
+          bewerkStand.oud = null;
           window.__doen.actieDicht(); await w(); return uit.join('/'); }''')
-        check('notitie van één regel: één icoon (in rust het notitie-icoon, bij bewerken het potlood op dezelfde plek), even hoog en niets schuift; een afgebroken regel krijgt beide', r == 'true/true/true/true', r)
+        check('notitie van één regel: één icoon (in rust het notitie-icoon, bij bewerken het potlood op dezelfde plek), even hoog en niets schuift; een afgebroken regel krijgt beide; bij twee regels tijdens het bewerken past het potlood in het veld', r == 'true/true/true/true/true', r)
         # Vensters met velden (13 dec): met een laag zichtbaar deel (toetsenbord open) staat de kop bovenaan en de
         # knoppenrij met Opslaan onderaan in beeld, alleen de velden schuiven, het veld met de cursor staat er helemaal
         # in met ruimte eronder; daarna (toetsenbord dicht) staat alles weer bovenaan en is de naam niet afgekapt.

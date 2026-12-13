@@ -1188,3 +1188,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   typen, veld met ruimte in beeld, terug naar boven); B was alleen het herstel.
 - Het toetsenbord is nagebootst met een lager scherm (jsdom en Chromium); op een echte telefoon niet geprobeerd.
 - De proefinstelling voor het toetsenbord uit 18cr bestaat niet meer; er is één stand (resizes-content).
+
+## 18fd — 135295D-003: het potlood past in het veld (13 dec)
+- Gemeld vanaf de telefoon: bij een notitie van twee regels stak het potlood tijdens het bewerken onder het veld uit.
+  Oorzaak: de minimale hoogte voor het veld met potlood verloor het in het bewerkscherm van de 48 px van
+  `#actieScherm textarea` (een id weegt zwaarder); in de leesstand klopte het wel. De opmaaktest mat alleen de
+  leesstand; nu ook twee regels tijdens het bewerken.
