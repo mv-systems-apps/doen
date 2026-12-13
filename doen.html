@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-cSSz8twqUuPJnziI4Ts9VcxKx9eqMJrjVPvzb1wlNp4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-0s1tri02mhJfx2dnCGDlgKHp7WCsoZ17/6oEPwi5t04='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -89,7 +89,6 @@
   #kopMenuKnop:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
   #sorteren{position:relative;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #sorteren[hidden],#kopIndeling[hidden],#kopDonker[hidden],#kopSmal[hidden]{display:none}
-  #kopSmal[aria-pressed="true"] rect{fill:var(--wit)} /* smal staat aan: het rechthoekje gevuld (10 dec) */
   #kopIndeling,#kopDonker,#kopSmal{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #kopGedaan{display:none;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;align-items:center;justify-content:center;border-radius:var(--r)}
   body.titelgedaan #kopGedaan{display:flex} /* Weergave: Gedaan in de titelbalk */
@@ -1114,7 +1113,10 @@ function kleurVar(hex) { const k = Object.keys(KLEUR).find((n) => KLEUR[n] === h
 const ICOON = {
   /* Een toetsenbord (eigen tekening, 12 dec): het overzicht van de sneltoetsen. */
   TOETSEN_IC: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14h8"></path></svg>' },
-  SMAL: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="3" width="7" height="18" rx="1.5"></rect><path d="M2 9.5l2.5 2.5L2 14.5M22 9.5L19.5 12l2.5 2.5"></path></svg>' },
+  /* Smal venster (13 dec): een schermpje met de strook waar het venster staat gevuld (rechts, links) of alleen een lijn (normaal). */
+  SMAL: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"></rect><path d="M15 4v16"></path></svg>' },
+  SMAL_RECHTS: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"></rect><path d="M15 4h4.5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H15z" fill="¤"></path></svg>' },
+  SMAL_LINKS: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"></rect><path d="M9 4H4.5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2H9z" fill="¤"></path></svg>' },
   PIJL_VOLGENDE: { w: '3.2', s: '<svg class="pijl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="volgende"><path d="M5 12h12M12 6l6 6-6 6"></path></svg>' },
   LIJST_VOL: { m: 24, s: '<svg class="lijstic lijstvol" width="§" height="§" viewBox="0 0 24 24" fill="¤" aria-hidden="true"><rect x="2" y="2.5" width="20" height="8" rx="1.8"></rect><rect x="2" y="13.5" width="20" height="8" rx="1.8"></rect></svg>' },
   WOLK: { m: 30, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path>¦</svg>' },
@@ -9131,11 +9133,13 @@ function donkerKnop() {
   k.innerHTML = isDonker() ? MAAN_IC(KLEUR.wit) : ZON_IC(KLEUR.wit);
 }
 $('kopDonker').addEventListener('click', donkerWissel);
-/* Smal venster (8 dec; voor de laptop): het venster 90% van de schermhoogte (80% was te klein) en zo smal als de app kan (SMAL_B);
-   nog een keer zet de vorige grootte terug. Een website mag alleen het venster van een geïnstalleerde app verkleinen:
+/* Smal venster (8 dec; voor de laptop; 13 dec een rondgang): rechts, links, normaal en weer rechts. Rechts en links: zo
+   smal als de app kan (SMAL_B), de volle hoogte van het scherm, tegen die rand (zoals Windows met een pijltoets, maar
+   smal; Windows zelf weet er niet van). Normaal: de plek en grootte van voor de rondgang. Een website mag alleen het venster van een geïnstalleerde app verkleinen:
    in de browser en op een telefoon (geen muis) is er geen knop, menukeuze, instelling of sneltoets. In het menu van de titelbalk, als knop (Weergave) en Alt+S. */
 const SMAL_B = 360, SMAL_TOETS = 'Alt+S';
-let smalVorig = null; // de grootte van vóór smal (zolang dit venster open is)
+let smalVorig = null, smalStand = ''; // de plek en grootte van vóór smal (zolang dit venster open is); de stand: '' (normaal), 'rechts' of 'links'
+const SMAL_NA = { '': 'rechts', rechts: 'links', links: '' }, SMAL_ICOON = { '': 'SMAL', rechts: 'SMAL_RECHTS', links: 'SMAL_LINKS' }, SMAL_NAAM = { '': 'normaal', rechts: 'rechts', links: 'links' };
 /* Een laptop (muis): daar staan de sneltoetsen achter de namen in het menu; de toetsen zelf werken overal waar een toetsenbord is. */
 function metMuis() { return !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches; }
 const metToets = (naam, toets) => (metMuis() ? naam + ' (' + toets + ')' : naam);
@@ -9145,10 +9149,13 @@ function zoekVak() { return $('keuze') ? null : ['doenTekst', 'gedaanZoek', 'map
 function zoekVakFocus() { const v = zoekVak(); if (v) { v.focus(); v.select(); } return !!v; }
 function smalWissel() {
   if (!smalKan()) return;
-  if (smalVorig) { const v = smalVorig; smalVorig = null; window.resizeTo(v.b, v.h); }
+  if (!smalStand) smalVorig = { b: window.outerWidth, h: window.outerHeight, x: window.screenX, y: window.screenY };
+  smalStand = SMAL_NA[smalStand];
+  if (!smalStand) { const v = smalVorig; smalVorig = null; window.resizeTo(v.b, v.h); if (typeof window.moveTo === 'function') window.moveTo(v.x, v.y); }
   else {
-    smalVorig = { b: window.outerWidth, h: window.outerHeight };
-    window.resizeTo(SMAL_B + Math.max(0, window.outerWidth - window.innerWidth), Math.round((screen.availHeight || window.outerHeight) * 0.9));
+    const b = SMAL_B + Math.max(0, window.outerWidth - window.innerWidth), links = screen.availLeft || 0;
+    window.resizeTo(b, screen.availHeight || window.outerHeight);
+    if (typeof window.moveTo === 'function') window.moveTo(smalStand === 'rechts' ? links + (screen.availWidth || window.outerWidth) - b : links, screen.availTop || 0);
   }
   smalKnop();
 }
@@ -9156,8 +9163,8 @@ function smalKnop() {
   const k = $('kopSmal'), zien = titelSmal && smalKan();
   k.hidden = !zien;
   if (!zien) return;
-  k.setAttribute('aria-label', 'Smal venster'); k.setAttribute('aria-pressed', String(!!smalVorig));
-  if (!k.firstChild) k.innerHTML = icoon('SMAL', { kleur: KLEUR.wit });
+  k.setAttribute('aria-label', 'Smal venster: ' + SMAL_NAAM[smalStand]); k.setAttribute('aria-pressed', String(!!smalStand));
+  if (k.dataset.stand !== smalStand || !k.firstChild) { k.dataset.stand = smalStand; k.innerHTML = icoon(SMAL_ICOON[smalStand], { kleur: KLEUR.wit }); }
 }
 $('kopSmal').addEventListener('click', smalWissel);
 /* Het venster van de geïnstalleerde app op de laptop niet kleiner dan dat de naam en Opslaan nog te zien zijn (8 dec,
@@ -9518,7 +9525,7 @@ function titelMenu(toetsen, x) {
     .concat([['donker', MAAN_IC(ACCENT), metToets('Donker', 'Alt+D'), isDonker(), 'vak', true]]) // licht/donker wisselen (7 dec)
     .concat(metMuis() && zoekVak() ? [['zoek', icoon('LOEP', { kleur: ACCENT }), 'Zoeken (Alt+/)', false, 'doe', true]] : []) // de sneltoets terug te vinden (8 dec)
     .concat(metMuis() ? [['toetsen', icoon('TOETSEN_IC', { kleur: ACCENT }), 'Sneltoetsen (Alt+?)', false, 'doe']] : []) // het overzicht (12 dec)
-    .concat(smalKan() ? [['smal', icoon('SMAL'), 'Smal venster (' + SMAL_TOETS + ')', !!smalVorig, 'vak']] : []); // de sneltoets achter de naam (8 dec)
+    .concat(smalKan() ? [['smal', icoon(SMAL_ICOON[smalStand]), 'Smal venster (' + SMAL_TOETS + ')', !!smalStand, 'vak']] : []); // de sneltoets achter de naam (8 dec)
   rijen.forEach(([wat, ic, naam, aan, vak, groep], i) => {
     const b = document.createElement('button');
     b.type = 'button'; if (vak === 'doe') b.setAttribute('role', 'menuitem'); else { b.setAttribute('role', vak ? 'menuitemcheckbox' : 'menuitemradio'); b.setAttribute('aria-checked', String(aan)); } b.dataset.wat = wat;

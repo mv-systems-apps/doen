@@ -748,7 +748,7 @@ module.exports = async () => {
     const n1 = w.__cur; d.getElementById('actieNotitie').blur(); w.dispatchEvent(new w.Event('resize')); await stil(80); w.dispatchEvent(new w.Event('resize')); await stil(80);
     controle('na een notitieknop: komt het toetsenbord (ander formaat), dan de cursor opnieuw in beeld; niet meer als de notitie de focus kwijt is', n0 >= 1 && n1 > n0 && w.__cur === n1, [n0, n1, w.__cur].join());
     const css = [...d.querySelectorAll('style')].map((x) => x.textContent).join('');
-    controle('opmaak: de notitieknoppen in een venster zijn zonder focus weg; Smal venster gevuld als het aan staat', /#keuze \.kop \.notknoppen\.verstopt[^{]*\{display:none\}/.test(css) && /#kopSmal\[aria-pressed="true"\] rect\{fill:var\(--wit\)\}/.test(css));
+    controle('opmaak: de notitieknoppen in een venster zijn zonder focus weg; (Smal venster heeft sinds 13 dec een eigen icoon per stand)', /#keuze \.kop \.notknoppen\.verstopt[^{]*\{display:none\}/.test(css));
     w.__doen.actieDicht && w.eval('bewerkStand.oud = null');
     d.getElementById('tab-instellingen').click(); await stil(40);
     const fg = [...d.querySelectorAll('[id^="filtergebaar-"]')].map((x) => x.id.slice(13));

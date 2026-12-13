@@ -576,13 +576,21 @@ module.exports = async () => {
     app = true;
     w.eval('weergaveToepassen()'); await stil(30);
     const n1 = await menuNamen();
-    controle('als app: in het menu "Smal venster (Alt+S)"; de knop in de titelbalk (ingesteld), niet ingedrukt', /Smal venster \(Alt\+S\)$/.test(n1) && !d.getElementById('kopSmal').hidden && !d.getElementById('swTitelSmal').closest('.rij').hidden && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false' && d.getElementById('kopSmal').getAttribute('aria-label') === 'Smal venster', n1);
+    controle('als app: in het menu "Smal venster (Alt+S)"; de knop in de titelbalk (ingesteld), niet ingedrukt', /Smal venster \(Alt\+S\)$/.test(n1) && !d.getElementById('kopSmal').hidden && !d.getElementById('swTitelSmal').closest('.rij').hidden && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false' && d.getElementById('kopSmal').getAttribute('aria-label') === 'Smal venster: normaal', n1);
+    const plek = []; w.moveTo = (x, y) => { plek.push(x + ',' + y); };
+    Object.defineProperty(w.screen, 'availWidth', { configurable: true, value: 1600 }); Object.defineProperty(w.screen, 'availLeft', { configurable: true, value: 0 }); Object.defineProperty(w.screen, 'availTop', { configurable: true, value: 0 });
+    Object.defineProperty(w, 'screenX', { configurable: true, value: 120 }); Object.defineProperty(w, 'screenY', { configurable: true, value: 80 });
+    const ks = () => d.getElementById('kopSmal'), vorm = () => ks().getAttribute('aria-label') + '|' + ks().getAttribute('aria-pressed') + '|' + ks().querySelectorAll('path[fill]:not([fill="none"])').length + '|' + ((ks().querySelector('path[fill]:not([fill="none"])') || { getAttribute: () => '' }).getAttribute('d') || '').slice(0, 3);
+    const begin = vorm();
     [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'smal').click(); await stil(30);
-    controle('menukeuze: 360 px breed (plus de rand) en 90% van de schermhoogte (8 dec: 80% was te klein); de knop ingedrukt', maten.join() === '376x900' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'true', maten.join());
-    d.getElementById('kopSmal').click(); await stil(30);
-    controle('nog een keer (de knop): de vorige grootte terug', maten.join() === '376x900,1016x700' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false', maten.join());
+    controle('menukeuze (13 dec, rondgang): eerst rechts: 360 px breed (plus de rand), de volle schermhoogte, tegen de rechterrand; het icoon met de rechterstrook gevuld', begin === 'Smal venster: normaal|false|0|' && maten.join() === '376x1000' && plek.join() === '1224,0' && vorm() === 'Smal venster: rechts|true|1|M15', maten.join() + ' ' + plek.join() + ' ' + vorm() + ' / ' + begin);
+    ks().click(); await stil(30);
+    controle('nog een keer (de knop): links, tegen de linkerrand; het icoon met de linkerstrook gevuld', maten.join() === '376x1000,376x1000' && plek.join() === '1224,0,0,0' && vorm() === 'Smal venster: links|true|1|M9 ', maten.join() + ' ' + plek.join() + ' ' + vorm());
+    ks().click(); await stil(30);
+    controle('en nog een keer: normaal, de plek en grootte van daarvoor terug; het icoon zonder gevulde strook', maten.join() === '376x1000,376x1000,1016x700' && plek.join() === '1224,0,0,0,120,80' && vorm() === 'Smal venster: normaal|false|0|', maten.join() + ' ' + plek.join() + ' ' + vorm());
+    maten.length = 0; plek.length = 0;
     const a1 = await alt('s', 'KeyS');
-    controle('Alt+S: weer smal', a1 && maten.length === 3 && maten[2] === '376x900', maten.join());
+    controle('Alt+S: gaat ook rond (weer rechts)', a1 && maten.join() === '376x1000' && plek.join() === '1224,0', maten.join() + ' ' + plek.join());
     /* Niet kleiner dan 300 x 340 (8 dec): kleiner gesleept, dan terug naar de grens (met de rand van het venster erbij). */
     { maten.length = 0; const zet = (k, v) => Object.defineProperty(w, k, { configurable: true, value: v });
       zet('innerWidth', 250); zet('outerWidth', 266); zet('innerHeight', 200); zet('outerHeight', 240); w.dispatchEvent(new w.Event('resize')); await slaap(300);
