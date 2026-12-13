@@ -325,7 +325,7 @@ controle('kopscript: zelfde uitkomst als donkerNu voor alle standen, elke 10 min
   return !uit.length || uit.slice(0, 4).join('; ');
 });
 controle('notitieknoppen: regel boven en regel onder zijn weg (10 dec): geen iconen, geen code', () => {
-  return (!/REGEL_BOVEN|REGEL_ONDER|Regel bovenaan|Regel onderaan/.test(html) && /\[\['datum', 'Datum bovenaan', REGEL_DATUM\], \['tag', 'Tag', REGEL_TAG\], \['bol', 'Opsomming', REGEL_BOL\], \['num', 'Nummer', REGEL_NUM\]\]\) \{/.test(html)) || 'de knoppen of hun iconen staan er nog';
+  return (!/REGEL_BOVEN|REGEL_ONDER|Regel bovenaan|Regel onderaan/.test(html) && /\[\['datum', 'Datum bovenaan', REGEL_DATUM\], \['tag', 'Tag', REGEL_TAG\], \['bol', 'Opsomming', REGEL_BOL\], \['num', 'Nummer', REGEL_NUM\]\];/.test(html)) || 'de knoppen of hun iconen staan er nog';
 });
 
 /* ---------- duur ---------- */

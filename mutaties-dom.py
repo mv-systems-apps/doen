@@ -939,7 +939,7 @@ M = [
     ('cursor blijft volgen zonder focus', "if (Date.now() > tot || document.activeElement !== vak) return false; cursorInBeeld(vak); });", "if (Date.now() > tot) return false; cursorInBeeld(vak); });"),
     ('leesvenster: zonder notitie kopieert het icoon niets', "naarKlembord(a.notitie || a.link, a.notitie ? 'Notitie' : 'Link'));", "naarKlembord(a.notitie, a.notitie ? 'Notitie' : 'Link'));"),
     ('smal venster: icoon niet gevuld', '  #kopSmal[aria-pressed="true"] rect{fill:var(--wit)}', '  #kopSmal[aria-pressed="false"] rect{fill:var(--wit)}'),
-    ('notitieknoppen: geen Tag', "[['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG], ['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]]) {", "[['datum', 'Datum bovenaan', REGEL_DATUM], ['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]]) {"),
+    ('notitieknoppen: geen Tag', "[['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG], ['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]];", "[['datum', 'Datum bovenaan', REGEL_DATUM], ['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]];"),
     ('gekozen lijst: nieuwe actie toch eerst in Nieuw', "soort === 'notitie' ? { soort: 'notitie' } : inLijst ? {} : { inbox: '1' }, tk.vast", "soort === 'notitie' ? { soort: 'notitie' } : { inbox: '1' }, tk.vast"),
     ('filtermenu: ook zonder muis', "  const f = metMuis() && e.target.closest ? e.target.closest('#doenFilters button') : null;", "  const f = e.target.closest ? e.target.closest('#doenFilters button') : null;"),
     ('filtermenu: dubbeltik eerst', "  for (const g of ['h', 'd']) { const w = filterGebaar[g]; if (w !== 'niets' &&", "  for (const g of ['d', 'h']) { const w = filterGebaar[g]; if (w !== 'niets' &&"),
@@ -1144,6 +1144,14 @@ M = [
     ('lokale backup: half gelukt heet geen toegang', "if (backupMap && !inMap.size) sluitMelding(id, ['Geen toegang", "if (backupMap && elders.length) sluitMelding(id, ['Geen toegang"),
     ('letterlijk: @ na een spatie zoekt toch een map', "if (!tk.letterlijk && (naam[0] === '@' || naam[0] === '=')) { atToevoegen(inp, soort); return; }", "if (naam[0] === '@' || naam[0] === '=') { atToevoegen(inp, soort); return; }"),
     ('sneltoetsen: de regel in Instellingen doet niets', "$('btnSneltoetsen').addEventListener('click', () => sneltoetsenTonen());", ""),
+    ('potlood: zet bewerken niet uit', "pot.addEventListener('click', () => { if (bewerkt()) bewerkUit(); else bewerkAan(); });", "pot.addEventListener('click', () => { bewerkAan(); });"),
+    ('potlood: zet bewerken niet aan', "pot.addEventListener('click', () => { if (bewerkt()) bewerkUit(); else bewerkAan(); });", "pot.addEventListener('click', () => { if (bewerkt()) bewerkUit(); });"),
+    ('potlood: ook bij een lege notitie', "vak.parentNode.classList.toggle('metpot', tekst); pot.hidden = !tekst;", "vak.parentNode.classList.toggle('metpot', tekst); pot.hidden = false;"),
+    ('potlood: toont de stand niet', "pot.setAttribute('aria-pressed', String(aan)); pot.innerHTML", "pot.innerHTML"),
+    ('notitie: Escape sluit meteen', "if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); bewerkUit(); }", "if (false) { e.preventDefault(); e.stopPropagation(); bewerkUit(); }"),
+    ('notitie: geen rechtermuismenu', "vak.addEventListener('contextmenu', notMenu); lees.addEventListener('contextmenu', notMenu);", ""),
+    ('notitie: het menu ook zonder muis', "    if (!metMuis() || e.shiftKey) return;\n", "    if (e.shiftKey) return;\n"),
+    ('notitie: Bewerken in het menu zonder vinkje', "}, 'bewerken', aan], '-']", "}, 'bewerken', false], '-']"),
     ('filters: Nu op vandaag niet groen', "filterKleuren(b, aan, dag || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag", "filterKleuren(b, aan, FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag"),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lichtDag) b.classList.add('licht');", ""),
@@ -1228,8 +1236,8 @@ M = [
     ('opsomming: de cursor schuift niet mee', "    const p = Math.max(van + nieuw.length, pos0 - oud.length + nieuw.length); vak.setSelectionRange(p, p);", "    vak.setSelectionRange(pos0, pos0);"),
     ('opsomming: Enter doet niets bijzonders', "    const w = lijstjes ? bolEnter(vak.value, vak.selectionStart) : null;\n    if (!w) return;", "    const w = null;\n    if (!w) return;"),
     ('opsomming: Enter wordt niet tegengehouden', "    e.preventDefault(); vakVervang(vak, w[0], w[1], w[2]);", "    vakVervang(vak, w[0], w[1], w[2]);"),
-    ('opsomming: geen knop', "['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]]) {", "['num', 'Nummer', REGEL_NUM]]) {"),
-    ('nummer: geen knop', "['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]]) {", "['bol', 'Opsomming', REGEL_BOL]]) {"),
+    ('opsomming: geen knop', "['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]];", "['num', 'Nummer', REGEL_NUM]];"),
+    ('nummer: geen knop', "['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]];", "['bol', 'Opsomming', REGEL_BOL]];"),
     ('nummer: telt niet door na de regel erboven', "(boven ? Number(boven[1]) + 1 : 1) + '. ';", "1 + '. ';"),
     ('nummer: een bolletje wordt niet vervangen maar blijft ervoor staan', "m = /^(- ?|\\d{1,3}\\. ?)/.exec(vak.value.slice(van)), oud = m ? m[0] : '';", "m = /^(\\d{1,3}\\. ?)/.exec(vak.value.slice(van)), oud = m ? m[0] : '';"),
     ('nummer: de cursor komt niet achter het nieuwe nummer', "    if (w.length > 3) vak.setSelectionRange(w[3], w[3]);", "    if (false) vak.setSelectionRange(w[3], w[3]);"),
@@ -1249,7 +1257,7 @@ M = [
     ('leesstand: ook met de instelling op Bewerken', "    const aan = notitieLezen && document.activeElement !== vak && vak.value.trim() !== '',", "    const aan = document.activeElement !== vak && vak.value.trim() !== '',"),
     ('leesstand: ook bij een lege notitie', "document.activeElement !== vak && vak.value.trim() !== '', sleutel", "document.activeElement !== vak, sleutel"),
     ('leesstand: de cursor komt altijd aan het eind', "      if (n && n.nodeType === 3 && n.van !== undefined && lees.contains(n)) pos = n.van + o;", "      if (false) pos = n.van + o;"),
-    ('leesstand: het veld verlaten zet de leesstand niet terug', "  stand = () => { kaal(); leesBij(); };", "  stand = () => { kaal(); };"),
+    ('leesstand: het veld verlaten zet de leesstand niet terug', "  stand = () => { kaal(); leesBij(); potBij(); };", "  stand = () => { kaal(); potBij(); };"),
     ('leesstand: Enter opent het tekstvak niet', "if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); leesUit(); }", "if (false) { e.preventDefault(); leesUit(); }"),
     ('leesstand: de instelling wordt niet bewaard', "notitieLezen = x !== '0'; keuzeBewaren('notitieLezen');", "notitieLezen = x !== '0';"),
     ('klembord: nooit de opgemaakte versie', "  if (!html) { kaal(); return; }\n  try {", "  if (true) { kaal(); return; }\n  try {"),
@@ -1285,7 +1293,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4', '5zEP', '5zEQ', '5zER']  # wachten echt (een minuut; twee vensters; 3000 regels; een trage download): alleen voor hun eigen mutaties (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES'
 def proef(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
