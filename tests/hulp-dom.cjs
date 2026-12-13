@@ -103,6 +103,20 @@ function onedrive(begintekst) {
       /* od.hangDownload: de inhoud komt nooit (zwak bereik); alleen afbreken (de tijdsgrens) maakt er een einde aan. */
       if (od.hangDownload) { od.hangDownload = false; const sig = init && init.signal; return { ok: true, status: 200, arrayBuffer: () => new Promise((_, nee) => { if (sig) sig.addEventListener('abort', () => { const e = new Error('aborted'); e.name = 'AbortError'; nee(e); }); }) }; }
       const b = od.bestanden[decodeURIComponent(url.slice(22))];
+      /* od.traagDownload { stukken, pauze, hangNa }: de inhoud komt in stukken met een pauze ertussen (zwak bereik);
+         hangNa: na zoveel stukken komt er niets meer (alleen afbreken maakt er een einde aan). Eén keer. */
+      if (od.traagDownload && b) {
+        const t = od.traagDownload; od.traagDownload = null; const sig = init && init.signal, alles = Buffer.from(b.bytes || b.tekst), per = Math.ceil(alles.length / t.stukken); let i = 0;
+        const read = () => new Promise((ja, nee) => {
+          const af = () => { const e = new Error('aborted'); e.name = 'AbortError'; nee(e); };
+          if (sig && sig.aborted) return af();
+          if (sig) sig.addEventListener('abort', af);
+          if (i * per >= alles.length) return ja({ done: true });
+          if (t.hangNa !== undefined && i >= t.hangNa) return;
+          setTimeout(() => { const stuk = new Uint8Array(alles.subarray(i * per, (i + 1) * per)); i++; ja({ done: false, value: stuk }); }, t.pauze);
+        });
+        return { ok: true, status: 200, body: { getReader: () => ({ read }) }, arrayBuffer: () => new Promise(() => {}) };
+      }
       return b ? antwoord(200, b.bytes || b.tekst) : antwoord(404, {});
     }
     if (url.includes('/.well-known/openid-configuration')) return od.microsoftWeg ? Promise.reject(new TypeError('Failed to fetch')) : antwoord(200, {});

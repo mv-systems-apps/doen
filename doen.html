@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-0cAHJ5La3X8IC8CUPoWs+r9LeS3iZ9Cy28RYSATNcQo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-nj8qN0Q7A4fY8zumjRSBTRaL0uptoityoyfrYj9zIf8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -3358,22 +3358,46 @@ document.addEventListener('keydown', (e) => {
   knop.click();
 }, true);
 /* ---------- netwerk met tijdsgrens ---------- */
-/* De grens geldt ook voor het lezen van de inhoud, en groeit bij uploaden met de grootte: 10 s plus 1 s per 25 kB. */
+/* De grens geldt ook voor het lezen van de inhoud, en groeit bij uploaden met de grootte: 10 s plus 1 s per 25 kB.
+   Downloaden (13 dec): de grens geldt per stuk. Zolang er binnen GRENS weer bytes komen, loopt de download door, hoe
+   lang het geheel ook duurt; pas GRENS zonder nieuwe bytes breekt af. Afgebroken door de grens = wel verbinding, maar te
+   traag (traag); geen verbinding is iets anders (de app wacht dan op weer online). */
 function geenVerbinding(e) {
   /* Een eigen kenmerk: de app kijkt naar geenVerbinding, niet naar de tekst. */
-  return Object.assign(new Error(e && e.name === 'AbortError' ? 'geen antwoord binnen de tijd' : 'geen verbinding'), { geenVerbinding: true });
+  const traag = !!e && e.name === 'AbortError';
+  return Object.assign(new Error(traag ? 'trage verbinding: geen antwoord binnen de tijd' : 'geen verbinding'), { geenVerbinding: true, traag });
 }
 async function metGrens(url, init, grootte) {
   const ac = new AbortController();
   /* grootte: de verwachte grootte bij downloaden (bytes); bij uploaden de lengte van de inhoud. */
   const body = grootte || (init && typeof init.body === 'string' ? init.body.length : 0);
-  const klok = setTimeout(() => ac.abort(), GRENS + Math.ceil(body / 25000) * 1000);
+  let klok = setTimeout(() => ac.abort(), GRENS + Math.ceil(body / 25000) * 1000);
   let res;
   try {
     res = await fetch(url, Object.assign({}, init || {}, { signal: ac.signal }));
   } catch (e) {
     clearTimeout(klok);
     throw geenVerbinding(e);
+  }
+  /* Een download waarvan de inhoud in stukken te lezen is: per stuk een nieuwe klok. */
+  if (grootte !== undefined && !(init && init.body) && res.body && typeof res.body.getReader === 'function') {
+    const lezer = res.body.getReader();
+    res.arrayBuffer = async () => {
+      const stukken = []; let n = 0;
+      try {
+        for (;;) {
+          const { done, value } = await lezer.read();
+          if (done) break;
+          stukken.push(value); n += value.length;
+          clearTimeout(klok); klok = setTimeout(() => ac.abort(), GRENS);
+        }
+      } catch (e) { clearTimeout(klok); throw e && (e.name === 'AbortError' || e instanceof TypeError) ? geenVerbinding(e) : e; }
+      clearTimeout(klok);
+      const uit = new Uint8Array(n); let p = 0;
+      for (const s of stukken) { uit.set(s, p); p += s.length; }
+      return uit.buffer;
+    };
+    return res;
   }
   /* De klok loopt door tot de inhoud gelezen is; wie de inhoud niet leest, laat de klok vanzelf aflopen (onschuldig). */
   for (const m of ['json', 'arrayBuffer', 'text']) {
@@ -4130,7 +4154,7 @@ const sync = {
   /* De ronde: teller (gestart/klaar), aantal rondes, bezig, nog een ronde nodig, de timer, laatst gelukt, en per bestand de sleutel om over te slaan. */
   gestart: 0, rondeKlaar: 0, rondes: 0, bezig: false, opnieuw: false, klok: null, laatst: 0, overslaan: new Map(),
   /* Mislukt: foutmelding, offline, opnieuw aanmelden nodig, aantal en tijd van de laatste mislukte ronde (wachten), onleesbare bestanden. */
-  fout: '', offline: false, wifi: false, eenmaal: false, aanmelden: false, mislukt: 0, mislukOp: 0, leesFout: new Set(),
+  fout: '', offline: false, traag: false, wifi: false, eenmaal: false, aanmelden: false, mislukt: 0, mislukOp: 0, leesFout: new Set(),
   /* Microsoft te druk (429/503 met Retry-After): tot dit moment geen nieuwe ronde, ook niet direct. */
   drukTot: 0,
   /* Een mapbestand dat weg is (melding staat er): niet elke ronde opnieuw proberen (3 verzoeken), maar pas na "Nu
@@ -4953,7 +4977,7 @@ async function syncRonde() {
      oud is) in het huidige formaat terugschrijven. Daarna onthouden, per formaat: kost één keer één ophaalronde per map. */
   if (sync.omzetten === null) sync.omzetten = (await kvGet('formaatNagekeken')) !== NAGEKEKEN;
   const vorigeFout = sync.fout;
-  sync.bezig = true; sync.fout = ''; sync.offline = false; tekenWolk();
+  sync.bezig = true; sync.fout = ''; sync.offline = false; sync.traag = false; tekenWolk();
   const dezeRonde = ++sync.gestart;
   const verstuurd = new Set(), veranderd = new Set(), goed = [];
   let alleZelfde = true, fout = '';
@@ -4993,7 +5017,8 @@ async function syncRonde() {
     sync.fout = e.message;
     sync.mislukt++; sync.mislukOp = Date.now();
     if (e.opnieuwAanmelden) sync.aanmelden = true;
-    if (!navigator.onLine || e.geenVerbinding) sync.offline = true;
+    /* Te traag (afgebroken door de tijdsgrens) is niet offline: de app wacht dan niet op weer online, maar probeert het na de wachttijd opnieuw. */
+    if (e.traag && navigator.onLine) sync.traag = true; else if (!navigator.onLine || e.geenVerbinding) sync.offline = true;
     /* In het logboek: alleen als de fout nieuw is, niet bij elke poging. */
     if (e.message !== vorigeFout) logboek(['Synchroniseren niet gelukt: ' + e.message + '.']);
   } finally {
@@ -5008,7 +5033,7 @@ async function syncRonde() {
     /* Microsoft vroeg om te wachten: precies die tijd, dan één ronde (ook als het om één bestand ging). */
     else if (drukWacht() && !sync.offline && !sync.aanmelden) planSync(0, true);
     /* Mislukt met iets dat nog weg moet: zelf opnieuw, na de wachttijd (niet bij opnieuw aanmelden: dat wacht op jou). */
-    else if (sync.mislukt && aantalBekend(wachtrij) && !sync.offline && !sync.aanmelden) planSync(0);
+    else if (sync.mislukt && (aantalBekend(wachtrij) || sync.traag) && !sync.offline && !sync.aanmelden) planSync(0);
     nieuwereWijzigingenMelden();
     zwerversAfhandelen();
     /* De gekozen map kon niet worden opgehaald (geen verbinding): terug naar de vorige (§4.4). */
@@ -5455,6 +5480,7 @@ function tekenToestand(auth, appMap) {
   else if (!appMap) { woord = 'Geen OneDrive-map'; ic = WOLK(KLEUR.grijs, ''); knop = ''; }
   else if (sync.bezig) { woord = 'Bezig…'; ic = WOLK(ACCENT, ''); }
   else if (sync.offline) { woord = 'Offline'; sub = [wacht, sync.laatst ? 'laatst bijgewerkt ' + tijd(sync.laatst) : ''].filter(Boolean).join(' · '); warn = true; ic = WOLK(KLEUR.waarschuw, '<path d="M4 4l16 16"></path>'); }
+  else if (sync.traag) { woord = 'Trage verbinding'; sub = [wacht, sync.laatst ? 'laatst bijgewerkt ' + tijd(sync.laatst) : ''].filter(Boolean).join(' · '); warn = true; ic = WOLK(KLEUR.waarschuw, ''); }
   else if (sync.fout) { woord = 'Niet gelukt'; sub = sync.fout; warn = true; ic = WOLK(KLEUR.waarschuw, '<path d="M12 11v3M12 16.5h.01"></path>'); }
   else if (sync.laatst) { woord = 'Bijgewerkt'; sub = tijd(sync.laatst) + (wacht ? ' · ' + wacht : ''); }
   else { woord = 'Gekoppeld'; sub = wacht; }
@@ -5464,7 +5490,7 @@ function tekenToestand(auth, appMap) {
      Tijdens een ronde blijft de kleur staan (geen knipperen bij elke poging). */
   const aan = !!(auth && auth.refresh), titelEl = document.querySelector('#scherm-instellingen .blok[data-klap="sync"] h2');
   if (!sync.bezig || !aan || !appMap) titelEl.className = aan && sync.aanmelden ? 'rood' : !aan || !appMap ? ''
-    : sync.offline ? (wachtrij.length ? 'oranje' : '') : sync.fout && !drukWacht() ? 'rood' : '';
+    : sync.offline || sync.traag ? (wachtrij.length ? 'oranje' : '') : sync.fout && !drukWacht() ? 'rood' : '';
   $('syncIcoon').innerHTML = ic;
   metPuntjes($('syncWoord'), woord);
   $('syncSub').textContent = sub;
@@ -5487,6 +5513,7 @@ function tekenWolk() {
     else if (!appMap) tekst = 'geen OneDrive-map';
     else if (sync.bezig) tekst = 'bezig…';
     else if (sync.offline) tekst = 'offline' + (wachtrij.length ? ' · ' + wachtrij.length : '');
+    else if (sync.traag) tekst = 'trage verbinding' + (wachtrij.length ? ' · ' + wachtrij.length : '');
     else if (sync.wifi) tekst = 'wacht op wifi' + (wachtrij.length ? ' · ' + wachtrij.length : '');
     else if (sync.fout && drukWacht()) tekst = 'even wachten';
     else if (sync.fout) tekst = 'niet gelukt';
