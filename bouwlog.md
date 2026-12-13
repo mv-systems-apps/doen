@@ -1171,3 +1171,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   nadat het token ongeldig was gemaakt. Vergeten telt nu mee (kvVergeet): een lezing van vóór het schrijven zet niets
   meer in het geheugen. Les: 18fa was niet met de sync-reeks gedraaid.
 - De lege kop Vastgezet (er staat alleen in een andere map iets vast) toont zijn aantal: 0.
+- Taglijstje bij # in een notitie: stond boven het veld en had daar in het bewerkscherm ruimte voor twee regels. Nu bij de
+  cursor (keuze A; afgewezen: een vaste strook boven het toetsenbord, en boven of onder het veld), met groepjes lijst,
+  map en overig. Tab, spatie en pijltjes vullen bij # nog niet aan (alleen bij @ en =); voorstel ligt voor.

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-ktrnzhe5p/fMs6vT+QZg9VUitU5fdC8SkB8w0h32hyg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-ZaeWQfahJT9TIGA6jh9bu4yaSck6WMyUQPGt3uQZFdk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6676,7 +6676,7 @@ function gedaanBewerken(id, bron, verder) {
   const naamEl = k.querySelector('#lzNaam'), notEl = k.querySelector('#lzNotitie'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   notitieKnoppen(notEl, k.querySelector('.kop h3')); // de notitieknoppen, zoals in het bewerkscherm (8 dec)
   if (bron) volgKnop(k.querySelector('.kop'), x); // Volgen aan/uit, zoals in het leesvenster (11 dec)
-  tagKeuze(notEl, () => tagBron(st.map || '', st.lijst || ''), true); // het lijstje bij #, ook bij een gedaan of gearchiveerd item (10 dec)
+  tagKeuze(notEl, () => tagGroepen(st.map || '', st.lijst || ''), true); // het lijstje bij #, ook bij een gedaan of gearchiveerd item (10 dec)
   /* Wat er bewaard is: notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
   { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: '', link: veiligeLink(x.link) || '' }); // de notitie staat in zijn eigen veld
     /* Een gedaan item (8 dec): lijst en map te kiezen, hieronder; een gearchiveerde regel: alleen lezen. */
@@ -10588,7 +10588,7 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
     const orden = (alle) => { const past = alle.filter((t) => t.sleutel.indexOf(k) !== -1 && !(inTekst && t.tekst === d.w)); return k ? past.filter((t) => t.sleutel.indexOf(k) === 0).concat(past.filter((t) => t.sleutel.indexOf(k) > 0)) : past; };
     /* Groepen (13 dec; het tabblad Mappen): een kopje per map met daaronder de tags van die map; een map zonder
        passende tag valt weg. Anders één rij tags. */
-    const groepen = (br.groepen ? br.groepen.map((g) => ({ kop: g, tags: orden(tagTelling(g.notities)) })) : [{ kop: null, tags: orden(Array.isArray(br) ? tagTelling(br) : tagsSamen(br.eerst, br.notities)) }]).filter((g) => g.tags.length);
+    const groepen = (br.groepen ? br.groepen.map((g) => ({ kop: g, tags: orden(g.tags || tagTelling(g.notities)) })) : [{ kop: null, tags: orden(Array.isArray(br) ? tagTelling(br) : tagsSamen(br.eerst, br.notities)) }]).filter((g) => g.tags.length);
     if (!groepen.length) { tagLijst.hidden = true; return; }
     tagLijst.innerHTML = '';
     tagLijst.setAttribute('aria-label', 'Tags'); tagLijst.dataset.soort = 'tags';
@@ -10638,9 +10638,20 @@ function tagLijstTonen(vak, opVak) {
        zoekvak ook de lichtblauwe focusrand van 3 px) blijft zichtbaar. */
     const r = (opVak ? vak : vak.closest('.invoerbalk')).getBoundingClientRect();
     const boven = $('midden').getBoundingClientRect().top;
-    tagLijst.style.top = '';
-    tagLijst.style.bottom = (window.innerHeight - r.top + (opVak ? 6 : 9)) + 'px';
     tagLijst.style.left = r.left + 'px'; tagLijst.style.right = (document.documentElement.clientWidth - r.right) + 'px';
+    if (opVak) {
+      /* In een notitie (13 dec): bij de cursor. Direct onder de regel waar je typt, over de rest van de notitie heen,
+         tot aan het toetsenbord (of de onderrand). Past daar geen drie regels en is er boven de regel meer ruimte, dan
+         erboven. Boven het veld, zoals eerst, bleef er in het bewerkscherm maar ruimte voor twee regels. */
+      const vv = window.visualViewport, bodem = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      const onder = Math.min(Math.max(cursorOnder(vak), r.top), r.bottom), regel = parseFloat(getComputedStyle(vak).lineHeight) || 26;
+      const ruimteOnder = bodem - onder - 14, ruimteBoven = onder - regel - boven - 14;
+      if (ruimteOnder >= 156 || ruimteOnder >= ruimteBoven) { tagLijst.style.bottom = ''; tagLijst.style.top = (onder + 6) + 'px'; tagLijst.style.maxHeight = Math.max(104, ruimteOnder) + 'px'; }
+      else { tagLijst.style.top = ''; tagLijst.style.bottom = (window.innerHeight - (onder - regel) + 6) + 'px'; tagLijst.style.maxHeight = Math.max(104, ruimteBoven) + 'px'; }
+      return;
+    }
+    tagLijst.style.top = '';
+    tagLijst.style.bottom = (window.innerHeight - r.top + 9) + 'px';
     tagLijst.style.maxHeight = Math.max(104, r.top - boven - 8) + 'px';
   };
   tagLijstPlaats();
@@ -10680,9 +10691,20 @@ function tagBron(b, lijst) {
   if (m && m.archief) for (const x of m.archief.values()) if (x.notitie) notities.push(x.notitie);
   return { eerst, notities };
 }
+/* In een notitie (13 dec): drie groepjes met een kopje, zoals bij # in het tabblad Mappen: de standaardtags van de lijst,
+   die van de map, en Overig (wat verder in notities van de map gebruikt is). Een tag staat één keer, in zijn eerste
+   groepje; een leeg groepje valt weg. Zonder standaardtags: één rij met aantallen, zoals het was. */
+function tagGroepen(b, lijst) {
+  const br = tagBron(b, lijst);
+  if (!br.eerst.length) return br;
+  const m = b ? modelVan(b) : centraalModel, c = b && centraalModel ? centraalModel.mappen.get(b) : null, l = lijst && m && m.lijsten ? m.lijsten.get(lijst) : null;
+  const gezien = new Set(), nieuw = (tags) => tags.filter((t) => !gezien.has(t.sleutel) && gezien.add(t.sleutel));
+  const vanLijst = nieuw(tagsVan((l && l.tags) || '')), vanMap = nieuw(tagsVan((c && c.tags) || '')), rest = nieuw(tagTelling(br.notities));
+  return { groepen: [{ naam: l ? l.naam : '', icoon: MENU_IC.lijst(), tags: vanLijst }, { naam: c ? c.naam : '', icoon: c ? MAP_IC(kleurVan(c), false, 20) : '', tags: vanMap }, { naam: 'Overig', icoon: '', tags: rest }] };
+}
 /* Het bewerkscherm: de map en de lijst die daar nu gekozen zijn. */
 function notitieTeksten() {
-  return tagBron(bewerkStand.map || '', bewerkStand.lijst || '');
+  return tagGroepen(bewerkStand.map || '', bewerkStand.lijst || '');
 }
 /* De +: typen is alleen zoeken; pas de + toont "+ [icoon] naam" boven de balk, één regel per soort die
    nog niet bestaat (wat geeft de soorten). Leeg veld: de cursor erin. Eén soort mogelijk: meteen toevoegen. Bestaat

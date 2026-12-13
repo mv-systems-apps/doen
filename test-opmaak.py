@@ -149,8 +149,14 @@ async def main():
         # 2. Tagkeuze direct boven het notitieveld, en boven de balk onderaan
         await pg.evaluate("() => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); }"); await stil(pg, 100)
         await pg.click('#notitieVeld'); await pg.keyboard.press('Control+A'); await pg.keyboard.type('#'); await pg.wait_for_timeout(150)
-        t = await pg.evaluate("() => { const l = document.getElementById('tagLijst'), v = document.getElementById('actieNotitie'); return [l.hidden, l.getBoundingClientRect().bottom, v.getBoundingClientRect().top, l.getBoundingClientRect().top]; }")
-        check('tagkeuze: zichtbaar, 6 px boven het notitieveld (rand in het accent blijft zichtbaar)', not t[0] and round(t[2] - t[1]) == 6 and t[3] >= 0, t)
+        # In een notitie staat het lijstje bij de cursor (13 dec): 6 px onder de regel waar je typt, even breed als het veld,
+        # binnen het scherm, en met ruimte voor minstens drie regels (boven het veld was dat er maar voor twee).
+        t = await pg.evaluate("() => { const l = document.getElementById('tagLijst'), v = document.getElementById('actieNotitie'), lr = l.getBoundingClientRect(), vr = v.getBoundingClientRect(); return [l.hidden, Math.round(lr.top - cursorOnder(v)), Math.round(lr.left - vr.left), Math.round(lr.right - vr.right), lr.bottom <= innerHeight, parseFloat(l.style.maxHeight) >= 156]; }")
+        check('tagkeuze in een notitie: bij de cursor (6 px onder de typregel), even breed als het veld, binnen het scherm, ruimte voor drie regels', t == [False, 6, 0, 0, True, True], t)
+        await pg.evaluate("() => { const v = document.getElementById('actieNotitie'); v.value = Array(40).join('regel\\n') + '#'; v.setSelectionRange(v.value.length, v.value.length); vakGroei(v); const s = scrollOuder(v); if (s) s.scrollTop += cursorOnder(v) - (s.getBoundingClientRect().bottom - 30); }"); await pg.wait_for_timeout(450)
+        await pg.evaluate("() => { document.getElementById('actieNotitie').dispatchEvent(new Event('input')); }"); await pg.wait_for_timeout(150)
+        t = await pg.evaluate("() => { const l = document.getElementById('tagLijst'), v = document.getElementById('actieNotitie'), lr = l.getBoundingClientRect(), y = Math.min(cursorOnder(v), v.getBoundingClientRect().bottom); return [l.hidden, lr.bottom <= y - 20, lr.top >= 0, lr.height > 40, y > innerHeight - 170]; }")
+        check('tagkeuze in een notitie: staat de cursor onderaan het scherm, dan staat het lijstje boven de typregel', t == [False, True, True, True, True], t)
         await pg.evaluate("() => window.__doen.actieDicht()")
         await pg.evaluate("() => window.__doen.toonScherm('doen')"); await stil(pg, 100)
         await pg.click('#doenTekst'); await pg.keyboard.type('#'); await pg.wait_for_timeout(150)
