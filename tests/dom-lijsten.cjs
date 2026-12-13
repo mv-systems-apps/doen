@@ -2144,19 +2144,28 @@ module.exports = async () => {
     knop(0).click(); await stil(60);
     const vak = d.getElementById('doenTekst'), typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(120); };
     await typ('.');
-    const st = w.__doen.lijstenStand, nuKnop = () => d.querySelector('#doenFilters .filter[data-filter="nu"]');
-    controle('het teken . zet Nu op vandaag en gaat uit het vak (13 dec): alleen te laat en vandaag', vak.value === '' && st.filter === 'nu' && st.vandaag === true && namen() === alleenDag, vak.value + ' ' + st.filter + ' ' + namen());
-    controle('Nu op vandaag: de knop is groen, niet oranje', /47, ?125, ?50|2F7D32/i.test(nuKnop().style.background), nuKnop().style.background);
-    await typ('.');
-    controle('nog een punt: terug naar de hele week, de knop weer oranje', vak.value === '' && st.filter === 'nu' && st.vandaag === false && !/47, ?125, ?50|2F7D32/i.test(nuKnop().style.background), nuKnop().style.background);
+    controle('het teken . in het zoekvak: alleen te laat en vandaag (in Alles)', namen() === alleenDag, namen());
+    { const st = w.__doen.lijstenStand, nu = () => d.querySelector('#doenFilters .filter[data-filter="nu"]'), groen = (b) => /47, ?125, ?50|2F7D32/i.test(b.style.background);
+      controle('. in het vak: Nu licht op (de stip in de ring, een kader), Alles blijft gekozen; de eigen stand van Nu blijft de week (13 dec)', vak.value === '.' && nu().classList.contains('licht') && nu().querySelectorAll('circle').length === 2 && nu().getAttribute('aria-pressed') === 'false' && st.filter === 'alles' && st.vandaag === false, vak.value + ' ' + nu().className + ' ' + st.filter);
+      await typ('');
+      controle('vak leeg: Nu toont weer de week (geen kader, geen stip)', !nu().classList.contains('licht') && nu().querySelectorAll('circle').length === 0, nu().className);
+      st.filter = 'nu'; st.vandaag = true; w.__doen.tekenLijsten(); await stil(60);
+      controle('Nu op vandaag (de knop zelf): groen gevuld, niet oranje', nu().getAttribute('aria-pressed') === 'true' && groen(nu()) && !nu().classList.contains('licht'), nu().style.background);
+      st.vandaag = false; w.__doen.tekenLijsten(); await stil(60); await typ('.');
+      controle('Nu gekozen (de week) met . in het vak: groen gevuld met de stip', groen(nu()) && nu().querySelectorAll('circle').length === 2, nu().style.background);
+      st.filter = 'alles'; w.__doen.tekenLijsten(); await stil(60); }
+    await typ('. tel');
+    controle('. met tekst: binnen vandaag gezocht', namen() === 'Telaat', namen());
     await typ('.!');
-    controle('. met !: vandaag aan, ! blijft als zoekteken staan (hier niets belangrijks)', vak.value === '!' && st.vandaag === true && namen() === '' && /Niets /.test(d.getElementById('doenLijst').textContent), vak.value + ' ' + namen());
-    await typ(''); vak.blur(); st.filter = 'alles'; st.vandaag = false; w.__doen.tekenLijsten(); await stil(60);
+    controle('. met !: te combineren (hier niets belangrijks: Niets gevonden)', namen() === '' && /Niets gevonden/.test(d.getElementById('doenLijst').textContent), namen());
+    await typ('. erbij'); const voor = w.__doen.acties.length; d.getElementById('doenPlus').click(); await stil(80);
+    controle('met . voeg je niets toe (zoals & en >)', w.__doen.acties.length === voor);
+    await typ(''); vak.blur(); await stil(60);
     d.getElementById('doenLinks').click(); await stil(60);
     const mi = [...d.querySelectorAll('#tagLijst .menuiconen .menuicoon')];
     controle('het menu van het vergrootglas: Vandaag in de rij iconen (na Herhaal, voor de tag), met de stip in de ring', mi.map((b) => b.dataset.menu).join('') === '^!-&.#' && mi[4].querySelector('.nm').textContent === 'Vandaag' && mi[4].querySelectorAll('circle').length === 2, mi.map((b) => b.dataset.menu).join(''));
     mi[4].click(); await stil(120);
-    controle('de keuze zet Nu op vandaag en laat het vak leeg', vak.value === '' && st.filter === 'nu' && st.vandaag === true && namen() === alleenDag, vak.value + ' ' + namen());
+    controle('de keuze zet de punt in het vak en filtert', vak.value === '.' && namen() === alleenDag, vak.value + ' ' + namen());
     w.close();
   }
 };

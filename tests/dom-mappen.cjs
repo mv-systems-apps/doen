@@ -1082,9 +1082,10 @@ module.exports = async () => {
     const dv = d.getElementById('doenTekst'), rijen = () => [...d.querySelectorAll('#scherm-doen .actierij .nm')].map((n) => n.textContent.trim()).join();
     dv.value = '&'; dv.dispatchEvent(new w.Event('input')); await stil(100);
     controle('Lijsten, &: alleen wat herhaalt', rijen() === 'Herhaalt', rijen());
-    controle('Lijsten, &: de knop Herhaal staat aan en het teken is uit het vak (13 dec)', dv.value === '' && w.__doen.lijstenStand.herhaal === true && d.querySelector('#doenFilters .filter.aanuit').getAttribute('aria-pressed') === 'true', dv.value);
-    dv.value = '&'; dv.dispatchEvent(new w.Event('input')); await stil(100);
-    controle('Lijsten, nog een &: Herhaal weer uit', dv.value === '' && w.__doen.lijstenStand.herhaal === false && /Eenmalig/.test(rijen()), rijen());
+    { const hk = () => d.querySelector('#doenFilters .filter.aanuit').getAttribute('aria-pressed'), aan = hk();
+      controle('& in het vak: de knop Herhaal licht op, zijn eigen stand blijft uit; het teken blijft staan (13 dec)', dv.value === '&' && aan === 'true' && w.__doen.lijstenStand.herhaal === false, dv.value + ' ' + aan);
+      dv.value = ''; dv.dispatchEvent(new w.Event('input')); await stil(60);
+      controle('vak leeg: de knop Herhaal toont weer zijn eigen stand (uit) en alles staat er weer', hk() === 'false' && /Eenmalig/.test(rijen()), hk() + ' ' + rijen()); }
     { dv.value = ''; dv.dispatchEvent(new w.Event('input')); await stil(60);
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iz009', velden: { naam: 'Een notitie', soort: 'notitie' } }], nu)); await stil(60);
       const alles = () => [...d.querySelectorAll('#scherm-doen .actierij')].map((r) => r.textContent).join('|');
@@ -1093,10 +1094,8 @@ module.exports = async () => {
       w.eval('lijstenStand.herhaal = false; tekenLijsten()'); await stil(60); }
     dv.value = '>'; dv.dispatchEvent(new w.Event('input')); await stil(100);
     controle('Lijsten, >: een open item heeft geen vlag, dus niets gevonden', rijen() === '' && /Niets gevonden/.test(d.getElementById('scherm-doen').textContent), rijen());
-    dv.value = '&nieuw ding'; dv.dispatchEvent(new w.Event('input')); await stil(60);
-    controle('& met tekst erachter: Herhaal aan, de tekst blijft in het vak', dv.value === 'nieuw ding' && w.__doen.lijstenStand.herhaal === true, dv.value);
-    dv.value = '/&'; dv.dispatchEvent(new w.Event('input')); await stil(80);
-    controle('/&: bij zoeken in alle mappen blijft & een zoekteken', dv.value === '/&' && w.__doen.lijstenStand.herhaal === true, dv.value);
+    dv.value = '&nieuw ding'; dv.dispatchEvent(new w.Event('input')); await stil(60); const voor = w.__doen.modelVan(nu).items.size; d.getElementById('doenPlus').click(); await stil(80);
+    controle('met & voeg je niets toe (het is een zoekteken)', w.__doen.modelVan(nu).items.size === voor);
     w.close();
   }
 

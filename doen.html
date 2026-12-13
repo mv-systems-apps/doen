@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-hEKh9uQDj73dEoDJ2+/F72WMET/tchCQizodT1g3UWo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-JV9IeysEK/qhJKBTUYZPbhyA1rxLLo503bA9C8aS7PM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -480,6 +480,7 @@
   #keuze .toetsen dl{margin:0;display:grid;grid-template-columns:max-content 1fr;align-items:start;gap:4px 16px;font-size:17px}
   #keuze .toetsen dt{font-weight:600;white-space:nowrap}
   #keuze .toetsen dd{margin:0;color:var(--tekst)}
+  .filter.licht[aria-pressed="false"]{box-shadow:inset 0 0 0 1.5px var(--vandaag);background:color-mix(in srgb,var(--vandaag) 12%,transparent) !important;border-radius:var(--r)}
   .aanuit[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--schakel);background:color-mix(in srgb,var(--schakel) 12%,transparent) !important;border-radius:var(--r)}
   .filter{flex:1 1 0;min-width:0;height:40px;border:0;font-size:17px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:0 4px}
   .filter svg{flex-shrink:0}
@@ -1025,7 +1026,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-226</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-227</div>
   </section>
 </main>
 
@@ -6302,7 +6303,7 @@ function gedaanVolgWissel() {
   if (!gedaanStand.volg) { gedaanStand.voorVolg = gedaanStand.filter; gedaanStand.filter = 'alles'; gedaanStand.volg = true; gedaanAnders().clear(); }
   else { gedaanStand.volg = false; if (gedaanStand.voorVolg) gedaanStand.filter = gedaanStand.voorVolg; gedaanStand.voorVolg = ''; }
 }
-const gedaanStand = { open: false, max: perKeer, z: '', filter: 'alles', alles: false, herhaal: false, volg: false, voorVolg: '', filters: null, anders: new Map() }; // anders: per filter (met Herhaal aan of uit; 8 dec) de dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Gedaan open is
+const gedaanStand = { open: false, max: perKeer, z: '', licht: '', filter: 'alles', alles: false, herhaal: false, volg: false, voorVolg: '', filters: null, anders: new Map() }; // anders: per filter (met Herhaal aan of uit; 8 dec) de dagen die je zelf open- of dichtklapte (standaard alleen de meest recente dag open), zolang Gedaan open is
 /* De filters van Gedaan: wanneer gedaan (alles, afgelopen week, maand, 3 maanden), los van Lijsten;
    Herhaal apart aan/uit. */
 const GEDAAN_TIJD = [
@@ -6355,7 +6356,7 @@ function gedaanOpenen() { toonScherm('gedaan'); }
 /* Het tabblad Gedaan tekenen: op Alles, Herhaal uit, zoeken leeg. */
 function gedaanTonen() {
   const c = GEDAAN;
-  gedaanStand.open = true; gedaanStand.max = perKeer; gedaanStand.z = ''; gedaanStand.herhaal = false; gedaanStand.volg = false; gedaanStand.voorVolg = ''; gedaanStand.anders = new Map();
+  gedaanStand.open = true; gedaanStand.max = perKeer; gedaanStand.z = ''; gedaanStand.licht = ''; gedaanStand.herhaal = false; gedaanStand.volg = false; gedaanStand.voorVolg = ''; gedaanStand.anders = new Map();
   /* Openen op het filter uit Instellingen (11 dec, Mark; standaard de afgelopen week); is er in die periode niets
      gedaan, dan op Alles (anders opent Gedaan leeg). */
   /* Het filter uit Instellingen; is die periode leeg, dan de eerstvolgende ruimere (week, maand, 3 mnd) en pas daarna
@@ -6387,7 +6388,7 @@ function gedaanTonen() {
       rg.appendChild(b);
     }
     fw.appendChild(rg);
-    const h = gedaanStand.herhaal, hb = document.createElement('button');
+    const h = gedaanStand.herhaal || (gedaanStand.licht || '').includes('&'), hb = document.createElement('button'); // ook aan zolang & in het vak staat (13 dec)
     hb.type = 'button'; hb.className = 'gedaanfilter gedaanherhaal'; hb.setAttribute('aria-pressed', String(h)); hb.setAttribute('aria-label', 'Alleen herhalend');
     hb.classList.add('aanuit'); hb.dataset.toets = 'Alt+H'; hb.style.setProperty('--schakel', kleurVar(FILTER_KLEUR.herhaal)); // aan: een kader, geen vol vlak (12 dec)
     hb.innerHTML = filterKleuren(hb, false, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20);
@@ -6396,7 +6397,7 @@ function gedaanTonen() {
     /* Volgen (11 dec): alleen wat je volgt, met het aantal; aan/uit zoals Herhaal. Direct rechts van het doosje met zijn
        aantal (12 dec, Mark), eerst de vlag en dan het aantal, zo groot als het aantal bij het doosje; de knop is zo breed
        als zijn inhoud, en de filters rechts blijven op hun plek. */
-    { const aan = gedaanStand.volg, n = gedaanRegels().filter((x) => x.volg).length, vb = document.createElement('button');
+    { const aan = gedaanStand.volg || (gedaanStand.licht || '').includes('>'), n = gedaanRegels().filter((x) => x.volg).length, vb = document.createElement('button');
       vb.type = 'button'; vb.className = 'gedaanfilter gedaanvolg'; vb.setAttribute('aria-pressed', String(aan)); vb.setAttribute('aria-label', 'Alleen wat je volgt, ' + n);
       vb.classList.add('aanuit'); vb.dataset.toets = 'Alt+V'; vb.style.setProperty('--schakel', kleurVar(KLEUR.filterNu));
       vb.innerHTML = filterKleuren(vb, false, KLEUR.filterNu, (k) => VLAG_PAD(k), 20) + '<span class="n">' + n + '</span>';
@@ -6425,15 +6426,13 @@ function tekenLog() {
   const c = GEDAAN;
   const lijstEl = $(c.doel).querySelector('.gedaanlijst');
   if (!lijstEl) return;
-  /* Zoektekens (12 dec; 13 dec: ze bedienen de knoppen, hierboven); > kijkt net als
+  /* Zoektekens (12 dec): & herhaal en > volgen doen hetzelfde als de knoppen, zolang ze in het vak staan; > kijkt net als
      de vlagknop in Alles met alles open. */
-  { const v = $('gedaanZoek'), t0 = zoekTekens(v.value); // & en > bedienen de knoppen Herhaal en de vlag en gaan uit het vak (13 dec, Mark)
-    if (t0.herhaal || t0.volg) {
-      if (t0.herhaal) gedaanStand.herhaal = !gedaanStand.herhaal;
-      if (t0.volg) gedaanVolgWissel();
-      v.value = tekensTekst(Object.assign({}, t0, { herhaal: false, volg: false })) + t0.rest; gedaanStand.max = perKeer; if (gedaanStand.filters) gedaanStand.filters(); } }
   const tk = zoekTekens($('gedaanZoek').value), ruw = tk.rest, z = zoekVorm(ruw);
-  const herhaalNu = gedaanStand.herhaal, volgNu = gedaanStand.volg, filterNu = gedaanStand.filter;
+  const herhaalNu = gedaanStand.herhaal || tk.herhaal, volgNu = gedaanStand.volg || tk.volg, filterNu = tk.volg && !gedaanStand.volg ? 'alles' : gedaanStand.filter;
+  /* Oplichten (13 dec, Mark): de knop Herhaal en de vlag tonen ook aan zolang hun teken in het vak staat; de knoppen
+     houden hun eigen stand (vak leeg: weer wat de knoppen aangeven). */
+  { const licht = (tk.herhaal ? '&' : '') + (tk.volg ? '>' : ''); if (licht !== (gedaanStand.licht || '')) { gedaanStand.licht = licht; if (gedaanStand.filters) gedaanStand.filters(); } }
   /* "#…": op tag zoeken zoals in Lijsten (begint met; 10 dec), anders op tekst in naam en notitie. */
   const opTag = /^\s*#/.test(ruw) ? zoeker(ruw) : null;
   /* Per 50 (16); een andere zoekterm begint weer bij 50. */
@@ -9981,14 +9980,6 @@ function tekenLijsten() {
   /* Het label van de gekozen lijst vóór de vroege uitgangen hieronder (/, @, Laden…): anders blijft het staan. */
   lijstKeusInvoer();
   /* Tekens vooraan (zoekTekens): / alle mappen of * de favoriete; ^ ! - filteren. */
-  /* & en . bedienen de knoppen (13 dec, Mark): Herhaal aan of uit, Nu op vandaag of terug naar de week; het teken gaat
-     uit het vak, zodat er één toestand is. Met / of * (zoeken in andere mappen) blijven het zoektekens. */
-  { const v = $('doenTekst'), t0 = zoekTekens(v.value);
-    if (!t0.alle && !t0.fav && (t0.herhaal || t0.vandaag)) {
-      if (t0.herhaal) lijstenStand.herhaal = !lijstenStand.herhaal;
-      if (t0.vandaag) { lijstenStand.vandaag = !(lijstenStand.filter === 'nu' && lijstenStand.vandaag); lijstenStand.filter = 'nu'; }
-      v.value = tekensTekst(Object.assign({}, t0, { herhaal: false, vandaag: false })) + t0.rest;
-    } }
   const ruw = $('doenTekst').value.replace(/^\s+/, ''), tk = zoekTekens($('doenTekst').value);
   /* /= : lijsten in alle mappen; de ontbrekende mappen ophalen zoals bij / (alleZoek). */
   if (IS_ALLE.test(ruw)) { $('doenFilters').hidden = true; alleZoekStart(); tekenAtZoeken(doel, isDelen(ruw)); return; }
@@ -10043,6 +10034,9 @@ let filterTik = { k: '', t: 0 };
 function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
   const f = $('doenFilters');
   f.innerHTML = '';
+  /* Oplichten (13 dec, Mark): Herhaal en Nu (vandaag) tonen ook aan zolang hun teken (& of .) in het vak staat. De
+     knoppen houden hun eigen stand: vak leeg is weer wat de knoppen aangeven. Met / of * ervoor is er geen filterbalk. */
+  const licht = zoekTekens($('doenTekst').value);
   for (const k of FILTER_SOORTEN) {
     /* Notities tellen mee bij Alles en Ooit. */
     const n = open.filter((a) => inFilter(a.datum, k, vandaag) && !(k === 'ooit' && a.inbox)).length + (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);
@@ -10050,12 +10044,14 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
     /* Nu met nog een tik (13 dec, Mark): alleen vandaag (te laat en vandaag); de knop toont dan de stip in de ring en telt
        alleen dat. Nog een tik: weer de hele week. */
     const dag = k === 'nu' && aan && !zoekend && lijstenStand.vandaag, tal = dag ? open.filter((a) => totVandaag(a.datum, vandaag)).length : n;
+    const lichtDag = k === 'nu' && !dag && licht.vandaag; // . in het vak: de stip in de ring, groen (gekozen: gevuld; anders een kader)
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'filter'; b.dataset.toets = 'Alt+' + (5 + FILTER_SOORTEN.indexOf(k)); b.dataset.uitleg = dag ? FILTER_UITLEG.vandaag : FILTER_UITLEG[k];
     b.dataset.filter = k; if (dag) b.dataset.dag = '1';
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', (dag ? 'Vandaag' : FILTER_LANG[k]) + ', ' + tal);
-    b.innerHTML = filterKleuren(b, aan, dag ? KLEUR.vandaag : FILTER_KLEUR[k], dag ? FILTER_PAD.vandaag : FILTER_PAD[k], 20) + '<span class="n">' + tal + '</span>';
+    b.innerHTML = filterKleuren(b, aan, dag || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag : FILTER_PAD[k], 20) + '<span class="n">' + tal + '</span>';
+    if (lichtDag) b.classList.add('licht');
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('click', () => {
@@ -10075,7 +10071,7 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
   /* Herhaal: een schakelaar (12 dec, Mark), aan met een kader in zijn eigen kleur (een vol vlak is de gekozen periode). Het
      aantal: wat er in de gekozen periode herhaalt. Staat hij aan, dan tellen de periodes hierboven alleen wat herhaalt
      (open is dan al gefilterd). Vasthouden of rechtsklik: Alles plus Herhaal (het vroegere filter). */
-  { const aan = lijstenStand.herhaal, per = actief || 'alles', n = open.filter((a) => !!a.herhaal && inFilter(a.datum, per, vandaag) && !(per === 'ooit' && a.inbox)).length;
+  { const aan = lijstenStand.herhaal || licht.herhaal, per = actief || 'alles', n = open.filter((a) => !!a.herhaal && inFilter(a.datum, per, vandaag) && !(per === 'ooit' && a.inbox)).length;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'filter aanuit'; b.dataset.schakel = 'herhaal'; b.dataset.toets = 'Alt+H'; b.dataset.uitleg = FILTER_UITLEG.herhaal; b.style.setProperty('--schakel', kleurVar(FILTER_KLEUR.herhaal));
     b.setAttribute('aria-pressed', String(aan)); b.setAttribute('aria-label', FILTER_LANG.herhaal + ', ' + n);

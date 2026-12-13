@@ -1088,3 +1088,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   tekent per groep een kopje (role group, de kop zelf aria-hidden) met de tags eronder, zonder aantal; een groep zonder
   passende tag valt weg, ook bij doortypen. Uit het overzicht, niets opgehaald. Een tik op een tag opent het bewerkscherm van die map
   (mapBewerken; de map zelf wordt niet geladen). Deel 5zEO (5), vier mutaties rood.
+- Volledig na 226 (vóór de push): kern 261; schermreeks 1751 (bewerken 227, lijsten 539, mappen 291, archief 227, sync 182,
+  app 207, gegevens 78); opmaak en toegankelijk zonder fouten. Gepusht als 1b3c827.
+
+## 18ex — 227: zoektekens weer los van de knoppen, met oplichten (Mark, 13 dec)
+- Mark probeerde 226 (het teken bedient de knop en verdwijnt) en koos daarna: het vak is een tijdelijke zoekopdracht, de
+  knoppen blijven wat ze waren. Eerst half gebouwd en weer weggehaald: vak en knop als één toestand (twee kanten op).
+- & . > blijven in het vak en filteren zoals vóór 226 (filterPast; in Gedaan herhaalNu, volgNu, filterNu). Oplichten:
+  tekenLijstenFilters leest de tekens (Herhaal aan; Nu met de stip en klasse licht, of groen gevuld als Nu gekozen is);
+  in Gedaan onthoudt gedaanStand.licht welke tekens er staan en tekent de knoppen opnieuw als dat wisselt.
+- Tests: 5zEA, 5zEB en 5zEK terug naar de zoektekens, met controles voor het oplichten; tien mutaties rood.
+
