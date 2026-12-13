@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-YaBGgT/0LTY8Oiz98s8cpi6q14JFTBvkTgD1fXf22zk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-02s1o+NMgE0AjAMDcfz7fZQZjYeHYyWmqlroEnjWd9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -280,6 +280,15 @@
   #herhaalSoort button.segic[aria-checked="true"]{background:var(--herhaal-aan);color:var(--wit)}
   /* Ruimte: 12 px tussen de velden, 6 px binnen een groep (een textarea als blok: geen regelruimte eronder). */
   .metic > textarea{display:block}
+  /* Leesstand van de notitie (13 dec): hetzelfde vak, 1 px dunner en lichter kader (de tekst staat op dezelfde plek). */
+  .notlees{display:none;min-height:48px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--veldrand) 70%,transparent);border-radius:var(--r);padding:10px 13px 10px 45px;font-size:20px;line-height:1.3;background:var(--oppervlak);color:var(--tekst);white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+  .notlees:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .metic.leest > textarea{display:none}
+  .metic.leest > .notlees{display:block}
+  .notlees .nrun,.notlees .nbol{display:block}
+  .notlees .nbol{padding-left:1.15em;text-indent:-1.15em}
+  .notlees .nnum{display:flex}
+  .notlees .nnum .nr{flex:none;white-space:pre}
   /* Link (7 dec): een tekstvak op één regel (geen balk met suggesties zoals bij een invoerveld); een lange link scrollt opzij. */
   #actieScherm textarea.eenregel,.veld textarea.eenregel{white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:48px}
   textarea.eenregel::-webkit-scrollbar{display:none}
@@ -512,6 +521,7 @@
   .ntekst .nrun,.ntekst .nbol{display:block}
   .ntekst .nnum{display:flex}
   .ntekst .nnum .nr{flex:none;white-space:pre}
+  .ntekst b,.notlees b{font-weight:700}
   .ntekst .nbol{padding-left:1.15em;text-indent:-1.15em} /* opsomming (13 dec): een lange regel springt in onder zijn eigen tekst */
   .actierij .notitie .ntekst,.keuzerij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .notitie .ntags{display:flex;flex-wrap:wrap;column-gap:5px} /* één spatie: een _ blijft een _, dus de labels lopen niet in elkaar over (10 dec) */
@@ -937,7 +947,9 @@
     <div class="blok" data-klap="notities">
       <div class="kopbalk"><h2>Notities</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
+        <div class="veld"><span class="label2">Notitie in bewerkscherm</span><div class="dagen" id="notitieLezenKeuze" role="radiogroup" aria-label="Notitie in bewerkscherm"></div></div>
         <div class="veld"><span class="label2">Lijstjes</span><div class="dagen" id="lijstjesKeuze" role="radiogroup" aria-label="Lijstjes"></div></div>
+        <div class="veld"><span class="label2">Vet</span><div class="dagen" id="vetKeuze" role="radiogroup" aria-label="Vet"></div></div>
       </div>
     </div>
     <div class="blok" data-klap="weergave">
@@ -996,7 +1008,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352952-219</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352952-220</div>
   </section>
 </main>
 
@@ -1428,6 +1440,39 @@ function bolTekst(tekst) { return tekst.split('\n').map((r) => { const b = bolRe
 /* Wat Enter doet (13 dec): tekst is de notitie, pos de cursor. Op een opsommingsregel begint de nieuwe regel weer met een
    streepje; op een lege opsommingsregel ("- ") gaat het streepje weg (einde van de opsomming). Geeft [van, tot, nieuw]
    (vervang tekst[van..tot] door nieuw), of null: Enter is gewoon Enter. */
+/* Vet (13 dec, Mark; de regel van WhatsApp): *tekst* op één regel, het eerste sterretje direct voor het eerste teken
+   en het laatste direct na het laatste teken; ervoor en erna geen letter, cijfer of sterretje (5*3*2 blijft heel), en
+   nooit in een webadres. Geeft de stukken: [tekst, vet, plek in de regel]. */
+function vetDelen(t) {
+  const uit = [], RE = /(^|[^\p{L}\p{N}*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?![\p{L}\p{N}*])/gu, links = [];
+  for (const u of t.matchAll(/\S+:\/\/\S+/g)) links.push([u.index, u.index + u[0].length]);
+  let pos = 0, m;
+  while ((m = RE.exec(t))) {
+    const ster = m.index + m[1].length, eind = RE.lastIndex;
+    if (links.some(([a, b]) => ster < b && eind > a)) { RE.lastIndex = ster + 1; continue; }
+    if (ster > pos) uit.push([t.slice(pos, ster), false, pos]);
+    uit.push([m[2], true, ster + 1]); pos = eind;
+  }
+  if (pos < t.length || !uit.length) uit.push([t.slice(pos), false, pos]);
+  return uit;
+}
+/* De notitie als HTML voor het klembord (13 dec, Mark): OneNote en Word plakken dan echte bolletjes, nummers en vet;
+   de gewone tekst gaat er altijd naast. Alle tekst wordt ontsnapt; dit komt nergens in de app zelf in beeld. */
+function notitieHtml(tekst, metLijst, metVet) {
+  const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const vet = (x) => (metVet ? vetDelen(x).map(([d, v]) => (v ? '<b>' + esc(d) + '</b>' : esc(d))).join('') : esc(x));
+  const uit = [];
+  let open = '';
+  const sluit = () => { if (open) { uit.push('</' + open + '>'); open = ''; } };
+  for (const r of tekst.split('\n')) {
+    const b = metLijst ? bolRegel(r) : null, nr = metLijst && b === null ? numRegel(r) : null;
+    if (b !== null) { if (open !== 'ul') { sluit(); uit.push('<ul>'); open = 'ul'; } uit.push('<li>' + vet(b) + '</li>'); }
+    else if (nr) { if (open !== 'ol') { sluit(); uit.push('<ol start="' + nr[0] + '">'); open = 'ol'; } uit.push('<li>' + vet(nr[1]) + '</li>'); }
+    else { sluit(); uit.push('<div>' + (r ? vet(r) : '<br>') + '</div>'); }
+  }
+  sluit();
+  return uit.join('');
+}
 /* Genummerd (13 dec, Mark): een regel die met een getal, een punt en een spatie begint. Geeft [getal, tekst] of null. */
 function numRegel(r) { const m = /^(\d{1,3})\. +(\S.*)$/.exec(r); return m ? [Number(m[1]), m[2]] : null; }
 function bolEnter(tekst, pos) {
@@ -3617,6 +3662,8 @@ const KEUZES = {
   /* De gekozen map (per apparaat; ontwerp §4.4). */
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   hints: { lees: (v) => { hints = v !== '0'; }, waarde: () => (hints ? '' : '0'), leeg: () => { hints = true; } },
+  vet: { lees: (v) => { vetAan = v !== '0'; }, waarde: () => (vetAan ? '' : '0'), leeg: () => { vetAan = true; } },
+  notitieLezen: { lees: (v) => { notitieLezen = v !== '0'; }, waarde: () => (notitieLezen ? '' : '0'), leeg: () => { notitieLezen = true; } },
   lijstjes: { lees: (v) => { lijstjes = v !== '0'; }, waarde: () => (lijstjes ? '' : '0'), leeg: () => { lijstjes = true; } },
   muisknoppen: { lees: (v) => { muisknoppen = v !== '0'; }, waarde: () => (muisknoppen ? '' : '0'), leeg: () => { muisknoppen = true; } },
   gedaanVlag: { lees: (v) => { gedaanVlag = v === '1'; }, waarde: () => (gedaanVlag ? '1' : ''), leeg: () => { gedaanVlag = false; } },
@@ -4004,6 +4051,8 @@ let lijstMerk = true;         // Lijsten (per apparaat): ster of ↓ achter de n
 let compact = false;         // compacte modus (per apparaat): alleen iconen bij Wanneer en Herhalen
 let sorteerDatum = false;    // Lijsten (per apparaat): op datum in plaats van A–Z
 let platLijst = false;       // Lijsten (per apparaat, alle mappen): één lijst zonder lijstkoppen
+let vetAan = true;           // Instellingen › Notities › Vet (per apparaat, 13 dec): *tekst* is vet
+let notitieLezen = true;     // Instellingen › Notities › Notitie in bewerkscherm (per apparaat, 13 dec): eerst lezen, een tik om te bewerken
 let lijstjes = true;         // Instellingen › Notities › Lijstjes (per apparaat, 13 dec): bolletjes, nummers en wat Enter doet
 let muisknoppen = true;      // Knoppen bij de muis (per apparaat, 12 dec): op de regel onder de muis of met de focus; alleen met een muis
 let hints = true;            // Hints bij knoppen (per apparaat, 12 dec): de naam en sneltoets als je er met de muis op staat; alleen met een muis
@@ -5560,22 +5609,35 @@ function notitieZonderTags(n) {
    voor een opsommingsregel. Voluit (leesvenster, leesstand): een opsommingsregel als eigen blok, zodat een lange regel
    onder zijn eigen tekst inspringt. Zonder opsomming verandert er niets (één stuk tekst). */
 function notitieTekstIn(el, tekst, vol) {
-  const regels = tekst.split('\n');
-  if (!lijstjes) { el.textContent = tekst; return; } // Instellingen › Notities › Lijstjes uit: de tekst zoals getypt
-  if (!vol || !regels.some((r) => bolRegel(r) !== null || numRegel(r))) { el.textContent = bolTekst(tekst); return; }
+  const metVet = vetAan && tekst.includes('*');
+  if (!lijstjes && !metVet) { el.textContent = tekst; return; } // Instellingen › Notities: de tekst zoals getypt
+  const regels = tekst.split('\n'), blokken = vol && lijstjes && regels.some((r) => bolRegel(r) !== null || numRegel(r));
+  if (!metVet && !blokken) { el.textContent = lijstjes ? bolTekst(tekst) : tekst; return; }
+  /* Opbouwen uit stukjes tekst. Elk stukje onthoudt zijn plek in de getypte tekst (van): daarmee zet de leesstand van
+     het bewerkscherm de cursor op de plek van de tik. */
   el.textContent = '';
-  let gewoon = [];
-  const leeg = () => { if (gewoon.length) { const g = document.createElement('span'); g.className = 'nrun'; g.textContent = gewoon.join('\n'); el.appendChild(g); gewoon = []; } };
+  const stuk = (doel, t, van) => { const n = document.createTextNode(t); n.van = van; doel.appendChild(n); };
+  const metTekst = (doel, t, van) => {
+    if (!metVet || !t.includes('*')) { stuk(doel, t, van); return; }
+    for (const [d, vet, plek] of vetDelen(t)) { if (vet) { const b = document.createElement('b'); stuk(b, d, van + plek); doel.appendChild(b); } else stuk(doel, d, van + plek); }
+  };
+  let van = 0, run = null;
   for (const r of regels) {
-    const b = bolRegel(r), nr = b === null ? numRegel(r) : null;
-    if (b === null && !nr) { gewoon.push(r); continue; }
-    leeg(); const k = document.createElement('span');
-    if (nr) { /* het nummer zoals getypt, de tekst in een eigen vak ernaast: een lange regel springt in onder zijn tekst */
-      k.className = 'nnum'; const a = document.createElement('span'); a.className = 'nr'; a.textContent = nr[0] + '.\u2002'; const t = document.createElement('span'); t.textContent = nr[1]; k.append(a, t);
-    } else { k.className = 'nbol'; k.textContent = BOL + b; }
-    el.appendChild(k);
+    const b = lijstjes ? bolRegel(r) : null, nr = lijstjes && b === null ? numRegel(r) : null;
+    if (blokken && (b !== null || nr)) {
+      run = null; const k = document.createElement('span');
+      if (nr) { /* het nummer zoals getypt, de tekst in een eigen vak ernaast: een lange regel springt in onder zijn tekst */
+        k.className = 'nnum'; const a = document.createElement('span'); a.className = 'nr'; stuk(a, nr[0] + '.\u2002', van); const t = document.createElement('span'); metTekst(t, nr[1], van + r.length - nr[1].length); k.append(a, t);
+      } else { k.className = 'nbol'; stuk(k, BOL, van); metTekst(k, b, van + r.length - b.length); }
+      el.appendChild(k);
+    } else {
+      let doel = el;
+      if (blokken) { if (!run) { run = document.createElement('span'); run.className = 'nrun'; el.appendChild(run); } else stuk(run, '\n', van - 1); doel = run; }
+      else if (van) stuk(el, '\n', van - 1);
+      if (b !== null) { stuk(doel, BOL, van); metTekst(doel, b, van + r.length - b.length); } else metTekst(doel, r, van);
+    }
+    van += r.length + 1;
   }
-  leeg();
 }
 function notitieRegel(a, vol) {
   const s = document.createElement('span');
@@ -6739,7 +6801,12 @@ document.addEventListener('click', (e) => {
 /* Naar het klembord, met een korte mededeling in de blauwe tint (info); lukt het niet, dan een foutmelding. */
 function naarKlembord(tekst, wat) {
   const klaar = (ok) => { melding(M.klembord, ok ? wat + ' gekopieerd.' : 'Kopiëren lukt hier niet.', null, ok ? 'info' : 'fout'); meldingTijdelijk(M.klembord); };
-  try { navigator.clipboard.writeText(tekst).then(() => klaar(true), () => klaar(false)); } catch (x) { klaar(false); }
+  const kaal = () => { try { navigator.clipboard.writeText(tekst).then(() => klaar(true), () => klaar(false)); } catch (x) { klaar(false); } };
+  /* Een notitie met opmaak (13 dec, Mark): gewone tekst en de opgemaakte versie naast elkaar; wie de opgemaakte niet
+     aankan (of een browser zonder ClipboardItem) krijgt de gewone tekst. */
+  const html = wat === 'Notitie' && ((lijstjes && tekst.split('\n').some((r) => bolRegel(r) !== null || numRegel(r))) || (vetAan && vetDelen(tekst).some((d) => d[1]))) ? notitieHtml(tekst, lijstjes, vetAan) : '';
+  if (!html) { kaal(); return; }
+  try { /* zonder ClipboardItem of clipboard.write valt dit om: dan de gewone tekst */ navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tekst], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]).then(() => klaar(true), kaal); } catch (x) { kaal(); }
 }
 function meldingTijdelijk(id) { const el = $(id), keer = el && el.dataset.keer; setTimeout(() => { const nu = $(id); if (nu && nu.dataset.keer === keer) meldingWeg(id); }, ONGEDAAN); }
 /* Focus bij het openen van een bewerkscherm: met muis/toetsenbord in het naamveld; op touch de kop, zodat er geen
@@ -7388,7 +7455,7 @@ function notitieKnoppen(vak, na) {
   }
   /* Alleen zichtbaar als je in het notitieveld zit; de plek blijft (de kop verspringt niet). Een tik op een knop houdt
      de focus in het veld (hierboven). Met het toetsenbord blijven ze zichtbaar, anders kun je er niet heen tabben. */
-  const stand = () => {
+  let stand = () => {
     const zien = metToetsen || document.activeElement === vak || rij.contains(document.activeElement), kop = rij.parentElement;
     rij.classList.toggle('verstopt', !zien); if (kop) kop.classList.toggle('metnot', zien);
     /* De merkknoppen wisselen met de notitieknoppen; wat niet past (smal scherm, toetsenbord) gaat weg, van rechts af. */
@@ -7407,6 +7474,38 @@ function notitieKnoppen(vak, na) {
     if (w.length > 3) vak.setSelectionRange(w[3], w[3]);
     cursorInBeeld(vak);
   });
+  /* Leesstand (13 dec, Mark; Instellingen › Notities › Notitie in bewerkscherm): staat de focus niet in de notitie en is
+     hij niet leeg, dan staat op de plek van het tekstvak dezelfde tekst opgemaakt (bolletjes, nummers, vet), in
+     hetzelfde vak met een dunner, lichter kader. Een tik (of Enter) opent het tekstvak, met de cursor op de plek van de
+     tik; het veld verlaten zet de leesstand terug (stand, hieronder, loopt bij focus en bij verlaten). */
+  const lees = document.createElement('div'); lees.className = 'notlees'; lees.tabIndex = 0; lees.setAttribute('role', 'textbox'); lees.setAttribute('aria-readonly', 'true'); lees.setAttribute('aria-multiline', 'true'); lees.setAttribute('aria-label', 'Notitie, Enter om te bewerken');
+  vak.after(lees);
+  const leesBij = () => {
+    const aan = notitieLezen && document.activeElement !== vak && vak.value.trim() !== '';
+    if (aan) notitieTekstIn(lees, vak.value, true);
+    vak.parentNode.classList.toggle('leest', aan);
+  };
+  const leesUit = (pos) => {
+    if (!vak.parentNode.classList.contains('leest')) return;
+    vak.focus(); const p = pos === undefined ? vak.value.length : Math.min(pos, vak.value.length); vak.setSelectionRange(p, p);
+  };
+  vak.leesUit = leesUit; vak.leesBij = leesBij;
+  /* Wie het tekstvak de focus geeft (de app zelf, een knop), komt eerst uit de leesstand: een verborgen vak kan geen focus krijgen. */
+  vak.focus = (o) => { if (vak.parentNode.classList.contains('leest')) { vak.parentNode.classList.remove('leest'); vakGroei(vak); } HTMLTextAreaElement.prototype.focus.call(vak, o); };
+  lees.addEventListener('click', (e) => {
+    let pos;
+    try { /* het stukje tekst onder de tik kent zijn plek in de getypte tekst */
+      const c = document.caretPositionFromPoint ? document.caretPositionFromPoint(e.clientX, e.clientY) : null, r = !c && document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+      const n = c ? c.offsetNode : r ? r.startContainer : null, o = c ? c.offset : r ? r.startOffset : 0;
+      if (n && n.nodeType === 3 && n.van !== undefined && lees.contains(n)) pos = n.van + o;
+    } catch (x) { /* dan aan het eind */ }
+    leesUit(pos);
+  });
+  lees.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); leesUit(); } });
+  vak.addEventListener('input', () => { if (vak.parentNode.classList.contains('leest')) leesBij(); });
+  setTimeout(leesBij, 0); // de waarde wordt na het opbouwen ingevuld
+  const kaal = stand;
+  stand = () => { kaal(); leesBij(); };
   rij.stand = stand;
   vak.addEventListener('focus', stand); vak.addEventListener('blur', () => setTimeout(stand, 0));
   rij.addEventListener('focusout', () => setTimeout(stand, 0));
@@ -11133,6 +11232,8 @@ function tekenInstellingen() {
     /* Hints (12 dec): alleen te zien op een apparaat met een muis. */
     ['hintsKeuze', [['0', 'Uit'], ['', 'Aan']], hints ? '' : '0', (x) => { hints = x !== '0'; keuzeBewaren('hints'); }],
     /* Notities (13 dec): de regels zijn onthouden, dus opnieuw tekenen. */
+    ['notitieLezenKeuze', [['0', 'Bewerken'], ['', 'Eerst lezen']], notitieLezen ? '' : '0', (x) => { notitieLezen = x !== '0'; keuzeBewaren('notitieLezen'); }],
+    ['vetKeuze', [['0', 'Uit'], ['', 'Aan']], vetAan ? '' : '0', (x) => { vetAan = x !== '0'; keuzeBewaren('vet'); actieGeheugen.clear(); }],
     ['lijstjesKeuze', [['0', 'Uit'], ['', 'Aan']], lijstjes ? '' : '0', (x) => { lijstjes = x !== '0'; keuzeBewaren('lijstjes'); actieGeheugen.clear(); }],
     ['muisknoppenKeuze', [['0', 'Uit'], ['', 'Aan']], muisknoppen ? '' : '0', (x) => { muisknoppen = x !== '0'; keuzeBewaren('muisknoppen'); if (!muisknoppen) balkWeg(); }],
     ['gedaanOpen', [['alles', 'Alles'], ['twee', 'Laatste 2'], ['recent', 'Laatste 1']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {

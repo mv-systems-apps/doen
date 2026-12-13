@@ -1012,3 +1012,21 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Instelling lijstjes (KEUZES); categorie Notities in Instellingen; na wisselen actieGeheugen.clear().
 - In de browser getypt (telefoon 320 en 390 px): vier knoppen passen, tussenvoegen hernummert.
 - Kerntests (253), deel 5zEH (13 controles); 9 kern- en 18 schermmutaties rood.
+
+## 18et — 220: vet, leesstand in het bewerkscherm, kopiëren met opmaak (Mark, 13 dec)
+
+- Kern: vetDelen (stukken met hun plek), notitieHtml. notitieTekstIn bouwt nu uit stukjes tekst die hun plek in de
+  getypte tekst kennen (van); zonder lijstje en zonder sterretje blijft het één textContent (snelle weg).
+- Leesstand in notitieKnoppen (dus bewerkscherm en Gedaan-venster): .notlees naast het tekstvak, klasse leest op de
+  omhulling; caretPositionFromPoint/caretRangeFromPoint voor de plek van de tik; regelErbij roept eerst leesUit.
+- naarKlembord: ClipboardItem met text/plain en text/html, anders writeText.
+- In de browser (telefoon, aanraken): leesstand en tekstvak even groot, de tik op "volkoren" zet de cursor midden in
+  dat woord, het klembord heeft beide vormen.
+- Kerntests (255), deel 5zEI (17 controles), 9 kern- en 18 schermmutaties; opmaakcontrole voor de leesstand.
+- 220 (vervolg): een verborgen tekstvak kan geen focus krijgen (de oude tests en de tagkeuze liepen daarop vast): het
+  tekstvak komt zelf uit de leesstand als het de focus krijgt (vak.focus). Daardoor waren drie stukjes code dubbel
+  (mutaties bleven groen): weggehaald. Voor de schermlezer is de leesstand een alleen-lezen tekstvak (axe: de naam van
+  een knop moet zijn tekst bevatten). Opmaaktest: metingen aan het notitievak nemen nu de omhulling; met vier
+  notitieknoppen en het toetsenbord 0, 0, 1 en 2 merkknoppen in de kop (280–420 px).
+- Volledige reeks: kern 255, schermreeks alle onderwerpen groen (bewerken 226, archief 205, lijsten 514, mappen 283,
+  sync 172, app 204, gegevens 78), opmaak en toegankelijk zonder fouten.

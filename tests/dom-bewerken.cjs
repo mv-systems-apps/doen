@@ -906,4 +906,76 @@ module.exports = async () => {
     w.close();
     { const w2 = await start(od, { lijstjes: '0' }); await rust(800); controle('de instelling is bij het starten gelezen', w2.eval('lijstjes') === false); w2.close(); }
   }
+  /* 5zEI. Vet, de leesstand in het bewerkscherm en kopiëren met opmaak (13 dec, Mark). */
+  if (deel('5zEI vet, leesstand in het bewerkscherm, kopiëren met opmaak (13 dec)')) {
+    const od = onedrive('actie;Schilder;notitie=x\nactie;Kaal;notitie=gewoon\nactie;Leeg\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    const act = (naam) => w.__doen.acties.find((a) => a.naam === naam), BOL = '• ';
+    const NOOT = '*Let op:* na vijf uur\n- verf *wit*\n5 * 3';
+    w.__doen.handelen([{ actie: 'zet', soort: 'item', id: act('Schilder').id, veld: 'notitie', oud: 'x', nieuw: NOOT }]); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(60);
+    const rijN = () => d.querySelector('#scherm-doen .actierij[data-id="' + act('Schilder').id + '"] .ntekst');
+    const vorm = (el) => [...el.childNodes].map((n) => (n.nodeType === 3 ? n.textContent : n.tagName === 'B' ? '<' + n.textContent + '>' : '{' + n.className + ':' + [...n.childNodes].map((k) => (k.nodeType === 3 ? k.textContent : k.tagName === 'B' ? '<' + k.textContent + '>' : '(' + k.textContent + ')')).join('') + '}')).join('');
+    controle('in de lijst: vet is vet (b), de sterretjes zijn weg; een rekensom blijft staan; het bolletje staat ervoor', vorm(rijN()) === '<Let op:> na vijf uur\n' + BOL + 'verf <wit>\n5 * 3', vorm(rijN()));
+    w.eval("actieLezen(acties.find((x) => x.naam === 'Schilder'))"); await stil(40);
+    controle('leesvenster: vet in een gewone regel en in een opsommingsregel', vorm(d.querySelector('#keuze .ntekst')) === '{nrun:<Let op:> na vijf uur}{nbol:' + BOL + 'verf <wit>}{nrun:5 * 3}', vorm(d.querySelector('#keuze .ntekst')));
+    w.__doen.sluitKeuze(); await stil(20);
+    controle('het bestand blijft gewone tekst (sterretjes en streepje)', act('Schilder').notitie === NOOT);
+    /* Leesstand in het bewerkscherm. */
+    w.__doen.actieOpenen(act('Schilder').id); await stil(60);
+    let nt = d.getElementById('actieNotitie'); const lees = () => nt.parentNode.querySelector('.notlees'), leest = () => nt.parentNode.classList.contains('leest');
+    controle('bewerkscherm: de notitie staat in leesstand (opgemaakt, het tekstvak verborgen), als alleen-lezen tekstvak "Notitie, Enter om te bewerken"', leest() && vorm(lees()) === '{nrun:<Let op:> na vijf uur}{nbol:' + BOL + 'verf <wit>}{nrun:5 * 3}' && lees().getAttribute('role') === 'textbox' && lees().getAttribute('aria-readonly') === 'true' && lees().getAttribute('aria-label') === 'Notitie, Enter om te bewerken' && lees().tabIndex === 0, leest() + ' ' + (lees() ? vorm(lees()) : 'geen'));
+    /* De tik: het stukje tekst onder de tik kent zijn plek ("wit" begint op plek 29 van de getypte tekst). */
+    { const b = [...lees().querySelectorAll('b')].find((x) => x.textContent === 'wit'), knoop = b.firstChild;
+      d.caretPositionFromPoint = () => ({ offsetNode: knoop, offset: 2 });
+      lees().dispatchEvent(new w.MouseEvent('click', { bubbles: true, clientX: 10, clientY: 10 })); await stil(30);
+      controle('een tik op de notitie: het tekstvak met de focus, de cursor op de plek van de tik (in "wit", na de i)', !leest() && d.activeElement === nt && nt.selectionStart === NOOT.indexOf('wit') + 2 && nt.value === NOOT, [leest(), d.activeElement && d.activeElement.id, nt.selectionStart].join(' '));
+      delete d.caretPositionFromPoint; }
+    nt.blur(); await stil(40);
+    controle('het veld verlaten: weer leesstand', leest());
+    lees().dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await stil(30);
+    controle('Enter op de leesstand: het tekstvak, de cursor aan het eind', !leest() && d.activeElement === nt && nt.selectionStart === NOOT.length);
+    nt.value = NOOT + '\n1. erbij'; nt.dispatchEvent(new w.Event('input', { bubbles: true })); nt.blur(); await stil(40);
+    controle('na een wijziging toont de leesstand de nieuwe tekst', leest() && /\{nnum:\(1\. \)\(erbij\)\}$/.test(vorm(lees())), vorm(lees()));
+    { const kn = [...d.querySelectorAll('#actieScherm .notknop')].find((b) => b.getAttribute('aria-label') === 'Opsomming'); nt.setSelectionRange(0, 0); kn.click(); await stil(40);
+      controle('een notitieknop vanuit de leesstand: eerst het tekstvak, dan het teken', !leest() && /^- \*Let op:\*/.test(nt.value), nt.value.slice(0, 20)); }
+    d.getElementById('actieDicht').click(); await stil(60); { const nee = [...d.querySelectorAll('#keuze button')].find((b) => /Niet opslaan|Weggooien|Nee/.test(b.textContent)); if (nee) nee.click(); await stil(60); }
+    w.__doen.actieOpenen(act('Leeg').id); await stil(60); nt = d.getElementById('actieNotitie');
+    { w.__doen.actieOpenen(act('Schilder').id); await stil(60); nt = d.getElementById('actieNotitie'); const was = leest(); nt.focus(); await stil(20);
+      controle('de app geeft het tekstvak zelf de focus (een verborgen vak kan dat niet krijgen): eerst uit de leesstand', was && !leest() && d.activeElement === nt, [was, leest(), d.activeElement && d.activeElement.id].join(' '));
+      d.getElementById('actieDicht').click(); await stil(60); w.__doen.actieOpenen(act('Leeg').id); await stil(60); nt = d.getElementById('actieNotitie'); }
+    controle('een lege notitie: meteen het tekstvak (er valt niets te lezen)', !leest());
+    d.getElementById('actieDicht').click(); await stil(60);
+    /* Het venster van een Gedaan-regel volgt dezelfde instelling. */
+    /* Kopiëren met opmaak. */
+    const klem = []; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: (x) => { klem.push(['tekst', x]); return Promise.resolve(); }, write: (items) => { klem.push(['beide', items[0]]); return Promise.resolve(); } } });
+    w.ClipboardItem = function (delen) { this.delen = delen; }; w.eval('var ClipboardItem = window.ClipboardItem');
+    const lees2 = async (blob) => (blob.text ? blob.text() : new Promise((ok) => { const fr = new w.FileReader(); fr.onload = () => ok(fr.result); fr.readAsText(blob); }));
+    w.__doen.actieOpenen(act('Schilder').id); await stil(60);
+    d.querySelector('#actieScherm .notkopie').click(); await stil(60);
+    { const k = klem.pop(), delen = k && k[0] === 'beide' ? k[1].delen : {};
+      const tk = delen['text/plain'] ? await lees2(delen['text/plain']) : '', hk = delen['text/html'] ? await lees2(delen['text/html']) : '';
+      controle('notitie met opmaak kopiëren: de gewone tekst (met de tekens) en de opgemaakte versie naast elkaar', tk === NOOT && hk === '<div><b>Let op:</b> na vijf uur</div><ul><li>verf <b>wit</b></li></ul><div>5 * 3</div>' && /Notitie gekopieerd\./.test((d.getElementById('m-klembord') || {}).textContent || ''), (k ? k[0] : 'niets') + ' ' + tk + ' | ' + hk); }
+    d.getElementById('actieDicht').click(); await stil(60);
+    w.__doen.actieOpenen(act('Kaal').id); await stil(60); d.querySelector('#actieScherm .notkopie').click(); await stil(60);
+    { const k = klem.pop(); controle('een notitie zonder opmaak: alleen gewone tekst, zoals voorheen', !!k && k[0] === 'tekst' && k[1] === 'gewoon', JSON.stringify(k)); }
+    d.getElementById('actieDicht').click(); await stil(60);
+    w.eval('ClipboardItem = undefined'); w.__doen.actieOpenen(act('Schilder').id); await stil(60); d.querySelector('#actieScherm .notkopie').click(); await stil(60);
+    { const k = klem.pop(); controle('een browser zonder ClipboardItem: de gewone tekst', !!k && k[0] === 'tekst' && k[1] === NOOT, JSON.stringify(k)); }
+    d.getElementById('actieDicht').click(); await stil(60);
+    /* Instellingen › Notities. */
+    d.getElementById('tab-instellingen').click(); await stil(80);
+    const keuze = (id) => [...d.querySelectorAll('#' + id + ' [role="radio"]')], stand = (id) => keuze(id).map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
+    controle('Instellingen › Notities: Notitie in bewerkscherm (Bewerken, Eerst lezen*), Lijstjes, Vet (Uit, Aan*), in die volgorde', [...d.querySelectorAll('[data-klap="notities"] .label2')].map((x) => x.textContent).join() === 'Notitie in bewerkscherm,Lijstjes,Vet' && stand('notitieLezenKeuze') === 'Bewerken,Eerst lezen*' && stand('vetKeuze') === 'Uit,Aan*', [...d.querySelectorAll('[data-klap="notities"] .label2')].map((x) => x.textContent).join() + ' ' + stand('notitieLezenKeuze') + ' ' + stand('vetKeuze'));
+    keuze('lijstjesKeuze')[0].click(); await stil(40); d.getElementById('tab-doen').click(); await stil(80);
+    controle('Lijstjes uit en Vet aan: het streepje blijft een streepje, vet blijft vet', vorm(rijN()) === '<Let op:> na vijf uur\n- verf <wit>\n5 * 3', vorm(rijN()));
+    d.getElementById('tab-instellingen').click(); await stil(80); keuze('lijstjesKeuze')[1].click(); await stil(40);
+    keuze('vetKeuze')[0].click(); await stil(40); keuze('notitieLezenKeuze')[0].click(); await stil(40);
+    d.getElementById('tab-doen').click(); await stil(80);
+    controle('Vet uit: bewaard, en in de lijst staan de sterretjes er weer (geen b)', w.eval('vetAan') === false && (await w.__doen.kvGet('vet')) === '0' && vorm(rijN()) === '*Let op:* na vijf uur\n' + BOL + 'verf *wit*\n5 * 3', vorm(rijN()));
+    w.__doen.actieOpenen(act('Schilder').id); await stil(60); nt = d.getElementById('actieNotitie');
+    controle('Notitie in bewerkscherm op Bewerken: bewaard, en het tekstvak staat er meteen', w.eval('notitieLezen') === false && (await w.__doen.kvGet('notitieLezen')) === '0' && !leest());
+    w.close();
+    { const w2 = await start(od, { vet: '0', notitieLezen: '0' }); await rust(800); controle('de instellingen zijn bij het starten gelezen', w2.eval('vetAan') === false && w2.eval('notitieLezen') === false); w2.close(); }
+  }
 };
