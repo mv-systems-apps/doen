@@ -457,13 +457,17 @@ module.exports = async () => {
 
   /* 6b. Kapotte JSON en een nieuwer formaat: melding, niets geschreven. */
   for (const [naam, tekst, woord] of [['kapot', '{"versie": "' + FORMAAT + '", "items": {', 'beschadigd'], ['nieuwer', '{"versie": "FFFFFFFF-FFFF"}', 'nieuwere versie'],
-    ['verkeerde opbouw', '{"versie": "' + FORMAAT + '", "items": []}', 'opbouw']]) {
+    ['verkeerde opbouw', '{"versie": "' + FORMAAT + '", "items": []}', 'opbouw'], ['te groot', '{"versie": "' + FORMAAT + '"}', 'te groot (meer dan 20 MB)']]) {
     od = onedrive(null);
     od.bestanden['doen.json'] = { tekst, eTag: '"x1"', id: 'id-doen.json' };
+    if (naam === 'te groot') od.bestanden['doen.json'].grootte = 20000001; // groter dan 20 MB volgens OneDrive: niet downloaden (13 dec)
     w = await start(od);
     await rust(800);
     const m = w.document.getElementById('m-bestand');
     controle(naam + ': melding en geen schrijfactie', !!m && m.textContent.includes(woord) && od.puts === 0, 'puts=' + od.puts + ' ' + (m && m.textContent));
+    if (naam === 'te groot') { const uit = await w.eval("kvGet('map').then((m) => OPSLAG.inhoud(m, 'id-doen.json')).then(() => 'gelukt', (e) => e.message)");
+      controle('te groot: ook als backup niet op te halen (Backups)', /te groot/.test(uit) && !od.verzoeken.some((v) => /download\.test/.test(v)), uit); }
+    if (naam === 'te groot') controle('te groot: de inhoud is niet opgehaald', !od.verzoeken.some((v) => /download\.test/.test(v)), JSON.stringify(od.verzoeken.slice(-3)));
     if (naam === 'verkeerde opbouw') {
       w.__doen.planSync(0); await rust(800);
       const log = (await w.__doen.kvGet('logboek')) || [];

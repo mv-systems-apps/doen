@@ -922,6 +922,18 @@ module.exports = async () => {
       controle('submap bestond al (409): de backup staat erin, geen melding', od.mapGemaakt === 1 && !!od.bestanden['backups/doen_backup_' + kv + '.json'] && !/Dagbackup/.test(String(w.__doen.sync.fout)), [od.mapGemaakt, Object.keys(od.bestanden).join()]);
       w.close();
     }
+    /* 2b. Een ander apparaat maakte de backup van vandaag al (13 dec): eerst kijken, niets uploaden. */
+    {
+      const od = onedrive('actie;Los\n');
+      const w = await start(od); await rust(1500);
+      od.mappen.add('backups'); od.bestanden['backups/doen_backup_' + kv + '.json'] = { tekst: 'van het andere apparaat', eTag: '"b1"', id: 'id-backup-vandaag' };
+      await w.__doen.kvSet('backupDag', {}); const voor = od.verzoeken.length;
+      w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kbs03', velden: { naam: 'Boter' } }]); await rust(3000);
+      const naar = od.verzoeken.slice(voor).filter((v) => /backups\/doen_backup_/.test(decodeURIComponent(v)));
+      controle('de backup van vandaag is er al: gekeken (GET), niets geüpload (geen PUT), de backup van het andere apparaat blijft; het apparaat onthoudt de dag',
+        naar.length > 0 && naar.every((v) => /^GET /.test(v)) && od.bestanden['backups/doen_backup_' + kv + '.json'].tekst === 'van het andere apparaat' && JSON.stringify((await w.__doen.kvGet('backupDag')) || {}).includes(kv), JSON.stringify(naar) + ' ' + JSON.stringify(await w.__doen.kvGet('backupDag')));
+      w.close();
+    }
     /* 3. Opruimen alleen in de submap, alleen het backuppatroon; een mapbackup gaat ook naar de submap; Backups toont alleen de submap. */
     {
       const od = onedrive('actie;Los\n');

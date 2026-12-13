@@ -93,7 +93,7 @@ function onedrive(begintekst) {
   /* Met $select alleen een downloadlink als hij er expliciet in staat; od.selectZonderLink: ook dan niet (zoals in
      stap 1 gemeten bij de app-map). */
   const metSelectie = (it, g) => { if (/\$select/.test(g) && (od.selectZonderLink || !/\$select=[^&]*@microsoft\.graph\.downloadUrl/.test(decodeURIComponent(g)))) delete it['@microsoft.graph.downloadUrl']; return it; };
-  const item = (naam) => ({ id: od.bestanden[naam].id, name: naam.split('/').pop(), eTag: od.bestanden[naam].eTag, lastModifiedDateTime: od.bestanden[naam].gewijzigd, '@microsoft.graph.downloadUrl': 'https://download.test/' + naam });
+  const item = (naam) => ({ id: od.bestanden[naam].id, name: naam.split('/').pop(), eTag: od.bestanden[naam].eTag, size: od.bestanden[naam].grootte || String(od.bestanden[naam].tekst || '').length, lastModifiedDateTime: od.bestanden[naam].gewijzigd, '@microsoft.graph.downloadUrl': 'https://download.test/' + naam });
   const naamVanId = (id) => Object.keys(od.bestanden).find((n) => od.bestanden[n].id === id);
   od.fetch = async (url, init) => {
     init = init || {};

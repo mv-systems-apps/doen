@@ -88,6 +88,15 @@ controle('regel: ook de laatste losse tekeningen in ICOON (8 dec, review punt 5)
   const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], mist = nieuw.filter((n) => !new RegExp('\\n  ' + n + ': \\{').test(tabel));
   return (los.length === 7 && !mist.length) || JSON.stringify({ los: los.map((r) => r.trim().slice(0, 40)), mist });
 });
+controle('niet in een frame van een andere site: dan is de pagina verborgen; als eigen venster niet (13 dec)', () => {
+  const m = /try\{if\(window\.top!==window\.self\)document\.documentElement\.hidden=true\}catch\(e\)\{document\.documentElement\.hidden=true\}/.exec(html);
+  if (!m) return 'de regel staat er niet';
+  const proef = (maak) => { const doc = { documentElement: { hidden: false } }, c = vm.createContext({ document: doc }); maak(c); vm.runInContext(m[0], c); return doc.documentElement.hidden; };
+  const eigen = proef((c) => { c.window = c; c.self = c; c.top = c; c.window.self = c; c.window.top = c; });
+  const inFrame = proef((c) => { c.window = { top: {}, self: null }; c.window.self = c.window; });
+  const dicht = proef((c) => { c.window = { get top() { throw new Error('geen toegang'); }, self: {} }; });
+  return (eigen === false && inFrame === true && dicht === true && html.indexOf(m[0]) < html.indexOf('const KLEUR')) || [eigen, inFrame, dicht].join();
+});
 controle('icoon(): het herhaalicoon neemt de gevraagde kleur over, zonder kleur de tekstkleur (13 dec)', () => {
   const tabel = (/const ICOON = \{[\s\S]*?\n\};/.exec(scripts) || [''])[0], acc = ((/const KLEUR = Object\.freeze\(\{[\s\S]*?\n\}\);/.exec(scripts) || [''])[0]) + '\n' + ((/const ACCENT = [^;]*;/.exec(scripts) || [''])[0]);
   const c = vm.createContext({}); const fn = (/function icoon\(naam, o = \{\}\) \{[\s\S]*?\n\}/.exec(scripts) || [''])[0];

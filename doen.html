@@ -2,13 +2,14 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CJUVYeN1DlVhgNWdcTg2/Y9JebB7hSZx40K88RXgZs4=' 'sha256-JV9IeysEK/qhJKBTUYZPbhyA1rxLLo503bA9C8aS7PM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-QPq1Fq4FFQY76CUCH0wkFq3G0QWW0IVG9wMGqVpDC/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
 <title>Doen</title>
 <link rel="manifest" href="manifest.json">
-<script>(()=>{try{const d=JSON.parse(localStorage.getItem('doen.donker')||'{}'),n=new Date(),p=(v)=>String(v).padStart(2,'0'),t=((n.getHours()*60+n.getMinutes())*60+n.getSeconds())*1e3+n.getMilliseconds(),o=(w)=>Array.isArray(w)&&w.length===2&&w.every(Number.isFinite)&&w[0]!==w[1]&&(w[0]<w[1]?t>=w[0]&&t<w[1]:t>=w[0]||t<w[1]),h=(s)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s)?(+s.slice(0,2)*60+ +s.slice(3))*6e4:NaN;if(d.s==='aan'||d.s==='systeem'&&matchMedia('(prefers-color-scheme: dark)').matches||d.s==='tijd'&&o([h(d.v),h(d.t)])||d.s==='zon'&&!!d.z&&o(d.z[n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())]))document.documentElement.classList.add('donker')}catch(e){}})()</script>
+<script>/* Niet in een frame van een andere site (frame-ancestors werkt niet in een meta-CSP): dan niets tonen. */try{if(window.top!==window.self)document.documentElement.hidden=true}catch(e){document.documentElement.hidden=true}
+(()=>{try{const d=JSON.parse(localStorage.getItem('doen.donker')||'{}'),n=new Date(),p=(v)=>String(v).padStart(2,'0'),t=((n.getHours()*60+n.getMinutes())*60+n.getSeconds())*1e3+n.getMilliseconds(),o=(w)=>Array.isArray(w)&&w.length===2&&w.every(Number.isFinite)&&w[0]!==w[1]&&(w[0]<w[1]?t>=w[0]&&t<w[1]:t>=w[0]||t<w[1]),h=(s)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s)?(+s.slice(0,2)*60+ +s.slice(3))*6e4:NaN;if(d.s==='aan'||d.s==='systeem'&&matchMedia('(prefers-color-scheme: dark)').matches||d.s==='tijd'&&o([h(d.v),h(d.t)])||d.s==='zon'&&!!d.z&&o(d.z[n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())]))document.documentElement.classList.add('donker')}catch(e){}})()</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   html:not(.klaar) body{visibility:hidden} /* tot het grote script loopt; het kopscript heeft donker dan al gezet */
@@ -1247,6 +1248,9 @@ const GRAPH = 'https://graph.microsoft.com/v1.0';
 const SCOPE = 'Files.ReadWrite.AppFolder offline_access';
 const REDIRECT = new URL(APP_FILE, location.href).href.split('?')[0].split('#')[0];
 const GRENS = 10000;
+/* Het grootste bestand dat de app downloadt (13 dec; een map met 5000 archiefregels is 1 à 2 MB). Groter: niet binnenhalen,
+   melden als niet te lezen (TE_GROOT is wat leesBestand dan krijgt in plaats van de inhoud). */
+const MAX_BESTAND = 20e6;
 /* Microsoft laat een webapp een aanmelding hooguit 24 uur vernieuwen. */
 const AANMELD_GRENS = 24 * 3600 * 1000;
 
@@ -1656,7 +1660,9 @@ function migreren(data, tabel) {
 }
 
 /* bytes (Uint8Array) of tekst → { ok, reden?, detail?, model } */
+const TE_GROOT = '\u0000te-groot'; // in plaats van de inhoud van een bestand dat te groot is om op te halen (MAX_BESTAND)
 function leesBestand(invoer) {
+  if (invoer === TE_GROOT) return { ok: false, reden: 'te-groot' };
   let tekst = invoer;
   if (typeof invoer !== 'string') {
     try { tekst = new TextDecoder('utf-8', { fatal: true }).decode(invoer); }
@@ -4527,6 +4533,7 @@ const ONEDRIVE = {
       j = await r2.json(); item = this.item(j);
       if (!item.eTag) throw new Error('lezen: geen eTag');
     }
+    if (+j.size > MAX_BESTAND) return { item, tekst: TE_GROOT, opnieuw };
     if (!j['@microsoft.graph.downloadUrl']) throw new Error('lezen: geen downloadlink');
     const inhoud = await metGrens(j['@microsoft.graph.downloadUrl'], { cache: 'no-store' }, +j.size || 0);
     if (!inhoud.ok) throw new Error('downloaden: ' + codeTekst(inhoud.status));
@@ -4585,7 +4592,9 @@ const ONEDRIVE = {
   async inhoud(appMap, id) {
     const res = await graph(this.pad.item(appMap, id));
     if (!res.ok) throw new Error(codeTekst(res.status));
-    const inhoud = await metGrens((await res.json())['@microsoft.graph.downloadUrl'], { cache: 'no-store' });
+    const j = await res.json();
+    if (+j.size > MAX_BESTAND) throw new Error('het bestand is te groot (meer dan 20 MB)');
+    const inhoud = await metGrens(j['@microsoft.graph.downloadUrl'], { cache: 'no-store' }, +j.size || 0);
     if (!inhoud.ok) throw new Error('downloaden: ' + codeTekst(inhoud.status));
     return new Uint8Array(await inhoud.arrayBuffer());
   },
@@ -4593,6 +4602,10 @@ const ONEDRIVE = {
     const res = await graph(this.pad.opNaam(appMap, naam));
     if (!res.ok) throw new Error(codeTekst(res.status));
     return this.inhoud(appMap, (await res.json()).id);
+  },
+  /* Is er een bestand met deze naam? Alleen de kenmerken, geen inhoud; bij een fout: nee. */
+  async bestaat(appMap, naam) {
+    try { return (await graph(this.pad.opNaam(appMap, naam) + '?$select=id')).ok; } catch (e) { return false; }
   },
   async weg(appMap, id) { await graph(this.pad.item(appMap, id), { method: 'DELETE' }); }
 };
@@ -4634,7 +4647,9 @@ async function dagbackup(appMap, tekst, b) {
   if ((await backupDagVan(b)) === kort) return;
   const inhoud = w && w.dag === vandaag ? w.tekst : tekst;
   const pad = BACKUP_MAP + '/' + backupNaam(kort, b);
-  let res = await OPSLAG.maken(appMap, pad, inhoud);
+  /* Eerst kijken (13 dec): maakte een ander apparaat de backup van vandaag al, dan niets uploaden (de upload zou pas
+     achteraf horen dat hij er al was). Een klein verzoek zonder inhoud; mislukt het, dan gewoon proberen te maken. */
+  let res = (await OPSLAG.bestaat(appMap, pad)) ? { bestond: true } : await OPSLAG.maken(appMap, pad, inhoud);
   /* De submap is er (nog) niet: één keer maken (409 = een ander apparaat was eerder) en opnieuw. */
   if (res.fout === 404 && await OPSLAG.mapMaken(appMap, BACKUP_MAP)) res = await OPSLAG.maken(appMap, pad, inhoud);
   /* bestond: een ander apparaat maakte de backup van vandaag al. Anders mislukt: in het logboek, en een uur wachten. */
@@ -4686,7 +4701,8 @@ const LEESREDEN = {
   'onjuiste-opbouw': 'heeft een opbouw die de app niet kent.',
   'nieuwer-formaat': 'is gemaakt door een nieuwere versie van de app. Werk de app bij.',
   'onbekend-formaat': 'heeft een onbekend formaat.',
-  'te-oud-formaat': 'is in een oud formaat dat deze versie niet meer leest.'
+  'te-oud-formaat': 'is in een oud formaat dat deze versie niet meer leest.',
+  'te-groot': 'is te groot (meer dan 20 MB) en wordt niet opgehaald.'
 };
 
 /* Nog geen bestand: een leeg aanmaken. Een bestand dat er was en nu weg is,

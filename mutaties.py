@@ -261,6 +261,8 @@ MUTATIES = [
   ('terugzetten: maand niet vanaf de 1e', "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - t.m, 1));", "return datumTekst(new Date(nu.getFullYear(), nu.getMonth() - t.m, nu.getDate()));"),
   ('terugzetten: een week telt als twee', "nu.getMonth(), nu.getDate() - 7 * t.w);", "nu.getMonth(), nu.getDate() - 14 * t.w);"),
   ('donker: onbekende stand toegelaten', "donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit',", "donker = { stand: o.stand || 'uit',"),
+    ('frame: ook in een frame van een andere site te zien', "try{if(window.top!==window.self)document.documentElement.hidden=true}", "try{if(false)document.documentElement.hidden=true}"),
+    ('frame: geen toegang tot het venster erboven laat de app zien', "catch(e){document.documentElement.hidden=true}\n(()=>{", "catch(e){}\n(()=>{"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
