@@ -1201,3 +1201,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   tussenruimte in. Een lege groep neemt nu geen ruimte; de opmaaktest meet de afstand tot de pijl.
 - Taglijstje bij doortypen: één rij, de tag links en de herkomst (lijst of map) rechts; bij alleen # blijven de groepjes.
   Mockup van vijf situaties voorgelegd en zo gebouwd, ook voor het tabblad Mappen.
+- Gemeld: het taglijstje kwam in een notitie niet altijd op. Oorzaak: het sloot bij elke verschuiving van het scherm,
+  ook als de app zelf schoof (veld groeit, cursor in beeld, toetsenbord op); sinds 18fc schuift de app vaker. In een
+  notitie schuift het lijstje nu mee met de typregel en sluit het pas als die uit beeld is.

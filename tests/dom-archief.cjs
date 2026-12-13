@@ -511,6 +511,15 @@ module.exports = async () => {
       controle('Tab met een aangewezen tag: die, niet de bovenste', nt.value === 'heg #werk ', nt.value);
       await typ(nt, 'heg #'); toets('ArrowDown'); const st = toets('Tab', { shiftKey: true });
       controle('Shift+Tab blijft van de browser', st === false && nt.value === 'heg #');
+      /* Schuiven sluit het lijstje in een notitie niet (13 dec, gemeld: het kwam niet altijd op): de app schuift daar
+         zelf. Pas als de typregel uit beeld is, gaat het dicht. */
+      await typ(nt, 'heg #'); const tl = d.getElementById('tagLijst'), mid = d.getElementById('midden');
+      w.eval('window.__so = scrollOuder; window.__co = cursorOnder; cursorOnder = () => 200; scrollOuder = () => ({ getBoundingClientRect: () => ({ top: 100, bottom: 500 }) })');
+      mid.dispatchEvent(new w.Event('scroll')); await stil(20);
+      controle('het scherm schuift terwijl het lijstje open staat (de typregel blijft in beeld): het lijstje blijft', tl.hidden === false);
+      w.eval('cursorOnder = () => 60'); mid.dispatchEvent(new w.Event('scroll')); await stil(20);
+      controle('de typregel schuift uit beeld: het lijstje gaat dicht', tl.hidden === true);
+      w.eval('scrollOuder = window.__so; cursorOnder = window.__co');
       await typ(nt, 'heg #bellen '); }
     w.eval('bewerkStand.oud = null; actieDicht()'); await stil(40); w.eval('sluitKeuze()');
     w.eval('actieOpenen')('it003'); await stil(60);

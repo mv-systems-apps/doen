@@ -1192,6 +1192,8 @@ M = [
     ('taglijstje: plat zonder herkomst', "if (t.bron && !t.bron.telt) { n.classList.add('bron');", "if (false) { n.classList.add('bron');"),
     ('taglijstje: Overig toont zijn naam in plaats van het aantal', "if (t.bron && !t.bron.telt) { n.classList.add('bron');", "if (t.bron) { n.classList.add('bron');"),
     ('taglijstje: in de platte rij opent een tik de map van het eerste groepje', "const bron = t.bron || g.kop;", "const bron = (t.bron && br.groepen[0]) || g.kop;"),
+    ('taglijstje: schuiven sluit het ook in een notitie', "if (y > sr.top && y <= sr.bottom + 1) { tagLijstHerplaatsen(); return; }", ""),
+    ('taglijstje: blijft ook als de typregel uit beeld is', "if (y > sr.top && y <= sr.bottom + 1) { tagLijstHerplaatsen(); return; }", "{ tagLijstHerplaatsen(); return; }"),
     ('filters: Nu op vandaag niet groen', "filterKleuren(b, aan, (dag && !morgen) || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag", "filterKleuren(b, aan, FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag"),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lichtDag) b.classList.add('licht');", ""),

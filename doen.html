@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-49QJ1X9LXCycy7jWop3btJzGEOoWEty3TeGtBDbcAG0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-5xkhnMhP+5SI11oDO08hhOILt2LTXJeVPtt135vwt1I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -10676,8 +10676,9 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
    eronder), of boven de balk onderaan. De plek wordt opnieuw bepaald als het scherm
    verschuift (toetsenbord open of dicht, tabbalk weg tijdens typen). */
 /* Hoe de open lijst nu geplaatst wordt (opnieuw bij verschuiven van het scherm). */
-let tagLijstPlaats = null;
+let tagLijstPlaats = null, tagLijstVak = null; // tagLijstVak: het notitieveld waar het lijstje bij de cursor staat (anders null)
 function tagLijstTonen(vak, opVak) {
+  tagLijstVak = opVak ? vak : null;
   tagLijstPlaats = () => {
     /* Zwevend, even breed als het vak; de rand in het accent van het vak (en bij het
        zoekvak ook de lichtblauwe focusrand van 3 px) blijft zichtbaar. */
@@ -10740,6 +10741,13 @@ bijFormaat(() => {
 document.addEventListener('scroll', (e) => {
   if (e.target === tagLijst) return;
   if (e.target === $('midden') && Date.now() - scrollDoorApp < 300) return;
+  /* In een notitie (13 dec) schuift het lijstje mee met de typregel in plaats van te sluiten: de app schuift daar zelf
+     (het veld groeit, de cursor komt in beeld, het toetsenbord komt op), en dan was het lijstje meteen weer weg. Het
+     sluit pas als de typregel uit beeld is. */
+  if (!tagLijst.hidden && tagLijstVak && document.activeElement === tagLijstVak) {
+    const y = cursorOnder(tagLijstVak), s = scrollOuder(tagLijstVak), sr = s ? s.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    if (y > sr.top && y <= sr.bottom + 1) { tagLijstHerplaatsen(); return; }
+  }
   tagLijst.hidden = true;
 }, true);
 /* De tags van één map (10 dec; b '' = zonder map): de standaardtags van de map en van de lijst, en wat er in de notities
