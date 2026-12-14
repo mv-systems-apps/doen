@@ -1224,3 +1224,21 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   paar px geschoven onder de vaste filterbalk. Niet na te bootsen.
 - Datumregel: overal een punt tussen hoe ver en wanneer (keuze D). Er stond wel een punt na het aantal (+3d, −2d) en geen
   na gisteren, vandaag en morgen. Overwogen: nergens een punt (korter, maar bij later twee getallen tegen elkaar).
+
+## 18ff — 135295E-001: pre-release review, stap 1: gegevens (14 dec)
+- Review van 13/14 dec: eigen onderzoek van het taglijstje (108 metingen) en twee onafhankelijke reviews met
+  bewijsscripts. Zestien punten één voor één voorgelegd en besloten; gebouwd in drie stappen. Dit is stap 1.
+- Punt 1 (hoog): een ronde kortte het archief in met de instellingen van vóór de ronde, of met de standaard op een nieuw
+  apparaat (800 → 500 regels, een item van 5 maanden weg). De instellingen komen nu uit het hoofdbestand van die ronde;
+  onbekend = niet opruimen en niet inkorten.
+- Punt 8: een map zonder kopie ging vóór het hoofdbestand, telde als onbekend en zijn wachtende wijzigingen vervielen.
+- Punt 5: na een afgebroken ronde werd de kopie van wat al geschreven was nooit bewaard (de volgende ronde sloeg dat
+  bestand over).
+- Punt 7: kvSet, kvSetWachtrij en kvDel luisterden niet naar onabort: de belofte hing, geen melding, sync.bezig bleef aan.
+- Punt 6 (keuze B): Alleen op wifi haalt een map zonder kopie niet op; de lijst zegt "Wacht op wifi" met Nu ophalen.
+  Het ontwerp beloofde ophalen; aangepast.
+- Punt 14: onbekende prioriteit of afvinkdatum liet het scherm omvallen; zonder verbinding terugzetten werd meteen
+  opgeruimd; terugzetten met lagere bewaarinstelling zegt dat vooraf; na afmelden in een ander venster schrijft een
+  lopende ronde geen backupdag of logregel meer.
+- 135295D-004 (Versturen na, de punt in de datumregel, 14 px onder een melding) is niet apart gepusht en zit hierin.
+- De volledige reeks vond nog een gevolg van de punt in de datumregel (18fe): de vastgelegde datumvormen (255 gevallen, app-reeks) waren niet bijgewerkt; die reeks was toen niet gedraaid. Opnieuw vastgelegd; alleen de 24 regels met gisteren, vandaag en morgen verschillen.

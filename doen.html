@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-D6/RfscRu9qw8qTR9QPs0I3FvMARvoh+2nQDPG86gNA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-L2MpiqdsHs8AVkdOB+4uWVjlmNKkqnE7VVnnPxP0A7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -663,6 +663,9 @@
   /* Notitieknoppen: in de kop van het bewerkscherm en van het venster Map; de opmaak per plek staat daar. */
   .notknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:var(--tint);display:flex;align-items:center;justify-content:center}
   .leegregel{padding:16px 14px;font-size:18px;color:var(--grijs)}
+  .leegregel.wifiwacht{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px}
+  .leegregel.wifiwacht button{min-height:44px;padding:0 16px;border-radius:var(--r);border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+  .rij.letop .waarde{white-space:normal;text-align:right}
   /* Mappen: een regel met het kleurbolletje, de naam, rechts het potlood (of de greep bij Volgorde). */
   .maprij{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;border:0;border-top:1px solid var(--rij);background:var(--oppervlak);text-align:left;color:var(--tekst)}
   .maprij:first-child{border-top:0}
@@ -1049,7 +1052,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295E-001</div>
   </section>
 </main>
 
@@ -1892,6 +1895,9 @@ function handelVervang(model, h) {
   for (const k of ['instellingen', 'map', 'mappen', 'lijsten', 'items', 'archief', 'extra', 'kapot']) model[k] = g.model[k];
   /* Mappen die nu bestaan maar niet in de backup staan, blijven. */
   for (const [id, r] of oudeMappen) if (!model.mappen.has(id)) model.mappen.set(id, r);
+  /* Zoals terugzetten met verbinding (terugLezen): tot en met de dag van terugzetten niet opruimen, anders is wat je
+     terugzette meteen weer weg (14 dec: zonder verbinding werd dit niet gezet). */
+  { const dag = String(model.nu || h.t || '').slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(dag)) model.instellingen.opruimen = { tot: dag }; }
   return { status: 'ok' };
 }
 function pasToe(model, h) {
@@ -2744,6 +2750,10 @@ function uitgesteldStand(x, vandaag) {
   return x.uitgesteld === '1' || x.uitgesteld > vandaag ? 'uitgesteld' : 'terug';
 }
 /* Open: nooit gedaan, of herhalend (klaar is dan de laatste keer). */
+/* Een waarde die deze versie niet kent (14 dec): op het scherm als leeg (geen prioriteit; niet afgevinkt), in het bestand
+   blijft hij staan. Zonder dit viel bij een onbekende prioriteit of afvinkdatum het hele scherm om. */
+const prioVan = (r) => (r.prio === 'hoog' || r.prio === 'laag' ? r.prio : '');
+const klaarVan = (r) => (TIJDSTIP.test(r.klaar || '') ? r.klaar : '');
 function actieLijst(model) {
   return opNaam(model.items).filter((r) => r.soort !== 'notitie').map((r) => actieVan(r, model));
 }
@@ -2751,8 +2761,8 @@ function actieVan(r, model) {
   {
     const datum = periodeSoort(r.datum) ? r.datum : '';
     const herhaal = datum && HERHAAL_BIJ[periodeSoort(datum)].indexOf(r.herhaal) !== -1 ? r.herhaal : '';
-    return { id: r.id, naam: r.naam, datum, herhaal, maanddag: /^([1-9]|[12]\d|3[01])$/.test(r.maanddag || '') ? +r.maanddag : 0, notitie: r.notitie || '', link: veiligeLink(r.link) || '', klaar: r.klaar || '',
-      open: !r.klaar || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: r.prio || '', inbox: r.inbox === '1', uitgesteld: uitgesteldWaarde(r.uitgesteld), // in de inbox is een eigen status (11 dec): ook met een datum
+    return { id: r.id, naam: r.naam, datum, herhaal, maanddag: /^([1-9]|[12]\d|3[01])$/.test(r.maanddag || '') ? +r.maanddag : 0, notitie: r.notitie || '', link: veiligeLink(r.link) || '', klaar: klaarVan(r),
+      open: !klaarVan(r) || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: prioVan(r), inbox: r.inbox === '1', uitgesteld: uitgesteldWaarde(r.uitgesteld), // in de inbox is een eigen status (11 dec): ook met een datum
       lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', van: r.van || '', rec: r };
   }
 }
@@ -2762,7 +2772,7 @@ function notitieLijst(model) {
 }
 function notitieVan(r, model) {
   return { id: r.id, naam: r.naam, soort: 'notitie', notitie: r.notitie || '', link: veiligeLink(r.link) || '',
-    lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', prio: r.prio || '', klaar: r.klaar || '', open: !r.klaar, datum: '', herhaal: '', inbox: r.inbox === '1', uitgesteld: uitgesteldWaarde(r.uitgesteld), rec: r }; // nieuw: ook een notitie kan in Nieuw staan (10 dec)
+    lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', prio: prioVan(r), klaar: klaarVan(r), open: !klaarVan(r), datum: '', herhaal: '', inbox: r.inbox === '1', uitgesteld: uitgesteldWaarde(r.uitgesteld), rec: r }; // nieuw: ook een notitie kan in Nieuw staan (10 dec)
 }
 
 /* Een actie afvinken (a: uit actieLijst; record: het record in het model). archiefRegelId: id voor Archief, of '' (uit). */
@@ -4730,7 +4740,11 @@ async function backupDagVan(b) {
   const d = await kvGet('backupDag');
   return typeof d === 'string' ? (b ? '' : d) : (d && isTekst(d[b]) ? d[b] : '');
 }
+/* Afgemeld in een ander venster terwijl hier nog een ronde loopt (14 dec): dan niets meer op het apparaat zetten (de
+   klok bij een kopie, de dag van de backup, een logregel). De ronde zelf stopt bij naRondeOpslaan. */
+async function rondeAfgemeld() { return sync.bezig && !(await kvLees('auth')); }
 async function backupDagZetten(b, kort) {
+  if (await rondeAfgemeld()) return;
   const d = await kvGet('backupDag');
   const o = typeof d === 'string' ? { '': d } : Object.assign({}, d || {});
   o[b] = kort;
@@ -4795,7 +4809,7 @@ async function logboekDoe(regels) {
   /* Een regel die er al staat, niet nog eens (anders loopt het logboek vol met herhalingen). */
   const al = new Set(oud.map((x) => x.slice(x.indexOf(' · ') + 3)));
   const nieuw = Array.from(new Set(regels)).filter((x) => !al.has(x));
-  if (!nieuw.length) return;
+  if (!nieuw.length || (await rondeAfgemeld())) return;
   await bewaar('logboek', oud.concat(nieuw.map((x) => tijd + ' · ' + x)).slice(-logboekMax));
 }
 
@@ -5014,7 +5028,7 @@ function blijvendOverslaan(b) {
 }
 /* Alleen op wifi (13 dec): meldt de browser een mobiel netwerk en staat de instelling aan, dan wacht de vaste ronde;
    je wijzigingen blijven op het apparaat. "Nu synchroniseren" gaat één keer toch. Een map die nog niet op het apparaat
-   staat wordt bij openen wel opgehaald (anders kun je er niet in). De browser op de laptop meldt het soort verbinding
+   staat wordt niet vanzelf opgehaald: in de lijst staat "Wacht op wifi" met de knop Nu ophalen (14 dec). De browser op de laptop meldt het soort verbinding
    niet: daar is de instelling niet te zien en wacht er niets. */
 function verbindingSoort() { const c = navigator.connection; return c && typeof c.type === 'string' ? c.type : ''; }
 function wifiWacht() { return alleenWifi && verbindingSoort() === 'cellular'; }
@@ -5032,7 +5046,9 @@ async function syncRonde() {
     return;
   }
   if (wifiWacht() && !sync.eenmaal) {
-    sync.wifi = true; tekenWolk();
+    const was = sync.wifi; sync.wifi = true; tekenWolk();
+    /* De gekozen map staat nog niet op dit apparaat: in de lijst staat dat hij op wifi wacht, met een knop (14 dec). */
+    if (!was && gekozen && !kopieVan(gekozen)) tekenLijsten();
     if (wachtrij.length && !sync.persistGevraagd) { sync.persistGevraagd = true; opslagVastzetten(); }
     return;
   }
@@ -5259,7 +5275,7 @@ async function klokMeten(appMap, b) {
   if (!item) return;
   const dag = serverDag(item), k = kopieVan(b) || kopieVan('');
   if (dag > sync.nieuwsteDag) sync.nieuwsteDag = dag;
-  if (k) { k.scheef = scheefVan(item); if (dag > (k.serverDag || '')) k.serverDag = dag; await bewaarKopie(b); }
+  if (k && !(await rondeAfgemeld())) { k.scheef = scheefVan(item); if (dag > (k.serverDag || '')) k.serverDag = dag; await bewaarKopie(b); }
 }
 /* Ronde, stap 2: handelingen met een nog niet gecorrigeerde tijd (tuRuw) en nog geen gemeten klokverschil: eerst één
    keer de klok meten (klokMeten; geeft true: opnieuw ophalen), dan de tijden corrigeren. */
@@ -10264,6 +10280,14 @@ function tekenLijsten() {
   if (gekozen && !kopieVan(gekozen)) {
     $('doenFilters').hidden = true;
     const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Laden…';
+    /* Alleen op wifi, op mobiel netwerk (14 dec): de map wordt niet vanzelf opgehaald; hier staat waarom, met een knop
+       om het nu toch te doen (één bestand). */
+    if (sync.wifi) {
+      p.textContent = 'Wacht op wifi'; p.classList.add('wifiwacht');
+      const k = document.createElement('button'); k.type = 'button'; k.id = 'wifiNuOphalen'; k.textContent = 'Nu ophalen';
+      k.addEventListener('click', () => { p.textContent = 'Laden…'; p.classList.remove('wifiwacht'); sync.eenmaal = true; planSync(0, true); });
+      p.appendChild(k);
+    }
     doel.appendChild(p); return;
   }
   $('doenFilters').hidden = false;
@@ -12058,14 +12082,15 @@ function lokaalTerugVragen(naam, gewijzigd, tekst) {
   const kies = (id) => {
     const keus = id === '*' ? delen : delen.filter((x) => (x.b || '-') === id);
     const wat = id === '*' ? 'Alles' : keus[0].naam;
+    const lager = keus.filter((x) => !x.b).map((x) => { const g = leesBestand(x.tekst); return g.ok ? bewaarLager(g.model) : ''; }).filter(Boolean).map((x) => ' ' + x).join('');
     if (!navigator.onLine || !gekoppeld) {
       bevestigPaneel({ titel: wat + ' terugzetten?', ja: 'Terugzetten', rood: false, oranje: true,
-        tekst: (navigator.onLine ? 'Er is geen OneDrive-map gekoppeld.' : 'Je bent offline.') + ' De backup komt meteen in beeld en vervangt bij de volgende verbinding wat er in OneDrive staat, ook wat je sinds ' + label + ' op een ander apparaat veranderde.',
+        tekst: (navigator.onLine ? 'Er is geen OneDrive-map gekoppeld.' : 'Je bent offline.') + ' De backup komt meteen in beeld en vervangt bij de volgende verbinding wat er in OneDrive staat, ook wat je sinds ' + label + ' op een ander apparaat veranderde.' + lager,
         opJa: () => lokaalTerugOpApparaat(keus, label) });
       return;
     }
     bevestigPaneel({ titel: wat + ' terugzetten?', ja: 'Terugzetten', rood: false,
-      tekst: label + ' · ' + items(keus.reduce((t, x) => t + x.n, 0)) + '. De huidige stand wordt eerst bewaard.',
+      tekst: label + ' · ' + items(keus.reduce((t, x) => t + x.n, 0)) + '. De huidige stand wordt eerst bewaard.' + lager,
       opJa: async () => {
         /* OneDrive niet bereikbaar (storing, aanmelden lukt niet): op dit apparaat, zoals offline; alleen een melding. */
         if (!(await oneDriveBereikbaar())) { lokaalTerugOpApparaat(keus, label, true); return; }
@@ -12356,6 +12381,7 @@ async function backupBekijken(b) {
   if (m.lijsten && m.lijsten.size) inhoudEl.appendChild(regel('Lijsten', m.lijsten.size));
   inhoudEl.appendChild(regel('Items', m.items.size));
   if (m.archief && m.archief.size) inhoudEl.appendChild(regel('Gearchiveerd', m.archief.size));
+  { const lager = bewaarLager(m); if (lager) { const r = regel('Let op', lager); r.classList.add('letop'); inhoudEl.appendChild(r); } }
   const knop = k.querySelector('.knop');
   knop.disabled = false;
   knop.addEventListener('click', async () => {
@@ -12407,6 +12433,15 @@ function mapKopRecord(kop) {
 
 /* Lezen: de backup moet leesbaar zijn en bij dit bestand horen; daarna ruimt de app vandaag niets op (anders
    verdwijnt meteen weer wat je terugzette). Geeft { model, tekst } of { fout }. */
+/* Een backup van het hoofdbestand met lagere bewaarinstellingen dan nu (14 dec): na terugzetten worden de mappen bij hun
+   volgende ronde naar die oude grens ingekort. Dat staat erbij vóór je bevestigt. Geeft de tekst, of ''. */
+function bewaarLager(model) {
+  if (!centraalModel || model.map) return '';
+  const uit = [], a0 = +instelling(centraalModel, 'archief', 'bewaren'), a1 = +instelling(model, 'archief', 'bewaren'), g0 = gedaanBewaren(centraalModel), g1 = gedaanBewaren(model);
+  if (a1 < a0) uit.push('Gedaan bijhouden gaat van ' + a0 + ' naar ' + (a1 || 'uit'));
+  if (bewaarPlek(g1) < bewaarPlek(g0)) uit.push('Terugzetten kan gaat van ' + BEWAAR_LANG[g0] + ' naar ' + BEWAAR_LANG[g1]);
+  return uit.length ? uit.join('; ') + '. Wat daarbuiten valt, verdwijnt.' : '';
+}
 function terugLezen(tekst, b) {
   const terug = leesBestand(tekst);
   if (!terug.ok) return { fout: 'Deze backup is niet te lezen.' };

@@ -610,6 +610,22 @@ controle('bestand: kapotte JSON wordt niet gelezen', () => gelijk([K.leesBestand
 controle('bestand: versie — nieuwer weigert (melding bijwerken), ouder of ontbrekend ook; leeg is niet geldig (B1)', () => gelijk(
   [K.leesBestand('{"versie": "FFFFFFFF-FFFF"}').reden, K.leesBestand('{"versie": "1352902-3FF"}').reden, K.leesBestand('{}').reden, K.leesBestand('').reden, K.leesBestand(' \n').reden].join(),
   'nieuwer-formaat,te-oud-formaat,onbekend-formaat,leeg,leeg'));
+/* Review 14 dec, punt 14. */
+controle('onbekende waarde in prio of klaar (14 dec): op het scherm leeg (geen prioriteit, niet afgevinkt), in het bestand ongewijzigd', () => {
+  const tekst = JSON.stringify({ versie: K.FORMAAT, items: { act01: { naam: 'A', prio: 'zzz' }, act02: { naam: 'B', klaar: 'gisteren' }, act03: { naam: 'C', prio: 'hoog', klaar: '2026-11-20T10:00' }, not01: { naam: 'N', soort: 'notitie', prio: 'zzz', klaar: 'x' } } });
+  const g = K.leesBestand(tekst), a = K.actieLijst(g.model).map((x) => [x.naam, x.prio, x.klaar, x.open].join(':')).join(), n = K.notitieLijst(g.model).map((x) => [x.naam, x.prio, x.klaar, x.open].join(':')).join();
+  const terug = JSON.parse(K.schrijfBestand(g.model)).items;
+  return gelijk([g.ok, a, n, terug.act01.prio, terug.act02.klaar].join(' | '), 'true | A:::true,B:::true,C:hoog:2026-11-20T10:00:false | N:::true | zzz | gisteren');
+});
+controle('terugzetten zonder verbinding (vervang in de wachtrij, 14 dec): tot en met die dag niet opruimen, zoals met verbinding', () => {
+  const backup = JSON.stringify({ versie: K.FORMAAT, map: { id: 'k1111', naam: 'Huis' }, items: { h0001: { naam: 'Oud gedaan', klaar: '2026-06-10T10:00' }, h0002: { naam: 'Open' } } });
+  const nuTekst = JSON.stringify({ versie: K.FORMAAT, map: { id: 'k1111', naam: 'Huis' }, items: {} });
+  const nu = new Date(2026, 10, 26, 12, 0), h = [{ actie: 'vervang', soort: 'bestand', b: 'k1111', tekst: backup, hid: 'aaaaaa', tu: '2026-11-26T11:00' }];
+  const r = K.synchroniseer(nuTekst, h, nu, '2026-11-26', { archief: { bewaren: '0' } }, 'abcdefgh'), j = JSON.parse(r.tekst);
+  /* De dag erna ruimt hij wel op. */
+  const r2 = K.synchroniseer(r.tekst, [], new Date(2026, 10, 27, 12, 0), '2026-11-27', { archief: { bewaren: '0' } }, 'abcdefgh'), j2 = JSON.parse(r2.tekst || r.tekst);
+  return gelijk([Object.keys(j.items).sort().join(), j.instellingen.opruimen.tot, Object.keys(j2.items).join()].join(' | '), 'h0001,h0002 | 2026-11-26 | h0002');
+});
 controle('ronde: een leeg bestand op OneDrive wordt niet overschreven (B1)', () => {
   const r = K.synchroniseer('', [{ actie: 'nieuw', soort: 'item', id: 'act01', velden: { naam: 'Bellen' } }], NU);
   return gelijk(r.ok + '|' + r.reden + '|' + (r.tekst === undefined), 'false|leeg|true');

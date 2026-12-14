@@ -1342,6 +1342,45 @@ module.exports = async () => {
       const w2 = await start(od2, {}, idb); Object.defineProperty(w2.navigator, 'onLine', { value: false, configurable: true }); await slaap(1500);
       controle('zonder verbinding opnieuw geopend: de eigen wijziging staat er (de map heet Thuis)', w2.eval("centraalModel.mappen.get('k1111').naam") === 'Thuis' && w2.eval('acties.map((a) => a.naam).sort().join()') === 'Kraan,Melk', w2.eval("centraalModel.mappen.get('k1111').naam"));
       w2.close(); }
+    /* 5. Alleen op wifi, op mobiel netwerk: een map zonder kopie wordt niet opgehaald, maar zegt dat hij wacht, met een knop. */
+    { const od = onedrive(null);
+      od.zet('doen.json', JSON.stringify({ versie: FORMAAT, instellingen: {}, mappen: { k1111: { naam: 'Huis' }, k2222: { naam: 'Werk' } }, items: {} }));
+      od.zet('doen_k1111.json', huis({ h0001: { naam: 'Kraan' } }));
+      od.zet('doen_k2222.json', JSON.stringify({ versie: FORMAAT, map: { id: 'k2222', naam: 'Werk' }, items: { w0001: { naam: 'Mail' } } }));
+      const w = await start(od, { formaatNagekeken: FORMAAT + '+notities' }), d = w.document;
+      await rust(8000); w.eval("kiesMap('k1111')"); await slaap(300); await rust(8000);
+      Object.defineProperty(w.navigator, 'connection', { value: { type: 'cellular', addEventListener() {} }, configurable: true });
+      w.eval("alleenWifi = true; keuzeBewaren('alleenWifi')"); await stil(60);
+      const v1 = od.verzoeken.length;
+      w.eval("kiesMap('k2222')"); await slaap(1000); await rust(4000); await slaap(300);
+      const regel = () => d.querySelector('#doenLijst .leegregel'), knop = () => d.getElementById('wifiNuOphalen');
+      controle('Werk gekozen op mobiel netwerk: geen verzoeken, en in de lijst staat "Wacht op wifi" met de knop Nu ophalen', od.verzoeken.length === v1 && w.eval('wifiWacht()') === true && !!regel() && /^Wacht op wifi/.test(regel().textContent) && !!knop() && knop().textContent === 'Nu ophalen', (regel() ? regel().textContent : 'geen regel') + ' ' + (od.verzoeken.length - v1));
+      knop().click(); await slaap(600); await rust(6000); await slaap(300);
+      controle('Nu ophalen: de map wordt opgehaald (alleen deze keer) en staat in beeld; de regel is weg', w.eval('acties.map((a) => a.naam).join()') === 'Mail' && !knop() && w.eval('!!kopieVan("k2222")'), w.eval('acties.map((a) => a.naam).join()') + ' ' + w.eval('sync.fout'));
+      w.close(); }
+    /* 6. Terugzetten van een hoofdbestand met lagere bewaarinstellingen: het staat erbij vóór je bevestigt. */
+    { const od = onedrive(null);
+      od.zet('doen.json', hoofd({ archief: { bewaren: '1000' }, gedaan: { bewaren: '1j' } })); od.zet('doen_k1111.json', huis({ h0001: { naam: 'Kraan' } }));
+      const w = await start(od, {}); await rust(8000);
+      const lager = (inst, map) => w.eval('bewaarLager')(w.eval('leesBestand')(JSON.stringify(Object.assign({ versie: FORMAAT, instellingen: inst, items: {} }, map ? { map: { id: 'k1111', naam: 'Huis' } } : { mappen: {} }))).model);
+      controle('bewaarLager: lager aantal en kortere tijd worden genoemd; gelijk of hoger niets; een mapbestand niets', lager({ archief: { bewaren: '500' }, gedaan: { bewaren: '3m' } }) === 'Gedaan bijhouden gaat van 1000 naar 500; Terugzetten kan gaat van 1 jaar naar 3 maanden. Wat daarbuiten valt, verdwijnt.' && lager({ archief: { bewaren: '0' }, gedaan: { bewaren: '1j' } }) === 'Gedaan bijhouden gaat van 1000 naar uit. Wat daarbuiten valt, verdwijnt.' && lager({ archief: { bewaren: '1000' }, gedaan: { bewaren: '1j' } }) === '' && lager({ archief: { bewaren: '5000' } }) === 'Terugzetten kan gaat van 1 jaar naar 3 maanden. Wat daarbuiten valt, verdwijnt.' && lager({ archief: { bewaren: '500' } }, true) === '', lager({ archief: { bewaren: '500' }, gedaan: { bewaren: '3m' } }) + ' | ' + lager({ archief: { bewaren: '5000' } }));
+      od.zet('backups/doen_backup_20261120.json', hoofd({ archief: { bewaren: '500' }, gedaan: { bewaren: '1j' } }));
+      const d = w.document; d.getElementById('tab-instellingen').click(); await stil(50); await w.eval('backupsOpenen()'); await slaap(300);
+      d.querySelector('.backupbestand[data-b=""]').click(); await stil(80);
+      [...d.querySelectorAll('.backuprij')].find((r) => /20 nov/.test(r.textContent)).click(); await slaap(400);
+      const k = d.getElementById('keuze');
+      controle('venster Backups, een hoofdbestand met een lagere instelling: "Let op" met wat er verandert, vóór de knop Terugzetten', !!k && /Let op/.test(k.textContent) && /Gedaan bijhouden gaat van 1000 naar 500/.test(k.textContent) && !!k.querySelector('.rij.letop'), k && k.textContent.slice(0, 300));
+      w.eval('sluitKeuze(); backupSluiten()'); await stil(40);
+      w.close(); }
+    /* 7. Afgemeld in een ander venster terwijl hier een ronde loopt: geen backupdag en geen logregel meer. */
+    { const od = onedrive('actie;Brood\n'), w = await start(od, {}); await rust(4000);
+      const voor = JSON.stringify([await w.__doen.kvGet('backupDag'), ((await w.__doen.kvGet('logboek')) || []).length]);
+      await w.eval("(async () => { sync.bezig = true; await kvDel('auth'); await backupDagZetten('', '20990101'); await logboek(['proefregel na afmelden']); sync.bezig = false; })()"); await slaap(300);
+      const na = JSON.stringify([await w.__doen.kvGet('backupDag'), ((await w.__doen.kvGet('logboek')) || []).length]);
+      controle('afgemeld tijdens een ronde: de dag van de backup en het logboek blijven zoals ze waren', voor === na, voor + ' -> ' + na);
+      await w.eval("(async () => { await backupDagZetten('', '20990102'); await logboek(['proefregel zonder ronde']); })()"); await slaap(300);
+      controle('buiten een ronde (niet aangemeld gebruiken) schrijven ze gewoon', JSON.stringify(await w.__doen.kvGet('backupDag')).indexOf('20990102') !== -1 && /proefregel zonder ronde/.test(JSON.stringify(await w.__doen.kvGet('logboek'))));
+      w.close(); }
     /* 4. De browser breekt het vastleggen af (alleen abort op de transactie, zoals bij een volle opslag). */
     { const idb = new fakeIdb.IDBFactory(); let breek = false;
       await new Promise((ok) => { const r = idb.open('proef', 1); r.onupgradeneeded = () => r.result.createObjectStore('x'); r.onsuccess = () => {

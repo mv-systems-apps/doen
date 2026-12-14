@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (13-12-2026): in gebruik, versie 135295D-004, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (14-12-2026): in gebruik, versie 135295E-001, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -129,12 +129,18 @@ Formaat **135295D-225** (Gedaan bijhouden tot 5000; alleen het nummer, niets om 
   dagbackup. Meten (klokverschil, of een verdachte klok): één keer per ronde een klein eigen bestand `doen-klok.json`
   schrijven (met een streepje: nooit een mapbestand); de gegevensbestanden krijgen daardoor geen nieuwe versie. Onleesbaar, leeg, nieuwer of verdwenen bestand: niets schrijven, melding.
 - `navigator.storage.persist()`: de browser mag de opslag dan niet zelf opruimen (Instellingen toont ja/nee).
-- **Alleen op wifi** (Instellingen › Synchroniseren; per apparaat; standaard uit; alleen te zien als de browser het soort verbinding meldt, dus op Android): op mobiel netwerk wacht de vaste ronde (niets ophalen, niets versturen); het wolkje zegt "wacht op wifi · n". "Nu synchroniseren" gaat één keer toch (een tik op het wolkje opent Instellingen, zoals altijd). Terug op wifi of de instelling uit: vanzelf verder. Een map die nog niet op het apparaat staat wordt bij openen wel opgehaald.
+- **Alleen op wifi** (Instellingen › Synchroniseren; per apparaat; standaard uit; alleen te zien als de browser het soort verbinding meldt, dus op Android): op mobiel netwerk wacht de vaste ronde (niets ophalen, niets versturen); het wolkje zegt "wacht op wifi · n". "Nu synchroniseren" gaat één keer toch (een tik op het wolkje opent Instellingen, zoals altijd). Terug op wifi of de instelling uit: vanzelf verder. Een map die nog niet op het apparaat staat wordt niet vanzelf opgehaald: in de lijst staat "Wacht op wifi" met de knop Nu ophalen (alleen die map, één keer).
 - **Trage verbinding:** bij downloaden geldt de tijdsgrens per stuk (10 s zonder nieuwe bytes = afbreken); een trage maar levende download komt binnen. Een verzoek dat door de grens is afgebroken heet "trage verbinding" (wolkje en Instellingen), niet offline (het is het een of het ander, nooit allebei), en de app probeert het na de wachttijd vanzelf opnieuw.
 - **Maximale bestandsgrootte:** een bestand groter dan 20 MB wordt niet opgehaald; ophalen meldt dat zelf (te groot) en elke plek die de inhoud leest toont het als bij een onleesbaar bestand ("is te groot"), ook bij Backups.
 - **Afmelden met meer vensters:** afmelden stuurt een bericht naar de andere vensters; die maken hun geheugen leeg en tonen het aanmeldscherm. Elke ronde leest aanmelding en map vers van het apparaat, en een ronde die onderweg was zet na het afmelden niets terug.
 
 - **Versturen na** (Instellingen › Synchroniseren; per apparaat; 1,5 s, 10 s, 30 s, 1 min, 2 min; standaard 1,5 s): hoe lang na de laatste wijziging de app wacht met versturen. Langer is minder vaak het hele mapbestand uploaden. De vaste ronde (elke 3 minuten), het verlaten van de app en Nu synchroniseren versturen altijd meteen wat er wacht; daarom gaat de keuze niet verder dan 2 minuten. Ophalen verandert niet. Per apparaat omdat de afweging per apparaat verschilt (telefoon op mobiel netwerk, laptop op wifi), zoals Alleen op wifi; een keuze voor alle apparaten zou in het bestand moeten staan en dat is een formaatwissel.
+
+- **De ronde rekent met het hoofdbestand van nu.** In een ronde gaat het hoofdbestand vóór de mappen (alleen een map die hier net is aangemaakt gaat ervoor: eerst zijn bestand, dan de regel). De instellingen voor een mapbestand (bewaartijden) komen uit het hoofdbestand zoals het in die ronde is gelezen of geschreven; is het niet gelezen, dan ruimt de ronde niets op en kort hij het archief niet in. Een map telt pas als verdwenen als het verse hoofdbestand dat zegt; zonder gelezen hoofdbestand wachten de wijzigingen. Breekt een ronde af, dan is wat al geschreven was wel als kopie op het apparaat bewaard.
+- **Een afgebroken bewaring op het apparaat** (de browser breekt het vastleggen af, bijvoorbeeld bij volle opslag) is een fout: de melding "Opslaan niet gelukt" en het synchroniseren loopt door.
+- **Versturen na 2 minuten en het apparaat dichtklappen:** de wijziging blijft in de wachtrij op dat apparaat en gaat mee zodra de app daar weer opent. Bij het verlaten van de app plant de app wel een ronde, maar een sluitend venster maakt die niet altijd af. Bewust zo.
+- **Terugzetten:** ook zonder verbinding ruimt de app tot en met de dag van terugzetten niets op. Heeft een backup van het hoofdbestand lagere bewaarinstellingen dan nu, dan staat dat erbij vóór je bevestigt.
+- **Een waarde die deze versie niet kent** in prioriteit of afvinkdatum: op het scherm als leeg, in het bestand ongewijzigd.
 
 ### 4.2 Botsingen tussen eigen apparaten
 - De wijziging die echt het laatst is gedaan wint, niet wie het laatst synchroniseert: `tu` van de handeling tegen de
