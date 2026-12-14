@@ -1283,6 +1283,7 @@ M = [
     ('vinklijst: leesvenster kent zijn item niet', "if (k && a.open) { k.dataset.item = a.id; k.dataset.b = a.b || ''; }", ''),
     ('vinklijst: Enter gaat niet door', "if (/^\\[[ xX]\\] /.test(kop)) return [pos, pos, '\\n[ ] '];", ''),
     ('vinklijst: knop zet een streepje', "waar === 'vink' ? '[ ] ' :", "waar === 'vink' ? '- ' :"),
+    ('notitiemenu: geen lijn onder Tag', ".concat(waar === 'tag' ? ['-'] : [])", ".concat([])"),
     ('filters: Nu op vandaag niet groen', "filterKleuren(b, aan, (dag && !morgen) || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag", "filterKleuren(b, aan, FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag"),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lichtDag) b.classList.add('licht');", ""),

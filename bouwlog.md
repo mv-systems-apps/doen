@@ -1349,3 +1349,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Door de vijfde notitieknop past op de laptop met toetsenbordbediening in een smal venster één merkknop minder naast de
   notitieknoppen (bij 420 px alleen nog Afronden); opmaakcontrole aangepast.
 - Notitiemenu (gevraagd): datum en tijd bij elkaar (Datum bovenaan, Datum invoegen, Tijd invoegen), dan Tag, Opsomming, Nummer, Vinklijst.
+- Daarna ook een lijn onder Tag (gevraagd: dat is een ander ding dan de lijstjes).
+- "tot" toch zonder accentkleur (gevraagd: rustiger, net als morgen): vet in de kleur van de regel.

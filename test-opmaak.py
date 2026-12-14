@@ -569,9 +569,9 @@ async def main():
         # "tot" ook vet in de datumregel in de lijst (14 dec).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); const a = window.__doen.acties.find((x) => !x.herhaal && x.open); window.__doen.handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'uitgesteld', oud: '', nieuw: verschuif(datumTekst(new Date()), 4, 'dag') }], a.b));
           window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w(); for (const k of document.querySelectorAll('#doenLijst [data-blok="uitgesteld"] [data-klapkop][aria-expanded="false"], #doenLijst [data-blok="uitgesteld"] .klappijl[aria-expanded="false"]')) k.click(); await w();
-          const t = document.querySelector('#doenLijst .actierij[data-id="' + a.id + '"] .totwoord'), uit = t ? getComputedStyle(t).fontWeight : 'geen';
+          const t = document.querySelector('#doenLijst .actierij[data-id="' + a.id + '"] .totwoord'), uit = t ? getComputedStyle(t).fontWeight + '/' + (getComputedStyle(t).color === getComputedStyle(t.parentElement).color) : 'geen';
           window.__doen.handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'uitgesteld', oud: verschuif(datumTekst(new Date()), 4, 'dag'), nieuw: '' }], a.b)); await w(); return uit; }''')
-        check('"tot" vet in de datumregel van een uitgesteld item in de lijst', r == '700', r)
+        check('"tot" vet in de kleur van de datumregel (grijs, net als morgen) bij een uitgesteld item in de lijst', r == '700/true', r)
         # Een tik op het lijsticoon in een kop (14 dec, gemeld): de lijst kiezen laat de lijst staan (sprong naar boven).
         r = await pg.evaluate('''async () => { const w = (ms) => new Promise((x) => setTimeout(x, ms)), m = document.getElementById('midden'); window.__doen.toonScherm('doen'); const plat0 = platLijst, v = document.getElementById('doenTekst'); platLijst = false; v.value = ''; v.dispatchEvent(new Event('input')); const g0 = gekozen, metLijst = window.__doen.mapLijst().find((c) => { const md = modelVan(c.id); return md && md.lijsten.size; }); if (metLijst && gekozen !== metLijst.id) { await kiesMap(metLijst.id); await w(300); } const extra = []; for (let i = 0; i < 25; i++) extra.push({ actie: 'nieuw', soort: 'item', id: 'kq' + String(i).padStart(3, '0'), velden: { naam: 'Vulsel ' + i } }); await handelen(metDoel(extra, gekozen)); lijstenStand.filter = 'alles'; tekenLijsten(); await w(150);
           const kop = [...document.querySelectorAll('#doenLijst .lijstkop')].filter((x) => x.dataset.lijst).pop(); if (!kop) { platLijst = plat0; return 'geen lijstkop ' + gekozen + ' ' + document.querySelectorAll('#doenLijst .lijstkop').length; } m.scrollTop = m.scrollHeight; await w(100); const id = kop.dataset.lijst, voor = m.scrollTop;
@@ -1710,11 +1710,11 @@ async def main():
           if (rij) { const wa = rij.querySelector('.wanneer'), tot = rij.querySelector('.uitgesteldtot'), tw = tot && tot.querySelector('.totwoord');
             const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); const proef = document.createElement('span'); proef.style.color = acc; document.body.appendChild(proef); const accRgb = getComputedStyle(proef).color; proef.remove();
             actieOpenen('ut0001'); await w(300); const bw = document.querySelector('#uitgesteldTekst .totwoord');
-            uit = [!!wa && !!tot && tot.getBoundingClientRect().top >= wa.getBoundingClientRect().bottom - 1, !!tw && getComputedStyle(tw).color === accRgb, !!bw && getComputedStyle(bw).color === accRgb, !!tot && getComputedStyle(tot).fontSize === getComputedStyle(wa).fontSize].join();
+            uit = [!!wa && !!tot && tot.getBoundingClientRect().top >= wa.getBoundingClientRect().bottom - 1, !!tw && getComputedStyle(tw).color === getComputedStyle(tw.parentElement).color, !!bw && getComputedStyle(bw).color === getComputedStyle(bw.parentElement).color, !!tot && getComputedStyle(tot).fontSize === getComputedStyle(wa).fontSize].join();
             bewerkStand.oud = null; actieDicht(); }
           handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'ut0001' }], gekozen)); afgeleid(); window.__doen.tekenLijsten(); await w();
           return uit; }''')
-        check('Uitgesteld: de tot-regel onder de datumregel, even groot; het woord tot in de accentkleur, in de lijst en in het bewerkscherm', r == 'true,true,true,true', r)
+        check('Uitgesteld: de tot-regel onder de datumregel, even groot; het woord tot in de kleur van de regel (14 dec: niet meer de accentkleur), in de lijst en in het bewerkscherm', r == 'true,true,true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-P6L43EDm1UgUwFv+SXfpT7AS7Sdh0ZdNpx3MQXctzVE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-8xVPGGAwYIkhhfKrvHr2/UXFLOVXUXbM5JluNTrXiq4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -270,7 +270,7 @@
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
   .actierij .uitgesteldtot{font-size:17px;color:var(--grijs);line-height:1.3;max-width:100%}
-  .totwoord{color:var(--accent);font-weight:700} /* het woord tot bij Uitgesteld, in de lijst en in het bewerkscherm (12 dec; 14 dec: overal vet) */
+  .totwoord{font-weight:700} /* het woord tot bij Uitgesteld (14 dec): vet in de kleur van de regel, net als morgen; rustig, geen accentkleur */
   /* De datumregel (13 dec): de datum is grijs; het eerste woord (.dw) draagt de nadruk, vet. Te laat rood (licht
      als de !, donker een lichter rood: contrast 5,7 op het oppervlak), vandaag groen (ook het icoon), morgen alleen vet. */
   .wanneer .dw{font-weight:700}
@@ -7963,7 +7963,7 @@ function notitieKnoppen(vak, na) {
       /* Datum en tijd bij elkaar (14 dec): Datum bovenaan, Datum invoegen, Tijd invoegen (ook Alt+L, Alt+D, Alt+T); daarna de andere knoppen. */
       .concat(NOT_KNOPPEN.filter(([waar]) => waar === 'datum').map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar]))
       .concat([[icoon('KALENDER', { kleur: ACCENT, maat: 20 }), 'Datum invoegen', () => regelErbij(vak, 'nu'), 'nu'], [icoon('KLOK', { kleur: ACCENT, maat: 20 }), 'Tijd invoegen', () => regelErbij(vak, 'tijd'), 'tijd'], '-'])
-      .concat(NOT_KNOPPEN.filter(([waar]) => waar !== 'datum').map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar])));
+      .concat(NOT_KNOPPEN.filter(([waar]) => waar !== 'datum').flatMap(([waar, naam, ic]) => [[ic, naam, () => regelErbij(vak, waar), waar]].concat(waar === 'tag' ? ['-'] : [])))); // een lijn onder Tag: lijstjes zijn een ander ding
   };
   vak.addEventListener('contextmenu', notMenu); lees.addEventListener('contextmenu', notMenu);
   vak.addEventListener('input', potBij);
