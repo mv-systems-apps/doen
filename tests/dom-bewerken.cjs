@@ -1023,7 +1023,7 @@ module.exports = async () => {
     rechts(lees(), { shiftKey: true }); await stil(40);
     controle('Shift met de rechtermuisknop: geen eigen menu', !menu());
     rechts(lees()); await stil(40);
-    controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje) en daaronder de vier knoppen, met hun sneltoets (14 dec)', !!menu() && items() === 'Bewerken,Datum bovenaan (Alt+L),Tag (Alt+T),Opsomming (Alt+O),Nummer (Alt+G)' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
+    controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje) en daaronder de vier knoppen (zonder sneltoets, 14 dec)', !!menu() && items() === 'Bewerken,Datum bovenaan,Tag,Opsomming,Nummer' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
     [...menu().querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Opsomming')).click(); await stil(80);
     controle('Opsomming uit het menu vanuit de leesstand: bewerken gaat aan en de regel met de cursor (de laatste, al een opsomming) wisselt zijn streepje', !leest() && d.activeElement === nt && nt.value === '*Let op:* bellen\nverf', JSON.stringify(nt.value));
     rechts(nt); await stil(40);
@@ -1103,13 +1103,16 @@ module.exports = async () => {
     const genomen = alt('KeyN'); await stil(40);
     controle('Alt+N vanuit de naam: naar de notitie, bewerken aan, de cursor aan het eind', genomen && d.activeElement === nt && nt.selectionStart === nt.value.length && !nt.parentNode.classList.contains('leest'), (d.activeElement && d.activeElement.id) + ' ' + nt.selectionStart);
     naam.focus(); await stil(20); alt('KeyO'); await stil(40);
-    controle('Alt+O vanuit de naam: naar de notitie en de laatste regel wordt een opsomming', d.activeElement === nt && nt.value === 'eerst schuren\n- wit', JSON.stringify(nt.value));
-    alt('KeyG'); await stil(40);
-    controle('Alt+G: dezelfde regel wordt genummerd', nt.value === 'eerst schuren\n1. wit', JSON.stringify(nt.value));
+    controle('Alt+O, Alt+G en (in de notitie) geen tag meer met Alt+T: Opsomming en Nummer hebben geen toets meer (zelf typen)', d.activeElement === naam && nt.value === 'eerst schuren\nwit', JSON.stringify(nt.value));
+    nt.focus(); nt.setSelectionRange(nt.value.length, nt.value.length); alt('KeyG'); await stil(40);
+    controle('Alt+G doet in de notitie niets', nt.value === 'eerst schuren\nwit');
     alt('KeyL'); await stil(40);
-    controle('Alt+L: de datum bovenaan', nt.value.startsWith(w.eval('datumKort(new Date())')), JSON.stringify(nt.value));
-    const voorT = nt.value; alt('KeyT'); await stil(40);
-    controle('Alt+T: een tag erbij (zoals de knop)', nt.value !== voorT && nt.value.includes('#'), JSON.stringify(nt.value));
+    controle('Alt+L: de datum bovenaan (de log)', nt.value.startsWith(w.eval('datumKort(new Date())')), JSON.stringify(nt.value));
+    { nt.value = 'bel om uur'; nt.setSelectionRange(4, 4); nt.dispatchEvent(new w.Event('input')); alt('KeyD'); await stil(40); const dk = w.eval('datumKort(new Date())');
+      controle('Alt+D: alleen de datum, zoals bij de log (dd-mm en een spatie), op de plek van de cursor', nt.value === 'bel ' + dk + 'om uur' && nt.selectionStart === 4 + dk.length, JSON.stringify(nt.value)); }
+    controle('Alt+D in het bewerkscherm: niet licht/donker', !w.eval('isDonker()'));
+    { nt.value = 'gebeld'; nt.setSelectionRange(0, 0); nt.dispatchEvent(new w.Event('input')); alt('KeyT'); await stil(40); const n = new Date(), t = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0') + ' ';
+      controle('Alt+T: de tijd (uu:mm en een spatie) op de plek van de cursor', nt.value === t + 'gebeld' && !nt.value.includes('#'), JSON.stringify(nt.value)); }
     controle('de weergave van Lijsten (Alt+L, Alt+O) is niet veranderd', w.eval('platLijst') === indeling0 && w.eval('JSON.stringify(lijstenStand.sorteer || null)') === sort0);
     w.eval('actieDicht()'); await stil(60);
     { const v = d.getElementById('keuze'); if (v) [...v.querySelectorAll('.knop')].find((b) => b.textContent === 'Weggooien').click(); await stil(60); }
@@ -1124,7 +1127,21 @@ module.exports = async () => {
     const voor = d.getElementById('actieNotitie').value, g2 = alt('KeyO'); await stil(40);
     controle('met een ander venster erboven (Sneltoetsen): niets met de notitie', !g2 && d.getElementById('actieNotitie').value === voor);
     controle('het overzicht Sneltoetsen heeft een groep Bewerkscherm', /Bewerkscherm/.test(d.querySelector('#keuze .toetsen').textContent) && /Alt\+N/.test(d.querySelector('#keuze .toetsen').textContent));
+    { const t = d.querySelector('#keuze .toetsen').textContent;
+      controle('het overzicht noemt ook de toetsen die niet meer in de menu\'s staan (en een kopje Notities met -, 1., #, *vet*): menutoets, pijltjes in een menu en een groep keuzes, Escape en Enter in de notitie', /Menutoets/.test(t) && /Door een menu/.test(t) && /Door een groep keuzes/.test(t) && /bewerken stoppen/.test(t) && /Op de notitie: bewerken/.test(t) && /Notities \(typen\)/.test(t) && /Opsomming/.test(t) && /Genummerd/.test(t) && /\*tekst\*/.test(t) && /Datum bovenaan \(log\)/.test(t)); }
     w.eval('sluitKeuze()');
+    /* Hints (14 dec, nagelopen): ook sluiten, bewerken stoppen, het rondje en het mapicoon. */
+    { const h = (el) => (el ? w.eval('hintVan')(el) : 'geen element');
+      w.__doen.actieOpenen('sn001'); await stil(60); d.getElementById('actieNotitie').focus(); await stil(20);
+      controle('hint: Sluiten (Escape) in het bewerkscherm en Bewerken stoppen (Escape) bij de notitie', h(d.getElementById('actieDicht')) === 'Sluiten (Escape)' && h(d.querySelector('#actieScherm .notbewerk')) === 'Bewerken stoppen (Escape)', h(d.getElementById('actieDicht')) + ' | ' + h(d.querySelector('#actieScherm .notbewerk')));
+      controle('hint: Datum bovenaan met zijn toets; Tag, Opsomming en Nummer zonder', [...d.querySelectorAll('#actieScherm .notknop')].map(h).join() === 'Datum bovenaan (Alt+L),Tag,Opsomming,Nummer', [...d.querySelectorAll('#actieScherm .notknop')].map(h).join());
+      w.eval('actieDicht()'); await stil(40); w.eval("actieLezen(acties.find((x) => x.id === 'sn001'))"); await stil(40);
+      controle('hint: het kruisje van een venster (Escape)', h(d.querySelector('#keuze .kruis')) === 'Sluiten (Escape)', h(d.querySelector('#keuze .kruis')));
+      w.eval('sluitKeuze()'); w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(40);
+      controle('hint: het rondje in de lijst (Spatie)', / gedaan \(Spatie\)$/.test(h(d.querySelector('#doenLijst .actierij .rondje'))), h(d.querySelector('#doenLijst .actierij .rondje')));
+      d.getElementById('tab-mappen').click(); await stil(60);
+      controle('hint: het mapicoon in Mappen (had er geen)', h(d.querySelector('#mapLijst .maprij .mapknop')) === 'Huis kiezen', h(d.querySelector('#mapLijst .maprij .mapknop')));
+      controle('hint: Donker en Smal venster in de titelbalk met hun toets', w.eval("HINT_TOETS.kopDonker === 'Alt+D' && HINT_TOETS.kopSmal === 'Alt+S'")); }
     w.close();
   }
 

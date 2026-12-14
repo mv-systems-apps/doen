@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-Apjom3ZHYb3JOqT4LhSCsaWfSsNOqrbhxf57oAucm/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-HLolC6oPsvyH+JOTB42L8CQeb4hztyp984lNKQ/b2Vw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -220,8 +220,8 @@
   .rijmenu{position:fixed;z-index:30;min-width:180px;background:var(--oppervlak);border:1px solid var(--lijn);border-radius:var(--r);box-shadow:0 8px 24px rgba(var(--schaduw-rgb),.22);padding:4px 0}
   .rijmenu button{width:100%;min-height:44px;border:0;background:transparent;display:flex;align-items:center;gap:10px;padding:0 14px;font:inherit;font-size:17px;color:var(--tekst);text-align:left;cursor:pointer}
   .rijmenu button:hover,.rijmenu button:focus-visible{background:var(--druk)}
-  .rijmenu .ric{width:22px;display:flex;justify-content:center}
-  .rijmenu .ric svg{width:20px;height:20px}
+  .rijmenu .ric{width:24px;display:flex;justify-content:center;align-items:center}
+  .rijmenu .ric svg{flex-shrink:0;max-width:28px;max-height:28px} /* elk icoon in zijn eigen maat (14 dec: in een vak van 20 px kromp het vinkje tot 11 px) */
   .nregel .kopieer{-webkit-user-select:all;user-select:all}
   .rijmenu .menulijn{height:1px;background:var(--lijn);margin:4px 0}
   .rijmenu button.rood{color:var(--rood-tekst)}
@@ -1054,7 +1054,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295E-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295E-004</div>
   </section>
 </main>
 
@@ -7451,10 +7451,11 @@ const rijMenu = { el: null, terug: null };
 function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.remove(); rijMenu.el = null; const t = rijMenu.terug; rijMenu.terug = null; if (t && t.isConnected) t.focus({ preventScroll: true }); } }
 /* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
-const MENU_IC = { vink: () => VEEG_VINK.replace(/stroke="[^"]*"/, 'stroke="' + ACCENT + '"'), lezen: () => OOG(17), lijst: () => lijstIcoon(ACCENT, false),
-  terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), uitgesteld: () => icoon('UITSTEL', { kleur: ACCENT, maat: 20 }), volg: () => icoon('VLAG', { kleur: ACCENT, maat: 20 }), // Terugzetten (lijst-plus) of Opnieuw (inbox)
+/* Icoontjes in het menu en bij de muis (14 dec, nagemeten): elke tekening 15–17 px op zijn langste kant; het menu toont ze in hun eigen maat. */
+const MENU_IC = { vink: () => icoon('VINK_WIT', { kleur: ACCENT, maat: 28 }), lezen: () => OOG(20), lijst: () => lijstIcoon(ACCENT, false),
+  terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), uitgesteld: () => icoon('UITSTEL', { kleur: ACCENT, maat: 20 }), volg: () => icoon('VLAG', { kleur: ACCENT, maat: 22 }), // Terugzetten (lijst-plus) of Opnieuw (inbox)
   bewerk: () => icoon('POTLOOD', { kleur: ACCENT, maat: 20 }), fav: () => STER_GEEL(true, 20),
-  weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 20 }), map: () => MAP_IC(ACCENT, true, 20), link: () => EXTERN,
+  weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 24 }), map: () => MAP_IC(ACCENT, true, 20), link: () => icoon('EXTERN', { maat: 20 }),
   herhaal: () => icoon('HERHAAL_IC', { kleur: FILTER_KLEUR.herhaal, maat: 20 }) };
 function rijMenuKeuzes(act) {
   const uit = [];
@@ -7779,12 +7780,11 @@ function vakGroei(v) {
 }
 /* De vier knoppen bij een notitie (ook in het rechtermuismenu van de notitie). */
 const NOT_KNOPPEN = [['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG], ['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]];
-/* Sneltoetsen in het bewerkscherm en het Gedaan-venster (14 dec): Alt+N naar de notitie; Alt+L, T, O en G doen wat de
-   notitieknoppen doen (Datum bovenaan, Tag, Opsomming, Genummerd), ook vanuit een ander veld: eerst naar de notitie.
-   Alt+L, N en O zijn op Lijsten van de weergave; die werken hier niet, dus dit botst niet. Niet Alt+F en Alt+E: die
-   opent de browser zelf. */
-const NOT_TOETS = { KeyN: '', KeyL: 'datum', KeyT: 'tag', KeyO: 'bol', KeyG: 'num' };
-const NOT_TOETS_NAAM = { datum: 'Alt+L', tag: 'Alt+T', bol: 'Alt+O', num: 'Alt+G' };
+/* Sneltoetsen in het bewerkscherm en het Gedaan-venster (14 dec): Alt+N naar de notitie; Alt+L Datum bovenaan (de log);
+   Alt+D de datum en Alt+T de tijd op de plek van de cursor; ook vanuit een ander veld: eerst naar de notitie. Alt+L, N en D
+   zijn op Lijsten van de weergave; die werken hier niet, dus dit botst niet. Niet Alt+F en Alt+E: die opent de browser zelf. */
+const NOT_TOETS = { KeyN: '', KeyL: 'datum', KeyD: 'nu', KeyT: 'tijd' }; // Alt+D en Alt+T (14 dec): alleen de datum of de tijd op de plek van de cursor; tag, opsomming en nummer hebben geen toets (zelf typen: #, -, 1.)
+const NOT_TOETS_NAAM = { datum: 'Alt+L' };
 const notitieVakken = new Set();
 /* De notitie van wat bovenaan open staat: het Gedaan-venster, anders het bewerkscherm (geen ander venster erboven). */
 function notitieVanNu() {
@@ -7798,7 +7798,10 @@ document.addEventListener('keydown', (e) => {
   if (!vak) return;
   e.preventDefault(); e.stopPropagation();
   if (document.activeElement !== vak) { if (vak.leesUit && vak.parentNode.classList.contains('leest')) vak.leesUit(); else { vak.focus(); vak.setSelectionRange(vak.value.length, vak.value.length); } }
-  if (NOT_TOETS[e.code]) regelErbij(vak, NOT_TOETS[e.code]);
+  const nu = new Date();
+  if (NOT_TOETS[e.code] === 'nu') vakVervang(vak, vak.selectionStart, vak.selectionEnd, datumKort(nu)); // zoals de log: dd-mm en een spatie
+  else if (NOT_TOETS[e.code] === 'tijd') vakVervang(vak, vak.selectionStart, vak.selectionEnd, tweeCijfers(nu.getHours()) + ':' + tweeCijfers(nu.getMinutes()) + ' '); // uu:mm en een spatie, zoals de datum
+  else if (NOT_TOETS[e.code]) regelErbij(vak, NOT_TOETS[e.code]);
 }, true);
 function notitieKnoppen(vak, na) {
   notitieVakken.add(vak);
@@ -7806,7 +7809,7 @@ function notitieKnoppen(vak, na) {
   na.after(rij);
   /* Vier knoppen: logregel (datum), tag en (13 dec) opsomming en nummer; regel boven en regel onder zijn weg. */
   for (const [waar, naam, ic] of NOT_KNOPPEN) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop notknop'; b.setAttribute('aria-label', naam); b.dataset.toets = NOT_TOETS_NAAM[waar]; b.innerHTML = ic; // de hint bij de muis noemt de toets
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop notknop'; b.setAttribute('aria-label', naam); if (NOT_TOETS_NAAM[waar]) b.dataset.toets = NOT_TOETS_NAAM[waar]; b.innerHTML = ic; // de hint bij de muis noemt de toets (alleen Datum bovenaan heeft er een)
     /* Het toetsenbord blijft open: de knop neemt de focus niet over (zoals de tagkeuze). */
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('mousedown', (e) => e.preventDefault());
@@ -7890,7 +7893,7 @@ function notitieKnoppen(vak, na) {
     e.preventDefault(); e.stopPropagation();
     const aan = bewerkt();
     rijMenuOpen(vak.parentNode, e.clientX, e.clientY, null, [[icoon('POTLOOD', { maat: 20, kleur: ACCENT }), 'Bewerken', () => { if (aan) bewerkUit(); else bewerkAan(); }, 'bewerken', aan], '-']
-      .concat(NOT_KNOPPEN.map(([waar, naam, ic]) => [ic, metToets(naam, NOT_TOETS_NAAM[waar]), () => regelErbij(vak, waar), waar])));
+      .concat(NOT_KNOPPEN.map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar])));
   };
   vak.addEventListener('contextmenu', notMenu); lees.addEventListener('contextmenu', notMenu);
   vak.addEventListener('input', potBij);
@@ -8116,7 +8119,7 @@ function mapRij(c, o) {
   r.innerHTML = '<button class="mapknop" type="button">' + MAP_IC(kleurVan(c)) + '</button>' + (o.greep ? '<span class="nm"></span>' + '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>' : '<button class="nm" type="button"></button><button class="naar" type="button">' + PIJL_RECHTS + '</button>');
   /* de hele regel kiest de map (icoon en naam); het pijltje rechts opent het mapscherm. Voor toetsenbord en
      schermlezer twee knoppen: de naam (kiezen) en het pijltje (openen); het icoon doet hetzelfde als de naam. */
-  r.querySelector('.mapknop').setAttribute('tabindex', '-1'); r.querySelector('.mapknop').setAttribute('aria-hidden', 'true');
+  r.querySelector('.mapknop').setAttribute('tabindex', '-1'); r.querySelector('.mapknop').setAttribute('aria-hidden', 'true'); r.querySelector('.mapknop').dataset.uitleg = c.naam + ' kiezen'; // de hint bij de muis (14 dec: had er geen)
   r.querySelector('.nm').textContent = c.naam;
   if (veiligeLink(c.link)) r.querySelector('.nm').appendChild(heeftLink(null, c.link)); // het linkteken achter de naam (tik: het leesvenster)
   /* Universal pin (12 dec): een punaise bij een map waar iets vastgezet in beeld staat, vóór het pijltje. */
@@ -9349,12 +9352,11 @@ $('kopDonker').addEventListener('click', donkerWissel);
    smal als de app kan (SMAL_B), de volle hoogte van het scherm, tegen die rand (zoals Windows met een pijltoets, maar
    smal; Windows zelf weet er niet van). Normaal: de plek en grootte van voor de rondgang. Een website mag alleen het venster van een geïnstalleerde app verkleinen:
    in de browser en op een telefoon (geen muis) is er geen knop, menukeuze, instelling of sneltoets. In het menu van de titelbalk, als knop (Weergave) en Alt+S. */
-const SMAL_B = 360, SMAL_TOETS = 'Alt+S';
+const SMAL_B = 360;
 let smalVorig = null, smalStand = ''; // de plek en grootte van vóór smal (zolang dit venster open is); de stand: '' (normaal), 'rechts' of 'links'
 const SMAL_NA = { '': 'rechts', rechts: 'links', links: '' }, SMAL_ICOON = { '': 'SMAL', rechts: 'SMAL_RECHTS', links: 'SMAL_LINKS' }, SMAL_NAAM = { '': 'normaal', rechts: 'rechts', links: 'links' };
-/* Een laptop (muis): daar staan de sneltoetsen achter de namen in het menu; de toetsen zelf werken overal waar een toetsenbord is. */
+/* Een laptop (muis). Sneltoetsen staan niet in de menu's (14 dec), alleen in het overzicht en in de hints; de toetsen zelf werken overal waar een toetsenbord is. */
 function metMuis() { return !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches; }
-const metToets = (naam, toets) => (metMuis() ? naam + ' (' + toets + ')' : naam);
 function smalKan() { return typeof window.resizeTo === 'function' && !!window.matchMedia && ['standalone', 'window-controls-overlay', 'minimal-ui'].some((m) => matchMedia('(display-mode: ' + m + ')').matches) && metMuis(); } // met een muis: op een telefoon kan een venster niet smaller
 /* Het zoekveld van dit tabblad (Lijsten, Gedaan, Mappen), als het in beeld is. */
 function zoekVak() { return $('keuze') ? null : ['doenTekst', 'gedaanZoek', 'mapTekst'].map((id) => $(id)).find((v) => v && v.offsetParent !== null && !v.closest('[hidden]')) || null; }
@@ -9669,10 +9671,12 @@ const TOETSEN = [
   ['Zoekvak (tekens vooraan)', [['/  *', 'In alle mappen, in favoriete mappen'], ['^  !  -', 'Vastgezet, belangrijk, onbelangrijk'], ['&  .  >', 'Herhaal, vandaag, volgen'], ['#', 'Tag'], ['#  Tab  ↓ ↑ Enter', 'Tag aanvullen, of kiezen uit het lijstje'], ['@  =', 'Map en lijst, lijst in deze map'], ['Spatie', 'Letterlijk: de tekens tellen niet']]],
   ['Periodes en schakelaars', [['Alt+5 … Alt+8', 'De vier periodes, van links naar rechts'], ['Alt+,  Alt+.', 'Vorige en volgende periode'], ['Alt+H', 'Herhaal aan of uit'], ['Alt+V', 'Vlag aan of uit (Gedaan)']]],
   ['In de lijst', [['Alt+J', 'Naar de eerste regel (ook: pijl omlaag in het zoekvak)'], ['↓  ↑  Home  End', 'Door de regels en koppen'], ['Enter', 'Openen'], ['Spatie', 'Afronden'], ['Shift+Spatie', 'Afronden en volgen'],
-    ['^  !  -', 'Vastzetten, belangrijk, onbelangrijk (nog een keer: terug)'], ['U  I  L  R', 'Uitstellen, inbox, welke lijst, leesvenster'], ['Delete', 'Verwijderen'], ['←  →', 'Op een kop: blok dicht of open'], ['Escape', 'Terug naar het zoekvak'], ['Typen', 'Gaat naar het zoekvak']]],
+    ['^  !  -', 'Vastzetten, belangrijk, onbelangrijk (nog een keer: terug)'], ['U  I  L  R', 'Uitstellen, inbox, welke lijst, leesvenster'], ['Delete', 'Verwijderen'], ['←  →', 'Op een kop: blok dicht of open'], ['Menutoets  Shift+F10', 'Het menu van de regel'], ['Escape', 'Terug naar het zoekvak'], ['Typen', 'Gaat naar het zoekvak']]],
   ['Weergave', [['Alt+O', 'Sorteren: op datum of A–Z'], ['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht of donker'], ['Alt+S', 'Smal venster']]],
-  ['Bewerkscherm', [['Alt+N', 'Naar de notitie'], ['Alt+L  Alt+T', 'Datum bovenaan, tag'], ['Alt+O  Alt+G', 'Opsomming, genummerd']]],
-  ['Vensters', [['Ctrl+Enter', 'Opslaan'], ['Escape', 'Sluiten'], ['Alt+?', 'Dit overzicht']]]
+  ['Bewerkscherm', [['Alt+N', 'Naar de notitie'], ['Alt+L', 'Datum bovenaan (log)'], ['Alt+D  Alt+T', 'Datum, tijd op de plek van de cursor'],
+    ['Enter', 'Op de notitie: bewerken'], ['#  Tab  ↓ ↑ Enter', 'In de notitie: tag aanvullen of kiezen'], ['Escape', 'In de notitie: bewerken stoppen (nog eens: sluiten)']]],
+  ['Notities (typen)', [['-  en een spatie', 'Opsomming (vooraan de regel)'], ['1.  en een spatie', 'Genummerd (vooraan de regel)'], ['#woord', 'Tag'], ['*tekst*', 'Vet']]],
+  ['Vensters', [['Ctrl+Enter', 'Opslaan'], ['Escape', 'Sluiten'], ['↑  ↓', 'Door een menu'], ['←  →', 'Door een groep keuzes'], ['Alt+?', 'Dit overzicht']]]
 ];
 $('btnSneltoetsen').addEventListener('click', () => sneltoetsenTonen()); // ook op de telefoon te openen (13 dec): daar staan de zoektekens en de spatie
 function sneltoetsenTonen() {
@@ -9694,13 +9698,15 @@ function sneltoetsenTonen() {
 /* Hints (12 dec): op een apparaat met een muis krijgt een knop zonder zichtbare tekst de hint van de browser: zijn
    naam, met de sneltoets erachter (data-toets). Pas gezet als de muis erop komt (niets extra bij het tekenen); staan de
    hints uit, dan gaat hij er weer af. */
-const HINT_TOETS = { 'tab-mappen': 'Alt+1', 'tab-doen': 'Alt+2', 'tab-gedaan': 'Alt+3', 'tab-instellingen': 'Alt+4', sorteren: 'Alt+O', kopIndeling: 'Alt+L', doenLinks: 'Alt+/', mapLinks: 'Alt+/', gedaanLinks: 'Alt+/' };
+const HINT_TOETS = { 'tab-mappen': 'Alt+1', 'tab-doen': 'Alt+2', 'tab-gedaan': 'Alt+3', 'tab-instellingen': 'Alt+4', sorteren: 'Alt+O', kopIndeling: 'Alt+L', kopDonker: 'Alt+D', kopSmal: 'Alt+S', doenLinks: 'Alt+/', mapLinks: 'Alt+/', gedaanLinks: 'Alt+/', actieDicht: 'Escape' };
+/* Knoppen zonder eigen id (14 dec, hints nagelopen): sluiten en bewerken stoppen met Escape, het rondje in de lijst met de spatie. */
+const hintToetsKlasse = (el) => (el.classList.contains('kruis') || el.classList.contains('notbewerk') ? 'Escape' : el.classList.contains('rondje') && el.closest('.actierij') ? 'Spatie' : '');
 function hintVan(el) {
   let zicht = false;
   for (const n of el.childNodes) if ((n.nodeType === 3 && /[A-Za-zÀ-ÿ]{2}/.test(n.textContent)) || (n.nodeType === 1 && !n.classList.contains('vh') && n.tagName !== 'svg' && /[A-Za-zÀ-ÿ]{2}/.test(n.textContent))) { zicht = true; break; }
   if (zicht) return '';
   const vh = el.querySelector('.vh'), naam = el.dataset.uitleg || el.getAttribute('aria-label') || (vh ? vh.textContent.trim() : ''); // uitleg: wat de knop toont, in plaats van alleen zijn naam
-  const toets = el.dataset.toets || HINT_TOETS[el.id] || '';
+  const toets = el.dataset.toets || HINT_TOETS[el.id] || hintToetsKlasse(el);
   return naam ? naam + (toets ? ' (' + toets + ')' : '') : '';
 }
 document.addEventListener('mouseover', (e) => {
@@ -9771,13 +9777,13 @@ function titelMenu(toetsen, x) {
   kopMenu.terug = toetsen ? document.activeElement : null;
   const opLijsten = !$('scherm-doen').hidden && !deel.el;
   /* Eerst sorteren (Op datum, A–Z), dan de indeling (Per lijst, Eén lijst), dan Acties en Notities (6 dec). */
-  const rijen = (sorteerbaar() ? [['datum', SORT_DATUM, sorteerDatum ? 'Op datum' : metToets('Op datum', 'Alt+O'), sorteerDatum], ['az', SORT_AZ, sorteerDatum ? metToets('A–Z', 'Alt+O') : 'A–Z', !sorteerDatum]] : [])
-    .concat(indelingKiesbaar() ? [['lijst', LIJST_IC, platLijst ? metToets('Per lijst', 'Alt+L') : 'Per lijst', !platLijst, '', true], ['plat', PLAT_IC, platLijst ? 'Eén lijst' : metToets('Eén lijst', 'Alt+L'), platLijst]] : [])
-    .concat(opLijsten ? [['acties', ACTIE_IC, metToets('Acties', 'Alt+A'), toonActies, 'vak', true], ['notities', NOT_IC, metToets('Notities', 'Alt+N'), toonNotities, 'vak']] : [])
-    .concat([['donker', MAAN_IC(ACCENT), metToets('Donker', 'Alt+D'), isDonker(), 'vak', true]]) // licht/donker wisselen (7 dec)
-    .concat(metMuis() && zoekVak() ? [['zoek', icoon('LOEP', { kleur: ACCENT }), 'Zoeken (Alt+/)', false, 'doe', true]] : []) // de sneltoets terug te vinden (8 dec)
-    .concat(metMuis() ? [['toetsen', icoon('TOETSEN_IC', { kleur: ACCENT }), 'Sneltoetsen (Alt+?)', false, 'doe']] : []) // het overzicht (12 dec)
-    .concat(smalKan() ? [['smal', icoon(SMAL_ICOON[smalStand]), 'Smal venster (' + SMAL_TOETS + ')', !!smalStand, 'vak']] : []); // de sneltoets achter de naam (8 dec)
+  const rijen = (sorteerbaar() ? [['datum', SORT_DATUM, 'Op datum', sorteerDatum], ['az', SORT_AZ, 'A–Z', !sorteerDatum]] : [])
+    .concat(indelingKiesbaar() ? [['lijst', LIJST_IC, 'Per lijst', !platLijst, '', true], ['plat', PLAT_IC, 'Eén lijst', platLijst]] : [])
+    .concat(opLijsten ? [['acties', ACTIE_IC, 'Acties', toonActies, 'vak', true], ['notities', NOT_IC, 'Notities', toonNotities, 'vak']] : [])
+    .concat([['donker', MAAN_IC(ACCENT), 'Donker', isDonker(), 'vak', true]]) // licht/donker wisselen (7 dec)
+    .concat(metMuis() && zoekVak() ? [['zoek', icoon('LOEP', { kleur: ACCENT }), 'Zoeken', false, 'doe', true]] : []) // 14 dec: geen sneltoetsen in de menu's (rustiger); ze staan in het overzicht
+    .concat(metMuis() ? [['toetsen', icoon('TOETSEN_IC', { kleur: ACCENT }), 'Sneltoetsen', false, 'doe']] : []) // het overzicht (12 dec)
+    .concat(smalKan() ? [['smal', icoon(SMAL_ICOON[smalStand]), 'Smal venster', !!smalStand, 'vak']] : []);
   rijen.forEach(([wat, ic, naam, aan, vak, groep], i) => {
     const b = document.createElement('button');
     b.type = 'button'; if (vak === 'doe') b.setAttribute('role', 'menuitem'); else { b.setAttribute('role', vak ? 'menuitemcheckbox' : 'menuitemradio'); b.setAttribute('aria-checked', String(aan)); } b.dataset.wat = wat;
@@ -10342,6 +10348,11 @@ function tekenLijsten() {
   /* Met een deelscherm open (editor, Archief) niet: dat tekent bij sluiten. */
   if (!centraalModel || $('scherm-doen').hidden || deel.el) return;
   sorteerKnop();
+  /* De invoerbalk hoort bij Lijsten (na het starten stond hij er niet, tot je van tabblad wisselde). Het label van de
+     gekozen lijst vóór de vroege uitgangen hieronder (/, @, Laden…), anders blijft het staan; en vóór het leegmaken van
+     de lijst: lijstKeusInvoer meet het zoekveld, en meten met een lege lijst zette het scherm helemaal naar boven
+     (14 dec, gemeld: na een tik op het lijsticoon sprong de lijst weg). */
+  if (gekoppeld) { $('balk-doen').hidden = false; lijstKeusInvoer(); }
   const doel = $('doenLijst');
   doel.innerHTML = '';
   if (actieGeheugen.size > acties.length + notities.length + 50) actieGeheugen.clear();
@@ -10355,10 +10366,6 @@ function tekenLijsten() {
     const w = document.createElement('div'); w.className = 'knoppen vol'; w.appendChild(k);
     doel.appendChild(p); doel.appendChild(w); return;
   }
-  /* De invoerbalk hoort bij Lijsten (na het starten stond hij er niet, tot je van tabblad wisselde). */
-  $('balk-doen').hidden = false;
-  /* Het label van de gekozen lijst vóór de vroege uitgangen hieronder (/, @, Laden…): anders blijft het staan. */
-  lijstKeusInvoer();
   /* Tekens vooraan (zoekTekens): / alle mappen of * de favoriete; ^ ! - filteren. */
   const ruw = $('doenTekst').value.replace(/^\s+/, ''), tk = zoekTekens($('doenTekst').value);
   /* /= : lijsten in alle mappen; de ontbrekende mappen ophalen zoals bij / (alleZoek). */

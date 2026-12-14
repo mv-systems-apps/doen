@@ -576,7 +576,7 @@ module.exports = async () => {
     app = true;
     w.eval('weergaveToepassen()'); await stil(30);
     const n1 = await menuNamen();
-    controle('als app: in het menu "Smal venster (Alt+S)"; de knop in de titelbalk (ingesteld), niet ingedrukt', /Smal venster \(Alt\+S\)$/.test(n1) && !d.getElementById('kopSmal').hidden && !d.getElementById('swTitelSmal').closest('.rij').hidden && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false' && d.getElementById('kopSmal').getAttribute('aria-label') === 'Smal venster: normaal', n1);
+    controle('als app: in het menu "Smal venster" (14 dec: zonder sneltoets); de knop in de titelbalk (ingesteld), niet ingedrukt', /Smal venster$/.test(n1) && !d.getElementById('kopSmal').hidden && !d.getElementById('swTitelSmal').closest('.rij').hidden && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false' && d.getElementById('kopSmal').getAttribute('aria-label') === 'Smal venster: normaal', n1);
     const plek = []; w.moveTo = (x, y) => { plek.push(x + ',' + y); };
     Object.defineProperty(w.screen, 'availWidth', { configurable: true, value: 1600 }); Object.defineProperty(w.screen, 'availLeft', { configurable: true, value: 0 }); Object.defineProperty(w.screen, 'availTop', { configurable: true, value: 0 });
     Object.defineProperty(w, 'screenX', { configurable: true, value: 120 }); Object.defineProperty(w, 'screenY', { configurable: true, value: 80 });
@@ -628,7 +628,7 @@ module.exports = async () => {
     const mm = w.matchMedia; w.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(w, q));
     const n1 = await menuNamen();
     const zk = [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'zoek');
-    controle('laptop: de sneltoets achter wat hij zou kiezen, en onderaan Zoeken (Alt+/) en Sneltoetsen (Alt+?, 12 dec) als gewone menukeuzes', n1 === 'Op datum (Alt+O),A–Z,Per lijst,Eén lijst (Alt+L),Acties (Alt+A),Notities (Alt+N),Donker (Alt+D),Zoeken (Alt+/),Sneltoetsen (Alt+?)' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
+    controle('laptop: geen sneltoetsen achter de namen (14 dec: rustiger; ze staan in het overzicht), onderaan Zoeken en Sneltoetsen als gewone menukeuzes', n1 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Donker,Zoeken,Sneltoetsen' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
     zk.click(); await stil(30);
     controle('Zoeken in het menu: de focus in het zoekveld, menu dicht', d.activeElement === d.getElementById('doenTekst') && d.getElementById('sorteerMenu').hidden);
     d.getElementById('doenTekst').blur();
@@ -892,7 +892,7 @@ module.exports = async () => {
     controle('Gedaan: Alt+V zet de vlag aan en uit, Alt+H Herhaal', v1 === true && vlag() === false && gh1 === true && gh() === false);
     await alt('Slash', '?', true);
     const k = d.getElementById('keuze');
-    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken,Zoekvak (tekens vooraan),Periodes en schakelaars,In de lijst,Weergave,Bewerkscherm,Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
+    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken,Zoekvak (tekens vooraan),Periodes en schakelaars,In de lijst,Weergave,Bewerkscherm,Notities (typen),Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
     w.eval('sluitKeuze()'); await stil(30);
     /* Hints: met een muis krijgt een knop zonder zichtbare tekst zijn naam en de toets; zonder muis of met de instelling uit niet. */
     d.getElementById('tab-doen').click(); await stil(80);
@@ -910,8 +910,8 @@ module.exports = async () => {
     { w.__doen.sluitKeuze(); await stil(30); d.getElementById('btnSneltoetsen').click(); await stil(60); const k2 = d.getElementById('keuze');
       controle('Instellingen › App: Sneltoetsen en zoektekens opent hetzelfde overzicht (ook op de telefoon), met de groep Zoekvak en de spatie (13 dec)', !!k2 && k2.getAttribute('aria-label') === 'Sneltoetsen' && [...k2.querySelectorAll('h4')].some((x) => /^Zoekvak/.test(x.textContent)) && /Spatie\s*Letterlijk: de tekens tellen niet/.test(k2.textContent.replace(/\s+/g, ' ')), k2 ? [...k2.querySelectorAll('h4')].map((x) => x.textContent).join() : 'geen venster');
       w.__doen.sluitKeuze(); await stil(30); }
-    const mi = [...d.querySelectorAll('#sorteerMenu button')].find((b) => /Sneltoetsen \(Alt\+\?\)/.test(b.textContent));
-    controle('het menu van de titelbalk (met een muis): Sneltoetsen (Alt+?)', !!mi); if (mi) { mi.click(); await stil(40); }
+    const mi = [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.textContent.trim() === 'Sneltoetsen');
+    controle('het menu van de titelbalk (met een muis): Sneltoetsen', !!mi); if (mi) { mi.click(); await stil(40); }
     controle('een tik daarop opent het overzicht', !!d.getElementById('keuze') && d.getElementById('keuze').getAttribute('aria-label') === 'Sneltoetsen'); w.eval('sluitKeuze()'); await stil(30);
     d.getElementById('tab-instellingen').click(); await stil(80);
     { const blok = d.querySelector('[data-klap="lijsten"]'); if (!blok.querySelector('.kaart') || blok.querySelector('.kaart').hidden) { const kb = blok.querySelector('.kopbalk'); (kb.querySelector('[aria-expanded]') || kb).click(); await stil(60); } }

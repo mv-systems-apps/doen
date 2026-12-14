@@ -1297,3 +1297,25 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Flikkeren bij kopiëren (gemeld, keuze A): de melding duwde de lijst achter het leesvenster 62 px omlaag en na 6 s terug.
   Tijdelijke meldingen zonder knop gaan nu naar een zwevende laag (#zwevend, z-index 30, boven een venster). Gemeten: de
   lijst blijft op dezelfde plek. Deel 5zFC, opmaakcontrole, drie mutaties rood.
+
+## 18fi — 135295E-004: geen sneltoetsen in de menu's (14 dec)
+- Gevraagd: kijken of alle rechtermuismenu's hun sneltoetsen tonen. Alleen de titelbalk en (sinds 003) de notitie deden
+  dat; het menu van een regel, Gedaan, Mappen en de filters niet. Besluit van de gebruiker: overal weg (rustiger), wel
+  alles in het overzicht. metToets en SMAL_TOETS zijn weg; de hints bij knoppen (data-toets) blijven.
+- Het overzicht naast de code gelegd: alle Alt-toetsen stonden erin. Erbij: de menutoets (Shift+F10), de pijltjes in
+  een menu en in een groep keuzes, en in de notitie Enter (bewerken), tags aanvullen en Escape (bewerken stoppen).
+- Daarna gevraagd: Alt+D zet alleen de datum (zoals de log) op de plek van de cursor; in het overzicht "Datum bovenaan
+  (log)". De toetsen blijven in de hints; alle knoppen zonder tekst nagelopen op elk scherm (lijst van hints per scherm):
+  Escape bij sluiten en bewerken stoppen, Spatie bij het rondje, Alt+D en Alt+S bij Donker en Smal venster erbij; het
+  mapicoon in Mappen had geen hint. Controles in 5zFB, vier mutaties rood.
+- Daarna: Alt+T de tijd (uu:mm en een spatie) op de cursor; de toetsen voor Tag, Opsomming en Nummer weg (Alt+T, O, G);
+  in het overzicht een kopje Notities (typen) met -, 1., #woord, *tekst*.
+- Icoontjes (gemeld: het oogje leek klein): alle knoppen bij de muis en het menu van een regel gemeten. Oogje 14x10 (op
+  17 px), Volg link 12 px, Verwijderen 13 px; in het menu het vinkje 11 px en Welke lijst? en de vlag 14 px, omdat het
+  menu elk icoon in een vak van 20 px perste. Nu elk 14–17 px, het menu in de eigen maat (vak 24 px). Opmaakcontrole erbij.
+- Vraag van de gebruiker over prio in het bewerkscherm (drie keuzes, elders twee): advies laten, voorgelegd.
+- Prio in het bewerkscherm: laten (besloten).
+- Lijsticoon in een kop (gemeld: "de lijst springt raar weg"): gemeten, het scherm ging van 1438 px gescrold naar 0.
+  Oorzaak: tekenLijsten maakte de lijst leeg en riep daarna lijstKeusInvoer aan, dat het zoekveld meet (offsetLeft);
+  met een lege lijst zet de browser de scroll dan op 0. Alleen met een gekozen lijst, dus alleen bij het lijsticoon.
+  lijstKeusInvoer staat nu vóór het leegmaken. Opmaakcontrole erbij.
