@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-TrWxilELnRmVW0vqQu8nFk/DI5EQyvYR+YmLut3dgsk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-Apjom3ZHYb3JOqT4LhSCsaWfSsNOqrbhxf57oAucm/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -403,6 +403,9 @@
   /* Meldingen blijven bovenaan in beeld, ook als je naar beneden gescrold bent (sticky in het midden). */
   #meldingen{flex-shrink:0;width:100%;box-sizing:border-box;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 8px;max-width:640px;margin:0 auto} /* 8 px eronder (10 dec): een gescrolde lijst schoof anders strak onder de melding en zijn schaduw, alsof hij erover lag */
   #meldingen:empty{display:none}
+  #zwevend{position:fixed;left:0;right:0;z-index:30;max-width:640px;margin:0 auto;padding:14px 14px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;pointer-events:none} /* tijdelijke meldingen: over alles heen (ook een venster, z-index 20), een tik gaat erdoorheen */
+  #zwevend:empty{display:none}
+  #zwevend .melding{box-shadow:0 8px 24px rgba(var(--schaduw-donker-rgb),.45)}
   .melding{background:var(--oranje-bg);color:var(--oranje);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
   /* Ongedaan maken en andere info: leisteen verloop met witte tekst en een witte knop, zodat de melding
      opvalt tegen de lichte achtergrond. */
@@ -7097,7 +7100,17 @@ function naarKlembord(tekst, wat) {
   if (!html) { kaal(); return; }
   try { /* zonder ClipboardItem of clipboard.write valt dit om: dan de gewone tekst */ navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tekst], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]).then(() => klaar(true), kaal); } catch (x) { kaal(); }
 }
-function meldingTijdelijk(id) { const el = $(id), keer = el && el.dataset.keer; setTimeout(() => { const nu = $(id); if (nu && nu.dataset.keer === keer) meldingWeg(id); }, ONGEDAAN); }
+/* Een tijdelijke melding zonder knop ("Notitie gekopieerd.", "Backup opgeslagen") zweeft (14 dec): bovenaan, direct onder
+   de titelbalk, over de inhoud en boven een open venster, met een schaduw. Er verschuift niets, ook niet als hij weggaat
+   (in de lijst eronder sprong alles 62 px omlaag en na 6 s terug: flikkeren). Een melding met een knop (Ongedaan maken)
+   of een fout blijft in de rij bovenaan en duwt de inhoud omlaag, zodat er niets onder verdwijnt. */
+const zwevend = document.createElement('div'); zwevend.id = 'zwevend'; document.body.appendChild(zwevend);
+function meldingZweven(el) {
+  if (!el || el.querySelector('.knoppen button') || el.classList.contains('fout')) return;
+  zwevend.style.top = Math.round(document.querySelector('header').getBoundingClientRect().bottom) + 'px';
+  if (el.parentNode !== zwevend) zwevend.appendChild(el);
+}
+function meldingTijdelijk(id) { const el = $(id), keer = el && el.dataset.keer; meldingZweven(el); setTimeout(() => { const nu = $(id); if (nu && nu.dataset.keer === keer) meldingWeg(id); }, ONGEDAAN); }
 /* Focus bij het openen van een bewerkscherm: met muis/toetsenbord in het naamveld; op touch de kop, zodat er geen
    toetsenbord opspringt maar een schermlezer wel het bewerkscherm meldt. */
 function bewerkFocus(doel, naamId) {
@@ -7766,12 +7779,34 @@ function vakGroei(v) {
 }
 /* De vier knoppen bij een notitie (ook in het rechtermuismenu van de notitie). */
 const NOT_KNOPPEN = [['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG], ['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]];
+/* Sneltoetsen in het bewerkscherm en het Gedaan-venster (14 dec): Alt+N naar de notitie; Alt+L, T, O en G doen wat de
+   notitieknoppen doen (Datum bovenaan, Tag, Opsomming, Genummerd), ook vanuit een ander veld: eerst naar de notitie.
+   Alt+L, N en O zijn op Lijsten van de weergave; die werken hier niet, dus dit botst niet. Niet Alt+F en Alt+E: die
+   opent de browser zelf. */
+const NOT_TOETS = { KeyN: '', KeyL: 'datum', KeyT: 'tag', KeyO: 'bol', KeyG: 'num' };
+const NOT_TOETS_NAAM = { datum: 'Alt+L', tag: 'Alt+T', bol: 'Alt+O', num: 'Alt+G' };
+const notitieVakken = new Set();
+/* De notitie van wat bovenaan open staat: het Gedaan-venster, anders het bewerkscherm (geen ander venster erboven). */
+function notitieVanNu() {
+  for (const v of notitieVakken) if (!v.isConnected) notitieVakken.delete(v);
+  const k = $('keuze');
+  return [...notitieVakken].find((v) => (k ? k.contains(v) : !!v.closest('#actieScherm') && !$('actieScherm').hidden)) || null;
+}
+document.addEventListener('keydown', (e) => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing || !(e.code in NOT_TOETS)) return;
+  const vak = notitieVanNu();
+  if (!vak) return;
+  e.preventDefault(); e.stopPropagation();
+  if (document.activeElement !== vak) { if (vak.leesUit && vak.parentNode.classList.contains('leest')) vak.leesUit(); else { vak.focus(); vak.setSelectionRange(vak.value.length, vak.value.length); } }
+  if (NOT_TOETS[e.code]) regelErbij(vak, NOT_TOETS[e.code]);
+}, true);
 function notitieKnoppen(vak, na) {
+  notitieVakken.add(vak);
   const rij = document.createElement('span'); rij.className = 'notknoppen';
   na.after(rij);
   /* Vier knoppen: logregel (datum), tag en (13 dec) opsomming en nummer; regel boven en regel onder zijn weg. */
   for (const [waar, naam, ic] of NOT_KNOPPEN) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop notknop'; b.setAttribute('aria-label', naam); b.innerHTML = ic;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop notknop'; b.setAttribute('aria-label', naam); b.dataset.toets = NOT_TOETS_NAAM[waar]; b.innerHTML = ic; // de hint bij de muis noemt de toets
     /* Het toetsenbord blijft open: de knop neemt de focus niet over (zoals de tagkeuze). */
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('mousedown', (e) => e.preventDefault());
@@ -7855,7 +7890,7 @@ function notitieKnoppen(vak, na) {
     e.preventDefault(); e.stopPropagation();
     const aan = bewerkt();
     rijMenuOpen(vak.parentNode, e.clientX, e.clientY, null, [[icoon('POTLOOD', { maat: 20, kleur: ACCENT }), 'Bewerken', () => { if (aan) bewerkUit(); else bewerkAan(); }, 'bewerken', aan], '-']
-      .concat(NOT_KNOPPEN.map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar])));
+      .concat(NOT_KNOPPEN.map(([waar, naam, ic]) => [ic, metToets(naam, NOT_TOETS_NAAM[waar]), () => regelErbij(vak, waar), waar])));
   };
   vak.addEventListener('contextmenu', notMenu); lees.addEventListener('contextmenu', notMenu);
   vak.addEventListener('input', potBij);
@@ -9636,6 +9671,7 @@ const TOETSEN = [
   ['In de lijst', [['Alt+J', 'Naar de eerste regel (ook: pijl omlaag in het zoekvak)'], ['↓  ↑  Home  End', 'Door de regels en koppen'], ['Enter', 'Openen'], ['Spatie', 'Afronden'], ['Shift+Spatie', 'Afronden en volgen'],
     ['^  !  -', 'Vastzetten, belangrijk, onbelangrijk (nog een keer: terug)'], ['U  I  L  R', 'Uitstellen, inbox, welke lijst, leesvenster'], ['Delete', 'Verwijderen'], ['←  →', 'Op een kop: blok dicht of open'], ['Escape', 'Terug naar het zoekvak'], ['Typen', 'Gaat naar het zoekvak']]],
   ['Weergave', [['Alt+O', 'Sorteren: op datum of A–Z'], ['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht of donker'], ['Alt+S', 'Smal venster']]],
+  ['Bewerkscherm', [['Alt+N', 'Naar de notitie'], ['Alt+L  Alt+T', 'Datum bovenaan, tag'], ['Alt+O  Alt+G', 'Opsomming, genummerd']]],
   ['Vensters', [['Ctrl+Enter', 'Opslaan'], ['Escape', 'Sluiten'], ['Alt+?', 'Dit overzicht']]]
 ];
 $('btnSneltoetsen').addEventListener('click', () => sneltoetsenTonen()); // ook op de telefoon te openen (13 dec): daar staan de zoektekens en de spatie

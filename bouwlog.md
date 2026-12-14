@@ -1289,3 +1289,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - 15c aria (controls, expanded, autocomplete, activedescendant); 15g lange tag afgekapt; 15i lijstje ook bij de pijltjes.
 - Tests: deel 5zFA (11 controles, faalt op de oude code), opmaak (drie controles vervangen of nieuw, plus lange tag),
   zes mutaties rood.
+- Sneltoetsen voor de notitie (gevraagd, keuze A): Alt+N, L, T, O, G. Eén luisteraar (vangfase) voor alle notities met
+  notitieknoppen; welke notitie telt, bepaalt notitieVanNu (Gedaan-venster, anders het bewerkscherm, niets als er een
+  ander venster boven staat). In het menu achter de naam, in de hint (data-toets) en in het overzicht. Deel 5zFB (10
+  controles), zes mutaties rood; een zevende (stopPropagation weg) bleef groen en is gelijkwaardig: de weergavetoetsen
+  doen in het bewerkscherm al niets. Weggehaald.
+- Flikkeren bij kopiëren (gemeld, keuze A): de melding duwde de lijst achter het leesvenster 62 px omlaag en na 6 s terug.
+  Tijdelijke meldingen zonder knop gaan nu naar een zwevende laag (#zwevend, z-index 30, boven een venster). Gemeten: de
+  lijst blijft op dezelfde plek. Deel 5zFC, opmaakcontrole, drie mutaties rood.

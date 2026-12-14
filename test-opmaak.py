@@ -175,6 +175,13 @@ async def main():
           const l = document.getElementById('tagLijst'), nm = [...l.querySelectorAll('.tagoptie .nm')].find((x) => x.textContent === lang), uit = [!l.hidden, !!nm, l.scrollWidth <= l.clientWidth, !!nm && nm.scrollWidth > nm.clientWidth && getComputedStyle(nm).textOverflow === 'ellipsis'].join('/');
           v.value = ''; v.dispatchEvent(new Event('input')); window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'lt901' }]); return uit; }''')
         check('een heel lange tag in het lijstje: afgekapt met puntjes, het lijstje schuift niet zijwaarts', t == 'true/true/true/true', t)
+        # Kopiëren in het leesvenster (14 dec, gemeld: flikkeren): de melding zweeft over het venster; de lijst eronder
+        # blijft staan, ook als de melding weggaat.
+        t = await pg.evaluate('''async () => { const w = (ms) => new Promise((x) => setTimeout(x, ms)); window.__doen.actieDicht(); await w(150); window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w(150);
+          const top = () => Math.round(document.querySelector('#doenLijst > *').getBoundingClientRect().top), voor = top(); actieLezen(window.__doen.acties.find((x) => x.notitie) || window.__doen.acties[0]); await w(250); melding(M.klembord, 'Notitie gekopieerd.', null, 'info'); meldingTijdelijk(M.klembord); await w(100);
+          const m = document.getElementById(M.klembord), r = m ? m.getBoundingClientRect() : null; document.getElementById('zwevend').style.pointerEvents = 'auto'; /* elementFromPoint slaat pointer-events:none over */ const e = r ? document.elementFromPoint(r.left + 20, r.top + r.height / 2) : null; document.getElementById('zwevend').style.pointerEvents = ''; const kop = document.querySelector('header').getBoundingClientRect().bottom;
+          const uit = [!!m, top() === voor, !!e && m.contains(e), !!r && r.top >= kop].join('/'); meldingWeg(M.klembord); await w(100); const na = top() === voor; sluitKeuze(); return uit + '/' + na; }''')
+        check('gekopieerd: de melding zweeft over het leesvenster, onder de titelbalk; de lijst eronder verschuift niet (ook niet bij weggaan)', t == 'true/true/true/true/true', t)
         await pg.evaluate("() => window.__doen.actieDicht()")
         await pg.evaluate("() => window.__doen.toonScherm('doen')"); await stil(pg, 100)
         await pg.click('#doenTekst'); await pg.keyboard.type('#'); await pg.wait_for_timeout(150)

@@ -1023,8 +1023,8 @@ module.exports = async () => {
     rechts(lees(), { shiftKey: true }); await stil(40);
     controle('Shift met de rechtermuisknop: geen eigen menu', !menu());
     rechts(lees()); await stil(40);
-    controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje) en daaronder de vier knoppen', !!menu() && items() === 'Bewerken,Datum bovenaan,Tag,Opsomming,Nummer' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
-    [...menu().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Opsomming').click(); await stil(80);
+    controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje) en daaronder de vier knoppen, met hun sneltoets (14 dec)', !!menu() && items() === 'Bewerken,Datum bovenaan (Alt+L),Tag (Alt+T),Opsomming (Alt+O),Nummer (Alt+G)' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
+    [...menu().querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Opsomming')).click(); await stil(80);
     controle('Opsomming uit het menu vanuit de leesstand: bewerken gaat aan en de regel met de cursor (de laatste, al een opsomming) wisselt zijn streepje', !leest() && d.activeElement === nt && nt.value === '*Let op:* bellen\nverf', JSON.stringify(nt.value));
     rechts(nt); await stil(40);
     controle('rechtermuisknop tijdens het bewerken: Bewerken met een vinkje', !!menu() && /^Bewerken\*,/.test(items()), menu() ? items() : 'geen menu');
@@ -1082,6 +1082,76 @@ module.exports = async () => {
     const v4 = isVraag(); knop('Opslaan').click(); await stil(150);
     const nieuwItem = w.__doen.acties.find((a) => a.b === huis && a.naam === 'Fiets plakken' && a.open);
     controle('Opnieuw (archief) met een gewijzigde naam: de vraag; Opslaan: de regel heet anders en het nieuwe item ook', v4 && w.__doen.modelVan(huis).archief.get('hz001').naam === 'Fiets plakken' && !!nieuwItem, JSON.stringify([v4, w.__doen.modelVan(huis).archief.get('hz001').naam, !!nieuwItem]));
+    w.close();
+  }
+
+  /* 5zFB. Sneltoetsen in het bewerkscherm en het Gedaan-venster (14 dec): Alt+N naar de notitie; Alt+L, T, O, G doen wat
+     de notitieknoppen doen, ook vanuit een ander veld. Op Lijsten blijven Alt+L, N, O van de weergave. */
+  if (deel('5zFB sneltoetsen voor de notitie: Alt+N, L, T, O, G (14 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, gisteren = w.__doen.verschuif(w.__doen.datumTekst(new Date()), -1, 'dag') + 'T08:00';
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'sn001', velden: { naam: 'Verven', notitie: 'eerst schuren\nwit' } },
+      { actie: 'archief', soort: 'archief', id: 'sh001', naam: 'Fiets', tijd: gisteren }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const alt = (code) => { const e = new w.KeyboardEvent('keydown', { key: code.slice(-1).toLowerCase(), code, altKey: true, bubbles: true, cancelable: true }); (d.activeElement || d.body).dispatchEvent(e); return e.defaultPrevented; };
+    const indeling0 = w.eval('platLijst'), sort0 = w.eval('JSON.stringify(lijstenStand.sorteer || null)');
+    w.__doen.actieOpenen('sn001'); await stil(80);
+    const nt = d.getElementById('actieNotitie'), naam = d.getElementById('actieNaam');
+    naam.focus(); await stil(20);
+    const genomen = alt('KeyN'); await stil(40);
+    controle('Alt+N vanuit de naam: naar de notitie, bewerken aan, de cursor aan het eind', genomen && d.activeElement === nt && nt.selectionStart === nt.value.length && !nt.parentNode.classList.contains('leest'), (d.activeElement && d.activeElement.id) + ' ' + nt.selectionStart);
+    naam.focus(); await stil(20); alt('KeyO'); await stil(40);
+    controle('Alt+O vanuit de naam: naar de notitie en de laatste regel wordt een opsomming', d.activeElement === nt && nt.value === 'eerst schuren\n- wit', JSON.stringify(nt.value));
+    alt('KeyG'); await stil(40);
+    controle('Alt+G: dezelfde regel wordt genummerd', nt.value === 'eerst schuren\n1. wit', JSON.stringify(nt.value));
+    alt('KeyL'); await stil(40);
+    controle('Alt+L: de datum bovenaan', nt.value.startsWith(w.eval('datumKort(new Date())')), JSON.stringify(nt.value));
+    const voorT = nt.value; alt('KeyT'); await stil(40);
+    controle('Alt+T: een tag erbij (zoals de knop)', nt.value !== voorT && nt.value.includes('#'), JSON.stringify(nt.value));
+    controle('de weergave van Lijsten (Alt+L, Alt+O) is niet veranderd', w.eval('platLijst') === indeling0 && w.eval('JSON.stringify(lijstenStand.sorteer || null)') === sort0);
+    w.eval('actieDicht()'); await stil(60);
+    { const v = d.getElementById('keuze'); if (v) [...v.querySelectorAll('.knop')].find((b) => b.textContent === 'Weggooien').click(); await stil(60); }
+    controle('op Lijsten (geen bewerkscherm): de toetsen zijn niet van de notitie', w.eval('notitieVanNu()') === null && d.getElementById('actieScherm').hidden);
+    /* Gedaan-venster. */
+    w.eval("gedaanBewerken('sh001')"); await stil(60);
+    d.getElementById('lzNaam').focus(); alt('KeyL'); await stil(40);
+    controle('Gedaan-venster: Alt+L zet de datum bovenaan in zijn notitie', d.activeElement === d.getElementById('lzNotitie') && d.getElementById('lzNotitie').value.startsWith(w.eval('datumKort(new Date())')), JSON.stringify(d.getElementById('lzNotitie').value));
+    w.eval('sluitKeuze()'); await stil(40);
+    /* Een ander venster boven het bewerkscherm: de toetsen doen daar niets met de notitie. */
+    w.__doen.actieOpenen('sn001'); await stil(80); w.eval('sneltoetsenTonen()'); await stil(40);
+    const voor = d.getElementById('actieNotitie').value, g2 = alt('KeyO'); await stil(40);
+    controle('met een ander venster erboven (Sneltoetsen): niets met de notitie', !g2 && d.getElementById('actieNotitie').value === voor);
+    controle('het overzicht Sneltoetsen heeft een groep Bewerkscherm', /Bewerkscherm/.test(d.querySelector('#keuze .toetsen').textContent) && /Alt\+N/.test(d.querySelector('#keuze .toetsen').textContent));
+    w.eval('sluitKeuze()');
+    w.close();
+  }
+
+  /* 5zFC. Tijdelijke melding zonder knop zweeft (14 dec, gemeld: kopiëren in het leesvenster liet het scherm flikkeren,
+     de lijst sprong omlaag en na 6 s terug). Meldingen met een knop en fouten blijven in de rij bovenaan. */
+  if (deel('5zFC tijdelijke melding zweeft: gekopieerd verschuift niets (14 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'zm001', velden: { naam: 'Heg', notitie: 'schaar uit de schuur' } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const klem = []; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { klem.push(t); return Promise.resolve(); } } });
+    w.eval("actieLezen(acties.find((x) => x.id === 'zm001'))"); await stil(60);
+    d.querySelector('#keuze .leeskopie').click(); await stil(60);
+    const m = d.getElementById(w.eval('M.klembord'));
+    controle('kopiëren in het leesvenster: de melding staat in de zwevende laag, niet in de rij bovenaan (die verschuift niets)', klem[0] === 'schaar uit de schuur' && !!m && m.parentNode.id === 'zwevend' && d.getElementById('meldingen').children.length === 0, m ? m.parentNode.id : 'geen');
+    controle('direct onder de titelbalk, en een tik gaat erdoorheen', /px$/.test(d.getElementById('zwevend').style.top) && w.getComputedStyle(d.getElementById('zwevend')).pointerEvents === 'none');
+    d.querySelector('#keuze .leeskopie').click(); await stil(60);
+    controle('nog eens kopiëren: dezelfde melding, nog steeds zwevend (één)', d.querySelectorAll('#zwevend .melding').length === 1 && d.getElementById(w.eval('M.klembord')).parentNode.id === 'zwevend');
+    w.eval('sluitKeuze()');
+    /* Met een knop of een fout: in de rij bovenaan. */
+    w.eval("melding('m_proefknop', 'Iets gedaan.', [{ tekst: 'Ongedaan maken', actie: () => {} }], 'info'); meldingTijdelijk('m_proefknop')");
+    w.eval("melding('m_prooffout', 'Mis.', null, 'fout'); meldingTijdelijk('m_prooffout')");
+    controle('een tijdelijke melding met een knop (Ongedaan maken) en een fout blijven in de rij bovenaan', d.getElementById('m_proefknop').parentNode.id === 'meldingen' && d.getElementById('m_prooffout').parentNode.id === 'meldingen');
+    await slaap(6300);
+    controle('na 6 s weg, ook de zwevende', !d.getElementById(w.eval('M.klembord')) && !d.getElementById('m_proefknop') && d.getElementById('zwevend').children.length === 0);
     w.close();
   }
 
