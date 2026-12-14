@@ -1272,4 +1272,91 @@ module.exports = async () => {
     { const w3 = await start(od, { syncPauze: '999' }); await rust(800); controle('een onbekende waarde: de standaard', w3.eval('syncPauze') === 1500); w3.close(); }
   }
 
+  /* 5zEW. Pre-release review 14 dec: de ronde rekent met het hoofdbestand van NU, bewaart wat hij schreef ook als hij
+     afbreekt, en een afgebroken bewaring is een fout. */
+  if (deel('5zEW ronde: instellingen uit het verse hoofdbestand, volgorde, afgebroken ronde, afgebroken bewaring (14 dec)')) {
+    const fakeIdb = require('fake-indexeddb');
+    const lees = (idb, sl) => new Promise((ok) => { const r = idb.open('doen', 1); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get(sl); q.onsuccess = () => { r.result.close(); ok(q.result); }; }; });
+    const p2 = (n) => String(n).padStart(2, '0'), tijd = (d) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T10:00';
+    const huis = (items, archief) => JSON.stringify(Object.assign({ versie: FORMAAT, map: { id: 'k1111', naam: 'Huis' }, items }, archief ? { archief } : {}));
+    const hoofd = (inst) => JSON.stringify({ versie: FORMAAT, instellingen: inst || {}, mappen: { k1111: { naam: 'Huis' } }, items: {} });
+    const tel = (od) => { const j = JSON.parse(od.bestanden['doen_k1111.json'].tekst); return Object.keys(j.archief || {}).length + '/' + Object.keys(j.items).join(); };
+    /* 1. Een nieuw apparaat (geen kopie): OneDrive heeft Archief 1000 en Gedaan 1 jaar. De eerste ronde kortte het
+          archief in naar de standaard (500) en ruimde een item van 5 maanden op. */
+    { const od = onedrive(null), nu = new Date(), archief = {};
+      for (let i = 0; i < 800; i++) archief['a' + String(i).padStart(4, '0')] = { naam: 'Regel ' + i, tijd: tijd(new Date(nu.getTime() - (i + 1) * 3600e3)) };
+      od.zet('doen.json', hoofd({ archief: { bewaren: '1000' }, gedaan: { bewaren: '1j' } }));
+      od.zet('doen_k1111.json', huis({ h0001: { naam: 'Kraan gerepareerd', klaar: tijd(new Date(nu.getFullYear(), nu.getMonth() - 5, 10)) }, h0002: { naam: 'Open actie' } }, archief));
+      const voor = od.bestanden['doen_k1111.json'].eTag;
+      const w = await start(od, {}); await rust(8000); await slaap(300);
+      controle('nieuw apparaat, instelling boven de standaard: de eerste ronde laat het archief (800) en het gedane item van 5 maanden staan en schrijft het mapbestand niet', tel(od) === '800/h0001,h0002' && od.bestanden['doen_k1111.json'].eTag === voor && w.eval('sync.fout') === '', tel(od));
+      /* Wel inkorten als de instelling dat zegt: verlagen naar 500 op dit apparaat. */
+      w.eval("kiesMap('k1111')"); await rust(6000);
+      await w.eval("handelen([{ actie: 'instelling', naam: 'archief', veld: 'bewaren', oud: '1000', nieuw: '500' }])"); await slaap(2200); await rust(8000);
+      /* Het mapbestand wordt pas weer uitgerekend als er iets voor is (of de volgende dag): een wijziging in de map. */
+      await w.eval("handelen([{ actie: 'nieuw', soort: 'item', b: 'k1111', id: 'zz777', velden: { naam: 'Nieuw' } }])"); await slaap(2200); await rust(8000);
+      controle('de instelling op dit apparaat verlaagd naar 500: bij de eerstvolgende ronde voor de map is het archief 500 (de verse instelling telt, ook naar beneden)', tel(od).indexOf('500/') === 0 && /"bewaren":"500"/.test(od.bestanden['doen.json'].tekst), tel(od) + ' ' + w.eval('sync.fout'));
+      w.close(); }
+    /* 1b. De kern: instellingen onbekend (false) ruimt niet op en kort niet in; met instellingen wel. */
+    { const od = onedrive(null), nu = new Date(), archief = {};
+      for (let i = 0; i < 600; i++) archief['a' + String(i).padStart(4, '0')] = { naam: 'Regel ' + i, tijd: tijd(new Date(nu.getTime() - (i + 1) * 3600e3)) };
+      const tekst = huis({ h0001: { naam: 'Oud', klaar: tijd(new Date(nu.getFullYear(), nu.getMonth() - 5, 10)) } }, archief);
+      const w = await start(od, {}); await rust(1500);
+      const uit = (inst) => { const r = w.eval('synchroniseer')(tekst, [], new Date(), undefined, inst, ''); const j = JSON.parse(r.tekst || tekst); return [r.ok, !!r.gewijzigd, Object.keys(j.archief || {}).length, Object.keys(j.items).length].join(); };
+      controle('kern: zonder bekende instellingen (false) niets opruimen en niets inkorten; met de standaard (leeg object) wel: 500 regels en het oude item naar het archief of weg', uit(false) === 'true,false,600,1' && /^true,true,500,0$/.test(uit({})), uit(false) + ' | ' + uit({}));
+      w.close(); }
+    /* 2. Geen kopie van het hoofdbestand en van de map, wel een wachtende wijziging voor die map: hij kwam vóór
+          doen.json aan de beurt, telde als onbekend en verviel. */
+    { const od = onedrive(null);
+      od.zet('doen.json', hoofd()); od.zet('doen_k1111.json', huis({ h0001: { naam: 'Kraan' } }));
+      const w = await start(od, { gekozen: 'k1111', wachtrij: [{ actie: 'nieuw', soort: 'item', b: 'k1111', id: 'zz999', velden: { naam: 'Offline toegevoegd' }, hid: 'abc123', t: '2026-12-13T10:00', tu: '2026-12-13T09:00', fv: FORMAAT }] });
+      await rust(8000); await slaap(400);
+      const eersteRonde = [/Offline toegevoegd/.test(od.bestanden['doen_k1111.json'].tekst), w.eval('wachtrij.length'), w.eval('acties.map((a) => a.naam).sort().join()'), w.document.querySelectorAll('.melding').length].join('|');
+      controle('wachtende wijziging voor een map zonder kopie: in de eerste ronde verstuurd (na het hoofdbestand), niets vervallen, geen melding; de gekozen map staat meteen in beeld', eersteRonde === 'true|0|Kraan,Offline toegevoegd|0', eersteRonde);
+      { const put = od.verzoeken.findIndex((x) => /^PUT .*doen_k1111/.test(x)), hoofdVoor = od.verzoeken.slice(0, put).filter((x) => /^GET .*approot:\/doen\.json\?/.test(x)).length;
+        controle('in één ronde: het hoofdbestand is één keer opgevraagd voordat de map wordt geschreven (de map wacht niet op een tweede ronde)', put !== -1 && hoofdVoor === 1, put + ' ' + hoofdVoor + ' ' + od.verzoeken.slice(0, 8).join(' | ')); }
+      controle('de volgorde van de verzoeken: eerst doen.json, dan de map', (() => { const v = od.verzoeken.filter((x) => /^GET .*(doen\.json|doen_k1111\.json)/.test(x)).map((x) => (/doen_k1111/.test(x) ? 'map' : 'hoofd')); return v.indexOf('hoofd') < v.indexOf('map') && v.indexOf('map') !== -1; })(), od.verzoeken.slice(0, 6).join(' | '));
+      w.close(); }
+    /* 2b. Het hoofdbestand is niet te lezen: een map zonder kopie wacht (niets vervalt). */
+    { const od = onedrive(null);
+      od.zet('doen.json', 'geen json'); od.zet('doen_k1111.json', huis({ h0001: { naam: 'Kraan' } }));
+      const w = await start(od, { gekozen: 'k1111', wachtrij: [{ actie: 'nieuw', soort: 'item', b: 'k1111', id: 'zz998', velden: { naam: 'Wacht' }, hid: 'abc124', t: '2026-12-13T10:00', tu: '2026-12-13T09:00', fv: FORMAAT }] });
+      await rust(8000); await slaap(400);
+      controle('de volgorde van een ronde: het hoofdbestand vóór een map die dit apparaat alleen nog niet heeft opgehaald', w.eval('rondeBestanden().join("|")') === '|k1111', w.eval('rondeBestanden().join("|")'));
+      controle('hoofdbestand onleesbaar: de wijziging voor de map blijft in de wachtrij (niet "map bestaat niet meer")', w.eval('wachtrij.length') === 1 && !/bestaat niet/.test(JSON.stringify((await w.__doen.kvGet('logboek')) || [])), w.eval('wachtrij.length') + ' ' + JSON.stringify((await w.__doen.kvGet('logboek')) || []).slice(0, 200));
+      w.close(); }
+    /* 3. Een ronde schrijft doen.json en breekt af bij het mapbestand: de kopie van doen.json werd nooit bewaard. */
+    { const idb = new fakeIdb.IDBFactory(), od = onedrive(null);
+      od.zet('doen.json', hoofd()); od.zet('doen_k1111.json', huis({ h0001: { naam: 'Kraan' } }));
+      const w = await start(od, {}, idb); await rust(8000); w.eval("kiesMap('k1111')"); await rust(8000); await slaap(300);
+      const echt = od.fetch; let stuk = true;
+      od.fetch = async (url, init) => { if (stuk && /doen_k1111|id-doen_k1111/.test(url)) throw new TypeError('Failed to fetch'); return echt(url, init); };
+      await w.eval("handelen([{ actie: 'zet', soort: 'map', b: '', id: 'k1111', veld: 'naam', oud: 'Huis', nieuw: 'Thuis' }, { actie: 'nieuw', soort: 'item', b: 'k1111', id: 'zz999', velden: { naam: 'Melk' } }])");
+      await slaap(2500); await rust(6000);
+      const k1 = await lees(idb, 'kopie'), q1 = await lees(idb, 'wachtrij');
+      controle('afgebroken ronde: wat al geschreven was (doen.json) staat als kopie op het apparaat, met de eTag van OneDrive; alleen de wijziging voor de map wacht nog', /Thuis/.test(od.bestanden['doen.json'].tekst) && /Thuis/.test(k1.tekst) && k1.eTag === od.bestanden['doen.json'].eTag && q1.length === 1 && q1[0].velden.naam === 'Melk' && w.eval('sync.fout') !== '', [k1.eTag, od.bestanden['doen.json'].eTag, q1.length, w.eval('sync.fout')].join(' '));
+      stuk = false; w.eval('planSync(0, true)'); await slaap(500); await rust(8000); await slaap(300);
+      controle('de volgende ronde lukt: Melk in OneDrive, wachtrij leeg', /Melk/.test(od.bestanden['doen_k1111.json'].tekst) && (await lees(idb, 'wachtrij')).length === 0 && w.eval('sync.fout') === '');
+      w.close();
+      const od2 = onedrive(null); od2.fetch = async () => { throw new TypeError('Failed to fetch'); };
+      const w2 = await start(od2, {}, idb); Object.defineProperty(w2.navigator, 'onLine', { value: false, configurable: true }); await slaap(1500);
+      controle('zonder verbinding opnieuw geopend: de eigen wijziging staat er (de map heet Thuis)', w2.eval("centraalModel.mappen.get('k1111').naam") === 'Thuis' && w2.eval('acties.map((a) => a.naam).sort().join()') === 'Kraan,Melk', w2.eval("centraalModel.mappen.get('k1111').naam"));
+      w2.close(); }
+    /* 4. De browser breekt het vastleggen af (alleen abort op de transactie, zoals bij een volle opslag). */
+    { const idb = new fakeIdb.IDBFactory(); let breek = false;
+      await new Promise((ok) => { const r = idb.open('proef', 1); r.onupgradeneeded = () => r.result.createObjectStore('x'); r.onsuccess = () => {
+        const t = r.result.transaction('x', 'readwrite'), st = t.objectStore('x'), P = Object.getPrototypeOf(st), put = P.put;
+        P.put = function (...a) { const req = put.apply(this, a), tx = this.transaction; tx.__laatste = req; req.addEventListener('success', () => { if (breek && tx.__laatste === req) { try { tx.abort(); } catch (e) { /* al afgelopen */ } } }); return req; };
+        t.oncomplete = () => { r.result.close(); ok(); }; }; });
+      const od = onedrive('actie;Brood\n'), w = await start(od, {}, idb); await rust(5000);
+      Object.defineProperty(w.navigator, 'onLine', { value: false, configurable: true });
+      breek = true; let klaar = 'hangt';
+      w.eval("window.__p = handelen([{ actie: 'nieuw', soort: 'item', id: 'zz999', velden: { naam: 'Melk' } }])"); w.__p.then(() => { klaar = 'opgelost'; }, () => { klaar = 'afgewezen'; });
+      await slaap(1500);
+      controle('afgebroken bewaring: de app blijft niet wachten en toont "Opslaan niet gelukt"', klaar !== 'hangt' && w.eval('!!$(M.opslag)') === true, klaar + ' ' + w.eval('!!$(M.opslag)'));
+      Object.defineProperty(w.navigator, 'onLine', { value: true, configurable: true }); w.eval('planSync(0, true)'); await slaap(4000);
+      controle('en het synchroniseren blijft niet hangen (de ronde loopt af; de wijziging gaat alsnog naar OneDrive)', w.eval('sync.bezig') === false && /Melk/.test(od.bestanden['doen.json'].tekst), String(w.eval('sync.bezig')));
+      breek = false; w.close(); }
+  }
+
 };

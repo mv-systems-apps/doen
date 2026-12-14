@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-9WQdXzm9lgUPhVUyFOMpkXCkhIwMDzbP9YK3P1qz5nY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-D6/RfscRu9qw8qTR9QPs0I3FvMARvoh+2nQDPG86gNA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -2310,7 +2310,10 @@ function synchroniseer(remote, wachtrij0, nu, klok, centraal, apparaat) {
   const gelezen = leesBestand(remote);
   if (!gelezen.ok) return { ok: false, reden: gelezen.reden, detail: gelezen.detail };
   const model = gelezen.model;
-  /* Een mapbestand: de instellingen van doen.json (bewaartijden) gelden ook hier. */
+  /* Een mapbestand: de instellingen van doen.json (bewaartijden) gelden ook hier. centraal === false: de instellingen
+     zijn deze ronde niet bekend (het hoofdbestand is niet gelezen): dan niet opruimen en het archief niet inkorten,
+     in plaats van met de standaard te rekenen (14 dec: een nieuw apparaat kortte zo een archief van 800 naar 500 in). */
+  const instOnbekend = centraal === false;
   if (centraal) model.centraal = centraal;
   /* Gewijzigd = anders dan wat er staat. Vergelijken met de gelezen tekst zelf (zonder BOM) in plaats van het
      gelezen model nog eens te schrijven. Staat het bestand er niet
@@ -2332,8 +2335,8 @@ function synchroniseer(remote, wachtrij0, nu, klok, centraal, apparaat) {
   if (eigenApparaat && (wachtrij.length || gedaan.size)) verwerktBij(model, eigenApparaat, wachtrij.filter((h) => h && h.hid).map((h) => h.hid), nu, !verdacht);
   let opgeruimd = 0;
   if (verdacht) model.opgelost.push('Datum van dit apparaat (' + datumTekst(nu) + ') lijkt niet te kloppen: niet opgeruimd');
-  else opgeruimd += opruimen(model, nu);
-  opgeruimd += archiefBeperken(model);
+  else if (!instOnbekend) opgeruimd += opruimen(model, nu);
+  if (!instOnbekend) opgeruimd += archiefBeperken(model);
   const tekst = schrijfBestand(model);
   /* Rechtgezet bij het lezen: ook opslaan. */
   /* meerDanWachtrij: veranderde er iets anders dan de eigen wachtrij (opruimen, rechtzetten, omzetten)? Dan moet de
@@ -3000,6 +3003,7 @@ async function kvSet(sleutel, waarde) {
     const s = standBij(t.objectStore('kv'), sleutel);
     t.oncomplete = () => { if (s) { mijnStand = s; standGemeld(); } resolve(); };
     t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error || new Error('opslaan afgebroken')); // de browser brak het vastleggen af (volle opslag): een fout, niet eeuwig wachten (14 dec)
   });
 }
 /* Alle sleutels die met een voorvoegsel beginnen (de kopieën van de mapbestanden: kopie_<id>). */
@@ -3060,6 +3064,7 @@ async function kvSetWachtrij(waarde) {
     };
     t.oncomplete = () => { if (s) { mijnStand = s; standGemeld(); } resolve(); };
     t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error || new Error('opslaan afgebroken')); // de browser brak het vastleggen af (volle opslag): een fout, niet eeuwig wachten (14 dec)
   });
   if (wachtrijSamen(opgeslagen, weg)) {
     bouwModel(); tekenAlles();
@@ -3082,6 +3087,7 @@ async function kvDel(sleutel) {
     const s = standBij(t.objectStore('kv'), sleutel);
     t.oncomplete = () => { if (s) mijnStand = s; resolve(); };
     t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error || new Error('opslaan afgebroken')); // de browser brak het vastleggen af (volle opslag): een fout, niet eeuwig wachten (14 dec)
   });
 }
 
@@ -4220,7 +4226,7 @@ const sync = {
   /* Klok: de nieuwste dag volgens de server, en of de verdachte klok en het klokverschil al gemeten zijn (rondeBestand). */
   nieuwsteDag: '', gepeild: false, scheefGepeild: false,
   /* Andere mapbestanden: op te halen (halen, zoek), zoekend naar verhuisde items (zwervers), oude formaten omzetten, de mappen volgens doen.json. */
-  halen: new Set(), zoek: new Set(), zwervers: [], zwerverZoek: [], omzetten: null, centraal: null,
+  halen: new Set(), zoek: new Set(), zwervers: [], zwerverZoek: [], omzetten: null, centraal: null, centraalInst: null,
   /* Overig: hoeveel handelingen op een nieuwere versie wachten (melding), en of om vaste opslag is gevraagd. */
   nieuwer: 0, persistGevraagd: false
 };
@@ -4995,7 +5001,11 @@ function rondeBestanden() {
   for (const [b, k] of kopieen) if (k && !k.fileId && uit.indexOf(b) === -1) uit.push(b);
   /* Een map die nog geen bestand in OneDrive heeft: eerst dat bestand (dan pas de regel in doen.json; §4.6). */
   /* Eerst een nieuw mapbestand, dan doen.json (zo ziet de ronde een elders verwijderde map meteen), dan de rest. */
-  const nieuw = (b) => (b && !(kopieVan(b) && kopieVan(b).fileId) && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b) ? 0 : b ? 2 : 1);
+  /* Nieuw is een map die HIER is aangemaakt of teruggezet (kopie zonder bestand, of nog in de wachtrij). Een map die
+     dit apparaat alleen nog niet heeft opgehaald (geen kopie) is niet nieuw en komt ná doen.json (14 dec: hij ging
+     ervoor, telde dan als onbekend en zijn wachtende wijzigingen vervielen). */
+  const hierGemaakt = (b) => (kopieVan(b) ? !kopieVan(b).fileId : wachtrij.some((h) => h.soort === 'map' && h.id === b && (h.actie === 'nieuw' || h.actie === 'terug')));
+  const nieuw = (b) => (b && hierGemaakt(b) && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b) ? 0 : b ? 2 : 1);
   return uit.map((b, i) => [b, i]).sort((x, y) => nieuw(x[0]) - nieuw(y[0]) || x[1] - y[1]).map((x) => x[0]);
 }
 function blijvendOverslaan(b) {
@@ -5040,14 +5050,14 @@ async function syncRonde() {
   let alleZelfde = true, fout = '';
   try {
     /* Elk bestand apart: mislukt er één (onleesbaar, verdwenen), dan gaan de andere door. */
-    sync.centraal = null;
+    sync.centraal = null; sync.centraalInst = null;
     const bestanden = rondeBestanden(), gewoon = bestanden.length;
     for (let i = 0; i < bestanden.length; i++) {
       const b = bestanden[i];
       if (blijvendOverslaan(b)) { fout = fout || sync.blijvend.get(b).reden; continue; }
       const r = await rondeBestand(appMap, b, verstuurd, i >= gewoon);
       /* doen.json net opgehaald: welke mappen hij kent (voor de mapbestanden in dezelfde ronde). */
-      if (b === '' && !r.fout && centraalKopie) { const g = leesBestand(centraalKopie.tekst); if (g.ok) sync.centraal = new Set(g.model.mappen.keys()); }
+      if (b === '' && !r.fout && centraalKopie) { const g = leesBestand(centraalKopie.tekst); if (g.ok) { sync.centraal = new Set(g.model.mappen.keys()); sync.centraalInst = g.model.instellingen; } }
       /* Nog om te zetten: alle mappen erachter (for...of loopt ook over wat er tijdens de lus bij komt). */
       if (b === '' && sync.omzetten && sync.centraal) for (const x of sync.centraal) if (bestanden.indexOf(x) === -1) bestanden.push(x);
       /* Geen toegang meer: wat deze ronde al schreef, wel bewaren (kopie en wachtrij), dan stoppen. */
@@ -5071,6 +5081,10 @@ async function syncRonde() {
     else for (const b of veranderd) { if (b) getekend.eTags.set(b, kopieVan(b) && kopieVan(b).eTag); else if (centraalKopie) getekend.eTag = centraalKopie.eTag; }
     pinVeldBij(goed); // universal pin: het veld per map, alleen voor wat deze ronde goed ging
   } catch (e) {
+    /* Wat deze ronde al geschreven was, wel bewaren (kopie en wachtrij), ook nu hij afbreekt (14 dec): anders slaat de
+       volgende ronde dat bestand over en blijft de kopie op het apparaat voorgoed de oude. */
+    /* Lukt ook dat niet, dan bij de volgende ronde. */
+    try { if (veranderd.size) { await naRondeOpslaan(verstuurd, veranderd); bouwModel(); tekenAlles(); } } catch (x) { void x; }
     sync.fout = e.message;
     sync.mislukt++; sync.mislukOp = Date.now();
     if (e.opnieuwAanmelden) sync.aanmelden = true;
@@ -5218,6 +5232,8 @@ function teVersturenVoor(b, tot) {
 function rondeVooraf(appMap, b, verstuurd, voorDit) {
   /* Onbekend: niet hier, niet in het model en niet in het net opgehaalde doen.json (dat telt ook bij de eerste ronde). */
   if (b && !kopieVan(b) && !(centraalModel && centraalModel.mappen.has(b)) && !(sync.centraal && sync.centraal.has(b))) {
+    /* Het hoofdbestand is deze ronde niet gelezen: dan weten we niet of de map bestaat. Wachten, niets laten vervallen. */
+    if (!sync.centraal) return { veranderd: false, zelfde: true };
     const weg = voorDit();
     if (weg.length) onbekendeMapVervallen(b, weg);
     return { veranderd: false, zelfde: true };
@@ -5267,8 +5283,12 @@ async function klokTijdenCorrigeren(appMap, b, opgehaald, remoteTekst, inBehande
    bestand in OneDrive onleesbaar is, met de backup als basis (die vervangt toch alles). */
 function rondeUitrekenen(b, remote, inBehandeling, opgehaald) {
   const vervangt = inBehandeling.find((h) => h.actie === 'vervang');
-  let ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && centraalModel ? centraalModel.instellingen : undefined, apparaat);
-  if (!ronde.ok && vervangt) ronde = synchroniseer(vervangt.tekst, inBehandeling, new Date(), klokInfo(opgehaald.item, b), b && centraalModel ? centraalModel.instellingen : undefined, apparaat);
+  /* De instellingen voor een mapbestand komen uit het hoofdbestand zoals het er NU staat (deze ronde gelezen of
+     geschreven: sync.centraalInst), niet uit het model van vóór de ronde. Is het hoofdbestand deze ronde niet
+     gelezen (onleesbaar, of een map die hier net is aangemaakt en vooraan gaat), dan false: niet opruimen. */
+  const inst = b ? (sync.centraalInst || false) : undefined;
+  let ronde = synchroniseer(remote, inBehandeling, new Date(), klokInfo(opgehaald.item, b), inst, apparaat);
+  if (!ronde.ok && vervangt) ronde = synchroniseer(vervangt.tekst, inBehandeling, new Date(), klokInfo(opgehaald.item, b), inst, apparaat);
   return { ronde, vervangt };
 }
 /* Ronde, stap 4: onleesbaar? Dan { fout } (en de inhoud bewaard voor de melding); anders de lees- en klokmeldingen
