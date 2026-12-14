@@ -162,11 +162,11 @@ async def main():
         await pg.click('#doenTekst'); await pg.keyboard.type('#'); await pg.wait_for_timeout(150)
         boven = "() => { const l = document.getElementById('tagLijst'), b = document.querySelector('#balk-doen .invoerbalk'); return [l.hidden, Math.round(b.getBoundingClientRect().top - l.getBoundingClientRect().bottom)]; }"
         t1 = await pg.evaluate(boven)
-        await pg.evaluate("() => { volleHoogte.h = 2000; typenBijwerken(); }")  # zoals een open toetsenbord: de tabbalk gaat weg; await stil(pg, 100)
+        await pg.evaluate("() => { zicht.vol = 2000; typenBijwerken(); }")  # zoals een open toetsenbord: de tabbalk gaat weg; await stil(pg, 100)
         t2 = await pg.evaluate(boven)
         tb = await pg.evaluate("() => document.body.classList.contains('typen')")
         check('tagkeuze: 9 px boven het zoekvak (randen zichtbaar), ook als de tabbalk verdwijnt', not t1[0] and t1[1] == 9 and tb and not t2[0] and t2[1] == 9, (t1, tb, t2))
-        await pg.evaluate("() => { volleHoogte.h = innerHeight; document.body.classList.remove('typen'); const v = document.getElementById('doenTekst'); v.value = ''; v.dispatchEvent(new Event('input')); v.blur(); }")
+        await pg.evaluate("() => { zicht.vol = innerHeight; document.body.classList.remove('typen'); const v = document.getElementById('doenTekst'); v.value = ''; v.dispatchEvent(new Event('input')); v.blur(); }")
 
         # 8. Standaard tonen: altijd kort, op elke breedte
         # Instellingen klapt sinds 6 dec in (standaard dicht): voor het meten alles open.
@@ -509,6 +509,7 @@ async def main():
         check('overzicht sneltoetsen: binnen het scherm, toets (één regel) en uitleg naast elkaar, niets breder dan het venster', r == 'true/true/true', r)
         # Knoppen bij de muis en slepen (12 dec; stap 4 en 5): het rijtje staat in de regel, links van de punaise en
         # de prioriteit, 36 px per knop, en de regel wordt er niet hoger van; het doel van slepen krijgt een kader.
+        vpm = pg.viewport_size; await pg.set_viewport_size({'width': 700, 'height': vpm['height']}); await pg.wait_for_timeout(400) # een muis is er op de laptop: daar passen ze alle vijf
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), oud = metMuis; metMuis = () => true;
           window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; lijstenStand.herhaal = false; tekenLijsten(); await w();
           const rijen = [...document.querySelectorAll('#scherm-doen .actierij')], rij = rijen.find((x) => x.querySelector('.rijmerk')) || rijen[0]; if (!rij) return 'geen regel'; const h0 = rij.getBoundingClientRect().height;
@@ -518,6 +519,16 @@ async def main():
           balkWeg(); const kop = document.createElement('div'); kop.className = 'kopbalk lijstkop dropdoel'; document.getElementById('scherm-doen').appendChild(kop); uit.push(getComputedStyle(kop).boxShadow !== 'none'); kop.remove();
           metMuis = oud; return uit.join('/'); }''')
         check('knoppen bij de muis: vijf in de regel (13 dec: Vandaag erbij), links van de prioriteit, 36 px, de regel even hoog; het doel van slepen heeft een kader', r == 'true/true/true/true/true', r)
+        await pg.set_viewport_size(vpm); await pg.wait_for_timeout(400)
+        # Zoveel knoppen als passen (14 dec, review): met alle knoppen aan blijven het rondje en minstens 120 px van de
+        # tekst vrij; wat niet past valt achteraan af, en de knoppen die er staan doen wat ze tonen.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), oud = metMuis, was = muisbalk; metMuis = () => true; muisbalk = muisbalk.map((x) => [x[0], true]);
+          const rij = [...document.querySelectorAll('#scherm-doen .actierij')].find((x) => x.querySelector('.tekstknop')); if (!rij) return 'geen regel';
+          const alle = balkKeuzes(rij).length; balkBij(rij); await w();
+          const b = document.querySelector('.muisbalk'), tk = rij.querySelector('.tekstknop').getBoundingClientRect(), br = b ? b.getBoundingClientRect() : null;
+          const uit = [alle >= 7, !b || (br.left - tk.left >= 120 && b.children.length === balk.doen.length && b.children.length <= alle), !!b || tk.width < 120 + 20 + 36, !b || b.children.length === alle || br.left - tk.left < 120 + 36].join('/') + ' ' + alle + ' ' + (b ? b.children.length + ' ' + Math.round(br.left - tk.left) : 'geen');
+          balkWeg(); muisbalk = was; metMuis = oud; return uit; }''')
+        check('knoppen bij de muis, alles aan: het rondje en 120 px tekst blijven vrij; er staan er zoveel als passen', r.startswith('true/true/true/true'), r)
         # Notitie: altijd één icoon (13 dec). In rust het notitie-icoon; bij bewerken op dezelfde plek het potlood, zonder
         # vlak, en het veld even hoog (er schuift niets). Ook bij een notitie van meer regels: geen tweede icoon, het
         # veld niet opgehoogd.
@@ -559,7 +570,31 @@ async def main():
           const rr = (e) => e.getBoundingClientRect(), meet = () => { const f = rr(document.querySelector('.doenfilters')), b = rr(document.querySelector('#doenLijst > *')), md = rr(document.getElementById('midden')), ml = [...document.getElementById('meldingen').children].filter((x) => x.offsetParent).map(rr).pop(); return [Math.round(f.top - (ml ? ml.bottom : md.top)), Math.round(b.top - f.bottom)]; };
           const zonder = meet(); melding('m_proef', 'Proef.', []); await w(); const met = meet(); meldingWeg('m_proef'); await w(); const na = meet();
           return [zonder, met, na].map((x) => x.join()).join('/'); }''')
-        check('ruimtes rond de filterbalk: boven 14 px, ook onder een melding (was 22); onder de filters 12 px zoals tussen de blokken', r == '14,12/14,12/14,12', r)
+        check('ruimtes rond de filterbalk: boven 12 px, ook onder een melding; onder de filters 12 px zoals tussen de blokken', r == '12,12/12,12/12,12', r)
+        # Boven 12 px op elk tabblad, opzij 14 (14 dec): overal dezelfde rand.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), uit = [], md = () => document.getElementById('midden').getBoundingClientRect();
+          for (const t of ['doen', 'gedaan', 'mappen', 'instellingen']) { window.__doen.toonScherm(t); document.getElementById('midden').scrollTop = 0; await w(); const s = document.getElementById('scherm-' + t), e = [...s.children].find((c) => c.offsetParent), r = e.getBoundingClientRect(), sr = s.getBoundingClientRect(); uit.push(Math.round(r.top - md().top) + ',' + Math.round(r.left - sr.left)); }
+          window.__doen.toonScherm('doen'); await w(); return uit.join('/'); }''')
+        check('elk tabblad begint 12 px onder de titelbalk en 14 px van de zijkant', r == '12,14/12,14/12,14/12,14', r)
+        # Niets is breder dan het beeld (14 dec, review): het bewerkscherm schoof 28 px opzij door het onzichtbare
+        # datumveld van Uitstellen. Elk tabblad en het bewerkscherm van elke soort regel.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), fout = [], md = document.getElementById('midden');
+          const meet = (wat) => { const breed = [...document.querySelectorAll('#midden input, #midden textarea, #midden button, #midden .veld')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.id || e.className); if (document.documentElement.scrollWidth > innerWidth || md.scrollWidth > md.clientWidth || breed.length) fout.push(wat + ': ' + md.scrollWidth + '>' + md.clientWidth + ' ' + breed.join()); };
+          for (const t of ['doen', 'gedaan', 'mappen', 'instellingen']) { window.__doen.toonScherm(t); await w(); meet(t); }
+          window.__doen.toonScherm('doen'); await w(); let n = 0;
+          for (const a of window.__doen.acties.slice(0, 6)) { window.__doen.actieOpenen(a.id); await w(); n += document.getElementById('uitgesteldDatum') ? 1 : 0; meet('bewerken ' + a.naam); actieDicht(); await w(); }
+          return n > 0 && !fout.length ? 'goed' : n + ' ' + fout.join(' | '); }''')
+        check('geen tabblad en geen bewerkscherm is breder dan het beeld (het datumveld van Uitstellen stak 28 px uit)', r == 'goed', r)
+        # Een tik in een gewone notitie (14 dec, review): de cursor komt op de plek van de tik, niet aan het eind. En Tab
+        # uit de notitie gaat naar het volgende veld, niet naar het potlood (dat verdwijnt).
+        await pg.evaluate('''async () => { if (!window.__doen.acties.some((a) => a.id === 'kn003')) window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'kn003', velden: { naam: 'Proef gewoon', notitie: 'gewone tekst zonder opmaak' } }]); await new Promise((x) => setTimeout(x, 150)); window.__doen.actieOpenen('kn003'); await new Promise((x) => setTimeout(x, 250)); document.getElementById('actieNotitie').blur(); await new Promise((x) => setTimeout(x, 150)); }''')
+        vak = await pg.evaluate("() => { const rg = document.createRange(); rg.selectNodeContents(document.querySelector('#actieScherm .notlees')); const r = rg.getBoundingClientRect(); return [r.left, r.top]; }")
+        await pg.mouse.click(vak[0] + 40, vak[1] + 10); await pg.wait_for_timeout(250)  # in de eerste regel, een paar letters van het begin
+        r = await pg.evaluate("() => { const v = document.getElementById('actieNotitie'); return [document.activeElement === v, v.selectionStart > 0 && v.selectionStart < 12 && v.selectionStart === v.selectionEnd].join('/') + ' ' + v.selectionStart; }")
+        check('een tik vooraan in een gewone notitie: het tekstvak opent met de cursor daar (was: aan het eind)', r.startswith('true/true'), r)
+        await pg.keyboard.press('Tab'); await pg.wait_for_timeout(200)
+        r = await pg.evaluate("() => { const a = document.activeElement; const uit = [a !== document.body, !!a.offsetParent, !a.classList.contains('notbewerk'), !!a.closest('#actieScherm')].join('/'); actieDicht(); return uit; }"); await pg.wait_for_timeout(200)
+        check('Tab uit de notitie: de focus staat op het volgende veld (was: op het potlood, dat verdwijnt)', r == 'true/true/true/true', r)
         # Schakelaars aan (13 dec): alleen een rand, geen vulling (Herhaal op Lijsten, vlag en Herhaal in Gedaan), ook als
         # de knop na een tik de focus houdt; het aantal naast de vlag heeft aan én uit de kleur van de vlag.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), uit = [];
@@ -977,7 +1012,7 @@ async def main():
           m.scrollTop = 300; await w(); const f = $('doenFilters').getBoundingClientRect(), mr = m.getBoundingClientRect(), v = getComputedStyle($('doenFilters'), '::before');
           const boven = document.elementFromPoint(mr.left + mr.width / 2, f.top + 20), uit = [Math.round(f.top - mr.top), !!boven && !!boven.closest('#doenFilters'), v.backgroundColor !== 'rgba(0, 0, 0, 0)', parseFloat(v.width) >= mr.width - 1];
           vul.remove(); m.scrollTop = 0; await w(); return uit.join('/'); }''')
-        check('de filterbalk blijft staan bij schuiven: 14 px onder de rand, boven de lijst, met een dicht vlak over de hele breedte', r == '14/true/true/true', r)
+        check('de filterbalk blijft staan bij schuiven: 12 px onder de rand, boven de lijst, met een dicht vlak over de hele breedte', r == '12/true/true/true', r)
         # Knop in een kop (het doosje naar Gedaan in Huidig op Mappen; 7 dec, eerder de archiefknop van Gedaan): 32 px leisteen,
         # tikvlak 44 px (review 5 dec, punt 9: 6 px rondom).
         await pg.evaluate("() => { window.__doen.toonScherm('mappen'); }"); await stil(pg, 100)

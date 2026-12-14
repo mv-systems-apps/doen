@@ -40,6 +40,9 @@ MEET = """async () => {
   m('  tekenAlles()', () => { tekenAlles(); lay(); });
   m('  pasAllesToe 1 handeling', () => pasAllesToe(window.__doen.model, [{ actie: 'zet', soort: 'item', id: acties[5].id, veld: 'notitie', oud: acties[5].notitie || '', nieuw: 'x', t: tijdstipTekst(new Date()) }]));
   m('  bewaar-voorbereiding: JSON wachtrij', () => JSON.stringify(wachtrij));
+  /* Typen in een notitie (14 dec, review): één toets in het bewerkscherm, ook met het taglijstje open. */
+  { actieOpenen(acties[5].id); const v = document.getElementById('actieNotitie'); v.focus(); const typ = (t) => { v.value += t; v.setSelectionRange(v.value.length, v.value.length); v.dispatchEvent(new Event('input')); lay(); };
+    typ('een regel tekst\\n'); m('notitie: een toets', () => typ('a')); typ('\\n#'); m('notitie: een toets met het taglijstje open', () => typ('t')); uit['taglijstje open'] = !document.getElementById('tagLijst').hidden; actieDicht(); }
   m('tab Instellingen', () => { toonScherm('instellingen'); lay(); });
   m('tab Doen', () => { toonScherm('doen'); lay(); });
   m('Archief openen', () => { gedaanOpenen('archief'); lay(); });
@@ -78,8 +81,10 @@ async def main():
     GRENS = {'synchroniseer zonder wachtrij': 120, 'lezen + model': 100, 'Doen filter alles': 100, 'Doen filter nu': 100,
              'Doen filter later': 180, 'Doen filter ooit': 100, 'Doen filter herhaal': 110, 'Doen alles (2e keer)': 110,
              'zoeken "b"': 140, 'zoeken "bel"': 80, 'zoeken "#tag1"': 80, 'één actie afvinken (handelen)': 180,
-             '  tekenAlles()': 200, 'tab Doen': 130, 'Archief openen': 60}
+             '  tekenAlles()': 200, 'tab Doen': 130, 'Archief openen': 60,
+             'notitie: een toets': 30, 'notitie: een toets met het taglijstje open': 90}  # gemeten 14 dec: 3 en 18-28 ms (zonder vertraging)
     fout = 0
+    if r.get('taglijstje open') is not True: print('  FOUT het taglijstje ging niet open bij # in de notitie'); fout += 1
     if r.get('rondgang gelijk') is not True: print('  FOUT schrijven en lezen geven niet hetzelfde bestand'); fout += 1
     for k, g in GRENS.items():
         ok = r.get(k, 1e9) <= g

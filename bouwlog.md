@@ -1242,3 +1242,30 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   lopende ronde geen backupdag of logregel meer.
 - 135295D-004 (Versturen na, de punt in de datumregel, 14 px onder een melding) is niet apart gepusht en zit hierin.
 - De volledige reeks vond nog een gevolg van de punt in de datumregel (18fe): de vastgelegde datumvormen (255 gevallen, app-reeks) waren niet bijgewerkt; die reeks was toen niet gedraaid. Opnieuw vastgelegd; alleen de 24 regels met gisteren, vandaag en morgen verschillen.
+
+## 18fg — 135295E-002: pre-release review, stap 2: schermen (14 dec)
+- Punt 2 (hoog): het bewerkscherm kon 28 px opzij schuiven: de regel voor alle velden van het bewerkscherm won van de
+  breedte van het onzichtbare datumveld van Uitstellen. Opmaakcontrole erbij: geen tabblad of bewerkscherm breder dan het beeld.
+- Punt 3 (hoog): een tik in een notitie zonder opmaak zette de cursor aan het eind; gewone tekst onthield zijn plek niet.
+- Punt 9: "toetsenbord open" stond er twee keer en onthield alleen de grootste hoogte: na een hoger venster zag de app
+  een lager venster als toetsenbord. Nu één functie (toetsenbordOpen); de volle hoogte volgt een wissel zonder focus in
+  een tekstveld; met alleen een muis nooit.
+- Punt 10: focus met het toetsenbord. focusPlek/focusOpPlek zetten de focus terug op dezelfde plek na opnieuw opbouwen
+  (filterknoppen, Instellingen, Knoppen bij de muis); het potlood is geen Tab-stop; een tag met Tab of Enter houdt de
+  focus in het zoekvak.
+- Punt 11: Sneltoetsen is met het toetsenbord te schuiven (het overzicht krijgt de focus).
+- Punt 12: de knoppen bij de muis: zoveel als passen; rondje en 120 px tekst blijven vrij.
+- Punt 13: boven 12 px op elk tabblad (was 14), onder een melding ook 12. De kop van de bewerkschermen (-14 px naar
+  boven) en de kop van Gedaan zijn mee aangepast, zodat daar niets verschuift en Lijsten en Gedaan gelijk blijven.
+- Punt 15: rood in het menu in donker (contrast 4,3 → 5,7); dubbeltik op Nu in Alleen morgen bleef niet op morgen;
+  keuzegroepen één Tab-stop met pijltjes (één luisteraar voor alle groepen); taken bij een ander formaat ruimen
+  zichzelf op (bijFormaatEven, bijFormaatBij: op de laptop bleven er per geopend bewerkscherm drie staan); vier dode
+  [hidden]-regels weg; zichtHoogte en zichtBodem in plaats van zes keer uitgeschreven.
+- Tests: deel 5zEX (29 controles), opmaak (marges, breedte, muisbalk, tik en Tab in de notitie), de toegankelijkheidstest
+  opent nu ook het menu van een regel en Sneltoetsen, de prestatietest meet typen in een notitie (ook met het taglijstje open).
+- Niet gedaan (besloten): volgorde van de muisknoppen met het toetsenbord; Smal venster onthoudt zijn stand niet.
+- Het taglijstje (punt 4 en 15c, g, i) is stap 3.
+- Gevonden bij de volledige reeks (niet door stap 2): de klokcontrole in 5zC4 faalde twee van de vier keer. Oorzaak in
+  de app, al ouder: een tijd zonder gemeten klokverschil wordt op de minuut afgekapt, en na de correctie nog eens; met een
+  paar ms netwerktijd in het gemeten verschil valt hij dan een minuut te vroeg. Valt de wijziging in de laatste seconden
+  van een minuut, dan komt de afwijking boven de 2 min van de test. Voorgelegd, niet gebouwd.

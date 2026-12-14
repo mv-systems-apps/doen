@@ -29,6 +29,9 @@ SCHERMEN = [
     ('Gedaan', "() => { actieDicht(); gedaanOpenen('archief'); }"),
     ('Gedaan-venster', "() => { document.querySelector('#gedaanScherm .gedaanrij').click(); }"),
     ('Instellingen', "() => { sluitKeuze(); gedaanSluiten(); toonScherm('instellingen'); }"),
+    # 14 dec (review): ook een menu en het overzicht van de sneltoetsen (het rood in het menu haalde in donker 4,3).
+    ('menu van een regel', "() => { toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); rijMenuBij(document.querySelector('#scherm-doen .actierij')); if (!document.querySelector('.rijmenu button.rood')) throw new Error('geen menu met een rode keuze'); }"),
+    ('Sneltoetsen', "() => { rijMenuDicht(); sneltoetsenTonen(); if (!document.querySelector('#keuze .toetsen')) throw new Error('geen overzicht'); }"),
 ]
 
 AXE_RUN = """async () => { const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'],

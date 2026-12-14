@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-L2MpiqdsHs8AVkdOB+4uWVjlmNKkqnE7VVnnPxP0A7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-pnRsDQWNbrMi5iXDZZNsBqd0uLuCY25w1oSf+l2V56c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -88,13 +88,11 @@
   #kopMenuKnop{position:absolute;left:8px;top:8px;height:44px;padding:0 14px;border:0;border-radius:var(--r);background:var(--wit);color:var(--accent);font:inherit;font-size:17px;z-index:5}
   #kopMenuKnop:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
   #sorteren{position:relative;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
-  #sorteren[hidden],#kopIndeling[hidden],#kopDonker[hidden],#kopSmal[hidden]{display:none}
   #kopIndeling,#kopDonker,#kopSmal{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #kopGedaan{display:none;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;align-items:center;justify-content:center;border-radius:var(--r)}
   body.titelgedaan #kopGedaan{display:flex} /* Weergave: Gedaan in de titelbalk */
   #kopGedaan[aria-pressed="true"]{background:rgba(var(--wit-rgb),.22)} /* in Gedaan: een tik gaat terug naar Lijsten */
   #sorteerMenu{position:fixed;z-index:60;width:max-content;min-width:230px;max-width:calc(100vw - 16px);background:var(--oppervlak);border:2px solid var(--accent);border-radius:var(--r);box-shadow:0 6px 20px rgba(var(--accent-rgb),.25);overflow:hidden}
-  #sorteerMenu[hidden]{display:none}
   #sorteerMenu button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;border-bottom:1px solid var(--lijn);background:var(--oppervlak);font:inherit;font-size:18px;color:var(--accent);text-align:left;cursor:pointer}
   #sorteerMenu button:last-child{border-bottom:0}
   #sorteerMenu button.groep{border-top:2px solid var(--tint)}
@@ -126,7 +124,7 @@
   /* scrollbar-gutter: op een laptop blijft de ruimte voor de scrollbalk vrij, zodat het beeld niet verspringt
      als de balk verschijnt (op een telefoon zweeft de balk, daar verandert niets). */
   main{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
-  .scherm{padding:14px;display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
+  .scherm{padding:12px 14px 14px;display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
   h2{margin:0 0 6px 2px;font-size:17px;font-weight:700;color:var(--accent)}
   .kaart{background:var(--oppervlak);border:1px solid var(--lijn)}
   .rijstatus{display:block;font-size:17px;line-height:1.25;color:var(--grijs)}
@@ -226,6 +224,7 @@
   .nregel .kopieer{-webkit-user-select:all;user-select:all}
   .rijmenu .menulijn{height:1px;background:var(--lijn);margin:4px 0}
   .rijmenu button.rood{color:var(--rood-tekst)}
+  :root.donker .rijmenu button.rood{color:var(--laat-tekst)} /* donker: het lichtere rood van te laat (contrast 5,7; het gewone rood haalde 4,3) */
   .rijmenu .menuiconen{display:flex;gap:4px;padding:2px 10px}
   .rijmenu .menuiconen button{width:44px;padding:0;justify-content:center;border-radius:var(--r);position:relative}
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
@@ -297,7 +296,6 @@
   /* Ruimte: 12 px tussen de velden, 6 px binnen een groep (een textarea als blok: geen regelruimte eronder). */
   .metic > textarea{display:block}
   /* Het potlood staat tijdens het bewerken op de plek van het notitie-icoon (13 dec): één icoon, zonder vlak. */
-  .metic > button.notbewerk[hidden]{display:none}
   .metic.bewerkt > .notkopie{display:none}
   /* Leesstand van de notitie (13 dec): hetzelfde vak, 1 px dunner en lichter kader (de tekst staat op dezelfde plek). */
   .notlees{display:none;min-height:48px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--veldrand) 70%,transparent);border-radius:var(--r);padding:10px 13px 10px 45px;font-size:20px;line-height:1.3;background:var(--oppervlak);color:var(--tekst);white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
@@ -379,7 +377,7 @@
   .datumveld:focus-within{border-color:var(--accent)}
   .datumveld input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
   .uitgestelddatum{padding-left:44px;justify-content:flex-start}
-  .uitgestelddatum input{left:44px;width:calc(100% - 44px)}
+  .uitgestelddatum input,#actieScherm .uitgestelddatum input{left:44px;width:calc(100% - 44px)}
   .uitgestelddatum .grijs{color:var(--grijs)}
   #uitgesteldKnop{z-index:1} /* boven het datumvak, anders vangt dat de tik */
   #uitgesteldKnop[aria-pressed="false"] svg{stroke:var(--grijs)}
@@ -473,13 +471,13 @@
   /* Filterrijen (Lijsten): boven het icoon of de naam, eronder het aantal. */
   /* Onder de filters dezelfde 12px als tussen de blokken (het scherm zelf heeft 16px). */
   /* 13 dec: de balk blijft staan bij schuiven; het vlak loopt door tot de randen van het scherm. */
-  /* Ruimtes (13 dec): onder een melding 14 px tot de filters, zoals zonder melding onder de titelbalk (was 22). De melding
-     houdt zijn 8 px eigen ruimte (een geschoven lijst loopt er niet strak onder); het scherm eronder begint dan 6 px
-     lager. Onder de filters blijft 12 px, gelijk aan de ruimte tussen de blokken en aan het tabblad Gedaan. */
-  .doenfilters{position:sticky;top:14px;z-index:2;margin-bottom:-4px}
-  #meldingen:not(:empty) + #midden .scherm{padding-top:6px}
-  #meldingen:not(:empty) + #midden .doenfilters{top:6px}
-  .doenfilters::before{content:"";position:absolute;inset:-14px -14px -8px;z-index:-1;background:var(--achter)}
+  /* Ruimtes (14 dec): boven 12 px op elk tabblad (onder de titelbalk en onder een melding), opzij 14. De melding houdt
+     zijn 8 px eigen ruimte (een geschoven lijst loopt er niet strak onder); het scherm eronder begint dan 4 px lager.
+     Onder de filters ook 12 px, gelijk aan de ruimte tussen de blokken en aan het tabblad Gedaan. */
+  .doenfilters{position:sticky;top:12px;z-index:2;margin-bottom:-4px}
+  #meldingen:not(:empty) + #midden .scherm{padding-top:4px}
+  #meldingen:not(:empty) + #midden .doenfilters{top:4px}
+  .doenfilters::before{content:"";position:absolute;inset:-12px -14px -8px;z-index:-1;background:var(--achter)}
   #doenLijst :is(button,[tabindex]){scroll-margin-top:70px}
   /* Eén versie van de filterknoppen: vijf gelijke vakken van 40 px, zo hoog als
      de koppen; icoon (20 px) en aantal (17 px) samen in het midden, 8 px ertussen; ook tijdens zoeken. */
@@ -599,7 +597,7 @@
   .kopbalk .naararchief{margin-left:auto} /* rechts in de kop Huidig */
   .schakel:disabled{opacity:.4;cursor:default} /* Bijschrift naast het icoon terwijl Knoppen zonder bijschrift aan staat */
   #keuze .naararchiefknop{flex:1;display:flex;align-items:center;justify-content:center;gap:8px} /* Doen sluiten?: de voorkeursknop, over de hele breedte */
-  #gedaanScherm .wdkop{padding-top:8px;margin-bottom:6px} /* filters en eerste blok op dezelfde hoogte als op Lijsten: het scherm springt niet bij wisselen (6 dec) */
+  #gedaanScherm .wdkop{padding-top:6px;min-height:58px;margin-bottom:6px} /* filters en eerste blok op dezelfde hoogte als op Lijsten: het scherm springt niet bij wisselen (6 dec) */
   #gedaanScherm .wdkop .gedaantal{font-size:17px;color:var(--grijs);margin-left:-10px} /* het aantal direct rechts van het doosje */
   #gedaanScherm .wdkop .gedaanicoon{width:44px;height:44px;display:flex;align-items:center;justify-content:center} /* 4 px: twee gevulde knoppen raken elkaar niet */
   .wdkop .gedaantijd{display:flex;gap:4px} /* Herhaal op dezelfde afstand erachter; het groen onderscheidt */
@@ -642,7 +640,7 @@
   .heeftlink{display:inline-block;margin:-10px -10px -10px -2px;padding:10px;color:var(--accent);vertical-align:-1px;cursor:pointer}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .keuzerij .sub{display:block;font-size:17px;color:var(--grijs)}
-  .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:auto;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:var(--achter);border-bottom:0;min-height:60px}
+  .wdkop{position:sticky;top:0;z-index:2;margin:-12px -14px 0;height:auto;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;background:var(--achter);border-bottom:0;min-height:60px}
   #backupScherm:not([hidden]){display:flex;flex-direction:column;gap:12px}
   .wdkop h2{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;color:var(--tekst);overflow-wrap:anywhere;line-height:1.2}
   /* Koppen: het icoon na de terugknop 10 px naar links (het tikvlak blijft); een
@@ -741,7 +739,6 @@
      De prullenbak rood; Opnieuw (Archief bewerken) blauwgrijs. Ook in map en lijst bewerken. */
   #balk-actie .bewerkknoppen .prul,#keuze .bewerkknoppen .prul{background:var(--oppervlak);border:2px solid var(--rood);border-radius:var(--r);box-sizing:border-box}
   #keuze .bewerkknoppen .prul.opnknop,#balk-actie .bewerkknoppen .prul.opnknop{border-color:var(--accent)}
-  #actieNieuw[hidden]{display:none}
   #balk-actie .bewerkknoppen #actieNieuw[aria-pressed="true"]{border-color:var(--nieuw);background:var(--nieuw-vlak)} /* staat in Nieuw: de kleuren van het bakje bij Alles (8 dec) */
   :is(.segment,.dagen) button:not([aria-checked="true"]),:is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   .kopbalk .pijlplek{width:28px;flex-shrink:0;margin-right:-4px;display:flex;align-items:center;justify-content:center}
@@ -1052,7 +1049,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295E-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295E-002</div>
   </section>
 </main>
 
@@ -5816,9 +5813,11 @@ function notitieZonderTags(n) {
    onder zijn eigen tekst inspringt. Zonder opsomming verandert er niets (één stuk tekst). */
 function notitieTekstIn(el, tekst, vol) {
   const metVet = vetAan && tekst.includes('*');
-  if (!lijstjes && !metVet) { el.textContent = tekst; return; } // Instellingen › Notities: de tekst zoals getypt
+  /* Ook gewone tekst onthoudt zijn plek (van = 0): een tik in de leesstand zet de cursor dan op de plek van de tik. */
+  const gewoon = (t) => { el.textContent = t; if (t === tekst && el.firstChild) el.firstChild.van = 0; };
+  if (!lijstjes && !metVet) { gewoon(tekst); return; } // Instellingen › Notities: de tekst zoals getypt
   const regels = tekst.split('\n'), blokken = vol && lijstjes && regels.some((r) => bolRegel(r) !== null || numRegel(r));
-  if (!metVet && !blokken) { el.textContent = lijstjes ? bolTekst(tekst) : tekst; return; }
+  if (!metVet && !blokken) { gewoon(lijstjes ? bolTekst(tekst) : tekst); return; }
   /* Opbouwen uit stukjes tekst. Elk stukje onthoudt zijn plek in de getypte tekst (van): daarmee zet de leesstand van
      het bewerkscherm de cursor op de plek van de tik. */
   el.textContent = '';
@@ -7591,6 +7590,15 @@ $('doenTekst').addEventListener('input', () => plusUit('doenPlus', $('doenTekst'
    Een taak die false geeft, valt af (een scherm dat weg is). */
 const formaatTaken = [];
 function bijFormaat(f) { formaatTaken.push(f); }
+/* Een taak die bij een stuk van het scherm hoort: weg zodra dat stuk weg is. Opgeruimd bij de volgende wissel én bij de
+   volgende aanmelding (14 dec: zonder wissels, op de laptop, bleef er anders per geopend bewerkscherm één staan). */
+function bijFormaatBij(el, f) {
+  for (let i = formaatTaken.length - 1; i >= 0; i--) if (formaatTaken[i].bij && !formaatTaken[i].bij.isConnected) formaatTaken.splice(i, 1);
+  const g = () => { if (!el.isConnected) return false; f(); }; g.bij = el; bijFormaat(g);
+}
+/* Een taak voor even (het toetsenbord komt na de focus pas op): ruimt zichzelf op na ms, ook als het formaat niet meer
+   verandert (14 dec: op de laptop stapelden ze op). */
+function bijFormaatEven(f, ms) { const g = () => f(); bijFormaat(g); setTimeout(() => { const i = formaatTaken.indexOf(g); if (i !== -1) formaatTaken.splice(i, 1); }, ms); }
 let formaatRaf = 0;
 function formaatAnders() {
   if (formaatRaf) return;
@@ -7598,16 +7606,27 @@ function formaatAnders() {
 }
 window.addEventListener('resize', formaatAnders);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', formaatAnders);
+/* Toetsenbord open (14 dec): één bepaling voor de tabbalk en de vensters. Het toetsenbord is open als de focus in een
+   tekstveld staat en het zichtbare deel duidelijk lager is dan de volle hoogte. De volle hoogte wordt bij elke
+   wissel van het formaat zonder focus in een tekstveld opnieuw bepaald (ook lager: een kleiner venster, de telefoon
+   gedraaid); met de focus in een veld alleen hoger. Met een muis en zonder aanraakscherm is er geen toetsenbord op het scherm. */
+const zicht = { vol: window.innerHeight };
+function zichtHoogte() { const vv = window.visualViewport; return vv ? vv.height : window.innerHeight; }
+function zichtBodem() { const vv = window.visualViewport; return vv ? vv.offsetTop + vv.height : window.innerHeight; }
+function tekstFocus() { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'); }
+function zonderSchermToetsen() { return metMuis() && !navigator.maxTouchPoints; }
+function toetsenbordOpen() {
+  const h = zichtHoogte();
+  if (h > zicht.vol) zicht.vol = h;
+  return tekstFocus() && !zonderSchermToetsen() && h < zicht.vol * 0.8;
+}
+bijFormaat(() => { if (!tekstFocus()) zicht.vol = zichtHoogte(); });
 /* De tabbalk gaat alleen weg zolang het toetsenbord echt open is. Op Android
    sluit je het toetsenbord vaak met terug; het vak houdt dan de focus, dus
    focus alleen is geen goed teken. Het zichtbare deel van het scherm wel. */
-const volleHoogte = { h: window.innerHeight };
 function typenBijwerken() {
-  const vv = window.visualViewport;
-  const h = vv ? vv.height : window.innerHeight;
-  if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest('.onderbalk'))) volleHoogte.h = Math.max(volleHoogte.h, h);
   const actief = document.activeElement && document.activeElement.closest && document.activeElement.closest('.onderbalk');
-  const open = !!actief && h < volleHoogte.h * 0.8;
+  const open = toetsenbordOpen() && !!actief;
   document.body.classList.toggle('typen', open);
   /* Tabbalk weg of terug: de balk onderaan verschuift, de lijst erboven gaat mee. */
   tagLijstHerplaatsen();
@@ -7711,7 +7730,7 @@ function vakGroei(v) {
   if (!s) return;
   s.scrollTop = top;
   if (document.activeElement !== v) return;
-  const vv = window.visualViewport, onder = Math.min(s.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : innerHeight) - 16;
+  const onder = Math.min(s.getBoundingClientRect().bottom, zichtBodem()) - 16;
   const y = cursorOnder(v);
   if (y > onder) s.scrollTop += Math.ceil(y - onder);
 }
@@ -7789,7 +7808,7 @@ function notitieKnoppen(vak, na) {
   const bewerkt = () => document.activeElement === vak;
   const bewerkAan = () => { if (vak.parentNode.classList.contains('leest')) leesUit(); else vak.focus(); };
   const bewerkUit = () => { vak.blur(); setTimeout(() => { if (vak.parentNode.classList.contains('leest')) lees.focus({ preventScroll: true }); }, 0); };
-  const pot = document.createElement('button'); pot.type = 'button'; pot.className = 'vakic notbewerk'; pot.setAttribute('aria-label', 'Bewerken stoppen'); pot.hidden = true; pot.innerHTML = icoon('POTLOOD', { maat: 20, kleur: ACCENT });
+  const pot = document.createElement('button'); pot.type = 'button'; pot.className = 'vakic notbewerk'; pot.setAttribute('aria-label', 'Bewerken stoppen'); pot.tabIndex = -1; pot.hidden = true; pot.innerHTML = icoon('POTLOOD', { maat: 20, kleur: ACCENT });
   lees.after(pot);
   pot.addEventListener('pointerdown', (e) => e.preventDefault()); pot.addEventListener('mousedown', (e) => e.preventDefault()); // de focus blijft waar hij is, zodat de klik weet of er bewerkt wordt
   pot.addEventListener('click', () => bewerkUit());
@@ -7819,7 +7838,7 @@ function notitieKnoppen(vak, na) {
   /* Wisselen tussen toetsenbord en aanraken: opnieuw kijken (metToetsen wordt eerder in die gebeurtenis gezet). */
   const wissel = (e) => { if (!rij.isConnected) { document.removeEventListener('keydown', wissel); document.removeEventListener('pointerdown', wissel, true); return; } if (e.type !== 'keydown' || e.key === 'Tab') setTimeout(stand, 0); };
   document.addEventListener('keydown', wissel); document.addEventListener('pointerdown', wissel, true);
-  bijFormaat(() => { if (!rij.isConnected) return false; stand(); }); // telefoon gedraaid
+  bijFormaatBij(rij, stand); // telefoon gedraaid
   stand();
 }
 /* De datum van vandaag als "dd-mm " (met een spatie erachter: daar begin je te typen). */
@@ -7875,21 +7894,18 @@ function regelErbij(vak, waar) {
   cursorInBeeld(vak); setTimeout(() => cursorInBeeld(vak), 0);
   /* Komt het toetsenbord nu pas op (het veld had de focus nog niet), dan wordt het scherm daarna kleiner en stond de
      cursor er weer onder (10 dec): bij elke verandering van het formaat in de eerste anderhalve seconde opnieuw. */
-  const tot = Date.now() + 1500;
-  bijFormaat(() => { if (Date.now() > tot || document.activeElement !== vak) return false; cursorInBeeld(vak); });
+  bijFormaatEven(() => { if (document.activeElement === vak) cursorInBeeld(vak); }, 1500);
 }
 /* Vensters met velden (13 dec): slimmer schuiven.
    - Met het toetsenbord open gebruikt het venster de volle zichtbare hoogte (anders 80%): er passen meer velden in.
    - Het veld met de cursor komt in beeld met ruimte voor het volgende veld; staat het al goed, dan schuift er niets.
    - De browser verschoof het hele venster (overflow: hidden) om een veld te laten zien, en liet dat zo staan als het
      toetsenbord dicht ging (de naam bleef afgekapt): het venster zelf blijft nu altijd bovenaan staan. */
-const VELD_RUIMTE = 60, vensterStand = { vol: window.innerHeight };
-function zichtHoogte() { const vv = window.visualViewport; return vv ? vv.height : window.innerHeight; }
+const VELD_RUIMTE = 60;
 function veldMetCursor() { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.closest && a.closest('#keuze .paneel, #actieScherm') ? a : null; }
 function vensterHoogte() {
-  const h = zichtHoogte(), a = veldMetCursor();
-  if (!a) vensterStand.vol = Math.max(vensterStand.vol, h);
-  const p = document.querySelector('#keuze .paneel'), typt = !!(p && a && p.contains(a) && h < vensterStand.vol * 0.8);
+  const h = zichtHoogte(), a = veldMetCursor(), open = toetsenbordOpen();
+  const p = document.querySelector('#keuze .paneel'), typt = !!(p && a && p.contains(a) && open);
   if (!p) return;
   if (typt !== p.classList.contains('typt')) { p.classList.toggle('typt', typt); p.style.maxHeight = typt ? Math.round(h - 8) + 'px' : ''; }
   else if (typt) p.style.maxHeight = Math.round(h - 8) + 'px';
@@ -7899,10 +7915,10 @@ function veldInBeeld(el) {
   if (!el || document.activeElement !== el) return;
   const s = scrollOuder(el);
   if (!s) return;
-  const vv = window.visualViewport, sr = s.getBoundingClientRect(), r = (el.closest('.veld') || el).getBoundingClientRect();
+  const sr = s.getBoundingClientRect(), r = (el.closest('.veld') || el).getBoundingClientRect();
   const kop = s.querySelector('.wdkop'), kopOnder = kop && getComputedStyle(kop).position === 'sticky' ? kop.getBoundingClientRect().bottom : sr.top;
   const balk = $('balk-actie'), balkBoven = balk && balk.offsetParent && s.contains($('actieScherm')) ? balk.getBoundingClientRect().top : Infinity;
-  const boven = Math.max(sr.top, kopOnder) + 8, onder = Math.min(sr.bottom, balkBoven, vv ? vv.offsetTop + vv.height : window.innerHeight) - 8;
+  const boven = Math.max(sr.top, kopOnder) + 8, onder = Math.min(sr.bottom, balkBoven, zichtBodem()) - 8;
   if (r.bottom - r.top > onder - boven) { if (el.tagName === 'TEXTAREA') cursorInBeeld(el); return; } // hoger dan het zicht: de regel met de cursor
   if (r.top < boven) s.scrollTop -= Math.ceil(boven - r.top);
   else if (r.bottom + VELD_RUIMTE > onder) s.scrollTop += Math.ceil(Math.min(r.bottom + VELD_RUIMTE - onder, r.top - boven));
@@ -7912,8 +7928,7 @@ document.addEventListener('focusin', (e) => {
   if (!el || el !== e.target) return;
   vensterHoogte(); veldInBeeld(el);
   /* Het toetsenbord komt daarna pas op: bij elke verandering van het formaat in de eerste anderhalve seconde opnieuw. */
-  const tot = Date.now() + 1500;
-  bijFormaat(() => { if (Date.now() > tot || document.activeElement !== el) return false; veldInBeeld(el); });
+  bijFormaatEven(() => veldInBeeld(el), 1500);
 });
 document.addEventListener('focusout', () => setTimeout(vensterHoogte, 0));
 bijFormaat(() => { vensterHoogte(); });
@@ -7921,10 +7936,10 @@ document.addEventListener('scroll', (e) => { const p = e.target; if (p && p.clas
 function cursorInBeeld(v) {
   const s = scrollOuder(v);
   if (!s || document.activeElement !== v) return;
-  const vv = window.visualViewport, sr = s.getBoundingClientRect();
+  const sr = s.getBoundingClientRect();
   /* De kop van het venster staat vast bovenaan (sticky): de regel moet daaronder staan, niet erachter (11 dec). */
   const kop = s.querySelector('.wdkop'), kopOnder = kop && getComputedStyle(kop).position === 'sticky' ? kop.getBoundingClientRect().bottom : sr.top;
-  const boven = Math.max(sr.top, kopOnder) + 8, onder = Math.min(sr.bottom, vv ? vv.offsetTop + vv.height : innerHeight) - 16;
+  const boven = Math.max(sr.top, kopOnder) + 8, onder = Math.min(sr.bottom, zichtBodem()) - 16;
   const y = cursorOnder(v), regel = parseFloat(getComputedStyle(v).lineHeight) || 24;
   if (y > onder) s.scrollTop += Math.ceil(y - onder);
   else if (y - regel < boven) s.scrollTop -= Math.ceil(boven - (y - regel));
@@ -9394,6 +9409,7 @@ const BALK_KNOP = {
 function tekenMuisbalk() {
   const el = $('muisbalkLijst'); el.hidden = !metMuis() || !muisknoppen;
   if (el.hidden) return;
+  const fp = focusPlek(el);
   el.textContent = '';
   for (const [code, aan] of muisbalk) {
     const r = document.createElement('div'); r.className = 'rij sleeprij'; r.dataset.id = code;
@@ -9403,6 +9419,7 @@ function tekenMuisbalk() {
     sw.addEventListener('click', () => { muisbalk = muisbalk.map((x) => (x[0] === code ? [code, !x[1]] : x)); keuzeBewaren('muisbalk'); balkWeg(); tekenMuisbalk(); });
     el.appendChild(r);
   }
+  focusOpPlek(fp);
 }
 slepenAan($('muisbalkLijst'), (volgorde) => { muisbalk = volgorde.map((c) => muisbalk.find((x) => x[0] === c)).filter(Boolean); keuzeBewaren('muisbalk'); balkWeg(); tekenMuisbalk(); });
 function balkWeg() { if (balk.el) balk.el.remove(); if (balk.rij) balk.rij.classList.remove('metbalk'); balk.rij = null; balk.doen = []; }
@@ -9421,7 +9438,13 @@ function balkBij(rij) {
   });
   balk.doen = keuzes.map((k) => k[2]); balk.rij = rij;
   rij.classList.add('metbalk'); rij.appendChild(balk.el);
+  /* Zoveel knoppen als passen (14 dec), in de eigen volgorde: het rondje en minstens BALK_TEKST px van de tekst blijven
+     vrij; wat niet past, valt achteraan af. In een smal venster bedekte het rijtje anders de hele regel. */
+  const tk = rij.querySelector('.tekstknop'), rr = rij.getBoundingClientRect(), grens = (tk ? tk.getBoundingClientRect().left : rr.left + 44) + BALK_TEKST;
+  while (rr.width && balk.el.lastChild && balk.el.getBoundingClientRect().left < grens) balk.el.lastChild.remove(); // zonder maat (regel niet in beeld) valt er niets te passen
+  if (!balk.el.lastChild) balkWeg(); else balk.doen.length = balk.el.childElementCount;
 }
+const BALK_TEKST = 120;
 /* De regel van de balk: die onder de muis, anders die met de focus van het toetsenbord. */
 function balkKies() {
   const f = document.activeElement, fr = f && f.closest && f.matches(LIJST_STOP) && (!f.matches || f.matches(':focus-visible')) ? f.closest('.actierij, .gedaanrij') : null;
@@ -9599,6 +9622,8 @@ function sneltoetsenTonen() {
     doel.appendChild(dl);
   }
   leesPaneelAf(k);
+  /* Met het toetsenbord te lezen (14 dec): het overzicht krijgt de focus; pijltjes, PageUp/Down, Home en End schuiven. */
+  doel.tabIndex = 0; doel.setAttribute('role', 'group'); doel.setAttribute('aria-label', 'Overzicht'); doel.focus({ preventScroll: true });
 }
 /* Hints (12 dec): op een apparaat met een muis krijgt een knop zonder zichtbare tekst de hint van de browser: zijn
    naam, met de sneltoets erachter (data-toets). Pas gezet als de muis erop komt (niets extra bij het tekenen); staan de
@@ -10328,8 +10353,21 @@ function tekenLijsten() {
 /* De filterknoppen: icoon en aantal (te laat telt mee). */
 const DUBBELTIK_MS = 350;
 let filterTik = { k: '', t: 0 };
+/* Focus houden bij opnieuw opbouwen (14 dec): stond de focus op een knop in dit deel, dan krijgt na het opbouwen de knop
+   op dezelfde plek (zelfde vak met een id, zelfde volgnummer) de focus terug. Anders is hij na Enter of spatie weg. */
+function focusPlek(houder) {
+  const a = document.activeElement;
+  if (!a || a.tagName !== 'BUTTON' || !houder.contains(a)) return null;
+  const h = a.parentElement.closest('[id]');
+  return h ? { a, id: h.id, i: [...h.querySelectorAll('button')].indexOf(a) } : null;
+}
+function focusOpPlek(p) {
+  if (!p || p.a.isConnected) return;
+  const h = document.getElementById(p.id), k = h && h.querySelectorAll('button')[p.i];
+  if (k && !k.disabled) k.focus({ preventScroll: true });
+}
 function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
-  const f = $('doenFilters');
+  const f = $('doenFilters'), fp = focusPlek(f);
   f.innerHTML = '';
   /* Oplichten (13 dec): Herhaal en Nu (vandaag) tonen ook aan zolang hun teken (& of .) in het vak staat. De
      knoppen houden hun eigen stand: vak leeg is weer wat de knoppen aangeven. Met / of * ervoor is er geen filterbalk. */
@@ -10358,8 +10396,8 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
       const t = performance.now();
       /* Nu dat al aan stond: wisselen tussen de week en vandaag. Een dubbeltik (het gebaar) zet die wissel van de eerste tik terug. */
       if (!aan) { filterTik = { k: '', t: 0 }; lijstenStand.vandaag = false; }
-      else if (filterTik.k === k && t - filterTik.t < DUBBELTIK_MS && filterGebaar.d !== 'niets') { filterTik = { k: '', t: 0 }; if (k === 'nu') lijstenStand.vandaag = !lijstenStand.vandaag; filterGebaarDoen('d'); return; }
-      else { filterTik = { k, t }; if (k === 'nu') lijstenStand.vandaag = !lijstenStand.vandaag; }
+      else if (filterTik.k === k && t - filterTik.t < DUBBELTIK_MS && filterGebaar.d !== 'niets') { if (k === 'nu') lijstenStand.vandaag = filterTik.was; filterTik = { k: '', t: 0 }; filterGebaarDoen('d'); return; } // terug naar wat het vóór de eerste tik was (14 dec: ook Alleen morgen)
+      else { filterTik = { k, t, was: lijstenStand.vandaag }; if (k === 'nu') lijstenStand.vandaag = !lijstenStand.vandaag; }
       lijstenStand.filter = k;
       tekenLijsten();
     });
@@ -10377,6 +10415,7 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('click', () => { lijstenStand.herhaal = !lijstenStand.herhaal; tekenLijsten(); });
     f.appendChild(b); }
+  focusOpPlek(fp);
 }
 /* Alles wat herhaalt: de periode op Alles en Herhaal aan (vasthouden of rechtsklik op Herhaal; wat de knop eerst deed). */
 function herhaalAlles() { lijstenStand.filter = 'alles'; lijstenStand.herhaal = true; tekenLijsten(); naarBoven(); }
@@ -10724,7 +10763,7 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
           vak.dispatchEvent(new Event('input'));
           vak.focus();
         } else {
-          vak.value = (nu.voor || '') + '#' + t.tekst; vak.dispatchEvent(new Event('input')); vak.blur(); tagLijst.hidden = true;
+          vak.value = (nu.voor || '') + '#' + t.tekst; vak.dispatchEvent(new Event('input')); if (!tagMetToets) vak.blur(); tagLijst.hidden = true; // met een toets gekozen (14 dec): de focus blijft in het zoekvak; met de vinger sluit het toetsenbord
         }
       });
       doel.appendChild(b);
@@ -10753,7 +10792,7 @@ function tagLijstTonen(vak, opVak) {
       /* In een notitie (13 dec): bij de cursor. Direct onder de regel waar je typt, over de rest van de notitie heen,
          tot aan het toetsenbord (of de onderrand). Past daar geen drie regels en is er boven de regel meer ruimte, dan
          erboven. Boven het veld, zoals eerst, bleef er in het bewerkscherm maar ruimte voor twee regels. */
-      const vv = window.visualViewport, bodem = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      const bodem = zichtBodem();
       const onder = Math.min(Math.max(cursorOnder(vak), r.top), r.bottom), regel = parseFloat(getComputedStyle(vak).lineHeight) || 26;
       const ruimteOnder = bodem - onder - 14, ruimteBoven = onder - regel - boven - 14;
       if (ruimteOnder >= 156 || ruimteOnder >= ruimteBoven) { tagLijst.style.bottom = ''; tagLijst.style.top = (onder + 6) + 'px'; tagLijst.style.maxHeight = Math.max(104, ruimteOnder) + 'px'; }
@@ -10767,6 +10806,32 @@ function tagLijstTonen(vak, opVak) {
   tagLijstPlaats();
   tagLijst.hidden = false;
 }
+/* Keuzegroepen (14 dec): een groep keuzes is één Tab-stop (de gekozen keuze) en de pijltjes lopen door de groep en
+   kiezen meteen, zoals bij keuzerondjes. Eén luisteraar voor alle groepen: bij focus op een keuze worden de andere uit
+   de Tab-volgorde gehaald; wie met Tab op een niet-gekozen keuze binnenkomt, gaat door naar de gekozen. */
+function radioGroep(el) { const g = el && el.getAttribute && el.getAttribute('role') === 'radio' ? el.closest('[role="radiogroup"]') : null; return g ? [...g.querySelectorAll('[role="radio"]')].filter((b) => !b.disabled && !b.hidden) : null; }
+document.addEventListener('focusin', (e) => {
+  const gr = radioGroep(e.target);
+  if (!gr) return;
+  const aan = gr.find((b) => b.getAttribute('aria-checked') === 'true');
+  if (aan && aan !== e.target && !gr.includes(e.relatedTarget) && toetsFocus) { aan.focus({ preventScroll: true }); return; }
+  for (const b of gr) b.tabIndex = b === e.target ? 0 : -1;
+});
+let toetsFocus = false; // de laatste invoer was Tab (dan komt focus van het toetsenbord, niet van een tik)
+document.addEventListener('keydown', (e) => { toetsFocus = e.key === 'Tab'; }, true);
+document.addEventListener('pointerdown', () => { toetsFocus = false; }, true);
+document.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const stap = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0, gr = stap ? radioGroep(e.target) : null;
+  if (!gr || gr.length < 2) return;
+  e.preventDefault();
+  const id = e.target.closest('[role="radiogroup"]').id, i = (gr.indexOf(e.target) + stap + gr.length) % gr.length;
+  gr[i].focus(); gr[i].click();
+  /* de groep kan opnieuw opgebouwd zijn: dan de keuze op dezelfde plek */
+  if (!gr[i].isConnected && id) { const n = radioGroep(document.getElementById(id).querySelector('[role="radio"]')); if (n && n[i]) n[i].focus(); }
+});
+let tagMetToets = false; // een tag gekozen met Tab of Enter (niet met een tik)
+function kiesMetToets(o) { tagMetToets = true; try { o.click(); } finally { tagMetToets = false; } }
 function tagLijstHerplaatsen() { if (!tagLijst.hidden && tagLijstPlaats) tagLijstPlaats(); }
 /* Toetsen bij het taglijstje (13 dec): Tab vult de bovenste tag aan (of de gekozen); pijl omlaag en omhoog lopen door
    het lijstje, Enter kiest de aangewezen tag. Zonder aangewezen tag blijft Enter wat hij was (nieuwe regel, of het
@@ -10782,8 +10847,8 @@ document.addEventListener('keydown', (e) => {
     const naar = e.key === 'ArrowDown' ? (nu + 1) % opties.length : (nu <= 0 ? opties.length : nu) - 1;
     opties.forEach((o, i) => { o.classList.toggle('kies', i === naar); o.setAttribute('aria-selected', String(i === naar)); });
     if (opties[naar].scrollIntoView) opties[naar].scrollIntoView({ block: 'nearest' });
-  } else if (e.key === 'Tab' && !e.shiftKey) { neem(); opties[Math.max(nu, 0)].click(); }
-  else if (e.key === 'Enter' && nu !== -1) { neem(); opties[nu].click(); }
+  } else if (e.key === 'Tab' && !e.shiftKey) { neem(); kiesMetToets(opties[Math.max(nu, 0)]); }
+  else if (e.key === 'Enter' && nu !== -1) { neem(); kiesMetToets(opties[nu]); }
 }, true);
 bijFormaat(tagLijstHerplaatsen);
 /* Ander formaat (draaien, venster op de laptop): knoppenrijen opnieuw meten (lang of kort).
@@ -11684,6 +11749,7 @@ $('volgendeWeek').addEventListener('click', () => keuzeLijst({ titel: 'Volgende 
   kies: (id) => { zetVolgendeWeek(+id); keuzeBewaren('volgendeWeek'); tekenInstellingen(); } }));
 function tekenInstellingen() {
   if (!centraalModel) return;
+  const fp = focusPlek($('scherm-instellingen')); // een keuze met Enter of spatie houdt de focus (14 dec)
   $('hintsVeld').hidden = !metMuis(); // alleen op een apparaat met een muis
   $('muisknoppenVeld').hidden = !metMuis(); tekenMuisbalk();
   $('alleenWifiVeld').hidden = !verbindingSoort(); // alleen als de browser het soort verbinding meldt (Android)
@@ -11743,6 +11809,7 @@ function tekenInstellingen() {
   $('archiefBewaren').disabled = !gekoppeld;
   tekenGedaanInstelling();
   tekenLokaal();
+  focusOpPlek(fp);
 }
 
 /* Korter of langer bewaren: de instelling zetten en meteen op de telefoon opruimen

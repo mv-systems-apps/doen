@@ -987,4 +987,109 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zEX. Pre-release review 14 dec, stap 2 (schermen): een tik in een gewone notitie zet de cursor op de plek van de tik;
+     de focus blijft na opnieuw opbouwen; keuzegroepen zijn één Tab-stop met pijltjes; één bepaling van "toetsenbord
+     open"; dubbeltik op Nu in Alleen morgen; taken bij een ander formaat ruimen zichzelf op. */
+  if (deel('5zEX review stap 2: cursor in gewone notitie, focus houden, keuzegroepen, toetsenbord open (14 dec)')) {
+    const od = onedrive('actie;Schilder\nactie;Melk\n');
+    const w = await start(od); await rust(1000); const d = w.document;
+    const act = (n) => w.__doen.acties.find((x) => x.naam === n);
+    w.__doen.handelen([{ actie: 'zet', soort: 'item', id: act('Schilder').id, veld: 'notitie', oud: '', nieuw: 'gewone tekst zonder opmaak' }]); await stil(60);
+    w.__doen.actieOpenen(act('Schilder').id); await stil(80);
+    const nt = d.getElementById('actieNotitie'), lees = nt.parentNode.querySelector('.notlees');
+    controle('gewone notitie in leesstand: de tekst kent zijn plek (van = 0)', nt.parentNode.classList.contains('leest') && lees.firstChild && lees.firstChild.nodeType === 3 && lees.firstChild.van === 0, String(lees.firstChild && lees.firstChild.van));
+    d.caretPositionFromPoint = () => ({ offsetNode: lees.firstChild, offset: 7 });
+    lees.dispatchEvent(new w.MouseEvent('click', { bubbles: true, clientX: 50, clientY: 50 })); await stil(60);
+    controle('een tik in een gewone notitie: de cursor staat op de plek van de tik, niet aan het eind', d.activeElement === nt && nt.selectionStart === 7 && nt.selectionEnd === 7, nt.selectionStart + ' ' + (d.activeElement && d.activeElement.id));
+    delete d.caretPositionFromPoint;
+    controle('het potlood is geen Tab-stop (het verdwijnt als het bewerken stopt)', nt.parentNode.querySelector('.notbewerk').tabIndex === -1);
+    w.eval('actieDicht()'); await stil(60);
+    /* Focus houden op de filterknoppen. */
+    d.getElementById('tab-doen').click(); await stil(60); w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(40);
+    const fk = (k) => d.querySelector('#doenFilters .filter[data-filter="' + k + '"]');
+    fk('later').focus(); fk('later').click(); await stil(60);
+    controle('filter gekozen met Enter of spatie: de focus staat op dezelfde (opnieuw opgebouwde) knop', d.activeElement === fk('later') && fk('later').getAttribute('aria-pressed') === 'true', d.activeElement && d.activeElement.className);
+    { const h = d.querySelector('#doenFilters .filter[data-schakel="herhaal"]'); h.focus(); h.click(); await stil(60);
+      controle('ook de schakelaar Herhaal houdt de focus', d.activeElement === d.querySelector('#doenFilters .filter[data-schakel="herhaal"]') && d.activeElement.getAttribute('aria-pressed') === 'true'); d.activeElement.click(); await stil(40); }
+    { d.getElementById('doenTekst').focus(); w.eval('tekenLijsten()'); controle('staat de focus ergens anders, dan blijft hij daar', d.activeElement === d.getElementById('doenTekst')); d.getElementById('doenTekst').blur(); }
+    /* Dubbeltik op Nu in Alleen morgen: de eerste tik wisselt, de dubbeltik zet terug wat er stond. */
+    w.eval("filterGebaar.d = 'sort'; lijstenStand.filter = 'nu'; lijstenStand.vandaag = 'morgen'; tekenLijsten()"); await stil(40);
+    fk('nu').click(); fk('nu').click(); await stil(80);
+    controle('dubbeltik op Nu in Alleen morgen: het blijft Alleen morgen (was: Alleen vandaag)', w.__doen.lijstenStand.vandaag === 'morgen', String(w.__doen.lijstenStand.vandaag));
+    w.eval("lijstenStand.vandaag = true; filterTik = { k: '', t: 0 }; tekenLijsten()"); fk('nu').click(); fk('nu').click(); await stil(80);
+    controle('dubbeltik op Nu in Alleen vandaag: het blijft Alleen vandaag', w.__doen.lijstenStand.vandaag === true, String(w.__doen.lijstenStand.vandaag));
+    w.eval("lijstenStand.vandaag = false; lijstenStand.filter = 'alles'; filterTik = { k: '', t: 0 }; tekenLijsten()");
+    /* Instellingen: keuzegroepen. */
+    d.getElementById('tab-instellingen').click(); await stil(80);
+    const gr = () => [...d.querySelectorAll('#lijstjesKeuze [role="radio"]')], toets = (el, key, o) => { const e = new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true }, o || {})); el.dispatchEvent(e); return e.defaultPrevented; };
+    for (const bl of d.querySelectorAll('#scherm-instellingen .blok')) if (bl.querySelector('.kaart[hidden]')) bl.querySelector('.kopbalk').click();
+    await stil(40);
+    const uit0 = gr().find((b) => b.getAttribute('aria-checked') === 'false'); uit0.focus(); uit0.click(); await stil(60);
+    controle('een keuze in Instellingen met Enter of spatie: de focus staat op de gekozen keuze', gr().includes(d.activeElement) && d.activeElement.getAttribute('aria-checked') === 'true' && d.activeElement.textContent === uit0.textContent, d.activeElement && d.activeElement.textContent);
+    controle('de groep is één Tab-stop: alleen de keuze met de focus doet mee', gr().map((b) => b.tabIndex).sort().join() === '-1,0' && d.activeElement.tabIndex === 0, gr().map((b) => b.tabIndex).join());
+    { const voor = d.activeElement.textContent, genomen = toets(d.activeElement, 'ArrowRight'); await stil(60);
+      controle('pijl rechts: de volgende keuze is gekozen en heeft de focus', genomen && gr().includes(d.activeElement) && d.activeElement.textContent !== voor && d.activeElement.getAttribute('aria-checked') === 'true', d.activeElement && d.activeElement.textContent);
+      toets(d.activeElement, 'ArrowLeft'); await stil(60);
+      controle('pijl links: terug (rondom)', d.activeElement.textContent === voor && d.activeElement.getAttribute('aria-checked') === 'true' && w.eval('lijstjes') === (voor === 'Aan'));
+      controle('met Alt of Ctrl doen de pijltjes hier niets', !toets(d.activeElement, 'ArrowRight', { altKey: true }) && !toets(d.activeElement, 'ArrowRight', { ctrlKey: true }) && d.activeElement.textContent === voor); }
+    { /* met Tab binnenkomen op een niet-gekozen keuze: door naar de gekozen */
+      gr().forEach((b) => { b.tabIndex = 0; }); d.getElementById('swTabbalk').focus(); toets(d.activeElement, 'Tab'); const niet = gr().find((b) => b.getAttribute('aria-checked') === 'false'); niet.focus(); await stil(20);
+      controle('met Tab op een niet-gekozen keuze binnenkomen: de focus gaat naar de gekozen keuze', d.activeElement.getAttribute('aria-checked') === 'true' && gr().includes(d.activeElement), d.activeElement && d.activeElement.textContent);
+      d.dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true })); d.getElementById('swTabbalk').focus(); niet.focus();
+      controle('met een tik (geen Tab) blijft de focus op de aangetikte keuze', d.activeElement === niet); }
+    /* Knoppen bij de muis: de schakelaar houdt de focus. */
+    { const mm = w.matchMedia; w.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(w, q));
+      w.eval('muisknoppen = true; tekenInstellingen()'); await stil(40);
+      const sw = () => d.querySelector('#muisbalkLijst .sleeprij[data-id="weg"] .schakel'), was = sw().getAttribute('aria-checked'); sw().focus(); sw().click(); await stil(60);
+      controle('schakelaar bij Knoppen bij de muis: de focus staat op dezelfde (opnieuw opgebouwde) schakelaar', d.activeElement === sw() && sw().getAttribute('aria-checked') !== was, d.activeElement && d.activeElement.className);
+      /* Met een muis en zonder aanraakscherm is er geen toetsenbord op het scherm. */
+      const hoogte = (h) => { Object.defineProperty(w, 'innerHeight', { value: h, configurable: true, writable: true }); if (w.visualViewport) Object.defineProperty(w.visualViewport, 'height', { value: h, configurable: true }); };
+      const vol = w.innerHeight; d.getElementById('tab-doen').click(); await stil(40);
+      d.getElementById('doenTekst').focus(); hoogte(Math.round(vol * 0.5)); w.eval('typenBijwerken()');
+      controle('laptop (muis, geen aanraakscherm): een lager venster met de focus in het zoekvak is geen toetsenbord', !w.eval('toetsenbordOpen()') && !d.body.classList.contains('typen'));
+      Object.defineProperty(w.navigator, 'maxTouchPoints', { value: 5, configurable: true }); w.eval('typenBijwerken()');
+      controle('laptop met aanraakscherm: daar kan wel een toetsenbord op het scherm staan', w.eval('toetsenbordOpen()') && d.body.classList.contains('typen'));
+      Object.defineProperty(w.navigator, 'maxTouchPoints', { value: 0, configurable: true }); w.matchMedia = mm;
+      w.eval('typenBijwerken()');
+      controle('telefoon: focus in het zoekvak en het zicht veel lager: toetsenbord open, tabbalk weg', d.body.classList.contains('typen'));
+      d.getElementById('doenTekst').blur(); w.eval('typenBijwerken()');
+      controle('zonder focus in een tekstveld is het toetsenbord niet open', !d.body.classList.contains('typen') && !w.eval('toetsenbordOpen()'));
+      /* Een lager venster (Smal venster terug, telefoon gedraaid): bij de wissel van het formaat zonder focus in een veld
+         is dat de nieuwe volle hoogte. */
+      w.dispatchEvent(new w.Event('resize')); await stil(80);
+      controle('ander formaat zonder focus in een tekstveld: dat is de nieuwe volle hoogte (ook lager)', w.eval('zicht.vol') === Math.round(vol * 0.5), String(w.eval('zicht.vol')));
+      d.getElementById('doenTekst').focus(); w.eval('typenBijwerken()');
+      controle('focus in het zoekvak in het lagere venster: geen toetsenbord, de tabbalk blijft (was: weg)', !d.body.classList.contains('typen'));
+      hoogte(Math.round(vol * 0.2)); w.dispatchEvent(new w.Event('resize')); await stil(80);
+      controle('wordt het zicht daarna met de focus in het veld veel lager, dan is het toetsenbord open; de volle hoogte blijft', d.body.classList.contains('typen') && w.eval('zicht.vol') === Math.round(vol * 0.5), String(w.eval('zicht.vol')));
+      hoogte(vol); w.dispatchEvent(new w.Event('resize')); await stil(80);
+      controle('hoger met de focus in het veld: de volle hoogte groeit mee', w.eval('zicht.vol') === vol && !d.body.classList.contains('typen'));
+      d.getElementById('doenTekst').blur(); }
+    /* Taken voor even ruimen zichzelf op. */
+    { const n0 = w.eval('formaatTaken.length'); let liep = 0; w.__proef = () => { liep++; }; w.eval('bijFormaatEven(() => __proef(), 60)');
+      const n1 = w.eval('formaatTaken.length'); w.dispatchEvent(new w.Event('resize')); await stil(40); const liep1 = liep; await stil(120);
+      w.dispatchEvent(new w.Event('resize')); await stil(40);
+      controle('een taak voor even loopt bij een ander formaat en ruimt zichzelf daarna op, ook zonder nieuwe wissel', n1 === n0 + 1 && liep1 === 1 && liep === 1 && w.eval('formaatTaken.length') === n0, n0 + ' ' + n1 + ' ' + liep1 + ' ' + liep + ' ' + w.eval('formaatTaken.length'));
+      d.getElementById('tab-doen').click(); await stil(40);
+      const open = async (n) => { w.__doen.actieOpenen(act(n).id); await stil(80); d.getElementById('actieNaam').focus(); await stil(20); d.getElementById('actieNotitie').focus(); await stil(20); d.getElementById('actieNaam').focus(); await slaap(1700); const t = w.eval('formaatTaken.length'); w.eval('actieDicht()'); await stil(40); return t; };
+      const t1 = await open('Melk'), t2 = await open('Schilder'), t3 = await open('Melk');
+      controle('het bewerkscherm drie keer openen en door de velden lopen: de taken stapelen niet op (was: drie per keer)', t1 <= n0 + 2 && t3 <= t1, n0 + ' ' + t1 + ' ' + t2 + ' ' + t3);
+      w.__doen.actieOpenen(act('Melk').id); await stil(60);
+      w.eval('actieDicht()'); await stil(40); }
+    /* Sneltoetsen: het overzicht heeft de focus en is met het toetsenbord te schuiven. */
+    w.eval('sneltoetsenTonen()'); await stil(60);
+    { const t = d.querySelector('#keuze .toetsen');
+      controle('Sneltoetsen: het overzicht heeft de focus (pijltjes, PageUp/Down, Home en End schuiven) en een naam', d.activeElement === t && t.tabIndex === 0 && t.getAttribute('role') === 'group' && !!t.getAttribute('aria-label'), d.activeElement && d.activeElement.className); }
+    w.__doen.sluitKeuze(); await stil(20);
+    /* Een tag kiezen met een toets in een zoekvak: de focus blijft in het vak. */
+    w.__doen.handelen([{ actie: 'zet', soort: 'item', id: act('Melk').id, veld: 'notitie', oud: '', nieuw: '#winkel' }]); await stil(60);
+    { const v = d.getElementById('doenTekst'); v.focus(); v.value = '#w'; v.dispatchEvent(new w.Event('input')); await stil(60);
+      const open = !d.getElementById('tagLijst').hidden; toets(v, 'Tab'); await stil(60);
+      controle('een tag kiezen met Tab in het zoekvak: de tag staat er en de focus blijft in het vak (was: weg)', open && v.value === '#winkel' && d.activeElement === v, v.value + ' ' + (d.activeElement && d.activeElement.id));
+      v.value = '#w'; v.dispatchEvent(new w.Event('input')); await stil(60); d.querySelector('#tagLijst .tagoptie').click(); await stil(60);
+      controle('met een tik gekozen: het vak verliest de focus (het toetsenbord sluit), zoals het was', v.value === '#winkel' && d.activeElement !== v);
+      v.value = ''; v.dispatchEvent(new w.Event('input')); }
+    w.close();
+  }
+
 };
