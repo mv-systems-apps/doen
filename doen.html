@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-SXjyVz0I+uGBZRYGKjF2Ejh/fYfXRe4Jn4d8Zf9gFqo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-5j/w9tA2yJzwIMFR1DMF0jgfRFfi6o6v01+Nf8TSZuk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1054,7 +1054,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295E-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295E-005</div>
   </section>
 </main>
 
@@ -9813,7 +9813,7 @@ function titelMenu(toetsen, x) {
     .concat([['donker', MAAN_IC(ACCENT), 'Donker', isDonker(), 'vak', true]]) // licht/donker wisselen (7 dec)
     .concat(metMuis() && zoekVak() ? [['zoek', icoon('LOEP', { kleur: ACCENT }), 'Zoeken', false, 'doe', true]] : []) // 14 dec: geen sneltoetsen in de menu's (rustiger); ze staan in het overzicht
     .concat(metMuis() ? [['toetsen', icoon('TOETSEN_IC', { kleur: ACCENT }), 'Sneltoetsen', false, 'doe']] : []) // het overzicht (12 dec)
-    .concat(smalKan() ? [['smal', icoon(SMAL_ICOON[smalStand]), 'Smal venster', !!smalStand, 'vak']] : []);
+    .concat(smalKan() ? [['smal', icoon(SMAL_ICOON[smalStand]), 'Smal venster', false, 'doe']] : []); // een opdracht, geen schakelaar (14 dec): elke keuze gaat een stand verder; het icoon toont de stand van nu
   rijen.forEach(([wat, ic, naam, aan, vak, groep], i) => {
     const b = document.createElement('button');
     b.type = 'button'; if (vak === 'doe') b.setAttribute('role', 'menuitem'); else { b.setAttribute('role', vak ? 'menuitemcheckbox' : 'menuitemradio'); b.setAttribute('aria-checked', String(aan)); } b.dataset.wat = wat;

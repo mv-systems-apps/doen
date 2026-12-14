@@ -582,6 +582,8 @@ module.exports = async () => {
     Object.defineProperty(w, 'screenX', { configurable: true, value: 120 }); Object.defineProperty(w, 'screenY', { configurable: true, value: 80 });
     const ks = () => d.getElementById('kopSmal'), vorm = () => ks().getAttribute('aria-label') + '|' + ks().getAttribute('aria-pressed') + '|' + ks().querySelectorAll('path[fill]:not([fill="none"])').length + '|' + ((ks().querySelector('path[fill]:not([fill="none"])') || { getAttribute: () => '' }).getAttribute('d') || '').slice(0, 3);
     const begin = vorm();
+    { const sm = [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'smal');
+      controle('in het menu is Smal venster een opdracht (14 dec): geen vinkje, geen aan/uit voor de schermlezer', !!sm && sm.getAttribute('role') === 'menuitem' && !sm.hasAttribute('aria-checked') && !sm.querySelector('.vinkvak, svg + svg'), sm ? sm.outerHTML.slice(0, 160) : 'geen'); }
     [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'smal').click(); await stil(30);
     controle('menukeuze (13 dec, rondgang): eerst rechts: 360 px breed (plus de rand), de volle schermhoogte, tegen de rechterrand; het icoon met de rechterstrook gevuld', begin === 'Smal venster: normaal|false|0|' && maten.join() === '376x1000' && plek.join() === '1224,0' && vorm() === 'Smal venster: rechts|true|1|M15', maten.join() + ' ' + plek.join() + ' ' + vorm() + ' / ' + begin);
     ks().click(); await stil(30);

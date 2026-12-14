@@ -1328,3 +1328,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   het opnieuw tekenen de dagen erboven eerst een geschatte hoogte krijgen (content-visibility). Gemeten: de scroll bleef
   gelijk, de kop niet. Nu houdt opPlekHouden de aangeklikte kop op dezelfde plek (een paar beelden nameten, zoals
   inBeeld). Opmaakcontrole: de dagkop blijft binnen 1 px.
+
+## 18fj — 135295E-005: Smal venster in het menu een opdracht (14 dec)
+- Gemeld: Smal venster is geen schakelaar maar een opdracht (de rondgang rechts, links, normaal). In het menu van de
+  titelbalk nu een gewone menukeuze zonder vinkje en zonder aria-checked; het icoon toont de stand van nu.

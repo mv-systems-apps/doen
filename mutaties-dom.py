@@ -1274,6 +1274,7 @@ M = [
     ('smal venster: groter gemaakt blijft smal', 'if (!smalStand || window.innerWidth <= SMAL_B + 40) return;', 'return;'),
     ('smal venster: bewaarde stand niet gelezen', "smalStand = (o.s === 'rechts' || o.s === 'links') && g ? o.s : '';", "smalStand = '';"),
     ('smal venster: rommel toch gebruikt', "&& g ? o.s : ''; smalVorig", "? o.s : ''; smalVorig"),
+    ('smal venster: in het menu weer een schakelaar', "'Smal venster', false, 'doe']] : []);", "'Smal venster', !!smalStand, 'vak']] : []);"),
     ('filters: Nu op vandaag niet groen', "filterKleuren(b, aan, (dag && !morgen) || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag", "filterKleuren(b, aan, FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag"),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lichtDag) b.classList.add('licht');", ""),
