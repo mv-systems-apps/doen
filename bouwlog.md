@@ -1348,3 +1348,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - "tot" ook vet in de datumregel in de lijst (gevraagd): .totwoord overal vet. Opmaakcontrole erbij.
 - Door de vijfde notitieknop past op de laptop met toetsenbordbediening in een smal venster één merkknop minder naast de
   notitieknoppen (bij 420 px alleen nog Afronden); opmaakcontrole aangepast.
+- Notitiemenu (gevraagd): datum en tijd bij elkaar (Datum bovenaan, Datum invoegen, Tijd invoegen), dan Tag, Opsomming, Nummer, Vinklijst.

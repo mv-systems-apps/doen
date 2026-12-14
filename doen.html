@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-JKmPAa6GmTorR+Ou2JFokjQzOzWnNW5FRxjNGFzHf7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-P6L43EDm1UgUwFv+SXfpT7AS7Sdh0ZdNpx3MQXctzVE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -7960,8 +7960,10 @@ function notitieKnoppen(vak, na) {
     e.preventDefault(); e.stopPropagation();
     const aan = bewerkt();
     rijMenuOpen(vak.parentNode, e.clientX, e.clientY, null, [[icoon('POTLOOD', { maat: 20, kleur: ACCENT }), 'Bewerken', () => { if (aan) bewerkUit(); else bewerkAan(); }, 'bewerken', aan], '-']
-      .concat(NOT_KNOPPEN.map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar]))
-      .concat(['-', [icoon('KALENDER', { kleur: ACCENT, maat: 20 }), 'Datum invoegen', () => regelErbij(vak, 'nu'), 'nu'], [icoon('KLOK', { kleur: ACCENT, maat: 20 }), 'Tijd invoegen', () => regelErbij(vak, 'tijd'), 'tijd']])); // ook met Alt+D en Alt+T
+      /* Datum en tijd bij elkaar (14 dec): Datum bovenaan, Datum invoegen, Tijd invoegen (ook Alt+L, Alt+D, Alt+T); daarna de andere knoppen. */
+      .concat(NOT_KNOPPEN.filter(([waar]) => waar === 'datum').map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar]))
+      .concat([[icoon('KALENDER', { kleur: ACCENT, maat: 20 }), 'Datum invoegen', () => regelErbij(vak, 'nu'), 'nu'], [icoon('KLOK', { kleur: ACCENT, maat: 20 }), 'Tijd invoegen', () => regelErbij(vak, 'tijd'), 'tijd'], '-'])
+      .concat(NOT_KNOPPEN.filter(([waar]) => waar !== 'datum').map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar])));
   };
   vak.addEventListener('contextmenu', notMenu); lees.addEventListener('contextmenu', notMenu);
   vak.addEventListener('input', potBij);

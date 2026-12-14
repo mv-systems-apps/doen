@@ -1023,7 +1023,7 @@ module.exports = async () => {
     rechts(lees(), { shiftKey: true }); await stil(40);
     controle('Shift met de rechtermuisknop: geen eigen menu', !menu());
     rechts(lees()); await stil(40);
-    controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje), de vier knoppen, en Datum en Tijd invoegen (zonder sneltoets, 14 dec)', !!menu() && items() === 'Bewerken,Datum bovenaan,Tag,Opsomming,Nummer,Vinklijst,Datum invoegen,Tijd invoegen' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
+    controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje), datum en tijd bij elkaar, dan de andere knoppen (zonder sneltoets, 14 dec)', !!menu() && items() === 'Bewerken,Datum bovenaan,Datum invoegen,Tijd invoegen,Tag,Opsomming,Nummer,Vinklijst' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
     [...menu().querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Opsomming')).click(); await stil(80);
     controle('Opsomming uit het menu vanuit de leesstand: bewerken gaat aan en de regel met de cursor (de laatste, al een opsomming) wisselt zijn streepje', !leest() && d.activeElement === nt && nt.value === '*Let op:* bellen\nverf', JSON.stringify(nt.value));
     rechts(nt); await stil(40);
