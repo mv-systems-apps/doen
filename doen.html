@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-DIemmSFGRU0Wy3nJUehbBilbl5GXSRVdnPbD2GYjDwM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-JKmPAa6GmTorR+Ou2JFokjQzOzWnNW5FRxjNGFzHf7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -270,7 +270,7 @@
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
   .actierij .uitgesteldtot{font-size:17px;color:var(--grijs);line-height:1.3;max-width:100%}
-  .totwoord{color:var(--accent)} /* het woord tot bij Uitgesteld, in de lijst en in het bewerkscherm (12 dec) */
+  .totwoord{color:var(--accent);font-weight:700} /* het woord tot bij Uitgesteld, in de lijst en in het bewerkscherm (12 dec; 14 dec: overal vet) */
   /* De datumregel (13 dec): de datum is grijs; het eerste woord (.dw) draagt de nadruk, vet. Te laat rood (licht
      als de !, donker een lichter rood: contrast 5,7 op het oppervlak), vandaag groen (ook het icoon), morgen alleen vet. */
   .wanneer .dw{font-weight:700}
@@ -304,7 +304,7 @@
   .metic.leest > textarea{display:none}
   .metic.leest > .notlees{display:block}
   .notlees .nrun,.notlees .nbol{display:block}
-  .notlees .nnum,.notlees .nbol{display:flex}
+  .notlees .nnum,.notlees .nbol,.notlees .nvink{display:flex}
   .notlees .nr{flex:none;white-space:pre}
   /* Link (7 dec): een tekstvak op één regel (geen balk met suggesties zoals bij een invoerveld); een lange link scrollt opzij. */
   #actieScherm textarea.eenregel,.veld textarea.eenregel{white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:48px}
@@ -383,7 +383,6 @@
   #uitgesteldKnop{z-index:1} /* boven het datumvak, anders vangt dat de tik */
   #uitgesteldKnop[aria-pressed="false"] svg{stroke:var(--grijs)}
   #uitgesteldKnop[aria-pressed="true"] svg{stroke:var(--accent);stroke-width:2.8} /* aan (14 dec, gemeld: aan en uit leken op elkaar): dikker, in de accentkleur */
-  #uitgesteldTekst .totwoord{font-weight:700}
   .actierij .nmrij .uitgesteldteken{flex-shrink:0;display:inline-flex;align-self:center} /* zo groot en zo hoog als het inbox-teken ernaast */
   #actiePrio{gap:0}
   #actiePrio svg{flex-shrink:0}
@@ -551,7 +550,9 @@
      onder de titel en in de detailschermen alles. */
   .notitie .ntekst{white-space:pre-line}
   .ntekst .nrun,.ntekst .nbol{display:block}
-  .ntekst .nnum,.ntekst .nbol{display:flex}
+  .ntekst .nnum,.ntekst .nbol,.ntekst .nvink{display:flex}
+  .nvink .hokje{display:inline-flex;align-items:center;vertical-align:middle;padding:4px;margin:-4px 0 -4px -4px;cursor:pointer;color:var(--accent)}
+  .nvink.af > span:last-child{color:var(--grijs);text-decoration:line-through}
   .ntekst .nr{flex:none;white-space:pre}
   .ntekst b,.notlees b{font-weight:700}
   .actierij .notitie .ntekst,.keuzerij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
@@ -1056,7 +1057,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295E-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295E-006</div>
   </section>
 </main>
 
@@ -1177,6 +1178,9 @@ const ICOON = {
   NOTITIE_ICOON: { m: 17, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M9 10h6M9 14h6M9 18h4"></path></svg>' },
   EXTERN: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9"></path><path d="M19 13v8H3V5h8"></path></svg>' },
   VEEG_VINK: { m: 30, k: KLEUR.wit, s: '<svg width="§" height="§" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="¤" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>' },
+  HOKJE: { m: 18, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"></rect></svg>' },
+  HOKJE_AF: { m: 18, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="¤"></rect><path d="M7.5 12.5l3 3 6-7" stroke="var(--oppervlak)" stroke-width="2.4"></path></svg>' },
+  REGEL_VINK: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7h9.5M11 17h9.5"></path><rect x="3" y="4" width="5.5" height="5.5" rx="1.2"></rect><rect x="3" y="14" width="5.5" height="5.5" rx="1.2"></rect><path d="M4.3 16.8l1.2 1.2 2-2.4" stroke-width="1.6"></path></svg>' },
   REGEL_BOL: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6h11M9.5 12h11M9.5 18h11"></path><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"></path></svg>' },
   REGEL_NUM: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 6h10M10.5 12h10M10.5 18h10"></path><path d="M3.5 5l1.5-1v4.5M3.3 11a1.3 1.3 0 0 1 2.5.5c0 .9-2.5 1.8-2.5 3h2.7M3.4 17.2h2.3l-1.3 1.5a1.2 1.2 0 1 1-1.2 1.6" stroke-width="1.4"></path></svg>' },
   REGEL_TAG: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16"></path></svg>' },
@@ -1493,7 +1497,16 @@ function schoonNotitie(s) {
    null voor een gewone regel. */
 function bolRegel(r) { const m = /^- +(\S.*)$/.exec(r); return m ? m[1] : null; }
 const BOL = '\u2022\u2002';
-function bolTekst(tekst) { return tekst.split('\n').map((r) => { const b = bolRegel(r); return b === null ? r : BOL + b; }).join('\n'); }
+/* Vinkregel (14 dec): "[ ] tekst" (open) of "[x] tekst" (afgevinkt), vooraan de regel. Geeft [af, tekst] of null. */
+function vinkRegel(r) { const m = /^\[( |x|X)\] +(\S.*)$/.exec(r); return m ? [m[1] !== ' ', m[2]] : null; }
+const VINK_TEKEN = ['\u2610\u2002', '\u2611\u2002']; // ☐ en ☑: in de lijst en bij kopiëren
+/* De n-de vinkregel (0 = de eerste) omzetten: open wordt afgevinkt en andersom. */
+function vinkWissel(tekst, n) {
+  let i = -1;
+  return tekst.split('\n').map((r) => { const v = vinkRegel(r); if (!v || ++i !== n) return r; return (v[0] ? '[ ]' : '[x]') + r.slice(3); }).join('\n');
+}
+function hokjeSvg(af) { return icoon(af ? 'HOKJE_AF' : 'HOKJE', { kleur: 'currentColor', maat: 18 }); }
+function bolTekst(tekst) { return tekst.split('\n').map((r) => { const v = vinkRegel(r); if (v) return VINK_TEKEN[+v[0]] + v[1]; const b = bolRegel(r); return b === null ? r : BOL + b; }).join('\n'); }
 /* Wat Enter doet (13 dec): tekst is de notitie, pos de cursor. Op een opsommingsregel begint de nieuwe regel weer met een
    streepje; op een lege opsommingsregel ("- ") gaat het streepje weg (einde van de opsomming). Geeft [van, tot, nieuw]
    (vervang tekst[van..tot] door nieuw), of null: Enter is gewoon Enter. */
@@ -1523,6 +1536,8 @@ function notitieHtml(tekst, metLijst, metVet) {
   const sluit = () => { if (open) { uit.push('</' + open + '>'); open = ''; } };
   for (const r of tekst.split('\n')) {
     const b = metLijst ? bolRegel(r) : null, nr = metLijst && b === null ? numRegel(r) : null;
+    const vk = metLijst ? vinkRegel(r) : null;
+    if (vk) { sluit(); uit.push('<div>' + VINK_TEKEN[+vk[0]].trim() + ' ' + vet(vk[1]) + '</div>'); continue; } // ☐ of ☑ (OneNote kent geen hokjes in geplakte tekst)
     if (b !== null) { if (open !== 'ul') { sluit(); uit.push('<ul>'); open = 'ul'; } uit.push('<li>' + vet(b) + '</li>'); }
     else if (nr) { if (open !== 'ol') { sluit(); uit.push('<ol start="' + nr[0] + '">'); open = 'ol'; } uit.push('<li>' + vet(nr[1]) + '</li>'); }
     else { sluit(); uit.push('<div>' + (r ? vet(r) : '&nbsp;') + '</div>'); } // een lege regel: een harde spatie, geen <br> (14 dec: OneNote maakte van <div><br></div> twee lege regels)
@@ -1535,6 +1550,8 @@ function numRegel(r) { const m = /^(\d{1,3})\. +(\S.*)$/.exec(r); return m ? [Nu
 function bolEnter(tekst, pos) {
   const van = tekst.lastIndexOf('\n', pos - 1) + 1, kop = tekst.slice(van, pos);
   const eind = tekst.indexOf('\n', pos), slot = eind < 0 ? tekst.length : eind, rest = tekst.slice(pos, slot);
+  if (/^\[[ xX]\] *$/.test(kop)) return rest.trim() ? null : [van, slot, '']; // een lege vinkregel: de lijst stopt
+  if (/^\[[ xX]\] /.test(kop)) return [pos, pos, '\n[ ] ']; // vinklijst: door met een open hokje
   if (/^(-|\d{1,3}\.) *$/.test(kop)) return rest.trim() ? null : [van, slot, ''];
   if (/^- /.test(kop)) return [pos, pos, '\n- '];
   const m = /^(\d{1,3})\. /.exec(kop);
@@ -5848,7 +5865,7 @@ function notitieTekstIn(el, tekst, vol) {
   /* Ook gewone tekst onthoudt zijn plek (van = 0): een tik in de leesstand zet de cursor dan op de plek van de tik. */
   const gewoon = (t) => { el.textContent = t; if (t === tekst && el.firstChild) el.firstChild.van = 0; };
   if (!lijstjes && !metVet) { gewoon(tekst); return; } // Instellingen › Notities: de tekst zoals getypt
-  const regels = tekst.split('\n'), blokken = vol && lijstjes && regels.some((r) => bolRegel(r) !== null || numRegel(r));
+  const regels = tekst.split('\n'), blokken = vol && lijstjes && regels.some((r) => bolRegel(r) !== null || numRegel(r) || vinkRegel(r));
   if (!metVet && !blokken) { gewoon(lijstjes ? bolTekst(tekst) : tekst); return; }
   /* Opbouwen uit stukjes tekst. Elk stukje onthoudt zijn plek in de getypte tekst (van): daarmee zet de leesstand van
      het bewerkscherm de cursor op de plek van de tik. */
@@ -5858,12 +5875,17 @@ function notitieTekstIn(el, tekst, vol) {
     if (!metVet || !t.includes('*')) { stuk(doel, t, van); return; }
     for (const [d, vet, plek] of vetDelen(t)) { if (vet) { const b = document.createElement('b'); stuk(b, d, van + plek); doel.appendChild(b); } else stuk(doel, d, van + plek); }
   };
-  let van = 0, run = null;
+  let van = 0, run = null, vinkNr = -1;
   for (const r of regels) {
-    const b = lijstjes ? bolRegel(r) : null, nr = lijstjes && b === null ? numRegel(r) : null;
-    if (blokken && (b !== null || nr)) {
+    const vk = lijstjes ? vinkRegel(r) : null, b = lijstjes && !vk ? bolRegel(r) : null, nr = lijstjes && !vk && b === null ? numRegel(r) : null;
+    if (vk) vinkNr++;
+    if (blokken && (b !== null || nr || vk)) {
       run = null; const k = document.createElement('span');
-      if (nr) { /* het nummer zoals getypt, de tekst in een eigen vak ernaast: een lange regel springt in onder zijn tekst */
+      if (vk) { /* een vinkregel (14 dec): het hokje in een eigen vak; een tik erop vinkt af (leesvenster, leesstand) */
+        k.className = 'nvink' + (vk[0] ? ' af' : ''); const a = document.createElement('span'); a.className = 'nr';
+        const h = document.createElement('span'); h.className = 'hokje'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(vk[0])); h.setAttribute('aria-label', vk[1]); h.dataset.vink = String(vinkNr); h.innerHTML = hokjeSvg(vk[0]);
+        a.appendChild(h); stuk(a, '\u2002', van); const t = document.createElement('span'); metTekst(t, vk[1], van + r.length - vk[1].length); k.append(a, t);
+      } else if (nr) { /* het nummer zoals getypt, de tekst in een eigen vak ernaast: een lange regel springt in onder zijn tekst */
         k.className = 'nnum'; const a = document.createElement('span'); a.className = 'nr'; stuk(a, nr[0] + '.\u2002', van); const t = document.createElement('span'); metTekst(t, nr[1], van + r.length - nr[1].length); k.append(a, t);
       } else { /* het bolletje in een eigen vak, net als het nummer: de vervolgregel staat precies onder de tekst, in elk lettertype (13 dec: een vaste maat klopte op de telefoon net niet) */
         k.className = 'nbol'; const a = document.createElement('span'); a.className = 'nr'; stuk(a, BOL, van); const t = document.createElement('span'); metTekst(t, b, van + r.length - b.length); k.append(a, t); }
@@ -5872,11 +5894,35 @@ function notitieTekstIn(el, tekst, vol) {
       let doel = el;
       if (blokken) { if (!run) { run = document.createElement('span'); run.className = 'nrun'; el.appendChild(run); } else stuk(run, '\n', van - 1); doel = run; }
       else if (van) stuk(el, '\n', van - 1);
-      if (b !== null) { stuk(doel, BOL, van); metTekst(doel, b, van + r.length - b.length); } else metTekst(doel, r, van);
+      if (vk) { stuk(doel, VINK_TEKEN[+vk[0]], van); metTekst(doel, vk[1], van + r.length - vk[1].length); }
+      else if (b !== null) { stuk(doel, BOL, van); metTekst(doel, b, van + r.length - b.length); } else metTekst(doel, r, van);
     }
     van += r.length + 1;
   }
 }
+/* Een tik op een hokje (14 dec): in de leesstand van het bewerkscherm verandert het tekstvak (opslaan zoals altijd met
+   Opslaan); in het leesvenster van een open item wordt de notitie meteen gewijzigd. Bewerken gaat er niet voor aan. */
+document.addEventListener('click', (e) => {
+  const h = e.target.closest ? e.target.closest('.hokje') : null;
+  if (!h) return;
+  const n = +h.dataset.vink, lees = h.closest('.notlees'), k = h.closest('#keuze');
+  if (lees) {
+    const vak = lees.parentNode.querySelector('textarea');
+    if (!vak) return;
+    e.preventDefault(); e.stopPropagation();
+    vak.value = vinkWissel(vak.value, n); vak.dispatchEvent(new Event('input'));
+    return;
+  }
+  if (!k || !k.dataset.item) return;
+  const b = k.dataset.b || '', a = (b === gekozen ? zoekItem(k.dataset.item) : null) || (modelVan(b) ? itemIn(b, k.dataset.item) : null), r = a && itemVan(a);
+  if (!r || r.klaar || !r.notitie) return;
+  e.preventDefault(); e.stopPropagation();
+  const nieuw = vinkWissel(r.notitie, n);
+  if (nieuw === r.notitie) return;
+  handelen(metDoel([{ actie: 'zet', soort: 'item', id: r.id, veld: 'notitie', oud: r.notitie, nieuw }], b));
+  const af = h.getAttribute('aria-checked') !== 'true', blok = h.closest('.nvink');
+  h.setAttribute('aria-checked', String(af)); h.innerHTML = hokjeSvg(af); if (blok) blok.classList.toggle('af', af);
+}, true);
 function notitieRegel(a, vol) {
   const s = document.createElement('span');
   s.className = 'notitie';
@@ -7323,6 +7369,7 @@ document.addEventListener('click', (e) => {
 function actieLezen(a) {
   uitgesteldTerugWeg(a);
   notitiePaneel(a, actieVol(a)); const k = $('keuze'); if (k && a.open) actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b);
+  if (k && a.open) { k.dataset.item = a.id; k.dataset.b = a.b || ''; } // een tik op een hokje in de notitie vinkt af (14 dec)
 }
 /* Het leesvenster van een map of lijst (6 dec): zoals bij een actie. Links het icoon in de mapkleur; rechts ster
    (favoriet), potloodje (bewerken) en kruisje; de naam voluit, notitie en link, en de aantallen (open). */
@@ -7760,7 +7807,7 @@ function tekenTab() {
    die regel en het veld krijgt de focus. */
 const REGEL_DATUM = icoon('REGEL_DATUM');
 const REGEL_TAG = icoon('REGEL_TAG');
-const REGEL_BOL = icoon('REGEL_BOL');
+const REGEL_BOL = icoon('REGEL_BOL'), REGEL_VINK = icoon('REGEL_VINK');
 const REGEL_NUM = icoon('REGEL_NUM');
 const VAK_TAG = icoon('REGEL_TAG', { maat: 20, kleur: 'currentColor' }); // het #-teken in het veld Tags van een map of lijst
 /* De notitieknoppen in de kop, direct na het element na, zo groot als het kruisje (de oude plek naast het
@@ -7802,7 +7849,7 @@ function vakGroei(v) {
   if (y > onder) s.scrollTop += Math.ceil(y - onder);
 }
 /* De vier knoppen bij een notitie (ook in het rechtermuismenu van de notitie). */
-const NOT_KNOPPEN = [['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG], ['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM]];
+const NOT_KNOPPEN = [['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG], ['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM], ['vink', 'Vinklijst', REGEL_VINK]];
 /* Sneltoetsen in het bewerkscherm en het Gedaan-venster (14 dec): Alt+N naar de notitie; Alt+L Datum bovenaan (de log);
    Alt+D de datum en Alt+T de tijd op de plek van de cursor; ook vanuit een ander veld: eerst naar de notitie. Alt+L, N en D
    zijn op Lijsten van de weergave; die werken hier niet, dus dit botst niet. Niet Alt+F en Alt+E: die opent de browser zelf. */
@@ -7948,10 +7995,11 @@ function regelErbij(vak, waar) {
   if (waar === 'nu' || waar === 'tijd') { const nu = new Date(); vakVervang(vak, vak.selectionStart, vak.selectionEnd, waar === 'nu' ? datumKort(nu) : tweeCijfers(nu.getHours()) + ':' + tweeCijfers(nu.getMinutes()) + ' '); return; }
   /* Opsomming en Nummer (13 dec): het teken voor de regel met de cursor; staat het er al, dan weg; staat het andere
      er, dan wordt het vervangen. Een nummer telt door na de regel erboven, anders 1. */
-  if (waar === 'bol' || waar === 'num') {
-    const pos0 = vak.selectionStart, van = vak.value.lastIndexOf('\n', pos0 - 1) + 1, m = /^(- ?|\d{1,3}\. ?)/.exec(vak.value.slice(van)), oud = m ? m[0] : '';
+  if (waar === 'bol' || waar === 'num' || waar === 'vink') {
+    const pos0 = vak.selectionStart, van = vak.value.lastIndexOf('\n', pos0 - 1) + 1, m = /^(- ?|\d{1,3}\. ?|\[[ xX]\] ?)/.exec(vak.value.slice(van)), oud = m ? m[0] : '';
     const boven = van ? /^(\d{1,3})\. /.exec(vak.value.slice(vak.value.lastIndexOf('\n', van - 2) + 1, van - 1)) : null;
-    const zelfde = oud && (waar === 'bol') === (oud[0] === '-'), nieuw = zelfde ? '' : waar === 'bol' ? '- ' : (boven ? Number(boven[1]) + 1 : 1) + '. ';
+    const soortNu = !oud ? '' : oud[0] === '-' ? 'bol' : oud[0] === '[' ? 'vink' : 'num'; // Vinklijst (14 dec): zoals Opsomming
+    const zelfde = soortNu === waar, nieuw = zelfde ? '' : waar === 'bol' ? '- ' : waar === 'vink' ? '[ ] ' : (boven ? Number(boven[1]) + 1 : 1) + '. ';
     vakVervang(vak, van, van + oud.length, nieuw);
     const p = Math.max(van + nieuw.length, pos0 - oud.length + nieuw.length); vak.setSelectionRange(p, p);
     cursorInBeeld(vak);
@@ -9707,7 +9755,7 @@ const TOETSEN = [
   ['Weergave', [['Alt+O', 'Sorteren: op datum of A–Z'], ['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht of donker'], ['Alt+S', 'Smal venster']]],
   ['Bewerkscherm', [['Alt+N', 'Naar de notitie'], ['Alt+L', 'Datum bovenaan (log)'], ['Alt+D  Alt+T', 'Datum, tijd op de plek van de cursor'],
     ['Enter', 'Op de notitie: bewerken'], ['#  Tab  ↓ ↑ Enter', 'In de notitie: tag aanvullen of kiezen'], ['Escape', 'In de notitie: bewerken stoppen (nog eens: sluiten)']]],
-  ['Notities (typen)', [['-  en een spatie', 'Opsomming (vooraan de regel)'], ['1.  en een spatie', 'Genummerd (vooraan de regel)'], ['#woord', 'Tag'], ['*tekst*', 'Vet']]],
+  ['Notities (typen)', [['-  en een spatie', 'Opsomming (vooraan de regel)'], ['1.  en een spatie', 'Genummerd (vooraan de regel)'], ['[ ]  [x]  en een spatie', 'Vinklijst, open of afgevinkt (vooraan de regel)'], ['#woord', 'Tag'], ['*tekst*', 'Vet']]],
   ['Vensters', [['Ctrl+Enter', 'Opslaan'], ['Escape', 'Sluiten'], ['↑  ↓', 'Door een menu'], ['←  →', 'Door een groep keuzes'], ['Alt+?', 'Dit overzicht']]]
 ];
 $('btnSneltoetsen').addEventListener('click', () => sneltoetsenTonen()); // ook op de telefoon te openen (13 dec): daar staan de zoektekens en de spatie

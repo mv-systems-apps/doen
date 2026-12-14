@@ -325,7 +325,7 @@ controle('kopscript: zelfde uitkomst als donkerNu voor alle standen, elke 10 min
   return !uit.length || uit.slice(0, 4).join('; ');
 });
 controle('notitieknoppen: regel boven en regel onder zijn weg (10 dec): geen iconen, geen code', () => {
-  return (!/REGEL_BOVEN|REGEL_ONDER|Regel bovenaan|Regel onderaan/.test(html) && /\[\['datum', 'Datum bovenaan', REGEL_DATUM\], \['tag', 'Tag', REGEL_TAG\], \['bol', 'Opsomming', REGEL_BOL\], \['num', 'Nummer', REGEL_NUM\]\];/.test(html)) || 'de knoppen of hun iconen staan er nog';
+  return (!/REGEL_BOVEN|REGEL_ONDER|Regel bovenaan|Regel onderaan/.test(html) && /\[\['datum', 'Datum bovenaan', REGEL_DATUM\], \['tag', 'Tag', REGEL_TAG\], \['bol', 'Opsomming', REGEL_BOL\], \['num', 'Nummer', REGEL_NUM\], \['vink', 'Vinklijst', REGEL_VINK\]\];/.test(html)) || 'de knoppen of hun iconen staan er nog';
 });
 
 /* ---------- duur ---------- */
@@ -529,7 +529,7 @@ controle('vegen: elke rij uit VEEG_RIJ heeft touch-action pan-y (ook bij Inzoome
 });
 
 /* ================= kern: bestand en samenvoegen ================= */
-function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, bolRegel, numRegel, vetDelen, notitieHtml, bolTekst, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
+function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, notitieHtml, bolTekst, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
 const K = kern();
 const NU = new Date(2026, 10, 21, 10, 0); // za 21-11-2026 10:00 lokale tijd
 /* Een bestand opbouwen: B({ items, archief, ... }) → JSON-tekst met versie. */
@@ -698,6 +698,13 @@ controle('vetDelen: *tekst* is vet (direct om de tekst, op een regel); rekensomm
 controle('notitieHtml: bolletjes als ul, nummers als ol (met het beginnummer), vet als b, de rest per regel; tekens ontsnapt; schakelaars uit: kale regels (13 dec)', () =>
   gelijk(JSON.stringify([K.notitieHtml('Kop <b>\n- a & *b*\n- c\n\n3. d\n4. e\nslot', true, true), K.notitieHtml('- a *b*\n1. c', false, false), K.notitieHtml('- a *b*', true, false)]),
     JSON.stringify(['<div>Kop &lt;b&gt;</div><ul><li>a &amp; <b>b</b></li><li>c</li></ul><div>&nbsp;</div><ol start="3"><li>d</li><li>e</li></ol><div>slot</div>', '<div>- a *b*</div><div>1. c</div>', '<ul><li>a *b*</li></ul>'])));
+controle('vinklijst (14 dec): [ ] en [x] vooraan, met tekst erna; omzetten per volgnummer; kaal als ☐ en ☑; kopiëren; Enter gaat door met een open hokje, een lege vinkregel stopt', () =>
+  gelijk(JSON.stringify([K.vinkRegel('[ ] melk'), K.vinkRegel('[x] brood'), K.vinkRegel('[X]  kaas'), K.vinkRegel('[ ]'), K.vinkRegel('[ ]melk'), K.vinkRegel('[y] a'), K.vinkRegel(' [ ] a'),
+    K.vinkWissel('kop\n[ ] a\n- b\n[x] c', 1), K.vinkWissel('[ ] a\n[ ] b', 0), K.vinkWissel('[ ] a', 5), K.bolTekst('[ ] a\n[x] b\n- c'),
+    K.notitieHtml('Kop\n[ ] a & b\n[x] *c*', true, true), K.notitieHtml('[ ] a', false, false), K.bolEnter('[ ] melk', 8), K.bolEnter('a\n[x] ', 6), K.bolEnter('[ ] ', 4)]),
+    JSON.stringify([[false, 'melk'], [true, 'brood'], [true, 'kaas'], null, null, null, null,
+      'kop\n[ ] a\n- b\n[ ] c', '[x] a\n[ ] b', '[ ] a', '\u2610\u2002a\n\u2611\u2002b\n\u2022\u2002c',
+      '<div>Kop</div><div>\u2610 a &amp; b</div><div>\u2611 <b>c</b></div>', '<div>[ ] a</div>', [8, 8, '\n[ ] '], [2, 6, ''], [0, 4, '']])));
 controle('zoekTekens: de punt is vandaag, vrij te combineren; een punt verderop in de tekst is tekst (13 dec)', () => {
   const w = (x) => { const u = K.zoekTekens(x); return u.teken + '[' + u.rest + ']' + (u.vandaag ? 'v' : ''); };
   return gelijk(JSON.stringify(['.', '. melk', '!.', '.^ heg', 'melk.', 'a . b', '/.', '&.>']).length > 0 && JSON.stringify(['.', '. melk', '!.', '.^ heg', 'melk.', 'a . b', '&.>'].map(w)), JSON.stringify(['.[]v', '.[melk]v', '!.[]v', '^.[heg]v', '[melk.]', '[a . b]', '&>.[]v']));

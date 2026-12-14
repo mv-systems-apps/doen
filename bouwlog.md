@@ -1338,3 +1338,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   kent nu 'nu' en 'tijd', ook voor Alt+D en Alt+T.
 - Uitstellen in het bewerkscherm (gemeld: aan en uit leken op elkaar; twee mockups, keuze E): het icoon aan dikker
   (2,8) in de accentkleur, "tot" vet. Opmaakcontrole erbij.
+
+## 18fk — 135295E-006: vinklijstje in een notitie (14 dec)
+- Gevraagd, mockup getoond, keuze A. `[ ] ` en `[x] ` vooraan een regel (vinkRegel), hokje in een eigen vak zoals het
+  bolletje (nvink), afgevinkt grijs en doorgestreept; kaal en bij kopiëren ☐ en ☑. Vijfde notitieknop Vinklijst (icoon in
+  ICOON, net als de hokjes). Enter gaat door met `[ ] `. Een tik op een hokje (één luisteraar, vangfase): in de leesstand
+  het tekstvak (vinkWissel op volgnummer, zodat het ook klopt als tags uit de getoonde tekst zijn gehaald), in het
+  leesvenster van een open item meteen handelen. Kerntest, deel 5zFF (9 controles), zes mutaties rood.
+- "tot" ook vet in de datumregel in de lijst (gevraagd): .totwoord overal vet. Opmaakcontrole erbij.
+- Door de vijfde notitieknop past op de laptop met toetsenbordbediening in een smal venster één merkknop minder naast de
+  notitieknoppen (bij 420 px alleen nog Afronden); opmaakcontrole aangepast.

@@ -144,7 +144,7 @@ module.exports = async () => {
     const id = (n) => wR.__doen.acties.find((a) => a.naam === n).id;
     wR.__doen.actieOpenen(id('Bellen')); await stil(30);
     const sch = dR.getElementById('actieScherm'), va = dR.getElementById('actieNotitie');
-    controle('actie: drie notitieknoppen in de kop, na de wisselknop (10 dec: log en tag; 13 dec: opsomming; regel boven en onder zijn weg), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Tag,Opsomming,Nummer'
+    controle('actie: drie notitieknoppen in de kop, na de wisselknop (10 dec: log en tag; 13 dec: opsomming; regel boven en onder zijn weg), alleen iconen met een label; geen label Notitie (1 dec)', [...sch.querySelectorAll('.wdkop .notknop')].map((b) => b.getAttribute('aria-label') + (b.textContent.trim() ? '!' : '')).join() === 'Datum bovenaan,Tag,Opsomming,Nummer,Vinklijst'
       && sch.querySelector('.wdkop .notknoppen').previousElementSibling.id === 'actieOmzetten' && !dR.getElementById('actieLees') && !sch.querySelector('label[for="actieNotitie"]') && !sch.querySelector('.notkop'));
     const pd = new wR.MouseEvent('mousedown', { bubbles: true, cancelable: true }); knop(sch, 'Datum bovenaan').dispatchEvent(pd);
     controle('de knoppen nemen de focus niet over (mousedown tegengehouden)', pd.defaultPrevented);
@@ -332,7 +332,7 @@ module.exports = async () => {
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: wisselknop, lezen (6 dec: links), de notitieknoppen, het rondje (11 dec), punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,Opsomming,Nummer,actieAfronden,actieVolg,Vastzetten,actiePrio,actieDicht'
+    controle('kop: wisselknop, lezen (6 dec: links), de notitieknoppen, het rondje (11 dec), punaise, !, ↓ (4 dec; wisselen met de notitieknoppen), kruisje; de soort alleen voor de schermlezer', knoppen() === 'actieOmzetten,Datum bovenaan,Tag,Opsomming,Nummer,Vinklijst,actieAfronden,actieVolg,Vastzetten,actiePrio,actieDicht'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: gevuld rondje met vinkje (wat het is; 4 dec), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && !!om.querySelector('circle[fill="#334E68"]') && !!om.querySelector('path[d="M7.6 12.4l3.2 3.2 5.6-6.4"][stroke="#FFFFFF"]') && !om.querySelector('path[d="M4 2h11l5 5v15H4z"]')
@@ -837,7 +837,7 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); await stil(20);
     w.__doen.actieOpenen(act('Gewoon').id); await stil(40);
     const nt = d.getElementById('actieNotitie'), knop = (naam) => [...d.querySelectorAll('#actieScherm .notknop')].find((b) => b.getAttribute('aria-label') === naam);
-    controle('bewerkscherm: drie notitieknoppen, de derde Opsomming (icoon met label); het tekstvak toont het streepje', [...d.querySelectorAll('#actieScherm .notknop')].map((b) => b.getAttribute('aria-label')).join() === 'Datum bovenaan,Tag,Opsomming,Nummer' && !!knop('Opsomming').querySelector('svg') && knop('Opsomming').textContent === '');
+    controle('bewerkscherm: drie notitieknoppen, de derde Opsomming (icoon met label); het tekstvak toont het streepje', [...d.querySelectorAll('#actieScherm .notknop')].map((b) => b.getAttribute('aria-label')).join() === 'Datum bovenaan,Tag,Opsomming,Nummer,Vinklijst' && !!knop('Opsomming').querySelector('svg') && knop('Opsomming').textContent === '');
     nt.focus(); nt.setSelectionRange(14, 14); knop('Opsomming').click(); await stil(30);
     controle('Opsomming: een streepje voor de regel met de cursor, de cursor schuift mee', nt.value === 'Een regel\n- twee - geen opsomming' && nt.selectionStart === 16 && d.activeElement === nt, JSON.stringify(nt.value) + ' ' + nt.selectionStart);
     knop('Opsomming').click(); await stil(30);
@@ -1023,7 +1023,7 @@ module.exports = async () => {
     rechts(lees(), { shiftKey: true }); await stil(40);
     controle('Shift met de rechtermuisknop: geen eigen menu', !menu());
     rechts(lees()); await stil(40);
-    controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje), de vier knoppen, en Datum en Tijd invoegen (zonder sneltoets, 14 dec)', !!menu() && items() === 'Bewerken,Datum bovenaan,Tag,Opsomming,Nummer,Datum invoegen,Tijd invoegen' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
+    controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje), de vier knoppen, en Datum en Tijd invoegen (zonder sneltoets, 14 dec)', !!menu() && items() === 'Bewerken,Datum bovenaan,Tag,Opsomming,Nummer,Vinklijst,Datum invoegen,Tijd invoegen' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
     [...menu().querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Opsomming')).click(); await stil(80);
     controle('Opsomming uit het menu vanuit de leesstand: bewerken gaat aan en de regel met de cursor (de laatste, al een opsomming) wisselt zijn streepje', !leest() && d.activeElement === nt && nt.value === '*Let op:* bellen\nverf', JSON.stringify(nt.value));
     rechts(nt); await stil(40);
@@ -1144,7 +1144,7 @@ module.exports = async () => {
     { const h = (el) => (el ? w.eval('hintVan')(el) : 'geen element');
       w.__doen.actieOpenen('sn001'); await stil(60); d.getElementById('actieNotitie').focus(); await stil(20);
       controle('hint: Sluiten (Escape) in het bewerkscherm en Bewerken stoppen (Escape) bij de notitie', h(d.getElementById('actieDicht')) === 'Sluiten (Escape)' && h(d.querySelector('#actieScherm .notbewerk')) === 'Bewerken stoppen (Escape)', h(d.getElementById('actieDicht')) + ' | ' + h(d.querySelector('#actieScherm .notbewerk')));
-      controle('hint: Datum bovenaan met zijn toets; Tag, Opsomming en Nummer zonder', [...d.querySelectorAll('#actieScherm .notknop')].map(h).join() === 'Datum bovenaan (Alt+L),Tag,Opsomming,Nummer', [...d.querySelectorAll('#actieScherm .notknop')].map(h).join());
+      controle('hint: Datum bovenaan met zijn toets; Tag, Opsomming en Nummer zonder', [...d.querySelectorAll('#actieScherm .notknop')].map(h).join() === 'Datum bovenaan (Alt+L),Tag,Opsomming,Nummer,Vinklijst', [...d.querySelectorAll('#actieScherm .notknop')].map(h).join());
       w.eval('actieDicht()'); await stil(40); w.eval("actieLezen(acties.find((x) => x.id === 'sn001'))"); await stil(40);
       controle('hint: het kruisje van een venster (Escape)', h(d.querySelector('#keuze .kruis')) === 'Sluiten (Escape)', h(d.querySelector('#keuze .kruis')));
       w.eval('sluitKeuze()'); w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(40);
@@ -1179,6 +1179,50 @@ module.exports = async () => {
     controle('een tijdelijke melding met een knop (Ongedaan maken) en een fout blijven in de rij bovenaan', d.getElementById('m_proefknop').parentNode.id === 'meldingen' && d.getElementById('m_prooffout').parentNode.id === 'meldingen');
     await slaap(6300);
     controle('na 6 s weg, ook de zwevende', !d.getElementById(w.eval('M.klembord')) && !d.getElementById('m_proefknop') && d.getElementById('zwevend').children.length === 0);
+    w.close();
+  }
+
+  /* 5zFF. Vinklijstje in een notitie (14 dec, keuze A): de knop Vinklijst, Enter, een tik op het hokje in de leesstand
+     (tekstvak, opslaan zoals altijd) en in het leesvenster (meteen opgeslagen). */
+  if (deel('5zFF vinklijstje: knop, Enter, afvinken met een tik in leesstand en leesvenster (14 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vf001', velden: { naam: 'Inpakken', notitie: 'Weekend\n[x] Tent\n[ ] Slaapzak' } }, { actie: 'nieuw', soort: 'item', id: 'vf002', velden: { naam: 'Leeg' } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const rec = (id) => w.__doen.modelVan(huis).items.get(id);
+    /* De knop. */
+    w.__doen.actieOpenen('vf002'); await stil(80);
+    const nt = d.getElementById('actieNotitie'), knop = () => [...d.querySelectorAll('#actieScherm .notknop')].find((b) => b.getAttribute('aria-label') === 'Vinklijst');
+    controle('een vijfde notitieknop Vinklijst', !!knop() && d.querySelectorAll('#actieScherm .notknop').length === 5);
+    nt.focus(); nt.value = 'melk'; nt.setSelectionRange(2, 2); nt.dispatchEvent(new w.Event('input')); knop().click(); await stil(30);
+    controle('Vinklijst: de regel met de cursor krijgt een open hokje', nt.value === '[ ] melk', JSON.stringify(nt.value));
+    knop().click(); await stil(30);
+    controle('nog eens: weer gewone tekst', nt.value === 'melk', JSON.stringify(nt.value));
+    nt.value = '- melk'; nt.setSelectionRange(6, 6); nt.dispatchEvent(new w.Event('input')); knop().click(); await stil(30);
+    controle('een opsommingsregel wordt een vinkregel (het streepje vervangen)', nt.value === '[ ] melk', JSON.stringify(nt.value));
+    w.eval('actieDicht()'); await stil(40); { const k = d.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Weggooien').click(); await stil(40); }
+    /* Leesstand: een tik op het hokje. */
+    w.__doen.actieOpenen('vf001'); await stil(80);
+    const nt2 = d.getElementById('actieNotitie'), lees = nt2.parentNode.querySelector('.notlees');
+    const hokjes = () => [...nt2.parentNode.querySelectorAll('.notlees .hokje')];
+    controle('leesstand: twee hokjes, het eerste afgevinkt (ook voor de schermlezer) en de tekst doorgestreept', hokjes().length === 2 && hokjes()[0].getAttribute('aria-checked') === 'true' && hokjes()[1].getAttribute('aria-checked') === 'false' && hokjes()[0].closest('.nvink').classList.contains('af'));
+    hokjes()[1].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(40);
+    controle('een tik op het tweede hokje: afgevinkt in het tekstvak; bewerken gaat niet aan; nog niet opgeslagen', nt2.value === 'Weekend\n[x] Tent\n[x] Slaapzak' && nt2.parentNode.classList.contains('leest') && d.activeElement !== nt2 && rec('vf001').notitie === 'Weekend\n[x] Tent\n[ ] Slaapzak', JSON.stringify(nt2.value));
+    d.getElementById('actieOpslaan').click(); await stil(80);
+    controle('Opslaan: bewaard', rec('vf001').notitie === 'Weekend\n[x] Tent\n[x] Slaapzak');
+    /* Leesvenster: meteen opgeslagen. */
+    w.eval("actieLezen(acties.find((x) => x.id === 'vf001'))"); await stil(60);
+    const lh = () => [...d.querySelectorAll('#keuze .hokje')];
+    lh()[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(60);
+    controle('leesvenster: een tik op een hokje wijzigt de notitie meteen (open), het venster blijft open', rec('vf001').notitie === 'Weekend\n[ ] Tent\n[x] Slaapzak' && !!d.getElementById('keuze') && lh()[0].getAttribute('aria-checked') === 'false', JSON.stringify(rec('vf001').notitie));
+    w.eval('sluitKeuze()'); await stil(30);
+    /* Enter in een vinkregel. */
+    w.__doen.actieOpenen('vf002'); await stil(80);
+    { const v = d.getElementById('actieNotitie'); v.focus(); v.value = '[ ] melk'; v.setSelectionRange(8, 8); v.dispatchEvent(new w.Event('input'));
+      const e = new w.InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }); v.dispatchEvent(e); await stil(30);
+      controle('Enter na een vinkregel: een nieuwe regel met een open hokje', v.value === '[ ] melk\n[ ] ', JSON.stringify(v.value)); }
     w.close();
   }
 
