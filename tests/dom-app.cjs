@@ -1092,4 +1092,36 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zFD. Smal venster onthouden (14 dec, keuze A): de stand en de vorige grootte en plek per apparaat. Opent de app smal,
+     dan klopt de knop en gaat de volgende tik terug naar de oude grootte; opent hij breed (of maak je hem zelf groter),
+     dan is de stand normaal. */
+  if (deel('5zFD smal venster: stand en vorige grootte onthouden na sluiten (14 dec)')) {
+    const od = onedrive('actie;Melk\n'), idb = new (require('fake-indexeddb').IDBFactory)();
+    const appMuis = (w) => { const mm = w.matchMedia; w.matchMedia = (q) => (/display-mode|pointer: fine|hover: hover/.test(q) ? { matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm.call(w, q)); };
+    const zet = (w, k, v) => Object.defineProperty(w, k, { configurable: true, value: v });
+    let w = await start(od, null, idb); await rust(1200); let d = w.document;
+    appMuis(w); await zetKeuze(w, 'titelSmal', '1'); w.eval('weergaveToepassen()'); await stil(30);
+    const maten = [], plek = [];
+    const mock = (w) => { w.resizeTo = (b, h) => { maten.push(b + 'x' + h); zet(w, 'outerWidth', b); zet(w, 'innerWidth', b - 16); zet(w, 'outerHeight', h); w.dispatchEvent(new w.Event('resize')); }; w.moveTo = (x, y) => { plek.push(x + ',' + y); zet(w, 'screenX', x); zet(w, 'screenY', y); }; };
+    mock(w); zet(w, 'outerWidth', 1016); zet(w, 'innerWidth', 1000); zet(w, 'outerHeight', 700); zet(w, 'screenX', 120); zet(w, 'screenY', 80);
+    for (const [k, v] of [['availWidth', 1600], ['availHeight', 1000], ['availLeft', 0], ['availTop', 0]]) Object.defineProperty(w.screen, k, { configurable: true, value: v });
+    d.getElementById('kopSmal').click(); await stil(80);
+    const bewaard = await w.eval("kvGet('smal')");
+    controle('smal gezet: de stand blijft rechts (het venster is nu smal) en is met de vorige grootte en plek bewaard', w.eval('smalStand') === 'rechts' && JSON.stringify(bewaard) === JSON.stringify({ s: 'rechts', v: { b: 1016, h: 700, x: 120, y: 80 } }), w.eval('smalStand') + ' ' + JSON.stringify(bewaard));
+    /* Opnieuw openen, en het venster is nog smal (zoals Edge het vaak teruggeeft). */
+    w.eval("smalStand = ''; smalVorig = null"); zet(w, 'innerWidth', 360); w.eval("KEUZES.smal.lees(" + JSON.stringify(bewaard) + "); smalNakijken(); smalKnop()"); await stil(30);
+    controle('opent smal: de knop zegt rechts (ingedrukt)', d.getElementById('kopSmal').getAttribute('aria-label') === 'Smal venster: rechts' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'true');
+    maten.length = 0; plek.length = 0; d.getElementById('kopSmal').click(); await stil(30); d.getElementById('kopSmal').click(); await stil(80);
+    controle('daarna links en dan normaal: terug naar de oude grootte en plek (die waren na sluiten kwijt)', maten.slice(-1)[0] === '1016x700' && plek.slice(-1)[0] === '120,80' && w.eval('smalStand') === '' && (await w.eval("kvGet('smal')")) === '', maten.join() + ' ' + plek.join());
+    /* In een smal venster zelf groter gemaakt: normaal. */
+    d.getElementById('kopSmal').click(); await stil(80); zet(w, 'innerWidth', 900); w.dispatchEvent(new w.Event('resize')); await stil(80);
+    controle('het smalle venster zelf groter gemaakt: de stand is normaal en vergeten', w.eval('smalStand') === '' && (await w.eval("kvGet('smal')")) === '' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false');
+    w.close();
+    /* Een echte herstart met een bewaarde stand, en Edge opent het venster breed: normaal. */
+    w = await start(od, { smal: { s: 'links', v: { b: 1016, h: 700, x: 120, y: 80 } } }, idb); await rust(1200);
+    controle('opnieuw starten met een bewaarde stand terwijl het venster breed is: normaal, de bewaarde stand vervalt', w.eval('smalStand') === '' && (await w.eval("kvGet('smal')")) === '', w.eval('smalStand'));
+    controle('een rommelige bewaarde waarde wordt niet gebruikt', (w.eval("KEUZES.smal.lees({ s: 'rechts', v: { b: 'x' } }), smalStand")) === '');
+    w.close();
+  }
+
 };

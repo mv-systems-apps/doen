@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-wUs8ghuDthQ/LZnjREOYIMEZ9KREh8po871BwYlIEZo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-SXjyVz0I+uGBZRYGKjF2Ejh/fYfXRe4Jn4d8Zf9gFqo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -3777,6 +3777,9 @@ const KEUZES = {
   hints: { lees: (v) => { hints = v !== '0'; }, waarde: () => (hints ? '' : '0'), leeg: () => { hints = true; } },
   vet: { lees: (v) => { vetAan = v !== '0'; }, waarde: () => (vetAan ? '' : '0'), leeg: () => { vetAan = true; } },
   tagStand: { lees: (v) => { tagStrook = v === 'strook'; }, waarde: () => (tagStrook ? 'strook' : ''), leeg: () => { tagStrook = false; } },
+  smal: { lees: (v) => { const o = v && typeof v === 'object' ? v : {}, g = o.v && ['b', 'h', 'x', 'y'].every((k) => Number.isFinite(o.v[k])) && o.v.b > 0 && o.v.h > 0;
+      smalStand = (o.s === 'rechts' || o.s === 'links') && g ? o.s : ''; smalVorig = smalStand ? { b: o.v.b, h: o.v.h, x: o.v.x, y: o.v.y } : null; },
+    waarde: () => (smalStand && smalVorig ? { s: smalStand, v: smalVorig } : ''), leeg: () => { smalStand = ''; smalVorig = null; } },
   notitieLezen: { lees: (v) => { notitieLezen = v !== '0'; }, waarde: () => (notitieLezen ? '' : '0'), leeg: () => { notitieLezen = true; } },
   lijstjes: { lees: (v) => { lijstjes = v !== '0'; }, waarde: () => (lijstjes ? '' : '0'), leeg: () => { lijstjes = true; } },
   alleenWifi: { lees: (v) => { alleenWifi = v === '1'; }, waarde: () => (alleenWifi ? '1' : ''), leeg: () => { alleenWifi = false; } },
@@ -5711,11 +5714,32 @@ const MERK_VH = { fav: ', favoriet', laag: ', Overig' };
 /* Een kop die openklapt, schuift zijn blok in beeld (11 dec, overal): past het, dan tot het hele blok te zien is; is
    het hoger dan het scherm, dan de kop bovenaan (inBeeld). Dichtklappen schuift niet. De kop wordt na de tik opnieuw
    getekend: de nieuwe is de zoveelste klapkop op het scherm, net als de oude. */
-/* In- en uitklappen (14 dec, gemeld: het springen was niet fijn): het scherm schuift niet mee; de kop blijft waar je
-   klikte en je scrolt zelf. Eerder schoof een opengeklapt blok helemaal in beeld (een hoog blok met de kop naar boven). */
+/* In- en uitklappen (14 dec, gemeld: het springen was niet fijn): de kop waarop je klikte blijft op dezelfde plek op het
+   scherm; je scrolt zelf. Eerder schoof een opengeklapt blok helemaal in beeld (een hoog blok met de kop naar boven).
+   Alleen niet schuiven is niet genoeg: na het opnieuw tekenen krijgen blokken erboven eerst een geschatte hoogte
+   (content-visibility) en dan hun echte, en dan verschoof de kop toch (Gedaan: 165 px). Daarom de kop vasthouden:
+   na het tekenen, en de volgende beelden tot het stil staat, het verschil wegschuiven. */
 function klapKlik(kop, open, klik) {
   kop.dataset.klapkop = '';
-  return () => klik();
+  return () => {
+    const i = [...document.querySelectorAll('[data-klapkop]')].indexOf(kop), y = kop.getBoundingClientRect().top;
+    klik();
+    const nu = kop.isConnected ? kop : document.querySelectorAll('[data-klapkop]')[i];
+    if (nu) opPlekHouden(nu, y);
+  };
+}
+function opPlekHouden(el, y) {
+  const m = $('midden');
+  if (!m.contains(el)) return;
+  let n = 8, stil = 0;
+  const stap = () => {
+    if (!el.isConnected) return;
+    const d = el.getBoundingClientRect().top - y, voor = m.scrollTop;
+    if (Math.abs(d) >= 1) m.scrollTop = voor + d;
+    stil = m.scrollTop !== voor ? 0 : stil + 1;
+    if (--n > 0 && stil < 2) requestAnimationFrame(stap);
+  };
+  stap();
 }
 function klapbareKop(o) {
   const kop = document.createElement(o.knop ? 'div' : 'button');
@@ -9350,7 +9374,7 @@ $('kopDonker').addEventListener('click', donkerWissel);
    smal; Windows zelf weet er niet van). Normaal: de plek en grootte van voor de rondgang. Een website mag alleen het venster van een geïnstalleerde app verkleinen:
    in de browser en op een telefoon (geen muis) is er geen knop, menukeuze, instelling of sneltoets. In het menu van de titelbalk, als knop (Weergave) en Alt+S. */
 const SMAL_B = 360;
-let smalVorig = null, smalStand = ''; // de plek en grootte van vóór smal (zolang dit venster open is); de stand: '' (normaal), 'rechts' of 'links'
+let smalVorig = null, smalStand = ''; // de plek en grootte van vóór smal; de stand: '' (normaal), 'rechts' of 'links'. Per apparaat onthouden (KEUZES.smal, 14 dec)
 const SMAL_NA = { '': 'rechts', rechts: 'links', links: '' }, SMAL_ICOON = { '': 'SMAL', rechts: 'SMAL_RECHTS', links: 'SMAL_LINKS' }, SMAL_NAAM = { '': 'normaal', rechts: 'rechts', links: 'links' };
 /* Een laptop (muis). Sneltoetsen staan niet in de menu's (14 dec), alleen in het overzicht en in de hints; de toetsen zelf werken overal waar een toetsenbord is. */
 function metMuis() { return !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches; }
@@ -9362,14 +9386,23 @@ function smalWissel() {
   if (!smalKan()) return;
   if (!smalStand) smalVorig = { b: window.outerWidth, h: window.outerHeight, x: window.screenX, y: window.screenY };
   smalStand = SMAL_NA[smalStand];
-  if (!smalStand) { const v = smalVorig; smalVorig = null; window.resizeTo(v.b, v.h); if (typeof window.moveTo === 'function') window.moveTo(v.x, v.y); }
+  if (!smalStand) { const v = smalVorig; smalVorig = null; if (v) { window.resizeTo(v.b, v.h); if (typeof window.moveTo === 'function') window.moveTo(v.x, v.y); } }
   else {
     const b = SMAL_B + Math.max(0, window.outerWidth - window.innerWidth), links = screen.availLeft || 0;
     window.resizeTo(b, screen.availHeight || window.outerHeight);
     if (typeof window.moveTo === 'function') window.moveTo(smalStand === 'rechts' ? links + (screen.availWidth || window.outerWidth) - b : links, screen.availTop || 0);
   }
+  keuzeBewaren('smal');
   smalKnop();
 }
+/* Na het openen (en bij een ander formaat): is het venster niet meer smal (zelf groter gemaakt, of Edge opende het
+   breed), dan is de stand normaal; de onthouden grootte vervalt. Opent het smal, dan klopt de knop en gaat de volgende
+   tik terug naar de oude grootte (14 dec; daarvoor wist de app dat na het sluiten niet meer). */
+function smalNakijken() {
+  if (!smalStand || window.innerWidth <= SMAL_B + 40) return;
+  smalStand = ''; smalVorig = null; keuzeBewaren('smal'); smalKnop();
+}
+bijFormaat(smalNakijken);
 function smalKnop() {
   const k = $('kopSmal'), zien = titelSmal && smalKan();
   k.hidden = !zien;
@@ -12912,6 +12945,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
     await gegevensLaden();
     await keuzesLaden();
     await apparaatLaden();
+    smalNakijken(); // Smal venster: klopt de onthouden stand nog met het venster?
     weergaveToepassen();
     openMetToepassen();
     instKlapKlaarzetten(); instKlappen();

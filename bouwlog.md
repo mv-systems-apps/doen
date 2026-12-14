@@ -1321,3 +1321,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   lijstKeusInvoer staat nu vóór het leegmaken. Opmaakcontrole erbij.
 - Openklappen schuift niet meer (gemeld, keuze A): klapKlik roept alleen nog de klik aan; inBeeld blijft voor andere
   plekken (een nieuw item, terug uit het bewerkscherm). 5zDV omgedraaid (faalt op de oude code), mutatie rood.
+- Smal venster onthouden (gevraagd, keuze A; in de review eerst "laten"): KEUZES.smal met stand en vorige grootte en
+  plek. smalNakijken bij het starten en bij elk ander formaat: breder dan 400 px binnenmaat = normaal. Deel 5zFD met een
+  echte herstart op dezelfde opslag, vijf mutaties rood.
+- Openklappen, vervolg: alleen niet schuiven was niet genoeg. In Gedaan verschoof de kop toch 14 en 165 px, omdat na
+  het opnieuw tekenen de dagen erboven eerst een geschatte hoogte krijgen (content-visibility). Gemeten: de scroll bleef
+  gelijk, de kop niet. Nu houdt opPlekHouden de aangeklikte kop op dezelfde plek (een paar beelden nameten, zoals
+  inBeeld). Opmaakcontrole: de dagkop blijft binnen 1 px.

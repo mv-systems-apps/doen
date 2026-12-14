@@ -453,13 +453,12 @@ async def main():
             if (!ks()[i]) { uit.push('geen kop ' + i); continue; }
             if (ks()[i].closest('.gedaangroep').offsetHeight > 80) { ks()[i].click(); await w(500); }
             const mr = m.getBoundingClientRect(), kr = ks()[i].getBoundingClientRect(); m.scrollTop += kr.top - (mr.bottom - kr.height / 2); await w(150);
-            ks()[i].click(); await w(700);
-            const vast = [...m.querySelectorAll('.wdkop')].find((k) => k.offsetHeight > 0).getBoundingClientRect().bottom, top = ks()[i].getBoundingClientRect().top;
-            uit.push(Math.round(top - vast));
+            const voor = ks()[i].getBoundingClientRect().top; ks()[i].click(); await w(700);
+            uit.push(Math.round(ks()[i].getBoundingClientRect().top - voor));
           }
           gedaanStandaard = oud; handelen(metDoel(ids.map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); window.__doen.toonScherm('doen'); await w();
           return uit.join(); }''')
-        check('Gedaan: een dag openklappen vanaf de onderrand zet de dagkop direct onder de vaste kop (0–12 px), niet erachter of uit beeld', all(x.lstrip('-').isdigit() and 0 <= int(x) <= 12 for x in r.split(',')) and len(r.split(',')) == 2, r)
+        check('Gedaan: een dag openklappen vanaf de onderrand: de dagkop blijft staan waar je klikte (14 dec: schoof eerst naar boven)', all(x.lstrip('-').isdigit() and abs(int(x)) <= 1 for x in r.split(',')) and len(r.split(',')) == 2, r)
         # Het teken Uitgesteld achter de naam (11 dec: leek kleiner dan het inbox-teken en stond lager): ongeveer even groot
         # en op dezelfde hoogte als het inbox-teken ernaast.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.toonScherm('doen');
