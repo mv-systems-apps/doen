@@ -1023,7 +1023,7 @@ module.exports = async () => {
     rechts(lees(), { shiftKey: true }); await stil(40);
     controle('Shift met de rechtermuisknop: geen eigen menu', !menu());
     rechts(lees()); await stil(40);
-    controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje) en daaronder de vier knoppen (zonder sneltoets, 14 dec)', !!menu() && items() === 'Bewerken,Datum bovenaan,Tag,Opsomming,Nummer' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
+    controle('rechtermuisknop in de leesstand: Bewerken (zonder vinkje), de vier knoppen, en Datum en Tijd invoegen (zonder sneltoets, 14 dec)', !!menu() && items() === 'Bewerken,Datum bovenaan,Tag,Opsomming,Nummer,Datum invoegen,Tijd invoegen' && !!menu().querySelector('.menulijn'), menu() ? items() : 'geen menu');
     [...menu().querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Opsomming')).click(); await stil(80);
     controle('Opsomming uit het menu vanuit de leesstand: bewerken gaat aan en de regel met de cursor (de laatste, al een opsomming) wisselt zijn streepje', !leest() && d.activeElement === nt && nt.value === '*Let op:* bellen\nverf', JSON.stringify(nt.value));
     rechts(nt); await stil(40);
@@ -1117,6 +1117,16 @@ module.exports = async () => {
     w.eval('actieDicht()'); await stil(60);
     { const v = d.getElementById('keuze'); if (v) [...v.querySelectorAll('.knop')].find((b) => b.textContent === 'Weggooien').click(); await stil(60); }
     controle('op Lijsten (geen bewerkscherm): de toetsen zijn niet van de notitie', w.eval('notitieVanNu()') === null && d.getElementById('actieScherm').hidden);
+    /* Datum en tijd invoegen ook uit het rechtermuismenu (14 dec). */
+    { w.__doen.actieOpenen('sn001'); await stil(80); const v = d.getElementById('actieNotitie'); v.focus(); v.value = 'bel om'; v.setSelectionRange(4, 4); v.dispatchEvent(new w.Event('input'));
+      w.eval('metMuis = () => true'); v.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 200 })); await stil(40);
+      [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Tijd invoegen').click(); await stil(40);
+      const n = new Date(), t = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0') + ' ';
+      controle('rechtermuismenu, Tijd invoegen: de tijd op de plek van de cursor', v.value === 'bel ' + t + 'om', JSON.stringify(v.value));
+      v.setSelectionRange(0, 0); v.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 200 })); await stil(40);
+      [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Datum invoegen').click(); await stil(40);
+      controle('rechtermuismenu, Datum invoegen: de datum op de plek van de cursor', v.value.startsWith(w.eval('datumKort(new Date())') + 'bel '), JSON.stringify(v.value));
+      w.eval('actieDicht()'); await stil(40); const k = d.getElementById('keuze'); if (k) { const wg = [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Weggooien'); if (wg) wg.click(); } await stil(40); }
     /* Gedaan-venster. */
     w.eval("gedaanBewerken('sh001')"); await stil(60);
     d.getElementById('lzNaam').focus(); alt('KeyL'); await stil(40);

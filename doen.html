@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-fOfcHClHafIl0Tusu82XjwkiGO3qeRmCqLr4yd87obE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-DIemmSFGRU0Wy3nJUehbBilbl5GXSRVdnPbD2GYjDwM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -382,6 +382,8 @@
   .uitgestelddatum .grijs{color:var(--grijs)}
   #uitgesteldKnop{z-index:1} /* boven het datumvak, anders vangt dat de tik */
   #uitgesteldKnop[aria-pressed="false"] svg{stroke:var(--grijs)}
+  #uitgesteldKnop[aria-pressed="true"] svg{stroke:var(--accent);stroke-width:2.8} /* aan (14 dec, gemeld: aan en uit leken op elkaar): dikker, in de accentkleur */
+  #uitgesteldTekst .totwoord{font-weight:700}
   .actierij .nmrij .uitgesteldteken{flex-shrink:0;display:inline-flex;align-self:center} /* zo groot en zo hoog als het inbox-teken ernaast */
   #actiePrio{gap:0}
   #actiePrio svg{flex-shrink:0}
@@ -7819,10 +7821,7 @@ document.addEventListener('keydown', (e) => {
   if (!vak) return;
   e.preventDefault(); e.stopPropagation();
   if (document.activeElement !== vak) { if (vak.leesUit && vak.parentNode.classList.contains('leest')) vak.leesUit(); else { vak.focus(); vak.setSelectionRange(vak.value.length, vak.value.length); } }
-  const nu = new Date();
-  if (NOT_TOETS[e.code] === 'nu') vakVervang(vak, vak.selectionStart, vak.selectionEnd, datumKort(nu)); // zoals de log: dd-mm en een spatie
-  else if (NOT_TOETS[e.code] === 'tijd') vakVervang(vak, vak.selectionStart, vak.selectionEnd, tweeCijfers(nu.getHours()) + ':' + tweeCijfers(nu.getMinutes()) + ' '); // uu:mm en een spatie, zoals de datum
-  else if (NOT_TOETS[e.code]) regelErbij(vak, NOT_TOETS[e.code]);
+  if (NOT_TOETS[e.code]) regelErbij(vak, NOT_TOETS[e.code]);
 }, true);
 function notitieKnoppen(vak, na) {
   notitieVakken.add(vak);
@@ -7914,7 +7913,8 @@ function notitieKnoppen(vak, na) {
     e.preventDefault(); e.stopPropagation();
     const aan = bewerkt();
     rijMenuOpen(vak.parentNode, e.clientX, e.clientY, null, [[icoon('POTLOOD', { maat: 20, kleur: ACCENT }), 'Bewerken', () => { if (aan) bewerkUit(); else bewerkAan(); }, 'bewerken', aan], '-']
-      .concat(NOT_KNOPPEN.map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar])));
+      .concat(NOT_KNOPPEN.map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar]))
+      .concat(['-', [icoon('KALENDER', { kleur: ACCENT, maat: 20 }), 'Datum invoegen', () => regelErbij(vak, 'nu'), 'nu'], [icoon('KLOK', { kleur: ACCENT, maat: 20 }), 'Tijd invoegen', () => regelErbij(vak, 'tijd'), 'tijd']])); // ook met Alt+D en Alt+T
   };
   vak.addEventListener('contextmenu', notMenu); lees.addEventListener('contextmenu', notMenu);
   vak.addEventListener('input', potBij);
@@ -7944,6 +7944,8 @@ function vakVervang(vak, van, tot, nieuw) {
   }
 }
 function regelErbij(vak, waar) {
+  /* Datum en tijd invoegen (14 dec; Alt+D, Alt+T en het rechtermuismenu): op de plek van de cursor, zoals de log. */
+  if (waar === 'nu' || waar === 'tijd') { const nu = new Date(); vakVervang(vak, vak.selectionStart, vak.selectionEnd, waar === 'nu' ? datumKort(nu) : tweeCijfers(nu.getHours()) + ':' + tweeCijfers(nu.getMinutes()) + ' '); return; }
   /* Opsomming en Nummer (13 dec): het teken voor de regel met de cursor; staat het er al, dan weg; staat het andere
      er, dan wordt het vervangen. Een nummer telt door na de regel erboven, anders 1. */
   if (waar === 'bol' || waar === 'num') {

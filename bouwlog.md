@@ -1334,3 +1334,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   titelbalk nu een gewone menukeuze zonder vinkje en zonder aria-checked; het icoon toont de stand van nu.
 - Kopiëren met opmaak (gemeld: in OneNote werd één lege regel er twee): een lege regel was <div><br></div>; nu
   <div>&nbsp;</div>. Niet in OneNote zelf te controleren; de gebruiker kijkt het na. Kerntest aangepast, mutatie rood.
+- Notitie: Datum invoegen en Tijd invoegen ook in het rechtermuismenu (gemeld; de sneltoetsen werkten al). regelErbij
+  kent nu 'nu' en 'tijd', ook voor Alt+D en Alt+T.
+- Uitstellen in het bewerkscherm (gemeld: aan en uit leken op elkaar; twee mockups, keuze E): het icoon aan dikker
+  (2,8) in de accentkleur, "tot" vet. Opmaakcontrole erbij.
