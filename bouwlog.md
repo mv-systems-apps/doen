@@ -1275,3 +1275,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   (zoals bij Welke lijst?) en komt terug bij verder bewerken of een fout bij Opslaan. Kruisje en naast tikken worden in het
   venster zelf opgevangen (vangfase); Escape en de terugknop via de bestaande haak vraag van de laag. Deel 5zEZ (12
   controles, faalt op de oude code), negen mutaties rood.
+
+## 18fh — 135295E-003: pre-release review, stap 3: taglijstje (14 dec)
+- Het lijstje sprong boven de typregel als er onder minder dan 156 px was (de grens lag op een paar px: "springt"), rekende
+  tot de onderrand van het scherm in plaats van tot Opslaan, en luisterde niet naar het verschuiven van het zichtbare deel.
+- Instelling Taglijstje (per apparaat): Bij de regel (A, standaard) of Onderaan (B). Nooit meer boven de regel.
+  A: past er onder de regel geen vier tags, dan schuift de notitie zodat de typregel bovenaan het zicht staat. B: een
+  strook boven de knoppen, die kleiner wordt bij een klein zicht (eerste versie duwde de typregel onder de kop; gemeten
+  en hersteld). Zo nodig tijdelijk ruimte onder de inhoud (padding), weg zodra het lijstje dicht gaat (MutationObserver
+  op hidden, één plek voor alle manieren van sluiten).
+- Gemeten in Chromium (nagebootst toetsenbord, 7 hoogtes × 2 standen): in alle 14 het lijstje onder de regel, binnen het
+  zicht, de typregel in beeld. Het echte Android-toetsenbord is niet na te bootsen.
+- 15c aria (controls, expanded, autocomplete, activedescendant); 15g lange tag afgekapt; 15i lijstje ook bij de pijltjes.
+- Tests: deel 5zFA (11 controles, faalt op de oude code), opmaak (drie controles vervangen of nieuw, plus lange tag),
+  zes mutaties rood.

@@ -155,8 +155,26 @@ async def main():
         check('tagkeuze in een notitie: bij de cursor (6 px onder de typregel), even breed als het veld, binnen het scherm, ruimte voor drie regels', t == [False, 6, 0, 0, True, True], t)
         await pg.evaluate("() => { const v = document.getElementById('actieNotitie'); v.value = Array(40).join('regel\\n') + '#'; v.setSelectionRange(v.value.length, v.value.length); vakGroei(v); const s = scrollOuder(v); if (s) s.scrollTop += cursorOnder(v) - (s.getBoundingClientRect().bottom - 30); }"); await pg.wait_for_timeout(450)
         await pg.evaluate("() => { document.getElementById('actieNotitie').dispatchEvent(new Event('input')); }"); await pg.wait_for_timeout(150)
-        t = await pg.evaluate("() => { const l = document.getElementById('tagLijst'), v = document.getElementById('actieNotitie'), lr = l.getBoundingClientRect(), y = Math.min(cursorOnder(v), v.getBoundingClientRect().bottom); return [l.hidden, lr.bottom <= y - 20, lr.top >= 0, lr.height > 40, y > innerHeight - 170]; }")
-        check('tagkeuze in een notitie: staat de cursor onderaan het scherm, dan staat het lijstje boven de typregel', t == [False, True, True, True, True], t)
+        # 14 dec (review): nooit meer boven de typregel. Staat de cursor onderaan, dan schuift de notitie zodat de typregel
+        # bovenaan het zicht staat; het lijstje eronder, binnen het zicht (boven Opslaan), met ruimte voor vier tags.
+        t = await pg.evaluate("() => { const l = document.getElementById('tagLijst'), v = document.getElementById('actieNotitie'), lr = l.getBoundingClientRect(), y = cursorOnder(v), z = zichtbaarIn(schuifGebied(v)); return [l.hidden, Math.round(lr.top - y), lr.bottom <= z.onder + 1, y > z.boven && y < z.boven + 60, parseFloat(l.style.maxHeight) >= 4 * 52]; }")
+        check('tagkeuze in een notitie, cursor onderaan: de typregel schuift naar boven, het lijstje 6 px eronder, boven Opslaan, vier tags', t == [False, 6, True, True, True], t)
+        # Onderaan (B): een strook boven de knoppen, hooguit vier tags; de typregel erboven in beeld.
+        t = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)), v = document.getElementById('actieNotitie'); tagStrook = true; v.value = Array(40).join('regel\\n') + 'x'; v.setSelectionRange(v.value.length, v.value.length); v.dispatchEvent(new Event('input')); await w();
+          v.value += ' #'; v.setSelectionRange(v.value.length, v.value.length); v.dispatchEvent(new Event('input')); await w();
+          const l = document.getElementById('tagLijst'), lr = l.getBoundingClientRect(), y = cursorOnder(v), z = zichtbaarIn(schuifGebied(v)), uit = [l.hidden, Math.round(z.onder - lr.bottom), lr.top > y, y > z.boven, parseFloat(l.style.maxHeight) <= 4 * 52 + 4];
+          tagStrook = false; return uit; }''')
+        check('tagkeuze Onderaan: een strook 6 px boven de knoppen, hooguit vier tags, de typregel erboven in beeld', t == [False, 6, True, True, True], t)
+        # Tijdelijke ruimte onder de inhoud (om de typregel naar boven te krijgen) is weg als het lijstje dicht gaat.
+        t = await pg.evaluate('''async () => { const v = document.getElementById('actieNotitie'), s = schuifGebied(v); v.value = 'kort #'; v.setSelectionRange(6, 6); v.dispatchEvent(new Event('input')); await new Promise((x) => setTimeout(x, 200));
+          const met = s.style.paddingBottom; v.value = 'kort'; v.dispatchEvent(new Event('input')); await new Promise((x) => setTimeout(x, 100)); return [document.getElementById('tagLijst').hidden, s.style.paddingBottom === ''].join('/') + ' ' + met + '>' + s.style.paddingBottom; }''')
+        check('de tijdelijke ruimte onder de notitie is weg als het lijstje dicht gaat', t.startswith('true/true'), t)
+        # Een heel lange tag (14 dec, review): afgekapt met puntjes; het lijstje schuift niet zijwaarts.
+        t = await pg.evaluate('''async () => { const v = document.getElementById('actieNotitie'), lang = 'heelergelangewoordzonderspatiesdatnietpastinhetlijstjevandetags'; window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'lt901', velden: { naam: 'Lang', notitie: '#' + lang } }]); await new Promise((x) => setTimeout(x, 150));
+          v.value = '#heel'; v.setSelectionRange(5, 5); v.dispatchEvent(new Event('input')); await new Promise((x) => setTimeout(x, 150));
+          const l = document.getElementById('tagLijst'), nm = [...l.querySelectorAll('.tagoptie .nm')].find((x) => x.textContent === lang), uit = [!l.hidden, !!nm, l.scrollWidth <= l.clientWidth, !!nm && nm.scrollWidth > nm.clientWidth && getComputedStyle(nm).textOverflow === 'ellipsis'].join('/');
+          v.value = ''; v.dispatchEvent(new Event('input')); window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'lt901' }]); return uit; }''')
+        check('een heel lange tag in het lijstje: afgekapt met puntjes, het lijstje schuift niet zijwaarts', t == 'true/true/true/true', t)
         await pg.evaluate("() => window.__doen.actieDicht()")
         await pg.evaluate("() => window.__doen.toonScherm('doen')"); await stil(pg, 100)
         await pg.click('#doenTekst'); await pg.keyboard.type('#'); await pg.wait_for_timeout(150)

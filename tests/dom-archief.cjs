@@ -1022,4 +1022,52 @@ module.exports = async () => {
       controle('na synchroniseren staat het archief ook in OneDrive leeg, het item staat er nog', Object.keys(bestand.archief || {}).length === 0 && !!bestand.items.ig001, Object.keys(bestand.archief || {}).join()); }
     w.close();
   }
+
+  /* 5zFA. Taglijstje, stap 3 van de review (14 dec): de instelling Taglijstje (bij de regel of onderaan), het vak wijst
+     voor een schermlezer naar het lijstje, en het lijstje komt ook op met de pijltjes in een tag. De plek zelf meet de
+     opmaaktest (jsdom kent geen opmaak). */
+  if (deel('5zFA taglijstje: instelling, schermlezer, pijltjes in een tag (14 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'tf001', velden: { naam: 'Heg', notitie: 'iets #werk' } }, { actie: 'nieuw', soort: 'item', id: 'tf002', velden: { naam: 'Gras' } }], huis)); await stil(80);
+    /* De instelling. */
+    d.getElementById('tab-instellingen').click(); await stil(60);
+    for (const bl of d.querySelectorAll('#scherm-instellingen .blok')) if (bl.querySelector('.kaart[hidden]')) bl.querySelector('.kopbalk').click();
+    await stil(40);
+    const keuzes = () => [...d.querySelectorAll('#tagStandKeuze [role="radio"]')].map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : ''));
+    controle('Instellingen › Notities: Taglijstje, Bij de regel (standaard) of Onderaan', keuzes().join() === 'Bij de regel*,Onderaan' && !!d.getElementById('tagStandKeuze').closest('[data-klap="notities"]'), keuzes().join());
+    [...d.querySelectorAll('#tagStandKeuze [role="radio"]')][1].click(); await stil(40);
+    controle('Onderaan gekozen: de stand is de strook', w.eval('tagStrook') === true && keuzes().join() === 'Bij de regel,Onderaan*');
+    controle('per apparaat bewaard (KEUZES)', w.eval('KEUZES.tagStand.waarde()') === 'strook');
+    [...d.querySelectorAll('#tagStandKeuze [role="radio"]')][0].click(); await stil(40);
+    /* Schermlezer en pijltjes. */
+    d.getElementById('tab-doen').click(); await stil(30);
+    w.eval('actieOpenen')('tf002'); await stil(60);
+    const nt = d.getElementById('actieNotitie'), lijst = d.getElementById('tagLijst');
+    const typ = async (tekst, plek) => { nt.focus(); nt.value = tekst; const p = plek === undefined ? tekst.length : plek; nt.setSelectionRange(p, p); nt.dispatchEvent(new w.Event('input')); await stil(60); };
+    const toets = (key, soort) => { const e = new w.KeyboardEvent(soort || 'keydown', { key, bubbles: true, cancelable: true }); nt.dispatchEvent(e); return e.defaultPrevented; };
+    await typ('heg #');
+    controle('het lijstje open: het vak zegt dat (aria-expanded, aria-controls, aria-autocomplete)', !lijst.hidden && nt.getAttribute('aria-expanded') === 'true' && nt.getAttribute('aria-controls') === 'tagLijst' && nt.getAttribute('aria-autocomplete') === 'list');
+    toets('ArrowDown'); await stil(20);
+    { const k = lijst.querySelector('.tagoptie.kies');
+      controle('pijl omlaag: het vak wijst naar de aangewezen tag (aria-activedescendant)', !!k && !!k.id && nt.getAttribute('aria-activedescendant') === k.id && !!d.getElementById(k.id), nt.getAttribute('aria-activedescendant')); }
+    await typ('heg en meer', 11);
+    controle('het lijstje dicht: aria-expanded uit, niets aangewezen', lijst.hidden && nt.getAttribute('aria-expanded') === 'false' && !nt.hasAttribute('aria-activedescendant'));
+    /* Met de pijltjes in een tag gaan (15i). */
+    await typ('heg #wer en meer', 16);
+    controle('cursor achteraan, niet in een tag: geen lijstje', lijst.hidden);
+    nt.setSelectionRange(7, 7); toets('ArrowLeft', 'keyup'); await stil(60);
+    controle('pijl naar links in een tag: het lijstje komt op', !lijst.hidden && /werk/.test(lijst.textContent), lijst.textContent);
+    nt.setSelectionRange(16, 16); toets('ArrowRight', 'keyup'); await stil(60);
+    controle('pijl naar rechts uit de tag: het lijstje gaat dicht', lijst.hidden);
+    nt.setSelectionRange(6, 6); toets('End', 'keyup'); await stil(60);
+    controle('ook met Home en End', !lijst.hidden);
+    toets('ArrowDown'); await stil(20); const kies = lijst.querySelector('.tagoptie.kies'); toets('ArrowDown', 'keyup'); await stil(40);
+    controle('pijl omlaag met het lijstje open: van het lijstje (de keuze blijft staan, niet opnieuw opgebouwd)', !lijst.hidden && !!kies && kies.isConnected && kies.classList.contains('kies'));
+    nt.blur(); await stil(40);
+    w.close();
+  }
+
 };

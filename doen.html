@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-34dECvEXpynZBs5noYHeq6d+H6lwzDbX361y8E73OWk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-TrWxilELnRmVW0vqQu8nFk/DI5EQyvYR+YmLut3dgsk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -200,7 +200,7 @@
   #balk-actie .knop{flex:1;min-height:48px;font-size:18px}
   /* ---------- tags kiezen ---------- */
   /* Rand in het accent zoals het vak waarin je typt; de schaduw laat zien dat hij erboven zweeft (bij een notitie ligt hij over Naam). */
-  #tagLijst{position:fixed;left:14px;right:14px;z-index:25;overflow-y:auto;background:var(--oppervlak);border:2px solid var(--accent);box-shadow:0 10px 28px rgba(var(--schaduw-paars-rgb),.28)}
+  #tagLijst{position:fixed;left:14px;right:14px;z-index:25;overflow-y:auto;overflow-x:hidden;background:var(--oppervlak);border:2px solid var(--accent);box-shadow:0 10px 28px rgba(var(--schaduw-paars-rgb),.28)}
   #tagLijst .tagoptie{width:100%;min-height:52px;border:0;border-top:1px solid var(--rij);background:var(--oppervlak);display:flex;align-items:center;gap:6px;padding:0 14px;font-size:20px;color:var(--tekst);text-align:left}
   #tagLijst .tagoptie:first-child{border-top:0}
   #tagLijst .tagoptie.kies{background:var(--druk)}
@@ -209,7 +209,8 @@
   #tagLijst .taggroep .tagoptie{min-height:44px;border-top:0;padding-left:42px}
   #tagLijst .h{color:var(--accent);font-weight:700}
   #tagLijst .h svg{display:block}
-  #tagLijst .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+  #tagLijst .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* een heel lange tag: afgekapt (14 dec; het lijstje schoof zijwaarts) */
+  #tagLijst .tagkop > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #tagLijst .n{font-size:17px;color:var(--grijs)}
   #tagLijst .n.bron{display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
   #tagLijst .n.bron svg{width:18px;height:18px;flex-shrink:0}
@@ -988,6 +989,7 @@
         <div class="veld"><span class="label2">Notitie in bewerkscherm</span><div class="dagen" id="notitieLezenKeuze" role="radiogroup" aria-label="Notitie in bewerkscherm"></div></div>
         <div class="veld"><span class="label2">Lijstjes</span><div class="dagen" id="lijstjesKeuze" role="radiogroup" aria-label="Lijstjes"></div></div>
         <div class="veld"><span class="label2">Vet</span><div class="dagen" id="vetKeuze" role="radiogroup" aria-label="Vet"></div></div>
+        <div class="veld"><span class="label2">Taglijstje</span><div class="dagen" id="tagStandKeuze" role="radiogroup" aria-label="Taglijstje"></div></div>
       </div>
     </div>
     <div class="blok" data-klap="weergave">
@@ -1049,7 +1051,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295E-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295E-003</div>
   </section>
 </main>
 
@@ -3771,6 +3773,7 @@ const KEUZES = {
   gekozen: { lees: (v) => { gekozen = isTekst(v) && ID_PATROON.test(v) ? v : ''; }, waarde: () => gekozen, leeg: () => { gekozen = ''; } },
   hints: { lees: (v) => { hints = v !== '0'; }, waarde: () => (hints ? '' : '0'), leeg: () => { hints = true; } },
   vet: { lees: (v) => { vetAan = v !== '0'; }, waarde: () => (vetAan ? '' : '0'), leeg: () => { vetAan = true; } },
+  tagStand: { lees: (v) => { tagStrook = v === 'strook'; }, waarde: () => (tagStrook ? 'strook' : ''), leeg: () => { tagStrook = false; } },
   notitieLezen: { lees: (v) => { notitieLezen = v !== '0'; }, waarde: () => (notitieLezen ? '' : '0'), leeg: () => { notitieLezen = true; } },
   lijstjes: { lees: (v) => { lijstjes = v !== '0'; }, waarde: () => (lijstjes ? '' : '0'), leeg: () => { lijstjes = true; } },
   alleenWifi: { lees: (v) => { alleenWifi = v === '1'; }, waarde: () => (alleenWifi ? '1' : ''), leeg: () => { alleenWifi = false; } },
@@ -4187,6 +4190,7 @@ let compact = false;         // compacte modus (per apparaat): alleen iconen bij
 let sorteerDatum = false;    // Lijsten (per apparaat): op datum in plaats van A–Z
 let platLijst = false;       // Lijsten (per apparaat, alle mappen): één lijst zonder lijstkoppen
 let vetAan = true;           // Instellingen › Notities › Vet (per apparaat, 13 dec): *tekst* is vet
+let tagStrook = false;        // Instellingen › Notities › Taglijstje (per apparaat, 14 dec): false = bij de regel (A), true = onderaan (B)
 let notitieLezen = true;     // Instellingen › Notities › Notitie in bewerkscherm (per apparaat, 13 dec): eerst lezen, een tik om te bewerken
 let lijstjes = true;         // Instellingen › Notities › Lijstjes (per apparaat, 13 dec): bolletjes, nummers en wat Enter doet
 let alleenWifi = false;       // Instellingen › Synchroniseren › Alleen op wifi (per apparaat, 13 dec): op mobiel netwerk wacht de vaste ronde
@@ -10799,6 +10803,8 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
   vak.addEventListener('input', teken);
   vak.addEventListener('focus', teken);
   if (inTekst) vak.addEventListener('click', teken);
+  /* Ook met de pijltjes in een tag (15i): het lijstje komt op. Pijl omhoog en omlaag zijn van het lijstje zolang het open is. */
+  if (inTekst) vak.addEventListener('keyup', (e) => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) || (tagLijst.hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown'))) teken(); });
   vak.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== vak) tagLijst.hidden = true; }, 0));
 }
 /* De lijst staat direct boven het vak: boven een notitieveld (het toetsenbord zit
@@ -10806,32 +10812,77 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
    verschuift (toetsenbord open of dicht, tabbalk weg tijdens typen). */
 /* Hoe de open lijst nu geplaatst wordt (opnieuw bij verschuiven van het scherm). */
 let tagLijstPlaats = null, tagLijstVak = null; // tagLijstVak: het notitieveld waar het lijstje bij de cursor staat (anders null)
+/* Het taglijstje in een notitie (14 dec, review): nooit meer boven de typregel. Twee standen (Instellingen › Notities ›
+   Taglijstje, per apparaat):
+   - Bij de regel (A, standaard): direct onder de typregel, tot aan het toetsenbord of de knoppenbalk. Is daar geen ruimte
+     voor vier tags, dan schuift de notitie zo dat de typregel bovenaan het zichtbare deel staat.
+   - Onderaan (B): een vaste strook van hooguit vier tags net boven het toetsenbord of de knoppenbalk; de typregel wordt
+     erboven gehouden.
+   Kan het schuifgebied niet verder (einde van de inhoud), dan komt er zolang het lijstje open is ruimte onder de inhoud
+   bij. Uitlijnen (schuiven) gebeurt bij openen, typen en een ander formaat; bij zelf schuiven alleen meeplaatsen. */
+const TAG_REGELS = 4, TAG_RIJ = 52, TAG_MIN = 36; // TAG_MIN: op een heel klein zicht nog een stukje lijstje, niet over de knoppen
+const tagRuimte = { s: null, was: '' };
+function tagRuimteWeg() { if (tagRuimte.s) { tagRuimte.s.style.paddingBottom = tagRuimte.was; tagRuimte.s = null; } }
+function schuifGebied(el) { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if (o === 'auto' || o === 'scroll') return p; } return null; }
+/* Het deel van het schuifgebied dat echt te zien is: onder een vaste kop, boven de knoppenbalk en het toetsenbord. */
+function zichtbaarIn(s) {
+  const sr = s ? s.getBoundingClientRect() : { top: $('midden').getBoundingClientRect().top, bottom: window.innerHeight };
+  const kop = s && s.querySelector('.wdkop'), kopOnder = kop && getComputedStyle(kop).position === 'sticky' ? kop.getBoundingClientRect().bottom : sr.top;
+  const balk = $('balk-actie'), balkBoven = s && balk && balk.offsetParent && s.contains($('actieScherm')) ? balk.getBoundingClientRect().top : Infinity;
+  return { boven: Math.max(sr.top, kopOnder), onder: Math.min(sr.bottom, balkBoven, zichtBodem()) };
+}
+/* De typregel op hoogte y (onderkant van de regel) zetten door het schuifgebied te schuiven; zo nodig met ruimte erbij. */
+function typregelNaar(vak, s, y) {
+  const nu = cursorOnder(vak), d = Math.round(nu - y);
+  if (!s || Math.abs(d) < 2) return;
+  if (d > 0) {
+    const tekort = s.scrollTop + s.clientHeight + d - s.scrollHeight;
+    if (tekort > 0) { if (tagRuimte.s !== s) { tagRuimteWeg(); tagRuimte.s = s; tagRuimte.was = s.style.paddingBottom; } s.style.paddingBottom = (parseFloat(getComputedStyle(s).paddingBottom) || 0) + tekort + 'px'; }
+  }
+  s.scrollTop += d;
+}
 function tagLijstTonen(vak, opVak) {
   tagLijstVak = opVak ? vak : null;
-  tagLijstPlaats = () => {
+  if (!opVak) tagRuimteWeg();
+  tagLijstPlaats = (uitlijnen) => {
     /* Zwevend, even breed als het vak; de rand in het accent van het vak (en bij het
        zoekvak ook de lichtblauwe focusrand van 3 px) blijft zichtbaar. */
     const r = (opVak ? vak : vak.closest('.invoerbalk')).getBoundingClientRect();
     const boven = $('midden').getBoundingClientRect().top;
     tagLijst.style.left = r.left + 'px'; tagLijst.style.right = (document.documentElement.clientWidth - r.right) + 'px';
     if (opVak) {
-      /* In een notitie (13 dec): bij de cursor. Direct onder de regel waar je typt, over de rest van de notitie heen,
-         tot aan het toetsenbord (of de onderrand). Past daar geen drie regels en is er boven de regel meer ruimte, dan
-         erboven. Boven het veld, zoals eerst, bleef er in het bewerkscherm maar ruimte voor twee regels. */
-      const bodem = zichtBodem();
-      const onder = Math.min(Math.max(cursorOnder(vak), r.top), r.bottom), regel = parseFloat(getComputedStyle(vak).lineHeight) || 26;
-      const ruimteOnder = bodem - onder - 14, ruimteBoven = onder - regel - boven - 14;
-      if (ruimteOnder >= 156 || ruimteOnder >= ruimteBoven) { tagLijst.style.bottom = ''; tagLijst.style.top = (onder + 6) + 'px'; tagLijst.style.maxHeight = Math.max(104, ruimteOnder) + 'px'; }
-      else { tagLijst.style.top = ''; tagLijst.style.bottom = (window.innerHeight - (onder - regel) + 6) + 'px'; tagLijst.style.maxHeight = Math.max(104, ruimteBoven) + 'px'; }
+      const s = schuifGebied(vak), regel = parseFloat(getComputedStyle(vak).lineHeight) || 26, strook = TAG_REGELS * TAG_RIJ + 4;
+      let z = zichtbaarIn(s);
+      /* De strook wordt kleiner als het zicht klein is: de typregel blijft altijd erboven in beeld. */
+      const strookH = () => Math.max(TAG_MIN, Math.min(strook, z.onder - z.boven - regel - 20));
+      if (uitlijnen) {
+        const onder0 = cursorOnder(vak);
+        if (tagStrook) { const y = Math.max(z.boven + regel + 8, z.onder - strookH() - 12); if (onder0 > y) typregelNaar(vak, s, y); }
+        else if (z.onder - onder0 - 14 < strook) typregelNaar(vak, s, z.boven + regel + 8);
+        z = zichtbaarIn(s);
+      }
+      const onder = cursorOnder(vak);
+      if (tagStrook) { tagLijst.style.top = ''; tagLijst.style.bottom = (window.innerHeight - z.onder + 6) + 'px'; tagLijst.style.maxHeight = strookH() + 'px'; }
+      else { tagLijst.style.bottom = ''; tagLijst.style.top = (onder + 6) + 'px'; tagLijst.style.maxHeight = Math.max(TAG_MIN, z.onder - onder - 14) + 'px'; }
       return;
     }
     tagLijst.style.top = '';
     tagLijst.style.bottom = (window.innerHeight - r.top + 9) + 'px';
     tagLijst.style.maxHeight = Math.max(104, r.top - boven - 8) + 'px';
   };
-  tagLijstPlaats();
+  tagLijstPlaats(true);
   tagLijst.hidden = false;
+  /* Voor een schermlezer (15c): het vak wijst naar het lijstje. */
+  vak.setAttribute('aria-controls', 'tagLijst'); vak.setAttribute('aria-expanded', 'true'); vak.setAttribute('aria-autocomplete', 'list');
+  tagLijstVakAria = vak;
 }
+let tagLijstVakAria = null;
+/* Dicht (waar dan ook): de tijdelijke ruimte weg en het vak zegt dat het lijstje dicht is. */
+new MutationObserver(() => {
+  if (!tagLijst.hidden) return;
+  tagRuimteWeg();
+  if (tagLijstVakAria) { tagLijstVakAria.setAttribute('aria-expanded', 'false'); tagLijstVakAria.removeAttribute('aria-activedescendant'); tagLijstVakAria = null; }
+}).observe(tagLijst, { attributes: true, attributeFilter: ['hidden'] });
 /* Keuzegroepen (14 dec): een groep keuzes is één Tab-stop (de gekozen keuze) en de pijltjes lopen door de groep en
    kiezen meteen, zoals bij keuzerondjes. Eén luisteraar voor alle groepen: bij focus op een keuze worden de andere uit
    de Tab-volgorde gehaald; wie met Tab op een niet-gekozen keuze binnenkomt, gaat door naar de gekozen. */
@@ -10858,7 +10909,7 @@ document.addEventListener('keydown', (e) => {
 });
 let tagMetToets = false; // een tag gekozen met Tab of Enter (niet met een tik)
 function kiesMetToets(o) { tagMetToets = true; try { o.click(); } finally { tagMetToets = false; } }
-function tagLijstHerplaatsen() { if (!tagLijst.hidden && tagLijstPlaats) tagLijstPlaats(); }
+function tagLijstHerplaatsen(uitlijnen) { if (!tagLijst.hidden && tagLijstPlaats) tagLijstPlaats(uitlijnen === true); }
 /* Toetsen bij het taglijstje (13 dec): Tab vult de bovenste tag aan (of de gekozen); pijl omlaag en omhoog lopen door
    het lijstje, Enter kiest de aangewezen tag. Zonder aangewezen tag blijft Enter wat hij was (nieuwe regel, of het
    bovenste resultaat openen), en de spatie blijft altijd een spatie. Eén luisteraar voor alle vakken, vóór hun eigen
@@ -10871,12 +10922,14 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     neem();
     const naar = e.key === 'ArrowDown' ? (nu + 1) % opties.length : (nu <= 0 ? opties.length : nu) - 1;
-    opties.forEach((o, i) => { o.classList.toggle('kies', i === naar); o.setAttribute('aria-selected', String(i === naar)); });
+    opties.forEach((o, i) => { o.classList.toggle('kies', i === naar); o.setAttribute('aria-selected', String(i === naar)); if (!o.id) o.id = 'tagoptie' + i; });
+    if (tagLijstVakAria) tagLijstVakAria.setAttribute('aria-activedescendant', opties[naar].id); // de schermlezer noemt de aangewezen tag
     if (opties[naar].scrollIntoView) opties[naar].scrollIntoView({ block: 'nearest' });
   } else if (e.key === 'Tab' && !e.shiftKey) { neem(); kiesMetToets(opties[Math.max(nu, 0)]); }
   else if (e.key === 'Enter' && nu !== -1) { neem(); kiesMetToets(opties[nu]); }
 }, true);
-bijFormaat(tagLijstHerplaatsen);
+bijFormaat(() => tagLijstHerplaatsen(true)); // toetsenbord op of neer: opnieuw uitlijnen
+if (window.visualViewport) window.visualViewport.addEventListener('scroll', () => tagLijstHerplaatsen()); // het zichtbare deel schuift zonder van maat te veranderen (review A4)
 /* Ander formaat (draaien, venster op de laptop): knoppenrijen opnieuw meten (lang of kort).
    Alleen bij een andere breedte: het toetsenbord verandert alleen de hoogte. */
 let formaatTimer = 0, formaatBreedte = window.innerWidth;
@@ -11810,6 +11863,7 @@ function tekenInstellingen() {
     /* Hints (12 dec): alleen te zien op een apparaat met een muis. */
     ['hintsKeuze', [['0', 'Uit'], ['', 'Aan']], hints ? '' : '0', (x) => { hints = x !== '0'; keuzeBewaren('hints'); }],
     /* Notities (13 dec): de regels zijn onthouden, dus opnieuw tekenen. */
+    ['tagStandKeuze', [['', 'Bij de regel'], ['strook', 'Onderaan']], tagStrook ? 'strook' : '', (x) => { tagStrook = x === 'strook'; keuzeBewaren('tagStand'); }],
     ['notitieLezenKeuze', [['0', 'Bewerken'], ['', 'Eerst lezen']], notitieLezen ? '' : '0', (x) => { notitieLezen = x !== '0'; keuzeBewaren('notitieLezen'); }],
     ['vetKeuze', [['0', 'Uit'], ['', 'Aan']], vetAan ? '' : '0', (x) => { vetAan = x !== '0'; keuzeBewaren('vet'); actieGeheugen.clear(); }],
     ['lijstjesKeuze', [['0', 'Uit'], ['', 'Aan']], lijstjes ? '' : '0', (x) => { lijstjes = x !== '0'; keuzeBewaren('lijstjes'); actieGeheugen.clear(); }],
