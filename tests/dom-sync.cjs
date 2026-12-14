@@ -1398,4 +1398,18 @@ module.exports = async () => {
       breek = false; w.close(); }
   }
 
+  /* 5zEY. Klokafronding (14 dec): een tijd zonder gemeten klokverschil is al op de minuut afgekapt; na de correctie mag hij
+     niet nog eens naar beneden vallen. De wijziging viel dan een minuut te vroeg (gevonden doordat 5zC4 soms faalde). */
+  if (deel('5zEY klokcorrectie: een afgekapte tijd valt na de correctie niet een minuut te vroeg (14 dec)')) {
+    const od = onedrive('actie;Los\n');
+    const w = await start(od); await rust(2500);
+    const proef = async (sch, tu) => { w.eval('centraalKopie').scheef = sch; const h = { tuRuw: true, tu }; w.__proefH = h; await w.eval('klokTijdenCorrigeren(null, "", null, "", [__proefH])'); return h.tu + (h.tuRuw ? ' ruw' : ''); };
+    controle('klok 5 min voor, gemeten met 40 ms netwerktijd: 06:30 wordt 06:25 (was 06:24)', await proef(300040, '2026-12-14T06:30') === '2026-12-14T06:25', await proef(300040, '2026-12-14T06:30'));
+    controle('klok 5 min voor, precies gemeten: 06:25', await proef(300000, '2026-12-14T06:30') === '2026-12-14T06:25');
+    controle('klok 5 min achter: 06:20 wordt 06:25', await proef(-300040, '2026-12-14T06:20') === '2026-12-14T06:25', await proef(-300040, '2026-12-14T06:20'));
+    controle('klok 3 min 20 s voor: binnen de minuut die er het dichtst bij ligt', await proef(200000, '2026-12-14T06:30') === '2026-12-14T06:27', await proef(200000, '2026-12-14T06:30'));
+    controle('verschil onder de grens (20 s): de tijd blijft zoals hij was', await proef(20000, '2026-12-14T06:30') === '2026-12-14T06:30');
+    w.close();
+  }
+
 };

@@ -1268,4 +1268,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gevonden bij de volledige reeks (niet door stap 2): de klokcontrole in 5zC4 faalde twee van de vier keer. Oorzaak in
   de app, al ouder: een tijd zonder gemeten klokverschil wordt op de minuut afgekapt, en na de correctie nog eens; met een
   paar ms netwerktijd in het gemeten verschil valt hij dan een minuut te vroeg. Valt de wijziging in de laatste seconden
-  van een minuut, dan komt de afwijking boven de 2 min van de test. Voorgelegd, niet gebouwd.
+  van een minuut, dan komt de afwijking boven de 2 min van de test. Na akkoord hersteld: na de correctie het midden
+  van de minuut nemen en dan pas afkappen (deel 5zEY, faalt op de oude code).

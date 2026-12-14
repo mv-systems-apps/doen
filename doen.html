@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-pnRsDQWNbrMi5iXDZZNsBqd0uLuCY25w1oSf+l2V56c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-hefpeSQO5yW8f4txl6N+ii+5vEdNf43pnLQP07i7Ydc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5285,7 +5285,9 @@ async function klokTijdenCorrigeren(appMap, b, opgehaald, remoteTekst, inBehande
   }
   const sch = scheefNu();
   for (const h of inBehandeling) if (h.tuRuw) {
-    if (sch !== null && Math.abs(sch) > SCHEEF_GRENS && TIJDSTIP.test(String(h.tu || ''))) h.tu = new Date(Date.parse(h.tu + 'Z') - sch).toISOString().slice(0, 16);
+    /* h.tu is al op de minuut afgekapt: de echte tijd lag ergens in die minuut. Na de correctie het midden van die minuut
+       nemen en dan pas afkappen (14 dec): anders viel hij door de paar ms netwerktijd in het gemeten verschil een minuut te vroeg. */
+    if (sch !== null && Math.abs(sch) > SCHEEF_GRENS && TIJDSTIP.test(String(h.tu || ''))) h.tu = new Date(Date.parse(h.tu + 'Z') + 30000 - sch).toISOString().slice(0, 16);
     delete h.tuRuw;
   }
   /* Verwerkt: komen er later weer handelingen zonder gemeten klokverschil, dan opnieuw meten. */
