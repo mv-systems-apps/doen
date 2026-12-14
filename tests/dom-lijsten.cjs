@@ -960,7 +960,7 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); await stil(20);
     w.__doen.gedaanOpenen(); await stil(40); await archiefOpen(d);
     await druk(d.querySelector('#gedaanScherm .gedaanrij[data-id="im002"]'));
-    controle('lang indrukken in Gedaan: het menu (Terugzetten, Leesvenster, Verwijderen); geen bewerkvenster', menu() === 'Terugzetten,Leesvenster,Volgen,Verwijderen' && !d.getElementById('lzNaam'), menu());
+    controle('lang indrukken in Gedaan: het menu (Terugzetten, Leesvenster, Volgen, Selecteren, Verwijderen); geen bewerkvenster', menu() === 'Terugzetten,Leesvenster,Volgen,Selecteren,Verwijderen' && !d.getElementById('lzNaam'), menu());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     d.getElementById('tab-mappen').click(); await stil(40);
     await druk(d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]'));
@@ -1544,7 +1544,7 @@ module.exports = async () => {
       controle('Ongedaan maken: het item staat er weer', !!rij('Wegdoen')); }
     w.eval("gedaanOpenen()"); await stil(40);
     const m4 = await menu(rij('Brood')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
-    controle('in Gedaan: Terugzetten en Leesvenster (de gebaren) en altijd Verwijderen (7 dec), geen pin, ! of pijl', m4 === 'Terugzetten,Leesvenster,Volgen,Verwijderen', m4);
+    controle('in Gedaan: Terugzetten en Leesvenster (de gebaren) , Selecteren (14 dec) en altijd Verwijderen (7 dec), geen pin, ! of pijl', m4 === 'Terugzetten,Leesvenster,Volgen,Selecteren,Verwijderen', m4);
     d.getElementById('tab-doen').click(); await stil(30);
     rij('Kaas').querySelector('.rondje').click(); await stil(30);
     const m5 = await menu(rij('Kaas')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
@@ -1560,7 +1560,7 @@ module.exports = async () => {
     w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: new Date(Date.now() - 864e5).toISOString().slice(0, 16) }]); await stil(30);
     w.eval("gedaanOpenen()"); await stil(40); await archiefOpen(d);
     const m7 = await menu(rij('Fiets')), weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen');
-    controle('gearchiveerd in Gedaan: Opnieuw, Leesvenster en altijd Verwijderen (rood, 7 dec)', m7 === 'Opnieuw,Leesvenster,Verwijderen' && !!weg && weg.classList.contains('rood'), m7);
+    controle('gearchiveerd in Gedaan: Opnieuw, Leesvenster, Selecteren en altijd Verwijderen (rood, 7 dec)', m7 === 'Opnieuw,Leesvenster,Selecteren,Verwijderen' && !!weg && weg.classList.contains('rood'), m7);
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     w.close();
   }

@@ -1378,3 +1378,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   kruisje uit beeld. Vier opties voorgelegd (zelfde regel als het bewerkscherm, schermvullend, zwevende balk boven het
   toetsenbord, één opmaakknop); gekozen A. De vlag heeft de klasse wijktvoornot en telt mee in de wissel van de
   notitieknoppen (geen merkknop: die krijgt uit een andere kleur). Tests: 5zDS (jsdom) en opmaak (kruisje in beeld).
+
+## 18fp — 135295E-011: selecteren in Gedaan (14 dec)
+- Gevraagd: een aantal Gedaan- en archiefregels in één keer weggooien. Ontwerp in zes punten voorgelegd, telkens A:
+  Selecteren in het menu; hokjes en een tik op de regel (Shift+klik); dagkop met hokje (mixed); balk met kruisje links,
+  aantal, Alles/Geen en prullenbak; meteen weg met Ongedaan maken; stoppen bij kruisje, terug, Escape, verwijderen,
+  tabblad en map (filter of zoeken houdt wat in beeld blijft).
+- gedaanStand.kies (Set van "bron:id"), kiesB (de map), kiesLaatst (Shift-anker: alleen een aangevinkte regel), zicht
+  (wat filter en zoeken tonen). Aan- en uitvinken tekent niet opnieuw (gedaanKiesBij werkt hokjes, dagkoppen, aantal en
+  Alles/Geen bij). Verwijderen: één handelen met items (met hun b) en archiefregels (zonder b), één ongedaanMelding.
+  De laag (menuLaag.kies) voor de terugknop; Escape met een eigen luisteraar (na menu's en vensters). Nieuw icoon
+  HOKJE_DEEL. Tests: 5zFG (15 controles, 18 mutaties) en opmaak (balk, hokjes uitgelijnd, ook bij twee regels).
