@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-5j/w9tA2yJzwIMFR1DMF0jgfRFfi6o6v01+Nf8TSZuk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-fOfcHClHafIl0Tusu82XjwkiGO3qeRmCqLr4yd87obE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1523,7 +1523,7 @@ function notitieHtml(tekst, metLijst, metVet) {
     const b = metLijst ? bolRegel(r) : null, nr = metLijst && b === null ? numRegel(r) : null;
     if (b !== null) { if (open !== 'ul') { sluit(); uit.push('<ul>'); open = 'ul'; } uit.push('<li>' + vet(b) + '</li>'); }
     else if (nr) { if (open !== 'ol') { sluit(); uit.push('<ol start="' + nr[0] + '">'); open = 'ol'; } uit.push('<li>' + vet(nr[1]) + '</li>'); }
-    else { sluit(); uit.push('<div>' + (r ? vet(r) : '<br>') + '</div>'); }
+    else { sluit(); uit.push('<div>' + (r ? vet(r) : '&nbsp;') + '</div>'); } // een lege regel: een harde spatie, geen <br> (14 dec: OneNote maakte van <div><br></div> twee lege regels)
   }
   sluit();
   return uit.join('');

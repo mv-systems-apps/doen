@@ -192,6 +192,7 @@ MUTATIES = [
   ('onbekende prioriteit komt op het scherm', "const prioVan = (r) => (r.prio === 'hoog' || r.prio === 'laag' ? r.prio : '');", "const prioVan = (r) => r.prio || '';"),
   ('onbekende afvinkdatum telt als afgevinkt', "const klaarVan = (r) => (TIJDSTIP.test(r.klaar || '') ? r.klaar : '');", "const klaarVan = (r) => r.klaar || '';"),
   ('terugzetten zonder verbinding stelt het opruimen niet uit', "if (/^\\d{4}-\\d{2}-\\d{2}$/.test(dag)) model.instellingen.opruimen = { tot: dag }; }", "}"),
+  ('notitieHtml: lege regel weer met <br>', "uit.push('<div>' + (r ? vet(r) : '&nbsp;')", "uit.push('<div>' + (r ? vet(r) : '<br>')"),
   ('lijstenBlokken: lege lijst ook met Herhaal aan', "(!z && !filterAan && !herhaal && (!actief || actief === 'alles'))", "(!z && !filterAan && (!actief || actief === 'alles'))"),
   ('lijstenBlokken: Eén lijst zonder vastgezet eerst', "const rijen = vastRijen.concat(volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest));", "const rijen = volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest);"),
   ('lijstenBlokken: sortering vast op A–Z', "herhaal && (!actief || actief === 'alles') ? 'herhaal' : actief, sorteerDatum);", "herhaal && (!actief || actief === 'alles') ? 'herhaal' : actief, false);"),

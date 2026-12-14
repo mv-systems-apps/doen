@@ -1332,3 +1332,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18fj — 135295E-005: Smal venster in het menu een opdracht (14 dec)
 - Gemeld: Smal venster is geen schakelaar maar een opdracht (de rondgang rechts, links, normaal). In het menu van de
   titelbalk nu een gewone menukeuze zonder vinkje en zonder aria-checked; het icoon toont de stand van nu.
+- Kopiëren met opmaak (gemeld: in OneNote werd één lege regel er twee): een lege regel was <div><br></div>; nu
+  <div>&nbsp;</div>. Niet in OneNote zelf te controleren; de gebruiker kijkt het na. Kerntest aangepast, mutatie rood.

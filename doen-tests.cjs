@@ -697,7 +697,7 @@ controle('vetDelen: *tekst* is vet (direct om de tekst, op een regel); rekensomm
     JSON.stringify(['[let op@1] nu', 'a [b c@3] d [e@11]', '5 * 3', '5*3 = 15', '5*3*2', '* niet*', '*niet *', 'zie https://x.nl/a*b*c ok', '([vet@2])', '*a**b*', 'kaal', ''])));
 controle('notitieHtml: bolletjes als ul, nummers als ol (met het beginnummer), vet als b, de rest per regel; tekens ontsnapt; schakelaars uit: kale regels (13 dec)', () =>
   gelijk(JSON.stringify([K.notitieHtml('Kop <b>\n- a & *b*\n- c\n\n3. d\n4. e\nslot', true, true), K.notitieHtml('- a *b*\n1. c', false, false), K.notitieHtml('- a *b*', true, false)]),
-    JSON.stringify(['<div>Kop &lt;b&gt;</div><ul><li>a &amp; <b>b</b></li><li>c</li></ul><div><br></div><ol start="3"><li>d</li><li>e</li></ol><div>slot</div>', '<div>- a *b*</div><div>1. c</div>', '<ul><li>a *b*</li></ul>'])));
+    JSON.stringify(['<div>Kop &lt;b&gt;</div><ul><li>a &amp; <b>b</b></li><li>c</li></ul><div>&nbsp;</div><ol start="3"><li>d</li><li>e</li></ol><div>slot</div>', '<div>- a *b*</div><div>1. c</div>', '<ul><li>a *b*</li></ul>'])));
 controle('zoekTekens: de punt is vandaag, vrij te combineren; een punt verderop in de tekst is tekst (13 dec)', () => {
   const w = (x) => { const u = K.zoekTekens(x); return u.teken + '[' + u.rest + ']' + (u.vandaag ? 'v' : ''); };
   return gelijk(JSON.stringify(['.', '. melk', '!.', '.^ heg', 'melk.', 'a . b', '/.', '&.>']).length > 0 && JSON.stringify(['.', '. melk', '!.', '.^ heg', 'melk.', 'a . b', '&.>'].map(w)), JSON.stringify(['.[]v', '.[melk]v', '!.[]v', '^.[heg]v', '[melk.]', '[a . b]', '&>.[]v']));
