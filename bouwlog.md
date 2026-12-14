@@ -1351,3 +1351,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Notitiemenu (gevraagd): datum en tijd bij elkaar (Datum bovenaan, Datum invoegen, Tijd invoegen), dan Tag, Opsomming, Nummer, Vinklijst.
 - Daarna ook een lijn onder Tag (gevraagd: dat is een ander ding dan de lijstjes).
 - "tot" toch zonder accentkleur (gevraagd: rustiger, net als morgen): vet in de kleur van de regel.
+
+## 18fl — 135295E-007: tot niet meer vet (14 dec)
+- "tot" ook niet meer vet (gevraagd: het betere contrast van het icoon doet het werk): de regel voor .totwoord is weg.
