@@ -951,21 +951,12 @@ module.exports = async () => {
     controle('een lege notitie: meteen het tekstvak (er valt niets te lezen)', !leest());
     d.getElementById('actieDicht').click(); await stil(60);
     /* Het venster van een Gedaan-regel volgt dezelfde instelling. */
-    /* Kopiëren met opmaak. */
+    /* Kopiëren: altijd de gewone tekst zoals in Doen (14 dec; de opgemaakte versie ernaast is weg). */
     const klem = []; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: (x) => { klem.push(['tekst', x]); return Promise.resolve(); }, write: (items) => { klem.push(['beide', items[0]]); return Promise.resolve(); } } });
     w.ClipboardItem = function (delen) { this.delen = delen; }; w.eval('var ClipboardItem = window.ClipboardItem');
-    const lees2 = async (blob) => (blob.text ? blob.text() : new Promise((ok) => { const fr = new w.FileReader(); fr.onload = () => ok(fr.result); fr.readAsText(blob); }));
     w.__doen.actieOpenen(act('Schilder').id); await stil(60);
     d.querySelector('#actieScherm .notkopie').click(); await stil(60);
-    { const k = klem.pop(), delen = k && k[0] === 'beide' ? k[1].delen : {};
-      const tk = delen['text/plain'] ? await lees2(delen['text/plain']) : '', hk = delen['text/html'] ? await lees2(delen['text/html']) : '';
-      controle('notitie met opmaak kopiëren: de gewone tekst (met de tekens) en de opgemaakte versie naast elkaar', tk === NOOT && hk === '<div><b>Let op:</b> na vijf uur</div><ul><li>verf <b>wit</b></li></ul><div>5 * 3</div>' && /Notitie gekopieerd\./.test((d.getElementById('m-klembord') || {}).textContent || ''), (k ? k[0] : 'niets') + ' ' + tk + ' | ' + hk); }
-    d.getElementById('actieDicht').click(); await stil(60);
-    w.__doen.actieOpenen(act('Kaal').id); await stil(60); d.querySelector('#actieScherm .notkopie').click(); await stil(60);
-    { const k = klem.pop(); controle('een notitie zonder opmaak: alleen gewone tekst, zoals voorheen', !!k && k[0] === 'tekst' && k[1] === 'gewoon', JSON.stringify(k)); }
-    d.getElementById('actieDicht').click(); await stil(60);
-    w.eval('ClipboardItem = undefined'); w.__doen.actieOpenen(act('Schilder').id); await stil(60); d.querySelector('#actieScherm .notkopie').click(); await stil(60);
-    { const k = klem.pop(); controle('een browser zonder ClipboardItem: de gewone tekst', !!k && k[0] === 'tekst' && k[1] === NOOT, JSON.stringify(k)); }
+    { const k = klem.pop(); controle('notitie met opmaak kopiëren: alleen de gewone tekst, met de tekens zoals in Doen (- , *vet*), geen opgemaakte versie', !!k && k[0] === 'tekst' && k[1] === NOOT && !klem.some((x) => x[0] === 'beide') && /Notitie gekopieerd\./.test((d.getElementById('m-klembord') || {}).textContent || ''), JSON.stringify(k)); }
     d.getElementById('actieDicht').click(); await stil(60);
     /* Instellingen › Notities. */
     d.getElementById('tab-instellingen').click(); await stil(80);

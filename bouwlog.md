@@ -1354,3 +1354,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 ## 18fl — 135295E-007: tot niet meer vet (14 dec)
 - "tot" ook niet meer vet (gevraagd: het betere contrast van het icoon doet het werk): de regel voor .totwoord is weg.
+
+## 18fm — 135295E-008: kopiëren als gewone tekst (14 dec)
+- Gemeld: in OneNote werden vinkregels een los vinkje (☑) in plaats van OneNotes eigen vierkantje, en plakken als tekst
+  werkte niet lekker; in Kladblok ging het goed. Uitgezocht: OneNote herkent bij plakken alleen zijn eigen hokjes
+  (data-tag werkt alleen via de Graph-API). Keuze van de gebruiker: gewoon de tekst, "minder mooi maar heel effectief".
+  naarKlembord schrijft alleen nog writeText; notitieHtml en de bijbehorende tests en mutaties zijn weg.

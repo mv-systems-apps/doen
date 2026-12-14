@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-8xVPGGAwYIkhhfKrvHr2/UXFLOVXUXbM5JluNTrXiq4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-AwSl0l8i2NT+kPlEBM0sDmstWI+egCFlp0cazslwthk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1056,7 +1056,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295E-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295E-008</div>
   </section>
 </main>
 
@@ -1498,7 +1498,7 @@ function bolRegel(r) { const m = /^- +(\S.*)$/.exec(r); return m ? m[1] : null; 
 const BOL = '\u2022\u2002';
 /* Vinkregel (14 dec): "[ ] tekst" (open) of "[x] tekst" (afgevinkt), vooraan de regel. Geeft [af, tekst] of null. */
 function vinkRegel(r) { const m = /^\[( |x|X)\] +(\S.*)$/.exec(r); return m ? [m[1] !== ' ', m[2]] : null; }
-const VINK_TEKEN = ['\u2610\u2002', '\u2611\u2002']; // ☐ en ☑: in de lijst en bij kopiëren
+const VINK_TEKEN = ['\u2610\u2002', '\u2611\u2002']; // ☐ en ☑: in de lijst (kaal)
 /* De n-de vinkregel (0 = de eerste) omzetten: open wordt afgevinkt en andersom. */
 function vinkWissel(tekst, n) {
   let i = -1;
@@ -1524,25 +1524,6 @@ function vetDelen(t) {
   }
   if (pos < t.length || !uit.length) uit.push([t.slice(pos), false, pos]);
   return uit;
-}
-/* De notitie als HTML voor het klembord (13 dec): OneNote en Word plakken dan echte bolletjes, nummers en vet;
-   de gewone tekst gaat er altijd naast. Alle tekst wordt ontsnapt; dit komt nergens in de app zelf in beeld. */
-function notitieHtml(tekst, metLijst, metVet) {
-  const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const vet = (x) => (metVet ? vetDelen(x).map(([d, v]) => (v ? '<b>' + esc(d) + '</b>' : esc(d))).join('') : esc(x));
-  const uit = [];
-  let open = '';
-  const sluit = () => { if (open) { uit.push('</' + open + '>'); open = ''; } };
-  for (const r of tekst.split('\n')) {
-    const b = metLijst ? bolRegel(r) : null, nr = metLijst && b === null ? numRegel(r) : null;
-    const vk = metLijst ? vinkRegel(r) : null;
-    if (vk) { sluit(); uit.push('<div>' + VINK_TEKEN[+vk[0]].trim() + ' ' + vet(vk[1]) + '</div>'); continue; } // ☐ of ☑ (OneNote kent geen hokjes in geplakte tekst)
-    if (b !== null) { if (open !== 'ul') { sluit(); uit.push('<ul>'); open = 'ul'; } uit.push('<li>' + vet(b) + '</li>'); }
-    else if (nr) { if (open !== 'ol') { sluit(); uit.push('<ol start="' + nr[0] + '">'); open = 'ol'; } uit.push('<li>' + vet(nr[1]) + '</li>'); }
-    else { sluit(); uit.push('<div>' + (r ? vet(r) : '&nbsp;') + '</div>'); } // een lege regel: een harde spatie, geen <br> (14 dec: OneNote maakte van <div><br></div> twee lege regels)
-  }
-  sluit();
-  return uit.join('');
 }
 /* Genummerd (13 dec): een regel die met een getal, een punt en een spatie begint. Geeft [getal, tekst] of null. */
 function numRegel(r) { const m = /^(\d{1,3})\. +(\S.*)$/.exec(r); return m ? [Number(m[1]), m[2]] : null; }
@@ -7162,11 +7143,9 @@ document.addEventListener('click', (e) => {
 function naarKlembord(tekst, wat) {
   const klaar = (ok) => { melding(M.klembord, ok ? wat + ' gekopieerd.' : 'Kopiëren lukt hier niet.', null, ok ? 'info' : 'fout'); meldingTijdelijk(M.klembord); };
   const kaal = () => { try { navigator.clipboard.writeText(tekst).then(() => klaar(true), () => klaar(false)); } catch (x) { klaar(false); } };
-  /* Een notitie met opmaak (13 dec): gewone tekst en de opgemaakte versie naast elkaar; wie de opgemaakte niet
-     aankan (of een browser zonder ClipboardItem) krijgt de gewone tekst. */
-  const html = wat === 'Notitie' && ((lijstjes && tekst.split('\n').some((r) => bolRegel(r) !== null || numRegel(r))) || (vetAan && vetDelen(tekst).some((d) => d[1]))) ? notitieHtml(tekst, lijstjes, vetAan) : '';
-  if (!html) { kaal(); return; }
-  try { /* zonder ClipboardItem of clipboard.write valt dit om: dan de gewone tekst */ navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tekst], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]).then(() => klaar(true), kaal); } catch (x) { kaal(); }
+  /* Altijd de gewone tekst, zoals hij in Doen staat (14 dec: - , 1. , [ ] , [x] , *vet*). De opgemaakte versie ernaast
+     (13 dec) is weg: OneNote herkent bij plakken geen hokjes van buiten en maakte van "alleen tekst" geen nette tekst. */
+  kaal();
 }
 /* Een tijdelijke melding zonder knop ("Notitie gekopieerd.", "Backup opgeslagen") zweeft (14 dec): bovenaan, direct onder
    de titelbalk, over de inhoud en boven een open venster, met een schaduw. Er verschuift niets, ook niet als hij weggaat
