@@ -1937,9 +1937,9 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zDV. Een kop die openklapt schuift zijn blok in beeld (11 dec), overal: Lijsten (lijst, Wacht), Gedaan en Mappen.
-     Dichtklappen schuift niet. */
-  if (deel('5zDV openklappen schuift het blok in beeld (11 dec)')) {
+  /* 5zDV. Openklappen schuift niet (14 dec, gemeld: het springen was niet fijn; tot dan schoof het blok in beeld), overal:
+     Lijsten (lijst, Wacht) en Gedaan. */
+  if (deel('5zDV openklappen schuift het scherm niet (14 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
     d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
@@ -1951,17 +1951,17 @@ module.exports = async () => {
     const gezien = []; w.__gezien = gezien; w.eval('inBeeld = (el) => { window.__gezien.push([el]); }'); // 11 dec: de app schuift zelf (geen scrollIntoView meer)
     const kop = (blok) => d.querySelector('#doenLijst [data-blok="' + blok + '"] [data-klapkop]');
     kop('uitgesteld').click(); await stil(40);
-    controle('Wacht openklappen: het blok Wacht schuift in beeld (één keer), de regel staat erin', gezien.length === 1 && gezien[0][0] === d.querySelector('#doenLijst [data-blok="uitgesteld"]') && !!gezien[0][0].querySelector('.actierij[data-id="iv002"]'), String(gezien.length));
+    controle('Wacht openklappen: het blok gaat open (de regel staat erin) en het scherm schuift niet', gezien.length === 0 && !!d.querySelector('#doenLijst [data-blok="uitgesteld"] .actierij[data-id="iv002"]'), String(gezien.length));
     kop('uitgesteld').click(); await stil(40);
-    controle('dichtklappen schuift niet', gezien.length === 1 && !d.querySelector('#doenLijst .actierij[data-id="iv002"]'));
+    controle('dichtklappen schuift ook niet', gezien.length === 0 && !d.querySelector('#doenLijst .actierij[data-id="iv002"]'));
     kop('lijst:lv001').click(); await stil(40); const naDicht = gezien.length;
     kop('lijst:lv001').click(); await stil(40);
-    controle('een lijst (de kop met het lijsticoon): dicht niet, open wel, en dan dat blok', naDicht === 1 && gezien.length === 2 && gezien[1][0] === d.querySelector('#doenLijst [data-blok="lijst:lv001"]'));
+    controle('een lijst (de kop met het lijsticoon): dicht en open, het scherm schuift niet', naDicht === 0 && gezien.length === 0 && !!d.querySelector('#doenLijst [data-blok="lijst:lv001"] .actierij[data-id="iv001"]'));
     d.getElementById('tab-gedaan').click(); await stil(80);
     { const kg = () => [...d.querySelectorAll('[data-klapkop]')].filter((k) => k.offsetParent !== undefined && k.closest('#scherm-gedaan')); const voor = gezien.length;
       const aantal = kg().length;
       if (aantal) { kg()[0].click(); await stil(60); kg()[0].click(); await stil(60); }
-      controle('Gedaan: een dagkop dicht en weer open schuift één keer (dezelfde kop als op Lijsten)', aantal > 0 && gezien.length === voor + 1, aantal + ' ' + (gezien.length - voor)); }
+      controle('Gedaan: een dagkop dicht en weer open schuift het scherm niet', aantal > 0 && gezien.length === voor, aantal + ' ' + (gezien.length - voor)); }
     w.close();
   }
 

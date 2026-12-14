@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-HLolC6oPsvyH+JOTB42L8CQeb4hztyp984lNKQ/b2Vw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-wUs8ghuDthQ/LZnjREOYIMEZ9KREh8po871BwYlIEZo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5711,14 +5711,11 @@ const MERK_VH = { fav: ', favoriet', laag: ', Overig' };
 /* Een kop die openklapt, schuift zijn blok in beeld (11 dec, overal): past het, dan tot het hele blok te zien is; is
    het hoger dan het scherm, dan de kop bovenaan (inBeeld). Dichtklappen schuift niet. De kop wordt na de tik opnieuw
    getekend: de nieuwe is de zoveelste klapkop op het scherm, net als de oude. */
+/* In- en uitklappen (14 dec, gemeld: het springen was niet fijn): het scherm schuift niet mee; de kop blijft waar je
+   klikte en je scrolt zelf. Eerder schoof een opengeklapt blok helemaal in beeld (een hoog blok met de kop naar boven). */
 function klapKlik(kop, open, klik) {
   kop.dataset.klapkop = '';
-  return () => {
-    const i = open ? -1 : [...document.querySelectorAll('[data-klapkop]')].indexOf(kop);
-    klik();
-    const nu = i < 0 ? null : document.querySelectorAll('[data-klapkop]')[i];
-    if (nu) inBeeld((nu.closest('h2, h3') || nu).parentElement);
-  };
+  return () => klik();
 }
 function klapbareKop(o) {
   const kop = document.createElement(o.knop ? 'div' : 'button');

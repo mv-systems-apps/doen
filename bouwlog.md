@@ -1319,3 +1319,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   Oorzaak: tekenLijsten maakte de lijst leeg en riep daarna lijstKeusInvoer aan, dat het zoekveld meet (offsetLeft);
   met een lege lijst zet de browser de scroll dan op 0. Alleen met een gekozen lijst, dus alleen bij het lijsticoon.
   lijstKeusInvoer staat nu vóór het leegmaken. Opmaakcontrole erbij.
+- Openklappen schuift niet meer (gemeld, keuze A): klapKlik roept alleen nog de klik aan; inBeeld blijft voor andere
+  plekken (een nieuw item, terug uit het bewerkscherm). 5zDV omgedraaid (faalt op de oude code), mutatie rood.
