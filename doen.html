@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-hefpeSQO5yW8f4txl6N+ii+5vEdNf43pnLQP07i7Ydc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-34dECvEXpynZBs5noYHeq6d+H6lwzDbX361y8E73OWk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6791,14 +6791,38 @@ function gedaanBewerken(id, bron, verder) {
     el.addEventListener('click', (e) => { if (e.pointerType === 'touch' || e.pointerType === 'pen' || typeof el.showPicker !== 'function') return; e.preventDefault(); try { el.showPicker(); } catch (x) { /* dan zoals de browser het doet */ } });
   }
   const lees = () => { st.naam = naamEl.value; st.notitie = notEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; };
+  /* Wijzigingen opslaan? (14 dec, zoals het bewerkscherm): is er iets veranderd, dan vragen Terugzetten, Opnieuw, het
+     kruisje, naast het venster tikken, Escape en de terugknop eerst of het bewaard moet worden. Opslaan of Weggooien,
+     daarna gaat het door; het kruisje van de vraag = verder bewerken (dit venster komt terug met wat je invulde). De
+     prullenbak vraagt niets: die verwijdert toch. Het venster maakt plaats voor de vraag, zoals bij Welke lijst?. */
+  const gewijzigd = () => { lees(); return gedaanGewijzigd(x, st, bron); };
+  const vraag = (daarna) => {
+    let beslist = false;
+    sluitKeuze();
+    const v = bevestigPaneel({ titel: 'Wijzigingen opslaan?', nee: 'Weggooien', ja: 'Opslaan', rood: false,
+      opNee: () => { beslist = true; if (daarna) daarna(); },
+      opJa: () => { beslist = true; if (!gedaanOpslaan(id, st, bron)) { gedaanBewerken(id, bron, st); return; } if (daarna) daarna(); } });
+    v.naSluiten = () => { if (!beslist) gedaanBewerken(id, bron, st); };
+  };
+  k.vraag = () => (gewijzigd() ? () => vraag(null) : null); // terugknop en Escape (via de laag)
+  k.addEventListener('click', (e) => { // het kruisje en een tik naast het venster: vóór hun eigen afhandeling
+    const dicht = e.target === k ? !(Date.now() < (+k.dataset.sleepTot || 0)) : !!(e.target.closest && e.target.closest('.kop .kruis'));
+    if (dicht && gewijzigd()) { e.stopImmediatePropagation(); e.preventDefault(); vraag(null); }
+  }, true);
   k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); gedaanWeg(id, bron); });
-  k.querySelector('.opnknop').addEventListener('click', () => { sluitKeuze(); gedaanTerug(id, bron); });
+  k.querySelector('.opnknop').addEventListener('click', () => { if (gewijzigd()) { vraag(() => gedaanTerug(id, bron)); return; } sluitKeuze(); gedaanTerug(id, bron); });
   k.querySelector('#lzOpslaan').addEventListener('click', () => { lees(); if (gedaanOpslaan(id, st, bron)) sluitKeuze(); });
   naamEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); naamEl.blur(); } });
   /* De naam groeit mee, zoals in het bewerkscherm; geen regeleinden. */
   naamEl.addEventListener('input', () => { if (/[\r\n]/.test(naamEl.value)) naamEl.value = naamEl.value.replace(/[\r\n]+/g, ' '); vakGroei(naamEl); });
   keuzeTonen(k);
   vakGroei(naamEl); vakGroei(notEl);
+}
+/* Is er in het venster iets anders dan in de regel (naam, notitie, datum, tijd, lijst, map)? Zoals Opslaan het ziet. */
+function gedaanGewijzigd(x, st, bron) {
+  const tijd = (st.datum || '') + 'T' + (st.tijd || ''), thuis = bron ? x.a.b || '' : gekozen;
+  return schoonTekst(st.naam || '') !== x.naam || schoonNotitie(st.notitie || '') !== (x.notitie || '') || tijd !== x.tijd ||
+    (st.lijst !== undefined && st.lijst !== (x.lijst || '')) || (st.map !== undefined && st.map !== thuis);
 }
 /* Opslaan: alleen wat veranderde (logZet; bij een gedaan item naam en klaar). Geeft false als er iets niet klopt (dan
    blijft het paneel open). */

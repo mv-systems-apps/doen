@@ -1270,3 +1270,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   paar ms netwerktijd in het gemeten verschil valt hij dan een minuut te vroeg. Valt de wijziging in de laatste seconden
   van een minuut, dan komt de afwijking boven de 2 min van de test. Na akkoord hersteld: na de correctie het midden
   van de minuut nemen en dan pas afkappen (deel 5zEY, faalt op de oude code).
+- Gedaan-venster (gemeld 14 dec): wijzigingen verdwenen bij Terugzetten en Opnieuw (en, bewust zo ontworpen, bij het
+  kruisje). Keuze A: overal eerst Wijzigingen opslaan?, zoals het bewerkscherm. Het venster maakt plaats voor de vraag
+  (zoals bij Welke lijst?) en komt terug bij verder bewerken of een fout bij Opslaan. Kruisje en naast tikken worden in het
+  venster zelf opgevangen (vangfase); Escape en de terugknop via de bestaande haak vraag van de laag. Deel 5zEZ (12
+  controles, faalt op de oude code), negen mutaties rood.

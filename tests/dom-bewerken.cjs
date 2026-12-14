@@ -1032,4 +1032,57 @@ module.exports = async () => {
     controle('Bewerken uit het menu: terug in de leesstand', leest() && d.activeElement !== nt);
     w.close();
   }
+
+  /* 5zEZ. Gedaan-venster (14 dec, gemeld): iets wijzigen en dan Terugzetten of Opnieuw liet de wijzigingen verdwijnen.
+     Nu, zoals het bewerkscherm: eerst Wijzigingen opslaan? (Opslaan of Weggooien, daarna gaat het door; het kruisje van de
+     vraag = verder bewerken). Ook bij het kruisje, naast het venster tikken en Escape. De prullenbak vraagt niets. */
+  if (deel('5zEZ Gedaan-venster: Wijzigingen opslaan? bij Terugzetten, Opnieuw en sluiten (14 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    const huis = w.__doen.gekozen, nu = w.__doen.tijdstipTekst(new Date(Date.now() - 3600000)), gisteren = w.__doen.verschuif(w.__doen.datumTekst(new Date()), -1, 'dag') + 'T08:00';
+    w.__doen.handelen(w.__doen.metDoel(['gz001', 'gz002', 'gz003', 'gz004', 'gz005', 'gz006', 'gz007'].map((id, i) => ({ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Klaar ' + (i + 1), klaar: nu } }))
+      .concat([{ actie: 'archief', soort: 'archief', id: 'hz001', naam: 'Fiets', tijd: gisteren }]), huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const rec = (id) => w.__doen.modelVan(huis).items.get(id), keuze = () => d.getElementById('keuze');
+    const isVraag = () => !!keuze() && /Wijzigingen opslaan/.test(keuze().textContent), knop = (t) => [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === t);
+    const open = async (id, bron) => { w.eval('sluitKeuze()'); w.eval("gedaanBewerken('" + id + "'" + (bron ? ", 'item'" : '') + ')'); await stil(60); };
+    const zet = (sel, t) => { const v = d.querySelector(sel); v.value = t; v.dispatchEvent(new w.Event('input')); };
+    const terugKnop = () => d.querySelector('#keuze .opnknop');
+    await open('gz001', true); zet('#lzNaam', 'Klaar een nieuw'); terugKnop().click(); await stil(60);
+    controle('Terugzetten met een gewijzigde naam: eerst de vraag; het item is nog gedaan, met de oude naam', isVraag() && !!rec('gz001').klaar && rec('gz001').naam === 'Klaar 1', keuze() && keuze().textContent);
+    knop('Opslaan').click(); await stil(120);
+    controle('Opslaan: de nieuwe naam bewaard en het item teruggezet (open)', !rec('gz001').klaar && rec('gz001').naam === 'Klaar een nieuw' && !isVraag(), JSON.stringify([rec('gz001').naam, rec('gz001').klaar]));
+    d.getElementById('tab-doen').click(); await stil(40);
+    await open('gz002', true); zet('#lzNotitie', 'achteraf aangevuld'); terugKnop().click(); await stil(60); knop('Weggooien').click(); await stil(120);
+    controle('Weggooien: teruggezet zonder de wijziging', !rec('gz002').klaar && (rec('gz002').notitie || '') === '', JSON.stringify(rec('gz002')));
+    d.getElementById('tab-doen').click(); await stil(40);
+    await open('gz003', true); zet('#lzNaam', 'Nog bezig'); terugKnop().click(); await stil(60); d.querySelector('#keuze .kop .kruis').click(); await stil(80);
+    controle('het kruisje van de vraag: verder bewerken; het venster terug met wat je typte, niets veranderd', !!d.getElementById('lzNaam') && d.getElementById('lzNaam').value === 'Nog bezig' && !!rec('gz003').klaar && rec('gz003').naam === 'Klaar 3', d.getElementById('lzNaam') && d.getElementById('lzNaam').value);
+    zet('#lzNaam', ''); terugKnop().click(); await stil(60); knop('Opslaan').click(); await stil(120);
+    controle('Opslaan met een fout (lege naam): niet teruggezet, het venster blijft (terug) met de melding', !!d.getElementById('lzNaam') && !!rec('gz003').klaar && /Geef een naam/.test(d.getElementById('meldingen').textContent));
+    await open('gz004', true); terugKnop().click(); await stil(80);
+    controle('Terugzetten zonder wijziging: geen vraag, meteen teruggezet', !isVraag() && !rec('gz004').klaar);
+    d.getElementById('tab-doen').click(); await stil(40);
+    await open('gz005', true); zet('#lzNaam', 'Anders'); d.querySelector('#keuze .kop .kruis').click(); await stil(60);
+    const v1 = isVraag(); knop('Weggooien').click(); await stil(80);
+    controle('het kruisje met een wijziging: eerst de vraag; Weggooien: dicht, niets veranderd', v1 && !keuze() && rec('gz005').naam === 'Klaar 5' && !!rec('gz005').klaar);
+    await open('gz005', true); zet('#lzNaam', 'Anders'); keuze().dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await stil(60);
+    const v2 = isVraag(); knop('Opslaan').click(); await stil(80);
+    controle('naast het venster tikken met een wijziging: de vraag; Opslaan: bewaard, nog gedaan, dicht', v2 && !keuze() && rec('gz005').naam === 'Anders' && !!rec('gz005').klaar);
+    await open('gz006', true); zet('#lzNaam', 'Via Escape'); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await slaap(200); await stil(60);
+    const v3 = isVraag(); if (v3) knop('Weggooien').click(); await stil(80);
+    controle('Escape (en de terugknop) met een wijziging: de vraag', v3 && rec('gz006').naam === 'Klaar 6');
+    await open('gz006', true); d.querySelector('#keuze .kop .kruis').click(); await stil(60);
+    controle('het kruisje zonder wijziging: gewoon dicht', !keuze());
+    await open('gz007', true); zet('#lzNaam', 'Weg ermee'); d.querySelector('#keuze .prul').click(); await stil(80);
+    controle('de prullenbak vraagt niets (verwijdert toch)', !isVraag() && !rec('gz007'));
+    w.eval('sluitKeuze()'); d.querySelectorAll('#meldingen .melding').forEach((m) => m.remove());
+    await open('hz001', false); zet('#lzNaam', 'Fiets plakken'); terugKnop().click(); await stil(60);
+    const v4 = isVraag(); knop('Opslaan').click(); await stil(150);
+    const nieuwItem = w.__doen.acties.find((a) => a.b === huis && a.naam === 'Fiets plakken' && a.open);
+    controle('Opnieuw (archief) met een gewijzigde naam: de vraag; Opslaan: de regel heet anders en het nieuwe item ook', v4 && w.__doen.modelVan(huis).archief.get('hz001').naam === 'Fiets plakken' && !!nieuwItem, JSON.stringify([v4, w.__doen.modelVan(huis).archief.get('hz001').naam, !!nieuwItem]));
+    w.close();
+  }
+
 };
