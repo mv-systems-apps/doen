@@ -560,18 +560,19 @@ async def main():
           balkWeg(); const rij = document.querySelector('#scherm-doen .actierij'); rijMenuOpen(rij, 200, 200, veegActies(rij)); await w(); maat('.rijmenu button', 'menu'); rijMenuDicht();
           muisbalk = was; metMuis = oud; return fout.length ? fout.join(', ') : 'goed'; }''')
         check('icoontjes bij de muis en in het menu van een regel: elke tekening 14–17 px (het oogje was 14x10, het vinkje in het menu 11 px)', r == 'goed', r)
-        # Uitstellen in het bewerkscherm (14 dec, keuze E): aan = het icoon dikker in de accentkleur, "tot" vet; uit = grijs en dun.
+        # Uitstellen in het bewerkscherm (14 dec, keuze E): aan = het icoon dikker in de accentkleur; uit = grijs en dun.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); const a = window.__doen.acties.find((x) => !x.herhaal); window.__doen.actieOpenen(a.id); await w();
           const kn = document.getElementById('uitgesteldKnop'); if (!kn) { actieDicht(); return 'geen knop'; } const sw = () => { const p = kn.querySelector('svg'); return parseFloat(getComputedStyle(p).strokeWidth); };
           bewerkStand.uitgesteld = ''; tekenUitgesteld(); const uit = sw(); bewerkStand.uitgesteld = verschuif(datumTekst(new Date()), 4, 'dag'); tekenUitgesteld(); const aan = sw(), tot = document.querySelector('#uitgesteldTekst .totwoord');
-          const res = [aan > uit + 0.5, !!tot && getComputedStyle(tot).fontWeight === getComputedStyle(tot.parentElement).fontWeight].join('/') + ' ' + uit + '>' + aan; bewerkStand.uitgesteld = ''; actieDicht(); await w(); return res; }''')
-        check('uitstellen aan in het bewerkscherm: het icoon duidelijk dikker dan uit; "tot" gewoon (14 dec: het icoon doet het werk)', r.startswith('true/true'), r)
-        # "tot" ook vet in de datumregel in de lijst (14 dec).
+          const res = [aan > uit + 0.5, !tot].join('/') + ' ' + uit + '>' + aan; bewerkStand.uitgesteld = ''; actieDicht(); await w(); return res; }''')
+        check('uitstellen aan in het bewerkscherm: het icoon duidelijk dikker dan uit; geen woord "tot" meer (14 dec)', r.startswith('true/true'), r)
+        # De uitstelregel in de lijst (14 dec): het klokje 16 px op de plek van het icoon van de datumregel, de tekst grijs zoals die regel.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); const a = window.__doen.acties.find((x) => !x.herhaal && x.open); window.__doen.handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'uitgesteld', oud: '', nieuw: verschuif(datumTekst(new Date()), 4, 'dag') }], a.b));
           window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w(); for (const k of document.querySelectorAll('#doenLijst [data-blok="uitgesteld"] [data-klapkop][aria-expanded="false"], #doenLijst [data-blok="uitgesteld"] .klappijl[aria-expanded="false"]')) k.click(); await w();
-          const t = document.querySelector('#doenLijst .actierij[data-id="' + a.id + '"] .totwoord'), uit = t ? getComputedStyle(t).fontWeight + '/' + (getComputedStyle(t).color === getComputedStyle(t.parentElement).color) : 'geen';
+          const rij = document.querySelector('#doenLijst .actierij[data-id="' + a.id + '"]'), t = rij && rij.querySelector('.uitgesteldtot'), g = t && t.querySelector('.wicoon svg'), nm = rij && rij.querySelector('.nm');
+          const uit = t && g ? [Math.round(g.getBoundingClientRect().width), Math.abs(g.getBoundingClientRect().left - nm.getBoundingClientRect().left) <= 1, (() => { const p = document.createElement('span'); p.style.color = 'var(--grijs)'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return getComputedStyle(t).color === c; })(), getComputedStyle(t).fontWeight].join('/') : 'geen';
           window.__doen.handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'uitgesteld', oud: verschuif(datumTekst(new Date()), 4, 'dag'), nieuw: '' }], a.b)); await w(); return uit; }''')
-        check('"tot" gewoon in de kleur van de datumregel bij een uitgesteld item in de lijst (niet vet, geen accentkleur)', r == '400/true', r)
+        check('de uitstelregel in de lijst: het klokje 16 px, links gelijk met de naam (zoals het icoon van de datumregel), de tekst grijs en niet vet', r == '16/true/true/400', r)
         # Een tik op het lijsticoon in een kop (14 dec, gemeld): de lijst kiezen laat de lijst staan (sprong naar boven).
         r = await pg.evaluate('''async () => { const w = (ms) => new Promise((x) => setTimeout(x, ms)), m = document.getElementById('midden'); window.__doen.toonScherm('doen'); const plat0 = platLijst, v = document.getElementById('doenTekst'); platLijst = false; v.value = ''; v.dispatchEvent(new Event('input')); const g0 = gekozen, metLijst = window.__doen.mapLijst().find((c) => { const md = modelVan(c.id); return md && md.lijsten.size; }); if (metLijst && gekozen !== metLijst.id) { await kiesMap(metLijst.id); await w(300); } const extra = []; for (let i = 0; i < 25; i++) extra.push({ actie: 'nieuw', soort: 'item', id: 'kq' + String(i).padStart(3, '0'), velden: { naam: 'Vulsel ' + i } }); await handelen(metDoel(extra, gekozen)); lijstenStand.filter = 'alles'; tekenLijsten(); await w(150);
           const kop = [...document.querySelectorAll('#doenLijst .lijstkop')].filter((x) => x.dataset.lijst).pop(); if (!kop) { platLijst = plat0; return 'geen lijstkop ' + gekozen + ' ' + document.querySelectorAll('#doenLijst .lijstkop').length; } m.scrollTop = m.scrollHeight; await w(100); const id = kop.dataset.lijst, voor = m.scrollTop;
@@ -1709,12 +1710,14 @@ async def main():
           const rij = document.querySelector('.actierij[data-id="ut0001"]'); let uit = 'geen regel';
           if (rij) { const wa = rij.querySelector('.wanneer'), tot = rij.querySelector('.uitgesteldtot'), tw = tot && tot.querySelector('.totwoord');
             const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); const proef = document.createElement('span'); proef.style.color = acc; document.body.appendChild(proef); const accRgb = getComputedStyle(proef).color; proef.remove();
-            actieOpenen('ut0001'); await w(300); const bw = document.querySelector('#uitgesteldTekst .totwoord');
-            uit = [!!wa && !!tot && tot.getBoundingClientRect().top >= wa.getBoundingClientRect().bottom - 1, !!tw && getComputedStyle(tw).color === getComputedStyle(tw.parentElement).color, !!bw && getComputedStyle(bw).color === getComputedStyle(bw.parentElement).color, !!tot && getComputedStyle(tot).fontSize === getComputedStyle(wa).fontSize].join();
+            const ia = wa && wa.querySelector('.wicoon'), ib = tot && tot.querySelector('.wicoon');
+            actieOpenen('ut0001'); await w(300); const bt = document.getElementById('uitgesteldTekst'), pl = document.getElementById('uitstelPijlen'), vd = bt && bt.closest('.datumveld');
+            const r1 = bt.getBoundingClientRect(), r2 = pl.getBoundingClientRect(), r3 = vd.getBoundingClientRect(), mid = (x) => (x.top + x.bottom) / 2;
+            uit = [!!wa && !!tot && tot.getBoundingClientRect().top >= wa.getBoundingClientRect().bottom - 1, !tw && !!ia && !!ib && Math.abs(ia.getBoundingClientRect().left - ib.getBoundingClientRect().left) <= 1, !pl.hidden && r1.right <= r2.left + 1 && Math.abs(mid(r2) - mid(r3)) <= 2 && r2.right <= r3.right + 1, !!tot && getComputedStyle(tot).fontSize === getComputedStyle(wa).fontSize].join();
             bewerkStand.oud = null; actieDicht(); }
           handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'ut0001' }], gekozen)); afgeleid(); window.__doen.tekenLijsten(); await w();
           return uit; }''')
-        check('Uitgesteld: de tot-regel onder de datumregel, even groot; het woord tot in de kleur van de regel (14 dec: niet meer de accentkleur), in de lijst en in het bewerkscherm', r == 'true,true,true,true', r)
+        check('Uitgesteld: de uitstelregel onder de datumregel, even groot, de iconen recht onder elkaar (14 dec: geen woord tot); in het bewerkscherm de pijlen rechts in het veld, midden, de tekst ervoor', r == 'true,true,true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

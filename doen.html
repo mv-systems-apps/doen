@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-AwSl0l8i2NT+kPlEBM0sDmstWI+egCFlp0cazslwthk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-FfCPOwtNDJngjM0SW9qGqgS1HxZxOvO5t4Q7wLQgJYQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -379,6 +379,12 @@
   .uitgestelddatum{padding-left:44px;justify-content:flex-start}
   .uitgestelddatum input,#actieScherm .uitgestelddatum input{left:44px;width:calc(100% - 44px)}
   .uitgestelddatum .grijs{color:var(--grijs)}
+  #uitgesteldVeld.metpijlen .uitgestelddatum{padding-right:88px}
+  #uitstelPijlen{position:absolute;right:2px;top:2px;bottom:2px;display:flex;z-index:1}
+  #uitstelPijlen button{width:40px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #uitstelPijlen button:disabled{opacity:.35;cursor:default}
+  #uitstelPijlen [data-stap="1"] svg{transform:rotate(180deg)}
+  .uitgesteldtot.laat,#uitgesteldTekst.laat{color:var(--laat-tekst)}
   #uitgesteldKnop{z-index:1} /* boven het datumvak, anders vangt dat de tik */
   #uitgesteldKnop[aria-pressed="false"] svg{stroke:var(--grijs)}
   #uitgesteldKnop[aria-pressed="true"] svg{stroke:var(--accent);stroke-width:2.8} /* aan (14 dec, gemeld: aan en uit leken op elkaar): dikker, in de accentkleur */
@@ -1056,7 +1062,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295E-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295E-009</div>
   </section>
 </main>
 
@@ -5975,18 +5981,28 @@ function periodeRegel(d, vandaag, lang, o) {
    leesvenster). Past het niet: "deze wk", "+1 wk". Een ander jaar: "'27" erachter. */
 /* Het aantal dagen of weken met teken; verder dan 99 weg: ">99", te laat "<99" (12 dec: zonder min, de < zegt
    genoeg), zodat het stukje kort blijft. */
-function aantalHoe(n) { const a = Math.abs(n); return a > 99 ? (n > 0 ? '>99' : '<99') : (n > 0 ? '+' : '−') + a; }
+/* Hoe ver weg (14 dec: een oplopende schaal, overal): tot twee weken in dagen, tot twee maanden in weken, tot een jaar
+   in maanden, daarna in jaren; steeds naar beneden afgerond ("+2w" is minstens twee weken), te laat met een min.
+   Maanden en jaren tellen op de kalender (14 dec tot 14 feb is twee maanden). Weken (metDagen uit) beginnen bij +1w. */
+function afstandHoe(van, naar, metDagen) {
+  const n = Math.round((dagVan(naar) - dagVan(van)) / 864e5), a = Math.abs(n), s = n > 0 ? '+' : '−';
+  const [x, y] = n > 0 ? [van, naar] : [naar, van];
+  const m = (+y.slice(0, 4) - +x.slice(0, 4)) * 12 + (+y.slice(5, 7) - +x.slice(5, 7)) - (+y.slice(8, 10) < +x.slice(8, 10) ? 1 : 0);
+  if (m >= 12) return s + Math.floor(m / 12) + 'j';
+  if (m >= 2) return s + m + 'm';
+  return metDagen && a < 14 ? s + a + 'd' : s + Math.floor(a / 7) + 'w';
+}
 function weekRegel(d, vandaag) {
   const n = Math.round((dagVan(periodeGrenzen(d).begin) - dagVan(periodeGrenzen(weekVan(vandaag)).begin)) / (7 * 864e5));
-  const jr = d.slice(0, 4) !== vandaag.slice(0, 4) ? " '" + d.slice(2, 4) : '', hoe = n ? aantalHoe(n) : '';
-  return { lang: (hoe ? hoe + 'w · ' : '') + weekBereik(d) + jr, kort: hoe ? hoe + ' wk' : 'deze wk' }; // "+2w · …" (12 dec)
+  const jr = d.slice(0, 4) !== vandaag.slice(0, 4) ? " '" + d.slice(2, 4) : '', hoe = n ? afstandHoe(periodeGrenzen(weekVan(vandaag)).begin, periodeGrenzen(d).begin, false) : '';
+  return { lang: (hoe ? hoe + ' · ' : '') + weekBereik(d) + jr, kort: !hoe ? 'deze wk' : /w$/.test(hoe) ? hoe.slice(0, -1) + ' wk' : hoe }; // "+2w · …" (12 dec), ver weg "+3m · …" (14 dec)
 }
 /* Een dag in de regel van een actie (12 dec; zoals een week): vanaf twee dagen het aantal dagen ervoor
    ("+3 · di 15 dec", te laat "−2 · do 10 dec"); gisteren, vandaag en morgen blijven het woord. Past het niet: alleen de
-   dag. dagHoe: "+3", "−2" of leeg. */
+   dag. dagHoe: "+3d", "−2d", "+2w", "+3m", "+1j" of leeg. */
 function dagHoe(d, vandaag) {
   const n = Math.round((dagVan(d) - dagVan(vandaag)) / 864e5);
-  return Math.abs(n) >= 2 ? aantalHoe(n) + 'd' : ''; // "+2d" (12 dec: duidelijker dan "+2")
+  return Math.abs(n) >= 2 ? afstandHoe(vandaag, d, true) : ''; // "+2d" (12 dec: duidelijker dan "+2"), verder "+2w", "+3m", "+1j" (14 dec)
 }
 /* Overal een punt (13 dec): ook na gisteren, vandaag en morgen ("morgen · ma 14 dec"), zoals na het aantal ("+3d · wo 16
    dec"). Elke regel heeft zo dezelfde vorm: hoe ver, punt, wanneer. */
@@ -8975,21 +8991,25 @@ function uitgesteldTeken() {
   l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'uitgesteld');
   return l;
 }
-/* In het blok Wacht: "tot vr 18 dec" op de plek van de datum; zonder dag niets. */
-/* "tot 18 dec": het woord tot in de accentkleur (12 dec), de dag in een eigen stukje dat inkort als het niet past. */
-function totIn(el, t) {
-  el.textContent = '';
-  const w = document.createElement('span'); w.className = 'totwoord'; w.textContent = 'tot ';
+/* De uitstelregel (14 dec), in de lijst en in het bewerkscherm: het uitstelklokje in de kleur van Later, dan de dag
+   zoals een datum ("+3d · do 17 dec") of "onbepaalde tijd". Komt hij pas na de eigen datum terug, dan staat hij meteen
+   te laat: regel en klokje rood. */
+function uitstelIn(el, w, vandaag, laat, zonderKlokje) {
+  el.textContent = ''; el.classList.toggle('laat', !!laat);
   const d = document.createElement('span'); d.className = 'pasblok';
-  el.append(w, d); dagIn(d, '', t);
+  if (zonderKlokje) el.append(d); // het bewerkscherm: daar is het klokje de knop ervoor
+  else { const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = icoon('UITSTEL', { kleur: laat ? LAAT_KLEUR : KLEUR.filterLater, maat: 16 }); el.append(ic, d); }
+  if (w === '1') d.textContent = 'onbepaalde tijd'; else dagIn(d, '', dagRegel(w, vandaag));
 }
+/* Uitgesteld tot na de eigen datum (de laatste dag van de periode): dan komt hij te laat terug. */
+const uitstelTeLaat = (w, datum) => !!w && w !== '1' && !!datum && w > periodeGrenzen(datum).eind;
 /* De regels van een item in het blok Uitgesteld (12 dec): eerst de eigen datum zoals in de lijst (ook te laat:
-   zo verloopt er niets ongezien), daaronder op een eigen regel "tot …"; zonder dag (uitgesteld tot je hervat) geen
-   tot-regel. Geeft { eigen, tot } (elk een element of null). */
+   zo verloopt er niets ongezien), daaronder op een eigen regel de uitstelregel (14 dec: ook zonder dag).
+   Geeft { eigen, tot } (eigen een element of null). */
 function uitgesteldRegel(x, vandaag) {
   const eigen = x.datum ? wanneerRegel(x, vandaag, x.eind && x.eind < vandaag ? 'laat' : 'uitgesteld') : null; // te laat: rood, zoals in de lijst
-  let tot = null;
-  if (x.uitgesteld !== '1') { tot = document.createElement('span'); tot.className = 'uitgesteldtot'; totIn(tot, periodeRegel(x.uitgesteld, vandaag)); }
+  const tot = document.createElement('span'); tot.className = 'uitgesteldtot';
+  uitstelIn(tot, x.uitgesteld, vandaag, uitstelTeLaat(x.uitgesteld, x.datum));
   return { eigen, tot };
 }
 function naamMetTeken(rij, teken) { let nr = rij.querySelector('.nmrij'); if (!nr) { nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm); } nr.append(teken); }
@@ -11205,8 +11225,12 @@ function tekenUitgesteld() {
   const w = bewerkStand.uitgesteld, vandaag = datumTekst(new Date()), t = $('uitgesteldTekst'), wd = $('uitgesteldDatum');
   kn.setAttribute('aria-pressed', String(!!w));
   t.textContent = '';
-  if (w && w !== '1') totIn(t, periodeRegel(w, vandaag)); else t.textContent = 'Uitstellen';
+  if (w) uitstelIn(t, w, vandaag, uitstelTeLaat(w, bewerkStand.soort === 'actie' ? bewerkStand.datum : ''), true); else { t.textContent = 'Uitstellen'; t.classList.remove('laat'); }
   t.classList.toggle('grijs', !w);
+  /* De pijlen (14 dec, zoals bij de datum): alleen als uitstellen aan staat. Eerder dan morgen is onbepaalde tijd,
+     later dan onbepaalde tijd is morgen. */
+  const pl = $('uitstelPijlen'); pl.hidden = !w; $('uitgesteldVeld').classList.toggle('metpijlen', !!w);
+  pl.querySelector('[data-stap="-1"]').disabled = w === '1';
   wd.min = verschuif(vandaag, 1, 'dag'); wd.value = w && w !== '1' ? w : '';
 }
 /* Kop, Wanneer/Herhalen en de omzetknop volgens bewerkStand.soort. */
@@ -11214,7 +11238,7 @@ function tekenSoort() {
   const notitie = bewerkStand.soort === 'notitie';
   $('actieKop').textContent = notitie ? 'Notitie' : 'Actie';
   $('wanneerVeld').hidden = notitie;
-  if (notitie) { $('herhaalVeld').hidden = true; $('datumVeld').hidden = true; } else tekenWanneer();
+  if (notitie) { $('herhaalVeld').hidden = true; $('datumVeld').hidden = true; tekenUitgesteld(); } else tekenWanneer();
   const k = $('actieOmzetten');
   k.innerHTML = notitie ? BLAADJE_VOL : ACTIE_VOL;
   k.setAttribute('aria-label', notitie ? 'Omzetten naar actie' : 'Omzetten naar notitie');
@@ -11461,11 +11485,18 @@ function actieOpenen(id, b) {
     '<div class="veld" id="lijstVeld"><span class="vh" id="lijstLabel">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
     (a.b || centraalModel.mappen.size ? '<div class="veld"><span class="vh" id="mapLabel">Map</span><button class="kiesveld" id="actieMap" type="button" aria-labelledby="mapLabel actieMap"><span class="mapplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' : '') +
     /* Wacht (11 dec): de zandloper zet het aan of uit; de dag ernaast is niet verplicht. Alleen bij een open item. */
-    (a.open ? '<div class="veld" id="uitgesteldVeld"><span class="metic"><button class="vakic" id="uitgesteldKnop" type="button" aria-label="Uitstellen"></button><span class="datumveld uitgestelddatum"><span id="uitgesteldTekst"></span><input id="uitgesteldDatum" type="date" aria-label="Uitstellen tot"></span></span></div>' : '');
+    (a.open ? '<div class="veld" id="uitgesteldVeld"><span class="metic"><button class="vakic" id="uitgesteldKnop" type="button" aria-label="Uitstellen"></button><span class="datumveld uitgestelddatum"><span id="uitgesteldTekst"></span><input id="uitgesteldDatum" type="date" aria-label="Uitstellen tot"></span><span id="uitstelPijlen" hidden><button type="button" data-stap="-1" aria-label="Dag eerder terug">' + PIJL_TERUG + '</button><button type="button" data-stap="1" aria-label="Dag later terug">' + PIJL_TERUG + '</button></span></span></div>' : '');
   if (a.open) {
     $('uitgesteldKnop').innerHTML = icoon('UITSTEL');
     $('uitgesteldKnop').addEventListener('click', () => { bewerkStand.uitgesteld = bewerkStand.uitgesteld ? '' : '1'; tekenUitgesteld(); });
     const wd = $('uitgesteldDatum');
+    for (const k of $('uitstelPijlen').children) k.addEventListener('click', () => {
+      const w = bewerkStand.uitgesteld, morgen = verschuif(datumTekst(new Date()), 1, 'dag'), stap = +k.dataset.stap;
+      if (!w) return;
+      if (w === '1') { if (stap > 0) bewerkStand.uitgesteld = morgen; }
+      else { const n = verschuif(w, stap, 'dag'); bewerkStand.uitgesteld = n < morgen ? '1' : n; }
+      tekenUitgesteld();
+    });
     wd.addEventListener('change', () => { bewerkStand.uitgesteld = periodeSoort(wd.value) === 'dag' ? wd.value : bewerkStand.uitgesteld ? '1' : ''; tekenUitgesteld(); });
     wd.addEventListener('click', (e) => { if (e.pointerType === 'touch' || e.pointerType === 'pen' || typeof wd.showPicker !== 'function') return; e.preventDefault(); try { wd.showPicker(); } catch (x) { /* niet toegestaan: dan zoals de browser het doet */ } });
     tekenUitgesteld();
@@ -11557,6 +11588,7 @@ const HERHAAL_KLEUR = KLEUR.herhaal; // de herhaalknoppen en het woord Herhalen,
 function herhaalBij(soort) { return soort === 'dag' ? 'week' : soort; }
 function tekenWanneer() {
   const vandaag = datumTekst(new Date()), soort = periodeSoort(bewerkStand.datum);
+  tekenUitgesteld(); // rood als hij pas na de (nieuwe) eigen datum terugkomt
   segment($('wanneerSoort'), [['dag', 'Dag'], ['week', 'Week'], ['maand', 'Maand'], ['kwartaal', 'Kw.'], ['jaar', 'Jaar']], soort, (s) => {
     /* Nog een tik op de gekozen periode: geen datum (geen knop n.v.t. meer). */
     if (s && s === soort) s = '';

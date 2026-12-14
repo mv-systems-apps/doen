@@ -1360,3 +1360,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   werkte niet lekker; in Kladblok ging het goed. Uitgezocht: OneNote herkent bij plakken alleen zijn eigen hokjes
   (data-tag werkt alleen via de Graph-API). Keuze van de gebruiker: gewoon de tekst, "minder mooi maar heel effectief".
   naarKlembord schrijft alleen nog writeText; notitieHtml en de bijbehorende tests en mutaties zijn weg.
+
+## 18fn — 135295E-009: datumregel en uitstelregel (14 dec)
+- Voorstel op verzoek, per punt gekozen. (1) Een oplopende schaal voor "hoe ver", overal: dagen tot twee weken, weken
+  tot twee maanden, maanden tot een jaar, dan jaren; naar beneden afgerond (">2w" vond hij te gezocht), maanden op de
+  kalender (afstandHoe; vervangt aantalHoe met >99). (2) De uitstelregel: het klokje in de kleur van Later en de dag
+  zoals een datum, zonder "tot" (uitstelIn). (3) Zonder dag "onbepaalde tijd" (gekozen uit acht teksten). (4) Het veld
+  blijft onderaan in het bewerkscherm. (5) In het veld ‹ › zoals bij de datum. (6) Zonder dag "onbepaalde tijd", ‹ uit,
+  › is morgen; eerder dan morgen is weer onbepaald. (7) Uitgesteld tot na de eigen datum: rood (uitstelTeLaat), ook in
+  het veld; tekenWanneer en tekenSoort tekenen het veld mee.
+- De pijl rechts draait via de opmaak (een tweede svg-tekst buiten ICOON mag niet). Tests: 5z49 (schaal met vaste
+  data), 5zDU (regel, rood, pijlen), opmaak (klokje gelijk met de naam, pijlen midden in het veld).
