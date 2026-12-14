@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (14-12-2026): in gebruik, versie 135295E-009, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (14-12-2026): in gebruik, versie 135295E-010, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -414,6 +414,8 @@ het doosje van Gedaan.
 - Kop: links wisselknop (toont wat het item is, een tik zet om) en oog (leesvenster eroverheen, slaat niets op);
   rechts punaise, !, ↓ (in de notitie: de drie notitieknoppen) en kruisje. Wat niet past valt weg en staat in het
   leesvenster. Rechts staan in het bewerkscherm en het leesvenster dezelfde knoppen in dezelfde volgorde (6 dec).
+  Zo ook het Gedaan-venster (14 dec, versie 135295E-010): tijdens het typen in de notitie maakt de vlag (Volgen) plaats
+  voor de notitieknoppen; het doosje en het kruisje blijven (de vlag duwde het kruisje uit beeld).
 - Velden: Naam (zonder label), Notitie, datumveld (kalendericoon = naar nu, pijlen ‹ ›), Dag/Wk/Mnd/Kw/Jr met
   Herh. (bij een actie), Link (icoon opent hem), Lijst, Map (een andere map = verplaatsen). Onderin prullenbak en Opslaan.
 - Lijst-veld en Welke lijst? zonder lijst (7 dec): alleen een grijs vraagteken, rechtop; "Zonder lijst" voor de schermlezer.

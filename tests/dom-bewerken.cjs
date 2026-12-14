@@ -527,6 +527,10 @@ module.exports = async () => {
     controle('notitie afronden: gedaan', !!rec('is003').klaar);
     w.eval("gedaanBewerken('is004', 'item')"); await stil(60);
     const inGedaan = !d.querySelector('#keuze #actieAfronden') && !d.getElementById('actieAfronden');
+    { const vl = () => d.querySelector('#keuze .kop .lsvolg'), nk = () => d.querySelector('#keuze .kop .notknoppen'), ne = d.getElementById('lzNotitie');
+      const rust0 = !!vl() && !vl().hidden; ne.focus(); await stil(20); const typ = vl().hidden && !nk().classList.contains('verstopt') && !!d.querySelector('#keuze .kop .kruis');
+      ne.blur(); await stil(20);
+      controle('Gedaan-venster (14 dec): tijdens het typen in de notitie maakt de vlag plaats voor de notitieknoppen (zoals de knoppen in het bewerkscherm); het kruisje blijft; daarna is de vlag terug', rust0 && typ && !vl().hidden && nk().classList.contains('verstopt'), [rust0, typ, vl().hidden].join()); }
     w.eval('sluitKeuze()'); w.__doen.actieOpenen('is004'); await stil(60);
     controle('een item dat al gedaan is: geen rondje, niet in het bewerkvenster van Gedaan en niet in het bewerkscherm', inGedaan && !kn());
     w.close();

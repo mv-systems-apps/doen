@@ -1294,6 +1294,7 @@ M = [
     ('vinklijst: knop zet een streepje', "waar === 'vink' ? '[ ] ' :", "waar === 'vink' ? '- ' :"),
     ('notitiemenu: geen lijn onder Tag', ".concat(waar === 'tag' ? ['-'] : [])", ".concat([])"),
     ('klembord: toch een opgemaakte versie bij een notitie met lijstjes', "  const kaal = () => { try { navigator.clipboard.writeText(tekst)", "  if (wat === 'Notitie' && /^- /m.test(tekst) && navigator.clipboard.write) { navigator.clipboard.write([{}]).then(() => klaar(true)); return; }\n  const kaal = () => { try { navigator.clipboard.writeText(tekst)"),
+    ('gedaan: de vlag blijft staan tijdens het typen', "vk.className = 'icoonknop klein lsvolg wijktvoornot';", "vk.className = 'icoonknop klein lsvolg';"),
     ('filters: Nu op vandaag niet groen', "filterKleuren(b, aan, (dag && !morgen) || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag", "filterKleuren(b, aan, FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag"),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lichtDag) b.classList.add('licht');", ""),

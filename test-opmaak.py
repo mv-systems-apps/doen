@@ -566,6 +566,14 @@ async def main():
           bewerkStand.uitgesteld = ''; tekenUitgesteld(); const uit = sw(); bewerkStand.uitgesteld = verschuif(datumTekst(new Date()), 4, 'dag'); tekenUitgesteld(); const aan = sw(), tot = document.querySelector('#uitgesteldTekst .totwoord');
           const res = [aan > uit + 0.5, !tot].join('/') + ' ' + uit + '>' + aan; bewerkStand.uitgesteld = ''; actieDicht(); await w(); return res; }''')
         check('uitstellen aan in het bewerkscherm: het icoon duidelijk dikker dan uit; geen woord "tot" meer (14 dec)', r.startswith('true/true'), r)
+        # Gedaan-venster (14 dec, gemeld): tijdens het typen in de notitie past alles in de kop, het kruisje in beeld.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)); const a = acties.find((x) => x.open && !x.herhaal), kl = tijdstipTekst(new Date()); handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: '', nieuw: kl }], a.b)); await w();
+          const g = gedaanRegels().find((x) => x.id === a.id); if (!g) return 'geen gedaan item';
+          gedaanBewerken(g.id, g.bron); await w(); const k = document.querySelector('#keuze .kop'), n = document.getElementById('lzNotitie'); n.focus(); await w();
+          const kr = k.querySelector('.kruis').getBoundingClientRect(), kb = k.getBoundingClientRect(), nb = [...k.querySelectorAll('.notknop')].filter((b) => b.offsetParent).length;
+          const smal = [...k.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().width < 36).map((b) => b.getAttribute('aria-label'));
+          const res = [kr.right <= kb.right + 1 && kr.left >= kb.left, k.scrollWidth <= k.clientWidth + 1, nb, smal.join(',') || 'geen'].join('/'); n.blur(); sluitKeuze(); handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: kl, nieuw: '' }], a.b)); await w(); return res; }''')
+        check('Gedaan-venster: tijdens het typen in de notitie het kruisje in beeld, de kop loopt niet over, de vijf notitieknoppen staan er en geen knop is platgedrukt (de vlag)', r == 'true/true/5/geen', r)
         # De uitstelregel in de lijst (14 dec): het klokje 16 px op de plek van het icoon van de datumregel, de tekst grijs zoals die regel.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); const a = window.__doen.acties.find((x) => !x.herhaal && x.open); window.__doen.handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'uitgesteld', oud: '', nieuw: verschuif(datumTekst(new Date()), 4, 'dag') }], a.b));
           window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w(); for (const k of document.querySelectorAll('#doenLijst [data-blok="uitgesteld"] [data-klapkop][aria-expanded="false"], #doenLijst [data-blok="uitgesteld"] .klappijl[aria-expanded="false"]')) k.click(); await w();

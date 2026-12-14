@@ -1371,3 +1371,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   het veld; tekenWanneer en tekenSoort tekenen het veld mee.
 - De pijl rechts draait via de opmaak (een tweede svg-tekst buiten ICOON mag niet). Tests: 5z49 (schaal met vaste
   data), 5zDU (regel, rood, pijlen), opmaak (klokje gelijk met de naam, pijlen midden in het veld).
+- Ook tests/datumvormen.json opnieuw vastgelegd (alleen het getal vooraan veranderde: "+40d" → "+5w", ">99d" → "+1j").
+
+## 18fo — 135295E-010: Gedaan-venster, vlag wijkt voor de notitieknoppen (14 dec)
+- Gemeld: in het Gedaan-venster nemen de notitieknoppen te veel ruimte. Gezien: de vlag bleef staan en duwde het
+  kruisje uit beeld. Vier opties voorgelegd (zelfde regel als het bewerkscherm, schermvullend, zwevende balk boven het
+  toetsenbord, één opmaakknop); gekozen A. De vlag heeft de klasse wijktvoornot en telt mee in de wissel van de
+  notitieknoppen (geen merkknop: die krijgt uit een andere kleur). Tests: 5zDS (jsdom) en opmaak (kruisje in beeld).

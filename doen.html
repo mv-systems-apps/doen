@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-FfCPOwtNDJngjM0SW9qGqgS1HxZxOvO5t4Q7wLQgJYQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-wrWm4KNIRpI1l7CNGFqXkypcRPJHrBXbMNn9go1JujI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1062,7 +1062,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295E-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295E-010</div>
   </section>
 </main>
 
@@ -7883,7 +7883,8 @@ function notitieKnoppen(vak, na) {
     const zien = metToetsen || document.activeElement === vak || rij.contains(document.activeElement), kop = rij.parentElement;
     rij.classList.toggle('verstopt', !zien); if (kop) kop.classList.toggle('metnot', zien);
     /* De merkknoppen wisselen met de notitieknoppen; wat niet past (smal scherm, toetsenbord) gaat weg, van rechts af. */
-    const merk = kop ? [...kop.querySelectorAll('.merkknop')] : [];
+    /* Ook de vlag in het Gedaan-venster (14 dec): die duwde het kruisje uit beeld. Geen merkknop (andere kleur uit). */
+    const merk = kop ? [...kop.querySelectorAll('.merkknop, .wijktvoornot')] : [];
     /* Hoeveel er passen: dezelfde rekensom als het leesvenster (merkInKop), zodat niets dubbel of nergens staat. */
     const past = merkInKop();
     merk.forEach((m, i) => { m.hidden = (zien && !metToetsen) || i >= past; });
@@ -8973,7 +8974,7 @@ function volgTeken() {
 const VLAG_KNOP = (aan) => icoon('VLAG', { kleur: aan ? KLEUR.filterNu : ACCENT, vul: aan ? KLEUR.filterNu : 'none', maat: 24 });
 function volgKnop(kop, x) {
   const vk = document.createElement('button'); let aan = !!x.volg;
-  vk.type = 'button'; vk.className = 'icoonknop klein lsvolg'; vk.setAttribute('aria-label', 'Volgen');
+  vk.type = 'button'; vk.className = 'icoonknop klein lsvolg wijktvoornot'; vk.setAttribute('aria-label', 'Volgen');
   const zet = () => { vk.setAttribute('aria-pressed', String(aan)); vk.innerHTML = VLAG_KNOP(aan); };
   zet();
   vk.addEventListener('click', () => { volgWissel(x.a); aan = !aan; zet(); });
