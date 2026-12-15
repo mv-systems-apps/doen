@@ -147,6 +147,11 @@ controle('regel: opslagsleutels (review techniek punt 13): elke vaste sleutel di
 });
 /* Alleen voor de eigen doen.html van de repo (ontwerp.md hoort bij die versie). */
 const EIGEN_APP = path.resolve(APP) === path.join(__dirname, 'doen.html');
+if (EIGEN_APP) controle('regel: ontwerp.md beschrijft de app zoals hij nu is (review 15 dec): geen datums of versienummers, behalve in de statusregel en in voorbeelden tussen aanhalingstekens (de geschiedenis staat in bouwlog.md)', () => {
+  const regels = fs.readFileSync(path.join(__dirname, 'ontwerp.md'), 'utf8').split('\n').filter((r) => !r.startsWith('Status ('));
+  const fout = regels.map((r) => r.replace(/"[^"]*"/g, '')).filter((r) => /\b\d{1,2} (nov|dec)\b|\bversies? [0-9A-F]{3,}/.test(r));
+  return !fout.length || fout.length + ' regel(s): ' + fout.slice(0, 3).map((r) => r.slice(0, 80)).join(' | ');
+});
 if (EIGEN_APP) controle('regel: ontwerp.md (review techniek punt 14): de statusregel noemt het versiestempel en het formaat van doen.html', () => {
   const ontwerp = fs.readFileSync(path.join(__dirname, 'ontwerp.md'), 'utf8');
   const st = /^Status \(\d{1,2}-\d{1,2}-\d{4}\): in gebruik, versie ([0-9A-F]+-[0-9A-F]+), formaat ([0-9A-F]+-[0-9A-F]+)\./m.exec(ontwerp);

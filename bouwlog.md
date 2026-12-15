@@ -1426,3 +1426,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   typen, 320/360/1200 px: kruisje in beeld, geen overloop, niets platgedrukt (faalde op de oude code bij 320 px typen).
 - T6: 29 keer de mapopzet vervangen door maakMap (bestond al in hulp-dom.cjs). T8: tests/dom-lijsten2.cjs (tweede helft
   van Lijsten), ONDERWERPEN en de volgorde in doen-dom.cjs; op GitHub TEGELIJK=4.
+
+## 18fu — 135295F-004: vijf grote functies opgedeeld (review T4/T7), ontwerp.md zonder datums (T2) (15 dec)
+- tekenLog: gedaanMaandSectie, gedaanDagSectie, gedaanRegelKnop. gedaanBewerken: gedaanPlekVelden, datumTijdTonen,
+  gedaanWijzigVraag. notitieKnoppen: notitieLeesstand, notitieBewerken. syncRonde: syncMagNu, volgendeRondePlannen.
+  actieOpenen: uitstelVeldBij, bewerkVeldenBij. Gedrag gelijk (volledige reeks groen); zeven ankers opnieuw verankerd.
+- ontwerp.md: 149 datum- en versieverwijzingen weg (haakjes met alleen een datum of versie weg, gemengde haakjes zonder
+  het datumdeel, enkele zinnen met geschiedenis weg); voorbeelden van de datumregel blijven tussen aanhalingstekens.
+  Kerntest: geen datums of versies buiten de statusregel en aanhalingstekens.
