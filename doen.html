@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-1wwLmVQk/alBvs1iPNqZx2ztWbdxg+aY2PEN34QwOwg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-I6duo5DFZYc+ITY2Ipc6/+bq9HsP3vPeFSU2GRjqg3U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -192,6 +192,7 @@
   #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* links omzetten (8 dec: het oog weg); zonder notitieknoppen de rest naar rechts */
   #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
+  .krap .notknoppen{flex:0 1 auto;min-width:188px;gap:2px} .krap .notknoppen .notknop{flex:0 1 44px;min-width:36px} /* kopIndelen: past het met alle merkknoppen weg nog niet (320 px), dan de vijf notitieknoppen iets smaller (5 x 36 + 4 x 2) */
   #actieScherm .wdkop .notknop svg{width:24px;height:24px}
   /* De datum: als een invoerveld, met het kalendericoon links, de datum links en de pijlen samen rechts. */
   #wanneerBlader.blader{height:48px;border:2px solid var(--veldrand);border-radius:var(--r);padding-left:0;box-sizing:border-box}
@@ -1076,7 +1077,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295F-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295F-003</div>
   </section>
 </main>
 
@@ -6512,6 +6513,7 @@ document.addEventListener('focusin', (e) => {
 /* zonderLaag: geen eigen stap in de geschiedenis (alleen de vraag Doen afsluiten?). */
 function keuzeTonen(k, zonderLaag) {
   document.body.appendChild(k);
+  setTimeout(kopsIndelen, 0); // als de knoppen in de kop er staan (die komen soms net na het tonen)
   greepjeAan(k);
   /* Focus in het paneel en erin houden (Tab gaat rond), zodat een schermlezer of
      toetsenbord niet achter het paneel belandt. */
@@ -8020,13 +8022,7 @@ function notitieKnoppen(vak, na) {
   let stand = () => {
     const zien = metToetsen || document.activeElement === vak || rij.contains(document.activeElement), kop = rij.parentElement;
     rij.classList.toggle('verstopt', !zien); if (kop) kop.classList.toggle('metnot', zien);
-    /* De merkknoppen wisselen met de notitieknoppen; wat niet past (smal scherm, toetsenbord) gaat weg, van rechts af. */
-    /* Ook de vlag in het Gedaan-venster (14 dec): die duwde het kruisje uit beeld. Geen merkknop (andere kleur uit). */
-    const merk = kop ? [...kop.querySelectorAll('.merkknop, .wijktvoornot')] : [];
-    /* Hoeveel er passen: dezelfde rekensom als het leesvenster (merkInKop), zodat niets dubbel of nergens staat. */
-    const past = merkInKop();
-    merk.forEach((m, i) => { m.hidden = (zien && !metToetsen) || i >= past; });
-    for (let i = merk.length - 1; i >= 0 && kop.scrollWidth > kop.clientWidth + 1; i--) merk[i].hidden = true; // toetsenbord: beide rijen
+    kopIndelen(kop); // de merkknoppen wijken voor de notitieknoppen; wat niet past valt weg, van rechts af
   };
   /* Enter in een opsomming (13 dec): door met een streepje, of op een lege opsommingsregel ermee stoppen. */
   vak.addEventListener('beforeinput', (e) => {
@@ -9292,10 +9288,22 @@ function prioMenuKnop(kop, id, b) {
   zet();
   kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));
 }
-function merkInKop() {
-  const kop = Math.min(window.innerWidth - 15, 612), vast = 8 + 44 + 6 + 44 + 6;
-  return Math.max(0, Math.min(4, Math.floor((kop - vast) / 48))); // vier sinds 11 dec: het rondje (afronden) staat ervoor
+/* Eén regel voor de kop van het bewerkscherm, het Gedaan-venster en het leesvenster: het icoon links en het kruisje
+   blijven altijd. De knoppen die wijken (merkknoppen, en de vlag in het Gedaan-venster: .wijktvoornot, want een
+   merkknop krijgt uit een andere kleur) maken plaats voor de notitieknoppen zolang die er staan (met het toetsenbord
+   staan beide er); wat dan niet past, valt van rechts af weg. Gemeten op de echte kop, bij openen, typen en een ander
+   formaat (kopsIndelen). */
+function kopIndelen(kop) {
+  if (!kop) return;
+  const nk = kop.querySelector('.notknoppen'), not = !!nk && !nk.classList.contains('verstopt');
+  const wijk = [...kop.querySelectorAll('.merkknop, .wijktvoornot')];
+  kop.classList.remove('krap');
+  wijk.forEach((m) => { m.hidden = not && !metToetsen; });
+  for (let i = wijk.length - 1; i >= 0 && kop.scrollWidth > kop.clientWidth + 1; i--) wijk[i].hidden = true;
+  if (kop.scrollWidth > kop.clientWidth + 1) kop.classList.add('krap'); // dan pas de notitieknoppen smaller
 }
+function kopsIndelen() { kopIndelen(document.querySelector('#actieScherm .wdkop')); const k = $('keuze'); if (k) kopIndelen(k.querySelector('.kop')); }
+bijFormaat(kopsIndelen);
 /* Wacht aan of uit vanuit het menu; uit haalt ook een dag weg. */
 function uitgesteldWissel(a) {
   const r = itemVan(a);
@@ -11662,6 +11670,7 @@ function actieOpenen(id, b) {
        gaat het item naar Gedaan (een herhalende schuift door), dus een verkeerde tik zet je met nog een tik terug. Niet
        bij een item dat al gedaan is: Gedaan en Archief hebben hun eigen venster. */
     if (r0 && !isGedaan(r0)) bewerkKopKnoppen(id);
+    setTimeout(kopsIndelen, 0);
     const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand(); }
   $('actieLijst').addEventListener('click', lijstKiezen);
   if ($('actieMap')) $('actieMap').addEventListener('click', mapVeldKiezen);

@@ -660,7 +660,7 @@ module.exports = async () => {
   if (deel('5zE1 Gedaan opent op het filter uit Instellingen (standaard Week, alle dagen open) (11 dec)')) {
     const od = onedrive('');
     const w = await startOud(od, { gedaanStandaard: undefined, gedaanOpen: undefined }); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'if001', velden: { naam: 'Vandaag af', klaar: dagTerug(0) } }, { actie: 'nieuw', soort: 'item', id: 'if002', velden: { naam: 'Eergisteren af', klaar: dagTerug(2) } },
       { actie: 'nieuw', soort: 'item', id: 'if003', velden: { naam: 'Lang geleden af', klaar: dagTerug(20) } }], huis)); await stil(80);
@@ -698,7 +698,7 @@ module.exports = async () => {
   if (deel('5zE5 vlagfilter: Alles en alles open, uit terug naar de vorige stand (12 dec)')) {
     const od = onedrive('');
     const w = await startOud(od, { gedaanStandaard: 'w', gedaanOpen: 'recent' }); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iv001', velden: { naam: 'Vandaag af', klaar: dagTerug(0), volg: '1' } }, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Eergisteren af', klaar: dagTerug(2) } },
       { actie: 'nieuw', soort: 'item', id: 'iv003', velden: { naam: 'Lang geleden af', klaar: dagTerug(20), volg: '1' } }, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Nog langer geleden af', klaar: dagTerug(21), volg: '1' } }], huis)); await stil(80);
@@ -730,7 +730,7 @@ module.exports = async () => {
   if (deel('5zEA zoektekens en zoekmenu in Gedaan (12 dec)')) {
     const od = onedrive('');
     const w = await startOud(od, { gedaanStandaard: 'w', gedaanOpen: 'alles' }); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iy001', velden: { naam: 'Gewoon af', klaar: dagTerug(0) } }, 
       { actie: 'nieuw', soort: 'item', id: 'iy003', velden: { naam: 'Gevolgd lang geleden', klaar: dagTerug(30), volg: '1' } }], huis));
@@ -767,7 +767,7 @@ module.exports = async () => {
   if (deel('5zE9 Gedaan met vlagfilter: instelling (12 dec)')) {
     const od = onedrive('');
     const w = await startOud(od, { gedaanStandaard: 'w', gedaanOpen: 'recent', gedaanVlag: '1' }); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ix001', velden: { naam: 'Vandaag af', klaar: dagTerug(0) } }, { actie: 'nieuw', soort: 'item', id: 'ix002', velden: { naam: 'Eergisteren af', klaar: dagTerug(2) } },
       { actie: 'nieuw', soort: 'item', id: 'ix003', velden: { naam: 'Lang geleden af', klaar: dagTerug(20) } }], huis)); await stil(80);
@@ -800,7 +800,7 @@ module.exports = async () => {
   if (deel('5zE6 Gedaan open: Laatste twee blijft na opnieuw starten (12 dec)')) {
     const od = onedrive('');
     const w = await startOud(od, { gedaanStandaard: 'alles', gedaanOpen: 'twee' }); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
     w.__doen.handelen(w.__doen.metDoel([0, 3, 9].map((n, i) => ({ actie: 'nieuw', soort: 'item', id: 'iw00' + i, velden: { naam: 'Af ' + n, klaar: dagTerug(n) } })), huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(120);
@@ -815,7 +815,7 @@ module.exports = async () => {
     const od = onedrive('');
     /* Dit deel gaat over de knop: het kiest zelf Alles met alleen de laatste dag open (de standaard van de app test 5zE1). */
     const w = await startOud(od, { gedaanStandaard: 'alles', gedaanOpen: 'recent' }); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ie001', velden: { naam: 'Vandaag af', klaar: dagTerug(0) } }, { actie: 'nieuw', soort: 'item', id: 'ie002', velden: { naam: 'Gisteren af', klaar: dagTerug(1) } },
       { actie: 'nieuw', soort: 'item', id: 'ie003', velden: { naam: 'Eerder af', klaar: dagTerug(3), volg: '1' } }], huis)); await stil(80);
@@ -842,7 +842,7 @@ module.exports = async () => {
   if (deel('5zDX volgen: afronden en volgen, vlag en filter in Gedaan (11 dec)')) {
     const od = onedrive('');
     const w = await startOud(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, nu = w.__doen.tijdstipTekst(new Date()), vandaag = w.__doen.datumTekst(new Date());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ix001', velden: { naam: 'Offerte' } }, { actie: 'nieuw', soort: 'item', id: 'ix002', velden: { naam: 'Al af', klaar: nu } },
       { actie: 'nieuw', soort: 'item', id: 'ix003', velden: { naam: 'Vuilnis', datum: vandaag, herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'ix004', velden: { naam: 'Ook af', klaar: nu } }], huis)); await stil(80);
@@ -941,7 +941,7 @@ module.exports = async () => {
   if (deel('5zEL maandkoppen in Gedaan (13 dec)')) {
     const od = onedrive('');
     const w = await start(od, { gedaanStandaard: 'alles', gedaanOpen: 'alles' }); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, nu = new Date(), p2 = (x) => String(x).padStart(2, '0');
     const op = (maandenTerug, dag) => { const x = new Date(nu.getFullYear(), nu.getMonth() - maandenTerug, dag); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()) + 'T10:00'; };
     const vandaagT = op(0, nu.getDate());
@@ -990,7 +990,7 @@ module.exports = async () => {
   if (deel('5zEM archief opruimen (13 dec)')) {
     const od = onedrive('');
     const w = await start(od, { gedaanStandaard: 'alles', gedaanOpen: 'alles' }); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, nu = new Date(), p2 = (x) => String(x).padStart(2, '0');
     const terug = (dagen) => { const x = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - dagen); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()) + 'T10:00'; };
     w.__doen.handelen(w.__doen.metDoel([['ra001', 'Tien dagen', 10], ['ra002', 'Twee maanden', 62], ['ra003', 'Zeven maanden', 215], ['ra004', 'Veertien maanden', 430]].map(([id, naam, dagen]) => ({ actie: 'archief', soort: 'archief', id, naam, tijd: terug(dagen) }))
@@ -1029,7 +1029,7 @@ module.exports = async () => {
   if (deel('5zFA taglijstje: instelling, schermlezer, pijltjes in een tag (14 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'tf001', velden: { naam: 'Heg', notitie: 'iets #werk' } }, { actie: 'nieuw', soort: 'item', id: 'tf002', velden: { naam: 'Gras' } }], huis)); await stil(80);
     /* De instelling. */
@@ -1075,7 +1075,7 @@ module.exports = async () => {
   if (deel('5zFG selecteren in Gedaan: meer tegelijk verwijderen (14 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, nu = new Date(), t = (dg, u) => { const x = new Date(nu); x.setDate(x.getDate() - dg); x.setHours(u, 10, 0, 0); return w.__doen.tijdstipTekst(x); };
     w.__doen.handelen(w.__doen.metDoel([
       { actie: 'nieuw', soort: 'item', id: 'ks001', velden: { naam: 'Een', klaar: t(0, 11) } }, { actie: 'nieuw', soort: 'item', id: 'ks002', velden: { naam: 'Twee', klaar: t(0, 10) } },

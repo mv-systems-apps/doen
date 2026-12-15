@@ -574,6 +574,25 @@ async def main():
           const smal = [...k.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().width < 36).map((b) => b.getAttribute('aria-label'));
           const res = [kr.right <= kb.right + 1 && kr.left >= kb.left, k.scrollWidth <= k.clientWidth + 1, nb, smal.join(',') || 'geen'].join('/'); n.blur(); sluitKeuze(); handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: kl, nieuw: '' }], a.b)); await w(); return res; }''')
         check('Gedaan-venster: tijdens het typen in de notitie het kruisje in beeld, de kop loopt niet over, de vijf notitieknoppen staan er en geen knop is platgedrukt (de vlag)', r == 'true/true/5/geen', r)
+        # Eén kopregel (review 15 dec): bewerkscherm, Gedaan-venster en leesvenster, in rust en tijdens typen, smal en breed:
+        # het kruisje in beeld, de kop loopt niet over, geen knop platgedrukt.
+        kr = []
+        for bw in (320, 360, 1200):  # smaller dan 320 passen de vijf notitieknoppen zelf niet meer
+            octx = await b.new_context(viewport={'width': bw, 'height': 760}); op = await octx.new_page()
+            await op.add_init_script(KORT); await op.goto(BASIS + 'doen.html'); await op.wait_for_timeout(500); await op.evaluate(DATA); await stil(op, 100)
+            kr.append((bw, await op.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), uit = [];
+              const kijk = (naam, kop) => { const kb = kop.getBoundingClientRect(), x = kop.querySelector('.kruis, #actieDicht'), xb = x.getBoundingClientRect();
+                const plat = [...kop.querySelectorAll('button')].filter((q) => q.offsetParent && q.getBoundingClientRect().width < 36).length;
+                uit.push(naam + ':' + (xb.width > 30 && xb.right <= kb.right + 1 && xb.left >= kb.left && kop.scrollWidth <= kop.clientWidth + 1 && !plat ? 'ok' : 'x' + Math.round(xb.right - kb.right) + '/' + (kop.scrollWidth - kop.clientWidth) + '/' + plat)); };
+              const a = acties.find((x) => x.open && !x.herhaal); toonScherm('doen'); actieOpenen(a.id); await w(); const bk = document.querySelector('#actieScherm .wdkop');
+              kijk('bewerk', bk); document.getElementById('actieNotitie').focus(); await w(); kijk('bewerk typen', bk); actieDicht(); await w();
+              actieLezen(a); await w(); kijk('lees', document.querySelector('#keuze .kop')); sluitKeuze(); await w();
+              const kl = tijdstipTekst(new Date()); handelen([{ b: a.b, actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: '', nieuw: kl }]); await w();
+              const g = gedaanRegels().find((x) => x.id === a.id); gedaanBewerken(g.id, g.bron); await w(); const gk = document.querySelector('#keuze .kop');
+              kijk('gedaan', gk); document.getElementById('lzNotitie').focus(); await w(); kijk('gedaan typen', gk); sluitKeuze(); await w();
+              handelen([{ b: a.b, actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: kl, nieuw: '' }]); return uit.join(' '); }''')))
+            await octx.close()
+        check('één kopregel: bewerkscherm, leesvenster en Gedaan-venster, in rust en tijdens typen, 320/360/1200 px: kruisje in beeld, niets loopt over of is platgedrukt', all(r.count(':ok') == 5 for _, r in kr), str(kr))
         # Selecteren in Gedaan (14 dec): de balk past (kruisje links, prullenbak rechts), hokjes midden op de eerste regel.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)); const as = acties.filter((x) => x.open && !x.herhaal).slice(0, 2), kl = tijdstipTekst(new Date());
           handelen(as.map((a) => ({ b: a.b, actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: '', nieuw: kl }))); await w();
@@ -1474,7 +1493,7 @@ async def main():
             lijst = await op.evaluate("() => { const kp = document.querySelector('#keuze .kop'), r = kp.getBoundingClientRect(); return [...kp.querySelectorAll('.merkknop, .kruis')].every((x) => { const q = x.getBoundingClientRect(); return q.width > 0 && q.left >= r.left - 0.5 && q.right <= r.right + 0.5; }) ? [...kp.querySelectorAll('.merkknop')].map((x) => x.getAttribute('aria-label')).join() : 'buiten beeld'; }")
             ov.append((bw, kop, lees, nw, lijst)); await octx.close()
         goed = all(sorted(k + l) == ['Belangrijk', 'Onbelangrijk', 'Vastzetten'] and not set(k) & set(l) and n for (_, k, l, n, _l) in ov)
-        check('kop van het bewerkscherm: rondje, vlag, punaise en prioriteit (11 dec) passen alle vier vanaf 320 px; smaller valt de prioriteit weg; 280–1280 px', all(k == ['Afronden', 'Afronden en volgen', 'Vastzetten', 'Prioriteit'][:4 if bw >= 320 else 3] for (bw, k, l, n, _l) in ov), str([(x[0], x[1]) for x in ov]))
+        check('kop van het bewerkscherm: rondje, vlag, punaise en prioriteit (11 dec) passen alle vier vanaf 310 px (15 dec: gemeten op de echte kop in plaats van berekend); smaller valt de prioriteit weg; 280–1280 px', all(k == ['Afronden', 'Afronden en volgen', 'Vastzetten', 'Prioriteit'][:4 if bw >= 310 else 3] for (bw, k, l, n, _l) in ov), str([(x[0], x[1]) for x in ov]))
         check('leesvenster vanuit de lijst: punaise, ! en ↓ (geen Nieuw, 8 dec), alles in beeld; 280–1280 px', all(x[4] == 'Vastzetten,Belangrijk,Onbelangrijk' for x in ov), str([(x[0], x[4]) for x in ov]))
         # Met het toetsenbord (review 4 dec): notitie- en merkknoppen samen in de kop; wat daar niet past staat in het leesvenster.
         tb = []

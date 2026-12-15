@@ -1416,3 +1416,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   terug en Escape zonder lagen.
 - update_cache_version.py --versie: het volgende volgnummer van vandaag (hex), daarna cache, hash en ontwerp.md.
 - test-prestaties.py: elke meting drie keer, de mediaan telt (T9); voorbereiding (sluiten, ander tabblad) buiten de meting.
+
+## 18ft — 135295F-003: één kopregel (review T5), maakMap (T6), Lijsten in twee stukken en vier banen (T8) (15 dec)
+- kopIndelen(kop) vervangt de rekensom merkInKop (breedte geschat uit vaste maten): wijkers (.merkknop, .wijktvoornot)
+  weg tijdens typen (niet met het toetsenbord), daarna van rechts af tot de kop niet meer overloopt; past het dan nog
+  niet, klasse krap: notitieknoppen 36 px, tussenruimte 2 px (alleen rond 320 px). Aangeroepen vanuit de stand van de
+  notitieknoppen, keuzeTonen (Gedaan-venster, leesvenster), actieOpenen en bij elk formaat (bijFormaat). Gemeten past de
+  prioriteit al vanaf 310 px (de rekensom zei 320); de opmaaktest volgt de meting. Nieuwe opmaaktest: drie koppen, rust en
+  typen, 320/360/1200 px: kruisje in beeld, geen overloop, niets platgedrukt (faalde op de oude code bij 320 px typen).
+- T6: 29 keer de mapopzet vervangen door maakMap (bestond al in hulp-dom.cjs). T8: tests/dom-lijsten2.cjs (tweede helft
+  van Lijsten), ONDERWERPEN en de volgorde in doen-dom.cjs; op GitHub TEGELIJK=4.

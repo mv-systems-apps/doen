@@ -496,7 +496,7 @@ module.exports = async () => {
   if (deel('5zDS bewerkscherm: afronden met het rondje in de kop (11 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), nu = w.__doen.tijdstipTekst(new Date());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'is001', velden: { naam: 'Bellen' } }, { actie: 'nieuw', soort: 'item', id: 'is002', velden: { naam: 'Vuilnis', datum: vandaag, herhaal: 'week' } },
       { actie: 'nieuw', soort: 'item', id: 'is003', velden: { naam: 'Idee', soort: 'notitie' } }, { actie: 'nieuw', soort: 'item', id: 'is004', velden: { naam: 'Al klaar', klaar: nu } }, { actie: 'nieuw', soort: 'item', id: 'is005', velden: { naam: 'Mailen' } }], huis)); await stil(80);
@@ -541,7 +541,7 @@ module.exports = async () => {
   if (deel('5zDT inbox als eigen status: datum blijft, de knop slaat op zonder vraag (11 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), later = w.__doen.verschuif(vandaag, 9, 'dag');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Klussen' } },
       { actie: 'nieuw', soort: 'item', id: 'it001', velden: { naam: 'Vuilnis', datum: vandaag, herhaal: 'week', lijst: 'lt001' } },
@@ -597,7 +597,7 @@ module.exports = async () => {
   if (deel('5zDY kop bewerkscherm: vlag naast het rondje, punaise los, prioriteit met een menu (11 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, nu = w.__doen.tijdstipTekst(new Date());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iy001', velden: { naam: 'Offerte' } }, { actie: 'nieuw', soort: 'item', id: 'iy002', velden: { naam: 'Bellen' } },
       { actie: 'nieuw', soort: 'item', id: 'iy003', velden: { naam: 'Af', klaar: nu } }], huis)); await stil(80);
@@ -651,7 +651,7 @@ module.exports = async () => {
   if (deel('5zDQ rechtermuisknop op een filter: menu met vasthouden en dubbeltik (10 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iq001', velden: { naam: 'Bellen', datum: w.__doen.datumTekst(new Date()) } }], w.__doen.gekozen)); await stil(60);
     d.getElementById('tab-doen').click(); await stil(40);
     const rechts = async (welk) => { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 60 }); d.querySelector('#doenFilters button[aria-pressed="' + (welk || 'true') + '"]').dispatchEvent(e); await stil(60); return [...d.querySelectorAll('.rijmenu [role="menuitem"]')].map((b) => b.textContent.trim()); };
@@ -675,7 +675,7 @@ module.exports = async () => {
   if (deel('5zDP inbox: notitie in Nieuw, Naar/Uit inbox in het menu, springen (10 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lp001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'ip001', velden: { naam: 'Idee', soort: 'notitie', lijst: 'lp001' } }, { actie: 'nieuw', soort: 'item', id: 'ip002', velden: { naam: 'Snoeien', lijst: 'lp001', datum: vandaag } }], huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(40);
@@ -1034,7 +1034,7 @@ module.exports = async () => {
   if (deel('5zEZ Gedaan-venster: Wijzigingen opslaan? bij Terugzetten, Opnieuw en sluiten (14 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, nu = w.__doen.tijdstipTekst(new Date(Date.now() - 3600000)), gisteren = w.__doen.verschuif(w.__doen.datumTekst(new Date()), -1, 'dag') + 'T08:00';
     w.__doen.handelen(w.__doen.metDoel(['gz001', 'gz002', 'gz003', 'gz004', 'gz005', 'gz006', 'gz007'].map((id, i) => ({ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Klaar ' + (i + 1), klaar: nu } }))
       .concat([{ actie: 'archief', soort: 'archief', id: 'hz001', naam: 'Fiets', tijd: gisteren }]), huis)); await stil(80);
@@ -1085,7 +1085,7 @@ module.exports = async () => {
   if (deel('5zFB sneltoetsen voor de notitie: Alt+N, L, T, O, G (14 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, gisteren = w.__doen.verschuif(w.__doen.datumTekst(new Date()), -1, 'dag') + 'T08:00';
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'sn001', velden: { naam: 'Verven', notitie: 'eerst schuren\nwit' } },
       { actie: 'archief', soort: 'archief', id: 'sh001', naam: 'Fiets', tijd: gisteren }], huis)); await stil(80);
@@ -1155,7 +1155,7 @@ module.exports = async () => {
   if (deel('5zFC tijdelijke melding zweeft: gekopieerd verschuift niets (14 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'zm001', velden: { naam: 'Heg', notitie: 'schaar uit de schuur' } }], huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(40);
@@ -1182,7 +1182,7 @@ module.exports = async () => {
   if (deel('5zFF vinklijstje: knop, Enter, afvinken met een tik in leesstand en leesvenster (14 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vf001', velden: { naam: 'Inpakken', notitie: 'Weekend\n[x] Tent\n[ ] Slaapzak' } }, { actie: 'nieuw', soort: 'item', id: 'vf002', velden: { naam: 'Leeg' } }], huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(40);

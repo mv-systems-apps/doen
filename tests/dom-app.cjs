@@ -682,7 +682,7 @@ module.exports = async () => {
   if (deel('5zEF slepen met de muis naar een lijst (12 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'lv002', velden: { naam: 'Schuur' } },
       { actie: 'nieuw', soort: 'item', id: 'iv100', velden: { naam: 'Aap', lijst: 'lv001' } }, { actie: 'nieuw', soort: 'item', id: 'iv101', velden: { naam: 'Beer', lijst: 'lv001' } }, { actie: 'nieuw', soort: 'item', id: 'iv102', velden: { naam: 'Cavia', lijst: 'lv002', inbox: '1' } }, { actie: 'nieuw', soort: 'item', id: 'iv103', velden: { naam: 'Das' } }], huis)); await stil(80);
@@ -726,7 +726,7 @@ module.exports = async () => {
   if (deel('5zEE knoppen bij de muis (12 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lu001', velden: { naam: 'Tuin' } }].concat(['Aap', 'Beer', 'Cavia'].map((naam, i) => ({ actie: 'nieuw', soort: 'item', id: 'iu10' + i, velden: i === 1 ? { naam, lijst: 'lu001', prio: 'hoog' } : { naam, lijst: 'lu001' } }))), huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(60);
@@ -823,7 +823,7 @@ module.exports = async () => {
   if (deel('5zED toetsenbord in de lijst (12 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { configurable: true, get() { return this.closest('[hidden]') ? null : this.parentNode; } }); // jsdom kent geen opmaak: zichtbaar = niet verborgen
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Tuin' } }].concat(['Aap', 'Beer', 'Cavia', 'Das', 'Egel'].map((naam, i) => ({ actie: 'nieuw', soort: 'item', id: 'it10' + i, velden: { naam, lijst: 'lt001' } }))), huis)); await stil(80);
@@ -872,7 +872,7 @@ module.exports = async () => {
   if (deel('5zEC sneltoetsen voor filters, overzicht en hints (12 dec)')) {
     const od = onedrive('');
     const w = await start(od, { gedaanStandaard: 'w' }); await rust(1200); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ik101', velden: { naam: 'Vandaag', datum: vandaag } }, { actie: 'nieuw', soort: 'item', id: 'ik102', velden: { naam: 'Af', klaar: vandaag + 'T10:00', volg: '1' } }], huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(80);
@@ -956,7 +956,7 @@ module.exports = async () => {
   if (deel('5zEU vensters met velden: volle hoogte bij typen, veld met ruimte in beeld (13 dec)')) {
     const od = onedrive('actie;Schilder\n');
     const w = await start(od); await rust(1000); const d = w.document;
-    d.getElementById('kopMap').click(); await stil(30); { const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis'); }
+    await maakMap(w, d, 'Huis');
     w.eval('mapBewerken(gekozen)'); await stil(120);
     const p = d.querySelector('#keuze .paneel'), tags = d.getElementById('mapTags');
     const hoogte = (h) => { Object.defineProperty(w, 'innerHeight', { value: h, configurable: true, writable: true }); if (w.visualViewport) Object.defineProperty(w.visualViewport, 'height', { value: h, configurable: true }); w.eval('vensterHoogte()'); };

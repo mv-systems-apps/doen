@@ -7,10 +7,10 @@
    De tests staan per onderwerp in tests/dom-*.cjs, de gedeelde hulp in tests/hulp-dom.cjs. Een deel draaien:
    DEEL=5zB3 (nummer) of DEEL=archief (woord uit de titel); meerdere met komma's.
    Per onderwerp: ONDERWERP=sync (of sync,mappen) draait alleen die onderwerpen;
-   ONDERWERP=alles draait elk onderwerp in een eigen proces, twee tegelijk (TEGELIJK=1: na elkaar), met een overzicht. */
+   ONDERWERP=alles draait elk onderwerp in een eigen proces, twee tegelijk (TEGELIJK=1: na elkaar; op GitHub vier), met een overzicht. */
 'use strict';
 const path = require('path');
-const ONDERWERPEN = ["sync", "gegevens", "archief", "mappen", "lijsten", "bewerken", "app"];
+const ONDERWERPEN = ["sync", "gegevens", "archief", "mappen", "lijsten", "lijsten2", "bewerken", "app"]; // lijsten in twee stukken (review 15 dec): het grootste onderwerp bepaalde de duur
 const GEVRAAGD = (process.env.ONDERWERP || '').split(',').map((s) => s.trim()).filter(Boolean);
 
 function overzicht(regels) {
@@ -24,7 +24,7 @@ if (GEVRAAGD.length === 1 && GEVRAAGD[0] === 'alles') {
      zijn; de uitvoer komt per onderwerp in één stuk, het overzicht in de vaste volgorde. */
   const { spawn } = require('child_process');
   const tegelijk = Math.max(1, parseInt(process.env.TEGELIJK || '2', 10) || 2);
-  const rij = ['lijsten', 'bewerken', 'mappen', 'sync', 'archief', 'app', 'gegevens'].filter((o) => ONDERWERPEN.includes(o)).concat(ONDERWERPEN.filter((o) => !['lijsten', 'bewerken', 'mappen', 'sync', 'archief', 'app', 'gegevens'].includes(o)));
+  const rij = ['lijsten', 'lijsten2', 'bewerken', 'mappen', 'sync', 'archief', 'app', 'gegevens'].filter((o) => ONDERWERPEN.includes(o)).concat(ONDERWERPEN.filter((o) => !['lijsten', 'bewerken', 'mappen', 'sync', 'archief', 'app', 'gegevens'].includes(o)));
   const uitkomst = new Map();
   const een = (o) => new Promise((klaar) => {
     const k = spawn(process.execPath, [__filename], { env: { ...process.env, ONDERWERP: o } }); let uit = '';
