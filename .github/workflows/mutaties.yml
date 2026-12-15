@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  actions: read  # de vangers van de vorige runs (artefacten) lezen
 
 jobs:
   nodig:
@@ -71,5 +72,24 @@ jobs:
           node-version: '22'
       - name: testgereedschap
         run: npm install --no-save --prefix ../testenv jsdom@31 fake-indexeddb@6
+      - name: vangers van de vorige runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Welk testdeel vangt welke mutatie (mutaties-vangers.py): artefacten van eerdere runs, oudste eerst, zodat de
+          # nieuwste wint. Lukt het niet, dan draait alles gewoon zoals vroeger (alleen trager).
+          mkdir -p ../vangers
+          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq '[.artifacts[] | select(.name | startswith("vangers-")) | select(.expired | not)] | sort_by(.created_at) | .[] | .archive_download_url' > ../vangers/urls || true
+          i=0; while read -r u; do i=$((i+1)); gh api "$u" > ../vangers/$i.zip && unzip -o -q ../vangers/$i.zip -d ../vangers/$i || true; done < ../vangers/urls
+          python3 mutaties-vangers.py $(ls -d ../vangers/*/ 2>/dev/null | sort -t/ -k3 -n | sed 's#$#*.txt#') || true
       - name: DOM-mutaties
-        run: SCHIJF=$(( (${{ matrix.schijf }} - 1) * 2 + 1 + ${{ needs.nodig.outputs.helft }} ))/12 PARALLEL=4 NODE_PATH="$(cd ../testenv/node_modules && pwd)" python3 mutaties-dom.py
+        run: VANGERS_UIT="$PWD/../vangers-uit.txt" SCHIJF=$(( (${{ matrix.schijf }} - 1) * 2 + 1 + ${{ needs.nodig.outputs.helft }} ))/12 PARALLEL=4 NODE_PATH="$(cd ../testenv/node_modules && pwd)" python3 mutaties-dom.py
+      - name: vangers bewaren
+        if: always()
+        run: touch ../vangers-uit.txt; cp ../vangers-uit.txt vangers-uit.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vangers-${{ github.run_id }}-${{ matrix.schijf }}
+          path: vangers-uit.txt
+          retention-days: 14

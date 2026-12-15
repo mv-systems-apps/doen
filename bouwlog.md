@@ -1389,3 +1389,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   Alles/Geen bij). Verwijderen: één handelen met items (met hun b) en archiefregels (zonder b), één ongedaanMelding.
   De laag (menuLaag.kies) voor de terugknop; Escape met een eigen luisteraar (na menu's en vensters). Nieuw icoon
   HOKJE_DEEL. Tests: 5zFG (15 controles, 18 mutaties) en opmaak (balk, hokjes uitgelijnd, ook bij twee regels).
+
+## 18fq — mutatiereeks: het vangende deel eerst (15 dec)
+- Gevonden: sinds 11 dec is geen nachtrun afgelopen (na 5 uur afgebroken; GitHub mailt daar niet over). Oorzaak: per
+  mutatie draaien alle delen tot er één faalt; wat laat gevangen wordt kost bijna een hele reeks. Gekozen A: per mutatie
+  onthouden welk deel hem vangt (mutaties-vangers.json, 1001 uit de logs van de laatste vijf runs) en dat deel eerst
+  alleen draaien; vangt het niet meer, dan alle delen zoals altijd (uitkomst gelijk). Gemeten: 5 s in plaats van minuten.
+- Zelflerend op GitHub: elk stuk schrijft zijn vangers weg (VANGERS_UIT, artefact vangers-<run>-<stuk>, 14 dagen) en
+  leest die van de vorige runs vóór het begint (permissions actions: read). Lokaal bijwerken: python3
+  mutaties-vangers.py <uitvoer>. Let op: de volgorde in DEEL telt niet (delen draaien in de volgorde van de bestanden).
