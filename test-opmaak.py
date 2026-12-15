@@ -1282,6 +1282,15 @@ async def main():
           uit.push(Math.round(b('.selstop svg').left - k.left), Math.round(k.right - b('.selweg svg').right), Math.round(b('.selreik').left - k.left), Math.round(k.right - b('.selouder').right), Math.round(b('.kopkies svg').left - b('.selhok svg').left));
           gedaanKiesStop(); window.__doen.gedaanSluiten(); return uit.join(); }""")
         check('Gedaan: doosje en Herhaal, het kruisje, de prullenbak, de schakelaar en Ouder dan op de randen van de kaarten; kop- en regelhokje recht onder elkaar', r == '0,0,0,0,0,0,0', r)
+        # Gedaan (review punt 2): in een week, maand of jaar staat de dag naast de naam; een lange naam kapt af en loopt
+        # nooit over de datum, ook niet met het terugzet-icoon of in de selectiestand.
+        r = await pg.evaluate("""async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 120)); const d = new Date(); d.setDate(d.getDate() - 40);
+          const tijd = datumTekst(d) + 'T09:00', id = 'hlg01';
+          handelen(metDoel([{ actie: 'archief', soort: 'archief', id, naam: 'Een heel lange naam die nooit op één regel past bij de datum', tijd }], gekozen)); window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await w(); await window.__alleDagenOpen(); await w();
+          const meet = () => { const r = document.querySelector('#gedaanScherm .gedaanrij[data-id="' + id + '"]'); if (!r) return 'geen regel'; const n = r.querySelector('.nm').getBoundingClientRect(), t = r.querySelector('.wdat').getBoundingClientRect(), b = r.getBoundingClientRect(); const ic = r.querySelector('.terugic'), rand = ic && ic.offsetWidth ? ic.getBoundingClientRect().left : b.right - 14; return [n.right <= t.left, Math.abs(t.right - rand) <= 2, Math.abs((n.top + n.bottom) / 2 - (t.top + t.bottom) / 2) <= 4].join('/'); };
+          const a = meet(); gedaanKiesStart(null); await w(); const k = meet(); gedaanKiesStop(); window.__doen.gedaanSluiten();
+          handelen(metDoel([{ actie: 'weg', soort: 'archief', id }], gekozen)); return a + ',' + k; }""")
+        check('Gedaan: in een week, maand of jaar de dag naast de naam; een lange naam kapt af en loopt niet over de datum; de datum tegen het icoon of op de rand (ook bij selecteren)', r == 'true/true/true,true/true/true', r)
         # Gedaan: de vlag en Herhaal rechts, 4 px uit elkaar.
         r = await pg.evaluate("""async () => { window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await new Promise((x) => setTimeout(x, 50));
           const v = document.querySelector('#gedaanScherm .gedaanvolg').getBoundingClientRect(), h = document.querySelector('#gedaanScherm .gedaanherhaal').getBoundingClientRect(); window.__doen.gedaanSluiten();

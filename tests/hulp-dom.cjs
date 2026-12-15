@@ -231,7 +231,9 @@ async function start(od, vooraf, gedeeld, adres) {
     req.onupgradeneeded = () => req.result.createObjectStore('kv');
     req.onsuccess = () => {
       const t = req.result.transaction('kv', 'readwrite');
-      t.objectStore('kv').put({ access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() }, 'auth');
+      /* Aangemeld op de klok van het apparaat (ook met od.klokVoor), anders telt een klok ver vooruit als verlopen en meldt de app opnieuw aan. */
+      const nu = Date.now() + ((od && od.klokVoor) || 0);
+      t.objectStore('kv').put({ access: 'a', accessTot: nu + 3600e3, refresh: 'r', aangemeldOp: nu }, 'auth');
       t.objectStore('kv').put({ naam: 'Apps/doen' }, 'map');
       const kv = vooraf || {};
       for (const [k, v] of Object.entries(kv)) if (v !== undefined) t.objectStore('kv').put(v, k);

@@ -656,7 +656,10 @@ const OPBOUW = [
   ['actie-veld geen tekst', { items: { a1111: { naam: 'Bellen', notitie: 3 } } }],
   ['ongeldige datum (geen tekst)', { items: { a1111: { naam: 'Bellen', datum: 20261201 } } }],
   ['ongeldige id', { items: { 'a b': { naam: 'Bellen' } } }],
-  ['Archief met ongeldige tijd', { archief: { h1111: { naam: 'Bellen', tijd: 'gisteren' } } }]
+  ['Archief met ongeldige tijd', { archief: { h1111: { naam: 'Bellen', tijd: 'gisteren' } } }],
+  ['Archief met een dag die niet bestaat', { archief: { h1111: { naam: 'Bellen', tijd: '2026-12-32T10:00' } } }],
+  ['Archief met een maand die niet bestaat', { archief: { h1111: { naam: 'Bellen', tijd: '2025-13-01T10:00' } } }],
+  ['Archief met een uur dat niet bestaat', { archief: { h1111: { naam: 'Bellen', tijd: '2026-12-01T25:00' } } }]
 ];
 for (const [naam, delen] of OPBOUW) {
   controle('bestand (1.3): één record dat niet klopt wordt overgeslagen en ongewijzigd teruggeschreven — ' + naam, () => {

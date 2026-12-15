@@ -3,7 +3,7 @@
 const { maakMap, html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze } = require('./hulp-dom.cjs');
 
 /* De tijdlijn: alleen deze week staat per dag; oudere koppen (week, maand, jaar) staan dicht. De proeven over de regels
-   en de filters zetten na elke keer tekenen alle dichte koppen open (startOud); de koppen zelf: deel 5zFH. */
+   en de filters zetten na elke keer tekenen alle dichte koppen open (startOud); de koppen zelf: delen 5zAJ en 5zFH. */
 const startOud = async (...a) => {
   const w = await start(...a);
   w.eval("(() => { const echt = tekenLog; tekenLog = function () { for (let i = 0; i < 3; i++) { echt.apply(this, arguments); const dicht = [...document.querySelectorAll('#scherm-gedaan .gedaanlijst section')].filter((g) => g.querySelector(':scope > .klapkop [aria-expanded=\"false\"], :scope > [aria-expanded=\"false\"]')); if (!dicht.length) return; const an = gedaanAnders(); for (const g of dicht) { const k = g.dataset.groep; if (an.has(k)) an.delete(k); else an.add(k); } } }; })()");
@@ -155,9 +155,9 @@ module.exports = async () => {
     const ind = (vd) => w.eval("gedaanIndeling(gedaanRegels(), '" + vd + "')").map((g) => g.sleutel + '=' + g.titel + '=' + g.regels.map((x) => x.naam).join('') + (g.kinderen ? '[' + g.kinderen.map((k) => k.titel + '=' + k.regels.map((x) => x.naam).join('')).join(';') + ']' : '')).join(' | ');
     controle('indeling op di 15 dec: dagen, Vorige week, de rest van de maand, maanden, jaren met maanden',
       ind('2026-12-15') === "2026-12-15=Vandaag di 15 dec=A | 2026-12-14=Gisteren ma 14 dec=B | w:2026-12-07=Vorige week · 7 – 13 dec=CD | w:2026-11-30=1 – 6 dec=EF | m:2026-11=November=GH | m:2026-01=Januari=I | j:2025=2025=JK[December=J;Maart=K] | j:2024=2024=L[Juli=L]", ind('2026-12-15'));
-    controle('op di 8 dec: de vorige week begint in november en heet dus 1 – 6 dec (geknipt op de 1e), niet Vorige week', ind('2026-12-08').includes('w:2026-11-30=1 – 6 dec=EF | m:2026-11=November=GH') && !/Vorige week/.test(ind('2026-12-08')), ind('2026-12-08'));
+    controle('op di 8 dec: de vorige week loopt over de maandgrens en blijft één kop (30 nov – 6 dec); daarvoor november', ind('2026-12-08').includes('w:2026-11-30=Vorige week · 30 nov – 6 dec=EFG | m:2026-11=November=H'), ind('2026-12-08'));
     controle('op wo 2 dec: 30 nov en 1 dec zijn deze week (dagen), geen weekkoppen', ind('2026-12-02').includes('2026-12-01=Di 1 dec=F | 2026-11-30=Ma 30 nov=G | m:2026-11=November=H') && !/w:/.test(ind('2026-12-02')), ind('2026-12-02'));
-    controle('op di 3 mrt: de week van 23 feb heeft in maart één dag: "1 mrt"', w.eval("gedaanIndeling([{ naam: 'X', tijd: '2026-03-01T09:00' }], '2026-03-03')[0].titel") === '1 mrt');
+    controle('op di 10 mrt: de week van 23 feb heeft in maart één dag: "1 mrt"', w.eval("gedaanIndeling([{ naam: 'X', tijd: '2026-03-01T09:00' }], '2026-03-10')[0].titel") === '1 mrt');
     d.getElementById('tab-gedaan').click(); await stil(60);
     const hs = d.getElementById('gedaanScherm');
     const stand = () => [...hs.querySelectorAll('.gedaanlijst section')].map((g) => g.dataset.groep + (g.querySelector('.klapkop [aria-expanded]').getAttribute('aria-expanded') === 'true' ? '+' : '') + g.querySelectorAll(':scope > .lijst > .gedaanrij').length).join();
@@ -174,12 +174,40 @@ module.exports = async () => {
       d.querySelector('[data-groep="m:2025-03"] .kopbalk').click(); await stil(30);
       const r = hs.querySelector('[data-groep="m:2025-03"] .gedaanrij');
       controle('een maand open: de regels met de dag klein rechts, zonder jaar; in een dag geen datum', !!r && r.querySelector('.wdat').textContent === 'za 1 mrt' && !hs.querySelector('[data-groep="2026-12-15"] .wdat'), r && r.textContent);
+      controle('de datum staat naast de naam (de naam kapt af, nooit eroverheen), en zonder vandaag of gisteren', r.querySelector('.nmrij > .nm + .wdat') !== null && w.eval("gedaanRegelKnop({ id: 'x', naam: 'X', tijd: datumTekst(new Date()) + 'T09:00' }, datumTekst(new Date()), false, true).querySelector('.wdat').textContent") === 'di 15 dec');
       controle('tik op vandaag: dicht; gisteren blijft open', (hs.querySelector('[data-groep="2026-12-15"] .kopbalk').click(), await stil(30), /2026-12-150,2026-12-14\+1/.test(stand())), stand());
       d.getElementById('tab-doen').click(); await stil(30); d.getElementById('tab-gedaan').click(); await stil(40);
       controle('ander tabblad en terug: weer alleen vandaag open (zelf klappen geldt zolang je op het tabblad bent)', stand().startsWith('2026-12-15+1,2026-12-140') && !/j:2025\+/.test(stand()), stand()); }
     d.getElementById('gedaanZoek').value = 'k'; d.getElementById('gedaanZoek').dispatchEvent(new w.Event('input')); await stil(30);
     controle('tijdens zoeken alles open: het jaar en zijn maand met de treffer', stand() === 'j:2025+0,m:2025-03+1' && [...hs.querySelectorAll('.gedaanlijst .klapkop [aria-expanded]')].every((k) => k.getAttribute('aria-expanded') === 'true'), stand());
     w.close();
+  }
+
+  /* 5zFH. De tijdlijn op lastige dagen (15 dec, review punt 1 en 13): maandag (gisteren is zondag, in de vorige
+     week), zondag, de 1e van de maand en het begin van het jaar. Gisteren is altijd een dag; de vorige week altijd één
+     kop, ook over de maand- of jaargrens. Met een klok ver vooruit (de testaanmelding volgt die klok). */
+  if (deel('5zFH Gedaan: tijdlijn op maandag, zondag, de 1e en 2 januari (15 dec)')) {
+    const data = 'archief;A;tijd=2026-12-15T09:00\narchief;B;tijd=2026-12-14T09:00\narchief;C;tijd=2026-12-13T09:00\narchief;D;tijd=2026-12-07T09:00\narchief;E;tijd=2026-12-06T09:00\narchief;F;tijd=2026-12-01T09:00\narchief;G;tijd=2026-11-30T09:00\narchief;H;tijd=2026-11-02T09:00\n';
+    const open = async (klok, keuzes, extra) => {
+      const od = onedrive(data + (extra || '')); od.klokVoor = klok.getTime() - Date.now();
+      const w = await start(od, keuzes); await rust(800); w.document.getElementById('tab-gedaan').click(); await stil(60);
+      const stand = () => [...w.document.querySelectorAll('#gedaanScherm .gedaanlijst section')].map((g) => g.dataset.groep + (g.querySelector('.klapkop [aria-expanded]').getAttribute('aria-expanded') === 'true' ? '+' : '') + '=' + g.querySelector('.kopnaam').textContent).join(' | ');
+      return { w, stand };
+    };
+    { const { w, stand } = await open(new Date(2026, 11, 14, 12, 0), {}); // maandag, standaard En gisteren
+      controle('maandag 14 dec (standaard): vandaag en gisteren (zondag) als dag en open; de vorige week zonder zondag, dicht', stand().startsWith('2026-12-15=Morgen di 15 dec | 2026-12-14+=Vandaag ma 14 dec | 2026-12-13+=Gisteren zo 13 dec | w:2026-12-07=Vorige week · 7 – 12 dec | w:2026-11-30=1 – 6 dec | m:2026-11=November'), stand());
+      w.eval("KEUZES.gedaanOpen.lees('vorige'); gedaanSluiten(); gedaanOpenen()"); await stil(40);
+      controle('maandag met Ook vorige: ook de kop Vorige week open', /w:2026-12-07\+=Vorige week/.test(stand()), stand());
+      w.close(); }
+    { const { w, stand } = await open(new Date(2026, 11, 13, 12, 0), { gedaanOpen: 'vorige' }); // zondag
+      controle('zondag 13 dec met Ook vorige: de week (7 – 13) per dag open; de vorige week (30 nov – 6 dec, over de maandgrens) één kop, open; november dicht', /2026-12-13\+=Vandaag zo 13 dec \| 2026-12-07\+=Ma 7 dec \| w:2026-11-30\+=Vorige week · 30 nov – 6 dec \| m:2026-11=November$/.test(stand()), stand());
+      w.close(); }
+    { const { w, stand } = await open(new Date(2026, 11, 3, 12, 0), { gedaanOpen: 'vorige' }); // donderdag 3 dec
+      controle('do 3 dec met Ook vorige: 30 nov en 1 dec zijn dagen (deze week), de vorige week bestaat (23 – 29 nov) maar heeft niets; november dicht', /2026-12-01\+=Di 1 dec \| 2026-11-30\+=Ma 30 nov \| m:2026-11=November$/.test(stand()), stand());
+      w.close(); }
+    { const { w, stand } = await open(new Date(2027, 0, 2, 12, 0), { gedaanOpen: 'vorige' }, 'archief;M;tijd=2026-12-27T09:00\narchief;N;tijd=2026-12-20T09:00\narchief;O;tijd=2027-01-01T09:00\n'); // zaterdag 2 jan
+      controle('za 2 jan 2027 met Ook vorige: gisteren (1 jan) een dag, open; de vorige week (21 – 27 dec, vorig jaar) één kop, open; de rest van 2026 in de jaarkop, dicht', /^2027-01-01\+=Gisteren vr 1 jan \| w:2026-12-21\+=Vorige week · 21 – 27 dec \| j:2026=2026$/.test(stand()), stand());
+      w.close(); }
   }
 
   if (deel('5zAB Gedaan: gedane items en het archief samen, los van het filter van Lijsten (1 dec; 7 dec één logboek)')) {
@@ -661,6 +689,7 @@ module.exports = async () => {
     [...d.querySelectorAll('#gedaanOpen [role="radio"]')][1].click(); await stil(60);
     controle('En gisteren (de standaard) bewaard als leeg', !(await w.__doen.kvGet('gedaanOpen')) && w.eval('gedaanOpen') === 'twee');
     controle('omzetten: recent wordt vandaag, week en vorige blijven, iets onbekends wordt twee', w.eval("['recent', 'vandaag', 'week', 'vorige', 'w', ''].map((v) => { KEUZES.gedaanOpen.lees(v); return gedaanOpen; }).join()") === 'vandaag,vandaag,week,vorige,twee,twee');
+    { const oud = await w.__doen.kvGet('gedaanStandaard'); controle('de oude instelling Gedaan openen met is uit de opslag gehaald', oud == null, String(oud)); }
     controle('Archief opruimen staat niet meer in Instellingen (opruimen: selecteren in Gedaan)', !d.getElementById('archiefOpruimen') && !/Archief opruimen/.test(d.getElementById('scherm-instellingen').textContent));
     w.close();
   }

@@ -1466,3 +1466,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Uitlijning: de filterbalk (doosje links, Herhaal rechts) en de selectiebalk (kruisje, prullenbak, schakelaar, Ouder dan)
   staan op de randen van de kaarten eronder, zoals de filters op Lijsten; het kophokje recht boven de regelhokjes
   (opmaaktest).
+
+## 18fx — review na de tijdlijn, stap 1: tijdlijn en datums (15 dec)
+- Review (eigen + onafhankelijk), 16 punten, alle A; werkdocument review-20261215.md.
+- Punt 1: gisteren altijd een dagkop (ook op maandag); de vorige week altijd één kop, ook over de maand- of jaargrens
+  ("30 nov – 6 dec"; op maandag zonder zondag: "7 – 12 dec"); daarna de rest van de maand per week. Ook een fout
+  gevonden: vanzelf gaf undefined voor gewone weekkoppen, waardoor die met "Ook vorige" open gingen.
+- Punt 2: in week, maand en jaar de dag kort ("za 5 dec") naast de naam in een eigen rij (.nmrij); de naam kapt af.
+  In de selectiestand geen ruimte meer voor het verborgen terugzet-icoon.
+- Punt 8: bij het lezen ook een dag en tijd die bestaan (2026-12-32, 2025-13-01, 25:00 = record overgeslagen).
+- Punt 13: deel 5zFH (maandag, zondag, de 1e, 2 januari, met de klok ver vooruit); de testaanmelding volgt de
+  verschoven klok (anders stille aanmelding zonder crypto in jsdom).
+- Punt 16: de oude sleutel gedaanStandaard wordt bij het laden weggehaald (OUDE_KEUZES; leeg = null). Middernacht:
+  bestond al (vasteRonde → dagNagaan → tekenAlles → tekenLog), niets gebouwd. Jaartal in dagkop en Alt+6–8: zo gelaten.

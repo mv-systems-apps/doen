@@ -186,6 +186,8 @@ MUTATIES = [
   ('lijstenBlokken: Alleen morgen blijft binnen de week', "(actief === 'nu' && alleenVandaag === 'morgen' ? opMorgen(a.datum, vandaag) :", "(actief === 'nu' && alleenVandaag === 'morgen' ? opMorgen(a.datum, vandaag) && inFilter(a.datum, actief, vandaag) :"),
   ('opMorgen: ook vandaag', "periodeGrenzen(d).eind === verschuif(vandaag, 1, 'dag'); }", "periodeGrenzen(d).eind <= verschuif(vandaag, 1, 'dag'); }"),
   ('onbekende prioriteit komt op het scherm', "const prioVan = (r) => (r.prio === 'hoog' || r.prio === 'laag' ? r.prio : '');", "const prioVan = (r) => r.prio || '';"),
+  ('lezen: een dag die niet bestaat toegestaan', "|| periodeSoort(v.slice(0, 10)) !== 'dag' ||", "||"),
+  ('lezen: een uur dat niet bestaat toegestaan', "|| +v.slice(11, 13) > 23 ||", "||"),
   ('onbekende afvinkdatum telt als afgevinkt', "const klaarVan = (r) => (TIJDSTIP.test(r.klaar || '') ? r.klaar : '');", "const klaarVan = (r) => r.klaar || '';"),
   ('terugzetten zonder verbinding stelt het opruimen niet uit', "if (/^\\d{4}-\\d{2}-\\d{2}$/.test(dag)) model.instellingen.opruimen = { tot: dag }; }", "}"),
   ('lijstenBlokken: lege lijst ook met Herhaal aan', "(!z && !filterAan && !herhaal && (!actief || actief === 'alles'))", "(!z && !filterAan && (!actief || actief === 'alles'))"),

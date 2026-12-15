@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-qd3iaA8xua6eOAUjfZTw7ZLMhlbkfwz8xluDQoTyuVM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-c2fdOC28eTQZqJQtS6jA3HEmUG8HRW/bqj7bsx0wAWI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -624,6 +624,7 @@
   .selbalk .selweg:disabled{opacity:.35;cursor:default}
   .kiesstand .gedaanrij{position:relative;padding-left:56px}
   .kiesstand .gedaanrij .terugic{display:none}
+  .kiesstand .gedaanrij.terugbaar{padding-right:14px} /* zonder het icoon: de datum op de rand, zoals in andere regels */
   .gedaanrij .selhok{position:absolute;left:14px;top:15px;display:flex}
   .gedaanrij.metnotitie .selhok{top:6px} /* twee regels: op de hoogte van de naam */
   .gedaanrij.gekozen{background:color-mix(in srgb,var(--accent) 14%,transparent)}
@@ -638,12 +639,9 @@
   .wdkop .gedaanfilter{min-width:34px;height:40px;border:0;padding:0 7px;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:17px}
   .wdkop .gedaanfilter.licht:not(.aan){box-shadow:inset 0 0 0 2px currentColor} /* het teken staat in het zoekvak */
   /* De tijdlijn: datum klein rechts in een week, maand of jaar; een maand in de accentkleur; een jaar groter met een accentlijn. */
-  .gedaanrij.metdag{position:relative;padding-right:84px}
-  .gedaanrij .wdat{position:absolute;right:12px;top:15px;font-size:15px;color:var(--grijs);white-space:nowrap}
-  .gedaanrij.metdag.terugbaar .wdat{right:50px}
-  .kiesstand .gedaanrij.metdag .wdat{right:12px}
-  .kiesstand .gedaanrij.metdag.terugbaar{padding-right:84px}
-  .gedaanrij.metdag.terugbaar{padding-right:116px}
+  .gedaanrij .nmrij{display:flex;align-items:baseline;gap:10px;width:100%;min-width:0}
+  .gedaanrij:not(.metnotitie) .nmrij{flex:1}
+  .gedaanrij .wdat{flex:none;font-size:15px;color:var(--grijs);white-space:nowrap}
   .jaarkop .kopnaam{font-size:22px;font-weight:700}
   .gedaanjaar > .klapkop .kopbalk{border-top:2px solid var(--accent)}
   .jaarinhoud{padding:12px 0 0 8px}
@@ -1641,7 +1639,7 @@ const VELDTYPEN = {
   },
   vervallen: { lees: () => '', schrijf: () => undefined },
   tijdstip: {
-    lees: (v, k, fout) => { if (!isTekst(v) || !TIJDSTIP.test(v)) fout('ongeldige tijd'); return v; },
+    lees: (v, k, fout) => { if (!isTekst(v) || !TIJDSTIP.test(v) || periodeSoort(v.slice(0, 10)) !== 'dag' || +v.slice(11, 13) > 23 || +v.slice(14) > 59) fout('ongeldige tijd'); return v; }, // ook een dag en tijd die bestaan
     schrijf: (v) => v
   },
 
@@ -3910,7 +3908,12 @@ async function apparaatLaden() {
 }
 /* Keuzes van eerdere versies die niet meer bestaan: bij het starten weg (later in één keer op te ruimen, als elk
    apparaat daarna gestart is). */
-async function keuzesLaden() { for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k)); }
+/* Sleutels van instellingen die niet meer bestaan: bij het laden weg, zodat ze niet blijven hangen. */
+const OUDE_KEUZES = ['gedaanStandaard'];
+async function keuzesLaden() {
+  for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k));
+  for (const k of OUDE_KEUZES) if ((await kvGet(k)) != null) await kvDel(k); // alleen als hij er nog is
+}
 /* Keuzes wissen (op de telefoon en in het geheugen); alleenPerAppMap: alleen wat bij de map hoort. */
 async function keuzesWissen(alleenPerAppMap) {
   for (const k of Object.keys(KEUZES)) {
@@ -6683,23 +6686,26 @@ function gedaanTonen() {
 }
 /* Wat je zelf open- of dichtklapte (ten opzichte van wat vanzelf open staat); een ander filter begint opnieuw. */
 function gedaanAnders() { const k = gedaanStand.filter; if (!gedaanStand.anders.has(k)) gedaanStand.anders.set(k, new Set()); return gedaanStand.anders.get(k); }
-/* De tijdlijn van Gedaan: hoe ouder, hoe grover. Deze week per dag; daarvoor per week, maar alleen binnen de huidige
-   maand (geknipt op de 1e; de week vlak voor deze heet Vorige week); eerder dit jaar per maand; vorige jaren per jaar,
-   met de maanden erin. Elke regel hoort bij precies één kop. Geeft de groepen, nieuwste eerst:
+/* De tijdlijn van Gedaan: hoe ouder, hoe grover. Deze week per dag, en gisteren altijd als dag (ook op maandag);
+   daarna de vorige week als één kop, ook als die over de maand- of jaargrens loopt; dan de rest van de huidige maand
+   per week (geknipt op de 1e); eerder dit jaar per maand; vorige jaren per jaar, met de maanden erin. Elke regel hoort
+   bij precies één kop. Geeft de groepen, nieuwste eerst:
    { soort: dag|week|maand|jaar, sleutel, titel, regels, kinderen (jaar), vorige (de vorige week) }. */
 function gedaanIndeling(alle, vandaag) {
   const weekBegin = (d) => periodeGrenzen(weekVan(d)).begin, dezeWeek = weekBegin(vandaag), vorigeWeek = verschuif(dezeWeek, -7, 'dag');
-  const maandBegin = vandaag.slice(0, 8) + '01', jaar = vandaag.slice(0, 4), uit = [], per = new Map();
+  const gisteren = verschuif(vandaag, -1, 'dag'), maandBegin = vandaag.slice(0, 8) + '01', jaar = vandaag.slice(0, 4), uit = [], per = new Map();
   const maandTitel = (m) => { const t = periodeTekst(m, vandaag, false, { maand: 'lang' }).replace(/ '\d\d$/, ''); return t[0].toUpperCase() + t.slice(1); };
+  const dm = (d) => +d.slice(8) + ' ' + MAANDEN[+d.slice(5, 7) - 1];
+  const bereik = (van, tot) => (van === tot ? dm(van) : van.slice(5, 7) === tot.slice(5, 7) ? +van.slice(8) + ' – ' + dm(tot) : dm(van) + ' – ' + dm(tot));
   const groep = (sleutel, maak, in1) => { let g = per.get(sleutel); if (!g) { g = maak(); g.sleutel = sleutel; g.regels = []; per.set(sleutel, g); (in1 || uit).push(g); } return g; };
+  const dag = (d) => { const kt = dagTekst(d, periodeTekst(d, vandaag)).lang; return groep(d, () => ({ soort: 'dag', titel: kt[0].toUpperCase() + kt.slice(1) })); };
+  const vorigeTot = gisteren < dezeWeek ? verschuif(gisteren, -1, 'dag') : verschuif(dezeWeek, -1, 'dag');
   for (const x of alle) {
     const d = x.tijd.slice(0, 10);
-    if (d >= dezeWeek) { const kt = dagTekst(d, periodeTekst(d, vandaag)).lang; groep(d, () => ({ soort: 'dag', titel: kt[0].toUpperCase() + kt.slice(1) })).regels.push(x); }
-    else if (d >= maandBegin) {
-      const wb = weekBegin(d), van = wb < maandBegin ? maandBegin : wb, tot = verschuif(wb, 6, 'dag') >= dezeWeek ? verschuif(dezeWeek, -1, 'dag') : verschuif(wb, 6, 'dag');
-      const bereik = van === tot ? +van.slice(8) + ' ' + MAANDEN[+van.slice(5, 7) - 1] : +van.slice(8) + ' – ' + +tot.slice(8) + ' ' + MAANDEN[+van.slice(5, 7) - 1];
-      groep('w:' + wb, () => ({ soort: 'week', titel: (wb === vorigeWeek && van === wb ? 'Vorige week · ' : '') + bereik, vorige: wb === vorigeWeek })).regels.push(x);
-    } else if (d.slice(0, 4) === jaar) groep('m:' + d.slice(0, 7), () => ({ soort: 'maand', titel: maandTitel(d.slice(0, 7)) })).regels.push(x);
+    if (d >= dezeWeek || d === gisteren) dag(d).regels.push(x);
+    else if (d >= vorigeWeek) groep('w:' + vorigeWeek, () => ({ soort: 'week', titel: 'Vorige week · ' + bereik(vorigeWeek, vorigeTot), vorige: true })).regels.push(x);
+    else if (d >= maandBegin) { const wb = weekBegin(d), van = wb < maandBegin ? maandBegin : wb; groep('w:' + wb, () => ({ soort: 'week', titel: bereik(van, verschuif(wb, 6, 'dag')) })).regels.push(x); }
+    else if (d.slice(0, 4) === jaar) groep('m:' + d.slice(0, 7), () => ({ soort: 'maand', titel: maandTitel(d.slice(0, 7)) })).regels.push(x);
     else {
       const j = groep('j:' + d.slice(0, 4), () => ({ soort: 'jaar', titel: d.slice(0, 4), kinderen: [] }));
       j.regels.push(x); groep('m:' + d.slice(0, 7), () => ({ soort: 'maand', titel: maandTitel(d.slice(0, 7)) }), j.kinderen).regels.push(x);
@@ -6744,7 +6750,7 @@ function tekenLog() {
      week. Weken binnen de maand, maanden en jaren staan dicht. Zoeken, de vlag en herhaal: alles open (per kop toch
      hooguit 50). */
   const allesOpen = !!z || volgNu || herhaalNu;
-  const vanzelf = (g) => allesOpen || (g.soort === 'dag' ? (gedaanOpen === 'week' || gedaanOpen === 'vorige' || g.sleutel === vandaag || (gedaanOpen === 'twee' && g.sleutel === gisteren)) : g.soort === 'week' && gedaanOpen === 'vorige' && g.vorige);
+  const vanzelf = (g) => allesOpen || (g.soort === 'dag' ? (gedaanOpen === 'week' || gedaanOpen === 'vorige' || g.sleutel === vandaag || (gedaanOpen === 'twee' && g.sleutel === gisteren)) : g.soort === 'week' && gedaanOpen === 'vorige' && !!g.vorige);
   const open = (g) => allesOpen || vanzelf(g) !== gedaanAnders().has(g.sleutel);
   const klap = (g) => { const an = gedaanAnders(); if (an.has(g.sleutel)) an.delete(g.sleutel); else an.add(g.sleutel); tekenLog(); };
   const alleGroepen = groepen.flatMap((g) => [g, ...(g.kinderen || [])]);
@@ -6787,7 +6793,11 @@ function gedaanRegelKnop(x, vandaag, kies, metDag) {
   r.innerHTML = '<span class="nm"></span>';
   r.querySelector('.nm').textContent = x.naam;
   if (x.volg) { const nm = r.querySelector('.nm'), t = document.createElement('span'); t.className = 'nmt'; t.textContent = x.naam; nm.textContent = ''; nm.classList.add('metvlag'); nm.append(volgTeken(), t); r.dataset.volg = '1'; }
-  if (metDag) { const d = x.tijd.slice(0, 10), w = document.createElement('span'); w.className = 'wdat'; w.textContent = dagTekst(d, periodeTekst(d, vandaag)).lang.replace(/ '\d\d$/, ''); r.classList.add('metdag'); r.appendChild(w); } // zonder jaar: dat staat in de kop
+  if (metDag) { // de dag kort ("za 5 dec"; vandaag en gisteren hebben een eigen kop, het jaar staat in de kop) naast de naam: de naam kapt af, nooit eroverheen
+    const x0 = dagVan(x.tijd.slice(0, 10)), rij = document.createElement('span'), w = document.createElement('span');
+    rij.className = 'nmrij'; w.className = 'wdat'; w.textContent = WEEKDAGEN[x0.getDay()] + ' ' + x0.getDate() + ' ' + MAANDEN[x0.getMonth()];
+    const nm = r.querySelector('.nm'); nm.replaceWith(rij); rij.append(nm, w);
+  }
   if (x.datum) { r.classList.add('metnotitie'); r.appendChild(archiefDatumRegel(x, vandaag)); }
   if (x.notitie && notitieZonderTags(x.notitie)) { r.classList.add('metnotitie'); r.appendChild(notitieRegel({ notitie: x.notitie })); }
   { const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = x.bron ? ', terugzetten of verwijderen' : ', opnieuw of verwijderen'; r.appendChild(vh); } // naam = wat je ziet + dit (axe)
