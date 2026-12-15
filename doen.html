@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-eQtENAfwsbhiFVCoKW9B1l91jzwxtBWRwg5nH1OSF3A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-1wwLmVQk/alBvs1iPNqZx2ztWbdxg+aY2PEN34QwOwg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1076,7 +1076,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295F-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295F-002</div>
   </section>
 </main>
 
@@ -3342,15 +3342,27 @@ function deelDicht() {
   const fo = deel.focus; deel.focus = null;
   deelFocus(fo);
 }
-/* Escape (laptop): wat het kruisje of de terugknop doet, bij een paneel of een deelscherm (editor, Archief,
-   Backups, Logboek). Zijn er wijzigingen, dan eerst de vraag (via de laag, zoals bij terug). */
+/* Escape (laptop): de enige luisteraar, en hij doet wat de terugknop doet. Eerst wat meteen moet: slepen afbreken, in
+   een notitie het bewerken stoppen (escUit op het veld) en de vraag Doen afsluiten? (geen eigen stap). Daarna de bovenste
+   laag: een menu, het selecteren in Gedaan, een venster of een deelscherm (zoals het kruisje); zijn er wijzigingen, dan
+   eerst de vraag. De onderste laag (afsluiten) en het wisselen van tabblad doet Escape niet. Wat overblijft, krijgt de lijst
+   (Escape op een regel: terug naar het zoekvak). */
+function bovensteLaag() { let n = -1; for (const k of lagen.keys()) if (k > n) n = k; return n < 0 ? null : lagen.get(n); }
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.defaultPrevented) return;
-  if (!$('keuze') && !deel.el) return;
-  e.preventDefault();
-  if ($('keuze') && !$('keuze').laag) { sluitKeuze(); return; } // de vraag Doen afsluiten? heeft geen eigen stap
-  history.back();
-});
+  const a = document.activeElement, stop = () => { e.preventDefault(); e.stopPropagation(); };
+  if (sleep.bezig) { stop(); sleepStop(); return; }
+  if (a && a.escUit) { stop(); a.escUit(); return; }
+  if ($('keuze') && !$('keuze').laag) { stop(); sluitKeuze(); return; }
+  const l = bovensteLaag();
+  if (!l || l === basisLaag || l === tabLaag) return;
+  /* Meteen sluiten, zoals het kruisje (niet via history.back: dat komt later binnen, en wat er intussen gebeurt telt
+     dan niet mee). De stap in de geschiedenis wordt een dode stap; terug slaat die over. Een vraag (wijzigingen): de laag
+     blijft en de vraag komt, net als bij de terugknop. */
+  stop(); lagen.delete(l.nr);
+  const uit = l.sluit();
+  if (uit !== true) { lagen.set(l.nr, l); if (typeof uit === 'function') uit(); }
+}, true);
 window.addEventListener('popstate', (e) => {
   const nu = (e.state && e.state.doenLaag) || 0;
   const boven = Array.from(lagen.keys()).filter((n) => n > nu).sort((a, b) => b - a);
@@ -6825,11 +6837,9 @@ function gedaanKiesTik(rij, shift) {
   gedaanStand.kiesLaatst = k; // het begin van Shift+klik: de laatst aangevinkte regel
   gedaanKiesBij();
 }
-/* Escape stopt het selecteren (na de menu's en vensters, die het eerst krijgen); Delete verwijdert wat gekozen is,
-   Ctrl+A kiest alles in beeld (niet in een tekstveld). */
+/* Delete verwijdert wat gekozen is, Ctrl+A kiest alles in beeld (niet in een tekstveld); Escape stopt via de laag. */
 document.addEventListener('keydown', (e) => {
   if (!gedaanStand.kies || e.defaultPrevented || $('keuze')) return;
-  if (e.key === 'Escape') { e.preventDefault(); gedaanKiesStop(); return; }
   if (tekstFocus()) return;
   if (e.key === 'Delete' && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); gedaanKiesWeg(); }
   else if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a') { e.preventDefault(); const kies = gedaanStand.kies; gedaanStand.zicht.forEach((x) => kies.add(gedaanSleutel(x))); gedaanKiesBij(); }
@@ -7756,7 +7766,6 @@ function rijMenuBij(r) {
 }
 document.addEventListener('keydown', (e) => {
   if (!rijMenu.el) return;
-  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); rijMenuDicht(); return; }
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault(); const k = [...rijMenu.el.querySelectorAll('button')], i = k.indexOf(document.activeElement);
     k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus();
@@ -8074,11 +8083,11 @@ function notitieKnoppen(vak, na) {
   /* Altijd één icoon (13 dec): in rust het notitie-icoon (kopiëren), tijdens het bewerken op dezelfde plek het potlood,
      zonder vlak; een tik erop stopt het bewerken. Het potlood staat er alleen als er bewerkt wordt, dus aan en uit
      hoeven niet te verschillen, en het veld hoeft er niet hoger voor te zijn. Een lege notitie houdt het notitie-icoon. */
+  vak.escUit = bewerkUit; // Escape tijdens het bewerken: eerst stoppen (de centrale Escape)
   const potBij = () => {
     const aan = bewerkt() && vak.value.trim() !== '';
     vak.parentNode.classList.toggle('bewerkt', aan); pot.hidden = !aan;
   };
-  vak.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); bewerkUit(); } });
   const notMenu = (e) => {
     if (!metMuis() || e.shiftKey) return;
     e.preventDefault(); e.stopPropagation();
@@ -9809,7 +9818,6 @@ document.addEventListener('pointerup', (e) => {
   ongedaanMelding([{ vet: a.naam }, ' naar ', { vet: lijst ? m.lijsten.get(lijst).naam : 'Zonder lijst' }, '.'], metDoel(terug, a.b));
 });
 document.addEventListener('pointercancel', (e) => { if (sleep.rij && e.pointerId === sleep.pid) sleepStop(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sleep.bezig) { e.preventDefault(); e.stopPropagation(); sleepStop(); } }, true);
 /* De klik die op het loslaten volgt (losgelaten op dezelfde regel of op een kop) telt niet. */
 document.addEventListener('click', (e) => { if (sleep.slik && Date.now() < sleep.slik) { sleep.slik = 0; e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('keydown', (e) => {
@@ -10007,7 +10015,7 @@ function titelMenu(toetsen, x) {
   /* Net onder de titelbalk, onder je vinger of de muis (binnen het scherm); met het toetsenbord rechts. */
   const vw = document.documentElement.clientWidth;
   m.style.top = Math.round(document.querySelector('header').getBoundingClientRect().bottom + 4) + 'px';
-  m.hidden = false; menuLaagOpen('titel', titelMenuDicht);
+  m.hidden = false; menuLaagOpen('titel', () => { titelMenuDicht(); kopMenuTerug(); }); // terug of Escape: de focus terug op de kop
   const b = m.offsetWidth || 230; // pas zichtbaar te meten
   m.style.left = Math.round(Math.max(8, x == null ? vw - 8 - b : Math.min(vw - 8 - b, x - b / 2))) + 'px';
   if (toetsen) (m.querySelector('[aria-checked="true"]') || m.querySelector('button')).focus();
@@ -10027,7 +10035,6 @@ document.addEventListener('pointerdown', (e) => { const m = $('sorteerMenu'); if
 document.addEventListener('keydown', (e) => {
   const m = $('sorteerMenu');
   if (m.hidden) return;
-  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); titelMenuDicht(); kopMenuTerug(); return; }
   if (e.key === 'Tab') { titelMenuDicht(); return; } // de focus gaat gewoon verder
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
@@ -10963,11 +10970,10 @@ function zoekMenu(knop, vak, regels, iconen) {
   for (const x of regels) tagLijst.appendChild(knopVoor(x, false));
   if (iconen.length) { const rij = document.createElement('div'); rij.className = 'menuiconen' + (regels.length ? ' naregels' : ''); rij.setAttribute('role', 'group'); for (const x of iconen) rij.appendChild(knopVoor(x, true)); tagLijst.appendChild(rij); }
   tagLijstTonen(vak);
-  zoekMenuOpen = knop; knop.setAttribute('aria-expanded', 'true'); menuLaagOpen('zoek', zoekMenuDicht);
+  zoekMenuOpen = knop; knop.setAttribute('aria-expanded', 'true'); menuLaagOpen('zoek', () => { const k = zoekMenuOpen; zoekMenuDicht(); if (k) k.focus({ preventScroll: true }); });
 }
 /* Buiten het menu tikken of Escape: dicht. */
 document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.contains(e.target) && !zoekMenuOpen.contains(e.target)) zoekMenuDicht(); }, true);
-document.addEventListener('keydown', (e) => { if (zoekMenuOpen && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const k = zoekMenuOpen; zoekMenuDicht(); k.focus(); } }, true);
 linksKnop('doenLinks', 'doenTekst', tekenLijsten, () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', ['*', 'In favoriete mappen'], '@', '='], ['^', '!', '-', '&', '.', '#']));
 /* Gedaan (12 dec): volgen, herhaal en tag. Een regel in het archief bewaart geen prioriteit, dus ! en - zijn er niet. */
 linksKnop('gedaanLinks', 'gedaanZoek', tekenLog, () => zoekMenu($('gedaanLinks'), $('gedaanZoek'), [], ['>', '&', '#']));

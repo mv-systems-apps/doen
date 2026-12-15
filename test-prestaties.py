@@ -1,6 +1,7 @@
 """Prestatiegrens als regressietest (review 3.4): 2000 acties (met notities, tags, periodes, herhalen, gedaan) en
 500 regels in Archief in Chrome met 4x tragere processor (een middenklasse telefoon). Elke meting moet onder een ruime
-grens blijven (zo'n 2,5x de stand bij het snoeien, stap 3); te traag = FOUT.
+grens blijven (zo'n 2,5x de stand bij het snoeien, stap 3); te traag = FOUT. Elke meting drie keer, de middelste telt
+(review 15 dec: één toevallige uitschieter gaf soms een FOUT, telkens bij een andere meting).
 Gebruik: python3 test-prestaties.py   (Chrome via playwright; APP=map met doen.html)
 """
 import asyncio, http.server, threading, functools, json, sys, os
@@ -21,7 +22,7 @@ DATA = """(N) => { gekoppeld = true; const v = datumTekst(new Date()); const hs 
   for (let k = 0; k < 500; k++) hs.push({ actie: 'archief', soort: 'archief', id: 'hi' + String(k).padStart(4, '0'), naam: 'Actie ' + (k * 7 % N), tijd: verschuif(v, -Math.floor(k / 10), 'dag') + 'T10:' + String(k % 60).padStart(2, '0') });
   const t0 = performance.now(); handelen(hs); return performance.now() - t0; }"""
 MEET = """async () => {
-  const uit = {}; const m = (naam, f) => { const t0 = performance.now(); f(); const d = performance.now() - t0; uit[naam] = Math.round(d); };
+  const uit = {}; const m = (naam, f, voor) => { const ts = []; for (let i = 0; i < 3; i++) { if (voor && i) voor(); const t0 = performance.now(); f(); ts.push(performance.now() - t0); } ts.sort((a, b) => a - b); uit[naam] = Math.round(ts[1]); };
   const lay = () => document.body.offsetHeight;
   { const t = schrijfBestand(window.__doen.model); uit['rondgang gelijk'] = t === schrijfBestand(leesBestand(t).model) && !synchroniseer(t, [], new Date(), null).gewijzigd; }
   m('synchroniseer zonder wachtrij', () => synchroniseer(schrijfBestand(window.__doen.model), [], new Date(), null));
@@ -43,21 +44,21 @@ MEET = """async () => {
   /* Typen in een notitie (14 dec, review): één toets in het bewerkscherm, ook met het taglijstje open. */
   { actieOpenen(acties[5].id); const v = document.getElementById('actieNotitie'); v.focus(); const typ = (t) => { v.value += t; v.setSelectionRange(v.value.length, v.value.length); v.dispatchEvent(new Event('input')); lay(); };
     typ('een regel tekst\\n'); m('notitie: een toets', () => typ('a')); typ('\\n#'); m('notitie: een toets met het taglijstje open', () => typ('t')); uit['taglijstje open'] = !document.getElementById('tagLijst').hidden; actieDicht(); }
-  m('tab Instellingen', () => { toonScherm('instellingen'); lay(); });
-  m('tab Doen', () => { toonScherm('doen'); lay(); });
-  m('Archief openen', () => { gedaanOpenen('archief'); lay(); });
+  m('tab Instellingen', () => { toonScherm('instellingen'); lay(); }, () => { toonScherm('doen'); lay(); });
+  m('tab Doen', () => { toonScherm('doen'); lay(); }, () => { toonScherm('instellingen'); lay(); });
+  m('Archief openen', () => { gedaanOpenen('archief'); lay(); }, () => { gedaanSluiten(); lay(); });
   gedaanSluiten();
   return uit; }"""
 # Een groot archief (13 dec, review): Gedaan bijhouden mag tot 5000 regels; meten met 5000, verdeeld over ruim een jaar.
 GROOT = """async () => {
-  const uit = {}; const m = (naam, f) => { const t0 = performance.now(); f(); uit[naam] = Math.round(performance.now() - t0); };
+  const uit = {}; const m = (naam, f, voor) => { const ts = []; for (let i = 0; i < 3; i++) { if (voor && i) voor(); const t0 = performance.now(); f(); ts.push(performance.now() - t0); } ts.sort((a, b) => a - b); uit[naam] = Math.round(ts[1]); };
   const lay = () => document.body.offsetHeight, v = datumTekst(new Date()), hs = [];
   await handelen([{ actie: 'instelling', naam: 'archief', veld: 'bewaren', oud: instelling(window.__doen.model, 'archief', 'bewaren'), nieuw: '5000' }]);
   for (let k = 0; k < 4500; k++) hs.push({ actie: 'archief', soort: 'archief', id: 'hg' + String(k).padStart(4, '0'), naam: 'Gedaan ding ' + k, tijd: verschuif(v, -50 - Math.floor(k / 12), 'dag') + 'T11:' + String(k % 60).padStart(2, '0'), notitie: k % 3 ? '' : 'een notitie van gewone lengte #tag' + (k % 20) });
   await handelen(hs);
   uit['regels'] = window.__doen.model.archief.size;
-  m('groot archief: Gedaan openen', () => { gedaanOpenen('archief'); lay(); });
-  m('groot archief: filter Alles', () => { document.querySelector('.gedaantijd .gedaanfilter[data-filter="alles"]').click(); lay(); });
+  m('groot archief: Gedaan openen', () => { gedaanOpenen('archief'); lay(); }, () => { gedaanSluiten(); lay(); });
+  m('groot archief: filter Alles', () => { document.querySelector('.gedaantijd .gedaanfilter[data-filter="alles"]').click(); lay(); }, () => { document.querySelector('.gedaantijd .gedaanfilter[data-filter="w"]').click(); lay(); });
   uit['maandkoppen'] = document.querySelectorAll('#scherm-gedaan .maandkop').length;
   const z = document.getElementById('gedaanZoek'), typ = (t) => { z.value = t; z.dispatchEvent(new Event('input')); lay(); };
   m('groot archief: zoeken "d"', () => typ('d')); m('groot archief: zoeken "ding 49"', () => typ('ding 49')); m('groot archief: zoeken "#tag1"', () => typ('#tag1')); typ('');

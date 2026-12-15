@@ -383,6 +383,10 @@ controle('regel: alle meldingsnamen in één tabel M (geen dubbele waarden), ner
   const los = buiten.match(/['"`]m-[a-z0-9-]*['"`]/g) || [];
   return (paren.length >= 30 && !dubbel.length && !los.length) || ('dubbel: ' + dubbel.join() + '; los: ' + los.join());
 });
+controle('regel: Escape op één plek (review 15 dec): de centrale luisteraar (die via de lagen doet wat de terugknop doet) en de lijst (terug naar het zoekvak); geen losse Escape-luisteraars erbij', () => {
+  const n = (scripts.match(/key\s*[!=]==?\s*'Escape'/g) || []).length, centraal = /function bovensteLaag\(\)/.test(scripts) && /if \(e\.key !== 'Escape' \|\| e\.defaultPrevented\) return;\n  const a = document\.activeElement/.test(scripts);
+  return (n === 2 && centraal) || ('Escape-vergelijkingen: ' + n + (centraal ? '' : ', geen centrale luisteraar'));
+});
 controle('regel: geen dubbele namen bovenin het script (29 nov: een tweede function met dezelfde naam vervangt stil de eerste, ook in de kern)', () => {
   const namen = [...scripts.matchAll(/^(?:async )?function ([A-Za-z0-9_$]+)|^(?:const|let|var) ([A-Za-z0-9_$]+)/gm)].map((m) => m[1] || m[2]);
   const dubbel = namen.filter((n, i) => namen.indexOf(n) !== i);

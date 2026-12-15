@@ -19,7 +19,13 @@ Verder zet het de versie en het formaat in de statusregel van ontwerp.md. Daarna
 script in de CSP van doen.html (script-src zonder 'unsafe-inline',
 conventies.md); alleen dat: python3 update_cache_version.py --alleen-hash
 
+Een nieuwe versie in één opdracht (review 15 dec): python3 update_cache_version.py --versie zet eerst het stempel op
+het volgende volgnummer van vandaag (datumdeel = JJJJMMDD in hex, Nederlandse tijd; volgnummer hex, 001 op een nieuwe
+dag, na de laatst gecommitte versie) en doet daarna wat hierboven staat. Nog steeds een bewuste opdracht: alleen bij
+een wijziging die je moet zien.
+
 Gebruik:
+    python3 update_cache_version.py --versie      (nieuwe versie: stempel, cache, hash, ontwerp.md)
     python3 update_cache_version.py
     python3 ../apps-basis/check_app.py doen.html --basis ../apps-basis
 
@@ -107,6 +113,37 @@ def stempel_controle():
     sys.exit(1)
 
 
+def nieuwe_versie():
+    """Het volgende stempel: vandaag (Europe/Amsterdam) als hex van JJJJMMDD, volgnummer na dat van HEAD (zelfde dag) of
+    001. Ook als het stempel in de werkmap al is opgehoogd (zelfde dag, hoger dan HEAD): niet nog eens."""
+    import datetime, subprocess
+    try:
+        from zoneinfo import ZoneInfo
+        vandaag = datetime.datetime.now(ZoneInfo("Europe/Amsterdam")).date()
+    except Exception:
+        vandaag = datetime.date.today()
+    dag = format(int(vandaag.strftime("%Y%m%d")), "X")
+    html = HTML_PATH.read_text(encoding="utf-8")
+    nu = re.search(r'id="app-version-stamp">Versie ([0-9A-F]+)-([0-9A-F]+)<', html)
+    if not nu:
+        print("Kon het versiestempel in doen.html niet vinden.", file=sys.stderr)
+        sys.exit(1)
+    oud = None
+    try:
+        h = subprocess.run(["git", "show", "HEAD:doen.html"], cwd=HTML_PATH.parent, capture_output=True, text=True, check=True).stdout
+        oud = re.search(r'id="app-version-stamp">Versie ([0-9A-F]+)-([0-9A-F]+)<', h)
+    except Exception:
+        pass
+    basis = oud if oud else nu
+    if nu.group(1) == dag and (not oud or oud.group(1) != dag or int(nu.group(2), 16) > int(oud.group(2), 16)):
+        print(f"Het stempel staat al op {nu.group(1)}-{nu.group(2)}: niet nog eens opgehoogd.")
+        return
+    volg = format(int(basis.group(2), 16) + 1, "X").rjust(3, "0") if basis.group(1) == dag else "001"
+    nieuw = f"{dag}-{volg}"
+    HTML_PATH.write_text(html.replace(nu.group(0), f'id="app-version-stamp">Versie {nieuw}<', 1), encoding="utf-8")
+    print(f"Versiestempel: {nu.group(1)}-{nu.group(2)} -> {nieuw}")
+
+
 def main():
     stempel_controle()
     if not SW_PATH.exists():
@@ -127,7 +164,7 @@ def main():
     script_hash()
     ontwerp_status()
     print(f"Cache-versie bijgewerkt: doen-v{old_version} -> doen-v{new_version}")
-    print("Het versiestempel in doen.html is NIET aangeraakt: dat gaat met de hand.")
+    if sys.argv[1:] != ["--versie"]: print("Het versiestempel in doen.html is NIET aangeraakt (daarvoor: --versie).")
     print("Vergeet niet doen.html en sw-doen.js samen opnieuw te uploaden.")
 
 
@@ -135,5 +172,8 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--alleen-hash"]:
         stempel_controle()
         script_hash()
+    elif sys.argv[1:] == ["--versie"]:
+        nieuwe_versie()
+        main()
     else:
         main()

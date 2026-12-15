@@ -1404,3 +1404,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   (aftel 0: geen balkje, wel het vinkje; weg bij een tik of toets buiten de melding); Gedaan gebruikt het vanaf
   VEEL_WEG = 25. W5: in de selectiestand Delete en Ctrl+A (niet in een tekstveld), groep in het overzicht Sneltoetsen.
   Vanaf nu in ontwerp.md geen datums of versies meer (T2).
+
+## 18fs — 135295F-002: Escape via de lagen (review T3) en --versie (T10) (15 dec)
+- Eén capture-luisteraar (bovensteLaag): slepen, escUit op het actieve element (notitie bewerken), de vraag Doen
+  afsluiten?, dan de bovenste laag behalve de basis- en tablaag. Eerst via history.back, maar dat komt later binnen:
+  een test sloot het menu intussen zelf, de terugstap viel dan op de basislaag en vroeg "Doen afsluiten?". Nu sluit
+  Escape de laag meteen zoals het kruisje (dode stap in de geschiedenis, die terug overslaat). De losse luisteraars
+  (rijmenu, titelmenu, zoekmenu, notitie, slepen, selecteren) zijn weg; titel- en zoekmenu geven via hun laag de focus
+  terug. Kerntest: precies twee Escape-vergelijkingen (centraal en de lijst). Tests: twee bewerk-tests drukken nu twee
+  keer Escape (de eerste stopt het bewerken, zoals in een echte browser waar het doel het tekstveld is); 5zAT focus
+  terug en Escape zonder lagen.
+- update_cache_version.py --versie: het volgende volgnummer van vandaag (hex), daarna cache, hash en ontwerp.md.
+- test-prestaties.py: elke meting drie keer, de mediaan telt (T9); voorbereiding (sluiten, ander tabblad) buiten de meting.

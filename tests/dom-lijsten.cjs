@@ -860,6 +860,12 @@ module.exports = async () => {
     await kopMenu(w, d);
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('Escape: dicht', m.hidden);
+    { /* 15 dec (Escape via de lagen): met het toetsenbord geopend gaat de focus na Escape terug; zonder iets open doet Escape niets (geen "Doen afsluiten?"). */
+      const kb = d.getElementById('doenTekst'); kb.focus(); w.eval('titelMenu(true)'); await stil(10);
+      const open = !m.hidden; d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await stil(20);
+      const terug = d.activeElement === kb;
+      d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await stil(40);
+      controle('Escape via de laag: dicht en de focus terug waar hij was; daarna (niets open) doet Escape niets', open && m.hidden && terug && !d.getElementById('keuze'), [open, terug, !!d.getElementById('keuze')].join()); }
     await kopMenu(w, d);
     d.querySelector('#doenFilters button').dispatchEvent(new w.Event('pointerdown', { bubbles: true })); await stil(20);
     controle('ernaast tikken: dicht', m.hidden);

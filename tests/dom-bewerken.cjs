@@ -91,7 +91,7 @@ module.exports = async () => {
     wE.__doen.actieOpenen(id); await stil(30);
     { const nt = dE.getElementById('actieNotitie'), voor = nt.value; nt.focus(); [...dE.querySelectorAll('#actieScherm .notknop')].find((b) => b.getAttribute('aria-label') === 'Tag').click(); await stil(30);
       const metHek = /(^|\n)#$/.test(nt.value) && nt.value !== voor;
-      await esc();
+      await esc(); await esc(); // de eerste Escape stopt het bewerken (15 dec: focus in de notitie, zoals in de browser), de tweede sluit
       controle('alleen de knop Tag getikt: een # op de laatste regel, maar wegtikken vraagt niets en bewaart niets', metHek && dE.getElementById('actieScherm').hidden && !dE.getElementById('keuze') && (wE.__doen.acties.find((a) => a.id === id).notitie || '') === wE.eval('schoonNotitie(' + JSON.stringify(voor) + ')'), JSON.stringify(nt.value)); }
     wE.__doen.actieOpenen(id); await stil(30);
     const nm = dE.getElementById('actieNaam'); nm.value = 'Schilder mailen'; nm.dispatchEvent(new wE.Event('input'));
@@ -859,7 +859,7 @@ module.exports = async () => {
     w.__doen.actieOpenen(act('Boodschappen').id); await stil(40);
     { const n2 = d.getElementById('actieNotitie'); n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); n2.setRangeText('\n', n2.value.length, n2.value.length, 'end'); knop('Opsomming').click(); await stil(30);
       const metStreep = /\n- $/.test(n2.value);
-      d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await stil(80);
+      for (let i = 0; i < 2; i++) { d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await stil(80); } // eerst stopt het bewerken
       controle('een los streepje onderaan is geen wijziging: wegtikken vraagt niets', metStreep && d.getElementById('actieScherm').hidden && !d.getElementById('keuze'), JSON.stringify(n2.value)); }
     /* Het venster van een Gedaan-regel heeft dezelfde knoppen. */
     w.close();
