@@ -626,11 +626,11 @@ module.exports = async () => {
     const scherm = () => ['mappen', 'doen', 'gedaan', 'instellingen'].find((n) => !d.getElementById('scherm-' + n).hidden);
     const menuNamen = async () => { d.querySelector('header').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 20 })); await stil(30); const n = [...d.querySelectorAll('#sorteerMenu .nm')].map((x) => x.textContent).join(); return n; };
     const n0 = await menuNamen(); w.eval('titelMenuDicht()');
-    controle('telefoon (geen muis): het menu zonder sneltoetsen en zonder Zoeken', n0 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Donker', n0);
+    controle('telefoon (geen muis): het menu zonder sneltoetsen en zonder Zoeken', n0 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Selecteren…,Donker', n0);
     const mm = w.matchMedia; w.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(w, q));
     const n1 = await menuNamen();
     const zk = [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'zoek');
-    controle('laptop: geen sneltoetsen achter de namen (14 dec: rustiger; ze staan in het overzicht), onderaan Zoeken en Sneltoetsen als gewone menukeuzes', n1 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Donker,Zoeken,Sneltoetsen' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
+    controle('laptop: geen sneltoetsen achter de namen (14 dec: rustiger; ze staan in het overzicht), onderaan Zoeken en Sneltoetsen als gewone menukeuzes', n1 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Selecteren…,Donker,Zoeken,Sneltoetsen' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
     zk.click(); await stil(30);
     controle('Zoeken in het menu: de focus in het zoekveld, menu dicht', d.activeElement === d.getElementById('doenTekst') && d.getElementById('sorteerMenu').hidden);
     d.getElementById('doenTekst').blur();

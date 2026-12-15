@@ -1540,3 +1540,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   gedaanKiesStart zonder regel, MENU_IC.kies weg. De prullenbak in de selectiebalk pas te zien als er iets gekozen is
   (visibility, de plek blijft). Bewaren als tekst bewust niet in het menu.
 - Op verzoek: het icoon van Volg link in het menu en bij de muis in de accentkleur (was currentColor: de tekstkleur).
+
+## 18gc — 135295F-00A: meer tegelijk bewaren als tekst; Volg link boven Uitstellen (15 dec)
+- Op verzoek: de knop Bewaren als tekst in het leesvenster als eerste van de rechtergroep (links van de punaise; in
+  Gedaan links van de andere knoppen). Tests aangepast; mutatie "tekst: de knop voor het kruisje".
+- Stap 3, meer tegelijk bewaren als tekst: tekstenBewaren (filter op notitie, melding M.tekst, delenKan, anders zip),
+  zipMaken (stored, crc32, UTF-8-vlag) en crc32; Lijsten: lijstenKiesStart/Stop/Balk/Bij/Tekst, lijstenStand.kies en
+  kiesB, tekenLijsten is nu tekenLijstenKern + lijstenKiesBij, klik en veegActies kennen de selectiestand, tabWisselen
+  stopt; Selecteren… in titelMenu. Gedaan: seltekst in de selectiebalk, gedaanKiesTekst, gedaanAanmaakDag (één plek).
+  Kerntest: meldingTijdelijk nu 6 keer. Nieuw deel 5zFM (faalt op de oude code); 15 mutaties, alle gevangen. De zip ook
+  in Chromium gemaakt en met Pythons zipfile gecontroleerd.
+- Op verzoek: in het menu van een regel Volg link boven Uitstellen.
+- Op verzoek teruggedraaid: Bewaren als tekst in het leesvenster weer direct links van het kruisje.

@@ -316,7 +316,7 @@ module.exports = async () => {
       const geopend = []; w.open = (u, t, f) => { geopend.push([u, t, f].join('|')); return null; };
       const mm = await menu(rij('Metlink')), zonder = /Volg link/.test(m1);
       const kn = [...d.querySelectorAll('.rijmenu > *')].find((x) => x.textContent === 'Volg link'); if (kn) kn.click(); await stil(40);
-      controle('Volg link: na Welke lijst?/Welke map? en Naar/Uit inbox (10 dec), voor de lijn; opent de link in een nieuw tabblad; niet bij een item zonder link', /(Welke lijst\?|Welke map\?|Leesvenster),(Naar inbox|Uit inbox),Uitstellen,Volg link,\|/.test(mm) && geopend.join() === 'https://www.voorbeeld.nl/x|_blank|noopener,noreferrer' && !zonder && !d.querySelector('.rijmenu'), mm + ' ' + geopend.join());
+      controle('Volg link: na Welke lijst?/Welke map? en Naar/Uit inbox (10 dec), boven Uitstellen (15 dec); opent de link in een nieuw tabblad; niet bij een item zonder link', /(Welke lijst\?|Welke map\?|Leesvenster),(Naar inbox|Uit inbox),Volg link,Uitstellen,\|/.test(mm) && geopend.join() === 'https://www.voorbeeld.nl/x|_blank|noopener,noreferrer' && !zonder && !d.querySelector('.rijmenu'), mm + ' ' + geopend.join());
       w.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'vl111' }]); await stil(30); }
     /* Verwijderen onderaan het menu van een open item (8 dec): rood, met Ongedaan maken; niet bij een net afgevinkt item. */
     { w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vw111', velden: { naam: 'Wegdoen' } }, { actie: 'nieuw', soort: 'item', id: 'vw222', velden: { naam: 'Krabbel', soort: 'notitie' } }]); await stil(40);

@@ -987,7 +987,7 @@ module.exports = async () => {
       controle('menu van een regel in Gedaan: geen Selecteren meer (15 dec: dat doet het hokje in de titelbalk); Verwijderen de laatste', !act.kies && !ks.includes('kies') && ks[ks.length - 1] === 'weg', ks.join());
       controle('buiten de selectiestand geen balk; de filterbalk met het lege hokje', sb().hidden && !kop().classList.contains('kiest') && !!kop().querySelector('.gedaankiesknop svg')); }
     kop().querySelector('.gedaankiesknop').click(); await stil(30);
-    controle('Selecteren: één balk (kruisje, aantal, Ouder dan, prullenbak; geen schakelaar), niets gekozen; de prullenbak pas te zien als er iets gekozen is (15 dec); elke regel een hokje, behalve wat je volgt', !sb().hidden && kop().classList.contains('kiest') && tal() === '0 geselecteerd' && sb().querySelector('.selweg').classList.contains('verstopt') && w.getComputedStyle(sb().querySelector('.selweg')).visibility === 'hidden' && !sb().querySelector('.selalles') && !sb().querySelector('.selreik') && [...sb().querySelector('.selrij').children].map((x) => x.classList[0]).join() === 'selstop,seltal,selouder,selweg'
+    controle('Selecteren: één balk (kruisje, aantal, Ouder dan, tekstbestand, prullenbak; geen schakelaar), niets gekozen; de prullenbak pas te zien als er iets gekozen is (15 dec); elke regel een hokje, behalve wat je volgt', !sb().hidden && kop().classList.contains('kiest') && tal() === '0 geselecteerd' && sb().querySelector('.selweg').classList.contains('verstopt') && w.getComputedStyle(sb().querySelector('.selweg')).visibility === 'hidden' && !sb().querySelector('.selalles') && !sb().querySelector('.selreik') && [...sb().querySelector('.selrij').children].map((x) => x.classList[0]).join() === 'selstop,seltal,selouder,seltekst,selweg'
       && rij('ks002').getAttribute('aria-pressed') === 'false' && !!rij('ks001').querySelector('.selhok svg') && !rij('ks006').querySelector('.selhok svg') && !rij('ks006').hasAttribute('aria-pressed') && d.activeElement === sb().querySelector('.selstop'), tal());
     rij('ks002').click(); await stil(10);
     controle('één regel gekozen: de prullenbak te zien en aan', tal() === '1 geselecteerd' && !sb().querySelector('.selweg').classList.contains('verstopt') && !sb().querySelector('.selweg').disabled, tal());
@@ -1128,7 +1128,7 @@ module.exports = async () => {
     w.URL.createObjectURL = (f) => { gedownload = f; return 'blob:test'; }; w.URL.revokeObjectURL = () => {};
     const leesOpen = async (id) => { w.eval("actieLezen(acties.concat(notities).find((a) => a.id === '" + id + "'))"); await stil(40); return d.querySelector('#keuze .kop .lstekst'); };
     const kn = await leesOpen('kt001');
-    controle('het leesvenster van een actie: de knop Bewaren als tekst in de kop, voor het kruisje, aan', !!kn && !kn.disabled && kn.nextElementSibling === d.querySelector('#keuze .kop .kruis') && kn.getAttribute('aria-label') === 'Bewaren als tekst');
+    controle('het leesvenster van een actie: de knop Bewaren als tekst in de kop, direct links van het kruisje (15 dec), aan', !!kn && !kn.disabled && kn.nextElementSibling === d.querySelector('#keuze .kop .kruis') && kn.getAttribute('aria-label') === 'Bewaren als tekst');
     kn.click(); await stil(20);
     const inhoud = gedownload && await gedownload.text();
     controle('op de laptop (geen aanraakscherm): een download met naam, lege regel en de notitie zoals in Doen', !!gedownload && gedownload.name === '20261103 Cloud beleid RvB ETZ.txt' && inhoud === 'Cloud beleid: RvB / ETZ?\n\n- punt een\n[ ] nog doen\n*vet*' && !gedeeld, gedownload && gedownload.name + ' | ' + inhoud);
@@ -1164,6 +1164,65 @@ module.exports = async () => {
     }
     { const ic = w.eval('MENU_IC.link()'), acc = w.eval('ACCENT');
       controle('Volg link in het menu en bij de muis: het icoon in de accentkleur, zoals de andere (15 dec)', ic.includes('stroke="' + acc + '"') && !ic.includes('currentColor'), ic.slice(0, 160)); }
+    w.close();
+  }
+  /* 5zFM. Meer tegelijk bewaren als tekst (15 dec): in Lijsten via Selecteren… in het menu van de titelbalk (hokjes
+     in elke regel, de balk met kruisje, aantal en tekstbestand, geen prullenbak); in Gedaan het tekstbestand tussen
+     Ouder dan en de prullenbak. Alleen wat een notitie heeft; op een aanraakscherm het deelvenster, anders één zip.
+     En: in het menu van een regel Volg link boven Uitstellen. */
+  if (deel('5zFM meer tegelijk bewaren als tekst (15 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([
+      { actie: 'nieuw', soort: 'item', id: 'mt001', velden: { naam: 'Verslag', notitie: 'eerste', op: '2026-11-03T09:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'mt002', velden: { naam: 'Verslag?', soort: 'notitie', notitie: 'tweede', op: '2026-11-03T10:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'mt003', velden: { naam: 'Melk', op: '2026-11-04T09:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'mt004', velden: { naam: 'Link', link: 'https://example.org', op: '2026-11-04T09:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'mt005', velden: { naam: 'Klaar', notitie: 'af', klaar: '2026-12-15T09:00', op: '2026-12-01T09:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'mt006', velden: { naam: 'Ook klaar', klaar: '2026-12-15T09:10', op: '2026-12-01T09:00' } }], huis)); await stil(60);
+    let gedeeld = null, gedownload = null;
+    w.matchMedia = (q) => ({ matches: /coarse/.test(q) && w.__aanraak === true, addEventListener() {}, removeListener() {}, addListener() {} });
+    Object.defineProperty(w.navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(w.navigator, 'share', { configurable: true, value: (o) => { gedeeld = o.files; return Promise.resolve(); } });
+    w.URL.createObjectURL = (f) => { gedownload = f; return 'blob:test'; }; w.URL.revokeObjectURL = () => {};
+    w.__doen.toonScherm('doen'); w.eval("lijstenStand.filter = 'alles'; lijstenStand.dicht.clear(); tekenLijsten()");
+    const rij = (id) => d.querySelector('#doenLijst .actierij[data-id="' + id + '"]'), sb = () => d.getElementById('lijstSelBalk');
+    const mk = (r) => [...w.eval('rijMenuKeuzes')(w.eval('veegActies')(r))].filter((k) => k !== '-' && k[0] !== 'iconen').map((k) => k[3]);
+    { const m = mk(rij('mt004')); controle('menu van een regel: Volg link boven Uitstellen (15 dec)', m.indexOf('link') !== -1 && m.indexOf('link') < m.indexOf('uitgesteld'), m.join()); }
+    w.eval('titelMenu(false)'); await stil(10);
+    const kiesKnop = d.querySelector('#sorteerMenu button[data-wat="kies"]');
+    controle('Lijsten: Selecteren… in het menu van de titelbalk; geen hokje in de filterbalk', !!kiesKnop && kiesKnop.textContent.includes('Selecteren…') && !d.querySelector('#doenFilters .gedaankiesknop'));
+    kiesKnop.click(); await stil(30);
+    controle('selecteren: de balk in plaats van de filters (kruisje, aantal, tekstbestand; geen prullenbak), het tekstbestand pas bij een keuze; een hokje in elke regel, ook zonder notitie; geen rondje',
+      !!w.eval('lijstenStand.kies') && !sb().hidden && w.getComputedStyle(d.getElementById('doenFilters')).display === 'none' && [...sb().querySelector('.selrij').children].map((x) => x.classList[0]).join() === 'selstop,seltal,seltekst'
+      && sb().querySelector('.seltekst').classList.contains('verstopt') && !!rij('mt003').querySelector('.selhok svg') && !!rij('mt002').querySelector('.selhok svg') && w.getComputedStyle(rij('mt001').querySelector('.rondje')).display === 'none' && sb().querySelector('.seltal').firstChild.textContent === '0' && d.activeElement === sb().querySelector('.selstop'));
+    controle('selecteren: geen vegen of menu', Object.keys(w.eval('veegActies')(rij('mt001'))).length === 0);
+    w.eval("titelMenu(false)"); await stil(10);
+    controle('tijdens selecteren geen Selecteren… in het menu', !d.querySelector('#sorteerMenu button[data-wat="kies"]')); w.eval('titelMenuDicht()');
+    rij('mt001').querySelector('.tekst').click(); rij('mt002').click(); rij('mt003').click(); rij('mt004').click(); rij('mt004').click(); await stil(20);
+    controle('een tik vinkt aan of uit (geen bewerkscherm); het getal 3; het tekstbestand te zien', sb().querySelector('.seltal').firstChild.textContent === '3' && rij('mt001').getAttribute('aria-pressed') === 'true' && rij('mt004').getAttribute('aria-pressed') === 'false' && !sb().querySelector('.seltekst').classList.contains('verstopt') && w.eval('!bewerkStand.id'));
+    sb().querySelector('.seltekst').click(); await stil(60);
+    const mld = () => (d.getElementById('m-tekst') || {}).textContent || '';
+    let zipNamen = [], zipGoed = false;
+    if (gedownload) { const b = Buffer.from(await gedownload.arrayBuffer()), zlib = require('zlib'); const eind = b.length - 22, n = b.readUInt16LE(eind + 10), cd = b.readUInt32LE(eind + 16); let p = cd; zipGoed = b.readUInt32LE(eind) === 0x06054b50 && n === 2;
+      for (let i = 0; i < n; i++) { const ln = b.readUInt16LE(p + 28), off = b.readUInt32LE(p + 42), crc = b.readUInt32LE(p + 16), sz = b.readUInt32LE(p + 20), naam = b.slice(p + 46, p + 46 + ln).toString('utf8'); zipNamen.push(naam);
+        const dl = b.readUInt16LE(off + 26), inh = b.slice(off + 30 + dl, off + 30 + dl + sz); zipGoed = zipGoed && b.readUInt32LE(off) === 0x04034b50 && zlib.crc32(inh) === crc && b.readUInt32LE(off + 14) === crc && (b.readUInt16LE(p + 8) & 0x0800) !== 0; if (i === 0) zipGoed = zipGoed && inh.toString('utf8') === 'Verslag\n\neerste'; p += 46 + ln; } }
+    controle('op de laptop: één zip met een .txt per notitie (namen die gelijk uitkomen krijgen (2)), geldig (crc, UTF-8-namen); zonder notitie overgeslagen, met melding; selecteren stopt', zipGoed && zipNamen.join('|') === '20261103 Verslag.txt|20261103 Verslag (2).txt' && /2 bestanden; 1 zonder notitie overgeslagen\./.test(mld()) && !w.eval('lijstenStand.kies') && sb().hidden, zipNamen.join('|') + ' ' + zipGoed + ' ' + mld());
+    w.__aanraak = true; gedownload = null;
+    w.eval('lijstenKiesStart()'); await stil(20); rij('mt001').click(); rij('mt002').click(); await stil(10); sb().querySelector('.seltekst').click(); await stil(40);
+    controle('op een aanraakscherm: het deelvenster met alle bestanden, geen zip', !!gedeeld && gedeeld.length === 2 && !gedownload);
+    w.eval('lijstenKiesStart()'); await stil(20); rij('mt003').click(); await stil(10); gedeeld = null; sb().querySelector('.seltekst').click(); await stil(40);
+    controle('alleen regels zonder notitie: niets bewaard, wel een melding', !gedeeld && /Geen notitie om te bewaren\./.test(mld()), mld());
+    w.eval('lijstenKiesStart()'); await stil(20); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
+    const naEsc = !w.eval('lijstenStand.kies'); w.eval('lijstenKiesStart()'); await stil(20); w.__doen.toonScherm('gedaan'); await stil(40);
+    controle('Escape stopt; een ander tabblad stopt', naEsc && !w.eval('lijstenStand.kies'));
+    const gsb = () => d.querySelector('#gedaanScherm .selbalk'), grij = (id) => d.querySelector('#gedaanScherm .gedaanrij[data-id="' + id + '"]');
+    d.querySelector('#gedaanScherm .gedaankiesknop').click(); await stil(30);
+    controle('Gedaan: het tekstbestand tussen Ouder dan en de prullenbak, pas te zien bij een keuze', [...gsb().querySelector('.selrij').children].map((x) => x.classList[0]).join() === 'selstop,seltal,selouder,seltekst,selweg' && gsb().querySelector('.seltekst').classList.contains('verstopt'));
+    grij('mt005').click(); grij('mt006').click(); await stil(10); gedeeld = null; gsb().querySelector('.seltekst').click(); await stil(40);
+    controle('Gedaan: alleen wat een notitie heeft; één bestand gaat zoals vanuit het leesvenster; selecteren stopt', !!gedeeld && gedeeld.length === 1 && gedeeld[0].name === '20261201 Klaar.txt' && /1 bestand; 1 zonder notitie overgeslagen\./.test(mld()) && !w.eval('gedaanStand.kies'), mld());
     w.close();
   }
 };

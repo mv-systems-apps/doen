@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (15-12-2026): in gebruik, versie 135295F-009, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (15-12-2026): in gebruik, versie 135295F-00A, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -261,10 +261,19 @@ het doosje van Gedaan.
 - **De datumregel.** De datum is grijs; het eerste woord draagt de nadruk (vet). Te laat: het aantal ("−2d", "−1w") of "gisteren", rood; zonder aantal de hele tekst. Vandaag: het woord "vandaag", groen; een periode die vandaag afloopt (een week op zijn zondag, een maand op zijn laatste dag) de periode zelf. Morgen: het woord, alleen vet. Later: geen nadruk. Tussen hoe ver en wanneer staat overal een punt: "−2d · vr 11 dec", "gisteren · za 12 dec", "vandaag · zo 13 dec", "morgen · ma 14 dec", "+1w · 14–20 dec"; een periode zonder eerste woord ("7–13 dec") niet. Het datumveld in het bewerkscherm gebruikt dezelfde tekst. Bij vandaag het icoon van Events (een stip in een ring), groen, en een groen lijntje van 2 px links van de regel (zoals Trends, dunner).
 - **Filter op vandaag.** nog een tik op **Nu** (dat al aan staat) toont alleen te laat en vandaag; de knop wordt de stip in de ring, groen, heet Vandaag en telt alleen dat; nog een tik: weer de week. Een ander filter kiezen zet het uit. Alt+6 nog een keer doet hetzelfde; rechtermuisknop op Nu: "Alleen vandaag", "Hele week" en "Alleen morgen". **Alleen morgen** staat alleen in dat menu (laptop): toont wat morgen afloopt, ook als morgen in de volgende week valt; de knop heet dan Morgen en telt alleen dat; nog een tik op de knop is weer de hele week. Het teken **`.`** in het zoekvak filtert op vandaag (vrij te combineren, in elk zoekvak met items; je voegt er niets mee toe), met de regel Vandaag in de rij iconen van het vergrootglas (Lijsten en mapscherm, na Herhaal). Een dubbeltik op Nu blijft het gebaar (sorteren); de wissel van de eerste tik wordt dan teruggezet.
 - **Menu van een regel.** De prioriteit is twee schakelaars naast de punaise (belangrijk, onbelangrijk): aan in kleur, uit grijs, geen kader; nog een tik op de stand die aan staat zet hem uit (zoals in het leesvenster). Het bewerkscherm houdt zijn ene prioriteitsknop met menu. Links van de punaise staat **Vandaag**: zet de datum op vandaag (groen als dat al zo is), met Ongedaan maken; een uitstel gaat eraf. Niet bij een notitie en niet bij een herhalende actie met een periode.
+- **Meer tegelijk bewaren als tekst.** Lijsten: Selecteren… in het menu van de titelbalk (geen hokje in de filterbalk:
+  te vol). De balk in plaats van de filters: kruisje, het getal, rechts het tekstbestand (pas te zien als er iets gekozen
+  is); geen prullenbak. Een hokje vooraan in elke regel (in plaats van het rondje), een tik vinkt aan of uit; geen vegen,
+  menu of knoppen bij de muis. Stoppen: kruisje, terug, Escape, na bewaren, een ander tabblad of een andere map. Gedaan:
+  het tekstbestand tussen Ouder dan en de prullenbak. Bewaard wordt alleen wat een notitie heeft (de rest overgeslagen,
+  met een melding: "2 bestanden; 1 zonder notitie overgeslagen."). Op een aanraakscherm het deelvenster met alle
+  bestanden; anders één zip "JJJJMMDD Doen tekst.zip" (zelf geschreven, niet ingepakt, namen in UTF-8; een naam die al
+  voorkomt krijgt " (2)"). Eén bestand gaat zoals vanuit het leesvenster. Daarna stopt het selecteren.
+- **Menu van een regel**: Volg link boven Uitstellen.
 - **Verwijderen altijd als laatste** in het menu van een regel (open item met een lijn erboven, Gedaan), ook als vegen,
   vasthouden of dubbelklik op Verwijderen staat.
-- **Bewaren als tekst** (leesvenster van een actie, notitie of regel in Gedaan). In de kop, voor het kruisje, een knop
-  met een tekstbestand; zonder notitie zichtbaar maar uit. Eén bestand "JJJJMMDD Naam.txt": de dag van aanmaken (zonder
+- **Bewaren als tekst** (leesvenster van een actie, notitie of regel in Gedaan). In de kop, direct links van het kruisje,
+  een knop met een tekstbestand; zonder notitie zichtbaar maar uit. Eén bestand "JJJJMMDD Naam.txt": de dag van aanmaken (zonder
   die de dag van afronden, anders vandaag); tekens die niet in een bestandsnaam kunnen (\ / : * ? " < > |) worden een
   spatie, meer spaties één, geen spatie of punt aan het eind, hooguit 80 tekens. Inhoud: de naam, een lege regel en de
   notitie zoals in Doen (UTF-8). Op een aanraakscherm (Android) het deelvenster met het bestand; op de laptop, of als

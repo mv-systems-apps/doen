@@ -1020,7 +1020,7 @@ async def main():
           op(innerWidth / 2); op(innerWidth - 2); await new Promise((x) => setTimeout(x, 30)); const r2 = m.getBoundingClientRect(); uit.push(Math.round(innerWidth - r2.right) === 8);
           op(2); gekozen = oud; gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); sorteerKnop(); return uit; }''')
         r = ','.join(str(x).lower() for x in r) if isinstance(r, list) else r
-        check('menu van de titelbalk (7 dec, rechtsklik of lang indrukken): de sorteerknop 44 px zonder puntjes; zeven keuzes (ook Acties en Notities, en Donker), 4 px onder de titelbalk, onder de muis, binnen het scherm (aan de rand 8 px ervan), regels 48 px', r == 'true,7,true,true,true,true,true', r)
+        check('menu van de titelbalk (7 dec, rechtsklik of lang indrukken): de sorteerknop 44 px zonder puntjes; keuzes (ook Acties en Notities, en Donker), 4 px onder de titelbalk, onder de muis, binnen het scherm (aan de rand 8 px ervan), regels 48 px; 15 dec: acht met Selecteren…', r == 'true,8,true,true,true,true,true', r)
         # Een melding staat boven het schuivende deel en duwt het omlaag, ook als de lijst verschoven is (8 dec).
         r = await pg.evaluate("""async () => { const wasG = gekoppeld; gekoppeld = true; const hs = [];
           for (let i = 0; i < 40; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'ml' + String(100 + i), velden: { naam: 'Meldingproef ' + i } });
