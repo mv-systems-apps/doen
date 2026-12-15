@@ -1479,3 +1479,18 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   verschoven klok (anders stille aanmelding zonder crypto in jsdom).
 - Punt 16: de oude sleutel gedaanStandaard wordt bij het laden weggehaald (OUDE_KEUZES; leeg = null). Middernacht:
   bestond al (vasteRonde → dagNagaan → tekenAlles → tekenLog), niets gebouwd. Jaartal in dagkop en Alt+6–8: zo gelaten.
+
+## 18fy — review stap 2: selecteren en toegankelijkheid; schakelaar weg (15 dec)
+- Punt 6: gedaanTonen bouwde filterbalk en selectiebalk twee keer (twee .selbalk); één keer nu.
+- Punt 3: een item dat tijdens selecteren via sync gevolgd wordt valt uit de keuze; de prullenbak slaat gevolgd over.
+- Punt 4: Shift+klik over de regels in de DOM (open koppen, al getoond), niet over gedaanStand.zicht.
+- Punt 7: Toon meer per kop een eigen sleutel ('log:' + groep), de focus blijft in die kop.
+- Punt 9: Spatie wisselt een regel; .kopkies in LIJST_STOP; gevolgd met aria-disabled; voorleestekst ", selecteren";
+  de radiogroep is een lege div met aria-owns naar de drie filters (het hokje staat er zichtbaar tussen maar hoort er
+  niet bij); filterToets en vegen doen niets tijdens selecteren.
+- Punt 14: itemWegStap/archiefWegStap/wegMetOngedaan: één verwijderfunctie voor menu, vegen en selecteren; de melding
+  noemt de regel die echt weg is.
+- Op verzoek: met het terugzet-icoon staat de datum boven het icoon (rechts gelijk), niet ernaast.
+- Op verzoek (keuze C): de schakelaar Archief / + Gedaan is weg; koppen, Ouder dan en Ctrl+A nemen alles behalve
+  gevolgd (Ouder dan vond bij afgevinkte acties niets). Ouder dan staat in de balk vlak voor de prullenbak.
+- Tests: 5zFI nieuw; 5zFG en 5zAB bijgewerkt; mutaties voor alle punten (alle rood).

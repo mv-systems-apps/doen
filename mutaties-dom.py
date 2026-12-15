@@ -1234,13 +1234,26 @@ M = [
     ('kies: Shift kiest alleen de regel', 'if (shift && gedaanStand.kiesLaatst && gedaanStand.kiesLaatst !== k) {', 'if (false) {'),
     ('kies: Shift begint bij een uitgevinkte regel', 'kies.delete(k); gedaanKiesBij(); return; } else kies.add(k);', 'kies.delete(k); } else kies.add(k);'),
     ('kies: zoeken houdt alles vast', 'if (!in1.has(k)) kies.delete(k);', 'if (false) kies.delete(k);'),
-    ('kies: verwijderen stopt niet', '  gedaanKiesStop();\n  if (!weg.length) return;', '  if (!weg.length) return;'),
-    ('kies: archiefregels gaan niet mee', "weg.push({ actie: 'weg', soort: 'archief', id: x.id });", ''),
-    ('kies: ongedaan zonder het archief', "terug.push(Object.assign({ actie: 'archief', soort: 'archief', id: x.id }, recordNaarJson('archief', r)));", ''),
+    ('kies: verwijderen stopt niet', "  gedaanKiesStop();\n  wegMetOngedaan(", "  wegMetOngedaan("),
+    ('kies: archiefregels gaan niet mee', "(x.bron === 'item' ? itemWegStap(x.a) : archiefWegStap(x.id))", "(x.bron === 'item' ? itemWegStap(x.a) : null)"),
+    ('kies: ongedaan zonder het archief', "terug: [Object.assign({ actie: 'archief', soort: 'archief', id }, recordNaarJson('archief', x))] }", "terug: [] }"),
+    ('kies: gevolgd blijft gekozen na sync', "new Set(alle.filter((x) => !x.volg).map(gedaanSleutel))", "new Set(alle.map(gedaanSleutel))"),
+    ('kies: prullenbak zonder vangnet voor gevolgd', "gedaanStand.zicht.filter((x) => !x.volg && kies.has(gedaanSleutel(x)))", "gedaanStand.zicht.filter((x) => kies.has(gedaanSleutel(x)))"),
+    ('kies: melding noemt de eerste, ook als die er niet meer is', "const st = stappen.filter(Boolean);", "const st = stappen.filter((x, i) => x || i === 0).map((x) => x || { naam: '?', weg: [], terug: [] });"),
+    ('kies: Shift+klik ook over regels die niet in beeld zijn', "const rijen = [...rij.closest('.gedaanlijst').querySelectorAll('.gedaanrij')], ks = rijen.map(rijSleutel)", "const rijen = gedaanStand.zicht.map((x) => ({ dataset: { volg: x.volg } })), ks = gedaanStand.zicht.map(gedaanSleutel)"),
+    ('gedaan: kop dubbel opgebouwd', "  kop.appendChild(fw);\n  gedaanKiesBalk(kop);", "  kop.appendChild(fw);\n  gedaanKiesBalk(kop);\n  gedaanKiesBalk(kop);"),
+    ('ongedaan: veel weg telt toch af', "archiefWegStap(x.id))), wat.length >= VEEL_WEG);", "archiefWegStap(x.id))), false);"),
+    ('gedaan: Toon meer met één sleutel', "toonMeerKnop(g.regels.length - n, 'log:' + g.sleutel,", "toonMeerKnop(g.regels.length - n, 'log',"),
+    ('kies: spatie wisselt niet', "if (rij.classList.contains('gedaanrij') && gedaanStand.kies) {", "if (false) {"),
+    ('kies: kophokjes niet met pijltjes', "'.actierij .tekstknop, .kopkies:not([hidden]), button.gedaanrij,", "'.actierij .tekstknop, button.gedaanrij,"),
+    ('kies: gevolgd niet als uitgeschakeld gemeld', "  if (kies && x.volg) r.setAttribute('aria-disabled', 'true');", ""),
+    ('kies: voorleestekst als buiten selecteren', "vh.textContent = kies ? (x.volg ? ', gevolgd, niet te selecteren' : ', selecteren') : x.bron", "vh.textContent = x.bron"),
+    ('gedaan: hokje in de radiogroep', "groep.setAttribute('aria-owns', GEDAAN_FILTERS.map((t) => 'gedaanF-' + t.f).join(' '));", "groep.setAttribute('aria-owns', [...rg.children].map((b) => b.id || (b.id = 'gedaanX' + Math.random().toString(36).slice(2))).join(' '));"),
+    ('kies: filtertoetsen tijdens selecteren', "  if (!lijsten && gedaanStand.kies) return true;", ""),
+    ('kies: vegen tijdens selecteren', "if (schoonTekst($('gedaanZoek').value) || gedaanStand.kies) return false;", "if (schoonTekst($('gedaanZoek').value)) return false;"),
     ('Escape: ook de onderste laag (afsluiten)', '  if (!l || l === basisLaag || l === tabLaag) return;', '  if (!l) return;'),
     ('kies: Delete verwijdert niet', '!e.ctrlKey && !e.metaKey) { e.preventDefault(); gedaanKiesWeg(); }', '!e.ctrlKey && !e.metaKey) { e.preventDefault(); }'),
     ('kies: Delete ook in een tekstveld', "  if (tekstFocus()) return;\n  if (e.key === 'Delete'", "  if (e.key === 'Delete'"),
-    ('ongedaan: veel weg telt toch af', "terug, '', weg.length >= VEEL_WEG);", "terug, '', false);"),
     ('ongedaan: blijft ook na een tik elders', 'if (nu.contains(e.target)) return; klaar(); meldingWeg(id); };', 'if (nu.contains(e.target)) return; };'),
     ('ongedaan: blijvend zonder vinkje', 'if (knoppen.some((k) => k.aftel !== undefined)) {', 'if (knoppen.some((k) => k.aftel)) {'),
     ('kies: een ander tabblad stopt niet', 'if (!gedaanStand.open) return;\n  gedaanKiesStop();', 'if (!gedaanStand.open) return;\n  void 0;'),
@@ -1271,14 +1284,13 @@ M = [
     ('gedaan filters: het doosje zonder aantal', "tal = { alles: rs.length,", "tal = { alles: 0,"),
     ('gedaan filters: Alt+6 kiest de vlag', "k = lijsten || o.n === 0 ? per[o.n] : null;", "k = per[o.n];"),
     ('kies: een gevolgd item te kiezen', "if (rij.dataset.volg) return;", "if (!rij) return;"),
-    ('kies: de schakelaar doet niets', "const gedaanInReik = (x) => !x.volg && (gedaanStand.reik === 'alles' || x.bron !== 'item');", "const gedaanInReik = (x) => !x.volg;"),
-    ('kies: een kop neemt ook gevolgd', "const gedaanInReik = (x) => !x.volg && (", "const gedaanInReik = (x) => ("),
-    ('kies: kophokje kiest niets', "if (gedaanStand.kies && rs) { const ks = rs.filter(gedaanInReik).map(gedaanSleutel); if (ks.length) gedaanKiesGroep(ks); }", "if (gedaanStand.kies && rs) gedaanKiesBij();"),
+    ('kies: kophokje kiest niets', "if (gedaanStand.kies && rs) { const ks = rs.filter(gedaanKiesbaar).map(gedaanSleutel); if (ks.length) gedaanKiesGroep(ks); }", "if (gedaanStand.kies && rs) gedaanKiesBij();"),
     ('kies: half gekozen kop lijkt aan', "!a ? 'false' : a === rs.length ? 'true' : 'mixed'", "!a ? 'false' : 'true'"),
     ('kies: ouder dan kiest niets', "o.ks.forEach((k) => gedaanStand.kies.add(k)); gedaanKiesBij();", "gedaanKiesBij();"),
     ('kies: ouder dan toont grenzen zonder regels', "return { id: String(n), naam: 'Ouder dan ' + t + ' · ' + ks.length, ks }; }).filter((o) => o.ks.length);", "return { id: String(n), naam: 'Ouder dan ' + t + ' · ' + ks.length, ks }; });"),
-    ('kies: Ctrl+A ook buiten de schakelaar', "gedaanStand.zicht.filter(gedaanInReik).forEach((x) => kies.add(gedaanSleutel(x)));", "gedaanStand.zicht.forEach((x) => kies.add(gedaanSleutel(x)));"),
-    ('kies: schakelaar niet terug op Archief', "gedaanStand.kiesLaatst = ''; gedaanStand.reik = 'archief';\n", "gedaanStand.kiesLaatst = '';\n"),
+    ('kies: een kop neemt ook gevolgd', "const gedaanKiesbaar = (x) => !x.volg;", "const gedaanKiesbaar = (x) => !!x;"),
+    ('kies: kop en Ouder dan alleen archief', "const gedaanKiesbaar = (x) => !x.volg;", "const gedaanKiesbaar = (x) => !x.volg && x.bron !== 'item';"),
+    ('kies: Ctrl+A ook gevolgd', "gedaanStand.zicht.filter(gedaanKiesbaar).forEach((x) => kies.add(gedaanSleutel(x)));", "gedaanStand.zicht.forEach((x) => kies.add(gedaanSleutel(x)));"),
     ('kies: de prullenbak ook bij niets', "sb.querySelector('.selweg').disabled = !kies.size;", "sb.querySelector('.selweg').disabled = false;"),
     ('filters: Nu op vandaag niet groen', "filterKleuren(b, aan, (dag && !morgen) || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag", "filterKleuren(b, aan, FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag"),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
@@ -1412,7 +1424,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4', '5zEP', '5zEQ', '5zER']  # wachten echt (een minuut; twee vensters; 3000 regels; een trage download): alleen voor hun eigen mutaties (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI'
 # Het deel dat een mutatie de vorige keer ving eerst, en alleen dat (15 dec, mutaties-vangers.py): meestal binnen
 # seconden rood. Vangt het hem niet meer, dan daarna alle delen zoals altijd; de uitkomst verandert dus niet.
 # (De volgorde in DEEL telt niet: de delen draaien altijd in de volgorde van de testbestanden.)
