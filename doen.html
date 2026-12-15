@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-2MevtoAMNHfCak7c5oBHJLKrRcpry6w8j8o8yIXRCLc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-eQtENAfwsbhiFVCoKW9B1l91jzwxtBWRwg5nH1OSF3A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1076,7 +1076,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295E-011</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295F-001</div>
   </section>
 </main>
 
@@ -3168,7 +3168,7 @@ function melding(id, tekst, knoppen, soort, doel) {
       rij.appendChild(b);
     }
     /* Met Ongedaan maken: rechts een vinkje = goed zo, melding weg; een herinnering (kruis: true): een kruisje = sluiten. */
-    if (knoppen.some((k) => k.aftel)) {
+    if (knoppen.some((k) => k.aftel !== undefined)) { // ook zonder aftellen (aftel 0: blijft staan tot wegtikken)
       const v = document.createElement('button'), kruis = knoppen.some((k) => k.kruis);
       v.type = 'button';
       v.className = 'knop vinkknop' + (kruis ? ' kruisknop' : '');
@@ -6798,6 +6798,7 @@ function tekenLog() {
    kiest de hele dag (ook dicht of nog niet getoond), half gekozen een streepje. De kop wordt een balk: links het kruisje,
    het aantal, Alles/Geen (alles binnen filter en zoeken) en de prullenbak: meteen weg, als één wijziging, met Ongedaan
    maken. Stoppen: kruisje, terugknop, Escape, na verwijderen, een ander tabblad of een andere map. */
+const VEEL_WEG = 25; // vanaf zoveel tegelijk blijft de melding met Ongedaan maken staan
 const gedaanSleutel = (x) => (x.bron || '') + ':' + x.id;
 const rijSleutel = (rij) => (rij.dataset.bron || '') + ':' + rij.dataset.id;
 function gedaanKiesStart(rij) {
@@ -6824,8 +6825,15 @@ function gedaanKiesTik(rij, shift) {
   gedaanStand.kiesLaatst = k; // het begin van Shift+klik: de laatst aangevinkte regel
   gedaanKiesBij();
 }
-/* Escape stopt het selecteren (na de menu's en vensters, die het eerst krijgen). */
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && gedaanStand.kies && !e.defaultPrevented && !$('keuze')) { e.preventDefault(); gedaanKiesStop(); } });
+/* Escape stopt het selecteren (na de menu's en vensters, die het eerst krijgen); Delete verwijdert wat gekozen is,
+   Ctrl+A kiest alles in beeld (niet in een tekstveld). */
+document.addEventListener('keydown', (e) => {
+  if (!gedaanStand.kies || e.defaultPrevented || $('keuze')) return;
+  if (e.key === 'Escape') { e.preventDefault(); gedaanKiesStop(); return; }
+  if (tekstFocus()) return;
+  if (e.key === 'Delete' && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); gedaanKiesWeg(); }
+  else if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a') { e.preventDefault(); const kies = gedaanStand.kies; gedaanStand.zicht.forEach((x) => kies.add(gedaanSleutel(x))); gedaanKiesBij(); }
+});
 function gedaanKiesGroep(ks) { const kies = gedaanStand.kies; if (ks.every((k) => kies.has(k))) ks.forEach((k) => kies.delete(k)); else ks.forEach((k) => kies.add(k)); gedaanKiesBij(); }
 function gedaanKiesDag(d) { if (gedaanStand.kies) gedaanKiesGroep(gedaanStand.zicht.filter((x) => x.tijd.slice(0, 10) === d).map(gedaanSleutel)); }
 function gedaanKiesAlles() { if (gedaanStand.kies) gedaanKiesGroep(gedaanStand.zicht.map(gedaanSleutel)); }
@@ -6875,7 +6883,7 @@ function gedaanKiesWeg() {
   gedaanKiesStop();
   if (!weg.length) return;
   handelen(weg);
-  ongedaanMelding(weg.length === 1 ? [{ vet: wat[0].naam }, ' verwijderd.'] : [telTekst(weg.length, 'item', 'items') + ' verwijderd.'], terug);
+  ongedaanMelding(weg.length === 1 ? [{ vet: wat[0].naam }, ' verwijderd.'] : [telTekst(weg.length, 'item', 'items') + ' verwijderd.'], terug, '', weg.length >= VEEL_WEG);
 }
 /* De datumregel in Gedaan: de periode zonder verwijzing naar vandaag, grijs kalendericoon; herhaling erachter. */
 function archiefDatumRegel(x, vandaag) {
@@ -7249,13 +7257,19 @@ const ONGEDAAN = 6 * 1000;
 function telTekst(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
 /* Melding met Ongedaan maken, 6 s in beeld. terug: handelingen, of een functie
    (voor wat alleen op deze telefoon staat). Geeft de id. */
-function ongedaanMelding(tekst, terug, voorvoegsel) {
+/* blijf: na het verwijderen van veel tegelijk (25 of meer) geen aftellen; de melding blijft tot je hem wegtikt of iets
+   anders doet (een tik of toets buiten de melding), zodat je hem niet mist doordat je even wegkeek. */
+function ongedaanMelding(tekst, terug, voorvoegsel, blijf) {
   const id = (voorvoegsel || M.wegVoor) + willekeurig(6);
-  melding(id, tekst, [{ tekst: 'Ongedaan maken', aftel: ONGEDAAN, actie: () => {
+  melding(id, tekst, [{ tekst: 'Ongedaan maken', aftel: blijf ? 0 : ONGEDAAN, actie: () => {
     meldingWeg(id);
     if (typeof terug === 'function') terug(); else handelen(terug);
   } }], 'info');
-  meldingTijdelijk(id);
+  if (!blijf) { meldingTijdelijk(id); return id; }
+  const el = $(id); meldingZweven(el);
+  const weg = (e) => { const nu = $(id); if (!nu) { klaar(); return; } if (e.type === 'keydown' && /^(Shift|Control|Alt|Meta)$/.test(e.key)) return; if (nu.contains(e.target)) return; klaar(); meldingWeg(id); };
+  const klaar = () => { document.removeEventListener('pointerdown', weg, true); document.removeEventListener('keydown', weg, true); };
+  setTimeout(() => { document.addEventListener('pointerdown', weg, true); document.addEventListener('keydown', weg, true); }, 0);
   return id;
 }
 /* De enige meldingen die vanzelf weggaan (6 s, met een aftelbalkje): Ongedaan maken (ook na terugzetten), en bij de lokale backup de
@@ -9871,6 +9885,7 @@ const TOETSEN = [
   ['Weergave', [['Alt+O', 'Sorteren: op datum of A–Z'], ['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht of donker'], ['Alt+S', 'Smal venster']]],
   ['Bewerkscherm', [['Alt+N', 'Naar de notitie'], ['Alt+L', 'Datum bovenaan (log)'], ['Alt+D  Alt+T', 'Datum, tijd op de plek van de cursor'],
     ['Enter', 'Op de notitie: bewerken'], ['#  Tab  ↓ ↑ Enter', 'In de notitie: tag aanvullen of kiezen'], ['Escape', 'In de notitie: bewerken stoppen (nog eens: sluiten)']]],
+  ['Selecteren in Gedaan', [['Shift+klik', 'Alles tussen de laatst aangevinkte en deze regel'], ['Ctrl+A', 'Alles kiezen'], ['Delete', 'Gekozen regels verwijderen'], ['Escape', 'Stoppen']]],
   ['Notities (typen)', [['-  en een spatie', 'Opsomming (vooraan de regel)'], ['1.  en een spatie', 'Genummerd (vooraan de regel)'], ['[ ]  [x]  en een spatie', 'Vinklijst, open of afgevinkt (vooraan de regel)'], ['#woord', 'Tag'], ['*tekst*', 'Vet']]],
   ['Vensters', [['Ctrl+Enter', 'Opslaan'], ['Escape', 'Sluiten'], ['↑  ↓', 'Door een menu'], ['←  →', 'Door een groep keuzes'], ['Alt+?', 'Dit overzicht']]]
 ];

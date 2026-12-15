@@ -1398,3 +1398,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Zelflerend op GitHub: elk stuk schrijft zijn vangers weg (VANGERS_UIT, artefact vangers-<run>-<stuk>, 14 dagen) en
   leest die van de vorige runs vóór het begint (permissions actions: read). Lokaal bijwerken: python3
   mutaties-vangers.py <uitvoer>. Let op: de volgorde in DEEL telt niet (delen draaien in de volgorde van de bestanden).
+
+## 18fr — 135295F-001: review W1 en W5 (15 dec)
+- Review van 14 dec langsgelopen (besluiten in doen-ontwerp/review-20261214.md). W1: ongedaanMelding kent "blijf"
+  (aftel 0: geen balkje, wel het vinkje; weg bij een tik of toets buiten de melding); Gedaan gebruikt het vanaf
+  VEEL_WEG = 25. W5: in de selectiestand Delete en Ctrl+A (niet in een tekstveld), groep in het overzicht Sneltoetsen.
+  Vanaf nu in ontwerp.md geen datums of versies meer (T2).

@@ -1121,6 +1121,22 @@ module.exports = async () => {
       const tab = laag && !w.eval('gedaanStand.kies') && sb().hidden;
       await start2(); w.eval("gedaanStand.kiesB = 'anders'; tekenLog()"); await stil(20);
       controle('stoppen: een ander tabblad (ook de stap voor de terugknop is weg), en een andere map', tab && !w.eval('gedaanStand.kies') && sb().hidden && !kop().classList.contains('kiest'), String(tab)); }
+    { /* 15 dec: Ctrl+A en Delete; vanaf 25 tegelijk blijft de melding staan (geen aftellen) tot een tik of toets elders. */
+      w.__doen.handelen(Array.from({ length: 26 }, (_, i) => ({ actie: 'archief', soort: 'archief', id: 'kv' + String(i).padStart(3, '0'), naam: 'Veel ' + i, tijd: '2026-02-10T10:00' }))); await stil(60);
+      w.eval("gedaanStand.filter = 'alles'; tekenLog()"); await stil(30); await start2();
+      const toets = (key, o) => d.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true }, o || {})));
+      toets('a', { ctrlKey: true }); await stil(10); const n = w.eval('gedaanStand.kies.size'), totaal = w.eval('gedaanStand.zicht.length');
+      const z = d.getElementById('gedaanZoek'); z.focus(); toets('Delete'); await stil(20); const inVak = !!w.eval('gedaanStand.kies') && !!it('ks001'); z.blur();
+      toets('Delete'); await stil(60);
+      const mel = () => [...d.querySelectorAll('#meldingen > *')].find((m) => /items verwijderd/.test(m.textContent));
+      const m0 = mel(), zonderAftel = !!m0 && !m0.querySelector('.aftel') && !!m0.querySelector('.vinkknop');
+      m0.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); await stil(10); const blijft = !!mel();
+      controle('Ctrl+A kiest alles, Delete verwijdert (niet vanuit een tekstveld); bij 25 of meer de melding zonder aftellen, met het vinkje; een tik in de melding houdt hem', n === totaal && n >= 25 && inVak && !it('ks001') && !ar('kv000') && zonderAftel && blijft, [n, totaal, inVak, zonderAftel, blijft].join());
+      mel().querySelector('button').click(); await stil(60); const terug = !!it('ks001') && !!ar('kv025');
+      await start2(); toets('a', { ctrlKey: true }); toets('Delete'); await stil(60); const m1 = !!mel();
+      d.body.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); await stil(10);
+      controle('Ongedaan maken zet alles terug; een tik elders haalt de blijvende melding weg', terug && m1 && !mel(), [terug, m1].join());
+      w.__doen.handelen([]); }
     w.close();
   }
 

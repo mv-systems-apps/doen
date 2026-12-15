@@ -894,7 +894,7 @@ module.exports = async () => {
     controle('Gedaan: Alt+V zet de vlag aan en uit, Alt+H Herhaal', v1 === true && vlag() === false && gh1 === true && gh() === false);
     await alt('Slash', '?', true);
     const k = d.getElementById('keuze');
-    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken,Zoekvak (tekens vooraan),Periodes en schakelaars,In de lijst,Weergave,Bewerkscherm,Notities (typen),Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
+    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken,Zoekvak (tekens vooraan),Periodes en schakelaars,In de lijst,Weergave,Bewerkscherm,Selecteren in Gedaan,Notities (typen),Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
     w.eval('sluitKeuze()'); await stil(30);
     /* Hints: met een muis krijgt een knop zonder zichtbare tekst zijn naam en de toets; zonder muis of met de instelling uit niet. */
     d.getElementById('tab-doen').click(); await stil(80);
