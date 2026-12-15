@@ -1463,3 +1463,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests: dom-archief 5zAJ (tijdlijn, met vaste klok), 5zAM (filters), 5zE1 (instelling), 5zE5/5zE9/5zEA/5zE0/5zFG
   herschreven; 5zEL (maandkoppen) en 5zEM (opruimen) vervallen. 75 mutaties vervallen, 26 nieuwe. Opmaaktest: filterbalk,
   instelling, selectiebalk, vlag als filter.
+- Uitlijning: de filterbalk (doosje links, Herhaal rechts) en de selectiebalk (kruisje, prullenbak, schakelaar, Ouder dan)
+  staan op de randen van de kaarten eronder, zoals de filters op Lijsten; het kophokje recht boven de regelhokjes
+  (opmaaktest).

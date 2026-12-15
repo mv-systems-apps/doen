@@ -604,7 +604,7 @@
   .gedaanrij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   .gedaanrij .notitie>:not(.ntekst){display:none}
   /* Archief: de vijf filters klein rechts in de kop; de gekozen gevuld in zijn kleur. */
-  .wdkop .gedaanfilters{flex:1;min-width:0;margin:0 4px;display:flex} /* de hele kop: links doosje en hokje, rechts vlag en herhaal */
+  .wdkop .gedaanfilters{flex:1;min-width:0;margin:0 6px 0 10px;display:flex} /* de hele kop: links doosje en hokje, rechts vlag en herhaal */
   .kopbalk .naararchief{margin-left:auto} /* rechts in de kop Huidig */
   .schakel:disabled{opacity:.4;cursor:default} /* Bijschrift naast het icoon terwijl Knoppen zonder bijschrift aan staat */
   #keuze .naararchiefknop{flex:1;display:flex;align-items:center;justify-content:center;gap:8px} /* Doen sluiten?: de voorkeursknop, over de hele breedte */
@@ -612,11 +612,12 @@
   #gedaanScherm .wdkop.kiest > :not(.selbalk){display:none} /* selecteren (14 dec): de balk in plaats van doosje en filters */
   .selbalk{display:flex;flex-direction:column;flex:1;min-width:0}
   .selbalk .selrij{display:flex;align-items:center;gap:4px}
-  .selbalk .selrij2{display:flex;align-items:center;gap:8px;padding:2px 4px 4px}
+  .selbalk .selrij2{display:flex;align-items:center;gap:8px;padding:2px 6px 4px 10px}
+  .selbalk .selweg{margin-right:-4px} /* het icoon op de rechterrand van de kaarten, zoals het kruisje links */
   .selbalk .selreik{display:flex;border:1px solid var(--lijn);border-radius:var(--r);overflow:hidden}
   .selbalk .selreik button,.selbalk .selouder{width:auto;height:36px;padding:0 12px;border-radius:0;font-size:16px;color:var(--tekst)}
   .selbalk .selreik button[aria-checked="true"]{background:var(--accent);color:var(--op-accent)}
-  .selbalk .selouder{margin-left:auto;color:var(--accent);font-weight:600;border-radius:var(--r)}
+  .selbalk .selouder{margin-left:auto;padding:0 0 0 12px;color:var(--accent);font-weight:600;border-radius:var(--r)} /* de tekst op de rechterrand van de kaarten */
   .selbalk .selouder:disabled{opacity:.35;cursor:default}
   .selbalk .seltal{flex:1;min-width:0;font-size:20px;font-weight:600;color:var(--tekst);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .selbalk button{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;border-radius:var(--r);flex-shrink:0}
@@ -628,7 +629,7 @@
   .gedaanrij.gekozen{background:color-mix(in srgb,var(--accent) 14%,transparent)}
   .gedaanlijst.kiesstand .klapkop{position:relative}
   .gedaanlijst.kiesstand .kopbalk{padding-left:52px}
-  .kopkies{position:absolute;left:4px;top:0;bottom:0;width:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;z-index:1;cursor:pointer}
+  .kopkies{position:absolute;left:2px;top:0;bottom:0;width:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;z-index:1;cursor:pointer}
   .wdkop .gedaantijd{flex:1;display:flex;align-items:center;gap:4px}
   .wdkop .gedaanruimte{flex:1}
   .wdkop .gedaankiesknop{width:40px;height:40px;border:0;padding:0;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}

@@ -375,7 +375,7 @@ async def main():
           const kop = document.querySelector('#gedaanScherm .wdkop').getBoundingClientRect(), b = (s) => document.querySelector('#gedaanScherm ' + s).getBoundingClientRect(), mid = (x) => Math.round(x.top + x.height / 2);
           const doos = b('.gedaanalles'), kies = b('.gedaankiesknop'), vlag = b('.gedaanvolg'), her = b('.gedaanherhaal'), n = document.querySelector('#gedaanScherm .gedaanvolg .n');
           const voor = vlag.left; n.textContent = '1234'; const na = b('.gedaanvolg');
-          const uit = [doos.left - kop.left <= 20, kies.left - doos.right >= 0 && kies.left - doos.right <= 8, kop.right - her.right <= 12 && her.left - vlag.right >= 0 && her.left - vlag.right <= 8, [kies, vlag, her].every((x) => Math.abs(mid(x) - mid(doos)) <= 1), na.left < voor && Math.round(b('.gedaanherhaal').right) === Math.round(her.right), na.right <= her.left + 1];
+          const uit = [doos.left - kop.left <= 20, kies.left - doos.right >= 0 && kies.left - doos.right <= 8, her.left - vlag.right >= 0 && her.left - vlag.right <= 8, [kies, vlag, her].every((x) => Math.abs(mid(x) - mid(doos)) <= 1), na.left < voor && Math.round(b('.gedaanherhaal').right) === Math.round(her.right), na.right <= her.left + 1];
           window.__doen.gedaanSluiten(); return uit.join(); }''')
         check('Gedaan: de filterbalk zoals Lijsten: links het doosje en direct daarnaast het hokje, rechts de vlag en herhaal; één hoogte; een groter getal groeit naar links', r == 'true,true,true,true,true,true', r)
         # Instellingen, Gedaan (12 dec): drie keuzes bij "Gedaan open" passen naast elkaar op een smal scherm (elk op één
@@ -1273,6 +1273,15 @@ async def main():
           gekozen = ''; window.__doen.afgeleid(); kopTekenen(); uit.push(!!$('kopNaam').querySelector('svg[stroke-dasharray]'), ($('kopNaam').querySelector('.vh') || {}).textContent);
           window.__doen.pasToe(m, { actie: 'weg', soort: 'item', id: 'iz001' }); gekozen = oud; window.__doen.afgeleid(); kopTekenen(); window.__doen.tekenLijsten(); return uit.join('|'); }""")
         check('zonder lijst en zonder map (7 dec): alleen het icoon met stippellijn in de blokkop en de titelbalk, de naam voor de schermlezer', r == 'Zonder lijst|true|true|Zonder map', r)
+        # Gedaan: de filterbalk en de selectiebalk op de randen van de kaarten eronder, zoals de filters op Lijsten; het
+        # hokje in een kop recht boven de hokjes in de regels.
+        r = await pg.evaluate("""async () => { const w = () => new Promise((x) => setTimeout(x, 120)); window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await w();
+          const b = (s) => document.querySelector('#gedaanScherm ' + s).getBoundingClientRect(), k = b('.gedaanlijst .klapkop'), uit = [];
+          uit.push(Math.round(b('.gedaanalles').left - k.left), Math.round(k.right - b('.gedaanherhaal').right));
+          gedaanKiesStart(null); await w();
+          uit.push(Math.round(b('.selstop svg').left - k.left), Math.round(k.right - b('.selweg svg').right), Math.round(b('.selreik').left - k.left), Math.round(k.right - b('.selouder').right), Math.round(b('.kopkies svg').left - b('.selhok svg').left));
+          gedaanKiesStop(); window.__doen.gedaanSluiten(); return uit.join(); }""")
+        check('Gedaan: doosje en Herhaal, het kruisje, de prullenbak, de schakelaar en Ouder dan op de randen van de kaarten; kop- en regelhokje recht onder elkaar', r == '0,0,0,0,0,0,0', r)
         # Gedaan: de vlag en Herhaal rechts, 4 px uit elkaar.
         r = await pg.evaluate("""async () => { window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await new Promise((x) => setTimeout(x, 50));
           const v = document.querySelector('#gedaanScherm .gedaanvolg').getBoundingClientRect(), h = document.querySelector('#gedaanScherm .gedaanherhaal').getBoundingClientRect(); window.__doen.gedaanSluiten();
