@@ -1445,3 +1445,21 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   volledige herschrijving van al het commentaar naar "wat en waarom nu" is niet gedaan (zou per functie handwerk zijn).
   Kerntest: geen datum buiten aanhalingstekens in het script.
 - test-toegankelijk.py: ook het Gedaan-venster en het bewerkscherm tijdens typen, en de selectiestand; axe vond niets.
+
+## 18fw — 135295F-006: Gedaan als tijdlijn; selecteren per kop; Archief opruimen weg (15 dec)
+- Indeling (gedaanIndeling): deze week per dag; daarvoor per week binnen de huidige maand (geknipt op de 1e; de week
+  vlak voor deze heet "Vorige week · 7 – 13 dec", een geknipte week "1 – 6 dec"); eerder dit jaar per maand; vorige
+  jaren per jaar met de maanden erin. In een week, maand of jaar staat de dag klein rechts in de regel (zonder jaar).
+  Maandkop vet in de accentkleur, jaarkop groter met een accentlijn.
+- Tijdfilters Week/Maand/3 mnd weg. Eén instelling "Gedaan opent met": Vandaag, En gisteren (standaard), Deze week,
+  Ook vorige (twee bij twee: op 320 px passen ze niet op één rij); oude waarden omgezet (Laatste 1 → Vandaag, de rest → En gisteren). Vlag, Herhaal en zoeken: alles open.
+  Per open kop hooguit "per keer" regels met "Nog n tonen" in die kop; een dichte kop tekent niets.
+- Filterbalk zoals Lijsten: doosje (Alles, met totaal) en het lege hokje (Selecteren) links, vlag en Herhaal rechts, elk
+  met aantal, één tegelijk (radiogroep; nog een tik = Alles). Alt+5 is het doosje; vegen en Alt+komma/punt lopen de drie rond.
+- Selecteren: hokje op elke kop (ook dicht), schakelaar Archief / + Gedaan (standaard Archief), Ouder dan … (3/6 maanden,
+  1/2 jaar, met aantallen), gevolgde items nooit (geen hokje; ook niet via Shift+klik of Ctrl+A). Knop Alles/Geen weg.
+  Menu-icoon Selecteren = het lege hokje.
+- Archief opruimen uit Instellingen weg (de statusregel onder Gedaan bijhouden blijft).
+- Tests: dom-archief 5zAJ (tijdlijn, met vaste klok), 5zAM (filters), 5zE1 (instelling), 5zE5/5zE9/5zEA/5zE0/5zFG
+  herschreven; 5zEL (maandkoppen) en 5zEM (opruimen) vervallen. 75 mutaties vervallen, 26 nieuwe. Opmaaktest: filterbalk,
+  instelling, selectiebalk, vlag als filter.

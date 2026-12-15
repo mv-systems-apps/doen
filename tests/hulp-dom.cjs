@@ -283,9 +283,10 @@ function datumTekstT(n) { const d = new Date(); d.setDate(d.getDate() + n); retu
 
 const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('../test-hulp.cjs');
 
-/* Archief klapt bij openen alles behalve vandaag in (4 dec); tests die regels tellen klappen eerst alle dagen open. */
+/* Gedaan opent met alleen de nieuwste dagen open (de tijdlijn); tests die regels tellen klappen eerst alle koppen open
+   (dag, week, maand en jaar; een jaar toont daarna zijn maanden, die ook dicht staan). */
 async function archiefOpen(doc) {
-  for (let i = 0; i < 60; i++) { const k = doc.querySelector('#gedaanScherm .gedaangroep .kopbalk[aria-expanded="false"], #gedaanScherm .gedaangroep .kopbalk [aria-expanded="false"]'); if (!k) return; k.click(); await slaap(5); } // de bovenste kop heeft sinds 11 dec de knop alles klappen: daar zit aria-expanded op de klapknop erin
+  for (let i = 0; i < 200; i++) { const k = doc.querySelector('#gedaanScherm .gedaanlijst .kopbalk[aria-expanded="false"], #gedaanScherm .gedaanlijst .kopbalk [aria-expanded="false"]'); if (!k) return; k.click(); await slaap(5); } // de bovenste kop heeft sinds 11 dec de knop alles klappen: daar zit aria-expanded op de klapknop erin
 }
 /* Archiveren zoals de app het na de bewaartijd doet (7 dec: geen archiefknop meer): de gedane items die expr geeft
    (een uitdrukking in de app, bv. "acties.filter((a) => !a.open)") naar het archief, het item weg. */

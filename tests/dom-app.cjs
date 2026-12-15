@@ -871,7 +871,7 @@ module.exports = async () => {
      knoppen (alleen met een muis, uit te zetten). */
   if (deel('5zEC sneltoetsen voor filters, overzicht en hints (12 dec)')) {
     const od = onedrive('');
-    const w = await start(od, { gedaanStandaard: 'w' }); await rust(1200); const d = w.document;
+    const w = await start(od); await rust(1200); const d = w.document;
     await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ik101', velden: { naam: 'Vandaag', datum: vandaag } }, { actie: 'nieuw', soort: 'item', id: 'ik102', velden: { naam: 'Af', klaar: vandaag + 'T10:00', volg: '1' } }], huis)); await stil(80);
@@ -887,9 +887,9 @@ module.exports = async () => {
     await alt('KeyV');
     controle('Alt+V doet op Lijsten niets', per() === 'alles' && her() === false);
     d.getElementById('tab-gedaan').click(); await stil(120);
-    const gf = () => d.querySelector('#scherm-gedaan .gedaantijd .gedaanfilter[aria-checked="true"]').dataset.filter, vlag = () => d.querySelector('.gedaanvolg').getAttribute('aria-pressed') === 'true', gh = () => d.querySelector('.gedaanherhaal').getAttribute('aria-pressed') === 'true';
-    await alt('Digit7'); const g7 = gf(); await alt('Period'); const g8 = gf(); await alt('Period'); const g5 = gf();
-    controle('Gedaan: Alt+7 kiest Maand; Alt+punt loopt door naar 3 mnd en rondom naar Alles', g7 === 'm' && g8 === 'k' && g5 === 'alles', [g7, g8, g5].join());
+    const gf = () => d.querySelector('#scherm-gedaan .gedaantijd .gedaanfilter[aria-checked="true"]').dataset.filter, vlag = () => d.querySelector('.gedaanvolg').getAttribute('aria-checked') === 'true', gh = () => d.querySelector('.gedaanherhaal').getAttribute('aria-checked') === 'true';
+    await alt('Period'); const g1 = gf(); await alt('Period'); const g2 = gf(); await alt('Period'); const g0 = gf(); await alt('Digit7'); const g7 = gf(); await alt('KeyV'); await alt('Digit5'); const g5 = gf();
+    controle('Gedaan: Alt+punt loopt van Alles naar de vlag, herhaal en rondom terug; Alt+7 doet niets, Alt+5 is het doosje', g1 === 'volg' && g2 === 'herhaal' && g0 === 'alles' && g7 === 'alles' && g5 === 'alles', [g1, g2, g0, g7, g5].join());
     await alt('KeyV'); const v1 = vlag(); await alt('KeyV'); await alt('KeyH'); const gh1 = gh(); await alt('KeyH');
     controle('Gedaan: Alt+V zet de vlag aan en uit, Alt+H Herhaal', v1 === true && vlag() === false && gh1 === true && gh() === false);
     await alt('Slash', '?', true);

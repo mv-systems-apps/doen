@@ -58,7 +58,7 @@ GROOT = """async () => {
   await handelen(hs);
   uit['regels'] = window.__doen.model.archief.size;
   m('groot archief: Gedaan openen', () => { gedaanOpenen('archief'); lay(); }, () => { gedaanSluiten(); lay(); });
-  m('groot archief: filter Alles', () => { document.querySelector('.gedaantijd .gedaanfilter[data-filter="alles"]').click(); lay(); }, () => { document.querySelector('.gedaantijd .gedaanfilter[data-filter="w"]').click(); lay(); });
+  m('groot archief: alles openklappen', () => { document.querySelector('#scherm-gedaan .alleskl').click(); lay(); }, () => { document.querySelector('#scherm-gedaan .alleskl').click(); lay(); });
   uit['maandkoppen'] = document.querySelectorAll('#scherm-gedaan .maandkop').length;
   const z = document.getElementById('gedaanZoek'), typ = (t) => { z.value = t; z.dispatchEvent(new Event('input')); lay(); };
   m('groot archief: zoeken "d"', () => typ('d')); m('groot archief: zoeken "ding 49"', () => typ('ding 49')); m('groot archief: zoeken "#tag1"', () => typ('#tag1')); typ('');
@@ -92,7 +92,7 @@ async def main():
         print(f"  {'ok  ' if ok else 'FOUT'} {k.strip()}: {r.get(k)} ms (grens {g})")
         fout += 0 if ok else 1
     # Grenzen ongeveer 2,5x de meting van 13 dec (openen 61-75, Alles 73-95, zoeken 41-77, lezen 103-128, ronde 128-157 ms).
-    GRENS_GROOT = {'groot archief: Gedaan openen': 190, 'groot archief: filter Alles': 240, 'groot archief: zoeken "d"': 190,
+    GRENS_GROOT = {'groot archief: Gedaan openen': 190, 'groot archief: alles openklappen': 240, 'groot archief: zoeken "d"': 190,
                    'groot archief: zoeken "ding 49"': 135, 'groot archief: zoeken "#tag1"': 125, 'groot archief: lezen + model': 320,
                    'groot archief: synchroniseer zonder wachtrij': 400}
     print(f"  groot archief: {groot.get('regels')} regels, {groot.get('maandkoppen')} maandkoppen, bestand {groot.get('bestand KB')} kB")

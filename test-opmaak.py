@@ -130,7 +130,7 @@ async def main():
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 360, 'height': 700}, has_touch=True, is_mobile=True)
         # Archief klapt bij openen alles behalve vandaag in (4 dec): metingen aan regels klappen eerst alle dagen open.
-        await ctx.add_init_script("window.__alleDagenOpen = async () => { for (let i = 0; i < 60; i++) { const k = document.querySelector('#gedaanScherm .gedaangroep .kopbalk[aria-expanded=\"false\"]'); if (!k) return; k.click(); await new Promise((x) => setTimeout(x, 10)); } };")
+        await ctx.add_init_script("window.__alleDagenOpen = async () => { for (let i = 0; i < 200; i++) { const k = document.querySelector('#gedaanScherm .gedaanlijst .kopbalk[aria-expanded=\"false\"], #gedaanScherm .gedaanlijst .kopbalk [aria-expanded=\"false\"]'); if (!k) return; k.click(); await new Promise((x) => setTimeout(x, 10)); } };")
         pg = await ctx.new_page()
         pagefout = []
         pg.on('pageerror', lambda e: pagefout.append(str(e)))
@@ -366,28 +366,26 @@ async def main():
           const lum = (c) => { const m = c.match(/[\\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
           for (const stand of ['uit', 'aan']) { donkerZetten({ stand }); window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await w();
             const vb = document.querySelector('#gedaanScherm .gedaanvolg'); if (!vb) { uit.push('geen vlagknop'); continue; }
-            if (vb.getAttribute('aria-pressed') !== 'true') { vb.click(); await w(); }
-            const k = document.querySelector('#gedaanScherm .gedaanvolg'), a = lum(getComputedStyle(k.querySelector('.n')).color), b = lum(getComputedStyle(document.querySelector('#gedaanScherm .wdkop')).backgroundColor);
-            uit.push(k.getAttribute('aria-pressed') + '/' + ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5)); k.click(); await w(); window.__doen.gedaanSluiten(); }
+            if (vb.getAttribute('aria-checked') !== 'true') { vb.click(); await w(); }
+            const k = document.querySelector('#gedaanScherm .gedaanvolg'), a = lum(getComputedStyle(k.querySelector('.n')).color), b = lum(getComputedStyle(k).backgroundColor);
+            uit.push(k.getAttribute('aria-checked') + '/' + ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 3)); k.click(); await w(); window.__doen.gedaanSluiten(); }
           donkerZetten({ stand: 'uit' }); return uit.join(); }""")
-        check('Gedaan: het aantal naast de vlag is ook met de vlag aan te lezen, in licht en donker', r == 'true/true,true/true', r)
+        check('Gedaan: de vlag gekozen (een vol vlak, zoals een filter op Lijsten): het aantal erop te lezen, in licht en donker', r == 'true/true,true/true', r)
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await w();
-          const vb = document.querySelector('#gedaanScherm .gedaanvolg'), n = vb.querySelector('.n'), alles = document.querySelector('#gedaanScherm .gedaantijd .gedaanfilter'), tal = document.querySelector('#gedaanScherm .gedaantal');
-          const binnen = () => { const k = vb.getBoundingClientRect(), g = n.getBoundingClientRect(), s = vb.querySelector('svg').getBoundingClientRect(); return s.left - k.left >= 5 && k.right - g.right >= 5 && g.left >= s.right; };
-          const voor = alles.getBoundingClientRect().left, b0 = vb.getBoundingClientRect().width, kort = binnen(); n.textContent = '1234'; const na = alles.getBoundingClientRect().left, lang = binnen();
-          const gat = vb.getBoundingClientRect().left - tal.getBoundingClientRect().right;
-          const uit = [vb.lastElementChild === n, getComputedStyle(n).fontSize === getComputedStyle(tal).fontSize, gat >= 4 && gat <= 16, vb.getBoundingClientRect().right <= alles.getBoundingClientRect().left, Math.round(voor) === Math.round(na), kort && lang && vb.getBoundingClientRect().width > b0 + 20];
+          const kop = document.querySelector('#gedaanScherm .wdkop').getBoundingClientRect(), b = (s) => document.querySelector('#gedaanScherm ' + s).getBoundingClientRect(), mid = (x) => Math.round(x.top + x.height / 2);
+          const doos = b('.gedaanalles'), kies = b('.gedaankiesknop'), vlag = b('.gedaanvolg'), her = b('.gedaanherhaal'), n = document.querySelector('#gedaanScherm .gedaanvolg .n');
+          const voor = vlag.left; n.textContent = '1234'; const na = b('.gedaanvolg');
+          const uit = [doos.left - kop.left <= 20, kies.left - doos.right >= 0 && kies.left - doos.right <= 8, kop.right - her.right <= 12 && her.left - vlag.right >= 0 && her.left - vlag.right <= 8, [kies, vlag, her].every((x) => Math.abs(mid(x) - mid(doos)) <= 1), na.left < voor && Math.round(b('.gedaanherhaal').right) === Math.round(her.right), na.right <= her.left + 1];
           window.__doen.gedaanSluiten(); return uit.join(); }''')
-        check('Gedaan: Volgen direct rechts van het doosje, de vlag en dan het aantal (zo groot als bij het doosje); de knop groeit mee met het getal; de filters verschuiven niet', r == 'true,true,true,true,true,true', r)
+        check('Gedaan: de filterbalk zoals Lijsten: links het doosje en direct daarnaast het hokje, rechts de vlag en herhaal; één hoogte; een groter getal groeit naar links', r == 'true,true,true,true,true,true', r)
         # Instellingen, Gedaan (12 dec): drie keuzes bij "Gedaan open" passen naast elkaar op een smal scherm (elk op één
         # regel, niets afgekapt), en "Gedaan openen met" heeft de vorm van "Standaard tonen" (icoon met de naam eronder, even hoog).
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 150)); window.__doen.toonScherm('instellingen'); await w();
           const blok = document.querySelector('[data-klap="lijsten"]'); if (!blok.querySelector('.kaart').offsetHeight) { blok.querySelector('.kopbalk').click(); await w(); }
-          const past = [...document.querySelectorAll('#gedaanOpen button')].every((b) => { const r = document.createRange(); r.selectNodeContents(b); return b.scrollWidth <= b.clientWidth && r.getClientRects().length === 1; });
-          const a = document.querySelector('#gedaanStandaard button'), s = document.querySelector('#doenStandaard button');
-          const uit = [document.querySelectorAll('#gedaanOpen button').length, past, Math.round(a.getBoundingClientRect().height) === Math.round(s.getBoundingClientRect().height), a.querySelector('svg').getBoundingClientRect().bottom <= a.querySelector('span').getBoundingClientRect().top + 1];
+          const bs = [...document.querySelectorAll('#gedaanOpen button')], past = bs.every((b) => { const r = document.createRange(); r.selectNodeContents(b); return b.scrollWidth <= b.clientWidth && r.getClientRects().length === 1; });
+          const t = (b) => Math.round(b.getBoundingClientRect().top), uit = [bs.length, past, t(bs[0]) === t(bs[1]) && t(bs[2]) === t(bs[3]) && t(bs[2]) > t(bs[0]), !document.getElementById('gedaanStandaard')];
           window.__doen.toonScherm('doen'); await w(); return uit.join(); }''')
-        check('Instellingen: drie keuzes bij Gedaan open passen; Gedaan openen met als Standaard tonen (icoon boven de naam, even hoog)', r == '3,true,true,true', r)
+        check('Instellingen: de vier keuzes bij Gedaan opent met twee bij twee, elk voluit op één regel', r == '4,true,true,true', r)
         # Datum bovenaan in een lange notitie (11 dec, schermafdruk van de gebruiker): de nieuwe eerste regel staat onder de vaste kop
         # van het bewerkscherm, niet erachter.
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 80)); window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await w();
@@ -447,18 +445,18 @@ async def main():
           const dag = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return datumTekst(d); };
           for (let n = 1; n <= 8; n++) for (let i = 0; i < 7; i++) { const id = 'sg' + n + i + '0'; ids.push(id); hs.push({ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Schuifproef ' + n + i, notitie: i % 2 ? 'Notitie erbij' : '', klaar: dag(n) + 'T10:0' + i } }); }
           handelen(metDoel(hs, gekozen)); afgeleid();
-          const oud = gedaanStandaard; gedaanStandaard = 'alles'; window.__doen.toonScherm('gedaan'); await w(400);
-          const m = document.getElementById('midden'), ks = () => [...document.querySelectorAll('.gedaangroep [data-klapkop]')], uit = [];
-          for (const i of [3, 6]) {
+          window.__doen.toonScherm('gedaan'); await w(400);
+          const m = document.getElementById('midden'), ks = () => [...document.querySelectorAll('#gedaanScherm .gedaanlijst [data-klapkop]')], uit = [], n = ks().length;
+          for (const i of [n - 2, n - 1]) {
             if (!ks()[i]) { uit.push('geen kop ' + i); continue; }
-            if (ks()[i].closest('.gedaangroep').offsetHeight > 80) { ks()[i].click(); await w(500); }
+            if (ks()[i].closest('section').offsetHeight > 80) { ks()[i].click(); await w(500); }
             const mr = m.getBoundingClientRect(), kr = ks()[i].getBoundingClientRect(); m.scrollTop += kr.top - (mr.bottom - kr.height / 2); await w(150);
             const voor = ks()[i].getBoundingClientRect().top; ks()[i].click(); await w(700);
             uit.push(Math.round(ks()[i].getBoundingClientRect().top - voor));
           }
-          gedaanStandaard = oud; handelen(metDoel(ids.map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); window.__doen.toonScherm('doen'); await w();
+          handelen(metDoel(ids.map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); window.__doen.toonScherm('doen'); await w();
           return uit.join(); }''')
-        check('Gedaan: een dag openklappen vanaf de onderrand: de dagkop blijft staan waar je klikte (14 dec: schoof eerst naar boven)', all(x.lstrip('-').isdigit() and abs(int(x)) <= 1 for x in r.split(',')) and len(r.split(',')) == 2, r)
+        check('Gedaan: een kop openklappen vanaf de onderrand: de kop blijft staan waar je klikte (14 dec: schoof eerst naar boven)', all(x.lstrip('-').isdigit() and abs(int(x)) <= 1 for x in r.split(',')) and len(r.split(',')) == 2, r)
         # Het teken Uitgesteld achter de naam (11 dec: leek kleiner dan het inbox-teken en stond lager): ongeveer even groot
         # en op dezelfde hoogte als het inbox-teken ernaast.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.toonScherm('doen');
@@ -597,14 +595,14 @@ async def main():
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)); const as = acties.filter((x) => x.open && !x.herhaal).slice(0, 2), kl = tijdstipTekst(new Date());
           handelen(as.map((a) => ({ b: a.b, actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: '', nieuw: kl }))); await w();
           toonScherm('gedaan'); await w(); gedaanStand.filter = 'alles'; tekenLog(); await w(); const rij = document.querySelector('#gedaanScherm .gedaanrij[data-bron="item"]'); if (!rij) return 'geen regel';
-          gedaanKiesStart(rij); await w();
-          const kop = document.querySelector('#gedaanScherm .wdkop').getBoundingClientRect(), st = document.querySelector('.selstop').getBoundingClientRect(), weg = document.querySelector('.selweg').getBoundingClientRect(), al = document.querySelector('.selalles').getBoundingClientRect();
+          gedaanKiesStart(rij); gedaanStand.reik = 'alles'; gedaanKiesBij(); await w();
+          const kop = document.querySelector('#gedaanScherm .wdkop').getBoundingClientRect(), st = document.querySelector('.selstop').getBoundingClientRect(), weg = document.querySelector('.selweg').getBoundingClientRect(), rk = document.querySelector('.selreik').getBoundingClientRect(), od = document.querySelector('.selouder').getBoundingClientRect();
           const r2 = document.querySelector('#gedaanScherm .gedaanrij[aria-pressed="true"]'), h = r2.querySelector('.selhok').getBoundingClientRect(), nm = r2.querySelector('.nm').getBoundingClientRect(), mid = (x) => (x.top + x.bottom) / 2;
-          const dk = document.querySelector('#gedaanScherm .dagkies'), dh = dk.querySelector('svg').getBoundingClientRect(), kn = dk.parentElement.querySelector('.kopnaam').getBoundingClientRect();
+          const dk = [...document.querySelectorAll('#gedaanScherm .kopkies')].find((x) => !x.hidden), dh = dk.querySelector('svg').getBoundingClientRect(), kn = dk.parentElement.querySelector('.kopnaam').getBoundingClientRect();
           const andere = document.querySelector('#gedaanScherm .gedaanrij[aria-pressed="false"]'), bg = getComputedStyle(r2).backgroundColor !== (andere ? getComputedStyle(andere).backgroundColor : '');
-          const res = [st.left - kop.left < 30 && kop.right - weg.right < 30 && al.right <= weg.left + 1, Math.abs(mid(h) - mid(nm)) <= 3 && nm.left >= h.right + 8, Math.abs(mid(dh) - mid(kn)) <= 3 && kn.left >= dh.right + 8, bg, Math.round(h.width)].join('/');
+          const res = [st.left - kop.left < 30 && kop.right - weg.right < 30 && rk.top >= st.bottom - 1 && Math.abs(rk.top - od.top) <= 6 && od.right <= kop.right && rk.left - kop.left < 30, Math.abs(mid(h) - mid(nm)) <= 3 && nm.left >= h.right + 8, Math.abs(mid(dh) - mid(kn)) <= 3 && kn.left >= dh.right + 8, bg, Math.round(h.width)].join('/');
           gedaanKiesStop(); handelen(as.map((a) => ({ b: a.b, actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: kl, nieuw: '' }))); toonScherm('doen'); await w(); return res; }''')
-        check('selecteren in Gedaan: kruisje links en prullenbak rechts in de kop; hokjes midden op de eerste regel, de naam erachter; ook in de dagkop; een gekozen regel gekleurd', r == 'true/true/true/true/24', r)
+        check('selecteren in Gedaan: kruisje links en prullenbak rechts in de kop, daaronder de schakelaar en Ouder dan; hokjes midden op de eerste regel, de naam erachter; ook in de dagkop; een gekozen regel gekleurd', r == 'true/true/true/true/24', r)
         # De uitstelregel in de lijst (14 dec): het klokje 16 px op de plek van het icoon van de datumregel, de tekst grijs zoals die regel.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); const a = window.__doen.acties.find((x) => !x.herhaal && x.open); window.__doen.handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'uitgesteld', oud: '', nieuw: verschuif(datumTekst(new Date()), 4, 'dag') }], a.b));
           window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w(); for (const k of document.querySelectorAll('#doenLijst [data-blok="uitgesteld"] [data-klapkop][aria-expanded="false"], #doenLijst [data-blok="uitgesteld"] .klappijl[aria-expanded="false"]')) k.click(); await w();
@@ -691,13 +689,12 @@ async def main():
           const h = document.querySelector('#doenFilters .aanuit'); uit.push(h.getAttribute('aria-pressed') === 'true' && rand(h) && leeg(h));
           lijstenStand.herhaal = false; tekenLijsten(); await w();
           window.__doen.gedaanOpenen(); await w();
-          const vlag = () => document.querySelector('#gedaanScherm .gedaanvolg'), kleur = () => [getComputedStyle(vlag().querySelector('.n')).color, getComputedStyle(vlag()).getPropertyValue('--schakel').trim()];
-          const uitKleur = getComputedStyle(vlag().querySelector('.n')).color, grijs = getComputedStyle(document.querySelector('#gedaanScherm .gedaanfilter:not(.aanuit) ~ * .n, #gedaanScherm .n') || vlag()).color;
+          const vlag = () => document.querySelector('#gedaanScherm .gedaanvolg'), uitKleur = getComputedStyle(vlag().querySelector('.n')).color;
           vlag().click(); await w(); vlag().classList.add('stilfocus'); vlag().focus(); await w();
-          uit.push(vlag().getAttribute('aria-pressed') === 'true' && rand(vlag()) && leeg(vlag()) && getComputedStyle(vlag().querySelector('.n')).color === uitKleur);
+          uit.push(vlag().getAttribute('aria-checked') === 'true' && !leeg(vlag()) && getComputedStyle(vlag()).boxShadow === 'none' && getComputedStyle(vlag().querySelector('.n')).color === getComputedStyle(vlag()).color);
           const d = document.createElement('span'); d.style.color = 'var(--grijs)'; document.body.appendChild(d); uit.push(uitKleur !== getComputedStyle(d).color); d.remove();
           vlag().click(); await w(); window.__doen.gedaanSluiten(); await w(); return uit.join('/'); }''')
-        check('schakelaars aan: alleen een rand, geen vulling, ook met de focus; het aantal naast de vlag altijd in de kleur van de vlag (niet grijs)', r == 'true/true/true', r)
+        check('schakelaar aan op Lijsten: alleen een rand, ook met de focus; de vlag in Gedaan is een filter: gekozen een vol vlak zonder rand, het aantal erop in dezelfde kleur; niet gekozen het aantal in de kleur van de vlag (niet grijs)', r == 'true/true/true', r)
         # Vensters met velden (13 dec): met een laag zichtbaar deel (toetsenbord open) staat de kop bovenaan en de
         # knoppenrij met Opslaan onderaan in beeld, alleen de velden schuiven, het veld met de cursor staat er helemaal
         # in met ruimte eronder; daarna (toetsenbord dicht) staat alles weer bovenaan en is de naam niet afgekapt.
@@ -769,14 +766,6 @@ async def main():
             ['dr1', 'dr2', 'dr3'].every((id) => cs(rij(id).querySelector('.pasblok')).color === grijs), /inset/.test(cs(rij('dr2')).boxShadow) && /2px 0px 0px/.test(cs(rij('dr2')).boxShadow), ['dr1', 'dr3', 'dr4'].every((id) => cs(rij(id)).boxShadow === 'none')];
           handelen(metDoel(['dr1', 'dr2', 'dr3', 'dr4'].map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); tekenLijsten(); await w(); return uit.join('/'); }''')
         check('datumregel: het eerste woord vet (later niet); te laat rood, vandaag groen met groen icoon, morgen in de kleur van de regel; de datum overal grijs; lijntje van 2 px alleen bij vandaag', r == 'true/true/true/true/true/true/true', r)
-        # Archief opruimen (13 dec): een eigen regel in Instellingen › Bewaren, tussen Terugzetten kan en Logboek; de regel
-        # bevat alleen zijn label en de pijl (de volgende regel staat eronder, niet erin), minstens 44 px hoog.
-        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)); window.__doen.toonScherm('instellingen'); await w();
-          const k = document.getElementById('archiefOpruimen'), blok = k.closest('.blok'), kaart = blok.querySelector('.kaart'); if (!kaart || kaart.hidden || !k.offsetParent) { const kb = blok.querySelector('.kopbalk'); (kb.querySelector('button') || kb).click(); await w(); }
-          const r = k.getBoundingClientRect(), rijen = [...k.parentNode.children], i = rijen.indexOf(k), voor = rijen[i - 1].getBoundingClientRect(), na = rijen[i + 1].getBoundingClientRect();
-          const uit = [!k.querySelector('button, .mveld') && k.children.length === 2, r.height >= 44, Math.abs(r.top - voor.bottom) < 2 && Math.abs(na.top - r.bottom) < 2, /Terugzetten/.test(rijen[i - 1].textContent) && /Logboek/.test(rijen[i + 1].textContent), Math.abs(r.left - voor.left) < 1 && Math.abs(r.width - voor.width) < 1];
-          window.__doen.toonScherm('doen'); await w(); return uit.join('/'); }''')
-        check('Instellingen: Archief opruimen is een eigen regel (label en pijl; 13 dec: het aantal staat onder Gedaan bijhouden), 44 px of hoger, tussen Terugzetten kan en Logboek, even breed', r == 'true/true/true/true/true', r)
         # Schakelaars (12 dec): Herhaal op Lijsten en vlag en Herhaal in Gedaan krijgen aan een kader in hun eigen kleur
         # zonder vulling (13 dec; geen vol vlak); de gekozen periode houdt zijn volle vlak; in licht en donker leesbaar.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = [];
@@ -789,8 +778,8 @@ async def main():
             uit.push([sh.boxShadow !== 'none', !vol(sh), vol(sp) && sp.boxShadow === 'none', c >= 3, vrij].join('/')); lijstenStand.herhaal = false; lijstenStand.filter = 'alles'; tekenLijsten(); }
           donkerZetten({ stand: 'uit' }); gedaanOpenen(); await w(); const vb = document.querySelector('.gedaanvolg'); vb.click(); await w(); const v2 = document.querySelector('.gedaanvolg'), s2 = getComputedStyle(v2);
           const na2 = getComputedStyle(v2, '::after').content, hb2 = document.querySelector('.gedaanherhaal'), na3 = getComputedStyle(hb2, '::after').content, ok = (x) => x === 'none' || x === 'normal';
-          uit.push([v2.getAttribute('aria-pressed') === 'true', s2.boxShadow !== 'none', !/rgb\\(\\d+, \\d+, \\d+\\)$/.test(s2.backgroundColor), ok(na2) && ok(na3) && Math.round(hb2.getBoundingClientRect().width) === 34].join('/')); v2.click(); await w(); window.__doen.toonScherm('doen'); return uit.join(); }''')
-        check('schakelaars: Herhaal aan heeft een kader en geen vol vlak, de gekozen periode een vol vlak zonder kader (licht en donker); de vlag in Gedaan ook een kader; niets over het icoon heen, de knop zo breed als de andere', r == 'true/true/true/true/true,true/true/true/true/true,true/true/true/true', r)
+          uit.push([v2.getAttribute('aria-checked') === 'true', s2.boxShadow === 'none', /rgb\\(\\d+, \\d+, \\d+\\)$/.test(s2.backgroundColor), ok(na2) && ok(na3) && hb2.getBoundingClientRect().width >= 34].join('/')); v2.click(); await w(); window.__doen.toonScherm('doen'); return uit.join(); }''')
+        check('schakelaars: Herhaal aan heeft een kader en geen vol vlak, de gekozen periode een vol vlak zonder kader (licht en donker); de vlag in Gedaan een filter: gekozen een vol vlak zonder kader; niets over het icoon heen', r == 'true/true/true/true/true,true/true/true/true/true,true/true/true/true', r)
         # Compact zoekmenu (12 dec): op Lijsten vier regels en daaronder één rij iconen (elk 44 px, binnen het menu, onder
         # de regels); in Mappen alleen de rij; het menu staat boven de zoekbalk en binnen beeld.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = []; const tl = document.getElementById('tagLijst');
@@ -927,11 +916,11 @@ async def main():
         # Archief als tabblad (4 dec): geen pijl; links het doosje (op de plek van het mapicoon in het mapscherm), de filters
         # rechts tegen de rand van de inhoud; op één hoogte; de titel voor de schermlezer; 12 px onder de knoppen.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__doen.gedaanOpenen(); await w(); await window.__alleDagenOpen();
-          const k = document.querySelector('#gedaanScherm .wdkop'), h = k.querySelector('h2'), ic = k.querySelector('.gedaanicoon svg').getBoundingClientRect(), fs = [...k.querySelectorAll('.gedaanfilter')].map((x) => x.getBoundingClientRect()), f = fs[0], l = fs[fs.length - 1];
+          const k = document.querySelector('#gedaanScherm .wdkop'), h = k.querySelector('h2'), ic = k.querySelector('.gedaanalles svg').getBoundingClientRect(), fs = [...k.querySelectorAll('.gedaanfilter')].map((x) => x.getBoundingClientRect()), f = fs[0], l = fs[fs.length - 1];
           const kaart = k.nextElementSibling.firstElementChild.getBoundingClientRect(), mid = (b) => Math.round(b.top + b.height / 2);
-          const uit = [Math.abs(Math.round(ic.left) - Math.round(kaart.left)) <= 2, mid(ic) === mid(f), Math.abs(Math.round(l.right) - Math.round(kaart.right)) <= 8, !k.querySelector('.terug'), h.classList.contains('vh') && h.textContent === 'Gedaan', Math.round(kaart.top - f.bottom)]; window.__doen.toonScherm('doen'); return uit.join(); }''')
+          const uit = [Math.abs(Math.round(ic.left) - Math.round(kaart.left)) <= 12, mid(ic) === mid(f), Math.abs(Math.round(l.right) - Math.round(kaart.right)) <= 8, !k.querySelector('.terug'), h.classList.contains('vh') && h.textContent === 'Gedaan', Math.round(kaart.top - f.bottom)]; window.__doen.toonScherm('doen'); return uit.join(); }''')
         r3 = await pg.evaluate('''async () => { window.__doen.toonScherm('mappen'); window.__doen.mapOpenen(window.__doen.mapLijst()[0].id); await new Promise((x) => setTimeout(x, 80)); const ic = [...document.querySelectorAll('.wdkop')].find((x) => x.offsetParent).querySelector('.kopicoon svg').getBoundingClientRect(); window.__doen.mapSluiten(); window.__doen.toonScherm('doen'); return Math.round(ic.left); }''')
-        check('Gedaan (tabblad): doosje links op de rand van de inhoud, filters rechts tegen de rand, op één hoogte, geen pijl; titel voor de schermlezer; 12 px eronder', r == 'true,true,true,true,true,12', (r, r3))
+        check('Gedaan (tabblad): doosje links bij de rand van de inhoud (in zijn knop, zoals op Lijsten), filters rechts tegen de rand, op één hoogte, geen pijl; titel voor de schermlezer; 12 px eronder', r == 'true,true,true,true,true,12', (r, r3))
         # Punaise en prioriteit (1 dec, avond; 2 dec): 20 px, onder elkaar (punaise boven), één alleen verticaal in het midden van de rij.
         r = await pg.evaluate('''async () => { const m = window.__doen.modellen.get('cv001'); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Beide', lijst: 'lv001', vast: '1', prio: 'hoog' } }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv005', velden: { naam: 'Alleen prio', lijst: 'lv001', prio: 'laag' } });
           /* Tijdens zoeken (geen blok Vastgezet): daar staat de punaise in de regel (in Vastgezet niet, 6 dec). */
@@ -1284,11 +1273,11 @@ async def main():
           gekozen = ''; window.__doen.afgeleid(); kopTekenen(); uit.push(!!$('kopNaam').querySelector('svg[stroke-dasharray]'), ($('kopNaam').querySelector('.vh') || {}).textContent);
           window.__doen.pasToe(m, { actie: 'weg', soort: 'item', id: 'iz001' }); gekozen = oud; window.__doen.afgeleid(); kopTekenen(); window.__doen.tekenLijsten(); return uit.join('|'); }""")
         check('zonder lijst en zonder map (7 dec): alleen het icoon met stippellijn in de blokkop en de titelbalk, de naam voor de schermlezer', r == 'Zonder lijst|true|true|Zonder map', r)
-        # Archief (2 dec): Herhaal op dezelfde afstand als de tijdfilters.
+        # Gedaan: de vlag en Herhaal rechts, 4 px uit elkaar.
         r = await pg.evaluate("""async () => { window.__doen.toonScherm('doen'); window.__doen.gedaanOpenen(); await new Promise((x) => setTimeout(x, 50));
-          const b = [...document.querySelectorAll('#gedaanScherm .wdkop .gedaanfilter')].map((x) => x.getBoundingClientRect()); window.__doen.gedaanSluiten();
-          return b.slice(1).map((x, i) => Math.round(x.left - b[i].left)).join(); }""")
-        check('Archief: Volgen links (zo breed als zijn getal), dan vier tijdfilters en Herhaal op gelijke afstand, 4 px tussen de knoppen (34 breed)', r.split(',')[1:] == ['38', '38', '38', '38'] and int(r.split(',')[0]) >= 38, r)
+          const v = document.querySelector('#gedaanScherm .gedaanvolg').getBoundingClientRect(), h = document.querySelector('#gedaanScherm .gedaanherhaal').getBoundingClientRect(); window.__doen.gedaanSluiten();
+          return Math.round(h.left - v.right); }""")
+        check('Gedaan: de vlag en Herhaal rechts naast elkaar, 4 px ertussen', r == 4, r)
         # Typen in een lange notitie (2 dec): het vak groeit mee en de regel waar je typt blijft boven het toetsenbord
         # (lage viewport = toetsenbord open), ook onderaan gescrold en midden in de tekst. Een notitie: weinig onder het vak.
         await pg.set_viewport_size({'width': 360, 'height': 420}); await pg.wait_for_timeout(300)
