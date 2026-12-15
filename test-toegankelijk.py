@@ -28,7 +28,11 @@ SCHERMEN = [
     ('bewerkscherm', "() => { sluitKeuze(); actieOpenen('i0002'); }"),
     ('Gedaan', "() => { actieDicht(); gedaanOpenen('archief'); }"),
     ('Gedaan-venster', "() => { document.querySelector('#gedaanScherm .gedaanrij').click(); }"),
-    ('Instellingen', "() => { sluitKeuze(); gedaanSluiten(); toonScherm('instellingen'); }"),
+    # Review 15 dec: ook tijdens typen in een notitie (de notitieknoppen in de kop) en de selectiestand in Gedaan.
+    ('Gedaan-venster tijdens typen', "() => { document.getElementById('lzNotitie').focus(); }"),
+    ('selecteren in Gedaan', "() => { sluitKeuze(); gedaanKiesStart(document.querySelector('#gedaanScherm .gedaanrij')); if (!document.querySelector('#gedaanScherm .selbalk:not([hidden])')) throw new Error('geen selectiestand'); }"),
+    ('bewerkscherm tijdens typen', "() => { gedaanKiesStop(); gedaanSluiten(); actieOpenen('i0002'); document.getElementById('actieNotitie').focus(); }"),
+    ('Instellingen', "() => { sluitKeuze(); actieDicht(); gedaanSluiten(); toonScherm('instellingen'); }"),
     # 14 dec (review): ook een menu en het overzicht van de sneltoetsen (het rood in het menu haalde in donker 4,3).
     ('menu van een regel', "() => { toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); rijMenuBij(document.querySelector('#scherm-doen .actierij')); if (!document.querySelector('.rijmenu button.rood')) throw new Error('geen menu met een rode keuze'); }"),
     ('Sneltoetsen', "() => { rijMenuDicht(); sneltoetsenTonen(); if (!document.querySelector('#keuze .toetsen')) throw new Error('geen overzicht'); }"),

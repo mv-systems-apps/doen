@@ -388,6 +388,10 @@ controle('regel: alle meldingsnamen in één tabel M (geen dubbele waarden), ner
   const los = buiten.match(/['"`]m-[a-z0-9-]*['"`]/g) || [];
   return (paren.length >= 30 && !dubbel.length && !los.length) || ('dubbel: ' + dubbel.join() + '; los: ' + los.join());
 });
+controle('regel: geen datums in het commentaar (review 15 dec): de geschiedenis staat in bouwlog.md; alleen voorbeelden tussen aanhalingstekens ("vr 18 dec")', () => {
+  const fout = scripts.split('\n').filter((r) => /\b\d{1,2}(?: en \d{1,2})? (?:nov|dec)\b/.test(r.replace(/"[^"]*"/g, '')));
+  return !fout.length || fout.length + ' regel(s): ' + fout.slice(0, 3).map((r) => r.trim().slice(0, 70)).join(' | ');
+});
 controle('regel: Escape op één plek (review 15 dec): de centrale luisteraar (die via de lagen doet wat de terugknop doet) en de lijst (terug naar het zoekvak); geen losse Escape-luisteraars erbij', () => {
   const n = (scripts.match(/key\s*[!=]==?\s*'Escape'/g) || []).length, centraal = /function bovensteLaag\(\)/.test(scripts) && /if \(e\.key !== 'Escape' \|\| e\.defaultPrevented\) return;\n  const a = document\.activeElement/.test(scripts);
   return (n === 2 && centraal) || ('Escape-vergelijkingen: ' + n + (centraal ? '' : ', geen centrale luisteraar'));

@@ -1434,3 +1434,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - ontwerp.md: 149 datum- en versieverwijzingen weg (haakjes met alleen een datum of versie weg, gemengde haakjes zonder
   het datumdeel, enkele zinnen met geschiedenis weg); voorbeelden van de datumregel blijven tussen aanhalingstekens.
   Kerntest: geen datums of versies buiten de statusregel en aanhalingstekens.
+
+## 18fv — 135295F-005: datums uit het commentaar (review T1), toegankelijkheidstest uitgebreid (T12) (15 dec)
+- Gemeten (Chrome, 4x tragere processor, mediaan van 11, drie rondes): zonder enig commentaar laadt de pagina
+  ongeveer 15 tot 80 ms sneller (420/357/484 tegen 331/351/344 ms tot domInteractive; veel ruis). Al het commentaar is
+  ±210 KB van de 875 KB script.
+- Commentaar met een JS-parser (acorn, alleen gereedschap) opgezocht: 404 stukken met een datum; haakjes met alleen een
+  datum of versie weg, gemengde haakjes zonder het datumdeel, "(review 7 dec …)", "(was: …)", "heette tot …", "Sinds …"
+  weg; voorbeelden tussen aanhalingstekens. Het bestand werd daar maar 4 KB kleiner van: de uitleg zelf blijft. Een
+  volledige herschrijving van al het commentaar naar "wat en waarom nu" is niet gedaan (zou per functie handwerk zijn).
+  Kerntest: geen datum buiten aanhalingstekens in het script.
+- test-toegankelijk.py: ook het Gedaan-venster en het bewerkscherm tijdens typen, en de selectiestand; axe vond niets.
