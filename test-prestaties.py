@@ -43,7 +43,7 @@ MEET = """async () => {
   m('  bewaar-voorbereiding: JSON wachtrij', () => JSON.stringify(wachtrij));
   /* Typen in een notitie (14 dec, review): één toets in het bewerkscherm, ook met het taglijstje open. */
   { actieOpenen(acties[5].id); const v = document.getElementById('actieNotitie'); v.focus(); const typ = (t) => { v.value += t; v.setSelectionRange(v.value.length, v.value.length); v.dispatchEvent(new Event('input')); lay(); };
-    typ('een regel tekst\\n'); m('notitie: een toets', () => typ('a')); typ('\\n#'); m('notitie: een toets met het taglijstje open', () => typ('t')); uit['taglijstje open'] = !document.getElementById('tagLijst').hidden; actieDicht(); }
+    typ('een regel tekst\\n'); m('notitie: een toets', () => typ('a')); typ('\\n#'); m('notitie: een toets met het taglijstje open', () => typ('t'), () => { v.value = v.value.slice(0, -1); v.dispatchEvent(new Event('input')); }); uit['taglijstje open'] = !document.getElementById('tagLijst').hidden; actieDicht(); }
   m('tab Instellingen', () => { toonScherm('instellingen'); lay(); }, () => { toonScherm('doen'); lay(); });
   m('tab Doen', () => { toonScherm('doen'); lay(); }, () => { toonScherm('instellingen'); lay(); });
   m('Archief openen', () => { gedaanOpenen('archief'); lay(); }, () => { gedaanSluiten(); lay(); });
