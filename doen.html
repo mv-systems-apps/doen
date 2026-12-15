@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-Ofm8+TvJb5aTJiNBWO6++MnICoKo/RN9HenmYN4V2fQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-XKRkTSl9XTFrOkP8k+OQSaIGxhzLJSf8EFcpediOV9w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -157,14 +157,11 @@
   .actierij,.gedaanrij{content-visibility:auto;contain-intrinsic-size:auto 56px;touch-action:pan-y}
   /* Ook een map en een lijst veeg je (naar links: het leesvenster); zonder pan-y neemt de browser het vegen over. */
   #mapLijst .maprij[data-id],#mapScherm .maprij[data-id],.lijstkop[data-lijst]{touch-action:pan-y}
-  .gedaanrij{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--rij);background:var(--oppervlak);font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .gedaanrij{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--rij);background:var(--oppervlak);font:inherit;color:inherit;text-align:left;cursor:pointer}
   .gedaanrij:first-child{border-top:0}
   .gedaanrij .nm{flex:1;min-width:0;max-width:100%;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* op één regel met "…", zoals in de lijsten; helemaal in het leesvenster */
   .gedaanrij .sub{display:block;font-size:17px;color:var(--grijs)}
-  /* Gedaan: wat nog terug kan rechts een grijs Terugzetten-icoon (tik = terug), op de plek van punaise en ! in Lijsten. */
-  .gedaanrij.terugbaar{position:relative;padding-right:56px}
   .gedaanrij:not(.terugbaar) .nm{color:var(--archief)} /* gearchiveerd: een eigen grijs tussen --grijs en --zacht; nog terug te zetten: gewone tekstkleur */
-  .gedaanrij .terugic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center}
   .gedaangroep,.gedaanweek,.gedaanmaand,.gedaanjaar{margin-bottom:12px}
   .maandkop .kopnaam{color:var(--accent);font-weight:700} /* een maand: de naam vet in de accentkleur */
   #balk-actie .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
@@ -601,7 +598,7 @@
   .gedaanrij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   .gedaanrij .notitie>:not(.ntekst){display:none}
   /* Gedaan: de filterbalk zoals op Lijsten; het gekozen filter gevuld in zijn kleur. */
-  .wdkop .gedaanfilters{flex:1;min-width:0;margin:0 6px 0 10px;display:flex} /* de hele kop: links doosje en hokje, rechts vlag en herhaal */
+  .wdkop .gedaanfilters{flex:1;min-width:0;margin:0 6px 0 10px;display:flex} /* de hele kop: links de drie filters, rechts het hokje */
   .kopbalk .naararchief{margin-left:auto} /* rechts in de kop Huidig */
   .schakel:disabled{opacity:.4;cursor:default} /* Bijschrift naast het icoon terwijl Knoppen zonder bijschrift aan staat */
   #keuze .naararchiefknop{flex:1;display:flex;align-items:center;justify-content:center;gap:8px} /* Doen sluiten?: de voorkeursknop, over de hele breedte */
@@ -616,29 +613,22 @@
   .selbalk button{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;border-radius:var(--r);flex-shrink:0}
   .selbalk .selweg:disabled{opacity:.35;cursor:default}
   .kiesstand .gedaanrij{position:relative;padding-left:56px}
-  .kiesstand .gedaanrij .terugic{display:none}
-  .kiesstand .gedaanrij.terugbaar{padding-right:14px} /* zonder het icoon: de datum op de rand, zoals in andere regels */
   .gedaanrij .selhok{position:absolute;left:14px;top:15px;display:flex}
   .gedaanrij.metnotitie .selhok{top:6px} /* twee regels: op de hoogte van de naam */
   .gedaanrij.gekozen{background:color-mix(in srgb,var(--accent) 14%,transparent)}
   .gedaanlijst.kiesstand .klapkop{position:relative}
   .gedaanlijst.kiesstand .kopbalk{padding-left:52px}
   .kopkies{position:absolute;left:2px;top:0;bottom:0;width:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;z-index:1;cursor:pointer}
-  .wdkop .gedaantijd{flex:1;display:flex;align-items:center;gap:4px}
+  .wdkop .gedaantijd{flex:1;display:flex;align-items:center;gap:6px}
   .wdkop .gedaanruimte{flex:1}
   .wdkop .gedaankiesknop{width:40px;height:40px;border:0;padding:0;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
-  .wdkop .gedaanfilter{min-width:34px;height:40px;border:0;padding:0 7px;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:17px}
+  .wdkop .gedaanfilter{flex:0 0 auto;min-width:calc((100% - 24px) / 5);height:40px;border:0;padding:0 8px;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:17px} /* minstens zo breed als een filter op Lijsten (vijf in een rij), groeit mee met het getal */
   .wdkop .gedaanfilter.licht:not(.aan){box-shadow:inset 0 0 0 2px currentColor} /* het teken staat in het zoekvak */
   /* De tijdlijn: datum klein rechts in een week, maand of jaar; een maand in de accentkleur; een jaar groter met een accentlijn. */
   .gedaanrij .nmrij{display:flex;align-items:baseline;gap:10px;width:100%;min-width:0}
   .gedaanrij:not(.metnotitie) .nmrij{flex:1}
   .gedaanrij .wdat{flex:none;font-size:15px;color:var(--grijs);white-space:nowrap}
   /* Met het terugzet-icoon: de datum boven het icoon, zodat de naam niet twee keer ruimte inlevert. */
-  .gedaanrij.metdag.terugbaar{padding-right:90px}
-  .gedaanrij.metdag.terugbaar .wdat{position:absolute;top:5px;right:17px;line-height:18px} /* rechts gelijk met het icoon eronder */
-  .gedaanrij.metdag.terugbaar .terugic{top:auto;bottom:0;transform:none;height:34px}
-  .gedaanrij.vegen.metdag.terugbaar>.terugic{transform:translateX(var(--dx,0))}
-  .kiesstand .gedaanrij.metdag.terugbaar .wdat{position:static}
   .jaarkop .kopnaam{font-size:22px;font-weight:700}
   .gedaanjaar > .klapkop .kopbalk{border-top:2px solid var(--accent)}
   .jaarinhoud{padding:12px 0 0 8px}
@@ -841,7 +831,6 @@
   .muisbalk{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:1;display:flex;gap:2px;padding-left:20px;background:linear-gradient(to right,transparent,var(--oppervlak) 18px)}
   .rijmerk + .muisbalk{right:42px}
   .gedaanrij .muisbalk{right:14px}
-  .gedaanrij.terugbaar .muisbalk{right:56px}
   .muisknop{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:var(--r);cursor:pointer}
   /* Slepen met de muis: de regel licht, het kaartje bij de muis, de kop onder de muis met een kader. */
   body.sleept,body.sleept *{cursor:grabbing !important}
@@ -873,7 +862,6 @@
   .vegen>.vonder.r,.vegen>.vonder.opn,.vegen>.vonder.inb{background:var(--accent-vlak)}
   .vegen>.vonder.not,.vegen>.vonder.leeg,.vegen>.vonder.lijst,.vegen>.vonder.menu{background:var(--tint)}
   .vegen>.vonder.weg{background:var(--rood)}
-  .gedaanrij.vegen>.terugic{transform:translate(var(--dx,0),-50%)} /* het grijze icoon rechts schuift mee (het centreert zich zelf met een transform) */
   .veegterug>*{transition:transform .15s ease-out}
   /* Lang indrukken (34): geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
   /* Ook de koppen (lang indrukken klapt alles): geen tekstselectie of menu op een aanraakscherm. */
@@ -993,7 +981,9 @@
           <div class="regel"><span class="ic" id="syncIcoon"></span><div><div class="woord" id="syncWoord">—</div><div class="sub" id="syncSub"></div></div></div>
           <button class="knop tweede" id="btnSyncNu" type="button">Nu synchroniseren</button>
         </div>
-        <div class="veld" id="syncPauzeVeld"><span class="label2">Versturen na</span><div class="dagen" id="syncPauzeKeuze" role="radiogroup" aria-label="Versturen na"></div></div>
+        <div class="veld" id="syncPauzeVeld"><span class="label2" id="syncPauzeLabel">Versturen na · wifi</span><div class="dagen" id="syncPauzeKeuze" role="radiogroup" aria-labelledby="syncPauzeLabel"></div><div class="rijstatus" id="syncPauzeStatus"></div></div>
+        <div class="veld" id="syncPauzeMobielVeld" hidden><span class="label2" id="syncPauzeMobielLabel">Versturen na · mobiel</span><div class="dagen" id="syncPauzeMobielKeuze" role="radiogroup" aria-labelledby="syncPauzeMobielLabel"></div><div class="rijstatus" id="syncPauzeMobielStatus"></div></div>
+        <div class="veld" id="inpakkenVeld"><span class="label2">Comprimeren</span><div class="dagen" id="inpakkenKeuze" role="radiogroup" aria-label="Comprimeren"></div></div>
         <div class="veld" id="alleenWifiVeld" hidden><span class="label2">Alleen op wifi</span><div class="dagen" id="alleenWifiKeuze" role="radiogroup" aria-label="Alleen op wifi"></div></div>
         <div class="rij" id="rijAppMap"><span class="label">OneDrive-map</span><span class="waarde" id="appMapNaam">—</span></div>
         <div class="knoppen vol">
@@ -1086,7 +1076,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295F-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295F-008</div>
   </section>
 </main>
 
@@ -3825,6 +3815,8 @@ const KEUZES = {
     waarde: () => (smalStand && smalVorig ? { s: smalStand, v: smalVorig } : ''), leeg: () => { smalStand = ''; smalVorig = null; } },
   notitieLezen: { lees: (v) => { notitieLezen = v !== '0'; }, waarde: () => (notitieLezen ? '' : '0'), leeg: () => { notitieLezen = true; } },
   lijstjes: { lees: (v) => { lijstjes = v !== '0'; }, waarde: () => (lijstjes ? '' : '0'), leeg: () => { lijstjes = true; } },
+  syncPauzeMobiel: { lees: (v) => { syncPauzeMobiel = SYNC_PAUZES.indexOf(+v) !== -1 ? +v : SYNC_PAUZE_MOBIEL; }, waarde: () => (syncPauzeMobiel === SYNC_PAUZE_MOBIEL ? '' : String(syncPauzeMobiel)), leeg: () => { syncPauzeMobiel = SYNC_PAUZE_MOBIEL; } },
+  inpakken: { lees: (v) => { inpakken = v === '1'; }, waarde: () => (inpakken ? '1' : ''), leeg: () => { inpakken = false; } },
   alleenWifi: { lees: (v) => { alleenWifi = v === '1'; }, waarde: () => (alleenWifi ? '1' : ''), leeg: () => { alleenWifi = false; } },
   syncPauze: { lees: (v) => { syncPauze = SYNC_PAUZES.indexOf(+v) !== -1 ? +v : SYNC_PAUZE; }, waarde: () => (syncPauze === SYNC_PAUZE ? '' : String(syncPauze)), leeg: () => { syncPauze = SYNC_PAUZE; } },
   muisknoppen: { lees: (v) => { muisknoppen = v !== '0'; }, waarde: () => (muisknoppen ? '' : '0'), leeg: () => { muisknoppen = true; } },
@@ -4225,7 +4217,12 @@ const SYNC_PAUZE = 1500;
    versturen. Langer is minder vaak het hele mapbestand uploaden. De vaste ronde (elke 3 minuten), het verlaten van de app
    en Nu synchroniseren versturen altijd meteen wat er wacht; daarom gaat de keuze niet verder dan 2 minuten. */
 const SYNC_PAUZES = [1500, 10000, 30000, 60000, 120000];
-let syncPauze = SYNC_PAUZE;
+let syncPauze = SYNC_PAUZE; // Versturen na · wifi (per apparaat); ook als de browser het soort verbinding niet meldt
+/* Versturen na · mobiel (per apparaat): op het mobiele netwerk langer bundelen; naar de achtergrond gaat alles meteen. */
+const SYNC_PAUZE_MOBIEL = 10000;
+let syncPauzeMobiel = SYNC_PAUZE_MOBIEL;
+/* Comprimeren (per apparaat, standaard uit): dit apparaat schrijft de bestanden ingepakt (gzip); lezen kan altijd beide. */
+let inpakken = false;
 const VERVERS_GEWOON = 3 * 60 * 1000;
 const TERUG_RUST = 30 * 1000; // terug in de app binnen deze tijd na een geslaagde ronde: geen nieuwe
 
@@ -4567,7 +4564,7 @@ async function handelen(lijstVanHandelingen) {
   afgeleid();
   /* Eerst tekenen, dan opslaan: de tik is meteen zichtbaar. */
   tekenAlles();
-  planSync(syncPauze, true);
+  planSync(syncPauzeNu(), true);
   await bewaar('wachtrij', wachtrij);
 }
 
@@ -4651,6 +4648,34 @@ function serverDag(item) {
    Vereist van een dienst: schrijven met een voorwaarde op de versie (If-Match/eTag),
    anders is samen bewerken niet veilig. */
 const JSON_KOP = { 'Content-Type': 'application/json; charset=utf-8' };
+/* Ingepakt (gzip): herkend aan de eerste twee bytes (een bestand van Doen begint anders altijd met "{"). Uitpakken
+   met een grens van 50 MB; beschadigd (het controlegetal klopt niet) of te groot: null, en dan geldt het bestand als
+   niet te lezen (niets schrijven). Inpakken en uitpakken doet de browser zelf. */
+const UITPAK_MAX = 50e6;
+function isIngepakt(b) { return !!b && typeof b !== 'string' && b.length > 2 && b[0] === 0x1f && b[1] === 0x8b; }
+async function stroomBytes(stroom, max) {
+  const lezer = stroom.getReader(), delen = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await lezer.read();
+    if (done) break;
+    n += value.length;
+    if (n > max) { lezer.cancel(); throw new Error('te groot'); }
+    delen.push(value);
+  }
+  const uit = new Uint8Array(n);
+  let i = 0;
+  for (const d of delen) { uit.set(d, i); i += d.length; }
+  return uit;
+}
+const alsStroom = (bytes) => new ReadableStream({ start(c) { c.enqueue(bytes); c.close(); } });
+async function uitpakken(bytes) {
+  try { return await stroomBytes(alsStroom(bytes).pipeThrough(new DecompressionStream('gzip')), UITPAK_MAX); } catch (e) { return null; }
+}
+async function inpakkenTekst(tekst) { return stroomBytes(alsStroom(new TextEncoder().encode(tekst)).pipeThrough(new CompressionStream('gzip')), Infinity); }
+/* Wat er naar OneDrive gaat voor een bestand van Doen: met Comprimeren aan ingepakt, anders de tekst. */
+async function naarOneDrive(tekst) { return inpakken && typeof CompressionStream === 'function' ? inpakkenTekst(tekst) : tekst; }
+const kopVoor = (inhoud) => (typeof inhoud === 'string' ? JSON_KOP : { 'Content-Type': 'application/gzip' });
 function nieuweKopie(tekst, item, scheef) {
   const dag = serverDag(item); if (dag > sync.nieuwsteDag) sync.nieuwsteDag = dag;
   return { formaat: FORMAAT, tekst, eTag: item.eTag, fileId: item.id, tijd: Date.now(), serverDag: serverDag(item), scheef: scheef === undefined ? scheefVan(item) : scheef };
@@ -4710,18 +4735,21 @@ const ONEDRIVE = {
     if (!j['@microsoft.graph.downloadUrl']) throw new Error('lezen: geen downloadlink');
     const inhoud = await metGrens(j['@microsoft.graph.downloadUrl'], { cache: 'no-store' }, +j.size || 0);
     if (!inhoud.ok) throw new Error('downloaden: ' + codeTekst(inhoud.status));
-    return { item, bytes: new Uint8Array(await inhoud.arrayBuffer()), opnieuw };
+    const bytes = new Uint8Array(await inhoud.arrayBuffer());
+    if (!isIngepakt(bytes)) return { item, bytes, opnieuw };
+    const uit = await uitpakken(bytes);
+    return uit ? { item, bytes: uit, opnieuw } : { item, kapot: true, opnieuw };
   },
   /* Schrijven met If-Match: { item }, { botsing } (intussen gewijzigd) of { fout: code }. */
   async schrijven(appMap, id, eTag, tekst) {
-    const res = await graph(this.pad.item(appMap, id) + '/content', { method: 'PUT', headers: Object.assign({ 'If-Match': eTag }, JSON_KOP), body: tekst });
+    const res = await graph(this.pad.item(appMap, id) + '/content', { method: 'PUT', headers: Object.assign({ 'If-Match': eTag }, kopVoor(tekst)), body: tekst });
     if (res.status === 412) return { botsing: true };
     if (!res.ok) return { fout: res.status };
     return { item: this.item(await res.json()) };
   },
   /* Een nieuw bestand, alleen als het er nog niet is: { item }, { bestond } of { fout: code }. */
   async maken(appMap, naam, tekst) {
-    const res = await graph(this.pad.nieuw(appMap, naam), { method: 'PUT', headers: JSON_KOP, body: tekst });
+    const res = await graph(this.pad.nieuw(appMap, naam), { method: 'PUT', headers: kopVoor(tekst), body: tekst });
     if (res.status === 409) return { bestond: true };
     if (!res.ok) return { fout: res.status };
     return { item: this.item(await res.json()) };
@@ -4769,7 +4797,11 @@ const ONEDRIVE = {
     if (+j.size > MAX_BESTAND) throw new Error('het bestand is te groot (meer dan 20 MB)');
     const inhoud = await metGrens(j['@microsoft.graph.downloadUrl'], { cache: 'no-store' }, +j.size || 0);
     if (!inhoud.ok) throw new Error('downloaden: ' + codeTekst(inhoud.status));
-    return new Uint8Array(await inhoud.arrayBuffer());
+    const bytes = new Uint8Array(await inhoud.arrayBuffer());
+    if (!isIngepakt(bytes)) return bytes;
+    const uit = await uitpakken(bytes);
+    if (!uit) throw new Error('het bestand is ingepakt maar beschadigd');
+    return uit;
   },
   async inhoudOpNaam(appMap, naam) {
     const res = await graph(this.pad.opNaam(appMap, naam));
@@ -4879,7 +4911,8 @@ const LEESREDEN = {
   'nieuwer-formaat': 'is gemaakt door een nieuwere versie van de app. Werk de app bij.',
   'onbekend-formaat': 'heeft een onbekend formaat.',
   'te-oud-formaat': 'is in een oud formaat dat deze versie niet meer leest.',
-  'te-groot': 'is te groot (meer dan 20 MB) en wordt niet opgehaald.'
+  'te-groot': 'is te groot (meer dan 20 MB) en wordt niet opgehaald.',
+  'ingepakt-kapot': 'is ingepakt maar beschadigd.'
 };
 
 /* Nog geen bestand: een leeg aanmaken. Een bestand dat er was en nu weg is,
@@ -4902,7 +4935,7 @@ async function bestandMaken(appMap, b) {
   if (b) { const c = centraalModel && centraalModel.mappen.get(b); start.map = { id: b, naam: c ? c.naam : b }; }
   /* Een nieuwe doen.json (na Leeg beginnen, of hij was weg): de mappen die dit apparaat kent, blijven in de lijst; hun bestanden staan nog in OneDrive. */
   else for (const [id, r] of mappenVangnet()) start.mappen.set(id, r);
-  const res = await OPSLAG.maken(appMap, bestandsnaam(b), schrijfBestand(start));
+  const res = await OPSLAG.maken(appMap, bestandsnaam(b), await naarOneDrive(schrijfBestand(start)));
   if (res.fout) throw new Error('aanmaken ' + bestandsnaam(b) + ': ' + codeTekst(res.fout));
   return true;
 }
@@ -4914,7 +4947,7 @@ async function bestandTerugVanTelefoon(appMap, b) {
   const fout = (x) => melding(mid(M.weg, b), x, b ? [{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid(M.weg, b)) }] : [{ tekst: 'Leeg beginnen', tweede: true, actie: () => leegBeginnenVraag() }]);
   if (!k || !leesBestand(k.tekst).ok) { fout('De gegevens op dit apparaat zijn niet te lezen.'); return; }
   try {
-    const res = await OPSLAG.maken(appMap, bestandsnaam(b), k.tekst);
+    const res = await OPSLAG.maken(appMap, bestandsnaam(b), await naarOneDrive(k.tekst));
     /* bestond: intussen staat er weer een bestand (bv. een ander apparaat); gewoon verder synchroniseren. */
     if (res.fout) { fout('Terugzetten niet gelukt (' + codeTekst(res.fout) + ').'); return; }
     zetKopie(b, res.item ? Object.assign({}, k, { eTag: res.item.eTag, fileId: res.item.id }) : Object.assign({}, k, { fileId: '' }));
@@ -5090,6 +5123,8 @@ function blijvendOverslaan(b) {
    niet: daar is de instelling niet te zien en wacht er niets. */
 function verbindingSoort() { const c = navigator.connection; return c && typeof c.type === 'string' ? c.type : ''; }
 function wifiWacht() { return alleenWifi && verbindingSoort() === 'cellular'; }
+/* De wachttijd na een wijziging: op het mobiele netwerk die van mobiel, anders (wifi of onbekend) die van wifi. */
+function syncPauzeNu() { return verbindingSoort() === 'cellular' ? syncPauzeMobiel : syncPauze; }
 function verbindingGewijzigd() { if (sync.wifi && !wifiWacht()) planSync(0); else if (wifiWacht()) tekenWolk(); }
 if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', verbindingGewijzigd);
 async function syncRonde() {
@@ -5187,7 +5222,7 @@ function syncMagNu() {
 /* Na een ronde: wanneer de volgende. */
 function volgendeRondePlannen() {
   if (sync.opnieuw) { sync.opnieuw = false; planSync(SYNC_PAUZE); }
-  else if (aantalNuTeVersturen(wachtrij) && !sync.offline && !sync.fout) planSync(syncPauze);
+  else if (aantalNuTeVersturen(wachtrij) && !sync.offline && !sync.fout) planSync(syncPauzeNu());
   /* Iets dat nog in zijn Ongedaan-tijd zit (map verwijderen): daarna versturen. */
   else if (wachtrij.some((h) => h.wacht > Date.now()) && !sync.offline) planSync(Math.min(...wachtrij.filter((h) => h.wacht > Date.now()).map((h) => h.wacht)) - Date.now() + 200, true);
   /* Microsoft vroeg om te wachten: precies die tijd, dan één ronde (ook als het om één bestand ging). */
@@ -5203,7 +5238,7 @@ async function bestandWegDoen(appMap, b, verstuurd) {
     /* Vlak voor het weggooien het bestand zoals het nú is bekijken: staat er een open item in dat
        niet in doen.json (of een andere map) is aangekomen, bijvoorbeeld net op een ander apparaat toegevoegd of een
        ontvang die vervallen is, dan eerst dat item ook naar Zonder map en pas daarna weg. Niet te lezen: niet weg. */
-    const g = opgehaald.teGroot ? { ok: false, reden: 'te-groot' } : leesBestand(opgehaald.tekst !== undefined ? opgehaald.tekst : opgehaald.bytes);
+    const g = opgehaald.teGroot ? { ok: false, reden: 'te-groot' } : opgehaald.kapot ? { ok: false, reden: 'ingepakt-kapot' } : leesBestand(opgehaald.tekst !== undefined ? opgehaald.tekst : opgehaald.bytes);
     const h = wachtrij.find((x) => x.actie === 'bestandWeg' && doelVan(x) === b);
     /* Niet te lezen (of een regel die niet mee kan naar Map?): niet weggooien, één keer melden en de verwijdering laten
        vervallen, in plaats van elke ronde opnieuw te downloaden. Wat te lezen was, staat
@@ -5402,7 +5437,7 @@ async function rondeSchrijven(appMap, b, naam, opgehaald, remoteTekst, ronde, ve
   }
   /* Terugzetten (vervang): eerst de stand van daarvoor bewaren; lukt dat niet, dan nu niet schrijven. */
   if (vervangt && !(await OPSLAG.vervangen(appMap, voorNaam(b), remoteTekst))) throw new Error('de stand van vóór het terugzetten van ' + naam + ' kon niet worden bewaard');
-  const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
+  const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, await naarOneDrive(ronde.tekst));
   if (res.botsing) return { botsing: true };
   if (res.fout) throw new Error('schrijven ' + naam + ': ' + codeTekst(res.fout));
   zetKopie(b, nieuweKopie(ronde.tekst, res.item));
@@ -5454,6 +5489,7 @@ async function rondeBestand(appMap, b, verstuurd, alleenOmzetten) {
     if (!opgehaald.bytes && !inBehandeling.length && sync.overslaan.get(b) === rondeSleutel(opgehaald.item.eTag)) return { veranderd: false, zelfde: true };
     /* Te groot om op te halen: melden als niet te lezen, niets schrijven. */
     if (opgehaald.teGroot) return rondeGelezen(b, naam, { ok: false, reden: 'te-groot' }, opgehaald, null);
+    if (opgehaald.kapot) return rondeGelezen(b, naam, { ok: false, reden: 'ingepakt-kapot' }, opgehaald, null);
     const remote = opgehaald.bytes || opgehaald.tekst;
     const remoteTekst = typeof remote === 'string' ? remote : new TextDecoder().decode(remote);
     if (await klokTijdenCorrigeren(appMap, b, opgehaald, remoteTekst, inBehandeling)) continue;
@@ -5727,7 +5763,6 @@ const PRIO_NAAM = { hoog: 'belangrijk', laag: 'onbelangrijk' };
 const PRULLENBAK = icoon('PRULLENBAK');
 /* Opnieuw (uit Archief terug op de lijst): een lijst met een plus, niet het ronde icoon van Herhalen (dat leek op synchroniseren). */
 const LIJSTPLUS_IC = (kleur, maat) => icoon('LIJSTPLUS', { kleur, maat });
-const TERUG_IC = LIJSTPLUS_IC(KLEUR.grijs, 22); // Gedaan: nog terug te zetten
 /* Opnieuw (een gearchiveerde regel): een nieuw item, dat in Nieuw komt; de inbox in lijnen. Terugzetten: lijst-plus. */
 const OPNIEUW_INBOX = (kleur, maat) => icoon('INBOX_LIJN', { kleur, maat });
 const TERUG_KNOP_IC = (bron, kleur, maat) => (bron ? LIJSTPLUS_IC : OPNIEUW_INBOX)(kleur, maat);
@@ -6650,7 +6685,7 @@ function gedaanTonen() {
   const h2 = doel.querySelector('h2'); h2.className = 'gedaantitel vh'; h2.textContent = c.titel;
   const fw = document.createElement('div'); fw.className = 'gedaanfilters';
   const kop = doel.querySelector('.wdkop');
-  /* Links het doosje (alles) en het lege hokje (selecteren), rechts de vlag en herhaal; elk filter met zijn aantal. */
+  /* Links de drie filters (alles, de vlag, herhaal), elk met zijn aantal; rechts het lege hokje (selecteren). */
   const tekenFilters = (focus) => {
     fw.innerHTML = '';
     const tal = gedaanStand.tal, licht = gedaanStand.licht || '', rg = document.createElement('div'); rg.className = 'gedaantijd';
@@ -6665,13 +6700,11 @@ function gedaanTonen() {
       /* Al gekozen: nog een tik = terug naar alles (zoals een schakelaar). */
       b.addEventListener('click', () => { gedaanFilterZet(gedaanStand.filter === t.f && t.f !== 'alles' ? 'alles' : t.f); tekenFilters('.gedaantijd [data-filter="' + gedaanStand.filter + '"]'); tekenLog(); });
       rg.appendChild(b);
-      if (t.f === 'alles') {
-        const k = document.createElement('button'); k.type = 'button'; k.className = 'gedaankiesknop'; k.setAttribute('aria-label', 'Selecteren'); k.dataset.uitleg = 'Selecteren';
-        k.innerHTML = icoon('HOKJE', { kleur: ACCENT, maat: 22 }); k.addEventListener('click', () => gedaanKiesStart(null));
-        const sp = document.createElement('span'); sp.className = 'gedaanruimte';
-        rg.append(k, sp);
-      }
     }
+    { const k = document.createElement('button'); k.type = 'button'; k.className = 'gedaankiesknop'; k.setAttribute('aria-label', 'Selecteren'); k.dataset.uitleg = 'Selecteren';
+      k.innerHTML = icoon('HOKJE', { kleur: ACCENT, maat: 22 }); k.addEventListener('click', () => gedaanKiesStart(null));
+      const sp = document.createElement('span'); sp.className = 'gedaanruimte';
+      rg.append(sp, k); } // rechts het lege hokje (Selecteren)
     /* De groep voor de schermlezer: alleen de drie filters (aria-owns), zonder het hokje dat er zichtbaar tussen staat. */
     const groep = document.createElement('div'); groep.setAttribute('role', 'radiogroup'); groep.setAttribute('aria-label', 'Gedaan'); groep.setAttribute('aria-owns', GEDAAN_FILTERS.map((t) => 'gedaanF-' + t.f).join(' '));
     fw.append(groep, rg);
@@ -6688,7 +6721,7 @@ function gedaanTonen() {
     const rij = e.target.closest('.gedaanrij'); if (!rij) return;
     if (gedaanStand.kies) { gedaanKiesTik(rij, e.shiftKey); return; } // selecteren: een tik vinkt aan of uit
     /* Een gearchiveerde regel: eerst het leesvenster, daar het potlood; een gedaan item meteen bewerken. */
-    if (e.target.closest('.terugic')) gedaanTerug(rij.dataset.id, rij.dataset.bron); else if (rij.dataset.bron !== 'item') gedaanLezen(rij.dataset.id, rij.dataset.bron); else gedaanBewerken(rij.dataset.id, rij.dataset.bron); });
+    if (rij.dataset.bron !== 'item') gedaanLezen(rij.dataset.id, rij.dataset.bron); else gedaanBewerken(rij.dataset.id, rij.dataset.bron); });
   tekenLog(regels);
 }
 /* Wat je zelf open- of dichtklapte (ten opzichte van wat vanzelf open staat); een ander filter begint opnieuw. */
@@ -6830,7 +6863,7 @@ function gedaanRegelKnop(x, vandaag, kies, metDag) {
   if (x.notitie && notitieZonderTags(x.notitie)) { r.classList.add('metnotitie'); r.appendChild(notitieRegel({ notitie: x.notitie })); }
   { const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = kies ? (x.volg ? ', gevolgd, niet te selecteren' : ', selecteren') : x.bron ? ', terugzetten of verwijderen' : ', opnieuw of verwijderen'; r.appendChild(vh); } // naam = wat je ziet + dit (axe)
   if (kies && x.volg) r.setAttribute('aria-disabled', 'true');
-  if (x.bron) { r.classList.add('terugbaar'); const t = document.createElement('span'); t.className = 'terugic'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = TERUG_IC; r.appendChild(t); }
+  if (x.bron) r.classList.add('terugbaar'); // nog terug te zetten: de naam in de gewone tekstkleur (gearchiveerd: grijs); terugzetten via menu, vegen of de muisbalk
   if (kies) { const h = document.createElement('span'); h.className = 'selhok'; h.setAttribute('aria-hidden', 'true'); r.prepend(h); }
   return r;
 }
@@ -9726,15 +9759,14 @@ function regelKeuze(rij, code) {
 }
 /* Knoppen bij de muis (alleen met een muis; Instellingen › Knoppen bij de muis): op de regel onder de muis,
    of op de regel met de focus van het toetsenbord, rechts een rijtje knoppen. Open: afronden en volgen, punaise,
-   uitstellen, leesvenster; in Gedaan: volgen en leesvenster (terugzetten staat al rechts op de regel; een regel uit het
-   archief zonder dat icoon krijgt Opnieuw erbij). Eén balk, die naar de regel verhuist (niet in
+   uitstellen, leesvenster; in Gedaan: terugzetten (of bij een regel uit het archief Opnieuw), volgen en leesvenster. Eén balk, die naar de regel verhuist (niet in
    elke regel knoppen). In een Gedaan-regel (een knop) kunnen geen knoppen staan: het zijn vlakken, de klik wordt hier
    opgevangen; met het toetsenbord doen de toetsen hetzelfde. */
 const balk = { el: null, rij: null, muis: null, doen: [] };
 function balkKeuzes(rij) {
   const act = veegActies(rij), uit = [];
   if (rij.classList.contains('gedaanrij')) {
-    if (act.terug && !rij.querySelector('.terugic')) uit.push([MENU_IC[act.terug.icoon === 'inb' ? 'inb' : 'terug'](), act.terug.naam, act.terug.doe, '']);
+    if (act.terug) uit.push([MENU_IC[act.terug.icoon === 'inb' ? 'inb' : 'terug'](), act.terug.naam, act.terug.doe, '']);
     if (act.volg) uit.push([act.volg.aan ? icoon('VLAG', { kleur: KLEUR.filterNu, vul: KLEUR.filterNu, maat: 20 }) : MENU_IC.volg(), act.volg.naam, act.volg.doe, '']); // gevolgd: de gevulde vlag, zoals de punaise
     if (act.lezen) uit.push([MENU_IC.lezen(), 'Leesvenster', act.lezen, 'R']);
   } else {
@@ -12185,6 +12217,8 @@ function tekenInstellingen() {
   $('hintsVeld').hidden = !metMuis(); // alleen op een apparaat met een muis
   $('muisknoppenVeld').hidden = !metMuis(); tekenMuisbalk();
   $('alleenWifiVeld').hidden = !verbindingSoort(); // alleen als de browser het soort verbinding meldt (Android)
+  $('syncPauzeMobielVeld').hidden = !verbindingSoort(); // idem: zonder melding geldt altijd wifi
+  syncAdvies();
   archiefOpruimTal();
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
@@ -12219,7 +12253,9 @@ function tekenInstellingen() {
     ['notitieLezenKeuze', [['0', 'Bewerken'], ['', 'Eerst lezen']], notitieLezen ? '' : '0', (x) => { notitieLezen = x !== '0'; keuzeBewaren('notitieLezen'); }],
     ['vetKeuze', [['0', 'Uit'], ['', 'Aan']], vetAan ? '' : '0', (x) => { vetAan = x !== '0'; keuzeBewaren('vet'); actieGeheugen.clear(); }],
     ['lijstjesKeuze', [['0', 'Uit'], ['', 'Aan']], lijstjes ? '' : '0', (x) => { lijstjes = x !== '0'; keuzeBewaren('lijstjes'); actieGeheugen.clear(); }],
-    ['syncPauzeKeuze', [['', '1,5 s'], ['10000', '10 s'], ['30000', '30 s'], ['60000', '1 min'], ['120000', '2 min']], syncPauze === SYNC_PAUZE ? '' : String(syncPauze), (x) => { syncPauze = x ? +x : SYNC_PAUZE; keuzeBewaren('syncPauze'); if (aantalNuTeVersturen(wachtrij)) planSync(syncPauze, true); }],
+    ['syncPauzeKeuze', PAUZE_KEUZES, String(syncPauze), (x) => { syncPauze = +x; keuzeBewaren('syncPauze'); if (aantalNuTeVersturen(wachtrij)) planSync(syncPauzeNu(), true); }],
+    ['syncPauzeMobielKeuze', PAUZE_KEUZES, String(syncPauzeMobiel), (x) => { syncPauzeMobiel = +x; keuzeBewaren('syncPauzeMobiel'); if (aantalNuTeVersturen(wachtrij)) planSync(syncPauzeNu(), true); }],
+    ['inpakkenKeuze', [['', 'Uit'], ['1', 'Aan']], inpakken ? '1' : '', (x) => { inpakken = x === '1'; keuzeBewaren('inpakken'); syncAdvies(); }],
     ['alleenWifiKeuze', [['', 'Uit'], ['1', 'Aan']], alleenWifi ? '1' : '', (x) => { alleenWifi = x === '1'; keuzeBewaren('alleenWifi'); if (!wifiWacht() && sync.wifi) planSync(0, true); else tekenWolk(); }],
     ['muisknoppenKeuze', [['0', 'Uit'], ['', 'Aan']], muisknoppen ? '' : '0', (x) => { muisknoppen = x !== '0'; keuzeBewaren('muisknoppen'); if (!muisknoppen) balkWeg(); tekenMuisbalk(); }],
     ['gedaanOpen', [['vandaag', 'Vandaag'], ['twee', 'En gisteren'], ['week', 'Deze week'], ['vorige', 'Ook vorige']], gedaanOpen, (x) => { gedaanOpen = x; keuzeBewaren('gedaanOpen'); }]]) {
@@ -12667,6 +12703,22 @@ async function logBewarenZetten(naam, v) {
   bevestigPaneel({ titel: titel + ' verwijderen?', opJa: zet });
 }
 $('archiefBewaren').addEventListener('click', () => logBewarenKiezen('archief'));
+/* Versturen na: de keuzes, en onder elk een advies op grond van de grootte van wat er voor de gekozen map verstuurd wordt
+   ("Huis: 340 kB · advies 30 s"; met Comprimeren de ingepakte grootte). Hoe groter, hoe langer bundelen loont; op wifi
+   pas boven 1 MB. */
+const PAUZE_KEUZES = [['1500', '1,5 s'], ['10000', '10 s'], ['30000', '30 s'], ['60000', '1 min'], ['120000', '2 min']];
+const PAUZE_ADVIES = [[100e3, 1500, 1500], [500e3, 10000, 1500], [1e6, 30000, 1500], [Infinity, 60000, 10000]]; // [tot, mobiel, wifi]
+function pauzeAdvies(bytes, mobiel) { const r = PAUZE_ADVIES.find((x) => bytes < x[0]); return mobiel ? r[1] : r[2]; }
+let adviesBeurt = 0;
+async function syncAdvies() {
+  const k = kopieVan(gekozen), c = gekozen ? mapLijst().find((x) => x.id === gekozen) : null, beurt = ++adviesBeurt;
+  const zet = (tekst) => { if (beurt !== adviesBeurt) return; $('syncPauzeStatus').textContent = tekst(false); $('syncPauzeMobielStatus').textContent = tekst(true); };
+  if (!k || !k.tekst || !c) { zet(() => ''); return; }
+  let bytes = new TextEncoder().encode(k.tekst).length;
+  if (inpakken) { try { bytes = (await inpakkenTekst(k.tekst)).length; } catch (e) { /* zonder inpakken: de gewone grootte */ } }
+  const label = (ms) => PAUZE_KEUZES.find((x) => +x[0] === ms)[1];
+  zet((mobiel) => c.naam + ': ' + grootteTekst(bytes) + ' · advies ' + label(pauzeAdvies(bytes, mobiel)));
+}
 /* Onder Gedaan bijhouden: hoeveel regels er nu voor de gekozen map worden bijgehouden ("Huis: 312 van 5000");
    het maximum telt per map (opruimen: selecteren in Gedaan). Geen map gekozen of bijhouden uit: niets. */
 function archiefOpruimTal() {
@@ -12923,7 +12975,7 @@ function terugLezen(tekst, b) {
 /* De map bestaat niet meer (verwijderd na de backup): het bestand opnieuw maken en de map weer in de lijst.
    Geeft '' (gelukt) of de tekst van de melding. */
 async function terugMapOpnieuw(appMap, b, terug) {
-  const res = await OPSLAG.maken(appMap, bestandsnaam(b), terug.tekst);
+  const res = await OPSLAG.maken(appMap, bestandsnaam(b), await naarOneDrive(terug.tekst));
   if (!res || !res.item) return 'Terugzetten van ' + ((terug.model.map && terug.model.map.naam) || 'de map') + ' niet gelukt.';
   zetKopie(b, nieuweKopie(terug.tekst, res.item)); await bewaarKopie(b);
   const record = mapKopRecord(terug.model.map);
@@ -12968,7 +13020,7 @@ async function terugBewaren(appMap, b, huidig, nuGelezen) {
 /* Schrijven met If-Match (intussen veranderd: niets), daarna de kopie, het scherm en een eventuele volgende ronde.
    Geeft '' of de tekst van de melding. */
 async function terugSchrijven(appMap, b, opgehaald, tekst) {
-  const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, tekst);
+  const res = await OPSLAG.schrijven(appMap, opgehaald.item.id, opgehaald.item.eTag, await naarOneDrive(tekst));
   if (res.botsing) return 'Het bestand is net gewijzigd. Probeer het opnieuw.';
   if (res.fout) return 'Terugzetten niet gelukt (' + codeTekst(res.fout) + ').';
   zetKopie(b, nieuweKopie(tekst, res.item));
@@ -12995,6 +13047,7 @@ async function terugzetten(tekst, voorBewaren, b) {
     if (opgehaald.weg && b) { const t = await terugMapOpnieuw(appMap, b, terug); return t ? fout(t) : true; }
     if (opgehaald.weg) return fout(BESTAND + ' staat niet in de OneDrive-map.');
     if (opgehaald.teGroot) return fout(bestandsnaam(b) + ' is te groot (meer dan 20 MB); er is niets teruggezet.');
+    if (opgehaald.kapot) return fout(bestandsnaam(b) + ' is ingepakt maar beschadigd; er is niets teruggezet.');
     const huidig = opgehaald.tekst || new TextDecoder().decode(opgehaald.bytes);
     const nuGelezen = leesBestand(huidig);
     const nee = terugControle(b, nuGelezen, opgehaald);

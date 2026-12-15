@@ -83,6 +83,14 @@ function onedrive(begintekst) {
   const od = { bestanden: {}, puts: 0, verzoeken: [], botsBijVolgendePut: null, mappen: new Set() };
   let teller = 1;
   const zet = (naam, tekst) => { if (naam.indexOf('/') !== -1) od.mappen.add(naam.slice(0, naam.lastIndexOf('/'))); const id = od.bestanden[naam] ? od.bestanden[naam].id : 'id-' + naam.replace(/\//g, '~') + (od.nieuweIds ? '-' + teller : ''); od.bestanden[naam] = { tekst, eTag: '"e' + (teller++) + '"', id, gewijzigd: od.serverNu || new Date().toISOString() }; };
+  /* Wat een PUT meestuurt: tekst, of bytes (ingepakt: gzip). Bytes blijven als bytes bewaard (zo komen ze terug bij
+     downloaden); tekst is dan de uitgepakte inhoud, zodat tests de inhoud kunnen lezen. */
+  const zetInhoud = (naam, body) => {
+    if (!ArrayBuffer.isView(body)) { zet(naam, String(body)); return; } // ook bytes uit het venster (een andere realm)
+    const bytes = new Uint8Array(body), ingepakt = bytes[0] === 0x1f && bytes[1] === 0x8b;
+    zet(naam, ingepakt ? require('zlib').gunzipSync(bytes).toString('utf8') : Buffer.from(bytes).toString('utf8'));
+    Object.assign(od.bestanden[naam], { bytes, grootte: bytes.length, ingepakt });
+  };
   if (begintekst !== null) zet('doen.json', J(begintekst));
   od.zet = zet;
   const antwoord = (status, body, kop) => ({
@@ -175,7 +183,7 @@ function onedrive(begintekst) {
         /* In een submap die er niet is (of od.putGeenMap: zoveel keer alsof): 404. */
         if (naam.indexOf('/') !== -1 && (!od.mappen.has(naam.slice(0, naam.lastIndexOf('/'))) || od.putGeenMap > 0)) { if (od.putGeenMap > 0) od.putGeenMap--; return antwoord(404, {}); }
         if (od.bestanden[naam] && /conflictBehavior=fail/.test(g)) return antwoord(409, {});
-        zet(naam, String(init.body));
+        zetInhoud(naam, init.body);
         const nieuw = item(naam);
         /* od.verdwijntNaMaken: zoveel keer is een net aangemaakt bestand meteen weer weg (elders verwijderd). */
         if (od.verdwijntNaMaken > 0) { od.verdwijntNaMaken--; delete od.bestanden[naam]; }
@@ -196,7 +204,7 @@ function onedrive(begintekst) {
         if (od.botsBijVolgendePut) { const b = od.botsBijVolgendePut; od.botsBijVolgendePut = null; zet(naam, b(od.bestanden[naam].tekst)); }
         const h = init.headers || {};
         if (h['If-Match'] && h['If-Match'] !== od.bestanden[naam].eTag) return antwoord(412, {});
-        zet(naam, String(init.body));
+        zetInhoud(naam, init.body);
         /* od.verliesAntwoord: de upload lukt, maar het antwoord komt nooit aan (verbinding weg). */
         if (od.verliesAntwoord) { od.verliesAntwoord = false; throw new TypeError('Failed to fetch'); }
         return antwoord(200, item(naam));
@@ -266,6 +274,7 @@ async function start(od, vooraf, gedeeld, adres) {
       if (gedeeld) w.BroadcastChannel = kanaalVoor(gedeeld);
       w.fetch = (...a) => od.fetch(...a);
       w.TextDecoder = TextDecoder; w.TextEncoder = TextEncoder;
+      w.ReadableStream = ReadableStream; w.CompressionStream = CompressionStream; w.DecompressionStream = DecompressionStream; // inpakken (gzip) zoals in de browser
       w.matchMedia = (q) => ({ matches: !/display-mode|hover: hover/.test(q || ''), addEventListener() {} }); // niet als geïnstalleerde app (smal venster, 8 dec)
       w.scrollTo = () => {};
       w.console.error = () => {};

@@ -1511,3 +1511,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Punt 12: commentaar rechtgezet (Gedaan, filters, archiefsymbool); 41 datums uit CSS-commentaar, kerntest kijkt nu ook
   naar de CSS; oude maandkopregel weg; ontwerp "Toon meer (nog n)"; uitleg grenzen prestatietest.
 - Op verzoek: dagkoppen in Gedaan met een punt na vandaag, gisteren en morgen ("Vandaag · di 15 dec"), zoals in Lijsten.
+
+## 18ga — 135295F-008: versturen per netwerk, comprimeren; Gedaan zonder terugzet-icoon (15 dec)
+- Versturen na · wifi (standaard 1,5 s) en · mobiel (standaard 10 s, alleen te zien als de browser het soort verbinding
+  meldt); syncPauzeNu() kiest op verbindingSoort(). Onder elk een statusregel met de grootte (met Comprimeren de
+  ingepakte grootte) en een advies (PAUZE_ADVIES).
+- Comprimeren (per apparaat, standaard uit): naarOneDrive() pakt de bestanden van Doen in (gzip, CompressionStream);
+  lezen herkent ingepakt aan de eerste twee bytes en pakt uit (hooguit 50 MB); beschadigd: reden 'ingepakt-kapot', niet
+  te lezen, niets schrijven. Backups en de stand van vóór het terugzetten blijven tekst.
+- Testhulp: de nagemaakte OneDrive bewaart bytes (zetInhoud), het venster krijgt ReadableStream en (De)CompressionStream.
+  5zEN start met mobiel 1,5 s (gaat over Alleen op wifi). Nieuw deel 5zFJ.
+- Op verzoek: het terugzet-icoon in Gedaan weg (terugzetten via menu, vegen en de knoppen bij de muis; in de muisbalk
+  nu ook Terugzetten); naam en datum op één regel met dezelfde onderkant.
+- Op verzoek: de filterbalk van Gedaan eerst Alles, de vlag en Herhaal (minstens zo breed als een filter op Lijsten,
+  6 px ertussen, groeit mee met het getal: 1000 en 5000 passen), rechts het lege hokje (Selecteren).

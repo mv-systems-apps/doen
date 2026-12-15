@@ -777,12 +777,12 @@ module.exports = async () => {
     controle('klik op de vlag: afgerond en gevolgd', !!rec('iu102').klaar && rec('iu102').volg === '1', JSON.stringify(rec('iu102')));
     d.getElementById('tab-gedaan').click(); await stil(120);
     const gr = d.querySelector('.gedaanrij[data-id="iu102"]'); if (gr) await over(gr);
-    controle('Gedaan: volgen (hier: niet meer volgen) en leesvenster; terugzetten staat al op de regel en niet nog eens in de balk', !!gr && !!balk() && balk().parentNode === gr && !!gr.querySelector('.terugic') && namen() === 'Niet meer volgen|Leesvenster (R)', namen());
-    const vul = () => { const k = d.querySelector('.muisbalk .muisknop'); return !!k && k.innerHTML.includes('fill="' + w.eval('KLEUR.filterNu') + '"'); }, vol1 = vul();
-    if (balk()) d.querySelectorAll('.muisbalk .muisknop')[0].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
+    controle('Gedaan: terugzetten, volgen (hier: niet meer volgen) en leesvenster in de balk (geen icoon meer op de regel)', !!gr && !!balk() && balk().parentNode === gr && !gr.querySelector('.terugic') && /^Terugzetten\|Niet meer volgen\|Leesvenster \(R\)$/.test(namen()), namen());
+    const vul = () => { const k = d.querySelectorAll('.muisbalk .muisknop')[1]; return !!k && k.innerHTML.includes('fill="' + w.eval('KLEUR.filterNu') + '"'); }, vol1 = vul();
+    if (balk()) d.querySelectorAll('.muisbalk .muisknop')[1].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
     controle('Gedaan: klik op de vlag zet volgen uit, het venster van de regel opent niet', !rec('iu102').volg && !d.getElementById('keuze') && !!rec('iu102').klaar, JSON.stringify(rec('iu102')));
     { await over(d.getElementById('tab-gedaan')); const g2 = d.querySelector('.gedaanrij[data-id="iu102"]'); if (g2) await over(g2); }
-    controle('Gedaan: de vlag in het rijtje is gevuld bij een gevolgde regel, en open als hij niet gevolgd wordt', vol1 === true && !!balk() && vul() === false && namen() === 'Volgen|Leesvenster (R)', vol1 + ' ' + namen());
+    controle('Gedaan: de vlag in het rijtje is gevuld bij een gevolgde regel, en open als hij niet gevolgd wordt', vol1 === true && !!balk() && vul() === false && /^Terugzetten\|Volgen\|Leesvenster \(R\)$/.test(namen()), vol1 + ' ' + namen());
     d.getElementById('tab-instellingen').click(); await stil(80);
     const mk = () => [...d.querySelectorAll('#muisknoppenKeuze [role="radio"]')];
     controle('Instellingen (met een muis): Knoppen bij de muis, Uit en Aan, Aan gekozen', !d.getElementById('muisknoppenVeld').hidden && mk().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit,Aan*', mk().map((b) => b.textContent).join());

@@ -1137,7 +1137,7 @@ module.exports = async () => {
      terug op wifi vanzelf verder. Meldt de browser het soort verbinding niet, dan is de instelling niet te zien. */
   if (deel('5zEN alleen synchroniseren op wifi (13 dec)')) {
     const od = onedrive('actie;Melk\n');
-    const w = await start(od); await rust(1500); const d = w.document;
+    const w = await start(od, { syncPauzeMobiel: '1500' }); /* dit deel gaat over Alleen op wifi: op mobiel even snel als op wifi */ await rust(1500); const d = w.document;
     d.getElementById('tab-instellingen').click(); await stil(80);
     controle('de browser meldt het soort verbinding niet: de instelling is niet te zien, en er wacht niets', d.getElementById('alleenWifiVeld').hidden === true && w.eval('wifiWacht()') === false);
     const verbinding = { type: 'cellular' };
@@ -1270,6 +1270,52 @@ module.exports = async () => {
     w.close();
     { const w2 = await start(od, { syncPauze: '30000' }); await rust(800); controle('de keuze is bij het starten gelezen', w2.eval('syncPauze') === 30000); w2.close(); }
     { const w3 = await start(od, { syncPauze: '999' }); await rust(800); controle('een onbekende waarde: de standaard', w3.eval('syncPauze') === 1500); w3.close(); }
+  }
+
+  /* 5zFJ. Versturen na per netwerk en Comprimeren (15 dec): op het mobiele netwerk een eigen wachttijd (standaard 10 s),
+     op wifi of onbekend die van wifi; onder elk een advies op grond van de grootte; Comprimeren (standaard uit) schrijft
+     ingepakt (gzip), lezen kan altijd beide; een beschadigd ingepakt bestand geldt als niet te lezen en wordt niet
+     overschreven. */
+  if (deel('5zFJ versturen per netwerk, advies en comprimeren (15 dec)')) {
+    const od = onedrive('actie;Schilder\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    await maakMap(w, d, 'Huis'); await rust(2600);
+    const b = w.__doen.gekozen, naam = 'doen_' + b + '.json';
+    d.getElementById('tab-instellingen').click(); await stil(100);
+    controle('zonder melding van het soort verbinding (laptop): alleen Versturen na · wifi, met advies; het veld voor mobiel verborgen; Comprimeren uit', !d.getElementById('syncPauzeVeld').hidden && d.getElementById('syncPauzeMobielVeld').hidden && /^Huis: \d+ kB · advies 1,5 s$/.test(d.getElementById('syncPauzeStatus').textContent) && w.eval('inpakken') === false && [...d.querySelectorAll('#inpakkenKeuze [role="radio"]')].map((x) => x.textContent + (x.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit*,Aan', d.getElementById('syncPauzeStatus').textContent);
+    const verbinding = { type: 'cellular', addEventListener() {} };
+    Object.defineProperty(w.navigator, 'connection', { value: verbinding, configurable: true });
+    d.getElementById('tab-doen').click(); await stil(30); d.getElementById('tab-instellingen').click(); await stil(100);
+    const stand = (id) => [...d.querySelectorAll('#' + id + ' [role="radio"]')].map((x) => x.textContent + (x.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
+    controle('op een telefoon: ook Versturen na · mobiel, standaard 10 s, met een eigen advies', !d.getElementById('syncPauzeMobielVeld').hidden && stand('syncPauzeMobielKeuze') === '1,5 s,10 s*,30 s,1 min,2 min' && stand('syncPauzeKeuze') === '1,5 s*,10 s,30 s,1 min,2 min' && /^Huis: \d+ kB · advies 1,5 s$/.test(d.getElementById('syncPauzeMobielStatus').textContent), stand('syncPauzeMobielKeuze'));
+    controle('het advies: tot 100 kB 1,5 s; tot 500 kB 10 s (wifi 1,5 s); tot 1 MB 30 s; daarboven 1 min (wifi 10 s)', w.eval("[[50e3, 1], [50e3, 0], [300e3, 1], [300e3, 0], [800e3, 1], [800e3, 0], [2e6, 1], [2e6, 0]].map(([n, m]) => pauzeAdvies(n, !!m)).join()") === '1500,1500,10000,1500,30000,1500,60000,10000');
+    const puts = () => od.verzoeken.filter((v) => /^PUT /.test(v) && !/klok|backups/.test(v)).length; // alleen de bestanden met gegevens
+    let p0 = puts();
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vm001', velden: { naam: 'Kaas' } }], b)); await rust(3200);
+    controle('op mobiel: na 3 s nog niets verstuurd (wacht 10 s)', puts() === p0 && w.__doen.wachtrij.length === 1, String(puts() - p0));
+    w.eval('planSync(0, true)'); await rust(1500);
+    verbinding.type = 'wifi'; p0 = puts();
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vm002', velden: { naam: 'Brood' } }], b)); await rust(2600);
+    controle('op wifi: na ruim 1,5 s verstuurd', puts() === p0 + 1, String(puts() - p0));
+    [...d.querySelectorAll('#syncPauzeMobielKeuze [role="radio"]')][2].click(); await stil(60);
+    controle('Versturen na · mobiel 30 s: bewaard, wifi blijft 1,5 s', w.eval('syncPauzeMobiel') === 30000 && w.eval('syncPauze') === 1500 && (await w.__doen.kvGet('syncPauzeMobiel')) === '30000');
+    [...d.querySelectorAll('#inpakkenKeuze [role="radio"]')][1].click(); await rust(200);
+    controle('Comprimeren aan: bewaard; het advies noemt de ingepakte grootte (kleiner)', w.eval('inpakken') === true && (await w.__doen.kvGet('inpakken')) === '1', d.getElementById('syncPauzeStatus').textContent);
+    p0 = puts();
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vm003', velden: { naam: 'Melk' } }], b)); await rust(2600);
+    controle('met Comprimeren: het bestand gaat ingepakt naar OneDrive (gzip), de inhoud klopt', puts() === p0 + 1 && od.bestanden[naam].ingepakt === true && /Melk/.test(od.bestanden[naam].tekst) && od.bestanden[naam].bytes.length < od.bestanden[naam].tekst.length, String(od.bestanden[naam].ingepakt));
+    w.close();
+    { const w2 = await start(od, { map: undefined }); await rust(1500);
+      w2.eval("kiesMap('" + b + "')"); await rust(2500);
+      controle('een ander apparaat met Comprimeren uit leest het ingepakte bestand gewoon', w2.eval('inpakken') === false && w2.__doen.acties.some((a) => a.naam === 'Melk'), w2.__doen.acties.map((a) => a.naam).join());
+      const p1 = puts(); w2.__doen.handelen(w2.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vm004', velden: { naam: 'Eieren' } }], b)); await rust(2600);
+      controle('en schrijft zelf gewone tekst terug', puts() === p1 + 1 && !od.bestanden[naam].ingepakt && /Eieren/.test(od.bestanden[naam].tekst), [puts() - p1, od.bestanden[naam].ingepakt, /Eieren/.test(od.bestanden[naam].tekst), od.verzoeken.slice(-6).join(' ; ')].join(' / '));
+      /* Beschadigd: de eerste helft van een ingepakt bestand. */
+      const heel = require('zlib').gzipSync(Buffer.from(od.bestanden[naam].tekst + ' '.repeat(2000)));
+      od.bestanden[naam] = Object.assign({}, od.bestanden[naam], { bytes: new Uint8Array(heel.subarray(0, heel.length >> 1)), eTag: '"kapot1"', grootte: heel.length >> 1 });
+      const p2 = puts(); w2.eval('planSync(0, true)'); await rust(2500);
+      controle('een beschadigd ingepakt bestand: als niet te lezen gemeld, niet overschreven; de lijst blijft', puts() === p2 && /ingepakt maar beschadigd/.test(w2.document.body.textContent) && w2.__doen.acties.some((a) => a.naam === 'Eieren'), (w2.document.getElementById('meldingen') || w2.document.body).textContent.slice(0, 200));
+      w2.close(); }
   }
 
   /* 5zEW. Pre-release review 14 dec: de ronde rekent met het hoofdbestand van NU, bewaart wat hij schreef ook als hij
