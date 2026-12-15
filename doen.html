@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-XKRkTSl9XTFrOkP8k+OQSaIGxhzLJSf8EFcpediOV9w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-phEh7Z6cOfyADqhVgIaQeCwtlKbgeWZfmhpKACuDjcM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -379,6 +379,8 @@
   #uitstelPijlen{position:absolute;right:2px;top:2px;bottom:2px;display:flex;z-index:1}
   #uitstelPijlen button{width:40px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
   #uitstelPijlen button:disabled{opacity:.35;cursor:default}
+  #keuze .kop .lstekst:disabled{opacity:.35;cursor:default} /* Bewaren als tekst zonder notitie */
+  .selbalk .selweg.verstopt{visibility:hidden}
   #uitstelPijlen [data-stap="1"] svg{transform:rotate(180deg)}
   .uitgesteldtot.laat,#uitgesteldTekst.laat{color:var(--laat-tekst)}
   #uitgesteldKnop{z-index:1} /* boven het datumvak, anders vangt dat de tik */
@@ -1076,7 +1078,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295F-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295F-009</div>
   </section>
 </main>
 
@@ -1197,6 +1199,7 @@ const ICOON = {
   NOTITIE_ICOON: { m: 17, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M9 10h6M9 14h6M9 18h4"></path></svg>' },
   EXTERN: { m: 16, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="‡" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9"></path><path d="M19 13v8H3V5h8"></path></svg>' },
   VEEG_VINK: { m: 30, k: KLEUR.wit, s: '<svg width="§" height="§" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="¤" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>' },
+  TEKSTBESTAND: { m: 20, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"></path><path d="M14 3v5h5"></path><path d="M8 13h8M8 17h6"></path></svg>' },
   HOKJE: { m: 18, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"></rect></svg>' },
   HOKJE_DEEL: { m: 18, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="¤"></rect><path d="M8 12h8" stroke="var(--oppervlak)" stroke-width="2.4"></path></svg>' },
   HOKJE_AF: { m: 18, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="¤"></rect><path d="M7.5 12.5l3 3 6-7" stroke="var(--oppervlak)" stroke-width="2.4"></path></svg>' },
@@ -6702,7 +6705,7 @@ function gedaanTonen() {
       rg.appendChild(b);
     }
     { const k = document.createElement('button'); k.type = 'button'; k.className = 'gedaankiesknop'; k.setAttribute('aria-label', 'Selecteren'); k.dataset.uitleg = 'Selecteren';
-      k.innerHTML = icoon('HOKJE', { kleur: ACCENT, maat: 22 }); k.addEventListener('click', () => gedaanKiesStart(null));
+      k.innerHTML = icoon('HOKJE', { kleur: ACCENT, maat: 22 }); k.addEventListener('click', () => gedaanKiesStart());
       const sp = document.createElement('span'); sp.className = 'gedaanruimte';
       rg.append(sp, k); } // rechts het lege hokje (Selecteren)
     /* De groep voor de schermlezer: alleen de drie filters (aria-owns), zonder het hokje dat er zichtbaar tussen staat. */
@@ -6881,10 +6884,9 @@ const gedaanSleutel = (x) => (x.bron || '') + ':' + x.id;
 const rijSleutel = (rij) => (rij.dataset.bron || '') + ':' + rij.dataset.id;
 /* Mag een kop, Ouder dan of Ctrl+A deze regel meenemen? Alles behalve een gevolgd item. */
 const gedaanKiesbaar = (x) => !x.volg;
-function gedaanKiesStart(rij) {
+function gedaanKiesStart() {
   if (!gedaanStand.open) return;
   gedaanStand.kies = new Set(); gedaanStand.kiesB = gekozen; gedaanStand.kiesLaatst = '';
-  if (rij && !rij.dataset.volg) { const k = rijSleutel(rij); gedaanStand.kies.add(k); gedaanStand.kiesLaatst = k; }
   menuLaagOpen('kies', () => gedaanKiesStop(true));
   tekenLog();
   const kn = $(GEDAAN.doel).querySelector('.selstop'); if (kn) kn.focus({ preventScroll: true });
@@ -6958,8 +6960,9 @@ function gedaanKiesBij() {
     dk.dataset.st = st; dk.hidden = st === 'leeg'; if (st === 'leeg') continue; // niets dat deze kop mag meenemen: geen hokje
     dk.setAttribute('aria-pressed', st); dk.innerHTML = icoon(st === 'true' ? 'HOKJE_AF' : st === 'mixed' ? 'HOKJE_DEEL' : 'HOKJE', { kleur: st === 'false' ? KLEUR.grijs : ACCENT, maat: 22 });
   }
-  sb.querySelector('.seltal').textContent = kies.size + ' geselecteerd';
-  sb.querySelector('.selweg').disabled = !kies.size;
+  /* Alleen het getal in beeld (past ook bij 1000 op 360 px); de schermlezer hoort "n geselecteerd". */
+  { const st = sb.querySelector('.seltal'), vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = ' geselecteerd'; st.replaceChildren(String(kies.size), vh); }
+  { const pb = sb.querySelector('.selweg'); pb.disabled = !kies.size; pb.classList.toggle('verstopt', !kies.size); } // pas te zien als er iets gekozen is (de plek blijft)
   { const grens = maandenTerug(datumTekst(new Date()), OUDER_DAN[0][0]); sb.querySelector('.selouder').disabled = !gedaanStand.zicht.some((x) => gedaanKiesbaar(x) && x.tijd.slice(0, 10) < grens); }
 }
 /* De gekozen regels weg: één keer handelen (één wijziging), en Ongedaan maken zet alles in één keer terug. */
@@ -7208,6 +7211,30 @@ function plekRegel(doel, c, ln) {
   doel.lastChild.classList.add('leesplekregel');
   return true;
 }
+/* Bewaren als tekst: één bestand "JJJJMMDD Naam.txt" (de dag van aanmaken; zonder die de dag van afronden, anders
+   vandaag) met de naam, een lege regel en de notitie zoals in Doen. Op een aanraakscherm (Android) via het deelvenster,
+   anders (en als delen niet kan) als download. Tekens die niet in een bestandsnaam kunnen worden een spatie; meer
+   spaties één, geen spatie of punt aan het eind, hooguit 80 tekens. */
+function tekstBestandNaam(naam, dag) {
+  const n = String(naam).replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).replace(/[ .]+$/, '');
+  return dag.replace(/-/g, '') + ' ' + (n || 'Notitie') + '.txt';
+}
+function alsTekstBewaren(naam, notitie, dag) {
+  const bestand = new File([naam + '\n\n' + notitie], tekstBestandNaam(naam, dag), { type: 'text/plain' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [bestand] })) { navigator.share({ files: [bestand] }).catch(() => {}); return 'delen'; }
+  const a = document.createElement('a'), url = URL.createObjectURL(bestand);
+  a.href = url; a.download = bestand.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return 'download';
+}
+/* De knop in de kop van een leesvenster (voor het kruisje); zonder notitie uitgeschakeld. */
+function tekstKnopBij(k, naam, notitie, dag) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop klein lstekst'; b.setAttribute('aria-label', 'Bewaren als tekst'); b.dataset.uitleg = 'Bewaren als tekst';
+  b.innerHTML = icoon('TEKSTBESTAND', { kleur: ACCENT, maat: 24 });
+  if (!notitie || !notitie.trim()) b.disabled = true;
+  else b.addEventListener('click', () => alsTekstBewaren(naam, notitie, dag));
+  k.querySelector('.kop .kruis').before(b);
+}
 /* Een leesvenster afmaken (één plek): tot 8 px onder de titelbalk, het kruisje sluit, ernaast tikken ook
    (niet de klik van het loslaten zelf), en tonen. */
 function leesPaneelAf(k) {
@@ -7232,6 +7259,7 @@ function gedaanLezen(id, bron) {
     '<button class="icoonknop klein lsbewerk" type="button" aria-label="Bewerken">' + POTLOOD + '</button><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><h3 class="leesnaam"></h3></div>';
   k.querySelector('.leesplek').innerHTML = GEDAAN_VOL;
   k.querySelector('.leesnaam').textContent = x.naam;
+  tekstKnopBij(k, x.naam, x.notitie || '', ((x.a && x.a.rec && x.a.rec.op) || x.op || x.tijd).slice(0, 10));
   const vol = document.createElement('div'); vol.className = 'notitievol';
   const link = veiligeLink(x.link) || '';
   if (x.notitie || link) nregelNotitie(vol, { notitie: x.notitie || '', link });
@@ -7524,8 +7552,7 @@ function veegActies(r) {
     return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)), lezen: doe.lezen, merk: null,
       volg: gx ? { naam: gx.volg ? 'Niet meer volgen' : 'Volgen', doe: () => volgWissel(gx.a), aan: !!gx.volg } : null,
       terug: veegGebaar('terug', doe, ic, naam('terug')), // voor de knoppen bij de muis
-      weg: veegGebaar('weg', doe, ic, ''), // in het menu (rechtsklik) altijd Verwijderen
-      kies: { naam: 'Selecteren', doe: () => gedaanKiesStart(r) } }; // meer tegelijk
+      weg: veegGebaar('weg', doe, ic, '') }; // in het menu (rechtsklik) altijd Verwijderen
   }
   /* Een regel in het map- of lijstscherm: vegen zoals op Lijsten. Gevonden in alle mappen: alleen tikken. */
   const inMap = r.classList.contains('zoekrij');
@@ -7589,6 +7616,7 @@ document.addEventListener('click', (e) => {
 function actieLezen(a) {
   uitgesteldTerugWeg(a);
   notitiePaneel(a, actieVol(a)); const k = $('keuze'); if (k && a.open) actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b);
+  if (k) tekstKnopBij(k, a.naam, a.notitie || '', ((a.rec && a.rec.op) || (a.rec && a.rec.klaar) || datumTekst(new Date())).slice(0, 10));
   if (k && a.open) { k.dataset.item = a.id; k.dataset.b = a.b || ''; } // een tik op een hokje in de notitie vinkt af
 }
 /* Het leesvenster van een map of lijst: zoals bij een actie. Links het icoon in de mapkleur; rechts ster
@@ -7742,25 +7770,22 @@ function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.rem
 /* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
 /* Icoontjes in het menu en bij de muis (nagemeten): elke tekening 15–17 px op zijn langste kant; het menu toont ze in hun eigen maat. */
-const MENU_IC = { vink: () => icoon('VINK_WIT', { kleur: ACCENT, maat: 28 }), kies: () => icoon('HOKJE', { kleur: ACCENT, maat: 22 }), lezen: () => OOG(20), lijst: () => lijstIcoon(ACCENT, false),
+const MENU_IC = { vink: () => icoon('VINK_WIT', { kleur: ACCENT, maat: 28 }), lezen: () => OOG(20), lijst: () => lijstIcoon(ACCENT, false),
   terug: () => LIJSTPLUS_IC(ACCENT, 20), inb: () => OPNIEUW_INBOX(ACCENT, 20), uitgesteld: () => icoon('UITSTEL', { kleur: ACCENT, maat: 20 }), volg: () => icoon('VLAG', { kleur: ACCENT, maat: 22 }), // Terugzetten (lijst-plus) of Opnieuw (inbox)
   bewerk: () => icoon('POTLOOD', { kleur: ACCENT, maat: 20 }), fav: () => STER_GEEL(true, 20),
-  weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 24 }), map: () => MAP_IC(ACCENT, true, 20), link: () => icoon('EXTERN', { maat: 20 }),
+  weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 24 }), map: () => MAP_IC(ACCENT, true, 20), link: () => icoon('EXTERN', { maat: 20 }).replace('stroke="currentColor"', 'stroke="' + ACCENT + '"'), // in de accentkleur, zoals de andere
   herhaal: () => icoon('HERHAAL_IC', { kleur: FILTER_KLEUR.herhaal, maat: 20 }) };
 function rijMenuKeuzes(act) {
   const uit = [];
   /* Naar rechts, naar links, vasthouden, dubbelklik: elke handeling één keer; Niets niet. */
   for (const g of [act.r, act.l, act.h, act.d]) {
-    if (!g || g.w === 'menu' || uit.some((k) => k[3] === g.w)) continue; // Menu zelf staat er niet in
+    if (!g || g.w === 'menu' || g.w === 'weg' || uit.some((k) => k[3] === g.w)) continue; // Menu zelf staat er niet in; Verwijderen komt als laatste
     uit.push([MENU_IC[g.icoon === 'inb' ? 'inb' : g.w](), g.naam, g.doe, g.w]);
   }
   /* Afronden en volgen: direct onder Afronden (staat dat niet in het menu, dan bovenaan). In Gedaan: Volgen aan/uit. */
   if (act.vinkVolg) { const i = uit.findIndex((k) => k[3] === 'vink'); uit.splice(i + 1, 0, [MENU_IC.volg(), act.vinkVolg.naam, act.vinkVolg.doe, 'vinkvolg']); }
   if (act.volg) uit.push([MENU_IC.volg(), act.volg.naam, act.volg.doe, 'volg']);
   if (act.bewerk && !uit.some((k) => k[3] === 'bewerk')) uit.push([MENU_IC.bewerk(), act.bewerk.naam, act.bewerk.doe, 'bewerk']);
-  if (act.kies) uit.push([MENU_IC.kies(), act.kies.naam, act.kies.doe, 'kies']); // Gedaan: Selecteren, vlak boven Verwijderen
-  /* Gedaan: Verwijderen altijd, als laatste (links vegen is standaard het leesvenster). */
-  if (act.weg && !uit.some((k) => k[3] === 'weg')) uit.push([MENU_IC.weg(), act.weg.naam, act.weg.doe, 'weg']);
   /* Een open item: Welke lijst? altijd (dubbeltik staat standaard op Niets). */
   if (act.lijst && !uit.some((k) => k[3] === 'lijst')) uit.push([MENU_IC.lijst(), act.lijst.naam, act.lijst.doe, 'lijst']);
   else if (act.map) uit.push([MENU_IC.map(), act.map.naam, act.map.doe, 'map']); // zonder map: Welke map? op die plek
@@ -7782,7 +7807,9 @@ function rijMenuKeuzes(act) {
       uit.unshift(['iconen', rij], '-');
     }
   }
-  if (act.wegOnder && !uit.some((k) => k[3] === 'weg')) { if (uit.length) uit.push('-'); uit.push([MENU_IC.weg(), act.wegOnder.naam, act.wegOnder.doe, 'weg']); }
+  /* Verwijderen altijd als laatste, ook als vegen, vasthouden of dubbelklik erop staat; bij een open item met een lijn erboven. */
+  const weg = act.wegOnder || act.weg;
+  if (weg) { if (act.merk && uit.length) uit.push('-'); uit.push([MENU_IC.weg(), weg.naam, weg.doe, 'weg']); }
   return uit;
 }
 /* klaar: de keuzes zelf (het menu van een filterknop), in plaats van die van een regel. */

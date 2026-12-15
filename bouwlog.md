@@ -1525,3 +1525,18 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   nu ook Terugzetten); naam en datum op één regel met dezelfde onderkant.
 - Op verzoek: de filterbalk van Gedaan eerst Alles, de vlag en Herhaal (minstens zo breed als een filter op Lijsten,
   6 px ertussen, groeit mee met het getal: 1000 en 5000 passen), rechts het lege hokje (Selecteren).
+
+## 18gb — 135295F-009: bewaren als tekst in het leesvenster (15 dec)
+- Knop Bewaren als tekst (icoon TEKSTBESTAND, 24 px) in de kop van het leesvenster van een actie of notitie
+  (actieLezen) en van Gedaan (gedaanLezen); zonder notitie uit. tekstBestandNaam, alsTekstBewaren (navigator.share met
+  het bestand bij pointer: coarse, anders download via een Blob-URL), tekstKnopBij.
+- Nieuw deel 5zFK (faalt op de oude code); zeven mutaties "tekst: …", alle gevangen. Opmaakcontrole: in het
+  leesvenster nu vier knoppen 4 px uit elkaar.
+- Op verzoek: in de selectiebalk van Gedaan alleen het getal (het woord paste niet op 360 px, ook niet bij 88);
+  "geselecteerd" alleen voor de schermlezer. 5zFG een controle erbij, mutatie "kies: het woord weer in beeld".
+- Op verzoek: Verwijderen altijd als laatste in het menu van een regel; stond vegen, vasthouden of dubbelklik op
+  Verwijderen, dan kwam het tussen de veeghandelingen. Nieuw deel 5zFL; mutatie "rijmenu: Verwijderen niet als laatste".
+- Op verzoek: Selecteren uit het menu van een regel in Gedaan (deed hetzelfde als het hokje in de titelbalk);
+  gedaanKiesStart zonder regel, MENU_IC.kies weg. De prullenbak in de selectiebalk pas te zien als er iets gekozen is
+  (visibility, de plek blijft). Bewaren als tekst bewust niet in het menu.
+- Op verzoek: het icoon van Volg link in het menu en bij de muis in de accentkleur (was currentColor: de tekstkleur).

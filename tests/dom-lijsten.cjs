@@ -390,7 +390,7 @@ module.exports = async () => {
     Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 200 });
     wP.veegActies(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"]')).l.doe(); await stil(20);
     const k = dP.getElementById('keuze');
-    controle('leesvenster: punaise, ! en ↓ in de kop (2 dec), uit', !!k.querySelector('.kop .merk-vast') && k.querySelector('.kop .merk-vast').getAttribute('aria-pressed') === 'false' && k.querySelector('.kop .merk-vast').nextElementSibling === k.querySelector('.kop .merk-hoog') && k.querySelector('.kop .merk-hoog').nextElementSibling === k.querySelector('.kop .merk-laag') && k.querySelector('.kop .merk-laag').nextElementSibling.classList.contains('kruis') && k.querySelector('.kop .merk-hoog').getAttribute('aria-label') === 'Belangrijk');
+    controle('leesvenster: punaise, ! en ↓ in de kop (2 dec), uit; dan Bewaren als tekst (15 dec)', !!k.querySelector('.kop .merk-vast') && k.querySelector('.kop .merk-vast').getAttribute('aria-pressed') === 'false' && k.querySelector('.kop .merk-vast').nextElementSibling === k.querySelector('.kop .merk-hoog') && k.querySelector('.kop .merk-hoog').nextElementSibling === k.querySelector('.kop .merk-laag') && k.querySelector('.kop .merk-laag').nextElementSibling.classList.contains('lstekst') && k.querySelector('.kop .lstekst').nextElementSibling.classList.contains('kruis') && k.querySelector('.kop .merk-hoog').getAttribute('aria-label') === 'Belangrijk');
     k.querySelector('.merk-laag').click(); await stil(30); k.querySelector('.merk-hoog').click(); await stil(30);
     controle('leesvenster: ↓ dan !: ! aan, ↓ weer uit (sluiten elkaar uit)', k.querySelector('.merk-hoog').getAttribute('aria-pressed') === 'true' && k.querySelector('.merk-laag').getAttribute('aria-pressed') === 'false' && wP.eval("centraalModel.items.get(" + JSON.stringify(id('Kerstkaarten')) + ").prio") === 'hoog');
     k.querySelector('.merk-hoog').click(); await stil(30);
@@ -966,7 +966,7 @@ module.exports = async () => {
     w.__doen.sluitKeuze(); await stil(20);
     w.__doen.gedaanOpenen(); await stil(40); await archiefOpen(d);
     await druk(d.querySelector('#gedaanScherm .gedaanrij[data-id="im002"]'));
-    controle('lang indrukken in Gedaan: het menu (Terugzetten, Leesvenster, Volgen, Selecteren, Verwijderen); geen bewerkvenster', menu() === 'Terugzetten,Leesvenster,Volgen,Selecteren,Verwijderen' && !d.getElementById('lzNaam'), menu());
+    controle('lang indrukken in Gedaan: het menu (Terugzetten, Leesvenster, Volgen, Verwijderen; Selecteren niet meer, 15 dec); geen bewerkvenster', menu() === 'Terugzetten,Leesvenster,Volgen,Verwijderen' && !d.getElementById('lzNaam'), menu());
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     d.getElementById('tab-mappen').click(); await stil(40);
     await druk(d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]'));
