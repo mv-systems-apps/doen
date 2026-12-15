@@ -1494,3 +1494,20 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Op verzoek (keuze C): de schakelaar Archief / + Gedaan is weg; koppen, Ouder dan en Ctrl+A nemen alles behalve
   gevolgd (Ouder dan vond bij afgevinkte acties niets). Ouder dan staat in de balk vlak voor de prullenbak.
 - Tests: 5zFI nieuw; 5zFG en 5zAB bijgewerkt; mutaties voor alle punten (alle rood).
+
+## 18fz — 135295F-007: review stap 3, prestaties en opruimen (15 dec)
+- Punt 10: tekenLog bouwt eerst een korte sleutel (zoeken, filter, dag, open koppen, Toon meer, instelling, per keer,
+  map, afgeleidTeller en een paar aantallen) en stopt als die gelijk is, zonder de regels samen te stellen; de oude
+  sleutel (alle regels als tekst, ~1 MB in data-sleutel) is weg. afgeleidTeller telt in afgeleid(). Bij openen worden
+  de regels één keer samengesteld (vlag, filters en lijst samen). Prestatietest: tekenen zonder verandering.
+- Punt 5: de aantallen bij de filters (gedaanTal) bij elke tekenbeurt mee; de balk alleen opnieuw als een getal of het
+  oplichten anders is.
+- Punt 15: tekenLog opgeknipt in gedaanZoekStand, gedaanFiltersBij, gedaanKeuzeBij, gedaanGroepenTekenen en
+  gedaanRegelsTekenen; geen regel boven 300 tekens in dit deel.
+- Punt 11: gedaanStand.max weg (meerTerug leegt nu gedaanStand.meer: per keer wijzigen zet Toon meer terug);
+  herhaal/volg weg (afgeleid van filter); anders één Set (een ander filter begint opnieuw); dataset.dag weg; tekenLog
+  als terugroep ingepakt (een Event als argument). bouwAfvinken: de archieftak blijft bewust (kerntests van de
+  samenloop met bij/voorKlaar), met uitleg in het commentaar.
+- Punt 12: commentaar rechtgezet (Gedaan, filters, archiefsymbool); 41 datums uit CSS-commentaar, kerntest kijkt nu ook
+  naar de CSS; oude maandkopregel weg; ontwerp "Toon meer (nog n)"; uitleg grenzen prestatietest.
+- Op verzoek: dagkoppen in Gedaan met een punt na vandaag, gisteren en morgen ("Vandaag · di 15 dec"), zoals in Lijsten.

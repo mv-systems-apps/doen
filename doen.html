@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-TmkxFmHLSQ4Yceu7cVU8/TZMuYOZw7T2dFTdYvRRPvM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-Ofm8+TvJb5aTJiNBWO6++MnICoKo/RN9HenmYN4V2fQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -52,7 +52,7 @@
     --op-accent:var(--achter); --venster:var(--oppervlak); --venster-dim:.6; --venster-rand:rgba(var(--wit-rgb),.14);}
   /* Iconen uit het script hebben hun kleur in de tekening (stroke/fill); in de donkere stand kleuren deze regels ze om:
      lijnen worden licht, vlakken in het accent het donkere accentvlak (met een wit vinkje erin). In :where(), dus zonder
-     gewicht (12 dec): de eigen stijl van een knop wint altijd, in donker net als in licht. Daarvoor moesten knoppen op
+     gewicht: de eigen stijl van een knop wint altijd, in donker net als in licht. Daarvoor moesten knoppen op
      een gekleurd vlak een zwaardere regel hebben, en waar die ontbrak viel het icoon weg (volgordeknop, neutraal
      uitroepteken). */
   :where(:root.donker [stroke="#334E68"]){stroke:var(--accent)} :where(:root.donker [stroke="#5A6472"]){stroke:var(--grijs)} :where(:root.donker [stroke="#6B7482"]){stroke:var(--grijs-licht)} :where(:root.donker [stroke="#8D96A6"]){stroke:var(--grijs-icoon)} :where(:root.donker [stroke="#9FB3C8"]){stroke:var(--blauwgrijs)} :where(:root.donker [stroke="#5B6C8F"]){stroke:var(--herhaal)} :where(:root.donker [stroke="#A84A0A"]){stroke:var(--waarschuw)} :where(:root.donker [stroke="#0A6570"]){stroke:var(--nieuw)} :where(:root.donker [stroke="#B42318"]){stroke:var(--rood)} :where(:root.donker [stroke="#C62828"]){stroke:var(--prio-hoog)} :where(:root.donker [stroke="#1F63B8"]){stroke:var(--prio-laag)} :where(:root.donker [stroke="#C2410C"]){stroke:var(--filter-nu)} :where(:root.donker [stroke="#0E6E8C"]){stroke:var(--filter-later)} :where(:root.donker [stroke="#7B3FB0"]){stroke:var(--filter-herhaal)} :where(:root.donker [stroke="#2F7D32"]){stroke:var(--vandaag)}
@@ -64,7 +64,7 @@
   /* Geen knijpzoom (telefoon, touchpad), tenzij Inzoomen aan staat (html.zoom, verderop): dat vergroot alleen het zichtbare deel, waardoor rand en tabbalk
      buiten beeld vallen. Ctrl+ / Ctrl− (de hele pagina) blijft werken; Ctrl+muiswiel niet (de browser
      geeft dat hetzelfde door als knijpen op het touchpad). */
-  html{touch-action:pan-x pan-y;background:var(--achter)} /* de achtergrond ook op html: de rand om de pagina (even te zien als het toetsenbord opkomt) in de kleur van de app, ook donker (8 dec) */
+  html{touch-action:pan-x pan-y;background:var(--achter)} /* de achtergrond ook op html: de rand om de pagina (even te zien als het toetsenbord opkomt) in de kleur van de app, ook donker */
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;color:var(--tekst);background:var(--achter);
        display:flex;flex-direction:column;overflow:hidden;position:fixed;inset:0}
   /* Vast aan de randen van het scherm (zoals trends) in plaats van 100dvh: die
@@ -97,7 +97,7 @@
   #sorteerMenu button:last-child{border-bottom:0}
   #sorteerMenu button.groep{border-top:2px solid var(--tint)}
   #sorteerMenu button svg{flex:none}
-  #sorteerMenu .nm{white-space:nowrap} /* elke keuze op één regel, ook met de sneltoets erachter (8 dec) */
+  #sorteerMenu .nm{white-space:nowrap} /* elke keuze op één regel, ook met de sneltoets erachter */
   #sorteerMenu button[role="menuitemradio"][aria-checked="true"]{font-weight:700}
   #sorteerMenu .vink{margin-left:auto}
   #wolk svg{flex-shrink:0}
@@ -115,7 +115,7 @@
   #actieScherm .metic > textarea,#actieScherm .metic > input,.bewerk .metic > input,.bewerk .metic > textarea{padding-left:44px}
   /* Notitieknoppen in de kop van een venster (map bewerken): even groot als de andere knoppen daar, na de titel. */
   #keuze .kop .notknoppen{display:flex;gap:4px;margin:0 auto 0 8px;align-self:center}
-  #keuze .kop.metnot h3{flex:none} /* de notitieknoppen links, direct na het icoon (8 dec); alleen te zien met de focus in de notitie */
+  #keuze .kop.metnot h3{flex:none} /* de notitieknoppen links, direct na het icoon; alleen te zien met de focus in de notitie */
   #keuze .kop .notknop{width:44px;height:44px;margin:0}
   #keuze .kop .notknop svg{width:24px;height:24px}
   .kiesveld .lijstplek{display:flex;flex-shrink:0}
@@ -159,17 +159,14 @@
   #mapLijst .maprij[data-id],#mapScherm .maprij[data-id],.lijstkop[data-lijst]{touch-action:pan-y}
   .gedaanrij{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--rij);background:var(--oppervlak);font:inherit;color:inherit;text-align:left;cursor:pointer}
   .gedaanrij:first-child{border-top:0}
-  .gedaanrij .nm{flex:1;min-width:0;max-width:100%;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* op één regel met "…" (8 dec), zoals in de lijsten; helemaal in het leesvenster */
+  .gedaanrij .nm{flex:1;min-width:0;max-width:100%;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* op één regel met "…", zoals in de lijsten; helemaal in het leesvenster */
   .gedaanrij .sub{display:block;font-size:17px;color:var(--grijs)}
-  /* Gedaan (7 dec): wat nog terug kan rechts een grijs Terugzetten-icoon (tik = terug), op de plek van punaise en ! in Lijsten. */
+  /* Gedaan: wat nog terug kan rechts een grijs Terugzetten-icoon (tik = terug), op de plek van punaise en ! in Lijsten. */
   .gedaanrij.terugbaar{position:relative;padding-right:56px}
-  .gedaanrij:not(.terugbaar) .nm{color:var(--archief)} /* gearchiveerd: een eigen grijs tussen --grijs en --zacht (7 dec); nog terug te zetten: gewone tekstkleur */
+  .gedaanrij:not(.terugbaar) .nm{color:var(--archief)} /* gearchiveerd: een eigen grijs tussen --grijs en --zacht; nog terug te zetten: gewone tekstkleur */
   .gedaanrij .terugic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center}
-  .gedaangroep,.gedaanweek,.gedaanjaar{margin-bottom:12px}
-  /* Maandkop in Gedaan (13 dec): een eigen blok boven de dagen van die maand; de naam in de accentkleur. */
-  .gedaanmaand{margin-bottom:12px}
-  .gedaanmaand .maandkop{border-bottom:0;border-radius:var(--r)}
-  .gedaanmaand .maandkop .kopnaam{color:var(--accent);font-weight:700}
+  .gedaangroep,.gedaanweek,.gedaanmaand,.gedaanjaar{margin-bottom:12px}
+  .maandkop .kopnaam{color:var(--accent);font-weight:700} /* een maand: de naam vet in de accentkleur */
   #balk-actie .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
   /* Prullenbak: de gewone achtergrond van de knoppen, alleen het icoon rood. */
   .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--tint)}
@@ -180,7 +177,7 @@
   /* De rij Dag/Wk/Mnd 4 px dichter op de velden: de niet-gekozen knoppen hebben geen vlak, zodat 12 px tot het vak
      zichtbaar als zo'n 20 px wit oogde. */
   #actieScherm #wanneerVeld{margin-top:-4px;margin-bottom:-4px}
-  /* Punaise, ! en ↓ (en Nieuw) als knop (6 dec): uit grijs, aan in hun eigen kleur; dezelfde simpele iconen. ! effen (ook in
+  /* Punaise, ! en ↓ (en Nieuw) als knop: uit grijs, aan in hun eigen kleur; dezelfde simpele iconen. ! effen (ook in
      donker) en iets groter, ↓ iets dunner: even zwaar. :root ervoor, anders wint de donkere kleurregel op het attribuut. */
   :root .merkknop[aria-pressed="false"] svg{stroke:var(--merk-uit)}
   :root .merk-hoog svg :is(path,circle){stroke:none}
@@ -190,7 +187,7 @@
   :root .merk-hoog svg path{transform:scale(1.12);transform-origin:12px 10px}
   :root .merk-laag svg path{stroke-width:2.2}
   #actieScherm .wdkop .notknoppen.verstopt,#keuze .kop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
-  #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* links omzetten (8 dec: het oog weg); zonder notitieknoppen de rest naar rechts */
+  #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* links omzetten (het oog weg); zonder notitieknoppen de rest naar rechts */
   #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
   .krap .notknoppen{flex:0 1 auto;min-width:188px;gap:2px} .krap .notknoppen .notknop{flex:0 1 44px;min-width:36px} /* kopIndelen: past het met alle merkknoppen weg nog niet (320 px), dan de vijf notitieknoppen iets smaller (5 x 36 + 4 x 2) */
@@ -211,7 +208,7 @@
   #tagLijst .taggroep .tagoptie{min-height:44px;border-top:0;padding-left:42px}
   #tagLijst .h{color:var(--accent);font-weight:700}
   #tagLijst .h svg{display:block}
-  #tagLijst .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* een heel lange tag: afgekapt (14 dec; het lijstje schoof zijwaarts) */
+  #tagLijst .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* een heel lange tag: afgekapt (het lijstje schoof zijwaarts) */
   #tagLijst .tagkop > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #tagLijst .n{font-size:17px;color:var(--grijs)}
   #tagLijst .n.bron{display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
@@ -223,7 +220,7 @@
   .rijmenu button{width:100%;min-height:44px;border:0;background:transparent;display:flex;align-items:center;gap:10px;padding:0 14px;font:inherit;font-size:17px;color:var(--tekst);text-align:left;cursor:pointer}
   .rijmenu button:hover,.rijmenu button:focus-visible{background:var(--druk)}
   .rijmenu .ric{width:24px;display:flex;justify-content:center;align-items:center}
-  .rijmenu .ric svg{flex-shrink:0;max-width:28px;max-height:28px} /* elk icoon in zijn eigen maat (14 dec: in een vak van 20 px kromp het vinkje tot 11 px) */
+  .rijmenu .ric svg{flex-shrink:0;max-width:28px;max-height:28px} /* elk icoon in zijn eigen maat (in een vak van 20 px kromp het vinkje tot 11 px) */
   .nregel .kopieer{-webkit-user-select:all;user-select:all}
   .rijmenu .menulijn{height:1px;background:var(--lijn);margin:4px 0}
   .rijmenu button.rood{color:var(--rood-tekst)}
@@ -233,7 +230,7 @@
   #tagLijst .atoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center}
   #tagLijst .atoptie .nm.grijs{color:var(--grijs)}
   #tagLijst .menuoptie .h{width:28px;flex-shrink:0;display:flex;justify-content:center;font-size:22px}
-  /* Compact zoekmenu (12 dec): de kenmerken als één rij iconen. */
+  /* Compact zoekmenu: de kenmerken als één rij iconen. */
   #tagLijst .menuiconen{display:flex;gap:4px;padding:4px 10px;background:var(--oppervlak)}
   #tagLijst .menuiconen.naregels{border-top:3px solid var(--lijn)}
   #tagLijst .menuicoon{width:44px;height:44px;border:0;border-radius:var(--r);background:transparent;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;cursor:pointer}
@@ -263,7 +260,7 @@
   .actierij:first-child{border-top:0}
   .actierij .tekst{flex:1;min-width:0;min-height:44px;border:0;background:transparent;padding:4px 0;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--tekst)}
   .actierij .nm{font-size:20px;line-height:1.3;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* De naam op één regel met "…"; helemaal in het leesvenster (naar links vegen). Sinds 8 dec ook in Gedaan (.gedaanrij). */
+  /* De naam op één regel met "…"; helemaal in het leesvenster (naar links vegen). Ook in Gedaan (.gedaanrij). */
   /* De ruimte tussen naam en teken in een regel (--nmgap); het linkteken en Nieuw trekken die er met hun marge weer af
      (10 px tot de tekening, zoals Thuis). */
   .actierij .nmrij{--nmgap:6px;display:flex;align-items:center;gap:var(--nmgap);min-width:0}
@@ -272,7 +269,7 @@
   /* De tweede regel bij zoeken in alle mappen (lijst · gedaan) ook op één regel. */
   .actierij .wanneer{font-size:17px;color:var(--grijs);line-height:1.3}
   .actierij .uitgesteldtot{font-size:17px;color:var(--grijs);line-height:1.3;max-width:100%}
-  /* De datumregel (13 dec): de datum is grijs; het eerste woord (.dw) draagt de nadruk, vet. Te laat rood (licht
+  /* De datumregel: de datum is grijs; het eerste woord (.dw) draagt de nadruk, vet. Te laat rood (licht
      als de !, donker een lichter rood: contrast 5,7 op het oppervlak), vandaag groen (ook het icoon), morgen alleen vet. */
   .wanneer .dw{font-weight:700}
   .vandaagic{display:flex;color:var(--vandaag)}
@@ -297,9 +294,9 @@
   #herhaalSoort button.segic[aria-checked="true"]{background:var(--herhaal-aan);color:var(--wit)}
   /* Ruimte: 12 px tussen de velden, 6 px binnen een groep (een textarea als blok: geen regelruimte eronder). */
   .metic > textarea{display:block}
-  /* Het potlood staat tijdens het bewerken op de plek van het notitie-icoon (13 dec): één icoon, zonder vlak. */
+  /* Het potlood staat tijdens het bewerken op de plek van het notitie-icoon: één icoon, zonder vlak. */
   .metic.bewerkt > .notkopie{display:none}
-  /* Leesstand van de notitie (13 dec): hetzelfde vak, 1 px dunner en lichter kader (de tekst staat op dezelfde plek). */
+  /* Leesstand van de notitie: hetzelfde vak, 1 px dunner en lichter kader (de tekst staat op dezelfde plek). */
   .notlees{display:none;min-height:48px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--veldrand) 70%,transparent);border-radius:var(--r);padding:10px 13px 10px 45px;font-size:20px;line-height:1.3;background:var(--oppervlak);color:var(--tekst);white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
   .notlees:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .metic.leest > textarea{display:none}
@@ -307,10 +304,10 @@
   .notlees .nrun,.notlees .nbol{display:block}
   .notlees .nnum,.notlees .nbol,.notlees .nvink{display:flex}
   .notlees .nr{flex:none;white-space:pre}
-  /* Link (7 dec): een tekstvak op één regel (geen balk met suggesties zoals bij een invoerveld); een lange link scrollt opzij. */
+  /* Link: een tekstvak op één regel (geen balk met suggesties zoals bij een invoerveld); een lange link scrollt opzij. */
   #actieScherm textarea.eenregel,.veld textarea.eenregel{white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:48px}
   textarea.eenregel::-webkit-scrollbar{display:none}
-  /* Tags van een map of lijst (12 dec): het veld groeit mee in plaats van opzij te schuiven, zodat alle tags in beeld staan. */
+  /* Tags van een map of lijst: het veld groeit mee in plaats van opzij te schuiven, zodat alle tags in beeld staan. */
   .veld textarea.eenregel.groeit{white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;height:auto;min-height:48px;resize:none}
   .blader{display:flex;align-items:center;height:52px;background:var(--oppervlak);border:1px solid var(--lijn)}
   .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
@@ -389,7 +386,7 @@
   .uitgesteldtot.laat,#uitgesteldTekst.laat{color:var(--laat-tekst)}
   #uitgesteldKnop{z-index:1} /* boven het datumvak, anders vangt dat de tik */
   #uitgesteldKnop[aria-pressed="false"] svg{stroke:var(--grijs)}
-  #uitgesteldKnop[aria-pressed="true"] svg{stroke:var(--accent);stroke-width:2.8} /* aan (14 dec, gemeld: aan en uit leken op elkaar): dikker, in de accentkleur */
+  #uitgesteldKnop[aria-pressed="true"] svg{stroke:var(--accent);stroke-width:2.8} /* aan (gemeld: aan en uit leken op elkaar): dikker, in de accentkleur */
   .actierij .nmrij .uitgesteldteken{flex-shrink:0;display:inline-flex;align-self:center} /* zo groot en zo hoog als het inbox-teken ernaast */
   #actiePrio{gap:0}
   #actiePrio svg{flex-shrink:0}
@@ -401,12 +398,12 @@
   .mappin{display:inline-flex;align-items:center;gap:2px;color:var(--grijs);font-size:15px;margin-right:4px;flex-shrink:0}
   .gedaanrij .nm.metvlag{display:flex;align-items:center}
   .gedaanrij .nmt{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .gedaanrij .volgteken{flex-shrink:0;display:inline-flex;vertical-align:-2px;margin-right:6px} /* vooraan de naam (12 dec) */
+  .gedaanrij .volgteken{flex-shrink:0;display:inline-flex;vertical-align:-2px;margin-right:6px} /* vooraan de naam */
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
   /* Meldingen blijven bovenaan in beeld, ook als je naar beneden gescrold bent (sticky in het midden). */
-  #meldingen{flex-shrink:0;width:100%;box-sizing:border-box;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 8px;max-width:640px;margin:0 auto} /* 8 px eronder (10 dec): een gescrolde lijst schoof anders strak onder de melding en zijn schaduw, alsof hij erover lag */
+  #meldingen{flex-shrink:0;width:100%;box-sizing:border-box;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 8px;max-width:640px;margin:0 auto} /* 8 px eronder: een gescrolde lijst schoof anders strak onder de melding en zijn schaduw, alsof hij erover lag */
   #meldingen:empty{display:none}
   #zwevend{position:fixed;left:0;right:0;z-index:30;max-width:640px;margin:0 auto;padding:14px 14px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;pointer-events:none} /* tijdelijke meldingen: over alles heen (ook een venster, z-index 20), een tik gaat erdoorheen */
   #zwevend:empty{display:none}
@@ -479,8 +476,8 @@
   .filters{display:flex;gap:6px}
   /* Filterrijen (Lijsten): boven het icoon of de naam, eronder het aantal. */
   /* Onder de filters dezelfde 12px als tussen de blokken (het scherm zelf heeft 16px). */
-  /* 13 dec: de balk blijft staan bij schuiven; het vlak loopt door tot de randen van het scherm. */
-  /* Ruimtes (14 dec): boven 12 px op elk tabblad (onder de titelbalk en onder een melding), opzij 14. De melding houdt
+  /* De balk blijft staan bij schuiven; het vlak loopt door tot de randen van het scherm. */
+  /* Ruimtes: boven 12 px op elk tabblad (onder de titelbalk en onder een melding), opzij 14. De melding houdt
      zijn 8 px eigen ruimte (een geschoven lijst loopt er niet strak onder); het scherm eronder begint dan 4 px lager.
      Onder de filters ook 12 px, gelijk aan de ruimte tussen de blokken en aan het tabblad Gedaan. */
   .doenfilters{position:sticky;top:12px;z-index:2;margin-bottom:-4px}
@@ -491,14 +488,14 @@
   /* Eén versie van de filterknoppen: vijf gelijke vakken van 40 px, zo hoog als
      de koppen; icoon (20 px) en aantal (17 px) samen in het midden, 8 px ertussen; ook tijdens zoeken. */
   /* Een schakelaar die aan staat (Herhaal, de vlag): een kader in zijn eigen kleur met een licht vlak, zoals de stand in het
-     menu van een regel; een vol vlak is altijd de gekozen periode (12 dec). */
+     menu van een regel; een vol vlak is altijd de gekozen periode. */
   /* Het overzicht van de sneltoetsen. */
   #keuze .toetsen{padding:0 16px 16px;overflow-y:auto}
   #keuze .toetsen h4{margin:14px 0 4px;font-size:17px;color:var(--accent)}
   #keuze .toetsen dl{margin:0;display:grid;grid-template-columns:max-content 1fr;align-items:start;gap:4px 16px;font-size:17px}
   #keuze .toetsen dt{font-weight:600;white-space:nowrap}
   #keuze .toetsen dd{margin:0;color:var(--tekst)}
-  /* Een schakelaar die aan staat heeft alleen een rand in zijn eigen kleur (13 dec: de lichte vulling is weg); een vol
+  /* Een schakelaar die aan staat heeft alleen een rand in zijn eigen kleur (de lichte vulling is weg); een vol
      vlak is de gekozen periode. */
   .filter.licht[aria-pressed="false"]{box-shadow:inset 0 0 0 1.5px var(--vandaag);background:transparent !important;border-radius:var(--r)}
   .aanuit[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--schakel);background:transparent !important;border-radius:var(--r)}
@@ -534,7 +531,7 @@
   .blokmerk{display:inline-block;margin-left:7px;vertical-align:-3px;line-height:0}
   .blokmerk svg{display:inline-block}
   .kopbalk h2,.kopbalk h3,.kopbalk .kopnaam{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700;color:var(--accent)}
-  .kopbalk .tal{flex-shrink:0;font-size:17px;font-weight:400;color:var(--grijs);font-variant-numeric:tabular-nums} /* cijfers even breed: een 0 staat dan recht onder een 1 (13 dec) */
+  .kopbalk .tal{flex-shrink:0;font-size:17px;font-weight:400;color:var(--grijs);font-variant-numeric:tabular-nums} /* cijfers even breed: een 0 staat dan recht onder een 1 */
   .kopbalk svg{flex-shrink:0}
   button.kopbalk{cursor:pointer}
   .blok{display:flex;flex-direction:column}
@@ -560,7 +557,7 @@
   .ntekst .nr{flex:none;white-space:pre}
   .ntekst b,.notlees b{font-weight:700}
   .actierij .notitie .ntekst,.keuzerij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-  .notitie .ntags{display:flex;flex-wrap:wrap;column-gap:5px} /* één spatie: een _ blijft een _, dus de labels lopen niet in elkaar over (10 dec) */
+  .notitie .ntags{display:flex;flex-wrap:wrap;column-gap:5px} /* één spatie: een _ blijft een _, dus de labels lopen niet in elkaar over */
   .notitie .link{cursor:pointer;white-space:nowrap}
   .notitie .link .lt{text-decoration:underline;white-space:normal}
   .notitie .link svg{margin-left:4px;vertical-align:-1px}
@@ -571,7 +568,7 @@
   .wicoon{display:inline-block;vertical-align:-2px;margin-right:5px}
   .wicoon svg{display:block}
   /* 20 en niet 21 px (icoon 16 + 5): bij een gebroken zoomstand rondt de browser de delen los af en kwam het blokje een
-     fractie tekort, zodat "za 12 dec" afbrak (10 dec). */
+     fractie tekort, zodat "za 12 dec" afbrak. */
   .wicoon + .pasblok{max-width:calc(100% - 20px)}
   .meerb{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--rij);background:var(--oppervlak);font:inherit;font-size:18px;color:var(--accent);font-weight:600}
   .rondje,.blaadje{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
@@ -583,10 +580,10 @@
   .kopbalk .alleskl{position:relative;left:2px}
   .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
-  .kopbalk .kopknoppen:empty{display:none} /* een lege groep nam nog een tussenruimte in: het aantal stond dan links van de andere (de lege kop Vastgezet, 13 dec) */
-  /* Volgorde en alles klappen samen in één kop (12 dec): gelijke afstanden tussen aantal, de twee knoppen en het pijltje. */
+  .kopbalk .kopknoppen:empty{display:none} /* een lege groep nam nog een tussenruimte in: het aantal stond dan links van de andere (de lege kop Vastgezet) */
+  /* Volgorde en alles klappen samen in één kop: gelijke afstanden tussen aantal, de twee knoppen en het pijltje. */
   .kopbalk .kopknoppen .volgorde + .alleskl{left:1px;margin-right:-6px}
-  /* Mapscherm: alles klappen alleen in de bovenste kop (Zonder lijst) staat recht boven de volgordeknop van Favorieten, en de aantallen recht onder elkaar (12 dec). */
+  /* Mapscherm: alles klappen alleen in de bovenste kop (Zonder lijst) staat recht boven de volgordeknop van Favorieten, en de aantallen recht onder elkaar. */
   #mapScherm .kopbalk > .alleskl{left:6px;margin-left:-8px}
   /* Mappen: het bolletje is de knop om te kiezen (44 x 44); de rest van de regel opent het mapscherm. */
   /* alleen het icoon (geen grijs vlak); bij het indrukken even lichtgrijs, zodat je ziet dat het een knop is. */
@@ -603,13 +600,13 @@
   .gedaanrij .notitie{display:block;max-width:100%;align-self:stretch;font-size:17px;font-weight:400;color:var(--accent);line-height:1.3;text-align:left}
   .gedaanrij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   .gedaanrij .notitie>:not(.ntekst){display:none}
-  /* Archief: de vijf filters klein rechts in de kop; de gekozen gevuld in zijn kleur. */
+  /* Gedaan: de filterbalk zoals op Lijsten; het gekozen filter gevuld in zijn kleur. */
   .wdkop .gedaanfilters{flex:1;min-width:0;margin:0 6px 0 10px;display:flex} /* de hele kop: links doosje en hokje, rechts vlag en herhaal */
   .kopbalk .naararchief{margin-left:auto} /* rechts in de kop Huidig */
   .schakel:disabled{opacity:.4;cursor:default} /* Bijschrift naast het icoon terwijl Knoppen zonder bijschrift aan staat */
   #keuze .naararchiefknop{flex:1;display:flex;align-items:center;justify-content:center;gap:8px} /* Doen sluiten?: de voorkeursknop, over de hele breedte */
-  #gedaanScherm .wdkop{padding-top:6px;min-height:58px;margin-bottom:6px} /* filters en eerste blok op dezelfde hoogte als op Lijsten: het scherm springt niet bij wisselen (6 dec) */
-  #gedaanScherm .wdkop.kiest > :not(.selbalk){display:none} /* selecteren (14 dec): de balk in plaats van doosje en filters */
+  #gedaanScherm .wdkop{padding-top:6px;min-height:58px;margin-bottom:6px} /* filters en eerste blok op dezelfde hoogte als op Lijsten: het scherm springt niet bij wisselen */
+  #gedaanScherm .wdkop.kiest > :not(.selbalk){display:none} /* selecteren: de balk in plaats van doosje en filters */
   .selbalk{display:flex;flex-direction:column;flex:1;min-width:0}
   .selbalk .selrij{display:flex;align-items:center;gap:4px}
   .selbalk .selweg{margin-right:-4px} /* het icoon op de rechterrand van de kaarten, zoals het kruisje links */
@@ -630,8 +627,6 @@
   .wdkop .gedaantijd{flex:1;display:flex;align-items:center;gap:4px}
   .wdkop .gedaanruimte{flex:1}
   .wdkop .gedaankiesknop{width:40px;height:40px;border:0;padding:0;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
-  /* Archief: het archiefsymbool voor de titel, op de plek van het mapicoon in het mapscherm; de titel
-     op één regel; past hij niet naast de filters (34 px), dan alleen het symbool (de schermlezer hoort de naam). */
   .wdkop .gedaanfilter{min-width:34px;height:40px;border:0;padding:0 7px;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:17px}
   .wdkop .gedaanfilter.licht:not(.aan){box-shadow:inset 0 0 0 2px currentColor} /* het teken staat in het zoekvak */
   /* De tijdlijn: datum klein rechts in een week, maand of jaar; een maand in de accentkleur; een jaar groter met een accentlijn. */
@@ -679,7 +674,7 @@
   .keuzerij{width:100%;min-height:60px;border:0;background:var(--oppervlak);display:flex;align-items:center;gap:19px;padding:6px 12px 6px 14px;text-align:left;color:var(--tekst)}
   /* Het tikvlak om het linkteken groter dan het teken (een tik opent de link); de regel blijft even hoog. */
   /* Tekens achter een naam (link, Nieuw, ster): de tekening overal 11 px na de naam. */
-  /* Het linkteken: overal 10 px na de naam (tot de tekening, zoals Nieuw en de ster) en midden op de regel, zoals Thuis (6 dec). Losse tekst (een map of lijst in Mappen): 10 px padding;
+  /* Het linkteken: overal 10 px na de naam (tot de tekening, zoals Nieuw en de ster) en midden op de regel, zoals Thuis. Losse tekst (een map of lijst in Mappen): 10 px padding;
      in een flexrij trekt de marge de gap van die rij er weer af. */
   .heeftlink{display:inline-block;margin:-10px -10px -10px -2px;padding:10px;color:var(--accent);vertical-align:-1px;cursor:pointer}
   .keuzerij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
@@ -728,7 +723,7 @@
   .doeldoel .lnm{overflow:hidden;text-overflow:ellipsis}
   .doeldoel.zonder .lnm{font-style:italic}
   .lijstkop.zonderlijst .lnm{color:var(--grijs);font-style:italic}
-  .kopbalk.zonderlijst .tal{margin-left:auto} /* de naam is hier alleen voor de schermlezer: het aantal en het pijltje toch rechts (12 dec) */
+  .kopbalk.zonderlijst .tal{margin-left:auto} /* de naam is hier alleen voor de schermlezer: het aantal en het pijltje toch rechts */
   .maprij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .maprij .tal{flex-shrink:0;font-size:17px;color:var(--grijs);padding-right:8px}
   .maprij.huidig{box-shadow:inset 6px 0 0 var(--streep)}
@@ -783,7 +778,7 @@
      De prullenbak rood; Opnieuw (Archief bewerken) blauwgrijs. Ook in map en lijst bewerken. */
   #balk-actie .bewerkknoppen .prul,#keuze .bewerkknoppen .prul{background:var(--oppervlak);border:2px solid var(--rood);border-radius:var(--r);box-sizing:border-box}
   #keuze .bewerkknoppen .prul.opnknop,#balk-actie .bewerkknoppen .prul.opnknop{border-color:var(--accent)}
-  #balk-actie .bewerkknoppen #actieNieuw[aria-pressed="true"]{border-color:var(--nieuw);background:var(--nieuw-vlak)} /* staat in Nieuw: de kleuren van het bakje bij Alles (8 dec) */
+  #balk-actie .bewerkknoppen #actieNieuw[aria-pressed="true"]{border-color:var(--nieuw);background:var(--nieuw-vlak)} /* staat in Nieuw: de kleuren van het bakje bij Alles */
   :is(.segment,.dagen) button:not([aria-checked="true"]),:is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   .kopbalk .pijlplek{width:28px;flex-shrink:0;margin-right:-4px;display:flex;align-items:center;justify-content:center}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
@@ -813,7 +808,7 @@
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje. */
   /* Vensters met velden: 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
      bewerkscherm (de kop heeft er 6 onder, de knoppenrij 10 boven). */
-  #keuze .bewerk{padding-top:0;overflow-y:auto;min-height:0;flex:0 1 auto;overscroll-behavior:contain} /* 13 dec: alleen de velden schuiven; kop en knoppenrij staan vast */
+  #keuze .bewerk{padding-top:0;overflow-y:auto;min-height:0;flex:0 1 auto;overscroll-behavior:contain} /* Alleen de velden schuiven; kop en knoppenrij staan vast */
   #keuze .paneel > .kop,#keuze .paneel > .greepje,#keuze .paneel > .bewerkknoppen{flex:none}
   #keuze .paneel > .bewerkknoppen{padding-top:8px}
   #keuze .bewerk .veld{padding-top:6px;padding-bottom:6px}
@@ -840,7 +835,7 @@
   #actieScherm .wdkop .icoonknop+.icoonknop{margin-left:-2px}
   /* Punaise en ster rechts in een actieregel; in de kop van het leesvenster kleine knoppen. */
   /* Punaise en ster: 20 px onder elkaar (punaise boven), één alleen in het midden; altijd 20 px breed. */
-  /* Knoppen bij de muis (12 dec): rechts op de regel, links van de punaise en de prioriteit; over de tekst heen (geen
+  /* Knoppen bij de muis: rechts op de regel, links van de punaise en de prioriteit; over de tekst heen (geen
      verspringen), met een verloop naar de kleur van de regel. */
   .metbalk{position:relative}
   .muisbalk{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:1;display:flex;gap:2px;padding-left:20px;background:linear-gradient(to right,transparent,var(--oppervlak) 18px)}
@@ -848,7 +843,7 @@
   .gedaanrij .muisbalk{right:14px}
   .gedaanrij.terugbaar .muisbalk{right:56px}
   .muisknop{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:var(--r);cursor:pointer}
-  /* Slepen met de muis (12 dec): de regel licht, het kaartje bij de muis, de kop onder de muis met een kader. */
+  /* Slepen met de muis: de regel licht, het kaartje bij de muis, de kop onder de muis met een kader. */
   body.sleept,body.sleept *{cursor:grabbing !important}
   .actierij.gesleept{opacity:.45}
   .lijstkop.dropdoel{box-shadow:inset 0 0 0 2px var(--accent)}
@@ -913,7 +908,7 @@
      en een los vak krijgt een rand in het accent. */
   input:focus,input:focus-visible{outline:none}
   .stilfocus:focus-visible{outline:none !important;box-shadow:none !important}
-  .aanuit.stilfocus[aria-pressed="true"]:focus-visible{box-shadow:inset 0 0 0 1.5px var(--schakel) !important} /* de rand van aan blijft, ook met de focus na een tik (13 dec) */
+  .aanuit.stilfocus[aria-pressed="true"]:focus-visible{box-shadow:inset 0 0 0 1.5px var(--schakel) !important} /* de rand van aan blijft, ook met de focus na een tik */
   .invoerbalk:focus-within{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.35)}
   .veld input:focus{border-color:var(--accent)}
   /* Gedane hoeken, op één plek: knoppen en velden --r (6px), kaarten en lijsten --rk (10px). Containers
@@ -1091,7 +1086,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295F-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295F-007</div>
   </section>
 </main>
 
@@ -2811,7 +2806,9 @@ function notitieVan(r, model) {
     lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', prio: prioVan(r), klaar: klaarVan(r), open: !klaarVan(r), datum: '', herhaal: '', inbox: r.inbox === '1', uitgesteld: uitgesteldWaarde(r.uitgesteld), rec: r }; // nieuw: ook een notitie kan in Nieuw staan
 }
 
-/* Een actie afvinken (a: uit actieLijst; record: het record in het model). archiefRegelId: id voor Archief, of '' (uit). */
+/* Een actie afvinken (a: uit actieLijst; record: het record in het model). archiefRegelId: id voor Archief, of '' (uit).
+   De app geeft nu altijd '' (een regel in Archief komt pas bij archiveren); de tak blijft bewust: de kerntests gaan er
+   de samenloop van een regel in Archief bij een herhalende mee na (bij, voorKlaar), en die afhandeling zit in de kern. */
 /* Een herhalende actie: in Gedaan komt een losse gedane kopie (kopieId) met de keer die nu af is (datum),
    de lijst en de notitie, en van = de herhalende. */
 function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId, volg) {
@@ -4379,7 +4376,11 @@ function metDoel(hs, b) { return hs.map((h) => Object.assign({ b: b || '' }, h))
 /* Soorten die in het bestand van de gekozen map horen (een handeling zonder b gaat daarheen). */
 const IN_MAP = ['item', 'archief', 'lijst'];
 
+/* Telt elke keer dat acties en notities opnieuw zijn afgeleid (na elke wijziging, sync of andere map): Gedaan ziet
+   hieraan of er iets veranderd is, zonder alle regels te vergelijken. */
+let afgeleidTeller = 0;
 function afgeleid() {
+  afgeleidTeller++;
   /* In beeld: de gekozen map; Zonder map (doen.json) alleen als die gekozen is (Zonder map is een gewone
      keuze, zonder lijsten). b = het bestand. */
   const metB = (l, b) => l.map((x) => { x.b = b; return x; });
@@ -6282,7 +6283,7 @@ function toonMeerKnop(rest, sleutel, klik) {
 /* De eerste max rijen in lijst, en zijn er meer: de knop in knopIn; meer() hoogt de teller op en tekent opnieuw. */
 /* Alle tellers terug naar perKeer (na het wijzigen of inlezen van Rijen per keer). */
 function meerTerug() {
-  gedaanStand.max = perKeer; alleZoek.max = perKeer; lijstenStand.max.clear();
+  gedaanStand.meer.clear(); alleZoek.max = perKeer; lijstenStand.max.clear();
   mapSchermStand.max = perKeer; mapSchermStand.losMax = perKeer; mapSchermStand.lijstMeer.clear();
 }
 function eersteRijen(lijst, knopIn, rijen, max, maakRij, sleutel, meer) {
@@ -6566,9 +6567,10 @@ function keuzeTonen(k, zonderLaag) {
 /* Na afvinken blijft een regel even staan, zodat een mis-tik meteen terug te tikken is. */
 const VERTRAGING = 1500;
 /* ---------- tabblad Gedaan ---------- */
-/* Gedaan: één logboek per dag, nieuwste eerst, van wat gedaan is en nog terug te zetten (bron
-   'item') en wat al gearchiveerd is; die zien er gelijk uit. Zoeken in de balk onderaan; een tik op een regel = een paneel
-   met Terugzetten (of Opnieuw) en de prullenbak (verwijderen met Ongedaan maken). */
+/* Gedaan: een tijdlijn (gedaanIndeling), nieuwste eerst, van wat gedaan is en nog terug te zetten (bron 'item', met
+   het terugzet-icoon) en wat al gearchiveerd is. Zoeken in de balk onderaan; een tik op een gearchiveerde regel opent
+   het leesvenster, op een gedaan item het bewerkscherm; het menu van een regel heeft Terugzetten, Selecteren en
+   Verwijderen (met Ongedaan maken). */
 const GEDAAN = { titel: 'Gedaan', doel: 'gedaanScherm', leeg: 'Niets gedaan' }; // leeg zonder "nog": ook als een filter niets toont
 /* De regels van het logboek: de gedane items van de gekozen map in de vorm van een archiefregel (archiefVelden, met
    bron 'item' en het item zelf) en de regels uit het archief; nieuwste eerst. */
@@ -6590,8 +6592,9 @@ function gedaanRegel(id, bron) {
   if (bron === 'item') { const a = acties.concat(notities).find((y) => y.id === id); return a && !a.open && a.klaar ? Object.assign(archiefVelden(huidigModel(), a.rec), { id, bron, a, volg: a.rec.volg === '1' }) : null; }
   const v = verzameling(huidigModel(), 'archief'); return (v && v.get(id)) || null;
 }
-/* De vlag in Gedaan aan of uit (de knop; en ook het teken > in het zoekvak). */
-const gedaanStand = { open: false, max: perKeer, z: '', licht: '', filter: 'alles', alles: false, herhaal: false, volg: false, filters: null, anders: new Map(), kies: null, kiesB: '', kiesLaatst: '', zicht: [], meer: new Map(), groepen: new Map() };
+/* filter: alles, volg of herhaal; anders: de koppen die je zelf open- of dichtklapte; meer: per kop hoeveel regels;
+   tal: de aantallen bij de filters; sleutel: waarmee het laatst getekend is. */
+const gedaanStand = { open: false, z: '', licht: '', filter: 'alles', alles: false, filters: null, anders: new Set(), kies: null, kiesB: '', kiesLaatst: '', zicht: [], meer: new Map(), groepen: new Map(), tal: null, sleutel: '' };
 /* De filters van Gedaan, zoals op Lijsten: alles (het doosje), alleen gevolgd (de vlag) of alleen herhalend, elk met
    het aantal; één tegelijk. De tijd zit in de koppen (gedaanIndeling), niet in een filter. */
 const GEDAAN_FILTERS = [
@@ -6599,7 +6602,9 @@ const GEDAAN_FILTERS = [
   { f: 'volg', lang: 'Alleen wat je volgt', toets: 'Alt+V' },
   { f: 'herhaal', lang: 'Alleen herhalend', toets: 'Alt+H' }
 ];
-function gedaanFilterZet(f) { gedaanStand.filter = f; gedaanStand.volg = f === 'volg'; gedaanStand.herhaal = f === 'herhaal'; }
+function gedaanFilterZet(f) { gedaanStand.filter = f; gedaanStand.anders = new Set(); } // een ander filter begint met de koppen zoals ze vanzelf staan
+/* De aantallen bij de filters, uit dezelfde regels als de lijst. */
+function gedaanTal(rs) { let volg = 0, herhaal = 0; for (const x of rs) { if (x.volg) volg++; if (x.herhaal) herhaal++; } return { alles: rs.length, volg, herhaal }; }
 function gedaanInFilter(g, herhaal, volg) { return (!herhaal || !!g.herhaal) && (!volg || !!g.volg); }
 /* De regel "Gedaan n" onderaan Lijsten: naast het tabblad een tweede ingang; opent het tabblad. */
 function gedaanRij(doel) {
@@ -6634,10 +6639,11 @@ function gedaanOpenen() { toonScherm('gedaan'); }
 /* Het tabblad Gedaan tekenen: op Alles, Herhaal uit, zoeken leeg. */
 function gedaanTonen() {
   const c = GEDAAN;
-  gedaanStand.open = true; gedaanStand.kies = null; gedaanStand.z = ''; gedaanStand.licht = ''; gedaanStand.anders = new Map(); gedaanStand.meer = new Map();
+  gedaanStand.open = true; gedaanStand.kies = null; gedaanStand.z = ''; gedaanStand.licht = ''; gedaanStand.meer = new Map(); gedaanStand.sleutel = '';
+  const regels = gedaanRegels(); gedaanStand.tal = gedaanTal(regels); // één keer samenstellen: filters, vlag en lijst
   /* Openen op Alles; met de instelling "met vlagfilter" (en als je iets volgt, niet vanuit zoeken) op de vlag. */
   { const vanZoeken = gedaanStand.alles; gedaanStand.alles = false;
-    gedaanFilterZet(gedaanVlag && !vanZoeken && gedaanRegels().some((x) => x.volg) ? 'volg' : 'alles'); }
+    gedaanFilterZet(gedaanVlag && !vanZoeken && gedaanStand.tal.volg ? 'volg' : 'alles'); }
   const doel = $(c.doel);
   /* Geen terug-pijl (een tabblad); de filterbalk zoals op Lijsten; de titel voor de schermlezer. */
   doel.innerHTML = '<div class="wdkop"><h2></h2></div><div class="gedaanlijst"></div>';
@@ -6647,8 +6653,7 @@ function gedaanTonen() {
   /* Links het doosje (alles) en het lege hokje (selecteren), rechts de vlag en herhaal; elk filter met zijn aantal. */
   const tekenFilters = (focus) => {
     fw.innerHTML = '';
-    const rs = gedaanRegels(), tal = { alles: rs.length, volg: rs.filter((x) => x.volg).length, herhaal: rs.filter((x) => x.herhaal).length };
-    const licht = gedaanStand.licht || '', rg = document.createElement('div'); rg.className = 'gedaantijd';
+    const tal = gedaanStand.tal, licht = gedaanStand.licht || '', rg = document.createElement('div'); rg.className = 'gedaantijd';
     for (const t of GEDAAN_FILTERS) {
       const aan = gedaanStand.filter === t.f, b = document.createElement('button');
       b.type = 'button'; b.id = 'gedaanF-' + t.f; b.className = 'gedaanfilter' + (t.f === 'volg' ? ' gedaanvolg' : t.f === 'herhaal' ? ' gedaanherhaal' : ' gedaanalles') + (aan ? ' aan' : ''); b.dataset.filter = t.f; b.dataset.toets = t.toets;
@@ -6658,7 +6663,7 @@ function gedaanTonen() {
       const pad = t.f === 'volg' ? (k) => VLAG_PAD(k) : t.f === 'herhaal' ? FILTER_PAD.herhaal : null;
       b.innerHTML = filterKleuren(b, aan, kleur, pad || ((k) => FILTER_PAD.alles(k)), 20) + '<span class="n">' + tal[t.f] + '</span>';
       /* Al gekozen: nog een tik = terug naar alles (zoals een schakelaar). */
-      b.addEventListener('click', () => { gedaanFilterZet(gedaanStand.filter === t.f && t.f !== 'alles' ? 'alles' : t.f); gedaanStand.anders = new Map(); tekenFilters('.gedaantijd [data-filter="' + gedaanStand.filter + '"]'); tekenLog(); });
+      b.addEventListener('click', () => { gedaanFilterZet(gedaanStand.filter === t.f && t.f !== 'alles' ? 'alles' : t.f); tekenFilters('.gedaantijd [data-filter="' + gedaanStand.filter + '"]'); tekenLog(); });
       rg.appendChild(b);
       if (t.f === 'alles') {
         const k = document.createElement('button'); k.type = 'button'; k.className = 'gedaankiesknop'; k.setAttribute('aria-label', 'Selecteren'); k.dataset.uitleg = 'Selecteren';
@@ -6684,10 +6689,10 @@ function gedaanTonen() {
     if (gedaanStand.kies) { gedaanKiesTik(rij, e.shiftKey); return; } // selecteren: een tik vinkt aan of uit
     /* Een gearchiveerde regel: eerst het leesvenster, daar het potlood; een gedaan item meteen bewerken. */
     if (e.target.closest('.terugic')) gedaanTerug(rij.dataset.id, rij.dataset.bron); else if (rij.dataset.bron !== 'item') gedaanLezen(rij.dataset.id, rij.dataset.bron); else gedaanBewerken(rij.dataset.id, rij.dataset.bron); });
-  tekenLog();
+  tekenLog(regels);
 }
 /* Wat je zelf open- of dichtklapte (ten opzichte van wat vanzelf open staat); een ander filter begint opnieuw. */
-function gedaanAnders() { const k = gedaanStand.filter; if (!gedaanStand.anders.has(k)) gedaanStand.anders.set(k, new Set()); return gedaanStand.anders.get(k); }
+function gedaanAnders() { return gedaanStand.anders; }
 /* De tijdlijn van Gedaan: hoe ouder, hoe grover. Deze week per dag, en gisteren altijd als dag (ook op maandag);
    daarna de vorige week als één kop, ook als die over de maand- of jaargrens loopt; dan de rest van de huidige maand
    per week (geknipt op de 1e); eerder dit jaar per maand; vorige jaren per jaar, met de maanden erin. Elke regel hoort
@@ -6700,7 +6705,7 @@ function gedaanIndeling(alle, vandaag) {
   const dm = (d) => +d.slice(8) + ' ' + MAANDEN[+d.slice(5, 7) - 1];
   const bereik = (van, tot) => (van === tot ? dm(van) : van.slice(5, 7) === tot.slice(5, 7) ? +van.slice(8) + ' – ' + dm(tot) : dm(van) + ' – ' + dm(tot));
   const groep = (sleutel, maak, in1) => { let g = per.get(sleutel); if (!g) { g = maak(); g.sleutel = sleutel; g.regels = []; per.set(sleutel, g); (in1 || uit).push(g); } return g; };
-  const dag = (d) => { const kt = dagTekst(d, periodeTekst(d, vandaag)).lang; return groep(d, () => ({ soort: 'dag', titel: kt[0].toUpperCase() + kt.slice(1) })); };
+  const dag = (d) => { const kt = woordPunt(d, dagTekst(d, periodeTekst(d, vandaag)).lang); return groep(d, () => ({ soort: 'dag', titel: kt[0].toUpperCase() + kt.slice(1) })); }; // "Vandaag · di 15 dec", zoals in de lijsten
   const vorigeTot = gisteren < dezeWeek ? verschuif(gisteren, -1, 'dag') : verschuif(dezeWeek, -1, 'dag');
   for (const x of alle) {
     const d = x.tijd.slice(0, 10);
@@ -6715,69 +6720,90 @@ function gedaanIndeling(alle, vandaag) {
   }
   return uit;
 }
-function tekenLog() {
+/* Het tabblad Gedaan (opnieuw) tekenen. Eerst een korte sleutel van alles wat het beeld bepaalt (zoeken, filter, dag,
+   open koppen, Toon meer, de instelling, en de teller van afgeleid voor de gegevens): gelijk aan de vorige keer, dan
+   niets doen, zonder de regels samen te stellen. regels: al samengesteld (bij openen). */
+function tekenLog(regels) {
   if (!gedaanStand.open) return;
   if (gedaanStand.kies && gedaanStand.kiesB !== gekozen) { gedaanStand.kies = null; menuLaagDicht('kies'); gedaanKiesBij(); } // een andere map: niet meer selecteren
-  const c = GEDAAN;
-  const lijstEl = $(c.doel).querySelector('.gedaanlijst');
+  const lijstEl = $(GEDAAN.doel).querySelector('.gedaanlijst');
   if (!lijstEl) return;
-  /* Zoektekens: & herhaal en > volgen doen hetzelfde als de knoppen, zolang ze in het vak staan; > kijkt net als
-     de vlagknop in Alles met alles open. */
-  const tk = zoekTekens($('gedaanZoek').value), ruw = tk.rest, z = zoekVorm(ruw);
-  const herhaalNu = gedaanStand.herhaal || tk.herhaal, volgNu = gedaanStand.volg || tk.volg;
-  /* Oplichten: de filters tonen ook aan zolang hun teken in het vak staat; de knoppen houden hun eigen stand. */
-  { const licht = (tk.herhaal ? '&' : '') + (tk.volg ? '>' : ''); if (licht !== (gedaanStand.licht || '')) { gedaanStand.licht = licht; if (gedaanStand.filters) gedaanStand.filters(); } }
-  /* "#…": op tag zoeken zoals in Lijsten (begint met), anders op tekst in naam en notitie. */
-  const opTag = /^\s*#/.test(ruw) ? zoeker(ruw) : null;
-  /* Een andere zoekterm begint weer bij 50 per kop. */
-  if (z !== gedaanStand.z) { gedaanStand.z = z; gedaanStand.meer.clear(); }
-  const regels = gedaanRegels();
-  if (gedaanStand.filters) { const t = $(c.doel).querySelector('.gedaanalles .n'); if (t && t.textContent !== String(regels.length)) gedaanStand.filters(); } // het aantal bij het doosje
-  /* Niets veranderd (zelfde regels met dezelfde velden, zelfde zoekterm, zelfde dag, zelfde open koppen): niet opnieuw opbouwen. */
-  const sleutel = (gedaanStand.kies ? 'kies' : '') + '\u0001' + z + '\u0001' + tk.teken + '\u0001' + datumTekst(new Date()) + '\u0001' + gedaanStand.filter + '\u0001' + [...gedaanAnders()].join() + '\u0001' + [...gedaanStand.meer].join() + '\u0001' + gedaanOpen + '\u0001' + regels.length + '\u0001' + regels.map((x) => x.id + x.tijd + (x.volg || '') + x.naam + (x.notitie || '') + (x.datum || '')).join('|');
-  if (lijstEl.dataset.sleutel === sleutel) return;
-  lijstEl.dataset.sleutel = sleutel;
-  const vandaag = datumTekst(new Date()), gisteren = verschuif(vandaag, -1, 'dag');
-  const alle = regels.filter((x) => gedaanInFilter(x, herhaalNu, volgNu) && (!z || (opTag ? opTag(x.naam, x.notitie || '') : gedaanZoekVorm(x).indexOf(z) !== -1)));
-  /* Selecteren: wat nu in beeld is (filter en zoeken, ook dichte koppen) is wat een kop en Ouder dan kiezen; een
-     gekozen regel die erbuiten valt, valt uit de keuze. */
-  const kies = gedaanStand.kies; gedaanStand.zicht = alle;
-  if (kies) { const in1 = new Set(alle.filter((x) => !x.volg).map(gedaanSleutel)); for (const k of [...kies]) if (!in1.has(k)) kies.delete(k); } // ook een item dat intussen gevolgd wordt (sync)
-  lijstEl.classList.toggle('kiesstand', !!kies);
+  const zicht = gedaanZoekStand();
+  const m = huidigModel(), st = gedaanStand, gegevens = [gekozen, afgeleidTeller, acties.length + notities.length, m && m.archief ? m.archief.size : 0, lijstenStand.vertrekt.size];
+  const sleutel = [st.kies ? 'kies' : '', zicht.z, zicht.teken, datumTekst(new Date()), st.filter, [...st.anders].join(), [...st.meer].join(), gedaanOpen, perKeer].concat(gegevens).join('\u0001');
+  if (sleutel === gedaanStand.sleutel && !regels) return;
+  gedaanStand.sleutel = sleutel;
+  const rs = regels || gedaanRegels();
+  gedaanFiltersBij(rs, zicht);
+  const alle = rs.filter((x) => gedaanInFilter(x, zicht.herhaal, zicht.volg) && zicht.past(x));
+  gedaanKeuzeBij(alle);
+  lijstEl.classList.toggle('kiesstand', !!gedaanStand.kies);
   lijstEl.innerHTML = '';
   gedaanStand.groepen = new Map();
-  if (!alle.length) { gedaanKiesBij(); const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z ? 'Niets gevonden' : c.leeg; lijstEl.appendChild(p); return; }
-  const groepen = gedaanIndeling(alle, vandaag), frag = document.createDocumentFragment();
-  /* Wat vanzelf open staat (Instellingen, Gedaan opent met): vandaag; vandaag en gisteren; deze week; of ook vorige
-     week. Weken binnen de maand, maanden en jaren staan dicht. Zoeken, de vlag en herhaal: alles open (per kop toch
-     hooguit 50). */
-  const allesOpen = !!z || volgNu || herhaalNu;
-  const vanzelf = (g) => allesOpen || (g.soort === 'dag' ? (gedaanOpen === 'week' || gedaanOpen === 'vorige' || g.sleutel === vandaag || (gedaanOpen === 'twee' && g.sleutel === gisteren)) : g.soort === 'week' && gedaanOpen === 'vorige' && !!g.vorige);
-  const open = (g) => allesOpen || vanzelf(g) !== gedaanAnders().has(g.sleutel);
-  const klap = (g) => { const an = gedaanAnders(); if (an.has(g.sleutel)) an.delete(g.sleutel); else an.add(g.sleutel); tekenLog(); };
+  if (!alle.length) { gedaanKiesBij(); const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = zicht.z ? 'Niets gevonden' : GEDAAN.leeg; lijstEl.appendChild(p); return; }
+  lijstEl.appendChild(gedaanGroepenTekenen(gedaanIndeling(alle, datumTekst(new Date())), zicht.allesOpen));
+  gedaanKiesBij();
+}
+/* Wat het zoekvak vraagt: de zoekterm (z), de tekens & (herhaal) en > (volg), samen met het gekozen filter; past(x):
+   valt een regel binnen de zoekterm ("#…" op tag zoals in Lijsten, anders op tekst in naam en notitie). Met de vlag,
+   herhaal of een zoekterm staat alles open. */
+function gedaanZoekStand() {
+  const tk = zoekTekens($('gedaanZoek').value), ruw = tk.rest, z = zoekVorm(ruw), opTag = /^\s*#/.test(ruw) ? zoeker(ruw) : null;
+  if (z !== gedaanStand.z) { gedaanStand.z = z; gedaanStand.meer.clear(); } // een andere zoekterm begint weer bij "per keer" per kop
+  const herhaal = gedaanStand.filter === 'herhaal' || tk.herhaal, volg = gedaanStand.filter === 'volg' || tk.volg;
+  const past = (x) => !z || (opTag ? opTag(x.naam, x.notitie || '') : gedaanZoekVorm(x).indexOf(z) !== -1);
+  return { z, teken: tk.teken, herhaal, volg, past, licht: (tk.herhaal ? '&' : '') + (tk.volg ? '>' : ''), allesOpen: !!z || herhaal || volg };
+}
+/* De filterbalk bijwerken als de aantallen of het oplichten (teken in het zoekvak) anders zijn. */
+function gedaanFiltersBij(rs, zicht) {
+  const tal = gedaanTal(rs), oud = gedaanStand.tal;
+  const anders = !oud || oud.alles !== tal.alles || oud.volg !== tal.volg || oud.herhaal !== tal.herhaal || zicht.licht !== (gedaanStand.licht || '');
+  gedaanStand.tal = tal; gedaanStand.licht = zicht.licht;
+  if (anders && gedaanStand.filters) gedaanStand.filters();
+}
+/* Selecteren: wat nu in beeld is (filter en zoeken, ook dichte koppen) is wat een kop, Ouder dan en Ctrl+A kiezen; een
+   gekozen regel die erbuiten valt of intussen gevolgd wordt (sync), valt uit de keuze. */
+function gedaanKeuzeBij(alle) {
+  gedaanStand.zicht = alle;
+  const kies = gedaanStand.kies;
+  if (!kies) return;
+  const in1 = new Set(alle.filter((x) => !x.volg).map(gedaanSleutel));
+  for (const k of [...kies]) if (!in1.has(k)) kies.delete(k);
+}
+/* De koppen en regels. Wat vanzelf open staat (Instellingen, Gedaan opent met): vandaag; ook gisteren; deze week; of
+   ook de vorige week; de rest dicht. Zelf klappen onthoudt gedaanStand.anders. Per open kop hooguit "per keer" regels. */
+function gedaanGroepenTekenen(groepen, allesOpen) {
+  const vandaag = datumTekst(new Date()), gisteren = verschuif(vandaag, -1, 'dag'), an = gedaanStand.anders, kies = !!gedaanStand.kies;
+  const dagOpen = (g) => gedaanOpen === 'week' || gedaanOpen === 'vorige' || g.sleutel === vandaag || (gedaanOpen === 'twee' && g.sleutel === gisteren);
+  const vanzelf = (g) => allesOpen || (g.soort === 'dag' ? dagOpen(g) : g.soort === 'week' && gedaanOpen === 'vorige' && !!g.vorige);
+  const open = (g) => allesOpen || vanzelf(g) !== an.has(g.sleutel);
+  const klap = (g) => { if (an.has(g.sleutel)) an.delete(g.sleutel); else an.add(g.sleutel); tekenLog(); };
   const alleGroepen = groepen.flatMap((g) => [g, ...(g.kinderen || [])]);
-  const allesKnop = !allesOpen && alleGroepen.length > 1 ? allesKlapKnopMaken(() => alleGroepen.every(open), (o) => { const an = gedaanAnders(); for (const g of alleGroepen) { if (vanzelf(g) !== o) an.add(g.sleutel); else an.delete(g.sleutel); } tekenLog(); }) : null;
+  const zetAlles = (o) => { for (const g of alleGroepen) { if (vanzelf(g) !== o) an.add(g.sleutel); else an.delete(g.sleutel); } tekenLog(); };
+  const allesKnop = !allesOpen && alleGroepen.length > 1 ? allesKlapKnopMaken(() => alleGroepen.every(open), zetAlles) : null;
+  const frag = document.createDocumentFragment();
   const teken = (g, plek, eerste) => {
     gedaanStand.groepen.set(g.sleutel, g.regels);
-    const o = open(g), sec = gedaanGroepSectie(g, o, eerste ? allesKnop : null, !!kies, () => klap(g));
+    const o = open(g), sec = gedaanGroepSectie(g, o, eerste ? allesKnop : null, kies, () => klap(g));
     if (o && g.kinderen) { const binnen = document.createElement('div'); binnen.className = 'jaarinhoud'; for (const k of g.kinderen) teken(k, binnen, false); sec.appendChild(binnen); }
-    else if (o) {
-      const lijst = sec.querySelector('.lijst'), n = gedaanStand.meer.get(g.sleutel) || perKeer;
-      for (const x of g.regels.slice(0, n)) lijst.appendChild(gedaanRegelKnop(x, vandaag, !!kies, g.soort !== 'dag'));
-      if (g.regels.length > n) sec.appendChild(toonMeerKnop(g.regels.length - n, 'log:' + g.sleutel, () => { gedaanStand.meer.set(g.sleutel, n + perKeer); tekenLog(); }));
-    } else if (g.kinderen) for (const k of g.kinderen) gedaanStand.groepen.set(k.sleutel, k.regels);
+    else if (o) gedaanRegelsTekenen(g, sec, vandaag, kies);
+    else if (g.kinderen) for (const k of g.kinderen) gedaanStand.groepen.set(k.sleutel, k.regels);
     plek.appendChild(sec);
   };
   groepen.forEach((g, i) => teken(g, frag, i === 0));
-  lijstEl.appendChild(frag);
-  gedaanKiesBij();
+  return frag;
+}
+/* De regels van één open kop, hooguit "per keer" (of zoveel als Toon meer al gaf), met Toon meer in die kop. */
+function gedaanRegelsTekenen(g, sec, vandaag, kies) {
+  const lijst = sec.querySelector('.lijst'), n = gedaanStand.meer.get(g.sleutel) || perKeer;
+  for (const x of g.regels.slice(0, n)) lijst.appendChild(gedaanRegelKnop(x, vandaag, kies, g.soort !== 'dag'));
+  if (g.regels.length > n) sec.appendChild(toonMeerKnop(g.regels.length - n, 'log:' + g.sleutel, () => { gedaanStand.meer.set(g.sleutel, n + perKeer); tekenLog(); }));
 }
 /* Een kop in Gedaan (dag, week, maand of jaar), inklapbaar, met het aantal; open met een lege lijst eronder voor de
    regels (een jaar: de maanden). Een maand in de accentkleur, een jaar iets groter met een accentlijn. Bij selecteren
    het hokje van de kop. */
 function gedaanGroepSectie(g, open, allesKnop, kies, klik) {
   const sec = document.createElement('section'); sec.className = 'blok ' + { dag: 'gedaangroep', week: 'gedaanweek', maand: 'gedaanmaand', jaar: 'gedaanjaar' }[g.soort]; sec.dataset.groep = g.sleutel;
-  if (g.soort === 'dag') sec.dataset.dag = g.sleutel;
   const klasse = g.soort === 'maand' ? 'kopbalk maandkop' : g.soort === 'jaar' ? 'kopbalk jaarkop' : 'kopbalk';
   const kop = klapbareKop({ klasse, naamKlasse: 'kopnaam', titel: g.titel, tal: String(g.regels.length), open, knop: allesKnop || undefined, klik });
   if (!open) kop.style.borderBottom = '1px solid var(--lijn)';
@@ -6869,7 +6895,9 @@ function gedaanOuderDan() {
 /* De balk in de kop van Gedaan (één keer gemaakt; zichtbaar zolang je selecteert). */
 function gedaanKiesBalk(kop) {
   const b = document.createElement('div'); b.className = 'selbalk'; b.hidden = true;
-  b.innerHTML = '<div class="selrij"><button type="button" class="selstop" aria-label="Selecteren stoppen">' + icoon('KRUIS', { kleur: ACCENT, maat: 24 }) + '</button><span class="seltal" aria-live="polite"></span><button type="button" class="selouder">Ouder dan …</button><button type="button" class="selweg" aria-label="Geselecteerde verwijderen">' + PRULLENBAK + '</button></div>';
+  b.innerHTML = '<div class="selrij"><button type="button" class="selstop" aria-label="Selecteren stoppen">' + icoon('KRUIS', { kleur: ACCENT, maat: 24 }) + '</button>' +
+    '<span class="seltal" aria-live="polite"></span><button type="button" class="selouder">Ouder dan …</button>' +
+    '<button type="button" class="selweg" aria-label="Geselecteerde verwijderen">' + PRULLENBAK + '</button></div>';
   b.querySelector('.selstop').addEventListener('click', () => gedaanKiesStop());
   b.querySelector('.selweg').addEventListener('click', gedaanKiesWeg);
   b.querySelector('.selouder').addEventListener('click', gedaanOuderDan);
@@ -10762,8 +10790,8 @@ function actieAfvinken(a, volg) {
   /* Geen eigenaar: alleen wanneer, niet wie. In Archief: naam en moment (uit = geen regel). Kern (3.1). */
   /* Een herhalende laat in Gedaan een losse gedane kopie achter. */
   /* Geen regel in Archief meer bij afvinken: die komt pas bij archiveren. */
-  const gid = '', kid = a.herhaal ? nieuweId() : '';
-  const hs = metDoel(bouwAfvinken(a, itemVan(a), tijdstipTekst(new Date()), datumTekst(new Date()), gid, kid, !!volg), a.b);
+  const kid = a.herhaal ? nieuweId() : '';
+  const hs = metDoel(bouwAfvinken(a, itemVan(a), tijdstipTekst(new Date()), datumTekst(new Date()), '', kid, !!volg), a.b);
   const verstuur = () => {
     if (!lijstenStand.vertrekt.has(a.id)) return;
     clearTimeout(lijstenStand.vertrekt.get(a.id).timer); lijstenStand.vertrekt.delete(a.id);
@@ -11019,11 +11047,11 @@ function zoekMenu(knop, vak, regels, iconen) {
 document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.contains(e.target) && !zoekMenuOpen.contains(e.target)) zoekMenuDicht(); }, true);
 linksKnop('doenLinks', 'doenTekst', tekenLijsten, () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', ['*', 'In favoriete mappen'], '@', '='], ['^', '!', '-', '&', '.', '#']));
 /* Gedaan: volgen, herhaal en tag. Een regel in het archief bewaart geen prioriteit, dus ! en - zijn er niet. */
-linksKnop('gedaanLinks', 'gedaanZoek', tekenLog, () => zoekMenu($('gedaanLinks'), $('gedaanZoek'), [], ['>', '&', '#']));
+linksKnop('gedaanLinks', 'gedaanZoek', () => tekenLog(), () => zoekMenu($('gedaanLinks'), $('gedaanZoek'), [], ['>', '&', '#']));
 /* Mappen: * (favoriete mappen), ^ (mappen waar iets vastgezet in beeld staat; de universal pin) en # (tags in de
    notities van de mappen); het map- en lijstscherm: ^ ! - en #. */
 linksKnop('mapLinks', 'mapTekst', mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), [], mapSchermStand.id ? [['*', 'Favoriete lijsten'], '^', '!', '-', '&', '.', '#'] : ['*', ['^', 'Mappen met een pin'], ['-', 'Overige mappen'], '#']));
-$('gedaanZoek').addEventListener('input', tekenLog);
+$('gedaanZoek').addEventListener('input', () => tekenLog());
 $('gedaanZoek').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('gedaanZoek').blur(); } });
 
 /* Tags kiezen: typ je een # in een zoekvak, dan verschijnt boven de balk een
