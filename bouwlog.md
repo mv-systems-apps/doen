@@ -1606,3 +1606,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   plaats van "Terug"; overal "Dubbeltik" (was in Vegen "Dubbelklik").
 - Nieuw deel 5zFP; 5zCZ verwacht Dubbeltik; twee opmaakcontroles (uitlijning bij selecteren, afstand kopje Menu's);
   mutaties "straktrekken: …".
+
+## 18gj — 1352960-007: knoppen bij de muis in Gedaan, ruimte onder Dag/Wk (16 dec)
+- Op verzoek: Knoppen bij de muis ook in Gedaan instelbaar (muisbalkGedaan, MUISGEDAAN_CODES terug/volg/lezen/weg,
+  standaard terugzetten, leesvenster en de vlag aan, in die volgorde: op verzoek de vlag na het leesvenster);
+  Instellingen met kopjes In Lijsten en In Gedaan (MUISRIJTJES, muisRijtje). 5zEE volgt de nieuwe volgorde.
+  Nieuw deel 5zFQ; mutaties "muis Gedaan: …", de "muisknoppen: …"-ankers naar de nieuwe code.
+- Bewerkscherm: onder Dag/Wk/Mnd de gewone 12 px tot het volgende veld (was 8); boven de herhaalkeuze blijft het 8.
+  Opmaakcontrole erbij.

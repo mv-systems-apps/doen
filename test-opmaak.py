@@ -862,6 +862,15 @@ async def main():
           const u = document.getElementById('wanneerVeld').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
           const res = [u.bottom <= m.bottom + 1, u.top >= m.top]; window.__doen.actieDicht(); window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'nt001' }]); return res.join(); }''')
         check('omzetten naar actie: Wanneer staat in beeld', r == 'true,true', r)
+        # Bewerkscherm (16 dec): Dag/Wk/Mnd 8 px onder de datum; eronder de gewone 12 px tot de link.
+        r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen');
+          window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'wv001', velden: { naam: 'Ruimte', datum: datumTekst(new Date()) } }]); window.__doen.afgeleid();
+          window.__doen.actieOpenen('wv001'); await new Promise((x) => setTimeout(x, 150));
+          const v = (id) => document.getElementById(id).getBoundingClientRect(), na = document.getElementById('wanneerVeld').nextElementSibling;
+          const volg = (na.hidden ? na.nextElementSibling : na).getBoundingClientRect();
+          const res = [Math.round(v('wanneerVeld').top - v('datumVeld').bottom), Math.round(volg.top - v('wanneerVeld').bottom)];
+          window.__doen.actieDicht(); window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'wv001' }]); return res.join(); }''')
+        check('bewerkscherm: Dag/Wk/Mnd 8 px onder de datum, 12 px boven de link', r == '8,12', r)
         # Instellingen (1 dec, avond): alle rijen 56 px; met Compacte filters ook hier de koppen 41 px; synchroniseren 12 px rondom.
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 60)); const hs = [...document.querySelectorAll('#scherm-instellingen .rij')].filter((x) => x.offsetParent).map((x) => Math.round(x.getBoundingClientRect().height));
           const st = getComputedStyle($('syncToestand')).paddingTop; await new Promise((x) => setTimeout(x, 60)); const k = Math.max(...[...document.querySelectorAll('#scherm-instellingen .kopbalk')].map((x) => Math.round(x.getBoundingClientRect().height))); window.__doen.toonScherm('doen');

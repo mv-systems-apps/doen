@@ -1113,13 +1113,13 @@ M = [
     ('smal venster: links staat ook rechts', "window.moveTo(smalStand === 'rechts' ? links + (screen.availWidth || window.outerWidth) - b : links, screen.availTop || 0);", "window.moveTo(links + (screen.availWidth || window.outerWidth) - b, screen.availTop || 0);"),
     ('smal venster: het icoon volgt de stand niet', "k.innerHTML = icoon(SMAL_ICOON[smalStand], { kleur: KLEUR.wit }); }", "k.innerHTML = icoon('SMAL', { kleur: KLEUR.wit }); }"),
     ('muisknoppen: de instelling telt niet (alles aan)', "const k = aan ? BALK_KNOP[code].maak(rij, act) : null;", "const k = BALK_KNOP[code].maak(rij, act);"),
-    ('muisknoppen: standaard staat alles aan', "uit.push([c, leeg && i < MUISBALK_STD]); });", "uit.push([c, leeg]); });"),
-    ('muisknoppen: een ontbrekende knop komt er aan bij', "uit.push([c, leeg && i < MUISBALK_STD]); });", "uit.push([c, i < MUISBALK_STD]); });"),
-    ('muisknoppen: de schakelaar in Instellingen doet niets', "muisbalk = muisbalk.map((x) => (x[0] === code ? [code, !x[1]] : x)); keuzeBewaren('muisbalk');", "keuzeBewaren('muisbalk');"),
-    ('muisknoppen: de keuze wordt niet bewaard', "muisbalk = muisbalk.map((x) => (x[0] === code ? [code, !x[1]] : x)); keuzeBewaren('muisbalk');", "muisbalk = muisbalk.map((x) => (x[0] === code ? [code, !x[1]] : x));"),
-    ('muisknoppen: verslepen verandert de volgorde niet', "muisbalk = volgorde.map((c) => muisbalk.find((x) => x[0] === c)).filter(Boolean); keuzeBewaren('muisbalk');", "keuzeBewaren('muisbalk');"),
-    ('muisknoppen: de lijst in Instellingen ook zonder muis', "el.hidden = !metMuis() || !muisknoppen;", "el.hidden = !muisknoppen;"),
-    ('muisknoppen: de lijst in Instellingen ook als de knoppen uit staan', "el.hidden = !metMuis() || !muisknoppen;", "el.hidden = !metMuis();"),
+    ('muisknoppen: standaard staat alles aan', "uit.push([c, leeg && i < std]); });", "uit.push([c, leeg]); });"),
+    ('muisknoppen: een ontbrekende knop komt er aan bij', "uit.push([c, leeg && i < std]); });", "uit.push([c, i < std]); });"),
+    ('muisknoppen: de schakelaar in Instellingen doet niets', "muisRijtje(sleutel, muisRijtje(sleutel).map((x) => (x[0] === code ? [code, !x[1]] : x))); keuzeBewaren(sleutel);", "keuzeBewaren(sleutel);"),
+    ('muisknoppen: de keuze wordt niet bewaard', "muisRijtje(sleutel, muisRijtje(sleutel).map((x) => (x[0] === code ? [code, !x[1]] : x))); keuzeBewaren(sleutel);", "muisRijtje(sleutel, muisRijtje(sleutel).map((x) => (x[0] === code ? [code, !x[1]] : x)));"),
+    ('muisknoppen: verslepen verandert de volgorde niet', "muisRijtje(sleutel, volgorde.map((c) => muisRijtje(sleutel).find((x) => x[0] === c)).filter(Boolean)); keuzeBewaren(sleutel);", "keuzeBewaren(sleutel);"),
+    ('muisknoppen: de lijst in Instellingen ook zonder muis', "const uit = !metMuis() || !muisknoppen;", "const uit = !muisknoppen;"),
+    ('muisknoppen: de lijst in Instellingen ook als de knoppen uit staan', "const uit = !metMuis() || !muisknoppen;", "const uit = !metMuis();"),
     ('potlood: stopt het bewerken niet', "  pot.addEventListener('click', () => bewerkUit());", ""),
     ('potlood: ook bij een lege notitie', "const aan = bewerkt() && vak.value.trim() !== '';", "const aan = bewerkt();"),
     ('potlood: ook in rust', "vak.parentNode.classList.toggle('bewerkt', aan); pot.hidden = !aan;", "vak.parentNode.classList.toggle('bewerkt', aan); pot.hidden = vak.value.trim() === '';"),
@@ -1172,7 +1172,7 @@ M = [
     ('review 2: het potlood is een Tab-stop', 'pot.tabIndex = -1; pot.hidden = true;', 'pot.hidden = true;'),
     ('review 2: de focus komt na opnieuw opbouwen niet terug', 'if (k && !k.disabled) k.focus({ preventScroll: true });', ''),
     ('review 2: filterknoppen houden de focus niet', "const f = $('doenFilters'), fp = focusPlek(f);", "const f = $('doenFilters'), fp = null;"),
-    ('review 2: schakelaars muisknoppen houden de focus niet', "const fp = focusPlek(el);\n  el.textContent = '';", "const fp = null;\n  el.textContent = '';"),
+    ('review 2: schakelaars muisknoppen houden de focus niet', "const el = $(id), fp = focusPlek(el);", "const el = $(id), fp = null;"),
     ('review 2: keuzes in Instellingen houden de focus niet', "const fp = focusPlek($('scherm-instellingen'));", 'const fp = null;'),
     ('review 2: tag met een toets: het vak verliest de focus', 'if (!tagMetToets) vak.blur(); tagLijst.hidden = true;', 'vak.blur(); tagLijst.hidden = true;'),
     ('review 2: tag met een tik: het toetsenbord blijft open', 'if (!tagMetToets) vak.blur(); tagLijst.hidden = true;', 'tagLijst.hidden = true;'),
@@ -1349,6 +1349,11 @@ M = [
     ('straktrekken: Vegen weer Terug', "weg: 'Verwijderen', bewerk: 'Bewerken', fav: 'Favoriet'", "weg: 'Verwijderen', bewerk: 'Bewerken', fav: 'Favoriet', terug: 'Terug'"),
     ('straktrekken: weer Dubbelklik', "h: 'Vasthouden', d: 'Dubbeltik' };", "h: 'Vasthouden', d: 'Dubbelklik' };"),
     ('straktrekken: kopje Menu in Gedaan anders', '<div class="veld vegenkop"><span class="label2">Menu in Gedaan</span>', '<div class="veld"><span class="label2">Menu in Gedaan</span>'),
+    ('muis Gedaan: de instelling telt niet', "    for (const [code, aan] of muisbalkGedaan) {\n      if (!aan) continue;", "    for (const [code, aan] of muisGedaanLees('')) {\n      if (!aan) continue;"),
+    ('muis Gedaan: geen Verwijderen', "if (code === 'weg' && act.weg) uit.push(", "if (false) uit.push("),
+    ('muis Gedaan: standaard ook Verwijderen aan', "MUISGEDAAN_CODES = ['terug', 'lezen', 'volg', 'weg'], MUISGEDAAN_STD = 3;", "MUISGEDAAN_CODES = ['terug', 'lezen', 'volg', 'weg'], MUISGEDAAN_STD = 4;"),
+    ('muis Gedaan: niet bewaard bij starten', "  muisbalkGedaan: { lees: (v) => { muisbalkGedaan = muisGedaanLees(v); },", "  muisbalkGedaan: { lees: (v) => { muisbalkGedaan = muisGedaanLees(''); },"),
+    ('muis Gedaan: kopjes ook zonder muis', "for (const id of ['muisLijstenKop', 'muisGedaanKop', 'muisbalkLijst', 'muisbalkGedaanLijst']) $(id).hidden = uit;", "for (const id of ['muisbalkLijst', 'muisbalkGedaanLijst']) $(id).hidden = uit;"),
     ('filters: Nu op vandaag niet groen', "filterKleuren(b, aan, (dag && !morgen) || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag", "filterKleuren(b, aan, FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag"),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lichtDag) b.classList.add('licht');", ""),
@@ -1405,7 +1410,7 @@ M = [
     ('muisknoppen: de balk blijft staan', "function balkWeg() { if (balk.el) balk.el.remove(); if (balk.rij) balk.rij.classList.remove('metbalk');", "function balkWeg() {"),
     ('muisknoppen: geen toets in de hint', "if (hints) k.title = naam + (toets ? ' (' + toets + ')' : '');", "if (hints) k.title = naam;"),
     ('muisknoppen: de vlag in Gedaan altijd open', "doe: () => volgWissel(gx.a), aan: !!gx.volg }", "doe: () => volgWissel(gx.a), aan: false }"),
-    ('muisknoppen: geen terugzetten in Gedaan', "    if (act.terug) uit.push([MENU_IC[act.terug.icoon === 'inb' ? 'inb' : 'terug'](), act.terug.naam,", "    if (false) uit.push([MENU_IC[act.terug.icoon === 'inb' ? 'inb' : 'terug'](), act.terug.naam,"),
+    ('muisknoppen: geen terugzetten in Gedaan', "if (code === 'terug' && act.terug) uit.push([MENU_IC[", "if (false) uit.push([MENU_IC["),
     ('Gedaan: archiefregel even licht als wat terug kan', "  if (x.bron) r.classList.add('terugbaar');", "  r.classList.add('terugbaar');"),
     ('muisknoppen: de instelling wordt niet bewaard', "muisknoppen = x !== '0'; keuzeBewaren('muisknoppen');", "muisknoppen = x !== '0';"),
     ('muisknoppen: de balk is niet verborgen voor de schermlezer', "balk.el.className = 'muisbalk'; balk.el.setAttribute('aria-hidden', 'true');", "balk.el.className = 'muisbalk';"),
@@ -1482,7 +1487,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4', '5zEP', '5zEQ', '5zER']  # wachten echt (een minuut; twee vensters; 3000 regels; een trage download): alleen voor hun eigen mutaties (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFJ,5zFK,5zFL,5zFM,5zFN,5zFO,5zFP'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFJ,5zFK,5zFL,5zFM,5zFN,5zFO,5zFP,5zFQ'
 # Het deel dat een mutatie de vorige keer ving eerst, en alleen dat (15 dec, mutaties-vangers.py): meestal binnen
 # seconden rood. Vangt het hem niet meer, dan daarna alle delen zoals altijd; de uitkomst verandert dus niet.
 # (De volgorde in DEEL telt niet: de delen draaien altijd in de volgorde van de testbestanden.)

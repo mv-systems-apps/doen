@@ -799,12 +799,12 @@ module.exports = async () => {
     controle('klik op de vlag: afgerond en gevolgd', !!rec('iu102').klaar && rec('iu102').volg === '1', JSON.stringify(rec('iu102')));
     d.getElementById('tab-gedaan').click(); await stil(120);
     const gr = d.querySelector('.gedaanrij[data-id="iu102"]'); if (gr) await over(gr);
-    controle('Gedaan: terugzetten, volgen (hier: niet meer volgen) en leesvenster in de balk (geen icoon meer op de regel)', !!gr && !!balk() && balk().parentNode === gr && !gr.querySelector('.terugic') && /^Terugzetten\|Niet meer volgen\|Leesvenster \(R\)$/.test(namen()), namen());
-    const vul = () => { const k = d.querySelectorAll('.muisbalk .muisknop')[1]; return !!k && k.innerHTML.includes('fill="' + w.eval('KLEUR.filterNu') + '"'); }, vol1 = vul();
-    if (balk()) d.querySelectorAll('.muisbalk .muisknop')[1].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
+    controle('Gedaan: terugzetten, leesvenster en volgen (hier: niet meer volgen) in de balk (geen icoon meer op de regel)', !!gr && !!balk() && balk().parentNode === gr && !gr.querySelector('.terugic') && /^Terugzetten\|Leesvenster \(R\)\|Niet meer volgen$/.test(namen()), namen());
+    const vul = () => { const k = d.querySelectorAll('.muisbalk .muisknop')[2]; return !!k && k.innerHTML.includes('fill="' + w.eval('KLEUR.filterNu') + '"'); }, vol1 = vul();
+    if (balk()) d.querySelectorAll('.muisbalk .muisknop')[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
     controle('Gedaan: klik op de vlag zet volgen uit, het venster van de regel opent niet', !rec('iu102').volg && !d.getElementById('keuze') && !!rec('iu102').klaar, JSON.stringify(rec('iu102')));
     { await over(d.getElementById('tab-gedaan')); const g2 = d.querySelector('.gedaanrij[data-id="iu102"]'); if (g2) await over(g2); }
-    controle('Gedaan: de vlag in het rijtje is gevuld bij een gevolgde regel, en open als hij niet gevolgd wordt', vol1 === true && !!balk() && vul() === false && /^Terugzetten\|Volgen\|Leesvenster \(R\)$/.test(namen()), vol1 + ' ' + namen());
+    controle('Gedaan: de vlag in het rijtje is gevuld bij een gevolgde regel, en open als hij niet gevolgd wordt', vol1 === true && !!balk() && vul() === false && /^Terugzetten\|Leesvenster \(R\)\|Volgen$/.test(namen()), vol1 + ' ' + namen());
     d.getElementById('tab-instellingen').click(); await stil(80);
     const mk = () => [...d.querySelectorAll('#muisknoppenKeuze [role="radio"]')];
     controle('Instellingen (met een muis): Knoppen bij de muis, Uit en Aan, Aan gekozen', !d.getElementById('muisknoppenVeld').hidden && mk().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit,Aan*', mk().map((b) => b.textContent).join());
@@ -838,6 +838,37 @@ module.exports = async () => {
       controle('zonder muis (telefoon): geen lijst', lijst.hidden === true);
       w3.close();
       const w4 = await start(od, { muisbalk: 'lezen+,weg+' }); await rust(800); controle('de keuze is bij het starten gelezen', w4.eval('muisbalkTekst(muisbalk)').indexOf('lezen+,weg+,vinkvolg-') === 0, w4.eval('muisbalkTekst(muisbalk)')); w4.close(); }
+  }
+
+  /* 5zFQ. Knoppen bij de muis in Gedaan instelbaar (16 dec): een eigen rijtje In Gedaan (Terugzetten of Opnieuw,
+     Volgen, Leesvenster, Verwijderen), standaard de drie van eerst aan; kopjes In Lijsten en In Gedaan. */
+  if (deel('5zFQ knoppen bij de muis in Gedaan (16 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iq001', velden: { naam: 'Egel' } }, { actie: 'nieuw', soort: 'item', id: 'iq002', velden: { naam: 'Mol' } }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(60); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(60);
+    for (const id of ['iq001', 'iq002']) d.querySelector('.actierij[data-id="' + id + '"] .rondje').click(); await slaap(1900);
+    w.eval('metMuis = () => true');
+    d.getElementById('tab-instellingen').click(); await stil(100);
+    const lijst = d.getElementById('muisbalkGedaanLijst'), rijen = () => [...lijst.querySelectorAll('.sleeprij')], vorm = () => rijen().map((r) => r.querySelector('.label').textContent + (r.querySelector('.schakel').getAttribute('aria-checked') === 'true' ? '+' : '-')).join();
+    controle('Instellingen: kopjes In Lijsten en In Gedaan; In Gedaan vier knoppen, standaard Terugzetten, Leesvenster en Volgen aan (16 dec: de vlag na het leesvenster)', !lijst.hidden && !d.getElementById('muisLijstenKop').hidden && d.getElementById('muisGedaanKop').textContent === 'In Gedaan' && vorm() === 'Terugzetten of Opnieuw+,Leesvenster+,Volgen+,Verwijderen-', vorm());
+    const sw = (naam) => rijen().find((r) => r.querySelector('.label').textContent === naam).querySelector('.schakel');
+    sw('Verwijderen').click(); await stil(40); sw('Volgen').click(); await stil(40);
+    controle('schakelaars: Volgen uit, Verwijderen aan; bewaard op het apparaat', vorm() === 'Terugzetten of Opnieuw+,Leesvenster+,Volgen-,Verwijderen+' && (await w.__doen.kvGet('muisbalkGedaan')) === 'terug+,lezen+,volg-,weg+', await w.__doen.kvGet('muisbalkGedaan'));
+    d.getElementById('tab-gedaan').click(); await stil(120);
+    const over = async (el) => { el.dispatchEvent(new w.MouseEvent('mouseover', { bubbles: true })); await stil(20); };
+    const namen = () => [...d.querySelectorAll('.muisbalk .muisknop')].map((k) => k.title).join('|');
+    const gr = d.querySelector('.gedaanrij[data-id="iq001"]'); if (gr) await over(gr);
+    controle('de balk in Gedaan volgt de instelling: geen Volgen, wel Verwijderen', namen() === 'Terugzetten|Leesvenster (R)|Verwijderen', namen());
+    const ks = d.querySelectorAll('.muisbalk .muisknop'); if (ks[2]) ks[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(120);
+    controle('Verwijderen in de balk: de regel is weg', !w.__doen.modelVan(huis).items.get('iq001') && !!w.__doen.modelVan(huis).items.get('iq002'));
+    w.eval('metMuis = () => false; tekenInstellingen()'); await stil(60);
+    controle('zonder muis: geen kopjes en geen rijtjes', ['muisLijstenKop', 'muisGedaanKop', 'muisbalkLijst', 'muisbalkGedaanLijst'].every((id) => d.getElementById(id).hidden));
+    w.close();
+    const w2 = await start(od, { muisbalkGedaan: 'weg+,lezen+' }); await rust(800);
+    controle('de keuze is bij het starten gelezen; ontbrekende komen er uit achteraan bij', w2.eval('muisbalkTekst(muisbalkGedaan)') === 'weg+,lezen+,terug-,volg-', w2.eval('muisbalkTekst(muisbalkGedaan)')); w2.close();
   }
 
   /* 5zED. Stap 3 (12 dec): het toetsenbord in de lijst: pijltjes, Home en End, Alt+J, pijl omlaag vanuit het zoekvak,
