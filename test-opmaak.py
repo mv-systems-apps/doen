@@ -594,6 +594,13 @@ async def main():
               handelen([{ b: a.b, actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: kl, nieuw: '' }]); return uit.join(' '); }''')))
             await octx.close()
         check('één kopregel: bewerkscherm, leesvenster en Gedaan-venster, in rust en tijdens typen, 320/360/1200 px: kruisje in beeld, niets loopt over of is platgedrukt', all(r.count(':ok') == 5 for _, r in kr), str(kr))
+        # Een melding precies boven de kaarten (16 dec: op de laptop stond hij 7 px naar rechts door de scrollbalkruimte).
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)); toonScherm('doen'); await w();
+          const st = document.createElement('style'); st.textContent = '::-webkit-scrollbar{width:15px}'; document.head.appendChild(st); /* een vaste scrollbalk zoals op de laptop */
+          melding('opmaak-test', 'Meten', [{ tekst: 'Knop', actie: () => {} }], 'info'); await w();
+          const m = document.querySelector('#meldingen > .melding').getBoundingClientRect(), k = document.querySelector('#doenLijst > *').getBoundingClientRect();
+          const uit = Math.round(m.left - k.left) + ',' + Math.round(m.right - k.right); meldingWeg('opmaak-test'); st.remove(); await w(); return uit; }''')
+        check('een melding precies boven de kaarten, links en rechts (16 dec)', r == '0,0', r)
         # Selecteren in Lijsten (16 dec): de balk op de plek van de filterbalk (de eerste regel even hoog), het kruisje en
         # het tekstbestand op de randen van de kaarten, zoals in Gedaan.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)); toonScherm('doen'); await w();

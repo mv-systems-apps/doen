@@ -409,8 +409,9 @@
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
   /* Meldingen blijven bovenaan in beeld, ook als je naar beneden gescrold bent (sticky in het midden). */
-  #meldingen{flex-shrink:0;width:100%;box-sizing:border-box;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 8px;max-width:640px;margin:0 auto} /* 8 px eronder: een gescrolde lijst schoof anders strak onder de melding en zijn schaduw, alsof hij erover lag */
+  #meldingen{flex-shrink:0;width:100%;box-sizing:border-box;overflow-y:hidden;scrollbar-gutter:stable;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 8px;align-items:center} /* 8 px eronder: een gescrolde lijst schoof anders strak onder de melding en zijn schaduw, alsof hij erover lag */
   #meldingen:empty{display:none}
+  #meldingen > *{width:100%;max-width:612px;box-sizing:border-box} /* over de volle breedte met dezelfde scrollbalkruimte als de lijst eronder (scrollbar-gutter), en net zo breed als de kaarten: precies erboven, ook op de laptop */
   #zwevend{position:fixed;left:0;right:0;z-index:30;max-width:640px;margin:0 auto;padding:14px 14px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;pointer-events:none} /* tijdelijke meldingen: over alles heen (ook een venster, z-index 20), een tik gaat erdoorheen */
   #zwevend:empty{display:none}
   #zwevend .melding{box-shadow:0 8px 24px rgba(var(--schaduw-donker-rgb),.45)}
@@ -1084,7 +1085,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352960-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352960-003</div>
   </section>
 </main>
 

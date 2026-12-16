@@ -1578,3 +1578,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Op verzoek: de inbox-knop onderin het bewerkscherm zonder vlak; staat het item in Nieuw, dan is het icoon gevuld in de
   kleur van Nieuw (zoals in de lijst). In donker kreeg fill #0A6570 geen omzetting; nu var(--nieuw). 5zDL; mutatie
   "inbox: aan als lijn".
+
+## 18gf — 1352960-003: melding boven de kaarten (16 dec)
+- Op de laptop stond een melding 7 px (bij een smal venster 15 px) naar rechts: #meldingen ligt buiten main en had
+  geen scrollbalkruimte. Nu over de volle breedte met scrollbar-gutter en de meldingen zelf 612 px, zoals de kaarten.
+  Opmaakcontrole met een vaste scrollbalk (faalt op de oude code).
