@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-IKBhHScTGIM+4oamyvT0GvchXQjhfX91tMPnaahOTpE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-FGbeG+EwfHmaUR9a/uG7eO1RNBfNy345T9J2Fe6CCRA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -385,7 +385,7 @@
   #lijstSelBalk .selrij{margin:0 -10px} /* de iconen op de randen van de kaarten, zoals in Gedaan */
   #scherm-doen.kiest #doenFilters{display:none}
   #lijstSelBalk{position:sticky;top:12px;z-index:2;margin-bottom:-8px;background:var(--achter)} /* op de plek van de filterbalk: de regels beginnen even hoog (de knoppen zijn 44 px, de filters 40) */
-  .kiesstand .actierij > .rondje{display:none} /* selecteren: het hokje in plaats van het rondje */
+  .kiesstand .actierij > .rondje,.kiesstand .actierij > .blaadje{display:none} /* selecteren: het hokje in plaats van het rondje of blaadje */
   .kiesstand .actierij .selhok{display:flex;align-items:center;justify-content:center;width:40px;flex:none}
   .kiesstand .actierij.gekozen{background:color-mix(in srgb,var(--accent) 14%,var(--oppervlak))}
   #uitstelPijlen [data-stap="1"] svg{transform:rotate(180deg)}
@@ -729,6 +729,7 @@
   .maprij.huidig{box-shadow:inset 6px 0 0 var(--streep)}
   .maprij.zonder .nm{color:var(--grijs)}
   .muisbalklijst{margin-top:8px}
+  .vegenkop + .muisbalklijst{margin-top:0} /* onder een kopje direct de regels, zoals in Vegen */
   .muisbalklijst .rij{min-height:56px;padding-right:2px;background:var(--oppervlak)}
   .muisbalklijst .mbic{width:28px;display:flex;justify-content:center;flex-shrink:0}
   .sleeprij.sleept,.maprij.sleept{position:relative;z-index:2;box-shadow:0 4px 14px rgba(var(--schaduw-rgb),.25)}
@@ -1045,10 +1046,10 @@
     <div class="blok" data-klap="menus">
       <div class="kopbalk"><h2>Menu's</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
-        <div class="veld"><span class="label2" id="menuLijstenLabel">Menu in Lijsten</span></div>
+        <div class="veld vegenkop"><span class="label2" id="menuLijstenLabel">Menu in Lijsten</span></div>
         <div class="kaart muisbalklijst" id="menuIconenLijst" role="group" aria-label="Menu in Lijsten: de iconen bovenaan"></div>
         <div class="kaart muisbalklijst" id="menuLijstenLijst" role="group" aria-label="Menu in Lijsten: de regels"></div>
-        <div class="veld"><span class="label2">Menu in Gedaan</span></div>
+        <div class="veld vegenkop"><span class="label2">Menu in Gedaan</span></div>
         <div class="kaart muisbalklijst" id="menuGedaanLijst" role="group" aria-label="Menu in Gedaan"></div>
         <div class="veld" id="muisknoppenVeld" hidden><span class="label2">Knoppen bij de muis</span><div class="dagen" id="muisknoppenKeuze" role="radiogroup" aria-label="Knoppen bij de muis"></div></div>
         <div class="kaart muisbalklijst" id="muisbalkLijst" role="group" aria-label="Welke knoppen bij de muis" hidden></div>
@@ -1095,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352960-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352960-006</div>
   </section>
 </main>
 
@@ -3897,7 +3898,7 @@ const VEGEN_KEUZES = { open: ['vink', 'lezen', 'lijst', 'menu', 'niets'], gedaan
 /* Dubbeltik standaard Niets: een tik op een actie opent meteen. */
 const VEGEN_STD = { open: { r: 'vink', l: 'lezen', h: 'menu', d: 'niets' }, gedaan: { r: 'terug', l: 'lezen', h: 'menu', d: 'niets' }, map: { r: 'fav', l: 'lezen', h: 'menu', d: 'niets' } };
 /* Afronden. */
-const VEGEN_NAAM = { vink: 'Afronden', lezen: 'Leesvenster', lijst: 'Welke lijst?', niets: 'Niets', terug: 'Terug', weg: 'Verwijderen', bewerk: 'Bewerken', fav: 'Favoriet', menu: 'Menu' };
+const VEGEN_NAAM = { vink: 'Afronden', lezen: 'Leesvenster', lijst: 'Welke lijst?', niets: 'Niets', terug: 'Terugzetten', weg: 'Verwijderen', bewerk: 'Bewerken', fav: 'Favoriet', menu: 'Menu' };
 /* De keuzes van dit apparaat (v: 3); iets anders (ouder of onleesbaar) wordt de standaard. */
 function vegenLezen(v) {
   const o = v && typeof v === 'object' && v.v === 3 ? v : {}, uit = {};
@@ -12645,7 +12646,7 @@ function tekenDonkerInstelling() {
 /* Vegen (per apparaat): twee groepen, per gebaar een keuzelijst. */
 function tekenVegenInstelling() {
   const k = $('vegenKaart'); k.innerHTML = '';
-  const groepen = [['open', 'Acties en notities'], ['gedaan', 'In Gedaan'], ['map', 'Mappen en lijsten']], gebaar = { r: 'Naar rechts', l: 'Naar links', h: 'Vasthouden', d: 'Dubbelklik' };
+  const groepen = [['open', 'Acties en notities'], ['gedaan', 'In Gedaan'], ['map', 'Mappen en lijsten']], gebaar = { r: 'Naar rechts', l: 'Naar links', h: 'Vasthouden', d: 'Dubbeltik' };
   for (const [g, titel] of groepen) {
     const kop = document.createElement('div'); kop.className = 'veld vegenkop'; kop.innerHTML = '<span class="label2"></span>'; kop.firstChild.textContent = titel; k.appendChild(kop);
     for (const x of Object.keys(VEGEN_STD[g])) {

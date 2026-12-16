@@ -1291,6 +1291,21 @@ async def main():
           const uit = [(b[0] - (tk.left + tk.right) / 2).toFixed(1), (b[1] - (tk.top + tk.bottom) / 2).toFixed(1)].join();
           window.__doen.pasToe(m, { actie: 'weg', soort: 'item', id: 'ib001' }); gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return uit; }""")
         check('blaadje in de regel: 1 px rechts, 1,5 px lager dan het midden van zijn vak', r == '1.0,1.5', r)
+        # Selecteren in Lijsten (UI-review 16 dec): ook het blaadje wijkt voor het hokje, de namen op één lijn.
+        r = await pg.evaluate("""async () => { const m = window.__doen.modellen.get('cv001'); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'ib002', velden: { naam: 'Blad', lijst: 'lv001', soort: 'notitie' } });
+          window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'ib003', velden: { naam: 'Ding', lijst: 'lv001' } });
+          const oud = gekozen; gekozen = 'cv001'; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'alles'; window.__doen.tekenLijsten();
+          lijstenKiesStart(); await new Promise((x) => setTimeout(x, 80));
+          const nm = (id) => document.querySelector('#doenLijst .actierij[data-id="' + id + '"] .nm').getBoundingClientRect().left, bl = document.querySelector('#doenLijst .actierij[data-id="ib002"] .blaadje');
+          const uit = [Math.round(nm('ib002') - nm('ib003')), getComputedStyle(bl).display].join();
+          lijstenKiesStop(); window.__doen.pasToe(m, { actie: 'weg', soort: 'item', id: 'ib002' }); window.__doen.pasToe(m, { actie: 'weg', soort: 'item', id: 'ib003' }); gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return uit; }""")
+        check('selecteren in Lijsten: geen blaadje naast het hokje, de naam van een notitie op één lijn met die van een actie', r == '0,none', r)
+        # Instellingen › Menu's (UI-review 16 dec): de kopjes zoals in Vegen, de regels direct eronder.
+        r = await pg.evaluate("""async () => { const oud = new Set(instOpen); toonScherm('instellingen'); instOpen = new Set(instBlokken().map((b) => b.dataset.klap)); instKlappen(); await new Promise((x) => setTimeout(x, 300));
+          const af = (k) => Math.round(k.nextElementSibling.getBoundingClientRect().top - k.querySelector('.label2').getBoundingClientRect().bottom);
+          const uit = [af($('menuLijstenLabel').parentElement), af($('menuGedaanLijst').previousElementSibling), af(document.querySelector('#vegenKaart .vegenkop'))].join();
+          instOpen = oud; instKlappen(); toonScherm('doen'); return uit; }""")
+        check("Instellingen › Menu's: onder een kopje direct de regels, zoals in Vegen", r == '0,0,0', r)
         # Map? en Lijst? (2 dec): grijs en schuin in de blokkop; schuin in de titelbalk.
         r = await pg.evaluate("""async () => { const m = window.__doen.modellen.get('cv001'); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iz001', velden: { naam: 'Los iets' } });
           const oud = gekozen; gekozen = 'cv001'; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.lijstenStand.filter = 'alles'; window.__doen.tekenLijsten(); await new Promise((x) => setTimeout(x, 60));

@@ -1599,3 +1599,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Op verzoek: met het vlagfilter in Gedaan zijn gevolgde items te kiezen (gedaanAlleenTekst, gedaanKiesbaar,
   rijNietKiesbaar), alleen om als tekst te bewaren; selweg en selouder verborgen; gedaanKiesWeg weigert gevolgde items
   nog steeds. Nieuw deel 5zFO; mutaties "vlag: …" en de bestaande "kies: …" naar de nieuwe ankers.
+
+## 18gi — 1352960-006: UI straktrekken (16 dec)
+- UI-review (pre-release), vier punten, alle A: selecteren in Lijsten verbergt ook het blaadje (namen op één lijn);
+  kopjes in Instellingen › Menu's als in Vegen (vegenkop, regels direct eronder); Vegen › In Gedaan "Terugzetten" in
+  plaats van "Terug"; overal "Dubbeltik" (was in Vegen "Dubbelklik").
+- Nieuw deel 5zFP; 5zCZ verwacht Dubbeltik; twee opmaakcontroles (uitlijning bij selecteren, afstand kopje Menu's);
+  mutaties "straktrekken: …".

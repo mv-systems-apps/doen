@@ -1293,4 +1293,17 @@ module.exports = async () => {
     controle('verwijderen kan niet (ook niet via de functie); bewaren als tekst wel', nogDaar && !!gedeeld && gedeeld.length === 1 && gedeeld[0].name.endsWith('Gevolgd.txt'), String(nogDaar) + ' ' + (gedeeld && gedeeld[0] && gedeeld[0].name));
     w.close();
   }
+  /* 5zFP. Straktrekken (UI-review 16 dec): in Vegen heet terugzetten "Terugzetten" (zoals in het menu) en het gebaar
+     overal Dubbeltik; de kopjes in Menu's zoals die in Vegen. */
+  if (deel('5zFP straktrekken: Terugzetten, Dubbeltik, kopjes Menu\'s (16 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    const tek = (id) => d.getElementById(id).textContent.trim();
+    controle('Vegen › In Gedaan: "Terugzetten", niet "Terug"', tek('vegen-gedaan-r') === 'Terugzetten', tek('vegen-gedaan-r'));
+    controle('Vegen: overal Dubbeltik, geen Dubbelklik', ['open', 'gedaan', 'map'].every((g) => tek('vegen-' + g + '-dLabel') === 'Dubbeltik') && tek('filtergebaar-dLabel') === 'Dubbeltik');
+    const kl = (e) => e.className, vk = d.querySelector('#vegenKaart .vegenkop');
+    controle('Menu\'s: de kopjes met dezelfde opmaak als in Vegen', [d.getElementById('menuLijstenLabel').parentElement, d.getElementById('menuGedaanLijst').previousElementSibling].every((e) => kl(e) === kl(vk)), kl(vk));
+    w.close();
+  }
 };

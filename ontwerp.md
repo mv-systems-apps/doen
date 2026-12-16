@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (16-12-2026): in gebruik, versie 1352960-005, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (16-12-2026): in gebruik, versie 1352960-006, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -265,7 +265,7 @@ het doosje van Gedaan.
   geen prullenbak en geen Ouder dan. Zonder vlagfilter blijven gevolgde items niet te kiezen.
 - **Meer tegelijk bewaren als tekst.** Lijsten: Selecteren… in het menu van de titelbalk (geen hokje in de filterbalk:
   te vol). De balk in plaats van de filters: kruisje, het getal, rechts het tekstbestand (pas te zien als er iets gekozen
-  is); geen prullenbak. Een hokje vooraan in elke regel (in plaats van het rondje), een tik vinkt aan of uit; geen vegen,
+  is); geen prullenbak. Een hokje vooraan in elke regel (in plaats van het rondje of blaadje, de namen op één lijn), een tik vinkt aan of uit; geen vegen,
   menu of knoppen bij de muis. Stoppen: kruisje, terug, Escape, na bewaren, een ander tabblad of een andere map; daarna
   zijn alle hokjes weg. De balk staat op de plek van de filterbalk (de regels beginnen even hoog), kruisje en
   tekstbestand op de randen van de kaarten, zoals in Gedaan. Gedaan:
@@ -481,8 +481,8 @@ het doosje van Gedaan.
 - Vegen (per apparaat; tussen Weergave en Bewaren), vier groepen:
   acties en notities (naar rechts, naar links, vasthouden, dubbelklik: Afvinken · Leesvenster · Welke lijst? · Menu · Niets;
   standaard Afvinken, Leesvenster, Menu, Welke lijst?),
-  in Gedaan (het tabblad en gedane items elders; Terug · Leesvenster · Verwijderen · Menu · Niets, standaard rechts Terug,
-  links Leesvenster, vasthouden Menu, dubbelklik Niets; Terug = Terugzetten, gearchiveerd Opnieuw).
+  in Gedaan (het tabblad en gedane items elders; Terugzetten · Leesvenster · Verwijderen · Menu · Niets, standaard rechts
+  Terugzetten, links Leesvenster, vasthouden Menu, dubbeltik Niets; gearchiveerd heet het in het menu Opnieuw).
   Mappen en lijsten: Leesvenster · Bewerken · Favoriet · Menu · Niets
   (standaard rechts Favoriet, links Leesvenster, vasthouden Menu). Een bewaarde instelling van vóór Menu: wat nog op de oude
   standaard stond schuift mee, een eigen keuze blijft. Filterknoppen: Dubbeltik en Vasthouden, elk Op datum / A–Z · Per lijst / Eén lijst ·
@@ -514,7 +514,7 @@ het doosje van Gedaan.
   kerntest bewaakt dat, ook dat `KLEUR` en `:root` gelijk zijn.
 - Onder de kop van elk venster van onderen staat altijd een lijn (`--lijn`), zoals Thuis; in het leesvenster onder de
   naam (kop en naam samen zijn de kop).
-- Dubbelklik of dubbeltik (Instellingen › Vegen, per groep, standaard Niets): alleen als hij ingesteld is, wacht een gewone
+- Dubbeltik, ook met de muis (Instellingen › Vegen, per groep, standaard Niets; overal het woord Dubbeltik): alleen als hij ingesteld is, wacht een gewone
   klik 250 ms (`DUBBEL_MS`) en gaat dan alsnog door; rondje, blaadje, linkteken en Enter blijven direct.
 - Vegen aan een venster kan aan het greepje en aan de hele kop (niet op een knop of veld), zoals Thuis; omhoog in een
   venster dat niet groter kan, veert het een kwart mee (hooguit 16 px) en terug.
