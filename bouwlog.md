@@ -1570,3 +1570,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   smalNakijken zette de stand meteen terug. Nu telt het eerste formaat na het eigen resizeTo (smalTot, smalBreed).
   Gemaximaliseerd (smalGemax): geen knop, menukeuze of Alt+S (smalNu); de knop wordt bij elk formaat bijgewerkt.
   5zDJ uitgebreid; mutaties "smal venster: …".
+
+## 18ge — 1352960-002: smal venster breed genoeg (16 dec)
+- Het smalle venster was 360 inclusief de vaste scrollbalkruimte (scrollbar-gutter op main), dus de inhoud 15-17 px
+  smaller dan op de telefoon; regels liepen te snel over. Nu 360 + die ruimte. 5zDJ uitgebreid; mutatie
+  "smal venster: zonder de scrollbalk".
+- Op verzoek: de inbox-knop onderin het bewerkscherm zonder vlak; staat het item in Nieuw, dan is het icoon gevuld in de
+  kleur van Nieuw (zoals in de lijst). In donker kreeg fill #0A6570 geen omzetting; nu var(--nieuw). 5zDL; mutatie
+  "inbox: aan als lijn".

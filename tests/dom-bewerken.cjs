@@ -787,7 +787,9 @@ module.exports = async () => {
     kn().click(); await stil(80);
     controle('inbox-knop: in Nieuw, de datum blijft (11 dec), het scherm dicht, je springt naar de regel in het blok Nieuw (licht op)', rec('bn001').inbox === '1' && !!rec('bn001').datum && d.getElementById('actieScherm').hidden !== false && !!d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="bn001"]') && d.querySelector('#doenLijst .actierij[data-id="bn001"]').classList.contains('oplicht'), JSON.stringify(rec('bn001')));
     w.__doen.actieOpenen('bn001'); await stil(60);
-    controle('opnieuw geopend, staat in Nieuw: de knop ingedrukt (aan/uit; de stijl hangt aan aria-pressed), niet uitgeschakeld (8 dec)', kn().getAttribute('aria-pressed') === 'true' && !kn().disabled && /#actieNieuw\[aria-pressed="true"\]\{border-color:var\(--nieuw\);background:var\(--nieuw-vlak\)\}/.test(d.querySelector('style').textContent));
+    controle('opnieuw geopend, staat in Nieuw: de knop ingedrukt (aan/uit; de stijl hangt aan aria-pressed), niet uitgeschakeld (8 dec)', kn().getAttribute('aria-pressed') === 'true' && !kn().disabled); // 16 dec: geen vlak meer, het icoon zelf is gevuld (zie hieronder)
+    { const nieuw = w.eval('KLEUR.nieuw'), svg = kn().querySelector('svg');
+      controle('staat in Nieuw: het icoon gevuld in de kleur van Nieuw, zoals in de lijst; geen vlak achter de knop (16 dec)', !!svg && svg.querySelector('path').getAttribute('fill') === nieuw && !/actieNieuw\[aria-pressed="true"\]\{[^}]*background/.test(d.querySelector('style').textContent), kn().innerHTML.slice(0, 200)); }
     kn().click(); await stil(80);
     controle('een tik haalt hem uit Nieuw; het scherm dicht', !rec('bn001').inbox && !w.__doen.bewerkStand.id, JSON.stringify(rec('bn001')));
     w.__doen.handelen([{ actie: 'zet', soort: 'item', id: 'bn001', veld: 'inbox', oud: '', nieuw: '1' }]); await stil(40);

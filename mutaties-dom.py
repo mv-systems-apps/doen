@@ -1337,6 +1337,8 @@ M = [
     ('lkies: hokjes blijven na stoppen', "if (!sb.hidden) for (const h of doel.querySelectorAll('.actierij > .selhok'))", "if (false) for (const h of doel.querySelectorAll('.actierij > .selhok'))"),
     ('smal venster: ook gemaximaliseerd een knop', "const smalNu = () => smalKan() && !smalGemax();", "const smalNu = () => smalKan();"),
     ('smal venster: knop niet bijgewerkt bij formaat', "bijFormaat(() => { smalNakijken(); smalKnop(); });", "bijFormaat(() => { smalNakijken(); });"),
+    ('smal venster: zonder de scrollbalk', "const b = SMAL_B + balk + Math.max(0, window.outerWidth - window.innerWidth)", "const b = SMAL_B + Math.max(0, window.outerWidth - window.innerWidth)"),
+    ('inbox: aan als lijn', "(aan ? icoon('INBOX_VOL', { kleur: KLEUR.nieuw }) : icoon('INBOX_LIJN', { kleur: ACCENT, dikte: 2 }))", "icoon('INBOX_LIJN', { kleur: aan ? KLEUR.nieuw : ACCENT, dikte: 2 })"),
     ('filters: Nu op vandaag niet groen', "filterKleuren(b, aan, (dag && !morgen) || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag", "filterKleuren(b, aan, FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag"),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lichtDag) b.classList.add('licht');", ""),

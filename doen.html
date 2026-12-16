@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-qLacUUn/X+4pm7RuEbH04L6DKQScFP26VSicWiHsU7I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-p+pP4/2vrSJTDBW0nYcAMrdTlHC1o2ZVbSzKMdRhB3g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -55,7 +55,7 @@
      gewicht: de eigen stijl van een knop wint altijd, in donker net als in licht. Daarvoor moesten knoppen op
      een gekleurd vlak een zwaardere regel hebben, en waar die ontbrak viel het icoon weg (volgordeknop, neutraal
      uitroepteken). */
-  :where(:root.donker [stroke="#334E68"]){stroke:var(--accent)} :where(:root.donker [stroke="#5A6472"]){stroke:var(--grijs)} :where(:root.donker [stroke="#6B7482"]){stroke:var(--grijs-licht)} :where(:root.donker [stroke="#8D96A6"]){stroke:var(--grijs-icoon)} :where(:root.donker [stroke="#9FB3C8"]){stroke:var(--blauwgrijs)} :where(:root.donker [stroke="#5B6C8F"]){stroke:var(--herhaal)} :where(:root.donker [stroke="#A84A0A"]){stroke:var(--waarschuw)} :where(:root.donker [stroke="#0A6570"]){stroke:var(--nieuw)} :where(:root.donker [stroke="#B42318"]){stroke:var(--rood)} :where(:root.donker [stroke="#C62828"]){stroke:var(--prio-hoog)} :where(:root.donker [stroke="#1F63B8"]){stroke:var(--prio-laag)} :where(:root.donker [stroke="#C2410C"]){stroke:var(--filter-nu)} :where(:root.donker [stroke="#0E6E8C"]){stroke:var(--filter-later)} :where(:root.donker [stroke="#7B3FB0"]){stroke:var(--filter-herhaal)} :where(:root.donker [stroke="#2F7D32"]){stroke:var(--vandaag)}
+  :where(:root.donker [stroke="#334E68"]){stroke:var(--accent)} :where(:root.donker [stroke="#5A6472"]){stroke:var(--grijs)} :where(:root.donker [stroke="#6B7482"]){stroke:var(--grijs-licht)} :where(:root.donker [stroke="#8D96A6"]){stroke:var(--grijs-icoon)} :where(:root.donker [stroke="#9FB3C8"]){stroke:var(--blauwgrijs)} :where(:root.donker [stroke="#5B6C8F"]){stroke:var(--herhaal)} :where(:root.donker [stroke="#A84A0A"]){stroke:var(--waarschuw)} :where(:root.donker [stroke="#0A6570"]){stroke:var(--nieuw)} :where(:root.donker [fill="#0A6570"]){fill:var(--nieuw)} :where(:root.donker [stroke="#B42318"]){stroke:var(--rood)} :where(:root.donker [stroke="#C62828"]){stroke:var(--prio-hoog)} :where(:root.donker [stroke="#1F63B8"]){stroke:var(--prio-laag)} :where(:root.donker [stroke="#C2410C"]){stroke:var(--filter-nu)} :where(:root.donker [stroke="#0E6E8C"]){stroke:var(--filter-later)} :where(:root.donker [stroke="#7B3FB0"]){stroke:var(--filter-herhaal)} :where(:root.donker [stroke="#2F7D32"]){stroke:var(--vandaag)}
   :where(:root.donker [fill="#334E68"]){fill:var(--accent-vlak)} :where(:root.donker .mapic:not([fill="none"])){stroke:var(--accent)} :where(:root.donker .lijstvol[fill="#334E68"]){fill:var(--accent)} :where(:root.donker [fill="#DDF1F2"]){fill:var(--nieuw-vlak)}
   *{box-sizing:border-box}
   /* Een eigen display (flex) mag hidden niet overstemmen. */
@@ -777,7 +777,6 @@
      De prullenbak rood; Opnieuw (Archief bewerken) blauwgrijs. Ook in map en lijst bewerken. */
   #balk-actie .bewerkknoppen .prul,#keuze .bewerkknoppen .prul{background:var(--oppervlak);border:2px solid var(--rood);border-radius:var(--r);box-sizing:border-box}
   #keuze .bewerkknoppen .prul.opnknop,#balk-actie .bewerkknoppen .prul.opnknop{border-color:var(--accent)}
-  #balk-actie .bewerkknoppen #actieNieuw[aria-pressed="true"]{border-color:var(--nieuw);background:var(--nieuw-vlak)} /* staat in Nieuw: de kleuren van het bakje bij Alles */
   :is(.segment,.dagen) button:not([aria-checked="true"]),:is(#herhaalSoort button.segic,#wanneerSoort .herhaalaan):not([aria-checked="true"]){background:transparent}
   .kopbalk .pijlplek{width:28px;flex-shrink:0;margin-right:-4px;display:flex;align-items:center;justify-content:center}
   .kopbalk .klappijl{width:28px;height:36px;flex-shrink:0;border:0;padding:0;margin-right:-4px;background:transparent;display:flex;align-items:center;justify-content:center}
@@ -1085,7 +1084,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352960-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352960-002</div>
   </section>
 </main>
 
@@ -5760,7 +5759,7 @@ const PIJL_TERUG = icoon('PIJL_TERUG');
 /* Nieuw: het gevulde bakje (kop van het blok), klein achter een naam, en als knop (aan in de kleuren van het Nieuw-label). */
 const INBOX_VOL = icoon('INBOX_VOL');
 const INBOX_KLEIN = icoon('INBOX_KLEIN');
-const INBOX = (aan) => icoon('INBOX_LIJN', { kleur: aan ? KLEUR.nieuw : ACCENT, dikte: 2 }).replace('fill="none"', 'fill="' + (aan ? KLEUR.nieuwVlak : 'none') + '"');
+const INBOX = (aan) => (aan ? icoon('INBOX_VOL', { kleur: KLEUR.nieuw }) : icoon('INBOX_LIJN', { kleur: ACCENT, dikte: 2 })); // aan: gevuld, zoals in de lijst; uit: de lijn
 /* Vastzetten (punaise) en ster bij acties: de ster geel als hij aan staat (zoals in de lijst). */
 const PIN = (aan) => icoon('PIN', { vul: aan ? ACCENT : '' });
 const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? KLEUR.geel : 'none') + '" stroke="' + (aan ? KLEUR.geelRand : ACCENT) + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
@@ -9841,7 +9840,8 @@ function smalWissel() {
   smalStand = SMAL_NA[smalStand];
   if (!smalStand) { const v = smalVorig; smalVorig = null; if (v) { window.resizeTo(v.b, v.h); if (typeof window.moveTo === 'function') window.moveTo(v.x, v.y); } }
   else {
-    const b = SMAL_B + Math.max(0, window.outerWidth - window.innerWidth), links = screen.availLeft || 0;
+    const m = document.querySelector('main'), balk = m ? Math.max(0, m.offsetWidth - m.clientWidth) : 0; // de vrijgehouden ruimte voor de scrollbalk (scrollbar-gutter): de inhoud zo breed als op de telefoon
+    const b = SMAL_B + balk + Math.max(0, window.outerWidth - window.innerWidth), links = screen.availLeft || 0;
     smalTot = Date.now() + 2000; smalBreed = 0; // Windows kan een minimale breedte opleggen (bij schaling): wat het werd, is smal
     window.resizeTo(b, screen.availHeight || window.outerHeight);
     if (typeof window.moveTo === 'function') window.moveTo(smalStand === 'rechts' ? links + (screen.availWidth || window.outerWidth) - b : links, screen.availTop || 0);
@@ -11650,8 +11650,8 @@ function tekenSoort() {
   k.innerHTML = notitie ? BLAADJE_VOL : ACTIE_VOL;
   k.setAttribute('aria-label', notitie ? 'Omzetten naar actie' : 'Omzetten naar notitie');
   $('actieWeg').setAttribute('aria-label', notitie ? 'Notitie verwijderen' : 'Actie verwijderen');
-  /* Nieuw (B): rechts van de prullenbak, alleen bij een open actie; een aan/uit-knop. Staat hij in Nieuw,
-     dan heeft de knop de kleuren van het bakje (rand en vlak), en haalt een tik hem eruit. */
+  /* Nieuw (B): rechts van de prullenbak, alleen bij een open actie; een aan/uit-knop. Staat hij in Nieuw, dan is
+     het icoon gevuld (zoals in de lijst), zonder vlak achter de knop, en haalt een tik hem eruit. */
   { const kn = $('actieNieuw'), r = bewerkStand.oud ? itemVan(bewerkStand.oud) : null, zien = !!r && !r.klaar;
     kn.hidden = !zien;
     if (zien) { kn.setAttribute('aria-pressed', String(!!r.inbox)); kn.setAttribute('aria-label', r.inbox ? 'Uit inbox' : 'Naar inbox'); kn.innerHTML = INBOX(!!r.inbox); } }

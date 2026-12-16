@@ -599,6 +599,12 @@ module.exports = async () => {
       zet('innerWidth', 900); w.dispatchEvent(new w.Event('resize')); await slaap(300);
       controle('kan het venster niet zo smal (520 i.p.v. 360): toch de stand rechts; iets breder gesleept ook; echt breed gemaakt: normaal', na === 'rechts' && lichtBreder === 'rechts' && w.eval('smalStand') === '', na + ' ' + lichtBreder + ' ' + w.eval('smalStand'));
       w.resizeTo = (b, h) => { maten.push(b + 'x' + h); }; zet('innerWidth', 1000); zet('outerWidth', 1016); }
+    /* 16 dec: de scrollbalk heeft op de laptop vaste ruimte (scrollbar-gutter); het smalle venster wordt daar breder
+       mee, zodat de inhoud even breed is als op een telefoon (360). */
+    { const m = d.querySelector('main'); Object.defineProperty(m, 'offsetWidth', { configurable: true, value: 1000 }); Object.defineProperty(m, 'clientWidth', { configurable: true, value: 985 });
+      w.eval("smalStand = ''; smalVorig = null; smalKnop()"); maten.length = 0; ks().click(); await stil(30);
+      controle('smal met een scrollbalk van 15 px: 360 + 15 + de rand (16) = 391 breed', maten[0] === '391x1000', maten.join());
+      delete m.offsetWidth; delete m.clientWidth; w.eval('smalTot = 0'); ks().click(); await stil(30); ks().click(); await stil(30); maten.length = 0; }
     /* 16 dec: gemaximaliseerd kan een webapp het venster niet van grootte veranderen: geen knop, geen menukeuze, Alt+S niets. */
     { const zet = (k, v) => Object.defineProperty(w, k, { configurable: true, value: v });
       zet('outerWidth', 1616); zet('outerHeight', 1016); w.dispatchEvent(new w.Event('resize')); await slaap(300);
