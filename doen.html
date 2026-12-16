@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-OpVjegzvGvwZOkw0gAf/25g1JQkpeZ7AUyUlDKXGacU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-qLacUUn/X+4pm7RuEbH04L6DKQScFP26VSicWiHsU7I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -382,9 +382,9 @@
   #keuze .kop .lstekst:disabled{opacity:.35;cursor:default} /* Bewaren als tekst zonder notitie */
   .selbalk .selweg.verstopt, .selbalk .seltekst.verstopt{visibility:hidden}
   .selbalk .selouder + .seltekst{margin-left:0}
-  #lijstSelBalk .seltekst{margin-right:-4px} /* rechts op de rand van de kaarten */
+  #lijstSelBalk .selrij{margin:0 -10px} /* de iconen op de randen van de kaarten, zoals in Gedaan */
   #scherm-doen.kiest #doenFilters{display:none}
-  #lijstSelBalk{padding:6px 0 0;min-height:52px;margin-bottom:6px}
+  #lijstSelBalk{position:sticky;top:12px;z-index:2;margin-bottom:-8px;background:var(--achter)} /* op de plek van de filterbalk: de regels beginnen even hoog (de knoppen zijn 44 px, de filters 40) */
   .kiesstand .actierij > .rondje{display:none} /* selecteren: het hokje in plaats van het rondje */
   .kiesstand .actierij .selhok{display:flex;align-items:center;justify-content:center;width:40px;flex:none}
   .kiesstand .actierij.gekozen{background:color-mix(in srgb,var(--accent) 14%,var(--oppervlak))}
@@ -752,7 +752,7 @@
   .gedaanvelden .lzrij{flex-direction:row;gap:10px}
   /* Archief-venster: wat er bewaard is, uitgelijnd met de velden; een lange notitie scrolt in het venster. */
   .gedaanvelden .notitievol.archiefinfo{padding:0 16px;margin:6px 0;overflow:visible}
-  #keuze .gedaanvelden{overflow-y:auto;min-height:0}
+  #keuze .bewerk.gedaanvelden{overflow-y:auto;min-height:0;padding-top:6px} /* onder de lijn even veel ruimte als tussen de velden */
   .gedaanvelden .lzrij > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
   .gedaanvelden .lzrij > div:first-child{flex:1.4}
   .actierij div.tekst{cursor:pointer}
@@ -1085,7 +1085,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295F-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352960-001</div>
   </section>
 </main>
 
@@ -7041,7 +7041,7 @@ function gedaanBewerken(id, bron, verder) {
   { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: '', link: veiligeLink(x.link) || '' }); // de notitie staat in zijn eigen veld
     /* Een gedaan item: lijst en map te kiezen, hieronder; een gearchiveerde regel: alleen lezen. */
     if (!metPlek) { const tmp = document.createElement('div'); if (gedaanPlek(tmp, x)) vol.insertBefore(tmp.firstChild, vol.querySelector('.nregel.grijs')); }
-    vol.classList.add('archiefinfo'); notEl.closest('.veld').after(vol); }
+    if (x.datum || x.herhaal || veiligeLink(x.link) || !metPlek) { vol.classList.add('archiefinfo'); notEl.closest('.veld').after(vol); } } // zonder datum, herhaling of link niets te melden ("geen datum" niet): geen extra regel tussen de velden
   if (metPlek) gedaanPlekVelden(k, x, st, id, bron, thuis, () => lees());
   { const kopOnder = document.querySelector('header').getBoundingClientRect().bottom; k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)'; } // het bewerkvenster sluit zelf (keuzePaneel)
   naamEl.value = st.naam; notEl.value = st.notitie; datumEl.value = st.datum; tijdEl.value = st.tijd;
@@ -7331,8 +7331,12 @@ function lijstenKiesBij() {
   const aan = !!lijstenStand.kies, doel = $('doenLijst');
   $('scherm-doen').classList.toggle('kiest', aan); doel.classList.toggle('kiesstand', aan);
   if (!aan && !$('lijstSelBalk')) return;
-  const sb = lijstenKiesBalk(); sb.hidden = !aan;
-  if (!aan) return;
+  const sb = lijstenKiesBalk();
+  if (!aan) { // gestopt: de hokjes weer weg (regels die niet opnieuw getekend werden, hielden ze anders)
+    if (!sb.hidden) for (const h of doel.querySelectorAll('.actierij > .selhok')) { const rij = h.parentElement; h.remove(); rij.removeAttribute('aria-pressed'); rij.classList.remove('gekozen'); }
+    sb.hidden = true; return;
+  }
+  sb.hidden = false;
   for (const rij of doel.querySelectorAll('.actierij')) {
     let h = rij.querySelector('.selhok'); if (!h) { h = document.createElement('span'); h.className = 'selhok'; h.setAttribute('aria-hidden', 'true'); rij.prepend(h); }
     const op = kies.has(lijstRijSleutel(rij));
@@ -9820,21 +9824,25 @@ $('kopDonker').addEventListener('click', donkerWissel);
    smal; Windows zelf weet er niet van). Normaal: de plek en grootte van voor de rondgang. Een website mag alleen het venster van een geïnstalleerde app verkleinen:
    in de browser en op een telefoon (geen muis) is er geen knop, menukeuze, instelling of sneltoets. In het menu van de titelbalk, als knop (Weergave) en Alt+S. */
 const SMAL_B = 360;
-let smalVorig = null, smalStand = ''; // de plek en grootte van vóór smal; de stand: '' (normaal), 'rechts' of 'links'. Per apparaat onthouden (KEUZES.smal)
+let smalVorig = null, smalStand = '', smalTot = 0, smalBreed = 0; // smalTot: tot wanneer de eigen formaatwijziging loopt; smalBreed: de breedte die het smalle venster werkelijk kreeg // de plek en grootte van vóór smal; de stand: '' (normaal), 'rechts' of 'links'. Per apparaat onthouden (KEUZES.smal)
 const SMAL_NA = { '': 'rechts', rechts: 'links', links: '' }, SMAL_ICOON = { '': 'SMAL', rechts: 'SMAL_RECHTS', links: 'SMAL_LINKS' }, SMAL_NAAM = { '': 'normaal', rechts: 'rechts', links: 'links' };
 /* Een laptop (muis). Sneltoetsen staan niet in de menu's, alleen in het overzicht en in de hints; de toetsen zelf werken overal waar een toetsenbord is. */
 function metMuis() { return !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches; }
 function smalKan() { return typeof window.resizeTo === 'function' && !!window.matchMedia && ['standalone', 'window-controls-overlay', 'minimal-ui'].some((m) => matchMedia('(display-mode: ' + m + ')').matches) && metMuis(); } // met een muis: op een telefoon kan een venster niet smaller
+/* Een gemaximaliseerd venster mag een webapp niet van grootte veranderen: dan geen knop, menukeuze of Alt+S. */
+const smalGemax = () => window.outerWidth >= (screen.availWidth || Infinity) && window.outerHeight >= (screen.availHeight || Infinity);
+const smalNu = () => smalKan() && !smalGemax();
 /* Het zoekveld van dit tabblad (Lijsten, Gedaan, Mappen), als het in beeld is. */
 function zoekVak() { return $('keuze') ? null : ['doenTekst', 'gedaanZoek', 'mapTekst'].map((id) => $(id)).find((v) => v && v.offsetParent !== null && !v.closest('[hidden]')) || null; }
 function zoekVakFocus() { const v = zoekVak(); if (v) { v.focus(); v.select(); } return !!v; }
 function smalWissel() {
-  if (!smalKan()) return;
+  if (!smalNu()) return;
   if (!smalStand) smalVorig = { b: window.outerWidth, h: window.outerHeight, x: window.screenX, y: window.screenY };
   smalStand = SMAL_NA[smalStand];
   if (!smalStand) { const v = smalVorig; smalVorig = null; if (v) { window.resizeTo(v.b, v.h); if (typeof window.moveTo === 'function') window.moveTo(v.x, v.y); } }
   else {
     const b = SMAL_B + Math.max(0, window.outerWidth - window.innerWidth), links = screen.availLeft || 0;
+    smalTot = Date.now() + 2000; smalBreed = 0; // Windows kan een minimale breedte opleggen (bij schaling): wat het werd, is smal
     window.resizeTo(b, screen.availHeight || window.outerHeight);
     if (typeof window.moveTo === 'function') window.moveTo(smalStand === 'rechts' ? links + (screen.availWidth || window.outerWidth) - b : links, screen.availTop || 0);
   }
@@ -9845,12 +9853,14 @@ function smalWissel() {
    breed), dan is de stand normaal; de onthouden grootte vervalt. Opent het smal, dan klopt de knop en gaat de volgende
    tik terug naar de oude grootte. */
 function smalNakijken() {
-  if (!smalStand || window.innerWidth <= SMAL_B + 40) return;
+  if (!smalStand) return;
+  if (smalTot && Date.now() < smalTot) { smalBreed = window.innerWidth; smalTot = 0; return; } // het eerste formaat na ons eigen resizeTo: de breedte die het werd
+  if (window.innerWidth <= Math.max(SMAL_B, smalBreed) + 40) return;
   smalStand = ''; smalVorig = null; keuzeBewaren('smal'); smalKnop();
 }
-bijFormaat(smalNakijken);
+bijFormaat(() => { smalNakijken(); smalKnop(); }); // ook: gemaximaliseerd of niet meer (de knop)
 function smalKnop() {
-  const k = $('kopSmal'), zien = titelSmal && smalKan();
+  const k = $('kopSmal'), zien = titelSmal && smalNu();
   k.hidden = !zien;
   if (!zien) return;
   k.setAttribute('aria-label', 'Smal venster: ' + SMAL_NAAM[smalStand]); k.setAttribute('aria-pressed', String(!!smalStand));
@@ -9873,7 +9883,7 @@ function vensterMin() {
 bijFormaat(vensterMin);
 /* Sneltoetsen: Alt+S smal venster; Alt+/ naar het zoekveld van dit tabblad, de tekst geselecteerd; Alt+1 t/m 4
    de tabbladen (Mappen, Lijsten, Gedaan, Instellingen); Alt+D donker, Alt+L Per lijst / Eén lijst, Alt+O sorteren, Alt+A en Alt+N Acties en Notities tonen. */
-const SNELTOETS = { KeyS: () => smalKan() && (smalWissel(), true), Slash: zoekVakFocus, KeyD: () => (donkerWissel(), true),
+const SNELTOETS = { KeyS: () => smalNu() && (smalWissel(), true), Slash: zoekVakFocus, KeyD: () => (donkerWissel(), true),
   KeyL: () => indelingKiesbaar() && (indelingWisselen(), true), KeyO: () => sorteerbaar() && (sorteringWisselen(), true),
   KeyA: () => toonToets('acties'), KeyN: () => toonToets('notities'), KeyJ: () => eersteRegel(),
   Digit5: () => filterToets({ n: 0 }), Digit6: () => filterToets({ n: 1 }), Digit7: () => filterToets({ n: 2 }), Digit8: () => filterToets({ n: 3 }),
@@ -10261,7 +10271,7 @@ function titelMenu(toetsen, x) {
     .concat([['donker', MAAN_IC(ACCENT), 'Donker', isDonker(), 'vak', true]]) // licht/donker wisselen
     .concat(metMuis() && zoekVak() ? [['zoek', icoon('LOEP', { kleur: ACCENT }), 'Zoeken', false, 'doe', true]] : []) // geen sneltoetsen in de menu's (rustiger); ze staan in het overzicht
     .concat(metMuis() ? [['toetsen', icoon('TOETSEN_IC', { kleur: ACCENT }), 'Sneltoetsen', false, 'doe']] : []) // het overzicht
-    .concat(smalKan() ? [['smal', icoon(SMAL_ICOON[smalStand]), 'Smal venster', false, 'doe']] : []); // een opdracht, geen schakelaar: elke keuze gaat een stand verder; het icoon toont de stand van nu
+    .concat(smalNu() ? [['smal', icoon(SMAL_ICOON[smalStand]), 'Smal venster', false, 'doe']] : []); // een opdracht, geen schakelaar: elke keuze gaat een stand verder; het icoon toont de stand van nu
   rijen.forEach(([wat, ic, naam, aan, vak, groep], i) => {
     const b = document.createElement('button');
     b.type = 'button'; if (vak === 'doe') b.setAttribute('role', 'menuitem'); else { b.setAttribute('role', vak ? 'menuitemcheckbox' : 'menuitemradio'); b.setAttribute('aria-checked', String(aan)); } b.dataset.wat = wat;

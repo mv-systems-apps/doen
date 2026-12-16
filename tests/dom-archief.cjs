@@ -436,7 +436,7 @@ module.exports = async () => {
     [...d.querySelectorAll('#gedaanScherm .gedaanrij')].find((x) => /Maten hek/.test(x.textContent)).click(); await stil(50);
     if (d.querySelector('#keuze .lsbewerk')) { d.querySelector('#keuze .lsbewerk').click(); await stil(30); } // gearchiveerd: eerst het leesvenster (8 dec)
     k = d.getElementById('keuze');
-    controle('Archief-venster van een notitie: het naamveld heet Notitie, geen wanneer', k.querySelector('label[for=lzNaam]').textContent === 'Notitie' && /Breedte/.test(k.querySelector('#lzNotitie').value) && !/geen datum|week/.test(k.querySelector('.archiefinfo').textContent), k.querySelector('label[for=lzNaam]').textContent + ' | ' + k.querySelector('.archiefinfo').textContent);
+    controle('Archief-venster van een notitie: het naamveld heet Notitie, geen wanneer', k.querySelector('label[for=lzNaam]').textContent === 'Notitie' && /Breedte/.test(k.querySelector('#lzNotitie').value) && !/geen datum|week/.test((k.querySelector('.archiefinfo') || {}).textContent || ''), k.querySelector('label[for=lzNaam]').textContent + ' | ' + ((k.querySelector('.archiefinfo') || {}).textContent || ''));
     w.close();
   }
   /* 5zCM. Tijd altijd 24 uur (6 dec, keuze B): de tijd zelf als uu:mm, met het tijdveld van de browser onzichtbaar erover
@@ -1162,6 +1162,10 @@ module.exports = async () => {
       w.eval("vegen.gedaan." + g + " = 'weg'"); const a = ks(gr()); w.eval('vegen = vegenLezen(null)');
       controle('Gedaan, ' + g + ' op Verwijderen: Verwijderen één keer, als laatste', a[a.length - 1] === 'weg' && a.filter((x) => x === 'weg').length === 1, a.join());
     }
+    { const g = w.eval('gedaanRegels()').find((x) => x.id === 'vl002'); w.eval('gedaanBewerken')(g.id, g.bron); await stil(40);
+      const k = d.getElementById('keuze');
+      controle('bewerkvenster in Gedaan zonder datum, herhaling of link: geen regel "geen datum" tussen notitie en datum (16 dec)', !!k && !!k.querySelector('#lzNaam') && !k.querySelector('.archiefinfo'), k && [...k.querySelectorAll('.archiefinfo')].map((e) => JSON.stringify(e.textContent) + e.innerHTML.slice(0, 200)).join());
+      w.eval('sluitKeuze()'); await stil(20); }
     { const ic = w.eval('MENU_IC.link()'), acc = w.eval('ACCENT');
       controle('Volg link in het menu en bij de muis: het icoon in de accentkleur, zoals de andere (15 dec)', ic.includes('stroke="' + acc + '"') && !ic.includes('currentColor'), ic.slice(0, 160)); }
     w.close();
@@ -1217,6 +1221,9 @@ module.exports = async () => {
     controle('alleen regels zonder notitie: niets bewaard, wel een melding', !gedeeld && /Geen notitie om te bewaren\./.test(mld()), mld());
     w.eval('lijstenKiesStart()'); await stil(20); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     const naEsc = !w.eval('lijstenStand.kies'); w.eval('lijstenKiesStart()'); await stil(20); w.__doen.toonScherm('gedaan'); await stil(40);
+    w.__doen.toonScherm('doen'); await stil(40); w.eval('lijstenKiesStart()'); await stil(20); rij('mt001').click(); await stil(10); sb().querySelector('.selstop').click(); await stil(30);
+    controle('na stoppen: geen hokje meer in een regel, niets meer gekozen of gekleurd (16 dec: de hokjes bleven staan)', !d.querySelector('#doenLijst .selhok') && !d.querySelector('#doenLijst .actierij[aria-pressed]') && !d.querySelector('#doenLijst .actierij.gekozen'), d.querySelectorAll('#doenLijst .selhok').length);
+    w.eval('lijstenKiesStart()'); await stil(20); w.__doen.toonScherm('gedaan'); await stil(40);
     controle('Escape stopt; een ander tabblad stopt', naEsc && !w.eval('lijstenStand.kies'));
     const gsb = () => d.querySelector('#gedaanScherm .selbalk'), grij = (id) => d.querySelector('#gedaanScherm .gedaanrij[data-id="' + id + '"]');
     d.querySelector('#gedaanScherm .gedaankiesknop').click(); await stil(30);

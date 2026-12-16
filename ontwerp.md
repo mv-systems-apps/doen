@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (15-12-2026): in gebruik, versie 135295F-00A, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (16-12-2026): in gebruik, versie 1352960-001, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -264,7 +264,9 @@ het doosje van Gedaan.
 - **Meer tegelijk bewaren als tekst.** Lijsten: Selecteren… in het menu van de titelbalk (geen hokje in de filterbalk:
   te vol). De balk in plaats van de filters: kruisje, het getal, rechts het tekstbestand (pas te zien als er iets gekozen
   is); geen prullenbak. Een hokje vooraan in elke regel (in plaats van het rondje), een tik vinkt aan of uit; geen vegen,
-  menu of knoppen bij de muis. Stoppen: kruisje, terug, Escape, na bewaren, een ander tabblad of een andere map. Gedaan:
+  menu of knoppen bij de muis. Stoppen: kruisje, terug, Escape, na bewaren, een ander tabblad of een andere map; daarna
+  zijn alle hokjes weg. De balk staat op de plek van de filterbalk (de regels beginnen even hoog), kruisje en
+  tekstbestand op de randen van de kaarten, zoals in Gedaan. Gedaan:
   het tekstbestand tussen Ouder dan en de prullenbak. Bewaard wordt alleen wat een notitie heeft (de rest overgeslagen,
   met een melding: "2 bestanden; 1 zonder notitie overgeslagen."). Op een aanraakscherm het deelvenster met alle
   bestanden; anders één zip "JJJJMMDD Doen tekst.zip" (zelf geschreven, niet ingepakt, namen in UTF-8; een naam die al
@@ -359,6 +361,8 @@ het doosje van Gedaan.
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
 - Smal venster (laptop, alleen als geïnstalleerde app met een muis): een rondgang in drie standen, zoals Windows+pijl maar smal: rechts (360 px breed, de volle hoogte, tegen de rechterrand), links (hetzelfde tegen de linkerrand) en normaal (de vorige grootte en plek terug). Het icoon toont de stand waar de volgende tik heen gaat. In het menu van de titelbalk ("Smal venster (Alt+S)"), als knop in de titelbalk (Weergave › Smal venster in de titelbalk) en met Alt+S. Elders is er niets van te zien. In het menu van de titelbalk is Smal venster een opdracht zonder vinkje: elke keuze gaat een stand verder, het icoon toont de stand van nu. **Onthouden**: de stand en de vorige grootte en plek per apparaat. Opent de app smal, dan klopt de knop en gaat de volgende tik terug naar de oude grootte; opent hij breed of maak je het smalle venster zelf groter, dan is de stand normaal en vervalt de onthouden grootte.
+  Kan het venster niet zo smal (Windows legt bij schaling een minimale breedte op), dan telt de breedte die het kreeg
+  als smal. Gemaximaliseerd (dan mag een webapp de grootte niet veranderen): geen knop, geen menukeuze, Alt+S doet niets.
 - Venster op de laptop (geïnstalleerd): niet kleiner dan 300 x 340 (naam en Opslaan blijven te zien); kleiner gesleept zet de app het terug. In de titelbalk staat licht/donker links van Smal venster.
 - Sneltoetsen: het overzicht (Alt+?) staat ook in Instellingen › App (knop Sneltoetsen) en heeft een groep voor de tekens in het zoekvak. Alt+S smal venster; Alt+/ naar het zoekveld van het tabblad, de tekst geselecteerd; Alt+1 t/m 4 Mappen, Lijsten, Gedaan, Instellingen; Alt+D licht/donker; Alt+L Per lijst / Eén lijst; Alt+O sorteren; Alt+A en Alt+N Acties en Notities tonen (op Lijsten). Het menu is zo breed als de langste keuze (elke keuze op één regel). **Geen sneltoetsen in de menu's** (rustiger): alle toetsen staan in het overzicht Sneltoetsen (ook de menutoets, de pijltjes in een menu en in een groep keuzes, en Enter en Escape in de notitie); de hint bij de muis op een knop zonder tekst noemt de toets wel (ook Sluiten en Bewerken stoppen met Escape; het rondje in de lijst met de spatie; Donker en Smal venster in de titelbalk; het mapicoon in Mappen had geen hint en heet nu "<map> kiezen"). Op een laptop onderaan het menu van de titelbalk Zoeken en Sneltoetsen.
 - Meldingen: boven het schuivende deel van het scherm, niet erin: een melding duwt de lijst altijd omlaag, ook als die verschoven is (eerst lag hij er dan overheen).

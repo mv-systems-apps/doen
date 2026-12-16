@@ -590,6 +590,22 @@ module.exports = async () => {
     controle('nog een keer (de knop): links, tegen de linkerrand; het icoon met de linkerstrook gevuld', maten.join() === '376x1000,376x1000' && plek.join() === '1224,0,0,0' && vorm() === 'Smal venster: links|true|1|M9 ', maten.join() + ' ' + plek.join() + ' ' + vorm());
     ks().click(); await stil(30);
     controle('en nog een keer: normaal, de plek en grootte van daarvoor terug; het icoon zonder gevulde strook', maten.join() === '376x1000,376x1000,1016x700' && plek.join() === '1224,0,0,0,120,80' && vorm() === 'Smal venster: normaal|false|0|', maten.join() + ' ' + plek.join() + ' ' + vorm());
+    /* 16 dec: op een laptop met schaling werd het venster breder dan 360 (een minimale breedte van Windows); de app
+       zette de stand dan meteen terug op normaal. Wat het eigen resizeTo opleverde, telt als smal. */
+    { const zet = (k, v) => Object.defineProperty(w, k, { configurable: true, value: v });
+      w.resizeTo = (b, h) => { maten.push(b + 'x' + h); zet('innerWidth', 520); zet('outerWidth', 536); w.dispatchEvent(new w.Event('resize')); };
+      ks().click(); await slaap(300); const na = w.eval('smalStand');
+      w.eval('smalTot = 0'); /* later: de eigen formaatwijziging is voorbij */ zet('innerWidth', 540); w.dispatchEvent(new w.Event('resize')); await slaap(300); const lichtBreder = w.eval('smalStand');
+      zet('innerWidth', 900); w.dispatchEvent(new w.Event('resize')); await slaap(300);
+      controle('kan het venster niet zo smal (520 i.p.v. 360): toch de stand rechts; iets breder gesleept ook; echt breed gemaakt: normaal', na === 'rechts' && lichtBreder === 'rechts' && w.eval('smalStand') === '', na + ' ' + lichtBreder + ' ' + w.eval('smalStand'));
+      w.resizeTo = (b, h) => { maten.push(b + 'x' + h); }; zet('innerWidth', 1000); zet('outerWidth', 1016); }
+    /* 16 dec: gemaximaliseerd kan een webapp het venster niet van grootte veranderen: geen knop, geen menukeuze, Alt+S niets. */
+    { const zet = (k, v) => Object.defineProperty(w, k, { configurable: true, value: v });
+      zet('outerWidth', 1616); zet('outerHeight', 1016); w.dispatchEvent(new w.Event('resize')); await slaap(300);
+      const m = await menuNamen(); w.eval('titelMenuDicht()'); const voor = maten.length, as = await alt('s', 'KeyS');
+      const gemax = ks().hidden && !/Smal venster/.test(m) && !as && maten.length === voor;
+      zet('outerWidth', 1016); zet('outerHeight', 700); w.dispatchEvent(new w.Event('resize')); await slaap(300);
+      controle('gemaximaliseerd: geen knop, geen Smal venster in het menu, Alt+S doet niets; daarna niet meer: de knop terug', gemax && !ks().hidden, String(gemax) + ' ' + m); }
     maten.length = 0; plek.length = 0;
     const a1 = await alt('s', 'KeyS');
     controle('Alt+S: gaat ook rond (weer rechts)', a1 && maten.join() === '376x1000' && plek.join() === '1224,0', maten.join() + ' ' + plek.join());
@@ -1116,7 +1132,7 @@ module.exports = async () => {
     maten.length = 0; plek.length = 0; d.getElementById('kopSmal').click(); await stil(30); d.getElementById('kopSmal').click(); await stil(80);
     controle('daarna links en dan normaal: terug naar de oude grootte en plek (die waren na sluiten kwijt)', maten.slice(-1)[0] === '1016x700' && plek.slice(-1)[0] === '120,80' && w.eval('smalStand') === '' && (await w.eval("kvGet('smal')")) === '', maten.join() + ' ' + plek.join());
     /* In een smal venster zelf groter gemaakt: normaal. */
-    d.getElementById('kopSmal').click(); await stil(80); zet(w, 'innerWidth', 900); w.dispatchEvent(new w.Event('resize')); await stil(80);
+    d.getElementById('kopSmal').click(); await stil(80); w.eval('smalTot = 0'); /* later dan het eigen formaat (16 dec) */ zet(w, 'innerWidth', 900); w.dispatchEvent(new w.Event('resize')); await stil(80);
     controle('het smalle venster zelf groter gemaakt: de stand is normaal en vergeten', w.eval('smalStand') === '' && (await w.eval("kvGet('smal')")) === '' && d.getElementById('kopSmal').getAttribute('aria-pressed') === 'false');
     w.close();
     /* Een echte herstart met een bewaarde stand, en Edge opent het venster breed: normaal. */

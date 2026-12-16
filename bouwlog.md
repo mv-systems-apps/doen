@@ -1556,3 +1556,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   (hooguit 6 s, dan nog 0,5 s) in plaats van vast 2,5 s; 10× los groen, de wifi-mutaties blijven gevangen. Alleen de test.
 - Twee archieftests (5zE5, 5zE0) zetten de app-klok op 15 dec maar maakten "vandaag" met de echte datum: na 15 dec
   fout. Nu de klok van de app. Volledige reeks daarna groen.
+
+## 18gd — 1352960-001: selecteren in Lijsten bijgewerkt, bewerkvenster in Gedaan (16 dec)
+- Na stoppen bleven de hokjes staan in regels die niet opnieuw getekend werden (de rondjes kwamen er weer naast):
+  lijstenKiesBij haalt ze nu weg. 5zFM uitgebreid; mutatie "lkies: hokjes blijven na stoppen".
+- De selectiebalk in Lijsten op de plek van de filterbalk (sticky, de regels beginnen even hoog) en de iconen op de
+  randen van de kaarten, zoals in Gedaan. Nieuwe opmaakcontrole.
+- Bewerkvenster in Gedaan: onder de lijn van de kop 6 px extra (even veel ruimte als tussen de velden); de infozin alleen
+  bij een datum, herhaling of link (niet meer "geen datum"). 5zFL en een opmaakcontrole erbij.
+- Opmaaktest selecteren in Gedaan zocht kruisje en aantal in het hele document en vond sinds de Lijsten-balk die van
+  Lijsten; nu binnen Gedaan.
+- Smal venster op de laptop: bleef bij normaal; het venster werd breder dan 360 (minimale breedte bij schaling) en
+  smalNakijken zette de stand meteen terug. Nu telt het eerste formaat na het eigen resizeTo (smalTot, smalBreed).
+  Gemaximaliseerd (smalGemax): geen knop, menukeuze of Alt+S (smalNu); de knop wordt bij elk formaat bijgewerkt.
+  5zDJ uitgebreid; mutaties "smal venster: …".
