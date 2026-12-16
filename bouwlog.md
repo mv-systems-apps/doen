@@ -1624,3 +1624,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   focus (cursor nog aan het eind; vakGroei hield die in beeld en scrolde door) en zette pas daarna de cursor. Nu eerst de
   cursor, dan focus met preventScroll, scrollTop terug en de getikte regel op de hoogte van de klik.
 - Opmaakcontrole: klik midden in 80 regels, cursor op de aangeklikte regel op dezelfde hoogte (faalt op de oude code).
+
+## 18gm — 1352960-00A: breder op een groot scherm (16 dec)
+- Op verzoek: --breed = min(max(640px, 50vw), 960px) en --inhoud = --breed − 28 px in plaats van de vaste 640/612 px
+  (.scherm, #zwevend, meldingen, zoekbalk, bewerkknoppen, panelen, tabknoppen). Opmaakcontrole op 1000/1440/2400 px
+  (640/720/960); de bestaande controles op 1280 px (612) blijven gelden.

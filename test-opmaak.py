@@ -215,6 +215,16 @@ async def main():
         await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(300)
         tm = await pg.evaluate("() => { const b = [...document.querySelectorAll('nav button')]; return [Math.round(b[0].getBoundingClientRect().left), Math.round(b[b.length - 1].getBoundingClientRect().right)]; }")
         check('tabknoppen: op 1280 px binnen 612 px in het midden, op 360 px de hele breedte', tb[0] == (1280 - 612) // 2 and tb[1] == (1280 + 612) // 2 and tm == [0, 360], [tb, tm])
+        # Breder op een groot scherm (16 dec): de inhoud tot de helft van het scherm, minstens 640 en hooguit 960 px; de
+        # zoekbalk (als die in beeld is), de tabknoppen en een paneel even breed als de inhoud.
+        br = []
+        for bw in (1000, 1440, 2400):
+            await pg.set_viewport_size({'width': bw, 'height': 700}); await pg.wait_for_timeout(300)
+            br.append(await pg.evaluate("""() => { const sc = document.querySelector('.scherm:not([hidden])').getBoundingClientRect(), b = [...document.querySelectorAll('nav button')], vs = [...document.querySelectorAll('.invoerbalk')].find((e) => e.offsetParent), v = vs ? vs.getBoundingClientRect() : { width: sc.width - 28 };
+              keuzeLijst({ titel: 'Test', secties: [{ opties: [{ id: 'a', naam: 'A' }] }], kies: () => {} }); const p = document.querySelector('#keuze .paneel').getBoundingClientRect(); window.__doen.sluitKeuze();
+              const w = Math.round(sc.width), i = w - 28; return [w, Math.round(v.width) === i, Math.round(b[b.length - 1].getBoundingClientRect().right - b[0].getBoundingClientRect().left) === i, Math.round(p.width) === i].join('/'); }"""))
+        await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(300)
+        check('breed scherm: de inhoud tot de helft van het scherm (640 / 720 / hooguit 960), zoekbalk, tabknoppen en paneel even breed', br == ['640/true/true/true', '720/true/true/true', '960/true/true/true'], br)
 
         # 11. Notitie met meer regels: in een lijst één regel (de band onder de kop van een map bestaat niet meer, 12 dec)
         nr = await pg.evaluate("""() => { window.__doen.toonScherm('doen'); const s = document.getElementById('scherm-doen'); const uit = [];

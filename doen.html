@@ -16,6 +16,7 @@
   :root{
     /* Het palet: elke kleur van de app staat hier één keer; het script spiegelt wat het nodig heeft in KLEUR (kerntest). */
     --kopknop:44px; --kop:var(--accent-vlak);
+    --breed:min(max(640px,50vw),960px); --inhoud:calc(var(--breed) - 28px); /* breedte van de inhoud, zie .scherm */
     /* basis */
     --accent:#334E68; --accent2:#486581; --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472; --archief:#4A5361;
     --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF; --veldrand:#C7D0DA;
@@ -124,7 +125,9 @@
   /* scrollbar-gutter: op een laptop blijft de ruimte voor de scrollbalk vrij, zodat het beeld niet verspringt
      als de balk verschijnt (op een telefoon zweeft de balk, daar verandert niets). */
   main{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
-  .scherm{padding:12px 14px 14px;display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
+  /* Breedte van de inhoud (--breed in :root): op de telefoon het hele scherm; op een breed scherm tot de helft ervan
+     (minstens 640, hooguit 960 px), zodat regels goed leesbaar blijven. --inhoud is dat min de rand van 14 px links en rechts. */
+  .scherm{padding:12px 14px 14px;display:flex;flex-direction:column;gap:16px;max-width:var(--breed);margin:0 auto}
   h2{margin:0 0 6px 2px;font-size:17px;font-weight:700;color:var(--accent)}
   .kaart{background:var(--oppervlak);border:1px solid var(--lijn)}
   .rijstatus{display:block;font-size:17px;line-height:1.25;color:var(--grijs)}
@@ -164,7 +167,7 @@
   .gedaanrij:not(.terugbaar) .nm{color:var(--archief)} /* gearchiveerd: een eigen grijs tussen --grijs en --zacht; nog terug te zetten: gewone tekstkleur */
   .gedaangroep,.gedaanweek,.gedaanmaand,.gedaanjaar{margin-bottom:12px}
   .maandkop .kopnaam{color:var(--accent);font-weight:700} /* een maand: de naam vet in de accentkleur */
-  #balk-actie .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
+  #balk-actie .bewerkknoppen{max-width:var(--inhoud);margin:0 auto;display:flex;gap:10px}
   /* Prullenbak: de gewone achtergrond van de knoppen, alleen het icoon rood. */
   .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--tint)}
   /* Omzetten: even groot als de prullenbak, maar neutraal (niets gaat verloren). */
@@ -410,8 +413,8 @@
   /* Meldingen blijven bovenaan in beeld, ook als je naar beneden gescrold bent (sticky in het midden). */
   #meldingen{flex-shrink:0;width:100%;box-sizing:border-box;overflow-y:hidden;scrollbar-gutter:stable;background:var(--achter);display:flex;flex-direction:column;gap:8px;padding:14px 14px 8px;align-items:center} /* 8 px eronder: een gescrolde lijst schoof anders strak onder de melding en zijn schaduw, alsof hij erover lag */
   #meldingen:empty{display:none}
-  #meldingen > *{width:100%;max-width:612px;box-sizing:border-box} /* over de volle breedte met dezelfde scrollbalkruimte als de lijst eronder (scrollbar-gutter), en net zo breed als de kaarten: precies erboven, ook op de laptop */
-  #zwevend{position:fixed;left:0;right:0;z-index:30;max-width:640px;margin:0 auto;padding:14px 14px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;pointer-events:none} /* tijdelijke meldingen: over alles heen (ook een venster, z-index 20), een tik gaat erdoorheen */
+  #meldingen > *{width:100%;max-width:var(--inhoud);box-sizing:border-box} /* over de volle breedte met dezelfde scrollbalkruimte als de lijst eronder (scrollbar-gutter), en net zo breed als de kaarten: precies erboven, ook op de laptop */
+  #zwevend{position:fixed;left:0;right:0;z-index:30;max-width:var(--breed);margin:0 auto;padding:14px 14px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;pointer-events:none} /* tijdelijke meldingen: over alles heen (ook een venster, z-index 20), een tik gaat erdoorheen */
   #zwevend:empty{display:none}
   #zwevend .melding{box-shadow:0 8px 24px rgba(var(--schaduw-donker-rgb),.45)}
   .melding{background:var(--oranje-bg);color:var(--oranje);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
@@ -448,9 +451,9 @@
   .melding .knop.warn{background:var(--geel);color:var(--geel-tekst);border-color:var(--geel)}
   body.geenselectie,body.geenselectie *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid var(--geel)}
-  nav{flex-shrink:0;height:44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--oppervlak);border-top:1px solid var(--lijn);padding-bottom:env(safe-area-inset-bottom);/* Op een breed scherm (laptop) de knoppen even breed als de inhoud (612 px), de balk zelf over de hele breedte. */
+  nav{flex-shrink:0;height:44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--oppervlak);border-top:1px solid var(--lijn);padding-bottom:env(safe-area-inset-bottom);/* Op een breed scherm (laptop) de knoppen samen even breed als de inhoud, de balk zelf over de hele breedte. */
       justify-content:center}
-  @media (min-width:640px){nav{grid-template-columns:repeat(4,minmax(0,153px))}} /* 4 × 153 = 612, de breedte van de inhoud */
+  @media (min-width:640px){nav{grid-template-columns:repeat(4,minmax(0,calc(var(--inhoud) / 4)))}} /* samen de breedte van de inhoud */
   /* Laptop: dezelfde ruimte voor de scrollbalk als de lijst (midden), zodat zoekbalk en tabbalk recht onder de inhoud
      staan (scheelde 7 px). Telefoon: scrollbalk over de inhoud heen, dus geen ruimte en geen verschil. */
   .onderbalk,nav{overflow-y:hidden;scrollbar-gutter:stable}
@@ -463,13 +466,13 @@
   /* Kruisje om een zoekvak leeg te maken; alleen als er iets in staat. */
   .wis{width:44px;flex-shrink:0;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
   /* Knoppen onderin hooguit zo hoog als de zoekbalk (48 px), 8 px erboven en eronder. Zonder tabbalk: dezelfde zoekbalk
-     als op de telefoon (14 px van de rand, hooguit 612 px); het enige verschil is de tabbalk. */
+     als op de telefoon (14 px van de rand, hooguit --inhoud breed); het enige verschil is de tabbalk. */
   /* De onderbalken: geen wit vlak erachter, de achtergrond van de app loopt door (ook bij het bewerkscherm). */
   #balk-doen,#balk-mappen,#balk-gedaan,#balk-actie{background:transparent;border-top:0;box-shadow:none}
   body.geentabbalk .onderbalk{position:relative;z-index:0;background:transparent;border-top:0;box-shadow:none;padding-bottom:14px} /* geen tabbalk eronder: wat meer ruimte tot de rand van het venster */
   .onderbalk{flex-shrink:0;padding:8px 14px 8px;background:var(--oppervlak);border-top:1px solid var(--lijn);box-shadow:0 -4px 12px rgba(var(--schaduw-donker-rgb),.06)}
   /* Zoekbalken 48 px, zoals alle invoervelden. */
-  .onderbalk .invoerbalk{max-width:612px;margin:0 auto;height:48px;box-shadow:none}
+  .onderbalk .invoerbalk{max-width:var(--inhoud);margin:0 auto;height:48px;box-shadow:none}
   .invoerbalk .plusknop{width:48px}
   /* Tijdens het typen staan de treffers bovenaan, onder de filters, ook als het er weinig zijn (eerder
      onderaan boven het vak, maar op de telefoon schoof het vak dan over de treffers). De filters blijven staan. */
@@ -790,7 +793,7 @@
   #keuze .paneeltekst{margin:0;padding:4px 16px 6px;font-size:18px;color:var(--tekst)}
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
-  #keuze .paneel{background:var(--venster);box-shadow:inset 0 1px 0 var(--venster-rand);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:612px;margin:0 auto;box-sizing:border-box} /* zo breed als de inhoud (640 min 2 × 14) */
+  #keuze .paneel{background:var(--venster);box-shadow:inset 0 1px 0 var(--venster-rand);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:var(--inhoud);margin:0 auto;box-sizing:border-box} /* zo breed als de inhoud (640 min 2 × 14) */
   #keuze .kop{display:flex;align-items:flex-start;gap:8px;padding:6px 16px 6px 16px;touch-action:none;-webkit-user-select:none;user-select:none;position:relative;z-index:1;box-shadow:0 1px 0 var(--lijn)} /* knoppen bovenaan, ook bij een titel van meer regels */
   #keuze .kop:has(+ .leesnaam){box-shadow:none} /* leesvenster: de lijn onder de naam (kop en naam samen zijn de kop), zoals Thuis */
   #keuze .kop .ster + .opzij,#keuze .kop .opzij + .kruis{margin-left:-4px} /* map en lijst bewerken: 4 px tussen ster, ↓ en kruisje, zoals elders */
@@ -1098,7 +1101,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352960-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352960-00A</div>
   </section>
 </main>
 
