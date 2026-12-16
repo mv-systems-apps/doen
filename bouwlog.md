@@ -1554,3 +1554,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Op verzoek teruggedraaid: Bewaren als tekst in het leesvenster weer direct links van het kruisje.
 - Na de nachtrun (16 dec): 5zEN wacht na de wijziging op mobiel netwerk tot het wolkje "wacht op wifi · 1" toont
   (hooguit 6 s, dan nog 0,5 s) in plaats van vast 2,5 s; 10× los groen, de wifi-mutaties blijven gevangen. Alleen de test.
+- Twee archieftests (5zE5, 5zE0) zetten de app-klok op 15 dec maar maakten "vandaag" met de echte datum: na 15 dec
+  fout. Nu de klok van de app. Volledige reeks daarna groen.

@@ -699,7 +699,7 @@ module.exports = async () => {
     od.klokVoor = new Date(2026, 11, 15, 12, 0).getTime() - Date.now();
     const w = await start(od, { gedaanOpen: 'vandaag' }); await rust(1200); const d = w.document;
     await maakMap(w, d, 'Huis');
-    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date(Date.now() + od.klokVoor)) /* de klok van de app (16 dec: met de echte datum faalde dit na 15 dec) */, dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iv001', velden: { naam: 'Vandaag af', klaar: dagTerug(0), volg: '1' } }, { actie: 'nieuw', soort: 'item', id: 'iv002', velden: { naam: 'Eergisteren af', klaar: dagTerug(2) } },
       { actie: 'nieuw', soort: 'item', id: 'iv003', velden: { naam: 'Lang geleden af', klaar: dagTerug(20), volg: '1' } }, { actie: 'nieuw', soort: 'item', id: 'iv004', velden: { naam: 'Nog langer geleden af', klaar: dagTerug(60), volg: '1' } }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(120);
@@ -799,7 +799,7 @@ module.exports = async () => {
     od.klokVoor = new Date(2026, 11, 15, 12, 0).getTime() - Date.now();
     const w = await start(od, { gedaanOpen: 'vandaag' }); await rust(1200); const d = w.document;
     await maakMap(w, d, 'Huis');
-    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
+    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date(Date.now() + od.klokVoor)) /* de klok van de app (16 dec: met de echte datum faalde dit na 15 dec) */, dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ie001', velden: { naam: 'Vandaag af', klaar: dagTerug(0) } }, { actie: 'nieuw', soort: 'item', id: 'ie002', velden: { naam: 'Gisteren af', klaar: dagTerug(1) } },
       { actie: 'nieuw', soort: 'item', id: 'ie003', velden: { naam: 'Eerder af', klaar: dagTerug(3), volg: '1' } }, { actie: 'nieuw', soort: 'item', id: 'ie004', velden: { naam: 'Vorig jaar af', klaar: dagTerug(400) } }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(120);
