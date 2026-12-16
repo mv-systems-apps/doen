@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (16-12-2026): in gebruik, versie 1352960-004, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (16-12-2026): in gebruik, versie 1352960-005, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -261,6 +261,8 @@ het doosje van Gedaan.
 - **De datumregel.** De datum is grijs; het eerste woord draagt de nadruk (vet). Te laat: het aantal ("−2d", "−1w") of "gisteren", rood; zonder aantal de hele tekst. Vandaag: het woord "vandaag", groen; een periode die vandaag afloopt (een week op zijn zondag, een maand op zijn laatste dag) de periode zelf. Morgen: het woord, alleen vet. Later: geen nadruk. Tussen hoe ver en wanneer staat overal een punt: "−2d · vr 11 dec", "gisteren · za 12 dec", "vandaag · zo 13 dec", "morgen · ma 14 dec", "+1w · 14–20 dec"; een periode zonder eerste woord ("7–13 dec") niet. Het datumveld in het bewerkscherm gebruikt dezelfde tekst. Bij vandaag het icoon van Events (een stip in een ring), groen, en een groen lijntje van 2 px links van de regel (zoals Trends, dunner).
 - **Filter op vandaag.** nog een tik op **Nu** (dat al aan staat) toont alleen te laat en vandaag; de knop wordt de stip in de ring, groen, heet Vandaag en telt alleen dat; nog een tik: weer de week. Een ander filter kiezen zet het uit. Alt+6 nog een keer doet hetzelfde; rechtermuisknop op Nu: "Alleen vandaag", "Hele week" en "Alleen morgen". **Alleen morgen** staat alleen in dat menu (laptop): toont wat morgen afloopt, ook als morgen in de volgende week valt; de knop heet dan Morgen en telt alleen dat; nog een tik op de knop is weer de hele week. Het teken **`.`** in het zoekvak filtert op vandaag (vrij te combineren, in elk zoekvak met items; je voegt er niets mee toe), met de regel Vandaag in de rij iconen van het vergrootglas (Lijsten en mapscherm, na Herhaal). Een dubbeltik op Nu blijft het gebaar (sorteren); de wissel van de eerste tik wordt dan teruggezet.
 - **Menu van een regel.** De prioriteit is twee schakelaars naast de punaise (belangrijk, onbelangrijk): aan in kleur, uit grijs, geen kader; nog een tik op de stand die aan staat zet hem uit (zoals in het leesvenster). Het bewerkscherm houdt zijn ene prioriteitsknop met menu. Links van de punaise staat **Vandaag**: zet de datum op vandaag (groen als dat al zo is), met Ongedaan maken; een uitstel gaat eraf. Niet bij een notitie en niet bij een herhalende actie met een periode.
+- **Selecteren met het vlagfilter** (Gedaan): de gevolgde items zijn dan te kiezen, maar alleen om als tekst te bewaren;
+  geen prullenbak en geen Ouder dan. Zonder vlagfilter blijven gevolgde items niet te kiezen.
 - **Meer tegelijk bewaren als tekst.** Lijsten: Selecteren… in het menu van de titelbalk (geen hokje in de filterbalk:
   te vol). De balk in plaats van de filters: kruisje, het getal, rechts het tekstbestand (pas te zien als er iets gekozen
   is); geen prullenbak. Een hokje vooraan in elke regel (in plaats van het rondje), een tik vinkt aan of uit; geen vegen,

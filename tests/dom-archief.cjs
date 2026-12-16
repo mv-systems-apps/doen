@@ -1266,4 +1266,31 @@ module.exports = async () => {
     controle('Gedaan: het eigen menu, zonder Volgen (uitgezet)', m2.join() === 'terug,lezen,weg', m2.join());
     w.close();
   }
+  /* 5zFO. Selecteren met het vlagfilter (16 dec): dan zijn de gevolgde items wel te kiezen, maar alleen om als tekst te
+     bewaren; geen prullenbak en geen Ouder dan. Zonder vlagfilter blijven gevolgde items niet te kiezen. */
+  if (deel('5zFO selecteren met het vlagfilter: alleen bewaren als tekst (16 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vf001', velden: { naam: 'Gevolgd', notitie: 'tekst', klaar: '2026-12-16T09:00', volg: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'vf002', velden: { naam: 'Gewoon', klaar: '2026-12-16T09:10' } }], huis)); await stil(60);
+    let gedeeld = null;
+    w.matchMedia = (q) => ({ matches: /coarse/.test(q), addEventListener() {}, removeListener() {}, addListener() {} });
+    Object.defineProperty(w.navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(w.navigator, 'share', { configurable: true, value: (o) => { gedeeld = o.files; return Promise.resolve(); } });
+    d.getElementById('tab-gedaan').click(); await stil(100);
+    const sb = () => d.querySelector('#gedaanScherm .selbalk'), grij = (id) => d.querySelector('#gedaanScherm .gedaanrij[data-id="' + id + '"]');
+    d.querySelector('#gedaanScherm .gedaankiesknop').click(); await stil(30); grij('vf001').click(); await stil(20);
+    const zonder = w.eval('gedaanStand.kies.size'); w.eval('gedaanKiesStop()'); await stil(30);
+    d.querySelector('#scherm-gedaan .gedaanvolg').click(); await stil(80);
+    d.querySelector('#gedaanScherm .gedaankiesknop').click(); await stil(30); grij('vf001').click(); await stil(20);
+    controle('zonder vlagfilter: een gevolgd item niet te kiezen; met vlagfilter wel, en dan geen prullenbak en geen Ouder dan, wel het tekstbestand', zonder === 0 && w.eval('gedaanStand.kies.size') === 1
+      && sb().querySelector('.selweg').hidden && sb().querySelector('.selouder').hidden && !sb().querySelector('.seltekst').classList.contains('verstopt') && !grij('vf001').hasAttribute('aria-disabled'), zonder + ' ' + w.eval('gedaanStand.kies.size'));
+    w.eval('gedaanKiesWeg()'); await stil(30);
+    const nogDaar = !!w.__doen.modelVan(huis).items.get('vf001');
+    w.eval('gedaanKiesStart()'); await stil(20); grij('vf001').click(); await stil(10); sb().querySelector('.seltekst').click(); await stil(40);
+    controle('verwijderen kan niet (ook niet via de functie); bewaren als tekst wel', nogDaar && !!gedeeld && gedeeld.length === 1 && gedeeld[0].name.endsWith('Gevolgd.txt'), String(nogDaar) + ' ' + (gedeeld && gedeeld[0] && gedeeld[0].name));
+    w.close();
+  }
 };

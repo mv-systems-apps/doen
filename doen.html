@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-f7dKdZVHwB1FXWwP47/6X2f71i9Lb2s7lbqmeoeRfeo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-IKBhHScTGIM+4oamyvT0GvchXQjhfX91tMPnaahOTpE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1095,7 +1095,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352960-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352960-005</div>
   </section>
 </main>
 
@@ -6898,8 +6898,8 @@ function gedaanRegelKnop(x, vandaag, kies, metDag) {
   }
   if (x.datum) { r.classList.add('metnotitie'); r.appendChild(archiefDatumRegel(x, vandaag)); }
   if (x.notitie && notitieZonderTags(x.notitie)) { r.classList.add('metnotitie'); r.appendChild(notitieRegel({ notitie: x.notitie })); }
-  { const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = kies ? (x.volg ? ', gevolgd, niet te selecteren' : ', selecteren') : x.bron ? ', terugzetten of verwijderen' : ', opnieuw of verwijderen'; r.appendChild(vh); } // naam = wat je ziet + dit (axe)
-  if (kies && x.volg) r.setAttribute('aria-disabled', 'true');
+  { const vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = kies ? (x.volg && !gedaanAlleenTekst() ? ', gevolgd, niet te selecteren' : ', selecteren') : x.bron ? ', terugzetten of verwijderen' : ', opnieuw of verwijderen'; r.appendChild(vh); } // naam = wat je ziet + dit (axe)
+  if (kies && x.volg && !gedaanAlleenTekst()) r.setAttribute('aria-disabled', 'true');
   if (x.bron) r.classList.add('terugbaar'); // nog terug te zetten: de naam in de gewone tekstkleur (gearchiveerd: grijs); terugzetten via menu, vegen of de muisbalk
   if (kies) { const h = document.createElement('span'); h.className = 'selhok'; h.setAttribute('aria-hidden', 'true'); r.prepend(h); }
   return r;
@@ -6916,8 +6916,11 @@ const VEEL_WEG = 25; // vanaf zoveel tegelijk blijft de melding met Ongedaan mak
 const OUDER_DAN = [[3, '3 maanden'], [6, '6 maanden'], [12, '1 jaar'], [24, '2 jaar']];
 const gedaanSleutel = (x) => (x.bron || '') + ':' + x.id;
 const rijSleutel = (rij) => (rij.dataset.bron || '') + ':' + rij.dataset.id;
-/* Mag een kop, Ouder dan of Ctrl+A deze regel meenemen? Alles behalve een gevolgd item. */
-const gedaanKiesbaar = (x) => !x.volg;
+/* Met het vlagfilter (alleen wat je volgt) mag je selecteren om als tekst te bewaren, maar niet verwijderen. */
+const gedaanAlleenTekst = () => gedaanStand.filter === 'volg';
+/* Mag een kop, Ouder dan of Ctrl+A deze regel meenemen? Alles behalve een gevolgd item; met het vlagfilter alles. */
+const gedaanKiesbaar = (x) => !x.volg || gedaanAlleenTekst();
+const rijNietKiesbaar = (rij) => !!rij.dataset.volg && !gedaanAlleenTekst();
 function gedaanKiesStart() {
   if (!gedaanStand.open) return;
   gedaanStand.kies = new Set(); gedaanStand.kiesB = gekozen; gedaanStand.kiesLaatst = '';
@@ -6932,12 +6935,12 @@ function gedaanKiesStop(vanLaag) {
   tekenLog(); gedaanKiesBij();
 }
 function gedaanKiesTik(rij, shift) {
-  if (rij.dataset.volg) return; // gevolgd: niet te kiezen
+  if (rijNietKiesbaar(rij)) return; // gevolgd: niet te kiezen (behalve met het vlagfilter)
   const kies = gedaanStand.kies, k = rijSleutel(rij);
   if (shift && gedaanStand.kiesLaatst && gedaanStand.kiesLaatst !== k) {
     /* Alleen de regels die in beeld zijn (open koppen, al getoond), zonder gevolgde; de schakelaar telt niet (zoals een tik). */
     const rijen = [...rij.closest('.gedaanlijst').querySelectorAll('.gedaanrij')], ks = rijen.map(rijSleutel), a = ks.indexOf(gedaanStand.kiesLaatst), b = ks.indexOf(k);
-    if (a !== -1 && b !== -1) for (let i = Math.min(a, b); i <= Math.max(a, b); i++) { if (!rijen[i].dataset.volg) kies.add(ks[i]); }
+    if (a !== -1 && b !== -1) for (let i = Math.min(a, b); i <= Math.max(a, b); i++) { if (!rijNietKiesbaar(rijen[i])) kies.add(ks[i]); }
     else kies.add(k);
   } else if (kies.has(k)) { kies.delete(k); gedaanKiesBij(); return; } else kies.add(k);
   gedaanStand.kiesLaatst = k; // het begin van Shift+klik: de laatst aangevinkte regel
@@ -6983,7 +6986,7 @@ function gedaanKiesBij() {
   if (!kies) return;
   for (const rij of doel.querySelectorAll('.gedaanlijst .gedaanrij')) {
     const h = rij.querySelector('.selhok');
-    if (rij.dataset.volg) { if (h) h.textContent = ''; continue; }
+    if (rijNietKiesbaar(rij)) { if (h) h.textContent = ''; continue; }
     const aan = kies.has(rijSleutel(rij));
     if (rij.getAttribute('aria-pressed') === String(aan) && h && h.firstChild) continue;
     rij.setAttribute('aria-pressed', String(aan)); rij.classList.toggle('gekozen', aan);
@@ -6999,6 +7002,7 @@ function gedaanKiesBij() {
   /* Alleen het getal in beeld (past ook bij 1000 op 360 px); de schermlezer hoort "n geselecteerd". */
   { const st = sb.querySelector('.seltal'), vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = ' geselecteerd'; st.replaceChildren(String(kies.size), vh); }
   for (const pb of sb.querySelectorAll('.selweg, .seltekst')) { pb.disabled = !kies.size; pb.classList.toggle('verstopt', !kies.size); } // pas te zien als er iets gekozen is (de plek blijft)
+  { const alleen = gedaanAlleenTekst(); sb.querySelector('.selweg').hidden = alleen; sb.querySelector('.selouder').hidden = alleen; } // vlagfilter: alleen bewaren als tekst, niet verwijderen
   { const grens = maandenTerug(datumTekst(new Date()), OUDER_DAN[0][0]); sb.querySelector('.selouder').disabled = !gedaanStand.zicht.some((x) => gedaanKiesbaar(x) && x.tijd.slice(0, 10) < grens); }
 }
 /* De gekozen regels als tekst bewaren (alleen met een notitie); daarna stopt het selecteren. */

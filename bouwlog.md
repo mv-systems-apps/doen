@@ -1594,3 +1594,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   regels onderaan" naar het nieuwe anker.
 - Rijen in de lijsten van Menu's en Knoppen bij de muis 56 px hoog (zoals de andere rijen in Instellingen). Oude tests in
   lijsten2 (menu volgde het vegen) en app (aantal groepen in Instellingen) aangepast.
+
+## 18gh — 1352960-005: selecteren met het vlagfilter (16 dec)
+- Op verzoek: met het vlagfilter in Gedaan zijn gevolgde items te kiezen (gedaanAlleenTekst, gedaanKiesbaar,
+  rijNietKiesbaar), alleen om als tekst te bewaren; selweg en selouder verborgen; gedaanKiesWeg weigert gevolgde items
+  nog steeds. Nieuw deel 5zFO; mutaties "vlag: …" en de bestaande "kies: …" naar de nieuwe ankers.
