@@ -171,9 +171,7 @@
   /* De kop van het bewerkscherm: links de wisselknop en de twee notitieknoppen (log en tag), rechts punaise, ster, kruisje. */
   #actieScherm .wdkop .notknoppen{display:flex;gap:4px;margin:0 auto 0 -2px;align-self:center}
   #actieScherm .wdkop .notknoppen .icoonknop.notknop{margin:0}
-  /* De rij Dag/Wk/Mnd 4 px dichter op de datum: de niet-gekozen knoppen hebben geen vlak, zodat 12 px tot het vak
-     zichtbaar als zo'n 20 px wit oogde. Eronder de gewone 12 px tot het volgende veld (zoals tussen de andere velden). */
-  #actieScherm #wanneerVeld{margin-top:-4px}
+  /* De rij Dag/Wk/Mnd boven en onder op de gewone 12 px, zoals tussen de andere velden. */
   #actieScherm #wanneerVeld:has(+ #herhaalVeld:not([hidden])){margin-bottom:-4px} /* de herhaalkeuze hoort erbij */
   /* Punaise, ! en ↓ (en Nieuw) als knop: uit grijs, aan in hun eigen kleur; dezelfde simpele iconen. ! effen (ook in
      donker) en iets groter, ↓ iets dunner: even zwaar. :root ervoor, anders wint de donkere kleurregel op het attribuut. */
@@ -1100,7 +1098,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352960-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352960-008</div>
   </section>
 </main>
 

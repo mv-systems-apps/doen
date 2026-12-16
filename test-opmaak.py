@@ -862,7 +862,7 @@ async def main():
           const u = document.getElementById('wanneerVeld').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
           const res = [u.bottom <= m.bottom + 1, u.top >= m.top]; window.__doen.actieDicht(); window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'nt001' }]); return res.join(); }''')
         check('omzetten naar actie: Wanneer staat in beeld', r == 'true,true', r)
-        # Bewerkscherm (16 dec): Dag/Wk/Mnd 8 px onder de datum; eronder de gewone 12 px tot de link.
+        # Bewerkscherm (16 dec): Dag/Wk/Mnd 12 px onder de datum (eerst 8) en 12 px boven de link, zoals tussen de andere velden.
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen');
           window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'wv001', velden: { naam: 'Ruimte', datum: datumTekst(new Date()) } }]); window.__doen.afgeleid();
           window.__doen.actieOpenen('wv001'); await new Promise((x) => setTimeout(x, 150));
@@ -870,7 +870,7 @@ async def main():
           const volg = (na.hidden ? na.nextElementSibling : na).getBoundingClientRect();
           const res = [Math.round(v('wanneerVeld').top - v('datumVeld').bottom), Math.round(volg.top - v('wanneerVeld').bottom)];
           window.__doen.actieDicht(); window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'wv001' }]); return res.join(); }''')
-        check('bewerkscherm: Dag/Wk/Mnd 8 px onder de datum, 12 px boven de link', r == '8,12', r)
+        check('bewerkscherm: Dag/Wk/Mnd 12 px onder de datum en 12 px boven de link', r == '12,12', r)
         # Instellingen (1 dec, avond): alle rijen 56 px; met Compacte filters ook hier de koppen 41 px; synchroniseren 12 px rondom.
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('instellingen'); await new Promise((x) => setTimeout(x, 60)); const hs = [...document.querySelectorAll('#scherm-instellingen .rij')].filter((x) => x.offsetParent).map((x) => Math.round(x.getBoundingClientRect().height));
           const st = getComputedStyle($('syncToestand')).paddingTop; await new Promise((x) => setTimeout(x, 60)); const k = Math.max(...[...document.querySelectorAll('#scherm-instellingen .kopbalk')].map((x) => Math.round(x.getBoundingClientRect().height))); window.__doen.toonScherm('doen');
@@ -1215,7 +1215,7 @@ async def main():
           const hk = document.querySelector('#herhaalSoort button[aria-checked="true"]'), hu = document.querySelector('#herhaalSoort button[aria-checked="false"]');
           const kl = [getComputedStyle(hk).backgroundColor, getComputedStyle(hu).backgroundColor, getComputedStyle($('herhaalAan')).backgroundColor, $('herhaalAan').textContent];
           window.__doen.actieDicht(); window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'rh001' }]); return gaten.join() + '|' + kl.join(); }''')
-        check('ruimte 12 px tussen velden; rond de rij Dag/Wk/Mnd 8 px tot het vak (4 dec); 6 px tussen toelichting en herhaalknoppen; herhaalknoppen en Herh. (aan) blauwgrijs, Herh. uit zonder vlak (4 dec)', r == '12,12,8,8,6,12|rgb(91, 108, 143),rgba(0, 0, 0, 0),rgb(91, 108, 143),Herh.', r)
+        check('ruimte 12 px tussen velden, ook boven de rij Dag/Wk/Mnd (16 dec); eronder 8 px tot de herhaaluitleg; 6 px tussen toelichting en herhaalknoppen; herhaalknoppen en Herh. (aan) blauwgrijs, Herh. uit zonder vlak (4 dec)', r == '12,12,12,8,6,12|rgb(91, 108, 143),rgba(0, 0, 0, 0),rgb(91, 108, 143),Herh.', r)
         # Knoppen onderin (1 dec): hooguit zo hoog als de zoekbalk (48 px) in de onderbalk, de melding en de panelen; 8 px
         # boven en onder in de onderbalk; op de laptop de onderbalk 640 px breed in het midden.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), h = (e) => Math.round(e.getBoundingClientRect().height);

@@ -1614,3 +1614,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   Nieuw deel 5zFQ; mutaties "muis Gedaan: …", de "muisknoppen: …"-ankers naar de nieuwe code.
 - Bewerkscherm: onder Dag/Wk/Mnd de gewone 12 px tot het volgende veld (was 8); boven de herhaalkeuze blijft het 8.
   Opmaakcontrole erbij.
+
+## 18gk — 1352960-008: Dag/Wk ook boven op 12 px (16 dec)
+- Op verzoek: geen margin-top:-4px meer op #wanneerVeld; boven en onder Dag/Wk/Mnd de gewone 12 px. Opmaakcontrole
+  verwacht nu 12,12; de herhaalcontrole boven Dag/Wk ook 12 (eronder naar de herhaaluitleg blijft 8).

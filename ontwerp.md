@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (16-12-2026): in gebruik, versie 1352960-007, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (16-12-2026): in gebruik, versie 1352960-008, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -447,7 +447,7 @@ het doosje van Gedaan.
   notitieknoppen iets smaller (36 px). Rechts staan in het bewerkscherm en het leesvenster dezelfde knoppen in dezelfde
   volgorde.
 - Velden: Naam (zonder label), Notitie, datumveld (kalendericoon = naar nu, pijlen ‹ ›), Dag/Wk/Mnd/Kw/Jr met
-  Herh. (bij een actie; 8 px onder de datum, eronder de gewone 12 px), Link (icoon opent hem), Lijst, Map (een andere map = verplaatsen). Onderin prullenbak en Opslaan.
+  Herh. (bij een actie; boven en onder de gewone 12 px), Link (icoon opent hem), Lijst, Map (een andere map = verplaatsen). Onderin prullenbak en Opslaan.
 - Lijst-veld en Welke lijst? zonder lijst: alleen een grijs vraagteken, rechtop; "Zonder lijst" voor de schermlezer.
 - Naam en Link (ook bij map en lijst bewerken) zijn tekstvakken, geen invoervelden: geen balk met suggesties
   boven het toetsenbord. De naam groeit mee over meer regels; de link blijft één regel en scrollt opzij. Een geplakte
