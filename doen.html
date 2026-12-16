@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-RGbbhoQxoKgAAdoC65uN7cXDYnBrK0gZ57wyvbteFSw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-UA5HOPZohNcq6uLTmZ0di4NaFn815qa6WLyYzGX+o9k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1098,7 +1098,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352960-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352960-009</div>
   </section>
 </main>
 
@@ -8385,9 +8385,18 @@ function notitieLeesstand(vak) {
     if (aan && getoond !== sleutel) { notitieTekstIn(lees, vak.value, true); getoond = sleutel; }
     vak.parentNode.classList.toggle('leest', aan);
   };
-  const leesUit = (pos) => {
+  /* Eerst de cursor op zijn plek, dan de focus zonder scrollen: anders stond de cursor bij de focus nog aan het eind en
+     scrolde de pagina (cursor in beeld houden) een lange notitie ver door. Na een tik staat de getikte regel weer op de
+     hoogte van de tik; met het toetsenbord blijft de pagina staan. */
+  const leesUit = (pos, y) => {
     if (!vak.parentNode.classList.contains('leest')) return;
-    vak.focus(); const p = pos === undefined ? vak.value.length : Math.min(pos, vak.value.length); vak.setSelectionRange(p, p);
+    const s = scrollOuder(vak), top = s ? s.scrollTop : 0;
+    vak.parentNode.classList.remove('leest'); vakGroei(vak);
+    const p = pos === undefined ? vak.value.length : Math.min(pos, vak.value.length); vak.setSelectionRange(p, p);
+    vak.focus({ preventScroll: true });
+    if (!s) return;
+    s.scrollTop = top;
+    if (y !== undefined) s.scrollTop += Math.round(cursorOnder(vak) - (parseFloat(getComputedStyle(vak).lineHeight) || 22) / 2 - y);
   };
   vak.leesUit = leesUit; vak.leesBij = leesBij;
   /* Wie het tekstvak de focus geeft (de app zelf, een knop), komt eerst uit de leesstand: een verborgen vak kan geen focus krijgen. */
@@ -8399,7 +8408,7 @@ function notitieLeesstand(vak) {
       const n = c ? c.offsetNode : r ? r.startContainer : null, o = c ? c.offset : r ? r.startOffset : 0;
       if (n && n.nodeType === 3 && n.van !== undefined && lees.contains(n)) pos = n.van + o;
     } catch (x) { /* dan aan het eind */ }
-    leesUit(pos);
+    leesUit(pos, pos === undefined ? undefined : e.clientY);
   });
   lees.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); leesUit(); } });
   vak.addEventListener('input', () => { if (vak.parentNode.classList.contains('leest')) leesBij(); });

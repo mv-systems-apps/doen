@@ -1341,6 +1341,20 @@ async def main():
           const a = meet(); gedaanKiesStart(); await w(); const k = meet(); gedaanKiesStop(); window.__doen.gedaanSluiten();
           handelen(metDoel([{ actie: 'weg', soort: 'archief', id }], gekozen)); return a + ',' + k; }""")
         check('Gedaan: in een week, maand of jaar de dag naast de naam; een lange naam kapt af en loopt niet over de datum; de datum op de rand, met de naam op één regel (zelfde onderkant), ook bij selecteren', r == 'true/true/true,true/true/true', r)
+        # Klik midden in een lange notitie in de leesstand (16 dec): de pagina sprong naar het eind (de cursor stond bij de
+        # focus nog achteraan). Nu staat de cursor op de aangeklikte regel, op de hoogte van de klik.
+        await pg.set_viewport_size({'width': 360, 'height': 740}); await pg.wait_for_timeout(200)
+        await pg.evaluate("""async () => { window.__oudLezen = notitieLezen; notitieLezen = true; window.__doen.toonScherm('doen');
+          const tekst = Array.from({ length: 80 }, (_, i) => 'gewone regel met wat tekst ' + i).join('\\n');
+          window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'sp001', velden: { naam: 'Groot', notitie: tekst } }]); window.__doen.afgeleid();
+          window.__doen.actieOpenen('sp001'); await new Promise((x) => setTimeout(x, 300));
+          const l = document.querySelector('#actieScherm .notlees'), s = scrollOuder(l); s.scrollTop += l.getBoundingClientRect().top + 900 - innerHeight / 2; }""")
+        await pg.wait_for_timeout(200)
+        xy = await pg.evaluate("(() => { const r = document.querySelector('#actieScherm .notlees').getBoundingClientRect(); return [r.left + 40, Math.round(innerHeight / 2)]; })()")
+        await pg.mouse.click(xy[0], xy[1]); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("""() => { const v = document.getElementById('actieNotitie'), uit = [document.activeElement === v, v.selectionStart > 200 && v.selectionStart < v.value.length - 200, Math.abs(cursorOnder(v) - 11 - innerHeight / 2) < 24];
+          v.blur(); window.__doen.actieDicht(); window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'sp001' }]); notitieLezen = window.__oudLezen; return uit.join(); }""")
+        check('klik midden in een lange notitie (leesstand): de cursor op de aangeklikte regel, die blijft waar je klikte (geen sprong)', r == 'true,true,true', r)
         # Typen in een lange notitie (2 dec): het vak groeit mee en de regel waar je typt blijft boven het toetsenbord
         # (lage viewport = toetsenbord open), ook onderaan gescrold en midden in de tekst. Een notitie: weinig onder het vak.
         await pg.set_viewport_size({'width': 360, 'height': 420}); await pg.wait_for_timeout(300)

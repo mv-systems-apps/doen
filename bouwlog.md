@@ -1618,3 +1618,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18gk — 1352960-008: Dag/Wk ook boven op 12 px (16 dec)
 - Op verzoek: geen margin-top:-4px meer op #wanneerVeld; boven en onder Dag/Wk/Mnd de gewone 12 px. Opmaakcontrole
   verwacht nu 12,12; de herhaalcontrole boven Dag/Wk ook 12 (eronder naar de herhaaluitleg blijft 8).
+
+## 18gl — 1352960-009: geen sprong bij een klik in een lange notitie (16 dec)
+- Gemeld: een klik in de leesstand van een grote notitie liet het veld ver verspringen. Oorzaak: leesUit gaf eerst de
+  focus (cursor nog aan het eind; vakGroei hield die in beeld en scrolde door) en zette pas daarna de cursor. Nu eerst de
+  cursor, dan focus met preventScroll, scrollTop terug en de getikte regel op de hoogte van de klik.
+- Opmaakcontrole: klik midden in 80 regels, cursor op de aangeklikte regel op dezelfde hoogte (faalt op de oude code).
