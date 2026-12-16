@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (16-12-2026): in gebruik, versie 1352960-003, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (16-12-2026): in gebruik, versie 1352960-004, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -272,8 +272,13 @@ het doosje van Gedaan.
   bestanden; anders één zip "JJJJMMDD Doen tekst.zip" (zelf geschreven, niet ingepakt, namen in UTF-8; een naam die al
   voorkomt krijgt " (2)"). Eén bestand gaat zoals vanuit het leesvenster. Daarna stopt het selecteren.
 - **Menu van een regel**: Volg link boven Uitstellen.
-- **Verwijderen altijd als laatste** in het menu van een regel (open item met een lijn erboven, Gedaan), ook als vegen,
-  vasthouden of dubbelklik op Verwijderen staat.
+- **Instelbare menu's** (Instellingen › Menu's, per apparaat, ook op de telefoon): het menu van een regel (rechtsklik of
+  lang indrukken) volgt een eigen lijst, niet meer het vegen. Menu in Lijsten: de iconen (Vandaag, punaise, Belangrijk,
+  Onbelangrijk) elk aan/uit en te verslepen, altijd als één rij boven de streep; daaronder de regels (Afronden, Afronden
+  en volgen, Leesvenster, Welke lijst?, Naar of uit inbox, Volg link, Uitstellen, Verwijderen), elk aan/uit en te
+  verslepen. Menu in Gedaan: Terugzetten of Opnieuw, Leesvenster, Volgen, Verwijderen. Standaard alles aan in de
+  volgorde van vroeger. Staat Verwijderen als laatste, dan een lijn erboven. Net afgevinkt: Terugzetten op de plek van
+  Afronden. De knoppen bij de muis staan in dezelfde groep; zij en de sneltoetsen werken ook voor wat uit het menu is.
 - **Bewaren als tekst** (leesvenster van een actie, notitie of regel in Gedaan). In de kop, direct links van het kruisje,
   een knop met een tekstbestand; zonder notitie zichtbaar maar uit. Eén bestand "JJJJMMDD Naam.txt": de dag van aanmaken (zonder
   die de dag van afronden, anders vandaag); tekens die niet in een bestandsnaam kunnen (\ / : * ? " < > |) worden een

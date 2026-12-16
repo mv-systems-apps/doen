@@ -1232,4 +1232,38 @@ module.exports = async () => {
     controle('Gedaan: alleen wat een notitie heeft; één bestand gaat zoals vanuit het leesvenster; selecteren stopt', !!gedeeld && gedeeld.length === 1 && gedeeld[0].name === '20261201 Klaar.txt' && /1 bestand; 1 zonder notitie overgeslagen\./.test(mld()) && !w.eval('gedaanStand.kies'), mld());
     w.close();
   }
+  /* 5zFN. Instelbare menu's (16 dec): Instellingen › Menu's met Menu in Lijsten (iconen en regels apart) en Menu in
+     Gedaan; aan/uit en verslepen; per apparaat bewaard; vegen bepaalt het menu niet meer; de sneltoetsen en de knoppen
+     bij de muis werken ook voor wat uit het menu is gehaald. */
+  if (deel("5zFN instelbare menu's (16 dec)")) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'mn001', velden: { naam: 'Met link', link: 'https://example.org' } },
+      { actie: 'nieuw', soort: 'item', id: 'mn002', velden: { naam: 'Klaar ding', klaar: '2026-12-16T09:00' } }], huis)); await stil(60);
+    d.getElementById('tab-instellingen').click(); await stil(100);
+    const blok = d.querySelector('#scherm-instellingen .blok[data-klap="menus"]');
+    const vorm = (id) => [...d.getElementById(id).querySelectorAll('.sleeprij')].map((r) => r.dataset.id + (r.querySelector('.schakel').getAttribute('aria-checked') === 'true' ? '+' : '-')).join();
+    controle("Instellingen: een eigen groep Menu's met de iconen, de regels van Lijsten en het menu van Gedaan; de knoppen bij de muis staan er ook", !!blok && /Menu's/.test(blok.querySelector('h2').textContent)
+      && vorm('menuIconenLijst') === 'vandaag+,vast1+,priohoog+,priolaag+' && vorm('menuLijstenLijst') === 'vink+,vinkvolg+,lezen+,lijst+,inbox+,link+,uitgesteld+,weg+' && vorm('menuGedaanLijst') === 'terug+,lezen+,volg+,weg+'
+      && !!blok.querySelector('#muisbalkLijst') && !!blok.querySelector('#muisknoppenVeld'), vorm('menuLijstenLijst'));
+    const sw = (lijst, c) => d.querySelector('#' + lijst + ' .sleeprij[data-id="' + c + '"] .schakel');
+    sw('menuLijstenLijst', 'link').click(); await stil(30); sw('menuIconenLijst', 'vandaag').click(); await stil(30); sw('menuGedaanLijst', 'volg').click(); await stil(30);
+    { const g = d.querySelectorAll('#menuLijstenLijst .sleeprij')[7].querySelector('.greep'); g.dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientY: 500 })); w.dispatchEvent(new w.MouseEvent('pointermove', { bubbles: true, cancelable: true, clientY: 500 - 7 * 56 })); w.dispatchEvent(new w.MouseEvent('pointerup', { bubbles: true, cancelable: true, clientY: 500 - 7 * 56 })); await stil(60); }
+    controle('aan/uit en verslepen (Verwijderen bovenaan gezet): bewaard per apparaat', /^weg\+,vink\+/.test(vorm('menuLijstenLijst')) && /link-/.test(vorm('menuLijstenLijst'))
+      && /priolaag\+,weg\+,vink\+.*link-/.test((await w.__doen.kvGet('menuLijsten')) || '') && /vandaag-/.test((await w.__doen.kvGet('menuLijsten')) || '') && /volg-/.test((await w.__doen.kvGet('menuGedaan')) || ''), vorm('menuLijstenLijst') + ' | ' + await w.__doen.kvGet('menuLijsten'));
+    w.eval("vegen.open.r = 'weg'; vegen.open.l = 'lijst'");
+    d.getElementById('tab-doen').click(); await stil(60); w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(40);
+    const rij = (id) => d.querySelector('.actierij[data-id="' + id + '"]');
+    const mk = (r) => w.eval('rijMenuKeuzes')(w.eval('veegActies')(r)).map((k) => (k === '-' ? '-' : k[0] === 'iconen' ? 'iconen:' + k[1].map((x) => x[3]).join('/') : k[3]));
+    const m1 = mk(rij('mn001'));
+    controle('het menu volgt de instelling, niet het vegen: Verwijderen eerst, geen Volg link, geen Vandaag in de iconen', m1.join() === 'iconen:vast1/priohoog/priolaag,-,weg,vink,vinkvolg,lezen,lijst,inbox,uitgesteld', m1.join());
+    controle('de knoppen bij de muis en de sneltoetsen kennen ook wat uit het menu is (Volg link)', !!w.eval('regelKeuze')(rij('mn001'), 'link'));
+    w.eval('vegen = vegenLezen(null)');
+    d.getElementById('tab-gedaan').click(); await stil(80);
+    const g2 = d.querySelector('#gedaanScherm .gedaanrij[data-id="mn002"]'), m2 = g2 ? mk(g2) : [];
+    controle('Gedaan: het eigen menu, zonder Volgen (uitgezet)', m2.join() === 'terug,lezen,weg', m2.join());
+    w.close();
+  }
 };

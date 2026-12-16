@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-p+pP4/2vrSJTDBW0nYcAMrdTlHC1o2ZVbSzKMdRhB3g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-f7dKdZVHwB1FXWwP47/6X2f71i9Lb2s7lbqmeoeRfeo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -729,7 +729,7 @@
   .maprij.huidig{box-shadow:inset 6px 0 0 var(--streep)}
   .maprij.zonder .nm{color:var(--grijs)}
   .muisbalklijst{margin-top:8px}
-  .muisbalklijst .rij{min-height:48px;padding-right:2px;background:var(--oppervlak)}
+  .muisbalklijst .rij{min-height:56px;padding-right:2px;background:var(--oppervlak)}
   .muisbalklijst .mbic{width:28px;display:flex;justify-content:center;flex-shrink:0}
   .sleeprij.sleept,.maprij.sleept{position:relative;z-index:2;box-shadow:0 4px 14px rgba(var(--schaduw-rgb),.25)}
   /* Kleuren: alle acht op één rij, van de linker- tot de rechterrand van de velden; tikvlak 44 px, het rondje
@@ -1009,8 +1009,6 @@
         <div class="veld"><span class="label2">Sorteren</span><div class="dagen" id="sorteerStandaard" role="radiogroup" aria-label="Sorteren"></div></div>
         <div class="veld"><span class="label2">Gedaan opent met</span><div class="dagen" id="gedaanOpen" role="radiogroup" aria-label="Gedaan opent met"></div></div>
         <div class="veld"><span class="label2">Gedaan met vlagfilter</span><div class="dagen" id="gedaanVlag" role="radiogroup" aria-label="Gedaan met vlagfilter"></div></div>
-        <div class="veld" id="muisknoppenVeld" hidden><span class="label2">Knoppen bij de muis</span><div class="dagen" id="muisknoppenKeuze" role="radiogroup" aria-label="Knoppen bij de muis"></div></div>
-        <div class="kaart muisbalklijst" id="muisbalkLijst" role="group" aria-label="Welke knoppen bij de muis" hidden></div>
         <div class="veld" id="hintsVeld" hidden><span class="label2">Hints bij knoppen</span><div class="dagen" id="hintsKeuze" role="radiogroup" aria-label="Hints bij knoppen"></div></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="nieuwItemLabel">Nieuw item</span><button class="mveld" id="nieuwItem" type="button" aria-labelledby="nieuwItemLabel nieuwItem" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -1042,6 +1040,18 @@
         <div class="rij"><span class="label" id="zoomLabel">Inzoomen</span><button class="schakel" id="swZoom" type="button" role="switch" aria-labelledby="zoomLabel"></button></div>
         <div class="rij"><span class="label" id="perKeerLabel">Rijen per keer</span><button class="mveld" id="perKeer" type="button" aria-labelledby="perKeerLabel perKeer" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="donkerLabel">Donker</span><button class="mveld" id="donkerStand" type="button" aria-labelledby="donkerLabel donkerStand" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+      </div>
+    </div>
+    <div class="blok" data-klap="menus">
+      <div class="kopbalk"><h2>Menu's</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
+      <div class="kaart">
+        <div class="veld"><span class="label2" id="menuLijstenLabel">Menu in Lijsten</span></div>
+        <div class="kaart muisbalklijst" id="menuIconenLijst" role="group" aria-label="Menu in Lijsten: de iconen bovenaan"></div>
+        <div class="kaart muisbalklijst" id="menuLijstenLijst" role="group" aria-label="Menu in Lijsten: de regels"></div>
+        <div class="veld"><span class="label2">Menu in Gedaan</span></div>
+        <div class="kaart muisbalklijst" id="menuGedaanLijst" role="group" aria-label="Menu in Gedaan"></div>
+        <div class="veld" id="muisknoppenVeld" hidden><span class="label2">Knoppen bij de muis</span><div class="dagen" id="muisknoppenKeuze" role="radiogroup" aria-label="Knoppen bij de muis"></div></div>
+        <div class="kaart muisbalklijst" id="muisbalkLijst" role="group" aria-label="Welke knoppen bij de muis" hidden></div>
       </div>
     </div>
     <div class="blok" data-klap="vegen">
@@ -1085,7 +1095,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352960-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352960-004</div>
   </section>
 </main>
 
@@ -3832,6 +3842,8 @@ const KEUZES = {
   alleenWifi: { lees: (v) => { alleenWifi = v === '1'; }, waarde: () => (alleenWifi ? '1' : ''), leeg: () => { alleenWifi = false; } },
   syncPauze: { lees: (v) => { syncPauze = SYNC_PAUZES.indexOf(+v) !== -1 ? +v : SYNC_PAUZE; }, waarde: () => (syncPauze === SYNC_PAUZE ? '' : String(syncPauze)), leeg: () => { syncPauze = SYNC_PAUZE; } },
   muisknoppen: { lees: (v) => { muisknoppen = v !== '0'; }, waarde: () => (muisknoppen ? '' : '0'), leeg: () => { muisknoppen = true; } },
+  menuLijsten: { lees: (v) => { menuKeuze.lijsten = menuLees('lijsten', v); }, waarde: () => { const t = muisbalkTekst(menuKeuze.lijsten); return t === menuStd.lijsten ? '' : t; }, leeg: () => { menuKeuze.lijsten = menuLees('lijsten', ''); } },
+  menuGedaan: { lees: (v) => { menuKeuze.gedaan = menuLees('gedaan', v); }, waarde: () => { const t = muisbalkTekst(menuKeuze.gedaan); return t === menuStd.gedaan ? '' : t; }, leeg: () => { menuKeuze.gedaan = menuLees('gedaan', ''); } },
   muisbalk: { lees: (v) => { muisbalk = muisbalkLees(v); }, waarde: () => { const t = muisbalkTekst(muisbalk); return t === muisbalkTekst(muisbalkLees('')) ? '' : t; }, leeg: () => { muisbalk = muisbalkLees(''); } },
   gedaanVlag: { lees: (v) => { gedaanVlag = v === '1'; }, waarde: () => (gedaanVlag ? '1' : ''), leeg: () => { gedaanVlag = false; } },
   gedaanOpen: { lees: (v) => { gedaanOpen = v === 'recent' || v === 'vandaag' ? 'vandaag' : v === 'week' || v === 'vorige' ? v : 'twee'; }, waarde: () => (gedaanOpen === 'twee' ? '' : gedaanOpen), leeg: () => { gedaanOpen = 'twee'; } },
@@ -4269,6 +4281,19 @@ function muisbalkLees(v) {
 }
 const muisbalkTekst = (lijst) => lijst.map(([c, aan]) => c + (aan ? '+' : '-')).join(',');
 let muisbalk = muisbalkLees('');
+/* De menu's van een regel (rechtsklik of lang indrukken; per apparaat): welke keuzes en in welke volgorde, los van
+   vegen. Lijsten: eerst de iconen (één rij boven de streep), dan de regels; Gedaan: alleen regels. Zelfde vorm als de
+   knoppen bij de muis; standaard alles aan, in de volgorde van vroeger. */
+const MENU_ICONEN = ['vandaag', 'vast1', 'priohoog', 'priolaag'];
+const MENU_CODES = { lijsten: MENU_ICONEN.concat(['vink', 'vinkvolg', 'lezen', 'lijst', 'inbox', 'link', 'uitgesteld', 'weg']), gedaan: ['terug', 'lezen', 'volg', 'weg'] };
+function menuLees(soort, v) {
+  const codes = MENU_CODES[soort], uit = [];
+  for (const deel of String(v || '').split(',')) { const c = deel.slice(0, -1), aan = deel.slice(-1); if (codes.indexOf(c) !== -1 && (aan === '+' || aan === '-') && !uit.some((x) => x[0] === c)) uit.push([c, aan === '+']); }
+  for (const c of codes) if (!uit.some((x) => x[0] === c)) uit.push([c, true]);
+  return uit;
+}
+const menuStd = { lijsten: muisbalkTekst(menuLees('lijsten', '')), gedaan: muisbalkTekst(menuLees('gedaan', '')) };
+const menuKeuze = { lijsten: menuLees('lijsten', ''), gedaan: menuLees('gedaan', '') };
 let muisknoppen = true;      // Knoppen bij de muis (per apparaat): op de regel onder de muis of met de focus; alleen met een muis
 let hints = true;            // Hints bij knoppen (per apparaat): de naam en sneltoets als je er met de muis op staat; alleen met een muis
 let gedaanVlag = false;      // Gedaan (per apparaat): openen met het vlagfilter aan (alleen als je iets volgt)
@@ -7679,6 +7704,7 @@ function veegActies(r) {
     const ic = { terug: bron === 'item' ? 'opn' : 'inb', weg: 'weg', lezen: 'not', menu: 'menu' }, naam = (w) => (w === 'terug' ? (bron === 'item' ? 'Terugzetten' : 'Opnieuw') : '');
     const gx = bron === 'item' ? gedaanRegel(id, bron) : null;
     return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)), lezen: doe.lezen, merk: null,
+      menu: 'gedaan',
       volg: gx ? { naam: gx.volg ? 'Niet meer volgen' : 'Volgen', doe: () => volgWissel(gx.a), aan: !!gx.volg } : null,
       terug: veegGebaar('terug', doe, ic, naam('terug')), // voor de knoppen bij de muis
       weg: veegGebaar('weg', doe, ic, '') }; // in het menu (rechtsklik) altijd Verwijderen
@@ -7704,6 +7730,9 @@ function veegActies(r) {
   const naam = (w) => (w === 'vink' && weg ? 'Terugzetten' : w === 'terug' ? 'Terugzetten' : '');
   return { r: veegGebaar(g.r, doe, ic, naam(g.r)), l: veegGebaar(g.l, doe, ic, naam(g.l)), h: veegGebaar(g.h, doe, ic, naam(g.h)), d: veegGebaar(g.d, doe, ic, naam(g.d)),
     lezen: doe.lezen, merk: a.open && !weg ? { id: a.id, b: inMap ? r.dataset.b : undefined } : null,
+    menu: gedaan ? 'gedaan' : 'lijsten', // welk instelbaar menu (Instellingen › Menu's)
+    terug: gedaan || weg ? veegGebaar('terug', doe, ic, 'Terugzetten') : null, // net afgevinkt of gedaan: Terugzetten
+    weg: gedaan ? veegGebaar('weg', doe, ic, '') : null,
     lijst: a.open && !weg && lijst ? veegGebaar('lijst', doe, ic, '') : null, // in het menu altijd Welke lijst?
     /* Zonder map (en er zijn mappen): Welke map? kiest en verplaatst meteen. */
     /* Een open item met een link: Volg link in het menu, onder Welke lijst?. */
@@ -7904,7 +7933,26 @@ const MENU_IC = { vink: () => icoon('VINK_WIT', { kleur: ACCENT, maat: 28 }), le
   bewerk: () => icoon('POTLOOD', { kleur: ACCENT, maat: 20 }), fav: () => STER_GEEL(true, 20),
   weg: () => icoon('PRULLENBAK', { kleur: KLEUR.rood, maat: 24 }), map: () => MAP_IC(ACCENT, true, 20), link: () => icoon('EXTERN', { maat: 20 }).replace('stroke="currentColor"', 'stroke="' + ACCENT + '"'), // in de accentkleur, zoals de andere
   herhaal: () => icoon('HERHAAL_IC', { kleur: FILTER_KLEUR.herhaal, maat: 20 }) };
-function rijMenuKeuzes(act) {
+/* Een regel van het instelbare menu (Lijsten of Gedaan) bij een code, of null als die hier niet kan. */
+function menuRegel(act, code) {
+  const k = (ic, o, w) => (o ? [ic, o.naam, o.doe, w] : null);
+  switch (code) {
+    case 'vink': return act.af ? k(MENU_IC.vink(), act.af, 'vink') : act.terug ? k(MENU_IC.terug(), act.terug, 'terug') : null; // net afgevinkt: Terugzetten op die plek
+    case 'terug': return act.terug ? k(MENU_IC[act.terug.icoon === 'inb' ? 'inb' : 'terug'](), act.terug, 'terug') : null; // Opnieuw (gearchiveerd): het inbox-icoon
+    case 'vinkvolg': return k(MENU_IC.volg(), act.vinkVolg, 'vinkvolg');
+    case 'lezen': return act.lezen ? [MENU_IC.lezen(), 'Leesvenster', act.lezen, 'lezen'] : null;
+    case 'lijst': return act.lijst ? k(MENU_IC.lijst(), act.lijst, 'lijst') : k(MENU_IC.map(), act.map, 'map');
+    case 'inbox': return k(MENU_IC.inb(), act.inbox, 'inbox');
+    case 'link': return k(MENU_IC.link(), act.link, 'link');
+    case 'uitgesteld': return k(MENU_IC.uitgesteld(), act.uitgesteld, 'uitgesteld');
+    case 'volg': return k(MENU_IC.volg(), act.volg, 'volg');
+    case 'weg': return k(MENU_IC.weg(), act.wegOnder || act.weg, 'weg');
+    default: return null;
+  }
+}
+/* alles: zonder de instelling (alle keuzes, vaste volgorde), voor de knoppen bij de muis en de sneltoetsen. */
+function rijMenuKeuzes(act, alles) {
+  if (act.menu === 'lijsten' || act.menu === 'gedaan') return instelMenu(act, alles);
   const uit = [];
   /* Naar rechts, naar links, vasthouden, dubbelklik: elke handeling één keer; Niets niet. */
   for (const g of [act.r, act.l, act.h, act.d]) {
@@ -7923,6 +7971,28 @@ function rijMenuKeuzes(act) {
   if (act.link) uit.push([MENU_IC.link(), act.link.naam, act.link.doe, 'link']);
   if (act.uitgesteld) uit.push([MENU_IC.uitgesteld(), act.uitgesteld.naam, act.uitgesteld.doe, 'uitgesteld']);
   if (act.merk) {
+    const rij = iconenRij(act);
+    if (rij) uit.unshift(['iconen', rij], '-');
+  }
+  /* Verwijderen altijd als laatste, ook als vegen, vasthouden of dubbelklik erop staat; bij een open item met een lijn erboven. */
+  const weg = act.wegOnder || act.weg;
+  if (weg) { if (act.merk && uit.length) uit.push('-'); uit.push([MENU_IC.weg(), weg.naam, weg.doe, 'weg']); }
+  return uit;
+}
+/* Het instelbare menu: de iconen (aan, in de gekozen volgorde) als één rij boven de streep, dan de regels. */
+function instelMenu(act, alles) {
+  const lijst = alles ? menuLees(act.menu, '') : menuKeuze[act.menu], uit = [];
+  if (act.merk) {
+    const rij = iconenRij(act);
+    if (rij) { const op = lijst.filter(([c, aan]) => aan && MENU_ICONEN.includes(c)).map(([c]) => rij.find((x) => x[3] === c)).filter(Boolean); if (op.length) uit.push(['iconen', op], '-'); }
+  }
+  for (const [c, aan] of lijst) { if (!aan || MENU_ICONEN.includes(c)) continue; const k = menuRegel(act, c); if (k) uit.push(k); }
+  if (uit.length > 2 && uit[uit.length - 1][3] === 'weg' && act.merk) uit.splice(uit.length - 1, 0, '-'); // Verwijderen als laatste: een lijn erboven
+  return uit;
+}
+/* De rij iconen van een open item: Vandaag, punaise, Belangrijk, Onbelangrijk (of null). */
+function iconenRij(act) {
+  {
     const { id, b } = act.merk, it = itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
     if (it) {
       /* Compact: de standen als een rij iconen bovenaan; de handelingen blijven regels met tekst. drie schakelaars zonder kader (punaise, belangrijk, onbelangrijk): aan is in kleur, uit grijs; neutraal
@@ -7934,13 +8004,10 @@ function rijMenuKeuzes(act) {
          notitie (geen datum) en niet bij een herhalende actie met een periode (de reeks zou per dag verder lopen). */
       if (it.soort !== 'notitie' && !(it.herhaal && it.datum && periodeSoort(it.datum) !== 'dag')) { const dag = datumTekst(new Date()), op = it.datum === dag && !it.uitgesteld;
         rij.unshift(['<span class="vandaagic' + (op ? '' : ' uit') + '">' + svgIcoon(VANDAAG_PAD, 'currentColor', 22) + '</span>', 'Vandaag', () => { if (!op) actieVandaag(id, dag, b); }, 'vandaag', op]); }
-      uit.unshift(['iconen', rij], '-');
+      return rij;
     }
   }
-  /* Verwijderen altijd als laatste, ook als vegen, vasthouden of dubbelklik erop staat; bij een open item met een lijn erboven. */
-  const weg = act.wegOnder || act.weg;
-  if (weg) { if (act.merk && uit.length) uit.push('-'); uit.push([MENU_IC.weg(), weg.naam, weg.doe, 'weg']); }
-  return uit;
+  return null;
 }
 /* klaar: de keuzes zelf (het menu van een filterknop), in plaats van die van een regel. */
 function rijMenuOpen(r, x, y, act, klaar) {
@@ -9912,7 +9979,7 @@ function eersteRegel() { const s = lijstStops(); return naarStop(s.find((el) => 
 /* Een toets op een regel doet wat de keuze met die code in het menu van de regel doet (dezelfde bron als het menu). */
 const REGEL_TOETS = { '^': 'vast1', '!': 'priohoog', '-': 'priolaag', u: 'uitgesteld', i: 'inbox', l: 'lijst', r: 'lezen', Delete: 'weg' };
 function regelRegel(rij, code, act) {
-  const alle = []; for (const k of rijMenuKeuzes(act)) { if (k === '-') continue; if (k[0] === 'iconen') alle.push(...k[1]); else alle.push(k); }
+  const alle = []; for (const k of rijMenuKeuzes(act, true)) { if (k === '-') continue; if (k[0] === 'iconen') alle.push(...k[1]); else alle.push(k); }
   let k = alle.find((x) => x[3] === code);
   if (!k && code === 'lijst') k = alle.find((x) => x[3] === 'map'); // zonder map: Welke map?
   return k || null;
@@ -9974,6 +10041,35 @@ function tekenMuisbalk() {
   focusOpPlek(fp);
 }
 slepenAan($('muisbalkLijst'), (volgorde) => { muisbalk = volgorde.map((c) => muisbalk.find((x) => x[0] === c)).filter(Boolean); keuzeBewaren('muisbalk'); balkWeg(); tekenMuisbalk(); });
+/* Instellingen › Menu's: per keuze een schakelaar en een greep om te verslepen; in Lijsten de iconen en de regels
+   apart (de iconen staan altijd als één rij bovenaan). Namen en iconen zoals bij de knoppen bij de muis. */
+const MENU_KNOP = { terug: { naam: 'Terugzetten of Opnieuw', ic: () => MENU_IC.terug() }, volg: { naam: 'Volgen', ic: () => MENU_IC.volg() } };
+const menuKnop = (c) => MENU_KNOP[c] || BALK_KNOP[c];
+const MENU_DEEL = [['menuIconenLijst', 'lijsten', true], ['menuLijstenLijst', 'lijsten', false], ['menuGedaanLijst', 'gedaan', null]];
+function tekenMenus() {
+  for (const [elId, soort, iconen] of MENU_DEEL) {
+    const el = $(elId), fp = focusPlek(el);
+    el.textContent = '';
+    for (const [code, aan] of menuKeuze[soort]) {
+      if (iconen !== null && MENU_ICONEN.includes(code) !== iconen) continue;
+      const k = menuKnop(code), r = document.createElement('div'); r.className = 'rij sleeprij'; r.dataset.id = code;
+      r.innerHTML = '<span class="mbic" aria-hidden="true">' + k.ic() + '</span><span class="label"></span><button class="schakel" type="button" role="switch"></button><span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>';
+      r.querySelector('.label').textContent = k.naam;
+      const sw = r.querySelector('.schakel'); sw.setAttribute('aria-checked', String(aan)); sw.setAttribute('aria-label', k.naam);
+      sw.addEventListener('click', () => { menuKeuze[soort] = menuKeuze[soort].map((x) => (x[0] === code ? [code, !x[1]] : x)); keuzeBewaren(soort === 'lijsten' ? 'menuLijsten' : 'menuGedaan'); tekenMenus(); });
+      el.appendChild(r);
+    }
+    focusOpPlek(fp);
+  }
+}
+for (const [elId, soort, iconen] of MENU_DEEL) {
+  slepenAan($(elId), (volgorde) => {
+    const deel = volgorde.map((c) => menuKeuze[soort].find((x) => x[0] === c)).filter(Boolean);
+    const rest = menuKeuze[soort].filter((x) => !volgorde.includes(x[0]));
+    menuKeuze[soort] = iconen === false ? rest.concat(deel) : deel.concat(rest); // in Lijsten: de iconen vooraan, de regels erna
+    keuzeBewaren(soort === 'lijsten' ? 'menuLijsten' : 'menuGedaan'); tekenMenus();
+  });
+}
 function balkWeg() { if (balk.el) balk.el.remove(); if (balk.rij) balk.rij.classList.remove('metbalk'); balk.rij = null; balk.doen = []; }
 function balkBij(rij) {
   if (rij === balk.rij && (!rij || balk.el.parentNode === rij)) return;
@@ -12383,7 +12479,7 @@ function tekenInstellingen() {
   if (!centraalModel) return;
   const fp = focusPlek($('scherm-instellingen')); // een keuze met Enter of spatie houdt de focus
   $('hintsVeld').hidden = !metMuis(); // alleen op een apparaat met een muis
-  $('muisknoppenVeld').hidden = !metMuis(); tekenMuisbalk();
+  $('muisknoppenVeld').hidden = !metMuis(); tekenMuisbalk(); tekenMenus();
   $('alleenWifiVeld').hidden = !verbindingSoort(); // alleen als de browser het soort verbinding meldt (Android)
   $('syncPauzeMobielVeld').hidden = !verbindingSoort(); // idem: zonder melding geldt altijd wifi
   syncAdvies();

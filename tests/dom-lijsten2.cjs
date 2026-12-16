@@ -338,10 +338,10 @@ module.exports = async () => {
     { await zetVegen({ h: 'niets', d: 'lijst' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
       await zetVegen({ d: 'lezen' }); const m7 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
       await zetVegen({ h: 'lijst', d: 'niets' });
-      controle('vasthouden op Niets, dubbelklik op Welke lijst?: die in het menu; dubbel (al via vegen) maar één keer (6 dec)', /^\w+BelangrijkOnbelangrijk,\|,Afronden,Afronden en volgen,Leesvenster,Welke lijst\?,Naar inbox,Uitstellen,\|/.test(m6) && /^\w+BelangrijkOnbelangrijk,\|,Afronden,Afronden en volgen,Leesvenster,Naar inbox,Uitstellen,\|/.test(m7), [m6, m7]); }
+      controle('het menu hangt niet meer af van vegen (16 dec: instelbaar in Menu\'s): met andere gebaren hetzelfde menu, elke keuze één keer', m6 === m7 && m6.split(',').filter((x) => x === 'Leesvenster').length === 1, m6 + ' / ' + m7); }
     await slaap(1800); await stil(30);
     await zetVegen({ r: 'lezen' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
-    controle('naar rechts en naar links allebei Leesvenster: één keer', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && m6.split(',').indexOf('Afronden') === -1, m6);
+    controle('naar rechts en naar links allebei Leesvenster: één keer in het menu, en Afronden staat er gewoon (het menu volgt Menu\'s, niet vegen; 16 dec)', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && m6.split(',').indexOf('Afronden') !== -1, m6);
     w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: new Date(Date.now() - 864e5).toISOString().slice(0, 16) }]); await stil(30);
     w.eval("gedaanOpenen()"); await stil(40); await archiefOpen(d);
     const m7 = await menu(rij('Fiets')), weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen');

@@ -46,7 +46,7 @@ module.exports = async () => {
     wG.eval('logboekOpenen()'); await stil(50);
     const kop = dG.querySelector('#backupScherm .kopbalk');
     { const waar = [...dG.querySelectorAll('#scherm-instellingen .pertel')].map((x) => (x.closest('.kopbalk') ? 'kop:' + x.closest('.kopbalk').querySelector('h2').textContent : 'regel:' + x.closest('.label').textContent.trim())).join();
-      controle('per telefoon: telefoontje bij Lijsten, Notities (13 dec), Weergave (3 dec), Vegen (6 dec), Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Lijsten,kop:Notities,kop:Weergave,kop:Vegen,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op dit apparaat'), waar); }
+      controle('per telefoon: telefoontje bij Lijsten, Notities (13 dec), Weergave (3 dec), Menu\'s (16 dec), Vegen (6 dec), Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Lijsten,kop:Notities,kop:Weergave,kop:Menu\'s,kop:Vegen,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op dit apparaat'), waar); }
     controle('logboek: kop "Regels" met alleen het getal', kop.querySelector('h3').textContent === 'Regels' && kop.querySelector('.tal').textContent === '25', kop.textContent);
     wG.close();
   }
@@ -436,7 +436,7 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#scherm-instellingen .blok[data-klap]')];
     const open = () => blokken().filter((b) => !b.querySelector('.kaart').hidden).map((b) => b.dataset.klap).join();
     const ak = () => d.getElementById('instAllesKlappen');
-    controle('standaard alles dicht (9 blokken, Synchroniseren ook; 13 dec: Notities erbij); alles klappen in de kop van Synchroniseren', blokken().length === 9 && open() === '' && !!ak() && ak().closest('.blok').dataset.klap === 'sync' && ak().getAttribute('aria-label') === 'Alles openklappen', [blokken().length, open()]);
+    controle('standaard alles dicht (10 blokken, Synchroniseren ook; 13 dec: Notities erbij; 16 dec: Menu\'s); alles klappen in de kop van Synchroniseren', blokken().length === 10 && open() === '' && !!ak() && ak().closest('.blok').dataset.klap === 'sync' && ak().getAttribute('aria-label') === 'Alles openklappen', [blokken().length, open()]);
     const kop = (k) => d.querySelector('#scherm-instellingen .blok[data-klap="' + k + '"] > .kopbalk');
     kop('weergave').querySelector('h2').click(); await stil(30);
     const pijl = kop('weergave').querySelector('.klappijl');
@@ -446,7 +446,7 @@ module.exports = async () => {
     ak().click(); await stil(30);
     const allesOpen = open(), lab = ak().getAttribute('aria-label');
     ak().click(); await stil(30);
-    controle('alles klappen: alles open (dan "Alles dichtklappen"), nog eens: alles dicht', allesOpen === 'sync,lijsten,notities,weergave,vegen,bewaren,lokaal,gegevens,app' && lab === 'Alles dichtklappen' && open() === '', [allesOpen, lab, open()]);
+    controle('alles klappen: alles open (dan "Alles dichtklappen"), nog eens: alles dicht', allesOpen === 'sync,lijsten,notities,weergave,menus,vegen,bewaren,lokaal,gegevens,app' && lab === 'Alles dichtklappen' && open() === '', [allesOpen, lab, open()]);
     kop('bewaren').click(); await stil(30); w.close();
     w = await start(od, true, idb); await rust(800); d = w.document;
     controle('per apparaat onthouden: na opnieuw starten staat Bewaren open', open() === 'bewaren', open());

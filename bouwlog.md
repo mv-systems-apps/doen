@@ -1583,3 +1583,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Op de laptop stond een melding 7 px (bij een smal venster 15 px) naar rechts: #meldingen ligt buiten main en had
   geen scrollbalkruimte. Nu over de volle breedte met scrollbar-gutter en de meldingen zelf 612 px, zoals de kaarten.
   Opmaakcontrole met een vaste scrollbalk (faalt op de oude code).
+
+## 18gg — 1352960-004: instelbare menu's (16 dec)
+- Op verzoek: het menu van een regel los van vegen en instelbaar, zoals de knoppen bij de muis. MENU_CODES, menuLees,
+  menuKeuze (KEUZES.menuLijsten/menuGedaan), menuRegel, instelMenu, iconenRij (uit rijMenuKeuzes gehaald); veegActies
+  geeft menu ('lijsten'/'gedaan'), terug en weg. rijMenuKeuzes(act, true) geeft alles (voor regelRegel: knoppen bij de
+  muis en sneltoetsen). Instellingen: nieuwe groep Menu's (menuIconenLijst, menuLijstenLijst, menuGedaanLijst, tekenMenus)
+  met de knoppen bij de muis erbij (uit de groep Lijsten). Kaarten en mappen houden hun menu zoals het was.
+- Nieuw deel 5zFN (faalt op de oude code); 5 mutaties "menu: …", alle gevangen; mutatie "rijmenu: de standen weer als
+  regels onderaan" naar het nieuwe anker.
+- Rijen in de lijsten van Menu's en Knoppen bij de muis 56 px hoog (zoals de andere rijen in Instellingen). Oude tests in
+  lijsten2 (menu volgde het vegen) en app (aantal groepen in Instellingen) aangepast.
