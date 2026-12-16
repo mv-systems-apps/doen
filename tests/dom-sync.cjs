@@ -1150,7 +1150,11 @@ module.exports = async () => {
       controle('uit: op mobiel netwerk gaat een wijziging gewoon naar OneDrive', od.puts > p0 && w.__doen.wachtrij.length === 0, od.puts - p0 + ' ' + w.__doen.wachtrij.length); }
     keuzes()[1].click(); await stil(80);
     controle('aan gezet: bewaard op dit apparaat', w.eval('alleenWifi') === true && (await w.__doen.kvGet('alleenWifi')) === '1');
-    const p1 = od.puts, v1 = od.verzoeken.length; nieuw('iw002', 'Twee'); await rust(2500);
+    /* Niet een vaste tijd wachten (16 dec: soms nog vóór de syncronde, dan stond er nog de tijd): tot het wolkje
+       "wacht op wifi" toont, hooguit 6 s, en daarna nog even voor wat er mis zou kunnen gaan. */
+    const p1 = od.puts, v1 = od.verzoeken.length; nieuw('iw002', 'Twee');
+    for (let t = 0; t < 60 && wolk() !== 'wacht op wifi · 1'; t++) await rust(100);
+    await rust(500);
     controle('aan, op mobiel netwerk: niets verstuurd en niets opgehaald; de wijziging wacht op het apparaat; het wolkje zegt "wacht op wifi · 1"', od.puts === p1 && od.verzoeken.length === v1 && w.__doen.wachtrij.length === 1 && wolk() === 'wacht op wifi · 1' && w.__doen.acties.some((a) => a.naam === 'Twee'), [od.puts - p1, od.verzoeken.length - v1, w.__doen.wachtrij.length, wolk()].join(' '));
     d.getElementById('btnSyncNu').click(); await rust(2500);
     controle('Nu synchroniseren: één keer toch (de wijziging staat in OneDrive, het wolkje toont weer een tijd)', od.puts > p1 && w.__doen.wachtrij.length === 0 && /Twee/.test(od.bestanden['doen.json'].tekst) && /^\d\d:\d\d$/.test(wolk()), [od.puts - p1, w.__doen.wachtrij.length, wolk()].join(' '));

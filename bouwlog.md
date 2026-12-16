@@ -1552,3 +1552,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   in Chromium gemaakt en met Pythons zipfile gecontroleerd.
 - Op verzoek: in het menu van een regel Volg link boven Uitstellen.
 - Op verzoek teruggedraaid: Bewaren als tekst in het leesvenster weer direct links van het kruisje.
+- Na de nachtrun (16 dec): 5zEN wacht na de wijziging op mobiel netwerk tot het wolkje "wacht op wifi · 1" toont
+  (hooguit 6 s, dan nog 0,5 s) in plaats van vast 2,5 s; 10× los groen, de wifi-mutaties blijven gevangen. Alleen de test.
