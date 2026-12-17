@@ -1124,6 +1124,19 @@ module.exports = async () => {
       [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Datum invoegen').click(); await stil(40);
       controle('rechtermuismenu, Datum invoegen: de datum op de plek van de cursor', v.value.startsWith(w.eval('datumKort(new Date())') + 'bel '), JSON.stringify(v.value));
       w.eval('actieDicht()'); await stil(40); const k = d.getElementById('keuze'); if (k) { const wg = [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Weggooien'); if (wg) wg.click(); } await stil(40); }
+    /* 5zFT (17 dec, gemeld): rechtsklikken tijdens het bewerken zette de notitie in de leesstand (het menu kreeg de
+       focus). Nu blijft hij in de bewerkstand; Escape: de cursor terug op zijn plek; Bewerken stoppen: wel de leesstand. */
+    { w.__doen.actieOpenen('sn001'); await stil(80); const v = d.getElementById('actieNotitie'), leest = () => v.parentNode.classList.contains('leest');
+      v.focus(); v.value = 'regel een\nregel twee'; v.dispatchEvent(new w.Event('input')); v.setSelectionRange(6, 6);
+      w.eval('metMuis = () => true'); v.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 200 })); await stil(20);
+      const knop = d.querySelector('.rijmenu button'); if (knop) knop.focus(); v.dispatchEvent(new w.FocusEvent('blur')); await stil(40);
+      controle('5zFT rechtsklik tijdens het bewerken: de notitie blijft in de bewerkstand zolang het menu open is', !!d.querySelector('.rijmenu') && !leest());
+      w.eval('rijMenuDicht()'); await stil(40);
+      controle('5zFT menu dicht zonder keuze: weer bewerken, de cursor op zijn plek', d.activeElement === v && !leest() && v.selectionStart === 6, [d.activeElement && d.activeElement.id, leest(), v.selectionStart]);
+      v.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 200 })); await stil(20);
+      [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Bewerken').click(); await stil(60);
+      controle('5zFT Bewerken stoppen uit het menu: de leesstand', leest() && d.activeElement !== v);
+      w.eval('actieDicht()'); await stil(40); const k = d.getElementById('keuze'); if (k) { const wg = [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Weggooien'); if (wg) wg.click(); } await stil(40); }
     /* Gedaan-venster. */
     w.eval("gedaanBewerken('sh001')"); await stil(60);
     d.getElementById('lzNaam').focus(); alt('KeyL'); await stil(40);

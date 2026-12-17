@@ -1648,3 +1648,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeld met een vinklijst: in de leesstand verdween de lege regel tussen twee lijstjes (een .nrun met alleen "" is 0 px,
   een laatste "\n" geeft geen regel). Nu sluit() met een onzichtbaar teken (\u200b) als het blok op een lege regel eindigt;
   niet aan het eind van de notitie. Opmaakcontrole 0/1/2 regels ruimte (oud: 0/0/1).
+
+## 18gq — 1352961-004: notitie blijft bewerkbaar tijdens het rechtermuismenu (17 dec)
+- Gemeld: rechtsklik in een notitie zette hem in de leesstand (het menu kreeg de focus, blur → leesBij). Nu vak.inMenu
+  tijdens het menu (leesBij kijkt ernaar) en rijMenu.naDicht: na sluiten de focus terug in het vak (cursor op zijn plek),
+  of opnieuw de stand als je ergens anders bent gaan staan. Testen in 5zFB ("5zFT …"), mutaties "notitiemenu: …",
+  ankers "leesstand: …" bijgewerkt.
