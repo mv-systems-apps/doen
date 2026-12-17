@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-jKO5pVsskhUlb/RL5il5QztO4eHnAsfhu8O0YozayP8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-bhD/c7JGS6cCGduI13Jkpf50lXX8pg12xzqusEUPu/U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -21,7 +21,7 @@
     --accent:#334E68; --accent2:#486581; --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472; --archief:#4A5361;
     --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF; --veldrand:#C7D0DA;
     --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318; --rood-tekst:var(--rood); --wit:#FFFFFF;
-    --zoekmark:#FFE58A; --zoekmark-tekst:inherit; /* zoeken: het gevonden stuk (--markeer is het oplichten) */
+    --zoekmark:#FFE58A; --zoekmark-tekst:inherit; --zoekmark-vak:var(--zoekmark); /* zoeken: het gevonden stuk (--markeer is het oplichten) */
     /* grijzen en vlakken */
     --grijs-licht:#6B7482; --grijs-icoon:#8D96A6; --grijs-uit:#9AA0AA; --merk-uit:#A3ABB6; --knop-uit:#C9CDD5; --blauwgrijs:#9FB3C8;
     --kop-licht:#D9E2EC; --kop-icoon:#E6ECF2; --druk:#EEF1F5; --vlak:#EEF2F6; --kop-grijs:#EDEFF2;
@@ -42,7 +42,7 @@
   }
   /* Donkere modus (Instellingen, Weergave: Donker): dezelfde namen met donkere waarden. Mapkleuren, wit en geel blijven. */
   :root.donker{color-scheme:dark;
-    --zoekmark:#C9A93B; --zoekmark-tekst:#11161C;
+    --zoekmark:#C9A93B; --zoekmark-tekst:#11161C; --zoekmark-vak:#6B5A1E; /* in een invoerveld blijft de tekst licht: daar een donkerder geel (contrast 5,7) */
     --achter:#11161C; --oppervlak:#1B222B; --tekst:#E6EAF0; --zacht:#C3CBD5; --grijs:#98A3B0; --archief:#AEB8C4;
     --lijn:#2B3440; --rij:#222A34; --tint:#26303C; --veldrand:#3A4655; --accent:#9BBBDD;
     --merk-uit:#5B6573; --accent2:#B5CDE6; --accent-vlak:#3B6185; --accent2-vlak:#4A7198; --grijs-licht:#8C97A5; --grijs-icoon:#7D8897;
@@ -572,6 +572,10 @@
   .ntekst b,.notlees b{font-weight:700}
   /* Zoeken: het gevonden stuk als met een markeerstift; in donker gedempt, met donkere tekst. */
   mark{background:var(--zoekmark);color:var(--zoekmark-tekst);border-radius:2px;padding:0 1px}
+  .veld:has(> .zoeklaag){position:relative}
+  .zoeklaag{position:absolute;margin:0;border-style:solid;border-color:transparent;color:transparent;overflow:hidden;pointer-events:none}
+  .zoeklaag mark{color:transparent;padding:0;border-radius:0;background:var(--zoekmark-vak)} /* geen opvulling: dan schuift de tekst niet t.o.v. het vak */
+  #actieScherm .veld textarea.opzoeklaag,.veld textarea.opzoeklaag{position:relative;z-index:1;background:transparent}
   .actierij .notitie .ntekst,.keuzerij .notitie .ntekst{display:-webkit-box;-webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .notitie .ntags{display:flex;flex-wrap:wrap;column-gap:5px} /* één spatie: een _ blijft een _, dus de labels lopen niet in elkaar over */
   .notitie .link{cursor:pointer;white-space:nowrap}
@@ -1112,7 +1116,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-010</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-011</div>
   </section>
 </main>
 
@@ -7992,9 +7996,32 @@ document.addEventListener('click', (e) => {
 }, true);
 /* ---------- leesvenster ---------- */
 /* Het leesvenster (vegen naar links, lang indrukken, of een tik op het blaadje van een notitie). */
+/* Het zoekwoord van waar je een item opent (Lijsten of Gedaan, tijdens zoeken): ook in het leesvenster en het
+   bewerkscherm geel gemarkeerd. */
+function zoekQNu() { return !$('scherm-doen').hidden && lijstenStand.zoekQ ? lijstenStand.zoekQ : !$('scherm-gedaan').hidden && gedaanStand.zoekQ ? gedaanStand.zoekQ : ''; }
+/* Het naamveld kan zelf niets markeren: een laag achter het vak met dezelfde tekst, letter, maten en afbreking
+   (overgenomen van het vak zoals de browser het toont), alleen het geel te zien; het vak erboven doorzichtig. Bij de
+   eerste wijziging, of als het vak een andere maat krijgt, gaat de laag weg. */
+const LAAG_STIJL = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'wordSpacing', 'lineHeight', 'textIndent', 'textTransform', 'textAlign', 'whiteSpace', 'overflowWrap', 'wordBreak', 'tabSize',
+  'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius', 'boxSizing', 'backgroundColor'];
+function zoekLaag(vak, q) {
+  const oud = vak.previousElementSibling; if (oud && oud.classList.contains('zoeklaag')) { oud.remove(); vak.classList.remove('opzoeklaag'); }
+  if (!q || !vak.isConnected || !vak.offsetWidth) return;
+  const laag = document.createElement('div'); laag.className = 'zoeklaag'; laag.setAttribute('aria-hidden', 'true');
+  const cs = getComputedStyle(vak);
+  for (const p of LAAG_STIJL) laag.style[p] = cs[p];
+  laag.textContent = vak.value; markeerIn(laag, q, '');
+  if (!laag.querySelector('mark')) return;
+  vak.before(laag); vak.classList.add('opzoeklaag'); // eerst erin: dan is het veld de plek waartegen de laag staat
+  Object.assign(laag.style, { left: vak.offsetLeft + 'px', top: vak.offsetTop + 'px', width: vak.offsetWidth + 'px', height: vak.offsetHeight + 'px' });
+  const w = vak.offsetWidth, h = vak.offsetHeight;
+  const weg = () => { laag.remove(); vak.classList.remove('opzoeklaag'); vak.removeEventListener('input', weg); };
+  vak.addEventListener('input', weg); bijFormaatBij(laag, () => { if (vak.offsetWidth !== w || vak.offsetHeight !== h) weg(); });
+}
 function actieLezen(a) {
   uitgesteldTerugWeg(a);
   notitiePaneel(a, actieVol(a)); const k = $('keuze'); // geen punaise of prioriteit in het leesvenster: dat doen het regelmenu en het bewerkscherm
+  { const q = zoekQNu(); if (q && k) markeerIn(k, q, '.leesnaam, .notitievol .nregel > .notitie'); }
   if (k) tekstKnopBij(k, a.naam, a.notitie || '', ((a.rec && a.rec.op) || (a.rec && a.rec.klaar) || datumTekst(new Date())).slice(0, 10));
   if (k && a.open) { k.dataset.item = a.id; k.dataset.b = a.b || ''; } // een tik op een hokje in de notitie vinkt af
 }
@@ -8616,8 +8643,8 @@ function notitieLeesstand(vak) {
      aankwam (alleen met opmaak: dan bestaat de tekst uit losse stukjes; met een vinger komt alles tegelijk). */
   let getoond = null;
   const leesBij = () => {
-    const aan = notitieLezen && document.activeElement !== vak && !vak.inMenu && vak.value.trim() !== '', sleutel = [vetAan, lijstjes, vak.value].join('\n');
-    if (aan && getoond !== sleutel) { notitieTekstIn(lees, vak.value, true); getoond = sleutel; }
+    const aan = notitieLezen && document.activeElement !== vak && !vak.inMenu && vak.value.trim() !== '', sleutel = [vetAan, lijstjes, vak.zoekQ || '', vak.value].join('\n');
+    if (aan && getoond !== sleutel) { notitieTekstIn(lees, vak.value, true); if (vak.zoekQ) markeerIn(lees, vak.zoekQ, ''); getoond = sleutel; } // gevonden tekst geel, tot je de notitie verandert
     vak.parentNode.classList.toggle('leest', aan);
   };
   /* Eerst de cursor op zijn plek, dan de focus zonder scrollen: anders stond de cursor bij de focus nog aan het eind en
@@ -11176,10 +11203,11 @@ function zoekRij(r, m, b, q, o) {
 }
 /* Zoeken: het gevonden stuk geel gemarkeerd in de naam en de notitieregel (<mark>), zonder hoofdletters en accenten
    te tellen. Per teken de zoekvorm, zodat de plek in de getoonde tekst klopt. # (tags) en lege termen markeren niets. */
-function markeerIn(rij, q) {
+/* sel: waarin (standaard de naam en de notitie van een regel); '' = het element zelf. */
+function markeerIn(rij, q, sel) {
   const z = q && q[0] !== '#' ? zoekVorm(q) : '';
   if (!z || !rij.querySelectorAll) return rij;
-  for (const el of rij.querySelectorAll('.nm, .notitie .ntekst')) {
+  for (const el of sel === '' ? [rij] : rij.querySelectorAll(sel || '.nm, .notitie .ntekst')) {
     const loop = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), knopen = [];
     while (loop.nextNode()) knopen.push(loop.currentNode);
     for (const n of knopen) {
@@ -12334,7 +12362,7 @@ function inBeeld(el) {
 }
 function actieOpenen(id, b) {
   /* b: de map van het item als dat niet de gekozen is (vanuit het mapscherm). */
-  const vorige = bewerkStand.b;
+  const vorige = bewerkStand.b, zq = zoekQNu();
   bewerkStand.b = b === undefined ? gekozen : b;
   let a = zoekItem(id);
   if (!a) { bewerkStand.b = vorige; return; }
@@ -12391,6 +12419,9 @@ function actieOpenen(id, b) {
   naarBoven();
   hoogte();
   bewerkFocus(doel, 'actieNaam');
+  /* Gevonden tekst geel: de notitie in de leesstand (tot je hem verandert) en het naamveld (de laag, na het indelen). */
+  if (zq) { const nt = $('actieNotitie'); nt.zoekQ = zq; nt.addEventListener('input', () => { nt.zoekQ = ''; }, { once: true }); if (nt.leesBij) nt.leesBij();
+    requestAnimationFrame(() => zoekLaag($('actieNaam'), zq)); }
 }
 /* Het uitstelveld in het bewerkscherm (alleen bij een open item): het klokje zet uitstellen aan of uit, de dag is niet
    verplicht; ‹ › een dag eerder of later (eerder dan morgen is onbepaalde tijd, later vanaf onbepaalde tijd is morgen). */

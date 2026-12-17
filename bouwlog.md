@@ -1750,3 +1750,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   regel met de focus en de volgorde; rijFocusNaTekenen (na tekenLijsten) kiest de volgende of de vorige; rijFocusHerstel
   ook na rijMenuDicht en sluitKeuze (uitgesteld: de keuze tekent eerst), en via tekenLijsten bij deelDicht.
 - Deel 5zG0; mutaties "focus na verdwijnen: …".
+
+## 18hd — 1352961-011: gevonden tekst geel als je het item opent (17 dec, avond)
+- Punt 13 (prioriteit als twee knoppen): na mockup B, het menuutje blijft.
+- Gevraagd: de markering ook in het geopende item. zoekQNu (Lijsten of Gedaan); actieLezen markeert naam en notitie
+  (markeerIn kreeg een selector); de leesstand van de notitie (vak.zoekQ, weg bij de eerste wijziging); het naamveld
+  via zoekLaag: een laag achter het tekstvak (stijl overgenomen met getComputedStyle, LAAG_STIJL), het vak doorzichtig,
+  weg bij input of een andere maat (bijFormaatBij). Geel gehouden (mockup met accentkleur en tint); in donker in het
+  veld --zoekmark-vak #6B5A1E (contrast 5,7 met de lichte tekst; #C9A93B gaf 1,9).
+- Deel 5zG1; opmaakcontrole van de laag (plek, maat, letter, afbreking, doorzichtig, weg na wijziging); mutaties "openen: …".

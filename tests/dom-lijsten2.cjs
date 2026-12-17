@@ -622,6 +622,30 @@ module.exports = async () => {
     controle('verwijderen in het bewerkscherm: na sluiten de focus op de volgende regel', op() === 'Cobra', op());
     w.close();
   }
+  /* 5zG1. Gevonden tekst ook geel als je het item opent (17 dec): het leesvenster (naam en notitie) en de notitie in de
+     leesstand van het bewerkscherm, tot je hem verandert. Het naamveld (de laag erachter) meet de opmaaktest. */
+  if (deel('5zG1 gevonden tekst geel in leesvenster en bewerkscherm (17 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'zl001', velden: { naam: 'Grasveld' } }, { actie: 'nieuw', soort: 'item', id: 'zg001', velden: { naam: 'Gras maaien', notitie: 'eerst het gras laten drogen', lijst: 'zl001' } }], w.__doen.gekozen)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const vak = d.getElementById('doenTekst'); vak.value = 'gras'; vak.dispatchEvent(new w.Event('input')); await stil(80);
+    const a = () => w.__doen.acties.find((x) => x.id === 'zg001');
+    w.eval('actieLezen')(a()); await stil(40);
+    const k = d.getElementById('keuze'), mk = (el, sel) => [...el.querySelectorAll(sel + ' mark')].map((m) => m.textContent).join();
+    controle('leesvenster: het gevonden stuk geel in de naam en in de notitie (niet in de regel met lijst en map)', mk(k, '.leesnaam') === 'Gras' && mk(k, '.notitievol') === 'gras', mk(k, '.leesnaam') + ' / ' + mk(k, '.notitievol'));
+    w.eval('sluitKeuze()'); await stil(20);
+    w.__doen.actieOpenen('zg001'); await stil(80);
+    const nt = d.getElementById('actieNotitie'), lees = () => nt.parentNode.querySelector('.notlees');
+    controle('bewerkscherm: de notitie in de leesstand met het gevonden stuk geel', !!lees() && mk(lees(), '') === 'gras', lees() && lees().innerHTML.slice(0, 120));
+    nt.focus(); nt.value = 'eerst het gras laten drogen!'; nt.dispatchEvent(new w.Event('input')); nt.blur(); await stil(40);
+    controle('… veranderd: de leesstand zonder geel', !!lees() && !lees().querySelector('mark'), lees() && lees().innerHTML.slice(0, 120));
+    w.eval('actieDicht()'); await stil(40);
+    vak.value = ''; vak.dispatchEvent(new w.Event('input')); await stil(60); w.eval('actieLezen')(a()); await stil(40);
+    controle('zonder zoeken: geen geel in het leesvenster', !d.getElementById('keuze').querySelector('mark'));
+    w.close();
+  }
   if (deel('5zFW gevonden tekst markeren (17 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;

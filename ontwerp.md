@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (17-12-2026): in gebruik, versie 1352961-010, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (17-12-2026): in gebruik, versie 1352961-011, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -339,6 +339,7 @@ het doosje van Gedaan.
   Favorieten en ↓ achter Overig; de regels eronder dan zonder dat teken (een lijst of map staat er juist omdat hij het heeft).
 - **Rechtsklikken tijdens het bewerken** van een notitie: de notitie blijft in de bewerkstand zolang het menu open is; menu dicht zonder keuze: de cursor terug op zijn plek; Bewerken stoppen: de leesstand.
 - **Gevonden tekst gemarkeerd**: bij zoeken (Lijsten, `/`, map- en lijstscherm, Gedaan) het gevonden stuk geel in de naam en het stukje notitie, zonder op hoofdletters en accenten te letten; niet bij # (tags). In donker gedempt geel met donkere tekst. De markering hoort bij de bewaarde regel (de zoekterm zit in de sleutel).
+- **Ook als je het item opent** (vanuit Lijsten of Gedaan tijdens zoeken): het leesvenster (naam en notitie, niet de regel met lijst en map), de notitie in de leesstand van het bewerkscherm (tot je hem verandert) en het naamveld. Een invoerveld kan zelf niets markeren: een laag achter het vak met dezelfde tekst, letter, maten en afbreking (overgenomen van het vak), het vak erboven doorzichtig; weg bij de eerste wijziging of een andere maat. In donker in het veld een donkerder geel (`--zoekmark-vak`, de tekst blijft daar licht).
 - **Lege regels** tussen lijstjes blijven in de leesstand en het leesvenster staan (een, twee of meer regels hoog, zoals getypt); een lege regel helemaal aan het eind niet.
 - **Zoeken** gaat overal op naam én notitie (Lijsten, `/` alle mappen, map- en lijstscherm, Gedaan); `#` zoekt op tags. Staat de treffer alleen in de notitie, dan staat onder de naam het stukje notitie rond de treffer. De zoekvorm van elke tekst wordt één keer gemaakt en bewaard, zodat ook grote notities per toets snel blijven.
 - **Zoektekens** vooraan in een zoekvak, in elke volgorde en te combineren, spaties ertussen mogen; daarna de

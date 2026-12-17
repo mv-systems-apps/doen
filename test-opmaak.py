@@ -1632,6 +1632,25 @@ async def main():
           return JSON.stringify(uit); }''')
         ik = json.loads(r)
         check('gemeten inkt in de kop van het bewerkscherm: het open rondje even hoog als de vlag; links het rondje en het blaadje 22 px (17 dec)', abs(ik['rondje'] - ik['vlag']) <= 0.5 and abs(ik['wissel'] - 22) <= 0.6 and abs(ik['blaadje'] - 22) <= 0.8, r)
+        # Gevonden tekst in het naamveld (17 dec): de laag achter het vak ligt er precies onder (zelfde plek, maat, letter en
+        # afbreking: even hoog uitgevouwen), het vak is doorzichtig, het geel staat op de goede regels; weg na een wijziging.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120));
+          const a = window.__doen.acties.find((x) => x.id === 'ac1'), oud = a.naam;
+          handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'ac1', veld: 'naam', oud, nieuw: 'Gras maaien en daarna het gras opruimen bij de schuur achterin' }], a.b));
+          window.__doen.toonScherm('doen'); const v = document.getElementById('doenTekst'); v.value = 'gras'; v.dispatchEvent(new Event('input')); await w();
+          window.__doen.actieOpenen('ac1'); await w();
+          const vak = document.getElementById('actieNaam'), l = document.querySelector('.zoeklaag');
+          const uit = { laag: !!l };
+          if (l) { const a1 = l.getBoundingClientRect(), b1 = vak.getBoundingClientRect(), cs = getComputedStyle(vak), lc = getComputedStyle(l), ms = [...l.querySelectorAll('mark')].map((m) => m.getBoundingClientRect());
+            uit.plek = [a1.x - b1.x, a1.y - b1.y, a1.width - b1.width, a1.height - b1.height].map((x) => Math.round(x * 10) / 10).join();
+            uit.hoog = l.scrollHeight === vak.scrollHeight; uit.letter = ['fontFamily', 'fontSize', 'lineHeight', 'paddingLeft', 'paddingTop', 'whiteSpace', 'overflowWrap'].every((p) => cs[p] === lc[p]);
+            uit.vak = cs.backgroundColor; uit.marks = ms.length; uit.regels = [...new Set(ms.map((m) => Math.round(m.top)))].length; uit.binnen = ms.every((m) => m.left >= a1.left && m.right <= a1.right + 0.5);
+            vak.value += '!'; vak.dispatchEvent(new Event('input')); uit.weg = !document.querySelector('.zoeklaag') && getComputedStyle(vak).backgroundColor !== 'rgba(0, 0, 0, 0)'; }
+          window.__doen.actieDicht(); await w(); const k = document.querySelector('#keuze .knop'); if (k) [...document.querySelectorAll('#keuze .knop')].pop().click(); await w();
+          handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'ac1', veld: 'naam', oud: window.__doen.acties.find((x) => x.id === 'ac1').naam, nieuw: oud }], a.b)); v.value = ''; v.dispatchEvent(new Event('input')); await w();
+          return JSON.stringify(uit); }''')
+        lg = json.loads(r)
+        check('gevonden tekst in het naamveld: de laag precies onder het vak (plek, maat, letter, afbreking), het vak doorzichtig, geel op twee regels, weg na een wijziging (17 dec)', lg.get('laag') and lg.get('plek') == '0,0,0,0' and lg.get('hoog') and lg.get('letter') and lg.get('vak') == 'rgba(0, 0, 0, 0)' and lg.get('marks') == 2 and lg.get('regels') in (1, 2) and lg.get('binnen') and lg.get('weg'), r)
         # Filters (review 4 dec): alleen het gekozen filter een vlak, in Doen en bij Standaardfilter; geen tint meer in de code.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const bg = (e) => getComputedStyle(e).backgroundColor;
           window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w(); const f = [...document.querySelectorAll('.filter')].map((e) => e.getAttribute('aria-pressed') + ':' + (bg(e) === 'rgba(0, 0, 0, 0)' ? 'leeg' : 'vlak'));
