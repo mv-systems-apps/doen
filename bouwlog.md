@@ -1725,3 +1725,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   nu niet meer bij resize of scroll (het toetsenbord verschuift het zichtbare deel).
 - Breedte: gemeten dat de inhoud met het venster meegaat tot de helft van het scherm (640–960); op 150% is een scherm
   van 1920 voor de browser 1280 breed, de helft 640 = de ondergrens. Navraag gedaan naar resolutie en schaal.
+
+## 18ha — 1352961-00E: Inklappen in de titelbalk (17 dec, avond)
+- Punt 10, keuze A: #kopKlap (Weergave › Inklappen in de titelbalk, titelKlap, standaard uit) op Lijsten, in het
+  mapscherm en in Gedaan; volgt de eerste .alleskl van dat scherm (kopKlapBron) en klikt die. Bijgewerkt via
+  kopKlapLater (één keer per taak) vanuit sorteerKnop en vanuit bijwerken van elke alles-klapknop (Gedaan tekent
+  zonder sorteerKnop). Links van de sorteerknop: de sorteervolgorde blijft rechts te zien (wens).
+- Punt 39 (A–Z-teken) afgewezen na mockup; punt 4 (lege lijsten) wacht: eerst kijken of de tweede tik op Alles volstaat.
+- Deel 5zFY; mutaties "titelklap: …"; anker "klapknop: icoon toont de huidige stand" mee.

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-cdz8rT6GOIx4g6iJTtLZYbXFDYaGSCxkcpFCWbte6+k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-O1TAFr+B1xMVM9U6a2BuqOAgV7aCEyuhvECV01vZ/C8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -91,7 +91,7 @@
   #kopMenuKnop{position:absolute;left:8px;top:8px;height:44px;padding:0 14px;border:0;border-radius:var(--r);background:var(--wit);color:var(--accent);font:inherit;font-size:17px;z-index:5}
   #kopMenuKnop:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
   #sorteren{position:relative;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
-  #kopIndeling,#kopDonker,#kopSmal{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
+  #kopIndeling,#kopKlap,#kopDonker,#kopSmal{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #kopGedaan{display:none;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;align-items:center;justify-content:center;border-radius:var(--r)}
   body.titelgedaan #kopGedaan{display:flex} /* Weergave: Gedaan in de titelbalk */
   /* Op Lijsten een dichte doos, in Gedaan een open doos (een tik gaat terug naar Lijsten); geen achtergrond. */
@@ -960,6 +960,8 @@
   <button id="kopSmal" type="button" aria-keyshortcuts="Alt+S" hidden></button>
   <!-- Weergave Per lijst / Eén lijst in de titelbalk (7 dec): het icoon toont de huidige stand, een tik wisselt; op Lijsten met een map. -->
   <button id="kopIndeling" type="button" hidden></button>
+  <!-- Alles in- of uitklappen (17 dec; Weergave): doet wat de knop in de bovenste kop doet; links van de sorteerknop, zodat die rechts blijft. -->
+  <button id="kopKlap" type="button" hidden></button>
   <!-- De sorteerknop van Lijsten (7 dec: een wisselknop, A–Z of op datum; het menu: lang indrukken of rechtsklikken op de titelbalk). -->
   <button id="sorteren" type="button" hidden></button>
   <!-- Weergave Gedaan in de titelbalk: naar Gedaan en terug naar Lijsten; helemaal rechts, zodat hij niet verspringt als de sorteerknop wegvalt. -->
@@ -1040,6 +1042,7 @@
       <div class="kaart">
         <div class="rij"><span class="label" id="tabbalkLabel">Tabbalk</span><button class="schakel" id="swTabbalk" type="button" role="switch" aria-labelledby="tabbalkLabel"></button></div>
         <div class="rij"><span class="label" id="titelSorterenLabel">Sorteren in de titelbalk</span><button class="schakel" id="swTitelSorteren" type="button" role="switch" aria-labelledby="titelSorterenLabel"></button></div>
+        <div class="rij"><span class="label" id="titelKlapLabel">Inklappen in de titelbalk</span><button class="schakel" id="swTitelKlap" type="button" role="switch" aria-labelledby="titelKlapLabel"></button></div>
         <div class="rij"><span class="label" id="titelIndelingLabel">Per lijst / Eén lijst in de titelbalk</span><button class="schakel" id="swTitelIndeling" type="button" role="switch" aria-labelledby="titelIndelingLabel"></button></div>
         <div class="rij"><span class="label" id="titelDonkerLabel">Licht / donker in de titelbalk</span><button class="schakel" id="swTitelDonker" type="button" role="switch" aria-labelledby="titelDonkerLabel"></button></div>
         <div class="rij"><span class="label" id="titelSmalLabel">Smal venster in de titelbalk</span><button class="schakel" id="swTitelSmal" type="button" role="switch" aria-labelledby="titelSmalLabel"></button></div>
@@ -1107,7 +1110,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-00D</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-00E</div>
   </section>
 </main>
 
@@ -3908,6 +3911,7 @@ const KEUZES = {
   titelDonker: { lees: (v) => { titelDonker = v === '1'; }, waarde: () => (titelDonker ? '1' : ''), leeg: () => { titelDonker = false; } },
   titelSmal: { lees: (v) => { titelSmal = v === '1'; }, waarde: () => (titelSmal ? '1' : ''), leeg: () => { titelSmal = false; } },
   titelIndeling: { lees: (v) => { titelIndeling = v === '1'; }, waarde: () => (titelIndeling ? '1' : ''), leeg: () => { titelIndeling = false; } },
+  titelKlap: { lees: (v) => { titelKlap = v === '1'; }, waarde: () => (titelKlap ? '1' : ''), leeg: () => { titelKlap = false; } },
   /* Gedaan in de titelbalk; de bewaarde naam blijft titelArchief. */
   titelArchief: { lees: (v) => { titelGedaan = v === '1'; }, waarde: () => (titelGedaan ? '1' : ''), leeg: () => { titelGedaan = false; } },
   naast: { lees: (v) => { naast = v === '1'; }, waarde: () => (naast ? '1' : ''), leeg: () => { naast = false; } },
@@ -4358,7 +4362,7 @@ const filterPast = (u, x) => (!u.prio || (x.prio || '') === u.prio) && (!u.vast 
   (!u.vandaag || totVandaag(x.datum || '', u.dag || (u.dag = datumTekst(new Date())))); // . vandaag: de dag één keer per gelezen vak
 const filterAan = (u) => !!(u.prio || u.vast || u.herhaal || u.volg || u.vandaag);
 const mapFilter = () => zoekTekens($('mapTekst').value); // het map- en lijstscherm
-let tabbalk = true, titelGedaan = false, titelIndeling = false, titelDonker = false, titelSmal = false, titelSorteren = true, naast = false; // Weergave (per apparaat): zie weergaveToepassen
+let tabbalk = true, titelGedaan = false, titelIndeling = false, titelKlap = false, titelDonker = false, titelSmal = false, titelSorteren = true, naast = false; // Weergave (per apparaat): zie weergaveToepassen
 let inzoomen = false;        // inzoomen toestaan (per apparaat); standaard uit
 let nieuwBewerken = false;   // Nieuw item (per apparaat): na toevoegen meteen het bewerkscherm
 let gekoppeld = false;
@@ -10003,6 +10007,24 @@ bijFormaat(kopPassen);
 function indelingKiesbaar() { return !!gekozen && !$('scherm-doen').hidden && !deel.el; }
 /* Per lijst / Eén lijst in de titelbalk (Weergave; per apparaat; handig op de laptop): het icoon van de huidige
    stand (zoals in het sorteermenu), een tik wisselt; alleen waar je kunt kiezen (Lijsten met een map). */
+/* Alles in- of uitklappen in de titelbalk (Weergave; per apparaat; standaard uit): doet wat de knop in de bovenste kop
+   doet, op Lijsten, in het mapscherm en in Gedaan (de eerste .alleskl daar); is er daar geen, dan is hij weg. Het icoon
+   volgt die knop. Bijgewerkt na het tekenen (sorteerKnop, en elke alles-klapknop die zich bijwerkt), één keer per taak. */
+function kopKlapBron() {
+  const plek = deel.el ? (deel.el === $('mapScherm') ? deel.el : null) : !$('scherm-doen').hidden ? $('scherm-doen') : !$('scherm-gedaan').hidden ? $('scherm-gedaan') : null;
+  return plek ? plek.querySelector('.alleskl') : null;
+}
+let kopKlapWacht = false;
+function kopKlapLater() { if (kopKlapWacht) return; kopKlapWacht = true; queueMicrotask(() => { kopKlapWacht = false; kopKlapKnop(); }); }
+function kopKlapKnop() {
+  const k = $('kopKlap'), bron = titelKlap ? kopKlapBron() : null;
+  k.hidden = !bron;
+  if (!bron) return;
+  const l = bron.getAttribute('aria-label');
+  if (k.getAttribute('aria-label') === l) return;
+  k.setAttribute('aria-label', l); k.innerHTML = icoon(l === 'Alles dichtklappen' ? 'KLAP_IN' : 'KLAP_UIT', { kleur: KLEUR.wit });
+}
+$('kopKlap').addEventListener('click', () => { const b = kopKlapBron(); if (b) b.click(); });
 function indelingKnop() {
   const k = $('kopIndeling'), zien = titelIndeling && gekoppeld && indelingKiesbaar();
   k.hidden = !zien;
@@ -10462,7 +10484,7 @@ function sorteerbaar() {
   return gekoppeld && (mapScherm || (!$('scherm-doen').hidden && !deel.el));
 }
 function sorteerKnop() {
-  indelingKnop();
+  indelingKnop(); kopKlapLater();
   const k = $('sorteren');
   /* Ook in het mapscherm: daar sorteert hij Lijst?. Uit te zetten bij Weergave: dan via het menu van de titelbalk of Alt+O. */
   k.hidden = !sorteerbaar() || !titelSorteren;
@@ -10587,7 +10609,7 @@ function allesKlapStand(isOpen, zetOpen, teken) {
 function kopKnopSamen(a, b) { if (!a || !b) return a || b || null; const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(a, b); return w; }
 function allesKlapKnopMaken(allesOpen, zet, id) {
   const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein alleskl'; if (id) k.id = id;
-  k.bijwerken = () => { const a = allesOpen(); k.setAttribute('aria-label', a ? 'Alles dichtklappen' : 'Alles openklappen'); k.innerHTML = a ? KLAP_IN : KLAP_UIT; };
+  k.bijwerken = () => { const a = allesOpen(); k.setAttribute('aria-label', a ? 'Alles dichtklappen' : 'Alles openklappen'); k.innerHTML = a ? KLAP_IN : KLAP_UIT; kopKlapLater(); }; // ook de knop in de titelbalk
   k.addEventListener('click', () => zet(!allesOpen()));
   k.bijwerken();
   return k;
@@ -12616,6 +12638,7 @@ function weergaveToepassen() {
   document.body.classList.toggle('titelgedaan', titelGedaan);
   $('swTitelGedaan').setAttribute('aria-checked', String(titelGedaan));
   $('swTitelIndeling').setAttribute('aria-checked', String(titelIndeling));
+  $('swTitelKlap').setAttribute('aria-checked', String(titelKlap));
   $('swTitelDonker').setAttribute('aria-checked', String(titelDonker));
   $('swTitelSorteren').setAttribute('aria-checked', String(titelSorteren));
   $('swTitelSmal').setAttribute('aria-checked', String(titelSmal));
@@ -12644,6 +12667,7 @@ $('swTitelDonker').addEventListener('click', () => { titelDonker = !titelDonker;
 $('swTitelSmal').addEventListener('click', () => { titelSmal = !titelSmal; keuzeBewaren('titelSmal'); weergaveToepassen(); });
 $('swTitelSorteren').addEventListener('click', () => { titelSorteren = !titelSorteren; keuzeBewaren('titelSorteren'); weergaveToepassen(); sorteerKnop(); });
 $('swTitelIndeling').addEventListener('click', () => { titelIndeling = !titelIndeling; keuzeBewaren('titelIndeling'); weergaveToepassen(); });
+$('swTitelKlap').addEventListener('click', () => { titelKlap = !titelKlap; keuzeBewaren('titelKlap'); weergaveToepassen(); });
 $('swTitelGedaan').addEventListener('click', () => { titelGedaan = !titelGedaan; keuzeBewaren('titelArchief'); weergaveToepassen(); tekenLijsten(); }); // de regel naar Gedaan op Lijsten
 $('swNaast').addEventListener('click', () => { naast = !naast; /* grijs (disabled) bij Knoppen zonder bijschrift: dan komt er geen klik */ keuzeBewaren('naast'); weergaveToepassen(); });
 $('swZoom').addEventListener('click', () => { inzoomen = !inzoomen; keuzeBewaren('inzoomen'); weergaveToepassen(); });

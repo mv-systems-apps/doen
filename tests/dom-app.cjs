@@ -229,7 +229,7 @@ module.exports = async () => {
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     const sw = (id) => d.getElementById(id), aan = (id) => sw(id).getAttribute('aria-checked') === 'true', kop = d.getElementById('kopMap');
     const rijen = () => [...sw('swTabbalk').closest('.kaart').querySelectorAll('.rij .label')].map((x) => x.textContent).join('|');
-    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Sorteren in de titelbalk|Per lijst / Eén lijst in de titelbalk|Licht / donker in de titelbalk|Smal venster in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
+    controle('volgorde: Tabbalk, Per lijst / Eén lijst in de titelbalk, Gedaan in de titelbalk, Knoppen zonder bijschrift, Bijschrift naast het icoon, Inzoomen, Rijen per keer, Donker; geen Laptopmodus', rijen() === 'Tabbalk|Sorteren in de titelbalk|Inklappen in de titelbalk|Per lijst / Eén lijst in de titelbalk|Licht / donker in de titelbalk|Smal venster in de titelbalk|Gedaan in de titelbalk|Knoppen zonder bijschrift|Bijschrift naast het icoon|Inzoomen|Rijen per keer|Donker' && !sw('swLaptop'), rijen());
     controle('standaard: tabbalk aan, de rest uit', aan('swTabbalk') && !aan('swTitelGedaan') && !aan('swCompact') && !aan('swNaast') && !aan('swZoom') && !d.body.classList.contains('geentabbalk') && !d.body.classList.contains('titelgedaan') && !d.body.classList.contains('naast'));
     d.getElementById('tab-instellingen').click(); await stil(30);
     sw('swTabbalk').click(); await stil(30);
@@ -468,7 +468,7 @@ module.exports = async () => {
     const ic = () => k.querySelector('svg') ? k.querySelector('svg').outerHTML : '';
     const perLijst = ic();
     const ICL = w.eval("icoon('LIJST_IC', { kleur: KLEUR.wit })"), ICP = w.eval("icoon('PLAT_IC', { kleur: KLEUR.wit })");
-    controle('Lijsten: de knop staat links van de sorteerknop (7 dec) en toont Per lijst (het icoon van Per lijst uit het sorteermenu)', k.innerHTML === ICL && zien() && k.nextElementSibling === d.getElementById('sorteren') && k.getAttribute('aria-pressed') === 'false' && !w.__doen.platLijst);
+    controle('Lijsten: de knop staat links van de sorteerknop (7 dec; sinds 17 dec Inklappen ertussen) en toont Per lijst (het icoon van Per lijst uit het sorteermenu)', k.innerHTML === ICL && zien() && k.nextElementSibling === d.getElementById('kopKlap') && d.getElementById('kopKlap').nextElementSibling === d.getElementById('sorteren') && k.getAttribute('aria-pressed') === 'false' && !w.__doen.platLijst);
     k.click(); await stil(30);
     controle('een tik: Eén lijst, het icoon toont dat; niet bewaard (11 dec: de standaard staat in Instellingen)', k.innerHTML === ICP && w.__doen.platLijst && k.getAttribute('aria-pressed') === 'true' && ic() !== perLijst && (await w.__doen.kvGet('platLijst')) !== '1');
     k.click(); await stil(30);
@@ -1150,6 +1150,37 @@ module.exports = async () => {
   /* 5zFD. Smal venster onthouden (14 dec, keuze A): de stand en de vorige grootte en plek per apparaat. Opent de app smal,
      dan klopt de knop en gaat de volgende tik terug naar de oude grootte; opent hij breed (of maak je hem zelf groter),
      dan is de stand normaal. */
+  /* 5zFY. Inklappen in de titelbalk (17 dec, punt 10; Weergave, standaard uit): doet wat de knop in de bovenste kop doet,
+     op Lijsten, in het mapscherm en in Gedaan; links van de sorteerknop (die blijft rechts); zonder zo'n knop weg. */
+  if (deel('5zFY inklappen in de titelbalk (17 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lk001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'lk002', velden: { naam: 'Klussen' } },
+      { actie: 'nieuw', soort: 'item', id: 'ik001', velden: { naam: 'Maaien', lijst: 'lk001' } }, { actie: 'nieuw', soort: 'item', id: 'ik002', velden: { naam: 'Lamp', lijst: 'lk002' } },
+      { actie: 'nieuw', soort: 'item', id: 'ik003', velden: { naam: 'Oud gedaan', klaar: w.eval('verschuif(datumTekst(new Date()), -40, "dag")') + 'T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'ik004', velden: { naam: 'Ouder gedaan', klaar: w.eval('verschuif(datumTekst(new Date()), -80, "dag")') + 'T10:00' } }], w.__doen.gekozen)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(60);
+    const k = d.getElementById('kopKlap'), boven = () => d.querySelector('#scherm-doen .alleskl');
+    controle('standaard uit: geen knop in de titelbalk', k.hidden && !!boven());
+    d.getElementById('tab-instellingen').click(); await stil(30); d.getElementById('swTitelKlap').click(); await stil(30);
+    controle('Weergave › Inklappen in de titelbalk aan (bewaard); op Instellingen geen knop', d.getElementById('swTitelKlap').getAttribute('aria-checked') === 'true' && JSON.stringify(await w.__doen.kvGet('titelKlap')) === '"1"' && k.hidden);
+    d.getElementById('tab-doen').click(); await stil(60);
+    const kn = [...d.querySelectorAll('header button')].map((b) => b.id);
+    controle('op Lijsten: de knop, links van de sorteerknop (die blijft rechts), met het label van de knop in de kop', !k.hidden && kn.indexOf('kopKlap') !== -1 && kn.indexOf('kopKlap') < kn.indexOf('sorteren') && k.getAttribute('aria-label') === boven().getAttribute('aria-label') && !!k.querySelector('svg'), [kn.join(), k.getAttribute('aria-label')].join(' / '));
+    const l0 = k.getAttribute('aria-label'); k.click(); await stil(60);
+    controle('een tik doet wat de knop in de kop doet (alles dicht), het label volgt', l0 === 'Alles dichtklappen' && boven().getAttribute('aria-label') === 'Alles openklappen' && k.getAttribute('aria-label') === 'Alles openklappen' && d.querySelectorAll('#scherm-doen .actierij').length === 0, [l0, k.getAttribute('aria-label'), d.querySelectorAll('#scherm-doen .actierij').length].join());
+    k.click(); await stil(60);
+    controle('nog een tik: alles weer open', k.getAttribute('aria-label') === 'Alles dichtklappen' && d.querySelectorAll('#scherm-doen .actierij').length === 2);
+    d.getElementById('tab-gedaan').click(); await stil(60);
+    { const gb = () => d.querySelector('#scherm-gedaan .alleskl'), g0 = gb() && gb().getAttribute('aria-label');
+      controle('in Gedaan (twee maanden): de knop, met het label van de knop in de kop', !!gb() && !k.hidden && k.getAttribute('aria-label') === g0, [!!gb(), k.hidden, g0, k.getAttribute('aria-label')].join());
+      k.click(); await stil(60);
+      controle('… een tik klapt Gedaan om, het label volgt', !!gb() && gb().getAttribute('aria-label') !== g0 && k.getAttribute('aria-label') === gb().getAttribute('aria-label'), [g0, gb() && gb().getAttribute('aria-label'), k.getAttribute('aria-label')].join()); }
+    d.getElementById('tab-doen').click(); await stil(40); w.__doen.mapOpenen(w.__doen.gekozen); await stil(80);
+    const ms = d.getElementById('mapScherm');
+    controle('in het mapscherm: zoals de knop daar (ook weg als er geen is)', !ms.hidden && k.hidden === !ms.querySelector('.alleskl'), [ms.hidden, k.hidden, !!ms.querySelector('.alleskl')].join());
+    w.close();
+  }
   if (deel('5zFD smal venster: stand en vorige grootte onthouden na sluiten (14 dec)')) {
     const od = onedrive('actie;Melk\n'), idb = new (require('fake-indexeddb').IDBFactory)();
     const appMuis = (w) => { const mm = w.matchMedia; w.matchMedia = (q) => (/display-mode|pointer: fine|hover: hover/.test(q) ? { matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm.call(w, q)); };
