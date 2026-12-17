@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-7yKFtrPksFhGatf8WkePYoe4p1+OkufuOyjRlbvXFzQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-7xk5pAgpIeYbK/FV8pTeN0FPXbZXTJQx3o3v+d3IOHE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -298,6 +298,8 @@
   .metic.leest > .notlees{display:block}
   .notlees .nrun,.notlees .nbol{display:block}
   .notlees .nnum,.notlees .nbol,.notlees .nvink{display:flex}
+  /* Lijstjes op niveau 2 en 3: per niveau ingesprongen tot onder de tekst van de regel erboven. */
+  :is(.nbol,.nnum,.nvink)[data-niveau="2"]{margin-left:1.05em} :is(.nbol,.nnum,.nvink)[data-niveau="3"]{margin-left:2.1em}
   .notlees .nr{flex:none;white-space:pre}
   /* Link: een tekstvak op één regel (geen balk met suggesties zoals bij een invoerveld); een lange link scrollt opzij. */
   #actieScherm textarea.eenregel,.veld textarea.eenregel{white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:48px}
@@ -1101,7 +1103,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-00A</div>
   </section>
 </main>
 
@@ -1229,6 +1231,8 @@ const ICOON = {
   REGEL_VINK: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7h9.5M11 17h9.5"></path><rect x="3" y="4" width="5.5" height="5.5" rx="1.2"></rect><rect x="3" y="14" width="5.5" height="5.5" rx="1.2"></rect><path d="M4.3 16.8l1.2 1.2 2-2.4" stroke-width="1.6"></path></svg>' },
   REGEL_BOL: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6h11M9.5 12h11M9.5 18h11"></path><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"></path></svg>' },
   REGEL_NUM: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 6h10M10.5 12h10M10.5 18h10"></path><path d="M3.5 5l1.5-1v4.5M3.3 11a1.3 1.3 0 0 1 2.5.5c0 .9-2.5 1.8-2.5 3h2.7M3.4 17.2h2.3l-1.3 1.5a1.2 1.2 0 1 1-1.2 1.6" stroke-width="1.4"></path></svg>' },
+  REGEL_IN: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6h10M11 12h10M11 18h10"></path><path d="M3 9l3 3-3 3"></path></svg>' },
+  REGEL_UIT: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6h10M11 12h10M11 18h10"></path><path d="M6 9l-3 3 3 3"></path></svg>' },
   REGEL_VET: { m: 22, w: '2.4', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7z"></path><path d="M7 12h7a3.5 3.5 0 0 1 0 7H7z"></path></svg>' },
   REGEL_TAG: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16"></path></svg>' },
   REGEL_DATUM: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4M9 15.5h6"></path></svg>' },
@@ -1543,18 +1547,22 @@ function schoonNotitie(s) {
 /* Opsommingen: een regel die met een streepje en een spatie begint, is een opsommingsregel. Het bestand
    blijft gewone tekst; alleen in beeld wordt het streepje een bolletje. bolRegel geeft de tekst na het streepje, of
    null voor een gewone regel. */
-function bolRegel(r) { const m = /^- +(\S.*)$/.exec(r); return m ? m[1] : null; }
+function bolRegel(r) { const m = /^ *- +(\S.*)$/.exec(r); return m ? m[1] : null; }
 const BOL = '\u2022\u2002';
-/* Vinkregel: "[ ] tekst" (open) of "[x] tekst" (afgevinkt), vooraan de regel. Geeft [af, tekst] of null. */
-function vinkRegel(r) { const m = /^\[( |x|X)\] +(\S.*)$/.exec(r); return m ? [m[1] !== ' ', m[2]] : null; }
+/* Drie niveaus: twee spaties voor het teken per niveau (een lijstregel; gewone tekst met spaties blijft gewoon). Het
+   bolletje per niveau: dicht, open, vierkantje. */
+const LIJST_INSPRING = 2, LIJST_NIVEAUS = 3, BOLLEN = ['\u2022\u2002', '\u25E6\u2002', '\u25AA\u2002'];
+function lijstNiveau(r) { const m = /^( *)(?:- |\d{1,3}\. |\[[ xX]\] )/.exec(r); return m ? Math.min(LIJST_NIVEAUS, 1 + Math.floor(m[1].length / LIJST_INSPRING)) : 0; }
+/* Vinkregel: "[ ] tekst" (open) of "[x] tekst" (afgevinkt), vooraan de regel (na de inspringing). Geeft [af, tekst] of null. */
+function vinkRegel(r) { const m = /^ *\[( |x|X)\] +(\S.*)$/.exec(r); return m ? [m[1] !== ' ', m[2]] : null; }
 const VINK_TEKEN = ['\u2610\u2002', '\u2611\u2002']; // ☐ en ☑: in de lijst (kaal)
 /* De n-de vinkregel (0 = de eerste) omzetten: open wordt afgevinkt en andersom. */
 function vinkWissel(tekst, n) {
   let i = -1;
-  return tekst.split('\n').map((r) => { const v = vinkRegel(r); if (!v || ++i !== n) return r; return (v[0] ? '[ ]' : '[x]') + r.slice(3); }).join('\n');
+  return tekst.split('\n').map((r) => { const v = vinkRegel(r); if (!v || ++i !== n) return r; return r.replace(/\[( |x|X)\]/, v[0] ? '[ ]' : '[x]'); }).join('\n');
 }
 function hokjeSvg(af) { return icoon(af ? 'HOKJE_AF' : 'HOKJE', { kleur: 'currentColor', maat: 18 }); }
-function bolTekst(tekst) { return tekst.split('\n').map((r) => { const v = vinkRegel(r); if (v) return VINK_TEKEN[+v[0]] + v[1]; const b = bolRegel(r); return b === null ? r : BOL + b; }).join('\n'); }
+function bolTekst(tekst) { return tekst.split('\n').map((r) => { const v = vinkRegel(r); if (v) return VINK_TEKEN[+v[0]] + v[1]; const b = bolRegel(r); return b === null ? r : BOLLEN[lijstNiveau(r) - 1] + b; }).join('\n'); }
 /* Wat Enter doet: tekst is de notitie, pos de cursor. Op een opsommingsregel begint de nieuwe regel weer met een
    streepje; op een lege opsommingsregel ("- ") gaat het streepje weg (einde van de opsomming). Geeft [van, tot, nieuw]
    (vervang tekst[van..tot] door nieuw), of null: Enter is gewoon Enter. */
@@ -1593,25 +1601,30 @@ function vetDelen(t) {
   return uit;
 }
 /* Genummerd: een regel die met een getal, een punt en een spatie begint. Geeft [getal, tekst] of null. */
-function numRegel(r) { const m = /^(\d{1,3})\. +(\S.*)$/.exec(r); return m ? [Number(m[1]), m[2]] : null; }
+function numRegel(r) { const m = /^ *(\d{1,3})\. +(\S.*)$/.exec(r); return m ? [Number(m[1]), m[2]] : null; }
 function bolEnter(tekst, pos) {
-  const van = tekst.lastIndexOf('\n', pos - 1) + 1, kop = tekst.slice(van, pos);
+  const van = tekst.lastIndexOf('\n', pos - 1) + 1, heel = tekst.slice(van, pos);
   const eind = tekst.indexOf('\n', pos), slot = eind < 0 ? tekst.length : eind, rest = tekst.slice(pos, slot);
-  if (/^\[[ xX]\] *$/.test(kop)) return rest.trim() ? null : [van, slot, '']; // een lege vinkregel: de lijst stopt
-  if (/^\[[ xX]\] /.test(kop)) return [pos, pos, '\n[ ] ']; // vinklijst: door met een open hokje
-  if (/^(-|\d{1,3}\.) *$/.test(kop)) return rest.trim() ? null : [van, slot, ''];
-  if (/^- /.test(kop)) return [pos, pos, '\n- '];
+  /* Ingesprongen (een lager niveau): dezelfde regels na de inspringing, en de nieuwe regel springt even ver in. Een lege
+     regel op een lager niveau gaat een niveau terug in plaats van de lijst te stoppen. */
+  const ins = /^ */.exec(heel)[0], kop = heel.slice(ins.length), terug = ins.length >= LIJST_INSPRING;
+  const leeg = (teken) => (rest.trim() ? null : terug ? [van, slot, ins.slice(LIJST_INSPRING) + teken] : [van, slot, '']);
+  if (/^\[[ xX]\] *$/.test(kop)) return leeg('[ ] '); // een lege vinkregel: de lijst stopt (of een niveau terug)
+  if (/^\[[ xX]\] /.test(kop)) return [pos, pos, '\n' + ins + '[ ] ']; // vinklijst: door met een open hokje
+  if (/^- *$/.test(kop)) return leeg('- ');
+  if (/^\d{1,3}\. *$/.test(kop)) { const b = terug ? new RegExp('^' + ins.slice(LIJST_INSPRING) + '(\\d{1,3})\\. ').exec(tekst.slice(tekst.lastIndexOf('\n', van - 2) + 1, van - 1)) : null; return leeg((b ? Number(b[1]) + 1 : 1) + '. '); }
+  if (/^- /.test(kop)) return [pos, pos, '\n' + ins + '- '];
   const m = /^(\d{1,3})\. /.exec(kop);
   if (!m) return null;
   /* Genummerd: de nieuwe regel krijgt het volgende nummer. Staan er regels onder die doortellen (n+1, n+2, ...), dan
      schuiven die één op, tot aan de eerste regel die niet doortelt. Het vierde getal: waar de cursor komt. */
   let n = Number(m[1]) + 1, tot = slot;
-  const nieuw = ['\n' + n + '. ' + rest];
+  const nieuw = ['\n' + ins + n + '. ' + rest];
   for (;;) {
     if (tot >= tekst.length) break;
-    const e = tekst.indexOf('\n', tot + 1), regel = tekst.slice(tot + 1, e < 0 ? tekst.length : e), v = /^(\d{1,3})\. /.exec(regel);
-    if (!v || Number(v[1]) !== n) break;
-    n++; nieuw.push('\n' + n + '. ' + regel.slice(v[0].length)); tot = e < 0 ? tekst.length : e;
+    const e = tekst.indexOf('\n', tot + 1), regel = tekst.slice(tot + 1, e < 0 ? tekst.length : e), v = /^( *)(\d{1,3})\. /.exec(regel);
+    if (!v || v[1] !== ins || Number(v[2]) !== n) break;
+    n++; nieuw.push('\n' + ins + n + '. ' + regel.slice(v[0].length)); tot = e < 0 ? tekst.length : e;
   }
   return [pos, tot, nieuw.join(''), pos + nieuw[0].length - rest.length];
 }
@@ -6032,7 +6045,7 @@ function notitieTekstIn(el, tekst, vol) {
     const vk = lijstjes ? vinkRegel(r) : null, b = lijstjes && !vk ? bolRegel(r) : null, nr = lijstjes && !vk && b === null ? numRegel(r) : null;
     if (vk) vinkNr++;
     if (blokken && (b !== null || nr || vk)) {
-      sluit(); const k = document.createElement('span');
+      sluit(); const k = document.createElement('span'), nv = lijstNiveau(r); if (nv > 1) k.dataset.niveau = String(nv);
       if (vk) { /* een vinkregel: het hokje in een eigen vak; een tik erop vinkt af (leesvenster, leesstand) */
         k.className = 'nvink' + (vk[0] ? ' af' : ''); const a = document.createElement('span'); a.className = 'nr';
         const h = document.createElement('span'); h.className = 'hokje'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(vk[0])); h.setAttribute('aria-label', vk[1]); h.dataset.vink = String(vinkNr); h.innerHTML = hokjeSvg(vk[0]);
@@ -6040,14 +6053,14 @@ function notitieTekstIn(el, tekst, vol) {
       } else if (nr) { /* het nummer zoals getypt, de tekst in een eigen vak ernaast: een lange regel springt in onder zijn tekst */
         k.className = 'nnum'; const a = document.createElement('span'); a.className = 'nr'; stuk(a, nr[0] + '.\u2002', van); const t = document.createElement('span'); metTekst(t, nr[1], van + r.length - nr[1].length); k.append(a, t);
       } else { /* het bolletje in een eigen vak, net als het nummer: de vervolgregel staat precies onder de tekst, in elk lettertype (een vaste maat klopte op de telefoon net niet) */
-        k.className = 'nbol'; const a = document.createElement('span'); a.className = 'nr'; stuk(a, BOL, van); const t = document.createElement('span'); metTekst(t, b, van + r.length - b.length); k.append(a, t); }
+        k.className = 'nbol'; const a = document.createElement('span'); a.className = 'nr'; stuk(a, BOLLEN[nv - 1], van); const t = document.createElement('span'); metTekst(t, b, van + r.length - b.length); k.append(a, t); }
       el.appendChild(k);
     } else {
       let doel = el;
       if (blokken) { if (!run) { run = document.createElement('span'); run.className = 'nrun'; el.appendChild(run); } else stuk(run, '\n', van - 1); doel = run; }
       else if (van) stuk(el, '\n', van - 1);
       if (vk) { stuk(doel, VINK_TEKEN[+vk[0]], van); metTekst(doel, vk[1], van + r.length - vk[1].length); }
-      else if (b !== null) { stuk(doel, BOL, van); metTekst(doel, b, van + r.length - b.length); } else metTekst(doel, r, van);
+      else if (b !== null) { stuk(doel, BOLLEN[lijstNiveau(r) - 1], van); metTekst(doel, b, van + r.length - b.length); } else metTekst(doel, r, van);
     }
     van += r.length + 1;
   }
@@ -8303,7 +8316,7 @@ function tekenTab() {
 const REGEL_DATUM = icoon('REGEL_DATUM');
 const REGEL_TAG = icoon('REGEL_TAG');
 const REGEL_BOL = icoon('REGEL_BOL'), REGEL_VINK = icoon('REGEL_VINK');
-const REGEL_NUM = icoon('REGEL_NUM'), REGEL_VET = icoon('REGEL_VET');
+const REGEL_NUM = icoon('REGEL_NUM'), REGEL_VET = icoon('REGEL_VET'), REGEL_IN = icoon('REGEL_IN'), REGEL_UIT = icoon('REGEL_UIT');
 const VAK_TAG = icoon('REGEL_TAG', { maat: 20, kleur: 'currentColor' }); // het #-teken in het veld Tags van een map of lijst
 /* De notitieknoppen in de kop, direct na het element na, zo groot als het kruisje (de oude plek naast het
    label is weg). */
@@ -8385,7 +8398,8 @@ function notitieKnoppen(vak, na) {
       toon();
       b.addEventListener('click', () => {
         const kr = b.getBoundingClientRect();
-        vak.menuOpen(kr.left, kr.bottom + 2, NOT_KNOPPEN.filter(([w]) => NOT_LIJST.indexOf(w) !== -1).map(([w, n, i]) => [i, n, () => { notLijstLaatst = w; toon(); regelErbij(vak, w); }, w]), b);
+        vak.menuOpen(kr.left, kr.bottom + 2, NOT_KNOPPEN.filter(([w]) => NOT_LIJST.indexOf(w) !== -1).map(([w, n, i]) => [i, n, () => { notLijstLaatst = w; toon(); regelErbij(vak, w); }, w])
+          .concat(['-', [REGEL_IN, 'Inspringen', () => regelErbij(vak, 'in'), 'in'], [REGEL_UIT, 'Terug', () => regelErbij(vak, 'uit'), 'uit']]), b);
       });
     } else b.addEventListener('click', () => regelErbij(vak, waar));
     rij.appendChild(b);
@@ -8514,6 +8528,8 @@ function notitieBewerken(vak, lees) {
       .concat([[icoon('KALENDER', { kleur: ACCENT, maat: 20 }), 'Datum invoegen', () => regelErbij(vak, 'nu'), 'nu'], [icoon('KLOK', { kleur: ACCENT, maat: 20 }), 'Tijd invoegen', () => regelErbij(vak, 'tijd'), 'tijd'], '-'])
       .concat(NOT_KNOPPEN.filter(([waar]) => waar !== 'datum').flatMap(([waar, naam, ic]) => [[ic, naam, () => regelErbij(vak, waar), waar]].concat(waar === 'tag' ? ['-'] : [])))); // een lijn onder Tag: opmaak en lijstjes zijn een ander ding
   };
+  /* Tab en Shift+Tab op een lijstregel: inspringen en terug; elders doet Tab wat hij altijd doet. */
+  vak.addEventListener('keydown', (e) => { if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey && lijstjes && inspringen(vak, e.shiftKey ? -1 : 1)) e.preventDefault(); });
   /* Ctrl+B: vet (op de laptop). */
   vak.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); regelErbij(vak, 'vet'); } });
   vak.addEventListener('contextmenu', notMenu); lees.addEventListener('contextmenu', notMenu);
@@ -8533,7 +8549,24 @@ function vakVervang(vak, van, tot, nieuw) {
     vak.dispatchEvent(new Event('input', { bubbles: true }));
   }
 }
+/* Inspringen (+1) of terug (-1): de lijstregels van de selectie (of de regel met de cursor) twee spaties erbij of eraf,
+   tussen niveau 1 en 3. Geeft false als er geen lijstregel bij zat (dan doet Tab gewoon Tab). */
+function inspringen(vak, richting) {
+  const t = vak.value, a = vak.selectionStart, z = vak.selectionEnd, van = t.lastIndexOf('\n', a - 1) + 1, e = t.indexOf('\n', z), tot = e < 0 ? t.length : e;
+  let raak = false, dA = 0, dZ = 0;
+  const regels = t.slice(van, tot).split('\n').map((r, i) => {
+    const n = lijstNiveau(r); if (!n) return r;
+    const nieuw = Math.max(1, Math.min(LIJST_NIVEAUS, n + richting)); if (nieuw === n) { raak = true; return r; }
+    raak = true; const ins = ' '.repeat((nieuw - 1) * LIJST_INSPRING), oud = /^ */.exec(r)[0].length, d = ins.length - oud;
+    if (i === 0) dA = Math.max(d, -(a - van)); dZ += d;
+    return ins + r.slice(oud);
+  });
+  if (!raak) return false;
+  vakVervang(vak, van, tot, regels.join('\n')); vak.setSelectionRange(Math.max(van, a + dA), Math.max(van, z + dZ));
+  return true;
+}
 function regelErbij(vak, waar) {
+  if (waar === 'in' || waar === 'uit') { inspringen(vak, waar === 'in' ? 1 : -1); cursorInBeeld(vak); return; }
   /* Vet: ** om de selectie (of het woord bij de cursor); is het al vet, dan eraf. */
   if (waar === 'vet') {
     const [van, tot, nieuw, a, b] = vetWissel(vak.value, vak.selectionStart, vak.selectionEnd);
@@ -8545,8 +8578,8 @@ function regelErbij(vak, waar) {
   /* Opsomming en Nummer: het teken voor de regel met de cursor; staat het er al, dan weg; staat het andere
      er, dan wordt het vervangen. Een nummer telt door na de regel erboven, anders 1. */
   if (waar === 'bol' || waar === 'num' || waar === 'vink') {
-    const pos0 = vak.selectionStart, van = vak.value.lastIndexOf('\n', pos0 - 1) + 1, m = /^(- ?|\d{1,3}\. ?|\[[ xX]\] ?)/.exec(vak.value.slice(van)), oud = m ? m[0] : '';
-    const boven = van ? /^(\d{1,3})\. /.exec(vak.value.slice(vak.value.lastIndexOf('\n', van - 2) + 1, van - 1)) : null;
+    const pos0 = vak.selectionStart, regelVan = vak.value.lastIndexOf('\n', pos0 - 1) + 1, ins = /^ */.exec(vak.value.slice(regelVan))[0], van = regelVan + ins.length, m = /^(- ?|\d{1,3}\. ?|\[[ xX]\] ?)/.exec(vak.value.slice(van)), oud = m ? m[0] : '';
+    const boven = regelVan ? new RegExp('^' + ins + '(\\d{1,3})\\. ').exec(vak.value.slice(vak.value.lastIndexOf('\n', regelVan - 2) + 1, regelVan - 1)) : null; // op hetzelfde niveau
     const soortNu = !oud ? '' : oud[0] === '-' ? 'bol' : oud[0] === '[' ? 'vink' : 'num'; // Vinklijst: zoals Opsomming
     const zelfde = soortNu === waar, nieuw = zelfde ? '' : waar === 'bol' ? '- ' : waar === 'vink' ? '[ ] ' : (boven ? Number(boven[1]) + 1 : 1) + '. ';
     vakVervang(vak, van, van + oud.length, nieuw);

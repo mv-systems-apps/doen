@@ -1685,3 +1685,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   selectie of woord bij de cursor, spaties buiten de sterretjes, al vet → eraf. Ctrl+B; Vet in het rechtermuismenu.
 - Deel 5zFU; bestaande tests via het menuutje (lijstSoort); kern- en DOM-mutaties voor vet en de lijstknop. Het pijltje
   van de lijstknop 12 px zoals bij de prioriteit; opmaakcontroles op vier notitieknoppen (meer ruimte: 0, 0, 1, 2 merkknoppen).
+
+## 18gw — 1352961-00A: drie niveaus in lijstjes (17 dec)
+- Keuze C: twee spaties per niveau (LIJST_INSPRING, LIJST_NIVEAUS = 3, lijstNiveau); bolRegel/numRegel/vinkRegel kennen
+  spaties ervoor; BOLLEN • ◦ ▪ (bolTekst, notitieTekstIn met data-niveau, ingesprongen 1,05/2,1 em: precies onder de
+  tekst erboven). bolEnter: de nieuwe regel springt mee in, leeg op niveau 2/3 een niveau terug, nummers per niveau.
+  inspringen(vak, ±1): Tab / Shift+Tab op lijstregels, Inspringen/Terug (REGEL_IN/REGEL_UIT) in het menuutje.
+- Kerntest drie niveaus; vinklijsttest: ' [ ] a' is nu een vinkregel; deel 5zFV; opmaakcontrole uitlijning; mutaties.

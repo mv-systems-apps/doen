@@ -1259,12 +1259,41 @@ module.exports = async () => {
     v.setSelectionRange(0, 0);
     const lk = d.querySelector('#actieScherm .notlijst'); lk.click(); await stil(30);
     const items = [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent.trim());
-    controle('de lijstknop: een menuutje met Opsomming, Nummer, Vinklijst; de notitie blijft bewerkbaar', items.join() === 'Opsomming,Nummer,Vinklijst' && !leest(), items.join());
+    controle('de lijstknop: een menuutje met Opsomming, Nummer, Vinklijst (en sinds 17 dec Inspringen en Terug); de notitie blijft bewerkbaar', items.join() === 'Opsomming,Nummer,Vinklijst,Inspringen,Terug' && !leest(), items.join());
     [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Vinklijst').click(); await stil(40);
     controle('Vinklijst gekozen: de regel wordt een vinkregel, de cursor weer in de notitie, op de knop nu het vinklijst-icoon', v.value.startsWith('[ ] bel') && d.activeElement === v && lk.innerHTML.startsWith(w.eval('REGEL_VINK')), v.value);
     w.eval('metMuis = () => true'); v.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 200 })); await stil(30);
     const rm = [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent.trim());
     controle('rechtermuismenu: Vet erbij, voor de lijstjes', rm.indexOf('Vet') !== -1 && rm.indexOf('Vet') < rm.indexOf('Opsomming'), rm.join());
     w.eval('rijMenuDicht()'); w.close();
+  }
+  /* 5zFV. Drie niveaus in lijstjes (17 dec, keuze C): Tab en Shift+Tab op een lijstregel springen in en terug (tussen 1
+     en 3), elders doet Tab niets bijzonders; Inspringen en Terug in het menuutje van de lijstknop; de leesstand toont
+     het niveau (data-niveau) en het bolletje per niveau. */
+  if (deel('5zFV drie niveaus in lijstjes (17 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'nv001', velden: { naam: 'Overleg', notitie: '' } }], w.__doen.gekozen)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40); w.__doen.actieOpenen('nv001'); await stil(80);
+    const v = d.getElementById('actieNotitie'), tab = (shift) => { const e = new w.KeyboardEvent('keydown', { key: 'Tab', shiftKey: !!shift, bubbles: true, cancelable: true }); v.dispatchEvent(e); return e.defaultPrevented; };
+    v.focus(); v.value = 'kop\n- a\n- b'; v.dispatchEvent(new w.Event('input')); v.setSelectionRange(11, 11);
+    const t1 = tab();
+    controle('Tab op een lijstregel: twee spaties ervoor (niveau 2), de cursor schuift mee', t1 && v.value === 'kop\n- a\n  - b' && v.selectionStart === 13, JSON.stringify(v.value) + ' ' + v.selectionStart);
+    tab(); tab();
+    controle('Tab tot niveau 3, niet verder', v.value === 'kop\n- a\n    - b', JSON.stringify(v.value));
+    tab(true);
+    controle('Shift+Tab: een niveau terug', v.value === 'kop\n- a\n  - b', JSON.stringify(v.value));
+    v.setSelectionRange(1, 1);
+    controle('Tab op een gewone regel: niets bijzonders (geen inspringing, Tab gaat door)', !tab() && v.value === 'kop\n- a\n  - b');
+    v.setSelectionRange(6, 6); d.querySelector('#actieScherm .notlijst').click(); await stil(30);
+    const it = [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent.trim());
+    controle('het menuutje van de lijstknop: ook Inspringen en Terug', it.join() === 'Opsomming,Nummer,Vinklijst,Inspringen,Terug', it.join());
+    [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Inspringen').click(); await stil(30);
+    controle('Inspringen uit het menuutje: de regel met de cursor een niveau dieper', v.value === 'kop\n  - a\n  - b' && d.activeElement === v, JSON.stringify(v.value));
+    v.value = 'kop\n- a\n  - b\n    - c\n  1. d\n  [ ] e'; v.dispatchEvent(new w.Event('input')); v.blur(); await stil(60);
+    const lees = d.querySelector('#actieScherm .notlees'), blk = [...lees.querySelectorAll('.nbol, .nnum, .nvink')].map((k) => (k.dataset.niveau || '1') + ':' + k.querySelector('.nr').textContent.trim().slice(0, 2));
+    controle('leesstand: niveau per blok en het bolletje per niveau (• ◦ ▪)', blk.join() === '1:\u2022,2:\u25E6,3:\u25AA,2:1.,2:' , blk.join());
+    w.close();
   }
 };

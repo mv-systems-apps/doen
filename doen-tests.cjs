@@ -543,7 +543,7 @@ controle('vegen: elke rij uit VEEG_RIJ heeft touch-action pan-y (ook bij Inzoome
 });
 
 /* ================= kern: bestand en samenvoegen ================= */
-function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, vetWissel, zoekStukje, vormVan, ZOEK_VORM, notitieStukje, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
+function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, vetWissel, lijstNiveau, zoekStukje, vormVan, ZOEK_VORM, notitieStukje, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
 const K = kern();
 const NU = new Date(2026, 10, 21, 10, 0); // za 21-11-2026 10:00 lokale tijd
 /* Een bestand opbouwen: B({ items, archief, ... }) → JSON-tekst met versie. */
@@ -712,11 +712,17 @@ controle('bolEnter genummerd: het volgende nummer, de cursor erachter; regels er
 controle('vetDelen: *tekst* is vet (direct om de tekst, op een regel); rekensommen, een los sterretje, spaties aan de binnenkant en een webadres blijven gewone tekst (13 dec)', () =>
   gelijk(JSON.stringify(['*let op* nu', 'a *b c* d *e*', '5 * 3', '5*3 = 15', '5*3*2', '* niet*', '*niet *', 'zie https://x.nl/a*b*c ok', '(*vet*)', '*a**b*', 'kaal', ''].map((x) => K.vetDelen(x).map((d) => (d[1] ? '[' + d[0] + '@' + d[2] + ']' : d[0])).join(''))),
     JSON.stringify(['[let op@1] nu', 'a [b c@3] d [e@11]', '5 * 3', '5*3 = 15', '5*3*2', '* niet*', '*niet *', 'zie https://x.nl/a*b*c ok', '([vet@2])', '*a**b*', 'kaal', ''])));
+controle('drie niveaus in lijstjes (17 dec): twee spaties per niveau; Enter springt mee in, leeg op niveau 2 een niveau terug, nummers tellen per niveau; bolletjes • ◦ ▪; vinkjes ingesprongen omzetten', () =>
+  gelijk(JSON.stringify([K.lijstNiveau('- a'), K.lijstNiveau('  - a'), K.lijstNiveau('    1. a'), K.lijstNiveau('        [ ] a'), K.lijstNiveau('  gewoon'), K.bolRegel('  - a'), K.numRegel('  2. b'),
+    K.bolEnter('- a\n  - b', 9), K.bolEnter('- a\n  - ', 8), K.bolEnter('- a\n- ', 6), K.bolEnter('1. a\n  1. b\n  2. c', 11), K.bolEnter('1. a\n  1. b\n  ', 14),
+    K.bolEnter('1. a\n  1. ', 10), K.bolTekst('- a\n  - b\n    - c'), K.vinkWissel('- a\n  [ ] b', 0)]),
+    JSON.stringify([1, 2, 3, 3, 0, 'a', [2, 'b'], [9, 9, '\n  - '], [4, 8, '- '], [4, 6, ''], [11, 18, '\n  2. \n  3. c', 17], null,
+      [5, 10, '2. '], '\u2022\u2002a\n\u25E6\u2002b\n\u25AA\u2002c', '- a\n  [x] b'])));
 controle('vinklijst (14 dec): [ ] en [x] vooraan, met tekst erna; omzetten per volgnummer; kaal als ☐ en ☑; Enter gaat door met een open hokje, een lege vinkregel stopt', () =>
   gelijk(JSON.stringify([K.vinkRegel('[ ] melk'), K.vinkRegel('[x] brood'), K.vinkRegel('[X]  kaas'), K.vinkRegel('[ ]'), K.vinkRegel('[ ]melk'), K.vinkRegel('[y] a'), K.vinkRegel(' [ ] a'),
     K.vinkWissel('kop\n[ ] a\n- b\n[x] c', 1), K.vinkWissel('[ ] a\n[ ] b', 0), K.vinkWissel('[ ] a', 5), K.bolTekst('[ ] a\n[x] b\n- c'),
     K.bolEnter('[ ] melk', 8), K.bolEnter('a\n[x] ', 6), K.bolEnter('[ ] ', 4)]),
-    JSON.stringify([[false, 'melk'], [true, 'brood'], [true, 'kaas'], null, null, null, null,
+    JSON.stringify([[false, 'melk'], [true, 'brood'], [true, 'kaas'], null, null, null, [false, 'a'], // 17 dec: spaties ervoor mogen (inspringen)
       'kop\n[ ] a\n- b\n[ ] c', '[x] a\n[ ] b', '[ ] a', '\u2610\u2002a\n\u2611\u2002b\n\u2022\u2002c',
       [8, 8, '\n[ ] '], [2, 6, ''], [0, 4, '']])));
 controle('zoekTekens: de punt is vandaag, vrij te combineren; een punt verderop in de tekst is tekst (13 dec)', () => {

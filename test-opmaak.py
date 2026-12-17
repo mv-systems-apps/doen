@@ -1352,6 +1352,11 @@ async def main():
           const a = meet(); gedaanKiesStart(); await w(); const k = meet(); gedaanKiesStop(); window.__doen.gedaanSluiten();
           handelen(metDoel([{ actie: 'weg', soort: 'archief', id }], gekozen)); return a + ',' + k; }""")
         check('Gedaan: in een week, maand of jaar de dag naast de naam; een lange naam kapt af en loopt niet over de datum; de datum op de rand, met de naam op één regel (zelfde onderkant), ook bij selecteren', r == 'true/true/true,true/true/true', r)
+        # Drie niveaus in lijstjes (17 dec): het bolletje van niveau 2 staat onder de tekst van niveau 1, niveau 3 onder die van 2.
+        r = await pg.evaluate("""() => { const d = document.createElement('div'); d.className = 'notitie'; d.style.cssText = 'position:absolute;left:0;top:0;width:320px'; const e = document.createElement('span'); e.className = 'ntekst'; d.appendChild(e); document.body.appendChild(d);
+          notitieTekstIn(e, '- een\\n  - twee\\n    - drie', true); const ks = [...e.querySelectorAll('.nbol')], x = (k, s) => k.querySelector(s).getBoundingClientRect().left;
+          const u = [Math.abs(x(ks[1], '.nr') - x(ks[0], '.nr + span')) <= 1.5, Math.abs(x(ks[2], '.nr') - x(ks[1], '.nr + span')) <= 1.5, ks.map((k) => k.querySelector('.nr').textContent.trim()).join('')]; d.remove(); return u.join(); }""")
+        check('lijstjes op niveau 2 en 3: het bolletje onder de tekst van het niveau erboven; • ◦ ▪', r == 'true,true,\u2022\u25E6\u25AA', r)
         # Gedaan in de titelbalk (17 dec): op Lijsten een dichte doos, in Gedaan een open doos, geen achtergrond.
         r = await pg.evaluate("""async () => { const oud = titelGedaan, w = () => new Promise((x) => setTimeout(x, 100)); titelGedaan = true; window.__doen.weergaveToepassen();
           const ka = document.getElementById('kopGedaan'), d = () => [getComputedStyle(ka.querySelector('.doos-dicht')).display, getComputedStyle(ka.querySelector('.doos-open')).display].join();
