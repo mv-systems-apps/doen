@@ -1660,3 +1660,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   nog de punaise van het bewerkscherm (de prio-delen en de parameter alleen weg; dode opmaak .merk-hoog/.merk-laag weg).
   Tests 5z73, 5zBJ en de opmaakcontroles aangepast (punaisekleur nu in het bewerkscherm); vervallen mutaties weg,
   "leesvenster: weer punaise en prioriteit" en "punaise: knop niet bijgewerkt na de tik" erbij.
+
+## 18gs — 1352961-006: Gedaan-knop als dichte of open doos (17 dec)
+- Op verzoek (keuze A): #kopGedaan heeft twee iconen, .doos-dicht en .doos-open (deksel schuin open); aria-pressed kiest
+  welke; de achtergrond in Gedaan is weg. Opmaakcontrole (jsdom past die selectors niet goed toe, dus in de browser).
+- De opmaakcontrole "! en ↓ niet hoger dan de punaise" (leesvenster) is vervallen met stap 18gr.

@@ -92,7 +92,9 @@
   #kopIndeling,#kopDonker,#kopSmal{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:var(--r)}
   #kopGedaan{display:none;width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;align-items:center;justify-content:center;border-radius:var(--r)}
   body.titelgedaan #kopGedaan{display:flex} /* Weergave: Gedaan in de titelbalk */
-  #kopGedaan[aria-pressed="true"]{background:rgba(var(--wit-rgb),.22)} /* in Gedaan: een tik gaat terug naar Lijsten */
+  /* Op Lijsten een dichte doos, in Gedaan een open doos (een tik gaat terug naar Lijsten); geen achtergrond. */
+  #kopGedaan .doos-open,#kopGedaan[aria-pressed="true"] .doos-dicht{display:none}
+  #kopGedaan[aria-pressed="true"] .doos-open{display:block}
   #sorteerMenu{position:fixed;z-index:60;width:max-content;min-width:230px;max-width:calc(100vw - 16px);background:var(--oppervlak);border:2px solid var(--accent);border-radius:var(--r);box-shadow:0 6px 20px rgba(var(--accent-rgb),.25);overflow:hidden}
   #sorteerMenu button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;border-bottom:1px solid var(--lijn);background:var(--oppervlak);font:inherit;font-size:18px;color:var(--accent);text-align:left;cursor:pointer}
   #sorteerMenu button:last-child{border-bottom:0}
@@ -953,7 +955,8 @@
   <button id="sorteren" type="button" hidden></button>
   <!-- Weergave Gedaan in de titelbalk: naar Gedaan en terug naar Lijsten; helemaal rechts, zodat hij niet verspringt als de sorteerknop wegvalt. -->
   <button id="kopGedaan" type="button" aria-label="Gedaan" aria-pressed="false">
-    <svg class="kl-kop-icoon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>
+    <svg class="kl-kop-icoon doos-dicht" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>
+    <svg class="kl-kop-icoon doos-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.2 18.8 2.6a1 1 0 0 1 1.3.6l.9 2.5a1 1 0 0 1-.6 1.3L5.1 12.6"></path><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"></path><path d="M10 14h4"></path></svg>
   </button>
 </header>
 
@@ -1095,7 +1098,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-006</div>
   </section>
 </main>
 

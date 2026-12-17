@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (17-12-2026): in gebruik, versie 1352961-005, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (17-12-2026): in gebruik, versie 1352961-006, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -306,6 +306,7 @@ het doosje van Gedaan.
 - Eén lijst en zoeken: één blok zonder koppen, vastgezet eerst, de lijst achter de datum.
 - De regel **Gedaan** onderaan Lijsten (aantal, naar het tabblad) alleen als er geen andere gewone weg is: tabbalk uit
   en geen doosje in de titelbalk.
+- **Het doosje in de titelbalk** (Instellingen › Weergave › Gedaan in de titelbalk): op Lijsten een dichte doos, in Gedaan een open doos (deksel schuin open); geen achtergrond. Een tik wisselt tussen Lijsten en Gedaan.
 - Zonder lijst en zonder map: alleen het icoon met stippellijn, zoals de punaise bij Vastgezet (kop van het blok
   zonder lijst op Lijsten en in het mapscherm, lijstkeus in de invoerbalk, titelbalk zonder map, Map-veld in het
   bewerkscherm, kop bij zoeken in alle mappen, de vensters van Gedaan); "Zonder lijst"/"Zonder map" voor de schermlezer.

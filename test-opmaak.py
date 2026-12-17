@@ -1351,6 +1351,12 @@ async def main():
           const a = meet(); gedaanKiesStart(); await w(); const k = meet(); gedaanKiesStop(); window.__doen.gedaanSluiten();
           handelen(metDoel([{ actie: 'weg', soort: 'archief', id }], gekozen)); return a + ',' + k; }""")
         check('Gedaan: in een week, maand of jaar de dag naast de naam; een lange naam kapt af en loopt niet over de datum; de datum op de rand, met de naam op één regel (zelfde onderkant), ook bij selecteren', r == 'true/true/true,true/true/true', r)
+        # Gedaan in de titelbalk (17 dec): op Lijsten een dichte doos, in Gedaan een open doos, geen achtergrond.
+        r = await pg.evaluate("""async () => { const oud = titelGedaan, w = () => new Promise((x) => setTimeout(x, 100)); titelGedaan = true; window.__doen.weergaveToepassen();
+          const ka = document.getElementById('kopGedaan'), d = () => [getComputedStyle(ka.querySelector('.doos-dicht')).display, getComputedStyle(ka.querySelector('.doos-open')).display].join();
+          window.__doen.toonScherm('doen'); await w(); const a = d(); window.__doen.toonScherm('gedaan'); await w(); const b = d() + ' ' + getComputedStyle(ka).backgroundColor;
+          window.__doen.toonScherm('doen'); titelGedaan = oud; window.__doen.weergaveToepassen(); await w(); return a + ' | ' + b; }""")
+        check('Gedaan in de titelbalk: dichte doos op Lijsten, open doos in Gedaan, geen achtergrond', r == 'block,none | none,block rgba(0, 0, 0, 0)', r)
         # Lege regel tussen twee lijstjes (17 dec, gemeld): in de leesstand verdween hij (leeg blok, 0 px). Nu één regel
         # hoog; twee lege regels twee regels.
         r = await pg.evaluate("""() => { const maak = (t) => { const d = document.createElement('div'); d.className = 'notitie'; d.style.cssText = 'position:absolute;left:0;top:0;width:300px';
@@ -1603,13 +1609,7 @@ async def main():
           window.__doen.toonScherm('instellingen'); await w(); const k = [...document.querySelectorAll('.doenkeuze')].map((e) => e.getAttribute('aria-checked') + ':' + (bg(e) === 'rgba(0, 0, 0, 0)' ? 'leeg' : 'vlak'));
           window.__doen.toonScherm('doen'); return JSON.stringify([...new Set(f)].sort()) + JSON.stringify([...new Set(k)].sort()) + (typeof DOEN_TINT); }''')
         check('filters en Standaardfilter: gekozen met vlak, de rest zonder; geen DOEN_TINT', r == '["false:leeg","true:vlak"]["false:leeg","true:vlak"]undefined', r)
-        # ! en ↓ (4 dec): ongeveer 16 px hoog, zoals de punaise (niet hoger dan de punaise + 1 px).
-        # Sinds 11 dec staan ! en ↓ alleen nog los in het leesvenster (het bewerkscherm heeft de prioriteitsknop): daar gemeten.
-        r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen'); window.__doen.actieLezen(window.__doen.acties.find((x) => x.id === 'ac1')); await new Promise((x) => setTimeout(x, 80));
-          const h = (kl) => { const s = document.querySelector('#keuze .kop .merk-' + kl + ' svg'); let t = 0; for (const e of s.querySelectorAll('path,circle')) { const r = e.getBBox(); t = Math.max(t, r.y + r.height) ; } let o = 99; for (const e of s.querySelectorAll('path,circle')) o = Math.min(o, e.getBBox().y); return Math.round((t - o) * 10) / 10; };
-          const u = [h('vast'), h('hoog'), h('laag')]; window.__doen.sluitKeuze(); return u.join(); }''')
-        hv = [float(x) for x in r.split(',')]
-        check('! en ↓ niet hoger dan de punaise (+1); ongeveer 16 px', hv[1] <= hv[0] + 1 and hv[2] <= hv[0] + 1, r)
+        # (! en ↓ als losse knoppen bestaan niet meer: sinds 17 dec ook niet in het leesvenster.)
         # Knoppen (4 dec): geen tekst selecteren (filters, tabs, kop); tekstvakken wel. Laptopstand: het archiefdoosje helemaal
         # rechts in de titelbalk, op dezelfde plek op Lijsten (met sorteerknop) en in het Archief (zonder).
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w();
