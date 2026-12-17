@@ -1270,6 +1270,19 @@ module.exports = async () => {
       controle('de lijstknop aangetikt tijdens het typen: het menu opent, de focus blijft in de notitie; een tik op een keuze neemt hem niet over', !!it && d.activeElement === v && pd.defaultPrevented, [!!it, d.activeElement && (d.activeElement.id || d.activeElement.tagName), pd.defaultPrevented].join());
       it.click(); await stil(40);
       controle('… en de keuze werkt: Opsomming, de focus nog in de notitie', v.value.startsWith('- ') && d.activeElement === v && !d.querySelector('.rijmenu'), JSON.stringify(v.value)); }
+    /* 17 dec avond: met het toetsenbord open (de focus in de notitie) gaat het menu niet aan en uit door resize of scroll
+       (het zichtbare deel verschuift op de telefoon); een gewoon menu sluit daar wel. */
+    { v.focus(); lk.click(); await stil(30); w.dispatchEvent(new w.Event('resize')); w.dispatchEvent(new w.Event('scroll')); await stil(20);
+      const blijft = !!d.querySelector('.rijmenu'); w.eval('rijMenuDicht()'); await stil(20);
+      w.eval('metMuis = () => true'); v.focus(); lk.click(); await stil(30);
+      const rijZicht = !d.querySelector('#actieScherm .notknoppen').classList.contains('verstopt'), focusMenu = !!(d.activeElement && d.activeElement.closest('.rijmenu'));
+      controle('het lijstmenu met de notitie in focus blijft open bij resize en scroll (telefoon)', blijft);
+      controle('met de muis: de focus in het menu, en de rij notitieknoppen blijft staan zolang het menu open is', focusMenu && rijZicht, [focusMenu, rijZicht].join());
+      w.dispatchEvent(new w.Event('resize')); await stil(20);
+      controle('… dat menu sluit wel bij resize (zoals elk menu)', !d.querySelector('.rijmenu'));
+      await stil(40);
+      controle('… en daarna de focus terug in de notitie, de rij nog zichtbaar', d.activeElement === v && !d.querySelector('#actieScherm .notknoppen').classList.contains('verstopt'), d.activeElement && (d.activeElement.id || d.activeElement.className));
+      w.eval('metMuis = () => false'); }
     w.eval('metMuis = () => true'); v.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 200 })); await stil(30);
     const rm = [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent.trim());
     controle('rechtermuismenu: Vet erbij, voor de lijstjes', rm.indexOf('Vet') !== -1 && rm.indexOf('Vet') < rm.indexOf('Opsomming'), rm.join());

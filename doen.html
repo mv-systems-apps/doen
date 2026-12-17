@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-i15zoLTuNjaY85Dt4LEJhlK+b/LB4fRhtEW9Qf/jXSM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-cdz8rT6GOIx4g6iJTtLZYbXFDYaGSCxkcpFCWbte6+k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -811,7 +811,7 @@
   /* 12 px van de knoppen tot de naam, 6 px van de naam tot de regel eronder: naam en datum één blok, zoals in de lijst. */
   #keuze .leesnaam{margin:0;padding:5px 16px 6px;position:relative;z-index:1;box-shadow:0 1px 0 var(--lijn);font-size:20px;line-height:1.3;color:var(--tekst);overflow-wrap:anywhere}
   #keuze .leesnaam + .notitievol{padding-top:6px}
-  #actieOmzetten svg{width:21px;height:21px} /* even groot als het rondje Afronden (21 px); de andere iconen in de kop 24 px */ /* 56 px met het kruisje, zo hoog als de rijen */
+  #actieOmzetten svg{width:23px;height:23px} /* gemeten: het gevulde rondje 22 px inkt, het blaadje 22 px hoog; de andere iconen in de kop 24 px */ /* 56 px met het kruisje, zo hoog als de rijen */
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje. */
   /* Vensters met velden: 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
      bewerkscherm (de kop heeft er 6 onder, de knoppenrij 10 boven). */
@@ -1107,7 +1107,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-00C</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-00D</div>
   </section>
 </main>
 
@@ -7986,8 +7986,8 @@ $('midden').addEventListener('pointercancel', (e) => {
 /* Op de laptop, waar je niet veegt en niet lang indrukt: de rechtermuisknop geeft een klein menu met Lezen en
    (in een map) Welke lijst?; op een map of lijst alleen Lezen. Op een telefoon meldt Android lang indrukken ook als contextmenu: geen menu; daar komt
    Welke lijst? van de eigen timer (rijLang), niet hiervan (anders twee keer). */
-const rijMenu = { el: null, terug: null, naDicht: null }; // naDicht: wat er na het sluiten nog moet (het notitiemenu)
-function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.remove(); rijMenu.el = null; const t = rijMenu.terug, na = rijMenu.naDicht; rijMenu.terug = null; rijMenu.naDicht = null; if (t && t.isConnected) t.focus({ preventScroll: true }); if (na) na(); } }
+const rijMenu = { el: null, terug: null, naDicht: null, houd: false }; // naDicht: wat er na het sluiten nog moet (het notitiemenu); houd: zie rijMenuOpen
+function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.remove(); rijMenu.el = null; rijMenu.houd = false; const t = rijMenu.terug, na = rijMenu.naDicht; rijMenu.terug = null; rijMenu.naDicht = null; if (t && t.isConnected) t.focus({ preventScroll: true }); if (na) na(); } }
 /* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
 /* Icoontjes in het menu en bij de muis (nagemeten): elke tekening 15–17 px op zijn langste kant; het menu toont ze in hun eigen maat. */
@@ -8109,6 +8109,7 @@ function rijMenuOpen(r, x, y, act, klaar, houd) {
   m.style.left = Math.max(8, Math.min(px, window.innerWidth - mr.width - 8)) + 'px';
   m.style.top = Math.max(8, Math.min(py, window.innerHeight - mr.height - 8)) + 'px';
   rijMenu.el = m; rijMenu.terug = r.querySelector('.tekstknop') || null; menuLaagOpen('rij', rijMenuDicht);
+  rijMenu.houd = !!houd;
   if (houd) { for (const ev of ['pointerdown', 'mousedown']) m.addEventListener(ev, (e) => e.preventDefault()); return; }
   (m.querySelector('button:not(.mic)') || m.querySelector('button')).focus({ preventScroll: true }); // de eerste regel, niet de iconen erboven
 }
@@ -8148,7 +8149,9 @@ document.addEventListener('keydown', (e) => {
     k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus();
   }
 }, true);
-for (const ev of ['scroll', 'resize']) window.addEventListener(ev, () => { rijMenu.terug = null; rijMenuDicht(); }, true);
+/* Een menu met het toetsenbord open (houd) sluit niet bij resize of scroll: het toetsenbord en de balk erboven verschuiven
+   het zichtbare deel op de telefoon, en dan ging het menu aan en uit. */
+for (const ev of ['scroll', 'resize']) window.addEventListener(ev, () => { if (rijMenu.el && rijMenu.houd) return; rijMenu.terug = null; rijMenuDicht(); }, true);
 $('midden').addEventListener('contextmenu', (e) => {
   const r = e.target.closest && e.target.closest(VEEG_RIJ);
   if (!r) return;
@@ -8415,7 +8418,7 @@ function notitieKnoppen(vak, na) {
   /* Alleen zichtbaar als je in het notitieveld zit; de plek blijft (de kop verspringt niet). Een tik op een knop houdt
      de focus in het veld (hierboven). Met het toetsenbord blijven ze zichtbaar, anders kun je er niet heen tabben. */
   let stand = () => {
-    const zien = metToetsen || document.activeElement === vak || rij.contains(document.activeElement), kop = rij.parentElement;
+    const zien = metToetsen || document.activeElement === vak || rij.contains(document.activeElement) || !!vak.menuNu, kop = rij.parentElement;
     rij.classList.toggle('verstopt', !zien); if (kop) kop.classList.toggle('metnot', zien);
     kopIndelen(kop); // de merkknoppen wijken voor de notitieknoppen; wat niet past valt weg, van rechts af
   };
@@ -8433,7 +8436,7 @@ function notitieKnoppen(vak, na) {
   setTimeout(() => { leesBij(); potBij(); }, 0); // de waarde wordt na het opbouwen ingevuld
   const kaal = stand;
   stand = () => { kaal(); leesBij(); potBij(); };
-  rij.stand = stand;
+  rij.stand = stand; vak.rijStand = () => setTimeout(() => rij.stand(), 0); // na het menu: opnieuw kijken (de focus staat dan goed)
   vak.addEventListener('focus', stand); vak.addEventListener('blur', () => setTimeout(stand, 0));
   rij.addEventListener('focusout', () => setTimeout(stand, 0));
   /* Wisselen tussen toetsenbord en aanraken: opnieuw kijken (metToetsen wordt eerder in die gebeurtenis gezet). */
@@ -8519,11 +8522,13 @@ function notitieBewerken(vak, lees) {
   const menuBij = (x, y, keuzes, terug, houd) => {
     const aan = bewerkt(); houd = !!houd && aan;
     if (aan && !houd) vak.inMenu = true;
+    vak.menuNu = true; // de rij notitieknoppen blijft staan zolang het menu open is (ook als de focus in het menu staat)
     rijMenuOpen(terug || vak.parentNode, x, y, null, keuzes, houd);
-    if (aan) rijMenu.naDicht = () => {
-      if (!vak.inMenu) return;
+    rijMenu.naDicht = () => {
+      vak.menuNu = false;
+      if (!vak.inMenu) { if (vak.rijStand) vak.rijStand(); return; }
       vak.inMenu = false;
-      if (vak.isConnected && (!document.activeElement || document.activeElement === document.body)) vak.focus({ preventScroll: true }); else herstand();
+      if (vak.isConnected && (!document.activeElement || document.activeElement === document.body)) vak.focus({ preventScroll: true }); else { herstand(); if (vak.rijStand) vak.rijStand(); }
     };
   };
   vak.menuOpen = menuBij;
@@ -9804,7 +9809,8 @@ const BLAADJE_RIJ = BLAADJE.replace('<svg ', '<svg class="bladrij" ');
 const ACTIE_VOL = icoon('ACTIE_VOL');
 /* Het rondje in de kop van het bewerkscherm: afronden, uit en aan (zoals het rondje in een regel). */
 /* 21 px: het rondje vult zijn vak bijna, de vlag en de punaise niet; zo even zwaar als die. */
-const RONDJE_UIT = icoon('RONDJE_LEEG', { maat: 21 }), RONDJE_AAN = icoon('RONDJE_VOL', { maat: 21, kleur: 'var(--vandaag)' }); // aan: groen, zodat hij niet op de wisselknop links lijkt (ook een gevuld rondje met een vinkje)
+/* Gemeten: 19 px is even hoog als de vlag (inkt 19 px); de lijn even dik als bij 21 px (2,2 / 28 x 21 = 1,65 px). */
+const RONDJE_UIT = icoon('RONDJE_LEEG', { maat: 19, dikte: '2.43' }), RONDJE_AAN = icoon('RONDJE_VOL', { maat: 19, kleur: 'var(--vandaag)' }); // aan: groen, zodat hij niet op de wisselknop links lijkt (ook een gevuld rondje met een vinkje)
 const BLAADJE_VOL = icoon('BLAADJE_VOL');
 /* Titelicoontjes linksboven in de gevulde stijl van de wisselknop (ongeveer 22 px): het leesvenster (oog), Archief (doosje)
    en een lijst (in de mapkleur). De knoppen rechts blijven lijnen. */

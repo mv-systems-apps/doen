@@ -1714,3 +1714,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   focus in de notitie (rijMenuOpen houd; pointerdown/mousedown in het menu zonder focus).
 - Kerntests (tweede tik in lijstenBlokken, vet), deel 5zFX, 5zFU aangevuld, 5zEK/5zD8/5zFT bijgewerkt, opmaakcontrole
   pijltje in het midden; mutaties.
+
+## 18gz — 1352961-00D: kopiconen gemeten, lijstknopmenu (17 dec, avond)
+- Gemeten (inkt, niet de svg-maat): open rondje 21 px tegen de vlag 19; links gevuld rondje 20, blaadje 20,5. Keuze A:
+  het open rondje 19 px (lijn 1,65 px zoals voorheen: dikte 2.43), de wisselknop links 23 px (22 px inkt). Opmaakcontrole
+  meet de inkt op een canvas (rondje = vlag, links 22).
+- Laptop: met de muis ging de focus naar het menu en verdween de rij notitieknoppen (nagemeten). vak.menuNu houdt de
+  rij zichtbaar zolang een menu bij de notitie open is; na sluiten opnieuw kijken (vak.rijStand).
+- Telefoon: het menu ging aan en uit. In de nabootsing niet te zien; een menu met de focus in de notitie (houd) sluit
+  nu niet meer bij resize of scroll (het toetsenbord verschuift het zichtbare deel).
+- Breedte: gemeten dat de inhoud met het venster meegaat tot de helft van het scherm (640–960); op 150% is een scherm
+  van 1920 voor de browser 1280 breed, de helft 640 = de ondergrens. Navraag gedaan naar resolutie en schaal.

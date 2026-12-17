@@ -489,8 +489,8 @@ async def main():
           document.getElementById('actieOmzetten').click(); await new Promise((x) => setTimeout(x, 30));
           const bl = b('#actieOmzetten svg path').height + 1.8;
           window.__doen.actieDicht(); const k = document.querySelector('#keuze .knop'); if (k) [...document.querySelectorAll('#keuze .knop')].pop().click();
-          return [Math.abs(om - af) < 0.4, Math.abs(bl - af) < 0.6, Math.round(om * 10) / 10, Math.round(af * 10) / 10, Math.round(bl * 10) / 10].join(); }''')
-        check('kop bewerkscherm: de wisselknop links (rondje, en als notitie het blaadje) even groot als het rondje Afronden (ongeveer 20 px sinds 17 dec)', r.startswith('true,true,'), r)
+          return [om - af > 2.5, Math.abs(bl - om) < 0.6, Math.round(om * 10) / 10, Math.round(af * 10) / 10, Math.round(bl * 10) / 10].join(); }''')
+        check('kop bewerkscherm: de wisselknop links (rondje, en als notitie het blaadje even hoog) groter dan het open rondje Afronden (17 dec avond, gemeten: 22 tegen 19 px)', r.startswith('true,true,'), r)
         # Kop van het bewerkscherm (1 dec; 2 dec): wisselknop en drie notitieknoppen links, lezen en kruisje rechts; alle
         # zeven op één regel, 44 x 44 zoals het kruisje, binnen de breedte van de telefoon (360 px). De datum als invoerveld.
         r = await pg.evaluate('''async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50));
@@ -1006,7 +1006,7 @@ async def main():
           const p = document.querySelector('#keuze .paneel').getBoundingClientRect(), x = document.querySelector('#keuze .kruis').getBoundingClientRect(), kn = document.querySelector('#keuze .bewerkknoppen .knop').getBoundingClientRect();
           const vraag = Math.round(kn.top - x.bottom) + '/' + Math.round(p.bottom - kn.bottom); window.__doen.sluitKeuze(); window.__doen.actieDicht(); await w(); if ($('keuze')) { document.querySelector('#keuze .knop.tweede').click(); await w(); }
           gekozen = oud; window.__doen.afgeleid(); window.__doen.tekenLijsten(); return [kort.join('/'), lang.join('/'), wi, vraag].join(','); }''')
-        check('vensters onderin: knoppen bovenaan (6 px); leesvenster: het oog links in de knoppenrij, de naam eronder over de volle breedte, lijst en map direct boven de datumregel (2 dec, middag); wisselicoon 21 px (17 dec, even groot als het rondje; was 24); vraag 12 px tussen, 16 eronder', r == '6/true,6/true,21,12/16', r)
+        check('vensters onderin: knoppen bovenaan (6 px); leesvenster: het oog links in de knoppenrij, de naam eronder over de volle breedte, lijst en map direct boven de datumregel (2 dec, middag); wisselicoon 23 px (17 dec avond, zoals in het bewerkscherm; was 24, toen 21); vraag 12 px tussen, 16 eronder', r == '6/true,6/true,23,12/16', r)
         # Venster van een Archief-regel (1 dec, avond): geen zichtbare labels, 12 px tussen alles, 16 eronder; Opnieuw grijs, 48 px.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const m = window.__doen.modellen.get('cv001'); const oud = gekozen; gekozen = 'cv001'; window.__doen.afgeleid();
           window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv009', velden: { naam: 'Archiefding', lijst: 'lv001', datum: '2026-11-30', klaar: '2026-11-30T10:00' } }); window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); ((l) => handelen(l.flatMap((a) => { const r = itemVan(a), m = modelVan(a.b || ''); return [Object.assign({ actie: 'archief', soort: 'archief', b: a.b, id: archiefId(r.id) }, archiefVelden(m, r)), { actie: 'weg', soort: 'item', b: a.b, id: a.id }]; })))(window.__doen.acties.filter((a) => a.id === 'iv009')); await w();
@@ -1613,7 +1613,25 @@ async def main():
           window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await w(); const kop = maat('#actieScherm .wdkop button:not(#actieAfronden):not(#actieOmzetten) svg:not(#actiePrio > svg:last-child):not(.notlijst > svg:last-child)'), rond = maat('#actieAfronden svg, #actieOmzetten svg').join(); const pijl = maat('#actiePrio > svg:last-child').join(); document.getElementById('actieNotitie').focus(); await w(); const not = maat('#actieScherm .wdkop .notknop svg:not(.notlijst > svg:last-child)'); window.__doen.actieDicht();
           window.__doen.actieLezen(window.__doen.acties.find((x) => x.id === 'ac1')); await w(); const lees = maat('#keuze .kop button svg'); window.__doen.sluitKeuze();
           return JSON.stringify([...new Set(kop.concat(not, lees))]) + ' ' + pijl + ' ' + kop.length + '/' + not.length + '/' + lees.length + ' rondje ' + rond; }''')
-        check('kop bewerkscherm (ook wisselknop en notitieknoppen) en leesvenster: alle iconen 24 px; het pijltje van de prioriteitsknop 12 px (11 dec); het rondje en de wisselknop links 21 px (17 dec: even zwaar als vlag en punaise)', r.startswith('["24x24"] 12x12 ') and r.endswith(' rondje 21x21,21x21') and '/0 ' not in r, r)
+        check('kop bewerkscherm (ook wisselknop en notitieknoppen) en leesvenster: alle iconen 24 px; het pijltje van de prioriteitsknop 12 px (11 dec); de wisselknop links 23 px, het rondje 19 px (17 dec, gemeten)', r.startswith('["24x24"] 12x12 ') and r.endswith(' rondje 23x23,19x19') and '/0 ' not in r, r)
+        # Gemeten inkt (17 dec): het open rondje even hoog als de vlag (19 px), links het gevulde rondje en het blaadje 22 px
+        # hoog. Elk icoon zwart op een canvas (4x), dan de hoogte van wat er getekend is.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80));
+          const inkt = async (svg) => { const k = svg.cloneNode(true), b = svg.getBoundingClientRect(), F = 4;
+            for (const e of [k, ...k.querySelectorAll('*')]) { for (const a of ['stroke', 'fill']) { const v = e.getAttribute(a); if (v && v !== 'none') e.setAttribute(a, '#000'); } }
+            k.setAttribute('width', b.width * F); k.setAttribute('height', b.height * F); k.removeAttribute('style'); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(k.outerHTML); await img.decode();
+            const c = document.createElement('canvas'); c.width = b.width * F; c.height = b.height * F; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+            const d = x.getImageData(0, 0, c.width, c.height).data; let lo = 1e9, hi = -1;
+            for (let y = 0; y < c.height; y++) for (let i = 0; i < c.width; i++) if (d[(y * c.width + i) * 4 + 3] > 100) { lo = Math.min(lo, y); hi = Math.max(hi, y); }
+            return +((hi - lo + 1) / F).toFixed(2); };
+          window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await w();
+          const q = (s) => document.querySelector(s + ' svg'), uit = { rondje: await inkt(q('#actieAfronden')), vlag: await inkt(q('#actieVolg')), wissel: await inkt(q('#actieOmzetten')) };
+          document.getElementById('actieOmzetten').click(); await w(); uit.blaadje = await inkt(q('#actieOmzetten'));
+          window.__doen.actieDicht(); await w(); const k = document.querySelector('#keuze .knop'); if (k) [...document.querySelectorAll('#keuze .knop')].pop().click(); await w();
+          return JSON.stringify(uit); }''')
+        ik = json.loads(r)
+        check('gemeten inkt in de kop van het bewerkscherm: het open rondje even hoog als de vlag; links het rondje en het blaadje 22 px (17 dec)', abs(ik['rondje'] - ik['vlag']) <= 0.5 and abs(ik['wissel'] - 22) <= 0.6 and abs(ik['blaadje'] - 22) <= 0.8, r)
         # Filters (review 4 dec): alleen het gekozen filter een vlak, in Doen en bij Standaardfilter; geen tint meer in de code.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const bg = (e) => getComputedStyle(e).backgroundColor;
           window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w(); const f = [...document.querySelectorAll('.filter')].map((e) => e.getAttribute('aria-pressed') + ':' + (bg(e) === 'rgba(0, 0, 0, 0)' ? 'leeg' : 'vlak'));
