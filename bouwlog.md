@@ -1793,3 +1793,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   vergelijkt ZOEKTEKENS met TOETSEN en ZOEKMENU.
 - Nu gekozen met . in het vak: nu een kader in plaats van groen gevuld (test omgezet).
 - Tests: kern (zoekTekens, openVakjes), deel 5zG6, opmaak zoekmenu; mutaties "oplichten: …" en "zoekteken …".
+
+## 18hi — prestaties van het zoeken gemeten (17 dec, nacht; stap 3 van 3, alleen tests)
+- test-prestaties.py meet nu ook /bel (alle mappen met het blok Gedaan / Archief), : en [ (en /[), en bij 5000
+  archiefregels /ding 49 en [ in Gedaan en zoeken op Lijsten met het blok. Gemeten (4x vertraagd): 46-59, 16-21, 4-7,
+  5 ms; archief 1-2, 18-21, 23-28 ms. Grenzen zo'n 2,5x.
+- Eenmalig met N=20000 acties (bestand 1,7 MB): zoeken 30-126 ms (: het traagst), filters 135-244 ms, lezen + model
+  560 ms, synchroniseer 716-800 ms. Grenzen gelden voor 2000; de zware meting is niet vast in de reeks.

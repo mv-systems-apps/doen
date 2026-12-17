@@ -10,7 +10,7 @@ from pw_hulp import KORT, stil  # wachten tot het scherm klaar is (zie pw_hulp.p
 H = type('S', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None})
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=os.environ.get('APP') or os.path.dirname(os.path.abspath(__file__))))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-N = 2000
+N = int(os.environ.get('N', 2000))  # N=20000: eenmalige zware meting (grenzen gelden voor 2000)
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 DATA = """(N) => { gekoppeld = true; const v = datumTekst(new Date()); const hs = [];
   const H = ['', '', 'week', 'maand'];
@@ -34,7 +34,10 @@ MEET = """async () => {
   m('Doen alles (2e keer)', () => { tekenLijsten(); lay(); });
   const vak = document.getElementById('doenTekst');
   const typ = (t) => { vak.value = t; vak.dispatchEvent(new Event('input')); lay(); };
-  vak.focus(); m('zoeken "b"', () => typ('b')); m('zoeken "be"', () => typ('be')); m('zoeken "bel"', () => typ('bel')); m('zoeken "#tag1"', () => typ('#tag1')); typ(''); vak.blur();
+  vak.focus(); m('zoeken "b"', () => typ('b')); m('zoeken "be"', () => typ('be')); m('zoeken "bel"', () => typ('bel')); m('zoeken "#tag1"', () => typ('#tag1')); 
+  /* Eén zoekfunctie (17 dec): in alle mappen met het blok Gedaan / Archief, : morgen, [ open vakjes. */
+  m('zoeken "/bel" (alle mappen + gedaan)', () => typ('/bel')); uit['blok gedaan bij /bel'] = !!document.querySelector('#doenLijst [data-blok^="zoekgedaan"]');
+  m('zoeken ":"', () => typ(':')); m('zoeken "["', () => typ('[')); m('zoeken "/["', () => typ('/[')); typ(''); vak.blur();
   m('één actie afvinken (handelen)', () => { actieAfvinken(acties.find((a) => a.open && !a.herhaal)); lay(); });
   m('  afgeleid()', () => afgeleid());
   m('  actieLijst', () => actieLijst(window.__doen.model));
@@ -62,7 +65,10 @@ GROOT = """async () => {
   m('groot archief: alles openklappen', () => { document.querySelector('#scherm-gedaan .alleskl').click(); lay(); }, () => { document.querySelector('#scherm-gedaan .alleskl').click(); lay(); });
   uit['maandkoppen'] = document.querySelectorAll('#scherm-gedaan .maandkop').length;
   const z = document.getElementById('gedaanZoek'), typ = (t) => { z.value = t; z.dispatchEvent(new Event('input')); lay(); };
-  m('groot archief: zoeken "d"', () => typ('d')); m('groot archief: zoeken "ding 49"', () => typ('ding 49')); m('groot archief: zoeken "#tag1"', () => typ('#tag1')); typ('');
+  m('groot archief: zoeken "d"', () => typ('d')); m('groot archief: zoeken "ding 49"', () => typ('ding 49')); m('groot archief: zoeken "#tag1"', () => typ('#tag1')); 
+  m('groot archief: zoeken "/ding 49" (alle mappen)', () => typ('/ding 49')); m('groot archief: zoeken "["', () => typ('[')); typ('');
+  gedaanSluiten(); toonScherm('doen'); { const vak = document.getElementById('doenTekst'), t2 = (t) => { vak.value = t; vak.dispatchEvent(new Event('input')); lay(); };
+    m('groot archief: Lijsten zoeken "ding 49" (met het blok)', () => t2('ding 49')); m('groot archief: Lijsten zoeken "/d" (alle mappen)', () => t2('/d')); t2(''); }
   gedaanSluiten();
   m('groot archief: lezen + model', () => { leesBestand(schrijfBestand(window.__doen.model)); });
   m('groot archief: synchroniseer zonder wachtrij', () => synchroniseer(schrijfBestand(window.__doen.model), [], new Date(), null));
@@ -84,9 +90,11 @@ async def main():
              'Doen filter later': 180, 'Doen filter ooit': 100, 'Doen filter herhaal': 110, 'Doen alles (2e keer)': 110,
              'zoeken "b"': 140, 'zoeken "bel"': 80, 'zoeken "#tag1"': 80, 'één actie afvinken (handelen)': 180,
              '  tekenAlles()': 200, 'tab Doen': 130, 'Archief openen': 60,
+             'zoeken "/bel" (alle mappen + gedaan)': 120, 'zoeken ":"': 60, 'zoeken "["': 40, 'zoeken "/["': 40,  # 17 dec: 46, 16, 7, 5 ms
              'notitie: een toets': 30, 'notitie: een toets met het taglijstje open': 90}  # gemeten 14 dec: 3 en 18-28 ms (zonder vertraging)
     fout = 0
     if r.get('taglijstje open') is not True: print('  FOUT het taglijstje ging niet open bij # in de notitie'); fout += 1
+    if r.get('blok gedaan bij /bel') is not True: print('  FOUT zoeken in alle mappen toont het blok Gedaan / Archief niet'); fout += 1
     if r.get('rondgang gelijk') is not True: print('  FOUT schrijven en lezen geven niet hetzelfde bestand'); fout += 1
     for k, g in GRENS.items():
         ok = r.get(k, 1e9) <= g
@@ -96,7 +104,8 @@ async def main():
     # tekenen zonder verandering: alleen de sleutel, zonder de regels samen te stellen.
     GRENS_GROOT = {'groot archief: Gedaan openen': 190, 'groot archief: alles openklappen': 240, 'groot archief: tekenen zonder verandering': 10, 'groot archief: zoeken "d"': 190,
                    'groot archief: zoeken "ding 49"': 135, 'groot archief: zoeken "#tag1"': 125, 'groot archief: lezen + model': 320,
-                   'groot archief: synchroniseer zonder wachtrij': 400}
+                   'groot archief: synchroniseer zonder wachtrij': 400,
+                   'groot archief: zoeken "/ding 49" (alle mappen)': 30, 'groot archief: zoeken "["': 30, 'groot archief: Lijsten zoeken "ding 49" (met het blok)': 60, 'groot archief: Lijsten zoeken "/d" (alle mappen)': 70}  # 17 dec: 2, 2, 18, 23 ms
     print(f"  groot archief: {groot.get('regels')} regels, {groot.get('maandkoppen')} maandkoppen, bestand {groot.get('bestand KB')} kB")
     if groot.get('regels', 0) < 5000 or groot.get('maandkoppen', 0) < 2: print('  FOUT het grote archief is niet opgebouwd (minder dan 5000 regels of geen maandkoppen)'); fout += 1
     for k, gr in GRENS_GROOT.items():
