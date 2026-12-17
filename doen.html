@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-UA5HOPZohNcq6uLTmZ0di4NaFn815qa6WLyYzGX+o9k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-DbGJEJnj/nsCJ1VO5yFFX2JT6Eaipd2XvBe+Q/Eshkc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1101,7 +1101,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352960-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-001</div>
   </section>
 </main>
 
@@ -7763,7 +7763,7 @@ function veegActies(r) {
     vinkVolg: a.open && !weg ? { naam: 'Afronden en volgen', doe: () => { actieAfvinken(a, true); if (inMap) tekenMapScherm(); } } : null,
     map: a.open && !weg && !a.b && centraalModel && centraalModel.mappen.size ? { naam: 'Welke map?', doe: () => mapWisselen(a) } : null };
 }
-/* Dubbelklik of dubbeltik op een actie, notitie of Archief-regel (Instellingen › Vegen, standaard Niets). Alleen als er
+/* Dubbeltik op een actie, notitie of Archief-regel (Instellingen › Vegen, standaard Niets). Alleen als er
    iets ingesteld is, wacht een gewone klik DUBBEL_MS: komt er geen tweede, dan gaat de klik alsnog door (bewerkscherm,
    archiefvenster). Het rondje, het blaadje en het linkteken blijven direct, net als Enter met het toetsenbord. */
 const DUBBEL_MS = 250;
@@ -7779,7 +7779,9 @@ document.addEventListener('click', (e) => {
   clearTimeout(dubbel.timer);
   dubbel.rij = r; dubbel.doel = e.target;
   dubbel.timer = setTimeout(() => {
-    const doel = dubbel.doel; Object.assign(dubbel, { rij: null, doel: null, timer: 0 });
+    /* Een tik op een icoontje raakt een svg, die geen click() heeft: dan de knop of regel eromheen. */
+    const raak = dubbel.doel, doel = raak && (raak instanceof HTMLElement ? raak : raak.closest('button, a, .gedaanrij, .maprij'));
+    Object.assign(dubbel, { rij: null, doel: null, timer: 0 });
     if (!doel || !doel.isConnected) return;
     dubbel.door = true; try { doel.click(); } finally { dubbel.door = false; }
   }, DUBBEL_MS);

@@ -465,6 +465,25 @@ module.exports = async () => {
     w.__doen.actieDicht(); await stil(30);
     w.close();
   }
+  /* 5zFR. Dubbeltik en een tik op een icoontje (17 dec): de uitgestelde tik ging naar het icoon zelf (een svg, zonder
+     click), dus het bewerkscherm opende niet ("doel.click is not a function"). Nu naar de knop eromheen. */
+  if (deel('5zFR dubbeltik: tik op een icoon in de regel opent alsnog (17 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const fouten = []; w.addEventListener('error', (e) => fouten.push(e.message));
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    d.getElementById('vegen-open-d').click(); await stil(30);
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Afronden').click(); await stil(40);
+    d.getElementById('tab-doen').click(); await stil(30);
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'dt001', velden: { naam: 'Brood', datum: w.datumTekst(new Date()) } }]); w.__doen.afgeleid();
+    w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(40);
+    const ic = d.querySelector('#doenLijst .actierij[data-id="dt001"] .tekstknop svg');
+    controle('een regel met een icoontje (svg) in de tekstknop', !!ic);
+    if (ic) ic.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    await slaap(450);
+    controle('tik op het icoontje: na de wachttijd het bewerkscherm, geen fout', !d.getElementById('actieScherm').hidden && !fouten.length, fouten.join(' | '));
+    w.close();
+  }
   /* 5zD0. Linkteken (6 dec; 7 dec een keuze: Volgen · Leesvenster · Uit, standaard Uit; Instellingen › Lijsten, per
      apparaat): Volgen = de link zelf, Leesvenster = het leesvenster, Uit = wat een tik op de regel doet (het teken blijft). */
   if (deel('5zD0 linkteken: volgen, leesvenster of uit (6 en 7 dec)')) {

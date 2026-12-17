@@ -1629,3 +1629,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Op verzoek: --breed = min(max(640px, 50vw), 960px) en --inhoud = --breed − 28 px in plaats van de vaste 640/612 px
   (.scherm, #zwevend, meldingen, zoekbalk, bewerkknoppen, panelen, tabknoppen). Opmaakcontrole op 1000/1440/2400 px
   (640/720/960); de bestaande controles op 1280 px (612) blijven gelden.
+
+## 18gn — 1352961-001: dubbeltik en een tik op een icoontje (17 dec)
+- Logboek telefoon: "doel.click is not a function". Met Dubbeltik ingesteld ging de uitgestelde tik naar e.target; bij
+  een tik op een icoontje is dat een svg zonder click(), dus het bewerkscherm opende niet. Nu naar de knop of regel
+  eromheen (closest button/a/.gedaanrij/.maprij). Deel 5zFR, mutatie "dubbeltik: tik weer naar het icoon zelf".
