@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (17-12-2026): in gebruik, versie 1352961-00A, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (17-12-2026): in gebruik, versie 1352961-00B, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -332,6 +332,7 @@ het doosje van Gedaan.
 - Overal waar de koppen Favorieten en Overig staan (Mappen, mapscherm, Welke lijst?, Welke map?): de ster achter
   Favorieten en ↓ achter Overig; de regels eronder dan zonder dat teken (een lijst of map staat er juist omdat hij het heeft).
 - **Rechtsklikken tijdens het bewerken** van een notitie: de notitie blijft in de bewerkstand zolang het menu open is; menu dicht zonder keuze: de cursor terug op zijn plek; Bewerken stoppen: de leesstand.
+- **Gevonden tekst gemarkeerd**: bij zoeken (Lijsten, `/`, map- en lijstscherm, Gedaan) het gevonden stuk geel in de naam en het stukje notitie, zonder op hoofdletters en accenten te letten; niet bij # (tags). In donker gedempt geel met donkere tekst. De markering hoort bij de bewaarde regel (de zoekterm zit in de sleutel).
 - **Lege regels** tussen lijstjes blijven in de leesstand en het leesvenster staan (een, twee of meer regels hoog, zoals getypt); een lege regel helemaal aan het eind niet.
 - **Zoeken** gaat overal op naam én notitie (Lijsten, `/` alle mappen, map- en lijstscherm, Gedaan); `#` zoekt op tags. Staat de treffer alleen in de notitie, dan staat onder de naam het stukje notitie rond de treffer. De zoekvorm van elke tekst wordt één keer gemaakt en bewaard, zodat ook grote notities per toets snel blijven.
 - **Zoektekens** vooraan in een zoekvak, in elke volgorde en te combineren, spaties ertussen mogen; daarna de

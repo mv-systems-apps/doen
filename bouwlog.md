@@ -1692,3 +1692,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   tekst erboven). bolEnter: de nieuwe regel springt mee in, leeg op niveau 2/3 een niveau terug, nummers per niveau.
   inspringen(vak, ±1): Tab / Shift+Tab op lijstregels, Inspringen/Terug (REGEL_IN/REGEL_UIT) in het menuutje.
 - Kerntest drie niveaus; vinklijsttest: ' [ ] a' is nu een vinkregel; deel 5zFV; opmaakcontrole uitlijning; mutaties.
+
+## 18gx — 1352961-00B: gevonden tekst geel gemarkeerd (17 dec)
+- Keuze A: markeerIn(rij, q) zet <mark> om het gevonden stuk in .nm en .notitie .ntekst (zoekvorm per teken, zodat de
+  plek klopt bij accenten); in rijVoor/actieRijUitGeheugen (q in de sleutel), zoekRij en Gedaan (gedaanStand.zoekQ).
+  Kleuren --zoekmark / --zoekmark-tekst (licht #FFE58A, donker #C9A93B met #11161C); --markeer bestond al (oplichten).
+- Deel 5zFW, opmaakcontrole van de kleuren, mutaties "markeren: …"; ankers van "vastgezet …" en "zoeken Lijsten …" mee.

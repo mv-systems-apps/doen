@@ -504,6 +504,32 @@ module.exports = async () => {
     controle('zoekvak leeg: weer het begin van de notitie', not('zn001') === 'Eerste regel' || /^Eerste regel/.test(not('zn001')), not('zn001'));
     w.close();
   }
+  /* 5zFW. Gevonden tekst markeren (17 dec, keuze A: geel): bij zoeken het gevonden stuk in een <mark>, in de naam en in
+     het stukje notitie, zonder op hoofdletters of accenten te letten; zoekvak leeg: geen markering meer; # (tag) niet;
+     ook in Gedaan. */
+  if (deel('5zFW gevonden tekst markeren (17 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'mk001', velden: { naam: 'Tegels uitzoeken' } },
+      { actie: 'nieuw', soort: 'item', id: 'mk002', velden: { naam: 'Badkamer', notitie: 'Intro\n- crème tegel #klus' } },
+      { actie: 'nieuw', soort: 'item', id: 'mk003', velden: { naam: 'Tegelzetter', klaar: w.datumTekst(new Date()) + 'T09:00' } }], w.__doen.gekozen)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
+    const vak = d.getElementById('doenTekst'), typ = async (v, t) => { v.value = t; v.dispatchEvent(new w.Event('input', { bubbles: true })); await stil(80); };
+    const marks = (sel) => [...d.querySelectorAll(sel + ' mark')].map((m) => m.textContent).join('|');
+    await typ(vak, 'TEGEL');
+    controle('Lijsten: het gevonden stuk gemarkeerd in de naam (zoals getoond: Tegel) en in het stukje notitie', marks('#doenLijst .actierij[data-id="mk001"]') === 'Tegel' && marks('#doenLijst .actierij[data-id="mk002"]') === 'tegel', marks('#doenLijst'));
+    await typ(vak, 'creme');
+    controle('zonder accenten: "creme" markeert "crème"', marks('#doenLijst .actierij[data-id="mk002"]') === 'crème', marks('#doenLijst'));
+    await typ(vak, '#klus');
+    controle('zoeken op een tag: geen markering', marks('#doenLijst') === '');
+    await typ(vak, '');
+    controle('zoekvak leeg: geen markering meer', marks('#doenLijst') === '' && !!d.querySelector('#doenLijst .actierij[data-id="mk001"]'));
+    d.getElementById('tab-gedaan').click(); await stil(80);
+    await typ(d.getElementById('gedaanZoek'), 'zetter');
+    controle('Gedaan: ook gemarkeerd', marks('#gedaanScherm .gedaanrij[data-id="mk003"]') === 'zetter', marks('#gedaanScherm'));
+    w.close();
+  }
   /* 5zD0. Linkteken (6 dec; 7 dec een keuze: Volgen · Leesvenster · Uit, standaard Uit; Instellingen › Lijsten, per
      apparaat): Volgen = de link zelf, Leesvenster = het leesvenster, Uit = wat een tik op de regel doet (het teken blijft). */
   if (deel('5zD0 linkteken: volgen, leesvenster of uit (6 en 7 dec)')) {
@@ -566,7 +592,7 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(40); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
     const vak = d.getElementById('doenTekst'), knop = d.getElementById('doenLinks'), tl = d.getElementById('tagLijst');
     const typ = async (t) => { vak.focus(); vak.value = t; vak.dispatchEvent(new w.Event('input')); await stil(60); };
-    const namen = () => [...new Set([...d.querySelectorAll('#doenLijst .actierij[data-id]')].map((r) => r.querySelector('.nm').firstChild.textContent))].sort().join();
+    const namen = () => [...new Set([...d.querySelectorAll('#doenLijst .actierij[data-id]')].map((r) => [...r.querySelector('.nm').childNodes].filter((n) => n.nodeType === 3 || n.nodeName === 'MARK').map((n) => n.textContent).join('')))].sort().join(); // de naam, ook met een markering (17 dec)
     await typ('^');
     controle('^: alleen vastgezet in de gekozen map', namen() === 'Brood,Melk', namen());
     await typ('^!');
