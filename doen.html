@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-e2k9/kmNk9lr8QzQmZJHnV40ajWyPT/lGtee/9CLvmg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-jKO5pVsskhUlb/RL5il5QztO4eHnAsfhu8O0YozayP8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1112,7 +1112,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-00F</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-010</div>
   </section>
 </main>
 
@@ -6594,6 +6594,7 @@ function sluitKeuze() {
   focusTerug(k);
   /* naSluiten: hoe dan ook dicht (kiezen, kruisje, achtergrond, terugknop), daarna terug naar waar je was. */
   if (k.naSluiten) setTimeout(k.naSluiten, 0);
+  setTimeout(rijFocusHerstel, 0);
 }
 /* Niet terug naar een tekstvak: dan zou het toetsenbord omhoog springen. */
 function focusTerug(k) {
@@ -7406,6 +7407,29 @@ function lijstenKiesStop(vanLaag) {
   tekenLijsten();
 }
 const lijstRijSleutel = (rij) => (rij.dataset.b || gekozen) + ':' + rij.dataset.id;
+/* De focus na een verdwenen regel (Lijsten): de regel met de focus onthouden (en de volgorde van dat moment). Is hij na
+   het tekenen weg (verwijderd, afgerond, naar een andere lijst of map), dan geldt de volgende regel, bij de laatste de
+   regel erboven. Staat de focus daarna nergens, dan krijgt die regel hem: na het tekenen, na een menu en na een venster
+   of deelscherm. */
+const rijFocus = { sleutel: '', volg: [] };
+const rijSleutels = () => [...$('doenLijst').querySelectorAll('.actierij')].map(lijstRijSleutel);
+$('doenLijst').addEventListener('focusin', (e) => { const r = e.target.closest('.actierij'); if (!r) return; const k = lijstRijSleutel(r); if (k !== rijFocus.sleutel) { rijFocus.sleutel = k; rijFocus.volg = rijSleutels(); } });
+function rijFocusNaTekenen() {
+  const s = rijFocus.sleutel; if (!s) return;
+  const nu = rijSleutels(), oud = rijFocus.volg; rijFocus.volg = nu;
+  if (nu.indexOf(s) === -1) {
+    const er = new Set(nu), i = oud.indexOf(s); let n = '';
+    if (i >= 0) { for (let j = i + 1; j < oud.length && !n; j++) if (er.has(oud[j])) n = oud[j]; for (let j = i - 1; j >= 0 && !n; j--) if (er.has(oud[j])) n = oud[j]; }
+    rijFocus.sleutel = n;
+  }
+  rijFocusHerstel();
+}
+function rijFocusHerstel() {
+  const a = document.activeElement;
+  if ((a && a !== document.body && a.isConnected) || !rijFocus.sleutel || $('scherm-doen').hidden || deel.el || $('keuze') || rijMenu.el) return;
+  const r = [...$('doenLijst').querySelectorAll('.actierij')].find((x) => lijstRijSleutel(x) === rijFocus.sleutel), k = r && (r.querySelector('.tekstknop') || r);
+  if (k) k.focus({ preventScroll: true });
+}
 function lijstenKiesBalk() {
   let b = $('lijstSelBalk'); if (b) return b;
   b = document.createElement('div'); b.className = 'selbalk'; b.id = 'lijstSelBalk'; b.hidden = true;
@@ -8121,7 +8145,7 @@ $('midden').addEventListener('pointercancel', (e) => {
    (in een map) Welke lijst?; op een map of lijst alleen Lezen. Op een telefoon meldt Android lang indrukken ook als contextmenu: geen menu; daar komt
    Welke lijst? van de eigen timer (rijLang), niet hiervan (anders twee keer). */
 const rijMenu = { el: null, terug: null, naDicht: null, houd: false }; // naDicht: wat er na het sluiten nog moet (het notitiemenu); houd: zie rijMenuOpen
-function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.remove(); rijMenu.el = null; rijMenu.houd = false; const t = rijMenu.terug, na = rijMenu.naDicht; rijMenu.terug = null; rijMenu.naDicht = null; if (t && t.isConnected) t.focus({ preventScroll: true }); if (na) na(); } }
+function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.remove(); rijMenu.el = null; rijMenu.houd = false; const t = rijMenu.terug, na = rijMenu.naDicht; rijMenu.terug = null; rijMenu.naDicht = null; if (t && t.isConnected) t.focus({ preventScroll: true }); if (na) na(); setTimeout(rijFocusHerstel, 0); } } // na de keuze (die tekent eerst): de focus op een regel als hij nergens staat
 /* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
 /* Icoontjes in het menu en bij de muis (nagemeten): elke tekening 15–17 px op zijn langste kant; het menu toont ze in hun eigen maat. */
@@ -11262,7 +11286,7 @@ function nieuwVolgorde(gelijk) {
   for (const b of new Set(gelijk.map((x) => x.b))) { const m = modelVan(b); if (m) for (const id of m.items.keys()) if (ids.has(id)) volg.set(id, i++); }
   return volg;
 }
-function tekenLijsten() { tekenLijstenKern(); lijstenKiesBij(); }
+function tekenLijsten() { tekenLijstenKern(); lijstenKiesBij(); if (!deel.el) rijFocusNaTekenen(); }
 function tekenLijstenKern() {
   /* Met een deelscherm open (editor, Archief) niet: dat tekent bij sluiten. */
   if (!centraalModel || $('scherm-doen').hidden || deel.el) return;

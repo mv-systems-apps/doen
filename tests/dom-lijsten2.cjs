@@ -603,6 +603,25 @@ module.exports = async () => {
     controle('… en Ongedaan maken: terug in Huis, weer in Tuin', !!rec('si001') && rec('si001').lijst === 'sl001' && !!rec('si003') && !rec('si001', werk));
     w.close();
   }
+  /* 5zG0. De focus na een verdwenen regel (17 dec, keuze A): naar de volgende regel, bij de laatste de regel erboven;
+     ook na het bewerkscherm. */
+  if (deel('5zG0 focus naar de volgende regel na verwijderen (17 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    w.__doen.handelen(w.__doen.metDoel(['Aap', 'Beer', 'Cobra', 'Das'].map((naam, i) => ({ actie: 'nieuw', soort: 'item', id: 'fv00' + i, velden: { naam } })), w.__doen.gekozen)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'; sorteerDatum = false"); w.__doen.tekenLijsten(); await stil(40);
+    const knop = (naam) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === naam).querySelector('.tekstknop');
+    const op = () => { const r = d.activeElement && d.activeElement.closest('.actierij'); return r ? r.querySelector('.nm').textContent : '-'; };
+    const weg = async (naam) => { knop(naam).focus(); w.eval('veegActies')(knop(naam).closest('.actierij')).wegOnder.doe(); await stil(60); };
+    await weg('Beer');
+    controle('verwijderen uit het menu: de focus op de volgende regel', op() === 'Cobra', op());
+    await weg('Das');
+    controle('de laatste regel: de focus op de regel erboven', op() === 'Cobra', op());
+    knop('Aap').focus(); w.__doen.actieOpenen('fv000'); await stil(80); w.eval('actieVerwijderen()'); await stil(80);
+    controle('verwijderen in het bewerkscherm: na sluiten de focus op de volgende regel', op() === 'Cobra', op());
+    w.close();
+  }
   if (deel('5zFW gevonden tekst markeren (17 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;

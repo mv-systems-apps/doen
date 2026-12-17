@@ -1744,3 +1744,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   verplaatsBouw los uit verplaatsen (heen en terug, zonder te doen).
 - Punaise achter een map 16 → 20 px (gemeten; keuze A: zo groot als de ster in die regel; achter een actie 24 px).
 - Deel 5zFZ; mutaties "selecteren: …"; ankers van verplaatsen, lkies en het kalendericoon mee.
+
+## 18hc — 1352961-010: focus naar de volgende regel (17 dec, avond)
+- Gemeten: na verwijderen stond de focus nergens (body). Keuze A: overal waar een regel verdwijnt. rijFocus onthoudt de
+  regel met de focus en de volgorde; rijFocusNaTekenen (na tekenLijsten) kiest de volgende of de vorige; rijFocusHerstel
+  ook na rijMenuDicht en sluitKeuze (uitgesteld: de keuze tekent eerst), en via tekenLijsten bij deelDicht.
+- Deel 5zG0; mutaties "focus na verdwijnen: …".
