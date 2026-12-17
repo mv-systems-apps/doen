@@ -1698,3 +1698,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   plek klopt bij accenten); in rijVoor/actieRijUitGeheugen (q in de sleutel), zoekRij en Gedaan (gedaanStand.zoekQ).
   Kleuren --zoekmark / --zoekmark-tekst (licht #FFE58A, donker #C9A93B met #11161C); --markeer bestond al (oplichten).
 - Deel 5zFW, opmaakcontrole van de kleuren, mutaties "markeren: …"; ankers van "vastgezet …" en "zoeken Lijsten …" mee.
+
+## 18gy — 1352961-00C: de tweede tik, vet met één sterretje, lijstknop op de telefoon (17 dec)
+- Punt 20, de tweede tik op de gekozen periode: Later → alleen morgen (FILTER_PAD.morgen, keuze H uit acht: een ring met
+  een pijl, de punt op 10,25 zodat hij met de ronde lijnen precies in het midden staat), Alles → Per lijst / Eén lijst
+  (FILTER_PAD.een), Ooit → alleen notities (NOTITIE_ICOON); Herhaal geen tweede tik (keuze A: Nu plus Herhaal geeft al
+  wat herhaalt tot eind volgende week). lijstenStand.vandaag heet nu lijstenStand.tweede (TWEEDE_TIK, tweedeTik,
+  tweedeVan, TWEEDE_NAAM); lijstenBlokken krijgt tweede (morgen, alleenNot; geen Uitgesteld bij Morgen). Ook Alleen
+  morgen van Nu toont nu de ring met de pijl. Vasthouden staat standaard op Niets (FILTERGEBAAR_STD.h).
+- Een klik op een filterknop die intussen opnieuw getekend is, telt niet (b.isConnected): de klik na lang indrukken.
+- Gemeld: Vet gaf twee sterretjes, en die las de leesstand niet (vetDelen leest er één). vetWissel zet er nu één;
+  kerntest dat wat de knop maakt ook vet getoond wordt.
+- Gemeld: het menuutje van de lijstknop ging op de telefoon meteen weer dicht (de focus ging naar het menu, het
+  toetsenbord ging dicht, resize sluit het menu). Aangetikt terwijl je typt (geen muis, geen toetsenbord) blijft de
+  focus in de notitie (rijMenuOpen houd; pointerdown/mousedown in het menu zonder focus).
+- Kerntests (tweede tik in lijstenBlokken, vet), deel 5zFX, 5zFU aangevuld, 5zEK/5zD8/5zFT bijgewerkt, opmaakcontrole
+  pijltje in het midden; mutaties.

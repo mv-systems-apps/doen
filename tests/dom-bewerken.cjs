@@ -658,6 +658,7 @@ module.exports = async () => {
     controle('zonder muis (telefoon): geen menu op een filterknop', (await rechts()).length === 0);
     w.eval('metMuis = () => true');
     controle('met een muis op een ander filter dan het gekozen: geen menu (10 dec)', (await rechts('false')).length === 0);
+    w.eval("filterGebaar = { h: 'indeling', d: 'sort' }"); // 17 dec: vasthouden staat standaard op Niets
     const m1 = await rechts();
     controle('met een muis: het menu met eerst vasthouden (Per lijst / Eén lijst), dan dubbeltik (Op datum / A–Z)', m1.join('|') === 'Per lijst / Eén lijst|Op datum / A–Z', m1.join('|'));
     const plat0 = w.eval('platLijst');
@@ -1251,17 +1252,24 @@ module.exports = async () => {
     v.focus(); v.value = 'bel de klant'; v.dispatchEvent(new w.Event('input')); v.setSelectionRange(5, 5);
     controle('knoppenrij: Datum bovenaan, Tag, Vet en één lijstknop met menu', knoppen().join() === 'Datum bovenaan,Tag,Vet,Lijstje' && d.querySelector('#actieScherm .notlijst').getAttribute('aria-haspopup') === 'menu', knoppen().join());
     d.querySelector('#actieScherm .notknop[aria-label="Vet"]').click(); await stil(20);
-    controle('Vet zonder selectie: het woord bij de cursor', v.value === 'bel **de** klant', v.value);
+    controle('Vet zonder selectie: het woord bij de cursor', v.value === 'bel *de* klant', v.value);
     d.querySelector('#actieScherm .notknop[aria-label="Vet"]').click(); await stil(20);
     controle('Vet nog eens: weer gewoon', v.value === 'bel de klant', v.value);
     v.setSelectionRange(7, 12); v.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'b', ctrlKey: true, bubbles: true, cancelable: true })); await stil(20);
-    controle('Ctrl+B: de selectie vet', v.value === 'bel de **klant**', v.value);
+    controle('Ctrl+B: de selectie vet', v.value === 'bel de *klant*', v.value);
     v.setSelectionRange(0, 0);
     const lk = d.querySelector('#actieScherm .notlijst'); lk.click(); await stil(30);
     const items = [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent.trim());
     controle('de lijstknop: een menuutje met Opsomming, Nummer, Vinklijst (en sinds 17 dec Inspringen en Terug); de notitie blijft bewerkbaar', items.join() === 'Opsomming,Nummer,Vinklijst,Inspringen,Terug' && !leest(), items.join());
     [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Vinklijst').click(); await stil(40);
     controle('Vinklijst gekozen: de regel wordt een vinkregel, de cursor weer in de notitie, op de knop nu het vinklijst-icoon', v.value.startsWith('[ ] bel') && d.activeElement === v && lk.innerHTML.startsWith(w.eval('REGEL_VINK')), v.value);
+    /* 17 dec: aangetikt terwijl je typt (telefoon) blijft de focus in de notitie, ook bij een tik op een keuze: anders ging
+       het toetsenbord dicht en sloot het menu meteen weer (resize). */
+    { w.eval('metToetsen = false'); v.focus(); v.setSelectionRange(0, 0); lk.click(); await stil(30);
+      const it = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Opsomming'), pd = new w.Event('pointerdown', { bubbles: true, cancelable: true }); it.dispatchEvent(pd);
+      controle('de lijstknop aangetikt tijdens het typen: het menu opent, de focus blijft in de notitie; een tik op een keuze neemt hem niet over', !!it && d.activeElement === v && pd.defaultPrevented, [!!it, d.activeElement && (d.activeElement.id || d.activeElement.tagName), pd.defaultPrevented].join());
+      it.click(); await stil(40);
+      controle('… en de keuze werkt: Opsomming, de focus nog in de notitie', v.value.startsWith('- ') && d.activeElement === v && !d.querySelector('.rijmenu'), JSON.stringify(v.value)); }
     w.eval('metMuis = () => true'); v.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 200 })); await stil(30);
     const rm = [...d.querySelectorAll('.rijmenu button')].map((b) => b.textContent.trim());
     controle('rechtermuismenu: Vet erbij, voor de lijstjes', rm.indexOf('Vet') !== -1 && rm.indexOf('Vet') < rm.indexOf('Opsomming'), rm.join());

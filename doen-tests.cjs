@@ -465,8 +465,16 @@ controle('lijstenBlokken: Alles met Herhaal aan is ook een filter: geen lege lij
 controle('lijstenBlokken: Alleen morgen (13 dec) toont wat morgen afloopt, ook als morgen in de volgende week valt (dan zit het niet in Nu)', () => {
   const B = blokkenOmgeving(), zo = '2026-11-22', ma = '2026-11-23'; // VDG is een zaterdag; zondag is morgen, maandag niet
   const ac = [it('v', { lijst: 'l1', datum: VDG, eind: VDG }), it('m', { lijst: 'l1', datum: zo, eind: zo }), it('o', { lijst: 'l1', datum: ma, eind: ma }), it('z', { lijst: 'l1' })];
-  const zondagVandaag = B(Object.assign(stBasis({ acties: [it('m2', { lijst: 'l1', datum: ma, eind: ma }), it('v2', { lijst: 'l1', datum: zo, eind: zo })], actief: 'nu', alleenVandaag: 'morgen' }), { vandaag: zo }));
-  return gelijk(blokSleutels(B(stBasis({ acties: ac, actief: 'nu', alleenVandaag: 'morgen' }))) + ' | ' + blokSleutels(zondagVandaag), 'lijst:l1=m | lijst:l1=m2');
+  const zondagVandaag = B(Object.assign(stBasis({ acties: [it('m2', { lijst: 'l1', datum: ma, eind: ma }), it('v2', { lijst: 'l1', datum: zo, eind: zo })], actief: 'nu', tweede: 'morgen' }), { vandaag: zo }));
+  return gelijk(blokSleutels(B(stBasis({ acties: ac, actief: 'nu', tweede: 'morgen' }))) + ' | ' + blokSleutels(zondagVandaag), 'lijst:l1=m | lijst:l1=m2');
+});
+controle('lijstenBlokken: de tweede tik (17 dec): Later → alleen morgen (ook binnen de week; geen Uitgesteld), Ooit → alleen notities (ook geen vastgezette acties)', () => {
+  const B = blokkenOmgeving(), zo = '2026-11-22'; // VDG is een zaterdag: zondag is morgen (nog in Nu)
+  const ac = [it('m', { lijst: 'l1', datum: zo, eind: zo }), it('l', { lijst: 'l1', datum: '2026-12-20', eind: '2026-12-20' }), it('z', { lijst: 'l1' }), it('v', { vast: '1' }), it('w', { lijst: 'l1', uitgesteld: '1' })];
+  const no = [it('n', { soort: 'notitie', lijst: 'l1' })];
+  const later = B(stBasis({ acties: ac, actief: 'later' })), morgen = B(stBasis({ acties: ac, actief: 'later', tweede: 'morgen' }));
+  const ooit = B(stBasis({ acties: ac, notities: no, actief: 'ooit' })), notities = B(stBasis({ acties: ac, notities: no, actief: 'ooit', tweede: 'notities' }));
+  return gelijk([later, morgen, ooit, notities].map(blokSleutels).join(' | '), 'vast=v lijst:l1=l uitgesteld=w | vast=v lijst:l1=m | vast=v lijst:l1=z+n | lijst:l1=n');
 });
 controle('lijstenBlokken: zoeken en Eén lijst: één blok zonder kop, vastgezet eerst, geen apart Vastgezet', () => {
   const B = blokkenOmgeving();
@@ -543,7 +551,7 @@ controle('vegen: elke rij uit VEEG_RIJ heeft touch-action pan-y (ook bij Inzoome
 });
 
 /* ================= kern: bestand en samenvoegen ================= */
-function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, vetWissel, lijstNiveau, zoekStukje, vormVan, ZOEK_VORM, notitieStukje, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
+function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, vetWissel, vetDelen, lijstNiveau, zoekStukje, vormVan, ZOEK_VORM, notitieStukje, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
 const K = kern();
 const NU = new Date(2026, 10, 21, 10, 0); // za 21-11-2026 10:00 lokale tijd
 /* Een bestand opbouwen: B({ items, archief, ... }) → JSON-tekst met versie. */
@@ -1006,8 +1014,10 @@ controle('zoeken: met # alleen op tags in de notitie (begint met), zonder # op d
   K.zoeker('#ker')('Kaarsen', 'voor #kerst'), K.zoeker('#erst')('Kaarsen', 'voor #kerst'), K.zoeker('#kerst')('Lampjes #kerst', ''), K.zoeker('kaars')('Kaarsen', '#kerst'),
   K.zoeker('creme')('Crème', ''), K.zoeker('#groot_f')('X', '#Groot_Feest')].join(), 'true,false,false,true,true,true'));
 controle('vet aan of uit (17 dec): selectie, woord bij de cursor, geen woord, al vet (binnen of buiten de selectie), spaties buiten', () => gelijk([
-  K.vetWissel('bel de klant', 4, 6), K.vetWissel('bel de klant', 9, 9), K.vetWissel('a  b', 2, 2), K.vetWissel('bel **de** klant', 6, 8), K.vetWissel('bel **de** klant', 4, 10), K.vetWissel('bel de klant', 3, 7)].map((x) => x.join('/')).join('|'),
-  '4/6/**de**/6/8|7/12/**klant**/9/14|2/2/****/4/4|4/10/de/4/6|4/10/de/4/6|4/6/**de**/6/8'));
+  K.vetWissel('bel de klant', 4, 6), K.vetWissel('bel de klant', 9, 9), K.vetWissel('a  b', 2, 2), K.vetWissel('bel *de* klant', 5, 7), K.vetWissel('bel *de* klant', 4, 8), K.vetWissel('bel de klant', 3, 7)].map((x) => x.join('/')).join('|'),
+  '4/6/*de*/5/7|7/12/*klant*/8/13|2/2/**/3/3|4/8/de/4/6|4/8/de/4/6|4/6/*de*/5/7'));
+controle('vet (17 dec): wat de knop maakt, wordt ook vet getoond (één sterretje, zoals vetDelen leest)', () => { const [van, tot, nieuw] = K.vetWissel('bel de klant', 4, 6), t = 'bel de klant'.slice(0, van) + nieuw + 'bel de klant'.slice(tot);
+  return gelijk(JSON.stringify(K.vetDelen(t).filter((d) => d[1]).map((d) => d[0])), '["de"]'); });
 controle('zoeken op naam én notitie, overal hetzelfde (17 dec); een gewijzigde notitie telt meteen', () => gelijk([K.zoeker('kozijn')('Raam', 'maat Kozijn 120'), K.zoeker('kozijn')('Raam', ''), K.zoeker('kozijn')('Raam', 'maat deur'), K.zoeker('raam')('Raam', null), K.zoekStukje('Raam', 'maat kozijn 120', 'kozijn'), K.zoekStukje('Raam', 'x', 'raam'), K.notitieStukje('Intro\n- hang bij de leverancier', 'leverancier'), K.notitieStukje('a\n[ ] ' + 'x'.repeat(90) + ' doel ' + 'y'.repeat(90), 'doel').slice(0, 6)].join('|'), 'true|false|false|true|maat kozijn 120||- hang bij de leverancier|[ ] …x'));
 controle('tags: telling per notitie, op naam', () => gelijk(K.tagTelling(['#kerst #kerst', 'voor #kerst #buiten', '', null]).map((x) => x.naam + ':' + x.aantal).join(), 'buiten:1,kerst:2'));
 

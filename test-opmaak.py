@@ -796,7 +796,7 @@ async def main():
         # 2 px links van de regel; te laat het woord rood; morgen alleen vet, in de kleur van de regel.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)), v = datumTekst(new Date()), dag = (n) => verschuif(v, n, 'dag');
           handelen(metDoel([['dr1', 'Datumproef laat', dag(-2)], ['dr2', 'Datumproef vandaag', v], ['dr3', 'Datumproef morgen', dag(1)], ['dr4', 'Datumproef later', dag(4)]].map(([id, naam, datum]) => ({ actie: 'nieuw', soort: 'item', id, velden: { naam, datum } })), gekozen)); afgeleid();
-          window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; lijstenStand.vandaag = false; tekenLijsten(); await w();
+          window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; lijstenStand.tweede = false; tekenLijsten(); await w();
           const rij = (id) => document.querySelector('.actierij[data-id="' + id + '"]'), cs = (el) => getComputedStyle(el), grijs = cs(rij('dr4').querySelector('.pasblok')).color;
           const dw = (id) => rij(id).querySelector('.wanneer .dw'), groen = cs(dw('dr2')).color;
           const uit = [['dr1', 'dr2', 'dr3'].every((id) => Number(cs(dw(id)).fontWeight) >= 700) && !dw('dr4'), cs(dw('dr1')).color !== grijs && cs(dw('dr1')).color !== groen, groen !== grijs && cs(rij('dr2').querySelector('.wicoon')).color === groen, cs(dw('dr3')).color === grijs,
@@ -1620,6 +1620,15 @@ async def main():
           window.__doen.toonScherm('instellingen'); await w(); const k = [...document.querySelectorAll('.doenkeuze')].map((e) => e.getAttribute('aria-checked') + ':' + (bg(e) === 'rgba(0, 0, 0, 0)' ? 'leeg' : 'vlak'));
           window.__doen.toonScherm('doen'); return JSON.stringify([...new Set(f)].sort()) + JSON.stringify([...new Set(k)].sort()) + (typeof DOEN_TINT); }''')
         check('filters en Standaardfilter: gekozen met vlak, de rest zonder; geen DOEN_TINT', r == '["false:leeg","true:vlak"]["false:leeg","true:vlak"]undefined', r)
+        # Morgen (17 dec, de tweede tik op Later): het pijltje precies in het midden van de ring (met de ronde lijnen is het
+        # midden van de lijn ook het midden van wat je ziet), op hooguit 0,1 van het midden.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const st = window.__doen.lijstenStand;
+          window.__doen.toonScherm('doen'); st.filter = 'later'; st.tweede = 'morgen'; window.__doen.tekenLijsten(); await w();
+          const b = document.querySelector('#doenFilters .filter[data-filter="later"]'), c = b.querySelector('circle'), p = b.querySelector('path'), k = p.getBBox();
+          const uit = [+(k.x + k.width / 2 - +c.getAttribute('cx')).toFixed(3), +(k.y + k.height / 2 - +c.getAttribute('cy')).toFixed(3)];
+          st.tweede = false; st.filter = 'alles'; window.__doen.tekenLijsten(); return JSON.stringify(uit); }''')
+        mid = json.loads(r)
+        check('Morgen: het pijltje in het midden van de ring (afwijking hooguit 0,1)', abs(mid[0]) <= 0.1 and abs(mid[1]) <= 0.1, r)
         # (! en ↓ als losse knoppen bestaan niet meer: sinds 17 dec ook niet in het leesvenster.)
         # Knoppen (4 dec): geen tekst selecteren (filters, tabs, kop); tekstvakken wel. Laptopstand: het archiefdoosje helemaal
         # rechts in de titelbalk, op dezelfde plek op Lijsten (met sorteerknop) en in het Archief (zonder).

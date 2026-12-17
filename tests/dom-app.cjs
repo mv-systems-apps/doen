@@ -1068,12 +1068,12 @@ module.exports = async () => {
       controle('ook de schakelaar Herhaal houdt de focus', d.activeElement === d.querySelector('#doenFilters .filter[data-schakel="herhaal"]') && d.activeElement.getAttribute('aria-pressed') === 'true'); d.activeElement.click(); await stil(40); }
     { d.getElementById('doenTekst').focus(); w.eval('tekenLijsten()'); controle('staat de focus ergens anders, dan blijft hij daar', d.activeElement === d.getElementById('doenTekst')); d.getElementById('doenTekst').blur(); }
     /* Dubbeltik op Nu in Alleen morgen: de eerste tik wisselt, de dubbeltik zet terug wat er stond. */
-    w.eval("filterGebaar.d = 'sort'; lijstenStand.filter = 'nu'; lijstenStand.vandaag = 'morgen'; tekenLijsten()"); await stil(40);
+    w.eval("filterGebaar.d = 'sort'; lijstenStand.filter = 'nu'; lijstenStand.tweede = 'morgen'; tekenLijsten()"); await stil(40);
     fk('nu').click(); fk('nu').click(); await stil(80);
-    controle('dubbeltik op Nu in Alleen morgen: het blijft Alleen morgen (was: Alleen vandaag)', w.__doen.lijstenStand.vandaag === 'morgen', String(w.__doen.lijstenStand.vandaag));
-    w.eval("lijstenStand.vandaag = true; filterTik = { k: '', t: 0 }; tekenLijsten()"); fk('nu').click(); fk('nu').click(); await stil(80);
-    controle('dubbeltik op Nu in Alleen vandaag: het blijft Alleen vandaag', w.__doen.lijstenStand.vandaag === true, String(w.__doen.lijstenStand.vandaag));
-    w.eval("lijstenStand.vandaag = false; lijstenStand.filter = 'alles'; filterTik = { k: '', t: 0 }; tekenLijsten()");
+    controle('dubbeltik op Nu in Alleen morgen: het blijft Alleen morgen (was: Alleen vandaag)', w.__doen.lijstenStand.tweede === 'morgen', String(w.__doen.lijstenStand.tweede));
+    w.eval("lijstenStand.tweede = true; filterTik = { k: '', t: 0 }; tekenLijsten()"); fk('nu').click(); fk('nu').click(); await stil(80);
+    controle('dubbeltik op Nu in Alleen vandaag: het blijft Alleen vandaag', w.__doen.lijstenStand.tweede === true, String(w.__doen.lijstenStand.tweede));
+    w.eval("lijstenStand.tweede = false; lijstenStand.filter = 'alles'; filterTik = { k: '', t: 0 }; tekenLijsten()");
     /* Instellingen: keuzegroepen. */
     d.getElementById('tab-instellingen').click(); await stil(80);
     const gr = () => [...d.querySelectorAll('#lijstjesKeuze [role="radio"]')], toets = (el, key, o) => { const e = new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true }, o || {})); el.dispatchEvent(e); return e.defaultPrevented; };

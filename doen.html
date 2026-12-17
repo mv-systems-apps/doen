@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-cgLQR+Z9bjHSwgOaCNg/TfFNjVSLplYdEojKAVW+03I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-i15zoLTuNjaY85Dt4LEJhlK+b/LB4fRhtEW9Qf/jXSM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1107,7 +1107,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-00B</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-00C</div>
   </section>
 </main>
 
@@ -1574,22 +1574,22 @@ function bolTekst(tekst) { return tekst.split('\n').map((r) => { const v = vinkR
    en het laatste direct na het laatste teken; ervoor en erna geen letter, cijfer of sterretje (5*3*2 blijft heel), en
    nooit in een webadres. Geeft de stukken: [tekst, vet, plek in de regel]. */
 /* Vet aan of uit (de knop, Ctrl+B): geeft [van, tot, nieuw, selVan, selTot] — vervang tekst[van..tot] door nieuw en
-   selecteer daarna selVan..selTot. Zonder selectie het woord bij de cursor; geen woord: **** met de cursor ertussen.
-   Spaties aan de randen van de selectie gaan buiten de sterretjes (anders telt het niet als vet). Staat er al ** omheen
-   (in of net buiten de selectie), dan gaan die eraf. */
+   selecteer daarna selVan..selTot. Eén sterretje aan elke kant, zoals vetDelen het leest. Zonder selectie het woord
+   bij de cursor; geen woord: ** met de cursor ertussen. Spaties aan de randen van de selectie gaan buiten de
+   sterretjes (anders telt het niet als vet). Staat er al * omheen (in of net buiten de selectie), dan gaan die eraf. */
 function vetWissel(t, van, tot) {
   if (van === tot) {
     const w = /[\p{L}\p{N}_'’-]/u;
     while (van > 0 && w.test(t[van - 1])) van--;
     while (tot < t.length && w.test(t[tot])) tot++;
-    if (van === tot) return [van, tot, '****', van + 2, van + 2];
+    if (van === tot) return [van, tot, '**', van + 1, van + 1];
   }
   while (van < tot && /\s/.test(t[van])) van++;
   while (tot > van && /\s/.test(t[tot - 1])) tot--;
   const s = t.slice(van, tot);
-  if (s.length > 4 && s.startsWith('**') && s.endsWith('**')) return [van, tot, s.slice(2, -2), van, tot - 4];
-  if (t.slice(van - 2, van) === '**' && t.slice(tot, tot + 2) === '**') return [van - 2, tot + 2, s, van - 2, tot - 2];
-  return [van, tot, '**' + s + '**', van + 2, tot + 2];
+  if (s.length > 2 && s[0] === '*' && s[s.length - 1] === '*') return [van, tot, s.slice(1, -1), van, tot - 2];
+  if (t[van - 1] === '*' && t[tot] === '*') return [van - 1, tot + 1, s, van - 1, tot - 1];
+  return [van, tot, '*' + s + '*', van + 1, tot + 1];
 }
 function vetDelen(t) {
   const uit = [], RE = /(^|[^\p{L}\p{N}*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?![\p{L}\p{N}*])/gu, links = [];
@@ -6366,7 +6366,7 @@ function itemTonen(a, id) {
   if (a) {
     if (wacht) { if (lijstenStand.filter !== 'alles' && lijstenStand.filter !== 'later') lijstenStand.filter = 'alles'; }
     else if (a.soort === 'notitie' || a.inbox) { if (lijstenStand.filter !== 'alles') lijstenStand.filter = 'alles'; }
-    else if (!a.vast && !inFilter(a.datum, lijstenStand.filter, datumTekst(new Date()), a.herhaal)) { lijstenStand.filter = filterBand(a.datum, datumTekst(new Date())); lijstenStand.vandaag = false; }
+    else if (!a.vast && !inFilter(a.datum, lijstenStand.filter, datumTekst(new Date()), a.herhaal)) { lijstenStand.filter = filterBand(a.datum, datumTekst(new Date())); lijstenStand.tweede = false; }
     blokOpen(blok); keuzeBewaren('doenDicht'); // in het filter waar je dan staat (per filter)
   }
   tekenLijsten();
@@ -7686,7 +7686,7 @@ function indelingWisselen() { if (indelingKiesbaar()) sorteerKiezen(platLijst ? 
    op een filterknop (h) doen; standaard zoals het was. */
 const FILTERGEBAAR_KEUZES = ['sort', 'indeling', 'donker', 'niets'];
 const FILTERGEBAAR_NAAM = { sort: 'Op datum / A–Z', indeling: 'Per lijst / Eén lijst', donker: 'Licht / donker', niets: 'Niets' };
-const FILTERGEBAAR_STD = { d: 'sort', h: 'indeling' };
+const FILTERGEBAAR_STD = { d: 'sort', h: 'niets' }; // Per lijst / Eén lijst: de tweede tik op Alles
 let filterGebaar = Object.assign({}, FILTERGEBAAR_STD);
 function filterGebaarDoen(g) { const w = filterGebaar[g]; if (w === 'sort') sorteringWisselen(); else if (w === 'indeling') indelingWisselen(); else if (w === 'donker') donkerWissel(); }
 document.addEventListener('pointerdown', (e) => {
@@ -8073,7 +8073,9 @@ function iconenRij(act) {
   return null;
 }
 /* klaar: de keuzes zelf (het menu van een filterknop), in plaats van die van een regel. */
-function rijMenuOpen(r, x, y, act, klaar) {
+/* houd: de focus blijft waar hij is (de lijstknop van de notitie op de telefoon): het toetsenbord blijft staan; zou het
+   dichtgaan, dan sluit het menu (resize) al voordat je kunt kiezen. */
+function rijMenuOpen(r, x, y, act, klaar, houd) {
   rijMenuDicht();
   const keuzes = klaar || rijMenuKeuzes(act);
   if (!keuzes.length) return;
@@ -8107,6 +8109,7 @@ function rijMenuOpen(r, x, y, act, klaar) {
   m.style.left = Math.max(8, Math.min(px, window.innerWidth - mr.width - 8)) + 'px';
   m.style.top = Math.max(8, Math.min(py, window.innerHeight - mr.height - 8)) + 'px';
   rijMenu.el = m; rijMenu.terug = r.querySelector('.tekstknop') || null; menuLaagOpen('rij', rijMenuDicht);
+  if (houd) { for (const ev of ['pointerdown', 'mousedown']) m.addEventListener(ev, (e) => e.preventDefault()); return; }
   (m.querySelector('button:not(.mic)') || m.querySelector('button')).focus({ preventScroll: true }); // de eerste regel, niet de iconen erboven
 }
 document.addEventListener('pointerdown', (e) => { if (rijMenu.el && !rijMenu.el.contains(e.target)) { rijMenu.terug = null; rijMenuDicht(); } }, true);
@@ -8123,10 +8126,10 @@ document.addEventListener('contextmenu', (e) => {
   const ic = { sort: SORT_DATUM, indeling: LIJST_IC, donker: MAAN_IC(ACCENT) }, keuzes = [];
   /* Nu: bovenaan de wissel tussen de hele week en alleen vandaag (wat nog een tik op de knop ook doet). */
   if (f.dataset.filter === 'nu') {
-    const zet = (w) => () => { lijstenStand.vandaag = w; tekenLijsten(); }, ring = (kl) => '<span' + (kl ? ' class="vandaagic"' : '') + '>' + svgIcoon(VANDAAG_PAD, kl ? 'currentColor' : FILTER_KLEUR.nu, 20) + '</span>';
+    const zet = (w) => () => { lijstenStand.tweede = w; tekenLijsten(); }, ring = (kl) => '<span' + (kl ? ' class="vandaagic"' : '') + '>' + svgIcoon(VANDAAG_PAD, kl ? 'currentColor' : FILTER_KLEUR.nu, 20) + '</span>';
     if (f.dataset.dag) keuzes.push([svgIcoon(FILTER_PAD.nu(FILTER_KLEUR.nu), FILTER_KLEUR.nu, 20), 'Hele week', zet(false), 'week']);
     if (f.dataset.dag !== '1') keuzes.push([ring(true), 'Alleen vandaag', zet(true), 'vandaag']);
-    if (f.dataset.dag !== 'morgen') keuzes.push([ring(false), 'Alleen morgen', zet('morgen'), 'morgen']); // alleen hier (laptop)
+    if (f.dataset.dag !== 'morgen') keuzes.push([svgIcoon(FILTER_PAD.morgen(), FILTER_KLEUR.nu, 20), 'Alleen morgen', zet('morgen'), 'morgen']); // alleen hier (laptop)
   }
   for (const g of ['h', 'd']) { const w = filterGebaar[g]; if (w !== 'niets' && !keuzes.some((k) => k[3] === w)) keuzes.push([ic[w], FILTERGEBAAR_NAAM[w], () => filterGebaarDoen(g), w]); }
   if (keuzes.length) rijMenuOpen(f, e.clientX, e.clientY, null, keuzes);
@@ -8404,7 +8407,7 @@ function notitieKnoppen(vak, na) {
       b.addEventListener('click', () => {
         const kr = b.getBoundingClientRect();
         vak.menuOpen(kr.left, kr.bottom + 2, NOT_KNOPPEN.filter(([w]) => NOT_LIJST.indexOf(w) !== -1).map(([w, n, i]) => [i, n, () => { notLijstLaatst = w; toon(); regelErbij(vak, w); }, w])
-          .concat(['-', [REGEL_IN, 'Inspringen', () => regelErbij(vak, 'in'), 'in'], [REGEL_UIT, 'Terug', () => regelErbij(vak, 'uit'), 'uit']]), b);
+          .concat(['-', [REGEL_IN, 'Inspringen', () => regelErbij(vak, 'in'), 'in'], [REGEL_UIT, 'Terug', () => regelErbij(vak, 'uit'), 'uit']]), b, !metMuis() && !metToetsen); // aangetikt terwijl je typt: het toetsenbord blijft
       });
     } else b.addEventListener('click', () => regelErbij(vak, waar));
     rij.appendChild(b);
@@ -8512,10 +8515,11 @@ function notitieBewerken(vak, lees) {
   vak.addEventListener('focus', () => { vak.inMenu = false; });
   const herstand = () => { let p = vak.parentNode; while (p && !p.stand) p = p.parentNode; if (p) p.stand(); };
   /* Een menu bij de notitie (rechtermuismenu, de lijstknop): tijdens het bewerken blijft de notitie bewerkbaar. */
-  const menuBij = (x, y, keuzes, terug) => {
-    const aan = bewerkt();
-    if (aan) vak.inMenu = true;
-    rijMenuOpen(terug || vak.parentNode, x, y, null, keuzes);
+  /* houd (de lijstknop op de telefoon): de focus blijft in het vak, het toetsenbord blijft staan (rijMenuOpen). */
+  const menuBij = (x, y, keuzes, terug, houd) => {
+    const aan = bewerkt(); houd = !!houd && aan;
+    if (aan && !houd) vak.inMenu = true;
+    rijMenuOpen(terug || vak.parentNode, x, y, null, keuzes, houd);
     if (aan) rijMenu.naDicht = () => {
       if (!vak.inMenu) return;
       vak.inMenu = false;
@@ -9422,7 +9426,7 @@ function slepenAan(lijstEl, klaar) {
 /* Groepen: te laat, deze week, later, zonder periode; vroegste eerst. Afvinken:
    het rondje vult zich en de actie blijft 1,5 s grijs staan (terugtikken = niets gebeurd); daarna schuift een
    herhalende actie door naar de volgende keer en gaat een gewone naar "Gedaan". */
-const lijstenStand = { dicht: new Set(), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', zoekQ: '', herhaal: false, vandaag: false, max: new Map(), uitgesteldOpen: '', kies: null, kiesB: '' }; // herhaal: de schakelaar naast de periodes; kies: selecteren (sleutels b:id)
+const lijstenStand = { dicht: new Set(), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', zoekQ: '', herhaal: false, tweede: false, max: new Map(), uitgesteldOpen: '', kies: null, kiesB: '' }; // herhaal: de schakelaar naast de periodes; tweede: de tweede tik op de gekozen periode (TWEEDE_TIK); kies: selecteren (sleutels b:id)
 /* Filters in Lijsten: icoon en aantal, een eigen kleur per filter, van warm (nu) naar koel (later).
    Nu: kalender met één rij (deze week); Later: kalender met een pijl; Ooit: kalender met een streep (geen periode);
    Herhaal: de herhaalpijlen; Alles: een lijst. */
@@ -9440,6 +9444,10 @@ const FILTER_PAD = {
   later: () => KAL + '<path d="M7 15.5h9M13 12.5l3 3-3 3"></path>',
   ooit: () => KAL + '<path d="M3 3l18 18"></path>',
   herhaal: () => '<path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path>',
+  /* De tweede tik: Morgen een ring met een pijl (de punt op 10,25: met de ronde lijnen staat hij precies in het
+     midden); Eén lijst de lijst zonder bolletjes. Alleen notities: het notitie-icoon (filterIcoon). */
+  morgen: () => '<circle cx="12" cy="12" r="8"></circle><path d="M10.25 8.5l3.5 3.5-3.5 3.5"></path>',
+  een: () => '<path d="M4 6h16M4 12h16M4 18h16"></path>',
   /* Voor Kw. in het bewerkscherm: het huidige kwartaal als kwart van de klok (K1 12–3 uur … K4 9–12). */
   /* q: het kwartaal (1–4) dat het icoon toont; zonder: het huidige. */
   kwartaal: (k, q) => '<circle cx="12" cy="12" r="8.5"></circle><path d="' + KWART[q ? q - 1 : Math.floor(new Date().getMonth() / 3)] + '" fill="' + k + '"></path>'
@@ -9447,7 +9455,7 @@ const FILTER_PAD = {
 const VANDAAG_PAD = FILTER_PAD.vandaag('currentColor');
 const FILTER_LANG = { nu: 'Nu', later: 'Later', ooit: 'Ooit', herhaal: 'Herhalend', alles: 'Alles' };
 /* Wat een filter toont, voor de hint bij de muis. */
-const FILTER_UITLEG = { alles: 'Alles', nu: 'Nu: te laat en deze week', vandaag: 'Vandaag: te laat en vandaag', later: 'Later: na deze week', ooit: 'Ooit: zonder datum', herhaal: 'Herhaal: alleen wat herhaalt' };
+const FILTER_UITLEG = { alles: 'Alles', nu: 'Nu: te laat en deze week', vandaag: 'Vandaag: te laat en vandaag', morgen: 'Morgen', een: 'Alles: één lijst', notities: 'Ooit: alleen notities', later: 'Later: na deze week', ooit: 'Ooit: zonder datum', herhaal: 'Herhaal: alleen wat herhaalt' };
 /* De tweede regel van een actie (gedaan, of datum en herhaling); ook in het mapscherm en het lijstscherm. */
 function wanneerRegel(a, vandaag, groep) {
   if (!a.open) {
@@ -10382,9 +10390,9 @@ function filterToets(o) {
   else if (o.schakel === 'herhaal') k = document.querySelector(lijsten ? '#doenFilters .filter.aanuit' : '.gedaanherhaal');
   else if (o.schakel === 'vlag') k = gedaan ? document.querySelector('.gedaanvolg') : null;
   if (!k) return false;
-  /* Al gekozen: geen dubbeltik. Alleen Nu wisselt dan tussen de week en vandaag, rechtstreeks (geen klik, dus
-     twee keer snel achter elkaar is geen dubbeltik-gebaar). */
-  if (lijsten && o.schakel === undefined && k.getAttribute('aria-pressed') === 'true') { if (o.n !== undefined && k.dataset.filter === 'nu') { lijstenStand.vandaag = !lijstenStand.vandaag; tekenLijsten(); } return true; }
+  /* Al gekozen: geen dubbeltik, wel de tweede tik, rechtstreeks (geen klik, dus twee keer snel achter elkaar is
+     geen dubbeltik-gebaar). */
+  if (lijsten && o.schakel === undefined && k.getAttribute('aria-pressed') === 'true') { if (o.n !== undefined) { tweedeTik(k.dataset.filter); tekenLijsten(); } return true; }
   k.click(); return true;
 }
 /* Het overzicht (Alt+? of het menu van de titelbalk): dezelfde tabel als de hints bij de knoppen. */
@@ -11018,7 +11026,7 @@ function stukjeIn(rij, st) {
    globale toestand te lezen; alles komt binnen in st. Geeft de open items (voor de filtertellers), de zichtbare
    notities, Gedaan en de blokken [sleutel, titel, rijen, opties]. tekenLijsten tekent ze; de kerntests testen dit los. */
 function lijstenBlokken(st) {
-  const { acties, notities, toonActies, toonNotities, z, past, prioPast, filterAan, actief, gekozen, platLijst, vertrekt, vandaag, sorteerDatum, lijsten, volgVan, herhaal, alleenVandaag } = st;
+  const { acties, notities, toonActies, toonNotities, z, past, prioPast, filterAan, actief, gekozen, platLijst, vertrekt, vandaag, sorteerDatum, lijsten, volgVan, herhaal, tweede } = st;
   /* Herhaal: een schakelaar binnen de gekozen periode; aan = alleen wat herhaalt (een notitie herhaalt nooit).
      Met Alles erbij de volgorde van voorheen (het vroegere filter Herhaal). */
   const volgorde = (l) => blokVolgorde(l, vandaag, herhaal && (!actief || actief === 'alles') ? 'herhaal' : actief, sorteerDatum);
@@ -11031,9 +11039,10 @@ function lijstenBlokken(st) {
   const open = zichtA.filter((a) => (a.open || vertrekt.has(a.id)) && !uitgesteldNu(a));
   /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
   /* Nieuw: alleen bij Alles, in een eigen blok; niet bij Ooit (daar staat alleen wat bewust geen datum heeft). */
-  /* Nu met nog een tik: alleen te laat en vandaag. */
-  /* Alleen morgen (rechtermuismenu van Nu): los van de week, want morgen kan in de volgende week vallen. */
-  const inF = (a) => !actief || (actief === 'nu' && alleenVandaag === 'morgen' ? opMorgen(a.datum, vandaag) : actief === 'ooit' && a.inbox ? false : inFilter(a.datum, actief, vandaag) && !(alleenVandaag && actief === 'nu' && !totVandaag(a.datum, vandaag)));
+  /* De tweede tik (TWEEDE_TIK): Nu alleen te laat en vandaag; Later (en Alleen morgen in het rechtermuismenu van Nu)
+     alleen morgen, los van de week, want morgen kan in de volgende week vallen; Ooit alleen notities. */
+  const morgen = !!tweede && (actief === 'later' || (actief === 'nu' && tweede === 'morgen')), alleenNot = !!tweede && actief === 'ooit';
+  const inF = (a) => !actief || (morgen ? opMorgen(a.datum, vandaag) : alleenNot || (actief === 'ooit' && a.inbox) ? false : inFilter(a.datum, actief, vandaag) && !(tweede && actief === 'nu' && !totVandaag(a.datum, vandaag)));
   const nieuwRijen = !z && (!actief || actief === 'alles') ? open.filter((a) => a.inbox && (!gekozen || a.b === gekozen)).concat(zichtN.filter((n) => n.inbox && (!gekozen || n.b === gekozen))) : [];
   const inNieuw = new Set(nieuwRijen.map((a) => a.id));
   const openF = open.filter(inF);
@@ -11042,8 +11051,8 @@ function lijstenBlokken(st) {
   const notF = notInF ? zichtN.filter((n) => !(actief === 'ooit' && n.inbox)) : []; // een notitie in Nieuw staat niet bij Ooit (zoals een actie)
   const blokken = [];
   /* Vastgezet: in elk filter bovenaan (ook wat buiten het filter valt), en dan niet nog eens eronder. Zoeken binnen
-     een filter: ook hiervan alleen wat in dat filter hoort. Notities: alleen bij Alles. */
-  const vast = (z && actief ? openF : open).filter((a) => a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => n.vast && !inNieuw.has(n.id)));
+     een filter: ook hiervan alleen wat in dat filter hoort; bij Alleen notities geen acties. */
+  const vast = ((z && actief) || alleenNot ? openF : open).filter((a) => a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => n.vast && !inNieuw.has(n.id)));
   const vastRijen = volgorde(vast).map(([x, g]) => [x, g === 'laat' ? 'laat' : 'vast']);
   /* Eén lijst: zoals tijdens zoeken één blok zonder koppen, vastgezet eerst, de lijst achter de datum. */
   const plat = !z && !!gekozen && platLijst;
@@ -11081,8 +11090,8 @@ function lijstenBlokken(st) {
     }
   /* Zonder map gekozen: de items van doen.json, zonder kop (de kop van de app zegt het al). */
   } else if (rest.length) blokken.push(['zonder', '', volgorde(rest)]);
-  /* Wacht: eerst wat een dag heeft (de eerste bovenaan), dan de rest op naam. */
-  if (!actief || actief === 'alles' || actief === 'later') {
+  /* Wacht (niet bij Morgen): eerst wat een dag heeft (de eerste bovenaan), dan de rest op naam. */
+  if (!actief || actief === 'alles' || (actief === 'later' && !morgen)) {
     const ws = uitgesteldRijen.filter((x) => !gekozen || x.b === gekozen);
     const dag = (x) => (x.uitgesteld === '1' ? '9' : x.uitgesteld);
     if (ws.length) blokken.push(['uitgesteld', 'Uitgesteld', ws.sort((x, y) => (dag(x) < dag(y) ? -1 : dag(x) > dag(y) ? 1 : x.naam.localeCompare(y.naam, 'nl'))).map((x) => [x, 'uitgesteld']), { uitstel: true, metLijst: true }]);
@@ -11150,7 +11159,7 @@ function tekenLijstenKern() {
   /* Acties / Notities tonen (sorteermenu). */
   /* Wat in welk blok staat: lijstenBlokken (puur, in de kerntests getest); hier alleen tekenen. */
   const { open, zichtN, blokken } = lijstenBlokken({ acties, notities, toonActies, toonNotities, z, past, prioPast: (x) => filterPast(tk, x), filterAan: filterAan(tk),
-    actief: z ? lijstenStand.zoekIn : lijstenStand.filter, herhaal: lijstenStand.herhaal, alleenVandaag: !z && lijstenStand.vandaag, gekozen, platLijst, vertrekt: lijstenStand.vertrekt, vandaag, sorteerDatum,
+    actief: z ? lijstenStand.zoekIn : lijstenStand.filter, herhaal: lijstenStand.herhaal, tweede: !z && lijstenStand.tweede, gekozen, platLijst, vertrekt: lijstenStand.vertrekt, vandaag, sorteerDatum,
     lijsten: gekozen ? lijstVolgorde(huidigModel()) : [], volgVan: nieuwVolgorde });
   tekenLijstenFilters(open, vandaag, !!z, z ? lijstenStand.zoekIn : lijstenStand.filter, zichtN.length);
   /* Universal pin: staat er in andere mappen iets vast, dan krijgt de kop Vastgezet het signaal; heeft de eigen map
@@ -11179,6 +11188,20 @@ function tekenLijstenKern() {
 /* De filterknoppen: icoon en aantal (te laat telt mee). */
 const DUBBELTIK_MS = 350;
 let filterTik = { k: '', t: 0 };
+/* De tweede tik op de gekozen periode: Nu → alleen vandaag, Later → alleen morgen, Ooit → alleen notities; Alles
+   wisselt Per lijst / Eén lijst (alleen met een map gekozen). Nog een tik: terug. Herhaal is een schakelaar, zonder tweede tik. */
+const TWEEDE_TIK = { nu: true, later: 'morgen', ooit: 'notities' };
+const TWEEDE_NAAM = { vandaag: 'Vandaag', morgen: 'Morgen', een: 'Eén lijst', notities: 'Alleen notities' };
+function tweedeTik(k) {
+  if (k === 'alles') { if (indelingKiesbaar()) { platLijst = !platLijst; if (platLijst) lijstKeusWeg(); sorteerKnop(); } return; }
+  if (TWEEDE_TIK[k]) lijstenStand.tweede = lijstenStand.tweede ? false : TWEEDE_TIK[k];
+}
+/* Wat de knop k laat zien: '' (gewoon), of vandaag, morgen, een of notities. */
+function tweedeVan(k) {
+  if (k === 'alles') return gekozen && platLijst ? 'een' : '';
+  const t = lijstenStand.tweede;
+  return !t ? '' : k === 'nu' ? (t === 'morgen' ? 'morgen' : 'vandaag') : k === 'later' ? 'morgen' : k === 'ooit' ? 'notities' : '';
+}
 /* Focus houden bij opnieuw opbouwen: stond de focus op een knop in dit deel, dan krijgt na het opbouwen de knop
    op dezelfde plek (zelfde vak met een id, zelfde volgnummer) de focus terug. Anders is hij na Enter of spatie weg. */
 function focusPlek(houder) {
@@ -11202,28 +11225,33 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
     /* Notities tellen mee bij Alles en Ooit. */
     const n = open.filter((a) => inFilter(a.datum, k, vandaag) && !(k === 'ooit' && a.inbox)).length + (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);
     const aan = actief === k;
-    /* Nu met nog een tik: alleen vandaag (te laat en vandaag); de knop toont dan de stip in de ring en telt
-       alleen dat. Nog een tik: weer de hele week. */
-    const dag = k === 'nu' && aan && !zoekend && lijstenStand.vandaag, morgen = dag === 'morgen', tal = morgen ? open.filter((a) => opMorgen(a.datum, vandaag)).length : dag ? open.filter((a) => totVandaag(a.datum, vandaag)).length : n;
-    const lichtDag = k === 'nu' && !dag && licht.vandaag; // . in het vak: de stip in de ring, groen (gekozen: gevuld; anders een kader)
+    /* De tweede tik (TWEEDE_TIK): een eigen icoon in de kleur van de knop (Vandaag groen), het getal telt wat je ziet. */
+    const tw = aan && !zoekend ? tweedeVan(k) : '';
+    const tal = tw === 'morgen' ? open.filter((a) => opMorgen(a.datum, vandaag)).length : tw === 'vandaag' ? open.filter((a) => totVandaag(a.datum, vandaag)).length : tw === 'notities' ? notTal || 0 : n;
+    const lichtDag = k === 'nu' && !tw && licht.vandaag; // . in het vak: de stip in de ring, groen (gekozen: gevuld; anders een kader)
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'filter'; b.dataset.toets = 'Alt+' + (5 + FILTER_SOORTEN.indexOf(k)); b.dataset.uitleg = morgen ? 'Morgen' : dag ? FILTER_UITLEG.vandaag : FILTER_UITLEG[k];
-    b.dataset.filter = k; if (dag) b.dataset.dag = morgen ? 'morgen' : '1';
+    b.type = 'button'; b.className = 'filter'; b.dataset.toets = 'Alt+' + (5 + FILTER_SOORTEN.indexOf(k)); b.dataset.uitleg = FILTER_UITLEG[tw || k];
+    b.dataset.filter = k; if (tw) b.dataset.tweede = tw; if (k === 'nu' && tw) b.dataset.dag = tw === 'morgen' ? 'morgen' : '1';
     b.setAttribute('aria-pressed', String(aan));
-    b.setAttribute('aria-label', (morgen ? 'Morgen' : dag ? 'Vandaag' : FILTER_LANG[k]) + ', ' + tal);
-    b.innerHTML = filterKleuren(b, aan, (dag && !morgen) || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k], dag || lichtDag ? FILTER_PAD.vandaag : FILTER_PAD[k], 20) + '<span class="n">' + tal + '</span>';
+    b.setAttribute('aria-label', (tw ? TWEEDE_NAAM[tw] : FILTER_LANG[k]) + ', ' + tal);
+    const kl = tw === 'vandaag' || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k];
+    const ic = filterKleuren(b, aan, kl, FILTER_PAD[tw] || (lichtDag ? FILTER_PAD.vandaag : FILTER_PAD[k]), 20);
+    b.innerHTML = (tw === 'notities' ? icoon('NOTITIE_ICOON', { kleur: KLEUR.wit, maat: 20 }) : ic) + '<span class="n">' + tal + '</span>'; // Alleen notities: altijd gekozen, dus wit
     if (lichtDag) b.classList.add('licht');
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('click', () => {
+      if (!b.isConnected) return; // de klik na lang indrukken op een knop die intussen opnieuw getekend is
       if (zoekend) { lijstenStand.zoekIn = lijstenStand.zoekIn === k ? '' : k; tekenLijsten(); return; }
-      /* Dubbeltik op het filter dat al actief was: wisselen tussen op datum en A–Z (Per lijst/Eén lijst
-         is lang indrukken). Een tik op een ander filter kiest alleen dat filter, ook bij een snelle tweede tik. */
+      /* Dubbeltik op het filter dat al actief was: het gebaar (standaard op datum / A–Z). Een tik op een ander
+         filter kiest alleen dat filter, ook bij een snelle tweede tik. */
       const t = performance.now();
-      /* Nu dat al aan stond: wisselen tussen de week en vandaag. Een dubbeltik (het gebaar) zet die wissel van de eerste tik terug. */
-      if (!aan) { filterTik = { k: '', t: 0 }; lijstenStand.vandaag = false; }
-      else if (filterTik.k === k && t - filterTik.t < DUBBELTIK_MS && filterGebaar.d !== 'niets') { if (k === 'nu') lijstenStand.vandaag = filterTik.was; filterTik = { k: '', t: 0 }; filterGebaarDoen('d'); return; } // terug naar wat het vóór de eerste tik was (ook Alleen morgen)
-      else { filterTik = { k, t, was: lijstenStand.vandaag }; if (k === 'nu') lijstenStand.vandaag = !lijstenStand.vandaag; }
+      /* Al gekozen: de tweede tik (tweedeTik). Een dubbeltik (het gebaar) zet die wissel van de eerste tik terug. */
+      if (!aan) { filterTik = { k: '', t: 0 }; lijstenStand.tweede = false; }
+      else if (filterTik.k === k && t - filterTik.t < DUBBELTIK_MS && filterGebaar.d !== 'niets') { // terug naar wat het vóór de eerste tik was (ook Alleen morgen)
+        lijstenStand.tweede = filterTik.was.tweede; if (platLijst !== filterTik.was.plat) { platLijst = filterTik.was.plat; sorteerKnop(); }
+        filterTik = { k: '', t: 0 }; filterGebaarDoen('d'); if (filterGebaar.d === 'donker') tekenLijsten(); return; } // sort en indeling tekenen zelf
+      else { filterTik = { k, t, was: { tweede: lijstenStand.tweede, plat: platLijst } }; tweedeTik(k); }
       lijstenStand.filter = k;
       tekenLijsten();
     });
