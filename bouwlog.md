@@ -1634,3 +1634,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Logboek telefoon: "doel.click is not a function". Met Dubbeltik ingesteld ging de uitgestelde tik naar e.target; bij
   een tik op een icoontje is dat een svg zonder click(), dus het bewerkscherm opende niet. Nu naar de knop of regel
   eromheen (closest button/a/.gedaanrij/.maprij). Deel 5zFR, mutatie "dubbeltik: tik weer naar het icoon zelf".
+
+## 18go — 1352961-002: zoeken op Lijsten ook in de notitie (17 dec)
+- Gemeld: op Lijsten zocht hij binnen een map alleen op naam (zoeker), elders ook in de notitie (zoekerOok). Nu één
+  zoeker (naam + notitie, # op tags), zoekerOok weg. vormVan bewaart de zoekvorm per tekst (ZOEK_VORM, leeg bij > 60000).
+  Keuze B: gevonden in de notitie → het stukje rond de treffer onder de naam, ook op Lijsten (zoekStukje, stukjeIn; het
+  stukje zit in de sleutel van het regelgeheugen, dus na leegmaken weer de gewone regel).
+- Gemeld tijdens de bouw: het stukje toonde "- " in plaats van het bolletje. Nu de hele regel met het lijstteken, door
+  notitieTekstIn (zoals de notitieregel); een lange regel ingekort rond de treffer.
+- Kerntest zoeken op naam én notitie; deel 5zFS; mutaties "zoeken: …" en "zoeken Lijsten: …"; oude ankers bijgewerkt.

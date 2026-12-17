@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-DbGJEJnj/nsCJ1VO5yFFX2JT6Eaipd2XvBe+Q/Eshkc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-cQwjNi0Axw/v6FPF+OJxvonCwPRFxw/gIADExrcI+QU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1101,7 +1101,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-002</div>
   </section>
 </main>
 
@@ -2536,25 +2536,20 @@ function tagsVan(notitie) {
   }
   return uit;
 }
-/* Zoeken: met # vooraan alleen op tags in de notitie (begint met wat je typt),
-   anders op de naam (bevat, zonder hoofdletters en accenten). */
-/* Eén keer per zoekterm voorbereid: (naam, notitie, zoek) → past het? zoek = de vooraf berekende
-   zoekvorm van de naam (dan hoeft die niet per toets opnieuw); zonder zoek wordt hij hier berekend. */
-/* Zoeken over mappen (/ en het mapscherm): ook in de notitie; # blijft op tags. */
-function zoekerOok(term) {
-  const t = String(term || '').trim();
-  if (t[0] === '#') return zoeker(t);
-  const z = zoekVorm(t);
-  return (naam, notitie) => zoekVorm(naam).indexOf(z) !== -1 || (!!notitie && zoekVorm(notitie).indexOf(z) !== -1);
-}
-/* Een stukje notitie rond de treffer (alleen als de naam niet past): "… kozijn 120 × 80 …". */
+/* Zoeken, overal hetzelfde (Lijsten, / alle mappen, map- en lijstscherm): met # vooraan alleen op tags in de notitie
+   (begint met wat je typt), anders op naam en notitie (bevat, zonder hoofdletters en accenten). Eén keer per zoekterm
+   voorbereid: (naam, notitie) → past het? */
+/* Een stukje notitie rond de treffer (alleen als de naam niet past): de regel waarin hij staat, met het lijstteken
+   vooraan (zodat de opmaak blijft: bolletje, nummer, hokje); een lange regel ingekort rond de treffer. */
 function notitieStukje(notitie, q) {
-  const t = String(notitie || '').replace(/\s+/g, ' ').trim(), z = String(q || '').trim().toLowerCase();
-  if (!t || !z || z[0] === '#') return '';
-  const i = t.toLowerCase().indexOf(z);
-  if (i === -1) return t.length > 60 ? t.slice(0, 59) + '…' : t;
-  const van = Math.max(0, i - 20), tot = Math.min(t.length, i + z.length + 30);
-  return (van ? '…' : '') + t.slice(van, tot) + (tot < t.length ? '…' : '');
+  const t = String(notitie || ''), z = zoekVorm(String(q || '').trim());
+  if (!t.trim() || !z || z[0] === '#') return '';
+  const regels = t.split('\n'), regel = regels.find((r) => zoekVorm(r).indexOf(z) !== -1);
+  if (regel === undefined) { const e = t.replace(/\s+/g, ' ').trim(); return e.length > 60 ? e.slice(0, 59) + '…' : e; }
+  const m = /^\s*(?:[-*•]|\d+[.)]|\[[ xX]\])\s+/.exec(regel), voor = m ? m[0].trimStart() : '', rest = regel.slice(m ? m[0].length : 0).trim();
+  if (rest.length <= 80) return voor + rest;
+  const i = Math.max(0, zoekVorm(rest).indexOf(z)), van = Math.max(0, i - 25), tot = Math.min(rest.length, i + z.length + 45);
+  return voor + (van ? '…' : '') + rest.slice(van, tot) + (tot < rest.length ? '…' : '');
 }
 function zoeker(term) {
   const t = String(term || '').trim();
@@ -2563,8 +2558,18 @@ function zoeker(term) {
     return (naam, notitie) => tagsVan(notitie).some((g) => g.sleutel.indexOf(k) === 0);
   }
   const z = zoekVorm(t);
-  return (naam, notitie, zoek) => (zoek !== undefined ? zoek : zoekVorm(naam)).indexOf(z) !== -1;
+  return (naam, notitie) => vormVan(naam).indexOf(z) !== -1 || (!!notitie && vormVan(notitie).indexOf(z) !== -1);
 }
+/* Zoekvorm bewaard per tekst: elke toets vergelijkt dan alleen, ook bij grote notities. Een gewijzigde tekst is een
+   nieuwe sleutel; wordt het geheugen te groot (oude versies), dan begint het opnieuw. */
+const ZOEK_VORM = new Map();
+function vormVan(s) {
+  let v = ZOEK_VORM.get(s);
+  if (v === undefined) { if (ZOEK_VORM.size > 60000) ZOEK_VORM.clear(); v = zoekVorm(s); ZOEK_VORM.set(s, v); }
+  return v;
+}
+/* Gevonden in de notitie en niet in de naam: het stukje rond de treffer, anders ''. */
+const zoekStukje = (naam, notitie, q) => (q && notitie && vormVan(naam).indexOf(zoekVorm(q)) === -1 ? notitieStukje(notitie, q) : '');
 /* Alle tags uit een reeks notities, met hoe vaak ze voorkomen (per notitie één keer), op naam. */
 function tagTelling(notities) {
   const per = new Map();
@@ -8902,7 +8907,7 @@ function tekenLijstScherm(c) {
   doel.querySelector('.bewerk').addEventListener('click', () => lijstBewerken(lid, b));
   kopLeest(doel.querySelector('.wdkop'), () => mapLijstLezen('lijst', lid, b)); // notitie en link staan in het leesvenster
   /* Ster en ↓: in het bewerkvenster (potlood), naast het kruisje. */
-  const f = mapFilter(), q = f.rest, past = schoonTekst(q) && q[0] !== '/' ? zoekerOok(q) : null; // # zoekt op tag; ^ ! - filteren
+  const f = mapFilter(), q = f.rest, past = schoonTekst(q) && q[0] !== '/' ? zoeker(q) : null; // # zoekt op tag; ^ ! - filteren
   const vandaag = datumTekst(new Date());
   const act = [], laat = [], not = [];
   for (const r of m.items.values()) {
@@ -9000,7 +9005,7 @@ function mapLosBlok(doel, b, alles) {
 /* Typen in het mapscherm zoekt ook in de acties en notities van de map (naam en notitie):
    open eerst, dan gedaan; tik: naar Lijsten, terug: weer hier met de zoektekst. */
 function mapTreffers(doel, b, q) {
-  const m = modelVan(b), past = zoekerOok(q);
+  const m = modelVan(b), past = zoeker(q);
   const f = mapFilter(), gevonden = Array.from(m.items.values()).filter((r) => filterPast(f, r) && past(r.naam, r.notitie || ''));
   if (!gevonden.length) return false;
   const open = gevonden.filter((r) => !isGedaan(r)).sort((x, y) => SORTEER.compare(x.naam, y.naam));
@@ -9312,7 +9317,7 @@ function slepenAan(lijstEl, klaar) {
 /* Groepen: te laat, deze week, later, zonder periode; vroegste eerst. Afvinken:
    het rondje vult zich en de actie blijft 1,5 s grijs staan (terugtikken = niets gebeurd); daarna schuift een
    herhalende actie door naar de volgende keer en gaat een gewone naar "Gedaan". */
-const lijstenStand = { dicht: new Set(), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', herhaal: false, vandaag: false, max: new Map(), uitgesteldOpen: '', kies: null, kiesB: '' }; // herhaal: de schakelaar naast de periodes; kies: selecteren (sleutels b:id)
+const lijstenStand = { dicht: new Set(), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', zoekQ: '', herhaal: false, vandaag: false, max: new Map(), uitgesteldOpen: '', kies: null, kiesB: '' }; // herhaal: de schakelaar naast de periodes; kies: selecteren (sleutels b:id)
 /* Filters in Lijsten: icoon en aantal, een eigen kleur per filter, van warm (nu) naar koel (later).
    Nu: kalender met één rij (deze week); Later: kalender met een pijl; Ooit: kalender met een streep (geen periode);
    Herhaal: de herhaalpijlen; Alles: een lijst. */
@@ -9549,12 +9554,12 @@ function metLijstLabel(knop, x, zonderOok) {
 }
 /* Actieregels hergebruiken: alleen een regel waarvan iets veranderde, wordt opnieuw gemaakt. */
 const actieGeheugen = new Map();
-function actieRijUitGeheugen(a, vandaag, groep, metLijst, inVast) {
+function actieRijUitGeheugen(a, vandaag, groep, metLijst, inVast, st = '') {
   /* Alle velden van de actie (uit het schema); daarnaast groep, dag, of hij net vertrekt en of hij in Vastgezet staat. */
-  const sleutel = [recordSleutel('item', a.rec), groep, vandaag, lijstenStand.vertrekt.has(a.id), a.vast || metLijst ? lijstNaamVan(a) : '', inVast ? 'iv' : ''].join('\u0001');
+  const sleutel = [recordSleutel('item', a.rec), groep, vandaag, lijstenStand.vertrekt.has(a.id), a.vast || metLijst ? lijstNaamVan(a) : '', inVast ? 'iv' : '', st].join('\u0001');
   const g = actieGeheugen.get(a.id);
   if (g && g.sleutel === sleutel) { pasWeer(g.pas); return g.rij; }
-  const rij = actieRij(a, vandaag, groep, metLijst, inVast);
+  const rij = stukjeIn(actieRij(a, vandaag, groep, metLijst, inVast), st);
   actieGeheugen.set(a.id, { sleutel, rij, pas: rij.querySelector ? rij.querySelector('.pas') : null });
   return rij;
 }
@@ -9741,11 +9746,12 @@ function notitieRij(n, metLijst, inVast, groep) {
 }
 /* inVast: in het blok Vastgezet (daar zegt de kop het al: geen punaise in de regel). */
 function rijVoor(x, vandaag, groep, metLijst, inVast) {
-  if (x.soort !== 'notitie') return actieRijUitGeheugen(x, vandaag, groep, metLijst, inVast);
-  const sleutel = [recordSleutel('item', x.rec), 'n', x.vast || metLijst ? lijstNaamVan(x) : '', lijstenStand.vertrekt.has(x.id) ? 'v' : '', x.open ? '' : vandaag, inVast ? 'iv' : '', groep === 'nieuw' ? 'nw' : ''].join('\u0001'); // gedaan: "vandaag" verschuift
+  const st = zoekStukje(x.naam, x.notitie, lijstenStand.zoekQ); // zoeken: gevonden in de notitie → dat stukje
+  if (x.soort !== 'notitie') return actieRijUitGeheugen(x, vandaag, groep, metLijst, inVast, st);
+  const sleutel = [recordSleutel('item', x.rec), 'n', st, x.vast || metLijst ? lijstNaamVan(x) : '', lijstenStand.vertrekt.has(x.id) ? 'v' : '', x.open ? '' : vandaag, inVast ? 'iv' : '', groep === 'nieuw' ? 'nw' : ''].join('\u0001'); // gedaan: "vandaag" verschuift
   const g = actieGeheugen.get(x.id);
   if (g && g.sleutel === sleutel) return g.rij;
-  const rij = notitieRij(x, metLijst, inVast, groep);
+  const rij = stukjeIn(notitieRij(x, metLijst, inVast, groep), st);
   actieGeheugen.set(x.id, { sleutel, rij, pas: null });
   return rij;
 }
@@ -10727,7 +10733,7 @@ function tekenAtZoeken(doel, d) {
     .filter(([id, naam]) => !d.lijst || (zonderLijstTeken(d.lijst) ? id === '' : id !== '' && (d.heleLijst ? zoekVorm(naam) === d.lijst : zoekVorm(naam).indexOf(d.lijst) === 0)));
   const per = new Map(lijsten.map(([id]) => [id, []]));
   /* Een zoekterm na de map of lijst: naam en notitie (# op tags), zoals zoeken in alle mappen. */
-  const past = d.zoek ? zoekerOok(d.zoek) : null;
+  const past = d.zoek ? zoeker(d.zoek) : null;
   for (const r of m.items.values()) {
     if (isGedaan(r)) continue;
     if (past && !past(r.naam, r.notitie)) continue;
@@ -10831,7 +10837,7 @@ function tekenAlleZoeken(doel, tk) {
   if (tk.teken + q !== alleZoek.q) { alleZoek.q = tk.teken + q; alleZoek.max = perKeer; }
   const tekst = !!schoonTekst(q);
   if (!tekst && !tk.fav && !filterAan(tk)) return;
-  const past = tekst ? zoekerOok(q) : () => true, za = zoekVorm(q);
+  const past = tekst ? zoeker(q) : () => true, za = zoekVorm(q);
   let getoond = 0, niet = 0, totaal = 0;
   const secties = [];
   for (const b of zoekVolgorde()) {
@@ -10879,10 +10885,14 @@ function zoekRij(r, m, b, q, o) {
   const vandaag = (o && o.vandaag) || datumTekst(new Date()), metLijst = !(o && o.spring);
   const rij = x.soort === 'notitie' ? notitieRij(x, metLijst) : actieRij(x, vandaag, actieGroep(x.datum, vandaag) === 'laat' ? 'laat' : '', metLijst);
   rij.classList.add('zoekrij'); rij.dataset.b = b;
-  if (q && x.notitie && zoekVorm(x.naam).indexOf(zoekVorm(q)) === -1) {
-    const st = notitieStukje(x.notitie, q);
-    if (st) { const n = document.createElement('span'); n.className = 'notitie stukje'; n.textContent = st; const oud = rij.querySelector('.tekst > .notitie'); if (oud) oud.replaceWith(n); else rij.querySelector('.tekst').appendChild(n); }
-  }
+  return stukjeIn(rij, zoekStukje(x.naam, x.notitie, q));
+}
+/* Het stukje notitie (zoeken) op de plek van de notitieregel van een regel. */
+function stukjeIn(rij, st) {
+  if (!st || !rij.querySelector) return rij;
+  const n = document.createElement('span'), r = document.createElement('span'); n.className = 'notitie stukje'; r.className = 'ntekst';
+  notitieTekstIn(r, st, false); n.appendChild(r); // met de opmaak van de notitieregel (bolletje, nummer, hokje, vet)
+  const oud = rij.querySelector('.tekst > .notitie'); if (oud) oud.replaceWith(n); else rij.querySelector('.tekst').appendChild(n);
   return rij;
 }
 /* Lijsten indelen: welke items in welk blok staan en in welke volgorde, zonder iets te tekenen of
@@ -11015,6 +11025,7 @@ function tekenLijstenKern() {
   const vandaag = datumTekst(new Date());
   const z = zoekVorm(tk.rest);
   if (!z) lijstenStand.zoekIn = '';
+  lijstenStand.zoekQ = z ? tk.rest.trim() : '';
   const past = zoeker(tk.rest);
   /* Alleen belangrijk of onbelangrijk (het zoekmenu): ook de tellers van de filters volgen. */
   /* Acties / Notities tonen (sorteermenu). */

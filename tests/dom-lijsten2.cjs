@@ -484,6 +484,26 @@ module.exports = async () => {
     controle('tik op het icoontje: na de wachttijd het bewerkscherm, geen fout', !d.getElementById('actieScherm').hidden && !fouten.length, fouten.join(' | '));
     w.close();
   }
+  /* 5zFS. Zoeken op Lijsten ook in de notitie (17 dec): eerst alleen op de naam (anders dan / , Gedaan en het
+     mapscherm). Gevonden in de notitie: dat stukje onder de naam; zoekvak leeg: weer de gewone regel. */
+  if (deel('5zFS zoeken op Lijsten ook in de notitie, met het stukje (17 dec)')) {
+    const od = onedrive('actie;Melk\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'zn001', velden: { naam: 'Raam', notitie: 'Eerste regel\nmaat van het kozijn 120 bij 80' } },
+      { actie: 'nieuw', soort: 'item', id: 'zn002', velden: { naam: 'Kozijn verven' } }]); w.__doen.afgeleid();
+    d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(30);
+    const vak = d.getElementById('doenTekst'), typ = async (t) => { vak.value = t; vak.dispatchEvent(new w.Event('input', { bubbles: true })); await stil(80); };
+    const rij = (id) => d.querySelector('#doenLijst .actierij[data-id="' + id + '"]'), not = (id) => { const n = rij(id) && rij(id).querySelector('.tekst > .notitie'); return n ? n.textContent : ''; };
+    await typ('kozijn');
+    controle('gevonden op de naam én in de notitie', !!rij('zn001') && !!rij('zn002') && !rij(w.__doen.acties.find((a) => a.naam === 'Melk').id));
+    controle('gevonden in de notitie: het stukje rond de treffer onder de naam', /kozijn 120/.test(not('zn001')) && !!rij('zn001').querySelector('.notitie.stukje'), not('zn001'));
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'zn003', velden: { naam: 'Deur', notitie: 'Intro\n- hang bestellen bij leverancier' } }]); w.__doen.afgeleid();
+    await typ('leverancier');
+    controle('het stukje houdt de opmaak: een lijstregel met een bolletje, niet met "- " (17 dec, gemeld)', not('zn003').startsWith(w.eval('BOL')) && /hang bestellen/.test(not('zn003')), not('zn003'));
+    await typ('');
+    controle('zoekvak leeg: weer het begin van de notitie', not('zn001') === 'Eerste regel' || /^Eerste regel/.test(not('zn001')), not('zn001'));
+    w.close();
+  }
   /* 5zD0. Linkteken (6 dec; 7 dec een keuze: Volgen · Leesvenster · Uit, standaard Uit; Instellingen › Lijsten, per
      apparaat): Volgen = de link zelf, Leesvenster = het leesvenster, Uit = wat een tik op de regel doet (het teken blijft). */
   if (deel('5zD0 linkteken: volgen, leesvenster of uit (6 en 7 dec)')) {

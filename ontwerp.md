@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (17-12-2026): in gebruik, versie 1352961-001, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (17-12-2026): in gebruik, versie 1352961-002, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -330,6 +330,7 @@ het doosje van Gedaan.
   onthouden).
 - Overal waar de koppen Favorieten en Overig staan (Mappen, mapscherm, Welke lijst?, Welke map?): de ster achter
   Favorieten en ↓ achter Overig; de regels eronder dan zonder dat teken (een lijst of map staat er juist omdat hij het heeft).
+- **Zoeken** gaat overal op naam én notitie (Lijsten, `/` alle mappen, map- en lijstscherm, Gedaan); `#` zoekt op tags. Staat de treffer alleen in de notitie, dan staat onder de naam het stukje notitie rond de treffer. De zoekvorm van elke tekst wordt één keer gemaakt en bewaard, zodat ook grote notities per toets snel blijven.
 - **Zoektekens** vooraan in een zoekvak, in elke volgorde en te combineren, spaties ertussen mogen; daarna de
   zoektekst: `/` alle mappen of `*` favoriete mappen (alleen als eerste teken), dan `^` vastgezet, `!` belangrijk,
   `-` onbelangrijk (de laatste van ! en - wint). Lijsten: alle vijf (`*` of een filter zonder tekst toont alles open wat past; `/` zonder
