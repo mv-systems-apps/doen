@@ -1677,3 +1677,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   min(max(640px, var(--half, 50vw)), 960px). Opmaakcontrole met een nagebootst scherm (ook 1920 met een venster van 960).
 - Testen (17 dec): archieftests met een vaste afronddatum (15/16 dec) faalden twee dagen later (de dag stond dicht in
   Gedaan); nu met de datum van vandaag (5zFL, 5zFM, 5zFO en de vlagtest).
+
+## 18gv — 1352961-009: Vet en de lijstknop (17 dec)
+- Keuze B: in de knoppenrij Datum bovenaan, Tag, Vet (REGEL_VET) en één lijstknop (.notlijst, aria-haspopup, KLAPPIJL)
+  met een menuutje Opsomming/Nummer/Vinklijst; het icoon volgt de laatste keuze (notLijstLaatst). Het menu gaat via
+  vak.menuOpen (menuBij in notitieBewerken: dezelfde inMenu/naDicht als het rechtermuismenu). vetWissel (puur, kerntest):
+  selectie of woord bij de cursor, spaties buiten de sterretjes, al vet → eraf. Ctrl+B; Vet in het rechtermuismenu.
+- Deel 5zFU; bestaande tests via het menuutje (lijstSoort); kern- en DOM-mutaties voor vet en de lijstknop. Het pijltje
+  van de lijstknop 12 px zoals bij de prioriteit; opmaakcontroles op vier notitieknoppen (meer ruimte: 0, 0, 1, 2 merkknoppen).

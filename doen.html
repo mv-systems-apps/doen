@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-qf2d3KdghO8PCu5Mv/xMPfodpWPSi5BFUNXyYrH/uBs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-7yKFtrPksFhGatf8WkePYoe4p1+OkufuOyjRlbvXFzQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -395,6 +395,9 @@
   #actiePrio{gap:0}
   #actiePrio svg{flex-shrink:0}
   #actiePrio > svg:last-child{width:12px;height:12px;margin-left:-2px}
+  /* De lijstknop van de notitie: zoals de prioriteitsknop het icoon met een klein pijltje. */
+  .notknop.notlijst{gap:0} .notknop.notlijst svg{flex-shrink:0}
+  #actieScherm .notknop.notlijst > svg:last-child,#keuze .kop .notknop.notlijst > svg:last-child{width:12px;height:12px;margin-left:-2px}
   .rijmenu .menuvink{margin-left:auto;padding-left:12px;display:inline-flex}
   .merkuit{display:inline-flex}
   .merkuit svg :is(path,circle){fill:var(--merk-uit);stroke:none}
@@ -1098,7 +1101,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-009</div>
   </section>
 </main>
 
@@ -1226,6 +1229,7 @@ const ICOON = {
   REGEL_VINK: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7h9.5M11 17h9.5"></path><rect x="3" y="4" width="5.5" height="5.5" rx="1.2"></rect><rect x="3" y="14" width="5.5" height="5.5" rx="1.2"></rect><path d="M4.3 16.8l1.2 1.2 2-2.4" stroke-width="1.6"></path></svg>' },
   REGEL_BOL: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6h11M9.5 12h11M9.5 18h11"></path><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"></path></svg>' },
   REGEL_NUM: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 6h10M10.5 12h10M10.5 18h10"></path><path d="M3.5 5l1.5-1v4.5M3.3 11a1.3 1.3 0 0 1 2.5.5c0 .9-2.5 1.8-2.5 3h2.7M3.4 17.2h2.3l-1.3 1.5a1.2 1.2 0 1 1-1.2 1.6" stroke-width="1.4"></path></svg>' },
+  REGEL_VET: { m: 22, w: '2.4', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7z"></path><path d="M7 12h7a3.5 3.5 0 0 1 0 7H7z"></path></svg>' },
   REGEL_TAG: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16"></path></svg>' },
   REGEL_DATUM: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1.5"></rect><path d="M3 10h18M8 3v4M16 3v4M9 15.5h6"></path></svg>' },
   POTLOOD: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>' },
@@ -1557,6 +1561,24 @@ function bolTekst(tekst) { return tekst.split('\n').map((r) => { const v = vinkR
 /* Vet (de regel van WhatsApp): *tekst* op één regel, het eerste sterretje direct voor het eerste teken
    en het laatste direct na het laatste teken; ervoor en erna geen letter, cijfer of sterretje (5*3*2 blijft heel), en
    nooit in een webadres. Geeft de stukken: [tekst, vet, plek in de regel]. */
+/* Vet aan of uit (de knop, Ctrl+B): geeft [van, tot, nieuw, selVan, selTot] — vervang tekst[van..tot] door nieuw en
+   selecteer daarna selVan..selTot. Zonder selectie het woord bij de cursor; geen woord: **** met de cursor ertussen.
+   Spaties aan de randen van de selectie gaan buiten de sterretjes (anders telt het niet als vet). Staat er al ** omheen
+   (in of net buiten de selectie), dan gaan die eraf. */
+function vetWissel(t, van, tot) {
+  if (van === tot) {
+    const w = /[\p{L}\p{N}_'’-]/u;
+    while (van > 0 && w.test(t[van - 1])) van--;
+    while (tot < t.length && w.test(t[tot])) tot++;
+    if (van === tot) return [van, tot, '****', van + 2, van + 2];
+  }
+  while (van < tot && /\s/.test(t[van])) van++;
+  while (tot > van && /\s/.test(t[tot - 1])) tot--;
+  const s = t.slice(van, tot);
+  if (s.length > 4 && s.startsWith('**') && s.endsWith('**')) return [van, tot, s.slice(2, -2), van, tot - 4];
+  if (t.slice(van - 2, van) === '**' && t.slice(tot, tot + 2) === '**') return [van - 2, tot + 2, s, van - 2, tot - 2];
+  return [van, tot, '**' + s + '**', van + 2, tot + 2];
+}
 function vetDelen(t) {
   const uit = [], RE = /(^|[^\p{L}\p{N}*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?![\p{L}\p{N}*])/gu, links = [];
   for (const u of t.matchAll(/\S+:\/\/\S+/g)) links.push([u.index, u.index + u[0].length]);
@@ -8281,7 +8303,7 @@ function tekenTab() {
 const REGEL_DATUM = icoon('REGEL_DATUM');
 const REGEL_TAG = icoon('REGEL_TAG');
 const REGEL_BOL = icoon('REGEL_BOL'), REGEL_VINK = icoon('REGEL_VINK');
-const REGEL_NUM = icoon('REGEL_NUM');
+const REGEL_NUM = icoon('REGEL_NUM'), REGEL_VET = icoon('REGEL_VET');
 const VAK_TAG = icoon('REGEL_TAG', { maat: 20, kleur: 'currentColor' }); // het #-teken in het veld Tags van een map of lijst
 /* De notitieknoppen in de kop, direct na het element na, zo groot als het kruisje (de oude plek naast het
    label is weg). */
@@ -8322,12 +8344,16 @@ function vakGroei(v) {
   if (y > onder) s.scrollTop += Math.ceil(y - onder);
 }
 /* De vier knoppen bij een notitie (ook in het rechtermuismenu van de notitie). */
-const NOT_KNOPPEN = [['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG], ['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM], ['vink', 'Vinklijst', REGEL_VINK]];
+const NOT_KNOPPEN = [['datum', 'Datum bovenaan', REGEL_DATUM], ['tag', 'Tag', REGEL_TAG], ['vet', 'Vet', REGEL_VET], ['bol', 'Opsomming', REGEL_BOL], ['num', 'Nummer', REGEL_NUM], ['vink', 'Vinklijst', REGEL_VINK]];
+/* De lijstsoorten staan in de knoppenrij samen in één knop met een pijltje en een menuutje (zoals de prioriteit): zo
+   past Vet erbij op 360 px. Op de knop het icoon van de soort die je het laatst koos. */
+const NOT_LIJST = ['bol', 'num', 'vink'];
+let notLijstLaatst = 'bol';
 /* Sneltoetsen in het bewerkscherm en het Gedaan-venster: Alt+N naar de notitie; Alt+L Datum bovenaan (de log);
    Alt+D de datum en Alt+T de tijd op de plek van de cursor; ook vanuit een ander veld: eerst naar de notitie. Alt+L, N en D
    zijn op Lijsten van de weergave; die werken hier niet, dus dit botst niet. Niet Alt+F en Alt+E: die opent de browser zelf. */
 const NOT_TOETS = { KeyN: '', KeyL: 'datum', KeyD: 'nu', KeyT: 'tijd' }; // Alt+D en Alt+T: alleen de datum of de tijd op de plek van de cursor; tag, opsomming en nummer hebben geen toets (zelf typen: #, -, 1.)
-const NOT_TOETS_NAAM = { datum: 'Alt+L' };
+const NOT_TOETS_NAAM = { datum: 'Alt+L', vet: 'Ctrl+B' };
 const notitieVakken = new Set();
 /* De notitie van wat bovenaan open staat: het Gedaan-venster, anders het bewerkscherm (geen ander venster erboven). */
 function notitieVanNu() {
@@ -8347,13 +8373,21 @@ function notitieKnoppen(vak, na) {
   notitieVakken.add(vak);
   const rij = document.createElement('span'); rij.className = 'notknoppen';
   na.after(rij);
-  /* Vier knoppen: logregel (datum), tag en opsomming en nummer; regel boven en regel onder zijn weg. */
-  for (const [waar, naam, ic] of NOT_KNOPPEN) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop notknop'; b.setAttribute('aria-label', naam); if (NOT_TOETS_NAAM[waar]) b.dataset.toets = NOT_TOETS_NAAM[waar]; b.innerHTML = ic; // de hint bij de muis noemt de toets (alleen Datum bovenaan heeft er een)
+  /* Datum, tag, vet en de lijstknop (opsomming, nummer, vinklijst in een menuutje). */
+  for (const [waar, naam, ic] of NOT_KNOPPEN.filter(([w]) => NOT_LIJST.indexOf(w) === -1).concat([['lijst', 'Lijstje', '']])) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'icoonknop notknop'; b.setAttribute('aria-label', naam); if (NOT_TOETS_NAAM[waar]) b.dataset.toets = NOT_TOETS_NAAM[waar]; b.innerHTML = ic; // de hint bij de muis noemt de toets
     /* Het toetsenbord blijft open: de knop neemt de focus niet over (zoals de tagkeuze). */
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('mousedown', (e) => e.preventDefault());
-    b.addEventListener('click', () => regelErbij(vak, waar));
+    if (waar === 'lijst') {
+      b.classList.add('notlijst'); b.setAttribute('aria-haspopup', 'menu');
+      const toon = () => { b.innerHTML = NOT_KNOPPEN.find(([w]) => w === notLijstLaatst)[2] + KLAPPIJL(true); };
+      toon();
+      b.addEventListener('click', () => {
+        const kr = b.getBoundingClientRect();
+        vak.menuOpen(kr.left, kr.bottom + 2, NOT_KNOPPEN.filter(([w]) => NOT_LIJST.indexOf(w) !== -1).map(([w, n, i]) => [i, n, () => { notLijstLaatst = w; toon(); regelErbij(vak, w); }, w]), b);
+      });
+    } else b.addEventListener('click', () => regelErbij(vak, waar));
     rij.appendChild(b);
   }
   /* Alleen zichtbaar als je in het notitieveld zit; de plek blijft (de kop verspringt niet). Een tik op een knop houdt
@@ -8458,22 +8492,30 @@ function notitieBewerken(vak, lees) {
      dan opnieuw kijken welke stand. Een keuze gebeurt daarna (Bewerken stoppen zet de leesstand gewoon aan). */
   vak.addEventListener('focus', () => { vak.inMenu = false; });
   const herstand = () => { let p = vak.parentNode; while (p && !p.stand) p = p.parentNode; if (p) p.stand(); };
-  const notMenu = (e) => {
-    if (!metMuis() || e.shiftKey) return;
-    e.preventDefault(); e.stopPropagation();
+  /* Een menu bij de notitie (rechtermuismenu, de lijstknop): tijdens het bewerken blijft de notitie bewerkbaar. */
+  const menuBij = (x, y, keuzes, terug) => {
     const aan = bewerkt();
     if (aan) vak.inMenu = true;
-    rijMenuOpen(vak.parentNode, e.clientX, e.clientY, null, [[icoon('POTLOOD', { maat: 20, kleur: ACCENT }), 'Bewerken', () => { if (aan) bewerkUit(); else bewerkAan(); }, 'bewerken', aan], '-']
-      /* Datum en tijd bij elkaar: Datum bovenaan, Datum invoegen, Tijd invoegen (ook Alt+L, Alt+D, Alt+T); daarna de andere knoppen. */
-      .concat(NOT_KNOPPEN.filter(([waar]) => waar === 'datum').map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar]))
-      .concat([[icoon('KALENDER', { kleur: ACCENT, maat: 20 }), 'Datum invoegen', () => regelErbij(vak, 'nu'), 'nu'], [icoon('KLOK', { kleur: ACCENT, maat: 20 }), 'Tijd invoegen', () => regelErbij(vak, 'tijd'), 'tijd'], '-'])
-      .concat(NOT_KNOPPEN.filter(([waar]) => waar !== 'datum').flatMap(([waar, naam, ic]) => [[ic, naam, () => regelErbij(vak, waar), waar]].concat(waar === 'tag' ? ['-'] : [])))); // een lijn onder Tag: lijstjes zijn een ander ding
+    rijMenuOpen(terug || vak.parentNode, x, y, null, keuzes);
     if (aan) rijMenu.naDicht = () => {
       if (!vak.inMenu) return;
       vak.inMenu = false;
       if (vak.isConnected && (!document.activeElement || document.activeElement === document.body)) vak.focus({ preventScroll: true }); else herstand();
     };
   };
+  vak.menuOpen = menuBij;
+  const notMenu = (e) => {
+    if (!metMuis() || e.shiftKey) return;
+    e.preventDefault(); e.stopPropagation();
+    const aan = bewerkt();
+    menuBij(e.clientX, e.clientY, [[icoon('POTLOOD', { maat: 20, kleur: ACCENT }), 'Bewerken', () => { if (aan) bewerkUit(); else bewerkAan(); }, 'bewerken', aan], '-']
+      /* Datum en tijd bij elkaar: Datum bovenaan, Datum invoegen, Tijd invoegen (ook Alt+L, Alt+D, Alt+T); daarna de andere knoppen. */
+      .concat(NOT_KNOPPEN.filter(([waar]) => waar === 'datum').map(([waar, naam, ic]) => [ic, naam, () => regelErbij(vak, waar), waar]))
+      .concat([[icoon('KALENDER', { kleur: ACCENT, maat: 20 }), 'Datum invoegen', () => regelErbij(vak, 'nu'), 'nu'], [icoon('KLOK', { kleur: ACCENT, maat: 20 }), 'Tijd invoegen', () => regelErbij(vak, 'tijd'), 'tijd'], '-'])
+      .concat(NOT_KNOPPEN.filter(([waar]) => waar !== 'datum').flatMap(([waar, naam, ic]) => [[ic, naam, () => regelErbij(vak, waar), waar]].concat(waar === 'tag' ? ['-'] : [])))); // een lijn onder Tag: opmaak en lijstjes zijn een ander ding
+  };
+  /* Ctrl+B: vet (op de laptop). */
+  vak.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); regelErbij(vak, 'vet'); } });
   vak.addEventListener('contextmenu', notMenu); lees.addEventListener('contextmenu', notMenu);
   vak.addEventListener('input', potBij);
   return { potBij };
@@ -8492,6 +8534,12 @@ function vakVervang(vak, van, tot, nieuw) {
   }
 }
 function regelErbij(vak, waar) {
+  /* Vet: ** om de selectie (of het woord bij de cursor); is het al vet, dan eraf. */
+  if (waar === 'vet') {
+    const [van, tot, nieuw, a, b] = vetWissel(vak.value, vak.selectionStart, vak.selectionEnd);
+    vakVervang(vak, van, tot, nieuw); vak.setSelectionRange(a, b); cursorInBeeld(vak);
+    return;
+  }
   /* Datum en tijd invoegen (Alt+D; Alt+T en het rechtermuismenu): op de plek van de cursor, zoals de log. */
   if (waar === 'nu' || waar === 'tijd') { const nu = new Date(); vakVervang(vak, vak.selectionStart, vak.selectionEnd, waar === 'nu' ? datumKort(nu) : tweeCijfers(nu.getHours()) + ':' + tweeCijfers(nu.getMinutes()) + ' '); return; }
   /* Opsomming en Nummer: het teken voor de regel met de cursor; staat het er al, dan weg; staat het andere

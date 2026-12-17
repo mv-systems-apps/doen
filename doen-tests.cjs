@@ -330,7 +330,7 @@ controle('kopscript: zelfde uitkomst als donkerNu voor alle standen, elke 10 min
   return !uit.length || uit.slice(0, 4).join('; ');
 });
 controle('notitieknoppen: regel boven en regel onder zijn weg (10 dec): geen iconen, geen code', () => {
-  return (!/REGEL_BOVEN|REGEL_ONDER|Regel bovenaan|Regel onderaan/.test(html) && /\[\['datum', 'Datum bovenaan', REGEL_DATUM\], \['tag', 'Tag', REGEL_TAG\], \['bol', 'Opsomming', REGEL_BOL\], \['num', 'Nummer', REGEL_NUM\], \['vink', 'Vinklijst', REGEL_VINK\]\];/.test(html)) || 'de knoppen of hun iconen staan er nog';
+  return (!/REGEL_BOVEN|REGEL_ONDER|Regel bovenaan|Regel onderaan/.test(html) && /\[\['datum', 'Datum bovenaan', REGEL_DATUM\], \['tag', 'Tag', REGEL_TAG\], \['vet', 'Vet', REGEL_VET\], \['bol', 'Opsomming', REGEL_BOL\], \['num', 'Nummer', REGEL_NUM\], \['vink', 'Vinklijst', REGEL_VINK\]\];/.test(html)) || 'de knoppen of hun iconen staan er nog';
 });
 
 /* ---------- duur ---------- */
@@ -543,7 +543,7 @@ controle('vegen: elke rij uit VEEG_RIJ heeft touch-action pan-y (ook bij Inzoome
 });
 
 /* ================= kern: bestand en samenvoegen ================= */
-function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, zoekStukje, vormVan, ZOEK_VORM, notitieStukje, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
+function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, vetWissel, zoekStukje, vormVan, ZOEK_VORM, notitieStukje, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
 const K = kern();
 const NU = new Date(2026, 10, 21, 10, 0); // za 21-11-2026 10:00 lokale tijd
 /* Een bestand opbouwen: B({ items, archief, ... }) → JSON-tekst met versie. */
@@ -999,6 +999,9 @@ controle('tags: hoofdletters en accenten tellen niet; zoeken met of zonder accen
 controle('zoeken: met # alleen op tags in de notitie (begint met), zonder # op de naam; # in een naam telt niet als tag', () => gelijk([
   K.zoeker('#ker')('Kaarsen', 'voor #kerst'), K.zoeker('#erst')('Kaarsen', 'voor #kerst'), K.zoeker('#kerst')('Lampjes #kerst', ''), K.zoeker('kaars')('Kaarsen', '#kerst'),
   K.zoeker('creme')('Crème', ''), K.zoeker('#groot_f')('X', '#Groot_Feest')].join(), 'true,false,false,true,true,true'));
+controle('vet aan of uit (17 dec): selectie, woord bij de cursor, geen woord, al vet (binnen of buiten de selectie), spaties buiten', () => gelijk([
+  K.vetWissel('bel de klant', 4, 6), K.vetWissel('bel de klant', 9, 9), K.vetWissel('a  b', 2, 2), K.vetWissel('bel **de** klant', 6, 8), K.vetWissel('bel **de** klant', 4, 10), K.vetWissel('bel de klant', 3, 7)].map((x) => x.join('/')).join('|'),
+  '4/6/**de**/6/8|7/12/**klant**/9/14|2/2/****/4/4|4/10/de/4/6|4/10/de/4/6|4/6/**de**/6/8'));
 controle('zoeken op naam én notitie, overal hetzelfde (17 dec); een gewijzigde notitie telt meteen', () => gelijk([K.zoeker('kozijn')('Raam', 'maat Kozijn 120'), K.zoeker('kozijn')('Raam', ''), K.zoeker('kozijn')('Raam', 'maat deur'), K.zoeker('raam')('Raam', null), K.zoekStukje('Raam', 'maat kozijn 120', 'kozijn'), K.zoekStukje('Raam', 'x', 'raam'), K.notitieStukje('Intro\n- hang bij de leverancier', 'leverancier'), K.notitieStukje('a\n[ ] ' + 'x'.repeat(90) + ' doel ' + 'y'.repeat(90), 'doel').slice(0, 6)].join('|'), 'true|false|false|true|maat kozijn 120||- hang bij de leverancier|[ ] …x'));
 controle('tags: telling per notitie, op naam', () => gelijk(K.tagTelling(['#kerst #kerst', 'voor #kerst #buiten', '', null]).map((x) => x.naam + ':' + x.aantal).join(), 'buiten:1,kerst:2'));
 
