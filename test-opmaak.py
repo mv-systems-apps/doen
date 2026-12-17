@@ -1357,11 +1357,11 @@ async def main():
           notitieTekstIn(e, '- een\\n  - twee\\n    - drie', true); const ks = [...e.querySelectorAll('.nbol')], x = (k, s) => k.querySelector(s).getBoundingClientRect().left;
           const u = [Math.abs(x(ks[1], '.nr') - x(ks[0], '.nr + span')) <= 1.5, Math.abs(x(ks[2], '.nr') - x(ks[1], '.nr + span')) <= 1.5, ks.map((k) => k.querySelector('.nr').textContent.trim()).join('')]; d.remove(); return u.join(); }""")
         check('lijstjes op niveau 2 en 3: het bolletje onder de tekst van het niveau erboven; • ◦ ▪', r == 'true,true,\u2022\u25E6\u25AA', r)
-        # Zoeken (17 dec): het gevonden stuk geel gemarkeerd, in donker gedempt geel met donkere tekst (niet de oplichtkleur).
+        # Zoeken (17 dec): het gevonden stuk geel gemarkeerd; in donker donkergeel met de lichte tekst (niet de oplichtkleur).
         r = await pg.evaluate("""async () => { const m = document.createElement('mark'); m.textContent = 'x'; document.body.appendChild(m); const u = [];
-          for (const dk of [false, true]) { donkerZetten({ stand: dk ? 'aan' : 'uit' }); await new Promise((x) => setTimeout(x, 100)); u.push(getComputedStyle(m).backgroundColor + (dk ? ' ' + getComputedStyle(m).color : '')); }
+          for (const dk of [false, true]) { donkerZetten({ stand: dk ? 'aan' : 'uit' }); await new Promise((x) => setTimeout(x, 100)); u.push(getComputedStyle(m).backgroundColor + (dk ? ' ' + (getComputedStyle(m).color === getComputedStyle(document.body).color ? 'tekstkleur' : getComputedStyle(m).color) : '')); }
           donkerZetten({ stand: 'uit' }); m.remove(); return u.join(' | '); }""")
-        check('zoeken: markering geel (licht), gedempt geel met donkere tekst (donker)', r == 'rgb(255, 229, 138) | rgb(201, 169, 59) rgb(17, 22, 28)', r)
+        check('zoeken: markering geel (licht); in donker donkergeel met de gewone lichte tekst, overal gelijk, ook in het naamveld (17 dec avond)', r == 'rgb(255, 229, 138) | rgb(107, 90, 30) tekstkleur', r)
         # Gedaan in de titelbalk (17 dec): op Lijsten een dichte doos, in Gedaan een open doos, geen achtergrond.
         r = await pg.evaluate("""async () => { const oud = titelGedaan, w = () => new Promise((x) => setTimeout(x, 100)); titelGedaan = true; window.__doen.weergaveToepassen();
           const ka = document.getElementById('kopGedaan'), d = () => [getComputedStyle(ka.querySelector('.doos-dicht')).display, getComputedStyle(ka.querySelector('.doos-open')).display].join();

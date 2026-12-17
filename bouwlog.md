@@ -1759,3 +1759,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   weg bij input of een andere maat (bijFormaatBij). Geel gehouden (mockup met accentkleur en tint); in donker in het
   veld --zoekmark-vak #6B5A1E (contrast 5,7 met de lichte tekst; #C9A93B gaf 1,9).
 - Deel 5zG1; opmaakcontrole van de laag (plek, maat, letter, afbreking, doorzichtig, weg na wijziging); mutaties "openen: …".
+- Nog in 011 (keuze B na mockup): in donker overal donkergeel met de lichte tekst, ook in de lijsten en de notitie
+  (--zoekmark #6B5A1E, --zoekmark-tekst inherit; --zoekmark-vak volgt --zoekmark). Licht ongewijzigd.
