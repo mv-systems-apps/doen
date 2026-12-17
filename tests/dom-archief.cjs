@@ -1246,7 +1246,7 @@ module.exports = async () => {
     const blok = d.querySelector('#scherm-instellingen .blok[data-klap="menus"]');
     const vorm = (id) => [...d.getElementById(id).querySelectorAll('.sleeprij')].map((r) => r.dataset.id + (r.querySelector('.schakel').getAttribute('aria-checked') === 'true' ? '+' : '-')).join();
     controle("Instellingen: een eigen groep Menu's met de iconen, de regels van Lijsten en het menu van Gedaan; de knoppen bij de muis staan er ook", !!blok && /Menu's/.test(blok.querySelector('h2').textContent)
-      && vorm('menuIconenLijst') === 'vandaag+,vast1+,priohoog+,priolaag+' && vorm('menuLijstenLijst') === 'vink+,vinkvolg+,lezen+,lijst+,inbox+,link+,uitgesteld+,weg+' && vorm('menuGedaanLijst') === 'terug+,lezen+,volg+,weg+'
+      && vorm('menuIconenLijst') === 'vandaag+,morgen+,vast1+,priohoog+,priolaag+' && vorm('menuLijstenLijst') === 'vink+,vinkvolg+,lezen+,lijst+,inbox+,link+,uitgesteld+,weg+' && vorm('menuGedaanLijst') === 'terug+,lezen+,volg+,weg+'
       && !!blok.querySelector('#muisbalkLijst') && !!blok.querySelector('#muisknoppenVeld'), vorm('menuLijstenLijst'));
     const sw = (lijst, c) => d.querySelector('#' + lijst + ' .sleeprij[data-id="' + c + '"] .schakel');
     sw('menuLijstenLijst', 'link').click(); await stil(30); sw('menuIconenLijst', 'vandaag').click(); await stil(30); sw('menuGedaanLijst', 'volg').click(); await stil(30);
@@ -1258,7 +1258,7 @@ module.exports = async () => {
     const rij = (id) => d.querySelector('.actierij[data-id="' + id + '"]');
     const mk = (r) => w.eval('rijMenuKeuzes')(w.eval('veegActies')(r)).map((k) => (k === '-' ? '-' : k[0] === 'iconen' ? 'iconen:' + k[1].map((x) => x[3]).join('/') : k[3]));
     const m1 = mk(rij('mn001'));
-    controle('het menu volgt de instelling, niet het vegen: Verwijderen eerst, geen Volg link, geen Vandaag in de iconen', m1.join() === 'iconen:vast1/priohoog/priolaag,-,weg,vink,vinkvolg,lezen,lijst,inbox,uitgesteld', m1.join());
+    controle('het menu volgt de instelling, niet het vegen: Verwijderen eerst, geen Volg link, geen Vandaag in de iconen', m1.join() === 'iconen:morgen/vast1/priohoog/priolaag,-,weg,vink,vinkvolg,lezen,lijst,inbox,uitgesteld', m1.join());
     controle('de knoppen bij de muis en de sneltoetsen kennen ook wat uit het menu is (Volg link)', !!w.eval('regelKeuze')(rij('mn001'), 'link'));
     w.eval('vegen = vegenLezen(null)');
     d.getElementById('tab-gedaan').click(); await stil(80);

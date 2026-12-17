@@ -759,16 +759,16 @@ module.exports = async () => {
     controle('zonder muis: geen knoppen op de regel', !balk());
     w.eval('metMuis = () => true');
     await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
-    controle('met een muis op een regel: afronden en volgen, punaise, uitstellen, leesvenster, met de toets in de hint', !!balk() && balk().parentNode === rij('iu100') && namen() === 'Afronden en volgen (Shift+spatie)|Vandaag|Vastzetten (^)|Uitstellen (U)|Leesvenster (R)' && balk().getAttribute('aria-hidden') === 'true', namen());
+    controle('met een muis op een regel: afronden en volgen, vandaag, morgen (17 dec), punaise, uitstellen, leesvenster, met de toets in de hint', !!balk() && balk().parentNode === rij('iu100') && namen() === 'Afronden en volgen (Shift+spatie)|Vandaag|Morgen|Vastzetten (^)|Uitstellen (U)|Leesvenster (R)' && balk().getAttribute('aria-hidden') === 'true', namen());
     await over(rij('iu101').querySelector('.tekstknop'));
     controle('naar een andere regel: de balk verhuist (er is er maar een), en staat na de prioriteit in de regel', d.querySelectorAll('.muisbalk').length === 1 && balk().parentNode === rij('iu101') && !!balk().previousElementSibling && balk().previousElementSibling.classList.contains('rijmerk') && !rij('iu100').classList.contains('metbalk'));
     await over(d.getElementById('tab-doen'));
     controle('de muis van de regel af: de balk is weg', !balk() && !d.querySelector('.metbalk'));
-    await over(rij('iu100').querySelector('.tekstknop')); d.querySelectorAll('.muisbalk .muisknop')[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
+    await over(rij('iu100').querySelector('.tekstknop')); d.querySelectorAll('.muisbalk .muisknop')[3].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
     controle('klik op de punaise: vastgezet, en het bewerkscherm opent niet', rec('iu100').vast === '1' && d.getElementById('actieScherm').hidden, JSON.stringify(rec('iu100')));
     await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
     controle('op een vastgezette regel heet de punaise Losmaken', /\|Losmaken \(\^\)\|/.test(namen()), namen());
-    d.querySelectorAll('.muisbalk .muisknop')[4].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
+    d.querySelectorAll('.muisbalk .muisknop')[5].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
     const lees = d.getElementById('keuze');
     controle('klik op het oog: het leesvenster van die regel', !!lees && /Aap/.test(lees.textContent), lees ? lees.textContent.slice(0, 40) : 'geen venster'); w.__doen.sluitKeuze(); await stil(30);
     /* Vandaag (13 dec): links van de punaise; zet de datum op vandaag, groen als dat al zo is. */
@@ -817,20 +817,20 @@ module.exports = async () => {
     { const w3 = await start(od); await rust(1000); const d3 = w3.document; w3.eval('metMuis = () => true');
       d3.getElementById('tab-instellingen').click(); await stil(100);
       const lijst = d3.getElementById('muisbalkLijst'), rijen = () => [...lijst.querySelectorAll('.sleeprij')], vorm = () => rijen().map((r) => r.querySelector('.label').textContent + (r.querySelector('.schakel').getAttribute('aria-checked') === 'true' ? '+' : '-')).join();
-      controle('Instellingen: twaalf knoppen met elk een icoon, een schakelaar en een greep; standaard de vijf van eerst aan, in die volgorde', !lijst.hidden && vorm() === 'Afronden en volgen+,Vandaag+,Vastzetten+,Uitstellen+,Leesvenster+,Afronden-,Welke lijst?-,Naar of uit inbox-,Volg link-,Belangrijk-,Onbelangrijk-,Verwijderen-' && rijen().every((r) => !!r.querySelector('.mbic svg') && !!r.querySelector('.greep')), vorm());
+      controle('Instellingen: dertien knoppen met elk een icoon, een schakelaar en een greep; standaard de zes van eerst aan (17 dec: Morgen erbij), in die volgorde', !lijst.hidden && vorm() === 'Afronden en volgen+,Vandaag+,Morgen+,Vastzetten+,Uitstellen+,Leesvenster+,Afronden-,Welke lijst?-,Naar of uit inbox-,Volg link-,Belangrijk-,Onbelangrijk-,Verwijderen-' && rijen().every((r) => !!r.querySelector('.mbic svg') && !!r.querySelector('.greep')), vorm());
       const sw = (naam) => rijen().find((r) => r.querySelector('.label').textContent === naam).querySelector('.schakel');
       sw('Vandaag').click(); await stil(40); sw('Verwijderen').click(); await stil(40); sw('Volg link').click(); await stil(40);
-      controle('schakelaars: Vandaag uit, Verwijderen en Volg link aan; bewaard op het apparaat', /Vandaag-/.test(vorm()) && /Verwijderen\+/.test(vorm()) && /^vinkvolg\+,vandaag-,vast1\+,uitgesteld\+,lezen\+,vink-,lijst-,inbox-,link\+,priohoog-,priolaag-,weg\+$/.test((await w3.__doen.kvGet('muisbalk')) || ''), String(await w3.__doen.kvGet('muisbalk')));
+      controle('schakelaars: Vandaag uit, Verwijderen en Volg link aan; bewaard op het apparaat', /Vandaag-/.test(vorm()) && /Verwijderen\+/.test(vorm()) && /^vinkvolg\+,vandaag-,morgen\+,vast1\+,uitgesteld\+,lezen\+,vink-,lijst-,inbox-,link\+,priohoog-,priolaag-,weg\+$/.test((await w3.__doen.kvGet('muisbalk')) || ''), String(await w3.__doen.kvGet('muisbalk')));
       /* Verslepen: Leesvenster (de vijfde) naar boven. */
-      { const g = rijen()[4].querySelector('.greep'); g.dispatchEvent(new w3.MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientY: 300 })); w3.dispatchEvent(new w3.MouseEvent('pointermove', { bubbles: true, cancelable: true, clientY: 300 - 4 * 56 })); w3.dispatchEvent(new w3.MouseEvent('pointerup', { bubbles: true, clientY: 300 - 4 * 56 })); await stil(60); }
-      controle('verslepen aan de greep: Leesvenster staat bovenaan, de rest schuift op; bewaard', /^Leesvenster\+,Afronden en volgen\+,Vandaag-,Vastzetten\+/.test(vorm()) && /^lezen\+,vinkvolg\+/.test((await w3.__doen.kvGet('muisbalk')) || ''), vorm());
+      { const g = rijen()[5].querySelector('.greep'); g.dispatchEvent(new w3.MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientY: 300 })); w3.dispatchEvent(new w3.MouseEvent('pointermove', { bubbles: true, cancelable: true, clientY: 300 - 5 * 56 })); w3.dispatchEvent(new w3.MouseEvent('pointerup', { bubbles: true, clientY: 300 - 5 * 56 })); await stil(60); }
+      controle('verslepen aan de greep: Leesvenster staat bovenaan, de rest schuift op; bewaard', /^Leesvenster\+,Afronden en volgen\+,Vandaag-,Morgen\+,Vastzetten\+/.test(vorm()) && /^lezen\+,vinkvolg\+/.test((await w3.__doen.kvGet('muisbalk')) || ''), vorm());
       w3.__doen.handelen(w3.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iu120', velden: { naam: 'Fazant' } }], w3.__doen.gekozen)); await stil(80);
       d3.getElementById('tab-doen').click(); await stil(80); (w3.__doen.lijstenStand.filter = 'alles', w3.__doen.tekenLijsten()); await stil(60);
       const r3 = d3.querySelector('.actierij[data-id="iu120"]');
       r3.querySelector('.tekstknop').dispatchEvent(new w3.MouseEvent('mouseover', { bubbles: true })); await stil(30);
       const n3 = [...d3.querySelectorAll('.muisbalk .muisknop')].map((k) => k.title).join('|');
-      controle('de balk op een regel volgt de instelling: Leesvenster eerst, geen Vandaag, Verwijderen erbij; Volg link niet (deze regel heeft geen link)', n3 === 'Leesvenster (R)|Afronden en volgen (Shift+spatie)|Vastzetten (^)|Uitstellen (U)|Verwijderen (Delete)', n3);
-      controle('lezen van een bewaarde keuze: onbekende code vervalt, dubbele telt één keer, ontbrekende komen er uit achteraan bij; leeg is de standaard', w3.eval("muisbalkTekst(muisbalkLees('weg+,onzin+,vandaag-,weg-'))") === 'weg+,vandaag-,vinkvolg-,vast1-,uitgesteld-,lezen-,vink-,lijst-,inbox-,link-,priohoog-,priolaag-' && w3.eval("muisbalkTekst(muisbalkLees(''))") === 'vinkvolg+,vandaag+,vast1+,uitgesteld+,lezen+,vink-,lijst-,inbox-,link-,priohoog-,priolaag-,weg-', w3.eval("muisbalkTekst(muisbalkLees('weg+,onzin+,vandaag-,weg-'))"));
+      controle('de balk op een regel volgt de instelling: Leesvenster eerst, geen Vandaag (Morgen wel), Verwijderen erbij; Volg link niet (deze regel heeft geen link)', n3 === 'Leesvenster (R)|Afronden en volgen (Shift+spatie)|Morgen|Vastzetten (^)|Uitstellen (U)|Verwijderen (Delete)', n3);
+      controle('lezen van een bewaarde keuze: onbekende code vervalt, dubbele telt één keer, ontbrekende komen er uit achteraan bij, Morgen naast Vandaag in diens stand (17 dec); leeg is de standaard', w3.eval("muisbalkTekst(muisbalkLees('weg+,onzin+,vandaag-,weg-'))") === 'weg+,vandaag-,morgen-,vinkvolg-,vast1-,uitgesteld-,lezen-,vink-,lijst-,inbox-,link-,priohoog-,priolaag-' && w3.eval("muisbalkTekst(muisbalkLees(''))") === 'vinkvolg+,vandaag+,morgen+,vast1+,uitgesteld+,lezen+,vink-,lijst-,inbox-,link-,priohoog-,priolaag-,weg-', w3.eval("muisbalkTekst(muisbalkLees('weg+,onzin+,vandaag-,weg-'))"));
       d3.getElementById('tab-instellingen').click(); await stil(80);
       [...d3.querySelectorAll('#muisknoppenKeuze [role="radio"]')].find((b) => b.textContent === 'Uit').click(); await stil(60);
       controle('Knoppen bij de muis op Uit: de lijst is weg', lijst.hidden === true);
@@ -1170,6 +1170,26 @@ module.exports = async () => {
     controle('Gedaan zonder focus: Escape terug naar Lijsten', op() === 'doen', op());
     d.getElementById('tab-mappen').click(); await stil(40); const r = d.querySelector('#mapLijst .maprij[data-id] button'); if (r) { r.focus(); esc(r); await stil(40); }
     controle('Mappen, Escape op een regel: blijft op Mappen', !!r && op() === 'mappen', op());
+    w.close();
+  }
+  /* 5zG4. Morgen in het menu van een regel en bij de muis (17 dec): naast Vandaag; zet de datum op morgen (uitstel weg),
+     met Ongedaan maken; aan als het al morgen is. Een bewaarde keuze zonder Morgen krijgt hem naast Vandaag, in diens stand. */
+  if (deel('5zG4 Morgen in het menu en bij de muis (17 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'mg001', velden: { naam: 'Kat', uitgesteld: '1' } }], huis)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const morgen = w.eval('verschuif(datumTekst(new Date()), 1, "dag")'), rec = () => w.__doen.modelVan(huis).items.get('mg001');
+    const ic = () => (w.eval("rijMenuKeuzes({ merk: { id: 'mg001' } })").find((k) => k[0] === 'iconen') || [0, []])[1];
+    const m0 = ic().map((k) => k[3]).join(), mg = ic().find((k) => k[3] === 'morgen');
+    controle('de iconen: Vandaag, Morgen, Vastzetten, Belangrijk, Onbelangrijk; Morgen grijs (de ring met de pijl)', m0 === 'vandaag,morgen,vast1,priohoog,priolaag' && mg[4] === false && /morgenic uit/.test(mg[0]) && mg[0].indexOf('M10.25 8.5') !== -1, m0);
+    mg[2](); await stil(80);
+    controle('Morgen: de datum op morgen, het uitstel weg; melding met Ongedaan maken; daarna staat Morgen aan', rec().datum === morgen && !rec().uitgesteld && /Kat staat op morgen\./.test(d.getElementById('meldingen').textContent) && ic().find((k) => k[3] === 'morgen')[4] === true, JSON.stringify([rec().datum, rec().uitgesteld]));
+    [...d.querySelectorAll('#meldingen button')].filter((k) => /Ongedaan/.test(k.textContent)).pop().click(); await stil(60);
+    controle('Ongedaan maken: zonder datum en weer uitgesteld', !rec().datum && rec().uitgesteld === '1');
+    controle('bij de muis: Morgen staat in de keuzes (naam en icoon)', w.eval("BALK_KNOP.morgen.naam") === 'Morgen' && /morgenic/.test(w.eval("BALK_KNOP.morgen.ic()")));
+    controle('een bewaarde keuze zonder Morgen: naast Vandaag in diens stand; menu: aan', w.eval("muisbalkTekst(muisbalkLees('vandaag+,lezen+'))").indexOf('vandaag+,morgen+,lezen+') === 0 && w.eval("muisbalkTekst(muisbalkLees('vandaag-,lezen+'))").indexOf('vandaag-,morgen-,lezen+') === 0 && w.eval("muisbalkTekst(menuLees('lijsten', 'vandaag+,vast1+'))").indexOf('vandaag+,morgen+,vast1+') === 0, w.eval("muisbalkTekst(muisbalkLees('vandaag+,lezen+'))"));
     w.close();
   }
   if (deel('5zFY inklappen in de titelbalk (17 dec)')) {

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-p3yhSHNkzMdEg4QZz7e4v3yy9bwWeoq1ruxC4yYFYwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-8MMyh+bzRWcNOXvkLkBSpELdrl3r+A8OVSx451WG8Bw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -270,7 +270,8 @@
      als de !, donker een lichter rood: contrast 5,7 op het oppervlak), vandaag groen (ook het icoon), morgen alleen vet. */
   .wanneer .dw{font-weight:700}
   .vandaagic{display:flex;color:var(--vandaag)}
-  .vandaagic.uit{color:var(--grijs)}
+  .vandaagic.uit,.morgenic.uit{color:var(--grijs)}
+  .morgenic{display:flex;color:var(--filter-later)}
   .actierij .wanneer.laat .dw,.blader.laat .dw{color:var(--laat-tekst)}
   .blader.vandaag .dw{color:var(--vandaag)} .blader.morgen .dw{color:var(--grijs)}
   .actierij .wanneer.vandaag .dw,.actierij .wanneer.vandaag .wicoon{color:var(--vandaag)}
@@ -1117,7 +1118,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-012</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-013</div>
   </section>
 </main>
 
@@ -4334,15 +4335,26 @@ let alleenWifi = false;       // Instellingen › Synchroniseren › Alleen op w
 /* Welke knoppen bij de muis en in welke volgorde (per apparaat): alle handelingen uit het rechtermuismenu van een
    open regel; standaard de oorspronkelijke vijf aan. Bewaard als "code+" (aan) of "code-" (uit), met een komma ertussen;
    een onbekende code vervalt, een ontbrekende komt er uit achteraan bij (zo blijft een oude keuze geldig). */
-const MUISBALK_CODES = ['vinkvolg', 'vandaag', 'vast1', 'uitgesteld', 'lezen', 'vink', 'lijst', 'inbox', 'link', 'priohoog', 'priolaag', 'weg'], MUISBALK_STD = 5;
+const MUISBALK_CODES = ['vinkvolg', 'vandaag', 'morgen', 'vast1', 'uitgesteld', 'lezen', 'vink', 'lijst', 'inbox', 'link', 'priohoog', 'priolaag', 'weg'], MUISBALK_STD = 6;
 /* In Gedaan een eigen rijtje: standaard terugzetten, leesvenster en de vlag aan, Verwijderen uit. */
 const MUISGEDAAN_CODES = ['terug', 'lezen', 'volg', 'weg'], MUISGEDAAN_STD = 3;
 function muisbalkLees(v, codes = MUISBALK_CODES, std = MUISBALK_STD) {
   const uit = [];
   for (const deel of String(v || '').split(',')) { const c = deel.slice(0, -1), aan = deel.slice(-1); if (codes.indexOf(c) !== -1 && (aan === '+' || aan === '-') && !uit.some((x) => x[0] === c)) uit.push([c, aan === '+']); }
   const leeg = !uit.length;
-  codes.forEach((c, i) => { if (!uit.some((x) => x[0] === c)) uit.push([c, leeg && i < std]); });
+  if (leeg) return codes.map((c, i) => [c, i < std]);
+  ontbrekendErbij(uit, codes, false);
   return uit;
+}
+/* Een code die er in een bewaarde keuze nog niet in stond, komt er achteraan bij (stand: aan of uit). Een nieuwe knop
+   met een maatje (Morgen bij Vandaag) komt direct achter dat maatje, in dezelfde stand. */
+const NIEUW_NAAST = { morgen: 'vandaag' };
+function ontbrekendErbij(uit, codes, stand) {
+  for (const c of codes) {
+    if (uit.some((x) => x[0] === c)) continue;
+    const j = NIEUW_NAAST[c] ? uit.findIndex((x) => x[0] === NIEUW_NAAST[c]) : -1;
+    if (j >= 0) uit.splice(j + 1, 0, [c, uit[j][1]]); else uit.push([c, stand]);
+  }
 }
 const muisbalkTekst = (lijst) => lijst.map(([c, aan]) => c + (aan ? '+' : '-')).join(',');
 let muisbalk = muisbalkLees('');
@@ -4351,12 +4363,12 @@ let muisbalkGedaan = muisGedaanLees('');
 /* De menu's van een regel (rechtsklik of lang indrukken; per apparaat): welke keuzes en in welke volgorde, los van
    vegen. Lijsten: eerst de iconen (één rij boven de streep), dan de regels; Gedaan: alleen regels. Zelfde vorm als de
    knoppen bij de muis; standaard alles aan, in de volgorde van vroeger. */
-const MENU_ICONEN = ['vandaag', 'vast1', 'priohoog', 'priolaag'];
+const MENU_ICONEN = ['vandaag', 'morgen', 'vast1', 'priohoog', 'priolaag'];
 const MENU_CODES = { lijsten: MENU_ICONEN.concat(['vink', 'vinkvolg', 'lezen', 'lijst', 'inbox', 'link', 'uitgesteld', 'weg']), gedaan: ['terug', 'lezen', 'volg', 'weg'] };
 function menuLees(soort, v) {
   const codes = MENU_CODES[soort], uit = [];
   for (const deel of String(v || '').split(',')) { const c = deel.slice(0, -1), aan = deel.slice(-1); if (codes.indexOf(c) !== -1 && (aan === '+' || aan === '-') && !uit.some((x) => x[0] === c)) uit.push([c, aan === '+']); }
-  for (const c of codes) if (!uit.some((x) => x[0] === c)) uit.push([c, true]);
+  ontbrekendErbij(uit, codes, true); // in het menu standaard alles aan
   return uit;
 }
 const menuStd = { lijsten: muisbalkTekst(menuLees('lijsten', '')), gedaan: muisbalkTekst(menuLees('gedaan', '')) };
@@ -8256,7 +8268,9 @@ function iconenRij(act) {
          Uitgesteld staan), met Ongedaan maken. Groen als het al zo is (dan doet hij niets), anders grijs. Niet bij een
          notitie (geen datum) en niet bij een herhalende actie met een periode (de reeks zou per dag verder lopen). */
       if (it.soort !== 'notitie' && !(it.herhaal && it.datum && periodeSoort(it.datum) !== 'dag')) { const dag = datumTekst(new Date()), op = it.datum === dag && !it.uitgesteld;
-        rij.unshift(['<span class="vandaagic' + (op ? '' : ' uit') + '">' + svgIcoon(VANDAAG_PAD, 'currentColor', 22) + '</span>', 'Vandaag', () => { if (!op) actieVandaag(id, dag, b); }, 'vandaag', op]); }
+        const morgen = verschuif(dag, 1, 'dag'), opM = it.datum === morgen && !it.uitgesteld; // Morgen: zo, naast Vandaag (de ring met de pijl, in de kleur van Later)
+        rij.unshift(['<span class="vandaagic' + (op ? '' : ' uit') + '">' + svgIcoon(VANDAAG_PAD, 'currentColor', 22) + '</span>', 'Vandaag', () => { if (!op) actieVandaag(id, dag, b); }, 'vandaag', op],
+          ['<span class="morgenic' + (opM ? '' : ' uit') + '">' + svgIcoon(FILTER_PAD.morgen(), 'currentColor', 22) + '</span>', 'Morgen', () => { if (!opM) actieDag(id, morgen, b, 'morgen'); }, 'morgen', opM]); }
       return rij;
     }
   }
@@ -9878,7 +9892,8 @@ function alsKop(knop) { const h = document.createElement('h2'); h.className = 'k
    Opslaan nodig), gedeeld. */
 /* Vandaag uit het menu of de muisknoppen: de datum op vandaag, een uitstel eraf, en Ongedaan maken (de oude datum is
    anders weg). */
-function actieVandaag(id, dag, b) {
+function actieVandaag(id, dag, b) { actieDag(id, dag, b, 'vandaag'); }
+function actieDag(id, dag, b, wat) {
   const a = b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id), r = itemVan(a);
   if (!r) return;
   const hs = [];
@@ -9886,7 +9901,7 @@ function actieVandaag(id, dag, b) {
   if (r.uitgesteld) hs.push({ actie: 'zet', soort: 'item', id, veld: 'uitgesteld', oud: r.uitgesteld, nieuw: '' });
   if (!hs.length) return;
   handelen(metDoel(hs, a.b));
-  ongedaanMelding([{ vet: r.naam }, ' staat op vandaag.'], metDoel(hs.slice().reverse().map((h) => Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud })), a.b));
+  ongedaanMelding([{ vet: r.naam }, ' staat op ' + wat + '.'], metDoel(hs.slice().reverse().map((h) => Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud })), a.b));
 }
 function actieMerk(id, veld, waarde, b) {
   const a = b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id), r = itemVan(a);
@@ -10368,6 +10383,7 @@ const uitMenu = (code) => (rij, act) => (act.merk ? regelRegel(rij, code, act) :
 const BALK_KNOP = {
   vinkvolg: { naam: 'Afronden en volgen', ic: () => MENU_IC.volg(), toets: 'Shift+spatie', maak: (rij, act) => (act.vinkVolg ? [MENU_IC.volg(), act.vinkVolg.naam, act.vinkVolg.doe] : null) },
   vandaag: { naam: 'Vandaag', ic: () => '<span class="vandaagic">' + svgIcoon(VANDAAG_PAD, 'currentColor', 22) + '</span>', maak: uitMenu('vandaag') },
+  morgen: { naam: 'Morgen', ic: () => '<span class="morgenic">' + svgIcoon(FILTER_PAD.morgen(), 'currentColor', 22) + '</span>', maak: uitMenu('morgen') },
   vast1: { naam: 'Vastzetten', ic: () => PIN(true), toets: '^', maak: uitMenu('vast1') },
   uitgesteld: { naam: 'Uitstellen', ic: () => MENU_IC.uitgesteld(), toets: 'U', maak: (rij, act) => (act.uitgesteld ? [MENU_IC.uitgesteld(), act.uitgesteld.naam, act.uitgesteld.doe] : null) },
   lezen: { naam: 'Leesvenster', ic: () => MENU_IC.lezen(), toets: 'R', maak: (rij, act) => (act.lezen ? [MENU_IC.lezen(), 'Leesvenster', act.lezen] : null) },

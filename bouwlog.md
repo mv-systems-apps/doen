@@ -1768,3 +1768,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeld: Escape na het leegmaken van het zoekveld moet doen wat terug doet. Op een ander tabblad (tabLaag) nu terug
   naar Lijsten, alleen vanuit het lege zoekveld of zonder focus; met tekst laat de handler de browser het veld leeg
   maken (eerder blokkeerde preventDefault dat niet, want tabLaag werd overgeslagen). Deel 5zG3; mutaties.
+
+## 18hf — 1352961-013: Morgen in het menu en bij de muis (17 dec, avond)
+- Gevraagd: naast Vandaag ook Morgen, met het nieuwe icoon (FILTER_PAD.morgen), ook in de instellingen. iconenRij,
+  MENU_ICONEN, MUISBALK_CODES (standaard nu zes aan), BALK_KNOP.morgen; actieDag (actieVandaag gebruikt hem).
+  ontbrekendErbij: een nieuwe code komt achteraan, behalve met een maatje (NIEUW_NAAST: morgen → vandaag): direct
+  erachter in diens stand. Tests met vaste posities en lijsten bijgewerkt; deel 5zG4; mutaties.

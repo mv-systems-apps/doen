@@ -280,7 +280,7 @@ async def main():
         await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(500)
         menu_na = await pg.evaluate("() => !!document.querySelector('.rijmenu') && document.getElementById('actieScherm').hidden")
         await pg.evaluate("() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }"); await pg.wait_for_timeout(100)
-        check('lang indrukken met een echte vinger (standaard Menu, 7 dec): het menu van de regel; na loslaten blijft het open, geen bewerkscherm', menu_v.startswith('Vandaag,Vastzetten,Belangrijk,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster') and menu_na, [menu_v, menu_na])
+        check('lang indrukken met een echte vinger (standaard Menu, 7 dec): het menu van de regel; na loslaten blijft het open, geen bewerkscherm', menu_v.startswith('Vandaag,Morgen,Vastzetten,Belangrijk,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster') and menu_na, [menu_v, menu_na])
         # 2 dec: in het lijstscherm vegen de regels zoals op Lijsten (echte aanraking): links lezen, rechts afvinken.
         await pg.evaluate("async () => { const oud = gekozen; window.__doen.handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Veegmap' } }]); const m = window.__doen.leegModel(); m.map = { naam: 'Veegmap' }; window.__doen.modellen.set('cm001', m); window.__doen.kopieen.set('cm001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Veeglijst' } }); window.__doen.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'vm001', velden: { naam: 'Mapveeg', lijst: 'lm001', notitie: 'Inmap' } }); gekozen = 'cm001'; window.__doen.afgeleid(); gekozen = oud; window.__doen.afgeleid(); window.__doen.toonScherm('mappen'); window.__doen.mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 80)); window.__doen.lijstOpenen('lm001'); await new Promise((x) => setTimeout(x, 80)); }")
         await veeg('#mapScherm .zoekrij[data-id="vm001"]', -220)
@@ -551,10 +551,10 @@ async def main():
           const rijen = [...document.querySelectorAll('#scherm-doen .actierij')], rij = rijen.find((x) => x.querySelector('.rijmerk')) || rijen[0]; if (!rij) return 'geen regel'; const h0 = rij.getBoundingClientRect().height;
           balkBij(rij); await w();
           const b = document.querySelector('.muisbalk'), rr = rij.getBoundingClientRect(), br = b ? b.getBoundingClientRect() : null, mk = rij.querySelector('.rijmerk') ? rij.querySelector('.rijmerk').getBoundingClientRect() : { left: rr.right - 9 };
-          const uit = [!!b && b.parentNode === rij && b.children.length === 5, !!br && br.top >= rr.top && br.bottom <= rr.bottom && br.right <= mk.left && br.left > rr.left + 100, !!b && [...b.children].every((k) => { const x = k.getBoundingClientRect(); return Math.round(x.width) === 36 && Math.round(x.height) === 36; }), Math.abs(rij.getBoundingClientRect().height - h0) < 0.5];
+          const uit = [!!b && b.parentNode === rij && b.children.length === 6, !!br && br.top >= rr.top && br.bottom <= rr.bottom && br.right <= mk.left && br.left > rr.left + 100, !!b && [...b.children].every((k) => { const x = k.getBoundingClientRect(); return Math.round(x.width) === 36 && Math.round(x.height) === 36; }), Math.abs(rij.getBoundingClientRect().height - h0) < 0.5];
           balkWeg(); const kop = document.createElement('div'); kop.className = 'kopbalk lijstkop dropdoel'; document.getElementById('scherm-doen').appendChild(kop); uit.push(getComputedStyle(kop).boxShadow !== 'none'); kop.remove();
           metMuis = oud; return uit.join('/'); }''')
-        check('knoppen bij de muis: vijf in de regel (13 dec: Vandaag erbij), links van de prioriteit, 36 px, de regel even hoog; het doel van slepen heeft een kader', r == 'true/true/true/true/true', r)
+        check('knoppen bij de muis: zes in de regel (13 dec: Vandaag erbij; 17 dec: Morgen), links van de prioriteit, 36 px, de regel even hoog; het doel van slepen heeft een kader', r == 'true/true/true/true/true', r)
         await pg.set_viewport_size(vpm); await pg.wait_for_timeout(400)
         # Zoveel knoppen als passen (14 dec, review): met alle knoppen aan blijven het rondje en minstens 120 px van de
         # tekst vrij; wat niet past valt achteraan af, en de knoppen die er staan doen wat ze tonen.
@@ -759,15 +759,15 @@ async def main():
           const l = document.getElementById('muisbalkLijst'), lr = l.getBoundingClientRect(), rijen = [...l.querySelectorAll('.sleeprij')];
           const goed = rijen.every((x) => { const rr = x.getBoundingClientRect(), d = ['.mbic', '.label', '.schakel', '.greep'].map((k) => x.querySelector(k).getBoundingClientRect()); return rr.height >= 48 && rr.height < 60 && d.every((q, i) => q.width > 0 && q.right <= lr.right + 1 && q.left >= lr.left - 1 && Math.abs((q.top + q.bottom) / 2 - (rr.top + rr.bottom) / 2) < 3 && (!i || q.left >= d[i - 1].right - 1)); });
           const g = (i) => { const q = rijen[i].querySelector('.greep').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; };
-          return { vorm: [rijen.length === 12, goed, document.documentElement.scrollWidth <= innerWidth].join('/'), van: g(4), naar: g(0) }; }''')
-        check('welke knoppen bij de muis: twaalf regels, icoon, naam, schakelaar en greep op één lijn binnen de kaart', r['vorm'] == 'true/true/true', r['vorm'])
+          return { vorm: [rijen.length === 13, goed, document.documentElement.scrollWidth <= innerWidth].join('/'), van: g(5), naar: g(0) }; }''')
+        check('welke knoppen bij de muis: dertien regels, icoon, naam, schakelaar en greep op één lijn binnen de kaart', r['vorm'] == 'true/true/true', r['vorm'])
         await pg.mouse.move(*r['van']); await pg.mouse.down(); await pg.wait_for_timeout(80)
         for y in range(int(r['van'][1]), int(r['naar'][1]) - 12, -12):
             await pg.mouse.move(r['van'][0], y); await pg.wait_for_timeout(15)
         await pg.wait_for_timeout(80); await pg.mouse.up(); await pg.wait_for_timeout(200)
-        r = await pg.evaluate('''async () => { const uit = muisbalkTekst(muisbalk).indexOf('lezen+,vinkvolg+,vandaag+') === 0 && document.querySelector('#muisbalkLijst .label').textContent === 'Leesvenster';
+        r = await pg.evaluate('''async () => { const uit = muisbalkTekst(muisbalk).indexOf('lezen+,vinkvolg+,vandaag+,morgen+') === 0 && document.querySelector('#muisbalkLijst .label').textContent === 'Leesvenster';
           muisbalk = muisbalkLees(''); keuzeBewaren('muisbalk'); if (!window.__io) instOpen.delete('lijsten'); instKlappen(); metMuis = window.__mm; tekenInstellingen(); window.__doen.toonScherm('doen'); await new Promise((x) => setTimeout(x, 150)); return String(uit); }''')
-        check('welke knoppen bij de muis: verslepen met de muis zet de vijfde (Leesvenster) bovenaan', r == 'true', r)
+        check('welke knoppen bij de muis: verslepen met de muis zet de zesde (Leesvenster) bovenaan', r == 'true', r)
         # Leesstand van de notitie (13 dec): hetzelfde vak als het tekstvak (plaats en breedte gelijk), de eerste regel
         # tekst op dezelfde plek, het kader 1 px in plaats van 2 px, vet is vet; in het leesvenster springt een lange
         # opsommingsregel en een lange genummerde regel in onder zijn eigen tekst.
@@ -833,7 +833,7 @@ async def main():
             const m = rijMenu.el, mr = m.getBoundingClientRect(), ic = [...m.querySelectorAll('.menuiconen .mic')], b = ic.map((x) => x.getBoundingClientRect()), nu = ic.filter((x) => getComputedStyle(x).boxShadow !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(x).backgroundColor));
             uit.push([ic.length, new Set(b.map((x) => Math.round(x.top))).size === 1, b.every((x) => x.width >= 44 && x.height >= 44 && x.left >= mr.left && x.right <= mr.right), nu.length === 0, mr.bottom <= innerHeight && mr.top >= 0, b[0].bottom <= m.querySelector('button:not(.mic)').getBoundingClientRect().top].join('/')); rijMenuDicht(); }
           donkerZetten({ stand: 'uit' }); return uit.join(); }''')
-        check('compact menu: vier iconen op één rij (13 dec: vandaag, punaise, belangrijk, onbelangrijk), elk 44 px, binnen het menu, geen kader of vlak, boven de regels; in licht en donker', r == '4/true/true/true/true/true,4/true/true/true/true/true', r)
+        check('compact menu: vijf iconen op één rij (vandaag, morgen, punaise, belangrijk, onbelangrijk), elk 44 px, binnen het menu, geen kader of vlak, boven de regels; in licht en donker', r == '5/true/true/true/true/true,5/true/true/true/true/true', r)
         # Tags van een map (12 dec): het veld groeit mee met veel tags (niets schuift opzij) en is leeg zo hoog als het linkveld.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const id = nieuweId(); window.__doen.handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Tagruimte' } }]); window.__doen.mapBewerken(id); await w();
           const t = document.getElementById('mapTags'), l = document.getElementById('mapLink'), h = () => Math.round(t.getBoundingClientRect().height), leeg = h();
