@@ -1654,3 +1654,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   tijdens het menu (leesBij kijkt ernaar) en rijMenu.naDicht: na sluiten de focus terug in het vak (cursor op zijn plek),
   of opnieuw de stand als je ergens anders bent gaan staan. Testen in 5zFB ("5zFT …"), mutaties "notitiemenu: …",
   ankers "leesstand: …" bijgewerkt.
+
+## 18gr — 1352961-005: leesvenster zonder punaise en prioriteit (17 dec)
+- Op verzoek: in de kop van het leesvenster alleen nog Bewaren als tekst en het kruisje. actieMerkKnoppen maakt alleen
+  nog de punaise van het bewerkscherm (de prio-delen en de parameter alleen weg; dode opmaak .merk-hoog/.merk-laag weg).
+  Tests 5z73, 5zBJ en de opmaakcontroles aangepast (punaisekleur nu in het bewerkscherm); vervallen mutaties weg,
+  "leesvenster: weer punaise en prioriteit" en "punaise: knop niet bijgewerkt na de tik" erbij.

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-+Q0bnov9t4vzb1cR92e7FZkPmIiayJ47vlFeOhsY7rU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-CgbqBgVNF9JyhBl0YJJDWxH2Slg9rhZEN8BD1r8lwZ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -176,15 +176,9 @@
   #actieScherm .wdkop .notknoppen .icoonknop.notknop{margin:0}
   /* De rij Dag/Wk/Mnd boven en onder op de gewone 12 px, zoals tussen de andere velden. */
   #actieScherm #wanneerVeld:has(+ #herhaalVeld:not([hidden])){margin-bottom:-4px} /* de herhaalkeuze hoort erbij */
-  /* Punaise, ! en ↓ (en Nieuw) als knop: uit grijs, aan in hun eigen kleur; dezelfde simpele iconen. ! effen (ook in
-     donker) en iets groter, ↓ iets dunner: even zwaar. :root ervoor, anders wint de donkere kleurregel op het attribuut. */
+  /* De punaise als knop: uit grijs, aan in de accentkleur. :root ervoor, anders wint de donkere kleurregel op het attribuut. */
   :root .merkknop[aria-pressed="false"] svg{stroke:var(--merk-uit)}
-  :root .merk-hoog svg :is(path,circle){stroke:none}
-  :root .merk-hoog[aria-pressed="false"] svg :is(path,circle){fill:var(--merk-uit)}
-  :root.donker .merk-hoog[aria-pressed="true"] svg :is(path,circle){fill:var(--prio-hoog)}
   :root.donker .merk-vast[aria-pressed="true"] svg{fill:var(--accent)}
-  :root .merk-hoog svg path{transform:scale(1.12);transform-origin:12px 10px}
-  :root .merk-laag svg path{stroke-width:2.2}
   #actieScherm .wdkop .notknoppen.verstopt,#keuze .kop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
   #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* links omzetten (het oog weg); zonder notitieknoppen de rest naar rechts */
   #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
@@ -1101,7 +1095,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-005</div>
   </section>
 </main>
 
@@ -7799,7 +7793,7 @@ document.addEventListener('click', (e) => {
 /* Het leesvenster (vegen naar links, lang indrukken, of een tik op het blaadje van een notitie). */
 function actieLezen(a) {
   uitgesteldTerugWeg(a);
-  notitiePaneel(a, actieVol(a)); const k = $('keuze'); if (k && a.open) actieMerkKnoppen(k.querySelector('.kop'), a.id, 'icoonknop klein', a.b);
+  notitiePaneel(a, actieVol(a)); const k = $('keuze'); // geen punaise of prioriteit in het leesvenster: dat doen het regelmenu en het bewerkscherm
   if (k) tekstKnopBij(k, a.naam, a.notitie || '', ((a.rec && a.rec.op) || (a.rec && a.rec.klaar) || datumTekst(new Date())).slice(0, 10));
   if (k && a.open) { k.dataset.item = a.id; k.dataset.b = a.b || ''; } // een tik op een hokje in de notitie vinkt af
 }
@@ -9630,7 +9624,7 @@ function bewerkKopKnoppen(id) {
   vk.addEventListener('click', () => { bewerkStand.volg = !bewerkStand.volg; if (bewerkStand.volg) bewerkStand.afronden = true; zet(); });
   kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));
   kop.insertBefore(vk, kop.querySelector('.kruis, #actieDicht'));
-  actieMerkKnoppen(kop, id, 'icoonknop', bewerkStand.b, ['vast']); // de punaise: een eigen knop, één tik
+  actieMerkKnoppen(kop, id, 'icoonknop', bewerkStand.b); // de punaise: een eigen knop, één tik
   prioMenuKnop(kop, id, bewerkStand.b);
 }
 /* Prioriteit kiezen (één plek voor het bewerkscherm en het rijmenu): drie vaste regels met een vinkje bij de
@@ -9682,27 +9676,18 @@ function uitgesteldTerugWeg(a) {
   if (r && r.uitgesteld) handelen(metDoel([{ actie: 'zet', soort: 'item', id: a.id, veld: 'uitgesteld', oud: r.uitgesteld, nieuw: '' }], a.b));
   return true;
 }
-function actieMerkKnoppen(kop, id, klasse, b, alleen) {
+/* De punaise in de kop van het bewerkscherm, vóór het kruisje: één tik, direct bewaard. (Prioriteit heeft daar een
+   eigen knop met menu; het leesvenster heeft geen punaise of prioriteit: dat doen het regelmenu en het bewerkscherm.) */
+function actieMerkKnoppen(kop, id, klasse, b) {
   const vind = () => itemVan(b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id));
   if (!vind()) return;
-  /* Rechts, vóór het kruisje, in elk venster dezelfde volgorde (Nieuw, punaise, belangrijk, onbelangrijk); Nieuw staat ook rechts, bij de andere knoppen. */
-  const kruis = kop.querySelector('.kruis, #actieDicht');
+  const k = document.createElement('button');
+  k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop merk-vast'; k.setAttribute('aria-label', 'Vastzetten');
   /* Eén keer maken en daarna alleen bijwerken: de focus blijft op de knop die je aantikte. */
-  const knoppen = [];
-  /* Het bewerkscherm (rond): één prioriteitsknop die rondgaat (gewoon → ! → ↓), anders past de kop niet op 360 px. */
-  /* Nieuw staat niet meer in een kop: daarvoor is de inbox-knop onderin het bewerkscherm. */
-  const merk = [['vast', '1', PIN, 'Vastzetten', 'vast'], ['prio', 'hoog', (x) => PRIO('hoog', x), 'Belangrijk', 'hoog'], ['prio', 'laag', (x) => PRIO('laag', x), 'Onbelangrijk', 'laag']];
-  for (const [veld, waarde, ic, naam, kl] of merk) {
-    if (alleen && alleen.indexOf(kl) === -1) continue; // het bewerkscherm: alleen de punaise (prioriteit heeft daar een menu)
-    const k = document.createElement('button');
-    k.type = 'button'; k.className = (klasse || 'icoonknop') + ' merkknop'; k.classList.add('merk-' + kl);
-    k.setAttribute('aria-label', naam);
-    const zet = () => { const r = vind(), aan = !!r && r[veld] === waarde; k.setAttribute('aria-pressed', String(aan)); k.innerHTML = ic(aan); };
-    zet(); knoppen.push(zet);
-    /* Belangrijk en onbelangrijk sluiten elkaar uit: na een tik beide bijwerken. */
-    k.addEventListener('click', () => { actieMerk(id, veld, waarde, b); for (const z of knoppen) z(); });
-    kop.insertBefore(k, kruis);
-  }
+  const zet = () => { const r = vind(), aan = !!r && r.vast === '1'; k.setAttribute('aria-pressed', String(aan)); k.innerHTML = PIN(aan); };
+  zet();
+  k.addEventListener('click', () => { actieMerk(id, 'vast', '1', b); zet(); });
+  kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));
 }
 /* Blaadje (notitie): op de plek van het rondje, even groot, zodat de namen uitgelijnd blijven. */
 /* Het notitie-icoon: het blaadje zonder vouwlijn, zoals NOTITIE_ICOON (dat eerder ook bij vegen stond). */

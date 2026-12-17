@@ -188,7 +188,7 @@ module.exports = async () => {
     const lees = async (id) => { w.__doen.actieLezen(w.__doen.zoekItem(id)); await stil(40); return d.querySelector('#keuze .merk-nieuw'); };
     const nieuw = async (id) => { w.eval("actieMerk(" + JSON.stringify(id) + ", 'inbox', '1')"); await stil(60); };
     let k = await lees('c0001');
-    controle('leesvenster vanuit de lijst: geen Nieuw-knop meer (8 dec); punaise, ! en ↓, ook op een breed scherm', !k && [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join() === 'Vastzetten,Belangrijk,Onbelangrijk', [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join());
+    controle('leesvenster vanuit de lijst: geen Nieuw-knop meer (8 dec); geen punaise, ! en ↓ meer (17 dec)', !k && [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join() === '', [...d.querySelectorAll('#keuze .kop .merkknop')].map((x) => x.getAttribute('aria-label')).join());
     w.__doen.sluitKeuze(); await stil(20);
     await nieuw('c0001');
     controle('in Nieuw gezet: de datum blijft (11 dec); alleen in Nieuw, niet in een ander blok of in Zonder periode', /Met datum/.test(blok('nieuw')) && w.__doen.zoekItem('c0001').inbox === true && w.__doen.zoekItem('c0001').datum !== ''
