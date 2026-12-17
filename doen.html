@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-CgbqBgVNF9JyhBl0YJJDWxH2Slg9rhZEN8BD1r8lwZ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-xIge6yIvz1NcZl9UI2/DT97QRNdXxFAO9Ap0d67HCXc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -802,7 +802,7 @@
   /* 12 px van de knoppen tot de naam, 6 px van de naam tot de regel eronder: naam en datum één blok, zoals in de lijst. */
   #keuze .leesnaam{margin:0;padding:5px 16px 6px;position:relative;z-index:1;box-shadow:0 1px 0 var(--lijn);font-size:20px;line-height:1.3;color:var(--tekst);overflow-wrap:anywhere}
   #keuze .leesnaam + .notitievol{padding-top:6px}
-  #actieOmzetten svg{width:24px;height:24px} /* alle iconen in de kop 24 px */ /* 56 px met het kruisje, zo hoog als de rijen */
+  #actieOmzetten svg{width:21px;height:21px} /* even groot als het rondje Afronden (21 px); de andere iconen in de kop 24 px */ /* 56 px met het kruisje, zo hoog als de rijen */
   /* Eén rand van 16 px in de vensters onderin: titel, velden, knoppen en kruisje. */
   /* Vensters met velden: 12 px van de kop tot het eerste veld, tussen de velden en tot de knoppen, zoals het
      bewerkscherm (de kop heeft er 6 onder, de knoppenrij 10 boven). */
@@ -1098,7 +1098,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-007</div>
   </section>
 </main>
 
@@ -9702,7 +9702,8 @@ const BLAADJE_RIJ = BLAADJE.replace('<svg ', '<svg class="bladrij" ');
    een tik zet om naar het andere. */
 const ACTIE_VOL = icoon('ACTIE_VOL');
 /* Het rondje in de kop van het bewerkscherm: afronden, uit en aan (zoals het rondje in een regel). */
-const RONDJE_UIT = icoon('RONDJE_LEEG', { maat: 24 }), RONDJE_AAN = icoon('RONDJE_VOL', { maat: 24, kleur: 'var(--vandaag)' }); // aan: groen, zodat hij niet op de wisselknop links lijkt (ook een gevuld rondje met een vinkje)
+/* 21 px: het rondje vult zijn vak bijna, de vlag en de punaise niet; zo even zwaar als die. */
+const RONDJE_UIT = icoon('RONDJE_LEEG', { maat: 21 }), RONDJE_AAN = icoon('RONDJE_VOL', { maat: 21, kleur: 'var(--vandaag)' }); // aan: groen, zodat hij niet op de wisselknop links lijkt (ook een gevuld rondje met een vinkje)
 const BLAADJE_VOL = icoon('BLAADJE_VOL');
 /* Titelicoontjes linksboven in de gevulde stijl van de wisselknop (ongeveer 22 px): het leesvenster (oog), Archief (doosje)
    en een lijst (in de mapkleur). De knoppen rechts blijven lijnen. */

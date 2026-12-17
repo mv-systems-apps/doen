@@ -1665,3 +1665,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Op verzoek (keuze A): #kopGedaan heeft twee iconen, .doos-dicht en .doos-open (deksel schuin open); aria-pressed kiest
   welke; de achtergrond in Gedaan is weg. Opmaakcontrole (jsdom past die selectors niet goed toe, dus in de browser).
 - De opmaakcontrole "! en ↓ niet hoger dan de punaise" (leesvenster) is vervallen met stap 18gr.
+
+## 18gt — 1352961-007: rondje in de kop van het bewerkscherm 21 px (17 dec)
+- Gemeld: het rondje voelde te groot. Gemeten: geen rand; de cirkel vult zijn vak (24 px) bijna, vlag en punaise niet.
+  Keuze A: 21 px, en de wisselknop links (rondje met vinkje of blaadje) mee naar 21 px, zodat ze even groot blijven
+  (wens van 11 dec). Opmaakcontroles meten beide apart (21x21; blaadje even hoog als het rondje).
