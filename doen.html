@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-bhD/c7JGS6cCGduI13Jkpf50lXX8pg12xzqusEUPu/U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-p3yhSHNkzMdEg4QZz7e4v3yy9bwWeoq1ruxC4yYFYwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -271,7 +271,8 @@
   .wanneer .dw{font-weight:700}
   .vandaagic{display:flex;color:var(--vandaag)}
   .vandaagic.uit{color:var(--grijs)}
-  .actierij .wanneer.laat .dw{color:var(--laat-tekst)}
+  .actierij .wanneer.laat .dw,.blader.laat .dw{color:var(--laat-tekst)}
+  .blader.vandaag .dw{color:var(--vandaag)} .blader.morgen .dw{color:var(--grijs)}
   .actierij .wanneer.vandaag .dw,.actierij .wanneer.vandaag .wicoon{color:var(--vandaag)}
   .actierij.opvandaag{box-shadow:inset 2px 0 0 var(--vandaag)}
   .actierij .wanneer .herhaalt{color:var(--filter-herhaal)} /* herhaalt: paars, zoals het filter */
@@ -1116,7 +1117,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-011</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-012</div>
   </section>
 </main>
 
@@ -3433,7 +3434,11 @@ document.addEventListener('keydown', (e) => {
   if (a && a.escUit) { stop(); a.escUit(); return; }
   if ($('keuze') && !$('keuze').laag) { stop(); sluitKeuze(); return; }
   const l = bovensteLaag();
-  if (!l || l === basisLaag || l === tabLaag) return;
+  /* Een ander tabblad dan Lijsten: terug naar Lijsten, maar alleen vanuit het (lege) zoekveld of zonder focus. Een
+     zoekveld met tekst maakt de browser eerst leeg; Escape op een regel gaat naar het zoekveld (hieronder). */
+  const zoekveld = !!a && !!a.matches && a.matches('input[type="search"]');
+  if (l === tabLaag && (zoekveld ? !!a.value : a && a !== document.body)) return;
+  if (!l || l === basisLaag) return;
   /* Meteen sluiten, zoals het kruisje (niet via history.back: dat komt later binnen, en wat er intussen gebeurt telt
      dan niet mee). De stap in de geschiedenis wordt een dode stap; terug slaat die over. Een vraag (wijzigingen): de laag
      blijft en de vraag komt, net als bij de terugknop. */
@@ -12514,6 +12519,10 @@ function herhaalBij(soort) { return soort === 'dag' ? 'week' : soort; }
 function periodeBlader(bl, datum, zet, vandaag, nuId) {
   const soort = periodeSoort(datum);
   bl.innerHTML = ''; bl.classList.toggle('blader', !!soort);
+  /* In de kleuren van de datumregel: het eerste woord te laat rood, vandaag groen, morgen vet (zoals in de lijst). */
+  const g = soort ? periodeGrenzen(datum) : null, nadruk = !g ? '' : g.eind < vandaag ? 'laat' : g.eind === vandaag ? 'vandaag' : soort === 'dag' && datum === verschuif(vandaag, 1, 'dag') ? 'morgen' : '';
+  for (const k of ['laat', 'vandaag', 'morgen']) bl.classList.toggle(k, nadruk === k);
+  const tekst = (el, x) => { const n = nadrukLengte(x, nadruk); if (!n) { metPijl(el, x); return; } el.textContent = ''; const b = document.createElement('b'); b.className = 'dw'; b.textContent = x.slice(0, n); el.append(b, x.slice(n)); };
   if (soort) {
     /* Het icoon links is de knop terug naar nu; daarna de datum en de pijlen. */
     const naam = { dag: 'Vandaag', week: 'Deze week', maand: 'Deze maand', kwartaal: 'Dit kwartaal', jaar: 'Dit jaar' }[soort];
@@ -12522,12 +12531,12 @@ function periodeBlader(bl, datum, zet, vandaag, nuId) {
     /* Kwartaal: het kwadrant van het gekozen kwartaal (K1 rechtsboven). */
     const ic = soort === 'kwartaal' ? FILTER_PAD.kwartaal(KLEUR.grijs, +datum.slice(6)) : SEG[segNaam].pad(KLEUR.grijs);
     bl.innerHTML = '<button class="naarnu" type="button" id="' + nuId + '">' + svgIcoon(ic, KLEUR.grijs, 22) + '</button><span></span><button type="button" aria-label="Eerder">' + PIJL_TERUG + '</button><button type="button" aria-label="Later">' + PIJL_TERUG.replace('<svg ', '<svg style="transform:rotate(180deg)" ') + '</button>';
-    if (soort !== 'dag' && soort !== 'week') { const sp = bl.querySelector('span:not(.vakic)'); sp.classList.add('pas'); pasTreden(sp, (x) => { metPijl(sp, x); }, wanneerTreden(datum, vandaag)); }
+    if (soort !== 'dag' && soort !== 'week') { const sp = bl.querySelector('span:not(.vakic)'); sp.classList.add('pas'); pasTreden(sp, (x) => { tekst(sp, x); }, wanneerTreden(datum, vandaag)); }
     if (soort === 'dag' || soort === 'week') {
       /* Verder weg in één keer: de kalender van de telefoon (bij een week: een dag in die week). */
       const lab = document.createElement('label');
       const lt = document.createElement('span'); lt.className = 'pas'; lab.appendChild(lt);
-      pasTreden(lt, (x) => { metPijl(lt, x); }, wanneerTreden(datum, vandaag));
+      pasTreden(lt, (x) => { tekst(lt, x); }, wanneerTreden(datum, vandaag));
       const inp = document.createElement('input');
       inp.type = 'date'; inp.value = soort === 'week' ? periodeGrenzen(datum).begin : datum;
       inp.setAttribute('aria-label', soort === 'week' ? 'Week kiezen' : 'Datum kiezen');

@@ -1152,6 +1152,26 @@ module.exports = async () => {
      dan is de stand normaal. */
   /* 5zFY. Inklappen in de titelbalk (17 dec, punt 10; Weergave, standaard uit): doet wat de knop in de bovenste kop doet,
      op Lijsten, in het mapscherm en in Gedaan; links van de sorteerknop (die blijft rechts); zonder zo'n knop weg. */
+  /* 5zG3. Escape op een ander tabblad (17 dec): eerst maakt de browser het zoekveld leeg; daarna (leeg zoekveld, of geen
+     focus) terug naar Lijsten, zoals de terugknop. Op een regel blijft Escape naar het zoekveld gaan. */
+  if (deel('5zG3 Escape: zoekveld leeg, dan terug naar Lijsten (17 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    const esc = (el) => { const e = new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }); (el || d).dispatchEvent(e); return e; };
+    const op = () => ['mappen', 'doen', 'gedaan', 'instellingen'].find((n) => !d.getElementById('scherm-' + n).hidden);
+    d.getElementById('tab-mappen').click(); await stil(40);
+    const v = d.getElementById('mapTekst'); v.focus(); v.value = 'ab';
+    const e1 = esc(v); await stil(20);
+    controle('Mappen, zoekveld met tekst: Escape blijft op Mappen (de browser maakt het veld leeg)', op() === 'mappen' && !e1.defaultPrevented, op());
+    v.value = ''; esc(v); await stil(40);
+    controle('… leeg zoekveld: Escape gaat terug naar Lijsten', op() === 'doen', op());
+    d.getElementById('tab-gedaan').click(); await stil(40); d.activeElement && d.activeElement.blur && d.activeElement.blur(); esc(); await stil(40);
+    controle('Gedaan zonder focus: Escape terug naar Lijsten', op() === 'doen', op());
+    d.getElementById('tab-mappen').click(); await stil(40); const r = d.querySelector('#mapLijst .maprij[data-id] button'); if (r) { r.focus(); esc(r); await stil(40); }
+    controle('Mappen, Escape op een regel: blijft op Mappen', !!r && op() === 'mappen', op());
+    w.close();
+  }
   if (deel('5zFY inklappen in de titelbalk (17 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;

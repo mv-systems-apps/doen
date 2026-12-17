@@ -222,7 +222,7 @@ MUTATIES = [
   ('icoon: standaardkleur van de tabel genegeerd', "replaceAll('¤', o.kleur || d.k || ACCENT)", "replaceAll('¤', o.kleur || ACCENT)"),
   ('icoon: dikte genegeerd', "replaceAll('‡', String(o.dikte || d.w))", "replaceAll('‡', String(d.w))"),
   ('icoon: alleen de eerste plaatshouder', "return d.s.replaceAll('§'", "return d.s.replace('§'"),
-  ('kleur: weer een kleurcode in de CSS', '.actierij .wanneer.laat .dw{color:var(--laat-tekst)}', '.actierij .wanneer.laat .dw{color:#B42318}'),
+  ('kleur: weer een kleurcode in de CSS', '.actierij .wanneer.laat .dw,.blader.laat .dw{color:var(--laat-tekst)}', '.actierij .wanneer.laat .dw,.blader.laat .dw{color:#B42318}'),
   ('maandenTerug: de 31e loopt door naar de volgende maand', "  return datumTekst(new Date(j, m, Math.min(d, laatste)));\n}\nfunction totVandaag", "  return datumTekst(new Date(j, m, d));\n}\nfunction totVandaag"),
   ('maandenTerug: een maand te weinig', "m = +datum.slice(5, 7) - 1 - n, d = +datum.slice(8, 10);", "m = +datum.slice(5, 7) - n, d = +datum.slice(8, 10);"),
   ('formaat: de omzetting van het vorige formaat ontbreekt', "  { van: '135295C-276', naar: '135295D-225', doe: () => {} }\n];", "];"),

@@ -1242,6 +1242,21 @@ module.exports = async () => {
   /* 5zFU. Vet en de lijstknop (17 dec, keuze B): in de knoppenrij datum, tag, vet en één lijstknop met een pijltje; die
      opent een menuutje (opsomming, nummer, vinklijst) en toont daarna het icoon van de gekozen soort; de notitie blijft
      bewerkbaar. Vet: selectie of woord bij de cursor, ook Ctrl+B en in het rechtermuismenu. */
+  /* 5zG2. Het datumveld in de kleuren van de datumregel (17 dec, punt 37, keuze A): het eerste woord te laat rood,
+     vandaag groen, morgen vet; later gewoon. */
+  if (deel('5zG2 datumveld in de kleuren van de datumregel (17 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis');
+    const v = w.eval('datumTekst(new Date())'), dag = (n) => w.eval('verschuif(' + JSON.stringify(v) + ', ' + n + ', "dag")');
+    w.__doen.handelen(w.__doen.metDoel([['dk1', -2], ['dk2', 0], ['dk3', 1], ['dk4', 9]].map(([id, n]) => ({ actie: 'nieuw', soort: 'item', id, velden: { naam: id, datum: dag(n) } })), w.__doen.gekozen)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const uit = [];
+    for (const id of ['dk1', 'dk2', 'dk3', 'dk4']) { w.__doen.actieOpenen(id); await stil(60); const bl = d.getElementById('wanneerBlader'), b = bl.querySelector('.dw');
+      uit.push(['laat', 'vandaag', 'morgen'].filter((k) => bl.classList.contains(k)).join('') + ':' + (b ? b.textContent : '')); w.eval('actieDicht()'); await stil(30); }
+    controle('te laat, vandaag en morgen: de klasse en het eerste woord apart (vet); later gewoon', uit[0].indexOf('laat:') === 0 && uit[0].length > 5 && uit[1] === 'vandaag:vandaag' && uit[2] === 'morgen:morgen' && uit[3] === ':', uit.join(' | '));
+    w.close();
+  }
   if (deel('5zFU vet en de lijstknop met menuutje (17 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;

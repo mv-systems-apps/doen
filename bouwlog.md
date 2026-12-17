@@ -1761,3 +1761,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Deel 5zG1; opmaakcontrole van de laag (plek, maat, letter, afbreking, doorzichtig, weg na wijziging); mutaties "openen: …".
 - Nog in 011 (keuze B na mockup): in donker overal donkergeel met de lichte tekst, ook in de lijsten en de notitie
   (--zoekmark #6B5A1E, --zoekmark-tekst inherit; --zoekmark-vak volgt --zoekmark). Licht ongewijzigd.
+
+## 18he — 1352961-012: datumveld in kleur; Escape terug naar Lijsten (17 dec, avond)
+- Punt 37, keuze A: periodeBlader zet laat/vandaag/morgen op de blader en het eerste woord in een <b class="dw">
+  (nadrukLengte, zoals dagIn); CSS .blader.laat/.vandaag/.morgen .dw. Deel 5zG2.
+- Gemeld: Escape na het leegmaken van het zoekveld moet doen wat terug doet. Op een ander tabblad (tabLaag) nu terug
+  naar Lijsten, alleen vanuit het lege zoekveld of zonder focus; met tekst laat de handler de browser het veld leeg
+  maken (eerder blokkeerde preventDefault dat niet, want tabLaag werd overgeslagen). Deel 5zG3; mutaties.
