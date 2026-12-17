@@ -1351,6 +1351,14 @@ async def main():
           const a = meet(); gedaanKiesStart(); await w(); const k = meet(); gedaanKiesStop(); window.__doen.gedaanSluiten();
           handelen(metDoel([{ actie: 'weg', soort: 'archief', id }], gekozen)); return a + ',' + k; }""")
         check('Gedaan: in een week, maand of jaar de dag naast de naam; een lange naam kapt af en loopt niet over de datum; de datum op de rand, met de naam op één regel (zelfde onderkant), ook bij selecteren', r == 'true/true/true,true/true/true', r)
+        # Lege regel tussen twee lijstjes (17 dec, gemeld): in de leesstand verdween hij (leeg blok, 0 px). Nu één regel
+        # hoog; twee lege regels twee regels.
+        r = await pg.evaluate("""() => { const maak = (t) => { const d = document.createElement('div'); d.className = 'notitie'; d.style.cssText = 'position:absolute;left:0;top:0;width:300px';
+            const e = document.createElement('span'); e.className = 'ntekst'; d.appendChild(e); document.body.appendChild(d); notitieTekstIn(e, t, true); return d; };
+          const gat = (t) => { const d = maak(t), v = d.querySelectorAll('.nvink'), lh = parseFloat(getComputedStyle(v[0]).lineHeight) || v[0].getBoundingClientRect().height;
+            const g = v[2].getBoundingClientRect().top - v[1].getBoundingClientRect().bottom; d.remove(); return Math.round(g / lh); };
+          return [gat('[ ] a\\n[ ] b\\n[ ] c'), gat('[ ] a\\n[ ] b\\n\\n[ ] c'), gat('[ ] a\\n[ ] b\\n\\n\\n[ ] c')].join(); }""")
+        check('lege regel tussen lijstjes: 0, 1 en 2 regels ruimte voor 0, 1 en 2 lege regels', r == '0,1,2', r)
         # Klik midden in een lange notitie in de leesstand (16 dec): de pagina sprong naar het eind (de cursor stond bij de
         # focus nog achteraan). Nu staat de cursor op de aangeklikte regel, op de hoogte van de klik.
         await pg.set_viewport_size({'width': 360, 'height': 740}); await pg.wait_for_timeout(200)

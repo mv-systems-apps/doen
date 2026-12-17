@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-cQwjNi0Axw/v6FPF+OJxvonCwPRFxw/gIADExrcI+QU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-e8hIvdUkNTNNZnoKp1tRgeeOCQ+DHvstLWjw5LeoqxU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1101,7 +1101,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-003</div>
   </section>
 </main>
 
@@ -6006,11 +6006,14 @@ function notitieTekstIn(el, tekst, vol) {
     for (const [d, vet, plek] of vetDelen(t)) { if (vet) { const b = document.createElement('b'); stuk(b, d, van + plek); doel.appendChild(b); } else stuk(doel, d, van + plek); }
   };
   let van = 0, run = null, vinkNr = -1;
+  /* Een blok gewone regels dat op een lege regel eindigt (of alleen leeg is) zou die regel kwijtraken: een laatste "\n"
+     geeft geen eigen regel en een leeg blok is 0 px hoog. Een onzichtbaar teken erachter houdt hem een regel hoog. */
+  const sluit = () => { if (run && /(^|\n)$/.test(run.textContent)) run.appendChild(document.createTextNode('\u200b')); run = null; };
   for (const r of regels) {
     const vk = lijstjes ? vinkRegel(r) : null, b = lijstjes && !vk ? bolRegel(r) : null, nr = lijstjes && !vk && b === null ? numRegel(r) : null;
     if (vk) vinkNr++;
     if (blokken && (b !== null || nr || vk)) {
-      run = null; const k = document.createElement('span');
+      sluit(); const k = document.createElement('span');
       if (vk) { /* een vinkregel: het hokje in een eigen vak; een tik erop vinkt af (leesvenster, leesstand) */
         k.className = 'nvink' + (vk[0] ? ' af' : ''); const a = document.createElement('span'); a.className = 'nr';
         const h = document.createElement('span'); h.className = 'hokje'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(vk[0])); h.setAttribute('aria-label', vk[1]); h.dataset.vink = String(vinkNr); h.innerHTML = hokjeSvg(vk[0]);
@@ -6029,6 +6032,7 @@ function notitieTekstIn(el, tekst, vol) {
     }
     van += r.length + 1;
   }
+  // een lege regel helemaal aan het eind telt niet mee (zoals in het tekstvak niet zichtbaar)
 }
 /* Een tik op een hokje: in de leesstand van het bewerkscherm verandert het tekstvak (opslaan zoals altijd met
    Opslaan); in het leesvenster van een open item wordt de notitie meteen gewijzigd. Bewerken gaat er niet voor aan. */

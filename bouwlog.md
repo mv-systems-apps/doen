@@ -1643,3 +1643,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeld tijdens de bouw: het stukje toonde "- " in plaats van het bolletje. Nu de hele regel met het lijstteken, door
   notitieTekstIn (zoals de notitieregel); een lange regel ingekort rond de treffer.
 - Kerntest zoeken op naam én notitie; deel 5zFS; mutaties "zoeken: …" en "zoeken Lijsten: …"; oude ankers bijgewerkt.
+
+## 18gp — 1352961-003: lege regel tussen lijstjes (17 dec)
+- Gemeld met een vinklijst: in de leesstand verdween de lege regel tussen twee lijstjes (een .nrun met alleen "" is 0 px,
+  een laatste "\n" geeft geen regel). Nu sluit() met een onzichtbaar teken (\u200b) als het blok op een lege regel eindigt;
+  niet aan het eind van de notitie. Opmaakcontrole 0/1/2 regels ruimte (oud: 0/0/1).
