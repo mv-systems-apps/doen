@@ -544,6 +544,65 @@ module.exports = async () => {
     controle('Herhaal heeft geen tweede tik: aan en weer uit', !w.__doen.lijstenStand.herhaal && !w.__doen.lijstenStand.tweede);
     w.close();
   }
+  /* 5zFZ. Selecteren op Lijsten (17 dec, punt 27, keuze B): Afronden in de balk, onder Meer de datum (Vandaag, Morgen,
+     Volgende week, Kies periode…, Zonder datum), Welke lijst? en Welke map?; na een keuze stopt het selecteren; één
+     melding met Ongedaan maken voor alles. */
+  if (deel('5zFZ selecteren: afronden, datum, lijst, map (17 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Werk'); const werk = w.__doen.gekozen;
+    await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
+    const vandaag = w.eval('datumTekst(new Date())'), dag = (n) => w.eval('verschuif(' + JSON.stringify(vandaag) + ', ' + n + ', "dag")');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'sl001', velden: { naam: 'Tuin' } },
+      { actie: 'nieuw', soort: 'item', id: 'si001', velden: { naam: 'Een', lijst: 'sl001', uitgesteld: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'si002', velden: { naam: 'Twee', datum: vandaag, herhaal: 'week' } },
+      { actie: 'nieuw', soort: 'item', id: 'si003', velden: { naam: 'Notje', soort: 'notitie', inbox: '1' } }], huis)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40);
+    w.eval("lijstenStand.filter = 'alles'; lijstenStand.dicht.clear(); gekoppeld = true"); w.__doen.tekenLijsten(); await stil(40);
+    const sb = () => d.getElementById('lijstSelBalk'), rec = (id, b) => w.eval('modelVan(' + JSON.stringify(b || huis) + ')').items.get(id);
+    /* Uitgesteld is standaard dicht: de sleutel zoals een tik hem zet (map:id). */
+    const kies = async (...ids) => { w.eval('lijstenKiesStart()'); await stil(30); for (const id of ids) w.eval('lijstenStand').kies.add(huis + ':' + id); w.eval('lijstenKiesBij()'); await stil(10); };
+    const meer = async (naam) => { sb().querySelector('.selmeer').click(); await stil(20); const k = [...d.querySelectorAll('.rijmenu [role="menuitem"]')].find((b) => b.textContent.trim() === naam); if (k) k.click(); await stil(40); return !!k; };
+    const ongedaan = async () => { const b = [...d.querySelectorAll('.melding button')].find((x) => x.textContent.includes('Ongedaan')); if (b) b.click(); await stil(60); return !!b; };
+    await kies();
+    controle('de balk: kruisje, aantal, Afronden, Meer, tekstbestand; zonder keuze verstopt', !!sb().querySelector('.selaf') && !!sb().querySelector('.selmeer') && sb().querySelector('.selaf').classList.contains('verstopt') && sb().querySelector('.selmeer').getAttribute('aria-haspopup') === 'menu');
+    d.querySelector('#doenLijst .actierij[data-id="si003"]').click(); await stil(10); w.eval('lijstenStand').kies.add(huis + ':si001'); w.eval('lijstenKiesBij()');
+    sb().querySelector('.selmeer').click(); await stil(20);
+    const m1 = [...d.querySelectorAll('.rijmenu [role="menuitem"]')].map((b) => b.textContent.trim());
+    controle('Meer: Vandaag, Morgen, Volgende week, Kies periode…, Zonder datum, Welke lijst?, Welke map?', m1.join() === 'Vandaag,Morgen,Volgende week,Kies periode…,Zonder datum,Welke lijst?,Welke map?', m1.join());
+    [...d.querySelectorAll('.rijmenu [role="menuitem"]')].find((b) => b.textContent.trim() === 'Morgen').click(); await stil(60);
+    controle('Morgen: de actie op morgen, niet meer uitgesteld; de notitie overgeslagen; selecteren gestopt; melding "1 item op morgen."', rec('si001').datum === dag(1) && !rec('si001').uitgesteld && !rec('si003').datum && !w.eval('lijstenStand.kies') && /1 item op morgen\./.test(d.querySelector('.melding').textContent), [rec('si001').datum, rec('si001').uitgesteld, d.querySelector('.melding') && d.querySelector('.melding').textContent].join());
+    await ongedaan();
+    controle('Ongedaan maken: weer zonder datum en uitgesteld', !rec('si001').datum && rec('si001').uitgesteld === '1');
+    await kies('si001', 'si002'); await meer('Kies periode…');
+    const kp = d.getElementById('keuze');
+    controle('Kies periode: het venster met de periodeknoppen en de regel eronder zoals in het bewerkscherm, en Zetten', !!kp && !!kp.querySelector('.periodeblader.blader') && kp.querySelectorAll('.segment button').length === 5 && /Zetten/.test(kp.querySelector('.knop').textContent));
+    [...kp.querySelectorAll('.segment button')].find((b) => b.textContent.includes('Mnd')).click(); await stil(20);
+    d.getElementById('keuze').querySelector('.periodeblader button[aria-label="Later"]').click(); await stil(20);
+    const maand = w.eval('verschuif(naarSoort(' + JSON.stringify(vandaag) + ', "maand", ' + JSON.stringify(vandaag) + '), 1, "maand")');
+    d.getElementById('keuze').querySelector('.knop').click(); await stil(60);
+    controle('Maand, één verder, Zetten: beide op volgende maand; de herhaling per week past niet bij een maand en wordt per maand', !d.getElementById('keuze') && rec('si001').datum === maand && rec('si002').datum === maand && rec('si002').herhaal === 'maand', [rec('si001').datum, rec('si002').datum, rec('si002').herhaal, maand].join());
+    await ongedaan();
+    controle('… en Ongedaan maken: alles terug, ook de herhaling', !rec('si001').datum && rec('si002').datum === vandaag && rec('si002').herhaal === 'week');
+    await kies('si002', 'si003'); await meer('Welke lijst?');
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.includes('Tuin')).click(); await stil(60);
+    controle('Welke lijst?: beide naar Tuin, de notitie uit Nieuw; melding "2 items naar Tuin."', rec('si002').lijst === 'sl001' && rec('si003').lijst === 'sl001' && !rec('si003').inbox && /2 items naar Tuin\./.test(d.querySelector('.melding').textContent));
+    await ongedaan();
+    controle('… en terug: zonder lijst, de notitie weer in Nieuw', !rec('si002').lijst && !rec('si003').lijst && rec('si003').inbox === '1');
+    await kies('si001', 'si002');
+    sb().querySelector('.selaf').click(); await stil(60);
+    const kopie = [...w.eval('modelVan(' + JSON.stringify(huis) + ')').items.values()].find((x) => x.van === 'si002');
+    controle('Afronden: de gewone is gedaan, de herhalende schuift door met een gedane kopie; melding "2 items afgerond."', !!rec('si001').klaar && rec('si002').datum === dag(7) && !!kopie && !!kopie.klaar && /2 items afgerond\./.test(d.querySelector('.melding').textContent), [rec('si001').klaar, rec('si002').datum, !!kopie].join());
+    await ongedaan();
+    const kopie2 = [...w.eval('modelVan(' + JSON.stringify(huis) + ')').items.values()].find((x) => x.van === 'si002');
+    controle('… en Ongedaan maken: beide weer open, de herhalende weer op vandaag, de kopie weg', !rec('si001').klaar && !rec('si002').klaar && rec('si002').datum === vandaag && !kopie2, [rec('si001').klaar, rec('si002').datum, !!kopie2].join());
+    await kies('si001', 'si003'); await meer('Welke map?');
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.includes('Werk')).click(); await stil(120);
+    controle('Welke map?: beide naar Werk, zonder lijst; melding "2 items staan nu in Werk."', !rec('si001') && !!rec('si001', werk) && !rec('si001', werk).lijst && !!rec('si003', werk) && /2 items staan nu in Werk\./.test(d.querySelector('.melding').textContent), d.querySelector('.melding') && d.querySelector('.melding').textContent);
+    await ongedaan(); await stil(60);
+    controle('… en Ongedaan maken: terug in Huis, weer in Tuin', !!rec('si001') && rec('si001').lijst === 'sl001' && !!rec('si003') && !rec('si001', werk));
+    w.close();
+  }
   if (deel('5zFW gevonden tekst markeren (17 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;

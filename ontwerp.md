@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (17-12-2026): in gebruik, versie 1352961-00E, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (17-12-2026): in gebruik, versie 1352961-00F, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -227,7 +227,7 @@ het doosje van Gedaan.
   het hoofdbestand wordt alleen geschreven als de waarde verandert. Geen extra ophalen: het hoofdbestand gaat elke
   ronde al mee, en het werkt ook voor mappen zonder kopie op dit apparaat. Een map die hier in het geheugen staat (de
   gekozen map, of met eigen wijzigingen onderweg) telt de app zelf, zodat je eigen wijziging meteen klopt.
-  **Scherm:** in Mappen een punaise bij elke map waar iets vastgezet in beeld staat; op Lijsten in de kop Vastgezet
+  **Scherm:** in Mappen een punaise (20 px, zo groot als de ster) bij elke map waar iets vastgezet in beeld staat; op Lijsten in de kop Vastgezet
   direct rechts van de punaise een seintje "+n" (zonder eigen punaise; het plusje zegt dat er nog meer is) met het aantal ándere mappen (de kop staat er dan ook als de eigen map niets vast heeft; niet
   tijdens zoeken); een tik opent het tabblad Mappen met `^` in het zoekvak (alleen de mappen met een pin;
   zonder focus, dus geen toetsenbord; terugpijl of kruisje toont alle mappen weer). Zonder map telt niet mee. Na de update vult het veld zich per map
@@ -265,8 +265,13 @@ het doosje van Gedaan.
 - **Selecteren met het vlagfilter** (Gedaan): de gevolgde items zijn dan te kiezen, maar alleen om als tekst te bewaren;
   geen prullenbak en geen Ouder dan. Zonder vlagfilter blijven gevolgde items niet te kiezen.
 - **Meer tegelijk bewaren als tekst.** Lijsten: Selecteren… in het menu van de titelbalk (geen hokje in de filterbalk:
-  te vol). De balk in plaats van de filters: kruisje, het getal, rechts het tekstbestand (pas te zien als er iets gekozen
-  is); geen prullenbak. Een hokje vooraan in elke regel (in plaats van het rondje of blaadje, de namen op één lijn), een tik vinkt aan of uit; geen vegen,
+  te vol). De balk in plaats van de filters: kruisje, het getal, dan **Afronden** (✓), **Meer** (⋯) en het tekstbestand
+  (pas te zien als er iets gekozen is); geen prullenbak. Afronden: alles tegelijk (een herhalende schuift door met een
+  gedane kopie). Meer: Vandaag, Morgen, Volgende week, **Kies periode…** (de periodeknoppen en de regel eronder zoals in
+  het bewerkscherm, dan Zetten), Zonder datum (alleen acties; uit Nieuw en niet meer uitgesteld; een herhaling die niet
+  bij de periode past wordt die van de periode, zonder datum geen herhaling), **Welke lijst?** (de lijsten van de gekozen
+  map; uit Nieuw) en **Welke map?** (zoals bij één item: geen lijst, niet meer Nieuw, een bezette naam met de herkomst
+  erbij). Na een keuze stopt het selecteren; één melding met Ongedaan maken zet alles terug. Een hokje vooraan in elke regel (in plaats van het rondje of blaadje, de namen op één lijn), een tik vinkt aan of uit; geen vegen,
   menu of knoppen bij de muis. Stoppen: kruisje, terug, Escape, na bewaren, een ander tabblad of een andere map; daarna
   zijn alle hokjes weg. De balk staat op de plek van de filterbalk (de regels beginnen even hoog), kruisje en
   tekstbestand op de randen van de kaarten, zoals in Gedaan. Gedaan:

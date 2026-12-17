@@ -1733,3 +1733,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   zonder sorteerKnop). Links van de sorteerknop: de sorteervolgorde blijft rechts te zien (wens).
 - Punt 39 (A–Z-teken) afgewezen na mockup; punt 4 (lege lijsten) wacht: eerst kijken of de tweede tik op Alles volstaat.
 - Deel 5zFY; mutaties "titelklap: …"; anker "klapknop: icoon toont de huidige stand" mee.
+
+## 18hb — 1352961-00F: meer doen met selecteren; punaise achter een map (17 dec, avond)
+- Punt 27, keuze B: in de balk Afronden (.selaf) en Meer (.selmeer, menu): Vandaag, Morgen, Volgende week, Kies
+  periode…, Zonder datum, Welke lijst?, Welke map?. lijstenKiesItems, lijstenKiesAfronden (bouwAfvinken per item,
+  terug via bouwTerugGedaan, ook de kopie van een herhalende), lijstenKiesDatum (uit Nieuw, niet meer uitgesteld,
+  herhaling passend bij de periode), lijstenKiesPeriode (keuzePaneel met segment en periodeBlader), lijstenKiesLijst
+  (lijstPaneel), lijstenKiesMap (verplaatsBouw per item, bezette namen ook binnen de selectie).
+- Padvinder: periodeBlader los uit tekenWanneer (ook voor Kies periode; CSS via :is(#wanneerBlader,.periodeblader));
+  verplaatsBouw los uit verplaatsen (heen en terug, zonder te doen).
+- Punaise achter een map 16 → 20 px (gemeten; keuze A: zo groot als de ster in die regel; achter een actie 24 px).
+- Deel 5zFZ; mutaties "selecteren: …"; ankers van verplaatsen, lkies en het kalendericoon mee.

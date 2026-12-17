@@ -1199,8 +1199,8 @@ module.exports = async () => {
     const kiesKnop = d.querySelector('#sorteerMenu button[data-wat="kies"]');
     controle('Lijsten: Selecteren… in het menu van de titelbalk; geen hokje in de filterbalk', !!kiesKnop && kiesKnop.textContent.includes('Selecteren…') && !d.querySelector('#doenFilters .gedaankiesknop'));
     kiesKnop.click(); await stil(30);
-    controle('selecteren: de balk in plaats van de filters (kruisje, aantal, tekstbestand; geen prullenbak), het tekstbestand pas bij een keuze; een hokje in elke regel, ook zonder notitie; geen rondje',
-      !!w.eval('lijstenStand.kies') && !sb().hidden && w.getComputedStyle(d.getElementById('doenFilters')).display === 'none' && [...sb().querySelector('.selrij').children].map((x) => x.classList[0]).join() === 'selstop,seltal,seltekst'
+    controle('selecteren: de balk in plaats van de filters (kruisje, aantal, Afronden en Meer sinds 17 dec, tekstbestand; geen prullenbak), het tekstbestand pas bij een keuze; een hokje in elke regel, ook zonder notitie; geen rondje',
+      !!w.eval('lijstenStand.kies') && !sb().hidden && w.getComputedStyle(d.getElementById('doenFilters')).display === 'none' && [...sb().querySelector('.selrij').children].map((x) => x.classList[0]).join() === 'selstop,seltal,selaf,selmeer,seltekst'
       && sb().querySelector('.seltekst').classList.contains('verstopt') && !!rij('mt003').querySelector('.selhok svg') && !!rij('mt002').querySelector('.selhok svg') && w.getComputedStyle(rij('mt001').querySelector('.rondje')).display === 'none' && sb().querySelector('.seltal').firstChild.textContent === '0' && d.activeElement === sb().querySelector('.selstop'));
     controle('selecteren: geen vegen of menu', Object.keys(w.eval('veegActies')(rij('mt001'))).length === 0);
     w.eval("titelMenu(false)"); await stil(10);
