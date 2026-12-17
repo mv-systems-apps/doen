@@ -34,14 +34,15 @@ module.exports = async () => {
     (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten());
     const v = d.getElementById('doenTekst'); v.focus(); v.value = '/kas'; v.dispatchEvent(new w.Event('input')); await rust(800);
     const sec = d.querySelector('#doenLijst [data-blok="zoek:' + club + '"]');
-    const za = sec && sec.querySelector('.zoekgedaanmap');
-    controle('zoeken met /: in de map Club de open treffer en onderaan "In Gedaan 2"', !!sec && sec.querySelectorAll('.zoekrij').length === 1 && !!za && za.querySelector('.label').textContent === 'In Gedaan / Archief' && za.querySelector('.waarde').textContent === '2', sec ? sec.textContent : 'geen sectie');
-    za.querySelector('button').click(); await stil(60);
-    controle('tik: Gedaan van Club open, op Alles, met de zoektekst; beide regels zichtbaar', w.__doen.gekozen === club && w.eval('gedaanStand.open') === true && w.eval('gedaanStand.filter') === 'alles' && d.getElementById('gedaanZoek').value === 'kas' && d.querySelectorAll('#gedaanScherm .gedaanrij').length === 2);
+    const za = d.querySelector('#doenLijst [data-blok="zoekgedaan:' + club + '"]');
+    controle('zoeken met /: in de map Club de open treffer, eronder het blok Gedaan / Archief met 2 regels (17 dec)', !!sec && sec.querySelectorAll('.zoekrij').length === 1 && !!za && za.querySelector('.kopnaam').textContent === 'Gedaan / Archief' && za.querySelectorAll('.gedaanrij').length === 2 && za.querySelectorAll('mark').length >= 2, sec ? sec.textContent : 'geen sectie');
+    za.querySelector('.gedaanrij').click(); await stil(80);
+    controle('tik op een regel: Club gekozen en het venster van die regel; geen sprong naar het tabblad Gedaan', w.__doen.gekozen === club && !!d.getElementById('keuze') && !w.eval('gedaanStand.alles'), [w.__doen.gekozen === club, !!d.getElementById('keuze')].join());
+    w.__doen.sluitKeuze(); await stil(30);
     d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-gedaan').click(); await stil(80);
     controle('daarna gewoon naar Gedaan: op Alles, het zoekvak leeg (de zoekstand blijft niet hangen)', w.eval('gedaanStand.alles') !== true && w.eval('gedaanStand.filter') === 'alles' && d.getElementById('gedaanZoek').value === '', w.eval('gedaanStand.filter'));
     w.__doen.gedaanSluiten(); v.value = '/kaskraam'; v.dispatchEvent(new w.Event('input')); await rust(400);
-    controle('alleen in Gedaan gevonden: de map met alleen de archiefregel, geen "Niets gevonden"', !!d.querySelector('#doenLijst [data-blok="zoek:' + club + '"] .zoekgedaanmap') && !/Niets gevonden/.test(d.getElementById('doenLijst').textContent));
+    controle('alleen in Gedaan gevonden: het blok Gedaan / Archief van Club, geen "Niets gevonden"', !!d.querySelector('#doenLijst [data-blok="zoekgedaan:' + club + '"] .gedaanrij') && !/Niets gevonden/.test(d.getElementById('doenLijst').textContent));
     w.close();
   }
 
@@ -596,14 +597,15 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(40);
     const vak = d.getElementById('doenTekst'); vak.value = 'gamma'; vak.dispatchEvent(new w.Event('input')); await stil(60);
     { const zn = d.querySelector('#doenLijst .zoekgedaan');
-      controle('zoeken op Lijsten vindt ook in de notitie van wat gedaan is: In Gedaan 1 (7 dec)', !!zn && zn.querySelector('.waarde').textContent === '1', zn && zn.textContent); }
+      controle('zoeken op Lijsten vindt ook in de notitie van wat gedaan is: het blok Gedaan / Archief met 1 regel (17 dec)', !!zn && zn.querySelector('.tal').textContent === '1' && zn.querySelectorAll('.gedaanrij').length === 1, zn && zn.textContent); }
     vak.value = 'pas'; vak.dispatchEvent(new w.Event('input')); await stil(60);
     const zg = d.querySelector('#doenLijst .zoekgedaan');
-    controle('zoeken op Lijsten: onderaan In Gedaan 1', !!zg && zg.querySelector('.label').textContent === 'In Gedaan / Archief' && zg.querySelector('.waarde').textContent === '1', zg && zg.textContent);
-    zg.querySelector('button').click(); await stil(60);
+    controle('zoeken op Lijsten: onderaan het blok Gedaan / Archief met de regel, het woord geel', !!zg && zg.querySelector('.kopnaam').textContent === 'Gedaan / Archief' && [...zg.querySelectorAll('.gedaanrij .nm')].map((x) => x.textContent).join() === 'Paspoort verlengen' && !!zg.querySelector('mark'), zg && zg.textContent);
+    zg.querySelector('.gedaanrij').click(); await stil(60);
+    controle('een tik op de regel: het venster van die regel, op Lijsten (geen sprong naar Gedaan)', !!d.getElementById('keuze') && d.getElementById('scherm-gedaan').hidden);
+    w.__doen.sluitKeuze(); await stil(30);
     const rijen = () => [...d.querySelectorAll('#gedaanScherm .gedaanrij')].map((r) => r.querySelector('.nm').textContent);
-    await archiefOpen(d);
-    controle('een tik: het tabblad Gedaan met de zoektekst ingevuld', !d.getElementById('scherm-gedaan').hidden && d.getElementById('gedaanZoek').value === 'pas' && rijen().join() === 'Paspoort verlengen', rijen());
+    w.__doen.gedaanOpenen(); await stil(50); await archiefOpen(d);
     d.getElementById('gedaanZoek').value = 'gamma'; w.eval('tekenLog()'); await stil(30);
     controle('zoeken in Gedaan: ook in de notitie', rijen().join() === 'Tegels kopen', rijen());
     d.getElementById('gedaanZoek').value = ''; w.__doen.gedaanOpenen(); await stil(50); await archiefOpen(d);
@@ -1174,6 +1176,46 @@ module.exports = async () => {
      in elke regel, de balk met kruisje, aantal en tekstbestand, geen prullenbak); in Gedaan het tekstbestand tussen
      Ouder dan en de prullenbak. Alleen wat een notitie heeft; op een aanraakscherm het deelvenster, anders één zip.
      En: in het menu van een regel Volg link boven Uitstellen. */
+  /* 5zG5. Eén zoekfunctie (17 dec, keuze A): op Lijsten onderaan het blok Gedaan / Archief (geen sprong); > alleen wat je
+     volgt (ook zonder tekst); ! ^ - laten daar niets over; inklapbaar. In Gedaan dezelfde zoekfunctie: # op tags, tekens
+     die er niets betekenen tellen niet, / zoekt in Gedaan van alle mappen. */
+  if (deel('5zG5 een zoekfunctie: blok Gedaan op Lijsten, > en / in Gedaan (17 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Werk'); const werk = w.__doen.gekozen;
+    await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
+    const t = w.datumTekst(new Date()) + 'T09:00';
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'zf001', velden: { naam: 'Offerte open' } },
+      { actie: 'nieuw', soort: 'item', id: 'zf002', velden: { naam: 'Offerte schilder', klaar: t, volg: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'zf003', velden: { naam: 'Offerte dak', klaar: t, notitie: 'zie #dak' } }], huis));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'zf101', velden: { naam: 'Offerte werk', klaar: t } }], werk)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'"); w.__doen.tekenLijsten(); await stil(30);
+    const vak = d.getElementById('doenTekst'), typ = async (x) => { vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(60); };
+    const blok = () => d.querySelector('#doenLijst [data-blok="zoekgedaan"]'), gnamen = () => (blok() ? [...blok().querySelectorAll('.gedaanrij .nmt, .gedaanrij .nm')].map((x) => x.textContent).filter((x, i, a) => a.indexOf(x) === i).sort().join() : '-');
+    await typ('offerte');
+    controle('Lijsten "offerte": de open regel boven, onderaan het blok Gedaan / Archief met de twee gedane', !!d.querySelector('#doenLijst .actierij[data-id="zf001"]') && !!blok() && blok().querySelectorAll('.gedaanrij').length === 2, gnamen());
+    await typ('>');
+    controle('Lijsten ">" zonder tekst: alleen het blok met wat je volgt; geen open regels', blok() && blok().querySelectorAll('.gedaanrij').length === 1 && blok().querySelector('.gedaanrij').dataset.id === 'zf002' && !d.querySelector('#doenLijst .actierij'), gnamen());
+    await typ('! offerte');
+    controle('Lijsten "! offerte": geen gedane regels (prioriteit betekent bij gedaan niets)', !blok());
+    await typ('offerte'); blok().querySelector('.kopbalk').click(); await stil(40);
+    controle('het blok is inklapbaar (dicht: geen regels, wel het aantal)', !!blok() && !blok().querySelector('.gedaanrij') && blok().querySelector('.tal').textContent === '2');
+    blok().querySelector('.kopbalk').click(); await stil(40);
+    await typ('');
+    d.getElementById('tab-gedaan').click(); await stil(80);
+    const gz = d.getElementById('gedaanZoek'), gtyp = async (x) => { gz.value = x; gz.dispatchEvent(new w.Event('input')); w.eval('tekenLog()'); await stil(60); };
+    const grijen = () => [...d.querySelectorAll('#gedaanScherm .gedaanrij')].map((r) => r.dataset.id).sort().join();
+    await gtyp('#dak');
+    controle('Gedaan "#dak": op de tag, zoals op Lijsten', grijen() === 'zf003', grijen());
+    await gtyp('. offerte');
+    controle('Gedaan ". offerte": de punt telt hier niet, beide gedane regels', grijen() === 'zf002,zf003', grijen());
+    await gtyp('/offerte'); await rust(400);
+    const secs = [...d.querySelectorAll('#gedaanScherm .blok')].map((x) => x.dataset.blok);
+    controle('Gedaan "/offerte": per map een kop, ook de regel uit Werk', grijen() === 'zf002,zf003,zf101' && secs.indexOf('gzoek:' + werk) !== -1 && secs.indexOf('gzoek:' + huis) !== -1, grijen() + ' ' + secs.join());
+    d.querySelector('#gedaanScherm .gedaanrij[data-id="zf101"]').click(); await stil(80);
+    controle('een tik op de regel uit Werk: Werk gekozen en het venster van die regel', w.__doen.gekozen === werk && !!d.getElementById('keuze'));
+    w.close();
+  }
   if (deel('5zFM meer tegelijk bewaren als tekst (15 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;

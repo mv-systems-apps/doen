@@ -1774,3 +1774,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   MENU_ICONEN, MUISBALK_CODES (standaard nu zes aan), BALK_KNOP.morgen; actieDag (actieVandaag gebruikt hem).
   ontbrekendErbij: een nieuwe code komt achteraan, behalve met een maatje (NIEUW_NAAST: morgen → vandaag): direct
   erachter in diens stand. Tests met vaste posities en lijsten bijgewerkt; deel 5zG4; mutaties.
+
+## 18hg — 1352961-014: één zoekfunctie, het blok Gedaan / Archief (17 dec, nacht; stap 1 van 3)
+- Gemeld: "In Gedaan / Archief" sprong naar een zoekveld met andere functies. Keuze A: gedaanRegelsVan (elke map),
+  gedaanPast (zoeker; > volg, & herhaal; ^ ! - . : op Lijsten niets, in Gedaan genegeerd), gedaanZoekBlok (Lijsten en per
+  map bij zoeken in alle mappen; inklapbaar, Toon meer, geel), gedaanZoekOpen (andere map eerst kiezen),
+  tekenGedaanAlle (/ en * in Gedaan). inGedaanRegel weg; gedaanZoekStand gebruikt gedaanPast. veegActies: een gedane regel
+  in het zoekblok veegt als In Gedaan (alleen de gekozen map).
+- Tests: 5zG5; de oude In-Gedaan-tests omgezet naar het blok; ankers en mutaties "zoekfunctie: …".

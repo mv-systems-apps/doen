@@ -292,7 +292,7 @@ module.exports = async () => {
       const m = d.querySelector('.rijmenu'); return m ? [...m.children].map((x) => x.classList.contains('menulijn') ? '|' : x.textContent).join(',') : ''; };
     const klik = async (naam) => { [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === naam).click(); await stil(40); };
     const m1 = await menu(rij('Melk'));
-    controle('open actie zonder map: Afronden (8 dec; was Afvinken), Leesvenster (geen Welke lijst?: zonder map niets te kiezen; 8 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'VandaagVastzettenBelangrijkOnbelangrijk,|,Afronden,Afronden en volgen,Leesvenster,Naar inbox,Uitstellen,|,Verwijderen', m1);
+    controle('open actie zonder map: Afronden (8 dec; was Afvinken), Leesvenster (geen Welke lijst?: zonder map niets te kiezen; 8 dec), lijn, Vastzetten, Belangrijk, Onbelangrijk', m1 === 'VandaagMorgenVastzettenBelangrijkOnbelangrijk,|,Afronden,Afronden en volgen,Leesvenster,Naar inbox,Uitstellen,|,Verwijderen', m1);
     await klik('Vastzetten'); await klik2();
     async function klik2() { await stil(30); }
     const m2 = await menu(rij('Melk'));
@@ -300,7 +300,7 @@ module.exports = async () => {
     await klik('Belangrijk'); const m3 = await menu(rij('Melk'));
     { const mic = [...d.querySelectorAll('.rijmenu .menuiconen .mic')], vink = mic.map((b) => b.textContent + ':' + b.getAttribute('role') + ':' + b.getAttribute('aria-checked') + ':' + !!b.querySelector('.menuvink')).join();
       const kleur = (b) => b.querySelector('svg').getAttribute('stroke'), css = [...d.querySelectorAll('style')].map((x) => x.textContent).join('');
-      controle('prioriteit in het rijmenu (13 dec): twee schakelaars naast de punaise, geen Neutraal; Belangrijk staat aan (aangevinkt, in zijn kleur), Onbelangrijk uit (grijs); geen kader en geen vinkje', vink === 'Vandaag:menuitemcheckbox:false:false,Losmaken:menuitemcheckbox:true:false,Belangrijk:menuitemcheckbox:true:false,Onbelangrijk:menuitemcheckbox:false:false' && kleur(mic[2]) === w.eval('PRIO_KLEUR.hoog') && kleur(mic[3]) === w.eval('KLEUR.grijs') && !/\.menuiconen button\[aria-checked/.test(css) && w.__doen.itemVan(w.__doen.zoekItem(rij('Melk').dataset.id)).prio === 'hoog', vink + ' ' + kleur(mic[2]) + ' ' + kleur(mic[3])); }
+      controle('prioriteit in het rijmenu (13 dec): twee schakelaars naast de punaise, geen Neutraal; Belangrijk staat aan (aangevinkt, in zijn kleur), Onbelangrijk uit (grijs); geen kader en geen vinkje', vink === 'Vandaag:menuitemcheckbox:false:false,Morgen:menuitemcheckbox:false:false,Losmaken:menuitemcheckbox:true:false,Belangrijk:menuitemcheckbox:true:false,Onbelangrijk:menuitemcheckbox:false:false' && kleur(mic[3]) === w.eval('PRIO_KLEUR.hoog') && kleur(mic[4]) === w.eval('KLEUR.grijs') && !/\.menuiconen button\[aria-checked/.test(css) && w.__doen.itemVan(w.__doen.zoekItem(rij('Melk').dataset.id)).prio === 'hoog', vink + ' ' + kleur(mic[3]) + ' ' + kleur(mic[4])); }
     await klik('Leesvenster');
     controle('Belangrijk blijft Belangrijk heten (geen Niet belangrijk meer); Leesvenster opent het leesvenster', !/Niet belangrijk/.test(m3) && !!d.querySelector('#keuze .leesnaam') && d.querySelector('#keuze .leesnaam').textContent === 'Melk', m3);
     w.__doen.sluitKeuze(); await stil(30);
@@ -1092,7 +1092,7 @@ module.exports = async () => {
     { const e = w.eval('(() => { const e = wanneerRegel({ open: true, herhaal: "", datum: "2026-W50" }, "2026-12-13", ""); const p = e.querySelector(".pasblok"); return e.className + "|" + [...p.childNodes].map((n) => (n.nodeType === 3 ? n.textContent : "<" + n.textContent + ">")).join("") + "|" + e.querySelectorAll(".wicoon circle").length; })()');
       controle('een week op zijn zondag: de periode zelf vet (er staat geen woord vandaag), met het icoon van vandaag', e === 'wanneer vandaag|<7–13 dec>|2', e); }
     const css = [...d.querySelectorAll('style')].map((x) => x.textContent).join('');
-    controle('opmaak: de nadruk is vet; te laat rood en vandaag groen alleen op het woord (en het icoon); de regel zelf heeft geen eigen kleur meer; het lijntje is 2 px groen', /\.wanneer \.dw\{font-weight:700\}/.test(css) && /\.actierij \.wanneer\.laat \.dw\{color:var\(--laat-tekst\)\}/.test(css) && /\.actierij \.wanneer\.vandaag \.dw,\.actierij \.wanneer\.vandaag \.wicoon\{color:var\(--vandaag\)\}/.test(css) && !/\.wanneer\.laat\{color/.test(css) && !/\.wanneer\.vandaag \.pasblok\{color/.test(css) && /\.actierij\.opvandaag\{box-shadow:inset 2px 0 0 var\(--vandaag\)\}/.test(css));
+    controle('opmaak: de nadruk is vet; te laat rood en vandaag groen alleen op het woord (en het icoon); de regel zelf heeft geen eigen kleur meer; het lijntje is 2 px groen', /\.wanneer \.dw\{font-weight:700\}/.test(css) && /\.actierij \.wanneer\.laat \.dw,\.blader\.laat \.dw\{color:var\(--laat-tekst\)\}/.test(css) && /\.actierij \.wanneer\.vandaag \.dw,\.actierij \.wanneer\.vandaag \.wicoon\{color:var\(--vandaag\)\}/.test(css) && !/\.wanneer\.laat\{color/.test(css) && !/\.wanneer\.vandaag \.pasblok\{color/.test(css) && /\.actierij\.opvandaag\{box-shadow:inset 2px 0 0 var\(--vandaag\)\}/.test(css));
     w.close();
   }
   /* 5zEK. Filter op vandaag (13 dec): nog een tik op Nu toont alleen te laat en vandaag (de knop wordt de stip in de

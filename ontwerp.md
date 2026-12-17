@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (17-12-2026): in gebruik, versie 1352961-013, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (17-12-2026): in gebruik, versie 1352961-014, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -247,7 +247,7 @@ het doosje van Gedaan.
   op een filter: instelbaar (Instellingen › Vegen › Filterknoppen; standaard op datum ↔ A–Z en vasthouden Niets).
 - Blokken (`lijstenBlokken`), elk inklapbaar met aantal: **Vastgezet**, **Nieuw** (alleen bij Alles, nieuwste eerst),
   **Lijst?**, de lijsten (favorieten, dan op naam, Overig laatst en dicht). Geen blok Gedaan meer: wat gedaan
-  is staat in het tabblad Gedaan; tijdens zoeken onderaan **In Gedaan n** (op naam en notitie, naar het tabblad met de zoektekst). In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
+  is staat in het tabblad Gedaan; tijdens zoeken (of met `>`) onderaan het inklapbare blok **Gedaan / Archief** met de gevonden gedane regels, geel gemarkeerd; een tik opent het venster zoals in Gedaan (geen sprong naar het tabblad). **Eén zoekfunctie** (`gedaanPast`, `zoeker`): Lijsten, zoeken in alle mappen en Gedaan zoeken hetzelfde (naam en notitie, `#` op tags); `>` alleen wat je volgt, `&` alleen herhalend; `^ ! - .` laten op Lijsten geen gedane regels over en tellen in Gedaan niet. In Gedaan zoekt `/` (of `*`) in Gedaan van alle (favoriete) mappen, per map een kop; een tik op een regel van een andere map kiest eerst die map. In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
   bovenaan, onbelangrijk onderaan in een blok. Te laat: rode datum. Notities alleen bij Alles en Ooit.
   Instelling Lijsten › Ster en ↓ achter de lijstnaam (per apparaat, standaard aan): in de kop van een lijstblok een ster
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
@@ -357,7 +357,7 @@ het doosje van Gedaan.
   (`atTreffers`); ook na een zoekterm achter de map de lijsten waar hij in staat (behalve als een andere map zo begint).
   Het zoeken zelf blijft op het begin van de naam.
 - Invoer "Actie of notitie": typen zoekt in de map; + en Enter maken een actie (in Nieuw, of meteen het bewerkscherm:
-  Instellingen › Nieuw item). Zoekmenu: `/` (alle mappen, open items, per map "In Gedaan n"), Belangrijk, Onbelangrijk,
+  Instellingen › Nieuw item). Zoekmenu: `/` (alle mappen, open items, per map het blok Gedaan / Archief), Belangrijk, Onbelangrijk,
   `@` (map en lijst; na een complete lijstnaam of `?` een zoekterm in die lijst, en tekst waarmee geen lijst begint
   zoekt in de hele map; naam en notitie), `#` (tag). Enter opent het bovenste resultaat; is er geen resultaat, dan voegt Enter toe zoals +.
   Bij `@` en `=`: Tab vult aan met de bovenste keuze (map, dan lijst); een spatie vult aan: bij één keuze die keuze; bij meer keuzes tot waar de keuzes die zo beginnen nog gelijk zijn (`@w` met Werk en Werk Thuis wordt `@Werk `, daarna `t` + spatie `@Werk Thuis `); is dat een hele naam, dan is die gekozen, anders blijft de cursor erachter (`@Huis ke` met Kelderkast en Keldertrap wordt `@Huis Kelder`); niets te winnen: een gewone spatie. Enter blijft toevoegen; Enter of + zonder treffer voegt toe in die

@@ -300,9 +300,9 @@ module.exports = async () => {
     const vak = d.getElementById('doenTekst'); vak.focus();
     const typ = async (x) => { vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); };
     await typ('/bel'); await rust(4000);
-    const secties = () => [...d.querySelectorAll('#doenLijst .blok')].map((s) => s.querySelector('.kopnaam').textContent + ':' + [...s.querySelectorAll('.zoekrij .nm')].map((x) => x.textContent).join('+')).join(' | ');
-    const ig = d.querySelector('#doenLijst [data-blok="zoek:' + huis + '"] .zoekgedaanmap');
-    controle('"/bel": per map, huidige eerst, Zonder map laatst; wat gedaan is als "In Gedaan n" (7 dec); ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder | Werk:Bellen klant+Notulen | Zonder map:Bellen tandarts' && !!ig && /In Gedaan \/ Archief\s*1/.test(ig.textContent) && !!w.__doen.kopieVan(werk) && d.getElementById('doenFilters').hidden, secties());
+    const secties = () => [...d.querySelectorAll('#doenLijst .blok:not(.zoekgedaan)')].map((s) => s.querySelector('.kopnaam').textContent + ':' + [...s.querySelectorAll('.zoekrij .nm')].map((x) => x.textContent).join('+')).join(' | ');
+    const ig = d.querySelector('#doenLijst [data-blok="zoekgedaan:' + huis + '"]');
+    controle('"/bel": per map, huidige eerst, Zonder map laatst; wat gedaan is in het blok Gedaan / Archief onder die map (17 dec); ontbrekende map opgehaald', secties() === 'Huis:Bellen schilder | Werk:Bellen klant+Notulen | Zonder map:Bellen tandarts' && !!ig && ig.querySelectorAll('.gedaanrij').length === 1 && ig.previousElementSibling && ig.previousElementSibling.dataset.blok === 'zoek:' + huis && !!w.__doen.kopieVan(werk) && d.getElementById('doenFilters').hidden, secties());
     /* 3 dec: dezelfde regel als op Lijsten: de lijst als label, gedaan in de wanneer-regel, het stukje op de plek van de notitie. */
     const regels = () => [...d.querySelectorAll('.zoekrij')].map((r) => [(r.querySelector('.lijstlabel') || {}).textContent || '', /^gedaan/.test((r.querySelector('.wanneer') || {}).textContent || '') ? 'gedaan' : '', (r.querySelector('.notitie.stukje') || {}).textContent || ''].join('/')).join('|');
     controle('grijs eronder de lijst; in de notitie gevonden: een stukje ervan (30 nov; 3 dec als op Lijsten)', regels() === 'Tuin//|//|//bellen terug|//', regels());
@@ -997,7 +997,7 @@ module.exports = async () => {
     controle('item in een map: Welke lijst?, geen Welke map?', /Welke lijst\?/.test(mh) && !/Welke map\?/.test(mh), mh);
     w.__doen.kiesMap(''); await stil(40); w.__doen.tekenLijsten(); await stil(30);
     const ml = await menu('Los');
-    controle('item zonder map: Welke map? (op de plek van Welke lijst?)', ml === 'VandaagVastzettenBelangrijkOnbelangrijk,|,Afronden,Afronden en volgen,Leesvenster,Welke map?,Uit inbox,Uitstellen,|,Verwijderen', ml);
+    controle('item zonder map: Welke map? (op de plek van Welke lijst?)', ml === 'VandaagMorgenVastzettenBelangrijkOnbelangrijk,|,Afronden,Afronden en volgen,Leesvenster,Welke map?,Uit inbox,Uitstellen,|,Verwijderen', ml);
     [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Welke map?').click(); await stil(30);
     controle('Welke map? opent de keuzelijst, geen bewerkscherm', d.getElementById('keuze') && d.getElementById('keuze').getAttribute('aria-label') === 'Welke map?' && !d.querySelector('#actieScherm #actieNaam'));
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Werk').click(); await rust(2500);
