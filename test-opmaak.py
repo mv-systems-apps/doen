@@ -821,10 +821,11 @@ async def main():
         # de regels); in Mappen alleen de rij; het menu staat boven de zoekbalk en binnen beeld.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = []; const tl = document.getElementById('tagLijst');
           const meet = () => { const mr = tl.getBoundingClientRect(), ic = [...tl.querySelectorAll('.menuicoon')].map((x) => x.getBoundingClientRect()), rg = [...tl.querySelectorAll('.menuoptie')].map((x) => x.getBoundingClientRect());
-            return [rg.length, ic.length, new Set(ic.map((x) => Math.round(x.top))).size === 1, ic.every((x) => x.width >= 44 && x.height >= 44 && x.left >= mr.left && x.right <= mr.right), !rg.length || ic[0].top >= rg[rg.length - 1].bottom, mr.top >= 0 && mr.bottom <= innerHeight].join('/'); };
+            return [rg.length, ic.length, [...tl.querySelectorAll('.menuiconen')].map((r) => new Set([...r.children].map((x) => Math.round(x.getBoundingClientRect().top))).size).join('') === '1'.repeat(tl.querySelectorAll('.menuiconen').length), ic.every((x) => x.width >= 44 && x.height >= 44 && x.left >= mr.left && x.right <= mr.right), tl.querySelectorAll('.menuiconen').length, !rg.length || ic[0].top >= rg[rg.length - 1].bottom, mr.top >= 0 && mr.bottom <= innerHeight].join('/'); };
           window.__doen.toonScherm('doen'); await w(); document.getElementById('doenLinks').click(); await w(); uit.push(meet()); zoekMenuDicht();
           window.__doen.toonScherm('mappen'); await w(); document.getElementById('mapLinks').click(); await w(); uit.push(meet()); zoekMenuDicht(); window.__doen.toonScherm('doen'); await w(); return uit.join(); }''')
-        check('compact zoekmenu: Lijsten vier regels en een rij van zes iconen (13 dec: vandaag erbij), Mappen alleen een rij van vier; iconen 44 px, op één rij, binnen het menu en in beeld', r == '4/6/true/true/true/true,0/4/true/true/true/true', r)
+        # 17 dec: met > : en [ erbij negen iconen op Lijsten, in twee rijen (eigenschappen; wanneer, vakjes en tag).
+        check('compact zoekmenu: Lijsten vier regels en twee rijen iconen (negen), Mappen één rij van vier; elke rij recht, iconen 44 px, binnen het menu en in beeld', r == '4/9/true/true/2/true/true,0/4/true/true/1/true/true', r)
         # Compact menu (12 dec): bovenaan vier iconen op één rij (elk minstens 44 px), de huidige stand met een kader;
         # daaronder de regels; het menu past in beeld, in licht en donker.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)), uit = []; window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w();

@@ -3,6 +3,7 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
+    ('sneltoetsen: : en [ ontbreken in het overzicht', "['.  :  [', 'Vandaag, morgen, open vinkvakjes']", "['.', 'Vandaag']"),
   ('schoonNotitie: een losse # onderaan blijft staan', "(!uit[uit.length - 1] || uit[uit.length - 1] === '#' || uit[uit.length - 1] === '-')) uit.pop();", "(!uit[uit.length - 1] || uit[uit.length - 1] === '-')) uit.pop();"),
   ('schoonNotitie: een los streepje onderaan blijft staan', "uit[uit.length - 1] === '#' || uit[uit.length - 1] === '-')) uit.pop();", "uit[uit.length - 1] === '#')) uit.pop();"),
   ('bolRegel: ook zonder spatie na het streepje', "const m = /^ *- +(\\S.*)$/.exec(r); return m ? m[1] : null;", "const m = /^ *- *(\\S.*)$/.exec(r); return m ? m[1] : null;"),
@@ -232,8 +233,8 @@ MUTATIES = [
   ('totVandaag: ook wat later deze week afloopt', "periodeGrenzen(d).eind <= vandaag; }", "periodeGrenzen(d).eind <= zondagVan(vandaag); }"),
   ('totVandaag: te laat telt niet', "periodeGrenzen(d).eind <= vandaag; }", "periodeGrenzen(d).eind === vandaag; }"),
   ('zoekTekens: de punt is geen teken', "(t[i] === ' ' || ZOEKTEKENS.indexOf(t[i]) !== -1); i++) {", "(t[i] === ' ' || (ZOEKTEKENS.indexOf(t[i]) !== -1 && t[i] !== '.')); i++) {"),
-  ('zoekTekens: de punt betekent volgen', "else if (c === '.') u.vandaag = true; else u.volg = true;", "else u.volg = true;"),
-  ('tekensTekst: zonder de punt', "+ (u.volg ? '>' : '') + (u.vandaag ? '.' : '');", "+ (u.volg ? '>' : '');"),
+  ('zoekTekens: de punt betekent volgen', "else if (c === '.') u.vandaag = true; else if", 'else if'),
+  ('tekensTekst: zonder de punt', "+ (u.vandaag ? '.' : '') + (u.morgen", '+ (u.morgen'),
   ('nadruk: ook zonder soort', "  if (!soort) return 0;\n  const i = s.indexOf(' · ');", "  const i = s.indexOf(' · ');"),
   ('nadruk: het aantal voor de punt telt niet', "  if (i > 0) return i;\n  const m = /^(gisteren|vandaag|morgen)", "  const m = /^(gisteren|vandaag|morgen)"),
   ('nadruk: gisteren is geen woord', "const m = /^(gisteren|vandaag|morgen)(?= |$)/.exec(s);", "const m = /^(vandaag|morgen)(?= |$)/.exec(s);"),

@@ -1782,3 +1782,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   tekenGedaanAlle (/ en * in Gedaan). inGedaanRegel weg; gedaanZoekStand gebruikt gedaanPast. veegActies: een gedane regel
   in het zoekblok veegt als In Gedaan (alleen de gekozen map).
 - Tests: 5zG5; de oude In-Gedaan-tests omgezet naar het blok; ankers en mutaties "zoekfunctie: …".
+
+## 18hh — 1352961-015: zoektekens : en [ (17 dec, nacht; stap 2 van 3)
+- Gevraagd bij het zoekplan: : voor morgen, [ voor open vinkvakjes. zoekTekens (u.morgen, u.vakjes), openVakjes (met
+  cache VAKJES), vakjesIn (.vaktal in de regel); filterPast, gedaanPast, tekenGedaanAlle en allesOpen kennen ze; het
+  zoekmenu ook (Lijsten, map- en lijstscherm; Gedaan alleen [). Nu en Later lichten op met een kader (ook als gekozen,
+  --licht) en zijn dan aria-disabled; een tik doet niets. lijstenStand/gedaanStand.vakjes in de sleutel van de rijen.
+- Gevraagd (23:33): de iconen in twee rijen met wat bij elkaar hoort: ^ ! - & > en . : [ # ('|' in de lijst van
+  zoekMenu begint een rij; elke icoon 44 px). En alle tekens in het overzicht Sneltoetsen: : en [ ontbraken; kerntest
+  vergelijkt ZOEKTEKENS met TOETSEN en ZOEKMENU.
+- Nu gekozen met . in het vak: nu een kader in plaats van groen gevuld (test omgezet).
+- Tests: kern (zoekTekens, openVakjes), deel 5zG6, opmaak zoekmenu; mutaties "oplichten: …" en "zoekteken …".

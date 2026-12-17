@@ -551,7 +551,7 @@ controle('vegen: elke rij uit VEEG_RIJ heeft touch-action pan-y (ook bij Inzoome
 });
 
 /* ================= kern: bestand en samenvoegen ================= */
-function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, vetWissel, vetDelen, lijstNiveau, zoekStukje, vormVan, ZOEK_VORM, notitieStukje, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
+function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, openVakjes, VAKJES, vetWissel, vetDelen, lijstNiveau, zoekStukje, vormVan, ZOEK_VORM, notitieStukje, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
 const K = kern();
 const NU = new Date(2026, 10, 21, 10, 0); // za 21-11-2026 10:00 lokale tijd
 /* Een bestand opbouwen: B({ items, archief, ... }) → JSON-tekst met versie. */
@@ -624,6 +624,18 @@ controle('bestand: een naam met onzichtbare tekens of richtingstekens wordt bij 
   const uit = JSON.parse(K.schrijfBestand(g.model));
   return gelijk([g.model.items.get('ab0001').naam, g.model.items.get('ab0002').naam, uit.items.ab0001.naam].join('|'), 'Melk|Brood en kaas|Melk');
 });
+controle('zoekTekens: : is morgen, [ is open vinkvakjes (17 dec), te combineren met de andere tekens en /', () => {
+  const a = K.zoekTekens(':'), b = K.zoekTekens('/[ offerte'), c = K.zoekTekens('.:&');
+  return gelijk([a.morgen, a.vandaag, b.alle, b.vakjes, b.rest, b.teken, c.vandaag, c.morgen, c.herhaal, c.teken].join(), 'true,false,true,true,offerte,/[,true,true,true,&.:');
+});
+controle('elk zoekteken staat in het overzicht Sneltoetsen en zoektekens en in het zoekmenu (17 dec)', () => {
+  const tekens = /const ZOEKTEKENS = '([^']+)'/.exec(html)[1] + '#@=', zv = /\['Zoekvak \(tekens vooraan\)', (\[.*?\])\]\],\n/.exec(html)[1], zm = /const ZOEKMENU = (\[.*?\]);\n/.exec(html)[1];
+  const losse = [...zv.matchAll(/\['([^']*)', '/g)].map((m) => m[1]).join(' ').split(/\s+/), menu = [...zm.matchAll(/\['(.)', '/g)].map((m) => m[1]);
+  const mis = [...tekens].filter((t) => !losse.includes(t) || !menu.includes(t));
+  return gelijk(mis.join(''), '');
+});
+controle('openVakjes: alleen open vakjes ([ ]), niet afgevinkt ([x]), ook ingesprongen; zonder [ ] meteen 0 (17 dec)', () => gelijk(
+  [K.openVakjes('a\n[ ] een\n[x] twee\n  [ ] drie'), K.openVakjes('geen'), K.openVakjes(''), K.openVakjes(null), K.openVakjes('[ ]zonder spatie erna'), K.openVakjes('tekst [ ] midden')].join(), '2,0,0,0,0,0'));
 controle('zoekTekens: een spatie vooraan schakelt de tekens uit (letterlijk); zonder spatie werken ze zoals altijd (13 dec)', () => {
   const a = K.zoekTekens(' - melk halen'), b = K.zoekTekens('- melk halen'), c = K.zoekTekens('  .NET cursus'), d = K.zoekTekens(' '), e = K.zoekTekens(' /overal');
   return gelijk([a.letterlijk, a.prio, a.rest, b.letterlijk, b.prio, b.rest, c.letterlijk, c.vandaag, c.rest, d.letterlijk, e.alle, e.rest].join('|'), 'true||- melk halen|false|laag|melk halen|true|false|.NET cursus|false|false|/overal');

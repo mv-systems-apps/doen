@@ -104,7 +104,7 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
     const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); };
     d.getElementById('doenLinks').click(); await stil(20);
-    controle('menu (12 dec, compact): regels / * @ = (waar), dan één rij iconen ^ ! - & . # (wat en tag; 13 dec: . vandaag); @ = Map en lijst', [...tl.querySelectorAll('.menuoptie')].map((b) => b.dataset.menu).join() === '/,*,@,=' && [...tl.querySelectorAll('.menuiconen .menuicoon')].map((b) => b.dataset.menu).join() === '^,!,-,&,.,#' && tl.lastElementChild.classList.contains('menuiconen') && [...tl.querySelectorAll('.menuicoon')].every((b) => b.querySelector('.nm.vh').textContent.length > 2) && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
+    controle('menu (12 dec, compact): regels / * @ = (waar), dan twee rijen iconen: eigenschappen ^ ! - & > en wanneer, vakjes en tag . : [ # (17 dec); @ = Map en lijst', [...tl.querySelectorAll('.menuoptie')].map((b) => b.dataset.menu).join() === '/,*,@,=' && [...tl.querySelectorAll('.menuiconen')].map((r) => [...r.querySelectorAll('.menuicoon')].map((b) => b.dataset.menu).join('')).join('|') === '^!-&>|.:[#' && tl.querySelectorAll('.menuiconen.naregels').length === 1 && tl.lastElementChild.classList.contains('menuiconen') && [...tl.querySelectorAll('.menuicoon')].every((b) => b.querySelector('.nm.vh').textContent.length > 2) && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
     tl.querySelector('[data-menu="@"]').click(); await stil(40);
     controle('@: Map? bovenaan (6 dec), dan de mappen, boven de balk; + uit', vak.value === '@' && opties() === 'Map?,Huis,Werk,Werk BV' && d.getElementById('doenPlus').classList.contains('uit'), opties());
     await typ('@we');
@@ -183,7 +183,7 @@ module.exports = async () => {
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(30);
     d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .naar').click(); await stil(40);
     knop.click(); await stil(20);
-    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, & (herhaal), . (vandaag, 13 dec) en #', menu() === '*,^,!,-,&,.,#' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
+    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, & (herhaal) en op de tweede rij . (vandaag), : (morgen), [ (vakjes) en #', menu() === '*,^,!,-,&,.,:,[,#' && [...tl.querySelectorAll('.menuiconen')].map((r) => r.children.length).join() === '5,4' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
     tl.querySelector('[data-menu="#"]').click(); await stil(20);
     vak.value = '#buiten'; vak.dispatchEvent(new w.Event('input')); await stil(30);
     const treffers = () => [...d.querySelectorAll('#mapTreffers .zoekrij .nm')].map((x) => x.firstChild.textContent).join();

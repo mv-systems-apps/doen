@@ -748,7 +748,7 @@ module.exports = async () => {
     controle('vak leeg: de knoppen lichten niet meer op; oudere koppen weer dicht', !licht('.gedaanvolg') && !licht('.gedaanherhaal') && filter() === 'alles' && /Gewoon af/.test(namen()) && dicht() > 0, namen());
     const knop = d.getElementById('gedaanLinks'), tl = d.getElementById('tagLijst');
     z.blur(); await stil(20); knop.click(); await stil(30);
-    controle('het vergrootglas in Gedaan: een menu met één rij iconen: volgen (>), herhaal (&) en tag (#)', !tl.hidden && [...tl.querySelectorAll('.menuiconen .menuicoon')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join() === '>:Volgen,&:Herhaal,#:Tag');
+    controle('het vergrootglas in Gedaan: een menu met één rij iconen: volgen (>), herhaal (&), open vinkvakjes ([, 17 dec) en tag (#)', !tl.hidden && tl.querySelectorAll('.menuiconen').length === 1 && [...tl.querySelectorAll('.menuiconen .menuicoon')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join() === '>:Volgen,&:Herhaal,[:Open vinkvakjes,#:Tag');
     tl.querySelector('[data-menu=">"]').click(); await stil(80);
     controle('een tik op de vlag in het menu: > in het vak, de gevolgde regel in beeld', z.value === '>' && namen() === 'Gevolgd lang geleden', z.value + ' ' + namen());
     w.close();
