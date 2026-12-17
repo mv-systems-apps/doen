@@ -1149,7 +1149,7 @@ module.exports = async () => {
     await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vl001', velden: { naam: 'Open' } },
-      { actie: 'nieuw', soort: 'item', id: 'vl002', velden: { naam: 'Klaar', klaar: '2026-12-15T09:00' } }], huis)); await stil(60);
+      { actie: 'nieuw', soort: 'item', id: 'vl002', velden: { naam: 'Klaar', klaar: w.datumTekst(new Date()) + 'T09:00' } }], huis)); await stil(60); // vandaag: de dag staat open in Gedaan (een vaste datum raakte na een paar dagen dichtgeklapt)
     const ks = (rij) => w.eval('rijMenuKeuzes')(w.eval('veegActies')(rij)).map((k) => (k === '-' ? '-' : k[0] === 'iconen' ? 'iconen' : k[3]));
     const open = () => d.querySelector('.actierij[data-id="vl001"]');
     for (const [g, k] of [['r', 'weg'], ['l', 'weg'], ['h', 'weg'], ['d', 'weg']]) {
@@ -1184,8 +1184,8 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'mt002', velden: { naam: 'Verslag?', soort: 'notitie', notitie: 'tweede', op: '2026-11-03T10:00' } },
       { actie: 'nieuw', soort: 'item', id: 'mt003', velden: { naam: 'Melk', op: '2026-11-04T09:00' } },
       { actie: 'nieuw', soort: 'item', id: 'mt004', velden: { naam: 'Link', link: 'https://example.org', op: '2026-11-04T09:00' } },
-      { actie: 'nieuw', soort: 'item', id: 'mt005', velden: { naam: 'Klaar', notitie: 'af', klaar: '2026-12-15T09:00', op: '2026-12-01T09:00' } },
-      { actie: 'nieuw', soort: 'item', id: 'mt006', velden: { naam: 'Ook klaar', klaar: '2026-12-15T09:10', op: '2026-12-01T09:00' } }], huis)); await stil(60);
+      { actie: 'nieuw', soort: 'item', id: 'mt005', velden: { naam: 'Klaar', notitie: 'af', klaar: w.datumTekst(new Date()) + 'T09:00', op: '2026-12-01T09:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'mt006', velden: { naam: 'Ook klaar', klaar: w.datumTekst(new Date()) + 'T09:10', op: '2026-12-01T09:00' } }], huis)); await stil(60);
     let gedeeld = null, gedownload = null;
     w.matchMedia = (q) => ({ matches: /coarse/.test(q) && w.__aanraak === true, addEventListener() {}, removeListener() {}, addListener() {} });
     Object.defineProperty(w.navigator, 'canShare', { configurable: true, value: () => true });
@@ -1241,7 +1241,7 @@ module.exports = async () => {
     await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'mn001', velden: { naam: 'Met link', link: 'https://example.org' } },
-      { actie: 'nieuw', soort: 'item', id: 'mn002', velden: { naam: 'Klaar ding', klaar: '2026-12-16T09:00' } }], huis)); await stil(60);
+      { actie: 'nieuw', soort: 'item', id: 'mn002', velden: { naam: 'Klaar ding', klaar: w.datumTekst(new Date()) + 'T09:00' } }], huis)); await stil(60);
     d.getElementById('tab-instellingen').click(); await stil(100);
     const blok = d.querySelector('#scherm-instellingen .blok[data-klap="menus"]');
     const vorm = (id) => [...d.getElementById(id).querySelectorAll('.sleeprij')].map((r) => r.dataset.id + (r.querySelector('.schakel').getAttribute('aria-checked') === 'true' ? '+' : '-')).join();
@@ -1273,8 +1273,8 @@ module.exports = async () => {
     const w = await start(od); await rust(1200); const d = w.document;
     await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen;
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vf001', velden: { naam: 'Gevolgd', notitie: 'tekst', klaar: '2026-12-16T09:00', volg: '1' } },
-      { actie: 'nieuw', soort: 'item', id: 'vf002', velden: { naam: 'Gewoon', klaar: '2026-12-16T09:10' } }], huis)); await stil(60);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vf001', velden: { naam: 'Gevolgd', notitie: 'tekst', klaar: w.datumTekst(new Date()) + 'T09:00', volg: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'vf002', velden: { naam: 'Gewoon', klaar: w.datumTekst(new Date()) + 'T09:10' } }], huis)); await stil(60);
     let gedeeld = null;
     w.matchMedia = (q) => ({ matches: /coarse/.test(q), addEventListener() {}, removeListener() {}, addListener() {} });
     Object.defineProperty(w.navigator, 'canShare', { configurable: true, value: () => true });

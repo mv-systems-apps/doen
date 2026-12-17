@@ -1675,3 +1675,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeld: een venster op de halve schermbreedte bleef op 640 px (50vw is de helft van het venster). Keuze A: schermHalf()
   zet --half op de helft van screen.availWidth (bij start en elke formaatwijziging, via formaatTaken); --breed =
   min(max(640px, var(--half, 50vw)), 960px). Opmaakcontrole met een nagebootst scherm (ook 1920 met een venster van 960).
+- Testen (17 dec): archieftests met een vaste afronddatum (15/16 dec) faalden twee dagen later (de dag stond dicht in
+  Gedaan); nu met de datum van vandaag (5zFL, 5zFM, 5zFO en de vlagtest).
