@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-xIge6yIvz1NcZl9UI2/DT97QRNdXxFAO9Ap0d67HCXc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-qf2d3KdghO8PCu5Mv/xMPfodpWPSi5BFUNXyYrH/uBs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -16,7 +16,7 @@
   :root{
     /* Het palet: elke kleur van de app staat hier één keer; het script spiegelt wat het nodig heeft in KLEUR (kerntest). */
     --kopknop:44px; --kop:var(--accent-vlak);
-    --breed:min(max(640px,50vw),960px); --inhoud:calc(var(--breed) - 28px); /* breedte van de inhoud, zie .scherm */
+    --breed:min(max(640px,var(--half,50vw)),960px); --inhoud:calc(var(--breed) - 28px); /* breedte van de inhoud, zie .scherm (half = helft van het scherm, gezet door schermHalf) */
     /* basis */
     --accent:#334E68; --accent2:#486581; --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472; --archief:#4A5361;
     --lijn:#DCE1E8; --rij:#EDF0F4; --achter:#F3F5F8; --tint:#E2E8EF; --veldrand:#C7D0DA;
@@ -127,8 +127,8 @@
   /* scrollbar-gutter: op een laptop blijft de ruimte voor de scrollbalk vrij, zodat het beeld niet verspringt
      als de balk verschijnt (op een telefoon zweeft de balk, daar verandert niets). */
   main{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
-  /* Breedte van de inhoud (--breed in :root): op de telefoon het hele scherm; op een breed scherm tot de helft ervan
-     (minstens 640, hooguit 960 px), zodat regels goed leesbaar blijven. --inhoud is dat min de rand van 14 px links en rechts. */
+  /* Breedte van de inhoud (--breed in :root): op de telefoon het hele scherm; op een breed scherm tot de helft van het
+     scherm, ook als het venster smaller is (minstens 640, hooguit 960 px, nooit breder dan het venster), zodat regels goed leesbaar blijven. --inhoud is dat min de rand van 14 px links en rechts. */
   .scherm{padding:12px 14px 14px;display:flex;flex-direction:column;gap:16px;max-width:var(--breed);margin:0 auto}
   h2{margin:0 0 6px 2px;font-size:17px;font-weight:700;color:var(--accent)}
   .kaart{background:var(--oppervlak);border:1px solid var(--lijn)}
@@ -1098,7 +1098,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352961-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352961-008</div>
   </section>
 </main>
 
@@ -8186,6 +8186,13 @@ function formaatAnders() {
 }
 window.addEventListener('resize', formaatAnders);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', formaatAnders);
+/* De breedte van de inhoud rekent met de helft van het scherm (--half, zie --breed), niet van het venster: een venster op
+   de halve breedte wordt dan gevuld. Opnieuw bij elke formaatwijziging (ook naar een ander scherm slepen). */
+function schermHalf() {
+  const h = Math.round((screen.availWidth || window.innerWidth) / 2) + 'px';
+  if (document.documentElement.style.getPropertyValue('--half') !== h) document.documentElement.style.setProperty('--half', h);
+}
+schermHalf(); formaatTaken.push(schermHalf);
 /* Toetsenbord open: één bepaling voor de tabbalk en de vensters. Het toetsenbord is open als de focus in een
    tekstveld staat en het zichtbare deel duidelijk lager is dan de volle hoogte. De volle hoogte wordt bij elke
    wissel van het formaat zonder focus in een tekstveld opnieuw bepaald (ook lager: een kleiner venster, de telefoon

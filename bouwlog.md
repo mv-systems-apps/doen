@@ -1670,3 +1670,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeld: het rondje voelde te groot. Gemeten: geen rand; de cirkel vult zijn vak (24 px) bijna, vlag en punaise niet.
   Keuze A: 21 px, en de wisselknop links (rondje met vinkje of blaadje) mee naar 21 px, zodat ze even groot blijven
   (wens van 11 dec). Opmaakcontroles meten beide apart (21x21; blaadje even hoog als het rondje).
+
+## 18gu — 1352961-008: breedte met de helft van het scherm (17 dec)
+- Gemeld: een venster op de halve schermbreedte bleef op 640 px (50vw is de helft van het venster). Keuze A: schermHalf()
+  zet --half op de helft van screen.availWidth (bij start en elke formaatwijziging, via formaatTaken); --breed =
+  min(max(640px, var(--half, 50vw)), 960px). Opmaakcontrole met een nagebootst scherm (ook 1920 met een venster van 960).

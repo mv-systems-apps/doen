@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (17-12-2026): in gebruik, versie 1352961-007, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (17-12-2026): in gebruik, versie 1352961-008, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -371,8 +371,8 @@ het doosje van Gedaan.
   Welke lijst? en Welke map? komen in de plaats van het venster, dat daarna terugkomt met wat je al invulde. Het bewerkvenster: (naam, notitie, datum en tijd te wijzigen;
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
-- Breedte op een groot scherm: de inhoud (kaarten, zoekbalk, tabknoppen, panelen) tot de helft van het scherm, minstens
-  640 en hooguit 960 px, in het midden; titelbalk en tabbalk over de hele breedte. Op de telefoon het hele scherm.
+- Breedte op een groot scherm: de inhoud (kaarten, zoekbalk, tabknoppen, panelen) tot de helft van het scherm (niet van
+  het venster: een venster op de halve breedte wordt gevuld), minstens 640 en hooguit 960 px, nooit breder dan het venster, in het midden; titelbalk en tabbalk over de hele breedte. Op de telefoon het hele scherm.
 - Smal venster (laptop, alleen als geïnstalleerde app met een muis): een rondgang in drie standen, zoals Windows+pijl maar smal: rechts (360 px breed, de volle hoogte, tegen de rechterrand), links (hetzelfde tegen de linkerrand) en normaal (de vorige grootte en plek terug). Het icoon toont de stand waar de volgende tik heen gaat. In het menu van de titelbalk ("Smal venster (Alt+S)"), als knop in de titelbalk (Weergave › Smal venster in de titelbalk) en met Alt+S. Elders is er niets van te zien. In het menu van de titelbalk is Smal venster een opdracht zonder vinkje: elke keuze gaat een stand verder, het icoon toont de stand van nu. **Onthouden**: de stand en de vorige grootte en plek per apparaat. Opent de app smal, dan klopt de knop en gaat de volgende tik terug naar de oude grootte; opent hij breed of maak je het smalle venster zelf groter, dan is de stand normaal en vervalt de onthouden grootte.
   Kan het venster niet zo smal (Windows legt bij schaling een minimale breedte op), dan telt de breedte die het kreeg
   als smal. Gemaximaliseerd (dan mag een webapp de grootte niet veranderen): geen knop, geen menukeuze, Alt+S doet niets.
