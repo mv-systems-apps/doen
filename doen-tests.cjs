@@ -237,8 +237,8 @@ function donkerContext(tz) {
   const c = vm.createContext({ Intl, window: {}, document: {} });
   const plaatsen = (/const ZON_PLAATSEN = '[^']*';/.exec(scripts) || [''])[0];
   vm.runInContext(["const DONKER_STANDEN = ['uit', 'aan', 'systeem', 'tijd', 'zon'];", 'const ZON_VERSCHUIF = [-60, -30, 0, 30, 60];', 'const UUR_MIN = /^([01]\\d|2[0-3]):[0-5]\\d$/;',
-    "let donker = { stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0 };", plaatsen, 'let zonPlaatsen = null;',
-    ...['donkerLezen', 'plaatsVanTijdzone', 'zonTijden', 'donkerMomenten', 'systeemDonker', 'donkerNu', 'donkerKopie'].map(functieBron),
+    "const DONKER_EVEN = ['', 'licht', 'donker'];", "let donker = { stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0, even: '' };", plaatsen, 'let zonPlaatsen = null;',
+    ...['donkerLezen', 'plaatsVanTijdzone', 'zonTijden', 'donkerMomenten', 'systeemDonker', 'donkerNu', 'donkerVolgens', 'donkerKopie'].map(functieBron),
     'function eigenTijdzone() { return ' + JSON.stringify(tz || 'Europe/Amsterdam') + '; }',
     'this.zet = (o) => donkerLezen(o); this.stand = () => JSON.stringify(donker); this.donkerNu = donkerNu; this.zonTijden = zonTijden; this.plaats = plaatsVanTijdzone; this.kopie = donkerKopie;'].join('\n'), c);
   return c;
@@ -268,7 +268,11 @@ controle('donker: Op tijd (ook over middernacht), Zon met verschuiving, en het v
   c.zet({ stand: 'tijd', van: '08:00', tot: '17:30' }); kijk('overdag donker', t(12, 0), true, t(17, 30)); kijk('avond', t(20, 0), false, t(8, 0, 6));
   c.zet({ stand: 'tijd', van: '07:00', tot: '07:00' }); kijk('gelijke tijden', t(12, 0), false, null);
   c.zet({ stand: 'aan' }); kijk('aan', t(12, 0), true, null); c.zet({ stand: 'uit' }); kijk('uit', t(23, 0), false, null);
-  c.zet({ stand: 'onzin', van: '25:00', zonVan: 15 }); if (c.donkerNu(t(23, 0)).donker !== false || c.stand() !== JSON.stringify({ stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0 })) uit.push('onbekende waarden niet terug naar de standaard: ' + c.stand());
+  c.zet({ stand: 'onzin', van: '25:00', zonVan: 15 }); if (c.donkerNu(t(23, 0)).donker !== false || c.stand() !== JSON.stringify({ stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0, even: '' })) uit.push('onbekende waarden niet terug naar de standaard: ' + c.stand());
+  /* De tijdelijke stand (menu, knop, Alt+D) gaat voor de instelling, zonder wisselmoment; onzin is Volg instelling. */
+  c.zet({ stand: 'aan', even: 'licht' }); kijk('aan, even licht', t(23, 0), false, null);
+  c.zet({ stand: 'tijd', van: '21:00', tot: '07:00', even: 'donker' }); kijk('op tijd, even donker', t(12, 0), true, null);
+  c.zet({ stand: 'tijd', van: '21:00', tot: '07:00', even: 'paars' }); kijk('even onzin: de instelling', t(12, 0), false, t(21, 0));
   /* Zon (Amsterdam, 5 dec): ondergang rond 15:31 UTC; met 30 min ervoor donker vanaf ongeveer 15:01 UTC. */
   const p = c.plaats('Europe/Amsterdam'), z = c.zonTijden(new Date(2026, 11, 5), p.lat, p.lon);
   c.zet({ stand: 'zon', zonVan: -30, zonTot: 60 });
@@ -302,7 +306,8 @@ controle('kopscript: zelfde uitkomst als donkerNu voor alle standen, elke 10 min
   const c = donkerContext(), uit = [];
   let donkerGezien = 0, lichtGezien = 0;
   const standen = [{ stand: 'uit' }, { stand: 'aan' }, { stand: 'systeem' }, { stand: 'tijd', van: '21:00', tot: '07:00' }, { stand: 'tijd', van: '08:00', tot: '17:30' },
-    { stand: 'tijd', van: '12:00', tot: '12:00' }, { stand: 'zon', zonVan: 0, zonTot: 0 }, { stand: 'zon', zonVan: -30, zonTot: 60 }, { stand: 'zon', zonVan: 60, zonTot: -60 }];
+    { stand: 'tijd', van: '12:00', tot: '12:00' }, { stand: 'zon', zonVan: 0, zonTot: 0 }, { stand: 'zon', zonVan: -30, zonTot: 60 }, { stand: 'zon', zonVan: 60, zonTot: -60 },
+    { stand: 'uit', even: 'donker' }, { stand: 'aan', even: 'licht' }, { stand: 'tijd', van: '21:00', tot: '07:00', even: 'licht' }, { stand: 'systeem', even: 'donker' }];
   for (const [j, m, dg] of [[2026, 11, 6], [2026, 5, 21], [2026, 2, 29], [2026, 9, 25]]) {
     const begin = new Date(j, m, dg);
     for (const st of standen) {

@@ -212,6 +212,18 @@ async def main():
         # 10. Laptop: tabknoppen even breed als de inhoud; telefoon: over de hele breedte
         await pg.set_viewport_size({'width': 1280, 'height': 700}); await pg.wait_for_timeout(300)
         tb = await pg.evaluate("() => { const b = [...document.querySelectorAll('nav button')]; const v = document.querySelector('.onderbalk .invoerbalk') || document.querySelector('.invoerbalk'); return [Math.round(b[0].getBoundingClientRect().left), Math.round(b[b.length - 1].getBoundingClientRect().right), innerWidth]; }")
+        # Net boven 640 px (het venster smaller dan de inhoud): de tabknoppen samen even breed als de zoekbalk, niet breder.
+        smal = []
+        for bw in (640, 660):
+            await pg.set_viewport_size({'width': bw, 'height': 700}); await pg.wait_for_timeout(300)
+            smal.append(await pg.evaluate("() => { window.__doen.toonScherm('doen'); const b = [...document.querySelectorAll('nav button')], vv = [...document.querySelectorAll('.invoerbalk')].find((e) => e.offsetParent); if (!vv) return 'geen zoekbalk'; const v = vv.getBoundingClientRect(); return Math.round(b[0].getBoundingClientRect().left - v.left) + ',' + Math.round(b[b.length - 1].getBoundingClientRect().right - v.right); }"))
+        check('tabknoppen op 640 en 660 px: even breed als de zoekbalk (niet tot de rand)', smal == ['0,0', '0,0'], smal)
+        # Een zwevende melding (zonder knop) op de laptop: precies boven de kaarten, ook met de scrollbalk van de lijst.
+        zw = []
+        for bw in (1280, 660):
+            await pg.set_viewport_size({'width': bw, 'height': 700}); await pg.wait_for_timeout(300)
+            zw.append(await pg.evaluate("async () => { window.__doen.toonScherm('doen'); melding('m-meet', 'Meten.', [], 'info'); meldingTijdelijk('m-meet'); await new Promise((x) => setTimeout(x, 100)); const m = document.querySelector('#zwevend .melding'), k = document.querySelector('#doenLijst > *'); if (!m || !k) return 'geen'; const a = m.getBoundingClientRect(), c = k.getBoundingClientRect(); meldingWeg('m-meet'); return Math.round(a.left - c.left) + ',' + Math.round(a.right - c.right); }"))
+        check('zwevende melding op 1280 en 660 px: precies boven de kaarten (niet een halve scrollbalk naar rechts)', zw == ['0,0', '0,0'], zw)
         await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(300)
         tm = await pg.evaluate("() => { const b = [...document.querySelectorAll('nav button')]; return [Math.round(b[0].getBoundingClientRect().left), Math.round(b[b.length - 1].getBoundingClientRect().right)]; }")
         check('tabknoppen: op 1280 px binnen 612 px in het midden, op 360 px de hele breedte', tb[0] == (1280 - 612) // 2 and tb[1] == (1280 + 612) // 2 and tm == [0, 360], [tb, tm])
@@ -824,8 +836,17 @@ async def main():
             return [rg.length, ic.length, [...tl.querySelectorAll('.menuiconen')].map((r) => new Set([...r.children].map((x) => Math.round(x.getBoundingClientRect().top))).size).join('') === '1'.repeat(tl.querySelectorAll('.menuiconen').length), ic.every((x) => x.width >= 44 && x.height >= 44 && x.left >= mr.left && x.right <= mr.right), tl.querySelectorAll('.menuiconen').length, !rg.length || ic[0].top >= rg[rg.length - 1].bottom, mr.top >= 0 && mr.bottom <= innerHeight].join('/'); };
           window.__doen.toonScherm('doen'); await w(); document.getElementById('doenLinks').click(); await w(); uit.push(meet()); zoekMenuDicht();
           window.__doen.toonScherm('mappen'); await w(); document.getElementById('mapLinks').click(); await w(); uit.push(meet()); zoekMenuDicht(); window.__doen.toonScherm('doen'); await w(); return uit.join(); }''')
-        # Negen iconen op Lijsten, in drie rijen (eigenschappen; wanneer; vakjes en tag).
-        check('compact zoekmenu: Lijsten vier regels en drie rijen iconen (negen), Mappen één rij van vier; elke rij recht, iconen 44 px, binnen het menu en in beeld', r == '4/9/true/true/3/true/true,0/4/true/true/1/true/true', r)
+        # Negen iconen op Lijsten, in twee rijen (eigenschappen; wanneer, vakjes en tag).
+        # Weergave in het menu van de titelbalk: drie knopjes van 44 px op één regel, rechts van de naam, binnen het menu;
+        # de gekozen met een kader in de accentkleur.
+        r2 = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)); window.__doen.toonScherm('doen'); await w(); titelMenu(false); await w();
+          const m = document.getElementById('sorteerMenu'), rij = m.querySelector('.weergaverij'), mr = m.getBoundingClientRect(), nm = rij.querySelector('.nm').getBoundingClientRect();
+          const bs = [...rij.querySelectorAll('button')].map((b) => b.getBoundingClientRect()), gek = rij.querySelector('[aria-checked="true"]'), cs = getComputedStyle(gek);
+          const uit = [bs.length, bs.every((b) => Math.round(b.width) === 44 && Math.round(b.height) === 44 && Math.abs(b.top - bs[0].top) < 1 && b.left >= nm.right && b.right <= mr.right - 2),
+            cs.borderTopColor === getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || cs.borderTopColor !== 'rgba(0, 0, 0, 0)', mr.right <= document.documentElement.clientWidth].join('/');
+          titelMenuDicht(); return uit; }''')
+        check('menu: Weergave met drie knopjes van 44 px op één regel, rechts van de naam, binnen het menu en in beeld; de gekozen met een kader', r2 == '3/true/true/true', r2)
+        check('compact zoekmenu: Lijsten vier regels en twee rijen iconen (negen), Mappen één rij van vier; elke rij recht, iconen 44 px, binnen het menu en in beeld', r == '4/9/true/true/2/true/true,0/4/true/true/1/true/true', r)
         # Compact menu (12 dec): bovenaan vier iconen op één rij (elk minstens 44 px), de huidige stand met een kader;
         # daaronder de regels; het menu past in beeld, in licht en donker.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)), uit = []; window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w();
@@ -1060,11 +1081,11 @@ async def main():
           op(innerWidth / 2); await new Promise((x) => setTimeout(x, 30));
           const m = document.getElementById('sorteerMenu'), mr = m.getBoundingClientRect(), h = hd.getBoundingClientRect();
           const midden = Math.abs(Math.round((mr.left + mr.right) / 2 - innerWidth / 2)) <= 1;
-          const uit = [getComputedStyle(k, '::after').content === 'none' && Math.round(k.getBoundingClientRect().width) === 44, m.querySelectorAll('button').length, Math.round(mr.top - h.bottom) === 4, midden, mr.left >= 0 && mr.right <= innerWidth, [...m.querySelectorAll('button')].every((b) => Math.round(b.getBoundingClientRect().height) >= 48)];
+          const uit = [getComputedStyle(k, '::after').content === 'none' && Math.round(k.getBoundingClientRect().width) === 44, m.querySelectorAll(':scope > button, :scope > .weergaverij').length, Math.round(mr.top - h.bottom) === 4, midden, mr.left >= 0 && mr.right <= innerWidth, [...m.querySelectorAll(':scope > button, :scope > .weergaverij')].every((b) => Math.round(b.getBoundingClientRect().height) >= 48)];
           op(innerWidth / 2); op(innerWidth - 2); await new Promise((x) => setTimeout(x, 30)); const r2 = m.getBoundingClientRect(); uit.push(Math.round(innerWidth - r2.right) === 8);
           op(2); gekozen = oud; gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); sorteerKnop(); return uit; }''')
         r = ','.join(str(x).lower() for x in r) if isinstance(r, list) else r
-        check('menu van de titelbalk (7 dec, rechtsklik of lang indrukken): de sorteerknop 44 px zonder puntjes; keuzes (ook Acties en Notities, en Donker), 4 px onder de titelbalk, onder de muis, binnen het scherm (aan de rand 8 px ervan), regels 48 px; 15 dec: acht met Selecteren…', r == 'true,8,true,true,true,true,true', r)
+        check('menu van de titelbalk (7 dec, rechtsklik of lang indrukken): de sorteerknop 44 px zonder puntjes; keuzes (ook Acties en Notities, en Weergave), 4 px onder de titelbalk, onder de muis, binnen het scherm (aan de rand 8 px ervan), regels 48 px; acht met Selecteren…', r == 'true,8,true,true,true,true,true', r)
         # Een melding staat boven het schuivende deel en duwt het omlaag, ook als de lijst verschoven is (8 dec).
         r = await pg.evaluate("""async () => { const wasG = gekoppeld; gekoppeld = true; const hs = [];
           for (let i = 0; i < 40; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'ml' + String(100 + i), velden: { naam: 'Meldingproef ' + i } });
@@ -1112,7 +1133,7 @@ async def main():
           const hd = document.querySelector('header'), op = (x) => hd.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: x, clientY: 30 }));
           op(innerWidth / 2); await new Promise((x) => setTimeout(x, 30));
           const m = document.getElementById('sorteerMenu'), mr = m.getBoundingClientRect(), nm = [...m.querySelectorAll('.nm')];
-          const uit = [!nm.some((n) => /\\(Alt\\+/.test(n.textContent)), nm.every((n) => n.getBoundingClientRect().height < 30 && n.scrollWidth <= n.clientWidth + 1), [...m.querySelectorAll('button')].every((b) => b.scrollWidth <= b.clientWidth + 1 && Math.round(b.getBoundingClientRect().height) === 48), mr.left >= 0 && mr.right <= innerWidth];
+          const uit = [!nm.some((n) => /\\(Alt\\+/.test(n.textContent)), nm.every((n) => n.getBoundingClientRect().height < 30 && n.scrollWidth <= n.clientWidth + 1), [...m.querySelectorAll(':scope > button, :scope > .weergaverij')].every((b) => b.scrollWidth <= b.clientWidth + 1 && Math.round(b.getBoundingClientRect().height) === 48), mr.left >= 0 && mr.right <= innerWidth];
           op(2); window.matchMedia = mm; gekozen = oud; gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); sorteerKnop(); return uit.join(); }""")
         check('menu van de titelbalk (14 dec: zonder sneltoetsen): elke keuze op één regel van 48 px, niets afgekapt, binnen het scherm', r == 'true,true,true,true', r)
         # De pijl van volgende week (1 dec): aan beide kanten ongeveer even veel ruimte (2–4 px).

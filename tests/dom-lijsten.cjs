@@ -104,7 +104,7 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
     const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); };
     d.getElementById('doenLinks').click(); await stil(20);
-    controle('menu (12 dec, compact): regels / * @ = (waar), dan drie rijen iconen: eigenschappen ^ ! - >, wanneer . : & en vakjes en tag [ #; @ = Map en lijst', [...tl.querySelectorAll('.menuoptie')].map((b) => b.dataset.menu).join() === '/,*,@,=' && [...tl.querySelectorAll('.menuiconen')].map((r) => [...r.querySelectorAll('.menuicoon')].map((b) => b.dataset.menu).join('')).join('|') === '^!->|.:&|[#' && tl.querySelectorAll('.menuiconen.naregels').length === 1 && tl.lastElementChild.classList.contains('menuiconen') && [...tl.querySelectorAll('.menuicoon')].every((b) => b.querySelector('.nm.vh').textContent.length > 2) && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
+    controle('menu (12 dec, compact): regels / * @ = (waar), dan twee rijen iconen: eigenschappen ^ ! - > en wanneer, vakjes en tag . : & [ #; @ = Map en lijst', [...tl.querySelectorAll('.menuoptie')].map((b) => b.dataset.menu).join() === '/,*,@,=' && [...tl.querySelectorAll('.menuiconen')].map((r) => [...r.querySelectorAll('.menuicoon')].map((b) => b.dataset.menu).join('')).join('|') === '^!->|.:&[#' && tl.querySelectorAll('.menuiconen.naregels').length === 1 && tl.lastElementChild.classList.contains('menuiconen') && [...tl.querySelectorAll('.menuicoon')].every((b) => b.querySelector('.nm.vh').textContent.length > 2) && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
     tl.querySelector('[data-menu="@"]').click(); await stil(40);
     controle('@: Map? bovenaan (6 dec), dan de mappen, boven de balk; + uit', vak.value === '@' && opties() === 'Map?,Huis,Werk,Werk BV' && d.getElementById('doenPlus').classList.contains('uit'), opties());
     await typ('@we');
@@ -183,7 +183,7 @@ module.exports = async () => {
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(30);
     d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .naar').click(); await stil(40);
     knop.click(); await stil(20);
-    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, > (volgen), op de tweede rij . (vandaag), : (morgen) en & (herhaal), op de derde [ (vakjes) en #', menu() === '*,^,!,-,>,.,:,&,[,#' && [...tl.querySelectorAll('.menuiconen')].map((r) => r.children.length).join() === '5,3,2' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
+    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, > (volgen), op de tweede rij . (vandaag), : (morgen), & (herhaal), [ (vakjes) en #', menu() === '*,^,!,-,>,.,:,&,[,#' && [...tl.querySelectorAll('.menuiconen')].map((r) => r.children.length).join() === '5,5' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
     tl.querySelector('[data-menu="#"]').click(); await stil(20);
     vak.value = '#buiten'; vak.dispatchEvent(new w.Event('input')); await stil(30);
     const treffers = () => [...d.querySelectorAll('#mapTreffers .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
@@ -841,7 +841,7 @@ module.exports = async () => {
     controle('de sorteerknop is een wisselknop (geen menu meer, 7 dec); standaard Per lijst, A–Z', !k.hasAttribute('aria-haspopup') && m.hidden && k.getAttribute('aria-label') === 'Sorteren: A–Z' && /lijst:l1111/.test(blokken()), k.getAttribute('aria-label'));
     await kopMenu(w, d);
     const rij = () => [...m.querySelectorAll('button')].map((b) => b.dataset.wat + (b.getAttribute('aria-checked') === 'true' ? '*' : '') + (b.classList.contains('groep') ? '^' : '')).join();
-    controle('tik: menu met Op datum / A–Z en (6 dec: daaronder) Per lijst / Eén lijst, de huidige aangevinkt', !m.hidden && m.getAttribute('role') === 'menu' && [...m.querySelectorAll('button')].every((b) => /^menuitem(radio|checkbox)?$/.test(b.getAttribute('role'))) && rij() === 'datum,az*,lijst*^,plat,acties*^,notities*,kies^,donker^' && !!m.querySelector('[aria-checked="true"] .vink'), rij());
+    controle('tik: menu met Op datum / A–Z en (6 dec: daaronder) Per lijst / Eén lijst, de huidige aangevinkt', !m.hidden && m.getAttribute('role') === 'menu' && [...m.querySelectorAll('button')].every((b) => /^menuitem(radio|checkbox)?$/.test(b.getAttribute('role'))) && rij() === 'datum,az*,lijst*^,plat,acties*^,notities*,kies^,even:licht,even:donker,even:*' && !!m.querySelector('[aria-checked="true"] .vink'), rij());
     await kopMenu(w, d);
     controle('nog eens: dicht', m.hidden);
     { const k2 = d.querySelector('[data-blok="lijst:l2222"] .lijstkies'); k2.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); k2.click(); } await stil(20);
@@ -871,14 +871,14 @@ module.exports = async () => {
     d.getElementById('tab-mappen').click(); await stil(30);
     w.__doen.mapOpenen(huis); await stil(40); w.__doen.lijstOpenen('l1111'); await stil(40);
     await kopMenu(w, d);
-    controle('lijstscherm: alleen Op datum en A–Z', rij() === 'datum,az*,donker^' && k.getAttribute('aria-label') === 'Sorteren: A–Z', rij());
+    controle('lijstscherm: alleen Op datum en A–Z', rij() === 'datum,az*,even:licht,even:donker,even:*' && k.getAttribute('aria-label') === 'Sorteren: A–Z', rij());
     await kopMenu(w, d);
     w.__doen.lijstSluiten(); await stil(30);
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'p0005', velden: { naam: 'Kast', datum: v } }, { actie: 'nieuw', soort: 'item', id: 'p0006', velden: { naam: 'Hek', prio: 'laag' } }, { actie: 'nieuw', soort: 'item', id: 'p0007', velden: { naam: 'Zeep', prio: 'hoog' } }], huis)); await stil(30);
     if (!w.__doen.mapSchermStand.losOpen) { d.querySelector('#mapLos .kopbalk').click(); await stil(30); }
     const los = () => [...d.querySelectorAll('#mapLos .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
     await kopMenu(w, d);
-    controle('mapscherm: de sorteerknop staat er; het menu met alleen de volgorde (2 dec, middag)', !k.hidden && rij() === 'datum,az*,donker^', rij());
+    controle('mapscherm: de sorteerknop staat er; het menu met alleen de volgorde (2 dec, middag)', !k.hidden && rij() === 'datum,az*,even:licht,even:donker,even:*', rij());
     await kopMenu(w, d);
     controle('mapscherm, A–Z: Lijst? op naam, belangrijk boven, onbelangrijk onder', los() === 'Zeep,Appel,Kast,Hek', los());
     await sorteerKies(w, d, 'datum');
@@ -887,7 +887,7 @@ module.exports = async () => {
     w.__doen.mapSluiten(); await stil(30);
     w.eval("gekozen = ''; afgeleid(); toonScherm('doen'); tekenLijsten()"); await stil(30);
     await kopMenu(w, d);
-    controle('Zonder map: alleen de volgorde (en Acties/Notities); geen plat blok', rij() === 'datum,az*,acties*^,notities*,kies^,donker^' && !/plat/.test(blokken()), rij() + ' | ' + blokken());
+    controle('Zonder map: alleen de volgorde (en Acties/Notities); geen plat blok', rij() === 'datum,az*,acties*^,notities*,kies^,even:licht,even:donker,even:*' && !/plat/.test(blokken()), rij() + ' | ' + blokken());
     w.close();
   }
   if (deel('5zDC titelbalk: menu met lang indrukken of rechtsklikken, op elk scherm; de sorteerknop wisselt (7 dec)')) {
@@ -899,7 +899,7 @@ module.exports = async () => {
     const m = d.getElementById('sorteerMenu'), k = d.getElementById('sorteren');
     const rij = () => [...m.querySelectorAll('button')].map((b) => b.dataset.wat).join();
     const tegen = await kopMenu(w, d, 120);
-    controle('rechtsklik op de titelbalk: het menu (geen menu van de browser), onder de muis; op Lijsten alles', !m.hidden && tegen && rij() === 'datum,az,lijst,plat,acties,notities,kies,donker' && /^\d+px$/.test(m.style.left), rij() + ' ' + m.style.left);
+    controle('rechtsklik op de titelbalk: het menu (geen menu van de browser), onder de muis; op Lijsten alles', !m.hidden && tegen && rij() === 'datum,az,lijst,plat,acties,notities,kies,even:licht,even:donker,even:' && /^\d+px$/.test(m.style.left), rij() + ' ' + m.style.left);
     await kopMenu(w, d);
     const voor = k.getAttribute('aria-label'); k.click(); await stil(30);
     controle('een tik op de sorteerknop: wisselt A–Z en op datum, geen menu', m.hidden && voor === 'Sorteren: A–Z' && k.getAttribute('aria-label') === 'Sorteren: op datum' && w.eval('sorteerDatum'), k.getAttribute('aria-label'));
@@ -914,13 +914,13 @@ module.exports = async () => {
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     d.getElementById('tab-mappen').click(); await stil(30);
     await kopMenu(w, d);
-    controle('Mappen: het menu met alleen Donker', !m.hidden && rij() === 'donker', rij());
-    m.querySelector('button').click(); await stil(30);
+    controle('Mappen: het menu met alleen Weergave', !m.hidden && rij() === 'even:licht,even:donker,even:', rij());
+    m.querySelector('[data-wat="even:donker"]').click(); await stil(30);
     controle('Donker vanuit het menu op Mappen: aan', d.documentElement.classList.contains('donker'));
-    await kopMenu(w, d); m.querySelector('button').click(); await stil(30);
+    m.querySelector('[data-wat="even:"]').click(); await stil(30); w.eval('titelMenuDicht()'); await stil(10);
     w.__doen.gedaanOpenen(); await stil(30);
     await kopMenu(w, d);
-    controle('Gedaan: het menu met alleen Donker', !m.hidden && rij() === 'donker', rij());
+    controle('Gedaan: het menu met alleen Weergave', !m.hidden && rij() === 'even:licht,even:donker,even:', rij());
     { d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
       const mk = d.getElementById('kopMenuKnop'); mk.focus(); mk.dispatchEvent(new w.MouseEvent('click', { bubbles: true, detail: 0 })); await stil(30);
       controle('toetsenbord en schermlezer: de knop Menu (aria-haspopup) opent het menu, de focus erin (review 7 dec)', mk.getAttribute('aria-haspopup') === 'menu' && !m.hidden && m.contains(d.activeElement));
@@ -1202,7 +1202,7 @@ module.exports = async () => {
     const r = (x) => m.querySelector('[data-wat="' + x + '"]');
     controle('sorteermenu op Lijsten: Acties en Notities als vinkjes, standaard aan', !!r('acties') && r('acties').getAttribute('role') === 'menuitemcheckbox' && r('acties').getAttribute('aria-checked') === 'true' && r('notities').getAttribute('aria-checked') === 'true');
     const volg = [...m.querySelectorAll('button')].map((b) => b.dataset.wat + (b.classList.contains('groep') ? '|' : '')).join();
-    controle('sorteermenu (6 dec): eerst Op datum en A–Z, dan (lijn) Per lijst en Eén lijst, dan (lijn) Acties en Notities, dan (lijn) Selecteren… (15 dec)', volg === 'datum,az,lijst|,plat,acties|,notities,kies|,donker|', volg);
+    controle('sorteermenu (6 dec): eerst Op datum en A–Z, dan (lijn) Per lijst en Eén lijst, dan (lijn) Acties en Notities, dan (lijn) Selecteren… (15 dec)', volg === 'datum,az,lijst|,plat,acties|,notities,kies|,even:licht,even:donker,even:', volg);
     await kopMenu(w, d);
     controle('Alles: acties en notities; teller Alles 4, Ooit 3 (notities tellen mee)', namen() === 'Gras,Maten,Ooitje,Recept' && tal('alles') === '4' && tal('ooit') === '3', namen() + ' ' + tal('alles') + '/' + tal('ooit'));
     (w.__doen.lijstenStand.filter = 'ooit', w.__doen.tekenLijsten()); await stil(20);

@@ -1902,3 +1902,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Volledige reeks: groen op twee na. Een archieftest verwachtte Bewaren als tekst nog direct naast het kruisje;
   die test is bijgewerkt. Deel 5zEQ (sync, 3000 regels opruimen met een tweede venster) faalde één keer onder de
   last van de reeks; los drie keer groen; niet geraakt door deze versie.
+
+## 18hr — 1352962-009: Weergave en het zoekblok (18 dec)
+- Licht/donker (keuzes: menu A, rondgang B, blijven B): menu, knop, Alt+D en gebaar zetten een tijdelijke stand
+  (donker.even: licht, donker of leeg = Volg instelling) over de instelling heen; de instelling verandert niet meer.
+  Menu: de regel Weergave met drie knopjes (weergaveRij), het menu blijft open. Knop: zon, maan of de halve cirkel
+  (nieuw icoon LICHTDONKER). Rondgang: Volg → het andere uiterlijk → het eigen uiterlijk vast → Volg. De stand blijft tot
+  Volg instelling of een keuze in Instellingen; ook in de kopie voor het kopscript (e). donkerVolgens: wat de
+  instelling zelf geeft. Weg: ZON_IC, isDonker, de tak donker in sorteerKiezen.
+- Zoeken op Lijsten: in het blok Gedaan / Archief eerst wat je volgt, dan de rest.
+- Tests: kern (tijdelijke stand, kopscript met e), 5zD7 herschreven, menutests (Weergave), 5zGE; opmaak (de regel
+  Weergave); mutaties.
+- Na het testen: de notitie gaan bewerken (focus, nog zonder wijziging) haalt meteen ook het geel in de naam weg
+  (de leesstand verdwijnt dan toch). Zoekmenu toch in twee rijen: eigenschappen, en wanneer met vakjes en tag.
+- Tabbalk net boven 640 px (venster smaller dan de inhoud): de knoppen samen niet breder dan de kaarten (was 8 px aan
+  elke kant). Een zwevende melding staat midden boven de kaarten, binnen main zonder zijn scrollbalk (stond 8 px te ver
+  naar rechts op de laptop). Gemeten op 390, 640, 660, 700, 900 en 1280 px.

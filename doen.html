@@ -2,14 +2,14 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-ob9eKdK82nAnp8+5AlxGmtoL0n9lCNucuSTDKqqGltI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-XaHuVLj+02gdEu0J7nzKfh0yiL/OuSqRGZk30pbCXyQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
 <title>Doen</title>
 <link rel="manifest" href="manifest.json">
 <script>/* Niet in een frame van een andere site (frame-ancestors werkt niet in een meta-CSP): dan niets tonen. */try{if(window.top!==window.self)document.documentElement.hidden=true}catch(e){document.documentElement.hidden=true}
-(()=>{try{const d=JSON.parse(localStorage.getItem('doen.donker')||'{}'),n=new Date(),p=(v)=>String(v).padStart(2,'0'),t=((n.getHours()*60+n.getMinutes())*60+n.getSeconds())*1e3+n.getMilliseconds(),o=(w)=>Array.isArray(w)&&w.length===2&&w.every(Number.isFinite)&&w[0]!==w[1]&&(w[0]<w[1]?t>=w[0]&&t<w[1]:t>=w[0]||t<w[1]),h=(s)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s)?(+s.slice(0,2)*60+ +s.slice(3))*6e4:NaN;if(d.s==='aan'||d.s==='systeem'&&matchMedia('(prefers-color-scheme: dark)').matches||d.s==='tijd'&&o([h(d.v),h(d.t)])||d.s==='zon'&&!!d.z&&o(d.z[n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())]))document.documentElement.classList.add('donker')}catch(e){}})()</script>
+(()=>{try{const d=JSON.parse(localStorage.getItem('doen.donker')||'{}'),n=new Date(),p=(v)=>String(v).padStart(2,'0'),t=((n.getHours()*60+n.getMinutes())*60+n.getSeconds())*1e3+n.getMilliseconds(),o=(w)=>Array.isArray(w)&&w.length===2&&w.every(Number.isFinite)&&w[0]!==w[1]&&(w[0]<w[1]?t>=w[0]&&t<w[1]:t>=w[0]||t<w[1]),h=(s)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s)?(+s.slice(0,2)*60+ +s.slice(3))*6e4:NaN;if(d.e==='donker'||d.e!=='licht'&&(d.s==='aan'||d.s==='systeem'&&matchMedia('(prefers-color-scheme: dark)').matches||d.s==='tijd'&&o([h(d.v),h(d.t)])||d.s==='zon'&&!!d.z&&o(d.z[n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())])))document.documentElement.classList.add('donker')}catch(e){}})()</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   html:not(.klaar) body{visibility:hidden} /* tot het grote script loopt; het kopscript heeft donker dan al gezet */
@@ -104,6 +104,13 @@
   #sorteerMenu button svg{flex:none}
   #sorteerMenu .nm{white-space:nowrap} /* elke keuze op één regel, ook met de sneltoets erachter */
   #sorteerMenu button[role="menuitemradio"][aria-checked="true"]{font-weight:700}
+  /* Weergave: drie knopjes op één regel; na de regels hierboven, zodat die de knopjes niet overschrijven. */
+  #sorteerMenu .weergaverij{display:flex;align-items:center;gap:4px;box-sizing:border-box;height:48px;padding:0 6px 0 14px;border-bottom:1px solid var(--lijn);font-size:18px;color:var(--tekst)}
+  #sorteerMenu .weergaverij.groep{border-top:2px solid var(--tint)}
+  #sorteerMenu .weergaverij:last-child{border-bottom:0}
+  #sorteerMenu .weergaverij .nm{flex:1;margin-right:8px}
+  #sorteerMenu .weergaverij button{width:44px;min-height:44px;height:44px;padding:0;justify-content:center;border-radius:var(--r);border:2px solid transparent;background:transparent}
+  #sorteerMenu .weergaverij button[aria-checked="true"]{border-color:var(--accent)}
   #sorteerMenu .vink{margin-left:auto}
   #wolk svg{flex-shrink:0}
   /* Weergave (per apparaat): Tabbalk uit (de kop wisselt tussen Lijsten en Mappen, het wolkje
@@ -461,7 +468,7 @@
   .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid var(--geel)}
   nav{flex-shrink:0;height:44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--oppervlak);border-top:1px solid var(--lijn);padding-bottom:env(safe-area-inset-bottom);/* Op een breed scherm (laptop) de knoppen samen even breed als de inhoud, de balk zelf over de hele breedte. */
       justify-content:center}
-  @media (min-width:640px){nav{grid-template-columns:repeat(4,minmax(0,calc(var(--inhoud) / 4)))}} /* samen de breedte van de inhoud */
+  @media (min-width:640px){nav{grid-template-columns:repeat(4,minmax(0,calc(min(var(--inhoud),100% - 28px) / 4)))}} /* samen de breedte van de kaarten, ook net boven 640 px (14 px rand) */
   /* Laptop: dezelfde ruimte voor de scrollbalk als de lijst (midden), zodat zoekbalk en tabbalk recht onder de inhoud
      staan (scheelde 7 px). Telefoon: scrollbalk over de inhoud heen, dus geen ruimte en geen verschil. */
   .onderbalk,nav{overflow-y:hidden;scrollbar-gutter:stable}
@@ -962,7 +969,7 @@
     <span id="wolkTekst">—</span>
   </button>
   <!-- Van rechts naar links (7 dec): Gedaan, sorteren, Per lijst / Eén lijst, licht/donker. -->
-  <!-- Weergave Licht/donker in de titelbalk (7 dec): het icoon toont de huidige stand, een tik wisselt. -->
+  <!-- Licht/donker in de titelbalk: het icoon toont de stand (licht, donker, volg instelling), een tik gaat verder. -->
   <button id="kopDonker" type="button" hidden></button>
   <!-- Smal venster (8 dec): alleen als geïnstalleerde app; een tik wisselt smal en de vorige grootte. Rechts van licht/donker. -->
   <button id="kopSmal" type="button" aria-keyshortcuts="Alt+S" hidden></button>
@@ -1118,7 +1125,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352962-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352962-009</div>
   </section>
 </main>
 
@@ -1240,6 +1247,7 @@ const ICOON = {
   INBOX_LIJN: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"></path><path d="M3 13h5l1.5 2.5h5L16 13h5"></path></svg>' },
   /* Licht en donker in de titelbalk. */
   ZON: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg>' },
+  LICHTDONKER: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="¤" stroke="none"></path></svg>' },
   MAAN: { m: 22, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"></path></svg>' },
   PRULLENBAK: { m: 24, k: KLEUR.rood, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>' },
   HERHAAL_IC: { m: 16, w: '2.2', k: 'currentColor', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path></svg>' },
@@ -3830,11 +3838,15 @@ const ZON_VERSCHUIF = [-60, -30, 0, 30, 60];
 const UUR_MIN = /^([01]\d|2[0-3]):[0-5]\d$/;
 /* De tijden per half uur (Donker op tijd): 00:00, 00:30 … 23:30. */
 const HALF_UUR = Array.from({ length: 48 }, (_, i) => tweeCijfers(i >> 1) + (i % 2 ? ':30' : ':00'));
-let donker = { stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0 };
+/* even: een tijdelijke stand over de instelling heen ('licht' of 'donker'; '' = volg de instelling). Gezet met het menu,
+   de knop in de titelbalk, Alt+D of het gebaar; blijft tot je Volg instelling kiest of de instelling verandert. */
+const DONKER_EVEN = ['', 'licht', 'donker'];
+let donker = { stand: 'uit', van: '21:00', tot: '07:00', zonVan: 0, zonTot: 0, even: '' };
 function donkerLezen(v) {
   const o = v && typeof v === 'object' ? v : {};
   donker = { stand: DONKER_STANDEN.indexOf(o.stand) !== -1 ? o.stand : 'uit', van: UUR_MIN.test(o.van) ? o.van : '21:00', tot: UUR_MIN.test(o.tot) ? o.tot : '07:00',
-    zonVan: ZON_VERSCHUIF.indexOf(o.zonVan) !== -1 ? o.zonVan : 0, zonTot: ZON_VERSCHUIF.indexOf(o.zonTot) !== -1 ? o.zonTot : 0 };
+    zonVan: ZON_VERSCHUIF.indexOf(o.zonVan) !== -1 ? o.zonVan : 0, zonTot: ZON_VERSCHUIF.indexOf(o.zonTot) !== -1 ? o.zonTot : 0,
+    even: DONKER_EVEN.indexOf(o.even) !== -1 ? o.even : '' };
 }
 /* Plaats per tijdzone (de stad van die tijdzone, uit de openbare tijdzonedatabase: zone.tab, zone1970.tab en hun
    aliassen), voor Zon zonder om de locatie te vragen. Pas ingelezen als het nodig is. */
@@ -3877,6 +3889,11 @@ function donkerMomenten(nu) {
 function systeemDonker() { try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } }
 /* Nu donker? En wanneer wisselt het (ms vanaf nu, of null)? Bij gelijke van en tot: nooit donker. */
 function donkerNu(nu = new Date()) {
+  if (donker.even) return { donker: donker.even === 'donker', wissel: null };
+  return donkerVolgens(nu);
+}
+/* Wat de instelling zelf geeft (zonder de tijdelijke stand). */
+function donkerVolgens(nu = new Date()) {
   if (donker.stand === 'aan') return { donker: true, wissel: null };
   if (donker.stand === 'systeem') return { donker: systeemDonker(), wissel: null };
   if (donker.stand !== 'tijd' && donker.stand !== 'zon') return { donker: false, wissel: null };
@@ -3890,7 +3907,7 @@ function donkerNu(nu = new Date()) {
 const DONKER_KOPIE = 'doen.donker';
 function donkerKopie(nu = new Date()) {
   const ms = (x) => ((x.getHours() * 60 + x.getMinutes()) * 60 + x.getSeconds()) * 1e3 + x.getMilliseconds(), twee = (v) => String(v).padStart(2, '0');
-  const o = { s: donker.stand, v: donker.van, t: donker.tot };
+  const o = { s: donker.stand, v: donker.van, t: donker.tot, e: donker.even };
   if (donker.stand === 'zon') {
     const p = plaatsVanTijdzone(eigenTijdzone());
     o.z = {};
@@ -7932,6 +7949,9 @@ const zwevend = document.createElement('div'); zwevend.id = 'zwevend'; document.
 function meldingZweven(el) {
   if (!el || el.querySelector('.knoppen button') || el.classList.contains('fout')) return;
   zwevend.style.top = Math.round(document.querySelector('header').getBoundingClientRect().bottom) + 'px';
+  /* Midden boven de kaarten: binnen main zonder zijn scrollbalk (anders een halve scrollbalk te ver naar rechts). */
+  const mn = document.querySelector('main'), r = mn.getBoundingClientRect();
+  zwevend.style.left = Math.round(r.left) + 'px'; zwevend.style.right = Math.max(0, Math.round(innerWidth - r.left - mn.clientWidth)) + 'px';
   if (el.parentNode !== zwevend) zwevend.appendChild(el);
 }
 function meldingTijdelijk(id) { const el = $(id), keer = el && el.dataset.keer; meldingZweven(el); setTimeout(() => { const nu = $(id); if (nu && nu.dataset.keer === keer) meldingWeg(id); }, ONGEDAAN); }
@@ -10347,21 +10367,26 @@ function indelingKnop() {
   k.setAttribute('aria-label', 'Eén lijst'); k.setAttribute('aria-pressed', aan);
   k.innerHTML = icoon(platLijst ? 'PLAT_IC' : 'LIJST_IC', { kleur: KLEUR.wit });
 }
-/* Licht/donker: in de titelbalk (instelling) en onderaan het sorteermenu. Het icoon toont de huidige stand (zon of
-   maan); een tik zet Donker op Aan of Uit (een stand Op tijd, Zon of Systeem vervalt dan). */
-const ZON_IC = (k) => icoon('ZON', { kleur: k });
+/* Licht/donker: de knop in de titelbalk (instelling), Weergave in het menu van de titelbalk, Alt+D en het gebaar. Ze
+   zetten alleen een tijdelijke stand (donker.even); de instelling blijft. Knop, Alt+D en gebaar gaan de drie standen
+   rond, zo dat elke tik iets laat zien: Volg instelling → het andere uiterlijk → het eigen uiterlijk (vast) → Volg. */
 const MAAN_IC = (k) => icoon('MAAN', { kleur: k });
-const isDonker = () => document.documentElement.classList.contains('donker');
-function donkerWissel() { donkerZetten({ stand: isDonker() ? 'uit' : 'aan' }); }
+function donkerWissel() {
+  const eigen = donkerVolgens().donker ? 'donker' : 'licht', ander = eigen === 'donker' ? 'licht' : 'donker';
+  donkerEven(!donker.even ? ander : donker.even === ander ? eigen : '');
+}
+function donkerEven(e) { if (DONKER_EVEN.indexOf(e) !== -1 && e !== donker.even) donkerZetten({ even: e }); }
+const DONKER_EVEN_NAAM = { licht: 'Licht', donker: 'Donker', '': 'Volg instelling' };
+const DONKER_EVEN_IC = (e, k) => icoon(e === 'licht' ? 'ZON' : e === 'donker' ? 'MAAN' : 'LICHTDONKER', { kleur: k });
 function donkerKnop() {
   const k = $('kopDonker');
   k.hidden = !titelDonker;
   if (k.hidden) return;
-  /* Een wisselknop: de naam zegt wat hij doet, aria-pressed de stand ; het icoon toont de stand. */
-  const aan = String(isDonker());
-  if (k.getAttribute('aria-pressed') === aan) return;
-  k.setAttribute('aria-label', 'Donker'); k.setAttribute('aria-pressed', aan);
-  k.innerHTML = isDonker() ? MAAN_IC(KLEUR.wit) : ZON_IC(KLEUR.wit);
+  /* Het icoon toont de stand: zon, maan, of de halve cirkel (volg de instelling); de naam zegt welke. */
+  const st = donker.even;
+  if (k.dataset.st === st && k.firstChild) return;
+  k.dataset.st = st; k.setAttribute('aria-label', 'Weergave: ' + DONKER_EVEN_NAAM[st]);
+  k.innerHTML = DONKER_EVEN_IC(st, KLEUR.wit);
 }
 $('kopDonker').addEventListener('click', donkerWissel);
 /* Smal venster (voor de laptop; een rondgang): rechts, links, normaal en weer rechts. Rechts en links: zo
@@ -10748,7 +10773,7 @@ const TOETSEN = [
   ['Periodes en schakelaars', [['Alt+5 … Alt+8', 'De vier periodes, van links naar rechts (Gedaan: Alt+5 alles)'], ['Alt+,  Alt+.', 'Vorige en volgende periode'], ['Alt+H', 'Herhaal aan of uit'], ['Alt+V', 'Vlag aan of uit (Gedaan)']]],
   ['In de lijst', [['Alt+J', 'Naar de eerste regel (ook: pijl omlaag in het zoekvak)'], ['↓  ↑  Home  End', 'Door de regels en koppen'], ['Enter', 'Openen'], ['Spatie', 'Afronden'], ['Shift+Spatie', 'Afronden en volgen'],
     ['^  !  -', 'Vastzetten, belangrijk, onbelangrijk (nog een keer: terug)'], ['U  I  L  R', 'Uitstellen, inbox, welke lijst, leesvenster'], ['Delete', 'Verwijderen'], ['←  →', 'Op een kop: blok dicht of open'], ['Menutoets  Shift+F10', 'Het menu van de regel'], ['Escape', 'Terug naar het zoekvak'], ['Typen', 'Gaat naar het zoekvak']]],
-  ['Weergave', [['Alt+O', 'Sorteren: op datum of A–Z'], ['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht of donker'], ['Alt+S', 'Smal venster']]],
+  ['Weergave', [['Alt+O', 'Sorteren: op datum of A–Z'], ['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht, donker of volg instelling'], ['Alt+S', 'Smal venster']]],
   ['Bewerkscherm', [['Alt+N', 'Naar de notitie'], ['Alt+L', 'Datum bovenaan (log)'], ['Alt+D  Alt+T', 'Datum, tijd op de plek van de cursor'],
     ['Enter', 'Op de notitie: bewerken'], ['#  Tab  ↓ ↑ Enter', 'In de notitie: tag aanvullen of kiezen'], ['Escape', 'In de notitie: bewerken stoppen (nog eens: sluiten)']]],
   ['Selecteren in Gedaan', [['Shift+klik', 'Alles tussen de laatst aangevinkte en deze regel'], ['Ctrl+A', 'Alles kiezen'], ['Delete', 'Gekozen regels verwijderen'], ['Escape', 'Stoppen']]],
@@ -10828,7 +10853,6 @@ function kopMenuTerug() { const t = kopMenu.terug; kopMenu.terug = null; if (t &
 function sorteerKiezen(wat) {
   const metFocus = $('sorteerMenu').contains(document.activeElement); // gekozen met het toetsenbord: daarna terug op de knop
   titelMenuDicht();
-  if (wat === 'donker') { donkerWissel(); if (metFocus) kopMenuTerug(); return; }
   if (wat === 'smal') { smalWissel(); if (metFocus) kopMenuTerug(); return; }
   if (wat === 'zoek') { zoekVakFocus(); return; }
   if (wat === 'toetsen') { sneltoetsenTonen(); return; }
@@ -10860,11 +10884,12 @@ function titelMenu(toetsen, x) {
     .concat(indelingKiesbaar() ? [['lijst', LIJST_IC, 'Per lijst', !platLijst, '', true], ['plat', PLAT_IC, 'Eén lijst', platLijst]] : [])
     .concat(opLijsten ? [['acties', ACTIE_IC, 'Acties', toonActies, 'vak', true], ['notities', NOT_IC, 'Notities', toonNotities, 'vak']] : [])
     .concat(opLijsten && gekoppeld && !lijstenStand.kies ? [['kies', icoon('HOKJE', { kleur: ACCENT, maat: 22 }), 'Selecteren…', false, 'doe', true]] : []) // meer tegelijk bewaren als tekst
-    .concat([['donker', MAAN_IC(ACCENT), 'Donker', isDonker(), 'vak', true]]) // licht/donker wisselen
+    .concat([['donker', '', 'Weergave', false, 'drie', true]]) // licht, donker of volg de instelling: drie knopjes op één regel
     .concat(metMuis() && zoekVak() ? [['zoek', icoon('LOEP', { kleur: ACCENT }), 'Zoeken', false, 'doe', true]] : []) // geen sneltoetsen in de menu's (rustiger); ze staan in het overzicht
     .concat(metMuis() ? [['toetsen', icoon('TOETSEN_IC', { kleur: ACCENT }), 'Sneltoetsen', false, 'doe']] : []) // het overzicht
     .concat(smalNu() ? [['smal', icoon(SMAL_ICOON[smalStand]), 'Smal venster', false, 'doe']] : []); // een opdracht, geen schakelaar: elke keuze gaat een stand verder; het icoon toont de stand van nu
   rijen.forEach(([wat, ic, naam, aan, vak, groep], i) => {
+    if (vak === 'drie') { m.appendChild(weergaveRij(naam, groep && i > 0)); return; }
     const b = document.createElement('button');
     b.type = 'button'; if (vak === 'doe') b.setAttribute('role', 'menuitem'); else { b.setAttribute('role', vak ? 'menuitemcheckbox' : 'menuitemradio'); b.setAttribute('aria-checked', String(aan)); } b.dataset.wat = wat;
     if (groep && i > 0) b.className = 'groep';
@@ -10881,6 +10906,22 @@ function titelMenu(toetsen, x) {
   const b = m.offsetWidth || 230; // pas zichtbaar te meten
   m.style.left = Math.round(Math.max(8, x == null ? vw - 8 - b : Math.min(vw - 8 - b, x - b / 2))) + 'px';
   if (toetsen) (m.querySelector('[aria-checked="true"]') || m.querySelector('button')).focus();
+}
+/* Weergave in het menu van de titelbalk: Licht, Donker en Volg instelling als drie knopjes op één regel (een groep
+   keuzerondjes); de gekozen met een kader. Een keuze sluit het menu niet: je ziet meteen het effect. */
+function weergaveRij(naam, groep) {
+  const r = document.createElement('div'); r.className = 'weergaverij' + (groep ? ' groep' : ''); r.setAttribute('role', 'group');
+  const l = document.createElement('span'); l.className = 'nm'; l.textContent = naam; l.id = 'weergaveNaam'; r.appendChild(l);
+  r.setAttribute('aria-labelledby', 'weergaveNaam');
+  for (const e of ['licht', 'donker', '']) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.dataset.wat = 'even:' + e;
+    b.setAttribute('aria-label', DONKER_EVEN_NAAM[e]); b.title = DONKER_EVEN_NAAM[e];
+    const bij = () => { b.setAttribute('aria-checked', String(donker.even === e)); b.innerHTML = DONKER_EVEN_IC(e, ACCENT); };
+    bij(); b.bij = bij;
+    b.addEventListener('click', () => { donkerEven(e); for (const x of r.querySelectorAll('button')) x.bij(); });
+    r.appendChild(b);
+  }
+  return r;
 }
 /* De sorteerknop: een tik wisselt A–Z en op datum. */
 $('sorteren').addEventListener('click', () => sorteringWisselen());
@@ -11492,8 +11533,9 @@ function gedaanZoekStand() {
 }
 /* Het blok Gedaan / Archief bij zoeken (Lijsten, en per map bij zoeken in alle mappen): de gevonden gedane regels, geel
    gemarkeerd, hooguit per keer met Toon meer; inklapbaar. Een tik opent het venster zoals in Gedaan (een andere map:
-   eerst die map kiezen). b: de map bij zoeken in alle mappen. */
-function gedaanZoekBlok(doel, rs, q, b, dicht) {
+   eerst die map kiezen). Wat je volgt staat bovenaan, verder de volgorde van Gedaan. b: de map bij zoeken in alle mappen. */
+function gedaanZoekBlok(doel, rs0, q, b, dicht) {
+  const rs = rs0.filter((x) => x.volg).concat(rs0.filter((x) => !x.volg));
   const sleutel = (dicht ? 'zoekgedaan-vol' : 'zoekgedaan') + (b === undefined ? '' : ':' + b); // dicht: standaard ingeklapt
   const open = !blokDicht(sleutel), vandaag = datumTekst(new Date());
   const sec = document.createElement('section'); sec.className = 'blok zoekgedaan'; sec.dataset.blok = sleutel;
@@ -11575,7 +11617,7 @@ function zoekMenuDicht() {
   tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Tags'); tagLijst.dataset.soort = 'tags';
 }
 /* Het zoekmenu van een balk (compact): regels met tekst voor waar je zoekt, daaronder rijen iconen voor de
-   kenmerken (wat je zoekt) en de tag; rijen: een lijst van rijen (eigenschappen; wanneer; vinkvakjes en tag). Een keuze
+   kenmerken (wat je zoekt) en de tag; rijen: een lijst van rijen (eigenschappen; wanneer, vinkvakjes en tag). Een keuze
    is een teken, of [teken, eigen naam] als het teken op dit scherm iets
    anders zoekt (^ in Mappen). Een keuze zet het teken in het (lege) vak; nog een teken erbij typ je. */
 function zoekMenu(knop, vak, regels, rijen) {
@@ -12090,13 +12132,13 @@ function linksKnop(knopId, vakId, opnieuwTekenen, menuTik) {
 }
 /* Buiten het menu tikken of Escape: dicht. */
 document.addEventListener('pointerdown', (e) => { if (zoekMenuOpen && !tagLijst.contains(e.target) && !zoekMenuOpen.contains(e.target)) zoekMenuDicht(); }, true);
-linksKnop('doenLinks', 'doenTekst', tekenLijsten, () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', ['*', 'In favoriete mappen'], '@', '='], [['^', '!', '-', '>'], ['.', ':', '&'], ['[', '#']]));
+linksKnop('doenLinks', 'doenTekst', tekenLijsten, () => zoekMenu($('doenLinks'), $('doenTekst'), ['/', ['*', 'In favoriete mappen'], '@', '='], [['^', '!', '-', '>'], ['.', ':', '&', '[', '#']]));
 /* Gedaan: alle mappen, volgen, herhaal, open vinkvakjes en tag. Een regel in het archief bewaart geen prioriteit of
    punaise en heeft geen datum meer om op te zoeken, dus ^ ! - . : zijn er niet. */
-linksKnop('gedaanLinks', 'gedaanZoek', () => tekenLog(), () => zoekMenu($('gedaanLinks'), $('gedaanZoek'), ['/', ['*', 'In favoriete mappen']], [['>'], ['&'], ['[', '#']]));
+linksKnop('gedaanLinks', 'gedaanZoek', () => tekenLog(), () => zoekMenu($('gedaanLinks'), $('gedaanZoek'), ['/', ['*', 'In favoriete mappen']], [['>'], ['&', '[', '#']]));
 /* Mappen: * (favoriete mappen), ^ (mappen waar iets vastgezet in beeld staat; de universal pin) en # (tags in de
    notities van de mappen); het map- en lijstscherm: ^ ! - en #. */
-linksKnop('mapLinks', 'mapTekst', mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), [], mapSchermStand.id ? [[['*', 'Favoriete lijsten'], '^', '!', '-', '>'], ['.', ':', '&'], ['[', '#']]
+linksKnop('mapLinks', 'mapTekst', mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), [], mapSchermStand.id ? [[['*', 'Favoriete lijsten'], '^', '!', '-', '>'], ['.', ':', '&', '[', '#']]
   : [['*', ['^', 'Mappen met een pin'], ['-', 'Overige mappen'], '#']]));
 $('gedaanZoek').addEventListener('input', () => tekenLog());
 $('gedaanZoek').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('gedaanZoek').blur(); } });
@@ -12765,15 +12807,15 @@ function actieOpenen(id, b) {
   hoogte();
   bewerkFocus(doel, 'actieNaam');
   /* Gevonden tekst geel: de notitie in de leesstand en het naamveld (de laag, na het indelen). Een wijziging in de
-     naam of de notitie haalt al het geel weg, in beide. */
+     naam, of de notitie gaan bewerken (de leesstand verdwijnt dan), haalt al het geel weg, in beide. */
   if (zq) {
     const nt = $('actieNotitie'), nm = $('actieNaam'); nt.zoekQ = zq; if (nt.leesBij) nt.leesBij();
     const weg = () => {
       nt.zoekQ = ''; if (nt.leesBij) nt.leesBij();
       const l = nm.previousElementSibling; if (l && l.weg) l.weg();
-      nt.removeEventListener('input', weg); nm.removeEventListener('input', weg);
+      nt.removeEventListener('focus', weg); nm.removeEventListener('input', weg);
     };
-    nt.addEventListener('input', weg); nm.addEventListener('input', weg);
+    nt.addEventListener('focus', weg); nm.addEventListener('input', weg);
     requestAnimationFrame(() => zoekLaag(nm, zq));
   }
 }
@@ -13387,7 +13429,7 @@ function tekenDonkerInstelling() {
     secties: [{ opties: DONKER_STANDEN.map((k) => ({ id: k, naam: DONKER_NAAM[k], actief: donker.stand === k })) }],
     kies: (id) => { if (DONKER_STANDEN.indexOf(id) === -1 || id === donker.stand) return;
       if (id === 'zon' && !plaatsVanTijdzone(eigenTijdzone())) { sluitMelding(M.fout, 'Zon kan hier niet: de tijdzone van dit apparaat is onbekend.', 'fout'); return; }
-      donkerZetten({ stand: id }); }
+      donkerZetten({ stand: id, even: '' }); } // een keuze hier: de tijdelijke stand vervalt
   });
   for (const r of [...rij.parentNode.querySelectorAll('.donkerrij')]) r.remove();
   const regel = (id, label, inhoud) => { const r = document.createElement('div'); r.className = 'rij donkerrij'; const l = document.createElement('span'); l.className = 'label'; l.id = id + 'Label'; l.textContent = label; r.append(l, inhoud); return r; };

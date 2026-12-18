@@ -488,8 +488,8 @@ module.exports = async () => {
     controle('zonder map (Map?) geen knop: niets te kiezen', !zien());
     w.close();
   }
-  /* 5zD7. Licht/donker (7 dec): instelling voor een knop in de titelbalk (huidige stand, tik wisselt) en de laatste keuze
-     in het sorteermenu. */
+  /* 5zD7. Licht/donker: een knop in de titelbalk (instelling) en Weergave in het menu zetten een tijdelijke stand
+     (Licht, Donker, Volg instelling) over de instelling heen. */
   if (deel('5zD7 licht en donker wisselen (7 dec)')) {
     const od = onedrive('actie;Melk\n');
     const w = await start(od); await rust(800); const d = w.document;
@@ -497,14 +497,24 @@ module.exports = async () => {
     const k = d.getElementById('kopDonker'), donker = () => d.documentElement.classList.contains('donker');
     controle('standaard geen knop in de titelbalk', k.hidden);
     await zetKeuze(w, 'titelDonker', '1'); await stil(20);
-    controle('instelling aan: de knop toont Licht (de zon), links van Smal venster en Per lijst / Eén lijst (8 dec)', !k.hidden && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Donker' && !!k.querySelector('circle') && k.nextElementSibling === d.getElementById('kopSmal') && d.getElementById('kopSmal').nextElementSibling === d.getElementById('kopIndeling') && !donker());
-    k.click(); await stil(30);
-    controle('tik: donker, de knop toont Donker (de maan); Donker staat op Aan', donker() && k.getAttribute('aria-pressed') === 'true' && !k.querySelector('circle') && w.eval('donker.stand') === 'aan');
+    const lab = () => k.getAttribute('aria-label');
+    controle('instelling aan: de knop toont Volg instelling (de halve cirkel), links van Smal venster en Per lijst / Eén lijst', !k.hidden && lab() === 'Weergave: Volg instelling' && !!k.querySelector('circle') && !!k.querySelector('path[fill]') && k.nextElementSibling === d.getElementById('kopSmal') && d.getElementById('kopSmal').nextElementSibling === d.getElementById('kopIndeling') && !donker(), lab());
+    const rond = []; for (let i = 0; i < 3; i++) { k.click(); await stil(30); rond.push(lab().replace('Weergave: ', '') + (donker() ? '/d' : '/l')); }
+    controle('de knop gaat rond: eerst het andere uiterlijk (Donker), dan Licht, dan Volg instelling; de instelling blijft Uit', rond.join() === 'Donker/d,Licht/l,Volg instelling/l' && w.eval('donker.stand') === 'uit', rond.join());
     await kopMenu(w, d);
-    const laatste = [...d.querySelectorAll('#sorteerMenu button')].pop();
-    controle('sorteermenu: als laatste Donker, aangevinkt', !!laatste && laatste.textContent.trim() === 'Donker' && laatste.getAttribute('aria-checked') === 'true', laatste && laatste.textContent);
-    laatste.click(); await stil(30);
-    controle('een tik in het menu: weer licht (Uit), menu dicht, de knop toont Licht', !donker() && w.eval('donker.stand') === 'uit' && d.getElementById('sorteerMenu').hidden && k.getAttribute('aria-pressed') === 'false' && k.getAttribute('aria-label') === 'Donker');
+    const wr = d.querySelector('#sorteerMenu .weergaverij'), wk = (e) => wr && wr.querySelector('[data-wat="even:' + e + '"]');
+    controle('menu: als laatste de regel Weergave met drie knopjes (Licht, Donker, Volg instelling), Volg instelling gekozen', !!wr && wr === d.getElementById('sorteerMenu').lastElementChild && wr.querySelector('.nm').textContent === 'Weergave'
+      && [...wr.querySelectorAll('button')].map((b) => b.getAttribute('aria-label')).join() === 'Licht,Donker,Volg instelling' && wk('').getAttribute('aria-checked') === 'true' && wk('donker').getAttribute('aria-checked') === 'false');
+    wk('donker').click(); await stil(30);
+    controle('Donker gekozen: donker, het menu blijft open, het kader op Donker, de knop in de titelbalk ook', donker() && !d.getElementById('sorteerMenu').hidden && wk('donker').getAttribute('aria-checked') === 'true' && wk('').getAttribute('aria-checked') === 'false' && lab() === 'Weergave: Donker');
+    w.eval('titelMenuDicht()');
+    controle('bewaard met de instelling (ook voor het kopscript)', (await w.__doen.kvGet('donker')).even === 'donker' && JSON.parse(w.localStorage.getItem('doen.donker')).e === 'donker');
+    d.getElementById('tab-instellingen').click(); await stil(40);
+    d.getElementById('donkerStand').click(); await stil(30);
+    { const o = [...d.querySelectorAll('#keuze .optie')].find((b) => b.textContent.trim().startsWith('Aan')); if (o) o.click(); await stil(40); }
+    controle('een stand kiezen in Instellingen: de tijdelijke stand vervalt (Aan, dus donker, Volg instelling)', w.eval('donker.stand') === 'aan' && w.eval('donker.even') === '' && donker() && lab() === 'Weergave: Volg instelling', w.eval('donker.stand') + ' ' + w.eval('donker.even'));
+    k.click(); await stil(30);
+    controle('met de instelling op Aan (donker): de eerste tik geeft Licht', !donker() && lab() === 'Weergave: Licht', lab());
     w.close();
   }
   /* 5zDF. Geen browsermenu bij de rechtermuisknop (8 dec): overal tegengehouden, behalve in een invoerveld en op een link. */
@@ -657,11 +667,11 @@ module.exports = async () => {
     const scherm = () => ['mappen', 'doen', 'gedaan', 'instellingen'].find((n) => !d.getElementById('scherm-' + n).hidden);
     const menuNamen = async () => { d.querySelector('header').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 20 })); await stil(30); const n = [...d.querySelectorAll('#sorteerMenu .nm')].map((x) => x.textContent).join(); return n; };
     const n0 = await menuNamen(); w.eval('titelMenuDicht()');
-    controle('telefoon (geen muis): het menu zonder sneltoetsen en zonder Zoeken', n0 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Selecteren…,Donker', n0);
+    controle('telefoon (geen muis): het menu zonder sneltoetsen en zonder Zoeken', n0 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Selecteren…,Weergave', n0);
     const mm = w.matchMedia; w.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(w, q));
     const n1 = await menuNamen();
     const zk = [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'zoek');
-    controle('laptop: geen sneltoetsen achter de namen (14 dec: rustiger; ze staan in het overzicht), onderaan Zoeken en Sneltoetsen als gewone menukeuzes', n1 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Selecteren…,Donker,Zoeken,Sneltoetsen' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
+    controle('laptop: geen sneltoetsen achter de namen (14 dec: rustiger; ze staan in het overzicht), onderaan Zoeken en Sneltoetsen als gewone menukeuzes', n1 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Selecteren…,Weergave,Zoeken,Sneltoetsen' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
     zk.click(); await stil(30);
     controle('Zoeken in het menu: de focus in het zoekveld, menu dicht', d.activeElement === d.getElementById('doenTekst') && d.getElementById('sorteerMenu').hidden);
     d.getElementById('doenTekst').blur();

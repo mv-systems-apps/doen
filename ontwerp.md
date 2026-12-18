@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (18-12-2026): in gebruik, versie 1352962-008, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (18-12-2026): in gebruik, versie 1352962-009, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -198,8 +198,8 @@ Gedaan: de vraag dicht en de onderste laag terug. **Ja** staat er alleen met een
 
 Titelbalk: app-icoon, op Lijsten en Gedaan de gekozen map in zijn kleur (ook de statusbalk; een tik: naar Mappen),
 elders "Doen" in leisteen (een tik: naar Lijsten); past de naam niet, dan alleen het icoon. Verder de status
-(wolkje, naar Instellingen), dan van links naar rechts: (instelling) licht/donker: zon of maan, een tik
-zet Donker op Aan of Uit (ook als laatste keuze in het menu); (instelling) Per lijst / Eén lijst: het icoon van de
+(wolkje, naar Instellingen), dan van links naar rechts: (instelling) licht/donker: zon, maan of de halve cirkel
+(volg de instelling); een tik gaat de drie rond (zie Weergave hieronder); (instelling) Per lijst / Eén lijst: het icoon van de
 huidige stand, een tik wisselt, alleen op Lijsten met een map; op Lijsten de sorteerknop (een wisselknop: A–Z of op datum, het icoon toont de stand); (instelling) helemaal rechts
 het doosje van Gedaan.
 
@@ -247,13 +247,13 @@ het doosje van Gedaan.
   op een filter: instelbaar (Instellingen › Vegen › Filterknoppen; standaard op datum ↔ A–Z en vasthouden Niets).
 - Blokken (`lijstenBlokken`), elk inklapbaar met aantal: **Vastgezet**, **Nieuw** (alleen bij Alles, nieuwste eerst),
   **Lijst?**, de lijsten (favorieten, dan op naam, Overig laatst en dicht). Geen blok Gedaan meer: wat gedaan
-  is staat in het tabblad Gedaan; tijdens zoeken (of met `>`) onderaan het inklapbare blok **Gedaan / Archief** met de gevonden gedane regels, geel gemarkeerd; een tik opent het venster zoals in Gedaan (geen sprong naar het tabblad). **Eén zoekfunctie** (`gedaanPast`, `zoeker`): Lijsten, zoeken in alle mappen en Gedaan zoeken hetzelfde (naam en notitie, `#` op tags); `>` alleen wat je volgt, `&` alleen herhalend; `^ ! - .` laten op Lijsten geen gedane regels over en tellen in Gedaan niet. In Gedaan zoekt `/` (of `*`) in Gedaan van alle (favoriete) mappen, per map een kop; een tik op een regel van een andere map kiest eerst die map. In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
+  is staat in het tabblad Gedaan; tijdens zoeken (of met `>`) onderaan het inklapbare blok **Gedaan / Archief** met de gevonden gedane regels (eerst wat je volgt), geel gemarkeerd; een tik opent het venster zoals in Gedaan (geen sprong naar het tabblad). **Eén zoekfunctie** (`gedaanPast`, `zoeker`): Lijsten, zoeken in alle mappen en Gedaan zoeken hetzelfde (naam en notitie, `#` op tags); `>` alleen wat je volgt, `&` alleen herhalend; `^ ! - .` laten op Lijsten geen gedane regels over en tellen in Gedaan niet. In Gedaan zoekt `/` (of `*`) in Gedaan van alle (favoriete) mappen, per map een kop; een tik op een regel van een andere map kiest eerst die map. In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
   bovenaan, onbelangrijk onderaan in een blok. Te laat: rode datum. Notities alleen bij Alles en Ooit.
   Instelling Lijsten › Ster en ↓ achter de lijstnaam (per apparaat, standaard aan): in de kop van een lijstblok een ster
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
   Kop van Vastgezet: alleen de punaise (het woord voor de schermlezer); in dat blok geen punaise in de regel, elders wel.
 - Menu van de titelbalk: met het toetsenbord of een schermlezer via de knop **Menu** (pas zichtbaar met focus,
-  links in de titelbalk). Verder **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd Donker. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
+  links in de titelbalk). Verder **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd **Weergave**: één regel met drie knopjes (Licht, Donker, Volg instelling), de gekozen met een kader; een keuze laat het menu open. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
 - **Het toetsenbord in de lijst, stap 3**. Een stop is een regel of een klapbare kop van het scherm in beeld. **Erin:** pijl omlaag in het zoekvak of Alt+J gaat naar de eerste regel. **Lopen:** pijl omlaag en omhoog langs de stops, Home en End naar de eerste en laatste. Pijl omhoog op de bovenste stop gaat naar het zoekvak. **Op een kop:** pijl links klapt het blok dicht, pijl rechts open. **Op een regel:** Enter opent (zoals een tik), spatie rondt af (het rondje) en Shift+spatie rondt af en volgt, daarna staat de focus op de volgende regel; `^` zet de punaise aan of uit, `!` en `-` maken belangrijk en onbelangrijk (nog een keer: terug naar neutraal); U uitstellen, I inbox, L welke lijst (zonder map: welke map), R leesvenster, Delete verwijderen. Een toets doet precies wat de keuze met die code in het menu van de regel doet. Andere toetsen doen op een regel niets. **Escape** op een stop gaat naar het zoekvak. **Typen:** staat de focus niet in de lijst en niet in een tekstvak, dan gaat wat je typt naar het zoekvak (niet in Instellingen, niet met een venster of menu open). Het overzicht (Alt+?) heeft de groep "In de lijst".
   Toetsen op een regel (Delete, U I L R, ^ ! -) werken alleen als de regel een zichtbare focusrand heeft (met het
   toetsenbord gekozen); anders gaat een letter naar het zoekvak. Haal je de focus zelf van de lijst, dan zet de app hem
@@ -343,7 +343,7 @@ het doosje van Gedaan.
   Favorieten en ↓ achter Overig; de regels eronder dan zonder dat teken (een lijst of map staat er juist omdat hij het heeft).
 - **Rechtsklikken tijdens het bewerken** van een notitie: de notitie blijft in de bewerkstand zolang het menu open is; menu dicht zonder keuze: de cursor terug op zijn plek; Bewerken stoppen: de leesstand.
 - **Gevonden tekst gemarkeerd**: bij zoeken (Lijsten, `/`, map- en lijstscherm, Gedaan) het gevonden stuk geel in de naam en het stukje notitie, zonder op hoofdletters en accenten te letten; niet bij # (tags). In donker gedempt geel met donkere tekst. De markering hoort bij de bewaarde regel (de zoekterm zit in de sleutel).
-- **Ook als je het item opent** (vanuit Lijsten of Gedaan tijdens zoeken): het leesvenster (naam en notitie, niet de regel met lijst en map), de notitie in de leesstand van het bewerkscherm en het naamveld; een wijziging in de naam of de notitie haalt al het geel weg, in beide. Een invoerveld kan zelf niets markeren: een laag achter het vak met dezelfde tekst, letter, maten en afbreking (overgenomen van het vak), het vak erboven doorzichtig; weg bij de eerste wijziging of een andere maat. Licht: overal lichtgeel met donkere tekst; donker: overal donkergeel (#6B5A1E) met de gewone lichte tekst (een invoerveld kan de tekst niet donker maken; zo is het overal gelijk).
+- **Ook als je het item opent** (vanuit Lijsten of Gedaan tijdens zoeken): het leesvenster (naam en notitie, niet de regel met lijst en map), de notitie in de leesstand van het bewerkscherm en het naamveld; een wijziging in de naam, of de notitie gaan bewerken, haalt al het geel weg, in beide. Een invoerveld kan zelf niets markeren: een laag achter het vak met dezelfde tekst, letter, maten en afbreking (overgenomen van het vak), het vak erboven doorzichtig; weg bij de eerste wijziging of een andere maat. Licht: overal lichtgeel met donkere tekst; donker: overal donkergeel (#6B5A1E) met de gewone lichte tekst (een invoerveld kan de tekst niet donker maken; zo is het overal gelijk).
 - **Lege regels** tussen lijstjes blijven in de leesstand en het leesvenster staan (een, twee of meer regels hoog, zoals getypt); een lege regel helemaal aan het eind niet.
 - **Zoeken** gaat overal op naam én notitie (Lijsten, `/` alle mappen, map- en lijstscherm, Gedaan); `#` zoekt op tags. Staat de treffer alleen in de notitie, dan staat onder de naam het stukje notitie rond de treffer. De zoekvorm van elke tekst wordt één keer gemaakt en bewaard, zodat ook grote notities per toets snel blijven.
 - **Zoektekens** vooraan in een zoekvak, in elke volgorde en te combineren, spaties ertussen mogen; daarna de
@@ -360,8 +360,8 @@ het doosje van Gedaan.
   items met minstens één open vakje (`[ ]` vooraan een regel, ook ingesprongen) en zet het aantal in de regel (vakje
   met getal), ook in het blok Gedaan / Archief en in Gedaan. Op Lijsten, in het map- en lijstscherm; in Gedaan alleen `[`.
   Met `.` of `:` in het vak krijgt Nu of Later altijd een kader (ook als de knop gekozen is) en doet de knop niets tot
-  het teken weg is. Het zoekmenu toont de iconen in drie rijen: de eigenschappen (`^ ! - >`), wanneer (`. : &`) en
-  vakjes en tag (`[ #`), ook in het map- en lijstscherm (daar met `*` vooraan) en in Gedaan (`>`, `&`, `[ #`). Het
+  het teken weg is. Het zoekmenu toont de iconen in twee rijen: de eigenschappen (`^ ! - >`) en wanneer, vakjes en
+  tag (`. : & [ #`), ook in het map- en lijstscherm (daar met `*` vooraan) en in Gedaan (`>`, dan `& [ #`). Het
   aantal open vakjes staat vooraan de datumregel (zonder datumregel een eigen regel onder de naam), ook in de regels bij zoeken in alle mappen en in het map- en lijstscherm. Een zoekteken zonder treffers
   geeft overal "Niets gevonden". Het overzicht Sneltoetsen en zoektekens noemt elk teken (kerntest).
 - **Een datum uit het menu** (Vandaag, Morgen) of bij selecteren doet wat het bewerkscherm doet: het item gaat uit
@@ -400,7 +400,7 @@ het doosje van Gedaan.
   Welke lijst? en Welke map? komen in de plaats van het venster, dat daarna terugkomt met wat je al invulde. Het bewerkvenster: (naam, notitie, datum en tijd te wijzigen;
   wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
-- Breedte op een groot scherm: de inhoud (kaarten, zoekbalk, tabknoppen, panelen) tot de helft van het scherm (niet van
+- Breedte op een groot scherm: de inhoud (kaarten, zoekbalk, tabknoppen, panelen; ook net boven 640 px even breed) tot de helft van het scherm (niet van
   het venster: een venster op de halve breedte wordt gevuld), minstens 640 en hooguit 960 px, nooit breder dan het venster, in het midden; titelbalk en tabbalk over de hele breedte. Op de telefoon het hele scherm.
 - Smal venster (laptop, alleen als geïnstalleerde app met een muis): een rondgang in drie standen, zoals Windows+pijl maar smal: rechts (360 px breed, de volle hoogte, tegen de rechterrand), links (hetzelfde tegen de linkerrand) en normaal (de vorige grootte en plek terug). Het icoon toont de stand waar de volgende tik heen gaat. In het menu van de titelbalk ("Smal venster (Alt+S)"), als knop in de titelbalk (Weergave › Smal venster in de titelbalk) en met Alt+S. Elders is er niets van te zien. In het menu van de titelbalk is Smal venster een opdracht zonder vinkje: elke keuze gaat een stand verder, het icoon toont de stand van nu. **Onthouden**: de stand en de vorige grootte en plek per apparaat. Opent de app smal, dan klopt de knop en gaat de volgende tik terug naar de oude grootte; opent hij breed of maak je het smalle venster zelf groter, dan is de stand normaal en vervalt de onthouden grootte.
   Kan het venster niet zo smal (Windows legt bij schaling een minimale breedte op), dan telt de breedte die het kreeg
@@ -451,7 +451,7 @@ het doosje van Gedaan.
 - Notitieknoppen: in het bewerkscherm en in het bewerkvenster van Gedaan, links in de kop en alleen met de focus in de notitie; niet bij een map of lijst.
 - **Gedaan-venster: Wijzigingen opslaan?** (gemeld; wijzigingen verdwenen bij Terugzetten): is er in het venster iets veranderd (naam, notitie, datum, tijd, lijst, map), dan vragen Terugzetten, Opnieuw, het kruisje, naast het venster tikken, Escape en de terugknop eerst "Wijzigingen opslaan?", zoals het bewerkscherm. Opslaan of Weggooien, daarna gaat het door (terugzetten of opnieuw, of dicht); het kruisje van de vraag = verder bewerken. Lukt Opslaan niet (lege naam, tijd in de toekomst), dan komt het venster terug met de melding en gebeurt er verder niets. De prullenbak vraagt niets.
 - **Sneltoetsen voor de notitie** (bewerkscherm en Gedaan-venster): Alt+N naar de notitie (bewerken aan, cursor aan het eind); Alt+L Datum bovenaan (de log), Alt+D de datum (dd-mm en een spatie, zoals de log) en Alt+T de tijd (uu:mm en een spatie) op de plek van de cursor (in het bewerkscherm dus niet licht/donker); Tag, Opsomming en Nummer hebben geen toets (zelf typen: #, -, 1.; het overzicht heeft een kopje Notities (typen) met -, 1., #woord en *tekst*); ook vanuit een ander veld (eerst naar de notitie). Ze staan in de hint bij de notitieknoppen en in het overzicht Sneltoetsen (groep Bewerkscherm), niet in het menu. Met een ander venster erboven doen ze niets. Op Lijsten blijven Alt+L, N en O van de weergave. Het rechtermuismenu in de notitie, met lijnen tussen de groepen: Bewerken | Datum bovenaan, Datum invoegen, Tijd invoegen | Tag | Opsomming, Nummer, Vinklijst.
-- **Tijdelijke meldingen zonder knop zweven**: "Notitie gekopieerd.", "Backup opgeslagen" en dergelijke staan direct onder de titelbalk over de inhoud en boven een open venster, met een schaduw; een tik gaat erdoorheen. Er verschuift niets, ook niet als ze na 6 s weggaan (in de lijst sprong eerst alles omlaag en terug: flikkeren). Meldingen met een knop (Ongedaan maken, Downloaden) en fouten blijven in de rij bovenaan en duwen de inhoud omlaag.
+- **Tijdelijke meldingen zonder knop zweven**: "Notitie gekopieerd.", "Backup opgeslagen" en dergelijke staan direct onder de titelbalk, precies boven de kaarten (de scrollbalk telt niet mee), over de inhoud en boven een open venster, met een schaduw; een tik gaat erdoorheen. Er verschuift niets, ook niet als ze na 6 s weggaan (in de lijst sprong eerst alles omlaag en terug: flikkeren). Meldingen met een knop (Ongedaan maken, Downloaden) en fouten blijven in de rij bovenaan en duwen de inhoud omlaag.
 - **Icoontjes bij de muis en in het menu van een regel** (nagemeten): elke tekening 14–17 px op zijn langste kant (het oogje stond op 17 px en was daardoor 14x10, Volg link 12 px, het vinkje in het menu 11 px omdat het menu elk icoon in een vak van 20 px perste). Het menu toont elk icoon in zijn eigen maat.
 - **Lijst kiezen met het icoon in een kop** (gemeld): de lijst blijft staan. Het label van de gekozen lijst in het zoekveld wordt gemeten vóór de lijst opnieuw getekend wordt; meten met een lege lijst zette het scherm naar boven.
 - Uit Nieuw: een bewuste handeling met lijst of datum haalt een item uit Nieuw. Welke lijst? (menu, vegen, dubbeltik): elke keuze, ook Zonder lijst of dezelfde lijst; sluiten zonder keuze niet. Bewerkscherm: Opslaan met een wijziging, of nadat in Welke lijst? iets gekozen is (ook zonder verandering; het kruisje vraagt dan eerst). Een datum zetten is altijd een wijziging.
@@ -581,6 +581,11 @@ het doosje van Gedaan.
   het volgende moment (en opnieuw bij terugkomen in de app). Zon rekent zonsop- en ondergang zelf uit (zonsvergelijking),
   op de plaats van de tijdzone van het apparaat (tabel uit de openbare tijdzonedatabase); onbekende tijdzone: Zon kan niet.
   Bij het starten wordt Donker als eerste gelezen, zodat het scherm niet eerst licht verschijnt.
+- **Weergave: een tijdelijke stand over de instelling.** Het menu (Weergave), de knop in de titelbalk, Alt+D en het
+  gebaar veranderen de instelling Donker niet: ze zetten Licht of Donker eroverheen, of Volg instelling. Die stand
+  blijft (ook na herstarten, ook in het kopscript) tot je Volg instelling kiest of in Instellingen een stand van Donker
+  kiest. Knop, Alt+D en gebaar gaan rond zo dat elke tik iets laat zien: Volg instelling, het andere uiterlijk, het
+  eigen uiterlijk vast, en weer Volg instelling.
 - Accent leisteen `#334E68` (`--accent`, `KLEUR.accent` = `ACCENT`). App-icoon: wit vinkje in een rondje op leisteen. Filterkleuren: Nu oranje `#C2410C`,
   Later blauwgroen, Ooit grijs, Herhaal groen; te laat warm rood `#B42318`.
 - Iconen op één plek: de tabel `ICOON` in het script (per icoon de tekening met plaatshouders voor maat, kleur en

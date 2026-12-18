@@ -748,7 +748,7 @@ module.exports = async () => {
     controle('vak leeg: de knoppen lichten niet meer op; oudere koppen weer dicht', !licht('.gedaanvolg') && !licht('.gedaanherhaal') && filter() === 'alles' && /Gewoon af/.test(namen()) && dicht() > 0, namen());
     const knop = d.getElementById('gedaanLinks'), tl = d.getElementById('tagLijst');
     z.blur(); await stil(20); knop.click(); await stil(30);
-    controle('het vergrootglas in Gedaan: een menu met drie rijen iconen: volgen (>); herhaal (&); open vinkvakjes ([) en tag (#)', !tl.hidden && tl.querySelectorAll('.menuiconen').length === 3 && [...tl.querySelectorAll('.menuiconen .menuicoon')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join() === '>:Volgen,&:Herhaal,[:Open vinkvakjes,#:Tag');
+    controle('het vergrootglas in Gedaan: een menu met twee rijen iconen: volgen (>); herhaal (&), open vinkvakjes ([) en tag (#)', !tl.hidden && tl.querySelectorAll('.menuiconen').length === 2 && [...tl.querySelectorAll('.menuiconen .menuicoon')].map((b) => b.dataset.menu + ':' + b.querySelector('.nm').textContent).join() === '>:Volgen,&:Herhaal,[:Open vinkvakjes,#:Tag');
     tl.querySelector('[data-menu=">"]').click(); await stil(80);
     controle('een tik op de vlag in het menu: > in het vak, de gevolgde regel in beeld', z.value === '>' && namen() === 'Gevolgd lang geleden', z.value + ' ' + namen());
     w.close();
@@ -1219,6 +1219,22 @@ module.exports = async () => {
     { const kop = [...d.querySelectorAll('#keuze .kop > button')].map((b) => b.classList.contains('lstekst') ? 'tekst' : b.classList.contains('lsbewerk') ? 'potlood' : b.classList.contains('kruis') ? 'x' : '?').join();
       controle('het leesvenster in Gedaan: rechts Bewaren als tekst, het potlood en het kruisje (zoals elk leesvenster)', /tekst,potlood,x$/.test(kop), kop); }
     w.eval('sluitKeuze()');
+    w.close();
+  }
+  /* 5zGE. Zoeken op Lijsten: in het blok Gedaan / Archief eerst wat je volgt, dan de rest (in de volgorde van Gedaan). */
+  if (deel('5zGE zoekblok: gevolgde eerst')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
+    const v = w.eval('datumTekst(new Date())');
+    w.__doen.handelen(w.__doen.metDoel([
+      { actie: 'nieuw', soort: 'item', id: 'gv001', velden: { naam: 'Zoek nieuw', klaar: v + 'T09:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'gv002', velden: { naam: 'Zoek gevolgd', klaar: v + 'T08:00', volg: '1' } },
+      { actie: 'archief', soort: 'archief', id: 'gr001', naam: 'Zoek archief', tijd: v + 'T10:00' }], huis)); await stil(80);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const vak = d.getElementById('doenTekst'); vak.value = 'zoek'; vak.dispatchEvent(new w.Event('input')); await stil(80);
+    const ids = [...d.querySelectorAll('#doenLijst [data-blok^="zoekgedaan"] .gedaanrij')].map((r) => r.dataset.id).join();
+    controle('het blok Gedaan / Archief: eerst het gevolgde item, dan de rest zoals in Gedaan', ids === 'gv002,gr001,gv001', ids);
     w.close();
   }
   /* 5zG5. Eén zoekfunctie (17 dec, keuze A): op Lijsten onderaan het blok Gedaan / Archief (geen sprong); > alleen wat je

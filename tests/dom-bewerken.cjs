@@ -1110,7 +1110,7 @@ module.exports = async () => {
     controle('Alt+L: de datum bovenaan (de log)', nt.value.startsWith(w.eval('datumKort(new Date())')), JSON.stringify(nt.value));
     { nt.value = 'bel om uur'; nt.setSelectionRange(4, 4); nt.dispatchEvent(new w.Event('input')); alt('KeyD'); await stil(40); const dk = w.eval('datumKort(new Date())');
       controle('Alt+D: alleen de datum, zoals bij de log (dd-mm en een spatie), op de plek van de cursor', nt.value === 'bel ' + dk + 'om uur' && nt.selectionStart === 4 + dk.length, JSON.stringify(nt.value)); }
-    controle('Alt+D in het bewerkscherm: niet licht/donker', !w.eval('isDonker()'));
+    controle('Alt+D in het bewerkscherm: niet licht/donker', !d.documentElement.classList.contains('donker'));
     { nt.value = 'gebeld'; nt.setSelectionRange(0, 0); nt.dispatchEvent(new w.Event('input')); alt('KeyT'); await stil(40); const n = new Date(), t = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0') + ' ';
       controle('Alt+T: de tijd (uu:mm en een spatie) op de plek van de cursor', nt.value === t + 'gebeld' && !nt.value.includes('#'), JSON.stringify(nt.value)); }
     controle('de weergave van Lijsten (Alt+L, Alt+O) is niet veranderd', w.eval('platLijst') === indeling0 && w.eval('JSON.stringify(lijstenStand.sorteer || null)') === sort0);

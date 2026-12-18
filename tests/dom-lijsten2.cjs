@@ -684,7 +684,7 @@ module.exports = async () => {
     controle('… zonder [: geen aantallen meer in de regels', !d.querySelector('#doenLijst .vaktal'));
     d.getElementById('doenLinks').click(); await stil(20);
     const menu = [...d.querySelectorAll('#tagLijst .menuicoon')].map((b) => b.dataset.menu).join('');
-    controle('zoekmenu Lijsten: ook > : en [, in drie rijen', menu === '^!->.:&[#' && d.querySelectorAll('#tagLijst .menuiconen').length === 3, menu); w.eval('zoekMenuDicht()');
+    controle('zoekmenu Lijsten: ook > : en [, in twee rijen', menu === '^!->.:&[#' && d.querySelectorAll('#tagLijst .menuiconen').length === 2, menu); w.eval('zoekMenuDicht()');
     d.getElementById('tab-gedaan').click(); await stil(60);
     const gz = d.getElementById('gedaanZoek'); gz.value = '['; gz.dispatchEvent(new w.Event('input')); w.eval('tekenLog()'); await stil(40);
     controle('Gedaan [: de gedane met open vakjes, met het aantal', [...d.querySelectorAll('#gedaanScherm .gedaanrij')].map((r) => r.dataset.id).join() === 'tk005' && !!d.querySelector('#gedaanScherm .gedaanrij .vaktal'));
@@ -879,8 +879,9 @@ module.exports = async () => {
     Object.defineProperty(w.HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { return 300; } });
     w.__doen.actieOpenen('gc001'); await stil(80);
     const laag = () => nm().classList.contains('opzoeklaag'), l0 = laag();
-    nt().focus(); nt().value = 'eerst het gras laten drogen!'; nt().dispatchEvent(new w.Event('input')); nt().blur(); await stil(40);
-    controle('de notitie veranderd: ook het geel in de naam weg', l0 && !laag(), l0 + ' ' + laag());
+    nt().focus(); await stil(20);
+    controle('de notitie gaan bewerken (nog zonder wijziging): meteen ook het geel in de naam weg', l0 && !laag(), l0 + ' ' + laag());
+    nt().blur(); await stil(20);
     Object.defineProperty(w.HTMLElement.prototype, 'offsetWidth', ow);
     w.eval('actieDicht()'); await stil(40);
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); await stil(60);
