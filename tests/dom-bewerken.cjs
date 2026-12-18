@@ -986,7 +986,7 @@ module.exports = async () => {
     d.getElementById('actieDicht').click(); await stil(60);
     /* Instellingen › Notities: alleen Taglijstje; eerst lezen, lijstjes en vet altijd. */
     d.getElementById('tab-instellingen').click(); await stil(80);
-    controle('Instellingen › Notities: alleen Taglijstje (Notitie in bewerkscherm, Lijstjes en Vet zijn weg)', [...d.querySelectorAll('[data-klap="notities"] .label2')].map((x) => x.textContent).join() === 'Taglijstje' && !('vet' in w.eval('KEUZES')) && !('notitieLezen' in w.eval('KEUZES')));
+    controle('Instellingen › Notities: alleen Taglijstje (Notitie in bewerkscherm, Lijstjes en Vet zijn weg)', [...d.querySelectorAll('[data-klap="notities"] .label, [data-klap="notities"] .label2')].map((x) => x.textContent).join() === 'Taglijstje' && !('vet' in w.eval('KEUZES')) && !('notitieLezen' in w.eval('KEUZES')));
     w.close();
     { const w2 = await start(od, { vet: '0', notitieLezen: '0' }); await rust(800); const d2 = w2.document; w2.__doen.tekenLijsten(); await stil(60);
       const r2 = d2.querySelector('#scherm-doen .actierij[data-id="' + w2.__doen.acties.find((x) => x.naam === 'Schilder').id + '"] .ntekst');
