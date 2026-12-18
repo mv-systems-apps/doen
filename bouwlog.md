@@ -1899,3 +1899,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Zoeken in het mapscherm blijft met de gedane items (keuze B).
 - Tests: delen 5zGC en 5zGD; vaktal-plek in 5zG6; selectietests omgezet naar Meer; opmaak (Meer op de rand,
   leesvenster); mutaties.
+- Volledige reeks: groen op twee na. Een archieftest verwachtte Bewaren als tekst nog direct naast het kruisje;
+  die test is bijgewerkt. Deel 5zEQ (sync, 3000 regels opruimen met een tweede venster) faalde één keer onder de
+  last van de reeks; los drie keer groen; niet geraakt door deze versie.

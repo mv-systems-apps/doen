@@ -1133,7 +1133,7 @@ module.exports = async () => {
     w.URL.createObjectURL = (f) => { gedownload = f; return 'blob:test'; }; w.URL.revokeObjectURL = () => {};
     const leesOpen = async (id) => { w.eval("actieLezen(acties.concat(notities).find((a) => a.id === '" + id + "'))"); await stil(40); return d.querySelector('#keuze .kop .lstekst'); };
     const kn = await leesOpen('kt001');
-    controle('het leesvenster van een actie: de knop Bewaren als tekst in de kop, direct links van het kruisje (15 dec), aan', !!kn && !kn.disabled && kn.nextElementSibling === d.querySelector('#keuze .kop .kruis') && kn.getAttribute('aria-label') === 'Bewaren als tekst');
+    controle('het leesvenster van een actie: de knop Bewaren als tekst in de kop, links van het potlood (dan het kruisje), aan', !!kn && !kn.disabled && kn.nextElementSibling === d.querySelector('#keuze .kop .lsbewerk') && d.querySelector('#keuze .kop .lsbewerk').nextElementSibling === d.querySelector('#keuze .kop .kruis') && kn.getAttribute('aria-label') === 'Bewaren als tekst');
     kn.click(); await stil(20);
     const inhoud = gedownload && await gedownload.text();
     controle('op de laptop (geen aanraakscherm): een download met naam, lege regel en de notitie zoals in Doen', !!gedownload && gedownload.name === '20261103 Cloud beleid RvB ETZ.txt' && inhoud === 'Cloud beleid: RvB / ETZ?\n\n- punt een\n[ ] nog doen\n*vet*' && !gedeeld, gedownload && gedownload.name + ' | ' + inhoud);
