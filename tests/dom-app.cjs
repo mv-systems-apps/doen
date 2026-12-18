@@ -778,7 +778,7 @@ module.exports = async () => {
     controle('zonder muis: geen knoppen op de regel', !balk());
     w.eval('metMuis = () => true');
     await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
-    controle('met een muis op een regel: afronden en volgen, vandaag, morgen (17 dec), punaise, uitstellen, leesvenster, met de toets in de hint', !!balk() && balk().parentNode === rij('iu100') && namen() === 'Afronden en volgen (Shift+spatie)|Vandaag|Morgen|Vastzetten (^)|Uitstellen (U)|Leesvenster (R)' && balk().getAttribute('aria-hidden') === 'true', namen());
+    controle('met een muis op een regel: afronden en volgen, vandaag, morgen (17 dec), punaise, uitstellen, leesvenster; in de hint alleen de naam (geen toetsen meer op een regel)', !!balk() && balk().parentNode === rij('iu100') && namen() === 'Afronden en volgen|Vandaag|Morgen|Vastzetten|Uitstellen|Leesvenster' && balk().getAttribute('aria-hidden') === 'true', namen());
     await over(rij('iu101').querySelector('.tekstknop'));
     controle('naar een andere regel: de balk verhuist (er is er maar een), en staat na de prioriteit in de regel', d.querySelectorAll('.muisbalk').length === 1 && balk().parentNode === rij('iu101') && !!balk().previousElementSibling && balk().previousElementSibling.classList.contains('rijmerk') && !rij('iu100').classList.contains('metbalk'));
     await over(d.getElementById('tab-doen'));
@@ -786,7 +786,7 @@ module.exports = async () => {
     await over(rij('iu100').querySelector('.tekstknop')); d.querySelectorAll('.muisbalk .muisknop')[3].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
     controle('klik op de punaise: vastgezet, en het bewerkscherm opent niet', rec('iu100').vast === '1' && d.getElementById('actieScherm').hidden, JSON.stringify(rec('iu100')));
     await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
-    controle('op een vastgezette regel heet de punaise Losmaken', /\|Losmaken \(\^\)\|/.test(namen()), namen());
+    controle('op een vastgezette regel heet de punaise Losmaken', /\|Losmaken\|/.test(namen()), namen());
     d.querySelectorAll('.muisbalk .muisknop')[5].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
     const lees = d.getElementById('keuze');
     controle('klik op het oog: het leesvenster van die regel', !!lees && /Aap/.test(lees.textContent), lees ? lees.textContent.slice(0, 40) : 'geen venster'); w.__doen.sluitKeuze(); await stil(30);
@@ -818,12 +818,12 @@ module.exports = async () => {
     controle('klik op de vlag: afgerond en gevolgd', !!rec('iu102').klaar && rec('iu102').volg === '1', JSON.stringify(rec('iu102')));
     d.getElementById('tab-gedaan').click(); await stil(120);
     const gr = d.querySelector('.gedaanrij[data-id="iu102"]'); if (gr) await over(gr);
-    controle('Gedaan: terugzetten, leesvenster en volgen (hier: niet meer volgen) in de balk (geen icoon meer op de regel)', !!gr && !!balk() && balk().parentNode === gr && !gr.querySelector('.terugic') && /^Terugzetten\|Leesvenster \(R\)\|Niet meer volgen$/.test(namen()), namen());
+    controle('Gedaan: terugzetten, leesvenster en volgen (hier: niet meer volgen) in de balk (geen icoon meer op de regel)', !!gr && !!balk() && balk().parentNode === gr && !gr.querySelector('.terugic') && /^Terugzetten\|Leesvenster\|Niet meer volgen$/.test(namen()), namen());
     const vul = () => { const k = d.querySelectorAll('.muisbalk .muisknop')[2]; return !!k && k.innerHTML.includes('fill="' + w.eval('KLEUR.filterNu') + '"'); }, vol1 = vul();
     if (balk()) d.querySelectorAll('.muisbalk .muisknop')[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(80);
     controle('Gedaan: klik op de vlag zet volgen uit, het venster van de regel opent niet', !rec('iu102').volg && !d.getElementById('keuze') && !!rec('iu102').klaar, JSON.stringify(rec('iu102')));
     { await over(d.getElementById('tab-gedaan')); const g2 = d.querySelector('.gedaanrij[data-id="iu102"]'); if (g2) await over(g2); }
-    controle('Gedaan: de vlag in het rijtje is gevuld bij een gevolgde regel, en open als hij niet gevolgd wordt', vol1 === true && !!balk() && vul() === false && /^Terugzetten\|Leesvenster \(R\)\|Volgen$/.test(namen()), vol1 + ' ' + namen());
+    controle('Gedaan: de vlag in het rijtje is gevuld bij een gevolgde regel, en open als hij niet gevolgd wordt', vol1 === true && !!balk() && vul() === false && /^Terugzetten\|Leesvenster\|Volgen$/.test(namen()), vol1 + ' ' + namen());
     d.getElementById('tab-instellingen').click(); await stil(80);
     const mk = () => [...d.querySelectorAll('#muisknoppenKeuze [role="radio"]')];
     controle('Instellingen (met een muis): Knoppen bij de muis, Uit en Aan, Aan gekozen', !d.getElementById('muisknoppenVeld').hidden && mk().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit,Aan*', mk().map((b) => b.textContent).join());
@@ -848,7 +848,7 @@ module.exports = async () => {
       const r3 = d3.querySelector('.actierij[data-id="iu120"]');
       r3.querySelector('.tekstknop').dispatchEvent(new w3.MouseEvent('mouseover', { bubbles: true })); await stil(30);
       const n3 = [...d3.querySelectorAll('.muisbalk .muisknop')].map((k) => k.title).join('|');
-      controle('de balk op een regel volgt de instelling: Leesvenster eerst, geen Vandaag (Morgen wel), Verwijderen erbij; Volg link niet (deze regel heeft geen link)', n3 === 'Leesvenster (R)|Afronden en volgen (Shift+spatie)|Morgen|Vastzetten (^)|Uitstellen (U)|Verwijderen (Delete)', n3);
+      controle('de balk op een regel volgt de instelling: Leesvenster eerst, geen Vandaag (Morgen wel), Verwijderen erbij; Volg link niet (deze regel heeft geen link)', n3 === 'Leesvenster|Afronden en volgen|Morgen|Vastzetten|Uitstellen|Verwijderen', n3);
       controle('lezen van een bewaarde keuze: onbekende code vervalt, dubbele telt één keer, ontbrekende komen er uit achteraan bij, Morgen naast Vandaag in diens stand (17 dec); leeg is de standaard', w3.eval("muisbalkTekst(muisbalkLees('weg+,onzin+,vandaag-,weg-'))") === 'weg+,vandaag-,morgen-,vinkvolg-,vast1-,uitgesteld-,lezen-,vink-,lijst-,inbox-,link-,priohoog-,priolaag-' && w3.eval("muisbalkTekst(muisbalkLees(''))") === 'vinkvolg+,vandaag+,morgen+,vast1+,uitgesteld+,lezen+,vink-,lijst-,inbox-,link-,priohoog-,priolaag-,weg-', w3.eval("muisbalkTekst(muisbalkLees('weg+,onzin+,vandaag-,weg-'))"));
       d3.getElementById('tab-instellingen').click(); await stil(80);
       [...d3.querySelectorAll('#muisknoppenKeuze [role="radio"]')].find((b) => b.textContent === 'Uit').click(); await stil(60);
@@ -880,7 +880,7 @@ module.exports = async () => {
     const over = async (el) => { el.dispatchEvent(new w.MouseEvent('mouseover', { bubbles: true })); await stil(20); };
     const namen = () => [...d.querySelectorAll('.muisbalk .muisknop')].map((k) => k.title).join('|');
     const gr = d.querySelector('.gedaanrij[data-id="iq001"]'); if (gr) await over(gr);
-    controle('de balk in Gedaan volgt de instelling: geen Volgen, wel Verwijderen', namen() === 'Terugzetten|Leesvenster (R)|Verwijderen', namen());
+    controle('de balk in Gedaan volgt de instelling: geen Volgen, wel Verwijderen', namen() === 'Terugzetten|Leesvenster|Verwijderen', namen());
     const ks = d.querySelectorAll('.muisbalk .muisknop'); if (ks[2]) ks[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(120);
     controle('Verwijderen in de balk: de regel is weg', !w.__doen.modelVan(huis).items.get('iq001') && !!w.__doen.modelVan(huis).items.get('iq002'));
     w.eval('metMuis = () => false; tekenInstellingen()'); await stil(60);
@@ -911,23 +911,19 @@ module.exports = async () => {
     controle('pijl links op een dicht blok doet niets (klapt niet weer open)', nogDicht === 0, String(nogDicht));
     d.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'KeyJ', key: 'j', altKey: true, bubbles: true, cancelable: true })); await stil(40);
     controle('Alt+J: naar de eerste regel', waar() === 'Aap', waar());
-    await toets('^'); const vast1 = rec('it100').vast; d.querySelector('.actierij[data-id="it100"] .tekstknop').focus(); await toets('^');
-    controle('^ op een regel: vastzetten, nog een keer: losmaken', vast1 === '1' && !rec('it100').vast, vast1 + '/' + rec('it100').vast);
+    /* Op een regel doen toetsen niets met de regel (alleen navigeren); een letter gaat naar het zoekvak. */
     const op = (id) => d.querySelector('.actierij[data-id="' + id + '"] .tekstknop').focus();
-    op('it101'); await toets('!'); const p1 = rec('it101').prio; op('it101'); await toets('!'); const p2 = rec('it101').prio || ''; op('it101'); await toets('-'); const p3 = rec('it101').prio;
-    controle('! belangrijk, nog een keer ! terug naar neutraal, - onbelangrijk', p1 === 'hoog' && p2 === '' && p3 === 'laag', [p1, p2, p3].join());
-    op('it102'); await toets('r'); const lees = !!d.getElementById('keuze'); w.eval('sluitKeuze()'); await stil(30);
-    controle('R: het leesvenster van de regel', lees);
-    op('it102'); await toets('i');
-    controle('I: naar de inbox', rec('it102').inbox === '1', String(rec('it102').inbox));
-    op('it103'); await toets('m'); const blijft = waar();
-    controle('een andere letter op een regel doet niets: de focus blijft op de regel, niet naar het zoekvak', blijft === 'Das', blijft);
-    op('it103'); await toets(' ');
-    controle('spatie: afronden (het rondje), geen bewerkscherm; de focus naar de volgende regel', w.eval("lijstenStand.vertrekt.has('it103')") && d.getElementById('actieScherm').hidden && waar() === 'Egel', w.eval("lijstenStand.vertrekt.has('it103')") + ' ' + waar());
-    op('it104'); await toets(' ', { shiftKey: true }); const vt = w.eval("lijstenStand.vertrekt.has('it104')"); await slaap(1900);
-    controle('Shift+spatie: afronden en volgen (de vlag staat erop)', !!rec('it104').klaar && rec('it104').volg === '1', vt + ' ' + JSON.stringify(rec('it104')) + ' ' + JSON.stringify(rec('it103')));
-    op('it100'); await toets('Delete'); await slaap(300);
-    controle('Delete: de regel is weg (met Ongedaan maken)', !d.querySelector('.actierij[data-id="it100"]') || w.eval("lijstenStand.vertrekt.has('it100')"), String(!!rec('it100').naam));
+    const alles = () => JSON.stringify(['it100', 'it101', 'it102', 'it103', 'it104'].map(rec)), voor = alles();
+    /* Elke toets op een eigen regel waar dat telt (twee keer het rondje zou elkaar opheffen). */
+    for (const [id, k, o] of [['it101', '^'], ['it101', '!'], ['it101', '-'], ['it101', 'r'], ['it101', 'i'], ['it101', 'u'], ['it101', 'l'], ['it102', ' '], ['it103', ' ', { shiftKey: true }], ['it104', 'Delete']]) { op(id); await toets(k, o); w.eval('sluitKeuze()'); w.eval('rijMenuDicht()'); await stil(20); }
+    await slaap(1900);
+    controle('op een regel doen ^ ! - R I U L, spatie, Shift+spatie en Delete niets met de regel (geen venster, geen afronden)', alles() === voor && !d.getElementById('keuze') && !w.eval("lijstenStand.vertrekt.size") && d.getElementById('actieScherm').hidden, alles() === voor);
+    op('it103'); await toets('m');
+    controle('een letter op een regel gaat naar het zoekvak', waar() === 'zoekvak', waar());
+    vak.value = ''; vak.dispatchEvent(new w.Event('input')); await stil(40);
+    op('it103'); await toets('Enter'); d.activeElement.click(); await stil(60);
+    controle('Enter op een regel opent hem (het bewerkscherm)', !d.getElementById('actieScherm').hidden, String(d.getElementById('actieScherm').hidden));
+    w.eval('actieDicht()'); await stil(40);
     op('it101'); await toets('Escape');
     controle('Escape op een regel: terug naar het zoekvak', waar() === 'zoekvak', waar());
     await toets('ArrowDown'); await toets('Home'); const bov = waar(); await toets('ArrowUp');
@@ -935,7 +931,7 @@ module.exports = async () => {
     vak.blur(); d.getElementById('tab-doen').focus(); await toets('k');
     controle('nergens in de lijst en niet in een tekstvak: typen zet de focus in het zoekvak', waar() === 'zoekvak', waar());
     await toets('Alt', {}); d.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'Slash', key: '?', altKey: true, shiftKey: true, bubbles: true, cancelable: true })); await stil(40);
-    controle('het overzicht noemt de toetsen van de lijst', !!d.getElementById('keuze') && /In de lijst/.test(d.getElementById('keuze').textContent) && /Shift\+Spatie/.test(d.getElementById('keuze').textContent));
+    controle('het overzicht noemt de toetsen van de lijst, zonder afronden, verwijderen of letters op een regel', !!d.getElementById('keuze') && /In de lijst/.test(d.getElementById('keuze').textContent) && !/Shift\+Spatie|Delete|U  I  L  R/.test(d.getElementById('keuze').textContent));
     w.close();
   }
 

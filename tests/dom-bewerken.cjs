@@ -1161,7 +1161,7 @@ module.exports = async () => {
       w.eval('actieDicht()'); await stil(40); w.eval("actieLezen(acties.find((x) => x.id === 'sn001'))"); await stil(40);
       controle('hint: het kruisje van een venster (Escape)', h(d.querySelector('#keuze .kruis')) === 'Sluiten (Escape)', h(d.querySelector('#keuze .kruis')));
       w.eval('sluitKeuze()'); w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(40);
-      controle('hint: het rondje in de lijst (Spatie)', / gedaan \(Spatie\)$/.test(h(d.querySelector('#doenLijst .actierij .rondje'))), h(d.querySelector('#doenLijst .actierij .rondje')));
+      controle('hint: het rondje in de lijst zonder toets (spatie rondt niet meer af)', / gedaan$/.test(h(d.querySelector('#doenLijst .actierij .rondje'))), h(d.querySelector('#doenLijst .actierij .rondje')));
       d.getElementById('tab-mappen').click(); await stil(60);
       controle('hint: het mapicoon in Mappen (had er geen)', h(d.querySelector('#mapLijst .maprij .mapknop')) === 'Huis kiezen', h(d.querySelector('#mapLijst .maprij .mapknop')));
       controle('hint: Donker en Smal venster in de titelbalk met hun toets', w.eval("HINT_TOETS.kopDonker === 'Alt+D' && HINT_TOETS.kopSmal === 'Alt+S'")); }

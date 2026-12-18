@@ -1918,3 +1918,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tabbalk net boven 640 px (venster smaller dan de inhoud): de knoppen samen niet breder dan de kaarten (was 8 px aan
   elke kant). Een zwevende melding staat midden boven de kaarten, binnen main zonder zijn scrollbalk (stond 8 px te ver
   naar rechts op de laptop). Gemeten op 390, 640, 660, 700, 900 en 1280 px.
+
+## 18hs — 1352962-00A: op een regel alleen navigeren (18 dec)
+- Gemeld: tijdens het typen van aantekeningen was een actie ineens weg (niet te vinden met /, niets in het logboek):
+  vrijwel zeker verwijderd met Delete op een regel met focusrand, na Escape uit de notitie. Gekozen A: op een regel
+  werken alleen navigatietoetsen (pijlen, Home, End, Escape, Enter opent, menutoets / Shift+F10 opent het menu). Weg:
+  spatie (afronden), Shift+spatie, ^ ! - U I L R en Delete; een letter gaat naar het zoekvak. In Gedaan tijdens
+  selecteren: spatie kiest nog, Delete niet meer (Verwijderen via Meer). REGEL_TOETS, regelKeuze en de toetsen in de
+  hints van de knoppen bij de muis zijn weg; het overzicht Sneltoetsen bijgewerkt.
+- Tests: 5zED (alleen navigeren, letter naar het zoekvak, Enter opent), 5zG9, 5zFG, 5zFN, hints, muisknoppen; mutaties.

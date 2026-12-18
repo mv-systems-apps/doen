@@ -779,8 +779,12 @@ module.exports = async () => {
     const nietUit = !w.eval('modelVan(' + JSON.stringify(huis) + ')').items.get('fz002').uitgesteld; // jsdom kent geen zichtbaar zoekvak (offsetParent)
     w.Element.prototype.matches = echt;
     knop('fz002').focus(); await stil(10);
-    knop('fz002').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); await stil(60);
-    controle('zonder zichtbare rand: Delete en U doen niets; met rand verwijdert Delete', blijft && nietUit && !knop('fz002'), [blijft, nietUit, !knop('fz002')].join());
+    const voor = JSON.stringify(w.eval('modelVan(' + JSON.stringify(huis) + ')').items.get('fz002'));
+    for (const key of ['Delete', ' ', 'u', 'i', 'l', 'r', '^', '!', '-']) {
+      const el = knop('fz002'); if (!el) break; el.focus(); el.dispatchEvent(new w.KeyboardEvent('keydown', { key, shiftKey: key === ' ', bubbles: true, cancelable: true })); await stil(30);
+      w.eval('sluitKeuze()'); w.eval('rijMenuDicht()'); }
+    const na = JSON.stringify(w.eval('modelVan(' + JSON.stringify(huis) + ')').items.get('fz002'));
+    controle('ook met zichtbare rand doen Delete, spatie, U, I, L, R, ^, ! en - niets met de regel (alleen navigeren)', blijft && nietUit && !!knop('fz002') && voor === na && !d.querySelector('.melding'), [blijft, nietUit, !!knop('fz002'), voor === na].join());
     { const b = [...d.querySelectorAll('.melding button')].find((x) => x.textContent.includes('Ongedaan')); if (b) b.click(); await stil(60); }
     w.eval('lijstenKiesStart()'); await stil(30); w.eval('lijstenStand').kies.add(huis + ':fz000'); w.eval('lijstenKiesBij()'); await stil(10);
     const meer = d.querySelector('#lijstSelBalk .selmeer');

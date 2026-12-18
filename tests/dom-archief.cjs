@@ -1036,19 +1036,19 @@ module.exports = async () => {
       const tab = laag && !w.eval('gedaanStand.kies') && sb().hidden;
       await start2(); w.eval("gedaanStand.kiesB = 'anders'; tekenLog()"); await stil(20);
       controle('stoppen: een ander tabblad (ook de stap voor de terugknop is weg), en een andere map', tab && !w.eval('gedaanStand.kies') && sb().hidden && !kop().classList.contains('kiest'), String(tab)); }
-    { /* Ctrl+A en Delete; vanaf 25 tegelijk blijft de melding staan (geen aftellen) tot een tik of toets elders. */
+    { /* Ctrl+A, en verwijderen via Meer (Delete doet niets meer); vanaf 25 tegelijk blijft de melding staan (geen aftellen) tot een tik of toets elders. */
       w.__doen.handelen(Array.from({ length: 26 }, (_, i) => ({ actie: 'archief', soort: 'archief', id: 'kv' + String(i).padStart(3, '0'), naam: 'Veel ' + i, tijd: '2026-02-10T10:00' }))); await stil(60);
       await start2();
       const toets = (key, o) => d.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true }, o || {})));
       toets('a', { ctrlKey: true }); await stil(10); const n = w.eval('gedaanStand.kies.size');
-      const z = d.getElementById('gedaanZoek'); z.focus(); toets('Delete'); await stil(20); const inVak = !!w.eval('gedaanStand.kies') && !!ar('kv000'); z.blur();
-      toets('Delete'); await stil(60);
+      toets('Delete'); await stil(30); const inVak = !!w.eval('gedaanStand.kies') && !!ar('kv000');
+      w.eval('gedaanKiesWeg()'); await stil(60);
       const mel = () => [...d.querySelectorAll('#meldingen > *')].find((m) => /items verwijderd/.test(m.textContent));
       const m0 = mel(), zonderAftel = !!m0 && !m0.querySelector('.aftel') && !!m0.querySelector('.vinkknop');
       m0.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); await stil(10); const blijft = !!mel();
-      controle('Ctrl+A kiest alles, Delete verwijdert (niet vanuit een tekstveld); bij 25 of meer de melding zonder aftellen, met het vinkje; een tik in de melding houdt hem', n === 36 && inVak && !ar('kv000') && !it('ks002') && !!it('ks006') && zonderAftel && blijft, [n, inVak, zonderAftel, blijft].join());
+      controle('Ctrl+A kiest alles; Delete doet niets (alleen navigeren), Verwijderen in Meer wel; bij 25 of meer de melding zonder aftellen, met het vinkje; een tik in de melding houdt hem', n === 36 && inVak && !ar('kv000') && !it('ks002') && !!it('ks006') && zonderAftel && blijft, [n, inVak, zonderAftel, blijft].join());
       mel().querySelector('button').click(); await stil(60); const terug = !!ar('kv000') && !!ar('kv025');
-      await start2(); toets('a', { ctrlKey: true }); toets('Delete'); await stil(60); const m1 = !!mel();
+      await start2(); toets('a', { ctrlKey: true }); w.eval('gedaanKiesWeg()'); await stil(60); const m1 = !!mel();
       d.body.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); await stil(10);
       controle('Ongedaan maken zet alles terug; een tik elders haalt de blijvende melding weg', terug && m1 && !mel(), [terug, m1].join());
       w.__doen.handelen([]); }
@@ -1386,7 +1386,7 @@ module.exports = async () => {
     const mk = (r) => w.eval('rijMenuKeuzes')(w.eval('veegActies')(r)).map((k) => (k === '-' ? '-' : k[0] === 'iconen' ? 'iconen:' + k[1].map((x) => x[3]).join('/') : k[3]));
     const m1 = mk(rij('mn001'));
     controle('het menu volgt de instelling, niet het vegen: Verwijderen eerst, geen Volg link, geen Vandaag in de iconen', m1.join() === 'iconen:morgen/vast1/priohoog/priolaag,-,weg,vink,vinkvolg,lezen,lijst,inbox,uitgesteld', m1.join());
-    controle('de knoppen bij de muis en de sneltoetsen kennen ook wat uit het menu is (Volg link)', !!w.eval('regelKeuze')(rij('mn001'), 'link'));
+    controle('de knoppen bij de muis kennen ook wat uit het menu is (Volg link)', !!w.eval('BALK_KNOP').link.maak(rij('mn001'), w.eval('veegActies')(rij('mn001'))));
     w.eval('vegen = vegenLezen(null)');
     d.getElementById('tab-gedaan').click(); await stil(80);
     const g2 = d.querySelector('#gedaanScherm .gedaanrij[data-id="mn002"]'), m2 = g2 ? mk(g2) : [];
