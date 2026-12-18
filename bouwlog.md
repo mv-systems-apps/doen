@@ -1975,3 +1975,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Eén tabel INST_KEUZES (soort, nu, zet); tekenInstellingen tekent, de klik zet of opent keuzeLijst.
 - Tests: hulpen instStand, instKies, instOpties; 5zE9, 5zEE, 5zEN, 5zEV, 5zEX, 5zFA, 5zFJ; mutaties.
 - Gedaan per lijst: 12 px tussen de kaarten, zoals per periode (test in 5zGH).
+
+## 18hy — 1352962-010: het script in modules (18 dec)
+- Alleen verplaatst, geen regel logica gewijzigd: alle code staat nu in 28 modules met een kop (Doet) en een einde, plus
+  de kern en het blok Zoeken. De oude sectiekoppen (---------- naam ----------) buiten de kern zijn vervallen.
+- Gedaan met een hulpscript dat het script in 1301 eenheden knipt (elk onderdeel met zijn commentaar) en ze per module
+  terugzet. Gecontroleerd: dezelfde eenheden voor en na (niets erbij of weg); geen luisteraars op hetzelfde doel en
+  dezelfde gebeurtenis van volgorde gewisseld; de formaattaken in dezelfde volgorde; het laden zonder fouten.
+- De volgorde van de modules volgt daarom de oude volgorde van het bestand, niet de volgorde van het eerste voorstel.
+  Extra kleine modules om de volgorde te houden: Vensterkop, Formaat en schermtoetsenbord, Tags en keuzegroepen,
+  Zoekvak (toevoegen en toetsen), Vegen tussen tabbladen.
+- Inhoudsopgave en ARCHITECTUUR.md met de modules; kerntest "modules" (kop, einde, inhoudsopgave, geen code erbuiten).
+- Test 5zEH hersteld (Taglijstje is een keuzeveld): die faalde op GitHub na 00F.

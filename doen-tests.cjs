@@ -649,6 +649,26 @@ controle('blokken: elk met een kop (Doet, Geeft, Tests) en een einde, in de inho
   if (open.join() !== lijst.join()) fout.push('inhoudsopgave ' + lijst.join() + ' / blokken ' + open.join());
   return gelijk(fout.join('; '), '');
 });
+controle('modules: elk met een kop (Doet) en een einde, niet in elkaar, in de inhoudsopgave in dezelfde volgorde, en geen code buiten een module, de kern of het blok Zoeken (18 dec)', () => {
+  const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).pop();
+  const inh = /\/\* == inhoudsopgave ==([\s\S]*?)\*\//.exec(js), fout = [];
+  if (!inh) return gelijk('geen inhoudsopgave', '');
+  const lijst = [...inh[1].matchAll(/^\s*\* (.+)$/gm)].map((m) => m[1].trim());
+  const open = [...js.matchAll(/\/\* == module (.+?) ==\n/g)].map((m) => m[1]);
+  const mods = [...js.matchAll(/\/\* == module (.+?) ==\n([\s\S]*?)\*\/\n([\s\S]*?)\/\* == einde module \1 == \*\//g)];
+  if (!open.length) fout.push('geen modules');
+  if (mods.length !== open.length) fout.push('module zonder einde');
+  for (const [, naam, kop, code] of mods) {
+    if (kop.indexOf('Doet:') === -1) fout.push(naam + ' mist Doet:');
+    if (/\/\* == module /.test(code)) fout.push(naam + ' bevat een andere module');
+  }
+  if (open.join('|') !== lijst.join('|')) fout.push('inhoudsopgave ' + lijst.join('|') + ' / modules ' + open.join('|'));
+  let rest = js; for (const m of mods) rest = rest.replace(m[0], '');
+  rest = rest.replace(/\/\* == kern == \*\/[\s\S]*?\/\* == einde kern == \*\//, '').replace(/\/\* == blok Zoeken ==[\s\S]*?\/\* == einde Zoeken == \*\//, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const los = rest.split('\n').map((r) => r.trim()).filter((r) => r && r !== "'use strict';" && r !== "document.documentElement.classList.add('klaar');");
+  if (los.length) fout.push('code buiten een module: ' + los.slice(0, 3).join(' / ').slice(0, 160));
+  return gelijk(fout.join('; '), '');
+});
 controle('geen ongebruikte functies of constanten in het script (18 dec, review punt 18)', () => {
   const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
   const namen = [...js.matchAll(/^(?:async )?function (\w+)\(|^(?:const|let) (\w+)\b/gm)].map((m) => m[1] || m[2]);

@@ -12,16 +12,55 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 
 ## Indeling van het script
 
-- **Inhoudsopgave** bovenin het grote script: de blokken in volgorde, met een regel uitleg.
+- **Inhoudsopgave** bovenin het grote script: de modules en de blokken in volgorde.
+- **Modules**: alle code staat in een module (`== module Naam ==` met Doet, tot `== einde module Naam ==`), in de kern
+  of in het blok Zoeken. De volgorde is die van het laden en ligt vast: wat bij het laden iets nodig heeft, staat erna,
+  en luisteraars op hetzelfde doel en dezelfde gebeurtenis lopen in de volgorde van het bestand. Wie code naar een
+  andere module verplaatst, controleert dus die twee dingen (en draait alle tests).
 - **Kern** (tussen `== kern ==` en `== einde kern ==`): code zonder DOM (lezen en schrijven van bestanden, handelingen,
   samenvoegen, datums, zoektekens). De kerntests laden alleen dit stuk, met een vaste klok.
-- **Blokken**: een onderdeel in één aaneengesloten stuk, met een kop (`== blok Naam ==` met Doet, Geeft, Schermdelen,
-  Toestand, Tests) en een einde (`== einde Naam ==`). Een blok mag in de kern liggen. Binnen een blok: geen regels
-  langer dan 160 tekens, en de toestand van het blok in één object of een paar benoemde constanten.
-- **Padvindersregel**: nieuw werk komt meteen in een blok; bestaande code verhuist naar een blok zodra we eraan werken,
-  niet in één grote verbouwing. Wat je aanraakt, laat je netter achter.
-- Een kerntest bewaakt de blokken (kop, einde, inhoudsopgave, regellengte) en dat er geen ongebruikte functies of
-  constanten in het script staan.
+- **Blokken**: een onderdeel binnen de kern of een module, met een kop (`== blok Naam ==` met Doet, Geeft, Schermdelen,
+  Toestand, Tests) en een einde (`== einde Naam ==`). Binnen een blok: geen regels langer dan 160 tekens, en de
+  toestand van het blok in één object of een paar benoemde constanten.
+- **Padvindersregel**: nieuw werk komt meteen in een blok in de juiste module; wat je aanraakt, laat je netter achter.
+- Kerntests bewaken de modules (kop, einde, inhoudsopgave, geen code erbuiten), de blokken (kop, einde, inhoudsopgave,
+  regellengte) en dat er geen ongebruikte functies of constanten in het script staan.
+
+### De modules
+
+| Module | Doet |
+|---|---|
+| Basis | Kleuren, iconen, meldingsnamen, vaste waarden en kleine hulpfuncties die overal gebruikt worden. |
+| Kern | Code zonder DOM: formaat en velden (SCHEMA), lezen en schrijven, handelingen, gedeelde instellingen, samenvoegen, datums en acties; met het blok Zoektekens. |
+| Opslag op het apparaat | IndexedDB: sleutel en waarde, de wachtrij op het apparaat, de stand tussen vensters. |
+| Schermbasis | Meldingen, de terugknop en lagen, deelschermen, tabbladen, de donkere stand en alles opnieuw tekenen. |
+| Aanmelden en netwerk | Aanmelden bij Microsoft (PKCE), Graph-verzoeken met tijdsgrens, afmelden, de app-map en de status in Instellingen. |
+| Instellingen per apparaat | KEUZES: elke instelling die per apparaat bewaard wordt, met lezen en bewaren, en de variabelen waarin de stand staat. |
+| Nieuwe versie | Een nieuwe versie ophalen en herladen, de service worker en het kanaal tussen vensters. |
+| Stand en model | De kopieën van de bestanden, de gekozen map, het model opbouwen, handelen (een wijziging uitvoeren en bewaren) en het laden bij de start. |
+| Sync | Synchroniseren met OneDrive: wachttijden en planning, de opslaglaag (OPSLAG), de ronde, dagbackup, botsingen, meldingen en het wolkje. |
+| Bouwstenen | Gedeelde schermdelen: klapkoppen, de bevestigvraag, de keuzelijst, de datumregel, Toon meer, focus onthouden, Ongedaan maken. |
+| Regels | Een actie- of notitieregel opbouwen: periodekleuren, de naam met link en tekens, punaise, vlag, uitgesteld, prioriteit, het geheugen van regels. |
+| Tabblad Gedaan | Gedaan en archief: de tijdlijn of per lijst, de filters, het Gedaan-venster, terugzetten, opnieuw en weggooien. |
+| Selecteren | Meer regels tegelijk kiezen en behandelen, in Gedaan en in Lijsten. |
+| Leesvenster en bewaren als tekst | Het leesvenster van een item, map of lijst, een notitie kopiëren (met de zwevende melding), en notities bewaren als tekstbestand of zip. |
+| Vegen en menu's op een regel | Vegen, lang indrukken, dubbeltikken, gebaren op koppen en filters, en het menu van een regel. |
+| Formaat en schermtoetsenbord | Eén luisteraar voor een ander formaat met taken in vaste volgorde, de zichtbare hoogte, en bijhouden of het schermtoetsenbord open is. |
+| Notities en tekstvakken | De knop + bij een tekstvak, de notitieknoppen, lijstjes, de leesstand, meegroeiende vakken en de cursor in beeld. |
+| Tabblad Mappen | Het mappenscherm, het mapscherm en het lijstscherm, een map bewerken en favorieten. |
+| Vensterkop | De kop van het bewerkscherm, het Gedaan-venster en het leesvenster: merkknoppen, prioriteit, en indelen als het krap wordt. |
+| Muis | Knoppen bij de muis, de instelbare menu's en slepen. |
+| Toetsenbord | Sneltoetsen, met de pijltjes door de regels, de focus op een regel, het overzicht van sneltoetsen en de hints. |
+| Titelbalk | De knoppen in de titelbalk (inklappen, indeling, licht en donker, smal venster) en het menu van de titelbalk. |
+| Zoeken (blok) | Zoeken in beeld en in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu. |
+| Tabblad Lijsten | De filters, de blokken per lijst, lijsten beheren, tekenen, afvinken, de gekozen lijst, toevoegen en de knop links in een zoekvak. |
+| Tags en keuzegroepen | Het taglijstje bij # in een tekstvak (plaatsen, toetsen, bronnen) en keuzegroepen als één Tab-stop met pijltjes. |
+| Zoekvak, toevoegen en toetsen | De knoppen 📥 en + in een zoekvak, het taglijstje aan de zoekvakken koppelen, en Enter, Ctrl+Enter en de zoektekens in het zoekvak van Lijsten. |
+| Bewerkscherm | Het bewerkscherm van een actie of notitie, met de gedeelde controles, de knoppen in de kop, verplaatsen en het klad. |
+| Tabblad Instellingen | Het tabblad Instellingen tekenen en bedienen: weergave, bewaren, donker, vegen, logboek, adviezen. |
+| Lokale backup en terugzetten | De lokale backup, de backups in OneDrive bekijken, het logboek en terugzetten. |
+| Vegen tussen tabbladen | Vegen over het scherm, de tabbalk, de titelbalk en de zoekbalk: naar een ander tabblad of filter. |
+| Levenscyclus, testhaak en start | Terugkomen in de app, online en offline, fouten loggen; wat de tests van buiten mogen aanroepen; het opstarten. |
 
 ## Gegevens
 
