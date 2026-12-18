@@ -1838,3 +1838,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   titelbalk meldt het ook.
 - Tests: deel 5zG9 (de rand nagebootst: jsdom kent geen muis); mutaties. De bestaande mutatie "lijsttoetsen: ook op een
   regel gaat typen naar het zoekvak" is in jsdom niet te vangen (zoekVak heeft daar geen offsetParent).
+
+## 18hm — 1352962-004: Gedaan en alle mappen (18 dec; review punten 3, 4, 5, 6, 14, 22)
+- Punt 3: de functies voor een gedane regel krijgen de map mee (gedaanB, gedaanModelVan, gedaanItem; gedaanRegel,
+  gedaanLezen, gedaanBewerken, gedaanOpslaan, gedaanWijzigVraag, gedaanTerug, gedaanWeg, gedaanOpnieuw,
+  archiefWegStap, regelMetItem, gedaanPlek). veegActies laat regels van een andere map niet meer leeg; selecteren in
+  Gedaan van alle mappen kiest met de map in de sleutel (gedaanSleutel, rijSleutel) en verwijdert per map.
+- Punt 4: gedaanZoekOpen wisselt niet meer van map; het venster toont de map (plekregel).
+- Punt 5: tekenAlleZoeken stopt niet bij het maximum: daarna alleen nog de blokken Gedaan / Archief, ingeklapt
+  (sleutel zoekgedaan-vol, standaard dicht via omgekeerd).
+- Punt 6: nagespeeld: na een wijziging in een andere map tekent Gedaan van alle mappen meteen opnieuw (afgeleidTeller
+  telt ook die mee); de tellers op de filterknoppen tellen nu alle mappen (gedaanFiltersBij met de treffers).
+- Punt 14: een map met alleen gedane treffers: kop zonder aantal.
+- Opgeruimd: de parameter stil van gedaanOpnieuw (nergens gebruikt) en zijn mutatie.
+- Tests: 5zG5 uitgebreid (venster zonder wisselen, tellers, hertekenen, menu Verwijderen, selecteren over mappen met
+  Ongedaan), 5zFz-test omgezet naar de nieuwe keuze, deel 5zGA; mutaties. De bestaande mutatie "archief-venster: geen
+  lijstregel" vangt geen enkel deel (een gat, al van voor deze versie).

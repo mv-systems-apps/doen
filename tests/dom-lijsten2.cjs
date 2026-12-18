@@ -792,6 +792,28 @@ module.exports = async () => {
     controle('de knop Menu van de titelbalk: aria-expanded true en daarna false', o2 === 'true' && km.getAttribute('aria-expanded') === 'false', o2 + ' ' + km.getAttribute('aria-expanded'));
     w.close();
   }
+  /* 5zGA. Review 18 dec, punt 5 en 14: bij zoeken in alle mappen geldt het maximum (per keer) alleen voor de open treffers;
+     de gedane treffers van latere mappen blijven, ingeklapt onder de kop van hun map. Een map met alleen gedane treffers:
+     de kop zonder aantal. */
+  if (deel('5zGA zoeken in alle mappen: gedaan na het maximum, kop zonder 0 (18 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Aaa'); const aaa = w.__doen.gekozen;
+    await maakMap(w, d, 'Zzz'); const zzz = w.__doen.gekozen;
+    const t = w.datumTekst(new Date()) + 'T09:00', max = w.eval('perKeer');
+    w.__doen.handelen(w.__doen.metDoel(Array.from({ length: max }, (_, i) => ({ actie: 'nieuw', soort: 'item', id: 'za' + String(i).padStart(3, '0'), velden: { naam: 'Bel ' + i } })), aaa));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'zz001', velden: { naam: 'Bel gedaan', klaar: t } }], zzz)); await stil(80);
+    w.eval('kiesMap(' + JSON.stringify(aaa) + ')'); await stil(60); // Aaa (met de open treffers) eerst
+    d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'"); w.__doen.tekenLijsten(); await stil(30);
+    const vak = d.getElementById('doenTekst'); vak.value = '/bel'; vak.dispatchEvent(new w.Event('input')); await rust(400);
+    const vol = d.querySelector('#doenLijst [data-blok="zoekgedaan-vol:' + zzz + '"]'), kop = d.querySelector('#doenLijst [data-blok="zoek:' + zzz + '"]');
+    const volgorde = [...d.querySelectorAll('#doenLijst [data-blok]')].map((x) => x.dataset.blok.split(':')[0]).join();
+    controle('na ' + max + ' open treffers: de kop van Zzz en zijn blok Gedaan / Archief (ingeklapt, met 1)', !!kop && !!vol && !vol.querySelector('.gedaanrij') && vol.querySelector('.tal').textContent === '1', volgorde);
+    controle('… de kop van Zzz zonder aantal (alleen gedane treffers, punt 14)', !!kop && !kop.querySelector('.tal'), kop ? kop.textContent : '-');
+    vol.querySelector('.kopbalk').click(); await stil(60);
+    controle('openklappen: de gedane regel uit Zzz', !!d.querySelector('#doenLijst [data-blok="zoekgedaan-vol:' + zzz + '"] .gedaanrij[data-id="zz001"]'));
+    w.close();
+  }
   if (deel('5zFW gevonden tekst markeren (17 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;

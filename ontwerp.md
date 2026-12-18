@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (18-12-2026): in gebruik, versie 1352962-003, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (18-12-2026): in gebruik, versie 1352962-004, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -365,6 +365,11 @@ het doosje van Gedaan.
   (`. : [ #`), ook in het map- en lijstscherm (daar met `*` vooraan); in Gedaan één rij (`> & [ #`). Het aantal open
   vakjes staat ook in de regels bij zoeken in alle mappen en in het map- en lijstscherm. Een zoekteken zonder treffers
   geeft overal "Niets gevonden". Het overzicht Sneltoetsen en zoektekens noemt elk teken (kerntest).
+- **Gedane regels van een andere map** (zoeken in alle mappen, op Lijsten en in Gedaan): vegen, het menu, de knoppen
+  bij de muis, Delete en selecteren werken op de map van de regel zelf, met Ongedaan maken; een tik opent het venster
+  zonder van map te wisselen (je blijft waar je zocht; de map staat in het venster). Het maximum per keer geldt alleen
+  voor de open treffers: de blokken Gedaan / Archief van latere mappen komen ingeklapt onder de kop van hun map; een map
+  met alleen gedane treffers krijgt een kop zonder aantal. In Gedaan van alle mappen tellen de filterknoppen alle mappen.
 - Bij @ boven de balk: Map? bovenaan, dan de mappen; na een map Lijst? bovenaan, dan de lijsten. Na het kiezen van een
   lijst een spatie erachter en het toetsenbord blijft open (door met de zoekterm).
   Ook namen waar de getypte tekst ergens in staat: eerst wat ermee begint, dan een woord dat ermee begint, dan de rest

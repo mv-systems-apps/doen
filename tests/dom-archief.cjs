@@ -37,7 +37,7 @@ module.exports = async () => {
     const za = d.querySelector('#doenLijst [data-blok="zoekgedaan:' + club + '"]');
     controle('zoeken met /: in de map Club de open treffer, eronder het blok Gedaan / Archief met 2 regels (17 dec)', !!sec && sec.querySelectorAll('.zoekrij').length === 1 && !!za && za.querySelector('.kopnaam').textContent === 'Gedaan / Archief' && za.querySelectorAll('.gedaanrij').length === 2 && za.querySelectorAll('mark').length >= 2, sec ? sec.textContent : 'geen sectie');
     za.querySelector('.gedaanrij').click(); await stil(80);
-    controle('tik op een regel: Club gekozen en het venster van die regel; geen sprong naar het tabblad Gedaan', w.__doen.gekozen === club && !!d.getElementById('keuze') && !w.eval('gedaanStand.alles'), [w.__doen.gekozen === club, !!d.getElementById('keuze')].join());
+    controle('tik op een regel uit Club: het venster van die regel, zonder van map te wisselen (18 dec, review punt 4); geen sprong naar het tabblad Gedaan', w.__doen.gekozen !== club && !!d.getElementById('keuze') && /Kaskraam|Kascontrole/.test(d.getElementById('keuze').textContent) && !w.eval('gedaanStand.alles'), [w.__doen.gekozen === club, !!d.getElementById('keuze')].join());
     w.__doen.sluitKeuze(); await stil(30);
     d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-gedaan').click(); await stil(80);
     controle('daarna gewoon naar Gedaan: op Alles, het zoekvak leeg (de zoekstand blijft niet hangen)', w.eval('gedaanStand.alles') !== true && w.eval('gedaanStand.filter') === 'alles' && d.getElementById('gedaanZoek').value === '', w.eval('gedaanStand.filter'));
@@ -1212,8 +1212,31 @@ module.exports = async () => {
     await gtyp('/offerte'); await rust(400);
     const secs = [...d.querySelectorAll('#gedaanScherm .blok')].map((x) => x.dataset.blok);
     controle('Gedaan "/offerte": per map een kop, ook de regel uit Werk', grijen() === 'zf002,zf003,zf101' && secs.indexOf('gzoek:' + werk) !== -1 && secs.indexOf('gzoek:' + huis) !== -1, grijen() + ' ' + secs.join());
+    controle('Gedaan "/offerte": de aantallen op de filterknoppen tellen alle mappen (3, waarvan 1 gevolgd; review punt 6)', d.querySelector('#gedaanScherm .filter[data-filter="alles"] .tal, #gedaanScherm [data-filter="alles"] .tal') ? /3/.test(d.querySelector('#gedaanScherm [data-filter="alles"] .tal').textContent) : w.eval('gedaanStand.tal.alles') === 3, JSON.stringify(w.eval('gedaanStand.tal')));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'zf101', veld: 'naam', oud: 'Offerte werk', nieuw: 'Offerte werk twee' }], werk)); await stil(80);
+    controle('een wijziging in Werk (zoals na een sync): Gedaan van alle mappen tekent meteen opnieuw (review punt 6)', /Offerte werk twee/.test(d.querySelector('#gedaanScherm .gedaanrij[data-id="zf101"]').textContent));
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'zf101', veld: 'naam', oud: 'Offerte werk twee', nieuw: 'Offerte werk' }], werk)); await stil(80);
     d.querySelector('#gedaanScherm .gedaanrij[data-id="zf101"]').click(); await stil(80);
-    controle('een tik op de regel uit Werk: Werk gekozen en het venster van die regel', w.__doen.gekozen === werk && !!d.getElementById('keuze'));
+    controle('een tik op de regel uit Werk: het venster van die regel, Huis blijft gekozen, je blijft in Gedaan met je zoekopdracht (review punt 4)', w.__doen.gekozen === huis && !!d.getElementById('keuze') && /Offerte werk/.test(d.getElementById('lzNaam') ? d.getElementById('lzNaam').value : d.getElementById('keuze').textContent) && !d.getElementById('scherm-gedaan').hidden && gz.value === '/offerte', [w.__doen.gekozen === huis, !!d.getElementById('keuze'), d.getElementById('scherm-gedaan').hidden, gz.value].join());
+    w.__doen.sluitKeuze(); await stil(40);
+    /* Punt 3: het menu op de regel uit Werk: Verwijderen werkt (in Werk), met Ongedaan maken. */
+    const rec = (id, b) => w.eval('modelVan(' + JSON.stringify(b) + ')').items.get(id);
+    const rij101 = () => d.querySelector('#gedaanScherm .gedaanrij[data-id="zf101"]');
+    rij101().dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: 200 })); await stil(40);
+    const weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen');
+    if (weg) weg.click(); await stil(80);
+    controle('menu op de regel uit Werk: Verwijderen haalt hem weg uit Werk (review punt 3)', !!weg && !rec('zf101', werk) && !rij101(), [!!weg, !!rec('zf101', werk)].join());
+    { const b = [...d.querySelectorAll('.melding button')].find((x) => x.textContent.includes('Ongedaan')); if (b) b.click(); await stil(80); }
+    w.eval('tekenLog()'); await stil(40);
+    controle('… en Ongedaan maken: weer terug in Werk', !!rec('zf101', werk) && !!rij101());
+    /* Punt 3 en 22: selecteren over mappen heen, Verwijderen en Ongedaan maken. */
+    w.eval('gedaanKiesStart()'); await stil(30);
+    for (const id of ['zf003', 'zf101']) { const x = d.querySelector('#gedaanScherm .gedaanrij[data-id="' + id + '"]'); x.click(); await stil(10); }
+    const n = w.eval('gedaanStand.kies.size');
+    w.eval('gedaanKiesWeg()'); await stil(80);
+    controle('selecteren in Gedaan van alle mappen: een regel uit Huis en een uit Werk, Verwijderen haalt beide weg (review punt 3 en 22)', n === 2 && !rec('zf003', huis) && !rec('zf101', werk), [n, !!rec('zf003', huis), !!rec('zf101', werk)].join());
+    { const b = [...d.querySelectorAll('.melding button')].find((x) => x.textContent.includes('Ongedaan')); if (b) b.click(); await stil(80); }
+    controle('… en Ongedaan maken zet beide terug, elk in zijn eigen map', !!rec('zf003', huis) && !!rec('zf101', werk));
     w.close();
   }
   if (deel('5zFM meer tegelijk bewaren als tekst (15 dec)')) {
