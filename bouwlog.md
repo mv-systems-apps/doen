@@ -1875,3 +1875,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   86 en 60 ms. De metingen van Gedaan tekenen nu echt (de sleutel van tekenLog leeg per meting); de oudere metingen
   van zoeken in een groot archief in Gedaan (1-3 ms) meten het wachten van het vak, niet het tekenen.
 - Tests: kern (vakjesgeheugen), opmaak (zoeklaag na verschuiven), 5zGA met een archiefregel die niet past; mutaties.
+
+## 18hp — 1352962-007: één betekenis per icoon (18 dec)
+- Gemeld: het icoon van Alles klopte niet bij de tweede tik. De bolletjeslijst betekende op het filter Alles en in het
+  menu Eén lijst; de tweede tik toonde drie strepen. Gekozen C: bolletjes = Alles, blokken = per lijst, drie strepen =
+  één lijst. PLAT_IC (menu Weergave, knop in de titelbalk) is nu de drie strepen van FILTER_PAD.een.
+- Tests: kern (PLAT_IC gelijk aan FILTER_PAD.een, anders dan Alles); mutatie.

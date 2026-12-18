@@ -650,6 +650,10 @@ controle('geen ongebruikte functies of constanten in het script (18 dec, review 
   const los = namen.filter((n) => (js.match(new RegExp('\\b' + n + '\\b', 'g')) || []).length < 2);
   return gelijk(los.join(), '');
 });
+controle('iconen met één betekenis: Eén lijst (menu, titelbalk) is FILTER_PAD.een, niet de bolletjes van Alles (18 dec)', () => {
+  const plat = /PLAT_IC: \{[^\n]*?<path d="([^"]+)"/.exec(html)[1], een = /een: \(\) => '<path d="([^"]+)"/.exec(html)[1], alles = /alles: \(\) => '<path d="([^"]+)"/.exec(html)[1];
+  return gelijk([plat === een, plat !== alles].join(), 'true,true');
+});
 controle('elk zoekteken staat in het overzicht Sneltoetsen en zoektekens en in het zoekmenu (17 dec)', () => {
   const tekens = /const ZOEKTEKENS = '([^']+)'/.exec(html)[1] + '#@=', zv = /\['Zoekvak \(tekens vooraan\)', (\[.*?\])\]\],\n/.exec(html)[1], zm = /const ZOEKMENU = (\[[\s\S]*?\]\]);\n/.exec(html)[1];
   const losse = [...zv.matchAll(/\['([^']*)', '/g)].map((m) => m[1]).join(' ').split(/\s+/), menu = [...zm.matchAll(/\['(.)', '/g)].map((m) => m[1]);
