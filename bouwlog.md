@@ -1927,3 +1927,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   selecteren: spatie kiest nog, Delete niet meer (Verwijderen via Meer). REGEL_TOETS, regelKeuze en de toetsen in de
   hints van de knoppen bij de muis zijn weg; het overzicht Sneltoetsen bijgewerkt.
 - Tests: 5zED (alleen navigeren, letter naar het zoekvak, Enter opent), 5zG9, 5zFG, 5zFN, hints, muisknoppen; mutaties.
+
+## 18ht — 1352962-00B: drie meldingen (18 dec)
+- Geel ook in het leesvenster van een regel in Gedaan of het archief tijdens zoeken (gedeelde hulp leesGeel).
+- Leesvenster: de link op een eigen regel met het linkicoon vooraan (kopiëren) en het pijltje erachter (volgen;
+  keuze A, pijltje gehouden); linkVolgen gedeeld met de notitieregel in de lijst.
+- Gedaan-venster: een linkveld zoals in het bewerkscherm (keuze A: altijd, ook leeg), bij een gedaan item (zet link)
+  en een archiefregel (logZet met link; alleen een veilige https-link, leeg haalt hem weg; een oudere versie slaat
+  het veld over). Telt mee voor Wijzigingen opslaan?.
+- Tests: kern (logZet met link), 5zGE (geel), 5zGF (linkregel), 5zGG (linkveld), 5zB8; mutaties.

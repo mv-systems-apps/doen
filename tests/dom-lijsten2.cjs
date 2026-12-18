@@ -899,6 +899,28 @@ module.exports = async () => {
     controle('Escape in het lege zoekveld: de focus eraf (het vergrootglas komt terug)', d.activeElement !== vak, d.activeElement && (d.activeElement.id || d.activeElement.tagName));
     w.close();
   }
+  /* 5zGF. Het leesvenster: de link op een eigen regel met het linkicoon vooraan (kopiëren) en het pijltje erachter
+     (volgen); de tags blijven bij de notitie. */
+  if (deel('5zGF leesvenster: de link op een eigen regel')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'lk001', velden: { naam: 'Met link', notitie: 'tekst #klus', link: 'https://voorbeeld.nl/pad' } },
+      { actie: 'nieuw', soort: 'item', id: 'lk002', velden: { naam: 'Alleen link', link: 'https://voorbeeld.nl/' } }], huis)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40);
+    const lees = async (id) => { w.eval('sluitKeuze()'); w.eval('actieLezen')(w.__doen.acties.find((x) => x.id === id)); await stil(40); return d.getElementById('keuze'); };
+    let geopend = null; w.eval('linkOpenen = (l) => { window.__geopend = l; }');
+    { const k = await lees('lk001'), rs = [...k.querySelectorAll('.notitievol > .nregel')], lr = k.querySelector('.nlinkregel');
+      const noti = rs.find((r) => r.querySelector('.notitie')), kn = lr && lr.querySelector('.leeskopie');
+      controle('notitie en link elk op een eigen regel; de link na de notitie, met het linkicoon vooraan (Link kopiëren) en het pijltje erachter; de tag bij de notitie',
+        !!noti && !!lr && rs.indexOf(lr) === rs.indexOf(noti) + 1 && !!kn && kn.getAttribute('aria-label') === 'Link kopiëren' && lr.firstElementChild === kn && !!lr.querySelector('.link .lt') && !!lr.querySelector('.link svg') && !!noti.querySelector('.tag') && !noti.querySelector('.link'),
+        rs.map((r) => r.className).join('|'));
+      lr.querySelector('.link').click(); await stil(10); geopend = w.__geopend;
+      controle('een tik op de link opent hem', geopend === 'https://voorbeeld.nl/pad', String(geopend)); }
+    { const k = await lees('lk002');
+      controle('alleen een link: geen notitieregel, wel de linkregel', !k.querySelector('.notitievol .notitie') && !!k.querySelector('.nlinkregel'), k.querySelector('.notitievol') && k.querySelector('.notitievol').innerHTML.slice(0, 80)); }
+    w.close();
+  }
   if (deel('5zFW gevonden tekst markeren (17 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;

@@ -1545,6 +1545,14 @@ controle('Archief wijzigen (logZet, 7 dec): ook de notitie; leeg haalt hem weg; 
   const b = k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his02', notitie: '' }).status, c = k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his02', naam: '  ' }).status;
   return gelijk([a, na, b, c, JSON.stringify(JSON.parse(k.schrijfBestand(m)).archief.his02)].join('|'), 'ok|Met de grote schaar|ok|vervallen|{"naam":"Heg","tijd":"2026-11-20T15:00"}');
 });
+controle('Archief wijzigen (logZet): ook de link; alleen een veilige https-link; leeg haalt hem weg', () => {
+  const k = kern(), m = k.leegModel(), lees = () => JSON.parse(k.schrijfBestand(m)).archief.his03.link;
+  k.pasToe(m, { actie: 'archief', soort: 'archief', id: 'his03', naam: 'Offerte', tijd: '2026-11-20T15:00' });
+  const a = k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his03', link: 'https://voorbeeld.nl/a' }).status, na = lees();
+  const b = k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his03', link: 'http://voorbeeld.nl/' }).status, c = k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his03', link: 'javascript:alert(1)' }).status;
+  const d = k.pasToe(m, { actie: 'logZet', soort: 'archief', id: 'his03', link: '' }).status;
+  return gelijk([a, na, b, c, d, String(lees())].join('|'), 'ok|https://voorbeeld.nl/a|vervallen|vervallen|ok|undefined');
+});
 controle('Archief tegelijk gewijzigd: de echt laatste wijziging (wereldtijd) wint, ook als die eerder synchroniseert', () => {
   const k = kern(), m = k.leegModel();
   k.pasToe(m, { actie: 'archief', soort: 'archief', id: 'his01', naam: 'Gras maaien', tijd: '2026-11-20T15:00' });

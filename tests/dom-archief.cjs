@@ -428,7 +428,7 @@ module.exports = async () => {
     if (d.querySelector('#keuze .lsbewerk')) { d.querySelector('#keuze .lsbewerk').click(); await stil(30); } // gearchiveerd: eerst het leesvenster (8 dec)
     let k = d.getElementById('keuze');
     const info = k && k.querySelector('.archiefinfo');
-    controle('Gedaan-venster: titel het doosje; de notitie in zijn eigen veld (7 dec); link, wanneer en herhaling (alleen lezen); lijst en map als keuzevelden (11 dec)', !!info && !!k.querySelector('.kop h3 .paneelic svg') && /Gedaan/.test(k.querySelector('.kop h3 .vh').textContent) && /Schaar uit de schuur/.test(k.querySelector('#lzNotitie').value) && !!info.querySelector('.nlink .link') && /Tuin/.test(k.querySelector('#lzLijst').textContent) && /Huis/.test(k.querySelector('#lzMap').textContent) && /deze week|week/.test(info.textContent) && /Elke week/.test(info.textContent) && !info.querySelector('input, textarea'), info ? info.textContent : 'geen info');
+    controle('Gedaan-venster: titel het doosje; de notitie in zijn eigen veld (7 dec); de link in een eigen veld om te bewerken; wanneer en herhaling (alleen lezen); lijst en map als keuzevelden', !!info && !!k.querySelector('.kop h3 .paneelic svg') && /Gedaan/.test(k.querySelector('.kop h3 .vh').textContent) && /Schaar uit de schuur/.test(k.querySelector('#lzNotitie').value) && !info.querySelector('.link') && k.querySelector('#lzLink').value === 'https://example.org/heg' && /Tuin/.test(k.querySelector('#lzLijst').textContent) && /Huis/.test(k.querySelector('#lzMap').textContent) && /deze week|week/.test(info.textContent) && /Elke week/.test(info.textContent) && !info.querySelector('input, textarea'), info ? info.textContent : 'geen info');
     controle('Archief-venster: het naamveld heet Actie', k.querySelector('label[for=lzNaam]').textContent === 'Actie');
     k.querySelector('.opnknop').click(); await stil(80);
     const terug = JSON.parse(JSON.stringify(w.__doen.acties.filter((a) => a.naam === 'Heg knippen' && a.open).map((a) => a.link)));
@@ -1235,6 +1235,41 @@ module.exports = async () => {
     const vak = d.getElementById('doenTekst'); vak.value = 'zoek'; vak.dispatchEvent(new w.Event('input')); await stil(80);
     const ids = [...d.querySelectorAll('#doenLijst [data-blok^="zoekgedaan"] .gedaanrij')].map((r) => r.dataset.id).join();
     controle('het blok Gedaan / Archief: eerst het gevolgde item, dan de rest zoals in Gedaan', ids === 'gv002,gr001,gv001', ids);
+    d.querySelector('#doenLijst [data-blok^="zoekgedaan"] .gedaanrij[data-id="gr001"]').click(); await stil(60);
+    { const k = d.getElementById('keuze'), mk = k ? [...k.querySelectorAll('.leesnaam mark')].map((m) => m.textContent).join() : '';
+      controle('een archiefregel uit het zoekblok: in het leesvenster het gevonden stuk geel in de naam', mk === 'Zoek', mk); }
+    w.eval('sluitKeuze()'); await stil(20);
+    w.close();
+  }
+  /* 5zGG. Het Gedaan-venster: de link te bewerken, bij een gedaan item en een archiefregel (ook toevoegen of weghalen);
+     zoals in het bewerkscherm (zoekwoorden worden een zoeklink, een onveilige link niet). */
+  if (deel('5zGG Gedaan-venster: link bewerken')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
+    const v = w.eval('datumTekst(new Date())');
+    w.__doen.handelen(w.__doen.metDoel([
+      { actie: 'nieuw', soort: 'item', id: 'gl001', velden: { naam: 'Gedaan zonder link', klaar: v + 'T09:00' } },
+      { actie: 'archief', soort: 'archief', id: 'gk001', naam: 'Archief met link', tijd: v + 'T08:00', link: 'https://voorbeeld.nl/oud' }], huis)); await stil(80);
+    d.getElementById('tab-gedaan').click(); await stil(60);
+    const m = () => w.__doen.modelVan(huis), veld = () => d.querySelector('#keuze #lzLink'), opslaan = async () => { d.querySelector('#keuze #lzOpslaan').click(); await stil(60); };
+    const zet = (t) => { veld().value = t; veld().dispatchEvent(new w.Event('input')); };
+    w.eval("gedaanBewerken('gl001', 'item', null, " + JSON.stringify(huis) + ")"); await stil(40);
+    controle('gedaan item zonder link: een leeg linkveld', !!veld() && veld().value === '' && veld().placeholder === 'Link of zoekwoorden');
+    zet('https://voorbeeld.nl/nieuw'); await opslaan();
+    controle('… een link toevoegen en opslaan: bewaard bij het item', m().items.get('gl001').link === 'https://voorbeeld.nl/nieuw' && !d.getElementById('keuze'), m().items.get('gl001').link);
+    w.eval("gedaanBewerken('gk001', '', null, " + JSON.stringify(huis) + ")"); await stil(40);
+    controle('archiefregel: de link staat in het veld', !!veld() && veld().value === 'https://voorbeeld.nl/oud', veld() && veld().value);
+    zet('ftp://voorbeeld.nl/bestand'); await opslaan();
+    controle('… een onveilige link: niet opgeslagen, het venster blijft open', !!d.getElementById('keuze') && m().archief.get('gk001').link === 'https://voorbeeld.nl/oud');
+    zet('https://voorbeeld.nl/beter'); await opslaan();
+    controle('… een andere link: bewaard in het archief', m().archief.get('gk001').link === 'https://voorbeeld.nl/beter' && !d.getElementById('keuze'), String(m().archief.get('gk001').link));
+    w.eval("gedaanBewerken('gk001', '', null, " + JSON.stringify(huis) + ")"); await stil(40);
+    zet(''); await opslaan();
+    controle('… leeg: de link is weg', !m().archief.get('gk001').link, String(m().archief.get('gk001').link));
+    w.eval("gedaanBewerken('gk001', '', null, " + JSON.stringify(huis) + ")"); await stil(40);
+    zet('https://voorbeeld.nl/later'); d.querySelector('#keuze .kruis').click(); await stil(40);
+    controle('alleen de link veranderd en dan sluiten: eerst de vraag Wijzigingen opslaan?', /Wijzigingen opslaan\?/.test((d.getElementById('keuze') || {}).textContent || ''));
     w.close();
   }
   /* 5zG5. Eén zoekfunctie (17 dec, keuze A): op Lijsten onderaan het blok Gedaan / Archief (geen sprong); > alleen wat je

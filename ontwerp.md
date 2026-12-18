@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (18-12-2026): in gebruik, versie 1352962-00A, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (18-12-2026): in gebruik, versie 1352962-00B, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -290,6 +290,9 @@ het doosje van Gedaan.
   verslepen. Menu in Gedaan: Terugzetten of Opnieuw, Leesvenster, Volgen, Verwijderen. Standaard alles aan in de
   volgorde van vroeger. Staat Verwijderen als laatste, dan een lijn erboven. Net afgevinkt: Terugzetten op de plek van
   Afronden. De knoppen bij de muis staan in dezelfde groep; zij en de sneltoetsen werken ook voor wat uit het menu is.
+- **Leesvenster: elk onderdeel een eigen regel met zijn icoon vooraan**: de notitie (tekst en tags; het icoon kopieert),
+  de link (het linkicoon kopieert, een tik op de link of het pijltje erachter opent hem), lijst en map, wanneer.
+  Tijdens zoeken staat het gevonden stuk geel, ook in het leesvenster van een regel in Gedaan of het archief.
 - **Bewaren als tekst** (leesvenster van een actie, notitie of regel in Gedaan). In de kop, links van het potlood,
   een knop met een tekstbestand (elk leesvenster rechts: tekstbestand, potlood, kruisje; alle 24 px); zonder notitie zichtbaar maar uit. Eén bestand "JJJJMMDD Naam.txt": de dag van aanmaken (zonder
   die de dag van afronden, anders vandaag); tekens die niet in een bestandsnaam kunnen (\ / : * ? " < > |) worden een
@@ -396,8 +399,8 @@ het doosje van Gedaan.
   (een extra stap past bij gearchiveerd). In het leesvenster zijn Opnieuw en Terugzetten een aan/uit-knop: het venster blijft open
   en je springt niet; uit maakt ongedaan wat aan deed. Het bewerkvenster, vegen en het menu springen wel. In het leesvenster
   van een actie staat Nieuw rechts bij de andere knoppen (links alleen het oog). Bij een gedaan item dat nog terug kan ook Lijst en Map: een andere map verplaatst het item bij Opslaan (het blijft gedaan);
-  Welke lijst? en Welke map? komen in de plaats van het venster, dat daarna terugkomt met wat je al invulde. Het bewerkvenster: (naam, notitie, datum en tijd te wijzigen;
-  wat er bewaard is alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
+  Welke lijst? en Welke map? komen in de plaats van het venster, dat daarna terugkomt met wat je al invulde. Het bewerkvenster: (naam, notitie, link, datum en tijd te wijzigen, ook bij een archiefregel; de link zoals in het
+  bewerkscherm: zoekwoorden worden een zoeklink, alleen https; wanneer en herhaling alleen lezen) met de prullenbak en **Terugzetten** (nog niet gearchiveerd: weer open zoals het was,
   met datum, herhaling en lijst) of **Opnieuw** (gearchiveerd).
 - Breedte op een groot scherm: de inhoud (kaarten, zoekbalk, tabknoppen, panelen; ook net boven 640 px even breed) tot de helft van het scherm (niet van
   het venster: een venster op de halve breedte wordt gevuld), minstens 640 en hooguit 960 px, nooit breder dan het venster, in het midden; titelbalk en tabbalk over de hele breedte. Op de telefoon het hele scherm.
@@ -448,7 +451,7 @@ het doosje van Gedaan.
 - Map-veld zonder map: het gestippelde mapje met een ?, zoals het Lijst-veld (`plekNaam`).
 - Notitieknoppen, volgorde: regel boven, regel onder, logregel (datum), tag. Na een knop schuift de regel met de cursor in beeld, ook in een notitie die hoger is dan het scherm. Tag zet voor nu een nieuwe regel aan het eind met een # (de tagkeuze komt dan op); later: kiezen uit de standaardtags van de map.
 - Notitieknoppen: in het bewerkscherm en in het bewerkvenster van Gedaan, links in de kop en alleen met de focus in de notitie; niet bij een map of lijst.
-- **Gedaan-venster: Wijzigingen opslaan?** (gemeld; wijzigingen verdwenen bij Terugzetten): is er in het venster iets veranderd (naam, notitie, datum, tijd, lijst, map), dan vragen Terugzetten, Opnieuw, het kruisje, naast het venster tikken, Escape en de terugknop eerst "Wijzigingen opslaan?", zoals het bewerkscherm. Opslaan of Weggooien, daarna gaat het door (terugzetten of opnieuw, of dicht); het kruisje van de vraag = verder bewerken. Lukt Opslaan niet (lege naam, tijd in de toekomst), dan komt het venster terug met de melding en gebeurt er verder niets. De prullenbak vraagt niets.
+- **Gedaan-venster: Wijzigingen opslaan?** (gemeld; wijzigingen verdwenen bij Terugzetten): is er in het venster iets veranderd (naam, notitie, link, datum, tijd, lijst, map), dan vragen Terugzetten, Opnieuw, het kruisje, naast het venster tikken, Escape en de terugknop eerst "Wijzigingen opslaan?", zoals het bewerkscherm. Opslaan of Weggooien, daarna gaat het door (terugzetten of opnieuw, of dicht); het kruisje van de vraag = verder bewerken. Lukt Opslaan niet (lege naam, tijd in de toekomst), dan komt het venster terug met de melding en gebeurt er verder niets. De prullenbak vraagt niets.
 - **Sneltoetsen voor de notitie** (bewerkscherm en Gedaan-venster): Alt+N naar de notitie (bewerken aan, cursor aan het eind); Alt+L Datum bovenaan (de log), Alt+D de datum (dd-mm en een spatie, zoals de log) en Alt+T de tijd (uu:mm en een spatie) op de plek van de cursor (in het bewerkscherm dus niet licht/donker); Tag, Opsomming en Nummer hebben geen toets (zelf typen: #, -, 1.; het overzicht heeft een kopje Notities (typen) met -, 1., #woord en *tekst*); ook vanuit een ander veld (eerst naar de notitie). Ze staan in de hint bij de notitieknoppen en in het overzicht Sneltoetsen (groep Bewerkscherm), niet in het menu. Met een ander venster erboven doen ze niets. Op Lijsten blijven Alt+L, N en O van de weergave. Het rechtermuismenu in de notitie, met lijnen tussen de groepen: Bewerken | Datum bovenaan, Datum invoegen, Tijd invoegen | Tag | Opsomming, Nummer, Vinklijst.
 - **Tijdelijke meldingen zonder knop zweven**: "Notitie gekopieerd.", "Backup opgeslagen" en dergelijke staan direct onder de titelbalk, precies boven de kaarten (de scrollbalk telt niet mee), over de inhoud en boven een open venster, met een schaduw; een tik gaat erdoorheen. Er verschuift niets, ook niet als ze na 6 s weggaan (in de lijst sprong eerst alles omlaag en terug: flikkeren). Meldingen met een knop (Ongedaan maken, Downloaden) en fouten blijven in de rij bovenaan en duwen de inhoud omlaag.
 - **Icoontjes bij de muis en in het menu van een regel** (nagemeten): elke tekening 14–17 px op zijn langste kant (het oogje stond op 17 px en was daardoor 14x10, Volg link 12 px, het vinkje in het menu 11 px omdat het menu elk icoon in een vak van 20 px perste). Het menu toont elk icoon in zijn eigen maat.

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-X2cWB6473BjbPbSmtbV7Q4L3VRla1ucDwFrnH67bTSs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-4QnTKpvfs9V+MuIEsx/LkFm4w6lkUmbsEN2DGPX+uAQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1125,7 +1125,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352962-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352962-00B</div>
   </section>
 </main>
 
@@ -2280,15 +2280,16 @@ function handelLogZet(model, h, verz, r) {
   if (t && r.gewijzigd && t < r.gewijzigd) return { status: 'vervallen', reden: 'later-gewijzigd' };
   const o = recordNaarJson(h.soort, r);
   let anders = false;
-  /* Naam, tijd, de notitie en de lijst; een lege notitie of lijst haalt hem weg, een lege naam of
-     tijd mag niet. */
-  for (const k of ['naam', 'tijd', 'notitie', 'lijst']) {
+  /* Naam, tijd, de notitie, de lijst en de link; een lege notitie, lijst of link haalt hem weg, een lege naam of
+     tijd mag niet; een link alleen als veilige https-link. */
+  for (const k of ['naam', 'tijd', 'notitie', 'lijst', 'link']) {
     if (h[k] === undefined) continue;
     if (!isTekst(h[k])) return { status: 'vervallen', reden: 'ongeldig' };
     if (k === 'tijd' && !TIJDSTIP.test(h[k])) return { status: 'vervallen', reden: 'ongeldig' };
     if (k === 'lijst' && !ALS_ID(h[k])) return { status: 'vervallen', reden: 'ongeldig' };
+    if (k === 'link' && h[k] !== '' && veiligeLink(h[k]) !== h[k]) return { status: 'vervallen', reden: 'ongeldig' };
     const v = k === 'naam' ? schoonTekst(h[k]) : k === 'notitie' ? schoonNotitie(h[k]) : h[k];
-    if (v === '' && k !== 'notitie' && k !== 'lijst') return { status: 'vervallen', reden: 'ongeldig' };
+    if (v === '' && (k === 'naam' || k === 'tijd')) return { status: 'vervallen', reden: 'ongeldig' };
     if ((o[k] || '') === v) continue;
     anders = true;
     if (v === '') delete o[k]; else o[k] = v;
@@ -6084,12 +6085,14 @@ const BESTAND_IC = svgIcoon('<path d="M14 3H6v18h12V7z"></path><path d="M14 3v4h
 /* Eén regel in een detailscherm: icoon en inhoud (tekst of element). soort 'grijs' = grijs. */
 /* De notitieregel in een leesvenster: het notitie-icoon is een knop die de notitie kopieert (zonder notitie:
    de link), zoals het icoon in een notitieveld. */
+/* Het leesvenster: de notitie (tekst en tags) en de link elk op een eigen regel met hun icoon vooraan; een tik op het
+   icoon kopieert, een tik op de link (of het pijltje erachter) opent hem. */
 function nregelNotitie(doel, a) {
-  nregel(doel, NOTITIE_ICOON, notitieRegel(a, true));
-  const r = doel.lastChild, ic = r.firstChild, kn = document.createElement('button');
-  kn.type = 'button'; kn.className = 'leeskopie'; kn.setAttribute('aria-label', a.notitie ? 'Notitie kopiëren' : 'Link kopiëren');
-  r.insertBefore(kn, ic); kn.appendChild(ic);
-  kn.addEventListener('click', () => naarKlembord(a.notitie || a.link, a.notitie ? 'Notitie' : 'Link'));
+  const kopie = (wat, tekst) => { const r = doel.lastChild, i = r.firstChild, kn = document.createElement('button');
+    kn.type = 'button'; kn.className = 'leeskopie'; kn.setAttribute('aria-label', wat + ' kopiëren');
+    r.insertBefore(kn, i); kn.appendChild(i); kn.addEventListener('click', () => naarKlembord(tekst, wat)); };
+  if (a.notitie) { nregel(doel, NOTITIE_ICOON, notitieRegel({ notitie: a.notitie }, true)); kopie('Notitie', a.notitie); }
+  if (a.link) { nregel(doel, VAK_LINK, linkVolgen(a.link)); doel.lastChild.classList.add('nlinkregel'); kopie('Link', a.link); }
 }
 function nregel(doel, icoon, inhoud, soort) {
   const r = document.createElement('div'); r.className = 'nregel' + (soort === 'grijs' ? ' grijs' : ''); r.innerHTML = icoon;
@@ -6186,6 +6189,17 @@ document.addEventListener('click', (e) => {
   const af = h.getAttribute('aria-checked') !== 'true', blok = h.closest('.nvink');
   h.setAttribute('aria-checked', String(af)); h.innerHTML = hokjeSvg(af); if (blok) blok.classList.toggle('af', af);
 }, true);
+/* De link als tekst met het pijltje erachter; een tik (of Enter, spatie) opent hem (opnieuw gecontroleerd). */
+function linkVolgen(link) {
+  const l = document.createElement('span');
+  l.className = 'link'; l.setAttribute('role', 'link'); l.tabIndex = 0;
+  l.innerHTML = '<span class="lt"></span>' + EXTERN;
+  l.firstChild.textContent = linkNaam(link);
+  const open = (e) => { e.stopPropagation(); e.preventDefault(); linkOpenen(link); };
+  l.addEventListener('click', open);
+  l.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(e); });
+  return l;
+}
 function notitieRegel(a, vol) {
   const s = document.createElement('span');
   s.className = 'notitie';
@@ -6198,22 +6212,7 @@ function notitieRegel(a, vol) {
   const tekst = notitieZonderTags(n);
   if (tekst) { const r = document.createElement('span'); r.className = 'ntekst'; notitieTekstIn(r, tekst, vol); s.appendChild(r); }
   /* Volgorde: de tekst, dan de link op een eigen regel, dan de tags. */
-  if (a.link) {
-    const lr = document.createElement('span');
-    lr.className = 'nlink';
-    const l = document.createElement('span');
-    l.className = 'link';
-    l.setAttribute('role', 'link');
-    l.tabIndex = 0;
-    l.innerHTML = '<span class="lt"></span>' + EXTERN;
-    l.firstChild.textContent = linkNaam(a.link);
-    const open = (e) => { e.stopPropagation(); e.preventDefault(); linkOpenen(a.link); }; // opnieuw gecontroleerd
-    l.addEventListener('click', open);
-    /* Ook met het toetsenbord (Enter of spatie). */
-    l.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(e); });
-    lr.appendChild(l);
-    s.appendChild(lr);
-  }
+  if (a.link) { const lr = document.createElement('span'); lr.className = 'nlink'; lr.appendChild(linkVolgen(a.link)); s.appendChild(lr); }
   if (!tags.length) return s;
   const r2 = document.createElement('span');
   r2.className = 'ntags';
@@ -7240,7 +7239,7 @@ function gedaanBewerken(id, bron, verder, b) {
   const x = gedaanRegel(id, bron, b);
   if (!x) return;
   /* verder: de stand van dit venster, na een keuze in Welke lijst? of Welke map? (die vensters komen ervoor in de plaats). */
-  const st = verder || { naam: x.naam, notitie: x.notitie || '', datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), lijst: x.lijst || '', map: bron ? x.a.b || '' : gedaanB(b), nieuweLijst: null };
+  const st = verder || { naam: x.naam, notitie: x.notitie || '', link: linkTekst(veiligeLink(x.link) || ''), datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), lijst: x.lijst || '', map: bron ? x.a.b || '' : gedaanB(b), nieuweLijst: null };
   /* Lijst en Map te kiezen: bij een gedaan item, en bij een gearchiveerde regel waarvan het item niet meer in
      Gedaan staat (anders verplaats je het item; zijn regel gaat mee). thuis: de map waar het nu staat. */
   const metPlek = !!bron || !regelMetItem(id, b), thuis = bron ? x.a.b || '' : gedaanB(b);
@@ -7252,26 +7251,30 @@ function gedaanBewerken(id, bron, verder, b) {
     '<div class="veld"><label for="lzNaam" class="vh">' + (x.wat === 'notitie' ? 'Notitie' : 'Actie') + '</label><textarea id="lzNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     /* De notitie is te bewerken: achteraf aanvullen; datum en tijd blijven bij opslaan zoals ze zijn. */
     '<div class="veld"><label for="lzNotitie" class="vh">Notitie</label><span class="metic"><button class="vakic notkopie" type="button" aria-label="Notitie kopiëren">' + VAK_NOTITIE + '</button><textarea id="lzNotitie" rows="1" placeholder="Notitie" autocomplete="off" autocapitalize="sentences"></textarea></span></div>' +
+    /* De link, zoals in het bewerkscherm: achteraf toevoegen of verbeteren. */
+    '<div class="veld"><label for="lzLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="lzLinkOpen" type="button" aria-label="Link kopiëren">' + VAK_LINK + '</button><textarea id="lzLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum" class="vh">Datum</label><div class="datumveld"><span></span>' + icoon('KALENDER', { kleur: KLEUR.grijs, maat: 22 }) + '<input id="lzDatum" type="date"></div></div><div><label for="lzTijd" class="vh">Tijd</label><div class="datumveld"><span></span>' + icoon('KLOK', { kleur: KLEUR.grijs, maat: 22 }) + '<input id="lzTijd" type="time"></div></div></div>' +
     '</div><div class="bewerkknoppen" style="padding:10px 16px 16px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
     '<button class="prul opnknop" type="button" aria-label="' + (x.bron ? 'Terugzetten' : 'Opnieuw') + '">' + TERUG_KNOP_IC(x.bron, ACCENT, 26) + '</button>' +
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
-  const naamEl = k.querySelector('#lzNaam'), notEl = k.querySelector('#lzNotitie'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
+  const naamEl = k.querySelector('#lzNaam'), notEl = k.querySelector('#lzNotitie'), linkEl = k.querySelector('#lzLink'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   notitieKnoppen(notEl, k.querySelector('.kop h3')); // de notitieknoppen, zoals in het bewerkscherm
   if (bron) volgKnop(k.querySelector('.kop'), x); // Volgen aan/uit, zoals in het leesvenster
   tagKeuze(notEl, () => tagGroepen(st.map || '', st.lijst || ''), true); // het lijstje bij #, ook bij een gedaan of gearchiveerd item
   /* Wat er bewaard is: notitie, link, lijst en map, wanneer; zoals in het leesvenster, alleen lezen. */
-  { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: '', link: veiligeLink(x.link) || '' }); // de notitie staat in zijn eigen veld
+  { const notitie = x.wat === 'notitie', vol = actieVol({ soort: notitie ? 'notitie' : 'actie', open: true, datum: x.datum || '', herhaal: x.herhaal || '', maanddag: 0, notitie: '', link: '' }); // de notitie en de link staan in hun eigen veld
     /* Een gedaan item: lijst en map te kiezen, hieronder; een gearchiveerde regel: alleen lezen. */
     if (!metPlek) { const tmp = document.createElement('div'); if (gedaanPlek(tmp, x, b)) vol.insertBefore(tmp.firstChild, vol.querySelector('.nregel.grijs')); }
-    if (x.datum || x.herhaal || veiligeLink(x.link) || !metPlek) { vol.classList.add('archiefinfo'); notEl.closest('.veld').after(vol); } } // zonder datum, herhaling of link niets te melden ("geen datum" niet): geen extra regel tussen de velden
+    if (x.datum || x.herhaal || !metPlek) { vol.classList.add('archiefinfo'); k.querySelector('#lzLink').closest('.veld').after(vol); } } // zonder datum, herhaling of link niets te melden ("geen datum" niet): geen extra regel tussen de velden
   if (metPlek) gedaanPlekVelden(k, x, st, id, bron, thuis, () => lees());
   { const kopOnder = document.querySelector('header').getBoundingClientRect().bottom; k.querySelector('.paneel').style.maxHeight = 'calc(100dvh - ' + Math.round(kopOnder + 8) + 'px)'; } // het bewerkvenster sluit zelf (keuzePaneel)
-  naamEl.value = st.naam; notEl.value = st.notitie; datumEl.value = st.datum; tijdEl.value = st.tijd;
+  naamEl.value = st.naam; notEl.value = st.notitie; linkEl.value = st.link || ''; datumEl.value = st.datum; tijdEl.value = st.tijd;
+  eenRegel(linkEl); linkKnop(k.querySelector('#lzLinkOpen'), linkEl);
+  linkEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); linkEl.blur(); } });
   notEl.addEventListener('input', () => vakGroei(notEl));
   datumEl.max = datumTekst(new Date());
   datumTijdTonen(datumEl, tijdEl);
-  const lees = () => { st.naam = naamEl.value; st.notitie = notEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; };
+  const lees = () => { st.naam = naamEl.value; st.notitie = notEl.value; st.link = linkEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; };
   const { gewijzigd, vraag } = gedaanWijzigVraag(k, x, st, id, bron, lees, b);
   k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); gedaanWeg(id, bron, b); });
   k.querySelector('.opnknop').addEventListener('click', () => {
@@ -7357,6 +7360,7 @@ function gedaanWijzigVraag(k, x, st, id, bron, lees, b) {
 function gedaanGewijzigd(x, st, bron) {
   const tijd = (st.datum || '') + 'T' + (st.tijd || ''), thuis = bron ? x.a.b || '' : gekozen;
   return schoonTekst(st.naam || '') !== x.naam || schoonNotitie(st.notitie || '') !== (x.notitie || '') || tijd !== x.tijd ||
+    (st.link !== undefined && (st.link || '').trim() !== linkTekst(veiligeLink(x.link) || '')) ||
     (st.lijst !== undefined && st.lijst !== (x.lijst || '')) || (st.map !== undefined && st.map !== thuis);
 }
 /* Opslaan: alleen wat veranderde (logZet; bij een gedaan item naam en klaar). Geeft false als er iets niet klopt (dan
@@ -7369,8 +7373,13 @@ function gedaanOpslaan(id, st, bron, b) {
   if (!TIJDSTIP.test(tijd)) { sluitMelding(M.fout, 'Geef een datum en een tijd.', 'fout'); return false; }
   /* Niet in de toekomst. */
   if (tijd > tijdstipTekst(new Date())) { sluitMelding(M.fout, 'Een datum en tijd in de toekomst kan niet.', 'fout'); return false; }
+  /* De link: zoals in het bewerkscherm (zoekwoorden worden een zoeklink); alleen als hij anders is dan wat er staat. */
+  const oudLink = veiligeLink(x.link) || '', linkAnders = st.link !== undefined && (st.link || '').trim() !== linkTekst(oudLink);
+  const link = linkAnders ? linkVanInvoer(st.link) : oudLink;
+  if (link === null) { foutMelding(linkFout(st.link)); return false; }
   if (x.bron) {
     const hs = [];
+    if (linkAnders && link !== oudLink) hs.push({ actie: 'zet', soort: 'item', id, veld: 'link', oud: x.link || '', nieuw: link });
     if (naam !== x.naam) hs.push({ actie: 'zet', soort: 'item', id, veld: 'naam', oud: x.naam, nieuw: naam });
     if (notitie !== (x.notitie || '')) hs.push({ actie: 'zet', soort: 'item', id, veld: 'notitie', oud: x.notitie || '', nieuw: notitie });
     if (tijd !== x.tijd) hs.push({ actie: 'zet', soort: 'item', id, veld: 'klaar', oud: x.tijd, nieuw: tijd });
@@ -7396,6 +7405,7 @@ function gedaanOpslaan(id, st, bron, b) {
   if (naam !== x.naam) h.naam = naam;
   if (notitie !== (x.notitie || '')) h.notitie = notitie;
   if (tijd !== x.tijd) h.tijd = tijd;
+  if (linkAnders && link !== oudLink) h.link = link;
   /* Lijst en map van een gearchiveerde regel: een andere map = de regel naar het archief van die map. */
   if (!regelMetItem(id, b)) {
     const doel = st.map === undefined ? bb : st.map, dm = modelVan(doel);
@@ -7788,7 +7798,7 @@ function gedaanLezen(id, bron, b) {
   const vandaag = datumTekst(new Date());
   nregel(vol, KALENDER, 'gedaan ' + dagTekst(x.tijd, periodeTekst(x.tijd.slice(0, 10), vandaag, true), true).lang + ' · ' + x.tijd.slice(11, 16), 'grijs');
   if (x.herhaal) nregel(vol, '<span class="hic">' + HERHAAL_IC + '</span>', herhaalTekst(x.datum || '', x.herhaal, 0), 'grijs');
-  k.querySelector('.paneel').appendChild(vol);
+  k.querySelector('.paneel').appendChild(vol); leesGeel(k);
   /* Terugzetten (nog niet gearchiveerd): een aan/uit-knop; het venster blijft open en je springt niet. Aan = weer open,
      uit = weer gedaan zoals het was. Gearchiveerd: geen knop hier (de inbox-iconen zijn uit de leesvensters);
      Opnieuw staat in het bewerkvenster, het menu en bij vegen. */
@@ -8147,10 +8157,13 @@ document.addEventListener('click', (e) => {
 }, true);
 /* ---------- leesvenster ---------- */
 /* Het leesvenster (vegen naar links, lang indrukken, of een tik op het blaadje van een notitie). */
+/* Een leesvenster (open item of regel in Gedaan) tijdens zoeken: het gevonden stuk geel in de naam en de notitie, niet in
+   de regels met lijst, map en datum. */
+function leesGeel(k) { const q = zoekQNu(); if (q && k) markeerIn(k, q, '.leesnaam, .notitievol .nregel > .notitie'); }
 function actieLezen(a) {
   uitgesteldTerugWeg(a);
   notitiePaneel(a, actieVol(a)); const k = $('keuze'); // geen punaise of prioriteit in het leesvenster: dat doen het regelmenu en het bewerkscherm
-  { const q = zoekQNu(); if (q && k) markeerIn(k, q, '.leesnaam, .notitievol .nregel > .notitie'); }
+  leesGeel(k);
   if (k) tekstKnopBij(k, a.naam, a.notitie || '', ((a.rec && a.rec.op) || (a.rec && a.rec.klaar) || datumTekst(new Date())).slice(0, 10));
   if (k && a.open) { k.dataset.item = a.id; k.dataset.b = a.b || ''; } // een tik op een hokje in de notitie vinkt af
 }

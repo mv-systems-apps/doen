@@ -3,6 +3,9 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
+    ('logZet: link zonder controle', "    if (k === 'link' && h[k] !== '' && veiligeLink(h[k]) !== h[k]) return { status: 'vervallen', reden: 'ongeldig' };\n", ''),
+    ('logZet: lege link mag niet', "    if (v === '' && (k === 'naam' || k === 'tijd')) return", "    if (v === '' && k !== 'notitie' && k !== 'lijst') return"),
+    ('logZet: link genegeerd', "  for (const k of ['naam', 'tijd', 'notitie', 'lijst', 'link']) {", "  for (const k of ['naam', 'tijd', 'notitie', 'lijst']) {"),
     ('iconen: Eén lijst weer met bolletjes', 'aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>', 'aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"></path></svg>'),
     ('openVakjes: het geheugen loopt helemaal leeg', "    if (VAKJES.size > VAKJES_MAX) VAKJES.delete(VAKJES.keys().next().value);", "    if (VAKJES.size > VAKJES_MAX) VAKJES.clear();"),
     ('toevoegKan: : wordt vandaag', "dag: tk.vandaag ? 0 : tk.morgen ? 1 : -1 };", "dag: tk.vandaag ? 0 : tk.morgen ? 0 : -1 };"),
