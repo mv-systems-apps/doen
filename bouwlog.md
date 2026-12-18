@@ -1854,3 +1854,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests: 5zG5 uitgebreid (venster zonder wisselen, tellers, hertekenen, menu Verwijderen, selecteren over mappen met
   Ongedaan), 5zFz-test omgezet naar de nieuwe keuze, deel 5zGA; mutaties. De bestaande mutatie "archief-venster: geen
   lijstregel" vangt geen enkel deel (een gat, al van voor deze versie).
+
+## 18hn — 1352962-005: datum en afronden (18 dec; review punten 10 en 12)
+- Punt 10: datumZetten(r, d) geeft de handelingen voor een nieuwe datum zoals het bewerkscherm (uit Nieuw, niet meer
+  uitgesteld, de onthouden dag van de maand vervalt, de herhaling past zich aan de periode aan); Vandaag en Morgen in
+  het menu (actieDag) en selecteren (lijstenKiesDatum) gebruiken hem. Het bewerkscherm doet hetzelfde al in zijn eigen
+  vergelijking met de stand bij het openen en is niet omgebouwd.
+- Punt 12: nagespeeld: een net afgevinkte regel die je ook via selecteren afrondt, schuift maar één keer door (de
+  tweede afvinking doet niets). Geen codewijziging; deel 5zGB houdt het vast.
+- Tests: deel 5zGB; mutaties.

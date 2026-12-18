@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-i6hignE0oRhnv3JE/UKtZMQ0xdpZoP2sLpPFJEYBxUs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-xotLuvW6eN29PmCq9yaY2TBsegNlyJLaAorJdJaWipM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1120,7 +1120,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352962-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352962-005</div>
   </section>
 </main>
 
@@ -7579,21 +7579,24 @@ function lijstenKiesAfronden() {
     if (terug.length) handelen(terug);
   });
 }
-/* Een datum voor alle gekozen acties (notities hebben geen datum): uit Nieuw en niet meer uitgesteld (zoals Vandaag
-   in het menu); past de herhaling niet bij de periode, dan die van de periode; zonder datum geen herhaling. */
+/* Een nieuwe datum d voor item r, zoals het bewerkscherm (review punt 10; Vandaag en Morgen in het menu, selecteren):
+   uit Nieuw, niet meer uitgesteld, de onthouden dag van de maand vervalt bij een andere datum; past de herhaling niet
+   bij de periode, dan die van de periode (zonder datum geen herhaling). Geeft de zet-handelingen. */
+function datumZetten(r, d) {
+  const z = [], s = periodeSoort(d);
+  if ((r.datum || '') !== d) z.push(['datum', r.datum || '', d]);
+  if (r.herhaal && (!s || HERHAAL_BIJ[s].indexOf(r.herhaal) === -1)) z.push(['herhaal', r.herhaal, s ? herhaalBij(s) : '']);
+  if (r.maanddag && (r.datum || '') !== d) z.push(['maanddag', r.maanddag, '']);
+  for (const veld of ['uitgesteld', 'inbox']) if (r[veld]) z.push([veld, r[veld], '']);
+  return z.map(([veld, oud, nieuw]) => ({ actie: 'zet', soort: 'item', id: r.id, veld, oud, nieuw }));
+}
+/* Een datum voor alle gekozen acties (notities hebben geen datum): datumZetten per item. */
 function lijstenKiesDatum(d, wat) {
   const xs = lijstenKiesItems().filter((a) => a.soort !== 'notitie');
   lijstenKiesStop();
   if (!xs.length) return;
-  const heen = [], s = periodeSoort(d);
-  for (const a of xs) {
-    const r = itemVan(a), z = [];
-    if ((r.datum || '') !== d) z.push(['datum', r.datum || '', d]);
-    if (r.herhaal && (!s || HERHAAL_BIJ[s].indexOf(r.herhaal) === -1)) z.push(['herhaal', r.herhaal, s ? herhaalBij(s) : '']);
-    if (r.maanddag && (r.datum || '') !== d) z.push(['maanddag', r.maanddag, '']);
-    for (const veld of ['uitgesteld', 'inbox']) if (r[veld]) z.push([veld, r[veld], '']);
-    heen.push(...metDoel(z.map(([veld, oud, nieuw]) => ({ actie: 'zet', soort: 'item', id: a.id, veld, oud, nieuw })), a.b));
-  }
+  const heen = [];
+  for (const a of xs) heen.push(...metDoel(datumZetten(itemVan(a), d), a.b));
   if (!heen.length) return;
   handelen(heen);
   ongedaanMelding([{ vet: keerTekst(xs.length) }, ' ' + wat + '.'], heen.slice().reverse().map((h) => Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud })));
@@ -9937,9 +9940,7 @@ function actieVandaag(id, dag, b) { actieDag(id, dag, b, 'vandaag'); }
 function actieDag(id, dag, b, wat) {
   const a = b !== undefined && b !== gekozen ? itemIn(b, id) : zoekItem(id), r = itemVan(a);
   if (!r) return;
-  const hs = [];
-  if ((r.datum || '') !== dag) hs.push({ actie: 'zet', soort: 'item', id, veld: 'datum', oud: r.datum || '', nieuw: dag });
-  if (r.uitgesteld) hs.push({ actie: 'zet', soort: 'item', id, veld: 'uitgesteld', oud: r.uitgesteld, nieuw: '' });
+  const hs = datumZetten(r, dag);
   if (!hs.length) return;
   handelen(metDoel(hs, a.b));
   ongedaanMelding([{ vet: r.naam }, ' staat op ' + wat + '.'], metDoel(hs.slice().reverse().map((h) => Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud })), a.b));

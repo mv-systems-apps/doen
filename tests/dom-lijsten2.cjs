@@ -814,6 +814,34 @@ module.exports = async () => {
     controle('openklappen: de gedane regel uit Zzz', !!d.querySelector('#doenLijst [data-blok="zoekgedaan-vol:' + zzz + '"] .gedaanrij[data-id="zz001"]'));
     w.close();
   }
+  /* 5zGB. Review 18 dec, punt 10: Vandaag en Morgen in het menu doen wat het bewerkscherm doet (uit Nieuw, de onthouden
+     dag van de maand vervalt), zoals selecteren. Punt 12: een net afgevinkte (grijze) regel doet niet mee met selecteren:
+     een herhalende schuift één keer door (nagespeeld: dat ging al goed, de tweede afvinking doet niets; dit is
+     een vangnet). */
+  if (deel('5zGB datum uit het menu zoals selecteren, net afgevinkt niet nog eens (18 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
+    const v = w.eval('datumTekst(new Date())'), dag = (n) => w.eval('verschuif(' + JSON.stringify(v) + ', ' + n + ', "dag")');
+    const ander = dag(3);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'dm001', velden: { naam: 'Huur', datum: ander, herhaal: 'maand', maanddag: '31', inbox: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'dm002', velden: { naam: 'Was', datum: v, herhaal: 'week' } },
+      { actie: 'nieuw', soort: 'item', id: 'dm003', velden: { naam: 'Later', uitgesteld: '1' } }], huis)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'"); w.__doen.tekenLijsten(); await stil(30);
+    const rec = (id) => w.eval('modelVan(' + JSON.stringify(huis) + ')').items.get(id);
+    w.eval("actieVandaag('dm001', " + JSON.stringify(v) + ")"); await stil(60);
+    controle('Vandaag uit het menu: op vandaag, uit Nieuw, de onthouden dag vervalt (punt 10)', rec('dm001').datum === v && !rec('dm001').inbox && !rec('dm001').maanddag, JSON.stringify(rec('dm001')));
+    { const b = [...d.querySelectorAll('.melding button')].find((x) => x.textContent.includes('Ongedaan')); if (b) b.click(); await stil(60); }
+    w.eval("actieDag('dm003', " + JSON.stringify(dag(1)) + ", undefined, 'morgen')"); await stil(60);
+    controle('Morgen uit het menu bij een uitgesteld item: op morgen en niet meer uitgesteld', rec('dm003').datum === dag(1) && !rec('dm003').uitgesteld, JSON.stringify(rec('dm003')));
+    controle('… Ongedaan maken: alles terug', rec('dm001').datum === ander && rec('dm001').inbox === '1' && rec('dm001').maanddag === '31', JSON.stringify(rec('dm001')));
+    d.querySelector('#doenLijst .actierij[data-id="dm002"] .rondje').click(); await stil(20);
+    w.eval('lijstenKiesStart()'); await stil(20); w.eval('lijstenStand').kies.add(huis + ':dm002'); w.eval('lijstenKiesBij()'); await stil(10);
+    w.eval('lijstenKiesAfronden()'); await slaap(1800); await stil(60);
+    const kopieen = [...w.eval('modelVan(' + JSON.stringify(huis) + ')').items.values()].filter((x) => x.van === 'dm002').length;
+    controle('net afgevinkt en ook via selecteren afgerond: één gedane kopie, één week verder (punt 12)', kopieen === 1 && rec('dm002').datum === dag(7), kopieen + ' ' + rec('dm002').datum);
+    w.close();
+  }
   if (deel('5zFW gevonden tekst markeren (17 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
