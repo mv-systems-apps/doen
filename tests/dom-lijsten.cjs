@@ -104,7 +104,7 @@ module.exports = async () => {
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
     const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); };
     d.getElementById('doenLinks').click(); await stil(20);
-    controle('menu (12 dec, compact): regels / * @ = (waar), dan twee rijen iconen: eigenschappen ^ ! - & > en wanneer, vakjes en tag . : [ # (17 dec); @ = Map en lijst', [...tl.querySelectorAll('.menuoptie')].map((b) => b.dataset.menu).join() === '/,*,@,=' && [...tl.querySelectorAll('.menuiconen')].map((r) => [...r.querySelectorAll('.menuicoon')].map((b) => b.dataset.menu).join('')).join('|') === '^!-&>|.:[#' && tl.querySelectorAll('.menuiconen.naregels').length === 1 && tl.lastElementChild.classList.contains('menuiconen') && [...tl.querySelectorAll('.menuicoon')].every((b) => b.querySelector('.nm.vh').textContent.length > 2) && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
+    controle('menu (12 dec, compact): regels / * @ = (waar), dan drie rijen iconen: eigenschappen ^ ! - >, wanneer . : & en vakjes en tag [ #; @ = Map en lijst', [...tl.querySelectorAll('.menuoptie')].map((b) => b.dataset.menu).join() === '/,*,@,=' && [...tl.querySelectorAll('.menuiconen')].map((r) => [...r.querySelectorAll('.menuicoon')].map((b) => b.dataset.menu).join('')).join('|') === '^!->|.:&|[#' && tl.querySelectorAll('.menuiconen.naregels').length === 1 && tl.lastElementChild.classList.contains('menuiconen') && [...tl.querySelectorAll('.menuicoon')].every((b) => b.querySelector('.nm.vh').textContent.length > 2) && tl.querySelector('[data-menu="@"] .nm').textContent === 'Map en lijst');
     tl.querySelector('[data-menu="@"]').click(); await stil(40);
     controle('@: Map? bovenaan (6 dec), dan de mappen, boven de balk; + uit', vak.value === '@' && opties() === 'Map?,Huis,Werk,Werk BV' && d.getElementById('doenPlus').classList.contains('uit'), opties());
     await typ('@we');
@@ -183,7 +183,7 @@ module.exports = async () => {
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(30);
     d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .naar').click(); await stil(40);
     knop.click(); await stil(20);
-    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, & (herhaal), > (volgen, 18 dec) en op de tweede rij . (vandaag), : (morgen), [ (vakjes) en #', menu() === '*,^,!,-,&,>,.,:,[,#' && [...tl.querySelectorAll('.menuiconen')].map((r) => r.children.length).join() === '6,4' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
+    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, > (volgen), op de tweede rij . (vandaag), : (morgen) en & (herhaal), op de derde [ (vakjes) en #', menu() === '*,^,!,-,>,.,:,&,[,#' && [...tl.querySelectorAll('.menuiconen')].map((r) => r.children.length).join() === '5,3,2' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
     tl.querySelector('[data-menu="#"]').click(); await stil(20);
     vak.value = '#buiten'; vak.dispatchEvent(new w.Event('input')); await stil(30);
     const treffers = () => [...d.querySelectorAll('#mapTreffers .zoekrij .nm')].map((x) => x.firstChild.textContent).join();
@@ -390,7 +390,7 @@ module.exports = async () => {
     Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 200 });
     wP.veegActies(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"]')).l.doe(); await stil(20);
     const k = dP.getElementById('keuze');
-    controle('leesvenster: geen punaise, ! en ↓ meer (17 dec: dat doen het regelmenu en het bewerkscherm); Bewaren als tekst direct links van het kruisje (15 dec)', !k.querySelector('.kop .merkknop') && k.querySelector('.kop .lstekst').nextElementSibling.classList.contains('kruis'));
+    controle('leesvenster: geen punaise, ! en ↓ meer (17 dec: dat doen het regelmenu en het bewerkscherm); rechts Bewaren als tekst, het potlood en het kruisje, overal in die volgorde', !k.querySelector('.kop .merkknop') && k.querySelector('.kop .lstekst').nextElementSibling.classList.contains('lsbewerk') && k.querySelector('.kop .lsbewerk').nextElementSibling.classList.contains('kruis'));
     wP.eval("actieMerk(" + JSON.stringify(id('Kerstkaarten')) + ", 'vast', '1')"); await stil(30); // vastzetten zoals het regelmenu dat doet
     controle('punaise via het regelmenu: meteen vastgezet, in het bestand gaat het mee', wP.eval("centraalModel.items.get(" + JSON.stringify(id('Kerstkaarten')) + ").vast") === '1');
     k.querySelector('.kruis').click(); await stil(20);

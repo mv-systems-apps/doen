@@ -1881,3 +1881,21 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   menu Eén lijst; de tweede tik toonde drie strepen. Gekozen C: bolletjes = Alles, blokken = per lijst, drie strepen =
   één lijst. PLAT_IC (menu Weergave, knop in de titelbalk) is nu de drie strepen van FILTER_PAD.een.
 - Tests: kern (PLAT_IC gelijk aan FILTER_PAD.een, anders dan Alles); mutatie.
+
+## 18hq — 1352962-008: na het testen (18 dec)
+- Flikkeren van de lijstknop: een tik op de open knop sluit het menu. Sloot de pointerdown op de knop zelf het menu al,
+  dan opent de klik die volgt het niet weer (rijMenu.dichtKnop, 600 ms); een tik ernaast blokkeert de knop niet.
+- Geel bij openen: een wijziging in naam of notitie haalt het geel in beide weg.
+- Leesvenster van een actie of notitie: een potlood (bewerken). Elk leesvenster rechts: tekstbestand, potlood,
+  kruisje; het potlood daar 24 px (POTLOOD_LEES).
+- Escape in een leeg zoekveld op Lijsten: de focus eraf, het vergrootglas terug.
+- Aantal open vakjes vooraan de datumregel; zonder datumregel een eigen regel (.vakregel) onder de naam.
+- Selecteren (keuze: alles onder ⋯): Lijsten kruisje, aantal, Meer (Afronden, de datums, lijst, map, Bewaren als
+  tekst). Gedaan kruisje, aantal, Meer (Terugzetten, Volgen / Niet meer volgen, Ouder dan, Bewaren als tekst,
+  Verwijderen); gedaanKiesKeuzes, gedaanKiesTerug (gedaanTerugStil en gedaanOpnieuw met stil), gedaanKiesVolg.
+  Meer uit als er niets te doen is.
+- Het afvinkrondje in de regel 26 px (was 28; keuze B), het tikvlak blijft 44 px.
+- Zoekmenu in drie rijen (keuze B): eigenschappen, wanneer (met Herhaal), vakjes en tag; ook mapscherm en Gedaan.
+- Zoeken in het mapscherm blijft met de gedane items (keuze B).
+- Tests: delen 5zGC en 5zGD; vaktal-plek in 5zG6; selectietests omgezet naar Meer; opmaak (Meer op de rand,
+  leesvenster); mutaties.
