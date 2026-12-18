@@ -22,7 +22,7 @@ const html = fs.readFileSync(APP, 'utf8');
 /* Een nieuwe map kiezen na + (29 nov: + blijft in Mappen): tik op het mapicoon van de regel met die naam. */
 /* Het menu van de titelbalk (7 dec: rechtsklikken of lang indrukken; was de sorteerknop): x = waar de muis is; toets: met het toetsenbord (0, 0). */
 async function kopMenu(w, d, x, toets) { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: toets ? 0 : x == null ? 300 : x, clientY: toets ? 0 : 30 }); (toets ? d.activeElement : d.querySelector('body > header')).dispatchEvent(e); await new Promise((r) => setTimeout(r, 20)); return e.defaultPrevented; }
-/* Kies in dat menu 'lijst', 'plat', 'datum', 'az', 'acties', 'notities' of 'donker'. */
+/* Kies in dat menu 'lijst', 'plat', 'acties', 'notities' of 'donker'. */
 async function sorteerKies(w, d, wat) { await kopMenu(w, d); d.querySelector('#sorteerMenu [data-wat="' + wat + '"]').click(); await new Promise((r) => setTimeout(r, 30)); }
 /* Zoals een vinger (review 7 dec: één plek): lang indrukken (pointerdown, ms wachten, pointerup en de klik erna), en vegen
    (pointerdown, twee keer bewegen, pointerup). */
@@ -331,5 +331,10 @@ async function zetKeuze(w, naam, waarde) {
 async function maakMap(w, d, n) {
   d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, n); return w.__doen.gekozen;
 }
-module.exports = { APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+/* Instellingen › Weergave › Titelbalk: één vinkje wisselen (klap, indeling, donker, smal, gedaan) via het keuzeveld. */
+async function titelbalkVink(w, id) {
+  const d = w.document; d.getElementById('titelbalkKeuze').click(); await new Promise((r) => setTimeout(r, 30));
+  d.querySelector('#keuze .optie[data-id="' + id + '"]').click(); await new Promise((r) => setTimeout(r, 30)); w.eval('sluitKeuze()');
+}
+module.exports = { titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

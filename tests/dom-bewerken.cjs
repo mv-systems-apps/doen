@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: bewerkscherm en leesvenster. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, zetKeuze } = require('./hulp-dom.cjs');
+const { maakMap, html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -320,7 +320,7 @@ module.exports = async () => {
     await (async () => { const w0 = await start(od, null, idb); await rust(1500); await w0.__doen.kvSet('compact', '1'); w0.close(); })();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     controle('compacte modus: een bewaarde keuze geldt (per apparaat), de schakelaar staat aan', d.body.classList.contains('compact') && d.getElementById('swCompact').getAttribute('aria-checked') === 'true');
-    controle('instellingen: Volgende week vanaf staat boven de Weergave (Tabbalk, 4 dec)', !!(d.getElementById('volgendeWeek').compareDocumentPosition(d.getElementById('swTabbalk')) & 4));
+    controle('instellingen: Volgende week vanaf staat boven de Weergave (Titelbalk, 4 dec)', !!(d.getElementById('volgendeWeek').compareDocumentPosition(d.getElementById('titelbalkKeuze')) & 4));
     d.getElementById('swCompact').click(); await stil(20);
     controle('compact uit: weg van de body, bewaard', !d.body.classList.contains('compact') && (await w.__doen.kvGet('compact')) === '');
     controle('instellingen (2 dec): geen schakelaar Compacte filters meer; de filters altijd 40 px, icoon en aantal naast elkaar, gekozen in zijn kleur, de rest zonder vlak', !d.getElementById('swFiltersKlein') && d.getElementById('compactLabel').textContent === 'Knoppen zonder bijschrift');
@@ -683,16 +683,16 @@ module.exports = async () => {
     controle('zonder muis (telefoon): geen menu op een filterknop', (await rechts()).length === 0);
     w.eval('metMuis = () => true');
     controle('met een muis op een ander filter dan het gekozen: geen menu (10 dec)', (await rechts('false')).length === 0);
-    w.eval("filterGebaar = { h: 'indeling', d: 'sort' }"); // 17 dec: vasthouden staat standaard op Niets
+    w.eval("filterGebaar = { h: 'indeling', d: 'donker' }"); // 17 dec: vasthouden staat standaard op Niets
     const m1 = await rechts();
-    controle('met een muis: het menu met eerst vasthouden (Per lijst / Eén lijst), dan dubbeltik (Op datum / A–Z)', m1.join('|') === 'Per lijst / Eén lijst|Op datum / A–Z', m1.join('|'));
+    controle('met een muis: het menu met eerst vasthouden (Per lijst / Eén lijst), dan dubbeltik (Licht / donker)', m1.join('|') === 'Per lijst / Eén lijst|Licht / donker', m1.join('|'));
     const plat0 = w.eval('platLijst');
     d.querySelector('.rijmenu [role="menuitem"]').click(); await stil(60);
     controle('een keuze doet wat vasthouden doet (de indeling wisselt) en het menu is weg', w.eval('platLijst') !== plat0 && !d.querySelector('.rijmenu'));
-    w.eval("filterGebaar = { h: 'sort', d: 'sort' }"); const m2 = await rechts(); w.eval('rijMenuDicht()');
+    w.eval("filterGebaar = { h: 'indeling', d: 'indeling' }"); const m2 = await rechts(); w.eval('rijMenuDicht()');
     w.eval("filterGebaar = { h: 'niets', d: 'donker' }"); const m3 = await rechts(); w.eval('rijMenuDicht()');
     w.eval("filterGebaar = { h: 'niets', d: 'niets' }"); const m4 = await rechts();
-    controle('twee keer hetzelfde staat er één keer; Niets staat er niet in; alles Niets: geen menu', m2.join('|') === 'Op datum / A–Z' && m3.join('|') === 'Licht / donker' && m4.length === 0, [m2.join('|'), m3.join('|'), m4.length].join(' ; '));
+    controle('twee keer hetzelfde staat er één keer; Niets staat er niet in; alles Niets: geen menu', m2.join('|') === 'Per lijst / Eén lijst' && m3.join('|') === 'Licht / donker' && m4.length === 0, [m2.join('|'), m3.join('|'), m4.length].join(' ; '));
     w.close();
   }
 
@@ -741,13 +741,13 @@ module.exports = async () => {
     const r4 = d.querySelector('#doenLijst .actierij[data-id="ip002"]');
     controle('bewerkscherm, uit de inbox: terug in zijn lijst en je springt erheen (10 dec; sprong eerst alleen bij erin)', !rec('ip002').inbox && blokVan('ip002') === 'lijst:lp001' && !!r4 && r4.classList.contains('oplicht'), blokVan('ip002'));
     /* Springen naar een item voorbij "Toon meer" (10 dec): het blok breidt uit tot het item erin staat. */
-    { const hs = []; for (let i = 0; i < 70; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'ix' + String(100 + i), velden: { naam: 'Aaa ' + String(100 + i), lijst: 'lp001' } });
+    { const hs = []; for (let i = 0; i < 70; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'ix' + String(100 + i), velden: { naam: 'Aaa ' + String(100 + i), lijst: 'lp001', datum: '2020-01-06' } }); // te laat: vóór ip002 (18 dec: altijd op datum)
       w.__doen.handelen(w.__doen.metDoel(hs, huis)); await stil(80); w.eval('tekenLijsten()'); await stil(40);
       const voor = !!d.querySelector('#doenLijst .actierij[data-id="ip002"]'), meer = !!d.querySelector('#doenLijst [data-blok="lijst:lp001"] .meerb');
       w.eval("naarItem(gekozen, 'ip002')"); await stil(80);
       const rr = d.querySelector('#doenLijst [data-blok="lijst:lp001"] .actierij[data-id="ip002"]');
       controle('item voorbij Toon meer: eerst niet getekend; na het springen wel, en het licht op', !voor && meer && !!rr && rr.classList.contains('oplicht'), [voor, meer, !!rr].join()); }
-    { w.eval('meerTerug(); platLijst = true; tekenLijsten()'); await stil(60);
+    { w.eval('lijstenStand.max.clear(); platLijst = true; tekenLijsten()'); await stil(60);
       const voor = !!d.querySelector('#doenLijst .actierij[data-id="ip002"]');
       w.eval("naarItem(gekozen, 'ip002')"); await stil(80);
       const rr = d.querySelector('#doenLijst .actierij[data-id="ip002"]');
@@ -925,20 +925,12 @@ module.exports = async () => {
     const e2 = enter(); await stil(20);
     controle('Enter op die lege genummerde regel: het nummer gaat weg, de rest blijft staan (geen hernummeren)', e2 === true && nt.value === '1. a\n\n3. b\n4. c\nslot' && nt.selectionStart === 5, JSON.stringify(nt.value) + ' ' + nt.selectionStart);
     d.getElementById('actieDicht').click(); await stil(60); { const nee = [...d.querySelectorAll('#keuze button')].find((b) => /Niet opslaan|Weggooien|Nee/.test(b.textContent)); if (nee) nee.click(); await stil(60); }
-    /* Instellingen › Notities › Lijstjes. */
-    d.getElementById('tab-instellingen').click(); await stil(80);
-    const blok = d.querySelector('#scherm-instellingen [data-klap="notities"]'), lk = () => [...d.querySelectorAll('#lijstjesKeuze [role="radio"]')];
-    controle('Instellingen: categorie Notities met Lijstjes (Uit, Aan; Aan gekozen)', !!blok && blok.querySelector('h2').textContent === 'Notities' && lk().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit,Aan*', blok ? lk().map((b) => b.textContent).join() : 'geen blok');
-    lk()[0].click(); await stil(60);
-    d.getElementById('tab-doen').click(); await stil(80);
-    const l2 = await lees();
-    controle('Lijstjes uit: bewaard; in de lijst en in het leesvenster de tekst zoals getypt (geen bolletje, geen blokken)', w.eval('lijstjes') === false && (await w.__doen.kvGet('lijstjes')) === '0' && rijTekst() === 'Zo:\n1. open de kraan\n2. wacht\n- los' && l2[1] === 'Zo:\n1. open de kraan\n2. wacht\n- los', JSON.stringify(rijTekst()) + ' ' + JSON.stringify(l2));
-    w.__doen.actieOpenen(act('Leeg').id); await stil(40); nt = d.getElementById('actieNotitie'); // het scherm is opnieuw opgebouwd
-    zet('- melk', 6); const e3 = enter(); zet('1. a', 4); const e4 = enter();
-    knop('Opsomming').click(); await stil(30); const naKnop = nt.value;
-    controle('Lijstjes uit: Enter is gewoon Enter; de knoppen zetten nog wel het teken', e3 === false && e4 === false && naKnop === '- a', [e3, e4, JSON.stringify(naKnop)].join(' '));
+    /* Lijstjes is geen instelling meer: altijd aan, ook als er nog een oude uit-stand bewaard is. */
+    controle('geen keuze Lijstjes meer in Instellingen', !d.getElementById('lijstjesKeuze') && !('lijstjes' in w.eval('KEUZES')));
     w.close();
-    { const w2 = await start(od, { lijstjes: '0' }); await rust(800); controle('de instelling is bij het starten gelezen', w2.eval('lijstjes') === false); w2.close(); }
+    { const w2 = await start(od, { lijstjes: '0' }); await rust(800); w2.__doen.actieOpenen(w2.__doen.acties.find((x) => x.naam === 'Leeg').id); await stil(40); const n2 = w2.document.getElementById('actieNotitie');
+      n2.focus(); n2.value = '- melk'; n2.selectionStart = n2.selectionEnd = 6; const e = new w2.InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }); n2.dispatchEvent(e);
+      controle('een oude bewaarde uit-stand telt niet: Enter in een opsomming zet weer een streepje', e.defaultPrevented && n2.value === '- melk\n- ', JSON.stringify(n2.value)); w2.close(); }
   }
   /* 5zEI. Vet, de leesstand in het bewerkscherm en kopiëren met opmaak (13 dec). */
   if (deel('5zEI vet, leesstand in het bewerkscherm, kopiëren met opmaak (13 dec)')) {
@@ -992,20 +984,14 @@ module.exports = async () => {
     d.querySelector('#actieScherm .notkopie').click(); await stil(60);
     { const k = klem.pop(); controle('notitie met opmaak kopiëren: alleen de gewone tekst, met de tekens zoals in Doen (- , *vet*), geen opgemaakte versie', !!k && k[0] === 'tekst' && k[1] === NOOT && !klem.some((x) => x[0] === 'beide') && /Notitie gekopieerd\./.test((d.getElementById('m-klembord') || {}).textContent || ''), JSON.stringify(k)); }
     d.getElementById('actieDicht').click(); await stil(60);
-    /* Instellingen › Notities. */
+    /* Instellingen › Notities: alleen Taglijstje; eerst lezen, lijstjes en vet altijd. */
     d.getElementById('tab-instellingen').click(); await stil(80);
-    const keuze = (id) => [...d.querySelectorAll('#' + id + ' [role="radio"]')], stand = (id) => keuze(id).map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
-    controle('Instellingen › Notities: Notitie in bewerkscherm (Bewerken, Eerst lezen*), Lijstjes, Vet (Uit, Aan*), in die volgorde (14 dec: Taglijstje onderaan)', [...d.querySelectorAll('[data-klap="notities"] .label2')].map((x) => x.textContent).join() === 'Notitie in bewerkscherm,Lijstjes,Vet,Taglijstje' && stand('notitieLezenKeuze') === 'Bewerken,Eerst lezen*' && stand('vetKeuze') === 'Uit,Aan*', [...d.querySelectorAll('[data-klap="notities"] .label2')].map((x) => x.textContent).join() + ' ' + stand('notitieLezenKeuze') + ' ' + stand('vetKeuze'));
-    keuze('lijstjesKeuze')[0].click(); await stil(40); d.getElementById('tab-doen').click(); await stil(80);
-    controle('Lijstjes uit en Vet aan: het streepje blijft een streepje, vet blijft vet', vorm(rijN()) === '<Let op:> na vijf uur\n- verf <wit>\n5 * 3', vorm(rijN()));
-    d.getElementById('tab-instellingen').click(); await stil(80); keuze('lijstjesKeuze')[1].click(); await stil(40);
-    keuze('vetKeuze')[0].click(); await stil(40); keuze('notitieLezenKeuze')[0].click(); await stil(40);
-    d.getElementById('tab-doen').click(); await stil(80);
-    controle('Vet uit: bewaard, en in de lijst staan de sterretjes er weer (geen b)', w.eval('vetAan') === false && (await w.__doen.kvGet('vet')) === '0' && vorm(rijN()) === '*Let op:* na vijf uur\n' + BOL + 'verf *wit*\n5 * 3', vorm(rijN()));
-    w.__doen.actieOpenen(act('Schilder').id); await stil(60); nt = d.getElementById('actieNotitie');
-    controle('Notitie in bewerkscherm op Bewerken: bewaard, en het tekstvak staat er meteen', w.eval('notitieLezen') === false && (await w.__doen.kvGet('notitieLezen')) === '0' && !leest());
+    controle('Instellingen › Notities: alleen Taglijstje (Notitie in bewerkscherm, Lijstjes en Vet zijn weg)', [...d.querySelectorAll('[data-klap="notities"] .label2')].map((x) => x.textContent).join() === 'Taglijstje' && !('vet' in w.eval('KEUZES')) && !('notitieLezen' in w.eval('KEUZES')));
     w.close();
-    { const w2 = await start(od, { vet: '0', notitieLezen: '0' }); await rust(800); controle('de instellingen zijn bij het starten gelezen', w2.eval('vetAan') === false && w2.eval('notitieLezen') === false); w2.close(); }
+    { const w2 = await start(od, { vet: '0', notitieLezen: '0' }); await rust(800); const d2 = w2.document; w2.__doen.tekenLijsten(); await stil(60);
+      const r2 = d2.querySelector('#scherm-doen .actierij[data-id="' + w2.__doen.acties.find((x) => x.naam === 'Schilder').id + '"] .ntekst');
+      w2.__doen.actieOpenen(w2.__doen.acties.find((x) => x.naam === 'Schilder').id); await stil(60);
+      controle('oude bewaarde standen tellen niet: vet blijft vet en de notitie opent in de leesstand', !!r2 && !!r2.querySelector('b') && d2.getElementById('actieNotitie').parentNode.classList.contains('leest'), [!!r2, r2 && r2.innerHTML.slice(0, 80)].join()); w2.close(); }
   }
 
   /* 5zES. Bewerken van een notitie aan en uit (13 dec): het potlood onder het notitie-icoon, het rechtermuismenu in de

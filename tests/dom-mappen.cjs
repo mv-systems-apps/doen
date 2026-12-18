@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Mappen, het map- en lijstscherm, verplaatsen en verwijderen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, zetKeuze } = require('./hulp-dom.cjs');
+const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -472,19 +472,13 @@ module.exports = async () => {
     v.value = ''; v.dispatchEvent(new w.Event('input')); await stil(20);
     d.querySelector('#mapScherm .maprij[data-id="l1111"]').click(); await stil(30);
     const namen = () => [...d.querySelectorAll('#mapScherm .mapinhoud .zoekrij .nm')].map((x) => x.textContent).join();
-    controle('lijstscherm: kop NU met de map eronder, potlood; A–Z (ook te laat op naam, 2 dec), notities erna; geen gedane', d.querySelector('#mapScherm .wdkop h2 .nm').textContent === 'NU' && d.querySelector('#mapScherm .wdkop h2 .sub').textContent === 'Werk'
-      && !!d.querySelector('#mapScherm .wdkop .bewerk') && namen() === 'Begroting,Zakelijke achterstand,Aantekening' && d.querySelector('#lijstItems .tal').textContent === '2' && d.querySelector('#lijstNotities .tal').textContent === '1' && d.querySelector('#lijstItems .kopnaam').textContent === 'Acties' && d.querySelector('#lijstNotities .kopnaam').textContent === 'Notities', namen());
-    { const k = d.getElementById('sorteren');
-      controle('lijstscherm: de sorteerknop in de titelbalk (1 dec, avond)', !k.hidden);
+    controle('lijstscherm: kop NU met de map eronder, potlood; op datum (te laat eerst, 18 dec), notities erna; geen gedane', d.querySelector('#mapScherm .wdkop h2 .nm').textContent === 'NU' && d.querySelector('#mapScherm .wdkop h2 .sub').textContent === 'Werk'
+      && !!d.querySelector('#mapScherm .wdkop .bewerk') && namen() === 'Zakelijke achterstand,Begroting,Aantekening' && d.querySelector('#lijstItems .tal').textContent === '2' && d.querySelector('#lijstNotities .tal').textContent === '1' && d.querySelector('#lijstItems .kopnaam').textContent === 'Acties' && d.querySelector('#lijstNotities .kopnaam').textContent === 'Notities', namen());
+    { controle('lijstscherm: geen sorteerknop (18 dec: altijd op datum)', !d.getElementById('sorteren'));
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'n6666', velden: { naam: 'Aanvraag', lijst: 'l1111', datum: '2099-01-05' } }], b)); await stil(30);
-      await sorteerKies(w, d, 'az');
-      controle('A–Z: alles op naam, ook te laat', namen() === 'Aanvraag,Begroting,Zakelijke achterstand,Aantekening', namen());
-      await sorteerKies(w, d, 'datum');
-      controle('tik: acties op datum (te laat eerst), notities blijven op naam', namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening' || namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening', namen());
+      controle('acties op datum (te laat eerst), notities blijven op naam', namen() === 'Zakelijke achterstand,Aanvraag,Begroting,Aantekening', namen());
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'n6666', veld: 'datum', oud: '2099-01-05', nieuw: '2099-12-20' }], b)); await stil(30);
       controle('op datum: Begroting (8 dec) voor Aanvraag (20 dec)', namen() === 'Zakelijke achterstand,Begroting,Aanvraag,Aantekening', namen());
-      await sorteerKies(w, d, 'az');
-      controle('terug naar A–Z: Aanvraag voor Begroting', namen() === 'Aanvraag,Begroting,Zakelijke achterstand,Aantekening', namen());
       d.querySelector('#lijstNotities .kopbalk').click(); await stil(30);
       controle('Notities inklappen: dicht (aantal blijft), bewaard per apparaat', !d.querySelector('#lijstNotities .lijst') && d.querySelector('#lijstNotities .tal').textContent === '1' && w.__doen.lijstenStand.dicht.has('ls:notities'));
       d.querySelector('#lijstNotities .kopbalk').click(); await stil(30);
@@ -723,22 +717,7 @@ module.exports = async () => {
     d.querySelector('[data-blok="lijst:"] .meerb').click(); await stil(40);
     controle('Toon meer: 100', tel() === 100, String(tel()));
     d.getElementById('tab-instellingen').click(); await stil(40);
-    const knop = d.getElementById('perKeer');
-    controle('Weergave: Rijen per keer met 50, als keuzeveld met label', !!knop && knop.querySelector('span').textContent === '50' && knop.closest('.kaart') === d.getElementById('swZoom').closest('.kaart')
-      && knop.getAttribute('aria-labelledby') === 'perKeerLabel perKeer' && d.getElementById('perKeerLabel').textContent === 'Rijen per keer');
-    knop.click(); await stil(40);
-    const opties = [...d.querySelectorAll('#keuze .optie')];
-    controle('keuzevenster: 25, 50, 100, 150, 250; 50 gekozen', opties.map((o) => o.textContent.trim()).join() === '25,50,100,150,250' && opties[1].classList.contains('actief'), opties.map((o) => o.textContent.trim()).join());
-    opties[0].click(); await stil(60);
-    controle('25 gekozen: het veld toont 25 en het is bewaard op dit apparaat', knop.querySelector('span').textContent === '25' && (await w.__doen.kvGet('perKeer')) === 25);
-    await naarLijsten();
-    controle('Lijsten: 25 per keer; wat al verder openstond begint opnieuw', tel() === 25 && /nog 135/.test(meer()), tel() + ' ' + meer());
-    d.querySelector('[data-blok="lijst:"] .meerb').click(); await stil(40);
-    controle('Toon meer: er komen er 25 bij', tel() === 50, String(tel()));
-    w.__doen.KEUZES.perKeer.lees(250); w.__doen.tekenLijsten(); await stil(40);
-    controle('ingelezen 250: 160 (alles), geen Toon meer', tel() === 160 && !meer(), String(tel()));
-    w.__doen.KEUZES.perKeer.lees(999); w.__doen.tekenLijsten(); await stil(40);
-    controle('onbekende waarde: terug naar 50', tel() === 50, String(tel()));
+    controle('geen instelling Rijen per keer meer (18 dec: vast 50)', !d.getElementById('perKeer') && !('perKeer' in w.eval('KEUZES')));
     w.close();
   }
   /* 5zC6. Donkere modus (Instellingen, Weergave; per apparaat): Uit, Aan, Systeem, Op tijd, Zon. */
@@ -825,7 +804,7 @@ module.exports = async () => {
     const ptr = (el, type, y) => { const e = new w.MouseEvent(type, { bubbles: true, clientX: 10, clientY: y, button: 0 }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); };
     const vensters = [
       ['leesvenster', () => w.__doen.actieLezen(w.__doen.acties.find((a) => a.naam === 'Melk'))],
-      ['keuzelijst', () => { w.__doen.toonScherm('instellingen'); d.getElementById('perKeer').click(); }],
+      ['keuzelijst', () => { w.__doen.toonScherm('instellingen'); d.getElementById('linkTeken').click(); }],
       ['bevestigvraag', () => w.eval("bevestigPaneel({ titel: 'Proef?', opJa: () => {} })")],
     ];
     for (const [naam, open] of vensters) {

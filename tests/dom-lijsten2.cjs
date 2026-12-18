@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: de Lijsten-tab, tweede helft (review 15 dec: in twee stukken, zodat de reeks in meer banen tegelijk kan): toevoegen, blokken, filters, sorteren, zoeken, vegen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze } = require('./hulp-dom.cjs');
+const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -131,10 +131,10 @@ module.exports = async () => {
     controle('nog eens: alles weer open (zoals de klapknop)', open('lijst:l1111') && open('lijst:l2222'));
     await druk(() => d.querySelector('[data-blok="lijst:l2222"] .kopbalk'), 100);
     controle('kort tikken: alleen die ene kop', open('lijst:l1111') && !open('lijst:l2222'));
-    /* een filterknop lang indrukken (4 dec): Per lijst <-> Eén lijst; het filter en de sortering blijven */
-    { const voor = w.__doen.platLijst, f = w.__doen.lijstenStand.filter, sd = w.__doen.sorteerDatum;
+    /* een filterknop lang indrukken (4 dec): Per lijst <-> Eén lijst; het filter blijft */
+    { const voor = w.__doen.platLijst, f = w.__doen.lijstenStand.filter;
       await druk(() => d.querySelector('#doenFilters button[aria-pressed="true"]'), 600); // 10 dec: alleen het gekozen filter
-      controle('filterknop lang indrukken: wisselt tussen Per lijst en Eén lijst, het filter en de sortering blijven', w.__doen.platLijst === !voor && w.__doen.lijstenStand.filter === f && w.__doen.sorteerDatum === sd, w.__doen.platLijst + ' ' + w.__doen.lijstenStand.filter);
+      controle('filterknop lang indrukken: wisselt tussen Per lijst en Eén lijst, het filter blijft', w.__doen.platLijst === !voor && w.__doen.lijstenStand.filter === f, w.__doen.platLijst + ' ' + w.__doen.lijstenStand.filter);
       await druk(() => d.querySelector('#doenFilters button[aria-pressed="true"]'), 600);
       controle('nog eens: terug', w.__doen.platLijst === voor);
       const g0 = w.__doen.gekozen; w.eval("gekozen = ''; afgeleid(); tekenLijsten()"); await stil(30);
@@ -156,12 +156,7 @@ module.exports = async () => {
     const voorM = mk();
     await druk(() => [...d.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent)), 600);
     controle('Mappen: lang indrukken op Huidig klapt de koppen (dicht)', voorM.length > 0 && /true/.test(voorM) && !/true/.test(mk()), voorM + ' -> ' + mk());
-    /* Lijsten: lang indrukken op de regel naar Archief klapt ook (en opent Archief niet); Instellingen: niets */
-    await zetKeuze(w, 'tabbalk', '0'); // de regel naar Gedaan staat er alleen zonder tabbalk (6 dec)
-    (w.__doen.toonScherm('doen'), w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(30);
-    { const st = () => [open('lijst:l1111'), open('lijst:l2222')].join(), voorL = st(), knop = d.querySelector('#doenLijst .gedaanregel > button');
-      await druk(() => d.querySelector('#doenLijst .gedaanregel > button'), 600);
-      controle('Lijsten: lang indrukken op de regel naar Archief klapt de koppen (als de klapknop), Archief opent niet', !!knop && st() !== voorL && (st() === 'true,true' || st() === 'false,false') && d.getElementById('scherm-gedaan').hidden, voorL + ' -> ' + st() + ' ' + !!knop); }
+    /* Instellingen: lang indrukken doet niets */
     { d.getElementById('tab-instellingen').click(); await stil(30); const n = tril.length;
       await druk(() => d.querySelector('#scherm-instellingen .kopbalk'), 600);
       controle('Instellingen: lang indrukken op een kop doet niets (geen tril)', tril.length === n); d.getElementById('tab-doen').click(); await stil(30); }
@@ -430,9 +425,7 @@ module.exports = async () => {
     const merk = (id) => { const k = d.querySelector('[data-blok="lijst:' + id + '"] .kopbalk .lnm .blokmerk'); return !k ? '-' : k.querySelector('.vh') ? k.querySelector('.vh').textContent : '?'; };
     const volg = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"] .lnm')].map((x) => x.childNodes[0].textContent).join();
     const st = [merk('l1111'), merk('l2222'), merk('l3333')].join('|'), v1 = volg();
-    controle('standaard aan: ster achter Tuin, niets achter Klussen, ↓ achter Afval; volgorde favoriet, op naam, ↓ laatst', st === ', favoriet|-|, Overig' && v1 === 'Tuin,Klussen,Afval' && d.getElementById('swLijstMerk').getAttribute('aria-checked') === 'true', [st, v1]);
-    d.getElementById('swLijstMerk').click(); await stil(30); w.__doen.tekenLijsten(); await stil(30);
-    controle('uit: geen ster en geen ↓, zelfde volgorde; per apparaat bewaard', !d.querySelector('#doenLijst [data-blok^="lijst:"] .blokmerk') && volg() === v1 && (await w.__doen.kvGet('lijstMerk')) === '0' && d.getElementById('swLijstMerk').getAttribute('aria-checked') === 'false', [volg(), await w.__doen.kvGet('lijstMerk')]);
+    controle('altijd: ster achter Tuin, niets achter Klussen, ↓ achter Afval; volgorde favoriet, op naam, ↓ laatst; geen schakelaar meer', st === ', favoriet|-|, Overig' && v1 === 'Tuin,Klussen,Afval' && !d.getElementById('swLijstMerk') && !('lijstMerk' in w.eval('KEUZES')), [st, v1]);
     w.close();
   }
   /* 5zCZ. Dubbelklik (6 dec): Instellingen › Vegen › Dubbelklik, standaard Niets (dan opent een klik meteen). Ingesteld:
@@ -613,7 +606,7 @@ module.exports = async () => {
     const w = await start(od); await rust(1200); const d = w.document;
     await maakMap(w, d, 'Huis');
     w.__doen.handelen(w.__doen.metDoel(['Aap', 'Beer', 'Cobra', 'Das'].map((naam, i) => ({ actie: 'nieuw', soort: 'item', id: 'fv00' + i, velden: { naam } })), w.__doen.gekozen)); await stil(60);
-    d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'; sorteerDatum = false"); w.__doen.tekenLijsten(); await stil(40);
+    d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'"); w.__doen.tekenLijsten(); await stil(40);
     const knop = (naam) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === naam).querySelector('.tekstknop');
     const op = () => { const r = d.activeElement && d.activeElement.closest('.actierij'); return r ? r.querySelector('.nm').textContent : '-'; };
     const weg = async (naam) => { knop(naam).focus(); w.eval('veegActies')(knop(naam).closest('.actierij')).wegOnder.doe(); await stil(60); };
@@ -1035,7 +1028,7 @@ module.exports = async () => {
     w.close();
   }
   /* 5zD8. Filterknoppen instelbaar (7 dec; Instellingen › Vegen › Filterknoppen, per apparaat): dubbeltik en vasthouden,
-     standaard Op datum / A–Z en Per lijst / Eén lijst. */
+     standaard Niets (18 dec: geen sorteren meer). */
   if (deel('5zD8 filterknoppen: dubbeltik en vasthouden instelbaar (7 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
@@ -1043,20 +1036,19 @@ module.exports = async () => {
     d.getElementById('tab-instellingen').click(); await stil(30);
     const tekst = (x) => d.querySelector('#filtergebaar-' + x + ' span').textContent;
     const regels = (x) => [...d.querySelectorAll('#filtergebaar-' + x + ' > span > span')].map((s) => s.textContent).join('|');
-    controle('Vegen › Filterknoppen: Dubbeltik Op datum / A–Z, Vasthouden Niets (17 dec: Per lijst / Eén lijst is de tweede tik op Alles)', tekst('d') === 'Op datum /A–Z' && tekst('h') === 'Niets', [tekst('d'), tekst('h')]);
-    controle('in het keuzeveld het deel na / op een eigen regel (7 dec)', regels('d') === 'Op datum /|A–Z' && d.getElementById('filtergebaar-d').classList.contains('twee'), [regels('d'), regels('h')]);
+    controle('Vegen › Filterknoppen: Dubbeltik en Vasthouden standaard Niets (18 dec: geen sorteren meer)', tekst('d') === 'Niets' && tekst('h') === 'Niets', [tekst('d'), tekst('h')]);
     d.getElementById('filtergebaar-d').click(); await stil(20);
     const ops = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim());
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === 'Per lijst / Eén lijst').click(); await stil(30);
-    controle('keuzes: Op datum / A–Z, Per lijst / Eén lijst, Licht / donker, Niets; bewaard', ops.join() === 'Op datum / A–Z,Per lijst / Eén lijst,Licht / donker,Niets' && JSON.stringify(await w.__doen.kvGet('filterGebaar')) === JSON.stringify({ d: 'indeling', h: 'niets' }), ops);
+    controle('keuzes: Per lijst / Eén lijst, Licht / donker, Niets; bewaard', ops.join() === 'Per lijst / Eén lijst,Licht / donker,Niets' && JSON.stringify(await w.__doen.kvGet('filterGebaar')) === JSON.stringify({ d: 'indeling', h: 'niets' }), ops);
     d.getElementById('tab-doen').click(); await stil(30); w.__doen.lijstenStand.filter = 'alles'; w.__doen.tekenLijsten(); await stil(20);
-    const voor = w.__doen.platLijst, sd = w.__doen.sorteerDatum;
+    const voor = w.__doen.platLijst;
     const f = () => d.querySelector('#doenFilters .filter[aria-pressed="true"]');
     f().click(); await slaap(40); f().click(); await stil(30);
-    controle('dubbeltik op het gekozen filter: nu Per lijst / Eén lijst, de sortering blijft', w.__doen.platLijst !== voor && w.__doen.sorteerDatum === sd);
+    controle('dubbeltik op het gekozen filter: nu Per lijst / Eén lijst', w.__doen.platLijst !== voor);
     await zetKeuze(w, 'filterGebaar', { d: 'niets', h: 'indeling' });
     const p2 = w.__doen.platLijst; f().click(); await slaap(40); f().click(); await stil(30);
-    controle('Niets: dubbeltikken doet niets', w.__doen.platLijst === p2 && w.__doen.sorteerDatum === sd);
+    controle('Niets: dubbeltikken doet niets', w.__doen.platLijst === p2);
     /* Vasthouden alleen op het gekozen filter (10 dec), zoals dubbeltik; op een ander filter gebeurt er niets. */
     { const ander = () => d.querySelector('#doenFilters .filter[aria-pressed="false"]'), p3 = w.__doen.platLijst, gekozenFilter = w.__doen.lijstenStand.filter;
       await vinger(w, ander()); await stil(30);
@@ -1430,10 +1422,10 @@ module.exports = async () => {
     controle('nog een tik op de knop: weer de hele week', w.__doen.lijstenStand.tweede === false && !knop(1).dataset.dag, String(w.__doen.lijstenStand.tweede));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'weg', soort: 'item', id: 'iv6' }], huis)); await stil(80);
     w.eval('metMuis = () => false');
-    /* De dubbeltik (het gebaar, hier sorteren) op Nu: de wissel van de eerste tik wordt teruggezet. */
-    w.eval('filterGebaar.d = "sort"'); await slaap(450); knop(1).click(); await stil(60); if (w.__doen.lijstenStand.tweede) { await slaap(450); knop(1).click(); await stil(60); }
-    await slaap(450); { const s0 = w.eval('sorteerDatum'); knop(1).click(); await stil(10); knop(1).click(); await stil(80);
-      controle('dubbeltik op Nu: het gebaar (sorteren wisselt), en het filter blijft de hele week', w.eval('sorteerDatum') === !s0 && !w.__doen.lijstenStand.tweede && namen() === week, [w.eval('sorteerDatum'), w.__doen.lijstenStand.tweede, namen()].join(' ')); }
+    /* De dubbeltik (het gebaar, hier Licht / donker) op Nu: de wissel van de eerste tik wordt teruggezet. */
+    w.eval('filterGebaar.d = "donker"'); await slaap(450); knop(1).click(); await stil(60); if (w.__doen.lijstenStand.tweede) { await slaap(450); knop(1).click(); await stil(60); }
+    await slaap(450); { const dk = () => d.documentElement.classList.contains('donker'), s0 = dk(); knop(1).click(); await stil(10); knop(1).click(); await stil(80);
+      controle('dubbeltik op Nu: het gebaar (licht / donker wisselt), en het filter blijft de hele week', dk() === !s0 && !w.__doen.lijstenStand.tweede && namen() === week, [dk(), w.__doen.lijstenStand.tweede, namen()].join(' ')); w.eval('donkerWissel()'); }
     w.eval('filterGebaar.d = "niets"'); await slaap(450);
     /* Tijdens zoeken geldt de wissel niet: een tik op Nu zoekt dan in de hele week. */
     knop(1).click(); await stil(60); { const vak0 = d.getElementById('doenTekst'); vak0.focus(); vak0.value = 'zon'; vak0.dispatchEvent(new w.Event('input')); await stil(120);

@@ -1286,7 +1286,7 @@ module.exports = async () => {
     await maakMap(w, d, 'Huis'); await rust(2600);
     const b = w.__doen.gekozen, naam = 'doen_' + b + '.json';
     d.getElementById('tab-instellingen').click(); await stil(100);
-    controle('zonder melding van het soort verbinding (laptop): alleen Versturen na · wifi, met advies; het veld voor mobiel verborgen; Comprimeren uit', !d.getElementById('syncPauzeVeld').hidden && d.getElementById('syncPauzeMobielVeld').hidden && /^Huis: \d+ kB · advies 1,5 s$/.test(d.getElementById('syncPauzeStatus').textContent) && w.eval('inpakken') === false && [...d.querySelectorAll('#inpakkenKeuze [role="radio"]')].map((x) => x.textContent + (x.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit*,Aan', d.getElementById('syncPauzeStatus').textContent);
+    controle('zonder melding van het soort verbinding (laptop): alleen Versturen na · wifi, met advies; het veld voor mobiel verborgen; geen keuze Comprimeren meer', !d.getElementById('inpakkenKeuze') && !('inpakken' in w.eval('KEUZES')) && !d.getElementById('syncPauzeVeld').hidden && d.getElementById('syncPauzeMobielVeld').hidden && /^Huis: \d+ kB · advies 1,5 s$/.test(d.getElementById('syncPauzeStatus').textContent), d.getElementById('syncPauzeStatus').textContent);
     const verbinding = { type: 'cellular', addEventListener() {} };
     Object.defineProperty(w.navigator, 'connection', { value: verbinding, configurable: true });
     d.getElementById('tab-doen').click(); await stil(30); d.getElementById('tab-instellingen').click(); await stil(100);
@@ -1303,17 +1303,18 @@ module.exports = async () => {
     controle('op wifi: na ruim 1,5 s verstuurd', puts() === p0 + 1, String(puts() - p0));
     [...d.querySelectorAll('#syncPauzeMobielKeuze [role="radio"]')][2].click(); await stil(60);
     controle('Versturen na · mobiel 30 s: bewaard, wifi blijft 1,5 s', w.eval('syncPauzeMobiel') === 30000 && w.eval('syncPauze') === 1500 && (await w.__doen.kvGet('syncPauzeMobiel')) === '30000');
-    [...d.querySelectorAll('#inpakkenKeuze [role="radio"]')][1].click(); await rust(200);
-    controle('Comprimeren aan: bewaard; het advies noemt de ingepakte grootte (kleiner)', w.eval('inpakken') === true && (await w.__doen.kvGet('inpakken')) === '1', d.getElementById('syncPauzeStatus').textContent);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vm009', velden: { naam: 'Lang', notitie: 'een regel tekst '.repeat(600).trim() } }], b)); await rust(2600); await w.eval('syncAdvies()');
+    { const kb = Math.round(new TextEncoder().encode(w.eval('kopieVan(gekozen).tekst')).length / 1000), m = /: (\d+) kB/.exec(d.getElementById('syncPauzeStatus').textContent);
+      controle('het advies noemt de ingepakte grootte (kleiner dan de tekst)', !!m && +m[1] * 3 <= kb, d.getElementById('syncPauzeStatus').textContent + ' / ' + kb); }
     p0 = puts();
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vm003', velden: { naam: 'Melk' } }], b)); await rust(2600);
-    controle('met Comprimeren: het bestand gaat ingepakt naar OneDrive (gzip), de inhoud klopt', puts() === p0 + 1 && od.bestanden[naam].ingepakt === true && /Melk/.test(od.bestanden[naam].tekst) && od.bestanden[naam].bytes.length < od.bestanden[naam].tekst.length, String(od.bestanden[naam].ingepakt));
+    controle('altijd comprimeren: het bestand gaat ingepakt naar OneDrive (gzip), de inhoud klopt', puts() === p0 + 1 && od.bestanden[naam].ingepakt === true && /Melk/.test(od.bestanden[naam].tekst) && od.bestanden[naam].bytes.length < od.bestanden[naam].tekst.length, String(od.bestanden[naam].ingepakt));
     w.close();
-    { const w2 = await start(od, { map: undefined }); await rust(1500);
+    { const w2 = await start(od, { map: undefined, inpakken: '' }); await rust(1500);
       w2.eval("kiesMap('" + b + "')"); await rust(2500);
-      controle('een ander apparaat met Comprimeren uit leest het ingepakte bestand gewoon', w2.eval('inpakken') === false && w2.__doen.acties.some((a) => a.naam === 'Melk'), w2.__doen.acties.map((a) => a.naam).join());
+      controle('een ander apparaat leest het ingepakte bestand gewoon', w2.__doen.acties.some((a) => a.naam === 'Melk'), w2.__doen.acties.map((a) => a.naam).join());
       const p1 = puts(); w2.__doen.handelen(w2.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vm004', velden: { naam: 'Eieren' } }], b)); await rust(2600);
-      controle('en schrijft zelf gewone tekst terug', puts() === p1 + 1 && !od.bestanden[naam].ingepakt && /Eieren/.test(od.bestanden[naam].tekst), [puts() - p1, od.bestanden[naam].ingepakt, /Eieren/.test(od.bestanden[naam].tekst), od.verzoeken.slice(-6).join(' ; ')].join(' / '));
+      controle('en schrijft zelf ook ingepakt terug, ook met een oude bewaarde uit-stand', puts() === p1 + 1 && od.bestanden[naam].ingepakt === true && /Eieren/.test(od.bestanden[naam].tekst), [puts() - p1, od.bestanden[naam].ingepakt, /Eieren/.test(od.bestanden[naam].tekst), od.verzoeken.slice(-6).join(' ; ')].join(' / '));
       /* Beschadigd: de eerste helft van een ingepakt bestand. */
       const heel = require('zlib').gzipSync(Buffer.from(od.bestanden[naam].tekst + ' '.repeat(2000)));
       od.bestanden[naam] = Object.assign({}, od.bestanden[naam], { bytes: new Uint8Array(heel.subarray(0, heel.length >> 1)), eTag: '"kapot1"', grootte: heel.length >> 1 });

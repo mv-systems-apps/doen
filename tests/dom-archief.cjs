@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Gedaan en Archief. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze } = require('./hulp-dom.cjs');
+const { maakMap, html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
 
 /* De tijdlijn: alleen deze week staat per dag; oudere koppen (week, maand, jaar) staan dicht. De proeven over de regels
    en de filters zetten na elke keer tekenen alle dichte koppen open (startOud); de koppen zelf: delen 5zAJ en 5zFH. */
@@ -16,10 +16,7 @@ module.exports = async () => {
     const wA = await startOud(odA);
     await rust(2500);
     wA.document.getElementById('tab-doen').click(); await stil(30);
-    controle('Gedaan is het derde tabblad (7 dec; was Archief); de regel Gedaan onderaan Lijsten alleen zonder andere weg (6 dec): met de tabbalk niet', wA.document.querySelectorAll('nav button')[2].id === 'tab-gedaan' && wA.document.getElementById('tab-gedaan').getAttribute('aria-label') === 'Gedaan' && !wA.document.querySelector('#doenLijst .gedaanregel'));
-    { const regel = () => !!wA.document.querySelector('#doenLijst .gedaanregel'), sw = (id) => { wA.document.getElementById('tab-instellingen').click(); wA.document.getElementById(id).click(); wA.document.getElementById('tab-doen').click(); };
-      sw('swTabbalk'); await stil(30); const zonderTab = regel(); sw('swTitelGedaan'); await stil(30); const metDoosje = regel(); sw('swTitelGedaan'); sw('swTabbalk'); await stil(30);
-      controle('tabbalk uit en geen doosje in de titelbalk: de regel staat er; met het doosje niet', zonderTab && !metDoosje && !regel(), [zonderTab, metDoosje]); }
+    controle('Gedaan is het derde tabblad (7 dec; was Archief); geen regel Gedaan onderaan Lijsten (18 dec: de tabbalk staat er altijd)', wA.document.querySelectorAll('nav button')[2].id === 'tab-gedaan' && wA.document.getElementById('tab-gedaan').getAttribute('aria-label') === 'Gedaan' && !wA.document.querySelector('#doenLijst .gedaanregel'));
     wA.document.getElementById('tab-instellingen').click(); await stil(30);
     controle('Instellingen: Gedaan bijhouden en Terugzetten kan (7 dec)', wA.document.getElementById('archiefLabel').textContent === 'Gedaan bijhouden' && wA.document.getElementById('gedaanLabel').textContent === 'Terugzetten kan');
   }
@@ -95,11 +92,8 @@ module.exports = async () => {
     const tH = R(odH.bestanden['doen.json'].tekst);
     controle('historie: archiefknop zet gedaan (ook herhalend) in Archief, met datum, herhaal en notitie; acties weg', (tH.match(/^archief;(Afval|Bellen);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/gm) || []).length === 2
       && /^archief;Afval;.*herhaal=week/m.test(tH) && /^archief;Bellen;.*notitie=Na tienen/m.test(tH) && !/^actie;Bellen/m.test(tH), tH);
-    await zetKeuze(wH2, 'tabbalk', '0'); await stil(30); // de regel staat er alleen zonder tabbalk (6 dec)
-    const kop = [...dH2.querySelectorAll('#doenLijst .gedaanregel')].find((k) => /Gedaan/.test(k.textContent));
-    controle('historie: regel onderaan Lijsten met het aantal (zonder tabbalk)', !!kop && /2/.test(kop.textContent));
-    kop.querySelector('button').click(); await stil(50); await archiefOpen(dH2);
-    controle('de regel opent het tabblad Gedaan', !dH2.getElementById('scherm-gedaan').hidden && dH2.getElementById('tab-gedaan').getAttribute('aria-current') === 'page');
+    dH2.getElementById('tab-gedaan').click(); await stil(50); await archiefOpen(dH2);
+    controle('het tabblad Gedaan', !dH2.getElementById('scherm-gedaan').hidden && dH2.getElementById('tab-gedaan').getAttribute('aria-current') === 'page');
     const hs = dH2.getElementById('gedaanScherm');
     controle('historie: zonder tijdstip', !dH2.querySelector('#gedaanScherm .gedaanrij .tijd'));
     controle('historie: scherm met de regels, zoekbalk onderaan, Doen-balk weg', !hs.hidden && hs.querySelectorAll('.gedaanrij').length === 2 && !dH2.getElementById('balk-gedaan').hidden && dH2.getElementById('balk-doen').hidden);
@@ -148,11 +142,11 @@ module.exports = async () => {
     w2.close();
   }
   /* 5zAJ. De tijdlijn: deze week per dag, daarvoor per week binnen de maand, eerder dit jaar per maand, vorige jaren per
-     jaar met de maanden erin. Wat vanzelf open staat komt uit Gedaan opent met; de rest staat dicht; zelf klappen blijft. */
+     jaar met de maanden erin. Vanzelf open: vandaag en gisteren; de rest staat dicht; zelf klappen blijft. */
   if (deel('5zAJ Gedaan: de tijdlijn en wat open staat (15 dec)')) {
     const od = onedrive('archief;A;tijd=2026-12-15T09:00\narchief;B;tijd=2026-12-14T09:00\narchief;C;tijd=2026-12-13T09:00\narchief;D;tijd=2026-12-07T09:00\narchief;E;tijd=2026-12-06T09:00\narchief;F;tijd=2026-12-01T09:00\narchief;G;tijd=2026-11-30T09:00\narchief;H;tijd=2026-11-02T09:00\narchief;I;tijd=2026-01-05T09:00\narchief;J;tijd=2025-12-31T09:00\narchief;K;tijd=2025-03-01T09:00\narchief;L;tijd=2024-07-07T09:00\n');
     od.klokVoor = new Date(2026, 11, 15, 12, 0).getTime() - Date.now(); // dinsdag 15 dec 2026
-    const w = await start(od, { gedaanOpen: 'recent' }); /* de oude waarde Laatste 1: wordt Vandaag */ await rust(800); const d = w.document;
+    const w = await start(od, { gedaanOpen: 'recent' }); /* een oude bewaarde stand telt niet meer (18 dec) */ await rust(800); const d = w.document;
     const ind = (vd) => w.eval("gedaanIndeling(gedaanRegels(), '" + vd + "')").map((g) => g.sleutel + '=' + g.titel + '=' + g.regels.map((x) => x.naam).join('') + (g.kinderen ? '[' + g.kinderen.map((k) => k.titel + '=' + k.regels.map((x) => x.naam).join('')).join(';') + ']' : '')).join(' | ');
     controle('indeling op di 15 dec: dagen, Vorige week, de rest van de maand, maanden, jaren met maanden',
       ind('2026-12-15') === "2026-12-15=Vandaag · di 15 dec=A | 2026-12-14=Gisteren · ma 14 dec=B | w:2026-12-07=Vorige week · 7 – 13 dec=CD | w:2026-11-30=1 – 6 dec=EF | m:2026-11=November=GH | m:2026-01=Januari=I | j:2025=2025=JK[December=J;Maart=K] | j:2024=2024=L[Juli=L]", ind('2026-12-15'));
@@ -162,15 +156,9 @@ module.exports = async () => {
     d.getElementById('tab-gedaan').click(); await stil(60);
     const hs = d.getElementById('gedaanScherm');
     const stand = () => [...hs.querySelectorAll('.gedaanlijst section')].map((g) => g.dataset.groep + (g.querySelector('.klapkop [aria-expanded]').getAttribute('aria-expanded') === 'true' ? '+' : '') + g.querySelectorAll(':scope > .lijst > .gedaanrij').length).join();
-    controle('Gedaan opent met Vandaag (oude waarde omgezet): alleen vandaag open, de rest dicht en leeg', w.eval('gedaanOpen') === 'vandaag' && stand() === '2026-12-15+1,2026-12-140,w:2026-12-070,w:2026-11-300,m:2026-110,m:2026-010,j:20250,j:20240', stand());
+    controle('Gedaan opent altijd met vandaag en gisteren open (18 dec), de rest dicht en leeg; geen instelling meer', !('gedaanOpen' in w.eval('KEUZES')) && stand() === '2026-12-15+1,2026-12-14+1,w:2026-12-070,w:2026-11-300,m:2026-110,m:2026-010,j:20250,j:20240', stand());
     controle('koppen: maand in de accentkleur (maandkop), jaar (jaarkop), week en dag gewoon; elke kop met het aantal', hs.querySelector('[data-groep="m:2026-11"] .kopbalk').classList.contains('maandkop') && hs.querySelector('[data-groep="j:2025"] .kopbalk').classList.contains('jaarkop') && !hs.querySelector('[data-groep="w:2026-12-07"] .maandkop') && hs.querySelector('[data-groep="j:2025"] .tal').textContent === '2');
-    for (const [v, verwacht] of [['twee', '2026-12-15+1,2026-12-14+1,w:2026-12-070'], ['week', '2026-12-15+1,2026-12-14+1,w:2026-12-070'], ['vorige', '2026-12-15+1,2026-12-14+1,w:2026-12-07+2,w:2026-11-300']]) {
-      await zetKeuze(w, 'gedaanOpen', v); w.__doen.gedaanSluiten(); w.__doen.gedaanOpenen(); await stil(40);
-      controle('Gedaan opent met ' + v, stand().startsWith(verwacht) && !/m:2026-11\+/.test(stand()), stand());
-    }
-    { await zetKeuze(w, 'gedaanOpen', 'vandaag'); w.__doen.gedaanSluiten(); w.__doen.gedaanOpenen(); await stil(40);
-      const t = d.querySelector('[data-groep="2026-12-14"] .kopbalk'); t.click(); await stil(30);
-      d.querySelector('[data-groep="j:2025"] .kopbalk').click(); await stil(30);
+    { d.querySelector('[data-groep="j:2025"] .kopbalk').click(); await stil(30);
       controle('een jaar open: zijn maanden als koppen, dicht', /j:2025\+0,m:2025-120,m:2025-030/.test(stand()) && !!hs.querySelector('[data-groep="j:2025"] .jaarinhoud'), stand());
       d.querySelector('[data-groep="m:2025-03"] .kopbalk').click(); await stil(30);
       const r = hs.querySelector('[data-groep="m:2025-03"] .gedaanrij');
@@ -178,7 +166,7 @@ module.exports = async () => {
       controle('de datum staat naast de naam (de naam kapt af, nooit eroverheen), en zonder vandaag of gisteren', r.querySelector('.nmrij > .nm + .wdat') !== null && w.eval("gedaanRegelKnop({ id: 'x', naam: 'X', tijd: datumTekst(new Date()) + 'T09:00' }, datumTekst(new Date()), false, true).querySelector('.wdat').textContent") === 'di 15 dec');
       controle('tik op vandaag: dicht; gisteren blijft open', (hs.querySelector('[data-groep="2026-12-15"] .kopbalk').click(), await stil(30), /2026-12-150,2026-12-14\+1/.test(stand())), stand());
       d.getElementById('tab-doen').click(); await stil(30); d.getElementById('tab-gedaan').click(); await stil(40);
-      controle('ander tabblad en terug: weer alleen vandaag open (zelf klappen geldt zolang je op het tabblad bent)', stand().startsWith('2026-12-15+1,2026-12-140') && !/j:2025\+/.test(stand()), stand()); }
+      controle('ander tabblad en terug: weer vandaag en gisteren open (zelf klappen geldt zolang je op het tabblad bent)', stand().startsWith('2026-12-15+1,2026-12-14+1,w:2026-12-070') && !/j:2025\+/.test(stand()), stand()); }
     d.getElementById('gedaanZoek').value = 'k'; d.getElementById('gedaanZoek').dispatchEvent(new w.Event('input')); await stil(30);
     controle('tijdens zoeken alles open: het jaar en zijn maand met de treffer', stand() === 'j:2025+0,m:2025-03+1' && [...hs.querySelectorAll('.gedaanlijst .klapkop [aria-expanded]')].every((k) => k.getAttribute('aria-expanded') === 'true'), stand());
     w.close();
@@ -197,17 +185,15 @@ module.exports = async () => {
     };
     { const { w, stand } = await open(new Date(2026, 11, 14, 12, 0), {}); // maandag, standaard En gisteren
       controle('maandag 14 dec (standaard): vandaag en gisteren (zondag) als dag en open; de vorige week zonder zondag, dicht', stand().startsWith('2026-12-15=Morgen · di 15 dec | 2026-12-14+=Vandaag · ma 14 dec | 2026-12-13+=Gisteren · zo 13 dec | w:2026-12-07=Vorige week · 7 – 12 dec | w:2026-11-30=1 – 6 dec | m:2026-11=November'), stand());
-      w.eval("KEUZES.gedaanOpen.lees('vorige'); gedaanSluiten(); gedaanOpenen()"); await stil(40);
-      controle('maandag met Ook vorige: ook de kop Vorige week open', /w:2026-12-07\+=Vorige week/.test(stand()), stand());
       w.close(); }
-    { const { w, stand } = await open(new Date(2026, 11, 13, 12, 0), { gedaanOpen: 'vorige' }); // zondag
-      controle('zondag 13 dec met Ook vorige: de week (7 – 13) per dag open; de vorige week (30 nov – 6 dec, over de maandgrens) één kop, open; november dicht', /2026-12-13\+=Vandaag · zo 13 dec \| 2026-12-07\+=Ma 7 dec \| w:2026-11-30\+=Vorige week · 30 nov – 6 dec \| m:2026-11=November$/.test(stand()), stand());
+    { const { w, stand } = await open(new Date(2026, 11, 13, 12, 0), { gedaanOpen: 'vorige' }); // zondag; een oude stand telt niet
+      controle('zondag 13 dec: de week (7 – 13) per dag, alleen vandaag open (gisteren leeg); de vorige week (30 nov – 6 dec, over de maandgrens) één kop, dicht', /2026-12-13\+=Vandaag · zo 13 dec \| 2026-12-07=Ma 7 dec \| w:2026-11-30=Vorige week · 30 nov – 6 dec \| m:2026-11=November$/.test(stand()), stand());
       w.close(); }
-    { const { w, stand } = await open(new Date(2026, 11, 3, 12, 0), { gedaanOpen: 'vorige' }); // donderdag 3 dec
-      controle('do 3 dec met Ook vorige: 30 nov en 1 dec zijn dagen (deze week), de vorige week bestaat (23 – 29 nov) maar heeft niets; november dicht', /2026-12-01\+=Di 1 dec \| 2026-11-30\+=Ma 30 nov \| m:2026-11=November$/.test(stand()), stand());
+    { const { w, stand } = await open(new Date(2026, 11, 3, 12, 0), {}); // donderdag 3 dec
+      controle('do 3 dec: 30 nov en 1 dec zijn dagen (deze week, dicht), de vorige week bestaat (23 – 29 nov) maar heeft niets; november dicht', /2026-12-01=Di 1 dec \| 2026-11-30=Ma 30 nov \| m:2026-11=November$/.test(stand()), stand());
       w.close(); }
-    { const { w, stand } = await open(new Date(2027, 0, 2, 12, 0), { gedaanOpen: 'vorige' }, 'archief;M;tijd=2026-12-27T09:00\narchief;N;tijd=2026-12-20T09:00\narchief;O;tijd=2027-01-01T09:00\n'); // zaterdag 2 jan
-      controle('za 2 jan 2027 met Ook vorige: gisteren (1 jan) een dag, open; de vorige week (21 – 27 dec, vorig jaar) één kop, open; de rest van 2026 in de jaarkop, dicht', /^2027-01-01\+=Gisteren · vr 1 jan \| w:2026-12-21\+=Vorige week · 21 – 27 dec \| j:2026=2026$/.test(stand()), stand());
+    { const { w, stand } = await open(new Date(2027, 0, 2, 12, 0), {}, 'archief;M;tijd=2026-12-27T09:00\narchief;N;tijd=2026-12-20T09:00\narchief;O;tijd=2027-01-01T09:00\n'); // zaterdag 2 jan
+      controle('za 2 jan 2027: gisteren (1 jan) een dag, open; de vorige week (21 – 27 dec, vorig jaar) één kop, dicht; de rest van 2026 in de jaarkop, dicht', /^2027-01-01\+=Gisteren · vr 1 jan \| w:2026-12-21=Vorige week · 21 – 27 dec \| j:2026=2026$/.test(stand()), stand());
       w.close(); }
   }
 
@@ -245,9 +231,7 @@ module.exports = async () => {
     const od = onedrive('archief;Vandaag;tijd=' + dg(0) + 'T09:00;volledig=1\narchief;Week;tijd=' + dg(7) + 'T09:00;volledig=1;herhaal=week\narchief;Acht;tijd=' + dg(8) + 'T09:00;volledig=1\narchief;Veertig;tijd=' + dg(40) + 'T09:00;volledig=1;herhaal=maand\narchief;Oud;tijd=' + dg(120) + 'T09:00\n');
     const w = await startOud(od); await rust(800); const d = w.document;
     d.getElementById('tab-doen').click(); await stil(30);
-    await zetKeuze(w, 'tabbalk', '0'); (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
-    const kop = [...d.querySelectorAll('#doenLijst .gedaanregel')].find((k) => /Gedaan/.test(k.textContent));
-    controle('Gedaan in Lijsten (de regel) telt alles, ook bij Nu', !!kop && kop.querySelector('.waarde').textContent === '5', kop && kop.textContent);
+    (w.__doen.lijstenStand.filter = 'nu', w.__doen.tekenLijsten()); await stil(20);
     d.getElementById('tab-gedaan').click(); await stil(50); await archiefOpen(d);
     const hs = d.getElementById('gedaanScherm'), nm = () => [...hs.querySelectorAll('.gedaanrij .nm')].map((x) => x.textContent).join(',');
     const kies = async (f) => { hs.querySelector('.gedaantijd .gedaanfilter[data-filter="' + f + '"]').click(); await stil(30); await archiefOpen(d); };
@@ -585,10 +569,6 @@ module.exports = async () => {
       { actie: 'archief', soort: 'archief', id: 'hg001', naam: 'Paspoort verlengen', tijd: datumTekstT(-3) + 'T11:20' }], huis)); await rust(1500);
     d.getElementById('tab-doen').click(); await stil(40);
     controle('tabblad heet Gedaan; Lijsten heeft geen blok Gedaan en toont geen gedane', d.getElementById('tab-gedaan').getAttribute('aria-label') === 'Gedaan' && !d.getElementById('gedaan') && ![...d.querySelectorAll('#doenLijst .actierij')].some((r) => /Band oppompen/.test(r.textContent)));
-    await zetKeuze(w, 'tabbalk', '0'); await stil(30);
-    const gr = d.querySelector('#doenLijst .gedaanregel');
-    controle('zonder tabbalk: de regel Gedaan telt gedane items en het archief (4)', !!gr && gr.querySelector('.label').textContent === 'Gedaan' && gr.querySelector('.waarde').textContent === '4', gr && gr.textContent);
-    await zetKeuze(w, 'tabbalk', ''); await stil(30);
     w.__doen.toonScherm('mappen'); w.__doen.mapOpenen(huis); await stil(60);
     { const mv = d.getElementById('mapTekst'); mv.value = 'Band'; mv.dispatchEvent(new w.Event('input')); await stil(60);
       const mr = d.querySelector('#mapScherm .actierij[data-id="ig001"]'), ma = mr ? w.veegActies(mr) : {};
@@ -611,7 +591,6 @@ module.exports = async () => {
     d.getElementById('gedaanZoek').value = ''; w.__doen.gedaanOpenen(); await stil(50); await archiefOpen(d);
     controle('Gedaan: gedane items en het archief samen, nieuwste eerst; totaal 4; titel Gedaan', rijen().slice(-1)[0] === 'Paspoort verlengen' && rijen().length === 4 && d.querySelector('#gedaanScherm .gedaanalles .n').textContent === '4' && d.querySelector('#gedaanScherm h2.gedaantitel').textContent === 'Gedaan', rijen());
     const rij = (n) => [...d.querySelectorAll('#gedaanScherm .gedaanrij')].find((r) => r.querySelector('.nm').textContent === n);
-    controle('het aantal voor de regel "Gedaan n" zonder de regels op te bouwen: gelijk aan het aantal regels (review 7 dec)', w.eval('gedaanAantal() === gedaanRegels().length && gedaanAantal() === 4'), w.eval('[gedaanAantal(), gedaanRegels().length].join()'));
     controle('geen Terugzetten-icoon meer op de regels (15 dec): wat terug kan herken je aan de gewone tekstkleur', !d.querySelector('#gedaanScherm .terugic'));
     { const kl = (n) => w.getComputedStyle(rij(n).querySelector('.nm')).color, gr = (() => { const t = d.createElement('span'); t.style.color = 'var(--archief)'; d.getElementById('gedaanScherm').appendChild(t); const c = w.getComputedStyle(t).color; t.remove(); return c; })();
       controle('gearchiveerd: de naam in een eigen grijs (--archief, meer contrast); nog terug te zetten: gewone tekstkleur (7 dec)', kl('Paspoort verlengen') === gr && kl('Kraan maken') !== gr, [kl('Paspoort verlengen'), kl('Kraan maken'), gr]); }
@@ -675,20 +654,12 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zE1. Gedaan opent met (15 dec): één instelling voor wat bij openen open staat: Vandaag, En gisteren (standaard),
-     Deze week of Ook vorige (de kop Vorige week open). Oude waarden (Gedaan open: Laatste 1, Laatste 2, Alles) worden omgezet. */
-  if (deel('5zE1 Gedaan opent met: de instelling (15 dec)')) {
+  /* 5zE1. Gedaan opent met (18 dec: geen instelling meer): altijd vandaag en gisteren open; oude bewaarde standen tellen niet. */
+  if (deel('5zE1 Gedaan opent met: geen instelling meer (18 dec)')) {
     const od = onedrive('');
-    const w = await start(od, { gedaanOpen: 'alles', gedaanStandaard: 'w' }); await rust(1200); const d = w.document;
-    const groep = () => [...d.querySelectorAll('#gedaanOpen [role="radio"]')].map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
-    controle('een oude waarde (Alles) wordt En gisteren; de oude instelling Gedaan openen met bestaat niet meer', w.eval('gedaanOpen') === 'twee' && !w.__doen.KEUZES.gedaanStandaard && !d.getElementById('gedaanStandaard'));
+    const w = await start(od, { gedaanOpen: 'vorige', gedaanStandaard: 'w' }); await rust(1200); const d = w.document;
     d.getElementById('tab-instellingen').click(); await stil(80);
-    controle('Instellingen: Gedaan opent met, vier keuzes, En gisteren gekozen', groep() === 'Vandaag,En gisteren*,Deze week,Ook vorige' && d.getElementById('gedaanOpen').previousElementSibling.textContent === 'Gedaan opent met' && d.getElementById('gedaanOpen').getAttribute('aria-label') === 'Gedaan opent met', groep());
-    [...d.querySelectorAll('#gedaanOpen [role="radio"]')][3].click(); await stil(60);
-    controle('Ook vorige gekozen en bewaard', groep() === 'Vandaag,En gisteren,Deze week,Ook vorige*' && (await w.__doen.kvGet('gedaanOpen')) === 'vorige', groep());
-    [...d.querySelectorAll('#gedaanOpen [role="radio"]')][1].click(); await stil(60);
-    controle('En gisteren (de standaard) bewaard als leeg', !(await w.__doen.kvGet('gedaanOpen')) && w.eval('gedaanOpen') === 'twee');
-    controle('omzetten: recent wordt vandaag, week en vorige blijven, iets onbekends wordt twee', w.eval("['recent', 'vandaag', 'week', 'vorige', 'w', ''].map((v) => { KEUZES.gedaanOpen.lees(v); return gedaanOpen; }).join()") === 'vandaag,vandaag,week,vorige,twee,twee');
+    controle('geen instelling Gedaan opent met (en geen oude Gedaan openen met)', !d.getElementById('gedaanOpen') && !('gedaanOpen' in w.eval('KEUZES')) && !w.__doen.KEUZES.gedaanStandaard && !d.getElementById('gedaanStandaard') && !/Gedaan opent met/.test(d.getElementById('scherm-instellingen').textContent));
     { const oud = await w.__doen.kvGet('gedaanStandaard'); controle('de oude instelling Gedaan openen met is uit de opslag gehaald', oud == null, String(oud)); }
     controle('Archief opruimen staat niet meer in Instellingen (opruimen: selecteren in Gedaan)', !d.getElementById('archiefOpruimen') && !/Archief opruimen/.test(d.getElementById('scherm-instellingen').textContent));
     w.close();
@@ -787,13 +758,6 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zE6. Gedaan opent met is een bewaarde instelling: na opnieuw starten staat hij er nog. */
-  if (deel('5zE6 Gedaan opent met: blijft na opnieuw starten (12 dec)')) {
-    const od = onedrive('');
-    const w = await start(od, { gedaanOpen: 'week' }); await rust(1200);
-    controle('bewaard als Deze week: bij het starten gelezen', w.eval('gedaanOpen') === 'week', w.eval('gedaanOpen'));
-    w.close();
-  }
 
   /* 5zE0. Gedaan (11 dec): de knop "alles in- of uitklappen" op de bovenste kop, zoals in Lijsten; niet tijdens zoeken. */
   if (deel('5zE0 Gedaan: alles in- of uitklappen op de bovenste kop (11 dec)')) {
@@ -806,7 +770,7 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'ie003', velden: { naam: 'Eerder af', klaar: dagTerug(3), volg: '1' } }, { actie: 'nieuw', soort: 'item', id: 'ie004', velden: { naam: 'Vorig jaar af', klaar: dagTerug(400) } }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(120);
     const groepen = () => [...d.querySelectorAll('#scherm-gedaan .gedaanlijst section')], open = () => groepen().map((g) => (g.querySelector(':scope > .lijst, :scope > .jaarinhoud') ? '1' : '0')).join(''), ak = () => d.querySelectorAll('#scherm-gedaan .alleskl');
-    controle('vandaag, gisteren, vorige week en een jaar; alleen vandaag open; één knop alles klappen, op de bovenste kop: Alles openklappen', open() === '1000' && ak().length === 1 && groepen()[0].contains(ak()[0]) && ak()[0].getAttribute('aria-label') === 'Alles openklappen', open() + ' ' + ak().length);
+    controle('vandaag, gisteren, vorige week en een jaar; vandaag en gisteren open; één knop alles klappen, op de bovenste kop: Alles openklappen', open() === '1100' && ak().length === 1 && groepen()[0].contains(ak()[0]) && ak()[0].getAttribute('aria-label') === 'Alles openklappen', open() + ' ' + ak().length);
     ak()[0].click(); await stil(80);
     controle('een tik: alle koppen open, ook de maanden in het jaar; de knop zegt nu Alles dichtklappen', open() === '11111' && ak()[0].getAttribute('aria-label') === 'Alles dichtklappen', open());
     ak()[0].click(); await stil(80);
@@ -1104,8 +1068,7 @@ module.exports = async () => {
       hs.querySelector('[data-groep="w:2026-11-30"] .kopbalk').click(); await stil(30);
       const m = hs.querySelector('[data-groep="w:2026-11-30"] .meerb'); m.click(); await stil(30);
       controle('Toon meer: de focus blijft op Toon meer in die kop, ook als een kop erboven er ook een heeft (elke kop een eigen sleutel)', !!hs.querySelector('[data-groep="2026-12-15"] .meerb') && !!d.activeElement && d.activeElement.classList.contains('meerb') && !!d.activeElement.closest('[data-groep="w:2026-11-30"]'), d.activeElement && d.activeElement.outerHTML.slice(0, 80));
-      w.eval("KEUZES.perKeer.lees(50)"); await stil(10); w.eval('tekenLog()'); await stil(30);
-      controle('per keer wijzigen zet Toon meer per kop terug naar het begin', w.eval('gedaanStand.meer.size') === 0); }
+      w.eval('perKeer = 50; tekenLog()'); await stil(30); }
     { /* Review punt 5: de aantallen bij vlag en herhaal volgen een wijziging van elders (zonder de knop). */
       const voor = hs.querySelector('.gedaanvolg .n').textContent, vh = hs.querySelector('.gedaanherhaal .n').textContent;
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'ki003', veld: 'volg', oud: '', nieuw: '1' }], huis));

@@ -1956,3 +1956,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   segment Vast schema / Na afronden onder de herhaalkeuze (alleen bij een dag), telt mee voor gewijzigd.
 - Tests: kern (herhalen na afronden), 5zGH, 5zGI, 5zEJ (morgen), 5zAB; mutaties.
 - 📥 en + bij een leeg vak niet meer grijs: een tik zet alleen de cursor in het vak. De filterbalk van Gedaan iets compacter (6 px binnenruimte) zodat de knop Per lijst erbij past op 360 px.
+
+## 18hw — 1352962-00E: fase 5, instellingen opgeschoond (18 dec)
+- Deze week in Gedaan dichter onder de filterbalk (geen ruimte erboven, regel 20 px).
+- Vast, geen instelling meer: sorteren (altijd op datum, dezelfde datum op naam; geen sorteerknop, menukeuze of Alt+O;
+  filtergebaar zonder sorteren, standaard Niets), Comprimeren (altijd aan), Hints (altijd met een muis), Ster en ↓,
+  Lijstjes, Vet, Eerst lezen, Tabbalk (de regel Gedaan onderaan Lijsten is weg), Bijschrift onder het icoon,
+  Rijen per keer (50), Gedaan opent met (vandaag en gisteren).
+- Per lijst / Eén lijst: de laatste keuze blijft (platZetten bewaart); geen standaard in Instellingen.
+- Titelbalk: één keuzeveld met vinkjes (TITELBALK); keuzeLijst kent vinkjes (venster blijft open, focus blijft).
+- Doen afsluiten?: geen knop Gedaan meer; Nee gevuld met de focus, Ja alleen met een muis.
+- Opgeruimd: sorteerKnop heet titelKnoppen, sorteerKiezen heet titelKeuze; gedaanRij en gedaanAantal weg.
+- Tests: kern (op datum), DOM-delen herschreven (5z9l, 5zDN, 5zDZ, 5zE1, 5zAG, 5zAT, 5zDC, 5zBS e.a.), opmaak; mutaties.

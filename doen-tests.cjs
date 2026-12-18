@@ -442,7 +442,7 @@ function blokkenOmgeving() {
 }
 const VDG = '2026-11-21';
 const it = (id, x) => Object.assign({ id, naam: id, soort: '', open: true, vast: '', nieuw: false, b: 'm1', lijst: '', prio: '', datum: '', begin: '', eind: '', klaar: '', herhaal: '', rec: { op: '' }, notitie: '' }, x);
-const stBasis = (x) => Object.assign({ acties: [], notities: [], toonActies: true, toonNotities: true, z: '', past: () => true, prioPast: () => true, filterAan: false, actief: 'alles', gekozen: 'm1', platLijst: false, vertrekt: new Map(), vandaag: VDG, sorteerDatum: false, lijsten: [{ id: 'l1', naam: 'Tuin' }, { id: 'l2', naam: 'Leeg' }], volgVan: () => new Map() }, x);
+const stBasis = (x) => Object.assign({ acties: [], notities: [], toonActies: true, toonNotities: true, z: '', past: () => true, prioPast: () => true, filterAan: false, actief: 'alles', gekozen: 'm1', platLijst: false, vertrekt: new Map(), vandaag: VDG, lijsten: [{ id: 'l1', naam: 'Tuin' }, { id: 'l2', naam: 'Leeg' }], volgVan: () => new Map() }, x);
 const blokSleutels = (r) => r.blokken.map((b) => b[0] + '=' + b[2].map((x) => x[0].id).join('+')).join(' ');
 controle('lijstenBlokken: Vastgezet bovenaan, Nieuw eronder (niet dubbel), dan Lijst? en de lijsten; een lege lijst blijft bij Alles', () => {
   const B = blokkenOmgeving();
@@ -456,7 +456,7 @@ controle('lijstenBlokken: Uitgesteld (11 dec) onderaan bij Alles en Later, niet 
   const alles = B(stBasis({ acties: ac, notities: [it('nw', { soort: 'notitie', uitgesteld: '1' })] }));
   const later = B(stBasis({ acties: ac, actief: 'later' })), nu = B(stBasis({ acties: ac, actief: 'nu' })), zoek = B(stBasis({ acties: ac, z: 'x', actief: '' }));
   return gelijk([blokSleutels(alles), alles.open.map((x) => x.id).join(), blokSleutels(later), blokSleutels(nu), blokSleutels(zoek)].join(' | '),
-    'lijst:l1=a+t1 lijst:l2= uitgesteld=w3+w2+nw+t2+w1 | a,t1 | uitgesteld=w3+w2+t2+w1 |  | zoek=w2+a+t1+t2+w1+w3');
+    'lijst:l1=a+t1 lijst:l2= uitgesteld=w3+w2+nw+t2+w1 | a,t1 | uitgesteld=w3+w2+t2+w1 |  | zoek=w2+t2+a+t1+w1+w3'); // zoeken: op datum (18 dec), zonder datum op naam
 });
 controle('lijstenBlokken: in een filter verdwijnen lege lijsten en Nieuw; Vastgezet blijft (ook buiten het filter)', () => {
   const B = blokkenOmgeving();
@@ -465,7 +465,7 @@ controle('lijstenBlokken: in een filter verdwijnen lege lijsten en Nieuw; Vastge
 });
 controle('lijstenBlokken: Alles met Herhaal aan is ook een filter: geen lege lijsten (13 dec); zonder Herhaal wel', () => {
   const B = blokkenOmgeving(), ac = [it('h', { lijst: 'l1', herhaal: 'week', datum: VDG, eind: VDG }), it('g', { lijst: 'l1' })];
-  return gelijk(blokSleutels(B(stBasis({ acties: ac, herhaal: true }))) + ' | ' + blokSleutels(B(stBasis({ acties: ac }))), 'lijst:l1=h | lijst:l1=g+h lijst:l2=');
+  return gelijk(blokSleutels(B(stBasis({ acties: ac, herhaal: true }))) + ' | ' + blokSleutels(B(stBasis({ acties: ac }))), 'lijst:l1=h | lijst:l1=h+g lijst:l2=');
 });
 controle('lijstenBlokken: Alleen morgen (13 dec) toont wat morgen afloopt, ook als morgen in de volgende week valt (dan zit het niet in Nu)', () => {
   const B = blokkenOmgeving(), zo = '2026-11-22', ma = '2026-11-23'; // VDG is een zaterdag; zondag is morgen, maandag niet
@@ -487,12 +487,12 @@ controle('lijstenBlokken: zoeken en Eén lijst: één blok zonder kop, vastgezet
   const zoek = B(stBasis({ z: 'a', acties: a })), plat = B(stBasis({ platLijst: true, acties: a }));
   return gelijk(blokSleutels(zoek) + ' | ' + blokSleutels(plat), 'zoek=v+a1+z1 | plat=v+a1+z1');
 });
-controle('lijstenBlokken: A–Z of op datum; belangrijk boven, onbelangrijk onder; notities erna', () => {
+controle('lijstenBlokken: altijd op datum (18 dec), dezelfde datum en zonder datum op naam; belangrijk boven, onbelangrijk onder; notities erna', () => {
   const B = blokkenOmgeving();
-  const a = [it('b', { naam: 'Bel', datum: '2026-11-25', eind: '2026-11-25' }), it('a', { naam: 'Aap', datum: '2026-11-30', eind: '2026-11-30' }), it('h', { naam: 'Hoog', prio: 'hoog' }), it('l', { naam: 'Laag', prio: 'laag' })];
+  const a = [it('b', { naam: 'Bel', datum: '2026-11-25', eind: '2026-11-25' }), it('a', { naam: 'Aap', datum: '2026-11-30', eind: '2026-11-30' }), it('c', { naam: 'Cel', datum: '2026-11-25', eind: '2026-11-25' }),
+    it('z', { naam: 'Zon' }), it('d', { naam: 'Dak' }), it('h', { naam: 'Hoog', prio: 'hoog' }), it('l', { naam: 'Laag', prio: 'laag' })];
   const n = [it('nt', { naam: 'Notitie', soort: 'notitie' })];
-  const az = B(stBasis({ gekozen: '', acties: a, notities: n })), dt = B(stBasis({ gekozen: '', acties: a, notities: n, sorteerDatum: true }));
-  return gelijk(blokSleutels(az) + ' | ' + blokSleutels(dt), 'zonder=h+a+b+l+nt | zonder=h+b+a+l+nt');
+  return gelijk(blokSleutels(B(stBasis({ gekozen: '', acties: a, notities: n }))), 'zonder=h+b+c+a+d+z+l+nt');
 });
 controle('lijstenBlokken: Nieuw nieuwste eerst; binnen dezelfde minuut de volgorde van toevoegen (volgVan)', () => {
   const B = blokkenOmgeving();
