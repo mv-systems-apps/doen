@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (18-12-2026): in gebruik, versie 1352962-00B, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (18-12-2026): in gebruik, versie 1352962-00C, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -253,7 +253,7 @@ het doosje van Gedaan.
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
   Kop van Vastgezet: alleen de punaise (het woord voor de schermlezer); in dat blok geen punaise in de regel, elders wel.
 - Menu van de titelbalk: met het toetsenbord of een schermlezer via de knop **Menu** (pas zichtbaar met focus,
-  links in de titelbalk). Verder **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd **Weergave**: één regel met drie knopjes (Licht, Donker, Volg instelling), de gekozen met een kader; een keuze laat het menu open. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
+  links in de titelbalk). Verder **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd **Weergave**: één regel met rechts drie knopjes (Licht, Donker, Volg instelling; zonder zichtbare naam, 4 px rondom), de gekozen met een kader; een keuze laat het menu open. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
 - **Het toetsenbord in de lijst, stap 3**. Een stop is een regel of een klapbare kop van het scherm in beeld. **Erin:** pijl omlaag in het zoekvak of Alt+J gaat naar de eerste regel. **Lopen:** pijl omlaag en omhoog langs de stops, Home en End naar de eerste en laatste. Pijl omhoog op de bovenste stop gaat naar het zoekvak. **Op een kop:** pijl links klapt het blok dicht, pijl rechts open. **Op een regel:** alleen navigeren: Enter opent (zoals een tik), de menutoets of Shift+F10 opent het menu van de regel (een keuze daar met Enter). Verder doen toetsen niets met de regel: geen afronden met spatie, geen verwijderen met Delete, geen letters (gekozen nadat doortypen na een notitie ongemerkt een actie verwijderde). Een letter of teken gaat naar het zoekvak. **Escape** op een stop gaat naar het zoekvak. **Typen:** staat de focus niet in de lijst en niet in een tekstvak, dan gaat wat je typt naar het zoekvak (niet in Instellingen, niet met een venster of menu open). Het overzicht (Alt+?) heeft de groep "In de lijst".
   Haal je de focus zelf van de lijst, dan zet de app hem
   er niet meer op; alleen als de regel met de focus verdwijnt (verwijderd, afgerond) gaat hij naar de volgende. Een knop
@@ -378,8 +378,10 @@ het doosje van Gedaan.
   Ook namen waar de getypte tekst ergens in staat: eerst wat ermee begint, dan een woord dat ermee begint, dan de rest
   (`atTreffers`); ook na een zoekterm achter de map de lijsten waar hij in staat (behalve als een andere map zo begint).
   Het zoeken zelf blijft op het begin van de naam.
-- Invoer "Actie of notitie": typen zoekt in de map; + en Enter maken een actie (in Nieuw, of meteen het bewerkscherm:
-  Instellingen › Nieuw item). Zoekmenu: `/` (alle mappen, open items, per map het blok Gedaan / Archief), Belangrijk, Onbelangrijk,
+- Invoer "Actie of notitie": typen zoekt in de map. Rechts twee knoppen: 📥 maakt een actie (in Nieuw, of op de dag
+  bij `.` of `:`), + maakt hem en opent meteen het bewerkscherm (een bestaande naam: die openen); leeg vak: allebei
+  grijs. Enter opent het bovenste resultaat, of voegt toe zoals 📥 als er niets is; Ctrl+Enter doet de +. In het
+  map- en lijstscherm één +, die direct toevoegt; Ctrl+Enter voegt toe en bewerkt. Zoekmenu: `/` (alle mappen, open items, per map het blok Gedaan / Archief), Belangrijk, Onbelangrijk,
   `@` (map en lijst; na een complete lijstnaam of `?` een zoekterm in die lijst, en tekst waarmee geen lijst begint
   zoekt in de hele map; naam en notitie), `#` (tag). Enter opent het bovenste resultaat; is er geen resultaat, dan voegt Enter toe zoals +.
   Bij `@` en `=`: Tab vult aan met de bovenste keuze (map, dan lijst); een spatie vult aan: bij één keuze die keuze; bij meer keuzes tot waar de keuzes die zo beginnen nog gelijk zijn (`@w` met Werk en Werk Thuis wordt `@Werk `, daarna `t` + spatie `@Werk Thuis `); is dat een hele naam, dan is die gekozen, anders blijft de cursor erachter (`@Huis ke` met Kelderkast en Keldertrap wordt `@Huis Kelder`); niets te winnen: een gewone spatie. Enter blijft toevoegen; Enter of + zonder treffer voegt toe in die

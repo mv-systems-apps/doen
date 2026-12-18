@@ -44,7 +44,7 @@ module.exports = async () => {
     controle('teruggehaald zonder bekeken: weer in Nieuw', /^Dakgoot,/.test(blok('nieuw')), blok('nieuw'));
     /* + vanuit Nu (2 dec laat): meteen een actie, geen keuze; naar Alles, Nieuw open, hij licht op. */
     w.eval("lijstenStand.filter = 'nu'; blokZet('nieuw', true); tekenLijsten()"); await stil(20);
-    vak.value = 'Regenton'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await stil(80);
+    vak.value = 'Regenton'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenInbox').click(); await stil(80);
     const rij = () => { const r = JSON.parse(rec('Regenton') || 'null'); return r && d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + r.id + '"]'); };
     controle('+ vanuit Nu: een actie, geen keuze; filter Alles, Nieuw open, de nieuwe licht op', d.getElementById('tagLijst').hidden && w.__doen.lijstenStand.filter === 'alles' && !!rij() && rij().classList.contains('oplicht') && /^Regenton,/.test(blok('nieuw')), w.__doen.lijstenStand.filter + ' ' + blok('nieuw') + ' ' + !!rij());
     w.close();
@@ -706,7 +706,7 @@ module.exports = async () => {
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'tl001', velden: { naam: 'Klanten' } },
       { actie: 'nieuw', soort: 'item', id: 'tv001', velden: { naam: 'Bellen', lijst: 'tl001', notitie: '[ ] een\n[ ] twee' } }], werk)); await stil(60);
     d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'"); w.__doen.tekenLijsten(); await stil(30);
-    const vak = d.getElementById('doenTekst'), plus = d.getElementById('doenPlus');
+    const vak = d.getElementById('doenTekst'), plus = d.getElementById('doenInbox');
     const typ = async (x) => { vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(60); };
     const item = (naam) => [...w.eval('modelVan(' + JSON.stringify(huis) + ')').items.values()].find((r) => r.naam === naam);
     await typ(': overleg'); const grijs1 = plus.classList.contains('uit'); plus.click(); await stil(80);
@@ -1454,7 +1454,7 @@ module.exports = async () => {
     controle('. met tekst: binnen vandaag gezocht', namen() === 'Telaat', namen());
     await typ('.!');
     controle('. met !: te combineren (hier niets belangrijks: Niets gevonden)', namen() === '' && /Niets gevonden/.test(d.getElementById('doenLijst').textContent), namen());
-    await typ('. erbij'); const voor = w.__doen.acties.length; d.getElementById('doenPlus').click(); await stil(80);
+    await typ('. erbij'); const voor = w.__doen.acties.length; d.getElementById('doenInbox').click(); await stil(80);
     { const n = w.__doen.acties.find((x) => x.naam === 'erbij');
       controle('met . voeg je een actie voor vandaag toe (18 dec, review punt 1; was: niets)', w.__doen.acties.length === voor + 1 && !!n && n.datum === w.eval('datumTekst(new Date())'));
       if (n) w.__doen.handelen(w.__doen.metDoel([{ actie: 'weg', soort: 'item', id: n.id }], n.b)); await stil(60); }

@@ -840,12 +840,12 @@ async def main():
         # Weergave in het menu van de titelbalk: drie knopjes van 44 px op één regel, rechts van de naam, binnen het menu;
         # de gekozen met een kader in de accentkleur.
         r2 = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)); window.__doen.toonScherm('doen'); await w(); titelMenu(false); await w();
-          const m = document.getElementById('sorteerMenu'), rij = m.querySelector('.weergaverij'), mr = m.getBoundingClientRect(), nm = rij.querySelector('.nm').getBoundingClientRect();
+          const m = document.getElementById('sorteerMenu'), rij = m.querySelector('.weergaverij'), mr = m.getBoundingClientRect(), rr = rij.getBoundingClientRect();
           const bs = [...rij.querySelectorAll('button')].map((b) => b.getBoundingClientRect()), gek = rij.querySelector('[aria-checked="true"]'), cs = getComputedStyle(gek);
-          const uit = [bs.length, bs.every((b) => Math.round(b.width) === 44 && Math.round(b.height) === 44 && Math.abs(b.top - bs[0].top) < 1 && b.left >= nm.right && b.right <= mr.right - 2),
+          const uit = [bs.length, bs.every((b) => Math.round(b.width) === 44 && Math.round(b.height) === 44 && Math.abs(b.top - bs[0].top) < 1 && b.right <= mr.right - 2) && Math.round(rr.right - bs[2].right) === Math.round(rr.bottom - bs[2].bottom) && Math.round(rr.bottom - bs[2].bottom) === 4,
             cs.borderTopColor === getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || cs.borderTopColor !== 'rgba(0, 0, 0, 0)', mr.right <= document.documentElement.clientWidth].join('/');
           titelMenuDicht(); return uit; }''')
-        check('menu: Weergave met drie knopjes van 44 px op één regel, rechts van de naam, binnen het menu en in beeld; de gekozen met een kader', r2 == '3/true/true/true', r2)
+        check('menu: Weergave met drie knopjes van 44 px rechts op één regel (zonder naam), onder en rechts 4 px, binnen het menu en in beeld; de gekozen met een kader', r2 == '3/true/true/true', r2)
         check('compact zoekmenu: Lijsten vier regels en twee rijen iconen (negen), Mappen één rij van vier; elke rij recht, iconen 44 px, binnen het menu en in beeld', r == '4/9/true/true/2/true/true,0/4/true/true/1/true/true', r)
         # Compact menu (12 dec): bovenaan vier iconen op één rij (elk minstens 44 px), de huidige stand met een kader;
         # daaronder de regels; het menu past in beeld, in licht en donker.
@@ -1133,7 +1133,7 @@ async def main():
           const hd = document.querySelector('header'), op = (x) => hd.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: x, clientY: 30 }));
           op(innerWidth / 2); await new Promise((x) => setTimeout(x, 30));
           const m = document.getElementById('sorteerMenu'), mr = m.getBoundingClientRect(), nm = [...m.querySelectorAll('.nm')];
-          const uit = [!nm.some((n) => /\\(Alt\\+/.test(n.textContent)), nm.every((n) => n.getBoundingClientRect().height < 30 && n.scrollWidth <= n.clientWidth + 1), [...m.querySelectorAll(':scope > button, :scope > .weergaverij')].every((b) => b.scrollWidth <= b.clientWidth + 1 && Math.round(b.getBoundingClientRect().height) === 48), mr.left >= 0 && mr.right <= innerWidth];
+          const uit = [!nm.some((n) => /\\(Alt\\+/.test(n.textContent)), nm.every((n) => n.getBoundingClientRect().height < 30 && n.scrollWidth <= n.clientWidth + 1), [...m.querySelectorAll(':scope > button')].every((b) => b.scrollWidth <= b.clientWidth + 1 && Math.round(b.getBoundingClientRect().height) === 48), mr.left >= 0 && mr.right <= innerWidth];
           op(2); window.matchMedia = mm; gekozen = oud; gekoppeld = wasG; window.__doen.afgeleid(); window.__doen.tekenLijsten(); sorteerKnop(); return uit.join(); }""")
         check('menu van de titelbalk (14 dec: zonder sneltoetsen): elke keuze op één regel van 48 px, niets afgekapt, binnen het scherm', r == 'true,true,true,true', r)
         # De pijl van volgende week (1 dec): aan beide kanten ongeveer even veel ruimte (2–4 px).

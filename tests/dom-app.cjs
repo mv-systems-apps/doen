@@ -267,32 +267,59 @@ module.exports = async () => {
     d2.getElementById('swTabbalk').click(); await stil(30);
     controle('Tabbalk weer aan', !d2.body.classList.contains('geentabbalk') && d2.getElementById('swTabbalk').getAttribute('aria-checked') === 'true');
   }
-  if (deel('5zBC Instellingen: Weergave (laptopmodus, knoppen, inzoomen) en Nieuw item: Direct of Bewerken (3 dec)')) {
+  if (deel('5zBC Instellingen: Weergave (laptopmodus, knoppen, inzoomen); toevoegen met 📥 of + en Ctrl+Enter')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
     d.getElementById('tab-instellingen').click(); await stil(30);
     const blokVan = (id) => d.getElementById(id).closest('.blok').querySelector('h2').textContent;
-    controle('kop Weergave met Tabbalk, Knoppen zonder bijschrift en Inzoomen; Nieuw item onder Lijsten', blokVan('swTabbalk') === 'Weergave' && blokVan('swCompact') === 'Weergave' && blokVan('swZoom') === 'Weergave' && blokVan('nieuwItem') === 'Lijsten' && d.getElementById('nieuwItem').textContent.trim() === 'Direct');
+    controle('kop Weergave met Tabbalk, Knoppen zonder bijschrift en Inzoomen', blokVan('swTabbalk') === 'Weergave' && blokVan('swCompact') === 'Weergave' && blokVan('swZoom') === 'Weergave');
     const vp = () => d.querySelector('meta[name="viewport"]').getAttribute('content');
     controle('inzoomen standaard uit', d.getElementById('swZoom').getAttribute('aria-checked') === 'false' && /maximum-scale=1/.test(vp()), vp());
     d.getElementById('swZoom').click(); await stil(30);
     { const e = new w.WheelEvent('wheel', { ctrlKey: true, cancelable: true }); w.dispatchEvent(e);
       controle('inzoomen aan: ctrl+wiel en knijpen op het touchpad worden niet tegengehouden', !e.defaultPrevented && d.documentElement.classList.contains('zoom')); }
     controle('inzoomen aan: geen maximum meer, bewaard per apparaat', d.getElementById('swZoom').getAttribute('aria-checked') === 'true' && !/maximum-scale/.test(vp()) && w.eval('inzoomen') === true, vp());
-    d.getElementById('nieuwItem').click(); await stil(30);
-    [...d.querySelectorAll('#keuze .optie')].find((b) => /Bewerken/.test(b.textContent)).click(); await stil(30);
-    controle('Nieuw item op Bewerken', d.getElementById('nieuwItem').textContent.trim() === 'Bewerken');
+    controle('geen instelling Nieuw item meer (direct of bewerken kies je met 📥 of +)', !d.getElementById('nieuwItem'));
     d.getElementById('tab-doen').click(); await stil(30);
-    const vak = d.getElementById('doenTekst'); vak.value = 'Dakgoot'; vak.dispatchEvent(new w.Event('input')); d.getElementById('doenPlus').click(); await stil(80);
-    controle('Lijsten: + met Bewerken opent het bewerkscherm van de nieuwe actie (die al in Nieuw staat)', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Dakgoot' && w.__doen.acties.some((a) => a.naam === 'Dakgoot' && a.inbox));
+    const vak = d.getElementById('doenTekst'), inbox = d.getElementById('doenInbox'), plus = d.getElementById('doenPlus'), uit = (k) => k.classList.contains('uit') && k.getAttribute('aria-disabled') === 'true';
+    const typ = async (t) => { vak.value = t; vak.dispatchEvent(new w.Event('input')); await stil(40); };
+    await typ('');
+    controle('Lijsten: links van de + de knop 📥; met een leeg vak allebei grijs', plus.previousElementSibling === inbox && !!inbox.querySelector('svg') && uit(inbox) && uit(plus));
+    { const n0 = w.__doen.acties.length; plus.click(); await stil(60);
+      controle('leeg vak: een tik op + voegt niets toe en opent niets', w.__doen.acties.length === n0 && d.getElementById('actieScherm').hidden); }
+    await typ('Dakgoot'); const aan = !uit(inbox) && !uit(plus); inbox.click(); await stil(80);
+    controle('📥: meteen in Nieuw, geen bewerkscherm', aan && w.__doen.acties.some((a) => a.naam === 'Dakgoot' && a.inbox) && d.getElementById('actieScherm').hidden);
+    await typ('Regenpijp'); plus.click(); await stil(80);
+    controle('+: toegevoegd (in Nieuw) en meteen het bewerkscherm', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Regenpijp' && w.__doen.acties.some((a) => a.naam === 'Regenpijp' && a.inbox));
     d.getElementById('actieDicht').click(); await stil(30);
-    controle('sluiten zonder opslaan: de actie blijft in Nieuw', w.__doen.acties.some((a) => a.naam === 'Dakgoot' && a.inbox) && d.getElementById('actieScherm').hidden);
+    controle('sluiten zonder opslaan: de actie blijft in Nieuw', w.__doen.acties.some((a) => a.naam === 'Regenpijp' && a.inbox) && d.getElementById('actieScherm').hidden);
+    const toets = (o) => vak.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ key: 'Enter', bubbles: true, cancelable: true }, o)));
+    await typ('Schuur verven'); toets({}); await stil(80);
+    controle('Enter, niets gevonden: toevoegen zoals 📥 (geen bewerkscherm)', w.__doen.acties.some((a) => a.naam === 'Schuur verven' && a.inbox) && d.getElementById('actieScherm').hidden);
+    await typ('Hek schuren'); toets({ ctrlKey: true }); await stil(80);
+    controle('Ctrl+Enter: toevoegen en bewerken zoals +', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Hek schuren');
+    d.getElementById('actieDicht').click(); await stil(30);
+    await typ('Dakgoot'); toets({ ctrlKey: true }); await stil(80);
+    controle('Ctrl+Enter op een naam die al bestaat: die actie openen, geen tweede', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Dakgoot' && w.__doen.acties.filter((a) => a.naam === 'Dakgoot').length === 1);
+    d.getElementById('actieDicht').click(); await stil(30);
     d.getElementById('kopMap').click(); await stil(30); const mv = d.getElementById('mapTekst'); mv.value = 'Huis'; mv.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
     const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }], huis)); await rust(2500);
     (w.__doen.toonScherm('mappen'), w.__doen.mapOpenen(huis), w.__doen.lijstOpenen('l1111')); await stil(50);
-    mv.value = 'Snoeien'; mv.dispatchEvent(new w.Event('input')); w.eval("mapHier('notitie')"); await stil(80);
-    controle('lijstscherm: een nieuwe notitie met Bewerken opent het bewerkscherm, de notitie staat al in Tuin', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Snoeien' && [...w.__doen.modelVan(huis).items.values()].some((r) => r.naam === 'Snoeien' && r.lijst === 'l1111' && r.soort === 'notitie'));
+    mv.value = 'Snoeien'; mv.dispatchEvent(new w.Event('input')); await stil(30);
+    mv.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true })); await stil(60);
+    { const k = [...d.querySelectorAll('#tagLijst .tagoptie')].find((b) => b.dataset.soort === 'actie'); if (k) k.click(); await stil(80); }
+    controle('lijstscherm: Ctrl+Enter voegt toe in Tuin en opent het bewerkscherm', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Snoeien' && [...w.__doen.modelVan(huis).items.values()].some((r) => r.naam === 'Snoeien' && r.lijst === 'l1111'));
+    d.getElementById('actieDicht').click(); await stil(30);
+    mv.value = 'Wieden'; mv.dispatchEvent(new w.Event('input')); await stil(30);
+    mv.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true })); await stil(40);
+    w.eval('tagLijst.hidden = true'); d.getElementById('mapPlus').dispatchEvent(new w.Event('pointerdown', { bubbles: true })); w.eval("mapHier('actie')"); await stil(80);
+    controle('lijstscherm: Ctrl+Enter en daarna toch met de muis op +: direct, geen bewerkscherm', d.getElementById('actieScherm').hidden && [...w.__doen.modelVan(huis).items.values()].some((r) => r.naam === 'Wieden'));
+    mv.value = 'Harken'; mv.dispatchEvent(new w.Event('input')); w.eval("mapHier('actie')"); await stil(80);
+    controle('lijstscherm: de + voegt direct toe (geen bewerkscherm)', d.getElementById('actieScherm').hidden && [...w.__doen.modelVan(huis).items.values()].some((r) => r.naam === 'Harken'));
+    w.__doen.toonScherm('doen'); await stil(40);
+    await typ('@Huis Tuinslang'); plus.click(); await stil(120);
+    controle('Lijsten: @Huis met +: toegevoegd in Huis en meteen het bewerkscherm', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Tuinslang' && [...w.__doen.modelVan(huis).items.values()].some((r) => r.naam === 'Tuinslang'));
     w.close();
   }
   if (deel('5zBF onverwachte fouten in het logboek, hooguit vijf (3 dec)')) {
@@ -503,7 +530,7 @@ module.exports = async () => {
     controle('de knop gaat rond: eerst het andere uiterlijk (Donker), dan Licht, dan Volg instelling; de instelling blijft Uit', rond.join() === 'Donker/d,Licht/l,Volg instelling/l' && w.eval('donker.stand') === 'uit', rond.join());
     await kopMenu(w, d);
     const wr = d.querySelector('#sorteerMenu .weergaverij'), wk = (e) => wr && wr.querySelector('[data-wat="even:' + e + '"]');
-    controle('menu: als laatste de regel Weergave met drie knopjes (Licht, Donker, Volg instelling), Volg instelling gekozen', !!wr && wr === d.getElementById('sorteerMenu').lastElementChild && wr.querySelector('.nm').textContent === 'Weergave'
+    controle('menu: als laatste de regel Weergave (zonder zichtbare naam) met drie knopjes (Licht, Donker, Volg instelling), Volg instelling gekozen', !!wr && wr === d.getElementById('sorteerMenu').lastElementChild && wr.getAttribute('aria-label') === 'Weergave' && !wr.querySelector('.nm')
       && [...wr.querySelectorAll('button')].map((b) => b.getAttribute('aria-label')).join() === 'Licht,Donker,Volg instelling' && wk('').getAttribute('aria-checked') === 'true' && wk('donker').getAttribute('aria-checked') === 'false');
     wk('donker').click(); await stil(30);
     controle('Donker gekozen: donker, het menu blijft open, het kader op Donker, de knop in de titelbalk ook', donker() && !d.getElementById('sorteerMenu').hidden && wk('donker').getAttribute('aria-checked') === 'true' && wk('').getAttribute('aria-checked') === 'false' && lab() === 'Weergave: Donker');
@@ -667,11 +694,11 @@ module.exports = async () => {
     const scherm = () => ['mappen', 'doen', 'gedaan', 'instellingen'].find((n) => !d.getElementById('scherm-' + n).hidden);
     const menuNamen = async () => { d.querySelector('header').dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 20 })); await stil(30); const n = [...d.querySelectorAll('#sorteerMenu .nm')].map((x) => x.textContent).join(); return n; };
     const n0 = await menuNamen(); w.eval('titelMenuDicht()');
-    controle('telefoon (geen muis): het menu zonder sneltoetsen en zonder Zoeken', n0 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Selecteren…,Weergave', n0);
+    controle('telefoon (geen muis): het menu zonder sneltoetsen en zonder Zoeken', n0 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Selecteren…', n0);
     const mm = w.matchMedia; w.matchMedia = (q) => (/hover: hover/.test(q) ? { matches: true, addEventListener() {} } : mm.call(w, q));
     const n1 = await menuNamen();
     const zk = [...d.querySelectorAll('#sorteerMenu button')].find((b) => b.dataset.wat === 'zoek');
-    controle('laptop: geen sneltoetsen achter de namen (14 dec: rustiger; ze staan in het overzicht), onderaan Zoeken en Sneltoetsen als gewone menukeuzes', n1 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Selecteren…,Weergave,Zoeken,Sneltoetsen' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
+    controle('laptop: geen sneltoetsen achter de namen (14 dec: rustiger; ze staan in het overzicht), onderaan Zoeken en Sneltoetsen als gewone menukeuzes', n1 === 'Op datum,A–Z,Per lijst,Eén lijst,Acties,Notities,Selecteren…,Zoeken,Sneltoetsen' && zk.getAttribute('role') === 'menuitem' && !zk.hasAttribute('aria-checked'), n1);
     zk.click(); await stil(30);
     controle('Zoeken in het menu: de focus in het zoekveld, menu dicht', d.activeElement === d.getElementById('doenTekst') && d.getElementById('sorteerMenu').hidden);
     d.getElementById('doenTekst').blur();
@@ -962,7 +989,7 @@ module.exports = async () => {
     controle('Gedaan: Alt+V zet de vlag aan en uit, Alt+H Herhaal', v1 === true && vlag() === false && gh1 === true && gh() === false);
     await alt('Slash', '?', true);
     const k = d.getElementById('keuze');
-    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken,Zoekvak (tekens vooraan),Periodes en schakelaars,In de lijst,Weergave,Bewerkscherm,Selecteren in Gedaan,Notities (typen),Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
+    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken en toevoegen,Zoekvak (tekens vooraan),Periodes en schakelaars,In de lijst,Weergave,Bewerkscherm,Selecteren in Gedaan,Notities (typen),Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
     w.eval('sluitKeuze()'); await stil(30);
     /* Hints: met een muis krijgt een knop zonder zichtbare tekst zijn naam en de toets; zonder muis of met de instelling uit niet. */
     d.getElementById('tab-doen').click(); await stil(80);

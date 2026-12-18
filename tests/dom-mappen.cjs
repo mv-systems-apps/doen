@@ -306,8 +306,8 @@ module.exports = async () => {
     /* 3 dec: dezelfde regel als op Lijsten: de lijst als label, gedaan in de wanneer-regel, het stukje op de plek van de notitie. */
     const regels = () => [...d.querySelectorAll('.zoekrij')].map((r) => [(r.querySelector('.lijstlabel') || {}).textContent || '', /^gedaan/.test((r.querySelector('.wanneer') || {}).textContent || '') ? 'gedaan' : '', (r.querySelector('.notitie.stukje') || {}).textContent || ''].join('/')).join('|');
     controle('grijs eronder de lijst; in de notitie gevonden: een stukje ervan (30 nov; 3 dec als op Lijsten)', regels() === 'Tuin//|//|//bellen terug|//', regels());
-    controle('+ is uit met "/"', d.getElementById('doenPlus').classList.contains('uit') && !d.querySelector('#tagLijst .tagoptie.nieuw:not([hidden])'));
-    d.getElementById('doenPlus').click(); await stil(30);
+    controle('+ is uit met "/"', d.getElementById('doenInbox').classList.contains('uit') && !d.querySelector('#tagLijst .tagoptie.nieuw:not([hidden])'));
+    d.getElementById('doenInbox').click(); await stil(30);
     controle('+ doet met "/" niets', Array.from(w.__doen.modelVan(huis).items.values()).length === 2 && vak.value === '/bel');
     await typ('/#'); await stil(10); await typ('/notu'); await stil(10);
     controle('notities ook (naam), met blaadje', secties() === 'Werk:Notulen' && !!d.querySelector('.zoekrij .blaadje svg'), secties());
@@ -1093,13 +1093,13 @@ module.exports = async () => {
       controle('de schakelaar Herhaal aan: notities staan er niet (een notitie herhaalt niet), alleen wat herhaalt', voor && !/Een notitie/.test(alles()) && /Herhaalt/.test(alles()) && !/Eenmalig/.test(alles()), alles());
       w.eval('lijstenStand.herhaal = false; tekenLijsten()'); await stil(60); }
     /* Een spatie vooraan (13 dec): de tekens tellen niet; zo maak je een naam die met een teken begint. */
-    { const voeg = async (tekst) => { dv.value = tekst; dv.dispatchEvent(new w.Event('input')); await stil(60); d.getElementById('doenPlus').click(); await stil(100); }, laatste = () => { const a = w.__doen.acties[w.__doen.acties.length - 1]; return a.naam + '|' + (a.prio || '') + '|' + (a.vast || ''); };
+    { const voeg = async (tekst) => { dv.value = tekst; dv.dispatchEvent(new w.Event('input')); await stil(60); d.getElementById('doenInbox').click(); await stil(100); }, laatste = () => { const a = w.__doen.acties[w.__doen.acties.length - 1]; return a.naam + '|' + (a.prio || '') + '|' + (a.vast || ''); };
       const namen = []; for (const t of [' - melk halen', ' .NET cursus', ' & anderen bellen', ' @thuis bellen']) { await voeg(t); namen.push([...w.__doen.acties].map((a) => a.naam + '|' + (a.prio || '')).filter((x) => x.indexOf(t.trim()) === 0).join()); }
       controle('spatie vooraan: "- melk halen", ".NET cursus", "& anderen bellen" en "@thuis bellen" worden letterlijk de naam, zonder prioriteit', namen.join('~') === '- melk halen|~.NET cursus|~& anderen bellen|~@thuis bellen|', namen.join('~'));
       dv.value = ''; dv.dispatchEvent(new w.Event('input')); await stil(60); }
     dv.value = '>'; dv.dispatchEvent(new w.Event('input')); await stil(100);
     controle('Lijsten, >: een open item heeft geen vlag, dus niets gevonden', rijen() === '' && /Niets gevonden/.test(d.getElementById('scherm-doen').textContent), rijen());
-    dv.value = '&nieuw ding'; dv.dispatchEvent(new w.Event('input')); await stil(60); const voor = w.__doen.modelVan(nu).items.size; d.getElementById('doenPlus').click(); await stil(80);
+    dv.value = '&nieuw ding'; dv.dispatchEvent(new w.Event('input')); await stil(60); const voor = w.__doen.modelVan(nu).items.size; d.getElementById('doenInbox').click(); await stil(80);
     controle('met & voeg je niets toe (het is een zoekteken)', w.__doen.modelVan(nu).items.size === voor);
     w.close();
   }

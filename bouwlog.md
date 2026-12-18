@@ -1936,3 +1936,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   en een archiefregel (logZet met link; alleen een veilige https-link, leeg haalt hem weg; een oudere versie slaat
   het veld over). Telt mee voor Wijzigingen opslaan?.
 - Tests: kern (logZet met link), 5zGE (geel), 5zGF (linkregel), 5zGG (linkveld), 5zB8; mutaties.
+- Weergave in het menu zonder het woord (de groep heet zo voor de schermlezer); de knopjes rechts, 4 px rondom, zodat
+  onder het kader even veel ruimte is als rechts.
+
+## 18hu — 1352962-00C: 📥 en + in de invoerbalk (18 dec)
+- Lijsten: 📥 (rustig, accentkleur) links van de + (vlak). 📥 en Enter (niets gevonden) voegen direct toe; + en
+  Ctrl+Enter voegen toe en openen het bewerkscherm (een bestaande naam: die openen; ook bij @map). Leeg: allebei grijs
+  (in licht het icoon op de grijze + in --grijs, wit stak te weinig af). Mapscherm: + direct, Ctrl+Enter bewerken
+  (mapSchermStand.bewerkNa; een tik op + zet het terug). Instelling Nieuw item (nieuwBewerken) weg.
+- Tests: 5zBC herschreven, plustests via 📥, overzicht Sneltoetsen (groep Zoeken en toevoegen); mutaties.
+- Gedaan-venster: het infoblok staat nu onder het linkveld (opmaaktest 12 px tussen alles).
