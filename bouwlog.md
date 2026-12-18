@@ -1946,3 +1946,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   (mapSchermStand.bewerkNa; een tik op + zet het terug). Instelling Nieuw item (nieuwBewerken) weg.
 - Tests: 5zBC herschreven, plustests via 📥, overzicht Sneltoetsen (groep Zoeken en toevoegen); mutaties.
 - Gedaan-venster: het infoblok staat nu onder het linkveld (opmaaktest 12 px tussen alles).
+
+## 18hv — 1352962-00D: fase 4 en morgen (18 dec)
+- Morgen in de datumregel: het eigen icoon (FILTER_PAD.morgen) en de kleur van Later; in het bewerkscherm het woord in die kleur.
+- Gedaan per lijst: de wisselknop (.gedaanindeling) links van het hokje, per apparaat (gedaanLijst); gedaanPerLijstIndeling:
+  een kop per lijst op naam, Zonder lijst onderaan, archiefregels onder hun lijst, alles open, de dag naast de naam.
+- Deze week: een smalle regel (.weektotaal) met het totaal boven de dagen van deze week.
+- Herhalen na afronden: veld herhaalNa ("1"); bouwAfvinken: één periode na vandaag, maanddag vervalt; bewerkscherm:
+  segment Vast schema / Na afronden onder de herhaalkeuze (alleen bij een dag), telt mee voor gewijzigd.
+- Tests: kern (herhalen na afronden), 5zGH, 5zGI, 5zEJ (morgen), 5zAB; mutaties.
+- 📥 en + bij een leeg vak niet meer grijs: een tik zet alleen de cursor in het vak. De filterbalk van Gedaan iets compacter (6 px binnenruimte) zodat de knop Per lijst erbij past op 360 px.

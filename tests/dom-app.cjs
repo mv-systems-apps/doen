@@ -284,9 +284,13 @@ module.exports = async () => {
     const vak = d.getElementById('doenTekst'), inbox = d.getElementById('doenInbox'), plus = d.getElementById('doenPlus'), uit = (k) => k.classList.contains('uit') && k.getAttribute('aria-disabled') === 'true';
     const typ = async (t) => { vak.value = t; vak.dispatchEvent(new w.Event('input')); await stil(40); };
     await typ('');
-    controle('Lijsten: links van de + de knop 📥; met een leeg vak allebei grijs', plus.previousElementSibling === inbox && !!inbox.querySelector('svg') && uit(inbox) && uit(plus));
+    controle('Lijsten: links van de + de knop 📥; met een leeg vak allebei gewoon aan (niet grijs)', plus.previousElementSibling === inbox && !!inbox.querySelector('svg') && !uit(inbox) && !uit(plus));
+    for (const [t, grijs] of [['*', true], ['Brood', false], ['', false]]) { vak.value = t; vak.dispatchEvent(new w.Event('input')); await stil(10);
+      controle('vak "' + t + '": 📥 en + ' + (grijs ? 'grijs (zoekteken, niets toe te voegen)' : 'gewoon aan'), uit(inbox) === grijs && uit(plus) === grijs); }
+    inbox.click(); await stil(20);
+    controle('leeg vak: een tik op 📥 zet de cursor in het vak en voegt niets toe', d.activeElement === vak && w.__doen.acties.length === 0);
     { const n0 = w.__doen.acties.length; plus.click(); await stil(60);
-      controle('leeg vak: een tik op + voegt niets toe en opent niets', w.__doen.acties.length === n0 && d.getElementById('actieScherm').hidden); }
+      controle('leeg vak: een tik op + voegt niets toe, opent niets en zet de cursor in het vak', w.__doen.acties.length === n0 && d.getElementById('actieScherm').hidden && d.activeElement === vak); }
     await typ('Dakgoot'); const aan = !uit(inbox) && !uit(plus); inbox.click(); await stil(80);
     controle('📥: meteen in Nieuw, geen bewerkscherm', aan && w.__doen.acties.some((a) => a.naam === 'Dakgoot' && a.inbox) && d.getElementById('actieScherm').hidden);
     await typ('Regenpijp'); plus.click(); await stil(80);

@@ -844,6 +844,13 @@ controle('volgen (11 dec): een gedaan item dat je volgt, blijft na de bewaartijd
   const kopie = her.find((h) => h.actie === 'nieuw');
   return gelijk([n, Array.from(m.items.keys()).sort().join(), een.some((h) => h.veld === 'volg' && h.nieuw === '1'), zonder.some((h) => h.veld === 'volg'), kopie.velden.volg, her.some((h) => h.veld === 'volg')].join('|'), '1|a1111,a3333,h1111|true|false|1|false');
 });
+controle('herhalen na afronden: de volgende keer is één periode na de dag van afronden (niet het vaste schema); de gewenste dag vervalt; zonder het veld het vaste schema', () => {
+  const m = lees({ items: { hn111: { naam: 'Filter', datum: '2027-01-31', herhaal: 'kwartaal', herhaalNa: '1', maanddag: '31' }, hn222: { naam: 'Vast', datum: '2027-01-31', herhaal: 'kwartaal' }, hn333: { naam: 'Week', datum: '2027-W05', herhaal: 'week', herhaalNa: '1' } } });
+  const act = (id) => K.actieLijst(m).find((a) => a.id === id), dat = (hs) => (hs.find((h) => h.veld === 'datum') || {}).nieuw, md = (hs) => { const h = hs.find((x) => x.veld === 'maanddag'); return h ? h.nieuw : '='; };
+  const na = K.bouwAfvinken(act('hn111'), m.items.get('hn111'), '2027-02-20T10:00', '2027-02-20', '', 'kn111'), vast = K.bouwAfvinken(act('hn222'), m.items.get('hn222'), '2027-02-20T10:00', '2027-02-20', '', 'kn222');
+  const wk = K.bouwAfvinken(act('hn333'), m.items.get('hn333'), '2027-02-20T10:00', '2027-02-20', '', 'kn333');
+  return gelijk([dat(na), md(na), dat(vast), dat(wk)].join('|'), '2027-05-20||2027-04-30|' + dat(K.bouwAfvinken(act('hn333'), Object.assign({}, m.items.get('hn333'), { herhaalNa: '' }), '2027-02-20T10:00', '2027-02-20', '', 'kn444')));
+});
 controle('review 2 dec: een notitie met een klaar-moment van vóór 2 dec (samenloop) is open; het bestand telt als omgezet', () => {
   const r = kern().leesBestand(B({ items: { n1111: { naam: 'Oud', soort: 'notitie', klaar: '2025-06-01T10:00' }, n2222: { naam: 'Nieuw', soort: 'notitie', klaar: '2026-12-02T09:00' }, a1111: { naam: 'Actie', klaar: '2025-06-01T10:00' } } }));
   const r2 = kern().leesBestand(B({ items: { n2222: { naam: 'Nieuw', soort: 'notitie', klaar: '2026-12-02T09:00' } } }));

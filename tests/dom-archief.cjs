@@ -228,8 +228,8 @@ module.exports = async () => {
     const fl = () => [...hs.querySelectorAll('.wdkop .gedaantijd .gedaanfilter')], hk = () => hs.querySelector('.wdkop .gedaanherhaal');
     { const h = hs.querySelector('.gedaangroep .kopnaam').textContent, v = w.eval("(() => { const d = datumTekst(new Date()), x = new Date(); return 'Vandaag · ' + WEEKDAGEN[x.getDay()] + ' ' + x.getDate() + ' ' + MAANDEN[x.getMonth()]; })()");
       controle('dagkop in Gedaan zoals in Lijsten: een punt na vandaag ("Vandaag · di 15 dec")', h === v, h + ' / ' + v); }
-    controle('de filterbalk zoals op Lijsten (15 dec): links het doosje, de vlag en herhaal, rechts het lege hokje Selecteren; één gekozen (Alles); elk met zijn aantal', fl().map((b) => b.dataset.filter + (b.getAttribute('aria-checked') === 'true' ? '*' : '') + b.querySelector('.n').textContent).join() === 'alles*4,volg0,herhaal1'
-      && hs.querySelector('.gedaanfilters > [role="radiogroup"]').getAttribute('aria-owns').split(' ').length === 3 && !!hk() && [...hs.querySelector('.gedaantijd').children].map((x) => x.dataset.filter || x.className).join() === 'alles,volg,herhaal,gedaanruimte,gedaankiesknop' && hk().getAttribute('aria-label') === 'Alleen herhalend, 1', fl().map((b) => b.dataset.filter + b.textContent).join());
+    controle('de filterbalk zoals op Lijsten: links het doosje, de vlag en herhaal, rechts de indeling en het lege hokje Selecteren; één gekozen (Alles); elk met zijn aantal', fl().map((b) => b.dataset.filter + (b.getAttribute('aria-checked') === 'true' ? '*' : '') + b.querySelector('.n').textContent).join() === 'alles*4,volg0,herhaal1'
+      && hs.querySelector('.gedaanfilters > [role="radiogroup"]').getAttribute('aria-owns').split(' ').length === 3 && !!hk() && [...hs.querySelector('.gedaantijd').children].map((x) => x.dataset.filter || x.className).join() === 'alles,volg,herhaal,gedaanruimte,gedaanindeling,gedaankiesknop' && hk().getAttribute('aria-label') === 'Alleen herhalend, 1', fl().map((b) => b.dataset.filter + b.textContent).join());
     hk().click(); await stil(30);
     controle('Herhaal aan: alleen de gedane kopie van Afval (nog niet gearchiveerd); Lijsten houdt zijn filter', hs.querySelectorAll('.gedaanrij').length === 1 && /Afval/.test(hs.querySelector('.gedaanrij').textContent) && hk().getAttribute('aria-checked') === 'true' && w.__doen.lijstenStand.filter === 'herhaal' && d.activeElement === hk());
     archiveer(w, "acties.filter((a) => !a.open && a.van)"); await rust(2600);
@@ -1270,6 +1270,32 @@ module.exports = async () => {
     w.eval("gedaanBewerken('gk001', '', null, " + JSON.stringify(huis) + ")"); await stil(40);
     zet('https://voorbeeld.nl/later'); d.querySelector('#keuze .kruis').click(); await stil(40);
     controle('alleen de link veranderd en dan sluiten: eerst de vraag Wijzigingen opslaan?', /Wijzigingen opslaan\?/.test((d.getElementById('keuze') || {}).textContent || ''));
+    w.close();
+  }
+  /* 5zGH. Gedaan: per periode of per lijst met de wisselknop links van het hokje (onthouden); per periode boven de dagen van
+     deze week het totaal. */
+  if (deel('5zGH Gedaan per lijst en het weektotaal')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
+    const v = w.eval('datumTekst(new Date())'), gist = w.eval('verschuif(' + JSON.stringify(v) + ', -1, "dag")'), wb = w.eval('periodeGrenzen(weekVan(' + JSON.stringify(v) + ')).begin');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'pl001', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'lijst', id: 'pl002', velden: { naam: 'Boodschappen' } },
+      { actie: 'nieuw', soort: 'item', id: 'pg001', velden: { naam: 'Melk', lijst: 'pl002', klaar: v + 'T09:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'pg002', velden: { naam: 'Garage', lijst: 'pl001', klaar: v + 'T08:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'pg003', velden: { naam: 'Los', klaar: gist + 'T08:00' } },
+      { actie: 'archief', soort: 'archief', id: 'pr001', naam: 'Kaas', tijd: '2026-10-03T08:00', lijst: 'pl002' }], huis)); await stil(80);
+    d.getElementById('tab-gedaan').click(); await stil(60);
+    const ind = () => d.querySelector('#gedaanScherm .gedaanindeling'), kies = d.querySelector('#gedaanScherm .gedaankiesknop');
+    const wt = d.querySelector('#gedaanScherm .weektotaal'), dagen = [...d.querySelectorAll('#gedaanScherm .gedaangroep')].filter((g) => g.dataset.groep >= wb);
+    const som = dagen.reduce((n, g) => n + +g.querySelector('.kopbalk').textContent.replace(/\D+/g, ' ').trim().split(' ').pop(), 0);
+    controle('per periode: de wisselknop links van het hokje (Per periode); boven de dagen van deze week het totaal', !!ind() && ind().nextElementSibling === kies && ind().getAttribute('aria-label') === 'Per periode'
+      && !!wt && /Deze week/.test(wt.textContent) && +wt.querySelector('.n').textContent === som && wt.nextElementSibling === dagen[0], (wt ? wt.textContent : '-') + ' ' + som);
+    ind().click(); await stil(60);
+    const koppen = [...d.querySelectorAll('#gedaanScherm .gedaanlijstkop')].map((g) => g.querySelector('.kopnaam').textContent + ':' + [...g.querySelectorAll('.gedaanrij')].map((r) => r.dataset.id).join('+'));
+    controle('per lijst: een kop per lijst op naam, Zonder lijst onderaan; de archiefregel onder zijn lijst; geen weektotaal; de knop zegt Per lijst', koppen.join('|') === 'Boodschappen:pg001+pr001|Klussen:pg002|Zonder lijst:pg003' && !d.querySelector('#gedaanScherm .weektotaal') && ind().getAttribute('aria-label') === 'Per lijst', koppen.join('|'));
+    controle('… onthouden op dit apparaat', (await w.__doen.kvGet('gedaanLijst')) === '1');
+    ind().click(); await stil(60);
+    controle('nog een tik: weer per periode', !d.querySelector('#gedaanScherm .gedaanlijstkop') && !!d.querySelector('#gedaanScherm .weektotaal'));
     w.close();
   }
   /* 5zG5. Eén zoekfunctie (17 dec, keuze A): op Lijsten onderaan het blok Gedaan / Archief (geen sprong); > alleen wat je

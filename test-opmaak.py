@@ -805,16 +805,16 @@ async def main():
         r = await pg.evaluate("() => { const v = document.getElementById('actieNotitie'), uit = !v.parentNode.classList.contains('leest') && document.activeElement === v; v.blur(); document.getElementById('actieDicht').click(); return uit; }"); await stil(pg, 150)
         check('leesstand met de muis: indrukken, even wachten, loslaten op een vet woord opent het tekstvak', r is True, r)
         # De datumregel (13 dec): de datum grijs, het eerste woord vet; vandaag groen (woord en icoon) met een lijntje van
-        # 2 px links van de regel; te laat het woord rood; morgen alleen vet, in de kleur van de regel.
+        # 2 px links van de regel; te laat het woord rood; morgen vet in de kleur van Later, met zijn eigen icoon.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)), v = datumTekst(new Date()), dag = (n) => verschuif(v, n, 'dag');
           handelen(metDoel([['dr1', 'Datumproef laat', dag(-2)], ['dr2', 'Datumproef vandaag', v], ['dr3', 'Datumproef morgen', dag(1)], ['dr4', 'Datumproef later', dag(4)]].map(([id, naam, datum]) => ({ actie: 'nieuw', soort: 'item', id, velden: { naam, datum } })), gekozen)); afgeleid();
           window.__doen.toonScherm('doen'); lijstenStand.filter = 'alles'; lijstenStand.tweede = false; tekenLijsten(); await w();
           const rij = (id) => document.querySelector('.actierij[data-id="' + id + '"]'), cs = (el) => getComputedStyle(el), grijs = cs(rij('dr4').querySelector('.pasblok')).color;
           const dw = (id) => rij(id).querySelector('.wanneer .dw'), groen = cs(dw('dr2')).color;
-          const uit = [['dr1', 'dr2', 'dr3'].every((id) => Number(cs(dw(id)).fontWeight) >= 700) && !dw('dr4'), cs(dw('dr1')).color !== grijs && cs(dw('dr1')).color !== groen, groen !== grijs && cs(rij('dr2').querySelector('.wicoon')).color === groen, cs(dw('dr3')).color === grijs,
+          const uit = [['dr1', 'dr2', 'dr3'].every((id) => Number(cs(dw(id)).fontWeight) >= 700) && !dw('dr4'), cs(dw('dr1')).color !== grijs && cs(dw('dr1')).color !== groen, groen !== grijs && cs(rij('dr2').querySelector('.wicoon')).color === groen, cs(dw('dr3')).color !== grijs && cs(dw('dr3')).color !== groen && cs(rij('dr3').querySelector('.wicoon')).color === cs(dw('dr3')).color,
             ['dr1', 'dr2', 'dr3'].every((id) => cs(rij(id).querySelector('.pasblok')).color === grijs), /inset/.test(cs(rij('dr2')).boxShadow) && /2px 0px 0px/.test(cs(rij('dr2')).boxShadow), ['dr1', 'dr3', 'dr4'].every((id) => cs(rij(id)).boxShadow === 'none')];
           handelen(metDoel(['dr1', 'dr2', 'dr3', 'dr4'].map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); tekenLijsten(); await w(); return uit.join('/'); }''')
-        check('datumregel: het eerste woord vet (later niet); te laat rood, vandaag groen met groen icoon, morgen in de kleur van de regel; de datum overal grijs; lijntje van 2 px alleen bij vandaag', r == 'true/true/true/true/true/true/true', r)
+        check('datumregel: het eerste woord vet (later niet); te laat rood, vandaag groen met groen icoon, morgen in de kleur van Later met zijn icoon in die kleur; de datum overal grijs; lijntje van 2 px alleen bij vandaag', r == 'true/true/true/true/true/true/true', r)
         # Schakelaars (12 dec): Herhaal op Lijsten en vlag en Herhaal in Gedaan krijgen aan een kader in hun eigen kleur
         # zonder vulling (13 dec; geen vol vlak); de gekozen periode houdt zijn volle vlak; in licht en donker leesbaar.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), uit = [];
@@ -1243,12 +1243,12 @@ async def main():
           window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'rh001', velden: { naam: 'Ruimte', datum: window.__doen.datumTekst(new Date()), herhaal: 'week', notitie: 'x' } }]); window.__doen.afgeleid();
           window.__doen.toonScherm('doen'); window.__doen.actieOpenen('rh001'); await wacht();
           const q = (s) => document.querySelector(s).getBoundingClientRect();
-          const rij = ['#actieNaam', '#notitieVeld .metic', '#wanneerBlader', '#wanneerSoort', '#herhaalUitleg', '#herhaalSoort', '#actieLink'].map(q);
+          const rij = ['#actieNaam', '#notitieVeld .metic', '#wanneerBlader', '#wanneerSoort', '#herhaalUitleg', '#herhaalSoort', '#herhaalWijze', '#actieLink'].map(q);
           const gaten = rij.slice(1).map((r, i) => Math.round(r.top - rij[i].bottom));
           const hk = document.querySelector('#herhaalSoort button[aria-checked="true"]'), hu = document.querySelector('#herhaalSoort button[aria-checked="false"]');
           const kl = [getComputedStyle(hk).backgroundColor, getComputedStyle(hu).backgroundColor, getComputedStyle($('herhaalAan')).backgroundColor, $('herhaalAan').textContent];
           window.__doen.actieDicht(); window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'rh001' }]); return gaten.join() + '|' + kl.join(); }''')
-        check('ruimte 12 px tussen velden, ook boven de rij Dag/Wk/Mnd (16 dec); eronder 8 px tot de herhaaluitleg; 6 px tussen toelichting en herhaalknoppen; herhaalknoppen en Herh. (aan) blauwgrijs, Herh. uit zonder vlak (4 dec)', r == '12,12,12,8,6,12|rgb(91, 108, 143),rgba(0, 0, 0, 0),rgb(91, 108, 143),Herh.', r)
+        check('ruimte 12 px tussen velden, ook boven de rij Dag/Wk/Mnd (16 dec); eronder 8 px tot de herhaaluitleg; 6 px tussen toelichting, herhaalknoppen en Vast schema / Na afronden; herhaalknoppen en Herh. (aan) blauwgrijs, Herh. uit zonder vlak (4 dec)', r == '12,12,12,8,6,6,12|rgb(91, 108, 143),rgba(0, 0, 0, 0),rgb(91, 108, 143),Herh.', r)
         # Knoppen onderin (1 dec): hooguit zo hoog als de zoekbalk (48 px) in de onderbalk, de melding en de panelen; 8 px
         # boven en onder in de onderbalk; op de laptop de onderbalk 640 px breed in het midden.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), h = (e) => Math.round(e.getBoundingClientRect().height);
@@ -1823,7 +1823,7 @@ async def main():
         sctx = await b.new_context(viewport={'width': 360, 'height': 760}); sp = await sctx.new_page()
         await sp.add_init_script(KORT); await sp.goto(BASIS + 'doen.html'); await sp.wait_for_timeout(700); await sp.evaluate(VOORBEELD); await sp.wait_for_timeout(300)
         MEET = """() => { const r = (sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.offsetParent); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; };
-          const f = r('#doenFilters, #gedaanScherm .gedaantijd'), e = r('#doenLijst .blok, #gedaanScherm .gedaangroep'); return JSON.stringify([f, e && e[0]]); }"""
+          const f = r('#doenFilters, #gedaanScherm .gedaantijd'), e = r('#doenLijst .blok, #gedaanScherm .gedaanlijst > :first-child'); /* Gedaan: het eerste wat er staat (ook Deze week) */ return JSON.stringify([f, e && e[0]]); }"""
         await sp.evaluate("() => { document.querySelectorAll('#meldingen .melding').forEach((m) => m.remove()); toonScherm('doen'); tekenLijsten(); }"); await sp.wait_for_timeout(300)
         ml = await sp.evaluate(MEET)
         await sp.evaluate("() => gedaanOpenen()"); await sp.wait_for_timeout(400)

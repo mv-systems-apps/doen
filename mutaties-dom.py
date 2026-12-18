@@ -408,7 +408,6 @@ M = [
     ('terug: altijd een ronde', '    if (!netGesynct()) planSync(300, true);', '    planSync(300, true);'),
     ('terug: nooit een ronde', '    if (!netGesynct()) planSync(300, true);', '    if (false) planSync(300, true);'),
     ('+: niet naar het bewerkscherm', '  if (bewerken && a) actieOpenen(id);', ''),
-    ('lijsten: leeg niet grijs', "(t) => toevoegKan(t).kan, true));", "(t) => toevoegKan(t).kan, false));"),
     ('ctrl+enter: doet hetzelfde als enter', "  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); $('doenPlus').click(); return; }\n", ""),
     ('@ met +: geen bewerkscherm', "  if (bewerken && id) actieOpenen(id, b);", ""),
     ('mapscherm: ctrl+enter niet naar het bewerkscherm', '  if (bewerken) actieOpenen(id, b);\n}\nfunction mapVakTekenen', '}\nfunction mapVakTekenen'),
@@ -887,7 +886,10 @@ M = [
     ('datumregel: geen nadruk', "ps === 'dag' ? dagRegel(a.datum, vandaag) : periodeRegel(a.datum, vandaag), '', soort); }", "ps === 'dag' ? dagRegel(a.datum, vandaag) : periodeRegel(a.datum, vandaag), '', ''); }"),
     ('datumregel: de nadruk is niet vet', "  .wanneer .dw{font-weight:700}", "  .wanneer .dw{font-weight:400}"),
     ('datumregel: vandaag niet groen', "  .actierij .wanneer.vandaag .dw,.actierij .wanneer.vandaag .wicoon{color:var(--vandaag)}", "  .actierij .wanneer.vandaag .geen{color:var(--vandaag)}"),
-    ('datumregel: vandaag met het kalendericoon', "ic.innerHTML = opVandaag ? svgIcoon(VANDAAG_PAD, 'currentColor', 16) : svgIcoon(", "ic.innerHTML = false ? svgIcoon(VANDAAG_PAD, 'currentColor', 16) : svgIcoon("),
+    ('datumregel: vandaag met het kalendericoon', "ic.innerHTML = opVandaag ? svgIcoon(VANDAAG_PAD, 'currentColor', 16) : opMorgen", "ic.innerHTML = false ? svgIcoon(VANDAAG_PAD, 'currentColor', 16) : opMorgen"),
+    ('datumregel: morgen met het gewone icoon', ": opMorgen ? svgIcoon(FILTER_PAD.morgen(), 'currentColor', 16) :", ": false ? svgIcoon(FILTER_PAD.morgen(), 'currentColor', 16) :"),
+    ('datumregel: morgen zonder kleur', "  .actierij .wanneer.morgen .dw,.actierij .wanneer.morgen .wicoon{color:var(--filter-later)}", ""),
+    ('bewerkscherm: morgen grijs', ".blader.morgen .dw{color:var(--filter-later)}", ".blader.morgen .dw{color:var(--grijs)}"),
     ('datumregel: geen lijntje bij vandaag', "if (wr.classList.contains('vandaag')) rij.classList.add('opvandaag'); }", "}"),
     ('datumregel: het lijntje is weg uit de opmaak', "  .actierij.opvandaag{box-shadow:inset 2px 0 0 var(--vandaag)}", "  .actierij.opvandaag{box-shadow:none}"),
 
@@ -1066,7 +1068,7 @@ M = [
     ('zoekteken &: maakt een nieuw item', "!tk.fav && !tk.herhaal && !tk.volg", "!tk.fav && !tk.volg"),
     ('toevoegen: [ voegt toe', "!tk.volg && !tk.vakjes && !(tk.vandaag", "!tk.volg && !(tk.vandaag"),
     ('toevoegen: met een datum toch in Nieuw', "inLijst || datum ? {} : { inbox: '1' }, datum ?", "inLijst ? {} : { inbox: '1' }, datum ?"),
-    ('toevoegen: + niet grijs bij [', "(t) => toevoegKan(t).kan, true));", "(t) => true, true));"),
+    ('toevoegen: + niet grijs bij [', "'#/@', (t) => toevoegKan(t).kan));", "'#/@', (t) => true));"),
     ('toevoegen: een notitie met datum', "if (!tv.kan || (tv.dag >= 0 && soort === 'notitie'))", "if (!tv.kan)"),
     ('Mappen -: alle mappen in plaats van Overig', ".filter((c) => !overigAlleen || merkVan(c) === 'laag');", ";"),
     ('Mappen -: het teken alleen doet niets', "  if (z || tk.fav || tk.vast || overigAlleen) {", "  if (z || tk.fav || tk.vast) {"),
@@ -1331,7 +1333,13 @@ M = [
     ('gedaan meer: terugzetten doet niets', "    keuzes.push([MENU_IC.terug(), 'Terugzetten', gedaanKiesTerug, 'terug']);", "    keuzes.push([MENU_IC.terug(), 'Terugzetten', () => {}, 'terug']);"),
     ('gedaan meer: volgen doet altijd aan', "() => gedaanKiesVolg(!alleVolg), 'volg']", "() => gedaanKiesVolg(true), 'volg']"),
     ('opnieuw stil: toch een melding', "  const terug = metDoel([{ actie: 'weg', soort: 'item', id: nid }], bb);\n  if (stil) return terug;\n", "  const terug = metDoel([{ actie: 'weg', soort: 'item', id: nid }], bb);\n"),
-    ('gedaan filters: het hokje vooraan', "const sp = document.createElement('span'); sp.className = 'gedaanruimte';\n      rg.append(sp, k);", "const sp = document.createElement('span'); sp.className = 'gedaanruimte';\n      rg.prepend(k); rg.append(sp);"),
+    ('gedaan filters: het hokje vooraan', "sp.className = 'gedaanruimte';\n      rg.append(sp, ind, k);", "sp.className = 'gedaanruimte';\n      rg.prepend(k); rg.append(sp, ind);"),
+    ('gedaan: indeling rechts van het hokje', "sp.className = 'gedaanruimte';\n      rg.append(sp, ind, k);", "sp.className = 'gedaanruimte';\n      rg.append(sp, k, ind);"),
+    ('gedaan: per lijst negeert de wisselknop', "gedaanPerLijst ? gedaanPerLijstIndeling(alle) : gedaanIndeling(", "false ? gedaanPerLijstIndeling(alle) : gedaanIndeling("),
+    ('gedaan: per lijst zonder lijst bovenaan', "sort((a, b) => (!a) - (!b) || normNaam", "sort((a, b) => (!b) - (!a) || normNaam"),
+    ('gedaan: wisselknop niet onthouden', "gedaanPerLijst = !gedaanPerLijst; keuzeBewaren('gedaanLijst');", "gedaanPerLijst = !gedaanPerLijst;"),
+    ('gedaan: geen weektotaal', "    if (g === dezeWeek[0]) { const t = document.createElement('div');", "    if (false) { const t = document.createElement('div');"),
+    ('gedaan: weektotaal telt alleen de eerste dag', "String(dezeWeek.reduce((n, d) => n + d.regels.length, 0))", "String(dezeWeek[0].regels.length)"),
     ('tekst: verboden tekens blijven', ".replace(/[\\\\/:*?\"<>|\\u0000-\\u001f]/g, ' ')", ".replace(/[\\u0000-\\u001f]/g, ' ')"),
     ('tekst: geen datum voor de naam', "return dag.replace(/-/g, '') + ' ' + (n || 'Notitie') + '.txt';", "return (n || 'Notitie') + '.txt';"),
     ('tekst: geen lege regel', "new File([naam + '\\n\\n' + notitie]", "new File([naam + '\\n' + notitie]"),
@@ -1464,6 +1472,10 @@ M = [
     ('rondje: weer 28 px', "  leeg: icoon('RONDJE_LEEG', { maat: 26 }),", "  leeg: icoon('RONDJE_LEEG'),"),
     ('zoekblok: gevolgde niet eerst', "  const rs = rs0.filter((x) => x.volg).concat(rs0.filter((x) => !x.volg));", "  const rs = rs0;"),
     ('gedaan-leesvenster: geen geel', "k.querySelector('.paneel').appendChild(vol); leesGeel(k);", "k.querySelector('.paneel').appendChild(vol);"),
+    ('herhalen: na afronden niet bewaard', "herhaalNa: herhaalNaVeld(), uitgesteld:", "uitgesteld:"),
+    ('herhalen: wijze ook bij een week', "const wz = $('herhaalWijze'); wz.hidden = soort !== 'dag' || !bewerkStand.herhaal;", "const wz = $('herhaalWijze'); wz.hidden = !bewerkStand.herhaal;"),
+    ('herhalen: na afronden telt niet als wijziging', " || herhaalNaVeld() !== ((itemVan(o) || {}).herhaalNa || '')", ""),
+    ('herhalen: openen vergeet na afronden', "  bewerkStand.herhaalNa = (itemVan(a) || {}).herhaalNa === '1';", "  bewerkStand.herhaalNa = false;"),
     ('filters: Nu op vandaag niet groen', ": tw === 'vandaag' || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k];", ': FILTER_KLEUR[k];'),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lt) { b.classList.add('licht');", "    if (false) { b.classList.add('licht');"),
@@ -1605,7 +1617,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4', '5zEP', '5zEQ', '5zER']  # wachten echt (een minuut; twee vensters; 3000 regels; een trage download): alleen voor hun eigen mutaties (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFJ,5zFK,5zFL,5zFM,5zFN,5zFO,5zFP,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFJ,5zFK,5zFL,5zFM,5zFN,5zFO,5zFP,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
 # Het deel dat een mutatie de vorige keer ving eerst, en alleen dat (15 dec, mutaties-vangers.py): meestal binnen
 # seconden rood. Vangt het hem niet meer, dan daarna alle delen zoals altijd; de uitkomst verandert dus niet.
 # (De volgorde in DEEL telt niet: de delen draaien altijd in de volgorde van de testbestanden.)

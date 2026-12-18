@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (18-12-2026): in gebruik, versie 1352962-00C, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (18-12-2026): in gebruik, versie 1352962-00D, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -80,14 +80,20 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 |---|---|
 | `map` (centraal) | `naam`, `notitie`, `link`, `kleur` (sleutel uit de vaste reeks), `fav` (volgnummer), `prio` (`laag` = Overig) |
 | `lijst` (in map) | `id`, `naam`, `notitie`, `link`, `fav`, `prio` (`laag`) |
-| `item` | `naam`; `soort` (`notitie`, zonder = actie); `lijst`; `notitie`; `link` (alleen https); `datum`, `herhaal`, `maanddag`; `klaar` (gedaan, tijdstip); `vast` (`1`); `prio` (`hoog`/`laag`); `nieuw` (`1`); `van` (gedane kopie: id van de herhalende); `archief` (id van zijn regel in Archief); `op`/`opu` (aangemaakt, lokaal/wereldtijd); `ontv` (aangekomen door verplaatsen, wereldtijd); `gew` (per veld de wereldtijd van de laatste wijziging, `naam=… notitie=…`, §4.2) |
-| `archief` | `naam`, `tijd`, `gewijzigd`, `datum`, `herhaal`, `notitie`, `lijst`, `link`, `wat` (`notitie`) |
+| `item` | `naam`; `soort` (`notitie`, zonder = actie); `lijst`; `notitie`; `link` (alleen https); `datum`, `herhaal`, `maanddag`, `herhaalNa` (`1`: de volgende keer telt vanaf de dag van afronden; alleen bij een datum op een dag); `klaar` (gedaan, tijdstip); `vast` (`1`); `prio` (`hoog`/`laag`); `nieuw` (`1`); `van` (gedane kopie: id van de herhalende); `archief` (id van zijn regel in Archief); `op`/`opu` (aangemaakt, lokaal/wereldtijd); `ontv` (aangekomen door verplaatsen, wereldtijd); `gew` (per veld de wereldtijd van de laatste wijziging, `naam=… notitie=…`, §4.2) |
+| `archief` | `naam`, `tijd`, `gewijzigd`, `datum`, `herhaal`, `notitie`, `lijst`, `link` (te wijzigen met logZet), `wat` (`notitie`) |
 | `instellingen` (centraal) | `archief.bewaren` (aantal regels, 0 = uit), `gedaan.bewaren` (bewaartijd, standaard 3 maanden), `opruimen.tot` (na terugzetten) |
 
 **Oudere gegevens** (blijft, want het kan nog in bestanden of in een ander venster staan):
 - Archief-regels van vóór formaat 51C: zonder lijst, notitie en herhaling; tellen alleen bij Alles. Het oude veld
   `volledig` vervalt bij het lezen en verdwijnt bij de volgende keer schrijven.
 - Gedane kopieën zonder `maanddag`: bij terugzetten blijft de maanddag van de herhalende ongemoeid.
+- **Herhalen: vast schema of na afronden.** In het bewerkscherm onder de herhaalkeuze (alleen bij een datum op een dag):
+  Vast schema (zoals altijd: de volgende keer volgens het schema, na te laat de eerstvolgende in de toekomst) of Na
+  afronden (één periode na de dag van afvinken; de gewenste dag van de maand vervalt). Een oudere versie kent
+  `herhaalNa` niet en houdt het vaste schema aan.
+- **Morgen** in de datumregel van de lijst en in het bewerkscherm: het eigen icoon (de ring met de pijl) en de kleur
+  van Later, zoals vandaag zijn groene icoon heeft.
 - Een eerder ingestelde waarde voor Gedaan bijhouden die niet meer in de keuzelijst staat: staat erbij zolang hij geldt.
 - Handelingen zonder wereldtijd (`tu`, uit een venster met een oudere versie): bij een botsing wint die wijziging, met melding.
 - Notities met een klaar-moment van vóór `NOTITIE_GEDAAN_VANAF`: worden open gezet; elk apparaat loopt daarvoor één keer
@@ -380,7 +386,7 @@ het doosje van Gedaan.
   Het zoeken zelf blijft op het begin van de naam.
 - Invoer "Actie of notitie": typen zoekt in de map. Rechts twee knoppen: 📥 maakt een actie (in Nieuw, of op de dag
   bij `.` of `:`), + maakt hem en opent meteen het bewerkscherm (een bestaande naam: die openen); leeg vak: allebei
-  grijs. Enter opent het bovenste resultaat, of voegt toe zoals 📥 als er niets is; Ctrl+Enter doet de +. In het
+  gewoon aan, een tik zet alleen de cursor in het vak; grijs alleen bij een zoekteken. Enter opent het bovenste resultaat, of voegt toe zoals 📥 als er niets is; Ctrl+Enter doet de +. In het
   map- en lijstscherm één +, die direct toevoegt; Ctrl+Enter voegt toe en bewerkt. Zoekmenu: `/` (alle mappen, open items, per map het blok Gedaan / Archief), Belangrijk, Onbelangrijk,
   `@` (map en lijst; na een complete lijstnaam of `?` een zoekterm in die lijst, en tekst waarmee geen lijst begint
   zoekt in de hele map; naam en notitie), `#` (tag). Enter opent het bovenste resultaat; is er geen resultaat, dan voegt Enter toe zoals +.
@@ -393,7 +399,7 @@ het doosje van Gedaan.
 
 ### 5.3 Gedaan
 - Van de gekozen map, één logboek: wat gedaan is en nog terug te zetten (de items met `klaar`) en wat al gearchiveerd
-  is (`archief`); die zien er gelijk uit. Nieuwste eerst, als **tijdlijn**: hoe ouder, hoe grover. Deze week (sinds maandag) per dag, en gisteren altijd als dag (ook op maandag); daarna de vorige week als één kop ("Vorige week · 7 – 13 dec"), ook als die over de maand- of jaargrens loopt ("30 nov – 6 dec"; op maandag zonder de zondag: "7 – 12 dec"); dan de rest van de huidige maand per week (geknipt op de 1e: "1 – 6 dec"); eerder dit jaar per maand; vorige jaren per jaar, met de maanden erin. In een week, maand of jaar staat de dag kort naast de naam ("za 5 dec", zonder jaar, zonder vandaag of gisteren); naam en datum staan op één regel (zelfde onderkant), de datum op de rechterrand; een lange naam kapt af en loopt nooit over de datum. Koppen: een maand vet in de accentkleur, een jaar iets groter met een dun accentlijntje erboven. Gedaan opent met wat in Instellingen staat bij "Gedaan opent met": Vandaag, En gisteren (standaard), Deze week of Ook vorige (ook de kop Vorige week open); de rest staat dicht. Zelf open- en dichtklappen blijft zolang je op het tabblad bent. Met de vlag, Herhaal of een zoekterm staat alles open. Per open kop hooguit "per keer" regels, met "Toon meer (nog n)" in die kop; een dichte kop tekent niets. Een kop openklappen zet de dagkop direct onder de vaste kop: de app rekent de plek zelf uit, zet hem direct en meet de volgende beelden na, omdat rijen buiten beeld een geschatte hoogte hebben (gemeten). Filterbalk zoals op Lijsten:
+  is (`archief`); die zien er gelijk uit. Nieuwste eerst, als **tijdlijn**: hoe ouder, hoe grover. Deze week (sinds maandag) per dag, en gisteren altijd als dag (ook op maandag); daarna de vorige week als één kop ("Vorige week · 7 – 13 dec"), ook als die over de maand- of jaargrens loopt ("30 nov – 6 dec"; op maandag zonder de zondag: "7 – 12 dec"); dan de rest van de huidige maand per week (geknipt op de 1e: "1 – 6 dec"); eerder dit jaar per maand; vorige jaren per jaar, met de maanden erin. Boven de dagen van deze week een smalle regel **Deze week** met het totaal. **Per lijst** (de wisselknop in de filterbalk, links van het hokje; per apparaat onthouden): een kop per lijst op naam, Zonder lijst onderaan, gearchiveerde regels onder hun lijst, nieuwste eerst, de dag naast de naam. In een week, maand of jaar staat de dag kort naast de naam ("za 5 dec", zonder jaar, zonder vandaag of gisteren); naam en datum staan op één regel (zelfde onderkant), de datum op de rechterrand; een lange naam kapt af en loopt nooit over de datum. Koppen: een maand vet in de accentkleur, een jaar iets groter met een dun accentlijntje erboven. Gedaan opent met wat in Instellingen staat bij "Gedaan opent met": Vandaag, En gisteren (standaard), Deze week of Ook vorige (ook de kop Vorige week open); de rest staat dicht. Zelf open- en dichtklappen blijft zolang je op het tabblad bent. Met de vlag, Herhaal of een zoekterm staat alles open. Per open kop hooguit "per keer" regels, met "Toon meer (nog n)" in die kop; een dichte kop tekent niets. Een kop openklappen zet de dagkop direct onder de vaste kop: de app rekent de plek zelf uit, zet hem direct en meet de volgende beelden na, omdat rijen buiten beeld een geschatte hoogte hebben (gemeten). Filterbalk zoals op Lijsten:
   links de drie filters: het doosje (Alles, met het totaal), de vlag (alleen wat je volgt) en Herhaal, elk met zijn aantal, minstens zo breed als een filter op Lijsten en meegroeiend met het getal (1000 en 5000 passen); rechts het lege hokje (Selecteren). Eén filter tegelijk; nog een tik op de vlag of Herhaal = terug naar Alles. Vegen over de lijst loopt de drie filters rond; Alt+5 is het doosje, Alt+V de vlag, Alt+H Herhaal, Alt+komma en Alt+punt de vorige en volgende. Leeg:
   "Niets gedaan". Zoeken (balk onderaan) op naam en notitie. Archiveren is opslag: na de bewaartijd (Terugzetten kan) gaat een gedaan item naar het archief. De bewaartijd loopt tot het begin van de week (maandag) of de maand waarin hij begint: bijvoorbeeld op "ma 7 dec": 1 week = vanaf "ma 30 nov", 1 maand = vanaf "1 nov", 3 maanden = vanaf "1 sep", 6 maanden = vanaf "1 jun", 1 jaar = vanaf "1 dec" vorig jaar.
 - Per regel naam, periode van toen met herhaling, notitie; wat nog terug kan heeft de naam in de gewone tekstkleur, gearchiveerde regels in een eigen grijs (`--archief`; contrast 7,8). Geen icoon op de regel: terugzetten via het menu van de regel, vegen of de knoppen bij de muis.

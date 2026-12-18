@@ -408,6 +408,31 @@ module.exports = async () => {
   }
 
 
+  /* 5zGI. Herhalen: Vast schema of Na afronden (alleen bij een datum op een dag); opgeslagen in herhaalNa; afvinken telt
+     dan vanaf vandaag. */
+  if (deel('5zGI herhalen na afronden in het bewerkscherm')) {
+    const od = onedrive('actie;Filter vervangen;datum=2027-03-05\nactie;Week;datum=2027-W10\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    const a = (n) => w.__doen.acties.find((x) => x.naam === n), rec = (n) => w.eval('itemVan')(a(n));
+    const wz = () => d.getElementById('herhaalWijze'), knop = (t) => [...wz().querySelectorAll('button')].find((b) => b.textContent === t);
+    w.__doen.actieOpenen(a('Filter vervangen').id); await stil(30);
+    d.getElementById('herhaalAan').click(); await stil(20);
+    [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === 'Kw.').click(); await stil(20);
+    controle('dag met herhalen: onder de keuze Vast schema en Na afronden, Vast gekozen', !wz().hidden && !!knop('Vast schema') && knop('Vast schema').getAttribute('aria-checked') === 'true' && !!knop('Na afronden'));
+    knop('Na afronden').click(); await stil(20);
+    controle('Na afronden gekozen: de toelichting zegt het', knop('Na afronden').getAttribute('aria-checked') === 'true' && /na afronden/.test(d.getElementById('herhaalUitleg').textContent), d.getElementById('herhaalUitleg').textContent);
+    d.getElementById('actieOpslaan').click(); await stil(60);
+    controle('opgeslagen: herhaalNa staat aan', rec('Filter vervangen').herhaalNa === '1' && rec('Filter vervangen').herhaal === 'kwartaal');
+    w.__doen.actieOpenen(a('Filter vervangen').id); await stil(30);
+    controle('weer openen: Na afronden staat gekozen; niets gewijzigd', knop('Na afronden').getAttribute('aria-checked') === 'true' && !w.eval('bewerkGewijzigd()'));
+    knop('Vast schema').click(); await stil(20);
+    controle('alleen Vast schema gekozen telt als wijziging', w.eval('bewerkGewijzigd()'));
+    w.eval('actieDicht()'); await stil(30); if (d.getElementById('keuze')) { const n = [...d.querySelectorAll('#keuze button')].find((b) => /Weggooien/.test(b.textContent)); if (n) n.click(); await stil(30); }
+    w.__doen.actieOpenen(a('Week').id); await stil(30);
+    d.getElementById('herhaalAan').click(); await stil(20);
+    controle('een week (geen dag): geen keuze Na afronden', wz().hidden);
+    w.close();
+  }
   /* 5zCE. Knoppen bovenin (6 dec): rechts in het leesvenster en het bewerkscherm dezelfde volgorde (punaise, belangrijk,
      onbelangrijk, kruisje); links het eigen icoon met Nieuw (leesvenster) of Lezen (bewerkscherm) ernaast. */
   if (deel('5zCE knoppen bovenin: zelfde volgorde in leesvenster en bewerkscherm (6 dec)')) {
