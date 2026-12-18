@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Gedaan en Archief. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
+const { maakMap, html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
 
 /* De tijdlijn: alleen deze week staat per dag; oudere koppen (week, maand, jaar) staan dicht. De proeven over de regels
    en de filters zetten na elke keer tekenen alle dichte koppen open (startOud); de koppen zelf: delen 5zAJ en 5zFH. */
@@ -749,9 +749,8 @@ module.exports = async () => {
     controle('vanuit zoeken (In Gedaan): op Alles, zonder vlag', filter() === 'alles', filter());
     d.getElementById('tab-instellingen').click(); await stil(80);
     { const blok = d.querySelector('[data-klap="lijsten"]'); if (!blok.querySelector('.kaart') || blok.querySelector('.kaart').hidden) { const kb = blok.querySelector('.kopbalk'); (kb.querySelector('[aria-expanded]') || kb).click(); await stil(60); } }
-    const kn = () => [...d.querySelectorAll('#gedaanVlag [role="radio"]')];
-    controle('Instellingen: Gedaan met vlagfilter, Uit en Aan, Aan gekozen', kn().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit,Aan*', kn().map((b) => b.textContent).join());
-    kn()[0].click(); await stil(80);
+    controle('Instellingen: Gedaan met vlagfilter, een schakelaar, aan (18 dec)', d.getElementById('gedaanVlag').getAttribute('role') === 'switch' && instStand(d, 'gedaanVlag') === 'Aan');
+    await instKies(w, 'gedaanVlag', 'Uit'); await stil(80);
     controle('Uit gekozen en bewaard', w.eval('gedaanVlag') === false && !(await w.__doen.kvGet('gedaanVlag')), String(await w.__doen.kvGet('gedaanVlag')));
     await gedaan();
     controle('met de instelling uit: op Alles, ook al volg je iets', filter() === 'alles', filter());
@@ -894,12 +893,12 @@ module.exports = async () => {
     d.getElementById('tab-instellingen').click(); await stil(60);
     for (const bl of d.querySelectorAll('#scherm-instellingen .blok')) if (bl.querySelector('.kaart[hidden]')) bl.querySelector('.kopbalk').click();
     await stil(40);
-    const keuzes = () => [...d.querySelectorAll('#tagStandKeuze [role="radio"]')].map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : ''));
-    controle('Instellingen › Notities: Taglijstje, Bij de regel (standaard) of Onderaan', keuzes().join() === 'Bij de regel*,Onderaan' && !!d.getElementById('tagStandKeuze').closest('[data-klap="notities"]'), keuzes().join());
-    [...d.querySelectorAll('#tagStandKeuze [role="radio"]')][1].click(); await stil(40);
-    controle('Onderaan gekozen: de stand is de strook', w.eval('tagStrook') === true && keuzes().join() === 'Bij de regel,Onderaan*');
+    { const k0 = await instOpties(w, 'tagStandKeuze');
+      controle('Instellingen › Notities: Taglijstje, een keuzeveld (18 dec): Bij de regel (standaard) of Onderaan', k0 === 'Bij de regel*,Onderaan' && instStand(d, 'tagStandKeuze') === 'Bij de regel' && !!d.getElementById('tagStandKeuze').closest('[data-klap="notities"]'), k0); }
+    await instKies(w, 'tagStandKeuze', 'Onderaan'); await stil(40);
+    controle('Onderaan gekozen: de stand is de strook, het veld zegt Onderaan, het venster dicht', w.eval('tagStrook') === true && instStand(d, 'tagStandKeuze') === 'Onderaan' && !d.getElementById('keuze'));
     controle('per apparaat bewaard (KEUZES)', w.eval('KEUZES.tagStand.waarde()') === 'strook');
-    [...d.querySelectorAll('#tagStandKeuze [role="radio"]')][0].click(); await stil(40);
+    await instKies(w, 'tagStandKeuze', 'Bij de regel'); await stil(40);
     /* Schermlezer en pijltjes. */
     d.getElementById('tab-doen').click(); await stil(30);
     w.eval('actieOpenen')('tf002'); await stil(60);
@@ -1255,6 +1254,7 @@ module.exports = async () => {
       && !!wt && /Deze week/.test(wt.textContent) && +wt.querySelector('.n').textContent === som && wt.nextElementSibling === dagen[0], (wt ? wt.textContent : '-') + ' ' + som);
     ind().click(); await stil(60);
     const koppen = [...d.querySelectorAll('#gedaanScherm .gedaanlijstkop')].map((g) => g.querySelector('.kopnaam').textContent + ':' + [...g.querySelectorAll('.gedaanrij')].map((r) => r.dataset.id).join('+'));
+    controle('Per lijst: 12 px tussen de kaarten, zoals per periode (18 dec: miste)', [...d.querySelectorAll('#gedaanScherm .gedaanlijstkop')].every((g) => w.getComputedStyle(g).marginBottom === '12px'));
     controle('per lijst: een kop per lijst op naam, Zonder lijst onderaan; de archiefregel onder zijn lijst; geen weektotaal; de knop zegt Per lijst', koppen.join('|') === 'Boodschappen:pg001+pr001|Klussen:pg002|Zonder lijst:pg003' && !d.querySelector('#gedaanScherm .weektotaal') && ind().getAttribute('aria-label') === 'Per lijst', koppen.join('|'));
     controle('… onthouden op dit apparaat', (await w.__doen.kvGet('gedaanLijst')) === '1');
     ind().click(); await stil(60);

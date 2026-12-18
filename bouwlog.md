@@ -1968,3 +1968,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Doen afsluiten?: geen knop Gedaan meer; Nee gevuld met de focus, Ja alleen met een muis.
 - Opgeruimd: sorteerKnop heet titelKnoppen, sorteerKiezen heet titelKeuze; gedaanRij en gedaanAantal weg.
 - Tests: kern (op datum), DOM-delen herschreven (5z9l, 5zDN, 5zDZ, 5zE1, 5zAG, 5zAT, 5zDC, 5zBS e.a.), opmaak; mutaties.
+
+## 18hx — 1352962-00F: knoppenrijen in Instellingen (18 dec)
+- Uit/Aan wordt een schakelaar (Alleen op wifi, Gedaan met vlagfilter, Knoppen bij de muis); meer keuzes een keuzeveld
+  (Versturen na · wifi en · mobiel met het advies onder het label, Taglijstje). Standaard tonen blijft de iconenrij.
+- Eén tabel INST_KEUZES (soort, nu, zet); tekenInstellingen tekent, de klik zet of opent keuzeLijst.
+- Tests: hulpen instStand, instKies, instOpties; 5zE9, 5zEE, 5zEN, 5zEV, 5zEX, 5zFA, 5zFJ; mutaties.
+- Gedaan per lijst: 12 px tussen de kaarten, zoals per periode (test in 5zGH).

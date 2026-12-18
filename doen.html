@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-sMSr4rdYsmf1SxWXyIlGth/FkW7dzRKixBu3MLnH17U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ZXVwh+cQiTlJMTHi6+KFsmN8oJR0xGEaM5rvoC+cbCY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -170,7 +170,7 @@
   .gedaanrij .nm{flex:1;min-width:0;max-width:100%;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* op één regel met "…", zoals in de lijsten; helemaal in het leesvenster */
   .gedaanrij .sub{display:block;font-size:17px;color:var(--grijs)}
   .gedaanrij:not(.terugbaar) .nm{color:var(--archief)} /* gearchiveerd: een eigen grijs tussen --grijs en --zacht; nog terug te zetten: gewone tekstkleur */
-  .gedaangroep,.gedaanweek,.gedaanmaand,.gedaanjaar{margin-bottom:12px}
+  .gedaangroep,.gedaanweek,.gedaanmaand,.gedaanjaar,.gedaanlijstkop{margin-bottom:12px} /* ook Per lijst: ruimte tussen de kaarten */
   .maandkop .kopnaam{color:var(--accent);font-weight:700} /* een maand: de naam vet in de accentkleur */
   #balk-actie .bewerkknoppen{max-width:var(--inhoud);margin:0 auto;display:flex;gap:10px}
   /* Prullenbak: de gewone achtergrond van de knoppen, alleen het icoon rood. */
@@ -1006,9 +1006,9 @@
           <div class="regel"><span class="ic" id="syncIcoon"></span><div><div class="woord" id="syncWoord">—</div><div class="sub" id="syncSub"></div></div></div>
           <button class="knop tweede" id="btnSyncNu" type="button">Nu synchroniseren</button>
         </div>
-        <div class="veld" id="syncPauzeVeld"><span class="label2" id="syncPauzeLabel">Versturen na · wifi</span><div class="dagen" id="syncPauzeKeuze" role="radiogroup" aria-labelledby="syncPauzeLabel"></div><div class="rijstatus" id="syncPauzeStatus"></div></div>
-        <div class="veld" id="syncPauzeMobielVeld" hidden><span class="label2" id="syncPauzeMobielLabel">Versturen na · mobiel</span><div class="dagen" id="syncPauzeMobielKeuze" role="radiogroup" aria-labelledby="syncPauzeMobielLabel"></div><div class="rijstatus" id="syncPauzeMobielStatus"></div></div>
-        <div class="veld" id="alleenWifiVeld" hidden><span class="label2">Alleen op wifi</span><div class="dagen" id="alleenWifiKeuze" role="radiogroup" aria-label="Alleen op wifi"></div></div>
+        <div class="rij" id="syncPauzeVeld"><span class="label"><span id="syncPauzeKeuzeLabel">Versturen na · wifi</span><span class="rijstatus" id="syncPauzeStatus"></span></span><button class="mveld" id="syncPauzeKeuze" type="button" aria-labelledby="syncPauzeKeuzeLabel syncPauzeKeuze" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij" id="syncPauzeMobielVeld" hidden><span class="label"><span id="syncPauzeMobielKeuzeLabel">Versturen na · mobiel</span><span class="rijstatus" id="syncPauzeMobielStatus"></span></span><button class="mveld" id="syncPauzeMobielKeuze" type="button" aria-labelledby="syncPauzeMobielKeuzeLabel syncPauzeMobielKeuze" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+        <div class="rij" id="alleenWifiVeld" hidden><span class="label" id="alleenWifiKeuzeLabel">Alleen op wifi</span><button class="schakel" id="alleenWifiKeuze" type="button" role="switch" aria-labelledby="alleenWifiKeuzeLabel"></button></div>
         <div class="rij" id="rijAppMap"><span class="label">OneDrive-map</span><span class="waarde" id="appMapNaam">—</span></div>
         <div class="knoppen vol">
           <button class="knop" id="btnAanmelden" type="button">Aanmelden bij Microsoft</button>
@@ -1020,7 +1020,7 @@
       <div class="kopbalk"><h2>Lijsten</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
-        <div class="veld"><span class="label2">Gedaan met vlagfilter</span><div class="dagen" id="gedaanVlag" role="radiogroup" aria-label="Gedaan met vlagfilter"></div></div>
+        <div class="rij"><span class="label" id="gedaanVlagLabel">Gedaan met vlagfilter</span><button class="schakel" id="gedaanVlag" type="button" role="switch" aria-labelledby="gedaanVlagLabel"></button></div>
         <div class="rij"><span class="label" id="openMetLabel">Openen met</span><button class="mveld" id="openMet" type="button" aria-labelledby="openMetLabel openMet" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="linkTekenLabel">Linkteken</span><button class="mveld" id="linkTeken" type="button" aria-labelledby="linkTekenLabel linkTeken" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -1029,7 +1029,7 @@
     <div class="blok" data-klap="notities">
       <div class="kopbalk"><h2>Notities</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
-        <div class="veld"><span class="label2">Taglijstje</span><div class="dagen" id="tagStandKeuze" role="radiogroup" aria-label="Taglijstje"></div></div>
+        <div class="rij"><span class="label"><span id="tagStandKeuzeLabel">Taglijstje</span></span><button class="mveld" id="tagStandKeuze" type="button" aria-labelledby="tagStandKeuzeLabel tagStandKeuze" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
     <div class="blok" data-klap="weergave">
@@ -1049,7 +1049,7 @@
         <div class="kaart muisbalklijst" id="menuLijstenLijst" role="group" aria-label="Menu in Lijsten: de regels"></div>
         <div class="veld vegenkop"><span class="label2">Menu in Gedaan</span></div>
         <div class="kaart muisbalklijst" id="menuGedaanLijst" role="group" aria-label="Menu in Gedaan"></div>
-        <div class="veld" id="muisknoppenVeld" hidden><span class="label2">Knoppen bij de muis</span><div class="dagen" id="muisknoppenKeuze" role="radiogroup" aria-label="Knoppen bij de muis"></div></div>
+        <div class="rij" id="muisknoppenVeld" hidden><span class="label" id="muisknoppenKeuzeLabel">Knoppen bij de muis</span><button class="schakel" id="muisknoppenKeuze" type="button" role="switch" aria-labelledby="muisknoppenKeuzeLabel"></button></div>
         <div class="veld vegenkop" id="muisLijstenKop" hidden><span class="label2">In Lijsten</span></div>
         <div class="kaart muisbalklijst" id="muisbalkLijst" role="group" aria-label="Knoppen bij de muis in Lijsten" hidden></div>
         <div class="veld vegenkop" id="muisGedaanKop" hidden><span class="label2">In Gedaan</span></div>
@@ -1097,7 +1097,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352962-00E</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352962-00F</div>
   </section>
 </main>
 
@@ -13210,6 +13210,25 @@ $('titelbalkKeuze').addEventListener('click', () => keuzeLijst({ titel: 'Titelba
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); weergaveToepassen(); });
 $('swZoom').addEventListener('click', () => { inzoomen = !inzoomen; keuzeBewaren('inzoomen'); weergaveToepassen(); });
 const LINKTEKEN = [['volgen', 'Volgen'], ['lezen', 'Leesvenster'], ['uit', 'Uit']];
+/* == Instellingen: schakelaars en keuzevelden == één tabel: soort schakel (Uit/Aan) of veld (een keuzelijst); nu() is de
+   stand, zet(waarde) zet en bewaart. Het tekenen staat in tekenInstellingen. */
+const herplan = () => { if (aantalNuTeVersturen(wachtrij)) planSync(syncPauzeNu(), true); };
+const INST_KEUZES = [
+  { id: 'gedaanVlag', soort: 'schakel', nu: () => gedaanVlag, zet: (v) => { gedaanVlag = v; keuzeBewaren('gedaanVlag'); } },
+  { id: 'alleenWifiKeuze', soort: 'schakel', nu: () => alleenWifi, zet: (v) => { alleenWifi = v; keuzeBewaren('alleenWifi'); if (!wifiWacht() && sync.wifi) planSync(0, true); else tekenWolk(); } },
+  { id: 'muisknoppenKeuze', soort: 'schakel', nu: () => muisknoppen, zet: (v) => { muisknoppen = v; keuzeBewaren('muisknoppen'); if (!muisknoppen) balkWeg(); tekenMuisbalk(); } },
+  { id: 'tagStandKeuze', soort: 'veld', titel: 'Taglijstje', keuzes: () => [['regel', 'Bij de regel'], ['strook', 'Onderaan']], nu: () => (tagStrook ? 'strook' : 'regel'),
+    zet: (x) => { tagStrook = x === 'strook'; keuzeBewaren('tagStand'); } },
+  { id: 'syncPauzeKeuze', soort: 'veld', titel: 'Versturen na · wifi', keuzes: () => PAUZE_KEUZES, nu: () => String(syncPauze), zet: (x) => { syncPauze = +x; keuzeBewaren('syncPauze'); herplan(); } },
+  { id: 'syncPauzeMobielKeuze', soort: 'veld', titel: 'Versturen na · mobiel', keuzes: () => PAUZE_KEUZES, nu: () => String(syncPauzeMobiel), zet: (x) => { syncPauzeMobiel = +x; keuzeBewaren('syncPauzeMobiel'); herplan(); } }];
+for (const k of INST_KEUZES) {
+  $(k.id).addEventListener('click', () => {
+    if (k.soort === 'schakel') { k.zet(!k.nu()); tekenInstellingen(); return; }
+    keuzeLijst({ titel: k.titel, secties: [{ opties: k.keuzes().map(([id, naam]) => ({ id, naam, actief: k.nu() === id })) }],
+      kies: (id) => { if (!k.keuzes().some((x) => x[0] === id) || id === k.nu()) return; k.zet(id); tekenInstellingen(); } });
+  });
+}
+/* == einde Instellingen: schakelaars en keuzevelden == */
 $('linkTeken').addEventListener('click', () => keuzeLijst({ titel: 'Linkteken',
   secties: [{ opties: LINKTEKEN.map(([id, naam]) => ({ id, naam, actief: linkTeken === id })) }],
   kies: (id) => { if (!LINKTEKEN.some((x) => x[0] === id) || id === linkTeken) return; linkTeken = id; keuzeBewaren('linkOpent'); tekenInstellingen(); } }));
@@ -13263,26 +13282,10 @@ function tekenInstellingen() {
     b.addEventListener('click', () => { lijstenStand.standaard = k; lijstenStand.filter = k; keuzeBewaren('doenStandaard'); tekenInstellingen(); });
     ds.appendChild(b);
   }
-  /* Weergave en Sorteren: de standaard waarmee de app opent; kiezen zet ook de stand van nu. */
-  for (const [id, keuzes, nu, zet, pad] of [
-    /* Gedaan: openen met de vlag (als je iets volgt). */
-    ['gedaanVlag', [['', 'Uit'], ['1', 'Aan']], gedaanVlag ? '1' : '', (x) => { gedaanVlag = x === '1'; keuzeBewaren('gedaanVlag'); }],
-    /* Notities: de regels zijn onthouden, dus opnieuw tekenen. */
-    ['tagStandKeuze', [['', 'Bij de regel'], ['strook', 'Onderaan']], tagStrook ? 'strook' : '', (x) => { tagStrook = x === 'strook'; keuzeBewaren('tagStand'); }],
-    ['syncPauzeKeuze', PAUZE_KEUZES, String(syncPauze), (x) => { syncPauze = +x; keuzeBewaren('syncPauze'); if (aantalNuTeVersturen(wachtrij)) planSync(syncPauzeNu(), true); }],
-    ['syncPauzeMobielKeuze', PAUZE_KEUZES, String(syncPauzeMobiel), (x) => { syncPauzeMobiel = +x; keuzeBewaren('syncPauzeMobiel'); if (aantalNuTeVersturen(wachtrij)) planSync(syncPauzeNu(), true); }],
-    ['alleenWifiKeuze', [['', 'Uit'], ['1', 'Aan']], alleenWifi ? '1' : '', (x) => { alleenWifi = x === '1'; keuzeBewaren('alleenWifi'); if (!wifiWacht() && sync.wifi) planSync(0, true); else tekenWolk(); }],
-    ['muisknoppenKeuze', [['0', 'Uit'], ['', 'Aan']], muisknoppen ? '' : '0', (x) => { muisknoppen = x !== '0'; keuzeBewaren('muisknoppen'); if (!muisknoppen) balkWeg(); tekenMuisbalk(); }]]) {
-    const el = $(id); el.innerHTML = '';
-    for (const [waarde, naam] of keuzes) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(nu === waarde));
-      /* Met een icoon: hetzelfde icoon als het filter in Gedaan, met de naam eronder, zoals bij Standaard tonen. */
-      if (pad) { b.className = 'doenkeuze'; b.innerHTML = filterKleuren(b, nu === waarde, FILTER_KLEUR.alles, pad(waarde), 22) + '<span></span>'; b.lastChild.textContent = naam; }
-      else b.textContent = naam;
-      b.addEventListener('click', () => { zet(waarde); titelKnoppen(); tekenInstellingen(); });
-      el.appendChild(b);
-    }
+  /* Schakelaars en keuzevelden uit de tabel INST_KEUZES. */
+  for (const k of INST_KEUZES) {
+    if (k.soort === 'schakel') $(k.id).setAttribute('aria-checked', String(k.nu()));
+    else $(k.id).querySelector('span').textContent = (k.keuzes().find((x) => x[0] === k.nu()) || ['', ''])[1];
   }
   tekenLogboekInstelling();
   tekenVegenInstelling();

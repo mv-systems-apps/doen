@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Instellingen, logboek, laptopmodus, openen met en app-brede zaken. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
+const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
   /* 5zG7. Vaste klok in de tests (18 dec, review punt 23): het venster en de tests zien dezelfde dag, om 12:00
@@ -839,9 +839,8 @@ module.exports = async () => {
     { await over(d.getElementById('tab-gedaan')); const g2 = d.querySelector('.gedaanrij[data-id="iu102"]'); if (g2) await over(g2); }
     controle('Gedaan: de vlag in het rijtje is gevuld bij een gevolgde regel, en open als hij niet gevolgd wordt', vol1 === true && !!balk() && vul() === false && /^Terugzetten\|Leesvenster\|Volgen$/.test(namen()), vol1 + ' ' + namen());
     d.getElementById('tab-instellingen').click(); await stil(80);
-    const mk = () => [...d.querySelectorAll('#muisknoppenKeuze [role="radio"]')];
-    controle('Instellingen (met een muis): Knoppen bij de muis, Uit en Aan, Aan gekozen', !d.getElementById('muisknoppenVeld').hidden && mk().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join() === 'Uit,Aan*', mk().map((b) => b.textContent).join());
-    mk()[0].click(); await stil(60);
+    controle('Instellingen (met een muis): Knoppen bij de muis, een schakelaar, aan (18 dec)', !d.getElementById('muisknoppenVeld').hidden && d.getElementById('muisknoppenKeuze').getAttribute('role') === 'switch' && instStand(d, 'muisknoppenKeuze') === 'Aan', instStand(d, 'muisknoppenKeuze'));
+    await instKies(w, 'muisknoppenKeuze', 'Uit'); await stil(60);
     d.getElementById('tab-doen').click(); await stil(60); await over(d.getElementById('tab-doen')); await over(rij('iu100').querySelector('.tekstknop'));
     controle('uit: bewaard, en geen knoppen meer op de regel', w.eval('muisknoppen') === false && (await w.__doen.kvGet('muisknoppen')) === '0' && !balk());
     w.close();
@@ -865,7 +864,7 @@ module.exports = async () => {
       controle('de balk op een regel volgt de instelling: Leesvenster eerst, geen Vandaag (Morgen wel), Verwijderen erbij; Volg link niet (deze regel heeft geen link)', n3 === 'Leesvenster|Afronden en volgen|Morgen|Vastzetten|Uitstellen|Verwijderen', n3);
       controle('lezen van een bewaarde keuze: onbekende code vervalt, dubbele telt één keer, ontbrekende komen er uit achteraan bij, Morgen naast Vandaag in diens stand (17 dec); leeg is de standaard', w3.eval("muisbalkTekst(muisbalkLees('weg+,onzin+,vandaag-,weg-'))") === 'weg+,vandaag-,morgen-,vinkvolg-,vast1-,uitgesteld-,lezen-,vink-,lijst-,inbox-,link-,priohoog-,priolaag-' && w3.eval("muisbalkTekst(muisbalkLees(''))") === 'vinkvolg+,vandaag+,morgen+,vast1+,uitgesteld+,lezen+,vink-,lijst-,inbox-,link-,priohoog-,priolaag-,weg-', w3.eval("muisbalkTekst(muisbalkLees('weg+,onzin+,vandaag-,weg-'))"));
       d3.getElementById('tab-instellingen').click(); await stil(80);
-      [...d3.querySelectorAll('#muisknoppenKeuze [role="radio"]')].find((b) => b.textContent === 'Uit').click(); await stil(60);
+      await instKies(w3, 'muisknoppenKeuze', 'Uit'); await stil(60);
       controle('Knoppen bij de muis op Uit: de lijst is weg', lijst.hidden === true);
       w3.eval('metMuis = () => false; muisknoppen = true; tekenInstellingen()'); await stil(60);
       controle('zonder muis (telefoon): geen lijst', lijst.hidden === true);
@@ -1096,16 +1095,16 @@ module.exports = async () => {
     w.eval("lijstenStand.tweede = false; lijstenStand.filter = 'alles'; filterTik = { k: '', t: 0 }; tekenLijsten()");
     /* Instellingen: keuzegroepen. */
     d.getElementById('tab-instellingen').click(); await stil(80);
-    const gr = () => [...d.querySelectorAll('#tagStandKeuze [role="radio"]')], toets = (el, key, o) => { const e = new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true }, o || {})); el.dispatchEvent(e); return e.defaultPrevented; };
+    const gr = () => [...d.querySelectorAll('#doenStandaard [role="radio"]')], toets = (el, key, o) => { const e = new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true }, o || {})); el.dispatchEvent(e); return e.defaultPrevented; };
     for (const bl of d.querySelectorAll('#scherm-instellingen .blok')) if (bl.querySelector('.kaart[hidden]')) bl.querySelector('.kopbalk').click();
     await stil(40);
     const uit0 = gr().find((b) => b.getAttribute('aria-checked') === 'false'); uit0.focus(); uit0.click(); await stil(60);
     controle('een keuze in Instellingen met Enter of spatie: de focus staat op de gekozen keuze', gr().includes(d.activeElement) && d.activeElement.getAttribute('aria-checked') === 'true' && d.activeElement.textContent === uit0.textContent, d.activeElement && d.activeElement.textContent);
-    controle('de groep is één Tab-stop: alleen de keuze met de focus doet mee', gr().map((b) => b.tabIndex).sort().join() === '-1,0' && d.activeElement.tabIndex === 0, gr().map((b) => b.tabIndex).join());
+    controle('de groep is één Tab-stop: alleen de keuze met de focus doet mee', gr().map((b) => b.tabIndex).filter((x) => x === 0).length === 1 && d.activeElement.tabIndex === 0, gr().map((b) => b.tabIndex).join());
     { const voor = d.activeElement.textContent, genomen = toets(d.activeElement, 'ArrowRight'); await stil(60);
       controle('pijl rechts: de volgende keuze is gekozen en heeft de focus', genomen && gr().includes(d.activeElement) && d.activeElement.textContent !== voor && d.activeElement.getAttribute('aria-checked') === 'true', d.activeElement && d.activeElement.textContent);
       toets(d.activeElement, 'ArrowLeft'); await stil(60);
-      controle('pijl links: terug (rondom)', d.activeElement.textContent === voor && d.activeElement.getAttribute('aria-checked') === 'true' && w.eval('tagStrook') === (voor === 'Onderaan'));
+      controle('pijl links: terug (rondom)', d.activeElement.textContent === voor && d.activeElement.getAttribute('aria-checked') === 'true');
       controle('met Alt of Ctrl doen de pijltjes hier niets', !toets(d.activeElement, 'ArrowRight', { altKey: true }) && !toets(d.activeElement, 'ArrowRight', { ctrlKey: true }) && d.activeElement.textContent === voor); }
     { /* met Tab binnenkomen op een niet-gekozen keuze: door naar de gekozen */
       gr().forEach((b) => { b.tabIndex = 0; }); d.getElementById('swCompact').focus(); toets(d.activeElement, 'Tab'); const niet = gr().find((b) => b.getAttribute('aria-checked') === 'false'); niet.focus(); await stil(20);

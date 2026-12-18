@@ -336,5 +336,18 @@ async function titelbalkVink(w, id) {
   const d = w.document; d.getElementById('titelbalkKeuze').click(); await new Promise((r) => setTimeout(r, 30));
   d.querySelector('#keuze .optie[data-id="' + id + '"]').click(); await new Promise((r) => setTimeout(r, 30)); w.eval('sluitKeuze()');
 }
-module.exports = { titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+/* Instellingen (18 dec): een schakelaar of keuzeveld uit INST_KEUZES. instStand: 'Aan'/'Uit' of de tekst in het veld;
+   instKies: zet de schakelaar op 'Aan'/'Uit', of kiest in het keuzeveld de optie met die naam. */
+function instStand(d, id) { const k = d.getElementById(id); return k.classList.contains('schakel') ? (k.getAttribute('aria-checked') === 'true' ? 'Aan' : 'Uit') : k.querySelector('span').textContent; }
+async function instKies(w, id, naam) {
+  const d = w.document, k = d.getElementById(id), p = () => new Promise((r) => setTimeout(r, 30));
+  if (k.classList.contains('schakel')) { if (instStand(d, id) !== naam) k.click(); await p(); return; }
+  k.click(); await p(); const o = [...d.querySelectorAll('#keuze .optie')].find((b) => b.querySelector('.nm').textContent === naam); o.click(); await p();
+}
+/* De namen in het keuzeveld, de huidige met een *. */
+async function instOpties(w, id) {
+  const d = w.document; d.getElementById(id).click(); await new Promise((r) => setTimeout(r, 30));
+  const n = [...d.querySelectorAll('#keuze .optie')].map((b) => b.querySelector('.nm').textContent + (b.getAttribute('aria-current') === 'true' ? '*' : '')).join(); w.eval('sluitKeuze()'); return n;
+}
+module.exports = { instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

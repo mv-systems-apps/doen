@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: synchroniseren met OneDrive, wachtrij, vensters, aanmelden en netwerk. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
+const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -1143,12 +1143,12 @@ module.exports = async () => {
     const verbinding = { type: 'cellular' };
     Object.defineProperty(w.navigator, 'connection', { configurable: true, value: verbinding });
     d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-instellingen').click(); await stil(80);
-    const keuzes = () => [...d.querySelectorAll('#alleenWifiKeuze [role="radio"]')], stand = () => keuzes().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
-    controle('de browser meldt een mobiel netwerk: Alleen op wifi staat in Synchroniseren, standaard uit', d.getElementById('alleenWifiVeld').hidden === false && !!d.getElementById('alleenWifiVeld').closest('[data-klap="sync"]') && stand() === 'Uit*,Aan' && w.eval('alleenWifi') === false, stand());
+    const stand = () => instStand(d, 'alleenWifiKeuze');
+    controle('de browser meldt een mobiel netwerk: Alleen op wifi (een schakelaar, 18 dec) staat in Synchroniseren, standaard uit', d.getElementById('alleenWifiVeld').hidden === false && !!d.getElementById('alleenWifiVeld').closest('[data-klap="sync"]') && stand() === 'Uit' && w.eval('alleenWifi') === false, stand());
     const wolk = () => d.getElementById('wolkTekst').textContent, nieuw = (id, naam) => w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam } }]);
     { const p0 = od.puts; nieuw('iw001', 'Een'); await rust(2500);
       controle('uit: op mobiel netwerk gaat een wijziging gewoon naar OneDrive', od.puts > p0 && w.__doen.wachtrij.length === 0, od.puts - p0 + ' ' + w.__doen.wachtrij.length); }
-    keuzes()[1].click(); await stil(80);
+    await instKies(w, 'alleenWifiKeuze', 'Aan'); await stil(80);
     controle('aan gezet: bewaard op dit apparaat', w.eval('alleenWifi') === true && (await w.__doen.kvGet('alleenWifi')) === '1');
     /* Niet een vaste tijd wachten (16 dec: soms nog vóór de syncronde, dan stond er nog de tijd): tot het wolkje
        "wacht op wifi" toont, hooguit 6 s, en daarna nog even voor wat er mis zou kunnen gaan. */
@@ -1163,7 +1163,7 @@ module.exports = async () => {
     verbinding.type = 'wifi'; w.eval('verbindingGewijzigd()'); await rust(2500);
     controle('terug op wifi: vanzelf verder', od.puts > p2 && w.__doen.wachtrij.length === 0 && /Drie/.test(od.bestanden['doen.json'].tekst) && !/wifi/.test(wolk()), [od.puts - p2, w.__doen.wachtrij.length, wolk()].join(' '));
     verbinding.type = 'cellular'; const p3 = od.puts; nieuw('iw004', 'Vier'); await rust(2500);
-    d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-instellingen').click(); await stil(80); keuzes()[0].click(); await rust(2500);
+    d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-instellingen').click(); await stil(80); await instKies(w, 'alleenWifiKeuze', 'Uit'); await rust(2500);
     controle('weer mobiel en dan de instelling uit: wat wachtte gaat meteen weg', od.puts > p3 && w.__doen.wachtrij.length === 0 && /Vier/.test(od.bestanden['doen.json'].tekst), [od.puts - p3, w.__doen.wachtrij.length].join(' '));
     w.close();
     { const w2 = await start(od, { alleenWifi: '1' }); await rust(800); controle('de instelling is bij het starten gelezen', w2.eval('alleenWifi') === true); w2.close(); }
@@ -1254,14 +1254,14 @@ module.exports = async () => {
     const od = onedrive('actie;Schilder\n');
     const w = await start(od); await rust(1500); const d = w.document;
     d.getElementById('tab-instellingen').click(); await stil(100);
-    const keuzes = () => [...d.querySelectorAll('#syncPauzeKeuze [role="radio"]')], stand = () => keuzes().map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
-    controle('Instellingen › Synchroniseren: Versturen na met vijf keuzes, standaard 1,5 s', stand() === '1,5 s*,10 s,30 s,1 min,2 min' && d.getElementById('syncPauzeVeld').hidden === false && w.eval('syncPauze') === 1500, stand());
+    const stand = () => instOpties(w, 'syncPauzeKeuze');
+    controle('Instellingen › Synchroniseren: Versturen na, een keuzeveld (18 dec) met vijf keuzes, standaard 1,5 s', (await stand()) === '1,5 s*,10 s,30 s,1 min,2 min' && instStand(d, 'syncPauzeKeuze') === '1,5 s' && d.getElementById('syncPauzeVeld').hidden === false && w.eval('syncPauze') === 1500, await stand());
     const puts = () => od.verzoeken.filter((v) => /^PUT .*doen\.json/.test(v)).length;
     let p0 = puts();
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vn001', velden: { naam: 'Kaas' } }]); await rust(2600);
     controle('standaard: een wijziging is na ruim 1,5 s verstuurd', puts() === p0 + 1, String(puts() - p0));
-    keuzes()[1].click(); await stil(60);
-    controle('10 s gekozen: bewaard op het apparaat', stand() === '1,5 s,10 s*,30 s,1 min,2 min' && w.eval('syncPauze') === 10000 && (await w.__doen.kvGet('syncPauze')) === '10000', stand());
+    await instKies(w, 'syncPauzeKeuze', '10 s'); await stil(60);
+    controle('10 s gekozen: bewaard op het apparaat', (await stand()) === '1,5 s,10 s*,30 s,1 min,2 min' && instStand(d, 'syncPauzeKeuze') === '10 s' && w.eval('syncPauze') === 10000 && (await w.__doen.kvGet('syncPauze')) === '10000', await stand());
     p0 = puts();
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vn002', velden: { naam: 'Brood' } }]); await rust(3200);
     controle('met 10 s: na 3 s is er nog niets verstuurd; de wijziging wacht op het apparaat', puts() === p0 && w.__doen.wachtrij.length === 1, puts() - p0 + ' ' + w.__doen.wachtrij.length);
@@ -1269,7 +1269,7 @@ module.exports = async () => {
     controle('Nu synchroniseren (of de vaste ronde, of de app verlaten) verstuurt meteen', puts() === p0 + 1 && w.__doen.wachtrij.length === 0, puts() - p0 + ' ' + w.__doen.wachtrij.length);
     p0 = puts();
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vn003', velden: { naam: 'Melk' } }]); await rust(1200);
-    keuzes()[0].click(); await rust(2600);
+    await instKies(w, 'syncPauzeKeuze', '1,5 s'); await rust(2600);
     controle('terug naar 1,5 s terwijl er iets wacht: het wordt met de nieuwe wachttijd verstuurd; de standaard wordt als leeg bewaard', puts() === p0 + 1 && !(await w.__doen.kvGet('syncPauze')), puts() - p0 + ' ' + (await w.__doen.kvGet('syncPauze')));
     w.close();
     { const w2 = await start(od, { syncPauze: '30000' }); await rust(800); controle('de keuze is bij het starten gelezen', w2.eval('syncPauze') === 30000); w2.close(); }
@@ -1290,8 +1290,7 @@ module.exports = async () => {
     const verbinding = { type: 'cellular', addEventListener() {} };
     Object.defineProperty(w.navigator, 'connection', { value: verbinding, configurable: true });
     d.getElementById('tab-doen').click(); await stil(30); d.getElementById('tab-instellingen').click(); await stil(100);
-    const stand = (id) => [...d.querySelectorAll('#' + id + ' [role="radio"]')].map((x) => x.textContent + (x.getAttribute('aria-checked') === 'true' ? '*' : '')).join();
-    controle('op een telefoon: ook Versturen na · mobiel, standaard 10 s, met een eigen advies', !d.getElementById('syncPauzeMobielVeld').hidden && stand('syncPauzeMobielKeuze') === '1,5 s,10 s*,30 s,1 min,2 min' && stand('syncPauzeKeuze') === '1,5 s*,10 s,30 s,1 min,2 min' && /^Huis: \d+ kB · advies 1,5 s$/.test(d.getElementById('syncPauzeMobielStatus').textContent), stand('syncPauzeMobielKeuze'));
+    controle('op een telefoon: ook Versturen na · mobiel, standaard 10 s, met een eigen advies', !d.getElementById('syncPauzeMobielVeld').hidden && instStand(d, 'syncPauzeMobielKeuze') === '10 s' && instStand(d, 'syncPauzeKeuze') === '1,5 s' && /^Huis: \d+ kB · advies 1,5 s$/.test(d.getElementById('syncPauzeMobielStatus').textContent), instStand(d, 'syncPauzeMobielKeuze'));
     controle('het advies: tot 100 kB 1,5 s; tot 500 kB 10 s (wifi 1,5 s); tot 1 MB 30 s; daarboven 1 min (wifi 10 s)', w.eval("[[50e3, 1], [50e3, 0], [300e3, 1], [300e3, 0], [800e3, 1], [800e3, 0], [2e6, 1], [2e6, 0]].map(([n, m]) => pauzeAdvies(n, !!m)).join()") === '1500,1500,10000,1500,30000,1500,60000,10000');
     const puts = () => od.verzoeken.filter((v) => /^PUT /.test(v) && !/klok|backups/.test(v)).length; // alleen de bestanden met gegevens
     let p0 = puts();
@@ -1301,7 +1300,7 @@ module.exports = async () => {
     verbinding.type = 'wifi'; p0 = puts();
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vm002', velden: { naam: 'Brood' } }], b)); await rust(2600);
     controle('op wifi: na ruim 1,5 s verstuurd', puts() === p0 + 1, String(puts() - p0));
-    [...d.querySelectorAll('#syncPauzeMobielKeuze [role="radio"]')][2].click(); await stil(60);
+    await instKies(w, 'syncPauzeMobielKeuze', '30 s'); await stil(60);
     controle('Versturen na · mobiel 30 s: bewaard, wifi blijft 1,5 s', w.eval('syncPauzeMobiel') === 30000 && w.eval('syncPauze') === 1500 && (await w.__doen.kvGet('syncPauzeMobiel')) === '30000');
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'vm009', velden: { naam: 'Lang', notitie: 'een regel tekst '.repeat(600).trim() } }], b)); await rust(2600); await w.eval('syncAdvies()');
     { const kb = Math.round(new TextEncoder().encode(w.eval('kopieVan(gekozen).tekst')).length / 1000), m = /: (\d+) kB/.exec(d.getElementById('syncPauzeStatus').textContent);
