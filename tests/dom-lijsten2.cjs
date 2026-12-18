@@ -601,6 +601,10 @@ module.exports = async () => {
     controle('Welke map?: beide naar Werk, zonder lijst; melding "2 items staan nu in Werk."', !rec('si001') && !!rec('si001', werk) && !rec('si001', werk).lijst && !!rec('si003', werk) && /2 items staan nu in Werk\./.test(d.querySelector('.melding').textContent), d.querySelector('.melding') && d.querySelector('.melding').textContent);
     await ongedaan(); await stil(60);
     controle('… en Ongedaan maken: terug in Huis, weer in Tuin', !!rec('si001') && rec('si001').lijst === 'sl001' && !!rec('si003') && !rec('si001', werk));
+    await kies('si002'); await meer('Welke map?');
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.includes('Werk')).click(); await stil(120);
+    controle('Welke map? met één item: "1 item staat nu in Werk." (18 dec, review punt 13)', /1 item staat nu in Werk\./.test(d.querySelector('.melding').textContent), d.querySelector('.melding').textContent);
+    await ongedaan(); await stil(60);
     w.close();
   }
   /* 5zG0. De focus na een verdwenen regel (17 dec, keuze A): naar de volgende regel, bij de laatste de regel erboven;
@@ -685,6 +689,61 @@ module.exports = async () => {
     gz.value = ''; gz.dispatchEvent(new w.Event('input')); d.getElementById('gedaanLinks').click(); await stil(20);
     const gm = [...d.querySelectorAll('#tagLijst [data-menu]')].map((b) => b.dataset.menu).join('');
     controle('zoekmenu Gedaan: / en * als regels, dan > & [ #', gm === '/*>&[#', gm); w.eval('zoekMenuDicht()');
+    w.close();
+  }
+  /* 5zG8. Review 18 dec. Punt 1: toevoegen met . (vandaag) en : (morgen) vooraan, samen met ^ ! -; met een ander teken
+     (zoals [) voegt + niets toe en is grijs; met een spatie vooraan is alles de naam. Punt 7: : of [ zonder treffers geeft
+     "Niets gevonden" (Lijsten, Gedaan, mapscherm). Punt 9: [ zet het aantal open vakjes ook bij zoeken in alle mappen en
+     in het map- en lijstscherm in de regel. */
+  if (deel('5zG8 toevoegen met . en :, Niets gevonden, aantal vakjes overal (18 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Werk'); const werk = w.__doen.gekozen;
+    await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
+    const v = w.eval('datumTekst(new Date())'), dag = (n) => w.eval('verschuif(' + JSON.stringify(v) + ', ' + n + ', "dag")');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'tl001', velden: { naam: 'Klanten' } },
+      { actie: 'nieuw', soort: 'item', id: 'tv001', velden: { naam: 'Bellen', lijst: 'tl001', notitie: '[ ] een\n[ ] twee' } }], werk)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'"); w.__doen.tekenLijsten(); await stil(30);
+    const vak = d.getElementById('doenTekst'), plus = d.getElementById('doenPlus');
+    const typ = async (x) => { vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(60); };
+    const item = (naam) => [...w.eval('modelVan(' + JSON.stringify(huis) + ')').items.values()].find((r) => r.naam === naam);
+    await typ(': overleg'); const grijs1 = plus.classList.contains('uit'); plus.click(); await stil(80);
+    controle(': overleg + plus: een actie "overleg" op morgen, niet in Nieuw; + was niet grijs', !grijs1 && !!item('overleg') && item('overleg').datum === dag(1) && !item('overleg').inbox, JSON.stringify(item('overleg')));
+    w.__doen.sluitKeuze && w.__doen.sluitKeuze(); await stil(30); w.eval('typeof actieDicht === "function" && $("actieScherm") && actieDicht()'); await stil(30);
+    await typ('!. bel'); plus.click(); await stil(80);
+    controle('!. bel: vandaag en belangrijk', !!item('bel') && item('bel').datum === v && item('bel').prio === 'hoog', JSON.stringify(item('bel')));
+    w.eval('typeof actieDicht === "function" && $("actieScherm") && actieDicht()'); await stil(30);
+    await typ('[WIP] rapport');
+    controle('[WIP] rapport: + grijs en uit', plus.classList.contains('uit') && plus.getAttribute('aria-disabled') === 'true');
+    plus.click(); await stil(80);
+    controle('… een tik voegt niets toe', !item('WIP] rapport') && !item('[WIP] rapport'));
+    await typ(' [WIP] rapport'); plus.click(); await stil(80);
+    controle('met een spatie vooraan: "[WIP] rapport" als naam', !!item('[WIP] rapport'));
+    w.eval('typeof actieDicht === "function" && $("actieScherm") && actieDicht()'); await stil(30);
+    await typ('.: x'); controle('. en : samen: + grijs', plus.classList.contains('uit'));
+    await typ('& kast'); plus.click(); await stil(60); await typ('/ kast'); plus.click(); await stil(60); await typ('> kast'); plus.click(); await stil(60);
+    controle('& / en > vooraan: een tik op + voegt niets toe', !item('kast'));
+    await typ(': notje'); w.eval("actieToevoegen('notitie')"); await stil(60);
+    controle('een notitie met : (een notitie heeft geen datum): niets toegevoegd', !item('notje'));
+    await typ(':'); const leeg = d.getElementById('doenLijst').textContent;
+    controle(': toont wat morgen speelt (overleg)', /overleg/.test(leeg));
+    await typ('[');
+    controle('[ zonder open vakjes in deze map: "Niets gevonden" (punt 7)', /Niets gevonden/.test(d.getElementById('doenLijst').textContent), d.getElementById('doenLijst').textContent.slice(0, 80));
+    await typ('/['); await rust(300);
+    const r1 = d.querySelector('#doenLijst .zoekrij[data-id="tv001"]');
+    controle('/[: Bellen uit Werk met het aantal 2 in de regel (punt 9)', !!r1 && !!r1.querySelector('.vaktal') && r1.querySelector('.vaktal').textContent.replace(/\D/g, '') === '2');
+    await typ('');
+    d.getElementById('tab-gedaan').click(); await stil(60);
+    const gz = d.getElementById('gedaanZoek'); gz.value = '['; gz.dispatchEvent(new w.Event('input')); w.eval('tekenLog()'); await stil(40);
+    controle('Gedaan [ zonder treffers: "Niets gevonden" (punt 7)', /Niets gevonden/.test(d.querySelector('#gedaanScherm .gedaanlijst').textContent), d.querySelector('#gedaanScherm .gedaanlijst').textContent.slice(0, 80));
+    gz.value = ''; gz.dispatchEvent(new w.Event('input')); w.eval('gedaanSluiten()'); await stil(30);
+    w.eval('kiesMap(' + JSON.stringify(werk) + ')'); await stil(60);
+    d.getElementById('tab-mappen').click(); await stil(40); w.eval('mapOpenen(' + JSON.stringify(werk) + ')'); await stil(80); w.eval("lijstOpenen('tl001')"); await stil(80);
+    const mv = d.getElementById('mapTekst'); mv.value = '['; mv.dispatchEvent(new w.Event('input')); await stil(80);
+    const r2 = d.querySelector('#mapScherm [data-id="tv001"]');
+    controle('lijstscherm [: Bellen met het aantal 2 (punt 9)', !!r2 && !!r2.querySelector('.vaktal'), d.getElementById('mapScherm') ? d.getElementById('mapScherm').textContent.slice(0, 120) : 'geen mapscherm');
+    mv.value = ':'; mv.dispatchEvent(new w.Event('input')); await stil(80);
+    controle('lijstscherm : zonder treffers: "Niets gevonden" (punt 7)', /Niets gevonden/.test(d.getElementById('mapScherm').textContent), d.getElementById('mapScherm').textContent.slice(0, 120));
     w.close();
   }
   if (deel('5zFW gevonden tekst markeren (17 dec)')) {
@@ -1221,7 +1280,9 @@ module.exports = async () => {
     await typ('.!');
     controle('. met !: te combineren (hier niets belangrijks: Niets gevonden)', namen() === '' && /Niets gevonden/.test(d.getElementById('doenLijst').textContent), namen());
     await typ('. erbij'); const voor = w.__doen.acties.length; d.getElementById('doenPlus').click(); await stil(80);
-    controle('met . voeg je niets toe (zoals & en >)', w.__doen.acties.length === voor);
+    { const n = w.__doen.acties.find((x) => x.naam === 'erbij');
+      controle('met . voeg je een actie voor vandaag toe (18 dec, review punt 1; was: niets)', w.__doen.acties.length === voor + 1 && !!n && n.datum === w.eval('datumTekst(new Date())'));
+      if (n) w.__doen.handelen(w.__doen.metDoel([{ actie: 'weg', soort: 'item', id: n.id }], n.b)); await stil(60); }
     await typ(''); vak.blur(); await stil(60);
     d.getElementById('doenLinks').click(); await stil(60);
     const mi = [...d.querySelectorAll('#tagLijst .menuiconen .menuicoon')];

@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (18-12-2026): in gebruik, versie 1352962-001, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (18-12-2026): in gebruik, versie 1352962-002, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -346,7 +346,9 @@ het doosje van Gedaan.
 - **Zoektekens** vooraan in een zoekvak, in elke volgorde en te combineren, spaties ertussen mogen; daarna de
   zoektekst: `/` alle mappen of `*` favoriete mappen (alleen als eerste teken), dan `^` vastgezet, `!` belangrijk,
   `-` onbelangrijk (de laatste van ! en - wint). Lijsten: alle vijf (`*` of een filter zonder tekst toont alles open wat past; `/` zonder
-  tekst niets); toevoegen met `^ ! -` geeft het nieuwe item die eigenschap, met `/ *` voeg je niets toe. Mappen: `*`
+  tekst niets); toevoegen met `^ ! -` geeft het nieuwe item die eigenschap, `.` de datum vandaag en `:` morgen (dan niet
+  in Nieuw; een notitie heeft geen datum); met een ander teken (`/ * & > [`, of `.` en `:` samen) of `#` vooraan voeg je
+  niets toe en is + grijs. Met een spatie vooraan is alles de naam. Mappen: `*`
   (alleen de favoriete mappen) en `#`. Map- en lijstscherm: `^ ! -` en `#`. Menu: / bovenaan, dan *. Het menu is er
   alleen bij een leeg vak en zet het teken erin; het vak krijgt de focus en links staat dan de terugpijl, ook als er
   alleen tekens staan. Nog een teken
@@ -355,8 +357,10 @@ het doosje van Gedaan.
   items met minstens één open vakje (`[ ]` vooraan een regel, ook ingesprongen) en zet het aantal in de regel (vakje
   met getal), ook in het blok Gedaan / Archief en in Gedaan. Op Lijsten, in het map- en lijstscherm; in Gedaan alleen `[`.
   Met `.` of `:` in het vak krijgt Nu of Later altijd een kader (ook als de knop gekozen is) en doet de knop niets tot
-  het teken weg is. Het zoekmenu toont de iconen in twee rijen: de eigenschappen (`^ ! - & >`) en wanneer, vakjes en tag (`. : [ #`); in
-  Gedaan één rij (`> & [ #`). Het overzicht Sneltoetsen en zoektekens noemt elk teken (kerntest).
+  het teken weg is. Het zoekmenu toont de iconen in twee rijen: de eigenschappen (`^ ! - & >`) en wanneer, vakjes en tag
+  (`. : [ #`), ook in het map- en lijstscherm (daar met `*` vooraan); in Gedaan één rij (`> & [ #`). Het aantal open
+  vakjes staat ook in de regels bij zoeken in alle mappen en in het map- en lijstscherm. Een zoekteken zonder treffers
+  geeft overal "Niets gevonden". Het overzicht Sneltoetsen en zoektekens noemt elk teken (kerntest).
 - Bij @ boven de balk: Map? bovenaan, dan de mappen; na een map Lijst? bovenaan, dan de lijsten. Na het kiezen van een
   lijst een spatie erachter en het toetsenbord blijft open (door met de zoekterm).
   Ook namen waar de getypte tekst ergens in staat: eerst wat ermee begint, dan een woord dat ermee begint, dan de rest

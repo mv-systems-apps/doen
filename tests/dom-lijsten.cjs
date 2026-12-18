@@ -183,7 +183,7 @@ module.exports = async () => {
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(30);
     d.querySelector('#mapLijst .maprij[data-id="' + huis + '"] .naar').click(); await stil(40);
     knop.click(); await stil(20);
-    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, & (herhaal) en op de tweede rij . (vandaag), : (morgen), [ (vakjes) en #', menu() === '*,^,!,-,&,.,:,[,#' && [...tl.querySelectorAll('.menuiconen')].map((r) => r.children.length).join() === '5,4' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
+    controle('mapscherm: menu met * (Favoriete lijsten, 12 dec), ^, !, -, & (herhaal), > (volgen, 18 dec) en op de tweede rij . (vandaag), : (morgen), [ (vakjes) en #', menu() === '*,^,!,-,&,>,.,:,[,#' && [...tl.querySelectorAll('.menuiconen')].map((r) => r.children.length).join() === '6,4' && tl.querySelector('[data-menu="*"] .nm').textContent === 'Favoriete lijsten', menu());
     tl.querySelector('[data-menu="#"]').click(); await stil(20);
     vak.value = '#buiten'; vak.dispatchEvent(new w.Event('input')); await stil(30);
     const treffers = () => [...d.querySelectorAll('#mapTreffers .zoekrij .nm')].map((x) => x.firstChild.textContent).join();

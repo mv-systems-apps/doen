@@ -1816,3 +1816,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Twee bestaande DOM-mutaties vangt hun opgeslagen deel niet (ook niet op de vorige versie): "zoeken /: alleen archief
   geeft niets gevonden" (5zAL) en "zoekmenu: @ en = weer onderaan" (5zAH; de volgorde van ZOEKMENU bepaalt het menu niet
   meer). Te bekijken bij de volledige mutatierun.
+
+## 18hk — 1352962-002: zoektekens en meldingen (18 dec; review punten 1, 7, 8, 9, 13)
+- Punt 1 (keuze C): toevoegen met `.` (vandaag) en `:` (morgen) vooraan, te combineren met `^ ! -`; dan niet in Nieuw.
+  Een ander teken (`/ * & > [`, `.` en `:` samen) of `#` vooraan voegt niets toe en + is grijs (plusUit met toevoegKan,
+  in de kern). Een notitie met `.` of `:`: niets. Met een spatie vooraan is alles de naam.
+- Punt 7: "Niets gevonden" bij elk zoekteken (filterAan) op Lijsten, in het lijstscherm en in Gedaan.
+- Punt 8: `>` (Volgen) in het zoekmenu van het map- en lijstscherm (eerste rij zes iconen).
+- Punt 9: het aantal open vakjes ook in zoekRij (zoeken in alle mappen, map- en lijstscherm; o.vk).
+- Punt 13: "1 item staat nu in …" (de enige melding met een getal en een werkwoord).
+- Tests: kern toevoegKan; deel 5zG8; 5zFZ (één item), lijsten (mapschermmenu); mutaties.
+- 5zEK: de oude verwachting "met . voeg je niets toe" omgezet naar de nieuwe keuze (een actie voor vandaag).

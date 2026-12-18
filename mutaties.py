@@ -3,6 +3,9 @@ welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangri
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
 MUTATIES = [
+    ('toevoegKan: : wordt vandaag', "dag: tk.vandaag ? 0 : tk.morgen ? 1 : -1 };", "dag: tk.vandaag ? 0 : tk.morgen ? 0 : -1 };"),
+    ('toevoegKan: . en : samen mag', "!tk.vakjes && !(tk.vandaag && tk.morgen) &&", "!tk.vakjes &&"),
+    ('toevoegKan: # vooraan mag', " && !/^\\s*#/.test(tk.rest);", ";"),
     ('sneltoetsen: : en [ ontbreken in het overzicht', "['.  :  [', 'Vandaag, morgen, open vinkvakjes']", "['.', 'Vandaag']"),
   ('schoonNotitie: een losse # onderaan blijft staan', "(!uit[uit.length - 1] || uit[uit.length - 1] === '#' || uit[uit.length - 1] === '-')) uit.pop();", "(!uit[uit.length - 1] || uit[uit.length - 1] === '-')) uit.pop();"),
   ('schoonNotitie: een los streepje onderaan blijft staan', "uit[uit.length - 1] === '#' || uit[uit.length - 1] === '-')) uit.pop();", "uit[uit.length - 1] === '#')) uit.pop();"),

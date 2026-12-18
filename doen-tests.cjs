@@ -551,7 +551,7 @@ controle('vegen: elke rij uit VEEG_RIJ heeft touch-action pan-y (ook bij Inzoome
 });
 
 /* ================= kern: bestand en samenvoegen ================= */
-function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, openVakjes, VAKJES, vetWissel, vetDelen, lijstNiveau, zoekStukje, vormVan, ZOEK_VORM, notitieStukje, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
+function kern() { return require('./test-hulp.cjs').kernLaden(html, 'FORMAAT, handelingNaarNu, gedaanGrens, normNaam, zoekVorm, zoekTekens, openVakjes, VAKJES, toevoegKan, vetWissel, vetDelen, lijstNiveau, zoekStukje, vormVan, ZOEK_VORM, notitieStukje, schoonTekst, schoonNotitie, bolRegel, numRegel, vinkRegel, vinkWissel, bolTekst, vetDelen, bolEnter, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, bouwAfvinken, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, wezenWeg, tijdstipTekst, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inFilter, totVandaag, opMorgen, maandenTerug, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoeker, tagTelling, backupCsv, csvCel, lokaalStam, lokaalOpruimen, bestandsnaam, doelVan, backupNaam, GELDIG_DOEL, notitieLijst, bouwTerugGedaan, dubbeleIds, herhaalWoord, HERHAAL_BIJ, zetVolgendeWeek, filterBand'); }
 const K = kern();
 const NU = new Date(2026, 10, 21, 10, 0); // za 21-11-2026 10:00 lokale tijd
 /* Een bestand opbouwen: B({ items, archief, ... }) → JSON-tekst met versie. */
@@ -655,6 +655,11 @@ controle('elk zoekteken staat in het overzicht Sneltoetsen en zoektekens en in h
   const losse = [...zv.matchAll(/\['([^']*)', '/g)].map((m) => m[1]).join(' ').split(/\s+/), menu = [...zm.matchAll(/\['(.)', '/g)].map((m) => m[1]);
   const mis = [...tekens].filter((t) => !losse.includes(t) || !menu.includes(t));
   return gelijk(mis.join(''), '');
+});
+controle('toevoegKan: ^ ! - . : mogen (. vandaag, : morgen), andere tekens, . en : samen of # niet; spatie vooraan: alles is de naam (18 dec, review punt 1)', () => {
+  const k = (t) => { const x = K.toevoegKan(t); return x.kan + ':' + x.dag + ':' + x.tk.rest; };
+  return gelijk([': overleg', '. bel', '^!: x', '[WIP] rapport', '& x', '> x', '/ x', '.: x', '#tag', ' [WIP] rapport', ':) blij'].map(k).join('|'),
+    'true:1:overleg|true:0:bel|true:1:x|false:-1:WIP] rapport|false:-1:x|false:-1:x|false:-1:x|false:0:x|false:-1:#tag|true:-1:[WIP] rapport|true:1:) blij');
 });
 controle('openVakjes: alleen open vakjes ([ ]), niet afgevinkt ([x]), ook ingesprongen; zonder [ ] meteen 0 (17 dec)', () => gelijk(
   [K.openVakjes('a\n[ ] een\n[x] twee\n  [ ] drie'), K.openVakjes('geen'), K.openVakjes(''), K.openVakjes(null), K.openVakjes('[ ]zonder spatie erna'), K.openVakjes('tekst [ ] midden')].join(), '2,0,0,0,0,0'));
