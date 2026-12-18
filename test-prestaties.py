@@ -74,6 +74,27 @@ GROOT = """async () => {
   m('groot archief: synchroniseer zonder wachtrij', () => synchroniseer(schrijfBestand(window.__doen.model), [], new Date(), null));
   uit['bestand KB'] = Math.round(schrijfBestand(window.__doen.model).length / 1024);
   return uit; }"""
+# Vijf mappen met elk 5000 regels in Archief (18 dec, review punt 17): zoeken in alle mappen (Lijsten en Gedaan) en [.
+MAPPEN = """async () => {
+  const uit = {}; const m = (naam, f, voor) => { const ts = []; for (let i = 0; i < 3; i++) { if (voor && i) voor(); const t0 = performance.now(); f(); ts.push(performance.now() - t0); } ts.sort((a, b) => a - b); uit[naam] = Math.round(ts[1]); };
+  const lay = () => document.body.offsetHeight, v = datumTekst(new Date()), ids = [];
+  for (let j = 0; j < 4; j++) {
+    const id = 'pm00' + j; ids.push(id);
+    await handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Map ' + j } }]);
+    const hs = [];
+    for (let k = 0; k < 5000; k++) hs.push({ actie: 'archief', soort: 'archief', id: 'p' + j + String(k).padStart(4, '0'), naam: 'Gedaan ding ' + k, tijd: verschuif(v, -50 - Math.floor(k / 12), 'dag') + 'T11:' + String(k % 60).padStart(2, '0'), notitie: k % 3 ? '' : '[ ] vak ' + k });
+    await handelen(metDoel(hs, id));
+  }
+  uit['regels per map'] = ids.map((b) => { const mm = modelVan(b); return mm && mm.archief ? mm.archief.size : 0; }).join();
+  toonScherm('doen');
+  { const vak = document.getElementById('doenTekst'), t2 = (t) => { vak.value = t; vak.dispatchEvent(new Event('input')); lay(); };
+    m('vijf mappen: Lijsten zoeken "/ding 49"', () => t2('/ding 49')); m('vijf mappen: Lijsten zoeken "/d"', () => t2('/d')); m('vijf mappen: Lijsten zoeken "/["', () => t2('/[')); t2(''); }
+  gedaanOpenen('archief');
+  { const z = document.getElementById('gedaanZoek'), typ = (t) => { z.value = t; z.dispatchEvent(new Event('input')); tekenLog(); lay(); }; // tekenLog: het tekenen zelf (het vak wacht even)
+    const opnieuw = () => { gedaanStand.sleutel = ''; }; // elke meting echt tekenen (anders ziet tekenLog dezelfde sleutel)
+    m('vijf mappen: Gedaan zoeken "/ding 49"', () => typ('/ding 49'), opnieuw); m('vijf mappen: Gedaan zoeken "/["', () => typ('/['), opnieuw); typ(''); }
+  gedaanSluiten();
+  return uit; }"""
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
@@ -84,6 +105,7 @@ async def main():
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
         r = await pg.evaluate(MEET)
         groot = await pg.evaluate(GROOT)
+        mappen = await pg.evaluate(MAPPEN)
         await b.close()
     # Stap 8: per 50 per blok; grenzen zo'n 2,5x de stand daarna.
     GRENS = {'synchroniseer zonder wachtrij': 120, 'lezen + model': 100, 'Doen filter alles': 100, 'Doen filter nu': 100,
@@ -107,10 +129,20 @@ async def main():
                    'groot archief: synchroniseer zonder wachtrij': 400,
                    'groot archief: zoeken "/ding 49" (alle mappen)': 30, 'groot archief: zoeken "["': 30, 'groot archief: Lijsten zoeken "ding 49" (met het blok)': 60, 'groot archief: Lijsten zoeken "/d" (alle mappen)': 70}  # 17 dec: 2, 2, 18, 23 ms
     print(f"  groot archief: {groot.get('regels')} regels, {groot.get('maandkoppen')} maandkoppen, bestand {groot.get('bestand KB')} kB")
+    if mappen.get('regels per map') != '5000,5000,5000,5000': print('  FOUT de vier andere mappen hebben niet elk 5000 regels'); fout += 1
     if groot.get('regels', 0) < 5000 or groot.get('maandkoppen', 0) < 2: print('  FOUT het grote archief is niet opgebouwd (minder dan 5000 regels of geen maandkoppen)'); fout += 1
     for k, gr in GRENS_GROOT.items():
         ok = groot.get(k, 1e9) <= gr
         print(f"  {'ok  ' if ok else 'FOUT'} {k}: {groot.get(k)} ms (grens {gr})")
+        fout += 0 if ok else 1
+    # 18 dec, na eerst filteren (review punt 17): 26, 18, 39, 84, 60 ms (ervoor 34, 38, 54, 101, 86).
+    GRENS_MAPPEN = {'vijf mappen: Gedaan zoeken "/["': 70, 'vijf mappen: Gedaan zoeken "/ding 49"': 50, 'vijf mappen: Lijsten zoeken "/["': 100,
+                    'vijf mappen: Lijsten zoeken "/d"': 210, 'vijf mappen: Lijsten zoeken "/ding 49"': 150}
+    print(f"  vijf mappen: {mappen.get('regels per map')} regels in de andere mappen")
+    for k in sorted(x for x in mappen if x.startswith('vijf mappen')):
+        gr = GRENS_MAPPEN.get(k)
+        ok = gr is None or mappen.get(k, 1e9) <= gr
+        print(f"  {'ok  ' if ok else 'FOUT'} {k}: {mappen.get(k)} ms (grens {gr})")
         fout += 0 if ok else 1
     print('\n' + ('GEEN FOUTEN' if not fout else f'{fout} FOUT(EN)'))
     sys.exit(1 if fout else 0)

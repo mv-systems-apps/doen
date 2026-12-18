@@ -1863,3 +1863,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Punt 12: nagespeeld: een net afgevinkte regel die je ook via selecteren afrondt, schuift maar één keer door (de
   tweede afvinking doet niets). Geen codewijziging; deel 5zGB houdt het vast.
 - Tests: deel 5zGB; mutaties.
+
+## 18ho — 1352962-006: zoeklaag en prestaties (18 dec; review punten 15 en 17)
+- Punt 15 (keuze B): de gele laag in het naamveld gaat ook weg als het veld van plek verandert (offsetLeft/offsetTop);
+  het menu van de lijstknop bij scrollen blijft zoals het is tot de telefoontest van het flikkeren.
+- Punt 17: gedaanRegels(past) en gedaanRegelsVan(b, past) toetsen eerst op het ruwe record en stellen alleen de
+  treffers samen en sorteren die; gedaanPast één keer per zoekbeurt voor alle mappen. Het geheugen van openVakjes laat
+  bij meer dan VAKJES_MAX teksten alleen de oudste los (was: alles wissen).
+- Prestatietest: vijf mappen met elk 5000 regels in Archief (Lijsten en Gedaan, / en /[), met grenzen. Gemeten (4x
+  vertraagd), voor en na: Gedaan "/[" 34 en 26, "/ding 49" 38 en 18; Lijsten "/[" 54 en 39, "/d" 101 en 84, "/ding 49"
+  86 en 60 ms. De metingen van Gedaan tekenen nu echt (de sleutel van tekenLog leeg per meting); de oudere metingen
+  van zoeken in een groot archief in Gedaan (1-3 ms) meten het wachten van het vak, niet het tekenen.
+- Tests: kern (vakjesgeheugen), opmaak (zoeklaag na verschuiven), 5zGA met een archiefregel die niet past; mutaties.

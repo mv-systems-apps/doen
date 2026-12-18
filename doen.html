@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-xotLuvW6eN29PmCq9yaY2TBsegNlyJLaAorJdJaWipM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-ZbKd/zCzUdRrzHPG5iQroaDpmQeHvP5++GiF6fHHYIk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1120,7 +1120,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352962-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352962-006</div>
   </section>
 </main>
 
@@ -1596,15 +1596,15 @@ function vormVan(s) {
 const zoekStukje = (naam, notitie, q) => (q && notitie && vormVan(naam).indexOf(zoekVorm(q)) === -1 ? notitieStukje(notitie, q) : '');
 /* Het aantal open vinkvakjes ("[ ]") in een notitie: per tekst één keer geteld (eerst een snelle includes), daarna uit
    het geheugen; een andere tekst is een nieuwe sleutel. */
-const VAKJES = new Map();
+const VAKJES = new Map(), VAKJES_MAX = 5000;
 function openVakjes(t) {
   if (!t || t.indexOf('[ ]') === -1) return 0;
   let n = VAKJES.get(t);
   if (n === undefined) {
-    if (VAKJES.size > 5000) VAKJES.clear();
     n = 0;
     for (const regel of t.split('\n')) { const v = vinkRegel(regel); if (v && !v[0]) n++; }
     VAKJES.set(t, n);
+    if (VAKJES.size > VAKJES_MAX) VAKJES.delete(VAKJES.keys().next().value); // het oudste eruit, niet alles (review punt 17)
   }
   return n;
 }
@@ -6787,20 +6787,25 @@ function gedaanAantal() {
   for (const a of notities) if (!a.open && a.klaar && !lijstenStand.vertrekt.has(a.id)) n++;
   return n;
 }
-function gedaanRegels() {
+/* past (zoeken, review punt 17): alleen de regels die passen, eerst getoetst op het ruwe record (naam, notitie, volg,
+   herhaal), zodat alleen de treffers worden samengesteld en gesorteerd. */
+function gedaanRegels(past) {
   const m = huidigModel(), uit = [];
-  for (const a of acties.concat(notities)) if (!a.open && a.klaar && !lijstenStand.vertrekt.has(a.id)) uit.push(Object.assign(archiefVelden(m, a.rec), { id: a.id, bron: 'item', a, volg: a.rec.volg === '1' }));
-  if (m.archief) for (const x of m.archief.values()) uit.push(x);
-  return uit.sort((x, y) => (x.tijd < y.tijd ? 1 : x.tijd > y.tijd ? -1 : x.id < y.id ? -1 : 1));
+  for (const a of acties.concat(notities)) {
+    if (a.open || !a.klaar || lijstenStand.vertrekt.has(a.id) || (past && !past(a.rec))) continue;
+    uit.push(Object.assign(archiefVelden(m, a.rec), { id: a.id, bron: 'item', a, volg: a.rec.volg === '1' }));
+  }
+  if (m.archief) for (const x of m.archief.values()) if (!past || past(x)) uit.push(x);
+  return uit.sort(gedaanVolgorde);
 }
 /* De gedane regels van een map (gedane items en het archief), nieuwste eerst; de gekozen map via gedaanRegels. */
 const gedaanVolgorde = (x, y) => (x.tijd < y.tijd ? 1 : x.tijd > y.tijd ? -1 : x.id < y.id ? -1 : 1);
-function gedaanRegelsVan(b) {
-  if ((b || '') === (gekozen || '')) return gedaanRegels();
+function gedaanRegelsVan(b, past) {
+  if ((b || '') === (gekozen || '')) return gedaanRegels(past);
   const m = b ? modelVan(b) : centraalModel; if (!m) return [];
   const uit = [];
-  for (const r of m.items.values()) if (isGedaan(r)) uit.push(Object.assign(archiefVelden(m, r), { id: r.id, bron: 'item', volg: r.volg === '1' }));
-  if (m.archief) for (const x of m.archief.values()) uit.push(x);
+  for (const r of m.items.values()) if (isGedaan(r) && (!past || past(r))) uit.push(Object.assign(archiefVelden(m, r), { id: r.id, bron: 'item', volg: r.volg === '1' }));
+  if (m.archief) for (const x of m.archief.values()) if (!past || past(x)) uit.push(x);
   return uit.sort(gedaanVolgorde);
 }
 /* Gedaan van een andere map (zoeken in alle mappen, review punt 3 en 4): de functies voor een gedane regel krijgen de
@@ -11244,7 +11249,7 @@ function tekenAlleZoeken(doel, tk) {
   if (tk.teken + q !== alleZoek.q) { alleZoek.q = tk.teken + q; alleZoek.max = perKeer; }
   const tekst = !!schoonTekst(q);
   if (!tekst && !tk.fav && !filterAan(tk)) return;
-  const past = tekst ? zoeker(q) : () => true;
+  const past = tekst ? zoeker(q) : () => true, gp = gedaanPast(tk); // gp: één keer voorbereid, voor alle mappen
   let getoond = 0, niet = 0, totaal = 0;
   const secties = [];
   for (const b of zoekVolgorde()) {
@@ -11254,7 +11259,7 @@ function tekenAlleZoeken(doel, tk) {
     /* Zonder zoektekst alleen wat open is (gedaan zoek je op naam). */
     const gevonden = Array.from(m.items.values()).filter((r) => filterPast(tk, r) && past(r.naam, r.notitie || '') && (tekst || !isGedaan(r)));
     /* Gedaan: de gedane regels van die map, met dezelfde zoekfunctie als Gedaan (gedaanPast). */
-    const arch = tekst || tk.volg || tk.vakjes ? gedaanRegelsVan(b).filter(gedaanPast(tk)) : [];
+    const arch = tekst || tk.volg || tk.vakjes ? gedaanRegelsVan(b, gp) : [];
     const open = gevonden.filter((r) => !isGedaan(r)).sort((x, y) => SORTEER.compare(x.naam, y.naam));
     if (!open.length && !arch.length) continue;
     secties.push([b, m, open, arch]);
@@ -11370,7 +11375,7 @@ function zoekQNu() {
 }
 /* Het naamveld kan zelf niets markeren: een laag achter het vak met dezelfde tekst, letter, maten en afbreking
    (overgenomen van het vak zoals de browser het toont), alleen het geel te zien; het vak erboven doorzichtig. Bij de
-   eerste wijziging, of als het vak een andere maat krijgt, gaat de laag weg. */
+   eerste wijziging, of als het vak een andere maat of plek krijgt, gaat de laag weg. */
 const LAAG_STIJL = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'wordSpacing', 'lineHeight',
   'textIndent', 'textTransform', 'textAlign', 'whiteSpace', 'overflowWrap', 'wordBreak', 'tabSize',
   'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
@@ -11386,10 +11391,12 @@ function zoekLaag(vak, q) {
   if (!laag.querySelector('mark')) return;
   vak.before(laag); vak.classList.add('opzoeklaag'); // eerst erin: dan is het veld de plek waartegen de laag staat
   Object.assign(laag.style, { left: vak.offsetLeft + 'px', top: vak.offsetTop + 'px', width: vak.offsetWidth + 'px', height: vak.offsetHeight + 'px' });
-  const w = vak.offsetWidth, h = vak.offsetHeight;
+  const w = vak.offsetWidth, h = vak.offsetHeight, x = vak.offsetLeft, y = vak.offsetTop;
   const weg = () => { laag.remove(); vak.classList.remove('opzoeklaag'); vak.removeEventListener('input', weg); };
   laag.weg = weg;
-  vak.addEventListener('input', weg); bijFormaatBij(laag, () => { if (vak.offsetWidth !== w || vak.offsetHeight !== h) weg(); });
+  /* Een andere maat of plek in het veld (review punt 15): de laag past niet meer, dus weg. */
+  const anders = () => vak.offsetWidth !== w || vak.offsetHeight !== h || vak.offsetLeft !== x || vak.offsetTop !== y;
+  vak.addEventListener('input', weg); bijFormaatBij(laag, () => { if (anders()) weg(); });
 }
 /* Eén zoekfunctie voor gedane regels (Lijsten, zoeken in alle mappen, Gedaan): de tekst zoals overal (zoeker: naam en
    notitie, # op tags), > alleen wat je volgt, & alleen herhalend. Tekens die bij gedane regels niets betekenen (^ ! -
@@ -11456,7 +11463,7 @@ function tekenGedaanAlle(lijstEl, zicht) {
   for (const b of zoekVolgorde()) {
     if (zicht.tk.fav && !(b && favNr(centraalModel.mappen.get(b)))) continue;
     if (b && !modelVan(b)) { niet++; continue; }
-    const tr = gedaanRegelsVan(b).filter((x) => zicht.past(x));
+    const tr = gedaanRegelsVan(b, zicht.past);
     for (const x of tr) treffers.push(x);
     const rs = tr.filter((x) => gedaanInFilter(x, zicht.herhaal, zicht.volg));
     if (!rs.length) continue;
@@ -11689,7 +11696,7 @@ function tekenLijstenKern() {
     if (titel && !(o && o.leeg)) eerste = false;
   }
   /* Zoeken (of de vlag >): onderaan het blok Gedaan / Archief met de gevonden gedane regels (gedaanPast, zoals Gedaan). */
-  const gedaanRs = z || tk.volg || tk.vakjes ? gedaanRegels().filter(gedaanPast(tk)) : [], inGedaan = gedaanRs.length;
+  const gedaanRs = z || tk.volg || tk.vakjes ? gedaanRegels(gedaanPast(tk)) : [], inGedaan = gedaanRs.length;
   if (!blokken.length && !inGedaan) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = z || filterAan({ ...tk, prio: '' }) ? 'Niets gevonden' : tk.prio ? 'Niets ' + PRIO_NAAM[tk.prio] + 's' : 'Geen acties of notities'; doel.appendChild(p); }
   if (inGedaan) gedaanZoekBlok(doel, gedaanRs, tk.rest);
   /* De regel naar Gedaan: alleen als er anders geen gewone weg is (tabbalk uit en geen doosje in de titelbalk). */

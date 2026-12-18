@@ -802,7 +802,8 @@ module.exports = async () => {
     await maakMap(w, d, 'Zzz'); const zzz = w.__doen.gekozen;
     const t = w.datumTekst(new Date()) + 'T09:00', max = w.eval('perKeer');
     w.__doen.handelen(w.__doen.metDoel(Array.from({ length: max }, (_, i) => ({ actie: 'nieuw', soort: 'item', id: 'za' + String(i).padStart(3, '0'), velden: { naam: 'Bel ' + i } })), aaa));
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'zz001', velden: { naam: 'Bel gedaan', klaar: t } }], zzz)); await stil(80);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'zz001', velden: { naam: 'Bel gedaan', klaar: t } },
+      { actie: 'archief', soort: 'archief', id: 'zz9001', naam: 'Kast opruimen', tijd: t }], zzz)); await stil(80); // in Archief, past niet bij bel
     w.eval('kiesMap(' + JSON.stringify(aaa) + ')'); await stil(60); // Aaa (met de open treffers) eerst
     d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'"); w.__doen.tekenLijsten(); await stil(30);
     const vak = d.getElementById('doenTekst'); vak.value = '/bel'; vak.dispatchEvent(new w.Event('input')); await rust(400);

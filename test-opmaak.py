@@ -1650,12 +1650,15 @@ async def main():
             const los = new Set(), ae = vak.addEventListener.bind(vak), re = vak.removeEventListener.bind(vak);
             vak.addEventListener = (t, f, o) => { if (t === 'input') los.add(f); ae(t, f, o); }; vak.removeEventListener = (t, f, o) => { los.delete(f); re(t, f, o); };
             zoekLaag(vak, 'gras'); zoekLaag(vak, 'gras'); uit.luister = los.size; delete vak.addEventListener; delete vak.removeEventListener;
+            /* 18 dec (review punt 15): het veld verschuift zonder een andere maat: de laag gaat weg; daarna weer tekenen. */
+            vak.style.marginTop = '6px'; window.dispatchEvent(new Event('resize')); await w(); uit.verschoven = !document.querySelector('.zoeklaag');
+            vak.style.marginTop = ''; await w(); zoekLaag(vak, 'gras');
             vak.value += '!'; vak.dispatchEvent(new Event('input')); uit.weg = !document.querySelector('.zoeklaag') && getComputedStyle(vak).backgroundColor !== 'rgba(0, 0, 0, 0)'; }
           window.__doen.actieDicht(); await w(); const k = document.querySelector('#keuze .knop'); if (k) [...document.querySelectorAll('#keuze .knop')].pop().click(); await w();
           handelen(metDoel([{ actie: 'zet', soort: 'item', id: 'ac1', veld: 'naam', oud: window.__doen.acties.find((x) => x.id === 'ac1').naam, nieuw: oud }], a.b)); v.value = ''; v.dispatchEvent(new Event('input')); await w();
           return JSON.stringify(uit); }''')
         lg = json.loads(r)
-        check('gevonden tekst in het naamveld: de laag precies onder het vak (plek, maat, letter, afbreking), het vak doorzichtig, geel op twee regels, weg na een wijziging (17 dec); opnieuw tekenen laat één luisteraar over (18 dec)', lg.get('luister') == 1 and lg.get('laag') and lg.get('plek') == '0,0,0,0' and lg.get('hoog') and lg.get('letter') and lg.get('vak') == 'rgba(0, 0, 0, 0)' and lg.get('marks') == 2 and lg.get('regels') in (1, 2) and lg.get('binnen') and lg.get('weg'), r)
+        check('gevonden tekst in het naamveld: de laag precies onder het vak (plek, maat, letter, afbreking), het vak doorzichtig, geel op twee regels, weg na een wijziging (17 dec); opnieuw tekenen laat één luisteraar over, verschoven: weg (18 dec)', lg.get('luister') == 1 and lg.get('verschoven') and lg.get('laag') and lg.get('plek') == '0,0,0,0' and lg.get('hoog') and lg.get('letter') and lg.get('vak') == 'rgba(0, 0, 0, 0)' and lg.get('marks') == 2 and lg.get('regels') in (1, 2) and lg.get('binnen') and lg.get('weg'), r)
         # Filters (review 4 dec): alleen het gekozen filter een vlak, in Doen en bij Standaardfilter; geen tint meer in de code.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const bg = (e) => getComputedStyle(e).backgroundColor;
           window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w(); const f = [...document.querySelectorAll('.filter')].map((e) => e.getAttribute('aria-pressed') + ':' + (bg(e) === 'rgba(0, 0, 0, 0)' ? 'leeg' : 'vlak'));
