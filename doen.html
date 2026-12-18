@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-52qMHeuopsUVDCOvAyMOGK/DBm1MeYIMllONC64m/qY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b1g+qzmpTtRkqBU9AqzJuNHU3cnsk7yDcfIEHiP2Dsk=' 'sha256-/m76k8VEc3c8sA8XzbAeviqk+ri3IolQ1h1BUG+FKQI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -952,7 +952,7 @@
 <body>
 <header>
   <!-- Het menu van de titelbalk met het toetsenbord of een schermlezer (review 7 dec): pas zichtbaar met focus. -->
-  <button id="kopMenuKnop" class="opfocus" type="button" aria-haspopup="menu" aria-controls="sorteerMenu">Menu</button>
+  <button id="kopMenuKnop" class="opfocus" type="button" aria-haspopup="menu" aria-controls="sorteerMenu" aria-expanded="false">Menu</button>
   <button class="merk" id="kopMap" type="button" aria-label="Map kiezen">
     <!-- Het app-icoon (cirkel met vinkje) in de kop. -->
     <svg class="appic kl-kop-licht" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.6 12.3l2.4 2.4 4.4-4.8"></path></svg>
@@ -1120,7 +1120,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352962-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352962-003</div>
   </section>
 </main>
 
@@ -7457,10 +7457,22 @@ const lijstRijSleutel = (rij) => (rij.dataset.b || gekozen) + ':' + rij.dataset.
 /* De focus na een verdwenen regel (Lijsten): de regel met de focus onthouden (en de volgorde van dat moment). Is hij na
    het tekenen weg (verwijderd, afgerond, naar een andere lijst of map), dan geldt de volgende regel, bij de laatste de
    regel erboven. Staat de focus daarna nergens, dan krijgt die regel hem: na het tekenen, na een menu en na een venster
-   of deelscherm. */
+   of deelscherm. Haal je de focus zelf weg (ernaast klikken, naar het zoekvak), dan vergeet de app de regel: een
+   volgende tekenbeurt (ook na een sync) zet hem er niet meer op (review punt 2). */
 const rijFocus = { sleutel: '', volg: [] };
 const rijSleutels = () => [...$('doenLijst').querySelectorAll('.actierij')].map(lijstRijSleutel);
-$('doenLijst').addEventListener('focusin', (e) => { const r = e.target.closest('.actierij'); if (!r) return; const k = lijstRijSleutel(r); if (k !== rijFocus.sleutel) { rijFocus.sleutel = k; rijFocus.volg = rijSleutels(); } });
+$('doenLijst').addEventListener('focusin', (e) => {
+  const r = e.target.closest('.actierij'); if (!r) return;
+  const k = lijstRijSleutel(r); if (k !== rijFocus.sleutel) { rijFocus.sleutel = k; rijFocus.volg = rijSleutels(); }
+});
+/* Weg uit de lijst: vergeten, behalve als de regel zelf verdween (tekenen) of de focus naar zijn menu, een venster of
+   de selectiebalk ging (dan komt hij daarna terug). */
+$('doenLijst').addEventListener('focusout', (e) => {
+  if (!e.target.isConnected) return;
+  const n = e.relatedTarget;
+  if (n && ($('doenLijst').contains(n) || n.closest('.rijmenu, #keuze, #deel, .selbalk'))) return;
+  rijFocus.sleutel = '';
+});
 function rijFocusNaTekenen() {
   const s = rijFocus.sleutel; if (!s) return;
   const nu = rijSleutels(), oud = rijFocus.volg; rijFocus.volg = nu;
@@ -7645,7 +7657,7 @@ function lijstenKiesMeer(knop) {
     [svgIcoon(FILTER_PAD.ooit(), KLEUR.grijs, 22), 'Zonder datum', dag('', 'zonder datum'), 'zonder'], '-'] : [])
     .concat(gekozen && modelVan(gekozen) ? [[MENU_IC.lijst(), 'Welke lijst?', lijstenKiesLijst, 'lijst']] : [])
     .concat(centraalModel && centraalModel.mappen.size ? [[MENU_IC.map(), 'Welke map?', lijstenKiesMap, 'map']] : []);
-  rijMenuOpen($('lijstSelBalk'), kr.left, kr.bottom + 2, null, keuzes);
+  rijMenuOpen(knop, kr.left, kr.bottom + 2, null, keuzes);
 }
 /* De knop in de kop van een leesvenster: direct links van het kruisje; zonder notitie uitgeschakeld. */
 function tekstKnopBij(k, naam, notitie, dag) {
@@ -8194,8 +8206,9 @@ $('midden').addEventListener('pointercancel', (e) => {
 /* Op de laptop, waar je niet veegt en niet lang indrukt: de rechtermuisknop geeft een klein menu met Lezen en
    (in een map) Welke lijst?; op een map of lijst alleen Lezen. Op een telefoon meldt Android lang indrukken ook als contextmenu: geen menu; daar komt
    Welke lijst? van de eigen timer (rijLang), niet hiervan (anders twee keer). */
-const rijMenu = { el: null, terug: null, naDicht: null, houd: false }; // naDicht: wat er na het sluiten nog moet (het notitiemenu); houd: zie rijMenuOpen
-function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.remove(); rijMenu.el = null; rijMenu.houd = false; const t = rijMenu.terug, na = rijMenu.naDicht; rijMenu.terug = null; rijMenu.naDicht = null; if (t && t.isConnected) t.focus({ preventScroll: true }); if (na) na(); setTimeout(rijFocusHerstel, 0); } } // na de keuze (die tekent eerst): de focus op een regel als hij nergens staat
+const rijMenu = { el: null, terug: null, naDicht: null, houd: false, knop: null }; // naDicht: wat er na het sluiten nog moet (het notitiemenu); houd: zie rijMenuOpen
+function rijMenuDicht() { if (rijMenu.el) { menuLaagDicht('rij'); rijMenu.el.remove(); rijMenu.el = null; rijMenu.houd = false;
+  if (rijMenu.knop) { rijMenu.knop.setAttribute('aria-expanded', 'false'); rijMenu.knop = null; } const t = rijMenu.terug, na = rijMenu.naDicht; rijMenu.terug = null; rijMenu.naDicht = null; if (t && t.isConnected) t.focus({ preventScroll: true }); if (na) na(); setTimeout(rijFocusHerstel, 0); } } // na de keuze (die tekent eerst): de focus op een regel als hij nergens staat
 /* Het menu: wat naar rechts en naar links vegen doen (Instellingen › Vegen; Niets niet, dubbel één keer), en bij een open
    item daaronder vastzetten, belangrijk en onbelangrijk (de tekst zegt wat een klik doet). Een map of lijst: Lezen. */
 /* Icoontjes in het menu en bij de muis (nagemeten): elke tekening 15–17 px op zijn langste kant; het menu toont ze in hun eigen maat. */
@@ -8319,6 +8332,8 @@ function rijMenuOpen(r, x, y, act, klaar, houd) {
   m.style.left = Math.max(8, Math.min(px, window.innerWidth - mr.width - 8)) + 'px';
   m.style.top = Math.max(8, Math.min(py, window.innerHeight - mr.height - 8)) + 'px';
   rijMenu.el = m; rijMenu.terug = r.querySelector('.tekstknop') || null; menuLaagOpen('rij', rijMenuDicht);
+  /* Geopend vanaf een knop met een menu (Meer, de lijstknop, prioriteit): die meldt open en krijgt na sluiten de focus. */
+  if (r.matches('[aria-haspopup="menu"]')) { rijMenu.knop = r; r.setAttribute('aria-expanded', 'true'); if (!houd) rijMenu.terug = r; }
   rijMenu.houd = !!houd;
   if (houd) { for (const ev of ['pointerdown', 'mousedown']) m.addEventListener(ev, (e) => e.preventDefault()); return; }
   (m.querySelector('button:not(.mic)') || m.querySelector('button')).focus({ preventScroll: true }); // de eerste regel, niet de iconen erboven
@@ -10609,6 +10624,9 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   const code = REGEL_TOETS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  /* Alleen op een regel met een zichtbare focusrand (met het toetsenbord gekozen); anders gaat een letter naar het
+     zoekvak en doet Delete niets (review punt 2). */
+  if (code && !el.matches(':focus-visible')) { if (vak && e.key.length === 1) vak.focus(); return; }
   if (code) { e.preventDefault(); const doe = regelKeuze(rij, code); if (doe) { doe(); daarna(0); } }
 });
 /* Alt+? (met Shift): het overzicht van de sneltoetsen. */
@@ -10714,6 +10732,7 @@ function titelMenuDicht() {
   const m = $('sorteerMenu');
   if (m.hidden) return;
   m.hidden = true; m.textContent = ''; menuLaagDicht('titel');
+  $('kopMenuKnop').setAttribute('aria-expanded', 'false');
 }
 /* Na het menu de focus terug waar hij was (met het toetsenbord geopend). */
 const kopMenu = { terug: null };
@@ -10770,6 +10789,7 @@ function titelMenu(toetsen, x) {
   const vw = document.documentElement.clientWidth;
   m.style.top = Math.round(document.querySelector('header').getBoundingClientRect().bottom + 4) + 'px';
   m.hidden = false; menuLaagOpen('titel', () => { titelMenuDicht(); kopMenuTerug(); }); // terug of Escape: de focus terug op de kop
+  $('kopMenuKnop').setAttribute('aria-expanded', 'true');
   const b = m.offsetWidth || 230; // pas zichtbaar te meten
   m.style.left = Math.round(Math.max(8, x == null ? vw - 8 - b : Math.min(vw - 8 - b, x - b / 2))) + 'px';
   if (toetsen) (m.querySelector('[aria-checked="true"]') || m.querySelector('button')).focus();

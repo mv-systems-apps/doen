@@ -1827,3 +1827,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Punt 13: "1 item staat nu in …" (de enige melding met een getal en een werkwoord).
 - Tests: kern toevoegKan; deel 5zG8; 5zFZ (één item), lijsten (mapschermmenu); mutaties.
 - 5zEK: de oude verwachting "met . voeg je niets toe" omgezet naar de nieuwe keuze (een actie voor vandaag).
+
+## 18hl — 1352962-003: focus (18 dec; review punten 2 en 11)
+- Punt 2 (keuze B): de app vergeet de regel met de focus als je hem zelf weghaalt (focusout naar buiten de lijst, niet
+  naar zijn menu, een venster, het deelscherm of de selectiebalk, en niet als de regel zelf verdween); een tekenbeurt
+  (ook na een sync) zet de focus dan niet meer terug. Delete, U I L R en ^ ! - werken alleen op een regel met een
+  zichtbare focusrand (:focus-visible); anders gaat een letter naar het zoekvak en doet Delete niets.
+- Punt 11: een knop met een menu (Meer in de selectiebalk, de lijstknop, prioriteit) meldt open en dicht
+  (aria-expanded) en krijgt na sluiten de focus terug (niet in de houd-stand op de telefoon); de knop Menu van de
+  titelbalk meldt het ook.
+- Tests: deel 5zG9 (de rand nagebootst: jsdom kent geen muis); mutaties. De bestaande mutatie "lijsttoetsen: ook op een
+  regel gaat typen naar het zoekvak" is in jsdom niet te vangen (zoekVak heeft daar geen offsetParent).

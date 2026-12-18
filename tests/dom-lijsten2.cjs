@@ -746,6 +746,52 @@ module.exports = async () => {
     controle('lijstscherm : zonder treffers: "Niets gevonden" (punt 7)', /Niets gevonden/.test(d.getElementById('mapScherm').textContent), d.getElementById('mapScherm').textContent.slice(0, 120));
     w.close();
   }
+  /* 5zG9. Review 18 dec. Punt 2: haal je de focus zelf van een regel (ernaast, het zoekvak), dan zet een volgende
+     tekenbeurt (ook na een sync) hem er niet meer op; verdwijnt de regel, dan wel de volgende. Punt 11: Meer in de
+     selectiebalk en de knop Menu van de titelbalk melden open en dicht (aria-expanded); na Escape de focus terug op Meer. */
+  if (deel('5zG9 focus vergeten na weghalen, menuknoppen melden open (18 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(1200); const d = w.document;
+    await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
+    w.__doen.handelen(w.__doen.metDoel(['Aap', 'Beer', 'Cavia'].map((n, i) => ({ actie: 'nieuw', soort: 'item', id: 'fz00' + i, velden: { naam: n } })), huis)); await stil(60);
+    d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'"); w.__doen.tekenLijsten(); await stil(30);
+    const knop = (id) => d.querySelector('#doenLijst .actierij[data-id="' + id + '"] .tekstknop');
+    const opRij = () => { const a = d.activeElement; return a && a.closest && a.closest('.actierij') ? a.closest('.actierij').dataset.id : ''; };
+    knop('fz000').focus(); await stil(10); knop('fz000').blur(); await stil(10);
+    w.__doen.tekenLijsten(); await stil(40);
+    controle('focus weggehaald, daarna tekenen (zoals na een sync): geen regel met de focus', opRij() === '', opRij());
+    knop('fz001').focus(); await stil(10);
+    d.getElementById('doenTekst').focus(); await stil(10); w.__doen.tekenLijsten(); await stil(40);
+    controle('naar het zoekvak, daarna tekenen: de focus blijft in het zoekvak', d.activeElement === d.getElementById('doenTekst'));
+    knop('fz001').focus(); await stil(10);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'weg', soort: 'item', id: 'fz001' }], huis)); w.__doen.tekenLijsten(); await stil(60);
+    controle('de regel met de focus verdwijnt: de focus op de volgende (Cavia)', opRij() === 'fz002', opRij());
+    /* Toetsen alleen bij een zichtbare focusrand: jsdom kent geen muis of toetsenbord, dus de rand nagebootst (zonder rand:
+       :focus-visible past niet). Zonder rand doet Delete niets en gaat een letter naar het zoekvak. */
+    const echt = w.Element.prototype.matches;
+    w.Element.prototype.matches = function (sel) { return sel === ':focus-visible' ? false : echt.call(this, sel); };
+    knop('fz002').focus(); await stil(10);
+    knop('fz002').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); await stil(60);
+    const blijft = !!knop('fz002');
+    knop('fz002').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'u', bubbles: true })); await stil(30);
+    const nietUit = !w.eval('modelVan(' + JSON.stringify(huis) + ')').items.get('fz002').uitgesteld; // jsdom kent geen zichtbaar zoekvak (offsetParent)
+    w.Element.prototype.matches = echt;
+    knop('fz002').focus(); await stil(10);
+    knop('fz002').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); await stil(60);
+    controle('zonder zichtbare rand: Delete en U doen niets; met rand verwijdert Delete', blijft && nietUit && !knop('fz002'), [blijft, nietUit, !knop('fz002')].join());
+    { const b = [...d.querySelectorAll('.melding button')].find((x) => x.textContent.includes('Ongedaan')); if (b) b.click(); await stil(60); }
+    w.eval('lijstenKiesStart()'); await stil(30); w.eval('lijstenStand').kies.add(huis + ':fz000'); w.eval('lijstenKiesBij()'); await stil(10);
+    const meer = d.querySelector('#lijstSelBalk .selmeer');
+    meer.focus(); meer.click(); await stil(30);
+    const open = meer.getAttribute('aria-expanded');
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(30);
+    controle('Meer: aria-expanded true als het menu open is; na Escape false en de focus terug op Meer', open === 'true' && meer.getAttribute('aria-expanded') === 'false' && !d.querySelector('.rijmenu') && d.activeElement === meer, [open, meer.getAttribute('aria-expanded'), d.activeElement && d.activeElement.className].join());
+    w.eval('lijstenKiesStop()'); await stil(30);
+    const km = d.getElementById('kopMenuKnop'); km.click(); await stil(30);
+    const o2 = km.getAttribute('aria-expanded'); w.eval('titelMenuDicht()'); await stil(20);
+    controle('de knop Menu van de titelbalk: aria-expanded true en daarna false', o2 === 'true' && km.getAttribute('aria-expanded') === 'false', o2 + ' ' + km.getAttribute('aria-expanded'));
+    w.close();
+  }
   if (deel('5zFW gevonden tekst markeren (17 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
