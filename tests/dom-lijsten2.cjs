@@ -499,7 +499,7 @@ module.exports = async () => {
     controle('gevonden in de notitie: het stukje rond de treffer onder de naam', /kozijn 120/.test(not('zn001')) && !!rij('zn001').querySelector('.notitie.stukje'), not('zn001'));
     w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'zn003', velden: { naam: 'Deur', notitie: 'Intro\n- hang bestellen bij leverancier' } }]); w.__doen.afgeleid();
     await typ('leverancier');
-    controle('het stukje houdt de opmaak: een lijstregel met een bolletje, niet met "- " (17 dec, gemeld)', not('zn003').startsWith(w.eval('BOL')) && /hang bestellen/.test(not('zn003')), not('zn003'));
+    controle('het stukje houdt de opmaak: een lijstregel met een bolletje, niet met "- " (17 dec, gemeld)', not('zn003').startsWith(w.eval('BOLLEN[0]')) && /hang bestellen/.test(not('zn003')), not('zn003'));
     await typ('');
     controle('zoekvak leeg: weer het begin van de notitie', not('zn001') === 'Eerste regel' || /^Eerste regel/.test(not('zn001')), not('zn001'));
     w.close();

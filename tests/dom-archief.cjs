@@ -6,7 +6,7 @@ const { maakMap, html, slaap, stil, rust, deel, controle, onedrive, start, datum
    en de filters zetten na elke keer tekenen alle dichte koppen open (startOud); de koppen zelf: delen 5zAJ en 5zFH. */
 const startOud = async (...a) => {
   const w = await start(...a);
-  w.eval("(() => { const echt = tekenLog; tekenLog = function () { for (let i = 0; i < 3; i++) { echt.apply(this, arguments); const dicht = [...document.querySelectorAll('#scherm-gedaan .gedaanlijst section')].filter((g) => g.querySelector(':scope > .klapkop [aria-expanded=\"false\"], :scope > [aria-expanded=\"false\"]')); if (!dicht.length) return; const an = gedaanAnders(); for (const g of dicht) { const k = g.dataset.groep; if (an.has(k)) an.delete(k); else an.add(k); } } }; })()");
+  w.eval("(() => { const echt = tekenLog; tekenLog = function () { for (let i = 0; i < 3; i++) { echt.apply(this, arguments); const dicht = [...document.querySelectorAll('#scherm-gedaan .gedaanlijst section')].filter((g) => g.querySelector(':scope > .klapkop [aria-expanded=\"false\"], :scope > [aria-expanded=\"false\"]')); if (!dicht.length) return; const an = gedaanStand.anders; for (const g of dicht) { const k = g.dataset.groep; if (an.has(k)) an.delete(k); else an.add(k); } } }; })()");
   return w;
 };
 module.exports = async () => {

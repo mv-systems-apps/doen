@@ -5,6 +5,18 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
+/* Vaste klok: de tests draaien alsof het 12:00 is (vandaag, of DATUM=jjjj-mm-dd), en de tijd loopt vanaf daar door.
+   Zo maakt het niet uit wanneer de reeks draait (ook niet over middernacht), en kun je een lastige dag kiezen
+   (DATUM=2026-12-28 voor een maandag, 2026-12-31 voor de jaarwisseling). Geldt voor de tests en voor elk venster. */
+const KLOK_VOOR = (() => {
+  if (global.Date.__vast) return global.Date.__vast;
+  const doel = process.env.DATUM ? new Date(process.env.DATUM + 'T12:00:00') : new Date();
+  if (!process.env.DATUM) doel.setHours(12, 0, 0, 0);
+  const voor = doel.getTime() - Date.now(), E = global.Date;
+  class D extends E { constructor(...a) { if (a.length) super(...a); else super(E.now() + voor); } static now() { return E.now() + voor; } }
+  D.__vast = voor; global.Date = D;
+  return voor;
+})();
 const APP = process.env.APP || path.join(__dirname, '..', 'doen.html');
 const html = fs.readFileSync(APP, 'utf8');
 /* Een nieuwe map kiezen na + (29 nov: + blijft in Mappen): tik op het mapicoon van de regel met die naam. */
@@ -279,7 +291,7 @@ async function start(od, vooraf, gedeeld, adres) {
       w.scrollTo = () => {};
       w.console.error = () => {};
       /* od.klokVoor (ms): de klok van dit apparaat loopt zoveel voor (review punt 10). */
-      if (od.klokVoor) { const E = w.Date, voor = od.klokVoor; class D extends E { constructor(...a) { if (a.length) super(...a); else super(E.now() + voor); } static now() { return E.now() + voor; } } w.Date = D; }
+      { const E = w.Date, voor = KLOK_VOOR + (od.klokVoor || 0); class D extends E { constructor(...a) { if (a.length) super(...a); else super(E.now() + voor); } static now() { return E.now() + voor; } } w.Date = D; }
     }
   });
   const w = dom.window;

@@ -1800,3 +1800,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   5 ms; archief 1-2, 18-21, 23-28 ms. Grenzen zo'n 2,5x.
 - Eenmalig met N=20000 acties (bestand 1,7 MB): zoeken 30-126 ms (: het traagst), filters 135-244 ms, lezen + model
   560 ms, synchroniseer 716-800 ms. Grenzen gelden voor 2000; de zware meting is niet vast in de reeks.
+
+## 18hj — 1352962-001: modulair, opruimen, vaste klok (18 dec; review punten 18-21 en 23)
+- Inhoudsopgave bovenin het script en twee blokken met een vaste kop: Zoektekens (in de kern: zoekTekens, zoeker,
+  vormVan, openVakjes) en Zoeken (alle mappen, @ = *, blok Gedaan / Archief, markeren, zoekLaag, vakjesIn, zoekmenu).
+  Alleen verplaatst en opgeknipt tot regels van hooguit 160 tekens; TEKEN_VELD vervangt de rij else-ifs in zoekTekens
+  en tekensTekst. ARCHITECTUUR.md als startpunt; README verwijst ernaar.
+- Opgeruimd: gedaanZoekVorm/gedaanZoekGeheugen, gedaanAnders en BOL (ongebruikt); één mapkop (zoekMapSectie),
+  nietDoorzocht en leegRegel voor beide zoekvormen; het zoekmenu krijgt rijen als lijst van rijen (geen '|'); de
+  lokale lijst in lijstenKiesMeer heet metActies; zoekLaag ruimt een vorige laag met zijn luisteraar op (het
+  notitieveld van het bewerkscherm is steeds nieuw, daar was geen lek); vakjesIn zonder overbodige controle.
+- Commentaren bijgewerkt (Escape, zoektekens, filterPast, zoekmenu, tekensTekst).
+- Tests: kern (blokken, ongebruikte namen), opmaak (één luisteraar na opnieuw tekenen); DOM-tests op een vaste klok
+  (hulp-dom: 12:00 van vandaag of DATUM), deel 5zG7; mutatie-ankers bijgewerkt.
+- Twee bestaande DOM-mutaties vangt hun opgeslagen deel niet (ook niet op de vorige versie): "zoeken /: alleen archief
+  geeft niets gevonden" (5zAL) en "zoekmenu: @ en = weer onderaan" (5zAH; de volgorde van ZOEKMENU bepaalt het menu niet
+  meer). Te bekijken bij de volledige mutatierun.

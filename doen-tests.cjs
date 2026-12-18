@@ -628,8 +628,30 @@ controle('zoekTekens: : is morgen, [ is open vinkvakjes (17 dec), te combineren 
   const a = K.zoekTekens(':'), b = K.zoekTekens('/[ offerte'), c = K.zoekTekens('.:&');
   return gelijk([a.morgen, a.vandaag, b.alle, b.vakjes, b.rest, b.teken, c.vandaag, c.morgen, c.herhaal, c.teken].join(), 'true,false,true,true,offerte,/[,true,true,true,&.:');
 });
+controle('blokken: elk met een kop (Doet, Geeft, Tests) en een einde, in de inhoudsopgave in dezelfde volgorde, geen regel langer dan 160 tekens (18 dec, review punt 21)', () => {
+  const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
+  const inh = /\/\* == inhoudsopgave ==([\s\S]*?)\*\//.exec(js), fout = [];
+  if (!inh) return gelijk('geen inhoudsopgave', '');
+  const lijst = [...inh[1].matchAll(/^\s*- ([^:\n]+):/gm)].map((m) => m[1].trim());
+  const open = [...js.matchAll(/\/\* == blok (.+?) ==\n/g)].map((m) => m[1]);
+  const blokken = [...js.matchAll(/\/\* == blok (.+?) ==\n([\s\S]*?)\*\/\n([\s\S]*?)\/\* == einde \1 == \*\//g)];
+  if (blokken.length !== open.length) fout.push('blok zonder einde');
+  for (const [, naam, kop, code] of blokken) {
+    for (const v of ['Doet:', 'Geeft:', 'Tests:']) if (kop.indexOf(v) === -1) fout.push(naam + ' mist ' + v);
+    const lang = (kop + '\n' + code).split('\n').filter((r) => r.length > 160).length;
+    if (lang) fout.push(naam + ': ' + lang + ' regels langer dan 160');
+  }
+  if (open.join() !== lijst.join()) fout.push('inhoudsopgave ' + lijst.join() + ' / blokken ' + open.join());
+  return gelijk(fout.join('; '), '');
+});
+controle('geen ongebruikte functies of constanten in het script (18 dec, review punt 18)', () => {
+  const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
+  const namen = [...js.matchAll(/^(?:async )?function (\w+)\(|^(?:const|let) (\w+)\b/gm)].map((m) => m[1] || m[2]);
+  const los = namen.filter((n) => (js.match(new RegExp('\\b' + n + '\\b', 'g')) || []).length < 2);
+  return gelijk(los.join(), '');
+});
 controle('elk zoekteken staat in het overzicht Sneltoetsen en zoektekens en in het zoekmenu (17 dec)', () => {
-  const tekens = /const ZOEKTEKENS = '([^']+)'/.exec(html)[1] + '#@=', zv = /\['Zoekvak \(tekens vooraan\)', (\[.*?\])\]\],\n/.exec(html)[1], zm = /const ZOEKMENU = (\[.*?\]);\n/.exec(html)[1];
+  const tekens = /const ZOEKTEKENS = '([^']+)'/.exec(html)[1] + '#@=', zv = /\['Zoekvak \(tekens vooraan\)', (\[.*?\])\]\],\n/.exec(html)[1], zm = /const ZOEKMENU = (\[[\s\S]*?\]\]);\n/.exec(html)[1];
   const losse = [...zv.matchAll(/\['([^']*)', '/g)].map((m) => m[1]).join(' ').split(/\s+/), menu = [...zm.matchAll(/\['(.)', '/g)].map((m) => m[1]);
   const mis = [...tekens].filter((t) => !losse.includes(t) || !menu.includes(t));
   return gelijk(mis.join(''), '');

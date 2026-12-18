@@ -14,7 +14,7 @@ import subprocess, os, shutil, tempfile, sys
 hier = os.path.dirname(os.path.abspath(__file__))
 M = [
  ('zoeken /: geen In Gedaan', "    if (arch.length) gedaanZoekBlok(doel, arch, q, b || '');", ''),
- ("zoeken /: alleen archief geeft niets gevonden", "  if (!secties.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden';", "  if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden';"),
+ ("zoeken /: alleen archief geeft niets gevonden", "  if (!secties.length) leegRegel(doel, 'Niets gevonden');", "  if (!totaal) leegRegel(doel, 'Niets gevonden');"),
  ("vreemd item: oude waarde uit het geheugen", "if (vreemd.r !== r || vreemd.sig !== sig || vreemd.b !== b) {", "if (vreemd.r !== r) {"),
  ('lijstscherm: notitie licht niet op', '  if (mapSchermStand.lijst) oplichten($(\'mapScherm\').querySelector(\'.mapinhoud .zoekrij[data-id="\' + id + \'"]\'));', '  if (mapSchermStand.lijst) oplichten($(\'mapScherm\').querySelector(\'#lijstItems .zoekrij[data-id="\' + id + \'"]\'));'),
  ('zoekrij: geen punaise en prioriteit', '  if (a.open && (a.vast || a.prio)) {', '  if (false) {'),
@@ -44,7 +44,7 @@ M = [
  ("mapscherm: prioriteit niet in Lijst?", "if (!isGedaan(r) && filterPast(f, r) && !(r.lijst", "if (!isGedaan(r) && !(r.lijst"),
  ("mapscherm: lege lijsten blijven", "const metPrio = (l) => !filterAan(f) || !!tel.get(l.id);", "const metPrio = (l) => true;"),
  ("lijstscherm: prioriteit niet", "if (r.lijst !== lid || isGedaan(r) || !filterPast(f, r) ||", "if (r.lijst !== lid || isGedaan(r) ||"),
- ('mapknop: geen menu', "mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), [], mapSchermStand.id ? [['*', 'Favoriete lijsten'], '^', '!', '-', '&', '|', '.', ':', '[', '#'] : ['*', ['^', 'Mappen met een pin'], ['-', 'Overige mappen'], '#']));", "mapVakTekenen, () => $('mapTekst').focus());"),
+ ('mapknop: geen menu', "mapVakTekenen, () => zoekMenu($('mapLinks'), $('mapTekst'), [], mapSchermStand.id ? [[['*', 'Favoriete lijsten'], '^', '!', '-', '&'], ['.', ':', '[', '#']]\n  : [['*', ['^', 'Mappen met een pin'], ['-', 'Overige mappen'], '#']]));", "mapVakTekenen, () => $('mapTekst').focus());"),
     ("zoekknop: geen aria-haspopup", "if (!typen && menuTik) knop.setAttribute('aria-haspopup', 'menu');", "if (false) knop.setAttribute('aria-haspopup', 'menu');"),
  ("@: geen treffers", "  if (!tk.letterlijk && IS_AT.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, atDelen(ruw)); return; }", ""),
  ("@: kortste mapnaam", ".sort((x, y) => y[1].length - x[1].length);", ".sort((x, y) => x[1].length - y[1].length);"),
@@ -54,7 +54,7 @@ M = [
  ("@: plus aan", "plusUit('doenPlus', $('doenTekst'), '#/@'));", "plusUit('doenPlus', $('doenTekst'), '#/'));"),
  ("@: voegt toe in de gekozen map", "  if (!tk.letterlijk && (naam[0] === '@' || naam[0] === '=')) { atToevoegen(inp, soort); return; }", ""),
     ("@: toevoegen zonder lijst", "find((x) => zoekVorm(x.naam) === d.lijst) : null;\n  const id = nieuweId();", "find(() => false) : null;\n  const id = nieuweId();"),
-    ("=: geen keuzes boven de balk", "if (!d.heel && d.lijstDeel.indexOf(' ') === -1) opties = isLijsten(", "if (false) opties = isLijsten("),
+    ("=: geen keuzes boven de balk", "    if (!d.heel && d.lijstDeel.indexOf(' ') === -1) {\n      opties = isLijsten(", "    if (false) {\n      opties = isLijsten("),
     ("=: geen resultaten", "  if (!tk.letterlijk && IS_HIER.test(ruw)) { $('doenFilters').hidden = true; tekenAtZoeken(doel, isDelen(ruw)); return; }\n", ""),
     ("=: ook andere mappen", "const isMappen = (alle) => (alle ? zoekVolgorde() : gekozen ? [gekozen] : []);", "const isMappen = () => zoekVolgorde();"),
     ("/=: alleen de huidige map", "const isMappen = (alle) => (alle ? zoekVolgorde() : gekozen ? [gekozen] : []);", "const isMappen = () => (gekozen ? [gekozen] : []);"),
@@ -198,7 +198,7 @@ M = [
  ("belangrijk niet bovenaan", "const opPrio = (l) => l.filter((a) => a.prio === 'hoog').concat(l.filter((a) => a.prio !== 'hoog' && a.prio !== 'laag'), l.filter((a) => a.prio === 'laag'));", "const opPrio = (l) => l.filter((a) => a.prio !== 'laag').concat(l.filter((a) => a.prio === 'laag'));"),
  ("lijstscherm A–Z: te laat eerst", ": laat.concat(act).sort(naam));", ": laat.sort(naam).concat(act.sort(naam)));"),
  ("onbelangrijk niet onderaan", "l.filter((a) => a.prio !== 'hoog' && a.prio !== 'laag'), l.filter((a) => a.prio === 'laag'));", "l.filter((a) => a.prio !== 'hoog'));"),
- ('menu: geen onbelangrijk', "['/', ['*', 'In favoriete mappen'], '@', '='], ['^', '!', '-', '&', '>', '|', '.', ':', '[', '#']));", "['/', ['*', 'In favoriete mappen'], '@', '='], ['^', '!', '&', '>', '|', '.', ':', '[', '#']));"),
+ ('menu: geen onbelangrijk', "['/', ['*', 'In favoriete mappen'], '@', '='], [['^', '!', '-', '&', '>'], ['.', ':', '[', '#']]));", "['/', ['*', 'In favoriete mappen'], '@', '='], [['^', '!', '&', '>'], ['.', ':', '[', '#']]));"),
  ("Enter: weer toevoegen", "  if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); return; }", "  if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); return; }"),
  ("Enter: ook bij een leeg vak", "  if (!schoonTekst(vak.value)) return;\n  const rijen", "  const rijen"),
  ("Enter mapscherm: toevoegen", "if (mapSchermStand.id) { bovensteOpenen($('mapScherm'), vak, mapSchermStand.id); return; }", "if (mapSchermStand.id) { mapPlusDoen(); return; }"),
@@ -407,7 +407,7 @@ M = [
     ('fouten: niet gelogd', "  logboek(['Onverwachte fout: ' + String(tekst || 'onbekend').slice(0, 200)]).catch(() => {});", ''),
     ('fouten: geen grens', '  if (foutenGelogd >= 5) return;\n', ''),
     ('zoekmenu: alle mappen niet bovenaan', "const ZOEKMENU = [['/', 'Zoeken in alle mappen'], ['*', 'Favoriete mappen'], ['@',", "const ZOEKMENU = [['*', 'Favoriete mappen'], ['/', 'Zoeken in alle mappen'], ['@',"),
-    ('zoekmenu: @ en = weer onderaan', "['*', 'Favoriete mappen'], ['@', 'Map en lijst'], ['=', 'Lijst in deze map'], ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'],", "['*', 'Favoriete mappen'], ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'], ['@', 'Map en lijst'], ['=', 'Lijst in deze map'],"),
+    ('zoekmenu: @ en = weer onderaan', "['*', 'Favoriete mappen'], ['@', 'Map en lijst'], ['=', 'Lijst in deze map'],\n  ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'],", "['*', 'Favoriete mappen'],\n  ['^', 'Vastgezet'], ['!', 'Belangrijk'], ['-', 'Onbelangrijk'], ['@', 'Map en lijst'], ['=', 'Lijst in deze map'],"),
     ('*: geen favoriete mappen boven de balk', "  if (IS_FAV.test(vak.value)) {\n    const w", "  if (false) {\n    const w"),
     ('*: Tab vult niet aan', "const metAtKeuzes = (v) => IS_AT.test(v) || IS_TEKEN.test(v) || IS_FAV.test(v);", "const metAtKeuzes = (v) => IS_AT.test(v) || IS_TEKEN.test(v);"),
     ('at-vlag: blijft hangen na een ander lijstje', "tagLijst.setAttribute('aria-label', 'Zoeken'); tagLijst.dataset.soort = 'zoek';", "tagLijst.setAttribute('aria-label', 'Zoeken');"),
@@ -503,7 +503,7 @@ M = [
     ('5zBV alle mappen meteen inlezen', "  afgeleid();\n  dubbelNagaan();", "  for (const b of mapDoelen()) modelVan(b);\n  afgeleid();\n  dubbelNagaan();"),
     ('5zBV mappenMet zonder tekstcontrole', "    if (!m && k && k.tekst.indexOf(zoek) === -1) return false;\n", ""),
     ('5zBV nieuweId ziet tekst niet', " && !Array.from(kopieen).some(([b, k]) => !modellen.has(b) && k.tekst.indexOf(zoek) !== -1)) return id;", ") return id;"),
-    ('5zBV niet losgelaten na zoeken', "sync.zoek.clear(); if (was) modellenLoslaten(); }", "sync.zoek.clear(); }"),
+    ('5zBV niet losgelaten na zoeken', "sync.zoek.clear();\n  if (was) modellenLoslaten();", "sync.zoek.clear();"),
     ('5zBV kopie alleen op object', "  const zelfde = g && (g.k === k || (!!g.k && !!k && g.k.eTag === k.eTag && g.k.formaat === k.formaat && g.k.tekst === k.tekst));", "  const zelfde = g && g.k === k;"),
     ('5zBV dubbel ziet niet-ingelezen kopie niet', "      for (const id of (m ? m.items.keys() : kopieIds(b))) bij(id, b);", "      for (const id of (m ? m.items.keys() : [])) bij(id, b);"),
     ('5zBV mappenMet ziet ingelezen map niet', "    const mm = m || modelVan(b);", "    const mm = modelVan(b) && !m ? modelVan(b) : null;"),
@@ -676,7 +676,6 @@ M = [
     ('linkteken: instelling genegeerd', "  if (linkTeken === 'volgen' && h.url && veiligeLink(h.url)) {", "  if (false) {"),
     ('linkteken: standaard volgen', "linkTeken = v === 'volgen' ? 'volgen' :", "linkTeken = v !== 'lezen' ? 'volgen' :"),
     ('linkteken: uit doet als leesvenster', "  if (linkTeken === 'uit') return;\n", ""),
-    ('zoeken Gedaan: alleen de naam', "v = [t, zoekVorm(x.naam) + '\\u0001' + zoekVorm(x.notitie || '')];", "v = [t, zoekVorm(x.naam)];"),
     ('terug: geen opruimpauze na terugzetten', "  terug.model.instellingen.opruimen = { tot: datumTekst(new Date()) };\n  return { model: terug.model,", "  return { model: terug.model,"),
     ('terug: backup van een ander bestand toegelaten', "  if (b ? !(terug.model.map && terug.model.map.id === b) : !!terug.model.map) return { fout:", "  if (false) return { fout:"),
     ('terug: nieuwer formaat overschreven', "  if (!nuGelezen.ok && nuGelezen.reden === 'nieuwer-formaat') return 'Het bestand is door", "  if (false) return 'Het bestand is door"),
@@ -820,7 +819,7 @@ M = [
     ('browsermenu niet tegengehouden', "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });", "});"),
     ('browsermenu: met de muis nog in een invoerveld', "if (metMuis() || !(e.target.closest", "if (!(e.target.closest"),
     ('browsermenu: op de telefoon ook weg in een invoerveld', "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "e.preventDefault();"),
-    ('terugknop: vergrootglasmenu blijft', "knop.setAttribute('aria-expanded', 'true'); menuLaagOpen('zoek', () => {", "knop.setAttribute('aria-expanded', 'true'); (() => {"),
+    ('terugknop: vergrootglasmenu blijft', "  menuLaagOpen('zoek', () => { const k = zoekMenuOpen;", "  (() => { const k = zoekMenuOpen;"),
     ('terugknop: menu van de titelbalk blijft', "  m.hidden = false; menuLaagOpen('titel', () => {", '  m.hidden = false; (() => {'),
     ('terugknop: menu van de regel blijft', " menuLaagOpen('rij', rijMenuDicht);", ""),
     ('menu dicht met een tik: dode stap sluit nog iets', "function menuLaagDicht(wat) { laagDicht(menuLaag[wat]); menuLaag[wat] = null; }", "function menuLaagDicht(wat) { menuLaag[wat] = null; }"),
@@ -850,8 +849,8 @@ M = [
     ('vandaag: ook tijdens zoeken', 'tweede: !z && lijstenStand.tweede, gekozen,', 'tweede: lijstenStand.tweede, gekozen,'),
     ('zoekteken .: filtert niet op vandaag', "  (!u.vandaag || totVandaag(x.datum || '', u.dag || (u.dag = datumTekst(new Date())))) &&", '  (true) &&'),
     ('zoekteken .: maakt een nieuw item', "  if (tk.alle || tk.fav || tk.herhaal || tk.volg || tk.vandaag) { inp.blur(); return; }", "  if (tk.alle || tk.fav || tk.herhaal || tk.volg) { inp.blur(); return; }"),
-    ('zoekteken .: niet in het menu van Lijsten', "'@', '='], ['^', '!', '-', '&', '>', '|', '.', ':', '[', '#']));", "'@', '='], ['^', '!', '-', '&', '>', '|', ':', '[', '#']));"),
-    ('zoekteken .: niet in het menu van het mapscherm', "[['*', 'Favoriete lijsten'], '^', '!', '-', '&', '|', '.', ':', '[', '#'] :", "[['*', 'Favoriete lijsten'], '^', '!', '-', '&', '|', ':', '[', '#'] :"),
+    ('zoekteken .: niet in het menu van Lijsten', "'@', '='], [['^', '!', '-', '&', '>'], ['.', ':', '[', '#']]));", "'@', '='], [['^', '!', '-', '&', '>'], [':', '[', '#']]));"),
+    ('zoekteken .: niet in het menu van het mapscherm', "[[['*', 'Favoriete lijsten'], '^', '!', '-', '&'], ['.', ':', '[', '#']]\n", "[[['*', 'Favoriete lijsten'], '^', '!', '-', '&'], [':', '[', '#']]\n"),
     ('vandaag: Alt+6 op het gekozen Nu doet niets', 'if (o.n !== undefined) { tweedeTik(k.dataset.filter); tekenLijsten(); } return true; }', 'return true; }'),
     ('opruimen: het getal wordt niet bijgewerkt', "  syncAdvies();\n  archiefOpruimTal();", "  syncAdvies();"),
     ('wifi: wacht nooit', "function wifiWacht() { return alleenWifi && verbindingSoort() === 'cellular'; }", "function wifiWacht() { return false; }"),
@@ -1439,9 +1438,9 @@ M = [
     ('tags in Mappen: een map zonder passende tag blijft staan', "}]).filter((g) => g.tags.length);", "}]);"),
     ('tags in Mappen: een tik filtert in plaats van de map te bewerken', "if (bron && bron.kies) { tagLijst.hidden = true; vak.blur(); bron.kies(); return; }", ""),
     ('tags in Mappen: geen kopje', "kop.lastChild.textContent = g.kop.naam; doel.appendChild(kop);", "kop.lastChild.textContent = g.kop.naam;"),
-    ('Gedaan: het zoekvak heeft geen menu', "linksKnop('gedaanLinks', 'gedaanZoek', () => tekenLog(), () => zoekMenu($('gedaanLinks'), $('gedaanZoek'), ['/', ['*', 'In favoriete mappen']], ['>', '&', '[', '#']));", "linksKnop('gedaanLinks', 'gedaanZoek', () => tekenLog());"),
-    ('zoekmenu: de kenmerken weer als regels', "    rij.appendChild(knopVoor(x, true));\n  }", "    tagLijst.appendChild(knopVoor(x, false));\n  }"),
-    ('zoekmenu: het scheidingsteken begint geen nieuwe rij', "    if (x === '|') { rij = null; continue; }", "    if (x === '|') continue;"),
+    ('Gedaan: het zoekvak heeft geen menu', "linksKnop('gedaanLinks', 'gedaanZoek', () => tekenLog(), () => zoekMenu($('gedaanLinks'), $('gedaanZoek'), ['/', ['*', 'In favoriete mappen']], [['>', '&', '[', '#']]));", "linksKnop('gedaanLinks', 'gedaanZoek', () => tekenLog());"),
+    ('zoekmenu: de kenmerken weer als regels', "    for (const x of iconen) rij.appendChild(knopVoor(x, true));", "    for (const x of iconen) tagLijst.appendChild(knopVoor(x, false));"),
+    ('zoekmenu: alle rijen in één rij', "    for (const x of iconen) rij.appendChild(knopVoor(x, true));\n  });", "    for (const x of iconen) (tagLijst.querySelector('.menuiconen') || rij).appendChild(knopVoor(x, true));\n  });"),
     ('notitie: een losse # na de knop Tag telt als wijziging', "(!uit[uit.length - 1] || uit[uit.length - 1] === '#' || uit[uit.length - 1] === '-')) uit.pop();", "(!uit[uit.length - 1] || uit[uit.length - 1] === '-')) uit.pop();"),
     ('Herhaal: de schakelaar filtert niet', "acties.filter((a) => (!herhaal || !!a.herhaal) && prioPast(a)", "acties.filter((a) => prioPast(a)"),
     ('Herhaal: notities blijven staan met de schakelaar aan', "  const alleN = !toonNotities || herhaal ? [] :", "  const alleN = !toonNotities ? [] :"),
@@ -1547,7 +1546,7 @@ M = [
     ('formaat: een oude handeling in de wachtrij wordt niet omgezet', "Object.assign({}, h, { hid: willekeurig(6) }) : h)).map(handelingNaarNu);", "Object.assign({}, h, { hid: willekeurig(6) }) : h));"),
     ('Mappen ^: alle mappen in plaats van die met een pin', "const alle = (tk.vast ? alle0.filter((c) => pinActief(c.id, vandaag)) : alle0).filter(", "const alle = (alle0).filter("),
     ('Mappen ^: het teken alleen doet niets', "  if (z || tk.fav || tk.vast || overigAlleen) {", "  if (z || tk.fav || overigAlleen) {"),
-    ('Mappen: ^ staat niet in het zoekmenu', ": ['*', ['^', 'Mappen met een pin'], ['-', 'Overige mappen'], '#']));", ": ['*', ['-', 'Overige mappen'], '#']));"),
+    ('Mappen: ^ staat niet in het zoekmenu', ": [['*', ['^', 'Mappen met een pin'], ['-', 'Overige mappen'], '#']]));", ": [['*', ['-', 'Overige mappen'], '#']]));"),
     ('zoekmenu: de eigen naam van een keuze telt niet', "const naamVan = (x) => (Array.isArray(x) ? x : [x,", "const naamVan = (x) => (Array.isArray(x) && false ? x : [Array.isArray(x) ? x[0] : x,"),
     ('wolkje: offline niet doorgestreept', "setAttribute('d', offline ? WOLK_STREEP : WOLK_VINK);", "setAttribute('d', WOLK_VINK);"),
     ('5zC2 focus naar de eerste Toon meer', "const nieuw = [...document.querySelectorAll('.meerb')].find((x) => x.dataset.meer === sleutel);", "const nieuw = document.querySelector('.meerb');"),
@@ -1558,7 +1557,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4', '5zEP', '5zEQ', '5zER']  # wachten echt (een minuut; twee vensters; 3000 regels; een trage download): alleen voor hun eigen mutaties (m[3])
-DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFJ,5zFK,5zFL,5zFM,5zFN,5zFO,5zFP,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6'
+DELEN = '5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFJ,5zFK,5zFL,5zFM,5zFN,5zFO,5zFP,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7'
 # Het deel dat een mutatie de vorige keer ving eerst, en alleen dat (15 dec, mutaties-vangers.py): meestal binnen
 # seconden rood. Vangt het hem niet meer, dan daarna alle delen zoals altijd; de uitkomst verandert dus niet.
 # (De volgorde in DEEL telt niet: de delen draaien altijd in de volgorde van de testbestanden.)

@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (17-12-2026): in gebruik, versie 1352961-015, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (18-12-2026): in gebruik, versie 1352962-001, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -639,6 +639,10 @@ het doosje van Gedaan.
   onderwerp in een eigen proces, twee tegelijk (`TEGELIJK=1`: na elkaar), met een overzicht. De tests starten zoals de app start (geen eigen standaard voor Gedaan). Testhaak
   `window.__doen`. Korte wachttijden via `stil(min)`: minstens zo lang, dan tot geen venster nog een korte timer
   (≤ 60 ms) of animatieframe heeft; `slaap` alleen voor bewuste wachttijden (1,5 s afvinken, lang indrukken, aftellen).
+- **Vaste klok:** de DOM-tests draaien alsof het 12:00 is (vandaag, of `DATUM=jjjj-mm-dd` voor een lastige dag zoals een
+  maandag of de jaarwisseling); de tijd loopt vanaf daar door. Middernacht valt zo nooit midden in een test.
+- **Opbouw van de code:** inhoudsopgave en blokken met een vaste kop, zie `ARCHITECTUUR.md`; een kerntest bewaakt ze,
+  en dat er geen ongebruikte functies of constanten zijn.
 - `mutaties.py` (kern) en `mutaties-dom.py` (DOM): elke mutatie moet gevangen worden; een kapotte mutatie opnieuw
   verankeren of weghalen, nooit de code eraan aanpassen.
 - `test-opmaak.py`, `test-toegankelijk.py` (axe), `test-prestaties.py`, `test-sw-*.py`. De drie browsertests gebruiken

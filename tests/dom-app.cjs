@@ -3,6 +3,15 @@
 const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
+  /* 5zG7. Vaste klok in de tests (18 dec, review punt 23): het venster en de tests zien dezelfde dag, om 12:00
+     (met DATUM=jjjj-mm-dd een andere dag); zo valt middernacht nooit midden in een test. */
+  if (deel('5zG7 vaste klok in de tests (18 dec)')) {
+    const w = await start(onedrive('')); await rust(600);
+    const u = w.eval('new Date().getHours()'), dag = w.eval('datumTekst(new Date())');
+    controle('het venster staat op 12 uur (de tijd loopt door) en op dezelfde dag als de tests', u === 12 && dag === datumTekstT(0), u + ' ' + dag);
+    if (process.env.DATUM) controle('… en op de gekozen dag', dag === process.env.DATUM, dag);
+    w.close();
+  }
   if (deel('5k Toestand bovenaan Instellingen en het logboek.')) {
     const odA = onedrive('actie;Schilder bellen\n');
     const wA = await start(odA);
