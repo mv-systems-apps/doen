@@ -865,11 +865,23 @@ controle('volgen (11 dec): een gedaan item dat je volgt, blijft na de bewaartijd
   return gelijk([n, Array.from(m.items.keys()).sort().join(), een.some((h) => h.veld === 'volg' && h.nieuw === '1'), zonder.some((h) => h.veld === 'volg'), kopie.velden.volg, her.some((h) => h.veld === 'volg')].join('|'), '1|a1111,a3333,h1111|true|false|1|false');
 });
 controle('herhalen na afronden: de volgende keer is één periode na de dag van afronden (niet het vaste schema); de gewenste dag vervalt; zonder het veld het vaste schema', () => {
-  const m = lees({ items: { hn111: { naam: 'Filter', datum: '2027-01-31', herhaal: 'kwartaal', herhaalNa: '1', maanddag: '31' }, hn222: { naam: 'Vast', datum: '2027-01-31', herhaal: 'kwartaal' }, hn333: { naam: 'Week', datum: '2027-W05', herhaal: 'week', herhaalNa: '1' } } });
+  const m = lees({ items: { hn111: { naam: 'Filter', datum: '2027-01-31', herhaal: 'kwartaal', herhaalNa: '1', maanddag: '31' }, hn222: { naam: 'Vast', datum: '2027-01-31', herhaal: 'kwartaal' } } });
   const act = (id) => K.actieLijst(m).find((a) => a.id === id), dat = (hs) => (hs.find((h) => h.veld === 'datum') || {}).nieuw, md = (hs) => { const h = hs.find((x) => x.veld === 'maanddag'); return h ? h.nieuw : '='; };
   const na = K.bouwAfvinken(act('hn111'), m.items.get('hn111'), '2027-02-20T10:00', '2027-02-20', '', 'kn111'), vast = K.bouwAfvinken(act('hn222'), m.items.get('hn222'), '2027-02-20T10:00', '2027-02-20', '', 'kn222');
-  const wk = K.bouwAfvinken(act('hn333'), m.items.get('hn333'), '2027-02-20T10:00', '2027-02-20', '', 'kn333');
-  return gelijk([dat(na), md(na), dat(vast), dat(wk)].join('|'), '2027-05-20||2027-04-30|' + dat(K.bouwAfvinken(act('hn333'), Object.assign({}, m.items.get('hn333'), { herhaalNa: '' }), '2027-02-20T10:00', '2027-02-20', '', 'kn444')));
+  return gelijk([dat(na), md(na), dat(vast)].join('|'), '2027-05-20||2027-04-30');
+});
+controle('herhalen na afronden bij een periode (19 dec): de volgende keer is de periode van dezelfde soort waarin afronddag plus stap valt; op tijd, te laat en te vroeg; zonder het veld het vaste schema', () => {
+  const geval = (datum, herhaal, vandaag, na) => {
+    const m = lees({ items: { hp111: Object.assign({ naam: 'Filter', datum, herhaal }, na ? { herhaalNa: '1' } : {}) } });
+    const a = K.actieLijst(m).find((x) => x.id === 'hp111');
+    return (K.bouwAfvinken(a, m.items.get('hp111'), vandaag + 'T10:00', vandaag, '', 'kp111').find((h) => h.veld === 'datum') || {}).nieuw;
+  };
+  return gelijk([
+    geval('2026-12', 'kwartaal', '2026-12-19', true), geval('2026-12', 'kwartaal', '2027-01-20', true), geval('2026-12', 'kwartaal', '2026-11-10', true),
+    geval('2026-12', 'kwartaal', '2027-01-20', false),
+    geval('2027-W05', 'week', '2027-02-20', true), geval('2027-W05', 'week', '2027-02-20', false),
+    geval('2026-K4', 'jaar', '2027-02-01', true), geval('2026-K4', 'halfjaar', '2026-12-31', true), geval('2026', 'jaar', '2027-03-01', true), geval('2026-12', 'maand', '2027-01-31', true)].join('|'),
+  '2027-03|2027-04|2027-02|2027-03|2027-W08|2027-W07|2028-K1|2027-K2|2028|2027-02');
 });
 controle('review 2 dec: een notitie met een klaar-moment van vóór 2 dec (samenloop) is open; het bestand telt als omgezet', () => {
   const r = kern().leesBestand(B({ items: { n1111: { naam: 'Oud', soort: 'notitie', klaar: '2025-06-01T10:00' }, n2222: { naam: 'Nieuw', soort: 'notitie', klaar: '2026-12-02T09:00' }, a1111: { naam: 'Actie', klaar: '2025-06-01T10:00' } } }));

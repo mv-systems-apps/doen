@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-HfQ+7lAMyzil4bdfmJJXydCdjtyClGFW9K4SAZ1si2k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-N6Zrys2IbQRSa5YsocwI/WV1q6wzzhkrIKo9DC2Z+mM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -602,6 +602,7 @@
   .kopbalk .alleskl,.kopbalk .kopicoon{width:36px;height:36px;background:transparent}
   /* Precies midden tussen het aantal en het klappijltje. */
   .kopbalk .alleskl{position:relative;left:2px}
+  .alleskl.intitel{display:none}
   .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
   .kopbalk .kopknoppen:empty{display:none} /* een lege groep nam nog een tussenruimte in: het aantal stond dan links van de andere (de lege kop Vastgezet) */
@@ -645,8 +646,6 @@
   .wdkop .gedaanruimte{flex:1;margin-right:-6px} /* de ruimte telt geen eigen tussenruimte; indeling en hokje sluiten aan */
   .wdkop .gedaanindeling{margin-right:-6px}
   /* Deze week: het totaal boven de dagen van deze week, klein en grijs. */
-  .weektotaal{display:flex;align-items:center;padding:0 14px 2px;font-size:15px;line-height:1.2;color:var(--grijs)}
-  .weektotaal .n{margin-left:auto}
   .wdkop .gedaankiesknop,.wdkop .gedaanindeling{width:40px;height:40px;border:0;padding:0;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
   .wdkop .gedaanfilter{flex:0 0 auto;min-width:calc((100% - 24px) / 5);height:40px;border:0;padding:0 6px;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:17px} /* minstens zo breed als een filter op Lijsten (vijf in een rij), groeit mee met het getal */
   .wdkop .gedaanfilter.licht:not(.aan){box-shadow:inset 0 0 0 2px currentColor} /* het teken staat in het zoekvak */
@@ -1097,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352962-010</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352963-001</div>
   </section>
 </main>
 
@@ -1485,7 +1484,7 @@ const SCHEMA = {
     lijst: { type: 'tekst', streng: true, zet: true, geldig: ALS_ID },
     datum: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => !!periodeSoort(v)) },
     herhaal: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => HERHAAL_BIJ.dag.indexOf(v) !== -1) },
-    /* herhaalNa "1": herhalen gerekend vanaf de dag van afronden (alleen bij een datum op een dag); zonder: vast schema.
+    /* herhaalNa "1": herhalen gerekend vanaf de dag van afronden (bij een periode: de periode waarin die dag valt); zonder: vast schema.
        Een oudere versie kent het veld niet en houdt het vaste schema aan. */
     herhaalNa: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
     maanddag: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => /^([1-9]|[12]\d|3[01])$/.test(v)), samen: 'stil' },
@@ -2842,6 +2841,17 @@ function volgendeKeer(d, herhaal, vandaag, dagWens) {
   for (let i = 0; i < 1000 && voorbij(x); i++) x = verschuif(x, 1, herhaal, dagWens);
   return x;
 }
+/* Na afronden: één stap na de dag van afronden. Bij een datum op een dag is dat die dag; bij een periode (week,
+   maand, kwartaal, jaar) de periode van dezelfde soort waarin die dag valt. Zo komt de volgende keer na een late
+   beurt niet te snel en na een vroege beurt niet te laat. */
+function periodeVanDag(dag, soort) {
+  if (soort === 'week') return weekVan(dag);
+  if (soort === 'maand') return dag.slice(0, 7);
+  if (soort === 'kwartaal') return dag.slice(0, 4) + '-K' + (Math.floor((+dag.slice(5, 7) - 1) / 3) + 1);
+  if (soort === 'jaar') return dag.slice(0, 4);
+  return dag;
+}
+function naAfronden(d, herhaal, vandaag) { return periodeVanDag(verschuif(vandaag, 1, herhaal), periodeSoort(d)); }
 /* Te laat (periode voorbij), deze week (begint uiterlijk zondag), later, of geen. */
 function actieGroep(d, vandaag) {
   if (!periodeSoort(d)) return 'geen';
@@ -3026,9 +3036,10 @@ function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId, volg) {
     /* Het doorschuiven en klaar dragen ook bij/voorKlaar: was deze keer intussen elders al afgevinkt (ook
        een keer later), dan slaat de kern het hele afvinken over; anders schoof een achterlopend apparaat de datum met een
        botsing terug. Klaar komt als laatste, zodat de eerdere handelingen nog de stand van vóór dit afvinken zien. */
-    /* Na afronden: één periode na vandaag (de gewenste dag van de maand vervalt); anders het vaste schema. */
-    const na = record.herhaalNa === '1' && periodeSoort(a.datum) === 'dag';
-    const volgende = na ? verschuif(vandaag, 1, a.herhaal) : volgendeKeer(a.datum, a.herhaal, vandaag, wens);
+    /* Na afronden: één stap na vandaag (de gewenste dag van de maand vervalt; bij een periode de periode waarin die
+       dag valt); anders het vaste schema. */
+    const na = record.herhaalNa === '1' && !!periodeSoort(a.datum);
+    const volgende = na ? naAfronden(a.datum, a.herhaal, vandaag) : volgendeKeer(a.datum, a.herhaal, vandaag, wens);
     hs.push(Object.assign({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende }, keer));
     const md = !na && wens && +volgende.slice(8, 10) !== wens ? String(wens) : '';
     if (md !== (record.maanddag || '')) hs.push(Object.assign({ actie: 'zet', soort: 'item', id: a.id, veld: 'maanddag', oud: record.maanddag || '', nieuw: md }, keer));
@@ -7390,12 +7401,7 @@ function gedaanGroepenTekenen(groepen, allesOpen) {
     else if (g.kinderen) for (const k of g.kinderen) gedaanStand.groepen.set(k.sleutel, k.regels);
     plek.appendChild(sec);
   };
-  /* Deze week (per dag): het totaal boven de eerste dag van deze week. */
-  const weekBegin = periodeGrenzen(weekVan(vandaag)).begin, dezeWeek = groepen.filter((g) => g.soort === 'dag' && g.sleutel >= weekBegin);
-  groepen.forEach((g, i) => {
-    if (g === dezeWeek[0]) { const t = document.createElement('div'); t.className = 'weektotaal'; t.innerHTML = '<span></span><span class="n"></span>'; t.firstChild.textContent = 'Deze week'; t.lastChild.textContent = String(dezeWeek.reduce((n, d) => n + d.regels.length, 0)); frag.appendChild(t); }
-    teken(g, frag, i === 0);
-  });
+  groepen.forEach((g, i) => teken(g, frag, i === 0));
   return frag;
 }
 /* De regels van één open kop, hooguit "per keer" (of zoveel als Toon meer al gaf), met Toon meer in die kop. */
@@ -10529,7 +10535,9 @@ function indelingKiesbaar() { return !!gekozen && !$('scherm-doen').hidden && !d
    stand (zoals in het sorteermenu), een tik wisselt; alleen waar je kunt kiezen (Lijsten met een map). */
 /* Alles in- of uitklappen in de titelbalk (Weergave; per apparaat; standaard uit): doet wat de knop in de bovenste kop
    doet, op Lijsten, in het mapscherm en in Gedaan (de eerste .alleskl daar); is er daar geen, dan is hij weg. Het icoon
-   volgt die knop. Bijgewerkt na het tekenen (titelKnoppen, en elke alles-klapknop die zich bijwerkt), één keer per taak. */
+   volgt die knop. Bijgewerkt na het tekenen (titelKnoppen, en elke alles-klapknop die zich bijwerkt), één keer per taak.
+   Staat de knop in de titelbalk, dan is de knop in de kop zelf niet te zien (klasse intitel): hij blijft bestaan als
+   bron, want de knop in de titelbalk tikt hem aan. */
 function kopKlapBron() {
   const plek = deel.el ? (deel.el === $('mapScherm') ? deel.el : null) : !$('scherm-doen').hidden ? $('scherm-doen') : !$('scherm-gedaan').hidden ? $('scherm-gedaan') : null;
   return plek ? plek.querySelector('.alleskl') : null;
@@ -10538,6 +10546,8 @@ let kopKlapWacht = false;
 function kopKlapLater() { if (kopKlapWacht) return; kopKlapWacht = true; queueMicrotask(() => { kopKlapWacht = false; kopKlapKnop(); }); }
 function kopKlapKnop() {
   const k = $('kopKlap'), bron = titelKlap ? kopKlapBron() : null;
+  for (const e of document.querySelectorAll('.alleskl.intitel')) if (e !== bron) e.classList.remove('intitel');
+  if (bron) bron.classList.add('intitel');
   k.hidden = !bron;
   if (!bron) return;
   const l = bron.getAttribute('aria-label');
@@ -10879,7 +10889,13 @@ function tekenAtZoeken(doel, d) {
     sec.appendChild(l); doel.appendChild(sec);
   }
   if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, 'allezoek', () => { alleZoek.max += perKeer; tekenLijsten(); }));
-  if (!totaal) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niets gevonden'; doel.appendChild(p); }
+  /* Ook uit Gedaan en het archief alleen wat bij de gekozen lijst(en) hoort, eerst wat je volgt (gedaanZoekBlok); zo
+     geeft zoeken op Lijsten met @ en = hetzelfde beeld voor open en gedaan. Alleen met een lijst of een zoekterm
+     (anders is het het hele archief van de map). Zonder zoekterm staat het blok dicht. */
+  const inLijst = (x) => per.has(x.lijst && m.lijsten.has(x.lijst) ? x.lijst : '');
+  const arch = d.lijst || d.zoek ? gedaanRegelsVan(b, past ? (r) => past(r.naam, r.notitie || '') : null).filter(inLijst) : [];
+  if (!totaal && !arch.length) leegRegel(doel, 'Niets gevonden');
+  if (arch.length) gedaanZoekBlok(doel, arch, d.zoek || '', b, !d.zoek);
 }
 /* Bij @ boven de balk: ook namen waar de tekst ergens in staat; eerst wat ermee begint, dan een woord dat ermee
    begint, dan de rest (binnen elke groep de gewone volgorde). Het zoeken zelf blijft op het begin van de naam. */
@@ -12957,8 +12973,8 @@ function tekenWanneer() {
     /* Eerst tekenen, dan de uitleg eronder in beeld. */
     const hv = $('herhaalVeld'); if (hv && hv.scrollIntoView) hv.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, HERHAAL_KLEUR);
-  /* Vast schema of na afronden: alleen bij een datum op een dag. */
-  const wz = $('herhaalWijze'); wz.hidden = soort !== 'dag' || !bewerkStand.herhaal;
+  /* Vast schema of na afronden: bij een dag en bij een periode. */
+  const wz = $('herhaalWijze'); wz.hidden = !soort || !bewerkStand.herhaal;
   if (!wz.hidden) segment(wz, [['', 'Vast schema'], ['na', 'Na afronden']], bewerkStand.herhaalNa ? 'na' : '', (x) => { bewerkStand.herhaalNa = x === 'na'; tekenWanneer(); }, HERHAAL_KLEUR);
   /* De onthouden dag geldt alleen zolang de datum niet zelf veranderd is (zoals bij opslaan). */
   const uitleg = $('herhaalUitleg');
@@ -12966,8 +12982,8 @@ function tekenWanneer() {
     : herhaalTekst(bewerkStand.datum, bewerkStand.herhaal, bewerkStand.oud && bewerkStand.datum === bewerkStand.oud.datum ? bewerkStand.oud.maanddag : 0) || '';
   uitleg.hidden = !uitleg.textContent;
 }
-/* Wat er bij Opslaan in herhaalNa komt: "1" alleen bij een actie die herhaalt op een dag en Na afronden. */
-function herhaalNaVeld() { return bewerkStand.soort === 'actie' && bewerkStand.herhaal && periodeSoort(bewerkStand.datum) === 'dag' && bewerkStand.herhaalNa ? '1' : ''; }
+/* Wat er bij Opslaan in herhaalNa komt: "1" alleen bij een actie die herhaalt (met een datum of periode) en Na afronden. */
+function herhaalNaVeld() { return bewerkStand.soort === 'actie' && bewerkStand.herhaal && periodeSoort(bewerkStand.datum) && bewerkStand.herhaalNa ? '1' : ''; }
 function actieBijwerken() {
   const nu = zoekItem(bewerkStand.id);
   /* Intussen gewijzigd (ander apparaat, of een eigen handeling elders): elke wijziging levert een nieuw object op.

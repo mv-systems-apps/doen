@@ -408,7 +408,7 @@ module.exports = async () => {
   }
 
 
-  /* 5zGI. Herhalen: Vast schema of Na afronden (alleen bij een datum op een dag); opgeslagen in herhaalNa; afvinken telt
+  /* 5zGI. Herhalen: Vast schema of Na afronden (bij een dag en bij een periode); opgeslagen in herhaalNa; afvinken telt
      dan vanaf vandaag. */
   if (deel('5zGI herhalen na afronden in het bewerkscherm')) {
     const od = onedrive('actie;Filter vervangen;datum=2027-03-05\nactie;Week;datum=2027-W10\n');
@@ -430,7 +430,11 @@ module.exports = async () => {
     w.eval('actieDicht()'); await stil(30); if (d.getElementById('keuze')) { const n = [...d.querySelectorAll('#keuze button')].find((b) => /Weggooien/.test(b.textContent)); if (n) n.click(); await stil(30); }
     w.__doen.actieOpenen(a('Week').id); await stil(30);
     d.getElementById('herhaalAan').click(); await stil(20);
-    controle('een week (geen dag): geen keuze Na afronden', wz().hidden);
+    controle('een week (geen dag): ook daar de keuze Vast schema / Na afronden (19 dec), Vast gekozen', !wz().hidden && !!knop('Na afronden') && knop('Vast schema').getAttribute('aria-checked') === 'true');
+    knop('Na afronden').click(); await stil(20);
+    controle('… Na afronden gekozen: de toelichting zegt het', /na afronden/.test(d.getElementById('herhaalUitleg').textContent), d.getElementById('herhaalUitleg').textContent);
+    d.getElementById('actieOpslaan').click(); await stil(60);
+    controle('… opgeslagen: herhaalNa staat aan bij de week', rec('Week').herhaalNa === '1' && rec('Week').herhaal === 'week' && rec('Week').datum === '2027-W10');
     w.close();
   }
   /* 5zCE. Knoppen bovenin (6 dec): rechts in het leesvenster en het bewerkscherm dezelfde volgorde (punaise, belangrijk,

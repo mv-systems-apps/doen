@@ -1236,7 +1236,7 @@ module.exports = async () => {
   }
   /* 5zGH. Gedaan: per periode of per lijst met de wisselknop links van het hokje (onthouden); per periode boven de dagen van
      deze week het totaal. */
-  if (deel('5zGH Gedaan per lijst en het weektotaal')) {
+  if (deel('5zGH Gedaan per lijst, zonder weektotaal')) {
     const od = onedrive('');
     const w = await start(od); await rust(1200); const d = w.document;
     await maakMap(w, d, 'Huis'); const huis = w.__doen.gekozen;
@@ -1248,17 +1248,15 @@ module.exports = async () => {
       { actie: 'archief', soort: 'archief', id: 'pr001', naam: 'Kaas', tijd: '2026-10-03T08:00', lijst: 'pl002' }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(60);
     const ind = () => d.querySelector('#gedaanScherm .gedaanindeling'), kies = d.querySelector('#gedaanScherm .gedaankiesknop');
-    const wt = d.querySelector('#gedaanScherm .weektotaal'), dagen = [...d.querySelectorAll('#gedaanScherm .gedaangroep')].filter((g) => g.dataset.groep >= wb);
-    const som = dagen.reduce((n, g) => n + +g.querySelector('.kopbalk').textContent.replace(/\D+/g, ' ').trim().split(' ').pop(), 0);
-    controle('per periode: de wisselknop links van het hokje (Per periode); boven de dagen van deze week het totaal', !!ind() && ind().nextElementSibling === kies && ind().getAttribute('aria-label') === 'Per periode'
-      && !!wt && /Deze week/.test(wt.textContent) && +wt.querySelector('.n').textContent === som && wt.nextElementSibling === dagen[0], (wt ? wt.textContent : '-') + ' ' + som);
+    controle('per periode: de wisselknop links van het hokje (Per periode); geen regel met het weektotaal (19 dec: weg, rustiger)', !!ind() && ind().nextElementSibling === kies && ind().getAttribute('aria-label') === 'Per periode'
+      && !d.querySelector('#gedaanScherm .weektotaal') && !/Deze week/.test(d.querySelector('#gedaanScherm .gedaanlijst').textContent) && d.querySelector('#gedaanScherm .gedaanlijst').firstElementChild.classList.contains('gedaangroep'));
     ind().click(); await stil(60);
     const koppen = [...d.querySelectorAll('#gedaanScherm .gedaanlijstkop')].map((g) => g.querySelector('.kopnaam').textContent + ':' + [...g.querySelectorAll('.gedaanrij')].map((r) => r.dataset.id).join('+'));
     controle('Per lijst: 12 px tussen de kaarten, zoals per periode (18 dec: miste)', [...d.querySelectorAll('#gedaanScherm .gedaanlijstkop')].every((g) => w.getComputedStyle(g).marginBottom === '12px'));
     controle('per lijst: een kop per lijst op naam, Zonder lijst onderaan; de archiefregel onder zijn lijst; geen weektotaal; de knop zegt Per lijst', koppen.join('|') === 'Boodschappen:pg001+pr001|Klussen:pg002|Zonder lijst:pg003' && !d.querySelector('#gedaanScherm .weektotaal') && ind().getAttribute('aria-label') === 'Per lijst', koppen.join('|'));
     controle('… onthouden op dit apparaat', (await w.__doen.kvGet('gedaanLijst')) === '1');
     ind().click(); await stil(60);
-    controle('nog een tik: weer per periode', !d.querySelector('#gedaanScherm .gedaanlijstkop') && !!d.querySelector('#gedaanScherm .weektotaal'));
+    controle('nog een tik: weer per periode', !d.querySelector('#gedaanScherm .gedaanlijstkop') && !!d.querySelector('#gedaanScherm .gedaangroep'));
     w.close();
   }
   /* 5zG5. Eén zoekfunctie (17 dec, keuze A): op Lijsten onderaan het blok Gedaan / Archief (geen sprong); > alleen wat je

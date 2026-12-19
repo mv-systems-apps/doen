@@ -1084,6 +1084,41 @@ module.exports = async () => {
     controle('Favoriet: de map is nu favoriet', !!w.__doen.model.mappen.get(huis).fav);
     w.close();
   }
+  /* 5zGJ. =lijst en @map lijst tonen ook uit Gedaan en het archief alleen de regels van die lijst (19 dec), eerst wat je
+     volgt; zonder zoekterm staat het blok dicht, met een zoekterm open. */
+  if (deel('5zGJ =lijst: ook uit Gedaan en het archief alleen de regels van die lijst (19 dec)')) {
+    const od = onedrive('');
+    const w = await start(od); await rust(800); const d = w.document;
+    const huis = await maakMap(w, d, 'Huis');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'lk001', velden: { naam: 'Klussen' } },
+      { actie: 'nieuw', soort: 'item', id: 'it001', velden: { naam: 'Heg knippen', lijst: 'lt001' } },
+      { actie: 'nieuw', soort: 'item', id: 'ig001', velden: { naam: 'Gras gemaaid', lijst: 'lt001', klaar: '2026-12-10T09:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'ig002', velden: { naam: 'Snoeien', lijst: 'lt001', klaar: '2026-12-01T09:00', volg: '1' } },
+      { actie: 'nieuw', soort: 'item', id: 'ig003', velden: { naam: 'Lamp', lijst: 'lk001', klaar: '2026-12-11T09:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'ig004', velden: { naam: 'Los gras', klaar: '2026-12-12T09:00' } },
+      { actie: 'archief', soort: 'archief', id: 'ar001', naam: 'Mest', tijd: '2026-10-03T08:00', lijst: 'lt001' },
+      { actie: 'archief', soort: 'archief', id: 'ar002', naam: 'Verf', tijd: '2026-10-04T08:00', lijst: 'lk001' }], huis)); await rust(800);
+    d.getElementById('tab-doen').click(); await stil(30);
+    const vak = d.getElementById('doenTekst');
+    const typ = async (t) => { vak.focus(); vak.value = t; vak.dispatchEvent(new w.Event('input')); await stil(80); };
+    const blok = () => d.querySelector('#doenLijst .zoekgedaan'), ids = () => [...d.querySelectorAll('#doenLijst .zoekgedaan .gedaanrij')].map((r) => r.dataset.id).join();
+    const tal = () => (blok() ? blok().querySelector('.kopbalk').textContent.replace(/\D+/g, '') : '-');
+    await typ('=Tuin ');
+    controle('=Tuin: het open item van Tuin, en het blok Gedaan / Archief met alleen de drie regels van Tuin, dicht', !!d.querySelector('#doenLijst .actierij[data-id="it001"]') && !!blok() && tal() === '3' && ids() === '', [tal(), ids()].join(' / '));
+    blok().querySelector('.kopbalk').click(); await stil(60);
+    controle('… open: eerst wat je volgt (Snoeien), dan de rest van Tuin; niet Lamp, Verf of Los gras', ids() === 'ig002,ig001,ar001', ids());
+    await typ('=Tuin gras');
+    controle('=Tuin gras: alleen Gras gemaaid uit Tuin (niet Los gras), en het blok staat open', ids() === 'ig001' && !d.querySelector('#doenLijst .leegregel'), ids());
+    await typ('@Huis Klussen ');
+    controle('@Huis Klussen: alleen Lamp en Verf', tal() === '2', tal());
+    await typ('@Huis ? gras');
+    controle('@Huis ? gras: uit Lijst? alleen Los gras', ids() === 'ig004', ids());
+    await typ('@Huis ');
+    controle('@Huis zonder lijst of zoekterm: geen blok (dat zou het hele archief zijn)', !blok());
+    await typ('=Tuin zzz');
+    controle('niets open en niets gedaan: Niets gevonden', !blok() && /Niets gevonden/.test(d.getElementById('doenLijst').textContent));
+    w.close();
+  }
   /* 5zDA. Zoeken met @ en = (7 dec): Tab vult aan met de bovenste keuze (map, dan lijst); Enter zonder treffer voegt toe in
      die map en lijst (je blijft waar je bent, het vak houdt "@Map Lijst "); = zoekt lijsten in alle mappen. */
   if (deel('5zDA zoeken met @ en =: Tab, Enter, = in deze map en /= in alle mappen (7 dec)')) {

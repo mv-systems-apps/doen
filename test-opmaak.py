@@ -1793,14 +1793,12 @@ async def main():
         sctx = await b.new_context(viewport={'width': 360, 'height': 760}); sp = await sctx.new_page()
         await sp.add_init_script(KORT); await sp.goto(BASIS + 'doen.html'); await sp.wait_for_timeout(700); await sp.evaluate(VOORBEELD); await sp.wait_for_timeout(300)
         MEET = """() => { const r = (sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.offsetParent); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; };
-          const f = r('#doenFilters, #gedaanScherm .gedaantijd'), e = r('#doenLijst .blok, #gedaanScherm .gedaanlijst > :first-child'); /* Gedaan: het eerste wat er staat (ook Deze week) */ return JSON.stringify([f, e && e[0]]); }"""
+          const f = r('#doenFilters, #gedaanScherm .gedaantijd'), e = r('#doenLijst .blok, #gedaanScherm .gedaanlijst > :first-child'); return JSON.stringify([f, e && e[0]]); }"""
         await sp.evaluate("() => { document.querySelectorAll('#meldingen .melding').forEach((m) => m.remove()); toonScherm('doen'); tekenLijsten(); }"); await sp.wait_for_timeout(300)
         ml = await sp.evaluate(MEET)
         await sp.evaluate("() => gedaanOpenen()"); await sp.wait_for_timeout(400)
         ma = await sp.evaluate(MEET)
         check('Lijsten en Archief: filterbalk (40 px) en eerste blok op dezelfde hoogte (scherm springt niet)', ml == ma and '40]' in ml, [ml, ma])
-        wt = await sp.evaluate("() => { const e = document.querySelector('#gedaanScherm .weektotaal'); if (!e) return 'geen'; const k = document.querySelector('#gedaanScherm .wdkop').getBoundingClientRect(), r = e.getBoundingClientRect(); return [Math.round(r.top - k.bottom), Math.round(r.height)].join(); }")
-        check('Gedaan: Deze week dicht onder de filterbalk (6 px, regel 20 px hoog; 18 dec: was te ruim)', wt == '6,20', wt)
         await sctx.close()
         # Een ander formaat (6 dec, review 10: één luisteraar): de taglijst past zich aan de nieuwe hoogte aan, en een lange
         # mapnaam in de kop wordt bij een smaller scherm alleen het icoon (krap).

@@ -1987,3 +1987,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   Zoekvak (toevoegen en toetsen), Vegen tussen tabbladen.
 - Inhoudsopgave en ARCHITECTUUR.md met de modules; kerntest "modules" (kop, einde, inhoudsopgave, geen code erbuiten).
 - Test 5zEH hersteld (Taglijstje is een keuzeveld): die faalde op GitHub na 00F.
+
+## 18hz — 1352963-001: vier kleine wijzigingen (19 dec)
+- Herhalen Na afronden ook bij een periode (week, maand, kwartaal, jaar): de volgende keer is de periode van dezelfde
+  soort waarin de afronddag plus één stap valt (`naAfronden`, `periodeVanDag` in de kern). In het bewerkscherm staat
+  de keuze Vast schema / Na afronden nu ook bij een periode. Kerntest met op tijd, te laat en te vroeg; deel 5zGI.
+- Gedaan: het grijze regeltje Deze week met het weektotaal is weg (deel 5zGH; de opmaakmeting ervan vervalt).
+- Staat Inklappen in de titelbalk, dan is de knop "alles in- of uitklappen" op de eerste kop niet te zien (klasse
+  intitel; hij blijft bestaan als bron voor de knop in de titelbalk). Geldt op Lijsten, in Gedaan en in het
+  mapscherm; Instellingen houdt zijn eigen knop. Deel 5zFY.
+- Zoeken met `=lijst` en `@map lijst` toont nu ook het blok Gedaan / Archief, met alleen de regels van die lijst,
+  eerst wat je volgt. Zonder zoekterm staat het blok dicht, met een zoekterm open; bij alleen `@map` geen blok.
+  Voorheen toonde dit scherm alleen open items. Nieuw deel 5zGJ.
+- Nog niet gebouwd: de tweede tik op een filter in Gedaan die de indeling wisselt (eerst een mockup).
