@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-AScyP+M+lrDuTkODJ3VFvcZHuBqk3nmPNQ5j0RCqjFo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-toU2U9jF1qCLJXADtgBExI+5B5sDOdntKecWnoP9kIo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -3170,12 +3170,13 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    worden bij het lezen nog geweigerd.
    Geeft: sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig,
    idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm, waardeGeldig, handelingLees, handelingenLees,
-   regelToe, afspelen, metLaag, recordVan, isVolledig, veldWaarde, veldSleutel, veldNamen.
+   regelToe, afspelen, laagVan, standBijwerken, metLaag, recordVan, isVolledig, veldWaarde, veldSleutel, veldNamen.
    Toestand: geen.
    Tests: sync-tests.cjs (vaste scenario's per regel, eigenschapstests, orakel, andere tijdzone, prestatienormen). */
 const SYNC_SOORTEN = ['context', 'map', 'lijst', 'item'], SYNC_ACTIES = ['nieuw', 'zet', 'noem', 'vink', 'volgorde'];
 const SYNC_NOG_NIET = 'nog niet gebouwd (stap A2)';
-const SYNC_MAX_BYTES = 100000, SYNC_MAX_NAAM = 1000, SYNC_MAX_LINK = 2000, SYNC_MAX_TAGS = 1000, SYNC_MAX_ID = 60;
+const SYNC_MAX_BYTES = 100000, SYNC_MAX_NAAM = 1000, SYNC_MAX_LINK = 2000, SYNC_MAX_TAGS = 1000, SYNC_MAX_TAG = 50;
+const SYNC_MAX_ID = 45; // het langste geldige id: 12 tekens en drie keer een punt met een dag
 /* De noodrem op de hlc: 1 januari 2100 (UTC) in milliseconden. Een vaste waarde, op elk apparaat gelijk; een hogere
    hlc kan alleen door een fout ontstaan (bijvoorbeeld microseconden) en vervalt, zodat hij de klok van de andere
    apparaten niet meetrekt. Het doorgroeien van een kleinere fout vangt de leesregel van de opslaglaag. */
@@ -3217,14 +3218,17 @@ function utf8Bytes(t) {
 }
 /* Een periode, met gewone rekenkunde (geen klok en geen tijdzone): 'dag' (JJJJ-MM-DD, een bestaande dag van de
    gregoriaanse kalender), 'week' (JJJJ-Wnn, 01 t/m 52, of 53 in een jaar met 53 ISO-weken), 'maand' (JJJJ-MM),
-   'kwartaal' (JJJJ-K1 t/m K4) of 'jaar' (JJJJ); anders ''. */
+   'kwartaal' (JJJJ-K1 t/m K4) of 'jaar' (JJJJ); anders ''. Een jaar loopt van 0001 t/m 9999. */
 function schrikkel(j) { return j % 4 === 0 && (j % 100 !== 0 || j % 400 === 0); }
-/* De dag van de week van 1 januari (0 = zondag), met de formule van Gauss. */
+/* De dag van de week van 1 januari (0 = zondag), met de formule van Gauss; voor een jaar vanaf 1. */
 function eersteDag(j) { const k = j - 1; return (1 + 5 * (k % 4) + 4 * (k % 100) + 6 * (k % 400)) % 7; }
-function dagBestaat(j, m, d) { return m >= 1 && m <= 12 && d >= 1 && d <= (m === 2 ? (schrikkel(j) ? 29 : 28) : [4, 6, 9, 11].indexOf(m) !== -1 ? 30 : 31); }
+function dagBestaat(j, m, d) {
+  return j >= 1 && m >= 1 && m <= 12 && d >= 1 && d <= (m === 2 ? (schrikkel(j) ? 29 : 28) : [4, 6, 9, 11].indexOf(m) !== -1 ? 30 : 31);
+}
 function periodeVorm(v) {
   if (typeof v !== 'string' || v.length < 4 || v.length > 10 || !/^\d{4}/.test(v)) return '';
   const j = +v.slice(0, 4);
+  if (j < 1) return '';
   if (v.length === 4) return 'jaar';
   if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return dagBestaat(j, +v.slice(5, 7), +v.slice(8, 10)) ? 'dag' : '';
   if (/^\d{4}-\d{2}$/.test(v)) return +v.slice(5, 7) >= 1 && +v.slice(5, 7) <= 12 ? 'maand' : '';
@@ -3235,20 +3239,28 @@ function periodeVorm(v) {
 }
 /* Een tijdstip JJJJ-MM-DDTUU:MM: een bestaande dag, een uur van 00 t/m 23 en een minuut van 00 t/m 59. */
 function tijdstipGeldig(v) {
-  if (v.length !== 16 || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return false;
   return dagBestaat(+v.slice(0, 4), +v.slice(5, 7), +v.slice(8, 10)) && +v.slice(11, 13) <= 23 && +v.slice(14, 16) <= 59;
 }
 /* Een veilige link, op een vast patroon (geen URL-ontleder: die verschilt per browser): https, een hostnaam in kleine
-   letters met een punt erin, geen gebruikersnaam, eventueel een poort, en daarna alleen de tekens die in een adres
-   zonder codering mogen. Hooguit SYNC_MAX_LINK tekens. */
+   letters met een punt erin (geen IP-adres, geen localhost), geen gebruikersnaam, eventueel een poort, en daarna
+   alleen de tekens die in een adres zonder codering mogen, met { } | en ^ erbij (links van OneNote en SharePoint
+   hebben die). Hooguit SYNC_MAX_LINK tekens. */
 const SYNC_LINK = new RegExp('^https://([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?(:\\d{1,5})?'
-  + "([/?#][A-Za-z0-9\\-._~:/?#[\\]@!$&'()*+,;=%]*)?$");
+  + "([/?#][A-Za-z0-9\\-._~:/?#[\\]@!$&'()*+,;=%{}|^]*)?$");
 function linkGeldig(v) { return v.length <= SYNC_MAX_LINK && SYNC_LINK.test(v); }
-/* Tags: "#werk #prive", elk een # en 1 tot 50 tekens zonder spatie, # of stuurteken, één spatie ertussen; samen
-   hooguit SYNC_MAX_TAGS bytes. Welke tekens een letter zijn, beslist het scherm bij het invoeren, niet de kern. */
+/* Het aantal tekens (codepunten) van een welgevormde tekst: een teken buiten het basisvlak telt als één. */
+function aantalTekens(t) { let n = 0; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); if (c < 0xdc00 || c > 0xdfff) n++; } return n; }
+/* Tags: "#werk #prive", elk een # en 1 tot SYNC_MAX_TAG tekens, met één spatie ertussen; samen hooguit SYNC_MAX_TAGS
+   bytes. In een tag staat geen spatie, geen # en geen stuurteken of regelscheider: een vaste, uitgeschreven reeks
+   (geen \s, want die volgt de Unicode-versie van de browser). Welke tekens een letter zijn, beslist het scherm. */
 function tagsGeldig(v) {
   if (utf8Bytes(v) > SYNC_MAX_TAGS) return false;
-  return v.split(' ').every((t) => t.length >= 2 && t.length <= 51 && t[0] === '#' && !/[\s#\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(t.slice(1)));
+  const goed = (t) => {
+    const n = aantalTekens(t) - 1;
+    return t[0] === '#' && n >= 1 && n <= SYNC_MAX_TAG && !/[ #\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(t.slice(1));
+  };
+  return v.split(' ').every(goed);
 }
 /* Een id: 3 tot 12 tekens a-z en 0-9, niet beginnend met 0; daarna nul tot drie keer "." + een geldige periode (het
    afgeronde item van een herhalende actie). Een ?-id naar de vorm: 000, 0000, 00000, of één of twee keer 0 voor een id;
@@ -3258,7 +3270,9 @@ function idGeldig(id) {
   const d = id.split('.');
   return d.length <= 4 && /^[a-z1-9][a-z0-9]{2,11}$/.test(d[0]) && d.slice(1).every((x) => !!periodeVorm(x));
 }
-function vraagIdVorm(id) { return typeof id === 'string' && (/^0{3,5}$/.test(id) || (/^00?[^0]/.test(id) && idGeldig(id.replace(/^00?/, '')))); }
+function vraagIdVorm(id) {
+  return typeof id === 'string' && id.length <= SYNC_MAX_ID + 2 && (/^0{3,5}$/.test(id) || (/^00?[^0]/.test(id) && idGeldig(id.replace(/^00?/, ''))));
+}
 /* Een veldnaam: 1 tot 40 tekens uit letters, cijfers en de punt, beginnend met een letter; vink. en link. alleen in hun
    eigen patroon. Tekstvelden hebben eigen regels (stap A2). */
 function veldnaamGeldig(naam) {
@@ -3276,7 +3290,7 @@ const SYNC_VELDEN = {
   naam: (v) => v.length <= SYNC_MAX_NAAM && !/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(v) && utf8Bytes(v) <= SYNC_MAX_NAAM,
   linkvolgorde: (v) => v.length <= 44 && /^[a-z0-9]{4}( [a-z0-9]{4}){0,8}$/.test(v),
   weg: tijdstipGeldig, klaar: tijdstipGeldig, gemaakt: tijdstipGeldig,
-  volgorde: (v) => { const m = v.length <= SYNC_MAX_ID + 5 ? /^(\S+) ([1-9]\d{0,3})$/.exec(v) : null; return !!m && SYNC_OUDER(m[1]); },
+  volgorde: (v) => { const m = v.length <= SYNC_MAX_ID + 7 ? /^([^ ]+) ([1-9]\d{0,3})$/.exec(v) : null; return !!m && SYNC_OUDER(m[1]); },
   kleur: (v) => SYNC_KLEUREN.indexOf(v) !== -1,
   tags: tagsGeldig,
   fav: SYNC_EEN, herhaalNa: SYNC_EEN, vast: SYNC_EEN, inbox: SYNC_EEN, volg: SYNC_EEN, permanent: SYNC_EEN,
@@ -3289,7 +3303,7 @@ const SYNC_VELDEN = {
   van: idGeldig
 };
 function waardeGeldig(veld, waarde) {
-  if (typeof waarde !== 'string') return false;
+  if (typeof waarde !== 'string' || typeof veld !== 'string') return false;
   if (veld === 'soort') return SYNC_SOORTEN.indexOf(waarde) !== -1;
   if (waarde === '') return true;
   if (waarde.length > SYNC_MAX_BYTES) return false;
@@ -3310,6 +3324,7 @@ function nogNiet(veld) { return isTekstveld(veld) || veld.indexOf('vink.') === 0
 function handelingLees(ruw, profielVanBestand) {
   const nee = (reden) => ({ h: null, reden, vervallen: [] });
   if (!ruw || typeof ruw !== 'object' || Array.isArray(ruw)) return nee('geen handeling');
+  if (typeof ruw.a !== 'string') return nee('geen handeling');
   if (SYNC_ACTIES.indexOf(ruw.a) === -1) return nee('onbekende actie');
   const p = ruw.p === undefined ? profielVanBestand : ruw.p;
   if (!hlcGeldig(ruw.h) || !profielGeldig(p)) return nee('sleutel');
@@ -3349,11 +3364,11 @@ function handelingenLees(ruwe, profielVanBestand) {
   }
   return { toepasbaar: !onbekend, hs: onbekend ? [] : hs, vervallen, rommel };
 }
-/* Een veld van een record lezen: de waarde ('' als het veld er niet is), de sleutel ([hlc, profiel] of null) en de
-   namen van de gewone velden. Alleen deze functies kennen de vorm van `velden`. */
+/* Een veld van een record lezen: de waarde ('' als het veld of het record er niet is), de sleutel ([hlc, profiel] of
+   null) en de namen van de gewone velden, gesorteerd. Alleen deze functies kennen de vorm van `velden`. */
 function veldWaarde(record, veld) { const e = record ? record.velden.get(veld) : undefined; return e ? e[0] : ''; }
 function veldSleutel(record, veld) { const e = record ? record.velden.get(veld) : undefined; return e ? [e[1], e[2]] : null; }
-function veldNamen(record) { return record ? Array.from(record.velden.keys()) : []; }
+function veldNamen(record) { return record ? Array.from(record.velden.keys()).sort() : []; } // in een vaste volgorde, niet die van binnenkomst
 function isVolledig(record) { return !!record && record.velden.has('soort'); }
 /* Wint een nieuwe waarde met sleutel (hlc, p) van wat er staat (e, of niets)? 0 nee, 1 ja, 2 ja bij een gelijke sleutel
    (kan alleen door een fout: dan wint de hoogste waarde in codepunt-volgorde), 3 nee bij een gelijke sleutel. Bij
@@ -3368,7 +3383,7 @@ function veldWint(e, waarde, hlc, p, laagste) {
 function veldenToe(velden, h, kopie, tel) {
   let doel = null;
   const zet = (veld, waarde, laagste) => {
-    const w = veldWint((doel || velden).get(veld), waarde, h.h, h.p, laagste);
+    const w = veldWint(velden.get(veld), waarde, h.h, h.p, laagste); // een handeling noemt een veld hooguit één keer
     if (w >= 2) tel.gelijk++;
     if (w !== 1 && w !== 2) return;
     if (!doel) doel = kopie();
@@ -3407,8 +3422,18 @@ function afspelen(stand, hs, laag) {
   }
   return { laag: uit, gewijzigd: Array.from(eigen.keys()), gelijkeSleutels: tel.gelijk };
 }
-/* De stand met een laag erin verwerkt: een nieuwe Map; de stand zelf blijft zoals hij was. */
-function metLaag(stand, laag) { const uit = new Map(stand); for (const [id, r] of laag) uit.set(id, r); return uit; }
+/* De laag van de eigen wachtende handelingen boven een stand. EEN LAAG HOORT BIJ PRECIES EEN STAND: hij bevat hele
+   records (de stand met de wachtende handelingen erin), geen verschillen. Verandert de stand eronder (een logbestand
+   van een ander profiel), of krijgt een wachtende handeling bij het samenstellen zijn definitieve sleutel, dan is de
+   oude laag verouderd en wordt hij hiermee opnieuw opgebouwd uit de stand en alles wat wacht. Nooit een oude laag
+   boven een nieuwe stand leggen of erin verwerken: dan verdwijnt wat het andere profiel wijzigde. */
+function laagVan(stand, wachtend) { return afspelen(stand, wachtend).laag; }
+/* Een laag in de stand zelf verwerken: de stand wordt op zijn plek bijgewerkt (geen kopie; de records zelf blijven
+   onaantastbaar). Alleen de eigenaar van de stand doet dit, met de laag van een ronde op diezelfde stand. */
+function standBijwerken(stand, laag) { for (const [id, r] of laag) stand.set(id, r); return stand; }
+/* De stand met een laag erin verwerkt, als nieuwe Map (de stand zelf blijft zoals hij was). Kopieert de hele stand:
+   voor een momentopname en voor tests; in de gewone loop standBijwerken of recordVan. */
+function metLaag(stand, laag) { const uit = new Map(stand); if (laag) for (const [id, r] of laag) uit.set(id, r); return uit; }
 /* == einde Synckern == */
 /* == einde kern == */
 /* == module Opslag op het apparaat ==

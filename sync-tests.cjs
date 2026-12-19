@@ -16,9 +16,12 @@ const html = fs.readFileSync(APP, 'utf8');
 const blokTekst = (/\/\* == blok Synckern ==\n([\s\S]*?)\*\/\n([\s\S]*?)\/\* == einde Synckern == \*\//.exec(html) || ['', '', '']);
 const GEEFT = ((/Geeft: ([\s\S]*?)\.\n/.exec(blokTekst[1]) || ['', ''])[1]).split(/[\s,]+/).filter(Boolean);
 const K = vm.createContext({});
+/* Een Map die telt hoe vaak een Map van honderd of meer velden gekopieerd wordt: zo is te zien of een ronde een groot
+   record één keer kopieert of telkens opnieuw, zonder de klok te gebruiken. */
+vm.runInContext('var EchteMap = Map, kopieTel = { groot: 0 }; Map = class extends EchteMap { constructor(x) { super(x); if (x instanceof EchteMap && x.size >= 100) kopieTel.groot++; } };', K);
 vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { ' + GEEFT.concat(['SYNC_NOG_NIET', 'SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX']).join(', ') + ' };', K);
 const { sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
-  waardeGeldig, handelingLees, handelingenLees, regelToe, afspelen, metLaag, recordVan, isVolledig, veldWaarde, veldSleutel, veldNamen, SYNC_NOG_NIET, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
+  waardeGeldig, handelingLees, handelingenLees, regelToe, afspelen, laagVan, standBijwerken, metLaag, recordVan, isVolledig, veldWaarde, veldSleutel, veldNamen, SYNC_NOG_NIET, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
 const KLEUREN = SYNC_KLEUREN;
 
 let goed = 0, fout = 0;
@@ -102,7 +105,7 @@ controle('sleutel lezen: de noodrem geldt ook daar, en een getal van 16 cijfers 
   sleutelLees('9007199254740993.k3m9x2ab'), sleutelLees('1'.repeat(40) + '.k3m9x2ab')].map(String).join(' '), '[4102444800000,"k3m9x2ab"] null null null null'));
 controle('sleutel hoger: eerst de hlc als getal (9 is lager dan 10), dan het profiel; gelijk is niet hoger', () => gelijk([sleutelHoger([10, P1], [9, P3]), sleutelHoger([9, P3], [10, P1]), sleutelHoger([5, P2], [5, P1]), sleutelHoger([5, P1], [5, P2]),
   sleutelHoger([5, P1], [5, P1]), sleutelHoger([100, P1], [99, P1])].join(), 'true,false,true,false,false,true'));
-controle('profiel-id: 8 tekens a-z en 0-9, niet beginnend met 0; omzet is gereserveerd en geldig', () => gelijk(['k3m9x2ab', 'omzet', '03m9x2ab', 'k3m9x2a', 'k3m9x2abc', 'K3M9X2AB', 'k3m9x2a.', '', 7, null, ['k3m9x2ab'], ['omzet'], { toString: () => 'k3m9x2ab' }].map((p) => (profielGeldig(p) ? 'ja' : '-')).join(''), 'jaja-----------'));
+controle('profiel-id: 8 tekens a-z en 0-9, niet beginnend met 0; omzet is gereserveerd en geldig', () => gelijk(['k3m9x2ab', '9zzzzzzz', 'omzet', '03m9x2ab', 'k3m9x2a', 'k3m9x2abc', 'K3M9X2AB', 'k3m9x2a.', '', 7, null, ['k3m9x2ab'], ['omzet'], { toString: () => 'k3m9x2ab' }].map((p) => (profielGeldig(p) ? 'ja' : '-')).join(''), 'jajaja-----------'));
 controle('codepunt-volgorde: een teken buiten het basisvlak staat boven U+FFFF (per UTF-16-eenheid zou het eronder staan)', () => gelijk([codepuntHoger('\u{1F600}', '\uFFFF'), '\u{1F600}' > '\uFFFF', codepuntHoger('b', 'a'), codepuntHoger('a', 'b'),
   codepuntHoger('ab', 'a'), codepuntHoger('a', 'ab'), codepuntHoger('a', 'a'), codepuntHoger('', ''), codepuntHoger('a\u{1F600}', 'a\uFFFF')].join(), 'true,false,true,false,true,false,false,false,true'));
 controle('bytes in UTF-8: gelijk aan wat node telt, ook voor tekens buiten het basisvlak en op de grenzen van 1, 2, 3 en 4 bytes', () => {
@@ -110,28 +113,31 @@ controle('bytes in UTF-8: gelijk aan wat node telt, ook voor tekens buiten het b
   return gelijk(ts.map(utf8Bytes).join(), ts.map((t) => Buffer.byteLength(t, 'utf8')).join());
 });
 controle('een los halfteken is nooit welgevormd: utf8Bytes geeft -1, en de waarde is in geen enkel veld geldig (twee verschillende geven dezelfde bytes)', () => {
-  const los = ['\uD800', '\uDBFF', '\uDC00', 'x\uDC00y', 'a\uD83D', '\uD83Dx', '\uDE00\uD83D'];
+  const los = ['\uD800', '\uDBFF', '\uDC00', 'x\uDC00y', 'a\uD83D', '\uD83Dx', '\uDE00\uD83D', '\uD83D\uE000', '\uD83D\uFFFF', '\uDC00\uDC00', '\uDE00\uDE00x', '\uD83D\uD83D\uDE00'];
   return gelijk([los.map(utf8Bytes).join(), los.filter((t) => waardeGeldig('onbekendVeld', t) || waardeGeldig('notitie', t) || waardeGeldig('naam', t) || waardeGeldig('tags', '#' + t)).length, waardeGeldig('onbekendVeld', '\uD83D\uDE00')].join(' '),
-    '-1,-1,-1,-1,-1,-1,-1 0 true');
+    '-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 0 true');
 });
 
 /* == Ids, veldnamen en waarden (veldtabel G) == */
 controle('id: 3 tot 12 tekens a-z en 0-9, niet beginnend met 0; daarna nul tot drie keer een geldige periode', () => {
-  const ja = ['abc', 'a1b2c3d4e5f6', '9zz', 'abc.2026-12-19', 'abc.2026-W51', 'abc.2026-12', 'abc.2026-K4', 'abc.2026', 'abc.2026-12-19.2027-01.2028'];
-  const nee = ['ab', 'a1b2c3d4e5f6g', '0ab', 'ABC', 'a-c', 'abc.', 'abc.x', 'abc.2026-13', 'abc.2026-02-30', 'abc.2026.2027.2028.2029', '.2026', '', 'abc def', 7, null, undefined, ['abc'], 'abc' + '.2026'.repeat(100000)];
+  const ja = ['abc', 'a1b2c3d4e5f6', '9zz', 'abc.2026-12-19', 'abc.2026-W51', 'abc.2026-12', 'abc.2026-K4', 'abc.2026', 'abc.2026-12-19.2027-01.2028', 'a1b2c3d4e5f6.2026-12-19.2027-12-19.2028-12-19', 'abc.0001'];
+  const nee = ['ab', 'a1b2c3d4e5f6g', '0ab', 'ABC', 'a-c', 'abc.', 'abc.x', 'abc.2026-13', 'abc.2026-02-30', 'abc.2026.2027.2028.2029', '.2026', '', 'abc def', 7, null, undefined, ['abc'], 'abc' + '.2026'.repeat(100000), 'abc.0000', 'abc.abcd', 'abc.0000-01-01', 'abc.2026-K9', 'a1b2c3d4e5f6.2026-12-19.2027-12-19.2028-12-19x'];
   return gelijk(ja.map((x) => idGeldig(x)).concat(nee.map((x) => idGeldig(x))).join(), ja.map(() => true).concat(nee.map(() => false)).join());
 });
-controle('?-id naar de vorm: 000, 0000, 00000, of één of twee keer 0 voor een id', () => gelijk(['000', '0000', '00000', '0abc', '00abc', '0a1b2c3d4e5f6', '0abc.2026', '00abc.2026-12-19.2027-W01', '00', '000000', '000abc', 'abc', '0ab', '0ABC', '0abc.x', '', 7].map((x) => (vraagIdVorm(x) ? 'ja' : '-')).join(''),
-  'jajajajajajajaja---------'));
+controle('?-id naar de vorm: 000, 0000, 00000, of één of twee keer 0 voor een id', () => gelijk(['000', '0000', '00000', '0abc', '00abc', '0a1b2c3d4e5f6', '0abc.2026', '00abc.2026-12-19.2027-W01', '00a1b2c3d4e5f6.2026-12-19.2027-12-19.2028-12-19', '00', '000000', '000abc', 'abc', '0ab', '0ABC', '0abc.x', '', 7, '0abc' + '.2026'.repeat(100000)]
+  .map((x) => (vraagIdVorm(x) ? 'ja' : '-')).join(''), 'jajajajajajajajaja----------'));
 controle('een id met een periode is een geldig id, ook als waarde van een ouderveld; de boom vangt een ouder van de verkeerde soort op (besluit review 11)', () => gelijk([waardeGeldig('lijst', 'abc.2026'), waardeGeldig('map', '0abc.2026-12-19'), waardeGeldig('context', 'abc.x')].join(), 'true,true,false'));
-controle('een periode, met gewone rekenkunde: dag, week, maand, kwartaal, jaar; schrikkeljaren en jaren met 53 weken', () => gelijk(['2026-12-19', '2024-02-29', '2000-02-29', '2011-12-30', '1994-12-31', '0001-01-01', '9999-12-31', '2026-W01', '2026-W53', '2020-W53', '2026-12', '2026-K4', '2026',
-  '2026-02-29', '1900-02-29', '2026-04-31', '2026-00-10', '2026-13-01', '2026-12-00', '2026-12-32', '2025-W53', '2026-W00', '2026-W54', '2026-00', '2026-13', '2026-K0', '2026-K5', '202', '20266', '2026-1-1', '2026-W1', ' 2026', '2026 ', 'morgen', '', 2026, null]
-  .map((v) => periodeVorm(v) || '-').join(), 'dag,dag,dag,dag,dag,dag,dag,week,week,week,maand,kwartaal,jaar,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-'));
+controle('een periode, met gewone rekenkunde: dag, week, maand, kwartaal, jaar; schrikkeljaren en jaren met 53 weken; een jaar loopt van 0001 t/m 9999', () => gelijk(['2026-12-19', '2024-02-29', '2000-02-29', '2011-12-30', '1994-12-31', '0001-01-01', '9999-12-31', '2026-W01', '2026-W53', '2020-W53', '2026-12', '2026-K4', '2026',
+  '0001', '0001-W52', '0004-02-29', '2026-K1',
+  '2026-02-29', '1900-02-29', '2026-04-31', '2026-00-10', '2026-13-01', '2026-12-00', '2026-12-32', '2025-W53', '2026-W00', '2026-W54', '2026-00', '2026-13', '2026-K0', '2026-K5', '2026-K9', '202', '20266', '2026-1-1', '2026-W1', ' 2026', '2026 ', 'morgen', '', 2026, null,
+  '0000', '0000-01-01', '0000-02-29', '0000-W01', '0000-W52', '0000-12', '0000-K1', 'abcd', 'ab12', '20x6', '-026', '+026', '2e03', '0x1f', '    ', 'abcd-01', 'abcd-01-01', 'abcd-W01', 'abcd-K1', '٢٠٢٦']
+  .map((v) => periodeVorm(v) || '-').join(), 'dag,dag,dag,dag,dag,dag,dag,week,week,week,maand,kwartaal,jaar,jaar,week,dag,kwartaal' + ',-'.repeat(45)));
 controle('de kalender klopt voor elk jaar van 1 tot en met 9999: 29 februari, de lengte van elke maand, en week 53 (vergeleken met de UTC-kalender van node)', () => {
   const P = (y) => (y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400)) % 7, twee = (n) => String(n).padStart(2, '0');
   for (let j = 1; j <= 9999; j++) {
     const jj = String(j).padStart(4, '0');
-    if ((periodeVorm(jj + '-W53') === 'week') !== (P(j) === 4 || P(j - 1) === 3) || periodeVorm(jj + '-W52') !== 'week') return 'week 53 in ' + jj;
+    if ((periodeVorm(jj + '-W53') === 'week') !== (P(j) === 4 || P(j - 1) === 3) || periodeVorm(jj + '-W52') !== 'week' || periodeVorm(jj) !== 'jaar') return 'week 53 in ' + jj;
+    if (waardeGeldig('klaar', jj + '-06-15T12:00') !== true) return 'tijdstip in ' + jj;
     for (let m = 1; m <= 12; m++) for (const d of [28, 29, 30, 31, 32]) { const x = new Date(Date.UTC(2000, 0, 1)); x.setUTCFullYear(j, m - 1, d); if ((periodeVorm(jj + '-' + twee(m) + '-' + twee(d)) === 'dag') !== (x.getUTCMonth() === m - 1)) return jj + '-' + twee(m) + '-' + twee(d); }
   }
   return true;
@@ -148,24 +154,35 @@ const VELDTABEL = [
   ['context', ['abc', '000', '0abc', ''], ['ab', '0', 'ABC', 'a b']], ['map', ['abc', '0abc', '00abc', '0000'], ['000abc', '!']], ['lijst', ['x1y2z3', '00000', 'abc.2026'], ['0ab', 'a.b']],
   ['naam', ['Boodschappen', 'é€\u{1F600}', 'x'.repeat(1000), 'é'.repeat(500), ''], ['regel\neen', 'regel\reen', 'regel\u2028een', 'regel\u2029een', 'a\vb', 'a\tb', 'a\u0000b', 'a\u0085b', 'a\u007fb', 'x'.repeat(1001), 'é'.repeat(501)]],
   ['notitie', ['regel 1\nregel 2', 'x'.repeat(100000), ''], ['x'.repeat(100001), '€'.repeat(33334)]],
-  ['link.ab12', ['https://voorbeeld.nl/pad?a=1', 'https://voorbeeld.nl', 'https://sub.voorbeeld.co.uk:8443/a%20b/c.html?x=1&y=[2]#deel', 'https://xn--bcher-kva.voorbeeld/', 'https://voorbeeld.nl/' + 'a'.repeat(1979), ''],
-    ['http://voorbeeld.nl/', 'voorbeeld.nl', 'javascript:alert(1)', 'https://voorbeeld.nl/ met spatie', 'https://gebruiker@voorbeeld.nl/', 'https://g:w@voorbeeld.nl/', 'https://a.nl/a^b', 'https://a.nl/a"b', 'https://a.nl/<b>', 'https://a.nl/é', 'https://a.nl/a\\b',
-      'https://Voorbeeld.nl/', 'HTTPS://voorbeeld.nl/', 'https://voorbeeld/', 'https://voorbeeld.n1/x'.replace('n1', '1n'), 'https://-a.nl/', 'https://a-.nl/', 'https://a..nl/', 'https://.nl/', 'https:///pad', 'https://voorbeeld.nl:999999/', 'https://voorbeeld.nl/\n',
-      'https://voorbeeld.nl/' + 'a'.repeat(1980), ' https://voorbeeld.nl/', 'https://127.0.0.1/', 'https://[::1]/']],
+  ['link.ab12', ['https://voorbeeld.nl/pad?a=1', 'https://voorbeeld.nl', 'https://voorbeeld.nl?x=1', 'https://voorbeeld.nl#deel', 'https://sub.voorbeeld.co.uk:8443/a%20b/c.html?x=1&y=[2]#deel', 'https://voorbeeld.nl:1/', 'https://voorbeeld.nl:65535/',
+    'https://xn--bcher-kva.voorbeeld/', 'https://voorbeeld.nl/' + 'a'.repeat(1979), 'https://' + 'a'.repeat(63) + '.nl/', 'https://a.' + 'n'.repeat(63) + '/', 'https://1a.2b.nl/', 'https://a-b.c-d.nl/',
+    'https://voorbeeld.nl/Pad/MET/Hoofdletters?Zoek=Tekst#Deel', 'https://voorbeeld.nl/~gebruiker/map_1/bestand-2.txt', 'https://voorbeeld.nl/a@b', 'https://voorbeeld.nl/a!b$c', "https://voorbeeld.nl/a(b)*c+d,e;f'g", 'https://voorbeeld.nl/a:b/c?d=e&f=g',
+    'https://voorbeeld.nl/a{b}c', 'https://voorbeeld.nl/a|b', 'https://voorbeeld.nl/a^b', 'https://voorbeeld.nl/?a=[1]',
+    /* De vormen van echte links (verzonnen adressen): OneNote, SharePoint en Outlook. */
+    'https://onenote.voorbeeld.com/redir?resid=0123456789ABCDEF%21105&page=Edit&wd=target%28Map.one%7C0a1b2c3d-0000-4000-8000-0123456789ab%2FPagina%7C0a1b2c3d-0000-4000-8000-0123456789ac%2F%29',
+    'https://bedrijf.sharepoint.voorbeeld.com/sites/Team/_layouts/15/Doc.aspx?sourcedoc={0A1B2C3D-0000-4000-8000-0123456789AB}&file=Notities.docx&action=default&mobileredirect=true',
+    'https://bedrijf-my.sharepoint.voorbeeld.com/personal/naam_bedrijf_nl/_layouts/15/Doc.aspx?sourcedoc={0a1b2c3d-0000-4000-8000-0123456789ab}&wd=target(Sectie.one|0A1B2C3D-0000-4000-8000-0123456789AB/Pagina|0A1B2C3D-0000-4000-8000-0123456789AC/)',
+    'https://outlook.voorbeeld.com/mail/inbox/id/AAQkAGI2ZjA0%2BAbC%3D%3D?ItemID=AAMkAGI2%2FzA0%2B%3D&exvsurl=1&viewmodel=ReadMessageItem', ''],
+    ['http://voorbeeld.nl/', 'voorbeeld.nl', 'javascript:alert(1)', 'https://voorbeeld.nl/ met spatie', 'https://gebruiker@voorbeeld.nl/', 'https://g:w@voorbeeld.nl/', 'https://voorbeeld.nl@kwaad.nl/', 'https://voorbeeld.nl:443@kwaad.nl/', 'https://voorbeeld.nl%2F@kwaad.nl/',
+      'https://a.nl/a"b', 'https://a.nl/<b>', 'https://a.nl/é', 'https://a.nl/a\\b', 'https://a.nl/a`b', 'https://a.nl/a\tb', 'https://a.nl/a\u0000b', 'https://a.nl/a\u00a0b', 'https://a.nl/\u{1F600}',
+      'https://Voorbeeld.nl/', 'HTTPS://voorbeeld.nl/', 'Https://voorbeeld.nl/', 'https://voorbeeld/', 'https://localhost/', 'https://voorbeeld.1n/x', 'https://-a.nl/', 'https://a-.nl/', 'https://a..nl/', 'https://.nl/', 'https:///pad', 'https://a.nl-/', 'https://a.n-/',
+      'https://a_b.nl/', 'https://a.n_l/', 'https://' + 'a'.repeat(64) + '.nl/', 'https://a.' + 'n'.repeat(64) + '/', 'https://voorbeeld.nl:999999/', 'https://voorbeeld.nl:/', 'https://voorbeeld.nl:a/', 'https://voorbeeld.nl/\n',
+      'https://voorbeeld.nl/' + 'a'.repeat(1980), ' https://voorbeeld.nl/', 'https://voorbeeld.nl/ ', 'https://127.0.0.1/', 'https://192.168.1.1:8080/x', 'https://[::1]/', 'https://voorbeeld.nl\\pad', 'https:/voorbeeld.nl/', 'https//voorbeeld.nl/', 'ftp://voorbeeld.nl/']],
   ['linkvolgorde', ['ab12', 'ab12 cd34 ef56', 'a001 a002 a003 a004 a005 a006 a007 a008 a009', ''], ['ab1', 'ab12  cd34', 'ab12,cd34', 'AB12', ' ab12', 'ab12 ', 'a001 a002 a003 a004 a005 a006 a007 a008 a009 a010', 'ab12' + ' cd34'.repeat(1000000)]],
   ['vink.0123abcd.1', ['1', ''], ['0', 'x', '11', 'aan']],
-  ['weg', ['2026-12-19T10:00', '2026-12-19T00:00', '2026-12-19T23:59', '2024-02-29T12:00', '2011-12-30T08:00', ''], ['2026-12-19', '2026-12-19 10:00', '2026-12-19T10:00:00', 'nu', '9999-99-99T99:99', '2026-02-30T10:00', '2026-12-19T24:00', '2026-12-19T10:60', '2026-13-01T10:00']],
+  ['weg', ['2026-12-19T10:00', '2026-12-19T00:00', '2026-12-19T23:59', '2024-02-29T12:00', '2011-12-30T08:00', ''], ['2026-12-19', '2026-12-19 10:00', '2026-12-19T10:00:00', 'nu', '9999-99-99T99:99', '2026-02-30T10:00', '2026-12-19T24:00', '2026-12-19T10:60', '2026-13-01T10:00', '0000-06-15T12:00', '2026-12-19T10:00 ', ' 2026-12-19T10:00', '2026-12-19t10:00']],
   ['klaar', ['2026-01-02T03:04'], ['gisteren', '2026-00-02T03:04']], ['gemaakt', ['2025-11-29T08:15'], ['29-11-2025', '2025-11-31T08:15']],
-  ['volgorde', ['abc 1', '000 9999', '0abc 12', 'abc.2026-12-19.2027-W01.2028-K1 9999', ''], ['abc', 'abc 0', 'abc 01', 'abc 10000', 'abc  1', ' abc 1', 'ab 1', 'abc 1 ', 'abc -1', 'a'.repeat(5000000) + ' 1']],
+  ['volgorde', ['abc 1', '000 9999', '0abc 12', 'abc.2026-12-19.2027-W01.2028-K1 9999', '00a1b2c3d4e5f6.2026-12-19.2027-12-19.2028-12-19 9999', ''], ['abc', 'abc 0', 'abc 01', 'abc 10000', 'abc  1', ' abc 1', 'ab 1', 'abc 1 ', 'abc -1', 'abc\t1', 'abc\u00a01', 'a'.repeat(5000000) + ' 1']],
   ['kleur', KLEUREN.concat(['']), ['roze', 'Kobalt']],
-  ['tags', ['#werk #prive', '#werk', '#privé #日本語 #a_b-c', '#' + 'x'.repeat(50), '#\u{1F600}', ('#abcdefgh ').repeat(100).trim(), ''], ['werk', '#werk  #prive', '# werk', '#werk ', ' #werk', '#', '#a#b', '#a\tb', '#a\nb', '#a\u2028b', '#a\u0000b', '#' + 'x'.repeat(51),
-    ('#abcdefgh ').repeat(101).trim(), '#' + 'x'.repeat(20000000), ('#a ').repeat(300000).trim()]],
+  ['tags', ['#werk #prive', '#werk', '#privé #日本語 #a_b-c', '#' + 'x'.repeat(50), '#' + '\u{1F600}'.repeat(50), '#\u{1F600}', '#a\u00a0b', '#a\u3000b', '#a\ufeffb', '#a\u00a1b', '#' + 'x'.repeat(48) + ' ' + ('#abcdefgh ').repeat(95).trim(), ('#abcdefgh ').repeat(100).trim() + 'x', ''],
+    ['werk', '#werk  #prive', '# werk', '#werk ', ' #werk', '#', '#a#b', '#a\tb', '#a\nb', '#a\rb', '#a\u2028b', '#a\u2029b', '#a\u0000b', '#a\u001fb', '#a\u007fb', '#a\u0080b', '#a\u0085b', '#a\u009fb', '#' + 'x'.repeat(51), '#' + '\u{1F600}'.repeat(51),
+      ('#abcdefgh ').repeat(100).trim() + 'xy', ('#abcdefgh ').repeat(101).trim(), '#' + 'é'.repeat(50) + ' ' + ('#' + 'é'.repeat(50) + ' ').repeat(9).trim(), '#' + 'x'.repeat(20000000), ('#a ').repeat(300000).trim()]],
   ['fav', ['1', ''], ['0', 'ja', '2']], ['herhaalNa', ['1'], ['x']], ['vast', ['1'], ['true']], ['inbox', ['1'], ['0']], ['volg', ['1'], ['01']], ['permanent', ['1', ''], ['nee']],
   ['prio', ['hoog', 'laag', ''], ['midden', 'Hoog']], ['aard', ['actie', 'notitie', ''], ['item', 'taak']],
-  ['datum', ['2026-12-19', '2026-W51', '2026-12', '2026-K4', '2026', '2011-12-30', '1994-12-31', '1993-08-21', '1844-12-31', ''], ['2026-02-30', '2026-13', '2026-K5', '2026-W54', '19-12-2026', 'morgen']],
+  ['datum', ['2026-12-19', '2026-W51', '2026-12', '2026-K4', '2026', '2011-12-30', '1994-12-31', '1993-08-21', '1844-12-31', '0001-01-01', ''], ['2026-02-30', '2026-13', '2026-K5', '2026-K9', '2026-W54', '19-12-2026', 'morgen', 'abcd', '0000', '0000-06-15']],
   ['herhaal', ['week', 'maand', 'kwartaal', 'halfjaar', 'jaar', ''], ['dag', 'wekelijks']], ['herhaalde', ['week', 'jaar'], ['dag']],
-  ['maanddag', ['1', '15', '31', ''], ['0', '32', '01', 'x']], ['uitgesteld', ['1', '2026-12-24', '2011-12-30', ''], ['2026-12', '2', 'ja', '2026-02-30']],
-  ['van', ['abc', 'abc.2026-12-19', 'abc.2011-12-30', ''], ['0abc', '000', 'ab', 'abc.x']],
+  ['maanddag', ['1', '9', '10', '15', '29', '30', '31', ''], ['0', '32', '01', 'x', '30 ', ' 1', '1.0', '100']], ['uitgesteld', ['1', '2026-12-24', '2011-12-30', ''], ['2026-12', '2', 'ja', '2026-02-30', '2026', '0', '2026-W51', '2026-K1', '11', '0000-01-01']],
+  ['van', ['abc', 'abc.2026-12-19', 'abc.2011-12-30', ''], ['0abc', '000', 'ab', 'abc.x', '0abc.2026', '00abc']],
   ['onbekendVeld', ['wat dan ook\nmet een regel', 'x'.repeat(100000), 'é'.repeat(50000), ''], ['x'.repeat(100001), 'é'.repeat(50001), '€'.repeat(33334), '\uD800']]];
 for (const [v, ja, nee] of VELDTABEL) {
   controle('veldtabel: ' + v + ' — ' + ja.length + ' geldige en ' + nee.length + ' ongeldige waarden', () => {
@@ -173,6 +190,7 @@ for (const [v, ja, nee] of VELDTABEL) {
     return gelijk(mis.join('; '), '');
   });
 }
+controle('een veldnaam die geen tekst is, geeft geen fout maar is ongeldig', () => gelijk([7, null, undefined, {}, ['prio']].map((v) => waardeGeldig(v, 'hoog')).join(), 'false,false,false,false,false'));
 controle('een waarde die geen tekst is, is nooit geldig (ook niet bij een onbekend veld)', () => gelijk(['prio', 'onbekendVeld', 'fav', 'soort'].map((v) => [1, null, undefined, true, ['1'], { a: 1 }].filter((w) => waardeGeldig(v, w)).length).join(), '0,0,0,0'));
 controle('de vaste lijsten van de kern zijn gelijk aan die van de schermen: de app biedt geen kleur of herhaling aan die de kern weigert', () => {
   const kl = /const KLEUREN = \[([^\]]*)\]/.exec(html), hb = /const HERHAAL_BIJ = \{ dag: \[([^\]]*)\]/.exec(html), lijst = (m) => (m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).join() : 'niet gevonden');
@@ -190,9 +208,23 @@ controle('lezen: een geldige `nieuw` en `zet` krijgen het profiel van het logbes
   const a = handelingLees(nieuw('abc', 'item', { prio: 'hoog' }, 5), P1).h, b = handelingLees(zet('abc', 'prio', 'laag', 6, P2), P1).h, c = handelingLees(zet('abc', 'prio', 'laag', 6, P1), P1).h, d = handelingLees(zet('abc', 'prio', 'laag', 6, 'omzet'), P1).h;
   return gelijk(JSON.stringify([a, b, c.p, d.p]), JSON.stringify([{ a: 'nieuw', id: 'abc', s: 'item', v: { prio: 'hoog' }, h: 5, p: P1 }, { a: 'zet', id: 'abc', v: 'prio', w: 'laag', h: 6, p: P2 }, P1, 'omzet']));
 });
-controle('lezen: wat geen handeling is, een onbekende actie, een ongeldige sleutel', () => gelijk([lees(null), lees('zet'), lees([]), lees({}), lees({ a: 'vernietig', id: 'abc', h: 5 }), lees(zet('abc', 'prio', 'hoog', 0)), lees(zet('abc', 'prio', 'hoog', 1.5)),
+controle('lezen: wat geen handeling is (ook een element zonder actie of met een actie die geen tekst is), een onbekende actie, een ongeldige sleutel', () => gelijk([lees(null), lees('zet'), lees([]), lees({}), lees({ a: 'vernietig', id: 'abc', h: 5 }), lees(zet('abc', 'prio', 'hoog', 0)), lees(zet('abc', 'prio', 'hoog', 1.5)),
   lees(zet('abc', 'prio', 'hoog', '5')), lees(zet('abc', 'prio', 'hoog', 5, 'FOUT')), lees(zet('abc', 'prio', 'hoog', 5), ''), lees(zet('abc', 'prio', 'hoog', SYNC_HLC_MAX + 1)), lees(zet('abc', 'prio', 'hoog', 9007199254740993)), lees(zet('abc', 'prio', 'hoog', SYNC_HLC_MAX))].join(' | '),
-  'geen handeling | geen handeling | geen handeling | onbekende actie | onbekende actie | sleutel | sleutel | sleutel | sleutel | sleutel | sleutel | sleutel | ok'));
+  'geen handeling | geen handeling | geen handeling | geen handeling | onbekende actie | sleutel | sleutel | sleutel | sleutel | sleutel | sleutel | sleutel | ok'));
+controle('een element zonder actie is rommel en houdt het bestand niet tegen; alleen een actie die bij naam genoemd is en die deze versie niet kent, doet dat (besluit review 12)', () => {
+  const rommel = [{}, { a: null }, { h: 5, id: 'abc' }, { a: 7, id: 'abc', h: 5 }, { a: ['zet'], id: 'abc', v: 'prio', w: 'hoog', h: 5 }, { a: { toString: () => 'zet' }, id: 'abc', v: 'prio', w: 'hoog', h: 5 }, { a: undefined }, { a: true }];
+  const r = handelingenLees(rommel.concat([zet('abc', 'prio', 'hoog', 5)]), P1), r2 = handelingenLees([zet('abc', 'prio', 'hoog', 5), { a: '', id: 'abc', h: 5 }], P1), r3 = handelingenLees([{ a: 'Zet', id: 'abc', v: 'prio', w: 'hoog', h: 5 }], P1);
+  return gelijk([rommel.map((x) => lees(x)).every((x) => x === 'geen handeling'), r.toepasbaar, r.hs.length, r.rommel, r2.toepasbaar, r3.toepasbaar].join(), 'true,true,1,8,false,false');
+});
+controle('een onbekende actie gaat voor elke andere reden: ook met een ongeldige sleutel of een ongeldig id houdt hij het bestand tegen', () => gelijk([lees({ a: 'vernietig' }), lees({ a: 'vernietig', id: '0abc', h: 0 }), lees({ a: 'vernietig', h: 'x', p: 'FOUT' }),
+  handelingenLees([zet('abc', 'prio', 'hoog', 5), { a: 'vernietig', h: -1 }], P1).toepasbaar].join(' | '), 'onbekende actie | onbekende actie | onbekende actie | false'));
+controle('de redenen in een vaste volgorde: eerst de sleutel, dan "nog niet gebouwd", dan het id', () => gelijk([lees({ a: 'noem', id: 'abc', h: 0 }), lees({ a: 'noem', id: '0abc', h: 5 }), lees(zet('0abc', '9x', 7, 0)), lees(zet('0abc', '9x', 7, 5)), lees(zet('abc', '9x', 7, 5)), lees(zet('abc', 'soort', 7, 5)),
+  lees(zet('abc', 'naam', 7, 5)), lees(zet('abc', 'prio', 7, 5))].map((x) => x.split(SYNC_NOG_NIET).join('A2')).join(' | '), 'sleutel | A2 | sleutel | id | veldnaam | soort alleen bij nieuw | A2 | waarde'));
+controle('een hlc die als tekst geschreven is, is geen hlc, hoe lang ook, bij `zet` en bij `nieuw`', () => gelijk(['5', '12', '123456', '1797673456789', ' 5', '5 '].map((h) => lees(zet('abc', 'prio', 'hoog', h)) + '/' + lees(nieuw('abc', 'item', {}, h))).join(), Array(6).fill('sleutel/sleutel').join()));
+controle('een leeg veld in een `nieuw` geldt en krijgt zijn sleutel: het wint later van een oudere waarde (regel A4, F1)', () => {
+  const h = handelingLees(nieuw('abc', 'item', { weg: '', prio: '', fav: '1' }, 9), P1).h, s = speel([nieuw('abc', 'item', { weg: '', prio: '' }, 9), zet('abc', 'weg', '2026-12-19T10:00', 5), zet('abc', 'prio', 'hoog', 5)]);
+  return gelijk([Object.keys(h.v).sort().join('+'), h.v.weg, veld(s, 'abc', 'weg'), veld(s, 'abc', 'prio')].join(' '), 'fav+prio+weg  |9|' + P1 + ' |9|' + P1);
+});
 controle('lezen: een eigen p die geen geldig profiel is, valt niet terug op het profiel van het bestand maar laat de handeling vervallen', () => gelijk([null, '', 0, false, ['aaaaaaa1'], {}, 'FOUT'].map((p) => lees(Object.assign(zet('abc', 'prio', 'hoog', 5), { p }))).join(), 'sleutel,sleutel,sleutel,sleutel,sleutel,sleutel,sleutel'));
 controle('lezen: onbekende eigenschappen van een handeling worden overgeslagen, en de handeling uit het bestand wordt niet gewijzigd', () => {
   const ruw = bevries(Object.assign(zet('abc', 'prio', 'hoog', 5), { s: 'item', vt: ['1.aaaaaaa1'], nieuwVeld: { a: 1 } })), h = handelingLees(ruw, P1).h;
@@ -218,7 +250,9 @@ controle('een logbestand lezen: wat geldt (met de plek in het bestand), wat verv
 });
 controle('een logbestand met een onbekende actie hoort bij een nieuwere versie: niet toepasbaar, en er komt geen enkele handeling terug (regel A7)', () => {
   const r = handelingenLees([zet('abc', 'prio', 'hoog', 5), { a: 'vernietig', id: 'abc', h: 8 }, nieuw('abd', 'item', {}, 9)], P1), r2 = handelingenLees([zet('abc', 'prio', 'hoog', 5), { a: 'noem', id: 'abc', v: 'naam', vt: [], h: 6 }], P1);
-  return gelijk(JSON.stringify([r.toepasbaar, r.hs.length, r.vervallen, r2.toepasbaar, r2.hs.length]), JSON.stringify([false, 0, [{ i: 1, veld: '', reden: 'onbekende actie' }], true, 1]));
+  const r3 = handelingenLees([zet('0abc', 'prio', 'hoog', 5), nieuw('abd', 'item', { prio: 'x' }, 6), { a: 'vernietig', id: 'abc', h: 8 }, null], P1);
+  return gelijk(JSON.stringify([r.toepasbaar, r.hs.length, r.vervallen, r2.toepasbaar, r2.hs.length, r3.vervallen, r3.rommel]), JSON.stringify([false, 0, [{ i: 1, veld: '', reden: 'onbekende actie' }], true, 1,
+    [{ i: 0, veld: '', reden: 'id' }, { i: 1, veld: 'prio', reden: 'waarde' }, { i: 2, veld: '', reden: 'onbekende actie' }, { i: 3, veld: '', reden: 'geen handeling' }], 1]));
 });
 controle('wat geen rij is, is geen logbestand: niet toepasbaar, zonder uitzondering', () => gelijk([null, undefined, 'tekst', 7, {}, { length: 2 }].map((x) => { const r = handelingenLees(x, P1); return r.toepasbaar + '/' + r.hs.length + '/' + r.vervallen[0].reden; }).join(), Array(6).fill('false/0/geen rij').join()));
 controle('een leeg logbestand is toepasbaar en geeft niets', () => gelijk(JSON.stringify(handelingenLees([], P1)), JSON.stringify({ toepasbaar: true, hs: [], vervallen: [], rommel: 0 })));
@@ -256,6 +290,19 @@ controle('niets wordt weggegooid omdat het onbekend is: een onbekend veld, en ee
   const s = speel([nieuw('abc', 'context', { datum: '2026-12-19', onbekendVeld: 'iets', fav: '1' }, 5), zet('abc', 'nogOnbekender', 'x', 6)]);
   return gelijk([veld(s, 'abc', 'datum'), veld(s, 'abc', 'onbekendVeld'), veld(s, 'abc', 'fav'), veld(s, 'abc', 'nogOnbekender')].join(' '), ['2026-12-19|5|' + P1, 'iets|5|' + P1, '1|5|' + P1, 'x|6|' + P1].join(' '));
 });
+controle('een veld lezen van een record dat niet bestaat: een lege waarde, geen sleutel, geen namen, zonder uitzondering; een ontbrekend veld geeft een lege tekst', () => {
+  const r = regelToe(null, gelezen([nieuw('abc', 'item', { prio: 'hoog', datum: '2026', aard: 'actie' }, 5)])[0]);
+  return gelijk(JSON.stringify([veldWaarde(undefined, 'prio'), veldWaarde(null, 'prio'), veldSleutel(undefined, 'prio'), veldSleutel(null, 'prio'), veldNamen(undefined), veldNamen(null), veldWaarde(r, 'bestaatniet'), veldSleutel(r, 'bestaatniet'), veldWaarde(r, 'prio'), veldSleutel(r, 'prio'),
+    veldNamen(r), isVolledig(r), recordVan(new Map(), undefined, 'abc') === undefined, tekst(metLaag(new Map([['abc', r]]), undefined)) === tekst(new Map([['abc', r]]))]), JSON.stringify(['', '', null, null, [], [], '', null, 'hoog', [5, P1], ['aard', 'datum', 'prio', 'soort'], true, true, true]));
+});
+controle('de namen van de velden komen in een vaste volgorde, niet in die van binnenkomst', () => {
+  const a = gelezen([zet('abc', 'prio', 'hoog', 5), zet('abc', 'datum', '2026', 5), zet('abc', 'aard', 'actie', 5)]);
+  return gelijk([veldNamen(pas(new Map(), a).get('abc')).join(), veldNamen(pas(new Map(), a.slice().reverse()).get('abc')).join()].join(' '), 'aard,datum,prio aard,datum,prio');
+});
+controle('een letterlijk herhaalde `nieuw` of `zet` is geen "gelijke sleutel met een andere waarde": de bewaking telt hem niet', () => {
+  const hs = gelezen([nieuw('abc', 'item', { prio: 'hoog' }, 5), zet('abc', 'datum', '2026', 6)]);
+  return gelijk([afspelen(new Map(), hs.concat(hs)).gelijkeSleutels, afspelen(pas(new Map(), hs), hs).gelijkeSleutels, afspelen(new Map(), hs.concat(gelezen([nieuw('abc', 'lijst', {}, 5)]))).gelijkeSleutels].join(), '0,0,1');
+});
 controle('een veld dat constructor, toString of hasOwnProperty heet, is een gewoon veld (velden is een Map)', () => {
   const s = speel([zet('abc', 'constructor', 'c', 5), zet('abc', 'toString', 't', 6), nieuw('abd', 'item', { hasOwnProperty: 'h', valueOf: 'v' }, 7), zet('abc', 'constructor', 'b', 4)]);
   return gelijk([veld(s, 'abc', 'constructor'), veld(s, 'abc', 'toString'), veld(s, 'abd', 'hasOwnProperty'), veld(s, 'abd', 'valueOf'), veld(s, 'abd', 'constructor'), Object.prototype.toString.call(s.get('abc').velden)].join(' '),
@@ -274,6 +321,53 @@ controle('afspelen laat de stand met rust en geeft een laag met alleen wat veran
   return gelijk([tekst(s0) === voor, [...u.laag.keys()].sort().join(), u.gewijzigd.slice().sort().join(), n !== s0, n.get('kk9') === s0.get('kk9'), n.get('abc') !== s0.get('abc'), veld(n, 'abc', 'prio'), veld(n, 'abd', 'prio'), n.size, s0.size,
     recordVan(s0, u.laag, 'abc') === u.laag.get('abc'), recordVan(s0, u.laag, 'kk9') === s0.get('kk9'), recordVan(s0, null, 'abc') === s0.get('abc'), recordVan(s0, u.laag, 'bestaatniet')].join(),
     'true,abc,abd,x1y2z3,abc,abd,x1y2z3,true,true,true,laag|6|' + P1 + ',laag|1|' + P1 + ',4,3,true,true,true,');
+});
+/* De laag hoort bij precies één stand (besluit review 12). */
+controle('de valkuil: een oude laag boven een nieuwe stand verbergt wat een ander profiel wijzigde; laagVan bouwt de laag opnieuw op en dan staan beide wijzigingen er', () => {
+  const s0 = speel([nieuw('abc', 'item', { prio: 'hoog' }, 5)]), wachtend = gelezen([zet('abc', 'datum', '2026', 10)]), oudeLaag = laagVan(s0, wachtend);
+  const s1 = standBijwerken(new Map(s0), afspelen(s0, gelezen([zet('abc', 'prio', 'laag', 8)], P2)).laag), nieuweLaag = laagVan(s1, wachtend);
+  return gelijk([veld(oudeLaag, 'abc', 'prio'), veld(new Map([['abc', recordVan(s1, oudeLaag, 'abc')]]), 'abc', 'prio'), veld(nieuweLaag, 'abc', 'prio'), veld(nieuweLaag, 'abc', 'datum'), veld(s1, 'abc', 'datum'), nieuweLaag !== oudeLaag].join(' '),
+    ['hoog|5|' + P1, 'hoog|5|' + P1, 'laag|8|' + P2, '2026|10|' + P1, '(geen)', 'true'].join(' '));
+});
+controle('een wachtende handeling krijgt bij het samenstellen een andere sleutel: de laag opnieuw opbouwen geeft de nieuwe sleutel; erbij toepassen op de oude laag laat de oude staan', () => {
+  const s0 = speel([nieuw('abc', 'item', {}, 5)]), voorlopig = gelezen([zet('abc', 'datum', '2026', 10), zet('abd', 'prio', 'hoog', 10)]), definitief = gelezen([zet('abc', 'datum', '2026', 7), zet('abd', 'prio', 'hoog', 7)]);
+  const oud = laagVan(s0, voorlopig), fout = afspelen(s0, definitief, oud).laag, goedL = laagVan(s0, definitief);
+  return gelijk([veld(fout, 'abc', 'datum'), veld(goedL, 'abc', 'datum'), veld(goedL, 'abd', 'prio'), [...goedL.keys()].sort().join(), tekst(metLaag(s0, goedL)) === tekst(pas(s0, definitief))].join(' '), ['2026|10|' + P1, '2026|7|' + P1, 'hoog|7|' + P1, 'abc,abd', 'true'].join(' '));
+});
+controle('laagVan is afspelen op een lege laag: een nieuwe Map met alleen wat afwijkt; zonder wachtende handelingen een lege laag; de stand blijft zoals hij was', () => {
+  const s0 = bevries(speel([nieuw('abc', 'item', { prio: 'hoog' }, 5), nieuw('abd', 'item', {}, 5)])), voor = tekst(s0), l = laagVan(s0, gelezen([zet('abc', 'prio', 'laag', 9), zet('abd', 'soort', 'x', 9)])), leeg = laagVan(s0, []);
+  return gelijk([tekst(s0) === voor, [...l.keys()].join(), leeg.size, Object.prototype.toString.call(leeg)].join(), 'true,abc,0,[object Map]');
+});
+controle('standBijwerken werkt de stand op zijn plek bij (dezelfde Map terug, geen kopie) en laat de records die niet in de laag staan dezelfde objecten', () => {
+  const s = speel([nieuw('abc', 'item', { prio: 'hoog' }, 5), nieuw('abd', 'item', {}, 5)]), abd = s.get('abd'), abc = s.get('abc'), u = afspelen(s, gelezen([zet('abc', 'prio', 'laag', 9), zet('kk9', 'fav', '1', 9)]));
+  const terug = standBijwerken(s, u.laag);
+  return gelijk([terug === s, s.get('abd') === abd, s.get('abc') !== abc, s.get('abc') === u.laag.get('abc'), veld(s, 'abc', 'prio'), s.size, veldWaarde(abc, 'prio')].join(), 'true,true,true,true,laag|9|' + P1 + ',3,hoog');
+});
+controle('een vreemd logbestand, de wachtrij en nieuwe eigen wijzigingen in elke volgorde van binnenkomst: de zichtbare stand is die van alles in één keer (de laag telkens opnieuw opgebouwd): 150 runs', () => {
+  for (let i = 0; i < 150; i++) {
+    const r = toeval(ZAAD + 4700 + i), alles = handelingenLees(gen(r, 90), P1).hs, stand = new Map(); let wachtend = [], laag = new Map();
+    for (let k = 0; k < alles.length;) {
+      const n = 1 + r.tot(6), stuk = alles.slice(k, k + n); k += n;
+      const keuze = r.tot(3);
+      if (keuze === 0) { standBijwerken(stand, afspelen(stand, stuk).laag); laag = laagVan(stand, wachtend); } // een vreemd logbestand: de stand verandert, de laag opnieuw
+      else if (keuze === 1) { wachtend = wachtend.concat(stuk); laag = afspelen(stand, stuk, laag).laag; } // een eigen wijziging: erbij op de laag van dezelfde stand
+      else { wachtend = wachtend.concat(stuk); standBijwerken(stand, afspelen(stand, wachtend).laag); wachtend = []; laag = laagVan(stand, wachtend); } // verstuurd: de wachtrij gaat de stand in
+      const gezien = handelingenLees([], P1) && tekst(metLaag(stand, laag)), hoort = tekst(pas(new Map(), alles.slice(0, k)));
+      if (gezien !== hoort) return 'ZAAD=' + (ZAAD + 4700 + i) + ' na ' + k + ' handelingen (stap ' + keuze + ')';
+      for (const id of laag.keys()) if (tekst(new Map([[id, recordVan(stand, laag, id)]])) !== tekst(new Map([[id, metLaag(stand, laag).get(id)]]))) return 'ZAAD=' + (ZAAD + 4700 + i) + ': recordVan wijkt af voor ' + id;
+    }
+  }
+  return true;
+});
+controle('een record met veel velden wordt per ronde hooguit één keer gekopieerd, hoe vaak het ook gewijzigd wordt (geteld, niet geklokt); regelToe kopieert elke keer', () => {
+  const v = {}; for (let i = 0; i < 300; i++) v['veld' + i] = 'a';
+  const basis = speel([nieuw('abc', 'item', v, 5), nieuw('abd', 'item', v, 5)]), zetjes = gelezen(Array.from({ length: 400 }, (_, i) => zet(i % 2 ? 'abc' : 'abd', 'veld' + (i % 300), 'b', 10 + i)));
+  K.kopieTel.groot = 0; afspelen(basis, zetjes); const eenRonde = K.kopieTel.groot;
+  K.kopieTel.groot = 0; const l1 = afspelen(basis, zetjes.slice(0, 200)).laag; afspelen(basis, zetjes.slice(200), l1); const tweeRondes = K.kopieTel.groot;
+  K.kopieTel.groot = 0; afspelen(basis, zetjes.slice(0, 1).concat(zetjes.slice(0, 1))); const zonderWijziging = K.kopieTel.groot;
+  const na = pas(basis, zetjes); K.kopieTel.groot = 0; afspelen(na, zetjes); const nietsNieuws = K.kopieTel.groot;
+  K.kopieTel.groot = 0; let r = basis.get('abc'); for (const h of zetjes.filter((h) => h.id === 'abc').slice(0, 10)) r = regelToe(r, h); const los = K.kopieTel.groot;
+  return gelijk([eenRonde, tweeRondes, zonderWijziging, nietsNieuws, los].join(), '2,4,1,0,10');
 });
 controle('elk record in de laag draagt het id waaronder het staat, ook als het in dezelfde ronde vaker gewijzigd is', () => {
   const u = afspelen(new Map(), gelezen([zet('abc', 'prio', 'hoog', 5), zet('abd', 'fav', '1', 5), nieuw('abc', 'item', { datum: '2026' }, 6), zet('abc', 'prio', 'laag', 7), zet('abd', 'fav', '', 8)]));
@@ -420,7 +514,8 @@ controle('geldigheid valt in elke tijdzone gelijk uit: dezelfde vingerafdruk ond
   const hier = vingerafdruk(), mis = [];
   for (const tz of ['Pacific/Apia', 'Pacific/Kiritimati', 'Asia/Manila', 'America/New_York', 'UTC']) {
     const r = require('child_process').spawnSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { TZ: tz, VINGERAFDRUK: '1' }), encoding: 'utf8' });
-    if (r.stdout.trim() !== hier) mis.push(tz + ': ' + (r.stdout.trim() || r.stderr.slice(0, 120)));
+    const uit = r.stdout.trim().split('\n').pop();
+    if (uit !== hier) mis.push(tz + ': ' + (uit || r.stderr.slice(0, 120)));
   }
   return gelijk(mis.join('; '), '');
 });
@@ -447,14 +542,23 @@ controle('prestatienorm 2: 50.000 handelingen op 300 records met elk 500 velden:
   const rondes = beste(3, () => { let laag = new Map(); for (let k = 0; k < 100; k++) laag = afspelen(basis, hs.slice(k * 500, k * 500 + 500), laag).laag; });
   const klein = beste(5, () => { for (let k = 0; k < 500; k++) afspelen(basis, hs.slice(k, k + 1)); });
   if (process.env.METING) console.log('      meting 2: één ronde ' + een.toFixed(1) + ' ms, 100 rondes met een laag ' + rondes.toFixed(1) + ' ms, 500 losse rondes van één handeling ' + klein.toFixed(1) + ' ms');
-  /* In de mutatieloop alleen een ruime grens: die vangt een ronde die elk record telkens opnieuw kopieert. */
-  return (veldNamen(basis.get('rec100')).length === 501 && (NORM ? een <= 250 && rondes <= 2000 && klein <= 50 : een <= 1500)) || 'één ronde ' + een.toFixed(1) + ' ms, 100 rondes ' + rondes.toFixed(1) + ' ms, 500 losse rondes ' + klein.toFixed(1) + ' ms';
+  return (veldNamen(basis.get('rec100')).length === 501 && (!NORM || (een <= 250 && rondes <= 2000 && klein <= 50))) || 'één ronde ' + een.toFixed(1) + ' ms, 100 rondes ' + rondes.toFixed(1) + ' ms, 500 losse rondes ' + klein.toFixed(1) + ' ms';
+});
+controle('prestatienorm 3, het echte patroon: 500 rondes van één handeling op een stand van 50.000 records, met het bijwerken van de stand en het opnieuw opbouwen van een laag van 20 wachtende handelingen, binnen 100 ms', () => {
+  const ruw = []; for (let i = 0; i < 50000; i++) ruw.push(nieuw('id' + (i + 100000).toString(36), 'item', { prio: 'hoog', lijst: 'x1y2z3' }, 1000 + i));
+  const hs = gelezen(Array.from({ length: 500 }, (_, i) => zet('id' + (i * 97 + 100000).toString(36), 'prio', i % 2 ? 'laag' : '', 900000 + i, P2)));
+  const wachtend = gelezen(Array.from({ length: 20 }, (_, i) => zet('id' + (i * 97 + 100000).toString(36), 'datum', '2026', 800000 + i)));
+  let stand = null; const zet0 = () => { stand = pas(new Map(), gelezen(ruw)); };
+  let t = Infinity;
+  for (let k = 0; k < 3; k++) { zet0(); const t0 = process.hrtime.bigint(); let laag = laagVan(stand, wachtend); for (const h of hs) { standBijwerken(stand, afspelen(stand, [h]).laag); laag = laagVan(stand, wachtend); } t = Math.min(t, Number(process.hrtime.bigint() - t0) / 1e6); if (laag.size !== 20) return 'laag ' + laag.size; }
+  if (process.env.METING) console.log('      meting 3: 500 rondes met bijwerken en een laag van 20 op 50.000 records ' + t.toFixed(1) + ' ms');
+  return (stand.size === 50000 && veld(stand, 'id' + (97 + 100000).toString(36), 'prio') === 'laag|900001|' + P2 && (!NORM || t <= 100)) || t.toFixed(1) + ' ms';
 });
 controle('een ronde kost niets dat meegroeit met de stand: één handeling op 50.000 records duurt hooguit 1 ms (gemiddeld over 200 rondes)', () => {
   const ruw = []; for (let i = 0; i < 50000; i++) ruw.push(nieuw('id' + (i + 100000).toString(36), 'item', { prio: 'hoog' }, 1000 + i));
   const basis = pas(new Map(), gelezen(ruw)), hs = gelezen(Array.from({ length: 200 }, (_, i) => zet('id' + (i * 7 + 100000).toString(36), 'prio', 'laag', 900000 + i)));
   const t = beste(5, () => { for (const h of hs) afspelen(basis, [h]); }) / 200;
-  if (process.env.METING) console.log('      meting 3: één handeling op 50.000 records ' + (t * 1000).toFixed(1) + ' µs');
+  if (process.env.METING) console.log('      meting 4: één handeling op 50.000 records ' + (t * 1000).toFixed(1) + ' µs');
   return (basis.size === 50000 && (!NORM || t <= 1)) || (t * 1000).toFixed(0) + ' µs per ronde';
 });
 
@@ -462,15 +566,15 @@ controle('een ronde kost niets dat meegroeit met de stand: één handeling op 50
 /* WACHTEND: wat de nieuwe kern geeft en de app nog niet aanroept (de oude sync blijft tot de overstap). De lijst mag
    alleen korter worden en moet leeg zijn bij de overstap. */
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
-  'handelingLees', 'handelingenLees', 'regelToe', 'afspelen', 'metLaag', 'recordVan', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen'];
+  'handelingLees', 'handelingenLees', 'regelToe', 'afspelen', 'laagVan', 'standBijwerken', 'metLaag', 'recordVan', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen'];
 controle('het blok Synckern: alles wat het zegt te geven bestaat, en de lijst WACHTEND klopt met wat de app buiten het blok nog niet aanroept', () => {
   const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
   const buiten = js.replace(/\/\* == blok Synckern ==[\s\S]*?\/\* == einde Synckern == \*\//, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   const mist = GEEFT.filter((n) => typeof K.uit[n] !== 'function'), wacht = GEEFT.filter((n) => !new RegExp('(?<![.\\w$])' + n + '\\b').test(buiten));
-  return gelijk([GEEFT.length >= 24 ? '' : 'Geeft is te kort: ' + GEEFT.length, mist.length ? 'bestaat niet: ' + mist.join() : '', wacht.slice().sort().join() === WACHTEND.slice().sort().join() ? '' : 'WACHTEND hoort te zijn: ' + wacht.join()].filter(Boolean).join('; '), '');
+  return gelijk([GEEFT.length >= 26 ? '' : 'Geeft is te kort: ' + GEEFT.length, mist.length ? 'bestaat niet: ' + mist.join() : '', wacht.slice().sort().join() === WACHTEND.slice().sort().join() ? '' : 'WACHTEND hoort te zijn: ' + wacht.join()].filter(Boolean).join('; '), '');
 });
 controle('het blok Synckern is zuiver en hangt niet van het apparaat af: geen DOM, opslag, klok, toeval of wachten; geen URL-ontleder, taalinstelling, Unicode-tabellen of normalisatie', () => gelijk((blokTekst[2].replace(/\/\*[\s\S]*?\*\//g, '')
-  .match(/\b(document|window|indexedDB|localStorage|Date|Math\.random|fetch|await|async|setTimeout|crypto|navigator|URL|Intl|localeCompare|toLocale\w*|normalize|toLowerCase|toUpperCase)\b|\\p\{|\/[a-z]*u[a-z]*[;,)\s]/g) || []).join(), ''));
+  .match(/\b(document|window|indexedDB|localStorage|Date|Math\.random|fetch|await|async|setTimeout|crypto|navigator|URL|Intl|localeCompare|toLocale\w*|normalize|toLowerCase|toUpperCase)\b|\\p\{|\\[sSwWbB]|\/[a-z]*u[a-z]*[;,)\s]/g) || []).join(), ''));
 controle('het blok staat op zichzelf: het laadt in een lege omgeving, zonder de rest van de app (dat is hierboven gebeurd), en alleen de kern kent de vorm van velden: deze tests lezen een veld nergens rechtstreeks uit', () => {
   const zelf = fs.readFileSync(__filename, 'utf8').split('\n').filter((r) => /\.velden\s*\[|\.velden\.(get|set|has|keys|values|entries|forEach)\b/.test(r) && r.indexOf('deze regel zelf') === -1); // deze regel zelf
   return gelijk([typeof K.URL, typeof K.document, zelf.length].join(), 'undefined,undefined,0');

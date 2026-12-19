@@ -2070,3 +2070,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   - een logbestand met een onbekende actie geeft niets toepasbaars; elke handeling draagt zijn plek in het bestand;
   - het veld `volgorde` wordt tot stap A2 geweigerd.
 - sync-tests.cjs: 95 controles, ook onder vijf tijdzones; 73 mutaties, alle gevangen.
+
+## 18ii — stap A1 herzien na review 12 (19 dec; tak sync-logboeken)
+- De tweede review vond geen ernstige fouten meer; wel een te streng linkpatroon, een valkuil in de laag,
+  verplaatste kosten en 43 mutaties die geen controle rood maakte. Herzien volgens vier besluiten:
+  - links mogen `{ } | ^` bevatten (OneNote, SharePoint); tags op een vaste reeks verboden tekens, geteld in
+    codepunten; een jaar van 0001 t/m 9999;
+  - een element zonder actie is rommel, alleen een bij naam genoemde onbekende actie houdt een bestand tegen;
+  - `laagVan` (de laag opnieuw opbouwen) en `standBijwerken` (de stand op zijn plek bijwerken), met de regel dat een
+    laag bij precies één stand hoort; `veldNamen` gesorteerd.
+- sync-tests.cjs: 111 controles; 126 mutaties, alle gevangen. Het kopiëren van een groot record wordt geteld in
+  plaats van geklokt. Regeltabel 5.2 (hoofdstuk M bijgewerkt, hoofdstuk N nieuw).
