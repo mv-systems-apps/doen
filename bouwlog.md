@@ -2011,3 +2011,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De knop Inklappen in de titelbalk verdween zodra er niets in te klappen viel (zoeken, Eén lijst, één kop, Gedaan met
   Gevolgd of Herhalend, Mappen, Instellingen); dat las als een knop die kwijt was. Hij blijft nu staan zolang de
   instelling aan staat, en is grijs en niet te bedienen als er niets in te klappen valt. Deel 5zFY.
+
+## 18ic — 1352963-004: bij @ is = altijd een lijst en een los woord altijd een zoekterm (19 dec)
+- Na `@map` raadde de app of een woord een lijst was (een hele naam, of het begin ervan) en zocht pas daarna in de
+  map. `@Huis tuin` zocht dus niet naar "tuin" zodra er een lijst Tuin was, en `@Huis tuin opruimen` voegde "opruimen"
+  toe in Tuin. Nu één regel: `@Huis tuin` zoekt in de hele map, `@Huis =Tuin` is de lijst, `@Huis =Tuin heg` zoekt in
+  die lijst, `@Huis =tu` toont de lijsten die zo beginnen. Lijst? is `=?` (ook los, in de huidige map); de oude vorm
+  `@Huis ?` is weg. Een spatie na `=` mag.
+- Keuzes boven de balk: de lijsten na `@Huis ` en na `=`; een keuze wordt `@Huis =Tuin `. Bij een zoekterm geen
+  keuzes meer (Tab en spatie maken van een zoekwoord dus nooit een lijst). `/=` kiest `@Map =Lijst`.
+- Toevoegen volgt dezelfde regel. Delen 5zCV, 5zDA, 5zGJ (lijsten2), 5zAH (lijsten).

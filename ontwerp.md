@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (19-12-2026): in gebruik, versie 1352963-003, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (19-12-2026): in gebruik, versie 1352963-004, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -382,17 +382,19 @@ het doosje van Gedaan.
 - Bij @ boven de balk: Map? bovenaan, dan de mappen; na een map Lijst? bovenaan, dan de lijsten. Na het kiezen van een
   lijst een spatie erachter en het toetsenbord blijft open (door met de zoekterm).
   Ook namen waar de getypte tekst ergens in staat: eerst wat ermee begint, dan een woord dat ermee begint, dan de rest
-  (`atTreffers`); ook na een zoekterm achter de map de lijsten waar hij in staat (behalve als een andere map zo begint).
+  (`atTreffers`); na een zoekterm achter de map geen keuzes (alleen de mappen, als een andere map zo begint).
   Het zoeken zelf blijft op het begin van de naam.
 - Invoer "Actie of notitie": typen zoekt in de map. Rechts twee knoppen: 📥 maakt een actie (in Nieuw, of op de dag
   bij `.` of `:`), + maakt hem en opent meteen het bewerkscherm (een bestaande naam: die openen); leeg vak: allebei
   gewoon aan, een tik zet alleen de cursor in het vak; grijs alleen bij een zoekteken. Enter opent het bovenste resultaat, of voegt toe zoals 📥 als er niets is; Ctrl+Enter doet de +. In het
   map- en lijstscherm één +, die direct toevoegt; Ctrl+Enter voegt toe en bewerkt. Zoekmenu: `/` (alle mappen, open items, per map het blok Gedaan / Archief), Belangrijk, Onbelangrijk,
-  `@` (map en lijst; na een complete lijstnaam of `?` een zoekterm in die lijst, en tekst waarmee geen lijst begint
-  zoekt in de hele map; naam en notitie), `#` (tag). Enter opent het bovenste resultaat; is er geen resultaat, dan voegt Enter toe zoals +.
-  Bij `@` en `=`: Tab vult aan met de bovenste keuze (map, dan lijst); een spatie vult aan: bij één keuze die keuze; bij meer keuzes tot waar de keuzes die zo beginnen nog gelijk zijn (`@w` met Werk en Werk Thuis wordt `@Werk `, daarna `t` + spatie `@Werk Thuis `); is dat een hele naam, dan is die gekozen, anders blijft de cursor erachter (`@Huis ke` met Kelderkast en Keldertrap wordt `@Huis Kelder`); niets te winnen: een gewone spatie. Enter blijft toevoegen; Enter of + zonder treffer voegt toe in die
+  `@` (map en lijst; één regel, overal: `=` is altijd een lijst, een los woord altijd een zoekterm: `@Huis heg` zoekt
+  heg in de hele map, `@Huis =Tuin` is de lijst Tuin, `@Huis =Tuin heg` heg in die lijst, `@Huis =tu` de lijsten die
+  zo beginnen, `=?` Lijst?; naam en notitie), `#` (tag). Enter opent het bovenste resultaat; is er geen resultaat, dan voegt Enter toe zoals +.
+  Bij `@` en `=`: Tab vult aan met de bovenste keuze (map, dan lijst); een spatie vult aan: bij één keuze die keuze; bij meer keuzes tot waar de keuzes die zo beginnen nog gelijk zijn (`@w` met Werk en Werk Thuis wordt `@Werk `, daarna `t` + spatie `@Werk Thuis `); is dat een hele naam, dan is die gekozen, anders blijft de cursor erachter (`@Huis =ke` met Kelderkast en Keldertrap wordt `@Huis =Kelder`); niets te winnen: een gewone spatie. Enter blijft toevoegen; Enter of + zonder treffer voegt toe in die
   map en lijst, en je springt naar het nieuwe item (die map, het vak leeg, de regel licht op). `=` zoekt lijsten in de
-  huidige map ("=Tuin"); `/=` in alle mappen met een kopie hier ("Tuin · Huis"), een keuze wordt "@Huis Tuin ".
+  huidige map ("=Tuin", "=?" is Lijst?); `/=` in alle mappen met een kopie hier ("Tuin · Huis"), een keuze wordt
+  "@Huis =Tuin ". Toevoegen volgt dezelfde regel: "@Huis melk" komt zonder lijst in Huis, "@Huis =Tuin heg knippen" in Tuin.
   Bij `*` (met hooguit een half woord erachter) boven de balk de favoriete mappen; typen filtert, Tab of een keuze
   wordt "@Map ". Zonder keuze zoekt `*` gewoon in de favoriete mappen.
 - Onderaan de regel "Gedaan n" (opent het tabblad).

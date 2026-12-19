@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-RgfI/DfDt4yOxqq33EccN7CgHqSn8B6Yb4r6kQ9NlQk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-qse0LU63dO96b52Ao3SoglOKHkUMgL8xZQZbQwl07hA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352963-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352963-004</div>
   </section>
 </main>
 
@@ -10792,9 +10792,11 @@ function zoekVolgorde() {
   zet('');
   return ids;
 }
-/* Zoeken op map en lijst: "@Huis" = alles van die map, "@Huis tu" = de lijsten die
-   zo beginnen, "@Huis ?" = Lijst?. Een mapnaam mag spaties hebben: de langste naam die past, wint. Map? heet "Map?". */
-const ZONDER_LIJST = zoekVorm('Lijst?'), zonderLijstTeken = (x) => x === '?' || x === ZONDER_LIJST; // "@Huis ?" en "@Huis Lijst?" 
+/* Zoeken op map en lijst. Eén regel, overal: "=" is altijd een lijst, een los woord altijd een zoekterm. "@Huis" =
+   alles van die map, "@Huis heg" = heg in de hele map, "@Huis =Tuin" = de lijst Tuin, "@Huis =Tuin heg" = heg in die
+   lijst, "@Huis =tu" = de lijsten die zo beginnen, "@Huis =?" = Lijst?. Een mapnaam mag spaties hebben: de langste
+   naam die past, wint. Map? heet "Map?". */
+const ZONDER_LIJST = zoekVorm('Lijst?'), zonderLijstTeken = (x) => x === '?' || x === ZONDER_LIJST; // "=?" en "=Lijst?" 
 function atDelen(ruw) {
   const rest = ruw.replace(IS_AT, '');
   const r = zoekVorm(rest);
@@ -10805,21 +10807,23 @@ function atDelen(ruw) {
   }
   return { mapDeel: r, heel: false };
 }
-/* Wat na de mapnaam komt: een complete lijstnaam (de langste die past) of "?" (Lijst?), en daarna een zoekterm;
-   het begin van een lijstnaam (nog aan het kiezen); of anders een zoekterm in de hele map. */
-function atLijstZoek(b, rest) {
-  if (!rest) return { lijst: '', zoek: '' };
+/* Wat na de mapnaam komt. Zonder "=": een zoekterm in de hele map. Met "=": een complete lijstnaam (de langste die
+   past) of "?" (Lijst?), en daarna een zoekterm; anders het begin van een lijstnaam (nog aan het kiezen: kiest). */
+function lijstTekenDeel(rest) {
   for (const t of ['?', ZONDER_LIJST]) if (rest === t || rest.indexOf(t + ' ') === 0) return { lijst: '?', heleLijst: true, zoek: rest.slice(t.length).trim() };
-  const m = b ? modelVan(b) : null;
-  if (!m) return { lijst: rest, zoek: '' };
-  const namen = Array.from(m.lijsten.values()).map((l) => zoekVorm(l.naam)).sort((x, y) => y.length - x.length);
-  for (const n of namen) if (rest === n || rest.indexOf(n + ' ') === 0) return { lijst: n, heleLijst: true, zoek: rest.slice(n.length).trim() };
-  if (namen.some((n) => n.indexOf(rest) === 0)) return { lijst: rest, zoek: '' };
-  return { lijst: '', zoek: rest };
+  return null;
 }
-/* Zoeken op lijst: "=Tuin heg" = de lijst Tuin in de map waar je in zit; "/=Tuin heg" = in alle mappen (de
+function atLijstZoek(b, rest) {
+  if (rest[0] !== '=') return { lijst: '', zoek: rest };
+  rest = rest.slice(1).trim();
+  const m = b ? modelVan(b) : null;
+  const namen = m ? Array.from(m.lijsten.values()).map((l) => zoekVorm(l.naam)).sort((x, y) => y.length - x.length) : [];
+  for (const n of namen) if (rest === n || rest.indexOf(n + ' ') === 0) return { lijst: n, heleLijst: true, zoek: rest.slice(n.length).trim() };
+  return lijstTekenDeel(rest) || { lijst: rest, zoek: '', kiest: true };
+}
+/* Zoeken op lijst: "=Tuin heg" = de lijst Tuin in de map waar je in zit ("=?" = Lijst? daar); "/=Tuin heg" = in alle mappen (de
    gekozen eerst, dan de favoriete, dan de rest; ontbrekende mappen worden opgehaald, zoals bij /); daarna een zoekterm.
-   Bij /= maakt een keuze boven de balk er "@Map Lijst " van. Geeft wat atDelen geeft, of { lijstDeel } zolang er nog geen
+   Bij /= maakt een keuze boven de balk er "@Map =Lijst" van. Geeft wat atDelen geeft, of { lijstDeel } zolang er nog geen
    hele lijstnaam staat. */
 const IS_ALLE = /^\s*\/\s*=/, IS_HIER = /^\s*=/, IS_TEKEN = /^\s*\/?\s*=/;
 /* * met hooguit een half woord erachter: boven de balk de favoriete mappen; een keuze wordt "@Map ". */
@@ -10839,6 +10843,8 @@ function isDelen(ruw) {
       if ((r === n || r.indexOf(n + ' ') === 0) && (!best || n.length > best.n.length)) best = { b, l, n };
     }
   }
+  const geen = !best && !alle && gekozen && modelVan(gekozen) ? lijstTekenDeel(r) : null; // "=?": Lijst? in deze map
+  if (geen) return Object.assign({ b: gekozen, mapNaam: centraalModel.mappen.get(gekozen).naam, heel: true, alle }, geen);
   if (!best) return { lijstDeel: r, heel: false, alle };
   const c = centraalModel.mappen.get(best.b);
   return { b: best.b, mapNaam: c ? c.naam : '', heel: true, lijst: best.n, heleLijst: true, zoek: r.slice(best.n.length).trim(), alle };
@@ -10920,11 +10926,11 @@ function atKeuze() {
     return;
   }
   if (IS_TEKEN.test(vak.value)) {
-    /* "=": de lijsten van deze map (een keuze wordt "=Tuin "); "/=": van alle mappen ("Tuin · Huis", wordt "@Huis Tuin "). */
+    /* "=": de lijsten van deze map (een keuze wordt "=Tuin"); "/=": van alle mappen ("Tuin · Huis", wordt "@Huis =Tuin"). */
     const d = isDelen(vak.value);
     if (!d.heel && d.lijstDeel.indexOf(' ') === -1) {
       opties = isLijsten(d.lijstDeel, d.alle).slice(0, 30).map(({ c, l }) => (d.alle
-        ? [lijstIcoon(kleurVan(c)), l.naam + ' · ' + c.naam, false, '@' + c.naam + ' ' + l.naam]
+        ? [lijstIcoon(kleurVan(c)), l.naam + ' · ' + c.naam, false, '@' + c.naam + ' =' + l.naam]
         : [lijstIcoon(kleurVan(c)), l.naam, false, '=' + l.naam]));
     }
     atOpties(vak, opties);
@@ -10932,8 +10938,8 @@ function atKeuze() {
   }
   const d = atDelen(vak.value);
   /* Zolang er na de mapnaam nog geen spatie staat, kies je nog een map ("@Werk" kan ook "@Werk BV" worden). */
-  /* Na de mapnaam iets wat geen begin van een lijstnaam is (een zoekterm): toch de lijsten waar het in staat,
-     behalve als een andere map zo begint ("@Werk B" kan nog "@Werk BV" worden). */
+  /* Na de mapnaam een zoekterm: geen keuzes (een los woord is nooit een lijst), behalve de mappen als een andere map
+     zo begint ("@Werk B" kan nog "@Werk BV" worden). De lijsten staan er na "@Huis " en na "=". */
   const getypt = zoekVorm(vak.value.replace(IS_AT, ''));
   const nogMap = d.heel && mapLijst().some((c) => c.naam !== d.mapNaam && zoekVorm(c.naam).indexOf(getypt) === 0);
   if (!d.heel || (!/\s$/.test(vak.value) && !d.lijst && (!d.zoek || nogMap))) {
@@ -10943,10 +10949,9 @@ function atKeuze() {
       .concat(atTreffers(mapLijst(), (c) => c.naam, w).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' ']));
   } else if (d.b) {
     const m = modelVan(d.b), kleur = kleurVan(centraalModel.mappen.get(d.b));
-    const exact = m && d.lijst && !zonderLijstTeken(d.lijst) && Array.from(m.lijsten.values()).some((l) => zoekVorm(l.naam) === d.lijst);
-    if (m && !exact && !zonderLijstTeken(d.lijst)) {
-      opties = [[lijstIcoon(kleur, true), 'Lijst?', true, '@' + d.mapNaam + ' ?']].filter(() => !d.lijst && !d.zoek)
-        .concat(atTreffers(lijstVolgorde(m), (l) => l.naam, d.lijst || d.zoek).map((l) => [lijstIcoon(kleur), l.naam, false, '@' + d.mapNaam + ' ' + l.naam]));
+    if (m && !d.heleLijst && !d.zoek) {
+      opties = [[lijstIcoon(kleur, true), 'Lijst?', true, '@' + d.mapNaam + ' =?']].filter(() => !d.lijst)
+        .concat(atTreffers(lijstVolgorde(m), (l) => l.naam, d.lijst).map((l) => [lijstIcoon(kleur), l.naam, false, '@' + d.mapNaam + ' =' + l.naam]));
     }
   }
   atOpties(vak, opties);
@@ -11964,13 +11969,13 @@ $('doenTekst').addEventListener('blur', () => {
 function openOpNaam(nn) { const b = gekozen; return acties.concat(notities).find((x) => x.b === b && !isGedaan(x.rec) && normNaam(x.naam) === nn) || null; }
 function lijstOpNaam(nn) { const m = huidigModel(); return !!m && Array.from(m.lijsten.values()).some((l) => normNaam(l.naam) === nn); }
 /* Toevoegen met @ of =: de zoekterm na map en lijst wordt een nieuw item in die map en lijst (Lijst? met "?" of
-   zonder lijst). Je blijft waar je bent: een korte melding, en het vak houdt "@Map Lijst " voor het volgende item. */
+   zonder lijst): "@Huis melk" komt zonder lijst in Huis, "@Huis =Tuin heg knippen" in de lijst Tuin. */
 function atToevoegen(inp, soort, bewerken) {
   const ruw = inp.value, is = IS_TEKEN.test(ruw), d = is ? isDelen(ruw) : atDelen(ruw);
   /* De naam zoals getypt (zoekVorm maakt kleine letters): de woorden na de mapnaam en de lijstnaam. */
   const woorden = (t) => String(t).trim().split(/\s+/).filter(Boolean).length;
   const lijstWoorden = !d.lijst ? 0 : zonderLijstTeken(d.lijst) ? 1 : woorden(d.lijst);
-  const naam = d.heel && d.zoek ? schoonTekst(ruw.replace(is ? IS_TEKEN : IS_AT, '').trim().split(/\s+/).slice((is ? 0 : woorden(d.mapNaam)) + lijstWoorden).join(' ')) : '';
+  const naam = d.heel && d.zoek ? schoonTekst(ruw.replace(is ? IS_TEKEN : IS_AT, '').trim().replace(/(^|\s)=\s+/, '$1=').split(/\s+/).slice((is ? 0 : woorden(d.mapNaam)) + lijstWoorden).join(' ')) : '';
   if (!naam) { inp.focus(); return; }
   const b = d.b, m = b ? modelVan(b) : centraalModel;
   if (b && !m) { sluitMelding(M.map, [{ vet: d.mapNaam }, ' is nog niet geladen.']); return; }

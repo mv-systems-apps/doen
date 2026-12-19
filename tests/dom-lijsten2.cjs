@@ -381,23 +381,41 @@ module.exports = async () => {
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l7771', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'lijst', id: 'l7772', velden: { naam: 'Tuin achter' } }, { actie: 'nieuw', soort: 'lijst', id: 'l7773', velden: { naam: 'Klussen' } },
       { actie: 'nieuw', soort: 'item', id: 'v7771', velden: { naam: 'Hek verven', notitie: 'blauwe verf', lijst: 'l7771' } }, { actie: 'nieuw', soort: 'item', id: 'v7772', velden: { naam: 'Gras maaien', lijst: 'l7771' } },
       { actie: 'nieuw', soort: 'item', id: 'v7773', velden: { naam: 'Hek repareren', lijst: 'l7772' } }, { actie: 'nieuw', soort: 'item', id: 'v7774', velden: { naam: 'Bel schilder', notitie: 'verf kopen', lijst: 'l7773' } },
-      { actie: 'nieuw', soort: 'item', id: 'v7775', velden: { naam: 'Hek bestellen' } }, { actie: 'nieuw', soort: 'item', id: 'v7776', velden: { naam: 'Fiets plakken' } }], huis)); await rust(2500);
+      { actie: 'nieuw', soort: 'item', id: 'v7775', velden: { naam: 'Hek bestellen' } }, { actie: 'nieuw', soort: 'item', id: 'v7776', velden: { naam: 'Fiets plakken' } }, { actie: 'nieuw', soort: 'item', id: 'v7777', velden: { naam: 'Tuin sproeien' } }], huis)); await rust(2500);
     d.getElementById('tab-doen').click(); await stil(30);
     const vak = d.getElementById('doenTekst');
     const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
     const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); vak.blur(); await stil(20); };
-    await typ('@Huis Tuin hek');
-    controle('"@Huis Tuin hek": alleen in Tuin, alleen wat hek bevat', blokken() === 'Huis · Tuin:Hek verven', blokken());
-    await typ('@Huis Tuin achter hek');
-    controle('"@Huis Tuin achter hek": de langste lijstnaam (Tuin achter), dan de zoekterm', blokken() === 'Huis · Tuin achter:Hek repareren', blokken());
+    await typ('@Huis =Tuin hek');
+    controle('"@Huis =Tuin hek": alleen in Tuin, alleen wat hek bevat', blokken() === 'Huis · Tuin:Hek verven', blokken());
+    await typ('@Huis =Tuin achter hek');
+    controle('"@Huis =Tuin achter hek": de langste lijstnaam (Tuin achter), dan de zoekterm', blokken() === 'Huis · Tuin achter:Hek repareren', blokken());
     await typ('@Huis verf');
     controle('"@Huis verf": geen lijst begint zo: zoeken in de hele map, ook in de notitie', blokken() === 'Huis · Klussen:Bel schilder | Huis · Tuin:Hek verven', blokken());
-    await typ('@Huis kl');
-    controle('"@Huis kl": een lijst begint zo: die lijst (nog aan het kiezen), geen zoekterm', blokken() === 'Huis · Klussen:Bel schilder', blokken());
-    await typ('@Huis ? hek');
-    controle('"@Huis ? hek": in Lijst?, met de zoekterm', blokken() === 'Huis · Lijst?:Hek bestellen', blokken());
+    await typ('@Huis =kl');
+    controle('"@Huis =kl": een lijst begint zo: die lijst (nog aan het kiezen), geen zoekterm', blokken() === 'Huis · Klussen:Bel schilder', blokken());
+    await typ('@Huis =? hek');
+    controle('"@Huis =? hek": in Lijst?, met de zoekterm', blokken() === 'Huis · Lijst?:Hek bestellen', blokken());
+    await typ('@Huis =Tuin');
+    controle('"@Huis =Tuin" zonder zoekterm: Tuin (en niet Tuin achter, de hele naam)', blokken() === 'Huis · Tuin:Gras maaien+Hek verven', blokken());
+    /* Eén regel (19 dec): "=" is altijd een lijst, een los woord altijd een zoekterm, ook als er een lijst zo heet. */
     await typ('@Huis Tuin');
-    controle('"@Huis Tuin" zonder zoekterm: Tuin (en niet Tuin achter, de hele naam)', blokken() === 'Huis · Tuin:Gras maaien+Hek verven', blokken());
+    controle('"@Huis Tuin" (19 dec): een los woord is een zoekterm in de hele map, ook al heet een lijst zo', blokken() === 'Huis · Lijst?:Tuin sproeien', blokken());
+    await typ('@Huis tu');
+    controle('"@Huis tu": ook het begin van een lijstnaam is een zoekterm', blokken() === 'Huis · Lijst?:Tuin sproeien', blokken());
+    await typ('@Huis ? hek');
+    controle('"@Huis ? hek": de oude vorm voor Lijst? is weg (een zoekterm, hier zonder treffer)', !/Hek bestellen/.test(blokken()), blokken());
+    await typ('@Huis = Tuin hek');
+    controle('"@Huis = Tuin hek": een spatie na = mag', blokken() === 'Huis · Tuin:Hek verven', blokken());
+    await kiesMapNaam(w, d, 'Huis'); d.getElementById('tab-doen').click(); await stil(30);
+    await typ('=? hek');
+    controle('"=? hek": Lijst? in deze map, met de zoekterm', /Lijst\?:Hek bestellen$/.test(blokken()) && blokken().indexOf('|') === -1, blokken());
+    vak.focus(); vak.value = '@Huis Tuin opruimen'; vak.dispatchEvent(new w.Event('input')); await stil(30); w.eval('actieToevoegen()'); await rust(300);
+    { const n1 = [...w.__doen.modelVan(huis).items.values()].find((r) => r.naam === 'Tuin opruimen');
+      controle('toevoegen "@Huis Tuin opruimen": het item heet Tuin opruimen en staat zonder lijst (niet "opruimen" in Tuin)', !!n1 && !n1.lijst, JSON.stringify([...w.__doen.modelVan(huis).items.values()].map((r) => r.naam + ':' + (r.lijst || ''))).slice(-90)); }
+    vak.focus(); vak.value = '@Huis = Tuin Heg knippen'; vak.dispatchEvent(new w.Event('input')); await stil(30); w.eval('actieToevoegen()'); await rust(300);
+    { const n2 = [...w.__doen.modelVan(huis).items.values()].find((r) => r.naam === 'Heg knippen');
+      controle('toevoegen "@Huis = Tuin Heg knippen": Heg knippen in de lijst Tuin (ook met een spatie na =)', !!n2 && n2.lijst === 'l7771', JSON.stringify([...w.__doen.modelVan(huis).items.values()].map((r) => r.naam + ':' + (r.lijst || ''))).slice(-90)); }
     w.close();
   }
   /* 5zCW. Een herhalende actie die al eens is afgevinkt (klaar staat erop) is open: punaise, ! en ↓ in de kop van het
@@ -1105,18 +1123,18 @@ module.exports = async () => {
     const tal = () => (blok() ? blok().querySelector('.kopbalk').textContent.replace(/\D+/g, '') : '-');
     await typ('=Tuin ');
     controle('=Tuin zonder zoekterm: het open item van Tuin, nog geen blok Gedaan / Archief (je geeft alleen aan waar je zoekt)', !!d.querySelector('#doenLijst .actierij[data-id="it001"]') && !blok());
-    await typ('@Huis Klussen ');
-    controle('@Huis Klussen zonder zoekterm: ook geen blok', !blok());
+    await typ('@Huis =Klussen ');
+    controle('@Huis =Klussen zonder zoekterm: ook geen blok', !blok());
     await typ('@Huis ');
     controle('@Huis zonder zoekterm: ook geen blok', !blok());
     await typ('=Tuin gras');
     controle('=Tuin gras: het blok, open, met alleen Gras gemaaid uit Tuin (niet Los gras)', ids() === 'ig001' && tal() === '1' && !d.querySelector('#doenLijst .leegregel'), ids());
     await typ('=Tuin e');
     controle('=Tuin e: eerst wat je volgt (Snoeien), dan de rest van Tuin (Gras gemaaid, Mest); niet Verf uit Klussen', ids() === 'ig002,ig001,ar001', ids());
-    await typ('@Huis Klussen e');
-    controle('@Huis Klussen e: alleen Verf', ids() === 'ar002', ids());
-    await typ('@Huis ? gras');
-    controle('@Huis ? gras: uit Lijst? alleen Los gras', ids() === 'ig004', ids());
+    await typ('@Huis =Klussen e');
+    controle('@Huis =Klussen e: alleen Verf', ids() === 'ar002', ids());
+    await typ('@Huis =? gras');
+    controle('@Huis =? gras: uit Lijst? alleen Los gras', ids() === 'ig004', ids());
     await typ('@Huis gras');
     controle('@Huis gras: uit de hele map, Los gras en Gras gemaaid', ids().split(',').sort().join() === 'ig001,ig004', ids());
     await typ('=Tuin zzz');
@@ -1141,19 +1159,23 @@ module.exports = async () => {
     controle('@We + Tab: de bovenste map, met een spatie (@Werk )', vak.value === '@Werk ', vak.value);
     await typ('@We'); await toets('ArrowDown');
     controle('bij @ wijst een pijltje geen keuze aan (de toetsen van het taglijstje gelden alleen bij #)', !d.querySelector('#tagLijst .kies') && !d.getElementById('tagLijst').hidden);
-    await typ('@Werk Ka'); await toets('Tab');
-    controle('@Werk Ka + Tab: de bovenste lijst (@Werk Kantoor )', vak.value === '@Werk Kantoor ', vak.value);
+    await typ('@Werk =Ka'); await toets('Tab');
+    controle('@Werk =Ka + Tab: de bovenste lijst (@Werk =Kantoor )', vak.value === '@Werk =Kantoor ', vak.value);
+    await typ('@Werk Ka');
+    controle('@Werk Ka (19 dec): een zoekterm, dus geen keuzes boven de balk', tl.hidden || !tl.querySelector('.atoptie'));
     /* Spatie (8 dec): vult alleen aan bij precies één keuze; anders een gewone spatie. */
     { const spatie = async () => { const e = new w.InputEvent('beforeinput', { data: ' ', inputType: 'insertText', bubbles: true, cancelable: true }); vak.setSelectionRange(vak.value.length, vak.value.length); vak.dispatchEvent(e); if (!e.defaultPrevented) { vak.value += ' '; vak.dispatchEvent(new w.Event('input')); } await stil(60); return e.defaultPrevented; };
       await typ('@We'); const a1 = await spatie();
       controle('@We + spatie (één keuze): aangevuld tot @Werk ', a1 && vak.value === '@Werk ', vak.value);
-      await typ('@Werk Ka'); const a2 = await spatie();
-      controle('@Werk Ka + spatie (één lijst): @Werk Kantoor ', a2 && vak.value === '@Werk Kantoor ', vak.value);
+      await typ('@Werk =Ka'); const a2 = await spatie();
+      controle('@Werk =Ka + spatie (één lijst): @Werk =Kantoor ', a2 && vak.value === '@Werk =Kantoor ', vak.value);
+      await typ('@Werk Ka'); const a2b = await spatie();
+      controle('@Werk Ka + spatie: een gewone spatie (het blijft een zoekterm)', !a2b && vak.value === '@Werk Ka ', vak.value);
       await typ('@'); const n = tl.querySelectorAll('.atoptie').length; const a3 = await spatie();
       controle('@ + spatie met meer keuzes: een gewone spatie', n > 1 && !a3 && vak.value === '@ ', [n, vak.value]);
       await typ('Melk'); const a4 = await spatie();
       controle('gewone tekst + spatie: niets bijzonders', !a4 && vak.value === 'Melk ', vak.value); }
-    await typ('@Werk Kantoor Printer bijvullen'); await toets('Enter'); await rust(300);
+    await typ('@Werk =Kantoor Printer bijvullen'); await toets('Enter'); await rust(300);
     const nieuw = [...w.__doen.modelVan(werk).items.values()].find((r) => r.naam === 'Printer bijvullen');
     { const rij = d.querySelector('#doenLijst [data-blok="nieuw"] .actierij[data-id="' + (nieuw && nieuw.id) + '"]');
       controle('Enter zonder treffer: toegevoegd in Werk, lijst Kantoor; je springt ernaartoe (Werk, blok Nieuw, de regel licht op; 7 dec); het vak leeg; geen melding', !!nieuw && nieuw.lijst === 'lk001' && w.__doen.gekozen === werk && !!rij && rij.classList.contains('oplicht') && vak.value === '' && tl.hidden && !/staat in Werk/.test(d.getElementById('meldingen').textContent), [nieuw && nieuw.lijst, w.__doen.gekozen === werk, !!rij, vak.value]); }
@@ -1178,7 +1200,7 @@ module.exports = async () => {
     await typ('/=Ka');
     controle('/=Ka: de lijsten van alle mappen, met de map erachter', opties() === 'Kantoor · Werk', opties());
     await toets('Tab');
-    controle('/= + Tab: wordt @Werk Kantoor ', vak.value === '@Werk Kantoor ', vak.value);
+    controle('/= + Tab: wordt @Werk =Kantoor ', vak.value === '@Werk =Kantoor ', vak.value);
     await typ('=Tuin heg');
     controle('=Tuin heg: zoekt in de lijst Tuin', !!d.querySelector('#doenLijst .actierij[data-id="it001"]'));
     await toets('Enter'); await stil(60);
@@ -1192,12 +1214,12 @@ module.exports = async () => {
       controle('@w + spatie met Werk en Werk Thuis: tot @Werk (een hele naam, dus met de spatie)', b1 && vak.value === '@Werk ', vak.value);
       await typ('@Werk t'); const b2 = await spatie();
       controle('@Werk t + spatie: alleen Werk Thuis past nog: @Werk Thuis ', b2 && vak.value === '@Werk Thuis ', vak.value);
-      await typ('@Huis ke'); const b3 = await spatie();
-      controle('@Huis ke + spatie met Kelderkast en Keldertrap: tot @Huis Kelder, zonder spatie (verder typen)', b3 && vak.value === '@Huis Kelder', vak.value);
+      await typ('@Huis =ke'); const b3 = await spatie();
+      controle('@Huis =ke + spatie met Kelderkast en Keldertrap: tot @Huis =Kelder, zonder spatie (verder typen)', b3 && vak.value === '@Huis =Kelder', vak.value);
       const b4 = await spatie();
-      controle('nog een spatie, niets meer te winnen: een gewone spatie', !b4 && vak.value === '@Huis Kelder ', vak.value);
-      await typ('@Huis Kelderk'); const b5 = await spatie();
-      controle('@Huis Kelderk + spatie: één lijst past: @Huis Kelderkast ', b5 && vak.value === '@Huis Kelderkast ', vak.value);
+      controle('nog een spatie, niets meer te winnen: een gewone spatie', !b4 && vak.value === '@Huis =Kelder ', vak.value);
+      await typ('@Huis =Kelderk'); const b5 = await spatie();
+      controle('@Huis =Kelderk + spatie: één lijst past: @Huis =Kelderkast ', b5 && vak.value === '@Huis =Kelderkast ', vak.value);
       await typ('=ke'); const b6 = await spatie();
       controle('=ke + spatie (lijsten van deze map): tot =Kelder', b6 && vak.value === '=Kelder', vak.value);
       await typ('@Werk Thuis Bellen'); await toets('Enter'); await rust(300);
