@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-qse0LU63dO96b52Ao3SoglOKHkUMgL8xZQZbQwl07hA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-5GZ+6GerJTdu3TPuFCRrzqE035ZXyGOEpnBs0fxqE6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -603,7 +603,7 @@
   /* Precies midden tussen het aantal en het klappijltje. */
   .kopbalk .alleskl{position:relative;left:2px}
   .alleskl.intitel{display:none}
-  #kopKlap:disabled{opacity:.35;cursor:default}
+  #kopKlap:disabled,#kopIndeling:disabled{opacity:.35;cursor:default}
   .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
   .kopbalk .kopknoppen:empty{display:none} /* een lege groep nam nog een tussenruimte in: het aantal stond dan links van de andere (de lege kop Vastgezet) */
@@ -958,17 +958,16 @@
     <svg class="kl-kop-icoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path id="wolkTeken" d="M9.5 13.5l2 2 3.5-3.5"></path></svg>
     <span id="wolkTekst">—</span>
   </button>
-  <!-- Van rechts naar links (7 dec): Gedaan, sorteren, Per lijst / Eén lijst, licht/donker. -->
+  <!-- De knoppen hierna zijn te kiezen en te ordenen (Instellingen › Menu's › Titelbalk); dit is de standaardvolgorde. -->
   <!-- Licht/donker in de titelbalk: het icoon toont de stand (licht, donker, volg instelling), een tik gaat verder. -->
   <button id="kopDonker" type="button" hidden></button>
   <!-- Smal venster (8 dec): alleen als geïnstalleerde app; een tik wisselt smal en de vorige grootte. Rechts van licht/donker. -->
   <button id="kopSmal" type="button" aria-keyshortcuts="Alt+S" hidden></button>
   <!-- Weergave Per lijst / Eén lijst in de titelbalk (7 dec): het icoon toont de huidige stand, een tik wisselt; op Lijsten met een map. -->
   <button id="kopIndeling" type="button" hidden></button>
-  <!-- Alles in- of uitklappen (17 dec; Weergave): doet wat de knop in de bovenste kop doet; links van de sorteerknop, zodat die rechts blijft. -->
+  <!-- Alles in- of uitklappen: doet wat de knop in de bovenste kop doet. -->
   <button id="kopKlap" type="button" hidden></button>
-  <!-- De sorteerknop van Lijsten (7 dec: een wisselknop, A–Z of op datum; het menu: lang indrukken of rechtsklikken op de titelbalk). -->
-  <!-- Weergave Gedaan in de titelbalk: naar Gedaan en terug naar Lijsten; helemaal rechts, zodat hij niet verspringt als de sorteerknop wegvalt. -->
+  <!-- Gedaan in de titelbalk: naar Gedaan en terug naar Lijsten. -->
   <button id="kopGedaan" type="button" aria-label="Gedaan" aria-pressed="false">
     <svg class="kl-kop-icoon doos-dicht" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg>
     <svg class="kl-kop-icoon doos-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.2 18.8 2.6a1 1 0 0 1 1.3.6l.9 2.5a1 1 0 0 1-.6 1.3L5.1 12.6"></path><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"></path><path d="M10 14h4"></path></svg>
@@ -1034,7 +1033,6 @@
     <div class="blok" data-klap="weergave">
       <div class="kopbalk"><h2>Weergave</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
-        <div class="rij"><span class="label" id="titelbalkLabel">Titelbalk</span><button class="mveld" id="titelbalkKeuze" type="button" aria-labelledby="titelbalkLabel titelbalkKeuze" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="compactLabel">Knoppen zonder bijschrift</span><button class="schakel" id="swCompact" type="button" role="switch" aria-labelledby="compactLabel"></button></div>
         <div class="rij"><span class="label" id="zoomLabel">Inzoomen</span><button class="schakel" id="swZoom" type="button" role="switch" aria-labelledby="zoomLabel"></button></div>
         <div class="rij"><span class="label" id="donkerLabel">Donker</span><button class="mveld" id="donkerStand" type="button" aria-labelledby="donkerLabel donkerStand" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -1043,6 +1041,8 @@
     <div class="blok" data-klap="menus">
       <div class="kopbalk"><h2>Menu's</h2><svg class="pertel kl-grijs" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
+        <div class="veld vegenkop"><span class="label2">Titelbalk</span></div>
+        <div class="kaart muisbalklijst" id="titelbalkLijst" role="group" aria-label="Titelbalk"></div>
         <div class="veld vegenkop"><span class="label2" id="menuLijstenLabel">Menu in Lijsten</span></div>
         <div class="kaart muisbalklijst" id="menuIconenLijst" role="group" aria-label="Menu in Lijsten: de iconen bovenaan"></div>
         <div class="kaart muisbalklijst" id="menuLijstenLijst" role="group" aria-label="Menu in Lijsten: de regels"></div>
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352963-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352963-005</div>
   </section>
 </main>
 
@@ -4104,6 +4104,9 @@ const KEUZES = {
   titelSmal: { lees: (v) => { titelSmal = v === '1'; }, waarde: () => (titelSmal ? '1' : ''), leeg: () => { titelSmal = false; } },
   titelIndeling: { lees: (v) => { titelIndeling = v === '1'; }, waarde: () => (titelIndeling ? '1' : ''), leeg: () => { titelIndeling = false; } },
   titelKlap: { lees: (v) => { titelKlap = v === '1'; }, waarde: () => (titelKlap ? '1' : ''), leeg: () => { titelKlap = false; } },
+  /* De volgorde van de knoppen in de titelbalk; leeg = de standaard. Onbekende namen vallen weg, ontbrekende komen achteraan. */
+  titelVolgorde: { lees: (v) => { const ids = isTekst(v) ? v.split(',') : []; titelVolgorde = ids.filter((x, i) => TITEL_STD.includes(x) && ids.indexOf(x) === i).concat(TITEL_STD.filter((x) => !ids.includes(x))); },
+    waarde: () => (titelVolgorde.join() === TITEL_STD.join() ? '' : titelVolgorde.join()), leeg: () => { titelVolgorde = TITEL_STD.slice(); } },
   /* Gedaan in de titelbalk; de bewaarde naam blijft titelArchief. */
   titelArchief: { lees: (v) => { titelGedaan = v === '1'; }, waarde: () => (titelGedaan ? '1' : ''), leeg: () => { titelGedaan = false; } },
   inzoomen: { lees: (v) => { inzoomen = v === '1'; }, waarde: () => (inzoomen ? '1' : ''), leeg: () => { inzoomen = false; } },
@@ -4239,6 +4242,8 @@ const filterPast = (u, x) => (!u.prio || (x.prio || '') === u.prio) && (!u.vast 
   (!u.morgen || opMorgen(x.datum || '', u.dag || (u.dag = datumTekst(new Date())))) && (!u.vakjes || openVakjes(x.notitie) > 0); // : morgen, [ open vinkvakjes
 const filterAan = (u) => !!(u.prio || u.vast || u.herhaal || u.volg || u.vandaag || u.morgen || u.vakjes);
 const mapFilter = () => zoekTekens($('mapTekst').value); // het map- en lijstscherm
+const TITEL_STD = ['donker', 'smal', 'indeling', 'klap', 'gedaan']; // de standaardvolgorde in de titelbalk, van links naar rechts
+let titelVolgorde = TITEL_STD.slice();
 let titelGedaan = false, titelIndeling = false, titelKlap = false, titelDonker = false, titelSmal = false; // Weergave (per apparaat): zie weergaveToepassen
 let inzoomen = false;        // inzoomen toestaan (per apparaat); standaard uit
 /* == einde module Instellingen per apparaat == */
@@ -10535,8 +10540,8 @@ bijFormaat(kopPassen);
 /* De sorteerknop: opent een menu. In Lijsten met een gekozen map: Per lijst / Eén lijst en Op datum / A–Z;
    in het lijstscherm en bij Zonder map alleen de volgorde (daar zijn geen lijstkoppen). Het icoon toont de volgorde. */
 function indelingKiesbaar() { return !!gekozen && !$('scherm-doen').hidden && !deel.el; }
-/* Per lijst / Eén lijst in de titelbalk (Weergave; per apparaat; handig op de laptop): het icoon van de huidige
-   stand (zoals in het sorteermenu), een tik wisselt; alleen waar je kunt kiezen (Lijsten met een map). */
+/* Per lijst / Eén lijst in de titelbalk (per apparaat; handig op de laptop): het icoon van de huidige stand (zoals in
+   het sorteermenu), een tik wisselt; waar je niet kunt kiezen (buiten Lijsten, of zonder map) is hij grijs. */
 /* Alles in- of uitklappen in de titelbalk (Weergave; per apparaat; standaard uit): doet wat de knop in de bovenste kop
    doet, op Lijsten, in het mapscherm en in Gedaan (de eerste .alleskl daar); is er daar geen, dan blijft hij staan,
    grijs en niet te bedienen: zo verspringt de titelbalk niet. Het icoon volgt die knop. Bijgewerkt na het tekenen (titelKnoppen, en elke alles-klapknop die zich bijwerkt), één keer per taak.
@@ -10560,11 +10565,11 @@ function kopKlapKnop() {
 }
 $('kopKlap').addEventListener('click', () => { const b = kopKlapBron(); if (b) b.click(); });
 function indelingKnop() {
-  const k = $('kopIndeling'), zien = titelIndeling && gekoppeld && indelingKiesbaar();
-  k.hidden = !zien;
-  if (!zien) return;
+  const k = $('kopIndeling');
+  k.hidden = !titelIndeling; k.disabled = !(gekoppeld && indelingKiesbaar()); // niets te kiezen: grijs, de balk verspringt niet
+  if (!titelIndeling) return;
   const aan = String(platLijst); // wisselknop: "Eén lijst", ingedrukt of niet 
-  if (k.getAttribute('aria-pressed') === aan) return;
+  if (k.getAttribute('aria-pressed') === aan && k.firstChild) return;
   k.setAttribute('aria-label', 'Eén lijst'); k.setAttribute('aria-pressed', aan);
   k.innerHTML = icoon(platLijst ? 'PLAT_IC' : 'LIJST_IC', { kleur: KLEUR.wit });
 }
@@ -13259,7 +13264,7 @@ let openMet = '';
 function weergaveToepassen() {
   donkerToepassen();
   document.body.classList.toggle('titelgedaan', titelGedaan);
-  titelbalkVeld();
+  tekenTitelbalk();
   smalKnop();
   titelKnoppen();
   document.body.classList.toggle('compact', compact);
@@ -13270,22 +13275,46 @@ function weergaveToepassen() {
   const vp = document.querySelector('meta[name="viewport"]'), inhoud = 'width=device-width, initial-scale=1' + (inzoomen ? '' : ', maximum-scale=1') + ', viewport-fit=cover, interactive-widget=resizes-content';
   if (vp && vp.getAttribute('content') !== inhoud) vp.setAttribute('content', inhoud);
 }
-/* == Titelbalk (Instellingen › Weergave, per apparaat) == één keuzeveld met vinkjes: welke knoppen er in de titelbalk
-   staan. Smal venster alleen waar het kan (laptop, geïnstalleerd). De bewaarde namen blijven (Gedaan: titelArchief). */
+/* == Titelbalk (Instellingen › Menu's, per apparaat) == welke knoppen er in de titelbalk staan en in welke volgorde:
+   per knop een schakelaar en een greep, zoals bij de menu's. De volgorde in de lijst is die in de balk, van links naar
+   rechts. Smal venster alleen waar het kan (laptop, geïnstalleerd). De bewaarde namen blijven (Gedaan: titelArchief).
+   Functies: titelbalkKeuzes, titelbalkOrde, tekenTitelbalk. Schermdelen: #titelbalkLijst, de knoppen in <header>.
+   Toestand: titelVolgorde en de vijf titel-schakelaars. Tests: DOM 5zBB, 5zGK (app). */
+const doosIc = () => { const e = $('kopGedaan').querySelector('.doos-dicht').cloneNode(true); e.setAttribute('class', ''); e.setAttribute('stroke', ACCENT); return e.outerHTML; };
 const TITELBALK = [
-  { id: 'klap', naam: 'Inklappen', kort: 'Inklappen', sl: 'titelKlap', aan: () => titelKlap, zet: (v) => { titelKlap = v; } },
-  { id: 'indeling', naam: 'Per lijst / Eén lijst', kort: 'Per lijst', sl: 'titelIndeling', aan: () => titelIndeling, zet: (v) => { titelIndeling = v; } },
-  { id: 'donker', naam: 'Licht / donker', kort: 'Licht / donker', sl: 'titelDonker', aan: () => titelDonker, zet: (v) => { titelDonker = v; } },
-  { id: 'smal', naam: 'Smal venster', kort: 'Smal venster', sl: 'titelSmal', aan: () => titelSmal, zet: (v) => { titelSmal = v; }, kan: () => smalKan() },
-  { id: 'gedaan', naam: 'Gedaan', kort: 'Gedaan', sl: 'titelArchief', aan: () => titelGedaan, zet: (v) => { titelGedaan = v; } }];
-const titelbalkKeuzes = () => TITELBALK.filter((t) => !t.kan || t.kan());
-function titelbalkVeld() {
-  const aan = titelbalkKeuzes().filter((t) => t.aan());
-  $('titelbalkKeuze').querySelector('span').textContent = !aan.length ? 'Geen' : aan.length === 1 ? aan[0].kort : aan.length + ' knoppen';
+  { id: 'klap', el: 'kopKlap', naam: 'Inklappen', ic: () => icoon('KLAP_IN', { kleur: ACCENT }), sl: 'titelKlap', aan: () => titelKlap, zet: (v) => { titelKlap = v; } },
+  { id: 'indeling', el: 'kopIndeling', naam: 'Per lijst / Eén lijst', ic: () => icoon('LIJST_IC', { kleur: ACCENT }), sl: 'titelIndeling', aan: () => titelIndeling, zet: (v) => { titelIndeling = v; } },
+  { id: 'donker', el: 'kopDonker', naam: 'Licht / donker', ic: () => MAAN_IC(ACCENT), sl: 'titelDonker', aan: () => titelDonker, zet: (v) => { titelDonker = v; } },
+  { id: 'smal', el: 'kopSmal', naam: 'Smal venster', ic: () => icoon('SMAL', { kleur: ACCENT }), sl: 'titelSmal', aan: () => titelSmal, zet: (v) => { titelSmal = v; }, kan: () => smalKan() },
+  { id: 'gedaan', el: 'kopGedaan', naam: 'Gedaan', ic: doosIc, sl: 'titelArchief', aan: () => titelGedaan, zet: (v) => { titelGedaan = v; } }];
+const titelbalkKeuzes = () => titelVolgorde.map((id) => TITELBALK.find((t) => t.id === id)).filter((t) => !t.kan || t.kan());
+/* De knoppen in de balk in de gekozen volgorde (ze staan achteraan in de kop); alleen als er iets verschilt. */
+function titelbalkOrde() {
+  const kop = $('kopGedaan').parentNode, wil = titelVolgorde.map((id) => $(TITELBALK.find((t) => t.id === id).el));
+  if (wil.every((e, i) => kop.children[kop.children.length - wil.length + i] === e)) return;
+  for (const e of wil) kop.appendChild(e);
 }
-$('titelbalkKeuze').addEventListener('click', () => keuzeLijst({ titel: 'Titelbalk',
-  secties: [{ opties: titelbalkKeuzes().map((t) => ({ id: t.id, naam: t.naam, vink: t.aan() })) }],
-  kies: (id, v) => { const t = TITELBALK.find((x) => x.id === id); if (!t || typeof v !== 'boolean') return; t.zet(v); keuzeBewaren(t.sl); weergaveToepassen(); } }));
+function tekenTitelbalk() {
+  titelbalkOrde();
+  const el = $('titelbalkLijst'), fp = focusPlek(el);
+  el.textContent = '';
+  for (const t of titelbalkKeuzes()) {
+    const r = document.createElement('div'); r.className = 'rij sleeprij'; r.dataset.id = t.id;
+    r.innerHTML = '<span class="mbic" aria-hidden="true">' + t.ic() + '</span><span class="label"></span><button class="schakel" type="button" role="switch"></button><span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>';
+    r.querySelector('.label').textContent = t.naam;
+    const sw = r.querySelector('.schakel'); sw.setAttribute('aria-checked', String(t.aan())); sw.setAttribute('aria-label', t.naam);
+    sw.addEventListener('click', () => { t.zet(!t.aan()); keuzeBewaren(t.sl); weergaveToepassen(); });
+    el.appendChild(r);
+  }
+  focusOpPlek(fp);
+}
+/* Verslepen: de zichtbare regels in de nieuwe volgorde; een knop die hier niet kan (Smal venster) blijft achter de
+   knop waar hij achter stond (of vooraan). */
+slepenAan($('titelbalkLijst'), (volgorde) => {
+  const nieuw = volgorde.filter((id) => TITEL_STD.includes(id)), weg = titelVolgorde.filter((id) => !nieuw.includes(id));
+  for (const id of weg) nieuw.splice(nieuw.indexOf(titelVolgorde[titelVolgorde.indexOf(id) - 1]) + 1, 0, id);
+  titelVolgorde = nieuw; keuzeBewaren('titelVolgorde'); weergaveToepassen();
+});
 /* == einde Titelbalk == */
 $('swCompact').addEventListener('click', () => { compact = !compact; keuzeBewaren('compact'); weergaveToepassen(); });
 $('swZoom').addEventListener('click', () => { inzoomen = !inzoomen; keuzeBewaren('inzoomen'); weergaveToepassen(); });

@@ -333,8 +333,7 @@ async function maakMap(w, d, n) {
 }
 /* Instellingen › Weergave › Titelbalk: één vinkje wisselen (klap, indeling, donker, smal, gedaan) via het keuzeveld. */
 async function titelbalkVink(w, id) {
-  const d = w.document; d.getElementById('titelbalkKeuze').click(); await new Promise((r) => setTimeout(r, 30));
-  d.querySelector('#keuze .optie[data-id="' + id + '"]').click(); await new Promise((r) => setTimeout(r, 30)); w.eval('sluitKeuze()');
+  w.document.querySelector('#titelbalkLijst .sleeprij[data-id="' + id + '"] .schakel').click(); await new Promise((r) => setTimeout(r, 30));
 }
 /* Instellingen (18 dec): een schakelaar of keuzeveld uit INST_KEUZES. instStand: 'Aan'/'Uit' of de tekst in het veld;
    instKies: zet de schakelaar op 'Aan'/'Uit', of kiest in het keuzeveld de optie met die naam. */

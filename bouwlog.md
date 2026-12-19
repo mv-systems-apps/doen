@@ -2021,3 +2021,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Keuzes boven de balk: de lijsten na `@Huis ` en na `=`; een keuze wordt `@Huis =Tuin `. Bij een zoekterm geen
   keuzes meer (Tab en spatie maken van een zoekwoord dus nooit een lijst). `/=` kiest `@Map =Lijst`.
 - Toevoegen volgt dezelfde regel. Delen 5zCV, 5zDA, 5zGJ (lijsten2), 5zAH (lijsten).
+
+## 18id — 1352963-005: Titelbalk als lijst bij de Menu's, met eigen volgorde (19 dec)
+- De instelling Titelbalk was één keuzeveld met vinkjes in Weergave, met een vaste volgorde. Nu een lijst bovenaan het
+  blok Menu's, zoals Menu in Lijsten: per knop icoon, naam, schakelaar en greep. Verslepen bepaalt de volgorde in de
+  titelbalk (nieuwe keuze `titelVolgorde`, per apparaat; leeg = de standaard). Smal venster staat er alleen waar het
+  kan en houdt anders zijn plek achter zijn voorganger.
+- Per lijst / Eén lijst verdween buiten Lijsten en zonder map; hij blijft nu staan, grijs, net als Inklappen.
+- Opgeruimd: twee opmerkingen in de kop over een sorteerknop die er niet meer is. Delen 5zGK (nieuw), 5zBB, 5zD6.

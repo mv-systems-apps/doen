@@ -320,7 +320,7 @@ module.exports = async () => {
     await (async () => { const w0 = await start(od, null, idb); await rust(1500); await w0.__doen.kvSet('compact', '1'); w0.close(); })();
     const w = await start(od, null, idb); await rust(1500); const d = w.document;
     controle('compacte modus: een bewaarde keuze geldt (per apparaat), de schakelaar staat aan', d.body.classList.contains('compact') && d.getElementById('swCompact').getAttribute('aria-checked') === 'true');
-    controle('instellingen: Volgende week vanaf staat boven de Weergave (Titelbalk, 4 dec)', !!(d.getElementById('volgendeWeek').compareDocumentPosition(d.getElementById('titelbalkKeuze')) & 4));
+    controle('instellingen: Volgende week vanaf staat boven de Weergave (4 dec)', !!(d.getElementById('volgendeWeek').compareDocumentPosition(d.getElementById('swCompact')) & 4));
     d.getElementById('swCompact').click(); await stil(20);
     controle('compact uit: weg van de body, bewaard', !d.body.classList.contains('compact') && (await w.__doen.kvGet('compact')) === '');
     controle('instellingen (2 dec): geen schakelaar Compacte filters meer; de filters altijd 40 px, icoon en aantal naast elkaar, gekozen in zijn kleur, de rest zonder vlak', !d.getElementById('swFiltersKlein') && d.getElementById('compactLabel').textContent === 'Knoppen zonder bijschrift');
