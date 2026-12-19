@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-FfaBYxBHyzcPgD0mIZ+n4OAmHnNy9bNaYUbk+tld8g0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-EnjAoExTFWT2Ac+5dWgekFFpa0imcSeS4jufm/KE76I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352963-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352964-001</div>
   </section>
 </main>
 
@@ -3356,12 +3356,14 @@ function handelingLees(bron0, profielVanBestand, plek) {
 }
 const syncHeeft = Object.prototype.hasOwnProperty;
 function syncEigen(o, k) { return syncHeeft.call(o, k) ? o[k] : undefined; }
-/* Een gelezen handeling krijgt zijn merkteken. plek is de plek in het logbestand (i), als die er is. Wat de kern
-   teruggeeft (handelingen, records, velden) is niet bevroren: wie het krijgt, leest het alleen en wijzigt het nooit. */
+/* Een gelezen handeling krijgt zijn merkteken en wordt bevroren, met zijn velden: wat gecontroleerd is, kan daarna
+   niet meer veranderen. plek is de plek in het logbestand (i), als die er is. Ook een record en het drietal van een
+   veld zijn bevroren. Alleen de Map `velden` van een record kan dat niet zijn: die wijzigt buiten de kern niemand. */
 function merkGelezen(h, plek) {
   if (plek !== undefined) h.i = plek;
+  if (h.a === 'nieuw') Object.freeze(h.v);
   GELEZEN.add(h);
-  return h;
+  return Object.freeze(h);
 }
 /* De handelingen van één logbestand lezen. Geeft { toepasbaar, hs, vervallen, rommel }. Elke handeling in hs draagt
    zijn plek in het bestand (i), en vervallen noemt de plek, het veld en de reden: zo vindt de opslaglaag de
@@ -3404,7 +3406,7 @@ function veldenToe(velden, h, kopie, tel) {
     if (w >= 2) tel.gelijk++;
     if (w !== 1 && w !== 2) return;
     if (!doel) doel = kopie();
-    doel.set(veld, [waarde, h.h, h.p]);
+    doel.set(veld, Object.freeze([waarde, h.h, h.p]));
   };
   if (h.a === 'zet') zet(h.v, h.w, false);
   else { zet('soort', h.s, true); for (const veld in h.v) zet(veld, h.v[veld], false); }
@@ -3422,7 +3424,7 @@ function regelToe(record, h) {
   if (record && record.id !== h.id) syncFout('de handeling hoort bij ' + h.id + ', het record is ' + record.id);
   const velden = record ? record.velden : LEGE_VELDEN;
   const nieuw = veldenToe(velden, h, () => new Map(velden), { gelijk: 0 });
-  return nieuw ? { id: h.id, velden: nieuw } : record;
+  return nieuw ? Object.freeze({ id: h.id, velden: nieuw }) : record;
 }
 /* DE STAND, DE RONDE EN DE WACHTLAAG. Drie dingen die niet te verwisselen zijn; verkeerd gebruik geeft een fout in
    plaats van een verkeerd antwoord.
@@ -3455,7 +3457,7 @@ function speelIn(onder, hs, boven) {
     if (velden) { veldenToe(velden, h, () => velden, tel); continue; }
     const oud = uit.get(h.id) || onder.get(h.id), bron = oud ? oud.velden : LEGE_VELDEN;
     velden = veldenToe(bron, h, () => new Map(bron), tel);
-    if (velden) { eigen.set(h.id, velden); uit.set(h.id, { id: h.id, velden }); }
+    if (velden) { eigen.set(h.id, velden); uit.set(h.id, Object.freeze({ id: h.id, velden })); }
   }
   return { records: uit, gewijzigd: Array.from(eigen.keys()), gelijk: tel.gelijk };
 }

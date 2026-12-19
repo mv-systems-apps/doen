@@ -432,6 +432,13 @@ controle('een eigen wijziging gaat dezelfde weg als een gelezen logbestand: wat 
   const uit = pogingen.map((x) => { const r = handelingLees(x, P1); return r.h ? 'geldig' : gooit(() => wachtlaagVan(st, [x])); });
   return gelijk(uit.join('|'), Array(5).fill('deze handeling is niet geleze').join('|'));
 });
+const drietal = (rec, v) => rec.velden.get(v); // deze regel zelf: alleen om te zien dat het drietal van een veld bevroren is
+controle('wat de kern teruggeeft is bevroren: een gelezen handeling met zijn velden, een record en het drietal van een veld, uit regelToe, een ronde en een wachtlaag; een poging tot wijzigen verandert niets', () => {
+  const hs = gelezen([nieuw('abc', 'item', { prio: 'hoog' }, 5), zet('abc', 'datum', '2026', 6)]), los = handelingLees(zet('abd', 'fav', '1', 7), P1).h, st = standNieuw(), r = rondeVan(st, hs); standBijwerken(st, r);
+  const w = wachtlaagVan(st, [los]), rec = st.records.get('abc'), uitRegel = regelToe(null, los), dingen = [hs[0], hs[0].v, hs[1], los, rec, drietal(rec, 'prio'), drietal(rec, 'soort'), uitRegel, drietal(uitRegel, 'fav'), w.records.get('abd'), drietal(w.records.get('abd'), 'fav'), r, w];
+  const poging = gooit(() => { 'use strict'; drietal(rec, 'prio')[0] = 'laag'; }), poging2 = gooit(() => { 'use strict'; hs[0].v.prio = 'laag'; }), poging3 = gooit(() => { 'use strict'; rec.id = 'abd'; });
+  return gelijk([dingen.map((x) => (Object.isFrozen(x) ? 'j' : 'n')).join(''), poging.indexOf('andere fout') === 0, poging2.indexOf('andere fout') === 0, poging3.indexOf('andere fout') === 0, veldWaarde(rec, 'prio'), hs[0].v.prio, rec.id].join(), 'jjjjjjjjjjjjj,true,true,true,hoog,hoog,abc');
+});
 controle('regelToe weigert een handeling voor een ander record: het record houdt zijn id en zijn velden', () => {
   const r = regelToe(null, gelezen([nieuw('abc', 'item', { prio: 'hoog' }, 5)])[0]), ander = gelezen([zet('abd', 'prio', 'laag', 9)])[0], zelf = gelezen([zet('abc', 'prio', 'laag', 9)])[0];
   return gelijk([gooit(() => regelToe(r, ander)), veldWaarde(r, 'prio'), r.id, veldWaarde(regelToe(r, zelf), 'prio'), regelToe(null, ander).id, regelToe(undefined, ander).id].join(), 'de handeling hoort bij abd, h,hoog,abc,laag,abd,abd');

@@ -2082,7 +2082,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - sync-tests.cjs: 111 controles; 126 mutaties, alle gevangen. Het kopiëren van een groot record wordt geteld in
   plaats van geklokt. Regeltabel 5.2 (hoofdstuk M bijgewerkt, hoofdstuk N nieuw).
 
-## 18ij — 1352963-007: stap A1 herzien na review 13 (19 dec; tak sync-logboeken)
+## 18ij — 1352963-007 en 1352964-001: stap A1 herzien na review 13 (19 dec; tak sync-logboeken)
 - De derde review vond geen ernstige fouten: 145 miljoen vergelijkingen met een eigen, onafhankelijke uitwerking van de
   regeltabel gaven één verschil (geërfde eigenschappen, via JSON niet te bereiken). Wel twee plekken waar de kern
   verkeerd gebruik stil toeliet, en 14 mutaties die geen controle rood maakte. Herzien volgens drie besluiten:
@@ -2102,7 +2102,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeten, oud tegenover nieuw (beste van vijf, twee keer): 50.000 handelingen lezen 66 → 88 ms, toepassen 31 → 41 ms,
   één ronde op grote records 51 → 69 ms; 100 rondes en 500 losse rondes gelijk; het echte patroon (500 rondes op
   50.000 records) 8 → 10 ms. Het merkteken en het lezen van eigen eigenschappen kosten samen ±0,4 µs per handeling.
-- Niet gebouwd: het bevriezen van wat de kern teruggeeft. Gemeten kost dat 10% bij het lezen en 13 tot 25% bij het
-  toepassen, meer dan de afgesproken tiende; de keuze ligt voor.
+- Bevriezen van wat de kern teruggeeft kostte gemeten 10% bij het lezen en 13 tot 25% bij het toepassen, meer dan de
+  afgesproken tiende; voorgelegd en toch gekozen (1352964-001): een gelezen handeling met zijn velden, een record
+  en het drietal van een veld zijn bevroren. De Map `velden` kan dat niet zijn. Daarmee 139 controles en 226
+  mutaties, alle gevangen.
 - Regeltabel 5.3 (hoofdstuk O). De weigering van een hoger formaat schuift naar stap A3.
 
