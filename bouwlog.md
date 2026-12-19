@@ -2056,3 +2056,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   de prestatienorm. Gemeten: 50.000 handelingen toepassen in ±100 ms (norm 250), lezen ±95 ms.
 - 32 mutaties (naam begint met `synckern:`), alle gevangen; mutaties.py draait die tegen sync-tests.cjs. De controle
   op GitHub draait sync-tests.cjs mee. De lijst WACHTEND in sync-tests.cjs noemt wat de app nog niet aanroept.
+
+## 18ih — stap A1 herzien na review 11 (19 dec; tak sync-logboeken, versie blijft 1352963-006)
+- Een onafhankelijke review van het blok Synckern gaf 5 ernstige, 9 belangrijke en 9 kleine punten; de regels zelf
+  klopten, de geldigheid hing op vier plekken van het apparaat af. Herzien volgens negen besluiten:
+  - het blok staat op zichzelf (niets van de schermcode, geen Date, geen URL, geen Unicode-tabellen): eigen
+    rekenkunde voor dag en week, een vast patroon voor een link, vaste regels voor tags en naam, grenzen op elk veld,
+    geen losse halftekens;
+  - een noodrem op de hlc (1 januari 2100);
+  - `velden` is een Map; lezen via veldWaarde, veldSleutel en veldNamen;
+  - afspelen geeft een laag en de gewijzigde ids, kopieert een record hooguit één keer per ronde en kan boven een
+    laag werken (de eigen wachtende handelingen);
+  - een logbestand met een onbekende actie geeft niets toepasbaars; elke handeling draagt zijn plek in het bestand;
+  - het veld `volgorde` wordt tot stap A2 geweigerd.
+- sync-tests.cjs: 95 controles, ook onder vijf tijdzones; 73 mutaties, alle gevangen.
