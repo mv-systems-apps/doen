@@ -972,7 +972,9 @@ module.exports = async () => {
     await alt('Period'); const g1 = gf(); await alt('Period'); const g2 = gf(); await alt('Period'); const g0 = gf(); await alt('Digit7'); const g7 = gf(); await alt('KeyV'); await alt('Digit5'); const g5 = gf();
     controle('Gedaan: Alt+punt loopt van Alles naar de vlag, herhaal en rondom terug; Alt+7 doet niets, Alt+5 is het doosje', g1 === 'volg' && g2 === 'herhaal' && g0 === 'alles' && g7 === 'alles' && g5 === 'alles', [g1, g2, g0, g7, g5].join());
     await alt('KeyV'); const v1 = vlag(); await alt('KeyV'); await alt('KeyH'); const gh1 = gh(); await alt('KeyH');
-    controle('Gedaan: Alt+V zet de vlag aan en uit, Alt+H Herhaal', v1 === true && vlag() === false && gh1 === true && gh() === false);
+    controle('Gedaan: Alt+V zet de vlag aan en uit, Alt+H Herhaal (ook nu een tik op de gekozen knop de indeling wisselt, 19 dec); de indeling blijft per periode', v1 === true && vlag() === false && gh1 === true && gh() === false && gf() === 'alles' && d.querySelector('.gedaanalles').dataset.indeling === 'periode');
+    await alt('Digit5'); const i5 = d.querySelector('.gedaanalles').dataset.indeling; await alt('Digit5');
+    controle('Gedaan: Alt+5 op het gekozen doosje wisselt de indeling (de tweede tik), nog eens: terug', i5 === 'lijst' && d.querySelector('.gedaanalles').dataset.indeling === 'periode', i5);
     await alt('Slash', '?', true);
     const k = d.getElementById('keuze');
     controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken en toevoegen,Zoekvak (tekens vooraan),Periodes en schakelaars,In de lijst,Weergave,Bewerkscherm,Selecteren in Gedaan,Notities (typen),Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');

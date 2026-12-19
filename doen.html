@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-N6Zrys2IbQRSa5YsocwI/WV1q6wzzhkrIKo9DC2Z+mM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-M6g2E9Ul8zifPW/YomgIe24Q+TE6+o9jlDp2stHJr18='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -644,9 +644,8 @@
   .kopkies{position:absolute;left:2px;top:0;bottom:0;width:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;z-index:1;cursor:pointer}
   .wdkop .gedaantijd{flex:1;display:flex;align-items:center;gap:6px}
   .wdkop .gedaanruimte{flex:1;margin-right:-6px} /* de ruimte telt geen eigen tussenruimte; indeling en hokje sluiten aan */
-  .wdkop .gedaanindeling{margin-right:-6px}
   /* Deze week: het totaal boven de dagen van deze week, klein en grijs. */
-  .wdkop .gedaankiesknop,.wdkop .gedaanindeling{width:40px;height:40px;border:0;padding:0;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .wdkop .gedaankiesknop{width:40px;height:40px;border:0;padding:0;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer}
   .wdkop .gedaanfilter{flex:0 0 auto;min-width:calc((100% - 24px) / 5);height:40px;border:0;padding:0 6px;background:transparent;border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:17px} /* minstens zo breed als een filter op Lijsten (vijf in een rij), groeit mee met het getal */
   .wdkop .gedaanfilter.licht:not(.aan){box-shadow:inset 0 0 0 2px currentColor} /* het teken staat in het zoekvak */
   /* De tijdlijn: datum klein rechts in een week, maand of jaar; een maand in de accentkleur; een jaar groter met een accentlijn. */
@@ -1096,7 +1095,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352963-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352963-002</div>
   </section>
 </main>
 
@@ -4229,7 +4228,7 @@ function menuLees(soort, v) {
 const menuStd = { lijsten: muisbalkTekst(menuLees('lijsten', '')), gedaan: muisbalkTekst(menuLees('gedaan', '')) };
 const menuKeuze = { lijsten: menuLees('lijsten', ''), gedaan: menuLees('gedaan', '') };
 let muisknoppen = true;      // Knoppen bij de muis (per apparaat): op de regel onder de muis of met de focus; alleen met een muis
-let gedaanPerLijst = false;  // Gedaan (per apparaat): per lijst in plaats van per periode (de wisselknop in de filterbalk)
+let gedaanPerLijst = false;  // Gedaan (per apparaat): per lijst in plaats van per periode (de tweede tik op het gekozen filter)
 let gedaanVlag = false;      // Gedaan (per apparaat): openen met het vlagfilter aan (alleen als je iets volgt)
 let toonActies = true, toonNotities = true; // Lijsten (per apparaat): nooit allebei uit
 /* Het filter uit de tekens vooraan in een zoekvak (zoekTekens; welke tekens: ZOEKTEKENS en TEKEN_VELD). Geen gedeelde
@@ -7271,21 +7270,23 @@ function gedaanTonen() {
       if ((t.f === 'volg' && licht.includes('>')) || (t.f === 'herhaal' && licht.includes('&'))) b.classList.add('licht'); // oplichten zolang het teken in het zoekvak staat
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); b.setAttribute('aria-label', t.lang + ', ' + tal[t.f]);
       const kleur = t.f === 'volg' ? KLEUR.filterNu : t.f === 'herhaal' ? FILTER_KLEUR.herhaal : FILTER_KLEUR.alles;
-      const pad = t.f === 'volg' ? (k) => VLAG_PAD(k) : t.f === 'herhaal' ? FILTER_PAD.herhaal : null;
-      b.innerHTML = filterKleuren(b, aan, kleur, pad || ((k) => FILTER_PAD.alles(k)), 20) + '<span class="n">' + tal[t.f] + '</span>';
-      /* Al gekozen: nog een tik = terug naar alles (zoals een schakelaar). */
-      b.addEventListener('click', () => { gedaanFilterZet(gedaanStand.filter === t.f && t.f !== 'alles' ? 'alles' : t.f); tekenFilters('.gedaantijd [data-filter="' + gedaanStand.filter + '"]'); tekenLog(); });
+      /* Het doosje toont de indeling: de kalender (per periode) of de lijst (per lijst); ook als een ander filter gekozen is. */
+      const pad = t.f === 'volg' ? (k) => VLAG_PAD(k) : t.f === 'herhaal' ? FILTER_PAD.herhaal : gedaanPerLijst ? FILTER_PAD.alles : () => KAL;
+      if (t.f === 'alles') { b.dataset.indeling = gedaanPerLijst ? 'lijst' : 'periode'; b.setAttribute('aria-label', t.lang + ', ' + tal[t.f] + (gedaanPerLijst ? ', per lijst' : ', per periode')); }
+      b.innerHTML = filterKleuren(b, aan, kleur, pad, 20) + '<span class="n">' + tal[t.f] + '</span>';
+      /* Al gekozen: nog een tik wisselt de indeling, per periode of per lijst (onthouden op dit apparaat); terug naar
+         Alles is een tik op het doosje. */
+      b.addEventListener('click', () => {
+        if (gedaanStand.filter === t.f) { gedaanPerLijst = !gedaanPerLijst; keuzeBewaren('gedaanLijst'); gedaanStand.anders = new Set(); }
+        else gedaanFilterZet(t.f);
+        tekenFilters('.gedaantijd [data-filter="' + gedaanStand.filter + '"]'); tekenLog();
+      });
       rg.appendChild(b);
     }
     { const k = document.createElement('button'); k.type = 'button'; k.className = 'gedaankiesknop'; k.setAttribute('aria-label', 'Selecteren'); k.dataset.uitleg = 'Selecteren';
       k.innerHTML = icoon('HOKJE', { kleur: ACCENT, maat: 22 }); k.addEventListener('click', () => gedaanKiesStart());
-      /* Links van het hokje: per periode of per lijst; het icoon toont wat je nu ziet. */
-      const ind = document.createElement('button'); ind.type = 'button'; ind.className = 'gedaanindeling';
-      ind.setAttribute('aria-label', gedaanPerLijst ? 'Per lijst' : 'Per periode'); ind.dataset.uitleg = gedaanPerLijst ? 'Per lijst' : 'Per periode';
-      ind.innerHTML = gedaanPerLijst ? LIJST_IC : icoon('KALENDER', { kleur: ACCENT, maat: 22 });
-      ind.addEventListener('click', () => { gedaanPerLijst = !gedaanPerLijst; keuzeBewaren('gedaanLijst'); gedaanStand.anders = new Set(); tekenFilters('.gedaanindeling'); tekenLog(); });
       const sp = document.createElement('span'); sp.className = 'gedaanruimte';
-      rg.append(sp, ind, k); } // rechts de indeling en het lege hokje (Selecteren)
+      rg.append(sp, k); } // rechts het lege hokje (Selecteren)
     /* De groep voor de schermlezer: alleen de drie filters (aria-owns), zonder het hokje dat er zichtbaar tussen staat. */
     const groep = document.createElement('div'); groep.setAttribute('role', 'radiogroup'); groep.setAttribute('aria-label', 'Gedaan'); groep.setAttribute('aria-owns', GEDAAN_FILTERS.map((t) => 'gedaanF-' + t.f).join(' '));
     fw.append(groep, rg);
@@ -10449,6 +10450,8 @@ function filterToets(o) {
   /* Al gekozen: geen dubbeltik, wel de tweede tik, rechtstreeks (geen klik, dus twee keer snel achter elkaar is
      geen dubbeltik-gebaar). */
   if (lijsten && o.schakel === undefined && k.getAttribute('aria-pressed') === 'true') { if (o.n !== undefined) { tweedeTik(k.dataset.filter); tekenLijsten(); } return true; }
+  /* Gedaan: Alt+V en Alt+H blijven aan of uit (een tik op de gekozen knop wisselt daar de indeling): uit = het doosje. */
+  if (!lijsten && o.schakel !== undefined && k.getAttribute('aria-checked') === 'true') k = document.querySelector('.gedaanalles');
   k.click(); return true;
 }
 /* Het overzicht (Alt+? of het menu van de titelbalk): dezelfde tabel als de hints bij de knoppen. */
@@ -10890,12 +10893,12 @@ function tekenAtZoeken(doel, d) {
   }
   if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, 'allezoek', () => { alleZoek.max += perKeer; tekenLijsten(); }));
   /* Ook uit Gedaan en het archief alleen wat bij de gekozen lijst(en) hoort, eerst wat je volgt (gedaanZoekBlok); zo
-     geeft zoeken op Lijsten met @ en = hetzelfde beeld voor open en gedaan. Alleen met een lijst of een zoekterm
-     (anders is het het hele archief van de map). Zonder zoekterm staat het blok dicht. */
+     geeft zoeken op Lijsten met @ en = hetzelfde beeld voor open en gedaan. Alleen met een zoekterm: zolang je alleen
+     aangeeft waar je zoekt (@map, @map lijst, =lijst), komt er geen blok, net als bij gewoon zoeken zonder zoekterm. */
   const inLijst = (x) => per.has(x.lijst && m.lijsten.has(x.lijst) ? x.lijst : '');
-  const arch = d.lijst || d.zoek ? gedaanRegelsVan(b, past ? (r) => past(r.naam, r.notitie || '') : null).filter(inLijst) : [];
+  const arch = past ? gedaanRegelsVan(b, (r) => past(r.naam, r.notitie || '')).filter(inLijst) : [];
   if (!totaal && !arch.length) leegRegel(doel, 'Niets gevonden');
-  if (arch.length) gedaanZoekBlok(doel, arch, d.zoek || '', b, !d.zoek);
+  if (arch.length) gedaanZoekBlok(doel, arch, d.zoek, b);
 }
 /* Bij @ boven de balk: ook namen waar de tekst ergens in staat; eerst wat ermee begint, dan een woord dat ermee
    begint, dan de rest (binnen elke groep de gewone volgorde). Het zoeken zelf blijft op het begin van de naam. */

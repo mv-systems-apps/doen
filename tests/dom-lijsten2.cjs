@@ -1084,8 +1084,8 @@ module.exports = async () => {
     controle('Favoriet: de map is nu favoriet', !!w.__doen.model.mappen.get(huis).fav);
     w.close();
   }
-  /* 5zGJ. =lijst en @map lijst tonen ook uit Gedaan en het archief alleen de regels van die lijst (19 dec), eerst wat je
-     volgt; zonder zoekterm staat het blok dicht, met een zoekterm open. */
+  /* 5zGJ. =lijst en @map lijst tonen met een zoekterm ook uit Gedaan en het archief alleen de regels van die lijst
+     (19 dec), eerst wat je volgt; zonder zoekterm geen blok. */
   if (deel('5zGJ =lijst: ook uit Gedaan en het archief alleen de regels van die lijst (19 dec)')) {
     const od = onedrive('');
     const w = await start(od); await rust(800); const d = w.document;
@@ -1104,17 +1104,21 @@ module.exports = async () => {
     const blok = () => d.querySelector('#doenLijst .zoekgedaan'), ids = () => [...d.querySelectorAll('#doenLijst .zoekgedaan .gedaanrij')].map((r) => r.dataset.id).join();
     const tal = () => (blok() ? blok().querySelector('.kopbalk').textContent.replace(/\D+/g, '') : '-');
     await typ('=Tuin ');
-    controle('=Tuin: het open item van Tuin, en het blok Gedaan / Archief met alleen de drie regels van Tuin, dicht', !!d.querySelector('#doenLijst .actierij[data-id="it001"]') && !!blok() && tal() === '3' && ids() === '', [tal(), ids()].join(' / '));
-    blok().querySelector('.kopbalk').click(); await stil(60);
-    controle('… open: eerst wat je volgt (Snoeien), dan de rest van Tuin; niet Lamp, Verf of Los gras', ids() === 'ig002,ig001,ar001', ids());
-    await typ('=Tuin gras');
-    controle('=Tuin gras: alleen Gras gemaaid uit Tuin (niet Los gras), en het blok staat open', ids() === 'ig001' && !d.querySelector('#doenLijst .leegregel'), ids());
+    controle('=Tuin zonder zoekterm: het open item van Tuin, nog geen blok Gedaan / Archief (je geeft alleen aan waar je zoekt)', !!d.querySelector('#doenLijst .actierij[data-id="it001"]') && !blok());
     await typ('@Huis Klussen ');
-    controle('@Huis Klussen: alleen Lamp en Verf', tal() === '2', tal());
+    controle('@Huis Klussen zonder zoekterm: ook geen blok', !blok());
+    await typ('@Huis ');
+    controle('@Huis zonder zoekterm: ook geen blok', !blok());
+    await typ('=Tuin gras');
+    controle('=Tuin gras: het blok, open, met alleen Gras gemaaid uit Tuin (niet Los gras)', ids() === 'ig001' && tal() === '1' && !d.querySelector('#doenLijst .leegregel'), ids());
+    await typ('=Tuin e');
+    controle('=Tuin e: eerst wat je volgt (Snoeien), dan de rest van Tuin (Gras gemaaid, Mest); niet Verf uit Klussen', ids() === 'ig002,ig001,ar001', ids());
+    await typ('@Huis Klussen e');
+    controle('@Huis Klussen e: alleen Verf', ids() === 'ar002', ids());
     await typ('@Huis ? gras');
     controle('@Huis ? gras: uit Lijst? alleen Los gras', ids() === 'ig004', ids());
-    await typ('@Huis ');
-    controle('@Huis zonder lijst of zoekterm: geen blok (dat zou het hele archief zijn)', !blok());
+    await typ('@Huis gras');
+    controle('@Huis gras: uit de hele map, Los gras en Gras gemaaid', ids().split(',').sort().join() === 'ig001,ig004', ids());
     await typ('=Tuin zzz');
     controle('niets open en niets gedaan: Niets gevonden', !blok() && /Niets gevonden/.test(d.getElementById('doenLijst').textContent));
     w.close();

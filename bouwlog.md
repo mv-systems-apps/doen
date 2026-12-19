@@ -1996,7 +1996,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Staat Inklappen in de titelbalk, dan is de knop "alles in- of uitklappen" op de eerste kop niet te zien (klasse
   intitel; hij blijft bestaan als bron voor de knop in de titelbalk). Geldt op Lijsten, in Gedaan en in het
   mapscherm; Instellingen houdt zijn eigen knop. Deel 5zFY.
-- Zoeken met `=lijst` en `@map lijst` toont nu ook het blok Gedaan / Archief, met alleen de regels van die lijst,
-  eerst wat je volgt. Zonder zoekterm staat het blok dicht, met een zoekterm open; bij alleen `@map` geen blok.
-  Voorheen toonde dit scherm alleen open items. Nieuw deel 5zGJ.
-- Nog niet gebouwd: de tweede tik op een filter in Gedaan die de indeling wisselt (eerst een mockup).
+- Zoeken met `=lijst`, `@map lijst` en `@map` toont met een zoekterm nu ook het blok Gedaan / Archief, met alleen
+  de regels van die lijst (of map), eerst wat je volgt. Zonder zoekterm geen blok: je geeft dan alleen aan waar je
+  zoekt. Voorheen toonde dit scherm alleen open items. Nieuw deel 5zGJ.
+
+## 18ia — 1352963-002: de tweede tik in Gedaan wisselt de indeling (19 dec)
+- Gedaan: nog een tik op het gekozen filter (Alles, Gevolgd, Herhalend) wisselt per periode en per lijst; de aparte
+  wisselknop in de filterbalk is weg. Het doosje toont de indeling (kalender of lijst, variant A van de mockup), ook
+  als een ander filter gekozen is, en zegt hem voor de schermlezer. Een tik op de vlag of Herhaal gaat dus niet meer
+  terug naar Alles: dat is een tik op het doosje. Alt+V en Alt+H blijven aan of uit; Alt+5 op het gekozen doosje
+  wisselt de indeling. Delen 5zGH, 5zAM, 5zE5, 5zEC.
