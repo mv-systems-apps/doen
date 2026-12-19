@@ -607,6 +607,7 @@
   .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
   .kopbalk .kopknoppen:empty{display:none} /* een lege groep nam nog een tussenruimte in: het aantal stond dan links van de andere (de lege kop Vastgezet) */
+  .kopbalk .kopknoppen:has(> .alleskl.intitel:only-child){display:none} /* idem als de enige knop in de titelbalk staat (Inklappen in de titelbalk) */
   /* Volgorde en alles klappen samen in één kop: gelijke afstanden tussen aantal, de twee knoppen en het pijltje. */
   .kopbalk .kopknoppen .volgorde + .alleskl{left:1px;margin-right:-6px}
   /* Mapscherm: alles klappen alleen in de bovenste kop (Zonder lijst) staat recht boven de volgordeknop van Favorieten, en de aantallen recht onder elkaar. */
@@ -1096,7 +1097,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352963-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352963-006</div>
   </section>
 </main>
 

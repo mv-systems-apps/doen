@@ -2043,3 +2043,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   alleen in de submap proef/ van de app-map en leent de aanmelding van de app, alleen-lezen. Staat niet in de service
   worker en niet in het menu. Gaat na de proef weer weg. Nagespeeld tegen een nagemaakte OneDrive; de echte uitslag
   komt van de apparaten zelf.
+
+## 18ij — 1352963-006: het aantal in de eerste kop bij Inklappen in de titelbalk (19 dec)
+- Staat Inklappen in de titelbalk, dan is de knop in de eerste kop weg. De lege groep eromheen hield nog een
+  tussenruimte van 8 px over, waardoor het aantal in die kop 8 px links van de andere stond. De groep neemt nu geen
+  ruimte meer in als zijn enige knop in de titelbalk staat. Opmaaktest erbij (faalt zonder de herstelling: −8).

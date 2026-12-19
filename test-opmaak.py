@@ -1693,6 +1693,17 @@ async def main():
           window.__doen.toonScherm('mappen'); await w(); const k2 = [...document.querySelectorAll('#mapLijst .kopbalk')].find((k) => k.querySelector('.volgorde'));
           const uit = [k1 ? mid(k1) <= 1 : 'geen', k2 ? mid(k2) <= 1 && !!k2.querySelector('.volgorde + .alleskl') : 'geen'].join(); gekozen = oud; platLijst = pl; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); return uit; }''')
         check('kopknoppen: alles klappen midden tussen aantal en klappijltje; in Mappen volgorde en alles klappen op gelijke afstanden', r == 'true,true', r)
+        # Inklappen in de titelbalk (19 dec, melding van de gebruiker): de knop in de eerste kop is dan weg, en de lege groep
+        # mag geen tussenruimte overhouden: het aantal van die kop staat recht boven dat van een kop zonder knoppen.
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const oud = gekozen, pl = platLijst, tk = titelKlap;
+          gekozen = 'cv001'; platLijst = false; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w();
+          const meet = () => { const ks = [...document.querySelectorAll('#doenLijst .kopbalk')].filter((k) => k.querySelector('.tal') && k.offsetParent), k1 = ks.find((k) => k.querySelector('#allesKlappen')), k2 = ks.find((k) => !k.querySelector('.kopknoppen button'));
+            return k1 && k2 ? Math.round(k1.querySelector('.tal').getBoundingClientRect().right - k2.querySelector('.tal').getBoundingClientRect().right) : 'geen'; };
+          titelKlap = false; weergaveToepassen(); window.__doen.tekenLijsten(); await w(); const uit = meet(), zichtbaar = !!document.querySelector('#allesKlappen').offsetParent;
+          titelKlap = true; weergaveToepassen(); window.__doen.tekenLijsten(); await w(); const aan = meet(), weg = !document.querySelector('#allesKlappen').offsetParent;
+          titelKlap = tk; weergaveToepassen(); gekozen = oud; platLijst = pl; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten();
+          return [zichtbaar, uit < -20, weg, aan].join(); }''')
+        check('Inklappen in de titelbalk: de knop in de eerste kop is weg en het aantal staat recht boven dat van de andere koppen', r == 'true,true,true,0', r)
         # Mapscherm (12 dec, schermafdruk van de gebruiker): alles klappen in de kop Zonder lijst staat recht boven de volgordeknop van
         # Favorieten, en de aantallen van die twee koppen staan recht onder elkaar.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)); const r = (e) => e.getBoundingClientRect(), mid = (e) => (r(e).left + r(e).right) / 2;
