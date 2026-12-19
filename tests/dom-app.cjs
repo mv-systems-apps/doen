@@ -1225,10 +1225,10 @@ module.exports = async () => {
     const zien = (e) => !!e && !e.classList.contains('intitel') && w.getComputedStyle(e).display !== 'none';
     controle('standaard uit: geen knop in de titelbalk; de knop in de kop is te zien', k.hidden && zien(boven()));
     d.getElementById('tab-instellingen').click(); await stil(30); await titelbalkVink(w, 'klap'); await stil(30);
-    controle('Weergave › Titelbalk: Inklappen aangevinkt (bewaard); op Instellingen geen knop', JSON.stringify(await w.__doen.kvGet('titelKlap')) === '"1"' && k.hidden);
+    controle('Weergave › Titelbalk: Inklappen aangevinkt (bewaard); op Instellingen staat de knop er, grijs en niet te bedienen, met icoon en label', JSON.stringify(await w.__doen.kvGet('titelKlap')) === '"1"' && !k.hidden && k.disabled && !!k.querySelector('svg') && !!k.getAttribute('aria-label') && +w.getComputedStyle(k).opacity < 0.5, [k.hidden, k.disabled, k.getAttribute('aria-label')].join());
     d.getElementById('tab-doen').click(); await stil(60);
     const kn = [...d.querySelectorAll('header button')].map((b) => b.id);
-    controle('op Lijsten: de knop in de titelbalk, met het label van de knop in de kop', !k.hidden && kn.indexOf('kopKlap') !== -1 && k.getAttribute('aria-label') === boven().getAttribute('aria-label') && !!k.querySelector('svg'), [kn.join(), k.getAttribute('aria-label')].join(' / '));
+    controle('op Lijsten: de knop in de titelbalk, te bedienen, met het label van de knop in de kop', !k.hidden && !k.disabled && kn.indexOf('kopKlap') !== -1 && k.getAttribute('aria-label') === boven().getAttribute('aria-label') && !!k.querySelector('svg'), [kn.join(), k.getAttribute('aria-label')].join(' / '));
     controle('… en de knop in de eerste kop is dan weg uit beeld (19 dec; hij blijft bestaan als bron)', !!boven() && !zien(boven()) && w.getComputedStyle(boven()).display === 'none');
     const l0 = k.getAttribute('aria-label'); k.click(); await stil(60);
     controle('een tik doet wat de knop in de kop doet (alles dicht), het label volgt', l0 === 'Alles dichtklappen' && boven().getAttribute('aria-label') === 'Alles openklappen' && k.getAttribute('aria-label') === 'Alles openklappen' && d.querySelectorAll('#scherm-doen .actierij').length === 0, [l0, k.getAttribute('aria-label'), d.querySelectorAll('#scherm-doen .actierij').length].join());
@@ -1242,7 +1242,12 @@ module.exports = async () => {
       controle('… een tik klapt Gedaan om, het label volgt', !!gb() && gb().getAttribute('aria-label') !== g0 && k.getAttribute('aria-label') === gb().getAttribute('aria-label'), [g0, gb() && gb().getAttribute('aria-label'), k.getAttribute('aria-label')].join()); }
     d.getElementById('tab-doen').click(); await stil(40); w.__doen.mapOpenen(w.__doen.gekozen); await stil(80);
     const ms = d.getElementById('mapScherm');
-    controle('in het mapscherm: zoals de knop daar (ook weg als er geen is)', !ms.hidden && k.hidden === !ms.querySelector('.alleskl'), [ms.hidden, k.hidden, !!ms.querySelector('.alleskl')].join());
+    controle('in het mapscherm: de knop blijft staan, grijs als er daar geen is', !ms.hidden && !k.hidden && k.disabled === !ms.querySelector('.alleskl'), [ms.hidden, k.hidden, k.disabled, !!ms.querySelector('.alleskl')].join());
+    w.eval('deelDicht()'); await stil(30); d.getElementById('tab-doen').click(); await stil(60); d.getElementById('doenTekst').value = '? Maaien'; d.getElementById('doenTekst').dispatchEvent(new w.Event('input')); await stil(200);
+    const zl = k.getAttribute('aria-label'); k.click(); await stil(40);
+    controle('tijdens zoeken (niets in te klappen): de knop blijft staan, grijs; een tik doet niets', !boven() && !k.hidden && k.disabled && k.getAttribute('aria-label') === zl, [!!boven(), k.hidden, k.disabled].join());
+    d.getElementById('doenTekst').value = ''; d.getElementById('doenTekst').dispatchEvent(new w.Event('input')); await stil(200);
+    controle('zoeken leeg: de knop is weer te bedienen', !!boven() && !k.hidden && !k.disabled, [!!boven(), k.hidden, k.disabled].join());
     controle('… en de knop in de kop daar is niet te zien als hij in de titelbalk staat', !ms.querySelector('.alleskl') || !zien(ms.querySelector('.alleskl')));
     w.eval('deelDicht()'); await stil(30); d.getElementById('tab-instellingen').click(); await stil(30); await titelbalkVink(w, 'klap'); await stil(30);
     d.getElementById('tab-doen').click(); await stil(60);

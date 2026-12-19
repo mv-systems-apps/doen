@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-M6g2E9Ul8zifPW/YomgIe24Q+TE6+o9jlDp2stHJr18='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-RgfI/DfDt4yOxqq33EccN7CgHqSn8B6Yb4r6kQ9NlQk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -603,6 +603,7 @@
   /* Precies midden tussen het aantal en het klappijltje. */
   .kopbalk .alleskl{position:relative;left:2px}
   .alleskl.intitel{display:none}
+  #kopKlap:disabled{opacity:.35;cursor:default}
   .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
   .kopbalk .kopknoppen:empty{display:none} /* een lege groep nam nog een tussenruimte in: het aantal stond dan links van de andere (de lege kop Vastgezet) */
@@ -1095,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352963-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352963-003</div>
   </section>
 </main>
 
@@ -10537,8 +10538,8 @@ function indelingKiesbaar() { return !!gekozen && !$('scherm-doen').hidden && !d
 /* Per lijst / Eén lijst in de titelbalk (Weergave; per apparaat; handig op de laptop): het icoon van de huidige
    stand (zoals in het sorteermenu), een tik wisselt; alleen waar je kunt kiezen (Lijsten met een map). */
 /* Alles in- of uitklappen in de titelbalk (Weergave; per apparaat; standaard uit): doet wat de knop in de bovenste kop
-   doet, op Lijsten, in het mapscherm en in Gedaan (de eerste .alleskl daar); is er daar geen, dan is hij weg. Het icoon
-   volgt die knop. Bijgewerkt na het tekenen (titelKnoppen, en elke alles-klapknop die zich bijwerkt), één keer per taak.
+   doet, op Lijsten, in het mapscherm en in Gedaan (de eerste .alleskl daar); is er daar geen, dan blijft hij staan,
+   grijs en niet te bedienen: zo verspringt de titelbalk niet. Het icoon volgt die knop. Bijgewerkt na het tekenen (titelKnoppen, en elke alles-klapknop die zich bijwerkt), één keer per taak.
    Staat de knop in de titelbalk, dan is de knop in de kop zelf niet te zien (klasse intitel): hij blijft bestaan als
    bron, want de knop in de titelbalk tikt hem aan. */
 function kopKlapBron() {
@@ -10551,9 +10552,9 @@ function kopKlapKnop() {
   const k = $('kopKlap'), bron = titelKlap ? kopKlapBron() : null;
   for (const e of document.querySelectorAll('.alleskl.intitel')) if (e !== bron) e.classList.remove('intitel');
   if (bron) bron.classList.add('intitel');
-  k.hidden = !bron;
-  if (!bron) return;
-  const l = bron.getAttribute('aria-label');
+  k.hidden = !titelKlap; k.disabled = !bron;
+  if (!titelKlap) return;
+  const l = bron ? bron.getAttribute('aria-label') : k.getAttribute('aria-label') || 'Alles dichtklappen';
   if (k.getAttribute('aria-label') === l) return;
   k.setAttribute('aria-label', l); k.innerHTML = icoon(l === 'Alles dichtklappen' ? 'KLAP_IN' : 'KLAP_UIT', { kleur: KLEUR.wit });
 }

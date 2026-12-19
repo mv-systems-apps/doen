@@ -2006,3 +2006,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   als een ander filter gekozen is, en zegt hem voor de schermlezer. Een tik op de vlag of Herhaal gaat dus niet meer
   terug naar Alles: dat is een tik op het doosje. Alt+V en Alt+H blijven aan of uit; Alt+5 op het gekozen doosje
   wisselt de indeling. Delen 5zGH, 5zAM, 5zE5, 5zEC.
+
+## 18ib — 1352963-003: Inklappen in de titelbalk blijft staan (19 dec)
+- De knop Inklappen in de titelbalk verdween zodra er niets in te klappen viel (zoeken, Eén lijst, één kop, Gedaan met
+  Gevolgd of Herhalend, Mappen, Instellingen); dat las als een knop die kwijt was. Hij blijft nu staan zolang de
+  instelling aan staat, en is grijs en niet te bedienen als er niets in te klappen valt. Deel 5zFY.

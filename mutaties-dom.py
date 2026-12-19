@@ -1449,6 +1449,8 @@ M = [
     ('=lijst: het hele archief van de map', "past(r.naam, r.notitie || '')).filter(inLijst) : [];", "past(r.naam, r.notitie || '')) : [];"),
     ('=lijst: blok ook zonder zoekterm', "  const arch = past ? gedaanRegelsVan(b, (r) => past(r.naam, r.notitie || ''))", "  const arch = true ? gedaanRegelsVan(b, (r) => !past || past(r.naam, r.notitie || ''))"),
     ('gedaan: Alt+V op de gekozen vlag wisselt de indeling', "  if (!lijsten && o.schakel !== undefined && k.getAttribute('aria-checked') === 'true') k = document.querySelector('.gedaanalles');\n", ''),
+    ('titelklap: weg als er niets in te klappen valt', "  k.hidden = !titelKlap; k.disabled = !bron;", "  k.hidden = !bron; k.disabled = !bron;"),
+    ('titelklap: niet grijs zonder bron', "  k.hidden = !titelKlap; k.disabled = !bron;", "  k.hidden = !titelKlap;"),
     ('filters: Nu op vandaag niet groen', ": tw === 'vandaag' || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k];", ': FILTER_KLEUR[k];'),
     ('oplichten: Herhaal licht niet op bij & (Lijsten)', "{ const aan = lijstenStand.herhaal || licht.herhaal, per", "{ const aan = lijstenStand.herhaal, per"),
     ('oplichten: Nu licht niet op bij .', "    if (lt) { b.classList.add('licht');", "    if (false) { b.classList.add('licht');"),
