@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HbUBVRThQ95r4jQONTVeejD3y3e4hlrtsshs1fWJ+tE='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneDrive-proef</title>
+<style>
+  :root{color-scheme:light dark;--rand:#8884;--grijs:#888;--goed:#2a8a4a;--anders:#c77700}
+  body{font:16px/1.4 system-ui,sans-serif;margin:0;padding:12px 14px 40px;max-width:720px}
+  h1{font-size:20px;margin:4px 0 8px}
+  #status{margin:0 0 12px;color:var(--grijs)}
+  .knoppen{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  button{font:inherit;min-height:44px;padding:0 14px;border:1px solid var(--rand);border-radius:6px;background:transparent;color:inherit}
+  button.hoofd{font-weight:600}
+  button:disabled{opacity:.4}
+  table{border-collapse:collapse;width:100%}
+  td{border-top:1px solid var(--rand);padding:8px 6px;vertical-align:top;overflow-wrap:anywhere}
+  td.nr{width:28px;color:var(--grijs)}
+  td.uit{width:76px;font-weight:600}
+  td.uit.goed{color:var(--goed)} td.uit.anders{color:var(--anders)}
+  .detail{color:var(--grijs);font-size:14px}
+</style>
+</head>
+<body>
+<h1>OneDrive-proef</h1>
+<p id="status">Bezig…</p>
+<div class="knoppen">
+  <button class="hoofd" id="alles" type="button" disabled>Alles (1–6, 8, 9, 11, 12)</button>
+  <button id="k7s" type="button" disabled>7 · Schrijven</button>
+  <button id="k7l" type="button" disabled>7 · Lezen</button>
+  <button id="k10" type="button" disabled>10 · Klaarzetten</button>
+  <button id="kopie" type="button" disabled>Kopiëren</button>
+  <button id="ruim" type="button" disabled>Opruimen</button>
+</div>
+<table><tbody id="uitslag"></tbody></table>
+<script>
+'use strict';
+/* De OneDrive-proef: een losse, tijdelijke testpagina naast de app. Meet een paar eigenschappen van OneDrive en de
+   browser waar de nieuwe sync op leunt. Schrijft alleen in de submap proef/ van de app-map; de bestanden van de app
+   worden niet gelezen en niet geraakt. Leent de aanmelding van de app, alleen-lezen. Geen code van derden; alles wat op
+   het scherm komt, gaat via textContent. */
+const GRAPH = 'https://graph.microsoft.com/v1.0';
+const MAP = '/me/drive/special/approot:/proef';
+const $ = (id) => document.getElementById(id);
+const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
+const willekeurig = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
+const RUN = willekeurig();
+const regels = new Map(); // nr → { naam, uitslag, detail }
+let token = '';
+
+/* == De aanmelding van de app lezen (alleen-lezen) == Bestaat de database van de app niet, dan maken we hem niet aan. */
+function aanmeldingLezen() {
+  return new Promise((klaar) => {
+    let req;
+    try { req = indexedDB.open('doen', 1); } catch (e) { klaar(null); return; }
+    req.onupgradeneeded = () => { req.transaction.abort(); };
+    req.onerror = () => klaar(null);
+    req.onsuccess = () => {
+      const d = req.result;
+      try {
+        const r = d.transaction('kv').objectStore('kv').get('auth');
+        r.onsuccess = () => { d.close(); klaar(r.result || null); };
+        r.onerror = () => { d.close(); klaar(null); };
+      } catch (e) { d.close(); klaar(null); }
+    };
+  });
+}
+
+/* == Graph == Eén verzoek; 429 en 503 volgen Retry-After (hooguit drie keer). Geeft het antwoord, of { status: 0 }. */
+const teller = { verzoeken: 0, geremd: 0 };
+async function g(methode, pad, o = {}) {
+  const url = pad.indexOf('https://') === 0 ? pad : GRAPH + pad;
+  const kop = Object.assign(o.zonderToken ? {} : { Authorization: 'Bearer ' + token }, o.kop || {});
+  if (o.tekst !== undefined && !kop['Content-Type']) kop['Content-Type'] = 'text/plain';
+  for (let poging = 0; ; poging++) {
+    teller.verzoeken++;
+    let res;
+    try { res = await fetch(url, { method: methode, headers: kop, body: o.tekst, keepalive: !!o.keepalive, signal: o.signaal, cache: 'no-store' }); }
+    catch (e) { return { status: 0, fout: String(e && e.name || e), json: async () => ({}), text: async () => '', headers: new Headers() }; }
+    if (res.status === 401) throw new Error('de aanmelding is verlopen: open de app en laad deze pagina opnieuw');
+    if ((res.status === 429 || res.status === 503) && poging < 3) { teller.geremd++; await wacht(1000 * Math.min(30, +res.headers.get('Retry-After') || 2)); continue; }
+    return res;
+  }
+}
+const inhoudPad = (naam, hoe) => MAP + '/' + naam + ':/content' + (hoe ? '?@microsoft.graph.conflictBehavior=' + hoe : '');
+const maken = (naam, tekst, o) => g('PUT', inhoudPad(naam, 'fail'), Object.assign({ tekst }, o));
+const lezen = async (naam) => { const r = await g('GET', inhoudPad(naam)); return r.status === 200 ? r.text() : '(' + r.status + ')'; };
+async function mapMaken() {
+  const r = await g('POST', '/me/drive/special/approot/children', { tekst: JSON.stringify({ name: 'proef', folder: {}, '@microsoft.graph.conflictBehavior': 'fail' }), kop: { 'Content-Type': 'application/json' } });
+  return r.status === 201 || r.status === 409;
+}
+/* Een rij taken, hooguit n tegelijk. */
+async function parallel(taken, n) {
+  const uit = new Array(taken.length); let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (i < taken.length) { const k = i++; uit[k] = await taken[k](); } }));
+  return uit;
+}
+
+/* == De uitslag op het scherm == */
+function zet(nr, naam, uitslag, detail) {
+  regels.set(nr, { naam, uitslag, detail: detail || '' });
+  const doel = $('uitslag'); doel.textContent = '';
+  for (const k of [...regels.keys()].sort((a, b) => a - b)) {
+    const r = regels.get(k), tr = document.createElement('tr');
+    const cel = (kl, tekst) => { const td = document.createElement('td'); td.className = kl; td.textContent = tekst; tr.appendChild(td); return td; };
+    cel('nr', String(Math.floor(k))); cel('uit ' + (r.uitslag === 'zoals gehoopt' ? 'goed' : r.uitslag === 'anders' ? 'anders' : ''), r.uitslag);
+    const td = cel('', r.naam); const d = document.createElement('div'); d.className = 'detail'; d.textContent = r.detail; td.appendChild(d);
+    doel.appendChild(tr);
+  }
+}
+const oordeel = (goed) => (goed ? 'zoals gehoopt' : 'anders');
+function alsTekst() {
+  const kop = 'OneDrive-proef ' + new Date().toISOString().slice(0, 16) + ' · ' + navigator.userAgent + ' · verzoeken ' + teller.verzoeken + ', geremd ' + teller.geremd;
+  return [kop].concat([...regels.keys()].sort((a, b) => a - b).map((k) => { const r = regels.get(k); return Math.floor(k) + '. ' + r.naam + ' — ' + r.uitslag + (r.detail ? ' — ' + r.detail : ''); })).join('\n');
+}
+
+/* == De metingen == */
+async function m1() {
+  const naam = 'm1-' + RUN + '.txt';
+  const a = await maken(naam, 'een'), b = await maken(naam, 'twee'), inhoud = await lezen(naam);
+  zet(1, 'Alleen aanmaken bij een gewone PUT', oordeel(a.status === 201 && b.status === 409 && inhoud === 'een'), 'eerste ' + a.status + ', tweede ' + b.status + ', inhoud "' + inhoud + '"');
+}
+async function m2() {
+  let precies = 0, geen = 0, twee = 0, fout = 0, andereInhoud = 0;
+  for (let i = 0; i < 20; i++) {
+    const naam = 'm2-' + RUN + '-' + i + '.txt';
+    const [a, b] = await Promise.all([maken(naam, 'A'), maken(naam, 'B')]);
+    const n = (a.status === 201 ? 1 : 0) + (b.status === 201 ? 1 : 0);
+    if (n === 1) { precies++; const w = a.status === 201 ? 'A' : 'B'; if ((await lezen(naam)) !== w) andereInhoud++; } else if (n === 0) geen++; else twee++;
+    if (![201, 409].includes(a.status) || ![201, 409].includes(b.status)) fout++;
+  }
+  zet(2, 'Alleen aanmaken, twee tegelijk (20 keer)', oordeel(precies === 20 && !andereInhoud), 'precies één winnaar ' + precies + ', twee winnaars ' + twee + ', geen winnaar ' + geen + ', ander antwoord dan 201/409 ' + fout + ', winnaar met andere inhoud ' + andereInhoud);
+}
+async function m3() {
+  const uit = [];
+  for (const ms of [40, 120, 300, 600]) {
+    const naam = 'm3-' + RUN + '-' + ms + '.txt', stop = new AbortController();
+    const eerste = maken(naam, 'eerste', { signaal: stop.signal }); await wacht(ms); stop.abort(); const e = await eerste;
+    await wacht(1500);
+    const t = await maken(naam, 'tweede'), inhoud = await lezen(naam);
+    uit.push(ms + ' ms: eerste ' + (e.status || 'afgebroken') + ', opnieuw ' + t.status + ', inhoud "' + inhoud + '"');
+  }
+  const goed = uit.every((u) => /opnieuw 409, inhoud "eerste"|opnieuw 201, inhoud "tweede"/.test(u));
+  zet(3, 'Opnieuw sturen na een afgebroken PUT', oordeel(goed), uit.join(' · '));
+}
+async function m4() {
+  const naam = 'm4-' + RUN + '.txt';
+  const a = await maken(naam, 'een', { keepalive: true }), b = await maken(naam, 'twee', { keepalive: true });
+  zet(4, 'Alleen aanmaken met keepalive', oordeel(a.status === 201 && b.status === 409), 'eerste ' + (a.status || a.fout) + ', tweede ' + (b.status || b.fout));
+}
+async function m5() {
+  const r = await maken('m5-' + RUN + '.txt', 'x'.repeat(1234)), j = await r.json().catch(() => ({}));
+  const hashes = j.file && j.file.hashes ? Object.keys(j.file.hashes).join(',') : 'geen';
+  zet(5, 'Grootte en hash in het antwoord op een PUT', oordeel(j.size === 1234 && hashes !== 'geen'), 'status ' + r.status + ', size ' + j.size + ', hashes ' + hashes + ', eTag ' + (j.eTag ? 'ja' : 'nee') + ', cTag ' + (j.cTag ? 'ja' : 'nee') + ', gewijzigd ' + (j.lastModifiedDateTime || 'geen'));
+}
+const lijstPad = (velden, top) => MAP + ':/children?$select=' + velden + '&$top=' + top;
+async function m6() {
+  const tijden = [];
+  for (let i = 0; i < 5; i++) {
+    const naam = 'm6-' + RUN + '-' + i + '.txt'; await maken(naam, 'x');
+    const t0 = performance.now(); let gezien = -1;
+    for (let poging = 0; poging < 20 && gezien < 0; poging++) {
+      let pad = lijstPad('name', 200);
+      while (pad && gezien < 0) { const j = await (await g('GET', pad)).json().catch(() => ({})); if ((j.value || []).some((x) => x.name === naam)) gezien = poging; pad = j['@odata.nextLink'] || ''; }
+      if (gezien < 0) await wacht(300);
+    }
+    tijden.push(gezien < 0 ? 'niet gezien' : gezien === 0 ? 'meteen' : 'na ' + Math.round(performance.now() - t0) + ' ms');
+  }
+  zet(6, 'Een net geschreven bestand staat in het lijstverzoek', oordeel(tijden.every((t) => t === 'meteen')), tijden.join(', '));
+}
+async function m7schrijven() {
+  const naam = 'm7-' + willekeurig() + '.txt', r = await maken(naam, 'x');
+  zet(7, 'Twee apparaten: geschreven op dit apparaat', r.status === 201 ? 'klaar' : 'anders', naam + ' om ' + new Date().toISOString().slice(11, 19) + ' (UTC) · tik nu op het andere apparaat op 7 · Lezen');
+}
+async function m7lezen() {
+  const t = Date.now(), alle = []; let pad = lijstPad('name,lastModifiedDateTime', 200);
+  while (pad) { const j = await (await g('GET', pad)).json().catch(() => ({})); alle.push(...(j.value || [])); pad = j['@odata.nextLink'] || ''; }
+  const m = alle.filter((x) => /^m7-/.test(x.name)).sort((a, b) => Date.parse(b.lastModifiedDateTime) - Date.parse(a.lastModifiedDateTime)).slice(0, 3).map((x) => x.name + ' · ' + Math.round((t - Date.parse(x.lastModifiedDateTime)) / 100) / 10 + ' s oud');
+  zet(7.5, 'Twee apparaten: gelezen op dit apparaat', m.length ? 'gezien' : 'niets', m.join(' · ') || 'geen m7-bestanden in de lijst');
+}
+async function m8() {
+  const N = 250, t0 = performance.now();
+  const st = await parallel(Array.from({ length: N }, (_, i) => () => maken('m8-' + RUN + '-' + i + '.txt', 'regel ' + i).then((r) => r.status)), 6);
+  const maakMs = Math.round(performance.now() - t0), gemaakt = st.filter((s) => s === 201).length;
+  const t1 = performance.now(); let pad = lijstPad('name,eTag,size,@microsoft.graph.downloadUrl', 100), paginas = 0, mijn = [], metLink = 0;
+  while (pad) { const j = await (await g('GET', pad)).json().catch(() => ({})); paginas++; for (const x of j.value || []) if (x.name.indexOf('m8-' + RUN + '-') === 0) { mijn.push(x); if (x['@microsoft.graph.downloadUrl']) metLink++; } pad = j['@odata.nextLink'] || ''; }
+  const lijstMs = Math.round(performance.now() - t1);
+  const proef = mijn.slice(0, 30);
+  const t2 = performance.now(); const viaLink = proef[0] && proef[0]['@microsoft.graph.downloadUrl'] ? await parallel(proef.map((x) => () => g('GET', x['@microsoft.graph.downloadUrl'], { zonderToken: true }).then((r) => r.status)), 6) : [];
+  const linkMs = Math.round(performance.now() - t2);
+  const t3 = performance.now(); const viaNaam = await parallel(proef.map((x) => () => g('GET', inhoudPad(x.name)).then((r) => r.status)), 6); const naamMs = Math.round(performance.now() - t3);
+  zet(8, 'Paginering, downloadlinks en tempo (250 kleine bestanden)', oordeel(gemaakt === N && mijn.length === N && paginas > 1 && metLink === N),
+    'gemaakt ' + gemaakt + ' in ' + maakMs + ' ms · lijst: ' + mijn.length + ' in ' + paginas + ' pagina\'s, ' + lijstMs + ' ms, met downloadlink ' + metLink
+    + ' · 30 ophalen via link: ' + (viaLink.length ? viaLink.filter((s) => s === 200).length + ' goed in ' + linkMs + ' ms' : 'geen link') + ' · 30 via naam: ' + viaNaam.filter((s) => s === 200).length + ' goed in ' + naamMs + ' ms');
+}
+async function m9() {
+  const naam = 'm9-' + RUN + '.json';
+  const a = await g('PUT', inhoudPad(naam, 'replace'), { tekst: '1' }), e1 = (await a.json().catch(() => ({}))).eTag || '';
+  const b = await g('PUT', inhoudPad(naam), { tekst: '2', kop: { 'If-Match': e1 } }), e2 = (await b.json().catch(() => ({}))).eTag || '';
+  const c = await g('PUT', inhoudPad(naam), { tekst: '3', kop: { 'If-Match': e1 } }), inhoud = await lezen(naam);
+  zet(9, 'eTag-controle (If-Match) op één bestand', oordeel(b.status === 200 && c.status === 412 && inhoud === '2' && e1 !== e2), 'met de juiste eTag ' + b.status + ', met de oude ' + c.status + ', inhoud "' + inhoud + '", eTag gewijzigd ' + (e1 && e2 && e1 !== e2 ? 'ja' : 'nee'));
+}
+let klaar10 = null;
+function m10klaarzetten() {
+  klaar10 = { id: willekeurig(), gedaan: false };
+  zet(10, 'Twee verzoeken met keepalive bij verbergen', 'klaargezet', 'verberg nu de app (naar het startscherm of een andere app), wacht tien tellen en kom terug');
+}
+document.addEventListener('visibilitychange', async () => {
+  if (!klaar10) return;
+  if (document.visibilityState === 'hidden' && !klaar10.gedaan) {
+    klaar10.gedaan = true; klaar10.om = Date.now();
+    maken('m10-' + klaar10.id + '-log.txt', 'x'.repeat(3000), { keepalive: true }); maken('m10-' + klaar10.id + '-wijzer.txt', 'x'.repeat(300), { keepalive: true });
+  } else if (document.visibilityState === 'visible' && klaar10.gedaan) {
+    const k = klaar10; klaar10 = null; await wacht(1500);
+    const a = await g('GET', MAP + '/m10-' + k.id + '-log.txt?$select=size'), b = await g('GET', MAP + '/m10-' + k.id + '-wijzer.txt?$select=size');
+    zet(10, 'Twee verzoeken met keepalive bij verbergen', oordeel(a.status === 200 && b.status === 200), 'logbestand ' + a.status + ', wijzer ' + b.status + ', ' + Math.round((Date.now() - k.om) / 1000) + ' s verborgen');
+  }
+});
+async function m11() {
+  const t0 = Date.now(), r = await maken('m11-' + RUN + '.txt', 'x'), t1 = Date.now(), j = await r.json().catch(() => ({}));
+  const kop = r.headers.get('Date'), midden = (t0 + t1) / 2;
+  const uitKop = kop ? Math.round((Date.parse(kop) - midden) / 100) / 10 + ' s' : 'niet te lezen', uitBestand = j.lastModifiedDateTime ? Math.round((Date.parse(j.lastModifiedDateTime) - midden) / 100) / 10 + ' s' : 'geen';
+  zet(11, 'De tijd van OneDrive', oordeel(!!kop || !!j.lastModifiedDateTime), 'kop Date: ' + uitKop + ' · tijd van het bestand: ' + uitBestand + ' (verschil met dit apparaat) · het verzoek duurde ' + (t1 - t0) + ' ms');
+}
+async function m12() {
+  const open = () => new Promise((klaar, mis) => { const q = indexedDB.open('doen-proef', 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onsuccess = () => klaar(q.result); q.onerror = () => mis(q.error); });
+  const meet = async (d, hoe) => {
+    const t = [];
+    for (let i = 0; i < 100; i++) {
+      const t0 = performance.now();
+      await new Promise((klaar, mis) => { const tx = d.transaction('p', 'readwrite', { durability: hoe }); tx.objectStore('p').put({ i, tekst: 'x'.repeat(400) }, hoe + i); tx.oncomplete = klaar; tx.onerror = tx.onabort = () => mis(tx.error); });
+      t.push(performance.now() - t0);
+    }
+    t.sort((a, b) => a - b);
+    return { hoe: d.transaction('p', 'readwrite', { durability: hoe }).durability || '?', mediaan: Math.round(t[50] * 10) / 10, p95: Math.round(t[95] * 10) / 10, max: Math.round(t[99] * 10) / 10 };
+  };
+  let d;
+  try { d = await open(); const s = await meet(d, 'strict'), l = await meet(d, 'relaxed'); d.close();
+    zet(12, 'Strikt wegschrijven in IndexedDB (100 keer)', oordeel(s.hoe === 'strict' && s.p95 <= 50), 'strict (' + s.hoe + '): mediaan ' + s.mediaan + ' ms, p95 ' + s.p95 + ', max ' + s.max + ' · relaxed: mediaan ' + l.mediaan + ' ms, p95 ' + l.p95 + ', max ' + l.max);
+  } catch (e) { if (d) d.close(); zet(12, 'Strikt wegschrijven in IndexedDB (100 keer)', 'anders', String(e && e.name || e)); }
+}
+
+/* == Bedienen == */
+const KNOPPEN = ['alles', 'k7s', 'k7l', 'k10', 'kopie', 'ruim'];
+const knoppen = (aan) => { for (const id of KNOPPEN) $(id).disabled = !aan; };
+async function doe(werk) {
+  knoppen(false);
+  try { if (!(await mapMaken())) { $('status').textContent = 'De map proef/ kon niet gemaakt worden.'; return; } await werk(); }
+  catch (e) { $('status').textContent = 'Gestopt: ' + String(e && e.message || e); }
+  finally { knoppen(true); }
+}
+$('alles').addEventListener('click', () => doe(async () => {
+  const rij = [[1, m1], [2, m2], [3, m3], [4, m4], [5, m5], [6, m6], [9, m9], [11, m11], [12, m12], [8, m8]];
+  for (const [nr, m] of rij) { $('status').textContent = 'Meting ' + nr + '…'; await m(); }
+  zet(13, 'Blijft een profiel een week aangemeld', 'zelf nagaan', 'een profiel 7 dagen niet openen; opent de app daarna zonder opnieuw aanmelden?');
+  $('status').textContent = 'Klaar. ' + teller.verzoeken + ' verzoeken, ' + teller.geremd + ' keer geremd.';
+}));
+$('k7s').addEventListener('click', () => doe(m7schrijven));
+$('k7l').addEventListener('click', () => doe(m7lezen));
+$('k10').addEventListener('click', () => doe(async () => m10klaarzetten()));
+$('kopie').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(alsTekst()); $('status').textContent = 'Gekopieerd.'; } catch (e) { $('status').textContent = 'Kopiëren lukte niet.'; }
+});
+$('ruim').addEventListener('click', () => doe(async () => {
+  const r = await g('DELETE', MAP);
+  try { indexedDB.deleteDatabase('doen-proef'); } catch (e) { /* niets op te ruimen */ }
+  $('status').textContent = r.status === 204 || r.status === 404 ? 'Opgeruimd: de map proef/ is weg.' : 'Opruimen gaf ' + (r.status || r.fout) + '.';
+}));
+(async () => {
+  const a = await aanmeldingLezen();
+  if (!a || !a.access) { $('status').textContent = 'Niet aangemeld op dit apparaat: open eerst de app en laad deze pagina daarna opnieuw.'; return; }
+  const min = Math.floor((a.accessTot - Date.now()) / 60000);
+  if (min < 5) { $('status').textContent = 'De aanmelding is bijna of helemaal verlopen. Wacht ' + Math.max(1, min + 1) + ' min, open dan de app en laad deze pagina opnieuw.'; return; }
+  token = a.access;
+  $('status').textContent = 'Aangemeld via de app (nog ' + min + ' min). Schrijft alleen in de map proef/.';
+  knoppen(true);
+})();
+</script>
+</body>
+</html>

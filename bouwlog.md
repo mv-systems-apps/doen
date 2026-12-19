@@ -2035,3 +2035,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   Sync mag gebruiken (17 namen, lijst NAAD in doen-tests.cjs). Een kerntest meet het echte gebruik; de 50 namen die
   er nu nog langs gaan staan in LEKKEN. Die lijst mag alleen korter worden en moet leeg zijn bij de overstap. Een
   tweede kerntest bewaakt de meting zelf (commentaar, tekst en eigenschappen tellen niet mee).
+
+## 18if — proef.html: de OneDrive-proef (19 dec; tijdelijk, geen onderdeel van de app)
+- Een losse testpagina naast de app, voor stap 0 van de nieuwe sync: dertien metingen aan OneDrive en de browser
+  (alleen aanmaken, ook tegelijk en met keepalive; grootte en hash in het antwoord; lijstverzoek, paginering en
+  downloadlinks; If-Match; versturen bij verbergen; de tijd van OneDrive; strikt wegschrijven in IndexedDB). Schrijft
+  alleen in de submap proef/ van de app-map en leent de aanmelding van de app, alleen-lezen. Staat niet in de service
+  worker en niet in het menu. Gaat na de proef weer weg. Nagespeeld tegen een nagemaakte OneDrive; de echte uitslag
+  komt van de apparaten zelf.
