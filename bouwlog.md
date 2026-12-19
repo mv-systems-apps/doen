@@ -2043,3 +2043,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   alleen in de submap proef/ van de app-map en leent de aanmelding van de app, alleen-lezen. Staat niet in de service
   worker en niet in het menu. Gaat na de proef weer weg. Nagespeeld tegen een nagemaakte OneDrive; de echte uitslag
   komt van de apparaten zelf.
+
+## 18ig — 1352963-006: stap A1 van de nieuwe sync, het blok Synckern (19 dec; tak sync-logboeken)
+- De eerste zuivere functies van de nieuwe sync, in de kern: de sleutel (hlc, profiel), de patronen van id, ?-id,
+  veldnaam en waarde (de veldtabel), het lezen van een handeling uit een logbestand, en het toepassen van `nieuw` en
+  `zet` op gewone velden, met onvolledige records. Een record is { id, velden } met per veld [waarde, hlc, profiel].
+  De app roept nog niets hiervan aan; de oude sync blijft tot de overstap. Tekstvelden, vinkvelden, `noem`, `vink`
+  en `volgorde` worden bij het lezen geweigerd tot stap A2.
+- Tests in een eigen bestand, sync-tests.cjs (75 controles): vaste scenario's per regel, een generator van
+  willekeurige handelingen (ook ongeldige) met een vast zaadje, een orakel dat de stand op een andere manier
+  uitrekent, eigenschapstests (elke volgorde, twee keer toepassen, elke snede, niets verdwijnt, bevroren invoer) en
+  de prestatienorm. Gemeten: 50.000 handelingen toepassen in ±100 ms (norm 250), lezen ±95 ms.
+- 32 mutaties (naam begint met `synckern:`), alle gevangen; mutaties.py draait die tegen sync-tests.cjs. De controle
+  op GitHub draait sync-tests.cjs mee. De lijst WACHTEND in sync-tests.cjs noemt wat de app nog niet aanroept.

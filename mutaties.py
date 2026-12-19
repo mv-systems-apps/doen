@@ -1,4 +1,4 @@
-"""Mutatieloop over doen-tests.cjs: sloopt de kern op bekende plekken en laat zien
+"""Mutatieloop over doen-tests.cjs en sync-tests.cjs: sloopt de kern op bekende plekken en laat zien
 welke controles rood worden. Faalt (exitcode 1) als een mutatie niet meer aangrijpt
 of door geen enkele controle wordt gevangen.   python3 mutaties.py"""
 import subprocess, os, shutil, sys, tempfile
@@ -299,6 +299,38 @@ MUTATIES = [
     ('lezen: de naam niet opgeschoond', "const r = { id, naam: schoonTekst(o.naam), extra:", "const r = { id, naam: o.naam, extra:"),
     ('zoekTekens: een spatie vooraan schakelt de tekens niet uit', "if (t[0] === ' ' && t.trim()) { u.letterlijk = true;", "if (false) { u.letterlijk = true;"),
     ('naad: een nieuw lek buiten de sync', "function titelKnoppen() { indelingKnop(); kopKlapLater(); }", "function titelKnoppen() { indelingKnop(); kopKlapLater(); void rondeKlaar; }"),
+    ('synckern: de hlc als tekst vergeleken', 'return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; }', 'return a[0] !== b[0] ? String(a[0]) > String(b[0]) : a[1] > b[1]; }'),
+    ('synckern: het profiel telt niet mee in de sleutel', 'return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; }', 'return a[0] !== b[0] ? a[0] > b[0] : false; }'),
+    ('synckern: de laagste sleutel wint', 'return sleutelHoger([hlc, p], [e[1], e[2]]) !== !!laagste ? 1 : 0;', 'return sleutelHoger([hlc, p], [e[1], e[2]]) === !!laagste ? 1 : 0;'),
+    ('synckern: soort houdt de hoogste sleutel', "  else { zet('soort', h.s, true); for (const veld", "  else { zet('soort', h.s, false); for (const veld"),
+    ('synckern: gelijke sleutel: de laagste waarde wint', 'codepuntHoger(waarde, e[0]) ? 2 : 3', 'codepuntHoger(e[0], waarde) ? 2 : 3'),
+    ('synckern: codepunt-volgorde per UTF-16-eenheid', '    if (x !== y) return x > y;\n', '    if (x !== y) return a.charCodeAt(i) > b.charCodeAt(j);\n'),
+    ('synckern: een ongeldig veld laat de hele nieuw vervallen', 'if (reden) vervallen.push([veld, reden]); else v[veld] = bron[veld];', 'if (reden) return nee(reden); v[veld] = bron[veld];'),
+    ('synckern: een onbekende soort geldt', "  if (!waardeGeldig('soort', ruw.s)) return nee('soort');\n", ''),
+    ('synckern: zet van soort geldt', "    if (ruw.v === 'soort') return nee('soort alleen bij nieuw');\n", ''),
+    ('synckern: een id mag met 0 beginnen', '/^[a-z1-9][a-z0-9]{2,11}$/.test(d[0])', '/^[a-z0-9]{3,12}$/.test(d[0])'),
+    ('synckern: toepassen wijzigt het record ter plekke', 'nieuw = Object.assign(Object.create(null), velden); velden = nieuw;', 'nieuw = velden || Object.create(null); velden = nieuw;'),
+    ('synckern: velden met een prototype', 'nieuw = Object.assign(Object.create(null), velden); velden = nieuw;', 'nieuw = Object.assign({}, velden); velden = nieuw;'),
+    ('synckern: een onbekend veld vervalt', 'return f ? f(waarde) : utf8Bytes(waarde) <= SYNC_MAX_BYTES;', 'return f ? f(waarde) : false;'),
+    ('synckern: een leeggemaakt veld verdwijnt', '    nieuw[veld] = [waarde, h.h, h.p];\n', "    if (waarde === '') delete nieuw[veld]; else nieuw[veld] = [waarde, h.h, h.p];\n"),
+    ('synckern: de eigen p van een herhaalde handeling genegeerd', 'const p = ruw.p === undefined ? profielVanBestand : ruw.p;', 'const p = profielVanBestand;'),
+    ('synckern: een tekstveld als gewoon veld (zet)', "    if (isTekstveld(ruw.v) || ruw.v.indexOf('vink.') === 0) return nee(SYNC_NOG_NIET);\n", ''),
+    ('synckern: afspelen wijzigt de stand die het kreeg', 'const uit = new Map(stand), tel = { gelijk: 0 };', 'const uit = stand, tel = { gelijk: 0 };'),
+    ('synckern: een ongewijzigd record wordt opnieuw gemaakt', '    if (w !== 1 && w !== 2) return;\n', '    if (w === 3) return;\n'),
+    ('synckern: bytes van een teken buiten het basisvlak', '{ n += 4; i++; } else n += 3;', '{ n += 6; i++; } else n += 3;'),
+    ('synckern: gelijke sleutels niet geteld', '    if (tel && w >= 2) tel.gelijk++;\n', ''),
+    ('synckern: een hlc van 0 geldt', 'return Number.isSafeInteger(h) && h > 0; }', 'return Number.isSafeInteger(h); }'),
+    ('synckern: link. buiten zijn patroon geldt', "  return naam.indexOf('link.') !== 0 || /^link\\.[a-z0-9]{4}$/.test(naam);\n", '  return true;\n'),
+    ('synckern: volgorde met een voorloopnul', 'const m = /^(\\S+) ([1-9]\\d{0,3})$/.exec(v);', 'const m = /^(\\S+) (\\d{1,4})$/.exec(v);'),
+    ('synckern: een onbekende actie niet gemeld', " if (r.reden === 'onbekende actie') onbekend = true; }", ' }'),
+    ('synckern: een ?-id van zes nullen', '(/^0{3,5}$/.test(id) || (/^00?[^0]/', '(/^0{3,}$/.test(id) || (/^00?[^0]/'),
+    ('synckern: een waarde die geen tekst is geldt', "  if (typeof waarde !== 'string') return false;\n  if (veld === 'soort')", "  if (veld === 'soort')"),
+    ('synckern: leeg mag niet', "  if (waarde === '') return true;\n  if (veld.indexOf('vink.') === 0)", "  if (veld.indexOf('vink.') === 0)"),
+    ('synckern: een vinkveld met een andere waarde', "  if (veld.indexOf('vink.') === 0) return waarde === '1';\n", ''),
+    ('synckern: een link die niet veilig is', "  if (veld.indexOf('link.') === 0) return veiligeLink(waarde) === waarde;\n", ''),
+    ('synckern: naam met een regeleinde', 'naam: (v) => !/[\\n\\r]/.test(v) && utf8Bytes(v) <= SYNC_MAX_NAAM,', 'naam: (v) => utf8Bytes(v) <= SYNC_MAX_NAAM,'),
+    ('synckern: naam geteld in tekens', 'naam: (v) => !/[\\n\\r]/.test(v) && utf8Bytes(v) <= SYNC_MAX_NAAM,', 'naam: (v) => !/[\\n\\r]/.test(v) && v.length <= SYNC_MAX_NAAM,'),
+    ('synckern: meer dan drie periodes in een id', 'return d.length <= 4 && /^[a-z1-9]', 'return /^[a-z1-9]'),
     ('frame: ook in een frame van een andere site te zien', "try{if(window.top!==window.self)document.documentElement.hidden=true}", "try{if(false)document.documentElement.hidden=true}"),
     ('frame: geen toegang tot het venster erboven laat de app zien', "catch(e){document.documentElement.hidden=true}\n(()=>{", "catch(e){}\n(()=>{"),
 ]
@@ -311,7 +343,9 @@ for naam, van, naar in MUTATIES:
     if t.count(van) != 1:  # precies één keer: anders verandert de mutatie misschien een andere plek (3 dec)
         print(f'{naam}: grijpt niet aan (tekst {t.count(van)} keer gevonden)'); slecht += 1; continue
     open(os.path.join(map_, 'doen.html'), 'w', encoding='utf-8').write(t.replace(van, naar, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'doen-tests.cjs')], env=dict(os.environ, APP=os.path.join(map_, 'doen.html'), MUTATIE='1'), capture_output=True, text=True)
+    # De mutaties van de nieuwe kern (naam begint met "synckern:") vangt sync-tests.cjs; de andere doen-tests.cjs.
+    test = 'sync-tests.cjs' if naam.startswith('synckern:') else 'doen-tests.cjs'
+    r = subprocess.run(['node', os.path.join(hier, test)], env=dict(os.environ, APP=os.path.join(map_, 'doen.html'), MUTATIE='1'), capture_output=True, text=True)
     rood = [l.split(' — ')[0][6:] for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     print(f"{naam}: {len(rood)} rood" + (' — ' + '; '.join(rood[:2]) if rood else ''))
     if not rood: slecht += 1

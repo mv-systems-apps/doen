@@ -33,6 +33,8 @@ jobs:
         run: python3 ../apps-basis/check_app.py doen.html --basis ../apps-basis
       - name: kerntests (met de controle of de mutaties nog aangrijpen)
         run: node doen-tests.cjs
+      - name: tests van de nieuwe synckern (vaste scenario's, eigenschapstests, prestatienorm)
+        run: node sync-tests.cjs
       - name: kruistest (deze versie en de vorige lezen elkaars bestand)
         env:
           VORIGE_REF: ${{ github.event.before }}

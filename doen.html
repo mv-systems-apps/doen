@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-5GZ+6GerJTdu3TPuFCRrzqE035ZXyGOEpnBs0fxqE6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-w++f29CvuZFvTDl9S6gc7yc8HvmWBPRAwbrHIM0SYrg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352963-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352963-006</div>
   </section>
 </main>
 
@@ -1198,6 +1198,7 @@ document.documentElement.classList.add('klaar');
    einde. Nieuw werk komt in een blok; wat we aanraken, verhuist naar een blok (padvindersregel). De blokken, in
    volgorde:
    - Zoektekens: de tekens vooraan een zoekvak en de zoekfunctie op naam en notitie (in de kern).
+   - Synckern: de regels van de nieuwe sync als zuivere functies (in de kern; de app gebruikt ze nog niet).
    - Zoeken: zoeken in beeld, in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu.
    Kerntests bewaken de modules (kop, einde, deze lijst, geen code erbuiten) en de blokken (kop, einde, deze lijst,
    geen regels langer dan 160 tekens). Zie ook ARCHITECTUUR.md. */
@@ -3155,6 +3156,174 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
   }
   return weg.sort();
 }
+/* == blok Synckern ==
+   Doet: de regels van de nieuwe sync (regeltabel in het ontwerp), als zuivere functies: de sleutel (hlc, profiel), de
+   patronen van id, veldnaam en waarde, het lezen van een handeling uit een logbestand, en het toepassen van `nieuw`
+   en `zet` op gewone velden. Een record is { id, velden }, met per veld [waarde, hlc, profiel]; ook `soort` is zo'n
+   veld; `velden` heeft geen prototype, zodat een veld dat toevallig `constructor` heet gewoon een veld is. Toepassen
+   wijzigt nooit wat het kreeg. Zonder DOM, opslag of klok. De app gebruikt dit nog niet: de oude sync
+   blijft tot de overstap. Tekstvelden, vinkvelden en `volgorde` (stap A2) worden bij het lezen nog geweigerd.
+   Geeft: sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, profielGeldig, idGeldig, vraagIdVorm,
+   veldnaamGeldig, isTekstveld, waardeGeldig, handelingLees, handelingenLees, regelToe, afspelen, isVolledig.
+   Toestand: geen.
+   Tests: sync-tests.cjs (vaste scenario's per regel, eigenschapstests, prestatienorm). */
+const SYNC_SOORTEN = ['context', 'map', 'lijst', 'item'], SYNC_ACTIES = ['nieuw', 'zet', 'noem', 'vink', 'volgorde'];
+const SYNC_NOG_NIET = 'nog niet gebouwd (stap A2)';
+const SYNC_MAX_BYTES = 100000, SYNC_MAX_NAAM = 1000;
+/* De sleutel van een handeling: [hlc, profiel]. In tekst "<hlc>.<profiel>". Hoger: eerst de hlc als getal, dan het
+   profiel in codepunt-volgorde (een profiel-id is ASCII, dus de gewone tekstvergelijking). */
+function profielGeldig(p) { return typeof p === 'string' && (p === 'omzet' || /^[a-z1-9][a-z0-9]{7}$/.test(p)); }
+function hlcGeldig(h) { return Number.isSafeInteger(h) && h > 0; }
+function sleutelVan(hlc, profiel) { return [hlc, profiel]; }
+function sleutelTekst(s) { return s[0] + '.' + s[1]; }
+function sleutelLees(tekst) {
+  const m = typeof tekst === 'string' ? /^([1-9]\d{0,15})\.([a-z0-9]+)$/.exec(tekst) : null;
+  return m && hlcGeldig(+m[1]) && profielGeldig(m[2]) ? [+m[1], m[2]] : null;
+}
+function sleutelHoger(a, b) { return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; }
+/* Tekst in codepunt-volgorde (niet per UTF-16-eenheid: tekens buiten het basisvlak staan dan verkeerd). */
+function codepuntHoger(a, b) {
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    const x = a.codePointAt(i), y = b.codePointAt(j);
+    if (x !== y) return x > y;
+    i += x > 0xffff ? 2 : 1; j += y > 0xffff ? 2 : 1;
+  }
+  return a.length > b.length;
+}
+/* Het aantal bytes van een tekst in UTF-8, zonder de tekst om te zetten. */
+function utf8Bytes(t) {
+  let n = 0;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    if (c < 0x80) n += 1; else if (c < 0x800) n += 2;
+    else if (c >= 0xd800 && c < 0xdc00 && i + 1 < t.length && (t.charCodeAt(i + 1) & 0xfc00) === 0xdc00) { n += 4; i++; } else n += 3;
+  }
+  return n;
+}
+/* Een id: 3 tot 12 tekens a-z en 0-9, niet beginnend met 0; daarna nul tot drie keer "." + een geldige periode (het
+   afgeronde item van een herhalende actie). Een ?-id naar de vorm: 000, 0000, 00000, of één of twee keer 0 voor een id;
+   of het als ouder klopt, beslist de boom (stap A3). */
+function idGeldig(id) {
+  if (typeof id !== 'string') return false;
+  const d = id.split('.');
+  return d.length <= 4 && /^[a-z1-9][a-z0-9]{2,11}$/.test(d[0]) && d.slice(1).every((x) => !!periodeSoort(x));
+}
+function vraagIdVorm(id) { return typeof id === 'string' && (/^0{3,5}$/.test(id) || (/^00?[^0]/.test(id) && idGeldig(id.replace(/^00?/, '')))); }
+/* Een veldnaam: 1 tot 40 tekens uit letters, cijfers en de punt, beginnend met een letter; vink. en link. alleen in hun
+   eigen patroon. Tekstvelden hebben eigen regels (stap A2). */
+function veldnaamGeldig(naam) {
+  if (typeof naam !== 'string' || !/^[A-Za-z][A-Za-z0-9.]{0,39}$/.test(naam)) return false;
+  if (naam.indexOf('vink.') === 0) return /^vink\.[0-9a-f]{8}\.[1-9]\d{0,2}$/.test(naam);
+  return naam.indexOf('link.') !== 0 || /^link\.[a-z0-9]{4}$/.test(naam);
+}
+function isTekstveld(veld) { return veld === 'naam' || veld === 'notitie' || veld.indexOf('link.') === 0; }
+/* De veldtabel: per veld of een waarde geldig is. Geldigheid hangt alleen van de veldnaam af, niet van de soort van het
+   record. Leeg mag overal. Een onbekend veld is geldig als het een tekst van hooguit SYNC_MAX_BYTES is: het wordt
+   bewaard en niet getoond. */
+const SYNC_EEN = (v) => v === '1', SYNC_OUDER = (v) => idGeldig(v) || vraagIdVorm(v), SYNC_TIJD = (v) => TIJDSTIP.test(v);
+const SYNC_HERHAAL = (v) => HERHAAL_BIJ.dag.indexOf(v) !== -1;
+const SYNC_VELDEN = {
+  context: SYNC_OUDER, map: SYNC_OUDER, lijst: SYNC_OUDER,
+  naam: (v) => !/[\n\r]/.test(v) && utf8Bytes(v) <= SYNC_MAX_NAAM,
+  notitie: (v) => utf8Bytes(v) <= SYNC_MAX_BYTES,
+  linkvolgorde: (v) => /^[a-z0-9]{4}( [a-z0-9]{4})*$/.test(v),
+  weg: SYNC_TIJD, klaar: SYNC_TIJD, gemaakt: SYNC_TIJD,
+  volgorde: (v) => { const m = /^(\S+) ([1-9]\d{0,3})$/.exec(v); return !!m && SYNC_OUDER(m[1]); },
+  kleur: (v) => KLEUREN.indexOf(v) !== -1,
+  tags: (v) => schoonTags(v) === v,
+  fav: SYNC_EEN, herhaalNa: SYNC_EEN, vast: SYNC_EEN, inbox: SYNC_EEN, volg: SYNC_EEN, permanent: SYNC_EEN,
+  prio: (v) => v === 'hoog' || v === 'laag',
+  aard: (v) => v === 'actie' || v === 'notitie',
+  datum: (v) => !!periodeSoort(v),
+  herhaal: SYNC_HERHAAL, herhaalde: SYNC_HERHAAL,
+  maanddag: (v) => /^([1-9]|[12]\d|3[01])$/.test(v),
+  uitgesteld: (v) => v === '1' || periodeSoort(v) === 'dag',
+  van: idGeldig
+};
+function waardeGeldig(veld, waarde) {
+  if (typeof waarde !== 'string') return false;
+  if (veld === 'soort') return SYNC_SOORTEN.indexOf(waarde) !== -1;
+  if (waarde === '') return true;
+  if (veld.indexOf('vink.') === 0) return waarde === '1';
+  if (veld.indexOf('link.') === 0) return veiligeLink(waarde) === waarde;
+  const f = Object.prototype.hasOwnProperty.call(SYNC_VELDEN, veld) ? SYNC_VELDEN[veld] : null;
+  return f ? f(waarde) : utf8Bytes(waarde) <= SYNC_MAX_BYTES;
+}
+/* Een handeling uit een logbestand lezen. Geldigheid hangt alleen van de handeling zelf af, nooit van de stand. Geeft
+   { h, reden, vervallen }: h is de handeling met zijn profiel erbij (of null, met de reden), vervallen de velden van een
+   `nieuw` die niet gelden ([veld, reden]); de rest van die `nieuw` geldt wel. Een onbekende actie geeft reden
+   'onbekende actie': het logbestand hoort dan bij een nieuwere versie en wordt als geheel niet toegepast. */
+function handelingLees(ruw, profielVanBestand) {
+  const nee = (reden) => ({ h: null, reden, vervallen: [] });
+  if (!ruw || typeof ruw !== 'object' || Array.isArray(ruw)) return nee('geen handeling');
+  if (SYNC_ACTIES.indexOf(ruw.a) === -1) return nee('onbekende actie');
+  const p = ruw.p === undefined ? profielVanBestand : ruw.p;
+  if (!hlcGeldig(ruw.h) || !profielGeldig(p)) return nee('sleutel');
+  if (ruw.a !== 'nieuw' && ruw.a !== 'zet') return nee(SYNC_NOG_NIET);
+  if (!idGeldig(ruw.id)) return nee('id');
+  if (ruw.a === 'zet') {
+    if (!veldnaamGeldig(ruw.v)) return nee('veldnaam');
+    if (ruw.v === 'soort') return nee('soort alleen bij nieuw');
+    if (isTekstveld(ruw.v) || ruw.v.indexOf('vink.') === 0) return nee(SYNC_NOG_NIET);
+    if (!waardeGeldig(ruw.v, ruw.w)) return nee('waarde');
+    return { h: { a: 'zet', id: ruw.id, v: ruw.v, w: ruw.w, h: ruw.h, p }, reden: '', vervallen: [] };
+  }
+  if (!waardeGeldig('soort', ruw.s)) return nee('soort');
+  const bron = ruw.v === undefined ? {} : ruw.v, v = Object.create(null), vervallen = [];
+  if (!bron || typeof bron !== 'object' || Array.isArray(bron)) return nee('velden');
+  for (const veld of Object.keys(bron)) {
+    const reden = !veldnaamGeldig(veld) ? 'veldnaam' : veld === 'soort' ? 'soort alleen als s'
+      : isTekstveld(veld) || veld.indexOf('vink.') === 0 ? SYNC_NOG_NIET : !waardeGeldig(veld, bron[veld]) ? 'waarde' : '';
+    if (reden) vervallen.push([veld, reden]); else v[veld] = bron[veld];
+  }
+  return { h: { a: 'nieuw', id: ruw.id, s: ruw.s, v, h: ruw.h, p }, reden: '', vervallen };
+}
+/* De handelingen van één logbestand lezen: wat geldt (hs), wat verviel (met plek, veld en reden) en of er een onbekende
+   actie in zat (dan past de lezer het hele bestand niet toe). */
+function handelingenLees(ruwe, profielVanBestand) {
+  const hs = [], vervallen = []; let onbekend = false;
+  ruwe.forEach((ruw, i) => {
+    const r = handelingLees(ruw, profielVanBestand);
+    if (r.h) hs.push(r.h); else { vervallen.push({ i, veld: '', reden: r.reden }); if (r.reden === 'onbekende actie') onbekend = true; }
+    for (const [veld, reden] of r.vervallen) vervallen.push({ i, veld, reden });
+  });
+  return { hs, vervallen, onbekend };
+}
+/* Wint een nieuwe waarde met sleutel (hlc, p) van wat er staat (e, of niets)? 0 nee, 1 ja, 2 ja bij een gelijke sleutel
+   (kan alleen door een fout: dan wint de hoogste waarde in codepunt-volgorde), 3 nee bij een gelijke sleutel. Bij
+   `soort` (laagste = true) wint de laagste sleutel in plaats van de hoogste. */
+function veldWint(e, waarde, hlc, p, laagste) {
+  if (!e) return 1;
+  if (e[1] === hlc && e[2] === p) return e[0] === waarde ? 0 : codepuntHoger(waarde, e[0]) ? 2 : 3;
+  return sleutelHoger([hlc, p], [e[1], e[2]]) !== !!laagste ? 1 : 0;
+}
+/* Eén handeling toepassen op een record (of op niets: dan ontstaat het record; zonder `soort` is het onvolledig). Geeft
+   een nieuw record, of hetzelfde als er niets verandert. tel.gelijk telt gelijke sleutels met een andere waarde. */
+function regelToe(record, h, tel) {
+  let velden = record ? record.velden : null, nieuw = null;
+  const zet = (veld, waarde, laagste) => {
+    const w = veldWint(velden ? velden[veld] : null, waarde, h.h, h.p, laagste);
+    if (tel && w >= 2) tel.gelijk++;
+    if (w !== 1 && w !== 2) return;
+    if (!nieuw) { nieuw = Object.assign(Object.create(null), velden); velden = nieuw; }
+    nieuw[veld] = [waarde, h.h, h.p];
+  };
+  if (h.a === 'zet') zet(h.v, h.w, false);
+  else { zet('soort', h.s, true); for (const veld of Object.keys(h.v)) zet(veld, h.v[veld], false); }
+  return nieuw ? { id: h.id, velden: nieuw } : record || { id: h.id, velden: Object.create(null) };
+}
+/* Een rij gelezen handelingen toepassen op een stand (Map van id naar record). Geeft een nieuwe stand; de oude en zijn
+   records blijven zoals ze waren. De uitkomst hangt niet af van de volgorde, en twee keer toepassen verandert niets. */
+function afspelen(stand, hs) {
+  const uit = new Map(stand), tel = { gelijk: 0 };
+  for (const h of hs) {
+    const oud = uit.get(h.id), nieuw = regelToe(oud, h, tel);
+    if (nieuw !== oud) uit.set(h.id, nieuw);
+  }
+  return { stand: uit, gelijkeSleutels: tel.gelijk };
+}
+function isVolledig(record) { return !!record && !!record.velden.soort && record.velden.soort[0] !== ''; }
+/* == einde Synckern == */
 /* == einde kern == */
 /* == module Opslag op het apparaat ==
    Doet: IndexedDB: sleutel en waarde, de wachtrij op het apparaat, de stand tussen vensters. */
