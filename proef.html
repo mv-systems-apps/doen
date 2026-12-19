@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HbUBVRThQ95r4jQONTVeejD3y3e4hlrtsshs1fWJ+tE='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QAWODsIcadWwUcxkTXGa6DLJdckdZTAQs8ozN6aIjTE='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -90,8 +90,13 @@ const maken = (naam, tekst, o) => g('PUT', inhoudPad(naam, 'fail'), Object.assig
 const lezen = async (naam) => { const r = await g('GET', inhoudPad(naam)); return r.status === 200 ? r.text() : '(' + r.status + ')'; };
 async function mapMaken() {
   const r = await g('POST', '/me/drive/special/approot/children', { tekst: JSON.stringify({ name: 'proef', folder: {}, '@microsoft.graph.conflictBehavior': 'fail' }), kop: { 'Content-Type': 'application/json' } });
-  return r.status === 201 || r.status === 409;
+  if (r.status === 201 || r.status === 409) { regels.delete(0); return; }
+  /* Niet gelukt: melden wat OneDrive zei en toch doorgaan; een PUT op een pad maakt de map zelf aan. */
+  const j = await r.json().catch(() => ({})), f = j.error || {};
+  zet(0, 'De map proef/ vooraf maken', 'anders', 'status ' + (r.status || r.fout) + (f.code ? ', ' + f.code : '') + (f.message ? ': ' + String(f.message).slice(0, 160) : '') + ' · de metingen gaan door');
 }
+/* De foutcode van OneDrive bij een onverwacht antwoord, voor in de uitslag. */
+async function waarom(r) { if (!r || [200, 201, 204, 409, 412].includes(r.status)) return ''; const j = await r.clone().json().catch(() => ({})), f = j.error || {}; return ' [' + (r.status || r.fout) + (f.code ? ' ' + f.code : '') + (f.message ? ': ' + String(f.message).slice(0, 120) : '') + ']'; }
 /* Een rij taken, hooguit n tegelijk. */
 async function parallel(taken, n) {
   const uit = new Array(taken.length); let i = 0;
@@ -120,8 +125,8 @@ function alsTekst() {
 /* == De metingen == */
 async function m1() {
   const naam = 'm1-' + RUN + '.txt';
-  const a = await maken(naam, 'een'), b = await maken(naam, 'twee'), inhoud = await lezen(naam);
-  zet(1, 'Alleen aanmaken bij een gewone PUT', oordeel(a.status === 201 && b.status === 409 && inhoud === 'een'), 'eerste ' + a.status + ', tweede ' + b.status + ', inhoud "' + inhoud + '"');
+  const a = await maken(naam, 'een'), wa = await waarom(a), b = await maken(naam, 'twee'), inhoud = await lezen(naam);
+  zet(1, 'Alleen aanmaken bij een gewone PUT', oordeel(a.status === 201 && b.status === 409 && inhoud === 'een'), 'eerste ' + a.status + wa + ', tweede ' + b.status + ', inhoud "' + inhoud + '"');
 }
 async function m2() {
   let precies = 0, geen = 0, twee = 0, fout = 0, andereInhoud = 0;
@@ -248,7 +253,7 @@ const KNOPPEN = ['alles', 'k7s', 'k7l', 'k10', 'kopie', 'ruim'];
 const knoppen = (aan) => { for (const id of KNOPPEN) $(id).disabled = !aan; };
 async function doe(werk) {
   knoppen(false);
-  try { if (!(await mapMaken())) { $('status').textContent = 'De map proef/ kon niet gemaakt worden.'; return; } await werk(); }
+  try { await mapMaken(); await werk(); }
   catch (e) { $('status').textContent = 'Gestopt: ' + String(e && e.message || e); }
   finally { knoppen(true); }
 }
