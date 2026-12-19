@@ -2029,3 +2029,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   kan en houdt anders zijn plek achter zijn voorganger.
 - Per lijst / Eén lijst verdween buiten Lijsten en zonder map; hij blijft nu staan, grijs, net als Inklappen.
 - Opgeruimd: twee opmerkingen in de kop over een sorteerknop die er niet meer is. Delen 5zGK (nieuw), 5zBB, 5zD6.
+
+## 18ie — de naad met de sync bewaakt (19 dec; alleen tests, de app is niet gewijzigd)
+- Voorbereiding op de nieuwe sync (stap 0): vastgelegd welke namen de rest van de app van de modules Stand en model en
+  Sync mag gebruiken (17 namen, lijst NAAD in doen-tests.cjs). Een kerntest meet het echte gebruik; de 50 namen die
+  er nu nog langs gaan staan in LEKKEN. Die lijst mag alleen korter worden en moet leeg zijn bij de overstap. Een
+  tweede kerntest bewaakt de meting zelf (commentaar, tekst en eigenschappen tellen niet mee).

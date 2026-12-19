@@ -669,6 +669,40 @@ controle('modules: elk met een kop (Doet) en een einde, niet in elkaar, in de in
   if (los.length) fout.push('code buiten een module: ' + los.slice(0, 3).join(' / ').slice(0, 160));
   return gelijk(fout.join('; '), '');
 });
+/* De naad tussen de app en de sync (naad.md in het ontwerp): buiten de modules Stand en model en Sync gebruikt de app
+   alleen de afgesproken namen. LEKKEN zijn de plekken die er nu nog langs gaan; die lijst mag alleen korter worden en
+   moet leeg zijn bij de overstap naar de nieuwe sync. `mid` staat erbij omdat andere modules die naam lokaal gebruiken. */
+const NAAD = ['gekozen', 'gekoppeld', 'centraalModel', 'modelVan', 'huidigModel', 'acties', 'notities', 'itemVan', 'zoekItem',
+  'handelen', 'metDoel', 'nieuweId', 'kopieVan', 'planSync', 'tekenWolk', 'logboek', 'bewaar'];
+const LEKKEN = ('NIEUWER_TEKST OPSLAG SYNC_PAUZE SYNC_PAUZES SYNC_PAUZE_MOBIEL TERUG_RUST VERVERS_GEWOON aantalBekend aantalNuTeVersturen afgeleid '
+  + 'afgeleidTeller bestandOphalen bewaarKopie botsingenTerug bouwMapModel bouwModel centraalKopie dagNagaan dagbackup eigenTeller gegevensLaden '
+  + 'inpakkenTekst itemsVan klokInfo kopieen mapDoelen mapNietWegMelden mappenMet mappenVangnet metKenmerk mid modellen naarOneDrive nieuweKopie '
+  + 'nieuwereWachten rondeGepland rondeLoopt serverDag standNagaan sync syncPauze syncPauzeMobiel syncPauzeNu terugWacht verbindingSoort vreemdItem '
+  + 'wachtrij wachtrijVerlorenTekst wifiWacht zetKopie').split(' ');
+function naadMeting(js) {
+  const mods = [...js.matchAll(/\/\* == module (.+?) ==\n([\s\S]*?)\*\/\n([\s\S]*?)\/\* == einde module \1 == \*\//g)];
+  const SYNC = ['Stand en model', 'Sync'], namen = new Set(), buiten = new Set();
+  const kaal = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/'[^'\n]*'/g, "''");
+  for (const m of mods) if (SYNC.includes(m[1])) for (const r of kaal(m[3]).split('\n')) {
+    const f = /^(?:async )?function (\w+)/.exec(r); if (f) namen.add(f[1]);
+    const c = /^const (\w+)/.exec(r); if (c) namen.add(c[1]);
+    if (/^let /.test(r)) for (const x of r.matchAll(/(?:^let |, )(\w+)(?= = |,|;)/g)) namen.add(x[1]);
+  }
+  for (const m of mods) if (!SYNC.includes(m[1])) for (const x of kaal(m[3]).matchAll(/(?<![.\w$])[A-Za-z_$][\w$]*/g)) if (namen.has(x[0])) buiten.add(x[0]);
+  return { namen, buiten };
+}
+controle('de naad (19 dec): buiten de modules van de sync alleen de afgesproken namen; de lijst met lekken klopt en groeit niet', () => {
+  const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).pop();
+  const { namen, buiten } = naadMeting(js);
+  const nieuw = [...buiten].filter((n) => !NAAD.includes(n) && !LEKKEN.includes(n)), dicht = LEKKEN.filter((n) => !buiten.has(n)), weg = NAAD.filter((n) => !namen.has(n));
+  const dubbel = LEKKEN.filter((n) => NAAD.includes(n));
+  return gelijk([namen.size >= 100 ? '' : 'te weinig namen gevonden: ' + namen.size, nieuw.length ? 'nieuw lek: ' + nieuw.join(', ') : '', dicht.length ? 'gedicht, haal uit LEKKEN: ' + dicht.join(', ') : '',
+    weg.length ? 'staat in NAAD maar bestaat niet: ' + weg.join(', ') : '', dubbel.length ? 'in NAAD en LEKKEN: ' + dubbel.join(', ') : '', LEKKEN.length <= 50 ? '' : 'LEKKEN is gegroeid: ' + LEKKEN.length].filter(Boolean).join('; '), '');
+});
+controle('de naad: de meting ziet een nieuw gebruik buiten de sync, en telt commentaar, tekst en eigenschappen niet mee', () => {
+  const m = (buitenCode) => [...naadMeting('/* == module Sync ==\n Doet: x */\nfunction geheim() {}\nlet a = 1, teller = 2;\nconst VAST = 3; // let op: nep\n/* == einde module Sync == */\n/* == module Scherm ==\n Doet: y */\n' + buitenCode + '\n/* == einde module Scherm == */').buiten].sort().join();
+  return gelijk([m('geheim();'), m('x = teller + VAST;'), m("/* geheim */ // teller\nconst s = 'geheim'; o.geheim = 1; nep = 2;")].join(' | '), 'geheim | VAST,teller | ');
+});
 controle('geen ongebruikte functies of constanten in het script (18 dec, review punt 18)', () => {
   const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
   const namen = [...js.matchAll(/^(?:async )?function (\w+)\(|^(?:const|let) (\w+)\b/gm)].map((m) => m[1] || m[2]);
