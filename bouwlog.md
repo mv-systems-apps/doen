@@ -2081,3 +2081,28 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
     laag bij precies één stand hoort; `veldNamen` gesorteerd.
 - sync-tests.cjs: 111 controles; 126 mutaties, alle gevangen. Het kopiëren van een groot record wordt geteld in
   plaats van geklokt. Regeltabel 5.2 (hoofdstuk M bijgewerkt, hoofdstuk N nieuw).
+
+## 18ij — 1352963-007: stap A1 herzien na review 13 (19 dec; tak sync-logboeken)
+- De derde review vond geen ernstige fouten: 145 miljoen vergelijkingen met een eigen, onafhankelijke uitwerking van de
+  regeltabel gaven één verschil (geërfde eigenschappen, via JSON niet te bereiken). Wel twee plekken waar de kern
+  verkeerd gebruik stil toeliet, en 14 mutaties die geen controle rood maakte. Herzien volgens drie besluiten:
+  - toepassen neemt alleen een handeling aan die door `handelingLees` is gegaan (een merkteken); iets anders geeft een
+    fout. Ook een eigen wijziging gaat dus langs de controle op geldigheid;
+  - de stand, de ronde en de wachtlaag zijn drie dingen die de kern zelf uit elkaar houdt: `standNieuw`, `rondeVan`,
+    `standBijwerken` (alleen een ronde van deze stand en deze telling, precies één keer), `wachtlaagVan`,
+    `wachtlaagErbij`, `recordVan` en `momentopname`. Een wachtlaag kan nooit in de stand verwerkt worden en een
+    verouderde wachtlaag geeft een fout. `afspelen`, `laagVan` en `metLaag` zijn vervallen;
+  - `regelToe` weigert een handeling voor een ander record; lezen telt alleen eigen eigenschappen; een poort is
+    hooguit 65535; een logbestand met iets van stap A2 wordt als geheel tegengehouden.
+- De uitwerking van de reviewer staat als vast orakel in tests/sync-referentie.cjs; sync-tests.cjs vergelijkt de kern
+  ermee vanaf de ruwe handelingen (de stand, het lezen per element, de randen van elk patroon, de hele veldtabel).
+  De veldtabel van de tests kreeg buurwaarden; de twee controles die niets bewezen zijn herschreven.
+- sync-tests.cjs: 138 controles (node en bun, drie zaden); 219 mutaties, alle gevangen. De kinderen van de
+  tijdzonecontrole slaan de controles over: de hele reeks duurt ±7 s.
+- Gemeten, oud tegenover nieuw (beste van vijf, twee keer): 50.000 handelingen lezen 66 → 88 ms, toepassen 31 → 41 ms,
+  één ronde op grote records 51 → 69 ms; 100 rondes en 500 losse rondes gelijk; het echte patroon (500 rondes op
+  50.000 records) 8 → 10 ms. Het merkteken en het lezen van eigen eigenschappen kosten samen ±0,4 µs per handeling.
+- Niet gebouwd: het bevriezen van wat de kern teruggeeft. Gemeten kost dat 10% bij het lezen en 13 tot 25% bij het
+  toepassen, meer dan de afgesproken tiende; de keuze ligt voor.
+- Regeltabel 5.3 (hoofdstuk O). De weigering van een hoger formaat schuift naar stap A3.
+

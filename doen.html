@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-toU2U9jF1qCLJXADtgBExI+5B5sDOdntKecWnoP9kIo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-FfaBYxBHyzcPgD0mIZ+n4OAmHnNy9bNaYUbk+tld8g0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352963-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352963-007</div>
   </section>
 </main>
 
@@ -3170,8 +3170,10 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    worden bij het lezen nog geweigerd.
    Geeft: sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig,
    idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm, waardeGeldig, handelingLees, handelingenLees,
-   regelToe, afspelen, laagVan, standBijwerken, metLaag, recordVan, isVolledig, veldWaarde, veldSleutel, veldNamen.
-   Toestand: geen.
+   regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig,
+   veldWaarde, veldSleutel, veldNamen.
+   Toestand: geen gegevens; wel vier merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt heeft: een
+   gelezen handeling, een stand, een ronde en een wachtlaag. Een kopie (bijvoorbeeld via JSON) verliest het merkteken.
    Tests: sync-tests.cjs (vaste scenario's per regel, eigenschapstests, orakel, andere tijdzone, prestatienormen). */
 const SYNC_SOORTEN = ['context', 'map', 'lijst', 'item'], SYNC_ACTIES = ['nieuw', 'zet', 'noem', 'vink', 'volgorde'];
 const SYNC_NOG_NIET = 'nog niet gebouwd (stap A2)';
@@ -3243,12 +3245,12 @@ function tijdstipGeldig(v) {
   return dagBestaat(+v.slice(0, 4), +v.slice(5, 7), +v.slice(8, 10)) && +v.slice(11, 13) <= 23 && +v.slice(14, 16) <= 59;
 }
 /* Een veilige link, op een vast patroon (geen URL-ontleder: die verschilt per browser): https, een hostnaam in kleine
-   letters met een punt erin (geen IP-adres, geen localhost), geen gebruikersnaam, eventueel een poort, en daarna
+   letters met een punt erin (geen IP-adres, geen localhost), geen gebruikersnaam, eventueel een poort (hooguit 65535), en daarna
    alleen de tekens die in een adres zonder codering mogen, met { } | en ^ erbij (links van OneNote en SharePoint
    hebben die). Hooguit SYNC_MAX_LINK tekens. */
-const SYNC_LINK = new RegExp('^https://([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?(:\\d{1,5})?'
-  + "([/?#][A-Za-z0-9\\-._~:/?#[\\]@!$&'()*+,;=%{}|^]*)?$");
-function linkGeldig(v) { return v.length <= SYNC_MAX_LINK && SYNC_LINK.test(v); }
+const SYNC_LINK = new RegExp('^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?(?::(\\d{1,5}))?'
+  + "(?:[/?#][A-Za-z0-9\\-._~:/?#[\\]@!$&'()*+,;=%{}|^]*)?$");
+function linkGeldig(v) { const m = v.length <= SYNC_MAX_LINK ? SYNC_LINK.exec(v) : null; return !!m && (m[1] === undefined || +m[1] <= 65535); }
 /* Het aantal tekens (codepunten) van een welgevormde tekst: een teken buiten het basisvlak telt als één. */
 function aantalTekens(t) { let n = 0; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); if (c < 0xdc00 || c > 0xdfff) n++; } return n; }
 /* Tags: "#werk #prive", elk een # en 1 tot SYNC_MAX_TAG tekens, met één spatie ertussen; samen hooguit SYNC_MAX_TAGS
@@ -3321,44 +3323,59 @@ function nogNiet(veld) { return isTekstveld(veld) || veld.indexOf('vink.') === 0
    Onbekende eigenschappen worden overgeslagen: ze blijven in de oorspronkelijke tekst van het logbestand, en daar
    gaan herhalen en "niet toegepast" altijd van uit, nooit van h. Een eigen p geldt ook als hij gelijk is aan het
    profiel van het bestand; `omzet` mag in elk bestand. Een `nieuw` zonder v geldt zonder velden. */
-function handelingLees(ruw, profielVanBestand) {
+function handelingLees(bron0, profielVanBestand, plek) {
   const nee = (reden) => ({ h: null, reden, vervallen: [] });
-  if (!ruw || typeof ruw !== 'object' || Array.isArray(ruw)) return nee('geen handeling');
-  if (typeof ruw.a !== 'string') return nee('geen handeling');
-  if (SYNC_ACTIES.indexOf(ruw.a) === -1) return nee('onbekende actie');
-  const p = ruw.p === undefined ? profielVanBestand : ruw.p;
-  if (!hlcGeldig(ruw.h) || !profielGeldig(p)) return nee('sleutel');
-  if (ruw.a !== 'nieuw' && ruw.a !== 'zet') return nee(SYNC_NOG_NIET);
-  if (!idGeldig(ruw.id)) return nee('id');
-  if (ruw.a === 'zet') {
-    if (!veldnaamGeldig(ruw.v)) return nee('veldnaam');
-    if (ruw.v === 'soort') return nee('soort alleen bij nieuw');
-    if (nogNiet(ruw.v)) return nee(SYNC_NOG_NIET);
-    if (!waardeGeldig(ruw.v, ruw.w)) return nee('waarde');
-    return { h: { a: 'zet', id: ruw.id, v: ruw.v, w: ruw.w, h: ruw.h, p }, reden: '', vervallen: [] };
+  if (!bron0 || typeof bron0 !== 'object' || Array.isArray(bron0)) return nee('geen handeling');
+  /* Alleen de eigen eigenschappen van het element tellen, niet wat het van een prototype erft. */
+  const e = syncEigen, b = bron0, a = e(b, 'a');
+  if (typeof a !== 'string') return nee('geen handeling');
+  if (SYNC_ACTIES.indexOf(a) === -1) return nee('onbekende actie');
+  const h = e(b, 'h'), eigenP = e(b, 'p'), p = eigenP === undefined ? profielVanBestand : eigenP;
+  if (!hlcGeldig(h) || !profielGeldig(p)) return nee('sleutel');
+  if (a !== 'nieuw' && a !== 'zet') return nee(SYNC_NOG_NIET);
+  const id = e(b, 'id'), ruwV = e(b, 'v');
+  if (!idGeldig(id)) return nee('id');
+  if (a === 'zet') {
+    const w = e(b, 'w');
+    if (!veldnaamGeldig(ruwV)) return nee('veldnaam');
+    if (ruwV === 'soort') return nee('soort alleen bij nieuw');
+    if (nogNiet(ruwV)) return nee(SYNC_NOG_NIET);
+    if (!waardeGeldig(ruwV, w)) return nee('waarde');
+    return { h: merkGelezen({ a: 'zet', id, v: ruwV, w, h, p }, plek), reden: '', vervallen: [] };
   }
-  if (!waardeGeldig('soort', ruw.s)) return nee('soort');
-  const bron = ruw.v === undefined ? {} : ruw.v, v = Object.create(null), vervallen = [];
+  const s = e(b, 's');
+  if (!waardeGeldig('soort', s)) return nee('soort');
+  const bron = ruwV === undefined ? {} : ruwV, v = Object.create(null), vervallen = [];
   if (!bron || typeof bron !== 'object' || Array.isArray(bron)) return nee('velden');
   for (const veld of Object.keys(bron)) {
     const reden = !veldnaamGeldig(veld) ? 'veldnaam' : veld === 'soort' ? 'soort alleen als s' : nogNiet(veld) ? SYNC_NOG_NIET
       : !waardeGeldig(veld, bron[veld]) ? 'waarde' : '';
     if (reden) vervallen.push([veld, reden]); else v[veld] = bron[veld];
   }
-  return { h: { a: 'nieuw', id: ruw.id, s: ruw.s, v, h: ruw.h, p }, reden: '', vervallen };
+  return { h: merkGelezen({ a: 'nieuw', id, s, v, h, p }, plek), reden: '', vervallen };
+}
+const syncHeeft = Object.prototype.hasOwnProperty;
+function syncEigen(o, k) { return syncHeeft.call(o, k) ? o[k] : undefined; }
+/* Een gelezen handeling krijgt zijn merkteken. plek is de plek in het logbestand (i), als die er is. Wat de kern
+   teruggeeft (handelingen, records, velden) is niet bevroren: wie het krijgt, leest het alleen en wijzigt het nooit. */
+function merkGelezen(h, plek) {
+  if (plek !== undefined) h.i = plek;
+  GELEZEN.add(h);
+  return h;
 }
 /* De handelingen van één logbestand lezen. Geeft { toepasbaar, hs, vervallen, rommel }. Elke handeling in hs draagt
    zijn plek in het bestand (i), en vervallen noemt de plek, het veld en de reden: zo vindt de opslaglaag de
-   oorspronkelijke handeling terug. Zit er een onbekende actie in, dan hoort het bestand bij een nieuwere versie:
-   toepasbaar is false en hs is leeg, zodat niemand het per ongeluk half toepast. Iets wat geen handeling is (rommel)
-   wordt overgeslagen en geteld; de rest van het bestand geldt. */
+   oorspronkelijke handeling terug. Zit er een onbekende actie in, of iets wat deze versie nog niet kan (tekst,
+   vinkjes, volgorde: stap A2), dan is het bestand niet toepasbaar: toepasbaar is false en hs is leeg, zodat niemand
+   het per ongeluk half toepast (vervallen is dan wel gevuld, als uitleg). Iets wat geen handeling is (rommel) wordt
+   overgeslagen en geteld; de rest van het bestand geldt. */
 function handelingenLees(ruwe, profielVanBestand) {
   const hs = [], vervallen = []; let onbekend = false, rommel = 0;
   if (!Array.isArray(ruwe)) return { toepasbaar: false, hs, vervallen: [{ i: -1, veld: '', reden: 'geen rij' }], rommel: 0 };
   for (let i = 0; i < ruwe.length; i++) {
-    const r = handelingLees(ruwe[i], profielVanBestand);
-    if (r.h) { r.h.i = i; hs.push(r.h); } else vervallen.push({ i, veld: '', reden: r.reden });
-    if (r.reden === 'onbekende actie') onbekend = true;
+    const r = handelingLees(ruwe[i], profielVanBestand, i);
+    if (r.h) hs.push(r.h); else vervallen.push({ i, veld: '', reden: r.reden });
+    if (r.reden === 'onbekende actie' || r.reden === SYNC_NOG_NIET || r.vervallen.some((x) => x[1] === SYNC_NOG_NIET)) onbekend = true;
     if (r.reden === 'geen handeling') rommel++;
     for (const [veld, reden] of r.vervallen) vervallen.push({ i, veld, reden });
   }
@@ -3394,46 +3411,109 @@ function veldenToe(velden, h, kopie, tel) {
   return doel;
 }
 const LEGE_VELDEN = new Map(); // wordt nooit beschreven: schrijven gaat altijd in een kopie
+function syncFout(tekst) { throw new Error('synckern: ' + tekst); }
+/* Alleen een handeling die door handelingLees is gegaan, mag toegepast worden: ook een eigen wijziging. Anders zou de
+   schrijver iets in zijn stand krijgen dat elke lezer afkeurt, en lopen de standen uiteen. */
+function moetGelezen(h) { if (!GELEZEN.has(h)) syncFout('deze handeling is niet gelezen met handelingLees'); }
 /* Eén handeling toepassen op een record (of op niets: dan ontstaat het record; zonder `soort` is het onvolledig). Geeft
    een nieuw record, of hetzelfde als er niets verandert. Het record dat binnenkomt, wordt nooit gewijzigd. */
 function regelToe(record, h) {
+  moetGelezen(h);
+  if (record && record.id !== h.id) syncFout('de handeling hoort bij ' + h.id + ', het record is ' + record.id);
   const velden = record ? record.velden : LEGE_VELDEN;
   const nieuw = veldenToe(velden, h, () => new Map(velden), { gelijk: 0 });
   return nieuw ? { id: h.id, velden: nieuw } : record;
 }
-/* Het record van een id: uit de laag als het daar staat, anders uit de stand. */
-function recordVan(stand, laag, id) { return (laag && laag.get(id)) || stand.get(id); }
-/* Een rij gelezen handelingen toepassen op een stand (Map van id naar record), met eventueel een laag erboven (ook een
-   Map: alleen de records die van de stand afwijken, zoals de eigen wachtende handelingen). Geeft { laag, gewijzigd,
-   gelijkeSleutels }: laag is een nieuwe Map met de records van de oude laag en daaroverheen wat deze ronde
-   veranderde; gewijzigd noemt de ids die deze ronde veranderden. De stand, de oude laag en hun records blijven zoals
-   ze waren: een record wordt per ronde hooguit één keer gekopieerd, daarna schrijft de ronde in zijn eigen kopie. De
-   uitkomst hangt niet af van de volgorde, en twee keer toepassen verandert niets. gelijkeSleutels telt hoe vaak deze
-   ronde een gelijke sleutel met een andere waarde zag (een aanwijzing voor de bewaking; het getal zelf hangt van de
-   volgorde af en hoort niet bij de stand). */
-function afspelen(stand, hs, laag) {
-  const uit = new Map(laag || []), eigen = new Map(), tel = { gelijk: 0 };
+/* DE STAND, DE RONDE EN DE WACHTLAAG. Drie dingen die niet te verwisselen zijn; verkeerd gebruik geeft een fout in
+   plaats van een verkeerd antwoord.
+   - De stand is { records, telling }: de gedeelde stand (Map van id naar record) en een telling die bij elke
+     verwerkte ronde één oploopt. De stand heeft één eigenaar en wordt op zijn plek bijgewerkt.
+   - Een ronde is wat een rij handelingen in de stand verandert: alleen de records die anders worden. Hij hoort bij
+     de telling waarop hij berekend is en kan precies één keer verwerkt worden, met standBijwerken.
+   - Een wachtlaag is de stand met de eigen wachtende handelingen erin (hele records, geen verschillen), voor wat de
+     gebruiker ziet. Hij kan nooit in de stand verwerkt worden: wachtende handelingen hebben een voorlopige sleutel en
+     komen pas via een logbestand, met hun definitieve sleutel, in de stand. Verandert de stand, of krijgt een
+     wachtende handeling zijn definitieve sleutel, dan wordt de wachtlaag opnieuw opgebouwd met wachtlaagVan; een
+     verouderde wachtlaag gebruiken geeft een fout. */
+const GELEZEN = new WeakSet(), STANDEN = new WeakSet(), RONDES = new WeakSet(), WACHTLAGEN = new WeakSet();
+function standNieuw(records) { const s = { records: records || new Map(), telling: 0 }; STANDEN.add(s); return s; }
+function moetStand(stand) { if (!STANDEN.has(stand)) syncFout('dit is geen stand van standNieuw'); }
+function moetWachtlaag(stand, laag) {
+  if (!WACHTLAGEN.has(laag)) syncFout('dit is geen wachtlaag van wachtlaagVan');
+  if (laag.stand !== stand || laag.telling !== stand.telling) syncFout('de wachtlaag is verouderd: bouw hem opnieuw op met wachtlaagVan');
+}
+/* Een rij gelezen handelingen toepassen bovenop `onder` (de records van de stand) en eventueel `boven` (de records
+   van een laag). Geeft { records, gewijzigd, gelijk }: records is een nieuwe Map met die van `boven` en daaroverheen
+   wat veranderde. Niets wat binnenkomt wordt gewijzigd: een record wordt per ronde hooguit één keer gekopieerd,
+   daarna schrijft de ronde in zijn eigen kopie. De uitkomst hangt niet af van de volgorde, en twee keer toepassen
+   verandert niets. */
+function speelIn(onder, hs, boven) {
+  const uit = new Map(boven || []), eigen = new Map(), tel = { gelijk: 0 };
   for (const h of hs) {
+    moetGelezen(h);
     let velden = eigen.get(h.id);
     if (velden) { veldenToe(velden, h, () => velden, tel); continue; }
-    const oud = uit.get(h.id) || stand.get(h.id), bron = oud ? oud.velden : LEGE_VELDEN;
+    const oud = uit.get(h.id) || onder.get(h.id), bron = oud ? oud.velden : LEGE_VELDEN;
     velden = veldenToe(bron, h, () => new Map(bron), tel);
     if (velden) { eigen.set(h.id, velden); uit.set(h.id, { id: h.id, velden }); }
   }
-  return { laag: uit, gewijzigd: Array.from(eigen.keys()), gelijkeSleutels: tel.gelijk };
+  return { records: uit, gewijzigd: Array.from(eigen.keys()), gelijk: tel.gelijk };
 }
-/* De laag van de eigen wachtende handelingen boven een stand. EEN LAAG HOORT BIJ PRECIES EEN STAND: hij bevat hele
-   records (de stand met de wachtende handelingen erin), geen verschillen. Verandert de stand eronder (een logbestand
-   van een ander profiel), of krijgt een wachtende handeling bij het samenstellen zijn definitieve sleutel, dan is de
-   oude laag verouderd en wordt hij hiermee opnieuw opgebouwd uit de stand en alles wat wacht. Nooit een oude laag
-   boven een nieuwe stand leggen of erin verwerken: dan verdwijnt wat het andere profiel wijzigde. */
-function laagVan(stand, wachtend) { return afspelen(stand, wachtend).laag; }
-/* Een laag in de stand zelf verwerken: de stand wordt op zijn plek bijgewerkt (geen kopie; de records zelf blijven
-   onaantastbaar). Alleen de eigenaar van de stand doet dit, met de laag van een ronde op diezelfde stand. */
-function standBijwerken(stand, laag) { for (const [id, r] of laag) stand.set(id, r); return stand; }
-/* De stand met een laag erin verwerkt, als nieuwe Map (de stand zelf blijft zoals hij was). Kopieert de hele stand:
-   voor een momentopname en voor tests; in de gewone loop standBijwerken of recordVan. */
-function metLaag(stand, laag) { const uit = new Map(stand); if (laag) for (const [id, r] of laag) uit.set(id, r); return uit; }
+/* Een ronde: wat een rij gelezen handelingen (een logbestand van een ander profiel, of het eigen logbestand nadat het
+   verstuurd is) in de stand verandert. Wijzigt de stand niet. Geeft { records, gewijzigd, gelijkeSleutels }:
+   gewijzigd noemt de ids die anders worden; gelijkeSleutels telt hoe vaak een gelijke sleutel met een andere waarde
+   gezien is (een aanwijzing voor de bewaking; het getal hangt van de volgorde af en hoort niet bij de stand). */
+function rondeVan(stand, hs) {
+  moetStand(stand);
+  const u = speelIn(stand.records, hs, null);
+  const r = Object.freeze({ stand, telling: stand.telling, records: u.records, gewijzigd: u.gewijzigd, gelijkeSleutels: u.gelijk });
+  RONDES.add(r);
+  return r;
+}
+/* Een ronde in de stand verwerken: de stand wordt op zijn plek bijgewerkt en de telling loopt één op. Alleen een ronde
+   die op deze stand en deze telling berekend is; daardoor kan een ronde maar één keer verwerkt worden. */
+function moetRonde(stand, ronde) {
+  if (!RONDES.has(ronde)) syncFout('alleen een ronde van rondeVan kan in de stand verwerkt worden (een wachtlaag nooit)');
+  if (ronde.stand !== stand || ronde.telling !== stand.telling) syncFout('de ronde is verouderd: de stand is sindsdien bijgewerkt');
+}
+function standBijwerken(stand, ronde) {
+  moetStand(stand); moetRonde(stand, ronde);
+  for (const [id, r] of ronde.records) stand.records.set(id, r);
+  stand.telling++;
+  return stand;
+}
+/* De wachtlaag: de stand met de eigen wachtende handelingen erin. Geeft { records, gewijzigd }; opnieuw opbouwen na
+   elke verandering van de stand en na elke nieuwe sleutel van een wachtende handeling. */
+function wachtlaagMaak(stand, u) {
+  const l = Object.freeze({ stand, telling: stand.telling, records: u.records, gewijzigd: u.gewijzigd });
+  WACHTLAGEN.add(l);
+  return l;
+}
+function wachtlaagVan(stand, wachtend) { moetStand(stand); return wachtlaagMaak(stand, speelIn(stand.records, wachtend, null)); }
+/* Een nieuwe eigen handeling bij de wachtlaag van dezelfde, onveranderde stand: een nieuwe wachtlaag. */
+function wachtlaagErbij(stand, laag, hs) {
+  moetStand(stand); moetWachtlaag(stand, laag);
+  return wachtlaagMaak(stand, speelIn(stand.records, hs, laag.records));
+}
+/* Het record van een id zoals de gebruiker het ziet: uit de wachtlaag als het daar staat, anders uit de stand. */
+function recordVan(stand, laag, id) {
+  moetStand(stand);
+  if (!laag) return stand.records.get(id);
+  moetWachtlaag(stand, laag);
+  return laag.records.get(id) || stand.records.get(id);
+}
+/* Een momentopname van alle records, als nieuwe Map: de stand, eventueel met één ding erin: de wachtlaag (wat de
+   gebruiker ziet) of een nog niet verwerkte ronde (de stand zoals hij na standBijwerken zou zijn). Niet allebei: een
+   wachtlaag is gebouwd op de stand zonder die ronde. Kopieert de hele stand: voor een momentopname en voor tests,
+   niet voor de gewone loop. */
+function momentopname(stand, boven) {
+  moetStand(stand);
+  const uit = new Map(stand.records);
+  if (!boven) return uit;
+  if (RONDES.has(boven)) moetRonde(stand, boven); else moetWachtlaag(stand, boven);
+  for (const [id, r] of boven.records) uit.set(id, r);
+  return uit;
+}
 /* == einde Synckern == */
 /* == einde kern == */
 /* == module Opslag op het apparaat ==
