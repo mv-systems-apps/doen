@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QAWODsIcadWwUcxkTXGa6DLJdckdZTAQs8ozN6aIjTE='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gmpp7XQuvKbDOxsWKOq1wc3C4SravWurzLr7gcYvri0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,6 +29,7 @@
 <p id="status">Bezig…</p>
 <div class="knoppen">
   <button class="hoofd" id="alles" type="button" disabled>Alles (1–6, 8, 9, 11, 12)</button>
+  <button id="k8" type="button" disabled>8 · Tempo</button>
   <button id="k7s" type="button" disabled>7 · Schrijven</button>
   <button id="k7l" type="button" disabled>7 · Lezen</button>
   <button id="k10" type="button" disabled>10 · Klaarzetten</button>
@@ -187,18 +188,25 @@ async function m7lezen() {
   zet(7.5, 'Twee apparaten: gelezen op dit apparaat', m.length ? 'gezien' : 'niets', m.join(' · ') || 'geen m7-bestanden in de lijst');
 }
 async function m8() {
-  const N = 250, t0 = performance.now();
-  const st = await parallel(Array.from({ length: N }, (_, i) => () => maken('m8-' + RUN + '-' + i + '.txt', 'regel ' + i).then((r) => r.status)), 6);
-  const maakMs = Math.round(performance.now() - t0), gemaakt = st.filter((s) => s === 201).length;
+  /* Elke keer een eigen kenmerk, zodat de meting opnieuw kan. Per PUT het antwoord (status, of de naam van de fout)
+     en de duur; wat geen 201 gaf, gaat daarna opnieuw: staat het er al (409) met de eigen inhoud? */
+  const N = 250, RUN8 = willekeurig(), naamVan = (i) => 'm8-' + RUN8 + '-' + i + '.txt', t0 = performance.now();
+  const st = await parallel(Array.from({ length: N }, (_, i) => async () => { const b = performance.now(), r = await maken(naamVan(i), 'regel ' + i); return { i, s: r.status || r.fout, ms: performance.now() - b }; }), 6);
+  const maakMs = Math.round(performance.now() - t0), gemaakt = st.filter((x) => x.s === 201).length;
+  const tel = (rij) => { const m = new Map(); for (const x of rij) m.set(x, (m.get(x) || 0) + 1); return [...m].map(([k, n]) => k + '×' + n).join(', '); };
+  const duur = st.map((x) => x.ms).sort((a, b) => a - b), mis = st.filter((x) => x.s !== 201), opnieuw = [];
+  for (const x of mis) { const r = await maken(naamVan(x.i), 'regel ' + x.i), inhoud = await lezen(naamVan(x.i)); opnieuw.push((r.status || r.fout) + (inhoud === 'regel ' + x.i ? ' eigen inhoud' : ' andere inhoud') + ' na ' + Math.round(x.ms) + ' ms'); }
+  const net = navigator.connection ? [navigator.connection.type, navigator.connection.effectiveType].filter(Boolean).join('/') : '';
   const t1 = performance.now(); let pad = lijstPad('name,eTag,size,@microsoft.graph.downloadUrl', 100), paginas = 0, mijn = [], metLink = 0;
-  while (pad) { const j = await (await g('GET', pad)).json().catch(() => ({})); paginas++; for (const x of j.value || []) if (x.name.indexOf('m8-' + RUN + '-') === 0) { mijn.push(x); if (x['@microsoft.graph.downloadUrl']) metLink++; } pad = j['@odata.nextLink'] || ''; }
+  while (pad) { const j = await (await g('GET', pad)).json().catch(() => ({})); paginas++; for (const x of j.value || []) if (x.name.indexOf('m8-' + RUN8 + '-') === 0) { mijn.push(x); if (x['@microsoft.graph.downloadUrl']) metLink++; } pad = j['@odata.nextLink'] || ''; }
   const lijstMs = Math.round(performance.now() - t1);
   const proef = mijn.slice(0, 30);
   const t2 = performance.now(); const viaLink = proef[0] && proef[0]['@microsoft.graph.downloadUrl'] ? await parallel(proef.map((x) => () => g('GET', x['@microsoft.graph.downloadUrl'], { zonderToken: true }).then((r) => r.status)), 6) : [];
   const linkMs = Math.round(performance.now() - t2);
   const t3 = performance.now(); const viaNaam = await parallel(proef.map((x) => () => g('GET', inhoudPad(x.name)).then((r) => r.status)), 6); const naamMs = Math.round(performance.now() - t3);
   zet(8, 'Paginering, downloadlinks en tempo (250 kleine bestanden)', oordeel(gemaakt === N && mijn.length === N && paginas > 1 && metLink === N),
-    'gemaakt ' + gemaakt + ' in ' + maakMs + ' ms · lijst: ' + mijn.length + ' in ' + paginas + ' pagina\'s, ' + lijstMs + ' ms, met downloadlink ' + metLink
+    (net ? 'netwerk ' + net + ' · ' : '') + 'gemaakt ' + gemaakt + ' in ' + maakMs + ' ms · antwoorden: ' + tel(st.map((x) => x.s)) + ' · per PUT mediaan ' + Math.round(duur[N >> 1]) + ' ms, p95 ' + Math.round(duur[Math.floor(N * 0.95)]) + ', max ' + Math.round(duur[N - 1])
+    + (mis.length ? ' · opnieuw gestuurd: ' + tel(opnieuw.map((o) => o.replace(/ na \d+ ms$/, ''))) + ' (' + opnieuw.slice(0, 8).map((o) => o.replace(/^.* na /, '')).join(', ') + ')' : '') + ' · lijst: ' + mijn.length + ' in ' + paginas + ' pagina\'s, ' + lijstMs + ' ms, met downloadlink ' + metLink
     + ' · 30 ophalen via link: ' + (viaLink.length ? viaLink.filter((s) => s === 200).length + ' goed in ' + linkMs + ' ms' : 'geen link') + ' · 30 via naam: ' + viaNaam.filter((s) => s === 200).length + ' goed in ' + naamMs + ' ms');
 }
 async function m9() {
@@ -249,7 +257,7 @@ async function m12() {
 }
 
 /* == Bedienen == */
-const KNOPPEN = ['alles', 'k7s', 'k7l', 'k10', 'kopie', 'ruim'];
+const KNOPPEN = ['alles', 'k8', 'k7s', 'k7l', 'k10', 'kopie', 'ruim'];
 const knoppen = (aan) => { for (const id of KNOPPEN) $(id).disabled = !aan; };
 async function doe(werk) {
   knoppen(false);
@@ -263,6 +271,7 @@ $('alles').addEventListener('click', () => doe(async () => {
   zet(13, 'Blijft een profiel een week aangemeld', 'zelf nagaan', 'een profiel 7 dagen niet openen; opent de app daarna zonder opnieuw aanmelden?');
   $('status').textContent = 'Klaar. ' + teller.verzoeken + ' verzoeken, ' + teller.geremd + ' keer geremd.';
 }));
+$('k8').addEventListener('click', () => doe(async () => { $('status').textContent = 'Meting 8…'; await m8(); $('status').textContent = 'Klaar. ' + teller.verzoeken + ' verzoeken, ' + teller.geremd + ' keer geremd.'; }));
 $('k7s').addEventListener('click', () => doe(m7schrijven));
 $('k7l').addEventListener('click', () => doe(m7lezen));
 $('k10').addEventListener('click', () => doe(async () => m10klaarzetten()));
