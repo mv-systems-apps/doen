@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-rCmJCul4gCFr7zEuCm2dvxy8Es5Scf1jlf1HlunFWTQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-74pT/YnMvnpsVpnavMTa7LUV5UitPPFvpEs/CnKkx2g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352964-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352964-003</div>
   </section>
 </main>
 
@@ -3173,9 +3173,11 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    Geeft: sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig,
    idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm, waardeGeldig, handelingLees, handelingenLees,
    regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig,
-   veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, genoemdeSleutels.
-   Toestand: geen gegevens; wel vier merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt heeft: een
-   gelezen handeling, een stand, een ronde en een wachtlaag. Een kopie (bijvoorbeeld via JSON) verliest het merkteken.
+   veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels.
+   Toestand: geen gegevens; wel vijf merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt heeft: een
+   gelezen handeling, een record, een stand, een ronde en een wachtlaag. Een kopie (bijvoorbeeld via JSON) verliest
+   het merkteken. Een record dat niet van de kern komt, wordt geweigerd: de kern zou niet weten wat hij ervan mag
+   delen. (Records van schijf laden krijgt bij de opslagstap één maakfunctie hier.)
    Tests: sync-tests.cjs (vaste scenario's per regel, eigenschapstests, orakel, andere tijdzone, prestatienormen). */
 const SYNC_SOORTEN = ['context', 'map', 'lijst', 'item'], SYNC_ACTIES = ['nieuw', 'zet', 'noem', 'vink', 'volgorde'];
 const SYNC_NOG_NIET = 'nog niet gebouwd (stap A2)';
@@ -3324,18 +3326,20 @@ function nogNiet(veld) { return veld.indexOf('vink.') === 0 || veld === 'volgord
    verwijzing telt alleen als het een welgevormde sleutel is die lager is dan de sleutel van de handeling zelf; zo kan
    een handeling nooit een latere tekst uit beeld halen. Al het andere wordt overgeslagen en geteld (voor de
    bewaking); een dubbele telt één keer en is geen fout. Ontbreekt de `vt`, dan is de voort leeg; is het geen rij,
-   dan ook, en dat telt als één overgeslagen. Geeft { vt, over }: vt is een bevroren rij sleutels in tekst. */
+   dan ook, en dat telt als één overgeslagen. Geeft { vt, over }: vt is een bevroren, gesorteerde rij sleutels in
+   tekst. */
 const SYNC_GEEN_VOORT = Object.freeze([]);
 function voortLees(ruw, hlc, p) {
   if (ruw === undefined) return { vt: SYNC_GEEN_VOORT, over: 0 };
   if (!Array.isArray(ruw)) return { vt: SYNC_GEEN_VOORT, over: 1 };
-  const vt = [], gezien = ruw.length > 8 ? new Set() : null, zelf = [hlc, p]; let over = 0;
+  const geldig = [], zelf = [hlc, p]; let over = 0;
   for (let i = 0; i < ruw.length; i++) {
     const x = ruw[i], sl = sleutelLees(x);
-    if (!sl || !sleutelHoger(zelf, sl)) { over++; continue; }
-    if (gezien ? gezien.has(x) : vt.indexOf(x) !== -1) continue;
-    vt.push(x); if (gezien) gezien.add(x);
+    if (!sl || !sleutelHoger(zelf, sl)) over++; else geldig.push(x);
   }
+  /* Gesorteerd (als tekst, net als de rij genoemd) en zonder dubbelen: zo is elke lengte snel en is de vorm vast. */
+  if (geldig.length > 1) geldig.sort();
+  const vt = geldig.filter((x, i) => i === 0 || x !== geldig[i - 1]);
   return { vt: vt.length ? Object.freeze(vt) : SYNC_GEEN_VOORT, over };
 }
 /* Een handeling uit een logbestand lezen. Geldigheid hangt alleen van de handeling zelf af, nooit van de stand of het
@@ -3406,25 +3410,27 @@ function merkGelezen(h, plek) {
   GELEZEN.add(h);
   return Object.freeze(h);
 }
-/* De handelingen van één logbestand lezen. Geeft { toepasbaar, hs, vervallen, rommel, overgeslagen }. overgeslagen
-   telt de verwijzingen die niet telden (0 als het bestand wordt tegengehouden). Elke handeling in hs draagt
+/* De handelingen van één logbestand lezen. Geeft { toepasbaar, hs, vervallen, rommel, overgeslagen, overgeslagenBij }.
+   overgeslagen telt de verwijzingen die niet telden, overgeslagenBij zegt bij welke handeling ({ i, aantal }); beide
+   zijn leeg als het bestand wordt tegengehouden. Elke handeling in hs draagt
    zijn plek in het bestand (i), en vervallen noemt de plek, het veld en de reden: zo vindt de opslaglaag de
    oorspronkelijke handeling terug. Zit er een onbekende actie in, of iets wat deze versie nog niet kan (vinkjes,
    volgorde), dan is het bestand niet toepasbaar: toepasbaar is false en hs is leeg, zodat niemand
    het per ongeluk half toepast (vervallen is dan wel gevuld, als uitleg). Iets wat geen handeling is (rommel) wordt
    overgeslagen en geteld; de rest van het bestand geldt. */
 function handelingenLees(ruwe, profielVanBestand) {
-  const hs = [], vervallen = []; let onbekend = false, rommel = 0, overgeslagen = 0;
-  if (!Array.isArray(ruwe)) return { toepasbaar: false, hs, vervallen: [{ i: -1, veld: '', reden: 'geen rij' }], rommel: 0, overgeslagen: 0 };
+  const hs = [], vervallen = [], bij = []; let onbekend = false, rommel = 0, overgeslagen = 0;
+  const geenRij = [{ i: -1, veld: '', reden: 'geen rij' }];
+  if (!Array.isArray(ruwe)) return { toepasbaar: false, hs, vervallen: geenRij, rommel: 0, overgeslagen: 0, overgeslagenBij: [] };
   for (let i = 0; i < ruwe.length; i++) {
     const r = handelingLees(ruwe[i], profielVanBestand, i);
     if (r.h) hs.push(r.h); else vervallen.push({ i, veld: '', reden: r.reden });
     if (r.reden === 'onbekende actie' || r.reden === SYNC_NOG_NIET || r.vervallen.some((x) => x[1] === SYNC_NOG_NIET)) onbekend = true;
     if (r.reden === 'geen handeling') rommel++;
-    overgeslagen += r.overgeslagen;
+    if (r.overgeslagen) { overgeslagen += r.overgeslagen; bij.push({ i, aantal: r.overgeslagen }); }
     for (const [veld, reden] of r.vervallen) vervallen.push({ i, veld, reden });
   }
-  return { toepasbaar: !onbekend, hs: onbekend ? [] : hs, vervallen, rommel, overgeslagen: onbekend ? 0 : overgeslagen };
+  return { toepasbaar: !onbekend, hs: onbekend ? [] : hs, vervallen, rommel, overgeslagen: onbekend ? 0 : overgeslagen, overgeslagenBij: onbekend ? [] : bij };
 }
 /* Een veld van een record lezen: de waarde ('' als het veld of het record er niet is), de sleutel ([hlc, profiel] of
    null) en de namen van de velden, gesorteerd. Bij een tekstveld is de waarde de geldende tekst en de sleutel die
@@ -3447,16 +3453,31 @@ function andereVersies(record, veld) {
   const st = record && isTekstveld(veld) ? record.tekst.get(veld) : undefined;
   return st ? st.over.slice(1) : [];
 }
-/* De andere versies die een scherm toont: niet gelijk aan de geldende tekst, en niet leeg terwijl de geldende gevuld
-   is. Een regel van het scherm, hier zodat elk scherm hetzelfde doet. */
+/* De andere versies die een scherm toont: niet gelijk aan de geldende tekst, en niet leeg. Een regel van het scherm,
+   hier zodat elk scherm hetzelfde doet. */
 function getoondeVersies(record, veld) {
   const geldend = veldWaarde(record, veld);
-  return andereVersies(record, veld).filter((e) => e[0] !== geldend && !(e[0] === '' && geldend !== ''));
+  return andereVersies(record, veld).filter((e) => e[0] !== geldend && e[0] !== '');
+}
+/* De voort van een opslag: waar een tekst op voortbouwt die de gebruiker opslaat nadat het scherm dit record toonde
+   (regeltabel D3). Dat zijn de sleutels van de geldende tekst en van de andere versies die het scherm niet toonde;
+   een getoonde andere versie blijft staan tot de gebruiker hem zelf weggooit. Hier, zodat elk scherm hetzelfde doet.
+   (Staan er twee teksten onder één sleutel, dan haalt die sleutel ze allebei weg; wat de app dan eerst doet, staat
+   in de regeltabel, Q14.) */
+function voortBijOpenen(record, veld) {
+  const k = isTekstveld(veld) ? veldSleutel(record, veld) : null;
+  if (!k) return [];
+  const getoond = new Set(getoondeVersies(record, veld)), uit = [k[0] + '.' + k[1]], gezien = new Set(uit);
+  for (const e of andereVersies(record, veld)) {
+    const s = e[1] + '.' + e[2];
+    if (!getoond.has(e) && !gezien.has(s)) { uit.push(s); gezien.add(s); }
+  }
+  return uit;
 }
 /* De genoemde sleutels van een tekstveld (in tekst), in een vaste volgorde. */
 function genoemdeSleutels(record, veld) {
   const st = record && isTekstveld(veld) ? record.tekst.get(veld) : undefined;
-  return st ? Array.from(st.genoemd) : [];
+  return st ? st.genoemd.slice() : [];
 }
 function isVolledig(record) { return !!record && record.velden.has('soort'); }
 /* Wint een nieuwe waarde met sleutel (hlc, p) van wat er staat (e, of niets)? 0 nee, 1 ja, 2 ja bij een gelijke sleutel
@@ -3469,11 +3490,13 @@ function veldWint(e, waarde, hlc, p, laagste) {
 }
 /* TOEPASSEN. Een werkexemplaar is het record waar één ronde aan werkt: { velden, tekst } van het oude record, die
    pas gekopieerd worden bij de eerste wijziging (eigenV, eigenT), en `anders` zodra er iets veranderd is. Wat van het
-   oude record is, wordt nooit beschreven. */
+   oude record is, wordt nooit beschreven. Wat van de ronde zelf is, houdt het werkexemplaar bij (eigenS: per
+   tekstveld de stand die deze ronde maakte); het wordt nergens afgeleid uit hoe iets eruitziet. */
 const LEGE_VELDEN = new Map(), LEGE_TEKST = new Map(); // worden nooit beschreven: schrijven gaat altijd in een kopie
 function syncFout(tekst) { throw new Error('synckern: ' + tekst); }
 function werkVan(oud) {
-  return { velden: oud ? oud.velden : LEGE_VELDEN, tekst: oud ? oud.tekst : LEGE_TEKST, eigenV: false, eigenT: false, anders: false };
+  if (oud && !RECORDS.has(oud)) syncFout('dit record is niet door de kern gemaakt');
+  return { velden: oud ? oud.velden : LEGE_VELDEN, tekst: oud ? oud.tekst : LEGE_TEKST, eigenV: false, eigenT: false, eigenS: null, anders: false };
 }
 /* Een gewoon veld zetten als de sleutel van h wint. tel.gelijk telt een gelijke sleutel met een andere waarde. */
 function veldToe(w, veld, waarde, h, laagste, tel) {
@@ -3491,22 +3514,40 @@ function veldToe(w, veld, waarde, h, laagste, tel) {
    - genoemd: de sleutels (in tekst) die door een `voort` genoemd zijn, gesorteerd als tekst, zodat opzoeken en
      invoegen snel gaan en een kopie een blokkopie is. Een genoemde sleutel blijft altijd bewaard: een tekst met
      zo'n sleutel wordt nooit (meer) getoond, ook niet als hij later binnenkomt.
-   Een stand die van een record is, is bevroren, met zijn rij `over` en elke tekst daarin. Alleen de rij `genoemd` is
-   dat niet: een lange rij bevriezen kost in de motor van Safari een milliseconde per keer. Niemand buiten de kern
-   krijgt die rij in handen (genoemdeSleutels geeft een kopie). Een ronde werkt in een eigen, niet-bevroren stand
-   (zo is te zien wat van de ronde zelf is), kopieert een rij pas als hij erin schrijft (eigenO, eigenG) en maakt er
-   aan het eind weer een bevroren stand van. */
+   Een stand die van een record is, is bevroren; elke tekst erin ook. De twee rijen zelf zijn dat niet: een lange rij
+   bevriezen kost in de motor van Safari een milliseconde per keer. Niemand buiten de kern krijgt die rijen in handen
+   (andereVersies en genoemdeSleutels geven een kopie). Een ronde maakt per tekstveld een eigen stand en kopieert een
+   rij pas als hij erin schrijft (eigenO, eigenG); aan het eind wordt er weer een bevroren stand van gemaakt.
+   Alles zoekt in een gesorteerde rij met halveren, en een lange voort wordt in één gang ingevoegd: ook duizenden
+   teksten of verwijzingen op één veld (alleen door een fout) kosten zo geen seconden. */
 const SYNC_LEEG = Object.freeze([]);
 /* De plek van s in een gesorteerde rij teksten; als hij er niet in staat: -(plek waar hij hoort) - 1. */
 function rijZoek(rij, s) {
   let a = 0, b = rij.length;
   while (a < b) { const m = (a + b) >> 1; if (rij[m] < s) a = m + 1; else b = m; }
-  return a < rij.length && rij[a] === s ? a : -a - 1;
+  return rij[a] === s ? a : -a - 1; // voorbij het eind is rij[a] undefined
 }
-/* Staat tekst a (sleutel ah, ap) vóór e in `over`? Hoogste sleutel eerst, dan de hoogste tekst. */
+/* Staat een tekst (met sleutel hlc, p) vóór e in `over`? Hoogste sleutel eerst, dan de hoogste tekst. */
 function tekstVoor(waarde, hlc, p, e) {
   if (hlc !== e[1] || p !== e[2]) return sleutelHoger([hlc, p], [e[1], e[2]]);
   return codepuntHoger(waarde, e[0]);
+}
+/* De plek in `over` waar een tekst hoort: de eerste plek waar hij vóór staat. Staat dezelfde tekst met dezelfde sleutel
+   er al, dan staat die vlak daarvoor. */
+function overPlek(over, waarde, hlc, p) {
+  let a = 0, b = over.length;
+  while (a < b) { const m = (a + b) >> 1; if (tekstVoor(waarde, hlc, p, over[m])) b = m; else a = m + 1; }
+  return a;
+}
+/* Een rij kopiëren om erin te schrijven. Een eigen functie: zo is te tellen hoe vaak een ronde dat doet. */
+function rijKopie(rij) { return rij.slice(); }
+/* Twee gesorteerde rijen teksten zonder gemeenschappelijke elementen samenvoegen tot één nieuwe. */
+function rijenSamen(x, y) {
+  const uit = []; let i = 0, j = 0;
+  while (i < x.length && j < y.length) uit.push(x[i] < y[j] ? x[i++] : y[j++]);
+  while (i < x.length) uit.push(x[i++]);
+  while (j < y.length) uit.push(y[j++]);
+  return uit;
 }
 /* Een tekst (of, met waarde undefined, een `noem`) toepassen op een tekstveld: de sleutels van vt worden genoemd en
    de niet-genoemde teksten met zo'n sleutel verdwijnen; is de eigen sleutel niet genoemd, dan komt de tekst erbij.
@@ -3514,30 +3555,32 @@ function tekstVoor(waarde, hlc, p, e) {
 function tekstToe(w, veld, waarde, h, vt) {
   let st = w.tekst.get(veld), nieuw = null;
   for (let i = 0; i < vt.length; i++) if (!st || rijZoek(st.genoemd, vt[i]) < 0) (nieuw || (nieuw = [])).push(vt[i]);
-  const erbij = waarde !== undefined && !(st && rijZoek(st.genoemd, h.h + '.' + h.p) >= 0)
-    && !(st && st.over.some((e) => e[1] === h.h && e[2] === h.p && e[0] === waarde));
+  /* Komt de tekst erbij? Niet als zijn sleutel al genoemd is, en niet als dezelfde tekst er al staat. (Zijn eigen
+     voort kan zijn sleutel niet noemen: die wijst alleen naar lagere sleutels.) */
+  let erbij = waarde !== undefined && !(st && rijZoek(st.genoemd, h.h + '.' + h.p) >= 0);
+  if (erbij && st) { const e = st.over[overPlek(st.over, waarde, h.h, h.p) - 1]; erbij = !(e && e[0] === waarde && e[1] === h.h && e[2] === h.p); }
   if (!nieuw && !erbij) return; // dan bestaat het veld al: zonder stand is er altijd iets nieuws
   st = tekstEigen(w, veld, st);
   if (nieuw) {
-    if (!st.eigenG) { st.genoemd = st.genoemd.slice(); st.eigenG = true; }
-    for (const s of nieuw) st.genoemd.splice(-rijZoek(st.genoemd, s) - 1, 0, s);
-    const raakt = (e) => nieuw.indexOf(e[1] + '.' + e[2]) !== -1;
+    /* nieuw is gesorteerd, want vt is dat. Een lange rij gaat er in één gang in, een korte per stuk. */
+    if (nieuw.length > 8) st.genoemd = rijenSamen(st.genoemd, nieuw);
+    else { if (!st.eigenG) st.genoemd = rijKopie(st.genoemd); for (const s of nieuw) st.genoemd.splice(-rijZoek(st.genoemd, s) - 1, 0, s); }
+    st.eigenG = true;
+    const raakt = (e) => rijZoek(nieuw, e[1] + '.' + e[2]) >= 0;
     if (st.over.some(raakt)) { st.over = st.over.filter((e) => !raakt(e)); st.eigenO = true; }
   }
   if (erbij) {
-    if (!st.eigenO) { st.over = Array.from(st.over); st.eigenO = true; } // niet slice(): die is op een bevroren rij veel trager
-    let plek = 0;
-    while (plek < st.over.length && !tekstVoor(waarde, h.h, h.p, st.over[plek])) plek++;
-    st.over.splice(plek, 0, Object.freeze([waarde, h.h, h.p]));
+    if (!st.eigenO) { st.over = rijKopie(st.over); st.eigenO = true; }
+    st.over.splice(overPlek(st.over, waarde, h.h, h.p), 0, Object.freeze([waarde, h.h, h.p]));
   }
 }
-/* De stand van een tekstveld waarin deze ronde mag schrijven: een eigen, niet-bevroren exemplaar. */
+/* De stand van een tekstveld waarin deze ronde mag schrijven: het exemplaar dat deze ronde zelf maakte. */
 function tekstEigen(w, veld, st) {
   w.anders = true;
-  if (st && !Object.isFrozen(st)) return st;
-  if (!w.eigenT) { w.tekst = new Map(w.tekst); w.eigenT = true; }
+  if (st && w.eigenS && w.eigenS.get(veld) === st) return st;
+  if (!w.eigenT) { w.tekst = new Map(w.tekst); w.eigenT = true; w.eigenS = new Map(); }
   const eigen = { over: st ? st.over : SYNC_LEEG, genoemd: st ? st.genoemd : SYNC_LEEG, eigenO: false, eigenG: false };
-  w.tekst.set(veld, eigen);
+  w.tekst.set(veld, eigen); w.eigenS.set(veld, eigen);
   return eigen;
 }
 /* Eén gelezen handeling toepassen op een werkexemplaar. */
@@ -3549,12 +3592,13 @@ function handelingToe(w, h, tel) {
     if (h.vt && h.vt[veld]) tekstToe(w, veld, h.v[veld], h, h.vt[veld]); else veldToe(w, veld, h.v[veld], h, false, tel);
   }
 }
-/* Van een werkexemplaar een record maken: wat de ronde zelf maakte, wordt bevroren. */
+/* Van een werkexemplaar een record maken: het krijgt het merkteken van de kern, en van elke stand die de ronde zelf
+   maakte wordt een bevroren stand gemaakt. */
 function recordKlaar(id, w) {
-  if (w.eigenT) {
-    for (const [veld, st] of w.tekst) if (!Object.isFrozen(st)) w.tekst.set(veld, Object.freeze({ over: Object.freeze(st.over), genoemd: st.genoemd }));
-  }
-  return Object.freeze({ id, velden: w.velden, tekst: w.tekst });
+  if (w.eigenS) for (const [veld, st] of w.eigenS) w.tekst.set(veld, Object.freeze({ over: st.over, genoemd: st.genoemd }));
+  const r = Object.freeze({ id, velden: w.velden, tekst: w.tekst });
+  RECORDS.add(r);
+  return r;
 }
 /* Alleen een handeling die door handelingLees is gegaan, mag toegepast worden: ook een eigen wijziging. Anders zou de
    schrijver iets in zijn stand krijgen dat elke lezer afkeurt, en lopen de standen uiteen. */
@@ -3579,7 +3623,7 @@ function regelToe(record, h) {
      komen pas via een logbestand, met hun definitieve sleutel, in de stand. Verandert de stand, of krijgt een
      wachtende handeling zijn definitieve sleutel, dan wordt de wachtlaag opnieuw opgebouwd met wachtlaagVan; een
      verouderde wachtlaag gebruiken geeft een fout. */
-const GELEZEN = new WeakSet(), STANDEN = new WeakSet(), RONDES = new WeakSet(), WACHTLAGEN = new WeakSet();
+const GELEZEN = new WeakSet(), RECORDS = new WeakSet(), STANDEN = new WeakSet(), RONDES = new WeakSet(), WACHTLAGEN = new WeakSet();
 function standNieuw(records) { const s = { records: records || new Map(), telling: 0 }; STANDEN.add(s); return s; }
 function moetStand(stand) { if (!STANDEN.has(stand)) syncFout('dit is geen stand van standNieuw'); }
 function moetWachtlaag(stand, laag) {

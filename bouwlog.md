@@ -2122,3 +2122,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeten: 5.000 tekstwijzigingen in losse rondes ±60 ms, 50.000 in één ronde ±210 ms. De rij genoemde sleutels is
   niet bevroren: dat kost in JavaScriptCore een milliseconde per keer.
 
+## 18il — 1352964-003: stap A2a herzien na review 14 (20 dec; tak sync-logboeken)
+- Review 14 vond geen ernstige fouten en geen verschil in 11 miljoen eigen vergelijkingen. Twee belangrijke punten:
+  de kern leidde "van deze ronde" af uit "niet bevroren" (een vreemd record werd ter plekke beschreven), en
+  prestatienorm 2 mat de test in plaats van de kern (een tellende Map-onderklasse, en geen echte laag meer).
+- Herzien: een ronde houdt zelf bij wat hij maakte; records dragen een merkteken en een vreemd record wordt geweigerd;
+  zoeken in de rijen van een tekstveld met halveren en een lange voort in één gang; de gelezen voort gesorteerd en
+  zonder dubbelen; `voortBijOpenen` en `overgeslagenBij` erbij; de rijen van een tekstveld zijn niet bevroren.
+- Tests: tellen van kopieën alleen binnen `metTelling`; norm 2 met een echte wachtlaag (grens 2,5 s); controles die
+  stappen tellen werken ook in de mutatieloop; de proef "zoals een correcte app" maakt nu ook een nieuw item met
+  tekst en gooit weg in het bewerkscherm. 168 controles; 295 mutaties, alle gevangen. Regeltabel 5.6 (hoofdstuk R).
+
