@@ -1289,11 +1289,13 @@ module.exports = async () => {
     const appMuis = (w) => { const mm = w.matchMedia; w.matchMedia = (q) => (/display-mode|pointer: fine|hover: hover/.test(q) ? { matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm.call(w, q)); };
     const zet = (w, k, v) => Object.defineProperty(w, k, { configurable: true, value: v });
     let w = await start(od, null, idb); await rust(1200); let d = w.document;
+    Object.defineProperty(w.screen, 'availWidth', { configurable: true, value: w.outerWidth }); Object.defineProperty(w.screen, 'availHeight', { configurable: true, value: w.outerHeight });
     appMuis(w); await zetKeuze(w, 'titelSmal', '1'); w.eval('weergaveToepassen()'); await stil(30);
     const maten = [], plek = [];
     const mock = (w) => { w.resizeTo = (b, h) => { maten.push(b + 'x' + h); zet(w, 'outerWidth', b); zet(w, 'innerWidth', b - 16); zet(w, 'outerHeight', h); w.dispatchEvent(new w.Event('resize')); }; w.moveTo = (x, y) => { plek.push(x + ',' + y); zet(w, 'screenX', x); zet(w, 'screenY', y); }; };
     mock(w); zet(w, 'outerWidth', 1016); zet(w, 'innerWidth', 1000); zet(w, 'outerHeight', 700); zet(w, 'screenX', 120); zet(w, 'screenY', 80);
     for (const [k, v] of [['availWidth', 1600], ['availHeight', 1000], ['availLeft', 0], ['availTop', 0]]) Object.defineProperty(w.screen, k, { configurable: true, value: v });
+    w.eval('smalKnop()'); // de knop kijkt opnieuw: het venster is niet gemaximaliseerd (anders is hij grijs en doet een tik niets)
     d.getElementById('kopSmal').click(); await stil(80);
     const bewaard = await w.eval("kvGet('smal')");
     controle('smal gezet: de stand blijft rechts (het venster is nu smal) en is met de vorige grootte en plek bewaard', w.eval('smalStand') === 'rechts' && JSON.stringify(bewaard) === JSON.stringify({ s: 'rechts', v: { b: 1016, h: 700, x: 120, y: 80 } }), w.eval('smalStand') + ' ' + JSON.stringify(bewaard));
