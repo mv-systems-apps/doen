@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-wC6nFLbx0lMzg8ENU94ZPyvdFvjXI9HqkYTrHLYqa3U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-GgpvcfDZWb4nuzFwLFAhQSF0k48RZ+DJ0j/pMbPLU3I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352964-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352964-007</div>
   </section>
 </main>
 
@@ -3298,6 +3298,7 @@ const SYNC_VELDEN = {
   naam: (v) => v.length <= SYNC_MAX_NAAM && !/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(v) && utf8Bytes(v) <= SYNC_MAX_NAAM,
   linkvolgorde: (v) => v.length <= 44 && /^[a-z0-9]{4}( [a-z0-9]{4}){0,8}$/.test(v),
   weg: tijdstipGeldig, klaar: tijdstipGeldig, gemaakt: tijdstipGeldig,
+  /* De lengte is alleen een snelle uitgang: een te lange ouder valt hierna toch af. De plek gaat tot SYNC_MAX_PLEK. */
   volgorde: (v) => { const m = v.length <= SYNC_MAX_ID + 7 ? /^([^ ]+) ([1-9]\d{0,3})$/.exec(v) : null; return !!m && SYNC_OUDER(m[1]); },
   kleur: (v) => SYNC_KLEUREN.indexOf(v) !== -1,
   tags: tagsGeldig,
@@ -3325,28 +3326,14 @@ function waardeGeldig(veld, waarde) {
    toepassen een gewoon veld; in het record staan ze in een eigen deel. */
 function isVinkveld(veld) { return veld.indexOf('vink.') === 0; }
 const SYNC_REGEL = /^[0-9a-f]{8}$/, SYNC_MAX_VAKJES = 999;
-/* De `ids` van een `volgorde` lezen: een rij ids. Een element dat geen geldig id is, vervalt alleen zelf. Van een id
-   dat vaker genoemd is, telt alleen de laatste plek. Geeft { ids, vervallen }: ids bevroren, elk één keer, in de
-   volgorde van die plekken; het n-de id krijgt plek n. */
-const SYNC_MAX_PLEK = 9999;
-function idsLees(ruw) {
-  const laatst = new Map(), vervallen = [];
-  for (let i = 0; i < ruw.length; i++) {
-    const id = ruw[i]; // één keer gelezen
-    if (!idGeldig(id)) { vervallen.push(['ids[' + i + ']', 'id']); continue; }
-    /* Een Map houdt de volgorde van invoegen: opnieuw invoegen zet het id achteraan. */
-    laatst.delete(id); laatst.set(id, i);
-  }
-  return { ids: Object.freeze(Array.from(laatst.keys())), vervallen };
-}
 /* De vorm van een vakje met een vinkveld: de hash van de regel en een volgnr van 1 t/m het hoogste. */
 function vakjeVorm(regel, nr) { return typeof regel === 'string' && SYNC_REGEL.test(regel) && Number.isInteger(nr) && nr >= 1 && nr <= SYNC_MAX_VAKJES; }
 /* De `k` van een `vink` lezen: een rij van [regel, volgnr, stand]. Een element dat niet past, vervalt alleen zelf.
    Staat hetzelfde vakje er vaker in, dan telt het één keer, en bij een verschillende stand wint aan (gelijke sleutel:
    de hoogste waarde). Geeft { k, vervallen }: k bevroren, op regel en dan op volgnr. */
-function vakjesLees(ruw) {
+function vakjesLees(ruw, aantal) {
   const stand = new Map(), vervallen = [];
-  for (let i = 0; i < ruw.length; i++) {
+  for (let i = 0; i < aantal; i++) {
     const x = ruw[i], rij = Array.isArray(x) && x.length === 3;
     const regel = rij ? x[0] : null, nr = rij ? x[1] : null, st = rij ? x[2] : null; // elk deel één keer gelezen
     if (!rij || !vakjeVorm(regel, nr) || (st !== 0 && st !== 1)) { vervallen.push(['k[' + i + ']', 'vakje']); continue; }
@@ -3356,6 +3343,20 @@ function vakjesLees(ruw) {
   const k = Array.from(stand.values()).sort((a, b) => (a[0] !== b[0] ? (a[0] < b[0] ? -1 : 1) : a[1] - b[1]));
   for (const x of k) Object.freeze(x);
   return { k: Object.freeze(k), vervallen };
+}
+/* De `ids` van een `volgorde` lezen: een rij ids. Een element dat geen geldig id is, vervalt alleen zelf. Van een id
+   dat vaker genoemd is, telt alleen de laatste plek. Geeft { ids, vervallen }: ids bevroren, elk één keer, in de
+   volgorde van die plekken; het n-de id krijgt plek n. aantal is de lengte van de rij, één keer gelezen. */
+const SYNC_MAX_PLEK = 9999;
+function idsLees(ruw, aantal) {
+  const laatst = new Map(), vervallen = [];
+  for (let i = 0; i < aantal; i++) {
+    const id = ruw[i]; // één keer gelezen
+    if (!idGeldig(id)) { vervallen.push(['ids[' + i + ']', 'id']); continue; }
+    /* Een Map houdt de volgorde van invoegen: opnieuw invoegen zet het id achteraan. */
+    laatst.delete(id); laatst.set(id, i);
+  }
+  return { ids: Object.freeze(Array.from(laatst.keys())), vervallen };
 }
 /* De `voort` van een tekst of een `noem` lezen: de sleutels (in tekst) van de teksten die hij vervangt. Een
    verwijzing telt alleen als het een welgevormde sleutel is die lager is dan de sleutel van de handeling zelf; zo kan
@@ -3388,7 +3389,8 @@ function voortLees(ruw, hlc, p) {
 function handelingLees(bron0, profielVanBestand, plek) {
   const nee = (reden, overgeslagen) => ({ h: null, reden, vervallen: [], overgeslagen: overgeslagen || 0 });
   if (!bron0 || typeof bron0 !== 'object' || Array.isArray(bron0)) return nee('geen handeling');
-  /* Alleen de eigen eigenschappen van het element tellen, niet wat het van een prototype erft. */
+  /* Alleen de eigen eigenschappen van het element tellen, niet wat het van een prototype erft. De lengte van een rij
+     (`k`, `ids`) wordt één keer gelezen. */
   const e = syncEigen, b = bron0, a = e(b, 'a');
   if (typeof a !== 'string') return nee('geen handeling');
   if (SYNC_ACTIES.indexOf(a) === -1) return nee('onbekende actie');
@@ -3398,17 +3400,18 @@ function handelingLees(bron0, profielVanBestand, plek) {
     const o = e(b, 'o'), ruwIds = e(b, 'ids');
     /* Ook wat geen tekst is, is geen ouder: SYNC_OUDER weigert het. */
     if (!SYNC_OUDER(o)) return nee('ouder');
-    if (!Array.isArray(ruwIds) || ruwIds.length > SYNC_MAX_PLEK) return nee('ids');
-    const il = idsLees(ruwIds);
+    const aantal = Array.isArray(ruwIds) ? ruwIds.length : -1;
+    if (aantal < 0 || aantal > SYNC_MAX_PLEK) return nee('ids');
+    const il = idsLees(ruwIds, aantal);
     if (!il.ids.length) return nee('geen id');
     return { h: merkGelezen({ a: 'volgorde', o, ids: il.ids, h, p }, plek), reden: '', vervallen: il.vervallen, overgeslagen: 0 };
   }
   const id = e(b, 'id'), ruwV = e(b, 'v');
   if (!idGeldig(id)) return nee('id');
   if (a === 'vink') {
-    const ruwK = e(b, 'k');
-    if (!Array.isArray(ruwK) || ruwK.length > SYNC_MAX_VAKJES) return nee('vakjes');
-    const vk = vakjesLees(ruwK);
+    const ruwK = e(b, 'k'), aantal = Array.isArray(ruwK) ? ruwK.length : -1;
+    if (aantal < 0 || aantal > SYNC_MAX_VAKJES) return nee('vakjes');
+    const vk = vakjesLees(ruwK, aantal);
     if (!vk.k.length) return nee('geen vakje');
     return { h: merkGelezen({ a: 'vink', id, k: vk.k, h, p }, plek), reden: '', vervallen: vk.vervallen, overgeslagen: 0 };
   }
@@ -3644,11 +3647,18 @@ function tekstEigen(w, veld, st) {
   w.tekst.set(veld, eigen); w.eigenS.set(veld, eigen);
   return eigen;
 }
-/* Eén gelezen handeling toepassen op een werkexemplaar. */
+/* Een gelezen volgorde toepassen: het n-de id krijgt het veld `volgorde` "ouder n". Raakt meer dan één record;
+   werkVoor(id) geeft het werkexemplaar van een record. */
+function volgordeToe(werkVoor, h, tel) {
+  for (let n = 0; n < h.ids.length; n++) veldToe(werkVoor(h.ids[n]), 'volgorde', h.o + ' ' + (n + 1), h, false, tel);
+}
+/* Eén gelezen handeling toepassen op een werkexemplaar. Een actie die hier niet staat, is een fout van de kern zelf
+   (lezen laat alleen bekende acties door): nooit stil als een `nieuw` behandelen. */
 function handelingToe(w, h, tel) {
   if (h.a === 'noem') return tekstToe(w, h.v, undefined, h, h.vt);
   if (h.a === 'vink') { for (const x of h.k) veldToe(w, 'vink.' + x[0] + '.' + x[1], x[2] ? '1' : '', h, false, tel); return undefined; }
   if (h.a === 'zet') return h.vt ? tekstToe(w, h.v, h.w, h, h.vt) : veldToe(w, h.v, h.w, h, false, tel);
+  if (h.a !== 'nieuw') syncFout('deze actie kan niet op één record worden toegepast: ' + h.a);
   veldToe(w, 'soort', h.s, h, true, tel);
   for (const veld in h.v) {
     if (h.vt && h.vt[veld]) tekstToe(w, veld, h.v[veld], h, h.vt[veld]); else veldToe(w, veld, h.v[veld], h, false, tel);
@@ -3703,8 +3713,7 @@ function speelIn(onder, hs, boven) {
   const werkVoor = (id) => { let w = werk.get(id); if (!w) { w = werkVan(uit.get(id) || onder.get(id)); werk.set(id, w); } return w; };
   for (const h of hs) {
     moetGelezen(h);
-    if (h.a === 'volgorde') { for (let n = 0; n < h.ids.length; n++) veldToe(werkVoor(h.ids[n]), 'volgorde', h.o + ' ' + (n + 1), h, false, tel); continue; }
-    handelingToe(werkVoor(h.id), h, tel);
+    if (h.a === 'volgorde') volgordeToe(werkVoor, h, tel); else handelingToe(werkVoor(h.id), h, tel);
   }
   for (const [id, w] of werk) if (w.anders) { uit.set(id, recordKlaar(id, w)); gewijzigd.push(id); }
   return { records: uit, gewijzigd, gelijk: tel.gelijk };

@@ -2163,3 +2163,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - "Nog niet gebouwd" bestaat niet meer; alleen een onbekende actie houdt een logbestand tegen.
 - De onafhankelijke schrijver heeft de referentie uitgebreid vanuit de regeltabel; kern en referentie gaven geen
   verschil. 198 controles, 416 mutaties (alle gevangen).
+
+## 18ip — 1352964-007: synckern, volgorde na review 16 (20 dec)
+- Review 16 op stap A2c: geen ernstige en geen belangrijke bevinding, acht kleine, vier vragen voor A3.
+- Kern: de lengte van een rij (k, ids) wordt één keer gelezen; het toepassen van een volgorde is een eigen functie;
+  een actie die handelingToe niet kent, geeft een fout. Verder geen wijziging in gedrag.
+- Tests: alle prestatienormen meten op de kern zoals de app hem laadt; de controle op de generator hangt bij geen
+  zaad meer van het toeval af (duizend zaden groen); vaste gevallen voor drie regels; een controle dat een volgorde
+  recht meegroeit. 200 controles, 425 mutaties (alle gevangen).
